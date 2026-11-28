@@ -10,7 +10,6 @@ import io.github.longshou.mcyukkuri.item.WashClothItem;
 import io.github.longshou.mcyukkuri.item.ShelterItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.food.FoodProperties;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -71,9 +70,6 @@ public final class ModItems {
     public static final DeferredItem<HouseEggItem> HOUSE_EGG=ITEMS.register("house_egg",
             ()->new HouseEggItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> YUKKURI_STEM=ITEMS.registerSimpleItem("yukkuri_stem",new Item.Properties());
-    /** The valuable centre filling is a real item. */
-    public static final DeferredItem<Item> CORE_FILLING=ITEMS.registerSimpleItem("core_filling",new Item.Properties().stacksTo(16)
-            .food(new FoodProperties.Builder().nutrition(6).saturationModifier(1.2f).build()));
     public static final DeferredItem<Item> GRAIN_BUDGET=ITEMS.registerSimpleItem("oil_grain_budget",new Item.Properties());
     public static final DeferredItem<Item> GRAIN_REGULAR=ITEMS.registerSimpleItem("oil_grain_regular",new Item.Properties());
     public static final DeferredItem<Item> GRAIN_PREMIUM=ITEMS.registerSimpleItem("oil_grain_premium",new Item.Properties());

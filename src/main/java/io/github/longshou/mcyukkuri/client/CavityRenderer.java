@@ -38,11 +38,11 @@ final class CavityRenderer {
     private final int tissue;
     private final Matrix3f normalMatrix = new Matrix3f();
 
-    CavityRenderer(WoundSurface mesh, BodyCavity.Opening opening, Vector3f[] original, List<BodyWound> wounds, boolean broken, boolean corePresent) {
-        this(mesh,opening,original,wounds,broken,corePresent,true,true);
+    CavityRenderer(WoundSurface mesh, BodyCavity.Opening opening, Vector3f[] original, List<BodyWound> wounds, boolean broken) {
+        this(mesh,opening,original,wounds,broken,true,true);
     }
     /** walls=false draws only the core mesh; the hole walls then come from the real skin edge (HairWoundRenderer). */
-    CavityRenderer(WoundSurface mesh, BodyCavity.Opening opening, Vector3f[] original, List<BodyWound> wounds, boolean broken, boolean corePresent,boolean cutSkin,boolean walls) {
+    CavityRenderer(WoundSurface mesh, BodyCavity.Opening opening, Vector3f[] original, List<BodyWound> wounds, boolean broken,boolean cutSkin,boolean walls) {
         long started=System.nanoTime();
         this.opening = opening;
         tissue=mesh.tissueBone();
@@ -50,7 +50,7 @@ final class CavityRenderer {
             var pieces = outside(original[i], original[i+1], original[i+2]);
             if (pieces != null) skinCuts.put(i, pieces);
         }
-        build(mesh, wounds, broken, corePresent, walls);
+        build(mesh, wounds, broken, walls);
         posed = new Vector3f[vertices.size()]; normals = new Vector3f[vertices.size()];
         for (int i = 0; i < posed.length; i++) { posed[i] = new Vector3f(); normals[i] = new Vector3f(); }
         long millis=(System.nanoTime()-started)/1_000_000;
@@ -113,7 +113,7 @@ final class CavityRenderer {
     }
     private static float side(float[] a,float[] b,Piece p) { return (b[0]-a[0])*(p.y-a[1])-(b[1]-a[1])*(p.x-a[0]); }
 
-    private void build(WoundSurface mesh,List<BodyWound> wounds,boolean broken,boolean corePresent,boolean walls) {
+    private void build(WoundSurface mesh,List<BodyWound> wounds,boolean broken,boolean walls) {
         var levels=walls?BodyCavity.profile().levels():new float[0][];int count=opening.rim.length;
         for(var level:levels)for(int j=0;j<count;j++) {
             var hit=opening.rim[j];var rim=BodyCavity.restRim(mesh,hit,wounds);
@@ -127,7 +127,6 @@ final class CavityRenderer {
             float tone=HairWoundAssets.wallTone(r,j,opening.polygon[j][1]/opening.radiusV,color[0]);
             faces.add(new Face(a,b,c,palette[0]*tone,palette[1]*tone,palette[2]*tone,false));faces.add(new Face(a,c,d,palette[0]*tone,palette[1]*tone,palette[2]*tone,false));
         }
-        if(!corePresent)return;
         var source=BodyCavity.coreMesh();var data=source.vertices();int start=vertices.size();
         for(int i=0;i<data.length;i+=6) {
             var p=BodyCavity.coreRest(opening,data,i);

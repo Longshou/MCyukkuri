@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.client;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.longshou.mcyukkuri.body.FillingResource;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 import io.github.longshou.mcyukkuri.house.HouseEggGeometry;
 import io.github.longshou.mcyukkuri.item.AccessoryItem;
@@ -27,7 +26,6 @@ public final class PropItemRenderer extends BlockEntityWithoutLevelRenderer {
         String name=BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         if(stack.is(ModItems.HOUSE_EGG.get()))name=HouseScrapRenderer.smallProp(stack);
         if(InfantFood.isMash(stack))name="food_mash_serving";
-        if(FillingResource.isCore(stack))name="core_filling";
         if(stack.is(ModItems.REMAINS.get())){
             var data=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
             pose.pushPose();pose.translate(.5,.2,.5);

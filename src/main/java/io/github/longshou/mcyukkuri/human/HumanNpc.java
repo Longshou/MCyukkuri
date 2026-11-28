@@ -49,7 +49,6 @@ import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.exam.ExamMenu;
 import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
-import io.github.longshou.mcyukkuri.shop.CommodityLife;
 import io.github.longshou.mcyukkuri.shop.KeeperMenu;
 import io.github.longshou.mcyukkuri.shop.ShopMenu;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
@@ -459,7 +458,6 @@ public final class HumanNpc extends PathfinderMob {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (job() == Job.FACTORY) return sweeteningStaff() ? PlantSweetening.receiveBasket(this, player, hand) : PlantReceiving.interact(player, this, hand);
         if (!level().isClientSide) {
-            if (player.isShiftKeyDown() && CommodityLife.sellCore(player, this)) return InteractionResult.sidedSuccess(false);
             if (job() == Job.SHOPKEEPER) ShopMenu.open(player, this);
             else if (job() == Job.EXAMINER || badgeCounter() && atBadgeCounter()) ExamMenu.open(player, this);
             else HumanFolk.interact(player, this);

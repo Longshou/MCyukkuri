@@ -92,7 +92,6 @@ final class WoundRenderer {
         final WoundSurface mesh;
         final Object restSet;
         final boolean drawBody;
-        final boolean corePresent;
         final BodyWound.Site contact;
         final CavityRenderer cavity;
         final Topology topology;
@@ -111,16 +110,16 @@ final class WoundRenderer {
         final List<SurfaceMark> marks=new ArrayList<>();
         List<Face> patchFaces=List.of();
         private final boolean wet, supineWet;
-        Geometry(WoundSurface mesh,List<BodyWound> wounds,List<SkinDecal> signs,String expression,boolean corePresent,boolean wet,boolean supineWet,BodyWound.Site contact){
+        Geometry(WoundSurface mesh,List<BodyWound> wounds,List<SkinDecal> signs,String expression,boolean wet,boolean supineWet,BodyWound.Site contact){
             this.mesh=mesh;this.wounds=List.copyOf(wounds);this.signs=List.copyOf(signs);restSet=mesh.restSet(expression);
             this.contact=contact;
-            this.corePresent=corePresent;this.wet=wet;this.supineWet=supineWet;
+            this.wet=wet;this.supineWet=supineWet;
             drawBody=false;topology=topology(mesh,expression);int count=mesh.weights.length;
             var coreSign=signs.stream().filter(s->s.kind()==WoundKind.CORE).findFirst().orElse(null);
             var coreWound=coreSign==null?null:wounds.stream().filter(w->BodySigns.deep(w)&&w.triangle()==coreSign.triangle()
                     &&w.u()==coreSign.u()&&w.v()==coreSign.v()).findFirst().orElse(null);
             var opening=coreWound==null?null:BodyCavity.opening(mesh,coreWound);
-            cavity=opening==null?null:new CavityRenderer(mesh,opening,topology.original,wounds,coreSign.severity()>=3,corePresent);
+            cavity=opening==null?null:new CavityRenderer(mesh,opening,topology.original,wounds,coreSign.severity()>=3);
             rest=new Vector3f[count];posed=new Vector3f[count];
             for(var w:wounds)if(mesh.valid(w)&&(w.kind()==WoundKind.DIRT||w.kind()==WoundKind.MOLD))author(SkinDecal.of(w,mesh.displaySite(w)));
             for(var sign:signs)if(mesh.valid(sign))author(sign);
@@ -328,18 +327,14 @@ final class WoundRenderer {
             }
         }
         boolean supine=e.contactPose().equals("FIXED")||e.contactPose().equals("SUPINE");
-        return render(e,e.assetId(),expression,all,signs,e.livePregnancyProgress(),health,e.profile().houseBody(),true,leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact);
+        return render(e,e.assetId(),expression,all,signs,e.livePregnancyProgress(),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact);
     }
     static void render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
                        Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay){
-        render(key,asset,expression,wounds,signs,pregnancy,healthFraction,house,true,world,stack,body,buffers,light,overlay);
-    }
-    static void render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
-                       boolean corePresent,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay){
-        render(key,asset,expression,wounds,signs,pregnancy,healthFraction,house,corePresent,0,false,world,stack,body,buffers,light,overlay,null,null);
+        render(key,asset,expression,wounds,signs,pregnancy,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null);
     }
     private static Contact render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
-                       boolean corePresent,int leakOpacity,boolean supine,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,BodyWound.Site contact){
+                       int leakOpacity,boolean supine,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,BodyWound.Site contact){
         var propBuffers=evidence==null?buffers:evidence.buffers("prop",buffers);
         if(evidence!=null){body=evidence.buffer("body",body);buffers=evidence.buffers("body",buffers);}
         // Mechanical wounds, scars and heat now share the authored hair/skin renderer.
@@ -351,8 +346,8 @@ final class WoundRenderer {
         long frame=PoseNeighbors.frame;
         var mesh=WoundSurface.get(asset);var geometry=CACHE.get(key,frame);
         String faceExpression=deforms(wounds)?YukkuriModel.get(asset).geometryExpression(expression):"";
-        if(geometry==null||geometry.mesh!=mesh||geometry.corePresent!=corePresent||geometry.wet!=wet||geometry.supineWet!=supineWet||!Objects.equals(geometry.contact,contact)||!geometry.same(wounds,signs)||!geometry.accepts(faceExpression)){
-            geometry=new Geometry(mesh,wounds,signs,faceExpression,corePresent,wet,supineWet,contact);CACHE.put(key,geometry,frame);}
+        if(geometry==null||geometry.mesh!=mesh||geometry.wet!=wet||geometry.supineWet!=supineWet||!Objects.equals(geometry.contact,contact)||!geometry.same(wounds,signs)||!geometry.accepts(faceExpression)){
+            geometry=new Geometry(mesh,wounds,signs,faceExpression,wet,supineWet,contact);CACHE.put(key,geometry,frame);}
         // The puff morph is off while wound geometry is drawn, so the wounded skin keeps its rest shape.
         var temp=geometry.temp;for(int i:geometry.uniqueVertices){var dest=geometry.posed[i].zero();var w=mesh.weights[i];for(int k=0;
                 k<w.length;k+=2){world[(int)w[k]].transformPosition(geometry.rest[i],temp);dest.fma(w[k+1],temp);}}

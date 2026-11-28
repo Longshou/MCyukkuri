@@ -11,32 +11,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 
 /**
- * {@code /yukkuri body core <remains>}: cut the centre filling out of remains without a player; {@code rot|soak <remains> <ticks>}: set the
- * decay or water clock (tests and the showcase); {@code bury <remains>}: shovel remains into a grave like a player standing at the
- * command's position and rotation (showcase start); {@code info <remains>}: read the stored cause category, form and clocks.
+ * {@code /yukkuri body rot|soak <remains> <ticks>}: set the decay or water clock (tests and the showcase); {@code bury <remains>}:
+ * shovel remains into a grave like a player standing at the command's position and rotation (showcase start); {@code info <remains>}:
+ * read the stored cause category, form and clocks.
  */
 public final class BodyCommands {
     private BodyCommands() {}
 
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
         return Commands.literal("body")
-                .then(Commands.literal("core").then(Commands.argument("remains", EntityArgument.entities()).executes(context -> {
-                    int cut = 0;
-                    for (var entity : EntityArgument.getEntities(context, "remains")) {
-                        if (!(entity instanceof RemainsEntity remains)) continue;
-                        var core = remains.cutCore();
-                        if (core.isEmpty()) {
-                            context.getSource().sendFailure(Component.literal("#" + remains.getId() + ": no centre filling (" +
-                                    (remains.data().getBoolean("CoreTaken") ? "taken" : "core hurt") + ")"));
-                            continue;
-                        }
-                        remains.spawnAtLocation(core, .3f);
-                        cut++;
-                    }
-                    int total = cut;
-                    if (total > 0) context.getSource().sendSuccess(() -> Component.literal("cut " + total + " centre filling"), true);
-                    return total;
-                })))
                 // Tests and the showcase: age remains to a given decay clock (24000 = one game day lying in the world).
                 .then(Commands.literal("rot").then(Commands.argument("remains", EntityArgument.entities())
                         .then(Commands.argument("ticks", LongArgumentType.longArg(0)).executes(context -> {
@@ -83,7 +66,7 @@ public final class BodyCommands {
                                 + " rot=" + RemainsRot.id(remains.stage()) + "(" + remains.rot() + ")"
                                 + " water=" + RemainsWater.id(remains.waterStage()) + "(" + remains.soak() + ")"
                                 + " in_water=" + remains.isInWater()
-                                + " food=" + CorpseFood.remaining(data) + "/" + CorpseFood.capacity(data) + " core=" + RemainsEntity.hasCore(data);
+                                + " food=" + CorpseFood.remaining(data) + "/" + CorpseFood.capacity(data);
                         var stem=RemainsStem.visible(data);
                         context.getSource().sendSuccess(() -> Component.literal(stem==null?text:text+" stem="+stem.brood()
                                 +" progress="+stem.progress()+" fruit="+stem.count()+" absent="+stem.absentMask()

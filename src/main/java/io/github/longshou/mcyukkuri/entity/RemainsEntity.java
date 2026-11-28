@@ -23,7 +23,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.*;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
-import net.neoforged.neoforge.common.Tags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
@@ -36,7 +35,6 @@ import net.minecraft.world.phys.AABB;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
-import io.github.longshou.mcyukkuri.body.FillingResource;
 import io.github.longshou.mcyukkuri.body.RemainsCause;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.body.RemainsWater;
@@ -45,8 +43,6 @@ import io.github.longshou.mcyukkuri.status.Marks;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import java.util.function.BooleanSupplier;
@@ -83,16 +79,16 @@ public final class RemainsEntity extends Entity {
     }
     /**
      * Water softens and then dissolves the body; a stage never reverses. Dissolving takes the remaining filling into the water:
-     * the shared food balance becomes zero and the centre filling is gone, which the log records with the real before value.
+     * the shared food balance becomes zero, which the log records with the real before value.
      */
     private void refreshWater(){
         int now=RemainsWater.stageFor(soak),before=waterStage;if(now<=before)return;
-        var stack=remains();var old=data();float food=CorpseFood.remaining(old);boolean core=hasCore(old);
+        var stack=remains();var old=data();float food=CorpseFood.remaining(old);
         CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->{tag.putInt(RemainsWater.STAGE,now);if(now==RemainsWater.DISSOLVING)tag.putFloat(CorpseFood.REMAINING,0);});
         setRemains(stack);var after=data();
         // At most two transitions per body, each a real resource change: never throttled.
-        GameplayLog.event(this,"body","remains water stage {} -> {}; soak={} food {} -> {} core {} -> {} category={} identity={}",
-                RemainsWater.id(before),RemainsWater.id(now),soak,food,CorpseFood.remaining(after),core,hasCore(after),RemainsCause.of(after),
+        GameplayLog.event(this,"body","remains water stage {} -> {}; soak={} food {} -> {} category={} identity={}",
+                RemainsWater.id(before),RemainsWater.id(now),soak,food,CorpseFood.remaining(after),RemainsCause.of(after),
                 after.hasUUID("Identity")?after.getUUID("Identity"):"none");
     }
     /** Set the soaking clock (/yukkuri body soak); the stage still only moves forward. */
@@ -232,7 +228,6 @@ public final class RemainsEntity extends Entity {
         if(isRemoved()||player.isSpectator()||!player.mayBuild()||player.distanceToSqr(this)>36)return InteractionResult.PASS;
         var held=player.getItemInHand(hand);
         if(held.is(ItemTags.SHOVELS))return bury(player,hand);
-        if(held.is(ItemTags.SWORDS)||hand==InteractionHand.MAIN_HAND&&held.is(Tags.Items.TOOLS_SHEAR))return takeCore(player,hand);
         if(!held.isEmpty())return InteractionResult.PASS;
         if(player.isSecondaryUseActive() && JunkHeadwear.read(data())!=null){
             if(!level().isClientSide)releaseJunk(() -> {
@@ -243,33 +238,6 @@ public final class RemainsEntity extends Entity {
         }
         if(!level().isClientSide){player.setItemInHand(hand,remains());discard();}
         return InteractionResult.sidedSuccess(level().isClientSide);
-    }
-    /** Whether these remains still hold a centre filling: the core was never hurt and nobody has taken it yet. */
-    public static boolean hasCore(CompoundTag data){return !data.getCompound("Body").getBoolean("CoreHurt")&&!data.getBoolean("CoreTaken")&&RemainsRot.stage(data)==RemainsRot.FRESH
-            &&RemainsWater.stage(data)<RemainsWater.DISSOLVING;}
-    /** Cut out the centre filling (komicolle 11518802: the darkest, sweetest part). Only once, and only from an unhurt core. */
-    private InteractionResult takeCore(Player player,InteractionHand hand){
-        if(level().isClientSide)return InteractionResult.SUCCESS;
-        var data=data();
-        if(!hasCore(data)){
-            player.displayClientMessage(Component.translatable(data.getBoolean("CoreTaken")?"remains.mcyukkuri.core_taken":RemainsWater.stage(data)==RemainsWater.DISSOLVING
-                    &&!data.getCompound("Body").getBoolean("CoreHurt")?"remains.mcyukkuri.core_dissolved":data.getCompound("Body")
-                    .getBoolean("CoreHurt")?"remains.mcyukkuri.core_broken":"remains.mcyukkuri.core_rotten"),true);
-            return InteractionResult.FAIL;
-        }
-        var core=cutCore();
-        if(!player.getInventory().add(core))player.drop(core,false);
-        if(!player.getAbilities().instabuild)player.getItemInHand(hand).hurtAndBreak(1,player,LivingEntity.getSlotForHand(hand));
-        player.displayClientMessage(Component.translatable("remains.mcyukkuri.core_cut"),true);
-        level().playSound(null,blockPosition(),SoundEvents.HONEY_BLOCK_BREAK,SoundSource.PLAYERS,.6f,1.2f);
-        return InteractionResult.CONSUME;
-    }
-    /** Server side: take the centre filling out (EMPTY when there is none) and mark the remains. Also used by /yukkuri body. */
-    public ItemStack cutCore(){
-        var data=data();if(level().isClientSide||!hasCore(data))return ItemStack.EMPTY;
-        var core=FillingResource.core(data,getRandom());
-        var stack=remains();CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->tag.putBoolean("CoreTaken",true));setRemains(stack);
-        return core;
     }
     private InteractionResult bury(Player player,InteractionHand hand){
         BlockPos top=graveTop();

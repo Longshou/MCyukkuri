@@ -1,4 +1,4 @@
-"""Builds the centre-filling prop (item and dropped portion): a compact, glossy lump, darker and redder than leaked filling.
+"""Builds the body-filling prop drawn at a mouth, a wound or a leak outlet: a compact, glossy lump, darker and redder than leaked filling.
 
 Komicolle 11518802: the centre filling is the darker part in the middle of the body and the sweetest. Project-original shape
 and colours; no external reference image. Outputs (format 1 prop):
@@ -107,7 +107,7 @@ def preview(mesh_bytes, png_bytes):
         tris.append((sum(p[2] for p in pts) / 3, [(p[0], p[1]) for p in pts], tuple(int(c * light) for c in colour)))
     for _, pts, colour in sorted(tris, key=lambda t: -t[0]):
         draw.polygon(pts, fill=colour)
-    draw.text((6, 4), "core_filling (item / dropped)", fill=(40, 50, 40))
+    draw.text((6, 4), "core_filling (body filling)", fill=(40, 50, 40))
     out = (ROOT.parents[1] if ROOT.parent.name == ".worktrees" else ROOT) / ".local/previews/injury/core_filling.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     img.save(out)

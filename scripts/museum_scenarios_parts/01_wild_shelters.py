@@ -417,7 +417,6 @@ add('den_barrier_predator', 'den', '会封洞的灵梦躲避捕食种', '会封�
     '会封洞的灵梦带着 2 根洞口枝条。灵梦进洞后，南面出现饥饿蕾米莉亚。看它察觉危险后封洞，等附近没有捕食种再拆开。',
     '约 1–2 分钟，可倍速', [
         box(-9, 0, -5, 9, 0, 14, 'minecraft:air', 'replace minecraft:short_grass'),
-        item('mcyukkuri:core_filling', 1, 0, 21, 'filling'),
         yk('reimu', 0, -1, 'wise', label='会封洞的灵梦', boldness=20, self_control=100, skills=_seal_skill, lead=True, **pair_ready()),
         home('wise', 0, -1), f'yukkuri scenario twigs {sel("wise")} 2'],
     late=[Retry(yk('remilia', 0, 12, 'hunter', label='饥饿捕食种', nutrition=48, energy=95, boldness=80),

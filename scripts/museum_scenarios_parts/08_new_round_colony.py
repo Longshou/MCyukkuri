@@ -1,6 +1,5 @@
 # ====================================================================================================== new since the last round (not yet played)
 NEW = '待验证：新场景，尚未在游戏里实测。'
-REMAINS_NEAR = '@e[type=mcyukkuri:yukkuri_remains,distance=..48,limit=1,sort=nearest]'
 HARSH = 15                     # Low friendliness; fear and recognition remain separate.
 
 
@@ -297,16 +296,6 @@ add('learned_fire', 'body', '烫伤后看见火会退开', '烫伤后看见火�
         yk('reimu',7,0,'unburnt',label='未烫伤对照',uuid=uid('learned_fire','unburnt'),**pair_ready()),
     ],env=DAY,vantage=(0,8),give=['minecraft:flint_and_steel','mcyukkuri:orange_juice'],
     reads=[('读烫伤',f'yukkuri status {sel("burnt")} raw'),('读对照',f'yukkuri status {sel("unburnt")} raw')])
-
-add('core_filling', 'body', '遗体取出中枢馅，伤者吃下', '遗体取出中枢馅，伤者吃下',
-    '一只有正面深伤的灵梦身体耗尽（核心完好）留下空壳，2 秒后割出独立中枢馅，遗体创腔保留但不再画核心；旁边重伤又饿的魔理沙吃下它：血 +4、营养 +10、不安下降。普通食用量为零仍可取一次核心，搬起放下不能让核心重新出现',
-    '约 10–30 秒', [
-        yk('reimu', 0, 0, 'dead', **pair_ready()),
-        set_status('dead', 'health.wound_at', 'front:dent:3'),
-        yk('marisa', 5, 0, 'hurt', lead=True, nutrition=30, energy=95),
-        set_status('hurt', 'health.wound_at', 'side:dent:3'), set_status('hurt', 'health.health', 4),
-        f'damage {sel("dead")} 100 minecraft:generic'],
-    late=[f'yukkuri body core {REMAINS_NEAR}'], note=NEW, vantage=(0, 10), reads=[('读受伤者', f'yukkuri status {sel("hurt")}')])
 
 _rot = [uid('remains_rot', k) for k in ('fresh', 'stale', 'rotten')]
 add('remains_rot', 'body', '遗体腐败发臭，旁人走开', '遗体腐败发臭，旁人走开',

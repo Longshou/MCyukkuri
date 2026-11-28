@@ -11,6 +11,6 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_core.json.gz"
   ],
   "technical_texture": "src/main/resources/assets/mcyukkuri/textures/props/body_cavity_white.png",
-  "geometry": "body/BodyCavity shares the actual opening with injury hit checks; client clips skin and face layers, skins the authored dough lip and filling walls toward one central core; CoreTaken remains keep an empty cavity",
+  "geometry": "body/BodyCavity shares the actual opening with injury hit checks; client clips skin and face layers, skins the authored dough lip and filling walls toward one central core",
   "status": "user_requested_selection_pending_runtime_review"
 }

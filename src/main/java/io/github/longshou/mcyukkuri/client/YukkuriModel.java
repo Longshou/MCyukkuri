@@ -1685,7 +1685,7 @@ public final class YukkuriModel {
             long perfStart=WoundLod.start();
             if(compatible&&HairWoundAssets.model(id)!=null&&(!wounds.isEmpty()||floorBurn))
                 woundDisplay=HairWoundRenderer.prepare(entity,this,id,expression,wounds,entity.visibleSigns(),health,hairLoss,
-                        hatProp==null&&(accessory||pieces||hatMotion.equals("HAT_REMOVE")),headwear,true,cameraDistanceSquared(stack));
+                        hatProp==null&&(accessory||pieces||hatMotion.equals("HAT_REMOVE")),headwear,cameraDistanceSquared(stack));
             if(woundDisplay!=null)WoundLod.time(WoundLod.PREPARE,perfStart);
             // Taking the cap buffer here would end the body's buffer before any body vertices are written.
             hatDamageDraw.deferCaps();
@@ -1761,7 +1761,7 @@ public final class YukkuriModel {
     }
     /** The remains data a frame reads, derived once per synced snapshot (RemainsRenderer caches it per entity). */
     record RemainsInputs(List<BodyWound> wounds,UUID seed,int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
-                         int headwear,int hairLoss,boolean coreKept,int medal,int wear,JunkHeadwear junk){}
+                         int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk){}
     RemainsInputs remainsInputs(CompoundTag data){
         var body=data.getCompound("Body");
         var mesh=WoundSurface.get(id);
@@ -1778,7 +1778,7 @@ public final class YukkuriModel {
         float foodCapacity=CorpseFood.capacity(data);
         float fullness=foodCapacity<=0?0:Math.clamp(CorpseFood.remaining(data)/foodCapacity,0,1);
         return new RemainsInputs(wounds,seed,rotStage,packedSigns,fullness,data.getInt("SubspeciesFlags"),
-                !data.contains("Accessory")||data.getBoolean("Accessory"),data.getInt("Headwear"),body.getInt("HairLoss"),!data.getBoolean("CoreTaken"),data.getInt("Medal"),
+                !data.contains("Accessory")||data.getBoolean("Accessory"),data.getInt("Headwear"),body.getInt("HairLoss"),data.getInt("Medal"),
                 // a retention death keeps its hard leaf and swelling: the living wear bits, drawn the same way (RemainsRenderer)
                 data.getCompound(LeafSwaddle.REMAINS_KEY).getInt("Wear"),JunkHeadwear.read(data));
     }
@@ -1798,13 +1798,13 @@ public final class YukkuriModel {
         try{
             long perfStart=WoundLod.start();
             if(woundGeometryCompatible()&&HairWoundAssets.model(id)!=null&&(!wounds.isEmpty()||(packedSigns&BodySigns.FOOT_BURNED)!=0))
-                woundDisplay=HairWoundRenderer.prepare(key,this,id,face,wounds,packedSigns,0,in.hairLoss(),accessory&&hatProp==null,headwear,in.coreKept(),cameraDistanceSquared(stack));
+                woundDisplay=HairWoundRenderer.prepare(key,this,id,face,wounds,packedSigns,0,in.hairLoss(),accessory&&hatProp==null,headwear,cameraDistanceSquared(stack));
             if(woundDisplay!=null)WoundLod.time(WoundLod.PREPARE,perfStart);
             long bodyStart=woundDisplay==null?0:WoundLod.start();
             render("idle",0,stack,buffer,light,overlay,accessory,Behaviors.IDLE,0,in.hairLoss());
             if(woundDisplay!=null)WoundLod.time(WoundLod.BODY,bodyStart);
             long surfaceStart=woundDisplay==null?0:WoundLod.start();
-            if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,in.coreKept(),world,stack,buffer,buffers,light,overlay);
+            if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay);
             if(woundDisplay!=null){WoundLod.time(WoundLod.SURFACE,surfaceStart);long displayStart=WoundLod.start();
                 woundDisplay.render(world,0,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
             // Taken last: the body and wound passes above still write into their own buffers.

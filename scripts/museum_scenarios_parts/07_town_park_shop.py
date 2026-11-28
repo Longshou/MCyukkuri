@@ -656,7 +656,6 @@ add('street_tidy', 'town', '街道：居民把地上的垃圾扫回桶里', '街
 
 # ---- shop and factories: the whole building is placed by `human build`, which levels the lot and fills the shop itself
 STOCK = '@e[type=#mcylab:yukkuri,distance=..60,nbt={NeoForgeData:{HumanCommerce:{Use:"stock"}}}]'
-CORE_FILLING = 'mcyukkuri:core_filling[minecraft:custom_data={FillingVersion:1,Composition:"core",Method:"core",Nutrition:10,Sweetness:90,Odor:0,Variant:"reimu"}] 2'
 # Any shop staff member (all three have the same job and the same menu).
 SHOP_STAFF = '@e[nbt={HumanJob:1},distance=..80,sort=nearest,limit=1]'
 SHOP_ACCESS = {'shop_build': (8, 6), 'shop_window': (8, 6), 'shop_buy': (8, 6), 'shop_browse': (8, 6),
@@ -690,7 +689,7 @@ add('shop_build', 'shop', '宠物店分房：单间、同窝后院和店员日�
      'data merge block ~14 ~2 ~11 {Waste:3.0d}', 'data merge block ~12 ~2 ~-4 {Waste:3.0d}',
      f'yukkuri status set {ALICE} growth.age_ticks 148000', f'yukkuri status set {BOOTH.format("remilia", 2)} growth.age_ticks 156000',
      shop_need(ALICE, 'nutrition', 42), shop_need(BOOTH.format('remilia', 2), 'nutrition', 42)],
-    give=['minecraft:emerald 128', 'mcyukkuri:badge_handbook', CORE_FILLING], env=DAY, vantage=(8, 21, 180, 0),
+    give=['minecraft:emerald 128', 'mcyukkuri:badge_handbook'], env=DAY, vantage=(8, 21, 180, 0),
     capture=dict(shots=(60,), sequences=(), observe=False,
                  views={'facade': dict(position=(0.0, 3.5, 23.0), look_at=(0.0, 4.0, 14.0)),
                         'exam': dict(position=(-7.5, 3.6, 7.5), look_at=(-13.5, 2.8, 11.5))}),

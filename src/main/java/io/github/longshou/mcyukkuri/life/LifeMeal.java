@@ -12,7 +12,6 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.life.Taste.Verdict;
 import io.github.longshou.mcyukkuri.body.BodyEffects;
 import io.github.longshou.mcyukkuri.body.BodyFood;
-import io.github.longshou.mcyukkuri.body.FillingResource;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -175,11 +174,11 @@ final class LifeMeal {
     }
 
     boolean edible(ItemStack food){return food.is(YukkuriEntity.FOOD)&&o.entity().profile().diet().plants()||o.entity().profile().diet().eats(food)||Toxins.dose(food)>0&&o.nutrition()<Toxins.STARVING||Consumables.kind(food)==Consumables.Kind.SPICY
-            ||FillingResource.isCore(food)||o.entity().getVariant().isPredator()&&!InfantFood.preyBite(food).isEmpty()
+            ||o.entity().getVariant().isPredator()&&!InfantFood.preyBite(food).isEmpty()
             ||o.entity().profile().houseBody()&&food.is(ModItems.FOOD_SCRAP.get())
             ||food.is(ModItems.WASTE.get())&&o.entity().settlement().duties().pit().eatsWaste();}
 
-    boolean acceptsFood(ItemStack food){return edible(food)&&(!FillingResource.isCore(food)||FillingResource.acceptable(o.entity(),food));}
+    boolean acceptsFood(ItemStack food){return edible(food);}
 
     private int tasteFor(UUID giver) {
         return Taste.effective(o.pickiness(), SocialDisposition.selfEsteem(o.entity()), o.personality().trust(giver));
@@ -650,7 +649,6 @@ final class LifeMeal {
                     o.doses().clearReturnBottle();feeder=null;o.entity().gameEvent(GameEvent.DRINK);
                 }else{
                 boolean scrap=mouth.is(ModItems.FOOD_SCRAP.get());
-                boolean filling=FillingResource.isCore(mouth);
                 boolean spicy=Consumables.kind(mouth)==Consumables.Kind.SPICY;
                 boolean sweet=Sweets.is(mouth);
                 boolean grass=FoodTaste.grass(mouth);
@@ -669,7 +667,6 @@ final class LifeMeal {
                 if(spicy){gain=12;o.doses().spicyTicks(240);o.increaseDryness(45);}
                 else if(sweet)o.increaseDryness(Sweets.dryness(mouth));
                 else if(mouth.is(ModItems.GRAIN_BUDGET.get())||mouth.is(ModItems.GRAIN_REGULAR.get()))o.increaseDryness(15); // premium grain never leaves the pet thirsty
-                if(filling)FillingResource.swallowed(o.entity(),mouth);
                 // The held item is retired at the same server step that grants nutrition.
                 occupancy().clear(Purpose.MEAL);
                 complaints.remove(mouth.getItem());
@@ -685,7 +682,7 @@ final class LifeMeal {
                 var bond = o.personality().relation(bondTarget);
                 double esteem = SocialDisposition.selfEsteem(eater);
                 double wariness = SocialDisposition.wariness(eater, bond);
-                boolean ordinaryAdult = eater.family().adult() && !preparedMeal && !filling && !scrap && !sweet;
+                boolean ordinaryAdult = eater.family().adult() && !preparedMeal && !scrap && !sweet;
                 boolean premium = mouth.is(ModItems.GRAIN_PREMIUM.get());
                 boolean guarded = ordinaryAdult && pleasant && wariness >= .4;
                 boolean defiant = ordinaryAdult && pleasant && feeder != null && !guarded
@@ -695,7 +692,7 @@ final class LifeMeal {
                 if(spicy)o.entity().body().poisoned(Toxins.SPICY_DOSE);
                 else if(toxic>0)o.entity().body().poisoned(toxic);
                 if(waste)o.changeHygiene(-PIT_MEAL_DIRT);
-                if(!filling&&!spicy&&toxic==0&&!waste)o.entity().heal(2);
+                if(!spicy&&toxic==0&&!waste)o.entity().heal(2);
                 if (!spicy) { o.personality().fed(feeder, pleasant); WildEvents.fed(o.entity(),feeder); }
                 if (sharedMeal && pleasant && feeder != null) {
                     eater.kindness().swallowed(feeder);

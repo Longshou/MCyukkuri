@@ -1253,8 +1253,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private boolean edibleDrop(ItemEntity item) {
         return item.isAlive() && !item.hasPickUpDelay() && animal.hasLineOfSight(item)
-                && (FillingResource.isCore(item.getItem()) && animal.life().acceptsFood(item.getItem())
-                    || item.getItem().is(ModItems.REMAINS.get()) && edibleCorpseData(FillingResource.data(item.getItem())));
+                && item.getItem().is(ModItems.REMAINS.get()) && edibleCorpseData(FillingResource.data(item.getItem()));
     }
     private boolean edibleCorpse(RemainsEntity remains) {
         return remains.isAlive() && !remains.isRemoved() && animal.hasLineOfSight(remains) && edibleCorpseData(remains.data());
@@ -1864,18 +1863,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (task != Task.SCAVENGE || food != feeding) return;
             if (animal.distanceToSqr(feeding) < 1 && animal.hasLineOfSight(feeding)) {
                 var stack = feeding.getItem();
-                if (stack.is(ModItems.REMAINS.get())) {
-                    if (animal.life().canAcceptBodyFood()) {
-                        float before = CorpseFood.remaining(FillingResource.data(stack));
-                        BodyFood.Bite bite = CorpseFood.take(stack, 1);
-                        if (!bite.isEmpty() && animal.life().acceptBodyFood(bite)) {
-                            feeding.setItem(stack.copy());
-                            GameplayLog.event(animal,"predator","remains feeding carried; remains={} portions={} remaining={} -> {} nutrition={}",
-                                    feeding.getUUID(),bite.portions(),before,CorpseFood.remaining(FillingResource.data(stack)),animal.life().nutrition());
-                        }
+                if (animal.life().canAcceptBodyFood()) {
+                    float before = CorpseFood.remaining(FillingResource.data(stack));
+                    BodyFood.Bite bite = CorpseFood.take(stack, 1);
+                    if (!bite.isEmpty() && animal.life().acceptBodyFood(bite)) {
+                        feeding.setItem(stack.copy());
+                        GameplayLog.event(animal,"predator","remains feeding carried; remains={} portions={} remaining={} -> {} nutrition={}",
+                                feeding.getUUID(),bite.portions(),before,CorpseFood.remaining(FillingResource.data(stack)),animal.life().nutrition());
                     }
-                } else if (animal.life().beginMeal(stack.copyWithCount(1), null, true)) {
-                    stack.shrink(1); if (stack.isEmpty()) feeding.discard(); else feeding.setItem(stack.copy());
                 }
                 stop();
             }

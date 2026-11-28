@@ -47,10 +47,10 @@ final class HairWoundRenderer {
     }
     /** Everything that selects the topology of a prepared body except the face expression. */
     private record Key(String asset,List<VisibleWound> wounds,int signs,int hairLoss,
-                       boolean accessory,int headwear,boolean corePresent,boolean exposed) {
-        boolean same(String asset,List<BodyWound> list,int signs,int hairLoss,boolean accessory,int headwear,boolean corePresent){
+                       boolean accessory,int headwear,boolean exposed) {
+        boolean same(String asset,List<BodyWound> list,int signs,int hairLoss,boolean accessory,int headwear){
             if(!this.asset.equals(asset)||this.signs!=signs||this.hairLoss!=hairLoss||this.accessory!=accessory||this.headwear!=headwear
-                    ||this.corePresent!=corePresent||wounds.size()!=list.size())return false;
+                    ||wounds.size()!=list.size())return false;
             for(int i=0;i<list.size();i++)if(!wounds.get(i).same(list.get(i)))return false;
             return true;
         }
@@ -76,7 +76,7 @@ final class HairWoundRenderer {
     private static final Map<Object,Entry> CACHE=new BoundedRenderCache<>(BoundedRenderCache.MAX_BODIES);
     static void clear(){CACHE.clear();WoundLod.clearOwners();}
     static Prepared prepare(Object owner,YukkuriModel model,String asset,String expression,List<BodyWound> wounds,
-                            int signs,float health,int hairLoss,boolean accessory,int headwear,boolean corePresent,float distanceSquared){
+                            int signs,float health,int hairLoss,boolean accessory,int headwear,float distanceSquared){
         // Leakage clocks and hat regrowth percentages do not change topology.
         // The current fit and bone pose still apply every rendered frame.
         int level=Headwear.visualLevel(headwear);
@@ -84,7 +84,7 @@ final class HairWoundRenderer {
         var geometry=model.woundExpressionKey(expression);
         boolean wantFull=WoundLod.wantsFull(owner,distanceSquared);
         var old=CACHE.get(owner);
-        boolean same=old!=null&&old.key.same(asset,wounds,signs,hairLoss,accessory,level,corePresent);
+        boolean same=old!=null&&old.key.same(asset,wounds,signs,hairLoss,accessory,level);
         // Common frame: nothing but possibly the expression changed, so no key, core opening or list is built.
         if(same&&old.weak==weak){
             var hit=lookup(old,wantFull,geometry);if(hit!=null)return hit;
@@ -93,11 +93,11 @@ final class HairWoundRenderer {
         var core=BodySigns.coreWound(mesh,wounds,(signs&BodySigns.CORE_HURT)!=0,health);
         if(same&&old.key.exposed==(core!=null)){
             old.weak=weak;var hit=lookup(old,wantFull,geometry);if(hit!=null)return hit;
-            return build(old,wantFull&&WoundLod.takeFullBuild(),model,asset,wounds,signs,hairLoss,accessory,core,corePresent,geometry);
+            return build(old,wantFull&&WoundLod.takeFullBuild(),model,asset,wounds,signs,hairLoss,accessory,core,geometry);
         }
-        var key=new Key(asset,wounds.stream().map(VisibleWound::new).toList(),signs,hairLoss,accessory,level,corePresent,core!=null);
+        var key=new Key(asset,wounds.stream().map(VisibleWound::new).toList(),signs,hairLoss,accessory,level,core!=null);
         var entry=new Entry(key,weak);CACHE.put(owner,entry);
-        return build(entry,wantFull&&WoundLod.takeFullBuild(),model,asset,wounds,signs,hairLoss,accessory,core,corePresent,geometry);
+        return build(entry,wantFull&&WoundLod.takeFullBuild(),model,asset,wounds,signs,hairLoss,accessory,core,geometry);
     }
     /** The wanted detail when already built; a full request that is not built yet falls through to the budgeted build. */
     private static Prepared lookup(Entry entry,boolean wantFull,Object geometry){
@@ -106,11 +106,11 @@ final class HairWoundRenderer {
         return null;
     }
     private static Prepared build(Entry entry,boolean full,YukkuriModel model,String asset,List<BodyWound> wounds,int signs,int hairLoss,
-                                  boolean accessory,BodyWound core,boolean corePresent,Object geometry){
+                                  boolean accessory,BodyWound core,Object geometry){
         var slot=entry.slot(full);
         if(slot!=null){var hit=slot.variants.get(geometry);if(hit!=null)return hit;}
         long start=WoundLod.start();
-        var result=new Prepared(model,asset,wounds,signs,hairLoss,accessory,core,corePresent,slot==null?null:slot.shared,!full);
+        var result=new Prepared(model,asset,wounds,signs,hairLoss,accessory,core,slot==null?null:slot.shared,!full);
         WoundLod.built(full,start);
         if(slot==null){slot=new Slot(result,geometry);if(full)entry.full=slot;else entry.simple=slot;}
         else slot.variants.put(geometry,result);
@@ -263,7 +263,7 @@ final class HairWoundRenderer {
         final Vector3f[] posedTriangle={a,b,c};
         final float[] triangleUv=new float[6];
         Prepared(YukkuriModel model,String asset,List<BodyWound> wounds,int signs,int hairLoss,boolean accessory,
-                 BodyWound coreWound,boolean corePresent,Prepared donor,boolean simple){
+                 BodyWound coreWound,Prepared donor,boolean simple){
             this.model=model;this.simple=simple;mesh=WoundSurface.get(asset);tissue=mesh.tissueBone();info=HairWoundAssets.model(asset);deformer=mesh.deformer(wounds);
             // The expression is already applied to the live vertices and the constructor never changes them.
             source=model.woundVertices();
@@ -297,7 +297,7 @@ final class HairWoundRenderer {
                 // Ordinary cuts and core cuts both get the skin depth field, so hair beside or behind the opening channel stays uncut.
                 for(var cut:cuts)if(cut.open()&&(cut.core!=null||!simple))depthField(cut);
                 // The core mesh alone; the hole walls are built from the real skin edge in the tail.
-                cavity=opening==null||!corePresent?null:new CavityRenderer(mesh,opening,new Vector3f[0],wounds,(signs&BodySigns.CORE_HURT)!=0,corePresent,false,false);
+                cavity=opening==null?null:new CavityRenderer(mesh,opening,new Vector3f[0],wounds,(signs&BodySigns.CORE_HURT)!=0,false,false);
                 if(whole>0)rigidOffsets();
             }
             // Vertices no expression moves keep the donor's already deformed display point.

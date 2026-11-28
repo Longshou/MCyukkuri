@@ -4,7 +4,6 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
-import io.github.longshou.mcyukkuri.body.FillingResource;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
@@ -305,7 +304,7 @@ public final class Cannibalism extends Goal {
     }
     private ItemEntity foodNearby() {
         return level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(8, 3, 8),
-                i -> i.isAlive() && !i.hasPickUpDelay() && entity.life().acceptsFood(i.getItem()) && !FillingResource.isCore(i.getItem())
+                i -> i.isAlive() && !i.hasPickUpDelay() && entity.life().acceptsFood(i.getItem())
                         && reachable(i)).stream().findFirst().orElse(null);
     }
     /** A living adult, free-living, unrecognised hatless yukkuri that is not a pet and not a monster; kin and group get no exemption. */

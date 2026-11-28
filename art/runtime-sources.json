@@ -94,7 +94,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_core.json.gz"
     ],
     "technical_texture": "src/main/resources/assets/mcyukkuri/textures/props/body_cavity_white.png",
-    "geometry": "body/BodyCavity shares the actual opening with injury hit checks; client clips skin and face layers, skins the authored dough lip and filling walls toward one central core; CoreTaken remains keep an empty cavity",
+    "geometry": "body/BodyCavity shares the actual opening with injury hit checks; client clips skin and face layers, skins the authored dough lip and filling walls toward one central core",
     "status": "user_requested_selection_pending_runtime_review"
   },
   "body_marks": {
@@ -305,7 +305,7 @@
     "runtime_model": "src/main/resources/assets/mcyukkuri/yukkuri_props/core_filling.json",
     "runtime_index": "src/main/resources/assets/mcyukkuri/yukkuri_props/body-index.json",
     "runtime_texture": "src/main/resources/assets/mcyukkuri/textures/props/core_filling.png",
-    "use": "item and dropped-portion look of the centre filling (client/PropItemRenderer, client/BodyEffectsRenderer, client/BodyFoodMouthRenderer, client/WoundRenderer)",
+    "use": "body-filling lumps and crumbs at mouth, wounds and leak outlets (client/BodyEffectsRenderer, client/BodyFoodMouthRenderer, client/WoundRenderer)",
     "origin": "project original; no external reference image",
     "standard_status": "pending_user_confirmation"
   },

@@ -6,7 +6,6 @@ import net.minecraft.world.level.biome.Biome;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.BodyFood;
-import io.github.longshou.mcyukkuri.body.FillingResource;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -216,9 +215,6 @@ public final class MindLife {
     /** Called by YukkuriLife at the step a meal is swallowed. {@code petSweet}: Sweets.eaten already eased a pet. */
     public void ate(ItemStack swallowed, boolean petSweet) {
         if (entity.level().isClientSide) return;
-        var tag = FillingResource.data(swallowed);
-        if (FillingResource.isCore(swallowed) && "foul".equals(tag.getString("Taste"))) { add(12, "foul_filling"); return; }
-        if (FillingResource.isCore(swallowed) && "stale".equals(tag.getString("Taste"))) { add(6, "stale_filling"); return; }
         if (Consumables.kind(swallowed) == Consumables.Kind.SPICY) { add(6, "spicy"); return; }
         if (Sweets.is(swallowed)) { if (!petSweet) add(-8, "sweets"); return; }
         if (FoodTaste.grass(swallowed)) { felt(EmotionEvent.BITTER_TASTE); return; }

@@ -26,7 +26,6 @@ import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.mind.Naming;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
-import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Marks;
@@ -50,6 +49,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
 
@@ -268,11 +268,6 @@ public final class BodyLife {
         if(entity.isOnFire())return "on_fire";
         return "none";
     }
-    /** Eating a centre filling restores health and eases unease (project design). */
-    public void ateCore(int sweetness){
-        if(entity.level().isClientSide||!entity.isAlive()||dying>0)return;
-        entity.heal(4);entity.mind().add(-(10+sweetness/5f),"core_filling");entity.syncBody();
-    }
     /** Spice hurts only when the poison load is already high; a bearable dose just stings (komicolle 11518847). */
     public void irritated(){
         if(toxin<SICK_TOXIN)return;
@@ -444,7 +439,7 @@ public final class BodyLife {
         var at=WoundPlacement.outlet(entity,site);
         boolean fire=source.is(DamageTypeTags.IS_FIRE)||strike.shape().thermal();
         if(fire)level.sendParticles(ParticleTypes.SMOKE,at.x,at.y,at.z,5,.05,.05,.05,.01);
-        else level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM,new ItemStack(ModItems.CORE_FILLING.get())),at.x,at.y,at.z,6,.06,.06,.06,.04);
+        else level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM,new ItemStack(Items.BEETROOT)),at.x,at.y,at.z,6,.06,.06,.06,.04);
     }
     private void emitWound(String reason,float loss,BodyWound outlet){
         if(loss<=0)return;
@@ -778,9 +773,7 @@ public final class BodyLife {
         tag.putInt("MoldContact",moldContact);
         tag.putInt("NoticedMoldTier",noticedMoldTier);
                 tag.putBoolean("FootBurned",footBurned);tag.putInt("FootScorch",footScorch);tag.putInt("Toxin",toxin);tag.putInt("MoldSpread",moldSpread);tag.putInt("HairLoss",hairLoss);
-        tag.putInt("Dying",dying);tag.putString("DyingCause",dyingCause);
-        // The centre filling is the sweetest part; unease before death sweetens it further (docs/FEATURES.md).
-        if(!coreHurt)tag.putInt("CoreSweetness",Math.min(100,entity.mind().fillingSweetness()+25));return tag;}
+        tag.putInt("Dying",dying);tag.putString("DyingCause",dyingCause);return tag;}
     public void remapSurface(String previous){
         if(wounds.isEmpty()||previous.equals(entity.subspecies().assetId()))return;
         var old=WoundSurface.get(previous);var current=WoundSurface.get(entity.subspecies().assetId());
