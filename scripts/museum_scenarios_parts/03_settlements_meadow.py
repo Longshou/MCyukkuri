@@ -200,8 +200,10 @@ add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯�
           Retry(f'execute as {_HARSH} run yukkuri status set @s personality.friendliness 20', _PIT_ADULTS, tries=1, first=200),
           Retry(f'execute as {_HARSH} run yukkuri status set @s personality.intelligence 30', _PIT_ADULTS, tries=1, first=210),
           # The pit is the slave's only food: a colony whose self-control is too low to walk to the pit soils the ground at the
-          # burrow instead and never stocks it, so the scene stages a colony that does choose the pit edge.
+          # burrow instead and never stocks it, so the scene stages a colony that does choose the pit edge, starting mid-cycle
+          # rather than twenty thousand ticks from its first natural pit trip.
           Retry(f'execute as {_HARSH} run yukkuri status set @s personality.self_control 75', _PIT_ADULTS, tries=1, first=220),
+          Retry(f'execute as {_HARSH} run yukkuri status set @s needs.bladder 50', _PIT_ADULTS, tries=1, first=230),
           Retry(_COLONY_RELIEVES, _PIT_ADULTS, tries=1, first=600),
           Retry(_COLONY_RELIEVES, _PIT_ADULTS, tries=1, first=1600),
           Retry(_COLONY_RELIEVES, _PIT_ADULTS, tries=1, first=2600)],

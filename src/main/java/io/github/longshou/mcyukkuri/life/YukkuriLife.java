@@ -1357,7 +1357,7 @@ public final class YukkuriLife {
     }
 
     private boolean wantsOrdinarySleep() {
-        return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && !entity.family().mealAwaits();
+        return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && !entity.family().mealAwaits() && needWakeCause() == null;
     }
 
     private boolean planBedClaim(boolean penned, boolean wantsRest) {
