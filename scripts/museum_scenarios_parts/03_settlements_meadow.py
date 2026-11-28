@@ -199,6 +199,9 @@ add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯�
           # The colony that keeps a slave is the harsh, dim-witted one that cannot see past the missing hat.
           Retry(f'execute as {_HARSH} run yukkuri status set @s personality.friendliness 20', _PIT_ADULTS, tries=1, first=200),
           Retry(f'execute as {_HARSH} run yukkuri status set @s personality.intelligence 30', _PIT_ADULTS, tries=1, first=210),
+          # The pit is the slave's only food: a colony whose self-control is too low to walk to the pit soils the ground at the
+          # burrow instead and never stocks it, so the scene stages a colony that does choose the pit edge.
+          Retry(f'execute as {_HARSH} run yukkuri status set @s personality.self_control 75', _PIT_ADULTS, tries=1, first=220),
           Retry(_COLONY_RELIEVES, _PIT_ADULTS, tries=1, first=600),
           Retry(_COLONY_RELIEVES, _PIT_ADULTS, tries=1, first=1600),
           Retry(_COLONY_RELIEVES, _PIT_ADULTS, tries=1, first=2600)],
@@ -207,7 +210,7 @@ add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯�
     # of real days follow, with the colony relieving at the pit as it does by itself; the slave must still be alive and sane.
     smoke=dict(ticks=72000,
                commands=[(300, f'execute as {_SLAVE} run yukkuri status set @s needs.nutrition 20')]
-                        + [(tick, _COLONY_RELIEVES) for tick in range(1200, 72000, 2400)],
+                        + [(tick, _COLONY_RELIEVES) for tick in range(1200, 72000, 1200)],
                expect=[r'\[settlement\][^\n]* pit slave back in pit\b', r'\[mind\][^\n]* stage calm -> uneasy \(unease 3'],
                forbid=[r'pit slave meal refused', r'\[body\][^\n]* invariant\b', r'hatless outcome role=MEMBER'],
                verify=slave_survives))

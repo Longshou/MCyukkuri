@@ -911,7 +911,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 elapsedRetractionTicks = Math.round((1.0 - extensionProgress) * next.duration() * 20.0);
             }
         }
-        requestedAction = next == YukkuriAction.IDLE ? null : next;
+        // A hop this body cannot spring plays as idle (see YukkuriSync#clipFor), so it is no command to hold either.
+        requestedAction = next == YukkuriAction.IDLE || next.hops() && BodyAbility.cannotSpring(this) ? null : next;
         panicTicks = 0;
         navigation.stop();
         setAnimation(next, true);
