@@ -1839,9 +1839,15 @@ _smoke(_punishment_scene, 190, [
     for name, response in (('a3_defy', 'DEFIANT'), ('a3_freeze', 'FREEZE'), ('a3_plead', 'PLEAD'))
 ], forbid=[rf'\[punishment\][^\n]* uuid={_uuid_text(_punishment_scene, "a3_screened")} '])
 _punishment_smoke = next(s for s in S if s.id == _punishment_scene).smoke
+# The three watchers must be looking at the punisher when each blow lands: idle gaze drifts between blows, and the shared rule lets a
+# body react only to what it is looking at (the victims two blocks away are seen whatever the facing).
+_punishment_watch = [(tick, f'execute as {sel(name)} at @s run tp @s ~ ~ ~ facing entity '
+                            f'@e[type=minecraft:player,name=MuseumOperator,distance=..16,limit=1] eyes')
+                     for tick in (45, 46, 89, 90) for name in ('a3_shrink', 'a3_still', 'a3_kin')]
 _punishment_smoke['commands'] = [
     (44, 'execute positioned ~0.5 ~2.5 ~-0.5 run yukkuri scenario tool_operator enter'),
     (45, f'data modify entity {sel("a3_plead")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..16] UUID'),
+    *_punishment_watch,
     (46, 'execute as @e[type=minecraft:player,name=MuseumOperator,distance=..16,limit=1] at @s run function mcylab:extra/punishment_hit'),
     (47, 'execute as @e[type=minecraft:player,name=MuseumOperator,distance=..16,limit=1] at @s run function mcylab:extra/punishment_hit'),
     (90, 'execute as @e[type=minecraft:player,name=MuseumOperator,distance=..16,limit=1] at @s run function mcylab:extra/punishment_hit'),
