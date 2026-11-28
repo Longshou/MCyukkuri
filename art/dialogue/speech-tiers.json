@@ -169867,6 +169867,4806 @@
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.fa_warm_family_alarm_call",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、あぶない よ！ おちびちゃん たち、こっち へ きて！ れいむ の そば に かくれる よ！",
+   "chinese": "油、有坏家伙来了！小贝比酱们快到这边来，躲到灵梦身边哟！",
+   "english": "Yu, Danger! Little ones, come here and hide right beside Reimu!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.fa_warm_family_alarm_call",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、あぶない よ！ おちびちゃん たち、こっち へ きて！ まりさ の そば に かくれる のぜ！",
+   "chinese": "油、有坏家伙来了！小贝比酱们快到这边来，躲到魔理沙身边贼！",
+   "english": "Yu, Danger! Little ones, come here and hide right beside Marisa!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.fa_warm_family_alarm_call",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "あぶない よ！ おちびちゃん たち、こっち へ きて！ ありす の そば に かくれる わ！",
+   "chinese": "有坏家伙来了！小贝比酱们快到这边来，躲到爱丽丝身边哇！",
+   "english": "Danger! Little ones, come here and hide right beside Alice!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.fa_warm_family_alarm_call",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、あぶない よ！ おちびちゃん たち、こっち へ きて！ ちぇん の そば に かくれる よー！",
+   "chinese": "油、有坏家伙来了！小贝比酱们快到这边来，躲到橙身边哟——！",
+   "english": "Yu, Danger! Little ones, come here and hide right beside Chen!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.fa_warm_family_alarm_call",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "むきゅ！ あぶない よ！ おちびちゃん たち、こっち へ きて！ ぱちゅりー の そば に かくれる わ！",
+   "chinese": "姆啾！有坏家伙来了！小贝比酱们快到这边来，躲到帕秋莉身边哇！",
+   "english": "Mukyu! Danger! Little ones, come here and hide right beside Patchouli!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.adult.fa_warm_family_alarm_call",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みょん！ あぶない よ！ おちびちゃん たち、こっち へ きて！ みょん の そば に かくれる よ！",
+   "chinese": "咪呦！有坏家伙来了！小贝比酱们快到这边来，躲到妖梦身边哦！",
+   "english": "Myon! Danger! Little ones, come here and hide right beside Myon!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_warm_family_alarm_call",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ちーんぽ！ あぶない よ！ おちびちゃん たち、こっち へ きて！ ようむ の そば に かくれる よ！",
+   "chinese": "金寶！有坏家伙来了！小贝比酱们快到这边来，躲到妖梦身边哦！",
+   "english": "Chinpo! Danger! Little ones, come here and hide right beside Youmu!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.fa_proud_family_alarm_call",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、おちびちゃん たち は うしろ に いる よ！ れいむ が ぜったい まもる よ！",
+   "chinese": "油、小贝比酱们站到后面去哟！灵梦绝对会保护好大家哟！",
+   "english": "Yu, Stay behind Reimu, little ones! Reimu will protect everyone!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.fa_proud_family_alarm_call",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、おちびちゃん たち は うしろ に いる のぜ！ まりさ が ぜったい まもる のぜ！",
+   "chinese": "油、小贝比酱们站到后面去贼！魔理沙绝对会保护好大家贼！",
+   "english": "Yu, Stay behind Marisa, little ones! Marisa will protect everyone!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.fa_proud_family_alarm_call",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "とかいは は まけない わ！ おちびちゃん たち は うしろ に いる わ！ ありす が ぜったい まもる わ！",
+   "chinese": "都会派才不会输！小贝比酱们站到后面去哇！爱丽丝绝对会保护好大家哇！",
+   "english": "City-style won't lose! Stay behind Alice, little ones! Alice will protect everyone!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.fa_proud_family_alarm_call",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みゃうっ！ おちびちゃん たち は うしろ に いる よー！ ちぇん が ぜったい まもる よー！",
+   "chinese": "喵呜！小贝比酱们站到后面去哟——！橙绝对会保护好大家哟——！",
+   "english": "Meow! Stay behind Chen, little ones! Chen will protect everyone!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.fa_proud_family_alarm_call",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "むきゅ！ おちびちゃん たち は うしろ に いる わ！ ぱちゅりー が ぜったい まもる わ！",
+   "chinese": "姆啾！小贝比酱们站到后面去哇！帕秋莉绝对会保护好大家哇！",
+   "english": "Mukyu! Stay behind Patchouli, little ones! Patchouli will protect everyone!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.fa_proud_family_alarm_call",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みょん！ おちびちゃん たち は うしろ に いる よ！ みょん が ぜったい まもる よ！",
+   "chinese": "咪呦！小贝比酱们站到后面去哦！妖梦绝对会保护好大家哦！",
+   "english": "Myon! Stay behind Myon, little ones! Myon will protect everyone!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_proud_family_alarm_call",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ちーんぽ！ おちびちゃん たち は うしろ に いる よ！ ようむ が ぜったい まもる よ！",
+   "chinese": "金寶！小贝比酱们站到后面去哦！妖梦绝对会保护好大家哦！",
+   "english": "Chinpo! Stay behind Youmu, little ones! Youmu will protect everyone!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.fa_timid_family_alarm_call",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆぅ……こ、こわい の が きた よ……！ おちびちゃん たち、はやく こっち へ……！",
+   "chinese": "油呜……有、有可怕的捕食种过来了哟……！孩子们快到这边来呀……！",
+   "english": "Yuu... A-a scary predator is coming...! Little ones, hurry over here...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.fa_timid_family_alarm_call",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆぅ……こ、こわい の が きた のぜ……！ おちびちゃん たち、はやく こっち へ……！",
+   "chinese": "油呜……有、有可怕的捕食种过来了贼……！孩子们快到这边来呀……！",
+   "english": "Yuu... A-a scary predator is coming...! Little ones, hurry over here...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.fa_timid_family_alarm_call",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆぅ……こ、こわい の が きた わ……！ おちびちゃん たち、はやく こっち へ……！",
+   "chinese": "油呜……有、有可怕的捕食种过来了哇……！孩子们快到这边来呀……！",
+   "english": "Yuu... A-a scary predator is coming...! Little ones, hurry over here...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.fa_timid_family_alarm_call",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みゃうっ！ こ、こわい の が きた よー……！ おちびちゃん たち、はやく こっち へ……！",
+   "chinese": "喵呜！有、有可怕的捕食种过来了哟——……！孩子们快到这边来呀……！",
+   "english": "Meow! A-a scary predator is coming...! Little ones, hurry over here...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.fa_timid_family_alarm_call",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "むきゅっ……こ、こわい の が きた わ……！ おちびちゃん たち、はやく こっち へ……！",
+   "chinese": "姆啾……有、有可怕的捕食种过来了哇……！孩子们快到这边来呀……！",
+   "english": "Mukyu... A-a scary predator is coming...! Little ones, hurry over here...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.fa_timid_family_alarm_call",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みょん！ こ、こわい の が きた よ……！ おちびちゃん たち、はやく こっち へ……！",
+   "chinese": "咪呦！有、有可怕的捕食种过来了哦……！孩子们快到这边来呀……！",
+   "english": "Myon! A-a scary predator is coming...! Little ones, hurry over here...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_timid_family_alarm_call",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ちーんぽ！ こ、こわい の が きた よ……！ おちびちゃん たち、はやく こっち へ……！",
+   "chinese": "金寶！有、有可怕的捕食种过来了哦……！孩子们快到这边来呀……！",
+   "english": "Chinpo! A-a scary predator is coming...! Little ones, hurry over here...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.fa_plain_family_alarm_call",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、ほしょくしゅ が きた よ！ ちびたち、こっち に あつまる よ！",
+   "chinese": "油、捕食种来了哟！孩子们快聚到这边来，别乱跑哟！",
+   "english": "Yu, A predator is here! Little ones, gather over here right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.fa_plain_family_alarm_call",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、ほしょくしゅ が きた のぜ！ ちびたち、こっち に あつまる のぜ！",
+   "chinese": "油、捕食种来了贼！孩子们快聚到这边来，别乱跑贼！",
+   "english": "Yu, A predator is here! Little ones, gather over here right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.fa_plain_family_alarm_call",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ほしょくしゅ が きた わ！ ちびたち、こっち に あつまる わ！",
+   "chinese": "捕食种来了哇！孩子们快聚到这边来，别乱跑哇！",
+   "english": "A predator is here! Little ones, gather over here right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.fa_plain_family_alarm_call",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、ほしょくしゅ が きた よー！ ちびたち、こっち に あつまる よー！",
+   "chinese": "油、捕食种来了哟——！孩子们快聚到这边来，别乱跑哟——！",
+   "english": "Yu, A predator is here! Little ones, gather over here right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.fa_plain_family_alarm_call",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "むきゅっ……ほしょくしゅ が きた わ！ ちびたち、こっち に あつまる わ！",
+   "chinese": "姆啾……捕食种来了哇！孩子们快聚到这边来，别乱跑哇！",
+   "english": "Mukyu... A predator is here! Little ones, gather over here right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.fa_plain_family_alarm_call",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みょん！ ほしょくしゅ が きた よ！ ちびたち、こっち に あつまる よ！",
+   "chinese": "咪呦！捕食种来了哦！孩子们快聚到这边来，别乱跑哦！",
+   "english": "Myon! A predator is here! Little ones, gather over here right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_plain_family_alarm_call",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ちーんぽ！ ほしょくしゅ が きた よ！ ちびたち、こっち に あつまる よ！",
+   "chinese": "金寶！捕食种来了哦！孩子们快聚到这边来，别乱跑哦！",
+   "english": "Chinpo! A predator is here! Little ones, gather over here right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.fa_warm_family_alarm_call",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、あぶない んだ にぇ！ おちびちゃん たち、れいむ の そば に くっついて ね！",
+   "chinese": "油、好危险捏！小贝比酱们快贴到灵梦身边来，别怕捏！",
+   "english": "Yu, It's dangerous! Little ones, stay right next to Reimu!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.fa_warm_family_alarm_call",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、あぶない んだ のじぇ！ おちびちゃん たち、まりさ の そば に くっついて ね！",
+   "chinese": "油、好危险惹杰！小贝比酱们快贴到魔理沙身边来，别怕惹杰！",
+   "english": "Yu, It's dangerous! Little ones, stay right next to Marisa!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.young.fa_warm_family_alarm_call",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "あぶない んだ わぁ！ おちびちゃん たち、ありす の そば に くっついて ね！",
+   "chinese": "好危险惹哇！小贝比酱们快贴到爱丽丝身边来，别怕惹哇！",
+   "english": "It's dangerous! Little ones, stay right next to Alice!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.young.fa_warm_family_alarm_call",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、あぶない んだ よぅ！ おちびちゃん たち、ちぇん の そば に くっついて ね！",
+   "chinese": "油、好危险哟——！小贝比酱们快贴到橙身边来，别怕哟——！",
+   "english": "Yu, It's dangerous! Little ones, stay right next to Chen!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.young.fa_warm_family_alarm_call",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "むきゅ！ あぶない んだ わぁ！ おちびちゃん たち、ぱちゅりー の そば に くっついて ね！",
+   "chinese": "姆啾！好危险惹哇！小贝比酱们快贴到帕秋莉身边来，别怕惹哇！",
+   "english": "Mukyu! It's dangerous! Little ones, stay right next to Patchouli!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.young.fa_warm_family_alarm_call",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みょん！ あぶない んだ みょ！ おちびちゃん たち、みょん の そば に くっついて ね！",
+   "chinese": "咪呦！好危险哦！小贝比酱们快贴到妖梦身边来，别怕哦！",
+   "english": "Myon! It's dangerous! Little ones, stay right next to Myon!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.young.fa_warm_family_alarm_call",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ちーんぽ！ あぶない んだ よぅ！ おちびちゃん たち、ようむ の そば に くっついて ね！",
+   "chinese": "金寶！好危险哦！小贝比酱们快贴到妖梦身边来，别怕哦！",
+   "english": "Chinpo! It's dangerous! Little ones, stay right next to Youmu!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.young.fa_proud_family_alarm_call",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、こわがらなくて いい にぇ！ れいむ の うしろ に かくれる にぇ！",
+   "chinese": "油、不用怕捏！小贝比酱们都躲到灵梦后面来捏！",
+   "english": "Yu, Don't be scared! Hide right behind Reimu!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.fa_proud_family_alarm_call",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、こわがらなくて いい のじぇ！ まりさ の うしろ に かくれる のじぇ！",
+   "chinese": "油、不用怕惹杰！小贝比酱们都躲到魔理沙后面来惹杰！",
+   "english": "Yu, Don't be scared! Hide right behind Marisa!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.young.fa_proud_family_alarm_call",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "とかいは は まけない わ！ こわがらなくて いい わぁ！ ありす の うしろ に かくれる わぁ！",
+   "chinese": "都会派才不会输！不用怕惹哇！小贝比酱们都躲到爱丽丝后面来惹哇！",
+   "english": "City-style won't lose! Don't be scared! Hide right behind Alice!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.young.fa_proud_family_alarm_call",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みゃうっ！ こわがらなくて いい よぅ！ ちぇん の うしろ に かくれる よぅ！",
+   "chinese": "喵呜！不用怕哟——！小贝比酱们都躲到橙后面来哟——！",
+   "english": "Meow! Don't be scared! Hide right behind Chen!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.young.fa_proud_family_alarm_call",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "むきゅ！ こわがらなくて いい わぁ！ ぱちゅりー の うしろ に かくれる わぁ！",
+   "chinese": "姆啾！不用怕惹哇！小贝比酱们都躲到帕秋莉后面来惹哇！",
+   "english": "Mukyu! Don't be scared! Hide right behind Patchouli!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.young.fa_proud_family_alarm_call",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みょん！ こわがらなくて いい みょ！ みょん の うしろ に かくれる みょ！",
+   "chinese": "咪呦！不用怕哦！小贝比酱们都躲到妖梦后面来哦！",
+   "english": "Myon! Don't be scared! Hide right behind Myon!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.young.fa_proud_family_alarm_call",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ちーんぽ！ こわがらなくて いい よぅ！ ようむ の うしろ に かくれる よぅ！",
+   "chinese": "金寶！不用怕哦！小贝比酱们都躲到妖梦后面来哦！",
+   "english": "Chinpo! Don't be scared! Hide right behind Youmu!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.young.fa_timid_family_alarm_call",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆぅ……ゆわぁっ……た、たべられちゃう……！ ちびたち、はぐれないで にぇ……！",
+   "chinese": "油呜……呜哇啊……会、会被吃掉的……！孩子们千万别走散了捏……！",
+   "english": "Yuu... Yuwaah...! W-we'll get eaten...! Little ones, don't get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.young.fa_timid_family_alarm_call",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆぅ……ゆわぁっ……た、たべられちゃう……！ ちびたち、はぐれないで のじぇ……！",
+   "chinese": "油呜……呜哇啊……会、会被吃掉的……！孩子们千万别走散了惹杰……！",
+   "english": "Yuu... Yuwaah...! W-we'll get eaten...! Little ones, don't get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.young.fa_timid_family_alarm_call",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆぅ……ゆわぁっ……た、たべられちゃう……！ ちびたち、はぐれないで わぁ……！",
+   "chinese": "油呜……呜哇啊……会、会被吃掉的……！孩子们千万别走散了惹哇……！",
+   "english": "Yuu... Yuwaah...! W-we'll get eaten...! Little ones, don't get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.young.fa_timid_family_alarm_call",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みゃうっ！ ゆわぁっ……た、たべられちゃう……！ ちびたち、はぐれないで よぅ……！",
+   "chinese": "喵呜！呜哇啊……会、会被吃掉的……！孩子们千万别走散了哟——……！",
+   "english": "Meow! Yuwaah...! W-we'll get eaten...! Little ones, don't get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.young.fa_timid_family_alarm_call",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "むきゅっ……ゆわぁっ……た、たべられちゃう……！ ちびたち、はぐれないで わぁ……！",
+   "chinese": "姆啾……呜哇啊……会、会被吃掉的……！孩子们千万别走散了惹哇……！",
+   "english": "Mukyu... Yuwaah...! W-we'll get eaten...! Little ones, don't get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.young.fa_timid_family_alarm_call",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みょん！ ゆわぁっ……た、たべられちゃう……！ ちびたち、はぐれないで みょ……！",
+   "chinese": "咪呦！呜哇啊……会、会被吃掉的……！孩子们千万别走散了哦……！",
+   "english": "Myon! Yuwaah...! W-we'll get eaten...! Little ones, don't get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.young.fa_timid_family_alarm_call",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ちーんぽ！ ゆわぁっ……た、たべられちゃう……！ ちびたち、はぐれないで よぅ……！",
+   "chinese": "金寶！呜哇啊……会、会被吃掉的……！孩子们千万别走散了哦……！",
+   "english": "Chinpo! Yuwaah...! W-we'll get eaten...! Little ones, don't get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.young.fa_plain_family_alarm_call",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、ちびたち、はやく こっち へ くる にぇ！ こわい の が いる にぇ！",
+   "chinese": "油、孩子们，快到这边来捏！有危险的家伙在附近捏！",
+   "english": "Yu, Little ones, hurry over here! Something dangerous is nearby!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.fa_plain_family_alarm_call",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、ちびたち、はやく こっち へ くる のじぇ！ こわい の が いる のじぇ！",
+   "chinese": "油、孩子们，快到这边来惹杰！有危险的家伙在附近惹杰！",
+   "english": "Yu, Little ones, hurry over here! Something dangerous is nearby!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.fa_plain_family_alarm_call",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ちびたち、はやく こっち へ くる わぁ！ こわい の が いる わぁ！",
+   "chinese": "孩子们，快到这边来惹哇！有危险的家伙在附近惹哇！",
+   "english": "Little ones, hurry over here! Something dangerous is nearby!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.fa_plain_family_alarm_call",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ゆっ、ちびたち、はやく こっち へ くる よぅ！ こわい の が いる よぅ！",
+   "chinese": "油、孩子们，快到这边来哟——！有危险的家伙在附近哟——！",
+   "english": "Yu, Little ones, hurry over here! Something dangerous is nearby!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.fa_plain_family_alarm_call",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "むきゅっ……ちびたち、はやく こっち へ くる わぁ！ こわい の が いる わぁ！",
+   "chinese": "姆啾……孩子们，快到这边来惹哇！有危险的家伙在附近惹哇！",
+   "english": "Mukyu... Little ones, hurry over here! Something dangerous is nearby!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.young.fa_plain_family_alarm_call",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "みょん！ ちびたち、はやく こっち へ くる みょ！ こわい の が いる みょ！",
+   "chinese": "咪呦！孩子们，快到这边来哦！有危险的家伙在附近哦！",
+   "english": "Myon! Little ones, hurry over here! Something dangerous is nearby!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.young.fa_plain_family_alarm_call",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_call"
+   ],
+   "japanese": "ちーんぽ！ ちびたち、はやく こっち へ くる よぅ！ こわい の が いる よぅ！",
+   "chinese": "金寶！孩子们，快到这边来哦！有危险的家伙在附近哦！",
+   "english": "Chinpo! Little ones, hurry over here! Something dangerous is nearby!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.baby.fa_timid_family_alarm_answer",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆぅ……こあい……だっこ しちぇ……！",
+   "chinese": "油呜……好口怕……抱抱窝……！",
+   "english": "Yuu... Scawy... hold Reimu...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.baby.fa_timid_family_alarm_answer",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆぅ……こあい……だっこ しちぇ……！",
+   "chinese": "油呜……好口怕……抱抱窝……！",
+   "english": "Yuu... Scawy... hold Marisa...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.baby.fa_timid_family_alarm_answer",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆぅ……こあい……だっこ しちぇ……！",
+   "chinese": "油呜……好口怕……抱抱窝……！",
+   "english": "Yuu... Scawy... hold Alice...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.baby.fa_timid_family_alarm_answer",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みゃうっ！ こあい……だっこ しちぇ……！",
+   "chinese": "喵呜！好口怕……抱抱窝……！",
+   "english": "Meow! Scawy... hold Chen...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.baby.fa_timid_family_alarm_answer",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "むきゅっ……こあい……だっこ しちぇ……！",
+   "chinese": "姆啾……好口怕……抱抱窝……！",
+   "english": "Mukyu... Scawy... hold Patchouli...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.baby.fa_timid_family_alarm_answer",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みょ、みょん……こあい……だっこ しちぇ……！",
+   "chinese": "咪、咪呦……好口怕……抱抱窝……！",
+   "english": "Myo, myon... Scawy... hold Myon...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_timid_family_alarm_answer",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ちん、ちーんぽ……こあい……だっこ しちぇ……！",
+   "chinese": "金、金寶……好口怕……抱抱窝……！",
+   "english": "Chin, chinpo... Scawy... hold Youmu...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.baby.fa_proud_family_alarm_answer",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、ゆっ！ れいみゅ、こわくない ぢゃよ！ いま いく ぢゃよ！",
+   "chinese": "油、油！窝才不怕惹哟！这就过去惹哟！",
+   "english": "Yu, yu! Reimu isn't scared! Coming right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.baby.fa_proud_family_alarm_answer",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、まりちゃ、こわくない のじぇ！ いま いく のじぇ！",
+   "chinese": "油、窝才不怕惹杰！这就过去惹杰！",
+   "english": "Yu, Marisa isn't scared! Coming right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.baby.fa_proud_family_alarm_answer",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ！ ありちゅ、こわくない わぁ！ いま いく わぁ！",
+   "chinese": "油！窝才不怕惹哇！这就过去惹哇！",
+   "english": "Yu! Alice isn't scared! Coming right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.baby.fa_proud_family_alarm_answer",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みゃうっ！ ちぇん、こわくない よぅ！ いま いく よぅ！",
+   "chinese": "喵呜！窝才不怕哟——！这就过去哟——！",
+   "english": "Meow! Chen isn't scared! Coming right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.baby.fa_proud_family_alarm_answer",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "むきゅ！ ぱちゅり、こわくない わぁ！ いま いく わぁ！",
+   "chinese": "姆啾！窝才不怕惹哇！这就过去惹哇！",
+   "english": "Mukyu! Patchouli isn't scared! Coming right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.baby.fa_proud_family_alarm_answer",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みょん！ みょん、こわくない みょ！ いま いく みょ！",
+   "chinese": "咪呦！窝才不怕哦！这就过去哦！",
+   "english": "Myon! Myon isn't scared! Coming right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_proud_family_alarm_answer",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ちーんぽ！ ようむ、こわくない よぅ！ いま いく よぅ！",
+   "chinese": "金寶！窝才不怕哦！这就过去哦！",
+   "english": "Chinpo! Youmu isn't scared! Coming right now!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.baby.fa_warm_family_alarm_answer",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、ゆっ！ おいてかないで……いっちょ に かくれる ぢゃよ……",
+   "chinese": "油、油！别丢下窝……一挤躲起来惹哟……",
+   "english": "Yu, yu! Don't weave Reimu... hide together...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.baby.fa_warm_family_alarm_answer",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、おいてかないで……いっちょ に かくれる のじぇ……",
+   "chinese": "油、别丢下窝……一挤躲起来惹杰……",
+   "english": "Yu, Don't weave Marisa... hide together...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.baby.fa_warm_family_alarm_answer",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "おいてかないで……いっちょ に かくれる わぁ……",
+   "chinese": "别丢下窝……一挤躲起来惹哇……",
+   "english": "Don't weave Alice... hide together...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.baby.fa_warm_family_alarm_answer",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、おいてかないで……いっちょ に かくれる よぅ……",
+   "chinese": "油、别丢下窝……一挤躲起来哟——……",
+   "english": "Yu, Don't weave Chen... hide together...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.baby.fa_warm_family_alarm_answer",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "むきゅ！ おいてかないで……いっちょ に かくれる わぁ……",
+   "chinese": "姆啾！别丢下窝……一挤躲起来惹哇……",
+   "english": "Mukyu! Don't weave Patchouli... hide together...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.baby.fa_warm_family_alarm_answer",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みょん！ おいてかないで……いっちょ に かくれる みょ……",
+   "chinese": "咪呦！别丢下窝……一挤躲起来哦……",
+   "english": "Myon! Don't weave Myon... hide together...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_warm_family_alarm_answer",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ちーんぽ！ おいてかないで……いっちょ に かくれる よぅ……",
+   "chinese": "金寶！别丢下窝……一挤躲起来哦……",
+   "english": "Chinpo! Don't weave Youmu... hide together...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.baby.fa_plain_family_alarm_answer",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、ゆっ！ い、いま いく ぢゃよ！ まっちぇ……！",
+   "chinese": "油、油！窝、窝这就来惹哟！等等窝……！",
+   "english": "Yu, yu! C-coming now! Wait for Reimu...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.baby.fa_plain_family_alarm_answer",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、い、いま いく のじぇ！ まっちぇ……！",
+   "chinese": "油、窝、窝这就来惹杰！等等窝……！",
+   "english": "Yu, C-coming now! Wait for Marisa...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.baby.fa_plain_family_alarm_answer",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "い、いま いく わぁ！ まっちぇ……！",
+   "chinese": "窝、窝这就来惹哇！等等窝……！",
+   "english": "C-coming now! Wait for Alice...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.baby.fa_plain_family_alarm_answer",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、い、いま いく よぅ！ まっちぇ……！",
+   "chinese": "油、窝、窝这就来哟——！等等窝……！",
+   "english": "Yu, C-coming now! Wait for Chen...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.baby.fa_plain_family_alarm_answer",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "むきゅっ……い、いま いく わぁ！ まっちぇ……！",
+   "chinese": "姆啾……窝、窝这就来惹哇！等等窝……！",
+   "english": "Mukyu... C-coming now! Wait for Patchouli...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.baby.fa_plain_family_alarm_answer",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みょん！ い、いま いく みょ！ まっちぇ……！",
+   "chinese": "咪呦！窝、窝这就来哦！等等窝……！",
+   "english": "Myon! C-coming now! Wait for Myon...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_plain_family_alarm_answer",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ちーんぽ！ い、いま いく よぅ！ まっちぇ……！",
+   "chinese": "金寶！窝、窝这就来哦！等等窝……！",
+   "english": "Chinpo! C-coming now! Wait for Youmu...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.juvenile.fa_timid_family_alarm_answer",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆぅ……うぅ……たべないで ほしい にぇ……！ いま そっち へ いく にぇ……！",
+   "chinese": "油呜……呜呜……不要吃掉灵梦捏……！这就跑过去找你……！",
+   "english": "Yuu... Uu... don't eat Reimu...! Running to you right now...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.fa_timid_family_alarm_answer",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆぅ……うぅ……たべないで ほしい のじぇ……！ いま そっち へ いく のじぇ……！",
+   "chinese": "油呜……呜呜……不要吃掉魔理沙惹杰……！这就跑过去找你……！",
+   "english": "Yuu... Uu... don't eat Marisa...! Running to you right now...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.juvenile.fa_timid_family_alarm_answer",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆぅ……うぅ……たべないで ほしい わぁ……！ いま そっち へ いく わぁ……！",
+   "chinese": "油呜……呜呜……不要吃掉爱丽丝惹哇……！这就跑过去找你……！",
+   "english": "Yuu... Uu... don't eat Alice...! Running to you right now...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.juvenile.fa_timid_family_alarm_answer",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みゃうっ！ うぅ……たべないで ほしい よぅ……！ いま そっち へ いく よぅ……！",
+   "chinese": "喵呜！呜呜……不要吃掉橙哟——……！这就跑过去找你……！",
+   "english": "Meow! Uu... don't eat Chen...! Running to you right now...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.juvenile.fa_timid_family_alarm_answer",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "むきゅっ……うぅ……たべないで ほしい わぁ……！ いま そっち へ いく わぁ……！",
+   "chinese": "姆啾……呜呜……不要吃掉帕秋莉惹哇……！这就跑过去找你……！",
+   "english": "Mukyu... Uu... don't eat Patchouli...! Running to you right now...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_timid_family_alarm_answer",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みょん！ うぅ……たべないで ほしい みょ……！ いま そっち へ いく みょ……！",
+   "chinese": "咪呦！呜呜……不要吃掉妖梦哦……！这就跑过去找你……！",
+   "english": "Myon! Uu... don't eat Myon...! Running to you right now...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_timid_family_alarm_answer",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ちーんぽ！ うぅ……たべないで ほしい よぅ……！ いま そっち へ いく よぅ……！",
+   "chinese": "金寶！呜呜……不要吃掉妖梦哦……！这就跑过去找你……！",
+   "english": "Chinpo! Uu... don't eat Youmu...! Running to you right now...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.juvenile.fa_proud_family_alarm_answer",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、わかった にぇ！ れいむ も しっかり ついていく にぇ！",
+   "chinese": "油、知道啦捏！灵梦也会紧紧跟上的捏！",
+   "english": "Yu, Got it! Reimu will keep right up with you!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.fa_proud_family_alarm_answer",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、わかった のじぇ！ まりさ も しっかり ついていく のじぇ！",
+   "chinese": "油、知道啦惹杰！魔理沙也会紧紧跟上的惹杰！",
+   "english": "Yu, Got it! Marisa will keep right up with you!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.juvenile.fa_proud_family_alarm_answer",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ！ わかった わぁ！ ありす も しっかり ついていく わぁ！",
+   "chinese": "油！知道啦惹哇！爱丽丝也会紧紧跟上的惹哇！",
+   "english": "Yu! Got it! Alice will keep right up with you!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.juvenile.fa_proud_family_alarm_answer",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みゃうっ！ わかる よぅ！ ちぇん も しっかり ついていく よぅ！",
+   "chinese": "喵呜！瓦卡呜哟！橙也会紧紧跟上的哟——！",
+   "english": "Meow! Got it! Chen will keep right up with you!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.juvenile.fa_proud_family_alarm_answer",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "むきゅ！ わかった わぁ！ ぱちゅりー も しっかり ついていく わぁ！",
+   "chinese": "姆啾！知道啦惹哇！帕秋莉也会紧紧跟上的惹哇！",
+   "english": "Mukyu! Got it! Patchouli will keep right up with you!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_proud_family_alarm_answer",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みょん！ わかった みょ！ みょん も しっかり ついていく みょ！",
+   "chinese": "咪呦！知道啦哦！妖梦也会紧紧跟上的哦！",
+   "english": "Myon! Got it! Myon will keep right up with you!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_proud_family_alarm_answer",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ちーんぽ！ わかった よぅ！ ようむ も しっかり ついていく よぅ！",
+   "chinese": "金寶！知道啦哦！妖梦也会紧紧跟上的哦！",
+   "english": "Chinpo! Got it! Youmu will keep right up with you!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.juvenile.fa_warm_family_alarm_answer",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、うんっ、いま そっち へ いく にぇ！ いっしょ に いて ね……！",
+   "chinese": "油、嗯！灵梦马上过来捏！一定要待在一起呀……！",
+   "english": "Yu, Okay, coming to you right now! Let's stay together...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.fa_warm_family_alarm_answer",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、うんっ、いま そっち へ いく のじぇ！ いっしょ に いて ね……！",
+   "chinese": "油、嗯！魔理沙马上过来惹杰！一定要待在一起呀……！",
+   "english": "Yu, Okay, coming to you right now! Let's stay together...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.juvenile.fa_warm_family_alarm_answer",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "うんっ、いま そっち へ いく わぁ！ いっしょ に いて ね……！",
+   "chinese": "嗯！爱丽丝马上过来惹哇！一定要待在一起呀……！",
+   "english": "Okay, coming to you right now! Let's stay together...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.juvenile.fa_warm_family_alarm_answer",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、うんっ、いま そっち へ いく よぅ！ いっしょ に いて ね……！",
+   "chinese": "油、嗯！橙马上过来哟——！一定要待在一起呀……！",
+   "english": "Yu, Okay, coming to you right now! Let's stay together...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.juvenile.fa_warm_family_alarm_answer",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "むきゅ！ うんっ、いま そっち へ いく わぁ！ いっしょ に いて ね……！",
+   "chinese": "姆啾！嗯！帕秋莉马上过来惹哇！一定要待在一起呀……！",
+   "english": "Mukyu! Okay, coming to you right now! Let's stay together...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_warm_family_alarm_answer",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みょん！ うんっ、いま そっち へ いく みょ！ いっしょ に いて ね……！",
+   "chinese": "咪呦！嗯！妖梦马上过来哦！一定要待在一起呀……！",
+   "english": "Myon! Okay, coming to you right now! Let's stay together...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_warm_family_alarm_answer",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ちーんぽ！ うんっ、いま そっち へ いく よぅ！ いっしょ に いて ね……！",
+   "chinese": "金寶！嗯！妖梦马上过来哦！一定要待在一起呀……！",
+   "english": "Chinpo! Okay, coming to you right now! Let's stay together...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.juvenile.fa_plain_family_alarm_answer",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、きこえた にぇ！ いま すぐ そっち へ いく にぇ！",
+   "chinese": "油、听见啦捏！灵梦马上就跑过去捏！",
+   "english": "Yu, Heard you! Reimu is coming right over!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.fa_plain_family_alarm_answer",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、きこえた のじぇ！ いま すぐ そっち へ いく のじぇ！",
+   "chinese": "油、听见啦惹杰！魔理沙马上就跑过去惹杰！",
+   "english": "Yu, Heard you! Marisa is coming right over!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.juvenile.fa_plain_family_alarm_answer",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "きこえた わぁ！ いま すぐ そっち へ いく わぁ！",
+   "chinese": "听见啦惹哇！爱丽丝马上就跑过去惹哇！",
+   "english": "Heard you! Alice is coming right over!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.juvenile.fa_plain_family_alarm_answer",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ゆっ、きこえた よぅ！ いま すぐ そっち へ いく よぅ！",
+   "chinese": "油、听见啦哟——！橙马上就跑过去哟——！",
+   "english": "Yu, Heard you! Chen is coming right over!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.juvenile.fa_plain_family_alarm_answer",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "むきゅっ……きこえた わぁ！ いま すぐ そっち へ いく わぁ！",
+   "chinese": "姆啾……听见啦惹哇！帕秋莉马上就跑过去惹哇！",
+   "english": "Mukyu... Heard you! Patchouli is coming right over!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_plain_family_alarm_answer",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "みょん！ きこえた みょ！ いま すぐ そっち へ いく みょ！",
+   "chinese": "咪呦！听见啦哦！妖梦马上就跑过去哦！",
+   "english": "Myon! Heard you! Myon is coming right over!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_plain_family_alarm_answer",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_answer"
+   ],
+   "japanese": "ちーんぽ！ きこえた よぅ！ いま すぐ そっち へ いく よぅ！",
+   "chinese": "金寶！听见啦哦！妖梦马上就跑过去哦！",
+   "english": "Chinpo! Heard you! Youmu is coming right over!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.baby.fa_timid_family_alarm_flee",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……おいかけないで……ゆわぁっ……！",
+   "chinese": "油呜……不要追窝……呜哇……！",
+   "english": "Yuu... Don't chase Reimu... yuwaa...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.baby.fa_timid_family_alarm_flee",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……おいかけないで……ゆわぁっ……！",
+   "chinese": "油呜……不要追窝……呜哇……！",
+   "english": "Yuu... Don't chase Marisa... yuwaa...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.baby.fa_timid_family_alarm_flee",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……おいかけないで……ゆわぁっ……！",
+   "chinese": "油呜……不要追窝……呜哇……！",
+   "english": "Yuu... Don't chase Alice... yuwaa...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.baby.fa_timid_family_alarm_flee",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みゃうっ！ おいかけないで……ゆわぁっ……！",
+   "chinese": "喵呜！不要追窝……呜哇……！",
+   "english": "Meow! Don't chase Chen... yuwaa...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.baby.fa_timid_family_alarm_flee",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅっ……おいかけないで……ゆわぁっ……！",
+   "chinese": "姆啾……不要追窝……呜哇……！",
+   "english": "Mukyu... Don't chase Patchouli... yuwaa...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.baby.fa_timid_family_alarm_flee",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょ、みょん……おいかけないで……ゆわぁっ……！",
+   "chinese": "咪、咪呦……不要追窝……呜哇……！",
+   "english": "Myo, myon... Don't chase Myon... yuwaa...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_timid_family_alarm_flee",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちん、ちーんぽ……おいかけないで……ゆわぁっ……！",
+   "chinese": "金、金寶……不要追窝……呜哇……！",
+   "english": "Chin, chinpo... Don't chase Youmu... yuwaa...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.baby.fa_proud_family_alarm_flee",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ゆっ！ つかまらない ぢゃよ！ はやく にげる ぢゃよ！",
+   "chinese": "油、油！才不会被抓到惹哟！快逃惹哟！",
+   "english": "Yu, yu! Won't get caught! Run fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.baby.fa_proud_family_alarm_flee",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、つかまらない のじぇ！ はやく にげる のじぇ！",
+   "chinese": "油、才不会被抓到惹杰！快逃惹杰！",
+   "english": "Yu, Won't get caught! Run fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.baby.fa_proud_family_alarm_flee",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ！ つかまらない わぁ！ はやく にげる わぁ！",
+   "chinese": "油！才不会被抓到惹哇！快逃惹哇！",
+   "english": "Yu! Won't get caught! Run fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.baby.fa_proud_family_alarm_flee",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みゃうっ！ つかまらない よぅ！ はやく にげる よぅ！",
+   "chinese": "喵呜！才不会被抓到哟——！快逃哟——！",
+   "english": "Meow! Won't get caught! Run fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.baby.fa_proud_family_alarm_flee",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅ！ つかまらない わぁ！ はやく にげる わぁ！",
+   "chinese": "姆啾！才不会被抓到惹哇！快逃惹哇！",
+   "english": "Mukyu! Won't get caught! Run fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.baby.fa_proud_family_alarm_flee",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ つかまらない みょ！ はやく にげる みょ！",
+   "chinese": "咪呦！才不会被抓到哦！快逃哦！",
+   "english": "Myon! Won't get caught! Run fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_proud_family_alarm_flee",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ つかまらない よぅ！ はやく にげる よぅ！",
+   "chinese": "金寶！才不会被抓到哦！快逃哦！",
+   "english": "Chinpo! Won't get caught! Run fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.baby.fa_warm_family_alarm_flee",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ゆっ！ いっちょ に にげる ぢゃよ……はやく……！",
+   "chinese": "油、油！一挤逃跑惹哟……快一点……！",
+   "english": "Yu, yu! Wun together... huwwy...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.baby.fa_warm_family_alarm_flee",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、いっちょ に にげる のじぇ……はやく……！",
+   "chinese": "油、一挤逃跑惹杰……快一点……！",
+   "english": "Yu, Wun together... huwwy...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.baby.fa_warm_family_alarm_flee",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "いっちょ に にげる わぁ……はやく……！",
+   "chinese": "一挤逃跑惹哇……快一点……！",
+   "english": "Wun together... huwwy...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.baby.fa_warm_family_alarm_flee",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、いっちょ に にげる よぅ……はやく……！",
+   "chinese": "油、一挤逃跑哟——……快一点……！",
+   "english": "Yu, Wun together... huwwy...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.baby.fa_warm_family_alarm_flee",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅ！ いっちょ に にげる わぁ……はやく……！",
+   "chinese": "姆啾！一挤逃跑惹哇……快一点……！",
+   "english": "Mukyu! Wun together... huwwy...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.baby.fa_warm_family_alarm_flee",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ いっちょ に にげる みょ……はやく……！",
+   "chinese": "咪呦！一挤逃跑哦……快一点……！",
+   "english": "Myon! Wun together... huwwy...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_warm_family_alarm_flee",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ いっちょ に にげる よぅ……はやく……！",
+   "chinese": "金寶！一挤逃跑哦……快一点……！",
+   "english": "Chinpo! Wun together... huwwy...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.baby.fa_plain_family_alarm_flee",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ゆっ！ ここ こあい……にげる ぢゃよ……！",
+   "chinese": "油、油！介里好口怕……快逃惹哟……！",
+   "english": "Yu, yu! Scawy here... gotta wun...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.baby.fa_plain_family_alarm_flee",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ここ こあい……にげる のじぇ……！",
+   "chinese": "油、介里好口怕……快逃惹杰……！",
+   "english": "Yu, Scawy here... gotta wun...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.baby.fa_plain_family_alarm_flee",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ここ こあい……にげる わぁ……！",
+   "chinese": "介里好口怕……快逃惹哇……！",
+   "english": "Scawy here... gotta wun...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.baby.fa_plain_family_alarm_flee",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ここ こあい……にげる よぅ……！",
+   "chinese": "油、介里好口怕……快逃哟——……！",
+   "english": "Yu, Scawy here... gotta wun...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.baby.fa_plain_family_alarm_flee",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅっ……ここ こあい……にげる わぁ……！",
+   "chinese": "姆啾……介里好口怕……快逃惹哇……！",
+   "english": "Mukyu... Scawy here... gotta wun...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.baby.fa_plain_family_alarm_flee",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ ここ こあい……にげる みょ……！",
+   "chinese": "咪呦！介里好口怕……快逃哦……！",
+   "english": "Myon! Scawy here... gotta wun...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_plain_family_alarm_flee",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ ここ こあい……にげる よぅ……！",
+   "chinese": "金寶！介里好口怕……快逃哦……！",
+   "english": "Chinpo! Scawy here... gotta wun...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.juvenile.fa_timid_family_alarm_flee",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……こないで、こないで ぇ……！ みんな と はぐれちゃう……！",
+   "chinese": "油呜……不要过来、不要过来呀……！会和大家走散的……！",
+   "english": "Yuu... Stay back, stay back...! Don't want to get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.fa_timid_family_alarm_flee",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……こないで、こないで ぇ……！ みんな と はぐれちゃう……！",
+   "chinese": "油呜……不要过来、不要过来呀……！会和大家走散的……！",
+   "english": "Yuu... Stay back, stay back...! Don't want to get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.juvenile.fa_timid_family_alarm_flee",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……こないで、こないで ぇ……！ みんな と はぐれちゃう……！",
+   "chinese": "油呜……不要过来、不要过来呀……！会和大家走散的……！",
+   "english": "Yuu... Stay back, stay back...! Don't want to get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.juvenile.fa_timid_family_alarm_flee",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みゃうっ！ こないで、こないで ぇ……！ みんな と はぐれちゃう……！",
+   "chinese": "喵呜！不要过来、不要过来呀……！会和大家走散的……！",
+   "english": "Meow! Stay back, stay back...! Don't want to get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.juvenile.fa_timid_family_alarm_flee",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅっ……こないで、こないで ぇ……！ みんな と はぐれちゃう……！",
+   "chinese": "姆啾……不要过来、不要过来呀……！会和大家走散的……！",
+   "english": "Mukyu... Stay back, stay back...! Don't want to get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_timid_family_alarm_flee",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ こないで、こないで ぇ……！ みんな と はぐれちゃう……！",
+   "chinese": "咪呦！不要过来、不要过来呀……！会和大家走散的……！",
+   "english": "Myon! Stay back, stay back...! Don't want to get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_timid_family_alarm_flee",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ こないで、こないで ぇ……！ みんな と はぐれちゃう……！",
+   "chinese": "金寶！不要过来、不要过来呀……！会和大家走散的……！",
+   "english": "Chinpo! Stay back, stay back...! Don't want to get separated...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.juvenile.fa_proud_family_alarm_flee",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、こんな とこ に いないで、さっさと にげる にぇ！",
+   "chinese": "油、别待在这种地方了，快跑离这里捏！",
+   "english": "Yu, No staying here—let's run far away!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.fa_proud_family_alarm_flee",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、こんな とこ に いないで、さっさと にげる のじぇ！",
+   "chinese": "油、别待在这种地方了，快跑离这里惹杰！",
+   "english": "Yu, No staying here—let's run far away!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.juvenile.fa_proud_family_alarm_flee",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ！ こんな とこ に いないで、さっさと にげる わぁ！",
+   "chinese": "油！别待在这种地方了，快跑离这里惹哇！",
+   "english": "Yu! No staying here—let's run far away!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.juvenile.fa_proud_family_alarm_flee",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みゃうっ！ こんな とこ に いないで、さっさと にげる よぅ！",
+   "chinese": "喵呜！别待在这种地方了，快跑离这里哟——！",
+   "english": "Meow! No staying here—let's run far away!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.juvenile.fa_proud_family_alarm_flee",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅ！ こんな とこ に いないで、さっさと にげる わぁ！",
+   "chinese": "姆啾！别待在这种地方了，快跑离这里惹哇！",
+   "english": "Mukyu! No staying here—let's run far away!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_proud_family_alarm_flee",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ こんな とこ に いないで、さっさと にげる みょ！",
+   "chinese": "咪呦！别待在这种地方了，快跑离这里哦！",
+   "english": "Myon! No staying here—let's run far away!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_proud_family_alarm_flee",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ こんな とこ に いないで、さっさと にげる よぅ！",
+   "chinese": "金寶！别待在这种地方了，快跑离这里哦！",
+   "english": "Chinpo! No staying here—let's run far away!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.juvenile.fa_warm_family_alarm_flee",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、れいむ も がんばって はしる にぇ！ みんな で だいじょうぶ だ よ……！",
+   "chinese": "油、灵梦也会努力跑的捏！大家一起逃一定没事的……！",
+   "english": "Yu, Reimu will run hard too! Together we'll be okay...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.fa_warm_family_alarm_flee",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、まりさ も がんばって はしる のじぇ！ みんな で だいじょうぶ だ よ……！",
+   "chinese": "油、魔理沙也会努力跑的惹杰！大家一起逃一定没事的……！",
+   "english": "Yu, Marisa will run hard too! Together we'll be okay...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.juvenile.fa_warm_family_alarm_flee",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ありす も がんばって はしる わぁ！ みんな で だいじょうぶ だ よ……！",
+   "chinese": "爱丽丝也会努力跑的惹哇！大家一起逃一定没事的……！",
+   "english": "Alice will run hard too! Together we'll be okay...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.juvenile.fa_warm_family_alarm_flee",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ちぇん も がんばって はしる よぅ！ みんな で だいじょうぶ だ よ……！",
+   "chinese": "油、橙也会努力跑的哟——！大家一起逃一定没事的……！",
+   "english": "Yu, Chen will run hard too! Together we'll be okay...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.juvenile.fa_warm_family_alarm_flee",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅ！ ぱちゅりー も がんばって はしる わぁ！ みんな で だいじょうぶ だ よ……！",
+   "chinese": "姆啾！帕秋莉也会努力跑的惹哇！大家一起逃一定没事的……！",
+   "english": "Mukyu! Patchouli will run hard too! Together we'll be okay...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_warm_family_alarm_flee",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ みょん も がんばって はしる みょ！ みんな で だいじょうぶ だ よ……！",
+   "chinese": "咪呦！妖梦也会努力跑的哦！大家一起逃一定没事的……！",
+   "english": "Myon! Myon will run hard too! Together we'll be okay...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_warm_family_alarm_flee",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ ようむ も がんばって はしる よぅ！ みんな で だいじょうぶ だ よ……！",
+   "chinese": "金寶！妖梦也会努力跑的哦！大家一起逃一定没事的……！",
+   "english": "Chinpo! Youmu will run hard too! Together we'll be okay...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.juvenile.fa_plain_family_alarm_flee",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ここは ゆっくち できない にぇ！ はやく はなれる にぇ！",
+   "chinese": "油、这里没法油库气了捏！快离远一点捏！",
+   "english": "Yu, Can't take it easy here! Get far away fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.fa_plain_family_alarm_flee",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ここは ゆっくち できない のじぇ！ はやく はなれる のじぇ！",
+   "chinese": "油、这里没法油库气了惹杰！快离远一点惹杰！",
+   "english": "Yu, Can't take it easy here! Get far away fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.juvenile.fa_plain_family_alarm_flee",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ここは ゆっくち できない わぁ！ はやく はなれる わぁ！",
+   "chinese": "这里没法油库气了惹哇！快离远一点惹哇！",
+   "english": "Can't take it easy here! Get far away fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.juvenile.fa_plain_family_alarm_flee",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ここは ゆっくち できない よぅ！ はやく はなれる よぅ！",
+   "chinese": "油、这里没法油库气了哟——！快离远一点哟——！",
+   "english": "Yu, Can't take it easy here! Get far away fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.juvenile.fa_plain_family_alarm_flee",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅっ……ここは ゆっくち できない わぁ！ はやく はなれる わぁ！",
+   "chinese": "姆啾……这里没法油库气了惹哇！快离远一点惹哇！",
+   "english": "Mukyu... Can't take it easy here! Get far away fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_plain_family_alarm_flee",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ ここは ゆっくち できない みょ！ はやく はなれる みょ！",
+   "chinese": "咪呦！这里没法油库气了哦！快离远一点哦！",
+   "english": "Myon! Can't take it easy here! Get far away fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_plain_family_alarm_flee",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ ここは ゆっくち できない よぅ！ はやく はなれる よぅ！",
+   "chinese": "金寶！这里没法油库气了哦！快离远一点哦！",
+   "english": "Chinpo! Can't take it easy here! Get far away fast!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.fa_timid_family_alarm_flee",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……ゆぅっ、はやく、はやく にげて ぇ……！ おいつかれる……！",
+   "chinese": "油呜……油呜！快、快逃呀……！要被追上了……！",
+   "english": "Yuu... Yuu, faster, run faster...! It's catching up...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.young.fa_timid_family_alarm_flee",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……ゆぅっ、はやく、はやく にげて ぇ……！ おいつかれる……！",
+   "chinese": "油呜……油呜！快、快逃呀……！要被追上了……！",
+   "english": "Yuu... Yuu, faster, run faster...! It's catching up...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.young.fa_timid_family_alarm_flee",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……ゆぅっ、はやく、はやく にげて ぇ……！ おいつかれる……！",
+   "chinese": "油呜……油呜！快、快逃呀……！要被追上了……！",
+   "english": "Yuu... Yuu, faster, run faster...! It's catching up...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.young.fa_timid_family_alarm_flee",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みゃうっ！ ゆぅっ、はやく、はやく にげて ぇ……！ おいつかれる……！",
+   "chinese": "喵呜！油呜！快、快逃呀……！要被追上了……！",
+   "english": "Meow! Yuu, faster, run faster...! It's catching up...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.young.fa_timid_family_alarm_flee",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅっ……ゆぅっ、はやく、はやく にげて ぇ……！ おいつかれる……！",
+   "chinese": "姆啾……油呜！快、快逃呀……！要被追上了……！",
+   "english": "Mukyu... Yuu, faster, run faster...! It's catching up...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.young.fa_timid_family_alarm_flee",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ ゆぅっ、はやく、はやく にげて ぇ……！ おいつかれる……！",
+   "chinese": "咪呦！油呜！快、快逃呀……！要被追上了……！",
+   "english": "Myon! Yuu, faster, run faster...! It's catching up...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.young.fa_timid_family_alarm_flee",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ ゆぅっ、はやく、はやく にげて ぇ……！ おいつかれる……！",
+   "chinese": "金寶！油呜！快、快逃呀……！要被追上了……！",
+   "english": "Chinpo! Yuu, faster, run faster...! It's catching up...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.young.fa_proud_family_alarm_flee",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、おちびちゃん たち、おくれない で ついてくる にぇ！",
+   "chinese": "油、小贝比酱们别掉队，紧紧跟上灵梦捏！",
+   "english": "Yu, Little ones, don't fall behind—follow Reimu!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.fa_proud_family_alarm_flee",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、おちびちゃん たち、おくれない で ついてくる のじぇ！",
+   "chinese": "油、小贝比酱们别掉队，紧紧跟上魔理沙惹杰！",
+   "english": "Yu, Little ones, don't fall behind—follow Marisa!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.young.fa_proud_family_alarm_flee",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "とかいは は まけない わ！ おちびちゃん たち、おくれない で ついてくる わぁ！",
+   "chinese": "都会派才不会输！小贝比酱们别掉队，紧紧跟上爱丽丝惹哇！",
+   "english": "City-style won't lose! Little ones, don't fall behind—follow Alice!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.young.fa_proud_family_alarm_flee",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みゃうっ！ おちびちゃん たち、おくれない で ついてくる よぅ！",
+   "chinese": "喵呜！小贝比酱们别掉队，紧紧跟上橙哟——！",
+   "english": "Meow! Little ones, don't fall behind—follow Chen!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.young.fa_proud_family_alarm_flee",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅ！ おちびちゃん たち、おくれない で ついてくる わぁ！",
+   "chinese": "姆啾！小贝比酱们别掉队，紧紧跟上帕秋莉惹哇！",
+   "english": "Mukyu! Little ones, don't fall behind—follow Patchouli!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.young.fa_proud_family_alarm_flee",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ おちびちゃん たち、おくれない で ついてくる みょ！",
+   "chinese": "咪呦！小贝比酱们别掉队，紧紧跟上妖梦哦！",
+   "english": "Myon! Little ones, don't fall behind—follow Myon!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.young.fa_proud_family_alarm_flee",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ おちびちゃん たち、おくれない で ついてくる よぅ！",
+   "chinese": "金寶！小贝比酱们别掉队，紧紧跟上妖梦哦！",
+   "english": "Chinpo! Little ones, don't fall behind—follow Youmu!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.young.fa_warm_family_alarm_flee",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、だいじょうぶ、あと すこし で あんぜん な とこ にぇ！ がんばろ！",
+   "chinese": "油、别怕，再跑一点就到安全的地方啦捏！加油！",
+   "english": "Yu, Hang in there, just a little farther to safety! Keep going!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.fa_warm_family_alarm_flee",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、だいじょうぶ、あと すこし で あんぜん な とこ のじぇ！ がんばろ！",
+   "chinese": "油、别怕，再跑一点就到安全的地方啦惹杰！加油！",
+   "english": "Yu, Hang in there, just a little farther to safety! Keep going!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.young.fa_warm_family_alarm_flee",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "だいじょうぶ、あと すこし で あんぜん な とこ わぁ！ がんばろ！",
+   "chinese": "别怕，再跑一点就到安全的地方啦惹哇！加油！",
+   "english": "Hang in there, just a little farther to safety! Keep going!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.young.fa_warm_family_alarm_flee",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、だいじょうぶ、あと すこし で あんぜん な とこ よぅ！ がんばろ！",
+   "chinese": "油、别怕，再跑一点就到安全的地方啦哟——！加油！",
+   "english": "Yu, Hang in there, just a little farther to safety! Keep going!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.young.fa_warm_family_alarm_flee",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅ！ だいじょうぶ、あと すこし で あんぜん な とこ わぁ！ がんばろ！",
+   "chinese": "姆啾！别怕，再跑一点就到安全的地方啦惹哇！加油！",
+   "english": "Mukyu! Hang in there, just a little farther to safety! Keep going!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.young.fa_warm_family_alarm_flee",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ だいじょうぶ、あと すこし で あんぜん な とこ みょ！ がんばろ！",
+   "chinese": "咪呦！别怕，再跑一点就到安全的地方啦哦！加油！",
+   "english": "Myon! Hang in there, just a little farther to safety! Keep going!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.young.fa_warm_family_alarm_flee",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ だいじょうぶ、あと すこし で あんぜん な とこ よぅ！ がんばろ！",
+   "chinese": "金寶！别怕，再跑一点就到安全的地方啦哦！加油！",
+   "english": "Chinpo! Hang in there, just a little farther to safety! Keep going!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.young.fa_plain_family_alarm_flee",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、あっち へ にげる にぇ！ うしろ を みないで はしる にぇ！",
+   "chinese": "油、往那边逃捏！别回头，快跑起来捏！",
+   "english": "Yu, Run that way! Don't look back, keep moving!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.fa_plain_family_alarm_flee",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、あっち へ にげる のじぇ！ うしろ を みないで はしる のじぇ！",
+   "chinese": "油、往那边逃惹杰！别回头，快跑起来惹杰！",
+   "english": "Yu, Run that way! Don't look back, keep moving!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.fa_plain_family_alarm_flee",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "あっち へ にげる わぁ！ うしろ を みないで はしる わぁ！",
+   "chinese": "往那边逃惹哇！别回头，快跑起来惹哇！",
+   "english": "Run that way! Don't look back, keep moving!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.fa_plain_family_alarm_flee",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、あっち へ にげる よぅ！ うしろ を みないで はしる よぅ！",
+   "chinese": "油、往那边逃哟——！别回头，快跑起来哟——！",
+   "english": "Yu, Run that way! Don't look back, keep moving!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.fa_plain_family_alarm_flee",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅっ……あっち へ にげる わぁ！ うしろ を みないで はしる わぁ！",
+   "chinese": "姆啾……往那边逃惹哇！别回头，快跑起来惹哇！",
+   "english": "Mukyu... Run that way! Don't look back, keep moving!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.young.fa_plain_family_alarm_flee",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ あっち へ にげる みょ！ うしろ を みないで はしる みょ！",
+   "chinese": "咪呦！往那边逃哦！别回头，快跑起来哦！",
+   "english": "Myon! Run that way! Don't look back, keep moving!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.young.fa_plain_family_alarm_flee",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ あっち へ にげる よぅ！ うしろ を みないで はしる よぅ！",
+   "chinese": "金寶！往那边逃哦！别回头，快跑起来哦！",
+   "english": "Chinpo! Run that way! Don't look back, keep moving!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.fa_timid_family_alarm_flee",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……やだぁっ、こわい よぉ……！ みんな はやく とおく へ……！",
+   "chinese": "油呜……不要啊，好可怕……！大家快逃到远处去……！",
+   "english": "Yuu... Nooo, so scary...! Everyone get far away fast...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.fa_timid_family_alarm_flee",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……やだぁっ、こわい よぉ……！ みんな はやく とおく へ……！",
+   "chinese": "油呜……不要啊，好可怕……！大家快逃到远处去……！",
+   "english": "Yuu... Nooo, so scary...! Everyone get far away fast...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.fa_timid_family_alarm_flee",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆぅ……やだぁっ、こわい よぉ……！ みんな はやく とおく へ……！",
+   "chinese": "油呜……不要啊，好可怕……！大家快逃到远处去……！",
+   "english": "Yuu... Nooo, so scary...! Everyone get far away fast...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.fa_timid_family_alarm_flee",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みゃうっ！ やだぁっ、こわい よぉ……！ みんな はやく とおく へ……！",
+   "chinese": "喵呜！不要啊，好可怕……！大家快逃到远处去……！",
+   "english": "Meow! Nooo, so scary...! Everyone get far away fast...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.fa_timid_family_alarm_flee",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅっ……やだぁっ、こわい よぉ……！ みんな はやく とおく へ……！",
+   "chinese": "姆啾……不要啊，好可怕……！大家快逃到远处去……！",
+   "english": "Mukyu... Nooo, so scary...! Everyone get far away fast...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.fa_timid_family_alarm_flee",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ やだぁっ、こわい よぉ……！ みんな はやく とおく へ……！",
+   "chinese": "咪呦！不要啊，好可怕……！大家快逃到远处去……！",
+   "english": "Myon! Nooo, so scary...! Everyone get far away fast...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_timid_family_alarm_flee",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ やだぁっ、こわい よぉ……！ みんな はやく とおく へ……！",
+   "chinese": "金寶！不要啊，好可怕……！大家快逃到远处去……！",
+   "english": "Chinpo! Nooo, so scary...! Everyone get far away fast...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.fa_proud_family_alarm_flee",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、つかまる もん か！ れいむ に つづいて はしる よ！",
+   "chinese": "油、休想抓到我们！跟着灵梦一起跑哟！",
+   "english": "Yu, Won't let it catch us! Follow Reimu and run!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.fa_proud_family_alarm_flee",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、つかまる もん か！ まりさ に つづいて はしる のぜ！",
+   "chinese": "油、休想抓到我们！跟着魔理沙一起跑贼！",
+   "english": "Yu, Won't let it catch us! Follow Marisa and run!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.fa_proud_family_alarm_flee",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "とかいは は まけない わ！ つかまる もん か！ ありす に つづいて はしる わ！",
+   "chinese": "都会派才不会输！休想抓到我们！跟着爱丽丝一起跑哇！",
+   "english": "City-style won't lose! Won't let it catch us! Follow Alice and run!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.fa_proud_family_alarm_flee",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みゃうっ！ つかまる もん か！ ちぇん に つづいて はしる よー！",
+   "chinese": "喵呜！休想抓到我们！跟着橙一起跑哟——！",
+   "english": "Meow! Won't let it catch us! Follow Chen and run!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.fa_proud_family_alarm_flee",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅ！ つかまる もん か！ ぱちゅりー に つづいて はしる わ！",
+   "chinese": "姆啾！休想抓到我们！跟着帕秋莉一起跑哇！",
+   "english": "Mukyu! Won't let it catch us! Follow Patchouli and run!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.fa_proud_family_alarm_flee",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ つかまる もん か！ みょん に つづいて はしる よ！",
+   "chinese": "咪呦！休想抓到我们！跟着妖梦一起跑哦！",
+   "english": "Myon! Won't let it catch us! Follow Myon and run!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_proud_family_alarm_flee",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ つかまる もん か！ ようむ に つづいて はしる よ！",
+   "chinese": "金寶！休想抓到我们！跟着妖梦一起跑哦！",
+   "english": "Chinpo! Won't let it catch us! Follow Youmu and run!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.fa_warm_family_alarm_flee",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、みんな はなれない で ね！ あんぜん な ばしょ まで いっしょ よ！",
+   "chinese": "油、大家可别走散了呀！一起跑到安全的地方去哟！",
+   "english": "Yu, Stay close everyone! Together all the way to safety!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.fa_warm_family_alarm_flee",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、みんな はなれない で ね！ あんぜん な ばしょ まで いっしょ のぜ！",
+   "chinese": "油、大家可别走散了呀！一起跑到安全的地方去贼！",
+   "english": "Yu, Stay close everyone! Together all the way to safety!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.fa_warm_family_alarm_flee",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みんな はなれない で ね！ あんぜん な ばしょ まで いっしょ わ！",
+   "chinese": "大家可别走散了呀！一起跑到安全的地方去哇！",
+   "english": "Stay close everyone! Together all the way to safety!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.fa_warm_family_alarm_flee",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、みんな はなれない で ね！ あんぜん な ばしょ まで いっしょ よー！",
+   "chinese": "油、大家可别走散了呀！一起跑到安全的地方去哟——！",
+   "english": "Yu, Stay close everyone! Together all the way to safety!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.fa_warm_family_alarm_flee",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅ！ みんな はなれない で ね！ あんぜん な ばしょ まで いっしょ わ！",
+   "chinese": "姆啾！大家可别走散了呀！一起跑到安全的地方去哇！",
+   "english": "Mukyu! Stay close everyone! Together all the way to safety!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.adult.fa_warm_family_alarm_flee",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ みんな はなれない で ね！ あんぜん な ばしょ まで いっしょ よ！",
+   "chinese": "咪呦！大家可别走散了呀！一起跑到安全的地方去哦！",
+   "english": "Myon! Stay close everyone! Together all the way to safety!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_warm_family_alarm_flee",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ みんな はなれない で ね！ あんぜん な ばしょ まで いっしょ よ！",
+   "chinese": "金寶！大家可别走散了呀！一起跑到安全的地方去哦！",
+   "english": "Chinpo! Stay close everyone! Together all the way to safety!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.fa_plain_family_alarm_flee",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ここは きけん よ！ いそいで はなれる よ！",
+   "chinese": "油、这里很危险哟！快点离远一点哟！",
+   "english": "Yu, It's dangerous here! Move away quickly!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.fa_plain_family_alarm_flee",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ここは きけん のぜ！ いそいで はなれる のぜ！",
+   "chinese": "油、这里很危险贼！快点离远一点贼！",
+   "english": "Yu, It's dangerous here! Move away quickly!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.fa_plain_family_alarm_flee",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ここは きけん わ！ いそいで はなれる わ！",
+   "chinese": "这里很危险哇！快点离远一点哇！",
+   "english": "It's dangerous here! Move away quickly!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.fa_plain_family_alarm_flee",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ゆっ、ここは きけん よー！ いそいで はなれる よー！",
+   "chinese": "油、这里很危险哟——！快点离远一点哟——！",
+   "english": "Yu, It's dangerous here! Move away quickly!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.fa_plain_family_alarm_flee",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "むきゅっ……ここは きけん わ！ いそいで はなれる わ！",
+   "chinese": "姆啾……这里很危险哇！快点离远一点哇！",
+   "english": "Mukyu... It's dangerous here! Move away quickly!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.fa_plain_family_alarm_flee",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "みょん！ ここは きけん よ！ いそいで はなれる よ！",
+   "chinese": "咪呦！这里很危险哦！快点离远一点哦！",
+   "english": "Myon! It's dangerous here! Move away quickly!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_plain_family_alarm_flee",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_flee"
+   ],
+   "japanese": "ちーんぽ！ ここは きけん よ！ いそいで はなれる よ！",
+   "chinese": "金寶！这里很危险哦！快点离远一点哦！",
+   "english": "Chinpo! It's dangerous here! Move away quickly!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.baby.fa_timid_family_alarm_calm",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……うぅ……たべられなかった……しゃーわちぇ……",
+   "chinese": "油呜……呜呜……没有被吃掉……好幸胡……",
+   "english": "Yuu... Uu... didn't get eaten... so happy...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.baby.fa_timid_family_alarm_calm",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……うぅ……たべられなかった……しゃーわちぇ……",
+   "chinese": "油呜……呜呜……没有被吃掉……好幸胡……",
+   "english": "Yuu... Uu... didn't get eaten... so happy...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.baby.fa_timid_family_alarm_calm",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……うぅ……たべられなかった……しゃーわちぇ……",
+   "chinese": "油呜……呜呜……没有被吃掉……好幸胡……",
+   "english": "Yuu... Uu... didn't get eaten... so happy...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.baby.fa_timid_family_alarm_calm",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みゃうっ！ うぅ……たべられなかった……しゃーわちぇ……",
+   "chinese": "喵呜！呜呜……没有被吃掉……好幸胡……",
+   "english": "Meow! Uu... didn't get eaten... so happy...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.baby.fa_timid_family_alarm_calm",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅっ……うぅ……たべられなかった……しゃーわちぇ……",
+   "chinese": "姆啾……呜呜……没有被吃掉……好幸胡……",
+   "english": "Mukyu... Uu... didn't get eaten... so happy...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.baby.fa_timid_family_alarm_calm",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょ、みょん……うぅ……たべられなかった……しゃーわちぇ……",
+   "chinese": "咪、咪呦……呜呜……没有被吃掉……好幸胡……",
+   "english": "Myo, myon... Uu... didn't get eaten... so happy...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_timid_family_alarm_calm",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちん、ちーんぽ……うぅ……たべられなかった……しゃーわちぇ……",
+   "chinese": "金、金寶……呜呜……没有被吃掉……好幸胡……",
+   "english": "Chin, chinpo... Uu... didn't get eaten... so happy...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.baby.fa_proud_family_alarm_calm",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ゆっ！ にげきった ぢゃよ！ れいみゅ、えらい ぢゃよ！",
+   "chinese": "油、油！逃掉惹惹哟！窝好厉害惹哟！",
+   "english": "Yu, yu! Got away! Reimu is so bwave!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.baby.fa_proud_family_alarm_calm",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、にげきった のじぇ！ まりちゃ、えらい のじぇ！",
+   "chinese": "油、逃掉惹惹杰！窝好厉害惹杰！",
+   "english": "Yu, Got away! Marisa is so bwave!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.baby.fa_proud_family_alarm_calm",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ！ にげきった わぁ！ ありちゅ、えらい わぁ！",
+   "chinese": "油！逃掉惹惹哇！窝好厉害惹哇！",
+   "english": "Yu! Got away! Alice is so bwave!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.baby.fa_proud_family_alarm_calm",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みゃうっ！ にげきった よぅ！ ちぇん、えらい よぅ！",
+   "chinese": "喵呜！逃掉惹哟——！窝好厉害哟——！",
+   "english": "Meow! Got away! Chen is so bwave!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.baby.fa_proud_family_alarm_calm",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅ！ にげきった わぁ！ ぱちゅり、えらい わぁ！",
+   "chinese": "姆啾！逃掉惹惹哇！窝好厉害惹哇！",
+   "english": "Mukyu! Got away! Patchouli is so bwave!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.baby.fa_proud_family_alarm_calm",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ にげきった みょ！ みょん、えらい みょ！",
+   "chinese": "咪呦！逃掉惹哦！窝好厉害哦！",
+   "english": "Myon! Got away! Myon is so bwave!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_proud_family_alarm_calm",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ にげきった よぅ！ ようむ、えらい よぅ！",
+   "chinese": "金寶！逃掉惹哦！窝好厉害哦！",
+   "english": "Chinpo! Got away! Youmu is so bwave!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.baby.fa_warm_family_alarm_calm",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ゆっ！ みんな いっちょ……もう だいじょぶ だ ね……",
+   "chinese": "油、油！大家都在一挤……已经没事惹……",
+   "english": "Yu, yu! Everyone together... safe now...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.baby.fa_warm_family_alarm_calm",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、みんな いっちょ……もう だいじょぶ だ ね……",
+   "chinese": "油、大家都在一挤……已经没事惹……",
+   "english": "Yu, Everyone together... safe now...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.baby.fa_warm_family_alarm_calm",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みんな いっちょ……もう だいじょぶ だ ね……",
+   "chinese": "大家都在一挤……已经没事惹……",
+   "english": "Everyone together... safe now...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.baby.fa_warm_family_alarm_calm",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、みんな いっちょ……もう だいじょぶ だ ね……",
+   "chinese": "油、大家都在一挤……已经没事惹……",
+   "english": "Yu, Everyone together... safe now...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.baby.fa_warm_family_alarm_calm",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅ！ みんな いっちょ……もう だいじょぶ だ ね……",
+   "chinese": "姆啾！大家都在一挤……已经没事惹……",
+   "english": "Mukyu! Everyone together... safe now...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.baby.fa_warm_family_alarm_calm",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ みんな いっちょ……もう だいじょぶ だ ね……",
+   "chinese": "咪呦！大家都在一挤……已经没事惹……",
+   "english": "Myon! Everyone together... safe now...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_warm_family_alarm_calm",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ みんな いっちょ……もう だいじょぶ だ ね……",
+   "chinese": "金寶！大家都在一挤……已经没事惹……",
+   "english": "Chinpo! Everyone together... safe now...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.baby.fa_plain_family_alarm_calm",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ゆっ！ あんちん しゃーわちぇ……ゆっくち できる ぢゃよ……",
+   "chinese": "油、油！安全惹……又可以油库气惹惹哟……",
+   "english": "Yu, yu! Safe now... can take it easy again...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.baby.fa_plain_family_alarm_calm",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、あんちん しゃーわちぇ……ゆっくち できる のじぇ……",
+   "chinese": "油、安全惹……又可以油库气惹惹杰……",
+   "english": "Yu, Safe now... can take it easy again...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.baby.fa_plain_family_alarm_calm",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "あんちん しゃーわちぇ……ゆっくち できる わぁ……",
+   "chinese": "安全惹……又可以油库气惹惹哇……",
+   "english": "Safe now... can take it easy again...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.baby.fa_plain_family_alarm_calm",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、あんちん しゃーわちぇ……ゆっくち できる よぅ……",
+   "chinese": "油、安全惹……又可以油库气惹哟——……",
+   "english": "Yu, Safe now... can take it easy again...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.baby.fa_plain_family_alarm_calm",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅっ……あんちん しゃーわちぇ……ゆっくち できる わぁ……",
+   "chinese": "姆啾……安全惹……又可以油库气惹惹哇……",
+   "english": "Mukyu... Safe now... can take it easy again...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.baby.fa_plain_family_alarm_calm",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ あんちん しゃーわちぇ……ゆっくち できる みょ……",
+   "chinese": "咪呦！安全惹……又可以油库气惹哦……",
+   "english": "Myon! Safe now... can take it easy again...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.baby.fa_plain_family_alarm_calm",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ あんちん しゃーわちぇ……ゆっくち できる よぅ……",
+   "chinese": "金寶！安全惹……又可以油库气惹哦……",
+   "english": "Chinpo! Safe now... can take it easy again...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.juvenile.fa_timid_family_alarm_calm",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……うぅ……むね が どきどき する……ほんとに いなくなった……？",
+   "chinese": "油呜……呜呜……心还在噗通噗通跳……坏家伙真的走了吗……？",
+   "english": "Yuu... Uu... heart is still pounding... is it really gone...?",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.fa_timid_family_alarm_calm",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……うぅ……むね が どきどき する……ほんとに いなくなった……？",
+   "chinese": "油呜……呜呜……心还在噗通噗通跳……坏家伙真的走了吗……？",
+   "english": "Yuu... Uu... heart is still pounding... is it really gone...?",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.juvenile.fa_timid_family_alarm_calm",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……うぅ……むね が どきどき する……ほんとに いなくなった……？",
+   "chinese": "油呜……呜呜……心还在噗通噗通跳……坏家伙真的走了吗……？",
+   "english": "Yuu... Uu... heart is still pounding... is it really gone...?",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.juvenile.fa_timid_family_alarm_calm",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みゃうっ！ うぅ……むね が どきどき する……ほんとに いなくなった……？",
+   "chinese": "喵呜！呜呜……心还在噗通噗通跳……坏家伙真的走了吗……？",
+   "english": "Meow! Uu... heart is still pounding... is it really gone...?",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.juvenile.fa_timid_family_alarm_calm",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅっ……うぅ……むね が どきどき する……ほんとに いなくなった……？",
+   "chinese": "姆啾……呜呜……心还在噗通噗通跳……坏家伙真的走了吗……？",
+   "english": "Mukyu... Uu... heart is still pounding... is it really gone...?",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_timid_family_alarm_calm",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ うぅ……むね が どきどき する……ほんとに いなくなった……？",
+   "chinese": "咪呦！呜呜……心还在噗通噗通跳……坏家伙真的走了吗……？",
+   "english": "Myon! Uu... heart is still pounding... is it really gone...?",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_timid_family_alarm_calm",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ うぅ……むね が どきどき する……ほんとに いなくなった……？",
+   "chinese": "金寶！呜呜……心还在噗通噗通跳……坏家伙真的走了吗……？",
+   "english": "Chinpo! Uu... heart is still pounding... is it really gone...?",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.juvenile.fa_proud_family_alarm_calm",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ふふん、しっかり まかれた にぇ！ これで ゆっくり できる にぇ！",
+   "chinese": "油、哼哼，彻底甩掉啦捏！这下可以放心油库气惹捏！",
+   "english": "Yu, Hmph, shook it right off! Now we can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.fa_proud_family_alarm_calm",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ふふん、しっかり まかれた のじぇ！ これで ゆっくり できる のじぇ！",
+   "chinese": "油、哼哼，彻底甩掉啦惹杰！这下可以放心油库气惹惹杰！",
+   "english": "Yu, Hmph, shook it right off! Now we can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.juvenile.fa_proud_family_alarm_calm",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ！ ふふん、しっかり まかれた わぁ！ これで ゆっくり できる わぁ！",
+   "chinese": "油！哼哼，彻底甩掉啦惹哇！这下可以放心油库气惹惹哇！",
+   "english": "Yu! Hmph, shook it right off! Now we can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.juvenile.fa_proud_family_alarm_calm",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みゃうっ！ ふふん、しっかり まかれた よぅ！ これで ゆっくり できる よぅ！",
+   "chinese": "喵呜！哼哼，彻底甩掉啦哟——！这下可以放心油库气惹哟——！",
+   "english": "Meow! Hmph, shook it right off! Now we can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.juvenile.fa_proud_family_alarm_calm",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅ！ ふふん、しっかり まかれた わぁ！ これで ゆっくり できる わぁ！",
+   "chinese": "姆啾！哼哼，彻底甩掉啦惹哇！这下可以放心油库气惹惹哇！",
+   "english": "Mukyu! Hmph, shook it right off! Now we can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_proud_family_alarm_calm",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ ふふん、しっかり まかれた みょ！ これで ゆっくり できる みょ！",
+   "chinese": "咪呦！哼哼，彻底甩掉啦哦！这下可以放心油库气惹哦！",
+   "english": "Myon! Hmph, shook it right off! Now we can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_proud_family_alarm_calm",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ ふふん、しっかり まかれた よぅ！ これで ゆっくり できる よぅ！",
+   "chinese": "金寶！哼哼，彻底甩掉啦哦！这下可以放心油库气惹哦！",
+   "english": "Chinpo! Hmph, shook it right off! Now we can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.juvenile.fa_warm_family_alarm_calm",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ふぅ……みんな ぶじ で よかった にぇ……！",
+   "chinese": "油、呼……大家都平平安安的太好惹捏……！",
+   "english": "Yu, Phew... glad everyone made it safely...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.fa_warm_family_alarm_calm",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ふぅ……みんな ぶじ で よかった のじぇ……！",
+   "chinese": "油、呼……大家都平平安安的太好惹惹杰……！",
+   "english": "Yu, Phew... glad everyone made it safely...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.juvenile.fa_warm_family_alarm_calm",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ふぅ……みんな ぶじ で よかった わぁ……！",
+   "chinese": "呼……大家都平平安安的太好惹惹哇……！",
+   "english": "Phew... glad everyone made it safely...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.juvenile.fa_warm_family_alarm_calm",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ふぅ……みんな ぶじ で よかった よぅ……！",
+   "chinese": "油、呼……大家都平平安安的太好惹哟——……！",
+   "english": "Yu, Phew... glad everyone made it safely...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.juvenile.fa_warm_family_alarm_calm",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅ！ ふぅ……みんな ぶじ で よかった わぁ……！",
+   "chinese": "姆啾！呼……大家都平平安安的太好惹惹哇……！",
+   "english": "Mukyu! Phew... glad everyone made it safely...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_warm_family_alarm_calm",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ ふぅ……みんな ぶじ で よかった みょ……！",
+   "chinese": "咪呦！呼……大家都平平安安的太好惹哦……！",
+   "english": "Myon! Phew... glad everyone made it safely...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_warm_family_alarm_calm",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ ふぅ……みんな ぶじ で よかった よぅ……！",
+   "chinese": "金寶！呼……大家都平平安安的太好惹哦……！",
+   "english": "Chinpo! Phew... glad everyone made it safely...!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.juvenile.fa_plain_family_alarm_calm",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、もう いなくなった ね……ひとあんしん にぇ……",
+   "chinese": "油、已经不在了呢……终于放心惹捏……",
+   "english": "Yu, It's gone now... what a relief...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.fa_plain_family_alarm_calm",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、もう いなくなった ね……ひとあんしん のじぇ……",
+   "chinese": "油、已经不在了呢……终于放心惹惹杰……",
+   "english": "Yu, It's gone now... what a relief...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.juvenile.fa_plain_family_alarm_calm",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "もう いなくなった ね……ひとあんしん わぁ……",
+   "chinese": "已经不在了呢……终于放心惹惹哇……",
+   "english": "It's gone now... what a relief...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.juvenile.fa_plain_family_alarm_calm",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、もう いなくなった ね……ひとあんしん よぅ……",
+   "chinese": "油、已经不在了呢……终于放心惹哟——……",
+   "english": "Yu, It's gone now... what a relief...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.juvenile.fa_plain_family_alarm_calm",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅっ……もう いなくなった ね……ひとあんしん わぁ……",
+   "chinese": "姆啾……已经不在了呢……终于放心惹惹哇……",
+   "english": "Mukyu... It's gone now... what a relief...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.juvenile.fa_plain_family_alarm_calm",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ もう いなくなった ね……ひとあんしん みょ……",
+   "chinese": "咪呦！已经不在了呢……终于放心惹哦……",
+   "english": "Myon! It's gone now... what a relief...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.juvenile.fa_plain_family_alarm_calm",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ もう いなくなった ね……ひとあんしん よぅ……",
+   "chinese": "金寶！已经不在了呢……终于放心惹哦……",
+   "english": "Chinpo! It's gone now... what a relief...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.fa_timid_family_alarm_calm",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……ふぅ……こわかった よぅ……もう こない で ほしい にぇ……",
+   "chinese": "油呜……呼……吓死灵梦了……千万别再来了呀捏……",
+   "english": "Yuu... Phew... that was so scary... hope it never comes back...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.young.fa_timid_family_alarm_calm",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……ふぅ……こわかった よぅ……もう こない で ほしい のじぇ……",
+   "chinese": "油呜……呼……吓死魔理沙了……千万别再来了呀惹杰……",
+   "english": "Yuu... Phew... that was so scary... hope it never comes back...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.young.fa_timid_family_alarm_calm",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……ふぅ……こわかった よぅ……もう こない で ほしい わぁ……",
+   "chinese": "油呜……呼……吓死爱丽丝了……千万别再来了呀惹哇……",
+   "english": "Yuu... Phew... that was so scary... hope it never comes back...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.young.fa_timid_family_alarm_calm",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みゃうっ！ ふぅ……こわかる よぅ……もう こない で ほしい よぅ……",
+   "chinese": "喵呜！呼……吓死橙了……千万别再来了呀哟——……",
+   "english": "Meow! Phew... that was so scary... hope it never comes back...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.young.fa_timid_family_alarm_calm",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅっ……ふぅ……こわかった よぅ……もう こない で ほしい わぁ……",
+   "chinese": "姆啾……呼……吓死帕秋莉了……千万别再来了呀惹哇……",
+   "english": "Mukyu... Phew... that was so scary... hope it never comes back...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.young.fa_timid_family_alarm_calm",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ ふぅ……こわかった よぅ……もう こない で ほしい みょ……",
+   "chinese": "咪呦！呼……吓死妖梦了……千万别再来了呀哦……",
+   "english": "Myon! Phew... that was so scary... hope it never comes back...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.young.fa_timid_family_alarm_calm",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ ふぅ……こわかった よぅ……もう こない で ほしい よぅ……",
+   "chinese": "金寶！呼……吓死妖梦了……千万别再来了呀哦……",
+   "english": "Chinpo! Phew... that was so scary... hope it never comes back...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.young.fa_proud_family_alarm_calm",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、よし、あんぜん にぇ！ さあ、また みんな で ゆっくり する にぇ！",
+   "chinese": "油、好啦，安全捏！大家继续一起好好油库里吧捏！",
+   "english": "Yu, Alright, all safe! Let's take it easy together again!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.fa_proud_family_alarm_calm",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、よし、あんぜん のじぇ！ さあ、また みんな で ゆっくり する のじぇ！",
+   "chinese": "油、好啦，安全惹杰！大家继续一起好好油库里吧惹杰！",
+   "english": "Yu, Alright, all safe! Let's take it easy together again!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.young.fa_proud_family_alarm_calm",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "とかいは は まけない わ！ よし、あんぜん わぁ！ さあ、また みんな で ゆっくり する わぁ！",
+   "chinese": "都会派才不会输！好啦，安全惹哇！大家继续一起好好油库里吧惹哇！",
+   "english": "City-style won't lose! Alright, all safe! Let's take it easy together again!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.young.fa_proud_family_alarm_calm",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みゃうっ！ よし、あんぜん よぅ！ さあ、また みんな で ゆっくり する よぅ！",
+   "chinese": "喵呜！好啦，安全哟——！大家继续一起好好油库里吧哟——！",
+   "english": "Meow! Alright, all safe! Let's take it easy together again!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.young.fa_proud_family_alarm_calm",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅ！ よし、あんぜん わぁ！ さあ、また みんな で ゆっくり する わぁ！",
+   "chinese": "姆啾！好啦，安全惹哇！大家继续一起好好油库里吧惹哇！",
+   "english": "Mukyu! Alright, all safe! Let's take it easy together again!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.young.fa_proud_family_alarm_calm",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ よし、あんぜん みょ！ さあ、また みんな で ゆっくり する みょ！",
+   "chinese": "咪呦！好啦，安全哦！大家继续一起好好油库里吧哦！",
+   "english": "Myon! Alright, all safe! Let's take it easy together again!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.young.fa_proud_family_alarm_calm",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ よし、あんぜん よぅ！ さあ、また みんな で ゆっくり する よぅ！",
+   "chinese": "金寶！好啦，安全哦！大家继续一起好好油库里吧哦！",
+   "english": "Chinpo! Alright, all safe! Let's take it easy together again!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.young.fa_warm_family_alarm_calm",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、おちびちゃん たち、けが は ない かな……？ もう だいじょうぶ だ よ。",
+   "chinese": "油、小贝比酱们都没受伤吧……？已经没事了哟。",
+   "english": "Yu, Are all the little ones unhurt...? You're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.fa_warm_family_alarm_calm",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、おちびちゃん たち、けが は ない かな……？ もう だいじょうぶ だ よ。",
+   "chinese": "油、小贝比酱们都没受伤吧……？已经没事了哟。",
+   "english": "Yu, Are all the little ones unhurt...? You're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.young.fa_warm_family_alarm_calm",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "おちびちゃん たち、けが は ない かな……？ もう だいじょうぶ だ よ。",
+   "chinese": "小贝比酱们都没受伤吧……？已经没事了哟。",
+   "english": "Are all the little ones unhurt...? You're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.young.fa_warm_family_alarm_calm",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、おちびちゃん たち、けが は ない かな……？ もう だいじょうぶ だ よ。",
+   "chinese": "油、小贝比酱们都没受伤吧……？已经没事了哟。",
+   "english": "Yu, Are all the little ones unhurt...? You're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.young.fa_warm_family_alarm_calm",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅ！ おちびちゃん たち、けが は ない かな……？ もう だいじょうぶ だ よ。",
+   "chinese": "姆啾！小贝比酱们都没受伤吧……？已经没事了哟。",
+   "english": "Mukyu! Are all the little ones unhurt...? You're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.young.fa_warm_family_alarm_calm",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ おちびちゃん たち、けが は ない かな……？ もう だいじょうぶ だ よ。",
+   "chinese": "咪呦！小贝比酱们都没受伤吧……？已经没事了哟。",
+   "english": "Myon! Are all the little ones unhurt...? You're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.young.fa_warm_family_alarm_calm",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ おちびちゃん たち、けが は ない かな……？ もう だいじょうぶ だ よ。",
+   "chinese": "金寶！小贝比酱们都没受伤吧……？已经没事了哟。",
+   "english": "Chinpo! Are all the little ones unhurt...? You're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.young.fa_plain_family_alarm_calm",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、はぁ……やっと おちついた にぇ。 もう だいじょうぶ にぇ。",
+   "chinese": "油、呼……总算安静下来了捏，已经安全了捏。",
+   "english": "Yu, Whew... settled down at last. We're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.fa_plain_family_alarm_calm",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、はぁ……やっと おちついた のじぇ。 もう だいじょうぶ のじぇ。",
+   "chinese": "油、呼……总算安静下来了惹杰，已经安全了惹杰。",
+   "english": "Yu, Whew... settled down at last. We're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.fa_plain_family_alarm_calm",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "はぁ……やっと おちついた わぁ。 もう だいじょうぶ わぁ。",
+   "chinese": "呼……总算安静下来了惹哇，已经安全了惹哇。",
+   "english": "Whew... settled down at last. We're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.fa_plain_family_alarm_calm",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、はぁ……やっと おちついた よぅ。 もう だいじょうぶ よぅ。",
+   "chinese": "油、呼……总算安静下来了哟——，已经安全了哟——。",
+   "english": "Yu, Whew... settled down at last. We're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.fa_plain_family_alarm_calm",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅっ……はぁ……やっと おちついた わぁ。 もう だいじょうぶ わぁ。",
+   "chinese": "姆啾……呼……总算安静下来了惹哇，已经安全了惹哇。",
+   "english": "Mukyu... Whew... settled down at last. We're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.young.fa_plain_family_alarm_calm",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ はぁ……やっと おちついた みょ。 もう だいじょうぶ みょ。",
+   "chinese": "咪呦！呼……总算安静下来了哦，已经安全了哦。",
+   "english": "Myon! Whew... settled down at last. We're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.young.fa_plain_family_alarm_calm",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ はぁ……やっと おちついた よぅ。 もう だいじょうぶ よぅ。",
+   "chinese": "金寶！呼……总算安静下来了哦，已经安全了哦。",
+   "english": "Chinpo! Whew... settled down at last. We're safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.fa_timid_family_alarm_calm",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……うぅ……ほんとう に もう あんぜん かな……みんな そば に いて ね……",
+   "chinese": "油呜……呜……真的已经安全了吗……大家还是待在灵梦身边吧……",
+   "english": "Yuu... Uu... are we really safe now...? Stay close to Reimu...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.fa_timid_family_alarm_calm",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……うぅ……ほんとう に もう あんぜん かな……みんな そば に いて ね……",
+   "chinese": "油呜……呜……真的已经安全了吗……大家还是待在魔理沙身边吧……",
+   "english": "Yuu... Uu... are we really safe now...? Stay close to Marisa...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.fa_timid_family_alarm_calm",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆぅ……うぅ……ほんとう に もう あんぜん かな……みんな そば に いて ね……",
+   "chinese": "油呜……呜……真的已经安全了吗……大家还是待在爱丽丝身边吧……",
+   "english": "Yuu... Uu... are we really safe now...? Stay close to Alice...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.fa_timid_family_alarm_calm",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みゃうっ！ うぅ……ほんとう に もう あんぜん かな……みんな そば に いて ね……",
+   "chinese": "喵呜！呜……真的已经安全了吗……大家还是待在橙身边吧……",
+   "english": "Meow! Uu... are we really safe now...? Stay close to Chen...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.fa_timid_family_alarm_calm",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅっ……うぅ……ほんとう に もう あんぜん かな……みんな そば に いて ね……",
+   "chinese": "姆啾……呜……真的已经安全了吗……大家还是待在帕秋莉身边吧……",
+   "english": "Mukyu... Uu... are we really safe now...? Stay close to Patchouli...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.fa_timid_family_alarm_calm",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ うぅ……ほんとう に もう あんぜん かな……みんな そば に いて ね……",
+   "chinese": "咪呦！呜……真的已经安全了吗……大家还是待在妖梦身边吧……",
+   "english": "Myon! Uu... are we really safe now...? Stay close to Myon...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_timid_family_alarm_calm",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ うぅ……ほんとう に もう あんぜん かな……みんな そば に いて ね……",
+   "chinese": "金寶！呜……真的已经安全了吗……大家还是待在妖梦身边吧……",
+   "english": "Chinpo! Uu... are we really safe now...? Stay close to Youmu...",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.fa_proud_family_alarm_calm",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ふん、とおく へ いった よ！ さあ、きょう も ゆっくり する よ！",
+   "chinese": "油、哼，坏家伙已经走远了哟！大家又可以安心油库里啦哟！",
+   "english": "Yu, Hmph, it wandered far off! Now everyone can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.fa_proud_family_alarm_calm",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ふん、とおく へ いった のぜ！ さあ、きょう も ゆっくり する のぜ！",
+   "chinese": "油、哼，坏家伙已经走远了贼！大家又可以安心油库里啦贼！",
+   "english": "Yu, Hmph, it wandered far off! Now everyone can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.fa_proud_family_alarm_calm",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "とかいは は まけない わ！ ふん、とおく へ いった わ！ さあ、きょう も ゆっくり する わ！",
+   "chinese": "都会派才不会输！哼，坏家伙已经走远了哇！大家又可以安心油库里啦哇！",
+   "english": "City-style won't lose! Hmph, it wandered far off! Now everyone can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.fa_proud_family_alarm_calm",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みゃうっ！ ふん、とおく へ いった よー！ さあ、きょう も ゆっくり する よー！",
+   "chinese": "喵呜！哼，坏家伙已经走远了哟——！大家又可以安心油库里啦哟——！",
+   "english": "Meow! Hmph, it wandered far off! Now everyone can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.fa_proud_family_alarm_calm",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅ！ ふん、とおく へ いった わ！ さあ、きょう も ゆっくり する わ！",
+   "chinese": "姆啾！哼，坏家伙已经走远了哇！大家又可以安心油库里啦哇！",
+   "english": "Mukyu! Hmph, it wandered far off! Now everyone can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.fa_proud_family_alarm_calm",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ ふん、とおく へ いった よ！ さあ、きょう も ゆっくり する よ！",
+   "chinese": "咪呦！哼，坏家伙已经走远了哦！大家又可以安心油库里啦哦！",
+   "english": "Myon! Hmph, it wandered far off! Now everyone can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_proud_family_alarm_calm",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ ふん、とおく へ いった よ！ さあ、きょう も ゆっくり する よ！",
+   "chinese": "金寶！哼，坏家伙已经走远了哦！大家又可以安心油库里啦哦！",
+   "english": "Chinpo! Hmph, it wandered far off! Now everyone can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.fa_warm_family_alarm_calm",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ふぅ……みんな ぶじ で なにより よ。 ゆっくり やすもう ね。",
+   "chinese": "油、呼……大家都平平安安比什么都好哟，安心歇一会儿吧。",
+   "english": "Yu, Phew... everyone being safe is all that matters. Let's rest easy.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.fa_warm_family_alarm_calm",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ふぅ……みんな ぶじ で なにより のぜ。 ゆっくり やすもう ね。",
+   "chinese": "油、呼……大家都平平安安比什么都好贼，安心歇一会儿吧。",
+   "english": "Yu, Phew... everyone being safe is all that matters. Let's rest easy.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.fa_warm_family_alarm_calm",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ふぅ……みんな ぶじ で なにより わ。 ゆっくり やすもう ね。",
+   "chinese": "呼……大家都平平安安比什么都好哇，安心歇一会儿吧。",
+   "english": "Phew... everyone being safe is all that matters. Let's rest easy.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.fa_warm_family_alarm_calm",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、ふぅ……みんな ぶじ で なにより よー。 ゆっくり やすもう ね。",
+   "chinese": "油、呼……大家都平平安安比什么都好哟——，安心歇一会儿吧。",
+   "english": "Yu, Phew... everyone being safe is all that matters. Let's rest easy.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.fa_warm_family_alarm_calm",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅ！ ふぅ……みんな ぶじ で なにより わ。 ゆっくり やすもう ね。",
+   "chinese": "姆啾！呼……大家都平平安安比什么都好哇，安心歇一会儿吧。",
+   "english": "Mukyu! Phew... everyone being safe is all that matters. Let's rest easy.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.adult.fa_warm_family_alarm_calm",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ ふぅ……みんな ぶじ で なにより よ。 ゆっくり やすもう ね。",
+   "chinese": "咪呦！呼……大家都平平安安比什么都好哦，安心歇一会儿吧。",
+   "english": "Myon! Phew... everyone being safe is all that matters. Let's rest easy.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_warm_family_alarm_calm",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ ふぅ……みんな ぶじ で なにより よ。 ゆっくり やすもう ね。",
+   "chinese": "金寶！呼……大家都平平安安比什么都好哦，安心歇一会儿吧。",
+   "english": "Chinpo! Phew... everyone being safe is all that matters. Let's rest easy.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.fa_plain_family_alarm_calm",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、はあ……あぶない の は いなくなった よ。 もう だいじょうぶ よ。",
+   "chinese": "油、呼……危险已经过去了哟，现在安全了呢。",
+   "english": "Yu, Whew... the danger has passed. We are safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.fa_plain_family_alarm_calm",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、はあ……あぶない の は いなくなった のぜ。 もう だいじょうぶ のぜ。",
+   "chinese": "油、呼……危险已经过去了贼，现在安全了呢。",
+   "english": "Yu, Whew... the danger has passed. We are safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.fa_plain_family_alarm_calm",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "はあ……あぶない の は いなくなった わ。 もう だいじょうぶ わ。",
+   "chinese": "呼……危险已经过去了哇，现在安全了呢。",
+   "english": "Whew... the danger has passed. We are safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.fa_plain_family_alarm_calm",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ゆっ、はあ……あぶない の は いなくなった よー。 もう だいじょうぶ よー。",
+   "chinese": "油、呼……危险已经过去了哟——，现在安全了呢。",
+   "english": "Yu, Whew... the danger has passed. We are safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.fa_plain_family_alarm_calm",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "むきゅっ……はあ……あぶない の は いなくなった わ。 もう だいじょうぶ わ。",
+   "chinese": "姆啾……呼……危险已经过去了哇，现在安全了呢。",
+   "english": "Mukyu... Whew... the danger has passed. We are safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.fa_plain_family_alarm_calm",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "みょん！ はあ……あぶない の は いなくなった よ。 もう だいじょうぶ よ。",
+   "chinese": "咪呦！呼……危险已经过去了哦，现在安全了呢。",
+   "english": "Myon! Whew... the danger has passed. We are safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.fa_plain_family_alarm_calm",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "family_alarm_calm"
+   ],
+   "japanese": "ちーんぽ！ はあ……あぶない の は いなくなった よ。 もう だいじょうぶ よ。",
+   "chinese": "金寶！呼……危险已经过去了哦，现在安全了呢。",
+   "english": "Chinpo! Whew... the danger has passed. We are safe now.",
+   "origin": "project-original",
+   "basis": "wp-dialogue-tails: parent-child predator alarm dialogue varied by species, age and temperament/emotion; project-original wording",
+   "variant": "plain"
   }
  ]
 }

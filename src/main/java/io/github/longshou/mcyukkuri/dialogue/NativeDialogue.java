@@ -113,8 +113,9 @@ public final class NativeDialogue {
     public static boolean has(String species, String tier, String quirk, String event) { return EVENTS.containsKey(indexKey(species, tier, quirk, event)); }
     public static int priority(String event) {
         return switch (event) {
+            case "family_alarm_call", "family_alarm_answer" -> 4;
             case "wounded", "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
-                    "hurt_plea", "plea_spare", "afraid", "lost_accessory", "family_died", "lost_parent", "birth", "non_yukkuri", "renamed_upset",
+                    "hurt_plea", "plea_spare", "afraid", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "birth", "non_yukkuri", "renamed_upset",
                     "dying_kin", "kin_dying", "sacrifice",
                     "offer_ask", "offer_insist", "offer_give", "offer_refuse", "offer_eat", "offer_grief", "offer_spared",
                     "boat_rock_startle", "water_help",
@@ -123,7 +124,7 @@ public final class NativeDialogue {
                     "self_rescue_climb", "self_rescue_slip", "hat_drifting", "hat_out_of_reach", "hurt",
                     "sole_burned" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded
             case "airborne", "fed", "returned_accessory", "treated", "newborn", "hatched", "awake", "lesson_learned",
-                    "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
+                    "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
                     "glass_wait", "glass_child_answer", "glass_ram", "search_family" -> 2;
             case "give_up_search" -> 3;
             // Period onset, the staged sukkiri completion, its unmet ending and the aftermath realization

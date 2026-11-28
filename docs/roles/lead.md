@@ -39,7 +39,7 @@
   | 代码审查、后端与玩法逻辑、多文件改动 | Sonnet | DeepSeek 4.1 Flash | high |
   | 困难：物理几何、公共基础设施、失败或回归过的链路的设计与修复 | Sonnet | Opus（仅特别难时） | high |
   | 规划：新行为与复杂交互的设计、任务规划、闭环评估、设计审计 | Sonnet | Opus（仅特别难时） | high |
-  | 台词写作与改写、配音重录 | Gemini hydrogen | Gemini neon | high |
+  | 台词写作与改写、配音重录 | Gemini hydrogen | Gemini neon | high（见[台词写作技能](../DIALOGUE_WRITING.md)） |
   | 演出设计、玩法设计（用户指定交 Gemini 的，如加工所） | Gemini neon | Sonnet | high（复杂的升 xhigh） |
   | 美术与动作制作 | Gemini neon | Opus | high（复杂的升 xhigh） |
   | 视觉与动作审查 | Opus／Gemini neon-medium（与作者不同） | Sonnet | medium |

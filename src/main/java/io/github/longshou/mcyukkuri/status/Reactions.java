@@ -187,8 +187,9 @@ public final class Reactions {
         private double closestDistanceSq;
         private final AbortableIterationConsumer<LivingEntity> consider = this::consider;
         private LivingEntity heard;
-        private long heardUntil, alarmUntil, noticeUntil, cooldownUntil, lostSince;
+        private long heardUntil, alarmUntil, noticeUntil, cooldownUntil, lostSince, calmLostSince;
         private int ticks;
+        private boolean familyAlarmActive, familyFleeSpoken;
         /**
          * The danger this individual last cried out about (or heard of from kin) and when. The same danger is announced
          * once per {@link #SAME_DANGER} ticks: before, a predator lingering nearby set every prey off again every 120
@@ -279,7 +280,16 @@ public final class Reactions {
             level.getEntities().get(ThreatCandidates.TYPE, y.getBoundingBox().inflate(16, 6, 16), consider);
             LivingEntity best = seen = closest;
             closest = null;
-            if (best == null || holdingStance()) return;
+            if (best == null) {
+                if (stage == Stage.NONE && familyAlarmActive && source() == null
+                        && !y.family().carry().bound() && !y.isPanicking()) {
+                    if (calmLostSince == 0) calmLostSince = now;
+                    else if (now - calmLostSince > 80) settleFamilyAlarm();
+                } else calmLostSince = 0;
+                return;
+            }
+            calmLostSince = 0;
+            if (holdingStance()) return;
             double d = Math.sqrt(closestDistanceSq);
             // A known danger still in sight stays known: one that never leaves is announced once, not again and again.
             if (!fresh(best, now)) knownAt = now;
@@ -307,11 +317,61 @@ public final class Reactions {
         }
         private void know(LivingEntity danger, long now) { knownDanger = danger.getUUID(); knownAt = now; }
 
+        private enum AlarmRole { NONE, PARENT, CHILD }
+
+        private static boolean isPredatorThreat(LivingEntity danger) {
+            return danger instanceof YukkuriEntity predator && predator.profile().dangerToYukkuri();
+        }
+
+        private AlarmRole familyAlarmRole() {
+            var box = y.getBoundingBox().inflate(16, 6, 16);
+            if (y.family().adult()) {
+                for (var other : y.level().getEntitiesOfClass(YukkuriEntity.class, box,
+                        o -> o != y && o.isAlive() && !o.family().adult()
+                                && (Bonds.parentOf(y, o) || y.family().caresFor(o))
+                                && Recognition.recognizes(y, o))) {
+                    return AlarmRole.PARENT;
+                }
+                return AlarmRole.NONE;
+            }
+            for (var other : y.level().getEntitiesOfClass(YukkuriEntity.class, box,
+                    o -> o != y && o.isAlive()
+                            && (Bonds.parentOf(o, y) || y.family().isActiveFoster(o))
+                            && Recognition.recognizes(y, o))) {
+                return AlarmRole.CHILD;
+            }
+            return AlarmRole.NONE;
+        }
+
+        private void settleFamilyAlarm() {
+            if (!familyAlarmActive) return;
+            if (familyAlarmRole() == AlarmRole.NONE) {
+                familyAlarmActive = false;
+                familyFleeSpoken = false;
+                calmLostSince = 0;
+                return;
+            }
+            if (!y.quiet()) return;
+            if (!y.showReaction("teary_smile", "family_alarm_calm", FaceTier.Tier.SHORT)) return;
+            familyAlarmActive = false;
+            familyFleeSpoken = false;
+            calmLostSince = 0;
+        }
+
         private void fright(LivingEntity danger, int ticks) {
-            var stimulus = danger instanceof YukkuriEntity predator && predator.profile().dangerToYukkuri()
-                    ? ExcitedLeak.Stimulus.PREDATOR : ExcitedLeak.Stimulus.SCARE;
+            boolean predator = isPredatorThreat(danger);
+            var stimulus = predator ? ExcitedLeak.Stimulus.PREDATOR : ExcitedLeak.Stimulus.SCARE;
             y.mind().felt(EmotionEvent.FRIGHTENED, stimulus);
-            y.showReaction("surprise", "afraid", FaceTier.Tier.ofTicks(ticks));
+            AlarmRole role = predator ? familyAlarmRole() : AlarmRole.NONE;
+            String event = switch (role) {
+                case PARENT -> "family_alarm_call";
+                case CHILD -> "family_alarm_answer";
+                case NONE -> "afraid";
+            };
+            familyAlarmActive = role != AlarmRole.NONE;
+            familyFleeSpoken = false;
+            calmLostSince = 0;
+            y.showReaction("surprise", event, FaceTier.Tier.ofTicks(ticks));
         }
 
         /** Kin and friends within earshot learn of the danger even without seeing it; those who already know are not told again. */
@@ -492,19 +552,23 @@ public final class Reactions {
                     if (seal.drive(s)) return;
                     double d = s.distanceTo(y);
                     if (safeAt(s)) { stage = Stage.HIDE; ticks = 0; return; }
+                    if (familyAlarmActive && !familyFleeSpoken && isPredatorThreat(s)
+                            && familyAlarmRole() != AlarmRole.NONE && y.speak("family_alarm_flee")) {
+                        familyFleeSpoken = true;
+                    }
                     flight.flee(s);
                     if (flight.cornered(s) || d > 20 || ticks > 400 && d > 16) { stage = Stage.HIDE; ticks = 0; }
                 }
                 case HIDE -> {
                     if (s != null && seal.drive(s)) return;
-                    if (lostSince != 0 && now - lostSince > 80) { flight.threatLost(); end(100); return; }
+                    if (lostSince != 0 && now - lostSince > 80) { settleFamilyAlarm(); flight.threatLost(); end(100); return; }
                     if (s != null && flight.fleeBlocked(s) && !safeAt(s)) return;
                     if (s != null && s.distanceToSqr(y) <= 256 && !safeAt(s)) {
                         if (flight.flee(s)) { stage = Stage.RETREAT; ticks = 0; }
                         return;
                     }
                     y.getNavigation().stop();
-                    if (ticks > 1200) end(600);
+                    if (ticks > 1200) { settleFamilyAlarm(); end(600); }
                 }
                 default -> { }
             }
