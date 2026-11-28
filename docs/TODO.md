@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 坑奴场景饿死（BM-10） | `.worktrees/wp-pit-starve` | settlement feeding, pit slave food |
 | 共用感知层第二包：护崽、窝被袭、哀伤、偷窃迁入共享感知层，感知层支持排除发起者 | `.worktrees/wp-senses-2` | perception/, social/KinProtection, life/DenRaid, social/GriefLife, human/StallTheft, human/HumanStreet |
 
 ## 玩法待办
