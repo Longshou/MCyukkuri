@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 加工所重做：美术与地编（Gemini orchestrator 带队） | `.worktrees/wp-factory-art` | art/structures/human-world/, standards/yukkuri-library/drafts/, art/props/ |
-| PD-29：停靠帽檐起跳上岸反复被拒的兜底 | `.worktrees/wp-bank-hop-fallback` | motor/action/Hop, geom/TakeoffLip, aquatic/Waters, aquatic/Ashore |
 | 聚落冒烟三个旧问题：土丘顶抱幼卡住、觅食 cargo 循环、池边喝水落水 | `.worktrees/wp-colony-defects` | family/ParentCarry, life/ForageGoal, life/ drinking |
 
 ## 玩法待办
