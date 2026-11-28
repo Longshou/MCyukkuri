@@ -114,7 +114,7 @@ public final class Motor {
     static boolean safeContactStep(YukkuriEntity body, Vec3 delta) {
         if (!nestStep(body, delta).equals(delta)) return false;
         var at = body.position().add(delta);
-        return SurfaceApproach.canSteerOver(body, at) && (body.onGround() ? SurfaceApproach.stands(body, at)
+        return SurfaceApproach.canSteerOver(body, at) && (body.onGround() ? SurfaceApproach.stepsAside(body, at)
                 : SurfaceApproach.dryStep(body, body.position(), at));
     }
 
