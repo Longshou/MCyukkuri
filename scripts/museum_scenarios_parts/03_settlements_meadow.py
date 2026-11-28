@@ -190,7 +190,7 @@ _PIT_MEADOW = ['fill ~-30 64 ~12 ~30 64 ~30 minecraft:short_grass keep',
                'fill ~-30 64 ~-11 ~-12 64 ~11 minecraft:short_grass keep',
                'fill ~12 64 ~-11 ~30 64 ~11 minecraft:short_grass keep']
 add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯奴隶在坑里吃排泄物',
-    '同一处山脚小群（首领、两户三口之家），第一户的第二位成体在入住约 6 秒后失去头饰并成为嗯嗯奴隶（只改群内身份，不指定行为）：看它被留在南边的嗯嗯坑里，被带出坑（如清扫指派）后自己走回；'
+    '同一处山脚小群（首领、一家三口、一家两口），第一户的第二位成体在入住约 6 秒后失去头饰并成为嗯嗯奴隶（只改群内身份，不指定行为）：看它被留在南边的嗯嗯坑里，被带出坑（如清扫指派）后自己走回；'
     '它在坑里时，自己的家事（找孩子、安抚）让位给坑，幼体由其他成员照看；饿了吗（营养≤50）才从坑里的嗯嗯方块取走一份吃掉，没有排泄物就真的挨饿；其他成员去坑边排泄时，在场的严厉成员会露出嫌恶、奴隶含泪并弄脏。'
     '这只奴隶长期不改身份：不安停在“不安”一档（含泪、脏），不会甜化、疯狂致死；没有排泄物时才真的挨饿。'
     '读数看奴隶营养、卫生与不安；日志 [settlement] pit slave …、pit mockery；[meal] swallowed item=mcyukkuri:yukkuri_waste',
@@ -205,10 +205,7 @@ add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯�
           # The pit is the slave's only food: the generated colony's own self-control decides whether it walks to the pit
           # edge or soils the burrow ground. It only starts mid-cycle rather than twenty thousand ticks from its first
           # natural pit trip.
-          Retry(f'execute as {_COLONY_ADULTS} run yukkuri status set @s needs.bladder 50', _PIT_ADULTS, tries=1, first=230),
-          Retry(_COLONY_RELIEVES, _COLONY_ADULTS, tries=1, first=600),
-          Retry(_COLONY_RELIEVES, _COLONY_ADULTS, tries=1, first=1600),
-          Retry(_COLONY_RELIEVES, _COLONY_ADULTS, tries=1, first=2600)],
+          Retry(f'execute as {_COLONY_ADULTS} run yukkuri status set @s needs.bladder 50', _PIT_ADULTS, tries=1, first=230)],
     reads=[*_PIT_READS, ('读奴隶（营养、便意、卫生、不安）', f'yukkuri status {_SLAVE} raw')],
     # The meal only follows a real heap: let the others fill the pit first, then make the slave hungry. Three in-game days
     # of real days follow, with the colony relieving at the pit as it does by itself; the slave must still be alive and sane.
@@ -220,7 +217,7 @@ add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯�
 
 # The honest other half: a pit nobody has used yet holds nothing, and the slave set to an empty stomach really starves.
 add('settle_pit_famine', 'biomes', '坑里没排泄物，奴隶挨饿', '坑里没排泄物，奴隶挨饿',
-    '同一处山脚小群（首领与四名成年成员，无幼体）刚入场：第一户的第二位成体为奴隶，坑里还没有任何排泄物，奴隶的营养为 0（就像它已把最后一份吃完）。'
+    '同一处山脚小群（首领与三名成年成员，无幼体）刚入场：第一户的第二位成体为奴隶，坑里还没有任何排泄物，奴隶的营养为 0（就像它已把最后一份吃完）。'
     '看它在坑里找不到食物（pit slave hungry reason=no_droppings）、营养停在 0，约一分钟后开始真实饿伤（starvation damage，生命逐点下降）；'
     '没有人给它补食，也没有凭空生成的一份。',
     '约 1–2 分钟（可倍速）', ['fillbiome ~-22 56 ~-22 ~22 100 ~22 minecraft:forest', 'yukkuri settlement spawn demo_adults ~ ~ ~',
@@ -242,7 +239,7 @@ add('settle_pit_famine', 'biomes', '坑里没排泄物，奴隶挨饿', '坑里�
 _TARGET = '@e[tag=scn_target,distance=..70,limit=1]'
 _OTHERS = '@e[type=#mcylab:yukkuri,tag=!scn_target,distance=..70]'
 add('settle_pit_drive', 'biomes', '失饰成员被拒五次成奴隶', '失饰成员被拒五次成奴隶',
-    '同一处山脚小群（首领与四名成年成员，无幼体）：约 6 秒后第一户的第二位成体失去头饰（永久），其余成年成员都是严厉、认不出无头饰者的性格。'
+    '同一处山脚小群（首领与三名成年成员，无幼体）：约 6 秒后第一户的第二位成体失去头饰（永久），其余成年成员都是严厉、认不出无头饰者的性格。'
     '看它被同群成员一次次拒斥（读数里 role 从 MEMBER 到 SHUNNED），第五次后成为嗯嗯奴隶并自己走进南边嗯嗯坑；'
     '每群至多一只：已有奴隶的聚落里再失饰的成员只会被驱离。'
     '读数看目标与群体的角色，以及成为坑奴时升到 3 级的脏污；日志 [settlement] hatless outcome role=UNUN_SLAVE …、pit slave …',
