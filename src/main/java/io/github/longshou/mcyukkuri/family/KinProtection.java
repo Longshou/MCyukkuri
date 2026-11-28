@@ -84,12 +84,14 @@ public final class KinProtection extends Goal implements MotorOwner {
                 && !parent.body().weak() && !parent.life().isSleeping() && !parent.life().hasUrgentNeed();
     }
 
+    /** The witnessed response goes on while the child stays in line of sight (glass counts); the witnessing itself was judged by {@link Senses}
+     *  when the response began, and a parent turned to face the thief does not un-see its child. */
     private boolean perceived() {
         var child = response.child();
         var actor = response.actor();
         return actor.isAlive() && child.isAlive() && child.level() == parent.level() && actor.level() == parent.level()
                 && actor.distanceToSqr(child) <= 64
-                && Custody.samePlantStock(parent, child) && ProtectivePuff.parentOf(child, parent) && Senses.sees(parent, child);
+                && Custody.samePlantStock(parent, child) && ProtectivePuff.parentOf(child, parent) && GlassSight.sees(parent, child);
     }
 
     @Override public String ownerId() { return Behaviors.PROTECT_APPROACH; }

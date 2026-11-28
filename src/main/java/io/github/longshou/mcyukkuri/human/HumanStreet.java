@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.motor.geom.OutingPace;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.shop.ShopStaff;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
@@ -527,7 +528,7 @@ final class HumanStreet {
         var by = npc.level().getEntitiesOfClass(HumanNpc.class, npc.getBoundingBox().inflate(6, 2, 6),
                 resident -> resident != npc && resident.streetActive() && resident.attitude() == HumanNpc.Attitude.CARING
                         && resident.distanceToSqr(npc) <= 36 && Senses.sees(resident, npc)
-                        && Senses.sees(resident, y) && Senses.sees(npc, resident)).stream().findFirst().orElse(null);
+                        && Senses.sees(resident, y) && Senses.perceives(npc, resident, Cue.REBUKE) != null).stream().findFirst().orElse(null);
         if (by == null) return false;
         warning.blockedUntil = now() + DAY;
         if (!chasing) actions++;
