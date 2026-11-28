@@ -29,7 +29,7 @@
 
 ## 渠道与模型
 
-- Claude（Opus、Sonnet）用 Agent 工具后台派出，提示里指向任务说明、AGENTS.md、角色文件与模型笔记。DeepSeek 走 Claude Code 外壳（直连 DeepSeek 官方接口，不占 Claude 额度，能读图）：`PYTHONUTF8=1 <py> .local/tools/cc_task.py run <名> --brief <路径> [--cd <工作树> | --new-worktree] [--model flash|pro] [--read-only]`，用 Bash 后台运行；`say <名> <消息>` 在同一会话里续聊，`show <名>` 看状态，`shell` 开交互会话。外部 AI 走 herdr：`PYTHONUTF8=1 <py> .local/tools/herdr_task.py run <名> --kind pi --cd <工作树> --brief <路径> --model M --effort E`（后台运行；`tail`／`say`／`wait`／`close` 跟进）。pi 会话装有 pi-agents-team，外部任务大到需要多个工人协作时可让 pi 当协调者用 `/team` 派内部工人。Codex 不再使用（含生图的 `storyboard.py`），生图暂停。Gemini 4（hakimi，Antigravity CLI）：`bash .local/tools/agy_task.sh run <名> <模型> <工作树> <任务说明>`（后台运行；`say <名> <消息>` 续同一会话），额度用 `<py> .local/tools/agy_quota.py` 看。
+- Claude（Opus、Sonnet）用 Agent 工具后台派出，提示里指向任务说明、AGENTS.md、角色文件与模型笔记。DeepSeek 走 Claude Code 外壳（直连 DeepSeek 官方接口，不占 Claude 额度，能读图）：`PYTHONUTF8=1 <py> .local/tools/cc_task.py run <名> --brief <路径> [--cd <工作树> | --new-worktree] [--model flash|pro] [--read-only]`，用 Bash 后台运行；`say <名> <消息>` 在同一会话里续聊，`show <名>` 看状态，`shell` 开交互会话。外部 AI 与要给用户看、让用户直接对话的会话走 Herdr 应用（`hc` 管终端，`herdr-app` 管用户看到的标签，做法见 Claude 技能 herdr-app，即 .claude/skills/herdr-app/SKILL.md）；旧的 herdr 命令行与 `herdr_task.py` 已停用。pi 会话装有 pi-agents-team，外部任务大到需要多个工人协作时可让 pi 当协调者用 `/team` 派内部工人。Codex 不再使用（含生图的 `storyboard.py`），生图暂停。Gemini 4（hakimi，Antigravity CLI）：`bash .local/tools/agy_task.sh run <名> <模型> <工作树> <任务说明>`（后台运行；`say <名> <消息>` 续同一会话），额度用 `<py> .local/tools/agy_quota.py` 看。
 - 模型分工：按难度选最便宜够用的模型，审查者与作者不同模型；每次派活明确设定模型与推理强度，不用默认值（Agent 工具不写 `model` 时子代理含 Explore 都继承主会话的 Opus）。
 
   | 难度／类型 | 首选 | 备选 | 推理强度 |
