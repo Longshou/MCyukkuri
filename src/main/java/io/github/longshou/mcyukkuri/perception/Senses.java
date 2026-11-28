@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * Did this body perceive that? The one answer for sight (range, view cone, line of sight with one glass layer) and hearing (radius by
@@ -175,7 +176,7 @@ public final class Senses {
 
     private static boolean wall(Level level, BlockPos pos) {
         var state = level.getBlockState(pos);
-        return state.isCollisionShapeFullBlock(level, pos) || state.getBlock() instanceof DoorBlock && !state.getValue(DoorBlock.OPEN)
+        return state.isCollisionShapeFullBlock(level, pos) || state.is(Tags.Blocks.GLASS_PANES) || state.getBlock() instanceof DoorBlock && !state.getValue(DoorBlock.OPEN)
                 || state.getBlock() instanceof FenceGateBlock && !state.getValue(FenceGateBlock.OPEN);
     }
 }
