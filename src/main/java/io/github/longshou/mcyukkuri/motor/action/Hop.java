@@ -38,7 +38,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -71,7 +71,7 @@ public final class Hop implements Action {
     private YukkuriEntity wornBrim;
     private Predicate<Vec3> releaseSpace;
     private Vec3 bank;
-    private Consumer<YukkuriEntity> exitBlocked;
+    private BiConsumer<YukkuriEntity, Reason> exitBlocked;
     private boolean brimOnly;
     private Vec3 entryNear;
     private SurfaceHost departure;
@@ -143,8 +143,8 @@ public final class Hop implements Action {
     public static Hop off(SurfaceHost host, Vec3 local, Vec3 bank) {
         var hop = new Hop(host, local); hop.bank = bank; return hop;
     }
-    /** The shore planner can remember the driver's real refusal at this approach. */
-    public static Hop off(SurfaceHost host, Vec3 local, Vec3 bank, Consumer<YukkuriEntity> exitBlocked) {
+    /** The shore planner can remember the driver's real refusal at this approach: who was refused, and for what reason. */
+    public static Hop off(SurfaceHost host, Vec3 local, Vec3 bank, BiConsumer<YukkuriEntity, Reason> exitBlocked) {
         var hop = off(host, local, bank);
         hop.exitBlocked = exitBlocked;
         return hop;
@@ -174,10 +174,6 @@ public final class Hop implements Action {
         /** The host's place this body would come to rest in ({@link SurfaceHost#restEntry}): the same from every stand. */
         private SeatTarget entry(SurfaceHost host, YukkuriEntity body) {
             return entries.computeIfAbsent(host, h -> Optional.ofNullable(h.restEntry(body))).orElse(null);
-        }
-        /** The same admission the takeoff judges, sharing this decision's arcs. */
-        public boolean admits(YukkuriEntity body, SurfaceHost host, Vec3 local, Vec3 bank) {
-            return off(host, local, bank).check(body, this).ok();
         }
     }
     /** Stop at a reachable supported entry nearest the requested work point. */
@@ -773,7 +769,8 @@ public final class Hop implements Action {
         if (carried != null) carried.freeze(body, body.level().getGameTime());
     }
     @Override public void finished(YukkuriEntity body, Outcome outcome) {
-        if (exitBlocked != null && (outcome instanceof Outcome.Blocked || outcome instanceof Outcome.Incapable)) exitBlocked.accept(body);
+        if (exitBlocked != null && (outcome instanceof Outcome.Blocked || outcome instanceof Outcome.Incapable))
+            exitBlocked.accept(body, outcome.reason());
     }
     @Override public boolean interruptible() { return !launched && recovery == 0; }
     @Override public boolean airborne() { return launched; }

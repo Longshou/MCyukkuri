@@ -512,16 +512,18 @@ final class Waters {
     static Hop shoreHop(PlacedHatEntity hat, YukkuriEntity body) {
         var exit = brimAshore(hat, body);
         if (exit == null) return null;
-        if (new Hop.Search().admits(body, hat, exit.brim(), exit.bank()))
-            return Hop.off(hat, exit.brim(), exit.bank(), rider -> refuseExit(hat, rider, exit));
-        refuseExit(hat, body, exit);
+        var check = Hop.off(hat, exit.brim(), exit.bank()).check(body, new Hop.Search());
+        if (check.ok())
+            return Hop.off(hat, exit.brim(), exit.bank(), (rider, reason) -> refuseExit(hat, rider, exit, reason));
+        refuseExit(hat, body, exit, check.reason());
         return null;
     }
 
-    /** Give up this approach when the chosen hop is refused. A different position or crew can still open a way. */
-    private static void refuseExit(PlacedHatEntity hat, YukkuriEntity body, Exit exit) {
+    /** Give up this approach when the chosen hop is refused: a geometry refusal is not asked again at this take-off. A different
+     *  position, crew or reason can still open a way. */
+    private static void refuseExit(PlacedHatEntity hat, YukkuriEntity body, Exit exit, Reason reason) {
         if (body.getVehicle() != hat) return;
-        remember(body, hat.toWorld(exit.brim()), exit.bank());
+        if (reason != Reason.NO_ROOM) remember(body, hat.toWorld(exit.brim()), exit.bank());
         synchronized (EXITS) {
             var last = EXITS.get(body);
             if (last != null && last.exit() == exit)
