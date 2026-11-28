@@ -423,7 +423,39 @@ final class Waters {
         }
     }
 
-    enum Landing { ACCEPT, NEXT_BANK, NEXT_BRIM }
+    /** {@code KNOWN}: this very take-off was refused a moment ago and nothing about it has changed, so it is skipped unasked. */
+    enum Landing { ACCEPT, NEXT_BANK, NEXT_BRIM, KNOWN }
+
+    /** How long (ticks) a refused take-off stands as refused: a hull that stays put and a bank that stays the same do not make the same
+     *  hop possible, so it is not asked again for ten seconds; a hull that moved or another bank stand is another take-off at once. */
+    private static final int REFUSED_FOR = 200, REFUSED_KEPT = 16;
+    /** A take-off is the same one while both its ends are within this (blocks): well above the rocking of a hull at rest. */
+    private static final double SAME_TAKEOFF = .3;
+    private record Refused(Vec3 brim, Vec3 bank, long until) {}
+    private static final Map<YukkuriEntity, List<Refused>> REFUSED = new WeakHashMap<>();
+
+    private static boolean refusedBefore(YukkuriEntity body, Vec3 brim, Vec3 bank) {
+        long now = body.level().getGameTime();
+        synchronized (REFUSED) {
+            var list = REFUSED.get(body);
+            if (list == null) return false;
+            list.removeIf(r -> r.until() <= now);
+            return list.stream().anyMatch(r -> r.brim().distanceTo(brim) < SAME_TAKEOFF && r.bank().distanceTo(bank) < SAME_TAKEOFF);
+        }
+    }
+
+    /** The hop from world {@code brim} to {@code bank} was refused by the hull's own geometry (admission or launch): it is not tried again
+     *  from there until the hull or the stand moves or {@link #REFUSED_FOR} passes; she lands elsewhere or leaves it to her other goals. */
+    private static void remember(YukkuriEntity body, Vec3 brim, Vec3 bank) {
+        long now = body.level().getGameTime();
+        synchronized (REFUSED) {
+            var list = REFUSED.computeIfAbsent(body, b -> new ArrayList<>());
+            if (list.size() >= REFUSED_KEPT) list.removeFirst();
+            list.add(new Refused(brim, bank, now + REFUSED_FOR));
+        }
+        GameplayLog.limited(body, "aquatic", "shore.remembered", REFUSED_FOR,
+                "hop shore take-off set aside brim={} stand={} for={}", GameplayLog.at(brim), GameplayLog.at(bank), REFUSED_FOR);
+    }
 
     /** An off-hop reports TOO_FAR on the hull-local leg. Its bank handoff can fail independently for each stand and tilt. */
     record BrimStops(Edge edge, List<Vec> remaining) {
@@ -489,6 +521,7 @@ final class Waters {
     /** Give up this approach when the chosen hop is refused. A different position or crew can still open a way. */
     private static void refuseExit(PlacedHatEntity hat, YukkuriEntity body, Exit exit) {
         if (body.getVehicle() != hat) return;
+        remember(body, hat.toWorld(exit.brim()), exit.bank());
         synchronized (EXITS) {
             var last = EXITS.get(body);
             if (last != null && last.exit() == exit)
@@ -552,7 +585,14 @@ final class Waters {
             var local = Floor.point(stop);
             var from = hat.toWorld(local);
             if (nearest == null) nearest = from;
-            var bank = findAshore(body, from, at -> stops.check(stop, Hop.off(hat, local, at).check(body, search)));
+            var bank = findAshore(body, from, at -> {
+                if (refusedBefore(body, from, at)) return Landing.KNOWN;
+                var hop = Hop.off(hat, local, at).check(body, search);
+                var landing = stops.check(stop, hop);
+                // a geometry refusal stands; a crowded brim (NO_ROOM) is the riders' to change and is asked again as they do
+                if (landing == Landing.NEXT_BANK && hop.reason() != Reason.NO_ROOM) remember(body, from, at);
+                return landing;
+            });
             if (bank != null) return new Exit(local, bank);
         }
         int suppressed = GameplayLog.admit(body, "aquatic", "hop.ashore", 200);
@@ -594,6 +634,7 @@ final class Waters {
                 var landing = hop.apply(at);
                 if (landing == Landing.ACCEPT) return at;
                 if (landing == Landing.NEXT_BRIM) return null;
+                if (landing == Landing.KNOWN) continue;
                 refusal = "hop_arc";
             }
             int suppressed = GameplayLog.admit(body, "aquatic", "shore." + refusal, 200);
