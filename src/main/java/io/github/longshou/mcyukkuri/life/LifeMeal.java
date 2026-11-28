@@ -661,6 +661,7 @@ final class LifeMeal {
                 boolean unhappy = grudging || reluctant;
                 ItemStack swallowed=mouth.copy();
                 float nutritionBefore=o.nutrition();
+                int mealTaste=tasteFor(feeder);
                 float gain=FoodTaste.serving(mouth);
                 int toxic=Toxins.dose(mouth);
                 boolean pleasant = !spicy && toxic == 0 && !waste && (!grass || liked);
@@ -713,7 +714,7 @@ final class LifeMeal {
                 String fedLine = answered ? "request_thanks" : grateful
                         ? (o.level().getEntity(bondTarget) instanceof HumanNpc ? "badge_thanks" : "request_thanks") : "fed";
                 if (pleasant && feeder != null) { lastFeeder = feeder; lastFedAt = o.level().getGameTime(); }
-                o.entity().mind().ate(swallowed, treat != null); feeder = null;
+                o.entity().mind().ate(swallowed, treat != null, mealTaste); feeder = null;
                 eater.gameEvent(GameEvent.EAT);
                 boolean harmful = spicy || toxic > 0;
                 // Caught breaking the eating rule with this very bite: no relish, no thanks, no hearts over the swallow.

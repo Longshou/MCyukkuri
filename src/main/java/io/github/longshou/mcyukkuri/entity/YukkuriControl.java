@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.entity;
 
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
+
 /** Advances transient gameplay controls once, independently of publishing an animation. */
 public final class YukkuriControl {
     public enum Takeover {
@@ -23,8 +25,9 @@ public final class YukkuriControl {
             else if (owner.agitation().activePresentation()) takeover = Takeover.AGITATION;
             else {
                 var requested = owner.requestedActionValue();
-                if (requested != null && !requested.loops() && !requested.holdsEndPose()
-                        && owner.level().getGameTime() - owner.getAnimationStartTick() >= requested.durationTicks()) {
+                if (requested != null && (requested.hops() && BodyAbility.cannotSpring(owner)
+                        || !requested.loops() && !requested.holdsEndPose()
+                                && owner.level().getGameTime() - owner.getAnimationStartTick() >= requested.durationTicks())) {
                     owner.clearRequestedAction();
                 }
             }

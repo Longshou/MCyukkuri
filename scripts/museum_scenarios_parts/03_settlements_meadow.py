@@ -178,7 +178,7 @@ add('settle_pit', 'biomes', '成员走到嗯嗯坑沿排泄', '成员走到嗯�
 _DEMO_SUBJECT = '@e[type=#mcylab:yukkuri,tag=mcyukkuri.demo_subject,distance=..30,limit=1,sort=nearest]'
 _SLAVE = '@e[tag=scn_slave,distance=..70,limit=1]'
 _HARSH = '@e[type=#mcylab:yukkuri,tag=!scn_slave,distance=..70]'
-_COLONY_RELIEVES = 'execute as @e[type=#mcylab:yukkuri,distance=..30,limit=1,sort=random] run yukkuri status set @s needs.bladder 90'
+_COLONY_RELIEVES = 'execute as @e[type=#mcylab:yukkuri,tag=!scn_slave,distance=..30,limit=1,sort=random] run yukkuri status set @s needs.bladder 90'
 # Food for a whole multi-day window cannot be dropped items (they despawn after five minutes): it is the real meadow of the
 # plot's bare ground outside the settlement's own little grazing ring. One tuft gives one 20-point meal and grows back in
 # half a day, so about two thousand tufts carry five or six adults (one meal each ~500 ticks) through the run; nothing is
@@ -209,8 +209,7 @@ add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯�
     # The meal only follows a real heap: let the others fill the pit first, then make the slave hungry. Three in-game days
     # of real days follow, with the colony relieving at the pit as it does by itself; the slave must still be alive and sane.
     smoke=dict(ticks=72000,
-               commands=[(300, f'execute as {_SLAVE} run yukkuri status set @s needs.nutrition 20')]
-                        + [(tick, _COLONY_RELIEVES) for tick in range(1200, 72000, 1200)],
+               commands=[(300, f'execute as {_SLAVE} run yukkuri status set @s needs.nutrition 20')],
                expect=[r'\[settlement\][^\n]* pit slave back in pit\b', r'\[mind\][^\n]* stage calm -> uneasy \(unease 3'],
                forbid=[r'pit slave meal refused', r'\[body\][^\n]* invariant\b', r'hatless outcome role=MEMBER'],
                verify=slave_survives))

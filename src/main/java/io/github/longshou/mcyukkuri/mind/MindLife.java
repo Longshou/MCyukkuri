@@ -15,8 +15,10 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.Consumables;
+import io.github.longshou.mcyukkuri.life.FoodTaste;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.Sweets;
+import io.github.longshou.mcyukkuri.life.Taste;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -212,12 +214,26 @@ public final class MindLife {
     public String leakFace() { return leak.face(entity.level().getGameTime()); }
 
     /** Called by YukkuriLife at the step a meal is swallowed. {@code petSweet}: Sweets.eaten already eased a pet. */
-    public void ate(ItemStack swallowed, boolean petSweet) {
+    public void ate(ItemStack swallowed, boolean petSweet, int taste) {
         if (entity.level().isClientSide) return;
         if (Consumables.kind(swallowed) == Consumables.Kind.SPICY) { add(6, "spicy"); return; }
         if (Sweets.is(swallowed)) { if (!petSweet) add(-8, "sweets"); return; }
+        if (FoodTaste.grass(swallowed)) {
+            float delta = Taste.grassUnease(taste, -3f, EmotionEvent.BITTER_TASTE.delta());
+            if (delta > 0) feltScaled(EmotionEvent.BITTER_TASTE, delta);
+            else if (delta < 0) add(delta, "meal");
+            return;
+        }
         if (swallowed.is(ModItems.WASTE.get())) { addSlavePressure(10, "waste_meal"); return; }
         add(-3, "meal");
+    }
+
+    private void feltScaled(EmotionEvent event, float delta) {
+        long now = entity.level().getGameTime();
+        Long until = eventCooldown.get(event.bucket);
+        if (until != null && until > now) return;
+        if (event.cooldown > 0) eventCooldown.put(event.bucket, now + event.cooldown);
+        add(delta, event.bucket);
     }
 
     /** The delayed swallow of a non-item bite from a living body or remains. */

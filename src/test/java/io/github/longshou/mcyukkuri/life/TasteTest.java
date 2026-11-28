@@ -80,4 +80,14 @@ class TasteTest {
         assertFalse(Taste.spitsBack(45, 75, 20));
         assertTrue(Taste.spitsBack(45, 40, -20));
     }
+
+    @Test void grassUneaseScalesFromOrdinaryMealToBitterByTaste() {
+        assertEquals(-3f, Taste.grassUnease(0, -3f, 3f), 1e-6f);
+        assertEquals(-3f, Taste.grassUnease(25, -3f, 3f), 1e-6f);
+        assertEquals(-1.5f, Taste.grassUnease(35, -3f, 3f), 1e-6f);
+        assertEquals(0f, Taste.grassUnease(45, -3f, 3f), 1e-6f);
+        assertEquals(1.5f, Taste.grassUnease(55, -3f, 3f), 1e-6f);
+        assertEquals(3f, Taste.grassUnease(65, -3f, 3f), 1e-6f);
+        assertEquals(3f, Taste.grassUnease(90, -3f, 3f), 1e-6f);
+    }
 }
