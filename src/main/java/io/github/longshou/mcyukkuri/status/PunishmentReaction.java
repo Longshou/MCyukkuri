@@ -164,7 +164,8 @@ public final class PunishmentReaction {
             // Same-owner housemates watching a rule-penance punishment learn and react via Conscience.witnessDiscipline instead of a silent shrink.
             if (target.pet().conscience().taking(punisher) && observer.pet().isPet() && observer.pet().ownedBy(punisher.getUUID())
                     && !ProtectivePuff.parentOf(target, observer)) continue;
-            if (LearnedFear.eligible(observer) && !observer.operations().active())
+            // Hearing the blow moves a witness; only seeing the punisher at it teaches fear of the punisher.
+            if (sees(observer, target, punisher) && LearnedFear.eligible(observer) && !observer.operations().active())
                 LearnedFear.remember(observer, target, punisher, incident);
             boolean glass = !observer.hasLineOfSight(target) || !observer.hasLineOfSight(punisher);
             if (decidesAsPlantParent(observer, target, punisher)) {
