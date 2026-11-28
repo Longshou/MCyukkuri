@@ -696,8 +696,6 @@ public final class YukkuriLife {
     private boolean readyForFood(){ return meal.readyForFood(); }
     /** Food gathered or offered as a normal meal is for a child that can chew independently. */
     public boolean canEat(){ return meal.canEat(); }
-    /** True only when cargo carried in the mouth keeps an able body from eating. */
-    public boolean eatingBlockedByCargo(){ return meal.blockedByCargo(); }
     public boolean pursuingFoodOnLead() { return task == Task.FOOD && targetFood != null && entity.pet().isPet() && entity.getLeashHolder() != null; }
     /** Checks mouth capacity and current eating state before a source resource is consumed. */
     public boolean canAcceptBodyFood() { return meal.canAcceptBodyFood(); }
@@ -1857,6 +1855,13 @@ public final class YukkuriLife {
         if (waterer != null) {
             if (!drinkAtWaterer()) return;
         } else {
+            // Arriving a little off the stand's middle she can hang over the water; she steps in to the middle of the cell, where the
+            // sole is held on every side, before she drinks (and so before anything else moves her from that rim).
+            if (entity.onGround() && SurfaceApproach.overWater(entity)
+                    && SurfaceApproach.tryStraightStep(entity, Vec3.atBottomCenterOf(entity.blockPosition()), 1)) {
+                drinkTicks = 0;
+                return;
+            }
             if (entity.distanceToSqr(Vec3.atCenterOf(targetBlock)) >= 2.25 || !home.seesWater(targetBlock)
                     || !SurfaceApproach.supportedGround(entity, entity.position())) {
                 drinkTicks = 0;

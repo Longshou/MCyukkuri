@@ -26,10 +26,10 @@ public final class MouthOccupancy {
 
         public boolean isFieldCargo() { return this == HABITAT || this == FORAGE; }
 
-        /** When a loaded body puts its cargo down for a meal: nest bedding grass is itself food, so it yields below the urgent
-         *  line; a forage trip keeps its emergency boundary. */
+        /** When a loaded body puts its cargo down for a meal: bedding and forage grass are themselves food, and a load that cannot
+         *  be delivered (a sleeper in the lane, no way in) must not keep a hungry body from eating, so both yield below the urgent line. */
         public boolean yieldsToMeal(float nutrition) {
-            return this == HABITAT ? nutrition < HungerDrive.URGENT : this == FORAGE && nutrition < 15;
+            return isFieldCargo() && nutrition < HungerDrive.URGENT;
         }
     }
 

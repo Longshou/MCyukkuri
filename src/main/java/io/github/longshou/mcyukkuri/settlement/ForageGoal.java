@@ -5,7 +5,6 @@ import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
 import javax.annotation.Nullable;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
-import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -87,14 +86,7 @@ public final class ForageGoal extends Goal {
         if (entity.isPassenger() || entity.profile().houseBody() || entity.family().awaitingLanding() || entity.life().mealTicks() > 0
                 || entity.life().isSleeping() || entity.isInWaterOrBubble()
                 || !EventHooks.canEntityGrief(level(), entity) || !grazes()) return false;
-        if (!entity.life().canEat()) {
-            if (entity.life().eatingBlockedByCargo() && entity.life().nutrition() < HungerDrive.URGENT) {
-                var mouth = entity.component(YukkuriComponents.MOUTH);
-                GameplayLog.limited(entity, "forage", "blocked_cargo", 400, "forage blocked reason=cargo purpose={} support={} nutrition={}",
-                        () -> new Object[]{mouth.purpose(), mouth.canReleaseHere(), entity.life().nutrition()});
-            }
-            return false;
-        }
+        if (!entity.life().canEat()) return false;
         if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()) return false;
         scanFood();
         if (target == null && (entity.life().nutrition() >= 30 || entity.family().keepsToParent())) return false;

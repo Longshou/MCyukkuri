@@ -2174,6 +2174,7 @@ public final class ParentCarry {
 
     /** Release owns placement, approach and lowering. A failed action is reported, never rerun unchanged or forced. */
     private void tickSetDown(YukkuriEntity child, String reason) {
+        if (falling()) return;
         var motor = carrier.motor();
         if (motor.current() instanceof Release) return;
         if (motor.current() instanceof Walk && motor.owner() == owner) return;
@@ -2243,10 +2244,18 @@ public final class ParentCarry {
                 .stream().min(Comparator.comparingDouble(carrier::distanceToSqr)).orElse(null);
     }
 
+    /** Mid-fall off a ledge (feet on nothing, not afloat, not riding): a Walk is planned from solid ground only and a set-down judges
+     *  the air under her as no room, and either refusal is kept until the world changes, which the landing does not. The carry waits
+     *  for the landing before it plans or lets go. */
+    private boolean falling() {
+        return !carrier.onGround() && !carrier.isPassenger() && !carrier.isInLiquid() && !carrier.onClimbable();
+    }
+
     /** A physical stand can disappear while a child is aboard; a refused or blocked Walk ends the trip. */
     private boolean walkHome(BlockPos home, int taskTicks) { return walkHome(home, taskTicks, 1); }
 
     private boolean walkHome(BlockPos home, int taskTicks, double speed) {
+        if (falling()) return true;
         var motor = carrier.motor();
         if (motor.current() instanceof Walk && motor.owner() == owner) return true;
         if (home.equals(walkHome) && taskTicks % 10 != 1) return true;

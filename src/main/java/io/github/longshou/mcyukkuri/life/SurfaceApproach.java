@@ -370,6 +370,9 @@ public final class SurfaceApproach {
         return wet;
     }
 
+    /** Part of the body's footprint hangs over water at its feet: a rim stand the sole only partly holds. */
+    public static boolean overWater(YukkuriEntity actor) { return wetArea(actor, actor.position(), false) > 1.0E-8; }
+
     /** The straight step to {@code to} never puts more of the body over water than it already is (sampled every .1 blocks). */
     public static boolean dryStep(YukkuriEntity actor, Vec3 from, Vec3 to) {
         // No fluid anywhere over the two footprints' hull: every sample is dry, so the step is dry.
