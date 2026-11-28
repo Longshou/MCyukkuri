@@ -26,6 +26,7 @@
 ```
 
 - 读的来源：lore `recipe.json` 的片段 `faces`（`base` 预设已展开）、`interactions/toilet-contact/recipe.json`、`presentation/moments.json` 步的 `faces`、`presentation/expressions.json`。演出行里与片段自带脸完全相同的步不重复报，改片段时同提交改这些行。
+- 运行时脸不在时间线里，也按同一眼位规则检查且无基线：`FaceMood.calming` 的每对相邻脸，以及 `mind/CourseFaces` 每个过程相邻阶段（高峰→缓和→淡去→收尾）所有性格可选的脸；`--calming` 只跑这一项，`--check` 一并跑。新增或改这两张表要保证每对相邻脸眼位位移≤0.45、眼高变化≤0.9，或经一张闭眼脸（如鼓腮闭眼的 `cheek_puff`、闭眼含泪的 `impact_teary`）过渡。
 - 基线 `scripts/face_fit_allow.json` 记录既有违规的每条时间线每类数量，只降不升；新做或修改的时间线必须干净，改好后用 `--write-baseline` 收紧。
 - `scripts/export.py`（`face-fit`）与 `scripts/pkg.py land`（脸或动作源改动时）自动调用。
 - 改了 `faces` 要重新导出：`<py> scripts/export.py --family motion-corrections --family moments --family ecology-expressions`（动作导出约 8～30 分钟，放后台）。

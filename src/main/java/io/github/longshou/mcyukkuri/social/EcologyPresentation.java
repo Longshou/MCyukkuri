@@ -83,7 +83,7 @@ public final class EcologyPresentation {
         if (expression.isEmpty()) expression = e.contactPose().equals("RUB") ? condition("rub")
                 : e.life().nutrition() < 30 ? condition("hungry") : e.life().energy() < 25 ? condition("tired")
                 : e.dailyLife().affectionNeed() >= 80 && fallback.equals("neutral") ? condition("lonely") : fallback;
-        return e.profile().dangerToYukkuri() ? Moments.predatorFace(expression) : expression;
+        return e.profile().dangerToYukkuri() ? Moments.predatorFace(expression) : e.mind().feeling().personal(e.getBehaviorId(), expression);
     }
     private EcologyPresentation() {}
 }

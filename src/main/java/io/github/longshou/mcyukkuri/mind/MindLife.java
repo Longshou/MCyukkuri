@@ -190,10 +190,12 @@ public final class MindLife {
         if (spike != null && (until == null || until <= now || spike == ExcitedLeak.Stimulus.PREDATOR))
             leak.spike(spike, now);
         // The unease cooldown limits relief; a fresh event can still renew the feeling.
+        // A relief whose cause is gone resolves the course that cause set off, before its own joy begins.
+        if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;
         if (eventCourse != null && !entity.life().isSleeping()) {
             if (fightBack && eventCourse.kind() == EmotionCourse.Kind.TERROR) feeling.fightBack(entity.fightingOpponent());
-            else feeling.begin(eventCourse.kind(), eventCourse.power(), null, null);
+            else feeling.begin(event);
         }
         if (until != null && until > now) return;
         if (event.cooldown > 0) eventCooldown.put(event.bucket, now + event.cooldown);
@@ -253,13 +255,15 @@ public final class MindLife {
     public String face(String fallback) {
         if (course == Course.FRENZY) return "blank_confused";
         if (course == Course.WITHERING) return "blank_frown";
-        String felt = feeling.face();
-        if ((felt == null || feeling.kind() == EmotionCourse.Kind.RAGE && feeling.stage() == EmotionCourse.Stage.FADING)
+        String felt = feeling.fading() ? null : feeling.face();
+        if ((felt == null && !feeling.fading() || feeling.kind() == EmotionCourse.Kind.RAGE && feeling.fading())
                 && !entity.life().hasAccessory() && entity.headwear().uneasePerMinute() > 0) return "teary";
         if (felt != null) return felt;
         if (unease >= SWEETENED && "neutral".equals(fallback)) return "teary";
         return fallback;
     }
+    /** The quiet face of a course in its last stage: the arbiter shows it only where the row or clip declares no face of its own. */
+    public String fadingFace() { return feeling.fading() ? feeling.face() : null; }
     public boolean active() { return nonYukkuri() && entity.isAlive(); }
     public String activity() { return course == Course.WITHERING ? Behaviors.NON_YUKKURI_WITHER : Behaviors.NON_YUKKURI; }
 

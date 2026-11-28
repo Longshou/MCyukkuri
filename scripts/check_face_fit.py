@@ -15,6 +15,10 @@ Findings (thresholds are at the top of the file):
   switch-rate   more face changes per second than MAX_RATE (a loop counts its wrap)
   eye-jump      the eye anchor of two adjacent faces moves more than MAX_ANCHOR with no closed-eye face between
   eye-size      the eye ink grows or shrinks more than MAX_SIZE with no closed-eye face between
+
+The runtime faces that no authored timeline lists are checked by the same rule (--check includes them, with no baseline):
+  calming       each consecutive pair of FaceMood.calming (a hold calms through these)
+  course        each pair that can follow each other in CourseFaces (peak -> easing -> fading -> tail, every look the character can pick)
 """
 import argparse
 import fnmatch
@@ -276,6 +280,49 @@ def findings(t):
     return out
 
 
+def runtime_pairs():
+    """[(source, face, next face)] from the two Java tables, read as text: FaceMood.calming and CourseFaces.ROWS."""
+    import re
+    src = ROOT/'src/main/java/io/github/longshou/mcyukkuri'
+    pairs = []
+    mood = (src/'entity/presentation/FaceMood.java').read_text(encoding='utf-8')
+    body = mood[mood.index('List<String> calming('):]
+    for case in re.split(r'\n\s+(?=case |default)', body)[1:]:
+        label, _, result = case.partition('->')
+        if not label.startswith('case'):
+            continue
+        faces = re.findall(r'"([a-z_]+)"', label)
+        for chain in re.findall(r'List\.of\(([^)]*)\)', result):
+            steps = re.findall(r'"([a-z_]+)"', chain)
+            pairs.extend(('calming', face, steps[0]) for face in faces)
+            pairs.extend(('calming', a, b) for a, b in zip(steps, steps[1:]))
+    course = (src/'mind/CourseFaces.java').read_text(encoding='utf-8')
+    tail = re.search(r'TAIL = "([a-z_]+)"', course).group(1)
+    rows = {}
+    for kind, stage, usual, other in re.findall(r'new Row\(Kind\.(\w+), Stage\.(\w+), "([a-z_]+)", (null|"[a-z_]+")', course):
+        rows.setdefault(kind, {})[stage] = [usual]+([] if other == 'null' else [other.strip('"')])
+    for kind, stages in rows.items():
+        order = [stages[st] for st in ('PEAK', 'EASING', 'FADING') if st in stages]
+        if 'FADING' in stages:
+            order.append([tail])
+        for now, nxt in zip(order, order[1:]):
+            pairs.extend(('course ' + kind, a, b) for a in now for b in nxt if a != b)
+    return pairs
+
+
+def runtime_findings():
+    out = []
+    for source, x, y in runtime_pairs():
+        shift, size = anchor_shift(x, y)
+        if closed(x) or closed(y):
+            continue
+        if shift > MAX_ANCHOR:
+            out.append((source, f'{x} -> {y} anchor {shift:.2f}'))
+        elif size > MAX_SIZE:
+            out.append((source, f'{x} -> {y} size {size:.2f}'))
+    return out
+
+
 def run(rev=None, changed_from=None):
     old = {t.key(): [s[:3] for s in t.spans] for t in timelines(changed_from)} if changed_from else None
     result = {}
@@ -304,6 +351,7 @@ def main(argv=None):
     ap.add_argument('--all', action='store_true', help='Check every timeline (default).')
     ap.add_argument('--changed', metavar='REV', help='Only timelines whose face spans differ from REV.')
     ap.add_argument('--transitions', nargs='+', metavar='ID', help='Print spans and per-pair eye metrics of these clips or rows.')
+    ap.add_argument('--calming', action='store_true', help='Only the runtime calming and course-stage face pairs (also part of every --check).')
     ap.add_argument('--write-baseline', action='store_true', help='Rewrite the baseline with the current counts.')
     args = ap.parse_args(argv)
     if args.transitions:
@@ -320,6 +368,13 @@ def main(argv=None):
                 for row in findings(t):
                     print('  FINDING', *row[::2])
         return 0
+    if args.calming:
+        pairs = runtime_pairs()
+        found = runtime_findings()
+        for source, detail in found:
+            print(f'FAIL {source}: {detail}')
+        print(f'runtime face pairs: {len(pairs)} checked, {len(found)} break the eye rule')
+        return 1 if (args.check and found) else 0
     result = run(changed_from=args.changed)
     now = counts(result)
     if args.write_baseline:
@@ -345,6 +400,9 @@ def main(argv=None):
         for kind2, _, detail in result[key]:
             if kind2 == kind:
                 print(f'    {detail}')
+    runtime = runtime_findings()
+    for source, detail in runtime:
+        print(f'FAIL {source}: {detail}')
     total = sum(sum(v.values()) for v in now.values())
     base = sum(sum(v.values()) for v in allow.values())
     print(f'face fit: {len(result)} timelines with findings, {total} findings, baseline {base}, {len(bad)} above the baseline'
@@ -353,7 +411,7 @@ def main(argv=None):
         stale = [k for k, kinds in allow.items() for kind, cap in kinds.items() if now.get(k, {}).get(kind, 0) < cap]
         if stale:
             print(f'baseline can be lowered for {len(stale)} timelines: run --write-baseline ({", ".join(sorted(stale)[:6])}...)')
-    return 1 if (args.check and bad) else 0
+    return 1 if (args.check and (bad or runtime)) else 0
 
 
 if __name__ == '__main__':

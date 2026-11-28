@@ -7,7 +7,12 @@ public enum EmotionEvent {
     FAMILY_DEATH(30, 600, "family_died"),
     BIRTH_LOSS(30, 600, "birth_lost"),
     ACCESSORY_LOST(15, 600, "lost_accessory", new Course(Kind.GRIEF, .5f)),
-    SOCIAL_HURT(8, 600, "settlement_hurt"),
+    /** Driven off, shunned, turned away on leaving: a lasting hurt, anger or sorrow by temperament (a null kind). */
+    SOCIAL_HURT(8, 600, "settlement_hurt", new Course(null, .3f)),
+    /** Kin dying in its sight; only an origin marker of {@link EmotionCourse#dyingKin}, which sets its strength by closeness. */
+    KIN_DYING(0, 0, "kin_dying"),
+    /** A treasure or keepsake taken from it; only an origin marker of {@link EmotionCourse#robbed}, resolved when the doll is back in its mouth. */
+    TREASURE_STOLEN(0, 0, "treasure_stolen"),
     SUBMITTED(8, 600, "settlement_submit"),
     WOUND_DISTRESS(4, 600, "wounded", new Course(Kind.TERROR, .3f)),
     FRIGHTENED(3, 600, "afraid", new Course(Kind.TERROR, .2f)),
@@ -25,7 +30,13 @@ public enum EmotionEvent {
     LEISURE_COMPLETED(-2, 400, "leisure_done"),
     PLAYED(-2, 400, "toy", new Course(Kind.JOY, .2f));
 
+    /** {@code kind} null: the kind of {@link EmotionCourse#wronged} for this individual's temperament. */
     record Course(Kind kind, float power) {}
+
+    /** The loss whose course this relief resolves (the cause is gone, not merely out-felt), or null. */
+    EmotionEvent resolves() {
+        return this == ACCESSORY_RETURNED ? ACCESSORY_LOST : null;
+    }
 
     final float delta;
     final int cooldown;

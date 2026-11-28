@@ -77,7 +77,9 @@ public final class GriefLife {
             for (var other : kin) {
                 if (m++ >= 4) break;
                 other.mind().add(other.getUUID().equals(recipient) ? 14 : 6, "kin_dying");
-                if (!other.getUUID().equals(recipient)) other.showReactionDelayed("teary", "kin_dying", 100, 50 + m * 6);
+                other.mind().feeling().dyingKin(dying.getUUID());
+                if (!other.getUUID().equals(recipient))
+                    other.showReactionDelayed(other.mind().feeling().sorrowFace(), "kin_dying", 100, 50 + m * 6);
             }
             GameplayLog.event(dying, "grief", "offering witnessed recipient={} kin={} cause={}",
                     recipient, kin.stream().limit(4).map(YukkuriEntity::getUUID).toList(), cause);
@@ -92,8 +94,9 @@ public final class GriefLife {
         for (var other : kin) {
             if (n++ >= 4) break;
             other.mind().add(6, "kin_dying");
+            other.mind().feeling().dyingKin(dying.getUUID());
             other.woundComfort().noticeDying();
-            other.showReactionDelayed("teary", "kin_dying", 100, 50 + n * 6);
+            other.showReactionDelayed(other.mind().feeling().sorrowFace(), "kin_dying", 100, 50 + n * 6);
         }
     }
     /** Partner, parent, child or sibling by recorded care relations. */

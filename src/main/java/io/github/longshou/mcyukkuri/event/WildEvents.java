@@ -214,7 +214,7 @@ public final class WildEvents {
         if(loaded.stream().anyMatch(e -> e.blockPosition().distSqr(s.origin.pos())>(Expedition.far(s)?144*144:64*64))) {finish(level,s,Phase.INTERRUPTED,"left_region");return;}
         s.ticks++;s.phaseTicks++;data.setDirty();
         if(s.phase==Phase.SEPARATED) {
-            if(s.phaseTicks%60==1)for(var e:loaded)e.showReaction("teary","wait_family",FaceTier.Tier.SHORT);
+            if(s.phaseTicks%60==1)for(var e:loaded)e.showReaction(e.mind().feeling().sorrowFace(),"wait_family",FaceTier.Tier.SHORT);
             if(s.phaseTicks>=180)finish(level,s,Phase.INTERRUPTED,"separation_observed");
             return;
         }
@@ -233,7 +233,7 @@ public final class WildEvents {
             if(s.phaseTicks==1)for(var e:loaded)e.showReaction("teary","caregiver",FaceTier.Tier.MEDIUM);
             if(loaded.getFirst().distanceToSqr(player)<=16)data.phase(s,Phase.WAITING);
         } else if(s.phase==Phase.WAITING && s.phaseTicks%120==1) {
-            for(var e:loaded)e.showReaction("teary","wait_family",FaceTier.Tier.SHORT);
+            for(var e:loaded)e.showReaction(e.mind().feeling().sorrowFace(),"wait_family",FaceTier.Tier.SHORT);
         } else if(s.phase==Phase.RESPONDING && s.phaseTicks>=80) {
             finish(level,s,Phase.COMPLETE,"individual_adopted");
         }

@@ -30,21 +30,22 @@ class EmotionCourseTest {
 
     @Test
     void onsetSharesThePeakFaceAndFadingUsesAMilderFace() {
+        // An individual of middling character (lean .5): the usual look of every stage.
         String[][] faces = {
                 {"teary", "side_teary", "pursed"},
-                {"horrified", "teary", "confused_small"},
+                {"horrified", "confused_small", "confused_small"},
                 {"angry", "down_angry", "hmph"},
                 {"happy", "closed_smile", null},
                 {"teary", "side_teary", null}
         };
         for (Kind kind : Kind.values()) {
             String[] expected = faces[kind.ordinal()];
-            assertEquals(expected[0], Stage.ONSET.face(kind));
-            assertEquals(expected[0], Stage.PEAK.face(kind));
-            assertEquals(expected[1], Stage.EASING.face(kind));
-            assertEquals(expected[2], Stage.FADING.face(kind));
+            assertEquals(expected[0], CourseFaces.face(kind, Stage.ONSET, .5f));
+            assertEquals(expected[0], CourseFaces.face(kind, Stage.PEAK, .5f));
+            assertEquals(expected[1], CourseFaces.face(kind, Stage.EASING, .5f));
+            assertEquals(expected[2], CourseFaces.face(kind, Stage.FADING, .5f));
         }
-        assertEquals(null, Stage.NONE.face(null));
+        assertEquals(null, CourseFaces.face(Kind.GRIEF, Stage.NONE, .5f));
     }
 
     @Test

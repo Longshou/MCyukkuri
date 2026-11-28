@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.Attach;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -15,6 +16,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 
@@ -44,6 +46,8 @@ public final class WaterDistress {
     private int phaseTicks, immersionTicks, callWait, pendingPlunge, drySupportTicks;
     /** Set by a deliberate step into the water (a swim to the hat): nobody is asked for help until it is worn out or back ashore. */
     private boolean wading;
+    /** The immersion was not a deliberate step into the water (a fall, a throw, a missed hop): the rescue leaves it shaken even if it never wore out. */
+    private boolean startled;
     /** The last dry tick had her off the ground (a fall, a missed hop): the tick she meets water she falls in. */
     private boolean airborneDry;
     /** Chen occasionally slaps water with her tails for this immersion (rolled once on entry, else body-only flail). */
@@ -115,12 +119,22 @@ public final class WaterDistress {
             if(next==Phase.IDLE)tailFlail=false;
             if(next!=Phase.IMPACT&&pendingPlunge==0){impactClip=YukkuriAction.WATER_PLUNGE;impactLogged=false;}
             if(before==Phase.RECOVER&&next==Phase.IDLE)closedTick=entity.level().getGameTime();
+            if(next==Phase.RECOVER&&!entity.profile().aquatic()&&(startled||before==Phase.EXHAUSTED))shaken(before);
             GameplayLog.limited(entity, "water", "phase." + next, 200,
                     "phase={} -> {} previousTicks={} immersion={} energy={} air={} sheltered={}", () -> new Object[]{
                         before, next, elapsed, immersionTicks, entity.life().energy(), entity.getAirSupply(), Attach.sheltered(entity)});
         }
     }
+    /**
+     * Safe on dry ground after a real struggle: a land creature is shaken (a fright course, so it neither sings nor plays at once, and shows
+     * the aftermath). How shaken follows how long it fought and whether it was spent; how long it lasts follows its boldness and self-control.
+     */
+    private void shaken(Phase before){
+        float fought=Mth.clamp((immersionTicks-100)/500f,0,1);
+        entity.mind().feeling().begin(EmotionCourse.Kind.TERROR,.15f+.3f*fought+(before==Phase.EXHAUSTED?.2f:0),null,entity.blockPosition());
+    }
     private void enterWater(){
+        startled=!wading;
         var action=entity.motor().current();
         var owner=entity.motor().owner();
         tailFlail = entity.getVariant() == YukkuriVariant.CHEN

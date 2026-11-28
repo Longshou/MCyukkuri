@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -56,31 +57,6 @@ public final class EmotionCourse {
         }
 
         Stage presentation() { return this == ONSET ? PEAK : this; }
-
-        String face(Kind kind) {
-            return switch (this) {
-                case ONSET, PEAK -> switch (kind) {
-                    case GRIEF -> "teary";
-                    case TERROR -> "horrified";
-                    case RAGE -> "angry";
-                    case JOY -> "happy";
-                    case PARTING -> "teary";
-                };
-                case EASING -> switch (kind) {
-                    case GRIEF, PARTING -> "side_teary";
-                    case TERROR -> "teary";
-                    case RAGE -> "down_angry";
-                    case JOY -> "closed_smile";
-                };
-                case FADING -> switch (kind) {
-                    case GRIEF -> "pursed";
-                    case TERROR -> "confused_small";
-                    case RAGE -> "hmph";
-                    case JOY, PARTING -> null;
-                };
-                case NONE -> null;
-            };
-        }
     }
     /** The opening beat of the clock. The peak look can show as soon as the trigger reaction ends. */
     static final int ONSET_TICKS = 100;
@@ -95,6 +71,8 @@ public final class EmotionCourse {
     /** Whom or what it is about, and where it happened; both optional. */
     private UUID about;
     private BlockPos where;
+    /** The event whose cause set this course off (null: a direct entry such as a death), so that cause alone can resolve it. */
+    private EmotionEvent origin;
     private final LineClock lineClock = new LineClock();
     private final RecallClock recallClock = new RecallClock();
     private boolean running;
@@ -110,7 +88,9 @@ public final class EmotionCourse {
     public UUID about() { return about; }
     public BlockPos where() { return where; }
     /** Grief that still holds it back from ordinary living (home search, habitat work): not the grief carried over a severed tie. */
-    public boolean mourning() { return grieving() && !carried(); }
+    public boolean mourning() { return grieving() && !carried() && !dying(); }
+    /** The grief of kin still dying in its sight: it may walk to the dying one, and nothing of its ordinary living is held back yet. */
+    private boolean dying() { return origin == EmotionEvent.KIN_DYING; }
     private boolean grieving() { return kind == Kind.GRIEF && stage() != Stage.FADING && stage() != Stage.NONE; }
     /** Grief still at its onset or peak: too stricken to go and plead or to start anything of its own. */
     public boolean stricken() { return kind == Kind.GRIEF && (stage() == Stage.ONSET || stage() == Stage.PEAK); }
@@ -158,7 +138,37 @@ public final class EmotionCourse {
         if (entity.life().isSleeping()) return grieving() && stage() != Stage.ONSET ? "teary_sleep" : null;
         return stageFace();
     }
-    private String stageFace() { return stage().face(kind); }
+    private String stageFace() { return CourseFaces.face(kind, stage(), lean()); }
+
+    /** The reading of the individual's own character for this kind's mood (FaceTier.lean), which picks between a stage's looks. */
+    private float lean() { return lean(kind); }
+    private float lean(Kind of) {
+        var p = entity.life().personality();
+        var mood = switch (of) {
+            case GRIEF, PARTING -> FaceMood.SAD;
+            case TERROR -> FaceMood.FEAR;
+            case RAGE -> FaceMood.ANGRY;
+            case JOY -> FaceMood.JOY;
+        };
+        return FaceTier.lean(mood, p.attachment(), p.selfControl(), p.boldness(), p.friendliness());
+    }
+
+    /** How this individual's sorrow shows when kin die in its sight or it waits for kin it lost: restrained, tearful or openly crying. */
+    public String sorrowFace() { return CourseFaces.sorrow(lean(Kind.GRIEF)); }
+
+    /**
+     * The face of the running behaviour row, changed to the individual's own where the row paints the stage's usual fright (the shaken
+     * rows are authored once for everyone): a bold one is startled and wary where a timid one is teary.
+     */
+    public String personal(String behavior, String rowFace) {
+        if (kind != Kind.TERROR || !Behaviors.SHAKEN.equals(behavior) && !Behaviors.SHAKEN_WARY.equals(behavior)) return rowFace;
+        Stage s = stage();
+        boolean stageLook = rowFace.equals(CourseFaces.face(kind, s, 0)) || rowFace.equals(CourseFaces.face(kind, s, 1));
+        return stageLook ? CourseFaces.face(kind, s, lean()) : rowFace;
+    }
+
+    /** The course is in its last stage: its face yields to what the body is doing and is shown only where nothing else paints one. */
+    public boolean fading() { return kind != null && stage() == Stage.FADING; }
 
     /** The pose it falls into when it has nothing else to do, or null. */
     public YukkuriAction idle() {
@@ -227,7 +237,7 @@ public final class EmotionCourse {
 
     /** The selector tier for the current stage, or 0 when it owns no goal. */
     int goalPriority() {
-        if (kind == null || carried()) return 0;
+        if (kind == null || carried() || dying()) return 0;
         Stage s = stage().presentation();
         return switch (kind) {
             case GRIEF, TERROR -> s == Stage.PEAK ? 3 : s == Stage.EASING ? 6 : 0;
@@ -245,13 +255,17 @@ public final class EmotionCourse {
     public boolean mourn(UUID lost, BlockPos at) { return begin(Kind.GRIEF, closeness(lost), lost, at); }
 
     /** Something taken or spoiled by another: a bold or quick-tempered one fumes, a meek or self-controlled one is hurt and sad. */
-    public boolean wronged(UUID by, float power) {
-        return wronged(by, power, entity.blockPosition());
-    }
+    public boolean wronged(UUID by, float power) { return wronged(by, power, entity.blockPosition(), null); }
 
-    public boolean wronged(UUID by, float power, BlockPos at) {
+    /** A keepsake or treasure taken from it: getting it back resolves the course. */
+    public boolean robbed(UUID by, float power) { return wronged(by, power, entity.blockPosition(), EmotionEvent.TREASURE_STOLEN); }
+
+    public boolean wronged(UUID by, float power, BlockPos at) { return wronged(by, power, at, null); }
+
+    /** {@code source}: the event whose cause the wrong is, so getting that thing back can {@link #resolve} it. */
+    public boolean wronged(UUID by, float power, BlockPos at, EmotionEvent source) {
         boolean fumes = wrongedKind() == Kind.RAGE;
-        return begin(wrongedKind(), fumes ? power : power * .5f, by, at);
+        return start(wrongedKind(), fumes ? power : power * .5f, by, at, source);
     }
 
     /** The kind {@link #wronged} will begin for this temperament, so a caller's onset face matches the course that follows. */
@@ -260,7 +274,7 @@ public final class EmotionCourse {
     }
 
     /** The face a course of {@code kind} opens with (its onset and peak). */
-    public static String onsetFace(Kind kind) { return Stage.ONSET.face(kind); }
+    public static String onsetFace(Kind kind) { return CourseFaces.onset(kind); }
 
     /**
      * Anger answering a blow the body fights on through (HD-04): the anger starts or renews, and a fright still in its onset,
@@ -284,7 +298,35 @@ public final class EmotionCourse {
     }
 
     /** Start a course of {@code next} at strength 0-1. A weaker kind does not replace a stronger one before it fades. */
-    public boolean begin(Kind next, float power, UUID cause, BlockPos at) {
+    public boolean begin(Kind next, float power, UUID cause, BlockPos at) { return start(next, power, cause, at, null); }
+
+    /** The course an event sets off ({@link EmotionEvent#course}); its kind may be the temperament's own ({@link #wronged}). */
+    boolean begin(EmotionEvent event) {
+        var course = event.course;
+        Kind next = course.kind() == null ? wrongedKind() : course.kind();
+        return start(next, course.kind() == null && next == Kind.GRIEF ? course.power() * .5f : course.power(), null, null, event);
+    }
+
+    /**
+     * A resolved cause ends its course early: the grief of a lost accessory when it is worn again, the longing of a pet whose owner is
+     * back. The course jumps to its fading stage, so the body stops being subdued and a relief can begin at once; it still winds
+     * down through the fading face and tail instead of vanishing. Only the course that this event's cause set off is touched.
+     */
+    public boolean resolve(EmotionEvent cause) {
+        if (kind == null || origin != cause || stage() == Stage.FADING) return false;
+        int to = fadingStart();
+        GameplayLog.event(entity, "emotion", "course resolved kind={} cause={} stage={} elapsed={}->{}/{}",
+                kind.name().toLowerCase(Locale.ROOT), cause, stage().name().toLowerCase(Locale.ROOT), elapsed, to, length);
+        elapsed = to;
+        lineClock.stageChanged();
+        recallClock.schedule(0);
+        return true;
+    }
+
+    /** Kin is dying in its sight: grief starts as far as it loved, free to walk to the dying one; the death renews it into the full course. */
+    public boolean dyingKin(UUID dying) { return start(Kind.GRIEF, closeness(dying) * .5f, null, null, EmotionEvent.KIN_DYING); }
+
+    private boolean start(Kind next, float power, UUID cause, BlockPos at, EmotionEvent source) {
         if (entity.level().isClientSide || !entity.isAlive() || next == null || power <= 0 || entity.profile().dangerToYukkuri()) return false;
         Stage now = stage();
         if (kind != null && now != Stage.FADING && next.ordinal() > kind.ordinal()) return false;
@@ -296,7 +338,7 @@ public final class EmotionCourse {
         if (next != Kind.PARTING) span *= .9f + .2f * entity.getRandom().nextFloat();
         int duration = Math.clamp(Math.round(span), 300, 24000);
         if (renewal) duration = Math.max(duration, length - elapsed);
-        kind = next; strength = power; length = duration; elapsed = 0; about = cause; where = at;
+        kind = next; strength = power; length = duration; elapsed = 0; about = cause; where = at; origin = source;
         griefFocus = kind == Kind.GRIEF ? new GriefFocus(false) : null;
         lineClock.begin(next, renewal);
         recallClock.schedule(0);
@@ -385,6 +427,7 @@ public final class EmotionCourse {
     }
 
     private int easingStart() { return ONSET_TICKS + (int)Math.ceil(PEAK_END * (length - ONSET_TICKS)); }
+    private int fadingStart() { return ONSET_TICKS + (int)Math.ceil(EASING_END * (length - ONSET_TICKS)); }
 
     private boolean calm() {
         return !entity.hasReaction() && !entity.life().isSleeping() && !entity.isPanicking() && entity.life().mealTicks() == 0
@@ -416,8 +459,8 @@ public final class EmotionCourse {
             case JOY -> peak ? "glow" : "glow_hum";
             case PARTING -> "parting_gaze";
         };
-        entity.showReaction(event.equals("mourn_sob") ? "cry" : stageFace(), event, FaceTier.Tier.MEDIUM);
-        return true;
+        // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
+        return entity.showReaction(event.equals("mourn_sob") ? "cry" : stageFace(), event, FaceTier.Tier.MEDIUM);
     }
 
     /** "Has it gone?" asks after a threat; fear of one's own mold, burn or wound has none, so only the shaking is spoken. */
@@ -443,8 +486,7 @@ public final class EmotionCourse {
     /** Midway through a fading grief it remembers once: looks around, teary, and says so. */
     private boolean recall() {
         if (!calm()) return false;
-        entity.showReaction("teary", about == null ? "" : "mourn_recall", FaceTier.Tier.MEDIUM);
-        return true;
+        return entity.showReaction("teary", about == null ? "" : "mourn_recall", FaceTier.Tier.MEDIUM);
     }
 
     private void finish() {
@@ -458,14 +500,16 @@ public final class EmotionCourse {
             case PARTING -> ownChild && partedFromAbout(16) ? "parting_over" : null;
             default -> null;
         };
-        String face = kind == Kind.GRIEF ? "teary_smile" : "satisfied";
+        String face = closing != null && kind == Kind.GRIEF ? "teary_smile" : CourseFaces.TAIL;
+        boolean tail = closing != null || CourseFaces.face(kind, Stage.FADING, 0) != null;
         GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={}", kind.name().toLowerCase(Locale.ROOT), length, about);
         clear();
-        if (closing != null && calm()) entity.showReaction(face, closing, FaceTier.Tier.MEDIUM);
+        // A course whose last stage paints a face ends on one step (the closing vow's face, or a relieved breath) instead of snapping from it.
+        if (tail && calm()) entity.showReaction(face, closing == null ? "" : closing, closing == null ? FaceTier.Tier.SHORT : FaceTier.Tier.MEDIUM);
     }
 
     private void clear() {
-        kind = null; strength = 0; length = elapsed = 0; about = null; where = null;
+        kind = null; strength = 0; length = elapsed = 0; about = null; where = null; origin = null;
         griefFocus = null;
     }
 
@@ -522,10 +566,11 @@ public final class EmotionCourse {
         if (griefFocus != null) tag.putBoolean("ApproachConsidered", griefFocus.peakSeen);
         if (about != null) tag.putUUID("About", about);
         if (where != null) tag.putLong("Where", where.asLong());
+        if (origin != null) tag.putString("Origin", origin.name());
         mind.put("Feeling", tag);
     }
     void load(CompoundTag mind) {
-        kind = null; strength = 0; length = elapsed = 0; about = null; where = null; running = false;
+        kind = null; strength = 0; length = elapsed = 0; about = null; where = null; origin = null; running = false;
         publishedStage = null; publishedActivity = null;
         griefFocus = null;
         if (!mind.contains("Feeling")) return;
@@ -536,6 +581,7 @@ public final class EmotionCourse {
         elapsed = Math.clamp(tag.getInt("Elapsed"), 0, length);
         about = tag.hasUUID("About") ? tag.getUUID("About") : null;
         where = tag.contains("Where") ? BlockPos.of(tag.getLong("Where")) : null;
+        origin = tag.contains("Origin") ? EmotionEvent.valueOf(tag.getString("Origin")) : null;
         if (kind == Kind.GRIEF) griefFocus = new GriefFocus(tag.contains("ApproachConsidered")
                 ? tag.getBoolean("ApproachConsidered") : stage() != Stage.ONSET);
         lineClock.load(tag::getInt, tag.contains("LineClock"));

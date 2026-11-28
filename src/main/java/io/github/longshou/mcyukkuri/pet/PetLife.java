@@ -340,6 +340,7 @@ public final class PetLife {
         conscience.ownerIntervened(who);
         lastContact = now(); neglectClock = 0;
         if (!care) return;
+        animal.mind().feeling().resolve(EmotionEvent.SEPARATED); // the owner is back: the longing for it ends
         if (presentOwner() instanceof Player player) conscience.tell(player);
         BadgePraise.contacted(animal, who);
         neglect = Math.max(0, neglect - 10); if (neglect < 40) noticeSent = false;
@@ -476,6 +477,7 @@ public final class PetLife {
         animal.outing().forget();
         care.ownerChanged(owner);
         lastContact = now(); neglect = 0; neglectClock = 0; ownerAbsence = 0; noticeSent = false;
+        animal.mind().feeling().resolve(EmotionEvent.SEPARATED); // an owner again: the longing for one ends
         if (formerOwner != null) {
             boolean same = formerOwner.equals(owner);
             formerOwner = null; abandonStage = 0; endVigil();

@@ -209,7 +209,8 @@ public final class PresentationArbiter {
         String activity = e.activityFace();
         if (!activity.isEmpty()) return activity;
         // Danger and contact keep their reaction faces; ordinary clips use the existing dry presets.
-        if(e.aftermathDrain()>0)switch(e.getBehaviorId()) {
+        // A drained body still chews its meal: the drain shows in its posture, the meal in its face.
+        if(e.aftermathDrain()>0&&e.life().mealTicks()==0)switch(e.getBehaviorId()) {
             case Behaviors.FLEE, Behaviors.BOAT_ALARM_WAIT, Behaviors.ESCAPE_WATER, Behaviors.HAT_SLIPPING, Behaviors.SHELL_RETRACT,
                  Behaviors.PAIRING, Behaviors.HEAT_RELIEF, Behaviors.ALICE_ACT, Behaviors.RAPEM_HELD -> {}
             default -> { return e.aftermathDrain()==1?"teary":"blank_frown"; }
@@ -225,7 +226,11 @@ public final class PresentationArbiter {
             String selected = Moments.face(e.getMomentId(), (e.level().getGameTime()-e.getAnimationStartTick())/20f, "");
             if (!selected.isEmpty()) return EcologyPresentation.expression(e, selected);
         }
-        return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,e.getExpressionId());
+        // A fading course is only the quiet background: a row or clip that paints a face of its own keeps it.
+        String quiet = e.mind().fadingFace();
+        String row = e.getExpressionId();
+        return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,
+                quiet != null && row.equals("neutral") ? quiet : row);
     }
 
     /**

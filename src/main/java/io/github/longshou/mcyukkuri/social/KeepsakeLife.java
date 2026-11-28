@@ -596,7 +596,7 @@ public final class KeepsakeLife implements MotorOwner {
         if (!owner) {
             entity.life().personality().treasureTaken(player.getUUID());
             entity.mind().add(15, "treasure_taken");
-            entity.mind().feeling().wronged(player.getUUID(), .5f);
+            entity.mind().feeling().robbed(player.getUUID(), .5f);
         }
         if (!entity.showReaction(face, line, FaceTier.Tier.MEDIUM)) return;
         pendingBeat = new Beat(owner ? "pickup_owner" : "pickup_taken", face, line.isEmpty() ? "none" : line, "ground",
@@ -615,6 +615,7 @@ public final class KeepsakeLife implements MotorOwner {
                 carryTicks = 0;
                 carryLogged = false;
                 emitBeat("pick_up", "happy", "mine", "mouth", PICK_FACE_TICKS, "");
+                entity.mind().feeling().resolve(EmotionEvent.TREASURE_STOLEN); // the doll it was robbed of is back in its mouth
                 return;
             }
             if (entity.motor().last() instanceof Outcome outcome && outcome.reason() == Reason.NO_CONTACT
