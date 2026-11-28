@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 加工所重做：美术与地编（Gemini orchestrator 带队） | `.worktrees/wp-factory-art` | art/structures/human-world/, standards/yukkuri-library/drafts/, art/props/ |
 | 聚落冒烟三个旧问题：土丘顶抱幼卡住、觅食 cargo 循环、池边喝水落水 | `.worktrees/wp-colony-defects` | family/ParentCarry, life/ForageGoal, life/ drinking |
+| 辫子动作重做：以魔理沙辫子为参照重做其他角色的物理效果 | `.worktrees/wp-braid-physics` | standards/yukkuri-library/ (braid / hair appendages), art/source/ |
 
 ## 玩法待办
 
