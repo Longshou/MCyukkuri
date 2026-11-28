@@ -88,9 +88,11 @@ public final class EmotionCourse {
     public UUID about() { return about; }
     public BlockPos where() { return where; }
     /** Grief that still holds it back from ordinary living (home search, habitat work): not the grief carried over a severed tie. */
-    public boolean mourning() { return grieving() && !carried() && !dying(); }
+    public boolean mourning() { return grieving() && !carried() && !dying() && !hurt(); }
     /** The grief of kin still dying in its sight: it may walk to the dying one, and nothing of its ordinary living is held back yet. */
     private boolean dying() { return origin == EmotionEvent.KIN_DYING; }
+    /** A wrong with no one and nothing to mourn (driven off, shunned, bullied): only its face, voice and pace stay low; it still goes about its living. */
+    private boolean hurt() { return kind == Kind.GRIEF && about == null && origin == EmotionEvent.SOCIAL_HURT; }
     private boolean grieving() { return kind == Kind.GRIEF && stage() != Stage.FADING && stage() != Stage.NONE; }
     /** Grief still at its onset or peak: too stricken to go and plead or to start anything of its own. */
     public boolean stricken() { return kind == Kind.GRIEF && (stage() == Stage.ONSET || stage() == Stage.PEAK); }
@@ -237,7 +239,7 @@ public final class EmotionCourse {
 
     /** The selector tier for the current stage, or 0 when it owns no goal. */
     int goalPriority() {
-        if (kind == null || carried() || dying()) return 0;
+        if (kind == null || carried() || dying() || hurt()) return 0;
         Stage s = stage().presentation();
         return switch (kind) {
             case GRIEF, TERROR -> s == Stage.PEAK ? 3 : s == Stage.EASING ? 6 : 0;
@@ -338,7 +340,9 @@ public final class EmotionCourse {
         if (next != Kind.PARTING) span *= .9f + .2f * entity.getRandom().nextFloat();
         int duration = Math.clamp(Math.round(span), 300, 24000);
         if (renewal) duration = Math.max(duration, length - elapsed);
-        kind = next; strength = power; length = duration; elapsed = 0; about = cause; where = at; origin = source;
+        kind = next; strength = power; length = duration; elapsed = 0; origin = source;
+        // A renewal that brings no target of its own (a social hurt, kin still dying, a fright with no source) keeps what the course mourns.
+        if (cause != null || about == null) { about = cause; where = at; }
         griefFocus = kind == Kind.GRIEF ? new GriefFocus(false) : null;
         lineClock.begin(next, renewal);
         recallClock.schedule(0);
