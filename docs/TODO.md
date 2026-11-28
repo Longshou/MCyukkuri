@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 坑奴场景饿死（BM-10） | `.worktrees/wp-pit-starve` | settlement feeding, pit slave food |
-| 总负责人：记录 11-29 用户裁决 | `.worktrees/wp-lead-1129` | docs/TODO.md, docs/roles/lead.md |
 
 ## 玩法待办
 
