@@ -848,7 +848,8 @@ pond('shake_ashore', '落水灵梦爬上岸甩水', '落水灵梦爬上岸甩水
                                    r'\[weather\][^\n]* shaking water off wetness=[^\n]* after=water\b',
                                    r'\[water\][^\n]* phase=EXHAUSTED -> RECOVER\b[\s\S]*\[emotion\][^\n]* course begun kind=terror strength=0\.[3-6]\d* [^\n]*about=null',
                                    r'\[weather\][^\n]* shook the water off wetness='],
-                forbid=_WATER_SMOKE_FORBID, readout=_water_readouts('a')))
+                # A dunk over in a few ticks is no struggle: it leaves no fright course (WaterDistress.SHAKEN_FROM).
+                forbid=_WATER_SMOKE_FORBID + [r'\[emotion\][^\n]* course begun kind=terror\b'], readout=_water_readouts('a')))
 
 def _ledge_spit():
     """A 3 x 5 sandstone spit out in the pond (stand y 64) and, hard against its east side, a broad bank one block higher (stand y 65):

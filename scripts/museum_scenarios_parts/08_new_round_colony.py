@@ -434,7 +434,8 @@ add('last_words', 'body', '濒死灵梦对家人留遗言', '濒死灵梦对家�
     smoke=dict(ticks=900, expect=[r'\[grief\][^\n]* last words kin=',
                                   rf'\[emotion\][^\n]*uuid={_uuid_text("last_words", "mate")} [^\n]* course begun kind=grief [^\n]*about=null',
                                   rf'\[emotion\][^\n]*uuid={_uuid_text("last_words", "mate")} [^\n]* course renewed kind=grief [^\n]*about={_uuid_text("last_words", "dying")}'],
-                  forbid=[r'\[body\][^\n]* invariant\b']))
+                  forbid=[r'\[body\][^\n]* invariant\b'],
+                  allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("last_words", "dying")} ', match=r'core hurt \(status\)', why='the dying one is the scene: its core is hurt on purpose')]))
 
 _offering_lines = []
 for _label, _x, _friend, _nutrition, _health in (
