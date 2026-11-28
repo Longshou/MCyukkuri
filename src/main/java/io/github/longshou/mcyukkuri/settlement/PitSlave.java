@@ -21,8 +21,9 @@ import net.minecraft.world.phys.Vec3;
  * An 嗯嗯奴隶 kept in its group's waste pit (project design; 嗯嗯奴隶 is also the word for a victim made to eat droppings, see
  * wiki/hakkei-reference/world/personality-social.md). While it has nothing to do for the one who assigned it, this
  * goal keeps it in the pit: it walks back when it is out, stands among the cells, and when hungry (nutrition 50 or less)
- * takes one real portion from the fullest heap in the pit and eats it. No heap, no meal: nothing is conjured, it goes
- * hungry like anybody else. Ordinary food, a bed and the common ration are not part of its life (see YukkuriLife.plan).
+ * takes one real portion from the fullest heap in the pit and eats it. With the pit empty and the slave starving
+ * (nutrition under {@code BEG_BELOW}) it walks to a heap its members left on the ground within the pit's near range and
+ * eats that, then returns. No heap, no meal: nothing is conjured, it goes hungry like anybody else. Ordinary food, a bed and the common ration are not part of its life (see YukkuriLife.plan).
  * Eating droppings is poor food: {@code LifeMeal.PIT_MEAL_NUTRITION} nutrition, hygiene lost, no healing.
  */
 public final class PitSlave {
@@ -87,7 +88,13 @@ public final class PitSlave {
 
     public void tick() {
         ticks++;
-        if (!inPit(entity.blockPosition())) { inside = false; returnToPit(); return; }
+        if (!inPit(entity.blockPosition())) {
+            inside = false;
+            // Out on the ground after a heap the members left near the pit: finish the meal, then go back.
+            if (phase == Phase.EAT && entity.life().nutrition() <= HUNGRY_AT && entity.life().canEat() && eat()) return;
+            returnToPit();
+            return;
+        }
         if (!inside) {
             // A real arrival, whether the walk was still under way or an interruption had already put it down in the pit.
             inside = true; phase = Phase.NONE; destination = null;
@@ -125,7 +132,7 @@ public final class PitSlave {
             rejectedFrom = entity.blockPosition();
             rejectedHeaps.clear();
         }
-        var heap = phase == Phase.EAT && cells.contains(destination)
+        var heap = phase == Phase.EAT && destination != null
                 && level().getBlockEntity(destination) instanceof PoopBlockEntity current
                 && current.count() > 0 ? current : chooseMeal();
         if (heap == null) return false;
@@ -146,15 +153,24 @@ public final class PitSlave {
                     cell, entity.life().nutrition());
             return false;
         }
-        GameplayLog.event(entity, "settlement", "pit slave eats droppings heap={} volume={} -> {} nutrition={}",
-                cell, before, heap.count(), entity.life().nutrition());
+        GameplayLog.event(entity, "settlement", "pit slave eats droppings heap={} volume={} -> {} nutrition={} in_pit={}",
+                cell, before, heap.count(), entity.life().nutrition(), inPit(cell));
         phase = Phase.NONE;
         return true;
     }
 
     private PoopBlockEntity chooseMeal() {
         var here = entity.position();
-        var richest = Poops.richest(level(), cells, here);
+        var pool = cells;
+        var richest = Poops.richest(level(), pool, here);
+        boolean ground = false;
+        if (richest == null && entity.life().nutrition() < BEG_BELOW) {
+            // Starving with the pit empty, it takes what its members left on the ground near the pit (they soil it when
+            // the bank is too far or they cannot hold on); the pit stays its post, it goes back after the meal.
+            pool = groundHeaps();
+            richest = Poops.richest(level(), pool, here);
+            ground = richest != null;
+        }
         if (richest == null) {
             beg();
             GameplayLog.limited(entity, "settlement", "pit_hungry", 600, "pit slave hungry reason=no_droppings cells={} nutrition={}",
@@ -162,16 +178,17 @@ public final class PitSlave {
             return null;
         }
         for (var heap = richest; heap != null; heap = Poops.richest(level(),
-                cells.stream().filter(cell -> !rejectedHeaps.contains(cell)).toList(), here)) {
+                pool.stream().filter(cell -> !rejectedHeaps.contains(cell)).toList(), here)) {
             var cell = heap.getBlockPos();
             var centre = Vec3.atBottomCenterOf(cell);
             var stand = canReachHeap(here, centre) ? here : null;
             if (stand == null && rejectedHeaps.contains(cell)) continue;
             if (stand == null) {
                 stand = SurfaceApproach.floor(entity, centre);
-                if (stand == null || !mealStandFits(stand, centre) || !SurfaceApproach.canApproach(entity, stand))
+                boolean onGround = ground;
+                if (stand == null || !mealStandFits(stand, centre, onGround) || !SurfaceApproach.canApproach(entity, stand))
                     stand = SurfaceApproach.contactStands(entity, centre.add(0, .5, 0), MEAL_REACH - SurfaceApproach.ARRIVAL, null,
-                                    at -> mealStandFits(at, centre)).stream()
+                                    at -> mealStandFits(at, centre, onGround)).stream()
                             .filter(at -> SurfaceApproach.canApproach(entity, at)).findFirst().orElse(null);
             }
             if (stand != null) {
@@ -185,8 +202,14 @@ public final class PitSlave {
         return null;
     }
 
-    private boolean mealStandFits(Vec3 feet, Vec3 centre) {
-        return inPit(BlockPos.containing(feet)) && canReachHeap(feet, centre);
+    private boolean mealStandFits(Vec3 feet, Vec3 centre, boolean ground) {
+        return (ground || inPit(BlockPos.containing(feet))) && canReachHeap(feet, centre);
+    }
+
+    /** The heaps with a portion lying on the ground within the pit's near range, outside its cells. */
+    private List<BlockPos> groundHeaps() {
+        return Poops.near(level(), nearestCell(), GroupPits.NEAR, 3).stream()
+                .filter(heap -> heap.count() > 0 && !inPit(heap.getBlockPos())).map(PoopBlockEntity::getBlockPos).toList();
     }
 
     private boolean canReachHeap(Vec3 feet, Vec3 centre) {
