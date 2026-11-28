@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 加工所重做：美术与地编（Gemini orchestrator 带队） | `.worktrees/wp-factory-art` | art/structures/human-world/, standards/yukkuri-library/drafts/, art/props/ |
-| 捕食种生态简化：只胎生、一胎 1–2 只，首飞与落树照料补场景 | `.worktrees/wp-predator-ecology` | predator/, family/ (predator birth) |
 | PD-29：停靠帽檐起跳上岸反复被拒的兜底 | `.worktrees/wp-bank-hop-fallback` | motor/action/Hop, geom/TakeoffLip, aquatic/Waters, aquatic/Ashore |
 
 ## 玩法待办
