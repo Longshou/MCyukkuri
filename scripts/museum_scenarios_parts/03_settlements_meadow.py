@@ -207,10 +207,11 @@ add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯�
           # natural pit trip.
           Retry(f'execute as {_COLONY_ADULTS} run yukkuri status set @s needs.bladder 50', _PIT_ADULTS, tries=1, first=230)],
     reads=[*_PIT_READS, ('读奴隶（营养、便意、卫生、不安）', f'yukkuri status {_SLAVE} raw')],
-    # The meal only follows a real heap: let the others fill the pit first, then make the slave hungry. Three in-game days
+    # The meal only follows a real heap: the slave starts mid-cycle at the members' usual fed level (60) and reaches the
+    # hungry line (50) about a thousand ticks in, as the colony makes its first pit trips; nothing is conjured. Three in-game days
     # of real days follow, with the colony relieving at the pit as it does by itself; the slave must still be alive and sane.
     smoke=dict(ticks=72000,
-               commands=[(300, f'execute as {_SLAVE} run yukkuri status set @s needs.nutrition 20')],
+               commands=[(300, f'execute as {_SLAVE} run yukkuri status set @s needs.nutrition 60')],
                expect=[r'\[settlement\][^\n]* pit slave back in pit\b', r'\[mind\][^\n]* stage calm -> uneasy \(unease 3'],
                forbid=[r'pit slave meal refused', r'\[body\][^\n]* invariant\b', r'hatless outcome role=MEMBER'],
                verify=slave_survives))
