@@ -63,7 +63,7 @@ final class LifeMeal {
     LifeMeal(YukkuriLife o) { this.o = o; }
 
     /** Project design: one portion of droppings feeds this much, and soils the eater this much hygiene. */
-    static final float PIT_MEAL_NUTRITION = 20, PIT_MEAL_DIRT = 8;
+    static final float PIT_MEAL_NUTRITION = 40, PIT_MEAL_DIRT = 8;
     private int mealTicks;
     private record TuftMeal(MealRoute route, MealRoute.Serving source, long start, UUID breachOwner) {}
     private TuftMeal tuftMeal;
@@ -180,13 +180,15 @@ final class LifeMeal {
 
     boolean acceptsFood(ItemStack food){return edible(food);}
 
+    /** A 嗯嗯奴隶 has the lowest palate of any identity (taste 0): it refuses nothing it can eat and grass is no bitterness to it. */
     private int tasteFor(UUID giver) {
+        if (o.entity().settlement().society().slave()) return 0;
         return Taste.effective(o.pickiness(), SocialDisposition.selfEsteem(o.entity()), o.personality().trust(giver));
     }
 
     private Verdict verdict(ItemStack food, UUID giver) {
         var eater = o.entity();
-        if (eater.profile().dangerToYukkuri() || eater.settlement().society().slave() || eater.family().needsMash()
+        if (eater.profile().dangerToYukkuri() || eater.family().needsMash()
                 || !(eater.family().adult() || eater.family().subadult()) || InfantFood.isMash(food)
                 || Consumables.kind(food) == Consumables.Kind.SPICY) return Verdict.PLAIN;
         return Taste.judge(tasteFor(giver), FoodTaste.grade(food), o.nutrition());

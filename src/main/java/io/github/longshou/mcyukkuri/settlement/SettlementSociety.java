@@ -135,7 +135,7 @@ public final class SettlementSociety {
             boolean docile = entity.family().adult() && entity.life().personality().temperament().is(Gate.DOCILE);
             // A colony keeps one 嗯嗯奴隶 (project design, feedback 4): its place in the pit is single, the next one is driven off.
             boolean taken = data.hasSlave(group, entity.getUUID());
-            // The pit feeds it only as well as the grown members stock it: with fewer than four others it would starve.
+            // The pit feeds it only as well as the grown members stock it: with fewer than two others it would starve.
             int adults = LoadedGroupMembers.query(level(), group.id, new AABB(group.center).inflate(64),
                     peer -> peer.isAlive() && peer.family().adult()).size();
             boolean kept = SettlementComposition.canKeepPitSlave(adults);

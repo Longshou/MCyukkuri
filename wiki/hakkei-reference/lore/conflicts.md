@@ -55,7 +55,7 @@
 | 摄入与馅料转化 | 几乎什么都能吃并变成该种馅料，包括垃圾、排泄物与泥土，放射性废弃物则可能致死（[F03](https://yukkuri.fandom.com/wiki/Food_and_Diet)、[F35](https://yukkuri.fandom.com/wiki/Yukkuri)）；另有写人类食物对油库里致死的单篇（[F251](https://yukkuri.fandom.com/wiki/Ten_yukkuris)） | 只结算真实食物项与营养，没有垃圾、泥土或放射性废弃物的转化取食 |
 | 味觉与食物接受 | 甜食普遍最爱，也有种族口味例外；部分作品中的带胴体蕾米莉亚只要甜食、其余食物丢掉（[F03](https://yukkuri.fandom.com/wiki/Food_and_Diet)、[F26](https://yukkuri.fandom.com/wiki/Injuries)、[F153](https://yukkuri.fandom.com/wiki/Yukkuri_Remilia)）；家油几乎什么都吃（[F63](https://yukkuri.fandom.com/wiki/House_yu)，细则见下表“家油的害虫生态”） | 按苦、辣、有毒、腐臭结算，甜食降低一次不安；不按成长经历改变可食范围，也不设逐种最爱或口味豁免；家油只吃真实食物与屋内食屑 |
 | 捕食与同类相食 | 蕾米莉亚、芙兰主动捕食，其他种类也普遍觉得同类好吃，失饰者或遗体常被吃（[F03](https://yukkuri.fandom.com/wiki/Food_and_Diet)、[F26](https://yukkuri.fandom.com/wiki/Injuries)） | 只有蕾米莉亚与芙兰主动捕猎（[捕食种](../../../docs/features/species-and-body.md#捕食种)）；普通自由成体只在缺食且营养极低时考虑尸体，同类相食是族规重罪，亲属可护尸 |
-| 排泄物食用 | 粪便是无毒但缺乏营养的过期馅，可被误食或在受压时吃下（[F32](https://yukkuri.fandom.com/wiki/Poo_poo)） | 嗯嗯奴隶可吃真实排泄物，每份 +20 营养并降低卫生，其余个体不按一般食物取食 |
+| 排泄物食用 | 粪便是无毒但缺乏营养的过期馅，可被误食或在受压时吃下（[F32](https://yukkuri.fandom.com/wiki/Poo_poo)） | 嗯嗯奴隶可吃真实排泄物，每份 +40 营养并降低卫生，其余个体不按一般食物取食 |
 | 觅食、财产与储粮 | hunt hunt 兼含捕、种、捡、偷，垃圾与作物被视为自然生长；冬眠和雨季前集中搬运（[F08](https://yukkuri.fandom.com/wiki/Hunt_hunt)、[F35](https://yukkuri.fandom.com/wiki/Yukkuri)） | “狩猎”是采草，住所与公仓都是真实库存；没有年度集中狩猎、偷农地或以乞讨表演换钱的规则 |
 | 宝物与玩具 | 宝物多少决定“轻松”与地位，爱丽丝型以制作像样玩具证明成年（[F11](https://yukkuri.fandom.com/wiki/Mister_Treasure)） | 成体可收藏真实小物，幼体可玩毛线球；不以所有物衡量处境，也没有玩具制作成年资格或血统能力 |
 | 街沟身份 | 街沟油库里被归作一类贫民生态，另与假章、偷章和社区服务徽章绑在一起求生（[F04](https://yukkuri.fandom.com/wiki/Gutter_Trash_Yukkuris)） | 流浪、聚落、有主与卫生分别记录，不合成新品种（[油库里的身份](../../../docs/features/identity.md#油库里的身份)）；徽章伪造与特殊章的取舍见下条“徽章制度” |

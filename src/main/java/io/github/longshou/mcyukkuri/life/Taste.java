@@ -22,8 +22,7 @@ public final class Taste {
     /**
      * How choosey this body is right now: 舌肥 shifted by the values that really change the answer.
      * A proud body is harder to please (+0.4 per point of self-esteem above 50), a familiar feeder softens it
-     * (up to -12 at closeness 25) and a disliked one hardens it (up to +10 at -20). Slaves and predators never refuse at all;
-     * that gate stays in LifeMeal.verdict, so this read adds no slave or dirt term of its own.
+     * (up to -12 at closeness 25) and a disliked one hardens it (up to +10 at -20). A 嗯嗯奴隶 takes taste 0 in LifeMeal.tasteFor (identity correction); predators never refuse at all (LifeMeal.verdict).
      */
     public static int effective(int pickiness, double esteem, int closeness) {
         double value = pickiness + (esteem - 50) * .4 - 12 * ramp(closeness, 0, 25) + 10 * ramp(-closeness, 0, 20);

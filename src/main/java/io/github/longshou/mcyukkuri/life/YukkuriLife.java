@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 
 import io.github.longshou.mcyukkuri.settlement.GroupPits;
+import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.GarbageSearch;
 import io.github.longshou.mcyukkuri.settlement.Grazing;
@@ -1496,7 +1497,9 @@ public final class YukkuriLife {
             double distance = Math.sqrt(here.distSqr(destination));
             double impatience = .40 + .25 * SocialDisposition.ramp(distance, 1, 8)
                     + .20 * SocialDisposition.ramp(pressure, 70, 100);
-            double restraint = .30 + .55 * SocialDisposition.ramp(personality.selfControl(), 35, 70)
+            // A colony that keeps a pit slave prefers the pit: the self-control that holds back soiling the ground is asked 20 points less.
+            int shift = SettlementData.get((ServerLevel)level()).hasSlave(entity.settlement().group(), entity.getUUID()) ? 20 : 0;
+            double restraint = .30 + .55 * SocialDisposition.ramp(personality.selfControl(), 35 - shift, 70 - shift)
                     + .45 * SocialDisposition.ramp(entity.skills().grade(Ability.TOILET), 0, 3);
             if (impatience > restraint) {
                 targetBlock = here;
