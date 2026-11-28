@@ -150,9 +150,9 @@ public final class Conscience {
             });
         }
         int delay = ANSWER_DEBOUNCE + 10;
-        for (var witness : Senses.witnesses((ServerLevel) owner.level(), owner.getEyePosition(), null, Cue.RULE_CHANGE)) {
+        for (var witness : Senses.witnesses((ServerLevel) owner.level(), owner.getEyePosition(), null, Cue.RULE_CHANGE, pet)) {
             var peer = witness.body();
-            if (peer == pet || !peer.pet().owned(owner)) continue;
+            if (!peer.pet().owned(owner)) continue;
             GameplayLog.event(peer, "rules", "change witnessed target={} rule={} on={} via={}", pet.getUUID(), rule.key(), on, witness.via());
             int wait = delay;
             PetScenes.later(peer, wait, () -> {
@@ -420,9 +420,9 @@ public final class Conscience {
         int delay = 12;
         String eventName = punished ? (blow ? "punished_blow" : "punished_scold") : "caught";
         String cooldownKey = punished ? "rule_deter_punish" : "rule_deter_caught";
-        for (var witness : Senses.witnesses(level, pet.getEyePosition(), null, Cue.RULE_CHANGE)) {
+        for (var witness : Senses.witnesses(level, pet.getEyePosition(), null, Cue.RULE_CHANGE, pet)) {
             var peer = witness.body();
-            if (peer == pet || !peer.isAlive() || peer.body().dying() || !peer.pet().isPet() || !peer.pet().ownedBy(owner.getUUID())) continue;
+            if (!peer.pet().isPet() || !peer.pet().ownedBy(owner.getUUID())) continue;
             if (peer.pet().conscience().taking(owner)) continue;
             if (punished && ProtectivePuff.parentOf(pet, peer)) continue;
             if (!PetScenes.ready(peer, cooldownKey, 200)) continue;

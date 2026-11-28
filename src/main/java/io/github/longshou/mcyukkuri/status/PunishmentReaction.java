@@ -4,7 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
-import io.github.longshou.mcyukkuri.life.GlassSight;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -46,7 +46,7 @@ public final class PunishmentReaction {
     public static boolean isHuman(Entity actor) { return actor instanceof Player || actor instanceof HumanNpc; }
 
     public static boolean sees(YukkuriEntity witness, YukkuriEntity target, LivingEntity punisher) {
-        return GlassSight.sees(witness, target) && GlassSight.sees(witness, punisher);
+        return Senses.sees(witness, target) && Senses.sees(witness, punisher);
     }
 
     static boolean decidesAsPlantParent(YukkuriEntity parent, YukkuriEntity child, LivingEntity actor) {
@@ -54,10 +54,7 @@ public final class PunishmentReaction {
     }
 
     static boolean perceives(YukkuriEntity observer, YukkuriEntity target, LivingEntity punisher) {
-        int range = LearnedFear.WITNESS_RANGE;
-        return observer != target && observer != punisher && observer.isAlive() && !observer.body().dying()
-                && !observer.life().isSleeping() && !observer.grieving() && observer.distanceToSqr(target) <= range * range
-                && sees(observer, target, punisher);
+        return observer != target && observer != punisher && !observer.grieving() && sees(observer, target, punisher);
     }
 
     public static void human(YukkuriEntity target, LivingEntity punisher, String incident) {
@@ -136,7 +133,7 @@ public final class PunishmentReaction {
         if (endure > best) { best = endure; response = Response.ENDURE; }
         double plead = (.43 * wary + .37 * unease + .20 * (1 - bold)) * (1 - .62 * control)
                 * (1 - .35 * esteem) * (.9 + .25 * (1 - sound));
-        if (plead > best && GlassSight.sees(target, punisher)) { best = plead; response = Response.PLEAD; }
+        if (plead > best && Senses.sees(target, punisher)) { best = plead; response = Response.PLEAD; }
         double escape = (.52 * wary + .28 * unease + .20 * energy) * (.55 + .45 * sound);
         if (exit && escape > best) response = Response.ESCAPE;
 
@@ -183,7 +180,7 @@ public final class PunishmentReaction {
             boolean kin = observer.life().canRecognize(target) && Bonds.careOrMate(observer, target);
             var reaction = nerves > composure ? Response.SHRINK : Response.FREEZE;
             if (kin && attachment > Math.max(nerves, .45)) {
-                reaction = parent && GlassSight.sees(target, observer)
+                reaction = parent && Senses.sees(target, observer)
                         && nerves < .4 ? Response.PROTECT : Response.TURN_TO_KIN;
             }
             if (parent && humanInjury && ProtectivePuff.humanWitness(observer, target, punisher)) reaction = Response.PROTECT;

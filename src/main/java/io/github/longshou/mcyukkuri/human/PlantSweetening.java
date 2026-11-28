@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.item.CarrierContents;
 import io.github.longshou.mcyukkuri.item.OperationToolItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem.Tool;
 import io.github.longshou.mcyukkuri.life.GlassSight;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.Naming;
 import io.github.longshou.mcyukkuri.motor.Motor;
@@ -450,10 +451,9 @@ final class PlantSweetening extends Goal {
         var stock = staff.level().getEntitiesOfClass(YukkuriEntity.class, AABB.of(bounds),
                 body -> owns(body) && bounds.isInside(body.blockPosition()) && !body.body().dying());
         for (var parent : stock) {
-            if (approach.witnesses().contains(parent.getUUID()) || parent.inert() || parent.life().isSleeping()
-                    || parent.distanceToSqr(staff) > 36 || !GlassSight.sees(parent, staff)) continue;
+            if (approach.witnesses().contains(parent.getUUID()) || parent.inert() || !Senses.sees(parent, staff)) continue;
             stock.stream().filter(child -> !child.family().adult() && ProtectivePuff.parentOf(child, parent)
-                            && GlassSight.sees(parent, child))
+                            && Senses.sees(parent, child))
                     .min(Comparator.comparingDouble(parent::distanceToSqr)).ifPresent(child -> {
                         approach.witnesses().add(parent.getUUID());
                         var response = parent.kinProtection().approaching(child, staff);

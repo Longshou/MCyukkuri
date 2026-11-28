@@ -21,6 +21,8 @@ import io.github.longshou.mcyukkuri.motor.geom.OutingPace;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.shop.ShopStaff;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.rules.ParkSeats;
 import io.github.longshou.mcyukkuri.pet.rules.YardArrival;
@@ -96,6 +98,8 @@ final class HumanStreet {
     private static final String FED_AFTER = "ResidentWildFeedAfter";
     private static final String KICK_DAY = "StreetKickDay";
     private static final double CONTACT_SQ = 4, CLOSE_SQ = 1.44, PARTED_SQ = 9;
+    /** How near a seen point must lie to a witnessed fixture: a whole cell (a bowl or a crop), or only the rim touched at a crate tug. */
+    private static final double CELL = 1, RIM = .2;
     private final HumanNpc npc;
     private final Map<UUID, Warning> warnings = new HashMap<>();
     private final Map<UUID, Long> scolded = new HashMap<>();
@@ -287,10 +291,9 @@ final class HumanStreet {
     }
 
     static void witnessedCropTheft(YukkuriEntity y, BlockPos crop) {
-        var witness = y.level().getEntitiesOfClass(HumanNpc.class, y.getBoundingBox().inflate(12, 12, 12), npc ->
+        var witness = y.level().getEntitiesOfClass(HumanNpc.class, y.getBoundingBox().inflate(Sight.HUMAN_RANGE), npc ->
                 npc.streetActive() && !npc.level().isRaining() && npc.street.observable() && !npc.walking()
-                        && npc.distanceToSqr(y) <= 144 && npc.isWithinRestriction(crop)
-                        && npc.hasLineOfSight(y) && npc.street.seesSite(crop))
+                        && npc.isWithinRestriction(crop) && Senses.sees(npc, y) && Senses.sees(npc, crop.getCenter(), crop, CELL))
                 .stream().min(Comparator.comparingDouble(y::distanceToSqr)).orElse(null);
         if (witness == null) return;
         witness.street.expulsionCue(y, crop, "crop");
@@ -346,28 +349,12 @@ final class HumanStreet {
 
     void stopCropShoo() { cropShoo = null; cropShooPath = null; }
 
-    private boolean seesSite(BlockPos site) {
-        return seesSite(npc, site);
-    }
-
-    static boolean seesSite(LivingEntity observer, BlockPos site) {
-        return seesSite(observer, site, site.getCenter());
-    }
-
-    /** The same, aimed at a point of the site: goods lie on a crate's top, so a low body at the foot of the counter still sees them. */
-    static boolean seesSite(LivingEntity observer, BlockPos site, Vec3 point) {
-        var sight = observer.level().clip(new ClipContext(observer.getEyePosition(), point,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, observer));
-        return sight.getType() == HitResult.Type.MISS || sight.getBlockPos().equals(site);
-    }
-
     static HumanNpc witnessedStallTake(YukkuriEntity y, BlockPos crate, Vec3 contact) {
         if (y.level().isRaining() || !StallTheft.maySteal(y)
                 || !(y.level().getBlockEntity(crate) instanceof ProduceCrateBlockEntity)) return null;
-        var witness = y.level().getEntitiesOfClass(HumanNpc.class, y.getBoundingBox().inflate(12),
+        var witness = y.level().getEntitiesOfClass(HumanNpc.class, y.getBoundingBox().inflate(Sight.HUMAN_RANGE),
                 npc -> npc.streetActive() && !npc.resting() && !npc.walking() && npc.street.observable()
-                        && npc.distanceToSqr(y) <= 144 && npc.isWithinRestriction(crate)
-                        && aheadOf(npc, y) && npc.street.seesStallContact(crate, contact))
+                        && npc.isWithinRestriction(crate) && Senses.sees(npc, contact, crate, RIM))
                 .stream().min(Comparator.comparingDouble(y::distanceToSqr)).orElse(null);
         if (witness == null) return null;
         witness.street.expulsionCue(y, crate, "warning");
@@ -381,11 +368,11 @@ final class HumanStreet {
         var shop = ShopRegistry.get(level).shopAt(level, bowl.getCenter());
         var owner = Custody.view(eater).owner();
         if (shop != null && (shop.id.equals(owner) || shop.staff(owner))) return;
-        var witness = level.getEntitiesOfClass(HumanNpc.class, eater.getBoundingBox().inflate(12), npc ->
-                !npc.inert() && npc.isAlive() && !npc.walking() && npc.distanceToSqr(eater) <= 144
+        var witness = level.getEntitiesOfClass(HumanNpc.class, eater.getBoundingBox().inflate(Sight.HUMAN_RANGE), npc ->
+                !npc.inert() && npc.isAlive() && !npc.walking()
                         && !npc.getUUID().equals(owner)
                         && (npc.ownsYardBowl(bowl) || shop != null && shop.staff(npc.getUUID()))
-                        && npc.hasLineOfSight(eater) && npc.street.seesSite(bowl))
+                        && Senses.sees(npc, eater) && Senses.sees(npc, bowl.getCenter(), bowl, CELL))
                 .stream().min(Comparator.comparingDouble(eater::distanceToSqr)).orElse(null);
         if (witness == null) return;
         witness.street.expulsionCue(eater, bowl, "warning");
@@ -400,17 +387,9 @@ final class HumanStreet {
         Expulsion.driveOff(thief, npc, site);
     }
 
-    private boolean seesStallContact(BlockPos crate, Vec3 contact) {
-        var sight = npc.level().clip(new ClipContext(npc.getEyePosition(), contact, ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, npc));
-        // The authored box is open, but its collision shape is a solid cuboid. Only the rim at the tug may touch the ray.
-        return sight.getType() == HitResult.Type.MISS
-                || sight.getBlockPos().equals(crate) && sight.getLocation().distanceToSqr(contact) < .04;
-    }
-
     private boolean crowding(YukkuriEntity y) {
         double distance = npc.distanceToSqr(y);
-        return distance <= .85 * .85 || distance <= CLOSE_SQ && aheadOf(npc, y);
+        return distance <= .85 * .85 || distance <= CLOSE_SQ && Senses.sees(npc, y);
     }
 
     void begin(YukkuriEntity y) {
@@ -483,7 +462,7 @@ final class HumanStreet {
         if (beatUntil != 0) {
             if (chasing) return chaseContinues(y);
             if (!warning.seen && now() < beatUntil && npc.distanceToSqr(y) <= CONTACT_SQ
-                    && y.hasLineOfSight(npc) && aheadOf(y, npc)) {
+                    && Senses.sees(y, npc)) {
                 warning.seen = true;
                 var contact = SocialDisposition.contact(y, npc);
                 double confidence = SocialDisposition.confidence(contact.esteem());
@@ -539,7 +518,7 @@ final class HumanStreet {
 
     private boolean chaseContinues(YukkuriEntity y) {
         return HumanWorld.CRUELTY.get() && now() < beatUntil && !npc.getNavigation().isDone() && !npc.horizontalCollision
-                && npc.distanceToSqr(y) <= CONTACT_SQ && aheadOf(npc, y) && dryStreet(y, y.position(), away(y))
+                && npc.distanceToSqr(y) <= CONTACT_SQ && Senses.sees(npc, y) && dryStreet(y, y.position(), away(y))
                 && dryStreet(y, chaseStand, away(y))
                 && !interrupted(y, warnings.get(y.getUUID()));
     }
@@ -547,8 +526,8 @@ final class HumanStreet {
     private boolean interrupted(YukkuriEntity y, Warning warning) {
         var by = npc.level().getEntitiesOfClass(HumanNpc.class, npc.getBoundingBox().inflate(6, 2, 6),
                 resident -> resident != npc && resident.streetActive() && resident.attitude() == HumanNpc.Attitude.CARING
-                        && resident.distanceToSqr(npc) <= 36 && resident.hasLineOfSight(npc)
-                        && resident.hasLineOfSight(y) && npc.hasLineOfSight(resident)).stream().findFirst().orElse(null);
+                        && resident.distanceToSqr(npc) <= 36 && Senses.sees(resident, npc)
+                        && Senses.sees(resident, y) && Senses.sees(npc, resident)).stream().findFirst().orElse(null);
         if (by == null) return false;
         warning.blockedUntil = now() + DAY;
         if (!chasing) actions++;
@@ -597,7 +576,7 @@ final class HumanStreet {
         if (now() >= nextDirtLook && npc.streetActive() && observable()) {
             nextDirtLook = now() + 60;
             var dirty = nearest(4, y -> y.status().identity() == Identity.STRAY && y.status().marks().dirt() >= 2
-                    && y.isAlive() && aheadOf(npc, y) && npc.hasLineOfSight(y)
+                    && y.isAlive() && Senses.sees(npc, y)
                     && SocialDisposition.dirtAversion(y, y.life().personality().relation(npc.getUUID()))
                     >= (npc.attitude() == HumanNpc.Attitude.CARING ? 1 : .5));
             if (dirty != null) {
@@ -668,9 +647,9 @@ final class HumanStreet {
 
     boolean threatTo(YukkuriEntity witness) {
         return activeTarget != null && beatUntil > now() && witness.distanceToSqr(npc) <= 64 && !witness.isLeashed()
-                && witness.hasLineOfSight(npc) && (witness == activeTarget
+                && Senses.sees(witness, npc) && (witness == activeTarget
                 ? chasing || beatUntil - now() <= 10 && warnings.get(activeTarget.getUUID()).seen
-                : !witness.status().identity().companion() && witness.hasLineOfSight(activeTarget))
+                : !witness.status().identity().companion() && Senses.sees(witness, activeTarget))
                 && canTarget(activeTarget);
     }
 
@@ -678,7 +657,7 @@ final class HumanStreet {
         long now = y.level().getGameTime();
         var witness = y.level().getEntitiesOfClass(HumanNpc.class, y.getBoundingBox().inflate(8, 3, 8),
                 resident -> resident.streetActive() && resident.attitude() == HumanNpc.Attitude.CARING
-                        && resident.hasLineOfSight(y) && resident.hasLineOfSight(player))
+                        && Senses.sees(resident, y) && Senses.sees(resident, player))
                 .stream().min(Comparator.comparingDouble(y::distanceToSqr)).orElse(null);
         if (witness == null || now < witness.streetFrownAfter()) return;
         witness.streetFrown(now + ROUTE_TICKS);
@@ -718,11 +697,6 @@ final class HumanStreet {
         level.playSound(null, actor.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, .85f, 1);
         Staging.card(level, actor.position().add(0, actor.getBbHeight() + .35, 0),
                 Component.translatable("human.mcyukkuri.street." + line), 40, 1);
-    }
-
-    private static boolean aheadOf(Entity viewer, Entity target) {
-        Vec3 to = target.position().subtract(viewer.position()).multiply(1, 0, 1).normalize();
-        return Vec3.directionFromRotation(0, viewer.getYHeadRot()).dot(to) > .5;
     }
 
     /** Selects ordinary reachable street stands; a blocked leg tries the other side, then heads home. */

@@ -75,6 +75,13 @@ public final class GlassSight {
         return past.getType() == HitResult.Type.MISS || accept.test(past.getBlockPos());
     }
 
+    /** As {@link #clearTo(LivingEntity, Vec3, BlockPos)}, but a ray that ends on {@code site} counts only within {@code slack} blocks of {@code end}
+     *  (a solid box seen at the rim where it is touched, not through its body). */
+    public static boolean clearTo(LivingEntity observer, Vec3 end, BlockPos site, double slack) {
+        var hit = observer.level().clip(new ClipContext(observer.getEyePosition(), end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, observer));
+        return hit.getType() == HitResult.Type.MISS || site.equals(hit.getBlockPos()) && hit.getLocation().distanceToSqr(end) < slack * slack;
+    }
+
     /** The nearest supported floor point on the body's side of {@code glass}, reachable by the body, from which {@code other}
      *  is still seen through that same glass cell; null when there is none. */
     public static Vec3 stand(YukkuriEntity body, Entity other, BlockPos glass) {

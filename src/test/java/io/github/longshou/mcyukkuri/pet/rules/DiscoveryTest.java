@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.pet.rules;
 
 import static org.junit.jupiter.api.Assertions.*;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.pet.rules.Observation.Kind;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -11,10 +12,10 @@ class DiscoveryTest {
     private final Observation.Sign sign = new Observation.Sign(brood, 1, 7, false, Kind.YOUNG);
 
     @Test void theJudgeMustBeAwakeNearbyAndFacingTheSubject() {
-        assertTrue(Observation.inView(true, 256, 1));
-        assertFalse(Observation.inView(false, 4, 1));
-        assertFalse(Observation.inView(true, 257, 1));
-        assertFalse(Observation.inView(true, 4, -1));
+        assertTrue(Sight.humanInView(true, 256, 1));
+        assertFalse(Sight.humanInView(false, 4, 1));
+        assertFalse(Sight.humanInView(true, 257, 1));
+        assertFalse(Sight.humanInView(true, 4, -1));
     }
 
     @Test void onlyAnOngoingAttachedPregnancyCanExplainWhatTheJudgeSees() {

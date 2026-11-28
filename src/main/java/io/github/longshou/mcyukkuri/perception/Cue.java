@@ -10,6 +10,10 @@ public enum Cue {
     DEPARTURE_CRY(12, null, false), PICKUP_ITEM(5, null, false), INSULT(20, null, true),
     /** The owner states or changes a house rule aloud. */
     RULE_CHANGE(10, null, false),
+    /** A dying body's last words to its kin. */
+    DYING_CRY(10, null, false),
+    /** A thief eating from a den's food pile: the pile's own residents wake to it. */
+    DEN_RAID(10, null, true),
     THUNDER(96, null, true);
 
     public enum Need { WATER, FOOD, PLAY }

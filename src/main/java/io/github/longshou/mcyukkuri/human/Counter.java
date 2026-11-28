@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.human;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,7 +75,7 @@ record Counter(BlockPos middle, Direction front) {
 
     boolean hasFood(YukkuriEntity stray) {
         for (var crate : run(stray.level(), null)) {
-            if (crate.hasCounterFood(stray.life()::seeksFood) && HumanStreet.seesSite(stray, crate.getBlockPos(), crate.getBlockPos().getCenter().add(0, .4, 0))) return true;
+            if (crate.hasCounterFood(stray.life()::seeksFood) && Senses.sees(stray, crate.getBlockPos().getCenter().add(0, .4, 0), crate.getBlockPos(), null)) return true;
         }
         return false;
     }

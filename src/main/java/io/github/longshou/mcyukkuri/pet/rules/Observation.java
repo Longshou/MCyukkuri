@@ -18,9 +18,6 @@ final class Observation {
         return history.size() >= 40;
     }
     void expire(long now) { ticks.values().removeIf(history -> now - history.getLast() >= 200); }
-    static boolean inView(boolean awake, double distanceSquared, double facingDot) {
-        return awake && distanceSquared <= 256 && facingDot > .5;
-    }
     static boolean pregnancy(UUID brood, UUID attached, boolean ongoing, boolean showing) {
         return brood.equals(attached) && ongoing && showing;
     }

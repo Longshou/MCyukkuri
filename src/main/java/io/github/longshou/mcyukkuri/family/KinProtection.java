@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.GlassPress;
 import io.github.longshou.mcyukkuri.motor.action.Push;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -88,7 +89,7 @@ public final class KinProtection extends Goal implements MotorOwner {
         var actor = response.actor();
         return actor.isAlive() && child.isAlive() && child.level() == parent.level() && actor.level() == parent.level()
                 && actor.distanceToSqr(child) <= 64
-                && Custody.samePlantStock(parent, child) && ProtectivePuff.parentOf(child, parent) && GlassSight.sees(parent, child);
+                && Custody.samePlantStock(parent, child) && ProtectivePuff.parentOf(child, parent) && Senses.sees(parent, child);
     }
 
     @Override public String ownerId() { return Behaviors.PROTECT_APPROACH; }

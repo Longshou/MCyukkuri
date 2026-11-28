@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
@@ -28,9 +29,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
 /** A street meal sought at an open crate, with the pull owned by the normal body driver. */
@@ -78,9 +76,7 @@ public final class StallTheft implements MotorOwner {
             var front = level().getBlockState(pos).getValue(ProduceCrateBlock.FACING);
             var candidate = BlockPull.stand(body, pos, EnumSet.complementOf(EnumSet.of(front)));
             if (candidate == null) continue;
-            var sight = level().clip(new ClipContext(body.getEyePosition(), candidate.contact(),
-                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
-            if (sight.getType() != HitResult.Type.MISS && !pos.equals(sight.getBlockPos())) continue;
+            if (!Senses.sees(body, candidate.contact(), pos, null)) continue;
             stand = candidate;
             best = distance;
         }
@@ -164,15 +160,12 @@ public final class StallTheft implements MotorOwner {
         return level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(SEARCH),
                 p -> (p instanceof HumanNpc resident && resident.job() == HumanNpc.Job.RESIDENT && !resident.resting()
                         || p instanceof Player player && !player.isSpectator())
-                        && body.distanceToSqr(p) <= SEARCH * SEARCH && body.hasLineOfSight(p))
+                        && Senses.sees(body, p))
                 .stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
     }
 
     private boolean watching(LivingEntity person) {
-        return person.isAlive() && person.distanceToSqr(body) <= SEARCH * SEARCH
-                && Vec3.directionFromRotation(0, person.getYHeadRot())
-                    .dot(body.position().subtract(person.position()).multiply(1, 0, 1).normalize()) > .5
-                && person.hasLineOfSight(body);
+        return Senses.sees(person, body);
     }
 
     private boolean tooRisky(LivingEntity person) {

@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.perception;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.play.PlayWant;
@@ -11,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
@@ -86,6 +88,27 @@ public final class Senses {
                 Sight.coneCos(personality.boldness(), body.isPanicking()));
     }
 
+    // people
+
+    /** A yukkuri (or any entity) seen now by a player or human NPC: awake, within {@link Sight#HUMAN_RANGE}, ahead of the head, in line of sight (one glass layer). */
+    public static boolean sees(LivingEntity person, Entity target) {
+        var facing = person instanceof Player ? person.getViewVector(1) : Vec3.directionFromRotation(person.getXRot(), person.getYHeadRot());
+        return person.level() == target.level() && target.isAlive() && !target.isInvisible() && !person.isSpectator()
+                && personInView(person, person.distanceToSqr(target), facing.dot(target.getEyePosition().subtract(person.getEyePosition()).normalize()))
+                && GlassSight.sees(person, target);
+    }
+
+    /** A point on a solid fixture seen now by a person; a ray ending on {@code site} counts only within {@code slack} of the point. */
+    public static boolean sees(LivingEntity person, Vec3 point, BlockPos site, double slack) {
+        var facing = person instanceof Player ? person.getViewVector(1) : Vec3.directionFromRotation(person.getXRot(), person.getYHeadRot());
+        return personInView(person, person.distanceToSqr(point), facing.dot(point.subtract(person.getEyePosition()).normalize()))
+                && GlassSight.clearTo(person, point, site, slack);
+    }
+
+    private static boolean personInView(LivingEntity person, double distanceSq, double facingDot) {
+        return Sight.humanInView(person.isAlive() && !person.isSleeping() && !(person instanceof HumanNpc npc && npc.resting()), distanceSq, facingDot);
+    }
+
     // sound
 
     /** How this body perceived a sound made at a fixture; null when it neither saw nor heard it. */
@@ -109,13 +132,18 @@ public final class Senses {
 
     /** Every body that saw or heard the cue, each with how. One call at the moment of the event. */
     public static List<Witness> witnesses(ServerLevel level, BlockPos source, Cue cue) {
-        return witnesses(level, Vec3.atCenterOf(source), source, cue);
+        return witnesses(level, Vec3.atCenterOf(source), source, cue, null);
     }
 
     public static List<Witness> witnesses(ServerLevel level, Vec3 at, BlockPos accept, Cue cue) {
+        return witnesses(level, at, accept, cue, null);
+    }
+
+    /** As above, never counting {@code initiator} (the body that made the event, which does not witness itself); null for none. */
+    public static List<Witness> witnesses(ServerLevel level, Vec3 at, BlockPos accept, Cue cue, YukkuriEntity initiator) {
         double reach = Math.max(SEARCH, Hearing.radius(cue.loudness, 0, cue.need != null, false, false, 0));
         var found = new ArrayList<Witness>();
-        for (var body : level.getEntitiesOfClass(YukkuriEntity.class, new AABB(at, at).inflate(reach))) {
+        for (var body : level.getEntitiesOfClass(YukkuriEntity.class, new AABB(at, at).inflate(reach), y -> y != initiator)) {
             var via = perceives(body, at, accept, cue);
             if (via != null) found.add(new Witness(body, via));
         }

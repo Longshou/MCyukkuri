@@ -6,15 +6,14 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -91,9 +90,7 @@ final class DenRaid {
     }
 
     private boolean sees(ShelterBlockEntity shelter) {
-        var hit = level().clip(new ClipContext(body.getEyePosition(), Vec3.atCenterOf(shelter.entrance()),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
-        return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(shelter.entrance()) || hit.getBlockPos().equals(shelter.getBlockPos());
+        return Senses.sees(body, Vec3.atCenterOf(shelter.entrance()), p -> p.equals(shelter.entrance()) || p.equals(shelter.getBlockPos()), null);
     }
 
     boolean tick() {
@@ -127,17 +124,19 @@ final class DenRaid {
         return true;
     }
 
-    /** The residents who see it: the ones who stand up fume and the rest are shaken; the nearest who sees the thief drives it off. */
+    /** The residents who see or hear it: the ones who stand up fume and the rest are shaken; the nearest who sees the thief drives it off. */
     private void react(ShelterBlockEntity shelter) {
         YukkuriEntity witness = null;
-        for (UUID id : shelter.residentIds()) {
-            if (!(level().getEntity(id) instanceof YukkuriEntity resident) || !resident.isAlive() || resident.distanceToSqr(body) > 100) continue;
+        var residents = shelter.residentIds();
+        for (var heard : Senses.witnesses(level(), body.getEyePosition(), null, Cue.DEN_RAID, body)) {
+            var resident = heard.body();
+            if (!residents.contains(resident.getUUID())) continue;
             boolean fights = resident.getRandom().nextFloat() < resident.life().personality().helpProbability(true, false);
             if (!fights) resident.mind().felt(EmotionEvent.FRIGHTENED);
             resident.showReaction(fights ? "angry" : "teary", fights ? "mine" : "afraid", FaceTier.Tier.MEDIUM);
             resident.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, body.getUUID(), resident.blockPosition());
             YukkuriWorldData.get(level()).relate(resident.getUUID(), body.getUUID(), -3);
-            if (!resident.inert() && !resident.life().isSleeping() && resident.hasLineOfSight(body)
+            if (heard.via() == Senses.Via.SAW && !resident.inert()
                     && (witness == null || resident.distanceToSqr(body) < witness.distanceToSqr(body))) witness = resident;
         }
         if (witness != null) Expulsion.driveOff(body, witness, den);

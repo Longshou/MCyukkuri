@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -65,9 +67,8 @@ public final class GriefLife {
     /** BodyLife.DYING_LISTENERS: called once when a body starts dying. */
     public static void dying(YukkuriEntity dying, String cause, int ticks) {
         if (!(dying.level() instanceof ServerLevel level)) return;
-        var kin = level.getEntitiesOfClass(YukkuriEntity.class, dying.getBoundingBox().inflate(10, 3, 10),
-                other -> other != dying && other.isAlive() && !other.body().dying() && !other.life().isSleeping() && kinOf(level, dying, other) && other.hasLineOfSight(dying))
-                .stream().sorted(Comparator.comparingDouble(dying::distanceToSqr)).toList();
+        var kin = Senses.witnesses(level, dying.getEyePosition(), null, Cue.DYING_CRY, dying).stream().map(Senses.Witness::body)
+                .filter(other -> kinOf(level, dying, other)).sorted(Comparator.comparingDouble(dying::distanceToSqr)).toList();
         if ("offering".equals(cause) || dying.offering().dedicate()) {
             // "Please eat me": the offering line replaces the ordinary last words; the other kin still grieve.
             dying.showReaction("teary", "offer_give", FaceTier.Tier.ofTicks(ticks));
@@ -119,11 +120,11 @@ public final class GriefLife {
             return;
         }
         var predators = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(14, 4, 14), p -> p.profile().dangerToYukkuri()
-                && p.predator().active() && entity.hasLineOfSight(p));
+                && p.predator().active() && Senses.sees(entity, p));
         Set<Danger> present = new HashSet<>();
         for (var predator : predators) {
             var prey = predator.predator().prey();
-            if (prey != null && prey != entity && isMyChild(prey) && entity.life().canRecognize(prey) && entity.hasLineOfSight(prey))
+            if (prey != null && prey != entity && isMyChild(prey) && entity.life().canRecognize(prey) && Senses.sees(entity, prey))
                 present.add(new Danger(predator.getUUID(), prey.getUUID()));
         }
         decidedDangers.retainAll(present);
@@ -205,7 +206,7 @@ public final class GriefLife {
                 return;
             }
             // Ground distance: a hunter stooping at the child is 4-5 blocks above the defender, and the puff must still reach it.
-            if (entity.position().subtract(challenger.position()).horizontalDistanceSqr() > 36 || !entity.hasLineOfSight(challenger)) {
+            if (entity.position().subtract(challenger.position()).horizontalDistanceSqr() > 36 || !Senses.sees(entity, challenger)) {
                 tauntTicks = 0;
                 if(protectTicks % 10 == 1) entity.getNavigation().moveTo(challenger,1.15);
                 return;

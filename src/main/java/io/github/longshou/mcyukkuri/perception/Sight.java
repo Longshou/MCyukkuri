@@ -27,6 +27,14 @@ public final class Sight {
         return Math.cos(Math.toRadians(half * (panicking ? PANIC_CONE : 1)));
     }
 
+    /** How far a person (a player or a human NPC) sees a yukkuri, and the cosine of its half angle: sixty degrees about the head. */
+    public static final double HUMAN_RANGE = 16, HUMAN_FACING = .5;
+
+    /** A person's sight: awake, within {@link #HUMAN_RANGE} and ahead of the head. */
+    public static boolean humanInView(boolean awake, double distanceSq, double facingDot) {
+        return awake && distanceSq <= HUMAN_RANGE * HUMAN_RANGE && facingDot > HUMAN_FACING;
+    }
+
     /** Awake, within range and inside the view cone, or very near. The one sight rule: events and still things alike. */
     public static boolean inView(boolean awake, double distanceSq, double facingDot, double range, double coneCos) {
         return awake && distanceSq <= range * range && (distanceSq <= NEAR * NEAR || facingDot >= coneCos - EDGE);
