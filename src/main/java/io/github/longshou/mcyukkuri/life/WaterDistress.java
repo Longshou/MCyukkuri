@@ -41,6 +41,8 @@ public final class WaterDistress {
             return wholeFootprintDryAndSupported ? STAND : EDGE;
         }
     }
+    /** A fall in the water that is over within a couple of seconds (a step off a bank edge) leaves no fright; a real struggle starts here. */
+    private static final int SHAKEN_FROM=60;
     private final YukkuriEntity entity;
     private Phase phase=Phase.IDLE;
     private int phaseTicks, immersionTicks, callWait, pendingPlunge, drySupportTicks;
@@ -119,7 +121,7 @@ public final class WaterDistress {
             if(next==Phase.IDLE)tailFlail=false;
             if(next!=Phase.IMPACT&&pendingPlunge==0){impactClip=YukkuriAction.WATER_PLUNGE;impactLogged=false;}
             if(before==Phase.RECOVER&&next==Phase.IDLE)closedTick=entity.level().getGameTime();
-            if(next==Phase.RECOVER&&!entity.profile().aquatic()&&(startled||before==Phase.EXHAUSTED))shaken(before);
+            if(next==Phase.RECOVER&&!entity.profile().aquatic()&&(startled&&immersionTicks>=SHAKEN_FROM||before==Phase.EXHAUSTED))shaken(before);
             GameplayLog.limited(entity, "water", "phase." + next, 200,
                     "phase={} -> {} previousTicks={} immersion={} energy={} air={} sheltered={}", () -> new Object[]{
                         before, next, elapsed, immersionTicks, entity.life().energy(), entity.getAirSupply(), Attach.sheltered(entity)});
@@ -130,7 +132,7 @@ public final class WaterDistress {
      * the aftermath). How shaken follows how long it fought and whether it was spent; how long it lasts follows its boldness and self-control.
      */
     private void shaken(Phase before){
-        float fought=Mth.clamp((immersionTicks-100)/500f,0,1);
+        float fought=Mth.clamp((immersionTicks-SHAKEN_FROM)/500f,0,1);
         entity.mind().feeling().begin(EmotionCourse.Kind.TERROR,.15f+.3f*fought+(before==Phase.EXHAUSTED?.2f:0),null,entity.blockPosition());
     }
     private void enterWater(){

@@ -316,7 +316,7 @@ public final class EmotionCourse {
         if (kind == null || origin != cause || stage() == Stage.FADING) return false;
         int to = fadingStart();
         GameplayLog.event(entity, "emotion", "course resolved kind={} cause={} stage={} elapsed={}->{}/{}",
-                kind.name().toLowerCase(Locale.ROOT), cause, stage().name().toLowerCase(Locale.ROOT), elapsed, to, length);
+                kind.name().toLowerCase(Locale.ROOT), cause.name().toLowerCase(Locale.ROOT), stage().name().toLowerCase(Locale.ROOT), elapsed, to, length);
         elapsed = to;
         lineClock.stageChanged();
         recallClock.schedule(0);

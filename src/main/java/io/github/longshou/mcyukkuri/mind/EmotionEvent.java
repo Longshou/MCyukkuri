@@ -9,6 +9,8 @@ public enum EmotionEvent {
     ACCESSORY_LOST(15, 600, "lost_accessory", new Course(Kind.GRIEF, .5f)),
     /** Driven off, shunned, turned away on leaving: a lasting hurt, anger or sorrow by temperament (a null kind). */
     SOCIAL_HURT(8, 600, "settlement_hurt", new Course(null, .3f)),
+    /** Turned out of a home or family: the unease of {@link #SOCIAL_HURT} alone; the course starts after it has left ({@code Departure#feltLoss}), never on the turn. */
+    OUSTED(8, 600, "settlement_hurt"),
     /** Kin dying in its sight; only an origin marker of {@link EmotionCourse#dyingKin}, which sets its strength by closeness. */
     KIN_DYING(0, 0, "kin_dying"),
     /** A treasure or keepsake taken from it; only an origin marker of {@link EmotionCourse#robbed}, resolved when the doll is back in its mouth. */

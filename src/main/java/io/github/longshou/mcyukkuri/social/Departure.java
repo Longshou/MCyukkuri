@@ -367,7 +367,7 @@ public final class Departure {
         turnedAt = ticks;
         turnPos = entity.position();
         SurfaceApproach.stopWalking(entity);
-        entity.mind().felt(EmotionEvent.SOCIAL_HURT);
+        entity.mind().felt(EmotionEvent.OUSTED); // its own course begins after it has left (feltLoss)
         String face = switch (answer) {
             case CURSE -> "angry";
             case FAREWELL -> "cry";

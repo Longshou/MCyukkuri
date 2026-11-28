@@ -429,7 +429,11 @@ add('last_words', 'body', '濒死灵梦对家人留遗言', '濒死灵梦对家�
         yk('marisa', 3, 1, 'mate', uuid=_lw['mate'], kin=kin_of(Partner=_lw['dying']), **pair_ready()),
         yk('reimu', -3, 1, 'kid', stage='child', uuid=_lw['kid'], nutrition=95, kin=kin_of(Mother=_lw['dying'], Father=_lw['mate']))],
     late=[Retry(set_status('dying', 'health.core', 'damage'), sel('dying'), tries=1, first=80)],
-    note=NEW, vantage=(0, 10), reads=[('读孩子', f'yukkuri status {sel("kid")}')])
+    note=NEW, vantage=(0, 10), reads=[('读孩子', f'yukkuri status {sel("kid")}')],
+    # The kin grieve while it is still dying (a grief course of half strength, free to walk to it) and the death renews that same course.
+    smoke=dict(ticks=900, expect=[r'\[grief\][^\n]* last words kin=',
+                                  rf'\[emotion\][^\n]*uuid={_uuid_text("last_words", "mate")} [^\n]* course begun kind=grief [^\n]*about=null',
+                                  rf'\[emotion\][^\n]*uuid={_uuid_text("last_words", "mate")} [^\n]* course renewed kind=grief [^\n]*about={_uuid_text("last_words", "dying")}']))
 
 _offering_lines = []
 for _label, _x, _friend, _nutrition, _health in (
