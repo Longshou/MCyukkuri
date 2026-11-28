@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "part=nw,stage=0": {
+      "model": "mcyukkuri:block/press_vat_nw_stage0"
+    },
+    "part=nw,stage=1": {
+      "model": "mcyukkuri:block/press_vat_nw_stage1"
+    },
+    "part=nw,stage=2": {
+      "model": "mcyukkuri:block/press_vat_nw_stage2"
+    },
+    "part=ne,stage=0": {
+      "model": "mcyukkuri:block/press_vat_ne_stage0"
+    },
+    "part=ne,stage=1": {
+      "model": "mcyukkuri:block/press_vat_ne_stage1"
+    },
+    "part=ne,stage=2": {
+      "model": "mcyukkuri:block/press_vat_ne_stage2"
+    },
+    "part=sw,stage=0": {
+      "model": "mcyukkuri:block/press_vat_sw_stage0"
+    },
+    "part=sw,stage=1": {
+      "model": "mcyukkuri:block/press_vat_sw_stage1"
+    },
+    "part=sw,stage=2": {
+      "model": "mcyukkuri:block/press_vat_sw_stage2"
+    },
+    "part=se,stage=0": {
+      "model": "mcyukkuri:block/press_vat_se_stage0"
+    },
+    "part=se,stage=1": {
+      "model": "mcyukkuri:block/press_vat_se_stage1"
+    },
+    "part=se,stage=2": {
+      "model": "mcyukkuri:block/press_vat_se_stage2"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,occupied=false": {
+      "model": "mcyukkuri:block/brood_restraint",
+      "y": 0
+    },
+    "facing=east,occupied=false": {
+      "model": "mcyukkuri:block/brood_restraint",
+      "y": 90
+    },
+    "facing=south,occupied=false": {
+      "model": "mcyukkuri:block/brood_restraint",
+      "y": 180
+    },
+    "facing=west,occupied=false": {
+      "model": "mcyukkuri:block/brood_restraint",
+      "y": 270
+    },
+    "facing=north,occupied=true": {
+      "model": "mcyukkuri:block/brood_restraint_occupied",
+      "y": 0
+    },
+    "facing=east,occupied=true": {
+      "model": "mcyukkuri:block/brood_restraint_occupied",
+      "y": 90
+    },
+    "facing=south,occupied=true": {
+      "model": "mcyukkuri:block/brood_restraint_occupied",
+      "y": 180
+    },
+    "facing=west,occupied=true": {
+      "model": "mcyukkuri:block/brood_restraint_occupied",
+      "y": 270
+    }
+  }
+}
