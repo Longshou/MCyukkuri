@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
@@ -54,7 +55,8 @@ public final class PunishmentReaction {
     }
 
     static boolean perceives(YukkuriEntity observer, YukkuriEntity target, LivingEntity punisher) {
-        return observer != target && observer != punisher && !observer.grieving() && sees(observer, target, punisher);
+        return observer != target && observer != punisher && !observer.grieving()
+                && (sees(observer, target, punisher) || Senses.perceives(observer, target.getEyePosition(), null, Cue.BLOW) != null);
     }
 
     public static void human(YukkuriEntity target, LivingEntity punisher, String incident) {
