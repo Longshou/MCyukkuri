@@ -433,7 +433,8 @@ add('last_words', 'body', '濒死灵梦对家人留遗言', '濒死灵梦对家�
     # The kin grieve while it is still dying (a grief course of half strength, free to walk to it) and the death renews that same course.
     smoke=dict(ticks=900, expect=[r'\[grief\][^\n]* last words kin=',
                                   rf'\[emotion\][^\n]*uuid={_uuid_text("last_words", "mate")} [^\n]* course begun kind=grief [^\n]*about=null',
-                                  rf'\[emotion\][^\n]*uuid={_uuid_text("last_words", "mate")} [^\n]* course renewed kind=grief [^\n]*about={_uuid_text("last_words", "dying")}']))
+                                  rf'\[emotion\][^\n]*uuid={_uuid_text("last_words", "mate")} [^\n]* course renewed kind=grief [^\n]*about={_uuid_text("last_words", "dying")}'],
+                  forbid=[r'\[body\][^\n]* invariant\b']))
 
 _offering_lines = []
 for _label, _x, _friend, _nutrition, _health in (
