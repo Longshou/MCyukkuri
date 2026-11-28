@@ -51,11 +51,22 @@ public final class YukkuriPersonality {
         }
 
         public static BirthProfile wild(UUID identity, YukkuriVariant variant, boolean deficient, SubspeciesLife.Kind kind) {
+            return wild(identity, variant, deficient, kind, 0);
+        }
+
+        /** A member generated into a wild settlement: the wild draw with the self-control bell moved up ten points (same
+         *  spread and clamps); its later-born young inherit the ordinary way (FG-03). */
+        public static BirthProfile settlement(UUID identity, YukkuriVariant variant, boolean deficient, SubspeciesLife.Kind kind) {
+            return wild(identity, variant, deficient, kind, TraitDraw.SETTLEMENT_SELF_CONTROL);
+        }
+
+        private static BirthProfile wild(UUID identity, YukkuriVariant variant, boolean deficient, SubspeciesLife.Kind kind,
+                                         int selfControlShift) {
             long seed = identity.getMostSignificantBits() ^ identity.getLeastSignificantBits();
             TraitBounds bounds = TraitBounds.forForm(deficient, kind);
             int[] values = new int[Trait.values().length];
             for (Trait trait : Trait.values()) {
-                int percent = TraitDraw.wild(seed, trait, variant);
+                int percent = TraitDraw.wild(seed, trait, variant, selfControlShift);
                 values[trait.ordinal()] = TraitDraw.inForm(percent, bounds.minimum(trait), bounds.maximum(trait));
             }
             return fromInnateValues(values);

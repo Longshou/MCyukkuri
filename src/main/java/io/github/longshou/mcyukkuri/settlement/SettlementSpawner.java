@@ -172,6 +172,8 @@ public final class SettlementSpawner {
         for (int i = 0; i < members.size(); i++) {
             YukkuriEntity member = members.get(i);
             if (member == seed) continue;
+            // Generated members of a wild community are born to its life: coarse palate and the higher self-control bell.
+            if (preset != Preset.WANDERER) member.subspecies().settlementBirth();
             BlockPos start = sites.get(i);
             Motor.relocate(member, Vec3.atBottomCenterOf(start), member.getYRot(), "settlement_spawn"); member.setOnGround(true);
             member.tickCount = member.getRandom().nextInt(200); // spread every "tickCount % N" job over the colony

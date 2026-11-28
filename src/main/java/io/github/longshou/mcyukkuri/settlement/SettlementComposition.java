@@ -15,14 +15,17 @@ public record SettlementComposition(List<Household> households, boolean leader) 
         private Household withBabies(int count) { return new Household(parents, Math.max(children, count), count); }
     }
     public int size() { return households.stream().mapToInt(Household::size).sum() + (leader ? 1 : 0); }
-    /** The fixed exhibit group: the leader, a family of three and a family of two. */
+    /** The fixed exhibit group: the leader and two families of three (five adults), enough for one pit slave's keep. */
     public static SettlementComposition demo() {
-        return new SettlementComposition(List.of(new Household(2, 1), new Household(1, 1)), true);
+        return new SettlementComposition(List.of(new Household(2, 1), new Household(2, 1)), true);
     }
-    /** Adult-only exhibit group (the leader and three other adults): no juvenile errand or birth pressure in the pit scenes. */
+    /** Adult-only exhibit group (the leader and four other adults): no juvenile errand or birth pressure in the pit scenes. */
     public static SettlementComposition demoAdults() {
-        return new SettlementComposition(List.of(new Household(2, 0), new Household(1, 0)), true);
+        return new SettlementComposition(List.of(new Household(2, 0), new Household(2, 0)), true);
     }
+    /** A pit slave eats only what the others leave in the pit. Three other adults cover exactly one slave's burn, so a
+     *  colony can keep its single slave only with four grown members besides it (the others' output must exceed its burn). */
+    public static boolean canKeepPitSlave(int adults) { return adults >= 5; }
     /** A led village with four babies for the migration exhibit. Prefer one per existing family with children. */
     public static SettlementComposition villageWithBabies(RandomSource random) {
         var households = new ArrayList<>(forTier(SiteTier.VILLAGE, random, true).households());

@@ -123,10 +123,18 @@ public final class SubspeciesLife {
                 && nearOpenWater()
                 && new Random(entity.getUUID().getMostSignificantBits() ^ 0x41515541L).nextInt(4) == 0)
             set(Kind.AQUATIC_MARISA, Congenital.NORMAL);
-        entity.life().personality().applyBirthProfile(BirthProfile.wild(entity.getUUID(), entity.getVariant(),
-                congenital!=Congenital.NORMAL,kind));
-        // Animals born wild are used to coarse food and complain less (舌肥, FG-03).
-        entity.life().setPickiness(entity.life().pickiness() - 10);
+        bornWild(false);
+    }
+    /** A member generated into a wild community: the wild draw, another ten points off the palate and ten points up the
+     *  self-control bell, the way a wild colony lasts on coarse food (SECOND USER RULING, FG-03). Born young inherit the
+     *  ordinary way; pets, shop stock and strays keep their own draw. */
+    public void settlementBirth() { bornWild(true); }
+    private void bornWild(boolean settlement) {
+        entity.life().personality().applyBirthProfile(settlement
+                ? BirthProfile.settlement(entity.getUUID(), entity.getVariant(), congenital != Congenital.NORMAL, kind)
+                : BirthProfile.wild(entity.getUUID(), entity.getVariant(), congenital != Congenital.NORMAL, kind));
+        // Animals born wild are used to coarse food and complain less (舌肥, FG-03); a colony's members even more so.
+        entity.life().setPickiness(entity.life().pickiness() - (settlement ? 20 : 10));
     }
     private boolean nearOpenWater() {
         var origin = entity.blockPosition();

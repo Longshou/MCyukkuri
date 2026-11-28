@@ -9,6 +9,8 @@ public final class TraitDraw {
     private static final int WILD_CENTRE = 50;
     // Seven points express a species tendency within the wider 15-point spread.
     private static final int SPECIES_SHIFT = 7;
+    /** A generated settlement member's self-control bell sits ten points higher; the spread and clamps are the wild ones. */
+    static final int SETTLEMENT_SELF_CONTROL = 10;
     private static final int WILD_SD = 15;
     private static final int WILD_MIN = 10;
     private static final int WILD_MAX = 90;
@@ -50,7 +52,12 @@ public final class TraitDraw {
     }
 
     static int wild(long seed, Trait trait, YukkuriVariant variant) {
-        return wild(seed, trait.ordinal(), centre(variant, trait));
+        return wild(seed, trait, variant, 0);
+    }
+
+    static int wild(long seed, Trait trait, YukkuriVariant variant, int selfControlShift) {
+        int shift = trait == Trait.SELF_CONTROL ? selfControlShift : 0;
+        return wild(seed, trait.ordinal(), centre(variant, trait) + shift);
     }
 
     static int wild(long seed, int axis, int centre) {

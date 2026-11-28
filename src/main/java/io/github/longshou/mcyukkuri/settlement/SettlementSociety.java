@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
 
 /** Actual nearby witnesses create social consequences; a missing hat alone creates none. */
 public final class SettlementSociety {
@@ -134,12 +135,16 @@ public final class SettlementSociety {
             boolean docile = entity.family().adult() && entity.life().personality().temperament().is(Gate.DOCILE);
             // A colony keeps one 嗯嗯奴隶 (project design, feedback 4): its place in the pit is single, the next one is driven off.
             boolean taken = data.hasSlave(group, entity.getUUID());
-            record.role = docile && !taken ? SettlementData.Role.UNUN_SLAVE : SettlementData.Role.OUTCAST;
+            // The pit feeds it only as well as the grown members stock it: with fewer than four others it would starve.
+            int adults = LoadedGroupMembers.query(level(), group.id, new AABB(group.center).inflate(64),
+                    peer -> peer.isAlive() && peer.family().adult()).size();
+            boolean kept = SettlementComposition.canKeepPitSlave(adults);
+            record.role = docile && !taken && kept ? SettlementData.Role.UNUN_SLAVE : SettlementData.Role.OUTCAST;
             YukkuriStatus.identityChanged(entity, beforeIdentity, "settlement_outcast");
             if (before < 5) {
                 CommunityRules.hatlessOutcome(entity, group, record.role);
-                GameplayLog.event(entity, "settlement", "hatless outcome role={} rejections={} observer={} docile={} slave_place_taken={}",
-                        record.role, record.rejections, observer.getUUID(), docile, taken);
+                GameplayLog.event(entity, "settlement", "hatless outcome role={} rejections={} observer={} docile={} adults={} slave_place_taken={}",
+                        record.role, record.rejections, observer.getUUID(), docile, adults, taken);
             }
         }
         String event = record.role == SettlementData.Role.OUTCAST ? "settlement_drive"

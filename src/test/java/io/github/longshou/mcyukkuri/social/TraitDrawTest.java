@@ -93,6 +93,30 @@ class TraitDrawTest {
     }
 
     @Test
+    void settlementDrawMovesOnlyTheSelfControlBellTenPointsUp() {
+        Random seeds = new Random(171119);
+        double total = 0, squares = 0;
+        for (int n = 0; n < SAMPLES; n++) {
+            UUID identity = new UUID(seeds.nextLong(), seeds.nextLong());
+            long seed = identity.getMostSignificantBits() ^ identity.getLeastSignificantBits();
+            BirthProfile wild = BirthProfile.wild(identity, YukkuriVariant.REIMU, false, Kind.NORMAL);
+            BirthProfile settlement = BirthProfile.settlement(identity, YukkuriVariant.REIMU, false, Kind.NORMAL);
+            for (Trait trait : Trait.values()) {
+                if (trait != SELF_CONTROL) assertEquals(wild.innate(trait), settlement.innate(trait), trait.name());
+            }
+            assertEquals(wildReference(seed, SELF_CONTROL, 50), wild.selfControl());
+            assertEquals(wildReference(seed, SELF_CONTROL, 60), settlement.selfControl());
+            BirthProfile wasa = BirthProfile.settlement(identity, YukkuriVariant.REIMU, false, Kind.WASA_REIMU);
+            assertEquals(TraitDraw.inForm(wildReference(seed, SELF_CONTROL, 60), 0, 25), wasa.selfControl());
+            total += settlement.selfControl();
+            squares += (double) settlement.selfControl() * settlement.selfControl();
+        }
+        double mean = total / SAMPLES;
+        assertEquals(60, mean, .7);
+        assertTrue(Math.sqrt(squares / SAMPLES - mean * mean) >= 14.5);
+    }
+
+    @Test
     void missingParentDrawUsesTheChildVariantAndItsOwnSalt() {
         long seed = 171119;
         for (YukkuriVariant variant : YukkuriVariant.values()) {
