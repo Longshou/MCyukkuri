@@ -20,7 +20,7 @@ public record SpeciesProfile(Ecology ecology, BreedingPool pool, FamilyData.Birt
 
     private static final EnumMap<YukkuriVariant, EnumMap<SubspeciesLife.Kind, SpeciesProfile>> PROFILES = create();
 
-    /** null birth means the existing pair-specific LIVE/STEM decision must still run. */
+    /** null birth means the existing pair-specific LIVE/STEM decision must still run; predators are live-born only, house bodies lay eggs. */
     public static SpeciesProfile of(YukkuriVariant variant, SubspeciesLife.Kind kind) {
         return PROFILES.get(variant).get(kind);
     }
@@ -36,7 +36,7 @@ public record SpeciesProfile(Ecology ecology, BreedingPool pool, FamilyData.Birt
                 Ecology ecology = house ? Ecology.HOUSE : predator ? Ecology.PREDATOR : aquatic ? Ecology.AQUATIC : Ecology.WILD;
                 BreedingPool pool = house ? BreedingPool.HOUSE : predator ? BreedingPool.PREDATOR : aquatic ? BreedingPool.AQUATIC : BreedingPool.LAND;
                 forms.put(kind, new SpeciesProfile(ecology, pool,
-                        house ? FamilyData.BirthKind.EGG : predator ? FamilyData.BirthKind.STEM : null,
+                        house ? FamilyData.BirthKind.EGG : predator ? FamilyData.BirthKind.LIVE : null,
                         aquatic, !house && !predator, !house && !predator && !aquatic, predator, !predator,
                         variant == YukkuriVariant.MARISA, !house, !house, house ? 4 : 1,
                         house ? BodyConstants.HOUSE_SOURCE_SCALE : 1,

@@ -36,6 +36,8 @@ import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.SceneHold;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
@@ -324,14 +326,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean readyForLanding() {
         return EcologyRoutines.predator(animal) && canSustainFlight() && !animal.inert()
                 && !animal.isCommandPlaying() && !animal.operations().active() && !animal.pet().busy()
-                && !animal.life().isSleeping() && (!animal.family().active() && animal.family().brood() == null
-                || animal.family().wildStemBrood());
+                && !animal.life().isSleeping() && (!animal.family().active() || animal.family().wildBrood());
     }
     private boolean readyExceptMeal() {
         return EcologyRoutines.predator(animal) && animal.isAlive() && !animal.inert() && !animal.isPassenger()
                 && !animal.isPanicking() && !animal.isCommandPlaying() && !animal.operations().active()
                 && !animal.pet().busy() && !animal.life().isSleeping()
-                && !animal.family().active() && animal.family().brood() == null
+                && !animal.family().active() && !animal.family().wildBrood()
                 && !animal.isInWaterOrBubble() && !animal.isOnFire();
     }
     public boolean wantsHunt() {
@@ -836,7 +837,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return level().getEntitiesOfClass(YukkuriEntity.class, new AABB(pad).inflate(7,12,7), child ->
                 child.isAlive() && child.childhood().nestling() && child.onGround() && !child.isPassenger()
                 && !child.isInWaterOrBubble() && child.getY() < pad.getY()-2 && animal.family().caresFor(child)
-                && !CanopySite.tree(level().getBlockState(child.blockPosition().below())) && animal.hasLineOfSight(child)).stream()
+                && !CanopySite.tree(level().getBlockState(child.blockPosition().below())) && (animal.hasLineOfSight(child) || Senses.perceives(animal, child.getEyePosition(), null, Cue.NESTLING_CRY) != null)).stream()
                 .sorted(Comparator.comparingDouble(animal::distanceToSqr)).toList();
     }
 
@@ -1666,7 +1667,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
 
     public boolean reachableBroodStand(Vec3 feet) {
-        return freeStand(feet) && (SurfaceApproach.at(animal,feet) || hasAirExit() && canFlyToFeet(feet));
+        return freeStand(feet) && (SurfaceApproach.at(animal,feet) || SurfaceApproach.canApproach(animal,feet) || hasAirExit() && canFlyToFeet(feet));
     }
 
     public boolean birthGroundAt(double x, double y, double z) {
@@ -1787,7 +1788,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (!freeStand(destination)) { stop(); return; }
             if (landingState(true, SurfaceApproach.at(animal,destination)) == ShelfApproach.Landing.TOUCHDOWN) {
                 animal.setPredatorFlying(false);
-                GameplayLog.event(animal,"family","brood landed receiver={} feet={}",animal.family().canopyBirth().pad()==null?"ground":"pad",animal.position());
+                GameplayLog.event(animal,"family","brood landed receiver={} feet={}","ground",animal.position());
                 stop();
             } else flyToFeet(destination,true);
             return;

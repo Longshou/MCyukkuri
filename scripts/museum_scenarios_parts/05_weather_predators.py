@@ -480,9 +480,69 @@ add('pred_fledging', 'grove', '雏鸟学飞：扑翅、跳枝、首飞', '枝巢
     spot='spawn', vantage=(7, 8, 145, 2), env={'time': 'dawn'},
     reads=[('读大胆子油', f'yukkuri status {sel("bold")} raw'), ('读胆小子油', f'yukkuri status {sel("timid")} raw')],
     smoke=dict(ticks=2000, forbid=[], expect=[r'fledge flap progress=', r'fledge hop progress=',
-               rf'uuid={_uuid_text("pred_fledging","bold")} [^\n]*first flight outcome=(?:landed|falling)'],
+               rf'uuid={_uuid_text("pred_fledging","bold")} [^\n]*first flight outcome=(?:landed|falling)',
+               rf'uuid={_uuid_text("pred_fledging","timid")} [^\n]*first flight outcome=(?:landed|falling)'],
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_fledging", slot)} ', match=r'cause=fall\b',
                                 why='a real fledgling fall from the branch') for slot in ('bold', 'timid')]))
+
+def _birth_tree(sid, height=7):
+    """Her canopy pad on a branch platform, Remilia on the platform beside it and Flandre below."""
+    mother, father = uid(sid, 'mother'), uid(sid, 'father')
+    # Five logs wide: her body at term is wider than one block and needs a branch that holds it whole.
+    shelf = [box(-2, height, -2, 2, height + 1, 2, 'minecraft:air'), box(-2, height - 1, -2, 2, height - 1, 2, 'minecraft:oak_log[axis=x]')]
+    return [*shelf, block(0, height, 0, 'mcyukkuri:predator_nest'),
+            yk('remilia', -1.2, 0, 'mother', dy=height, yaw=-90, uuid=mother, lead=True, kin=kin_of(Partner=father), **pair_ready()),
+            yk('flandre', -3, 3, 'father', yaw=-90, uuid=father, kin=kin_of(Partner=mother), **pair_ready())]
+
+
+def _birth_commands(height=7):
+    # In the summon tick, before either predator has begun a patrol or perch (their activity ends courtship readiness).
+    return [f'yukkuri scenario bond {sel("mother")} {sel("father")}',
+            f'yukkuri scenario home {sel("mother")} ~ ~{height} ~',
+            f'yukkuri scenario birth {sel("mother")} {sel("father")} natural']
+
+
+def _verify_predator_birth(window):
+    mother = _uuid_text('pred_birth', 'mother')
+    conceived = re.findall(rf'\[family\] remilia [^\n]* uuid={mother} [^\n]* conceived brood=(\S+) father=\S+ kind=(\w+) children=(\d+)', window)
+    if len(conceived) != 1 or conceived[0][1] != 'LIVE' or conceived[0][2] not in ('1', '2'):
+        return f'Expected one LIVE conception of 1 or 2 young, got {conceived}'
+    brood, count = conceived[0][0], int(conceived[0][2])
+    born = re.findall(rf'born brood={brood} index=(\d+) kind=LIVE mother={mother}', window)
+    if len(born) != count:
+        return f'Expected {count} live births from the brood, got {born}'
+    landed = re.findall(rf'birth landed brood={brood} [^\n]*outcome=(\w+)', window)
+    if len(landed) != count or 'UNKNOWN' in landed:
+        return f'Every newborn must come down with a recorded landing, got {landed}'
+    if not re.search(rf'\[family\] remilia [^\n]* uuid={mother} [^\n]* delivery complete brood={brood}\b', window):
+        return 'The mother never finished her delivery'
+    return None
+
+
+add('pred_birth', 'grove', '捕食种在树冠上胎生', '蕾米莉亚在枝巢旁生下一到两只赤油',
+    '七格高的枝巢，蕾米莉亚怀着孕站在巢垫旁的枝台上、芙兰在树下。看她足月后就地（脚下托不住出口与落点时飞到附近干燥空地）生下一到两只赤油，只有胎生、不再结茎',
+    '约一至两分钟', _birth_tree('pred_birth'), at_spawn=_birth_commands(),
+    spot='spawn', vantage=(7, 8, 145, 2), env={'time': 'dawn'},
+    reads=[('读母油产程', f'yukkuri status {sel("mother")} raw')],
+    smoke=dict(ticks=3200, forbid=[r'kind=STEM', r'stem sprouted', r'\[family\][^\n]* birth lost aim', r'\[family\][^\n]* cancelled brood'],
+               expect=[r'\[family\][^\n]* delivery labor started [^\n]*kind=LIVE', r'\[family\][^\n]* birth landed '],
+               verify=_verify_predator_birth, readout=[f'yukkuri status {sel("mother")} raw']))
+
+add('pred_fall_tend', 'grove', '落地的雏鸟：亲油飞到树下照料', '树下的赤油被亲油飞来照料',
+    '七格高的枝巢上蕾米莉亚守着巢，一只失足落到树下的赤油（初态已在树下近处的地面，枝条挡住亲油的视线，她靠听见它的哭叫发觉；失足本身见雏鸟学飞的“落下”结局）。看亲油看见后飞下树、落在它身旁、露出心疼的表情',
+    '约一分钟', [box(-1, 7, -1, 1, 8, 1, 'minecraft:air'), box(-2, 7, 1, 0, 10, 3, 'minecraft:air'),  # the south side stays open for her take-off
+                 box(-1, 6, 0, 1, 6, 0, 'minecraft:oak_log[axis=x]'),
+                 block(0, 7, 0, 'mcyukkuri:predator_nest'),
+                 yk('remilia', -1, 0, 'mother', dy=7, nutrition=98, energy=98, yaw=-90, uuid=uid('pred_fall_tend', 'mother'), lead=True,
+                    friendliness=90, attachment=90, kin=kin_of(Partner=uid('pred_fall_tend', 'father'))),
+                 f'yukkuri scenario home {sel("mother")} ~ ~7 ~',
+                 yk('remilia', 2, 1, 'fallen', stage='child', share=.44, nutrition=70, uuid=uid('pred_fall_tend', 'fallen'),
+                    kin=kin_of(Mother=uid('pred_fall_tend', 'mother'), Father=uid('pred_fall_tend', 'father')),
+                    childhood='WingPractice:0.1d')],
+    spot='spawn', vantage=(7, 8, 145, 2), env={'time': 'dawn'},
+    reads=[('读亲油', f'yukkuri status {sel("mother")} raw'), ('读落地赤油', f'yukkuri status {sel("fallen")} raw')],
+    smoke=dict(ticks=1500, forbid=[],
+               expect=[rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* landed beside grounded young child={_uuid_text("pred_fall_tend", "fallen")}\b']))
 
 _territory = 'pred_tree_territory'
 _territory_resident = _uuid_text(_territory, 'resident')

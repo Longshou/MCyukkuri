@@ -18,6 +18,8 @@ public enum Cue {
     REBUKE(8, null, false),
     /** A thief eating from a den's food pile: the pile's own residents wake to it. */
     DEN_RAID(10, null, true),
+    /** A young that has fallen out of its tree and lies on the ground calls for its parent. */
+    NESTLING_CRY(12, null, false),
     THUNDER(96, null, true);
 
     public enum Need { WATER, FOOD, PLAY }

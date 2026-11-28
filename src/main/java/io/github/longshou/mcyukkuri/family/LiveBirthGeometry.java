@@ -258,7 +258,7 @@ public final class LiveBirthGeometry {
                 ||level.clip(new ClipContext(origin,position,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,mother)).getType()!=HitResult.Type.MISS)return false;
         for(var part:childEnvelope(brood.children.get(index),mother.getScale(),position,yaw))
             if(level.getBlockCollisions(mother,part).iterator().hasNext())return false;
-        if(!level.getEntitiesOfClass(YukkuriEntity.class,box.inflate(.015),YukkuriEntity::isAlive).isEmpty())return false;
+        if(!level.getEntitiesOfClass(YukkuriEntity.class,box.inflate(.015),other->other!=mother&&other.isAlive()).isEmpty())return false;
         if(!level.noCollision(mother,box)||level.containsAnyLiquid(box))return false;
         return dryFloor(mother,position,dimensions.width());
     }
@@ -276,9 +276,10 @@ public final class LiveBirthGeometry {
     }
 
     /** A ground birth faces supported land across its launch spread, not just under the outlet. */
-    private static boolean groundRoom(YukkuriEntity mother,int index,float yaw){
-        var start=position(mother,index,yaw);
-        double reach=BirthLaunch.groundReach(start.y-mother.getY());
+    static boolean groundRoom(YukkuriEntity mother,int index,float yaw){return groundRoom(mother,index,mother.position(),yaw);}
+    static boolean groundRoom(YukkuriEntity mother,int index,Vec3 at,float yaw){
+        var start=position(mother,index,at,yaw);
+        double reach=BirthLaunch.groundReach(start.y-at.y);
         double width=childDimensions(mother.family().brood().children.get(index),mother.getScale()).width();
         for(double angle:new double[]{-BirthLaunch.YAW_MAX,0,BirthLaunch.YAW_MAX})
             for(double distance:new double[]{reach/2,reach})

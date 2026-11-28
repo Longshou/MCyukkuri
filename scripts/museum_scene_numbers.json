@@ -299,6 +299,8 @@
     "pred_noon_shade": "PT-07",
     "pred_pad_cleanup": "PT-08",
     "pred_forage_avoidance": "PT-09",
+    "pred_birth": "PT-10",
+    "pred_fall_tend": "PT-11",
     "rule_song_hold": "TN-47",
     "rule_song_sneak": "TN-48",
     "rule_eat_wait": "TN-49",

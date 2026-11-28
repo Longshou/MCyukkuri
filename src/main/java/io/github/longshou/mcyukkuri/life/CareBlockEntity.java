@@ -170,6 +170,8 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         if(!(level instanceof ServerLevel server)||!(server.getEntity(id) instanceof YukkuriEntity entity))return false;
         reconcileGrowth(server);
         if(!canClaim(entity))return false;
+        // A swollen mother keeps her canopy pad (she gives birth beside it, never on it): her belly is wider than the one-block ledge.
+        if(canopyNest()&&expecting(entity)&&residents.containsKey(id))return true;
         residents.keySet().removeIf(member->{var person=FamilyData.get(server).person(member);return person!=null&&person.status!=FamilyData.Status.ALIVE;});
         resting.keySet().retainAll(residents.keySet());
         var place=supportedPlace(entity);

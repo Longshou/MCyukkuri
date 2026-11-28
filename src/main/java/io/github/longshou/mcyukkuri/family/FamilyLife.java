@@ -595,10 +595,13 @@ public final class FamilyLife {
     public void holdBirthRole(Conductor.Role role) {
         if(role.choreography() instanceof LiveBirth ceremony && ceremony.host()==entity && ceremony.anchorsMother()){
             SurfaceApproach.halt(entity);
-            var canopy = canopyBirth();
-            if (canopy != null) face(canopy.yaw());
             entity.life().eatAtStand();
-        }else entity.getNavigation().stop();
+        }else{
+            entity.getNavigation().stop();
+            // A wild predator waits at her chosen stand turned to her pad, as the labour will face.
+            var canopy = canopyBirth();
+            if (canopy != null && role.choreography().host() == entity && SurfaceApproach.at(entity, canopy.stand())) face(canopy.yaw());
+        }
         var cabin=birthCabin();
         if(cabin!=null&&cabin.ready()&&(laboring()||"linger".equals(role.choreography().beat())))
             Motor.supportHeight(cabin.hat(),entity,cabin.underside(),"birth_support");
@@ -840,17 +843,18 @@ public final class FamilyLife {
         if(b.elapsed==b.duration)GameplayLog.event(entity,"family","delivery labor started brood={} kind={} children={}",b.id,b.kind,b.children.size());
         FamilyData.get(level()).setDirty();return "";
     }
-    /** A ripe fruit still needs a physically available mother to drop from. */
-    public record CanopyBirth(Vec3 stand, float yaw, BlockPos pad) {}
+    /** Where a wild predator mother gives birth when her feet are not on ground that takes the outlet and the launch: the dry ground she flies down to. */
+    public record CanopyBirth(Vec3 stand, float yaw) {}
     private CanopyBirth broodSite;
     private long nextBroodSurvey;
-    public boolean wildStemBrood() {
+    /** A wild predator mother in the last {@link LiveBirth#APPROACH_LEAD} ticks of her live gestation, or in her labour. */
+    public boolean wildBrood() {
         var brood = brood();
         return entity.getVariant().isPredator() && entity.status().identity().wild() && brood != null
-                && !brood.complete() && !brood.cancelled && brood.kind == FamilyData.BirthKind.STEM;
+                && !brood.complete() && !brood.cancelled && brood.elapsed >= brood.duration - LiveBirth.APPROACH_LEAD;
     }
     public CanopyBirth canopyBirth() {
-        if (!wildStemBrood()) return null;
+        if (!wildBrood()) return null;
         if (level().getGameTime() >= nextBroodSurvey) {
             nextBroodSurvey = level().getGameTime()+20;
             broodSite = chooseBroodSite();
@@ -858,56 +862,30 @@ public final class FamilyLife {
         return broodSite;
     }
     private CanopyBirth chooseBroodSite() {
-        var pad = nestStand();
-        var brood = brood();
-        if (pad != null && level().getBlockState(pad).is(ModBlocks.PREDATOR_NEST.get())
-                && brood.children.size() <= entity.profile().pool().maxYoung) {
-            var centre = Vec3.atBottomCenterOf(pad);
-            var entrance = entity.life().homeEntrance(pad);
-            double first = -LiveBirth.ripeFruit(entity, brood, 0).z * entity.getScale();
-            double last = -LiveBirth.ripeFruit(entity, brood, brood.children.size()-1).z * entity.getScale();
-            double depth = CanopyBirthGeometry.depth(first, last, entity.getBbWidth());
-            var sides = new LinkedHashSet<Direction>();
-            if (entrance != null) sides.add(Direction.getNearest(entrance.x-centre.x, 0, entrance.z-centre.z));
-            for (var side : Direction.Plane.HORIZONTAL) sides.add(side);
-            for (var side : sides) {
-                var stand = centre.relative(side, depth);
-                if (entity.predator().reachableBroodStand(stand))
-                    return new CanopyBirth(stand, SurfaceApproach.yaw(stand, centre), pad);
-            }
-        }
         if (entity.onGround() && groundBirthFits(entity.position(),entity.yBodyRot)) return null;
         // Keep the chosen clearing and facing while descending. Losing its support triggers a new survey.
-        float yaw = broodSite != null && broodSite.pad()==null ? broodSite.yaw() : entity.yBodyRot;
-        if (broodSite != null && broodSite.pad()==null && groundBirthFits(broodSite.stand(),yaw)
-                && entity.predator().reachableBroodStand(broodSite.stand())) return broodSite;
+        float yaw = broodSite != null ? broodSite.yaw() : entity.yBodyRot;
+        if (broodSite != null && groundBirthFits(broodSite.stand(),yaw) && entity.predator().reachableBroodStand(broodSite.stand())) return broodSite;
         var ground = entity.predator().broodGroundStand(at -> groundBirthFits(at,yaw));
-        return ground == null ? null : new CanopyBirth(ground,yaw,null);
+        return ground == null ? null : new CanopyBirth(ground,yaw);
     }
-    private boolean groundBirthFits(Vec3 feet, float yaw) {
-        if (!entity.predator().birthGroundAt(feet.x,feet.y,feet.z)) return false;
+    /** Every unborn child's outlet is clear at this stand and facing (the labour's own check, read ahead). */
+    private boolean outletsClear(Vec3 feet, float yaw) {
         var brood = brood();
-        for (int i=0; i<brood.children.size(); i++) {
-            var child = brood.children.get(i);
-            if (child.born) continue;
-            var fruit = FamilyGeometry.toWorld(feet,yaw,entity.getScale(),LiveBirth.ripeFruit(entity,brood,i));
-            double radius = LiveBirthGeometry.unbornDimensions(brood.kind,child).scale(entity.getScale()).width()/2
-                    + LiveBirth.tossReach(fruit.y-feet.y);
-            if (!CanopyBirthGeometry.groundUnderFruit(fruit.x,fruit.z,radius,
-                    (x,z) -> entity.predator().birthGroundAt(x+.5,feet.y,z+.5))) return false;
-        }
+        for (int i=0; i<brood.children.size(); i++)
+            if (!brood.children.get(i).born && !LiveBirthGeometry.clear(entity,i,feet,yaw)) return false;
+        return true;
+    }
+    /** The newborn can come out ahead of her at this stand and facing onto floor that takes its launch. */
+    private boolean groundBirthFits(Vec3 feet, float yaw) {
+        if (!entity.predator().birthGroundAt(feet.x,feet.y,feet.z) || !outletsClear(feet,yaw)) return false;
+        var brood = brood();
+        for (int i=0; i<brood.children.size(); i++)
+            if (!brood.children.get(i).born && !LiveBirthGeometry.groundRoom(entity,i,feet,yaw)) return false;
         return true;
     }
 
     boolean readyForStemDrop(){
-        var canopy = canopyBirth();
-        if (wildStemBrood()) {
-            boolean padPlan = canopy != null && canopy.pad()!=null;
-            if (!CanopyBirthGeometry.canRelease(padPlan,
-                    padPlan && level().getBlockState(canopy.pad()).is(ModBlocks.PREDATOR_NEST.get()) && entity.predator().freeStand(canopy.stand()),
-                    padPlan && SurfaceApproach.at(entity,canopy.stand()) && Math.abs(Mth.wrapDegrees(entity.yBodyRot-canopy.yaw())) <= Face.FACE_ARRIVED,
-                    !padPlan && entity.onGround() && groundBirthFits(entity.position(),entity.yBodyRot))) return false;
-        }
         return !entity.operations().active()&&!entity.isPanicking()&&!entity.isOnFire()&&!entity.isInWaterOrBubble()
                 &&!entity.isPassenger()&&supported()
                 &&!entity.isCommandPlaying()&&!entity.body().condition().blocksBreedingApproach()
@@ -1419,7 +1397,7 @@ public final class FamilyLife {
         if(wait>0&&!owesFamilyDuty()&&!stockedChildMealDue())return false;wait=40;
         var pregnancy=brood();
         // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to the birth's own beats.
-        if(pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&pregnancy.kind!=FamilyData.BirthKind.EGG&&!birth.active()
+        if(pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&pregnancy.kind!=FamilyData.BirthKind.EGG&&!entity.getVariant().isPredator()&&!birth.active()
                 &&!entity.duty().holds(Kind.EXAM)&&!entity.pet().discovery().leavesNest(entity,pregnancy)) { task=Task.BROOD;taskTicks=0;return true; }
         if(!adult()) {
             var foster = fosterParent();
@@ -1919,15 +1897,8 @@ public final class FamilyLife {
         }
         switch(task) {
             case BROOD -> {
-                var canopy = canopyBirth();
-                if (canopy != null) {
-                    SurfaceApproach.halt(entity);
-                    face(canopy.yaw());
-                    return;
-                }
                 // Early pregnancy: home to the nest to tend the brood (the last APPROACH_LEAD ticks are LiveBirth's site beat).
                 BlockPos home=nestStand();
-                if (wildStemBrood() && home != null && level().getBlockState(home).is(ModBlocks.PREDATOR_NEST.get())) { stop(); return; }
                 var shelter=entity.habitat().shelter();
                 if(shelter!=null&&shelter.prepareLargeBed(entity)){SurfaceApproach.halt(entity);entity.showReaction("chewing_closed","",FaceTier.Tier.SHORT);return;}
                 if(home==null){stop();return;}
