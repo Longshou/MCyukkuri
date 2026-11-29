@@ -472,19 +472,20 @@ pond('boat_toilet', '帽船上朝帽外排便', '帽船上朝帽外排便',
                 readout=[f'yukkuri status {sel("a")} raw', f'yukkuri status {sel("c1")} raw', f'data get entity {_HAT} Riders']))
 
 pond('shore_family', '饿了带孩子划回岸边', '饿了带孩子划回岸边',
-     '亲油和一只小子油在离岸 3 格的帽子上，帽里有木棍、没有粮，水上也没有吃的，岸边草地上放着一个苹果；亲油已经饿了：她划回岸边；孩子坐在她头顶随她上岸，辫子把它放到干地，亲油随后把空帽子收回戴上，走去吃那个苹果，不往内陆游荡找草（她不吃陆地草）',
+     '亲油和一只子油在离岸 3 格的帽子上，帽里有木棍、没有粮，水上也没有吃的，岸边草地上放着一个苹果；亲油已经饿了：她划回岸边；子油站在帽檐上，船靠岸后自己跳上干地，亲油随后把空帽子收回戴上，走去吃那个苹果，不往内陆游荡找草（她不吃陆地草）',
      '约 1 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, nutrition=35, energy=100, hygiene=100),
       item('minecraft:apple', 1, bank_dx(0) - 7, 0, 'food'),
-      yk('marisa', bank_dx(1), 1, 'c1', aquatic=True, fam=_seat_family(), childhood=CHILDHOOD_CRAWLING_READY, yaw=-90, **pair_ready()),
+      yk('marisa', bank_dx(1), 1, 'c1', aquatic=True, fam=_seat_family(), childhood=CHILDHOOD_CRAWLING_READY, yaw=-90,
+         uuid=uid('shore_family', 'c1'), **pair_ready()),
       afloat_now('a', water_at(0, 3), True, sel('c1'), stick=True)],
-     note='饥饿只在岸上有她的食物时才拉她回岸（come_ashore 的 why 中 land_food=true）。日志 come_ashore → paddle → 亲油 hop（孩子坐在头顶随她一起离帽）→ 上岸后辫子 carry put down reason=release / release DONE 把孩子放到干地 → take_prop → [meal] swallowed item=minecraft:apple。'
-          '舱里放不下的最大一只坐头顶（用户 2026-11-05 的排座规则），头顶的孩子由亲油带着走、落地后由辫子放下，不自己跳；观察孩子与亲油都真实离帽，船长最后收帽。' + _DESIRE_NOTE,
+     note='饥饿只在岸上有她的食物时才拉她回岸（come_ashore 的 why 中 land_food=true）。日志 come_ashore → paddle → 子油 hop（dismount cause=hop_takeoff）先上干地 → 亲油 hop → take_prop 收回空帽 → [meal] swallowed item=minecraft:apple。'
+          '头顶座位只给赤油坐（PlacedHatEntity.places），这只子油会跳、站在帽檐上，自己跳上干地；观察子油与亲油都真实离帽，船长最后收帽。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读子油', f'yukkuri status {sel("c1")} raw'), ('读帽子', f'data get entity {_HAT}')],
      capture=dict(shots=(1, 40, 600), sequences=((170, 260, 3),)),
      smoke=dict(ticks=1800, expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=1\b',
-                                   r'\[family\][^\n]* carry put down [^\n]*reason=release\b',
-                                   r'\[action\][^\n]* end id=release outcome=DONE\b',
+                                   rf'uuid={_uuid_text("shore_family", "c1")}[^\n]* dismount [^\n]*cause=hop_takeoff'
+                                   rf'[\s\S]*\[action\][^\n]*uuid={_uuid_text("shore_family", "c1")}[^\n]* end id=hop outcome=DONE',
                                    r'\[action\][^\n]* end id=take_prop outcome=DONE\b',
                                    r'\[intent\][^\n]* end id=come_ashore result=DONE\b',
                                    r'\[intent\][^\n]* start id=come_ashore [^\n]*land_food=true\b',
@@ -739,15 +740,14 @@ def shore_birth_result(window):
         return 'initial rider count differs'
     parents = re.search(r' born brood=[^\n]* mother=(\S+) father=(\S+)', window).groups()
     labour = re.search(rf'uuid={mother}[^\n]* delivery labor started', window)
+    # Both initial young are juveniles, so each takes the brim and hops ashore on its own (the head is offered only to a baby).
     for child, place in re.findall(r'uuid=(\S+)[^\n]* scenario place [^\n]*place=(HEAD|CABIN|BRIM)\b', window):
         if child in parents:
             continue
-        if place == 'HEAD':
-            if not re.search(rf'carry lowering hold=head child={child}'
-                             rf'[\s\S]*carry put down [^\n]*cause=release[^\n]*child={child}', window[:labour.start()]):
-                return f'head rider {child} never completed ordinary ground release before labour'
-        elif not re.search(rf'uuid={child}[^\n]* dismount [^\n]*cause=hop_takeoff'
-                           rf'[\s\S]*uuid={child}[^\n]* end id=hop outcome=DONE', window[:labour.start()]):
+        if place != 'BRIM':
+            return f'initial rider {child} took {place}, not the brim a hopping juvenile takes'
+        if not re.search(rf'uuid={child}[^\n]* dismount [^\n]*cause=hop_takeoff'
+                         rf'[\s\S]*uuid={child}[^\n]* end id=hop outcome=DONE', window[:labour.start()]):
             return f'initial rider {child} never hopped ashore before labour'
     if re.search(r'\[body\][^\n]* death settled|cause=starv|brood cancelled', window):
         return 'birth family died, starved or lost its brood'
@@ -769,7 +769,7 @@ def shore_birth_result(window):
 pond('birth_boat_missed', '临产划回岸边，放下孩子再生产', '临产划回岸边，放下孩子再生产',
      '水生母油先照常在水上活动（划船、吃帽里的粮、出航），临产准备时才停出航、划回岸边，经帽檐下船，'
      '随后按陆地接生帽／窝／地面规则分娩。'
-     '初始一只较大的子油（坐头顶）和一只较小会跳的子油（站帽檐船首）随母船返岸：能自行下船的跟着上岸，头顶幼体随亲油落岸后由辫子放下。'
+     '初始两只子油都坐在帽檐上，随母船返岸时各自跳上岸。'
      '每只新生儿都应戴水生圆帽、在身体外出生并落在岸上；本窗口观察出生与留岸照护。幼体完成首餐、首便、能集合后才走普通亲子装载，全部新生儿上船才算出航完成。',
      '约 3–5 分钟（先水上生活，进入临产准备后返岸，留岸继续孕程）',
      [yk('marisa', bank_dx(0), 0, 'mother', aquatic=True, yaw=-90, lead=True, **pair_ready()),
@@ -777,7 +777,7 @@ pond('birth_boat_missed', '临产划回岸边，放下孩子再生产', '临产�
       *[yk('marisa', bank_dx(dz), dz, name, stage=stage, aquatic=True,
            childhood=readiness, fam=_seat_family(size, nourishment, age), also=('crew',), label=label, **pair_ready())
         for name, dz, stage, size, nourishment, age, readiness, label in (
-            ('k1', 1, 'child', .35, 147000, 144000, CHILDHOOD_CRAWLING_READY, '待托放的子油'),
+            ('k1', 1, 'child', .35, 147000, 144000, CHILDHOOD_CRAWLING_READY, '较大的子油'),
             # its own size's nourishment (84000, not the 0.35 body's 147000): else it grows to 0.35 on the first tick and the
             # two young overload her hull, so the scene shows a random too_heavy capsize instead of the shore return. With k1
             # the two weigh 0.80 of her hull's capacity, under its load warning (0.85), so she has no reason to unload them early.

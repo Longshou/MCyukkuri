@@ -27,7 +27,8 @@ from museum_fields import FIELDS, BY_ID, FEET, den  # noqa: E402
 # number is not given to another one). Field codes are fixed there too, one per field.
 NUMBERS = json.loads((Path(__file__).with_name('museum_scene_numbers.json')).read_text(encoding='utf-8'))
 
-# Landed and fed, with newborn care finished. Crawling development determines whether it can jump.
+# Landed and fed, with newborn care finished. Hopping is not learned (a landed newborn can hop: ChildhoodLife.canJump); the
+# crawled flag only gates walking practice and lessons, so it decides no seat.
 CHILDHOOD_CRAWLING_READY = 'Version:2,Newborn:1b,Landed:1b,FirstMealDone:1b,FirstToiletDone:1b,Crawled:0b'
 CHILDHOOD_HOPPING = 'Version:2,Newborn:1b,Landed:1b,FirstMealDone:1b,FirstToiletDone:1b,Crawled:1b,CrawlDistance:0.75d'
 OWNED = 'NeoForgeData.HumanCommerce'

@@ -626,11 +626,11 @@ def current_drift(log):
     points = [float(x) for x in re.findall(r'\[hat\][^\n]* travel at=\(([-\d.]+),', log)]
     if len(points) < 2 or max(points[:200]) - points[0] < 3:
         return 'hat must drift at least 3 blocks downstream in 200 ticks'
-    # The young that cannot hop onto the brim rides the captain's head (it is its real place): at grounding it leaves the hat with
-    # her, not by itself.
+    # The baby rides the captain's head (the head is offered only to a baby: PlacedHatEntity.places): at grounding it leaves the
+    # hat with her, not by itself.
     head = re.search(_CURRENT_HEAD, log)
     if head is None:
-        return 'the young must be seated on the head (it cannot hop there itself)'
+        return 'the young must be seated on the head (only a baby takes that seat)'
     captain = re.search(r'\[hat\][^\n]* left rider=(\S+)[^\n]*', log)
     grounding = captain and re.search(rf'\[body\][^\n]*uuid={captain[1]}[^\n]* dismount [^\n]*cause=grounded'
                                         rf'[^\n]*passengers=\[{head[1]}', log)
@@ -650,10 +650,12 @@ def current_drift(log):
         return 'the shed head young must reach its own dry stand'
     hits = list(re.finditer(_CURRENT_IMMERSION, log))
     if hits:
-        hit = hits[0]
-        if (len(hits) > 1 or f'uuid={head[1]} ' not in hit[0] or stand is None
-                or not grounding.end() + shed.end() <= hit.start() < grounding.end() + stand.start()):
-            return 'only the shed head young may take one immersion hit before its first dry stand'
+        # A small baby takes more than one gulp while it finds a tread: any number of hits is its own struggle, but only its own,
+        # and only between the shed and its first dry stand.
+        if stand is None or any(f'uuid={head[1]} ' not in hit[0]
+                                or not grounding.end() + shed.end() <= hit.start() < grounding.end() + stand.start()
+                                for hit in hits):
+            return 'only the shed head young may take immersion hits, between the shed and its first dry stand'
     back = re.search(r'\[headwear\][^\n]* received loose accessory', log)
     if back and re.search(r'\[action\][^\n]* start id=pick\b', log[:back.start()]):
         return 'the owner went for loose items before taking her hat back'
@@ -666,11 +668,13 @@ pond('hat_current', '帽子顺缓流漂到浅滩搁浅', '帽子顺缓流漂到�
       *(box(bank_dx(0) + 2, -1, z, bank_dx(0) + 9, -1, z, f'minecraft:cobblestone_stairs[facing={facing}]')
         for z, facing in ((-2, 'north'), (2, 'south'))),
       captain(dx=bank_dx(0) - 1, social_wait=100),
-      yk('marisa', bank_dx(1) - 1, 1, 'child', stage='child', aquatic=True, fam=_seat_family(), childhood=CHILDHOOD_CRAWLING_READY,
-         **pair_ready()),
+      # A baby: the head is offered only to a baby-stage young (a juvenile that can hop takes the brim). Age 60000 is inside
+      # GrowthTiming.BABY_END (72000) for the whole window; at the baby size cap 0.20 it stands on the curve's 84000 point.
+      yk('marisa', bank_dx(1) - 1, 1, 'child', stage='baby',
+         aquatic=True, fam=_seat_family(.20, _YOUNG2_NOURISHMENT, _BABY_AGE), childhood=CHILDHOOD_CRAWLING_READY, **pair_ready()),
       afloat('a', water_at(0, 1), True, sel('child'), food=4, stick=True)],
      vantage=(bank_dx(0) + 11, -3, 40, 18),
-     note='观察船长带着头顶的子油离帽、自己走上干岸（头顶子油不会自己跳，随亲体离帽），四份苹果和一根木棍各掉出，帽主接触头饰即戴回；帽船搁浅不算翻覆。倒扣边界与载人翻覆见“落水掀翻帽子与帽子搁浅”。',
+     note='观察船长带着头顶的赤油离帽、自己走上干岸（头顶座位只给赤油坐，赤油随亲体离帽），四份苹果和一根木棍各掉出，帽主接触头饰即戴回；帽船搁浅不算翻覆。倒扣边界与载人翻覆见“落水掀翻帽子与帽子搁浅”。',
      reads=_HULL_READS + [('读子油', f'yukkuri status {sel("child")} raw')],
      capture=dict(shots=(1, 40, 300, 600, 900), sequences=((60, 200, 2), (220, 1100, 20))),
      smoke=dict(ticks=1100,

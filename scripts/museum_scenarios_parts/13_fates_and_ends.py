@@ -29,7 +29,7 @@ _FATES = {
                        why='the parent that draws the hunt may be killed by its strikes or bleed to death from the wounds it took shielding the child')],
     'hat_push': [dict(kind='drown', who=_THROWN, why='the fast boat capsizes the far hat and throws its rider in')],
     'hat_current': [dict(kind='drown', who=_CURRENT_HEAD, match=_CURRENT_IMMERSION + r'[^\n]* loss=1\.0\b',
-                         why='after the grounded captain goes under, the shed head young may take one hit before stepping onto a dry tread')],
+                         why='after the grounded captain goes under, the shed head young may take immersion hits before stepping onto a dry tread')],
     'hat_grounded_capsized': [dict(kind='drown', who=_THROWN, why='falling water and a hard rock throw the crews in')],
     'shake_capsize': [dict(kind='drown', who=_THROWN, why='three shakes capsize the hat and throw every rider in')],
     'self_rescue': [dict(kind='drown', who=r'scenario afloat prepared [^\n]*owner_aboard=false', why='the owner is pushed off the bank')],

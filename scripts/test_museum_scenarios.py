@@ -81,7 +81,7 @@ class PondCurrentBanks(unittest.TestCase):
         for z, facing in ((-2, 'north'), (2, 'south')):
             self.assertIn(f'fill ~{bank + 2} ~-1 ~{z} ~{bank + 9} ~-1 ~{z} minecraft:cobblestone_stairs[facing={facing}]', scene.lines)
 
-    def test_only_one_hit_to_the_grounded_captains_shed_child_before_reaching_a_tread(self):
+    def test_immersion_hits_to_the_shed_child_stay_between_the_shed_and_its_first_tread(self):
         def entry(category, actor, tick, message):
             return f'[{category}] marisa #1 uuid={actor} t={tick} dim=minecraft:overworld pos=0, 64, 0 {message}\n'
 
@@ -94,7 +94,7 @@ class PondCurrentBanks(unittest.TestCase):
         captain_dry = entry('water', PARENT, 5, 'escape done at=(0,0,0) support=stand=(0,0,0)')
         finish = captain_dry + captain_dry.replace(PARENT, CHILD)
         self.assertIsNone(current_drift(start + shed + hit + finish))
-        self.assertIsNotNone(current_drift(start + shed + hit * 2 + finish))
+        self.assertIsNone(current_drift(start + shed + hit * 2 + finish))
         self.assertIsNotNone(current_drift(start + hit + shed + finish))
         self.assertIsNotNone(current_drift(start + shed + finish + hit))
         self.assertIsNotNone(current_drift(start + shed + hit + captain_dry))
