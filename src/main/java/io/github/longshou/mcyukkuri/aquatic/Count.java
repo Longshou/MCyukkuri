@@ -181,6 +181,6 @@ final class Count implements Intent {
     }
 
     private void giveUp() {
-        headcount().leave(target, "gave_up", false, null, 0);
+        headcount().leave(target, "gave_up", false, 0);
     }
 }

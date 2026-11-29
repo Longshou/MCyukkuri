@@ -199,7 +199,7 @@ final class SetOut implements Intent, FamilyRendezvous {
             // a child asleep or in the water is only known so to her if she has seen it so; else it simply did not come
             if (("asleep".equals(why) || "in_water".equals(why)) && !headcount.counted(y.getUUID())) why = "did_not_gather";
             if ("searching".equals(why)) continue;
-            headcount.leave(y.getUUID(), why, returns(why), hat.getUUID(), y.growthScale() * y.getScale());
+            headcount.leave(y.getUUID(), why, returns(why), y.growthScale() * y.getScale());
             newly.put(y.getUUID(), why);
         }
         if (stayed.isEmpty()) return;
