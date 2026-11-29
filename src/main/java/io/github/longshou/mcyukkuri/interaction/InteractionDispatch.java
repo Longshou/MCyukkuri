@@ -21,7 +21,6 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
 import io.github.longshou.mcyukkuri.status.Identity;
-import java.util.Objects;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -278,6 +277,8 @@ public final class InteractionDispatch {
 
     /** The reason every hand, food and care action on a body frozen stiff is refused with (lang {@code operation.mcyukkuri.refuse.stiff}). */
     public static final String STIFF="stiff";
+    /** The pet's own state keeps it from answering now (asleep, eating, urgent need, a spoiled mood): never a greyed button, the pet answers visibly. */
+    public static final String OCCUPIED="occupied";
     static String refusal(Player player,YukkuriEntity target,CareAction action){
         if(target.coldStiff())return STIFF;
         if(action.tool!=null)return toolRefusal(player,target,action);
@@ -301,13 +302,13 @@ public final class InteractionDispatch {
             reason = contactRefusal(target);
             if (reason != null) return reason;
         }
-        reason=action.shears()?(operation.toolReady(false)?null:"busy"):operationRefusal(target);
+        reason=action.shears()?(operation.toolReady(false)?null:"busy"):operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
-        if(action==CareAction.ASK||action==CareAction.ABANDON||action==CareAction.UNWRAP){
+        if(action==CareAction.ASK||action==CareAction.ABANDON||action==CareAction.UNWRAP||action==CareAction.PRAISE){
             if(!ownsPet(player,target))return "owner";
         }
-        if(action==CareAction.ASK&&target.pet().busy())return "busy";
+        if(action==CareAction.ASK&&target.pet().busy())return OCCUPIED;
 
         var life=target.life();
         var personality=life.personality();
@@ -315,22 +316,20 @@ public final class InteractionDispatch {
             case LIFT -> target.isPanicking()||!Bonds.acceptsLift(target,player.getUUID())?"fear":null;
             case RUB -> target.isPanicking()||!gentleOwnerContact(player,target)
                     ||!target.pet().owned(player)&&personality.fear(player.getUUID())>=BondLevels.AFFECTION_FEAR_LIMIT?"fear"
-                    : life.hasUrgentNeed()||life.isSleeping()||life.mealTicks()>0||!personality.canTalk()?"busy":null;
-            case COLD -> target.social().busyForTalk()||!personality.canTalk()?"busy":null;
-            case FAVOR, DISLIKE -> personality.canTalk()?null:"busy";
+                    : life.hasUrgentNeed()||life.isSleeping()||life.mealTicks()>0?OCCUPIED:null;
+            case COLD -> target.social().busyForTalk()?OCCUPIED:null;
+            case PRAISE -> target.social().busyForTalk()&&!target.pet().care().habitWindow()?OCCUPIED:null;
             case ROLL, LAY_DOWN -> target.onGround()&&operation.hasRoom()?null:"space";
             case SHOW_RUMP, LIE_COMMAND -> !personality.knowsWait()||personality.trust(player.getUUID())<BondLevels.TRUST_FAMILIAR?"command"
                     : target.isPanicking()?"fear":!operation.hasRoom()&&action==CareAction.LIE_COMMAND?"space":null;
-            case SHAKE_HOME -> shakeRefusal(player, operation);
             case TAKE_ACCESSORY -> life.hasAccessory() || target.headwear().reassembling() || life.custody().junk() != null ? null : "accessory";
-            case CONFISCATE, CUT_ACCESSORY -> life.hasAccessory()||target.headwear().reassembling()?null:"accessory";
-            case COLLECT_NEAREST -> operation.canCollect(player)?null:"collect";
-            case ASK -> target.pet().care().canAsk()?null:"busy";
+            case CUT_ACCESSORY -> life.hasAccessory()||target.headwear().reassembling()?null:"accessory";
+            case ASK -> target.pet().care().canAsk()?null:OCCUPIED;
             case ADOPT -> !target.status().identity().free()?"identity":!WildEvents.canAdoptHere(target,player)?"adopt":null;
             case ABANDON -> WildEvents.canAbandon(target,player)?null:"busy";
             case DECLINE_EVENT -> target.social().canDismissFoodRequest(player) || WildEvents.canDecline(target,player) ? null : "request";
             case SING, EXERCISE -> target.dailyLife().canInvite(player,action==CareAction.SING?DailyLife.Kind.SING:DailyLife.Kind.EXERCISE)?null:"leisure";
-            case REMOVE_BADGE -> target.pet().busy() ? "busy"
+            case REMOVE_BADGE -> target.pet().busy() ? OCCUPIED
                     : target.pet().visibleGrade() == BadgeGrade.NONE ? "badge"
                     : !(ownsPet(player, target) || target.pet().collectible()) ? "owner" : null;
             case UNWRAP -> target.pet().care().swaddled()?null:"swaddle";
@@ -340,10 +339,9 @@ public final class InteractionDispatch {
             default -> null;
         };
     }
-    private static String shakeRefusal(Player player, OperationLife operation) {
-        var residents = operation.residents(player);
-        return residents.isEmpty() ? "home" : residents.stream().map(resident -> harmContactRefusal(player, resident))
-                .filter(Objects::nonNull).findFirst().orElse(null);
+    /** The empty-hand click on an own pet within arm's reach: a stroke when nothing refuses it, otherwise false (the caller greets instead). */
+    public static boolean stroke(Player player,YukkuriEntity target){
+        return refusal(player,target,CareAction.RUB)==null&&perform(player,target,CareAction.RUB);
     }
     public static boolean perform(Player player,YukkuriEntity target,CareAction action){
         if (action == CareAction.LIFT && reachRefusal(player, target, 5) == null) target.homeTerritory().offended(player);

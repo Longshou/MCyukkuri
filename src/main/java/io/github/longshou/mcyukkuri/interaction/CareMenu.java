@@ -12,7 +12,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 
-/** Sends only the available action IDs. A button request is rechecked against current server state. */
+/** The profile window (observe, lineage, house rules), the shop card and the shears' cutter. Sends only the available action IDs; a button request is rechecked against current server state. */
 public final class CareMenu extends AbstractContainerMenu {
     private final YukkuriEntity target;
     private final Player player;
@@ -47,15 +47,15 @@ public final class CareMenu extends AbstractContainerMenu {
         // Vanilla menu data slots carry signed shorts.
         return (available.get(0)&0xffffL)|(available.get(1)&0xffffL)<<16|(available.get(2)&0xffffL)<<32|(available.get(3)&0xffffL)<<48;
     }
+    /** Only the shop card and the shears' cutter list actions here; the care actions are the care wheel's (WheelService). */
     private boolean lists(CareAction action){
-        return shop ? action.group == CareAction.SHOP : cutter ? action.shears() : action.group >= 0 && action.group != CareAction.SHOP;
+        return shop ? action.group == CareAction.SHOP : cutter && action.shears();
     }
     private void updateActions(){
-        long mask;
+        long mask = 0;
         if (shop) {
             mask = ShopTrade.cardActions(player, target);
-        } else {
-            mask = 0;
+        } else if (cutter) {
             for(var action:CareAction.values()){
                 if(lists(action)&&InteractionDispatch.refusal(player,target,action)==null)mask|=1L<<action.id();
             }
@@ -105,7 +105,7 @@ public final class CareMenu extends AbstractContainerMenu {
         }
         if (target != null && ShopTrade.shopOfStock(target) != null) return false;
         boolean done=InteractionDispatch.perform(player,target,action);
-        if(done||!cutter)((ServerPlayer)player).closeContainer();
+        if(done)((ServerPlayer)player).closeContainer();
         else broadcastChanges();
         return done;
     }

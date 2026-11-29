@@ -6,18 +6,21 @@ import net.minecraft.network.chat.Component;
 
 /** Stable action names are the save/protocol vocabulary; each entry has a server-side operation. */
 public enum CareAction {
-    LIFT(1,0), GRIP(2,0), FLICK(3,0), PUNCH(4,0), SLAP(5,0), RUB(6,0), ROLL(7,0), LAY_DOWN(8,0), SHAKE_HOME(9,0),
+    LIFT(1,0), GRIP(2,0), FLICK(3,0), STRIKE(4,0), RUB(6,0), ROLL(7,0), LAY_DOWN(8,0),
     PIN(10,Tool.PIN), PIERCE(12,Tool.AWL), BURN(13,Tool.AWL),
-    REMOVE_BADGE(14,2), WRAP_HANG(15,Tool.SLING), HOOK_HANG(16,Tool.HOOK),
+    REMOVE_BADGE(14,0), WRAP_HANG(15,Tool.SLING), HOOK_HANG(16,Tool.HOOK),
     TRIM_HAIR(17,CareAction.SHEARS), CUT_LEFT(18,CareAction.SHEARS), CUT_RIGHT(19,CareAction.SHEARS),
-    COLD(21,1), FAVOR(22,1), DISLIKE(23,1), SHOW_RUMP(24,1), LIE_COMMAND(25,1),
-    TAKE_ACCESSORY(26,2), CONFISCATE(27,2), COLLECT_NEAREST(29,2), RELEASE(30,0), CUT_ACCESSORY(31,CareAction.SHEARS),
+    COLD(21,0), DISLIKE(23,0), SHOW_RUMP(24,0), LIE_COMMAND(25,0),
+    TAKE_ACCESSORY(26,0), RELEASE(30,0), CUT_ACCESSORY(31,CareAction.SHEARS),
     VIBRATE(32,Tool.VIBRATOR), STERILIZE(33,CareAction.SHEARS), ENCLOSE(34,Tool.BOX), CUT_STEM(35,CareAction.SHEARS), BOTTLE_STEM(36,CareAction.SHEARS),
-    SING(37,1), EXERCISE(38,1), ADOPT(39,2), ABANDON(40,2), DECLINE_EVENT(41,2),
+    SING(37,0), EXERCISE(38,0), ADOPT(39,0), ABANDON(40,0), DECLINE_EVENT(41,0),
     /** Stable wire IDs are independent of enum declaration order. "Ask how it is" (docs/FEATURES.md). */
-    ASK(44,1), UNWRAP(46,2),
-    SHOP_RESERVE(47,CareAction.SHOP), SHOP_BUY(48,CareAction.SHOP), SHOP_ABOUT(49,CareAction.SHOP), SHOP_CANCEL(50,CareAction.SHOP);
+    ASK(44,0), UNWRAP(46,0),
+    SHOP_RESERVE(47,CareAction.SHOP), SHOP_BUY(48,CareAction.SHOP), SHOP_ABOUT(49,CareAction.SHOP), SHOP_CANCEL(50,CareAction.SHOP),
+    /** Plain owner praise (docs/features/pets-and-shop.md); never costs obedience. */
+    PRAISE(51,0);
 
+    /** The care wheel's actions are group 0; the shop card's are group SHOP. */
     public static final int SHOP = 3;
     public static final int GROUP_COUNT = 4;
     /** Not a care-menu group: the cuts offered by vanilla shears (the cutter menu). */
@@ -38,7 +41,7 @@ public enum CareAction {
     public boolean shears(){return group==SHEARS;}
     public boolean harmful() {
         return tool != null || shears() || switch (this) {
-            case GRIP, FLICK, PUNCH, SLAP, ROLL, SHAKE_HOME, DISLIKE, CONFISCATE -> true;
+            case GRIP, FLICK, STRIKE, ROLL, DISLIKE -> true;
             default -> false;
         };
     }

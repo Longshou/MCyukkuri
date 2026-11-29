@@ -121,10 +121,7 @@ final class CaptureScreen {
             mc.getToasts().clear();
             int before = inspectionStep;
             if (kind.equals("care_inspect")) exerciseInspection(screen, tick);
-            if (inspectionStep == 0 && kind.equals("care_observe")) {
-                click(screen, "observe");
-                inspectionStep++;
-            }
+            if (inspectionStep == 0 && kind.equals("care_observe")) inspectionStep++; // the profile window opens on the observe page
             if (inspectionStep == 0 && kind.equals("care_lineage")) {
                 click(screen, "lineage");
                 inspectionStep++;
@@ -139,9 +136,9 @@ final class CaptureScreen {
 
     private void exerciseInspection(AbstractContainerScreen<?> screen, long tick) {
         if (inspectionStep == 0) {
-            click(screen, "observe");
+            // the profile window opens on the observe page: nothing to click
         } else if (inspectionStep == 1 && tick >= 88) {
-            var tab = widget(screen, "actions");
+            var tab = widget(screen, "observe");
             double x = tab.getX() + 25, y = tab.getY() + tab.getHeight() + 24;
             if (!screen.mouseClicked(x, y, 0) || !screen.mouseDragged(x + 48, y + 8, 0, 48, 8)
                     || !screen.mouseReleased(x + 48, y + 8, 0) || !screen.mouseScrolled(x, y, 0, 2)) {

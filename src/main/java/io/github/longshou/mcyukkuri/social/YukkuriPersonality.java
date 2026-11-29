@@ -105,7 +105,7 @@ public final class YukkuriPersonality {
     private final int[] experience = new int[Trait.values().length];
     /** Real completed experiences accumulate before changing an axis by one point. */
     private final int[] experienceProgress = new int[Trait.values().length];
-    private int talkWait;
+    private final CareCooldowns careWaits = new CareCooldowns();
     private String lastDecision = "none";
 
     public YukkuriPersonality(YukkuriEntity owner) {
@@ -309,7 +309,7 @@ public final class YukkuriPersonality {
     }
 
     public void tick() {
-        if (talkWait > 0) talkWait--;
+        careWaits.tick();
         protectOwnerRelation();
     }
     public String lastDecision() { return lastDecision; }
@@ -324,14 +324,32 @@ public final class YukkuriPersonality {
     public int escalationScore() { return Math.round(100 * Math.clamp(.60f * (1 - friendliness() / 100f) - .003f * selfControl(), 0, .60f)); }
     public int affectionThreshold() { return 65 - attachment() / 2; }
 
-    public boolean canTalk() { return talkWait == 0; }
+    /**
+     * A greeting, stroke or scold. The cooldown gates only the lasting change; it returns false when the click came too soon
+     * after the last one of its kind (the caller still shows the pet's answer).
+     */
     public boolean talk(UUID object, boolean gentle) {
-        if (!canTalk()) return false;
-        talkWait = 160 + (100 - selfControl());
+        if (!careWaits.take(gentle ? CareCooldowns.Bucket.WARM : CareCooldowns.Bucket.SCOLD, 160 + (100 - selfControl()))) return false;
         if (gentle) relationshipChanged(object, 3, -2);
         else owner.pet().disciplined(object, false, 8);
         return true;
     }
+    /** Kind words: a closeness gain with its own cooldown, shared with strokes. False when it came too soon. */
+    public boolean praised(UUID object) {
+        if (!careWaits.take(CareCooldowns.Bucket.WARM, 240)) return false;
+        relationshipChanged(object, 4, -3);
+        return true;
+    }
+    /** Cold treatment: a closeness loss with its own cooldown, shared with scolds. False when it came too soon. */
+    public boolean slighted(UUID object) {
+        if (!careWaits.take(CareCooldowns.Bucket.SCOLD, 240)) return false;
+        relationshipChanged(object, -10, 12);
+        return true;
+    }
+    /** "Ask how it is": whether the answer is fresh (spoken aloud) or only a repeat of the pet's visible mood. */
+    public boolean askedFresh(int cooldown) { return careWaits.take(CareCooldowns.Bucket.ASK, cooldown); }
+    /** Whether a scold landed within its cooldown: the pet is still stinging from it. */
+    public boolean recentlyScolded() { return !careWaits.ready(CareCooldowns.Bucket.SCOLD); }
     private int gentleFearChange(UUID object, int ordinary) {
         return owner.pet().isPet()&&owner.pet().ownedBy(object)?-((fear(object)+1)/2):ordinary;
     }
@@ -355,19 +373,13 @@ public final class YukkuriPersonality {
     public void accessoryReturned(UUID object) { relationshipChanged(object, 6, -6); }
     public void treasureTaken(UUID object) { relationshipChanged(object, -10, 14); }
     public void confiscated(UUID object) { relationshipChanged(object, -6, 8); }
-    public boolean treatment(UUID object, boolean favored) {
-        if (!canTalk()) return false;
-        talkWait = 240;
-        relationshipChanged(object, favored ? 4 : -10, favored ? -3 : 12);
-        return true;
-    }
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Version", 1);
         tag.putIntArray("Innate", innate);
         tag.putIntArray("Experience", experience);
         tag.putIntArray("ExperienceProgress", experienceProgress);
-        tag.putInt("TalkWait", talkWait);
+        tag.putIntArray("CareWaits", careWaits.save());
         tag.putString("LastDecision", lastDecision);
         return tag;
     }
@@ -385,7 +397,7 @@ public final class YukkuriPersonality {
             experienceProgress[slot] = progress.length == innate.length ? progress[slot] : 0;
         }
         constrainToForm();
-        talkWait = Math.clamp(tag.getInt("TalkWait"), 0, 300);
+        careWaits.load(tag.getIntArray("CareWaits"));
         lastDecision = tag.contains("LastDecision") ? tag.getString("LastDecision") : "none";
         if (lastDecision.length() > 64) lastDecision = "none";
     }

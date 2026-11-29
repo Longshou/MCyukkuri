@@ -124,9 +124,9 @@ SPAWN 保留 0.0625 格地面支撑容差、碰撞与初始卡墙检查。悬挂
 
 场景 `vantage=(横向偏移,纵向偏移,朝向[,俯角])` 落在该列地面；五项形式在俯角前指定相对场地基准脚底高度的偏移，以避开屋顶与柱子。俯角默认 20 度。`capture` 的 `observe=False` 仅在截图时关闭头顶状态字，不影响普通场景读数。
 
-用 `capture_museum.py --worktree <工作树> --gui-scale 3 --screen social_identity care "@e[tag=scn_identity_pet,limit=1]"` 可在隐藏客户端打开真实菜单并截图，`--screen 场景ID 界面类型 实体选择器` 可重复，`--help` 列出界面类型。关怀菜单还会截一张悬停图。`--gui-scale` 可选 2、3、4，`--size 宽 高` 默认 1280×720，`--lang` 可选 `zh_cn`、`en_us`、`ja_jp`，默认简体中文。
+用 `capture_museum.py --worktree <工作树> --gui-scale 3 --screen social_identity care "@e[tag=scn_identity_pet,limit=1]"` 可在隐藏客户端打开真实菜单并截图，`--screen 场景ID 界面类型 实体选择器` 可重复，`--help` 列出界面类型。档案窗（`care` 界面类型）打开即是观察页，没有按钮提示可悬停。`--gui-scale` 可选 2、3、4，`--size 宽 高` 默认 1280×720，`--lang` 可选 `zh_cn`、`en_us`、`ja_jp`，默认简体中文。
 
-照料菜单的 `care_observe` 与 `care_lineage` 分别截取观察页和谱系页。`care_inspect` 依次截取初始视角、拖动缩放后的视角和重置后的视角。
+档案窗（互动轮盘正中的圆盘）的 `care_observe` 与 `care_lineage` 分别截取观察页和谱系页。`care_inspect` 依次截取初始视角、拖动缩放后的视角和重置后的视角。
 
 `--screen nutrition_age magnifier "@e[tag=scn_age_baby,limit=1]" --magnifier-distances 2.5 5 9` 按不同的水平距离拍摄望远镜按下、持续使用和松开的过程。`frames.json` 同时记录镜头视野、实际视线距离、使用键和物品使用状态。
 

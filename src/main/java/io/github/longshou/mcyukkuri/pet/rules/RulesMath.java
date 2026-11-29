@@ -119,7 +119,7 @@ public final class RulesMath {
     }
 
     public enum Feedback {
-        PRAISE(1), CORRECTION(1), REWARD(1), SWEET(-3), DEMAND(-3), FAVOR(-2);
+        PRAISE(1), CORRECTION(1), REWARD(1), SWEET(-3), DEMAND(-3);
 
         public final int gain;
         Feedback(int gain) { this.gain = gain; }

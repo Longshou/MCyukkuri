@@ -33,13 +33,12 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Feedback;
-import java.util.Comparator;
-import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -64,6 +63,8 @@ import net.minecraft.world.phys.Vec3;
 public final class OperationLife {
     public enum Pose { NONE, LIFT, GRIP, SLIDE, RUB, ROLL, SUPINE, PIN, FIXED, WRAPPED, HOOK, RUMP, VIBRATE, BOX, ASSIST, HAT_REMOVE, HAT_RETURN }
     private static final int BOX_BEAT = 80, ROTOR_PLEA = 100;
+    /** The one heavy blow (the old slap 1 and punch 2 merged); a flick is 0.5. */
+    private static final float STRIKE_DAMAGE = 1.5f;
     /** Below this nutrition the gentle sling no longer soothes: it wants to come down (MindLife). */
     public static final float SLING_HUNGER = 20;
     /** Exposed shank beside the embedded tip, in blocks at adult render scale. */
@@ -124,6 +125,15 @@ public final class OperationLife {
     public void damaged(DamageSource source){if(pose!=Pose.NONE&&!ownDamage)end(pinned()?"impact":"interrupted");}
     boolean canRelease(){return active()||!inserted.isEmpty();}
     boolean ready(){return !canRelease()&&cooldown==0;}
+    /** Held in a restraint, hung, boxed, carried or gripped: nothing new can be done to it until it is released (the care wheel offers the release). */
+    public boolean restrained(){
+        return table!=null||switch(pose){case LIFT,GRIP,PIN,WRAPPED,HOOK,VIBRATE,BOX->true;default->false;};
+    }
+    /**
+     * Why a new care action cannot start now: "busy" while restrained, "throttle" while a short animation or the 20-tick contact
+     * pause plays (the click is dropped, the pet is already answering), null when free.
+     */
+    String startRefusal(){return restrained()?"busy":!ready()?"throttle":null;}
     boolean toolReady(boolean insertedTool) {
         return cooldown==0 && (pose==Pose.NONE && inserted.isEmpty() || table!=null && !insertedTool);
     }
@@ -220,29 +230,40 @@ public final class OperationLife {
     }
 
     boolean perform(Player player,CareAction action){
+        // False when a scold arrived inside its cooldown: the pet still answers on screen, but nothing lasting is taught again.
+        boolean statApplied=true;
         boolean done=switch(action){
-            case COLD -> entity.social().talk(player,false);
+            case COLD -> {
+                var talked = entity.social().talk(player,false);
+                statApplied = talked == YukkuriSocial.Talked.APPLIED;
+                yield talked.answered();
+            }
             case ADOPT -> WildEvents.adopt(entity,player);
             case ABANDON -> WildEvents.abandon(entity,player);
             case DECLINE_EVENT -> entity.social().dismissFoodRequest(player) || WildEvents.decline(entity,player);
             case SING -> entity.dailyLife().invite(player,DailyLife.Kind.SING);
             case EXERCISE -> entity.dailyLife().invite(player,DailyLife.Kind.EXERCISE);
-            case FAVOR,DISLIKE -> {
-                boolean favored = action == CareAction.FAVOR;
-                var personality = entity.life().personality();
-                int fear = personality.fear(player.getUUID());
-                if (!personality.treatment(player.getUUID(), favored)) yield false;
-                if (favored) entity.pet().feedback(player.getUUID(), Feedback.FAVOR);
-                if (favored && !entity.family().adult() && fear == 0 && !entity.isPanicking()
-                        && entity.mind().stage() == MindLife.Stage.CALM && entity.mind().comforted()
-                        && entity.dailyLife().affectionNeed() >= personality.affectionThreshold())
-                    personality.indulged("excess_favor");
-                if (!favored) entity.mind().felt(EmotionEvent.FRIGHTENED);
-                // A pet paying penance answers with its own performance, not the generic pleased or startled face.
-                if (!entity.pet().conscience().judged(player, favored ? Penance.Verdict.FORGIVEN : Penance.Verdict.PUNISHED, false))
-                    entity.showReaction(favored?"happy":"surprise", favored?"caregiver":"afraid", FaceTier.Tier.MEDIUM);
+            case PRAISE -> {
+                var pet = entity.pet();
+                // A lesson or a habit waiting for the owner's word is answered by that word; otherwise it is plain kind words.
+                if (pet.lessons().praise(player) || pet.care().praise(player)) yield true;
+                if (entity.life().personality().praised(player.getUUID())) {
+                    pet.feedback(player.getUUID(), Feedback.PRAISE);
+                    entity.mind().felt(EmotionEvent.PRAISED);
+                } else statApplied = false;
+                // A pet paying penance answers with its own performance, not the generic pleased face.
+                if (!pet.conscience().judged(player, Penance.Verdict.FORGIVEN, false))
+                    entity.showReaction("happy", "caregiver", FaceTier.Tier.MEDIUM);
                 // A parent paying penance to this owner reads the treatment of its child as the answer to its own confession.
-                if (favored) entity.pet().conscience().treatedBy(player, Penance.Verdict.FORGIVEN, false);
+                pet.conscience().treatedBy(player, Penance.Verdict.FORGIVEN, false);
+                yield true;
+            }
+            case DISLIKE -> {
+                if (entity.life().personality().slighted(player.getUUID())) entity.mind().felt(EmotionEvent.FRIGHTENED);
+                else statApplied = false;
+                // A pet paying penance answers with its own performance, not the generic startled face.
+                if (!entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false))
+                    entity.showReaction("surprise", "afraid", FaceTier.Tier.MEDIUM);
                 yield true;
             }
             case LIFT -> {
@@ -253,14 +274,13 @@ public final class OperationLife {
             case GRIP -> begin(player,Pose.GRIP,100,null);
             case RUB -> {
                 if(!begin(player,Pose.RUB,40,null))yield false;
-                entity.life().personality().talk(player.getUUID(),true);
-                entity.mind().felt(EmotionEvent.COMFORTED);
+                if(entity.life().personality().talk(player.getUUID(),true))entity.mind().felt(EmotionEvent.COMFORTED);
                 if(!entity.pet().conscience().judged(player,Penance.Verdict.FORGIVEN,false))entity.showReaction("happy","gentle",FaceTier.Tier.MEDIUM);
                 entity.pet().conscience().treatedBy(player,Penance.Verdict.FORGIVEN,false);
                 yield true;
             }
-            case FLICK,PUNCH,SLAP -> {
-                float damage=action==CareAction.PUNCH?2:action==CareAction.FLICK?.5f:1;
+            case FLICK,STRIKE -> {
+                float damage=action==CareAction.STRIKE?STRIKE_DAMAGE:.5f;
                 entity.pet().conscience().judged(player,Penance.Verdict.PUNISHED,true);
                 if(!strike(player,damage,WoundShape.BLUNT))yield false;
                 var away=entity.position().subtract(player.position()).multiply(1,0,1).normalize();
@@ -270,7 +290,6 @@ public final class OperationLife {
             case ROLL -> begin(player,Pose.ROLL,50,null);
             case LAY_DOWN -> begin(player,Pose.SUPINE,60,null);
             case LIE_COMMAND,SHOW_RUMP -> begin(player,action==CareAction.SHOW_RUMP?Pose.RUMP:Pose.SUPINE,80,null);
-            case SHAKE_HOME -> shakeHome(player);
             case TRIM_HAIR,CUT_LEFT,CUT_RIGHT -> entity.body().cutHair(action.hairParts(),player);
             case CUT_ACCESSORY -> cutAccessory(player);
             case STERILIZE -> {
@@ -278,8 +297,7 @@ public final class OperationLife {
                 yield entity.family().sterilize();
             }
             case CUT_STEM,BOTTLE_STEM -> DetachedStemBlockEntity.cut(entity,player,action==CareAction.BOTTLE_STEM);
-            case TAKE_ACCESSORY,CONFISCATE -> takeAccessory(player,action==CareAction.CONFISCATE);
-            case COLLECT_NEAREST -> collect(player);
+            case TAKE_ACCESSORY -> takeAccessory(player);
             case ASK -> entity.pet().care().ask(player);
             case REMOVE_BADGE -> entity.pet().confiscate(player);
             case UNWRAP -> entity.pet().care().takeOffSwaddle(player);
@@ -289,7 +307,7 @@ public final class OperationLife {
         if(done&&action!=CareAction.RELEASE){
             // Most strike actions report their accepted damage transaction, including lethal strikes.
             if(action.shears()&&action!=CareAction.STERILIZE)LearnedFear.witnessed(entity,player,action.key());
-            if(action==CareAction.COLD||action==CareAction.FLICK){
+            if(statApplied&&(action==CareAction.COLD||action==CareAction.FLICK||action==CareAction.STRIKE)){
                 entity.pet().lessons().reprimand(player,action);
                 entity.pet().care().reprimand(player,action);
                 entity.mind().spike(ExcitedLeak.Stimulus.SCOLD);
@@ -297,7 +315,6 @@ public final class OperationLife {
             finishContact(player,action);
             if(action.shears())player.getMainHandItem().hurtAndBreak(1,player,EquipmentSlot.MAINHAND);
             switch(action){
-                case COLLECT_NEAREST -> message(player,"collected");
                 case STERILIZE -> {
                     entity.forceReaction("blank_cry", "", FaceTier.Tier.MEDIUM);
                     message(player,"sterilized");
@@ -560,9 +577,15 @@ public final class OperationLife {
             entity.showReaction("teary", "", FaceTier.Tier.SHORT);
         return returnInserted();
     }
-    private boolean takeAccessory(Player player,boolean confiscated){
+    /**
+     * One removal of the worn accessory. Under discipline (an own pet paying a penance to this owner, or scolded a moment ago) it is the
+     * owner's formal punishment; otherwise an ordinary removal. The same hands, the same {@link Pose#HAT_REMOVE}.
+     */
+    private boolean takeAccessory(Player player){
         var custody = entity.life().custody();
-        if (!confiscated && custody.junk() != null) {
+        boolean discipline = entity.pet().owned(player)
+                && (entity.pet().conscience().payingTo(player) || entity.life().personality().recentlyScolded());
+        if (!discipline && custody.junk() != null) {
             var contact = SocialDisposition.contact(entity, player);
             boolean returned = custody.releaseJunk(variant -> {
                 var junk = JunkHeadwear.item();
@@ -580,7 +603,10 @@ public final class OperationLife {
         var token=entity.life().takeAccessory(player.getUUID());if(token==null)return false;
         // The hat really came off: its children come down through the motor's interrupt bridge, where they are.
         if(entity.isVehicle())entity.motor().interrupt("hat_taken");
-        if(confiscated)entity.life().personality().confiscated(player.getUUID());
+        if(discipline){
+            entity.life().personality().confiscated(player.getUUID());
+            entity.pet().disciplined(player.getUUID(),false,0);
+        }
         if(!player.getInventory().add(stack))player.drop(stack,false);animateHat(player,false);return true;
     }
     public void animateHat(Player player,boolean returning){
@@ -592,33 +618,6 @@ public final class OperationLife {
         if(!entity.headwear().harm(3,"cut",false))return false;
         ItemContact.shearFeedback(entity,player,WoundPlacement.shearContact(entity,0));
         entity.life().personality().confiscated(player.getUUID());entity.showReaction("shattered","lost_accessory",FaceTier.Tier.LONG);return true;
-    }
-    private ItemEntity nearestItem(Player player){
-        return entity.level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(2),value->value.isAlive()
-                &&player.distanceToSqr(value)<25&&player.hasLineOfSight(value)).stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
-    }
-    boolean canCollect(Player player){
-        var item=nearestItem(player);
-        return item!=null&&(player.getAbilities().instabuild||player.getInventory().getFreeSlot()>=0
-                ||player.getInventory().getSlotWithRemainingSpace(item.getItem())>=0);
-    }
-    private boolean collect(Player player){
-        var item=nearestItem(player);
-        var stack=item.getItem();int before=stack.getCount();player.getInventory().add(stack);
-        if(stack.isEmpty())item.discard();else item.setItem(stack);
-        return stack.getCount()<before;
-    }
-    List<YukkuriEntity> residents(Player player){
-        BlockPos home=entity.house().nestPosition();
-        if(home==null&&entity.life().home()!=null&&entity.life().home().dimension().equals(entity.level().dimension()))home=entity.life().home().pos();
-        if(home==null||entity.level().getBlockState(home).isAir()||player.distanceToSqr(Vec3.atCenterOf(home))>25)return List.of();
-        final BlockPos chosen=home;
-        return entity.level().getEntitiesOfClass(YukkuriEntity.class,new AABB(home).inflate(6),other->other.isAlive()&&(
-                chosen.equals(other.house().nestPosition())||other.life().home()!=null&&other.life().home().dimension().equals(entity.level().dimension())&&chosen.equals(other.life().home().pos())));
-    }
-    private boolean shakeHome(Player player){
-        residents(player).forEach(other->{other.life().interrupt();other.social().stop();other.mind().felt(EmotionEvent.FRIGHTENED); other.showReaction("surprise","afraid",FaceTier.Tier.MEDIUM);});
-        return true;
     }
     public CompoundTag save(){
         var tag=new CompoundTag();tag.putInt("Version",1);tag.putInt("Cooldown",cooldown);

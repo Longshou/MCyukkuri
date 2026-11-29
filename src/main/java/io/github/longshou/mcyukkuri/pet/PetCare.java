@@ -31,7 +31,7 @@ public final class PetCare {
     public static final long DAY = 24000L;
     /** Habit praise: ticks the owner has to react, praise gains per game day and owner distance. */
     public static final int HABIT_WINDOW = 80, HABITS_PER_DAY = 6, HABIT_RANGE = 12;
-    /** Ticks before the owner can ask the same pet again. */
+    /** Ticks after one "ask how it is" before the pet's spoken answer and the repeat of its open request are given again. */
     public static final int ASK_COOLDOWN = 100;
     private final YukkuriEntity animal;
     private final PetRequests requests;
@@ -39,7 +39,6 @@ public final class PetCare {
     private UUID wearOwner;
     private int swaddleClock;
     private int day = Integer.MIN_VALUE, snacks, habits, habitLeft;
-    private long askUntil;
     private boolean swaddle;
     private SwaddleStyle swaddleStyle = SwaddleStyle.KNIT;
     private UUID habitCard;
@@ -212,20 +211,20 @@ public final class PetCare {
 
     // "Ask how it is" repeats an open request or lets the pet describe its mood.
     public boolean canAsk() {
-        return !animal.life().isSleeping() && !animal.isPanicking() && animal.life().mealTicks()==0
-                && animal.level().getGameTime() >= askUntil;
+        return !animal.life().isSleeping() && !animal.isPanicking() && animal.life().mealTicks()==0;
     }
     public boolean ask(Player player) {
         var pet = animal.pet(); var life = animal.life(); var daily = animal.dailyLife();
-        askUntil = animal.level().getGameTime() + ASK_COOLDOWN;
-        if (requests.repeat()) return true;
+        // Inside the cooldown the pet still answers with its visible mood; only the spoken lines and the repeat are not given again.
+        boolean fresh = life.personality().askedFresh(ASK_COOLDOWN);
+        if (fresh && requests.repeat()) return true;
         boolean bad = pet.stress() >= BondLevels.UNEASE_SWEETENED || pet.neglect() >= 30 || life.hasUrgentNeed() || life.temperature().cold() || requests.sulking();
         boolean good = !bad && pet.stress() <= BondLevels.UNEASE_LOW_LIMIT && pet.neglect() == 0 && daily.affectionNeed() < 50 && daily.boredom() < 50 && life.nutrition() >= 50;
         String mood = bad ? "bad" : good ? "good" : "ok";
         animal.playAction(bad ? "droop" : good ? "greet" : "look_around");
         animal.showReaction(bad ? "teary" : good ? "happy" : "neutral", "mood_" + mood, FaceTier.Tier.MEDIUM);
-        if (life.personality().temperament().is(Gate.CLEVER)) player.displayClientMessage(Component.translatable("pet.mcyukkuri.ask.mood." + mood, animal.getDisplayName()), true);
-        if (!good && life.personality().temperament().is(Gate.CLEVER)) {
+        if (fresh && life.personality().temperament().is(Gate.CLEVER)) player.displayClientMessage(Component.translatable("pet.mcyukkuri.ask.mood." + mood, animal.getDisplayName()), true);
+        if (fresh && !good && life.personality().temperament().is(Gate.CLEVER)) {
             String why = life.nutrition() < 45 ? "hungry" : life.temperature().cold() ? "cold" : requests.sulking() || requests.ignoredToday() > 0 ? "ignored"
                     : pet.neglect() >= 30 || daily.affectionNeed() >= 65 ? "lonely" : daily.boredom() >= 65 ? "bored" : life.energy() < 30 ? "tired"
                     : life.hygiene() < 40 ? "dirty" : pet.stress() >= BondLevels.UNEASE_SWEETENED ? "stressed" : "";
@@ -265,7 +264,7 @@ public final class PetCare {
         animal.outing().load(tag);
         day = tag.contains("Day") ? tag.getInt("Day") : Integer.MIN_VALUE;
         snacks = Math.clamp(tag.getInt("Snacks"), 0, 99); habits = Math.clamp(tag.getInt("Habits"), 0, 99);
-        habitLeft = 0; habitCard = null; askUntil = 0;
+        habitLeft = 0; habitCard = null;
         swaddle = tag.getBoolean("Swaddle"); swaddleStyle = SwaddleStyle.byId(tag.getString("SwaddleStyle")); requests.load(tag.getCompound("Requests"));
         walk.load(tag.getInt("WalkUnits"), tag.getDouble("WalkCarry"), tag.getDouble("FreeWalkCarry")); wearOwner = tag.hasUUID("WearOwner") ? tag.getUUID("WearOwner") : null;
     }

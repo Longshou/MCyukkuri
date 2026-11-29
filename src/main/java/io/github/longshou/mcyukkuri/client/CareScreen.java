@@ -27,12 +27,14 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     private final CareInspection inspection;
     private int columnWidth, rowPitch, contentTop, contentHeight, sectionsTop;
     private long actions;
-    private Page page = Page.ACTIONS;
+    private Page page;
     private boolean pageChanged;
 
     public CareScreen(CareMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         inspection = new CareInspection(menu);
+        // The shop card lists its actions; the profile window (opened from the care wheel's hub) has no action page.
+        page = menu.shop() ? Page.ACTIONS : Page.OBSERVE;
     }
 
     @Override protected void init() {
@@ -61,7 +63,7 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
         actions = menu.actions();
         rulesPage = menu.rulesPage();
         rulesMask = menu.rulesMask();
-        if (!rulesPage && page == Page.RULES) page = Page.ACTIONS;
+        if (!rulesPage && page == Page.RULES) page = Page.OBSERVE;
         setFocused(null);
         clearWidgets();
         Arrays.fill(rows, 0);
@@ -97,7 +99,6 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
         topPos = (height - imageHeight) / 2;
 
         if (hasTabs) {
-            tab(Page.ACTIONS, "actions", GuiKit.ICON_STATUS);
             tab(Page.OBSERVE, "observe", GuiKit.ICON_LIVE);
             tab(Page.LINEAGE, "lineage", GuiKit.ICON_PROFILE);
             if (rulesPage) tab(Page.RULES, "rules", GuiKit.ICON_STATUS);
@@ -131,9 +132,9 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     }
 
     private void tab(Page target, String key, int icon) {
-        int count = rulesPage ? Page.values().length : Page.values().length - 1;
+        int count = rulesPage ? 3 : 2; // observe, lineage and, for an owner's pet, the house rules
         int tabWidth = (imageWidth - 2 * MARGIN - (count - 1) * GAP) / count;
-        var tab = new GuiKit.Tab(leftPos + MARGIN + target.ordinal() * (tabWidth + GAP), topPos + MARGIN,
+        var tab = new GuiKit.Tab(leftPos + MARGIN + (target.ordinal() - Page.OBSERVE.ordinal()) * (tabWidth + GAP), topPos + MARGIN,
                 tabWidth, TAB_HEIGHT, CareInspection.text(key), icon, button -> {
                     page = target;
                     inspection.changeTab();

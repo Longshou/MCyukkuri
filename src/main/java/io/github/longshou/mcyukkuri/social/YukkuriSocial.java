@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.WildEvents;
+import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.headwear.Contempt;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
@@ -124,7 +125,14 @@ public final class YukkuriSocial implements MotorOwner {
         if (entity.life().permitServing(player)) return;
         boolean feedback = entity.pet().lessons().praise(player)
                 || (entity.life().isSleeping() && entity.pet().care().praise(player));
-        boolean accepted = feedback || talk(player, true);
+        // Within arm's reach of its own owner the click is a stroke: it forgives a penance and answers a request for a touch.
+        if (!feedback && entity.pet().owned(player) && InteractionDispatch.stroke(player, entity)) {
+            greetClicks++;
+            entity.pet().care().praise(player);
+            GameplayLog.event(entity, "interaction", "greet click player={} accepted=true stroke=true clicks={}", player.getUUID(), greetClicks);
+            return;
+        }
+        boolean accepted = feedback || talk(player, true).answered();
         greetClicks++;
         if (accepted && !feedback) {
             greetingBody("greet");
@@ -220,24 +228,27 @@ public final class YukkuriSocial implements MotorOwner {
         return entity.isPanicking() || entity.dailyLife().active() || entity.life().isSleeping()
                 || entity.life().hasUrgentNeed() || entity.life().mealTicks() > 0;
     }
-    public boolean talk(Player player, boolean gentle) {
+    /** What a talk did: refused (the pet is busy), echoed (answered on screen inside its cooldown, no lasting change), or applied. */
+    public enum Talked {
+        REFUSED, ECHOED, APPLIED;
+        public boolean answered() { return this != REFUSED; }
+    }
+    public Talked talk(Player player, boolean gentle) {
         // A scolded child: its parent that is paying penance to this owner takes the scold as its verdict, whatever the child answers.
         if (!gentle) entity.pet().conscience().treatedBy(player, Penance.Verdict.PUNISHED, false);
         if (!gentle && entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false)) {
-            // Scolded while paying penance: the lesson lands as for any scold, and the penance answers it, not the stranger retreat.
-            // On the talk cooldown the scold still teaches (obedience and fear); talk() would have given the same on a free turn.
-            if (!personality().talk(player.getUUID(), false)) entity.pet().disciplined(player.getUUID(), false, 8);
+            // Scolded while paying penance: the lesson lands as for any scold (inside its cooldown it only echoes), and the penance
+            // answers it, not the stranger retreat.
+            if (!personality().talk(player.getUUID(), false)) return Talked.ECHOED;
             entity.mind().felt(EmotionEvent.COLD_TREATMENT);
             entity.pet().contact(player.getUUID(), false);
-            return true;
+            return Talked.APPLIED;
         }
         if (busyForTalk()) {
-            entity.showReaction("surprise", "busy", FaceTier.Tier.SHORT); return false;
+            entity.showReaction("surprise", "busy", FaceTier.Tier.SHORT); return Talked.REFUSED;
         }
-        if (!personality().talk(player.getUUID(), gentle)) {
-            entity.showReaction("neutral", "heard", FaceTier.Tier.SHORT); return false;
-        }
-        if(gentle)entity.dailyLife().comfort(5);
+        boolean applied = personality().talk(player.getUUID(), gentle);
+        if(gentle&&applied)entity.dailyLife().comfort(5);
         stop();
         // A pet that dreads its owner shrinks where it stands; one that does not goes through the ordinary human contact (a sullen retreat).
         double dread = gentle ? 0 : SocialDisposition.ownerDread(entity, player.getUUID());
@@ -254,15 +265,15 @@ public final class YukkuriSocial implements MotorOwner {
             }
         }
         entity.getLookControl().setLookAt(player, 30, 30);
-        entity.mind().felt(gentle ? EmotionEvent.COMFORTED : EmotionEvent.COLD_TREATMENT);
+        if (applied) entity.mind().felt(gentle ? EmotionEvent.COMFORTED : EmotionEvent.COLD_TREATMENT);
         if (cowers) {
             boolean plead = dread >= OwnerFear.PLEAD_DREAD;
             entity.showReaction(plead ? YukkuriAction.BEG : YukkuriAction.TREMBLE, plead ? "cry" : "teary", "scolded", 60, FaceTier.Tier.MEDIUM);
             GameplayLog.event(entity, "social", "scold cower owner={} dread={} response={}", player.getUUID(), dread, plead ? "plead" : "tremble");
         } else entity.showReaction(gentle ? "happy" : "surprise", gentle ? "gentle" : "scolded", FaceTier.Tier.MEDIUM);
         quarrelPeer = null;
-        entity.pet().contact(player.getUUID(), gentle);
-        return true;
+        if (applied) entity.pet().contact(player.getUUID(), gentle);
+        return applied ? Talked.APPLIED : Talked.ECHOED;
     }
     public boolean canUse() {
         if (task == Task.ANSWER && !answerOpen()) { stop(); return false; }

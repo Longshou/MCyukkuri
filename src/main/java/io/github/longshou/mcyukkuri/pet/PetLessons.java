@@ -298,7 +298,7 @@ public final class PetLessons {
         if (!awaitingFeedback() || !player.getUUID().equals(owner)) return;
         if (!completed) animal.pet().feedback(owner, Feedback.CORRECTION);
         animal.skills().practise(kind, 1, "feedback");
-        animal.pet().addStress(action == CareAction.FLICK ? 10 : 4);
+        animal.pet().addStress(action == CareAction.COLD ? 4 : 10);
         end();
     }
     /** The accepted serving carries any timely feedback until it is swallowed or leaves this mouth. */

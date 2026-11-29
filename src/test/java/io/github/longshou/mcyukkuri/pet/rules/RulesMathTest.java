@@ -42,7 +42,7 @@ class RulesMathTest {
         assertEquals(Feedback.DEMAND, Feedback.sweet(false, true));
         assertEquals(-3, Feedback.DEMAND.gain);
         assertEquals(-3, Feedback.sweet(false, false).gain);
-        assertEquals(-2, Feedback.FAVOR.gain);
+        assertEquals(1, Feedback.PRAISE.gain);
     }
 
     @Test void trainingWillingnessRisesAndSnackDemandsStopAt65() {

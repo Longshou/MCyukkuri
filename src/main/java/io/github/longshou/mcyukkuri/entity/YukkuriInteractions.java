@@ -33,8 +33,8 @@ final class YukkuriInteractions {
                 return owner.mobInteractBase(player,hand);
             }
             if (player instanceof ServerPlayer server) {
+                // The empty hand is the everyday gentle action; the care wheel (interaction key) carries everything else.
                 if(owner.operations().pinned() || owner.operations().table()!=null)InteractionDispatch.perform(server,owner,CareAction.RELEASE);
-                else if(player.isSecondaryUseActive())InteractionDispatch.openCare(server,owner);
                 else owner.social().clickedTalk(player);
             }
             return InteractionResult.sidedSuccess(owner.level().isClientSide);
