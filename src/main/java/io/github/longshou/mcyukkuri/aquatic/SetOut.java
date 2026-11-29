@@ -53,8 +53,9 @@ import net.minecraft.world.phys.Vec3;
  * near brim and seats it after reaching her own seat.
  * Sleeping young, those in the water, those without a seat and those her load rule keeps off the hull stay behind; a failed
  * fetch ends this setting out. She gathers
- * responsive young at the bank first; the hat is set down at a dry stand with her own hop reach to its brim,
- * and she approaches a wandering child on foot before lifting it.
+ * responsive young at the bank first, then counts her family (before the hat goes down and again once she is aboard): a child she
+ * cannot account for is dealt with by {@link Count}, and every child she goes without is written to her headcount when she sets out.
+ * The hat is set down at a dry stand with her own hop reach to its brim, and she approaches a wandering child on foot before lifting it.
  */
 final class SetOut implements Intent, FamilyRendezvous {
     /** The whole setting out (the walk to a far shore included), the post-launch boarding call, and the longer bank gather (ticks). */
