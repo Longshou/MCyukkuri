@@ -389,6 +389,7 @@
     "birth_family_ring": "FM-32",
     "birth_family_ring_near": "FM-33",
     "rain_hat_fetch": "PD-38",
-    "own_hat_placed": "PD-39"
+    "own_hat_placed": "PD-39",
+    "hat_headcount": "PD-40"
   }
 }

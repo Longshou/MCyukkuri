@@ -225,8 +225,8 @@ public final class Headcount {
         var p = body().life().personality();
         for (var entry : kids.entrySet()) {
             var kid = entry.getValue();
-            if (kid.account != Account.NONE) continue;
             if (kid.seek) return new Due(entry.getKey(), Basis.SEEK);
+            if (kid.account != Account.NONE) continue;
             if (kid.cryAt >= 0 && now - kid.cryAt < CRY_KEPT && !counted(entry.getKey(), now)) return new Due(entry.getKey(), Basis.CRY);
         }
         int notice = HeadcountMath.notice(p.attachment(), p.intelligence());
@@ -263,6 +263,12 @@ public final class Headcount {
     public boolean missing(UUID id) {
         var kid = kids.get(id);
         return (kid == null || kid.account == Account.NONE) && !counted(id, now());
+    }
+
+    /** Whether there is still something to do about this child: it is missing, or she means to go to it and has not reached it. */
+    public boolean unresolved(UUID id) {
+        var kid = kids.get(id);
+        return missing(id) || kid != null && kid.seek && !counted(id, now());
     }
 
     public Account account(UUID id) {
@@ -309,14 +315,14 @@ public final class Headcount {
     /** She goes to find it; afloat, that first means the bank. */
     public void seek(UUID id) { kid(id).seek = true; }
 
-    /** It answered her call (it is where it answered from, or in its own home): she knows where it is. */
+    /** It answered her call: in its own home she lets it be; elsewhere she knows where it is and means to go to it. */
     public void answered(UUID id, BlockPos at, boolean atHome) {
         var kid = kid(id);
         kid.account = atHome ? Account.HOME : Account.ANSWERED;
         kid.seen = at;
         kid.region = HeadcountMath.region(at.getX(), at.getZ());
         kid.tried = 0;
-        kid.seek = false;
+        kid.seek = !atHome;
         kid.cryAt = -1;
         GameplayLog.event(body(), "family", "headcount settled child={} how={} at={}", id, atHome ? "at_home" : "answered", at);
     }

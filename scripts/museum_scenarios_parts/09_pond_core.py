@@ -459,6 +459,11 @@ def _load_warning_choice(window):
             return f'{parent}: dismissed a young without an overload capsize'
         # the trade-off seen without a capsize: the young her full hull left on the bank gets her look back from the hull
         left = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out left_ashore=\{[^}]*=hull_full', window)
+        if left and not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount left child=\S+ reason=hull_full returns=true', window[left.start() - 400:left.end() + 400]):
+            return f'{parent}: left a young ashore for a full hull without her count writing the leave (returns=true)'
+        # no second leaving of the same refusal: after the reunion she does not set out for one more hull-full leave
+        if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out left_ashore=\{[^}]*=hull_full', window)) > 1:
+            return f'{parent}: left a young ashore for a full hull again (no errand to set out for)'
         if left and not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* overload beat start child=\S+ verdict=KEEP ferry=true', window[left.end():]):
             return f'{parent}: set out leaving a young ashore for a full hull without looking back at it'
     return None
@@ -1013,6 +1018,47 @@ _SEVER_EXPECT = [r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=2\b[^\n]*f
 _SEVER_SEATS = ((2, 'HEAD'), (3, 'BRIM'))
 
 
+def _headcount_sever(window, scene, parent, far):
+    """The parent's count after the cut (FEATURES 家庭清点): she counts what she perceives against what she has, notices the one
+    child she cannot account for once (look round, worry, call), waits or looks or goes on by her own numbers, and sets out once. The
+    cycle the severance used to leave (carried home, boarded, called ashore, carried again) must not come back."""
+    owner, far_id = _uuid_text(scene, parent), _uuid_text(scene, far)
+    cut = re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* parent dismissed child=\S+ direction=both', window)
+    if cut is None:
+        return f'{parent}: no cut to count after'
+    after = window[cut.end():]
+    noticed = re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount noticed missing=\[[^\]]*' + far_id + r'[^\]]*\] basis=departure', after)
+    if len(noticed) != 1:
+        return f'{parent}: expected one headcount noticed for the far child at departure, saw {len(noticed)}'
+    if not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount tally expected=2 perceived=1 cap=2 exact=true', after):
+        return f'{parent}: no tally of two children expected, one perceived, counting two'
+    seen = re.search(r'headcount noticed missing=\[[^\]]*' + far_id, after)
+    tail = after[seen.end():]
+    beats = re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount (decision|settled|left|reopened) child=' + far_id + r'(?: choice=(\w+)| how=(\w+)| reason=(\w+))?', tail)
+    if not beats:
+        return f'{parent}: noticed the far child but never decided, settled or left it'
+    kinds = [b[0] for b in beats]
+    if 'reopened' in kinds:
+        return f'{parent}: the far child\'s account was reopened with no evidence from it'
+    choices = [b[1] for b in beats if b[0] == 'decision']
+    if any(a == b == 'WAIT' for a, b in zip(choices, choices[1:])):
+        return f'{parent}: waited for the far child twice in a row ({choices})'
+    if kinds[-1] not in ('settled', 'left'):
+        return f'{parent}: the far child\'s count ended on {kinds[-1]}, not a settle or a leave ({kinds})'
+    if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete', after)) != 1:
+        return f'{parent}: set_out did not complete exactly once'
+    retrieves = re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* carry lift started[^\n]*purpose=RETRIEVE', after)
+    if len(retrieves) > 1:
+        return f'{parent}: carried a child home {len(retrieves)} times after the cut (the carry-to-dock loop)'
+    if len(re.findall(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]* end id=set_out result=INTERRUPTED', after)) > 1:
+        return f'{parent}: set_out interrupted more than once'
+    done = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete', after)
+    for ashore in re.finditer(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]* start id=come_ashore [^\n]*young_ashore=([1-9])[^\n]*', after[done.end():]):
+        if far_id in ashore[0]:
+            return f'{parent}: turned back for the far child after setting out ({ashore[0][-90:]})'
+    return None
+
+
 def _severance_scene(sid, title, watch, parent, label, parent_traits, child3_traits, verdict, branch, *, out=5.0, first=80, far_sibling=False, child2_traits=None, step_in=None):
     # The driven-out young is the one that has already learnt to crawl: it walks out at its own gait and can live as a stray at
     # once (a newborn that never practised crawling stays where it is put, and the severance shows nothing).
@@ -1051,7 +1097,8 @@ def _severance_scene(sid, title, watch, parent, label, parent_traits, child3_tra
          smoke=dict(ticks=7200,
                     expect=list(_SEVER_EXPECT),
                     forbid=list(_SEVER_FORBID),
-                    verify=lambda window, s=sid, f=families: _overload_tradeoff(window, s, f) or _escape_needs_place(window) or _bank_pickup_retries(window),
+                    verify=lambda window, s=sid, f=families: _overload_tradeoff(window, s, f) or _escape_needs_place(window) or _bank_pickup_retries(window)
+                    or (_headcount_sever(window, s, parent, far_actor) if far_sibling else None),
                     readout=[f'yukkuri status {sel(who)} raw' for who in (parent, parent + '2', parent + '3')]
                             + ['data get entity @e[tag=seat_reload,limit=1] Riders',
                                'data get entity @e[tag=seat_reload,limit=1] Motion',

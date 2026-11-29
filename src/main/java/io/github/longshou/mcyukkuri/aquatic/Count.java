@@ -61,7 +61,7 @@ final class Count implements Intent {
     @Override public void ended(IntentRunner.Result result) {
         endCall();
         // a search that began and was cut short (no way to the place, the walk refused) is looked at no more: she goes on
-        if (result != IntentRunner.Result.DONE && result != IntentRunner.Result.INTERRUPTED && stage == Stage.WALKED && headcount().missing(target))
+        if (result != IntentRunner.Result.DONE && result != IntentRunner.Result.INTERRUPTED && stage == Stage.WALKED && headcount().unresolved(target))
             giveUp();
     }
 
@@ -72,7 +72,7 @@ final class Count implements Intent {
     private boolean afloat() { return owner.isPassenger(); }
 
     private List<Supplier<Step>> derive() {
-        if (stage != Stage.LOOK && stage != Stage.END && !headcount().missing(target)) stage = Stage.END;
+        if (stage != Stage.LOOK && stage != Stage.END && !headcount().unresolved(target)) stage = Stage.END;
         return switch (stage) {
             case LOOK -> look();
             case NOTICE -> notice();
@@ -102,7 +102,7 @@ final class Count implements Intent {
     /** The look is over: if it is still missing she shows it (the worry follows her attachment) and calls. */
     private List<Supplier<Step>> notice() {
         headcount().refresh();
-        if (!headcount().missing(target)) return done();
+        if (!headcount().unresolved(target)) return done();
         var tally = headcount().tally();
         headcount().noticed(target, tally.missing().isEmpty() ? List.of(target) : tally.missing(), basis);
         int attachment = owner.life().personality().attachment();
@@ -140,19 +140,16 @@ final class Count implements Intent {
 
     private List<Supplier<Step>> decide() {
         var child = child();
+        // one she decided to go to (or that answered from somewhere else) is gone to, afloat once the bank is under her feet
+        if (headcount().seeking(target)) return afloat() ? done() : search();
         if (child == null) return leaveBehind();
-        if (basis == Headcount.Basis.SEEK && !afloat()) return search();
         var decision = headcount().decide(child, pressure.getAsDouble());
         return switch (decision.choice()) {
             // stands where she is and calls on; the next decision cannot be a wait again
             case WAIT -> call(headcount().lastSeen(target), decision.waitTicks(), Stage.DECIDE);
             case SEARCH -> {
-                if (afloat()) {
-                    // no way to walk from the water: the bank first, and the shore pull reads her decision
-                    headcount().seek(target);
-                    yield done();
-                }
-                yield search();
+                headcount().seek(target);
+                yield afloat() ? done() : search();
             }
             case LEAVE -> leaveBehind();
         };

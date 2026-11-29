@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.family.CareDecisionLedger;
 import io.github.longshou.mcyukkuri.family.CareApproach;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.Headcount;
 import io.github.longshou.mcyukkuri.intent.Ask;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.intent.Commitment;
@@ -236,7 +237,9 @@ final class AquaticGoal extends Goal {
         // Her count of the children she has with her: one missing, heard crying or decided on is dealt with before the rest of her day.
         var headcount = body.family().headcount();
         headcount.observe();
-        var due = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
+        var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
+        // one she decided to go to is gone to from the bank (afloat the shore pull brings her there)
+        var due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
         if (due != null) out.add(Desire.of("count_young", num("count_want", 75), List.of(due.child(), due.basis(), headcount.summary()),
                 () -> "child=" + due.child() + " basis=" + due.basis(), () -> new Count(body, due.child(), due.basis(), () -> pressure)));
         if (!aboard) {
