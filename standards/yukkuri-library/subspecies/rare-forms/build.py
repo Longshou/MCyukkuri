@@ -214,14 +214,18 @@ def build_redeye(spec, model, textures):
 
 def build_tail(spec, model, textures):
     bones = model['bones']
+    bmap = {b['name']: i for i, b in enumerate(bones)}
     v = model['vertices']
     moved = 0
     for p in model['parts']:
         if not p['name'].startswith(tuple(spec['tail_parts'])):
             continue
-        pivot = bones[model['weights'][p['start']][0]]['pivot']
+        side_root = 'chen_tail_left' if p['name'].startswith('chen_tail_left') else 'chen_tail_right'
+        root_idx = bmap.get(side_root, model['weights'][p['start']][0])
+        pivot = bones[root_idx]['pivot']
         if 'tail_ball' in spec:
             # A bobbed tail: every segment slides toward the root and swells, so the seven pieces overlap as one tuft.
+            # Keep the short puff ball rigid on the root tail bone rather than flexing along child tail segments.
             ball = spec['tail_ball']
             idx = range(p['start'], p['start'] + p['count'])
             centre = [sum(v[i * 8 + c] for i in idx) / p['count'] for c in range(3)]
@@ -230,6 +234,7 @@ def build_tail(spec, model, textures):
             for i in idx:
                 for c in range(3):
                     v[i * 8 + c] = round(target[c] + (v[i * 8 + c] - centre[c]) * ball['grow'], 6)
+                model['weights'][i] = [root_idx, root_idx, 0]
                 moved += 1
             continue
         for i in range(p['start'], p['start'] + p['count']):
@@ -241,6 +246,21 @@ def build_tail(spec, model, textures):
             z = pivot[2] + d[2] * spec['tail_scale'][2]
             v[k], v[k + 1], v[k + 2] = round(x, 6), round(y, 6), round(z, 6)
             moved += 1
+    if 'tail_ball' not in spec:
+        for side in ('left', 'right'):
+            root_name = f'chen_tail_{side}'
+            if root_name not in bmap:
+                continue
+            pivot = bones[bmap[root_name]]['pivot']
+            for b in bones:
+                if b['name'].startswith(root_name + '_'):
+                    d = [b['pivot'][c] - pivot[c] for c in range(3)]
+                    along = max(0.0, d[2])
+                    b['pivot'] = [
+                        round(pivot[0] * (1 - spec.get('tail_center_pull', 0)) + d[0] * spec['tail_scale'][0], 7),
+                        round(pivot[1] + d[1] * spec['tail_scale'][1] - spec.get('tail_droop', 0) * along, 7),
+                        round(pivot[2] + d[2] * spec['tail_scale'][2], 7),
+                    ]
     return {'moved_tail_vertices': moved}
 
 

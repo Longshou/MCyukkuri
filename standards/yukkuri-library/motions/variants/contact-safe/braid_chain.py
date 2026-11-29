@@ -28,6 +28,51 @@ def chain(names):
     return out+[names['hand_right_tip']]
 
 
+def named_chain(names, root_name):
+    """Bone indices [root, seg_1, ..., tip] under `root_name` for any braid/lock/tail chain, or None."""
+    tip = f'{root_name}_tip'
+    if root_name not in names or tip not in names:
+        return None
+    for prefix in ('braid', 'lock', 'seg'):
+        if f'{root_name}_{prefix}_1' in names:
+            out, k = [names[root_name]], 1
+            while f'{root_name}_{prefix}_{k}' in names:
+                out.append(names[f'{root_name}_{prefix}_{k}'])
+                k += 1
+            return out + [names[tip]]
+    return None
+
+
+def all_chains(model):
+    """Discover every multi-bone hair/tail chain in `model`: list of (root_name, kind, bone_indices)."""
+    names = {b['name']: i for i, b in enumerate(model['bones'])}
+    part_names = [p['name'] for p in model['parts']]
+    found = []
+    braid = chain(names)
+    if braid:
+        found.append(('hand_right', 'braid', braid))
+    for root_name in ('hand_right', 'hand_left'):
+        if root_name == 'hand_right' and braid:
+            continue
+        ch = named_chain(names, root_name)
+        if not ch:
+            continue
+        if any(n.startswith(('tied_lock_', 'cuff_')) for n in part_names):
+            kind = 'sideburn'
+        elif any(n.startswith('patchouli_cheek_lock_') for n in part_names):
+            kind = 'cheek_lock'
+        elif any(n.startswith('predator_ponytail') for n in part_names):
+            kind = 'ponytail'
+        else:
+            kind = 'front_lock'
+        found.append((root_name, kind, ch))
+    for root_name in ('chen_tail_right', 'chen_tail_left'):
+        ch = named_chain(names, root_name)
+        if ch:
+            found.append((root_name, 'tail', ch))
+    return found
+
+
 def euler(r):
     # Authoring rotations (wave/sag key generation), not a sampled bone palette.
     x, y, z = np.radians(r)
@@ -107,8 +152,9 @@ def _sample(keys, t):
 
 
 def graded(value, k, joints):
-    """Joint k's (1 below the root .. `joints` the tail) share of a [root, tail] pair graded along the chain, or the one value."""
+    """Joint k's (1 below the root .. `joints` the tail) share of a per-joint list, a [root, tail] pair, or one scalar."""
     if not isinstance(value, (list, tuple)): return float(value)
+    if len(value) == joints: return float(value[k-1])
     return value[0]+(value[1]-value[0])*((k-1)/(joints-1) if joints > 1 else 0.)
 
 
@@ -156,6 +202,7 @@ def follow(bones, clip, spec):
     joints = len(bones)-1
     delay = np.cumsum([0.]+[graded(spec['lag_seconds'], k, joints) for k in range(1, joints+1)])
     caps = [graded(spec['max_bend_degrees'], k, joints) for k in range(1, joints+1)]
+    sags = [graded(spec['sag_degrees'], k, joints) for k in range(1, joints+1)]
     down = np.array([0., -1., 0.])
     times = sorted({k[0] for k in swing['keys']} | ({k[0] for k in own['keys']} if own else set()))
 
@@ -170,7 +217,7 @@ def follow(bones, clip, spec):
         above, local = W[0], []
         for k in range(1, len(bones)):
             R = partial(_soft(W[k-1].T@W[k], caps[k-1]), slack)
-            world = _sag(above@R, down, spec['sag_degrees']*slack)
+            world = _sag(above@R, down, sags[k-1]*slack)
             local.append(above.T@world); above = world
         if own:
             local[-1] = local[-1]@euler(_sample(own['keys'], t))

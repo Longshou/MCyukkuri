@@ -24,7 +24,7 @@ final class CarryTailCurl {
             "chen_roundtail", new Spec(25, null, 0, 35, 1, 1.8f));
     /** The child sits this far above the shelf's top face (model units). */
     private static final float SHELF_LIFT = .15f;
-    private record Chain(int bone, int[] parts, Vector3f[] joints, Vector3f[] centres, float[] tops) {}
+    private record Chain(int bone, int[] parts, int[] partBones, Vector3f[] joints, Vector3f[] centres, float[] tops) {}
 
     private final Spec spec;
     private final Chain[] chains = new Chain[2];
@@ -55,10 +55,17 @@ final class CarryTailCurl {
             found.sort((a, b) -> Integer.compare(a[0], b[0]));
             int n = found.size();
             int[] indices = new int[n];
+            int[] partBones = new int[n];
             var centres = new Vector3f[n];
             float[] tops = new float[n];
             for (int k = 0; k < n; k++) {
                 var part = list.get(indices[k] = found.get(k)[1]);
+                int pb = bone;
+                if (k > 0) {
+                    String segName = name + (k == n - 1 ? "_tip" : "_seg_" + k);
+                    for (int i = 0; i < bones.length; i++) if (bones[i].name().equals(segName)) { pb = i; break; }
+                }
+                partBones[k] = pb;
                 var centre = new Vector3f();
                 float top = -Float.MAX_VALUE;
                 for (int v = part.start(); v < part.start() + part.count(); v++) {
@@ -72,7 +79,7 @@ final class CarryTailCurl {
             joints[0] = new Vector3f(bones[bone].x(), bones[bone].y(), bones[bone].z());
             for (int k = 1; k < n; k++) joints[k] = new Vector3f(centres[k - 1]).add(centres[k]).mul(.5f);
             joints[n] = new Vector3f(centres[n - 1]).mul(2).sub(joints[n - 1]);
-            curl.chains[side] = new Chain(bone, indices, joints, centres, tops);
+            curl.chains[side] = new Chain(bone, indices, partBones, joints, centres, tops);
             any = true;
         }
         return any ? curl : null;
@@ -88,7 +95,6 @@ final class CarryTailCurl {
             if (chain == null || u <= 0) continue;
             float sign = side == 0 ? -1 : 1;
             var w = world[chain.bone()];
-            var inverse = new Matrix4f(w).invert();
             int n = chain.parts().length;
             var segments = new Matrix4f[n];
             var joint = new Vector3f(chain.joints()[0]);
@@ -101,7 +107,8 @@ final class CarryTailCurl {
                 var turn = new Matrix4f().rotateY(sign * spec.yaw() * u * Mth.DEG_TO_RAD).rotateX(-(want - restPitch) * u * Mth.DEG_TO_RAD);
                 segments[k] = new Matrix4f().translation(joint).mul(turn).translate(-from.x, -from.y, -from.z);
                 joint = segments[k].transformPosition(new Vector3f(chain.joints()[k + 1]));
-                parts.put(chain.parts()[k], new Matrix4f(w).mul(segments[k]).mul(inverse));
+                var partInv = new Matrix4f(world[chain.partBones()[k]]).invert();
+                parts.put(chain.parts()[k], new Matrix4f(w).mul(segments[k]).mul(partInv));
             }
             Vector3f seat;
             if (spec.pitch() == null) {

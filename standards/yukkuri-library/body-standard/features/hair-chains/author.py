@@ -37,6 +37,15 @@ CHAIN_SPECS = {
         'subdivide_step': 0.55,
         'blend_radius': 0.78,
     },
+    'alice': {
+        'joints': [('lock_1', 7.60), ('lock_2', 5.95), ('lock_3', 4.30), ('lock_4', 2.95), ('tip', 1.85)],
+        'subdivide_prefixes': ('alice_hair_front_',),
+        'subdivide_step': 0.45,
+        'blend_radius': 0.65,
+    },
+    'chen': {
+        'tail_chain': ['seg_1', 'seg_2', 'seg_3', 'seg_4', 'seg_5', 'tip'],
+    },
 }
 
 
@@ -104,10 +113,48 @@ def _band_center(pts, y_target, half_band, fallback):
 
 
 def segment(ident, elements, rig, mesh, vertices, atlas_size):
-    """Subdivide long cube locks where needed and insert multi-bone chains under hand_left / hand_right."""
+    """Subdivide long cube locks where needed and insert multi-bone chains under hand_left / hand_right or chen_tail_*."""
     spec = CHAIN_SPECS.get(ident)
     if spec is None:
         return elements
+    existing = {b['name'] for b in rig['bones']}
+    by_name = {b['name']: b for b in rig['bones']}
+    if 'tail_chain' in spec:
+        # Chen's twin tails already consist of 7 overlapping discrete segments (chen_tail_{side}0..6);
+        # insert a 7-bone chain at the overlap midpoints without changing vertex count or part order.
+        suffixes = spec['tail_chain']
+        appended = []
+        for side in ('left', 'right'):
+            root_name = f'chen_tail_{side}'
+            if root_name not in by_name:
+                continue
+            centres = {}
+            for e in elements:
+                if e['bone'] == root_name and e['name'].startswith(root_name):
+                    tail_idx_str = e['name'][len(root_name):]
+                    if tail_idx_str.isdigit():
+                        vv = vertices(e, atlas_size)
+                        n_pts = len(vv) // 8
+                        if n_pts:
+                            centres[int(tail_idx_str)] = [
+                                sum(vv[i] for i in range(0, len(vv), 8)) / n_pts,
+                                sum(vv[i + 1] for i in range(0, len(vv), 8)) / n_pts,
+                                sum(vv[i + 2] for i in range(0, len(vv), 8)) / n_pts,
+                            ]
+            parent = root_name
+            for k, suf in enumerate(suffixes, start=1):
+                name = f'{root_name}_{suf}'
+                if name in existing:
+                    parent = name
+                    continue
+                c_prev = centres.get(k - 1, by_name[root_name]['pivot'])
+                c_curr = centres.get(k, c_prev)
+                pivot = [round(0.5 * (c_prev[a] + c_curr[a]), 7) for a in range(3)]
+                appended.append({'name': name, 'parent': parent, 'pivot': pivot})
+                parent = name
+        rig['bones'] = list(rig['bones']) + appended
+        return elements
+
     joints = spec['joints']
     sub_prefixes = spec['subdivide_prefixes']
     step = spec['subdivide_step']
@@ -131,8 +178,6 @@ def segment(ident, elements, rig, mesh, vertices, atlas_size):
 
     # Append child chain bones at the end of rig['bones'] (topological parent-before-child order,
     # keeping all existing bone indices unchanged for donor-copied weights and downstream references).
-    existing = {b['name'] for b in rig['bones']}
-    by_name = {b['name']: b for b in rig['bones']}
     appended = []
     for side in ('left', 'right'):
         root_name = f'hand_{side}'
@@ -179,9 +224,28 @@ def _joint_intervals(joints, chain_ids, radius, cuff_y=None, cuff_blend=None):
 
 
 def binding(ident, part_name, hand_bone, y, names):
-    """Continuous two-bone skinning with joint-centered smoothstep falloff along a segmented hair chain."""
+    """Continuous two-bone skinning with joint-centered smoothstep falloff along a segmented hair/tail chain."""
     spec = CHAIN_SPECS.get(ident)
-    if spec is None or hand_bone not in ('hand_left', 'hand_right'):
+    if spec is None:
+        return None
+    if 'tail_chain' in spec:
+        if hand_bone not in ('chen_tail_left', 'chen_tail_right'):
+            return None
+        if not part_name.startswith(hand_bone):
+            return None
+        tail_idx_str = part_name[len(hand_bone):]
+        if not tail_idx_str.isdigit():
+            return None
+        k = int(tail_idx_str)
+        suffixes = spec['tail_chain']
+        if k <= 0:
+            b = names[hand_bone]
+        elif k <= len(suffixes):
+            b = names[f'{hand_bone}_{suffixes[k - 1]}']
+        else:
+            b = names[f'{hand_bone}_{suffixes[-1]}']
+        return [b, b, 0.0]
+    if hand_bone not in ('hand_left', 'hand_right'):
         return None
     side = 'left' if hand_bone == 'hand_left' else 'right'
     joints = spec['joints']
@@ -207,8 +271,8 @@ def binding(ident, part_name, hand_bone, y, names):
                 q = _smoothstep((hi - y) / max(1e-6, hi - lo))
                 return [bp, bc, round(q, 7)]
         return [cuff_bone, cuff_bone, 0.0]
-    if ident == 'patchouli':
-        if part_name.startswith(('patchouli_terminal_', 'patchouli_resting_tuft')):
+    if ident in ('patchouli', 'alice'):
+        if ident == 'patchouli' and part_name.startswith(('patchouli_terminal_', 'patchouli_resting_tuft')):
             return [tip, tip, 0.0]
         intervals = _joint_intervals(joints, chain_ids, spec['blend_radius'])
         for hi, lo, bp, bc in intervals:

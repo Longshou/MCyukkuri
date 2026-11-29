@@ -122,11 +122,11 @@
       "shared_rig": "standards/yukkuri-library/assembled/marisa/animation-rig.json",
       "shared_rig_sha256": "ae7cd162b5f51bb10c0558689654a44f1b33910f7e0be2d4649dcf620abff456",
       "geometry_identifier": "geometry.flandre",
-      "model_sha256": "54ebac7085e6c07baf91aac410eff78de8fcaa24e08e8744f642271002b56be6",
-      "rig_sha256": "6ac5b466ab0d133adb7e2a3e77e66d2279927b1ca46e57c240ab4b3059c3e13f",
+      "model_sha256": "5d5814eba8d5653349618938a42bc11f81fb67b52d38019787f84f26b50da6a6",
+      "rig_sha256": "de01dfc77712c15771c9db47e1e1bd2dcb8eab95c1e6bfa1b9ac574e77101f62",
       "elements": 73,
       "triangles": 3370,
-      "bones": 273,
+      "bones": 277,
       "textures": {
         "angry": "64c7a3e55a8476a5cf34f5956fef2b1e3678af36642643b95cf0594ca4036c3e",
         "angry_stare": "556c37f0b533d4b12b3e00420c3542b4c8fc0cc3e947ef8dd2d3e37612f66c36",
@@ -227,6 +227,6 @@
   "inputs": {
     "species.json": "4518949b65793cf1b48bf124798aa9b39e2c27e470ae1b2a198557978c0a988f",
     "species_geometry.py": "eb34b8db80b0bb59df9f70e273cf15ff384ca35f46f1e4d63359ce30886e3849",
-    "author_species.py": "19495791d5f2f3237e46cfa490e73f2cda5f49b066d953ae797da6362b8d6dda"
+    "author_species.py": "4f55afe525f8845025bdfe71e96155ecdf9e9dbbb1dc6688d69541f5ba6c9f8b"
   }
 }

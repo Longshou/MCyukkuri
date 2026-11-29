@@ -15,14 +15,14 @@
       "total_vertices": 100716
     },
     "chen": {
-      "runtime_sha256": "54796db59a8eb0566e81b95c394fad8987f9ed583b020860706bacbfd9d1183a",
-      "surface_sha256": "c7f1ec2283c2d3802fe55415ce920e1b68deeb17e2e27b5415f7284faefc68c2",
+      "runtime_sha256": "989e3802ae69cce4684eb1b7522365b6f2af12295119829580414d9d2deec12c",
+      "surface_sha256": "f4ee8fed5dfa337620308c32b8fb8c732bfa3c2896f39a965a2b6f807f20bde9",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },
     "alice": {
-      "runtime_sha256": "44ace2e0676afd2bbe2dc714fe9de39539bdad689e932d0da8dfefe541db86bf",
-      "surface_sha256": "49d450f9bdd605366c9f8906b55607291da7c4461b29e29d37ccafc94d72d9a1",
+      "runtime_sha256": "0993050561ac5ff01a5fc0383d90e85360c358f8d29d26fb9c2f60953a878d0f",
+      "surface_sha256": "bc19d943125a44e000688849cb1205c095b2cbb65722569ed0624e2cf5dfa717",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },

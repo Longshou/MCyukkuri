@@ -1004,14 +1004,14 @@ def appendage_group(model, bone):
 
 
 def hair_chain_bones(model, root_bone):
-    """Return ordered bone indices [root, seg_1, ..., tip] for a multi-bone braid or hair-lock chain, or None."""
+    """Return ordered bone indices [root, seg_1, ..., tip] for a multi-bone braid, hair-lock or tail chain, or None."""
     names = {b['name']: i for i, b in enumerate(model['bones'])}
     if root_bone not in names:
         return None
     tip = f'{root_bone}_tip'
     if tip not in names:
         return None
-    for prefix in ('braid', 'lock'):
+    for prefix in ('braid', 'lock', 'seg'):
         if f'{root_bone}_{prefix}_1' in names:
             out, k = [names[root_bone]], 1
             while f'{root_bone}_{prefix}_{k}' in names:
@@ -1434,11 +1434,12 @@ def flourish_tracks(model, action, samples, cfg, c):
             for k in range(1, 6):  # the wag runs down the joints, each a little later
                 joint = names.get(f'hand_right_braid_{k}')
                 if joint is not None: track(joint, lambda t, k=k: [0, 0, spec['whip']*wag(spec, t-k*spec['lag'])])
-        elif 'sideburn' in display:
-            spec = display['sideburn']
+        elif 'sideburn' in display or 'cheek_lock' in display:
             for bone, side in (('hand_right', 1), ('hand_left', -1)):
                 hand, group, parts = appendage_group(model, bone)
-                if group == 'sideburn' and parts: track(hand, lambda t, side=side: [held(spec, 'forward_keys', t), 0, side*(held(spec, 'out_keys', t)+wag(spec, t))])
+                if group in ('sideburn', 'cheek_lock') and group in display and parts:
+                    spec = display[group]
+                    track(hand, lambda t, side=side, spec=spec: [held(spec, 'forward_keys', t), 0, side*(held(spec, 'out_keys', t)+wag(spec, t))])
         if 'tail' in display:
             spec = display['tail']
             for bone, side in (('chen_tail_right', 1), ('chen_tail_left', -1)):

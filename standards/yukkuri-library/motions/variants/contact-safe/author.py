@@ -189,7 +189,7 @@ def compile_revision(model, cfg, face, cache=None):
             followed.update(cache.memo('follow', action, [spec, result.get(action)],
                                       lambda: braid_follow(model, spec, result)))
         result.update(followed)
-        result = {name: cache.memo('chain', name, [cfg['braid_chain'], name in owned, clip],
+        result = {name: cache.memo('chain', name, [cfg['braid_chain'], cfg.get('hair_chain_profiles'), name in owned, clip],
                                   lambda: finish_chain(model, cfg, {name: clip}, owned))[name]
                   for name, clip in result.items()}
     else:
@@ -204,11 +204,30 @@ def compile_revision(model, cfg, face, cache=None):
 
 
 def finish_chain(model, cfg, clips, owned):
-    """Shared final chain propagation for full and selected-family exports."""
-    chain = braid_chain.chain({b['name']: i for i, b in enumerate(model['bones'])})
-    if not chain:
+    """Shared final chain propagation for full and selected-family exports.
+
+    Propagates Marisa's braid chain identically via `cfg['braid_chain']` (skipping `owned` aquatic clips),
+    and propagates every other multi-bone hair/tail chain via `cfg['hair_chain_profiles']` whenever the clip
+    drives the chain root without already authoring its inner joints.
+    """
+    chains = braid_chain.all_chains(model)
+    if not chains:
         return clips
-    return {k: clip if k in owned else braid_chain.follow(chain, clip, cfg['braid_chain']) for k, clip in clips.items()}
+    profiles = cfg.get('hair_chain_profiles', {})
+    out = {}
+    for k, clip in clips.items():
+        cur = clip
+        for root_name, kind, bones in chains:
+            if kind == 'braid':
+                if k in owned:
+                    continue
+                cur = braid_chain.follow(bones, cur, cfg['braid_chain'])
+            else:
+                prof = profiles.get(kind)
+                if prof is not None:
+                    cur = braid_chain.follow(bones, cur, prof)
+        out[k] = cur
+    return out
 
 
 # ---------------------------------------------------- single braid follow (v8)
@@ -226,8 +245,10 @@ def braid_follow(model, cfg, corrected=None):
     names = {b['name']: i for i, b in enumerate(model['bones'])}
     braid = [i for p in model['parts'] if p['name'].startswith('braid_lock_') for i in range(p['start'], p['start']+p['count'])]
     skin = next((p for p in model['parts'] if 'body_surface' in p['name']), None)
-    if not spec or not braid or skin is None or 'hand_right' not in names:
+    if not spec or skin is None:
         return {}
+    if not braid or 'hand_right' not in names:
+        return _hair_follow(model, cfg, corrected)
     hand = names['hand_right']; parent = model['bones'][hand]['parent']; pivot = np.array(model['bones'][hand]['pivot'])
     V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; W = np.array(model['weights'])
     # Only a braid carried by the hand bone swings; skin-following braids (sparse, bean) move with the body.
@@ -236,7 +257,7 @@ def braid_follow(model, cfg, corrected=None):
         if b['parent'] in carried: carried.add(i)
     braid = [i for i in braid if int(W[i][0]) in carried]
     if not braid:
-        return {}
+        return _hair_follow(model, cfg, corrected)
     tri = np.arange(skin['start'], skin['start']+skin['count']).reshape(-1, 3)
     points = np.unique(np.round(V[braid], 4), axis=0)
 
@@ -319,4 +340,311 @@ def braid_follow(model, cfg, corrected=None):
         keys = [[round(t, 8), 0, round(y, 5), round(z, 5)] for t, y, z in zip(times, ys, zs)]
         if clip['loop']: keys[-1][2:] = keys[0][2:]
         out[action] = dict(clip, tracks=[tr for tr in clip['tracks'] if tr['bone'] != hand]+[{'bone': hand, 'channel': 'rotation', 'keys': keys}])
+    return out
+
+
+_HAIR_FOLLOW_CACHE = {}
+
+
+def _hair_follow(model, cfg, corrected=None):
+    """Non-Marisa hanging hair follow: body-twist tracking + minimal outward splay to clear skin & floor.
+
+    When a model's hair root sits close to headwear (Patchouli's bonnet) and the tips reach the floor,
+    root splay is capped at `max_root_splay` and remaining floor contact is resolved by smoothly draping
+    the lower chain joints outward instead of lifting the root into the hat."""
+    hf = cfg.get('hair_follow')
+    actions = cfg.get('braid_follow', {}).get('actions', [])
+    if not hf or not actions or model.get('house'):
+        return {}
+
+    def euler(r):
+        x, y, z = np.radians(r)
+        cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+        return np.array([[cz*cy, cz*sy*sx-sz*cx, cz*sy*cx+sz*sx], [sz*cy, sz*sy*sx+cz*cx, sz*sy*cx-cz*sx], [-sy, cy*sx, cy*cx]])
+
+    def value(keys, t):
+        if t <= keys[0][0]: return keys[0][1:]
+        for a, b in zip(keys, keys[1:]):
+            if t <= b[0]:
+                q = (t-a[0])/(b[0]-a[0]) if b[0] > a[0] else 0
+                return [x+(y-x)*q for x, y in zip(a[1:], b[1:])]
+        return keys[-1][1:]
+
+    def skin_meta(T):
+        A, B, C = T[:, 0], T[:, 1], T[:, 2]
+        n = np.cross(B-A, C-A); n /= np.linalg.norm(n, axis=1, keepdims=True)+1e-12
+        return (A+B+C)/3, n
+
+    near_sq = float(hf['near']) ** 2
+    pad = float(hf['near']) + 2.5
+
+    def depth(P, ctr, normals):
+        if len(ctr) == 0:
+            return 0.0
+        diff = P[:, None, :] - ctr[None, :, :]
+        d2 = (diff * diff).sum(-1)
+        j = d2.argmin(1)
+        idx = np.arange(len(P))
+        return float(np.max(-((P-ctr[j])*normals[j]).sum(-1)*(d2[idx, j] < near_sq)))
+
+    cache_key = (id(model), model['id'])
+    prep = _HAIR_FOLLOW_CACHE.get(cache_key)
+    if prep is None:
+        names = {b['name']: i for i, b in enumerate(model['bones'])}
+        skin = next((p for p in model['parts'] if 'body_surface' in p['name']), None)
+        if skin is None:
+            _HAIR_FOLLOW_CACHE[cache_key] = False
+            return {}
+        V = np.array(model['vertices']).reshape(-1, 8)[:, :3]
+        W = np.array(model['weights'])
+        tri = np.arange(skin['start'], skin['start']+skin['count']).reshape(-1, 3)
+        cap = hf.get('model_caps', {}).get(model['id'], {})
+        max_root = float(cap.get('max_root_splay', hf['max_splay_degrees']))
+        drape_suffixes = cap.get('floor_drape_bones', [])
+        drape_weights = cap.get('floor_drape_weights', [])
+        max_drape = float(cap.get('max_floor_drape', 0.0))
+        chain_by_root = {r: (kind, bones) for r, kind, bones in braid_chain.all_chains(model)}
+        profiles = cfg.get('hair_chain_profiles', {})
+        sides = []
+        for bone_name, side in (('hand_right', 1), ('hand_left', -1)):
+            if bone_name not in names:
+                continue
+            hand = names[bone_name]
+            carried = {hand}
+            for i, b in enumerate(model['bones']):
+                if b['parent'] in carried:
+                    carried.add(i)
+            verts = [i for p in model['parts']
+                     if 'body_surface' not in p['name'] and not p.get('anatomy') and not p['name'].startswith('face_')
+                     for i in range(p['start'], p['start']+p['count'])
+                     if int(W[i][0]) in carried]
+            if not verts:
+                continue
+            _, uniq_idx = np.unique(np.round(V[verts], 3), axis=0, return_index=True)
+            uverts = [verts[i] for i in sorted(uniq_idx)]
+            if len(uverts) > 72:
+                pts_u = V[uverts]
+                keep = set(np.argsort(pts_u[:, 1])[:16].tolist())
+                keep.update(np.argsort(np.abs(pts_u[:, 0]))[:16].tolist())
+                step = max(1, len(uverts) // 48)
+                keep.update(range(0, len(uverts), step))
+                uverts = [uverts[i] for i in sorted(keep)]
+            pts_u = V[uverts]
+            low_verts = [uverts[i] for i in np.argsort(pts_u[:, 1])[:16]]
+            ch_info = chain_by_root.get(bone_name)
+            ch_bones = ch_info[1] if ch_info else None
+            ch_prof = profiles.get(ch_info[0]) if ch_info else None
+            drape_ids = [names[f'{bone_name}_{s}'] for s in drape_suffixes if f'{bone_name}_{s}' in names] if drape_suffixes else []
+            sides.append({
+                'name': bone_name, 'side': side, 'hand': hand,
+                'parent': model['bones'][hand]['parent'], 'pivot': np.array(model['bones'][hand]['pivot'], float),
+                'verts': uverts, 'low_verts': low_verts, 'points': V[uverts],
+                'chain': ch_bones, 'lag': braid_chain.phase(ch_prof, len(ch_bones)-1) if (ch_bones and ch_prof) else 0.0,
+                'drape_ids': drape_ids,
+            })
+        if not sides:
+            _HAIR_FOLLOW_CACHE[cache_key] = False
+            return {}
+        skin_verts = np.unique(tri)
+        skin_map = np.empty(len(V), dtype=int); skin_map[skin_verts] = np.arange(len(skin_verts))
+        tri_local = skin_map[tri]
+        hv_skin = np.c_[V[skin_verts], np.ones(len(skin_verts))]
+        wa_skin, wb_skin, wq_skin = W[skin_verts, 0].astype(int), W[skin_verts, 1].astype(int), W[skin_verts, 2:3]
+        rest_skin = V[skin_verts][tri_local]
+        nn = np.cross(rest_skin[:, 1]-rest_skin[:, 0], rest_skin[:, 2]-rest_skin[:, 0]); cc = rest_skin.mean(1)
+        if (nn*(cc-np.c_[np.zeros(len(cc)), cc[:, 1], np.zeros(len(cc))])).sum(-1).mean() < 0:
+            tri_local = tri_local[:, ::-1]; rest_skin = rest_skin[:, ::-1]
+        rest_ctr, rest_n = skin_meta(rest_skin)
+        for sinfo in sides:
+            P0 = sinfo['points']
+            lo_b, hi_b = P0.min(0) - pad, P0.max(0) + pad
+            mask0 = ((rest_ctr >= lo_b) & (rest_ctr <= hi_b)).all(1)
+            sinfo['baseline'] = depth(P0, rest_ctr[mask0], rest_n[mask0])
+            sinfo['rest_min_y'] = float(P0[:, 1].min())
+            sinfo['floor_target'] = min(hf['floor_clearance'], max(0.0, sinfo['rest_min_y']))
+            sinfo['span'] = (sinfo['points'][:, 1].min(), sinfo['points'][:, 1].max())
+            sinfo['rest_mask'] = mask0
+        prep = {
+            'V': V, 'W': W, 'sides': sides, 'max_root': max_root, 'drape_weights': drape_weights, 'max_drape': max_drape,
+            'tri_local': tri_local, 'hv_skin': hv_skin, 'wa_skin': wa_skin, 'wb_skin': wb_skin, 'wq_skin': wq_skin,
+            'rest_ctr': rest_ctr, 'rest_n': rest_n,
+            'root': names.get('root', -1), 'root_pivot': np.array(model['bones'][names['root']]['pivot'], float) if 'root' in names else np.zeros(3),
+            'slices': [(i, b['pivot'][1]) for i, b in enumerate(model['bones']) if b['name'].startswith('soft_head_slice_')],
+        }
+        _HAIR_FOLLOW_CACHE[cache_key] = prep
+    if prep is False:
+        return {}
+
+    V, W, sides = prep['V'], prep['W'], prep['sides']
+    max_root, drape_weights, max_drape = prep['max_root'], prep['drape_weights'], prep['max_drape']
+    tri_local, hv_skin = prep['tri_local'], prep['hv_skin']
+    wa_skin, wb_skin, wq_skin = prep['wa_skin'], prep['wb_skin'], prep['wq_skin']
+    rest_ctr, rest_n, root_idx, root_pivot, slices = prep['rest_ctr'], prep['rest_n'], prep['root'], prep['root_pivot'], prep['slices']
+
+    def frame_full(clip, t):
+        pose = {}
+        for tr in clip['tracks']:
+            pose.setdefault(tr['bone'], {})[tr['channel']] = value(tr['keys'], t)
+        mats = []
+        for i, b in enumerate(model['bones']):
+            p = pose.get(i, {}); m = np.eye(4); s = np.array(p.get('scale', [1, 1, 1]))
+            m[:3, :3] = euler(p.get('rotation', [0, 0, 0]))*s; pv = np.array(b['pivot'])
+            m[:3, 3] = pv+np.array(p.get('position', [0, 0, 0]))-m[:3, :3]@pv
+            mats.append(mats[b['parent']]@m if b['parent'] >= 0 else m)
+        return pose, np.array(mats)
+
+    def frame_root_only(clip, t):
+        p = {}
+        for tr in clip['tracks']:
+            if tr['bone'] == root_idx:
+                p[tr['channel']] = value(tr['keys'], t)
+        m = np.eye(4); s = np.array(p.get('scale', [1, 1, 1]))
+        m[:3, :3] = euler(p.get('rotation', [0, 0, 0]))*s
+        m[:3, 3] = root_pivot + np.array(p.get('position', [0, 0, 0])) - m[:3, :3]@root_pivot
+        return m
+
+    def skin_at(mats):
+        pa = np.einsum('nij,nj->ni', mats[wa_skin], hv_skin)[:, :3]
+        pb = np.einsum('nij,nj->ni', mats[wb_skin], hv_skin)[:, :3]
+        return (pa*(1-wq_skin)+pb*wq_skin)[tri_local]
+
+    def lock_at_mat(parent_m, sinfo, y, z_signed):
+        R = euler([0, y, z_signed]); local = (sinfo['points']-sinfo['pivot'])@R.T+sinfo['pivot']
+        return local @ parent_m[:3, :3].T + parent_m[:3, 3]
+
+    def chain_posed_min_y(parent_m, sinfo, y, z_signed, drape_signed):
+        """Evaluate world min-Y of the lowest lock vertices with root [0, y, z_signed] and lower drape joints."""
+        overrides = {sinfo['hand']: [0., y, z_signed]}
+        for bid, w in zip(sinfo['drape_ids'], drape_weights):
+            overrides[bid] = [0., 0., drape_signed * w]
+        c_mats = {}
+        for idx_in, bi in enumerate(sinfo['chain']):
+            b = model['bones'][bi]
+            m = np.eye(4)
+            rot = overrides.get(bi, [0., 0., 0.])
+            m[:3, :3] = euler(rot); pv = np.array(b['pivot'])
+            m[:3, 3] = pv - m[:3, :3]@pv
+            pm = parent_m if idx_in == 0 else c_mats[b['parent']]
+            c_mats[bi] = pm @ m
+        u = sinfo['low_verts']
+        pts = V[u]
+        out_y = np.empty(len(u), float)
+        for k, vi in enumerate(u):
+            a, b_idx, q = int(W[vi, 0]), int(W[vi, 1]), float(W[vi, 2])
+            ma = c_mats.get(a, parent_m); mb = c_mats.get(b_idx, parent_m)
+            ya = float(ma[1, :3] @ pts[k] + ma[1, 3])
+            yb = float(mb[1, :3] @ pts[k] + mb[1, 3])
+            out_y[k] = ya*(1-q) + yb*q
+        return float(out_y.min())
+
+    out = {}
+    for action in actions:
+        clip = (corrected or {}).get(action) or model['clips'].get(action)
+        if not clip:
+            continue
+        authored_rot = {tr['bone'] for tr in clip['tracks'] if tr['channel'] == 'rotation'}
+        active_sides = [s for s in sides if s['hand'] not in authored_rot]
+        if not active_sides:
+            continue
+        track_bones = {tr['bone'] for tr in clip['tracks']}
+        root_only = root_idx >= 0 and track_bones.issubset({root_idx})
+        count = math.ceil(clip['duration']/hf['sample_seconds'])
+        times = [clip['duration']*i/count for i in range(count+1)]
+        if root_only:
+            root_mats = [frame_root_only(clip, t) for t in times]
+        else:
+            frames = [frame_full(clip, t) for t in times]
+            skins = [skin_meta(skin_at(mats)) for _, mats in frames]
+        new_tracks = []
+        replaced_bones = set()
+        for sinfo in active_sides:
+            side = sinfo['side']
+            use_drape = bool(sinfo['drape_ids'] and max_drape > 0)
+            ys, zs, drapes = [], [], []
+            if root_only:
+                rc = rest_ctr[sinfo['rest_mask']]; rn = rest_n[sinfo['rest_mask']]
+                for M in root_mats:
+                    A = M[:3, :3]; tvec = M[:3, 3]
+                    sub_c = rc @ A.T + tvec
+                    inv_AT = np.linalg.inv(A).T
+                    sub_n = rn @ inv_AT.T
+                    sub_n /= np.linalg.norm(sub_n, axis=1, keepdims=True) + 1e-12
+                    P0 = lock_at_mat(M, sinfo, 0.0, 0.0)
+                    def root_ok(z_try, P_pre=None):
+                        P = P_pre if P_pre is not None else lock_at_mat(M, sinfo, 0.0, side*z_try)
+                        if not use_drape and P[:, 1].min() < sinfo['floor_target']:
+                            return False
+                        return depth(P, sub_c, sub_n) <= sinfo['baseline'] + hf['skin_tolerance']
+                    if root_ok(0.0, P0):
+                        z = 0.0
+                    else:
+                        step = hf['step_degrees']; hi_s = int(math.ceil(max_root / step)); lo_s = 1
+                        while lo_s < hi_s:
+                            mid = (lo_s + hi_s) // 2
+                            if root_ok(mid * step): hi_s = mid
+                            else: lo_s = mid + 1
+                        z = min(max_root, hi_s * step)
+                    d_ang = 0.0
+                    if use_drape and chain_posed_min_y(M, sinfo, 0.0, side*z, 0.0) < sinfo['floor_target']:
+                        lo_d, hi_d = 1, int(math.ceil(max_drape / 2.0))
+                        while lo_d < hi_d:
+                            mid = (lo_d + hi_d) // 2
+                            if chain_posed_min_y(M, sinfo, 0.0, side*z, side*(mid*2.0)) >= sinfo['floor_target']: hi_d = mid
+                            else: lo_d = mid + 1
+                        d_ang = min(max_drape, hi_d * 2.0)
+                    ys.append(0.0); zs.append(z); drapes.append(d_ang)
+            else:
+                for (pose, mats), (ctr, normals) in zip(frames, skins):
+                    twist = [pose.get(i, {}).get('rotation', [0, 0, 0])[1] for i, yy in slices if sinfo['span'][0] <= yy <= sinfo['span'][1]]
+                    y = float(np.mean(twist)) if twist else 0.0
+                    pm = mats[sinfo['parent']]
+                    P0 = lock_at_mat(pm, sinfo, y, 0.0)
+                    lo_b, hi_b = P0.min(0) - pad, P0.max(0) + pad
+                    mask = ((ctr >= lo_b) & (ctr <= hi_b)).all(1)
+                    sub_c, sub_n = ctr[mask], normals[mask]
+                    def root_ok(z_try, P_pre=None):
+                        P = P_pre if P_pre is not None else lock_at_mat(pm, sinfo, y, side*z_try)
+                        if not use_drape and P[:, 1].min() < sinfo['floor_target']:
+                            return False
+                        return depth(P, sub_c, sub_n) <= sinfo['baseline'] + hf['skin_tolerance']
+                    if root_ok(0.0, P0):
+                        z = 0.0
+                    else:
+                        step = hf['step_degrees']; hi_s = int(math.ceil(max_root / step)); lo_s = 1
+                        while lo_s < hi_s:
+                            mid = (lo_s + hi_s) // 2
+                            if root_ok(mid * step): hi_s = mid
+                            else: lo_s = mid + 1
+                        z = min(max_root, hi_s * step)
+                    d_ang = 0.0
+                    if use_drape and chain_posed_min_y(pm, sinfo, y, side*z, 0.0) < sinfo['floor_target']:
+                        lo_d, hi_d = 1, int(math.ceil(max_drape / 2.0))
+                        while lo_d < hi_d:
+                            mid = (lo_d + hi_d) // 2
+                            if chain_posed_min_y(pm, sinfo, y, side*z, side*(mid*2.0)) >= sinfo['floor_target']: hi_d = mid
+                            else: lo_d = mid + 1
+                        d_ang = min(max_drape, hi_d * 2.0)
+                    ys.append(y); zs.append(z); drapes.append(d_ang)
+            if max(zs) < 1 and max(abs(v) for v in ys) < 1 and max(drapes) < 1:
+                continue
+            k = max(1, round((hf['smooth_seconds']+sinfo['lag'])/hf['sample_seconds']))
+            def held(values):
+                v = np.array(values); m = len(v)
+                idx = lambda j: j % (m-1) if clip['loop'] else min(max(j, 0), m-1)
+                peak = np.array([max(v[idx(j+o)] for o in range(-k, k+1)) for j in range(m)])
+                return [float(np.mean([peak[idx(j+o)] for o in range(-k, k+1)])) for j in range(m)]
+            zs = held(zs)
+            keys = [[round(t, 8), 0, round(y, 5), round(side*z, 5)] for t, y, z in zip(times, ys, zs)]
+            if clip['loop']: keys[-1][2:] = keys[0][2:]
+            replaced_bones.add(sinfo['hand'])
+            new_tracks.append({'bone': sinfo['hand'], 'channel': 'rotation', 'keys': keys})
+            if max(drapes) >= 1.0:
+                drapes = held(drapes)
+                for bid, w in zip(sinfo['drape_ids'], drape_weights):
+                    dkeys = [[round(t, 8), 0, 0, round(side*d*w, 5)] for t, d in zip(times, drapes)]
+                    if clip['loop']: dkeys[-1][1:] = dkeys[0][1:]
+                    replaced_bones.add(bid)
+                    new_tracks.append({'bone': bid, 'channel': 'rotation', 'keys': dkeys})
+        if new_tracks:
+            out[action] = dict(clip, tracks=[tr for tr in clip['tracks'] if tr['bone'] not in replaced_bones] + new_tracks)
     return out

@@ -103,5 +103,62 @@
     "max_bend_degrees": [6, 22],
     "sag_degrees": 1.0,
     "settle_seconds": 0.3
+  },
+  "hair_chain_profiles": {
+    "note": "Species-adapted travelling-wave chain profiles carrying Marisa's braid_chain physics (graded lag, tanh bend damping, gravity sag, end-of-clip settle) to every other multi-bone hair/tail chain.",
+    "sideburn": {
+      "lag_seconds": [0.026, 0.036, 0.046, 0.052, 0.068],
+      "max_bend_degrees": [7, 13, 16, 10, 22],
+      "sag_degrees": [1.5, 2.2, 2.8, 1.4, 3.2],
+      "settle_seconds": 0.28
+    },
+    "cheek_lock": {
+      "lag_seconds": [0.034, 0.046, 0.058, 0.070, 0.084],
+      "max_bend_degrees": [5, 11, 16, 20, 24],
+      "sag_degrees": [1.2, 2.0, 2.8, 3.4, 3.8],
+      "settle_seconds": 0.34
+    },
+    "front_lock": {
+      "lag_seconds": [0.028, 0.038, 0.050, 0.062, 0.074],
+      "max_bend_degrees": [6, 12, 16, 20, 22],
+      "sag_degrees": [1.0, 1.8, 2.4, 2.8, 3.2],
+      "settle_seconds": 0.30
+    },
+    "ponytail": {
+      "lag_seconds": [0.030, 0.045, 0.062, 0.078],
+      "max_bend_degrees": [8, 14, 20, 24],
+      "sag_degrees": [1.2, 2.0, 2.8, 3.4],
+      "settle_seconds": 0.28
+    },
+    "tail": {
+      "lag_seconds": [0.024, 0.032, 0.042, 0.052, 0.064, 0.078],
+      "max_bend_degrees": [8, 13, 18, 22, 26, 30],
+      "sag_degrees": 0.0,
+      "settle_seconds": 0.32
+    }
+  },
+  "hair_follow": {
+    "note": "Non-Marisa hanging hair locks follow body twist and splay outward just enough to stay clear of skin and floor. Patchouli caps root splay under her bonnet and drapes lower lock joints outward when crouching.",
+    "sample_seconds": 0.04,
+    "max_splay_degrees": 24,
+    "step_degrees": 1.0,
+    "skin_tolerance": 0.02,
+    "floor_clearance": 0.03,
+    "near": 1.2,
+    "smooth_seconds": 0.12,
+    "model_caps": {
+      "patchouli": {
+        "max_root_splay": 12,
+        "floor_drape_bones": ["lock_1", "lock_2", "lock_3", "lock_4"],
+        "floor_drape_weights": [0.16, 0.28, 0.30, 0.26],
+        "max_floor_drape": 86
+      },
+      "remilia": {
+        "max_root_splay": 14
+      },
+      "flandre": {
+        "max_root_splay": 14
+      }
+    }
   }
 }

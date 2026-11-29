@@ -44,7 +44,7 @@
       "diameter": 0.11875
     },
     "chen": {
-      "model_sha256": "54796db59a8eb0566e81b95c394fad8987f9ed583b020860706bacbfd9d1183a",
+      "model_sha256": "989e3802ae69cce4684eb1b7522365b6f2af12295119829580414d9d2deec12c",
       "part": "chen_hat_lower",
       "triangle": 26820,
       "weights": [
@@ -65,9 +65,9 @@
       "diameter": 0.09375
     },
     "alice": {
-      "model_sha256": "44ace2e0676afd2bbe2dc714fe9de39539bdad689e932d0da8dfefe541db86bf",
+      "model_sha256": "0993050561ac5ff01a5fc0383d90e85360c358f8d29d26fb9c2f60953a878d0f",
       "part": "alice_band_red_2",
-      "triangle": 35121,
+      "triangle": 38385,
       "weights": [
         0.4545454545454536,
         0.4508599508599519,
@@ -170,7 +170,7 @@
       "diameter": 0.1
     },
     "flandre": {
-      "model_sha256": "2f8f9b2ead0b7f95bbb507bfb5b5c337c820d8577cbdfcb7ab6df910d516b576",
+      "model_sha256": "ebcfb21ba0060cb317d3ad82eaa5ca2f7da18fe2628d573d386edec02d5042d3",
       "part": "predator_cap_crown",
       "triangle": 7224,
       "weights": [
@@ -401,9 +401,9 @@
       "diameter": 0.11875
     },
     "myon": {
-      "model_sha256": "681ef8898f25926bdf29bfdc2c218ca6dd97302bf16983a3d1c69f502e90e095",
+      "model_sha256": "c3598271f647163ba018a87975ce18ee3282501efc309e6d24c8b45f0dde01a6",
       "part": "alice_band_red_2",
-      "triangle": 35121,
+      "triangle": 38385,
       "weights": [
         0.4545454545454536,
         0.4508599508599519,
@@ -422,9 +422,9 @@
       "diameter": 0.1
     },
     "myon_redeye": {
-      "model_sha256": "a7e2c56060c8b1c09b8ce995f6df6585829072a5ef50c9e99cb7f1beb2ebf707",
+      "model_sha256": "d67de155690bd124ad4145e32056fb101095ad288c091c2d028c832a2ccf2f62",
       "part": "alice_band_red_2",
-      "triangle": 35121,
+      "triangle": 38385,
       "weights": [
         0.4545454545454536,
         0.4508599508599519,
@@ -443,7 +443,7 @@
       "diameter": 0.1
     },
     "chen_longtail": {
-      "model_sha256": "9c21486b322ba310c766fc276a731edc9acbb063ffef3fcd196418c7bef0c9e9",
+      "model_sha256": "4358715ac23140b5513c05f742ceefd43bbd8713969e4c0205a626845bf33444",
       "part": "chen_hat_lower",
       "triangle": 26820,
       "weights": [
@@ -464,7 +464,7 @@
       "diameter": 0.09375
     },
     "chen_roundtail": {
-      "model_sha256": "8ffecff20efc63ebbedc094a9e1a443292f77b0a7737e469b9a534e9d5b92b7d",
+      "model_sha256": "fc4c55814bedde244650d0650f0f096983c9a0dd711cc518b3911fab789a4395",
       "part": "chen_hat_lower",
       "triangle": 26820,
       "weights": [
@@ -485,7 +485,7 @@
       "diameter": 0.09375
     },
     "marisa_kotatsu": {
-      "model_sha256": "1e11587f7dbd89a186f42b33ade9643bd30f6a8bae36c39b4410922b259596b7",
+      "model_sha256": "f17dabca2a55c86af5862aa5ae20fb111963110f016d4cf4c0fb3a03f5251003",
       "part": "brim_front",
       "triangle": 13977,
       "weights": [
@@ -970,7 +970,7 @@
       "diameter": 0.11875
     },
     "accessory_reimu_sparse": {
-      "model_sha256": "b2f14d0f0bab9056631393abd8548d50c469fe0c32a4f99ef205dbd8baddc326",
+      "model_sha256": "73f2de7e0c3a005d3421c0f298f3cf80ff14606b8378d0577e4ae7e20a08ace6",
       "part": "bow_outer_1",
       "triangle": 684,
       "weights": [
@@ -991,7 +991,7 @@
       "diameter": 0.11875
     },
     "accessory_reimu_face": {
-      "model_sha256": "ef8bc2527ce0e2d0c056a0fbefd5b1d0f38c13b4fd7b461d5c2ee97603c8a393",
+      "model_sha256": "01c0537815e0117ae3e7ae05eacbf701edc27606c4f734788b5cf2a741dcffb4",
       "part": "bow_outer_1",
       "triangle": 684,
       "weights": [
