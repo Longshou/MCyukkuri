@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.intent.DriveWeights;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.TravelRange;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Beckon;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
@@ -458,10 +459,10 @@ final class AquaticGoal extends Goal {
             YukkuriEntity watching = null;
             String watched = null;
             boolean steady = steadyFooting();
-            // The one with the least breath left is decided first (ties keep nearest first): a faller is not left to drown while a
-            // nearer one with breath to spare is taken.
-            var byBreath = AquaticLife.young(body).stream().sorted(Comparator.comparingInt(YukkuriEntity::getAirSupply)).toList();
-            for (var y : byBreath) {
+            // The one that can swim the least further on its breath is decided first (ties keep nearest first): a newborn that
+            // paddles slowly is not left to drown while a juvenile with a few ticks less breath that swims out by itself is taken.
+            var byReach = AquaticLife.young(body).stream().sorted(Comparator.comparingDouble(AquaticGoal::swimReach)).toList();
+            for (var y : byReach) {
                 String id = y.isInWaterOrBubble() ? ledger.openOf(y.getUUID(), "water") : null;
                 if (id == null) continue;
                 if (!steady) {
@@ -485,6 +486,11 @@ final class AquaticGoal extends Goal {
             if (drive().runner() != null && drive().runner().intent() instanceof Rescue.Watch w) out.add(watch(w.faller(), w.incident()));
             else if (watching != null) out.add(watch(watching, watched));
         }
+    }
+
+    /** How far (blocks) a faller can still swim before its breath is gone: its own pace over the breath it has left. */
+    private static double swimReach(YukkuriEntity faller) {
+        return Math.max(0, faller.getAirSupply()) * BodyAbility.of(faller).swimSpeed();
     }
 
     /** One of her young is in the water with its incident open, or her rescue of it is running: saving it comes before any verdict, which
