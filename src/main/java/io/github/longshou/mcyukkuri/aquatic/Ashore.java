@@ -225,9 +225,11 @@ final class Ashore implements Intent {
     /** A young of hers on the hull leaving it by its own power: with a way ashore of its own, or taking it already. */
     private boolean youngLeaving(PlacedHatEntity hat) {
         for (var child : AquaticLife.young(owner)) {
-            if (child.getVehicle() != hat || !leavesByItself(child)) continue;
             var running = IntentRunner.running(child);
-            if (running != null && running.intent().id().equals("follow_ashore") || Waters.brimAshore(hat, child) != null) return true;
+            // one already in the air off the brim has left the hull but has not landed: she does not jump into its landing
+            if (running != null && running.intent().id().equals("follow_ashore")) return true;
+            if (child.getVehicle() != hat || !leavesByItself(child)) continue;
+            if (Waters.brimAshore(hat, child) != null) return true;
         }
         return false;
     }
