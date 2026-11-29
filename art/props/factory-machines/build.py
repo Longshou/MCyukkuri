@@ -72,7 +72,9 @@ RIM = '#cdb2a6'
 
 # Complementary pre-modern machine ramps using the same hue-shift discipline
 STONE = ['#2b2e35', '#424752', '#5d6370', '#7b8291']
-FROST = ['#4c7ca8', '#78a9d1', '#a7d2f0', '#d6eefb', '#f0f9ff']
+COPPER = ['#5c2817', '#8c4427', '#b8653c', '#de8d60']
+MIST = ['#7c9794', '#a6bebb', '#cfdedc', '#edf4f3']
+WARM_GLOW = ['#a85814', '#d98a26', '#f7be4a', '#fff0a8']
 RAMUNE = ['#2e6e68', '#4f9c92', '#7ac8bc', '#ade5db']
 PULP = ['#3d1712', '#69271b', '#943c24', '#bd5e34']
 DIAL = '#ede6cf'
@@ -272,125 +274,141 @@ def brood_restraint_textures() -> dict[str, Image.Image]:
 
 
 def brood_restraint_model(occupied: bool) -> dict:
-    """Upright 1-block brood cradle facing north (-z) with back-right IV pole & OJ drip bottle."""
+    """Wide-cradle 1-block brood restraint facing north (-z) with back-right IV pole & OJ drip bottle."""
     els = []
 
-    # 4 corner legs (y=0..3.5, NO down face at y=0, NO up face under platform)
-    for lx in (1.0, 12.5):
-        for lz in (1.0, 12.5):
+    # 4 corner legs (y=0..3.0, NO down face at y=0, NO up face under platform)
+    for lx in (0.5, 13.5):
+        for lz in (0.5, 13.5):
             els.append(box(
-                [lx, 0.0, lz], [lx + 2.5, 3.5, lz + 2.5],
+                [lx, 0.0, lz], [lx + 2.0, 3.0, lz + 2.0],
                 sides_uv('wood_iron', [0.0, 12.0, 4.0, 16.0]),
             ))
 
-    # Lower iron stretcher bars (y=1.1..2.1, inset 0.05 from legs)
-    for sx in (1.7, 13.3):
+    # Lower iron stretcher bars (y=1.0..1.8, inset 0.05 from legs)
+    for sx in (1.1, 14.1):
         els.append(box(
-            [sx, 1.1, 3.55], [sx + 1.0, 2.1, 12.45],
+            [sx, 1.0, 2.55], [sx + 0.8, 1.8, 13.45],
             {**sides_uv('wood_iron', [0.0, 12.0, 7.0, 15.0], ('east', 'west')),
              'up': face('wood_iron', [1.0, 12.0, 6.0, 13.0]),
              'down': face('wood_iron', [1.0, 14.0, 6.0, 15.0])},
         ))
     els.append(box(
-        [3.55, 1.1, 13.3], [12.45, 2.1, 14.3],
+        [2.55, 1.0, 14.1], [13.45, 1.8, 14.9],
         {**sides_uv('wood_iron', [0.0, 12.0, 7.0, 15.0], ('north', 'south')),
          'up': face('wood_iron', [1.0, 12.0, 6.0, 13.0]),
          'down': face('wood_iron', [1.0, 14.0, 6.0, 15.0])},
     ))
 
-    # Heavy oak-and-iron stand platform (y=3.5..5.0)
+    # Oak-and-iron base platform under-deck (y=3.0..3.5) + perimeter rims (y=3.5..4.0)
     els.append(box(
-        [0.5, 3.5, 0.5], [15.5, 5.0, 15.5],
+        [0.1, 3.0, 0.1], [15.9, 3.5, 15.9],
         {
-            **sides_uv('wood_iron', [0.0, 0.0, 16.0, 5.0]),
+            **sides_uv('wood_iron', [0.0, 0.0, 16.0, 3.0]),
             'up': face('wood_iron', [2.0, 1.0, 14.0, 4.5]),
             'down': face('wood_iron', [2.0, 1.0, 14.0, 4.5]),
         },
     ))
-
-    # Front brass clamp bar on stand (z=0.15..0.45, y=3.8..4.7, 0.05 gap from platform)
+    # Front and back platform rims (y=3.5..4.0, omit down at y=3.5)
     els.append(box(
-        [4.0, 3.8, 0.15], [12.0, 4.7, 0.45],
-        {f: face('wood_iron', [8.0, 12.0, 16.0, 16.0]) for f in ('north', 'west', 'east', 'up', 'down')},
+        [0.1, 3.5, 0.1], [15.9, 4.0, 1.35],
+        {**sides_uv('wood_iron', [0.0, 2.5, 16.0, 5.0]), 'up': face('wood_iron', [2.0, 1.0, 14.0, 4.5])},
     ))
-
-    # Seat cushion pad (y=5.05..6.2)
     els.append(box(
-        [2.55, 5.05, 1.8], [11.95, 6.2, 13.45],
+        [0.1, 3.5, 13.55], [15.9, 4.0, 15.9],
+        {**sides_uv('wood_iron', [0.0, 2.5, 16.0, 5.0]), 'up': face('wood_iron', [2.0, 1.0, 14.0, 4.5])},
+    ))
+    # Left and right platform rims under side walls (y=3.5..4.0, omit down & up)
+    for rx0, rx1 in ((0.1, 1.25), (14.75, 15.9)):
+        els.append(box(
+            [rx0, 3.5, 1.4], [rx1, 4.0, 13.5],
+            sides_uv('wood_iron', [0.0, 2.5, 16.0, 5.0]),
+        ))
+
+    # Seat cushion pad (cradle interior x=1.3..14.7, z=1.4..13.5, cushion top at y=4.0)
+    els.append(box(
+        [1.3, 3.55, 1.4], [14.7, 4.0, 13.5],
         {f: face('leather', [1.0, 12.0, 15.0, 15.5]) for f in ALL_FACES},
     ))
 
-    # Back wooden cradle wall (south, z=13.5..15.0, y=5.05..10.6)
-    els.append(box(
-        [2.55, 5.05, 13.5], [13.45, 10.6, 15.0],
-        {f: face('wood_iron', [0.0, 6.0, 15.0, 11.5]) for f in ALL_FACES},
-    ))
-
-    # Back leather bolster (z=12.0..13.45, y=6.25..10.2, stopping at x=11.95 clear of IV pole)
-    els.append(box(
-        [3.1, 6.25, 12.0], [11.95, 10.2, 13.45],
-        {f: face('leather', [1.0, 0.0, 15.0, 7.5]) for f in ALL_FACES},
-    ))
-
-    # Left & right wooden cradle cheek walls (open at the north front)
-    for wx0, wx1 in ((1.0, 2.5), (13.5, 15.0)):
+    # Thin contoured side walls (x=0.1..1.25 and 14.75..15.9, y=4.0..8.2, clear below hats/ribbons)
+    for wx0, wx1 in ((0.1, 1.25), (14.75, 15.9)):
         els.append(box(
-            [wx0, 5.05, 3.5], [wx1, 10.0, 14.8],
-            {f: face('wood_iron', [0.0, 6.0, 15.0, 11.5]) for f in ALL_FACES},
+            [wx0, 4.0, 1.4], [wx1, 7.0, 13.5],
+            {**sides_uv('wood_iron', [0.0, 6.0, 15.0, 11.5]), 'up': face('wood_iron', [0.0, 6.0, 15.0, 11.5])},
+        ))
+        els.append(box(
+            [wx0, 7.0, 3.2], [wx1, 8.2, 13.5],
+            {**sides_uv('wood_iron', [0.0, 6.0, 15.0, 9.0]), 'up': face('wood_iron', [0.0, 6.0, 15.0, 9.0])},
         ))
 
-    # Side leather bolsters (cinch closer inward when occupied=true, keeping z<=11.9 clear of IV pole)
-    inset = 0.55 if occupied else 0.0
+    # Thin inner leather cheek pads (y=4.1..7.8, inside 1.3..14.7 clearing adult 12.8px body)
+    for cx0, cx1 in ((1.3, 1.6), (14.4, 14.7)):
+        els.append(box(
+            [cx0, 4.1, 3.2], [cx1, 7.8, 12.8],
+            {f: face('leather', [1.0, 0.0, 15.0, 7.5]) for f in ALL_FACES},
+        ))
+
+    # Backrest (z=13.6..15.2, y=4.0..9.2, clear of far back-right IV pole at x=14.3..15.5)
     els.append(box(
-        [2.55 + inset, 6.25, 4.2], [3.8 + inset, 9.6, 11.9],
-        {f: face('leather', [1.0, 0.0, 15.0, 7.5]) for f in ALL_FACES},
+        [1.3, 4.0, 14.0], [14.1, 9.2, 15.2],
+        {**sides_uv('wood_iron', [0.0, 6.0, 15.0, 11.5]), 'up': face('wood_iron', [0.0, 6.0, 15.0, 11.5])},
     ))
     els.append(box(
-        [12.2 - inset, 6.25, 4.2], [13.45 - inset, 9.6, 11.9],
+        [1.6, 4.1, 13.6], [13.9, 8.8, 13.95],
         {f: face('leather', [1.0, 0.0, 15.0, 7.5]) for f in ALL_FACES},
     ))
 
-    # Retaining leather straps & brass buckles (front-side cheek straps when occupied=true)
+    # Low front belly retaining strap (y=4.5..5.7, z=1.1..1.65) + side brass clamps when occupied=true
     if occupied:
-        for sx0, sx1 in ((2.55, 5.4), (10.6, 13.45)):
+        for bx0, bx1 in ((1.3, 1.9), (14.1, 14.7)):
             els.append(box(
-                [sx0, 7.5, 3.6], [sx1, 8.7, 4.15],
-                {f: face('leather', [0.0, 8.0, 16.0, 12.0]) for f in ALL_FACES},
+                [bx0, 4.3, 1.1], [bx1, 5.9, 1.65],
+                {f: face('leather', [12.0, 8.0, 16.0, 12.0]) for f in ALL_FACES},
             ))
+        els.append(box(
+            [1.95, 4.5, 1.1], [14.05, 5.7, 1.65],
+            {f: face('leather', [0.0, 8.0, 12.0, 12.0]) for f in ALL_FACES},
+        ))
+        els.append(box(
+            [7.0, 4.5, 0.95], [9.0, 5.7, 1.05],
+            {f: face('leather', [12.0, 8.0, 16.0, 12.0]) for f in ALL_FACES},
+        ))
 
-    # Integrated wrought-iron IV pole at back-right (x=12.0..13.4, z=12.0..13.4)
+    # Compact wrought-iron IV pole at far back-right (x=14.3..15.5, z=14.3..15.5, y=4.0..23.5)
     els.append(box(
-        [12.0, 5.05, 12.0], [13.4, 6.2, 13.4],
-        {f: face('wood_iron', [8.0, 12.0, 16.0, 16.0]) for f in ALL_FACES},
+        [14.3, 4.0, 14.3], [15.5, 5.0, 15.5],
+        {**sides_uv('wood_iron', [8.0, 12.0, 16.0, 16.0]), 'up': face('wood_iron', [8.0, 12.0, 16.0, 16.0])},
     ))
     els.append(box(
-        [12.2, 6.25, 12.2], [13.2, 23.0, 13.2],
+        [14.5, 5.05, 14.5], [15.3, 23.5, 15.3],
+        {f: face('wood_iron', [0.0, 12.0, 7.0, 16.0]) for f in ALL_FACES},
+    ))
+    # Forward-curving arm at y=22.5 + front hook tip
+    els.append(box(
+        [14.5, 22.5, 10.3], [15.3, 23.3, 14.45],
         {f: face('wood_iron', [0.0, 12.0, 7.0, 16.0]) for f in ALL_FACES},
     ))
     els.append(box(
-        [12.2, 23.05, 9.0], [13.2, 24.0, 13.2],
-        {f: face('wood_iron', [0.0, 12.0, 7.0, 16.0]) for f in ALL_FACES},
-    ))
-    els.append(box(
-        [12.2, 22.1, 8.3], [13.2, 23.5, 8.95],
+        [14.5, 21.8, 9.6], [15.3, 22.9, 10.25],
         {f: face('wood_iron', [0.0, 12.0, 7.0, 16.0]) for f in ALL_FACES},
     ))
 
-    # Hanging corked glass orange-juice drip bottle (y=17.0..22.0)
+    # Hanging corked glass orange-juice drip bottle (y=17.0..22.0) & drip tube clearing adult hats
     els.append(box(
-        [12.5, 22.05, 9.3], [12.9, 23.0, 9.7],
+        [14.7, 22.05, 10.7], [15.1, 22.45, 11.1],
         {f: face('wood_iron', [8.0, 12.0, 16.0, 16.0]) for f in SIDE_FACES},
     ))
     els.append(box(
-        [12.1, 21.2, 8.9], [13.3, 22.0, 10.1],
+        [14.3, 21.2, 10.3], [15.5, 22.0, 11.5],
         {f: face('bottle', [0.5, 0.5, 3.5, 3.5]) for f in ALL_FACES},
     ))
     els.append(box(
-        [11.9, 20.4, 8.7], [13.5, 21.15, 10.3],
+        [14.1, 20.4, 10.1], [15.7, 21.15, 11.7],
         {f: face('bottle', [4.0, 0.0, 8.0, 4.0]) for f in ALL_FACES},
     ))
     els.append(box(
-        [11.4, 17.0, 8.2], [14.0, 20.35, 10.8],
+        [13.8, 17.0, 9.8], [16.0, 20.35, 12.0],
         {
             **sides_uv('bottle', [0.0, 4.0, 6.0, 12.0]),
             'up': face('bottle', [6.0, 4.0, 12.0, 10.0]),
@@ -398,16 +416,16 @@ def brood_restraint_model(occupied: bool) -> dict:
         },
     ))
     els.append(box(
-        [12.45, 13.4, 9.25], [12.95, 16.95, 9.75],
-        {f: face('bottle', [8.0, 0.0, 12.0, 4.0]) for f in SIDE_FACES},
+        [14.55, 16.4, 10.55], [15.25, 16.95, 11.25],
+        {f: face('bottle', [12.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
     ))
     els.append(box(
-        [12.35, 12.9, 9.15], [13.05, 13.35, 9.85],
-        {f: face('bottle', [12.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
+        [14.65, 12.5, 10.65], [15.15, 16.35, 11.15],
+        {**sides_uv('bottle', [8.0, 0.0, 12.0, 4.0]), 'down': face('bottle', [8.0, 0.0, 12.0, 4.0])},
     ))
     if occupied:
         els.append(box(
-            [12.45, 12.15, 9.25], [12.95, 12.85, 9.75],
+            [14.65, 11.7, 10.65], [15.15, 12.4, 11.15],
             {f: face('bottle', [12.0, 4.0, 16.0, 8.0]) for f in ALL_FACES},
             shade=False,
         ))
@@ -430,24 +448,28 @@ def brood_restraint_model(occupied: bool) -> dict:
 # ====================================================================================================
 
 def chiller_textures() -> dict[str, Image.Image]:
-    """Dark stone-brick & wrought-iron cryo pedestal, frost louvres, chilling deck, ramune canister, and mist."""
-    S = ramp(STONE)
+    """Riveted dark cast-iron housing, brushed steel deck, brass/copper piping, ramune tank, and vapor mist."""
     I = ramp(IRON)
-    F = ramp(FROST)
-    R = ramp(RAMUNE)
-    B = ramp(BRASS)
-    G = ramp(GLASS)
     D = ramp(DRUM)
+    B = ramp(BRASS)
+    C = ramp(COPPER)
+    R = ramp(RAMUNE)
+    G = ramp(GLASS)
+    M = ramp(MIST)
+    W = ramp(WARM_GLOW)
     dial_c = rgba(DIAL)
 
+    # Riveted dark cast-iron body plates (16x16)
     body = paint_grid(lambda x, y: (
-        I[0] if (x in (0, 15) or y in (0, 15))
-        else I[2] if (y == 1 or x in (1, 14))
-        else S[0] if (y in (4, 8, 12) or (x + 4 * (y // 4)) % 8 == 0)
-        else S[2] if (y in (5, 9, 13) and noise(x, y, 'sc_stone') > 0.35)
-        else S[1]
+        D[0] if (x in (0, 15) or y in (0, 15) or y == 7)
+        else I[2] if (x in (2, 13) and y in (2, 5, 10, 13))
+        else D[3] if (x == 1 or y == 1 or y == 8)
+        else D[0] if (x == 14 or y == 14)
+        else D[2] if noise(x, y, 'sc_iron') > 0.55
+        else D[1]
     ))
 
+    # Cast-iron vent louvres (idle vs warm amber-brass internal pilot glow when active)
     louvres = {}
     for active in (False, True):
         im = new_tex(16, 16)
@@ -455,45 +477,43 @@ def chiller_textures() -> dict[str, Image.Image]:
         for y in range(16):
             for x in range(16):
                 if x in (0, 15) or y in (0, 15):
-                    lp[x, y] = I[0]
+                    lp[x, y] = D[0]
                 elif x in (1, 14) or y in (1, 14):
-                    lp[x, y] = F[2] if (active and (x + y) % 3 == 0) else I[2]
+                    lp[x, y] = I[1] if (x == 1 or y == 1) else D[2]
                 elif y % 3 == 0:
-                    lp[x, y] = F[3] if (active and x % 4 == 1) else I[2]
+                    lp[x, y] = W[1] if (active and 4 <= x <= 11 and y in (6, 9)) else I[2]
                 elif y % 3 == 1:
-                    if active:
-                        lp[x, y] = F[3] if (x + y) % 3 == 0 else F[2]
+                    if active and 3 <= x <= 12:
+                        lp[x, y] = W[2] if (5 <= x <= 10 and 5 <= y <= 10) else W[0]
                     else:
-                        lp[x, y] = F[0] if noise(x, y, 'vent') > 0.35 else D[0]
+                        lp[x, y] = D[0]
                 else:
-                    lp[x, y] = I[1]
+                    lp[x, y] = D[2]
         louvres[active] = im
 
+    # Brushed steel processing deck (idle vs subtle damp vapor condensation when active)
     plates = {}
     for active in (False, True):
         im = new_tex(16, 16)
         pp = im.load()
         for y in range(16):
             for x in range(16):
-                border = x in (0, 15) or y in (0, 15)
-                inner_rim = x in (1, 14) or y in (1, 14)
-                if border:
-                    pp[x, y] = F[2] if active else I[0]
-                elif inner_rim:
-                    pp[x, y] = F[3] if active else I[1]
+                if x in (0, 15) or y in (0, 15):
+                    pp[x, y] = D[1]
+                elif x in (1, 14) or y in (1, 14):
+                    pp[x, y] = I[3] if (x == 1 or y == 1) else I[1]
+                elif x in (4, 11) and 2 <= y <= 13:
+                    pp[x, y] = M[1] if (active and y % 2 == 0) else D[2]
                 else:
-                    r = noise(x, y, 'plate_frost')
-                    if active:
-                        if r > 0.82 or (x + y) % 5 == 0:
-                            pp[x, y] = F[4]
-                        elif r > 0.45:
-                            pp[x, y] = F[3]
-                        else:
-                            pp[x, y] = F[2]
+                    streak = noise(x // 2, y, 'brushed_steel')
+                    if active and noise(x, y, 'damp_mist') > 0.68 and 3 <= x <= 12 and 3 <= y <= 12:
+                        pp[x, y] = M[2] if streak > 0.5 else M[1]
                     else:
-                        pp[x, y] = I[3] if r > 0.72 else (I[2] if r > 0.25 else I[1])
+                        pp[x, y] = I[3] if streak > 0.72 else (I[2] if streak > 0.30 else I[1])
         plates[active] = im
 
+    # Atlas (16x16): ramune tank [0..8, 0..16], dial gauge [8..16, 0..8],
+    # copper pipe [8..12, 8..16], idle brass [12..16, 8..12], active warm-brass glow [12..16, 12..16]
     canister = new_tex(16, 16)
     cp = canister.load()
     for y in range(16):
@@ -501,10 +521,10 @@ def chiller_textures() -> dict[str, Image.Image]:
             if x < 8:
                 if x in (0, 7):
                     cp[x, y] = R[0]
-                elif y in (0, 1, 14, 15):
+                elif y in (0, 1, 14, 15) or y in (6, 9):
                     cp[x, y] = B[0] if y in (0, 15) else (B[2] if x in (2, 3) else B[1])
                 elif x in (2, 3) and 3 <= y <= 12:
-                    cp[x, y] = G[3] if y < 6 else R[3]
+                    cp[x, y] = G[2] if y < 6 else R[3]
                 elif x == 1:
                     cp[x, y] = R[2]
                 elif x in (4, 5):
@@ -521,35 +541,48 @@ def chiller_textures() -> dict[str, Image.Image]:
                 elif x == 11 and y in (2, 3):
                     cp[x, y] = D[0]
                 elif x >= 12 and y == 2:
-                    cp[x, y] = F[2]
+                    cp[x, y] = W[1]
                 else:
                     cp[x, y] = dial_c
-            else:
-                if y in (8, 15) or x in (8, 15):
-                    cp[x, y] = B[0]
-                elif x in (10, 11) or y in (10, 11):
-                    cp[x, y] = B[3] if (x == 10 or y == 10) else B[2]
-                else:
+            elif x < 12:
+                if x in (8, 11):
+                    cp[x, y] = C[0]
+                elif y in (8, 15):
                     cp[x, y] = B[1]
+                elif x == 9:
+                    cp[x, y] = C[3] if y % 3 != 0 else C[2]
+                else:
+                    cp[x, y] = C[2] if y % 2 == 0 else C[1]
+            elif y < 12:
+                if x in (12, 15) or y in (8, 11):
+                    cp[x, y] = B[0]
+                else:
+                    cp[x, y] = B[3] if (x == 13 and y == 9) else B[2]
+            else:
+                if x in (12, 15) or y in (12, 15):
+                    cp[x, y] = W[0]
+                else:
+                    cp[x, y] = W[3] if (x == 13 and y == 13) else W[2]
 
+    # Subtle desaturated pale-white/teal atomizer vapor mist (8 animated frames)
     bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
-    puffs = [(5, 3, 2.5), (10, 6, 2.3), (7, 10, 2.6), (11, 13, 2.1), (4, 14, 2.0), (8, 1, 1.9)]
+    puffs = [(5, 3, 2.4), (10, 6, 2.2), (7, 10, 2.4), (11, 13, 2.0), (4, 14, 1.9), (8, 1, 1.8)]
     ys, xs = np.mgrid[0:16, 0:16]
     density = np.zeros((16, 16))
     for cx, cy, rad in puffs:
         dy = np.minimum(np.abs(ys - cy), 16 - np.abs(ys - cy))
         density += np.exp(-((xs - cx) ** 2 + dy ** 2) / (2.0 * rad * rad))
     density /= density.max()
-    fade = 0.25 + 0.75 * (ys / 15.0) ** 1.35
+    fade = 0.25 + 0.75 * (ys / 15.0) ** 1.2
 
     mist = Image.new('RGBA', (16, 16 * 8))
     for k in range(8):
-        rolled = np.roll(density, -2 * k, axis=0) * fade
+        rolled = np.roll(density, 2 * k, axis=0) * fade
         frame = np.zeros((16, 16, 4), dtype='uint8')
-        on = rolled > (0.34 + 0.44 * bayer[ys % 4, xs % 4])
-        frame[on] = F[2]
-        frame[on & (rolled > 0.56)] = F[3]
-        frame[on & (rolled > 0.72)] = F[4]
+        on = rolled > (0.40 + 0.44 * bayer[ys % 4, xs % 4])
+        frame[on] = M[1]
+        frame[on & (rolled > 0.58)] = M[2]
+        frame[on & (rolled > 0.74)] = M[3]
         mist.paste(Image.fromarray(frame, 'RGBA'), (0, 16 * k))
 
     return {
@@ -564,58 +597,76 @@ def chiller_textures() -> dict[str, Image.Image]:
 
 
 def chiller_model(active: bool) -> dict:
-    """North-facing 2D cryo-stasis chiller with y=6 intake lip, frosted plate, ramune canister, and mist."""
+    """Pre-modern industrial sedation-stasis chamber facing north (-z) with open gantry & atomizer hood."""
     els = []
+    brass_uv = [12.0, 12.0, 16.0, 16.0] if active else [12.0, 8.0, 16.0, 12.0]
 
-    # Recessed bottom plinth (y=0..1.5, NO down face at y=0)
-    els.append(box(
-        [0.5, 0.0, 0.5], [15.5, 1.5, 15.5],
-        sides_uv('body', [0.5, 13.0, 15.5, 15.0]),
-    ))
+    # 4 corner cast-iron feet (y=0..2.0, NO down face at y=0)
+    for fx in (0.5, 13.0):
+        for fz in (0.5, 13.0):
+            els.append(box(
+                [fx, 0.0, fz], [fx + 2.5, 2.0, fz + 2.5],
+                {**sides_uv('body', [0.0, 10.0, 6.0, 16.0]), 'up': face('body', [0.0, 0.0, 4.0, 4.0])},
+            ))
 
-    # Recessed stone-brick pedestal core (y=1.55..5.45, inset 0.35 so louvres sit proud inside frame)
+    # Recessed underside discharge chute skirt walls (y=0..2.0, open 11x11 cavity above hopper, NO y=0 down)
+    for sx0, sz0, sx1, sz1 in (
+        (3.05, 0.8, 12.95, 2.5),
+        (3.05, 13.5, 12.95, 15.2),
+        (0.8, 3.05, 2.5, 12.95),
+        (13.5, 3.05, 15.2, 12.95),
+    ):
+        els.append(box(
+            [sx0, 0.0, sz0], [sx1, 2.0, sz1],
+            {**sides_uv('body', [0.0, 10.0, 16.0, 16.0]), 'up': face('body', [0.0, 0.0, 16.0, 4.0])},
+        ))
+
+    # Riveted cast-iron lower housing core (y=2.05..5.75, down face forms underside chute ceiling)
     els.append(box(
-        [0.35, 1.55, 0.35], [15.65, 5.45, 15.65],
+        [0.7, 2.05, 0.7], [15.3, 5.75, 15.3],
         {
             **sides_uv('body', [0.0, 0.0, 16.0, 16.0]),
+            'up': face('body', [0.5, 0.5, 15.5, 15.5]),
             'down': face('body', [0.5, 0.5, 15.5, 15.5]),
         },
     ))
 
-    # Clean non-overlapping front/side corner pilasters outside 0.35..15.65
-    for pz in (0.0, 15.7):
-        for px in (0.0, 13.8):
-            face_n = 'north' if pz == 0.0 else 'south'
+    # Non-overlapping proud corner pilasters around lower housing (y=2.05..5.75)
+    for pz in (0.3, 15.35):
+        for px in (0.3, 13.2):
+            face_n = 'north' if pz == 0.3 else 'south'
             els.append(box(
-                [px, 1.55, pz], [px + 2.2, 5.45, pz + 0.3],
-                {face_n: face('body', [0.0, 0.0, 2.2, 16.0]),
+                [px, 2.05, pz], [px + 2.5, 5.75, pz + 0.35],
+                {face_n: face('body', [0.0, 0.0, 3.0, 16.0]),
                  'west': face('body', [0.0, 0.0, 1.0, 16.0]),
                  'east': face('body', [0.0, 0.0, 1.0, 16.0]),
-                 'down': face('body', [0.0, 0.0, 2.2, 1.0])},
+                 'up': face('body', [0.0, 0.0, 3.0, 1.0]),
+                 'down': face('body', [0.0, 0.0, 3.0, 1.0])},
             ))
-    for px in (0.0, 15.7):
-        for pz in (0.35, 13.8):
-            face_w = 'west' if px == 0.0 else 'east'
+    for px in (0.3, 15.35):
+        for pz in (0.7, 13.2):
+            face_w = 'west' if px == 0.3 else 'east'
             els.append(box(
-                [px, 1.55, pz], [px + 0.3, 5.45, pz + 1.85],
-                {face_w: face('body', [0.0, 0.0, 2.0, 16.0]),
+                [px, 2.05, pz], [px + 0.35, 5.75, pz + 2.1],
+                {face_w: face('body', [0.0, 0.0, 3.0, 16.0]),
                  'north': face('body', [0.0, 0.0, 1.0, 16.0]),
                  'south': face('body', [0.0, 0.0, 1.0, 16.0]),
-                 'down': face('body', [0.0, 0.0, 1.0, 2.0])},
+                 'up': face('body', [0.0, 0.0, 1.0, 3.0]),
+                 'down': face('body', [0.0, 0.0, 1.0, 3.0])},
             ))
 
-    # Blue-ice frost louvre vents on front (north) and left/right sides (y=2.0..5.0, inside 0.05..0.3)
+    # Cast-iron vent louvres on front (north) and left/right sides (y=2.4..5.4)
     els.append(box(
-        [2.3, 2.0, 0.05], [13.7, 5.0, 0.3],
+        [2.85, 2.4, 0.35], [13.15, 5.4, 0.65],
         {'north': face('louvre', [0.0, 0.0, 16.0, 16.0]),
          'west': face('louvre', [0.0, 0.0, 1.0, 16.0]),
          'east': face('louvre', [0.0, 0.0, 1.0, 16.0]),
          'up': face('louvre', [0.0, 0.0, 16.0, 1.0]),
          'down': face('louvre', [0.0, 15.0, 16.0, 16.0])},
     ))
-    for lx0, lx1, fdir in ((0.05, 0.3, 'west'), (15.7, 15.95, 'east')):
+    for lx0, lx1, fdir in ((0.35, 0.65, 'west'), (15.35, 15.65, 'east')):
         els.append(box(
-            [lx0, 2.0, 2.3], [lx1, 5.0, 13.7],
+            [lx0, 2.4, 2.85], [lx1, 5.4, 13.15],
             {fdir: face('louvre', [0.0, 0.0, 16.0, 16.0]),
              'north': face('louvre', [0.0, 0.0, 1.0, 16.0]),
              'south': face('louvre', [0.0, 0.0, 1.0, 16.0]),
@@ -623,90 +674,123 @@ def chiller_model(active: bool) -> dict:
              'down': face('louvre', [0.0, 15.0, 16.0, 16.0])},
         ))
 
-    # Left & right iron top guide rails (y=5.5..6.8)
-    for rx0, rx1 in ((0.0, 1.45), (14.55, 16.0)):
+    # Cast-iron deck surround & rear manifold shelf (y=5.8..6.5)
+    for rx0, rx1 in ((0.2, 1.8), (14.2, 15.8)):
         els.append(box(
-            [rx0, 5.5, 0.0], [rx1, 6.8, 16.0],
+            [rx0, 5.8, 0.2], [rx1, 6.5, 15.8],
             {f: face('body', [0.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
         ))
-
-    # Front intake lip at y=6.0 & rear manifold shelf
     els.append(box(
-        [1.5, 5.5, 0.0], [14.5, 6.0, 1.8],
-        {f: face('body', [0.0, 0.0, 13.0, 2.0]) for f in ('north', 'south', 'up', 'down')},
-    ))
-    els.append(box(
-        [1.5, 5.5, 12.25], [14.5, 6.45, 16.0],
-        {f: face('body', [0.0, 0.0, 13.0, 4.0]) for f in ('north', 'south', 'up', 'down')},
+        [1.85, 5.8, 12.2], [14.15, 6.5, 15.8],
+        {f: face('body', [0.0, 0.0, 13.0, 4.0]) for f in ALL_FACES},
     ))
 
-    # Recessed frosted steel chilling plate (y=5.5..5.85 recessed below y=6.0 lip, z=1.85..12.2)
+    # Brushed steel processing deck (y=5.8..6.5, front intake open at -z)
     els.append(box(
-        [1.5, 5.5, 1.85], [14.5, 5.85, 12.2],
+        [1.85, 5.8, 0.2], [14.15, 6.5, 12.15],
         {
             'up': face('plate', [0.0, 0.0, 16.0, 16.0]),
             'down': face('body', [0.0, 0.0, 13.0, 10.0]),
-            'north': face('plate', [0.0, 0.0, 16.0, 1.0]),
-            'south': face('plate', [0.0, 0.0, 16.0, 1.0]),
+            'north': face('plate', [0.0, 0.0, 16.0, 2.0]),
+            'south': face('plate', [0.0, 0.0, 16.0, 2.0]),
+            'east': face('plate', [0.0, 0.0, 16.0, 2.0]),
+            'west': face('plate', [0.0, 0.0, 16.0, 2.0]),
         },
     ))
 
-    # Rear brass gauge + pale-teal ramune sedation canister (y=6.5..15.5) + brass pipe
+    # Low side guide curbs framing the open -z intake (y=6.55..7.0)
+    for cx0, cx1 in ((1.4, 1.8), (14.2, 14.6)):
+        els.append(box(
+            [cx0, 6.55, 0.4], [cx1, 7.0, 11.8],
+            {f: face('body', [0.0, 0.0, 16.0, 2.0]) for f in ALL_FACES},
+        ))
+
+    # Open-view overhead iron gantry arch & atomizer hood (y=6.55..15.8)
+    for px0, px1 in ((0.3, 1.35), (14.65, 15.7)):
+        els.append(box(
+            [px0, 6.55, 5.3], [px1, 14.8, 7.5],
+            {f: face('body', [0.0, 0.0, 4.0, 16.0]) for f in ALL_FACES},
+        ))
     els.append(box(
-        [9.5, 6.5, 12.4], [13.5, 14.8, 15.6],
+        [0.3, 14.85, 5.3], [15.7, 15.8, 7.5],
+        {f: face('body', [0.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
+    ))
+    els.append(box(
+        [3.6, 13.8, 3.8], [12.4, 14.8, 9.0],
+        {f: face('body', [0.0, 0.0, 16.0, 8.0]) for f in ALL_FACES},
+    ))
+
+    # 4 brass downward atomizer mist nozzles under hood (y=13.0..13.75)
+    for nx in (4.8, 10.4):
+        for nz in (4.6, 7.4):
+            els.append(box(
+                [nx, 13.0, nz], [nx + 0.8, 13.75, nz + 0.8],
+                {f: face('canister', brass_uv) for f in ALL_FACES},
+                shade=not active,
+            ))
+
+    # Rear pressurized ramune-sedation cylinder (y=6.55..15.2)
+    els.append(box(
+        [9.6, 6.55, 12.5], [13.6, 14.4, 15.5],
         {
             **sides_uv('canister', [0.0, 0.0, 8.0, 16.0]),
-            'up': face('canister', [8.0, 8.0, 16.0, 16.0]),
+            'up': face('canister', [12.0, 8.0, 16.0, 12.0]),
         },
     ))
     els.append(box(
-        [10.2, 14.85, 13.0], [12.8, 15.5, 15.0],
-        {f: face('canister', [8.0, 8.0, 16.0, 16.0]) for f in ('north', 'south', 'east', 'west', 'up')},
+        [10.4, 14.45, 13.1], [12.8, 15.2, 14.9],
+        {f: face('canister', [12.0, 8.0, 16.0, 12.0]) for f in ('north', 'south', 'east', 'west', 'up')},
     ))
 
+    # Rear brass dial gauge + top pilot indicator lamp
     els.append(box(
-        [4.25, 6.5, 13.3], [5.25, 7.45, 14.3],
-        {f: face('canister', [8.0, 8.0, 16.0, 16.0]) for f in SIDE_FACES},
+        [4.3, 6.55, 13.4], [5.3, 7.5, 14.4],
+        {f: face('canister', [12.0, 8.0, 16.0, 12.0]) for f in SIDE_FACES},
     ))
     els.append(box(
-        [3.0, 7.5, 13.0], [6.5, 11.0, 14.6],
+        [3.1, 7.55, 13.1], [6.5, 11.0, 14.7],
         {
             'north': face('canister', [8.0, 0.0, 16.0, 8.0]),
-            'south': face('canister', [8.0, 8.0, 16.0, 16.0]),
-            'east': face('canister', [8.0, 8.0, 12.0, 16.0]),
-            'west': face('canister', [8.0, 8.0, 12.0, 16.0]),
-            'up': face('canister', [8.0, 8.0, 16.0, 12.0]),
-            'down': face('canister', [8.0, 8.0, 16.0, 12.0]),
+            'south': face('canister', [8.0, 0.0, 16.0, 8.0]),
+            'east': face('canister', [12.0, 8.0, 16.0, 12.0]),
+            'west': face('canister', [12.0, 8.0, 16.0, 12.0]),
+            'up': face('canister', [12.0, 8.0, 16.0, 12.0]),
+            'down': face('canister', [12.0, 8.0, 16.0, 12.0]),
         },
     ))
-
     els.append(box(
-        [6.55, 8.8, 13.4], [9.45, 9.6, 14.2],
-        {f: face('canister', [8.0, 8.0, 16.0, 16.0]) for f in ('north', 'south', 'up', 'down')},
-    ))
-    els.append(box(
-        [7.4, 6.5, 11.2], [8.2, 8.75, 12.2],
-        {f: face('canister', [8.0, 8.0, 16.0, 16.0]) for f in ALL_FACES},
-    ))
-    els.append(box(
-        [7.4, 7.8, 12.25], [8.2, 8.75, 13.35],
-        {f: face('canister', [8.0, 8.0, 16.0, 16.0]) for f in ('east', 'west', 'up', 'down')},
+        [4.3, 11.05, 13.5], [5.3, 11.55, 14.3],
+        {f: face('canister', brass_uv) for f in ALL_FACES},
+        shade=not active,
     ))
 
-    # Active cryo state: frosted-ice rim + two perpendicular cold-mist planes (y=7..15)
+    # Copper manifold pipes feeding from tank/gauge up and forward into overhead atomizer hood
+    els.append(box(
+        [6.55, 8.9, 13.5], [9.55, 9.7, 14.3],
+        {f: face('canister', [8.0, 8.0, 12.0, 16.0]) for f in ('north', 'south', 'up', 'down')},
+    ))
+    els.append(box(
+        [7.6, 8.9, 12.6], [8.4, 9.7, 13.45],
+        {f: face('canister', [8.0, 8.0, 12.0, 16.0]) for f in ALL_FACES},
+    ))
+    els.append(box(
+        [7.6, 9.75, 12.6], [8.4, 14.6, 13.4],
+        {f: face('canister', [8.0, 8.0, 12.0, 16.0]) for f in ALL_FACES},
+    ))
+    els.append(box(
+        [7.6, 13.9, 9.05], [8.4, 14.6, 12.55],
+        {f: face('canister', [8.0, 8.0, 12.0, 16.0]) for f in ALL_FACES},
+    ))
+
+    # Active state: subtle overhead atomizer vapor mist curtains under hood (y=7.2..12.95)
     if active:
-        for fx0, fx1 in ((1.55, 2.25), (13.75, 14.45)):
-            els.append(box(
-                [fx0, 5.9, 1.9], [fx1, 6.5, 12.1],
-                {f: face('plate', [0.0, 0.0, 16.0, 2.0]) for f in ('north', 'south', 'east', 'west', 'up')},
-            ))
         els.append(box(
-            [8.0, 7.0, 3.0], [8.0, 15.0, 11.0],
+            [8.0, 7.2, 4.2], [8.0, 12.95, 8.6],
             sides_uv('mist', [2.0, 2.0, 14.0, 16.0], ('east', 'west')),
             shade=False,
         ))
         els.append(box(
-            [4.0, 7.1, 7.0], [12.0, 15.1, 7.0],
+            [4.8, 7.25, 6.4], [11.2, 12.95, 6.4],
             sides_uv('mist', [2.0, 2.0, 14.0, 16.0], ('north', 'south')),
             shade=False,
         ))
@@ -784,12 +868,27 @@ def press_vat_textures() -> dict[str, Image.Image]:
         else P[1]
     ))
 
+    # Dark iron slotted drain grate with transparent cutout gaps between steel bars
+    grate = new_tex(16, 16)
+    grp = grate.load()
+    for y in range(16):
+        for x in range(16):
+            if x in (0, 15) or y in (0, 15):
+                grp[x, y] = D[2] if (x + y) % 2 == 0 else I[0]
+            elif y in (7, 8):
+                grp[x, y] = I[1] if y == 7 else D[1]
+            elif x in (3, 7, 11):
+                grp[x, y] = I[2]
+            elif x in (4, 8, 12):
+                grp[x, y] = D[1]
+
     return {
         'press_vat_iron': iron,
         'press_vat_glass': glass,
         'press_vat_platen': platen,
         'press_vat_screw': screw,
         'press_vat_pulp': pulp,
+        'press_vat_grate': grate,
     }
 
 
@@ -818,13 +917,38 @@ def press_vat_model(part: str, stage: int) -> dict:
 
     nw = []
 
-    # Dark riveted iron floor pan (y=0..3, NO y=0 down face, omit interior east/south seam faces)
+    # Outer dark riveted iron floor aprons & underside chute skirt (y=0..3, NO y=0 down face)
     nw.append(box(
-        [0.0, 0.0, 0.0], [16.0, 3.0, 16.0],
+        [0.0, 0.0, 0.0], [4.0, 3.0, 4.0],
         {
-            'up': face('iron', [0.0, 0.0, 16.0, 16.0]),
-            'north': face('iron', [0.0, 13.0, 16.0, 16.0]),
-            'west': face('iron', [0.0, 13.0, 16.0, 16.0]),
+            'up': face('iron', [0.0, 0.0, 4.0, 4.0]),
+            'north': face('iron', [0.0, 13.0, 4.0, 16.0]),
+            'west': face('iron', [0.0, 13.0, 4.0, 16.0]),
+        },
+    ))
+    nw.append(box(
+        [4.0, 0.0, 0.0], [16.0, 3.0, 4.0],
+        {
+            'up': face('iron', [4.0, 0.0, 16.0, 4.0]),
+            'north': face('iron', [4.0, 13.0, 16.0, 16.0]),
+            'south': face('iron', [4.0, 13.0, 16.0, 16.0]),
+        },
+    ))
+    nw.append(box(
+        [0.0, 0.0, 4.0], [4.0, 3.0, 16.0],
+        {
+            'up': face('iron', [0.0, 4.0, 4.0, 16.0]),
+            'west': face('iron', [4.0, 13.0, 16.0, 16.0]),
+            'east': face('iron', [4.0, 13.0, 16.0, 16.0]),
+        },
+    ))
+
+    # Perforated iron drain grate (x=4..16, z=4..16 -> 24x24 central grating, y=1.6..3.0, open chute y=0..1.6)
+    nw.append(box(
+        [4.0, 1.6, 4.0], [16.0, 3.0, 16.0],
+        {
+            'up': face('grate', [0.0, 0.0, 16.0, 16.0]),
+            'down': face('grate', [0.0, 0.0, 16.0, 16.0]),
         },
     ))
 
@@ -942,16 +1066,18 @@ def press_vat_model(part: str, stage: int) -> dict:
         ))
 
     if stage == 2:
+        # Crushed pulp around floor apron, on grate bars, and draining downward below grate
         nw.append(box(
-            [2.55, 3.05, 1.55], [16.0, 3.9, 16.0],
+            [2.55, 3.05, 1.55], [16.0, 3.85, 3.95],
             {
                 'north': face('pulp', [2.55, 0.0, 16.0, 1.0]),
-                'west': face('pulp', [1.55, 0.0, 16.0, 1.0]),
-                'up': face('pulp', [2.55, 1.55, 16.0, 16.0]),
+                'south': face('pulp', [2.55, 0.0, 16.0, 1.0]),
+                'west': face('pulp', [1.55, 0.0, 3.95, 1.0]),
+                'up': face('pulp', [2.55, 1.55, 16.0, 3.95]),
             },
         ))
         nw.append(box(
-            [1.55, 3.05, 2.55], [2.5, 3.9, 16.0],
+            [1.55, 3.05, 2.55], [2.5, 3.85, 16.0],
             {
                 'north': face('pulp', [1.55, 0.0, 2.5, 1.0]),
                 'west': face('pulp', [2.55, 0.0, 16.0, 1.0]),
@@ -959,6 +1085,40 @@ def press_vat_model(part: str, stage: int) -> dict:
                 'up': face('pulp', [1.55, 2.55, 2.5, 16.0]),
             },
         ))
+        nw.append(box(
+            [2.55, 3.05, 4.0], [3.95, 3.85, 16.0],
+            {
+                'north': face('pulp', [2.55, 0.0, 3.95, 1.0]),
+                'west': face('pulp', [4.0, 0.0, 16.0, 1.0]),
+                'east': face('pulp', [4.0, 0.0, 16.0, 1.0]),
+                'up': face('pulp', [2.55, 4.0, 3.95, 16.0]),
+            },
+        ))
+        nw.append(box(
+            [7.0, 3.05, 7.0], [16.0, 3.75, 16.0],
+            {
+                'north': face('pulp', [7.0, 0.0, 16.0, 1.0]),
+                'west': face('pulp', [7.0, 0.0, 16.0, 1.0]),
+                'up': face('pulp', [7.0, 7.0, 16.0, 16.0]),
+            },
+        ))
+        nw.append(box(
+            [4.5, 3.05, 8.5], [6.5, 3.55, 11.5],
+            {**sides_uv('pulp', [4.0, 4.0, 8.0, 6.0]), 'up': face('pulp', [4.5, 8.5, 6.5, 11.5])},
+        ))
+        nw.append(box(
+            [8.5, 3.05, 4.5], [11.5, 3.55, 6.5],
+            {**sides_uv('pulp', [4.0, 4.0, 8.0, 6.0]), 'up': face('pulp', [8.5, 4.5, 11.5, 6.5])},
+        ))
+        for dx0, dy0, dz0, dx1, dz1 in (
+            (5.2, 0.3, 5.2, 6.0, 6.0),
+            (9.0, 0.15, 10.5, 10.0, 11.5),
+            (12.5, 0.4, 8.0, 13.4, 9.0),
+        ):
+            nw.append(box(
+                [dx0, dy0, dz0], [dx1, 1.55, dz1],
+                {f: face('pulp', [0.0, 0.0, 4.0, 6.0]) for f in ALL_FACES},
+            ))
 
     els = [_mirror_element(e, flip_x, flip_z) for e in nw] if (flip_x or flip_z) else nw
     return {
@@ -971,27 +1131,49 @@ def press_vat_model(part: str, stage: int) -> dict:
             'platen': 'mcyukkuri:block/press_vat_platen',
             'screw': 'mcyukkuri:block/press_vat_screw',
             'pulp': 'mcyukkuri:block/press_vat_pulp',
+            'grate': 'mcyukkuri:block/press_vat_grate',
         },
         'elements': els,
     }
 
 
 def press_vat_item_model() -> dict:
-    """Miniature full 2x2 open-top vat (0.5x scale, y=2..14) inside [0, 16] bounds for GUI/hand display."""
+    """Miniature full 2x2 open-top vat (0.5x scale, y=1.1..14) inside [0, 16] bounds for GUI/hand display."""
     els: list[dict] = []
 
-    # 1. Dark riveted iron floor pan (y=2.0..3.5, x=0..16, z=0..16)
+    # 1. Outer riveted iron floor aprons (y=2.0..3.5), central drain grate (y=2.8..3.5), & bottom discharge skirt
+    for ax0, az0, ax1, az1 in (
+        (0.0, 0.0, 16.0, 2.0),
+        (0.0, 14.0, 16.0, 16.0),
+        (0.0, 2.05, 2.0, 13.95),
+        (14.0, 2.05, 16.0, 13.95),
+    ):
+        els.append(box(
+            [ax0, 2.0, az0], [ax1, 3.5, az1],
+            {
+                'up': face('iron', [0.0, 0.0, 16.0, 2.0]),
+                'down': face('iron', [0.0, 0.0, 16.0, 2.0]),
+                **sides_uv('iron', [0.0, 13.0, 16.0, 16.0]),
+            },
+        ))
     els.append(box(
-        [0.0, 2.0, 0.0], [16.0, 3.5, 16.0],
+        [2.05, 2.8, 2.05], [13.95, 3.5, 13.95],
         {
-            'up': face('iron', [0.0, 0.0, 16.0, 16.0]),
-            'down': face('iron', [0.0, 0.0, 16.0, 16.0]),
-            'north': face('iron', [0.0, 13.0, 16.0, 16.0]),
-            'south': face('iron', [0.0, 13.0, 16.0, 16.0]),
-            'east': face('iron', [0.0, 13.0, 16.0, 16.0]),
-            'west': face('iron', [0.0, 13.0, 16.0, 16.0]),
+            'up': face('grate', [0.0, 0.0, 16.0, 16.0]),
+            'down': face('grate', [0.0, 0.0, 16.0, 16.0]),
+            **sides_uv('iron', [0.0, 13.0, 16.0, 15.0]),
         },
     ))
+    for sx0, sz0, sx1, sz1 in (
+        (1.5, 1.5, 14.5, 2.3),
+        (1.5, 13.7, 14.5, 14.5),
+        (1.5, 2.35, 2.3, 13.65),
+        (13.7, 2.35, 14.5, 13.65),
+    ):
+        els.append(box(
+            [sx0, 1.1, sz0], [sx1, 1.95, sz1],
+            {f: face('iron', [0.0, 13.0, 16.0, 16.0]) for f in ALL_FACES},
+        ))
 
     # 2. Four corner iron posts (y=3.5..10.0, omit down face touching floor pan)
     for px in (0.0, 14.75):
@@ -1098,6 +1280,7 @@ def press_vat_item_model() -> dict:
             'glass': 'mcyukkuri:block/press_vat_glass',
             'platen': 'mcyukkuri:block/press_vat_platen',
             'screw': 'mcyukkuri:block/press_vat_screw',
+            'grate': 'mcyukkuri:block/press_vat_grate',
         },
         'elements': els,
     }

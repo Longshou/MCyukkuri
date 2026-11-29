@@ -51,32 +51,28 @@ BERRY, TEAL, AMBER, MINTC = D.BERRY, D.TEAL, D.AMBER, D.MINTC
 # ---- Manju sweetness tier ramps (darkest outline -> highlight) ------------------------------------------------------
 MANJU_TIERS = {
     '': {
-        'ramp': SKIN,                                                           # pale matte dough / ivory
+        'ramp': SKIN,                                                           # pale matte ivory dough
         'glint': False,
-        'blush': None,
-        'sparkle': False,
         'cream_highlight': False,
+        'extra_glaze': False,
     },
     '_sweetened': {
-        'ramp': ['#7e5128', '#b87d44', '#dfb06e', '#f3d59c', '#fff0ca'],        # warmer golden-baked cream
+        'ramp': ['#784f26', '#b37a40', '#dbab66', '#f2d18e', '#ffefc2'],        # warm baked cream
         'glint': False,
-        'blush': BERRY[3],
-        'sparkle': False,
         'cream_highlight': False,
+        'extra_glaze': False,
     },
     '_rich': {
-        'ramp': ['#6e320b', '#a85619', '#d88129', '#f6b348', '#ffe9b8'],        # rich honey-amber caramelized glaze
+        'ramp': ['#5f2707', '#994312', '#cb6c1c', '#eb9c36', '#ffd996'],        # rich honey-amber caramelized glaze
         'glint': True,
-        'blush': '#e68468',
-        'sparkle': False,
         'cream_highlight': True,
+        'extra_glaze': False,
     },
     '_supreme': {
-        'ramp': ['#7c3f08', '#bc6d12', '#eca126', '#ffd24c', '#fff6b8'],        # luminous golden-honey glaze
+        'ramp': ['#804a06', '#c47c10', '#f2b31d', '#ffe258', '#fffbe0'],        # luminous golden glaze
         'glint': True,
-        'blush': '#eb926e',
-        'sparkle': True,
         'cream_highlight': True,
+        'extra_glaze': True,
     },
 }
 
@@ -165,32 +161,23 @@ def _draw_manju(name, large, tier_suffix):
     i.rows(legend(o=(PAPER, 0), Q=(PAPER, 1), q=(PAPER, 2), p=(PAPER, 3), W=(PAPER, 4)), paper_rows)
 
     eye_c = _rgba(INK[1])
-    mouth_c = _rgba('#7a2434' if tier_suffix in ('_rich', '_supreme') else BERRY[1])
+    mouth_c = _rgba(INK[1])
 
     if large:
         # Plump child-sized bun (~14x12 px: x=1..14, y=1..12)
         i.disc((7.5, 6.8), 6.8, ramp, ry=5.6, glint=spec['glint'])
         i.finish()
         if spec['cream_highlight']:
-            i.px[(4, 3)] = _rgba(ramp[4])
-            i.px[(5, 3)] = _rgba(ramp[4])
-            i.px[(4, 4)] = _rgba(ramp[4])
-        # Hairless smooth dome with quiet closed-eye stasis expression (- ◡ -)
+            for xy in ((4, 3), (5, 3), (4, 4)):
+                i.px[xy] = _rgba(ramp[4])
+            if spec['extra_glaze']:
+                for xy in ((6, 3), (3, 4)):
+                    i.px[xy] = _rgba(ramp[4])
+        # Plain neutral closed-eye stasis expression (-  - / —): zero U-smile curve, zero blush, zero sparkles
         for xy in ((4, 6), (5, 6), (10, 6), (11, 6)):
             i.px[xy] = eye_c
-        for xy in ((6, 8), (7, 9), (8, 9), (9, 8)):
+        for xy in ((7, 8), (8, 8)):
             i.px[xy] = mouth_c
-        if spec['blush']:
-            blush_c = _rgba(spec['blush'])
-            for xy in ((3, 7), (4, 7), (11, 7), (12, 7)):
-                i.px[xy] = blush_c
-        if spec['sparkle']:
-            g_bright, g_mid = _rgba(GOLD[3]), _rgba(GOLD[2])
-            i.px[(1, 1)] = g_bright
-            i.px[(2, 2)] = g_mid
-            i.px[(14, 2)] = g_bright
-            i.px[(13, 1)] = g_mid
-            i.px[(11, 3)] = g_bright
     else:
         # Dainty baby-sized bun (~10x9 px centered slightly lower: x=3..12, y=4..12)
         SMALL_BUN = [
@@ -210,23 +197,13 @@ def _draw_manju(name, large, tier_suffix):
         ]
         i.rows(legend(o=(ramp, 0), d=(ramp, 1), m=(ramp, 2), L=(ramp, 3), H=(ramp, 4 if spec['glint'] else 3)), SMALL_BUN)
         if spec['cream_highlight']:
-            i.px[(5, 5)] = _rgba(ramp[4])
-            i.px[(6, 5)] = _rgba(ramp[4])
+            i.px[(7, 5)] = _rgba(ramp[4])
+            if spec['extra_glaze']:
+                i.px[(6, 6)] = _rgba(ramp[4])
         for xy in ((5, 8), (6, 8), (9, 8), (10, 8)):
             i.px[xy] = eye_c
         for xy in ((7, 10), (8, 10)):
             i.px[xy] = mouth_c
-        if spec['blush']:
-            blush_c = _rgba(spec['blush'])
-            for xy in ((4, 9), (11, 9)):
-                i.px[xy] = blush_c
-        if spec['sparkle']:
-            g_bright, g_mid = _rgba(GOLD[3]), _rgba(GOLD[2])
-            i.px[(2, 4)] = g_bright
-            i.px[(3, 3)] = g_mid
-            i.px[(13, 4)] = g_bright
-            i.px[(12, 3)] = g_mid
-            i.px[(10, 6)] = g_bright
 
     return _paint_icon_rgba(i)
 
@@ -432,45 +409,63 @@ def _build_orange_juice_drip_mesh():
     }
 
 
-# ---- 4. anti_non_yukkuri_medicine (16x16 TALL bottle sprite) -------------------------------------------------------
+# ---- 4. anti_non_yukkuri_medicine (16x16 faceted apothecary stabilizer flask) ----------------------------------------
+COBALT = ['#141a3d', '#212d61', '#33488a', '#5473b8', '#8baee3']         # dark cobalt-indigo glass body
+ELIXIR = ['#16595b', '#228783', '#3bc4b4', '#72ebd3', '#c8fff0']         # luminous calming turquoise/mint elixir
+IVORY = ['#756854', '#b0a288', '#dbd0b6', '#f4ece0', '#fffaf0']          # crisp ivory restraint crest
+
+STABILIZER_FLASK = [
+    "......kkkk......",
+    "....kkHccdkk....",
+    ".....kHccdk.....",
+    "....kkddddkk....",
+    ".....oWsQrx.....",
+    "...ooWssRrxoo...",
+    "..oWWssssssSSo..",
+    "..oWMEEEEEEmSo..",
+    "..oWMEmmTTTtSo..",
+    "..kBPPPPPPPPdk..",
+    "..kBppccddppdk..",
+    "..owmTTTTTTtSo..",
+    "..osTTTtttttSo..",
+    "...ooSSSSSSoo...",
+    ".....oooooo.....",
+    "................",
+]
+
+
 def _draw_anti_non_yukkuri_medicine():
-    """Cool cerulean/cobalt glass (SKY), warm BRASS cap, crisp PAPER label with calm teal cross."""
+    """Faceted cobalt-indigo apothecary stabilizer flask with glowing mint elixir, brass clamp-stopper, crimson seal & calm-bar."""
     i = Icon('anti_non_yukkuri_medicine')
     i.rows(legend(
-        k=(BRASS, 0), H=(BRASS, 3), c=(BRASS, 2), d=(BRASS, 1),
-        o=(SKY, 0), W=(SKY, 4), w=(SKY, 3), s=(SKY, 2), S=(SKY, 1),
-    ), TALL)
-    i.rows(legend(
-        P=(PAPER, 4), p=(PAPER, 3), q=(PAPER, 2), Q=(PAPER, 1),
-        t=(TEAL, 2), T=(TEAL, 1),
-    ), [""] * 7 + [
-        ".....PppppQ.....",
-        ".....PptppQ.....",
-        ".....PtTTpq.....",
-        ".....Pptppq.....",
-        ".....Pppppq.....",
-        ".....PppppQ.....",
-    ])
+        k=(BRASS, 0), d=(BRASS, 1), c=(BRASS, 2), B=(BRASS, 3), H=(BRASS, 3),
+        x=(RED, 0), r=(RED, 1), R=(RED, 2), Q=(RED, 3),
+        o=(COBALT, 0), S=(COBALT, 1), s=(COBALT, 2), w=(COBALT, 3), W=(COBALT, 4),
+        t=(ELIXIR, 1), T=(ELIXIR, 2), m=(ELIXIR, 3), M=(ELIXIR, 3), E=(ELIXIR, 4),
+        p=(IVORY, 2), P=(IVORY, 4),
+    ), STABILIZER_FLASK)
     return _paint_icon_rgba(i)
 
 
-# ---- 5. sweet_lure_box (16x16 item sprite + 4-bite placed block) -----------------------------------------------------
+# ---- 5. sweet_lure_box (Mechanical Spring-Snare Hoist Trap: 16x16 item sprite + 8 block states) ----------------------
+HEMP = ['#4f3319', '#7d562d', '#a87b44', '#cfa467', '#e8c488']           # braided hemp snare & hoist rope
+
 LURE_ITEM = [
     "................",
-    "................",
-    "................",
-    "......Wc........",
-    ".....WPPcc......",
-    "....WWMwYYp.....",
-    "...WWMMwYppp....",
-    "..oWWWWWWpppBo..",
-    "..oBbbbbbbbbbBo.",
-    "..obmmmmmmmmmbo.",
-    "..oBmmmmmmmmbBo.",
-    "...oBbbbbbbbBo..",
-    "...oBBBBBBBBBo..",
-    "....ooooooooo...",
-    "................",
+    "....ggggggii....",
+    "...gwwddwwISi...",
+    "..gwddg.hRRKck..",
+    ".gwddg.hR..r.Kk.",
+    ".iii...hR..rKk..",
+    ".iIi...hRRrk....",
+    ".isi............",
+    ".isi...WPPJJ....",
+    ".iSi..WWMqYYp...",
+    ".iSioWWWWWWpppo.",
+    ".iSioBbbbbbbbBo.",
+    ".iSiobmmmmmmmbo.",
+    ".iii.oBbbbbbBo..",
+    "......ooooooo...",
     "................",
 ]
 
@@ -479,16 +474,21 @@ def _draw_sweet_lure_box_sprite():
     i = Icon('sweet_lure_box')
     i.rows(legend(
         o=(WOOD, 0), B=(WOOD, 1), b=(WOOD, 2), m=(WOOD, 3),
-        W=(PAPER, 4), w=(PAPER, 3), p=(PAPER, 2), S=(PAPER, 1),
-        P=(PINK, 3), c=(JUICE, 3), M=(TEAL, 3), Y=(GOLD, 2),
+        g=(WOOD, 0), d=(WOOD, 2), w=(WOOD, 3),
+        i=(IRON, 0), S=(IRON, 1), s=(IRON, 2), I=(IRON, 3), H=(IRON, 4),
+        k=(BRASS, 0), c=(BRASS, 2), K=(BRASS, 3),
+        h=(HEMP, 0), r=(HEMP, 2), R=(HEMP, 3),
+        W=(PAPER, 4), q=(PAPER, 3), p=(PAPER, 2),
+        P=(PINK, 3), J=(JUICE, 3), M=(TEAL, 3), Y=(GOLD, 2),
     ), LURE_ITEM)
     # Outline the sugar mound & candies in PAPER[0] where adjacent to transparent sky
     sugar_o = _rgba(PAPER[0])
     to_outline = set()
-    for y in range(2, 8):
-        for x in range(1, 15):
+    for y in range(7, 11):
+        for x in range(4, 15):
             if (x, y) not in i.px and any(
-                (x + dx, y + dy) in i.px and (y + dy) < 7
+                (x + dx, y + dy) in i.px and 8 <= (y + dy) <= 10 and (x + dx) >= 5
+                and LURE_ITEM[y + dy][x + dx] in ('W', 'q', 'p', 'P', 'J', 'M', 'Y')
                 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
             ):
                 to_outline.add((x, y))
@@ -557,6 +557,49 @@ def _block_sweets_tex():
     return img
 
 
+def _block_snare_tex():
+    """Four 8x8 trap hardware swatches: NW wrought iron, NE brass trip-latch, SW vertical braided hemp, SE coiled hemp."""
+    img = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            qx, lx = divmod(x, 8)
+            qy, ly = divmod(y, 8)
+            if (qx, qy) == (0, 0):  # Wrought iron
+                if lx in (0, 7) or ly in (0, 7):
+                    c = IRON[0]
+                elif lx <= 2 and ly <= 2:
+                    c = IRON[3]
+                elif (lx, ly) in ((1, 5), (5, 1), (5, 5)):
+                    c = IRON[3]
+                elif _noise('lure_iron', x, y) > 0.55:
+                    c = IRON[2]
+                else:
+                    c = IRON[1]
+            elif (qx, qy) == (1, 0):  # Brass trip-latch
+                if lx in (0, 7) or ly in (0, 7):
+                    c = BRASS[0]
+                elif lx <= 2 and ly <= 2:
+                    c = BRASS[3]
+                elif ly in (3, 4) and 1 <= lx <= 6:
+                    c = BRASS[3] if _noise('lure_brass', x, y) > 0.4 else BRASS[2]
+                else:
+                    c = BRASS[2] if _noise('lure_brass', x, y) > 0.5 else BRASS[1]
+            elif (qx, qy) == (0, 1):  # Vertical braided hemp rope
+                if lx in (0, 7) or ly in (0, 7):
+                    c = HEMP[0]
+                else:
+                    twist = (lx + ly) % 3
+                    c = HEMP[3] if twist == 0 else (HEMP[2] if twist == 1 else HEMP[1])
+            else:  # Coiled / horizontal braided hemp rope
+                if lx in (0, 7) or ly in (0, 7):
+                    c = HEMP[0]
+                else:
+                    twist = (lx + 2 * ly) % 3
+                    c = HEMP[4] if (twist == 0 and ly <= 2) else (HEMP[3] if twist == 0 else (HEMP[2] if twist == 1 else HEMP[1]))
+            img.putpixel((x, y), _rgba(c))
+    return img
+
+
 def _bf(tex_key, uv, cull=None):
     face = {'texture': '#' + tex_key, 'uv': [round(v, 4) for v in uv]}
     if cull:
@@ -566,6 +609,39 @@ def _bf(tex_key, uv, cull=None):
 
 def _bbox(lo, hi, faces):
     return {'from': [round(v, 4) for v in lo], 'to': [round(v, 4) for v in hi], 'faces': faces}
+
+
+def _all_faces(tex_key, uv):
+    return {d: _bf(tex_key, uv) for d in ('up', 'down', 'north', 'south', 'east', 'west')}
+
+
+def _ground_faces(tex_key, uv):
+    """All faces except y=0 down face (forbidden by check_block_model_mesh)."""
+    return {d: _bf(tex_key, uv) for d in ('up', 'north', 'south', 'east', 'west')}
+
+
+def _snare_uv(quad):
+    u0, v0 = quad[0] * 8 + 1, quad[1] * 8 + 1
+    return (u0, v0, u0 + 6, v0 + 6)
+
+
+def _wood_box(lo, hi):
+    dx = min(14.0, max(1.0, hi[0] - lo[0]))
+    dy = min(14.0, max(1.0, hi[1] - lo[1]))
+    dz = min(14.0, max(1.0, hi[2] - lo[2]))
+    return _bbox(lo, hi, {
+        'up': _bf('wood', (1, 1, 1 + dx, 1 + dz)),
+        'down': _bf('wood', (1, 1, 1 + dx, 1 + dz)),
+        'north': _bf('wood', (1, 1, 1 + dx, 1 + dy)),
+        'south': _bf('wood', (1, 1, 1 + dx, 1 + dy)),
+        'east': _bf('wood', (1, 1, 1 + dz, 1 + dy)),
+        'west': _bf('wood', (1, 1, 1 + dz, 1 + dy)),
+    })
+
+
+def _snare_box(lo, hi, quad, grounded=False):
+    faces = _ground_faces('snare', _snare_uv(quad)) if grounded else _all_faces('snare', _snare_uv(quad))
+    return _bbox(lo, hi, faces)
 
 
 def _bowl_elements():
@@ -625,13 +701,103 @@ def _sweet_box(lo, hi, quad):
     """Bright pastel/amber candy mapped strictly inside its 8x8 quadrant (inset by 1 texel)."""
     u0, v0 = quad[0] * 8 + 1, quad[1] * 8 + 1
     u1, v1 = u0 + 6, v0 + 6
-    return _bbox(lo, hi, {
-        d: _bf('sweets', (u0, v0, u1, v1))
-        for d in ('up', 'down', 'north', 'south', 'east', 'west')
-    })
+    return _bbox(lo, hi, _all_faces('sweets', (u0, v0, u1, v1)))
 
 
-def _sweet_lure_block_model(bites):
+def _trap_frame_elements():
+    """Shared heavy iron anchor stake (west) & trigger post (east), strictly inside x/z in [1.5, 14.5]."""
+    IRON_Q, BRASS_Q = (0, 0), (1, 0)
+    return [
+        # Heavy wrought-iron anchor stake + base flange + tray bracket (west flank)
+        _snare_box((1.54, 0.0, 6.80), (2.94, 1.05, 9.20), IRON_Q, grounded=True),
+        _snare_box((1.64, 0.0, 7.12), (2.86, 5.45, 8.88), IRON_Q, grounded=True),
+        _snare_box((2.72, 2.75, 7.36), (3.48, 3.60, 8.64), IRON_Q),
+        # Bow socket brass collar atop west stake
+        _snare_box((1.76, 5.15, 7.34), (2.80, 5.85, 8.66), BRASS_Q),
+        # East iron trigger post + base flange + tray bracket + brass latch housing
+        _snare_box((13.06, 0.0, 7.06), (14.36, 0.90, 8.94), IRON_Q, grounded=True),
+        _snare_box((13.16, 0.0, 7.32), (14.24, 4.30, 8.68), IRON_Q, grounded=True),
+        _snare_box((12.52, 2.75, 7.50), (13.30, 3.55, 8.50), IRON_Q),
+        _snare_box((13.02, 4.10, 7.40), (14.28, 4.95, 8.60), BRASS_Q),
+    ]
+
+
+def _trap_armed_elements():
+    """Tensioned arched spring-bow arm (y=0..11), brass hair-trigger catch, & open coiled hemp snare loop."""
+    IRON_Q, BRASS_Q, ROPE_V, ROPE_H = (0, 0), (1, 0), (0, 1), (1, 1)
+    return [
+        # Tensioned arched bent-wood spring-bow arm curving over the dish (peak y=10.90)
+        _wood_box((1.90, 5.60, 7.50), (2.72, 7.75, 8.50)),
+        _wood_box((2.35, 7.35, 7.56), (3.75, 9.25, 8.44)),
+        _wood_box((3.35, 8.80, 7.50), (5.30, 10.30, 8.50)),
+        _wood_box((4.90, 9.85, 7.56), (7.30, 10.90, 8.44)),
+        _wood_box((6.85, 9.55, 7.50), (8.65, 10.55, 8.50)),
+        # Wrought-iron bow tip ferrule
+        _snare_box((8.15, 9.40, 7.42), (8.95, 10.40, 8.58), IRON_Q),
+        # Brass hair-trigger catch lever & trip-pin extending over east rim
+        _snare_box((11.15, 4.68, 7.72), (13.18, 5.14, 8.28), BRASS_Q),
+        _snare_box((11.46, 3.95, 7.82), (11.86, 4.82, 8.18), BRASS_Q),
+        # Taut hemp tension line from bow tip down to east brass trigger catch (sleek stepped cord)
+        _snare_box((8.56, 8.65, 7.80), (9.00, 9.64, 8.20), ROPE_V),
+        _snare_box((8.82, 7.85, 7.76), (9.52, 8.75, 8.24), ROPE_V),
+        _snare_box((9.34, 7.05, 7.80), (10.14, 7.95, 8.20), ROPE_V),
+        _snare_box((9.96, 6.15, 7.76), (10.86, 7.15, 8.24), ROPE_V),
+        _snare_box((10.68, 5.04, 7.80), (11.78, 6.25, 8.20), ROPE_V),
+        # Open coiled hemp snare loop resting cleanly around the tray rim (y=4.06..4.62)
+        _snare_box((4.00, 4.06, 3.55), (12.00, 4.50, 4.15), ROPE_H),
+        _snare_box((4.00, 4.06, 11.85), (12.00, 4.50, 12.45), ROPE_H),
+        _snare_box((3.55, 4.14, 3.80), (4.18, 4.58, 12.20), ROPE_H),
+        _snare_box((11.82, 4.14, 3.80), (12.45, 4.58, 12.20), ROPE_H),
+        # Extra coiled loop wrap + east snare knot linked to trigger
+        _snare_box((4.35, 4.22, 3.85), (8.20, 4.60, 4.35), ROPE_H),
+        _snare_box((11.60, 4.22, 7.35), (12.55, 4.62, 8.65), ROPE_H),
+    ]
+
+
+def _trap_sprung_elements():
+    """Snapped-upright spring-arm (y=0..22), taut vertical hoist rope, & cinched hemp sling cradle at y=12..18."""
+    IRON_Q, BRASS_Q, ROPE_V, ROPE_H = (0, 0), (1, 0), (0, 1), (1, 1)
+    return [
+        # Tripped brass hair-trigger lever hanging open on east post
+        _snare_box((12.60, 3.60, 7.72), (13.25, 4.40, 8.28), BRASS_Q),
+        # Upright snapped spring-pole rising straight to y=22 + top overhang to center above tray
+        _wood_box((1.88, 5.55, 7.50), (2.76, 14.50, 8.50)),
+        _wood_box((1.94, 14.20, 7.56), (2.82, 21.40, 8.44)),
+        _snare_box((1.80, 20.65, 7.42), (2.96, 21.65, 8.58), IRON_Q),
+        _wood_box((2.55, 21.15, 7.62), (5.90, 21.85, 8.38)),
+        _wood_box((5.50, 21.28, 7.56), (8.45, 22.00, 8.44)),
+        _snare_box((7.55, 20.65, 7.46), (8.55, 21.45, 8.54), IRON_Q),
+        # Taut vertical hoist rope dropping straight from top eye to sling swivel
+        _snare_box((7.74, 17.85, 7.74), (8.26, 20.80, 8.26), ROPE_V),
+        # Cinched hemp sling cradle suspended high at y=12..18 above the tray
+        _snare_box((7.55, 17.45, 7.55), (8.45, 18.00, 8.45), BRASS_Q),  # swivel ring (top y=18)
+        _snare_box((7.35, 16.85, 7.35), (8.65, 17.55, 8.65), ROPE_H),   # cinch knot
+        # Upper flared suspension straps (slim two-step diagonal hemp cords)
+        _snare_box((7.68, 16.05, 6.70), (8.32, 16.95, 7.55), ROPE_V),
+        _snare_box((7.62, 15.15, 5.85), (8.38, 16.15, 6.85), ROPE_V),
+        _snare_box((7.68, 16.05, 8.45), (8.32, 16.95, 9.30), ROPE_V),
+        _snare_box((7.62, 15.15, 9.15), (8.38, 16.15, 10.15), ROPE_V),
+        _snare_box((6.70, 16.12, 7.68), (7.55, 17.02, 8.32), ROPE_V),
+        _snare_box((5.85, 15.22, 7.62), (6.85, 16.22, 8.38), ROPE_V),
+        _snare_box((8.45, 16.12, 7.68), (9.30, 17.02, 8.32), ROPE_V),
+        _snare_box((9.15, 15.22, 7.62), (10.15, 16.22, 8.38), ROPE_V),
+        # Vertical cradle side straps
+        _snare_box((7.50, 12.45, 5.55), (8.50, 15.35, 6.35), ROPE_V),
+        _snare_box((7.50, 12.45, 9.65), (8.50, 15.35, 10.45), ROPE_V),
+        _snare_box((5.55, 12.52, 7.56), (6.35, 15.42, 8.44), ROPE_V),
+        _snare_box((9.65, 12.52, 7.56), (10.45, 15.42, 8.44), ROPE_V),
+        # Cinched horizontal belly-hoop wrapping around the outside of the side straps
+        _snare_box((5.25, 13.55, 5.25), (10.75, 14.10, 5.85), ROPE_H),
+        _snare_box((5.25, 13.55, 10.15), (10.75, 14.10, 10.75), ROPE_H),
+        _snare_box((5.32, 13.62, 5.75), (5.92, 14.17, 10.25), ROPE_H),
+        _snare_box((10.08, 13.62, 5.75), (10.68, 14.17, 10.25), ROPE_H),
+        # Cradle bottom seat cross-straps (bottom y=12)
+        _snare_box((7.42, 12.00, 5.75), (8.58, 12.55, 10.25), ROPE_H),
+        _snare_box((5.75, 12.06, 7.42), (10.25, 12.62, 8.58), ROPE_H),
+    ]
+
+
+def _sweet_lure_block_model(bites, sprung=False):
     elements = _bowl_elements()
     if bites == 0:
         # Brimming mound of sugar + 4 bright sweet candies on top (y=3..6.5)
@@ -667,6 +833,10 @@ def _sweet_lure_block_model(bites):
             _sugar_box((7.10, 1.35, 8.20), (8.70, 1.90, 9.70)),
             _sugar_box((5.00, 1.35, 9.30), (6.30, 1.85, 10.60)),
         ]
+
+    elements += _trap_frame_elements()
+    elements += _trap_sprung_elements() if sprung else _trap_armed_elements()
+
     return {
         'parent': 'minecraft:block/block',
         'textures': {
@@ -674,6 +844,7 @@ def _sweet_lure_block_model(bites):
             'wood': 'mcyukkuri:block/sweet_lure_box_wood',
             'sugar': 'mcyukkuri:block/sweet_lure_box_sugar',
             'sweets': 'mcyukkuri:block/sweet_lure_box_sweets',
+            'snare': 'mcyukkuri:block/sweet_lure_box_snare',
         },
         'elements': elements,
     }
@@ -782,7 +953,7 @@ def outputs():
     add_png('textures/item/anti_non_yukkuri_medicine.png', 'anti_non_yukkuri_medicine.png', med_sprite)
     files[ASSETS / 'models/item/anti_non_yukkuri_medicine.json'] = _json_bytes(_item_generated('anti_non_yukkuri_medicine'))
 
-    # 5. sweet_lure_box (sprite + 4-bite block + loot table)
+    # 5. sweet_lure_box (sprite + 8 trap block models + loot table)
     lure_sprite = _draw_sweet_lure_box_sprite()
     check_sprite_image('sweet_lure_box', lure_sprite)
     add_png('textures/item/sweet_lure_box.png', 'sweet_lure_box.png', lure_sprite)
@@ -791,19 +962,23 @@ def outputs():
     add_png('textures/block/sweet_lure_box_wood.png', 'sweet_lure_box_wood.png', _block_wood_tex())
     add_png('textures/block/sweet_lure_box_sugar.png', 'sweet_lure_box_sugar.png', _block_sugar_tex())
     add_png('textures/block/sweet_lure_box_sweets.png', 'sweet_lure_box_sweets.png', _block_sweets_tex())
+    add_png('textures/block/sweet_lure_box_snare.png', 'sweet_lure_box_snare.png', _block_snare_tex())
 
+    variants = {}
     for bites in range(4):
-        bname = f'sweet_lure_box_bites{bites}'
-        bmodel = _sweet_lure_block_model(bites)
-        check_block_model_mesh(bname, bmodel)
-        files[ASSETS / f'models/block/{bname}.json'] = _json_bytes(bmodel)
+        for sprung in (False, True):
+            bname = f'sweet_lure_box_sprung_bites{bites}' if sprung else f'sweet_lure_box_bites{bites}'
+            bmodel = _sweet_lure_block_model(bites, sprung=sprung)
+            check_block_model_mesh(bname, bmodel)
+            for idx, e in enumerate(bmodel['elements']):
+                for ax in (0, 2):
+                    if e['from'][ax] < 1.5 - 1e-4 or e['to'][ax] > 14.5 + 1e-4:
+                        raise ValueError(f'{bname} #{idx}: x/z out of [1.5, 14.5]: {e["from"]}..{e["to"]}')
+            files[ASSETS / f'models/block/{bname}.json'] = _json_bytes(bmodel)
+            sprung_str = 'true' if sprung else 'false'
+            variants[f'bites={bites},sprung={sprung_str}'] = {'model': f'mcyukkuri:block/{bname}'}
 
-    files[ASSETS / 'blockstates/sweet_lure_box.json'] = _json_bytes({
-        'variants': {
-            f'bites={b}': {'model': f'mcyukkuri:block/sweet_lure_box_bites{b}'}
-            for b in range(4)
-        }
-    })
+    files[ASSETS / 'blockstates/sweet_lure_box.json'] = _json_bytes({'variants': variants})
     files[RUN / 'data/mcyukkuri/loot_table/blocks/sweet_lure_box.json'] = _json_bytes({
         'type': 'minecraft:block',
         'pools': [
