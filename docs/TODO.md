@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 加工所重做：美术与地编（Gemini orchestrator 带队） | `.worktrees/wp-factory-art` | art/structures/human-world/, standards/yukkuri-library/drafts/, art/props/ |
-| 分娩与死亡时把家人招到身边摆出家庭画面 | `.worktrees/wp-family-tableau` | family/ (birth watch, kin death gather), social/GriefLife |
 | 单个演出的表情过渡修正（审计 P6：跳眼与过短停留） | `.worktrees/wp-face-rows` | yukkuri_presentation/moments.json, motions lore recipe faces, scripts/face_fit_allow.json |
 
 ## 玩法待办
