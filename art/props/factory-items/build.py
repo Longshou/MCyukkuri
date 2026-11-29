@@ -759,59 +759,59 @@ def _all_faces(tex_key, uv):
 
 
 def _tray_and_dish_elements():
-    """Warm wooden trap base (x=1.5..14.5, z=1.5..14.5, y=0..3.0) + glazed cream dish (y=1.64..2.75).
+    """Wide wooden trap base (x/z=1.0..15.0, y=0..2.75) + slim ceramic dish (y=1.64..2.35).
 
-    ZERO y=0 down faces, ZERO coplanar overlaps.
+    ZERO y=0 down faces, ZERO coplanar overlaps; leaves 11.6 x 11.6 clear interior for zero-clipping capture.
     """
     CREAM_UV = (13.5, 10.5, 15.5, 15.5)
     elements = [
         # Wooden floor slab (no y=0 down face!)
-        _bbox((1.5, 0.0, 1.5), (14.5, 1.6, 14.5), {
-            'up': _bf('wood', (1.5, 1.5, 14.5, 14.5)),
-            'north': _bf('wood', (1.5, 14.0, 14.5, 15.6)),
-            'south': _bf('wood', (1.5, 14.0, 14.5, 15.6)),
-            'east': _bf('wood', (1.5, 14.0, 14.5, 15.6)),
-            'west': _bf('wood', (1.5, 14.0, 14.5, 15.6)),
+        _bbox((1.0, 0.0, 1.0), (15.0, 1.6, 15.0), {
+            'up': _bf('wood', (1.0, 1.0, 15.0, 15.0)),
+            'north': _bf('wood', (1.0, 14.0, 15.0, 15.6)),
+            'south': _bf('wood', (1.0, 14.0, 15.0, 15.6)),
+            'east': _bf('wood', (1.0, 14.0, 15.0, 15.6)),
+            'west': _bf('wood', (1.0, 1.0, 15.0, 15.6)),
         }),
-        # Wooden rim walls (y=1.6..3.0, no down face at y=1.6)
-        _bbox((1.5, 1.6, 1.5), (14.5, 3.0, 3.2), {
-            'up': _bf('wood', (1.5, 1.5, 14.5, 3.2)),
-            'north': _bf('wood', (1.5, 12.6, 14.5, 14.0)),
-            'south': _bf('wood', (1.5, 12.6, 14.5, 14.0)),
-            'east': _bf('wood', (1.5, 12.6, 3.2, 14.0)),
-            'west': _bf('wood', (1.5, 12.6, 3.2, 14.0)),
+        # Wooden outer rim walls (y=1.6..2.75, 1.4-unit border leaving open 12.2x12.2 interior)
+        _bbox((1.0, 1.6, 1.0), (15.0, 2.75, 2.4), {
+            'up': _bf('wood', (1.0, 1.0, 15.0, 2.4)),
+            'north': _bf('wood', (1.0, 12.85, 15.0, 14.0)),
+            'south': _bf('wood', (1.0, 12.85, 15.0, 14.0)),
+            'east': _bf('wood', (1.0, 12.85, 2.4, 14.0)),
+            'west': _bf('wood', (1.0, 12.85, 2.4, 14.0)),
         }),
-        _bbox((1.5, 1.6, 12.8), (14.5, 3.0, 14.5), {
-            'up': _bf('wood', (1.5, 12.8, 14.5, 14.5)),
-            'north': _bf('wood', (1.5, 12.6, 14.5, 14.0)),
-            'south': _bf('wood', (1.5, 12.6, 14.5, 14.0)),
-            'east': _bf('wood', (12.8, 12.6, 14.5, 14.0)),
-            'west': _bf('wood', (12.8, 12.6, 14.5, 14.0)),
+        _bbox((1.0, 1.6, 13.6), (15.0, 2.75, 15.0), {
+            'up': _bf('wood', (1.0, 13.6, 15.0, 15.0)),
+            'north': _bf('wood', (1.0, 12.85, 15.0, 14.0)),
+            'south': _bf('wood', (1.0, 12.85, 15.0, 14.0)),
+            'east': _bf('wood', (13.6, 12.85, 15.0, 14.0)),
+            'west': _bf('wood', (13.6, 12.85, 15.0, 14.0)),
         }),
-        _bbox((1.5, 1.6, 3.2), (3.2, 3.0, 12.8), {
-            'up': _bf('wood', (1.5, 3.2, 3.2, 12.8)),
-            'east': _bf('wood', (3.2, 12.6, 12.8, 14.0)),
-            'west': _bf('wood', (3.2, 12.6, 12.8, 14.0)),
+        _bbox((1.0, 1.6, 2.4), (2.4, 2.75, 13.6), {
+            'up': _bf('wood', (1.0, 2.4, 2.4, 13.6)),
+            'east': _bf('wood', (2.4, 12.85, 13.6, 14.0)),
+            'west': _bf('wood', (2.4, 12.85, 13.6, 14.0)),
         }),
-        _bbox((12.8, 1.6, 3.2), (14.5, 3.0, 12.8), {
-            'up': _bf('wood', (12.8, 3.2, 14.5, 12.8)),
-            'east': _bf('wood', (3.2, 12.6, 12.8, 14.0)),
-            'west': _bf('wood', (3.2, 12.6, 12.8, 14.0)),
+        _bbox((13.6, 1.6, 2.4), (15.0, 2.75, 13.6), {
+            'up': _bf('wood', (13.6, 2.4, 15.0, 13.6)),
+            'east': _bf('wood', (2.4, 12.85, 13.6, 14.0)),
+            'west': _bf('wood', (2.4, 12.85, 13.6, 14.0)),
         }),
-        # Glazed cream ceramic dish (y=1.64..2.75)
-        _bbox((4.4, 1.64, 4.4), (11.6, 2.04, 11.6), {
+        # Glazed cream ceramic dish (x/z=4.6..11.4, low profile y=1.64..2.35)
+        _bbox((4.8, 1.64, 4.8), (11.2, 2.04, 11.2), {
             d: _bf('cage', CREAM_UV) for d in ('up', 'north', 'south', 'east', 'west')
         }),
-        _bbox((4.2, 2.04, 4.2), (11.8, 2.75, 5.0), {
+        _bbox((4.6, 2.04, 4.6), (11.4, 2.35, 5.15), {
             d: _bf('cage', CREAM_UV) for d in ('up', 'north', 'south', 'east', 'west')
         }),
-        _bbox((4.2, 2.04, 11.0), (11.8, 2.75, 11.8), {
+        _bbox((4.6, 2.04, 10.85), (11.4, 2.35, 11.4), {
             d: _bf('cage', CREAM_UV) for d in ('up', 'north', 'south', 'east', 'west')
         }),
-        _bbox((4.2, 2.04, 5.0), (5.0, 2.75, 11.0), {
+        _bbox((4.6, 2.04, 5.15), (5.15, 2.35, 10.85), {
             d: _bf('cage', CREAM_UV) for d in ('up', 'east', 'west')
         }),
-        _bbox((11.0, 2.04, 5.0), (11.8, 2.75, 11.0), {
+        _bbox((10.85, 2.04, 5.15), (11.4, 2.35, 10.85), {
             d: _bf('cage', CREAM_UV) for d in ('up', 'east', 'west')
         }),
     ]
@@ -875,54 +875,52 @@ def _sweets_elements(bites):
 
 
 def _hardware_and_cage_elements(trapped):
-    """Front brass trip plate, rear brass torsion springs & hinge, and wrought-iron wire-mesh cage dome."""
+    """Front brass trip plate, rear external brass torsion springs, and wide non-clipping wrought-iron cage dome."""
     IRON_UV = (13.5, 0.5, 15.5, 4.5)
     BRASS_UV = (13.5, 5.5, 15.5, 9.5)
     SPRING_UV = (0.5, 13.5, 7.5, 15.5)
     MESH_UV = (0.0, 0.0, 13.0, 13.0)
 
     elements = [
-        # Rear coiled brass torsion springs & central hinge mounted behind cage rim (z=14.04..14.48)
-        _bbox((3.4, 3.03, 14.04), (5.4, 3.92, 14.48), _all_faces('cage', SPRING_UV)),
-        _bbox((10.6, 3.03, 14.04), (12.6, 3.92, 14.48), _all_faces('cage', SPRING_UV)),
-        _bbox((6.8, 3.03, 14.04), (9.2, 3.76, 14.48), _all_faces('cage', BRASS_UV)),
+        # External rear coiled brass torsion springs & hinge blocks strictly behind cage rim (z=14.52..14.98)
+        _bbox((3.4, 2.78, 14.52), (5.4, 3.45, 14.98), _all_faces('cage', SPRING_UV)),
+        _bbox((10.6, 2.78, 14.52), (12.6, 3.45, 14.98), _all_faces('cage', SPRING_UV)),
+        _bbox((6.8, 2.78, 14.52), (9.2, 3.38, 14.98), _all_faces('cage', BRASS_UV)),
     ]
 
     if trapped:
-        # Snapped-down front brass trip plate + clamped latch hook over front cage rail
+        # Snapped-down front brass trip plate + clamped front brass latch outside rim
         elements += [
-            _bbox((5.6, 3.03, 2.75), (10.4, 3.26, 3.95), _all_faces('cage', BRASS_UV)),
-            _bbox((7.1, 2.70, 1.55), (8.9, 3.88, 1.96), _all_faces('cage', BRASS_UV)),
+            _bbox((5.6, 2.78, 2.55), (10.4, 3.00, 3.85), _all_faces('cage', BRASS_UV)),
+            _bbox((7.1, 2.30, 1.06), (8.9, 3.65, 1.56), _all_faces('cage', BRASS_UV)),
         ]
-        y_base = 3.06
+        y_base = 2.80
         rot = None
     else:
-        # Armed front brass trip treadle + upright trigger catch + angled spring tension arms
+        # Armed front brass trip treadle + upright catch + clean external rear spring brackets at x=1.05..1.55 & 14.45..14.95
         elements += [
-            _bbox((5.6, 3.03, 2.75), (10.4, 3.38, 3.95), _all_faces('cage', BRASS_UV)),
-            _bbox((7.6, 3.41, 2.85), (8.4, 3.92, 3.35), _all_faces('cage', BRASS_UV)),
-            _bbox((4.1, 3.30, 13.55), (4.6, 5.40, 13.95), _all_faces('cage', BRASS_UV),
-                  rot={'origin': [4.35, 3.3, 13.75], 'axis': 'x', 'angle': 22.5}),
-            _bbox((11.4, 3.30, 13.55), (11.9, 5.40, 13.95), _all_faces('cage', BRASS_UV),
-                  rot={'origin': [11.65, 3.3, 13.75], 'axis': 'x', 'angle': 22.5}),
+            _bbox((5.6, 2.78, 2.55), (10.4, 3.10, 3.85), _all_faces('cage', BRASS_UV)),
+            _bbox((7.6, 3.13, 2.65), (8.4, 3.65, 3.15), _all_faces('cage', BRASS_UV)),
+            _bbox((1.05, 2.78, 13.30), (1.55, 3.85, 14.45), _all_faces('cage', BRASS_UV)),
+            _bbox((14.45, 2.78, 13.30), (14.95, 3.85, 14.45), _all_faces('cage', BRASS_UV)),
         ]
-        y_base = 3.20
-        # Minecraft 1.21.1 JSON element rotation supports 45 deg (closest valid angle to ~52 deg hinge lift)
-        rot = {'origin': [8.0, 3.2, 13.6], 'axis': 'x', 'angle': 45.0}
+        y_base = 3.25
+        # Pivot placed above & behind rear cage bar so +45 deg lift swings purely UP and BACK with zero wood intersection
+        rot = {'origin': [8.0, 3.25, 14.4], 'axis': 'x', 'angle': 45.0}
 
     y0 = y_base
-    y1 = y0 + 0.60       # bottom iron rail top (3.66 closed / 3.80 open)
-    y2 = y0 + 8.85       # upper iron rim bottom (11.91 closed)
-    y3 = y2 + 0.60       # upper iron rim top (12.51 closed)
-    y4 = y3 + 0.03       # dome shoulder mesh bottom (12.54)
-    y5 = y4 + 0.10       # dome shoulder mesh top (12.64)
-    y6 = y5 + 0.04       # crown frame bottom (12.68)
-    y7 = y6 + 0.60       # crown frame top (13.28)
-    y_roof0 = y6 + 0.28  # recessed top roof mesh (12.96..13.06)
+    y1 = y0 + 0.60       # bottom iron rail top
+    y2 = y0 + 9.40       # upper iron rim bottom (interior clearance >= 9.4 u above rail, > 10.7 u above dish floor)
+    y3 = y2 + 0.60       # upper iron rim top
+    y4 = y3 + 0.03
+    y5 = y4 + 0.10
+    y6 = y5 + 0.04
+    y7 = y6 + 0.60
+    y_roof0 = y6 + 0.28
     y_roof1 = y_roof0 + 0.10
-    y_bar0 = y7 + 0.03   # top brass latch bar (13.31..13.61)
+    y_bar0 = y7 + 0.03
     y_bar1 = y_bar0 + 0.30
-    y_knob0 = y_bar1 + 0.03  # top brass knob (13.64..13.86 closed, 13.78..14.00 open)
+    y_knob0 = y_bar1 + 0.03
     y_knob1 = y_knob0 + 0.22
 
     ns_rail = lambda x0, x1, ya, yb, z0, z1: _bbox((x0, ya, z0), (x1, yb, z1), _all_faces('cage', IRON_UV), rot=rot)
@@ -938,39 +936,39 @@ def _hardware_and_cage_elements(trapped):
     )
 
     elements += [
-        # Bottom wrought-iron frame (x=2..14, z=2..14)
-        ns_rail(2.0, 14.0, y0, y1, 2.0, 2.6),
-        ns_rail(2.0, 14.0, y0, y1, 13.4, 14.0),
-        ew_rail(2.0, 2.6, y0, y1, 2.6, 13.4),
-        ew_rail(13.4, 14.0, y0, y1, 2.6, 13.4),
+        # Wide wrought-iron base frame (x=1.6..14.4, z=1.6..14.4; hollow interior 2.2..13.8 = 11.6 u wide)
+        ns_rail(1.6, 14.4, y0, y1, 1.6, 2.2),
+        ns_rail(1.6, 14.4, y0, y1, 13.8, 14.4),
+        ew_rail(1.6, 2.2, y0, y1, 2.2, 13.8),
+        ew_rail(13.8, 14.4, y0, y1, 2.2, 13.8),
         # Four wrought-iron corner posts
-        post(2.0, 2.6, 2.0, 2.6),
-        post(13.4, 14.0, 2.0, 2.6),
-        post(2.0, 2.6, 13.4, 14.0),
-        post(13.4, 14.0, 13.4, 14.0),
-        # Cutout wire-mesh side walls (0.10 thick so front/back faces are never coplanar)
-        _bbox((2.6, y1, 2.25), (13.4, y2, 2.35), {d: _bf('cage', MESH_UV) for d in ('north', 'south')}, rot=rot),
-        _bbox((2.6, y1, 13.65), (13.4, y2, 13.75), {d: _bf('cage', MESH_UV) for d in ('north', 'south')}, rot=rot),
-        _bbox((2.25, y1, 2.6), (2.35, y2, 13.4), {d: _bf('cage', MESH_UV) for d in ('east', 'west')}, rot=rot),
-        _bbox((13.65, y1, 2.6), (13.75, y2, 13.4), {d: _bf('cage', MESH_UV) for d in ('east', 'west')}, rot=rot),
+        post(1.6, 2.2, 1.6, 2.2),
+        post(13.8, 14.4, 1.6, 2.2),
+        post(1.6, 2.2, 13.8, 14.4),
+        post(13.8, 14.4, 13.8, 14.4),
+        # Cutout wire-mesh side walls (0.10 thick, non-coplanar)
+        _bbox((2.2, y1, 1.85), (13.8, y2, 1.95), {d: _bf('cage', MESH_UV) for d in ('north', 'south')}, rot=rot),
+        _bbox((2.2, y1, 14.05), (13.8, y2, 14.15), {d: _bf('cage', MESH_UV) for d in ('north', 'south')}, rot=rot),
+        _bbox((1.85, y1, 2.2), (1.95, y2, 13.8), {d: _bf('cage', MESH_UV) for d in ('east', 'west')}, rot=rot),
+        _bbox((14.05, y1, 2.2), (14.15, y2, 13.8), {d: _bf('cage', MESH_UV) for d in ('east', 'west')}, rot=rot),
         # Upper wrought-iron frame
-        ns_rail(2.0, 14.0, y2, y3, 2.0, 2.6),
-        ns_rail(2.0, 14.0, y2, y3, 13.4, 14.0),
-        ew_rail(2.0, 2.6, y2, y3, 2.6, 13.4),
-        ew_rail(13.4, 14.0, y2, y3, 2.6, 13.4),
+        ns_rail(1.6, 14.4, y2, y3, 1.6, 2.2),
+        ns_rail(1.6, 14.4, y2, y3, 13.8, 14.4),
+        ew_rail(1.6, 2.2, y2, y3, 2.2, 13.8),
+        ew_rail(13.8, 14.4, y2, y3, 2.2, 13.8),
         # Stepped dome shoulder mesh panels bridging outer rim to upper crown
-        _bbox((2.6, y4, 2.6), (13.4, y5, 3.5), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
-        _bbox((2.6, y4, 12.5), (13.4, y5, 13.4), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
-        _bbox((2.6, y4, 3.5), (3.5, y5, 12.5), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
-        _bbox((12.5, y4, 3.5), (13.4, y5, 12.5), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
+        _bbox((2.2, y4, 2.2), (13.8, y5, 3.2), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
+        _bbox((2.2, y4, 12.8), (13.8, y5, 13.8), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
+        _bbox((2.2, y4, 3.2), (3.2, y5, 12.8), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
+        _bbox((12.8, y4, 3.2), (13.8, y5, 12.8), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
         # Upper dome crown iron frame
-        ns_rail(3.5, 12.5, y6, y7, 3.5, 4.1),
-        ns_rail(3.5, 12.5, y6, y7, 11.9, 12.5),
-        ew_rail(3.5, 4.1, y6, y7, 4.1, 11.9),
-        ew_rail(11.9, 12.5, y6, y7, 4.1, 11.9),
+        ns_rail(3.2, 12.8, y6, y7, 3.2, 3.8),
+        ns_rail(3.2, 12.8, y6, y7, 12.2, 12.8),
+        ew_rail(3.2, 3.8, y6, y7, 3.8, 12.2),
+        ew_rail(12.2, 12.8, y6, y7, 3.8, 12.2),
         # Recessed cutout wire-mesh dome roof + top brass handle
-        _bbox((4.1, y_roof0, 4.1), (11.9, y_roof1, 11.9), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
-        _bbox((4.1, y_bar0, 7.6), (11.9, y_bar1, 8.4), _all_faces('cage', BRASS_UV), rot=rot),
+        _bbox((3.8, y_roof0, 3.8), (12.2, y_roof1, 12.2), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
+        _bbox((3.8, y_bar0, 7.6), (12.2, y_bar1, 8.4), _all_faces('cage', BRASS_UV), rot=rot),
         _bbox((7.2, y_knob0, 7.3), (8.8, y_knob1, 8.7), _all_faces('cage', BRASS_UV), rot=rot),
     ]
     return elements
@@ -1116,8 +1114,8 @@ def outputs():
         check_block_model_mesh(bname, bmodel)
         for idx, e in enumerate(bmodel['elements']):
             for ax in (0, 2):
-                if e['from'][ax] < 1.5 - 1e-4 or e['to'][ax] > 14.5 + 1e-4:
-                    raise ValueError(f'{bname} #{idx}: x/z out of [1.5, 14.5]: {e["from"]}..{e["to"]}')
+                if e['from'][ax] < 0.5 - 1e-4 or e['to'][ax] > 15.5 + 1e-4:
+                    raise ValueError(f'{bname} #{idx}: x/z out of [0.5, 15.5]: {e["from"]}..{e["to"]}')
         files[ASSETS / f'models/block/{bname}.json'] = _json_bytes(bmodel)
 
     variants = {}
