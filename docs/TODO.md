@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 加工所美术第四阶段：动线、无水洗无烤的工艺、点滴袋、诱捕盒物理、大馒头、压榨槽底部 | `.worktrees/wp-factory-art-3` | art/structures/human-world/, art/props/factory-machines/, art/props/factory-items/ |
 | PD-09/PD-36 水上躲雨、赤油跳下帽檐、捡回与放置自己的帽子 | `.worktrees/wp-water-hat` | src/main/java/.../aquatic/, AccessoryItem, PlacedHatEntity, ParentCarry, headwear/, status/RainShelter |
-| 过渡态表情闸门、翻船受惊、独自生气不噗咕 | `.worktrees/wp-face-gate` | PresentationArbiter, FaceMood, mind/EmotionCourse, HullAfloat, WaterDistress |
 
 ## 玩法待办
 
