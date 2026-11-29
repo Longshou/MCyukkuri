@@ -1408,6 +1408,8 @@ public final class FamilyLife {
         if(labouring==null||searchDue())return false;
         attendance.begin(labouring);target=labouring;task=Task.ATTEND;taskTicks=0;return true;
     }
+    /** This young has no caregiver near it (any parent counts, not only the one asking). */
+    boolean childLost() { return separation.lost(); }
     public boolean attending() { return task==Task.ATTEND; }
     private boolean freeForFamily() {
         return !entity.dailyLife().active()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!urgentNeed()&&entity.life().mealTicks()==0&&!awaitingLanding;
@@ -1732,6 +1734,8 @@ public final class FamilyLife {
             if(pickupOnly&&(!visible||!entity.hasLineOfSight(child)||!carry.pickupWanted(child)))continue;
             if(visible&&!carry.pickupWanted(child)&&!carry.needsReunion(child)
                     &&(FamilySeparation.near(entity,child)||child.settlement().canCatchUpOnFoot()||followingOnMarch(child)))continue;
+            // A child the other parent is with is not lost, even when this parent is out of its sight.
+            if(visible&&!child.family().childLost()&&!carry.pickupWanted(child)&&!carry.needsReunion(child))continue;
             var at=separation.lastSeen(child);
             if(at==null)continue;
             double distance=entity.distanceToSqr(visible?child.position():at);

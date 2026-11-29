@@ -386,6 +386,7 @@
     "cold_stiff_witness": "FG-24",
     "cold_stiff_rewarm_fire": "FG-25",
     "family_tether": "FM-31",
-    "birth_family_ring": "FM-32"
+    "birth_family_ring": "FM-32",
+    "birth_family_ring_near": "FM-33"
   }
 }

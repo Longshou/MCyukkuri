@@ -60,6 +60,9 @@ final class FamilySeparation {
         return true;
     }
 
+    /** No caregiver of this child is near it (in the child's own sense) and it is not in its home. */
+    boolean lost(){return lost;}
+
     Set<UUID> sightedChildren(){return Set.copyOf(childSightings.keySet());}
 
     Vec3 lastSeen(YukkuriEntity child) {
