@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 加工所美术第四阶段：动线、无水洗无烤的工艺、点滴袋、诱捕盒物理、大馒头、压榨槽底部 | `.worktrees/wp-factory-art-3` | art/structures/human-world/, art/props/factory-machines/, art/props/factory-items/ |
 
 ## 玩法待办
 
