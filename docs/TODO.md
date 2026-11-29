@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 灵梦鬓发、帕秋莉颊发垂坠重做：末梢先动、弧形 | `.worktrees/wp-hair-lock-drape` | standards/yukkuri-library/motions/variants/lore/braid_keys.py, lore/author.py, lore/recipe.json (reimu/patchouli), BRAID.md, exported motion outputs |
 | 摇臀舞触发：自发与开心时跳、展示臀部改跳舞、跳舞时自制低者排便、家规禁止 | `.worktrees/wp-rump-dance-code` | entity/YukkuriAction, social/DailyLife, mind/EmotionCourse, interaction (SHOW_RUMP), pet/rules (HouseRule), toilet |
-| 宠物互动 P3：隔空喊话与日常使唤（过来／跟着我／待着／回窝） | `.worktrees/wp-pet-voice-cmds` | pet/PetCommands(new), PetCommandGoal(new), perception/Cue, interaction wheel (P3 entries), network payloads |
 
 ## 玩法待办
 
