@@ -5,18 +5,18 @@
   "recipe": {
     "source": "tools/author_feeling_faces.py",
     "base": "neutral",
-    "note": "frozen stiff face (R5): tightly shut eyes with frost-rimmed lashes, rime-dusted pinched brows, chilled blue lips, pale frost-blue cheeks"
+    "note": "frozen stiff face (R5): tightly squeezed > < wincing eyes with frost-rimmed lashes and frozen crystalline tears, steeply furrowed frost-dusted brows, clenched chattering blue-lipped grimace, pale frost-blue cheeks"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/a5e75e828d08ff66673b.png",
-    "face_eye_right": "expressions/parts/a5e75e828d08ff66673b.png",
-    "face_brow_left": "expressions/parts/3a105bd05f1a40964f09.png",
-    "face_brow_right": "expressions/parts/5f73ebe4f0142c4a8c3f.png",
-    "face_mouth": "expressions/parts/1ca67f343250b57abebe.png",
-    "face_blush_left": "expressions/parts/78c92b694f1fe03f9d24.png",
-    "face_blush_right": "expressions/parts/78c92b694f1fe03f9d24.png",
-    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_eye_left": "expressions/parts/d739d33de1e7bf344ec9.png",
+    "face_eye_right": "expressions/parts/0869b8418c35da23e631.png",
+    "face_brow_left": "expressions/parts/0797ba171daf432dd875.png",
+    "face_brow_right": "expressions/parts/93bd2fe116172d554071.png",
+    "face_mouth": "expressions/parts/511ac2dfd8e34061ae00.png",
+    "face_blush_left": "expressions/parts/124482957d3881dfe03f.png",
+    "face_blush_right": "expressions/parts/124482957d3881dfe03f.png",
+    "face_tear_left": "expressions/parts/5300b778573689f8c50d.png",
+    "face_tear_right": "expressions/parts/f868a52afd7e1dec7e17.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [],
