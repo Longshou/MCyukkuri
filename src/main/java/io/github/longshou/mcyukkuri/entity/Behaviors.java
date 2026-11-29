@@ -139,6 +139,9 @@ public final class Behaviors {
     public static final String SWADDLE_UNWRAP = "swaddle_unwrap";
     public static final String BEG_FOOD = "beg_food";
     public static final String LISTEN_SONG = "listen_song";
+    /** A listener or watcher who joins in with the dancer: the rump-dance clip with the quiet closed-smile row. */
+    public static final String LISTEN_DANCE = "listen_dance";
+    public static final String RUMP_DANCE = "rump_dance";
     public static final String MEAL_FINISH = "meal_finish";
     public static final String MEAL_DELIGHT = "meal_delight";
     public static final String MEAL_GRUDGE = "meal_grudge";

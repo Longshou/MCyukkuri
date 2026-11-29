@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
+import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import net.minecraft.nbt.CompoundTag;
@@ -192,7 +193,9 @@ public final class PresentationArbiter {
             case WRAPPED,HOOK->!state.reactionFace().isEmpty()?state.reactionFace():"pin_cry";
             case VIBRATE,BOX->!state.reactionFace().isEmpty()?state.reactionFace():"surprise";
             case GRIP->"pressed_cry";
-            case RUMP,ASSIST->"cry";
+            case ASSIST->"cry";
+            // The still rump shown by a body that would not or could not dance: a hurt one cries through it, any other is shy.
+            case RUMP->RumpDancer.hurting(e)?"cry":"ashamed";
             case SLIDE->!state.reactionFace().isEmpty()?state.reactionFace():"impact_teary";
             case ROLL->"flick_dull";
             default->"surprise";
@@ -583,7 +586,7 @@ public final class PresentationArbiter {
             boolean contactGoal = behavior.equals(Behaviors.PEER) || behavior.equals(Behaviors.SEEK_AFFECTION)
                     || behavior.equals(Behaviors.NUZZLE) || behavior.equals(Behaviors.SING)
                     || behavior.equals(Behaviors.LISTEN_SONG) || behavior.equals(Behaviors.EXERCISE_WATCH)
-                    || behavior.equals(Behaviors.UNUN_EXERCISE);
+                    || behavior.equals(Behaviors.UNUN_EXERCISE) || behavior.equals(Behaviors.RUMP_DANCE) || behavior.equals(Behaviors.LISTEN_DANCE);
             if (contactGoal && e.social().greeting()) {
                 state.animationId(e.social().greetingClip());
                 state.animationStart(e.social().greetStart());

@@ -35,7 +35,9 @@ import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -48,7 +50,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Loaded-time emotional needs and interruptible leisure. A pair shares one contact clock. */
 public final class DailyLife {
-    public enum Kind { NUZZLE, SING, EXERCISE }
+    public enum Kind { NUZZLE, SING, EXERCISE, DANCE }
     private static final class Session {
         final YukkuriEntity leader;
         final Entity companion;
@@ -56,7 +58,11 @@ public final class DailyLife {
         int elapsed, contact, greetHold, approachBudget;
         boolean ended, greeted;
         String greeting;
-        UUID songRuleOwner;
+        /** The house rule this leisure breaks and the owner it was broken against, until the breach is on record. */
+        HouseRule rule;
+        UUID ruleOwner;
+        /** Acquainted watchers that saw the dance (one affinity bump each when it is over). */
+        final Set<UUID> watchers = new HashSet<>();
         PeerRub rub;
         PairContact pair;
         Session(YukkuriEntity leader, Entity companion, Kind kind, boolean welcome) {
@@ -95,6 +101,8 @@ public final class DailyLife {
     /** A nuzzle broken off before any contact (the one who asked was called away by its own need) is asked for again soon. */
     private static final int INTERRUPTED_COOLDOWN = 200;
     private static final double LEAN = 1.1;
+    /** How far a dance is seen and answered by the bodies about it. */
+    private static final double WATCH_RANGE = 8;
     private static final double PLAYER_LEAN_STEP = .35;
     private static final double NUZZLE_WALK_SPEED = .8;
     // As with owner greetings, allow turning and route settling on top of the body's predicted walk.
@@ -135,10 +143,13 @@ public final class DailyLife {
         if (!active()) return Behaviors.IDLE;
         return switch (session.kind) {
             case NUZZLE -> session.contact > 0 ? Behaviors.NUZZLE : Behaviors.SEEK_AFFECTION;
-            case SING -> session.leader == entity ? Behaviors.SING : Behaviors.LISTEN_SONG;
-            case EXERCISE -> entity.family().adult() ? Behaviors.EXERCISE_WATCH : Behaviors.UNUN_EXERCISE;
+            case SING -> session.leader == entity ? Behaviors.SING : joinsIn() ? Behaviors.LISTEN_DANCE : Behaviors.LISTEN_SONG;
+            case EXERCISE -> !entity.family().adult() ? Behaviors.UNUN_EXERCISE : session.leader != entity && joinsIn() ? Behaviors.LISTEN_DANCE : Behaviors.EXERCISE_WATCH;
+            case DANCE -> session.leader == entity ? Behaviors.RUMP_DANCE : joinsIn() ? Behaviors.LISTEN_DANCE : Behaviors.LISTEN_SONG;
         };
     }
+    /** A listener keen enough dances along where the rest sway: adults sing, the young dance (from traits and body, so the choice rarely changes mid-session). */
+    private boolean joinsIn() { return RumpDance.joins(RumpDancer.eagerness(entity)) && !RumpDancer.facts(entity).never(); }
     private ServerLevel level() { return (ServerLevel) entity.level(); }
     public void comfort(int amount) { affection = Math.max(0, affection - Math.max(0, amount)); }
     public void entertained(int amount) { boredom = Math.max(0, boredom - Math.max(0, amount)); }
@@ -253,36 +264,41 @@ public final class DailyLife {
     public boolean begin(Kind kind) { return kind != Kind.NUZZLE && begin(kind, null); }
     private boolean begin(Kind kind, Entity companion) { return begin(kind, companion, false); }
     private static boolean permitsPerformance(YukkuriEntity leader, Entity companion, Kind kind) {
-        boolean optional = kind == Kind.SING || kind == Kind.EXERCISE && !leader.life().constipated();
+        boolean optional = kind == Kind.SING || kind == Kind.DANCE || kind == Kind.EXERCISE && !leader.life().constipated();
         return leader.outing().permitsPerformance(optional)
                 && (!(companion instanceof YukkuriEntity peer) || peer.outing().permitsPerformance(optional));
     }
 
     private boolean canBegin(Kind kind, Entity companion) {
         if (!permitsPerformance(entity, companion, kind)) return false;
-        if ((kind == Kind.SING || kind == Kind.EXERCISE && !entity.life().constipated())
+        if ((kind == Kind.SING || kind == Kind.DANCE || kind == Kind.EXERCISE && !entity.life().constipated())
                 && (entity.walkingToPlayground() || PlayWant.seesPlayable(entity, 24))) return false;
         if (entity.level().isClientSide || !available(entity, false, kind == Kind.EXERCISE) || active() || cooldown > 0) return false;
         if (kind == Kind.EXERCISE && (!entity.childhood().canExercise()
                 || companion instanceof YukkuriEntity peer && !peer.childhood().canExercise())) return false;
+        // A shy one dances only before someone it trusts (a trusted owner or the peer it picked), never alone.
+        if (kind == Kind.DANCE && (!RumpDancer.may(entity) || companion == null && RumpDancer.shy(entity))) return false;
         return kind == Kind.NUZZLE || room() && TravelRange.nearHomeForLeisure(entity);
     }
     private boolean begin(Kind kind, Entity companion, boolean welcome) {
         if (!canBegin(kind, companion)) return false;
-        Choice song = Choice.ALLOW;
-        if (kind == Kind.SING) {
-            song = entity.pet().conscience().tempted(HouseRule.NO_SINGING, boredom / 100.0, 1);
-            if (song == Choice.HOLD || song == Choice.WAIT) {
+        Choice choice = Choice.ALLOW;
+        HouseRule rule = kind == Kind.SING ? HouseRule.NO_SINGING : kind == Kind.DANCE ? HouseRule.NO_DANCING : null;
+        if (rule != null) {
+            // What it wants and what it holds back is the same pressure: boredom for the song, its eagerness for the dance.
+            double pressure = kind == Kind.SING ? boredom / 100.0 : RumpDancer.eagerness(entity);
+            choice = entity.pet().conscience().tempted(rule, pressure, 1);
+            if (choice == Choice.HOLD || choice == Choice.WAIT) {
                 cooldown = 600;
-                if (song == Choice.HOLD) {
+                if (choice == Choice.HOLD) {
                     boredom = Math.min(100, boredom + 5);
-                    entity.pet().conscience().showHold(HouseRule.NO_SINGING, boredom / 100.0, entity.pet().presentOwner());
+                    entity.pet().conscience().showHold(rule, kind == Kind.SING ? boredom / 100.0 : pressure, entity.pet().presentOwner());
                 }
                 return false;
             }
         }
         start(kind, companion, welcome);
-        if (song == Choice.BREAK) session.songRuleOwner = entity.pet().owner();
+        if (choice == Choice.BREAK) { session.rule = rule; session.ruleOwner = entity.pet().owner(); }
         return true;
     }
     private void start(Kind kind, Entity companion, boolean welcome) {
@@ -380,6 +396,9 @@ public final class DailyLife {
         if (entity.mind().feeling().subdued()) return false;
         float song = 2 * entity.species().traits().song();
         Kind kind = !entity.childhood().canExercise() || entity.getRandom().nextFloat() * (song + 1) >= 1 ? Kind.SING : Kind.EXERCISE;
+        // The eager, cheerful and unrestrained dance instead, the most so the species that sings (a willing, free body; a shy one only before company).
+        if (RumpDancer.may(entity) && !(RumpDancer.shy(entity) && inEarshot(companion) == null) && entity.getRandom().nextDouble()
+                < RumpDance.pickChance(RumpDance.weight(RumpDancer.eagerness(entity), entity.species().traits().song()))) kind = Kind.DANCE;
         return begin(kind, inEarshot(companion));
     }
     /**
@@ -446,6 +465,8 @@ public final class DailyLife {
         if (session.pair != null && session.pair.complete()) return !session.pair.finished();
         if (!permitsPerformance(session.leader, session.companion, session.kind)) return false;
         if (!available(session.leader, true, session.kind == Kind.EXERCISE) || !session.hasTime()) return false;
+        // A lost ornament, a wound, a load in the mouth or on the back, or a dark mood ends the dance where it is.
+        if (session.kind == Kind.DANCE && RumpDancer.facts(session.leader).never()) return false;
         if (session.kind != Kind.SING && (session.leader.isPassenger()
                 || session.companion instanceof YukkuriEntity peer && peer.isPassenger())) return false;
         var other = session.companion;
@@ -638,6 +659,8 @@ public final class DailyLife {
             if (!peerContact(current, (YukkuriEntity)other)) return;
         } else if (other != null) {
             entity.getLookControl().setLookAt(other, 30, 30);
+            // The dance is shown to its audience: the whole body faces it, not only the head.
+            if (current.kind == Kind.DANCE && current.leader == entity) turnToFace(other);
         }
         if (current.kind == Kind.NUZZLE && (other instanceof Player || other instanceof PlacedDollEntity)) {
             double reach = nuzzleReach(entity, other);
@@ -657,20 +680,21 @@ public final class DailyLife {
                 Motor.face(entity, SurfaceApproach.yaw(entity.position(), other.position()));
             }
         }
-        if (current.kind == Kind.SING) EcologyMovement.halt(entity);
+        if (current.kind == Kind.SING || current.kind == Kind.DANCE) EcologyMovement.halt(entity);
         else entity.getNavigation().stop();
         if (!peerNuzzle && current.leader != entity) return;
         if (current.kind != Kind.NUZZLE) current.elapsed++;
         var leader = current.leader;
         if (!peerNuzzle) current.contact++;
         if (current.contactTicks() == 1) {
-            leader.speak(current.kind == Kind.NUZZLE ? "nuzzle" : current.kind == Kind.SING ? "song" : "exercise");
+            // The dance is silent: its own faces, and the watchers' answers, carry it.
+            if (current.kind != Kind.DANCE) leader.speak(current.kind == Kind.NUZZLE ? "nuzzle" : current.kind == Kind.SING ? "song" : "exercise");
             if (current.kind == Kind.NUZZLE && current.companion instanceof PlacedDollEntity) {
                 leader.showReaction("closed_smile", "", FaceTier.Tier.SHORT);
                 leader.keepsake().emitExternalBeat("rub", "closed_smile", "nuzzle", "ground", false, "");
             }
-            if (leader.pet().ownedBy(current.songRuleOwner) && !leader.pet().conscience().breach(HouseRule.NO_SINGING))
-                current.songRuleOwner = null;
+            if (current.rule != null && leader.pet().ownedBy(current.ruleOwner) && !leader.pet().conscience().breach(current.rule))
+                current.ruleOwner = null;
         }
         if (current.kind == Kind.SING && current.contact % 20 == 1)
             level().sendParticles(ParticleTypes.NOTE, entity.getX(), entity.getEyeY()+.2, entity.getZ(), 1, .15, .05, .15, 0);
@@ -680,11 +704,17 @@ public final class DailyLife {
             listener.showReaction(known ? "happy" : "neutral", "known_peer", FaceTier.Tier.SHORT);
             level().sendParticles(ParticleTypes.NOTE, listener.getX(), listener.getEyeY() + .1, listener.getZ(), 1, .05, .05, .05, 0);
         }
-        int duration = current.kind == Kind.NUZZLE ? 60 : current.kind == Kind.SING ? 160 : 280;
+        if (current.kind == Kind.DANCE) {
+            if (current.contact % 40 == 1) watched(current);
+            if (current.contact % RumpDance.LOOSEN_INTERVAL == 0 && loosened(current)) return;
+        }
+        int duration = current.kind == Kind.NUZZLE ? 60 : current.kind == Kind.SING ? 160
+                : current.kind == Kind.DANCE ? RumpDance.sessionTicks(RumpDancer.eagerness(leader)) : 280;
         if (peerNuzzle ? !current.pair.complete() : current.contact < duration) return;
         boolean dollCompanion = current.kind == Kind.NUZZLE && current.companion instanceof PlacedDollEntity;
         int affectionBefore = current.leader.dailyLife().affection;
         complete(current.leader, current.kind, dollCompanion ? 15 : 35);
+        if (current.kind == Kind.DANCE) danced(current);
         if (dollCompanion) {
             current.leader.keepsake().emitExternalBeat("done", "satisfied", "nuzzle_done", "ground", false,
                     "comfort=" + affectionBefore + "->" + current.leader.dailyLife().affection);
@@ -701,12 +731,63 @@ public final class DailyLife {
         }
         if (!peerNuzzle) stop();
     }
+    /**
+     * The audience of a dance, by sight: the companion answers every beat by how well it knows the dancer (as at a song), and any
+     * other body that sees it and is acquainted smiles and is remembered for the small fondness the dance earns at its end.
+     */
+    private void watched(Session current) {
+        var dancer = current.leader;
+        var data = YukkuriWorldData.get(level());
+        level().sendParticles(ParticleTypes.NOTE, dancer.getX(), dancer.getEyeY() + .2, dancer.getZ(), 1, .15, .05, .15, 0);
+        for (var watcher : level().getEntitiesOfClass(YukkuriEntity.class, dancer.getBoundingBox().inflate(WATCH_RANGE),
+                w -> w != dancer && w.isAlive() && !w.isPassenger())) {
+            if (!Senses.sees(watcher, dancer)) continue;
+            boolean known = data.affinity(watcher.getUUID(), dancer.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
+            if (watcher != current.companion && !known) continue;
+            if (known) current.watchers.add(watcher.getUUID());
+            watcher.showReaction(known ? "happy" : "neutral", "known_peer", FaceTier.Tier.SHORT);
+            level().sendParticles(ParticleTypes.NOTE, watcher.getX(), watcher.getEyeY() + .1, watcher.getZ(), 1, .05, .05, .05, 0);
+        }
+    }
+
+    /**
+     * A dancer without self-control who carries a load lets it go while it shakes: the real stool drops where it stands
+     * (the one involuntary-release path, so the bowel and the hygiene pay for it) and the dance ends there. True when it did.
+     */
+    private boolean loosened(Session current) {
+        var dancer = current.leader;
+        int control = dancer.life().personality().selfControl();
+        float bowel = dancer.life().bowel();
+        double chance = RumpDance.loosenChance(control, bowel);
+        if (chance <= 0 || dancer.getRandom().nextDouble() >= chance || !dancer.life().involuntaryRelease("rump_dance", true)) return false;
+        GameplayLog.event(dancer, "daily", "rump dance loosened selfControl={} bowel={} -> {} chance={} contact={}", control,
+                Math.round(bowel), Math.round(dancer.life().bowel()), Math.round(chance * 1000) / 1000.0, current.contact);
+        stop();
+        return true;
+    }
+
+    /** A dance danced to its end: the dancer is lighter (stress relief) and each acquainted body that watched likes it a little more. */
+    private void danced(Session current) {
+        var dancer = current.leader;
+        float before = dancer.mind().unease();
+        dancer.mind().add(-3, "rump_dance");
+        int fond = 0;
+        for (var id : current.watchers) {
+            if (!(level().getEntity(id) instanceof YukkuriEntity watcher) || !watcher.isAlive()) continue;
+            watcher.life().personality().relationshipChanged(dancer.getUUID(), 1, 0);
+            fond++;
+        }
+        GameplayLog.event(dancer, "daily", "rump dance done stress={} -> {} watchers={} fond={}", Math.round(before),
+                Math.round(dancer.mind().unease()), current.watchers.size(), fond);
+    }
+
     private static void complete(YukkuriEntity e, Kind kind, int nuzzleComfort) {
         var daily = e.dailyLife();
         int affectionBefore=daily.affection,boredomBefore=daily.boredom;
         float energyBefore=e.life().energy();
         if (kind == Kind.NUZZLE) { daily.comfort(nuzzleComfort); daily.nuzzles++; }
         else if (kind == Kind.SING) { daily.entertained(30); daily.comfort(5); daily.songs++; }
+        else if (kind == Kind.DANCE) { daily.entertained(30); daily.comfort(5); e.life().spendEnergy(2); }
         else { daily.entertained(30); daily.exercises++; e.life().finishExercise(); }
         e.mind().felt(kind == Kind.NUZZLE ? EmotionEvent.NUZZLED : EmotionEvent.LEISURE_COMPLETED);
         // The face and the line are separate writes: the line is said even when a running hold refuses the satisfied face.

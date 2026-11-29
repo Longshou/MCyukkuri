@@ -17,6 +17,8 @@ import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.social.Departure;
+import io.github.longshou.mcyukkuri.social.RumpDance;
+import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
@@ -66,6 +68,8 @@ public final class EmotionCourse {
     /** The opening beat of the clock. The peak look can show as soon as the trigger reaction ends. */
     static final int ONSET_TICKS = 100;
     private static final float PEAK_END = .25f, EASING_END = .65f;
+    /** One easing-joy dance reaction: two 2.4 s loops of the dance (inside the medium face hold); the line comes round again for the next. */
+    private static final int DANCE_REACTION_TICKS = 96;
     // The first easing line can become a vow; the next line is already outside its window.
     private static final int VOW_WINDOW = 600;
 
@@ -218,10 +222,13 @@ public final class EmotionCourse {
             case GRIEF -> YukkuriAction.DROOP;
             case TERROR -> peak ? YukkuriAction.TREMBLE : YukkuriAction.NERVOUS;
             case RAGE -> YukkuriAction.SULK;
-            case JOY -> peak ? YukkuriAction.SWAY : null;
+            case JOY -> peak ? joyDances() ? YukkuriAction.RUMP_DANCE : YukkuriAction.SWAY : null;
             case PARTING -> null;
         };
     }
+
+    /** A strong joy moves an eager, free body to shake its rump where the rest sway: the more eager, the smaller the joy that does it. */
+    private boolean joyDances() { return RumpDance.joyDances(RumpDancer.eagerness(entity), strength) && RumpDancer.may(entity); }
 
     /** The behaviour shown while its own goal runs. */
     public String activity() {
@@ -502,6 +509,9 @@ public final class EmotionCourse {
             case JOY -> peak ? "glow" : "glow_hum";
             case PARTING -> "parting_gaze";
         };
+        // The easing joy of a dancer hums its line through the dance itself; the line is the same, only the clip differs.
+        if (kind == Kind.JOY && !peak && joyDances())
+            return entity.showReaction(YukkuriAction.RUMP_DANCE, "open_smile", event, DANCE_REACTION_TICKS, FaceTier.Tier.MEDIUM);
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
         return entity.showReaction(event.equals("mourn_sob") ? "cry" : stageFace(), event, FaceTier.Tier.MEDIUM);
     }

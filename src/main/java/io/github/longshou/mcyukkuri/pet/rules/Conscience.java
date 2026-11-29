@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
+import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -236,6 +237,7 @@ public final class Conscience {
             case NO_TUB_WHEN_HEALTHY -> Math.max(pet.dailyLife().boredom() / 100.0, pet.mind().unease() / 100.0);
             case NO_TUB_WHEN_HURT -> Math.max(pet.body().condition().painSeverity() / 3.0, 1 - pet.body().healthRatio());
             case GIVE_WAY -> 0;
+            case NO_DANCING -> RumpDancer.eagerness(pet);
         }, 0, 1);
     }
 

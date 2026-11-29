@@ -229,6 +229,12 @@ public final class OperationLife {
                 actor.getUUID(),action,done,entity.getHealth(),entity.getMaxHealth(),pose);
     }
 
+    /** "Show your rump": a willing, cheerful, free pet shakes it (the rump-shake dance, as its session); a shy, tired or hurt one holds the still pose. */
+    private boolean showRump(Player player){
+        var daily=entity.dailyLife();
+        return daily.canInvite(player,DailyLife.Kind.DANCE)&&daily.invite(player,DailyLife.Kind.DANCE)||begin(player,Pose.RUMP,80,null);
+    }
+
     boolean perform(Player player,CareAction action){
         // False when a scold arrived inside its cooldown: the pet still answers on screen, but nothing lasting is taught again.
         boolean statApplied=true;
@@ -292,7 +298,8 @@ public final class OperationLife {
             }
             case ROLL -> begin(player,Pose.ROLL,50,null);
             case LAY_DOWN -> begin(player,Pose.SUPINE,60,null);
-            case LIE_COMMAND,SHOW_RUMP -> begin(player,action==CareAction.SHOW_RUMP?Pose.RUMP:Pose.SUPINE,80,null);
+            case LIE_COMMAND -> begin(player,Pose.SUPINE,80,null);
+            case SHOW_RUMP -> showRump(player);
             case TRIM_HAIR,CUT_LEFT,CUT_RIGHT -> entity.body().cutHair(action.hairParts(),player);
             case CUT_ACCESSORY -> cutAccessory(player);
             case STERILIZE -> {

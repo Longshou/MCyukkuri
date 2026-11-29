@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public enum HouseRule {
     NO_SUKKIRI, NO_SINGING, NO_LEAVING_YARD, NO_EATING_UNASKED, NO_BULLYING, NO_TUB_WHEN_HEALTHY, NO_TUB_WHEN_HURT,
-    GIVE_WAY;
+    GIVE_WAY, NO_DANCING;
 
     /** The rules every pet starts with: the breeding ban alone; the others are set per pet by its owner. */
     public static final Set<HouseRule> DEFAULT = Set.of(NO_SUKKIRI);

@@ -41,6 +41,8 @@ public enum YukkuriAction {
     COMFORT_LICK("comfort_lick", 1.6, true),
     SING("sing", 2.0, true),
     SWAY("sway", 2.4, true),
+    /** The upright rump-shake dance (lore recipe base-motions, all standard forms): the 4-cycle loop has the same length as sway so a listener can swap without a phase pop. */
+    RUMP_DANCE("rump_dance", 2.4, true),
     PUSH("push", 1.2, true),
     GREET("greet", 1.4, false),
     TREMBLE("tremble", 0.5, true),
