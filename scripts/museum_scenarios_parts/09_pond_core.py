@@ -318,8 +318,8 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
     sib_cry_ev = re.search(r'\[family\][^\n]*uuid=' + sib2 + r'[^\n]* driven out sibling cries child=' + child + r' via=\w+ stance=(\w+)', later)
     if sib_cry_ev:
         expected_sib = {
-            'SORROW': ('cry', 'sibling_sever_cry'),
-            'PROTEST': ('teary_frown', 'sibling_sever_protest'),
+            'SORROW': ('cry', 'sibling_sever_cry_(?:elder|younger)'),
+            'PROTEST': ('teary_frown', 'sibling_sever_protest_(?:elder|younger)'),
             'SCARED': ('afraid', 'sibling_sever_scared'),
             'COLD': ('angry_stare', 'sibling_sever_cold'),
             'UNEASY': ('pursed', 'sibling_sever_uneasy'),
@@ -338,10 +338,10 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
         if stepped is None:
             fb = re.search(r'\[family\][^\n]*uuid=' + sib2 + r'[^\n]* driven out sibling stepin (?:fallback|skipped)[^\n]*', after)
             return f'{parent}: bold attached sibling never arrived to plead ({fb[0][-80:] if fb else "no stepped-in line"})'
-        if not re.search(r'\[choreo\][^\n]*uuid=' + sib2 + r'[^\n]* beat=sibling_stepin_plea face=(?:teary_frown|teary) line=sibling_stepin_plea declared=(?:teary_frown|teary)', after):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + sib2 + r'[^\n]* beat=sibling_stepin_plea face=(?:teary_frown|teary) line=sibling_stepin_plea_(?:elder|younger) declared=(?:teary_frown|teary)', after):
             return f'{parent}: stepping-in sibling did not play beat=sibling_stepin_plea'
         ans_meta = {
-            'SOOTHE': ('stepin_soothe', 'teary', 'parent_stepin_soothe', 'teary', 'sibling_stepin_soothed'),
+            'SOOTHE': ('stepin_soothe', 'teary', 'parent_stepin_soothe_(?:elder|younger)', 'teary', 'sibling_stepin_soothed'),
             'NUDGE_BACK': ('stepin_nudge', 'angry', 'parent_stepin_nudge', 'teary_frown', 'sibling_stepin_rebuffed'),
             'IGNORE': ('stepin_ignore', 'hmph', 'parent_stepin_ignore', 'teary_frown', 'sibling_stepin_rebuffed'),
         }[step_in]

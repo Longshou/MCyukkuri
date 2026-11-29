@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
+import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.Ousting;
 import io.github.longshou.mcyukkuri.motor.action.Face;
@@ -327,14 +328,15 @@ final class LeaveBehind implements Intent {
                     () -> {
                         if (!sib.isAlive()) return null;
                         var t = parent.life().personality().temperament();
+                        String line = answer.line(SpeciesLife.siblingKin(sib, child));
                         YukkuriAction clip = answer.clip();
                         if (answer == ParentStepInAnswer.NUDGE_BACK) {
                             var push = new Push(sib);
                             var feasible = push.check(parent);
                             if (feasible.ok()) {
                                 parent.forceReaction(answer.face(), "", FaceTier.Tier.LONG);
-                                boolean spoken = parent.speakCue(answer.line(), SeveranceReaction.speechStyle(t), SAY_PRIORITY);
-                                parent.beat(answer.beat(), answer.face(), spoken ? answer.line() : "");
+                                boolean spoken = parent.speakCue(line, SeveranceReaction.speechStyle(t), SAY_PRIORITY);
+                                parent.beat(answer.beat(), answer.face(), spoken ? line : "");
                                 GameplayLog.event(parent, "family", "overload answers interceding sibling={} answer={} pushed=true",
                                         sib.getUUID(), answer);
                                 return new Step.Do(push);
@@ -348,8 +350,8 @@ final class LeaveBehind implements Intent {
                         }
                         if (clip != null) parent.forceReaction(clip, answer.face(), "", FaceTier.Tier.LONG);
                         else parent.forceReaction(answer.face(), "", FaceTier.Tier.LONG);
-                        boolean spoken = parent.speakCue(answer.line(), SeveranceReaction.speechStyle(t), SAY_PRIORITY);
-                        parent.beat(answer.beat(), answer.face(), spoken ? answer.line() : "");
+                        boolean spoken = parent.speakCue(line, SeveranceReaction.speechStyle(t), SAY_PRIORITY);
+                        parent.beat(answer.beat(), answer.face(), spoken ? line : "");
                         int hold = answer == ParentStepInAnswer.SOOTHE ? SOOTHE_HOLD : IGNORE_HOLD;
                         holdEnd[0] = parent.level().getGameTime() + hold;
                         return new Step.Wait(() -> {

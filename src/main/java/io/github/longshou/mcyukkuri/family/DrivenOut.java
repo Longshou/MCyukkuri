@@ -1,8 +1,10 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.Ousting.Answer;
@@ -431,7 +433,7 @@ public final class DrivenOut extends Goal implements MotorOwner {
             }
             witnessed.add(sibling.getUUID());
             var stance = SeveranceReaction.siblingStance(sibling.life().personality().temperament());
-            String face = stance.turnFace(), line = stance.turnLine();
+            String face = stance.turnFace(), line = stance.turnLine(SpeciesLife.siblingKin(sibling, entity));
             YukkuriAction clip = stance.turnClip();
             int clipTicks = clip == null ? 0 : Math.max(40, clip.durationTicks());
             sibling.getLookControl().setLookAt(entity, 30, 30);
@@ -568,8 +570,9 @@ public final class DrivenOut extends Goal implements MotorOwner {
                     var beat = SeveranceReaction.siblingStepInPlea(t);
                     watchFace = beat.face();
                     entity.forceReaction(beat.clip(), beat.face(), "", FaceTier.Tier.LONG);
-                    boolean spoken = entity.speakCue(beat.line(), SeveranceReaction.speechStyle(t), SAY_PRIORITY);
-                    entity.beat(beat.beat(), beat.face(), spoken ? beat.line() : "");
+                    String line = SpeechAddress.sibling(beat.line(), SpeciesLife.siblingKin(entity, child));
+                    boolean spoken = entity.speakCue(line, SeveranceReaction.speechStyle(t), SAY_PRIORITY);
+                    entity.beat(beat.beat(), beat.face(), spoken ? line : "");
                     pleaSpokenAt = now;
                     stepInDeadline = now + STEPIN_PLEA_CAP;
                     GameplayLog.event(entity, "family", "driven out sibling stepped in child={} parent={} distance={} clip={} spoken={}",

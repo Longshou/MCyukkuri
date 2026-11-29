@@ -33,6 +33,22 @@ public final class SpeechAddress {
         };
     }
 
+    /**
+     * Severance lines that speak of the child being driven out. Each exists per relation of that child to the speaker, as
+     * {@code <base>_elder} (older than the speaker, called big sister) and {@code <base>_younger}; see {@link #sibling}.
+     */
+    public static final String SIBLING_SEVER_CRY = "sibling_sever_cry", SIBLING_SEVER_PROTEST = "sibling_sever_protest",
+            SIBLING_STEPIN_PLEA = "sibling_stepin_plea", PARENT_STEPIN_SOOTHE = "parent_stepin_soothe";
+
+    /** The routed event of a line about a sibling, by whether that sibling is the speaker's elder or younger sister. */
+    public static String sibling(String base, Kin kin) {
+        return switch (kin) {
+            case ELDER_SIBLING -> base + "_elder";
+            case YOUNGER_SIBLING -> base + "_younger";
+            default -> throw new IllegalArgumentException("not a sibling relation: " + kin);
+        };
+    }
+
     /** Address for a predator species name ({@code remilia} / {@code flandre}); {@code null} for anything else. */
     public static String predator(String species) {
         return switch (species) {

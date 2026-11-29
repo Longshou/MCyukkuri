@@ -349,9 +349,13 @@ public final class SpeciesLife {
         if (Bonds.parentOf(speaker, other)) return SpeechAddress.Kin.CHILD;
         var group = speaker.settlement().group();
         if (group != null && id.equals(group.leader)) return SpeechAddress.Kin.LEADER;
-        if (Bonds.careKin(speaker, other))
-            return other.growthScale() >= speaker.growthScale() ? SpeechAddress.Kin.ELDER_SIBLING : SpeechAddress.Kin.YOUNGER_SIBLING;
+        if (Bonds.careKin(speaker, other)) return siblingKin(speaker, other);
         return null;
+    }
+
+    /** Whether {@code sibling} is the speaker's elder or younger sister: the larger body is the elder; a tie counts as the elder. */
+    public static SpeechAddress.Kin siblingKin(YukkuriEntity speaker, YukkuriEntity sibling) {
+        return sibling.growthScale() >= speaker.growthScale() ? SpeechAddress.Kin.ELDER_SIBLING : SpeechAddress.Kin.YOUNGER_SIBLING;
     }
 
     private void greetPredator() {

@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.social;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress.Kin;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.mind.Ousting.Answer;
 import io.github.longshou.mcyukkuri.social.SeveranceReaction.ParentStepInAnswer;
@@ -144,5 +146,31 @@ class SeveranceReactionTest {
         assertEquals("sibling_stepin_soothed", SeveranceReaction.siblingAfterStepIn(ParentStepInAnswer.SOOTHE).line());
         assertEquals("sibling_stepin_rebuffed", SeveranceReaction.siblingAfterStepIn(ParentStepInAnswer.NUDGE_BACK).line());
         assertEquals("sibling_stepin_rebuffed", SeveranceReaction.siblingAfterStepIn(ParentStepInAnswer.IGNORE).line());
+    }
+
+    @Test void linesThatNameTheDrivenChildAreRoutedByItsRelationToTheSpeaker() {
+        assertEquals("sibling_sever_cry_elder", SiblingStance.SORROW.turnLine(Kin.ELDER_SIBLING));
+        assertEquals("sibling_sever_cry_younger", SiblingStance.SORROW.turnLine(Kin.YOUNGER_SIBLING));
+        assertEquals("sibling_sever_protest_elder", SiblingStance.PROTEST.turnLine(Kin.ELDER_SIBLING));
+        assertEquals("sibling_sever_protest_younger", SiblingStance.PROTEST.turnLine(Kin.YOUNGER_SIBLING));
+        // the stances that name nobody keep one line whoever leaves
+        assertEquals("sibling_sever_scared", SiblingStance.SCARED.turnLine(Kin.ELDER_SIBLING));
+        assertEquals("sibling_sever_cold", SiblingStance.COLD.turnLine(Kin.YOUNGER_SIBLING));
+        assertEquals("sibling_sever_uneasy", SiblingStance.UNEASY.turnLine(Kin.ELDER_SIBLING));
+
+        assertEquals("parent_stepin_soothe_elder", ParentStepInAnswer.SOOTHE.line(Kin.ELDER_SIBLING));
+        assertEquals("parent_stepin_soothe_younger", ParentStepInAnswer.SOOTHE.line(Kin.YOUNGER_SIBLING));
+        assertEquals("parent_stepin_nudge", ParentStepInAnswer.NUDGE_BACK.line(Kin.ELDER_SIBLING));
+        assertEquals("parent_stepin_ignore", ParentStepInAnswer.IGNORE.line(Kin.YOUNGER_SIBLING));
+
+        var plea = SeveranceReaction.siblingStepInPlea(new Temperament(55, 75, 70, 70, 70)).line();
+        assertEquals("sibling_stepin_plea_elder", SpeechAddress.sibling(plea, Kin.ELDER_SIBLING));
+        assertEquals("sibling_stepin_plea_younger", SpeechAddress.sibling(plea, Kin.YOUNGER_SIBLING));
+
+        // only a sibling relation routes; any other kin is a caller error and fails loudly
+        for (Kin other : Kin.values()) {
+            if (other == Kin.ELDER_SIBLING || other == Kin.YOUNGER_SIBLING) continue;
+            assertThrows(IllegalArgumentException.class, () -> SpeechAddress.sibling("sibling_sever_cry", other));
+        }
     }
 }
