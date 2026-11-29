@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mcyukkuri:item/large_yukkuri_manju"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mcyukkuri:sweetness_tier": 0.25
+      },
+      "model": "mcyukkuri:item/large_yukkuri_manju_sweetened"
+    },
+    {
+      "predicate": {
+        "mcyukkuri:sweetness_tier": 0.5
+      },
+      "model": "mcyukkuri:item/large_yukkuri_manju_rich"
+    },
+    {
+      "predicate": {
+        "mcyukkuri:sweetness_tier": 0.75
+      },
+      "model": "mcyukkuri:item/large_yukkuri_manju_supreme"
+    }
+  ]
+}

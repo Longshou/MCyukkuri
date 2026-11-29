@@ -1,0 +1,9 @@
+{
+  "files": {
+    "art/props/factory-machines/build.py": "bbc3947891817a7524067bf3374d6831f03f1d8ae409f589354539c7c5df21bd",
+    "art/props/factory-items/build.py": "c48ff019b75da07707921980c72d0b5a8c009119acd01f6deda8b3445e06d889",
+    "art/structures/human-world/author_factory.py": "b36651071e603aad146514f690dd36094a7e6f39d6c0b1eb660a9b7f5176e79a",
+    "scripts/export_factory_art.py": "8da1c8ff545b3f2edb841297788cdd778be7d54644045d60267b3dd67b4d3da3",
+    "src/main/resources/data/mcyukkuri/structure/factory_plant.nbt": "88335e8c30343150c9055d55d702496f9b0032b9140f74b282636bf5cdd359a0"
+  }
+}

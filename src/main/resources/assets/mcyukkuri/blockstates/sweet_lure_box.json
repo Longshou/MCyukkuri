@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "bites=0": {
+      "model": "mcyukkuri:block/sweet_lure_box_bites0"
+    },
+    "bites=1": {
+      "model": "mcyukkuri:block/sweet_lure_box_bites1"
+    },
+    "bites=2": {
+      "model": "mcyukkuri:block/sweet_lure_box_bites2"
+    },
+    "bites=3": {
+      "model": "mcyukkuri:block/sweet_lure_box_bites3"
+    }
+  }
+}

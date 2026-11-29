@@ -1,0 +1,27 @@
+{
+  "structure": "art/structures/human-world/author_factory.py",
+  "structure_nbt": "src/main/resources/data/mcyukkuri/structure/factory_plant.nbt",
+  "machines": {
+    "source": "art/props/factory-machines/build.py",
+    "manifest": "art/props/factory-machines/manifest.json",
+    "blocks": [
+      "brood_restraint",
+      "stasis_chiller",
+      "press_vat"
+    ]
+  },
+  "items": {
+    "source": "art/props/factory-items/build.py",
+    "manifest": "art/props/factory-items/manifest.json",
+    "items": [
+      "small_yukkuri_manju",
+      "large_yukkuri_manju",
+      "orange_juice_drip",
+      "anti_non_yukkuri_medicine",
+      "sweet_lure_box"
+    ]
+  },
+  "exporter": "scripts/export_factory_art.py",
+  "manifest": "art/structures/human-world/factory-exports.json",
+  "status": "pending_user_confirmation"
+}

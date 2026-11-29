@@ -705,6 +705,45 @@
             "src/main/resources/assets/mcyukkuri/models/item/newspaper_stack",
             "src/main/resources/assets/mcyukkuri/textures/block/newspaper_stack_"
           ]
+        },
+        {
+          "id": "factory-art",
+          "label": "加工所重做（红砖大厂、核心设备与成品道具）",
+          "prefixes": [
+            "art/props/factory-machines/",
+            "art/props/factory-items/",
+            "art/structures/human-world/author_factory.py",
+            "art/structures/human-world/factory-exports.json",
+            "art/structures/human-world/preview_factory.py",
+            "src/main/resources/assets/mcyukkuri/textures/block/brood_restraint_",
+            "src/main/resources/assets/mcyukkuri/textures/block/stasis_chiller_",
+            "src/main/resources/assets/mcyukkuri/textures/block/press_vat_",
+            "src/main/resources/assets/mcyukkuri/textures/block/sweet_lure_box_",
+            "src/main/resources/assets/mcyukkuri/models/block/brood_restraint",
+            "src/main/resources/assets/mcyukkuri/models/block/stasis_chiller",
+            "src/main/resources/assets/mcyukkuri/models/block/press_vat",
+            "src/main/resources/assets/mcyukkuri/models/block/sweet_lure_box",
+            "src/main/resources/assets/mcyukkuri/textures/item/small_yukkuri_manju",
+            "src/main/resources/assets/mcyukkuri/textures/item/large_yukkuri_manju",
+            "src/main/resources/assets/mcyukkuri/textures/item/orange_juice_drip",
+            "src/main/resources/assets/mcyukkuri/textures/item/anti_non_yukkuri_medicine",
+            "src/main/resources/assets/mcyukkuri/textures/item/sweet_lure_box",
+            "src/main/resources/assets/mcyukkuri/models/item/small_yukkuri_manju",
+            "src/main/resources/assets/mcyukkuri/models/item/large_yukkuri_manju"
+          ],
+          "ids": [
+            "brood_restraint",
+            "stasis_chiller",
+            "press_vat",
+            "small_yukkuri_manju",
+            "large_yukkuri_manju",
+            "orange_juice_drip",
+            "anti_non_yukkuri_medicine",
+            "sweet_lure_box"
+          ],
+          "registry": [
+            "factory_art"
+          ]
         }
       ]
     },

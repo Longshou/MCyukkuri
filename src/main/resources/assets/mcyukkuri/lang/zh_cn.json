@@ -16793,5 +16793,18 @@
   "human.mcyukkuri.counter.shelf_full": "货架装不下这么多了。",
   "human.mcyukkuri.counter.crate_full": "这箱装不下了。",
   "human.mcyukkuri.counter.back_take": "柜台里的货归店主，要买请到前面。",
-  "human.mcyukkuri.counter.inventory_full": "背包没有空位。"
+  "human.mcyukkuri.counter.inventory_full": "背包没有空位。",
+  "block.mcyukkuri.brood_restraint": "固定产台",
+  "block.mcyukkuri.stasis_chiller": "假死定型台",
+  "block.mcyukkuri.press_vat": "敞口压榨槽",
+  "block.mcyukkuri.sweet_lure_box": "甜食诱饵盒",
+  "item.mcyukkuri.small_yukkuri_manju": "小油库里馒头",
+  "item.mcyukkuri.large_yukkuri_manju": "大油库里馒头",
+  "item.mcyukkuri.orange_juice_drip": "橙汁点滴",
+  "item.mcyukkuri.anti_non_yukkuri_medicine": "非油症预防药",
+  "item.mcyukkuri.sweet_lure_box": "甜食诱饵盒",
+  "item.mcyukkuri.manju.tier.ordinary": "普通档",
+  "item.mcyukkuri.manju.tier.sweetened": "甜化档",
+  "item.mcyukkuri.manju.tier.rich": "浓甜档",
+  "item.mcyukkuri.manju.tier.supreme": "极甜档"
 }
