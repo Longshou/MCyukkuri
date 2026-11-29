@@ -307,7 +307,7 @@ def rain_ashore_result(window):
 
 pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿透的亲油把全家带上岸躲雨',
      '雨天，胆小的亲油一开始是干的，和一只刚出生的赤油坐在近岸水面的帽船上，帽里有木棍和四份苹果。雨还在下，亲油按自己淋到的雨（`status/RainShelter` 的区间，不是固定数）露出受惊表情、生出去岸的欲望（`wet_need` 压过水上闲游）：把帽靠到最近岸，刚出生的赤油天生会跳，自己小跳上岸（不在帽檐上平移），她收回帽子戴上。上陆后共享的陆上避雨（`status/Reactions`）把湿透的她带到岸边树冠下的干地，在树下安顿（WAIT 30 刻）；雨还下着，她只走干地，不踏回雨里',
-     '约 45 秒',
+     '约 1 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, boldness=25,
          uuid=uid('rain_ashore', 'a'), **pair_ready()),
       _aquatic_young('rain_ashore', 'c1', bank_dx(1), 1, 'baby', 'a', childhood=_FED_NEWBORN, also=('crew',),
@@ -320,7 +320,7 @@ pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿�
           'cover chosen（树冠下的干地）→ 在树下 settle（WAIT 30 刻后 response ended，at 仍是树冠格）。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读赤油', f'yukkuri status {sel("c1")} raw'),
             ('读帽子乘员', f'data get entity {_HAT} Riders')],
-     smoke=dict(ticks=700,
+     smoke=dict(ticks=1200,
                 expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*owner_aboard=true[^\n]*young=1\b',
                         r'\[status\][^\n]*come_ashore:70\([^)]*weather=70\b',
                         r'\[intent\][^\n]* start id=come_ashore\b',
