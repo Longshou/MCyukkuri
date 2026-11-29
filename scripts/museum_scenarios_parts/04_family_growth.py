@@ -3,6 +3,22 @@
 NEWBORNS = '@e[type=#mcylab:yukkuri,distance=..48,nbt={YukkuriFamily:{Stage:"BABY"}}]'
 
 
+def _family_ring_verify(log):
+    # The mate attends above habitat upkeep (goal priority 3); a missing dependent young is searched for first, and in either case nobody
+    # who began the attendance may stay short of the ring: begun -> in place, and every ended line says in_place=true.
+    def lines(actor, message):
+        return [m[0] for m in re.finditer(rf'\[family\][^\n]*uuid={_uuid_text("birth_family", actor)} [^\n]*{message}', log)]
+    if not lines('warm', 'birth attendance in place '):
+        return 'the warm child never stood in the ring'
+    for name in ('father', 'warm', 'far'):
+        if lines(name, 'birth attendance begun ') and not lines(name, 'birth attendance in place '):
+            return f'{name} began the attendance but never stood in the ring'
+    if any(' in_place=false' in line for name in ('father', 'warm', 'cold', 'far') for line in lines(name, 'birth attendance ended ')):
+        return 'someone left the ring walk unfinished'
+    if not lines('father', 'birth attendance in place ') and not lines('father', 'family search started '):
+        return 'the father neither searched for a missing young nor stood in the ring'
+
+
 def _caught_birth_release_verify(log):
     events = list(re.finditer(r'\[(family|headwear)\] \w+ #\d+ uuid=(\S+)[^\n]*', log))
     caught = [e for e in events if ' birth landed ' in e[0] and 'outcome=HAT' in e[0]]
@@ -57,7 +73,7 @@ _bf = {k: uid('birth_family', k) for k in ('mother', 'father', 'warm', 'cold', '
 _bf_mother = f'Mother:{uuid_nbt(_bf["mother"])},Father:{uuid_nbt(_bf["father"])}'
 add('birth_family_ring', 'family', '母油临产，全家按亲疏围上来', '母油临产，全家按亲疏围上来',
     '灵梦母油在软垫窝临产，灵梦父油没有帽子、不接生。听见她生产的家人按各自亲疏走来：亲近黏人的孩子和父油贴近围一圈（亲近的离得近），冷淡的孩子留在原地；'
-    '圈子留出她的出口。新生儿落地后各按性情反应（欢喜、好奇、吃醋或无动于衷）。读日志 [family] birth attendance 看谁来、站多近、怎么迎接。',
+    '最远处还有一个黏人的孩子：它走失在外时父油先去找它（找人先于围圈），否则父油站进圈里；圈子留出她的出口。新生儿落地后各按性情反应（欢喜、好奇、吃醋或无动于衷）。读日志 [family] birth attendance 看谁来、站多近、怎么迎接。',
     '约 1–2 分钟临产，之后看迎接', [
         *shed(8, 0),
         yk_on_nest('reimu', 8, 0, 'mother', uuid=_bf['mother'], yaw=-90, lead=True, **pair_ready()),
@@ -70,9 +86,8 @@ add('birth_family_ring', 'family', '母油临产，全家按亲疏围上来', '�
         f'yukkuri scenario birth {sel("mother")} {sel("father")} natural'], spot='land_missed', vantage=(4, 12),
     reads=[('读母油产程', f'yukkuri status {sel("mother")} raw'), ('读亲近的孩子', f'yukkuri status {sel("warm")} raw'),
            ('读冷淡的孩子', f'yukkuri status {sel("cold")} raw'), ('读所有赤油', f'yukkuri status {NEWBORNS} raw')],
-    smoke=dict(ticks=3600,
-        expect=[rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "father")} [^\n]*birth attendance in place ',
-                rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "warm")} [^\n]*birth attendance begun ',
+    smoke=dict(ticks=3600, verify=_family_ring_verify,
+        expect=[rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "warm")} [^\n]*birth attendance begun ',
                 rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "warm")} [^\n]*birth attendance in place ',
                 rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "warm")} [^\n]*birth attendance greets newborn=',
                 r'\[family\][^\n]* birth landed '],
