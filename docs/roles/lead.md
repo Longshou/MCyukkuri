@@ -42,7 +42,7 @@
   | 台词写作与改写、配音重录 | Gemini hydrogen | Gemini neon | high（见[台词写作技能](../DIALOGUE_WRITING.md)） |
   | 演出设计、玩法设计（用户指定交 Gemini 的，如加工所） | Gemini neon | Sonnet | high（复杂的升 xhigh） |
   | 美术与动作制作 | Gemini neon | Opus | high（复杂的升 xhigh） |
-  | 视觉与动作审查 | Opus／Gemini neon-medium（与作者不同） | Sonnet | medium |
+  | 视觉与动作审查 | Sonnet | Gemini neon-medium（与作者不同） | medium |
   | 大范围只读审计 | Sonnet | DeepSeek 4.1 Flash | high |
   | 批量看图、打标签、读表情与动作帧、游戏内截图逐帧识图（截图迭代里的看帧） | Claude Haiku | Gemini 3.8 Flash；Sonnet；`capture_review.py`（DeepSeek 视觉） | — |
   | 生图专员 | 暂停 | — | — |
