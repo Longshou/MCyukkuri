@@ -176,6 +176,8 @@ public final class FamilyLife {
     public CareDecisionLedger careDecisions(){return careDecisions;}
     FamilyFeeding feeding(){return feeding;}
     KinAbsence absence(){return separation.absence();}
+    /** Her count of her own children: what she perceives against what she has (fed by the aquatic life; see {@link Headcount}). */
+    public Headcount headcount(){return absence().headcount();}
     public boolean kinOverdue(UUID id){return absence().overdue(id);}
     public boolean expectingMissingMate(){return absence().expectingReturn(partner());}
     GlassVigil glass(){return glass;}

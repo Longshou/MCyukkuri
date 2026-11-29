@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,6 +42,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 
@@ -63,14 +65,13 @@ final class AquaticGoal extends Goal {
     /** The clips of the boat life the presentation may show while this goal drives the body. */
     private static final Set<String> SHOWN = Set.of(Behaviors.BOAT_CALL, Behaviors.BOAT_DRIFT,
             Behaviors.BOAT_EAT, Behaviors.BOAT_FEED_YOUNG, Behaviors.BOAT_NUZZLE, Behaviors.BOAT_REASSURE, Behaviors.FAMILY_CHEW,
-            Behaviors.KID_BRIM_SPLASH, Behaviors.KID_MIMIC_PADDLE, Behaviors.BOAT_RIM_PEEK, Behaviors.KID_HIDE_BEHIND, Behaviors.BOAT_TOILET);
-    /** How long (ticks) a young she knowingly left ashore when setting out does not pull her back; how many she remembers. */
-    private static final int LEFT_TICKS = 1200, LEFT_MAX = 16;
+            Behaviors.KID_BRIM_SPLASH, Behaviors.KID_MIMIC_PADDLE, Behaviors.BOAT_RIM_PEEK, Behaviors.KID_HIDE_BEHIND, Behaviors.BOAT_TOILET,
+            Behaviors.CALL_LISTEN, Behaviors.CALL_UNANSWERED);
+    /** How many comforted young she remembers. */
+    private static final int COMFORT_MAX = 16;
 
     private final YukkuriEntity body;
     private Drive drive;
-    /** Young this owner set out without (asleep, in the water, not fetched, did not board), until when: no pull ashore for them. */
-    private Map<UUID, Long> left;
     /** Young she comforted, until when (ticks): a young still cold or gasping is comforted again only after a while. */
     private Map<UUID, Long> comforted;
     /** A first voyage that ended unfinished: not tried again before this game tick (the next morning). Never saved. */
@@ -82,6 +83,8 @@ final class AquaticGoal extends Goal {
     /** The brood whose late interval was already reported: the shore return is announced once per brood. */
     private UUID shoreBrood;
     private BoardingLoad refusedBoarding;
+    /** What her day weighs against waiting for a child (0..100), read from her own pulls each time she weighs her desires. */
+    private double pressure;
 
     private AquaticGoal(YukkuriEntity body) {
         this.body = body;
@@ -155,21 +158,11 @@ final class AquaticGoal extends Goal {
         return action instanceof Await && SHOWN.contains(action.pose().clip()) ? action.pose().clip() : null;
     }
 
-    /** SetOut's report of the young it left ashore. */
+    /** SetOut's report of the young her hull newly left ashore (her headcount holds the accounts): the biggest one her full hull
+     *  leaves on the bank gets her look from the hull. */
     private void leftAshore(Map<UUID, String> young) {
-        if (left == null) left = new HashMap<>();
-        long until = body.level().getGameTime() + LEFT_TICKS;
-        // the biggest young her full hull leaves on the bank (not already left this spell) gets her look from the hull
-        AquaticLife.young(body).stream().filter(y -> "hull_full".equals(young.get(y.getUUID())) && !leftBehind(y))
+        AquaticLife.young(body).stream().filter(y -> "hull_full".equals(young.get(y.getUUID())))
                 .max(Comparator.comparingDouble(y -> y.growthScale() * y.getScale())).ifPresent(y -> LeaveBehind.leftAshore(body, y));
-        for (var id : young.keySet()) if (left.size() < LEFT_MAX || left.containsKey(id)) left.put(id, until);
-    }
-
-    private boolean leftBehind(YukkuriEntity young) {
-        if (left == null) return false;
-        long now = body.level().getGameTime();
-        left.values().removeIf(until -> until <= now);
-        return left.containsKey(young.getUUID());
     }
 
     // ---------------------------------------------------------------- desires (one evaluation reads the world once)
@@ -231,6 +224,7 @@ final class AquaticGoal extends Goal {
                     brood.id, brood.duration - brood.elapsed, aboard, body.family().currentShoreBirthLead());
         }
         boolean saving = saving();
+        pressure = Math.min(100, Math.max(Math.max(landHunger, weather), Math.max(nightAshore ? num("night_pull", 60) : 0, rain ? num("rain_pull", 60) : 0)));
         if (saving) LeaveBehind.keep(body);
         LeaveBehind.offer(out, body, steadyFooting() && !saving);
         var young = AquaticLife.young(body);
@@ -239,6 +233,12 @@ final class AquaticGoal extends Goal {
                 && y.childhood().shouldStayWithParents()).toList();
         var nursing = AquaticLife.nursing(body);
         boolean nursery = !nursing.isEmpty();
+        // Her count of the children she has with her: one missing, heard crying or decided on is dealt with before the rest of her day.
+        var headcount = body.family().headcount();
+        headcount.observe();
+        var due = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
+        if (due != null) out.add(Desire.of("count_young", num("count_want", 75), List.of(due.child(), due.basis(), headcount.summary()),
+                () -> "child=" + due.child() + " basis=" + due.basis(), () -> new Count(body, due.child(), due.basis(), () -> pressure)));
         if (!aboard) {
             if (birth && hat != null) out.add(Desire.of("come_ashore", floor(birthWant), List.of(cell(hat), birth),
                     () -> "birth_lead", () -> Ashore.come(body)));
@@ -252,16 +252,17 @@ final class AquaticGoal extends Goal {
             boolean nearStick = !stick && Waters.stick(body, 10, true) != null;
             double pull = Math.max(Math.max(Math.max(landHunger, weather), breed), tired);
             boolean asleep = young.stream().anyMatch(y -> y.life().isSleeping() && !AquaticLife.aboard(y, hat));
-            boolean beyondGather = SetOut.dependentBeyondGatherRange(body);
+            // a child her hull refused is not left for again on the same refusal (nothing changed, so no errand to set out for)
+            boolean noRoom = headcount.noRoomHeld();
             // a search for a child ends at the child (greeting, halt) before she turns to the water
             boolean searching = body.family().searchingChild();
             // the young on her head would sink her hull into its load warning: an ordinary parent sets it down first (set_down_young)
             boolean overladen = overladen(body, hat);
             // a hungry young set down on the bank is fed there first (the ground feed takes a portion from the hull's stores beside the bank)
             boolean feedDue = feedDue(body, hat);
-            double setOut = asleep || beyondGather || searching || birth || nursery || overladen || feedDue ? 0
+            double setOut = asleep || noRoom || searching || birth || nursery || overladen || feedDue ? 0
                     : num("water_life", 60) - 2 * pull - (nightAshore ? num("night_pull", 60) : 0) - (rain ? num("rain_pull", 60) : 0);
-            var world = List.of(body.blockPosition(), stick, nearStick, young.size(), beyondGather, searching, birth, nursery, overladen, landFood, feedDue);
+            var world = List.of(body.blockPosition(), stick, nearStick, young.size(), noRoom, searching, birth, nursery, overladen, landFood, feedDue, headcount.summary());
             boolean usable = hat == null ? life.custody().worn() : AquaticLife.afloat(hat);
             // A hull she has no way aboard (out of hop and stroke reach from every bank stand) is not set out for: she goes after it
             // herself (resolve_own_hat), her young set down on dry ground first. When that has no way either (hat out of swim
@@ -280,11 +281,11 @@ final class AquaticGoal extends Goal {
                         List.of(cell(hat), rider.getUUID()), () -> "aboard child=" + rider.getUUID(), () -> Ashore.come(body)));
             }
             if (usable && boardable) out.add(Desire.of("set_out", floor(setOut), world, () -> String.format(Locale.ROOT,
-                    "pull=%.0f hunger=%.0f land_food=%b weather=%.0f breed=%.0f tired=%.0f stick=%b stick_near=%b dusk=%b rain=%b young=%d asleep=%b beyond_gather=%b searching=%b nursery=%b overladen=%b",
-                    pull, hunger, landFood, weather, breed, tired, stick, nearStick, dusk, rain, young.size(), asleep, beyondGather, searching, nursery, overladen),
-                    () -> new SetOut(body, this::leftAshore)));
+                    "pull=%.0f hunger=%.0f land_food=%b weather=%.0f breed=%.0f tired=%.0f stick=%b stick_near=%b dusk=%b rain=%b young=%d asleep=%b no_room=%b searching=%b nursery=%b overladen=%b",
+                    pull, hunger, landFood, weather, breed, tired, stick, nearStick, dusk, rain, young.size(), asleep, noRoom, searching, nursery, overladen),
+                    () -> new SetOut(body, this::leftAshore, () -> pressure)));
             // Newborns ashore go through family loading, never the solo reclaim that may finish aboard without them.
-            if (hat != null && !birth && !nursery && (unloadedNewborns.isEmpty() || !boardable) && !beyondGather
+            if (hat != null && !birth && !nursery && (unloadedNewborns.isEmpty() || !boardable)
                     && (floor(setOut) == 0 || !boardable || !AquaticLife.afloat(hat) || drive().failed("set_out")))
                 out.add(Desire.of("resolve_own_hat", num("reclaim", 85), List.of(cell(hat), form(hat), young.size()),
                         () -> "hat=" + form(hat), () -> Ashore.reclaim(body)));
@@ -334,9 +335,15 @@ final class AquaticGoal extends Goal {
                     "departure held reason=newborn_care children={}", nursing.stream().map(YukkuriEntity::getUUID).toList());
             return;
         }
-        // a dependent young on dry ground anywhere in her search range (one that climbed out by itself and strayed on is a separated young
-        // too; the family search finds it once she is ashore) that is not off on its own first voyage (one on its father's boat, in the water or in a mouth is not ashore)
-        long ashore = SetOut.strays(body).stream().filter(y -> AquaticLife.ashore(y) && !leftBehind(y) && !(Drive.running(y, DOMAIN) instanceof FirstVoyage)).count();
+        // What pulls her back to the bank is only what she knows of her own children: one she decided to find, one she left meaning to
+        // return (the pull rises with the time since), and one she sees standing on dry ground that she has not accounted for (not off on its
+        // own first voyage). A child she never saw, or one she left for good, pulls nothing.
+        var pulling = new LinkedHashMap<UUID, Double>(headcount.pulls());
+        for (var id : headcount.stranded())
+            if (((ServerLevel) body.level()).getEntity(id) instanceof YukkuriEntity y && AquaticLife.ashore(y) && !(Drive.running(y, DOMAIN) instanceof FirstVoyage))
+                pulling.put(id, 1.0);
+        long ashore = pulling.size();
+        double youngPull = pulling.values().stream().mapToDouble(Double::doubleValue).max().orElse(0) * num("young_ashore_need", 60);
         // no stick aboard pulls her ashore only when one lies there to be had; hunger only with nothing aboard or afloat she can eat
         boolean toHave = !stick && Waters.stick(body, 12, false) != null;
         boolean fed = food && !drive().failed("eat_aboard") || catchable != null && !drive().failed("forage");
@@ -350,12 +357,12 @@ final class AquaticGoal extends Goal {
         double pull = Math.max(verdictAshore ? num("leave_want", 100) : 0,
                 Math.max(Math.max(Math.max(fed ? 0 : landHunger, toHave ? num("stick_need", 50) : 0), Math.max(heavy ? num("load_need", 70) : 0, tired)),
                 Math.max(Math.max(birthWant, headFeed ? num("head_feed_need", 70) : 0),
-                        Math.max(Math.max(weather, breed), Math.max(nightAshore ? num("night_pull", 60) : 0, ashore > 0 ? num("young_ashore_need", 60) : 0)))));
+                        Math.max(Math.max(weather, breed), Math.max(nightAshore ? num("night_pull", 60) : 0, youngPull)))));
         // Where she lies is the hull's four-cell region, not its cell: a landing that failed (its dock paddles the hull cell to cell) is not
         // offered again on the same facts until she has really moved on, and then the next bank is another try.
-        var world = List.of(region(hat), stick, young.size(), ashore, birth, heavy, List.of(floor(tired) > 0, nightAshore), landFood, headFeed, verdictAshore);
-        Supplier<String> why = () -> String.format(Locale.ROOT, "hunger=%.0f food_aboard=%b land_food=%b stick=%b stick_ashore=%b weather=%.0f breed=%.0f birth=%.0f young_ashore=%d dusk=%b rain=%b heavy=%b tired=%.0f head_feed=%b",
-                hunger, food, landFood, stick, toHave, weather, breed, birthWant, ashore, dusk, rain, heavy, tired, headFeed);
+        var world = List.of(region(hat), stick, young.size(), ashore, birth, heavy, List.of(floor(tired) > 0, nightAshore), landFood, headFeed, verdictAshore, headcount.summary());
+        Supplier<String> why = () -> String.format(Locale.ROOT, "hunger=%.0f food_aboard=%b land_food=%b stick=%b stick_ashore=%b weather=%.0f breed=%.0f birth=%.0f young_ashore=%d ids=%s dusk=%b rain=%b heavy=%b tired=%.0f head_feed=%b",
+                hunger, food, landFood, stick, toHave, weather, breed, birthWant, ashore, pulling.keySet(), dusk, rain, heavy, tired, headFeed);
         var ashoreDesire = Desire.of("come_ashore", floor(pull), world, why, () -> {
             if (heavy) {
                 // she feels it sit low and wallow with her young aboard: a worried cry before she turns for the bank
@@ -548,7 +555,7 @@ final class AquaticGoal extends Goal {
 
     private void comforted(YukkuriEntity young) {
         if (comforted == null) comforted = new HashMap<>();
-        if (comforted.size() < LEFT_MAX) comforted.put(young.getUUID(), body.level().getGameTime() + (long) num("comfort_again", 600));
+        if (comforted.size() < COMFORT_MAX) comforted.put(young.getUUID(), body.level().getGameTime() + (long) num("comfort_again", 600));
     }
 
     /** The nearest of her own young still riding {@code hat} afloat, or null. */

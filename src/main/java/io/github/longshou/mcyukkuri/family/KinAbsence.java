@@ -42,6 +42,8 @@ final class KinAbsence {
 
     private final FamilyLife family;
     private final Map<UUID, Memory> kin = new LinkedHashMap<>(2);
+    /** Her first-hand count of her own children (a second table beside the parents and mate: not stepped by the doorstep search). */
+    private final Headcount kids;
     /** Dead children whose remains this parent has already met (transient). */
     private final Set<UUID> mourned = new HashSet<>();
     private UUID searching;
@@ -50,7 +52,12 @@ final class KinAbsence {
     private List<Vec3> sweep = List.of();
     private int index, pause;
 
-    KinAbsence(FamilyLife family) { this.family = family; }
+    KinAbsence(FamilyLife family) {
+        this.family = family;
+        kids = new Headcount(family);
+    }
+
+    Headcount headcount() { return kids; }
 
     private YukkuriEntity body() { return family.entity(); }
     private String dimension() { return family.level().dimension().location().toString(); }
@@ -133,6 +140,7 @@ final class KinAbsence {
                     && memory.away % 1200 == 0 && !e.hasReaction() && family.atHome()) {
                 e.showReaction("cry", "lost_parent", FaceTier.Tier.MEDIUM);
                 BirthStaging.tears(e);
+                Headcount.cry(e);
             }
         }
     }
@@ -390,6 +398,7 @@ final class KinAbsence {
             list.add(value);
         });
         if (!list.isEmpty()) tag.put("KinAbsence", list);
+        kids.save(tag);
     }
 
     void load(CompoundTag tag) {
@@ -404,5 +413,6 @@ final class KinAbsence {
             memory.confirmed = value.getBoolean("Confirmed");
             kin.put(value.getUUID("Kin"), memory);
         }
+        kids.load(tag);
     }
 }

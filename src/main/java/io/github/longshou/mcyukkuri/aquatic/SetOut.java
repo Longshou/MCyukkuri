@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.Headcount;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.family.FamilyRendezvous;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
@@ -34,6 +35,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -79,12 +81,18 @@ final class SetOut implements Intent, FamilyRendezvous {
     private final Ferry.Beckoning beckoning = new Ferry.Beckoning();
     /** Young she sets out without, with the reason. */
     private final Map<UUID, String> excused = new LinkedHashMap<>();
+    /** Told the young her hull newly left ashore (the account of every child she leaves is her headcount's own). */
     private final Consumer<Map<UUID, String>> left;
+    /** The pressure of her day against waiting for a child (the caller's own reading). */
+    private final DoubleSupplier pressure;
+    /** The two counts of this setting out (on the bank before the hat goes down, aboard once it lies steady) were made. */
+    private boolean countedAshore, countedAboard;
 
-    SetOut(YukkuriEntity owner, Consumer<Map<UUID, String>> left) {
+    SetOut(YukkuriEntity owner, Consumer<Map<UUID, String>> left, DoubleSupplier pressure) {
         this.owner = owner;
         this.started = owner.level().getGameTime();
         this.left = left;
+        this.pressure = pressure;
     }
 
     @Override public String id() { return "set_out"; }
@@ -120,7 +128,23 @@ final class SetOut implements Intent, FamilyRendezvous {
         // one her own load rule would not put aboard (with what she brings herself) stays with the family ashore
         if (AquaticLife.afloat(hat) && !AquaticLife.aboard(y, hat) && hat.loadRefusal(owner, y) != null) return "hull_full";
         if (hat != null && hat.settled(owner) && !AquaticLife.aboard(y, hat) && hat.restSpot(y) == null) return "no_room";
+        var headcount = owner.family().headcount();
+        // one she decided to go and find stays where it is until she does; one she left on purpose is not gathered again
+        if (headcount.seeking(y.getUUID())) return "searching";
+        var account = headcount.account(y.getUUID());
+        if (account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL) return "left";
         return y.life().isSleeping() ? "asleep" : y.isInWaterOrBubble() ? "in_water" : excused.get(y.getUUID());
+    }
+
+    /** The reasons a child left ashore is meant to be come back for (the others are left for good). */
+    private static boolean returns(String reason) { return Set.of("hull_full", "asleep", "no_room", "in_water").contains(reason); }
+
+    /** One count of her family: the missing child, if she can tell, is dealt with by her count intent before she goes on. */
+    private List<Supplier<Step>> checkpoint() {
+        var headcount = owner.family().headcount();
+        headcount.refresh();
+        var due = headcount.atDeparture();
+        return due == null ? null : List.of(() -> new Step.Sub(new Count(owner, due.child(), due.basis(), pressure)));
     }
 
     @Override public List<Method> methods() { return List.of(Plan.of("launch", this::derive)); }
@@ -137,9 +161,20 @@ final class SetOut implements Intent, FamilyRendezvous {
         for (var y : young) if (!AquaticLife.aboard(y, hat)) stayed.put(y.getUUID(), String.valueOf(staying(y)));
         GameplayLog.event(owner, "aquatic", "set_out complete hat={} aboard={}/{} children={}", hat.getUUID(), young.size() - stayed.size(),
                 young.size(), young.stream().filter(y -> !stayed.containsKey(y.getUUID())).map(YukkuriEntity::getUUID).toList());
+        // Every child of hers that is not aboard is accounted for, near or far, seen or not: the one place a child she goes without is written
+        var newly = new LinkedHashMap<UUID, String>();
+        var headcount = owner.family().headcount();
+        for (var y : headcount.unaccounted()) {
+            if (AquaticLife.aboard(y, hat)) continue;
+            String why = !stayed.containsKey(y.getUUID()) ? "did_not_gather"
+                    : "null".equals(stayed.get(y.getUUID())) ? "did_not_board" : stayed.get(y.getUUID());
+            if ("searching".equals(why)) continue;
+            headcount.leave(y.getUUID(), why, returns(why), y.growthScale() * y.getScale());
+            newly.put(y.getUUID(), why);
+        }
         if (stayed.isEmpty()) return;
         GameplayLog.event(owner, "aquatic", "set_out left_ashore={}", stayed);
-        left.accept(stayed);
+        left.accept(newly);
     }
 
     private List<Supplier<Step>> derive() {
@@ -165,7 +200,7 @@ final class SetOut implements Intent, FamilyRendezvous {
                     return carriable != null ? lift(carriable, heading) : toShore(heading);
                 }
             }
-            if (edge != null && gatherUntil == 0 && !fetch.isEmpty()) {
+            if (edge != null && gatherUntil == 0 && !fetch.isEmpty() && !countedAshore) {
                 GameplayLog.event(owner, "aquatic", "set_out gather start children={}", fetch.stream()
                         .map(y -> y.getUUID() + "@" + GameplayLog.at(y.position())).toList());
                 var stand = Waters.boardingStand(edge, owner);
@@ -191,12 +226,24 @@ final class SetOut implements Intent, FamilyRendezvous {
                 if (ready) GameplayLog.event(owner, "aquatic", "set_out gathered children={}", fetch.stream()
                         .map(y -> y.getUUID() + "@" + GameplayLog.at(y.position())).toList());
             }
+            // The count: with the gather over, before the hat goes down. The child she cannot account for is dealt with here, once.
+            if (edge != null && !countedAshore) {
+                countedAshore = true;
+                var count = checkpoint();
+                if (count != null) return count;
+            }
             return place(owner);
         }
         if (!AquaticLife.afloat(hat)) return null;
         var dependent = dependentAshore(hat);
         if (!dependent.isEmpty()) return Ferry.loadFromBank(owner, hat, dependent.getFirst(), beckoning);
         if (!hat.settled(owner)) return Ferry.hopAboard(owner, hat, beckoning);
+        // The count aboard, once the hull lies steady: the child she did not see go is noticed here too.
+        if (!countedAboard) {
+            countedAboard = true;
+            var count = checkpoint();
+            if (count != null) return count;
+        }
         // a second call means the first went unanswered: those not aboard by now stay
         if (calls++ > 0) for (var y : AquaticLife.young(owner))
             if (!AquaticLife.aboard(y, hat) && staying(y) == null) excused.put(y.getUUID(), "did_not_board");
@@ -402,16 +449,11 @@ final class SetOut implements Intent, FamilyRendezvous {
         return true;
     }
 
-    /** Her own young on land within the family search range that still need to follow her. */
+    /** Her own young on land within the family search range that still need to follow her (the pace of a walk to a far shore only). */
     static List<YukkuriEntity> strays(YukkuriEntity parent) {
         return parent.level().getEntitiesOfClass(YukkuriEntity.class, parent.getBoundingBox().inflate(FamilyLife.FAMILY_SEARCH_RANGE),
                 y -> y.isAlive() && !y.family().adult() && Bonds.parentOf(parent, y)
                         && y.childhood().shouldStayWithParents() && !y.isPassenger() && !y.isInWaterOrBubble());
-    }
-
-    /** A narrow horizon scan for an own young on land too far away for the ordinary aquatic family list. */
-    static boolean dependentBeyondGatherRange(YukkuriEntity parent) {
-        return strays(parent).stream().anyMatch(y -> parent.distanceToSqr(y) > AquaticLife.FAMILY_RANGE * AquaticLife.FAMILY_RANGE);
     }
 
 }

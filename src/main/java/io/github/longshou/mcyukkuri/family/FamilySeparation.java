@@ -151,7 +151,7 @@ final class FamilySeparation {
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
                 e.showReaction(lost?"cry":"happy",lost?"lost_parent":"caregiver",FaceTier.Tier.MEDIUM);
-                if(lost)BirthStaging.tears(e);else BirthStaging.affection(e);
+                if(lost){BirthStaging.tears(e);Headcount.cry(e);}else BirthStaging.affection(e);
                 GameplayLog.event(e,"family","child separation lost={} unease={} boldness={} sameNest={}",lost,e.mind().unease(),p.boldness(),sameNest);
             }
         }

@@ -1,0 +1,441 @@
+package io.github.longshou.mcyukkuri.family;
+
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.HeadcountMath.Choice;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * What a parent knows of how many children she has with her: her memory of the ones she has, against what she perceives now (a
+ * child in her sight or ear, at her side, or on her body). The difference is who is missing; how far she can count
+ * ({@code Skills.cap}) decides whether she notices it at all and whether she can say who. Nothing here reads a child's own state to
+ * decide what she knows: a child she has not perceived is not counted, a child out of sight is only still counted while it was last at
+ * her side and her grace has not run out.
+ *
+ * <p>Every child is in one account: {@code NONE} (with her, or not yet accounted for), {@code HOME} (heard or seen in its own home),
+ * {@code ANSWERED} (it answered her call and she knows where), {@code LEFT_RETURN} (she left it on purpose and means to come back),
+ * {@code LEFT_FINAL} (she left it on purpose). A missing child is a {@code NONE} one she does not perceive. What a decision made is not
+ * decided again by the parent's own movement or by the child coming and going in her view: only evidence from the child (it answers,
+ * it cries from another place, it comes to her side) opens an account again.
+ *
+ * <p>Only a caller that counts her family ({@link #observe}) feeds it; a family nobody counts is not recorded.
+ */
+public final class Headcount {
+    public enum Account { NONE, HOME, ANSWERED, LEFT_RETURN, LEFT_FINAL }
+    public enum Basis { DEPARTURE, WATCH, CRY, SEEK }
+
+    /** What she can tell at one count: how many she expects and perceives, how far she can count, and who is missing. */
+    public record Tally(int expected, int perceived, int cap, boolean exact, List<UUID> missing) {}
+
+    /** A child she should deal with now and why. */
+    public record Due(UUID child, Basis basis) {}
+
+    private static final class Kid {
+        BlockPos seen;
+        /** Last tick she perceived it (-1: never), whether it was at her side then, and whether it stood on dry ground. */
+        long tick = -1;
+        boolean near, ashore;
+        float size;
+        Account account = Account.NONE;
+        int tried;
+        long leftAt, noticedAt = Long.MIN_VALUE, cryAt = -1;
+        long region = Long.MIN_VALUE;
+        /** The size her hull refused it at (0: none): she does not set out again on the same refusal. */
+        float fullSize;
+        /** She decided to go and find it. */
+        boolean seek;
+    }
+
+    private static final int MAX = 16, SEEN_NOW = 12, CRY_KEPT = 900;
+
+    private final FamilyLife family;
+    private final Map<UUID, Kid> kids = new LinkedHashMap<>();
+    private boolean active;
+    private long observed = Long.MIN_VALUE;
+    private int[] lastTally = {-1, -1, -1};
+
+    Headcount(FamilyLife family) { this.family = family; }
+
+    private YukkuriEntity body() { return family.entity(); }
+    private long now() { return family.level().getGameTime(); }
+
+    // ---------------------------------------------------------------------------------------------- perception
+
+    /** A cry only a child can make is heard: whoever perceives it and cares for the child hears it (the sound, never the child's state). */
+    public static void cry(YukkuriEntity child) {
+        if (!(child.level() instanceof ServerLevel level)) return;
+        for (var witness : Senses.witnesses(level, child.getEyePosition(), null, Cue.LOST_CRY, child)) {
+            var parent = witness.body();
+            if (parent.family().adult() && parent.family().caresFor(child) && parent.life().canRecognize(child))
+                parent.family().headcount().heard(child, child.blockPosition());
+        }
+    }
+
+    private void heard(YukkuriEntity child, BlockPos at) {
+        if (!active) return;
+        var kid = kid(child.getUUID());
+        long region = HeadcountMath.region(at.getX(), at.getZ());
+        if (kid.account == Account.LEFT_RETURN || kid.account == Account.LEFT_FINAL) {
+            if (kid.region == region) {
+                // the same place as before: she only looks that way
+                body().getLookControl().setLookAt(Vec3.atCenterOf(at));
+                return;
+            }
+            reopen(child.getUUID(), kid, "cry");
+        } else if (kid.account == Account.NONE && kid.region != region) kid.tried = 0;
+        kid.region = region;
+        kid.seen = at;
+        kid.cryAt = now();
+    }
+
+    /** One count of her family, at most every few ticks: what she perceives now is written down. */
+    public void observe() {
+        if (now() - observed < 10) return;
+        refresh();
+    }
+
+    /** One count now (at a checkpoint, or after a look round). */
+    public void refresh() {
+        var e = body();
+        long now = now();
+        observed = now;
+        active = true;
+        if (e.life().isSleeping()) return;
+        var present = new ArrayList<UUID>();
+        for (var child : dependents()) {
+            present.add(child.getUUID());
+            boolean contact = contact(e, child);
+            if (contact || Senses.sees(e, child)) perceive(e, child, contact, now);
+        }
+        // a child that is loaded and no longer hers (or no longer dependent) leaves the count; an unloaded one keeps its account
+        kids.keySet().removeIf(id -> !present.contains(id) && family.level().getEntity(id) != null);
+    }
+
+    private void perceive(YukkuriEntity e, YukkuriEntity child, boolean contact, long now) {
+        var kid = kid(child.getUUID());
+        boolean near = contact || child.family().withinFollowDistance(e);
+        long region = HeadcountMath.region(child.getBlockX(), child.getBlockZ());
+        // her own hull is no place to be reunited from: ashore, or the child is on her
+        boolean together = near && (contact || !e.isPassenger());
+        switch (kid.account) {
+            case LEFT_RETURN, LEFT_FINAL, ANSWERED -> { if (together) reunited(child.getUUID(), kid); }
+            case HOME -> { if (!child.family().atHome()) kid.account = Account.NONE; }
+            // found after she decided about it (waited, looked): a reunion; else a new place is fresh evidence for a later decision
+            case NONE -> { if (kid.tried != 0 || kid.seek) reunited(child.getUUID(), kid); else if (kid.region != region) kid.tried = 0; }
+        }
+        if (contact && e.isPassenger()) kid.fullSize = 0;
+        kid.seen = child.blockPosition();
+        kid.tick = now;
+        kid.near = near;
+        kid.ashore = !child.isInWaterOrBubble() && !(child.getVehicle() instanceof PlacedHatEntity);
+        kid.size = child.growthScale() * child.getScale();
+        kid.region = region;
+        kid.cryAt = -1;
+    }
+
+    /** On her, in her hull, or in her braid or mouth. */
+    private static boolean contact(YukkuriEntity parent, YukkuriEntity child) {
+        return child.getVehicle() == parent || parent.isPassenger() && child.getRootVehicle() == parent.getRootVehicle();
+    }
+
+    /** Her children that still look to her and still need to stay with her, alive and loaded. */
+    private List<YukkuriEntity> dependents() {
+        var e = body();
+        var level = family.level();
+        var out = new ArrayList<YukkuriEntity>();
+        for (UUID id : FamilyData.get(level).children(e.getUUID()))
+            if (level.getEntity(id) instanceof YukkuriEntity child && child.isAlive() && e.family().caresFor(child)
+                    && child.childhood().shouldStayWithParents() && e.life().canRecognize(child)) out.add(child);
+        return out;
+    }
+
+    private Kid kid(UUID id) {
+        var kid = kids.get(id);
+        if (kid != null) return kid;
+        if (kids.size() >= MAX) kids.remove(kids.keySet().iterator().next());
+        kid = new Kid();
+        kids.put(id, kid);
+        return kid;
+    }
+
+    // ---------------------------------------------------------------------------------------------- the count
+
+    private boolean counted(UUID id, long now) {
+        var kid = kids.get(id);
+        if (kid == null || kid.tick < 0) return false;
+        var p = body().life().personality();
+        return now - kid.tick <= SEEN_NOW || kid.near && now - kid.tick <= HeadcountMath.grace(p.intelligence());
+    }
+
+    /** Her children she has not accounted for (with her or missing), alive and loaded. */
+    public List<YukkuriEntity> unaccounted() {
+        var out = new ArrayList<YukkuriEntity>();
+        for (var child : dependents()) if (account(child.getUUID()) == Account.NONE) out.add(child);
+        return out;
+    }
+
+    /** Whether she counts this child as with her now. */
+    public boolean counted(UUID id) { return counted(id, now()); }
+
+    /** What she can tell now: the children she has not accounted for, against the ones she counts. */
+    public Tally tally() {
+        long now = now();
+        int expected = 0, perceived = 0;
+        var missing = new ArrayList<UUID>();
+        for (var child : dependents()) {
+            var kid = kids.get(child.getUUID());
+            if (kid != null && kid.account != Account.NONE) continue;
+            expected++;
+            if (counted(child.getUUID(), now)) perceived++;
+            else missing.add(child.getUUID());
+        }
+        int cap = body().skills().cap();
+        var tally = new Tally(expected, perceived, cap, HeadcountMath.exact(expected, cap), List.copyOf(missing));
+        if (expected > 0 && (lastTally[0] != expected || lastTally[1] != perceived || lastTally[2] != cap)) {
+            lastTally = new int[]{expected, perceived, cap};
+            GameplayLog.event(body(), "family", "headcount tally expected={} perceived={} cap={} exact={}", expected, perceived, cap, tally.exact());
+        }
+        return tally;
+    }
+
+    /** The missing child she can deal with now as a departure count, or null: she notices the number only within what she counts. */
+    public Due atDeparture() {
+        var tally = tally();
+        if (tally.missing().isEmpty() || !HeadcountMath.noticed(tally.perceived(), tally.expected(), tally.cap())) return null;
+        return new Due(nearestMissing(tally.missing()), Basis.DEPARTURE);
+    }
+
+    /** A child she should deal with now (decided to find it, heard crying, or gone from her view for long), or null. */
+    public Due due() {
+        long now = now();
+        var p = body().life().personality();
+        for (var entry : kids.entrySet()) {
+            var kid = entry.getValue();
+            if (kid.account != Account.NONE) continue;
+            if (kid.seek) return new Due(entry.getKey(), Basis.SEEK);
+            if (kid.cryAt >= 0 && now - kid.cryAt < CRY_KEPT && !counted(entry.getKey(), now)) return new Due(entry.getKey(), Basis.CRY);
+        }
+        int notice = HeadcountMath.notice(p.attachment(), p.intelligence());
+        for (var entry : kids.entrySet()) {
+            var kid = entry.getValue();
+            if (kid.account != Account.NONE || kid.tick < 0 || now - kid.tick < notice || now - kid.noticedAt < notice
+                    || counted(entry.getKey(), now)) continue;
+            var tally = tally();
+            return HeadcountMath.noticed(tally.perceived(), tally.expected(), tally.cap()) ? new Due(entry.getKey(), Basis.WATCH) : null;
+        }
+        return null;
+    }
+
+    private UUID nearestMissing(List<UUID> missing) {
+        UUID best = missing.getFirst();
+        double nearest = Double.MAX_VALUE;
+        for (var id : missing) {
+            var kid = kids.get(id);
+            double distance = kid == null || kid.seen == null ? Double.MAX_VALUE / 2 : body().blockPosition().distSqr(kid.seen);
+            if (distance < nearest) { nearest = distance; best = id; }
+        }
+        return best;
+    }
+
+    /** She turns to the count: the child's notice is spent (it is not noticed again before a notice interval has passed). */
+    public void noticed(UUID id, List<UUID> missing, Basis basis) {
+        var kid = kid(id);
+        kid.noticedAt = now();
+        kid.cryAt = -1;
+        GameplayLog.event(body(), "family", "headcount noticed missing={} basis={}", missing, basis.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** Whether the child is still unaccounted for and not at her side. */
+    public boolean missing(UUID id) {
+        var kid = kids.get(id);
+        return (kid == null || kid.account == Account.NONE) && !counted(id, now());
+    }
+
+    public Account account(UUID id) {
+        var kid = kids.get(id);
+        return kid == null ? Account.NONE : kid.account;
+    }
+
+    /** Where she last saw or heard it, or null. */
+    public BlockPos lastSeen(UUID id) {
+        var kid = kids.get(id);
+        return kid == null ? null : kid.seen;
+    }
+
+    /** Whether she decided to go and find this child. */
+    public boolean seeking(UUID id) {
+        var kid = kids.get(id);
+        return kid != null && kid.seek;
+    }
+
+    /** Whether this child is one she keeps with her: at her side while counted, or left on purpose (nobody else carries it home). */
+    public boolean accompanies(YukkuriEntity child) {
+        var kid = kids.get(child.getUUID());
+        if (kid == null) return false;
+        return kid.account == Account.LEFT_RETURN || kid.account == Account.LEFT_FINAL
+                || kid.account == Account.NONE && kid.near && counted(child.getUUID(), now());
+    }
+
+    // ---------------------------------------------------------------------------------------------- what she decides
+
+    /** The choice for a missing child, from her own numbers and the pressure of the day (the caller knows the domain). A wait is spent once. */
+    public HeadcountMath.Decision decide(YukkuriEntity child, double pressure) {
+        var kid = kid(child.getUUID());
+        var p = body().life().personality();
+        var decision = HeadcountMath.choose(p.attachment(), ParentCarry.needsCarry(child), pressure, p.selfControl(), p.friendliness(),
+                p.intelligence(), kid.tried);
+        if (decision.choice() == Choice.WAIT) kid.tried |= HeadcountMath.TRIED_WAIT;
+        if (decision.choice() == Choice.SEARCH) kid.tried |= HeadcountMath.TRIED_SEARCH;
+        GameplayLog.event(body(), "family", "headcount decision child={} choice={} will={} weight={} pressure={} self_control={} wait={}",
+                child.getUUID(), decision.choice(), Math.round(decision.will()), Math.round(decision.weight()), Math.round(pressure),
+                p.selfControl(), decision.choice() == Choice.WAIT ? decision.waitTicks() : 0);
+        return decision;
+    }
+
+    /** She goes to find it; afloat, that first means the bank. */
+    public void seek(UUID id) { kid(id).seek = true; }
+
+    /** It answered her call (it is where it answered from, or in its own home): she knows where it is. */
+    public void answered(UUID id, BlockPos at, boolean atHome) {
+        var kid = kid(id);
+        kid.account = atHome ? Account.HOME : Account.ANSWERED;
+        kid.seen = at;
+        kid.region = HeadcountMath.region(at.getX(), at.getZ());
+        kid.tried = 0;
+        kid.seek = false;
+        kid.cryAt = -1;
+        GameplayLog.event(body(), "family", "headcount settled child={} how={} at={}", id, atHome ? "at_home" : "answered", at);
+    }
+
+    /** She goes without it (hull full, asleep, did not come) and does or does not mean to come back for it. */
+    public void leave(UUID id, String reason, boolean returns, float size) {
+        var kid = kid(id);
+        if (kid.account == Account.HOME) return;
+        kid.account = returns ? Account.LEFT_RETURN : Account.LEFT_FINAL;
+        kid.leftAt = now();
+        kid.seek = false;
+        kid.cryAt = -1;
+        if ("hull_full".equals(reason)) kid.fullSize = size;
+        if (kid.seen != null) kid.region = HeadcountMath.region(kid.seen.getX(), kid.seen.getZ());
+        GameplayLog.event(body(), "family", "headcount left child={} reason={} returns={}", id, reason, returns);
+    }
+
+    private void reunited(UUID id, Kid kid) {
+        kid.account = Account.NONE;
+        kid.tried = 0;
+        kid.seek = false;
+        GameplayLog.event(body(), "family", "headcount settled child={} how=reunited at={}", id, kid.seen);
+    }
+
+    private void reopen(UUID id, Kid kid, String cause) {
+        kid.account = Account.NONE;
+        kid.tried = 0;
+        kid.seek = false;
+        GameplayLog.event(body(), "family", "headcount reopened child={} cause={}", id, cause);
+    }
+
+    // ---------------------------------------------------------------------------------------------- what pulls her back
+
+    /** A child she means to come back for, or that she went to find, pulls her to the bank: 1 while she seeks, the ramp for a child she left. */
+    public double pull(UUID id) {
+        var kid = kids.get(id);
+        if (kid == null) return 0;
+        if (kid.seek) return 1;
+        if (kid.account != Account.LEFT_RETURN) return 0;
+        var p = body().life().personality();
+        return HeadcountMath.ramp(now() - kid.leftAt, HeadcountMath.returnLo(p.attachment()), HeadcountMath.returnHi(p.attachment()));
+    }
+
+    /** Children she decided to find or left meaning to return, with the pull each puts on her now. */
+    public Map<UUID, Double> pulls() {
+        var out = new LinkedHashMap<UUID, Double>();
+        for (var id : kids.keySet()) {
+            double pull = pull(id);
+            if (pull > 0) out.put(id, pull);
+        }
+        return out;
+    }
+
+    /** Children she sees standing on dry ground that she has not accounted for (they follow her and cannot come aboard). */
+    public List<UUID> stranded() {
+        long now = now();
+        var out = new ArrayList<UUID>();
+        for (var entry : kids.entrySet()) {
+            var kid = entry.getValue();
+            if (kid.account == Account.NONE && kid.ashore && kid.tick >= 0 && now - kid.tick <= SEEN_NOW) out.add(entry.getKey());
+        }
+        return out;
+    }
+
+    /** A child her hull refused is not left behind for again on the same refusal until it has grown: nothing changed, nothing to set out for. */
+    public boolean noRoomHeld() {
+        for (var kid : kids.values()) if (kid.fullSize > 0 && kid.account == Account.NONE && kid.size < kid.fullSize * 1.1f) return true;
+        return false;
+    }
+
+    /** The stable facts of the accounts (never who is in view now): what a failed desire is read from. */
+    public List<String> summary() {
+        var out = new ArrayList<String>();
+        for (var entry : kids.entrySet()) {
+            var kid = entry.getValue();
+            out.add(entry.getKey() + ":" + kid.account + ":" + kid.tried + ":" + kid.seek);
+        }
+        return out;
+    }
+
+    public String describe() {
+        var out = new ArrayList<String>();
+        for (var entry : kids.entrySet()) out.add(entry.getKey() + "=" + entry.getValue().account + "/" + entry.getValue().tried);
+        return out.toString();
+    }
+
+    // ---------------------------------------------------------------------------------------------- saving
+
+    void save(CompoundTag tag) {
+        var list = new ListTag();
+        kids.forEach((id, kid) -> {
+            var value = new CompoundTag();
+            value.putUUID("Child", id);
+            if (kid.seen != null) value.putLong("Seen", kid.seen.asLong());
+            value.putLong("Tick", kid.tick);
+            value.putInt("Account", kid.account.ordinal());
+            value.putInt("Tried", kid.tried);
+            value.putLong("LeftAt", kid.leftAt);
+            value.putFloat("FullSize", kid.fullSize);
+            value.putBoolean("Seek", kid.seek);
+            list.add(value);
+        });
+        if (!list.isEmpty()) tag.put("Headcount", list);
+    }
+
+    void load(CompoundTag tag) {
+        kids.clear();
+        for (var raw : tag.getList("Headcount", Tag.TAG_COMPOUND)) {
+            var value = (CompoundTag) raw;
+            if (!value.hasUUID("Child") || kids.size() >= MAX) continue;
+            var kid = new Kid();
+            if (value.contains("Seen")) kid.seen = BlockPos.of(value.getLong("Seen"));
+            kid.tick = value.getLong("Tick");
+            kid.account = Account.values()[Math.clamp(value.getInt("Account"), 0, Account.values().length - 1)];
+            kid.tried = Math.clamp(value.getInt("Tried"), 0, 3);
+            kid.leftAt = value.getLong("LeftAt");
+            kid.fullSize = value.getFloat("FullSize");
+            kid.seek = value.getBoolean("Seek");
+            kids.put(value.getUUID("Child"), kid);
+        }
+    }
+}

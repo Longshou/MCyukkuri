@@ -22,6 +22,8 @@ public enum Cue {
     DEN_RAID(10, null, true),
     /** A young that has fallen out of its tree and lies on the ground calls for its parent. */
     NESTLING_CRY(12, null, false),
+    /** A young that has lost its parent cries out for her: the same carry as a nestling's cry (it calls to be found, not to warn), heard by the parent that counts it. */
+    LOST_CRY(12, null, false),
     /** A directed puff or threat display at another body: seen by whoever faces it, heard as a hiss close by, never wakes a sleeper. */
     PUFF(6, null, false),
     THUNDER(96, null, true);

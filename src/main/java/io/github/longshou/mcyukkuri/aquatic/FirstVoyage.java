@@ -85,12 +85,12 @@ final class FirstVoyage implements Intent {
         if (own == null) {
             if (rounded) return null;
             if (ride != null) return leave(ride);
-            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(new SetOut(young, stayed -> {}))) : null;
+            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(new SetOut(young, stayed -> {}, () -> 0))) : null;
         }
         if (!AquaticLife.aboard(young, own)) {
             if (ride != null) return List.of(() -> new Step.Wait(own::steady, 60, "hat_settles"), () -> new Step.Do(new Hop(own)),
                     () -> { note("hopped onto own hat"); return null; });
-            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(rounded ? Ashore.come(young) : new SetOut(young, stayed -> {}))) : null;
+            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(rounded ? Ashore.come(young) : new SetOut(young, stayed -> {}, () -> 0))) : null;
         }
         if (!AquaticLife.afloat(own)) return null;
         if (!rounded) {
