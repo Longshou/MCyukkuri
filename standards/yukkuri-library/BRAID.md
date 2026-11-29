@@ -158,6 +158,7 @@
 - 切分双尾多骨链须同步改变体构建与客户端卷尾：橙与长尾橙的 7 骨双尾追加在 `rig.bones` 末尾，`rare-forms/build.py:build_tail` 须按根尾骨枢轴做缩放并同步变换追加子骨枢轴（圆尾保持单骨）；客户端 `CarryTailCurl.java` 须按每个尾部件自身绑定骨求逆，避免子骨运动时尾段错位。
 - `display.braid` 写死中段骨会跳过 `braid_chain.follow`：`lore/author.py` 若给 `hand_right_braid_1..5` 写 `whip` 轨道，`finish_chain` 会因检测到中段已有轨道而跳过行波与重力下垂，导致抬起时整根偏僵直且发梢不动；设 `"whip": 0`（如 `puff`、`puff_teary`）只写 `hand_right` 根轨即可交给 `braid_chain.follow` 自动生成 7 骨行波与垂坠，同时可用 `"exclude": ["marisa_bean", "marisa_kotatsu"]` 跳过帽檐／被炉净空受限的形态，`braid_follow` 亦须跳过已有 `hand_right` 旋转轨的片段以防覆盖。
 - 岸边拨水（`bank_beckon`）以核准侧身倾斜替代重度压扁：靠 `21–24.5°` 侧倾与轻微压缩（高 `0.90..0.86`）降下辫根即可让发梢稳定入水且脸部不探出岸沿（`stroke.edge`），须在配方声明 `tilt_max` 与 `tilt_why` 并由 `lore/author.py` 带入导出 `parameters`，同时把 `entry` 放缓至 `0.10`、压低单步转角至 `≤ 40°` 防止入水瞬帧回退到僵直圆弧。
+- 循环节拍动作（如 `rump_dance`）不用 `display.wags`（`bump` 在首末帧收零会造成循环接缝死点且无重力下垂与门槛），改用多骨链 `hair_chain_keys`（圆尾橙仍用 `appendage_keys`）做无缝循环行波、重力垂坠与 `appendage_gate` 校验；同时，绕面部旋转 `soft_head_slice_*_bend` 摇臀时须在脸部高度区间保持旋转角无梯度（标准体 `h ≤ 0.80`、家油 `≤ 0.86`、豆形 `≥ 0.62`），否则负偏航半程时粗糙脸颊三角会切到嘴／眼贴片前方。
 
 ## 7. 检查方法
 
