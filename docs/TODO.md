@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 灵梦鬓发、帕秋莉颊发垂坠重做：末梢先动、弧形 | `.worktrees/wp-hair-lock-drape` | standards/yukkuri-library/motions/variants/lore/braid_keys.py, lore/author.py, lore/recipe.json (reimu/patchouli), BRAID.md, exported motion outputs |
 | 宠物互动 P2：家规盘问与拆穿 | `.worktrees/wp-rule-interrogate` | pet/rules/Conscience, Penance, Interrogation(new), Discovery, perception/Cue, interaction wheel (P2 entries) |
+| PD-31 叼着的赤油不在水面上被放下（帽船晃动时溺水） | `.worktrees/wp-carry-over-water` | family/ParentCarry, aquatic/Rescue |
 
 ## 玩法待办
 
