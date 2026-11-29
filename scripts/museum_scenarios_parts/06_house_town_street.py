@@ -2128,7 +2128,9 @@ add('rump_dance', 'town', '展示臀部：愿意的摇臀舞，害羞的只摆�
     late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
     smoke=dict(ticks=1200, commands=[
         (1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
+        (13, f'yukkuri scenario owner_at {sel("rule_pet")} away'),
         (140, f'yukkuri scenario care_click {sel("rule_pet")} show_rump'),
+        (600, f'yukkuri scenario owner_at {sel("rule_pet")} away'),
         (760, f'yukkuri scenario care_click {sel("dance_shy")} show_rump'),
         (1100, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session reserved kind=DANCE',
@@ -2151,7 +2153,9 @@ add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便，�
     env=DAY, vantage=(0, 4),
     smoke=dict(ticks=1100, commands=[
         (1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
+        (13, f'yukkuri scenario owner_at {sel("rule_pet")} away'),
         (140, f'yukkuri scenario care_click {sel("rule_pet")} show_rump'),
+        (480, f'yukkuri scenario owner_at {sel("rule_pet")} away'),
         (600, f'yukkuri scenario care_click {sel("dance_firm")} show_rump'),
         (1000, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_loose_a} [^\n]*rump dance loosened [^\n]*bowel=\d+ -> \d+',
