@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "mcyukkuri:block/dry_brush_cleaner",
+      "y": 0
+    },
+    "active=false,facing=east": {
+      "model": "mcyukkuri:block/dry_brush_cleaner",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "mcyukkuri:block/dry_brush_cleaner",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "mcyukkuri:block/dry_brush_cleaner",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "mcyukkuri:block/dry_brush_cleaner_active",
+      "y": 0
+    },
+    "active=true,facing=east": {
+      "model": "mcyukkuri:block/dry_brush_cleaner_active",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "mcyukkuri:block/dry_brush_cleaner_active",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "mcyukkuri:block/dry_brush_cleaner_active",
+      "y": 270
+    }
+  }
+}

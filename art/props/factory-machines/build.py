@@ -1,4 +1,4 @@
-"""Self-contained exporter for the 3 kept unique factory effect blocks (`brood_restraint`, `stasis_chiller`, `press_vat`).
+"""Self-contained exporter for the 6 unique factory effect blocks (`brood_restraint`, `stasis_chiller`, `press_vat`, `dry_brush_cleaner`, `auto_shaver`, `trauma_chamber`).
 
 Run from repository root:
     <py> art/props/factory-machines/build.py [--check]
@@ -41,7 +41,14 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from asset_export_checks import check_output, fingerprints, preserve_equivalent_png, provenance  # noqa: E402
 from runtime_model_fingerprint import matches_model_fingerprint  # noqa: E402
 
-BLOCK_IDS = ('brood_restraint', 'stasis_chiller', 'press_vat')
+BLOCK_IDS = (
+    'brood_restraint',
+    'stasis_chiller',
+    'press_vat',
+    'dry_brush_cleaner',
+    'auto_shaver',
+    'trauma_chamber',
+)
 EXPECTED_BLOCK_MODELS = (
     'brood_restraint',
     'brood_restraint_occupied',
@@ -49,6 +56,11 @@ EXPECTED_BLOCK_MODELS = (
     'stasis_chiller_active',
     *(f'press_vat_{part}_stage{stage}' for part in ('nw', 'ne', 'sw', 'se') for stage in (0, 1, 2)),
     'press_vat_item',
+    'dry_brush_cleaner',
+    'dry_brush_cleaner_active',
+    'auto_shaver',
+    'auto_shaver_active',
+    *(f'trauma_chamber_stage{stage}' for stage in (0, 1, 2)),
 )
 
 HEADINGS = (('north', 0), ('east', 90), ('south', 180), ('west', 270))
@@ -1333,6 +1345,741 @@ def press_vat_item_model() -> dict:
 
 
 # ====================================================================================================
+# 4. mcyukkuri:dry_brush_cleaner
+# ====================================================================================================
+
+def dry_brush_cleaner_textures() -> dict[str, Image.Image]:
+    """Cast-iron gantry frame, twin soft cream/wool dry-brush drums, brass air-dust hood, and dust canister."""
+    D = ramp(DRUM)
+    I = ramp(IRON)
+    B = ramp(BRASS)
+    C = ramp(COPPER)
+    G = ramp(GLASS)
+    M = ramp(MIST)
+    P = ramp(PLANK)
+    W = ramp(WOOD)
+    WG = ramp(WARM_GLOW)
+    dial_c = rgba(DIAL)
+
+    iron = paint_grid(lambda x, y: (
+        D[0] if (x in (0, 15) or y in (0, 15) or y == 8)
+        else B[2] if (x in (2, 13) and y in (2, 6, 10, 13))
+        else D[3] if (x == 1 or y == 1 or y == 9)
+        else I[1] if noise(x, y, 'dbc_iron') > 0.62
+        else D[1]
+    ))
+
+    brushes = {}
+    for active in (False, True):
+        im = new_tex(16, 16)
+        bp = im.load()
+        for y in range(16):
+            for x in range(16):
+                if x in (0, 15):
+                    bp[x, y] = W[0] if y in (0, 15) else W[2]
+                elif x in (1, 14):
+                    bp[x, y] = P[1] if y % 2 == 0 else P[2]
+                elif y in (0, 15):
+                    bp[x, y] = P[2]
+                else:
+                    tuft = noise(x, y, 'dbc_wool')
+                    if active and (x + y) % 4 == 0:
+                        bp[x, y] = M[3]
+                    elif active and (x + y) % 4 == 1:
+                        bp[x, y] = dial_c
+                    elif tuft > 0.72:
+                        bp[x, y] = M[3]
+                    elif tuft > 0.42:
+                        bp[x, y] = dial_c
+                    elif tuft > 0.18:
+                        bp[x, y] = P[4]
+                    else:
+                        bp[x, y] = P[3]
+        brushes[active] = im
+
+    # Atlas (16x16): brass air-dust intake hood [0..8, 0..16], dust canister [8..16, 0..10], indicator [8..16, 10..16]
+    brasses = {}
+    for active in (False, True):
+        im = new_tex(16, 16)
+        cp = im.load()
+        for y in range(16):
+            for x in range(16):
+                if x < 8:
+                    if x in (0, 7) or y in (0, 15):
+                        cp[x, y] = B[0]
+                    elif y in (5, 8, 11) and 2 <= x <= 5:
+                        cp[x, y] = D[0]
+                    elif y in (4, 7, 10) and 2 <= x <= 5:
+                        cp[x, y] = B[3]
+                    elif x == 1 or y == 1:
+                        cp[x, y] = B[2]
+                    elif y in (2, 13):
+                        cp[x, y] = C[2]
+                    else:
+                        cp[x, y] = B[1] if (x + y) % 3 == 0 else B[2]
+                elif y < 10:
+                    if x in (8, 15) or y in (0, 9):
+                        cp[x, y] = I[0]
+                    elif y in (1, 8):
+                        cp[x, y] = C[2] if x in (10, 11) else C[1]
+                    elif 10 <= x <= 13 and 3 <= y <= 6:
+                        if x == 10 and y == 3:
+                            cp[x, y] = G[3]
+                        elif y >= 5:
+                            cp[x, y] = dial_c if (x + y) % 2 == 0 else M[2]
+                        else:
+                            cp[x, y] = G[1]
+                    else:
+                        cp[x, y] = I[2] if x in (9, 10) else I[1]
+                else:
+                    if x in (8, 15) or y in (10, 15):
+                        cp[x, y] = B[0]
+                    elif active and 10 <= x <= 13 and 12 <= y <= 13:
+                        cp[x, y] = WG[3] if (x in (11, 12) and y == 12) else WG[2]
+                    elif active:
+                        cp[x, y] = WG[1]
+                    else:
+                        cp[x, y] = D[2] if (10 <= x <= 13 and 12 <= y <= 13) else B[1]
+        brasses[active] = im
+
+    return {
+        'dry_brush_cleaner_iron': iron,
+        'dry_brush_cleaner_brush': brushes[False],
+        'dry_brush_cleaner_brush_active': brushes[True],
+        'dry_brush_cleaner_brass': brasses[False],
+        'dry_brush_cleaner_brass_active': brasses[True],
+    }
+
+
+def dry_brush_cleaner_model(active: bool) -> dict:
+    """Overhead cast-iron dry-cleaning gantry (`facing=north` tunnel runs N<->S; `y=90` runs E<->W over rail)."""
+    els: list[dict] = []
+
+    # 4 cast-iron base feet (y=0.0..1.2, NO down face at y=0)
+    for fx0, fx1 in ((0.0, 2.2), (13.8, 16.0)):
+        for fz0, fz1 in ((1.2, 4.6), (11.4, 14.8)):
+            els.append(box(
+                [fx0, 0.0, fz0], [fx1, 1.2, fz1],
+                {**sides_uv('iron', [0.0, 12.0, 6.0, 16.0]), 'up': face('iron', [0.0, 0.0, 4.0, 4.0])},
+            ))
+
+    # 4 vertical cast-iron gantry pier columns (y=1.25..11.0, leaving x=2.2..13.8 open)
+    for px0, px1 in ((0.3, 2.0), (14.0, 15.7)):
+        for pz0, pz1 in ((1.5, 4.4), (11.6, 14.5)):
+            els.append(box(
+                [px0, 1.25, pz0], [px1, 11.0, pz1],
+                {f: face('iron', [0.0, 0.0, 4.0, 16.0]) for f in ALL_FACES},
+            ))
+
+    # Side mid-rail tie bars above y=6.0 headroom (y=6.2..11.0)
+    els.append(box(
+        [0.4, 6.2, 4.45], [1.9, 11.0, 11.55],
+        {f: face('iron', [0.0, 2.0, 16.0, 14.0]) for f in ALL_FACES},
+    ))
+    els.append(box(
+        [13.9, 6.2, 4.45], [14.6, 11.0, 11.55],
+        {f: face('iron', [0.0, 2.0, 16.0, 14.0]) for f in ALL_FACES},
+    ))
+
+    # Upper gantry side headers (y=11.05..12.2)
+    for hx0, hx1 in ((0.2, 2.1), (13.9, 15.8)):
+        els.append(box(
+            [hx0, 11.05, 1.2], [hx1, 12.2, 14.8],
+            {f: face('iron', [0.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
+        ))
+
+    # Front & rear arch lintels + inner arch mounting ceiling
+    for lz0, lz1 in ((1.5, 3.2), (12.8, 14.5)):
+        els.append(box(
+            [2.15, 11.05, lz0], [13.85, 12.2, lz1],
+            {f: face('iron', [0.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
+        ))
+    els.append(box(
+        [2.15, 10.6, 3.25], [13.85, 11.4, 12.75],
+        {f: face('iron', [0.0, 0.0, 16.0, 8.0]) for f in ALL_FACES},
+    ))
+
+    # Twin rotating soft cream/wool dry-brush drums hanging inside the arch (y=6.4..9.8)
+    for bz0, bz1 in ((3.8, 7.2), (8.8, 12.2)):
+        els.append(box(
+            [2.6, 6.4, bz0], [13.4, 9.8, bz1],
+            {
+                'north': face('brush', [0.0, 0.0, 16.0, 16.0]),
+                'south': face('brush', [0.0, 0.0, 16.0, 16.0]),
+                'up': face('brush', [0.0, 0.0, 16.0, 16.0]),
+                'down': face('brush', [0.0, 0.0, 16.0, 16.0]),
+                'west': face('brush', [0.0, 0.0, 2.0, 16.0]),
+                'east': face('brush', [14.0, 0.0, 16.0, 16.0]),
+            },
+        ))
+    # Brass axle shafts connecting drums to side tie bars (y=7.6..8.6)
+    for az0, az1 in ((5.0, 6.0), (10.0, 11.0)):
+        for ax0, ax1 in ((1.95, 2.55), (13.45, 13.85)):
+            els.append(box(
+                [ax0, 7.6, az0], [ax1, 8.6, az1],
+                {f: face('brass', [0.0, 0.0, 4.0, 4.0]) for f in ALL_FACES},
+            ))
+
+    # Upper brass air-dust intake hood (y=12.25..16.0)
+    els.append(box(
+        [2.4, 12.25, 3.0], [13.6, 14.0, 13.0],
+        {
+            **sides_uv('brass', [0.0, 0.0, 8.0, 16.0]),
+            'up': face('brass', [0.0, 0.0, 8.0, 8.0]),
+            'down': face('brass', [0.0, 8.0, 8.0, 16.0]),
+        },
+    ))
+    els.append(box(
+        [3.6, 14.05, 4.2], [12.4, 15.3, 11.8],
+        {
+            **sides_uv('brass', [0.0, 2.0, 8.0, 12.0]),
+            'up': face('brass', [0.0, 0.0, 8.0, 8.0]),
+            'down': face('brass', [0.0, 0.0, 8.0, 8.0]),
+        },
+    ))
+    els.append(box(
+        [5.2, 15.35, 5.6], [10.8, 16.0, 10.4],
+        {f: face('iron', [0.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
+    ))
+
+    # Side dust collection canister (east outer side x=14.65..16.0) + brass suction duct into hood
+    els.append(box(
+        [14.65, 6.3, 5.8], [16.0, 11.0, 10.2],
+        {
+            **sides_uv('brass', [8.0, 0.0, 16.0, 10.0]),
+            'up': face('brass', [0.0, 0.0, 8.0, 6.0]),
+            'down': face('brass', [0.0, 0.0, 8.0, 6.0]),
+        },
+    ))
+    els.append(box(
+        [14.7, 12.25, 7.2], [15.8, 13.6, 8.8],
+        {f: face('brass', [0.0, 0.0, 8.0, 6.0]) for f in ALL_FACES},
+    ))
+    els.append(box(
+        [13.65, 12.6, 7.3], [14.65, 13.5, 8.7],
+        {f: face('brass', [0.0, 0.0, 8.0, 6.0]) for f in ALL_FACES},
+    ))
+
+    # Front & rear warm status indicator lamps on hood (y=12.5..13.6)
+    for iz0, iz1 in ((2.3, 2.95), (13.05, 13.7)):
+        els.append(box(
+            [6.8, 12.5, iz0], [9.2, 13.6, iz1],
+            {f: face('brass', [8.0, 10.0, 16.0, 16.0]) for f in ALL_FACES},
+            shade=not active,
+        ))
+
+    suffix = '_active' if active else ''
+    return {
+        'parent': 'minecraft:block/block',
+        'render_type': 'minecraft:cutout',
+        'textures': {
+            'particle': 'mcyukkuri:block/dry_brush_cleaner_iron',
+            'iron': 'mcyukkuri:block/dry_brush_cleaner_iron',
+            'brush': 'mcyukkuri:block/dry_brush_cleaner_brush' + suffix,
+            'brass': 'mcyukkuri:block/dry_brush_cleaner_brass' + suffix,
+        },
+        'elements': els,
+    }
+
+
+# ====================================================================================================
+# 5. mcyukkuri:auto_shaver
+# ====================================================================================================
+
+def auto_shaver_textures() -> dict[str, Image.Image]:
+    """Cast-iron ring trimming arch, twin curved safety blades, brass tension gear, and hair collector."""
+    D = ramp(DRUM)
+    I = ramp(IRON)
+    B = ramp(BRASS)
+    C = ramp(COPPER)
+    G = ramp(GLASS)
+    M = ramp(MIST)
+    P = ramp(PLANK)
+    CK = ramp(CORK)
+    WG = ramp(WARM_GLOW)
+    dial_c = rgba(DIAL)
+
+    iron = paint_grid(lambda x, y: (
+        D[0] if (x in (0, 15) or y in (0, 15) or y == 7)
+        else B[2] if (x in (2, 13) and y in (2, 5, 10, 13))
+        else D[3] if (x == 1 or y == 1 or y == 8)
+        else I[1] if noise(x, y, 'as_iron') > 0.60
+        else D[1]
+    ))
+
+    blades = {}
+    for active in (False, True):
+        im = new_tex(16, 16)
+        bp = im.load()
+        for y in range(16):
+            for x in range(16):
+                if x in (0, 15) or y in (0, 15):
+                    bp[x, y] = D[0]
+                elif y in (1, 2):
+                    bp[x, y] = C[2] if x % 2 == 0 else C[1]
+                elif y >= 12:
+                    if x % 2 == 0:
+                        bp[x, y] = WG[2] if (active and x in (4, 8, 12)) else I[4]
+                    else:
+                        bp[x, y] = D[0]
+                elif active and (x + y) % 3 == 0:
+                    bp[x, y] = M[3]
+                else:
+                    bp[x, y] = I[3] if (x + y) % 4 < 2 else I[2]
+        blades[active] = im
+
+    # Atlas (16x16): brass gear [0..8, 0..8], hair collector window [8..16, 0..8],
+    # copper duct [0..8, 8..16], pilot indicator [8..16, 8..16]
+    trims = {}
+    for active in (False, True):
+        im = new_tex(16, 16)
+        tp = im.load()
+        for y in range(16):
+            for x in range(16):
+                if x < 8 and y < 8:
+                    dx, dy = x - 3.5, y - 3.5
+                    dist2 = dx * dx + dy * dy
+                    if dist2 <= 2.2:
+                        tp[x, y] = C[2] if (x == 3 and y == 3) else C[1]
+                    elif dist2 <= 8.5:
+                        tp[x, y] = B[3] if (dx + dy < 0) else B[2]
+                    elif dist2 <= 13.5 and (x + y) % 2 == 0:
+                        tp[x, y] = B[1]
+                    else:
+                        tp[x, y] = D[0]
+                elif x >= 8 and y < 8:
+                    if x in (8, 15) or y in (0, 7):
+                        tp[x, y] = I[0]
+                    elif x in (9, 14) or y in (1, 6):
+                        tp[x, y] = B[1]
+                    elif y >= 4:
+                        tp[x, y] = dial_c if (x + y) % 2 == 0 else (P[3] if x % 2 == 0 else CK[2])
+                    elif x == 10 and y == 2:
+                        tp[x, y] = G[3]
+                    else:
+                        tp[x, y] = G[1]
+                elif x < 8 and y >= 8:
+                    if y in (8, 15):
+                        tp[x, y] = C[0]
+                    elif x in (0, 7):
+                        tp[x, y] = B[1]
+                    elif y in (10, 11):
+                        tp[x, y] = C[3] if x % 2 == 0 else C[2]
+                    else:
+                        tp[x, y] = C[2] if y % 2 == 0 else C[1]
+                else:
+                    if x in (8, 15) or y in (8, 15):
+                        tp[x, y] = B[0]
+                    elif active and 10 <= x <= 13 and 10 <= y <= 13:
+                        tp[x, y] = WG[3] if (x in (11, 12) and y in (11, 12)) else WG[2]
+                    elif active:
+                        tp[x, y] = WG[1]
+                    else:
+                        tp[x, y] = D[2] if (10 <= x <= 13 and 10 <= y <= 13) else B[1]
+        trims[active] = im
+
+    return {
+        'auto_shaver_iron': iron,
+        'auto_shaver_blade': blades[False],
+        'auto_shaver_blade_active': blades[True],
+        'auto_shaver_trim': trims[False],
+        'auto_shaver_trim_active': trims[True],
+    }
+
+
+def auto_shaver_model(active: bool) -> dict:
+    """Overhead cast-iron ring trimming arch (`facing=north` tunnel N<->S; `y=90` E<->W, open y=0..8)."""
+    els: list[dict] = []
+
+    # Left & right cast-iron pier feet (y=0.0..1.5, NO down face at y=0)
+    for fx0, fx1 in ((0.0, 2.2), (13.8, 15.5)):
+        els.append(box(
+            [fx0, 0.0, 4.0], [fx1, 1.5, 12.0],
+            {**sides_uv('iron', [0.0, 10.0, 8.0, 16.0]), 'up': face('iron', [0.0, 0.0, 6.0, 8.0])},
+        ))
+
+    # Left & right cast-iron ring-arch columns (y=1.55..11.4)
+    for px0, px1 in ((0.3, 2.1), (13.9, 15.2)):
+        els.append(box(
+            [px0, 1.55, 4.5], [px1, 11.4, 11.5],
+            {f: face('iron', [0.0, 0.0, 6.0, 16.0]) for f in ALL_FACES},
+        ))
+
+    # Twin curved safety trimming blades framing the lower arch opening (y=5.0..10.6, z=6.2..9.8)
+    for bx0, by0, bx1, by1 in (
+        (2.15, 5.0, 2.95, 7.6),
+        (13.05, 5.0, 13.85, 7.6),
+        (2.8, 7.65, 3.9, 9.1),
+        (12.1, 7.65, 13.2, 9.1),
+        (3.95, 9.15, 5.8, 10.3),
+        (10.2, 9.15, 12.05, 10.3),
+        (5.85, 9.6, 10.15, 10.6),
+    ):
+        els.append(box(
+            [bx0, by0, 6.2], [bx1, by1, 9.8],
+            {f: face('blade', [0.0, 0.0, 16.0, 16.0]) for f in ALL_FACES},
+            shade=not active,
+        ))
+
+    # Cast-iron ring arch outer shoulder braces (y=10.35..11.4)
+    for rz0, rz1 in ((5.0, 6.15), (9.85, 11.0)):
+        els.append(box(
+            [2.15, 10.35, rz0], [13.85, 11.4, rz1],
+            {f: face('iron', [0.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
+        ))
+    els.append(box(
+        [2.15, 10.65, 6.2], [13.85, 11.4, 9.8],
+        {f: face('iron', [0.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
+    ))
+
+    # Brass tension gear wheel, companion pinion, and tensioner rod on east side (x=15.25..16.0)
+    els.append(box(
+        [15.25, 7.2, 6.0], [16.0, 11.2, 10.0],
+        {
+            **sides_uv('trim', [0.0, 0.0, 8.0, 8.0]),
+            'up': face('trim', [0.0, 8.0, 8.0, 16.0]),
+            'down': face('trim', [0.0, 8.0, 8.0, 16.0]),
+        },
+    ))
+    els.append(box(
+        [15.25, 11.25, 6.8], [16.0, 13.2, 9.2],
+        {
+            **sides_uv('trim', [0.0, 0.0, 8.0, 8.0]),
+            'up': face('trim', [0.0, 8.0, 8.0, 16.0]),
+            'down': face('trim', [0.0, 8.0, 8.0, 16.0]),
+        },
+    ))
+    els.append(box(
+        [15.25, 4.0, 7.6], [15.85, 7.15, 8.4],
+        {f: face('trim', [0.0, 8.0, 8.0, 16.0]) for f in ALL_FACES},
+    ))
+
+    # Top hair-suction collector chamber (y=11.45..16.0) + copper duct + status lamps
+    els.append(box(
+        [3.2, 11.45, 4.6], [12.8, 14.8, 11.4],
+        {
+            'north': face('trim', [8.0, 0.0, 16.0, 8.0]),
+            'south': face('trim', [8.0, 0.0, 16.0, 8.0]),
+            'east': face('iron', [0.0, 0.0, 16.0, 12.0]),
+            'west': face('iron', [0.0, 0.0, 16.0, 12.0]),
+            'up': face('iron', [0.0, 0.0, 16.0, 16.0]),
+            'down': face('iron', [0.0, 0.0, 16.0, 16.0]),
+        },
+    ))
+    els.append(box(
+        [5.0, 14.85, 5.8], [11.0, 16.0, 10.2],
+        {f: face('iron', [0.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
+    ))
+    els.append(box(
+        [12.85, 11.8, 7.4], [15.2, 12.7, 8.6],
+        {f: face('trim', [0.0, 8.0, 8.0, 16.0]) for f in ALL_FACES},
+    ))
+    for iz0, iz1 in ((4.05, 4.55), (11.45, 11.95)):
+        els.append(box(
+            [7.2, 12.2, iz0], [8.8, 13.4, iz1],
+            {f: face('trim', [8.0, 8.0, 16.0, 16.0]) for f in ALL_FACES},
+            shade=not active,
+        ))
+
+    suffix = '_active' if active else ''
+    return {
+        'parent': 'minecraft:block/block',
+        'render_type': 'minecraft:cutout',
+        'textures': {
+            'particle': 'mcyukkuri:block/auto_shaver_iron',
+            'iron': 'mcyukkuri:block/auto_shaver_iron',
+            'blade': 'mcyukkuri:block/auto_shaver_blade' + suffix,
+            'trim': 'mcyukkuri:block/auto_shaver_trim' + suffix,
+        },
+        'elements': els,
+    }
+
+
+# ====================================================================================================
+# 6. mcyukkuri:trauma_chamber
+# ====================================================================================================
+
+def trauma_chamber_textures() -> dict[str, Image.Image]:
+    """Riveted iron booth, silvered mirror, wrong-name placard tablet, brass horns, and 3-zone dial."""
+    D = ramp(DRUM)
+    I = ramp(IRON)
+    B = ramp(BRASS)
+    C = ramp(COPPER)
+    G = ramp(GLASS)
+    J = ramp(JUICE)
+    M = ramp(MIST)
+    R = ramp(RAMUNE)
+    WG = ramp(WARM_GLOW)
+    dial_c = rgba(DIAL)
+
+    body = paint_grid(lambda x, y: (
+        D[0] if (x in (0, 15) or y in (0, 15) or y == 8)
+        else B[2] if (x in (2, 13) and y in (2, 5, 10, 13))
+        else D[3] if (x == 1 or y == 1 or y == 9)
+        else I[1] if noise(x, y, 'tc_iron') > 0.62
+        else D[1]
+    ))
+
+    # High-sheen silvered mirror reflection with diagonal specular glint
+    mirror = new_tex(16, 16)
+    mp = mirror.load()
+    for y in range(16):
+        for x in range(16):
+            if x in (0, 15) or y in (0, 15):
+                mp[x, y] = I[2]
+            elif x in (1, 14) or y in (1, 14):
+                mp[x, y] = G[0]
+            elif (x + y) in (6, 7, 19):
+                mp[x, y] = I[4] if (x + y) == 6 else M[3]
+            elif (x + y) in (8, 20):
+                mp[x, y] = G[3]
+            elif (x + y) % 5 == 0:
+                mp[x, y] = G[2]
+            else:
+                mp[x, y] = G[1] if noise(x, y, 'tc_mirror') > 0.35 else G[0]
+
+    # Wrong-name placard tablet for stage 0 (calm/off), stage 1 (alternating mismatch), stage 2 (amber-gold sweet)
+    placards = {}
+    for stage in (0, 1, 2):
+        im = new_tex(16, 16)
+        pp = im.load()
+        for y in range(16):
+            for x in range(16):
+                if x in (0, 15) or y in (0, 15):
+                    pp[x, y] = B[0]
+                elif x in (1, 14) or y in (1, 14):
+                    pp[x, y] = B[2] if stage == 2 else B[1]
+                elif stage == 0:
+                    if y in (7, 8) and 4 <= x <= 11:
+                        pp[x, y] = I[1]
+                    else:
+                        pp[x, y] = D[0] if (x in (2, 13) or y in (2, 13)) else D[1]
+                elif stage == 1:
+                    if x in (7, 8):
+                        pp[x, y] = B[2]
+                    elif x < 7:
+                        # Left half: mismatched orange-coral X glyph
+                        is_x = (abs(x - 4) == abs(y - 7) and 4 <= y <= 10)
+                        pp[x, y] = J[3] if is_x else D[0]
+                    else:
+                        # Right half: mismatched ramune-teal ring/bar glyph
+                        is_mark = (x in (10, 13) and 5 <= y <= 10) or (y in (5, 10) and 10 <= x <= 13)
+                        pp[x, y] = R[3] if is_mark else D[0]
+                else:
+                    # Target sweetness reached: amber-gold dial readout + sweet check/crown mark
+                    is_mark = (
+                        (x == 4 and y in (8, 9))
+                        or (x == 5 and y in (9, 10))
+                        or (x == 6 and y in (10, 11))
+                        or (7 <= x <= 11 and y == 17 - x)
+                    )
+                    if is_mark:
+                        pp[x, y] = WG[3]
+                    elif y in (3, 4) and 4 <= x <= 11:
+                        pp[x, y] = J[3] if x % 2 == 0 else WG[2]
+                    else:
+                        pp[x, y] = WG[0] if (x in (2, 13) or y in (2, 13)) else D[0]
+        placards[stage] = im
+
+    # Atlas (16x16): 3-zone sweetness/stress dial [0..10, 0..10], copper/brass bezel [10..16, 0..10],
+    # horn throat & stage indicator [0..16, 10..16]
+    dials = {}
+    for stage in (0, 1, 2):
+        im = new_tex(16, 16)
+        dp = im.load()
+        for y in range(16):
+            for x in range(16):
+                if x < 10 and y < 10:
+                    dx, dy = x - 4.5, y - 4.5
+                    dist2 = dx * dx + dy * dy
+                    if dist2 > 20.5:
+                        dp[x, y] = B[0]
+                    elif dist2 > 13.5:
+                        dp[x, y] = B[3] if (dx + dy < 0) else B[1]
+                    elif stage == 0 and ((x == 2 and y == 5) or (x == 3 and y == 5) or (x == 4 and y == 5)):
+                        dp[x, y] = D[0]
+                    elif stage == 1 and (x == 4 and y in (2, 3, 4, 5)):
+                        dp[x, y] = D[0]
+                    elif stage == 2 and ((x == 7 and y == 5) or (x == 6 and y == 5) or (x == 5 and y == 5)):
+                        dp[x, y] = D[0]
+                    elif y <= 3 and dist2 >= 6.0:
+                        if x <= 3:
+                            dp[x, y] = R[2]
+                        elif x <= 5:
+                            dp[x, y] = J[2]
+                        else:
+                            dp[x, y] = WG[2]
+                    else:
+                        dp[x, y] = dial_c
+                elif x >= 10 and y < 10:
+                    if x in (10, 15) or y in (0, 9):
+                        dp[x, y] = C[0]
+                    elif x in (11, 12):
+                        dp[x, y] = B[2] if y % 2 == 0 else C[2]
+                    else:
+                        dp[x, y] = C[2] if y % 3 == 0 else C[1]
+                elif x < 8:
+                    # Gramophone horn dark acoustic throat + brass lip
+                    if x in (0, 7) or y in (10, 15):
+                        dp[x, y] = B[2]
+                    elif stage == 2 and x in (3, 4) and y in (12, 13):
+                        dp[x, y] = WG[2]
+                    else:
+                        dp[x, y] = D[0]
+                else:
+                    # Stage indicator beacon
+                    if x in (8, 15) or y in (10, 15):
+                        dp[x, y] = B[0]
+                    elif stage == 2:
+                        dp[x, y] = WG[3] if (10 <= x <= 13 and 12 <= y <= 13) else WG[2]
+                    elif stage == 1:
+                        dp[x, y] = J[3] if (10 <= x <= 13 and 12 <= y <= 13) else J[1]
+                    else:
+                        dp[x, y] = D[2] if (10 <= x <= 13 and 12 <= y <= 13) else B[1]
+        dials[stage] = im
+
+    return {
+        'trauma_chamber_body': body,
+        'trauma_chamber_mirror': mirror,
+        'trauma_chamber_placard_stage0': placards[0],
+        'trauma_chamber_placard_stage1': placards[1],
+        'trauma_chamber_placard_stage2': placards[2],
+        'trauma_chamber_dial_stage0': dials[0],
+        'trauma_chamber_dial_stage1': dials[1],
+        'trauma_chamber_dial_stage2': dials[2],
+    }
+
+
+def trauma_chamber_model(stage: int) -> dict:
+    """Floor-standing psychological sweetening booth (`facing=north` front at `-Z`; `facing=south` faces `+Z`)."""
+    els: list[dict] = []
+
+    # Lower riveted iron plinth (y=0.0..1.8, NO down face at y=0) + stepped collar (y=1.85..2.3)
+    els.append(box(
+        [0.5, 0.0, 1.0], [15.5, 1.8, 15.0],
+        {**sides_uv('body', [0.0, 10.0, 16.0, 16.0]), 'up': face('body', [0.0, 0.0, 16.0, 16.0])},
+    ))
+    els.append(box(
+        [1.0, 1.85, 1.5], [15.0, 2.3, 14.5],
+        {f: face('body', [0.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
+    ))
+
+    # Main booth cabinet core (y=2.35..12.4, z=3.2..14.2)
+    els.append(box(
+        [1.4, 2.35, 3.2], [14.6, 12.4, 14.2],
+        {f: face('body', [0.0, 0.0, 16.0, 16.0]) for f in ALL_FACES},
+    ))
+
+    # Front silvered mirror pane at Yukkuri eye level (y=3.0..8.6, facing -Z)
+    els.append(box(
+        [3.2, 3.0, 2.5], [12.8, 8.6, 3.15],
+        {
+            'north': face('mirror', [0.0, 0.0, 16.0, 16.0]),
+            'south': face('body', [0.0, 0.0, 12.0, 12.0]),
+            'east': face('mirror', [0.0, 0.0, 2.0, 16.0]),
+            'west': face('mirror', [0.0, 0.0, 2.0, 16.0]),
+            'up': face('mirror', [0.0, 0.0, 16.0, 2.0]),
+            'down': face('mirror', [0.0, 14.0, 16.0, 16.0]),
+        },
+        shade=False,
+    ))
+
+    # Copper/brass bezel framing the mirror (y=2.35..9.25, z=1.9..3.15)
+    for bx0, by0, bx1, by1 in (
+        (2.4, 2.35, 13.6, 2.95),
+        (2.4, 8.65, 13.6, 9.25),
+        (2.4, 3.0, 3.15, 8.6),
+        (12.85, 3.0, 13.6, 8.6),
+    ):
+        els.append(box(
+            [bx0, by0, 1.9], [bx1, by1, 3.15],
+            {f: face('dial', [10.0, 0.0, 16.0, 10.0]) for f in ALL_FACES},
+        ))
+
+    # Upper front rotating wrong-name placard housing & display plate (y=9.35..12.1)
+    els.append(box(
+        [2.6, 9.35, 2.2], [13.4, 12.1, 3.15],
+        {f: face('body', [0.0, 0.0, 12.0, 6.0]) for f in ALL_FACES},
+    ))
+    els.append(box(
+        [3.1, 9.6, 1.9], [12.9, 11.85, 2.15],
+        {f: face('placard', [0.0, 0.0, 16.0, 16.0]) for f in ALL_FACES},
+        shade=(stage == 0),
+    ))
+
+    # Booth roof cornice (y=12.45..13.4)
+    els.append(box(
+        [1.0, 12.45, 2.2], [15.0, 13.4, 14.4],
+        {f: face('body', [0.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
+    ))
+
+    # Twin top brass gramophone horns angled toward the front (-Z) track (y=13.45..16.0)
+    for ox in (0.0, 7.0):
+        els.append(box(
+            [3.6 + ox, 13.45, 8.6], [5.4 + ox, 14.8, 12.2],
+            {f: face('dial', [10.0, 0.0, 16.0, 10.0]) for f in ALL_FACES},
+        ))
+        els.append(box(
+            [3.1 + ox, 13.6, 4.6], [5.9 + ox, 15.3, 8.55],
+            {f: face('dial', [10.0, 0.0, 16.0, 10.0]) for f in ALL_FACES},
+        ))
+        els.append(box(
+            [2.8 + ox, 13.85, 1.6], [6.2 + ox, 15.6, 4.55],
+            {
+                'north': face('dial', [0.0, 10.0, 8.0, 16.0]),
+                **{f: face('dial', [10.0, 0.0, 16.0, 10.0]) for f in ('south', 'east', 'west', 'up', 'down')},
+            },
+        ))
+        for rx0, ry0, rx1, ry1 in (
+            (2.2 + ox, 15.65, 6.8 + ox, 16.0),
+            (2.2 + ox, 13.45, 6.8 + ox, 13.8),
+            (2.2 + ox, 13.85, 2.75 + ox, 15.6),
+            (6.25 + ox, 13.85, 6.8 + ox, 15.6),
+        ):
+            els.append(box(
+                [rx0, ry0, 1.0], [rx1, ry1, 2.2],
+                {f: face('dial', [10.0, 0.0, 16.0, 10.0]) for f in ALL_FACES},
+            ))
+
+    # Center top stage indicator beacon between the two horns (y=13.45..14.8)
+    els.append(box(
+        [7.1, 13.45, 2.6], [8.9, 14.8, 4.4],
+        {f: face('dial', [8.0, 10.0, 16.0, 16.0]) for f in ALL_FACES},
+        shade=(stage == 0),
+    ))
+
+    # Left & right side 3-zone sweetness/stress dial housings + copper conduit pipes
+    for dx0, dx1, cx0, cx1, df in (
+        (0.7, 1.35, 0.85, 1.35, 'west'),
+        (14.65, 15.3, 14.65, 15.15, 'east'),
+    ):
+        els.append(box(
+            [dx0, 5.0, 6.2], [dx1, 9.4, 10.6],
+            {
+                df: face('dial', [0.0, 0.0, 10.0, 10.0]),
+                **{f: face('dial', [10.0, 0.0, 16.0, 10.0]) for f in ALL_FACES if f != df},
+            },
+        ))
+        els.append(box(
+            [cx0, 9.45, 7.9], [cx1, 12.4, 8.9],
+            {f: face('dial', [10.0, 0.0, 16.0, 10.0]) for f in ALL_FACES},
+        ))
+
+    return {
+        'parent': 'minecraft:block/block',
+        'render_type': 'minecraft:cutout',
+        'textures': {
+            'particle': 'mcyukkuri:block/trauma_chamber_body',
+            'body': 'mcyukkuri:block/trauma_chamber_body',
+            'mirror': 'mcyukkuri:block/trauma_chamber_mirror',
+            'placard': f'mcyukkuri:block/trauma_chamber_placard_stage{stage}',
+            'dial': f'mcyukkuri:block/trauma_chamber_dial_stage{stage}',
+        },
+        'elements': els,
+    }
+
+
+# ====================================================================================================
 # Export, Manifest & Validation
 # ====================================================================================================
 
@@ -1347,7 +2094,7 @@ def _encode_png(im: Image.Image) -> bytes:
 
 
 def collect_outputs() -> dict[Path, bytes]:
-    """Build deterministic byte payloads for all snapshot and runtime outputs of the 3 kept machines."""
+    """Build deterministic byte payloads for all snapshot and runtime outputs of the 6 machines."""
     files: dict[Path, bytes] = {}
 
     # 1. Textures + .mcmeta (snapshot + runtime, preserving equivalent PNG encodings)
@@ -1355,6 +2102,9 @@ def collect_outputs() -> dict[Path, bytes]:
         **brood_restraint_textures(),
         **chiller_textures(),
         **press_vat_textures(),
+        **dry_brush_cleaner_textures(),
+        **auto_shaver_textures(),
+        **trauma_chamber_textures(),
     }
     for name, im in textures.items():
         raw_png = _encode_png(im)
@@ -1412,7 +2162,39 @@ def collect_outputs() -> dict[Path, bytes]:
         {'parent': 'mcyukkuri:block/press_vat_item'}
     )
 
-    # 5. Empty survival loot tables (plant-only non-harvestable blocks)
+    # 5. dry_brush_cleaner & auto_shaver models, blockstates, item models
+    for block_id, model_fn in (
+        ('dry_brush_cleaner', dry_brush_cleaner_model),
+        ('auto_shaver', auto_shaver_model),
+    ):
+        variants = {}
+        for active in (False, True):
+            model_name = block_id + ('_active' if active else '')
+            files[RUNTIME_ASSETS / 'models/block' / f'{model_name}.json'] = _encode_json(model_fn(active))
+            for facing, angle in HEADINGS:
+                key = f'active={str(active).lower()},facing={facing}'
+                variants[key] = {'model': f'mcyukkuri:block/{model_name}', 'y': angle}
+        files[RUNTIME_ASSETS / 'blockstates' / f'{block_id}.json'] = _encode_json({'variants': variants})
+        files[RUNTIME_ASSETS / 'models/item' / f'{block_id}.json'] = _encode_json(
+            {'parent': f'mcyukkuri:block/{block_id}'}
+        )
+
+    # 6. trauma_chamber models, blockstate, item model
+    trauma_variants = {}
+    for stage in (0, 1, 2):
+        model_name = f'trauma_chamber_stage{stage}'
+        files[RUNTIME_ASSETS / 'models/block' / f'{model_name}.json'] = _encode_json(
+            trauma_chamber_model(stage)
+        )
+        for facing, angle in HEADINGS:
+            key = f'facing={facing},stage={stage}'
+            trauma_variants[key] = {'model': f'mcyukkuri:block/{model_name}', 'y': angle}
+    files[RUNTIME_ASSETS / 'blockstates/trauma_chamber.json'] = _encode_json({'variants': trauma_variants})
+    files[RUNTIME_ASSETS / 'models/item/trauma_chamber.json'] = _encode_json(
+        {'parent': 'mcyukkuri:block/trauma_chamber_stage0'}
+    )
+
+    # 7. Empty survival loot tables (plant-only non-harvestable blocks)
     empty_loot = _encode_json({'type': 'minecraft:block', 'pools': []})
     for block_id in BLOCK_IDS:
         files[RUNTIME_DATA / f'loot_table/blocks/{block_id}.json'] = empty_loot
@@ -1438,7 +2220,7 @@ def build_manifest(asset_files: dict[Path, bytes], previous: dict | None = None)
 
 
 def check_meshes() -> list[str]:
-    """Validate all 17 factory-machine block models (including `press_vat_item`) against mesh & UV rules."""
+    """Validate all 24 factory-machine block models (including `press_vat_item`) and item parents."""
     issues: list[str] = []
     eps = 1e-4
 
@@ -1451,6 +2233,7 @@ def check_meshes() -> list[str]:
         elements = data.get('elements', [])
         textures = data.get('textures', {})
         face_records = []
+        is_vat_world = path.stem.startswith('press_vat_') and path.stem != 'press_vat_item'
 
         if 'particle' not in textures:
             issues.append(f'{path.name}: missing particle texture')
@@ -1460,10 +2243,10 @@ def check_meshes() -> list[str]:
             b = el['to']
             is_flat_mist = any(abs(b[k] - a[k]) < eps for k in range(3))
 
-            if path.stem == 'press_vat_item':
-                for axis, label in enumerate(('x', 'y', 'z')):
-                    if a[axis] < 0.0 - eps or b[axis] > 16.0 + eps or a[axis] > b[axis] + eps:
-                        issues.append(f'{path.name} #{idx}: {label} out of [0,16]: {a[axis]}..{b[axis]}')
+            for axis, label in enumerate(('x', 'y', 'z')):
+                hi_bound = 24.0 if (is_vat_world and axis == 1) else 16.0
+                if a[axis] < 0.0 - eps or b[axis] > hi_bound + eps or a[axis] > b[axis] + eps:
+                    issues.append(f'{path.name} #{idx}: {label} out of [0,{hi_bound:g}]: {a[axis]}..{b[axis]}')
 
             # Rule 1: Zero y=0 down faces
             if abs(a[1]) < eps and 'down' in el['faces']:
@@ -1513,6 +2296,20 @@ def check_meshes() -> list[str]:
         for (i1, e1), (i2, e2) in combinations(enumerate(elements), 2):
             if all(max(e1['from'][k], e2['from'][k]) < min(e1['to'][k], e2['to'][k]) - eps for k in range(3)):
                 issues.append(f'{path.name} #{i1} vs #{i2}: intersecting element volumes')
+
+    for block_id in BLOCK_IDS:
+        item_path = RUNTIME_ASSETS / 'models/item' / f'{block_id}.json'
+        if not item_path.is_file():
+            issues.append(f'Missing item model: {item_path.relative_to(ROOT).as_posix()}')
+            continue
+        item_data = json.loads(item_path.read_text(encoding='utf-8'))
+        parent = item_data.get('parent', '')
+        if not parent.startswith('mcyukkuri:block/'):
+            issues.append(f'{item_path.name}: unexpected parent {parent!r}')
+        else:
+            parent_stem = parent.split('/', 1)[1]
+            if parent_stem not in EXPECTED_BLOCK_MODELS:
+                issues.append(f'{item_path.name}: parent {parent!r} not in EXPECTED_BLOCK_MODELS')
 
     if issues:
         raise AssertionError('\n'.join(issues))
@@ -1619,7 +2416,7 @@ def check() -> tuple[int, int]:
             if not _matches_recorded_digest(ROOT / rel, digest):
                 errors.append(f'Output fingerprint mismatch: {rel}')
 
-    # 4. Run mesh validation on all 17 block models (including press_vat_item)
+    # 4. Run mesh validation on all 24 block models (including press_vat_item) and item models
     try:
         check_meshes()
     except AssertionError as exc:

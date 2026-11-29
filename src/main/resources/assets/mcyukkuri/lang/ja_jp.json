@@ -17265,5 +17265,8 @@
   "item.mcyukkuri.manju.tier.ordinary": "並",
   "item.mcyukkuri.manju.tier.sweetened": "甘口",
   "item.mcyukkuri.manju.tier.rich": "濃甘",
-  "item.mcyukkuri.manju.tier.supreme": "極甘"
+  "item.mcyukkuri.manju.tier.supreme": "極甘",
+  "block.mcyukkuri.dry_brush_cleaner": "乾式ロール清掃機",
+  "block.mcyukkuri.auto_shaver": "自動リング剃毛機",
+  "block.mcyukkuri.trauma_chamber": "鏡音糖度調整ブース"
 }

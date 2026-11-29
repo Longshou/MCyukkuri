@@ -17267,5 +17267,8 @@
   "item.mcyukkuri.manju.tier.ordinary": "Plain",
   "item.mcyukkuri.manju.tier.sweetened": "Sweetened",
   "item.mcyukkuri.manju.tier.rich": "Rich Sweet",
-  "item.mcyukkuri.manju.tier.supreme": "Supreme Sweet"
+  "item.mcyukkuri.manju.tier.supreme": "Supreme Sweet",
+  "block.mcyukkuri.dry_brush_cleaner": "Dry Brush Cleaner",
+  "block.mcyukkuri.auto_shaver": "Auto Ring Shaver",
+  "block.mcyukkuri.trauma_chamber": "Mirror & Horn Sweetening Booth"
 }

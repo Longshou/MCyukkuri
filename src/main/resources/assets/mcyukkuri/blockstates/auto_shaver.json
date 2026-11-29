@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "mcyukkuri:block/auto_shaver",
+      "y": 0
+    },
+    "active=false,facing=east": {
+      "model": "mcyukkuri:block/auto_shaver",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "mcyukkuri:block/auto_shaver",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "mcyukkuri:block/auto_shaver",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "mcyukkuri:block/auto_shaver_active",
+      "y": 0
+    },
+    "active=true,facing=east": {
+      "model": "mcyukkuri:block/auto_shaver_active",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "mcyukkuri:block/auto_shaver_active",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "mcyukkuri:block/auto_shaver_active",
+      "y": 270
+    }
+  }
+}

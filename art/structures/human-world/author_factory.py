@@ -1,21 +1,20 @@
 """Showa-era Red-Brick Industrial Yukkuri Processing Plant (`factory_plant`, 60 x 19 x 42).
 
-Promotes Style Study B (Red-Brick & Timber Industrial Hall) with a process-first
-zero-backtrack counter-clockwise layout exported to
-`src/main/resources/data/mcyukkuri/structure/factory_plant.nbt`.
+Promotes Style Study B (Red-Brick & Timber Industrial Hall) with an automated
+counter-clockwise layout exported to `src/main/resources/data/mcyukkuri/structure/factory_plant.nbt`.
 
 Coordinate convention (60 x 19 x 42, x east, y up, z south):
 - North loading forecourt & double cart gates: z = 0..5 (ENTRANCE_X = 9, doors at x = 9..10)
 - Main red-brick & dark-timber hall: x = 2..57 (interior 3..56), z = 6..39 (interior 7..38)
-- NO exterior adoption yard or west exterior door (solid outer brick wall at x = 2, z = 24..39)
 - Foundation y = 0..2, Floor y = 3, Walking surface y = 4, Main eaves y = 10, Monitor ridge y = 17
-- Zone A (North reception & quarantine): x = 3..14, z = 7..22
-- Zone B (North reproduction line, flows EAST -> WEST): x = 15..56, z = 7..16
-- Central Operating Hall (6-block corridor + sightlines): x = 15..56, z = 18..23
-- Zone C (SW indoor nursery buffer): x = 3..14, z = 24..38
-- Zone D (South-Left manju line, 2A->2B->2C->2E, Reimu & Marisa ONLY): x = 16..31, z = 24..38
+- Zone A (North reception, quarantine, and species-based routing): x = 3..14, z = 7..22
+  * Non-Reimu / non-Marisa species board the direct press rail straight to Zone F.
+- Zone B (North reproduction line, Reimu & Marisa only, EAST -> WEST): x = 15..56, z = 7..16
+- Central Operating Hall (worker maintenance aisle + sightlines + perimeter press rails): x = 15..56, z = 18..23
+- Zone C (SW indoor nursery buffer with walk-in double fence gate): x = 3..14, z = 24..38
+- Zone D (South-Left automated manju line, 2A dry_brush_cleaner -> 2B auto_shaver -> 2C trauma_chamber -> 2E stasis_chiller, Reimu & Marisa): x = 16..31, z = 24..38
 - Zone F (South-Center single-hopper elevated pressing bay): x = 33..46, z = 24..38
-- Zone E (South-Right adult sorting buffer pen): x = 48..56, z = 24..38
+- Zone E (South-Right Reimu & Marisa adult sorting pen): x = 48..56, z = 24..38
 """
 from collections import deque
 import json
@@ -389,7 +388,8 @@ def build_interior_partitions(b, active_demo=False):
             b.block(14, y, z, brick_at(14, y, z))
     B((14, 4, 9), (14, 5, 10), 'air', over=True)
     B((14, 5, 12), (14, 7, 15), 'glass', over=True)
-    B((14, 8, 18), (14, 9, 22), f'{WOOD}_log', {'axis': 'z'})
+    B((14, 8, 18), (14, 8, 21), f'{WOOD}_log', {'axis': 'z'})
+    B((14, 9, 18), (14, 9, 22), f'{WOOD}_log', {'axis': 'z'})  # Keep (14,8,22) clear above elevated A->F rail
 
     # 2. Zone A / Zone C partition (z = 23, x = 3..14)
     for x in range(3, 15):
@@ -408,13 +408,15 @@ def build_interior_partitions(b, active_demo=False):
     for x in (16, 22, 23, 46, 47, 54, 55):
         B((x, 5, 17), (x, 7, 17), 'iron_bars', dict(PANE), over=True)
     B((18, 4, 17), (19, 5, 17), 'air', over=True)
+    b.block(20, 6, 17, brick_at(20, 6, 17), over=True)
+    B((20, 7, 17), (20, 8, 17), 'air', over=True)  # Elevated 1C->F press rail portal at y=7
     B((50, 4, 17), (51, 5, 17), 'air', over=True)
 
     # 4. Central Operating Hall south wall facing Zones D/F/E (z = 23, x = 15..56)
     for x in range(15, 57):
         if x in (15, 32, 47):
             for y in range(4, 10):
-                b.block(x, y, 23, 'stone_bricks' if y == 4 else brick_at(x, y, 23))
+                b.block(x, y, 23, 'stone_bricks' if y == 4 else brick_at(x, y, z=23))
             continue
         b.block(x, 4, 23, 'bricks')
         B((x, 5, 23), (x, 7, 23), 'glass')
@@ -422,8 +424,11 @@ def build_interior_partitions(b, active_demo=False):
         b.block(x, 9, 23, f'{WOOD}_log', {'axis': 'x'})
     for dx in (20, 34, 50):
         B((dx, 4, 23), (dx + 1, 5, 23), 'air', over=True)
+    # Dedicated elevated press rail portals at y=7 (x=37 A->F, x=38 1C->F); lower wall (y=4..6) stays solid
+    B((37, 6, 23), (38, 6, 23), 'bricks', over=True)
+    B((37, 7, 23), (38, 8, 23), 'air', over=True)
 
-    # 5. Zone C / Zone D solid brick-and-oak acoustic partition (x = 15, z = 24..38, NO glass!)
+    # 5. Zone C / Zone D solid brick-and-oak acoustic partition (x = 15, z = 24..38)
     for z in range(24, 39):
         b.block(15, 4, z, 'deepslate_bricks')
         for y in range(5, 10):
@@ -432,23 +437,25 @@ def build_interior_partitions(b, active_demo=False):
     b.block(15, 4, 29, 'oak_fence_gate', gate_props('east', 'false'), over=True)
     b.block(15, 5, 29, 'air', over=True)
 
-    # 6. Zone D / Zone F shared wall (x = 32, z = 24..38) with raised shutter_window at y=5, z=29..31
+    # 6. Zone D / Zone F shared wall (x = 32, z = 24..38) with shutter window (y=5, z=30..32), 2-high rail portal (32,4..5,29), & D<->F south door (32,4..5,36..37)
     for z in range(24, 39):
         b.block(32, 4, z, 'bricks')
         for y in range(5, 10):
             b.block(32, y, z, brick_at(32, y, z))
-    for z in (29, 30, 31):
+    for z in (30, 31, 32):
         shutter_window(b, 32, 5, z, 'west', TRIM_WOOD, open_shutter=active_demo)
     b.block(32, 4, 28, 'oak_fence_gate', gate_props('east', 'false'), over=True)
     b.block(32, 5, 28, 'air', over=True)
+    B((32, 4, 29), (32, 5, 29), 'air', over=True)  # 2-high continuous z=29 reject rail portal
+    B((32, 4, 36), (32, 5, 37), 'air', over=True)  # Worker/line D<->F pit-access doorway
 
     # 7. Zone F / Zone E permanent single-layer clear glass wall (x = 47, z = 24..38, y=4..7)
     glass_wall(b, 47, 24, 47, 38, y0=4, y1=7)
     for z in range(24, 39):
         b.block(47, 8, z, brick_at(47, 8, z))
         b.block(47, 9, z, f'{WOOD}_log', {'axis': 'z'})
-    b.block(47, 4, 29, 'oak_fence_gate', gate_props('west', 'false'), over=True)
-    b.block(47, 5, 29, 'air', over=True)
+    b.block(47, 4, 29, 'stone_bricks', over=True)  # Solid pier supporting (47,5,29) elevated rail bridge
+    B((47, 5, 29), (47, 7, 29), 'air', over=True)
 
 
 def build_trusses_and_roof(b):
@@ -561,12 +568,13 @@ def furnish_zones(b, active_demo=False):
     door_pair(b, 18, 17, 'south', kind='waxed_copper', y=WALK_Y) # Zone B 1C <-> Central Hall
     door_pair(b, 50, 17, 'south', kind='waxed_copper', y=WALK_Y) # Zone B 1A <-> Central Hall
     door_pair(b, 20, 23, 'north', kind='waxed_copper', y=WALK_Y) # Central Hall <-> Zone D
+    door_pair(b, 32, 36, 'west', kind='waxed_copper', y=WALK_Y)  # Zone D <-> Zone F Pit Access
     door_pair(b, 34, 23, 'north', kind='waxed_copper', y=WALK_Y) # Central Hall <-> Zone F
     door_pair(b, 50, 23, 'north', kind='waxed_copper', y=WALK_Y) # Central Hall <-> Zone E
 
-    # ---- Forecourt Signs & Crates (all solid-backed, plain Chinese <= 15 chars/line) ----
-    wall_sign(b, 9, 7, 1, 'south', ['红砖油库里加工厂', 'A区接待检疫', '标准流水线作业', ''])
-    wall_sign(b, 7, 6, 2, 'north', ['正门入厂检疫', '访客请走大门', '工头台领活分流', ''])
+    # ---- Forecourt Signs & Crates (all solid-backed, positive-only plain Chinese <= 15 chars/line) ----
+    wall_sign(b, 9, 7, 1, 'south', ['红砖油库里加工厂', 'A区按种自动分流', '全线轨道自动流转', ''])
+    wall_sign(b, 7, 6, 2, 'north', ['正门入厂参观', '访客自由走大门', '走廊贯通全厂线', ''])
     for x, z, facing in ((3, 2, 'east'), (4, 2, 'east'), (15, 2, 'west'), (16, 2, 'west')):
         b.block(x, WALK_Y, z, 'mcyukkuri:produce_crate', {'facing': facing, 'wood': TRIM_WOOD},
                 {'id': string('mcyukkuri:produce_crate')})
@@ -575,13 +583,13 @@ def furnish_zones(b, active_demo=False):
     b.block(17, WALK_Y, 2, 'hay_block', {'axis': 'y'})
     b.block(18, WALK_Y, 2, 'hay_block', {'axis': 'y'})
 
-    # ---- Zone A: North Reception & Quarantine (x=3..14, z=7..22) ----
+    # ---- Zone A: North Reception, Quarantine & Species Auto-Split (x=3..14, z=7..22) ----
     for z in range(10, 14):
         b.block(5, WALK_Y, z, 'oak_planks')
         slab(b, 5, WALK_Y + 1, z, 'oak')
     bench(b, [(3, 10), (3, 11), (3, 12)], 'z', wood='oak', y=WALK_Y)
-    wall_sign(b, 3, 6, 11, 'east', ['工头接待处', '对话领活领养', '外勤来料先检疫', ''])
-    wall_sign(b, 3, 6, 13, 'east', ['厂区流程说明', '先擦干剃毛控甜', '再进冷柜定型', '馒头原料禁防药'])
+    wall_sign(b, 3, 6, 11, 'east', ['工头维护站', '定期轮换老亲油', '灵魔育幼余直榨', ''])
+    wall_sign(b, 3, 6, 13, 'east', ['自动产线工艺', '滚刷除尘环剃毛', '镜音控甜冷雾锁', ''])
     chest(b, 4, 7, 'south', y=WALK_Y)
     for x, z in ((11, 7), (12, 7), (13, 7), (13, 8)):
         b.block(x, WALK_Y, z, 'mcyukkuri:produce_crate', {'facing': 'south', 'wood': 'oak'},
@@ -590,7 +598,36 @@ def furnish_zones(b, active_demo=False):
     barrel(b, 10, WALK_Y, 8, 'up')
     chest(b, 12, 8, 'south', y=WALK_Y)
 
-    # ---- Zone B: North Reproduction Line (x=15..56, z=7..16, EAST -> WEST) ----
+    # Zone A Direct Press Rail (all non-Reimu / non-Marisa species, all ages -> elevated y=7 trestle over hall -> Zone F press_vat nw)
+    b.block(9, WALK_Y, 22, 'stone_bricks')
+    wall_sign(b, 9, WALK_Y, 21, 'north', ['非灵魔上车口', '自动送往F压榨槽', '其他种全入榨线', ''])
+    rail_block(b, 10, 22, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    lever_block(b, 10, WALK_Y, 21, facing='north', face='floor', powered=active_demo)
+    rail_block(b, 11, 22, 'ascending_east', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    b.block(12, WALK_Y, 22, 'stone_bricks')
+    rail_block(b, 12, 22, 'ascending_east', y=WALK_Y + 1, kind='rail')
+    b.block(13, WALK_Y, 22, 'deepslate_bricks')
+    b.block(13, WALK_Y + 1, 22, 'deepslate_bricks')
+    rail_block(b, 13, 22, 'ascending_east', y=WALK_Y + 2, kind='powered_rail', powered=active_demo)
+    for x in range(14, 37):
+        b.block(x, WALK_Y + 2, 22, 'spruce_planks')  # Overhead rail beam at y=6, clear y=4..5 walkway underneath
+        kind = 'powered_rail' if x in (16, 24, 32) else 'rail'
+        rail_block(b, x, 22, 'east_west', y=WALK_Y + 3, kind=kind, powered=active_demo if kind == 'powered_rail' else None)
+    b.block(37, WALK_Y + 2, 22, 'spruce_planks')
+    rail_block(b, 37, 22, 'south_west', y=WALK_Y + 3, kind='rail')
+    rail_block(b, 37, 23, 'north_south', y=WALK_Y + 3, kind='rail')
+    b.block(37, WALK_Y + 2, 24, 'spruce_planks')  # Overhead y=6 bridge beam: leaves (37,4..5,24) open walkway!
+    rail_block(b, 37, 24, 'north_south', y=WALK_Y + 3, kind='rail')
+    b.block(37, WALK_Y + 1, 25, 'deepslate_bricks')
+    rail_block(b, 37, 25, 'ascending_north', y=WALK_Y + 2, kind='powered_rail', powered=active_demo)
+    b.block(37, WALK_Y, 26, 'deepslate_bricks')
+    rail_block(b, 37, 26, 'ascending_north', y=WALK_Y + 1, kind='powered_rail', powered=active_demo)
+    b.block(37, WALK_Y, 27, 'deepslate_bricks')
+    b.block(37, WALK_Y, 28, 'deepslate_bricks')
+    rail_block(b, 37, 27, 'north_south', y=WALK_Y + 1, kind='powered_rail', powered=active_demo)
+    rail_block(b, 37, 28, 'north_south', y=WALK_Y + 1, kind='activator_rail', powered=active_demo)
+
+    # ---- Zone B: North Reproduction Line (Reimu & Marisa ONLY, x=15..56, z=7..16, EAST -> WEST) ----
     # 1A Preprocessing (East, x=49..56)
     for x in range(50, 55):
         b.block(x, WALK_Y, 9, 'oak_planks')
@@ -600,7 +637,7 @@ def furnish_zones(b, active_demo=False):
     b.block(54, WALK_Y, 7, 'water_cauldron', {'level': '3'})
     barrel(b, 55, WALK_Y, 7, 'up')
     barrel(b, 55, WALK_Y, 8, 'up')
-    wall_sign(b, 52, 6, 7, 'south', ['1A 预处理工位', '去饰留茎生', '喂药配橙汁吊命', ''])
+    wall_sign(b, 52, 6, 7, 'south', ['1A 灵魔产前准备', '留额茎生服防药', '头顶插橙汁药液袋', ''])
     b.block(52, WALK_Y, 11, 'mcyukkuri:restraint_frame', {'occupied': occ})
 
     # 1B Maternity Row (x=28..45): 4x brood_restraint at x=30, 34, 38, 42, z=11
@@ -609,9 +646,9 @@ def furnish_zones(b, active_demo=False):
     for bx in (30, 34, 38, 42):
         b.block(bx, WALK_Y, 11, 'mcyukkuri:brood_restraint', {'facing': 'south', 'occupied': occ}, over=True)
         barrel(b, bx, WALK_Y, 8, 'up')
-        wall_sign(b, bx, 5, 7, 'south', ['固定产台', '纯茎生留底', '橙汁吊命连续产', ''])
+        wall_sign(b, bx, 5, 7, 'south', ['固定产台(灵魔)', '纯额茎生连续产子', '工人定时维护轮换', ''])
 
-    # Continuous EAST -> WEST vanilla rail at z=12 (x=44 -> x=20) + south reject spur at x=20
+    # Continuous EAST -> WEST vanilla rail at z=12 (x=44 -> x=20)
     for x in (44, 43, 38, 37, 36, 32, 31, 30, 29, 28):
         rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
     for lx in (29, 31, 37, 43):
@@ -620,22 +657,51 @@ def furnish_zones(b, active_demo=False):
         rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='rail')
     rail_block(b, 24, 12, 'east_west', y=WALK_Y, kind='detector_rail', powered=False)
     for x in (23, 22, 21):
-        rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='powered_rail', powered=False)
-    lever_block(b, 22, WALK_Y, 11, facing='south', face='floor', powered=False)
+        rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    lever_block(b, 22, WALK_Y, 11, facing='south', face='floor', powered=active_demo)
 
-    # 1C West Sorting (x=16..20): curve at (20,4,12) south down z=13..15 to oak_fence_gate (20,4,16)
+    # 1C West Sorting & Elevated Reject Bridge (20,4,12 -> z=18 y=7 trestle -> x=38 -> press_vat ne)
     rail_block(b, 20, 12, 'south_east', y=WALK_Y, kind='rail')
-    lever_block(b, 20, WALK_Y, 11, facing='south', face='floor', powered=False)
-    for z in range(13, 16):
-        rail_block(b, 20, z, 'north_south', y=WALK_Y, kind='rail')
-    b.block(20, WALK_Y, 16, 'oak_fence_gate', gate_props('south', 'false'), over=True)
+    lever_block(b, 20, WALK_Y, 11, facing='south', face='floor', powered=active_demo)
+    rail_block(b, 20, 13, 'ascending_south', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    b.block(20, WALK_Y, 14, 'stone_bricks')
+    rail_block(b, 20, 14, 'ascending_south', y=WALK_Y + 1, kind='rail')
+    b.block(20, WALK_Y, 15, 'deepslate_bricks')
+    b.block(20, WALK_Y + 1, 15, 'deepslate_bricks')
+    rail_block(b, 20, 15, 'ascending_south', y=WALK_Y + 2, kind='powered_rail', powered=active_demo)
+    b.block(20, WALK_Y + 2, 16, 'spruce_planks')
+    rail_block(b, 20, 16, 'north_south', y=WALK_Y + 3, kind='powered_rail', powered=active_demo)
+    rail_block(b, 20, 17, 'north_south', y=WALK_Y + 3, kind='rail')
+    b.block(20, WALK_Y + 2, 18, 'spruce_planks')
+    rail_block(b, 20, 18, 'north_east', y=WALK_Y + 3, kind='rail')
+    for x in range(21, 38):
+        b.block(x, WALK_Y + 2, 18, 'spruce_planks')  # Overhead y=6 support beam, clear y=4..5 below
+        kind = 'powered_rail' if x in (22, 30, 36) else 'rail'
+        rail_block(b, x, 18, 'east_west', y=WALK_Y + 3, kind=kind, powered=active_demo if kind == 'powered_rail' else None)
+    b.block(38, WALK_Y + 2, 18, 'spruce_planks')
+    rail_block(b, 38, 18, 'south_west', y=WALK_Y + 3, kind='rail')
+    for z in range(19, 23):
+        b.block(38, WALK_Y + 2, z, 'spruce_planks')  # Overhead hall bridge y=6, open y=4..5 below
+        kind = 'powered_rail' if z == 21 else 'rail'
+        rail_block(b, 38, z, 'north_south', y=WALK_Y + 3, kind=kind, powered=active_demo if kind == 'powered_rail' else None)
+    rail_block(b, 38, 23, 'north_south', y=WALK_Y + 3, kind='rail')
+    b.block(38, WALK_Y + 2, 24, 'spruce_planks')  # Overhead y=6 bridge beam: leaves (38,4..5,24) open walkway!
+    rail_block(b, 38, 24, 'north_south', y=WALK_Y + 3, kind='rail')
+    b.block(38, WALK_Y + 1, 25, 'deepslate_bricks')
+    rail_block(b, 38, 25, 'ascending_north', y=WALK_Y + 2, kind='powered_rail', powered=active_demo)
+    b.block(38, WALK_Y, 26, 'deepslate_bricks')
+    rail_block(b, 38, 26, 'ascending_north', y=WALK_Y + 1, kind='powered_rail', powered=active_demo)
+    b.block(38, WALK_Y, 27, 'deepslate_bricks')
+    b.block(38, WALK_Y, 28, 'deepslate_bricks')
+    rail_block(b, 38, 27, 'north_south', y=WALK_Y + 1, kind='powered_rail', powered=active_demo)
+    rail_block(b, 38, 28, 'north_south', y=WALK_Y + 1, kind='activator_rail', powered=active_demo)
 
     for z in (11, 12):
         b.block(16, WALK_Y, z, 'oak_planks')
         b.block(17, WALK_Y, z, 'oak_planks')
     b.block(17, WALK_Y, 9, f'stripped_{TRIM_WOOD}_log', {'axis': 'y'})
     b.block(17, WALK_Y + 1, 9, f'stripped_{TRIM_WOOD}_log', {'axis': 'y'})
-    wall_sign(b, 17, WALK_Y + 1, 10, 'south', ['1C 初筛分选台', '好子油送去C区', '次品老油进F压榨', ''])
+    wall_sign(b, 17, WALK_Y + 1, 10, 'south', ['1C 自动分选台', '健康灵魔进C育幼', '淘汰老油直入F榨', ''])
     for cx in (16, 17, 18):
         chest(b, cx, 7, 'south', y=WALK_Y)
     barrel(b, 19, WALK_Y, 7, 'up')
@@ -656,59 +722,68 @@ def furnish_zones(b, active_demo=False):
     barrel(b, 4, WALK_Y, 37, 'up')
     b.block(13, WALK_Y, 37, 'hay_block', {'axis': 'y'})
     bench(b, [(4, 25), (5, 25)], 'x', wood='oak', y=WALK_Y)
-    wall_sign(b, 14, 6, 25, 'west', ['C区 育幼缓冲栏', '开门挑幼油领养', '东门去馒头线', ''])
-    wall_sign(b, 14, 6, 29, 'west', ['上线送油闸口', '只放灵梦和魔理沙', '推开闸门上轨道', ''])
+    wall_sign(b, 14, 6, 25, 'west', ['C区 室内育幼栏', '灵魔宝宝安心预甜', '开门抱走东出上轨', ''])
+    wall_sign(b, 14, 6, 29, 'west', ['上线发车闸口', '灵梦魔理沙小大油', '自动推上D线轨道', ''])
     place_carpet(b, 5, 29, 12, 31, 'light_blue', y=WALK_Y)
     place_carpet(b, 7, 33, 13, 36, 'yellow', y=WALK_Y)
 
-    # ---- Zone D: Manju Line (x=16..31, z=24..38, Reimu & Marisa ONLY) ----
-    # Straight eastbound rail along z=29 (x=17..28, y=4) -> open pad (29,4,29)
+    # ---- Zone D: Fully Automated Manju Line (x=16..31, z=24..38, Reimu & Marisa) ----
+    # Continuous automated rail along z=29 from FeedGate (x=16..29, y=4):
+    rail_block(b, 16, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
     rail_block(b, 17, 29, 'east_west', y=WALK_Y, kind='rail')
-    rail_block(b, 18, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=False)  # 2A Dry Wipe brake
+    rail_block(b, 18, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)  # Under 2A dry_brush_cleaner
     rail_block(b, 19, 29, 'east_west', y=WALK_Y, kind='rail')
     for x in (20, 21):
         rail_block(b, x, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
     rail_block(b, 22, 29, 'east_west', y=WALK_Y, kind='rail')
-    rail_block(b, 23, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=False)  # 2B Full Shave brake
+    rail_block(b, 23, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)  # Under 2B auto_shaver
     rail_block(b, 24, 29, 'east_west', y=WALK_Y, kind='rail')
-    for x in (25, 26, 27):
+    for x in (25, 26):
         rail_block(b, x, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    rail_block(b, 28, 29, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 27, 29, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 28, 29, 'east_west', y=WALK_Y, kind='detector_rail', powered=False)  # Approach detector before 2C
+    rail_block(b, 29, 29, 'south_west', y=WALK_Y, kind='rail')  # 2C facing stop -> south to 2E (or east reject)
 
-    # 2A Dry Wipe: bench (17..19,4,28), wash_cloth chest (17,4,27), rinse water_cauldron behind bench (19,4,27)
+    # 2A Overhead Automated Dry Brush Cleaner (18,5,29) over z=29 rail, framed by slim iron_bars stanchions
     b.block(17, WALK_Y, 28, 'oak_planks')
-    b.block(18, WALK_Y, 28, 'stone_bricks')
-    lever_block(b, 18, WALK_Y + 1, 28, facing='south', face='floor', powered=False)
-    b.block(19, WALK_Y, 28, 'oak_planks')
-    chest(b, 17, 27, 'north', y=WALK_Y)
-    b.block(19, WALK_Y, 27, 'water_cauldron', {'level': '3'})
-    wall_sign(b, 16, 5, 28, 'east', ['2A 干布擦拭台', '干布擦净别沾水', '水槽只用来拧布', ''])
+    chest(b, 17, 27, 'north', y=WALK_Y)  # Spare brush heads & maintenance supplies
+    b.block(18, WALK_Y, 28, 'iron_bars', dict(PANE))
+    b.block(18, WALK_Y, 30, 'iron_bars', dict(PANE))
+    b.block(18, WALK_Y + 1, 29, 'mcyukkuri:dry_brush_cleaner', {'facing': 'east', 'active': occ}, over=True)
+    lever_block(b, 17, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
+    wall_sign(b, 16, 5, 28, 'east', ['2A 干式滚刷除尘', '轨道直穿软刷拂尘', '全程保持表皮干燥', ''])
 
-    # Booster lever for x=20..21
+    # Booster lever for x=20..21 & solid backing for 2B wall sign at (20,4,27)
     b.block(20, WALK_Y, 28, 'stone_bricks')
     lever_block(b, 20, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
+    wall_sign(b, 20, WALK_Y, 27, 'north', ['2B 自动环形剃毛', '剃净成圆润光头态', '直通镜音控甜工位', ''])
 
-    # 2B Full Shave: shearing bench & shears chest (23..24,4,28)
-    b.block(23, WALK_Y, 28, 'oak_planks')
-    lever_block(b, 23, WALK_Y + 1, 28, facing='south', face='floor', powered=False)
-    chest(b, 24, 28, 'north', y=WALK_Y)
-    wall_sign(b, 23, WALK_Y, 27, 'north', ['2B 全剃无毛位', '剪刀剃净成无毛', '留着恐吓更好控', ''])
+    # 2B Overhead Automated Ring Shaver (23,5,29) over z=29 rail, framed by slim iron_bars stanchions
+    b.block(23, WALK_Y, 28, 'iron_bars', dict(PANE))
+    b.block(23, WALK_Y, 30, 'iron_bars', dict(PANE))
+    b.block(23, WALK_Y + 1, 29, 'mcyukkuri:auto_shaver', {'facing': 'east', 'active': occ}, over=True)
+    chest(b, 24, 28, 'north', y=WALK_Y)  # Maintenance blades
 
-    # Booster lever for x=25..27
+    # Booster lever for x=25..26
     b.block(25, WALK_Y, 28, 'stone_bricks')
     lever_block(b, 25, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
 
-    # 2C Mental-Trauma Sweetening at (29,4,29): open non-rail pad (NO campfire/trapdoors!),
-    # intimidation table (28..29,4,28) + chest (27,4,28) + shutter lever (31,4,28)
+    # 2C Mirror & Horn Trauma Sweetening Booth (29,4,28 facing south toward 29,4,29) + D->F east reject branch
     chest(b, 27, 28, 'north', y=WALK_Y)
     b.block(28, WALK_Y, 28, 'oak_planks')
-    b.block(29, WALK_Y, 28, 'oak_planks')
+    trauma_stage = '1' if active_demo else '0'
+    b.block(29, WALK_Y, 28, 'mcyukkuri:trauma_chamber', {'facing': 'south', 'stage': trauma_stage}, over=True)
     lever_block(b, 31, WALK_Y, 28, facing='south', face='floor', powered=active_demo)
-    wall_sign(b, 31, 5, 27, 'west', ['2C 恐吓控甜台', '只吓不烤禁加药', '吓过头推去F区', ''])
-    wall_sign(b, 31, 6, 30, 'west', ['威慑观察窗', '拉杆开窗看压榨', '甜度够了送南线', ''])
+    wall_sign(b, 31, 5, 27, 'west', ['2C 镜音控甜台', '照镜喊错名加羞辱', '达标南下冷雾定型', ''])
+    wall_sign(b, 31, 6, 30, 'west', ['D<->F 威慑观察窗', '直视旁槽压榨现场', '崩溃废品东出压榨', ''])
 
-    # 2E Industrial Stasis Setting Chamber: (29,4,30..31) -> ascending_south (29,4,32)
-    # -> steel deck (29,5,33..34) -> stasis_chiller (29,5,35) -> hopper (29,4,35) -> barrels (27..28,4,35)
+    # Continuous east reject rail from 2C (30..33,4,29) beneath shutter window (32,5,29) into Zone F west ramp
+    rail_block(b, 30, 29, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 31, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    rail_block(b, 32, 29, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 33, 29, 'east_west', y=WALK_Y, kind='rail')
+
+    # 2E Industrial Stasis Chiller: (29,4,30..31) -> ascending_south (29,4,32) -> (29,5,35) -> hopper -> barrels
     for pz in (33, 34):
         b.block(29, WALK_Y, pz, 'stone_bricks')
     b.block(30, WALK_Y, 34, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
@@ -726,10 +801,10 @@ def furnish_zones(b, active_demo=False):
     b.block(29, WALK_Y, 35, 'hopper', {'enabled': 'true', 'facing': 'west'})
     barrel(b, 28, WALK_Y, 35, 'north')
     barrel(b, 27, WALK_Y, 35, 'north')
-    wall_sign(b, 31, 5, 35, 'west', ['2E 冷雾定型台', '不用冰块不堵车', '漏斗直落成品桶', ''])
+    wall_sign(b, 31, 5, 35, 'west', ['2E 工业冷雾台', '弹珠雾化锁住巅峰甜', '单漏斗直落成品桶', ''])
 
     # ---- Zone F: Single-Hopper Elevated Pressing Bay (x=33..46, z=24..38) ----
-    # West Reject Chute (z=29, open walkway at x=33): powered_rail (34,4,29) -> ascending_east (35,4,29) -> activator (36,5,29)
+    # West Reject Chute (from Zone D 2C via (32..33,4,29)): powered_rail (34,4,29) -> ascending_east (35,4,29) -> activator (36,5,29)
     rail_block(b, 34, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
     rail_block(b, 35, 29, 'ascending_east', y=WALK_Y, kind='powered_rail', powered=active_demo)
     b.block(35, WALK_Y, 28, 'stone_bricks')
@@ -737,12 +812,26 @@ def furnish_zones(b, active_demo=False):
     b.block(36, WALK_Y, 29, 'deepslate_bricks')
     rail_block(b, 36, 29, 'east_west', y=WALK_Y + 1, kind='activator_rail', powered=active_demo)
 
-    # East Intake Rail from Zone E (z=29): powered_rail (46..41,4,29) -> ascending_west (40,4,29) -> activator (39,5,29)
-    for x in range(41, 47):
-        rail_block(b, x, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    rail_block(b, 40, 29, 'ascending_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    b.block(41, WALK_Y, 28, 'stone_bricks')
-    lever_block(b, 41, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
+    # East Intake Rail from Zone E (49..39, z=29) with open 2-wide underpass beneath x=42..43, y=6..7 bridge!
+    rail_block(b, 49, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    lever_block(b, 49, WALK_Y, 30, facing='south', face='floor', powered=active_demo)
+    rail_block(b, 48, 29, 'ascending_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    rail_block(b, 47, 29, 'east_west', y=WALK_Y + 1, kind='powered_rail', powered=active_demo)
+    b.block(46, WALK_Y, 29, 'stone_bricks')
+    rail_block(b, 46, 29, 'ascending_west', y=WALK_Y + 1, kind='rail')
+    b.block(45, WALK_Y, 29, 'deepslate_bricks')
+    b.block(45, WALK_Y + 1, 29, 'deepslate_bricks')
+    rail_block(b, 45, 29, 'east_west', y=WALK_Y + 2, kind='powered_rail', powered=active_demo)
+    b.block(44, WALK_Y + 1, 29, 'spruce_planks')
+    rail_block(b, 44, 29, 'ascending_west', y=WALK_Y + 2, kind='rail')
+    b.block(43, WALK_Y + 2, 29, 'spruce_planks')
+    b.block(42, WALK_Y + 2, 29, 'spruce_planks')
+    rail_block(b, 43, 29, 'east_west', y=WALK_Y + 3, kind='rail')
+    rail_block(b, 42, 29, 'east_west', y=WALK_Y + 3, kind='powered_rail', powered=active_demo)
+    b.block(41, WALK_Y + 1, 29, 'deepslate_bricks')
+    rail_block(b, 41, 29, 'ascending_east', y=WALK_Y + 2, kind='rail')
+    b.block(40, WALK_Y, 29, 'deepslate_bricks')
+    rail_block(b, 40, 29, 'ascending_east', y=WALK_Y + 1, kind='powered_rail', powered=active_demo)
     b.block(39, WALK_Y, 29, 'deepslate_bricks')
     rail_block(b, 39, 29, 'east_west', y=WALK_Y + 1, kind='activator_rail', powered=active_demo)
 
@@ -772,20 +861,19 @@ def furnish_zones(b, active_demo=False):
     b.block(37, FLOOR_Y - 1, 30, 'hopper', {'enabled': 'true', 'facing': 'south'}, over=True)
     barrel(b, 37, FLOOR_Y - 1, 31, 'south')
 
-    # OJ barrels & plain Chinese sign on north bench (z=27..28)
-    barrel(b, 37, WALK_Y, 28, 'up')
-    barrel(b, 38, WALK_Y, 28, 'up')
+    # OJ barrels & plain Chinese sign (clear of x=42..43 underpass & backed by 39,4,28 stone_bricks)
+    barrel(b, 36, WALK_Y, 28, 'up')
     b.block(39, WALK_Y, 28, 'stone_bricks')
-    barrel(b, 42, WALK_Y, 28, 'up')
-    wall_sign(b, 39, WALK_Y, 27, 'north', ['F区 高台压榨槽', '一档出橙汁制裁', '二档榨碎出骨粉', ''])
+    barrel(b, 40, WALK_Y, 28, 'up')
+    barrel(b, 40, WALK_Y, 27, 'up')
+    wall_sign(b, 39, WALK_Y, 27, 'north', ['F区 三墩单漏压榨', '一档出橙汁二档碎', '西南单口通单堆肥桶', ''])
 
-    # ---- Zone E: Adult Sorting Buffer Pen (x=48..56, z=24..38) ----
-    # Clean north pen apron (z=26..27): zero waste barrels
+    # ---- Zone E: Adult Sorting Pen (x=48..56, z=24..38) ----
     for x in range(48, 57):
         b.block(x, WALK_Y, 28, 'oak_fence')
     b.block(51, WALK_Y, 28, 'oak_fence_gate', gate_props('south', 'false'), over=True)
     b.block(52, WALK_Y, 28, 'oak_fence_gate', gate_props('south', 'false'), over=True)
-    wall_sign(b, 56, 5, 27, 'west', ['E区 成年暂存栏', '西墙玻璃看F区', '开门推上东轨道', ''])
+    wall_sign(b, 56, 5, 27, 'west', ['E区 灵魔成年暂存', '温良种北送1A产台', '恶劣油东入F压榨槽', ''])
 
     b.bowl(54, 36, y=WALK_Y, grain=6)
     b.waterer(55, 36, y=WALK_Y, water=6)
@@ -850,13 +938,17 @@ def place_markers(b):
         'FeedGate': relative(nursery_anchor, (15, WALK_Y, 29)),
     })
 
-    # 6. Zone D manju line anchor (NO Campfire/Damper keys)
+    # 6. Zone D automated manju line anchor (DryBrushCleaner -> AutoShaver -> TraumaChamber -> StasisChiller)
     manju_anchor = (23, WALK_Y, 31)
     site_marker(b, manju_anchor, 'mcy_factory_manju', {
-        'Wash': relative(manju_anchor, (18, WALK_Y, 29)),
-        'Shave': relative(manju_anchor, (23, WALK_Y, 29)),
+        'Wash': relative(manju_anchor, (18, 5, 29)),
+        'DryCleaner': relative(manju_anchor, (18, 5, 29)),
+        'Shave': relative(manju_anchor, (23, 5, 29)),
+        'AutoShaver': relative(manju_anchor, (23, 5, 29)),
         'Sweeten': relative(manju_anchor, (29, WALK_Y, 29)),
+        'TraumaChamber': relative(manju_anchor, (29, WALK_Y, 28)),
         'Shutter': relative(manju_anchor, (32, 5, 30)),
+        'RejectHatch': relative(manju_anchor, (32, WALK_Y, 29)),
         'Chiller': relative(manju_anchor, (29, 5, 35)),
         'Hopper': relative(manju_anchor, (29, WALK_Y, 35)),
         'Output': relative(manju_anchor, (27, WALK_Y, 35)),
@@ -867,15 +959,19 @@ def place_markers(b):
     press_anchor = (35, WALK_Y, 33)
     site_marker(b, press_anchor, 'mcy_factory_press', {
         'RailStart': relative(press_anchor, (46, WALK_Y, 29)),
+        'IntakePressStart': relative(press_anchor, (10, WALK_Y, 22)),
+        'RejectPortal': relative(press_anchor, (20, 7, 17)),
         'Activator': relative(press_anchor, (39, 5, 29)),
         'RejectActivator': relative(press_anchor, (36, 5, 29)),
+        'NorthWestActivator': relative(press_anchor, (37, 5, 28)),
+        'NorthEastActivator': relative(press_anchor, (38, 5, 28)),
         'VatLow': relative(press_anchor, (37, 5, 29)),
         'VatHigh': relative(press_anchor, (38, 5, 30)),
         'VatHopper': relative(press_anchor, (37, WALK_Y, 30)),
         'Composter': relative(press_anchor, (37, FLOOR_Y, 30)),
         'BoneMealBarrel': relative(press_anchor, (37, 2, 31)),
         'PitFloor': relative(press_anchor, (37, 2, 32)),
-        'JuiceBarrel': relative(press_anchor, (37, WALK_Y, 28)),
+        'JuiceBarrel': relative(press_anchor, (36, WALK_Y, 28)),
     })
 
     # 8. Zone E adult pen anchor
@@ -1050,12 +1146,30 @@ def check_factory(b=None):
         if name_at(b, cx, 4, 35) != 'minecraft:barrel':
             errors.append(f'{b.name}: expected finished Manju barrel at ({cx}, 4, 35), got {name_at(b, cx, 4, 35)}')
 
-    # Zone D 2C open non-rail pad at (29, 4, 29) beside 3-block shutter window (32, 5, 29..31)
-    if not free(name_at(b, 29, 4, 29)):
-        errors.append(f'{b.name}: expected open pad at (29, 4, 29), got {name_at(b, 29, 4, 29)}')
-    for sz in (29, 30, 31):
+    # Zone D automated stations: dry_brush_cleaner (18,5,29), auto_shaver (23,5,29), trauma_chamber (29,4,28)
+    # facing stop rail (29,4,29), beside 3-block shutter window (32,5,29..31) and z=29 reject rail hatch (32,4,29)
+    if counts.get('mcyukkuri:dry_brush_cleaner', 0) != 1 or name_at(b, 18, 5, 29) != 'mcyukkuri:dry_brush_cleaner':
+        errors.append(f'{b.name}: expected 1 dry_brush_cleaner at (18, 5, 29)')
+    if name_at(b, 18, 4, 29) not in RAIL_BLOCKS:
+        errors.append(f'{b.name}: expected rail beneath dry_brush_cleaner at (18, 4, 29)')
+    if counts.get('mcyukkuri:auto_shaver', 0) != 1 or name_at(b, 23, 5, 29) != 'mcyukkuri:auto_shaver':
+        errors.append(f'{b.name}: expected 1 auto_shaver at (23, 5, 29)')
+    if name_at(b, 23, 4, 29) not in RAIL_BLOCKS:
+        errors.append(f'{b.name}: expected rail beneath auto_shaver at (23, 4, 29)')
+    if counts.get('mcyukkuri:trauma_chamber', 0) != 1 or name_at(b, 29, 4, 28) != 'mcyukkuri:trauma_chamber':
+        errors.append(f'{b.name}: expected 1 trauma_chamber at (29, 4, 28)')
+    if name_at(b, 29, 4, 29) not in RAIL_BLOCKS:
+        errors.append(f'{b.name}: expected stop/switch rail at (29, 4, 29), got {name_at(b, 29, 4, 29)}')
+    if name_at(b, 32, 4, 29) not in RAIL_BLOCKS:
+        errors.append(f'{b.name}: expected continuous z=29 reject rail at (32, 4, 29), got {name_at(b, 32, 4, 29)}')
+    for sz in (30, 31, 32):
         if name_at(b, 32, 5, sz) != 'minecraft:glass' or name_at(b, 31, 5, sz) != f'minecraft:{TRIM_WOOD}_trapdoor':
             errors.append(f'{b.name}: expected D<->F shutter window at z={sz}')
+    if not free(name_at(b, 32, 5, 29)):
+        errors.append(f'{b.name}: expected 2-high headroom at reject rail portal (32, 5, 29)')
+    for (mx, my, mz), (mname, _, _) in b.blocks.items():
+        if mname == 'minecraft:water_cauldron' and 16 <= mx <= 31 and 24 <= mz <= 38:
+            errors.append(f'{b.name}: Zone D must stay dry (unexpected cauldron at {(mx, my, mz)})')
 
     # Exact hopper / composter / rail totals
     if counts.get('minecraft:hopper', 0) != 3:
@@ -1063,8 +1177,8 @@ def check_factory(b=None):
     if counts.get('minecraft:composter', 0) != 1:
         errors.append(f'{b.name}: expected composter == 1, got {counts.get("minecraft:composter", 0)}')
     rail_total = sum(counts.get(r, 0) for r in RAIL_BLOCKS)
-    if rail_total < 35:
-        errors.append(f'{b.name}: expected vanilla rails >= 35, got {rail_total}')
+    if rail_total < 80:
+        errors.append(f'{b.name}: expected vanilla rails >= 80, got {rail_total}')
 
     # Clean Zone C perimeter (NO west exterior door, NO exterior oak_fence yard)
     for z in range(24, 40):

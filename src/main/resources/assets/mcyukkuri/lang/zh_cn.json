@@ -17265,5 +17265,8 @@
   "item.mcyukkuri.manju.tier.ordinary": "普通档",
   "item.mcyukkuri.manju.tier.sweetened": "甜化档",
   "item.mcyukkuri.manju.tier.rich": "浓甜档",
-  "item.mcyukkuri.manju.tier.supreme": "极甜档"
+  "item.mcyukkuri.manju.tier.supreme": "极甜档",
+  "block.mcyukkuri.dry_brush_cleaner": "干式滚刷除尘机",
+  "block.mcyukkuri.auto_shaver": "自动环形剃毛机",
+  "block.mcyukkuri.trauma_chamber": "镜音控甜台"
 }

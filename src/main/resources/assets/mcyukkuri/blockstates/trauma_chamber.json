@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "facing=north,stage=0": {
+      "model": "mcyukkuri:block/trauma_chamber_stage0",
+      "y": 0
+    },
+    "facing=east,stage=0": {
+      "model": "mcyukkuri:block/trauma_chamber_stage0",
+      "y": 90
+    },
+    "facing=south,stage=0": {
+      "model": "mcyukkuri:block/trauma_chamber_stage0",
+      "y": 180
+    },
+    "facing=west,stage=0": {
+      "model": "mcyukkuri:block/trauma_chamber_stage0",
+      "y": 270
+    },
+    "facing=north,stage=1": {
+      "model": "mcyukkuri:block/trauma_chamber_stage1",
+      "y": 0
+    },
+    "facing=east,stage=1": {
+      "model": "mcyukkuri:block/trauma_chamber_stage1",
+      "y": 90
+    },
+    "facing=south,stage=1": {
+      "model": "mcyukkuri:block/trauma_chamber_stage1",
+      "y": 180
+    },
+    "facing=west,stage=1": {
+      "model": "mcyukkuri:block/trauma_chamber_stage1",
+      "y": 270
+    },
+    "facing=north,stage=2": {
+      "model": "mcyukkuri:block/trauma_chamber_stage2",
+      "y": 0
+    },
+    "facing=east,stage=2": {
+      "model": "mcyukkuri:block/trauma_chamber_stage2",
+      "y": 90
+    },
+    "facing=south,stage=2": {
+      "model": "mcyukkuri:block/trauma_chamber_stage2",
+      "y": 180
+    },
+    "facing=west,stage=2": {
+      "model": "mcyukkuri:block/trauma_chamber_stage2",
+      "y": 270
+    }
+  }
+}

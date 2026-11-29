@@ -1,16 +1,28 @@
 {
   "variants": {
-    "bites=0": {
+    "bites=0,trapped=false": {
       "model": "mcyukkuri:block/sweet_lure_box_bites0"
     },
-    "bites=1": {
+    "bites=1,trapped=false": {
       "model": "mcyukkuri:block/sweet_lure_box_bites1"
     },
-    "bites=2": {
+    "bites=2,trapped=false": {
       "model": "mcyukkuri:block/sweet_lure_box_bites2"
     },
-    "bites=3": {
+    "bites=3,trapped=false": {
       "model": "mcyukkuri:block/sweet_lure_box_bites3"
+    },
+    "bites=0,trapped=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_trapped"
+    },
+    "bites=1,trapped=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_trapped"
+    },
+    "bites=2,trapped=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_trapped"
+    },
+    "bites=3,trapped=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_trapped"
     }
   }
 }
