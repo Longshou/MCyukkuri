@@ -599,18 +599,19 @@ add('rule_ask_innocent', 'town', '盘问清白的宠物', '盘问清白的宠物
 _rule_lie = _rule_owner(3) + [(12, f'yukkuri scenario owner_at {_rule_pet} watch'), (13, f'yukkuri scenario owner_at {_rule_pet} away'),
                               (13, 'scoreboard players set #ql_heard museum 0'), (13, 'scoreboard players set #ql_done museum 0')]
 # The observer stands behind the pet, facing away, near enough to hear the song (the pet never sees them). Once the song has long been over
-# (15 steps of 20 ticks) they turn up in front of the pet; 80 ticks later they question it twice, 40 ticks apart, and scold the one whose
-# lie was broken 200 ticks after the second, still in front of it, and leave once its penance has settled (about 580 ticks later).
+# (15 steps of 20 ticks) they turn up in front of the pet (it greets them first); 160 ticks later they question it twice, 40 ticks apart,
+# scold the one whose lie was broken 200 ticks after the second, still in front of it, and leave once its penance has settled (about 580
+# ticks after that).
 for _tick in range(100, 6400, 20):
     _rule_lie += [
         (_tick, f'execute if score #ql_heard museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
         (_tick, f'execute if score #ql_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #ql_heard museum run yukkuri scenario owner_at {_rule_pet} hear'),
         (_tick + 1, 'execute if score #ql_heard museum matches 1.. run scoreboard players add #ql_heard museum 1'),
         (_tick + 2, f'execute if score #ql_heard museum matches 17 run yukkuri scenario owner_at {_rule_pet} watch'),
-        (_tick + 3, f'execute if score #ql_heard museum matches 21 run yukkuri scenario care_click {_rule_pet} question'),
-        (_tick + 3, f'execute if score #ql_heard museum matches 23 run yukkuri scenario care_click {_rule_pet} question'),
-        (_tick + 3, f'execute if score #ql_heard museum matches 33 run yukkuri scenario care_click {_rule_pet} cold'),
-        (_tick + 4, 'execute if score #ql_heard museum matches 62 run yukkuri scenario tool_operator leave')]
+        (_tick + 3, f'execute if score #ql_heard museum matches 25 run yukkuri scenario care_click {_rule_pet} question'),
+        (_tick + 3, f'execute if score #ql_heard museum matches 27 run yukkuri scenario care_click {_rule_pet} question'),
+        (_tick + 3, f'execute if score #ql_heard museum matches 37 run yukkuri scenario care_click {_rule_pet} cold'),
+        (_tick + 4, 'execute if score #ql_heard museum matches 66 run yukkuri scenario tool_operator leave')]
 _rule_lie.append((6450, 'yukkuri scenario tool_operator leave'))
 
 add('rule_question_lie', 'town', '禁止唱歌：听见了歌，盘问拆穿谎话', '禁止唱歌：听见了歌，盘问拆穿谎话',
@@ -1502,10 +1503,10 @@ def _brood_question_scene():
         commands += [(t, f'execute if entity {child} run scoreboard players add #qb museum 1'),
                      (t + 1, f'execute if score #qb museum matches 3 run yukkuri scenario owner_at {sel("pet")} watch'),
                      (t + 2, f'execute if score #qb museum matches 3 run yukkuri scenario care_click {sel("pet")} question')]
-    commands.append((599, 'yukkuri scenario tool_operator leave'))
+    commands.append((1099, 'yukkuri scenario tool_operator leave'))
     add(sid, 'town', '盘问藏起孩子的母油', '盘问藏起孩子的母油',
         '面对灵梦：她身边的小贝比酱已被你看在眼里。在她开口前点互动轮盘「问话」里的「严厉盘问」：她按性格招供、嘴瓢，或编借口被你当场拆穿，然后趴低等你发落。',
-        '约 20 秒', [
+        '约 1 分钟', [
             box(-5, -1, -6, 14, -1, 7, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 7, 'minecraft:air'), *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),
             box(10, 0, 0, 14, 1, 4, 'minecraft:oak_planks'), box(11, 0, 1, 13, 1, 3, 'minecraft:air'),
             yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'), **pair_ready(), intelligence=70, friendliness=20, attachment=30, self_control=45),
@@ -1515,7 +1516,7 @@ def _brood_question_scene():
               f'data merge entity {child} {{YukkuriFamily:{{Age:76000L,Nourishment:76000L,Scale:0.40f,AwaitingLanding:0b}},'
               f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:85f}}}}'],
         give=['mcyukkuri:field_notebook'], env=DAY, vantage=(0, -5, 0, 9),
-        smoke=dict(ticks=600, commands=sorted(commands, key=lambda command: command[0]), verify=_question_brood,
+        smoke=dict(ticks=1100, commands=sorted(commands, key=lambda command: command[0]), verify=_question_brood,
                    expect=[r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET evidence=true', r'\[badge\][^\n]*disqualified cause='],
                    forbid=[r'penance abandoned']))
 

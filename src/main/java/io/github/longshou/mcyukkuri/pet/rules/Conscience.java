@@ -64,6 +64,8 @@ public final class Conscience {
     private long grilledAt = -1;
     /** When the last stern question was asked (the next one is a repeat while this is within the window). */
     private long pressedAt = -1;
+    /** The newest answer to a question: an older one still waiting to be shown is stale. */
+    private int replySeq;
     private Penance penance;
     private Penance.Verdict early;
     private boolean earlyBlow;
@@ -679,6 +681,7 @@ public final class Conscience {
         boolean denied = secret.state(now()) == GuiltState.SUSPECTED;
         if (denied && catchEntrance == Penance.Entrance.CAUGHT) catchEntrance = Penance.Entrance.CAUGHT_LIE;
         secret.expose();
+        replySeq++;
         clearAnswerHold();
         if (denied) pet.pet().exposedLie(guiltOwner); else pet.pet().caught(guiltOwner);
         pet.pet().waiveWelcome();
@@ -789,16 +792,28 @@ public final class Conscience {
 
     /** A guilty or innocent pet's visible answer to a question that does not decide the matter. */
     private void answer(Player owner, Interrogation.Outcome outcome) {
-        var reply = replyOf(outcome);
+        reply(owner, replyOf(outcome), ++replySeq, 0);
+    }
+
+    /**
+     * Shows the answer. A face or clip the pet is still holding (a greeting, a feeling) is not cut short for it: the answer waits for it
+     * (bounded by {@link #NEXT_PATIENCE}), and a newer question or a catch makes a waiting answer stale.
+     */
+    private void reply(Player owner, Reply reply, int seq, int waited) {
+        if (!pet.isAlive() || seq != replySeq || !pet.pet().ownedBy(owner.getUUID())) return;
         holdRuleAnswer(owner, reply.ticks() + 20);
         pet.getLookControl().setLookAt(owner, 30, 30);
         String line = BadgeSocial.reactionLine(pet, reply.event(), owner);
         boolean shown = pet.showWithDeferredLine(reply.clip(), reply.ticks(), reply.face(), line, FaceTier.Tier.ofTicks(reply.ticks()), 2,
                 said -> GameplayLog.event(pet, "rules", "question speech beat={} event={} tick={} holdEnd={} spoken={}",
                         reply.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken()));
+        if (!shown && waited < NEXT_PATIENCE) {
+            PetScenes.later(pet, RETRY_TICKS, () -> reply(owner, reply, seq, waited + RETRY_TICKS));
+            return;
+        }
         if (shown) pet.pet().expectBeat("question_" + reply.name(), reply.face(), reply.event(), reply.name());
-        GameplayLog.event(pet, "rules", "question answer beat={} face={} line={} shown={} owner={}",
-                reply.name(), reply.face(), reply.event(), shown, owner.getUUID());
+        GameplayLog.event(pet, "rules", "question answer beat={} face={} line={} shown={} waited={} owner={}",
+                reply.name(), reply.face(), reply.event(), shown, waited, owner.getUUID());
     }
 
     /**
@@ -814,14 +829,7 @@ public final class Conscience {
             PetScenes.later(pet, 42, () -> {
                 if (pet.isAlive() && undiscovered() && pet.pet().ownedBy(owner.getUUID())) accuse(owner, Penance.Entrance.ACCUSED, false, null, "confession");
             });
-        } else {
-            holdRuleAnswer(owner, 80);
-            String line = BadgeSocial.reactionLine(pet, "question_relief", owner);
-            boolean shown = pet.showWithDeferredLine(YukkuriAction.SWAY, 60, "closed_smile", line, FaceTier.Tier.ofTicks(60), 2,
-                    said -> GameplayLog.event(pet, "rules", "question speech beat=relief event={} tick={} holdEnd={} spoken={}",
-                            line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken()));
-            if (shown) pet.pet().expectBeat("question_relief", "closed_smile", "question_relief", "relief");
-        }
+        } else reply(owner, new Reply("relief", YukkuriAction.SWAY, "closed_smile", "question_relief", 60), ++replySeq, 0);
         return true;
     }
 
