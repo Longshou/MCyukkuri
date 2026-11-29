@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 摇臀舞动作（全种族）与表情 | `.worktrees/wp-rump-dance-art` | standards/yukkuri-library/motions/ (rump_dance clip, lore recipe/author), presentation moments rows, exported clips |
 | 灵梦鬓发、帕秋莉颊发垂坠重做：末梢先动、弧形 | `.worktrees/wp-hair-lock-drape` | standards/yukkuri-library/motions/variants/lore/braid_keys.py, lore/author.py, lore/recipe.json (reimu/patchouli), BRAID.md, exported motion outputs |
+| PD-29/PD-31 留岸孩子按自制在不挡道处等待（清点 P2） | `.worktrees/wp-wait-child` | family/FamilyTether, FamilySeparation, FamilyRendezvous, social/WaitAnswer(new), aquatic/LeaveBehind, aquatic/SetOut |
 
 ## 玩法待办
 
