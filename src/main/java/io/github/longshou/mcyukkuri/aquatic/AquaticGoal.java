@@ -258,8 +258,8 @@ final class AquaticGoal extends Goal {
             boolean nearStick = !stick && Waters.stick(body, 10, true) != null;
             double pull = Math.max(Math.max(Math.max(landHunger, weather), breed), tired);
             boolean asleep = young.stream().anyMatch(y -> y.life().isSleeping() && !AquaticLife.aboard(y, hat));
-            // a child her hull refused is not left for again on the same refusal (nothing changed, so no errand to set out for)
-            boolean noRoom = headcount.noRoomHeld();
+            // a child her hull refused is not left for again while her load rule still refuses it on this hull (nothing changed, so no errand to set out for)
+            boolean noRoom = headcount.noRoomHeld(hat);
             // a search for a child ends at the child (greeting, halt) before she turns to the water
             boolean searching = body.family().searchingChild();
             // the young on her head would sink her hull into its load warning: an ordinary parent sets it down first (set_down_young)

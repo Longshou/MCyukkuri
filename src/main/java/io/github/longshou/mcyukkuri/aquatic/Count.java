@@ -181,7 +181,6 @@ final class Count implements Intent {
     }
 
     private void giveUp() {
-        var child = child();
-        headcount().leave(target, "gave_up", false, child == null ? 0 : child.growthScale() * child.getScale());
+        headcount().leave(target, "gave_up", false, null);
     }
 }

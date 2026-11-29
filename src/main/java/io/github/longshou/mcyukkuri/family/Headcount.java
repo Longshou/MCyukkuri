@@ -50,13 +50,12 @@ public final class Headcount {
         /** Last tick she perceived it (-1: never), whether it was at her side then, and whether it stood on dry ground. */
         long tick = -1;
         boolean near, ashore;
-        float size;
         Account account = Account.NONE;
         int tried;
         long leftAt, noticedAt = -1, cryAt = -1;
         long region = Long.MIN_VALUE;
-        /** The size her hull refused it at (0: none): she does not set out again on the same refusal. */
-        float fullSize;
+        /** The hull that refused it (null: none): she does not set out again on that hull while her own load rule still refuses it. */
+        UUID fullHat;
         /** She decided to go and find it. */
         boolean seek;
     }
@@ -150,14 +149,14 @@ public final class Headcount {
             case LEFT_RETURN, LEFT_FINAL, ANSWERED -> { if (together) reunited(child.getUUID(), kid); }
             case HOME -> { if (!child.family().atHome()) kid.account = Account.NONE; }
             // found after she decided about it (waited, looked): a reunion; else a new place is fresh evidence for a later decision
-            case NONE -> { if (kid.tried != 0 || kid.seek) reunited(child.getUUID(), kid); else if (kid.region != region) kid.tried = 0; }
+            // a glimpse only updates where and when she saw it; being together again is the reunion, and a new place is fresh evidence
+            case NONE -> { if (together && (kid.tried != 0 || kid.seek)) reunited(child.getUUID(), kid); else if (kid.region != region) kid.tried = 0; }
         }
-        if (contact && e.isPassenger()) kid.fullSize = 0;
+        if (contact && e.isPassenger()) kid.fullHat = null;
         kid.seen = child.blockPosition();
         kid.tick = now;
         kid.near = near;
         kid.ashore = !child.isInWaterOrBubble() && !(child.getVehicle() instanceof PlacedHatEntity);
-        kid.size = child.growthScale() * child.getScale();
         kid.region = region;
         kid.cryAt = -1;
     }
@@ -352,14 +351,14 @@ public final class Headcount {
     }
 
     /** She goes without it (hull full, asleep, did not come) and does or does not mean to come back for it. */
-    public void leave(UUID id, String reason, boolean returns, float size) {
+    public void leave(UUID id, String reason, boolean returns, UUID hull) {
         var kid = kid(id);
         if (kid.account == Account.HOME) return;
         kid.account = returns ? Account.LEFT_RETURN : Account.LEFT_FINAL;
         kid.leftAt = now();
         kid.seek = false;
         kid.cryAt = -1;
-        if ("hull_full".equals(reason)) kid.fullSize = size;
+        if ("hull_full".equals(reason)) kid.fullHat = hull;
         if (kid.seen != null) kid.region = HeadcountMath.region(kid.seen.getX(), kid.seen.getZ());
         GameplayLog.event(body(), "family", "headcount left child={} reason={} returns={}", id, reason, returns);
     }
@@ -411,9 +410,14 @@ public final class Headcount {
         return out;
     }
 
-    /** A child her hull refused is not left behind for again on the same refusal until it has grown: nothing changed, nothing to set out for. */
-    public boolean noRoomHeld() {
-        for (var kid : kids.values()) if (kid.fullSize > 0 && kid.account == Account.NONE && kid.size < kid.fullSize * 1.1f) return true;
+    /** A child this hull refused is not left behind for again while her own load rule still refuses it on this hull (the hull or its
+     *  load changed: something to set out for); she reads the child's size as she would to load it. */
+    public boolean noRoomHeld(PlacedHatEntity hat) {
+        for (var entry : kids.entrySet()) {
+            var kid = entry.getValue();
+            if (hat != null && hat.getUUID().equals(kid.fullHat) && kid.account == Account.NONE
+                    && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child && hat.loadRefusal(body(), child) != null) return true;
+        }
         return false;
     }
 
@@ -445,7 +449,7 @@ public final class Headcount {
             value.putInt("Account", kid.account.ordinal());
             value.putInt("Tried", kid.tried);
             value.putLong("LeftAt", kid.leftAt);
-            value.putFloat("FullSize", kid.fullSize);
+            if (kid.fullHat != null) value.putUUID("FullHat", kid.fullHat);
             value.putBoolean("Seek", kid.seek);
             list.add(value);
         });
@@ -463,7 +467,7 @@ public final class Headcount {
             kid.account = Account.values()[Math.clamp(value.getInt("Account"), 0, Account.values().length - 1)];
             kid.tried = Math.clamp(value.getInt("Tried"), 0, 3);
             kid.leftAt = value.getLong("LeftAt");
-            kid.fullSize = value.getFloat("FullSize");
+            if (value.hasUUID("FullHat")) kid.fullHat = value.getUUID("FullHat");
             kid.seek = value.getBoolean("Seek");
             kids.put(value.getUUID("Child"), kid);
         }

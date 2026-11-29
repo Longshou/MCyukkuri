@@ -130,7 +130,20 @@ final class SetOut implements Intent, FamilyRendezvous {
 
     /** Why this young stays ashore now, or null. */
     private String staying(YukkuriEntity y) {
-        if (y.family().stage() == FamilyLife.Stage.BABY && y.childhood().isNewborn() && y.childhood().shouldStayWithParents()) return null;
+        if (tagsAlong(y)) return null;
+        var own = ownReason(y);
+        if (own != null) return own;
+        return y.life().isSleeping() ? "asleep" : y.isInWaterOrBubble() ? "in_water" : excused.get(y.getUUID());
+    }
+
+    /** A newborn baby that stays with its parents rides with her (a carry, not a gather). */
+    private static boolean tagsAlong(YukkuriEntity y) {
+        return y.family().stage() == FamilyLife.Stage.BABY && y.childhood().isNewborn() && y.childhood().shouldStayWithParents();
+    }
+
+    /** The reasons that are hers: her own hull and load rule and what she decided or recorded herself, none read from the state of a
+     *  child she has not perceived. */
+    private String ownReason(YukkuriEntity y) {
         var hat = AquaticLife.hat(owner);
         // one her own load rule would not put aboard (with what she brings herself) stays with the family ashore
         if (AquaticLife.afloat(hat) && !AquaticLife.aboard(y, hat) && hat.loadRefusal(owner, y) != null) return "hull_full";
@@ -139,21 +152,23 @@ final class SetOut implements Intent, FamilyRendezvous {
         // one she decided to go and find stays where it is until she does; one she left on purpose is not gathered again
         if (headcount.seeking(y.getUUID())) return "searching";
         var account = headcount.account(y.getUUID());
-        if (account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL) return "left";
-        return y.life().isSleeping() ? "asleep" : y.isInWaterOrBubble() ? "in_water" : excused.get(y.getUUID());
+        return account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL ? "left" : null;
     }
 
-    /** The reasons a child left ashore is meant to be come back for (the others are left for good). */
-    private static boolean returns(String reason) { return Set.of("hull_full", "asleep", "no_room", "in_water").contains(reason); }
+    /** Only a hull too full for the child is a reason she means to come back for it (its load changes when the hull empties); a child
+     *  asleep, in the water, without a seat or that did not come is left, and what it does next is its own evidence. */
+    private static boolean returns(String reason) { return "hull_full".equals(reason); }
 
     /** One count of her family: the missing child, if she can tell, is dealt with by her count intent before she goes on. */
     private List<Supplier<Step>> checkpoint() {
         if (counts >= MAX_COUNTS) return null;
         var headcount = owner.family().headcount();
         headcount.refresh();
-        // a child she knows why it is not coming (hull full, asleep, in the water) is not a missing one
+        // a child she knows why it is not coming from her own hull rule and memory is not a missing one; a child asleep or in the water
+        // she has seen is counted anyway, and one she has not seen is not read
         var known = owner.level().getEntitiesOfClass(YukkuriEntity.class, owner.getBoundingBox().inflate(AquaticLife.FAMILY_RANGE),
-                y -> y.isAlive() && owner.family().caresFor(y) && staying(y) != null).stream().map(YukkuriEntity::getUUID).toList();
+                y -> y.isAlive() && owner.family().caresFor(y) && !tagsAlong(y) && (ownReason(y) != null || excused.containsKey(y.getUUID()))).stream()
+                .map(YukkuriEntity::getUUID).toList();
         var due = headcount.atDeparture(known::contains);
         if (due == null) return null;
         counts++;
@@ -181,8 +196,10 @@ final class SetOut implements Intent, FamilyRendezvous {
             if (AquaticLife.aboard(y, hat)) continue;
             String why = !stayed.containsKey(y.getUUID()) ? "did_not_gather"
                     : "null".equals(stayed.get(y.getUUID())) ? "did_not_board" : stayed.get(y.getUUID());
+            // a child asleep or in the water is only known so to her if she has seen it so; else it simply did not come
+            if (("asleep".equals(why) || "in_water".equals(why)) && !headcount.counted(y.getUUID())) why = "did_not_gather";
             if ("searching".equals(why)) continue;
-            headcount.leave(y.getUUID(), why, returns(why), y.growthScale() * y.getScale());
+            headcount.leave(y.getUUID(), why, returns(why), hat.getUUID());
             newly.put(y.getUUID(), why);
         }
         if (stayed.isEmpty()) return;
