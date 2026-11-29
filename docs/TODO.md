@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 摇臀舞动作（全种族）与表情 | `.worktrees/wp-rump-dance-art` | standards/yukkuri-library/motions/ (rump_dance clip, lore recipe/author), presentation moments rows, exported clips |
 | 灵梦鬓发、帕秋莉颊发垂坠重做：末梢先动、弧形 | `.worktrees/wp-hair-lock-drape` | standards/yukkuri-library/motions/variants/lore/braid_keys.py, lore/author.py, lore/recipe.json (reimu/patchouli), BRAID.md, exported motion outputs |
+| 其余帽船场景头顶座位改由婴儿乘坐（出生即会跳后的场景前提） | `.worktrees/wp-head-seat-scenes` | scripts/museum_scenarios_parts/10_pond_life_topics.py, scripts/museum_scenarios.py |
 
 ## 玩法待办
 
