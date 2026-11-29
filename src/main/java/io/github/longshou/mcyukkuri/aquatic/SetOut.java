@@ -143,7 +143,10 @@ final class SetOut implements Intent, FamilyRendezvous {
     private List<Supplier<Step>> checkpoint() {
         var headcount = owner.family().headcount();
         headcount.refresh();
-        var due = headcount.atDeparture();
+        // a child she knows why it is not coming (hull full, asleep, in the water) is not a missing one
+        var known = owner.level().getEntitiesOfClass(YukkuriEntity.class, owner.getBoundingBox().inflate(AquaticLife.FAMILY_RANGE),
+                y -> y.isAlive() && owner.family().caresFor(y) && staying(y) != null).stream().map(YukkuriEntity::getUUID).toList();
+        var due = headcount.atDeparture(known::contains);
         return due == null ? null : List.of(() -> new Step.Sub(new Count(owner, due.child(), due.basis(), pressure)));
     }
 

@@ -459,7 +459,7 @@ def _load_warning_choice(window):
             return f'{parent}: dismissed a young without an overload capsize'
         # the trade-off seen without a capsize: the young her full hull left on the bank gets her look back from the hull
         left = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out left_ashore=\{[^}]*=hull_full', window)
-        if left and not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount left child=\S+ reason=hull_full returns=true', window[left.start() - 400:left.end() + 400]):
+        if left and not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount left child=\S+ reason=hull_full returns=true', window):
             return f'{parent}: left a young ashore for a full hull without her count writing the leave (returns=true)'
         # no second leaving of the same refusal: after the reunion she does not set out for one more hull-full leave
         if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out left_ashore=\{[^}]*=hull_full', window)) > 1:

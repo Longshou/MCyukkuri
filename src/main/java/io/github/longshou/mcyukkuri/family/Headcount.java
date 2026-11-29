@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -121,8 +122,20 @@ public final class Headcount {
             boolean contact = contact(e, child);
             if (contact || Senses.sees(e, child)) perceive(e, child, contact, now);
         }
-        // a child that is loaded and no longer hers (or no longer dependent) leaves the count; an unloaded one keeps its account
-        kids.keySet().removeIf(id -> !present.contains(id) && family.level().getEntity(id) != null);
+        // a child that is loaded and no longer hers (or no longer dependent), or no longer alive, leaves the count; an unloaded one keeps its account
+        var data = FamilyData.get(family.level());
+        kids.keySet().removeIf(id -> {
+            var person = data.person(id);
+            return person == null || person.status != FamilyData.Status.ALIVE || !present.contains(id) && family.level().getEntity(id) != null;
+        });
+        // She went back for a child she left and did not find it near: it is missing now, and she decides about it like any other
+        // (the pull to go back never outlasts one landing).
+        var p = e.life().personality();
+        if (!e.isPassenger()) for (var entry : kids.entrySet()) {
+            var kid = entry.getValue();
+            if (kid.account == Account.LEFT_RETURN && HeadcountMath.ramp(now - kid.leftAt, HeadcountMath.returnLo(p.attachment()),
+                    HeadcountMath.returnHi(p.attachment())) >= 1 && !counted(entry.getKey(), now)) reopen(entry.getKey(), kid, "return");
+        }
     }
 
     private void perceive(YukkuriEntity e, YukkuriEntity child, boolean contact, long now) {
@@ -192,13 +205,16 @@ public final class Headcount {
     public boolean counted(UUID id) { return counted(id, now()); }
 
     /** What she can tell now: the children she has not accounted for, against the ones she counts. */
-    public Tally tally() {
+    public Tally tally() { return tally(id -> false); }
+
+    /** The same, leaving out the children she knows why they are not with her (the caller's own reason, e.g. a full hull). */
+    private Tally tally(Predicate<UUID> known) {
         long now = now();
         int expected = 0, perceived = 0;
         var missing = new ArrayList<UUID>();
         for (var child : dependents()) {
             var kid = kids.get(child.getUUID());
-            if (kid != null && kid.account != Account.NONE) continue;
+            if (kid != null && kid.account != Account.NONE || known.test(child.getUUID())) continue;
             expected++;
             if (counted(child.getUUID(), now)) perceived++;
             else missing.add(child.getUUID());
@@ -213,8 +229,8 @@ public final class Headcount {
     }
 
     /** The missing child she can deal with now as a departure count, or null: she notices the number only within what she counts. */
-    public Due atDeparture() {
-        var tally = tally();
+    public Due atDeparture(Predicate<UUID> known) {
+        var tally = tally(known);
         if (tally.missing().isEmpty() || !HeadcountMath.noticed(tally.perceived(), tally.expected(), tally.cap())) return null;
         return new Due(nearestMissing(tally.missing()), Basis.DEPARTURE);
     }
@@ -257,6 +273,12 @@ public final class Headcount {
         kid.noticedAt = now();
         kid.cryAt = -1;
         GameplayLog.event(body(), "family", "headcount noticed missing={} basis={}", missing, basis.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** Whether she perceived the child at or after {@code since}. */
+    public boolean sightedSince(UUID id, long since) {
+        var kid = kids.get(id);
+        return kid != null && kid.tick >= since;
     }
 
     /** Whether the child is still unaccounted for and not at her side. */

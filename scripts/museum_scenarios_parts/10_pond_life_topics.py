@@ -553,21 +553,23 @@ pond('rescue_child', '亲油用辫子救起落水的子油和赤油', '亲油用
                 forbid=_WATER_SMOKE_FORBID, verify=water_aftermath, readout=_water_readouts('a', 'c1', 'k1')))
 
 pond('afloat_family_ashore', '岸上走远的赤油：回岸清点、寻回再出航', '岸上走远的赤油：回岸清点、寻回再出航',
-     '亲油坐在近岸的自己的帽船里，帽里有木棍；赤油先在岸边她眼前站着（她看得见它在岸上，划回岸取回帽子），不久走出她的视线、到十几格外的陆上。亲油上岸后清点：少了一个，环顾、担心、呼唤；依恋高的亲油放不下刚出生的赤油，决定去找，真走到最后看见它的地方再呼唤，找到后带它回水边（要带回去的抱起，否则打招呼），然后放帽、上船出航。她只凭自己见过、听见过的事行动，不读赤油现在在哪',
+     '亲油坐在近岸的自己的帽船里，帽里有木棍，赤油坐在她的帽里（她数得到它）；不久赤油离开帽、走到十几格外的陆上，出了她的视线。亲油过一阵发现少了一个：环顾、担心、呼唤；赤油在远处应答，她就记住它在哪，划回近岸上岸、取回帽子，再走到它那里（真走到应答处，找到后要带回去的抱起带到水边，否则打招呼），然后放帽、带它上船出航。她只凭自己见过、听见过的事行动，不读赤油现在在哪',
      '约 2–3 分钟',
-     [_aquatic_young('afloat_family_ashore', 'c1', -2, 2, 'baby', 'a', childhood=_FED_NEWBORN)],
+     [yk('marisa', bank_dx(0) - 1, 0, 'c1', aquatic=True, fam=_seat_family(.16, 22909, 36000), childhood=CHILDHOOD_CRAWLING_READY,
+         uuid=uid('afloat_family_ashore', 'c1'), also=('crew',), kin=f'Mother:{uuid_nbt(uid("afloat_family_ashore", "a"))}', **pair_ready())],
      late=[yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('afloat_family_ashore', 'a'), attachment=70, **pair_ready()),
-           afloat('a', water_at(0, 3), True, sel('a'), stick=True),
-           # the child walks off out of her sight (the history a count needs: she saw it, then she did not); no goal is started
-           Retry(f'execute as {sel("c1")} at @s run tp @s ~-10 ~ ~11', sel('c1'), tries=1, first=100)],
+           afloat('a', water_at(0, 3), True, sel_all('crew'), stick=True),
+           # the child leaves her hull and is far off, out of her sight (the history a count needs: she counted it, then she did not); no goal is started
+           Retry(f'execute as {sel("c1")} at @s run tp @s ~-15.5 ~2 ~13', sel('c1'), tries=1, first=100)],
      vantage=(bank_dx(0) - 2, 1, -90, 18),
-     note='日志顺序：[intent] start id=come_ashore（why 里 young_ashore=1，岸上看得见的赤油拉她回岸）→ end id=come_ashore result=DONE（上岸并取回帽子）→ 赤油走出视线后 [family] headcount tally expected=1 perceived=0 → headcount noticed missing=[赤油] basis=watch → headcount decision … choice=SEARCH（依恋 70 + 抱幼 25，意愿高）→ headcount search（真走到最后看见处）→ 找到后 child search reunited 或 headcount settled how=reunited（只一次）→ 带它回水边（要带回去就走 carry lift started … purpose=RETRIEVE，抱到岸边后赤油自己从帽檐跳下，日志 hop owner=brim_release），否则打招呼 → start id=set_out → 放帽；刚出生的赤油天生会跳，自己跳上帽（[hat] boarded rider=赤油），或由亲油抱到泊位放下再托上帽（set_out carry … purpose=to_water、carry grip、release DONE）→ set_out complete aboard=1/1。亲油途中不划去闲游；上岸落地失败后重来是登陆动作自己的事。赤油离开视线由场景在开场 100 tick 后的一次 tp 提供（只提供“她见过它再看不见”的前提），不指定任何 Goal；准备成功不算行为成功。' + _DESIRE_NOTE,
+     note='日志顺序：赤油坐在帽里时 headcount tally expected=1 perceived=1 → 它离开后 tally perceived=0 → headcount noticed missing=[赤油] basis=watch（环顾、担心、呼唤）→ 赤油应答 headcount settled child=… how=answered（她记住它在哪，决定去找）→ [intent] start id=come_ashore（why 里 young_ashore=1 ids=[赤油]）→ end id=come_ashore result=DONE（上岸并取回帽子）→ headcount search（真走到应答处）→ headcount settled how=reunited（只一次）→ 带它回水边（要带回去就走 carry lift started … purpose=RETRIEVE，抱到岸边后赤油自己从帽檐跳下，日志 hop owner=brim_release），否则打招呼 → start id=set_out → 放帽；刚出生的赤油天生会跳，自己跳上帽（[hat] boarded rider=赤油），或由亲油抱到泊位放下再托上帽（set_out carry … purpose=to_water、carry grip、release DONE）→ set_out complete aboard=1/1。亲油途中不划去闲游；上岸落地失败后重来是登陆动作自己的事。赤油离开视线由场景在开场 100 tick 后的一次 tp 提供（只提供“她见过它再看不见”的前提），不指定任何 Goal；准备成功不算行为成功。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读赤油', f'yukkuri status {sel("c1")} raw')],
-     smoke=dict(ticks=3600, expect=[rf'\[intent\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* start id=come_ashore [^\n]*young_ashore=1\b'
+     smoke=dict(ticks=3600, expect=[rf'\[family\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* headcount noticed missing=\[{_uuid_text("afloat_family_ashore", "c1")}\] basis=watch'
+                                   rf'[\s\S]*headcount settled child={_uuid_text("afloat_family_ashore", "c1")} how=answered\b'
+                                   rf'[\s\S]*\[intent\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* start id=come_ashore [^\n]*young_ashore=1 ids=\[{_uuid_text("afloat_family_ashore", "c1")}\]'
                                    rf'[\s\S]*\[intent\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* end id=come_ashore result=DONE\b'
+                                   rf'[\s\S]*headcount settled child={_uuid_text("afloat_family_ashore", "c1")} how=reunited\b'
                                    rf'[\s\S]*\[intent\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* start id=set_out\b',
-                                   rf'\[family\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* headcount noticed missing=\[{_uuid_text("afloat_family_ashore", "c1")}\] basis=\w+'
-                                   rf'[\s\S]*headcount decision child={_uuid_text("afloat_family_ashore", "c1")} choice=SEARCH\b',
                                    _to_water_chain('afloat_family_ashore', may_hop=True)],
                 forbid=[r'child search reunited [\s\S]*child search reunited ', r'\[body\][^\n]* invariant\b', r'death settled into remains',
                         rf'\[family\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* headcount settled child=\S+ how=reunited[\s\S]*headcount settled child=\S+ how=reunited']))
@@ -576,7 +578,9 @@ pond('afloat_family_ashore', '岸上走远的赤油：回岸清点、寻回再�
 # her view when she counts is noticed once (a look round, worry, a call), and what she does about it follows her own numbers. The far
 # shore is 28 blocks off (out of every call and of sight), so nothing answers; the missing child is never read from the world.
 def _far_fence(dx, dz):
-    return box(dx - 1, 0, dz - 1, dx + 1, 0, dz + 1, 'minecraft:oak_fence', 'outline')
+    fence = 'minecraft:oak_fence'
+    return [box(dx - 1, 0, dz - 1, dx + 1, 0, dz - 1, fence), box(dx - 1, 0, dz + 1, dx + 1, 0, dz + 1, fence),
+            box(dx - 1, 0, dz, dx - 1, 0, dz, fence), box(dx + 1, 0, dz, dx + 1, 0, dz, fence)]
 
 
 def _headcount_households(window):
@@ -617,13 +621,13 @@ def _headcount_family(parent, dz, label, near, far, away_after=None, **traits):
     """One family on the west bank: the parent ashore beside her stick, the children near her, and one more child on the far shore (28
     blocks off, in a fence ring). A child with ``away_after`` first stands beside her and is moved out of her sight by a late tp."""
     sid = 'hat_headcount'
-    out = [yk('marisa', bank_dx(dz) - 1, dz, parent, aquatic=True, yaw=-90, lead=True, uuid=uid(sid, parent), label=label, **traits, **pair_ready()),
+    out = [yk('marisa', bank_dx(dz) - 1, dz, parent, aquatic=True, yaw=90, lead=True, uuid=uid(sid, parent), label=label, **traits, **pair_ready()),
            item('minecraft:stick', 1, bank_dx(dz) - 1, dz - 1, 'stick_' + parent)]
     for i, (slot, stage) in enumerate(near):
-        out.append(_aquatic_young(sid, slot, bank_dx(dz) - 3, dz + 1 + i, stage, parent, childhood=_FED_NEWBORN))
+        out.append(_aquatic_young(sid, slot, bank_dx(dz) - 3 - 2 * i, dz, stage, parent, childhood=_FED_NEWBORN))
     fx, fz, slot, stage = far
-    out.append(_far_fence(fx, fz))
-    here = (bank_dx(dz) - 3, dz + 3) if away_after else (fx, fz)
+    out += _far_fence(fx, fz)
+    here = (bank_dx(dz) - 4, dz) if away_after else (fx, fz)
     out.append(_aquatic_young(sid, slot, here[0], here[1], stage, parent, childhood=_FED_NEWBORN))
     return out
 
@@ -633,12 +637,12 @@ pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', 
      '约 3–4 分钟，建议倍速',
      [*_headcount_family('a', -10, '冷淡·等了放弃', [('a1', 'baby')], (24, 12, 'a2', 'baby'),
                          attachment=15, intelligence=55, friendliness=20, self_control=40),
-      *_headcount_family('b', 10, '含泪·去找', [('b1', 'baby')], (24, -12, 'b2', 'baby'), away_after=100,
+      *_headcount_family('b', 10, '含泪·去找', [('b1', 'baby')], (24, -12, 'b2', 'baby'), away_after=60,
                          attachment=65, intelligence=55, friendliness=20, self_control=45),
-      *_headcount_family('c', 0, '智20·数不清', [('c1', 'baby'), ('c3', 'baby')], (26, 0, 'c2', 'baby'),
+      *_headcount_family('c', 0, '智20·数不清', [('c1', 'baby'), ('c3', 'baby')], (12, -12, 'c2', 'baby'),
                          attachment=60, intelligence=20, friendliness=70, self_control=60)],
-     late=[Retry(f'execute as {sel("b2")} at @s run tp @s ~{24 - (bank_dx(10) - 3)} ~ ~-25', sel('b2'), tries=1, first=100)],
-     note='日志：每位亲油 [family] headcount tally expected=N perceived=M cap=C exact=… → 少了且数得清才有 headcount noticed missing=[…] basis=departure（环顾、担心、呼唤；一次）→ headcount decision … choice=WAIT|SEARCH|LEAVE（will/weight/pressure/self_control/wait 读数）→ （等：站着按间隔呼唤，等后再选只能找或放；找：headcount search 真走到最后看见处）→ headcount left … reason=gave_up returns=false 或 headcount settled。冷淡亲油 WAIT→LEAVE，含泪亲油 SEARCH；智20 亲油 cap=1，expected=3 perceived=2 不发现、不点名，直接出航。三位 set_out complete 各一次，不出现 RETRIEVE 来回抱。对岸的赤油在围栏里，不被任何亲油从世界里读到。含泪亲油的第二只赤油由场景在开场 100 tick 后 tp 到对岸（只提供“她见过它再看不见”的前提）。' + _DESIRE_NOTE,
+     late=[Retry(f'execute as {sel("b2")} at @s run tp @s ~{24 - (bank_dx(10) - 4)} ~ ~-22', sel('b2'), tries=1, first=60)],
+     note='日志：每位亲油 [family] headcount tally expected=N perceived=M cap=C exact=… → 少了且数得清才有 headcount noticed missing=[…] basis=departure（环顾、担心、呼唤；一次）→ headcount decision … choice=WAIT|SEARCH|LEAVE（will/weight/pressure/self_control/wait 读数）→ （等：站着按间隔呼唤，等后再选只能找或放；找：headcount search 真走到最后看见处）→ headcount left … reason=gave_up returns=false 或 headcount settled。冷淡亲油 WAIT→LEAVE，含泪亲油 SEARCH；智20 亲油 cap=1，expected=3 perceived=2 不发现、不点名，直接出航。三位 set_out complete 各一次，不出现 RETRIEVE 来回抱。对岸的赤油在围栏里，不被任何亲油从世界里读到。含泪亲油的第二只赤油由场景在开场 60 tick 后 tp 到对岸（只提供“她见过它再看不见”的前提）。' + _DESIRE_NOTE,
      reads=[('读冷淡亲油', f'yukkuri status {sel("a")} raw'), ('读含泪亲油', f'yukkuri status {sel("b")} raw'),
             ('读智20亲油', f'yukkuri status {sel("c")} raw')],
      smoke=dict(ticks=6000,
