@@ -11,6 +11,7 @@
 | 加工所美术第四阶段：动线、无水洗无烤的工艺、点滴袋、诱捕盒物理、大馒头、压榨槽底部 | `.worktrees/wp-factory-art-3` | art/structures/human-world/, art/props/factory-machines/, art/props/factory-items/ |
 | PD-21 拨水侧身倾斜与干活表情、帽船划水去笑脸、魔理沙噗咕甩辫子 | `.worktrees/wp-beckon-puff-art` | standards/yukkuri-library/motions/lore/aquatic_tools.py, motions/variants/contact-safe/, lore recipe.json, exported clips |
 | PD-31 亲油只凭感知清点孩子：少了才演、等／找／放弃，留下与重逢 | `.worktrees/wp-headcount-core` | family/KinAbsence, aquatic/SetOut, aquatic/AquaticGoal, family/ParentCarry.purposeFor, perception/Cue |
+| 台词：通用躲雨与通用台词去具体原因、手足送别按姐妹称呼 | `.worktrees/wp-dialogue-1129` | art/dialogue/, scripts/build_speech_tiers.py, art/audio/aquestalk/, DrivenOut (addressing only) |
 
 ## 玩法待办
 
