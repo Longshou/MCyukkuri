@@ -26,6 +26,7 @@
 
 - 美术：表情与动作整理：表情外观与 WT-06 已通过（11-25），合并、16 组接入、剪片命名与登记检查已落地（81ffdc404 的孤立部件与 teary_sleep 于 11-28 通过）。余下：`runtime_face_library.py` 仍手读 index.json／runtime.json，provenance 由检查对齐；放映室目录与演出覆盖未接（viewer_catalog 不由登记生成，moments 覆盖无检查）。辫子动作按 BRAID.md 重做并把新经验补回，未做。
 
+  - 待看页 11-29 不通过：灵梦、帕秋莉等非魔理沙发束「发根发力而不是末梢发力」「还是没有垂坠感，应该有弧形。不要把辫子弄成几节刚体」（braid-fix、braid-physics-redo）；冻僵「冻僵的表情不应该这么安定」（cold-stiff）。
   - 辫子动作按[辫子动作制作技能](../standards/yukkuri-library/BRAID.md)做并把新经验补回该页；现有的辫子运动实现作基本参考。用户 11-29：「辫子动作方面，最满意的是魔理沙的辫子建模，其他的需要重做的可以参考做物理效果」。
 
 - **2026-11-29 试玩反馈**（运行版本 [53a546f55](https://github.com/Longshou/MCyukkuri/commit/53a546f55)，CI run 46258528973；试玩日志 `.local/reports/playtest-20261129-200404/`；调查报告 `.local/refactor/reports/investigate-1129-*.md`；用户原话为验收标准）。PD-31～34 修完后用户一起看。
