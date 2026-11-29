@@ -1026,7 +1026,9 @@ def _headcount_sever(window, scene, parent, far):
     cut = re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* parent dismissed child=\S+ direction=both', window)
     if cut is None:
         return f'{parent}: no cut to count after'
-    after = window[cut.end():]
+    # the count is made when she sets out (the cut falls while she is already counting: the child driven out was hers then)
+    capsized = re.search(r'\[hat\][^\n]* capsized cause=too_heavy\b', window)
+    after = window[capsized.end() if capsized else cut.start():]
     noticed = re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount noticed missing=\[[^\]]*' + far_id + r'[^\]]*\] basis=departure', after)
     if len(noticed) != 1:
         return f'{parent}: expected one headcount noticed for the far child at departure, saw {len(noticed)}'
