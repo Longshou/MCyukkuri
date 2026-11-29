@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 加工所重做：美术与地编（Gemini orchestrator 带队） | `.worktrees/wp-factory-art` | art/structures/human-world/, standards/yukkuri-library/drafts/, art/props/ |
+| 辫子返修：灵梦 mood_flutter 末端发力；侧发不按辫子处理 | `.worktrees/wp-braid-fix` | standards/yukkuri-library/motions/variants/contact-safe/, lore/recipe.json, hair-chains/author.py, predator/author_species.py |
 
 ## 玩法待办
 
