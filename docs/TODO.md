@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 加工所重做：美术与地编（Gemini orchestrator 带队） | `.worktrees/wp-factory-art` | art/structures/human-world/, standards/yukkuri-library/drafts/, art/props/ |
 | 辫子动作重做：以魔理沙辫子为参照重做其他角色的物理效果 | `.worktrees/wp-braid-physics` | standards/yukkuri-library/ (braid / hair appendages), art/source/ |
+| 分娩与死亡时把家人招到身边摆出家庭画面 | `.worktrees/wp-family-tableau` | family/ (birth watch, kin death gather), social/GriefLife |
 
 ## 玩法待办
 
