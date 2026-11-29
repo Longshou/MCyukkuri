@@ -249,8 +249,8 @@ public final class ScenarioCommands {
                 .then(Commands.literal("owner_at").then(Commands.argument("target", EntityArgument.entity())
                         // in front of the pet and close enough (within four blocks) that it cannot fail to notice an owner who sees it
                         .then(Commands.literal("watch").executes(c -> ownerAt(c, 3)))
-                        // behind the pet's head and looking at it: the owner sees it, it does not see the owner
-                        .then(Commands.literal("behind").executes(c -> ownerAt(c, 6, 180, true)))
+                        // behind the pet's head and looking at it, within arm's call (4.5 blocks, outside the four a pet cannot miss): the owner sees it, it does not see the owner
+                        .then(Commands.literal("behind").executes(c -> ownerAt(c, 4.5, 180, true)))
                         // behind the pet and looking away: the owner can only hear it
                         .then(Commands.literal("hear").executes(c -> ownerAt(c, 10, 180, false)))
                         .then(Commands.literal("away").executes(c -> ownerAt(c, 30)))))
@@ -560,7 +560,7 @@ public final class ScenarioCommands {
     }
 
     /** The observer {@code distance} blocks from the pet, {@code turn} degrees round from where its head points; it faces the pet, or away from it. */
-    private static int ownerAt(CommandContext<CommandSourceStack> c, int distance, float turn, boolean facing) throws CommandSyntaxException {
+    private static int ownerAt(CommandContext<CommandSourceStack> c, double distance, float turn, boolean facing) throws CommandSyntaxException {
         var level = c.getSource().getLevel();
         var pet = yukkuri(c, "target");
         if (pet == null || c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;

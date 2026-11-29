@@ -625,6 +625,53 @@ add('rule_question_lie', 'town', '禁止唱歌：听见了歌，盘问拆穿谎�
                expect=[r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing', r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET evidence=true',
                        r'\[rules\][^\n]*caught rule=no_singing evidence=lie_broken', r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
 
+def _song_interrupt(window, trace):
+    """The owner stands behind the singing pet where it cannot see them (only evidence), then scolds it mid-song: the scold is the catch, the song stops at once."""
+    catch = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*caught rule=no_singing evidence=scold owner=\S+ entrance=CAUGHT', window)
+    if not catch:
+        return 'Missing the catch by the scold'
+    pet, tick = catch[1], int(catch[2])
+    saw = re.search(rf'\[rules\][^\n]*uuid={pet} t=(\d+) [^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing', window)
+    if not saw or tick - int(saw[1]) < 10:
+        return f'The owner must see the song from behind (evidence only) before the scold ({tick}), got {saw and saw[1]}'
+    if not re.search(rf'\[rules\][^\n]*uuid={pet} t={tick} [^\n]*secret act interrupted by=scold rule=no_singing', window):
+        return 'The scold must be logged as the interruption of the secret act'
+    stops = [int(m[1]) for m in re.finditer(rf'\[daily\][^\n]*uuid={pet} t=(\d+) [^\n]*session stopped kind=SING', window)]
+    if not stops or stops[0] < tick or stops[0] - tick > 3:
+        return f'The song must go on until the scold and stop within three ticks of it ({tick}), got {stops[:2]}'
+    beats = _penance_beats(window, 'CAUGHT', 'no_singing', pet)
+    problem = _penance_problem(beats, ['startle'], ['punished'])
+    if problem:
+        return problem
+    if len(re.findall(rf'\[rules\][^\n]*uuid={pet} t=\d+ [^\n]*obedience reason=caught ', window)) != 1:
+        return 'The catch teaches once'
+    return _pleased_between(trace, tick, _answer_tick(window), pet)
+
+
+_rule_interrupt = _rule_owner(3) + [(12, f'yukkuri scenario owner_at {_rule_pet} watch'), (13, f'yukkuri scenario owner_at {_rule_pet} away'),
+                                    (13, 'scoreboard players set #si_step museum 0')]
+# The observer takes the place behind the pet once the song has begun (the pet cannot see them), scolds it one step later while it still
+# sings, and leaves when its penance has settled (about 340 ticks after the scold).
+for _tick in range(100, 6400, 20):
+    _rule_interrupt += [
+        (_tick, f'execute if score #si_step museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
+        (_tick, f'execute if score #si_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #si_step museum run yukkuri scenario owner_at {_rule_pet} behind'),
+        (_tick + 1, 'execute if score #si_step museum matches 1.. run scoreboard players add #si_step museum 1'),
+        (_tick + 2, f'execute if score #si_step museum matches 3 run yukkuri scenario care_click {_rule_pet} cold'),
+        (_tick + 4, 'execute if score #si_step museum matches 40 run yukkuri scenario tool_operator leave')]
+_rule_interrupt.append((6450, 'yukkuri scenario tool_operator leave'))
+
+add('rule_song_interrupt', 'town', '禁止唱歌：唱到一半被训斥', '禁止唱歌：唱到一半被训斥',
+    '勾选「不准唱歌」，离开院子。灵梦偷唱时绕到它背后（它没看见你，照常唱），在歌唱到一半时点「训斥」：训斥直接当场抓住它，歌立刻断，它愣住后认错发抖，接着挨罚。',
+    '约 1～3 分钟', [
+        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=20, boldness=85,
+                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
+        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=6500, commands=_rule_interrupt, verify=_song_interrupt, verify_trace=True,
+               forbid=[r'penance abandoned', r'caught rule=no_singing evidence=sight'],
+               expect=[r'\[rules\][^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing', r'\[rules\][^\n]*secret act interrupted by=scold',
+                       r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
+
 add('rule_eat_wait', 'town', '禁止擅自吃：守着食盆等主人点头', '等主人允许才吃',
     '勾选「不准擅自吃东西」，把苹果放进面前的食盆。灵梦流口水等候时空手右键，看一份苹果从盆里送进嘴再吞下。', '约 20 秒', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
