@@ -17256,17 +17256,19 @@
   "block.mcyukkuri.brood_restraint": "固定产台",
   "block.mcyukkuri.stasis_chiller": "假死定型台",
   "block.mcyukkuri.press_vat": "敞口压榨槽",
-  "block.mcyukkuri.sweet_lure_box": "甜食诱捕盒",
+  "block.mcyukkuri.sweet_lure_box": "甜食群捕笼",
   "item.mcyukkuri.small_yukkuri_manju": "小油库里馒头",
   "item.mcyukkuri.large_yukkuri_manju": "大油库里馒头",
   "item.mcyukkuri.orange_juice_drip": "橙汁点滴",
   "item.mcyukkuri.anti_non_yukkuri_medicine": "非油症预防药",
-  "item.mcyukkuri.sweet_lure_box": "甜食诱捕盒",
+  "item.mcyukkuri.sweet_lure_box": "甜食群捕笼",
   "item.mcyukkuri.manju.tier.ordinary": "普通档",
   "item.mcyukkuri.manju.tier.sweetened": "甜化档",
   "item.mcyukkuri.manju.tier.rich": "浓甜档",
   "item.mcyukkuri.manju.tier.supreme": "极甜档",
   "block.mcyukkuri.dry_brush_cleaner": "干式滚刷除尘机",
   "block.mcyukkuri.auto_shaver": "自动环形剃毛机",
-  "block.mcyukkuri.trauma_chamber": "镜音控甜台"
+  "block.mcyukkuri.trauma_chamber": "镜音控甜台",
+  "block.mcyukkuri.small_yukkuri_manju": "小油库里馒头（可放置）",
+  "block.mcyukkuri.large_yukkuri_manju": "大油库里馒头（可放置）"
 }

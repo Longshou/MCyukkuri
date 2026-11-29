@@ -1,9 +1,9 @@
 {
   "files": {
     "art/props/factory-machines/build.py": "347bd4cfeeca2f383775f4f530e058f6b8ccf4bd336acc93c52f029f0b21f609",
-    "art/props/factory-items/build.py": "db11f32aaf48fc0842ff1e481923668d53cdc5c0ca7cc525e26ce4eda7b7a1dd",
-    "art/structures/human-world/author_factory.py": "2f4afc912d987422fb7798abb515e4f4ec31ad74e1a7f31ad3df99e8e6d87a04",
-    "scripts/export_factory_art.py": "e15bcffaae2b2b58ae28a2c79e9a64084ce950d0ef2d93b63574f7f6cce6ecac",
-    "src/main/resources/data/mcyukkuri/structure/factory_plant.nbt": "39f94069ada8de1943da61917571ae4b98a581b3ddd71bd4eed2096116f1a0a7"
+    "art/props/factory-items/build.py": "46fb87863f9ec2c39ba4c8c114c6352fc2bb5539083824425ee01b69522227b1",
+    "art/structures/human-world/author_factory.py": "13e1b449f3f771e086a62faff440f9117909e703ad339669e695588e9e573670",
+    "scripts/export_factory_art.py": "a69c4b974aaab6bace471b2deed3f63c93eaaded52f59832f2a7f9252441bf17",
+    "src/main/resources/data/mcyukkuri/structure/factory_plant.nbt": "22930be3b9f2106bc508a21fb11cd0d232ef84d125397e75a57a45bfd387ea8b"
   }
 }

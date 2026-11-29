@@ -1,28 +1,52 @@
 {
   "variants": {
-    "bites=0,trapped=false": {
-      "model": "mcyukkuri:block/sweet_lure_box_bites0"
+    "part=nw,bites=0": {
+      "model": "mcyukkuri:block/sweet_lure_box_nw_bites0"
     },
-    "bites=1,trapped=false": {
-      "model": "mcyukkuri:block/sweet_lure_box_bites1"
+    "part=nw,bites=1": {
+      "model": "mcyukkuri:block/sweet_lure_box_nw_bites1"
     },
-    "bites=2,trapped=false": {
-      "model": "mcyukkuri:block/sweet_lure_box_bites2"
+    "part=nw,bites=2": {
+      "model": "mcyukkuri:block/sweet_lure_box_nw_bites2"
     },
-    "bites=3,trapped=false": {
-      "model": "mcyukkuri:block/sweet_lure_box_bites3"
+    "part=nw,bites=3": {
+      "model": "mcyukkuri:block/sweet_lure_box_nw_bites3"
     },
-    "bites=0,trapped=true": {
-      "model": "mcyukkuri:block/sweet_lure_box_trapped"
+    "part=ne,bites=0": {
+      "model": "mcyukkuri:block/sweet_lure_box_ne_bites0"
     },
-    "bites=1,trapped=true": {
-      "model": "mcyukkuri:block/sweet_lure_box_trapped"
+    "part=ne,bites=1": {
+      "model": "mcyukkuri:block/sweet_lure_box_ne_bites1"
     },
-    "bites=2,trapped=true": {
-      "model": "mcyukkuri:block/sweet_lure_box_trapped"
+    "part=ne,bites=2": {
+      "model": "mcyukkuri:block/sweet_lure_box_ne_bites2"
     },
-    "bites=3,trapped=true": {
-      "model": "mcyukkuri:block/sweet_lure_box_trapped"
+    "part=ne,bites=3": {
+      "model": "mcyukkuri:block/sweet_lure_box_ne_bites3"
+    },
+    "part=sw,bites=0": {
+      "model": "mcyukkuri:block/sweet_lure_box_sw_bites0"
+    },
+    "part=sw,bites=1": {
+      "model": "mcyukkuri:block/sweet_lure_box_sw_bites1"
+    },
+    "part=sw,bites=2": {
+      "model": "mcyukkuri:block/sweet_lure_box_sw_bites2"
+    },
+    "part=sw,bites=3": {
+      "model": "mcyukkuri:block/sweet_lure_box_sw_bites3"
+    },
+    "part=se,bites=0": {
+      "model": "mcyukkuri:block/sweet_lure_box_se_bites0"
+    },
+    "part=se,bites=1": {
+      "model": "mcyukkuri:block/sweet_lure_box_se_bites1"
+    },
+    "part=se,bites=2": {
+      "model": "mcyukkuri:block/sweet_lure_box_se_bites2"
+    },
+    "part=se,bites=3": {
+      "model": "mcyukkuri:block/sweet_lure_box_se_bites3"
     }
   }
 }

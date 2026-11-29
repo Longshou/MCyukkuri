@@ -17256,17 +17256,19 @@
   "block.mcyukkuri.brood_restraint": "固定産台",
   "block.mcyukkuri.stasis_chiller": "仮死定着台",
   "block.mcyukkuri.press_vat": "開放圧搾槽",
-  "block.mcyukkuri.sweet_lure_box": "甘味捕獲わな",
+  "block.mcyukkuri.sweet_lure_box": "甘味集団捕獲ケージ",
   "item.mcyukkuri.small_yukkuri_manju": "小ゆっくりまんじゅう",
   "item.mcyukkuri.large_yukkuri_manju": "大ゆっくりまんじゅう",
   "item.mcyukkuri.orange_juice_drip": "オレンジジュース点滴",
   "item.mcyukkuri.anti_non_yukkuri_medicine": "非ゆ症予防薬",
-  "item.mcyukkuri.sweet_lure_box": "甘味捕獲わな",
+  "item.mcyukkuri.sweet_lure_box": "甘味集団捕獲ケージ",
   "item.mcyukkuri.manju.tier.ordinary": "並",
   "item.mcyukkuri.manju.tier.sweetened": "甘口",
   "item.mcyukkuri.manju.tier.rich": "濃甘",
   "item.mcyukkuri.manju.tier.supreme": "極甘",
   "block.mcyukkuri.dry_brush_cleaner": "乾式ロール清掃機",
   "block.mcyukkuri.auto_shaver": "自動リング剃毛機",
-  "block.mcyukkuri.trauma_chamber": "鏡音糖度調整ブース"
+  "block.mcyukkuri.trauma_chamber": "鏡音糖度調整ブース",
+  "block.mcyukkuri.small_yukkuri_manju": "小ゆっくりまんじゅう（設置）",
+  "block.mcyukkuri.large_yukkuri_manju": "大ゆっくりまんじゅう（設置）"
 }

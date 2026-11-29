@@ -213,10 +213,13 @@ def build_foundation_and_grounds(b):
     B((3, FLOOR_Y, 7), (14, FLOOR_Y, 22), 'stone_bricks')
     B((7, FLOOR_Y, 10), (13, FLOOR_Y, 16), 'polished_andesite')
 
-    # Zone B: smooth_stone work floor, oak_planks under East preprocessing, brick curb behind maternity row
+    # Zone B: smooth_stone work floor, oak_planks under East preprocessing, brick curb behind maternity row,
+    # and dry yellow_wool soft-padded catch cradles under each brood stem at (30/34/38/42, 3, 12)
     B((15, FLOOR_Y, 7), (56, FLOOR_Y, 16), 'smooth_stone')
     B((49, FLOOR_Y, 7), (56, FLOOR_Y, 16), 'oak_planks')
     B((28, FLOOR_Y, 10), (45, FLOOR_Y, 10), 'bricks')
+    for bx in (30, 34, 38, 42):
+        b.block(bx, FLOOR_Y, 12, 'yellow_wool')
 
     # Central Operating Hall (x=15..56, z=18..22 open corridor, z=23 partition wall line)
     for x in range(15, 57):
@@ -444,10 +447,37 @@ def build_interior_partitions(b, active_demo=False):
             b.block(32, y, z, brick_at(32, y, z))
     for z in (30, 31, 32):
         shutter_window(b, 32, 5, z, 'west', TRIM_WOOD, open_shutter=active_demo)
-    b.block(32, 4, 28, 'oak_fence_gate', gate_props('east', 'false'), over=True)
-    b.block(32, 5, 28, 'air', over=True)
     B((32, 4, 29), (32, 5, 29), 'air', over=True)  # 2-high continuous z=29 reject rail portal
     B((32, 4, 36), (32, 5, 37), 'air', over=True)  # Worker/line D<->F pit-access doorway
+
+    # 6b. Dedicated enclosed 2C Group Mirror-Sound Sweetening Room inside Zone D (x=25..31, z=26..33; open top above y=8)
+    for x in range(25, 32):
+        b.block(x, 4, 26, 'bricks')
+        b.block(x, 4, 33, 'bricks')
+        for y in (5, 6, 7):
+            if 27 <= x <= 30 and y == 5:
+                b.block(x, y, 26, 'bricks')
+            elif 27 <= x <= 29 and y == 6:
+                b.block(x, y, 26, 'light_blue_stained_glass')
+            else:
+                b.block(x, y, 26, 'glass')
+            b.block(x, y, 33, 'glass')
+        b.block(x, 8, 26, brick_at(x, 8, 26))
+        b.block(x, 8, 33, brick_at(x, 8, 33))
+    for z in range(27, 33):
+        b.block(25, 4, z, 'bricks')
+        B((25, 5, z), (25, 7, z), 'glass')
+        b.block(25, 8, z, brick_at(25, 8, z))
+    # Corner pilasters framing the 2C glass room
+    for cx, cz in ((25, 26), (31, 26), (25, 33), (31, 33)):
+        B((cx, 4, cz), (cx, 8, cz), 'stone_bricks', over=True)
+    # West unloading gate from 2B (25,4,29), south yukkuri exit gate toward 2E (28,4,33), and worker gate (30,4,33)
+    b.block(25, 4, 29, 'oak_fence_gate', gate_props('east', 'true' if active_demo else 'false'), over=True)
+    b.block(25, 5, 29, 'air', over=True)
+    b.block(28, 4, 33, 'oak_fence_gate', gate_props('south', 'false'), over=True)
+    b.block(28, 5, 33, 'air', over=True)
+    b.block(30, 4, 33, 'oak_fence_gate', gate_props('south', 'false'), over=True)
+    b.block(30, 5, 33, 'air', over=True)
 
     # 7. Zone F / Zone E permanent single-layer clear glass wall (x = 47, z = 24..38, y=4..7)
     glass_wall(b, 47, 24, 47, 38, y0=4, y1=7)
@@ -641,36 +671,41 @@ def furnish_zones(b, active_demo=False):
     b.block(52, WALK_Y, 11, 'mcyukkuri:restraint_frame', {'occupied': occ})
 
     # 1B Maternity Row (x=28..45): 4x brood_restraint at x=30, 34, 38, 42, z=11
+    # Padded catch cradles right below forehead arched stems at (bx, 4, 12) + side guards
     for x in range(28, 46):
         b.block(x, WALK_Y, 10, 'oak_slab', {'type': 'bottom', 'waterlogged': 'false'})
     for bx in (30, 34, 38, 42):
         b.block(bx, WALK_Y, 11, 'mcyukkuri:brood_restraint', {'facing': 'south', 'occupied': occ}, over=True)
+        b.block(bx, WALK_Y, 12, 'oak_pressure_plate', {'powered': 'true' if active_demo else 'false'})
+        b.block(bx - 1, WALK_Y, 12, f'{TRIM_WOOD}_trapdoor', {
+            'facing': 'east', 'half': 'bottom', 'open': 'true', 'powered': 'false', 'waterlogged': 'false',
+        })
+        b.block(bx + 1, WALK_Y, 12, f'{TRIM_WOOD}_trapdoor', {
+            'facing': 'west', 'half': 'bottom', 'open': 'true', 'powered': 'false', 'waterlogged': 'false',
+        })
         barrel(b, bx, WALK_Y, 8, 'up')
-        wall_sign(b, bx, 5, 7, 'south', ['固定产台(灵魔)', '纯额茎生连续产子', '工人定时维护轮换', ''])
+        wall_sign(b, bx, 5, 7, 'south', ['固定产台(灵魔)', '额茎多胎慢发育', '落软槽分车西送', ''])
 
-    # Continuous EAST -> WEST vanilla rail at z=12 (x=44 -> x=20)
-    for x in (44, 43, 38, 37, 36, 32, 31, 30, 29, 28):
-        rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    for lx in (29, 31, 37, 43):
-        lever_block(b, lx, WALK_Y, 11, facing='south', face='floor', powered=active_demo)
-    for x in (42, 41, 40, 39, 35, 34, 33, 27, 26, 25):
-        rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='rail')
-    rail_block(b, 24, 12, 'east_west', y=WALK_Y, kind='detector_rail', powered=False)
-    for x in (23, 22, 21):
-        rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    lever_block(b, 22, WALK_Y, 11, facing='south', face='floor', powered=active_demo)
+    # Dispatched East -> West pickup rail along z=13 (x=45 -> x=20), tangent to the z=12 catch cradles
+    b.block(46, WALK_Y, 13, 'dispenser', {'facing': 'west', 'triggered': 'false'})
+    chest(b, 47, 13, 'west', y=WALK_Y)
+    for x in (45, 44, 41, 40, 39, 37, 36, 35, 33, 32, 31, 27, 26, 25, 23, 22, 21):
+        rail_block(b, x, 13, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    for lx in (22, 26, 32, 36, 40, 44):
+        lever_block(b, lx, WALK_Y, 12, facing='south', face='floor', powered=active_demo)
+    for x in (43, 42, 38, 34, 30, 29, 28):
+        rail_block(b, x, 13, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 24, 13, 'east_west', y=WALK_Y, kind='detector_rail', powered=False)
 
-    # 1C West Sorting & Elevated Reject Bridge (20,4,12 -> z=18 y=7 trestle -> x=38 -> press_vat ne)
-    rail_block(b, 20, 12, 'south_east', y=WALK_Y, kind='rail')
-    lever_block(b, 20, WALK_Y, 11, facing='south', face='floor', powered=active_demo)
-    rail_block(b, 20, 13, 'ascending_south', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    b.block(20, WALK_Y, 14, 'stone_bricks')
-    rail_block(b, 20, 14, 'ascending_south', y=WALK_Y + 1, kind='rail')
-    b.block(20, WALK_Y, 15, 'deepslate_bricks')
-    b.block(20, WALK_Y + 1, 15, 'deepslate_bricks')
-    rail_block(b, 20, 15, 'ascending_south', y=WALK_Y + 2, kind='powered_rail', powered=active_demo)
-    b.block(20, WALK_Y + 2, 16, 'spruce_planks')
-    rail_block(b, 20, 16, 'north_south', y=WALK_Y + 3, kind='powered_rail', powered=active_demo)
+    # 1C West Sorting & Elevated Reject Bridge (20,4,13 -> z=18 y=7 trestle -> x=38 -> press_vat ne)
+    rail_block(b, 20, 13, 'south_east', y=WALK_Y, kind='rail')
+    rail_block(b, 20, 14, 'ascending_south', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    lever_block(b, 21, WALK_Y, 14, facing='east', face='floor', powered=active_demo)
+    b.block(20, WALK_Y, 15, 'stone_bricks')
+    rail_block(b, 20, 15, 'ascending_south', y=WALK_Y + 1, kind='rail')
+    b.block(20, WALK_Y, 16, 'deepslate_bricks')
+    b.block(20, WALK_Y + 1, 16, 'deepslate_bricks')
+    rail_block(b, 20, 16, 'ascending_south', y=WALK_Y + 2, kind='rail')
     rail_block(b, 20, 17, 'north_south', y=WALK_Y + 3, kind='rail')
     b.block(20, WALK_Y + 2, 18, 'spruce_planks')
     rail_block(b, 20, 18, 'north_east', y=WALK_Y + 3, kind='rail')
@@ -727,81 +762,71 @@ def furnish_zones(b, active_demo=False):
     place_carpet(b, 5, 29, 12, 31, 'light_blue', y=WALK_Y)
     place_carpet(b, 7, 33, 13, 36, 'yellow', y=WALK_Y)
 
-    # ---- Zone D: Fully Automated Manju Line (x=16..31, z=24..38, Reimu & Marisa) ----
-    # Continuous automated rail along z=29 from FeedGate (x=16..29, y=4):
+    # ---- Zone D: Automated Pre-Treatment (2A->2B) -> Enclosed 2C Group Sweetening Room -> 2E Chiller (x=16..31, z=24..38) ----
+    # Pre-treatment rail along z=29 from FeedGate (x=16..24, y=4) terminating at (24,4,29) activator unloader into 2C
     rail_block(b, 16, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
     rail_block(b, 17, 29, 'east_west', y=WALK_Y, kind='rail')
     rail_block(b, 18, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)  # Under 2A dry_brush_cleaner
     rail_block(b, 19, 29, 'east_west', y=WALK_Y, kind='rail')
-    for x in (20, 21):
-        rail_block(b, x, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    rail_block(b, 22, 29, 'east_west', y=WALK_Y, kind='rail')
-    rail_block(b, 23, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)  # Under 2B auto_shaver
-    rail_block(b, 24, 29, 'east_west', y=WALK_Y, kind='rail')
-    for x in (25, 26):
-        rail_block(b, x, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    rail_block(b, 27, 29, 'east_west', y=WALK_Y, kind='rail')
-    rail_block(b, 28, 29, 'east_west', y=WALK_Y, kind='detector_rail', powered=False)  # Approach detector before 2C
-    rail_block(b, 29, 29, 'south_west', y=WALK_Y, kind='rail')  # 2C facing stop -> south to 2E (or east reject)
+    rail_block(b, 20, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    rail_block(b, 21, 29, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 22, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)  # Under 2B auto_shaver
+    rail_block(b, 23, 29, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 24, 29, 'east_west', y=WALK_Y, kind='activator_rail', powered=active_demo)  # Unloads directly into 2C gate (25,4,29)
 
     # 2A Overhead Automated Dry Brush Cleaner (18,5,29) over z=29 rail, framed by slim iron_bars stanchions
     b.block(17, WALK_Y, 28, 'oak_planks')
-    chest(b, 17, 27, 'north', y=WALK_Y)  # Spare brush heads & maintenance supplies
+    chest(b, 17, 27, 'north', y=WALK_Y)
     b.block(18, WALK_Y, 28, 'iron_bars', dict(PANE))
     b.block(18, WALK_Y, 30, 'iron_bars', dict(PANE))
     b.block(18, WALK_Y + 1, 29, 'mcyukkuri:dry_brush_cleaner', {'facing': 'east', 'active': occ}, over=True)
     lever_block(b, 17, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
-    wall_sign(b, 16, 5, 28, 'east', ['2A 干式滚刷除尘', '轨道直穿软刷拂尘', '全程保持表皮干燥', ''])
+    wall_sign(b, 16, 5, 28, 'east', ['2A 干式滚刷除尘', '在轨翻滚一周除浮尘', '全程保持表皮干爽', ''])
 
-    # Booster lever for x=20..21 & solid backing for 2B wall sign at (20,4,27)
+    # Booster lever for x=20 & solid backing for 2B wall sign at (20,4,27)
     b.block(20, WALK_Y, 28, 'stone_bricks')
     lever_block(b, 20, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
-    wall_sign(b, 20, WALK_Y, 27, 'north', ['2B 自动环形剃毛', '剃净成圆润光头态', '直通镜音控甜工位', ''])
+    wall_sign(b, 20, WALK_Y, 27, 'north', ['2B 自动环形剃毛', '修成圆润光头素胎', '送入独立2C控甜室', ''])
 
-    # 2B Overhead Automated Ring Shaver (23,5,29) over z=29 rail, framed by slim iron_bars stanchions
-    b.block(23, WALK_Y, 28, 'iron_bars', dict(PANE))
-    b.block(23, WALK_Y, 30, 'iron_bars', dict(PANE))
-    b.block(23, WALK_Y + 1, 29, 'mcyukkuri:auto_shaver', {'facing': 'east', 'active': occ}, over=True)
-    chest(b, 24, 28, 'north', y=WALK_Y)  # Maintenance blades
+    # 2B Overhead Automated Ring Shaver (22,5,29) over z=29 rail, plus unloader booster at (23,4,28)
+    b.block(22, WALK_Y, 28, 'iron_bars', dict(PANE))
+    b.block(22, WALK_Y, 30, 'iron_bars', dict(PANE))
+    b.block(22, WALK_Y + 1, 29, 'mcyukkuri:auto_shaver', {'facing': 'east', 'active': occ}, over=True)
+    b.block(23, WALK_Y, 28, 'stone_bricks')
+    lever_block(b, 23, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
+    chest(b, 23, 27, 'north', y=WALK_Y)
 
-    # Booster lever for x=25..26
-    b.block(25, WALK_Y, 28, 'stone_bricks')
-    lever_block(b, 25, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
-
-    # 2C Mirror & Horn Trauma Sweetening Booth (29,4,28 facing south toward 29,4,29) + D->F east reject branch
-    chest(b, 27, 28, 'north', y=WALK_Y)
-    b.block(28, WALK_Y, 28, 'oak_planks')
+    # 2C Enclosed Group Mirror-Sound Sweetening Room interior (x=26..31, z=27..32)
     trauma_stage = '1' if active_demo else '0'
-    b.block(29, WALK_Y, 28, 'mcyukkuri:trauma_chamber', {'facing': 'south', 'stage': trauma_stage}, over=True)
-    lever_block(b, 31, WALK_Y, 28, facing='south', face='floor', powered=active_demo)
-    wall_sign(b, 31, 5, 27, 'west', ['2C 镜音控甜台', '照镜喊错名加羞辱', '达标南下冷雾定型', ''])
-    wall_sign(b, 31, 6, 30, 'west', ['D<->F 威慑观察窗', '直视旁槽压榨现场', '崩溃废品东出压榨', ''])
+    b.block(28, WALK_Y, 27, 'mcyukkuri:trauma_chamber', {'facing': 'south', 'stage': trauma_stage}, over=True)
+    place_carpet(b, 27, 29, 29, 31, 'light_gray', y=WALK_Y)
+    wall_sign(b, 28, 5, 25, 'north', ['2C 独立控甜室', '群处互嘲照铜镜', '东窗观榨稳升甜', ''])
+    wall_sign(b, 31, 6, 30, 'west', ['D<->F 威慑观察窗', '群观旁槽压榨场', '崩溃废品东出榨', ''])
 
-    # Continuous east reject rail from 2C (30..33,4,29) beneath shutter window (32,5,29) into Zone F west ramp
-    rail_block(b, 30, 29, 'east_west', y=WALK_Y, kind='rail')
+    # Continuous east reject spur inside 2C (31,4,29) through portal (32,4,29) -> (33,4,29) -> F ramp
     rail_block(b, 31, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    lever_block(b, 31, WALK_Y, 28, facing='south', face='floor', powered=active_demo)
     rail_block(b, 32, 29, 'east_west', y=WALK_Y, kind='rail')
     rail_block(b, 33, 29, 'east_west', y=WALK_Y, kind='rail')
 
-    # 2E Industrial Stasis Chiller: (29,4,30..31) -> ascending_south (29,4,32) -> (29,5,35) -> hopper -> barrels
-    for pz in (33, 34):
-        b.block(29, WALK_Y, pz, 'stone_bricks')
-    b.block(30, WALK_Y, 34, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
-    b.block(30, WALK_Y, 35, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
-    b.block(29, WALK_Y, 36, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
+    # 2C South Gate Exit (28,4,33) -> Westbound Rail along z=34 (x=28..24) -> Elevated 2E Stasis Chiller (23,5,34) -> Hopper -> Barrels
+    rail_block(b, 28, 34, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    lever_block(b, 29, WALK_Y, 34, facing='east', face='floor', powered=active_demo)
+    rail_block(b, 27, 34, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 26, 34, 'ascending_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    lever_block(b, 26, WALK_Y, 35, facing='north', face='floor', powered=active_demo)
+    b.block(25, WALK_Y, 34, 'stone_bricks')
+    rail_block(b, 25, 34, 'east_west', y=WALK_Y + 1, kind='rail')
+    b.block(24, WALK_Y, 34, 'stone_bricks')
+    rail_block(b, 24, 34, 'east_west', y=WALK_Y + 1, kind='detector_rail', powered=False)
+    b.block(24, WALK_Y, 35, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
+    b.block(25, WALK_Y, 35, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
 
-    rail_block(b, 29, 30, 'north_south', y=WALK_Y, kind='rail')
-    rail_block(b, 29, 31, 'north_south', y=WALK_Y, kind='rail')
-    rail_block(b, 29, 32, 'ascending_south', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    lever_block(b, 28, WALK_Y, 32, facing='east', face='floor', powered=active_demo)
-    rail_block(b, 29, 33, 'north_south', y=WALK_Y + 1, kind='rail')
-    rail_block(b, 29, 34, 'north_south', y=WALK_Y + 1, kind='detector_rail', powered=False)
-
-    b.block(29, WALK_Y + 1, 35, 'mcyukkuri:stasis_chiller', {'facing': 'north', 'active': occ}, over=True)
-    b.block(29, WALK_Y, 35, 'hopper', {'enabled': 'true', 'facing': 'west'})
-    barrel(b, 28, WALK_Y, 35, 'north')
-    barrel(b, 27, WALK_Y, 35, 'north')
-    wall_sign(b, 31, 5, 35, 'west', ['2E 工业冷雾台', '弹珠雾化锁住巅峰甜', '单漏斗直落成品桶', ''])
+    b.block(23, WALK_Y + 1, 34, 'mcyukkuri:stasis_chiller', {'facing': 'east', 'active': occ}, over=True)
+    b.block(23, WALK_Y, 34, 'hopper', {'enabled': 'true', 'facing': 'west'})
+    barrel(b, 22, WALK_Y, 34, 'north')
+    barrel(b, 21, WALK_Y, 34, 'north')
+    wall_sign(b, 26, 5, 38, 'north', ['2E 工业冷雾台', '雾化锁甜出大小馒头', '暖处滴橙汁可唤醒', ''])
 
     # ---- Zone F: Single-Hopper Elevated Pressing Bay (x=33..46, z=24..38) ----
     # West Reject Chute (from Zone D 2C via (32..33,4,29)): powered_rail (34,4,29) -> ascending_east (35,4,29) -> activator (36,5,29)
@@ -885,7 +910,7 @@ def furnish_zones(b, active_demo=False):
         (19, 12), (26, 14), (34, 14), (42, 14), (50, 14), (54, 14),
         (18, 20), (26, 20), (34, 20), (42, 20), (50, 20), (54, 20),
         (6, 26), (10, 32), (8, 36),
-        (19, 26), (23, 33), (28, 33),
+        (19, 26), (21, 33), (28, 30), (26, 36),
         (35, 26), (42, 33), (39, 36),
         (51, 26), (52, 32), (51, 36),
     ]
@@ -923,10 +948,15 @@ def place_markers(b):
         'Brood1': relative(repro_anchor, (34, WALK_Y, 11)),
         'Brood2': relative(repro_anchor, (38, WALK_Y, 11)),
         'Brood3': relative(repro_anchor, (42, WALK_Y, 11)),
-        'RailStart': relative(repro_anchor, (44, WALK_Y, 12)),
-        'RailEnd': relative(repro_anchor, (20, WALK_Y, 12)),
+        'Catch0': relative(repro_anchor, (30, WALK_Y, 12)),
+        'Catch1': relative(repro_anchor, (34, WALK_Y, 12)),
+        'Catch2': relative(repro_anchor, (38, WALK_Y, 12)),
+        'Catch3': relative(repro_anchor, (42, WALK_Y, 12)),
+        'CartDispenser': relative(repro_anchor, (46, WALK_Y, 13)),
+        'RailStart': relative(repro_anchor, (45, WALK_Y, 13)),
+        'RailEnd': relative(repro_anchor, (20, WALK_Y, 13)),
         'Sort': relative(repro_anchor, (17, WALK_Y, 11)),
-        'RejectEnd': relative(repro_anchor, (20, WALK_Y, 16)),
+        'RejectEnd': relative(repro_anchor, (20, 6, 16)),
     })
 
     # 5. Zone C indoor nursery buffer anchor
@@ -938,21 +968,25 @@ def place_markers(b):
         'FeedGate': relative(nursery_anchor, (15, WALK_Y, 29)),
     })
 
-    # 6. Zone D automated manju line anchor (DryBrushCleaner -> AutoShaver -> TraumaChamber -> StasisChiller)
+    # 6. Zone D automated manju line anchor (2A DryBrushCleaner -> 2B AutoShaver -> Enclosed 2C TraumaRoom -> 2E StasisChiller)
     manju_anchor = (23, WALK_Y, 31)
     site_marker(b, manju_anchor, 'mcy_factory_manju', {
         'Wash': relative(manju_anchor, (18, 5, 29)),
         'DryCleaner': relative(manju_anchor, (18, 5, 29)),
-        'Shave': relative(manju_anchor, (23, 5, 29)),
-        'AutoShaver': relative(manju_anchor, (23, 5, 29)),
-        'Sweeten': relative(manju_anchor, (29, WALK_Y, 29)),
-        'TraumaChamber': relative(manju_anchor, (29, WALK_Y, 28)),
+        'Shave': relative(manju_anchor, (22, 5, 29)),
+        'AutoShaver': relative(manju_anchor, (22, 5, 29)),
+        'TraumaEntry': relative(manju_anchor, (24, WALK_Y, 29)),
+        'Sweeten': relative(manju_anchor, (28, WALK_Y, 27)),
+        'TraumaChamber': relative(manju_anchor, (28, WALK_Y, 27)),
+        'TraumaRoomLow': relative(manju_anchor, (26, WALK_Y, 27)),
+        'TraumaRoomHigh': relative(manju_anchor, (31, WALK_Y, 32)),
+        'TraumaExit': relative(manju_anchor, (28, WALK_Y, 33)),
         'Shutter': relative(manju_anchor, (32, 5, 30)),
         'RejectHatch': relative(manju_anchor, (32, WALK_Y, 29)),
-        'Chiller': relative(manju_anchor, (29, 5, 35)),
-        'Hopper': relative(manju_anchor, (29, WALK_Y, 35)),
-        'Output': relative(manju_anchor, (27, WALK_Y, 35)),
-        'RejectGate': relative(manju_anchor, (32, WALK_Y, 28)),
+        'Chiller': relative(manju_anchor, (23, 5, 34)),
+        'Hopper': relative(manju_anchor, (23, WALK_Y, 34)),
+        'Output': relative(manju_anchor, (21, WALK_Y, 34)),
+        'RejectGate': relative(manju_anchor, (32, WALK_Y, 29)),
     })
 
     # 7. Zone F single-hopper pressing line anchor
@@ -1137,31 +1171,38 @@ def check_factory(b=None):
     if name_at(b, 37, 2, 31) != 'minecraft:barrel':
         errors.append(f'{b.name}: expected bone-meal barrel at (37, 2, 31), got {name_at(b, 37, 2, 31)}')
 
-    # Stasis chiller == 1 at (29, 5, 35) directly over west hopper at (29, 4, 35) into barrels (27..28, 4, 35)
-    if counts.get('mcyukkuri:stasis_chiller', 0) != 1 or chiller_cells[0][0] != (29, 5, 35):
-        errors.append(f'{b.name}: expected stasis_chiller == 1 at (29, 5, 35), got {chiller_cells}')
-    if state_at(b, 29, 4, 35) != ('minecraft:hopper', {'enabled': 'true', 'facing': 'west'}):
-        errors.append(f'{b.name}: expected west hopper at (29, 4, 35), got {state_at(b, 29, 4, 35)}')
-    for cx in (27, 28):
-        if name_at(b, cx, 4, 35) != 'minecraft:barrel':
-            errors.append(f'{b.name}: expected finished Manju barrel at ({cx}, 4, 35), got {name_at(b, cx, 4, 35)}')
+    # Stasis chiller == 1 at (23, 5, 34) directly over west hopper at (23, 4, 34) into barrels (21..22, 4, 34)
+    if counts.get('mcyukkuri:stasis_chiller', 0) != 1 or chiller_cells[0][0] != (23, 5, 34):
+        errors.append(f'{b.name}: expected stasis_chiller == 1 at (23, 5, 34), got {chiller_cells}')
+    if state_at(b, 23, 4, 34) != ('minecraft:hopper', {'enabled': 'true', 'facing': 'west'}):
+        errors.append(f'{b.name}: expected west hopper at (23, 4, 34), got {state_at(b, 23, 4, 34)}')
+    for cx in (21, 22):
+        if name_at(b, cx, 4, 34) != 'minecraft:barrel':
+            errors.append(f'{b.name}: expected finished Manju barrel at ({cx}, 4, 34), got {name_at(b, cx, 4, 34)}')
 
-    # Zone D automated stations: dry_brush_cleaner (18,5,29), auto_shaver (23,5,29), trauma_chamber (29,4,28)
-    # facing stop rail (29,4,29), beside 3-block shutter window (32,5,29..31) and z=29 reject rail hatch (32,4,29)
+    # Zone B catch cradles at (30/34/38/42, 4, 12) + cart dispenser at (46, 4, 13)
+    for bx in (30, 34, 38, 42):
+        if name_at(b, bx, FLOOR_Y, 12) != 'minecraft:yellow_wool' or name_at(b, bx, WALK_Y, 12) != 'minecraft:oak_pressure_plate':
+            errors.append(f'{b.name}: expected catch cradle (yellow_wool + oak_pressure_plate) at ({bx}, 4, 12)')
+    if name_at(b, 46, WALK_Y, 13) != 'minecraft:dispenser':
+        errors.append(f'{b.name}: expected cart dispenser at (46, 4, 13), got {name_at(b, 46, WALK_Y, 13)}')
+
+    # Zone D automated stations: dry_brush_cleaner (18,5,29), auto_shaver (22,5,29), enclosed 2C room trauma_chamber (28,4,27),
+    # facing open group floor behind shutter window (32,5,30..32) and z=29 reject rail hatch (32,4,29)
     if counts.get('mcyukkuri:dry_brush_cleaner', 0) != 1 or name_at(b, 18, 5, 29) != 'mcyukkuri:dry_brush_cleaner':
         errors.append(f'{b.name}: expected 1 dry_brush_cleaner at (18, 5, 29)')
     if name_at(b, 18, 4, 29) not in RAIL_BLOCKS:
         errors.append(f'{b.name}: expected rail beneath dry_brush_cleaner at (18, 4, 29)')
-    if counts.get('mcyukkuri:auto_shaver', 0) != 1 or name_at(b, 23, 5, 29) != 'mcyukkuri:auto_shaver':
-        errors.append(f'{b.name}: expected 1 auto_shaver at (23, 5, 29)')
-    if name_at(b, 23, 4, 29) not in RAIL_BLOCKS:
-        errors.append(f'{b.name}: expected rail beneath auto_shaver at (23, 4, 29)')
-    if counts.get('mcyukkuri:trauma_chamber', 0) != 1 or name_at(b, 29, 4, 28) != 'mcyukkuri:trauma_chamber':
-        errors.append(f'{b.name}: expected 1 trauma_chamber at (29, 4, 28)')
-    if name_at(b, 29, 4, 29) not in RAIL_BLOCKS:
-        errors.append(f'{b.name}: expected stop/switch rail at (29, 4, 29), got {name_at(b, 29, 4, 29)}')
-    if name_at(b, 32, 4, 29) not in RAIL_BLOCKS:
-        errors.append(f'{b.name}: expected continuous z=29 reject rail at (32, 4, 29), got {name_at(b, 32, 4, 29)}')
+    if counts.get('mcyukkuri:auto_shaver', 0) != 1 or name_at(b, 22, 5, 29) != 'mcyukkuri:auto_shaver':
+        errors.append(f'{b.name}: expected 1 auto_shaver at (22, 5, 29)')
+    if name_at(b, 22, 4, 29) not in RAIL_BLOCKS:
+        errors.append(f'{b.name}: expected rail beneath auto_shaver at (22, 4, 29)')
+    if name_at(b, 24, 4, 29) != 'minecraft:activator_rail':
+        errors.append(f'{b.name}: expected 2C unloader activator_rail at (24, 4, 29), got {name_at(b, 24, 4, 29)}')
+    if counts.get('mcyukkuri:trauma_chamber', 0) != 1 or name_at(b, 28, 4, 27) != 'mcyukkuri:trauma_chamber':
+        errors.append(f'{b.name}: expected 1 trauma_chamber at (28, 4, 27)')
+    if name_at(b, 31, 4, 29) not in RAIL_BLOCKS or name_at(b, 32, 4, 29) not in RAIL_BLOCKS:
+        errors.append(f'{b.name}: expected continuous z=29 reject rail across (31..32, 4, 29)')
     for sz in (30, 31, 32):
         if name_at(b, 32, 5, sz) != 'minecraft:glass' or name_at(b, 31, 5, sz) != f'minecraft:{TRIM_WOOD}_trapdoor':
             errors.append(f'{b.name}: expected D<->F shutter window at z={sz}')
@@ -1206,7 +1247,7 @@ def check_factory(b=None):
         'Zone B East': (52, 15),
         'Central Floor': (30, 20),
         'Zone C Vestibule': (8, 25),
-        'Zone D': (24, 34),
+        'Zone D': (20, 36),
         'Zone F North': (36, 26),
         'Zone F': (35, 34),
         'Zone F Pit Stair Top': (37, 34),
@@ -1217,6 +1258,8 @@ def check_factory(b=None):
             errors.append(f'{b.name}: {label} {cell} unreachable on foot from ({ENTRANCE_X}, 0)')
     if (8, 32) not in seen_gates:
         errors.append(f'{b.name}: Zone C pen interior (8, 32) unreachable through fence gate')
+    if (28, 30) not in seen_gates:
+        errors.append(f'{b.name}: Zone D enclosed 2C room (28, 30) unreachable through exit gate')
     if (52, 33) not in seen_gates:
         errors.append(f'{b.name}: Zone E pen interior (52, 33) unreachable through pen gate')
 

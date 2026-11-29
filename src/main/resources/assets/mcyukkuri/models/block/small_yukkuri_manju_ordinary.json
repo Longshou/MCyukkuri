@@ -1,0 +1,247 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "mcyukkuri:block/manju_block_ordinary",
+    "skin": "mcyukkuri:block/manju_block_ordinary",
+    "coaster": "mcyukkuri:block/manju_coaster"
+  },
+  "elements": [
+    {
+      "from": [
+        3.8,
+        0.0,
+        3.8
+      ],
+      "to": [
+        12.2,
+        0.55,
+        12.2
+      ],
+      "faces": {
+        "up": {
+          "texture": "#coaster",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ]
+        },
+        "north": {
+          "texture": "#coaster",
+          "uv": [
+            0.5,
+            13.5,
+            15.5,
+            15.5
+          ]
+        },
+        "south": {
+          "texture": "#coaster",
+          "uv": [
+            0.5,
+            13.5,
+            15.5,
+            15.5
+          ]
+        },
+        "east": {
+          "texture": "#coaster",
+          "uv": [
+            0.5,
+            13.5,
+            15.5,
+            15.5
+          ]
+        },
+        "west": {
+          "texture": "#coaster",
+          "uv": [
+            0.5,
+            13.5,
+            15.5,
+            15.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.6,
+        0.55,
+        4.6
+      ],
+      "to": [
+        11.4,
+        1.85,
+        11.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        },
+        "south": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        },
+        "east": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        },
+        "west": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.3,
+        1.85,
+        4.3
+      ],
+      "to": [
+        11.7,
+        4.35,
+        11.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skin",
+          "uv": [
+            1.0,
+            1.0,
+            7.0,
+            7.0
+          ]
+        },
+        "south": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        },
+        "east": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        },
+        "west": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        },
+        "up": {
+          "texture": "#skin",
+          "uv": [
+            1.0,
+            9.0,
+            7.0,
+            15.0
+          ]
+        },
+        "down": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            9.0,
+            15.0,
+            15.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.2,
+        4.35,
+        5.2
+      ],
+      "to": [
+        10.8,
+        5.45,
+        10.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        },
+        "south": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        },
+        "east": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        },
+        "west": {
+          "texture": "#skin",
+          "uv": [
+            9.0,
+            1.0,
+            15.0,
+            7.0
+          ]
+        },
+        "up": {
+          "texture": "#skin",
+          "uv": [
+            1.0,
+            9.0,
+            7.0,
+            15.0
+          ]
+        }
+      }
+    }
+  ]
+}

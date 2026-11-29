@@ -232,34 +232,38 @@ def verify_all():
     assert blocks[(37, 5, 28)][0] == 'minecraft:activator_rail'
     assert blocks[(37, 5, 29)][0] == 'mcyukkuri:press_vat'
 
-    # 2. Zone B Reimu/Marisa breeding line & 1C elevated cull line -> Zone F press_vat ne
+    # 2. Zone B Reimu/Marisa breeding line (catch cradles z=12 + cart dispenser + z=13 pickup rail) & 1C elevated cull line
     for bx in (30, 34, 38, 42):
         assert blocks[(bx, 4, 11)][0] == 'mcyukkuri:brood_restraint'
+        assert blocks[(bx, 3, 12)][0] == 'minecraft:yellow_wool'
+        assert blocks[(bx, 4, 12)][0] == 'minecraft:oak_pressure_plate'
+    assert blocks[(46, 4, 13)][0] == 'minecraft:dispenser'
     assert blocks[(52, 4, 11)][0] == 'mcyukkuri:restraint_frame'
-    p2_repro = trace_rail(blocks, (44, 4, 12), (20, 4, 12), 'P2 B 1B->1C Rail')
-    p2_reject = trace_rail(blocks, (20, 4, 13), (38, 5, 28), 'P2 1C->F Reject Bridge')
-    # Ensure (20,4,12) -> (20,4,13) seam connects too:
-    assert any(pt for pt, _ in _rail_seams((20, 4, 12), blocks[(20, 4, 12)][1]['shape'])
-               if pt in {s for s, _ in _rail_seams((20, 4, 13), blocks[(20, 4, 13)][1]['shape'])})
+    p2_repro = trace_rail(blocks, (45, 4, 13), (20, 4, 13), 'P2 B 1B->1C Pickup Rail')
+    p2_reject = trace_rail(blocks, (20, 4, 14), (38, 5, 28), 'P2 1C->F Reject Bridge')
+    assert any(pt for pt, _ in _rail_seams((20, 4, 13), blocks[(20, 4, 13)][1]['shape'])
+               if pt in {s for s, _ in _rail_seams((20, 4, 14), blocks[(20, 4, 14)][1]['shape'])})
     assert blocks[(38, 5, 28)][0] == 'minecraft:activator_rail'
     assert blocks[(38, 5, 29)][0] == 'mcyukkuri:press_vat'
 
     # 3. Zone D automated Manju line:
-    # 3a) Mainline -> 2A dry_brush_cleaner -> 2B auto_shaver -> 2C trauma_chamber -> 2E stasis_chiller
-    p3_manju = trace_rail(blocks, (16, 4, 29), (29, 5, 34), 'P3 D Manju Line -> 2E Chiller')
-    assert (18, 4, 29) in p3_manju and blocks[(18, 5, 29)][0] == 'mcyukkuri:dry_brush_cleaner'
-    assert (23, 4, 29) in p3_manju and blocks[(23, 5, 29)][0] == 'mcyukkuri:auto_shaver'
-    assert (29, 4, 29) in p3_manju and blocks[(29, 4, 28)] == ('mcyukkuri:trauma_chamber', {'facing': 'south', 'stage': '0'})
-    assert blocks[(29, 5, 35)][0] == 'mcyukkuri:stasis_chiller'
-    assert blocks[(29, 4, 35)] == ('minecraft:hopper', {'enabled': 'true', 'facing': 'west'})
-    assert blocks[(28, 4, 35)][0] == 'minecraft:barrel' and blocks[(27, 4, 35)][0] == 'minecraft:barrel'
+    # 3a) Pre-treatment rail: 2A dry_brush_cleaner -> 2B auto_shaver -> activator unload into enclosed 2C gate (25,4,29)
+    p3_pre = trace_rail(blocks, (16, 4, 29), (24, 4, 29), 'P3a D Pre-Treatment 2A->2B->2C')
+    assert (18, 4, 29) in p3_pre and blocks[(18, 5, 29)][0] == 'mcyukkuri:dry_brush_cleaner'
+    assert (22, 4, 29) in p3_pre and blocks[(22, 5, 29)][0] == 'mcyukkuri:auto_shaver'
+    assert blocks[(24, 4, 29)][0] == 'minecraft:activator_rail'
+    assert blocks[(25, 4, 29)][0] == 'minecraft:oak_fence_gate'
+    assert blocks[(28, 4, 27)] == ('mcyukkuri:trauma_chamber', {'facing': 'south', 'stage': '0'})
 
-    # 3b) Switched panic/reject spur at (29,4,29) straight east through (32,4,29) -> F press_vat nw activator (36,5,29)
-    p3_reject = trace_rail(
-        blocks, (16, 4, 29), (36, 5, 29),
-        'P3b D 2C->F Panic Reject',
-        switch_override={(29, 4, 29): 'east_west'},
-    )
+    # 3b) Exit rail from enclosed 2C south gate (28,4,33) -> elevated 2E stasis_chiller (23,5,34) -> hopper -> barrels
+    assert blocks[(28, 4, 33)][0] == 'minecraft:oak_fence_gate'
+    p3_chill = trace_rail(blocks, (28, 4, 34), (24, 5, 34), 'P3b D 2C Exit->2E Chiller')
+    assert blocks[(23, 5, 34)][0] == 'mcyukkuri:stasis_chiller'
+    assert blocks[(23, 4, 34)] == ('minecraft:hopper', {'enabled': 'true', 'facing': 'west'})
+    assert blocks[(22, 4, 34)][0] == 'minecraft:barrel' and blocks[(21, 4, 34)][0] == 'minecraft:barrel'
+
+    # 3c) Panic/reject spur from enclosed 2C east rail (31,4,29) through (32,4,29) -> F press_vat nw activator (36,5,29)
+    p3_reject = trace_rail(blocks, (31, 4, 29), (36, 5, 29), 'P3c D 2C->F Panic Reject')
     assert (32, 4, 29) in p3_reject
     assert blocks[(36, 5, 29)][0] == 'minecraft:activator_rail'
     assert blocks[(37, 5, 29)][0] == 'mcyukkuri:press_vat'
@@ -286,9 +290,10 @@ def verify_all():
 
     summary = [
         f'Pipeline 1 (A->F Non-Reimu/Marisa Direct Press): PASS ({len(p1)} rail blocks)',
-        f'Pipeline 2 (B 1B->1C Rail + 1C->F Elevated Bridge): PASS ({len(p2_repro)} + {len(p2_reject)} rail blocks)',
-        f'Pipeline 3a (D Automated Manju 2A->2B->2C->2E): PASS ({len(p3_manju)} rail blocks)',
-        f'Pipeline 3b (D 2C->F Panic Reject Spur): PASS ({len(p3_reject)} rail blocks)',
+        f'Pipeline 2 (B 1B Catch Cradles + z=13 Pickup + 1C->F Bridge): PASS ({len(p2_repro)} + {len(p2_reject)} rail blocks)',
+        f'Pipeline 3a (D Automated Pre-Treatment 2A->2B->2C Unload): PASS ({len(p3_pre)} rail blocks)',
+        f'Pipeline 3b (D Enclosed 2C Room -> 2E Chiller): PASS ({len(p3_chill)} rail blocks)',
+        f'Pipeline 3c (D 2C->F Panic Reject Spur): PASS ({len(p3_reject)} rail blocks)',
         f'Pipeline 4 (E->F Elevated Underpass + 3-Pier Single-Hopper Stack): PASS ({len(p4_e_press)} rail blocks)',
         'Pipeline 5 (Hall Bridges & Zone F Underpass Walkability): PASS (all zones & pit floor reachable)',
     ]

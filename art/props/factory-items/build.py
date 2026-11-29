@@ -582,22 +582,22 @@ def _draw_anti_non_yukkuri_medicine():
     return _paint_icon_rgba(i)
 
 
-# ---- 5. sweet_lure_box (Sedative Sweets + Spring-Loaded Wire-Mesh Trap Cage: 16x16 icon + 5 block models) --------
+# ---- 5. sweet_lure_box (2x2 Multi-Catch One-Way-Gate Sedative Trap: 16x16 icon + 16 quadrant models) ----------
 CREAM = ['#8c7a5c', '#b6a481', '#d7c8a6', '#ece2c7', '#f9f4e4']
 
 LURE_ITEM = [
     "................",
-    "......iiiiii....",
-    ".....iI.n..Ini..",
-    "....iI..n.n..Ii.",
-    "....i.n..n..n.i.",
-    "....ii.n...n.ii.",
-    ".....iii..iii.i.",
-    "...PJT....ikMki.",
-    "..pJMYpq..ikcki.",
-    ".odCCCCCdoobbbo.",
+    "....iiiiiiiiii..",
+    "...iI.n.kk.n.Ii.",
+    "..iI..n.MM.n..i.",
+    "..i.n......n..i.",
+    "..i.n.PJT..n..i.",
+    "..i..pJMYp.n..i.",
+    "..i..dkckd.kk.i.",
+    "..i.dCCCCCdkMki.",
+    "..i.bbbbbbbkk.i.",
     ".oBbbbbbbbbbbbo.",
-    ".obmmmkMckmmbbo.",
+    ".obmmmbbbbbmmbo.",
     ".oBbbbbbbbbbbbo.",
     "..oooooooooooo..",
     "................",
@@ -615,19 +615,6 @@ def _draw_sweet_lure_box_sprite():
         q=(SEDATIVE, 2), p=(SEDATIVE, 4),
         P=(PINK, 3), J=(JUICE, 3), Y=(GOLD, 2), T=(SEDATIVE, 3),
     ), LURE_ITEM)
-    # Outline exposed sweets/sugar mound edge with soft PAPER[0] against sky
-    sugar_o = _rgba(PAPER[0])
-    to_outline = set()
-    for y in range(6, 10):
-        for x in range(1, 10):
-            if (x, y) not in i.px and any(
-                (x + dx, y + dy) in i.px and 7 <= (y + dy) <= 8 and 2 <= (x + dx) <= 8
-                and LURE_ITEM[y + dy][x + dx] in ('P', 'J', 'T', 'M', 'Y', 'p', 'q')
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
-            ):
-                to_outline.add((x, y))
-    for xy in to_outline:
-        i.px[xy] = sugar_o
     return _paint_icon_rgba(i)
 
 
@@ -758,68 +745,108 @@ def _all_faces(tex_key, uv):
     return {d: _bf(tex_key, uv) for d in ('up', 'down', 'north', 'south', 'east', 'west')}
 
 
-def _tray_and_dish_elements():
-    """Wide wooden trap base (x/z=1.0..15.0, y=0..2.75) + slim ceramic dish (y=1.64..2.35).
+def _omit_seam_faces(lo, hi, faces):
+    """Strip y=0 down faces and x=16 / z=16 multiblock join faces so mirrored quadrants assemble cleanly."""
+    out = dict(faces)
+    if abs(lo[1]) < 1e-4:
+        out.pop('down', None)
+    if abs(lo[0]) < 1e-4:
+        out.pop('west', None)
+    if abs(hi[0] - 16.0) < 1e-4:
+        out.pop('east', None)
+    if abs(lo[2]) < 1e-4:
+        out.pop('north', None)
+    if abs(hi[2] - 16.0) < 1e-4:
+        out.pop('south', None)
+    return out
 
-    ZERO y=0 down faces, ZERO coplanar overlaps; leaves 11.6 x 11.6 clear interior for zero-clipping capture.
+
+def _nw_pen_structure_elements():
+    """NW quadrant of the 2x2 multi-catch one-way-gate sedative pen (x=0.8..16.0, z=0.8..16.0, y=0..14.85).
+
+    Provides an unbroken 28.4 x 28.4 x 12.2 unit cage interior across the 2x2 assembly,
+    low brass-sill one-way inward-swinging flap gates on all 4 sides, and a shared center feast platter.
     """
+    IRON_UV = (13.5, 0.5, 15.5, 4.5)
+    BRASS_UV = (13.5, 5.5, 15.5, 9.5)
     CREAM_UV = (13.5, 10.5, 15.5, 15.5)
+    MESH_UV = (0.0, 0.0, 13.0, 13.0)
+
+    def b(lo, hi, faces, rot=None):
+        return _bbox(lo, hi, _omit_seam_faces(lo, hi, faces), rot=rot)
+
     elements = [
-        # Wooden floor slab (no y=0 down face!)
-        _bbox((1.0, 0.0, 1.0), (15.0, 1.6, 15.0), {
-            'up': _bf('wood', (1.0, 1.0, 15.0, 15.0)),
-            'north': _bf('wood', (1.0, 14.0, 15.0, 15.6)),
-            'south': _bf('wood', (1.0, 14.0, 15.0, 15.6)),
-            'east': _bf('wood', (1.0, 14.0, 15.0, 15.6)),
-            'west': _bf('wood', (1.0, 1.0, 15.0, 15.6)),
+        # Outer wooden floor plinth + slim inner slatted mat (y=0..1.6 / y=0..0.45, zero y=0 down face)
+        b((0.8, 0.0, 0.8), (2.2, 1.6, 16.0), {
+            'up': _bf('wood', (1.0, 1.0, 2.4, 15.5)),
+            'north': _bf('wood', (1.0, 13.8, 2.4, 15.4)),
+            'east': _bf('wood', (1.0, 13.8, 15.5, 15.4)),
+            'west': _bf('wood', (1.0, 13.8, 15.5, 15.4)),
         }),
-        # Wooden outer rim walls (y=1.6..2.75, 1.4-unit border leaving open 12.2x12.2 interior)
-        _bbox((1.0, 1.6, 1.0), (15.0, 2.75, 2.4), {
-            'up': _bf('wood', (1.0, 1.0, 15.0, 2.4)),
-            'north': _bf('wood', (1.0, 12.85, 15.0, 14.0)),
-            'south': _bf('wood', (1.0, 12.85, 15.0, 14.0)),
-            'east': _bf('wood', (1.0, 12.85, 2.4, 14.0)),
-            'west': _bf('wood', (1.0, 12.85, 2.4, 14.0)),
+        b((2.2, 0.0, 0.8), (16.0, 1.6, 2.2), {
+            'up': _bf('wood', (2.2, 1.0, 15.5, 2.4)),
+            'north': _bf('wood', (2.2, 13.8, 15.5, 15.4)),
+            'south': _bf('wood', (2.2, 13.8, 15.5, 15.4)),
+            'east': _bf('wood', (1.0, 13.8, 2.4, 15.4)),
         }),
-        _bbox((1.0, 1.6, 13.6), (15.0, 2.75, 15.0), {
-            'up': _bf('wood', (1.0, 13.6, 15.0, 15.0)),
-            'north': _bf('wood', (1.0, 12.85, 15.0, 14.0)),
-            'south': _bf('wood', (1.0, 12.85, 15.0, 14.0)),
-            'east': _bf('wood', (13.6, 12.85, 15.0, 14.0)),
-            'west': _bf('wood', (13.6, 12.85, 15.0, 14.0)),
+        b((2.2, 0.0, 2.2), (16.0, 0.45, 16.0), {
+            'up': _bf('wood', (2.2, 2.2, 15.5, 15.5)),
         }),
-        _bbox((1.0, 1.6, 2.4), (2.4, 2.75, 13.6), {
-            'up': _bf('wood', (1.0, 2.4, 2.4, 13.6)),
-            'east': _bf('wood', (2.4, 12.85, 13.6, 14.0)),
-            'west': _bf('wood', (2.4, 12.85, 13.6, 14.0)),
+        # Wooden corner curbs flanking the wide one-way gate doorways (x=10.8..16 on north, z=10.8..16 on west stay open!)
+        b((0.8, 1.6, 0.8), (10.8, 2.35, 1.8), {d: _bf('wood', (1.0, 13.0, 11.0, 14.2)) for d in ('up', 'north', 'south', 'west')}),
+        b((0.8, 1.6, 1.8), (1.8, 2.35, 10.8), {
+            'up': _bf('wood', (1.0, 2.0, 2.0, 11.0)),
+            'east': _bf('wood', (2.0, 13.0, 11.0, 14.2)),
+            'west': _bf('wood', (2.0, 13.0, 11.0, 14.2)),
         }),
-        _bbox((13.6, 1.6, 2.4), (15.0, 2.75, 13.6), {
-            'up': _bf('wood', (13.6, 2.4, 15.0, 13.6)),
-            'east': _bf('wood', (2.4, 12.85, 13.6, 14.0)),
-            'west': _bf('wood', (2.4, 12.85, 13.6, 14.0)),
-        }),
-        # Glazed cream ceramic dish (x/z=4.6..11.4, low profile y=1.64..2.35)
-        _bbox((4.8, 1.64, 4.8), (11.2, 2.04, 11.2), {
-            d: _bf('cage', CREAM_UV) for d in ('up', 'north', 'south', 'east', 'west')
-        }),
-        _bbox((4.6, 2.04, 4.6), (11.4, 2.35, 5.15), {
-            d: _bf('cage', CREAM_UV) for d in ('up', 'north', 'south', 'east', 'west')
-        }),
-        _bbox((4.6, 2.04, 10.85), (11.4, 2.35, 11.4), {
-            d: _bf('cage', CREAM_UV) for d in ('up', 'north', 'south', 'east', 'west')
-        }),
-        _bbox((4.6, 2.04, 5.15), (5.15, 2.35, 10.85), {
-            d: _bf('cage', CREAM_UV) for d in ('up', 'east', 'west')
-        }),
-        _bbox((10.85, 2.04, 5.15), (11.4, 2.35, 10.85), {
-            d: _bf('cage', CREAM_UV) for d in ('up', 'east', 'west')
-        }),
+        # Low flush brass threshold sills at the north & west one-way entrance doorways
+        b((10.8, 1.6, 0.8), (16.0, 1.78, 1.8), {d: _bf('cage', BRASS_UV) for d in ('up', 'north', 'south', 'east')}),
+        b((0.8, 1.6, 10.8), (1.8, 1.78, 16.0), {d: _bf('cage', BRASS_UV) for d in ('up', 'south', 'east', 'west')}),
+
+        # Wrought-iron corner post, side doorway posts, doorway lintels, and upper perimeter rails
+        b((0.9, 2.36, 0.9), (1.7, 13.4, 1.7), {d: _bf('cage', IRON_UV) for d in ('north', 'south', 'east', 'west')}),
+        b((10.1, 2.36, 0.9), (10.75, 7.20, 1.7), {d: _bf('cage', IRON_UV) for d in ('north', 'south', 'east', 'west')}),
+        b((0.9, 2.36, 10.1), (1.7, 7.20, 10.75), {d: _bf('cage', IRON_UV) for d in ('north', 'south', 'east', 'west')}),
+        b((10.1, 7.20, 0.9), (16.0, 7.80, 1.7), _all_faces('cage', IRON_UV)),
+        b((0.9, 7.20, 10.1), (1.7, 7.80, 16.0), _all_faces('cage', IRON_UV)),
+        b((0.9, 13.4, 0.9), (1.7, 14.1, 16.0), _all_faces('cage', IRON_UV)),
+        b((1.7, 13.4, 0.9), (16.0, 14.1, 1.7), {d: _bf('cage', IRON_UV) for d in ('up', 'down', 'north', 'south')}),
+
+        # Cutout wrought-iron wire-mesh walls + transoms above doorway openings
+        b((1.25, 2.36, 1.7), (1.35, 13.4, 10.1), {d: _bf('cage', MESH_UV) for d in ('east', 'west')}),
+        b((1.25, 7.81, 10.75), (1.35, 13.4, 16.0), {d: _bf('cage', MESH_UV) for d in ('east', 'west')}),
+        b((1.7, 2.36, 1.25), (10.1, 13.4, 1.35), {d: _bf('cage', MESH_UV) for d in ('north', 'south')}),
+        b((10.75, 7.81, 1.25), (16.0, 13.4, 1.35), {d: _bf('cage', MESH_UV) for d in ('north', 'south')}),
+
+        # North & West one-way inward-tilted brass flap tines (angle=22.5 tilts bottom inward +Z / +X, blocking exit!)
+        b((10.8, 6.95, 1.15), (15.9, 7.18, 1.45), _all_faces('cage', BRASS_UV)),
+        b((1.15, 6.95, 10.8), (1.45, 7.18, 15.9), _all_faces('cage', BRASS_UV)),
+        *[
+            b((tx, 2.05, 1.18), (tx + 0.34, 6.92, 1.42), _all_faces('cage', BRASS_UV),
+              rot={'origin': [13.5, 6.95, 1.3], 'axis': 'x', 'angle': 22.5})
+            for tx in (11.3, 12.8, 14.3)
+        ],
+        *[
+            b((1.18, 2.05, tz), (1.42, 6.92, tz + 0.34), _all_faces('cage', BRASS_UV),
+              rot={'origin': [1.3, 6.95, 13.5], 'axis': 'z', 'angle': 22.5})
+            for tz in (11.3, 12.8, 14.3)
+        ],
+
+        # Wire-mesh roof canopy & centered brass carry handle crossing the 2x2 center
+        b((1.7, 13.85, 1.7), (16.0, 13.95, 16.0), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}),
+        b((12.4, 14.12, 15.45), (16.0, 14.48, 16.0), _all_faces('cage', BRASS_UV)),
+        b((14.4, 14.48, 15.20), (16.0, 14.88, 16.0), {d: _bf('cage', BRASS_UV) for d in ('up', 'north', 'south', 'east', 'west')}),
+
+        # Shared central glazed ceramic feast platter (spacious 12 x 12 u centered across the 2x2 assembly)
+        b((10.0, 0.46, 10.0), (16.0, 0.85, 16.0), {d: _bf('cage', CREAM_UV) for d in ('up', 'north', 'west')}),
+        b((10.0, 0.85, 10.0), (16.0, 1.24, 10.55), {d: _bf('cage', CREAM_UV) for d in ('up', 'north', 'south', 'east', 'west')}),
+        b((10.0, 0.85, 10.55), (10.55, 1.24, 16.0), {d: _bf('cage', CREAM_UV) for d in ('up', 'south', 'east', 'west')}),
     ]
     return elements
 
 
 def _sugar_box(lo, hi):
-    """Granulated pale-mint sedative sugar mound/crumb. Omits down face when resting on dish floor."""
+    """Granulated pale-mint sedative sugar mound/crumb. Strips seam & bottom faces when flush."""
     dx = min(14.0, hi[0] - lo[0])
     dy = min(14.0, hi[1] - lo[1])
     dz = min(14.0, hi[2] - lo[2])
@@ -830,154 +857,97 @@ def _sugar_box(lo, hi):
         'east': _bf('sugar', (1, 1, 1 + dz, 1 + dy)),
         'west': _bf('sugar', (1, 1, 1 + dz, 1 + dy)),
     }
-    if lo[1] > 2.2:
+    if lo[1] > 0.90:
         faces['down'] = _bf('sugar', (1, 1, 1 + dx, 1 + dz))
-    return _bbox(lo, hi, faces)
+    return _bbox(lo, hi, _omit_seam_faces(lo, hi, faces))
 
 
 def _sweet_box(lo, hi, quad):
-    """Bright pastel/amber candy mapped strictly inside its 8x8 quadrant (inset by 1 texel)."""
     u0, v0 = quad[0] * 8 + 1, quad[1] * 8 + 1
     u1, v1 = u0 + 6, v0 + 6
-    return _bbox(lo, hi, _all_faces('sweets', (u0, v0, u1, v1)))
+    return _bbox(lo, hi, _omit_seam_faces(lo, hi, _all_faces('sweets', (u0, v0, u1, v1))))
 
 
-def _sweets_elements(bites):
+def _nw_sweets_elements(bites):
+    """Generous multi-tier sedative sweets platter sized for a whole group of wild yukkuris."""
     if bites == 0:
         return [
-            _sugar_box((5.05, 2.07, 5.05), (10.95, 3.45, 10.95)),
-            _sugar_box((5.65, 3.30, 5.65), (10.35, 4.35, 10.35)),
-            _sugar_box((6.55, 4.18, 6.55), (9.45, 4.95, 9.45)),
-            _sweet_box((5.45, 4.26, 5.55), (6.95, 5.20, 7.05), (0, 0)),   # Pink (NW)
-            _sweet_box((7.35, 4.82, 6.65), (8.95, 5.65, 8.25), (1, 0)),   # Amber (Peak)
-            _sweet_box((5.70, 4.10, 8.50), (7.20, 5.15, 10.00), (0, 1)),  # Mint (SW)
-            _sweet_box((8.55, 4.12, 8.45), (10.05, 5.20, 9.95), (1, 1)),  # Lemon (SE)
+            _sugar_box((10.8, 0.86, 10.8), (16.0, 2.55, 16.0)),
+            _sugar_box((12.0, 2.58, 12.0), (16.0, 3.85, 16.0)),
+            _sugar_box((13.4, 3.88, 13.4), (16.0, 4.95, 16.0)),
+            _sweet_box((11.5, 2.60, 11.4), (13.0, 3.55, 12.9), (0, 0)),
+            _sweet_box((14.0, 4.98, 13.9), (15.5, 5.75, 15.4), (1, 0)),
+            _sweet_box((12.3, 3.91, 14.3), (13.8, 4.75, 15.8), (0, 1)),
         ]
     if bites == 1:
         return [
-            _sugar_box((5.10, 2.07, 5.10), (10.90, 3.10, 10.90)),
-            _sugar_box((6.60, 2.95, 5.30), (10.70, 3.95, 9.35)),
-            _sweet_box((7.10, 3.80, 5.65), (8.65, 4.75, 7.20), (0, 0)),   # Pink
-            _sweet_box((8.90, 3.80, 7.20), (10.45, 4.85, 8.75), (1, 0)),  # Amber
+            _sugar_box((10.9, 0.86, 10.9), (16.0, 1.98, 16.0)),
+            _sugar_box((12.8, 2.01, 12.6), (16.0, 3.05, 16.0)),
+            _sweet_box((12.9, 3.08, 12.9), (14.4, 3.95, 14.4), (0, 0)),
+            _sweet_box((14.2, 3.12, 14.2), (15.6, 3.91, 15.6), (1, 1)),
         ]
     if bites == 2:
         return [
-            _sugar_box((6.30, 2.07, 5.35), (10.70, 2.72, 10.00)),
-            _sugar_box((5.30, 2.07, 8.40), (6.20, 2.55, 9.95)),
-            _sweet_box((8.05, 2.58, 6.95), (9.55, 3.55, 8.45), (1, 0)),   # Amber
+            _sugar_box((11.6, 0.86, 11.6), (16.0, 1.52, 16.0)),
+            _sweet_box((13.2, 1.55, 13.2), (14.6, 2.38, 14.6), (1, 0)),
         ]
     return [
-        _sugar_box((5.45, 2.07, 5.60), (6.75, 2.52, 6.80)),
-        _sugar_box((8.65, 2.07, 5.45), (10.10, 2.56, 6.75)),
-        _sugar_box((7.15, 2.07, 8.15), (8.60, 2.48, 9.55)),
-        _sugar_box((5.40, 2.07, 9.00), (6.55, 2.46, 10.15)),
+        _sugar_box((11.5, 0.86, 12.0), (12.7, 1.24, 13.2)),
+        _sugar_box((13.8, 0.86, 11.6), (15.0, 1.28, 12.8)),
+        _sugar_box((12.9, 0.86, 14.1), (14.1, 1.22, 15.3)),
     ]
 
 
-def _hardware_and_cage_elements(trapped):
-    """Front brass trip plate, rear external brass torsion springs, and wide non-clipping wrought-iron cage dome."""
-    IRON_UV = (13.5, 0.5, 15.5, 4.5)
-    BRASS_UV = (13.5, 5.5, 15.5, 9.5)
-    SPRING_UV = (0.5, 13.5, 7.5, 15.5)
-    MESH_UV = (0.0, 0.0, 13.0, 13.0)
-
-    elements = [
-        # External rear coiled brass torsion springs & hinge blocks strictly behind cage rim (z=14.52..14.98)
-        _bbox((3.4, 2.78, 14.52), (5.4, 3.45, 14.98), _all_faces('cage', SPRING_UV)),
-        _bbox((10.6, 2.78, 14.52), (12.6, 3.45, 14.98), _all_faces('cage', SPRING_UV)),
-        _bbox((6.8, 2.78, 14.52), (9.2, 3.38, 14.98), _all_faces('cage', BRASS_UV)),
-    ]
-
-    if trapped:
-        # Snapped-down front brass trip plate + clamped front brass latch outside rim
-        elements += [
-            _bbox((5.6, 2.78, 2.55), (10.4, 3.00, 3.85), _all_faces('cage', BRASS_UV)),
-            _bbox((7.1, 2.30, 1.06), (8.9, 3.65, 1.56), _all_faces('cage', BRASS_UV)),
-        ]
-        y_base = 2.80
-        rot = None
-    else:
-        # Armed front brass trip treadle + upright catch + clean external rear spring brackets at x=1.05..1.55 & 14.45..14.95
-        elements += [
-            _bbox((5.6, 2.78, 2.55), (10.4, 3.10, 3.85), _all_faces('cage', BRASS_UV)),
-            _bbox((7.6, 3.13, 2.65), (8.4, 3.65, 3.15), _all_faces('cage', BRASS_UV)),
-            _bbox((1.05, 2.78, 13.30), (1.55, 3.85, 14.45), _all_faces('cage', BRASS_UV)),
-            _bbox((14.45, 2.78, 13.30), (14.95, 3.85, 14.45), _all_faces('cage', BRASS_UV)),
-        ]
-        y_base = 3.25
-        # Pivot placed above & behind rear cage bar so +45 deg lift swings purely UP and BACK with zero wood intersection
-        rot = {'origin': [8.0, 3.25, 14.4], 'axis': 'x', 'angle': 45.0}
-
-    y0 = y_base
-    y1 = y0 + 0.60       # bottom iron rail top
-    y2 = y0 + 9.40       # upper iron rim bottom (interior clearance >= 9.4 u above rail, > 10.7 u above dish floor)
-    y3 = y2 + 0.60       # upper iron rim top
-    y4 = y3 + 0.03
-    y5 = y4 + 0.10
-    y6 = y5 + 0.04
-    y7 = y6 + 0.60
-    y_roof0 = y6 + 0.28
-    y_roof1 = y_roof0 + 0.10
-    y_bar0 = y7 + 0.03
-    y_bar1 = y_bar0 + 0.30
-    y_knob0 = y_bar1 + 0.03
-    y_knob1 = y_knob0 + 0.22
-
-    ns_rail = lambda x0, x1, ya, yb, z0, z1: _bbox((x0, ya, z0), (x1, yb, z1), _all_faces('cage', IRON_UV), rot=rot)
-    ew_rail = lambda x0, x1, ya, yb, z0, z1: _bbox(
-        (x0, ya, z0), (x1, yb, z1),
-        {d: _bf('cage', IRON_UV) for d in ('up', 'down', 'east', 'west')},
-        rot=rot,
-    )
-    post = lambda x0, x1, z0, z1: _bbox(
-        (x0, y1, z0), (x1, y2, z1),
-        {d: _bf('cage', IRON_UV) for d in ('north', 'south', 'east', 'west')},
-        rot=rot,
-    )
-
-    elements += [
-        # Wide wrought-iron base frame (x=1.6..14.4, z=1.6..14.4; hollow interior 2.2..13.8 = 11.6 u wide)
-        ns_rail(1.6, 14.4, y0, y1, 1.6, 2.2),
-        ns_rail(1.6, 14.4, y0, y1, 13.8, 14.4),
-        ew_rail(1.6, 2.2, y0, y1, 2.2, 13.8),
-        ew_rail(13.8, 14.4, y0, y1, 2.2, 13.8),
-        # Four wrought-iron corner posts
-        post(1.6, 2.2, 1.6, 2.2),
-        post(13.8, 14.4, 1.6, 2.2),
-        post(1.6, 2.2, 13.8, 14.4),
-        post(13.8, 14.4, 13.8, 14.4),
-        # Cutout wire-mesh side walls (0.10 thick, non-coplanar)
-        _bbox((2.2, y1, 1.85), (13.8, y2, 1.95), {d: _bf('cage', MESH_UV) for d in ('north', 'south')}, rot=rot),
-        _bbox((2.2, y1, 14.05), (13.8, y2, 14.15), {d: _bf('cage', MESH_UV) for d in ('north', 'south')}, rot=rot),
-        _bbox((1.85, y1, 2.2), (1.95, y2, 13.8), {d: _bf('cage', MESH_UV) for d in ('east', 'west')}, rot=rot),
-        _bbox((14.05, y1, 2.2), (14.15, y2, 13.8), {d: _bf('cage', MESH_UV) for d in ('east', 'west')}, rot=rot),
-        # Upper wrought-iron frame
-        ns_rail(1.6, 14.4, y2, y3, 1.6, 2.2),
-        ns_rail(1.6, 14.4, y2, y3, 13.8, 14.4),
-        ew_rail(1.6, 2.2, y2, y3, 2.2, 13.8),
-        ew_rail(13.8, 14.4, y2, y3, 2.2, 13.8),
-        # Stepped dome shoulder mesh panels bridging outer rim to upper crown
-        _bbox((2.2, y4, 2.2), (13.8, y5, 3.2), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
-        _bbox((2.2, y4, 12.8), (13.8, y5, 13.8), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
-        _bbox((2.2, y4, 3.2), (3.2, y5, 12.8), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
-        _bbox((12.8, y4, 3.2), (13.8, y5, 12.8), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
-        # Upper dome crown iron frame
-        ns_rail(3.2, 12.8, y6, y7, 3.2, 3.8),
-        ns_rail(3.2, 12.8, y6, y7, 12.2, 12.8),
-        ew_rail(3.2, 3.8, y6, y7, 3.8, 12.2),
-        ew_rail(12.2, 12.8, y6, y7, 3.8, 12.2),
-        # Recessed cutout wire-mesh dome roof + top brass handle
-        _bbox((3.8, y_roof0, 3.8), (12.2, y_roof1, 12.2), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=rot),
-        _bbox((3.8, y_bar0, 7.6), (12.2, y_bar1, 8.4), _all_faces('cage', BRASS_UV), rot=rot),
-        _bbox((7.2, y_knob0, 7.3), (8.8, y_knob1, 8.7), _all_faces('cage', BRASS_UV), rot=rot),
-    ]
-    return elements
+def _mirror_lure_element(el, flip_x, flip_z):
+    lo = list(el['from'])
+    hi = list(el['to'])
+    faces = dict(el['faces'])
+    if flip_x:
+        lo[0], hi[0] = 16.0 - hi[0], 16.0 - lo[0]
+        nf = dict(faces)
+        for a, b in (('west', 'east'),):
+            has_a, has_b = a in faces, b in faces
+            nf.pop(a, None)
+            nf.pop(b, None)
+            if has_a:
+                nf[b] = faces[a]
+            if has_b:
+                nf[a] = faces[b]
+        faces = nf
+    if flip_z:
+        lo[2], hi[2] = 16.0 - hi[2], 16.0 - lo[2]
+        nf = dict(faces)
+        has_n, has_s = 'north' in faces, 'south' in faces
+        nf.pop('north', None)
+        nf.pop('south', None)
+        if has_n:
+            nf['south'] = faces['north']
+        if has_s:
+            nf['north'] = faces['south']
+        faces = nf
+    rot = None
+    if 'rotation' in el:
+        src_r = el['rotation']
+        ox, oy, oz = src_r['origin']
+        ang = src_r['angle']
+        ax = src_r['axis']
+        if flip_x:
+            ox = 16.0 - ox
+            if ax == 'z':
+                ang = -ang
+        if flip_z:
+            oz = 16.0 - oz
+            if ax == 'x':
+                ang = -ang
+        rot = {'origin': [round(ox, 4), round(oy, 4), round(oz, 4)], 'axis': ax, 'angle': ang}
+    return _bbox(lo, hi, faces, rot=rot)
 
 
-def _sweet_lure_block_model(bites, trapped=False):
-    elements = _tray_and_dish_elements()
-    elements += _sweets_elements(bites)
-    elements += _hardware_and_cage_elements(trapped=trapped)
+def _sweet_lure_block_model(part, bites):
+    base_nw = _nw_pen_structure_elements() + _nw_sweets_elements(bites)
+    flip_x = part in ('ne', 'se')
+    flip_z = part in ('sw', 'se')
+    elements = [_mirror_lure_element(e, flip_x, flip_z) for e in base_nw]
 
     return {
         'parent': 'minecraft:block/block',
@@ -988,6 +958,126 @@ def _sweet_lure_block_model(bites, trapped=False):
             'sugar': 'mcyukkuri:block/sweet_lure_box_sugar',
             'sweets': 'mcyukkuri:block/sweet_lure_box_sweets',
             'cage': 'mcyukkuri:block/sweet_lure_box_cage',
+        },
+        'elements': elements,
+    }
+
+
+# ---- 6. Placeable 3D Ground Mini-Blocks for small_yukkuri_manju & large_yukkuri_manju ---------------------------
+MANJU_TIER_NAMES = {
+    '': 'ordinary',
+    '_sweetened': 'sweetened',
+    '_rich': 'rich',
+    '_supreme': 'supreme',
+}
+
+
+def _block_manju_coaster_tex():
+    """16x16 warm light-oak tray + crisp white-ivory parchment paper coaster."""
+    img = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            if x in (0, 15) or y in (0, 15):
+                img.putpixel((x, y), _rgba(PLANK[1]))
+            elif x == 1 or y == 1 or x == 14 or y == 14:
+                img.putpixel((x, y), _rgba(PLANK[3]))
+            elif _noise('manju_paper', x, y) > 0.65:
+                img.putpixel((x, y), _rgba(PAPER[4]))
+            else:
+                img.putpixel((x, y), _rgba(PAPER[3]))
+    return img
+
+
+def _block_manju_tex(tier_suffix):
+    """16x16 4-quadrant skin/dough atlas for placed Manju ground blocks:
+      (0,0) serene closed-eye front face; (1,0) side/back dough; (0,1) glazed crown top; (1,1) warm undercrust.
+    """
+    spec = MANJU_TIERS[tier_suffix]
+    ramp = spec['ramp']
+    img = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            qx, lx = divmod(x, 8)
+            qy, ly = divmod(y, 8)
+            if (qx, qy) == (0, 0):
+                # Front face: smooth bright dough with serene neutral closed-eye (- -) and calm (-) mouth
+                if ly >= 6:
+                    c = ramp[1]
+                elif ly <= 1:
+                    c = ramp[4 if spec['glint'] else 3]
+                else:
+                    c = ramp[3 if lx in (2, 3, 4, 5) else 2]
+            elif (qx, qy) == (1, 0):
+                c = ramp[4 if (spec['glint'] and ly <= 1) else (1 if ly >= 6 else (3 if ly <= 2 else 2))]
+            elif (qx, qy) == (0, 1):
+                c = ramp[4 if spec['cream_highlight'] else 3]
+                if spec['extra_glaze'] and (lx + ly) in (5, 8):
+                    c = ramp[4]
+                elif not spec['extra_glaze'] and lx in (0, 7) or ly in (0, 7):
+                    c = ramp[2]
+            else:
+                c = ramp[0] if ly in (0, 7) else ramp[1]
+            img.putpixel((x, y), _rgba(c))
+    # Neutral closed eyes & calm mouth cleanly inside (0,0) quadrant [1..6, 1..6]
+    eye_c = _rgba('#2b1a14')
+    mouth_c = _rgba('#4c241b')
+    for ex, ey in ((1, 3), (2, 3), (5, 3), (6, 3)):
+        img.putpixel((ex, ey), eye_c)
+    for mx, my in ((3, 5), (4, 5)):
+        img.putpixel((mx, my), mouth_c)
+    return img
+
+
+def _manju_block_model(tex_key, large):
+    """Build a crisp rounded hairless Manju bun seated on a folded parchment coaster (no y=0 down faces)."""
+    FACE_UV = (1.0, 1.0, 7.0, 7.0)
+    SIDE_UV = (9.0, 1.0, 15.0, 7.0)
+    TOP_UV = (1.0, 9.0, 7.0, 15.0)
+    UNDER_UV = (9.0, 9.0, 15.0, 15.0)
+    COAST_UV = (1.0, 1.0, 15.0, 15.0)
+
+    def tier_faces(lo, hi, omit_up=False, omit_down=False, show_face=False):
+        f = {
+            'north': _bf('skin', FACE_UV if show_face else SIDE_UV),
+            'south': _bf('skin', SIDE_UV),
+            'east': _bf('skin', SIDE_UV),
+            'west': _bf('skin', SIDE_UV),
+        }
+        if not omit_up:
+            f['up'] = _bf('skin', TOP_UV)
+        if not omit_down and abs(lo[1]) > 1e-4:
+            f['down'] = _bf('skin', UNDER_UV)
+        return _bbox(lo, hi, f)
+
+    if large:
+        elements = [
+            _bbox((1.8, 0.0, 1.8), (14.2, 0.65, 14.2), {
+                d: _bf('coaster', COAST_UV if d == 'up' else (0.5, 13.5, 15.5, 15.5))
+                for d in ('up', 'north', 'south', 'east', 'west')
+            }),
+            tier_faces((2.6, 0.65, 2.6), (13.4, 2.20, 13.4), omit_up=True, omit_down=True),
+            tier_faces((2.2, 2.20, 2.2), (13.8, 6.65, 13.8), show_face=True),
+            tier_faces((3.1, 6.65, 3.1), (12.9, 8.25, 12.9), omit_down=True),
+            tier_faces((4.4, 8.25, 4.4), (11.6, 9.15, 11.6), omit_down=True),
+        ]
+    else:
+        elements = [
+            _bbox((3.8, 0.0, 3.8), (12.2, 0.55, 12.2), {
+                d: _bf('coaster', COAST_UV if d == 'up' else (0.5, 13.5, 15.5, 15.5))
+                for d in ('up', 'north', 'south', 'east', 'west')
+            }),
+            tier_faces((4.6, 0.55, 4.6), (11.4, 1.85, 11.4), omit_up=True, omit_down=True),
+            tier_faces((4.3, 1.85, 4.3), (11.7, 4.35, 11.7), show_face=True),
+            tier_faces((5.2, 4.35, 5.2), (10.8, 5.45, 10.8), omit_down=True),
+        ]
+
+    return {
+        'parent': 'minecraft:block/block',
+        'render_type': 'minecraft:cutout',
+        'textures': {
+            'particle': f'mcyukkuri:block/{tex_key}',
+            'skin': f'mcyukkuri:block/{tex_key}',
+            'coaster': 'mcyukkuri:block/manju_coaster',
         },
         'elements': elements,
     }
@@ -1114,31 +1204,57 @@ def outputs():
         check_block_model_mesh(bname, bmodel)
         for idx, e in enumerate(bmodel['elements']):
             for ax in (0, 2):
-                if e['from'][ax] < 0.5 - 1e-4 or e['to'][ax] > 15.5 + 1e-4:
-                    raise ValueError(f'{bname} #{idx}: x/z out of [0.5, 15.5]: {e["from"]}..{e["to"]}')
+                if e['from'][ax] < -1e-4 or e['to'][ax] > 16.0 + 1e-4:
+                    raise ValueError(f'{bname} #{idx}: x/z out of [0, 16]: {e["from"]}..{e["to"]}')
         files[ASSETS / f'models/block/{bname}.json'] = _json_bytes(bmodel)
 
-    variants = {}
-    for bites in range(4):
-        bname = f'sweet_lure_box_bites{bites}'
-        _register_block_model(bname, _sweet_lure_block_model(bites, trapped=False))
-        variants[f'bites={bites},trapped=false'] = {'model': f'mcyukkuri:block/{bname}'}
+    # 2x2 multiblock sweet_lure_box (16 variants: part=nw|ne|sw|se, bites=0|1|2|3)
+    lure_variants = {}
+    for part in ('nw', 'ne', 'sw', 'se'):
+        for bites in range(4):
+            bname = f'sweet_lure_box_{part}_bites{bites}'
+            _register_block_model(bname, _sweet_lure_block_model(part, bites))
+            lure_variants[f'part={part},bites={bites}'] = {'model': f'mcyukkuri:block/{bname}'}
 
-    _register_block_model('sweet_lure_box_trapped', _sweet_lure_block_model(3, trapped=True))
-    for bites in range(4):
-        variants[f'bites={bites},trapped=true'] = {'model': 'mcyukkuri:block/sweet_lure_box_trapped'}
-
-    files[ASSETS / 'blockstates/sweet_lure_box.json'] = _json_bytes({'variants': variants})
+    files[ASSETS / 'blockstates/sweet_lure_box.json'] = _json_bytes({'variants': lure_variants})
     files[RUN / 'data/mcyukkuri/loot_table/blocks/sweet_lure_box.json'] = _json_bytes({
         'type': 'minecraft:block',
         'pools': [
             {
                 'rolls': 1,
-                'entries': [{'type': 'minecraft:item', 'name': 'minecraft:bowl'}],
+                'entries': [{'type': 'minecraft:item', 'name': 'mcyukkuri:sweet_lure_box'}],
                 'conditions': [{'condition': 'minecraft:survives_explosion'}],
             }
         ],
     })
+
+    # 6. Placeable 3D ground mini-blocks for small_yukkuri_manju & large_yukkuri_manju
+    add_png('textures/block/manju_coaster.png', 'manju_coaster.png', _block_manju_coaster_tex())
+    for suffix, tier_name in MANJU_TIER_NAMES.items():
+        tex_key = f'manju_block_{tier_name}'
+        add_png(f'textures/block/{tex_key}.png', f'{tex_key}.png', _block_manju_tex(suffix))
+        for base, large in (('small_yukkuri_manju', False), ('large_yukkuri_manju', True)):
+            _register_block_model(f'{base}_{tier_name}', _manju_block_model(tex_key, large=large))
+
+    for base in ('small_yukkuri_manju', 'large_yukkuri_manju'):
+        bs_variants = {}
+        for facing, yrot in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+            for tier_name in MANJU_TIER_NAMES.values():
+                entry = {'model': f'mcyukkuri:block/{base}_{tier_name}'}
+                if yrot:
+                    entry['y'] = yrot
+                bs_variants[f'facing={facing},tier={tier_name}'] = entry
+        files[ASSETS / f'blockstates/{base}.json'] = _json_bytes({'variants': bs_variants})
+        files[RUN / f'data/mcyukkuri/loot_table/blocks/{base}.json'] = _json_bytes({
+            'type': 'minecraft:block',
+            'pools': [
+                {
+                    'rolls': 1,
+                    'entries': [{'type': 'minecraft:item', 'name': f'mcyukkuri:{base}'}],
+                    'conditions': [{'condition': 'minecraft:survives_explosion'}],
+                }
+            ],
+        })
 
     return files
 

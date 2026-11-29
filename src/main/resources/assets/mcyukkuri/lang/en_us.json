@@ -17258,17 +17258,19 @@
   "block.mcyukkuri.brood_restraint": "Brood Restraint Cradle",
   "block.mcyukkuri.stasis_chiller": "Stasis Chiller",
   "block.mcyukkuri.press_vat": "Open Press Vat",
-  "block.mcyukkuri.sweet_lure_box": "Sweet Lure Box",
+  "block.mcyukkuri.sweet_lure_box": "Multi-Catch Sweet Trap",
   "item.mcyukkuri.small_yukkuri_manju": "Small Yukkuri Manju",
   "item.mcyukkuri.large_yukkuri_manju": "Large Yukkuri Manju",
   "item.mcyukkuri.orange_juice_drip": "Orange Juice Drip",
   "item.mcyukkuri.anti_non_yukkuri_medicine": "Anti-Non-Yukkuri Medicine",
-  "item.mcyukkuri.sweet_lure_box": "Sweet Lure Box",
+  "item.mcyukkuri.sweet_lure_box": "Multi-Catch Sweet Trap",
   "item.mcyukkuri.manju.tier.ordinary": "Plain",
   "item.mcyukkuri.manju.tier.sweetened": "Sweetened",
   "item.mcyukkuri.manju.tier.rich": "Rich Sweet",
   "item.mcyukkuri.manju.tier.supreme": "Supreme Sweet",
   "block.mcyukkuri.dry_brush_cleaner": "Dry Brush Cleaner",
   "block.mcyukkuri.auto_shaver": "Auto Ring Shaver",
-  "block.mcyukkuri.trauma_chamber": "Mirror & Horn Sweetening Booth"
+  "block.mcyukkuri.trauma_chamber": "Mirror & Horn Sweetening Booth",
+  "block.mcyukkuri.small_yukkuri_manju": "Small Yukkuri Manju Block",
+  "block.mcyukkuri.large_yukkuri_manju": "Large Yukkuri Manju Block"
 }

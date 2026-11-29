@@ -148,6 +148,13 @@ def place_bodies(a, bodies_spec, work):
         v, uv, n = v[mask], uv[mask], n[mask]
 
         v = v / 16.0
+        roll_deg = float(entry.get('roll_deg', 0.0))
+        pitch_deg = float(entry.get('pitch_deg', 0.0))
+        if roll_deg or pitch_deg:
+            ymid = float(0.5 * (v[:, 1].min() + v[:, 1].max())) if len(v) else 0.35
+            rot3 = ps.rotation('z', roll_deg) @ ps.rotation('x', pitch_deg)
+            v = (v - [0.0, ymid, 0.0]) @ rot3.T + [0.0, ymid, 0.0]
+            n = n @ rot3.T
         for _ in range(turn):
             v = np.c_[-v[:, 2], v[:, 1], v[:, 0]]
             n = np.c_[-n[:, 2], n[:, 1], n[:, 0]]
@@ -191,24 +198,124 @@ def place_prop(a, prop_id, offset, scale=1.0, turn=0):
     return np.c_[v, out_uv, n]
 
 
-def place_stem(a, base_pos, scale=1.0, tilt_deg=55.0):
-    """Place `yukkuri_stem` tilted forward (+Z) from a breeder's forehead over the front rail."""
-    data = json.loads((ASSETS / 'yukkuri_props/yukkuri_stem.json').read_text(encoding='utf-8'))
-    raw = np.array(data['vertices'], dtype=float).reshape(-1, 8)
-    v = raw[:, :3] * scale / 16.0
-    uv = raw[:, 3:5]
-    n = raw[:, 5:8]
-    rad = np.radians(tilt_deg)
-    ca, sa = np.cos(rad), np.sin(rad)
-    vy = v[:, 1] * ca - v[:, 2] * sa
-    vz = v[:, 1] * sa + v[:, 2] * ca
-    v = np.c_[v[:, 0], vy, vz] + base_pos
-    ny = n[:, 1] * ca - n[:, 2] * sa
-    nz = n[:, 1] * sa + n[:, 2] * ca
-    n = np.c_[n[:, 0], ny, nz]
-    origin = a.tex('mcyukkuri:props/yukkuri_stem')
-    out_uv = uv / 64.0 + origin
-    return np.c_[v, out_uv, n]
+_FAMILY_JSON = None
+
+
+def _tube_mesh(pts, radii, ox, oy, n_seg=8):
+    """Build an 8-sided tapered solid tube along `pts` with per-point radii mapped onto UV (ox, oy)."""
+    if len(pts) < 2:
+        return np.empty((0, 8))
+    u0, v0, u1, v1 = ox + 0.004, oy + 0.004, ox + 1.0 / 64 - 0.004, oy + 1.0 / 64 - 0.004
+    um, vm = 0.5 * (u0 + u1), 0.5 * (v0 + v1)
+    rings = []
+    for k, p in enumerate(pts):
+        if k == 0:
+            tan = pts[1] - pts[0]
+        elif k == len(pts) - 1:
+            tan = pts[-1] - pts[-2]
+        else:
+            tan = pts[k + 1] - pts[k - 1]
+        norm = np.linalg.norm(tan)
+        tan = tan / (norm if norm > 1e-6 else 1.0)
+        ref = np.array([1.0, 0.0, 0.0]) if abs(tan[0]) < 0.85 else np.array([0.0, 1.0, 0.0])
+        b1 = np.cross(tan, ref)
+        b1 /= max(1e-6, np.linalg.norm(b1))
+        b2 = np.cross(tan, b1)
+        r = radii[k]
+        ring = []
+        for s in range(n_seg):
+            ang = 2.0 * np.pi * s / n_seg
+            off = np.cos(ang) * b1 + np.sin(ang) * b2
+            ring.append((p + r * off, off))
+        rings.append(ring)
+
+    rows = []
+    for k in range(len(rings) - 1):
+        rA, rB = rings[k], rings[k + 1]
+        for s in range(n_seg):
+            s2 = (s + 1) % n_seg
+            p00, n00 = rA[s]
+            p10, n10 = rA[s2]
+            p01, n01 = rB[s]
+            p11, n11 = rB[s2]
+            rows.append([*p00, u0, v0, *n00])
+            rows.append([*p10, u1, v0, *n10])
+            rows.append([*p11, u1, v1, *n11])
+            rows.append([*p00, u0, v0, *n00])
+            rows.append([*p11, u1, v1, *n11])
+            rows.append([*p01, u0, v1, *n01])
+    # End cap at tip
+    p_tip = pts[-1]
+    t_tip = pts[-1] - pts[-2]
+    t_tip = t_tip / max(1e-6, np.linalg.norm(t_tip))
+    r_tip = rings[-1]
+    for s in range(n_seg):
+        s2 = (s + 1) % n_seg
+        rows.append([*p_tip, um, vm, *t_tip])
+        rows.append([*r_tip[s][0], u0, v0, *t_tip])
+        rows.append([*r_tip[s2][0], u1, v1, *t_tip])
+    return np.array(rows, dtype=float)
+
+
+def arched_stem_mesh(a, mother_pos, mother_kind='reimu', count=3, extension=1.0, pedicel_frac=1.0, yaw_turns=2):
+    """Build authentic arched multi-baby forehead stalk + pendant pedicels from `family.json`.
+
+    Returns `(mesh_rows, sockets_world)` where `sockets_world` lists `(hx, hy, hz)` crown-attachment points
+    for each baby from socket index 0..count-1.
+    """
+    global _FAMILY_JSON
+    if _FAMILY_JSON is None:
+        _FAMILY_JSON = json.loads((ASSETS / 'yukkuri_presentation/family.json').read_text(encoding='utf-8'))
+    stem_cfg = _FAMILY_JSON['stem']
+    var_cfg = _FAMILY_JSON['variants'].get(mother_kind, _FAMILY_JSON['variants']['reimu'])
+    root = np.array(var_cfg['root'], dtype=float) / 16.0
+    units = float(stem_cfg['reference_units_to_model']) / 16.0
+    ref_orig_y = float(stem_cfg['reference_origin'][1])
+    length = float(_FAMILY_JSON['lengthScale'][max(0, min(4, count - 1))])
+    rad_scale = float(_FAMILY_JSON['radiusScale'][max(0, min(4, count - 1))])
+    r0, r1 = [float(x) * rad_scale / 16.0 for x in stem_cfg['radius']]
+    r0, r1 = max(r0, 0.042), max(r1, 0.022)
+    depth = float(var_cfg.get('depth_clearance', 2.0))
+    c_rise = float(var_cfg.get('clearance_rise', 1.0)) / 16.0
+
+    def local_pt(z_ref, y_ref, lat_x=0.0):
+        rise = (y_ref - ref_orig_y) * units * length * 0.52
+        clearance = depth / 16.0 * max(0.0, min(1.0, rise / max(1e-6, c_rise)))
+        return root + np.array([lat_x, rise, z_ref * units * length * 1.08 - clearance], dtype=float)
+
+    def to_world(p):
+        vx, vy, vz = p
+        for _ in range(yaw_turns % 4):
+            vx, vz = -vz, vx
+        return np.array([vx, vy, vz], dtype=float) + mother_pos
+
+    # Sample green texel in yukkuri_stem.png (or fall back cleanly to stem texture origin)
+    ox, oy = a.tex('mcyukkuri:props/yukkuri_stem')
+
+    full_arc = [local_pt(pt[0], pt[1]) for pt in stem_cfg['centerline']]
+    ext = max(0.08, min(1.0, float(extension)))
+    n_keep = max(2, int(round(2 + ext * (len(full_arc) - 2))))
+    arc_sub = full_arc[:n_keep]
+    arc_radii = [r0 + (r1 - r0) * (k / max(1, len(full_arc) - 1)) for k in range(n_keep)]
+    arc_world = [to_world(p) for p in arc_sub]
+    parts = [_tube_mesh(arc_world, arc_radii, ox, oy, n_seg=8)]
+
+    sockets = stem_cfg['socket_layouts'][str(count)]
+    pendant_len = 0.26 * max(0.0, min(1.0, float(pedicel_frac)))
+    # Distinct alternating lateral stagger so all 3 babies dangle clearly in front over the cradle
+    lat_offsets = [-0.22, 0.0, 0.22] if count == 3 else [0.0] * count
+    hang_pts = []
+    for idx, (z_ref, y_ref) in enumerate(sockets):
+        sock_local = local_pt(z_ref, y_ref)
+        tip_local = sock_local + np.array([lat_offsets[idx], -max(0.04, pendant_len), -idx * 0.05], dtype=float)
+        sw = to_world(sock_local)
+        tw = to_world(tip_local)
+        if pedicel_frac > 0.02 and ext > (1.0 - idx * 0.25) * 0.65:
+            pr0 = r1 * 1.15
+            parts.append(_tube_mesh([sw, tw], [pr0, pr0 * 0.72], ox, oy, n_seg=6))
+        hang_pts.append(tuple(float(c) for c in tw))
+
+    return (np.concatenate(parts) if parts else np.empty((0, 8))), hang_pts
 
 
 def subset(b, keep):
@@ -336,100 +443,101 @@ def render_flow_diagram(out):
     fonts = (f_title, f_body, f_badge)
 
     d.rectangle((0, 0, W, 86), fill='#1e293b')
-    d.text((28, 28), '油库里加工厂全自动流水线与动线图（按物种自动分流 · 干刷剃毛镜音全自动 · 工人定时巡检维护）', font=f_h1, fill='#ffffff', anchor='lm')
-    d.text((28, 62), '灵梦与魔理沙走进育幼/生殖与馒头主线；其余物种入门直接上高架榨轨进 F 区压榨；全线矿车自动跑通，工人定期替换老亲油与补给耗材。', font=f_sub, fill='#cbd5e1', anchor='lm')
+    d.text((28, 28), '油库里加工厂 M6 全自动流水线与动线图（额茎多胎慢发育 · 2C 独立群处互嘲 · 可落地唤醒馒头）', font=f_h1, fill='#ffffff', anchor='lm')
+    d.text((28, 62), 'B区额茎一次结出3胎缓慢发育，落入干式接赤槽后按只发车西行；D区2A滚刷翻滚一周、2B剃毛后进入独立2C群处互嘲室，2E出成品馒头可右键落地再唤醒。', font=f_sub, fill='#cbd5e1', anchor='lm')
 
     # North half: Zone A + Zone B (Reimu & Marisa only)
     d.rounded_rectangle((24, 102, W - 24, 396), radius=14, fill='#f8fafc', outline='#cbd5e1', width=2)
-    d.text((42, 122), '厂房北半边 · 接待按种分流 A 区与灵魔专用生殖区 B（东向西自动轨道顺流）', font=f_zone, fill='#5b21b6', anchor='lm')
+    d.text((42, 122), '厂房北半边 · 接待按种分流 A 区与灵魔专用生殖区 B（额头拱茎多胎慢发育 → 软垫接赤槽 → 东端发车器逐只西送）', font=f_zone, fill='#5b21b6', anchor='lm')
 
     _card(d, (44, 144, 450, 378), '入口与 A 区 · 按种自动分流', [
-        '• 野生油库里从北门入厂后在干地开篮按物种分流：',
+        '• 野生油库里从北门入厂后按物种分流：',
         '  1) 灵梦／魔理沙幼体 → 进 C 区室内育幼栏',
         '  2) 灵梦／魔理沙成年 → 过走廊进 E 区暂存栏',
-        '  3) 其余所有物种（无论老幼）→ 直接上高架轨送 F 区',
-        '【维】工人定期清点收成并补充药水与点滴袋',
+        '  3) 其余所有物种（无论老幼）→ 直接上高架轨进 F 槽',
+        '【维】工人定期巡检替换亲油并补充药水与点滴袋',
     ], accent='#475569', fill='#ffffff', badge='灵魔入产线 · 余种直接榨', fonts=fonts)
 
-    _card(d, (495, 144, 965, 378), '1C 自动分选台（只分灵梦与魔理沙）', [
-        '• 产台落下的灵魔小宝宝坐矿车一路向西来到这儿',
+    _card(d, (495, 144, 965, 378), '1C 自动分选台（接赤单车西抵分流）', [
+        '• 每只新产下的灵魔宝宝独立占一辆矿车西行抵达',
         '• 道岔自动分流：',
         '  - 健康灵梦／魔理沙宝宝 → 送进 C 区育幼栏预甜',
-        '  - 发育异常或退休老亲油 → 上北向高架桥直抵 F 槽',
-        '【看】旁台在产亲代亲眼看着老亲油被运走压榨',
+        '  - 发育异常或淘汰老亲油 → 上高架桥直抵 F 槽',
+        '【看】旁台在产亲代直视老亲油被送往高台压榨',
     ], accent='#5b21b6', fill='#f5f3ff', badge='紧挨 C 区与高架榨桥', fonts=fonts)
 
-    _card(d, (1015, 144, 1495, 378), '1B 固定产台（四座，灵魔专用）', [
-        '• 灵梦、魔理沙成油稳坐宽皮垫里，面朝中央走廊',
-        '• 头顶轻巧插着清透针口橙汁药液袋持续滴液保命',
-        '• 靠前额长茎连续产下灵魔小宝宝，落轨自动西行',
-        '【维】新油麻木或高龄耗竭后，由工人定时换上新亲油',
+    _card(d, (1015, 144, 1495, 378), '1B 固定产台（额茎多胎慢发育＋接赤槽）', [
+        '• 灵魔成油坐稳后头顶清透橙汁药液袋保命',
+        '• 额头拱形产茎缓慢长出多胎（约 3 只幼体），',
+        '  成熟后依次脱落，落入前下方黄羊毛软垫接赤槽',
+        '• 压板感知有赤体立刻唤醒东端发射器派空矿车，',
+        '  沿着紧邻 z=13 铁轨每次稳稳接走 1 只西行',
     ], accent='#6d28d9', fill='#faf5ff', badge='唯一生效方块 · 固定产台', fonts=fonts)
 
     _card(d, (1545, 144, W - 44, 378), '1A 灵魔产前准备（B 区东端）', [
         '• E 区选出温良灵梦／魔理沙成油进 1A',
         '• 执行绝育只留额头产茎，并喂防非油症药',
-        '• 头顶插好美观清透橙汁药液袋再上 1B',
-        '【看】清醒处理时大哭，药水稳住精神产崽',
+        '• 头顶插好清透针口橙汁药液袋再上 1B',
+        '【维】亲油进入高龄或麻木期后由工人轮换',
     ], accent='#7c3aed', fill='#faf5ff', badge='仅收灵梦与魔理沙种亲', fonts=fonts)
 
     _arrow(d, [(1545, 260), (1495, 260)], '#6d28d9', label='上产台', font=f_lbl, label_offset=(0, -16))
-    _arrow(d, [(1015, 260), (965, 260)], '#6d28d9', label='轨道往西', font=f_lbl, label_offset=(0, -16))
+    _arrow(d, [(1015, 260), (965, 260)], '#6d28d9', label='单车逐只西送', font=f_lbl, label_offset=(0, -16))
 
-    # South half: Zone C -> Automated Zone D -> F <-> E
+    # South half: Zone C -> Automated Zone D (2A->2B -> Enclosed 2C -> 2E) -> F <-> E
     d.rounded_rectangle((24, 418, W - 24, 982), radius=14, fill='#f8fafc', outline='#cbd5e1', width=2)
-    d.text((42, 438), '厂房南半边 · 育幼 C 区 → 全自动馒头线 D 区（2A 滚刷 → 2B 剃毛 → 2C 镜音控甜 → 2E 冷雾）→ 高台单漏压榨 F 区 ← 成年 E 区', font=f_zone, fill='#0f172a', anchor='lm')
+    d.text((42, 438), '厂房南半边 · C 育幼 → D 线（2A 滚刷翻滚一周 → 2B 剃毛 → 独立 2C 群处互嘲控甜室 → 2E 冷雾成品）→ F 压榨 ← E 成年栏', font=f_zone, fill='#0f172a', anchor='lm')
 
     _arrow(d, [(160, 378), (160, 464)], '#16a34a', label='灵魔小油入 C', font=f_lbl, label_offset=(-20, -25))
     _arrow(d, [(595, 378), (595, 408), (275, 408), (275, 464)], '#16a34a', label='良宝宝入 C', font=f_lbl, label_offset=(-30, -14))
 
     _card(d, (44, 464, 345, 706), 'C 区 · 室内育幼与自选栏', [
-        '• 全砖隔音墙围起安心吃粮预甜空间',
+        '• 砖墙围起安心吃粮与预甜空间',
         '• 围栏正北开设两格宽橡木栅栏门，',
         '  玩家顺手走进来就能挑走喜欢的幼体',
-        '• 期满个体由东侧发车门自动上轨进 D 线',
+        '• 期满个体由东侧发车门上轨进 D 线',
     ], accent='#15803d', fill='#f0fdf4', badge='吃粮预甜 ＋ 开门领养', fonts=fonts)
 
-    _card(d, (375, 464, 650, 696), '2A 干式滚刷除尘机（全自动）', [
-        '• 矿车直接穿过跨轨干刷拱门',
-        '• 脱去头饰后软刷扫净浮尘，',
-        '  全程保持表皮干燥完整',
-        '【看】失掉饰物后发抖前进',
+    _card(d, (375, 464, 650, 706), '2A 干式滚刷除尘机（滚一圈）', [
+        '• 矿车慢速驶入跨轨软刷拱门，',
+        '  软刷带动油库里在轨平滑滚动一整圈，',
+        '  全面脱除头饰与浮尘，表皮保持干爽',
+        '• 接着自动滑入下一工位剃毛',
     ], accent='#c2410c', fill='#fff7ed', badge='唯一生效方块 · 干式滚刷除尘机', fonts=fonts)
 
-    _card(d, (680, 464, 970, 696), '2B 自动环形剃毛机（全自动）', [
-        '• 矿车穿过环形双弧安全剃刀拱门',
-        '• 自动修净全头毛发并吸入收集仓，',
-        '  顺畅变成圆润光洁的无毛馒头形态',
-        '【看】发现光头后羞耻哭喊送下一格',
+    _card(d, (680, 464, 970, 706), '2B 自动环形剃毛机 → 卸车入 2C', [
+        '• 矿车穿过双弧安全剃刀拱门修净毛发',
+        '• 光洁素胎直抵门前触发轨自动卸车，',
+        '  沿单向入口放进旁边的 2C 独立控甜室，',
+        '  空出铁轨接下一只预备幼体',
     ], accent='#ea580c', fill='#fff7ed', badge='唯一生效方块 · 自动环形剃毛机', fonts=fonts)
 
-    _card(d, (1000, 464, 1345, 706), '2C 镜音控甜台（维基设定自动催甜）', [
-        '• 矿车停在侦测轨正对镜音控甜台与东观刑窗：',
-        '  1) 铜镜照出光头丑态、顶喇叭喊错名羞辱',
-        '  2) 广播穿插假希望挑逗（じらし）急剧升甜',
-        '  3) 达标南拐上冷雾台；吓破防者东入 F 槽',
+    _card(d, (1000, 464, 1345, 706), '2C 独立镜音互嘲控甜室（多只群处）', [
+        '• 玻璃砖壁独立房间容纳多只光头幼体充分发酵：',
+        '  1) 镜音控甜台铜镜照光头 ＋ 双喇叭错名挑逗',
+        '  2) 多只秃油当面彼此嘲笑滑稽丑态大幅增甜',
+        '  3) 东侧观刑窗共赏旁槽压榨，达标出南门入冷雾',
     ], accent='#d97706', fill='#fffbeb', badge='唯一生效方块 · 镜音控甜台', fonts=fonts)
 
-    _card(d, (680, 748, 1345, 962), '2E 工业假死定型台 → 单漏斗 → 成品桶', [
-        '• 达到峰值甜度立刻南拐爬坡上冷雾定型台',
-        '• 弹珠雾化让光洁灵梦／魔理沙安睡闭眼，瞬间锁定四档色泽品质',
-        '• 成品大小馒头直接掉进正下方单只漏斗并滑入并排大木桶',
-        '• 大馒头饱满鼓腮坐稳折纸，大小全系列保持静谧闭眼平嘴表情',
+    _card(d, (680, 748, 1345, 962), '2E 工业假死定型台 → 单漏斗入桶（成品可落地唤醒）', [
+        '• 2C 达标者从南门再乘轨爬坡上 2E 工业冷雾定型台，安睡闭眼锁定四档甜度',
+        '• 成品顺正下方单只漏斗落入并排木桶，玩家可拿在手上直接食用或右键放地：',
+        '  - 右键干燥地面 → 变为憨态可掬的 3D 油库里馒头小方块（大、小共 8 款四档外观）',
+        '  - 置于温暖灯旁复温并滴喂橙汁 → 从静谧馒头态重新苏醒为活体光头油库里！',
     ], accent='#0369a1', fill='#f0f9ff', badge='唯一生效方块 · 工业假死定型台', fonts=fonts)
 
     _arrow(d, [(345, 575), (375, 575)], '#16a34a')
     _arrow(d, [(650, 575), (680, 575)], '#ea580c')
-    _arrow(d, [(970, 575), (1000, 575)], '#ea580c')
-    _arrow(d, [(1172, 706), (1172, 748)], '#0369a1', label='甜度达标南拐', font=f_lbl, label_offset=(55, 0))
+    _arrow(d, [(970, 575), (1000, 575)], '#ea580c', label='卸车入室', font=f_lbl, label_offset=(0, -16))
+    _arrow(d, [(1172, 706), (1172, 748)], '#0369a1', label='达标出室上车', font=f_lbl, label_offset=(55, 0))
 
     _card(d, (1380, 464, 1710, 962), 'F 区 · 高台 2×2 压榨槽（四线汇流）', [
         '• 北接 A 区余种高架桥与 1C 老油桥；',
-        '  西接 D 区东出直轨；东接 E 区高架桥',
+        '  西接 2C 东出直轨；东接 E 区高架桥',
         '• 三只角稳落深板岩砖墩，斜坡汇西南角',
         '• 西南单口直通 1 漏斗 → 1 堆肥桶',
         '  → 1 下漏斗 → 坑底骨粉桶，下梯拿取',
-        '【看】西窗吓哭 2C 幼油，东窗供 E 区看',
+        '【看】西窗吓哭 2C 群油，东窗供 E 区看',
     ], accent='#b91c1c', fill='#fef2f2', badge='唯一生效方块 · 2×2 压榨槽', fonts=fonts)
 
     _card(d, (1740, 464, W - 44, 962), 'E 区 · 灵魔成年分选栏', [
@@ -448,13 +556,13 @@ def render_flow_diagram(out):
     _arrow(d, [(1345, 515), (1380, 515)], '#dc2626', dashed=True, label='破防入榨', font=f_lbl, label_offset=(0, -16))
     _arrow(d, [(1345, 605), (1380, 605)], '#0ea5e9', label='观刑窗', font=f_lbl, label_offset=(0, 18))
 
-    # Bottom bar: 3 movement paths + portable tools in pure positive Chinese
+    # Bottom bar
     d.rounded_rectangle((24, 998, W - 24, 1158), radius=12, fill='#e2e8f0', outline='#94a3b8', width=2)
-    d.text((44, 1024), '全厂自动化运行与三种角色各自顺畅动线：', font=f_title, fill='#0f172a', anchor='lm')
-    d.text((44, 1054), '1) 全自动流水线：北门进厂按物种拆轨——其余所有物种直乘 A→F 高架桥入压榨槽；灵梦／魔理沙走 E→1A→1B→1C→C→2A→2B→2C→2E 自动流转出馒头。', font=f_body, fill='#1e293b', anchor='lm')
-    d.text((44, 1082), '2) 工人定期维护：工人沿中央开放走廊从高架桥下自由穿行，负责定时替换产台老亲油、给准备台补药液袋与清点收纳桶。', font=f_body, fill='#1e293b', anchor='lm')
-    d.text((44, 1110), '3) 玩家参观与选用：玩家大门直入自由观摩全厂全自动运转，推开 C 区双扇木门随时领养良幼体，顺砖梯两步直取骨粉与大小馒头。', font=f_body, fill='#1e293b', anchor='lm')
-    d.text((44, 1138), '野外通用道具：清透针口橙汁药液袋（柔和软袋直接插头顶）｜ 双重防逃麻醉甜食诱捕盒（吃掺药甜食犯困入睡的同时，弹簧铁丝捕笼自动扣紧锁牢）。', font=f_body, fill='#0369a1', anchor='lm')
+    d.text((44, 1024), '全厂全自动运转、馒头落地唤醒与野外高效群捕：', font=f_title, fill='#0f172a', anchor='lm')
+    d.text((44, 1054), '1) 全自动产线与工位时间：B 区额茎多胎慢发育后落槽按只分车；D 区 2A 滚刷翻滚一周、2B 剃毛并卸入 2C 独立群处室互嘲催甜，工人只需定期巡检维护。', font=f_body, fill='#1e293b', anchor='lm')
+    d.text((44, 1082), '2) 玩家动线与馒头苏醒：玩家走进 C 区随心挑选良幼体或直取大桶成品；大小馒头右键放地成为 3D 小方块，放于暖源旁复温再滴入橙汁即可苏醒还活。', font=f_body, fill='#1e293b', anchor='lm')
+    d.text((44, 1110), '3) 野外群捕装备（2×2 单向活门甜食群捕笼）：四面低门槛配单向内推铜栅活门，中心大瓷盘一次诱捕整窝大小油库里安稳入睡带走。', font=f_body, fill='#0369a1', anchor='lm')
+    d.text((44, 1138), '头顶挂件道具：清透针口橙汁药液袋（柔和软袋配气室与细钢针直插头顶），配合多面药水稳固产台亲油状态。', font=f_body, fill='#0369a1', anchor='lm')
 
     im.save(out / 'pipeline-flow.png')
 
@@ -473,24 +581,28 @@ def render_machines(jar, out):
         for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
     ]
 
-    # 1. Brood Restraint + Reimu seated wearing redesigned translucent needle-port IV pouch
+    # 1. Brood Restraint + Reimu seated wearing translucent IV pouch + real 3-baby arched forehead stem -> z=1 cradle -> z=2 rail
     a._body_tex_slots = {}
     brood_blocks = (
         [model_at(a, 'mcyukkuri:brood_restraint', {'facing': 'south', 'occupied': 'false'}, (-1, 0, 0)),
-         model_at(a, 'mcyukkuri:brood_restraint', {'facing': 'south', 'occupied': 'true'}, (1, 0, 0))]
+         model_at(a, 'mcyukkuri:brood_restraint', {'facing': 'south', 'occupied': 'true'}, (1, 0, 0)),
+         model_at(a, 'minecraft:yellow_wool', {}, (1, -1, 1)),
+         model_at(a, 'minecraft:oak_pressure_plate', {'powered': 'true'}, (1, 0, 1)),
+         model_at(a, 'minecraft:spruce_trapdoor', {'facing': 'east', 'half': 'bottom', 'open': 'true', 'powered': 'false', 'waterlogged': 'false'}, (0, 0, 1)),
+         model_at(a, 'minecraft:spruce_trapdoor', {'facing': 'west', 'half': 'bottom', 'open': 'true', 'powered': 'false', 'waterlogged': 'false'}, (2, 0, 1))]
         + [model_at(a, 'minecraft:powered_rail' if x % 2 == 0 else 'minecraft:rail',
                     {'powered': 'true', 'shape': 'east_west', 'waterlogged': 'false'} if x % 2 == 0 else {'shape': 'east_west', 'waterlogged': 'false'},
-                    (x, 0, 1))
+                    (x, 0, 2))
            for x in (-2, -1, 0, 1, 2)]
-        + floor(-2, -1, 2, 2)
+        + [m for m in floor(-2, -1, 2, 3) if not (m[0][0] == 1 and False)]
     )
+    stem_m, hang_pts = arched_stem_mesh(a, np.array([1.5, 0.25, 0.47]), 'reimu', count=3, extension=1.0, pedicel_frac=1.0, yaw_turns=2)
     breeder = place_bodies(a, [
         {'model': 'reimu', 'scale': 1.0, 'pos': (1.5, 0.25, 0.47), 'yaw_turns': 2, 'face': 'cry', 'mode': 'hatless'},
-        {'model': 'reimu', 'scale': 0.34, 'pos': (1.5, 0.86, 1.32), 'yaw_turns': 2, 'face': 'cry'},
+        *[{'model': 'reimu', 'scale': 0.28, 'pos': (hx, hy - 0.24, hz), 'yaw_turns': 2, 'face': 'cry'} for hx, hy, hz in hang_pts],
     ], work)
     bag = place_prop(a, 'orange_juice_drip', offset=(1.60, 0.25 + 0.56, 0.46), scale=1.0, turn=0)
-    stem = place_stem(a, base_pos=(1.5, 0.78, 0.88), scale=1.05, tilt_deg=55.0)
-    brood_im = view(a, np.concatenate(brood_blocks + [breeder, bag, stem]), out, '_m_brood', 900, 560, 2.65, 0.38, 2.4, 0.55)
+    brood_im = view(a, np.concatenate(brood_blocks + [breeder, bag, stem_m]), out, '_m_brood', 900, 560, 2.62, 0.40, 2.75, 0.65)
 
     # 2. Dry Brush Cleaner straddling east-west rail directly at y=1 over y=0 rail (slim iron_bars side stanchions)
     a._body_tex_slots = {}
@@ -509,7 +621,7 @@ def render_machines(jar, out):
         + floor(-3, -2, 2, 2)
     )
     clean_cart = minecart_mesh(a, (0.0, 0.06, 0.0))
-    clean_body = place_bodies(a, [{'model': 'reimu', 'scale': 0.55, 'pos': (0.5, 0.14, 0.5), 'yaw_turns': 3, 'face': 'afraid', 'mode': 'hatless'}], work)
+    clean_body = place_bodies(a, [{'model': 'reimu', 'scale': 0.55, 'pos': (0.5, 0.14, 0.5), 'yaw_turns': 3, 'roll_deg': 42.0, 'face': 'afraid', 'mode': 'hatless'}], work)
     clean_im = view(a, np.concatenate(clean_blocks + [clean_cart, clean_body]), out, '_m_clean', 900, 560, 2.02, 0.28, 2.45, 0.65)
 
     # 3. Auto Shaver ring trimming arch straddling east-west rail at y=1 over y=0 rail
@@ -591,11 +703,11 @@ def render_machines(jar, out):
     vat_im = view(a, np.concatenate(vat_blocks + [victim]), out, '_m_vat', 900, 560, 2.55, 0.34, 3.6, 1.05)
 
     panels = [
-        ps.label(brood_im, '1. 固定产台（灵魔专用）＋ 新版清透针口药液袋', '灵梦亲油稳坐宽皮垫里，清透柔光药液袋直插头顶供液'),
-        ps.label(clean_im, '2. 2A 干式滚刷除尘机（无人全自动）', '架在铁轨正上方，软毛滚刷扫净表皮浮尘并保持干燥'),
-        ps.label(shave_im, '3. 2B 自动环形剃毛机（无人全自动）', '矿车穿环后自动修净全头毛发并吸入收集仓'),
-        ps.label(trauma_im, '4. 2C 镜音控甜台（待机／催甜／达标三态）', '铜镜照光头、顶部双喇叭错名广播与挑逗播报协同升甜'),
-        ps.label(chiller_im, '5. 2E 工业假死定型台 → 底下唯一漏斗入桶', '弹珠雾化让光洁幼体安睡锁定甜度，成品顺落木桶'),
+        ps.label(brood_im, '1. 固定产台（灵魔专用 · 额茎多胎慢发育 ＋ 软垫接赤槽）', '一次长出 3 胎缓慢成熟落槽，触发东端派车逐只西行送分选'),
+        ps.label(clean_im, '2. 2A 干式滚刷除尘机（在轨翻滚一周除浮尘）', '架在铁轨正上方，软毛滚刷带动油库里平滑滚转一圈保持干燥'),
+        ps.label(shave_im, '3. 2B 自动环形剃毛机（剃净送入独立控甜室）', '矿车穿环后自动修净全头毛发并吸入收集仓，随后卸入 2C 房间'),
+        ps.label(trauma_im, '4. 2C 镜音控甜台（设于独立群处互嘲室内）', '铜镜照光头、顶部双喇叭错名挑逗播报，多只秃油彼此嘲笑协同升甜'),
+        ps.label(chiller_im, '5. 2E 工业假死定型台 → 底下唯一漏斗入桶', '弹珠雾化让光洁幼体安睡锁定甜度，成品顺落木桶且可落地复温唤醒'),
         ps.label(vat_im, '6. 2×2 压榨槽（三砖墩 ＋ 西南单口单漏斗）', '全厂非灵魔种与废料汇向西南格栅，直落单个漏斗与堆肥桶'),
     ]
     pw, ph = panels[0].size
@@ -627,10 +739,10 @@ def render_items_sheet(out):
             ('large_yukkuri_manju_rich', '浓甜档'),
             ('large_yukkuri_manju_supreme', '极甜档'),
         ]),
-        ('新版通用道具（清透针口药液袋 · 多面防病药 · 麻醉弹簧捕笼诱饵盒）与既有道具', [
+        ('新版通用道具（清透针口药液袋 · 多面防病药 · 2×2 单向活门甜食群捕笼）与既有道具', [
             ('orange_juice_drip', '橙汁药液袋(柔光圆润针口)'),
             ('anti_non_yukkuri_medicine', '防非油症药(多面稳态瓶)'),
-            ('sweet_lure_box', '甜食诱捕盒(麻醉点心+捕笼)'),
+            ('sweet_lure_box', '甜食群捕笼(单向门+麻醉宴)'),
             ('orange_juice', '橙汁(既有)'),
             ('stimulant', '兴奋药(既有)'),
             ('mold_remover', '除霉剂(既有)'),
@@ -673,7 +785,7 @@ def render_items_sheet(out):
 
 
 def render_props_3d(jar, out):
-    """Render beautified translucent OJ IV pouch on Reimu + armed & trapped wire-cage lure states."""
+    """Render beautified translucent OJ IV pouch on Reimu + 2x2 multi-catch one-way-gate sedative pen."""
     a = ShippedAssets(jar)
     work = out / '_work'
     work.mkdir(parents=True, exist_ok=True)
@@ -688,28 +800,86 @@ def render_props_3d(jar, out):
     a._body_tex_slots = {}
     grass = [
         model_at(a, 'minecraft:grass_block', {'snowy': 'false'}, (x, -1, z))
-        for x in range(-2, 4) for z in range(-1, 3)
+        for x in range(-1, 3) for z in range(-1, 3)
     ]
     lures = [
-        model_at(a, 'mcyukkuri:sweet_lure_box', {'bites': '0', 'trapped': 'false'}, (1.5, 0, 0.5)),
-        model_at(a, 'mcyukkuri:sweet_lure_box', {'bites': '1', 'trapped': 'false'}, (0.5, 0, 0.5)),
-        model_at(a, 'mcyukkuri:sweet_lure_box', {'bites': '2', 'trapped': 'false'}, (-0.5, 0, 0.5)),
-        model_at(a, 'mcyukkuri:sweet_lure_box', {'bites': '3', 'trapped': 'true'}, (-1.5, 0, 0.5)),
+        model_at(a, 'mcyukkuri:sweet_lure_box', {'part': 'nw', 'bites': '1'}, (0, 0, 0)),
+        model_at(a, 'mcyukkuri:sweet_lure_box', {'part': 'ne', 'bites': '1'}, (1, 0, 0)),
+        model_at(a, 'mcyukkuri:sweet_lure_box', {'part': 'sw', 'bites': '1'}, (0, 0, 1)),
+        model_at(a, 'mcyukkuri:sweet_lure_box', {'part': 'se', 'bites': '1'}, (1, 0, 1)),
     ]
     wild = place_bodies(a, [
-        {'model': 'reimu', 'scale': 0.45, 'pos': (1.5, 0.0, -0.35), 'yaw_turns': 0, 'face': 'happy'},
-        {'model': 'marisa', 'scale': 0.32, 'pos': (-1.0, 0.135, 1.0), 'yaw_turns': 2, 'face': 'sleep'},
+        {'model': 'marisa', 'scale': 0.56, 'pos': (1.50, 0.03, 1.50), 'yaw_turns': 1, 'face': 'sleep'},
+        {'model': 'marisa', 'scale': 0.28, 'pos': (0.44, 0.03, 0.44), 'yaw_turns': 3, 'face': 'drool'},
+        {'model': 'reimu', 'scale': 0.28, 'pos': (1.54, 0.03, 0.44), 'yaw_turns': 0, 'face': 'sleep'},
+        {'model': 'marisa', 'scale': 0.26, 'pos': (0.44, 0.03, 1.54), 'yaw_turns': 2, 'face': 'happy'},
+        {'model': 'reimu', 'scale': 0.28, 'pos': (1.00, 0.00, -0.35), 'yaw_turns': 2, 'face': 'happy'},
     ], work)
-    lure_im = view(a, np.concatenate(grass + lures + [wild]), out, '_p_lure', 920, 680, 0.25, 0.44, 2.35, 0.42)
+    lure_m = np.concatenate(grass + lures + [wild])
+    lure_m[:, :3] -= np.array([1.0, 0.0, 1.0])
+    lure_im = view(a, lure_m, out, '_p_lure', 920, 680, 0.55, 0.48, 2.35, 0.42)
 
     p1 = ps.label(drip_im, '美观升级 · 清透针口橙汁药液袋 (orange_juice_drip)', '圆润乳白半透明柔光膜裹住暖橙汁液与上层气室，底端滴液管配细钢针直接插头')
-    p2 = ps.label(lure_im, '麻醉甜食 ＋ 弹簧倒扣铁丝捕笼 (sweet_lure_box)', '左起支起铁丝罩诱食三档；最右吃入麻醉糖霜犯困入睡后，弹簧铁丝笼自动扣合锁牢小魔理沙')
+    p2 = ps.label(lure_im, '2×2 甜食群捕笼 (sweet_lure_box · 单向铜栅活门＋大麻醉食盘)', '四面单向内推铜栅活门只进不出，中央大食盘一次诱捕成体与多只幼体共眠收笼')
     pw, ph = p1.size
     sheet = Image.new('RGB', (pw * 2, ph), '#edf1eb')
     sheet.paste(p1, (0, 0))
     sheet.paste(p2, (pw, 0))
     sheet.save(out / 'props-3d.png')
     for tmp in ('_p_drip', '_p_lure'):
+        (out / f'{tmp}.png').unlink(missing_ok=True)
+    return sorted(a.missing)
+
+
+def render_manju_blocks_3d(jar, out):
+    """Render placed 3D ground mini-blocks (8 tier/size variants) + warm-rewarming & orange juice awakening sequence."""
+    a = ShippedAssets(jar)
+    work = out / '_work'
+    work.mkdir(parents=True, exist_ok=True)
+    tiers = ('ordinary', 'sweetened', 'rich', 'supreme')
+
+    # Left panel: 4 sweetness grades x (small front + large behind), ordered left->right ordinary..supreme
+    floor_l = [
+        model_at(a, 'minecraft:oak_planks', {}, (x, -1, z))
+        for x in range(0, 4) for z in range(-1, 2)
+    ]
+    blocks_l = [model_at(a, 'minecraft:lantern', {'hanging': 'false', 'waterlogged': 'false'}, (0, 0, 1))]
+    for idx, tier in enumerate(tiers):
+        col = 3 - idx  # yaw=0.35 views from -Z -> +Z, placing x=3 on screen LEFT & x=0 on screen RIGHT
+        blocks_l.append(model_at(a, 'mcyukkuri:small_yukkuri_manju', {'facing': 'north', 'tier': tier}, (col, 0, -1)))
+        blocks_l.append(model_at(a, 'mcyukkuri:large_yukkuri_manju', {'facing': 'north', 'tier': tier}, (col, 0, 0)))
+    m_left = np.concatenate(floor_l + blocks_l)
+    m_left[:, :3] -= np.array([2.0, 0.0, 0.2])
+    im_left = view(a, m_left, out, '_mb_tiers', 920, 640, 0.25, 0.40, 2.95, 0.35)
+
+    # Right panel: Left->Right workflow (Placed supreme block -> Heated + Orange Juice Drop -> Awake Live Hairless Reimu)
+    a._body_tex_slots = {}
+    floor_r = [
+        model_at(a, 'minecraft:oak_planks' if z <= 0 else 'minecraft:stone_bricks', {}, (x, -1, z))
+        for x in range(0, 5) for z in range(-1, 2)
+    ]
+    blocks_r = [
+        model_at(a, 'mcyukkuri:large_yukkuri_manju', {'facing': 'north', 'tier': 'supreme'}, (4, 0, 0)),
+        model_at(a, 'minecraft:lantern', {'hanging': 'false', 'waterlogged': 'false'}, (3, 0, 1)),
+        model_at(a, 'mcyukkuri:large_yukkuri_manju', {'facing': 'north', 'tier': 'sweetened'}, (2, 0, 0)),
+        model_at(a, 'minecraft:lantern', {'hanging': 'false', 'waterlogged': 'false'}, (1, 0, 1)),
+    ]
+    revived = place_bodies(a, [
+        {'model': 'reimu', 'scale': 0.56, 'pos': (0.5, 0.0, 0.5), 'yaw_turns': 0, 'face': 'happy', 'mode': 'hairless'},
+    ], work)
+    oj_prop = place_prop(a, 'orange_juice_drip', offset=(2.55, 0.55, 0.50), scale=0.82, turn=0)
+    m_right = np.concatenate(floor_r + blocks_r + [revived, oj_prop])
+    m_right[:, :3] -= np.array([2.5, 0.0, 0.3])
+    im_right = view(a, m_right, out, '_mb_wake', 920, 640, 0.22, 0.36, 3.2, 0.35)
+
+    p1 = ps.label(im_left, '可右键落地 · 大小油库里馒头 3D 地面小方块', '前排小馒头／后排大馒头共四档纯色光泽（普通 · 甜化 · 浓甜 · 极甜），均带静谧闭眼表情与垫纸')
+    p2 = ps.label(im_right, '成品唤醒工序：右键放地 → 暖光复温 → 滴橙汁苏醒', '左：放置干燥地面成小方块；中：灯旁复温并滴喂橙汁；右：恢复活动为光头活体油库里')
+    pw, ph = p1.size
+    sheet = Image.new('RGB', (pw * 2, ph), '#edf1eb')
+    sheet.paste(p1, (0, 0))
+    sheet.paste(p2, (pw, 0))
+    sheet.save(out / 'manju-blocks-3d.png')
+    for tmp in ('_mb_tiers', '_mb_wake'):
         (out / f'{tmp}.png').unlink(missing_ok=True)
     return sorted(a.missing)
 
@@ -758,20 +928,21 @@ def render_plant(jar, out):
         ((37.5, 22.5), (37.5, 28.5), '#b45309', True),
         # E -> B 1A (Reimu/Marisa adults)
         ((50.5, 23.5), (50.5, 17.5), '#7c3aed', False),
-        # Zone B East -> West rail (44 -> 20, z=12)
-        ((44.5, 12.5), (20.5, 12.5), '#9333ea', False),
+        # Zone B East -> West z=13 pickup rail (45 -> 20)
+        ((45.5, 13.5), (20.5, 13.5), '#9333ea', False),
         # 1C -> Zone C
         ((18.5, 17.5), (9.5, 24.0), '#16a34a', False),
         # 1C Reject elevated bridge -> Zone F
-        ((20.5, 12.5), (20.5, 18.5), '#dc2626', True),
+        ((20.5, 13.5), (20.5, 18.5), '#dc2626', True),
         ((20.5, 18.5), (38.5, 18.5), '#dc2626', True),
         ((38.5, 18.5), (38.5, 28.5), '#dc2626', True),
-        # Zone C -> Zone D automated rail (z=29)
-        ((15.5, 29.5), (29.5, 29.5), '#ea580c', False),
-        # Zone D 2C -> 2E south spur
-        ((29.5, 29.5), (29.5, 35.5), '#0284c7', False),
+        # Zone C -> Zone D 2A/2B rail (z=29) into 2C enclosed room
+        ((15.5, 29.5), (25.5, 29.5), '#ea580c', False),
+        # Enclosed 2C exit -> west rail z=34 -> 2E chiller (23,5,34)
+        ((28.5, 33.5), (28.5, 34.5), '#0284c7', False),
+        ((28.5, 34.5), (23.5, 34.5), '#0284c7', False),
         # Zone D 2C -> F panic east chute
-        ((30.0, 29.5), (36.5, 29.5), '#dc2626', True),
+        ((31.0, 29.5), (36.5, 29.5), '#dc2626', True),
         # Zone E -> Zone F overhead underpass rail
         ((49.0, 29.5), (39.5, 29.5), '#b91c1c', False),
         # Zone F single SW composter -> pit stair
@@ -809,15 +980,15 @@ def render_plant(jar, out):
         (24.5, 21.8, 'A→F 其余物种高架榨桥'),
         (29.0, 17.7, '1C→F 老油高架榨桥（下畅通）'),
         (52.5, 10.5, '1A 灵魔产前准备'),
-        (36.0, 9.8, '1B 四座固定产台（仅灵魔）'),
-        (32.0, 14.0, '原版铁轨往西送子油'),
+        (36.0, 9.8, '1B 四座固定产台（多胎拱茎＋接赤槽）'),
+        (33.5, 14.3, 'z=13 发射派车逐只接走西送'),
         (17.5, 10.0, '1C 自动分选台'),
         (8.5, 25.2, 'C区 室内围栏开门自选'),
         (8.5, 34.0, '灵魔育幼预甜栏'),
-        (18.5, 31.6, '2A 干式滚刷除尘机'),
-        (23.5, 26.5, '2B 自动环形剃毛机'),
-        (29.0, 26.5, '2C 镜音控甜台'),
-        (26.5, 37.0, '2E 工业冷雾台 → 单漏斗入桶'),
+        (18.0, 31.6, '2A 滚刷(滚一圈)'),
+        (22.0, 26.5, '2B 剃毛+卸车口'),
+        (28.5, 28.5, '2C 独立群处互嘲室'),
+        (24.5, 36.8, '2E 工业冷雾台 → 单漏斗入桶'),
         (43.2, 27.2, 'E→F 高架桥（下留人行通道）'),
         (37.5, 35.8, '2×2 压榨槽 → 西南单漏斗堆肥'),
         (52.0, 34.0, 'E区 灵魔成年暂存栏'),
@@ -826,34 +997,44 @@ def render_plant(jar, out):
         plan.text(x, z, lbl, 12, fill='#ffffff', back='#1f2937d4')
     plan.image.save(out / 'plant-plan.png')
 
-    # Zone B Reproduction Close-up: STRICTLY Reimu & Marisa parents & babies wearing new translucent IV bag!
+    # Zone B Reproduction Close-up: multi-baby arched stems + z=12 catch cradles + z=13 cart dispenser rail
     a._body_tex_slots = {}
     repro_sub = subset(b, lambda x, y, z: y <= 7 and 16 <= x <= 55 and 6 <= z <= 16)
+    stem42, pts42 = arched_stem_mesh(a, np.array([42.5, 4.25, 11.47]), 'reimu', count=3, extension=1.0, pedicel_frac=1.0, yaw_turns=2)
+    stem38, pts38 = arched_stem_mesh(a, np.array([38.5, 4.25, 11.47]), 'marisa', count=3, extension=0.72, pedicel_frac=0.65, yaw_turns=2)
     repro_bodies = [
         {'model': 'reimu', 'scale': 1.0, 'pos': (52.5, 4.35, 11.5), 'yaw_turns': 3, 'face': 'afraid', 'mode': 'hatless'},
         {'model': 'reimu', 'scale': 1.0, 'pos': (42.5, 4.25, 11.47), 'yaw_turns': 2, 'face': 'cry', 'mode': 'hatless'},
         {'model': 'marisa', 'scale': 1.0, 'pos': (38.5, 4.25, 11.47), 'yaw_turns': 2, 'face': 'blank_frown', 'mode': 'hatless'},
         {'model': 'reimu', 'scale': 1.0, 'pos': (34.5, 4.25, 11.47), 'yaw_turns': 2, 'face': 'dull', 'mode': 'hatless'},
         {'model': 'marisa', 'scale': 1.0, 'pos': (30.5, 4.25, 11.47), 'yaw_turns': 2, 'face': 'dull', 'mode': 'hatless'},
-        # Newborn baby budding on the forehead stem overhanging z=12 rail at x=38, plus another baby riding west
-        {'model': 'reimu', 'scale': 0.34, 'pos': (42.5, 4.86, 12.32), 'yaw_turns': 2, 'face': 'cry'},
-        {'model': 'reimu', 'scale': 0.36, 'pos': (35.5, 4.14, 12.5), 'yaw_turns': 3, 'face': 'cry'},
-        {'model': 'marisa', 'scale': 0.36, 'pos': (27.5, 4.14, 12.5), 'yaw_turns': 3, 'face': 'blank_frown'},
+        # 3 mature Reimu babies hanging on stall 42 arched stem over (42,4,12) cradle
+        *[{'model': 'reimu', 'scale': 0.28, 'pos': (hx, hy - 0.24, hz), 'yaw_turns': 2, 'face': 'cry'} for hx, hy, hz in pts42],
+        # 2 babies seated in (34,4,12) catch cradle awaiting pickup + single babies riding spaced z=13 carts west
+        {'model': 'reimu', 'scale': 0.22, 'pos': (34.35, 4.06, 12.42), 'yaw_turns': 2, 'face': 'cry'},
+        {'model': 'reimu', 'scale': 0.22, 'pos': (34.72, 4.06, 12.56), 'yaw_turns': 1, 'face': 'blank_frown'},
+        {'model': 'reimu', 'scale': 0.24, 'pos': (30.5, 4.14, 13.5), 'yaw_turns': 3, 'face': 'cry'},
+        {'model': 'marisa', 'scale': 0.24, 'pos': (25.5, 4.14, 13.5), 'yaw_turns': 3, 'face': 'blank_frown'},
+    ]
+    repro_carts = [
+        minecart_mesh(a, (30.0, 4.06, 13.0)),
+        minecart_mesh(a, (25.0, 4.06, 13.0)),
     ]
     bags = [place_prop(a, 'orange_juice_drip', offset=(bx + 0.60, 4.25 + 0.56, 11.46), scale=1.0, turn=0) for bx in (30, 34, 38, 42)]
-    stems = [place_stem(a, base_pos=(42.5, 4.78, 11.88), scale=1.05, tilt_deg=55.0)]
-    repro_m = np.concatenate([mesh(a, repro_sub), place_bodies(a, repro_bodies, work)] + bags + stems)
+    repro_m = np.concatenate([mesh(a, repro_sub), place_bodies(a, repro_bodies, work)] + bags + [stem42, stem38] + repro_carts)
     repro_m[:, :3] -= np.array([36.0, 1.0, 11.5])
     view(a, repro_m, out, 'plant-repro', 1600, 950, 2.84, 0.45, 13.0, 4.0)
 
-    # Zones D <-> F <-> E Triptych Close-up (automated 2A->2B->2C->2E + F non-Reimu/Marisa species press + E pen)
+    # Zones D <-> F <-> E Triptych Close-up (2A->2B->Enclosed 2C Group Room->2E + F press + E pen)
     a._body_tex_slots = {}
-    trip_sub = subset(b, lambda x, y, z: y <= 8 and 16 <= x <= 55 and 23 <= z <= 38)
+    trip_sub = subset(b, lambda x, y, z: y <= 7 and 16 <= x <= 55 and 23 <= z <= 38)
     trip_bodies = [
-        {'model': 'reimu', 'scale': 0.55, 'pos': (18.5, 4.14, 29.5), 'yaw_turns': 3, 'face': 'afraid', 'mode': 'hatless'},
-        {'model': 'marisa', 'scale': 0.55, 'pos': (23.5, 4.14, 29.5), 'yaw_turns': 3, 'face': 'ashamed', 'mode': 'hairless'},
-        {'model': 'reimu', 'scale': 0.55, 'pos': (29.5, 4.14, 29.5), 'yaw_turns': 0, 'face': 'horrified', 'mode': 'hairless'},
-        {'model': 'reimu', 'scale': 0.36, 'pos': (29.5, 5.41, 35.44), 'yaw_turns': 2, 'face': 'sleep', 'mode': 'hairless'},
+        {'model': 'reimu', 'scale': 0.55, 'pos': (18.5, 4.14, 29.5), 'yaw_turns': 3, 'roll_deg': 40.0, 'face': 'afraid', 'mode': 'hatless'},
+        {'model': 'marisa', 'scale': 0.55, 'pos': (22.5, 4.14, 29.5), 'yaw_turns': 3, 'face': 'ashamed', 'mode': 'hairless'},
+        {'model': 'reimu', 'scale': 0.50, 'pos': (27.6, 4.00, 29.2), 'yaw_turns': 0, 'face': 'horrified', 'mode': 'hairless'},
+        {'model': 'marisa', 'scale': 0.48, 'pos': (29.4, 4.00, 29.5), 'yaw_turns': 1, 'face': 'ashamed', 'mode': 'hairless'},
+        {'model': 'reimu', 'scale': 0.50, 'pos': (28.3, 4.00, 31.1), 'yaw_turns': 0, 'face': 'cry', 'mode': 'hairless'},
+        {'model': 'reimu', 'scale': 0.36, 'pos': (23.5, 5.41, 34.44), 'yaw_turns': 3, 'face': 'sleep', 'mode': 'hairless'},
         {'model': 'chen', 'scale': 1.0, 'pos': (42.5, 7.14, 29.5), 'yaw_turns': 3, 'face': 'cry', 'mode': 'hatless'},
         {'model': 'patchouli', 'scale': 1.0, 'pos': (38.0, 5.21, 30.0), 'yaw_turns': 2, 'face': 'pressed_cry', 'mode': 'hatless'},
         {'model': 'marisa', 'scale': 1.0, 'pos': (49.0, 4.0, 31.0), 'yaw_turns': 3, 'face': 'smug', 'mode': 'full'},
@@ -861,8 +1042,8 @@ def render_plant(jar, out):
     ]
     trip_carts = [
         minecart_mesh(a, (18.0, 4.06, 29.0)),
-        minecart_mesh(a, (23.0, 4.06, 29.0)),
-        minecart_mesh(a, (29.0, 4.06, 29.0)),
+        minecart_mesh(a, (22.0, 4.06, 29.0)),
+        minecart_mesh(a, (24.0, 5.06, 34.0)),
         minecart_mesh(a, (42.0, 7.06, 29.0)),
     ]
     trip_m = np.concatenate([mesh(a, trip_sub), place_bodies(a, trip_bodies, work)] + trip_carts)
@@ -926,106 +1107,151 @@ def render_videos(jar, out):
             tex = Image.open(face_path).convert('RGBA').resize((512, 512), Image.Resampling.NEAREST)
             a.atlas.paste(tex, ((idx % 4) * 512, (3 - (idx // 4)) * 512))
 
-    # ---- Video 1: Automated Zone D Manju Line (2A -> 2B -> 2C -> 2E) ----
+    # ---- Video 1: Cart-Mounted Close-Follow Zone D Manju Line (2A 360° Roll -> 2B -> Enclosed 2C Group -> 2E Chiller) ----
     a = ShippedAssets(jar)
     prewarm_atlas(a, [
-        ('reimu', 'neutral'), ('reimu', 'afraid'), ('reimu', 'ashamed'), ('reimu', 'horrified'), ('reimu', 'sleep'),
-        ('patchouli', 'pressed_cry'),
+        ('reimu', 'neutral'), ('reimu', 'afraid'), ('reimu', 'ashamed'), ('reimu', 'horrified'),
+        ('reimu', 'sleep'), ('reimu', 'cry'), ('marisa', 'ashamed'), ('marisa', 'horrified'),
     ])
     b_d = author_factory.build_plant(active_demo=True)
-    sub_static = subset(b_d, lambda x, y, z: y <= 6 and 16 <= x <= 33 and 26 <= z <= 37
+    sub_static = subset(b_d, lambda x, y, z: y <= 7 and 16 <= x <= 33 and 25 <= z <= 37
                         and not (x == 18 and y == 5 and z == 29)
-                        and not (x == 23 and y == 5 and z == 29)
-                        and not (x == 29 and y == 4 and z == 28)
-                        and not (x == 29 and y == 5 and z == 35))
+                        and not (x == 22 and y == 5 and z == 29)
+                        and not (x == 28 and y == 4 and z == 27)
+                        and not (x == 23 and y == 5 and z == 34)
+                        and not (y >= 5 and (z == 33 or x == 25 or (x == 32 and z not in (30, 31, 32)))))
     env_static = mesh(a, sub_static)
-    # Preload minecart + chiller animated mist frame
     set_anim_frame(a, 'mcyukkuri:block/stasis_chiller_mist', 2)
     dummy_cart = minecart_mesh(a, (0, -20, 0))
     fdir = work / 'vid_manju'
     fdir.mkdir(parents=True, exist_ok=True)
-    origin = np.array([24.2, 0.5, 31.0])
-    n_frames = 70
-    picks = {6, 22, 42, 62}
+    n_frames = 160
+    picks = {22, 62, 102, 148}
     for i in range(n_frames):
         t = i / (n_frames - 1)
         clean_act = 'false'
         shave_act = 'false'
         trauma_stage = '0'
         chill_act = 'false'
-        if i < 20:
-            # Segment 1: C exit (16.5) -> 2A dry_brush_cleaner (18.5) -> approach 2B (22.0)
-            s = i / 19.0
-            cx, cy, cz = 16.2 + s * 5.8, 4.06, 29.0
-            along_z = False
-            yaw = 3
-            mode = 'full' if cx < 18.4 else 'hatless'
-            face = 'neutral' if cx < 18.4 else 'afraid'
-            clean_act = 'true' if 17.6 <= cx <= 19.6 else 'false'
-            step = '1/4 经过 2A 干式滚刷除尘机：摘饰除浮尘，表皮保持干爽'
-        elif i < 36:
-            # Segment 2: 2B auto_shaver (23.5) -> stop at 2C (29.0)
-            s = (i - 20) / 15.0
-            cx, cy, cz = 22.0 + s * 7.0, 4.06, 29.0
-            along_z = False
-            yaw = 3
-            mode = 'hatless' if cx < 23.4 else 'hairless'
-            face = 'afraid' if cx < 23.4 else 'ashamed'
-            shave_act = 'true' if 22.6 <= cx <= 24.6 else 'false'
-            step = '2/4 穿过 2B 自动环形剃毛机：修净全头毛发转入光洁无毛态'
-        elif i < 52:
-            # Segment 3: Pause at 2C facing trauma_chamber (stages 1 -> 2) & open press window
-            cx, cy, cz = 29.0, 4.06, 29.0
-            along_z = True
-            yaw = 0
+        roll_deg = 0.0
+        extra_meshes = []
+
+        if i < 44:
+            # Beat 1: Cart-mounted camera closely tracks Reimu into 2A, pauses while 2A rolls her a full 360 degrees
+            if i < 12:
+                cx = 16.0 + (i / 11.0) * 2.0
+            elif i < 34:
+                cx = 18.0
+                clean_act = 'true'
+                roll_deg = ((i - 12) / 21.0) * 360.0
+            else:
+                cx = 18.0 + ((i - 34) / 9.0) * 2.4
+            cy, cz, along_z, yaw = 4.06, 29.0, False, 3
+            mode = 'full' if roll_deg < 170.0 and i < 24 else 'hatless'
+            face = 'neutral' if roll_deg < 100.0 and i < 20 else 'afraid'
+            cam_origin = np.array([cx + 0.5, 0.5, 29.5])
+            cam_yaw, cam_pitch, cam_dist = 2.25, 0.30, 2.55
+            yb_pos = (cx + 0.5, cy + 0.08, cz + 0.5)
+            cart_mesh = minecart_mesh(a, (cx, cy, cz), along_z=along_z)
+            step = '1/4 随车跟拍 2A 干式滚刷机：软刷带动油库里翻滚整整一圈（360°）除浮尘并摘饰'
+        elif i < 82:
+            # Beat 2: Cart-mounted camera follows smoothly into 2B auto_shaver, shaves bald, then unloads at (24,4,29) into 2C
+            if i < 50:
+                cx = 20.4 + ((i - 44) / 5.0) * 1.6
+            elif i < 66:
+                cx = 22.0
+                shave_act = 'true'
+            else:
+                cx = 22.0 + ((i - 66) / 15.0) * 2.0
+            cy, cz, along_z, yaw = 4.06, 29.0, False, 3
+            mode = 'hatless' if i < 58 else 'hairless'
+            face = 'afraid' if i < 58 else 'ashamed'
+            cam_origin = np.array([min(25.2, cx + 0.7), 0.5, 29.5])
+            cam_yaw, cam_pitch, cam_dist = 2.30, 0.32, 2.70
+            if i >= 74:
+                s_in = (i - 74) / 7.0
+                yb_pos = (24.5 + s_in * 1.9, 4.0, 29.5)
+                cart_mesh = minecart_mesh(a, (24.0, 4.06, 29.0))
+                step = '2/4 经 2B 剃毛转光头后，触发 (24,4,29) 自动卸车口放进 2C 独立控甜室'
+            else:
+                yb_pos = (cx + 0.5, cy + 0.08, cz + 0.5)
+                cart_mesh = minecart_mesh(a, (cx, cy, cz), along_z=along_z)
+                step = '2/4 随车跟拍 2B 自动环形剃毛机：安全剃刀平稳修净全头毛发'
+        elif i < 126:
+            # Beat 3: Enclosed 2C group mirror-sound sweetening room (multiple bald yukkuris mocking each other slowly over time)
+            s_g = (i - 82) / 43.0
+            trauma_stage = '1' if s_g < 0.72 else '2'
+            wiggle = 0.03 * abs(np.sin(s_g * np.pi * 6))
+            yaw_chat = (i // 7) % 4
+            peers = [
+                {'model': 'reimu', 'scale': 0.50, 'pos': (27.4, 4.0 + wiggle, 29.0), 'yaw_turns': 0 if s_g < 0.35 else 3, 'face': 'horrified', 'mode': 'hairless'},
+                {'model': 'marisa', 'scale': 0.48, 'pos': (29.4, 4.0 + 0.025 * abs(np.cos(s_g * np.pi * 5)), 29.3), 'yaw_turns': 1 if yaw_chat % 2 else 0, 'face': 'ashamed', 'mode': 'hairless'},
+                {'model': 'reimu', 'scale': 0.48, 'pos': (27.9, 4.0 + 0.02 * abs(np.sin(s_g * np.pi * 5)), 31.1), 'yaw_turns': 0, 'face': 'cry', 'mode': 'hairless'},
+                {'model': 'marisa', 'scale': 0.46, 'pos': (29.6, 4.0 + wiggle, 31.0), 'yaw_turns': 2 if yaw_chat % 2 else 1, 'face': 'horrified', 'mode': 'hairless'},
+            ]
+            yb_pos = (26.5 + s_g * 1.4, 4.0, 29.7 + 0.5 * min(1.0, s_g * 1.5))
+            yaw = 0 if s_g < 0.8 else 2
+            face = 'ashamed' if s_g < 0.45 else 'horrified'
             mode = 'hairless'
-            trauma_stage = '1' if i < 45 else '2'
-            face = 'afraid' if i < 42 else 'horrified'
-            step = '3/4 停靠 2C 镜音控甜台：铜镜映光头 + 错名播报 + 观刑窗升甜'
+            cart_mesh = dummy_cart
+            extra_meshes.append(place_bodies(a, peers, work))
+            cam_origin = np.array([28.5, 0.5, 29.8])
+            cam_yaw, cam_pitch, cam_dist = 2.88, 0.46, 3.85
+            pct = int(min(100, round(s_g * 105)))
+            step = f'3/4 2C 独立群处室充分催甜（{pct}%）：照铜镜、听错名广播、多只秃油彼此嘲笑 ＋ 东窗观榨'
         else:
-            # Segment 4: Turn south up ascending_south rail z=29..34 onto 2E stasis_chiller (29,5,35)
-            s = (i - 52) / float(n_frames - 1 - 52)
-            cz = 29.0 + s * 5.2
-            cx = 29.0
-            cy = 4.06 if cz < 32.0 else (4.06 + min(1.0, cz - 32.0) if cz < 33.0 else 5.06)
-            along_z = True
-            yaw = 2
-            mode = 'hairless'
+            # Beat 4: Exit south gate (28,4,33), board (28,4,34) cart, track up west ramp to active 2E (23,5,34) chiller -> manju
+            s_e = (i - 126) / float(n_frames - 1 - 126)
             trauma_stage = '2'
-            chill_act = 'true' if cz >= 33.4 else 'false'
-            face = 'sleep' if chill_act == 'true' else 'horrified'
-            step = '4/4 上 2E 工业冷雾定型台：雾化安睡锁甜，成品顺单漏斗入桶'
+            mode = 'hairless'
+            if s_e < 0.68:
+                u = s_e / 0.68
+                cx = 28.0 - u * 4.0
+                cy = 4.06 if cx > 26.5 else (4.06 + min(1.0, 26.5 - cx) if cx > 25.5 else 5.06)
+                cz = 34.0
+                along_z, yaw = False, 1
+                yb_pos = (cx + 0.5, cy + 0.08, cz + 0.5)
+                cart_mesh = minecart_mesh(a, (cx, cy, cz), along_z=False)
+                face = 'horrified'
+                cam_origin = np.array([cx + 0.5, 0.5, 34.2])
+                step = '4/4 达标幼油出 2C 南门重新上轨西行，随车爬坡进入 2E 工业冷雾台'
+            else:
+                chill_act = 'true'
+                yb_pos = (23.5, 5.41, 34.44)
+                yaw = 3
+                face = 'sleep'
+                cart_mesh = dummy_cart
+                cam_origin = np.array([23.0, 0.5, 34.2])
+                if s_e > 0.86:
+                    extra_meshes.append(model_at(a, 'mcyukkuri:large_yukkuri_manju', {'facing': 'north', 'tier': 'supreme'}, (22, 5, 34)))
+                step = '4/4 2E 冷雾化定型安睡锁甜，成品大馒头顺下方单漏斗直落木桶'
+            cam_yaw, cam_pitch, cam_dist = 2.52, 0.32, 2.75
 
         dyn_blocks = [
             model_at(a, 'mcyukkuri:dry_brush_cleaner', {'facing': 'east', 'active': clean_act}, (18, 5, 29)),
-            model_at(a, 'mcyukkuri:auto_shaver', {'facing': 'east', 'active': shave_act}, (23, 5, 29)),
-            model_at(a, 'mcyukkuri:trauma_chamber', {'facing': 'south', 'stage': trauma_stage}, (29, 4, 28)),
-            model_at(a, 'mcyukkuri:stasis_chiller', {'facing': 'north', 'active': chill_act}, (29, 5, 35)),
+            model_at(a, 'mcyukkuri:auto_shaver', {'facing': 'east', 'active': shave_act}, (22, 5, 29)),
+            model_at(a, 'mcyukkuri:trauma_chamber', {'facing': 'south', 'stage': trauma_stage}, (28, 4, 27)),
+            model_at(a, 'mcyukkuri:stasis_chiller', {'facing': 'east', 'active': chill_act}, (23, 5, 34)),
         ]
-        if chill_act == 'true':
-            yb_pos = (29.5, 5.41, 35.44)
-            cart_mesh = dummy_cart
-        else:
-            yb_pos = (cx + 0.5, cy + 0.08, cz + 0.5)
-            cart_mesh = minecart_mesh(a, (cx, cy, cz), along_z=along_z)
         yb = place_bodies(a, [{'model': 'reimu', 'scale': 0.50 if chill_act == 'false' else 0.36,
-                               'pos': yb_pos, 'yaw_turns': yaw, 'face': face, 'mode': mode}], work)
-        scene = np.concatenate([env_static] + dyn_blocks + [cart_mesh, yb])
-        scene[:, :3] -= origin
-        im = ps.render(a, scene, out, f'_vm_{i}', 960, 560, 2.58, 0.44, 7.6, 4.3).convert('RGB')
-        im = _banner_frame(im, '验证录像一：D 区全自动馒头线实跑（2A 滚刷 → 2B 剃毛 → 2C 镜音 → 2E 冷雾）', step, t)
+                               'pos': yb_pos, 'yaw_turns': yaw, 'roll_deg': roll_deg, 'face': face, 'mode': mode}], work)
+        scene = np.concatenate([env_static] + dyn_blocks + [cart_mesh, yb] + extra_meshes)
+        scene[:, :3] -= cam_origin
+        im = ps.render(a, scene, out, f'_vm_{i}', 960, 560, cam_yaw, cam_pitch, cam_dist, 4.4).convert('RGB')
+        im = _banner_frame(im, '验证录像一：D 区随车近景慢拍（2A 滚转一圈 → 2B 剃毛 → 独立 2C 群处室 → 2E 定型）', step, t)
         im.save(fdir / f'frame_{i:04d}.png')
         if i in picks:
             keyframes.append(im)
     _encode_mp4(ffmpeg_exe, fdir, out / 'line-manju.mp4', fps=10)
 
-    # ---- Video 2: Zone B Reimu/Marisa Forehead-Stem Birthing Close-Up (`line-repro.mp4`) ----
+    # ---- Video 2: Slow Multi-Baby Arched Stem Growth -> Catch Cradle -> 3-Cart Singulation (`line-repro.mp4`) ----
     a2 = ShippedAssets(jar)
     prewarm_atlas(a2, [
         ('reimu', 'cry'), ('reimu', 'blank_frown'), ('reimu', 'neutral'), ('marisa', 'blank_frown'),
     ])
     b_fp = author_factory.build_plant(active_demo=True)
-    sub_b = subset(b_fp, lambda x, y, z: y <= 7 and 28 <= x <= 44 and 8 <= z <= 15)
+    sub_b = subset(b_fp, lambda x, y, z: y <= 7 and 28 <= x <= 45 and 8 <= z <= 15
+                   and not (x == 38 and y == 4 and z == 12))
     env_b = np.concatenate([
         mesh(a2, sub_b),
         place_bodies(a2, [
@@ -1036,63 +1262,94 @@ def render_videos(jar, out):
     ])
     fdir_r = work / 'vid_repro'
     fdir_r.mkdir(parents=True, exist_ok=True)
-    picks_r = {8, 28, 44, 62}
-    n_r = 70
+    picks_r = {18, 46, 72, 108}
+    n_r = 120
+    # Resting slots inside yellow-wool catch cradle (38, 4, 12) for the 3 newborn babies
+    cradle_spots = [(38.30, 4.07, 12.35), (38.70, 4.07, 12.38), (38.50, 4.07, 12.64)]
     for i in range(n_r):
         t = i / (n_r - 1)
         mother_face = 'cry'
-        if i < 16:
-            # Beat 1: Forehead stem sprouts forward (+Z) out of Reimu mother (38.5, 4.78, 11.88) over empty rail
-            s = i / 15.0
-            stem_scale = 0.25 + s * 0.80
-            cart_x = 41.8 - s * 1.4
-            cart = minecart_mesh(a2, (cart_x, 4.06, 12.0))
-            stem = place_stem(a2, base_pos=(38.5, 4.78, 11.88), scale=stem_scale, tilt_deg=55.0)
-            parts = [cart, stem]
-            step = '1/4 灵梦亲油稳坐固定产台并插橙汁药液袋，额头向前生长真实产茎'
-        elif i < 36:
-            # Beat 2: Baby Reimu buds & swells on stem tip directly above arriving minecart (x=38)
-            s = (i - 16) / 19.0
-            stem_scale = 1.05
-            baby_scale = 0.12 + s * 0.22
-            cart_x = 40.4 - min(1.0, s * 1.4) * 2.4
-            cart = minecart_mesh(a2, (cart_x, 4.06, 12.0))
-            stem = place_stem(a2, base_pos=(38.5, 4.78, 11.88), scale=stem_scale, tilt_deg=55.0)
-            baby = place_bodies(a2, [{'model': 'reimu', 'scale': baby_scale,
-                                      'pos': (38.5, 5.04 - baby_scale * 0.52, 12.30),
-                                      'yaw_turns': 2, 'face': 'cry'}], work)
-            parts = [cart, stem, baby]
-            step = '2/4 产茎顶端结出灵梦宝宝并渐长成型，矿车贴轨行至产台正前方接应'
-        elif i < 50:
-            # Beat 3: Baby detaches cleanly and drops smoothly down into waiting minecart; stem retracts
-            s = (i - 36) / 13.0
-            stem_scale = max(0.15, 1.05 * (1.0 - s * 1.15))
-            cart = minecart_mesh(a2, (38.0, 4.06, 12.0))
-            stem = place_stem(a2, base_pos=(38.5, 4.78, 11.88), scale=stem_scale, tilt_deg=55.0)
-            drop_y = 4.86 - s * 0.72
-            drop_z = 12.30 + s * 0.20
-            baby = place_bodies(a2, [{'model': 'reimu', 'scale': 0.34, 'pos': (38.5, drop_y, drop_z), 'yaw_turns': 2, 'face': 'cry'}], work)
-            parts = [cart, stem, baby]
-            step = '3/4 成熟小灵梦从额头产茎脱离，稳稳落入下方矿车内；产茎随即回收'
-        else:
-            # Beat 4: Cart carries newborn west along z=12 toward 1C sorting; exhausted mother breathes in idle
-            s = (i - 50) / float(n_r - 1 - 50)
-            cart_x = 38.0 - s * 7.2
-            cart = minecart_mesh(a2, (cart_x, 4.06, 12.0))
-            baby = place_bodies(a2, [{'model': 'reimu', 'scale': 0.34, 'pos': (cart_x + 0.5, 4.14, 12.5), 'yaw_turns': 1, 'face': 'neutral'}], work)
-            mother_face = 'blank_frown'
-            parts = [cart, baby]
-            step = '4/4 载着新生宝宝的矿车沿铁轨西行送往 1C 分选，亲油原地准备下一胎'
+        plate_pow = 'false'
+        parts = []
+        babies = []
 
-        mother = place_bodies(a2, [{'model': 'reimu', 'scale': 1.0, 'pos': (38.5, 4.25, 11.47), 'yaw_turns': 2, 'face': mother_face, 'mode': 'hatless'}], work)
-        scene = np.concatenate([env_b, mother] + parts)
-        scene[:, :3] -= np.array([37.8, 0.5, 11.8])
-        im = ps.render(a2, scene, out, f'_vr_{i}', 960, 560, 2.72, 0.40, 5.4, 4.35).convert('RGB')
-        im = _banner_frame(im, '验证录像二：B 区灵魔专用生殖产线（额头长茎结子 → 落入矿车 → 西行送分选）', step, t)
+        if i < 30:
+            # Beat 1: Slow real arched stem extension + pedicel sprouting + early buds
+            s = i / 29.0
+            ext = 0.08 + s * 0.92
+            ped_frac = max(0.0, (s - 0.55) / 0.45)
+            stem_m, hang_pts = arched_stem_mesh(a2, np.array([38.5, 4.25, 11.47]), 'reimu', count=3, extension=ext, pedicel_frac=ped_frac, yaw_turns=2)
+            parts.append(stem_m)
+            if s > 0.72:
+                b_sc = 0.10 + 0.06 * ((s - 0.72) / 0.28)
+                for hx, hy, hz in hang_pts:
+                    babies.append({'model': 'reimu', 'scale': b_sc, 'pos': (hx, hy - b_sc * 0.85, hz), 'yaw_turns': 2, 'face': 'cry'})
+            day_pct = int(10 + s * 35)
+            step = f'1/4 额头拱茎缓慢生长并分出三根短柄（发育进度 {day_pct}%），等待三胎同步发育'
+        elif i < 58:
+            # Beat 2: All 3 babies gradually swell to full newborn size over the padded cradle
+            s = (i - 30) / 27.0
+            stem_m, hang_pts = arched_stem_mesh(a2, np.array([38.5, 4.25, 11.47]), 'reimu', count=3, extension=1.0, pedicel_frac=1.0, yaw_turns=2)
+            parts.append(stem_m)
+            b_sc = 0.16 + s * 0.12
+            for hx, hy, hz in hang_pts:
+                babies.append({'model': 'reimu', 'scale': b_sc, 'pos': (hx, hy - b_sc * 0.85, hz), 'yaw_turns': 2, 'face': 'cry'})
+            day_pct = int(45 + s * 55)
+            step = f'2/4 一茎三胎幼体持续吸收橙汁营养慢慢长大（发育进度 {day_pct}%），悬于黄羊毛接赤槽正上方'
+        elif i < 82:
+            # Beat 3: Mature babies detach sequentially (0, 1, 2) & land cleanly in the padded catch cradle, tripping pressure plate
+            s = (i - 58) / 23.0
+            stem_rem = max(0.12, 1.0 - max(0.0, s - 0.65) * 2.5)
+            stem_m, hang_pts = arched_stem_mesh(a2, np.array([38.5, 4.25, 11.47]), 'reimu', count=3, extension=stem_rem, pedicel_frac=1.0 if s < 0.7 else 0.2, yaw_turns=2)
+            parts.append(stem_m)
+            b_sc = 0.28
+            for idx, (hx, hy, hz) in enumerate(hang_pts):
+                t_drop = (s - idx * 0.24) / 0.30
+                sx, sy, sz = cradle_spots[idx]
+                top_y = hy - b_sc * 0.85
+                if t_drop <= 0.0:
+                    babies.append({'model': 'reimu', 'scale': b_sc, 'pos': (hx, top_y, hz), 'yaw_turns': 2, 'face': 'cry'})
+                elif t_drop < 1.0:
+                    px = hx + (sx - hx) * t_drop
+                    py = top_y + (sy - top_y) * (t_drop ** 1.4)
+                    pz = hz + (sz - hz) * t_drop
+                    babies.append({'model': 'reimu', 'scale': b_sc, 'pos': (px, py, pz), 'yaw_turns': 2, 'face': 'cry'})
+                else:
+                    plate_pow = 'true'
+                    babies.append({'model': 'reimu', 'scale': b_sc, 'pos': (sx, sy, sz), 'yaw_turns': 2, 'face': 'cry'})
+            step = '3/4 三只成熟宝宝依次从产茎脱落，平稳落入干式软垫接赤槽压住踏板，唤醒东端发车器'
+        else:
+            # Beat 4: 3 spaced empty minecarts arrive from east along z=13 picking up 1 baby per cart sequentially & head west!
+            s = (i - 82) / float(n_r - 1 - 82)
+            mother_face = 'blank_frown'
+            b_sc = 0.28
+            # Cart timing staggered along x from x=44.5 -> 29.0
+            cart_xs = [42.0 - s * 13.5, 45.2 - s * 13.5, 48.4 - s * 13.5]
+            still_in_cradle = 0
+            for idx, cx in enumerate(cart_xs):
+                if cx < 15.0 or cx > 46.0:
+                    continue
+                if cx > 38.2:
+                    parts.append(minecart_mesh(a2, (cx, 4.06, 13.0)))
+                    sx, sy, sz = cradle_spots[idx]
+                    babies.append({'model': 'reimu', 'scale': b_sc, 'pos': (sx, sy, sz), 'yaw_turns': 2, 'face': 'cry'})
+                    still_in_cradle += 1
+                else:
+                    parts.append(minecart_mesh(a2, (cx, 4.06, 13.0)))
+                    babies.append({'model': 'reimu', 'scale': b_sc, 'pos': (cx + 0.5, 4.14, 13.5), 'yaw_turns': 3, 'face': 'neutral'})
+            plate_pow = 'true' if still_in_cradle > 0 else 'false'
+            step = '4/4 东端发射三辆空矿车沿 z=13 铁轨依次抵近，每车稳稳接走 1 只宝宝分别西行送往 1C'
+
+        cradle_plate = model_at(a2, 'minecraft:oak_pressure_plate', {'powered': plate_pow}, (38, 4, 12))
+        mother = place_bodies(a2, [{'model': 'reimu', 'scale': 1.0, 'pos': (38.5, 4.25, 11.47), 'yaw_turns': 2, 'face': mother_face, 'mode': 'hatless'}] + babies, work)
+        scene = np.concatenate([env_b, cradle_plate, mother] + parts)
+        scene[:, :3] -= np.array([38.0, 0.5, 12.2])
+        im = ps.render(a2, scene, out, f'_vr_{i}', 960, 560, 2.40, 0.30, 4.15, 4.35).convert('RGB')
+        im = _banner_frame(im, '验证录像二：B 区额茎多胎慢发育 → 软垫接赤槽 → 东端派车逐只西送（8 fps 清晰版）', step, t)
         im.save(fdir_r / f'frame_{i:04d}.png')
         if i in picks_r:
             keyframes.append(im)
-    _encode_mp4(ffmpeg_exe, fdir_r, out / 'line-repro.mp4', fps=10)
+    _encode_mp4(ffmpeg_exe, fdir_r, out / 'line-repro.mp4', fps=8)
 
     # ---- Video 3: Non-Reimu/Marisa Elevated Direct Press Vat & Single-Hopper Stack (`line-press.mp4`) ----
     a2p = ShippedAssets(jar)
@@ -1103,19 +1360,19 @@ def render_videos(jar, out):
     env_f = mesh(a2p, sub_f)
     fdir2 = work / 'vid_press'
     fdir2.mkdir(parents=True, exist_ok=True)
-    picks2 = {6, 22, 34, 48}
-    n2 = 54
+    picks2 = {10, 32, 48, 66}
+    n2 = 72
     for i in range(n2):
         t = i / (n2 - 1)
         s = i / float(n2 - 1)
-        if s < 0.45:
-            u = s / 0.45
+        if s < 0.46:
+            u = s / 0.46
             pz = 22.5 + u * 5.8
             py = 7.06 if pz < 25.0 else (6.06 - (pz - 25.0) if pz < 26.0 else 5.06)
             cart = minecart_mesh(a2p, (37.0, py, pz), along_z=True)
             pat = place_bodies(a2p, [{'model': 'patchouli', 'scale': 0.90, 'pos': (37.5, py + 0.10, pz + 0.5), 'yaw_turns': 0, 'face': 'cry', 'mode': 'hatless'}], work)
             vat_stage, lvl, pit_show = '0', '2', [cart, pat]
-            step = '1/3 帕秋莉乘 A→F 高架桥（x=37）直降进入 2×2 压榨槽北入料口'
+            step = '1/3 帕秋莉乘 A→F 高架桥（x=37）缓缓直降进入 2×2 压榨槽北入料口'
         elif s < 0.78:
             vat_stage, lvl = '1', '5'
             pat = place_bodies(a2p, [{'model': 'patchouli', 'scale': 0.95, 'pos': (37.8, 5.21, 29.8), 'yaw_turns': 2, 'face': 'pressed_cry', 'mode': 'hatless'}], work)
@@ -1140,74 +1397,83 @@ def render_videos(jar, out):
         im.save(fdir2 / f'frame_{i:04d}.png')
         if i in picks2:
             keyframes.append(im)
-    _encode_mp4(ffmpeg_exe, fdir2, out / 'line-press.mp4', fps=10)
+    _encode_mp4(ffmpeg_exe, fdir2, out / 'line-press.mp4', fps=8)
 
-    # ---- Video 4: Dual-Mechanism Sedative + Hinged Wire-Cage Sweet Lure Box (ZERO clipping!) ----
+    # ---- Video 4: 2x2 Multi-Catch One-Way-Gate Sedative Trap (Adult + 3 Babies in 1 Catch!) ----
     a3 = ShippedAssets(jar)
-    prewarm_atlas(a3, [('marisa', 'happy'), ('marisa', 'drool'), ('marisa', 'sleep')])
+    prewarm_atlas(a3, [
+        ('marisa', 'happy'), ('marisa', 'drool'), ('marisa', 'sleep'),
+        ('reimu', 'happy'), ('reimu', 'drool'), ('reimu', 'sleep'),
+    ])
     grass = np.concatenate([
         model_at(a3, 'minecraft:grass_block', {'snowy': 'false'}, (x, -1, z))
-        for x in range(-2, 3) for z in range(-2, 3)
+        for x in range(-1, 3) for z in range(-1, 3)
     ])
     fdir3 = work / 'vid_lure'
     fdir3.mkdir(parents=True, exist_ok=True)
-    picks3 = {5, 15, 26, 52}
-    n3 = 60
+    picks3 = {12, 34, 62, 102}
+    n3 = 112
     for i in range(n3):
         t = i / (n3 - 1)
-        if i < 11:
-            # Approach cleanly on open grass outside wooden base (z < 0.0625 - 0.14 = -0.08)
-            s = i / 10.0
-            bites, trapped = '0', 'false'
-            mx, my, mz = 0.5, abs(np.sin(s * np.pi * 2)) * 0.07, -0.58 + s * 0.46
-            yaw_m = 0
-            face = 'happy'
-            step = '1/4 野生小魔理沙闻到甜香靠近支起铁丝笼的麻醉甜食诱捕盒'
-        elif i < 19:
-            # Clean parabolic leap UP and OVER the 2.75-u (0.172) front wooden rim onto the sweets mound!
-            s = (i - 11) / 7.0
-            bites, trapped = '0', 'false'
-            mx = 0.5
-            mz = -0.12 + s * 0.58
-            my = 0.0 + 0.30 * np.sin(s * np.pi) + 0.28 * (s ** 1.2)
-            yaw_m = 0
-            face = 'happy'
-            step = '1/4 一跃跳过木盆前边框，稳稳落在铺着麻醉甜食的瓷盘上'
-        elif i < 36:
-            # Eat down 1 -> 2 -> 3 perched neatly on top of remaining sweets/dish (no sinking into dish!)
-            s = (i - 19) / 16.0
-            if s < 0.38:
-                bites, base_y, face = '1', 0.24, 'happy'
-            elif s < 0.72:
-                bites, base_y, face = '2', 0.18, 'drool'
-            else:
-                bites, base_y, face = '3', 0.138, 'drool'
-            trapped = 'false'
-            mx, my, mz = 0.5, base_y + 0.025 * abs(np.sin(s * np.pi * 4)), 0.48
-            yaw_m = 2
-            step = '2/4 连吃三口掺有麻醉糖霜的点心（高度随食余下降），触发麻醉犯困'
-        elif i < 45:
-            bites, trapped = '3', 'false'
-            mx, my, mz = 0.5, 0.135, 0.50
-            yaw_m = 2
-            face = 'sleep'
-            step = '3/4 麻醉生效当场闭眼熟睡，安稳躺在空瓷盘中心位置'
+        if i < 28:
+            # Wave 1: Babies push cleanly under North (x=1.0, z=0.05) and West (x=0.05, z=1.0) one-way brass flap doors
+            s = i / 27.0
+            bites = '0'
+            entities = [
+                {'model': 'marisa', 'scale': 0.28, 'pos': (0.84, 0.03 + 0.04 * abs(np.sin(s * np.pi * 4)), -0.35 + s * 0.80), 'yaw_turns': 0, 'face': 'happy'},
+                {'model': 'reimu', 'scale': 0.28, 'pos': (1.16, 0.03 + 0.04 * abs(np.cos(s * np.pi * 4)), -0.45 + s * 0.88), 'yaw_turns': 0, 'face': 'happy'},
+                {'model': 'marisa', 'scale': 0.26, 'pos': (-0.42 + s * 0.86, 0.03 + 0.04 * abs(np.sin(s * np.pi * 3)), 1.00), 'yaw_turns': 3, 'face': 'happy'},
+                {'model': 'marisa', 'scale': 0.56, 'pos': (1.00, 0.00 + 0.04 * abs(np.sin(s * np.pi * 3)), 2.55 - s * 0.35), 'yaw_turns': 2, 'face': 'happy'},
+            ]
+            step = '1/4 多只幼体先沿低门槛钻过单向内推铜栅活门，大魔理沙循甜香紧随赶来'
+        elif i < 52:
+            # Wave 2: Adult Marisa squeezes in via South one-way door while babies gather cleanly in corner walkways
+            s = (i - 28) / 23.0
+            bites = '0' if s < 0.55 else '1'
+            entities = [
+                {'model': 'marisa', 'scale': 0.28, 'pos': (0.46, 0.04 + 0.02 * abs(np.sin(s * np.pi * 5)), 0.46), 'yaw_turns': 0, 'face': 'happy'},
+                {'model': 'reimu', 'scale': 0.28, 'pos': (1.54, 0.04 + 0.02 * abs(np.cos(s * np.pi * 5)), 0.46), 'yaw_turns': 0, 'face': 'happy'},
+                {'model': 'marisa', 'scale': 0.26, 'pos': (0.46, 0.04 + 0.02 * abs(np.sin(s * np.pi * 4)), 1.52), 'yaw_turns': 3, 'face': 'drool'},
+                {'model': 'marisa', 'scale': 0.56, 'pos': (1.14 + s * 0.34, 0.03 + 0.03 * abs(np.sin(s * np.pi * 3)), 2.20 - s * 0.70), 'yaw_turns': 2, 'face': 'drool'},
+            ]
+            step = '2/4 成体魔理沙顶开南侧单向活门稳步入笼，单向活门复位后整群只进不出'
+        elif i < 84:
+            # Wave 3: Group feasts down central platter (bites 1 -> 2 -> 3) getting drowsy together
+            s = (i - 52) / 31.0
+            bites = '1' if s < 0.45 else ('2' if s < 0.82 else '3')
+            f_group = 'drool' if s < 0.75 else 'sleep'
+            entities = [
+                {'model': 'marisa', 'scale': 0.28, 'pos': (0.44, 0.03, 0.44), 'yaw_turns': 0, 'face': f_group},
+                {'model': 'reimu', 'scale': 0.28, 'pos': (1.54, 0.03, 0.44), 'yaw_turns': 1, 'face': 'sleep' if s > 0.6 else 'drool'},
+                {'model': 'marisa', 'scale': 0.26, 'pos': (0.44, 0.03, 1.54), 'yaw_turns': 3, 'face': 'sleep' if s > 0.5 else 'drool'},
+                {'model': 'marisa', 'scale': 0.56, 'pos': (1.50, 0.03, 1.50), 'yaw_turns': 2, 'face': f_group},
+            ]
+            step = '3/4 成体与三只幼体围坐中央大食盘齐吃麻醉甜食，盘面糕点逐渐减少'
         else:
-            bites, trapped = '3', 'true'
-            mx, my, mz = 0.5, 0.135, 0.50
-            yaw_m = 2
-            face = 'sleep'
-            step = '4/4 弹簧铁丝笼扣合锁牢（四周与帽顶均留足净空），双重稳抓小魔理沙'
-        lure_m = model_at(a3, 'mcyukkuri:sweet_lure_box', {'bites': bites, 'trapped': trapped}, (0, 0, 0))
-        mar = place_bodies(a3, [{'model': 'marisa', 'scale': 0.32, 'pos': (mx, my, mz), 'yaw_turns': yaw_m, 'face': face}], work)
-        scene = np.concatenate([grass, lure_m, mar])
-        scene[:, :3] -= np.array([0.5, 0.0, 0.5])
-        im = ps.render(a3, scene, out, f'_vl_{i}', 960, 560, 0.35, 0.44, 1.95, 0.38).convert('RGB')
-        im = _banner_frame(im, '验证录像四：双重防逃甜食诱捕盒（无穿模跳入食盘 → 麻睡 → 宽笼锁牢）', step, t)
+            # Wave 4: All 4 captured peacefully asleep inside the spacious 2x2 pen with wide clearance
+            bites = '3'
+            entities = [
+                {'model': 'marisa', 'scale': 0.28, 'pos': (0.44, 0.03, 0.44), 'yaw_turns': 0, 'face': 'sleep'},
+                {'model': 'reimu', 'scale': 0.28, 'pos': (1.54, 0.03, 0.44), 'yaw_turns': 1, 'face': 'sleep'},
+                {'model': 'marisa', 'scale': 0.26, 'pos': (0.44, 0.03, 1.54), 'yaw_turns': 3, 'face': 'sleep'},
+                {'model': 'marisa', 'scale': 0.56, 'pos': (1.50, 0.03, 1.50), 'yaw_turns': 2, 'face': 'sleep'},
+            ]
+            step = '4/4 一份诱饵群捕全窝 4 只大小油库里入睡收笼，四周净空充裕、拎笼即带走'
+        lure_m = np.concatenate([
+            model_at(a3, 'mcyukkuri:sweet_lure_box', {'part': 'nw', 'bites': bites}, (0, 0, 0)),
+            model_at(a3, 'mcyukkuri:sweet_lure_box', {'part': 'ne', 'bites': bites}, (1, 0, 0)),
+            model_at(a3, 'mcyukkuri:sweet_lure_box', {'part': 'sw', 'bites': bites}, (0, 0, 1)),
+            model_at(a3, 'mcyukkuri:sweet_lure_box', {'part': 'se', 'bites': bites}, (1, 0, 1)),
+        ])
+        grp = place_bodies(a3, entities, work)
+        scene = np.concatenate([grass, lure_m, grp])
+        scene[:, :3] -= np.array([1.0, 0.0, 1.0])
+        im = ps.render(a3, scene, out, f'_vl_{i}', 960, 560, 0.52, 0.48, 2.35, 0.45).convert('RGB')
+        im = _banner_frame(im, '验证录像四：2×2 单向活门麻醉群捕笼（整群钻门共食 → 醉倒同眠 → 一次全收）', step, t)
         im.save(fdir3 / f'frame_{i:04d}.png')
         if i in picks3:
             keyframes.append(im)
-    _encode_mp4(ffmpeg_exe, fdir3, out / 'prop-lure-capture.mp4', fps=10)
+    _encode_mp4(ffmpeg_exe, fdir3, out / 'prop-lure-capture.mp4', fps=8)
 
     # Save 2x8 composite video keyframe audit strip (4 frames per video across all 4 MP4s)
     kw, kh = keyframes[0].size
@@ -1220,7 +1486,7 @@ def render_videos(jar, out):
 
 def write_html(out):
     html = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<title>新加工厂 M5 预览 · 全自动流水线验证与美术升级</title>
+<title>新加工厂 M6 预览 · 多胎接赤分车、独立 2C 群处室、随车慢拍、2×2 群捕笼与可落地唤醒馒头</title>
 <style>
 body{font-family:"Microsoft YaHei",sans-serif;background:#eef2ec;color:#1f2937;margin:0 auto;max-width:1580px;padding:24px;line-height:1.7}
 h1{margin:0 0 8px}h2{margin:32px 0 8px;border-bottom:2px solid #cbd5e1;padding-bottom:4px}
@@ -1231,46 +1497,48 @@ img,video{max-width:100%;border-radius:8px;display:block;border:1px solid #cbd5e
 figure{margin:0}figcaption{font-size:13px;color:#475569;margin-top:4px}
 ul{margin:6px 0;padding-left:20px}
 </style></head><body>
-<h1>油库里加工厂 M5 · 全自动产线与道具美术预览</h1>
+<h1>油库里加工厂 M6 · 多胎发育分车、独立互嘲室、2×2 群捕与馒头方块唤醒预览</h1>
 <div class="decide">
   <b>本轮重点展示与验收项：</b>
   <ul>
-    <li><b>1. 全自动运行流水线（工人定时维护）：</b>全厂矿车与工位自动衔接。灵梦与魔理沙走进育幼／生殖／馒头线，其余所有物种入 A 区后直接走高架榨轨进入 F 区压榨槽；工人定期巡检替换高龄亲油与补充耗材。</li>
-    <li><b>2. D 区馒头线全自动机器化（新增 3 台核心设备）：</b>2A <b>干式滚刷除尘机</b>在轨上用软刷清理浮尘并保持干燥；2B <b>自动环形剃毛机</b>修净发束转成光洁无毛态；2C <b>镜音控甜台</b>借鉴维基设定，用正面铜镜照丑态、双喇叭错名广播与挑逗播报协同东观刑窗升甜。</li>
-    <li><b>3. B 区生子产线完整额头长茎演出：</b>专属录像二近景演示固定产台上的灵梦亲代额头长出产茎、结出小灵梦、成熟落入眼前矿车并西行送往分选的全过程。</li>
-    <li><b>4. 美观升级的针口橙汁药液袋：</b>重塑为柔和圆润的乳白半透明医用柔光袋，内盛暖橙药液并带气室、细滴液管与针口直插头顶。</li>
-    <li><b>5. 麻醉 ＋ 弹簧倒扣铁丝捕笼（加宽零穿模版）：</b>吃下掺有麻醉糖霜的甜食产生药睡，加宽木盘与铁丝捕笼在实体落盘安睡和关笼后四周留足净空。</li>
+    <li><b>1. B 区额头拱茎多胎慢发育 ＋ 软垫接赤槽 ＋ 逐只分车（录像二慢拍）：</b>固定产台按正式茎生规律经发育周期长出多胎（1 茎 3 胎），成熟后依次落入前方黄羊毛软垫接赤槽，踏板触发东端发射器派出多辆空矿车沿 <code>z=13</code> 铁轨每次稳接 1 只宝宝西行送分选。</li>
+    <li><b>2. D 区随车固定近景慢拍 ＋ 2A 翻滚整圈 ＋ 独立 2C 群处互嘲室（录像一）：</b>随车相机紧贴矿车缓缓穿行：先看清 2A 干式滚刷带动油库里在轨平滑滚动整整一圈（360°）除浮尘；经 2B 剃毛后从门前触发轨自动卸入<b>独立封闭玻璃 2C 控甜室</b>，多只光头油库里围着镜音台照铜镜、听错名播报、彼此嘲笑并用东侧观刑窗稳步升甜；达标后再从南门上车攀爬进入 2E 冷雾定型入桶。</li>
+    <li><b>3. 高效 2×2 单向活门甜食群捕笼（录像四）：</b>加宽为 2×2 组合式熟铁丝笼，四面低门槛配单向内推铜栅活门，野生油库里成体带幼体一群钻门围食中央大盘麻醉甜食后一同入睡锁牢。</li>
+    <li><b>4. 右键放地成 3D 油库里馒头小方块 ＋ 复温滴橙汁唤醒（专图展区）：</b>成品大、小四档纯色闭眼馒头均可右键摆放在干燥地面作为 3D 小方块；放到温暖灯光旁复温再滴喂橙汁即可苏醒还活为光头油库里。</li>
   </ul>
 </div>
-<div class="note">流水线离线验证结果：A→F 其余物种高架压榨线（34 格轨）、B→F 生殖及老油高架线（25+34 格轨）、D 区全自动馒头线（19 格主轨＋21 格东出压榨轨）、E→F 高架线（下留两格人行通道）及全厂步行与骨粉坑连通检查全部一次通过。以下四条视频为基于正式结构与 3D 模型的离线流水线运行演示，待后续 Java 代码包合入后可补充游戏内实录。</div>
+<div class="note">流水线离线验证结果：A→F 其余物种高架榨轨（34 格轨）、B→F 接赤与 z=13 逐只分车及老油高架线（26+33 格轨）、D 区 2A→2B→2C 卸车（9 格）、2C 出南门→2E 冷雾（5 格）、2C→F 东出（6 格）、E→F 高架线（11 格）与全厂步行及 2C/C/E 门禁连通检查全部一次通过。</div>
 
-<h2>一、四条实跑验证录像</h2>
+<h2>一、四条实跑慢拍验证录像</h2>
 <div class="grid2">
-  <figure><video controls autoplay loop muted playsinline src="line-manju.mp4"></video><figcaption>录像一：D 区全自动馒头线（2A 干刷 → 2B 剃毛 → 2C 镜音 → 2E 冷雾入桶）</figcaption></figure>
-  <figure><video controls autoplay loop muted playsinline src="line-repro.mp4"></video><figcaption>录像二：B 区灵魔生子产线近景（额头长茎 → 结出小灵梦 → 落进矿车 → 西行送分选）</figcaption></figure>
+  <figure><video controls autoplay loop muted playsinline src="line-manju.mp4"></video><figcaption>录像一：D 区随车近景慢拍（2A 翻滚一圈 360° → 2B 剃毛卸车 → 独立 2C 群处互嘲控甜 → 2E 冷雾）</figcaption></figure>
+  <figure><video controls autoplay loop muted playsinline src="line-repro.mp4"></video><figcaption>录像二：B 区灵魔生子慢拍（额头拱茎 3 胎慢发育 → 落黄羊毛接赤槽 → 东端派车逐只接走西行）</figcaption></figure>
   <figure><video controls autoplay loop muted playsinline src="line-press.mp4"></video><figcaption>录像三：其余物种经高架桥入 F 区 2×2 压榨槽与西南单漏斗收渣链</figcaption></figure>
-  <figure><video controls autoplay loop muted playsinline src="prop-lure-capture.mp4"></video><figcaption>录像四：双重防逃甜食诱捕盒（跳过木框安稳进食 → 麻睡 → 加宽铁丝捕笼锁牢）</figcaption></figure>
+  <figure><video controls autoplay loop muted playsinline src="prop-lure-capture.mp4"></video><figcaption>录像四：2×2 单向活门甜食群捕笼（成体带多只幼体钻门围食麻醉甜点 → 同眠一次收笼）</figcaption></figure>
 </div>
 
-<h2>二、总流程与平面布局</h2>
-<figure><img src="pipeline-flow.png"><figcaption>按种自动分流、灵魔全自动馒头线与工人定期巡检维护总图</figcaption></figure>
+<h2>二、可落地 3D 馒头小方块与复温唤醒工序</h2>
+<figure><img src="manju-blocks-3d.png"><figcaption>左：四档大、小油库里馒头右键落地小方块全览（均带静谧闭眼表情与垫纸）；右：放置地面 → 暖光复温 → 滴橙汁苏醒还活示意</figcaption></figure>
+
+<h2>三、总流程与平面布局</h2>
+<figure><img src="pipeline-flow.png"><figcaption>B 区多胎接赤分车、D 区 2A 翻滚与独立 2C 群处互嘲控甜室、馒头落地唤醒与 2×2 群捕总图</figcaption></figure>
 
 <div class="grid2" style="margin-top:14px">
-  <figure><img src="plant-plan.png"><figcaption>厂房平面与 6 台核心设备及高架榨桥分布</figcaption></figure>
+  <figure><img src="plant-plan.png"><figcaption>厂房平面与 6 台核心设备（含 2C 独立群处室与 z=13 派车接赤线）</figcaption></figure>
   <figure><img src="plant-cutaway.png"><figcaption>掀顶透视（中央大厅走廊上层高架桥穿行，下层步行畅通）</figcaption></figure>
-  <figure><img src="plant-repro.png"><figcaption>B 区灵魔专用生殖产线（可见新版药液袋、额头产茎与刚落上矿车的小灵梦）</figcaption></figure>
-  <figure><img src="plant-triptych.png"><figcaption>南排自动化联景：2A 干刷 → 2B 剃毛 → 2C 镜音 → 2E 冷雾 ｜ F 压榨槽 ｜ E 成年栏</figcaption></figure>
+  <figure><img src="plant-repro.png"><figcaption>B 区灵魔专用生殖产线（真实拱形多胎茎、黄羊毛软垫接赤槽与 z=13 逐只发车）</figcaption></figure>
+  <figure><img src="plant-triptych.png"><figcaption>南排自动化联景：2A 滚刷翻滚 → 2B 剃毛卸入独立 2C 群处室 → 2E 冷雾 ｜ F 压榨槽 ｜ E 成年栏</figcaption></figure>
   <figure><img src="plant-exterior.png"><figcaption>北门主入口与装卸前庭外观</figcaption></figure>
   <figure><img src="plant-back.png"><figcaption>厂房背面红砖外墙立面</figcaption></figure>
 </div>
 <figure style="margin-top:14px"><img src="plant-reception-nursery.png"><figcaption>A 区接待按种分流与 C 区室内围栏开门领养区</figcaption></figure>
 
-<h2>三、六台核心效果方块全览</h2>
-<figure><img src="machines-sheet.png"><figcaption>固定产台（带额头长茎生子示范）、干式滚刷除尘机、自动环形剃毛机、镜音控甜台、工业假死定型台、2×2 三墩单漏压榨槽</figcaption></figure>
+<h2>四、六台核心效果方块全览</h2>
+<figure><img src="machines-sheet.png"><figcaption>固定产台（三胎拱茎＋软垫接赤槽）、2A 滚刷（翻滚整圈）、2B 环形剃毛机、2C 镜音控甜台（设于独立群处室）、2E 冷雾台、2×2 压榨槽</figcaption></figure>
 
-<h2>四、成品与野外道具（重绘清透药液袋 ＋ 加宽防穿模麻醉弹簧捕笼）</h2>
-<figure><img src="items-sheet.png"><figcaption>四档静谧闭眼纯色大小馒头（大馒头饱满圆润）、新版清透橙汁药液袋、多面防病药、弹簧铁丝捕笼诱饵盒</figcaption></figure>
-<figure style="margin-top:14px"><img src="props-3d.png"><figcaption>头顶柔光清透药液袋实拍与加宽防穿模四态甜食捕笼（小魔理沙安睡瓷盘中央、与笼壁及帽顶均留净空）</figcaption></figure>
+<h2>五、成品与野外道具（清透药液袋 ＋ 2×2 群捕麻醉笼）</h2>
+<figure><img src="items-sheet.png"><figcaption>四档静谧闭眼纯色大小馒头、新版清透橙汁药液袋、多面防病药、2×2 单向活门甜食群捕笼</figcaption></figure>
+<figure style="margin-top:14px"><img src="props-3d.png"><figcaption>头顶柔光清透药液袋实拍与 2×2 单向活门群捕笼（一次稳抓多只大小油库里同眠）</figcaption></figure>
 </body></html>"""
     (out / 'index.html').write_text(html, encoding='utf-8')
 
@@ -1278,7 +1546,7 @@ ul{margin:6px 0;padding-left:20px}
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--minecraft-resources', type=Path, required=True)
-    ap.add_argument('--out', type=Path, default=Path(os.environ.get('MCYUKKURI_PREVIEWS', 'F:/yukkuri/.local/previews')) / 'factory-v5')
+    ap.add_argument('--out', type=Path, default=Path(os.environ.get('MCYUKKURI_PREVIEWS', 'F:/yukkuri/.local/previews')) / 'factory-v6')
     ap.add_argument('--keep-audit-frames', action='store_true', help='Keep _work/_audit_video_frames.png for reviewer inspection')
     args = ap.parse_args()
     out = args.out
@@ -1289,12 +1557,13 @@ def main():
     missing.update(render_machines(args.minecraft_resources, out))
     render_items_sheet(out)
     missing.update(render_props_3d(args.minecraft_resources, out))
+    missing.update(render_manju_blocks_3d(args.minecraft_resources, out))
     missing.update(render_plant(args.minecraft_resources, out))
     missing.update(render_videos(args.minecraft_resources, out))
     write_html(out)
     if not args.keep_audit_frames:
         shutil.rmtree(out / '_work', ignore_errors=True)
-    print('Rendered Milestone 5 factory previews + videos to:', out)
+    print('Rendered Milestone 6 factory previews + videos to:', out)
     print('Special block renderers omitted:', ', '.join(sorted(missing)) or 'none')
 
 

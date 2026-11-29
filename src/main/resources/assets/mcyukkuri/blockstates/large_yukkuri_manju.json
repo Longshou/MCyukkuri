@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,tier=ordinary": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_ordinary"
+    },
+    "facing=north,tier=sweetened": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_sweetened"
+    },
+    "facing=north,tier=rich": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_rich"
+    },
+    "facing=north,tier=supreme": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_supreme"
+    },
+    "facing=east,tier=ordinary": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_ordinary",
+      "y": 90
+    },
+    "facing=east,tier=sweetened": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_sweetened",
+      "y": 90
+    },
+    "facing=east,tier=rich": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_rich",
+      "y": 90
+    },
+    "facing=east,tier=supreme": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_supreme",
+      "y": 90
+    },
+    "facing=south,tier=ordinary": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_ordinary",
+      "y": 180
+    },
+    "facing=south,tier=sweetened": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_sweetened",
+      "y": 180
+    },
+    "facing=south,tier=rich": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_rich",
+      "y": 180
+    },
+    "facing=south,tier=supreme": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_supreme",
+      "y": 180
+    },
+    "facing=west,tier=ordinary": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_ordinary",
+      "y": 270
+    },
+    "facing=west,tier=sweetened": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_sweetened",
+      "y": 270
+    },
+    "facing=west,tier=rich": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_rich",
+      "y": 270
+    },
+    "facing=west,tier=supreme": {
+      "model": "mcyukkuri:block/large_yukkuri_manju_supreme",
+      "y": 270
+    }
+  }
+}
