@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 加工所美术第三阶段：先定流水线总流程再适配厂房，按用户反馈修方块与道具 | `.worktrees/wp-factory-art-2` | art/structures/human-world/, standards/yukkuri-library/drafts/, art/props/, factory blocks and items assets |
 
 ## 玩法待办
 
