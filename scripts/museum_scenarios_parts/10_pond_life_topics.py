@@ -92,7 +92,7 @@ def _to_water_chain(sid, may_hop=False):
 
 _FED_NEWBORN = 'Version:2,Newborn:1b,Landed:1b,FirstMealDone:1b,FirstToiletDone:1b,Crawled:0b'
 pond('afloat_family', '亲油用辫子抱赤油上帽船', '亲油用辫子抱赤油上帽船',
-     '亲油与一只已完成首餐、首便、正在学爬且不会跳的赤油在岸边，附近有木棍：亲油取棍、集合、放帽，用辫子抓起岸边赤油带它跳上近侧帽檐，再降到前座，最后自己到船尾座位；两只实际入座后出航',
+     '亲油与一只已完成首餐、首便、刚出生（天生会跳，尚未学爬）的赤油在岸边，附近有木棍：亲油取棍、集合、放帽，用辫子抓起岸边赤油带它跳上近侧帽檐，再降到前座，最后自己到船尾座位；两只实际入座后出航',
      '约 1–2 分钟',
      [yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('afloat_family', 'a'), **pair_ready()),
       _aquatic_young('afloat_family', 'c1', bank_dx(1), 1, 'baby', 'a', childhood=_FED_NEWBORN),
@@ -336,9 +336,8 @@ pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿�
                         r'\[intent\][^\n]* start id=come_ashore\b',
                         r'\[intent\][^\n]* end id=come_ashore result=DONE\b',
                         r'\[aquatic\][^\n]* rain reaction [^\n]*line=rain_run [^\n]*wetness=[1-9]\d* [^\n]*reason=ashore\b',
-                        r'\[action\][^\n]* end id=hop outcome=DONE\b',
-                        r'\[weather\][^\n]* cover chosen [^\n]*depth=\d+ preferred=',
-                        r'\[weather\][^\n]* shelter response started '],
+                        ],
+                # the newborn's hop or braid ride, the captain's hat, the cover and the settled stand are judged by uuid in rain_ashore_result
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains',
                         r'\[intent\][^\n]* end id=come_ashore result=(?:EXHAUSTED|BLOCKED|NO_PROGRESS)\b',
                         r'\[intent\][^\n]* start id=set_out\b',

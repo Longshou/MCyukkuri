@@ -359,14 +359,15 @@ final class Ashore implements Intent {
         owner.speakCue("hat_out_of_reach");
     }
 
-    /** Her nearest young aboard that cannot get off the hull by itself: one in the hollow that cannot hop has to be taken up
-     *  first. One already riding her head is carried already — it comes ashore with her and her braid sets it down there. */
     /** A young that can hop and whose own way ashore has not been refused: a hopper whose follow_ashore failed (no room to turn, no
      *  landing) is taken by her like one that cannot hop, instead of being waited for. */
     private static boolean leavesByItself(YukkuriEntity child) {
         return AquaticLife.jumper(child) && !Drive.failed(child, "follow_ashore");
     }
 
+    /** Her nearest young aboard that cannot get off the hull by itself: one that cannot hop (frail, shelled) or whose own hop was
+     *  refused ({@link #leavesByItself}) has to be taken up first. One already riding her head is carried already: it comes ashore with
+     *  her and her braid sets it down there. */
     private YukkuriEntity dependentAboard(PlacedHatEntity hat) {
         for (var y : AquaticLife.young(owner)) if (y.getVehicle() == hat && !leavesByItself(y)) return y;
         return null;
