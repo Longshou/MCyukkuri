@@ -298,12 +298,13 @@ def rain_ashore_result(window):
         return 'the captain did not take her hat back after the rain landing'
     after = window[started.end() + landed.end():]
     cover = re.search(rf'\[weather\][^\n]*uuid={a}[^\n]*cover chosen pos=(-?\d+),\s*(-?\d+),\s*(-?\d+) depth=\d+ preferred=', after)
-    if cover is None:
-        return 'the soaked captain found no covered stand on the bank'
-    if not (-159 <= int(cover.group(1)) <= -156 and 306 <= int(cover.group(3)) <= 309):
-        return f'the captain chose an open stand at {cover.group(1)},{cover.group(3)}, not the bank canopy'
-    if not re.search(rf'\[weather\][^\n]*uuid={a}[^\n]* shelter response started [^\n]*cover=', after):
-        return 'the land weather response never started for the captain'
+    # A hull docked at the inlet lands her already under the canopy: the response then ends on the spot with no cover chosen
+    # (cover=null); the settled stand below is judged the same either way.
+    if cover is not None:
+        if not (-159 <= int(cover.group(1)) <= -156 and 306 <= int(cover.group(3)) <= 309):
+            return f'the captain chose an open stand at {cover.group(1)},{cover.group(3)}, not the bank canopy'
+        if not re.search(rf'\[weather\][^\n]*uuid={a}[^\n]* shelter response started [^\n]*cover=', after):
+            return 'the land weather response never started for the captain'
     settled = re.search(rf'\[weather\][^\n]*uuid={a}[^\n]* shelter response ended [^\n]*at=(-?\d+),\s*(-?\d+),\s*(-?\d+)', after)
     if settled is None:
         return 'the captain never settled on her covered stand'
