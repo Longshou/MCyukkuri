@@ -67,7 +67,7 @@ def _birth_family_ring(sid, far):
         # The mate attends above habitat upkeep (goal priority 3); only a young that is really lost is searched for first, and nobody
         # who began the attendance may stay short of the ring: begun -> in place, and every ended line says in_place=true.
         def lines(actor, message):
-            return [m[0] for m in re.finditer(rf'\[family\][^\n]*uuid={_uuid_text(key, actor)} [^\n]*{message}', log)]
+            return [m[0] for m in re.finditer(rf'\[family\][^\n]*uuid={_uuid_text(key, actor)} [^\n]*{message}[^\n]*', log)]
         if not lines('warm', 'birth attendance in place '):
             return 'the warm child never stood in the ring'
         landings = [int(m[1]) for m in re.finditer(r'\[family\][^\n]* t=(\d+) [^\n]*birth landed ', log)]
@@ -80,9 +80,18 @@ def _birth_family_ring(sid, far):
             begun, placed, ended = (lines(name, f'birth attendance {what} ') for what in ('begun', 'in place', 'ended'))
             if begun and not placed and (not ended or not all(over(line) for line in ended)):
                 return f'{name} began the attendance but never stood in the ring'
-        if any(' in_place=false' in line and not over(line) for name in ('father', 'warm', 'cold', 'far') for line in lines(name, 'birth attendance ended ')):
+        # A short second turn after the body already stood in place is the hurt newborn's comfort taking over (BirthGoal, priority 2).
+        if any(' in_place=false' in line and not over(line) and not lines(name, 'birth attendance in place ')
+               for name in ('father', 'warm', 'cold', 'far') for line in lines(name, 'birth attendance ended ')):
             return 'someone left the ring walk unfinished while the labour ran'
-        if any(f'target={_uuid_text(key, name)}' in line for name in ('warm', 'cold') for line in lines('father', 'family search started ')):
+        # Once the labour is perceived (the first attendance begins) a young beside its mother is not searched for; the bedtime carry
+        # before that is a different errand.
+        labour = min((int(re.search(r' t=(\d+) ', line)[1]) for name in ('father', 'warm', 'cold', 'far')
+                      for line in lines(name, 'birth attendance begun ')), default=0)
+        labour_end = max((int(re.search(r' t=(\d+) ', line)[1]) for name in ('father', 'warm', 'cold', 'far')
+                          for line in lines(name, 'birth attendance ended ')), default=0)
+        if any(f'target={_uuid_text(key, name)}' in line and labour <= int(re.search(r' t=(\d+) ', line)[1]) <= labour_end
+               for name in ('warm', 'cold') for line in lines('father', 'family search started ')):
             return 'the father searched for a young that was with its mother'
         if not lines('father', 'birth attendance begun ') and not (far and lines('father', 'family search started ')):
             return 'the father neither attended nor searched for the missing young'
