@@ -36,6 +36,7 @@ public final class PetCare {
     private final YukkuriEntity animal;
     private final PetRequests requests;
     private final PetWalk walk;
+    private final PetCommands commands;
     private UUID wearOwner;
     private int swaddleClock;
     private int day = Integer.MIN_VALUE, snacks, habits, habitLeft;
@@ -43,8 +44,10 @@ public final class PetCare {
     private SwaddleStyle swaddleStyle = SwaddleStyle.KNIT;
     private UUID habitCard;
 
-    public PetCare(YukkuriEntity animal) { this.animal = animal; requests = new PetRequests(animal); walk = new PetWalk(animal); }
+    public PetCare(YukkuriEntity animal) { this.animal = animal; requests = new PetRequests(animal); walk = new PetWalk(animal); commands = new PetCommands(animal); }
     public PetRequests requests() { return requests; }
+    /** The owner's voice command this pet is under (come, follow, stay, nest), if any. */
+    public PetCommands commands() { return commands; }
     public PetWalk walk() { return walk; }
 
     // worn gear: the swaddle (a warming cloth for the young)
@@ -243,7 +246,7 @@ public final class PetCare {
     public void tick() {
         if (animal.level().isClientSide) return;
         rollDay();
-        requests.tick(); walk.tick(); tickWear();
+        requests.tick(); walk.tick(); tickWear(); commands.tick();
         animal.outing().releaseVacatedNest();
         if (habitLeft > 0) {
             if (!animal.isAlive() || --habitLeft <= 0) closeHabit();

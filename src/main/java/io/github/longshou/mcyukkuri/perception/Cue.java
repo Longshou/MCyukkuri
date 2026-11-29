@@ -32,6 +32,8 @@ public enum Cue {
     FORBIDDEN_SPLASH(8, null, false),
     /** A guilty pet muttering its worry to itself as the owner comes near. */
     GUILTY_MUTTER(5, null, false),
+    /** The owner calls a pet by voice (the four commands, a scold or a question from afar): a mild sound, so a sleeper does not hear it. */
+    OWNER_CALL(16, null, false),
     THUNDER(96, null, true);
 
     public enum Need { WATER, FOOD, PLAY }

@@ -19,6 +19,8 @@ import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
+import io.github.longshou.mcyukkuri.pet.CommandMath;
+import io.github.longshou.mcyukkuri.pet.PetCommands;
 import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
 import io.github.longshou.mcyukkuri.status.Identity;
 import net.minecraft.core.component.DataComponents;
@@ -279,6 +281,10 @@ public final class InteractionDispatch {
     public static final String STIFF="stiff";
     /** The pet's own state keeps it from answering now (asleep, eating, urgent need, a spoiled mood): never a greyed button, the pet answers visibly. */
     public static final String OCCUPIED="occupied";
+    /** The call did not reach the pet's ears (too far, a wall, asleep): never a greyed button, the pet just gives no sign. */
+    public static final String UNHEARD="unheard";
+    /** How far the owner's voice carries to a pet it calls (the call cue's open-air reach; the pet's own ears still decide). */
+    public static final double VOICE_REACH=CommandMath.VOICE;
     static String refusal(Player player,YukkuriEntity target,CareAction action){
         if(target.coldStiff())return STIFF;
         if(action.tool!=null)return toolRefusal(player,target,action);
@@ -287,7 +293,9 @@ public final class InteractionDispatch {
             case ADOPT, ABANDON, DECLINE_EVENT, SING, EXERCISE -> 4;
             default -> 5;
         };
-        String reason=reachRefusal(player,target,range);
+        // A command, or a scold or question from beyond arm's reach, is said aloud: the voice carries (the pet then has to hear it), no line of sight needed.
+        boolean voiced=action.command()||action.voice()&&player.distanceToSqr(target)>range*range;
+        String reason=voiced?rangeRefusal(player,target,VOICE_REACH):reachRefusal(player,target,range);
         if(reason!=null)return reason;
         if(ExamSession.running(target))return "busy";
         var operation=target.operations();
@@ -305,10 +313,13 @@ public final class InteractionDispatch {
         reason=action.shears()?(operation.toolReady(false)?null:"busy"):operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
-        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP||action==CareAction.PRAISE){
+        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP||action==CareAction.PRAISE||action.command()){
             if(!ownsPet(player,target))return "owner";
         }
-        if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION)&&target.pet().busy())return OCCUPIED;
+        if(voiced&&!ownsPet(player,target))return "owner";
+        if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action.command())&&target.pet().busy())return OCCUPIED;
+        // The call is a mild sound: a wall softens it, a sleeper or a distant ear misses it, and the pet then gives no sign it was called.
+        if(voiced&&!PetCommands.heard(target,player))return UNHEARD;
 
         var life=target.life();
         var personality=life.personality();
@@ -325,6 +336,8 @@ public final class InteractionDispatch {
                     : target.isPanicking()?"fear":!operation.hasRoom()&&action==CareAction.LIE_COMMAND?"space":null;
             case TAKE_ACCESSORY -> life.hasAccessory() || target.headwear().reassembling() || life.custody().junk() != null ? null : "accessory";
             case CUT_ACCESSORY -> life.hasAccessory()||target.headwear().reassembling()?null:"accessory";
+            case CMD_COME, CMD_FOLLOW, CMD_STAY, CMD_NEST -> null;
+            case CMD_FREE -> target.pet().care().commands().active()?null:"no_command";
             case ASK -> target.pet().care().canAsk()?null:OCCUPIED;
             case ASK_GOOD, QUESTION -> target.pet().care().canAsk()||target.pet().conscience().secretActBy(player)?null:OCCUPIED;
             case ADOPT -> !target.status().identity().free()?"identity":!WildEvents.canAdoptHere(target,player)?"adopt":null;

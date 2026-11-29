@@ -1,0 +1,313 @@
+package io.github.longshou.mcyukkuri.pet;
+
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.cognition.Ability;
+import io.github.longshou.mcyukkuri.family.FamilyNest;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.pet.CommandMath.Arrival;
+import io.github.longshou.mcyukkuri.pet.CommandMath.Command;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.registry.ModItems;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.Comparator;
+import java.util.EnumSet;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Carries out the owner's command (see {@link PetCommands}): comes to the owner's side, trails the owner without a lead, keeps still
+ * where it stands, or walks to its nest (a scolded pet dragging its feet and looking back, then sulking inside). It ranks with the
+ * life needs: below danger, penance and a strong feeling's peak, above every errand, so a hungry, frightened or sleeping pet is not
+ * driven by it (the command then ends, see {@link PetCommands#tick}). The walk goes through the shared approach and nest steering
+ * and every beat is a shared face and clip; nothing here writes a position.
+ */
+public final class PetCommandGoal extends Goal {
+    /** Centre distance at which a pet that was called counts as beside its owner. */
+    private static final double BESIDE = 1.8;
+    private static final int FIDGET_TICKS = 50, BEAT_TICKS = 40, LOOK_BACK_PERIOD = 90, LOOK_BACK_TICKS = 30, SULK_PERIOD = 160;
+
+    private final YukkuriEntity pet;
+    private Player owner;
+    private Command command;
+    private Arrival arrival;
+    private long begun, startedAt, commandBegan, lureAt;
+    private int wait, dwell;
+    private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled;
+    private ItemEntity lure;
+    private Vec3 anchor;
+    /** The farthest a staying pet has been pushed from where it was told to stay. */
+    private double drift;
+
+    public PetCommandGoal(YukkuriEntity pet) {
+        this.pet = pet;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    private PetCommands commands() { return pet.pet().care().commands(); }
+
+    @Override public boolean requiresUpdateEveryTick() { return true; }
+
+    @Override public boolean canUse() {
+        var commands = commands();
+        if (!commands.active()) return false;
+        var who = commands.owner();
+        if (who == null || !startable(who)) return false;
+        owner = who;
+        return true;
+    }
+
+    /** The pet's own state lets it take the command up now; otherwise it waits (a meal, a penance, a lock) until the command lapses. */
+    private boolean startable(Player who) {
+        var conscience = pet.pet().conscience();
+        var life = pet.life();
+        return !life.hasUrgentNeed() && !life.isSleeping() && life.mealTicks() == 0 && !pet.isLeashed() && !pet.isPassenger()
+                && !pet.pet().busy() && !pet.operations().active() && !conscience.payingTo(who) && !conscience.catchPending();
+    }
+
+    @Override public boolean canContinueToUse() {
+        var who = commands().active() ? commands().owner() : null;
+        return who != null && commands().issued() == commandBegan && command == commands().current() && startable(who);
+    }
+
+    @Override public void start() {
+        command = commands().current();
+        var traits = pet.life().personality();
+        double dread = SocialDisposition.ownerDread(pet, owner.getUUID());
+        arrival = CommandMath.arrival(dread, SocialDisposition.ownerTie(pet));
+        hopOk = !BodyAbility.cannotSpring(pet) && pet.childhood().canJump();
+        begun = startedAt = pet.level().getGameTime();
+        commandBegan = commands().issued();
+        trailing = distracted = fidgeted = settled = false;
+        lure = null;
+        lureAt = begun + CommandMath.LURE_ROLL;
+        anchor = pet.position();
+        drift = 0;
+        restless = pet.getRandom().nextDouble() < CommandMath.restlessness(traits.selfControl());
+        int obedience = pet.pet().obedience();
+        switch (command) {
+            case COME -> {
+                var breach = pet.pet().conscience().breachAge(owner.getUUID());
+                wait = CommandMath.hesitation(breach.isPresent() && breach.getAsLong() < 2400, traits.selfControl(), pet.getRandom().nextDouble());
+                commands().started(CommandMath.WALK + wait);
+                if (wait > 0) beat(YukkuriAction.SHY, "confused_small", "cmd_come_hesitate");
+                else acknowledge();
+            }
+            case FOLLOW -> {
+                commands().started(CommandMath.followTicks(obedience, traits.attachment()));
+                acknowledge();
+            }
+            case STAY -> {
+                commands().started(CommandMath.stayTicks(obedience, traits.selfControl(), pet.skills().grade(Ability.WAIT)));
+                acknowledge();
+            }
+            case NEST -> {
+                scolded = traits.recentlyScolded() || pet.pet().conscience().payingTo(owner) || sad();
+                commands().started(CommandMath.WALK);
+            }
+        }
+        GameplayLog.event(pet, "command", "started kind={} arrival={} wait={} hop={} scolded={} obedience={} selfControl={}", command, arrival, wait,
+                hopOk, scolded, obedience, traits.selfControl());
+    }
+
+    private boolean sad() {
+        var kind = pet.mind().feeling().kind();
+        return kind == EmotionCourse.Kind.GRIEF || kind == EmotionCourse.Kind.TERROR;
+    }
+
+    /** What the call shows at once: the pet's face turns to the owner in the manner its dread and tie to the owner give it. */
+    private void acknowledge() {
+        String face = switch (arrival) {
+            case EAGER -> "happy";
+            case PLAIN -> "closed_smile";
+            case WARY -> "teary";
+            case AFRAID -> "afraid";
+        };
+        pet.showReaction(face, "", FaceTier.Tier.SHORT);
+        pet.getLookControl().setLookAt(owner, 30, 30);
+    }
+
+    private void beat(YukkuriAction clip, String face, String event) { PetScenes.act(pet, clip, face, event, BEAT_TICKS, owner); }
+
+    @Override public void tick() {
+        switch (command) {
+            case COME -> come();
+            case FOLLOW -> follow();
+            case STAY -> stay();
+            case NEST -> nest();
+        }
+    }
+
+    // come
+
+    private void come() {
+        if (wait > 0) {
+            wait--;
+            SurfaceApproach.halt(pet);
+            pet.getLookControl().setLookAt(owner, 30, 30);
+            return;
+        }
+        if (pet.distanceToSqr(owner) <= BESIDE * BESIDE) {
+            arrive();
+            return;
+        }
+        var stand = SurfaceApproach.beside(pet, owner, 1, 1, 1.5);
+        double speed = hopOk || arrival.speed < 1.15 ? arrival.speed : 1;
+        if (stand == null || SurfaceApproach.walkResult(pet, stand, owner, speed) == SurfaceApproach.Result.BLOCKED) {
+            lost("unreachable");
+            return;
+        }
+        pet.getLookControl().setLookAt(owner, 30, 30);
+    }
+
+    private void arrive() {
+        SurfaceApproach.halt(pet);
+        switch (arrival) {
+            case EAGER -> beat(hopOk ? YukkuriAction.JOY_JUMP : YukkuriAction.GREET, "happy", "cmd_come");
+            case PLAIN -> beat(YukkuriAction.GREET, "closed_smile", "cmd_come");
+            case WARY -> beat(YukkuriAction.SHY, "teary", "cmd_come");
+            case AFRAID -> beat(YukkuriAction.TREMBLE, "afraid", "cmd_come");
+        }
+        commands().end("arrived");
+    }
+
+    /** The way is shut (no stand beside the owner, no route to the nest, no nest at all): it looks about and gives up, saying so. */
+    private void lost(String why) {
+        SurfaceApproach.halt(pet);
+        beat(YukkuriAction.LOOK_AROUND, "confused_small", "cmd_lost");
+        commands().end(why);
+    }
+
+    // follow
+
+    private void follow() {
+        var traits = pet.life().personality();
+        double inner = CommandMath.followInner(traits.boldness(), traits.attachment());
+        double outer = CommandMath.followOuter(traits.boldness(), traits.attachment());
+        double distance = pet.distanceTo(owner);
+        long now = pet.level().getGameTime();
+        boolean recalled = commands().takeRecall();
+        if (distracted) {
+            if (recalled || --dwell <= 0 || distance > outer * 1.6) {
+                distracted = false;
+                lure = null;
+                lureAt = now + CommandMath.LURE_GRACE;
+                beat(YukkuriAction.STARTLE, "surprise", "cmd_follow_hurry");
+                GameplayLog.event(pet, "command", "follow snapped_back by={} distance={}", recalled ? "recall" : dwell <= 0 ? "noticed" : "owner_left",
+                        Math.round(distance * 10) / 10.0);
+            } else {
+                SurfaceApproach.halt(pet);
+                if (lure != null && lure.isAlive()) pet.getLookControl().setLookAt(lure, 30, 30);
+                return;
+            }
+        } else if (recalled) {
+            beat(YukkuriAction.GREET, "happy", "cmd_follow_hurry");
+        }
+        if (now >= lureAt) {
+            lureAt = now + CommandMath.LURE_ROLL;
+            lure = nearestLure();
+            if (lure != null && pet.getRandom().nextDouble() < CommandMath.distraction(pet.pet().obedience(), traits.selfControl())) {
+                distracted = true;
+                dwell = CommandMath.dwellTicks(traits.selfControl());
+                beat(YukkuriAction.LOOK_AROUND, "happy", "cmd_follow_distracted");
+                GameplayLog.event(pet, "command", "follow distracted by={} dwell={} chance={} distance={}", lure.getItem().getItem(), dwell,
+                        CommandMath.distraction(pet.pet().obedience(), traits.selfControl()), Math.round(distance * 10) / 10.0);
+                return;
+            }
+        }
+        boolean was = trailing;
+        trailing = trailing ? distance > inner : distance > outer;
+        if (trailing != was)
+            GameplayLog.event(pet, "command", "follow trailing={} distance={} band={}..{}", trailing, Math.round(distance * 10) / 10.0, inner, outer);
+        if (!trailing) {
+            SurfaceApproach.halt(pet);
+            pet.getLookControl().setLookAt(owner, 30, 30);
+            return;
+        }
+        var stand = SurfaceApproach.beside(pet, owner, 2, 1, 3);
+        double speed = distance > outer + 2 && hopOk ? 1.25 : 1;
+        if (arrival.speed < 1) speed = Math.min(speed, arrival.speed);
+        if (stand != null) SurfaceApproach.walkResult(pet, stand, owner, speed);
+        pet.getLookControl().setLookAt(owner, 30, 30);
+    }
+
+    private ItemEntity nearestLure() {
+        var box = pet.getBoundingBox().inflate(CommandMath.LURE_RANGE);
+        return pet.level().getEntitiesOfClass(ItemEntity.class, box, item -> item.isAlive() && !item.getItem().isEmpty()
+                        && (item.getItem().is(YukkuriEntity.FOOD) || item.getItem().is(ModItems.TOY.get())) && Senses.sees(pet, item))
+                .stream().min(Comparator.comparingDouble(pet::distanceToSqr)).orElse(null);
+    }
+
+    // stay
+
+    private void stay() {
+        var traits = pet.life().personality();
+        int stay = CommandMath.stayTicks(pet.pet().obedience(), traits.selfControl(), pet.skills().grade(Ability.WAIT));
+        long age = pet.level().getGameTime() - begun;
+        drift = Math.max(drift, Math.sqrt(pet.distanceToSqr(anchor)));
+        if (pet.distanceToSqr(anchor) > 2.25) {
+            if (SurfaceApproach.walkResult(pet, anchor, null, 1) == SurfaceApproach.Result.BLOCKED) commands().end("pushed_away");
+            return;
+        }
+        SurfaceApproach.halt(pet);
+        pet.getLookControl().setLookAt(owner, 30, 30);
+        if (restless && !fidgeted && age >= CommandMath.fidgetAt(stay, traits.selfControl())) {
+            fidgeted = true;
+            beat(YukkuriAction.LOOK_AROUND, "confused_small", "cmd_stay_fidget");
+        }
+    }
+
+    // nest
+
+    private void nest() {
+        var stand = pet.life().homeStand();
+        var bed = stand == null ? null : FamilyNest.restPosition(pet, stand);
+        long now = pet.level().getGameTime();
+        if (!settled) {
+            if (bed == null) {
+                lost("no_nest");
+                return;
+            }
+            if (!pet.life().mayReturnToBed(stand)) {
+                lost("bed_refused");
+                return;
+            }
+            if (pet.distanceToSqr(bed) < .16) {
+                settled = true;
+                begun = now;
+                int hold = CommandMath.nestHold(scolded, SocialDisposition.ownerDread(pet, owner.getUUID()), pet.life().personality().selfControl());
+                commands().extend(hold);
+                GameplayLog.event(pet, "command", "nest reached hold={} scolded={} after={}", hold, scolded, now - startedAt);
+                return;
+            }
+            pet.life().walkToBed(stand, bed, CommandMath.nestSpeed(scolded));
+            if (SurfaceApproach.lastResult(pet, bed) == SurfaceApproach.Result.BLOCKED) {
+                lost("unreachable");
+                return;
+            }
+            if (scolded) {
+                if ((now - begun) % LOOK_BACK_PERIOD < LOOK_BACK_TICKS) pet.getLookControl().setLookAt(owner, 30, 30);
+                if ((now - begun) % SULK_PERIOD == SULK_PERIOD / 2) pet.showReaction("ashamed", "cmd_nest_sulk", FaceTier.Tier.SHORT);
+            }
+            return;
+        }
+        SurfaceApproach.halt(pet);
+        if ((now - begun) % SULK_PERIOD == 0) {
+            if (scolded) beat(YukkuriAction.SULK, "pursed", "cmd_nest_sulk");
+        }
+    }
+
+    @Override public void stop() {
+        if (command == Command.STAY) GameplayLog.event(pet, "command", "stay held drift={} restless={} fidgeted={}", Math.round(drift * 10) / 10.0, restless, fidgeted);
+        SurfaceApproach.stopWalking(pet);
+        lure = null;
+        owner = null;
+        command = null;
+    }
+}

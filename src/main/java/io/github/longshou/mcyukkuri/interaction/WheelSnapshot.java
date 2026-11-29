@@ -10,8 +10,9 @@ import java.util.function.Predicate;
  * reason it is greyed (empty when it can be clicked). Actions that do not apply are not in it. Pure data.
  */
 public record WheelSnapshot(CareWheel.Mode mode, List<Entry> entries) {
-    /** An empty reason means clickable. */
-    public record Entry(String key, String reason) {
+    /** An empty reason means clickable; {@code label} is the server's own text for a roll-call sector (a bearing mark), empty for every other entry. */
+    public record Entry(String key, String reason, String label) {
+        public Entry(String key, String reason) { this(key, reason, ""); }
         public boolean enabled() { return reason.isEmpty(); }
     }
 
@@ -37,6 +38,10 @@ public record WheelSnapshot(CareWheel.Mode mode, List<Entry> entries) {
     /** The layout filled with this snapshot, categories with nothing left dropped. */
     public List<View> views() {
         var views = new ArrayList<View>();
+        if (mode == CareWheel.Mode.ROLLCALL) {
+            for (var entry : entries) views.add(new View(entry.key(), List.of(entry)));
+            return views;
+        }
         for (var group : CareWheel.groups(mode)) {
             var present = entries.stream().filter(entry -> group.actions().contains(entry.key())).toList();
             if (!present.isEmpty()) views.add(new View(group.key(), present));
