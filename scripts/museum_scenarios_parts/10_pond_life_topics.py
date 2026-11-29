@@ -285,9 +285,13 @@ def rain_ashore_result(window):
     if landed is None:
         return 'the rain landing never completed'
     landing = window[started.end(): started.end() + landed.start()]
-    # A newborn hops from birth: it leaves the hull by its own hop, not on a brim walk or in her braid.
-    if not re.search(rf'\[action\][^\n]*uuid={c1}[^\n]* end id=hop outcome=DONE\b', landing):
-        return 'the newborn did not hop off the hull on the rain landing'
+    # A newborn hops from birth: it leaves the hull by its own hop. A hop the crowded brim refuses (NO_ROOM: no room to turn) is the
+    # geometry's answer, and then her braid takes it ashore; never a brim walk.
+    hopped = re.search(rf'\[action\][^\n]*uuid={c1}[^\n]* end id=hop outcome=DONE\b', landing)
+    carried = re.search(rf'\[action\][^\n]*uuid={c1}[^\n]* end id=hop outcome=BLOCKED reason=NO_ROOM\b[\s\S]*'
+                        rf'\[family\][^\n]*uuid={a}[^\n]* carry grip [^\n]*uuid={c1}\b', landing)
+    if not hopped and not carried:
+        return 'the newborn neither hopped off the hull nor was taken ashore after a refused hop on the rain landing'
     if re.search(rf'\[family\][^\n]*uuid={a}[^\n]* brim lift child={c1}\b[^\n]* walk=[1-9]', window):
         return 'the newborn was walked along the brim instead of hopping'
     if not re.search(rf'\[action\][^\n]*uuid={a}[^\n]* end id=take_prop outcome=DONE\b', landing):
@@ -502,13 +506,14 @@ def _kin_young(sid, slot, dx, dz, stage, mother, father, **kw):
               kin=f'Mother:{uuid_nbt(uid(sid, mother))},Father:{uuid_nbt(uid(sid, father))}', **extra, **pair_ready(), **kw)
 
 
+RIM_DX = .35                # a young's centre 0.15 inside the bank edge (the bank cell's centre is 0.5 inside)
 RESCUE_BABY_DELAY = 190     # ticks the infant waits on the bank, so the first rescue is over before the second fall
 
 
 def pushed(name, dx, dz=0.0):
-    """A late shove off the bank into the pond through the body's own push (the nudge another body would give). A standing
-    body keeps no shove velocity past one tick (its stand zeroes it), so the shove is one step: the 1.0 used here carries a young
-    standing at the rim (0.1 to 0.5 from the edge) fully over the water, while a half-block bump leaves it on the rim."""
+    """A late shove off the bank into the pond through the body's own push (the nudge another body would give). A hopper's shove
+    carries it about 0.45 blocks whatever the strength (measured: 0.5 and 1.0 both end 0.45 away), so the young stand at the rim
+    (``RIM_DX``: centre 0.15 inside the edge) and the shove puts the whole body over the water."""
     return f'yukkuri scenario push {sel(name)} {dx} {dz}'
 
 
@@ -529,13 +534,13 @@ def _rescue_smoke(sid, slot):
 
 
 pond('rescue_child', '亲油用辫子救起落水的子油和赤油', '亲油用辫子救起落水的子油和赤油',
-     '亲油坐在近岸的自己的帽船里，帽里有木棍。先有一只 0.35 体型的小子油在岸边被撞出岸沿落水（孩子会跳，但被撞时脚下没有落点，一步就越过岸沿）：亲油接下救援后连续划近，转身伸辫，抓住孩子提出水面，提过帽檐再降低到帽内净空。救完后岸边的一只赤油也被同样撞下水，亲油同样划近救起，降低到前座；她这时若已在岸上，赤油又在岸边站位的辫子够得着处（辫长约 0.6 格，沉到池底的够不着），就直接从岸边捞出水面放到干地，否则跳进泊在岸边的帽船划过去救。真实阻挡仍会失败，孩子自行上岸不算救起',
+     '亲油坐在近岸的自己的帽船里，帽里有木棍。先有一只 0.35 体型的小子油在岸边被撞出岸沿落水（孩子站在岸沿上，被撞时整个身体一步就越过岸沿）：亲油接下救援后连续划近，转身伸辫，抓住孩子提出水面，提过帽檐再降低到帽内净空。救完后岸边的一只赤油也被同样撞下水，亲油同样划近救起，降低到前座；她这时若已在岸上，赤油又在岸边站位的辫子够得着处（辫长约 0.6 格，沉到池底的够不着），就直接从岸边捞出水面放到干地，否则跳进泊在岸边的帽船划过去救。真实阻挡仍会失败，孩子自行上岸不算救起',
      '约 1–3 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, uuid=uid('rescue_child', 'a'), **pair_ready()),
-      _aquatic_young('rescue_child', 'c1', bank_dx(1), 1, 'child', 'a', fam=_seat_family(), childhood=CHILDHOOD_CRAWLING_READY),
-      _aquatic_young('rescue_child', 'k1', bank_dx(-1), -1, 'baby', 'a'),
+      _aquatic_young('rescue_child', 'c1', bank_dx(1) + RIM_DX, 1, 'child', 'a', fam=_seat_family(), childhood=CHILDHOOD_CRAWLING_READY),
+      _aquatic_young('rescue_child', 'k1', bank_dx(-1) + RIM_DX, -1, 'baby', 'a'),
       afloat_now('a', water_at(0, 3), True, sel('a'), stick=True)],
-     late=[pushed('c1', 1.0), Retry(pushed('k1', 1.0), sel('k1'), tries=1, first=RESCUE_BABY_DELAY)], vantage=(bank_dx(0) - 2, 1, -90, 18),
+     late=[pushed('c1', .5), Retry(pushed('k1', .5), sel('k1'), tries=1, first=RESCUE_BABY_DELAY)], vantage=(bank_dx(0) - 2, 1, -90, 18),
      note=_INCIDENT_NOTE + '0.35 子油按真实身体净空与载重找落点。同一孩子 UUID：rescue start → grab reach=braid → carry grip → release → seat landed → rescue end result=DONE outcome=rescued aboard=true；self_climbed 只算自行脱险。赤油在子油救完之后才被推下水，走同一条链；亲油那时若已站在岸上、赤油在岸边站位够得着，则 grab → carry grip → release（放到干地）→ rescue end result=DONE outcome=set_down aboard=false，不再 start id=launch。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读子油', f'yukkuri status {sel("c1")} raw'),
             ('读赤油', f'yukkuri status {sel("k1")} raw'), ('读帽子', f'data get entity {_HAT}')],

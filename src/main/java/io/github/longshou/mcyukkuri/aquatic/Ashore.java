@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
@@ -33,6 +34,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -62,6 +64,8 @@ final class Ashore implements Intent {
     private final Set<BlockPos> tried = new HashSet<>();
     /** Landings where she has already given the hull its one bounded wait to come to rest. */
     private final Set<BlockPos> settledAt = new HashSet<>();
+    /** Young she has already asked to give way off her landing stand: one ask and one bounded wait per young. */
+    private final Set<UUID> askedClear = new HashSet<>();
     private static final int LANDINGS = 3;
     private final Ferry.Beckoning beckoning = new Ferry.Beckoning();
     /** The one water way has been derived; ending anywhere but aboard gives this reclaim up. */
@@ -161,6 +165,14 @@ final class Ashore implements Intent {
                 return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_CALL));
             if (carryProblem != null) GameplayLog.limited(owner, "aquatic", "land.carry", WAIT,
                     "land without dependent child={} reason={}", dependent.getUUID(), carryProblem);
+            // A young that hopped off first stands on the bank stand her own hop lands on (both leave from the same brim): she asks it
+            // to give way once and waits for the stand to clear; a body that cannot or will not move is the hop's real refusal.
+            var onLanding = landingOccupant(hat);
+            if (onLanding != null && askedClear.add(onLanding.getUUID())) {
+                YukkuriGroundNavigation.giveWay(onLanding, owner, Waters.brimAshore(hat, owner).bank());
+                GameplayLog.limited(owner, "aquatic", "land.stand_taken", WAIT, "land waits for young on her landing stand child={}", onLanding.getUUID());
+                return List.of(() -> new Step.Wait(() -> landingOccupant(hat) == null, WAIT, Behaviors.BOAT_CALL));
+            }
             return List.of(Ferry.hopAshore(owner));
         }
         if (!AquaticLife.ashore(owner)) return null;
@@ -220,6 +232,17 @@ final class Ashore implements Intent {
         for (var child : AquaticLife.young(owner))
             if (child.getVehicle() == hat && leavesByItself(child) && Waters.brimAshore(hat, child) == null) return false;
         return true;
+    }
+
+    /** A young of hers standing on the bank stand her hop off the hull lands on. */
+    private YukkuriEntity landingOccupant(PlacedHatEntity hat) {
+        var exit = Waters.brimAshore(hat, owner);
+        if (exit == null) return null;
+        for (var child : AquaticLife.young(owner)) {
+            if (!child.isAlive() || child.isPassenger() || Math.abs(child.getY() - exit.bank().y) >= 1) continue;
+            if (child.position().subtract(exit.bank()).horizontalDistance() < (owner.getBbWidth() + child.getBbWidth()) / 2) return child;
+        }
+        return null;
     }
 
     /** A young of hers on the hull leaving it by its own power: with a way ashore of its own, or taking it already. */
