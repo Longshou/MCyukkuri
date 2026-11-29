@@ -676,14 +676,19 @@ public final class Conscience {
      * The one entry of every house rule: the owner saw or heard the breach, or the pet owned up to it. A catch queues the penance
      * (the goal runs it as soon as the pet is free); a confession is the goal's own walk and starts its penance on arrival.
      */
-    void caught(String evidence) {
+    void caught(String evidence) { caught(evidence, true); }
+
+    /** {@code learns} false: the lesson comes from the brood's verdict (see {@link #broodDiscovered}), which is decided by this very catch. */
+    private void caught(String evidence, boolean learns) {
         // A pet that denied when asked and is caught anyway has lied: the performance and the lesson are harder.
         boolean denied = secret.state(now()) == GuiltState.SUSPECTED;
         if (denied && catchEntrance == Penance.Entrance.CAUGHT) catchEntrance = Penance.Entrance.CAUGHT_LIE;
         secret.expose();
         replySeq++;
         clearAnswerHold();
-        if (denied) pet.pet().exposedLie(guiltOwner); else pet.pet().caught(guiltOwner);
+        if (learns) {
+            if (denied) pet.pet().exposedLie(guiltOwner); else pet.pet().caught(guiltOwner);
+        }
         pet.pet().waiveWelcome();
         if (!evidence.equals("confession")) {
             catchAt = now();
@@ -785,7 +790,7 @@ public final class Conscience {
     private void accuse(Player owner, Penance.Entrance entrance, boolean slip, Discovery.Hidden hidden, String cause) {
         catchEntrance = entrance;
         catchSlip = slip;
-        caught(entrance == Penance.Entrance.CAUGHT_LIE ? "lie_broken" : slip ? "question_slip" : "question_confess");
+        caught(entrance == Penance.Entrance.CAUGHT_LIE ? "lie_broken" : slip ? "question_slip" : "question_confess", hidden == null);
         // A hiding parent's brood is decided by what it said or what the owner saw of it, at this moment: not when the penance ends.
         if (hidden != null) pet.pet().discovery().exposed(pet, owner, hidden.entry(), cause);
     }

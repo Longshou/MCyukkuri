@@ -1485,7 +1485,13 @@ def _question_brood(log):
     entrance = 'CAUGHT_LIE' if rows[0][4] == 'EXPOSED_LIE' else 'ACCUSED'
     if not re.search(rf'uuid={mother} t=\d+ [^\n]*penance begin entrance={entrance} rule=no_sukkiri ', log):
         return f'The found-out mother must perform a {entrance} penance'
-    return None
+    # One catch teaches once: the lesson comes with the brood's verdict, not again with the penance.
+    learned = re.findall(rf'uuid={mother} t=\d+ [^\n]*obedience reason=caught ', log)
+    if len(learned) != 1:
+        return f'The catch must teach the mother once, got {len(learned)}'
+    # Nobody answers her: she lies low, waits, then withdraws; every beat shows the face it declared and none pleased.
+    first = ['bow'] if rows[0][4] == 'CONFESS_UNDER_PRESSURE' else ['startle']
+    return _penance_problem(_penance_beats(log, entrance, 'no_sukkiri', mother), first, ['withdraw'])
 
 
 def _brood_question_scene():
