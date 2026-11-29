@@ -54,8 +54,9 @@ public final class Headcount {
         int tried;
         long leftAt, noticedAt = -1, cryAt = -1;
         long region = Long.MIN_VALUE;
-        /** The hull that refused it (null: none): she does not set out again on that hull while her own load rule still refuses it. */
+        /** The hull that refused it (null: none) and its size then: she does not set out again for it on that hull until it has grown. */
         UUID fullHat;
+        float fullSize;
         /** She decided to go and find it. */
         boolean seek;
     }
@@ -351,14 +352,14 @@ public final class Headcount {
     }
 
     /** She goes without it (hull full, asleep, did not come) and does or does not mean to come back for it. */
-    public void leave(UUID id, String reason, boolean returns, UUID hull) {
+    public void leave(UUID id, String reason, boolean returns, UUID hull, float size) {
         var kid = kid(id);
         if (kid.account == Account.HOME) return;
         kid.account = returns ? Account.LEFT_RETURN : Account.LEFT_FINAL;
         kid.leftAt = now();
         kid.seek = false;
         kid.cryAt = -1;
-        if ("hull_full".equals(reason)) kid.fullHat = hull;
+        if ("hull_full".equals(reason)) { kid.fullHat = hull; kid.fullSize = size; }
         if (kid.seen != null) kid.region = HeadcountMath.region(kid.seen.getX(), kid.seen.getZ());
         GameplayLog.event(body(), "family", "headcount left child={} reason={} returns={}", id, reason, returns);
     }
@@ -410,13 +411,15 @@ public final class Headcount {
         return out;
     }
 
-    /** A child this hull refused is not left behind for again while her own load rule still refuses it on this hull (the hull or its
-     *  load changed: something to set out for); she reads the child's size as she would to load it. */
+    /** A child this hull refused is not left behind for again on this hull until it has grown (a different hull, or a heavier child,
+     *  is something to set out for; the same refusal after she lands the family and goes again is not). The load rule is hers, so she
+     *  reads the child's size as she would to load it. */
     public boolean noRoomHeld(PlacedHatEntity hat) {
         for (var entry : kids.entrySet()) {
             var kid = entry.getValue();
             if (hat != null && hat.getUUID().equals(kid.fullHat) && kid.account == Account.NONE
-                    && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child && hat.loadRefusal(body(), child) != null) return true;
+                    && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child
+                    && child.growthScale() * child.getScale() < kid.fullSize * 1.1f) return true;
         }
         return false;
     }
@@ -449,7 +452,7 @@ public final class Headcount {
             value.putInt("Account", kid.account.ordinal());
             value.putInt("Tried", kid.tried);
             value.putLong("LeftAt", kid.leftAt);
-            if (kid.fullHat != null) value.putUUID("FullHat", kid.fullHat);
+            if (kid.fullHat != null) { value.putUUID("FullHat", kid.fullHat); value.putFloat("FullSize", kid.fullSize); }
             value.putBoolean("Seek", kid.seek);
             list.add(value);
         });
@@ -467,7 +470,7 @@ public final class Headcount {
             kid.account = Account.values()[Math.clamp(value.getInt("Account"), 0, Account.values().length - 1)];
             kid.tried = Math.clamp(value.getInt("Tried"), 0, 3);
             kid.leftAt = value.getLong("LeftAt");
-            if (value.hasUUID("FullHat")) kid.fullHat = value.getUUID("FullHat");
+            if (value.hasUUID("FullHat")) { kid.fullHat = value.getUUID("FullHat"); kid.fullSize = value.getFloat("FullSize"); }
             kid.seek = value.getBoolean("Seek");
             kids.put(value.getUUID("Child"), kid);
         }
