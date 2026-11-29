@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 加工所美术第四阶段：动线、无水洗无烤的工艺、点滴袋、诱捕盒物理、大馒头、压榨槽底部 | `.worktrees/wp-factory-art-3` | art/structures/human-world/, art/props/factory-machines/, art/props/factory-items/ |
 | PD-09/PD-36 水上躲雨、赤油跳下帽檐、捡回与放置自己的帽子 | `.worktrees/wp-water-hat` | src/main/java/.../aquatic/, AccessoryItem, PlacedHatEntity, ParentCarry, headwear/, status/RainShelter |
-| TN-48 宠物对饲主的专属害怕、TN-08 拴绳自判逃跑、PK-20 被噗咕必反应 | `.worktrees/wp-pet-fear` | HomeTerritoryGoal, FlightPlanner, Reactions.safeAt, SocialDisposition, YukkuriSocial.talk, StruckResponse, StruckStance, PeerDefense, Provocation(new) |
 
 ## 玩法待办
 
