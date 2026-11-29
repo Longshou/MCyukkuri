@@ -5239,55 +5239,6 @@
           "emote": "shiver"
         }
       ]
-    },
-    "behavior_rump_dance": {
-      "loop": true,
-      "steps": [
-        {
-          "clip": "rump_dance",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [
-            [
-              0,
-              "open_smile"
-            ]
-          ]
-        }
-      ]
-    },
-    "behavior_listen_dance": {
-      "loop": true,
-      "steps": [
-        {
-          "clip": "rump_dance",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [
-            [
-              0,
-              "closed_smile"
-            ]
-          ]
-        }
-      ]
-    },
-    "reaction_glow_dance": {
-      "loop": true,
-      "steps": [
-        {
-          "clip": "rump_dance",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [
-            [
-              0,
-              "open_smile"
-            ]
-          ],
-          "emote": "note"
-        }
-      ]
     }
   },
   "behaviors": {
@@ -5468,9 +5419,7 @@
     "cold_stiff": "behavior_cold_stiff",
     "cold_thaw": "behavior_cold_thaw",
     "keepsake_carry": "behavior_keepsake_carry",
-    "keepsake_set": "behavior_keepsake_set",
-    "rump_dance": "behavior_rump_dance",
-    "listen_dance": "behavior_listen_dance"
+    "keepsake_set": "behavior_keepsake_set"
   },
   "reactions": {
     "hello": "reaction_hello",
@@ -5519,7 +5468,6 @@
     "food_complain": "reaction_food_complain",
     "glow": "reaction_glow",
     "glow_hum": "reaction_glow_hum",
-    "glow_dance": "reaction_glow_dance",
     "farewell_say": "reaction_hello",
     "farewell_say_teary": "behavior_window_farewell",
     "farewell_bless": "behavior_independence_answer",
