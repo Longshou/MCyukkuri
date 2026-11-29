@@ -104,15 +104,15 @@ def _birth_family_ring(sid, far):
             return 'the father neither attended nor searched for the missing young'
 
     add(sid, 'family', title, title, text, '约 1–2 分钟临产，之后看迎接', [
-            *shed(8, 0),
-            yk_on_nest('reimu', 8, 0, 'mother', uuid=bf['mother'], yaw=-90, lead=True, **pair_ready()),
+            *shed(8, 0), *large_nest(8, 0, 'mcyukkuri:large_yukkuri_nest'),
+            yk_on_nest('reimu', 8, 0, 'mother', large=True, uuid=bf['mother'], yaw=-90, lead=True, **pair_ready()),
             yk('reimu', 4, 1, 'father', uuid=bf['father'], yaw=-90, **pair_ready()),
             yk('reimu', 6, -3, 'warm', uuid=bf['warm'], stage='child', friendliness=92, attachment=92, kin=mother_kin, **pair_ready()),
             yk('reimu', 5, 4, 'cold', uuid=bf['cold'], stage='child', friendliness=8, attachment=8, boldness=55 if far else 10, kin=mother_kin, **pair_ready()),
             *([yk('reimu', -9, 0, 'far', uuid=bf['far'], stage='child', friendliness=92, attachment=92, kin=mother_kin, **pair_ready())] if far else []),
             f'yukkuri scenario bond {sel("mother")} {sel("father")}',
-            home('mother', 8, 0),
             f'yukkuri scenario birth {sel("mother")} {sel("father")} natural'], spot='land_missed', vantage=(4, 12),
+        at_spawn=[home('mother', 8, 0), home('father', 8, 0)],
         reads=[('读母油产程', f'yukkuri status {sel("mother")} raw'), ('读亲近的孩子', f'yukkuri status {sel("warm")} raw'),
                ('读冷淡的孩子', f'yukkuri status {sel("cold")} raw'), ('读所有赤油', f'yukkuri status {NEWBORNS} raw')],
         smoke=dict(ticks=3600, verify=verify,
