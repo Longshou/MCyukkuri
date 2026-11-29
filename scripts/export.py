@@ -194,7 +194,7 @@ OUTPUTS = {
                    ASSET_ROOT+'models/item/marisa_shell.json', PRESENTATION_ROOT+'subspecies.json'),
     'rare-forms': ('art/source/rare-forms-runtime/', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'yukkuri_props/', PRESENTATION_ROOT+'hat_seat.json'),
     'predator-assets': ('art/source/standard-runtime/remilia/', 'art/source/standard-runtime/flandre/', 'art/source/predator-runtime/',
-                        ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/'),
+                        ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/', PRESENTATION_ROOT+'body_geometry.json'),
     'predator-language': (*LANG_FILES, ASSET_ROOT+'models/item/remilia_spawn_egg.json', ASSET_ROOT+'models/item/flandre_spawn_egg.json',
                           DATA_ROOT+'tags/worldgen/biome/predator_habitat.json', DATA_ROOT+'neoforge/biome_modifier/predator_spawns.json'),
     'reimu-deficient': DEFICIENT_OWNED,

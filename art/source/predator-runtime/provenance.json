@@ -1,6 +1,6 @@
 {
   "exporter": "scripts/export_predator_assets.py",
-  "exporter_sha256": "ed5125baaeb59debeea62db69e3e7ad56e8ad42b04176bbf83a8e48629a4c69a",
+  "exporter_sha256": "f72fcb6739b4729065a61a118525290e1ea454255cb204f806f37bd766ee64ed",
   "entities": {
     "remilia": {
       "selected_model": "standards/yukkuri-library/subspecies/predator/assembled/remilia/remilia.bbmodel",

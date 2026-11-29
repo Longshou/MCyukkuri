@@ -10,9 +10,9 @@
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "157500e07cfc5b3fb0cd130ecf66308a6c762ea3d30c933e2d5fe5b1c0176356",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
-  "lore_recipe_sha256": "13c717e422ee075381e23f6c55f719b123a453132303bf2b0336692bac3e2dad",
+  "lore_recipe_sha256": "dd841fd11627fd42a7aa7d0298aa41503ad8c3d06e62cbbe1f14b12a8d32a254",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
-  "lore_author_sha256": "3cbabb23c49de9c0eb63dc0495b0a34ea0eebe3655ec34e344c4ab507b899729",
+  "lore_author_sha256": "07b02e6f675ab8445c2637a21a65cb10c928ebcfebefe942ec3e0a6a984a779d",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "a007b28152fef6b2272c501f19cd7ff0650180bb8279f772c12ee01e35213e4a",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "516d0b09d674d3da733e5db8f395f288dae30f358cfe03fab36ed5774842d2b4",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "595186ea529e78728293e131c2d7da95bb17ea3f1d610628474fd86e0315771e",
+  "runtime_sha256": "30463201697bd50fc3f0512ceed8f9d1eea85f9a8837ddd917228418c8c8132e",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -420,7 +420,7 @@
     }
   },
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
-  "birth_pose_sha256": "8bcbaadec1328ec6cadb1c0823c79999396296bfb31ec52c3f751665360784ec",
+  "birth_pose_sha256": "f3b1744abaa050ff050961bd50231aec92167e3b1427970b5dccaf427c55c9a6",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
   "side_profile_sha256": "f4555ede8f8f01ac24d5121e916332e8902b9f0ddb7095ca943daa4d173bf45a"
 }

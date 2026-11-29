@@ -1484,6 +1484,98 @@ def family_braid_tracks(model, action, samples, keys, root, hat, c):
     return out
 
 
+def predator_wing_tracks(model, action, samples, c):
+    """Articulated wing and crystal tracks for predator species (Remilia/Flandre) when declared by `predator_wings`."""
+    pw = c.get('predator_wings')
+    if not pw:
+        return []
+    names = {b['name']: i for i, b in enumerate(model['bones'])}
+    if 'predator_wing_left' not in names or 'predator_wing_right' not in names:
+        return []
+    d, loop = c['duration'], c['loop']
+    lag = float(pw.get('crystal_lag', 0.12))
+
+    def wing_rot(t, sign):
+        if loop:
+            t = t % d
+        if action == 'labor':
+            fold_y, fold_r = pw['fold_yaw'], pw['fold_roll']
+            a = keyed(t, c['effort_keys'])
+            if t >= c['omen_start']:
+                yaw = fold_y - pw['omen_open_yaw'] * a
+                roll = fold_r + pw['omen_lift_roll'] * a
+                pitch = pw['omen_pitch'] * a
+            elif t < c['birth_seconds']:
+                tremor = a * math.sin(2 * math.pi * pw['tremor_hz'] * t)
+                yaw = fold_y - pw['push_open_yaw'] * a + pw['tremor_yaw'] * tremor
+                roll = fold_r + pw['push_lift_roll'] * a + pw['tremor_roll'] * tremor
+                pitch = pw['push_pitch'] * a
+            else:
+                span = c['cycle_seconds'] - c['birth_seconds']
+                relax = bump((t - c['birth_seconds']) / span)
+                breath = bump(((t - c['birth_seconds']) / 0.8) % 1.0) * relax
+                yaw = fold_y - pw['relief_open_yaw'] * relax - pw['breath_yaw'] * breath
+                roll = fold_r + pw['relief_droop_roll'] * relax + pw['breath_roll'] * breath
+                pitch = pw['relief_pitch'] * relax
+            return [pitch, sign * yaw, sign * roll]
+        if action == 'postpartum':
+            yaw = keyed(t, pw['yaw_keys'])
+            roll = keyed(t, pw['roll_keys'])
+            pitch = keyed(t, pw['pitch_keys'])
+            a_slump = keyed(t, [(0, 0), (0.8, 1), (3.2, 1), (4.4, 0), (d, 0)])
+            breath = bump((t / 1.2) % 1.0) * a_slump
+            roll += pw['breath_roll'] * breath
+            yaw -= pw['breath_yaw'] * breath
+            n = c['nuzzle']
+            if n['start'] <= t < n['end']:
+                q = (t - n['start']) / (n['end'] - n['start'])
+                e = bump(q)
+                w = math.sin(2 * math.pi * n['hz'] * (t - n['start']))
+                roll += pw['nuzzle_roll'] * e * (0.5 + 0.5 * sign * w)
+                yaw -= pw['nuzzle_yaw'] * e * abs(w)
+            l = c['lick']
+            if l['start'] <= t < l['end']:
+                q = (t - l['start']) / (l['end'] - l['start'])
+                pulse = bump((q * l['licks']) % 1.0) * bump(q)
+                roll += pw['lick_roll'] * pulse
+            return [pitch, sign * yaw, sign * roll]
+        return [0.0, 0.0, 0.0]
+
+    tracks = []
+    for side, sign in (('left', -1), ('right', 1)):
+        keys = [[round(t, 8), *[round(v, 5) for v in wing_rot(t, sign)]] for t in samples]
+        if loop:
+            keys[-1][1:] = keys[0][1:]
+        tracks.append({'bone': names[f'predator_wing_{side}'], 'channel': 'rotation', 'keys': keys})
+        for idx_c in range(4):
+            cname = f'predator_crystal_{side}_{idx_c}'
+            if cname not in names:
+                continue
+            scale_c = 0.75 + 0.12 * idx_c
+            ckeys = []
+            for t in samples:
+                t_prev = (t - lag) % d if loop else max(0.0, t - lag)
+                r_now = wing_rot(t, sign)
+                r_prev = wing_rot(t_prev, sign)
+                swing = (r_now[2] - r_prev[2]) * 0.45
+                if action == 'labor':
+                    tm = t % d
+                    a = keyed(tm, c['effort_keys']) if tm < c['birth_seconds'] else 0.0
+                    swing += pw.get('crystal_tremor', 0.0) * a * math.sin(2 * math.pi * pw['tremor_hz'] * tm + idx_c * 0.65)
+                elif action == 'postpartum':
+                    n = c['nuzzle']
+                    if n['start'] <= t <= n['end'] + lag:
+                        q = (t - n['start']) / (n['end'] - n['start'] + lag)
+                        swing += pw.get('crystal_sway', 0.0) * bump(q) * math.sin(2 * math.pi * n['hz'] * (t - n['start'] - lag) + idx_c * 0.4)
+                fade = 1.0 if loop else smooth(t / 0.2) * (1.0 - smooth((t - (d - 0.25)) / 0.25))
+                ang = max(-6.5, min(6.5, swing * scale_c * fade))
+                ckeys.append([round(t, 8), 0.0, 0.0, round(ang, 5)])
+            if loop:
+                ckeys[-1][1:] = ckeys[0][1:]
+            tracks.append({'bone': names[cname], 'channel': 'rotation', 'keys': ckeys})
+    return tracks
+
+
 def applies(cfg, group, ident):
     rule = cfg['groups'][group]
     only, exclude = (rule, []) if isinstance(rule, list) else (rule['only'], rule.get('except', []))
@@ -1559,6 +1651,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
                 keys[channel].append([round(t, 8), *[round(x, 7) for x in value]])
         tracks = [{'bone': root, 'channel': ch, 'keys': k} for ch, k in keys.items()]
         tracks += flourish_tracks(model, name, samples, cfg, c)+family_braid_tracks(model, name, samples, keys, root, hat, c)
+        tracks += predator_wing_tracks(model, name, samples, c)
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c)

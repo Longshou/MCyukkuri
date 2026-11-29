@@ -33,10 +33,24 @@ def put(path,data):
     else:path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
 
 
-def put_json(path,value,pretty=False):
-    text=json.dumps(value,ensure_ascii=False,indent=2 if pretty else None,separators=None if pretty else (',',':'),allow_nan=False)
+def put_json(path,value,pretty=False,trailing_newline=False):
+    text=json.dumps(value,ensure_ascii=False,indent=2 if pretty else None,separators=None if pretty else (',',':'),allow_nan=False)+('\n' if trailing_newline else '')
     if CHECK:assert path.read_text(encoding='utf-8')==text,'Outdated predator export: '+relative(path)
     else:path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text,encoding='utf-8',newline='\n')
+
+
+def update_body_geometry(models):
+    """Export remilia/flandre body bounds and mamu outlet into the shared body_geometry resource."""
+    site=read(LIB/'body-standard/anatomy.json')['surface_site']
+    target=ASSETS/'yukkuri_presentation/body_geometry.json'
+    data=read(target)
+    variants=data.setdefault('variants',{})
+    for ident,model in models.items():
+        p=next(part for part in model['parts'] if part['name']=='predator_body_surface')
+        v=model['vertices'][p['start']*8:(p['start']+p['count'])*8]
+        bounds=[[min(v[k::8]),max(v[k::8])] for k in range(3)]
+        variants[ident]={'bounds':bounds,'height':bounds[1][1]-bounds[1][0],'outlet':site,'form_scale':model.get('form_scale',1)}
+    put_json(target,data,pretty=True,trailing_newline=True)
 
 
 def export(ident):
@@ -97,6 +111,7 @@ def main():
     for ident in ('remilia','flandre'):
         model,textures,record=export(ident);catalog[ident]=dict(model=model,textures=textures);records[ident]=record
         print(ident,len(model['weights']),'vertices',len(model['clips']),'base clips',len(model['behavior_clips']),'flight clips')
+    update_body_geometry({ident:entry['model'] for ident,entry in catalog.items()})
     if not CHECK:put_json(PREVIEW_DATA/'preview-data.json',catalog)
     put_json(PREVIEW/'provenance.json',dict(exporter=relative(Path(__file__)),exporter_sha256=sha(Path(__file__)),entities=records),True)
     ledger=ROOT/'art/runtime-sources.json';data=read(ledger)
