@@ -57,7 +57,7 @@ _bf = {k: uid('birth_family', k) for k in ('mother', 'father', 'warm', 'cold', '
 _bf_mother = f'Mother:{uuid_nbt(_bf["mother"])},Father:{uuid_nbt(_bf["father"])}'
 add('birth_family_ring', 'family', '母油临产，全家按亲疏围上来', '母油临产，全家按亲疏围上来',
     '灵梦母油在软垫窝临产，灵梦父油没有帽子、不接生。听见她生产的家人按各自亲疏走来：亲近黏人的孩子和父油贴近围一圈（亲近的离得近），冷淡的孩子留在原地，'
-    '太远的孩子听不见也不来；圈子留出她的出口。新生儿落地后各按性情反应（欢喜、好奇、吃醋或无动于衷）。读日志 [family] birth attendance 看谁来、站多近、怎么迎接。',
+    '最远的孩子是否来取决于它走到哪里（听得见才来）；圈子留出她的出口。新生儿落地后各按性情反应（欢喜、好奇、吃醋或无动于衷）。读日志 [family] birth attendance 看谁来、站多近、怎么迎接。',
     '约 1–2 分钟临产，之后看迎接', [
         *shed(8, 0),
         yk_on_nest('reimu', 8, 0, 'mother', uuid=_bf['mother'], yaw=-90, lead=True, **pair_ready()),
@@ -76,7 +76,7 @@ add('birth_family_ring', 'family', '母油临产，全家按亲疏围上来', '�
                 rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "warm")} [^\n]*birth attendance in place ',
                 rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "warm")} [^\n]*birth attendance greets newborn=',
                 r'\[family\][^\n]* birth landed '],
-        forbid=[rf'\[family\][^\n]*uuid={_uuid_text("birth_family", name)} [^\n]*birth attendance (?:begun|gave up) ' for name in ('cold', 'far')]
+        forbid=[rf'\[family\][^\n]*uuid={_uuid_text("birth_family", name)} [^\n]*birth attendance (?:begun|gave up) ' for name in ('cold',)]
                + [r'\[family\][^\n]* birth attendance gave up ']))
 land_birth('birth_stem_caught','茎生实子落进父油的帽子', '茎生实子落进父油的帽子', 'stem', 'marisa',
            '魔理沙父油把帽子放到茎下（帽口对准实子，近侧帽檐可伸到母油身前）：实子带一点随机横向力脱落，落在帽上的都坐上帽子、不会穿过帽子掉到帽下地面：落在帽檐上的先坐上帽檐再滚进帽腔（日志 [body] contact … occupancy=ON_RIM、newborn on hat rim rolls inward、[action] start id=gesture … brim=into_hollow），帽腔挤满时从帽檐外侧滚落、落地摔伤；只有落到帽外（或只擦到帽檐外缘）的才受摔伤（日志 birth landed outcome=HAT/GROUND，birth impact injury；没接住看 falling newborn not caught reason=）；母油静止时花梗竖直不摆；多重复几次看比例',
