@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 加工所重做：美术与地编（Gemini orchestrator 带队） | `.worktrees/wp-factory-art` | art/structures/human-world/, standards/yukkuri-library/drafts/, art/props/ |
 | 辫子动作重做：以魔理沙辫子为参照重做其他角色的物理效果 | `.worktrees/wp-braid-physics` | standards/yukkuri-library/ (braid / hair appendages), art/source/ |
+| javac_check 不带参数时检查所在工作树而非主检出 | `.worktrees/wp-javac-default-tree` | scripts/javac_check.sh |
 
 ## 玩法待办
 
