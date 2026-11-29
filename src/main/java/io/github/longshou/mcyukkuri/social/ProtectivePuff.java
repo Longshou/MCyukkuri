@@ -43,6 +43,7 @@ public final class ProtectivePuff {
         if (!able(parent) || parent == victim && !youngNear(parent) || !draw(parent, victim, attacker)) return false;
         parent.getLookControl().setLookAt(attacker, 30, 30);
         parent.showReaction("cheek_puff", "protect_taunt", FaceTier.Tier.ofTicks(REACTION_TICKS));
+        Provocation.puffAt(parent, attacker);
         return parent == victim;
     }
 

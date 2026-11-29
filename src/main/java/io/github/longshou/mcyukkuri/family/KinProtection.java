@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.motor.action.GlassPress;
 import io.github.longshou.mcyukkuri.motor.action.Push;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -68,6 +69,7 @@ public final class KinProtection extends Goal implements MotorOwner {
         String face = guarding ? (puff ? "cheek_puff" : "puff_teary")
                 : choice == Choice.FREEZE ? "horrified" : "angry";
         parent.forceReaction(pose, face, guarding ? "protect_taunt" : "");
+        if (puff) Provocation.puffAt(parent, actor);
         if (choice != Choice.TURN_AWAY) parent.getLookControl().setLookAt(choice == Choice.PRESS ? child : actor, 30, 30);
         if (!approach || response == null || response.actor() != actor || response.child() != child) {
             stop();

@@ -499,7 +499,8 @@ for _sid, _title, _hint, _control in (
         *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=_control, boldness=85,
                           extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
         *own('rule_pet'), home('rule_pet', 0, -4), *_extra_actors], env=DAY, vantage=(0, 4),
-        smoke=dict(ticks=6500, commands=_rule_songs, verify=_song_discipline, verify_trace=True, forbid=[r'\[rules\][^\n]*caught rule=no_singing evidence=confession', r'penance abandoned'],
+        smoke=dict(ticks=6500, commands=_rule_songs, verify=_song_discipline, verify_trace=True, forbid=[r'\[rules\][^\n]*caught rule=no_singing evidence=confession', r'penance abandoned',
+                           r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87'],
                    expect=[r'\[rules\][^\n]*breach rule=no_singing watched=false', r'\[rules\][^\n]*caught rule=no_singing evidence=sight'])
         if _sid == 'rule_song_sneak' else None)
 
@@ -609,7 +610,8 @@ add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅�
         *own('rule_bystander'), home('rule_bystander', -2, 1)],
     env=DAY, vantage=(0, 4), give=['minecraft:apple'],
     smoke=dict(ticks=2400, commands=_eat_struck_commands(), verify=_eat_struck, verify_trace=True,
-               forbid=[r'penance abandoned', r'\[threat\][^\n]*struck stance=(?!TAKEN)'],
+               forbid=[r'penance abandoned', r'\[threat\][^\n]*struck stance=(?!TAKEN)',
+               r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87'],
                expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked watched=true', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
 
 add('rule_yard', 'town', '禁止出院子：走到院边又回头', '不准出院子',
@@ -1469,6 +1471,31 @@ def lead_walk_check(window):
         if max(float(pulled) for _, pulled in ends) < .3: return f'{stray} never pulled away from the holder (best {max(float(p) for _, p in ends)})'
         if not spent: return f'{stray} was never spent'
         if bouts[-1] > int(spent[1]): return f'{stray} strained after it was spent'
+    return lead_struck_check(window)
+
+
+def lead_struck_check(window):
+    """TN-08: the struck brave stray judges its way out from what it perceives, never from knowing it is tied. Its first blow is judged with
+    an open way out; a flight that the lead pulls up short is found out (one `flight held back by lead` row) and remembered, and the
+    next blows are judged held (a bold body strains and fights, the held stance is not a fresh flight); after the lead comes off the
+    blow is judged afresh."""
+    bold = _uuid_of(uid('lead_walk', 'lead_brave'))
+    rows = [(int(t), rest) for t, rest in re.findall(rf'\[threat\][^\n]*uuid={bold} t=(\d+)[^\n]* (struck stance=\w+[^\n]*)', window)]
+    held = [int(t) for t in re.findall(rf'\[threat\][^\n]*uuid={bold} t=(\d+)[^\n]* flight held back by lead ', window)]
+    released = re.search(rf'\[lead\][^\n]*uuid={bold} t=(\d+)[^\n]* beat=stranger_released ', window)
+    if len(rows) < 4 or not released: return f'the struck brave stray judged only {len(rows)} blows (released={bool(released)})'
+    on_lead = [(t, rest) for t, rest in rows if t < int(released[1])]
+    if not on_lead or 'blocked=lead_held_it' in on_lead[0][1]:
+        return 'the first blow was judged as held by a lead the body had not found out yet'
+    if not held: return 'the leashed brave stray never ran into the lead (no flight held back)'
+    later = [rest for t, rest in on_lead if t > held[0]]
+    if not later or not all('blocked=lead_held_it' in rest for rest in later):
+        return 'the blows after the lead held the flight were not judged held'
+    if any('stance=FLEE' in rest for rest in later): return 'the held body ran the same flight again'
+    if not any('stance=PUFF_FIGHT' in rest and 'held=true' in rest for rest in later): return 'the held brave stray never strained against the lead'
+    after = [rest for t, rest in rows if t > int(released[1])]
+    if not after: return 'the released stray was not judged again'
+    if any('blocked=lead_held_it' in rest for rest in after): return 'the lead came off but its memory still blocked the way out'
     return None
 
 
@@ -1476,7 +1503,8 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
     '手持原版牵引绳依次右键。先拴自家的灵梦，快步走开十来格再停下：它落后会蹦跳着追（嘴上喊「等等窝」），绳绷紧时着急惊慌，追上后松口气；'
     '再把三只无主的流浪油拴在手上站定：它们累了一路，刚拴上时胆小的惊吓、胆大的鼓腮抗议、温顺的只是吃惊，随后不停转身往外挣、拽紧再放松，'
     '每次挣扎都耗体力、喊「放开窝」或哭叫，挣扎越来越短越稀，力竭后只喊没力气、被拖着走不再挣；松开后胆小的跑开几步回头看、胆大的哼一声走开、温顺的留在原地；'
-    '院主的宠物会拒绝。', '随意', [
+    '院主的宠物会拒绝。力竭后的胆大流浪灵梦再被连打几下：先尝试逃跑，被绳拽停才发现跑不掉，之后硬撑着挣扎对抗；松绳后再挨打按没有绳重新判断。'
+    '松绳后的自家灵梦被饲主打两下再训斥：缩着发抖或哭求，不走到饲主脸前，也不对饲主鼓腮冲撞。', '随意', [
         yk('reimu', -3, 0, 'lead_pet', uuid=uid('lead_walk', 'lead_pet'), lead=True, nutrition=90, energy=100, hygiene=100, label='自家的灵梦'), *own('lead_pet'),
         yk('marisa', 0, 2, 'lead_tame', uuid=uid('lead_walk', 'lead_tame'), identity='STRAY', label='温顺的流浪魔理沙',
            friendliness=90, boldness=60, nutrition=80, energy=36),
@@ -1484,6 +1512,8 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
            friendliness=40, boldness=85, nutrition=80, energy=36),
         yk('alice', 6, 2, 'lead_shy', uuid=uid('lead_walk', 'lead_shy'), identity='STRAY', label='胆小的流浪爱丽丝',
            friendliness=90, boldness=10, nutrition=80, energy=36),
+        yk('reimu', 3, 5, 'lead_brave', uuid=uid('lead_walk', 'lead_brave'), identity='STRAY', label='胆大又不稳重的流浪灵梦（挨打用）',
+           friendliness=40, boldness=85, self_control=30, nutrition=80, energy=36),
         human('caretaker_sister', -3, 7, 'lead_keeper', 0, yaw=0, label='院主'),
         yk('chen', -3, 4, 'lead_other', uuid=uid('lead_walk', 'lead_other'), label='院主的宠物', nutrition=80),
         f'data modify entity {sel("lead_other")} {OWNED} set value {{Use:"companion",OwnerKind:"npc"}}',
@@ -1491,7 +1521,7 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
     ], env=DAY,
     give=['minecraft:lead 6', 'minecraft:apple 6'],
     reads=[('读胆大的流浪油', f'yukkuri status {sel("lead_bold")} raw')], vantage=(0, 8),
-    smoke=dict(ticks=950, verify=lead_walk_check, commands=[
+    smoke=dict(ticks=1200, verify=lead_walk_check, commands=[
         (10, 'yukkuri scenario tool_operator enter'),
         (11, f'execute as @a[name=MuseumOperator,distance=..32] run data modify entity {sel("lead_pet")} {OWNED} set value {{Use:"companion",OwnerKind:"player"}}'),
         (12, f'execute as @a[name=MuseumOperator,distance=..32] run data modify entity {sel("lead_pet")} {OWNED}.Owner set from entity @s UUID'),
@@ -1502,6 +1532,14 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
         (25, f'execute at {sel("lead_bold")} positioned ~ ~ ~-2 run yukkuri scenario tool_operator move'),
         *((26 + i, f'execute as @a[name=MuseumOperator,distance=..32] run yukkuri scenario leash {sel(name)}')
           for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy'))),
+        (30, f'execute as @a[name=MuseumOperator,distance=..32] run yukkuri scenario leash {sel("lead_brave")}'),
+        # TN-08: the brave stray (kept apart from the three whose releases the checks above read) is struck five times while it is on the
+        # lead (it does not know it is tied until a flight pulls it up short), then once more after it is let go (a fresh judgement).
+        *((405 + 25 * i, f'damage {sel("lead_brave")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]')
+          for i in range(5)),
+        (590, f'execute at {sel("lead_brave")} positioned ~1 ~ ~ run yukkuri scenario tool_operator move'),
+        (591, f'execute as @a[name=MuseumOperator,distance=..64] run yukkuri scenario unleash {sel("lead_brave")}'),
+        (614, f'damage {sel("lead_brave")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
         # The player steps up to each stray (spent ones sit at the taut end of the lead, out of reach) and lets it go.
         *((560 + 10 * i, f'execute at {sel(name)} positioned ~1 ~ ~ run yukkuri scenario tool_operator move')
           for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy'))),
@@ -1515,8 +1553,15 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
         (600, f'execute at {sel("lead_pet")} positioned ~-1 ~ ~ run yukkuri scenario tool_operator move'),
         *((620 + 5 * step, 'execute at @a[name=MuseumOperator,distance=..64] positioned ~1 ~ ~ run yukkuri scenario tool_operator move') for step in range(12)),
         (820, f'execute as @a[name=MuseumOperator,distance=..64] run yukkuri scenario unleash {sel("lead_pet")}'),
-        (900, 'yukkuri scenario tool_operator leave'),
-    ], forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* in wall', r'\[body\][^\n]* death settled', r'\[lead\][^\n]*hop ended reason=stuck'],
+        # TN-48: the owner strikes its pet twice (fear grows), then scolds it once the stance has settled: a pet that dreads its owner shrinks
+        # in place (`scold cower`), never walks up to the owner's face, and the blows never make the owner a territorial intruder.
+        *((830 + 20 * i, f'yukkuri scenario care_click {sel("lead_pet")} flick') for i in range(2)),
+        (990, f'execute at {sel("lead_pet")} positioned ~-1 ~ ~ run yukkuri scenario tool_operator move'),
+        (1000, f'yukkuri scenario care_click {sel("lead_pet")} cold'),
+        (1100, 'yukkuri scenario tool_operator leave'),
+    ], forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* in wall', r'\[body\][^\n]* death settled', r'\[lead\][^\n]*hop ended reason=stuck',
+               r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87',
+               r'\[social\][^\n]*human retreat identity=pet [^\n]*player=2d4c7192-2a6d-4da4-9f94-c82721b9de87'],
         expect=[r'\[interaction\][^\n]*action=leash reason=owner',
                 r'\[scenario\][^\n]*action=leash player=[^\n]* identity=PET\b',
                 r'\[scenario\][^\n]*action=unleash player=',
@@ -1533,7 +1578,13 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
                 r'\[lead\][^\n]*beat=stranger_released face=teary_smile line=lead_stranger_off',
                 r'\[lead\][^\n]*beat=stranger_released face=hmph line=lead_stranger_off',
                 r'\[lead\][^\n]*beat=stranger_released face=horrified line=lead_stranger_off',
-                r'\[lead\][^\n]*beat=stranger_release_look face=teary line=lead_stranger_look']))
+                r'\[lead\][^\n]*beat=stranger_release_look face=teary line=lead_stranger_look',
+                # TN-08: the struck brave stray tries to run, is pulled up short, remembers it, then strains instead of running again.
+                r'\[threat\][^\n]*struck stance=FLEE [^\n]*exit=true blocked=null held=false',
+                r'\[threat\][^\n]*flight held back by lead ',
+                r'\[threat\][^\n]*struck stance=PUFF_FIGHT [^\n]*exit=false blocked=lead_held_it held=true',
+                # TN-48: a scolded pet that dreads its owner shrinks in place.
+                r'\[social\][^\n]*scold cower owner=2d4c7192-2a6d-4da4-9f94-c82721b9de87 dread=[^\n]* response=(?:tremble|plead)']))
 
 add('training_walk', 'town', '牵引转弯：停等或走偏', '牵引转弯：停等或走偏',
     '两位居民分别带自制力高的灵梦和自制力低的魔理沙散步。观察转弯时宠物会停下来等主人，还是沿旧方向多走几步再跟上。', '约 1–2 分钟', [

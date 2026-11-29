@@ -62,7 +62,8 @@ public final class YukkuriSocial implements MotorOwner {
     private static final double HUMAN_CONTACT = 1.5, FOOD_HANDOFF = 2.5;
     private static final int CONTACT_APPROACH = 200;
     private static final float ASK_NUTRITION_MIN = 30, ASK_NUTRITION_MAX = 50, FED_NUTRITION = 55;
-    private enum Task { NONE, PLAYER, OWNER_RETURN, TOOL, PEER, TOY, ACCESSORY, ANSWER, STUDY }
+    /** COWER: a scolded pet that dreads its owner shrinks in place instead of walking up to its face (see {@link SocialDisposition#ownerDread}). */
+    private enum Task { NONE, PLAYER, OWNER_RETURN, TOOL, PEER, TOY, ACCESSORY, ANSWER, STUDY, COWER }
     private final YukkuriEntity entity;
     private Task task = Task.NONE;
     private Entity target;
@@ -163,7 +164,7 @@ public final class YukkuriSocial implements MotorOwner {
                 && !SettlementSociety.avoids(entity, peer)).stream().findFirst().orElse(null);
     }
     private YukkuriPersonality personality() { return entity.life().personality(); }
-    public String activity() { return switch(task) { case NONE -> Behaviors.NONE; case PLAYER, TOOL -> Behaviors.PLAYER;
+    public String activity() { return switch(task) { case NONE -> Behaviors.NONE; case PLAYER, TOOL, COWER -> Behaviors.PLAYER;
             case OWNER_RETURN -> Behaviors.SEEK_AFFECTION; case PEER -> Behaviors.PEER;
             case TOY -> Behaviors.TOY; case ACCESSORY -> Behaviors.ACCESSORY; case ANSWER -> Behaviors.PEER; case STUDY -> Behaviors.TEACH; }; }
     public boolean active() { return task != Task.NONE; }
@@ -232,13 +233,27 @@ public final class YukkuriSocial implements MotorOwner {
         }
         if(gentle)entity.dailyLife().comfort(5);
         stop();
+        // A pet that dreads its owner shrinks where it stands; one that does not goes through the ordinary human contact (a sullen retreat).
+        double dread = gentle ? 0 : SocialDisposition.ownerDread(entity, player.getUUID());
+        boolean cowers = dread >= OwnerFear.SHRINK_DREAD;
         if (!entity.isPassenger()) {
-            startHuman(player, false);
-            duration = 60;
-            retreat = !gentle;
+            if (cowers) {
+                task = Task.COWER;
+                target = player;
+                duration = 60;
+            } else {
+                startHuman(player, false);
+                duration = 60;
+                retreat = !gentle;
+            }
         }
         entity.getLookControl().setLookAt(player, 30, 30);
-        entity.mind().felt(gentle ? EmotionEvent.COMFORTED : EmotionEvent.COLD_TREATMENT); entity.showReaction(gentle ? "happy" : "surprise", gentle ? "gentle" : "scolded", FaceTier.Tier.MEDIUM);
+        entity.mind().felt(gentle ? EmotionEvent.COMFORTED : EmotionEvent.COLD_TREATMENT);
+        if (cowers) {
+            boolean plead = dread >= OwnerFear.PLEAD_DREAD;
+            entity.showReaction(plead ? YukkuriAction.BEG : YukkuriAction.TREMBLE, plead ? "cry" : "teary", "scolded", 60, FaceTier.Tier.MEDIUM);
+            GameplayLog.event(entity, "social", "scold cower owner={} dread={} response={}", player.getUUID(), dread, plead ? "plead" : "tremble");
+        } else entity.showReaction(gentle ? "happy" : "surprise", gentle ? "gentle" : "scolded", FaceTier.Tier.MEDIUM);
         quarrelPeer = null;
         entity.pet().contact(player.getUUID(), gentle);
         return true;
@@ -546,6 +561,7 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         entity.getLookControl().setLookAt(target, 25, 25);
+        if (task == Task.COWER) { EcologyMovement.halt(entity); return; }
         if (task == Task.ANSWER) {
             EcologyMovement.halt(entity);
             if (target instanceof YukkuriEntity peer) turnToFace(peer);

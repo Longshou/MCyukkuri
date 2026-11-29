@@ -22,6 +22,8 @@ import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
+import io.github.longshou.mcyukkuri.social.OwnerFear;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -208,6 +210,8 @@ public final class Reactions {
             response = new StruckResponse(y);
         }
         public boolean holdingStance() { return response.active(); }
+        /** A struck flight on a lead that pulled the runner up short: the stance is judged again with no way out (see StruckResponse). */
+        public boolean heldBack() { return response.heldBack(); }
         public boolean fightingBack() { return response.fighting(); }
         public boolean seesThreat() { return seen != null && seen.isAlive(); }
         public YukkuriAction stanceAction() { return response.action(); }
@@ -579,7 +583,7 @@ public final class Reactions {
             if (owner == null && y.pet().owner() != null && y.level() instanceof ServerLevel sl
                     && sl.getEntity(y.pet().owner()) instanceof HumanNpc resident) owner = resident;
             if (owner != null && owner.isAlive() && !owner.isSpectator() && y.distanceToSqr(owner) <= 6.25
-                    && owner.distanceToSqr(threat) > 36) return true;
+                    && owner.distanceToSqr(threat) > 36 && SocialDisposition.ownerDread(y, owner.getUUID()) < OwnerFear.REFUGE_DREAD) return true;
             var home = y.life().homeStand();
             return home != null && y.distanceToSqr(Vec3.atBottomCenterOf(home)) < 2.25
                     && home.distSqr(threat.blockPosition()) > 25;

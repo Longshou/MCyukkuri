@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -241,7 +242,7 @@ public final class Sanction extends Goal {
             if (entity.showReaction("fierce", declareLine, FaceTier.Tier.MEDIUM)) entity.beat("sanction_declare", "fierce", declareLine);
             // The anger starts with the declaration and carries through the acts (a huff about the accused, below being scorned).
             entity.mind().feeling().begin(EmotionCourse.Kind.RAGE, .3f, target.getUUID(), entity.blockPosition());
-            target.groupInteraction().defense().provoke(entity);
+            Provocation.puffAt(entity, target);
             return;
         }
         if (declareTicks > 0) { declareTicks--; entity.getNavigation().stop(); return; }

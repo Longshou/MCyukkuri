@@ -117,8 +117,8 @@ _punishment_click = json.dumps({'text': '[各打一下／再次施罚]', 'color'
                                'clickEvent': {'action': 'run_command', 'value': '/function mcylab:extra/punishment_hit'}},
                               ensure_ascii=False)
 add(_punishment_scene, 'body', '制裁反馈：顶嘴、僵住、哭求', '制裁反馈：顶嘴、僵住、哭求',
-    '向前走上中央石台，点击聊天里的“各打一下／再次施罚”，或走到各格前亲手用锥子。三只同受一击，看初次回嘴、噤声和哭求；后排隔一层玻璃的三只缩脸、僵住或转向亲属，隔两层的对照看不见。',
-    '等约两秒后再点同一按钮，看刚才还顶嘴的个体对同一玩家改为戒备；清场重开才重置关系', [
+    '向前走上中央石台，点击聊天里的“各打一下／再次施罚”，或走到各格前亲手用锥子。三只同受一击，看初次回嘴、噤声和哭求（胆大的越挨越不容易被吓僵，第二下仍回嘴）；后排隔一层玻璃的三只缩脸、僵住或转向亲属，隔两层的对照看不见。',
+    '等约两秒后再点同一按钮，看胆大的个体对同一玩家仍顶嘴、胆小的改为求饶；清场重开才重置关系', [
         box(-3, 0, -2, 3, 0, -2, 'minecraft:glass'),
         block(0, 1, -2, 'minecraft:glass'),
         box(-3, 0, -1, 3, 1, -1, 'minecraft:glass'),
@@ -582,9 +582,9 @@ for _i, (_x, _label, _stats) in enumerate((
            yaw=-90, nutrition=90, energy=95, lead=_i == 0, **_stats),
         yk('marisa', _x + 3, 0, f'puff_source{_i}', label='凶悍的制裁者', yaw=90,
            intelligence=30, friendliness=0, boldness=95, self_control=0, **pair_ready())]
-add('puff_response', 'headwear', '被噗咕：逃、无视、回嘴或反击', '被噗咕：逃、无视、回嘴或反击',
+add('puff_response', 'headwear', '被噗咕：逃、缩一下、回嘴或反击', '被噗咕：逃、缩一下、回嘴或反击',
     '两个围栏各有一只没了头饰的灵梦和一只凶悍的魔理沙，中间隔着树篱。魔理沙认出失饰者后鼓脸宣告制裁。'
-    '左栏的胆小子油体型小，多半转身逃到围栏另一头；右栏成体的友善与胆量每次重开都不同，会无视、鼓脸回嘴或冲上去反击。',
+    '左栏的胆小子油体型小，多半转身逃到围栏另一头；右栏成体的友善与胆量每次重开都不同，会缩一下、鼓脸回嘴或冲上去反击（智力很高又不慌的才只淡淡看一眼）。',
     '约 1–3 分钟；魔理沙没宣告时重开', _puff_pens + _puff_pairs,
     env=DAY, vantage=(-2, 13, 180, 22),
     reads=[(f'读{label}的回应', f'yukkuri status {sel(f"puff_target{i}")} raw') for i, label in enumerate(('子油', '成体'))])

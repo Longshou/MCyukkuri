@@ -9,7 +9,12 @@ class StruckStanceTest {
     private Inputs hit(int bold, int control, int friendly, int attached, int uneasy, int fear, double hp,
                        boolean baby, boolean open, boolean owner, boolean frozen) {
         return new Inputs(new Temperament(50, friendly, bold, attached, control), uneasy, fear, hp, 1, 10,
-                owner ? Identity.PET : Identity.WILD_FAMILY, baby, 0, open, owner, true, frozen);
+                owner ? Identity.PET : Identity.WILD_FAMILY, baby, 0, open, owner, true, frozen, 0, 0);
+    }
+
+    private Inputs ownerHit(int bold, int control, int friendly, int attached, int uneasy, int fear, double tie, double dread) {
+        return new Inputs(new Temperament(50, friendly, bold, attached, control), uneasy, fear, .9, 1, 10,
+                Identity.PET, false, 0, true, true, true, false, tie, dread);
     }
 
     @Test void ordinaryWildFleesAndDefiantBeggarChangesItsMind() {
@@ -39,6 +44,31 @@ class StruckStanceTest {
         assertEquals(PLEAD, decide(hit(25,30,65,50,83,31,.7,false,false,false,false)));
         assertEquals(PLEAD, decide(hit(25,30,65,50,83,62,.6,false,false,false,false)));
         assertEquals(PUFF_FIGHT, decide(hit(80,68,15,50,0,19,.9,false,false,false,false)));
-        assertEquals(FREEZE, decide(hit(80,68,15,50,0,38,.8,false,false,false,false)));
+    }
+
+    /** A bold body stuck behind a lead it has learned of fights through the repeated blows; a timid one stands still, and the fear cap keeps both. */
+    @Test void boldHeldBodyKeepsFightingAndTimidOneStandsStill() {
+        for (int fear : new int[]{19, 38, 57, 76})
+            assertEquals(PUFF_FIGHT, decide(hit(85,70,40,50,20,fear,.9,false,false,false,false)), "bold at fear " + fear);
+        for (int fear : new int[]{19, 38, 57, 76})
+            assertNotEquals(PUFF_FIGHT, decide(hit(15,70,40,50,20,fear,.9,false,false,false,false)), "timid at fear " + fear);
+        assertEquals(FREEZE, decide(hit(15,70,40,50,20,38,.9,false,false,false,false)));
+    }
+
+    /** A bold body with an open way out fights at the first blow and runs once the fear is high; the same body held fights on. */
+    @Test void openWayOutOnlyRunsWhenFrightened() {
+        assertEquals(PUFF_FIGHT, decide(hit(85,70,40,50,20,19,.9,false,true,false,false)));
+        assertEquals(FLEE, decide(hit(85,70,40,50,20,76,.9,false,true,false,false)));
+        assertEquals(PUFF_FIGHT, decide(hit(85,70,40,50,20,76,.9,false,false,false,false)));
+    }
+
+    /** The owner a pet dreads is not run from like a stranger: it pleads or freezes, and only a bold, loose, unafraid pet protests. */
+    @Test void ownerDreadFreezesAndPleadsInsteadOfFleeing() {
+        assertEquals(FLEE, decide(hit(45,50,50,35,25,40,.9,false,true,false,false)));
+        var afraid = ownerHit(45, 50, 50, 35, 25, 50, .3, .8);
+        assertNotEquals(FLEE, decide(afraid));
+        assertNotEquals(PUFF_FIGHT, decide(afraid));
+        assertEquals(PUFF_FIGHT, decide(ownerHit(85, 40, 20, 20, 0, 19, 0, 0)));
+        assertNotEquals(PUFF_FIGHT, decide(ownerHit(85, 40, 20, 80, 0, 19, .9, 0)));
     }
 }

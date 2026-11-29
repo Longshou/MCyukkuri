@@ -10,9 +10,11 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.RamPerson;
+import io.github.longshou.mcyukkuri.motor.geom.LeadPace;
 import io.github.longshou.mcyukkuri.settlement.DenSeal;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;
@@ -27,6 +29,10 @@ final class StruckResponse implements MotorOwner {
     private RamPerson bump;
     private Vec3 mouth;
     private long nextTaunt;
+    /** The danger of a struck flight in progress, its start tick, and until when the body remembers that the lead held it back. */
+    private LivingEntity fleeing;
+    private long fleeStart, tetherUntil;
+    private static final int FLIGHT_TICKS = 110, TETHER_MEMORY = 400;
 
     StruckResponse(YukkuriEntity body) { this.body = body; }
     @Override public String ownerId() { return Behaviors.STRUCK; }
@@ -37,10 +43,44 @@ final class StruckResponse implements MotorOwner {
     boolean fighting() { return active() && stance == StruckStance.PUFF_FIGHT; }
     boolean leadingFrom(LivingEntity danger) { return stance == StruckStance.LEAD_AWAY && actor == danger && active(); }
 
-    private boolean exitOpen(LivingEntity danger) {
-        return Reactions.freeToReact(body) && !body.isLeashed() && !body.grief().protecting()
-                && !body.shellRetraction().available() && (body.status().reactions().threat().airEscape(danger)
-                ? body.predator().hasAirExit() : body.status().reactions().threat().flight().hasExit(danger));
+    /**
+     * Why the body sees no way out of {@code danger}, or null when it sees one. It judges from what it perceives (its footing, the
+     * routes it can plan) and from what it has learned by trying, never from knowing it is tied: a lead is found out by being pulled up
+     * short in a flight ({@link #heldBack}), and remembered for {@link #TETHER_MEMORY} ticks while it is still on.
+     */
+    private String exitBlock(LivingEntity danger) {
+        if (!Reactions.freeToReact(body)) return "not_free";
+        if (tetherHolds()) return "lead_held_it";
+        if (body.grief().protecting()) return "protecting";
+        if (body.shellRetraction().available()) return "shell";
+        return (body.status().reactions().threat().airEscape(danger)
+                ? body.predator().hasAirExit() : body.status().reactions().threat().flight().hasExit(danger)) ? null : "no_route";
+    }
+
+    private boolean exitOpen(LivingEntity danger) { return exitBlock(danger) == null; }
+
+    /** The lead stopped its last flight and is still on: it is not tried again until the memory runs out (the retry is the stance of a body that knows it is held). */
+    private boolean tetherHolds() { return body.isLeashed() && body.level().getGameTime() < tetherUntil; }
+
+    /**
+     * Each tick of a struck flight: a lead pulls the runner up short at vanilla's elastic distance, the one place the body feels it. It
+     * then remembers that this flight failed and judges again with no way out, so the second attempt is a different one (a bold body
+     * strains and fights, a timid one freezes or pleads) and the same flight is not run again until the memory fades or the lead is off.
+     */
+    boolean heldBack() {
+        var danger = fleeing;
+        long now = body.level().getGameTime();
+        var holder = body.getLeashHolder();
+        if (danger == null || holder == null || now - fleeStart > FLIGHT_TICKS || !danger.isAlive()
+                || body.distanceTo(holder) < LeadPace.ELASTIC - .2) return false;
+        tetherUntil = now + TETHER_MEMORY;
+        fleeing = null;
+        body.setPanicTicks(0);
+        SurfaceApproach.halt(body);
+        GameplayLog.event(body, "threat", "flight held back by lead holder={} distance={} fled={} attacker={} remembered_for={}",
+                holder.getUUID(), body.distanceTo(holder), now - fleeStart, danger.getUUID(), TETHER_MEMORY);
+        decide(danger, 0);
+        return true;
     }
 
     StruckStance decide(LivingEntity danger, float loss) {
@@ -64,11 +104,14 @@ final class StruckResponse implements MotorOwner {
         var p = body.life().personality();
         var id = body.status().identity();
         int young = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(6), body.family()::caresFor).size();
+        String blocked = exitBlock(danger);
+        boolean fromOwner = danger.getUUID().equals(body.pet().owner());
         var inputs = new StruckStance.Inputs(p.temperament(),
                 body.mind().unease(), p.fear(danger.getUUID()), body.body().healthRatio(), loss, body.getMaxHealth(),
-                id, body.newbornStage(), young, exitOpen(danger), danger.getUUID().equals(body.pet().owner())
+                id, body.newbornStage(), young, blocked == null, fromOwner
                 && p.trust(danger.getUUID()) >= 0, !body.body().weak() && body.life().energy() >= 15,
-                stance == StruckStance.FREEZE && active());
+                stance == StruckStance.FREEZE && active(),
+                fromOwner ? SocialDisposition.ownerTie(body) : 0, SocialDisposition.ownerDread(body, danger.getUUID()));
         var choice = StruckStance.decide(inputs);
         clear();
         body.setPanicTicks(0);
@@ -89,7 +132,8 @@ final class StruckResponse implements MotorOwner {
             String line = ReactionSpeech.struck(choice, loss > 0, ReactionSpeech.trustsCareFrom(id, inputs.trustedOwner()), bump != null);
             switch (choice) {
                 case FREEZE -> hold(YukkuriAction.BRACE, inputs.baby() ? "cry" : "horrified", line, inputs.freezeTicks());
-                case PUFF_FIGHT -> hold(YukkuriAction.PUFF, "angry", line, 50);
+                // Held by a lead it has learned of, a body that fights strains against it.
+                case PUFF_FIGHT -> hold(tetherHolds() ? YukkuriAction.STRUGGLE : YukkuriAction.PUFF, "angry", line, 50);
                 case PLEAD -> hold(YukkuriAction.BEG, "cry", line, 48);
                 case ENDURE -> hold(YukkuriAction.STAND_GROUND, inputs.baby() ? "cry" : "teary", line, 40);
                 case FLEE, LEAD_AWAY, SEAL -> throw new IllegalStateException("Cannot hold " + choice);
@@ -105,8 +149,8 @@ final class StruckResponse implements MotorOwner {
                 }
             }
         }
-        GameplayLog.event(body, "threat", "struck stance={} attacker={} loss={} exit={} identity={} duration={} dialogue={}",
-                choice, danger.getUUID(), loss, inputs.exitOpen(), id.id(),
+        GameplayLog.event(body, "threat", "struck stance={} attacker={} loss={} exit={} blocked={} held={} identity={} duration={} dialogue={}",
+                choice, danger.getUUID(), loss, inputs.exitOpen(), blocked, tetherHolds(), id.id(),
                 choice == StruckStance.FLEE ? body.newbornStage() ? 96 : 104 : until - start, body.getDialogueKey());
         return choice;
     }
@@ -184,6 +228,8 @@ final class StruckResponse implements MotorOwner {
     private int startFlight(LivingEntity danger) {
         clear();
         int ticks = danger == null ? 90 : body.newbornStage() ? 96 : 104;
+        fleeing = danger;
+        fleeStart = body.level().getGameTime();
         body.setLastHurtByMob(danger);
         body.setPanicTicks(ticks);
         // A struck baby cries through the flight, then can follow kin or settle without the older body's terror course.

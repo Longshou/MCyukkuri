@@ -62,7 +62,7 @@ public final class SocialDisposition {
     }
 
     public static double humanWariness(YukkuriEntity entity, Entity person, Relation relation) {
-        double stranger = humanStranger(entity, relation);
+        double stranger = humanStranger(entity, person, relation);
         var toward = entity.position().subtract(person.position()).multiply(1, 0, 1).normalize();
         // ServerPlayer supplies its accepted packet movement here. Our own approach does not count as a rush.
         double closing = 20 * person.getKnownMovement().dot(toward);
@@ -75,13 +75,29 @@ public final class SocialDisposition {
                 .45 * (1 - ramp(entity.body().healthRatio(), .30, .65))));
     }
 
-    /** The fear of any person a body starts with: a wild body fears more; closeness to this one settles it. Range .12-.85. */
-    public static double humanStranger(YukkuriEntity entity, Relation relation) {
+    /**
+     * The fear of any person a body starts with: a wild body fears more; closeness to this one settles it, and a pet's own owner is no
+     * stranger however little closeness it has yet: its attachment and obedience take most of the floor away (its fear of that owner is
+     * {@link #wariness}, not this). Range .12-.85.
+     */
+    public static double humanStranger(YukkuriEntity entity, Entity person, Relation relation) {
         int boldness = entity.life().personality().boldness();
         double stranger = entity.status().identity().wild()
                 ? .50 + .35 * (1 - ramp(boldness, 40, 90))
                 : .12 + .34 * (1 - ramp(boldness, 35, 65));
-        return stranger * (1 - ramp(relation.closeness(), 0, 8));
+        double known = entity.pet().ownedBy(person.getUUID()) ? 1 - .8 * ownerTie(entity) : 1;
+        return stranger * known * (1 - ramp(relation.closeness(), 0, 8));
+    }
+
+    // ---- a pet's own owner: the shared owner-fear weight of OwnerFear (greeting, give-way, refuge, scold, struck stance all read it) ----
+
+    public static double ownerTie(YukkuriEntity pet) {
+        return OwnerFear.tie(pet.life().personality().attachment(), pet.pet().obedience());
+    }
+
+    /** The pet's dread of {@code person} when that person is its owner; 0 for anyone else. */
+    public static double ownerDread(YukkuriEntity pet, java.util.UUID person) {
+        return !pet.pet().ownedBy(person) ? 0 : OwnerFear.dread(pet.life().personality().fear(person), ownerTie(pet));
     }
 
     /** The awe at which an approaching person makes a body step aside. */
@@ -92,8 +108,9 @@ public final class SocialDisposition {
      * wariness, and, for a pet, its trained obedience to its owner. Range 0-1; see {@link #GIVE_WAY_AWE} for yielding.
      */
     public static double humanAwe(YukkuriEntity entity, Entity person, Relation relation) {
-        double awe = Math.max(humanStranger(entity, relation), wariness(entity, relation));
-        if (entity.pet().ownedBy(person.getUUID())) awe = Math.max(awe, .20 + .60 * ramp(entity.pet().obedience(), 20, 90));
+        double awe = Math.max(humanStranger(entity, person, relation), wariness(entity, relation));
+        if (entity.pet().ownedBy(person.getUUID()))
+            awe = Math.max(Math.max(awe, .20 + .60 * ramp(entity.pet().obedience(), 20, 90)), ownerDread(entity, person.getUUID()));
         return Math.clamp(awe, 0, 1);
     }
 

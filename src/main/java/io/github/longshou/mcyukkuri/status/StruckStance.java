@@ -8,7 +8,8 @@ public enum StruckStance {
     public record Inputs(Temperament temperament,
                          double unease, int fearAfter, double healthRatio, double loss, double maxHealth,
                          Identity identity, boolean baby, int dependantsNearby, boolean exitOpen,
-                         boolean trustedOwner, boolean canFight, boolean wasFrozen) {
+                         boolean trustedOwner, boolean canFight, boolean wasFrozen,
+                         double ownerTie, double ownerDread) {
         private double paralysis() {
             return (1 - temperament.boldness() / 100.) * (.35 + .65 * unease / 100) * (1 - .70 * temperament.selfControl() / 100);
         }
@@ -33,19 +34,22 @@ public enum StruckStance {
         boolean soft = i.trustedOwner && i.loss <= 1.5;
         double dep = Math.min(1, i.dependantsNearby * .5);
 
+        // The owner the pet dreads is not a stranger to run from: a dread of it freezes and pleads, a bond to it keeps the pet from rounding on it.
+        double dread = i.ownerDread;
         double flee = i.exitOpen ? (.54 * instinct + .20 * (1 - b) + .16 * intel + .18 * wary + .14 * weak)
-                * (1 - .52 * paralysis) * (soft ? .40 : 1) + (i.wasFrozen ? .35 : 0) : 0;
-        double freeze = i.wasFrozen ? 0 : i.exitOpen ? (i.baby ? 1.18 : .95) * paralysis * (1 - .30 * intel)
-                : (.28 + .44 * (1 - b) + .28 * sc + .18 * un) * (1 - .55 * weak);
-        // An actual first human blow gives even a bold adult 19 fear. Repeated blows erode its nerve.
-        double cowed = Math.clamp((i.fearAfter - 19.) / 16, 0, 1);
+                * (1 - .52 * paralysis) * (soft ? .40 : 1) * (1 - .60 * dread) + (i.wasFrozen ? .35 : 0) : 0;
+        // Cornered, a bold body does not freeze: it fights (below), so only the timid and the composed stand still.
+        double freeze = i.wasFrozen ? 0 : i.exitOpen ? (i.baby ? 1.18 : .95) * paralysis * (1 - .30 * intel) * (1 + .60 * dread)
+                : (.28 + .44 * (1 - b) + .28 * sc + .18 * un) * (1 - .55 * weak) * (1 - .45 * b) * (1 + .60 * dread);
+        // An actual first human blow gives even a bold adult 19 fear. Repeated blows erode its nerve, the less the bolder it is.
+        double cowed = Math.clamp((i.fearAfter - 19.) / 16, 0, 1) * (1 - .75 * b);
         double drive = Math.clamp((t.boldness() + 25 * dep - 45.) / 27, 0, 1);
         double fight = i.canFight && !i.baby && i.healthRatio > .45
                 ? Math.max(0, .54 * b + .26 * gesu + .30 * dep + .14 * (1 - un) - .22 * tame * (1 - dep))
-                * (1 - .65 * cowed) * (.55 + .45 * i.healthRatio) * drive : 0;
+                * (1 - .65 * cowed) * (.55 + .45 * i.healthRatio) * drive * (1 - .75 * i.ownerTie) * (1 - .80 * dread) : 0;
         double plead = !i.baby && gesu < .30 && (tame > 0 || !i.exitOpen || fr >= .65)
                 ? Math.max(tame, .60 * fr + .40 * att) * (.42 * un + .48 * weak + .28 * (1 - sc) + (soft ? .32 : 0))
-                * (!i.exitOpen ? 1.85 : soft ? 1.05 : .45) : 0;
+                * (!i.exitOpen ? 1.85 : soft ? 1.05 : .45) + .55 * dread : 0;
         double endure = i.baby ? 0 : Math.max(0, .28 + .54 * sc - .30 * un - .28 * weak)
                 * (!i.exitOpen ? .82 : soft ? .95 : .30);
 

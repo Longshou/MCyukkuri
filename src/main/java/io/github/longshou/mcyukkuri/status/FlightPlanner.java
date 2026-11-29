@@ -7,6 +7,8 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
+import io.github.longshou.mcyukkuri.social.OwnerFear;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -133,6 +135,7 @@ public final class FlightPlanner {
         var owner = body.pet().owner();
         return owner != null && ((ServerLevel) body.level()).getEntity(owner) instanceof LivingEntity keeper
                 && keeper.isAlive() && !keeper.isSpectator() && keeper.distanceToSqr(body) <= 256 && keeper.distanceToSqr(danger) > 36
+                && SocialDisposition.ownerDread(body, owner) < OwnerFear.REFUGE_DREAD
                 ? keeper : null;
     }
 

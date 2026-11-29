@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.motor.geom.RamContact;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -124,8 +125,12 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         return contact.closeness() < BondLevels.TRUST_FAMILIAR || contact.fear() >= BondLevels.AFFECTION_FEAR_LIMIT;
     }
 
-    /** Actual harm or a lift attempt counts even when the resident knows this player. */
+    /**
+     * Actual harm or a lift attempt counts even when the resident knows this player, but never from its own owner: a pet shrinks, trembles or
+     * pleads at its keeper (the struck stance and the care refusals, by its owner-fear weight) and does not guard its home against it.
+     */
     public void offended(Player player) {
+        if (body.pet().ownedBy(player.getUUID())) return;
         var at = home();
         if (at == null || !nearHome(at, body) || !visit(at, player)) return;
         offence = new Offence(at.site, player);
@@ -304,8 +309,10 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     }
 
     private void puff() {
-        if (body.showReaction(YukkuriAction.PUFF, "cheek_puff", "", PUFF, FaceTier.Tier.ofTicks(PUFF)))
+        if (body.showReaction(YukkuriAction.PUFF, "cheek_puff", "", PUFF, FaceTier.Tier.ofTicks(PUFF))) {
             GameplayLog.event(body, "home-claim", "territory puff target={} site={}", intruder.getUUID(), home.site);
+            Provocation.puffAt(body, intruder);
+        }
     }
 
     private static double resolve(YukkuriEntity actor, SocialDisposition.Contact contact, double ratio) {

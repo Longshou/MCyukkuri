@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.shop.ShopKind;
 import io.github.longshou.mcyukkuri.shop.ShopTrade;
 import io.github.longshou.mcyukkuri.social.Contest;
+import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -1932,13 +1933,18 @@ public final class YukkuriLife {
                     FamilyData.get(level()).socialKin(other.getUUID(), entity.getUUID()), supply == SupplyGuard.WATER ? occupant.dryness : occupant.nutrition);
             if (!guards && supply == SupplyGuard.BOWL) continue;
             if (++queueTicks == 1 && guards) {
+                String answered = "none";
                 if (!occupant.warnedAtDish) {
                     SurfaceApproach.face(other, SurfaceApproach.yaw(other.position(), entity.position()));
                     other.getLookControl().setLookAt(entity, 30, 30);
                     occupant.warnedAtDish = other.showReaction(YukkuriAction.PUFF, "angry", "mine", 60, FaceTier.Tier.SHORT);
+                    // The warning is a directed puff: the approacher answers it by its own stats (it may back off, puff back or run).
+                    if (occupant.warnedAtDish) answered = Provocation.puffAt(other, entity);
                 }
+                if (answered.equals("flee") || answered.equals("puff_back") || answered.equals("attack")) { stopGoal(); return true; }
                 var waiting = personality.temperament();
-                entity.showReaction(waiting.is(Gate.WARY) ? "teary" : waiting.is(Gate.BOLDISH) ? "cheek_puff" : "neutral", "wait_turn", FaceTier.Tier.ofTicks(queueBudget));
+                if (answered.equals("none") || answered.equals("danger_first"))
+                    entity.showReaction(waiting.is(Gate.WARY) ? "teary" : waiting.is(Gate.BOLDISH) ? "cheek_puff" : "neutral", "wait_turn", FaceTier.Tier.ofTicks(queueBudget));
                 GameplayLog.event(other, "meal", "supply guarded supply={} kind={} guard={} approacher={} reason={}", targetBlock,
                         supply == SupplyGuard.WATER ? "water" : "bowl", other.getUUID(), entity.getUUID(), traits.is(Gate.HARSH) ? "harsh" : "need");
             }

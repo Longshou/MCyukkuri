@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.headwear;
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
@@ -178,7 +179,7 @@ public final class Contempt {
         if (regard > SCORN_FLOOR) relations.relate(target.getUUID(), observer.getUUID(), Math.max(SCORN, SCORN_FLOOR - regard));
         boolean sameTick = target.headwear().scornedThisTick();
         int scornedRounds = target.headwear().recordScorned();
-        if (!SettlementSociety.sparesHatlessBlame(observer, target)) target.groupInteraction().defense().provoke(observer);
+        if (!SettlementSociety.sparesHatlessBlame(observer, target)) Provocation.puffAt(observer, target);
         sufferScorn(target, observer, scornedRounds, rounds >= 2, sameTick, SCORNED, "scorned");
         String eventLog = taunt.event().isEmpty() ? "none" : taunt.event();
         GameplayLog.event(observer, "contempt",

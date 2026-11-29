@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -44,13 +45,16 @@ public final class PeerDefense extends Goal {
         return "defense=" + (attacker == null ? "none" : attacker.getUUID()) + " decision=" + decision + " score=" + Math.round(score);
     }
 
-    /** A directed, visible threat, never a display callback or an ambient voice. Returns the answer it gave, or "none". */
-    public String provoke(YukkuriEntity source) {
+    /**
+     * The answer to a directed puff that this body perceived ({@link Provocation#puffAt}, which owns the sight/hearing judgement).
+     * Every answer is visible except mid-emergency, where the emergency is the answer (see {@link PuffAnswer}). Returns the answer it
+     * gave, or "none" when the body cannot answer at all (asleep, in a procedure, riding, or a puff within its last 100 ticks).
+     */
+    String receive(YukkuriEntity source) {
         long now = entity.level().getGameTime();
         if (source == null || source == entity || !source.isAlive() || source.level() != entity.level()
                 || now < nextPuffResponse || !entity.isAlive() || entity.inert() || entity.life().isSleeping()
-                || entity.operations().active() || entity.isCommandPlaying() || entity.isPassenger()
-                || entity.distanceToSqr(source) > 36 || !entity.hasLineOfSight(source)) return "none";
+                || entity.operations().active() || entity.isCommandPlaying() || entity.isPassenger()) return "none";
         nextPuffResponse = now + 100;
         var p = entity.life().personality();
         var bond = p.relation(source.getUUID());
@@ -61,23 +65,37 @@ public final class PeerDefense extends Goal {
         int importance = importance();
         double confidence = SocialDisposition.confidence(esteem) * (1 - wariness);
         double combat = combatScore(source, bond.fear());
-        String result;
-        if (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || importance >= 100) result = "ignore_danger_first";
-        else if (entity.body().healthRatio() <= FLEE_HEALTH || wariness >= .62 || confidence + .55 * size < -.20) result = "flee";
-        else if (importance >= 70 || p.friendliness() + Math.max(0, bond.closeness()) >= 70) result = "ignore";
-        else if (insistence >= .52 && combat >= 50 && refusal() == null) result = "attack";
-        else result = "puff_back";
-        GameplayLog.event(entity, "social", "puff response={} source={} sizeRatio={} friendliness={} boldness={} importance={} esteem={} wariness={} closeness={} insistence={} combat={}",
-                result, source.getUUID(), entity.getBbWidth()/Math.max(.01,source.getBbWidth()), p.friendliness(), p.boldness(), importance,
+        var answer = PuffAnswer.decide(new PuffAnswer.Inputs(
+                entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || importance >= 100, importance,
+                entity.body().healthRatio() <= FLEE_HEALTH, wariness, confidence, size, p.intelligence(), p.boldness(), entity.newbornStage(),
+                insistence >= .52 && combat >= 50 && refusal() == null));
+        String result = answer.id();
+        GameplayLog.event(entity, "social", "puff response={} source={} sizeRatio={} intelligence={} calm={} friendliness={} boldness={} importance={} esteem={} wariness={} closeness={} insistence={} combat={}",
+                result, source.getUUID(), entity.getBbWidth()/Math.max(.01,source.getBbWidth()), p.intelligence(),
+                PuffAnswer.calm(p.intelligence(), wariness), p.friendliness(), p.boldness(), importance,
                 esteem, wariness, bond.closeness(), insistence, combat);
-        if (result.startsWith("ignore")) return result;
-        if (result.equals("flee")) { stop(); entity.cannibalism().stop(); entity.life().interrupt(); entity.fleeFrom(source); return "flee"; }
+        switch (answer) {
+            case DANGER_FIRST -> { return result; }
+            case BUSY, CALM -> {
+                // A glance at the puffer: the plan goes on, but the puff was seen.
+                entity.getLookControl().setLookAt(source, 30, 30);
+                entity.forceReaction(answer == PuffAnswer.Answer.CALM ? "neutral" : "surprise", "", FaceTier.Tier.SHORT);
+                return result;
+            }
+            case CRY, FLINCH -> {
+                entity.getLookControl().setLookAt(source, 30, 30);
+                entity.forceReaction(YukkuriAction.STARTLE, answer == PuffAnswer.Answer.CRY ? "cry" : "surprise", "afraid", FaceTier.Tier.SHORT);
+                return result;
+            }
+            case FLEE -> { stop(); entity.cannibalism().stop(); entity.life().interrupt(); entity.fleeFrom(source); return result; }
+            case ATTACK, PUFF_BACK -> { }
+        }
         // Preserve the same combat and interruption machinery used after a real peer attack.
         decision = result;
         score = combat;
         attacker = source;
         puffBack = result.equals("puff_back");
-        until = now + (puffBack ? 40 : 240);
+        until = now + (puffBack ? YukkuriAction.PUFF.durationTicks() : 240);
         strikeWait = 12;
         entity.groupInteraction().stop(); entity.sanction().stop(); entity.cannibalism().stop();
         entity.social().stop(); entity.dailyLife().stop(); entity.playLife().stop(); entity.life().interrupt();
@@ -178,8 +196,8 @@ public final class PeerDefense extends Goal {
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void start() {
         if (puffBack && attacker != null) {
-            entity.showReaction("cheek_puff", "puff", FaceTier.Tier.SHORT);
-            attacker.groupInteraction().defense().provoke(entity);
+            entity.showReaction(YukkuriAction.PUFF, "cheek_puff", "puff", YukkuriAction.PUFF.durationTicks(), FaceTier.Tier.SHORT);
+            Provocation.puffAt(entity, attacker);
         }
     }
     @Override public void tick() {

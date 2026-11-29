@@ -539,7 +539,7 @@ public final class KeepsakeLife implements MotorOwner {
         var thief = snatchThief;
         snatchThief = null;
         if (thief == null || !thief.isAlive()) return;
-        String decision = entity.groupInteraction().defense().provoke(thief);
+        String decision = Provocation.puffAt(thief, entity);
         if (decision.equals("none")) return;
         String face = robbedFace;
         String line = "none";
@@ -557,7 +557,11 @@ public final class KeepsakeLife implements MotorOwner {
             String spokenEvent = line;
             entity.showWithDeferredLine(YukkuriAction.PUFF, YukkuriAction.PUFF.durationTicks(), face, spokenEvent, FaceTier.Tier.LONG, 2,
                     res -> GameplayLog.event(entity, "keepsake", "answer speech decision=puff_back event={} spoken={}", spokenEvent, res.spoken()));
-        }
+        } else if (decision.equals("flinch") || decision.equals("cry")) {
+            // PeerDefense.receive already showed the startle (a cry face for a young body) and spoke its "afraid".
+            face = decision.equals("cry") ? "cry" : "surprise";
+            line = "afraid";
+        } else if (decision.equals("calm") || decision.equals("busy")) face = decision.equals("calm") ? "neutral" : "surprise";
         pendingBeat = new Beat("answer", face, line, "peer", "decision=" + decision);
     }
 

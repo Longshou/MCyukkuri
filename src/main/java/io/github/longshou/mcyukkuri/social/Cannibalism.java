@@ -393,7 +393,7 @@ public final class Cannibalism extends Goal {
             if (entity.distanceToSqr(body) > 2.25) EcologyMovement.approach(entity, body, 1);
             else EcologyMovement.halt(entity);
             if (elapsed % 80 == 1 && entity.distanceToSqr(prey) <= 36 && entity.hasLineOfSight(prey))
-                prey.groupInteraction().defense().provoke(entity);
+                Provocation.puffAt(entity, prey);
             return;
         }
         if (!intruding) { EcologyMovement.halt(entity); lastReason = "guard_driven_out"; return; }

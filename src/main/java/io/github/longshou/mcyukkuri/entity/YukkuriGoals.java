@@ -276,6 +276,7 @@ final class YukkuriGoals {
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() {
             if (owner.panicTicksValue() > 100) { owner.directNavigation().stop(); return; }
+            if (owner.status().reactions().threat().heldBack()) return;
             // A skilled resident that has reached its den can seal while fleeing, whatever drove it home.
             if (owner.status().reactions().threat().seal().drive(owner.getLastHurtByMob())) return;
             var threat = owner.getLastHurtByMob();

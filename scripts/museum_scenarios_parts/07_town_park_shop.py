@@ -419,7 +419,7 @@ _doll_snatch = 'doll_snatch'
 add(_doll_snatch, 'park', '蛮横的魔理沙抢走小灵梦的布偶', '蛮横的魔理沙抢走小灵梦的布偶',
     '公园凉亭南侧草坪上并排两组，相距 10 格：每组是一只蛮横的成体魔理沙（友好 0、自制力 50）和一个矮一大截的孩子灵梦，'
     '灵梦身旁地上放着它的布偶。左边灵梦胆大，右边灵梦胆小。看魔理沙扬脸叫嚣「mine」后贴上去，二十次接触后把布偶叼进自己嘴里：'
-    '胆大的灵梦冒火回 puff，魔理沙也回一记 puff、就地撂下布偶；胆小的灵梦哭丧着脸逃开，魔理沙叼着布偶走回五格外的窝，'
+    '胆大的灵梦冒火回 puff，被噗的魔理沙（胆大、智力不高，不会无视）当场也回一记 puff、就地撂下布偶；胆小的灵梦哭丧着脸逃开，魔理沙叼着布偶走回五格外的窝，'
     '在窝沿外放下。撂下的布偶，魔理沙得空后会再捡回窝去。两组反应不同只看各自的胆量与本事，重开可再看一遍。',
     '约 25 秒', [
         # Clear the working lawn and the flower bed between it and the view (blocking foliage would hide a child's doll and feet).
@@ -431,13 +431,13 @@ add(_doll_snatch, 'park', '蛮横的魔理沙抢走小灵梦的布偶', '蛮横�
         doll('mcyukkuri:reimu_doll', 7.65, 8.65, 'snatch_doll_a'),
         doll('mcyukkuri:reimu_doll', 17.65, 8.65, 'snatch_doll_b'),
         yk('marisa', 7.45, 9, 'snatch_thief_a', uuid=uid(_doll_snatch, 'snatch_thief_a'),
-           boldness=75, friendliness=0, self_control=50, attachment=70, yaw=-90, lead=True,
+           boldness=75, friendliness=0, self_control=50, attachment=70, intelligence=30, yaw=-90, lead=True,
            label='蛮横的魔理沙', also=('snatch_a',), extra=_SNATCH_CALM),
         yk('reimu', 8, 9, 'snatch_victim_a', uuid=uid(_doll_snatch, 'snatch_victim_a'),
            stage='child', boldness=68, friendliness=60, self_control=70, yaw=90,
            label='胆大的灵梦', also=('snatch_a',), extra=_SNATCH_CALM + _SNATCH_CLEAN),
         yk('marisa', 17.45, 9, 'snatch_thief_b', uuid=uid(_doll_snatch, 'snatch_thief_b'),
-           boldness=75, friendliness=0, self_control=50, attachment=70, yaw=-90,
+           boldness=75, friendliness=0, self_control=50, attachment=70, intelligence=30, yaw=-90,
            label='蛮横的魔理沙', also=('snatch_b',), extra=_SNATCH_CALM),
         yk('reimu', 18, 9, 'snatch_victim_b', uuid=uid(_doll_snatch, 'snatch_victim_b'),
            stage='child', boldness=20, friendliness=70, self_control=70, yaw=90,

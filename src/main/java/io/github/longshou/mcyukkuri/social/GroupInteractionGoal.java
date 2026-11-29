@@ -290,7 +290,7 @@ public final class GroupInteractionGoal extends Goal {
             return;
         }
         if(current.kind==Kind.PROTECT) {
-            stop();peer.groupInteraction().defense().provoke(entity);entity.showReaction("neutral","known_peer",FaceTier.Tier.MEDIUM);
+            stop();Provocation.puffAt(entity, peer);entity.showReaction("neutral","known_peer",FaceTier.Tier.MEDIUM);
             GameplayLog.event(entity, "social", "protection puff directed attacker={} protected={}",
                     peer.getUUID(), current.protectedPeer == null ? null : current.protectedPeer.getUUID());
             return;

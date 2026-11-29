@@ -675,6 +675,8 @@ _smoke(_doll_snatch, 6400, [
     rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*beat=answer shown=cheek_puff declared=cheek_puff line=doll_snatch_defy where=peer ',
     rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*answer speech decision=puff_back event=doll_snatch_defy spoken=true\b',
     rf'\[body\][^\n]*uuid={_snatch_thief_a} [^\n]*mouth drop item=mcyukkuri:reimu_doll count=1 purpose=KEEPSAKE ',
+    # PK-20: the puffed thief answers by its own stats at once (never ignored), and the answer shows as a puff clip, not only a face.
+    rf'\[social\][^\n]*uuid={_snatch_thief_a} [^\n]*puff response=(?:puff_back|attack|flinch|flee) source={_snatch_victim_a} ',
     rf'\[social\][^\n]*uuid={_snatch_victim_b} [^\n]*aftermath what=doll taker={_snatch_thief_b} face=teary ',
     rf'\[keepsake\][^\n]*uuid={_snatch_victim_b} [^\n]*beat=robbed shown=teary declared=teary line=doll_stolen where=ground ',
     rf'\[keepsake\][^\n]*uuid={_snatch_victim_b} [^\n]*beat=answer shown=surprise declared=surprise line=doll_snatch_flee where=peer dolls=2 decision=flee',
@@ -969,8 +971,8 @@ for _sid, _outcome, _beg_checks in (
 _smoke('badge', 1200, [r'\[badge\] marisa [^\n]*badge sight [^\n]*grade=4\b',
                      r'\[wild-event\][^\n]*event=ended [^\n]*card=envy [^\n]*detail=envy_\w+'],
     readout=[f'yukkuri status {sel(kind)} raw' for kind in ('pet', 'wild')])
-_smoke('puff_response', 650, [r'\[social\][^\n]*puff response=(?:flee|ignore|puff_back|attack) [^\n]*esteem=[^\n]*wariness=[^\n]*insistence=[^\n]*combat='],
-    readout=[f'yukkuri status {sel(f"puff_target{i}")} raw' for i in range(2)])
+_smoke('puff_response', 650, [r'\[social\][^\n]*puff response=(?:flee|cry|flinch|calm|puff_back|attack) [^\n]*intelligence=[^\n]*calm=[^\n]*esteem=[^\n]*wariness=[^\n]*insistence=[^\n]*combat='],
+    forbid=[r'puff response=ignore'], readout=[f'yukkuri status {sel(f"puff_target{i}")} raw' for i in range(2)])
 def _lead_turns(window):
     """At a turn, willingness favors the patient pet. A miss either steps aside onto ground the log names or rejoins at once.
     Whether a step aside reaches
@@ -1862,8 +1864,9 @@ def _verify_punishment(window):
             return f'{victim} must remember exactly two accepted blows from the same player: {hits}'
         if hits[0][0] != first:
             return f'{victim} must begin with {first}: {hits}'
-        if victim == 'a3_defy' and hits[1][0] == 'DEFIANT':
-            return f'{victim} must start defiant and become cautious: {hits}'
+        # TN-08: the nerve a body keeps scales with its boldness, so a bold one is not frozen by the second blow.
+        if victim == 'a3_defy' and hits[1][0] != 'DEFIANT':
+            return f'{victim} must stay defiant through the second blow: {hits}'
     for observer, victim, choice in (('a3_shrink', 'a3_plead', 'SHRINK'), ('a3_still', 'a3_freeze', 'FREEZE'),
                                      ('a3_kin', 'a3_defy', '(?:TURN_TO_KIN|PROTECT)')):
         pattern = _punishment_witness.format(uuid=_uuid_text(_punishment_scene, observer),
