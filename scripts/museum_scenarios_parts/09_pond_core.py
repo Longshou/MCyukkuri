@@ -161,8 +161,8 @@ def _carried_boarding(window, owner):
 def _overload_hull(window, scene, parent, exceptional, places=None):
     """What both overload scenes share: the family's hat was placed, every young took its real seat, and each logged capsize
     roll agrees with the logged load. Returns (failure, owner, boats, overloaded_growth). `places` names the seat each young's
-    real state produces; by default all three are still crawling, so the largest takes the head and the rest fill the brim
-    (user 2026-11-05)."""
+    real state produces. The head is offered only to a baby-stage young (a landed newborn hops, so a juvenile never takes it:
+    PlacedHatEntity.places); by default all three are juveniles that hop, so the two bigger ones fill the brim."""
     owner = _uuid_text(scene, parent)
     hulls = re.findall(r'\[hat\][^\n]* placed owner=' + owner + r' hat=(\S+)', window)
     if not hulls:
@@ -170,7 +170,7 @@ def _overload_hull(window, scene, parent, exceptional, places=None):
     boat = re.escape(hulls[0])
     boats = '(?:' + '|'.join(map(re.escape, dict.fromkeys(hulls))) + ')'
     if places is None:
-        places = ((1, 'CABIN'), (2, 'BRIM'), (3, 'HEAD')) if exceptional else ((2, 'BRIM'), (3, 'HEAD'))
+        places = ((1, 'CABIN'), (2, 'BRIM'), (3, 'BRIM')) if exceptional else ((2, 'BRIM'), (3, 'BRIM'))
     for child, place in places:
         if not re.search(r'\[hat\][^\n]*uuid=' + _uuid_text(scene, parent + str(child))
                          + r'[^\n]* scenario place hat=' + boat + r' place=' + place + r'\b', window):
@@ -489,12 +489,16 @@ def _escape_needs_place(window):
 # Nourishment (ticks) at which young 2 and the head young stand at their start sizes 0.20 and 0.355 on the size curve (family.json
 # growth, maturity 336000: 0.25 -> 0.20, then linear to 0.80 at 1.0), so the world's own growth has nothing to add at the start.
 _YOUNG2_NOURISHMENT, _HEAD_NOURISHMENT = 84000, 149100
+# Age (ticks) of the young 2 that rides on the head: a baby (GrowthTiming.BABY_END 72000, size cap 0.20, which it stands at), well
+# inside the stage for the whole scene window. The default 76000 is a juvenile that hops onto the brim.
+_BABY_AGE = 60000
 # Growth steps for an overload: the head young to 0.50, young 2 to 0.29, then the head young on in 5000-tick steps (each a roll
 # for the hull's load, 10 ticks apart). Nourishment (child index, ticks).
 _OVERLOAD_STEPS = ((3, 210000), (2, 120000), (3, 215000), (3, 220000), (3, 225000), (3, 230000), (3, 235000))
 # Reliable juvenile growth steps for overload severance: child 3 to 0.500..0.524 (load ratio 2.09..2.65, chance 0.52..0.62
 # per step, >99.98% across 10 rolls, while staying <= 0.524 so ParentCarry never refuses too_big even when tired); child 2
-# stays at 0.286 (0.37 of capacity on its own after child 3 is cut).
+# stays at its start size (a juvenile 0.286, 0.37 of capacity on its own after child 3 is cut; the severance scenes' baby stays at
+# its 0.20 size cap).
 _CROWD_OVERLOAD_STEPS = ((3, 210000), (2, 120000), (3, 211250), (3, 212500), (3, 213750), (3, 215000),
                          (3, 216250), (3, 217500), (3, 218750), (3, 220000))
 # One step into the warning only: the head young to 0.375 (load 0.96 of capacity).
@@ -512,15 +516,16 @@ def _overload_growth(parent, steps, first=_GROWTH_START):
 
 
 def _overload_family(scene, parent, dz, cabin, label, out=6, stick=True, child3_traits=None, child2_traits=None,
-                     head_childhood=CHILDHOOD_CRAWLING_READY, **traits):
+                     head_childhood=CHILDHOOD_CRAWLING_READY, young2_age=76000, **traits):
     """Young start at sizes 0.16 (cabin, only with `cabin`), 0.20 and 0.355: just under the load warning for the ordinary parent
-    (head 0.355 + brim 0.20: 0.83 of capacity; at 0.18 young 2 takes the cabin instead), so her own load rule seats them. The
+    (0.355 + 0.20: 0.83 of capacity; at 0.18 young 2 takes the cabin instead), so her own load rule seats them. The
     growth is then staged by `_overload_growth` (`_OVERLOAD_STEPS`: a load over twice the hull's capacity with no warning in
     between; young 2 stays under that capacity on its own, so the parent that lost its largest stops overloading while the
     exceptional one keeps all three and overloading; `_WARNING_STEPS`: only the head young grows, the hull sits in its warning
     (0.96) and never overloads). The hat is empty: these scenes show the load, not the larder (`hat_larder`). `traits` pin the
     parent's personality; `child2_traits`/`child3_traits` optionally pin the younger/largest child's personality; `head_childhood` is the real learned
-    state of the head young (the severance scenes send out one that has already learnt to crawl, so it walks out and lives on)."""
+    state of the largest young (the severance scenes send out one that has already learnt to crawl, so it walks out and lives on);
+    `young2_age` its sibling's age, whose stage decides the seat (the head is for a baby, see `_BABY_AGE`)."""
     return [yk('marisa', bank_dx(dz), dz, parent, aquatic=True, yaw=-90, lead=True,
                uuid=uid(scene, parent), label=label, **traits, **pair_ready()),
             *[yk('marisa', bank_dx(dz + offset) - 1, dz + offset, parent + str(i), aquatic=True,
@@ -529,7 +534,7 @@ def _overload_family(scene, parent, dz, cabin, label, out=6, stick=True, child3_
                  uuid=uid(scene, parent + str(i)), also=(parent + '_crew',),
                  kin=f'Mother:{uuid_nbt(uid(scene, parent))}', label=f'孩子{i}',
                  **(child2_traits if i == 2 and child2_traits else child3_traits if i == 3 and child3_traits else {}), **pair_ready())
-              for i, offset, size, nourishment, age in ((1, -1, .16, 22909, 36000), (2, 0, .20, _YOUNG2_NOURISHMENT, 76000),
+              for i, offset, size, nourishment, age in ((1, -1, .16, 22909, 36000), (2, 0, .20, _YOUNG2_NOURISHMENT, young2_age),
                                                        (3, 1, .355, _HEAD_NOURISHMENT, 72000)) if cabin or i != 1],
             afloat_now(parent, water_at(dz, out), True, sel_all(parent + '_crew'), stick=stick)]
 
@@ -1012,9 +1017,9 @@ _SEVER_EXPECT = [r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=2\b[^\n]*f
                  r'\[hat\][^\n]* scenario place [^\n]*place=BRIM\b',
                  r'\[hat\][^\n]* capsized cause=too_heavy\b[^\n]*thrown=[1-9]\b',
                  r'\[water\][^\n]* phase=(?:STRUGGLE|EXHAUSTED) -> RECOVER\b']
-# The head seat is the overflow for a young that cannot hop onto the brim by itself, and one that can hop always takes the brim
-# (PlacedHatEntity.places). The driven-out young here has already learnt to crawl, so it hops and sits on the brim; the smaller
-# young that has not learnt yet rides on the mother's head.
+# The head seat is offered only to a baby-stage young; a juvenile always takes the brim, since a landed newborn hops
+# (PlacedHatEntity.places). The driven-out young is a juvenile and sits on the brim; the smaller young is still a baby
+# (age below GrowthTiming.BABY_END, at the baby size cap 0.20) and rides on the mother's head.
 _SEVER_SEATS = ((2, 'HEAD'), (3, 'BRIM'))
 
 
@@ -1065,7 +1070,7 @@ def _severance_scene(sid, title, watch, parent, label, parent_traits, child3_tra
     # The driven-out young is the one that has already learnt to crawl: it walks out at its own gait and can live as a stray at
     # once (a newborn that never practised crawling stays where it is put, and the severance shows nothing).
     actors = [*_overload_family(sid, parent, 0, False, label, out=out, stick=True, child3_traits=child3_traits,
-                                child2_traits=child2_traits, head_childhood=CHILDHOOD_HOPPING, **parent_traits)]
+                                child2_traits=child2_traits, head_childhood=CHILDHOOD_HOPPING, young2_age=_BABY_AGE, **parent_traits)]
     far_actor = None
     if far_sibling:
         far_actor = 'normal_far'
@@ -1137,7 +1142,7 @@ pond('hat_load_warning', '载重警戒，亲油靠岸卸人', '载重警戒，�
             ('读载重帽', 'data get entity @e[tag=seat_reload,limit=1]')],
      smoke=dict(ticks=6000, reload=(60, '@e[tag=seat_reload,limit=1]'),
                 expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=3\b[^\n]*food=0\b',
-                        r'\[hat\][^\n]* scenario place [^\n]*place=CABIN\b[\s\S]*\[hat\][^\n]* scenario place [^\n]*place=HEAD\b[\s\S]*\[hat\][^\n]* scenario place [^\n]*place=BRIM\b',
+                        r'\[hat\][^\n]* scenario place [^\n]*place=CABIN\b[\s\S]*\[hat\][^\n]* scenario place [^\n]*place=BRIM\b',
                         r'\[hat\][^\n]* load warning ratio=[\s\S]*\[hat\][^\n]* capsized cause=too_heavy\b[^\n]*thrown=[1-9]\b',
                         r'\[water\][^\n]* phase=(?:STRUGGLE|EXHAUSTED) -> RECOVER\b'],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b',
