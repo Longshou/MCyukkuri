@@ -37,6 +37,13 @@ final class LifeAccessory {
         return token;
     }
 
+    /** A hat she lost lies as the hull {@code hat} and she knows it: it is her set-down hat again; returns its token, or null. */
+    UUID redeployAccessory(UUID hat) {
+        var token = custody.redeploy(hat);
+        if (token != null) clearConfiscation();
+        return token;
+    }
+
     UUID takeAccessory(UUID player) {
         return takeAccessory(player,ModRandom.identity(o.entity().getRandom()));
     }

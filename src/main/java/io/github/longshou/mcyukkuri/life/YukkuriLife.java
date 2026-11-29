@@ -1079,6 +1079,7 @@ public final class YukkuriLife {
     }
     /** The worn hat leaves the head as the placed hat {@code hat}; returns the custody token it carries. */
     public UUID stowAccessory(UUID hat){ return accessory.stowAccessory(hat); }
+    public UUID redeployAccessory(UUID hat){ return accessory.redeployAccessory(hat); }
     public UUID takeAccessory(UUID player){ return accessory.takeAccessory(player); }
     public UUID takeAccessory(UUID player,UUID token){ return accessory.takeAccessory(player, token); }
     public boolean returnAccessory(UUID owner, UUID token, UUID player){ return accessory.returnAccessory(owner, token, player); }

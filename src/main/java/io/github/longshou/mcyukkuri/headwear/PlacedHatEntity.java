@@ -706,7 +706,7 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
             return;
         }
         if (owner != null && ownsPhysicalHat(owner)) owner.life().removeAccessory(cause);
-        else if (owner == null) YukkuriWorldData.get((ServerLevel)level()).accessoryTransferred(ownerYukkuri(), accessoryToken, drop.getUUID());
+        else if (owner == null && ownerYukkuri() != null) YukkuriWorldData.get((ServerLevel)level()).accessoryTransferred(ownerYukkuri(), accessoryToken, drop.getUUID());
         accessory = ItemStack.EMPTY;
         GameplayLog.event(this, "hat", "pickup cause={} item={} count=1 owner={} inverted={}", cause, stack.getItem(), ownerYukkuri(), upsideDown());
         discard();
@@ -766,6 +766,57 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         GameplayLog.event(owner, "hat", "placed owner={} hat={} at={} yaw={} scale={} hullBox={} form={} role={} water={} kit={}",
                 owner.getUUID(), hat.getUUID(), hat.position(), yaw, hat.hullScale(), hat.getBoundingBox(), hat.formId(), role, water, hat.kit().getItem());
         return hat;
+    }
+    /**
+     * A player sets an aquatic hat item down on open water: the same water check as her own set-down, an empty hull with no
+     * captain and no custody. The item's stack stays in the hull (its wear, size and the individual it left), so taking the hull
+     * back or an owner recognising it ({@link #recognisedBy}) loses nothing. Null with {@link #lastRefusal} when the water does not fit.
+     */
+    public static PlacedHatEntity setDownFromItem(ServerLevel level, ItemStack item, Player by, Vec3 at, float yaw) {
+        var kind = ModItems.aquaticHatKind(item);
+        var form = HullProfile.of(kind.hullForm());
+        float scale = AccessoryItem.scaleOf(item);
+        var spot = BlockPos.containing(at);
+        if (!PlacedHatBehavior.waterFits(level, at, form, scale)) {
+            lastRefusal = "not_carried_water " + spot.toShortString();
+            GameplayLog.world(level, "hat", "hat refused reason=not_carried_water player={} at={} item={}", by.getUUID(), GameplayLog.at(at), item.getItem());
+            return null;
+        }
+        var hat = ModEntities.PLACED_HAT.get().create(level);
+        hat.setUUID(ModRandom.identity(by.getRandom()));
+        ModRandom.seedEntity(hat);
+        hat.formId(form.id());
+        hat.syncHullScale(scale);
+        hat.setPos(at.x, spot.getY() + level.getFluidState(spot).getHeight(level, spot), at.z);
+        hat.setYRot(yaw);
+        hat.launchRole(HatGeometry.Role.SELF);
+        hat.accessory = item.copyWithCount(1);
+        hat.syncAccessoryDamage();
+        hat.state(State.CRADLE);
+        if (!level.addFreshEntity(hat)) {
+            lastRefusal = "entity_add_failed";
+            return null;
+        }
+        GameplayLog.event(hat, "hat", "placed by_player={} hat={} at={} scale={} form={} item_owner={}", by.getUUID(), hat.getUUID(),
+                GameplayLog.at(hat.position()), hat.hullScale(), hat.formId(), AccessoryItem.ownerOf(hat.accessory));
+        return hat;
+    }
+
+    /**
+     * An empty hull a player set down from an item that left this individual: seeing it, the individual knows it for its own and
+     * it is its set-down hat again (custody back on this hull, so the ordinary reclaim runs). Only a hatless owner whose hat is lost
+     * knows it; anyone else sees a hat. False when nothing changed.
+     */
+    public boolean recognisedBy(YukkuriEntity y) {
+        if (level().isClientSide || isRemoved() || ownerYukkuri() != null || state() == State.RESCUED || !getPassengers().isEmpty()
+                || !y.getUUID().equals(AccessoryItem.ownerOf(accessory)) || !AccessoryItem.matchesRecipient(y, accessory)
+                || y.headwear().state() != Headwear.State.OFF) return false;
+        var token = y.life().redeployAccessory(getUUID());
+        if (token == null) return false;
+        accessoryToken = token;
+        syncOwner(Optional.of(y.getUUID()));
+        GameplayLog.event(y, "hat", "recognised own placed hat hat={} at={} token={}", getUUID(), GameplayLog.at(position()), token);
+        return true;
     }
     /** Why this Marisa cannot take her hat off and set it down from where she is, or null: held in another body's arms, riding
      *  something that is not a steady hull (a guest standing on a steady hull may), or in the air. */

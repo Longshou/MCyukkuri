@@ -887,7 +887,8 @@ public final class Reactions {
         public static boolean keepDry(YukkuriEntity animal) {
             return prey(animal) && animal.level().isRaining() && animal.life().nutrition() >= DRY_NUTRITION
                     && !rainAt(animal, animal.blockPosition()) && !BehaviorContinuity.emergency(animal)
-                    && !animal.family().birthDuty() && !animal.life().leavingFoundShelter();
+                    && !animal.family().birthDuty() && !animal.life().leavingFoundShelter()
+                    && !animal.social().fetchingOwnHat();
         }
         public static boolean allowsStep(YukkuriEntity animal, BlockPos destination) {
             return !keepDry(animal) || !rainAt(animal, destination);

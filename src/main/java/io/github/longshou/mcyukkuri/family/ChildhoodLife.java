@@ -274,10 +274,11 @@ public final class ChildhoodLife {
         return (!newborn || landed) && entity.family().canEatIndependently();
     }
 
-    /** Grounded crawling makes jumping available as the newborn develops. */
+    /** A newborn hops from the moment it has settled on the ground (hopping is not learned; the small hop is scaled by its body in
+     *  {@code BodyAbility}); a shell form never does. */
     public boolean canJump() {
         if (!newborn) return true;
-        return movementReady() && !shellForm();
+        return landed && !shellForm();
     }
 
     /** Gymnastics and play must follow the assisted first toilet and learned movement. */

@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.headwear.Contempt;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem;
@@ -96,8 +97,11 @@ public final class YukkuriSocial implements MotorOwner {
     private String greetClip = "greet";
     private String returnClip;
     private ContactPhase welcomePhase = ContactPhase.APPROACH;
-    /** A stopped retrieval is not restarted on the next goal evaluation. */
-    private long accessoryRetry;
+    /** A stopped retrieval is not restarted on the next goal evaluation: one that failed (no way to the hat) waits, one cut short by
+     *  something else (a flight, a wound) resumes as soon as the body is free; the placed-hat scan is paced. */
+    private long accessoryRetry, hatScan;
+    private boolean accessoryFailed, surveyingOwnHat;
+    private static final int ACCESSORY_RESUME = 20, ACCESSORY_GIVE_UP = 200, HAT_SCAN = 10;
     public int greetClicks() { return greetClicks; }
     public boolean greeting() { return entity.level().getGameTime() < greetUntil; }
     public boolean greetForPractice(Entity guest) {
@@ -484,22 +488,43 @@ public final class YukkuriSocial implements MotorOwner {
     }
     /** Retrieving the real accessory has headwear priority, independent of optional greetings and their cooldown. */
     public boolean retrievingAccessory() { return task == Task.ACCESSORY; }
+    /** Out for its own hat (or surveying the way to it): rain a body keeps dry of is walked into for it ({@code Reactions.Weather.keepDry}). */
+    public boolean fetchingOwnHat() { return task == Task.ACCESSORY || surveyingOwnHat; }
 
     public boolean startAccessory() {
         if (task != Task.NONE || entity.tickCount < accessoryRetry || entity.life().hasAccessory() || entity.life().accessoryCustodied()
                 || !entity.childhood().canLearn() || entity.isPanicking() || entity.life().isSleeping()
                 || entity.life().hasUrgentNeed() || entity.waterDistress().active() || entity.life().mealTicks() > 0
                 || entity.isCommandPlaying() || entity.operations().active()) return false;
-        target=entity.level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(8),item->{
-            if(!item.isAlive()||!AccessoryItem.matches(entity,item.getItem()))return false;
-            boolean reachable=ContactGeometry.inMouthReach(entity,item)||SurfaceApproach.approach(entity,item)!=null;
-            if (!reachable) {
-                int suppressed = GameplayLog.admit(entity, "headwear", "accessory_unreachable", 200);
-                if (suppressed >= 0) GameplayLog.limitedEvent(entity, "headwear", suppressed,
-                        "loose accessory unreachable item={} at={} sight={} in_water={}",item.getUUID(),GameplayLog.at(item.position()),entity.hasLineOfSight(item),item.isInWater());
-            }
-            return reachable;
-        }).stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+        // Its own hat set down on the water by a player: seeing it, it knows it, and the ordinary reclaim of its set-down hat runs.
+        if (entity.tickCount >= hatScan) {
+            hatScan = entity.tickCount + HAT_SCAN;
+            for (var hat : entity.level().getEntitiesOfClass(PlacedHatEntity.class, entity.getBoundingBox().inflate(16),
+                    placed -> placed.ownerYukkuri() == null && Senses.sees(entity, placed)))
+                if (hat.recognisedBy(entity)) {
+                    entity.showReaction("surprise", "", FaceTier.Tier.SHORT);
+                    return false;
+                }
+        }
+        // Its own hat lying loose, seen (a hat nobody lost is anyone's): a high errand, not blocked by rain it would keep dry of.
+        surveyingOwnHat = true;
+        try {
+            target=entity.level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(8),item->{
+                if(!item.isAlive()||!AccessoryItem.matches(entity,item.getItem())||!AccessoryItem.isMine(entity,item.getItem())
+                        ||!Senses.sees(entity,item))return false;
+                boolean reachable=ContactGeometry.inMouthReach(entity,item)||SurfaceApproach.approach(entity,item)!=null;
+                if (!reachable) {
+                    int suppressed = GameplayLog.admit(entity, "headwear", "accessory_unreachable", 200);
+                    if (suppressed >= 0) {
+                        GameplayLog.limitedEvent(entity, "headwear", suppressed,
+                            "loose accessory unreachable item={} at={} sight={} in_water={}",item.getUUID(),GameplayLog.at(item.position()),entity.hasLineOfSight(item),item.isInWater());
+                        // it cannot get to its own hat: the give-up is seen
+                        entity.showReaction("side_teary", "lost_accessory", FaceTier.Tier.SHORT);
+                    }
+                }
+                return reachable;
+            }).stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+        } finally { surveyingOwnHat = false; }
         if(target==null)return false;
         task=Task.ACCESSORY;duration=ACCESSORY;elapsed=0;triedStands.clear();
         GameplayLog.event(entity,"headwear","loose accessory retrieval started item={} at={}",target.getUUID(),GameplayLog.at(target.position()));
@@ -527,7 +552,12 @@ public final class YukkuriSocial implements MotorOwner {
                 && (task != Task.ANSWER || answerOpen() && (answerDelay > 0 || approachedBy(target)));
     }
     public void tickGoal() {
-        if (!canContinue()) { stop(); return; }
+        if (!canContinue()) {
+            // a hat walk spent without reaching its hat is a failure, not an interruption
+            if (task == Task.ACCESSORY && elapsed >= duration) accessoryFailed = true;
+            stop();
+            return;
+        }
         // The visible tool chooses the contact even before landing. The reaction needs footing.
         if (task == Task.TOOL && !entity.onGround()) return;
         var phase = contactPhase();
@@ -599,7 +629,7 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         if(task==Task.ACCESSORY&&target instanceof ItemEntity item){
-            if(!AccessoryItem.matches(entity,item.getItem())){stop();return;}
+            if(!AccessoryItem.matches(entity,item.getItem())){accessoryFailed=true;stop();return;}
             if(ContactGeometry.inMouthReach(entity,item)){
                 if(item.hasPickUpDelay())return;
                 if(AccessoryItem.receive(entity,item.getItem(),null)){
@@ -610,14 +640,14 @@ public final class YukkuriSocial implements MotorOwner {
             var motor=entity.motor();
             if(motor.owner()==this){
                 if(motor.current()!=null)return;
-                if(!(motor.last() instanceof Outcome.Done)){stop();return;}
+                if(!(motor.last() instanceof Outcome.Done)){accessoryFailed=true;stop();return;}
             }
             var move=SurfaceApproach.approach(entity,item,triedStands);
             if(move instanceof StepIn)triedStands.add(entity.blockPosition().immutable());
             if(move==null||!motor.run(this,move)){
                 GameplayLog.limited(entity,"headwear","accessory_no_way",200,"loose accessory retrieval ended item={} stands={} reason={}",
                         item.getUUID(),triedStands.size(),move==null?"no_way":"refused");
-                stop();return;
+                accessoryFailed=true;stop();return;
             }
             return;
         }
@@ -1111,7 +1141,8 @@ public final class YukkuriSocial implements MotorOwner {
                 target==null?null:target.getUUID(),elapsed,toyContact,toyTouches);
         if(task==Task.TOY&&target instanceof ItemEntity toy){var lease=toy.getPersistentData();if(lease.hasUUID("YukkuriPlayOwner")&&
                 lease.getUUID("YukkuriPlayOwner").equals(entity.getUUID())){lease.remove("YukkuriPlayOwner");lease.remove("YukkuriPlayUntil");}}
-        if (task == Task.ACCESSORY) accessoryRetry = entity.tickCount + 200;
+        if (task == Task.ACCESSORY) accessoryRetry = entity.tickCount + (accessoryFailed ? ACCESSORY_GIVE_UP : ACCESSORY_RESUME);
+        accessoryFailed = false;
         if (task != Task.NONE) entity.life().deferSocial(600);
         if (target != null && (humanContact() || task == Task.PEER)) {
             contactWaits.entrySet().removeIf(e -> e.getValue().until() <= entity.tickCount);

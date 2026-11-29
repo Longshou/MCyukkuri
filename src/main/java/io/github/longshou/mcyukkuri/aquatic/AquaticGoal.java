@@ -28,6 +28,7 @@ import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.RainShelter;
 import io.github.longshou.mcyukkuri.status.ThunderFear;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -206,9 +207,12 @@ final class AquaticGoal extends Goal {
         // and she looks for food on the water instead (her stores, food afloat). Starvation stays real.
         boolean landFood = hunger > 0 && foodAshore(body);
         double landHunger = landFood ? hunger : 0;
-        double weather = body.status().reactions().weather().thunderFrightened(body.level().getGameTime())
-                ? ThunderFear.ashoreNeed(num("thunder_need", 60), life.personality().boldness())
-                : rain && life.wetness() >= num("wet_from", 60) ? num("wet_need", 70) : 0;
+        // Rain she has taken past her own tolerance (the interval her young hide by: timid and clever turn for the bank at the first
+        // drops, bold ones once soaked) draws her ashore; thunder draws by her boldness.
+        var personality = life.personality();
+        boolean thunder = body.status().reactions().weather().thunderFrightened(body.level().getGameTime());
+        boolean soaked = !thunder && life.rainOnBody() && life.wetness() >= RainShelter.tolerance(personality.boldness(), personality.intelligence());
+        double weather = thunder ? ThunderFear.ashoreNeed(num("thunder_need", 60), personality.boldness()) : soaked ? num("wet_need", 70) : 0;
         double breed = body.family().ready(false) && body.family().partner() != null ? num("breed_need", 35) : 0;
         // Tired below the energy a voyage takes: rest comes only on dry ground (grounded rest), so it draws her ashore and keeps her there.
         // R6: the night is slept on the water, so dusk pulls her ashore only in rain or thunder, or on a night when no still water could be had.
@@ -358,6 +362,13 @@ final class AquaticGoal extends Goal {
                 body.showReaction("teary", Behaviors.BOAT_ROCK_STARTLE, FaceTier.Tier.SHORT);
                 GameplayLog.event(body, "aquatic", "load heavy hat={} ratio={} limit={} riders={} reason=unload_ashore", hat.getUUID(),
                         String.format(Locale.ROOT, "%.3f", hat.loadRatio()), hat.behavior().loadLimit(hat), hat.getPassengers().size() - 1);
+            } else if (soaked && pull == weather) {
+                // the rain she has taken is what turns her: the same worried face and line her young show on the brim, then the bank
+                String face = RainShelter.face(personality.boldness()), line = RainShelter.line();
+                body.forceReaction(face, line, FaceTier.Tier.MEDIUM);
+                body.beat("rain_hide", face, line);
+                GameplayLog.event(body, "aquatic", "rain reaction face={} line={} wetness={} boldness={} hat={} reason=ashore",
+                        face, line, Math.round(life.wetness()), personality.boldness(), hat.getUUID());
             }
             return Ashore.come(body);
         });

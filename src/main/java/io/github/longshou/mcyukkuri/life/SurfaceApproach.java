@@ -1004,6 +1004,8 @@ public final class SurfaceApproach {
 
     private Result walkStepNow(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat){
         var navigation=actor.getNavigation();
+        // A body another body carries (brim, head, braid, mouth) is moved by its carrier: it routes and steers nothing of its own.
+        if(actor.getVehicle() instanceof YukkuriEntity){current=null;stopInput(actor);return Result.WAITING;}
         var body=other==null?null:other.getBoundingBox();var peer=other==null?null:other.getUUID();
         long now=actor.level().getGameTime();
         if(current==null||current.navigation!=navigation||!Objects.equals(peer,current.peer)||!sameBody(body,current.body)

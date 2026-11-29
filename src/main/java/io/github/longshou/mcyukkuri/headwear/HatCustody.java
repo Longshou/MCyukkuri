@@ -141,6 +141,18 @@ public final class HatCustody {
         return token;
     }
 
+    /** A hat that left her (taken, confiscated, lost for good) lies as this hull and she knows it for hers: it is her set-down hat
+     *  again, under a new token. Junk on her head goes down first, as it does when she takes a hat back. */
+    public UUID redeploy(UUID hull) {
+        if (!lost() || !putDownJunk()) return null;
+        finishReclaim("expired", "recognised");
+        token = ModRandom.identity(owner.getRandom());
+        boat = hull;
+        cause = "";
+        go(State.DEPLOYED, "recognised");
+        return token;
+    }
+
     /** The hat is back on the head (taken in, landed, or handed back): it keeps the token of its voyage. */
     public void reclaim(UUID tokenId, String why) {
         if (junk != null) throw new IllegalStateException("Head occupied by junk");

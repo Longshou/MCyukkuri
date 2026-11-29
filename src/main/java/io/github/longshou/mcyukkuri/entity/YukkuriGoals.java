@@ -90,7 +90,8 @@ final class YukkuriGoals {
         goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.SANCTION, owner.sanction()));
         owner.createHeadwear();
         goalSelector.addGoal(3, landBinding(PresentationGoals.HEADWEAR, owner.headwear()));
-        goalSelector.addGoal(3, landBinding(PresentationGoals.SOCIAL, new AccessoryGoal()));
+        // Fetching its own lost hat outranks the grief that losing it started (the course's peak is 3) and every errand.
+        goalSelector.addGoal(2, landBinding(PresentationGoals.SOCIAL, new AccessoryGoal()));
         var hookRescue = new HookRescueGoal(owner);
         goalSelector.addGoal(1, hookRescue);
         goalSelector.addGoal(2, owner.kinProtection());
