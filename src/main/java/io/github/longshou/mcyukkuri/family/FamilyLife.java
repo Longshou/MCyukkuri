@@ -521,14 +521,15 @@ public final class FamilyLife {
     /** Her birth's current beat casts her as the mother: she keeps her place (a stem hat's near brim may lie under her front). */
     public boolean holdsBirthStation() { var role=Conductor.roleOf(entity);return role!=null&&LiveBirth.MOTHER.equals(role.role())&&role.engaged(entity); }
     /**
-     * An everyday family errand (waiting for, following or looking for a child, staying near the nest) gives way to comforting a hurt kin
-     * ({@link io.github.longshou.mcyukkuri.social.WoundComfort}); births, feeding, courtship, brooding and recovery do not.
-     * Before this the parent's standing "wait for the child" errand lasted as long as the child wandered, and the parent never noticed the wound.
+     * An everyday family errand (waiting for, following or looking for a child, staying near the nest, standing round a labour) gives way
+     * to comforting a hurt kin ({@link io.github.longshou.mcyukkuri.social.WoundComfort}); the body's own labour, feeding, courtship,
+     * brooding and recovery do not. Before this the parent's standing "wait for the child" errand lasted as long as the child wandered,
+     * and the parent never noticed the wound.
      */
     public boolean yieldsToComfort() {
         return !laboring()&&!inBirthBeat()&&!launchInFlight()&&!carry.lifting()&&!glass.finishing()&&comfortTicks==0
                 &&(task==Task.NONE||task==Task.WAIT_CHILD||task==Task.WATCH_CHILD||task==Task.WATCH_LEAVE||task==Task.FOLLOW||task==Task.STAY_HOME
-                    ||task==Task.SEARCH||task==Task.ABSENCE||task==Task.WATCH_HOME);
+                    ||task==Task.SEARCH||task==Task.ABSENCE||task==Task.WATCH_HOME||task==Task.ATTEND);
     }
     public String activity() {
         var action=entity.motor().current();
@@ -1405,7 +1406,8 @@ public final class FamilyLife {
         if(task!=Task.NONE||comfortTicks>0||attendScan>0||!freeForFamily())return false;
         attendScan=20;
         var labouring=attendance.pick();
-        if(labouring==null||searchDue())return false;
+        // A young called by its parent leaves the tableau (canContinue) and does not walk back into it between calls.
+        if(labouring==null||searchDue()||call.heard()!=null)return false;
         attendance.begin(labouring);target=labouring;task=Task.ATTEND;taskTicks=0;return true;
     }
     /** This young has no caregiver near it (any parent counts, not only the one asking). */
