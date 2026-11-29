@@ -69,8 +69,11 @@ def bank_boarding_result(window):
 def _to_water_chain(sid, may_hop=False):
     """Reunion, then the lift to the water, the set-down at the berth, the hat, the lift aboard and the launch: one parent, one child, in order.
 
-    ``may_hop``: a young left alone for a while teaches itself the hop before the parent reaches it, and then boards as a guest by
-    itself instead of being carried; the reunion, set_out, the placed hat and the full launch stay required either way."""
+    ``may_hop``: a newborn hops from birth, so it may board the placed hat as a guest by itself instead of being carried to the
+    berth; the reunion, set_out, the placed hat and the full launch stay required either way. The reunion is either the greeting
+    of a young that stood still for the parent (``child search reunited``) or the lift that retrieves it
+    (``carry lift started ... purpose=RETRIEVE``, FamilyLife.tickLandChildSearch takes the pickup before the greeting when the
+    parent wants to carry the young home: no reunion line is logged then)."""
     a, c = _uuid_text(sid, 'a'), _uuid_text(sid, 'c1')
     carried = (rf'\[aquatic\][^\n]*uuid={a}[^\n]* set_out carry child={c} purpose=to_water\b'
                rf'[\s\S]*\[family\][^\n]*uuid={a}[^\n]* carry grip [^\n]*uuid={c}'
@@ -79,7 +82,9 @@ def _to_water_chain(sid, may_hop=False):
                rf'[\s\S]*\[family\][^\n]*uuid={a}[^\n]* carry grip [^\n]*uuid={c}[^\n]*hold=braid')
     hopped = (rf'\[hat\][^\n]* placed owner={a}\b[^\n]*water=true'
               rf'[\s\S]*\[hat\][^\n]* boarded rider={c} own=false\b')
-    return (rf'\[family\][^\n]*uuid={a}[^\n]* child search reunited child={c}\b'
+    reunion = (rf'(?:\[family\][^\n]*uuid={a}[^\n]* child search reunited child={c}\b'
+               rf'|\[family\][^\n]*uuid={a}[^\n]* carry lift started [^\n]*purpose=RETRIEVE child={c}\b)')
+    return (reunion +
             rf'[\s\S]*\[intent\][^\n]*uuid={a}[^\n]* start id=set_out\b'
             rf'[\s\S]*' + (rf'(?:{carried}|{hopped})' if may_hop else carried)
             + rf'[\s\S]*\[aquatic\][^\n]*uuid={a}[^\n]* set_out complete [^\n]*aboard=1/1\b')
@@ -501,8 +506,9 @@ RESCUE_BABY_DELAY = 190     # ticks the infant waits on the bank, so the first r
 
 
 def pushed(name, dx, dz=0.0):
-    """A late shove off the bank into the pond through the body's own push. A raw Motion merge cannot move a crawler (the
-    crawl gait rewrites the horizontal velocity every tick), so the shove is the same nudge another body would give."""
+    """A late shove off the bank into the pond through the body's own push (the nudge another body would give). A standing
+    body keeps no shove velocity past one tick (its stand zeroes it), so the shove is one step: the 1.0 used here carries a young
+    standing at the rim (0.1 to 0.5 from the edge) fully over the water, while a half-block bump leaves it on the rim."""
     return f'yukkuri scenario push {sel(name)} {dx} {dz}'
 
 
@@ -523,13 +529,13 @@ def _rescue_smoke(sid, slot):
 
 
 pond('rescue_child', '亲油用辫子救起落水的子油和赤油', '亲油用辫子救起落水的子油和赤油',
-     '亲油坐在近岸的自己的帽船里，帽里有木棍。先有一只 0.35 体型、未学会跳的小子油从岸边落水：亲油接下救援后连续划近，转身伸辫，抓住孩子提出水面，提过帽檐再降低到帽内净空。救完后岸边的一只赤油也被推下水，亲油同样划近救起，降低到前座；她这时若已在岸上，赤油又在岸边站位的辫子够得着处（辫长约 0.6 格，沉到池底的够不着），就直接从岸边捞出水面放到干地，否则跳进泊在岸边的帽船划过去救。真实阻挡仍会失败，孩子自行上岸不算救起',
+     '亲油坐在近岸的自己的帽船里，帽里有木棍。先有一只 0.35 体型的小子油在岸边被撞出岸沿落水（孩子会跳，但被撞时脚下没有落点，一步就越过岸沿）：亲油接下救援后连续划近，转身伸辫，抓住孩子提出水面，提过帽檐再降低到帽内净空。救完后岸边的一只赤油也被同样撞下水，亲油同样划近救起，降低到前座；她这时若已在岸上，赤油又在岸边站位的辫子够得着处（辫长约 0.6 格，沉到池底的够不着），就直接从岸边捞出水面放到干地，否则跳进泊在岸边的帽船划过去救。真实阻挡仍会失败，孩子自行上岸不算救起',
      '约 1–3 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, uuid=uid('rescue_child', 'a'), **pair_ready()),
       _aquatic_young('rescue_child', 'c1', bank_dx(1), 1, 'child', 'a', fam=_seat_family(), childhood=CHILDHOOD_CRAWLING_READY),
       _aquatic_young('rescue_child', 'k1', bank_dx(-1), -1, 'baby', 'a'),
       afloat_now('a', water_at(0, 3), True, sel('a'), stick=True)],
-     late=[pushed('c1', .5), Retry(pushed('k1', .5), sel('k1'), tries=1, first=RESCUE_BABY_DELAY)], vantage=(bank_dx(0) - 2, 1, -90, 18),
+     late=[pushed('c1', 1.0), Retry(pushed('k1', 1.0), sel('k1'), tries=1, first=RESCUE_BABY_DELAY)], vantage=(bank_dx(0) - 2, 1, -90, 18),
      note=_INCIDENT_NOTE + '0.35 子油按真实身体净空与载重找落点。同一孩子 UUID：rescue start → grab reach=braid → carry grip → release → seat landed → rescue end result=DONE outcome=rescued aboard=true；self_climbed 只算自行脱险。赤油在子油救完之后才被推下水，走同一条链；亲油那时若已站在岸上、赤油在岸边站位够得着，则 grab → carry grip → release（放到干地）→ rescue end result=DONE outcome=set_down aboard=false，不再 start id=launch。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读子油', f'yukkuri status {sel("c1")} raw'),
             ('读赤油', f'yukkuri status {sel("k1")} raw'), ('读帽子', f'data get entity {_HAT}')],
@@ -542,13 +548,13 @@ pond('rescue_child', '亲油用辫子救起落水的子油和赤油', '亲油用
                 forbid=_WATER_SMOKE_FORBID, verify=water_aftermath, readout=_water_readouts('a', 'c1', 'k1')))
 
 pond('afloat_family_ashore', '回岸寻回远处赤油再出航', '回岸寻回远处赤油再出航',
-     '亲油坐在近岸的自己的帽船里，帽里有木棍；赤油独自在南岸内陆近十八格外的岸上（落水后自己爬上岸又走远），超出普通水上亲子范围、仍在陆地搜寻范围内：亲油不划开，划回近岸上岸、取回帽子，再接着做家庭搜寻与出航（走到赤油身边打招呼，抱不动的抱起带去水边放下，已学会跳的跟着走，然后放帽、上船）',
+     '亲油坐在近岸的自己的帽船里，帽里有木棍；赤油独自在南岸内陆近十八格外的岸上（落水后自己爬上岸又走远），超出普通水上亲子范围、仍在陆地搜寻范围内：亲油不划开，划回近岸上岸、取回帽子，再接着做家庭搜寻与出航（走到赤油身边，要带它回去的抱起带到水边，否则打招呼；刚出生的赤油天生会跳，到水边后自己跳上帽或被抱到泊位放下，然后放帽、上船）',
      '约 2–3 分钟',
      [_aquatic_young('afloat_family_ashore', 'c1', -12, 13, 'baby', 'a', childhood=_FED_NEWBORN)],
      late=[yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('afloat_family_ashore', 'a'), **pair_ready()),
            afloat('a', water_at(0, 3), True, sel('a'), stick=True)],
      vantage=(bank_dx(0) - 2, 1, -90, 18),
-     note='日志顺序：[intent] start id=come_ashore（why 里 young_ashore=1，赤油在 16 格外也算）→ end id=come_ashore result=DONE（上岸并取回帽子）→ family search started／child search reunited → start id=set_out；重逢后不得再来回搜寻（child search reunited 只出现一次）；之后抱起带到泊位放下（set_out carry … purpose=to_water、carry grip、release DONE），放帽，辫托上帽，set_out complete aboard=1/1。亲油途中不划去闲游；上岸落地失败后重来是登陆动作自己的事。上岸这段时间里赤油可能已学会跳，那就不必抱。准备成功不算行为成功。' + _DESIRE_NOTE,
+     note='日志顺序：[intent] start id=come_ashore（why 里 young_ashore=1，赤油在 16 格外也算）→ end id=come_ashore result=DONE（上岸并取回帽子）→ family search started → 找到赤油：亲油要带它回去就走 carry lift started … purpose=RETRIEVE（抱到岸边后赤油自己从帽檐跳下，日志 hop owner=brim_release），否则赤油站着等她打招呼（child search reunited，只出现一次，重逢后不得再来回搜寻）→ start id=set_out → 放帽；刚出生的赤油天生会跳，自己跳上帽（[hat] boarded rider=赤油），或由亲油抱到泊位放下再托上帽（set_out carry … purpose=to_water、carry grip、release DONE）→ set_out complete aboard=1/1。亲油途中不划去闲游；上岸落地失败后重来是登陆动作自己的事。准备成功不算行为成功。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读赤油', f'yukkuri status {sel("c1")} raw')],
      smoke=dict(ticks=3600, expect=[rf'\[intent\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* start id=come_ashore [^\n]*young_ashore=1\b'
                                    rf'[\s\S]*\[intent\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* end id=come_ashore result=DONE\b'

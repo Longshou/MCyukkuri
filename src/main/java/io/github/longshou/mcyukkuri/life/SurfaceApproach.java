@@ -1128,7 +1128,8 @@ public final class SurfaceApproach {
             current.target=navigation.getTargetPos();
             int suppressed = GameplayLog.admit(actor, "approach", "route", 200);
             if (suppressed >= 0) GameplayLog.limitedEvent(actor, "approach", suppressed,
-                    "surface route started peer={} destination={} nodes={} length={}",peer,destination,route.path().getNodeCount(),route.length());
+                    "surface route started peer={} destination={} nodes={} length={} from={} via={}",peer,destination,route.path().getNodeCount(),route.length(),
+                    GameplayLog.at(actor.position()),java.util.stream.IntStream.range(0,Math.min(6,route.path().getNodeCount())).mapToObj(i->route.path().getNodePos(i).toShortString()).toList());
             return observed(actor,Result.MOVING);
         }
         // The walk was given up: the navigation said its reason once, so this is not a missing route and needs no line of its own.
