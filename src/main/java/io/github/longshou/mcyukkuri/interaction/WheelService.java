@@ -57,9 +57,13 @@ public final class WheelService {
         return Arrays.stream(CareAction.values()).filter(value -> value.key().equals(key)).findFirst().orElse(null);
     }
 
+    /** The individual this request names, if the player can still reach it; a live one out of reach says why. */
     private static YukkuriEntity reachable(ServerPlayer player, int entityId) {
-        return player.level().getEntity(entityId) instanceof YukkuriEntity target
-                && InteractionDispatch.rangeRefusal(player, target, REACH) == null ? target : null;
+        if (!(player.level().getEntity(entityId) instanceof YukkuriEntity target)) return null;
+        String reason = InteractionDispatch.rangeRefusal(player, target, REACH);
+        if (reason == null) return target;
+        InteractionDispatch.refuse(player, target, "wheel", reason);
+        return null;
     }
 
     /** The player pressed the wheel key at this individual. */
@@ -84,8 +88,13 @@ public final class WheelService {
             return;
         }
         var action = action(key);
-        if (action == null || !CareWheel.offers(role(player, target), key) || !applies(player, target, key)) {
+        if (action == null || !applies(player, target, key)) {
             GameplayLog.limited(target, "interaction", "wheel:" + key, 20, "wheel click rejected; player={} key={}", player.getUUID(), key);
+            return;
+        }
+        // The wheel the client shows may be stale (the pet started sulking or was picked up since): the new mode decides what is offered.
+        if (!CareWheel.offers(mode(player, target), key)) {
+            InteractionDispatch.refuse(player, target, key, "busy");
             return;
         }
         String reason = InteractionDispatch.refusal(player, target, action);
