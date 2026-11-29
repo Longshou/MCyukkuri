@@ -2144,7 +2144,7 @@ add('rump_dance_shy', 'town', '展示臀部：害羞的只摆静止姿势', '展
     smoke=dict(ticks=500, commands=[*_DANCE_OWNER,
         (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
         (400, 'yukkuri scenario tool_operator leave')],
-        expect=[rf'\[interaction\][^\n]*uuid={_dance_shy} [^\n]*action=SHOW_RUMP success=true pose=RUMP'],
+        expect=[rf'\[interaction\][^\n]*uuid={_dance_shy} [^\n]*action=SHOW_RUMP success=true [^\n]*pose=RUMP'],
         forbid=[rf'uuid={_dance_shy} [^\n]*session reserved kind=DANCE']))
 
 add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便', '摇臀舞：自制低的憋不住拉大便',
