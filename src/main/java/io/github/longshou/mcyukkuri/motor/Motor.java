@@ -78,6 +78,27 @@ public final class Motor {
                         GameplayLog.at(to), GameplayLog.at(limited));
             }
         }
+        // A body perched on a rim (part of its sole over the water) that is still turning toward its route walks forward along its
+        // facing: the arc of a half turn can carry it round the outside corner of the bank and off it. While its step points more than
+        // 60 degrees away from where it is going, a step that would put more of it over the water than it already is waits and the
+        // body turns on the spot; once the facing is within that, the step goes as planned. The dry rule is the planner's own
+        // (SurfaceApproach.dryStep), applied to the step actually taken.
+        var control = body.getMoveControl();
+        if (!body.level().isClientSide && driving && control.hasWanted() && limited.horizontalDistanceSqr() > 1.0E-10 && body.onGround()
+                && !body.isInLiquid() && !body.isPassenger() && body.motor().current() == null && BodyAbility.of(body).turnRate() > 0
+                && SurfaceApproach.overWater(body)) {
+            var from = body.position();
+            var want = new Vec3(control.getWantedX() - from.x, 0, control.getWantedZ() - from.z);
+            boolean turning = want.lengthSqr() > 1.0E-6
+                    && limited.x * want.x + limited.z * want.z < .5 * Math.sqrt(limited.horizontalDistanceSqr() * want.lengthSqr());
+            if (turning && !SurfaceApproach.dryStep(body, from, from.add(limited.x, 0, limited.z))) {
+                limited = limited.multiply(0, 1, 0);
+                // The body's own turn is made by its steps, so the waiting step turns it toward where it is going.
+                face(body, SurfaceApproach.yaw(from, new Vec3(control.getWantedX(), from.y, control.getWantedZ())));
+                int suppressed = GameplayLog.admit(body, "move", "rim_step", 100);
+                if (suppressed >= 0) GameplayLog.limitedEvent(body, "move", suppressed, "rim step toward water waits for the turn at={}", GameplayLog.at(from));
+            }
+        }
         var beforeDeparture = limited;
         if (!body.level().isClientSide) limited = body.motor().departureStep(limited);
         if (limited != motion) body.setDeltaMovement(limited);
