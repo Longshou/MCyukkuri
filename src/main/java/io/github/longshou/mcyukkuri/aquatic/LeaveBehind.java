@@ -328,7 +328,8 @@ final class LeaveBehind implements Intent {
                     () -> {
                         if (!sib.isAlive()) return null;
                         var t = parent.life().personality().temperament();
-                        String line = answer.line(SpeciesLife.siblingKin(sib, child));
+                        var kin = SpeciesLife.siblingKin(sib, child);
+                        String line = answer.line(kin);
                         YukkuriAction clip = answer.clip();
                         if (answer == ParentStepInAnswer.NUDGE_BACK) {
                             var push = new Push(sib);
@@ -337,16 +338,16 @@ final class LeaveBehind implements Intent {
                                 parent.forceReaction(answer.face(), "", FaceTier.Tier.LONG);
                                 boolean spoken = parent.speakCue(line, SeveranceReaction.speechStyle(t), SAY_PRIORITY);
                                 parent.beat(answer.beat(), answer.face(), spoken ? line : "");
-                                GameplayLog.event(parent, "family", "overload answers interceding sibling={} answer={} pushed=true",
-                                        sib.getUUID(), answer);
+                                GameplayLog.event(parent, "family", "overload answers interceding sibling={} answer={} kin={} pushed=true",
+                                        sib.getUUID(), answer, kin);
                                 return new Step.Do(push);
                             }
                             clip = YukkuriAction.MOOD_FLICK;
-                            GameplayLog.event(parent, "family", "overload answers interceding sibling={} answer={} pushed=false reason={}",
-                                    sib.getUUID(), answer, feasible.detail());
+                            GameplayLog.event(parent, "family", "overload answers interceding sibling={} answer={} kin={} pushed=false reason={}",
+                                    sib.getUUID(), answer, kin, feasible.detail());
                         } else {
-                            GameplayLog.event(parent, "family", "overload answers interceding sibling={} answer={}",
-                                    sib.getUUID(), answer);
+                            GameplayLog.event(parent, "family", "overload answers interceding sibling={} answer={} kin={}",
+                                    sib.getUUID(), answer, kin);
                         }
                         if (clip != null) parent.forceReaction(clip, answer.face(), "", FaceTier.Tier.LONG);
                         else parent.forceReaction(answer.face(), "", FaceTier.Tier.LONG);

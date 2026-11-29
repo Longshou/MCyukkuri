@@ -315,11 +315,13 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
         return f'{parent}: no sibling reacted when the child turned to go'
     if any(int(t) < begins for t in cries):
         return f'{parent}: a sibling cried before the child began to leave'
-    sib_cry_ev = re.search(r'\[family\][^\n]*uuid=' + sib2 + r'[^\n]* driven out sibling cries child=' + child + r' via=\w+ stance=(\w+)', later)
+    sib_cry_ev = re.search(r'\[family\][^\n]*uuid=' + sib2 + r'[^\n]* driven out sibling cries child=' + child + r' via=\w+ stance=(\w+) kin=(\w+)', later)
     if sib_cry_ev:
+        # the sister terms follow the logged relation of the driven child to this sibling (SpeciesLife.siblingKin)
+        kin_suffix = {'ELDER_SIBLING': 'elder', 'YOUNGER_SIBLING': 'younger'}[sib_cry_ev[2]]
         expected_sib = {
-            'SORROW': ('cry', 'sibling_sever_cry_(?:elder|younger)'),
-            'PROTEST': ('teary_frown', 'sibling_sever_protest_(?:elder|younger)'),
+            'SORROW': ('cry', 'sibling_sever_cry_' + kin_suffix),
+            'PROTEST': ('teary_frown', 'sibling_sever_protest_' + kin_suffix),
             'SCARED': ('afraid', 'sibling_sever_scared'),
             'COLD': ('angry_stare', 'sibling_sever_cold'),
             'UNEASY': ('pursed', 'sibling_sever_uneasy'),
@@ -334,23 +336,27 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
     elif isinstance(step_in, str) and not (sib2_dead and int(sib2_dead[1]) <= ordered):
         if not re.search(r'\[family\][^\n]*uuid=' + sib2 + r'[^\n]* driven out sibling stepin start child=' + child, after):
             return f'{parent}: bold attached sibling never started stepping in'
-        stepped = re.search(r'\[family\][^\n]*uuid=' + sib2 + r' t=(\d+)[^\n]* driven out sibling stepped in child=' + child + r' parent=' + owner, after)
+        stepped = re.search(r'\[family\][^\n]*uuid=' + sib2 + r' t=(\d+)[^\n]* driven out sibling stepped in child=' + child + r' parent=' + owner + r'[^\n]* kin=(\w+)', after)
         if stepped is None:
             fb = re.search(r'\[family\][^\n]*uuid=' + sib2 + r'[^\n]* driven out sibling stepin (?:fallback|skipped)[^\n]*', after)
             return f'{parent}: bold attached sibling never arrived to plead ({fb[0][-80:] if fb else "no stepped-in line"})'
-        if not re.search(r'\[choreo\][^\n]*uuid=' + sib2 + r'[^\n]* beat=sibling_stepin_plea face=(?:teary_frown|teary) line=sibling_stepin_plea_(?:elder|younger) declared=(?:teary_frown|teary)', after):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + sib2 + r'[^\n]* beat=sibling_stepin_plea face=(?:teary_frown|teary) line=sibling_stepin_plea_' + {'ELDER_SIBLING': 'elder', 'YOUNGER_SIBLING': 'younger'}[stepped[2]] + r' declared=(?:teary_frown|teary)', after):
             return f'{parent}: stepping-in sibling did not play beat=sibling_stepin_plea'
         ans_meta = {
-            'SOOTHE': ('stepin_soothe', 'teary', 'parent_stepin_soothe_(?:elder|younger)', 'teary', 'sibling_stepin_soothed'),
+            'SOOTHE': ('stepin_soothe', 'teary', 'parent_stepin_soothe', 'teary', 'sibling_stepin_soothed'),
             'NUDGE_BACK': ('stepin_nudge', 'angry', 'parent_stepin_nudge', 'teary_frown', 'sibling_stepin_rebuffed'),
             'IGNORE': ('stepin_ignore', 'hmph', 'parent_stepin_ignore', 'teary_frown', 'sibling_stepin_rebuffed'),
         }[step_in]
-        answered = re.search(r'\[family\][^\n]*uuid=' + owner + r' t=(\d+)[^\n]* overload answers interceding sibling=' + sib2 + r' answer=' + step_in, after[stepped.end():])
+        answered = re.search(r'\[family\][^\n]*uuid=' + owner + r' t=(\d+)[^\n]* overload answers interceding sibling=' + sib2 + r' answer=' + step_in + r' kin=(\w+)', after[stepped.end():])
         if answered is None:
             return f'{parent}: parent never answered interceding sibling with {step_in}'
+        if answered[2] != stepped[2]:
+            return f'{parent}: the plea and the answer disagree on the driven child relation ({stepped[2]} vs {answered[2]})'
+        # only the soothing line speaks of the driven child, so only it carries the sister suffix
+        soothe_line = ans_meta[2] + ('_' + {'ELDER_SIBLING': 'elder', 'YOUNGER_SIBLING': 'younger'}[answered[2]] if step_in == 'SOOTHE' else '')
         if not re.search(r'\[choreo\][^\n]*uuid=' + owner + r'[^\n]* beat=' + ans_meta[0] + r' face=' + ans_meta[1]
-                         + r' line=' + ans_meta[2] + r' declared=' + ans_meta[1], after[stepped.end():]):
-            return f'{parent}: parent did not play beat={ans_meta[0]} face={ans_meta[1]} line={ans_meta[2]}'
+                         + r' line=' + soothe_line + r' declared=' + ans_meta[1], after[stepped.end():]):
+            return f'{parent}: parent did not play beat={ans_meta[0]} face={ans_meta[1]} line={soothe_line}'
         if not re.search(r'\[choreo\][^\n]*uuid=' + sib2 + r'[^\n]* beat=sibling_stepin_after face=' + ans_meta[3]
                          + r' line=' + ans_meta[4] + r' declared=' + ans_meta[3], after[stepped.end():]):
             return f'{parent}: stepping-in sibling did not play beat=sibling_stepin_after face={ans_meta[3]} line={ans_meta[4]}'

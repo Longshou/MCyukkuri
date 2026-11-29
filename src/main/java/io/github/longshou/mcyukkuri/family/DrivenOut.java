@@ -433,7 +433,8 @@ public final class DrivenOut extends Goal implements MotorOwner {
             }
             witnessed.add(sibling.getUUID());
             var stance = SeveranceReaction.siblingStance(sibling.life().personality().temperament());
-            String face = stance.turnFace(), line = stance.turnLine(SpeciesLife.siblingKin(sibling, entity));
+            var kin = SpeciesLife.siblingKin(sibling, entity);
+            String face = stance.turnFace(), line = stance.turnLine(kin);
             YukkuriAction clip = stance.turnClip();
             int clipTicks = clip == null ? 0 : Math.max(40, clip.durationTicks());
             sibling.getLookControl().setLookAt(entity, 30, 30);
@@ -444,7 +445,7 @@ public final class DrivenOut extends Goal implements MotorOwner {
                 GameplayLog.event(sibling, "family", "driven out sibling cry tick={} event={} stance={} holdEnd={} spoken={}",
                         said.tick() < 0 ? "none" : said.tick(), line, stance, said.holdEnd(), said.spoken());
             });
-            GameplayLog.event(sibling, "family", "driven out sibling cries child={} via={} stance={}", entity.getUUID(), via, stance);
+            GameplayLog.event(sibling, "family", "driven out sibling cries child={} via={} stance={} kin={}", entity.getUUID(), via, stance, kin);
         }
     }
 
@@ -570,13 +571,14 @@ public final class DrivenOut extends Goal implements MotorOwner {
                     var beat = SeveranceReaction.siblingStepInPlea(t);
                     watchFace = beat.face();
                     entity.forceReaction(beat.clip(), beat.face(), "", FaceTier.Tier.LONG);
-                    String line = SpeechAddress.sibling(beat.line(), SpeciesLife.siblingKin(entity, child));
+                    var kin = SpeciesLife.siblingKin(entity, child);
+                    String line = SpeechAddress.sibling(beat.line(), kin);
                     boolean spoken = entity.speakCue(line, SeveranceReaction.speechStyle(t), SAY_PRIORITY);
                     entity.beat(beat.beat(), beat.face(), spoken ? line : "");
                     pleaSpokenAt = now;
                     stepInDeadline = now + STEPIN_PLEA_CAP;
-                    GameplayLog.event(entity, "family", "driven out sibling stepped in child={} parent={} distance={} clip={} spoken={}",
-                            child.getUUID(), parent.getUUID(), Math.round(entity.distanceTo(parent) * 100) / 100.0, beat.clip().id(), spoken);
+                    GameplayLog.event(entity, "family", "driven out sibling stepped in child={} parent={} distance={} clip={} spoken={} kin={}",
+                            child.getUUID(), parent.getUUID(), Math.round(entity.distanceTo(parent) * 100) / 100.0, beat.clip().id(), spoken, kin);
                 } else if (watchFace != null) {
                     entity.showReaction(watchFace, "", FaceTier.Tier.MEDIUM);
                 }
