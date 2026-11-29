@@ -105,7 +105,7 @@ public final class FamilyLife {
     /** Legacy entity mirror only; migrated server relationships belong to FamilyData.Person. */
     private UUID partner;
     private float birthScale;
-    private int conceptions, recovery, wait, taskTicks, spentStemCount;
+    private int conceptions, recovery, wait, attendScan, taskTicks, spentStemCount;
     /** She was drained by a stem and has not yet fed or slept back above the thinning thresholds (saved with her). */
     private boolean stemDrained;
     private float spentStemVariation=1;
@@ -738,7 +738,7 @@ public final class FamilyLife {
         if (!watchingHome()) watch.finishIfDue();
         if (!stock) tickGrowth(becameAdult);
         if(entity.tickCount==1||entity.tickCount%20==0)updateMovement();
-        if(recovery>0)recovery--;if(wait>0)wait--;if(stimulation>0)stimulation--;
+        if(recovery>0)recovery--;if(wait>0)wait--;if(attendScan>0)attendScan--;if(stimulation>0)stimulation--;
         if (!pressureEligible()) { sexDrive = 0; pentUp = 0; }
         else if (entity.tickCount % 20 == 0) tickPressure();
         if(sexDrive>0){sexDrive--;if(sexDrive%200==0)entity.life().spendNutrition(1);}
@@ -1395,16 +1395,32 @@ public final class FamilyLife {
     public BlockPos nestStand(){return entity.life().homeStand();}
     /** Where a new brood is anchored for the population budget: her nest, else where she stands. */
     public BlockPos birthAnchor(){var nest=nestStand();return nest!=null?nest:entity.blockPosition();}
+    /**
+     * Standing round a labouring mate or mother ({@link Task#ATTEND}) is its own goal above the habitat upkeep and the other family routines
+     * (YukkuriGoals.AttendGoal): searching for a missing dependent young comes first and a hurt newborn's comfort takes over after the birth;
+     * danger, urgent needs and calls end it like every family errand.
+     */
+    public boolean canAttend() {
+        if(task==Task.ATTEND)return true;
+        if(task!=Task.NONE||comfortTicks>0||attendScan>0||!freeForFamily())return false;
+        attendScan=20;
+        var labouring=attendance.pick();
+        if(labouring==null||searchDue())return false;
+        attendance.begin(labouring);target=labouring;task=Task.ATTEND;taskTicks=0;return true;
+    }
+    public boolean attending() { return task==Task.ATTEND; }
+    private boolean freeForFamily() {
+        return !entity.dailyLife().active()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!urgentNeed()&&entity.life().mealTicks()==0&&!awaitingLanding;
+    }
+    /** An adult with a dependent young out of reach goes to find it before standing round a labour. */
+    private boolean searchDue() { return adult()&&entity.duty().mayTake(Kind.SEARCH)&&closestSeparatedDependentChild(false)!=null; }
     public boolean canUse() {
-        if(entity.dailyLife().active())return false;
-        if(entity.isPanicking()||entity.isCommandPlaying()||urgentNeed()||entity.life().mealTicks()>0||awaitingLanding)return false;
+        if(!freeForFamily())return false;
         if(task!=Task.NONE)return true;
         if(comfortTicks>0&&adult()){task=Task.COMFORT;taskTicks=0;return true;}
         var caller = denialResponse();
         if(caller!=null) {target=caller;task=Task.FOLLOW;taskTicks=0;return true;}
         if(wait>0&&!owesFamilyDuty()&&!stockedChildMealDue())return false;wait=40;
-        var labouring=attendance.pick();
-        if(labouring!=null){attendance.begin(labouring);target=labouring;task=Task.ATTEND;taskTicks=0;return true;}
         var pregnancy=brood();
         // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to the birth's own beats.
         if(pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&pregnancy.kind!=FamilyData.BirthKind.EGG&&!entity.getVariant().isPredator()&&!birth.active()
@@ -1845,7 +1861,7 @@ public final class FamilyLife {
         if(task==Task.FETCH_HAT)return (chore!=null||!choreHat.isRemoved()&&choreHat.catches())&&taskTicks<2400&&Conductor.roleOf(entity)==null;
         if(task==Task.COMFORT)return comfortTicks>0;
         // A young one called home leaves the tableau: a call elsewhere ends it like any family errand.
-        if(task==Task.ATTEND)return call.heard()==null&&attendance.canContinue();
+        if(task==Task.ATTEND)return call.heard()==null&&attendance.canContinue()&&(taskTicks%40!=39||!searchDue());
         // Early nest tending yields to a booked exam and resumes when the duty ends.
         if(task==Task.BROOD){var pregnancy=brood();return pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&!birth.active()
                 &&!entity.duty().holds(Kind.EXAM)&&!entity.pet().discovery().leavesNest(entity,pregnancy);}

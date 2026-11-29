@@ -101,6 +101,8 @@ final class YukkuriGoals {
         goalSelector.addGoal(1, new ShellGoal());
         goalSelector.addGoal(2, new HoldActionGoal());
         goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.FAMILY, new BirthGoal()));
+        // Standing round a labouring mate or mother outranks the habitat upkeep (4) and the family routines (5); a search for a missing young, danger and urgent needs still come first (FamilyLife.canAttend).
+        goalSelector.addGoal(3, landBinding(PresentationGoals.FAMILY, new AttendGoal()));
         // Component goals retain the CareReceiver insertion point; EARLY factories may only retain the owner here.
         owner.registerComponentGoals(goalSelector, presentationGoals);
         // Add-on domain goals (the aquatic life): registered by the registration entry, never named here.
@@ -519,8 +521,19 @@ final class YukkuriGoals {
         @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.family().carry().setDownDue()
                 || owner.family().watchingHome() || !(owner.family().active() && !owner.family().yieldsToComfort()); }
         FamilyGoal() { setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
-        @Override public boolean canUse() { return !owner.family().prioritizesBirth()&&(!WildEvents.reserved(owner)||owner.life().hasUrgentNeed())&&owner.family().canUse(); }
-        @Override public boolean canContinueToUse() { return !owner.family().prioritizesBirth()&&(!WildEvents.reserved(owner)||owner.life().hasUrgentNeed())&&owner.family().canContinue(); }
+        @Override public boolean canUse() { return !owner.family().prioritizesBirth()&&!owner.family().attending()&&(!WildEvents.reserved(owner)||owner.life().hasUrgentNeed())&&owner.family().canUse(); }
+        @Override public boolean canContinueToUse() { return !owner.family().prioritizesBirth()&&!owner.family().attending()&&(!WildEvents.reserved(owner)||owner.life().hasUrgentNeed())&&owner.family().canContinue(); }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void tick() { owner.family().tickGoal(); }
+        @Override public void stop() { owner.family().stop(); }
+    }
+    /** The mate or older young of a labouring mother: the family errand ATTEND, run above the ordinary family goal and the habitat upkeep. */
+    private final class AttendGoal extends Goal {
+        AttendGoal() { setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
+        // Danger and the hurt newborn's comfort (BirthGoal, 2) take the body over; nothing else interrupts the tableau.
+        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner)||owner.family().prioritizesBirth(); }
+        @Override public boolean canUse() { return owner.family().canAttend(); }
+        @Override public boolean canContinueToUse() { return owner.family().attending()&&owner.family().canContinue(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() { owner.family().tickGoal(); }
         @Override public void stop() { owner.family().stop(); }

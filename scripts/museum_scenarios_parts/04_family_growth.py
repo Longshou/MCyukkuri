@@ -53,7 +53,7 @@ land_birth('birth_land_caught', '父油摘帽接住新生儿再戴回', '父油�
                                              criteria='父油守在母油身旁看着她，快生了才摘帽；放帽后站定看着母油，不来回抖动；帽子接住新生儿')}))
 land_birth('birth_land_missed', '没帽接生，新生儿落地摔伤', '没帽接生，新生儿落地摔伤', 'natural', 'reimu',
            '灵梦父油没有帽子、不接生，单人软垫窝也接不住新生儿：母油临产先走出软垫窝，新生儿直接落地，摔伤哭泣，父母赶来安抚；伤口按普通规则处理。[choreo] 节拍为 site → term → exit → push → linger，没有 meet／place', 'land_missed')
-_bf = {k: uid('birth_family', k) for k in ('mother', 'father', 'warm', 'cold')}
+_bf = {k: uid('birth_family', k) for k in ('mother', 'father', 'warm', 'cold', 'far')}
 _bf_mother = f'Mother:{uuid_nbt(_bf["mother"])},Father:{uuid_nbt(_bf["father"])}'
 add('birth_family_ring', 'family', '母油临产，全家按亲疏围上来', '母油临产，全家按亲疏围上来',
     '灵梦母油在软垫窝临产，灵梦父油没有帽子、不接生。听见她生产的家人按各自亲疏走来：亲近黏人的孩子和父油贴近围一圈（亲近的离得近），冷淡的孩子留在原地；'
@@ -64,13 +64,14 @@ add('birth_family_ring', 'family', '母油临产，全家按亲疏围上来', '�
         yk('reimu', 4, 1, 'father', uuid=_bf['father'], yaw=-90, **pair_ready()),
         yk('reimu', 6, -3, 'warm', uuid=_bf['warm'], stage='child', friendliness=92, attachment=92, kin=_bf_mother, **pair_ready()),
         yk('reimu', 5, 4, 'cold', uuid=_bf['cold'], stage='child', friendliness=8, attachment=8, kin=_bf_mother, **pair_ready()),
+        yk('reimu', -9, 0, 'far', uuid=_bf['far'], stage='child', friendliness=92, attachment=92, kin=_bf_mother, **pair_ready()),
         f'yukkuri scenario bond {sel("mother")} {sel("father")}',
         home('mother', 8, 0),
         f'yukkuri scenario birth {sel("mother")} {sel("father")} natural'], spot='land_missed', vantage=(4, 12),
     reads=[('读母油产程', f'yukkuri status {sel("mother")} raw'), ('读亲近的孩子', f'yukkuri status {sel("warm")} raw'),
            ('读冷淡的孩子', f'yukkuri status {sel("cold")} raw'), ('读所有赤油', f'yukkuri status {NEWBORNS} raw')],
     smoke=dict(ticks=3600,
-        expect=[rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "father")} [^\n]*birth attendance begun ',
+        expect=[rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "father")} [^\n]*birth attendance in place ',
                 rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "warm")} [^\n]*birth attendance begun ',
                 rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "warm")} [^\n]*birth attendance in place ',
                 rf'\[family\][^\n]*uuid={_uuid_text("birth_family", "warm")} [^\n]*birth attendance greets newborn=',
