@@ -118,6 +118,95 @@ def push_tracks(model, c, height):
     return [{'bone': bone, 'channel': channel, 'keys': keys} for (bone, channel), keys in rows.items()]
 
 
+def rump_dance_tracks(model, samples, c, height):
+    """Rump-swing tracks for `rump_dance`: drives `rump_sway` / `rump_roll` (and Chen's tail parent) plus
+    face-pivoted `soft_head_slice_*_bend` (and `*_skin_anchor` where face decals are anchored) so the visible
+    rounded rear swings prominently opposite to the face while the face stays calm and the hat stays steady."""
+    rd = c.get('rump_dance')
+    if not rd:
+        return []
+    d = c['duration']
+    cycles = c.get('cycles', 4)
+    bones = {b['name']: i for i, b in enumerate(model['bones'])}
+    k_scale = height / 9.2
+    tracks = []
+
+    def wave(t):
+        return math.sin(2 * math.pi * cycles * t / d)
+
+    if rd.get('rump_bones', True):
+        sway_x = float(rd.get('rump_sway_x', 0.7)) * k_scale
+        sway_y = float(rd.get('rump_sway_yaw', 12.0))
+        roll_z = float(rd.get('rump_roll_z', 5.0))
+        if 'rump_sway' in bones:
+            bi = bones['rump_sway']
+            pkeys = [[round(t, 8), round(sway_x * wave(t), 5), 0.0, 0.0] for t in samples]
+            rkeys = [[round(t, 8), 0.0, round(sway_y * wave(t), 5), 0.0] for t in samples]
+            pkeys[-1][1:] = pkeys[0][1:]
+            rkeys[-1][1:] = rkeys[0][1:]
+            tracks.append({'bone': bi, 'channel': 'position', 'keys': pkeys})
+            tracks.append({'bone': bi, 'channel': 'rotation', 'keys': rkeys})
+        if 'rump_roll' in bones:
+            bi = bones['rump_roll']
+            rkeys = [[round(t, 8), 0.0, 0.0, round(roll_z * wave(t), 5)] for t in samples]
+            rkeys[-1][1:] = rkeys[0][1:]
+            tracks.append({'bone': bi, 'channel': 'rotation', 'keys': rkeys})
+
+    amp_low = float(rd.get('slice_amp_low', 10.5))
+    amp_top = float(rd.get('slice_amp_top', 2.0))
+    if amp_low > 0.0 or amp_top > 0.0:
+        if 'origin_z' in rd:
+            origin_z = float(rd['origin_z'])
+        elif height < 5.0:
+            origin_z = -1.45
+        elif height > 11.5:
+            origin_z = -2.17
+        else:
+            origin_z = -4.5
+        fe = next((p for p in model['parts'] if p['name'] == 'face_eye_left'), None)
+        uses_anchors = fe is not None and model['bones'][int(model['weights'][fe['start']][0])]['name'] == 'face_eye_left'
+        is_house = bool(rd.get('house_features_lift', False))
+        # Keep the face zone twist-free so mouth/eye decals never shear behind the curved cheek skin:
+        # on tall beans (height > 11.5) the face sits high (h >= 0.65), so taper the rump below it and hold
+        # amp_top across the face/crown; on standard and house bodies hold amp_low across the rump & face
+        # (h <= 0.68) and taper smoothly across the upper forehead/scalp up to amp_top under the headwear.
+        def slice_amp(h_norm):
+            if height > 11.5:
+                return lerp(amp_low, amp_top, smooth(h_norm / 0.62))
+            cut = 0.86 if height < 5.0 else 0.80
+            if h_norm <= cut:
+                return amp_low
+            return lerp(amp_low, amp_top, smooth((h_norm - cut) / (1.0 - cut)))
+        for bi, bone in enumerate(model['bones']):
+            bname = bone['name']
+            if bname.startswith('soft_head_slice_'):
+                pass
+            elif uses_anchors and bname.endswith('_skin_anchor'):
+                pass
+            elif is_house and bname == 'features_lift':
+                pass
+            else:
+                continue
+            x, y, z = bone['pivot']
+            h_norm = min(1.0, max(0.0, y / max(height, 1e-6)))
+            amp = amp_top if bname == 'features_lift' else slice_amp(h_norm)
+            rkeys, pkeys = [], []
+            for t in samples:
+                deg = amp * wave(t)
+                ang = math.radians(deg)
+                ca, sa = math.cos(ang), math.sin(ang)
+                rkeys.append([round(t, 8), 0.0, round(deg, 5), 0.0])
+                pkeys.append([round(t, 8),
+                              round(ca * x + sa * (z - origin_z) - x, 5),
+                              0.0,
+                              round(-sa * x + ca * (z - origin_z) + origin_z - z, 5)])
+            rkeys[-1][1:] = rkeys[0][1:]
+            pkeys[-1][1:] = pkeys[0][1:]
+            tracks.append({'bone': bi, 'channel': 'rotation', 'keys': rkeys})
+            tracks.append({'bone': bi, 'channel': 'position', 'keys': pkeys})
+    return tracks
+
+
 def curled(c):
     """Base pose of a body sitting low in the hat boat."""
     return [c['width'], c['height'], c['width']]
@@ -545,6 +634,28 @@ def state(action, t, c, height):
         lift = c['bounce_ratio']*height*q; s = [1-.01*q, 1+.02*q, 1-.01*q]
     elif action == 'sway':
         r = [c['chin_up'], 0., c['sway']*math.sin(2*math.pi*t/d)]
+    elif action == 'rump_dance':
+        # Joyful frontal rump-shake dance (八景 正面ケツ振り, L36/W2/W4): 4 left-right swings per 2.4 s loop,
+        # upright chin-up posture (+1.5 deg pitch, never pitched forward), tiny bounce per swing (feet land each
+        # swing), subtle upward stretch at swing peaks (never squash), root yaw opposite to rear swing with roll
+        # lagging 90 deg. Composed pitch+roll stays within 5 deg.
+        cycles = c.get('cycles', 4)
+        ph = 2 * math.pi * cycles * t / d
+        sw = math.sin(ph)
+        bounce = sw * sw
+        amp = c.get('amp', 1.0)
+        yaw_deg = c.get('yaw', 9.0) * amp
+        roll_deg = c.get('roll', 3.5) * amp
+        pitch_deg = c.get('pitch', 1.5)
+        lift_ratio = c.get('lift_ratio', 0.04)
+        stretch = c.get('stretch', 0.03)
+        shift_ratio = c.get('shift_x', 0.02) * amp
+        h = 1.0 + stretch * bounce
+        w = h ** -0.5
+        s = [w, h, w]
+        r = [pitch_deg, yaw_deg * sw, -roll_deg * math.cos(ph)]
+        lift = lift_ratio * height * bounce
+        shift = [shift_ratio * height * sw, 0.0]
     elif action == 'push':
         back, out = c['windup_shift']*height, -c['lunge_shift']*height
         if t < .45:
@@ -1548,6 +1659,14 @@ def predator_wing_tracks(model, action, samples, c):
                 pulse = bump((q * l['licks']) % 1.0) * bump(q)
                 roll += pw['lick_roll'] * pulse
             return [pitch, sign * yaw, sign * roll]
+        if action == 'rump_dance':
+            ph = 2 * math.pi * c.get('cycles', 4) * t / d
+            beat = 0.5 - 0.5 * math.cos(2 * ph)
+            asym = math.sin(ph)
+            yaw = pw['fold_yaw'] - pw['flutter_yaw'] * beat - sign * pw.get('asym_yaw', 0.0) * asym
+            roll = pw['fold_roll'] + pw['flutter_roll'] * beat + sign * pw.get('asym_roll', 0.0) * asym
+            pitch = pw.get('pitch', 0.0) * beat
+            return [pitch, sign * yaw, sign * roll]
         return [0.0, 0.0, 0.0]
 
     tracks = []
@@ -1661,6 +1780,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         tracks = [{'bone': root, 'channel': ch, 'keys': k} for ch, k in keys.items()]
         tracks += flourish_tracks(model, name, samples, cfg, c)+family_braid_tracks(model, name, samples, keys, root, hat, c)
         tracks += predator_wing_tracks(model, name, samples, c)
+        tracks += rump_dance_tracks(model, samples, c, height)
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c)

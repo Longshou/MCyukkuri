@@ -10,9 +10,15 @@
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
+<<<<<<< HEAD
   "lore_recipe_sha256": "a817ac4780ce3dbff9d9d31e39235e1824ba731cd2626acc11299230f365278e",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
   "lore_author_sha256": "8aa2e6dfa09d5573e1b7a8ed5587438cbaa7f6aed4475fbff4710a54f718cb7a",
+=======
+  "lore_recipe_sha256": "69bf5dc62383d6c65ce6d1182e89ffddd4a8f1dcec43168aed59e2c1c1428a93",
+  "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
+  "lore_author_sha256": "6a75981552957d351be907f8e1432dbb4347d38971ff1091514c11dee63ddcf4",
+>>>>>>> 56631c059 (art: author rump_dance base clip, per-family variants, and moments rows)
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "a007b28152fef6b2272c501f19cd7ff0650180bb8279f772c12ee01e35213e4a",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
@@ -32,7 +38,11 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "3fc7d7962db53b9a9f4ec603d2d2cd3a3bb9e56ed612d30484b0c6e8a7f48086",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
+<<<<<<< HEAD
   "runtime_sha256": "a416501c28c1b17457320b8632cbbec756959d25d897c83a05a00da7b124979f",
+=======
+  "runtime_sha256": "5d3537a7dae778fcb8b0ab5739a3e186970d3705bcdf8217775ad01625cc2c82",
+>>>>>>> 56631c059 (art: author rump_dance base clip, per-family variants, and moments rows)
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
