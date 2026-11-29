@@ -672,8 +672,6 @@ public final class DailyLife {
             if (leader.pet().ownedBy(current.songRuleOwner) && !leader.pet().conscience().breach(HouseRule.NO_SINGING))
                 current.songRuleOwner = null;
         }
-        if (current.contact > 1 && current.contact % 5 == 1 && entity.pet().ownedBy(current.songRuleOwner))
-            entity.pet().conscience().witnessedSong();
         if (current.kind == Kind.SING && current.contact % 20 == 1)
             level().sendParticles(ParticleTypes.NOTE, entity.getX(), entity.getEyeY()+.2, entity.getZ(), 1, .15, .05, .15, 0);
         // The audience answers the singer by how well it knows it: a happy face if acquainted, a neutral one if not.

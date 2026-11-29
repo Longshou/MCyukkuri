@@ -556,28 +556,33 @@ def _innocent_questions(window, trace):
 
 
 def _question_lie(window, trace):
-    """The owner heard the secret song from behind, long after it was over: the pet denies with an excuse, and the next question (the owner holds real evidence) breaks the lie."""
+    """The owner heard the secret song from behind, long after it was over. The pet's own numbers pick the first answer: an excuse (then the next question, with the owner's real evidence, breaks the lie) or, rarely, owning up at once (an accused penance; asked again it only flinches)."""
     heard = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*owner evidence kind=HEARD_ACT rule=no_singing', window)
     if not heard:
         return 'Missing the owner evidence of the heard song'
     pet = heard[1]
     rows = _questions(window, pet)
-    if [(row[1], row[2], row[3], row[4]) for row in rows] != [('QUESTION', 'SECRET', 'true', 'LIE'), ('QUESTION', 'SUSPECTED', 'true', 'EXPOSED_LIE')]:
-        return f'Expected an excuse, then the lie broken by the evidence the owner holds, got {rows}'
+    shape = [(row[1], row[2], row[3], row[4]) for row in rows]
+    lied = shape == [('QUESTION', 'SECRET', 'true', 'LIE'), ('QUESTION', 'SUSPECTED', 'true', 'EXPOSED_LIE')]
+    owned = shape == [('QUESTION', 'SECRET', 'true', 'CONFESS_UNDER_PRESSURE'), ('QUESTION', 'EXPOSED', 'false', 'INNOCENT_SCARED')]
+    if not (lied or owned):
+        return f'Expected an excuse then the lie broken by the evidence, or owning up at once then a flinch, got {rows}'
     if int(rows[0][0]) - int(heard[2]) < 200 or re.search(r'secret act interrupted', window):
         return 'The questions must come after the song is over (the act is no longer fresh), not interrupt it'
-    problem = _beat_matches_declared(window, ('excuse',))
+    entrance, first, learn = ('CAUGHT_LIE', ['startle'], 'lie_exposed') if lied else ('ACCUSED', ['bow'], 'caught')
+    if lied:
+        problem = _beat_matches_declared(window, ('excuse',))
+        if problem:
+            return problem
+    if not re.search(rf'uuid={pet} t=\d+ [^\n]*caught rule=no_singing evidence=(?:lie_broken|question_confess) owner=\S+ entrance={entrance}', window):
+        return f'The catch must be a {entrance} one'
+    problem = _penance_problem(_penance_beats(window, entrance, 'no_singing', pet), first, ['punished'])
     if problem:
         return problem
-    if not re.search(rf'uuid={pet} t=\d+ [^\n]*caught rule=no_singing evidence=lie_broken owner=\S+ entrance=CAUGHT_LIE', window):
-        return 'The broken lie must be caught as CAUGHT_LIE'
-    beats = _penance_beats(window, 'CAUGHT_LIE', 'no_singing', pet)
-    problem = _penance_problem(beats, ['startle'], ['punished'])
-    if problem:
-        return problem
-    gains = {reason: (int(a), int(b)) for reason, a, b in re.findall(rf'uuid={pet} t=\d+ [^\n]*obedience reason=(lie_exposed|lie_punished) owner=\S+ shift=(-?\d+) -> (-?\d+)', window)}
-    if set(gains) != {'lie_exposed', 'lie_punished'} or gains['lie_exposed'][1] - gains['lie_exposed'][0] != 5 or gains['lie_punished'][1] - gains['lie_punished'][0] != 2:
-        return f'A broken lie teaches 5 and its punishment 2 more, got {gains}'
+    gains = {reason: (int(a), int(b)) for reason, a, b in re.findall(rf'uuid={pet} t=\d+ [^\n]*obedience reason=(lie_exposed|lie_punished|caught) owner=\S+ shift=(-?\d+) -> (-?\d+)', window)}
+    want = {'lie_exposed': 5, 'lie_punished': 2} if lied else {'caught': 4}
+    if {reason: b - a for reason, (a, b) in gains.items()} != want:
+        return f'The lesson must be {want}, got {gains}'
     return _pleased_between(trace, rows[1][0], _answer_tick(window), pet)
 
 
@@ -615,7 +620,7 @@ for _tick in range(100, 6400, 20):
 _rule_lie.append((6450, 'yukkuri scenario tool_operator leave'))
 
 add('rule_question_lie', 'town', '禁止唱歌：听见了歌，盘问拆穿谎话', '禁止唱歌：听见了歌，盘问拆穿谎话',
-    '勾选「不准唱歌」，离开院子。在灵梦背后听完它偷唱的歌，等歌唱完后回到它面前，点「严厉盘问」：胆大机灵的灵梦会编借口否认，轮盘变成「继续逼问／训斥／弹额头／算了放过」；再点「继续逼问」，你确实听见了歌，当场拆穿，它崩溃认错，等你发落。',
+    '勾选「不准唱歌」，离开院子。在灵梦背后听完它偷唱的歌，等歌唱完后回到它面前，点「严厉盘问」：胆大机灵的灵梦多半编借口否认（偶尔直接招供，认错后再问只会缩），轮盘变成「继续逼问／训斥／弹额头／算了放过」；再点「继续逼问」，你确实听见了歌，当场拆穿，它崩溃认错，等你发落。',
     '约 2～4 分钟', [
         *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=100, self_control=25, boldness=100, attachment=25,
                           extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
@@ -623,7 +628,7 @@ add('rule_question_lie', 'town', '禁止唱歌：听见了歌，盘问拆穿谎�
     smoke=dict(ticks=6500, commands=_rule_lie, verify=_question_lie, verify_trace=True,
                forbid=[r'penance abandoned', r'secret act interrupted', r'caught rule=no_singing evidence=(?:sight|scold|blow)'],
                expect=[r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing', r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET evidence=true',
-                       r'\[rules\][^\n]*caught rule=no_singing evidence=lie_broken', r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
+                       r'\[rules\][^\n]*caught rule=no_singing evidence=(?:lie_broken|question_confess)', r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
 
 def _song_interrupt(window, trace):
     """The owner stands behind the singing pet where it cannot see them (only evidence), then scolds it mid-song: the scold is the catch, the song stops at once."""

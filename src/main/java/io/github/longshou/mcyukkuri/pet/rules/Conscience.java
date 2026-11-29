@@ -605,8 +605,13 @@ public final class Conscience {
         return guilt != null && owner.equals(guiltOwner) ? OptionalLong.of(pet.level().getGameTime() - at) : OptionalLong.empty();
     }
 
-    public void witnessedSong() {
-        if (guilt == HouseRule.NO_SINGING && pet.pet().ownedBy(guiltOwner)) ownerPerceives(Cue.FORBIDDEN_SING);
+    /**
+     * Every few ticks while a secret act is fresh (the song, the meal, the soak, the scuffle: any breach), the owner's own senses on it
+     * again: an owner who comes into mutual sight, or into earshot, mid-act is the catch or the evidence, as at the breach itself.
+     */
+    public void tickAct() {
+        if (guilt != null && pet.pet().ownedBy(guiltOwner) && now() - at <= ACTIVE_BREACH && secret.state(now()) == GuiltState.SECRET)
+            ownerPerceives(cueOf(guilt));
     }
 
     void witnessedYard(long crossing) {

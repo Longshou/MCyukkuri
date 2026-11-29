@@ -634,6 +634,7 @@ public final class PetLife {
         if (cooldown > 0) cooldown--;
         lessons.tick(); care.tick(); tickPerformance(); tickOwnerLine(); tickAbandoned();
         discovery.tick(animal);
+        if (animal.tickCount % 5 == 0) conscience.tickAct();
         if (animal.tickCount % 20 == 0) {
             var records = PetPrivileges.get((ServerLevel) animal.level()).conduct().cases(animal.getUUID());
             for (var entry : records) if (entry.judged(animal.getUUID()) && learnedDiscoveries.add(entry.brood))
