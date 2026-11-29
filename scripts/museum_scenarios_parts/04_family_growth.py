@@ -68,6 +68,12 @@ def _birth_family_ring(sid, far):
         # who began the attendance may stay short of the ring: begun -> in place, and every ended line says in_place=true.
         def lines(actor, message):
             return [m[0] for m in re.finditer(rf'\[family\][^\n]*uuid={_uuid_text(key, actor)} [^\n]*{message}[^\n]*', log)]
+        def comfort_after(line, actor):
+            # The mate of a newborn that fell hard answers its comfort errand (FamilyLife.comfort) even mid-walk; his own state
+            # line then reads task=COMFORT, and that end is the designed takeover, not a walk pulled off the ring.
+            at = int(re.search(r' t=(\d+) ', line)[1])
+            return any(f'uuid={_uuid_text(key, actor)}' in m[0] and 'task=COMFORT' in m[0]
+                       and int(re.search(r' t=(\d+) ', m[0])[1]) >= at for m in re.finditer(r'\[status\][^\n]*', log))
         if not lines('warm', 'birth attendance in place '):
             return 'the warm child never stood in the ring'
         landings = [int(m[1]) for m in re.finditer(r'\[family\][^\n]* t=(\d+) [^\n]*birth landed ', log)]
@@ -78,10 +84,11 @@ def _birth_family_ring(sid, far):
             return int(re.search(r' t=(\d+) ', line)[1]) >= max(landings, default=0)
         for name in ('father', 'warm', 'far'):
             begun, placed, ended = (lines(name, f'birth attendance {what} ') for what in ('begun', 'in place', 'ended'))
-            if begun and not placed and (not ended or not all(over(line) for line in ended)):
+            if begun and not placed and (not ended or not all(over(line) or comfort_after(line, name) for line in ended)):
                 return f'{name} began the attendance but never stood in the ring'
         # A short second turn after the body already stood in place is the hurt newborn's comfort taking over (BirthGoal, priority 2).
-        if any(' in_place=false' in line and not over(line) and not lines(name, 'birth attendance in place ')
+        if any(' in_place=false' in line and not over(line) and not comfort_after(line, name)
+               and not lines(name, 'birth attendance in place ')
                for name in ('father', 'warm', 'cold', 'far') for line in lines(name, 'birth attendance ended ')):
             return 'someone left the ring walk unfinished while the labour ran'
         # Once the labour is perceived (the first attendance begins) a young beside its mother is not searched for; the bedtime carry
