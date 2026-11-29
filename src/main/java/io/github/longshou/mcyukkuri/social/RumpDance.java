@@ -50,8 +50,8 @@ public final class RumpDance {
         return ramp(eagerness, WILLING_FROM, KEEN_FROM) * songCoefficient;
     }
 
-    /** The chance the dance is picked among the leisure kinds: its weight against a baseline of 1 for the song and the exercise together. */
-    public static double pickChance(double weight) { return weight / (weight + 1); }
+    /** The chance the dance is picked among the leisure kinds: its weight against the weights of the song and the exercise together. */
+    public static double pickChance(double weight, double others) { return weight / (weight + others); }
 
     /** A session's length in ticks: 6 s for the barely willing, 14 s for the keenest. */
     public static int sessionTicks(double eagerness) { return SESSION_MIN + (int) Math.round(SESSION_SPAN * Math.clamp(eagerness, 0, 1)); }

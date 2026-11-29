@@ -2126,11 +2126,11 @@ add('rump_dance', 'town', '展示臀部：愿意的摇臀舞，害羞的只摆�
         home('dance_watch', 3, 1)],
     env=DAY, vantage=(0, 4),
     late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
-    smoke=dict(ticks=1100, commands=[
+    smoke=dict(ticks=1200, commands=[
         (1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
-        (60, f'yukkuri scenario care_click {sel("rule_pet")} show_rump'),
-        (700, f'yukkuri scenario care_click {sel("dance_shy")} show_rump'),
-        (1000, 'yukkuri scenario tool_operator leave')],
+        (140, f'yukkuri scenario care_click {sel("rule_pet")} show_rump'),
+        (760, f'yukkuri scenario care_click {sel("dance_shy")} show_rump'),
+        (1100, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session reserved kind=DANCE',
                 rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*rump dance done [^\n]*watchers=1 fond=1',
                 rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session result kind=DANCE',
@@ -2151,8 +2151,8 @@ add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便，�
     env=DAY, vantage=(0, 4),
     smoke=dict(ticks=1100, commands=[
         (1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
-        (60, f'yukkuri scenario care_click {sel("rule_pet")} show_rump'),
-        (500, f'yukkuri scenario care_click {sel("dance_firm")} show_rump'),
+        (140, f'yukkuri scenario care_click {sel("rule_pet")} show_rump'),
+        (600, f'yukkuri scenario care_click {sel("dance_firm")} show_rump'),
         (1000, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_loose_a} [^\n]*rump dance loosened [^\n]*bowel=\d+ -> \d+',
                 rf'\[needs\][^\n]*uuid={_dance_loose_a} [^\n]*poop (?:placed|stays a loose item)',
@@ -2161,15 +2161,20 @@ add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便，�
         forbid=[rf'uuid={_dance_loose_b} [^\n]*rump dance loosened', rf'uuid={_dance_loose_a} [^\n]*rump dance done']),
     reads=[('读灵梦的便意', f'yukkuri status {sel("rule_pet")} raw')])
 
-_rule_dances = _rule_owner(257) + [(13, f'yukkuri scenario owner_at {_rule_pet} away'), (13, 'scoreboard players set #dance_caught museum 0')]
+_rule_dances = _rule_owner(257) + [(13, f'yukkuri scenario owner_at {_rule_pet} away'), (13, 'scoreboard players set #dance_caught museum 0'), (13, 'scoreboard players set #dance_scold museum 0')]
 for _tick in range(100, 6400, 20):
     _rule_dances += [
         # Only the boredom that opens a leisure round is topped up until the breach is on record; the dance itself reads the pet's eagerness.
         (_tick, f'execute if score #dance_caught museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_dancing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
-        # The dance makes no sound: the owner who comes back in front of the dancing pet is seen, and sees (the catch by sight).
-        (_tick, f'execute if score #dance_caught museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_dancing"}} store success score #dance_caught museum run yukkuri scenario owner_at {_rule_pet} watch'),
+        # The breach is on record: the dance goes on unseen for about 100 ticks (it makes no sound, the owner is away), then the owner
+        # comes back in front of the dancing pet, is seen and sees (the catch by sight). The scold follows about 280 ticks after the catch
+        # (the startle, mutter and excuse are over), and the owner stays through the answer and leaves 560 ticks after the scold.
+        (_tick, f'execute if score #dance_caught museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_dancing"}} store success score #dance_caught museum run scoreboard players set #dance_scold museum 0'),
         (_tick + 1, 'execute if score #dance_caught museum matches 1.. run scoreboard players add #dance_caught museum 1'),
-        (_tick + 2, 'execute if score #dance_caught museum matches 30.. run yukkuri scenario tool_operator leave')]
+        (_tick + 2, f'execute if score #dance_caught museum matches 6 run yukkuri scenario owner_at {_rule_pet} watch'),
+        (_tick, f'execute if score #dance_caught museum matches 20.. if score #dance_scold museum matches 0 store result score #dance_scold museum run yukkuri scenario care_click {_rule_pet} cold'),
+        (_tick + 3, 'execute if score #dance_scold museum matches 1.. run scoreboard players add #dance_scold museum 1'),
+        (_tick + 4, 'execute if score #dance_scold museum matches 28.. run yukkuri scenario tool_operator leave')]
 _rule_dances.append((6450, 'yukkuri scenario tool_operator leave'))
 
 
@@ -2179,8 +2184,8 @@ def _dance_discipline(window, trace):
         return 'Missing caught rule=no_dancing'
     victim, caught_at = catch[1], int(catch[2])
     breach = re.search(rf'\[rules\][^\n]*uuid={victim} t=(\d+) [^\n]*breach rule=no_dancing watched=false', window)
-    if not breach or int(breach[1]) >= caught_at:
-        return f'The breach must be on record before the catch ({caught_at}), got {breach and breach[1]}'
+    if not breach or caught_at - int(breach[1]) < 60:
+        return f'The dance must go on unseen for at least 60 ticks before the catch ({caught_at}), breach at {breach and breach[1]}'
     # The dance makes no sound and the owner was away: the pet knows nothing until it sees the owner, so it dances on up to the catch.
     stops = [int(m[1]) for m in re.finditer(rf'\[daily\][^\n]*uuid={victim} t=(\d+) [^\n]*session stopped kind=DANCE', window)]
     if any(int(breach[1]) <= t < caught_at - 3 for t in stops):
@@ -2208,4 +2213,5 @@ add('rule_dance_sneak', 'town', '禁止摇臀舞：主人不在偷偷跳，被�
         *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
     smoke=dict(ticks=6500, commands=_rule_dances, verify=_dance_discipline, verify_trace=True,
                forbid=[r'penance abandoned', r'caught rule=no_dancing evidence=(?:confession|scold|blow)'],
-               expect=[r'\[rules\][^\n]*breach rule=no_dancing watched=false', r'\[rules\][^\n]*caught rule=no_dancing evidence=sight']))
+               expect=[r'\[rules\][^\n]*breach rule=no_dancing watched=false', r'\[rules\][^\n]*caught rule=no_dancing evidence=sight',
+                       r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))

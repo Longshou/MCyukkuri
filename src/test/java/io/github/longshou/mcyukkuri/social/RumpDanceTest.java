@@ -25,9 +25,9 @@ class RumpDanceTest {
         assertEquals(1.5, RumpDance.weight(.75, 1.5), 1e-9);
         assertEquals(1, RumpDance.weight(1, 1), 1e-9);
         assertTrue(RumpDance.weight(.5, 1.5) > RumpDance.weight(.5, 1));
-        assertEquals(0, RumpDance.pickChance(0), 1e-9);
-        assertEquals(.6, RumpDance.pickChance(1.5), 1e-9);
-        assertEquals(.5, RumpDance.pickChance(1), 1e-9);
+        assertEquals(0, RumpDance.pickChance(0, 4), 1e-9);
+        assertEquals(.6, RumpDance.pickChance(1.5, 1), 1e-9);
+        assertEquals(1.5 / 5.5, RumpDance.pickChance(1.5, 4), 1e-9, "a keen Reimu weighs the dance against her song (3) and the exercise (1)");
     }
 
     @Test void sessionLengthIsSixToFourteenSeconds() {

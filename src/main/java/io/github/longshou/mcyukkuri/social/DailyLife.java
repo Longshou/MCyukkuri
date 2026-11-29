@@ -396,9 +396,9 @@ public final class DailyLife {
         if (entity.mind().feeling().subdued()) return false;
         float song = 2 * entity.species().traits().song();
         Kind kind = !entity.childhood().canExercise() || entity.getRandom().nextFloat() * (song + 1) >= 1 ? Kind.SING : Kind.EXERCISE;
-        // The eager, cheerful and unrestrained dance instead, the most so the species that sings (a willing, free body; a shy one only before company).
+        // The eager, cheerful and unrestrained dance as a third kind, weighed against the song and the exercise (a willing, free body; a shy one only before company).
         if (RumpDancer.may(entity) && !(RumpDancer.shy(entity) && inEarshot(companion) == null) && entity.getRandom().nextDouble()
-                < RumpDance.pickChance(RumpDance.weight(RumpDancer.eagerness(entity), entity.species().traits().song()))) kind = Kind.DANCE;
+                < RumpDance.pickChance(RumpDance.weight(RumpDancer.eagerness(entity), entity.species().traits().song()), song + 1)) kind = Kind.DANCE;
         return begin(kind, inEarshot(companion));
     }
     /**
