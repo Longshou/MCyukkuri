@@ -101,7 +101,9 @@ public final class YukkuriSocial implements MotorOwner {
      *  something else (a flight, a wound) resumes as soon as the body is free; the placed-hat scan is paced. */
     private long accessoryRetry, hatScan;
     private boolean accessoryFailed, surveyingOwnHat;
-    private static final int ACCESSORY_RESUME = 20, ACCESSORY_GIVE_UP = 200, HAT_SCAN = 10;
+    private UUID recalled;
+    private long recalledUntil;
+    private static final int ACCESSORY_RESUME = 20, ACCESSORY_GIVE_UP = 200, HAT_SCAN = 10, RECALL = 1200;
     public int greetClicks() { return greetClicks; }
     public boolean greeting() { return entity.level().getGameTime() < greetUntil; }
     public boolean greetForPractice(Entity guest) {
@@ -489,7 +491,12 @@ public final class YukkuriSocial implements MotorOwner {
     /** Retrieving the real accessory has headwear priority, independent of optional greetings and their cooldown. */
     public boolean retrievingAccessory() { return task == Task.ACCESSORY; }
     /** Out for its own hat (or surveying the way to it): rain a body keeps dry of is walked into for it ({@code Reactions.Weather.keepDry}). */
-    public boolean fetchingOwnHat() { return task == Task.ACCESSORY || surveyingOwnHat; }
+    public boolean fetchingOwnHat() { return task == Task.ACCESSORY || surveyingOwnHat || recallingOwnHat(); }
+    /** It just knew its own placed hat on the water and is going for it (the aquatic reclaim runs it): a high errand that the grief
+     *  of losing the hat does not hold the body from, for a bounded spell. */
+    public boolean recallingOwnHat() {
+        return recalled != null && entity.tickCount < recalledUntil && recalled.equals(entity.life().custody().boat()) && !entity.isPassenger();
+    }
 
     public boolean startAccessory() {
         if (task != Task.NONE || entity.tickCount < accessoryRetry || entity.life().hasAccessory() || entity.life().accessoryCustodied()
@@ -502,6 +509,8 @@ public final class YukkuriSocial implements MotorOwner {
             for (var hat : entity.level().getEntitiesOfClass(PlacedHatEntity.class, entity.getBoundingBox().inflate(16),
                     placed -> placed.ownerYukkuri() == null && Senses.sees(entity, placed)))
                 if (hat.recognisedBy(entity)) {
+                    recalled = hat.getUUID();
+                    recalledUntil = entity.tickCount + RECALL;
                     entity.showReaction("surprise", "", FaceTier.Tier.SHORT);
                     return false;
                 }

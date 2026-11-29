@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
@@ -217,14 +218,14 @@ final class Ashore implements Intent {
     /** The family landing must also be reachable by the young who will leave under their own power. */
     private boolean youngCanLand(PlacedHatEntity hat) {
         for (var child : AquaticLife.young(owner))
-            if (child.getVehicle() == hat && AquaticLife.jumper(child) && Waters.brimAshore(hat, child) == null) return false;
+            if (child.getVehicle() == hat && leavesByItself(child) && Waters.brimAshore(hat, child) == null) return false;
         return true;
     }
 
     /** A young of hers on the hull leaving it by its own power: with a way ashore of its own, or taking it already. */
     private boolean youngLeaving(PlacedHatEntity hat) {
         for (var child : AquaticLife.young(owner)) {
-            if (child.getVehicle() != hat || !AquaticLife.jumper(child)) continue;
+            if (child.getVehicle() != hat || !leavesByItself(child)) continue;
             var running = IntentRunner.running(child);
             if (running != null && running.intent().id().equals("follow_ashore") || Waters.brimAshore(hat, child) != null) return true;
         }
@@ -335,8 +336,14 @@ final class Ashore implements Intent {
 
     /** Her nearest young aboard that cannot get off the hull by itself: one in the hollow that cannot hop has to be taken up
      *  first. One already riding her head is carried already — it comes ashore with her and her braid sets it down there. */
+    /** A young that can hop and whose own way ashore has not been refused: a hopper whose follow_ashore failed (no room to turn, no
+     *  landing) is taken by her like one that cannot hop, instead of being waited for. */
+    private static boolean leavesByItself(YukkuriEntity child) {
+        return AquaticLife.jumper(child) && !Drive.failed(child, "follow_ashore");
+    }
+
     private YukkuriEntity dependentAboard(PlacedHatEntity hat) {
-        for (var y : AquaticLife.young(owner)) if (y.getVehicle() == hat && !AquaticLife.jumper(y)) return y;
+        for (var y : AquaticLife.young(owner)) if (y.getVehicle() == hat && !leavesByItself(y)) return y;
         return null;
     }
 
