@@ -66,14 +66,15 @@ def bank_boarding_result(window):
     return water_aftermath(window)
 
 
-def _to_water_chain(sid, may_hop=False):
+def _to_water_chain(sid, may_hop=False, counted=False):
     """Reunion, then the lift to the water, the set-down at the berth, the hat, the lift aboard and the launch: one parent, one child, in order.
 
     ``may_hop``: a newborn hops from birth, so it may board the placed hat as a guest by itself instead of being carried to the
     berth; the reunion, set_out, the placed hat and the full launch stay required either way. The reunion is either the greeting
     of a young that stood still for the parent (``child search reunited``) or the lift that retrieves it
     (``carry lift started ... purpose=RETRIEVE``, FamilyLife.tickLandChildSearch takes the pickup before the greeting when the
-    parent wants to carry the young home: no reunion line is logged then)."""
+    parent wants to carry the young home: no reunion line is logged then). counted: the parent went to the young she had counted
+    and missed, so the reunion is her count's own line (headcount settled ... how=reunited) as well."""
     a, c = _uuid_text(sid, 'a'), _uuid_text(sid, 'c1')
     carried = (rf'\[aquatic\][^\n]*uuid={a}[^\n]* set_out carry child={c} purpose=to_water\b'
                rf'[\s\S]*\[family\][^\n]*uuid={a}[^\n]* carry grip [^\n]*uuid={c}'
@@ -83,7 +84,8 @@ def _to_water_chain(sid, may_hop=False):
     hopped = (rf'\[hat\][^\n]* placed owner={a}\b[^\n]*water=true'
               rf'[\s\S]*\[hat\][^\n]* boarded rider={c} own=false\b')
     reunion = (rf'(?:\[family\][^\n]*uuid={a}[^\n]* child search reunited child={c}\b'
-               rf'|\[family\][^\n]*uuid={a}[^\n]* carry lift started [^\n]*purpose=RETRIEVE child={c}\b)')
+               rf'|\[family\][^\n]*uuid={a}[^\n]* carry lift started [^\n]*purpose=RETRIEVE child={c}\b'
+               + (rf'|\[family\][^\n]*uuid={a}[^\n]* headcount settled child={c} how=reunited\b' if counted else '') + ')')
     return (reunion +
             rf'[\s\S]*\[intent\][^\n]*uuid={a}[^\n]* start id=set_out\b'
             rf'[\s\S]*' + (rf'(?:{carried}|{hopped})' if may_hop else carried)
@@ -570,7 +572,7 @@ pond('afloat_family_ashore', '岸上走远的赤油：回岸清点、寻回再�
                                    rf'[\s\S]*\[intent\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* end id=come_ashore result=DONE\b'
                                    rf'[\s\S]*headcount settled child={_uuid_text("afloat_family_ashore", "c1")} how=reunited\b'
                                    rf'[\s\S]*\[intent\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* start id=set_out\b',
-                                   _to_water_chain('afloat_family_ashore', may_hop=True)],
+                                   _to_water_chain('afloat_family_ashore', may_hop=True, counted=True)],
                 forbid=[r'child search reunited [\s\S]*child search reunited ', r'\[body\][^\n]* invariant\b', r'death settled into remains',
                         rf'\[family\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* headcount settled child=\S+ how=reunited[\s\S]*headcount settled child=\S+ how=reunited']))
 
@@ -635,13 +637,13 @@ def _headcount_family(parent, dz, label, near, far, away_after=None, **traits):
 pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', '出航前清点：少了一个，等、找还是放弃',
      '三位亲油各在西岸，木棍在脚边，带着孩子要出航。冷淡亲油（依恋 15）身边只有一只赤油，另一只在对岸近三十格外、她从没见过：她数了数，发现少了一个，环顾、担心、呼唤，没人应答；意愿不高，先站着等一会儿，再等也等不来就回头看一眼放弃，出航。含泪亲油（依恋 65）的第二只赤油先在她身边、再走出她的视线到对岸：她同样发现少了一个，意愿高，真走到最后看见它的地方再叫一次，仍无应答就含泪回头一看，再出航。第三位低智力亲油数不过一只，身边两只、对岸一只：她只觉得“很多”，没有发现少了，直接出航。三位都只出航一次，不来回抱孩子',
      '约 3–4 分钟，建议倍速',
-     [*_headcount_family('a', -10, '冷淡·等了放弃', [('a1', 'baby')], (24, 12, 'a2', 'baby'),
+     [*_headcount_family('a', -8, '冷淡·等了放弃', [('a1', 'baby')], (24, 12, 'a2', 'baby'),
                          attachment=15, intelligence=55, friendliness=20, self_control=40),
-      *_headcount_family('b', 10, '含泪·去找', [('b1', 'baby')], (24, -12, 'b2', 'baby'), away_after=60,
+      *_headcount_family('b', 9, '含泪·去找', [('b1', 'baby')], (24, -12, 'b2', 'baby'), away_after=60,
                          attachment=65, intelligence=55, friendliness=20, self_control=45),
-      *_headcount_family('c', 0, '智20·数不清', [('c1', 'baby'), ('c3', 'baby')], (12, -12, 'c2', 'baby'),
+      *_headcount_family('c', 4, '智20·数不清', [('c1', 'baby'), ('c3', 'baby')], (12, -12, 'c2', 'baby'),
                          attachment=60, intelligence=20, friendliness=70, self_control=60)],
-     late=[Retry(f'execute as {sel("b2")} at @s run tp @s ~{24 - (bank_dx(10) - 4)} ~ ~-22', sel('b2'), tries=1, first=60)],
+     late=[Retry(f'execute as {sel("b2")} at @s run tp @s ~{24 - (bank_dx(9) - 4)} ~ ~-21', sel('b2'), tries=1, first=60)],
      note='日志：每位亲油 [family] headcount tally expected=N perceived=M cap=C exact=… → 少了且数得清才有 headcount noticed missing=[…] basis=departure（环顾、担心、呼唤；一次）→ headcount decision … choice=WAIT|SEARCH|LEAVE（will/weight/pressure/self_control/wait 读数）→ （等：站着按间隔呼唤，等后再选只能找或放；找：headcount search 真走到最后看见处）→ headcount left … reason=gave_up returns=false 或 headcount settled。冷淡亲油 WAIT→LEAVE，含泪亲油 SEARCH；智20 亲油 cap=1，expected=3 perceived=2 不发现、不点名，直接出航。三位 set_out complete 各一次，不出现 RETRIEVE 来回抱。对岸的赤油在围栏里，不被任何亲油从世界里读到。含泪亲油的第二只赤油由场景在开场 60 tick 后 tp 到对岸（只提供“她见过它再看不见”的前提）。' + _DESIRE_NOTE,
      reads=[('读冷淡亲油', f'yukkuri status {sel("a")} raw'), ('读含泪亲油', f'yukkuri status {sel("b")} raw'),
             ('读智20亲油', f'yukkuri status {sel("c")} raw')],

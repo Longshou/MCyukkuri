@@ -53,7 +53,7 @@ public final class Headcount {
         float size;
         Account account = Account.NONE;
         int tried;
-        long leftAt, noticedAt = Long.MIN_VALUE, cryAt = -1;
+        long leftAt, noticedAt = -1, cryAt = -1;
         long region = Long.MIN_VALUE;
         /** The size her hull refused it at (0: none): she does not set out again on the same refusal. */
         float fullSize;
@@ -66,7 +66,7 @@ public final class Headcount {
     private final FamilyLife family;
     private final Map<UUID, Kid> kids = new LinkedHashMap<>();
     private boolean active;
-    private long observed = Long.MIN_VALUE;
+    private long observed = -1;
     private int[] lastTally = {-1, -1, -1};
 
     Headcount(FamilyLife family) { this.family = family; }
@@ -140,8 +140,9 @@ public final class Headcount {
 
     private void perceive(YukkuriEntity e, YukkuriEntity child, boolean contact, long now) {
         var kid = kid(child.getUUID());
-        // at her side: on her, or within the distance this child ordinarily keeps to its parent (not what her gathering asks of it now)
-        boolean near = contact || child.distanceTo(e) <= child.family().followRadius();
+        // at her side: on her, or a few blocks from her (twice the distance this child ordinarily keeps to its parent, at least 3.5): she knows
+        // by sound and by the corner of her eye that it is there, though she is not looking at it
+        boolean near = contact || child.distanceTo(e) <= Math.max(3.5, 2 * child.family().followRadius());
         long region = HeadcountMath.region(child.getBlockX(), child.getBlockZ());
         // her own hull is no place to be reunited from: ashore, or the child is on her
         boolean together = near && (contact || !e.isPassenger());
@@ -249,7 +250,7 @@ public final class Headcount {
         int notice = HeadcountMath.notice(p.attachment(), p.intelligence());
         for (var entry : kids.entrySet()) {
             var kid = entry.getValue();
-            if (kid.account != Account.NONE || kid.tick < 0 || now - kid.tick < notice || now - kid.noticedAt < notice
+            if (kid.account != Account.NONE || kid.tick < 0 || now - kid.tick < notice || kid.noticedAt >= 0 && now - kid.noticedAt < notice
                     || counted(entry.getKey(), now)) continue;
             var tally = tally();
             return HeadcountMath.noticed(tally.perceived(), tally.expected(), tally.cap()) ? new Due(entry.getKey(), Basis.WATCH) : null;

@@ -122,7 +122,9 @@ final class SetOut implements Intent, FamilyRendezvous {
     @Override public boolean satisfied() {
         var hat = AquaticLife.hat(owner);
         return AquaticLife.afloat(hat) && hat.settled(owner) && AquaticLife.carried(owner) == null
-                && AquaticLife.young(owner).stream().allMatch(y -> hat.settled(y) || staying(y) != null);
+                && AquaticLife.young(owner).stream().allMatch(y -> hat.settled(y) || staying(y) != null)
+                // the count aboard is part of setting out: a child she cannot account for is dealt with before she goes
+                && countedAboard;
     }
 
     /** Why this young stays ashore now, or null. */
