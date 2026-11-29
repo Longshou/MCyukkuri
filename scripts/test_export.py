@@ -215,9 +215,15 @@ class ExportTests(unittest.TestCase):
         self.assertTrue(check_body(pipeline.ROOT, 'reimu', 'broken', data, clip, idle))
         clip['tracks'][0]['keys'][1] = [.37, 6, 180, -6]
         self.assertFalse(check_body(pipeline.ROOT, 'reimu', 'yaw_only', data, clip, idle))
-        # bank_beckon keeps its yaw: the channels sum to 69 degrees, the body leans under 9.
+        # A yawed clip can carry large Euler channels while leaning under 12 (composed tilt, not channel sum).
         clip['tracks'][0]['keys'] = [[0, -34.99, 74.65, -33.94], [.37, -36.02, 75.04, -34.94], [1, -34.99, 74.65, -33.94]]
         self.assertFalse(check_body(pipeline.ROOT, 'reimu', 'yawed', data, clip, idle))
+        # bank_beckon leans sideways 21..24.7 deg over the bank edge (approved tilt_max 26 with tilt_why).
+        clip['tracks'][0]['keys'] = [[0, -56.9, 64.9, -56.1], [.37, -60.2, 62.1, -59.7], [1, -56.9, 64.9, -56.1]]
+        self.assertTrue(check_body(pipeline.ROOT, 'marisa', 'bank_beckon', data, clip, idle))
+        clip['parameters'] = dict(tilt_max=26, tilt_why='approved side lean over bank edge')
+        self.assertFalse(check_body(pipeline.ROOT, 'marisa', 'bank_beckon', data, clip, idle))
+        clip.pop('parameters')
         clip['tracks'][0]['keys'] = [[0, 0, 0, 0], [.37, 12.1, 0, 0], [1, 0, 0, 0]]
         self.assertTrue(check_body(pipeline.ROOT, 'reimu', 'over', data, clip, idle))
         clip['tracks'][0]['keys'][1] = [.37, 11.9, 0, 0]

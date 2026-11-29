@@ -1143,18 +1143,8 @@
       "faces": [
         [
           0,
-          0.2,
-          "closed_smile"
-        ],
-        [
-          0.2,
-          1.0,
-          "chewing_closed"
-        ],
-        [
-          1.0,
           1.6,
-          "closed_smile"
+          "pursed"
         ]
       ],
       "lore": "EH22-005 braid-held stick (the real vanilla stick she picked up; yukkuri make no tools); N09 mouth-held stick is a documented alternative. Project design: the braid tuft wraps the stick's top; the power half (markers power_start..power_end) draws the lower end aft through the water, the blade in from the catch to the finish (aquatic_tools.stroke) with a small root swing (braid_sweep) and the lower braid turning after the stick, the recovery curls the tail further out (braid_raise, a share of paddle_shared.curl), lifting the stick out and swinging it forward. Body pitch -5..+1.5, roll <= 1, a shoulder yaw twist and a drive squash leading the braid by body_lead_seconds. Braid bend and the hull gate: contact-safe/README.md.",
@@ -1220,18 +1210,8 @@
       "faces": [
         [
           0,
-          0.2,
-          "closed_smile"
-        ],
-        [
-          0.2,
-          1.0,
-          "chewing_closed"
-        ],
-        [
-          1.0,
           1.6,
-          "closed_smile"
+          "pursed"
         ]
       ],
       "lore": "Project design (user 2026-11-05 feedback 8: rowing without a stick the braid must really touch the water): boat_paddle's stroke with the bare braid. Seated low in the basin her braid only reaches the water beyond the brim when she leans out to her braid side (`lean` degrees of roll, her pitch scaled by `pitch_share` so the two stay within 12; `lean_out` an [x, z] shift that way and a little forward, so her rear hair stays off the basin wall) and draws the braid taut over the brim (`lean_stretch`, up to that share longer along it, as hat.py stretches it), from the catch through the pull. The tuft end follows `braid_path` as one closed curve (`braid_curve` loop): from the shared boat rest tuck out and down into the water at the catch (power_start), drawn aft under the hull's waterline (`stroke.water` hull: hull_forms, the waterline boat_paddle's blade aims under; at least half `stroke.depth` under through the whole power half) to the finish (power_end), lifted out and swung back to the rest tuck. The loop's seam (t=0) is the rest tuck with her upright, so a drift turn hands over without a jump. Markers `contact` and `stroke` are where the tuft really enters and leaves the water (aquatic_tools.stroke_gate); hull_gate keeps the braid out of the hull.",
@@ -1300,24 +1280,16 @@
       "loop": true,
       "applies": "aquatic_marisa",
       "root_support": "bank",
+      "tilt_max": 26,
+      "tilt_why": "用户要求岸边拨水不压扁自己、改用侧身倾斜（2026-11-29：能不能不要拨水的时候压扁自己，稍微侧身倾斜呢）",
       "faces": [
         [
           0,
-          0.2,
-          "closed_smile"
-        ],
-        [
-          0.2,
-          1.0,
-          "chewing_closed"
-        ],
-        [
-          1.0,
           1.6,
-          "closed_smile"
+          "pursed"
         ]
       ],
-      "lore": "Project design (user 2026-11-02: near the bank the hat is stroked in, the braid really in the water): Beckon ashore with the bare braid. She turns her braid side to the water before her, flattens on the bank edge and sinks toward that side; the tuft end follows `stroke`'s stroke (aquatic_tools.stroke, shared with the stick blade): in at the catch, drawn toward the bank under the surface through the power half (power_start..power_end), lifted just over the water and swung back out in the recovery. `stroke` is in model units from her feet in the bank's frame (-z toward the water): `water` the flush bank's surface (a vanilla source block 8/9 high), `edge` the farthest the bank can reach before her (Beckon's stroke point: half her width's diagonal and .05 block), `turn` her yaw, `lean_out` her shift toward the water; `root_support` bank: her lowest body point (no braid) stands on the bank top. Gate: aquatic_tools.stroke_gate. Markers `contact` and `stroke` are where the tuft really enters and leaves the water (gated): Beckon pushes the hat only between them, once per loop.",
+      "lore": "Project design (user 2026-11-02: near the bank the hat is stroked in, the braid really in the water; user 2026-11-29: lean sideways instead of flattening and use a focused working face): Beckon ashore with the bare braid. She turns her braid side to the water before her and leans sideways over the bank edge (21..24.5 deg roll, mild height 0.90..0.86, approved tilt_max 26) so the braid reaches under the surface without squashing her body; the tuft end follows `stroke`'s stroke (aquatic_tools.stroke, shared with the stick blade): in at the catch, drawn toward the bank under the surface through the power half (power_start..power_end), lifted just over the water and swung back out in the recovery. `stroke` is in model units from her feet in the bank's frame (-z toward the water): `water` the flush bank's surface (a vanilla source block 8/9 high), `edge` the farthest the bank can reach before her (Beckon's stroke point: half her width's diagonal and .05 block), `turn` her yaw, `lean_out` her shift toward the water; `root_support` bank: her lowest body point (no braid) stands on the bank top. Gate: aquatic_tools.stroke_gate. Markers `contact` and `stroke` are where the tuft really enters and leaves the water (gated): Beckon pushes the hat only between them, once per loop.",
       "triggers": [
         "Beckon: her own hat afloat within a braid stroke of the bank where she stands"
       ],
@@ -1338,14 +1310,14 @@
         "water": -1.78,
         "edge": 9.3,
         "turn": 80,
-        "lean_out": 3.0,
+        "lean_out": 2.0,
         "x": -3.0,
-        "catch_z": -13.4,
-        "finish_z": -11.8,
-        "depth": 1.6,
-        "air": 1.8,
+        "catch_z": -12.8,
+        "finish_z": -11.5,
+        "depth": 1.0,
+        "air": 1.4,
         "arc": 1.0,
-        "entry": 0.08
+        "entry": 0.1
       },
       "base_pose": "idle"
     },
@@ -1358,18 +1330,8 @@
       "faces": [
         [
           0,
-          0.2,
-          "closed_smile"
-        ],
-        [
-          0.2,
-          1.0,
-          "chewing_closed"
-        ],
-        [
-          1.0,
           1.6,
-          "closed_smile"
+          "pursed"
         ]
       ],
       "lore": "Project design (user 2026-11-04: within three blocks the hat is drawn in by stroking the water, beyond that she swims to it): Beckon while she swims beside her own hat. Treading water she turns her braid side to the hat (`turn`; Beckon faces the hat), leans 7-9 degrees into each stroke with the face kept up, and the tuft end follows `stroke` (aquatic_tools.stroke, as bank_beckon): in at the catch out toward the hat, drawn in to her side under the surface through the power half, lifted clear of the water and swung back out in the recovery. `stroke` is in model units from her bottom in that frame (-z toward the hat); `water` is the assumed floating waterline (the body floats about half under; a waterline 1 lower or higher still wets and clears the tuft). Markers `contact` and `stroke` are where the tuft enters and leaves that water (gated): the push lies between them. Gate: aquatic_tools.stroke_gate.",
@@ -2161,6 +2123,44 @@
         0.008,
         11
       ],
+      "display": {
+        "braid": {
+          "exclude": [
+            "marisa_bean",
+            "marisa_kotatsu"
+          ],
+          "out_keys": [
+            [0.0, 0],
+            [0.25, 2],
+            [0.55, 22],
+            [0.85, 13],
+            [1.15, 15],
+            [1.50, 7],
+            [1.80, 8],
+            [2.05, 24],
+            [2.40, 15],
+            [2.75, 16],
+            [3.05, 0],
+            [3.20, 0]
+          ],
+          "forward_keys": [
+            [0.0, 0],
+            [0.55, 3],
+            [1.15, -2],
+            [1.55, 4],
+            [2.05, 3],
+            [2.75, -2],
+            [3.05, 0],
+            [3.20, 0]
+          ],
+          "wags": [
+            [0.50, 1.15, 5, 6.0],
+            [2.00, 2.75, 6, 6.0]
+          ],
+          "whip": 0.0,
+          "lag": 0.04
+        }
+      },
       "faces": [
         [
           0,

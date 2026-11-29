@@ -142,12 +142,13 @@ def state(action, t, c, height):
             # boat_paddle does at the loop's seam, where a drift turn hands over.
             k = lean_share(paddle_phase(t, c)); r[0] *= c['pitch_share']; r[2] -= c['lean']*k; shift = [v*k for v in c['lean_out']]
     elif action == 'bank_beckon':
-        # Ashore at the water's edge (Beckon): she turns her braid side to the water before her (yaw is free), leans out over the
-        # edge toward that side and flattens while the tuft is in the water (press: the stroke's depth share), so the braid
-        # reaches under the surface; she rises as it lifts out, swaying a little with the stroke. Tilt <= 12; braid_path 'stroke'.
+        # Ashore at the water's edge (Beckon): she turns her braid side to the water before her (yaw is free) and leans
+        # sideways over the bank edge (21..24.5 deg roll, only mild residual squash height 0.90..0.86; approved tilt_max
+        # and tilt_why in recipe.json) so the braid reaches under the surface without flattening her body; she eases up
+        # slightly as it lifts out, swaying a little with the stroke. braid_path 'stroke'.
         u = paddle_phase(t, c); b = c['stroke']; press = min(1., max(0., -stroke(u, b)[0]/b['depth']))
-        s = [1.03+.05*press, .72-.14*press, 1.02+.05*press]
-        r = to_euler(euler([0, b['turn']+4*math.sin(2*math.pi*u), 0])@euler([-2-1.5*press, 0, -8.5-1.5*press]))
+        s = [1.02+.02*press, .90-.04*press, 1.02+.02*press]
+        r = to_euler(euler([0, b['turn']+4*math.sin(2*math.pi*u), 0])@euler([-2-1.5*press, 0, -21-3.5*press]))
         shift[1] = -b['lean_out']
     elif action == 'water_beckon':
         # Beckon while swimming beside her hat: treading water she turns her braid side to it (yaw free) and leans into each

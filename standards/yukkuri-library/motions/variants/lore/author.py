@@ -1428,12 +1428,13 @@ def flourish_tracks(model, action, samples, cfg, c):
         def track(bone, value):
             tracks.append({'bone': bone, 'channel': 'rotation', 'keys': [[round(t, 8), *[round(v, 5) for v in value(t)]] for t in samples]})
         hand, braid = braid_carried(model, 'hand_right')
-        if braid and 'braid' in display:
+        if braid and 'braid' in display and model['id'] not in display['braid'].get('exclude', ()):
             spec = display['braid']
             track(hand, lambda t: [held(spec, 'forward_keys', t), 0, held(spec, 'out_keys', t)+wag(spec, t)])
-            for k in range(1, 6):  # the wag runs down the joints, each a little later
-                joint = names.get(f'hand_right_braid_{k}')
-                if joint is not None: track(joint, lambda t, k=k: [0, 0, spec['whip']*wag(spec, t-k*spec['lag'])])
+            if spec.get('whip'):
+                for k in range(1, 6):  # the wag runs down the joints, each a little later
+                    joint = names.get(f'hand_right_braid_{k}')
+                    if joint is not None: track(joint, lambda t, k=k: [0, 0, spec['whip']*wag(spec, t-k*spec['lag'])])
         elif 'sideburn' in display or 'cheek_lock' in display:
             for bone, side in (('hand_right', 1), ('hand_left', -1)):
                 hand, group, parts = appendage_group(model, bone)
@@ -1682,6 +1683,10 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
             appendage_gate(model, name, samples, tracks, c, height, TOOLS['palette'])
         out[name] = {'duration': d, 'loop': c['loop'], 'tracks': tracks,
                      'expression_spans': faces(cfg, c, ident), 'expression_yield': cfg['expression_yield'], **fields}
+        if 'tilt_max' in c:
+            if 'tilt_why' not in c:
+                raise ValueError(f'{name}: tilt_max requires tilt_why')
+            out[name].setdefault('parameters', {}).update({'tilt_max': c['tilt_max'], 'tilt_why': c['tilt_why']})
         if 'hat_transfer' in c:out[name]['hat_transfer']=c['hat_transfer']
         if cache:
             cache.put(key, out[name])

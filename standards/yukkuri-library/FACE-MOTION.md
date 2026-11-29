@@ -44,6 +44,7 @@
 - 低温冻僵解冻（`cold_thaw`）初稿计划用 `frozen → waking → blank_confused → cold`，但 `waking` 一只眼已睁开不算闭眼（切到 `blank_confused` 眼高差 2.12），且 `blank_confused → cold` 眼高差 1.06 超出 0.9；改为抖霜段保持闭眼 `frozen`，睁眼愣神改 `confused_small` 再回 `cold`（眼位差 0.02、眼高差 0.795），三拍零跳变。
 - 成批修如厕（`toilet*`）、`labor`、`puff_teary`、`behavior_mold_sorrow`、`behavior_window_envy`、`doze_off`、`wake` 与各演出行时，不删减表达情绪的表情：进出 `puff` 族插真正闭眼的 `impact`／`impact_teary`／`hmph`（注意 `cheek_puff` 虽无预设被检查器视作闭眼，贴图实为睁眼 `angry` 眼位），`surprise` 与眯眼哭喊 `cry` 眼高差 1.06 超限时，不拿睁眼哭喊 `open_cry` 顶替 `cry`（眼型不同、力度不同），而是 `surprise → open_cry → cry` 逐级收眼，原脸全留；循环首尾衔接做不到逐级时让脸钟长于循环、末段停在 `teary`；`waking`／`sleepy` 接 `surprise` 的一次性睁眼是醒来本身，保留原脸并入基线，不换成 `confused_small`，1 秒重复循环的演出行拆成两步循环给足每张脸 ≥0.5 秒停留。
 - 片段、演出行自带的笑脸（划桨 `closed_smile`、进食的 `happy` 等）不知道个体刚经历过什么：运行时由 `FaceGate` 在发布处按个体的低点把过高的脸换成梯子上的低一级，片段和演出行的时间线一概不改、不删脸；某脸要进梯子，须先进 `FaceMood` 的档位表，梯子相邻两级过眼位规则（`--calming`）。
+- 干活／划水／拨水类循环片段不用微笑或咀嚼脸：`bank_beckon`、`water_beckon`、`boat_paddle`、`boat_paddle_braid` 曾套用 `closed_smile / chewing_closed / closed_smile`，观感像在笑或嚼东西而非干活；按第 4 条改为整段保持抿嘴专注脸 `pursed`，零眼位切换且贴合发力状态。
 
 ## 补充规则
 

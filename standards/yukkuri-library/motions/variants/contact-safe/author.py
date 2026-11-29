@@ -141,6 +141,10 @@ def compile_revision(model, cfg, face, cache=None):
         lowest = min(sum(row[k]*(v[k]-pivot[k]) for k in range(3))+pivot[1] for v in points)
         return floor-lowest
 
+    lore_cfg = lore = None
+    if cfg.get('lore'):
+        lore_cfg = json.loads((LIBRARY/cfg['lore']).read_text(encoding='utf-8'))
+        lore = runpy.run_path(str((LIBRARY/cfg['lore']).parent/'author.py'))
     result = {}
     for action in cfg['actions']:
         if cache:
@@ -161,6 +165,8 @@ def compile_revision(model, cfg, face, cache=None):
                 keys[c].append([round(t, 8), *[round(x, 7) for x in value]])
         clip = {'duration': duration, 'loop': model['clips'][action]['loop'],
                 'tracks': [{'bone': root, 'channel': c, 'keys': k} for c, k in keys.items()]}
+        if action == 'puff' and lore and cfg['puff'].get('display'):
+            clip['tracks'] += lore['flourish_tracks'](model, 'puff', times, lore_cfg, {'display': cfg['puff']['display']})
         if action in ('puff', 'exercise_all'):
             start, span = (0, duration) if action == 'puff' else (10.4, cfg['exercise_all_puff_seconds'])
             clip['expression_spans'] = puff_faces(cfg, model['id'], start, span)
@@ -170,9 +176,7 @@ def compile_revision(model, cfg, face, cache=None):
             cache.put(key, clip)
     # World-setting motions (v9): new clip names the game selects from everyday behaviors.
     owned = set()
-    if cfg.get('lore'):
-        lore_cfg = json.loads((LIBRARY/cfg['lore']).read_text(encoding='utf-8'))
-        lore = runpy.run_path(str((LIBRARY/cfg['lore']).parent/'author.py'))
+    if lore:
         result.update(lore['compile_clips'](model, lore_cfg, root, ground, height, cache=cache))
         owned = set(lore['TOOLS']['EXPORT_CLIPS'])  # aquatic_tools lays the braid itself in these clips
         # A lore clip whose braid this model lays by key poses (braid_keys.py) keeps them: the follow replaces the chain root.
@@ -313,7 +317,7 @@ def braid_follow(model, cfg, corrected=None):
     out = {}
     for action in spec['actions']:
         clip = (corrected or {}).get(action) or model['clips'].get(action)
-        if not clip: continue
+        if not clip or any(tr['bone'] == hand and tr['channel'] == 'rotation' for tr in clip['tracks']): continue
         count = math.ceil(clip['duration']/spec['sample_seconds']); times = [clip['duration']*i/count for i in range(count+1)]
         ys, zs = [], []
         for t in times:
