@@ -76,6 +76,22 @@ def _birth_family_ring(sid, far):
                        and int(re.search(r' t=(\d+) ', m[0])[1]) >= at for m in re.finditer(r'\[status\][^\n]*', log))
         if not lines('warm', 'birth attendance in place '):
             return 'the warm child never stood in the ring'
+
+        def search_takeover(line, actor):
+            # The 40-tick missing-dependent check can end the ring walk for a young that is really lost: search comes before ring by
+            # design, and that actor's own search follows the end.
+            at = int(re.search(r' t=(\d+) ', line)[1])
+            return any(f'uuid={_uuid_text(key, actor)}' in m[0] and 'family search started ' in m[0]
+                       and int(re.search(r' t=(\d+) ', m[0])[1]) >= at for m in re.finditer(r'\[family\][^\n]*', log))
+
+        def pos_near(actor, tick):
+            # The last logged position of this body at or before the tick (every body logs a [move] or [status] line when it ticks).
+            found = None
+            for m in re.finditer(rf'\[(?:move|status)\][^\n]*uuid={_uuid_text(key, actor)}[^\n]* t=(\d+) [^\n]*pos=(-?[\d.]+), (-?[\d.]+), (-?[\d.]+)', log):
+                if int(m[1]) > tick:
+                    break
+                found = (float(m[2]), float(m[4]))
+            return found
         landings = [int(m[1]) for m in re.finditer(r'\[family\][^\n]* t=(\d+) [^\n]*birth landed ', log)]
 
         def over(line):
@@ -84,10 +100,10 @@ def _birth_family_ring(sid, far):
             return int(re.search(r' t=(\d+) ', line)[1]) >= max(landings, default=0)
         for name in ('father', 'warm', 'far'):
             begun, placed, ended = (lines(name, f'birth attendance {what} ') for what in ('begun', 'in place', 'ended'))
-            if begun and not placed and (not ended or not all(over(line) or comfort_after(line, name) for line in ended)):
+            if begun and not placed and (not ended or not all(over(line) or comfort_after(line, name) or search_takeover(line, name) for line in ended)):
                 return f'{name} began the attendance but never stood in the ring'
         # A short second turn after the body already stood in place is the hurt newborn's comfort taking over (BirthGoal, priority 2).
-        if any(' in_place=false' in line and not over(line) and not comfort_after(line, name)
+        if any(' in_place=false' in line and not over(line) and not comfort_after(line, name) and not search_takeover(line, name)
                and not lines(name, 'birth attendance in place ')
                for name in ('father', 'warm', 'cold', 'far') for line in lines(name, 'birth attendance ended ')):
             return 'someone left the ring walk unfinished while the labour ran'
@@ -97,14 +113,24 @@ def _birth_family_ring(sid, far):
                       for line in lines(name, 'birth attendance begun ')), default=0)
         labour_end = max((int(re.search(r' t=(\d+) ', line)[1]) for name in ('father', 'warm', 'cold', 'far')
                           for line in lines(name, 'birth attendance ended ')), default=0)
-        if any(f'target={_uuid_text(key, name)}' in line and labour <= int(re.search(r' t=(\d+) ', line)[1]) <= labour_end
-               for name in ('warm', 'cold') for line in lines('father', 'family search started ')):
-            return 'the father searched for a young that was with its mother'
+        # A young really away from its mother (it wandered) is the dependency check's business: search before ring. Only a young
+        # standing beside her may not be searched for.
+        for name in ('warm', 'cold'):
+            for line in lines('father', 'family search started '):
+                if f'target={_uuid_text(key, name)}' not in line:
+                    continue
+                tick = int(re.search(r' t=(\d+) ', line)[1])
+                if not labour <= tick <= labour_end:
+                    continue
+                child_at, mother_at = pos_near(name, tick), pos_near('mother', tick)
+                if child_at is not None and mother_at is not None and (child_at[0] - mother_at[0]) ** 2 + (child_at[1] - mother_at[1]) ** 2 > 8.5 ** 2:
+                    continue
+                return 'the father searched for a young that was with its mother'
         if not lines('father', 'birth attendance begun ') and not (far and lines('father', 'family search started ')):
             return 'the father neither attended nor searched for the missing young'
 
     add(sid, 'family', title, title, text, '约 1–2 分钟临产，之后看迎接', [
-            *shed(8, 0), *large_nest(8, 0, 'mcyukkuri:large_yukkuri_nest'),
+            *shed(8, 0, half=4), *large_nest(8, 0, 'mcyukkuri:large_yukkuri_nest'),
             yk_on_nest('reimu', 8, 0, 'mother', large=True, uuid=bf['mother'], yaw=-90, lead=True, **pair_ready()),
             yk('reimu', 4, 1, 'father', uuid=bf['father'], yaw=-90, **pair_ready()),
             yk('reimu', 6, -3, 'warm', uuid=bf['warm'], stage='child', friendliness=92, attachment=92, kin=mother_kin, **pair_ready()),
