@@ -1052,10 +1052,10 @@ def _den_family_verify(log):
     if not homes[0] or len(set(homes)) != 1:
         return 'den family: parents and child did not claim one home before the death'
 
-    focus = events(mother, 'emotion', r'mourn focus target=remains distance=(\S+) approach=true attached=true yawError=(\S+)')
+    focus = events(mother, 'emotion', r'mourn focus target=remains distance=(\S+) approach=true pull=(\S+) yawError=(\S+)')
     if len(focus) != 1:
         return f'den family: expected one maternal approach to the remains, saw {focus}'
-    distance, yaw_error = map(float, focus[0][1])
+    distance, _, yaw_error = map(float, focus[0][1])
     if not (0 < distance <= 6 and yaw_error <= 15):
         return f'den family: maternal approach started at {distance} blocks with yaw error {yaw_error}'
     end = events(mother, 'emotion', r'mourn approach ended result=(?:arrived|blocked|timeout) distance=(\S+) yawError=(\S+)')
@@ -1064,8 +1064,9 @@ def _den_family_verify(log):
     remaining, yaw_error = map(float, end[0][1])
     if not (0 <= remaining < distance and yaw_error <= 15):
         return f'den family: mother went from {distance} to {remaining} blocks with final yaw error {yaw_error}'
-    if re.search(r'\[emotion\][^\n]* mourn focus [^\n]* approach=true attached=false\b', log):
-        return 'den family: an unattached mourner started walking'
+    # The family tableau (family/FamilyTableau): only a pull of 0.35 or more walks to the body.
+    if any(float(m[1]) < .35 for m in re.finditer(r'\[emotion\][^\n]* mourn focus [^\n]* approach=true pull=(\S+)', log)):
+        return 'den family: a mourner with too little pull started walking'
 
     outings = events(mother, 'forage', r'begin role=FAMILY phase=OUT\b')
     departures = [tick for tick, _ in outings if tick > death_tick]

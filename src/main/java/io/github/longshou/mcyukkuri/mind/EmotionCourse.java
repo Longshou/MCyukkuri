@@ -601,9 +601,12 @@ public final class EmotionCourse {
     // ---- body --------------------------------------------------------------------------------------------------------------------
     /** One look/approach per course, shared across the peak and easing goals and their interruptions. */
     private static final class GriefFocus {
+        /** The walk to a slot ends after a minute at most (a slow child still gets there) or once it has gained no ground for this long (stuck). */
+        private static final int WALK_CAP = 1200, STALL = 100;
         private RemainsEntity remains;
         private Vec3 stand;
-        private long nextSearch, walkUntil;
+        private long nextSearch, walkUntil, lastGain;
+        private double nearest;
         private boolean peakSeen;
         private String result;
 
@@ -630,14 +633,16 @@ public final class EmotionCourse {
                 Predicate<Vec3> allowed = at -> Departure.allowsAddress(y, BlockPos.containing(at));
                 stand = body == null ? SurfaceApproach.beside(y, point, stop, allowed)
                         : FamilyTableau.slot(y, point, body, FamilyTableau.ring(y, body, pull, .3), allowed);
-                if (stand != null) walkUntil = now + 200;
+                if (stand != null) { walkUntil = now + WALK_CAP; lastGain = now; nearest = Double.MAX_VALUE; }
             }
             GameplayLog.event(y, "emotion", "mourn focus target={} distance={} approach={} pull={} yawError={}",
                     point == null ? "none" : body == null ? "place" : "remains", distance, stand != null, Math.round(pull * 100) / 100.0, yawError(y, point));
         }
 
         private void walk(YukkuriEntity y, Vec3 point, long now) {
-            if (now >= walkUntil) result = "timeout";
+            double left = y.position().distanceTo(stand);
+            if (left < nearest - .05) { nearest = left; lastGain = now; }
+            if (now >= walkUntil || now - lastGain > STALL) result = "timeout";
             else if (point == null) result = "blocked";
             else {
                 var outcome = SurfaceApproach.walkResult(y, stand, remains != null && !remains.isRemoved() ? remains : null, .7);
