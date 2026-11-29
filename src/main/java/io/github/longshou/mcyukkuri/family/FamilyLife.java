@@ -1844,7 +1844,8 @@ public final class FamilyLife {
         if(task==Task.RECEIVE_COURT&&!courtship.canReceive())return false;
         if(task==Task.FETCH_HAT)return (chore!=null||!choreHat.isRemoved()&&choreHat.catches())&&taskTicks<2400&&Conductor.roleOf(entity)==null;
         if(task==Task.COMFORT)return comfortTicks>0;
-        if(task==Task.ATTEND)return attendance.canContinue();
+        // A young one called home leaves the tableau: a call elsewhere ends it like any family errand.
+        if(task==Task.ATTEND)return call.heard()==null&&attendance.canContinue();
         // Early nest tending yields to a booked exam and resumes when the duty ends.
         if(task==Task.BROOD){var pregnancy=brood();return pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&!birth.active()
                 &&!entity.duty().holds(Kind.EXAM)&&!entity.pet().discovery().leavesNest(entity,pregnancy);}
