@@ -53,18 +53,17 @@ land_birth('birth_land_caught', '父油摘帽接住新生儿再戴回', '父油�
                                              criteria='父油守在母油身旁看着她，快生了才摘帽；放帽后站定看着母油，不来回抖动；帽子接住新生儿')}))
 land_birth('birth_land_missed', '没帽接生，新生儿落地摔伤', '没帽接生，新生儿落地摔伤', 'natural', 'reimu',
            '灵梦父油没有帽子、不接生，单人软垫窝也接不住新生儿：母油临产先走出软垫窝，新生儿直接落地，摔伤哭泣，父母赶来安抚；伤口按普通规则处理。[choreo] 节拍为 site → term → exit → push → linger，没有 meet／place', 'land_missed')
-_bf = {k: uid('birth_family', k) for k in ('mother', 'father', 'warm', 'cold', 'far')}
+_bf = {k: uid('birth_family', k) for k in ('mother', 'father', 'warm', 'cold')}
 _bf_mother = f'Mother:{uuid_nbt(_bf["mother"])},Father:{uuid_nbt(_bf["father"])}'
 add('birth_family_ring', 'family', '母油临产，全家按亲疏围上来', '母油临产，全家按亲疏围上来',
-    '灵梦母油在软垫窝临产，灵梦父油没有帽子、不接生。听见她生产的家人按各自亲疏走来：亲近黏人的孩子和父油贴近围一圈（亲近的离得近），冷淡的孩子留在原地，'
-    '最远的孩子是否来取决于它走到哪里（听得见才来）；圈子留出她的出口。新生儿落地后各按性情反应（欢喜、好奇、吃醋或无动于衷）。读日志 [family] birth attendance 看谁来、站多近、怎么迎接。',
+    '灵梦母油在软垫窝临产，灵梦父油没有帽子、不接生。听见她生产的家人按各自亲疏走来：亲近黏人的孩子和父油贴近围一圈（亲近的离得近），冷淡的孩子留在原地；'
+    '圈子留出她的出口。新生儿落地后各按性情反应（欢喜、好奇、吃醋或无动于衷）。读日志 [family] birth attendance 看谁来、站多近、怎么迎接。',
     '约 1–2 分钟临产，之后看迎接', [
         *shed(8, 0),
         yk_on_nest('reimu', 8, 0, 'mother', uuid=_bf['mother'], yaw=-90, lead=True, **pair_ready()),
         yk('reimu', 4, 1, 'father', uuid=_bf['father'], yaw=-90, **pair_ready()),
         yk('reimu', 6, -3, 'warm', uuid=_bf['warm'], stage='child', friendliness=92, attachment=92, kin=_bf_mother, **pair_ready()),
         yk('reimu', 5, 4, 'cold', uuid=_bf['cold'], stage='child', friendliness=8, attachment=8, kin=_bf_mother, **pair_ready()),
-        yk('reimu', -9, 0, 'far', uuid=_bf['far'], stage='child', friendliness=92, attachment=92, kin=_bf_mother, **pair_ready()),
         f'yukkuri scenario bond {sel("mother")} {sel("father")}',
         home('mother', 8, 0),
         f'yukkuri scenario birth {sel("mother")} {sel("father")} natural'], spot='land_missed', vantage=(4, 12),
