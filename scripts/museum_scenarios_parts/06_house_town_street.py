@@ -2135,14 +2135,18 @@ add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀�
     reads=[('读灵梦的日常与压力', f'yukkuri status {sel("rule_pet")} raw')])
 
 add('rump_dance_shy', 'town', '展示臀部：害羞的只摆静止姿势', '展示臀部：害羞的只摆静止姿势',
-    '对信任你的宠物用互动轮盘「展示臀部」：自制高、不爱闹的帕秋莉不跳舞，只摆出静止的亮臀姿势并红着脸（受伤的宠物则哭着摆）。', '约 30 秒', [
+    '对信任你的宠物用互动轮盘「展示臀部」：意愿够跳舞、却胆小又依恋的帕秋莉仍不跳舞，只摆出静止的亮臀姿势并红着脸（受伤的宠物则哭着摆）。', '约 30 秒', [
         *_rule_court,
-        yk('patchouli', 0, 1, 'rule_pet', uuid=uid('rump_dance_shy', 'rule_pet'), lead=True, friendliness=30, self_control=90, boldness=20,
+        yk('patchouli', 0, 1, 'rule_pet', uuid=uid('rump_dance_shy', 'rule_pet'), lead=True, friendliness=95, self_control=90, boldness=20,
            skills={'wait': 5}, extra=_DANCE_DAILY),
         *own('rule_pet'), home('rule_pet', 0, -4)],
     env=DAY, vantage=(0, 4),
     smoke=dict(ticks=500, commands=[*_DANCE_OWNER,
+        # Three asks, 80+ ticks apart (a still pose lasts 80 ticks): the pet strolls between them, so this covers the moments it is
+        # free, and a dance on any ask would show in the log.
         (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
+        (240, f'yukkuri scenario care_click {_rule_pet} show_rump'),
+        (320, f'yukkuri scenario care_click {_rule_pet} show_rump'),
         (400, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[interaction\][^\n]*uuid={_dance_shy} [^\n]*action=SHOW_RUMP success=true [^\n]*pose=RUMP'],
         forbid=[rf'uuid={_dance_shy} [^\n]*session reserved kind=DANCE']))

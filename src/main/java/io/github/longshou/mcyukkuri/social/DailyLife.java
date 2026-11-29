@@ -276,8 +276,9 @@ public final class DailyLife {
         if (entity.level().isClientSide || !available(entity, false, kind == Kind.EXERCISE) || active() || cooldown > 0) return false;
         if (kind == Kind.EXERCISE && (!entity.childhood().canExercise()
                 || companion instanceof YukkuriEntity peer && !peer.childhood().canExercise())) return false;
-        // A shy one dances only before someone it trusts (a trusted owner or the peer it picked), never alone.
-        if (kind == Kind.DANCE && (!RumpDancer.may(entity) || companion == null && RumpDancer.shy(entity))) return false;
+        // A shy one dances only before the company it picked itself, never alone and never at the owner's show-rump command.
+        if (kind == Kind.DANCE && (!RumpDancer.may(entity) || RumpDancer.shy(entity)
+                && (companion == null || companion instanceof Player))) return false;
         return kind == Kind.NUZZLE || room() && TravelRange.nearHomeForLeisure(entity);
     }
     private boolean begin(Kind kind, Entity companion, boolean welcome) {
