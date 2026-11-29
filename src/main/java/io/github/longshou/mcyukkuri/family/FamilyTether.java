@@ -150,7 +150,7 @@ final class FamilyTether {
     private boolean holding() { return wait != null && WaitMath.holding(sinceSeen(), patience()); }
 
     /** It watched her leave (or was told to wait) and its patience is not used up: it waits where it stands, it is not lost. */
-    boolean waiting() { return wait != null && WaitMath.waiting(sinceSeen(), patience()); }
+    boolean waiting() { return wait != null && !entity().isInWaterOrBubble() && WaitMath.waiting(sinceSeen(), patience()); }
 
     /** A parent it knows and sees now, or null. */
     private YukkuriEntity seenCaregiver() {
@@ -174,6 +174,8 @@ final class FamilyTether {
     private void watchDeparture() {
         var e = entity();
         if (e.isPassenger()) { endWait("aboard"); return; }
+        // a young in the water is not waiting: it is in trouble and cries as it always did
+        if (e.isInWaterOrBubble()) return;
         long now = o.level().getGameTime();
         var parent = seenCaregiver();
         if (parent != null && leaving(parent)) {
