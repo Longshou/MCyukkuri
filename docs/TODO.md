@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 灵梦鬓发、帕秋莉颊发垂坠重做：末梢先动、弧形 | `.worktrees/wp-hair-lock-drape` | standards/yukkuri-library/motions/variants/lore/braid_keys.py, lore/author.py, lore/recipe.json (reimu/patchouli), BRAID.md, exported motion outputs |
-| PD-29/PD-31 留岸孩子按自制在不挡道处等待（清点 P2） | `.worktrees/wp-wait-child` | family/FamilyTether, FamilySeparation, FamilyRendezvous, social/WaitAnswer(new), aquatic/LeaveBehind, aquatic/SetOut |
 | 宠物互动 P2：家规盘问与拆穿 | `.worktrees/wp-rule-interrogate` | pet/rules/Conscience, Penance, Interrogation(new), Discovery, perception/Cue, interaction wheel (P2 entries) |
 
 ## 玩法待办
