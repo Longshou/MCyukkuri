@@ -55,12 +55,14 @@ public final class FamilyTableau {
         return centre.getBbWidth() / 2 + me.getBbWidth() / 2 + gap + (1 - pull) * 1.4;
     }
 
-    /** A slot that keeps clear of the bodies on it and of the slots others walk to, or null when the ring has none this body can reach. */
+    /** A slot that keeps clear of the bodies on it, those standing about and the slots others walk to, or null when the ring has none this body can reach. */
     public static Vec3 slot(YukkuriEntity me, Vec3 point, Entity centre, double ring, Predicate<Vec3> allowed) {
         var claimed = new ArrayList<Vec3>();
         for (var other : me.level().getEntitiesOfClass(YukkuriEntity.class, centre.getBoundingBox().inflate(ring + 6), o -> o != me && o.isAlive())) {
             var at = other.family().attendingAt();
             if (at == null) at = other.mind().feeling().tableauStand();
+            // A body that is only standing there (not walking to a slot) holds its own spot too.
+            if (at == null) at = other.position();
             if (at != null) claimed.add(at);
         }
         Predicate<Vec3> open = at -> SurfaceApproach.roomAt(me, at, centre) && claimed.stream().allMatch(c -> c.distanceTo(at) >= APART) && allowed.test(at);
