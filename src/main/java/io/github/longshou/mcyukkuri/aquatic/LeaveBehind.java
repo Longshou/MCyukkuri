@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.social.SeveranceReaction;
 import io.github.longshou.mcyukkuri.social.SeveranceReaction.ParentStepInAnswer;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict.Verdict;
 import io.github.longshou.mcyukkuri.social.Temperament;
+import io.github.longshou.mcyukkuri.social.WaitAnswer;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Collections;
 import java.util.List;
@@ -40,7 +41,7 @@ import net.minecraft.server.level.ServerLevel;
  * At the end of her words she gives the order and the child owns its departure ({@link DrivenOut}: it answers by its own
  * temperament, walks away, and the tie is cut only when it is truly gone). She watches it go ({@link Watch}) and turns away a pleader who
  * steps up to her: the cold one shoves it off, the tearful one turns her back.
- * The same look and one short line by her temperament (wait here, or stay), with no cut, is played for the young her full hull leaves on the bank as she sets out ({@link #leftAshore}). A verdict not played out within {@link #MEMO} ticks (not counted while she saves her young, {@link #keep})
+ * The same look and one short line by her temperament (wait here, or stay), with no cut, is played for the young her full hull leaves on the bank as she sets out ({@link #leftAshore}); the child answers by its own temperament ({@link WaitAnswer}) and is told to wait where it stands. A verdict not played out within {@link #MEMO} ticks (not counted while she saves her young, {@link #keep})
  * (child or parent out of reach, an incident stepping in) is dropped without a cut and the next capsize draws a new one.
  */
 final class LeaveBehind implements Intent {
@@ -69,8 +70,8 @@ final class LeaveBehind implements Intent {
         int tries;
         /** The order is given: the child owns its departure and she only watches it go. */
         boolean ordered;
-        /** The child's answer, once it was shown (a retried beat does not repeat it). */
-        Ousting.Answer reply;
+        /** The child's answer to "wait here", once it was shown (a retried beat does not repeat it). */
+        WaitAnswer reply;
 
         Memo(UUID child, Verdict verdict, long until, boolean ferry, boolean coldParent) {
             this.child = child;
@@ -229,24 +230,25 @@ final class LeaveBehind implements Intent {
                 child.getUUID(), memo.verdict, child.isInWaterOrBubble());
     }
 
-    /** A child the hull left ashore answers by its own temperament while the parent still looks at it; nobody cuts and nobody else cries,
-     *  only its cry after the hull is voiced. */
+    /** A child the hull left ashore answers her "wait here" by its own temperament while the parent still looks at it ({@link WaitAnswer}:
+     *  it is told to wait, not driven out, so it does not cry the exile's farewell); nobody cuts. It is then told to wait where it stands
+     *  ({@code FamilyLife.toldToWait}): that spot is its anchor and its patience is counted from the order. */
     private void answer() {
         if (memo.reply != null) return;
-        memo.reply = Ousting.answer(child.life().personality().temperament());
-        boolean swimming = child.isInWaterOrBubble();
-        String face = memo.reply == Ousting.Answer.FAREWELL ? "cry" : memo.reply == Ousting.Answer.SHRUG ? "hmph" : "angry";
-        // Only the cry after the departing hull is voiced; the sulk and the stamp stay wordless.
+        var answer = memo.reply = WaitAnswer.of(child.life().personality().temperament());
         boolean shown;
-        if (memo.reply == Ousting.Answer.FAREWELL)
-            shown = child.showWithDeferredLine(null, 0, face, "mold_child_cry", FaceTier.Tier.MEDIUM, SAY_PRIORITY, said ->
-                    GameplayLog.event(child, "family", "overload left ashore cry tick={} event=mold_child_cry holdEnd={} spoken={}",
-                            said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken()));
-        else if (memo.reply == Ousting.Answer.CURSE && !swimming)
-            shown = child.showReaction(YukkuriAction.STAMP, face, "", YukkuriAction.STAMP.durationTicks(), FaceTier.Tier.MEDIUM);
-        else shown = child.showReaction(face, "", FaceTier.Tier.MEDIUM);
-        child.beat("left_ashore_answer", face, shown && memo.reply == Ousting.Answer.FAREWELL ? "mold_child_cry" : "");
-        GameplayLog.event(child, "family", "overload left ashore child answers parent={} answer={}", parent.getUUID(), memo.reply);
+        if (!answer.line().isEmpty())
+            shown = child.showWithDeferredLine(answer.clip(), answer.clip() == null ? 0 : answer.clip().durationTicks(), answer.face(), answer.line(),
+                    FaceTier.Tier.MEDIUM, SAY_PRIORITY, said ->
+                    GameplayLog.event(child, "family", "overload left ashore answer speech tick={} event={} holdEnd={} spoken={}",
+                            said.tick() < 0 ? "none" : said.tick(), answer.line(), said.holdEnd(), said.spoken()));
+        else if (answer.clip() != null && !child.isInWaterOrBubble())
+            shown = child.showReaction(answer.clip(), answer.face(), "", answer.clip().durationTicks(), FaceTier.Tier.MEDIUM);
+        else shown = child.showReaction(answer.face(), "", FaceTier.Tier.MEDIUM);
+        child.getLookControl().setLookAt(parent, 30, 30);
+        child.beat("left_ashore_answer", answer.face(), shown ? answer.line() : "");
+        child.family().toldToWait(parent, memo.coldParent);
+        GameplayLog.event(child, "family", "overload left ashore child answers parent={} answer={}", parent.getUUID(), answer);
     }
 
     /**

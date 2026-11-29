@@ -209,6 +209,8 @@ public final class FamilyLife {
     public Leash roamingLeash() { return tether.leash(); }
     /** Runs the young's tether edge glance/hop/call inside a goal decision tick. */
     public void tetherEdge(Leash leash) { tether.edgeCue(leash); }
+    /** Her "wait here" to this young, seen from her hat: it keeps to the spot it stands on and waits (a cold order shortens the wait). */
+    public void toldToWait(YukkuriEntity parent, boolean cold) { tether.told(parent, cold); }
 
     public YukkuriEntity coldCryParent() { return call.coldParent(); }
 

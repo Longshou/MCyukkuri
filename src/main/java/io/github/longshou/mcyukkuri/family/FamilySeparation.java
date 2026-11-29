@@ -145,7 +145,7 @@ final class FamilySeparation {
                     nearby|=near(e,parent);sameNest|=FamilyNest.sameNest(e,parent);
                 }
             }
-            lost=expectsParent&&!nearby&&!atHome(e);
+            lost=expectsParent&&!nearby&&!atHome(e)&&!o.tether().waiting();
             if(lost)pressure(.2f,Math.max(60,100-.4f*p.boldness()),"lost_parent");
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
@@ -168,6 +168,8 @@ final class FamilySeparation {
                 if(e.hasLineOfSight(child))o.call().found(id);
                 continue;
             }
+            // She left it on purpose and means to come back (and told it to wait): it is not lost, so no clock runs and no unease for it.
+            if(e.family().headcount().account(id)==Headcount.Account.LEFT_RETURN){searching.remove(id);continue;}
             int elapsed=searching.merge(id,20,Integer::sum);
             // A slave is kept in the pit and cannot go to the child: that worry stays at 不安 with its other pit pressures.
             pressure(.12f,o.entity().settlement().society().slave()?MindLife.UNEASY:MindLife.BREAKING-10,"missing_child");

@@ -28,6 +28,7 @@ import io.github.longshou.mcyukkuri.motor.action.Beckon;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.RainShelter;
 import io.github.longshou.mcyukkuri.status.ThunderFear;
@@ -616,7 +617,8 @@ final class AquaticGoal extends Goal {
         if (!on && AquaticLife.ashore(body) && AquaticLife.jumper(body) && body.distanceTo(hat) < AquaticLife.FAMILY_RANGE
                 && !body.childhood().needsNewbornCare() && AquaticLife.nursing(parent).isEmpty()
                 && !(running != null && running.intent() instanceof Ashore)
-                && parentOn) {
+                // it boards a hull it perceives her on (its own sight of her, or her call it answered), not one it only knows of
+                && parentOn && (Senses.sees(body, parent) || parent.family().beckonAnswered(body))) {
             double size = body.growthScale() * body.getScale();
             var load = new BoardingLoad(hat.getUUID(), hat.loadRatio(), size / hat.hullScale(),
                     ParentCarry.overloadKeeper(parent) ? Double.POSITIVE_INFINITY : hat.behavior().loadLimit(hat));

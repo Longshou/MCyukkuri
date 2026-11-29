@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Leash;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
@@ -49,6 +51,24 @@ final class FamilyTether {
     /** The comfort interval of one young, in blocks from its anchor. */
     private record Band(int near, int far) {}
 
+    /** What a young remembers of a parent it watched leave (its own sight, not the family's account): where it stood, when and where it
+     *  last saw her, and whether it was told to wait (and coldly). The anchor and the lost gate read it; nothing else does. */
+    private static final class Wait {
+        BlockPos spot;
+        Vec3 parentAt;
+        long seen;
+        boolean told, cold;
+
+        Wait(BlockPos spot, Vec3 parentAt, long seen) {
+            this.spot = spot;
+            this.parentAt = parentAt;
+            this.seen = seen;
+        }
+    }
+
+    /** How often a waiting young looks back toward where she went, and how often a young holding the spot after its patience calls (ticks). */
+    private static final int WAIT_LOOK = 160, WAIT_CALL = 400;
+
     private final FamilyLife o;
     /** The caregiver the young currently orbits (transient); null: the home holds it. */
     private UUID leashParent;
@@ -56,8 +76,10 @@ final class FamilyTether {
     private YukkuriEntity anchorActor;
     /** Caregivers this young already watched leave on their current outing (transient, cleared once they are back). */
     private final Set<UUID> seenLeaving = new HashSet<>(2);
-    private long nextGlance, nextHop, nextLine, nextDeparture, nextWatch;
+    private long nextGlance, nextHop, nextLine, nextDeparture, nextWatch, nextWaitLook, nextWaitCall;
     private boolean hopping;
+    /** The parent this young watched leave (transient), or null. */
+    private Wait wait;
     private final MotorOwner body = new MotorOwner() {
         @Override public String ownerId() { return "family_tether"; }
         @Override public boolean active() { return hopping; }
@@ -104,7 +126,8 @@ final class FamilyTether {
 
     private static double edge(Band band) { return band.near() + EDGE * (band.far() - band.near()); }
 
-    /** The family anchor: the caregiver that is out and awake, else the nest, else the caregiver at home. */
+    /** The family anchor: the caregiver that is out and awake, else the nest, else the caregiver at home, else the spot where the young
+     *  watched its parent leave (pinned there, it does not follow her hat). */
     private BlockPos anchor() {
         anchorActor = presentCaregiver();
         if (anchorActor != null) {
@@ -115,7 +138,75 @@ final class FamilyTether {
         var nest = entity().family().nestStand();
         if (nest != null) return nest;
         anchorActor = homeCaregiver();
-        return anchorActor == null ? null : anchorActor.blockPosition();
+        if (anchorActor != null) return anchorActor.blockPosition();
+        return holding() ? wait.spot : null;
+    }
+
+    private int patience() { return WaitMath.patience(entity().life().personality().selfControl(), wait.told && wait.cold); }
+
+    private long sinceSeen() { return o.level().getGameTime() - wait.seen; }
+
+    /** It still holds the spot where it watched her leave: it waits its patience, then calls for as long again. */
+    private boolean holding() { return wait != null && WaitMath.holding(sinceSeen(), patience()); }
+
+    /** It watched her leave (or was told to wait) and its patience is not used up: it waits where it stands, it is not lost. */
+    boolean waiting() { return wait != null && WaitMath.waiting(sinceSeen(), patience()); }
+
+    /** A parent it knows and sees now, or null. */
+    private YukkuriEntity seenCaregiver() {
+        var e = entity();
+        for (var id : e.family().caregiverIds()) {
+            if (id == null || !e.family().expectsCare(id) || !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive()
+                    || !e.life().canRecognize(parent) || exiledCaregiver(e, parent)) continue;
+            if (Senses.sees(e, parent)) return parent;
+        }
+        return null;
+    }
+
+    /** She is going away from it: gathering her young before she sails, or sitting in her hat afloat. */
+    private static boolean leaving(YukkuriEntity parent) {
+        var run = IntentRunner.running(parent);
+        return parent.getVehicle() instanceof PlacedHatEntity hat && hat.afloat() || run != null && run.intent() instanceof FamilyRendezvous;
+    }
+
+    /** The young's own memory of a departure, on its 20-tick clock: it notes the parent leaving in its sight (the spot is where it stands
+     *  until she is aboard), ends the wait when she is with it again or it let go, and never moves the body. */
+    private void watchDeparture() {
+        var e = entity();
+        if (e.isPassenger()) { endWait("aboard"); return; }
+        long now = o.level().getGameTime();
+        var parent = seenCaregiver();
+        if (parent != null && leaving(parent)) {
+            if (wait == null) {
+                wait = new Wait(e.blockPosition(), parent.position(), now);
+                GameplayLog.event(e, "family", "child waits parent={} spot={} patience={}", parent.getUUID(), wait.spot, patience());
+            } else {
+                // she is still on the bank gathering: it stands where she placed it; once she sits in her hat the spot is fixed
+                if (!parent.isPassenger()) wait.spot = e.blockPosition();
+                wait.parentAt = parent.position();
+                wait.seen = now;
+            }
+        } else if (wait != null) {
+            // in its sight and not leaving, or beside it: she is with it again (or never sailed)
+            if (parent != null || presentCaregiver() != null) endWait("reunited");
+            else if (!holding()) endWait("let_go");
+        }
+    }
+
+    private void endWait(String reason) {
+        if (wait == null) return;
+        GameplayLog.event(entity(), "family", "child wait ended reason={} spot={} since_seen={}", reason, wait.spot, sinceSeen());
+        wait = null;
+    }
+
+    /** It was told to wait where it stands ("wait here"): from now its patience is counted on that order (a cold one shortens it). */
+    void told(YukkuriEntity parent, boolean cold) {
+        var e = entity();
+        if (wait == null) wait = new Wait(e.blockPosition(), parent.position(), o.level().getGameTime());
+        wait.told = true;
+        wait.cold = cold;
+        wait.seen = o.level().getGameTime();
+        GameplayLog.event(e, "family", "child told to wait parent={} spot={} cold={} patience={}", parent.getUUID(), wait.spot, cold, patience());
     }
 
     /** The caregiver beside the young now. It keeps the same caregiver while that one is near, so a walk at the range's rim does not toss the young between two anchors. */
@@ -178,6 +269,7 @@ final class FamilyTether {
         var e = entity();
         if (e.family().adult()) return;
         if (e.tickCount % 20 != 0) return;
+        watchDeparture();
         seenLeaving.removeIf(id -> !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive() || !awayAlone(parent));
         if (e.isPassenger() || e.life().isSleeping() || e.isPanicking()) return;
         var leash = leash();
@@ -197,6 +289,7 @@ final class FamilyTether {
         var center = Vec3.atBottomCenterOf(leash.anchor());
         double away = Math.sqrt(e.distanceToSqr(center));
         var band = band(e);
+        if (wait != null && anchorActor == null && leash.anchor().equals(wait.spot)) waitCue(now);
         if (away < edge(band)) return;
         if (now >= nextGlance) {
             nextGlance = now + GLANCE;
@@ -214,6 +307,21 @@ final class FamilyTether {
         if (now >= nextLine && e.quiet()) {
             nextLine = now + LINE + e.getRandom().nextInt(LINE);
             if (e.speak("caregiver")) GameplayLog.limited(e, "family", "tether.line", 600, "tether young calls at the edge distance={}", round(away));
+        }
+    }
+
+    /** Waiting at the spot: it looks back toward where she went now and then; past its patience, holding the spot, it calls for her. */
+    private void waitCue(long now) {
+        var e = entity();
+        if (waiting()) {
+            if (now < nextWaitLook) return;
+            nextWaitLook = now + WAIT_LOOK + e.getRandom().nextInt(WAIT_LOOK);
+            e.getLookControl().setLookAt(wait.parentAt);
+            GameplayLog.limited(e, "family", "tether.wait.look", 600, "child waiting looks toward where she went spot={} since_seen={}", wait.spot, sinceSeen());
+        } else if (now >= nextWaitCall && e.quiet()) {
+            nextWaitCall = now + WAIT_CALL + e.getRandom().nextInt(WAIT_CALL);
+            e.getLookControl().setLookAt(wait.parentAt);
+            if (e.speak("caregiver")) GameplayLog.limited(e, "family", "tether.wait.call", 600, "child holding its spot calls for her spot={} since_seen={}", wait.spot, sinceSeen());
         }
     }
 

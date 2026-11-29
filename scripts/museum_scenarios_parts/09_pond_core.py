@@ -419,6 +419,24 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
     if departed - turned > 80 and not any(name == 'walk_out' for name, _, _ in beats):
         return f'{parent}: the walk out (beat=walk_out, its face shown) was never logged'
     return None
+def _wait_answer(after, owner, parent):
+    """The young her full hull left on the bank answers her "wait here" by its own temperament (WaitAnswer, never the exile's farewell cry)
+    and then waits where it stood: told to wait, then no lost cry within the shortest patience (a cold order's 60% of 900 ticks)."""
+    if re.search(r'event=mold_child_cry\b|overload left ashore cry ', after):
+        return f'{parent}: the young left ashore cried the exile farewell (mold_child_cry) instead of answering the wait'
+    answer = re.search(r'\[family\][^\n]*uuid=(\S+) t=(\d+) [^\n]* overload left ashore child answers parent=' + owner
+                       + r' answer=(TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT)\b', after)
+    if answer is None:
+        return f'{parent}: the young left ashore gave no wait answer (TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT)'
+    child, told = answer[1], int(answer[2])
+    if not re.search(r'\[family\][^\n]*uuid=' + child + r' [^\n]* child told to wait parent=' + owner + r' ', after):
+        return f'{parent}: the young left ashore answered but was not told to wait where it stood'
+    for lost in re.finditer(r'\[family\][^\n]*uuid=' + child + r' t=(\d+) [^\n]* child separation lost=true\b', after):
+        if told <= int(lost[1]) < told + 540:
+            return f'{parent}: the young told to wait was lost within its patience (told {told}, lost {lost[1]})'
+    return None
+
+
 def _load_warning_choice(window):
     """Both kinds of parent at the load warning (FEATURES 载重): the ordinary parent reads her hull's load warning and takes the
     family ashore to unload before it goes over; the keeper (low intelligence, high friendliness) ignores it and keeps going
@@ -472,6 +490,10 @@ def _load_warning_choice(window):
             return f'{parent}: left a young ashore for a full hull again (no errand to set out for)'
         if left and not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* overload beat start child=\S+ verdict=KEEP ferry=true', window[left.end():]):
             return f'{parent}: set out leaving a young ashore for a full hull without looking back at it'
+        if left:
+            failure = _wait_answer(window[left.end():], owner, parent)
+            if failure:
+                return failure
     return None
 
 
