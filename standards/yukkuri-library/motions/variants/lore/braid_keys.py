@@ -150,19 +150,22 @@ class Chain:
             else: hi = mid
         return self.along(bez(hi))
 
-    def swing(self, out, fwd, side, weights, sag=0.):
+    def swing(self, out, fwd, side, weights, sag=0., droop=0.):
         """Local rotation vectors (one per chain bone) of a hanging lock whose tip chord is swung `out` degrees away from the
         head (`side` +1 / -1 gives the head side) and `fwd` degrees forward about the root pivot. Every segment turns about
         the one axis that carries the rest chord onto the swung one, by the cumulative share of `weights` (root .. tip joints):
         the upper segments hang near rest and the curvature grows toward the tip, one smooth arc. Gravity then lets the
         lower segments fall back toward vertical, `sag` (0..1) of the way at the tip. The total turn is solved so the chord
-        of the bent lock, not just its end segment, lies the swung angle off its rest chord; each joint turns at most 40 degrees."""
+        of the bent lock, not just its end segment, lies the swung angle off its rest chord; each joint turns at most 40 degrees.
+        `droop` (0..1) lets the end segment hang that share of the way back toward the segment above it (a straight tube with a
+        hair tip hanging below it)."""
         n = len(self.bones); v0 = self.rest[-1]-self.rest[0]
         c = braid_chain.euler([fwd, 0, side*out])@v0; axis = np.cross(v0, c); s = float(np.linalg.norm(axis))
         if s < 1e-9: return np.zeros((n, 3))
         axis /= s; K = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
         target = math.acos(max(-1., min(1., float(c@v0)/(np.linalg.norm(c)*np.linalg.norm(v0)))))
         w = np.asarray(weights, float); w = w/w.sum(); share = np.cumsum(w)*(1-sag*((np.arange(n)+1)/n)**2)
+        if droop: share[-1] = share[-2]*(1-droop)
         dirs = np.diff(self.rest, axis=0)  # segment vectors at rest
         def bend(total):
             a = total*share; R = np.eye(3)[None]+np.sin(a)[:, None, None]*K+(1-np.cos(a))[:, None, None]*(K@K)
@@ -264,9 +267,10 @@ def lock_tracks(model, root_bone, samples, duration, loop, swing, spec, settle=.
     chain = Chain(model, root_bone); n = len(chain.bones)
     side = 1. if chain.rest[0][0] > 0 else -1.
     weights, sag, lag = spec['weights'], float(spec.get('sag', .3)), float(spec.get('lag', .025))
+    droop = float(spec.get('droop', 0.))
     if len(weights) != n: raise ValueError(f'{model["id"]} {root_bone}: lock weights {len(weights)} != chain {n}')
     def at(u):
-        return chain.swing(*swing(u % duration if loop else min(max(u, 0.), duration)), side, weights, sag)
+        return chain.swing(*swing(u % duration if loop else min(max(u, 0.), duration)), side, weights, sag, droop)
     rows, last = {b: [] for b in chain.bones}, {}
     for t in samples:
         fade = 1. if loop or settle <= 0 else min(1., max(0., (duration-t)/settle))

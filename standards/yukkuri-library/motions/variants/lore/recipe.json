@@ -339,15 +339,15 @@
         "reimu": {
           "match": ["reimu", "reimu_face", "reimu_deibu"],
           "hair_chain_keys": {
-            "hand_right": {"group": "sideburn", "guide": {"sag": 0.45, "keys": [[0, [30, 4]], [0.22, [54, 8]], [0.44, [26, 4]], [0.72, [52, 8]], [1.02, [30, 4]], [1.28, [56, 10]], [1.6, [30, 4]]]}},
-            "hand_left": {"group": "sideburn", "guide": {"sag": 0.45, "keys": [[0, [54, 8]], [0.22, [26, 4]], [0.44, [56, 10]], [0.72, [30, 4]], [1.02, [54, 8]], [1.28, [26, 4]], [1.44, [56, 10]], [1.6, [54, 8]]]}}
+            "hand_right": {"group": "sideburn", "guide": {"sag": 0.45, "droop": 0, "keys": [[0, [30, 4]], [0.22, [54, 8]], [0.44, [26, 4]], [0.72, [52, 8]], [1.02, [30, 4]], [1.28, [56, 10]], [1.6, [30, 4]]]}},
+            "hand_left": {"group": "sideburn", "guide": {"sag": 0.45, "droop": 0, "keys": [[0, [54, 8]], [0.22, [26, 4]], [0.44, [56, 10]], [0.72, [30, 4]], [1.02, [54, 8]], [1.28, [26, 4]], [1.44, [56, 10]], [1.6, [54, 8]]]}}
           }
         },
         "patchouli": {
           "match": ["patchouli"],
           "hair_chain_keys": {
-            "hand_right": {"group": "cheek_lock", "guide": {"keys": [[0, [34, 4]], [0.22, [54, 8]], [0.44, [32, 4]], [0.72, [52, 8]], [1.02, [34, 4]], [1.28, [56, 10]], [1.6, [34, 4]]]}},
-            "hand_left": {"group": "cheek_lock", "guide": {"keys": [[0, [54, 8]], [0.22, [32, 4]], [0.44, [56, 10]], [0.72, [34, 4]], [1.02, [54, 8]], [1.28, [32, 4]], [1.44, [56, 10]], [1.6, [54, 8]]]}}
+            "hand_right": {"group": "cheek_lock", "guide": {"weights": [0.03, 0.13, 0.20, 0.22, 0.22, 0.20], "keys": [[0, [34, 4]], [0.22, [54, 8]], [0.44, [32, 4]], [0.72, [52, 8]], [1.02, [34, 4]], [1.28, [56, 10]], [1.6, [34, 4]]]}},
+            "hand_left": {"group": "cheek_lock", "guide": {"weights": [0.03, 0.13, 0.20, 0.22, 0.22, 0.20], "keys": [[0, [54, 8]], [0.22, [32, 4]], [0.44, [56, 10]], [0.72, [34, 4]], [1.02, [54, 8]], [1.28, [32, 4]], [1.44, [56, 10]], [1.6, [54, 8]]]}}
           }
         }
       },
@@ -490,15 +490,15 @@
         "reimu": {
           "match": ["reimu", "reimu_face", "reimu_deibu"],
           "hair_chain_keys": {
-            "hand_right": {"group": "sideburn", "guide": {"sag": 0.45, "keys": [[0, [30, 4]], [0.24, [54, 8]], [0.44, [26, 4]], [0.68, [52, 8]], [1, [30, 4]], [1.28, [56, 10]], [1.6, [30, 4]]]}},
-            "hand_left": {"group": "sideburn", "guide": {"sag": 0.45, "keys": [[0, [54, 8]], [0.24, [26, 4]], [0.44, [56, 10]], [0.68, [30, 4]], [1, [54, 8]], [1.28, [26, 4]], [1.44, [56, 10]], [1.6, [54, 8]]]}}
+            "hand_right": {"group": "sideburn", "guide": {"sag": 0.45, "droop": 0, "keys": [[0, [30, 4]], [0.24, [54, 8]], [0.44, [26, 4]], [0.68, [52, 8]], [1, [30, 4]], [1.28, [56, 10]], [1.6, [30, 4]]]}},
+            "hand_left": {"group": "sideburn", "guide": {"sag": 0.45, "droop": 0, "keys": [[0, [54, 8]], [0.24, [26, 4]], [0.44, [56, 10]], [0.68, [30, 4]], [1, [54, 8]], [1.28, [26, 4]], [1.44, [56, 10]], [1.6, [54, 8]]]}}
           }
         },
         "patchouli": {
           "match": ["patchouli"],
           "hair_chain_keys": {
-            "hand_right": {"group": "cheek_lock", "guide": {"keys": [[0, [41, 4]], [0.24, [56, 8]], [0.44, [40, 4]], [0.68, [54, 8]], [1, [41, 4]], [1.28, [58, 10]], [1.6, [41, 4]]]}},
-            "hand_left": {"group": "cheek_lock", "guide": {"keys": [[0, [56, 8]], [0.24, [40, 4]], [0.44, [58, 10]], [0.68, [41, 4]], [1, [56, 8]], [1.28, [40, 4]], [1.44, [58, 10]], [1.6, [56, 8]]]}}
+            "hand_right": {"group": "cheek_lock", "guide": {"weights": [0.03, 0.13, 0.20, 0.22, 0.22, 0.20], "keys": [[0, [41, 4]], [0.24, [56, 8]], [0.44, [40, 4]], [0.68, [54, 8]], [1, [41, 4]], [1.28, [58, 10]], [1.6, [41, 4]]]}},
+            "hand_left": {"group": "cheek_lock", "guide": {"weights": [0.03, 0.13, 0.20, 0.22, 0.22, 0.20], "keys": [[0, [56, 8]], [0.24, [40, 4]], [0.44, [58, 10]], [0.68, [41, 4]], [1, [56, 8]], [1.28, [40, 4]], [1.44, [58, 10]], [1.6, [56, 8]]]}}
           }
         }
       },
@@ -4620,7 +4620,7 @@
       "display": {
         "braid": {"out_keys": [[0, 0], [0.45, 14], [0.8, 8], [1.15, 42], [1.7, 36], [3.3, 32], [3.6, 18], [4.65, 30], [5.0, 20], [5.35, 46], [6.0, 42], [6.4, 0]], "forward_keys": [[0, 0], [1.15, -6], [3.3, -5], [3.6, 0], [5.35, -6], [6.0, -6], [6.4, 0]], "wags": [[1.15, 1.7, 4, 3], [5.35, 6.0, 5, 3]], "whip": 1.0, "lag": 0.05},
         "sideburn": {"out_keys": [[0, 0], [0.45, 14], [0.8, 6], [1.15, 26], [3.3, 21], [3.6, 11], [4.65, 21], [5.0, 12], [5.35, 28], [6.0, 26], [6.4, 0]], "wags": [[5.35, 6.0, 4, 4]]},
-        "cheek_lock": {"out_keys": [[0, 0], [0.45, 9], [0.8, 4], [1.15, 18], [3.3, 16], [3.6, 8], [4.65, 16], [5.0, 10], [5.35, 20], [6.0, 18], [6.4, 0]], "wags": [[5.35, 6.0, 3, 3]]},
+        "cheek_lock": {"out_keys": [[0, 0], [0.45, 14], [0.8, 6], [1.15, 28], [3.3, 25], [3.6, 12], [4.65, 25], [5.0, 15], [5.35, 32], [6.0, 28], [6.4, 0]], "wags": [[5.35, 6.0, 4, 3]]},
         "tail": {"out_keys": [[0, 0], [0.45, 30], [0.8, 20], [1.15, 65], [3.3, 60], [3.6, 40], [4.65, 60], [5.0, 50], [5.35, 70], [6.0, 68], [6.4, 0]], "forward_keys": [[0, 0], [1.15, 10], [3.3, 10], [3.6, 4], [5.35, 12], [6.0, 12], [6.4, 0]], "wags": [[1.15, 3.3, 10, 1.5], [5.35, 6.2, 12, 2]], "lag": 0.1}
       },
       "faces": [[0, 0.8, "open_smile"], [0.8, 3.6, "sneer"], [3.6, 5.0, "open_smile"], [5.0, 5.6, "hmph"], [5.6, 66.4, "sneer"]],
@@ -7763,8 +7763,8 @@
       "roll_keys": [[0, 0], [0.45, 2.5], [0.75, -2.5], [1.0, 2.5], [1.3, -2.5], [1.55, 1.5], [2.0, 0]],
       "display": {
         "braid": {"out_keys": [[0, 0], [0.15, 0], [0.45, 40], [1.5, 40], [2.0, 0]], "wags": [[0.4, 1.6, 16, 3.5]], "whip": 0.6, "lag": 0.05},
-        "sideburn": {"out_keys": [[0, 0], [0.3, 22], [1.6, 22], [2.0, 0]], "wags": [[0.3, 1.6, 7, 3.5]]},
-        "cheek_lock": {"out_keys": [[0, 0], [0.3, 24], [1.6, 24], [2.0, 0]], "wags": [[0.3, 1.6, 6, 3]]},
+        "sideburn": {"out_keys": [[0, 0], [0.22, 31], [0.45, 19], [0.7, 24], [1.6, 22], [2.0, 0]], "wags": [[0.3, 1.6, 7, 3.5]]},
+        "cheek_lock": {"out_keys": [[0, 0], [0.25, 46], [0.5, 34], [0.75, 40], [1.6, 38], [2.0, 0]], "wags": [[0.3, 1.6, 7, 3]]},
         "tail": {"out_keys": [[0, 0], [0.4, 38], [1.6, 38], [2.0, 0]], "forward_keys": [[0, 0], [0.4, 8], [1.6, 8], [2.0, 0]], "wags": [[0.35, 1.7, 20, 2.5]], "lag": 0.08}
       },
       "faces": [[0, 62.0, "happy"]],
@@ -8843,8 +8843,8 @@
     },
     "lock_arc": {
       "clips": ["home_declare", "home_declare_timid", "mood_flutter", "mood_flick", "mood_droop", "sneeze_c"],
-      "sideburn": {"weights": [0.01, 0.07, 0.16, 0.27, 0.32, 0.17], "sag": 0.3, "lag": 0.025},
-      "cheek_lock": {"weights": [0.03, 0.13, 0.20, 0.22, 0.22, 0.20], "sag": 0.25, "lag": 0.03},
+      "sideburn": {"weights": [0.01, 0.07, 0.16, 0.27, 0.32, 0.17], "sag": 0.3, "droop": 0.45, "lag": 0.025},
+      "cheek_lock": {"weights": [0.02, 0.08, 0.14, 0.22, 0.27, 0.27], "sag": 0.25, "lag": 0.03},
       "lore": "Reimu's sideburn and Patchouli's long cheek lock bend into one arc led by the tip (braid_keys.lock_tracks, the generalised guide the Marisa braid keys use): a clip's display `out_keys`/`forward_keys`/`wags` (and a hair_chain_keys `guide`) are the degrees the lock's tip chord takes away from the head and forward, never the root's turn. `weights` is the joint curvature share, root to tip (a stiff root, the soft lower length; Reimu's paper tube stays one straight segment, the arc is above it), `sag` how far the lower segments fall back toward vertical under gravity at the tip, `lag` the seconds each joint answers after the one below it (tip first). Clips outside the list keep the root-only display (cold_*: amplitude <= 6 degrees, first and last frames equal)",
       "applies": "sideburn and cheek_lock hair chains (reimu, reimu_face, reimu_deibu, patchouli)"
     },
