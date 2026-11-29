@@ -16,6 +16,8 @@ import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.intent.Conductor;
@@ -89,7 +91,7 @@ public final class FamilyLife {
     private static final double FAMILY_FOLLOW_DISTANCE_SQR = 2.25, FAMILY_FOLLOW_DISTANCE = 1.5;
     public static final double FAMILY_SEARCH_RANGE = 48;
     public enum Stage { BABY, JUVENILE, ADULT }
-    enum Task { NONE, COURT, RECEIVE_COURT, BROOD, FOLLOW, WAIT_CHILD, WATCH_CHILD, WATCH_LEAVE, SEARCH, FEED_CHILD, STAY_HOME, FETCH_HAT, CARRY, COMFORT, ABSENCE, WATCH_HOME }
+    enum Task { NONE, COURT, RECEIVE_COURT, BROOD, FOLLOW, WAIT_CHILD, WATCH_CHILD, WATCH_LEAVE, SEARCH, FEED_CHILD, STAY_HOME, FETCH_HAT, CARRY, COMFORT, ABSENCE, WATCH_HOME, ATTEND }
     /** The family anchor a dependent young's wandering is held to, and its comfort band from that anchor (blocks). */
     public record Leash(BlockPos anchor, int near, int far) {}
 
@@ -135,6 +137,8 @@ public final class FamilyLife {
     private final Courtship courtship;
     /** The search's own calls: a parent calling for a lost child, the child answering (transient). */
     private final ChildCall call;
+    /** The mate and older young who stand round a mother in labour (transient). */
+    private final BirthAttendance attendance;
     /** The family anchor and comfort band of a dependent young, and the caring parent's glance at its young. */
     private final FamilyTether tether;
     private final GlassVigil glass;
@@ -161,6 +165,7 @@ public final class FamilyLife {
         separation=new FamilySeparation(this);
         courtship=new Courtship(this);
         call=new ChildCall(this);
+        attendance=new BirthAttendance(this);
         tether=new FamilyTether(this);
         glass=new GlassVigil(this);
         birth=new Conductor(entity,"Birth");
@@ -256,6 +261,8 @@ public final class FamilyLife {
     int waitTicks() { return wait; }
     void waitTicks(int value) { wait=value; }
     Task task() { return task; }
+    /** Where this body stands or walks to round a labouring mother, or null (read by the others choosing their slots). */
+    Vec3 attendingAt() { return attendance.standingAt(); }
     /** Stable observation id; the enum and its decision code remain package-private. */
     public String taskId() { return task.name(); }
     void task(Task value) { task=value; }
@@ -1395,6 +1402,8 @@ public final class FamilyLife {
         var caller = denialResponse();
         if(caller!=null) {target=caller;task=Task.FOLLOW;taskTicks=0;return true;}
         if(wait>0&&!owesFamilyDuty()&&!stockedChildMealDue())return false;wait=40;
+        var labouring=attendance.pick();
+        if(labouring!=null){attendance.begin(labouring);target=labouring;task=Task.ATTEND;taskTicks=0;return true;}
         var pregnancy=brood();
         // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to the birth's own beats.
         if(pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&pregnancy.kind!=FamilyData.BirthKind.EGG&&!entity.getVariant().isPredator()&&!birth.active()
@@ -1834,6 +1843,7 @@ public final class FamilyLife {
         if(task==Task.RECEIVE_COURT&&!courtship.canReceive())return false;
         if(task==Task.FETCH_HAT)return (chore!=null||!choreHat.isRemoved()&&choreHat.catches())&&taskTicks<2400&&Conductor.roleOf(entity)==null;
         if(task==Task.COMFORT)return comfortTicks>0;
+        if(task==Task.ATTEND)return attendance.canContinue();
         // Early nest tending yields to a booked exam and resumes when the duty ends.
         if(task==Task.BROOD){var pregnancy=brood();return pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&!birth.active()
                 &&!entity.duty().holds(Kind.EXAM)&&!entity.pet().discovery().leavesNest(entity,pregnancy);}
@@ -1951,6 +1961,7 @@ public final class FamilyLife {
             }
             case FETCH_HAT -> tickHatChore();
             case COMFORT -> tickComfort();
+            case ATTEND -> attendance.tick();
             case CARRY -> { if(!carry.tickHome(taskTicks))stop(); }
             case SEARCH -> {
                 if(target!=null)tickLandChildSearch();
@@ -2038,6 +2049,7 @@ public final class FamilyLife {
         if(chore!=null){chore.stop("family_goal_stopped");chore=null;if(task==Task.FETCH_HAT)choreRetry=level().getGameTime()+600;}
         choreHat=null;
         if(task==Task.COMFORT)comfortNear=0;
+        if(task==Task.ATTEND)attendance.stop();
         if(task!=Task.NONE&&task!=Task.FOLLOW&&task!=Task.STAY_HOME&&task!=Task.WAIT_CHILD)GameplayLog.limited(entity,"family","task.stop."+task,200,
                 "task stopped task={} target={} ticks={} carriedFood={}",
                 task,target==null?null:target.getUUID(),taskTicks,feeding.carrying());
@@ -2060,7 +2072,7 @@ public final class FamilyLife {
             } else if((Bonds.careKin(entity, other)||Bonds.eitherMate(entity, other)
                     || entity.getUUID().equals(other.family().fosterParent()) && other.family().orphaned())
                     &&!other.life().isSleeping()&&entity.distanceToSqr(other)<100&&other.life().canRecognize(entity)
-                    &&(other.hasLineOfSight(entity) || PunishmentReaction.isHuman(source.getEntity())
+                    &&(Senses.perceives(other,entity.getEyePosition(),null,Cue.DYING_CRY)!=null || PunishmentReaction.isHuman(source.getEntity())
                         && source.getEntity() instanceof LivingEntity punisher && PunishmentReaction.sees(other, entity, punisher))) {
                 // Kin and the mate who see it die first grieve where they stand.
                 other.family().absence().witness(entity.getUUID(),entity.blockPosition());

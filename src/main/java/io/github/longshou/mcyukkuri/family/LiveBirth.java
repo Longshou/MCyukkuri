@@ -70,6 +70,8 @@ final class LiveBirth extends Choreography {
     private static final double CATCH_YAW=.1;
     /** How far from the hat's middle an attendant can stand and still watch the brim (blocks). */
     private static final double WATCH_REACH=1.5;
+    /** How far an onlooker's stand keeps from her outlet, the catcher and the catch hat (blocks): a newborn's box plus a body's margin. */
+    private static final double ONLOOKER_CLEAR=1.9;
     /** Her turns from facing the catcher a meeting site tries, in sixteenths, the least first (her stand and the catcher's
      *  outside the brim may need more room than one eighth leaves beside a wall or a tree). */
     private static final float[] TURNS={0,22.5f,-22.5f,45,-45,67.5f,-67.5f,90,-90,112.5f,-112.5f,135,-135,157.5f,-157.5f,180};
@@ -895,6 +897,14 @@ final class LiveBirth extends Choreography {
     BirthCabin cabin(){
         return receiver instanceof Cabin c&&o.level().getEntity(c.host()) instanceof PlacedHatEntity hat
                 ?hat.behavior().birthCabin(hat,o.entity()):null;
+    }
+    /** A place for an onlooker to stand: clear of her outlet, of the catcher and of the catch hat, so the ring never blocks the birth. */
+    boolean clearForOnlooker(Vec3 at){
+        if(at.distanceTo(LiveBirthGeometry.position(o.entity(),0))<ONLOOKER_CLEAR)return false;
+        var c=catcher();
+        if(c!=null&&c!=o.entity()&&at.distanceTo(c.position())<ONLOOKER_CLEAR)return false;
+        var hat=placedHat();
+        return hat==null||at.distanceTo(hat.position())>=ONLOOKER_CLEAR+hat.getBbWidth()/2;
     }
     /** The newest landing while its greeting lasts (80 ticks, project original). */
     Welcome welcome(long now){return welcome!=null&&now-welcome.tick()<=80?welcome:null;}

@@ -12,6 +12,8 @@ public enum Cue {
     RULE_CHANGE(10, null, false),
     /** A dying body's last words to its kin. */
     DYING_CRY(10, null, false),
+    /** A mother in labour straining and crying out: heard by her mate and young near enough. */
+    LABOUR(10, null, false),
     /** A smack or scolding landing on a yukkuri: heard by whoever cannot see it. */
     BLOW(10, null, false),
     /** A resident calls a street abuser off aloud. */

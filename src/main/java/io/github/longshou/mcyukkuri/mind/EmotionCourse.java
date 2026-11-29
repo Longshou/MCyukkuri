@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
+import io.github.longshou.mcyukkuri.family.FamilyTableau;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
@@ -87,6 +88,8 @@ public final class EmotionCourse {
     public Stage stage() { return kind == null ? Stage.NONE : Stage.at(elapsed, length); }
     public UUID about() { return about; }
     public BlockPos where() { return where; }
+    /** The slot this body is walking to round the one it mourns (family tableau), or null. */
+    public Vec3 tableauStand() { return griefFocus == null ? null : griefFocus.stand; }
     /** Grief that still holds it back from ordinary living (home search, habitat work): not the grief carried over a severed tie. */
     public boolean mourning() { return grieving() && !carried() && !dying() && !hurt(); }
     /** The grief of kin still dying in its sight: it may walk to the dying one, and nothing of its ordinary living is held back yet. */
@@ -615,20 +618,22 @@ public final class EmotionCourse {
             return point != null && y.distanceToSqr(point) <= 16 * 16 ? point : null;
         }
 
-        private void plan(YukkuriEntity y, Vec3 point, long now) {
+        private void plan(YukkuriEntity y, EmotionCourse f, Vec3 point, long now) {
             peakSeen = true;
-            boolean attached = y.life().personality().temperament().is(Gate.ATTACHED);
+            // The family tableau: whoever is drawn by its tie and character walks to a slot round the body, the closest kin closest;
+            // the cold stay where they stand (shared rule, family/FamilyTableau).
+            double pull = f.about == null ? 0 : FamilyTableau.pull(y, f.closeness(f.about), f.about);
             double distance = point == null ? -1 : y.position().distanceTo(point);
             var body = remains != null && !remains.isRemoved() ? remains : null;
             double stop = y.getBbWidth() / 2 + (body == null ? .5 : body.getBbWidth() / 2 + .3);
-            if (attached && distance > stop && distance <= 6) {
+            if (FamilyTableau.comes(pull) && distance > stop && distance <= FamilyTableau.reach(pull)) {
                 Predicate<Vec3> allowed = at -> Departure.allowsAddress(y, BlockPos.containing(at));
                 stand = body == null ? SurfaceApproach.beside(y, point, stop, allowed)
-                        : SurfaceApproach.beside(y, point, stop, body, allowed);
+                        : FamilyTableau.slot(y, point, body, FamilyTableau.ring(y, body, pull, .3), allowed);
                 if (stand != null) walkUntil = now + 200;
             }
-            GameplayLog.event(y, "emotion", "mourn focus target={} distance={} approach={} attached={} yawError={}",
-                    point == null ? "none" : body == null ? "place" : "remains", distance, stand != null, attached, yawError(y, point));
+            GameplayLog.event(y, "emotion", "mourn focus target={} distance={} approach={} pull={} yawError={}",
+                    point == null ? "none" : body == null ? "place" : "remains", distance, stand != null, Math.round(pull * 100) / 100.0, yawError(y, point));
         }
 
         private void walk(YukkuriEntity y, Vec3 point, long now) {
@@ -728,7 +733,7 @@ public final class EmotionCourse {
                 long now = y.level().getGameTime();
                 Vec3 point = watched.target(y, f, now);
                 if (watched.stand == null) face(y, point);
-                if (f.stage() == Stage.PEAK && !watched.peakSeen) watched.plan(y, point, now);
+                if (f.stage() == Stage.PEAK && !watched.peakSeen) watched.plan(y, f, point, now);
                 if (watched.stand != null) {
                     watched.walk(y, point, now);
                     if (watched.stand != null) return;
