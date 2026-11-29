@@ -66,6 +66,9 @@ public final class FamilyTableau {
             if (at != null) claimed.add(at);
         }
         Predicate<Vec3> open = at -> SurfaceApproach.roomAt(me, at, centre) && claimed.stream().allMatch(c -> c.distanceTo(at) >= APART) && allowed.test(at);
+        // A body already standing at its own ring distance (give or take a step) holds that spot: it need not walk to a chosen slot.
+        var here = SurfaceApproach.floor(me, me.position());
+        if (here != null && Math.abs(here.subtract(point).horizontalDistance() - ring) <= 1 && open.test(here)) return here;
         return SurfaceApproach.beside(me, point, ring, centre, open);
     }
 }
