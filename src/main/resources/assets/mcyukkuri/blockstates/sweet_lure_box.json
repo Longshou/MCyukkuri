@@ -1,52 +1,100 @@
 {
   "variants": {
-    "part=nw,bites=0": {
+    "part=nw,bites=0,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_nw_bites0"
     },
-    "part=nw,bites=1": {
+    "part=nw,bites=0,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_nw_bites0_open"
+    },
+    "part=nw,bites=1,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_nw_bites1"
     },
-    "part=nw,bites=2": {
+    "part=nw,bites=1,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_nw_bites1_open"
+    },
+    "part=nw,bites=2,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_nw_bites2"
     },
-    "part=nw,bites=3": {
+    "part=nw,bites=2,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_nw_bites2_open"
+    },
+    "part=nw,bites=3,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_nw_bites3"
     },
-    "part=ne,bites=0": {
+    "part=nw,bites=3,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_nw_bites3_open"
+    },
+    "part=ne,bites=0,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_ne_bites0"
     },
-    "part=ne,bites=1": {
+    "part=ne,bites=0,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_ne_bites0_open"
+    },
+    "part=ne,bites=1,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_ne_bites1"
     },
-    "part=ne,bites=2": {
+    "part=ne,bites=1,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_ne_bites1_open"
+    },
+    "part=ne,bites=2,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_ne_bites2"
     },
-    "part=ne,bites=3": {
+    "part=ne,bites=2,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_ne_bites2_open"
+    },
+    "part=ne,bites=3,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_ne_bites3"
     },
-    "part=sw,bites=0": {
+    "part=ne,bites=3,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_ne_bites3_open"
+    },
+    "part=sw,bites=0,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_sw_bites0"
     },
-    "part=sw,bites=1": {
+    "part=sw,bites=0,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_sw_bites0_open"
+    },
+    "part=sw,bites=1,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_sw_bites1"
     },
-    "part=sw,bites=2": {
+    "part=sw,bites=1,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_sw_bites1_open"
+    },
+    "part=sw,bites=2,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_sw_bites2"
     },
-    "part=sw,bites=3": {
+    "part=sw,bites=2,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_sw_bites2_open"
+    },
+    "part=sw,bites=3,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_sw_bites3"
     },
-    "part=se,bites=0": {
+    "part=sw,bites=3,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_sw_bites3_open"
+    },
+    "part=se,bites=0,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_se_bites0"
     },
-    "part=se,bites=1": {
+    "part=se,bites=0,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_se_bites0_open"
+    },
+    "part=se,bites=1,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_se_bites1"
     },
-    "part=se,bites=2": {
+    "part=se,bites=1,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_se_bites1_open"
+    },
+    "part=se,bites=2,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_se_bites2"
     },
-    "part=se,bites=3": {
+    "part=se,bites=2,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_se_bites2_open"
+    },
+    "part=se,bites=3,open=false": {
       "model": "mcyukkuri:block/sweet_lure_box_se_bites3"
+    },
+    "part=se,bites=3,open=true": {
+      "model": "mcyukkuri:block/sweet_lure_box_se_bites3_open"
     }
   }
 }

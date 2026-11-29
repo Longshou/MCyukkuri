@@ -1499,10 +1499,13 @@ def dry_brush_cleaner_model(active: bool) -> dict:
         {f: face('iron', [0.0, 0.0, 16.0, 8.0]) for f in ALL_FACES},
     ))
 
-    # Twin rotating soft cream/wool dry-brush drums hanging inside the arch (y=6.4..9.8)
+    # Twin rotating soft cream/wool dry-brush drums: retracted overhead at rest (y=6.4..9.8),
+    # lowered directly into y=4 minecart body headroom (y=-10.6..-7.2 = world y 4.34..4.55) when active!
+    brush_y0, brush_y1 = (-10.6, -7.2) if active else (6.4, 9.8)
+    axle_y0, axle_y1 = (-9.4, -8.4) if active else (7.6, 8.6)
     for bz0, bz1 in ((3.8, 7.2), (8.8, 12.2)):
         els.append(box(
-            [2.6, 6.4, bz0], [13.4, 9.8, bz1],
+            [2.6, brush_y0, bz0], [13.4, brush_y1, bz1],
             {
                 'north': face('brush', [0.0, 0.0, 16.0, 16.0]),
                 'south': face('brush', [0.0, 0.0, 16.0, 16.0]),
@@ -1512,13 +1515,19 @@ def dry_brush_cleaner_model(active: bool) -> dict:
                 'east': face('brush', [14.0, 0.0, 16.0, 16.0]),
             },
         ))
-    # Brass axle shafts connecting drums to side tie bars (y=7.6..8.6)
+    # Brass axle shafts connecting drums to side tie bars (plus vertical telescopic piston rods when lowered)
     for az0, az1 in ((5.0, 6.0), (10.0, 11.0)):
         for ax0, ax1 in ((1.95, 2.55), (13.45, 13.85)):
             els.append(box(
-                [ax0, 7.6, az0], [ax1, 8.6, az1],
+                [ax0, axle_y0, az0], [ax1, axle_y1, az1],
                 {f: face('brass', [0.0, 0.0, 4.0, 4.0]) for f in ALL_FACES},
             ))
+        if active:
+            for rx0, rx1 in ((2.05, 2.45), (13.48, 13.82)):
+                els.append(box(
+                    [rx0, -8.35, az0 + 0.1], [rx1, 10.55, az1 - 0.1],
+                    {f: face('brass', [0.0, 0.0, 4.0, 12.0]) for f in ALL_FACES},
+                ))
 
     # Upper brass air-dust intake hood (y=12.25..16.0)
     els.append(box(
@@ -1705,7 +1714,9 @@ def auto_shaver_model(active: bool) -> dict:
             {f: face('iron', [0.0, 0.0, 6.0, 16.0]) for f in ALL_FACES},
         ))
 
-    # Twin curved safety trimming blades framing the lower arch opening (y=5.0..10.6, z=6.2..9.8)
+    # Twin curved safety trimming blades: overhead at rest (y=5.0..10.6), lowered directly around
+    # the yukkuri's hairline inside y=4 minecart (y=-10.8..-5.2 = world y 4.325..4.68) when active!
+    blade_dy = -15.8 if active else 0.0
     for bx0, by0, bx1, by1 in (
         (2.15, 5.0, 2.95, 7.6),
         (13.05, 5.0, 13.85, 7.6),
@@ -1716,10 +1727,16 @@ def auto_shaver_model(active: bool) -> dict:
         (5.85, 9.6, 10.15, 10.6),
     ):
         els.append(box(
-            [bx0, by0, 6.2], [bx1, by1, 9.8],
+            [bx0, by0 + blade_dy, 6.2], [bx1, by1 + blade_dy, 9.8],
             {f: face('blade', [0.0, 0.0, 16.0, 16.0]) for f in ALL_FACES},
             shade=not active,
         ))
+    if active:
+        for gx0, gx1 in ((2.25, 2.75), (13.25, 13.75)):
+            els.append(box(
+                [gx0, -8.15, 7.4], [gx1, 10.60, 8.6],
+                {f: face('trim', [0.0, 8.0, 8.0, 16.0]) for f in ALL_FACES},
+            ))
 
     # Cast-iron ring arch outer shoulder braces (y=10.35..11.4)
     for rz0, rz1 in ((5.0, 6.15), (9.85, 11.0)):
@@ -2244,9 +2261,10 @@ def check_meshes() -> list[str]:
             is_flat_mist = any(abs(b[k] - a[k]) < eps for k in range(3))
 
             for axis, label in enumerate(('x', 'y', 'z')):
+                lo_bound = -12.0 if (path.stem in ('dry_brush_cleaner_active', 'auto_shaver_active') and axis == 1) else 0.0
                 hi_bound = 24.0 if (is_vat_world and axis == 1) else 16.0
-                if a[axis] < 0.0 - eps or b[axis] > hi_bound + eps or a[axis] > b[axis] + eps:
-                    issues.append(f'{path.name} #{idx}: {label} out of [0,{hi_bound:g}]: {a[axis]}..{b[axis]}')
+                if a[axis] < lo_bound - eps or b[axis] > hi_bound + eps or a[axis] > b[axis] + eps:
+                    issues.append(f'{path.name} #{idx}: {label} out of [{lo_bound:g},{hi_bound:g}]: {a[axis]}..{b[axis]}')
 
             # Rule 1: Zero y=0 down faces
             if abs(a[1]) < eps and 'down' in el['faces']:

@@ -671,41 +671,46 @@ def furnish_zones(b, active_demo=False):
     b.block(52, WALK_Y, 11, 'mcyukkuri:restraint_frame', {'occupied': occ})
 
     # 1B Maternity Row (x=28..45): 4x brood_restraint at x=30, 34, 38, 42, z=11
-    # Padded catch cradles right below forehead arched stems at (bx, 4, 12) + side guards
+    # 4-sided escape-proof baby sweep-rail trench at z=12 (north wall z=11, east dispenser (46,4,12), south glass+brick curb z=13)
     for x in range(28, 46):
         b.block(x, WALK_Y, 10, 'oak_slab', {'type': 'bottom', 'waterlogged': 'false'})
+    for x in range(21, 46):
+        if x not in (30, 34, 38, 42):
+            b.block(x, WALK_Y, 11, 'oak_planks')
     for bx in (30, 34, 38, 42):
         b.block(bx, WALK_Y, 11, 'mcyukkuri:brood_restraint', {'facing': 'south', 'occupied': occ}, over=True)
-        b.block(bx, WALK_Y, 12, 'oak_pressure_plate', {'powered': 'true' if active_demo else 'false'})
-        b.block(bx - 1, WALK_Y, 12, f'{TRIM_WOOD}_trapdoor', {
-            'facing': 'east', 'half': 'bottom', 'open': 'true', 'powered': 'false', 'waterlogged': 'false',
-        })
-        b.block(bx + 1, WALK_Y, 12, f'{TRIM_WOOD}_trapdoor', {
-            'facing': 'west', 'half': 'bottom', 'open': 'true', 'powered': 'false', 'waterlogged': 'false',
-        })
         barrel(b, bx, WALK_Y, 8, 'up')
-        wall_sign(b, bx, 5, 7, 'south', ['固定产台(灵魔)', '额茎多胎慢发育', '落软槽分车西送', ''])
+        wall_sign(b, bx, 5, 7, 'south', ['固定产台(灵魔)', '多胎落封闭扫轨槽', '空车逐只扫轨西送', ''])
 
-    # Dispatched East -> West pickup rail along z=13 (x=45 -> x=20), tangent to the z=12 catch cradles
-    b.block(46, WALK_Y, 13, 'dispenser', {'facing': 'west', 'triggered': 'false'})
-    chest(b, 47, 13, 'west', y=WALK_Y)
+    # Escape-proof East -> West sweep-rail trench along z=12 (x=45 -> x=20) & east dispenser at (46,4,12)
+    b.block(46, WALK_Y, 12, 'dispenser', {'facing': 'west', 'triggered': 'false'})
+    chest(b, 47, 12, 'west', y=WALK_Y)
     for x in (45, 44, 41, 40, 39, 37, 36, 35, 33, 32, 31, 27, 26, 25, 23, 22, 21):
-        rail_block(b, x, 13, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    for lx in (22, 26, 32, 36, 40, 44):
-        lever_block(b, lx, WALK_Y, 12, facing='south', face='floor', powered=active_demo)
+        rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
     for x in (43, 42, 38, 34, 30, 29, 28):
-        rail_block(b, x, 13, 'east_west', y=WALK_Y, kind='rail')
-    rail_block(b, 24, 13, 'east_west', y=WALK_Y, kind='detector_rail', powered=False)
+        rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 24, 12, 'east_west', y=WALK_Y, kind='detector_rail', powered=False)
 
-    # 1C West Sorting & Elevated Reject Bridge (20,4,13 -> z=18 y=7 trestle -> x=38 -> press_vat ne)
-    rail_block(b, 20, 13, 'south_east', y=WALK_Y, kind='rail')
-    rail_block(b, 20, 14, 'ascending_south', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    lever_block(b, 21, WALK_Y, 14, facing='east', face='floor', powered=active_demo)
-    b.block(20, WALK_Y, 15, 'stone_bricks')
-    rail_block(b, 20, 15, 'ascending_south', y=WALK_Y + 1, kind='rail')
-    b.block(20, WALK_Y, 16, 'deepslate_bricks')
-    b.block(20, WALK_Y + 1, 16, 'deepslate_bricks')
-    rail_block(b, 20, 16, 'ascending_south', y=WALK_Y + 2, kind='rail')
+    # Continuous solid 1-block-high south retaining curb at z=13 (x=21..46): stone_bricks lever piers + clear glass
+    lever_piers = {21, 22, 26, 32, 36, 40, 44}
+    for x in range(21, 47):
+        if x in lever_piers or x == 46:
+            b.block(x, WALK_Y, 13, 'stone_bricks')
+            if x in lever_piers:
+                lever_block(b, x, WALK_Y + 1, 13, facing='north', face='floor', powered=active_demo)
+        else:
+            b.block(x, WALK_Y, 13, 'glass')
+
+    # 1C West Sorting & Elevated Reject Bridge (20,4,12 -> z=18 y=7 trestle -> x=38 -> press_vat ne)
+    rail_block(b, 20, 12, 'south_east', y=WALK_Y, kind='rail')
+    rail_block(b, 20, 13, 'ascending_south', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    b.block(20, WALK_Y, 14, 'stone_bricks')
+    rail_block(b, 20, 14, 'ascending_south', y=WALK_Y + 1, kind='rail')
+    b.block(20, WALK_Y, 15, 'deepslate_bricks')
+    b.block(20, WALK_Y + 1, 15, 'deepslate_bricks')
+    rail_block(b, 20, 15, 'ascending_south', y=WALK_Y + 2, kind='rail')
+    b.block(20, WALK_Y + 2, 16, 'spruce_planks')
+    rail_block(b, 20, 16, 'north_south', y=WALK_Y + 3, kind='rail')
     rail_block(b, 20, 17, 'north_south', y=WALK_Y + 3, kind='rail')
     b.block(20, WALK_Y + 2, 18, 'spruce_planks')
     rail_block(b, 20, 18, 'north_east', y=WALK_Y + 3, kind='rail')
@@ -952,11 +957,11 @@ def place_markers(b):
         'Catch1': relative(repro_anchor, (34, WALK_Y, 12)),
         'Catch2': relative(repro_anchor, (38, WALK_Y, 12)),
         'Catch3': relative(repro_anchor, (42, WALK_Y, 12)),
-        'CartDispenser': relative(repro_anchor, (46, WALK_Y, 13)),
-        'RailStart': relative(repro_anchor, (45, WALK_Y, 13)),
-        'RailEnd': relative(repro_anchor, (20, WALK_Y, 13)),
+        'CartDispenser': relative(repro_anchor, (46, WALK_Y, 12)),
+        'RailStart': relative(repro_anchor, (45, WALK_Y, 12)),
+        'RailEnd': relative(repro_anchor, (20, WALK_Y, 12)),
         'Sort': relative(repro_anchor, (17, WALK_Y, 11)),
-        'RejectEnd': relative(repro_anchor, (20, 6, 16)),
+        'RejectEnd': relative(repro_anchor, (20, 7, 16)),
     })
 
     # 5. Zone C indoor nursery buffer anchor
@@ -1180,12 +1185,20 @@ def check_factory(b=None):
         if name_at(b, cx, 4, 34) != 'minecraft:barrel':
             errors.append(f'{b.name}: expected finished Manju barrel at ({cx}, 4, 34), got {name_at(b, cx, 4, 34)}')
 
-    # Zone B catch cradles at (30/34/38/42, 4, 12) + cart dispenser at (46, 4, 13)
+    # Zone B escape-proof z=12 sweep-rail trench (yellow_wool pads, north wall z=11, south glass+brick curb z=13, dispenser (46,4,12))
     for bx in (30, 34, 38, 42):
-        if name_at(b, bx, FLOOR_Y, 12) != 'minecraft:yellow_wool' or name_at(b, bx, WALK_Y, 12) != 'minecraft:oak_pressure_plate':
-            errors.append(f'{b.name}: expected catch cradle (yellow_wool + oak_pressure_plate) at ({bx}, 4, 12)')
-    if name_at(b, 46, WALK_Y, 13) != 'minecraft:dispenser':
-        errors.append(f'{b.name}: expected cart dispenser at (46, 4, 13), got {name_at(b, 46, WALK_Y, 13)}')
+        if name_at(b, bx, FLOOR_Y, 12) != 'minecraft:yellow_wool' or name_at(b, bx, WALK_Y, 12) not in RAIL_BLOCKS:
+            errors.append(f'{b.name}: expected padded sweep-rail cell (yellow_wool + rail) at ({bx}, 4, 12)')
+    if name_at(b, 46, WALK_Y, 12) != 'minecraft:dispenser':
+        errors.append(f'{b.name}: expected cart dispenser at (46, 4, 12), got {name_at(b, 46, WALK_Y, 12)}')
+    for tx in range(21, 46):
+        if name_at(b, tx, WALK_Y, 12) not in RAIL_BLOCKS:
+            errors.append(f'{b.name}: expected sweep rail at ({tx}, 4, 12)')
+        n_wall = name_at(b, tx, WALK_Y, 11)
+        if n_wall != 'mcyukkuri:brood_restraint' and not full_block(n_wall):
+            errors.append(f'{b.name}: expected north trench curb at ({tx}, 4, 11), got {n_wall}')
+        if not full_block(name_at(b, tx, WALK_Y, 13)):
+            errors.append(f'{b.name}: expected solid south retaining curb at ({tx}, 4, 13)')
 
     # Zone D automated stations: dry_brush_cleaner (18,5,29), auto_shaver (22,5,29), enclosed 2C room trauma_chamber (28,4,27),
     # facing open group floor behind shutter window (32,5,30..32) and z=29 reject rail hatch (32,4,29)

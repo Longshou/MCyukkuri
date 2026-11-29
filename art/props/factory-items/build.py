@@ -761,11 +761,12 @@ def _omit_seam_faces(lo, hi, faces):
     return out
 
 
-def _nw_pen_structure_elements():
+def _nw_pen_structure_elements(open_hatch=False):
     """NW quadrant of the 2x2 multi-catch one-way-gate sedative pen (x=0.8..16.0, z=0.8..16.0, y=0..14.85).
 
     Provides an unbroken 28.4 x 28.4 x 12.2 unit cage interior across the 2x2 assembly,
-    low brass-sill one-way inward-swinging flap gates on all 4 sides, and a shared center feast platter.
+    low brass-sill one-way inward-swinging flap gates on all 4 sides, a shared center feast platter,
+    and a hinged top butterfly collection hatch (`open_hatch=True`) for human pickup.
     """
     IRON_UV = (13.5, 0.5, 15.5, 4.5)
     BRASS_UV = (13.5, 5.5, 15.5, 9.5)
@@ -831,11 +832,13 @@ def _nw_pen_structure_elements():
               rot={'origin': [1.3, 6.95, 13.5], 'axis': 'z', 'angle': 22.5})
             for tz in (11.3, 12.8, 14.3)
         ],
-
-        # Wire-mesh roof canopy & centered brass carry handle crossing the 2x2 center
-        b((1.7, 13.85, 1.7), (16.0, 13.95, 16.0), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}),
-        b((12.4, 14.12, 15.45), (16.0, 14.48, 16.0), _all_faces('cage', BRASS_UV)),
-        b((14.4, 14.48, 15.20), (16.0, 14.88, 16.0), {d: _bf('cage', BRASS_UV) for d in ('up', 'north', 'south', 'east', 'west')}),
+    ]
+    roof_rot = {'origin': [8.0, 13.9, 1.7], 'axis': 'x', 'angle': -45.0} if open_hatch else None
+    elements += [
+        # Hinged wire-mesh top collection hatch (closed flat or swung open -45 deg around outer north edge)
+        b((1.7, 13.85, 1.7), (16.0, 13.95, 16.0), {d: _bf('cage', MESH_UV) for d in ('up', 'down')}, rot=roof_rot),
+        b((12.4, 14.12, 15.45), (16.0, 14.48, 16.0), _all_faces('cage', BRASS_UV), rot=roof_rot),
+        b((14.4, 14.48, 15.20), (16.0, 14.88, 16.0), {d: _bf('cage', BRASS_UV) for d in ('up', 'north', 'south', 'east', 'west')}, rot=roof_rot),
 
         # Shared central glazed ceramic feast platter (spacious 12 x 12 u centered across the 2x2 assembly)
         b((10.0, 0.46, 10.0), (16.0, 0.85, 16.0), {d: _bf('cage', CREAM_UV) for d in ('up', 'north', 'west')}),
@@ -943,8 +946,8 @@ def _mirror_lure_element(el, flip_x, flip_z):
     return _bbox(lo, hi, faces, rot=rot)
 
 
-def _sweet_lure_block_model(part, bites):
-    base_nw = _nw_pen_structure_elements() + _nw_sweets_elements(bites)
+def _sweet_lure_block_model(part, bites, open_hatch=False):
+    base_nw = _nw_pen_structure_elements(open_hatch=open_hatch) + _nw_sweets_elements(bites)
     flip_x = part in ('ne', 'se')
     flip_z = part in ('sw', 'se')
     elements = [_mirror_lure_element(e, flip_x, flip_z) for e in base_nw]
@@ -963,123 +966,12 @@ def _sweet_lure_block_model(part, bites):
     }
 
 
-# ---- 6. Placeable 3D Ground Mini-Blocks for small_yukkuri_manju & large_yukkuri_manju ---------------------------
-MANJU_TIER_NAMES = {
-    '': 'ordinary',
-    '_sweetened': 'sweetened',
-    '_rich': 'rich',
-    '_supreme': 'supreme',
-}
-
-
-def _block_manju_coaster_tex():
-    """16x16 warm light-oak tray + crisp white-ivory parchment paper coaster."""
-    img = Image.new('RGBA', (16, 16))
-    for y in range(16):
-        for x in range(16):
-            if x in (0, 15) or y in (0, 15):
-                img.putpixel((x, y), _rgba(PLANK[1]))
-            elif x == 1 or y == 1 or x == 14 or y == 14:
-                img.putpixel((x, y), _rgba(PLANK[3]))
-            elif _noise('manju_paper', x, y) > 0.65:
-                img.putpixel((x, y), _rgba(PAPER[4]))
-            else:
-                img.putpixel((x, y), _rgba(PAPER[3]))
-    return img
-
-
-def _block_manju_tex(tier_suffix):
-    """16x16 4-quadrant skin/dough atlas for placed Manju ground blocks:
-      (0,0) serene closed-eye front face; (1,0) side/back dough; (0,1) glazed crown top; (1,1) warm undercrust.
-    """
-    spec = MANJU_TIERS[tier_suffix]
-    ramp = spec['ramp']
-    img = Image.new('RGBA', (16, 16))
-    for y in range(16):
-        for x in range(16):
-            qx, lx = divmod(x, 8)
-            qy, ly = divmod(y, 8)
-            if (qx, qy) == (0, 0):
-                # Front face: smooth bright dough with serene neutral closed-eye (- -) and calm (-) mouth
-                if ly >= 6:
-                    c = ramp[1]
-                elif ly <= 1:
-                    c = ramp[4 if spec['glint'] else 3]
-                else:
-                    c = ramp[3 if lx in (2, 3, 4, 5) else 2]
-            elif (qx, qy) == (1, 0):
-                c = ramp[4 if (spec['glint'] and ly <= 1) else (1 if ly >= 6 else (3 if ly <= 2 else 2))]
-            elif (qx, qy) == (0, 1):
-                c = ramp[4 if spec['cream_highlight'] else 3]
-                if spec['extra_glaze'] and (lx + ly) in (5, 8):
-                    c = ramp[4]
-                elif not spec['extra_glaze'] and lx in (0, 7) or ly in (0, 7):
-                    c = ramp[2]
-            else:
-                c = ramp[0] if ly in (0, 7) else ramp[1]
-            img.putpixel((x, y), _rgba(c))
-    # Neutral closed eyes & calm mouth cleanly inside (0,0) quadrant [1..6, 1..6]
-    eye_c = _rgba('#2b1a14')
-    mouth_c = _rgba('#4c241b')
-    for ex, ey in ((1, 3), (2, 3), (5, 3), (6, 3)):
-        img.putpixel((ex, ey), eye_c)
-    for mx, my in ((3, 5), (4, 5)):
-        img.putpixel((mx, my), mouth_c)
-    return img
-
-
-def _manju_block_model(tex_key, large):
-    """Build a crisp rounded hairless Manju bun seated on a folded parchment coaster (no y=0 down faces)."""
-    FACE_UV = (1.0, 1.0, 7.0, 7.0)
-    SIDE_UV = (9.0, 1.0, 15.0, 7.0)
-    TOP_UV = (1.0, 9.0, 7.0, 15.0)
-    UNDER_UV = (9.0, 9.0, 15.0, 15.0)
-    COAST_UV = (1.0, 1.0, 15.0, 15.0)
-
-    def tier_faces(lo, hi, omit_up=False, omit_down=False, show_face=False):
-        f = {
-            'north': _bf('skin', FACE_UV if show_face else SIDE_UV),
-            'south': _bf('skin', SIDE_UV),
-            'east': _bf('skin', SIDE_UV),
-            'west': _bf('skin', SIDE_UV),
-        }
-        if not omit_up:
-            f['up'] = _bf('skin', TOP_UV)
-        if not omit_down and abs(lo[1]) > 1e-4:
-            f['down'] = _bf('skin', UNDER_UV)
-        return _bbox(lo, hi, f)
-
-    if large:
-        elements = [
-            _bbox((1.8, 0.0, 1.8), (14.2, 0.65, 14.2), {
-                d: _bf('coaster', COAST_UV if d == 'up' else (0.5, 13.5, 15.5, 15.5))
-                for d in ('up', 'north', 'south', 'east', 'west')
-            }),
-            tier_faces((2.6, 0.65, 2.6), (13.4, 2.20, 13.4), omit_up=True, omit_down=True),
-            tier_faces((2.2, 2.20, 2.2), (13.8, 6.65, 13.8), show_face=True),
-            tier_faces((3.1, 6.65, 3.1), (12.9, 8.25, 12.9), omit_down=True),
-            tier_faces((4.4, 8.25, 4.4), (11.6, 9.15, 11.6), omit_down=True),
-        ]
-    else:
-        elements = [
-            _bbox((3.8, 0.0, 3.8), (12.2, 0.55, 12.2), {
-                d: _bf('coaster', COAST_UV if d == 'up' else (0.5, 13.5, 15.5, 15.5))
-                for d in ('up', 'north', 'south', 'east', 'west')
-            }),
-            tier_faces((4.6, 0.55, 4.6), (11.4, 1.85, 11.4), omit_up=True, omit_down=True),
-            tier_faces((4.3, 1.85, 4.3), (11.7, 4.35, 11.7), show_face=True),
-            tier_faces((5.2, 4.35, 5.2), (10.8, 5.45, 10.8), omit_down=True),
-        ]
-
+# ---- 6. Native Rounded Hairless Yukkuri Manju Ground Blocks (BER-rendered, matching food_bowl / forage_pile) ----
+def _manju_particle_model(base):
+    """Particle-only block model matching food_bowl/forage_pile; BlockEntityRenderer draws rounded hairless Yukkuri."""
     return {
-        'parent': 'minecraft:block/block',
-        'render_type': 'minecraft:cutout',
-        'textures': {
-            'particle': f'mcyukkuri:block/{tex_key}',
-            'skin': f'mcyukkuri:block/{tex_key}',
-            'coaster': 'mcyukkuri:block/manju_coaster',
-        },
-        'elements': elements,
+        'textures': {'particle': f'mcyukkuri:item/{base}'},
+        'elements': [],
     }
 
 
@@ -1208,13 +1100,17 @@ def outputs():
                     raise ValueError(f'{bname} #{idx}: x/z out of [0, 16]: {e["from"]}..{e["to"]}')
         files[ASSETS / f'models/block/{bname}.json'] = _json_bytes(bmodel)
 
-    # 2x2 multiblock sweet_lure_box (16 variants: part=nw|ne|sw|se, bites=0|1|2|3)
+    # 2x2 multiblock sweet_lure_box (32 variants: part=nw|ne|sw|se, bites=0|1|2|3, open=false|true)
     lure_variants = {}
     for part in ('nw', 'ne', 'sw', 'se'):
         for bites in range(4):
-            bname = f'sweet_lure_box_{part}_bites{bites}'
-            _register_block_model(bname, _sweet_lure_block_model(part, bites))
-            lure_variants[f'part={part},bites={bites}'] = {'model': f'mcyukkuri:block/{bname}'}
+            for open_hatch in (False, True):
+                suf = '_open' if open_hatch else ''
+                bname = f'sweet_lure_box_{part}_bites{bites}{suf}'
+                _register_block_model(bname, _sweet_lure_block_model(part, bites, open_hatch=open_hatch))
+                lure_variants[f'part={part},bites={bites},open={str(open_hatch).lower()}'] = {
+                    'model': f'mcyukkuri:block/{bname}'
+                }
 
     files[ASSETS / 'blockstates/sweet_lure_box.json'] = _json_bytes({'variants': lure_variants})
     files[RUN / 'data/mcyukkuri/loot_table/blocks/sweet_lure_box.json'] = _json_bytes({
@@ -1228,22 +1124,13 @@ def outputs():
         ],
     })
 
-    # 6. Placeable 3D ground mini-blocks for small_yukkuri_manju & large_yukkuri_manju
-    add_png('textures/block/manju_coaster.png', 'manju_coaster.png', _block_manju_coaster_tex())
-    for suffix, tier_name in MANJU_TIER_NAMES.items():
-        tex_key = f'manju_block_{tier_name}'
-        add_png(f'textures/block/{tex_key}.png', f'{tex_key}.png', _block_manju_tex(suffix))
-        for base, large in (('small_yukkuri_manju', False), ('large_yukkuri_manju', True)):
-            _register_block_model(f'{base}_{tier_name}', _manju_block_model(tex_key, large=large))
-
+    # 6. Native rounded hairless Yukkuri Manju ground blocks (particle-only JSON; BER renders rounded hairless mesh)
     for base in ('small_yukkuri_manju', 'large_yukkuri_manju'):
-        bs_variants = {}
-        for facing, yrot in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
-            for tier_name in MANJU_TIER_NAMES.values():
-                entry = {'model': f'mcyukkuri:block/{base}_{tier_name}'}
-                if yrot:
-                    entry['y'] = yrot
-                bs_variants[f'facing={facing},tier={tier_name}'] = entry
+        files[ASSETS / f'models/block/{base}.json'] = _json_bytes(_manju_particle_model(base), compact=True)
+        bs_variants = {
+            f'facing={facing}': {'model': f'mcyukkuri:block/{base}', **({'y': yrot} if yrot else {})}
+            for facing, yrot in (('north', 0), ('east', 90), ('south', 180), ('west', 270))
+        }
         files[ASSETS / f'blockstates/{base}.json'] = _json_bytes({'variants': bs_variants})
         files[RUN / f'data/mcyukkuri/loot_table/blocks/{base}.json'] = _json_bytes({
             'type': 'minecraft:block',

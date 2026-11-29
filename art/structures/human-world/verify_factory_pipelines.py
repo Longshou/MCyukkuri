@@ -232,17 +232,23 @@ def verify_all():
     assert blocks[(37, 5, 28)][0] == 'minecraft:activator_rail'
     assert blocks[(37, 5, 29)][0] == 'mcyukkuri:press_vat'
 
-    # 2. Zone B Reimu/Marisa breeding line (catch cradles z=12 + cart dispenser + z=13 pickup rail) & 1C elevated cull line
+    # 2. Zone B Reimu/Marisa escape-proof sweep-rail trench (z=12) + south retaining curb (z=13) + 1C elevated cull line
     for bx in (30, 34, 38, 42):
         assert blocks[(bx, 4, 11)][0] == 'mcyukkuri:brood_restraint'
         assert blocks[(bx, 3, 12)][0] == 'minecraft:yellow_wool'
-        assert blocks[(bx, 4, 12)][0] == 'minecraft:oak_pressure_plate'
-    assert blocks[(46, 4, 13)][0] == 'minecraft:dispenser'
+        assert blocks[(bx, 4, 12)][0] in RAIL_BLOCKS
+    assert blocks[(46, 4, 12)][0] == 'minecraft:dispenser'
+    for tx in range(21, 46):
+        assert blocks[(tx, 4, 12)][0] in RAIL_BLOCKS, f'B trench sweep rail gap at ({tx},4,12)'
+        nw = blocks.get((tx, 4, 11), ('minecraft:air',))[0]
+        assert nw in ('mcyukkuri:brood_restraint', 'minecraft:oak_planks', 'minecraft:stone_bricks'), f'B trench north curb gap at ({tx},4,11): {nw}'
+        sw = blocks.get((tx, 4, 13), ('minecraft:air',))[0]
+        assert sw in ('minecraft:glass', 'minecraft:stone_bricks'), f'B trench south curb gap at ({tx},4,13): {sw}'
     assert blocks[(52, 4, 11)][0] == 'mcyukkuri:restraint_frame'
-    p2_repro = trace_rail(blocks, (45, 4, 13), (20, 4, 13), 'P2 B 1B->1C Pickup Rail')
-    p2_reject = trace_rail(blocks, (20, 4, 14), (38, 5, 28), 'P2 1C->F Reject Bridge')
-    assert any(pt for pt, _ in _rail_seams((20, 4, 13), blocks[(20, 4, 13)][1]['shape'])
-               if pt in {s for s, _ in _rail_seams((20, 4, 14), blocks[(20, 4, 14)][1]['shape'])})
+    p2_repro = trace_rail(blocks, (45, 4, 12), (20, 4, 12), 'P2 B 1B->1C Sweep-Rail Trench')
+    p2_reject = trace_rail(blocks, (20, 4, 13), (38, 5, 28), 'P2 1C->F Reject Bridge')
+    assert any(pt for pt, _ in _rail_seams((20, 4, 12), blocks[(20, 4, 12)][1]['shape'])
+               if pt in {s for s, _ in _rail_seams((20, 4, 13), blocks[(20, 4, 13)][1]['shape'])})
     assert blocks[(38, 5, 28)][0] == 'minecraft:activator_rail'
     assert blocks[(38, 5, 29)][0] == 'mcyukkuri:press_vat'
 
@@ -283,19 +289,36 @@ def verify_all():
     assert blocks[(37, 2, 30)] == ('minecraft:hopper', {'enabled': 'true', 'facing': 'south'})
     assert blocks[(37, 2, 31)][0] == 'minecraft:barrel'
 
-    # 5. Walkability check (under Hall y=7 rail bridges and Zone F y=7 rail underpass)
+    # 5. Walkability + Zone B Baby Containment + Enclosed 2C Group Room Containment & Sightline Verification
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import author_factory as af
     af.check_factory(af.build_plant(active_demo=False))
 
+    # Verify enclosed 2C group room perimeter (x=25..32, z=26..33) has zero unintended gaps at y=4..5 & clear sightline to F press_vat
+    valid_2c_y4 = {'minecraft:bricks', 'minecraft:mud_bricks', 'minecraft:stone_bricks', 'minecraft:oak_fence_gate', *RAIL_BLOCKS}
+    valid_2c_y5 = {'minecraft:bricks', 'minecraft:mud_bricks', 'minecraft:stone_bricks', 'minecraft:glass', 'minecraft:light_blue_stained_glass', 'minecraft:air', 'minecraft:light'}
+    for px in range(25, 33):
+        for pz in (26, 33):
+            assert blocks[(px, 4, pz)][0] in valid_2c_y4, f'2C N/S wall gap at ({px},4,{pz}): {blocks.get((px,4,pz))}'
+            assert blocks.get((px, 5, pz), ('minecraft:air',))[0] in valid_2c_y5, f'2C N/S wall y=5 gap at ({px},5,{pz}): {blocks.get((px,5,pz))}'
+    for pz in range(26, 34):
+        for px in (25, 32):
+            assert blocks[(px, 4, pz)][0] in valid_2c_y4, f'2C W/E wall gap at ({px},4,{pz}): {blocks.get((px,4,pz))}'
+            assert blocks.get((px, 5, pz), ('minecraft:air',))[0] in valid_2c_y5, f'2C W/E wall y=5 gap at ({px},5,{pz}): {blocks.get((px,5,pz))}'
+    for sz in (30, 31, 32):
+        assert blocks[(32, 5, sz)][0] == 'minecraft:glass', f'Missing D<->F observation glass at (32,5,{sz})'
+        for sx in range(33, 37):
+            assert blocks.get((sx, 5, sz), ('minecraft:air',))[0] in ('minecraft:air', 'minecraft:light'), f'Sightline obstructed at ({sx},5,{sz})'
+
     summary = [
         f'Pipeline 1 (A->F Non-Reimu/Marisa Direct Press): PASS ({len(p1)} rail blocks)',
-        f'Pipeline 2 (B 1B Catch Cradles + z=13 Pickup + 1C->F Bridge): PASS ({len(p2_repro)} + {len(p2_reject)} rail blocks)',
+        f'Pipeline 2 (B Escape-Proof z=12 Sweep-Rail Trench + 1C->F Bridge): PASS ({len(p2_repro)} + {len(p2_reject)} rail blocks)',
         f'Pipeline 3a (D Automated Pre-Treatment 2A->2B->2C Unload): PASS ({len(p3_pre)} rail blocks)',
         f'Pipeline 3b (D Enclosed 2C Room -> 2E Chiller): PASS ({len(p3_chill)} rail blocks)',
         f'Pipeline 3c (D 2C->F Panic Reject Spur): PASS ({len(p3_reject)} rail blocks)',
         f'Pipeline 4 (E->F Elevated Underpass + 3-Pier Single-Hopper Stack): PASS ({len(p4_e_press)} rail blocks)',
-        'Pipeline 5 (Hall Bridges & Zone F Underpass Walkability): PASS (all zones & pit floor reachable)',
+        'Pipeline 5 (Hall Bridges & Zone F Underpass Walkability): PASS (all zones, 2C & pit floor reachable)',
+        'Containment & Sightline Audit (Zone B z=12 Sweep Trench + 2C Group Room -> F Vat Sightline): PASS',
     ]
     print('\n'.join(summary))
     return 0
