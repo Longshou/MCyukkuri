@@ -600,7 +600,7 @@ _rule_lie = _rule_owner(3) + [(12, f'yukkuri scenario owner_at {_rule_pet} watch
                               (13, 'scoreboard players set #ql_heard museum 0'), (13, 'scoreboard players set #ql_done museum 0')]
 # The observer stands behind the pet, facing away, near enough to hear the song (the pet never sees them). Once the song has long been over
 # (15 steps of 20 ticks) they turn up in front of the pet; 80 ticks later they question it twice, 40 ticks apart, and scold the one whose
-# lie was broken 200 ticks after the second, still in front of it.
+# lie was broken 200 ticks after the second, still in front of it, and leave once its penance has settled (about 580 ticks later).
 for _tick in range(100, 6400, 20):
     _rule_lie += [
         (_tick, f'execute if score #ql_heard museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
@@ -610,7 +610,7 @@ for _tick in range(100, 6400, 20):
         (_tick + 3, f'execute if score #ql_heard museum matches 21 run yukkuri scenario care_click {_rule_pet} question'),
         (_tick + 3, f'execute if score #ql_heard museum matches 23 run yukkuri scenario care_click {_rule_pet} question'),
         (_tick + 3, f'execute if score #ql_heard museum matches 33 run yukkuri scenario care_click {_rule_pet} cold'),
-        (_tick + 4, 'execute if score #ql_heard museum matches 40 run yukkuri scenario tool_operator leave')]
+        (_tick + 4, 'execute if score #ql_heard museum matches 62 run yukkuri scenario tool_operator leave')]
 _rule_lie.append((6450, 'yukkuri scenario tool_operator leave'))
 
 add('rule_question_lie', 'town', '禁止唱歌：听见了歌，盘问拆穿谎话', '禁止唱歌：听见了歌，盘问拆穿谎话',
@@ -1496,11 +1496,12 @@ def _brood_question_scene():
                 (3, f'tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes')]
     commands += [(t, f'execute as @a[name=MuseumOperator,distance=..32] run {command}') for t in (6, 10, 20) for role in ('pet', 'father') for command in own(role)]
     commands += [(t, f'tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes') for t in range(13, 500, 10)]
-    # The young appear about two seconds in: the owner has glimpsed them at her side 40 ticks later, but the 40-tick sighting that would
-    # decide the brood by itself is not complete yet when the owner asks.
+    # The young appear about two seconds in and the mother starts her denial at once (the owner sees both, so holds evidence). The owner
+    # steps up in front of her and asks about 15 ticks after the young appear: before her own arc (a 40-tick sighting) has decided the brood.
     for t in range(5, 300, 5):
         commands += [(t, f'execute if entity {child} run scoreboard players add #qb museum 1'),
-                     (t + 1, f'execute if score #qb museum matches 8 run yukkuri scenario care_click {sel("pet")} question')]
+                     (t + 1, f'execute if score #qb museum matches 3 run yukkuri scenario owner_at {sel("pet")} watch'),
+                     (t + 2, f'execute if score #qb museum matches 3 run yukkuri scenario care_click {sel("pet")} question')]
     commands.append((599, 'yukkuri scenario tool_operator leave'))
     add(sid, 'town', '盘问藏起孩子的母油', '盘问藏起孩子的母油',
         '面对灵梦：她身边的小贝比酱已被你看在眼里。在她开口前点互动轮盘「问话」里的「严厉盘问」：她按性格招供、嘴瓢，或编借口被你当场拆穿，然后趴低等你发落。',
