@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 加工所重做：美术与地编（Gemini orchestrator 带队） | `.worktrees/wp-factory-art` | art/structures/human-world/, standards/yukkuri-library/drafts/, art/props/ |
 
 ## 玩法待办
 
