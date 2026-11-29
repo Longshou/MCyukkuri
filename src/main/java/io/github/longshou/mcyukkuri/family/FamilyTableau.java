@@ -32,11 +32,17 @@ public final class FamilyTableau {
      * caller's own measure) scaled between a cold and a devoted character, nudged by how fond the two are.
      */
     public static double pull(YukkuriEntity me, double tie, UUID other) {
-        var t = me.life().personality().temperament();
-        double care = .5 * t.attached() + .3 * t.caring() + .2 * t.curious();
         int fondness = YukkuriWorldData.get((ServerLevel) me.level()).affinity(me.getUUID(), other);
         double fond = .8 + .2 * Temperament.ramp(fondness, 0, 60);
-        return Math.clamp(tie * fond * (.35 + .65 * care), 0, 1);
+        return Math.clamp(tie * fond * care(me), 0, 1);
+    }
+
+    /** A place with no body to know (a stem set down, a spot where kin was lost): no fondness record, so character alone draws it, at the full tie of what it lost. */
+    public static double pullForPlace(YukkuriEntity me) { return Math.clamp(care(me), 0, 1); }
+
+    private static double care(YukkuriEntity me) {
+        var t = me.life().personality().temperament();
+        return .35 + .65 * (.5 * t.attached() + .3 * t.caring() + .2 * t.curious());
     }
 
     public static boolean comes(double pull) { return pull >= COMES; }

@@ -625,7 +625,7 @@ public final class EmotionCourse {
             peakSeen = true;
             // The family tableau: whoever is drawn by its tie and character walks to a slot round the body, the closest kin closest;
             // the cold stay where they stand (shared rule, family/FamilyTableau).
-            double pull = f.about == null ? 0 : FamilyTableau.pull(y, f.closeness(f.about), f.about);
+            double pull = f.about == null ? FamilyTableau.pullForPlace(y) : FamilyTableau.pull(y, f.closeness(f.about), f.about);
             double distance = point == null ? -1 : y.position().distanceTo(point);
             var body = remains != null && !remains.isRemoved() ? remains : null;
             double stop = y.getBbWidth() / 2 + (body == null ? .5 : body.getBbWidth() / 2 + .3);
