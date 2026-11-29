@@ -587,7 +587,7 @@ final class AquaticGoal extends Goal {
         boolean parentPaddling = parent.motor().current() instanceof Paddle;
         Object world = body.getVehicle() == hat ? List.of(hat.getUUID(), PlayAboard.place(body, hat), hat.getPassengers().size(), parentOn, parentPaddling)
                 : on ? List.of(hat.getUUID(), "head", parentOn) : List.of(cell(hat), body.blockPosition(), parentOn);
-        if (on && parentOn && body.family().stage() == FamilyLife.Stage.BABY) play(out, hat, world);
+        if (on && parentOn && body.family().stage() == FamilyLife.Stage.BABY) play(out, hat, world, running != null && running.intent() instanceof Ashore);
         if (on) BoatToilet.offer(out, body, hat);
         // At night a young in the hold sleeps once the hull lies still and its body is ready (the parent moors first, then lies down herself).
         // The night is part of what a failed rest was read from, as in the parent's own desire: without it a young that could not lie down
@@ -627,8 +627,11 @@ final class AquaticGoal extends Goal {
         }
     }
 
-    private void play(List<Desire> out, PlacedHatEntity hat, Object world) {
+    private void play(List<Desire> out, PlacedHatEntity hat, Object world, boolean parentLanding) {
         String fear = fear(hat);
+        // The hat is no roof, so a young in the rain hides only while its parent stays on the water; when she turns for the bank it
+        // follows her ashore (follow_ashore) instead of crouching on a hull she is leaving.
+        if (fear.equals("rain") && parentLanding) return;
         if (!fear.equals("none")) {
             out.add(new Desire("hide_aboard", PlayAboard.number("hide_want"), 0, true, List.of(world, fear),
                     () -> "fear=" + fear, () -> PlayAboard.shrink(body, hat, () -> fear(hat))));

@@ -250,8 +250,6 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                         r'\[aquatic\][^\n]* rain reaction [^\n]*line=rain_run [^\n]*wetness=[1-9]\d* [^\n]*boldness=',
                         r'\[aquatic\][^\n]* play return inside [^\n]*place=cabin reason=fear:rain\b',
                         r'\[aquatic\][^\n]* play kind=kid_hide_behind start spot=head reason=fear:rain\b',
-                        rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_boat_play", "a")}[^\n]* rain reaction [^\n]*line=rain_run [^\n]*reason=ashore\b',
-                        rf'\[intent\][^\n]*uuid={_uuid_text("kid_boat_play", "a")}[^\n]* start id=come_ashore\b[^\n]* weather=70\b',
                         r'\[weather\][^\n]* thunder clap heard distance=\d+ via=(?:HEARD|SAW)\b',
                         r'\[choreo\][^\n]* beat=thunder_hide face=horrified line=afraid declared=horrified\b',
                         r'\[choreo\][^\n]* beat=thunder_hide face=surprise line=thunder declared=surprise\b',
@@ -308,16 +306,15 @@ def rain_ashore_result(window):
 
 
 pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿透的亲油把全家带上岸躲雨',
-     '雨天，亲油已经淋透（湿度 65，远过她自己的耐雨量），和一只刚出生的赤油坐在近岸水面的帽船上，帽里有木棍和四份苹果。雨还在下，亲油按自己淋到的雨（`status/RainShelter` 的区间，不是固定数）露出受惊表情、生出去岸的欲望（`wet_need` 压过水上闲游）：把帽靠到最近岸，刚出生的赤油天生会跳，自己小跳上岸（不在帽檐上平移），她收回帽子戴上。上陆后共享的陆上避雨（`status/Reactions`）把湿透的她带到岸边树冠下的干地，在树下安顿（WAIT 30 刻）；雨还下着，她只走干地，不踏回雨里',
+     '雨天，胆小的亲油一开始是干的，和一只刚出生的赤油坐在近岸水面的帽船上，帽里有木棍和四份苹果。雨还在下，亲油按自己淋到的雨（`status/RainShelter` 的区间，不是固定数）露出受惊表情、生出去岸的欲望（`wet_need` 压过水上闲游）：把帽靠到最近岸，刚出生的赤油天生会跳，自己小跳上岸（不在帽檐上平移），她收回帽子戴上。上陆后共享的陆上避雨（`status/Reactions`）把湿透的她带到岸边树冠下的干地，在树下安顿（WAIT 30 刻）；雨还下着，她只走干地，不踏回雨里',
      '约 45 秒',
-     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, boldness=80,
+     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, boldness=25,
          uuid=uid('rain_ashore', 'a'), **pair_ready()),
       _aquatic_young('rain_ashore', 'c1', bank_dx(1), 1, 'baby', 'a', childhood=_FED_NEWBORN, also=('crew',),
                      fam=_seat_family(.16, 22909, 36000)),
-      afloat_now('a', water_at(4, 2), True, sel_all('crew'), food=4, stick=True),
-      set_status('a', 'needs.wetness', 65)],
+      afloat_now('a', water_at(4, 2), True, sel_all('crew'), food=4, stick=True)],
      env={'time': 'noon', 'weather': 'rain'}, vantage=(-6, 6, -90),
-     note='日志：`set_status` 先把亲油淋到 65（雨里还在变湿）：[status] aquatic.desire 的 come_ashore 出现 weather=70、rain=true → '
+     note='日志：亲油胆小（耐雨量约 0.8），一开始是干的，淋到第一批雨滴（湿度 1.5）就过了自己的耐雨量：[status] aquatic.desire 的 come_ashore 出现 weather=70、rain=true（旧的固定 60 要淋近 800 tick，场景里等不到）→ '
           '[aquatic] rain reaction … reason=ashore（亲油自己的受惊表情与台词）→ [intent] start id=come_ashore → paddle 到最近的岸 → [action] end id=hop（刚出生的赤油自己小跳上岸，`brim lift` 的 walk 不大于 0）→ '
           '[action] end id=take_prop（收回帽子戴上）→ [intent] end id=come_ashore result=DONE → 上陆后 [weather] shelter response started / '
           'cover chosen（树冠下的干地）→ 在树下 settle（WAIT 30 刻后 response ended，at 仍是树冠格）。' + _DESIRE_NOTE,
@@ -382,25 +379,27 @@ def own_hat_placed_result(window):
     seen = re.search(rf'\[hat\][^\n]*uuid={a}[^\n]* recognised own placed hat hat=', window)
     if seen is None:
         return 'the hatless owner never knew her own hat set down on the water'
-    if not re.search(rf'\[headwear\][^\n]*uuid={a}[^\n]* custody LOST -> DEPLOYED why=recognised\b', window[seen.start():]):
+    if not re.search(rf'\[headwear\][^\n]*uuid={a}[^\n]* custody LOST -> DEPLOYED why=recognised\b', window[:seen.end()]):
         return 'recognising the hat did not make it her set-down hat again'
-    if not re.search(rf'\[headwear\][^\n]*uuid={a}[^\n]* custody DEPLOYED -> WORN why=returned\b', window[seen.end():]):
-        return 'she never took her recognised hat back'
+    # her set-down hat floats upright, so the ordinary owner life takes it as her boat: she brings it in and boards it
+    if not re.search(rf'\[hat\][^\n]* boarded rider={a} own=true\b', window[seen.end():]):
+        return 'she never took her recognised hat back as her boat'
     return None
 
 
 pond('own_hat_placed', '玩家放在水面的帽子，亲油认得是自己的', '玩家放在水面的帽子，亲油认得是自己的',
-     '没有帽子的水生亲油站在岸边，约三格外的水面上漂着一顶空帽（玩家右键水面放下的，帽子的数据里记着它原是这只亲油的）。她看见了就认出是自己的帽子，帽子重新成为她放在水上的帽（`HatCustody` 回到 DEPLOYED），走上现有的取回路径：岸边拨水把帽引近、收回戴上。别的油看见这顶帽只当是一顶帽子',
+     '没有帽子的水生亲油站在岸边，约三格外的水面上漂着一顶空帽（玩家右键水面放下的，帽子的数据里记着它原是这只亲油的）。她看见了就认出是自己的帽子，帽子重新成为她放在水上的帽（`HatCustody` 回到 DEPLOYED），走上现有的出航路径：岸边拨水把帽引近、跳上自己的帽船（帽子是漂在水上的空帽，不倒扣，她取回的是自己的帽船）。别的油看见这顶帽只当是一顶帽子',
      '约 20–40 秒',
      [captain(dx=bank_dx(0), accessory=False, uuid=uid('own_hat_placed', 'a')),
       f'summon mcyukkuri:placed_hat ~{bank_dx(0) + 3.7} ~-.11 ~.5 {{Tags:["scn","{tag("hat")}"],HullForm:"cone_basin",HullScale:1.4f,'
       f'State:"CRADLE",Role:"SELF",Accessory:{_own_hat_stack("own_hat_placed", "a")}}}'],
-     note='这顶帽的数据里没有帽主实体（玩家放下的空帽），帽主是物品里记的 Owner：她经共享感知层看见它才认出（[hat] recognised own placed hat），随后走现有的取回（[intent] resolve_own_hat，岸边拨水）直到 custody DEPLOYED -> WORN。' + _DESIRE_NOTE,
+     note='这顶帽的数据里没有帽主实体（玩家放下的空帽），帽主是物品里记的 Owner：她经共享感知层看见它才认出（[hat] recognised own placed hat），随后走现有的出航（[intent] set_out，岸边拨水 [action] beckon 把帽引近）直到 [hat] boarded … own=true。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
      smoke=dict(ticks=2400,
                 expect=[r'\[hat\][^\n]* recognised own placed hat hat=',
                         r'\[headwear\][^\n]* custody LOST -> DEPLOYED why=recognised\b',
-                        r'\[headwear\][^\n]* custody DEPLOYED -> WORN why=returned\b'],
+                        r'\[intent\][^\n]* end id=set_out result=DONE\b',
+                        r'\[hat\][^\n]* boarded rider=\S+ own=true\b'],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains', r'\[body\][^\n]* cause=drown'],
                 verify=own_hat_placed_result, readout=[f'yukkuri status {sel("a")} raw', f'data get entity {_HAT} Pos']))
 
