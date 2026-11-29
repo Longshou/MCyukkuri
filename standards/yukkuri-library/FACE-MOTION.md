@@ -42,7 +42,7 @@
 - 如厕片段换入 `impact_teary` 后眼部出现线段式闪烁，不是时间线问题：它的泪卡纵向拉长盖住眯眼，各槽位烘焙在同一深度，眼与泪墨迹互相 z-fighting（`teary` 等含泪脸同样存在，只是重叠小）。现由渲染按 `Skin.java` 的 `FACE_LAYERS` 给每个槽位分层，`scripts/check_face_layers.py` 把关；选脸时片段帧里看到细线闪动，先跑它。
 - 制裁宣告（`behavior_sanction_declare`）此前写成 `angry → puff → cheek_puff` 无闭眼过渡且 0.28 秒短切，制裁接近（`behavior_sanction_approach`）误借 `look_around` 的 `neutral`/`confused`；改为整段保持新标准凶悍脸 `fierce`，既贴合凶悍个体状态，又消除眼位跳变与短闪并收紧了基线。
 - 低温冻僵解冻（`cold_thaw`）初稿计划用 `frozen → waking → blank_confused → cold`，但 `waking` 一只眼已睁开不算闭眼（切到 `blank_confused` 眼高差 2.12），且 `blank_confused → cold` 眼高差 1.06 超出 0.9；改为抖霜段保持闭眼 `frozen`，睁眼愣神改 `confused_small` 再回 `cold`（眼位差 0.02、眼高差 0.795），三拍零跳变。
-- 成批修如厕（`toilet*`）、`labor`、`puff_teary`、`behavior_mold_sorrow`、`behavior_window_envy`、`doze_off`、`wake` 与各演出行时，不删减表达情绪的表情：进出 `puff` 族插真正闭眼的 `impact`／`impact_teary`／`hmph`（注意 `cheek_puff` 虽无预设被检查器视作闭眼，贴图实为睁眼 `angry` 眼位），`surprise`/`blank_cry` 邻接闭眼哭喊改用同义睁眼哭喊 `open_cry`，1 秒重复循环的演出行拆成两步循环给足每张脸 ≥0.5 秒停留。
+- 成批修如厕（`toilet*`）、`labor`、`puff_teary`、`behavior_mold_sorrow`、`behavior_window_envy`、`doze_off`、`wake` 与各演出行时，不删减表达情绪的表情：进出 `puff` 族插真正闭眼的 `impact`／`impact_teary`／`hmph`（注意 `cheek_puff` 虽无预设被检查器视作闭眼，贴图实为睁眼 `angry` 眼位），`surprise` 与眯眼哭喊 `cry` 眼高差 1.06 超限时，不拿睁眼哭喊 `open_cry` 顶替 `cry`（眼型不同、力度不同），而是 `surprise → open_cry → cry` 逐级收眼，原脸全留；循环首尾衔接做不到逐级时让脸钟长于循环、末段停在 `teary`；`waking`／`sleepy` 接 `surprise` 的一次性睁眼是醒来本身，保留原脸并入基线，不换成 `confused_small`，1 秒重复循环的演出行拆成两步循环给足每张脸 ≥0.5 秒停留。
 
 ## 补充规则
 
