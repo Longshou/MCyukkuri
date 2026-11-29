@@ -1298,6 +1298,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
     root = bmap['root']
     app_verts = []
     body_check_verts = []
+    water_check_verts = []  # wet hair hangs into the water: a front lock (sideburn, cheek lock) is not held above the waterline
     front_lock_verts = []
     authored_bones = set()
     root_bones = set()
@@ -1318,13 +1319,17 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
             # Chen's single-bone tail pivot sits slightly behind the rump (z=6.27 vs body_z=5.90); the short buried
             # root plug (rest_z < pivot_z) rotates inside the socket while the exposed shaft (rest_z >= pivot_z) must clear the body.
             pz = model['bones'][idx]['pivot'][2]
-            body_check_verts.extend(i for i in verts if raw_v[i, 2] >= pz - 0.05)
+            checked = [i for i in verts if raw_v[i, 2] >= pz - 0.05]
         else:
-            body_check_verts.extend(verts)
+            checked = verts
+        body_check_verts.extend(checked)
         if group in FRONT_LOCK_GROUPS:
             front_lock_verts.extend(verts)
+        else:
+            water_check_verts.extend(checked)
     app_verts = sorted(set(app_verts))
     body_check_verts = sorted(set(body_check_verts))
+    water_check_verts = sorted(set(water_check_verts))
     front_lock_verts = sorted(set(front_lock_verts))
     body_p = next(p for p in model['parts'] if 'body_surface' in p['name'])
     tri = np.array(span(body_p)).reshape(-1, 3)
@@ -1390,7 +1395,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
         eye_mask_rest = (F0[:, 2] < ez_cut) & (F0[:, 0] >= ex0) & (F0[:, 0] <= ex1) & (F0[:, 1] >= ey0) & (F0[:, 1] <= ey1)
     # Water-depth minimum Y (BRAID.md §4/§7: floating waterline 4.0, max dip 2.2 => min y 1.8 at standard 9.6 height).
     water_flail = name.startswith(('water_flail', 'water_struggle'))
-    water_min_y = 1.8 * (height / 9.6) if (c.get('root_support') == 'free_water' and water_flail) else None
+    water_min_y = 1.8 * (height / 9.6) if (c.get('root_support') == 'free_water' and water_flail and water_check_verts) else None
     check_floor = c.get('root_support') != 'free_water' or water_flail
     worst = {k: [-math.inf, 0.] for k in ('app_body', 'app_hat') + (('app_floor',) if check_floor else ())}
     if water_min_y is not None:
@@ -1416,7 +1421,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
         if check_floor:
             note('app_floor', -float(B[:, 1].min()), t)
         if water_min_y is not None:
-            note('app_water', water_min_y - by_min, t)
+            note('app_water', water_min_y - float(P[water_check_verts, 1].min()), t)
         if front_lock_verts and eye_verts:
             F = P_loc[front_lock_verts]
             occl = (F[:, 2] < ez_cut) & (F[:, 0] >= ex0) & (F[:, 0] <= ex1) & (F[:, 1] >= ey0) & (F[:, 1] <= ey1) & (~eye_mask_rest)
