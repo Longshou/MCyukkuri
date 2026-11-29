@@ -146836,9 +146836,9 @@
    "events": [
     "hello"
    ],
-   "japanese": "ゆっ、あたらしい なかま？ おひなたぼっこ しようよ。",
-   "chinese": "油，新来的同伴？一起来晒太阳哟。",
-   "english": "Yu, a new friend? Let us bask in the sun.",
+   "japanese": "ゆっ、あたらしい なかま？ いっしょに ゆっくり しようよ。",
+   "chinese": "油，新来的同伴？一起来油库里哟。",
+   "english": "Yu, a new friend? Let us take it easy together.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -146905,9 +146905,9 @@
    "events": [
     "hello"
    ],
-   "japanese": "おかえり、かいぬしさん！ れいむ、ずっと まってたよ！",
-   "chinese": "欢迎回来，饲主先生！灵梦一直在这边乖乖等着呢！",
-   "english": "Welcome back, Mr. Owner! Reimu was waiting nicely!",
+   "japanese": "わぁっ、かいぬしさん！ れいむ、とっても うれしいよ！",
+   "chinese": "哇呀，饲主先生！能见到饲主先生好开心哟！",
+   "english": "Yay, Mr. Owner! Reimu is so happy to see you!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "pet_warm"
@@ -146920,8 +146920,8 @@
     "hello"
    ],
    "japanese": "ゆ……ここ、すこし だけ いても いいのかな……",
-   "chinese": "油……在外面好冷呀，这里可以待一小会儿吗……",
-   "english": "Yu... it is cold outside, may I stay here a little...?",
+   "chinese": "油……这里，可以稍微待一小会儿吗……",
+   "english": "Yu... may I stay here just a little...?",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "stray_timid"
@@ -146933,9 +146933,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "かぜさんが やさしいね……ふわっと ゆっくり できそう。",
-   "chinese": "风先生吹得好轻柔呀……软软的好能油库里哟。",
-   "english": "Mr. Wind feels so gentle... nice and easy.",
+   "japanese": "なんだか ここちいい ね……ふわっと ゆっくり できそう。",
+   "chinese": "总觉得好舒服呀……软软的好能油库里哟。",
+   "english": "Feels so peaceful right now... nice and easy.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -146946,9 +146946,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "おひさまが あたたかくて、うたでも うたいたく なっちゃうよ。",
-   "chinese": "太阳先生暖乎乎的，灵梦都想唱起歌了呢。",
-   "english": "Mr. Sun is so warm, Reimu feels like singing.",
+   "japanese": "ごきげん ぽかぽかで、うたでも うたいたく なっちゃうよ。",
+   "chinese": "心情暖乎乎的，灵梦都想唱起歌了呢。",
+   "english": "Feeling so cheerful and warm, Reimu feels like singing.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -146973,9 +146973,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "きょうの おかざり、さいこう！ れいむ だよ！",
-   "chinese": "今天的头饰先生太漂亮了，灵梦最得意哟！",
-   "english": "Today ribbon is the best! Proud Reimu!",
+   "japanese": "きょうの れいむ、さいこうに すてき だよ！",
+   "chinese": "今天的灵梦也精神满满，最得意哟！",
+   "english": "Today Reimu is at her best! Proud Reimu!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "proud"
@@ -147015,9 +147015,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "おうちさんの まわり、へん な やつが きてないよね。",
-   "chinese": "家先生周围没有奇怪的家伙靠近吧……今天也安安稳稳的哟。",
-   "english": "Nothing strange near Mr. Home... peaceful today too.",
+   "japanese": "この あたり、へん な やつが きてない よね。",
+   "chinese": "这附近没有奇怪的家伙靠近吧……今天也安安稳稳的哟。",
+   "english": "Nothing strange around here... peaceful today too.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "wild"
@@ -147414,7 +147414,7 @@
     "known_peer"
    ],
    "japanese": "おっ、きたきた！ きょうは なにを して あそぶ？",
-   "chinese": "哦，来啦来啦！今天咱们去哪里散步玩玩哟？",
+   "chinese": "哦，来啦来啦！今天咱们一起玩什么好哟？",
    "english": "Oh, you are here! What shall we play today?",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
@@ -147550,9 +147550,9 @@
    "events": [
     "awake"
    ],
-   "japanese": "ふあぁ、よく ねた！ きょうも ぽかぽか だね。",
-   "chinese": "呼啊，睡了个好觉哟！今天太阳也好暖呢。",
-   "english": "Yawn, slept well! Warm out today too.",
+   "japanese": "ふあぁ、よく ねた！ げんき いっぱい だよ。",
+   "chinese": "呼啊，睡了个好觉哟！精神满满的呢。",
+   "english": "Yawn, slept well! Feeling wide awake.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -147577,9 +147577,9 @@
    "events": [
     "awake"
    ],
-   "japanese": "ゆ……あさかな……みんな まだ いるよね……",
-   "chinese": "油……天亮了吗……大家还在旁边吧……",
-   "english": "Yu... morning...? Is everyone still here...",
+   "japanese": "ゆ……おきた かな……みんな まだ いるよね……",
+   "chinese": "油……睡醒了吗……大家还在旁边吧……",
+   "english": "Yu... awake now...? Is everyone still here...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "timid"
@@ -147659,8 +147659,8 @@
     "addr_human_kind"
    ],
    "japanese": "にんげんさん、こんにちは。きょうも おだやか ですね。",
-   "chinese": "人类先生，您好哟。今天的风先生也很温和呢。",
-   "english": "Hello, Mr. Human. Calm weather today, is it not?",
+   "chinese": "人类先生，您好哟。今天也很安稳温和呢。",
+   "english": "Hello, Mr. Human. So calm and peaceful today, is it not?",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "polite"
@@ -147700,7 +147700,7 @@
     "addr_human_owner"
    ],
    "japanese": "かいぬしさん だいすき！ なでなで して くれるの？",
-   "chinese": "最喜欢饲主先生了！是要来摸摸灵梦的头饰先生吗？",
+   "chinese": "最喜欢饲主先生了！是要来摸摸灵梦吗？",
    "english": "Love Mr. Owner! Are you here to pet Reimu?",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
@@ -147768,9 +147768,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "そよかぜさんが くすぐったいね……えへへ。",
-   "chinese": "风先森吹过来痒痒的捏……嘿嘿。",
-   "english": "Mr. Breeze tickles... hehe.",
+   "japanese": "なんだか ごきげん だよにぇ……えへへ。",
+   "chinese": "总觉得好开心捏……嘿嘿。",
+   "english": "Feeling so cheerful... hehe.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -147876,7 +147876,7 @@
     "sleep"
    ],
    "japanese": "ねむねむ……ぽんぽん ぽかぽかで、おやすみ にぇ……",
-   "chinese": "困困了捏……盖着暖乎乎的睡睡……",
+   "chinese": "困困了捏……彭彭暖乎乎地睡睡……",
    "english": "Sleepy... nice and warm, night-night...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
@@ -147941,9 +147941,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "ゆ～♪ おひしゃま、ぽかぽか……",
-   "chinese": "油～♪ 太阳先森，暖乎乎……",
-   "english": "Yu~♪ Mr. Sun, warm...",
+   "japanese": "ゆ～♪ ふわっと ぽかぽか……",
+   "chinese": "油～♪ 软软的，暖乎乎……",
+   "english": "Yu~♪ Soft and warm...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -148112,9 +148112,9 @@
    "events": [
     "hello"
    ],
-   "japanese": "やあ！ きょうも いっしょに たんけん だぜ！",
-   "chinese": "呀！今天也一起出去探险贼！",
-   "english": "Hey! Let us go exploring today, ze!",
+   "japanese": "やあ！ きょうも いっしょに あそぼう ぜ！",
+   "chinese": "呀！今天也一起好好玩贼！",
+   "english": "Hey! Let us have fun together today, ze!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -148167,9 +148167,9 @@
    "events": [
     "hello"
    ],
-   "japanese": "ゆ……こんにちは……おぼうし、かっこうわるく ないかな……",
-   "chinese": "油……你好……帽子先生没有歪掉吧……",
-   "english": "Yu... hello... is Marisa Mr. Hat looking okay...?",
+   "japanese": "ゆ……こんにちは……まりさ、きらわれない かな……",
+   "chinese": "油……你好……不会讨厌魔理沙吧……",
+   "english": "Yu... hello... hope you do not dislike Marisa...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "timid"
@@ -148195,9 +148195,9 @@
    "events": [
     "hello"
    ],
-   "japanese": "ふん、ここは まりさの なわばり だぜ！ みるなよ！",
-   "chinese": "哼，这片地盘是魔理沙的贼！别乱瞅！",
-   "english": "Hmph, this turf is Marisa turf, ze! Back off!",
+   "japanese": "ふん、まりさ さまが いちばん だぜ！ みるなよ！",
+   "chinese": "哼，魔理沙大人最厉害贼！别乱瞅！",
+   "english": "Hmph, great Marisa is the best, ze! Back off!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "stray_cocky"
@@ -148209,9 +148209,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "おぼうしさん、きっちり かぶって……よし、いつでも いけるぜ！",
-   "chinese": "把帽子先生戴端正……好，随时出发贼！",
-   "english": "Mr. Hat is on straight... ready anytime, ze!",
+   "japanese": "きあい を いれて……よし、いつでも いけるぜ！",
+   "chinese": "打起精神来……好，随时能动起来贼！",
+   "english": "Pumped up... ready anytime, ze!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -148222,9 +148222,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "あっちの きのかげ、たからもの ありそう だぜ。",
-   "chinese": "那边树根后头好像藏着宝物先生贼。",
-   "english": "Bet there is Mr. Treasure behind that tree, ze.",
+   "japanese": "きょうは どんな たのしい こと が あるか な だぜ。",
+   "chinese": "今天会有什么好玩的事儿呢贼。",
+   "english": "Wonder what fun awaits today, ze.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -148249,9 +148249,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "きょうの ぼうしも ピカピカ！ まりさに ぴったり だぜ！",
-   "chinese": "今天的帽子也闪闪亮！跟魔理沙绝配贼！",
-   "english": "Hat is shining today! Suits Marisa, ze!",
+   "japanese": "きょうも げんき いっぱい！ まりさに ぴったり だぜ！",
+   "chinese": "今天也精神闪闪亮！跟魔理沙绝配贼！",
+   "english": "Full of energy today! Suits Marisa, ze!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "proud"
@@ -148277,9 +148277,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "ゆぅ……かぜで おぼうしが とびそうで こわいよ……",
-   "chinese": "油呜……风太大，帽子先生别被吹跑呀……",
-   "english": "Yuu... hope Mr. Wind will not blow Mr. Hat away...",
+   "japanese": "ゆぅ……おどろかせる のは やめて よ……",
+   "chinese": "油呜……可别突然吓唬魔理沙呀……",
+   "english": "Yuu... please do not startle Marisa...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "timid"
@@ -148536,9 +148536,9 @@
    "events": [
     "peer"
    ],
-   "japanese": "へへん、ぼうし かっこいいだろ？ ゆっくり しなよ！",
-   "chinese": "嘿嘿，帽子帅气吧？快一起油库里贼！",
-   "english": "Heh, cool hat, right? Take it easy, ze!",
+   "japanese": "へへん、まりさ かっこいいだろ？ ゆっくり しなよ！",
+   "chinese": "嘿嘿，魔理沙帅气吧？快一起油库里贼！",
+   "english": "Heh, cool Marisa, right? Take it easy, ze!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "proud"
@@ -148564,9 +148564,9 @@
    "events": [
     "known_peer"
    ],
-   "japanese": "よう、また あったな！ たんけん に いこうぜ！",
-   "chinese": "哟，又碰面啦！今天再去探险贼！",
-   "english": "Yo, met again! Let us go explore, ze!",
+   "japanese": "よう、また あったな！ いっしょに あそぼうぜ！",
+   "chinese": "哟，又碰面啦！今天再一起玩耍贼！",
+   "english": "Yo, met again! Let us play together, ze!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -148618,9 +148618,9 @@
    "events": [
     "afraid"
    ],
-   "japanese": "ゆぅぅ……こないでぇ……おぼうしさんが つぶれちゃうよぉ……",
-   "chinese": "油呜呜……别过来呀……帽子先生要被踩扁了……",
-   "english": "Yuuu... stay back... Mr. Hat will get squished...",
+   "japanese": "ゆぅぅ……こないでぇ……こわい よぉ……",
+   "chinese": "油呜呜……别过来呀……好可怕呀……",
+   "english": "Yuuu... stay back... so scary...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "timid"
@@ -148764,9 +148764,9 @@
    "events": [
     "hello"
    ],
-   "japanese": "みちぇみちぇ！ まりちゃの おぼうし、かっこいい のじぇ！",
-   "chinese": "快看快看！魔理沙的帽子先森是不是超帅惹杰！",
-   "english": "Look! Marisa Mr. Hat is super cool, je!",
+   "japanese": "みちぇみちぇ！ まりちゃ、かっこいい のじぇ！",
+   "chinese": "快看快看！魔理沙是不是超帅惹杰！",
+   "english": "Look! Marisa is super cool, je!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "proud"
@@ -148778,9 +148778,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "あっちの はっぱさん、おもしろそう だのじぇ！",
-   "chinese": "那边的叶子先森看起来好好玩惹杰！",
-   "english": "Those Mr. Leaves over there look fun, je!",
+   "japanese": "きょうも たのしそう だのじぇ！",
+   "chinese": "今天看起来也好好玩惹杰！",
+   "english": "Today looks super fun, je!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -149053,9 +149053,9 @@
    "events": [
     "hello"
    ],
-   "japanese": "ゆ……こんにちは……おかざりさん、よごれて ないかしら……",
-   "chinese": "油……你好哇……爱丽丝的头饰先生没有弄脏吧……",
-   "english": "Yu... hello... hope my ribbon is not dirty...",
+   "japanese": "ゆ……こんにちは……ありす、おかしくない かしら……",
+   "chinese": "油……你好哇……爱丽丝没有吓到你吧……",
+   "english": "Yu... hello... hope Alice looks alright, wa...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "timid"
@@ -149067,9 +149067,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "おうちが きれい じゃないと、とかいは じゃ ないわ！",
-   "chinese": "小窝不收拾干净，可就不算都会派哇！",
-   "english": "A home must be neat to be city-sect, wa!",
+   "japanese": "いつも きれいで おじょうひんで いないと、とかいは じゃ ないわ！",
+   "chinese": "随时保持优雅体面，才算都会派哇！",
+   "english": "Must always stay graceful to be city-sect, wa!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -149080,9 +149080,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "みんなで ゆっくり する ため、かたづけましょうね。",
-   "chinese": "为了大家舒舒服服地油库里，收拾干净哇。",
-   "english": "Let us tidy up so everyone can take it easy, wa.",
+   "japanese": "みんなで きもちよく ゆっくり しましょうね。",
+   "chinese": "大家一起舒舒服服地油库里哇。",
+   "english": "Let us all take it easy and feel comfortable, wa.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "warm"
@@ -149107,9 +149107,9 @@
    "events": [
     "hungry"
    ],
-   "japanese": "こんな きたない もの、とかいは の ありすが たべられる？",
-   "chinese": "这么脏的东西，优雅的都会派爱丽丝怎么吃呀！",
-   "english": "Can city-sect Alice eat such messy food, wa?!",
+   "japanese": "おなか すいたわ……とかいは の ありすに ふさわしい ごはんが ほしい わ！",
+   "chinese": "彭彭饿了哇……快拿配得上都会派爱丽丝的美味饭先生来！",
+   "english": "Hungry, wa... city-sect Alice deserves fine Mr. Food, wa!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "cocky"
@@ -149186,9 +149186,9 @@
    "events": [
     "afraid"
    ],
-   "japanese": "きゃっ、やめて！ ありすの おかおが よごれちゃうわ！",
-   "chinese": "呀！别过来！爱丽丝漂亮的脸蛋要弄脏了哇！",
-   "english": "Eek, stop! Do not dirty Alice pretty face, wa!",
+   "japanese": "きゃっ、やめて！ こわいの とかいは じゃ ないわ！",
+   "chinese": "呀！别过来！好可怕，一点也不都会派哇！",
+   "english": "Eek, stop! Being scared is not city-sect at all, wa!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -149199,9 +149199,9 @@
    "events": [
     "wounded"
    ],
-   "japanese": "痛いっ……！ おかざりさんも おはだも だいなし よ……",
-   "chinese": "好痛……！身上都弄脏了，一点也不都会派了哇……",
-   "english": "Ouch...! Everything is ruined, not city-sect at all, wa...",
+   "japanese": "痛いっ……！ こんなの とかいは じゃ ないわ……",
+   "chinese": "好痛……！一点也不优雅、一点也不都会派了哇……",
+   "english": "Ouch...! This is not graceful or city-sect at all, wa...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -149213,7 +149213,7 @@
     "sleep"
    ],
    "japanese": "おやすみなさい……きれい な ゆめを みましょうねわ。",
-   "chinese": "晚安哇……在干净暖和的小窝里睡睡吧……",
+   "chinese": "晚安哇……愿今夜也能优雅地做个好梦……",
    "english": "Good night... sweet, tidy dreams, wa...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
@@ -149225,9 +149225,9 @@
    "events": [
     "awake"
    ],
-   "japanese": "おはよう わ。まずは おかざりさんを なおさないとね。",
-   "chinese": "早安哇。睡醒第一件事要先把蝴蝶结先生摆端正呢。",
-   "english": "Good morning, wa. First, straighten Mr. Ribbon.",
+   "japanese": "おはよう わ。きょうも とかいは らしく すごしましょうね。",
+   "chinese": "早安哇。今天也要像优雅的都会派一样油库里呢。",
+   "english": "Good morning, wa. Let us spend today gracefully like city-sect.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -149303,9 +149303,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "ちゃんちゅ おかざりを そろえて……うん、きれい だにょ。",
-   "chinese": "把头发丝丝摆摆整齐……嗯，这样才好看哟。",
-   "english": "Tidying up... mm, looks nice!",
+   "japanese": "すまーと に ゆっくり……うん、とかいは だにょ！",
+   "chinese": "漂漂亮亮地油库里……嗯，好都会派哟！",
+   "english": "Taking it easy neatly... mm, so city-sect!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -149342,9 +149342,9 @@
    "events": [
     "afraid"
    ],
-   "japanese": "ひゃっ！ こあい にょ……よごさないで にょ……！",
-   "chinese": "呀！好口怕哟……别弄脏窝的蝴蝶结……！",
-   "english": "Eek! Scawy... do not dirty my ribbon...!",
+   "japanese": "ひゃっ！ こあい にょ……ちかづかないで にょ……！",
+   "chinese": "呀！好口怕哟……别靠过来呀……！",
+   "english": "Eek! Scawy... do not come close...!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -149513,9 +149513,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "むきゅ……くもさんが ふえたわ。あめに きをつけないとね。",
-   "chinese": "姆啾……云先生变多了哇。得早点留意躲雨才行。",
-   "english": "Mukyu... more clouds, wa. Watch out for rain.",
+   "japanese": "むきゅ……きょうは すこし おちついて ゆっくり しましょうわ。",
+   "chinese": "姆啾……今天想安安静静地待着油库里哇。",
+   "english": "Mukyu... let us stay calm and take it easy today, wa.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -149526,9 +149526,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "むきゅ……きょうの たくわえを たしかめて おきましょう。",
-   "chinese": "姆啾……先把今天的存粮看清楚哇。",
-   "english": "Mukyu... let us check today stockpile carefully.",
+   "japanese": "むきゅ……きょうも おちついて すごしましょうわ。",
+   "chinese": "姆啾……今天也从容不迫地慢慢油库里哇。",
+   "english": "Mukyu... let us spend today calmly and steadily, wa.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "polite"
@@ -149685,9 +149685,9 @@
    "events": [
     "awake"
    ],
-   "japanese": "むきゅ……おはよう わ。かぜは しずかね。",
-   "chinese": "姆啾……早安哇。外面的风先生还算平静。",
-   "english": "Mukyu... morning, wa. Mr. Wind is calm.",
+   "japanese": "むきゅ……おはよう わ。まだ すこし ねむいわね。",
+   "chinese": "姆啾……早安哇。稍微还有点犯困呢。",
+   "english": "Mukyu... morning, wa. Still a little sleepy.",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -149777,9 +149777,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "むきゅ……きょうの どんぐりは なんこ あるかな……",
-   "chinese": "姆啾……先数数今天有几颗饭鲜笋惹哇……",
-   "english": "Mukyu... counting how many Mr. Foods today...",
+   "japanese": "むきゅ……きょうは なにをして あしょぼうかな……",
+   "chinese": "姆啾……今天要做些什么惹哇……",
+   "english": "Mukyu... wondering what to do today...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -150001,7 +150001,7 @@
     "idle"
    ],
    "japanese": "みんなと いっしょに ごろごろ するの、すきだよー！ わかるよー！",
-   "chinese": "和大家凑在一起懒洋洋晒太阳，最开心了哟，瓦卡鲁哟——！",
+   "chinese": "和大家凑在一起懒洋洋打滚，最开心了哟，瓦卡鲁哟——！",
    "english": "Lounging with everyone is the best, wakaru yo!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
@@ -150393,9 +150393,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "みょん！ 観楼剣さん、きょうも ぴかぴか みょん！",
-   "chinese": "咪呦！观楼剑先生今天也亮晶晶妙！",
-   "english": "Myon! Mr. Kanroken shines today, myon!",
+   "japanese": "みょん！ きょうも きあい じゅうぶん だみょん！",
+   "chinese": "咪呦！今天也干劲满满妙！",
+   "english": "Myon! Full of spirit today, myon!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -150477,9 +150477,9 @@
    "events": [
     "sleep"
    ],
-   "japanese": "みょん……みまわり おわり、おやすみ だみょん……",
-   "chinese": "咪呦……巡逻结束，睡睡去妙……",
-   "english": "Myon... patrol done, night-night, myon...",
+   "japanese": "みょん……きょうは もう ねむる みょん……おやすみ みょん……",
+   "chinese": "咪呦……今天先睡睡啦妙……晚安妙……",
+   "english": "Myon... going to sleep now, myon... night-night, myon...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -150603,9 +150603,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "ちーんぽ！ 観楼剣さん、だいじに してる よ！",
-   "chinese": "金寶！妖梦有好好护着观楼剑先生哦！",
-   "english": "Chinpo! Caring for Mr. Kanroken!",
+   "japanese": "ちーんぽ！ きょうも げんき いっぱい よ！",
+   "chinese": "金寶！妖梦今天也精神满满哦！",
+   "english": "Chinpo! Full of energy today!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },
@@ -150688,7 +150688,7 @@
     "sleep"
    ],
    "japanese": "ちーんぽ……きょうは おわり、おやすみ よ……",
-   "chinese": "金寶……今天的活干完啦，睡睡哦……",
+   "chinese": "金寶……今天结束啦，睡睡哦……",
    "english": "Chinpo... done for today, night-night...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
@@ -150838,9 +150838,9 @@
    "events": [
     "idle"
    ],
-   "japanese": "うー、うえから みると きもち いい のだ！",
-   "chinese": "呜——从高处往下看威风极了咚！",
-   "english": "Uu—looking down from high up feels grand!",
+   "japanese": "うー、れみりあ さまが いちばん えらい のだ！",
+   "chinese": "呜——蕾米莉亚大小姐最威风了咚！",
+   "english": "Uu—Lady Remilia is the grandest of all!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "proud"
@@ -151244,9 +151244,9 @@
    "events": [
     "awake"
    ],
-   "japanese": "うー！ おきた よ！ はやく 外を みに いこう よ！",
-   "chinese": "呜——！醒过来啦哦！快去外面看看新东西吧！",
-   "english": "Uu! Awake! Let us go look outside!",
+   "japanese": "うー！ おきた よ！ さっそく いっぱい あそぼう よ！",
+   "chinese": "呜——！醒过来啦哦！快来痛痛快快玩耍吧！",
+   "english": "Uu! Awake! Let us go have lots of fun right away!",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original"
   },

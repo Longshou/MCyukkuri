@@ -158574,7 +158574,7 @@
     "events": [
       "hello"
     ],
-    "ticks": 89,
+    "ticks": 90,
     "sound": "voice.original.reimu.adult.d_hello_plain_2"
   },
   {
@@ -158638,7 +158638,7 @@
     "events": [
       "hello"
     ],
-    "ticks": 88,
+    "ticks": 85,
     "sound": "voice.original.reimu.adult.d_hello_pet_warm_1",
     "variant": "pet_warm"
   },
@@ -158676,7 +158676,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 96,
+    "ticks": 91,
     "sound": "voice.original.reimu.adult.d_idle_plain_2"
   },
   {
@@ -158701,7 +158701,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 69,
+    "ticks": 64,
     "sound": "voice.original.reimu.adult.d_idle_proud_1",
     "variant": "proud"
   },
@@ -158740,7 +158740,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 84,
+    "ticks": 73,
     "sound": "voice.original.reimu.adult.d_idle_wild_1",
     "variant": "wild"
   },
@@ -159236,7 +159236,7 @@
     "events": [
       "awake"
     ],
-    "ticks": 74,
+    "ticks": 70,
     "sound": "voice.original.reimu.adult.d_awake_plain_1"
   },
   {
@@ -159261,7 +159261,7 @@
     "events": [
       "awake"
     ],
-    "ticks": 89,
+    "ticks": 92,
     "sound": "voice.original.reimu.adult.d_awake_timid_1",
     "variant": "timid"
   },
@@ -159438,7 +159438,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 71,
+    "ticks": 63,
     "sound": "voice.original.reimu.juvenile.d_idle_plain_1"
   },
   {
@@ -159756,7 +159756,7 @@
     "events": [
       "hello"
     ],
-    "ticks": 67,
+    "ticks": 63,
     "sound": "voice.original.marisa.adult.d_hello_plain_2"
   },
   {
@@ -159807,7 +159807,7 @@
     "events": [
       "hello"
     ],
-    "ticks": 118,
+    "ticks": 108,
     "sound": "voice.original.marisa.adult.d_hello_timid_1",
     "variant": "timid"
   },
@@ -159833,7 +159833,7 @@
     "events": [
       "hello"
     ],
-    "ticks": 74,
+    "ticks": 72,
     "sound": "voice.original.marisa.adult.d_hello_stray_cocky_1",
     "variant": "stray_cocky"
   },
@@ -159846,7 +159846,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 107,
+    "ticks": 78,
     "sound": "voice.original.marisa.adult.d_idle_plain_1"
   },
   {
@@ -159858,7 +159858,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 80,
+    "ticks": 72,
     "sound": "voice.original.marisa.adult.d_idle_plain_2"
   },
   {
@@ -159883,7 +159883,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 79,
+    "ticks": 74,
     "sound": "voice.original.marisa.adult.d_idle_proud_1",
     "variant": "proud"
   },
@@ -159909,7 +159909,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 94,
+    "ticks": 79,
     "sound": "voice.original.marisa.adult.d_idle_timid_1",
     "variant": "timid"
   },
@@ -160149,7 +160149,7 @@
     "events": [
       "peer"
     ],
-    "ticks": 80,
+    "ticks": 81,
     "sound": "voice.original.marisa.adult.d_peer_proud_1",
     "variant": "proud"
   },
@@ -160225,7 +160225,7 @@
     "events": [
       "afraid"
     ],
-    "ticks": 69,
+    "ticks": 51,
     "sound": "voice.original.marisa.adult.d_afraid_timid_1",
     "variant": "timid"
   },
@@ -160360,7 +160360,7 @@
     "events": [
       "hello"
     ],
-    "ticks": 75,
+    "ticks": 65,
     "sound": "voice.original.marisa.juvenile.d_hello_proud_1",
     "variant": "proud"
   },
@@ -160373,7 +160373,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 71,
+    "ticks": 48,
     "sound": "voice.original.marisa.juvenile.d_idle_plain_1"
   },
   {
@@ -160627,7 +160627,7 @@
     "events": [
       "hello"
     ],
-    "ticks": 123,
+    "ticks": 110,
     "sound": "voice.original.alice.adult.d_hello_timid_1",
     "variant": "timid"
   },
@@ -160640,7 +160640,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 78,
+    "ticks": 95,
     "sound": "voice.original.alice.adult.d_idle_plain_1"
   },
   {
@@ -160652,7 +160652,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 79,
+    "ticks": 68,
     "sound": "voice.original.alice.adult.d_idle_warm_1",
     "variant": "warm"
   },
@@ -160677,7 +160677,7 @@
     "events": [
       "hungry"
     ],
-    "ticks": 76,
+    "ticks": 89,
     "sound": "voice.original.alice.adult.d_hungry_cocky_1",
     "variant": "cocky"
   },
@@ -160750,7 +160750,7 @@
     "events": [
       "afraid"
     ],
-    "ticks": 63,
+    "ticks": 59,
     "sound": "voice.original.alice.adult.d_afraid_plain_1"
   },
   {
@@ -160762,7 +160762,7 @@
     "events": [
       "wounded"
     ],
-    "ticks": 60,
+    "ticks": 52,
     "sound": "voice.original.alice.adult.d_wounded_plain_1"
   },
   {
@@ -160786,7 +160786,7 @@
     "events": [
       "awake"
     ],
-    "ticks": 83,
+    "ticks": 82,
     "sound": "voice.original.alice.adult.d_awake_plain_1"
   },
   {
@@ -160858,7 +160858,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 80,
+    "ticks": 76,
     "sound": "voice.original.alice.juvenile.d_idle_plain_1"
   },
   {
@@ -160894,7 +160894,7 @@
     "events": [
       "afraid"
     ],
-    "ticks": 49,
+    "ticks": 51,
     "sound": "voice.original.alice.juvenile.d_afraid_plain_1"
   },
   {
@@ -161052,7 +161052,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 94,
+    "ticks": 86,
     "sound": "voice.original.patchouli.adult.d_idle_plain_1"
   },
   {
@@ -161064,7 +161064,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 81,
+    "ticks": 73,
     "sound": "voice.original.patchouli.adult.d_idle_polite_1",
     "variant": "polite"
   },
@@ -161211,7 +161211,7 @@
     "events": [
       "awake"
     ],
-    "ticks": 68,
+    "ticks": 76,
     "sound": "voice.original.patchouli.adult.d_awake_plain_1"
   },
   {
@@ -161296,7 +161296,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 68,
+    "ticks": 65,
     "sound": "voice.original.patchouli.juvenile.d_idle_plain_1"
   },
   {
@@ -161864,7 +161864,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 93,
+    "ticks": 75,
     "sound": "voice.original.myon.miyo.adult.d_idle_plain_1",
     "quirk": "miyo"
   },
@@ -161942,7 +161942,7 @@
     "events": [
       "sleep"
     ],
-    "ticks": 120,
+    "ticks": 128,
     "sound": "voice.original.myon.miyo.adult.d_sleep_plain_1",
     "quirk": "miyo"
   },
@@ -162059,7 +162059,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 95,
+    "ticks": 74,
     "sound": "voice.original.myon.kinbao.adult.d_idle_plain_1",
     "quirk": "kinbao"
   },
@@ -162278,7 +162278,7 @@
     "events": [
       "idle"
     ],
-    "ticks": 76,
+    "ticks": 80,
     "sound": "voice.original.remilia.adult.d_idle_proud_1",
     "variant": "proud"
   },
@@ -162653,7 +162653,7 @@
     "events": [
       "awake"
     ],
-    "ticks": 65,
+    "ticks": 68,
     "sound": "voice.original.flandre.adult.d_awake_plain_1"
   },
   {
@@ -184838,7 +184838,7 @@
     "events": [
       "rain_run"
     ],
-    "ticks": 67,
+    "ticks": 76,
     "sound": "",
     "voices": {
       "alice.baby": "voice.original.rain_run.timid_scared.alice.baby",
@@ -184875,38 +184875,38 @@
       "remilia.adult": "voice.original.rain_run.timid_scared.remilia.adult"
     },
     "voiceTicks": {
-      "alice.baby": 45,
-      "alice.juvenile": 51,
-      "alice.young": 48,
-      "alice.adult": 54,
-      "chen.baby": 45,
-      "chen.juvenile": 47,
-      "chen.young": 45,
-      "chen.adult": 50,
-      "flandre.baby": 45,
-      "flandre.juvenile": 46,
-      "flandre.young": 45,
-      "flandre.adult": 48,
-      "marisa.baby": 45,
-      "marisa.juvenile": 53,
-      "marisa.young": 50,
-      "marisa.adult": 57,
-      "myon.baby": 46,
-      "myon.juvenile": 53,
-      "myon.young": 50,
-      "myon.adult": 57,
-      "patchouli.baby": 45,
-      "patchouli.juvenile": 51,
-      "patchouli.young": 48,
-      "patchouli.adult": 53,
-      "reimu.baby": 45,
-      "reimu.juvenile": 53,
-      "reimu.young": 50,
-      "reimu.adult": 57,
-      "remilia.baby": 51,
-      "remilia.juvenile": 62,
-      "remilia.young": 57,
-      "remilia.adult": 67
+      "alice.baby": 51,
+      "alice.juvenile": 59,
+      "alice.young": 56,
+      "alice.adult": 63,
+      "chen.baby": 46,
+      "chen.juvenile": 53,
+      "chen.young": 50,
+      "chen.adult": 56,
+      "flandre.baby": 47,
+      "flandre.juvenile": 53,
+      "flandre.young": 50,
+      "flandre.adult": 56,
+      "marisa.baby": 51,
+      "marisa.juvenile": 61,
+      "marisa.young": 57,
+      "marisa.adult": 65,
+      "myon.baby": 53,
+      "myon.juvenile": 63,
+      "myon.young": 59,
+      "myon.adult": 67,
+      "patchouli.baby": 51,
+      "patchouli.juvenile": 59,
+      "patchouli.young": 56,
+      "patchouli.adult": 62,
+      "reimu.baby": 51,
+      "reimu.juvenile": 61,
+      "reimu.young": 57,
+      "reimu.adult": 65,
+      "remilia.baby": 57,
+      "remilia.juvenile": 70,
+      "remilia.young": 65,
+      "remilia.adult": 76
     },
     "variant": "timid"
   },
@@ -184919,7 +184919,7 @@
     "events": [
       "rain_run"
     ],
-    "ticks": 89,
+    "ticks": 73,
     "sound": "",
     "voices": {
       "alice.baby": "voice.original.rain_run.proud_dry.alice.baby",
@@ -184956,38 +184956,38 @@
       "remilia.adult": "voice.original.rain_run.proud_dry.remilia.adult"
     },
     "voiceTicks": {
-      "alice.baby": 57,
-      "alice.juvenile": 69,
-      "alice.young": 64,
-      "alice.adult": 74,
-      "chen.baby": 51,
-      "chen.juvenile": 60,
-      "chen.young": 55,
-      "chen.adult": 63,
-      "flandre.baby": 52,
-      "flandre.juvenile": 60,
-      "flandre.young": 57,
-      "flandre.adult": 64,
-      "marisa.baby": 57,
-      "marisa.juvenile": 69,
-      "marisa.young": 64,
-      "marisa.adult": 74,
-      "myon.baby": 60,
-      "myon.juvenile": 73,
-      "myon.young": 68,
-      "myon.adult": 79,
-      "patchouli.baby": 58,
-      "patchouli.juvenile": 68,
-      "patchouli.young": 64,
-      "patchouli.adult": 73,
-      "reimu.baby": 57,
-      "reimu.juvenile": 69,
-      "reimu.young": 64,
-      "reimu.adult": 74,
-      "remilia.baby": 65,
-      "remilia.juvenile": 81,
-      "remilia.young": 74,
-      "remilia.adult": 89
+      "alice.baby": 50,
+      "alice.juvenile": 59,
+      "alice.young": 55,
+      "alice.adult": 63,
+      "chen.baby": 45,
+      "chen.juvenile": 50,
+      "chen.young": 47,
+      "chen.adult": 53,
+      "flandre.baby": 46,
+      "flandre.juvenile": 52,
+      "flandre.young": 50,
+      "flandre.adult": 55,
+      "marisa.baby": 48,
+      "marisa.juvenile": 57,
+      "marisa.young": 54,
+      "marisa.adult": 62,
+      "myon.baby": 53,
+      "myon.juvenile": 62,
+      "myon.young": 58,
+      "myon.adult": 67,
+      "patchouli.baby": 50,
+      "patchouli.juvenile": 59,
+      "patchouli.young": 55,
+      "patchouli.adult": 62,
+      "reimu.baby": 48,
+      "reimu.juvenile": 57,
+      "reimu.young": 54,
+      "reimu.adult": 62,
+      "remilia.baby": 54,
+      "remilia.juvenile": 67,
+      "remilia.young": 62,
+      "remilia.adult": 73
     },
     "variant": "proud"
   },
@@ -185037,30 +185037,30 @@
       "remilia.adult": "voice.original.rain_run.polite_shelter.remilia.adult"
     },
     "voiceTicks": {
-      "alice.baby": 46,
-      "alice.juvenile": 55,
-      "alice.young": 51,
-      "alice.adult": 58,
+      "alice.baby": 48,
+      "alice.juvenile": 57,
+      "alice.young": 53,
+      "alice.adult": 61,
       "chen.baby": 45,
       "chen.juvenile": 49,
       "chen.young": 45,
       "chen.adult": 52,
       "flandre.baby": 45,
-      "flandre.juvenile": 48,
-      "flandre.young": 45,
-      "flandre.adult": 51,
+      "flandre.juvenile": 50,
+      "flandre.young": 47,
+      "flandre.adult": 53,
       "marisa.baby": 47,
       "marisa.juvenile": 56,
       "marisa.young": 52,
       "marisa.adult": 60,
-      "myon.baby": 48,
-      "myon.juvenile": 57,
-      "myon.young": 54,
-      "myon.adult": 62,
-      "patchouli.baby": 46,
-      "patchouli.juvenile": 54,
-      "patchouli.young": 51,
-      "patchouli.adult": 57,
+      "myon.baby": 50,
+      "myon.juvenile": 60,
+      "myon.young": 56,
+      "myon.adult": 64,
+      "patchouli.baby": 48,
+      "patchouli.juvenile": 56,
+      "patchouli.young": 53,
+      "patchouli.adult": 60,
       "reimu.baby": 47,
       "reimu.juvenile": 56,
       "reimu.young": 52,
