@@ -1543,106 +1543,106 @@ SEVERANCE = {
     'sibling_sever_cry_elder': {
         'baby': {
             'timid': [
-                ('{c}……いかにゃいで……かなちいよ……', '{c}……不要走……好伤心……', '{c}... do not go... so sad...'),
-                ('{c}……いっしょに ゆっくち しゅるのに……', '{c}……还要一起油库气呢……', '{c}... take it easy togevew...')],
+                ('{c}……おねーちゃ、いかにゃいで……かなちいよ……', '{c}……姐姐，不要走……好伤心……', '{c}... Big sis, do not go... so sad...'),
+                ('{c}……おねーちゃと、ゆっくち しゅるのに……', '{c}……还要和姐姐一起油库气呢……', '{c}... want to take it easy with big sis...')],
             'plain': [
-                ('{c}ーっ！ おいていかないで……もどってきちぇ……！', '{c}——！别走呀……快回来……！', '{c}! Do not go... come back...!'),
-                ('{c}……バイバイ、いやだ……！', '{c}……不要拜拜……！', '{c}... no bye-bye...!')],
+                ('{c}！ おねーちゃ、おいていかにゃいで……もどってきちぇ……！', '{c}！姐姐，别丢下窝……快回来……！', '{c}! Big sis, do not leave... come back...!'),
+                ('{c}……おねーちゃと バイバイ、いやだ……！', '{c}……不要和姐姐拜拜……！', '{c}... no bye-bye to big sis...!')],
             'proud': [
-                ('{c}！ いかないできちぇ！ いっしょに あしょぶの！', '{c}！不要走！还要一起玩呢！', '{c}! Stay! Play togevew!')]},
+                ('{c}！ おねーちゃ、いかにゃいで！ いっしょに あしょぶの！', '{c}！姐姐不要走！还要一起玩玩呢！', '{c}! Big sis, stay! Play togevew!')]},
         'juvenile': {
             'timid': [
-                ('ゆぐっ……いかないで……またいっしょにゆっくりしようよ{e}……', '呜呜……不要走……再一起油库里嘛{e}……', 'Sniff... do not go... let us take it easy together again...'),
-                ('おやしゃ……おいださないで……かなしいよ{e}……', '亲亲油……不要赶走啊……好让油伤心{e}……', 'Parent... do not send them away... it makes {N} so sad...')],
+                ('ゆぐっ……おねーちゃん、いかにゃいで……また いっしょに ゆっくち したい{e}……', '呜呜……姐姐不要走……还想再一起油库气{e}……', 'Sniff... big sis, do not go... want to take it easy together again...'),
+                ('おやしゃ……おねーちゃんを おいだしゃないで……{n}、かなちい{e}……', '亲亲油……不要赶走姐姐……{n}好伤心{e}……', 'Parent... do not send big sis away... {N} is so sad...')],
             'plain': [
-                ('いかないで……！ {n}をおいていかないで……いっしょにゆっくりしようよ{e}！', '不要走……！别丢下{n}啊……一起油库里呀{e}！', 'Do not go...! Do not leave {N}... let us take it easy together!'),
-                ('どうして……ずっと いっしょの かぞくなのに……もどってきてよ{e}！', '怎么这样……明明是一直在一起的家油……快回来啊{e}！', 'Why... we are family... please come back!')],
+                ('おねーちゃん、いかにゃいで……！ {n}を おいていかにゃいで、いっしょに ゆっくち する{e}！', '姐姐不要走……！别丢下{n}，一起油库气{e}！', 'Big sis, do not go...! Do not leave {N}, let us take it easy together!'),
+                ('どうして……おねーちゃんと じゅっと いっしょ なのに……もどってきて ほしい{e}！', '怎么这样……明明要一直和姐姐在一起的……快回来{e}！', 'Why... big sis is supposed to stay with us... please come back!')],
             'proud': [
-                ('まってよ！ ほんとに いかないで……{n}、さみしいよ{e}……！', '等等啊！别真的走……{n}会想你的{e}……！', 'Wait! Do not really leave... {N} will miss you...!'),
-                ('いやだよ！ みんなで いっしょに ゆっくり するんでしょ{e}！', '不要嘛！说好大家要一起油库里的呀{e}！', 'No! We were supposed to take it easy together!')]},
+                ('まっちぇよ おねーちゃん！ ほんとに いかないで……{n}、さみちい{e}……！', '等等姐姐！别真的走……{n}会想姐姐的{e}……！', 'Wait, big sis! Do not really leave... {N} will miss you...!'),
+                ('いやだよ！ おねーちゃんも みんなで ゆっくち しゅる{e}！', '不要哒！姐姐也要和大家一起油库气{e}！', 'No! Big sis is supposed to take it easy with everyone!')]},
         'adult': {
             'timid': [
-                ('ゆぐっ……いかないで……こんなの かなしすぎるよ{e}……', '呜呜……不要走……这样太让油伤心了{e}……', 'Sniff... do not go... this is too sad...')],
+                ('ゆぐっ……おねえちゃん、いかないで……こんなの かなしすぎる{e}……', '呜呜……姐姐，不要走……这样太让油伤心了{e}……', 'Sniff... big sis, do not go... this is too sad...')],
             'plain': [
-                ('まって……いかないで……また いっしょに ゆっくり しようよ{e}……！', '等等……别走……再一起油库里吧{e}……！', 'Wait... do not go... let us take it easy together again...!'),
-                ('どうして こんなことに……もどってきてよ{e}……！', '怎么会变成这样……快回来呀{e}……！', 'How did it come to this... please come back...!')],
+                ('まって おねえちゃん……いかないで……また いっしょに ゆっくり したい{e}……！', '等等，姐姐……别走……还想一起油库里{e}……！', 'Wait, big sis... do not go... let us take it easy together again...!'),
+                ('どうして こんなことに……おねえちゃん、もどってきて ほしい{e}……！', '怎么会变成这样……姐姐，快回来吧{e}……！', 'How did it come to this... big sis, please come back...!')],
             'proud': [
-                ('まってよ！ ほんとに でていかなくて いいじゃない{e}……！', '等等啊！不用真的走吧{e}……！', 'Wait! You do not really have to leave...!')]},
+                ('まってよ おねえちゃん！ ほんとに いっちゃうの……まだ いっしょに いられる{e}……！', '等等呀姐姐！不用真的走吧，明明还能待在一起{e}……！', 'Wait, big sis! Do not really leave... we can still stay together...!')]},
     },
     'sibling_sever_cry_younger': {
         'baby': {
             'timid': [
-                ('{c}……いかにゃいで……かなちいよ……', '{c}……不要走……好伤心……', '{c}... do not go... so sad...'),
-                ('{c}……いっしょに ゆっくち しゅるのに……', '{c}……还要一起油库气呢……', '{c}... take it easy togevew...')],
+                ('{c}……いもーと、いかにゃいで……かなちいよ……', '{c}……妹妹，不要走……好伤心……', '{c}... Little sis, do not go... so sad...'),
+                ('{c}……いもーとと、ゆっくち しゅるのに……', '{c}……还要和妹妹一起油库气呢……', '{c}... want to take it easy with little sis...')],
             'plain': [
-                ('{c}ーっ！ おいていかないで……もどってきちぇ……！', '{c}——！别走呀……快回来……！', '{c}! Do not go... come back...!'),
-                ('{c}……バイバイ、いやだ……！', '{c}……不要拜拜……！', '{c}... no bye-bye...!')],
+                ('{c}！ いもーと、いかにゃいで……もどってきちぇ……！', '{c}！妹妹，别走呀……快回来……！', '{c}! Little sis, do not go... come back...!'),
+                ('{c}……いもーとと バイバイ、いやだ……！', '{c}……不要和妹妹拜拜……！', '{c}... no bye-bye to little sis...!')],
             'proud': [
-                ('{c}！ いかないできちぇ！ いっしょに あしょぶの！', '{c}！不要走！还要一起玩呢！', '{c}! Stay! Play togevew!')]},
+                ('{c}！ いもーと、いかにゃいで！ いっしょに あしょぶの！', '{c}！妹妹不要走！还要一起玩玩呢！', '{c}! Little sis, stay! Play togevew!')]},
         'juvenile': {
             'timid': [
-                ('ゆぐっ……いかないで……またいっしょにゆっくりしようよ{e}……', '呜呜……不要走……再一起油库里嘛{e}……', 'Sniff... do not go... let us take it easy together again...'),
-                ('おやしゃ……おいださないで……かなしいよ{e}……', '亲亲油……不要赶走啊……好让油伤心{e}……', 'Parent... do not send them away... it makes {N} so sad...')],
+                ('ゆぐっ……いもうと、いかにゃいで……また いっしょに ゆっくち したい{e}……', '呜呜……妹妹不要走……还想再一起油库气{e}……', 'Sniff... little sis, do not go... want to take it easy together again...'),
+                ('おやしゃ……いもうとを おいだしゃないで……{n}、かなちい{e}……', '亲亲油……不要赶走妹妹……{n}好伤心{e}……', 'Parent... do not send little sis away... {N} is so sad...')],
             'plain': [
-                ('いかないで……！ {n}をおいていかないで……いっしょにゆっくりしようよ{e}！', '不要走……！别丢下{n}啊……一起油库里呀{e}！', 'Do not go...! Do not leave {N}... let us take it easy together!'),
-                ('どうして……ずっと いっしょの かぞくなのに……もどってきてよ{e}！', '怎么这样……明明是一直在一起的家油……快回来啊{e}！', 'Why... we are family... please come back!')],
+                ('いもうと、いかにゃいで……！ {n}が いっしょに いてあげるから、ゆっくち する{e}！', '妹妹不要走……！有{n}陪着你，一起油库气{e}！', 'Little sis, do not go...! {N} will stay with you, let us take it easy together!'),
+                ('どうして……いもうとと じゅっと いっしょ なのに……もどってきて ほしい{e}！', '怎么这样……明明要一直和妹妹在一起的……快回来{e}！', 'Why... little sis is supposed to stay with us... please come back!')],
             'proud': [
-                ('まってよ！ ほんとに いかないで……{n}、さみしいよ{e}……！', '等等啊！别真的走……{n}会想你的{e}……！', 'Wait! Do not really leave... {N} will miss you...!'),
-                ('いやだよ！ みんなで いっしょに ゆっくり するんでしょ{e}！', '不要嘛！说好大家要一起油库里的呀{e}！', 'No! We were supposed to take it easy together!')]},
+                ('まっちぇよ いもうと！ ほんとに いかないで……{n}、さみちい{e}……！', '等等妹妹！别真的走……{n}会想妹妹的{e}……！', 'Wait, little sis! Do not really leave... {N} will miss you...!'),
+                ('いやだよ！ いもうとも みんなで ゆっくち しゅる{e}！', '不要哒！妹妹也要和大家一起油库气{e}！', 'No! Little sis is supposed to take it easy with everyone!')]},
         'adult': {
             'timid': [
-                ('ゆぐっ……いかないで……こんなの かなしすぎるよ{e}……', '呜呜……不要走……这样太让油伤心了{e}……', 'Sniff... do not go... this is too sad...')],
+                ('ゆぐっ……いもうと、いかないで……こんなの かなしすぎる{e}……', '呜呜……妹妹，不要走……这样太让油伤心了{e}……', 'Sniff... little sis, do not go... this is too sad...')],
             'plain': [
-                ('まって……いかないで……また いっしょに ゆっくり しようよ{e}……！', '等等……别走……再一起油库里吧{e}……！', 'Wait... do not go... let us take it easy together again...!'),
-                ('どうして こんなことに……もどってきてよ{e}……！', '怎么会变成这样……快回来呀{e}……！', 'How did it come to this... please come back...!')],
+                ('まって いもうと……いかないで……また いっしょに ゆっくり したい{e}……！', '等等，妹妹……别走……还想一起油库里{e}……！', 'Wait, little sis... do not go... let us take it easy together again...!'),
+                ('どうして こんなことに……いもうと、もどってきて ほしい{e}……！', '怎么会变成这样……妹妹，快回来吧{e}……！', 'How did it come to this... little sis, please come back...!')],
             'proud': [
-                ('まってよ！ ほんとに でていかなくて いいじゃない{e}……！', '等等啊！不用真的走吧{e}……！', 'Wait! You do not really have to leave...!')]},
+                ('まってよ いもうと！ ほんとに いっちゃうの……まだ いっしょに いられる{e}……！', '等等呀妹妹！不用真的走吧，明明还能待在一起{e}……！', 'Wait, little sis! Do not really leave... we can still stay together...!')]},
     },
     'sibling_sever_protest_elder': {
         'baby': {
-            'timid': [('{c}！ おやしゃ、やめちぇ……！', '{c}！亲亲油，不要这样……！', '{c}! Pawent, stop...!')],
-            'plain': [('{c}！ ぷくー！ おいださないで！', '{c}！噗咕！不要赶走呀！', '{c}! Puff! Do not send away!')],
-            'proud': [('{c}！ ぷくー！ みんな いっしょだよ！', '{c}！噗咕！大家要在一起哒！', '{c}! Puff! Evewyone stays!')]},
+            'timid': [('{c}！ おやしゃ、おねーちゃ やめちぇ……！', '{c}！亲亲油，不要赶姐姐……！', '{c}! Pawent, do not send big sis away...!')],
+            'plain': [('{c}！ ぷくー！ おねーちゃ おいだしゃないで！', '{c}！噗咕！不要赶走姐姐呀！', '{c}! Puff! Do not send big sis away!')],
+            'proud': [('{c}！ ぷくー！ おねーちゃも いっしょだよ！', '{c}！噗咕！姐姐也要在一起哒！', '{c}! Puff! Big sis stays too!')]},
         'juvenile': {
             'timid': [
-                ('{p}おやしゃ、やめて……！ みんな いっしょが いいよ{e}……！', '{p}亲亲油，别这样……！大家在一起才好呀{e}……！', '{p}Parent, stop...! It is better with everyone together...!'),
-                ('{p}おいださないでよ……{n}、ぎゅっとして つめるから{e}……！', '{p}别赶走呀……{n}会挤一挤让地方的{e}……！', '{p}Do not send them away... {N} will squeeze in to make room...!')],
+                ('{p}おやしゃ、やめて……！ おねーちゃんと みんな いっしょが いい{e}……！', '{p}亲亲油，别这样……！和姐姐大家在一起才好{e}……！', '{p}Parent, stop...! It is better with big sis together...!'),
+                ('{p}おねーちゃんを おいだしゃないで……{n}、ぎゅっとして つめる{e}……！', '{p}别赶走姐姐……{n}会挤一挤让地方{e}……！', '{p}Do not send big sis away... {N} will squeeze in to make room...!')],
             'plain': [
-                ('{p}おやしゃ、ひどいよ！ どうして おいだすの{e}！', '{p}亲亲油太过分了！为什么一定要赶走啊{e}！', '{p}Parent, that is so mean! Why drive them away?!'),
-                ('{p}まって！ {n}も ぎゅって つめるから、おいださないでよ{e}！', '{p}等等！{n}也能挤一挤的，不要赶走大家啊{e}！', '{p}Wait! {N} can squeeze in too, do not send anyone away!')],
+                ('{p}おやしゃ、ひどい{e}！ どうして おねーちゃんを おいだすの！', '{p}亲亲油太过分{e}！为什么要赶走姐姐啊！', '{p}Parent, that is so mean! Why drive big sis away?!'),
+                ('{p}まっちぇ！ {n}も ぎゅって つめるから、おねーちゃんを おいだしゃないでほしい{e}！', '{p}等等！{n}也会挤一挤，别赶走姐姐{e}！', '{p}Wait! {N} will squeeze in too, do not send big sis away!')],
             'proud': [
-                ('{p}ぷくーっ！ こんなの ひどすぎるよ！ みんな いっしょに ゆっくり するんだ{e}！', '{p}噗咕——！这样太让油伤心了！大家要一起油库里才对{e}！', '{p}Puff! This is way too cruel! Everyone should take it easy together!'),
-                ('{p}やめてよ おやしゃ！ かぞくを おいだすなんて ダメだ{e}！', '{p}住手呀亲亲油！怎么可以把家油赶走呢{e}！', '{p}Stop it, parent! You cannot drive family away!')]},
+                ('{p}ぷくーっ！ こんなの ひどすぎる{e}！ おねーちゃんも いっしょに ゆっくち するの！', '{p}噗咕——！这样太过分{e}！姐姐也要一起油库气！', '{p}Puff! This is way too cruel! Big sis should take it easy together too!'),
+                ('{p}やめてよ おやしゃ！ おねーちゃんを おいだすなんて ゆるしゃない{e}！', '{p}住手呀亲亲油！不许把姐姐赶走{e}！', '{p}Stop it, parent! You cannot drive big sis away!')]},
         'adult': {
             'timid': [
-                ('{p}やめて……かぞくを おいださないでよ{e}……！', '{p}不要这样……别把家油赶走啊{e}……！', '{p}Stop... do not drive family away...!')],
+                ('{p}やめて……おねえちゃんを おいださないで ほしい{e}……！', '{p}不要这样……别把姐姐赶走{e}……！', '{p}Stop... please do not drive big sis away...!')],
             'plain': [
-                ('{p}ひどいよ！ もっと べつの ほうほう が あるはずだよ{e}！', '{p}太过分了！肯定还有别的办法呀{e}！', '{p}That is too cruel! There must be another way!')],
+                ('{p}ひどいよ！ おねえちゃんを のこす ほうほうが みつかる{e}！', '{p}太过分了！肯定还有留下姐姐的办法{e}！', '{p}That is too cruel! There must be a way to keep big sis!')],
             'proud': [
-                ('{p}ぷくーっ！ かぞくを おいだすなんて ゆるせない{e}！', '{p}噗咕——！把家油赶走这种事绝对不行{e}！', '{p}Puff! Driving family out is unacceptable!')]},
+                ('{p}ぷくーっ！ おねえちゃんを おいだすなんて ゆるせない{e}！', '{p}噗咕——！把姐姐赶走这种事绝对不行{e}！', '{p}Puff! Driving big sis out is unacceptable!')]},
     },
     'sibling_sever_protest_younger': {
         'baby': {
-            'timid': [('{c}！ おやしゃ、やめちぇ……！', '{c}！亲亲油，不要这样……！', '{c}! Pawent, stop...!')],
-            'plain': [('{c}！ ぷくー！ おいださないで！', '{c}！噗咕！不要赶走呀！', '{c}! Puff! Do not send away!')],
-            'proud': [('{c}！ ぷくー！ みんな いっしょだよ！', '{c}！噗咕！大家要在一起哒！', '{c}! Puff! Evewyone stays!')]},
+            'timid': [('{c}！ おやしゃ、いもーと やめちぇ……！', '{c}！亲亲油，不要赶妹妹……！', '{c}! Pawent, do not send little sis away...!')],
+            'plain': [('{c}！ ぷくー！ いもーと おいだしゃないで！', '{c}！噗咕！不要赶走妹妹呀！', '{c}! Puff! Do not send little sis away!')],
+            'proud': [('{c}！ ぷくー！ いもーとも いっしょだよ！', '{c}！噗咕！妹妹也要在一起哒！', '{c}! Puff! Little sis stays too!')]},
         'juvenile': {
             'timid': [
-                ('{p}おやしゃ、やめて……！ みんな いっしょが いいよ{e}……！', '{p}亲亲油，别这样……！大家在一起才好呀{e}……！', '{p}Parent, stop...! It is better with everyone together...!'),
-                ('{p}おいださないでよ……{n}、ぎゅっとして つめるから{e}……！', '{p}别赶走呀……{n}会挤一挤让地方的{e}……！', '{p}Do not send them away... {N} will squeeze in to make room...!')],
+                ('{p}おやしゃ、やめて……！ いもうとと みんな いっしょが いい{e}……！', '{p}亲亲油，别这样……！和妹妹大家在一起才好{e}……！', '{p}Parent, stop...! It is better with little sis together...!'),
+                ('{p}いもうとを おいだしゃないで……{n}、ぎゅっとして つめる{e}……！', '{p}别赶走妹妹……{n}会挤一挤让地方{e}……！', '{p}Do not send little sis away... {N} will squeeze in to make room...!')],
             'plain': [
-                ('{p}おやしゃ、ひどいよ！ どうして おいだすの{e}！', '{p}亲亲油太过分了！为什么一定要赶走啊{e}！', '{p}Parent, that is so mean! Why drive them away?!'),
-                ('{p}まって！ {n}も ぎゅって つめるから、おいださないでよ{e}！', '{p}等等！{n}也能挤一挤的，不要赶走大家啊{e}！', '{p}Wait! {N} can squeeze in too, do not send anyone away!')],
+                ('{p}おやしゃ、ひどい{e}！ どうして いもうとを おいだすの！', '{p}亲亲油太过分{e}！为什么要赶走妹妹啊！', '{p}Parent, that is so mean! Why drive little sis away?!'),
+                ('{p}まっちぇ！ {n}も ぎゅって つめるから、いもうとを おいだしゃないでほしい{e}！', '{p}等等！{n}也会挤一挤，别赶走妹妹{e}！', '{p}Wait! {N} will squeeze in too, do not send little sis away!')],
             'proud': [
-                ('{p}ぷくーっ！ こんなの ひどすぎるよ！ みんな いっしょに ゆっくり するんだ{e}！', '{p}噗咕——！这样太让油伤心了！大家要一起油库里才对{e}！', '{p}Puff! This is way too cruel! Everyone should take it easy together!'),
-                ('{p}やめてよ おやしゃ！ かぞくを おいだすなんて ダメだ{e}！', '{p}住手呀亲亲油！怎么可以把家油赶走呢{e}！', '{p}Stop it, parent! You cannot drive family away!')]},
+                ('{p}ぷくーっ！ こんなの ひどすぎる{e}！ いもうとも いっしょに ゆっくち するの！', '{p}噗咕——！这样太过分{e}！妹妹也要一起油库气！', '{p}Puff! This is way too cruel! Little sis should take it easy together too!'),
+                ('{p}やめてよ おやしゃ！ いもうとを おいだすなんて ゆるしゃない{e}！', '{p}住手呀亲亲油！不许把妹妹赶走{e}！', '{p}Stop it, parent! You cannot drive little sis away!')]},
         'adult': {
             'timid': [
-                ('{p}やめて……かぞくを おいださないでよ{e}……！', '{p}不要这样……别把家油赶走啊{e}……！', '{p}Stop... do not drive family away...!')],
+                ('{p}やめて……いもうとを おいださないで ほしい{e}……！', '{p}不要这样……别把妹妹赶走{e}……！', '{p}Stop... please do not drive little sis away...!')],
             'plain': [
-                ('{p}ひどいよ！ もっと べつの ほうほう が あるはずだよ{e}！', '{p}太过分了！肯定还有别的办法呀{e}！', '{p}That is too cruel! There must be another way!')],
+                ('{p}ひどいよ！ いもうとを のこす ほうほうが みつかる{e}！', '{p}太过分了！肯定还有留下妹妹的办法{e}！', '{p}That is too cruel! There must be a way to keep little sis!')],
             'proud': [
-                ('{p}ぷくーっ！ かぞくを おいだすなんて ゆるせない{e}！', '{p}噗咕——！把家油赶走这种事绝对不行{e}！', '{p}Puff! Driving family out is unacceptable!')]},
+                ('{p}ぷくーっ！ いもうとを おいだすなんて ゆるせない{e}！', '{p}噗咕——！把妹妹赶走这种事绝对不行{e}！', '{p}Puff! Driving little sis out is unacceptable!')]},
     },
     'sibling_sever_scared': {
         'baby': {
@@ -1720,83 +1720,83 @@ SEVERANCE = {
     },
     'sibling_stepin_plea_elder': {
         'baby': {
-            'timid': [('{c}！ だめ！ おいださないで……！', '{c}！不要哒！不要赶走……！', '{c}! No! Do not send away...!')],
-            'plain': [('{c}！ まって！ いっしょに いるの！', '{c}！等等！要在一起哒！', '{c}! Wait! Stay togevew!')],
-            'proud': [('{c}！ ぷくー！ {nb}が まもるもん！', '{c}！噗咕！{nb}要护着！', '{c}! Puff! {nb} pwotect!')]},
+            'timid': [('{c}！ おねーちゃ だめ！ おいだしゃないで……！', '{c}！不要赶姐姐……！', '{c}! Not big sis! Do not send away...!')],
+            'plain': [('{c}！ まって！ おねーちゃも いっしょに いるの！', '{c}！等等！姐姐也要在一起哒！', '{c}! Wait! Big sis stays togevew!')],
+            'proud': [('{c}！ ぷくー！ おねーちゃは {nb}が まもるもん！', '{c}！噗咕！姐姐由{nb}来护着！', '{c}! Puff! {nb} pwotect big sis!')]},
         'juvenile': {
             'timid': [
-                ('{p}まって おやしゃ……！ おいださないで……{n}、いいこに するから{e}……！', '{p}等等亲亲油……！不要赶走啊……{n}会乖乖听话的{e}……！', '{p}Wait, parent...! Do not drive them out... {N} will be good...!'),
-                ('{p}おねがい おやしゃ……！ {n}、ちいさく まるくなるから いっしょに いようよ{e}……！', '{p}求求你亲亲油……！{n}会缩得小小的，大家一起待着嘛{e}……！', '{p}Please, parent...! {N} will curl up tiny, let us all stay together...!')],
+                ('{p}まっちぇ おやしゃ……！ おねーちゃんを おいだしゃないで……{n}、いいこに する{e}……！', '{p}等等亲亲油……！别赶走姐姐……{n}会乖乖听话{e}……！', '{p}Wait, parent...! Do not drive big sis out... {N} will be good...!'),
+                ('{p}おねがい おやしゃ……！ {n}、ちいちゃく まるくなるから おねーちゃんと いっしょに いたい{e}……！', '{p}求求你亲亲油……！{n}会缩得小小的，想和姐姐待在一起{e}……！', '{p}Please, parent...! {N} will curl up tiny, let us stay with big sis...!')],
             'plain': [
-                ('{p}まってよ おやしゃ！ おいださないで、{n}も ぎゅって つめるから{e}！', '{p}等等呀亲亲油！别赶走嘛，{n}也会挤一挤让地方的{e}！', '{p}Wait, parent! Do not send them away, {N} will squeeze in too!'),
-                ('{p}やめて おやしゃ！ かぞく なんだよ、みんなで いっしょに ゆっくり しようよ{e}！', '{p}不要这样亲亲油！都是家油呀，大家一起油库里嘛{e}！', '{p}Stop, parent! We are family, let us all take it easy together!')],
+                ('{p}まっちぇよ おやしゃ！ おねーちゃんを おいだしゃないで、{n}も ぎゅって つめる{e}！', '{p}等等呀亲亲油！别赶走姐姐，{n}也会挤一挤让地方{e}！', '{p}Wait, parent! Do not send big sis away, {N} will squeeze in too!'),
+                ('{p}やめて おやしゃ！ だいすきな おねーちゃん なんだよ、みんなで ゆっくち したい{e}！', '{p}不要这样亲亲油！那是窝最喜欢的姐姐呀，大家想一起油库气{e}！', '{p}Stop, parent! That is our dear big sis, let us all take it easy together!')],
             'proud': [
-                ('{p}だめだよ おやしゃ！ {n}が まもるんだから、おいださせない{e}！', '{p}不行呀亲亲油！有{n}挡在这里，才不让赶走家油{e}！', '{p}No way, parent! {N} is right here, not letting you drive family away!'),
-                ('{p}ちょっと まって おやしゃ！ {n}が つめるから、おいださないでよ{e}！', '{p}等一下亲亲油！{n}多让点地方出来，别赶走它呀{e}！', '{p}Hold on, parent! {N} will make extra room, do not drive them out!')]},
+                ('{p}だめだよ おやしゃ！ {n}が まもるんだから、おねーちゃんは おいだしゃせない{e}！', '{p}不行呀亲亲油！有{n}挡在这里，才不让赶走姐姐{e}！', '{p}No way, parent! {N} is right here, not letting you drive big sis away!'),
+                ('{p}ちょっと まっちぇ おやしゃ！ {n}が つめるから、おねーちゃんを おいだしゃないでほしい{e}！', '{p}等一下亲亲油！{n}多让点地方出来，别赶走姐姐{e}！', '{p}Hold on, parent! {N} will make extra room, do not drive big sis out!')]},
         'adult': {
-            'timid': [('{p}まって……おいださないで、もういちど かんがえてよ{e}……！', '{p}等等……不要赶走啊，再想想嘛{e}……！', '{p}Wait... do not send them away, think again...!')],
-            'plain': [('{p}まって！ かぞくを おいだすなんて、やめてよ{e}！', '{p}等等！别把家油赶走呀{e}！', '{p}Wait! Please do not drive family away!')],
-            'proud': [('{p}だめだ！ {n}が とめるから、おいだすのは やめてよ{e}！', '{p}不行！{n}要拦着，别赶走家油{e}！', '{p}No! {N} is stopping this, do not cast family out!')]},
+            'timid': [('{p}まって……おねえちゃんを おいださないで、もういちど かんがえて ほしい{e}……！', '{p}等等……别赶走姐姐，再想想好不好{e}……！', '{p}Wait... do not send big sis away, please think again...!')],
+            'plain': [('{p}まって！ おねえちゃんを おいだすなんて、やめて ほしい{e}！', '{p}等等！别把姐姐赶走{e}！', '{p}Wait! Please do not drive big sis away!')],
+            'proud': [('{p}だめだ！ {n}が とめるから、おねえちゃんを おいだすのは ゆるさない{e}！', '{p}不行！{n}要拦着，绝不让赶走姐姐{e}！', '{p}No! {N} is stopping this, will not let you cast big sis out!')]},
     },
     'sibling_stepin_plea_younger': {
         'baby': {
-            'timid': [('{c}！ だめ！ おいださないで……！', '{c}！不要哒！不要赶走……！', '{c}! No! Do not send away...!')],
-            'plain': [('{c}！ まって！ いっしょに いるの！', '{c}！等等！要在一起哒！', '{c}! Wait! Stay togevew!')],
-            'proud': [('{c}！ ぷくー！ {nb}が まもるもん！', '{c}！噗咕！{nb}要护着！', '{c}! Puff! {nb} pwotect!')]},
+            'timid': [('{c}！ いもーと だめ！ おいだしゃないで……！', '{c}！不要赶妹妹……！', '{c}! Not little sis! Do not send away...!')],
+            'plain': [('{c}！ まって！ いもーとも いっしょに いるの！', '{c}！等等！妹妹也要在一起哒！', '{c}! Wait! Little sis stays togevew!')],
+            'proud': [('{c}！ ぷくー！ いもーとは {nb}が まもるもん！', '{c}！噗咕！妹妹由{nb}来护着！', '{c}! Puff! {nb} pwotect little sis!')]},
         'juvenile': {
             'timid': [
-                ('{p}まって おやしゃ……！ おいださないで……{n}、いいこに するから{e}……！', '{p}等等亲亲油……！不要赶走啊……{n}会乖乖听话的{e}……！', '{p}Wait, parent...! Do not drive them out... {N} will be good...!'),
-                ('{p}おねがい おやしゃ……！ {n}、ちいさく まるくなるから いっしょに いようよ{e}……！', '{p}求求你亲亲油……！{n}会缩得小小的，大家一起待着嘛{e}……！', '{p}Please, parent...! {N} will curl up tiny, let us all stay together...!')],
+                ('{p}まっちぇ おやしゃ……！ いもうとを おいだしゃないで……{n}、いいこに する{e}……！', '{p}等等亲亲油……！别赶走妹妹……{n}会乖乖听话{e}……！', '{p}Wait, parent...! Do not drive little sis out... {N} will be good...!'),
+                ('{p}おねがい おやしゃ……！ {n}、ちいちゃく まるくなるから いもうとと いっしょに いたい{e}……！', '{p}求求你亲亲油……！{n}会缩得小小的，想和妹妹待在一起{e}……！', '{p}Please, parent...! {N} will curl up tiny, let us stay with little sis...!')],
             'plain': [
-                ('{p}まってよ おやしゃ！ おいださないで、{n}も ぎゅって つめるから{e}！', '{p}等等呀亲亲油！别赶走嘛，{n}也会挤一挤让地方的{e}！', '{p}Wait, parent! Do not send them away, {N} will squeeze in too!'),
-                ('{p}やめて おやしゃ！ かぞく なんだよ、みんなで いっしょに ゆっくり しようよ{e}！', '{p}不要这样亲亲油！都是家油呀，大家一起油库里嘛{e}！', '{p}Stop, parent! We are family, let us all take it easy together!')],
+                ('{p}まっちぇよ おやしゃ！ いもうとを おいだしゃないで、{n}も ぎゅって つめる{e}！', '{p}等等呀亲亲油！别赶走妹妹，{n}也会挤一挤让地方{e}！', '{p}Wait, parent! Do not send little sis away, {N} will squeeze in too!'),
+                ('{p}やめて おやしゃ！ だいすきな いもうと なんだよ、みんなで ゆっくち したい{e}！', '{p}不要这样亲亲油！那是窝最喜欢的妹妹呀，大家想一起油库气{e}！', '{p}Stop, parent! That is our dear little sis, let us all take it easy together!')],
             'proud': [
-                ('{p}だめだよ おやしゃ！ {n}が まもるんだから、おいださせない{e}！', '{p}不行呀亲亲油！有{n}挡在这里，才不让赶走家油{e}！', '{p}No way, parent! {N} is right here, not letting you drive family away!'),
-                ('{p}ちょっと まって おやしゃ！ {n}が つめるから、おいださないでよ{e}！', '{p}等一下亲亲油！{n}多让点地方出来，别赶走它呀{e}！', '{p}Hold on, parent! {N} will make extra room, do not drive them out!')]},
+                ('{p}だめだよ おやしゃ！ {n}が まもるんだから、いもうとは おいだしゃせない{e}！', '{p}不行呀亲亲油！有{n}挡在这里，才不让赶走妹妹{e}！', '{p}No way, parent! {N} is right here, not letting you drive little sis away!'),
+                ('{p}ちょっと まっちぇ おやしゃ！ {n}が つめるから、いもうとを おいだしゃないでほしい{e}！', '{p}等一下亲亲油！{n}多让点地方出来，别赶走妹妹{e}！', '{p}Hold on, parent! {N} will make extra room, do not drive little sis out!')]},
         'adult': {
-            'timid': [('{p}まって……おいださないで、もういちど かんがえてよ{e}……！', '{p}等等……不要赶走啊，再想想嘛{e}……！', '{p}Wait... do not send them away, think again...!')],
-            'plain': [('{p}まって！ かぞくを おいだすなんて、やめてよ{e}！', '{p}等等！别把家油赶走呀{e}！', '{p}Wait! Please do not drive family away!')],
-            'proud': [('{p}だめだ！ {n}が とめるから、おいだすのは やめてよ{e}！', '{p}不行！{n}要拦着，别赶走家油{e}！', '{p}No! {N} is stopping this, do not cast family out!')]},
+            'timid': [('{p}まって……いもうとを おいださないで、もういちど かんがえて ほしい{e}……！', '{p}等等……别赶走妹妹，再想想好不好{e}……！', '{p}Wait... do not send little sis away, please think again...!')],
+            'plain': [('{p}まって！ いもうとを おいだすなんて、やめて ほしい{e}！', '{p}等等！别把妹妹赶走{e}！', '{p}Wait! Please do not drive little sis away!')],
+            'proud': [('{p}だめだ！ {n}が とめるから、いもうとを おいだすのは ゆるさない{e}！', '{p}不行！{n}要拦着，绝不让赶走妹妹{e}！', '{p}No! {N} is stopping this, will not let you cast little sis out!')]},
     },
     'parent_stepin_soothe_elder': {
         'baby': {
-            'timid': [('{c}……ごめんね……いいこに してて……', '{c}……对不起……乖乖的……', '{c}... sowwy... be good...')],
-            'plain': [('{c}……だめなの……さがってて……', '{c}……没办法哒……退后……', '{c}... cannot... step back...')],
-            'proud': [('{c}……ごめんね……{nb}も つらいの……', '{c}……对不起……{nb}也难过……', '{c}... sowwy... {nb} sad too...')]},
+            'timid': [('{c}……ごめんね……おねーちゃ、だめなの……いいこに してて……', '{c}……对不起……姐姐留不下哒……乖乖的……', '{c}... sowwy... big sis cannot stay... be good...')],
+            'plain': [('{c}……おねーちゃ、だめなの……さがってて……', '{c}……姐姐留不下哒……退后……', '{c}... big sis cannot... step back...')],
+            'proud': [('{c}……おねーちゃのこと、ごめんね……{nb}も つらいの……', '{c}……姐姐的事，对不起……{nb}也难过……', '{c}... sowwy about big sis... {nb} sad too...')]},
         'juvenile': {
-            'timid': [('{p}ごめんね……でも しかたないの……さがっててね{e}……', '{p}对不起呀……可是真的没办法……先退后好吗{e}……', '{p}Sorry... there is no other way... step back, okay...?')],
-            'plain': [('{p}いいこだね……でも ぼうししゃんが のせきれないの……さがってて{e}……', '{p}真是乖孩子……可是帽子先生真的装不下了……退后吧{e}……', '{p}Good little one... Mr. Hat really cannot hold everyone... step back...')],
-            'proud': [('{p}ごめんね……{n}だって かなしいんだよ……でも きめたことなの{e}……', '{p}对不起……{n}心里也很难受啊……可是只能这样了{e}……', '{p}Sorry... it hurts {N} too... but it has to be this way...')]},
+            'timid': [('{p}ごめんね おちびちゃん……おねーちゃんのこと、しかたないの……さがってて ほしい{e}……', '{p}对不起小贝比酱……姐姐的事真的没办法……先退后{e}……', '{p}Sorry, little one... nothing we can do for big sis... please step back...')],
+            'plain': [('{p}おねーちゃんを まもる いいこだね……でも ぼうししゃんが のせきれない{e}……', '{p}真是护着姐姐的乖孩子……可是帽子先森真的装不下{e}……', '{p}Good little one protecting big sis... Mr. Hat really cannot hold everyone...')],
+            'proud': [('{p}ごめんね……おねーちゃんが いくの、{n}も かなちい{e}……でも きめたことなの……', '{p}对不起……要让姐姐走，{n}心里也很难受{e}……可是已经定下来惹……', '{p}Sorry... losing big sis hurts {N} too... but it is decided...')]},
         'adult': {
             'timid': [
-                ('{p}ごめんね……{n}だって したくないよ……でも ぼうしさんが しずんじゃうの{e}……', '{p}对不起呀……{n}也不想这样……可是帽子先生真的会沉掉的{e}……', '{p}I am sorry... {N} does not want this either... but Mr. Hat will sink...'),
-                ('{p}いいこだから さがってて……みんなを まもるため なの{e}……', '{p}乖孩子，先退后好吗……是为了保护大家呀{e}……', '{p}Be good and step back... this is to keep everyone safe...')],
+                ('{p}ごめんね おちびちゃん……おねえちゃんを いかせたく ないけど、ぼうしさんが しずんじゃう{e}……', '{p}对不起小贝比酱……{n}也不想让姐姐走，可是帽子先生会沉掉{e}……', '{p}I am sorry, little one... {N} does not want big sis to go either, but Mr. Hat will sink...'),
+                ('{p}おねえちゃんを おもう いいこだから さがってて……みんなを まもりたい{e}……', '{p}体谅姐姐的好孩子，先退后吧……{n}也想保护大家{e}……', '{p}Be good and step back for big sis... {N} wants to keep everyone safe...')],
             'plain': [
-                ('{p}やさしい こね……ごめんね、でも もう ぼうしさんが のせきれないの{e}……', '{p}真是护着家油的好孩子……对不起，可是帽子先生装不下了{e}……', '{p}Such a kind little one... sorry, Mr. Hat just cannot carry us all...'),
-                ('{p}ごめんね……{n}も つらいんだよ……おとなしく さがっててね{e}……', '{p}对不起……{n}也很让油难受啊……先乖乖退后吧{e}……', '{p}I am sorry... it hurts {N} too... please step back quietly...')],
+                ('{p}おねえちゃんを かばう やさしい こね……ごめんね、でも もう ぼうしさんが のせきれない{e}……', '{p}真是护着姐姐的好孩子……对不起，可是帽子先生装不下{e}……', '{p}Such a kind little one shielding big sis... sorry, Mr. Hat just cannot carry us all...'),
+                ('{p}ごめんね……おねえちゃんを おくりだすのは {n}も つらい{e}……おとなしく さがっててね……', '{p}对不起……送走姐姐，{n}也很让油难受{e}……先乖乖退后吧……', '{p}I am sorry... sending big sis off hurts {N} too... please step back quietly...')],
             'proud': [
-                ('{p}いいこね……でも みんなが おぼれちゃうの。さがってて、おねがい{e}……', '{p}真是好孩子……可再这样大家都会沉水里。听话，退后吧{e}……', '{p}Good little one... everyone will sink if we do not. Step back, please...'),
-                ('{p}ごめんね……これしか みちが ないの。{n}を こまらせないで{e}……', '{p}对不起……实在没有别的办法了。别让{n}更难过啦{e}……', '{p}Sorry... there is no other way. Do not make this harder for {N}...')]},
+                ('{p}いいこね……でも おねえちゃんまで のせたら みんな おぼれちゃう{e}。さがってて、おねがい……', '{p}真是好孩子……可再带上姐姐，大家都会沉水里{e}。听话，退后吧……', '{p}Good little one... if big sis stays aboard too, everyone will sink. Step back, please...'),
+                ('{p}ごめんね おちびちゃん……おねえちゃんを いかせるしか みちが ない{e}。{n}を こまらせないで……', '{p}对不起小贝比酱……实在只能让姐姐走{e}。别让{n}更难过啦……', '{p}Sorry, little one... there is no other way for big sis. Do not make this harder for {N}...')]},
     },
     'parent_stepin_soothe_younger': {
         'baby': {
-            'timid': [('{c}……ごめんね……いいこに してて……', '{c}……对不起……乖乖的……', '{c}... sowwy... be good...')],
-            'plain': [('{c}……だめなの……さがってて……', '{c}……没办法哒……退后……', '{c}... cannot... step back...')],
-            'proud': [('{c}……ごめんね……{nb}も つらいの……', '{c}……对不起……{nb}也难过……', '{c}... sowwy... {nb} sad too...')]},
+            'timid': [('{c}……ごめんね……いもーと、だめなの……いいこに してて……', '{c}……对不起……妹妹留不下哒……乖乖的……', '{c}... sowwy... little sis cannot stay... be good...')],
+            'plain': [('{c}……いもーと、だめなの……さがってて……', '{c}……妹妹留不下哒……退后……', '{c}... little sis cannot... step back...')],
+            'proud': [('{c}……いもーとのこと、ごめんね……{nb}も つらいの……', '{c}……妹妹的事，对不起……{nb}也难过……', '{c}... sowwy about little sis... {nb} sad too...')]},
         'juvenile': {
-            'timid': [('{p}ごめんね……でも しかたないの……さがっててね{e}……', '{p}对不起呀……可是真的没办法……先退后好吗{e}……', '{p}Sorry... there is no other way... step back, okay...?')],
-            'plain': [('{p}いいこだね……でも ぼうししゃんが のせきれないの……さがってて{e}……', '{p}真是乖孩子……可是帽子先生真的装不下了……退后吧{e}……', '{p}Good little one... Mr. Hat really cannot hold everyone... step back...')],
-            'proud': [('{p}ごめんね……{n}だって かなしいんだよ……でも きめたことなの{e}……', '{p}对不起……{n}心里也很难受啊……可是只能这样了{e}……', '{p}Sorry... it hurts {N} too... but it has to be this way...')]},
+            'timid': [('{p}ごめんね おちびちゃん……いもうとのこと、しかたないの……さがってて ほしい{e}……', '{p}对不起小贝比酱……妹妹的事真的没办法……先退后{e}……', '{p}Sorry, little one... nothing we can do for little sis... please step back...')],
+            'plain': [('{p}いもうとを まもる いいこだね……でも ぼうししゃんが のせきれない{e}……', '{p}真是护着妹妹的乖孩子……可是帽子先森真的装不下{e}……', '{p}Good little one protecting little sis... Mr. Hat really cannot hold everyone...')],
+            'proud': [('{p}ごめんね……いもうとが いくの、{n}も かなちい{e}……でも きめたことなの……', '{p}对不起……要让妹妹走，{n}心里也很难受{e}……可是已经定下来惹……', '{p}Sorry... losing little sis hurts {N} too... but it is decided...')]},
         'adult': {
             'timid': [
-                ('{p}ごめんね……{n}だって したくないよ……でも ぼうしさんが しずんじゃうの{e}……', '{p}对不起呀……{n}也不想这样……可是帽子先生真的会沉掉的{e}……', '{p}I am sorry... {N} does not want this either... but Mr. Hat will sink...'),
-                ('{p}いいこだから さがってて……みんなを まもるため なの{e}……', '{p}乖孩子，先退后好吗……是为了保护大家呀{e}……', '{p}Be good and step back... this is to keep everyone safe...')],
+                ('{p}ごめんね おちびちゃん……いもうとを いかせたく ないけど、ぼうしさんが しずんじゃう{e}……', '{p}对不起小贝比酱……{n}也不想让妹妹走，可是帽子先生会沉掉{e}……', '{p}I am sorry, little one... {N} does not want little sis to go either, but Mr. Hat will sink...'),
+                ('{p}いもうとを おもう いいこだから さがってて……みんなを まもりたい{e}……', '{p}体谅妹妹的好孩子，先退后吧……{n}也想保护大家{e}……', '{p}Be good and step back for little sis... {N} wants to keep everyone safe...')],
             'plain': [
-                ('{p}やさしい こね……ごめんね、でも もう ぼうしさんが のせきれないの{e}……', '{p}真是护着家油的好孩子……对不起，可是帽子先生装不下了{e}……', '{p}Such a kind little one... sorry, Mr. Hat just cannot carry us all...'),
-                ('{p}ごめんね……{n}も つらいんだよ……おとなしく さがっててね{e}……', '{p}对不起……{n}也很让油难受啊……先乖乖退后吧{e}……', '{p}I am sorry... it hurts {N} too... please step back quietly...')],
+                ('{p}いもうとを かばう やさしい こね……ごめんね、でも もう ぼうしさんが のせきれない{e}……', '{p}真是护着妹妹的好孩子……对不起，可是帽子先生装不下{e}……', '{p}Such a kind little one shielding little sis... sorry, Mr. Hat just cannot carry us all...'),
+                ('{p}ごめんね……いもうとを おくりだすのは {n}も つらい{e}……おとなしく さがっててね……', '{p}对不起……送走妹妹，{n}也很让油难受{e}……先乖乖退后吧……', '{p}I am sorry... sending little sis off hurts {N} too... please step back quietly...')],
             'proud': [
-                ('{p}いいこね……でも みんなが おぼれちゃうの。さがってて、おねがい{e}……', '{p}真是好孩子……可再这样大家都会沉水里。听话，退后吧{e}……', '{p}Good little one... everyone will sink if we do not. Step back, please...'),
-                ('{p}ごめんね……これしか みちが ないの。{n}を こまらせないで{e}……', '{p}对不起……实在没有别的办法了。别让{n}更难过啦{e}……', '{p}Sorry... there is no other way. Do not make this harder for {N}...')]},
+                ('{p}いいこね……でも いもうとまで のせたら みんな おぼれちゃう{e}。さがってて、おねがい……', '{p}真是好孩子……可再带上妹妹，大家都会沉水里{e}。听话，退后吧……', '{p}Good little one... if little sis stays aboard too, everyone will sink. Step back, please...'),
+                ('{p}ごめんね おちびちゃん……いもうとを いかせるしか みちが ない{e}。{n}を こまらせないで……', '{p}对不起小贝比酱……实在只能让妹妹走{e}。别让{n}更难过啦……', '{p}Sorry, little one... there is no other way for little sis. Do not make this harder for {N}...')]},
     },
     'parent_stepin_nudge': {
         'baby': {
