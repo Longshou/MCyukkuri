@@ -342,13 +342,15 @@ public final class ForageTrip extends Goal {
         var hunt = wild() ? CommonHunt.drafted(entity) : null;
         if (hunt != null) { beginHunt(hunt); return true; }
         if (entity.tickCount < scanAfter) return false;
-        if (!load().isEmpty()) { // a load left over from an interrupted trip (or a way home that failed): bring it home first, after the pause
-            if (shelter() == null) { dropLoad(); return false; }
-            begin(Role.FAMILY, entity.blockPosition(), 0, "leftover_load"); phase = Phase.BACK; return true;
-        }
         scanAfter = entity.tickCount + 80 + entity.getRandom().nextInt(60);
         var home = shelter();
-        if (home == null || !familyConditions() || doorHeld(home)) return false;
+        if (home == null) { if (!load().isEmpty()) dropLoad(); return false; }
+        // At a refused door nothing is retried, a carried leftover load included: it goes in after the blocker moved.
+        if (doorHeld(home)) return false;
+        if (!load().isEmpty()) { // a load left over from an interrupted trip (or a way home that failed): bring it home first, after the pause
+            begin(Role.FAMILY, entity.blockPosition(), 0, "leftover_load"); phase = Phase.BACK; return true;
+        }
+        if (!familyConditions()) return false;
         var household = household(home);
         if (household.provider() != entity || waitsForMate(household)) return false;
         int shortage = shortage(home);
@@ -381,7 +383,8 @@ public final class ForageTrip extends Goal {
      */
     private boolean heldAtDoor(BlockPos goal) {
         if (!(entity.getNavigation() instanceof YukkuriGroundNavigation ground) || !ground.refuses(Vec3.atBottomCenterOf(goal))) return false;
-        if (++doorWait >= 3 * entity.life().personality().waitingTicks()) giveUp("door_held");
+        // An empty mouth has nothing to wait to deliver: the trip ends as soon as the way in is given up.
+        if (load().isEmpty() || ++doorWait >= 3 * entity.life().personality().waitingTicks()) giveUp("door_held");
         return true;
     }
     /** The way to the own door or pile was given up for a body that has not moved since: a new trip would only end at the same door. */
