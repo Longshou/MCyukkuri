@@ -1737,7 +1737,7 @@ public final class FamilyLife {
             if(visible&&!carry.pickupWanted(child)&&!carry.needsReunion(child)
                     &&(FamilySeparation.near(entity,child)||child.settlement().canCatchUpOnFoot()||followingOnMarch(child)))continue;
             // A child the other parent is with is not lost, even when this parent is out of its sight.
-            if(visible&&!child.family().childLost()&&!carry.pickupWanted(child)&&!carry.needsReunion(child))continue;
+            if(!child.family().childLost()&&!carry.pickupWanted(child)&&!carry.needsReunion(child))continue;
             var at=separation.lastSeen(child);
             if(at==null)continue;
             double distance=entity.distanceToSqr(visible?child.position():at);

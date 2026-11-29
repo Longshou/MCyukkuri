@@ -93,7 +93,11 @@ final class BirthAttendance {
         var e = me();
         if (m == null || e.distanceToSqr(m) > 24 * 24 || e.level().getGameTime() - begun >= LIMIT) return false;
         var birth = m.family().liveBirth();
-        return birth != null && (m.family().laboring() || birth.welcome(e.level().getGameTime()) != null);
+        if (birth == null) return false;
+        // Delivery may finish while the last newborn is still in the air: the ring waits for its landing and greeting too.
+        var brood = birth.brood();
+        boolean landing = brood != null && brood.children.stream().anyMatch(c -> c.born && !c.landed && !c.eggLost);
+        return m.family().laboring() || landing || birth.welcome(e.level().getGameTime()) != null;
     }
 
     void tick() {
