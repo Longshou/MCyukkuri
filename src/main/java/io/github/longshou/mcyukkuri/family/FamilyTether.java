@@ -58,6 +58,8 @@ final class FamilyTether {
         Vec3 parentAt;
         long seen;
         boolean told, cold;
+        /** She is still on the bank gathering her young (they come to her), not yet sitting in her hat afloat. */
+        boolean gathering = true;
 
         Wait(BlockPos spot, Vec3 parentAt, long seen) {
             this.spot = spot;
@@ -152,6 +154,9 @@ final class FamilyTether {
     /** It watched her leave (or was told to wait) and its patience is not used up: it waits where it stands, it is not lost. */
     boolean waiting() { return wait != null && !entity().isInWaterOrBubble() && WaitMath.waiting(sinceSeen(), patience()); }
 
+    /** It stays where it is: she is away in her hat (or told it to wait) and its patience lasts, so it does not walk after her along the bank. */
+    boolean staying() { return wait != null && !wait.gathering && waiting(); }
+
     /** A parent it knows and sees now, or null. */
     private YukkuriEntity seenCaregiver() {
         var e = entity();
@@ -186,7 +191,8 @@ final class FamilyTether {
                 GameplayLog.event(e, "family", "child waits parent={} spot={} patience={}", parent.getUUID(), wait.spot, patience());
             } else {
                 // she is still on the bank gathering: it stands where she placed it; once she sits in her hat the spot is fixed
-                if (!parent.isPassenger()) wait.spot = e.blockPosition();
+                wait.gathering = !parent.isPassenger();
+                if (wait.gathering) wait.spot = e.blockPosition();
                 wait.parentAt = parent.position();
                 wait.seen = now;
             }
@@ -207,6 +213,7 @@ final class FamilyTether {
     void told(YukkuriEntity parent, boolean cold) {
         var e = entity();
         if (wait == null) wait = new Wait(e.blockPosition(), parent.position(), o.level().getGameTime());
+        wait.gathering = false;
         wait.told = true;
         wait.cold = cold;
         wait.seen = o.level().getGameTime();

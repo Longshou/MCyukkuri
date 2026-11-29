@@ -1476,6 +1476,8 @@ public final class FamilyLife {
             var heard=call.heard();
             if(heard!=null){answerParentCall(heard);return true;}
             target=closestParent();
+            // a young that watched her sail off (or was told to wait) keeps to its spot instead of walking after her along the bank
+            if(tether.staying())return startWatchLeave();
             if(target!=null&&!withinFollowDistance(target)) { tether.edgeCue(tether.leash()); task=Task.FOLLOW;taskTicks=0;return true; }
             return startWatchLeave();
         }
@@ -1955,7 +1957,7 @@ public final class FamilyLife {
             case RECEIVE_COURT -> courtship.tickReceiver();
             case FOLLOW -> {
                 boolean denial = target == denialResponse();
-                if(denial ? call.addressMother(target) : !entity.life().canRecognize(target)||withinFollowDistance(target)){stop();return;}
+                if(denial ? call.addressMother(target) : !entity.life().canRecognize(target)||withinFollowDistance(target)||tether.staying()){stop();return;}
                 entity.getLookControl().setLookAt(target,20,20);
                 var at = gatherAt(target);
                 if(at!=null)SurfaceApproach.walk(entity,at,1.15);
