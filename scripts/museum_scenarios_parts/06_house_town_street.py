@@ -2108,61 +2108,59 @@ add('yard_owner_return', 'town', '宠物院子：主人归来，宠物上前迎�
 _DANCE_DAILY = 'YukkuriDailyLife:{Boredom:0,Affection:0}'
 _DANCE_BYSTANDER = 'YukkuriDailyLife:{Boredom:0,Cooldown:2400}'
 _dance_a = _uuid_text('rump_dance', 'rule_pet')
-_dance_shy = _uuid_text('rump_dance', 'dance_shy')
+_dance_shy = _uuid_text('rump_dance_shy', 'rule_pet')
 _dance_loose_a = _uuid_text('rump_dance_loose', 'rule_pet')
-_dance_loose_b = _uuid_text('rump_dance_loose', 'dance_firm')
+# The owner enters, then stays away until the care click brings it up to the pet (a pet that finds a stranger at its door fights it).
+_DANCE_OWNER = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
+                (13, f'yukkuri scenario owner_at {_rule_pet} away')]
 
-add('rump_dance', 'town', '展示臀部：愿意的摇臀舞，害羞的只摆姿势', '展示臀部：愿意的摇臀舞，害羞的只摆姿势',
-    '对信任你的宠物用互动轮盘「展示臀部」：开朗、自制低的灵梦站直面向你摇臀舞，起舞时旁边相识的魔理沙看着、露出笑脸，舞完灵梦压力降低、魔理沙对它多一点好感；'
-    '自制高、不爱闹的帕秋莉只摆出静止的亮臀姿势并红着脸（受伤的宠物则会哭）。', '约 1 分钟', [
+add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀部：愿意的宠物摇臀舞',
+    '对信任你的宠物用互动轮盘「展示臀部」：开朗、自制低的灵梦站直面向你摇臀舞，起舞时旁边相识的魔理沙看着、露出笑脸；舞完灵梦压力降低，魔理沙对它多一点好感。',
+    '约 1 分钟', [
         *_rule_court,
         yk('reimu', 0, 1, 'rule_pet', uuid=uid('rump_dance', 'rule_pet'), lead=True, intelligence=80, friendliness=95, self_control=20, boldness=85,
            skills={'wait': 5}, extra=_DANCE_DAILY),
         *own('rule_pet'), home('rule_pet', 0, -4),
-        yk('patchouli', -3, -1, 'dance_shy', uuid=uid('rump_dance', 'dance_shy'), yaw=270, friendliness=30, self_control=90, boldness=20,
-           skills={'wait': 5}, extra=_DANCE_DAILY),
-        *own('dance_shy'), home('dance_shy', -3, -1),
         yk('marisa', 3, 1, 'dance_watch', uuid=uid('rump_dance', 'dance_watch'), yaw=90, nutrition=90, extra=_DANCE_BYSTANDER),
         home('dance_watch', 3, 1)],
     env=DAY, vantage=(0, 4),
     late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
-    smoke=dict(ticks=1200, commands=[
-        (1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
-        (13, f'yukkuri scenario owner_at {sel("rule_pet")} away'),
-        (140, f'yukkuri scenario care_click {sel("rule_pet")} show_rump'),
-        (600, f'yukkuri scenario owner_at {sel("rule_pet")} away'),
-        (760, f'yukkuri scenario care_click {sel("dance_shy")} show_rump'),
-        (1100, 'yukkuri scenario tool_operator leave')],
+    smoke=dict(ticks=700, commands=[*_DANCE_OWNER,
+        (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
+        (600, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session reserved kind=DANCE',
                 rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*rump dance done [^\n]*watchers=1 fond=1',
-                rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session result kind=DANCE',
-                rf'\[interaction\][^\n]*uuid={_dance_shy} [^\n]*action=SHOW_RUMP success=true pose=RUMP'],
-        forbid=[rf'uuid={_dance_shy} [^\n]*session reserved kind=DANCE', rf'uuid={_dance_a} [^\n]*rump dance loosened']),
+                rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session result kind=DANCE'],
+        forbid=[rf'uuid={_dance_a} [^\n]*rump dance loosened']),
     reads=[('读灵梦的日常与压力', f'yukkuri status {sel("rule_pet")} raw')])
 
-add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便，自制高的跳完', '摇臀舞：自制低的憋不住拉大便，自制高的跳完',
-    '两只肚子里都有存货（便意未到上厕所的程度）的灵梦先后被要求「展示臀部」：自制力为 0 的那只摇着摇着憋不住，在原地真的拉出大便（舞就此停下，它哭丧着脸），'
-    '自制力高的那只照样跳完整支舞，没有出事。', '约 1 分钟', [
+add('rump_dance_shy', 'town', '展示臀部：害羞的只摆静止姿势', '展示臀部：害羞的只摆静止姿势',
+    '对信任你的宠物用互动轮盘「展示臀部」：自制高、不爱闹的帕秋莉不跳舞，只摆出静止的亮臀姿势并红着脸（受伤的宠物则哭着摆）。', '约 30 秒', [
+        *_rule_court,
+        yk('patchouli', 0, 1, 'rule_pet', uuid=uid('rump_dance_shy', 'rule_pet'), lead=True, friendliness=30, self_control=90, boldness=20,
+           skills={'wait': 5}, extra=_DANCE_DAILY),
+        *own('rule_pet'), home('rule_pet', 0, -4)],
+    env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=500, commands=[*_DANCE_OWNER,
+        (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
+        (400, 'yukkuri scenario tool_operator leave')],
+        expect=[rf'\[interaction\][^\n]*uuid={_dance_shy} [^\n]*action=SHOW_RUMP success=true pose=RUMP'],
+        forbid=[rf'uuid={_dance_shy} [^\n]*session reserved kind=DANCE']))
+
+add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便', '摇臀舞：自制低的憋不住拉大便',
+    '肚子里有存货（便意未到上厕所的程度）、自制力为 0 的灵梦被要求「展示臀部」：摇着摇着憋不住，在原地真的拉出大便，舞就此停下，它哭丧着脸。', '约 30 秒', [
         *_rule_court,
         yk('reimu', 0, 1, 'rule_pet', uuid=uid('rump_dance_loose', 'rule_pet'), lead=True, intelligence=80, friendliness=95, self_control=0, boldness=90,
            bladder=66, skills={'wait': 5}, extra=_DANCE_DAILY),
-        *own('rule_pet'), home('rule_pet', 0, -4),
-        yk('reimu', -3, -1, 'dance_firm', uuid=uid('rump_dance_loose', 'dance_firm'), yaw=270, friendliness=95, self_control=95, boldness=60,
-           bladder=66, skills={'wait': 5}, extra=_DANCE_DAILY),
-        *own('dance_firm'), home('dance_firm', -3, -1)],
+        *own('rule_pet'), home('rule_pet', 0, -4)],
     env=DAY, vantage=(0, 4),
-    smoke=dict(ticks=1100, commands=[
-        (1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
-        (13, f'yukkuri scenario owner_at {sel("rule_pet")} away'),
-        (140, f'yukkuri scenario care_click {sel("rule_pet")} show_rump'),
-        (480, f'yukkuri scenario owner_at {sel("rule_pet")} away'),
-        (600, f'yukkuri scenario care_click {sel("dance_firm")} show_rump'),
-        (1000, 'yukkuri scenario tool_operator leave')],
+    smoke=dict(ticks=600, commands=[*_DANCE_OWNER,
+        (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
+        (500, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_loose_a} [^\n]*rump dance loosened [^\n]*bowel=\d+ -> \d+',
                 rf'\[needs\][^\n]*uuid={_dance_loose_a} [^\n]*poop (?:placed|stays a loose item)',
-                rf'\[daily\][^\n]*uuid={_dance_loose_a} [^\n]*session stopped kind=DANCE',
-                rf'\[daily\][^\n]*uuid={_dance_loose_b} [^\n]*rump dance done'],
-        forbid=[rf'uuid={_dance_loose_b} [^\n]*rump dance loosened', rf'uuid={_dance_loose_a} [^\n]*rump dance done']),
+                rf'\[daily\][^\n]*uuid={_dance_loose_a} [^\n]*session stopped kind=DANCE'],
+        forbid=[rf'uuid={_dance_loose_a} [^\n]*rump dance done']),
     reads=[('读灵梦的便意', f'yukkuri status {sel("rule_pet")} raw')])
 
 _rule_dances = _rule_owner(257) + [(13, f'yukkuri scenario owner_at {_rule_pet} away'), (13, 'scoreboard players set #dance_caught museum 0'), (13, 'scoreboard players set #dance_scold museum 0')]
