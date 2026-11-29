@@ -42,11 +42,13 @@ sys.path.insert(0, str(SCRIPTS))
 from asset_export_checks import preserve_equivalent_png, preserve_negative_zero_mesh_json  # noqa: E402
 
 Icon, legend = T.Icon, T.legend
-IRON, WOOD, PLANK, BRASS, GLASS, STRING = T.IRON, T.WOOD, T.PLANK, T.BRASS, T.GLASS, T.STRING
+IRON, DRUM, WOOD, PLANK, BRASS, GLASS, STRING = T.IRON, T.DRUM, T.WOOD, T.PLANK, T.BRASS, T.GLASS, T.STRING
 PINK, RED = T.PINK, T.RED
 JUICE, CORK, GOLD = S.JUICE, S.CORK, S.GOLD
 TALL, SKY, MARBLE, SKIN, PAPER, INK = D.TALL, D.SKY, D.MARBLE, D.SKIN, D.PAPER, D.INK
 BERRY, TEAL, AMBER, MINTC = D.BERRY, D.TEAL, D.AMBER, D.MINTC
+RAMUNE = ['#2e6e68', '#4f9c92', '#7ac8bc', '#ade5db']
+SEDATIVE = ['#235954', '#4f9c92', '#6ec4b9', '#ade5db', '#dcfaf4']
 
 # ---- Manju sweetness tier ramps (darkest outline -> highlight) ------------------------------------------------------
 MANJU_TIERS = {
@@ -164,19 +166,33 @@ def _draw_manju(name, large, tier_suffix):
     mouth_c = _rgba(INK[1])
 
     if large:
-        # Plump child-sized bun (~14x12 px: x=1..14, y=1..12)
-        i.disc((7.5, 6.8), 6.8, ramp, ry=5.6, glint=spec['glint'])
-        i.finish()
+        # Plump, gravity-settled mochi-Yukkuri bun (x=1..14, y=1..12): narrower domed crown (y=1..5)
+        # swelling into wide plush cheeks (y=7..11) settling broadly onto the folded paper base.
+        LARGE_BUN = [
+            "................",
+            ".....oooooo.....",
+            "....oHHLLmmo....",
+            "...oHHLLLmmmo...",
+            "..oHHLLmmmmddo..",
+            "..oHLLmmmmmmdo..",
+            ".ooLmmmmmmmmdoo.",
+            ".oLLmmmmmmmmddo.",
+            ".oLLmmmmmmmdddo.",
+            ".ommmmmmmmddddo.",
+            ".ommmmddddddddo.",
+            ".ooddddddddddoo.",
+            "...oooooooooo...",
+        ]
+        i.rows(legend(o=(ramp, 0), d=(ramp, 1), m=(ramp, 2), L=(ramp, 3), H=(ramp, 4 if spec['glint'] else 3)), LARGE_BUN)
         if spec['cream_highlight']:
-            for xy in ((4, 3), (5, 3), (4, 4)):
-                i.px[xy] = _rgba(ramp[4])
+            i.px[(6, 3)] = _rgba(ramp[4])
             if spec['extra_glaze']:
-                for xy in ((6, 3), (3, 4)):
+                for xy in ((7, 2), (5, 4)):
                     i.px[xy] = _rgba(ramp[4])
         # Plain neutral closed-eye stasis expression (-  - / —): zero U-smile curve, zero blush, zero sparkles
-        for xy in ((4, 6), (5, 6), (10, 6), (11, 6)):
+        for xy in ((4, 7), (5, 7), (10, 7), (11, 7)):
             i.px[xy] = eye_c
-        for xy in ((7, 8), (8, 8)):
+        for xy in ((7, 9), (8, 9)):
             i.px[xy] = mouth_c
     else:
         # Dainty baby-sized bun (~10x9 px centered slightly lower: x=3..12, y=4..12)
@@ -208,49 +224,37 @@ def _draw_manju(name, large, tier_suffix):
     return _paint_icon_rgba(i)
 
 
-# ---- 3. orange_juice_drip (16x16 item sprite + 3D head-mounted prop) -------------------------------------------------
+# ---- 3. orange_juice_drip (16x16 item sprite + stand-free 3D needle-port fluid bag prop) ---------------------------
 DRIP_SPRITE = [
-    "......oooo......",
-    ".....oHbbco.....",
-    ".....o.MM.o.....",
-    "....ogggggo.....",
-    "...ogWJJJJJo....",
-    "...ogWJJJJjo....",
-    "...ogpJJJjjo....",
-    "...ogJJjjjDo....",
-    "....ogjKKDo.....",
-    ".....oKcKo......",
-    "......oao.......",
-    ".....oao........",
-    "....oa.o........",
-    "....oao.ii......",
-    ".....oaiIci.....",
-    ".......is.......",
+    "................",
+    ".....oooooo.....",
+    "....ogWbbWgo....",
+    "....ogWWgggo....",
+    "....oWpJJJjo....",
+    "....oWJJKKjo....",
+    "....oWJJJJjo....",
+    "....ogJJKKDo....",
+    "....ogJJjjDo....",
+    "....ogjjKKDo....",
+    "....oojDDDoo....",
+    ".....rRRRRr.....",
+    "......kMck......",
+    "......iIni......",
+    ".......Ii.......",
+    ".......i........",
 ]
 
 
 def _draw_orange_juice_drip_sprite():
     i = Icon('orange_juice_drip')
     i.rows(legend(
-        o=(IRON, 0), b=(IRON, 2), H=(IRON, 4), c=(IRON, 3), M=(BRASS, 2),
-        g=(GLASS, 2), W=(GLASS, 3),
+        o=(GLASS, 0), b=(GLASS, 1), g=(GLASS, 2), W=(GLASS, 3),
         p=(JUICE, 4), J=(JUICE, 2), j=(JUICE, 1), D=(JUICE, 0),
         K=(CORK, 0),
-        a=(JUICE, 2),
-        i=(IRON, 0), I=(IRON, 4), s=(IRON, 1),
+        r=(DRUM, 0), R=(DRUM, 2),
+        k=(BRASS, 0), c=(BRASS, 2), M=(BRASS, 3),
+        i=(IRON, 0), s=(IRON, 1), n=(IRON, 2), I=(IRON, 4),
     ), DRIP_SPRITE)
-    # Give glass bottle its own darkest glass outline where it meets transparency (never black)
-    glass_o = _rgba(GLASS[0])
-    for y in range(3, 10):
-        for x in range(2, 13):
-            if (x, y) in i.px and DRIP_SPRITE[y][x] == 'o':
-                i.px[(x, y)] = glass_o
-    # Amber tube darkest outline
-    tube_o = _rgba(JUICE[0])
-    for y in range(10, 15):
-        for x in range(3, 9):
-            if (x, y) in i.px and DRIP_SPRITE[y][x] == 'o':
-                i.px[(x, y)] = tube_o
     return _paint_icon_rgba(i)
 
 
@@ -274,10 +278,13 @@ PROP_SWATCHES = {
     'cork_light':  (0, 2, CORK[2], 255),
     'cork_mid':    (1, 2, CORK[1], 255),
     'cork_dark':   (2, 2, CORK[0], 255),
+    'rubber_light': (3, 2, DRUM[3], 255),
+    'rubber_mid':   (4, 2, DRUM[2], 255),
+    'rubber_dark':  (5, 2, DRUM[0], 255),
 
-    'tube_light':  (0, 3, JUICE[3], 230),
-    'tube_mid':    (1, 3, JUICE[2], 230),
-    'tube_dark':   (2, 3, JUICE[1], 230),
+    'vinyl_light': (0, 3, GLASS[3], 255),
+    'vinyl_mid':   (1, 3, GLASS[2], 255),
+    'vinyl_edge':  (2, 3, GLASS[1], 255),
 
     'glass_glint': (0, 4, GLASS[3], 125),
     'glass_body':  (1, 4, GLASS[2], 105),
@@ -332,65 +339,63 @@ def _shade_faces(top, light, dark, bottom):
 
 
 def _build_orange_juice_drip_mesh():
-    """Baked prop mesh matching pin_tool.json format.
+    """Stand-free needle-port orange-juice fluid bag anchored directly into the head.
 
-    Origin (0, 0, 0) = scalp insertion tip of needle.
-    Every sub-part is stepped/inset by >= 0.10 px so ZERO coplanar faces exist.
+    Origin (0, 0, 0) = insertion needle tip anchored directly into the head.
+    Every sub-part is stepped/inset by >= 0.07 px so ZERO coplanar faces exist.
     """
     opaque_rows = []
     glass_rows = []
 
-    # 1. Steel needle & hub (y = 0 .. 1.55, centered at x=0, z=0)
-    _emit_box(opaque_rows, (-0.14, 0.0, -0.14), (0.14, 0.95, 0.14),
+    # 1. Short gleaming steel insertion needle (y = 0.0 .. 1.10, centered at x=0, z=0)
+    _emit_box(opaque_rows, (-0.14, 0.0, -0.14), (0.14, 1.10, 0.14),
               _shade_faces('iron_glint', 'iron_glint', 'iron_light', 'iron_mid'))
-    _emit_box(opaque_rows, (-0.42, 0.80, -0.42), (0.42, 1.55, 0.42),
-              _shade_faces('iron_light', 'iron_light', 'iron_mid', 'iron_dark'))
-    _emit_box(opaque_rows, (-0.30, 1.44, -0.30), (0.30, 1.80, 0.30),
-              _shade_faces('brass_mid', 'brass_mid', 'brass_dark', 'brass_dark'))
 
-    # 2. Wrought-iron IV hook pole rising (+x offset), bracket, cross-arm at y~10.5, hanger
-    _emit_box(opaque_rows, (0.25, 1.00, -0.16), (2.00, 1.38, 0.16),
-              _shade_faces('iron_mid', 'iron_mid', 'iron_dark', 'iron_dark'))
-    _emit_box(opaque_rows, (1.80, 1.20, -0.28), (2.36, 10.65, 0.28),
-              _shade_faces('iron_mid', 'iron_mid', 'iron_dark', 'iron_dark'))
-    _emit_box(opaque_rows, (-0.45, 10.30, -0.18), (2.55, 10.82, 0.18),
-              _shade_faces('iron_light', 'iron_mid', 'iron_dark', 'iron_dark'))
-    # Hanger stem & bottle harness cap at top of inverted bottle
-    _emit_box(opaque_rows, (-0.14, 9.75, -0.10), (0.14, 10.48, 0.10),
-              _shade_faces('iron_mid', 'iron_mid', 'iron_dark', 'iron_dark'))
-    _emit_box(opaque_rows, (-0.78, 9.65, -0.78), (0.78, 9.96, 0.78),
+    # 2. Brass luer-lock needle port & rubber grommet collar (y = 0.95 .. 2.00)
+    _emit_box(opaque_rows, (-0.32, 0.95, -0.32), (0.32, 1.48, 0.32),
               _shade_faces('brass_mid', 'brass_mid', 'brass_dark', 'brass_dark'))
-    _emit_box(opaque_rows, (-1.42, 8.92, -1.42), (1.42, 9.22, 1.42),
-              _shade_faces('iron_mid', 'iron_mid', 'iron_dark', 'iron_dark'))
+    _emit_box(opaque_rows, (-0.54, 1.36, -0.54), (0.54, 2.00, 0.54),
+              _shade_faces('rubber_light', 'rubber_light', 'rubber_mid', 'rubber_dark'))
 
-    # 3. Vivid amber JUICE fill & cork inside the inverted bottle (y = 5.65 .. 9.45)
-    _emit_box(opaque_rows, (-1.10, 7.35, -1.10), (1.10, 9.46, 1.10),
-              _shade_faces('juice_bright', 'juice_bright', 'juice_mid', 'juice_dark'))
-    _emit_box(opaque_rows, (-0.80, 6.85, -0.80), (0.80, 7.50, 0.80),
-              _shade_faces('juice_bright', 'juice_mid', 'juice_dark', 'juice_deep'))
-    _emit_box(opaque_rows, (-0.40, 6.32, -0.40), (0.40, 6.98, 0.40),
+    # 3. Vivid amber-orange JUICE core inside the plump pouch (y = 2.15 .. 6.95)
+    _emit_box(opaque_rows, (-0.68, 2.15, -0.50), (0.68, 2.85, 0.50),
               _shade_faces('juice_mid', 'juice_mid', 'juice_dark', 'juice_deep'))
-    _emit_box(opaque_rows, (-0.48, 5.64, -0.48), (0.48, 6.46, 0.48),
-              _shade_faces('cork_light', 'cork_light', 'cork_mid', 'cork_dark'))
+    _emit_box(opaque_rows, (-1.08, 2.68, -0.78), (1.08, 3.78, 0.78),
+              _shade_faces('juice_bright', 'juice_bright', 'juice_mid', 'juice_dark'))
+    _emit_box(opaque_rows, (-1.26, 3.58, -0.92), (1.26, 6.24, 0.92),
+              _shade_faces('juice_bright', 'juice_bright', 'juice_mid', 'juice_dark'))
+    _emit_box(opaque_rows, (-1.02, 6.12, -0.72), (1.02, 6.95, 0.72),
+              _shade_faces('juice_bright', 'juice_bright', 'juice_mid', 'juice_dark'))
 
-    # 4. Thin amber drip chamber & gently curved drip tube down to needle hub (y = 1.65 .. 5.78)
-    _emit_box(opaque_rows, (-0.25, 4.76, -0.25), (0.25, 5.78, 0.25),
-              _shade_faces('tube_light', 'tube_light', 'tube_mid', 'tube_dark'))
-    _emit_box(opaque_rows, (-0.20, 3.60, -0.10), (0.06, 4.90, 0.16),
-              _shade_faces('tube_light', 'tube_light', 'tube_mid', 'tube_dark'))
-    _emit_box(opaque_rows, (-0.34, 2.55, -0.04), (-0.08, 3.74, 0.22),
-              _shade_faces('tube_light', 'tube_mid', 'tube_dark', 'tube_dark'))
-    _emit_box(opaque_rows, (-0.20, 1.65, -0.14), (0.06, 2.69, 0.12),
-              _shade_faces('tube_light', 'tube_mid', 'tube_dark', 'tube_dark'))
+    # 4. Graduated level tick stripes on front & back bag walls (between juice ±0.98 and vinyl ±1.20)
+    for z_lo, z_hi in ((1.06, 1.12), (-1.12, -1.06)):
+        _emit_box(opaque_rows, (0.25, 4.15, z_lo), (1.18, 4.28, z_hi),
+                  _shade_faces('iron_dark', 'iron_dark', 'iron_dark', 'iron_dark'))
+        _emit_box(opaque_rows, (0.05, 5.05, z_lo), (1.18, 5.18, z_hi),
+                  _shade_faces('cork_mid', 'cork_mid', 'cork_mid', 'cork_mid'))
+        _emit_box(opaque_rows, (0.25, 5.95, z_lo), (1.18, 6.08, z_hi),
+                  _shade_faces('iron_dark', 'iron_dark', 'iron_dark', 'iron_dark'))
 
-    # 5. Translucent outer inverted glass bottle (y = 5.90 .. 9.80)
-    _emit_box(glass_rows, (-1.28, 7.15, -1.28), (1.28, 9.80, 1.28),
+    # 5. Crimped top plastic hang-seal tab with open eyelet (y = 7.72 .. 8.80)
+    _emit_box(opaque_rows, (-1.08, 7.72, -0.34), (1.08, 8.15, 0.34),
+              _shade_faces('vinyl_light', 'vinyl_light', 'vinyl_mid', 'vinyl_edge'))
+    _emit_box(opaque_rows, (-0.96, 8.05, -0.24), (-0.28, 8.62, 0.24),
+              _shade_faces('vinyl_light', 'vinyl_light', 'vinyl_mid', 'vinyl_edge'))
+    _emit_box(opaque_rows, (0.28, 8.05, -0.24), (0.96, 8.62, 0.24),
+              _shade_faces('vinyl_mid', 'vinyl_mid', 'vinyl_edge', 'vinyl_edge'))
+    _emit_box(opaque_rows, (-0.82, 8.48, -0.20), (0.82, 8.80, 0.20),
+              _shade_faces('vinyl_light', 'vinyl_light', 'vinyl_mid', 'vinyl_edge'))
+
+    # 6. Translucent pale vinyl outer fluid pouch casing (y = 1.90 .. 7.82, ~3.2 x 7.8 x 2.4 px)
+    _emit_box(glass_rows, (-0.90, 1.90, -0.72), (0.90, 2.75, 0.72),
+              _shade_faces('glass_body', 'glass_glint', 'glass_body', 'glass_edge'))
+    _emit_box(glass_rows, (-1.35, 2.60, -1.02), (1.35, 3.65, 1.02),
               _shade_faces('glass_glint', 'glass_glint', 'glass_body', 'glass_edge'))
-    _emit_box(glass_rows, (-0.96, 6.65, -0.96), (0.96, 7.28, 0.96),
-              _shade_faces('glass_glint', 'glass_body', 'glass_edge', 'glass_edge'))
-    _emit_box(glass_rows, (-0.64, 6.12, -0.64), (0.64, 6.78, 0.64),
-              _shade_faces('glass_body', 'glass_body', 'glass_edge', 'glass_edge'))
-    _emit_box(glass_rows, (-0.76, 5.90, -0.76), (0.76, 6.24, 0.76),
+    _emit_box(glass_rows, (-1.60, 3.50, -1.20), (1.60, 6.45, 1.20),
+              _shade_faces('glass_glint', 'glass_glint', 'glass_body', 'glass_edge'))
+    _emit_box(glass_rows, (-1.32, 6.30, -0.96), (1.32, 7.35, 0.96),
+              _shade_faces('glass_glint', 'glass_glint', 'glass_body', 'glass_edge'))
+    _emit_box(glass_rows, (-0.95, 7.20, -0.66), (0.95, 7.82, 0.66),
               _shade_faces('glass_glint', 'glass_body', 'glass_edge', 'glass_edge'))
 
     all_rows = opaque_rows + glass_rows
@@ -403,7 +408,7 @@ def _build_orange_juice_drip_mesh():
         'vertices': vertices,
         'parts': [
             {'name': 'drip_assembly', 'start': 0, 'count': len(opaque_rows), 'texture': tex_ref},
-            {'name': 'glass_bottle', 'start': len(opaque_rows), 'count': len(glass_rows), 'texture': tex_ref, 'translucent': True},
+            {'name': 'vinyl_pouch', 'start': len(opaque_rows), 'count': len(glass_rows), 'texture': tex_ref, 'translucent': True},
         ],
         'bounds': bounds,
     }
@@ -447,25 +452,23 @@ def _draw_anti_non_yukkuri_medicine():
     return _paint_icon_rgba(i)
 
 
-# ---- 5. sweet_lure_box (Mechanical Spring-Snare Hoist Trap: 16x16 item sprite + 8 block states) ----------------------
-HEMP = ['#4f3319', '#7d562d', '#a87b44', '#cfa467', '#e8c488']           # braided hemp snare & hoist rope
-
+# ---- 5. sweet_lure_box (4-Stage Sedative Sweet Lure Box: 16x16 item sprite + 4 block states) ------------------------
 LURE_ITEM = [
     "................",
-    "....ggggggii....",
-    "...gwwddwwISi...",
-    "..gwddg.hRRKck..",
-    ".gwddg.hR..r.Kk.",
-    ".iii...hR..rKk..",
-    ".iIi...hRRrk....",
-    ".isi............",
-    ".isi...WPPJJ....",
-    ".iSi..WWMqYYp...",
-    ".iSioWWWWWWpppo.",
-    ".iSioBbbbbbbbBo.",
-    ".iSiobmmmmmmmbo.",
-    ".iii.oBbbbbbBo..",
-    "......ooooooo...",
+    "................",
+    ".........kkkk...",
+    "........kKMKck..",
+    "........kckkMck.",
+    ".........k.gWWg.",
+    ".....PJJTW.gVVg.",
+    "....WPJMY..gKtg.",
+    "...WWPqWWq.gVtg.",
+    "...WWppppq.iIIi.",
+    "..oBbbbbbbbiSSi.",
+    "..obmmmmmmbiSSi.",
+    "..oBbbbbbbboiii.",
+    "...oooooooo.....",
+    "................",
     "................",
 ]
 
@@ -474,26 +477,33 @@ def _draw_sweet_lure_box_sprite():
     i = Icon('sweet_lure_box')
     i.rows(legend(
         o=(WOOD, 0), B=(WOOD, 1), b=(WOOD, 2), m=(WOOD, 3),
-        g=(WOOD, 0), d=(WOOD, 2), w=(WOOD, 3),
-        i=(IRON, 0), S=(IRON, 1), s=(IRON, 2), I=(IRON, 3), H=(IRON, 4),
-        k=(BRASS, 0), c=(BRASS, 2), K=(BRASS, 3),
-        h=(HEMP, 0), r=(HEMP, 2), R=(HEMP, 3),
-        W=(PAPER, 4), q=(PAPER, 3), p=(PAPER, 2),
-        P=(PINK, 3), J=(JUICE, 3), M=(TEAL, 3), Y=(GOLD, 2),
+        i=(IRON, 0), S=(IRON, 1), I=(IRON, 3),
+        k=(BRASS, 0), c=(BRASS, 2), K=(BRASS, 3), M=(BRASS, 3),
+        g=(GLASS, 0), W=(GLASS, 3),
+        V=(SEDATIVE, 3), t=(SEDATIVE, 1), T=(SEDATIVE, 2),
+        q=(PAPER, 3), p=(PAPER, 2),
+        P=(PINK, 3), J=(JUICE, 3), Y=(GOLD, 2),
     ), LURE_ITEM)
-    # Outline the sugar mound & candies in PAPER[0] where adjacent to transparent sky
+    # Give white sugar pixels PAPER[4] while keeping glass neck W as GLASS[3]
+    for y in range(6, 10):
+        for x in range(3, 10):
+            if LURE_ITEM[y][x] == 'W':
+                i.px[(x, y)] = _rgba(PAPER[4])
+    # Outline the sugar mound, sweets, and sedative droplet in PAPER[0] where adjacent to transparent sky
     sugar_o = _rgba(PAPER[0])
     to_outline = set()
-    for y in range(7, 11):
-        for x in range(4, 15):
+    for y in range(5, 10):
+        for x in range(2, 11):
             if (x, y) not in i.px and any(
-                (x + dx, y + dy) in i.px and 8 <= (y + dy) <= 10 and (x + dx) >= 5
-                and LURE_ITEM[y + dy][x + dx] in ('W', 'q', 'p', 'P', 'J', 'M', 'Y')
+                (x + dx, y + dy) in i.px and 6 <= (y + dy) <= 9 and 3 <= (x + dx) <= 9
+                and LURE_ITEM[y + dy][x + dx] in ('W', 'q', 'p', 'P', 'J', 'M', 'Y', 'T')
                 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
             ):
                 to_outline.add((x, y))
     for xy in to_outline:
         i.px[xy] = sugar_o
+    # Keep graduation tick K on the vial in SEDATIVE[0]
+    i.px[(12, 7)] = _rgba(SEDATIVE[0])
     return _paint_icon_rgba(i)
 
 
@@ -557,14 +567,14 @@ def _block_sweets_tex():
     return img
 
 
-def _block_snare_tex():
-    """Four 8x8 trap hardware swatches: NW wrought iron, NE brass trip-latch, SW vertical braided hemp, SE coiled hemp."""
-    img = Image.new('RGBA', (16, 16))
+def _block_vial_tex():
+    """Four 8x8 swatches: NW wrought-iron clamp, NE brass cap/spout, SW turquoise sedative liquid, SE cutout glass rim & dial ticks."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     for y in range(16):
         for x in range(16):
             qx, lx = divmod(x, 8)
             qy, ly = divmod(y, 8)
-            if (qx, qy) == (0, 0):  # Wrought iron
+            if (qx, qy) == (0, 0):  # Wrought-iron side clamp bracket
                 if lx in (0, 7) or ly in (0, 7):
                     c = IRON[0]
                 elif lx <= 2 and ly <= 2:
@@ -575,7 +585,8 @@ def _block_snare_tex():
                     c = IRON[2]
                 else:
                     c = IRON[1]
-            elif (qx, qy) == (1, 0):  # Brass trip-latch
+                img.putpixel((x, y), _rgba(c))
+            elif (qx, qy) == (1, 0):  # Brass drip spout & cap
                 if lx in (0, 7) or ly in (0, 7):
                     c = BRASS[0]
                 elif lx <= 2 and ly <= 2:
@@ -584,19 +595,29 @@ def _block_snare_tex():
                     c = BRASS[3] if _noise('lure_brass', x, y) > 0.4 else BRASS[2]
                 else:
                     c = BRASS[2] if _noise('lure_brass', x, y) > 0.5 else BRASS[1]
-            elif (qx, qy) == (0, 1):  # Vertical braided hemp rope
+                img.putpixel((x, y), _rgba(c))
+            elif (qx, qy) == (0, 1):  # Pale-teal turquoise ramune-sedative liquid (#4f9c92..#ade5db)
                 if lx in (0, 7) or ly in (0, 7):
-                    c = HEMP[0]
+                    c = RAMUNE[0]
+                elif lx <= 2 and ly <= 2:
+                    c = RAMUNE[3]
+                elif (lx, ly) in ((2, 4), (4, 2), (5, 5)):
+                    c = RAMUNE[3]
+                elif _noise('lure_sedative', x, y) > 0.48:
+                    c = RAMUNE[2]
                 else:
-                    twist = (lx + ly) % 3
-                    c = HEMP[3] if twist == 0 else (HEMP[2] if twist == 1 else HEMP[1])
-            else:  # Coiled / horizontal braided hemp rope
+                    c = RAMUNE[1]
+                img.putpixel((x, y), _rgba(c))
+            else:  # Cutout glass rim + specular glints + dial tick marks (transparent window center)
                 if lx in (0, 7) or ly in (0, 7):
-                    c = HEMP[0]
-                else:
-                    twist = (lx + 2 * ly) % 3
-                    c = HEMP[4] if (twist == 0 and ly <= 2) else (HEMP[3] if twist == 0 else (HEMP[2] if twist == 1 else HEMP[1]))
-            img.putpixel((x, y), _rgba(c))
+                    c = GLASS[2] if (lx <= 1 and ly <= 1) else GLASS[0]
+                    img.putpixel((x, y), _rgba(c))
+                elif (lx, ly) in ((5, 2), (6, 2), (4, 4), (5, 4), (6, 4), (5, 6), (6, 6)):
+                    img.putpixel((x, y), _rgba(IRON[0]))
+                elif (lx, ly) in ((2, 2), (2, 3), (3, 2)):
+                    img.putpixel((x, y), _rgba(GLASS[3]))
+                elif (lx, ly) in ((1, 1), (5, 5)):
+                    img.putpixel((x, y), _rgba(GLASS[2]))
     return img
 
 
@@ -620,27 +641,13 @@ def _ground_faces(tex_key, uv):
     return {d: _bf(tex_key, uv) for d in ('up', 'north', 'south', 'east', 'west')}
 
 
-def _snare_uv(quad):
+def _vial_uv(quad):
     u0, v0 = quad[0] * 8 + 1, quad[1] * 8 + 1
     return (u0, v0, u0 + 6, v0 + 6)
 
 
-def _wood_box(lo, hi):
-    dx = min(14.0, max(1.0, hi[0] - lo[0]))
-    dy = min(14.0, max(1.0, hi[1] - lo[1]))
-    dz = min(14.0, max(1.0, hi[2] - lo[2]))
-    return _bbox(lo, hi, {
-        'up': _bf('wood', (1, 1, 1 + dx, 1 + dz)),
-        'down': _bf('wood', (1, 1, 1 + dx, 1 + dz)),
-        'north': _bf('wood', (1, 1, 1 + dx, 1 + dy)),
-        'south': _bf('wood', (1, 1, 1 + dx, 1 + dy)),
-        'east': _bf('wood', (1, 1, 1 + dz, 1 + dy)),
-        'west': _bf('wood', (1, 1, 1 + dz, 1 + dy)),
-    })
-
-
-def _snare_box(lo, hi, quad, grounded=False):
-    faces = _ground_faces('snare', _snare_uv(quad)) if grounded else _all_faces('snare', _snare_uv(quad))
+def _vial_box(lo, hi, quad, grounded=False):
+    faces = _ground_faces('vial', _vial_uv(quad)) if grounded else _all_faces('vial', _vial_uv(quad))
     return _bbox(lo, hi, faces)
 
 
@@ -704,100 +711,49 @@ def _sweet_box(lo, hi, quad):
     return _bbox(lo, hi, _all_faces('sweets', (u0, v0, u1, v1)))
 
 
-def _trap_frame_elements():
-    """Shared heavy iron anchor stake (west) & trigger post (east), strictly inside x/z in [1.5, 14.5]."""
-    IRON_Q, BRASS_Q = (0, 0), (1, 0)
-    return [
-        # Heavy wrought-iron anchor stake + base flange + tray bracket (west flank)
-        _snare_box((1.54, 0.0, 6.80), (2.94, 1.05, 9.20), IRON_Q, grounded=True),
-        _snare_box((1.64, 0.0, 7.12), (2.86, 5.45, 8.88), IRON_Q, grounded=True),
-        _snare_box((2.72, 2.75, 7.36), (3.48, 3.60, 8.64), IRON_Q),
-        # Bow socket brass collar atop west stake
-        _snare_box((1.76, 5.15, 7.34), (2.80, 5.85, 8.66), BRASS_Q),
-        # East iron trigger post + base flange + tray bracket + brass latch housing
-        _snare_box((13.06, 0.0, 7.06), (14.36, 0.90, 8.94), IRON_Q, grounded=True),
-        _snare_box((13.16, 0.0, 7.32), (14.24, 4.30, 8.68), IRON_Q, grounded=True),
-        _snare_box((12.52, 2.75, 7.50), (13.30, 3.55, 8.50), IRON_Q),
-        _snare_box((13.02, 4.10, 7.40), (14.28, 4.95, 8.60), BRASS_Q),
+def _lure_vial_elements(bites):
+    """West-flank iron clamp holder (x=1.52..3.16), glass vial (y=2.0..9.2), brass spout, & turquoise sedative level."""
+    IRON_Q, BRASS_Q, LIQUID_Q = (0, 0), (1, 0), (0, 1)
+    liquid_top = {0: 8.40, 1: 6.60, 2: 4.80, 3: 3.20}[bites]
+
+    elements = [
+        # Clamped wrought-iron bottle holder on west flank (x=1.52..3.16, z=6.24..9.76)
+        _vial_box((1.52, 0.0, 6.24), (2.94, 0.90, 9.76), IRON_Q, grounded=True),
+        _vial_box((1.58, 0.80, 7.22), (2.98, 2.10, 8.78), IRON_Q),
+        _vial_box((2.76, 2.50, 7.45), (3.16, 3.35, 8.55), IRON_Q),
+        _vial_box((1.56, 2.04, 7.65), (1.72, 5.40, 8.35), IRON_Q),
+        # Upper wrought-iron clamp collar gripping mid-vial (y=5.25..5.95)
+        _vial_box((1.51, 5.25, 7.25), (1.76, 5.95, 8.75), IRON_Q),
+        _vial_box((1.58, 5.30, 7.18), (3.02, 5.90, 7.45), IRON_Q),
+        _vial_box((1.58, 5.30, 8.55), (3.02, 5.90, 8.82), IRON_Q),
+
+        # Translucent cutout glass vial body with rim & dial tick marks (y=2.00..8.60)
+        _bbox((1.67, 2.00, 7.37), (2.93, 8.60, 8.63), {
+            'up': _bf('vial', (8, 8, 16, 9)),
+            'north': _bf('vial', (8, 8, 16, 16)),
+            'south': _bf('vial', (8, 8, 16, 16)),
+            'east': _bf('vial', (8, 8, 16, 16)),
+            'west': _bf('vial', (8, 8, 16, 16)),
+        }),
+        # Glass neck collar rim (y=8.52..8.95) & brass screw cap (y=8.78..9.25)
+        _bbox((1.82, 8.52, 7.54), (2.78, 8.95, 8.46), _all_faces('vial', (8, 8, 16, 9))),
+        _vial_box((1.75, 8.78, 7.45), (2.85, 9.25, 8.55), BRASS_Q),
+
+        # Turquoise ramune-sedative liquid column inside glass vial (drops with bites=0..3)
+        _vial_box((1.80, 2.60, 7.50), (2.80, liquid_top, 8.50), LIQUID_Q),
+
+        # Arching brass drip spout reaching over the dish rim onto the sweets (y=8.2..9.4 -> 6.8)
+        _vial_box((2.12, 8.85, 7.82), (2.52, 9.40, 8.18), BRASS_Q),
+        _vial_box((2.42, 9.02, 7.76), (4.95, 9.34, 8.24), BRASS_Q),
+        _vial_box((4.80, 8.25, 7.82), (5.75, 9.14, 8.18), BRASS_Q),
+        _vial_box((5.52, 6.80, 7.76), (5.96, 8.36, 8.24), BRASS_Q),
     ]
+    if bites < 3:
+        elements.append(_vial_box((5.62, 6.42, 7.88), (5.86, 6.72, 8.12), LIQUID_Q))
+    return elements
 
 
-def _trap_armed_elements():
-    """Tensioned arched spring-bow arm (y=0..11), brass hair-trigger catch, & open coiled hemp snare loop."""
-    IRON_Q, BRASS_Q, ROPE_V, ROPE_H = (0, 0), (1, 0), (0, 1), (1, 1)
-    return [
-        # Tensioned arched bent-wood spring-bow arm curving over the dish (peak y=10.90)
-        _wood_box((1.90, 5.60, 7.50), (2.72, 7.75, 8.50)),
-        _wood_box((2.35, 7.35, 7.56), (3.75, 9.25, 8.44)),
-        _wood_box((3.35, 8.80, 7.50), (5.30, 10.30, 8.50)),
-        _wood_box((4.90, 9.85, 7.56), (7.30, 10.90, 8.44)),
-        _wood_box((6.85, 9.55, 7.50), (8.65, 10.55, 8.50)),
-        # Wrought-iron bow tip ferrule
-        _snare_box((8.15, 9.40, 7.42), (8.95, 10.40, 8.58), IRON_Q),
-        # Brass hair-trigger catch lever & trip-pin extending over east rim
-        _snare_box((11.15, 4.68, 7.72), (13.18, 5.14, 8.28), BRASS_Q),
-        _snare_box((11.46, 3.95, 7.82), (11.86, 4.82, 8.18), BRASS_Q),
-        # Taut hemp tension line from bow tip down to east brass trigger catch (sleek stepped cord)
-        _snare_box((8.56, 8.65, 7.80), (9.00, 9.64, 8.20), ROPE_V),
-        _snare_box((8.82, 7.85, 7.76), (9.52, 8.75, 8.24), ROPE_V),
-        _snare_box((9.34, 7.05, 7.80), (10.14, 7.95, 8.20), ROPE_V),
-        _snare_box((9.96, 6.15, 7.76), (10.86, 7.15, 8.24), ROPE_V),
-        _snare_box((10.68, 5.04, 7.80), (11.78, 6.25, 8.20), ROPE_V),
-        # Open coiled hemp snare loop resting cleanly around the tray rim (y=4.06..4.62)
-        _snare_box((4.00, 4.06, 3.55), (12.00, 4.50, 4.15), ROPE_H),
-        _snare_box((4.00, 4.06, 11.85), (12.00, 4.50, 12.45), ROPE_H),
-        _snare_box((3.55, 4.14, 3.80), (4.18, 4.58, 12.20), ROPE_H),
-        _snare_box((11.82, 4.14, 3.80), (12.45, 4.58, 12.20), ROPE_H),
-        # Extra coiled loop wrap + east snare knot linked to trigger
-        _snare_box((4.35, 4.22, 3.85), (8.20, 4.60, 4.35), ROPE_H),
-        _snare_box((11.60, 4.22, 7.35), (12.55, 4.62, 8.65), ROPE_H),
-    ]
-
-
-def _trap_sprung_elements():
-    """Snapped-upright spring-arm (y=0..22), taut vertical hoist rope, & cinched hemp sling cradle at y=12..18."""
-    IRON_Q, BRASS_Q, ROPE_V, ROPE_H = (0, 0), (1, 0), (0, 1), (1, 1)
-    return [
-        # Tripped brass hair-trigger lever hanging open on east post
-        _snare_box((12.60, 3.60, 7.72), (13.25, 4.40, 8.28), BRASS_Q),
-        # Upright snapped spring-pole rising straight to y=22 + top overhang to center above tray
-        _wood_box((1.88, 5.55, 7.50), (2.76, 14.50, 8.50)),
-        _wood_box((1.94, 14.20, 7.56), (2.82, 21.40, 8.44)),
-        _snare_box((1.80, 20.65, 7.42), (2.96, 21.65, 8.58), IRON_Q),
-        _wood_box((2.55, 21.15, 7.62), (5.90, 21.85, 8.38)),
-        _wood_box((5.50, 21.28, 7.56), (8.45, 22.00, 8.44)),
-        _snare_box((7.55, 20.65, 7.46), (8.55, 21.45, 8.54), IRON_Q),
-        # Taut vertical hoist rope dropping straight from top eye to sling swivel
-        _snare_box((7.74, 17.85, 7.74), (8.26, 20.80, 8.26), ROPE_V),
-        # Cinched hemp sling cradle suspended high at y=12..18 above the tray
-        _snare_box((7.55, 17.45, 7.55), (8.45, 18.00, 8.45), BRASS_Q),  # swivel ring (top y=18)
-        _snare_box((7.35, 16.85, 7.35), (8.65, 17.55, 8.65), ROPE_H),   # cinch knot
-        # Upper flared suspension straps (slim two-step diagonal hemp cords)
-        _snare_box((7.68, 16.05, 6.70), (8.32, 16.95, 7.55), ROPE_V),
-        _snare_box((7.62, 15.15, 5.85), (8.38, 16.15, 6.85), ROPE_V),
-        _snare_box((7.68, 16.05, 8.45), (8.32, 16.95, 9.30), ROPE_V),
-        _snare_box((7.62, 15.15, 9.15), (8.38, 16.15, 10.15), ROPE_V),
-        _snare_box((6.70, 16.12, 7.68), (7.55, 17.02, 8.32), ROPE_V),
-        _snare_box((5.85, 15.22, 7.62), (6.85, 16.22, 8.38), ROPE_V),
-        _snare_box((8.45, 16.12, 7.68), (9.30, 17.02, 8.32), ROPE_V),
-        _snare_box((9.15, 15.22, 7.62), (10.15, 16.22, 8.38), ROPE_V),
-        # Vertical cradle side straps
-        _snare_box((7.50, 12.45, 5.55), (8.50, 15.35, 6.35), ROPE_V),
-        _snare_box((7.50, 12.45, 9.65), (8.50, 15.35, 10.45), ROPE_V),
-        _snare_box((5.55, 12.52, 7.56), (6.35, 15.42, 8.44), ROPE_V),
-        _snare_box((9.65, 12.52, 7.56), (10.45, 15.42, 8.44), ROPE_V),
-        # Cinched horizontal belly-hoop wrapping around the outside of the side straps
-        _snare_box((5.25, 13.55, 5.25), (10.75, 14.10, 5.85), ROPE_H),
-        _snare_box((5.25, 13.55, 10.15), (10.75, 14.10, 10.75), ROPE_H),
-        _snare_box((5.32, 13.62, 5.75), (5.92, 14.17, 10.25), ROPE_H),
-        _snare_box((10.08, 13.62, 5.75), (10.68, 14.17, 10.25), ROPE_H),
-        # Cradle bottom seat cross-straps (bottom y=12)
-        _snare_box((7.42, 12.00, 5.75), (8.58, 12.55, 10.25), ROPE_H),
-        _snare_box((5.75, 12.06, 7.42), (10.25, 12.62, 8.58), ROPE_H),
-    ]
-
-
-def _sweet_lure_block_model(bites, sprung=False):
+def _sweet_lure_block_model(bites):
     elements = _bowl_elements()
     if bites == 0:
         # Brimming mound of sugar + 4 bright sweet candies on top (y=3..6.5)
@@ -834,17 +790,17 @@ def _sweet_lure_block_model(bites, sprung=False):
             _sugar_box((5.00, 1.35, 9.30), (6.30, 1.85, 10.60)),
         ]
 
-    elements += _trap_frame_elements()
-    elements += _trap_sprung_elements() if sprung else _trap_armed_elements()
+    elements += _lure_vial_elements(bites)
 
     return {
         'parent': 'minecraft:block/block',
+        'render_type': 'minecraft:cutout',
         'textures': {
             'particle': 'mcyukkuri:block/sweet_lure_box_wood',
             'wood': 'mcyukkuri:block/sweet_lure_box_wood',
             'sugar': 'mcyukkuri:block/sweet_lure_box_sugar',
             'sweets': 'mcyukkuri:block/sweet_lure_box_sweets',
-            'snare': 'mcyukkuri:block/sweet_lure_box_snare',
+            'vial': 'mcyukkuri:block/sweet_lure_box_vial',
         },
         'elements': elements,
     }
@@ -953,7 +909,7 @@ def outputs():
     add_png('textures/item/anti_non_yukkuri_medicine.png', 'anti_non_yukkuri_medicine.png', med_sprite)
     files[ASSETS / 'models/item/anti_non_yukkuri_medicine.json'] = _json_bytes(_item_generated('anti_non_yukkuri_medicine'))
 
-    # 5. sweet_lure_box (sprite + 8 trap block models + loot table)
+    # 5. sweet_lure_box (sprite + 4 block models + loot table)
     lure_sprite = _draw_sweet_lure_box_sprite()
     check_sprite_image('sweet_lure_box', lure_sprite)
     add_png('textures/item/sweet_lure_box.png', 'sweet_lure_box.png', lure_sprite)
@@ -962,21 +918,19 @@ def outputs():
     add_png('textures/block/sweet_lure_box_wood.png', 'sweet_lure_box_wood.png', _block_wood_tex())
     add_png('textures/block/sweet_lure_box_sugar.png', 'sweet_lure_box_sugar.png', _block_sugar_tex())
     add_png('textures/block/sweet_lure_box_sweets.png', 'sweet_lure_box_sweets.png', _block_sweets_tex())
-    add_png('textures/block/sweet_lure_box_snare.png', 'sweet_lure_box_snare.png', _block_snare_tex())
+    add_png('textures/block/sweet_lure_box_vial.png', 'sweet_lure_box_vial.png', _block_vial_tex())
 
     variants = {}
     for bites in range(4):
-        for sprung in (False, True):
-            bname = f'sweet_lure_box_sprung_bites{bites}' if sprung else f'sweet_lure_box_bites{bites}'
-            bmodel = _sweet_lure_block_model(bites, sprung=sprung)
-            check_block_model_mesh(bname, bmodel)
-            for idx, e in enumerate(bmodel['elements']):
-                for ax in (0, 2):
-                    if e['from'][ax] < 1.5 - 1e-4 or e['to'][ax] > 14.5 + 1e-4:
-                        raise ValueError(f'{bname} #{idx}: x/z out of [1.5, 14.5]: {e["from"]}..{e["to"]}')
-            files[ASSETS / f'models/block/{bname}.json'] = _json_bytes(bmodel)
-            sprung_str = 'true' if sprung else 'false'
-            variants[f'bites={bites},sprung={sprung_str}'] = {'model': f'mcyukkuri:block/{bname}'}
+        bname = f'sweet_lure_box_bites{bites}'
+        bmodel = _sweet_lure_block_model(bites)
+        check_block_model_mesh(bname, bmodel)
+        for idx, e in enumerate(bmodel['elements']):
+            for ax in (0, 2):
+                if e['from'][ax] < 1.5 - 1e-4 or e['to'][ax] > 14.5 + 1e-4:
+                    raise ValueError(f'{bname} #{idx}: x/z out of [1.5, 14.5]: {e["from"]}..{e["to"]}')
+        files[ASSETS / f'models/block/{bname}.json'] = _json_bytes(bmodel)
+        variants[f'bites={bites}'] = {'model': f'mcyukkuri:block/{bname}'}
 
     files[ASSETS / 'blockstates/sweet_lure_box.json'] = _json_bytes({'variants': variants})
     files[RUN / 'data/mcyukkuri/loot_table/blocks/sweet_lure_box.json'] = _json_bytes({

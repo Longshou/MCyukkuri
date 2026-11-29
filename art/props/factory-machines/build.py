@@ -135,17 +135,13 @@ def sides_uv(tex: str, uv: list[float], which: tuple[str, ...] = SIDE_FACES) -> 
 # ====================================================================================================
 
 def brood_restraint_textures() -> dict[str, Image.Image]:
-    """Oak-and-iron stand, contoured plank cradle, padded leather bolsters, and corked glass OJ IV bottle."""
+    """Oak-and-iron stand, contoured plank cradle, and padded leather bolsters."""
     W = ramp(WOOD)
     P = ramp(PLANK)
     I = ramp(IRON)
     B = ramp(BRASS)
     S = ramp(STRAP)
     L = ramp(LEATHER)
-    G = ramp(GLASS)
-    J = ramp(JUICE)
-    C = ramp(CORK)
-    rim_c = rgba(RIM)
 
     # Wood & wrought-iron atlas (16x16)
     wood_iron = new_tex(16, 16)
@@ -215,66 +211,14 @@ def brood_restraint_textures() -> dict[str, Image.Image]:
                 else:
                     lp[x, y] = L[2] if noise(x, y, 'seat') > 0.45 else L[1]
 
-    # Corked glass orange-juice drip bottle + drip tube + drop (16x16)
-    bottle = new_tex(16, 16)
-    bp = bottle.load()
-    for y in range(16):
-        for x in range(16):
-            if x < 4 and y < 4:
-                bp[x, y] = C[0] if (x in (0, 3) or y == 0) else (C[2] if x == 1 else C[1])
-            elif 4 <= x < 8 and y < 4:
-                if y == 0:
-                    bp[x, y] = rim_c
-                elif x in (4, 7):
-                    bp[x, y] = G[0]
-                elif x == 5:
-                    bp[x, y] = G[3]
-                else:
-                    bp[x, y] = G[2]
-            elif 8 <= x < 12 and y < 4:
-                bp[x, y] = G[1] if x in (8, 11) else (J[3] if x == 9 else J[2])
-            elif x >= 12 and y < 4:
-                if y == 3 and x in (13, 14):
-                    bp[x, y] = J[3]
-                elif x in (12, 15) or y == 0:
-                    bp[x, y] = B[0]
-                else:
-                    bp[x, y] = B[2] if x == 13 else B[1]
-            elif x < 6 and 4 <= y < 12:
-                if x in (0, 5) or y in (4, 11):
-                    bp[x, y] = G[0]
-                elif y == 5:
-                    bp[x, y] = G[3] if x == 1 else G[2]
-                elif y == 6:
-                    bp[x, y] = G[2] if x == 1 else J[4]
-                elif x == 1:
-                    bp[x, y] = G[3] if y in (7, 8) else J[3]
-                elif x == 4:
-                    bp[x, y] = J[1]
-                else:
-                    bp[x, y] = J[3] if (x == 2 and y in (7, 8)) else J[2]
-            elif 6 <= x < 12 and 4 <= y < 10:
-                border = x in (6, 11) or y in (4, 9)
-                bp[x, y] = G[0] if border else (J[3] if x == 8 else J[2])
-            elif x >= 12 and 4 <= y < 8:
-                if x in (12, 15) or y in (4, 7):
-                    bp[x, y] = J[0]
-                elif x == 13 and y == 5:
-                    bp[x, y] = J[4]
-                else:
-                    bp[x, y] = J[2]
-            else:
-                bp[x, y] = J[1]
-
     return {
         'brood_restraint_wood_iron': wood_iron,
         'brood_restraint_leather': leather,
-        'brood_restraint_bottle': bottle,
     }
 
 
 def brood_restraint_model(occupied: bool) -> dict:
-    """Wide-cradle 1-block brood restraint facing north (-z) with back-right IV pole & OJ drip bottle."""
+    """Wide-cradle 1-block brood restraint facing north (-z) with symmetrical full-width backrest."""
     els = []
 
     # 4 corner legs (y=0..3.0, NO down face at y=0, NO up face under platform)
@@ -349,13 +293,13 @@ def brood_restraint_model(occupied: bool) -> dict:
             {f: face('leather', [1.0, 0.0, 15.0, 7.5]) for f in ALL_FACES},
         ))
 
-    # Backrest (z=13.6..15.2, y=4.0..9.2, clear of far back-right IV pole at x=14.3..15.5)
+    # Symmetrical full-width backrest (x=1.3..14.7, z=13.6..15.2, y=4.0..9.2)
     els.append(box(
-        [1.3, 4.0, 14.0], [14.1, 9.2, 15.2],
+        [1.3, 4.0, 14.0], [14.7, 9.2, 15.2],
         {**sides_uv('wood_iron', [0.0, 6.0, 15.0, 11.5]), 'up': face('wood_iron', [0.0, 6.0, 15.0, 11.5])},
     ))
     els.append(box(
-        [1.6, 4.1, 13.6], [13.9, 8.8, 13.95],
+        [1.6, 4.1, 13.6], [14.4, 8.8, 13.95],
         {f: face('leather', [1.0, 0.0, 15.0, 7.5]) for f in ALL_FACES},
     ))
 
@@ -375,61 +319,6 @@ def brood_restraint_model(occupied: bool) -> dict:
             {f: face('leather', [12.0, 8.0, 16.0, 12.0]) for f in ALL_FACES},
         ))
 
-    # Compact wrought-iron IV pole at far back-right (x=14.3..15.5, z=14.3..15.5, y=4.0..23.5)
-    els.append(box(
-        [14.3, 4.0, 14.3], [15.5, 5.0, 15.5],
-        {**sides_uv('wood_iron', [8.0, 12.0, 16.0, 16.0]), 'up': face('wood_iron', [8.0, 12.0, 16.0, 16.0])},
-    ))
-    els.append(box(
-        [14.5, 5.05, 14.5], [15.3, 23.5, 15.3],
-        {f: face('wood_iron', [0.0, 12.0, 7.0, 16.0]) for f in ALL_FACES},
-    ))
-    # Forward-curving arm at y=22.5 + front hook tip
-    els.append(box(
-        [14.5, 22.5, 10.3], [15.3, 23.3, 14.45],
-        {f: face('wood_iron', [0.0, 12.0, 7.0, 16.0]) for f in ALL_FACES},
-    ))
-    els.append(box(
-        [14.5, 21.8, 9.6], [15.3, 22.9, 10.25],
-        {f: face('wood_iron', [0.0, 12.0, 7.0, 16.0]) for f in ALL_FACES},
-    ))
-
-    # Hanging corked glass orange-juice drip bottle (y=17.0..22.0) & drip tube clearing adult hats
-    els.append(box(
-        [14.7, 22.05, 10.7], [15.1, 22.45, 11.1],
-        {f: face('wood_iron', [8.0, 12.0, 16.0, 16.0]) for f in SIDE_FACES},
-    ))
-    els.append(box(
-        [14.3, 21.2, 10.3], [15.5, 22.0, 11.5],
-        {f: face('bottle', [0.5, 0.5, 3.5, 3.5]) for f in ALL_FACES},
-    ))
-    els.append(box(
-        [14.1, 20.4, 10.1], [15.7, 21.15, 11.7],
-        {f: face('bottle', [4.0, 0.0, 8.0, 4.0]) for f in ALL_FACES},
-    ))
-    els.append(box(
-        [13.8, 17.0, 9.8], [16.0, 20.35, 12.0],
-        {
-            **sides_uv('bottle', [0.0, 4.0, 6.0, 12.0]),
-            'up': face('bottle', [6.0, 4.0, 12.0, 10.0]),
-            'down': face('bottle', [6.0, 4.0, 12.0, 10.0]),
-        },
-    ))
-    els.append(box(
-        [14.55, 16.4, 10.55], [15.25, 16.95, 11.25],
-        {f: face('bottle', [12.0, 0.0, 16.0, 4.0]) for f in ALL_FACES},
-    ))
-    els.append(box(
-        [14.65, 12.5, 10.65], [15.15, 16.35, 11.15],
-        {**sides_uv('bottle', [8.0, 0.0, 12.0, 4.0]), 'down': face('bottle', [8.0, 0.0, 12.0, 4.0])},
-    ))
-    if occupied:
-        els.append(box(
-            [14.65, 11.7, 10.65], [15.15, 12.4, 11.15],
-            {f: face('bottle', [12.0, 4.0, 16.0, 8.0]) for f in ALL_FACES},
-            shade=False,
-        ))
-
     return {
         'parent': 'minecraft:block/block',
         'render_type': 'minecraft:cutout',
@@ -437,7 +326,6 @@ def brood_restraint_model(occupied: bool) -> dict:
             'particle': 'mcyukkuri:block/brood_restraint_wood_iron',
             'wood_iron': 'mcyukkuri:block/brood_restraint_wood_iron',
             'leather': 'mcyukkuri:block/brood_restraint_leather',
-            'bottle': 'mcyukkuri:block/brood_restraint_bottle',
         },
         'elements': els,
     }
@@ -910,50 +798,73 @@ def _mirror_element(el: dict, flip_x: bool, flip_z: bool) -> dict:
     return box([x0, y0, z0], [x1, y1, z1], faces, shade=el.get('shade', True))
 
 
+def _transpose_element(el: dict) -> dict:
+    """Reflect a quadrant element across the x=z diagonal."""
+    x0, y0, z0 = el['from']
+    x1, y1, z1 = el['to']
+    swap_xz = {'north': 'west', 'west': 'north', 'south': 'east', 'east': 'south'}
+    faces = {swap_xz.get(d, d): dict(fdata) for d, fdata in el['faces'].items()}
+    return box([z0, y0, x0], [z1, y1, x1], faces, shade=el.get('shade', True))
+
+
+def _solid_deck_grid(
+    xs: list[float],
+    zs: list[float],
+    heights: list[list[float | None]],
+    emit_outer: tuple[str, ...],
+    y0: float = 0.0,
+    omit_down_at: set[tuple[int, int]] | None = None,
+    omit_up_at: set[tuple[int, int]] | None = None,
+    tex: str = 'iron',
+) -> list[dict]:
+    """Emit non-overlapping solid deck boxes from a rectilinear height grid without interior seam faces."""
+    out: list[dict] = []
+    nx = len(xs) - 1
+    nz = len(zs) - 1
+    for iz in range(nz):
+        for ix in range(nx):
+            y1 = heights[iz][ix]
+            if y1 is None:
+                continue
+            x0, x1 = xs[ix], xs[ix + 1]
+            z0, z1 = zs[iz], zs[iz + 1]
+            faces: dict[str, dict] = {}
+            if omit_up_at is None or (ix, iz) not in omit_up_at:
+                faces['up'] = face(tex, [x0, z0, x1, z1])
+            if y0 > 0.0 and (omit_down_at is None or (ix, iz) not in omit_down_at):
+                faces['down'] = face(tex, [x0, z0, x1, z1])
+
+            if (ix == 0 and 'west' in emit_outer) or (
+                ix > 0 and (heights[iz][ix - 1] is None or y1 > heights[iz][ix - 1])
+            ):
+                faces['west'] = face(tex, [z0, 16.0 - y1, z1, 16.0 - y0])
+            if (ix == nx - 1 and 'east' in emit_outer) or (
+                ix < nx - 1 and (heights[iz][ix + 1] is None or y1 > heights[iz][ix + 1])
+            ):
+                faces['east'] = face(tex, [z0, 16.0 - y1, z1, 16.0 - y0])
+            if (iz == 0 and 'north' in emit_outer) or (
+                iz > 0 and (heights[iz - 1][ix] is None or y1 > heights[iz - 1][ix])
+            ):
+                faces['north'] = face(tex, [x0, 16.0 - y1, x1, 16.0 - y0])
+            if (iz == nz - 1 and 'south' in emit_outer) or (
+                iz < nz - 1 and (heights[iz + 1][ix] is None or y1 > heights[iz + 1][ix])
+            ):
+                faces['south'] = face(tex, [x0, 16.0 - y1, x1, 16.0 - y0])
+
+            out.append(box([x0, y0, z0], [x1, y1, z1], faces))
+    return out
+
+
 def press_vat_model(part: str, stage: int) -> dict:
     """2x2 open-top iron-and-glass crushing vat quadrant (`nw`, `ne`, `sw`, `se`) at `stage` 0, 1, or 2."""
     flip_x = part in ('ne', 'se')
     flip_z = part in ('sw', 'se')
 
-    nw = []
-
-    # Outer dark riveted iron floor aprons & underside chute skirt (y=0..3, NO y=0 down face)
-    nw.append(box(
-        [0.0, 0.0, 0.0], [4.0, 3.0, 4.0],
-        {
-            'up': face('iron', [0.0, 0.0, 4.0, 4.0]),
-            'north': face('iron', [0.0, 13.0, 4.0, 16.0]),
-            'west': face('iron', [0.0, 13.0, 4.0, 16.0]),
-        },
-    ))
-    nw.append(box(
-        [4.0, 0.0, 0.0], [16.0, 3.0, 4.0],
-        {
-            'up': face('iron', [4.0, 0.0, 16.0, 4.0]),
-            'north': face('iron', [4.0, 13.0, 16.0, 16.0]),
-            'south': face('iron', [4.0, 13.0, 16.0, 16.0]),
-        },
-    ))
-    nw.append(box(
-        [0.0, 0.0, 4.0], [4.0, 3.0, 16.0],
-        {
-            'up': face('iron', [0.0, 4.0, 4.0, 16.0]),
-            'west': face('iron', [4.0, 13.0, 16.0, 16.0]),
-            'east': face('iron', [4.0, 13.0, 16.0, 16.0]),
-        },
-    ))
-
-    # Perforated iron drain grate (x=4..16, z=4..16 -> 24x24 central grating, y=1.6..3.0, open chute y=0..1.6)
-    nw.append(box(
-        [4.0, 1.6, 4.0], [16.0, 3.0, 16.0],
-        {
-            'up': face('grate', [0.0, 0.0, 16.0, 16.0]),
-            'down': face('grate', [0.0, 0.0, 16.0, 16.0]),
-        },
-    ))
+    # Upper frame, glass walls, guide rod, platen, and screw crossbeams are 4-way symmetrical from `nw`.
+    upper_nw: list[dict] = []
 
     # Heavy iron corner post at exterior corner [0, 3, 0]..[2.5, 16, 2.5] (omit down at y=3)
-    nw.append(box(
+    upper_nw.append(box(
         [0.0, 3.0, 0.0], [2.5, 16.0, 2.5],
         {
             'north': face('iron', [0.0, 0.0, 2.5, 13.0]),
@@ -965,7 +876,7 @@ def press_vat_model(part: str, stage: int) -> dict:
     ))
 
     # Top iron rim beams along north and west exterior edges (y=14..16, inset 0.05 from corner post)
-    nw.append(box(
+    upper_nw.append(box(
         [2.55, 14.0, 0.0], [16.0, 16.0, 2.0],
         {
             'north': face('iron', [2.55, 0.0, 16.0, 2.0]),
@@ -975,7 +886,7 @@ def press_vat_model(part: str, stage: int) -> dict:
             'down': face('iron', [2.55, 14.0, 16.0, 16.0]),
         },
     ))
-    nw.append(box(
+    upper_nw.append(box(
         [0.0, 14.0, 2.55], [2.0, 16.0, 16.0],
         {
             'west': face('iron', [2.55, 0.0, 16.0, 2.0]),
@@ -987,7 +898,7 @@ def press_vat_model(part: str, stage: int) -> dict:
     ))
 
     # Clear framed glass outer walls (y=3.05..13.95, 0.05 clear of floor & rim, omit interior east/south seam)
-    nw.append(box(
+    upper_nw.append(box(
         [2.55, 3.05, 0.5], [16.0, 13.95, 1.5],
         {
             'north': face('glass', [1.0, 1.0, 15.0, 15.0]),
@@ -997,7 +908,7 @@ def press_vat_model(part: str, stage: int) -> dict:
             'down': face('glass', [1.0, 15.0, 15.0, 16.0]),
         },
     ))
-    nw.append(box(
+    upper_nw.append(box(
         [0.5, 3.05, 2.55], [1.5, 13.95, 16.0],
         {
             'west': face('glass', [1.0, 1.0, 15.0, 15.0]),
@@ -1009,7 +920,7 @@ def press_vat_model(part: str, stage: int) -> dict:
     ))
 
     # Exterior corner vertical iron guide rod (y=16.05..24.0)
-    nw.append(box(
+    upper_nw.append(box(
         [0.5, 16.05, 0.5], [2.0, 24.0, 2.0],
         {
             **sides_uv('screw', [0.0, 0.0, 4.0, 16.0]),
@@ -1022,7 +933,7 @@ def press_vat_model(part: str, stage: int) -> dict:
     platen_y1 = platen_y0 + 3.0
 
     # Heavy iron-shod timber press platen quadrant (omit interior east/south seam faces)
-    nw.append(box(
+    upper_nw.append(box(
         [2.55, platen_y0, 2.55], [16.0, platen_y1, 16.0],
         {
             'north': face('platen', [2.55, 0.0, 16.0, 3.0]),
@@ -1033,12 +944,12 @@ def press_vat_model(part: str, stage: int) -> dict:
     ))
 
     if stage == 0:
-        nw.append(box(
+        upper_nw.append(box(
             [2.05, 21.8, 1.0], [2.5, 23.2, 2.5],
             {f: face('iron', [0.0, 0.0, 2.0, 2.0]) for f in ('north', 'south', 'up', 'down')},
         ))
     else:
-        nw.append(box(
+        upper_nw.append(box(
             [0.5, 22.5, 2.05], [2.0, 24.0, 16.0],
             {
                 'north': face('iron', [0.0, 0.0, 1.5, 1.5]),
@@ -1048,7 +959,7 @@ def press_vat_model(part: str, stage: int) -> dict:
                 'down': face('iron', [0.0, 2.0, 1.5, 16.0]),
             },
         ))
-        nw.append(box(
+        upper_nw.append(box(
             [2.05, 22.5, 14.5], [16.0, 24.0, 16.0],
             {
                 'north': face('iron', [2.0, 0.0, 16.0, 1.5]),
@@ -1057,7 +968,7 @@ def press_vat_model(part: str, stage: int) -> dict:
                 'down': face('iron', [2.0, 0.0, 16.0, 1.5]),
             },
         ))
-        nw.append(box(
+        upper_nw.append(box(
             [14.5, platen_y1 + 0.05, 14.5], [16.0, 22.45, 16.0],
             {
                 'north': face('screw', [0.0, 0.0, 4.0, 16.0]),
@@ -1065,62 +976,173 @@ def press_vat_model(part: str, stage: int) -> dict:
             },
         ))
 
-    if stage == 2:
-        # Crushed pulp around floor apron, on grate bars, and draining downward below grate
-        nw.append(box(
-            [2.55, 3.05, 1.55], [16.0, 3.85, 3.95],
+    els = [_mirror_element(e, flip_x, flip_z) for e in upper_nw] if (flip_x or flip_z) else list(upper_nw)
+
+    # Bottom pan & stage=2 pulp:
+    # - `nw`, `ne`, `se` have solid y=0..3.0 dark iron bases resting on 3 deepslate_bricks piers with stepped
+    #   inner shoulders guiding pulp cleanly toward `sw`.
+    # - ONLY `sw` has the perforated iron drain grate (y=1.6..3.0) + tapered underside funnel (y=0.0..1.6)
+    #   centered on `sw` over a single minecraft:hopper, plus stage=2 draining drips.
+    nw_xs = [0.0, 1.55, 2.55, 4.0, 12.0, 16.0]
+    nw_zs = [0.0, 1.55, 2.55, 8.0, 16.0]
+    nw_heights: list[list[float | None]] = [
+        [3.0,  3.0,  3.0,  3.0,  3.0],
+        [3.0,  3.0,  3.25, 3.25, 3.25],
+        [3.0,  3.25, 3.25, 3.25, 3.25],
+        [3.0,  3.25, 3.25, 3.0,  3.25],
+    ]
+
+    if part in ('nw', 'se'):
+        deck_nw = _solid_deck_grid(nw_xs, nw_zs, nw_heights, emit_outer=('north', 'west', 'south'), y0=0.0)
+        if stage == 2:
+            # Clean pulp flowing down the y=3.0 channel toward `sw` + shoulder mounds (no drips)
+            deck_nw.append(box(
+                [4.05, 3.05, 8.05], [11.95, 3.70, 16.0],
+                {
+                    'north': face('pulp', [4.05, 0.0, 11.95, 1.0]),
+                    'west': face('pulp', [8.05, 0.0, 16.0, 1.0]),
+                    'east': face('pulp', [8.05, 0.0, 16.0, 1.0]),
+                    'up': face('pulp', [4.05, 8.05, 11.95, 16.0]),
+                },
+            ))
+            for px0, pz0, px1, pz1 in (
+                (2.8, 2.6, 15.2, 7.6),
+                (2.0, 8.4, 3.8, 14.8),
+                (12.2, 8.4, 15.2, 15.2),
+            ):
+                deck_nw.append(box(
+                    [px0, 3.30, pz0], [px1, 3.85, pz1],
+                    {**sides_uv('pulp', [0.0, 0.0, 12.0, 1.0]), 'up': face('pulp', [px0, pz0, px1, pz1])},
+                ))
+        if part == 'nw':
+            els.extend(deck_nw)
+        else:
+            els.extend(_mirror_element(_transpose_element(e), True, True) for e in deck_nw)
+
+    elif part == 'ne':
+        ne_xs = [0.0, 1.55, 2.55, 10.0, 16.0]
+        ne_zs = [0.0, 1.55, 2.55, 10.0, 16.0]
+        ne_heights: list[list[float | None]] = [
+            [3.0, 3.0,  3.0,  3.0],
+            [3.0, 3.0,  3.45, 3.25],
+            [3.0, 3.45, 3.45, 3.25],
+            [3.0, 3.25, 3.25, 3.25],
+        ]
+        deck_ne = _solid_deck_grid(ne_xs, ne_zs, ne_heights, emit_outer=('north', 'west'), y0=0.0)
+        if stage == 2:
+            deck_ne.append(box(
+                [3.2, 3.50, 3.2], [9.5, 3.85, 9.5],
+                {**sides_uv('pulp', [3.0, 0.0, 9.5, 1.0]), 'up': face('pulp', [3.2, 3.2, 9.5, 9.5])},
+            ))
+            for px0, pz0, px1, pz1 in (
+                (10.3, 2.2, 15.2, 14.8),
+                (2.2, 10.3, 9.8, 15.2),
+            ):
+                deck_ne.append(box(
+                    [px0, 3.30, pz0], [px1, 3.80, pz1],
+                    {**sides_uv('pulp', [0.0, 0.0, 12.0, 1.0]), 'up': face('pulp', [px0, pz0, px1, pz1])},
+                ))
+        els.extend(_mirror_element(e, True, False) for e in deck_ne)
+
+    else:
+        # `sw` quadrant: corner pier leg + surrounding y=1.6..3.0 floor apron + centered grate & tapered funnel
+        els.append(box(
+            [0.0, 0.0, 13.5], [2.5, 1.6, 16.0],
             {
-                'north': face('pulp', [2.55, 0.0, 16.0, 1.0]),
-                'south': face('pulp', [2.55, 0.0, 16.0, 1.0]),
-                'west': face('pulp', [1.55, 0.0, 3.95, 1.0]),
-                'up': face('pulp', [2.55, 1.55, 16.0, 3.95]),
+                'west': face('iron', [13.5, 14.4, 16.0, 16.0]),
+                'south': face('iron', [0.0, 14.4, 2.5, 16.0]),
+                'north': face('iron', [0.0, 14.4, 2.5, 16.0]),
+                'east': face('iron', [13.5, 14.4, 16.0, 16.0]),
             },
         ))
-        nw.append(box(
-            [1.55, 3.05, 2.55], [2.5, 3.85, 16.0],
+        sw_xs = [0.0, 2.5, 4.0, 12.0, 16.0]
+        sw_zs = [0.0, 4.0, 12.0, 13.5, 16.0]
+        sw_heights: list[list[float | None]] = [
+            [3.0, 3.0, 3.0,  3.0],
+            [3.0, 3.0, None, 3.0],
+            [3.0, 3.0, 3.0,  3.0],
+            [3.0, 3.0, 3.0,  3.0],
+        ]
+        els.extend(_solid_deck_grid(
+            sw_xs, sw_zs, sw_heights,
+            emit_outer=('west', 'south'),
+            y0=1.6,
+            omit_down_at={(0, 3)},
+            omit_up_at={(0, 3)},
+        ))
+
+        # Perforated iron drain grate centered on `sw` (x=4..12, z=4..12, y=1.6..3.0)
+        els.append(box(
+            [4.0, 1.6, 4.0], [12.0, 3.0, 12.0],
             {
-                'north': face('pulp', [1.55, 0.0, 2.5, 1.0]),
-                'west': face('pulp', [2.55, 0.0, 16.0, 1.0]),
-                'east': face('pulp', [2.55, 0.0, 16.0, 1.0]),
-                'up': face('pulp', [1.55, 2.55, 2.5, 16.0]),
+                'up': face('grate', [0.0, 0.0, 16.0, 16.0]),
+                'down': face('grate', [0.0, 0.0, 16.0, 16.0]),
             },
         ))
-        nw.append(box(
-            [2.55, 3.05, 4.0], [3.95, 3.85, 16.0],
-            {
-                'north': face('pulp', [2.55, 0.0, 3.95, 1.0]),
-                'west': face('pulp', [4.0, 0.0, 16.0, 1.0]),
-                'east': face('pulp', [4.0, 0.0, 16.0, 1.0]),
-                'up': face('pulp', [2.55, 4.0, 3.95, 16.0]),
-            },
-        ))
-        nw.append(box(
-            [7.0, 3.05, 7.0], [16.0, 3.75, 16.0],
-            {
-                'north': face('pulp', [7.0, 0.0, 16.0, 1.0]),
-                'west': face('pulp', [7.0, 0.0, 16.0, 1.0]),
-                'up': face('pulp', [7.0, 7.0, 16.0, 16.0]),
-            },
-        ))
-        nw.append(box(
-            [4.5, 3.05, 8.5], [6.5, 3.55, 11.5],
-            {**sides_uv('pulp', [4.0, 4.0, 8.0, 6.0]), 'up': face('pulp', [4.5, 8.5, 6.5, 11.5])},
-        ))
-        nw.append(box(
-            [8.5, 3.05, 4.5], [11.5, 3.55, 6.5],
-            {**sides_uv('pulp', [4.0, 4.0, 8.0, 6.0]), 'up': face('pulp', [8.5, 4.5, 11.5, 6.5])},
-        ))
-        for dx0, dy0, dz0, dx1, dz1 in (
-            (5.2, 0.3, 5.2, 6.0, 6.0),
-            (9.0, 0.15, 10.5, 10.0, 11.5),
-            (12.5, 0.4, 8.0, 13.4, 9.0),
+
+        # Tapered underside funnel discharge spout (y=0.0..1.6, centered on `sw` over single hopper)
+        for fx0, fz0, fx1, fz1, ffaces in (
+            (4.0, 4.0, 12.0, 5.0, ('north', 'south', 'west', 'east', 'down')),
+            (4.0, 11.0, 12.0, 12.0, ('north', 'south', 'west', 'east', 'down')),
+            (4.0, 5.0, 5.0, 11.0, ('west', 'east', 'down')),
+            (11.0, 5.0, 12.0, 11.0, ('west', 'east', 'down')),
         ):
-            nw.append(box(
-                [dx0, dy0, dz0], [dx1, 1.55, dz1],
-                {f: face('pulp', [0.0, 0.0, 4.0, 6.0]) for f in ALL_FACES},
+            els.append(box(
+                [fx0, 0.8, fz0], [fx1, 1.6, fz1],
+                {d: face('iron', [0.0, 13.0, 8.0, 15.0]) for d in ffaces},
+            ))
+        for fx0, fz0, fx1, fz1, ffaces in (
+            (5.0, 5.0, 11.0, 6.0, ('north', 'south', 'west', 'east', 'up')),
+            (5.0, 10.0, 11.0, 11.0, ('north', 'south', 'west', 'east', 'up')),
+            (5.0, 6.0, 6.0, 10.0, ('west', 'east', 'up')),
+            (10.0, 6.0, 11.0, 10.0, ('west', 'east', 'up')),
+        ):
+            els.append(box(
+                [fx0, 0.0, fz0], [fx1, 0.8, fz1],
+                {d: face('iron', [2.0, 14.0, 8.0, 16.0]) for d in ffaces},
             ))
 
-    els = [_mirror_element(e, flip_x, flip_z) for e in nw] if (flip_x or flip_z) else nw
+        if stage == 2:
+            # Incoming pulp streams from `nw` and `se` pooling over the grate + drips into hopper
+            els.append(box(
+                [4.05, 3.05, 0.0], [11.95, 3.70, 4.05],
+                {
+                    'west': face('pulp', [0.0, 0.0, 4.05, 1.0]),
+                    'east': face('pulp', [0.0, 0.0, 4.05, 1.0]),
+                    'up': face('pulp', [4.05, 0.0, 11.95, 4.05]),
+                },
+            ))
+            els.append(box(
+                [11.95, 3.05, 4.05], [16.0, 3.70, 11.95],
+                {
+                    'north': face('pulp', [11.95, 0.0, 16.0, 1.0]),
+                    'south': face('pulp', [11.95, 0.0, 16.0, 1.0]),
+                    'up': face('pulp', [11.95, 4.05, 16.0, 11.95]),
+                },
+            ))
+            els.append(box(
+                [4.05, 3.05, 4.05], [11.95, 3.70, 11.95],
+                {
+                    'west': face('pulp', [4.05, 0.0, 11.95, 1.0]),
+                    'south': face('pulp', [4.05, 0.0, 11.95, 1.0]),
+                    'up': face('pulp', [4.05, 4.05, 11.95, 11.95]),
+                    'down': face('pulp', [4.05, 4.05, 11.95, 11.95]),
+                },
+            ))
+            els.append(box(
+                [1.8, 3.05, 10.5], [3.7, 3.55, 13.4],
+                {**sides_uv('pulp', [0.0, 0.0, 4.0, 1.0]), 'up': face('pulp', [1.8, 10.5, 3.7, 13.4])},
+            ))
+            for dx0, dy0, dz0, dx1, dz1 in (
+                (6.3, 0.25, 6.4, 7.1, 7.2),
+                (8.6, 0.15, 7.6, 9.4, 8.4),
+                (7.0, 0.35, 8.8, 7.8, 9.6),
+            ):
+                els.append(box(
+                    [dx0, dy0, dz0], [dx1, 1.55, dz1],
+                    {f: face('pulp', [0.0, 0.0, 4.0, 6.0]) for f in ALL_FACES},
+                ))
+
     return {
         'parent': 'minecraft:block/block',
         'render_type': 'minecraft:cutout',
@@ -1138,41 +1160,65 @@ def press_vat_model(part: str, stage: int) -> dict:
 
 
 def press_vat_item_model() -> dict:
-    """Miniature full 2x2 open-top vat (0.5x scale, y=1.1..14) inside [0, 16] bounds for GUI/hand display."""
+    """Miniature full 2x2 open-top vat (0.5x scale, y=1.1..14) with single `sw` grate & discharge funnel."""
     els: list[dict] = []
 
-    # 1. Outer riveted iron floor aprons (y=2.0..3.5), central drain grate (y=2.8..3.5), & bottom discharge skirt
-    for ax0, az0, ax1, az1 in (
-        (0.0, 0.0, 16.0, 2.0),
-        (0.0, 14.0, 16.0, 16.0),
-        (0.0, 2.05, 2.0, 13.95),
-        (14.0, 2.05, 16.0, 13.95),
-    ):
+    # 1. Stepped solid riveted iron floor across nw/ne/se + single `sw` grate (x=1.5..8.0, z=8.0..14.5) & funnel
+    item_xs = [0.0, 1.5, 3.0, 6.5, 8.0, 10.5, 11.5, 14.5, 16.0]
+    item_zs = [0.0, 1.5, 4.5, 5.5, 8.0, 9.5, 13.0, 14.5, 16.0]
+    item_heights: list[list[float | None]] = [
+        [3.5, 3.5, 3.5, 3.5, 3.5,  3.5,  3.5,  3.5],  # z=0.0..1.5
+        [3.5, 3.7, 3.7, 3.7, 3.7,  3.85, 3.85, 3.5],  # z=1.5..4.5
+        [3.5, 3.7, 3.5, 3.7, 3.7,  3.85, 3.85, 3.5],  # z=4.5..5.5
+        [3.5, 3.7, 3.5, 3.7, 3.7,  3.7,  3.7,  3.5],  # z=5.5..8.0
+        [3.5, None, None, None, 3.7, 3.7, 3.7, 3.5],  # z=8.0..9.5  (`sw` grate x=1.5..8.0)
+        [3.5, None, None, None, 3.5, 3.5, 3.7, 3.5],  # z=9.5..13.0 (`se` channel -> `sw` grate)
+        [3.5, None, None, None, 3.7, 3.7, 3.7, 3.5],  # z=13.0..14.5
+        [3.5, 3.5, 3.5, 3.5, 3.5,  3.5,  3.5,  3.5],  # z=14.5..16.0
+    ]
+    els.extend(_solid_deck_grid(
+        item_xs, item_zs, item_heights,
+        emit_outer=('north', 'south', 'east', 'west'),
+        y0=2.0,
+        omit_down_at={(0, 0), (7, 0), (7, 7), (0, 7)},
+    ))
+
+    # 4 corner feet (y=1.1..2.0, omit `up` touching floor deck at y=2.0)
+    for fx, fz in ((0.0, 0.0), (14.5, 0.0), (14.5, 14.5), (0.0, 14.5)):
         els.append(box(
-            [ax0, 2.0, az0], [ax1, 3.5, az1],
-            {
-                'up': face('iron', [0.0, 0.0, 16.0, 2.0]),
-                'down': face('iron', [0.0, 0.0, 16.0, 2.0]),
-                **sides_uv('iron', [0.0, 13.0, 16.0, 16.0]),
-            },
+            [fx, 1.1, fz], [fx + 1.5, 2.0, fz + 1.5],
+            {**sides_uv('iron', [0.0, 13.0, 4.0, 16.0]), 'down': face('iron', [0.0, 0.0, 4.0, 4.0])},
         ))
+
+    # Single `sw` corner drain grate (x=1.5..8.0, z=8.0..14.5, y=2.8..3.5)
     els.append(box(
-        [2.05, 2.8, 2.05], [13.95, 3.5, 13.95],
+        [1.5, 2.8, 8.0], [8.0, 3.5, 14.5],
         {
             'up': face('grate', [0.0, 0.0, 16.0, 16.0]),
             'down': face('grate', [0.0, 0.0, 16.0, 16.0]),
-            **sides_uv('iron', [0.0, 13.0, 16.0, 15.0]),
         },
     ))
-    for sx0, sz0, sx1, sz1 in (
-        (1.5, 1.5, 14.5, 2.3),
-        (1.5, 13.7, 14.5, 14.5),
-        (1.5, 2.35, 2.3, 13.65),
-        (13.7, 2.35, 14.5, 13.65),
+
+    # Tapered underside funnel discharge spout centered beneath `sw` grate (y=1.1..2.8)
+    for fx0, fz0, fx1, fz1, ffaces in (
+        (2.0, 8.5, 7.5, 9.25, ('north', 'south', 'west', 'east', 'down')),
+        (2.0, 13.25, 7.5, 14.0, ('north', 'south', 'west', 'east', 'down')),
+        (2.0, 9.25, 2.75, 13.25, ('west', 'east', 'down')),
+        (6.75, 9.25, 7.5, 13.25, ('west', 'east', 'down')),
     ):
         els.append(box(
-            [sx0, 1.1, sz0], [sx1, 1.95, sz1],
-            {f: face('iron', [0.0, 13.0, 16.0, 16.0]) for f in ALL_FACES},
+            [fx0, 1.9, fz0], [fx1, 2.8, fz1],
+            {d: face('iron', [0.0, 13.0, 8.0, 15.0]) for d in ffaces},
+        ))
+    for fx0, fz0, fx1, fz1, ffaces in (
+        (3.0, 9.5, 6.5, 10.25, ALL_FACES),
+        (3.0, 12.25, 6.5, 13.0, ALL_FACES),
+        (3.0, 10.25, 3.75, 12.25, ('west', 'east', 'up', 'down')),
+        (5.75, 10.25, 6.5, 12.25, ('west', 'east', 'up', 'down')),
+    ):
+        els.append(box(
+            [fx0, 1.1, fz0], [fx1, 1.9, fz1],
+            {d: face('iron', [2.0, 14.0, 8.0, 16.0]) for d in ffaces},
         ))
 
     # 2. Four corner iron posts (y=3.5..10.0, omit down face touching floor pan)

@@ -1,21 +1,21 @@
-"""Showa-era Red-Brick Industrial Yukkuri Processing Plant (`factory_plant`, 68 x 19 x 48).
+"""Showa-era Red-Brick Industrial Yukkuri Processing Plant (`factory_plant`, 60 x 19 x 42).
 
 Promotes Style Study B (Red-Brick & Timber Industrial Hall) with a process-first
 zero-backtrack counter-clockwise layout exported to
 `src/main/resources/data/mcyukkuri/structure/factory_plant.nbt`.
 
-Coordinate convention (68 x 19 x 48, x east, y up, z south):
-- North loading forecourt & double cart gates: z = 0..5 (ENTRANCE_X = 12, center of gate x = 12..13)
-- Main red-brick & dark-timber hall: x = 6..65 (interior 7..64), z = 6..43 (interior 7..42)
-- West & South fenced grassy adoption yard: x = 0..5, z = 24..47 and x = 0..20, z = 44..47
+Coordinate convention (60 x 19 x 42, x east, y up, z south):
+- North loading forecourt & double cart gates: z = 0..5 (ENTRANCE_X = 9, doors at x = 9..10)
+- Main red-brick & dark-timber hall: x = 2..57 (interior 3..56), z = 6..39 (interior 7..38)
+- NO exterior adoption yard or west exterior door (solid outer brick wall at x = 2, z = 24..39)
 - Foundation y = 0..2, Floor y = 3, Walking surface y = 4, Main eaves y = 10, Monitor ridge y = 17
-- Zone A (NW reception & quarantine): x = 7..18, z = 7..24
-- Zone B (North reproduction line, flows EAST -> WEST): x = 19..64, z = 7..17
-- Grand Central Operating Floor (6-block open aisle): x = 19..64, z = 19..24
-- Zone C (SW young pre-sweetening buffer): x = 7..17, z = 26..42
-- Zone D (South-Left manju line, 2A->2B->2C->2D->2E, Reimu & Marisa ONLY): x = 19..34, z = 26..42
-- Zone F (South-Center elevated gravity-fed pressing bay): x = 36..51, z = 26..42
-- Zone E (South-Right adult sorting buffer pen): x = 53..64, z = 26..42
+- Zone A (North reception & quarantine): x = 3..14, z = 7..22
+- Zone B (North reproduction line, flows EAST -> WEST): x = 15..56, z = 7..16
+- Central Operating Hall (6-block corridor + sightlines): x = 15..56, z = 18..23
+- Zone C (SW indoor nursery buffer): x = 3..14, z = 24..38
+- Zone D (South-Left manju line, 2A->2B->2C->2E, Reimu & Marisa ONLY): x = 16..31, z = 24..38
+- Zone F (South-Center single-hopper elevated pressing bay): x = 33..46, z = 24..38
+- Zone E (South-Right adult sorting buffer pen): x = 48..56, z = 24..38
 """
 from collections import deque
 import json
@@ -36,8 +36,8 @@ sys.path.insert(0, str(build.ROOT / 'scripts'))
 from furniture_placement import joined
 
 NAME = 'factory_plant'
-SIZE = [68, 19, 48]
-ENTRANCE_X = 12
+SIZE = [60, 19, 42]
+ENTRANCE_X = 9
 FLOOR_Y = 3
 WALK_Y = 4
 EAVES_Y = 10
@@ -49,12 +49,12 @@ PANE = {'north': 'false', 'south': 'false', 'east': 'false', 'west': 'false', 'w
 DIRS = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
 
 ZONES = {
-    'A': (7, 7, 18, 24),
-    'B': (19, 7, 64, 17),
-    'C': (7, 26, 17, 42),
-    'D': (19, 26, 34, 42),
-    'F': (36, 26, 51, 42),
-    'E': (53, 26, 64, 42),
+    'A': (3, 7, 14, 22),
+    'B': (15, 7, 56, 16),
+    'C': (3, 24, 14, 38),
+    'D': (16, 24, 31, 38),
+    'F': (33, 24, 46, 38),
+    'E': (48, 24, 56, 38),
 }
 
 RAIL_BLOCKS = {
@@ -124,17 +124,6 @@ def chest(b, x, z, facing, y=WALK_Y, chest_type='single'):
             {'id': string('minecraft:chest')})
 
 
-def double_chest_x(b, x_west, z, facing, y=WALK_Y):
-    """Place a horizontal (x, x+1) vanilla double chest with matching left/right types."""
-    # In vanilla ChestBlock, ChestType.LEFT connects to facing.getClockWise():
-    # facing='north' -> clockwise is east (+x) so west cell is 'left', east cell is 'right';
-    # facing='south' -> clockwise is west (-x) so west cell is 'right', east cell is 'left'.
-    west_type = 'left' if facing == 'north' else 'right'
-    east_type = 'right' if west_type == 'left' else 'left'
-    chest(b, x_west, z, facing, y=y, chest_type=west_type)
-    chest(b, x_west + 1, z, facing, y=y, chest_type=east_type)
-
-
 def wall_sign(b, x, y, z, facing, lines, wood=TRIM_WOOD):
     b.wall_sign(x, y, z, lines, facing, wood)
 
@@ -179,32 +168,6 @@ def shutter_window(b, x, y, z, trapdoor_facing, wood=TRIM_WOOD, open_shutter=Fal
     }, over=True)
 
 
-def sweeten_pad_stack(b, x, z, wood=TRIM_WOOD, lit=False, open_damper=False):
-    """3-layer thermal sweetening stack under open pad (x, 4, z):
-    y=1 campfire (over y=0 hearth), y=2 spruce_trapdoor damper, y=3 iron_trapdoor grate."""
-    b.block(x, 0, z, 'stone_bricks', over=True)
-    b.block(x, 1, z, 'campfire', {
-        'facing': 'north',
-        'lit': 'true' if lit else 'false',
-        'signal_fire': 'false',
-        'waterlogged': 'false',
-    }, over=True)
-    b.block(x, 2, z, f'{wood}_trapdoor', {
-        'facing': 'north',
-        'half': 'top',
-        'open': 'true' if open_damper else 'false',
-        'powered': 'false',
-        'waterlogged': 'false',
-    }, over=True)
-    b.block(x, FLOOR_Y, z, 'iron_trapdoor', {
-        'facing': 'north',
-        'half': 'top',
-        'open': 'false',
-        'powered': 'false',
-        'waterlogged': 'false',
-    }, over=True)
-
-
 def connect_all(b):
     """Update connection flags on glass_pane, iron_bars, fences, and stone/brick walls."""
     from check_structure import full_block, transparent
@@ -232,89 +195,87 @@ def connect_all(b):
 
 
 def build_foundation_and_grounds(b):
-    """Foundation slab (y=0..2), exterior forecourt, adoption yard, zone floors (y=3), and Zone F sump pit."""
+    """Foundation slab (y=0..2), north forecourt, perimeter grounds, zone floors (y=3), and Zone F sump pit."""
     B = b.box
-    B((0, 0, 0), (67, 2, 47), 'stone_bricks')
+    B((0, 0, 0), (SIZE[0] - 1, 2, SIZE[2] - 1), 'stone_bricks')
 
-    for x in range(68):
-        for z in range(48):
-            if 6 <= x <= 65 and 6 <= z <= 43:
+    for x in range(SIZE[0]):
+        for z in range(SIZE[2]):
+            if 2 <= x <= 57 and 6 <= z <= 39:
                 continue
-            if z <= 5 and 4 <= x <= 65:
+            if z <= 5 and 2 <= x <= 57:
                 b.block(x, FLOOR_Y, z, cobble_at(x, z))
-            elif (0 <= x <= 5 and 24 <= z <= 47) or (0 <= x <= 20 and 44 <= z <= 47):
-                b.block(x, FLOOR_Y, z, 'grass_block', {'snowy': 'false'})
             else:
                 b.block(x, FLOOR_Y, z, pick((('cobblestone', 45), ('andesite', 30), ('gravel', 25)), x, z, 31))
 
-    B((6, FLOOR_Y, 6), (65, FLOOR_Y, 43), 'stone_bricks')
+    B((2, FLOOR_Y, 6), (57, FLOOR_Y, 39), 'stone_bricks')
 
-    for x in range(2, 6):
-        for z in (34, 35):
-            b.block(x, FLOOR_Y, z, cobble_at(x, z), over=True)
-
-    # Zone A: stone_bricks border + 7x8 open dry polished_andesite quarantine floor
-    B((7, FLOOR_Y, 7), (18, FLOOR_Y, 24), 'stone_bricks')
-    B((11, FLOOR_Y, 10), (17, FLOOR_Y, 17), 'polished_andesite')
+    # Zone A: stone_bricks border + 7x7 open dry polished_andesite quarantine floor (7,4,10)..(13,4,16)
+    B((3, FLOOR_Y, 7), (14, FLOOR_Y, 22), 'stone_bricks')
+    B((7, FLOOR_Y, 10), (13, FLOOR_Y, 16), 'polished_andesite')
 
     # Zone B: smooth_stone work floor, oak_planks under East preprocessing, brick curb behind maternity row
-    B((19, FLOOR_Y, 7), (64, FLOOR_Y, 17), 'smooth_stone')
-    B((57, FLOOR_Y, 7), (64, FLOOR_Y, 17), 'oak_planks')
-    B((34, FLOOR_Y, 10), (50, FLOOR_Y, 10), 'bricks')
+    B((15, FLOOR_Y, 7), (56, FLOOR_Y, 16), 'smooth_stone')
+    B((49, FLOOR_Y, 7), (56, FLOOR_Y, 16), 'oak_planks')
+    B((28, FLOOR_Y, 10), (45, FLOOR_Y, 10), 'bricks')
 
-    # Grand Central Operating Floor (x=19..64, z=19..24, 6 blocks wide)
-    for x in range(19, 65):
-        for z in range(19, 25):
-            if z in (19, 24):
+    # Central Operating Hall (x=15..56, z=18..22 open corridor, z=23 partition wall line)
+    for x in range(15, 57):
+        for z in range(18, 24):
+            if z in (18, 22, 23):
                 b.block(x, FLOOR_Y, z, 'stone_bricks')
-            elif 48 <= x <= 51:
-                b.block(x, FLOOR_Y, z, 'cracked_stone_bricks' if x in (49, 50) else 'stone_bricks')
+            elif 42 <= x <= 45:
+                b.block(x, FLOOR_Y, z, 'cracked_stone_bricks' if x in (43, 44) else 'stone_bricks')
             else:
                 b.block(x, FLOOR_Y, z, 'polished_andesite')
 
-    # Zone C: warm timber floor
-    B((7, FLOOR_Y, 26), (17, FLOOR_Y, 42), 'spruce_planks')
-    B((8, FLOOR_Y, 29), (16, FLOOR_Y, 39), 'oak_planks')
+    # Zone C: warm indoor timber floor (no exterior yard)
+    B((3, FLOOR_Y, 24), (14, FLOOR_Y, 38), 'spruce_planks')
+    B((4, FLOOR_Y, 28), (13, FLOOR_Y, 37), 'oak_planks')
 
     # Zone D: sanitary polished_andesite + stone_bricks trim
-    B((19, FLOOR_Y, 26), (34, FLOOR_Y, 42), 'polished_andesite')
-    B((19, FLOOR_Y, 26), (34, FLOOR_Y, 26), 'stone_bricks')
-    B((19, FLOOR_Y, 42), (34, FLOOR_Y, 42), 'stone_bricks')
+    B((16, FLOOR_Y, 24), (31, FLOOR_Y, 38), 'polished_andesite')
+    B((16, FLOOR_Y, 24), (31, FLOOR_Y, 24), 'stone_bricks')
+    B((16, FLOOR_Y, 38), (31, FLOOR_Y, 38), 'stone_bricks')
 
-    # Zone F: wet industrial deepslate_bricks + stone_bricks drain border + carved sump pit & 2-step stair
-    B((36, FLOOR_Y, 26), (51, FLOOR_Y, 42), 'stone_bricks')
-    B((39, FLOOR_Y, 29), (47, FLOOR_Y, 37), 'deepslate_bricks')
-    # Sump pit walls & floors: x=41..42, z=32..35
-    B((41, 1, 33), (42, 1, 34), 'deepslate_bricks', over=True)
-    B((41, 2, 34), (42, 3, 34), 'air', over=True)   # standing pit floor at y=2 (open y=2..5)
-    B((41, 2, 35), (42, 2, 35), 'bricks', over=True)  # brick step top at y=2 (standing y=3)
-    B((41, 3, 35), (42, 3, 35), 'air', over=True)     # open y=3..5 above step
-    B((41, 2, 33), (42, 3, 33), 'air', over=True)     # recess & open clearance for bone-meal double chest
+    # Zone F: wet industrial deepslate_bricks + stone_bricks drain border + single-column sump pit & 2-step stair
+    B((33, FLOOR_Y, 24), (46, FLOOR_Y, 38), 'stone_bricks')
+    B((35, FLOOR_Y, 28), (43, FLOOR_Y, 35), 'deepslate_bricks')
+    # Sump pit walls & floors at x=37, z=30..33:
+    # z=30: composter at y=3 (over hopper y=2 -> barrel at y=2, z=31)
+    # z=31: barrel at y=2, open clearance y=3..5
+    # z=32: deepslate_bricks at y=1, standing pit floor y=2 (open y=2..5)
+    # z=33: bricks step top at y=2 (standing y=3, open y=3..5)
+    B((37, 1, 30), (37, 1, 32), 'deepslate_bricks', over=True)
+    B((37, 2, 30), (37, 3, 31), 'air', over=True)
+    B((37, 2, 32), (37, 3, 32), 'air', over=True)
+    b.block(37, 2, 33, 'bricks', over=True)
+    b.block(37, 3, 33, 'air', over=True)
 
     # Zone E: smooth_stone + oak_planks pen floor
-    B((53, FLOOR_Y, 26), (64, FLOOR_Y, 42), 'smooth_stone')
-    B((53, FLOOR_Y, 31), (64, FLOOR_Y, 41), 'oak_planks')
+    B((48, FLOOR_Y, 24), (56, FLOOR_Y, 38), 'smooth_stone')
+    B((48, FLOOR_Y, 29), (56, FLOOR_Y, 37), 'oak_planks')
 
 
 def build_outer_walls(b):
-    """Red-brick exterior walls (x=6..65, z=6..43), deepslate plinth, brick pilasters, tall arched windows."""
+    """Red-brick exterior walls (x=2..57, z=6..39), deepslate plinth, pilasters, arched & shuttered windows."""
     B = b.box
-    north_piers = {6, 10, 15, 20, 26, 32, 38, 44, 50, 56, 61, 65}
-    south_piers = {6, 12, 18, 24, 30, 35, 41, 46, 52, 58, 65}
-    side_piers = {6, 12, 18, 25, 31, 37, 43}
+    north_piers = {2, 7, 12, 17, 23, 29, 35, 41, 47, 52, 57}
+    south_piers = {2, 8, 15, 20, 26, 32, 38, 43, 47, 52, 57}
+    side_piers = {6, 12, 17, 23, 28, 34, 39}
 
-    for z, piers in ((6, north_piers), (43, south_piers)):
-        for x in range(6, 66):
+    for z, piers in ((6, north_piers), (39, south_piers)):
+        for x in range(2, 58):
             b.block(x, 4, z, plinth_at(x, z))
             if x in piers:
-                B((x, 4, z), (x, 9, z), 'deepslate_bricks' if z == 6 and x in (10, 15) else 'stone_bricks')
+                B((x, 4, z), (x, 9, z), 'deepslate_bricks' if z == 6 and x in (7, 12) else 'stone_bricks')
             else:
                 for y in range(5, 10):
                     b.block(x, y, z, brick_at(x, y, z))
             b.block(x, EAVES_Y, z, f'{WOOD}_log', {'axis': 'x'})
 
-    for x in (6, 65):
-        for z in range(7, 43):
+    for x in (2, 57):
+        for z in range(7, 39):
             b.block(x, 4, z, plinth_at(x, z))
             if z in side_piers:
                 B((x, 4, z), (x, 9, z), 'stone_bricks')
@@ -323,193 +284,192 @@ def build_outer_walls(b):
                     b.block(x, y, z, brick_at(x, y, z))
             b.block(x, EAVES_Y, z, f'{WOOD}_log', {'axis': 'z'})
 
-    for x0 in (22, 28, 34, 40, 46, 52, 57, 62):
+    # North wall arched windows (leaving bricks at x=30,34,38,42 and x=52 pier for solid sign backing)
+    for x0 in (19, 25, 31, 43, 48):
         B((x0, 5, 6), (x0 + 2, 8, 6), 'glass', over=True)
         stairs(b, x0, 8, 6, 'brick', 'east', 'top')
         stairs(b, x0 + 2, 8, 6, 'brick', 'west', 'top')
+    for x0 in (36, 54):
+        B((x0, 5, 6), (x0 + 1, 8, 6), 'glass', over=True)
+        stairs(b, x0, 8, 6, 'brick', 'east', 'top')
+        stairs(b, x0 + 1, 8, 6, 'brick', 'west', 'top')
 
-    for x0 in (20, 26, 37, 42, 48, 54, 60):
-        B((x0, 5, 43), (x0 + 2, 8, 43), 'glass', over=True)
-        stairs(b, x0, 8, 43, 'brick', 'east', 'top')
-        stairs(b, x0 + 2, 8, 43, 'brick', 'west', 'top')
-    for x0 in (8, 14):
-        B((x0, 7, 43), (x0 + 2, 7, 43), 'glass', over=True)
+    # South wall arched windows (Zone D, Zone F, Zone E) + Zone C clerestory
+    for x0 in (16, 22, 28, 34, 39, 48, 53):
+        B((x0, 5, 39), (x0 + 2, 8, 39), 'glass', over=True)
+        stairs(b, x0, 8, 39, 'brick', 'east', 'top')
+        stairs(b, x0 + 2, 8, 39, 'brick', 'west', 'top')
+    for x0 in (4, 10):
+        B((x0, 7, 39), (x0 + 2, 7, 39), 'glass', over=True)
 
-    for z0 in (8, 14, 20):
-        B((6, 5, z0), (6, 8, z0 + 2), 'glass', over=True)
-        stairs(b, 6, 8, z0, 'brick', 'south', 'top')
-        stairs(b, 6, 8, z0 + 2, 'brick', 'north', 'top')
-    for z0 in (27, 39):
-        B((6, 6, z0), (6, 7, z0 + 1), 'glass', over=True)
+    # West wall: Zone A & Hall windows (z=8..10, 14..15, 19..21) + Zone C solid brick with shuttered windows (ZERO west door!)
+    for z0 in (8, 19):
+        B((2, 5, z0), (2, 8, z0 + 2), 'glass', over=True)
+        stairs(b, 2, 8, z0, 'brick', 'south', 'top')
+        stairs(b, 2, 8, z0 + 2, 'brick', 'north', 'top')
+    B((2, 5, 14), (2, 8, 15), 'glass', over=True)
+    stairs(b, 2, 8, 14, 'brick', 'south', 'top')
+    stairs(b, 2, 8, 15, 'brick', 'north', 'top')
+    for z0 in (25, 35):
+        B((2, 6, z0), (2, 7, z0 + 1), 'glass', over=True)
+        for sz in (z0 - 1, z0 + 2):
+            for sy in (6, 7):
+                b.block(1, sy, sz, f'{TRIM_WOOD}_trapdoor', {
+                    'facing': 'west',
+                    'half': 'top',
+                    'open': 'true',
+                    'powered': 'false',
+                    'waterlogged': 'false',
+                })
 
-    for z0 in (8, 14, 20, 27, 33, 39):
-        B((65, 5, z0), (65, 8, z0 + 2), 'glass', over=True)
-        stairs(b, 65, 8, z0, 'brick', 'south', 'top')
-        stairs(b, 65, 8, z0 + 2, 'brick', 'north', 'top')
+    # East wall arched windows (Zone B 1A, Central Hall, Zone E; z=24..27 kept solid brick for Zone E signage)
+    for z0 in (8, 13, 19, 29, 35):
+        B((57, 5, z0), (57, 8, z0 + 2), 'glass', over=True)
+        stairs(b, 57, 8, z0, 'brick', 'south', 'top')
+        stairs(b, 57, 8, z0 + 2, 'brick', 'north', 'top')
 
-    # North facade main entrance archway opening (x=12..13 double door, x=11 & 14 sidelights)
-    B((11, 4, 6), (14, 7, 6), 'air', over=True)
+    # North facade main entrance archway opening (x=9..10 double door, x=8 & 11 sidelights)
+    B((8, 4, 6), (11, 7, 6), 'air', over=True)
+    b.block(8, 4, 6, 'deepslate_bricks', over=True)
     b.block(11, 4, 6, 'deepslate_bricks', over=True)
-    b.block(14, 4, 6, 'deepslate_bricks', over=True)
+    B((8, 5, 6), (8, 6, 6), 'glass', over=True)
     B((11, 5, 6), (11, 6, 6), 'glass', over=True)
-    B((14, 5, 6), (14, 6, 6), 'glass', over=True)
-    stairs(b, 11, 7, 6, 'brick', 'east', 'top')
-    stairs(b, 14, 7, 6, 'brick', 'west', 'top')
-
-    # Zone C dedicated exterior side door opening (x=6, z=34..35)
-    B((6, 4, 34), (6, 6, 35), 'air', over=True)
-    B((6, 6, 34), (6, 6, 35), f'{WOOD}_planks', over=True)
+    stairs(b, 8, 7, 6, 'brick', 'east', 'top')
+    stairs(b, 11, 7, 6, 'brick', 'west', 'top')
 
 
-def build_forecourt_and_yard(b):
-    """Cobblestone loading forecourt with double cart gates at z=0, covered brick archway, and SW adoption yard."""
+def build_forecourt(b):
+    """Cobblestone loading forecourt with double cart gates at z=0 and covered brick archway around ENTRANCE_X=9."""
     B = b.box
-    for x in range(6, 22):
-        if 10 <= x <= 15:
+    for x in range(2, 19):
+        if 7 <= x <= 12:
             continue
         b.block(x, 4, 0, plinth_at(x, 0))
         b.block(x, 5, 0, brick_at(x, 5, 0))
         b.block(x, 6, 0, 'stone_brick_wall')
 
-    for px in (9, 16):
+    for px in (6, 13):
         B((px, 4, 0), (px, 7, 0), 'deepslate_bricks')
         b.block(px, 8, 0, 'stone_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
         b.block(px, 7, 1, 'lantern', {'hanging': 'false', 'waterlogged': 'false'})
-    B((10, 7, 0), (15, 7, 0), f'{WOOD}_log', {'axis': 'x'})
-    B((10, 8, 0), (15, 8, 0), f'{TRIM_WOOD}_slab', {'type': 'bottom', 'waterlogged': 'false'})
-    for gx in (10, 11, 14, 15):
+    B((7, 7, 0), (12, 7, 0), f'{WOOD}_log', {'axis': 'x'})
+    B((7, 8, 0), (12, 8, 0), f'{TRIM_WOOD}_slab', {'type': 'bottom', 'waterlogged': 'false'})
+    for gx in (7, 8, 11, 12):
         b.block(gx, 4, 0, f'{WOOD}_fence_gate', gate_props('south', 'true'))
 
-    for px in (10, 15):
+    for px in (7, 12):
         B((px, 4, 3), (px, 7, 3), 'bricks')
         b.block(px, 4, 3, 'deepslate_bricks', over=True)
-    B((10, 8, 3), (15, 8, 5), f'{WOOD}_planks')
-    for x in range(10, 16):
-        if x in (11, 14):
+    B((7, 8, 3), (12, 8, 5), f'{WOOD}_planks')
+    for x in range(7, 13):
+        if x in (8, 11):
             stairs(b, x, 7, 3, 'brick', 'south', 'top')
         slab(b, x, 9, 4, TRIM_WOOD)
         stairs(b, x, 8, 2, TRIM_WOOD, 'north')
         b.block(x, 9, 5, f'{TRIM_WOOD}_stairs', {'facing': 'south', 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
-    B((11, 4, 3), (14, 6, 5), 'air', over=True)
-    B((11, 7, 4), (14, 7, 5), 'air', over=True)
+    B((8, 4, 3), (11, 6, 5), 'air', over=True)
+    B((8, 7, 4), (11, 7, 5), 'air', over=True)
 
-    for x in range(22, 66):
+    for x in range(19, 58):
         if x % 6 == 0:
             b.block(x, 4, 0, 'stone_bricks')
             b.block(x, 5, 0, 'lantern', {'hanging': 'false', 'waterlogged': 'false'})
         elif x % 2 == 0:
             b.block(x, 4, 0, 'cobblestone_wall')
 
-    for z in range(24, 48):
-        b.block(0, 4, z, 'oak_fence')
-    for x in range(1, 6):
-        b.block(x, 4, 24, 'oak_fence')
-    for x in range(1, 21):
-        b.block(x, 4, 47, 'oak_fence')
-    for z in range(44, 47):
-        b.block(20, 4, z, 'oak_fence')
-    b.block(0, 4, 34, 'oak_fence_gate', gate_props('west', 'false'), over=True)
-    b.block(0, 4, 35, 'oak_fence_gate', gate_props('west', 'false'), over=True)
-    for x, z, plant in ((2, 28, 'dandelion'), (3, 31, 'poppy'), (2, 39, 'short_grass'), (4, 42, 'dandelion'), (10, 45, 'poppy'), (15, 45, 'short_grass')):
-        b.block(x, 4, z, plant)
-    b.block(4, 4, 26, 'hay_block', {'axis': 'y'})
-    b.block(1, 4, 45, 'oak_planks')
-    b.block(5, 4, 24, 'oak_fence')
-    b.block(5, 5, 24, 'lantern', {'hanging': 'false', 'waterlogged': 'false'})
-    b.block(0, 5, 33, 'lantern', {'hanging': 'false', 'waterlogged': 'false'})
-    b.block(0, 5, 47, 'lantern', {'hanging': 'false', 'waterlogged': 'false'})
-
 
 def build_interior_partitions(b, active_demo=False):
     """Zone partitions: clear glass sightlines, acoustic C/D barrier, raised D/F shutter wall, F/E glass wall."""
     B = b.box
 
-    # 1. Zone A east wall (x = 18, z = 7..18)
-    for z in range(7, 19):
-        b.block(18, 4, z, 'bricks')
+    # 1. Zone A east wall (x = 14, z = 7..17); z = 18..22 stays open into Central Hall
+    for z in range(7, 18):
+        b.block(14, 4, z, 'bricks')
         for y in range(5, 10):
-            b.block(18, y, z, brick_at(18, y, z))
-    B((18, 4, 9), (18, 5, 10), 'air', over=True)
-    B((18, 5, 13), (18, 7, 16), 'glass', over=True)
-    B((18, 8, 19), (18, 9, 24), f'{WOOD}_log', {'axis': 'z'})
+            b.block(14, y, z, brick_at(14, y, z))
+    B((14, 4, 9), (14, 5, 10), 'air', over=True)
+    B((14, 5, 12), (14, 7, 15), 'glass', over=True)
+    B((14, 8, 18), (14, 9, 22), f'{WOOD}_log', {'axis': 'z'})
 
-    # 2. Zone A / Zone C partition (z = 25, x = 7..17)
-    for x in range(7, 18):
-        b.block(x, 4, 25, 'bricks')
+    # 2. Zone A / Zone C partition (z = 23, x = 3..14)
+    for x in range(3, 15):
+        b.block(x, 4, 23, 'bricks')
         for y in range(5, 10):
-            b.block(x, y, 25, brick_at(x, y, 25))
-    B((11, 4, 25), (12, 5, 25), 'air', over=True)
-    B((14, 5, 25), (16, 7, 25), 'glass', over=True)
+            b.block(x, y, 23, brick_at(x, y, 23))
+    B((8, 4, 23), (9, 5, 23), 'air', over=True)
+    B((11, 5, 23), (13, 7, 23), 'glass', over=True)
 
-    # 3. Zone B / Central Operating Floor partition (z = 18, x = 19..64)
-    for x in range(19, 65):
-        b.block(x, 4, 18, 'bricks')
-        B((x, 5, 18), (x, 7, 18), 'glass')
-        b.block(x, 8, 18, brick_at(x, 8, 18))
-        b.block(x, 9, 18, f'{WOOD}_log', {'axis': 'x'})
-    for x in (20, 21, 25, 26, 48, 49, 60, 61):
-        B((x, 5, 18), (x, 7, 18), 'iron_bars', dict(PANE), over=True)
-    B((22, 4, 18), (23, 5, 18), 'air', over=True)
-    B((56, 4, 18), (57, 5, 18), 'air', over=True)
+    # 3. Zone B / Central Operating Hall partition (z = 17, x = 15..56)
+    for x in range(15, 57):
+        b.block(x, 4, 17, 'bricks')
+        B((x, 5, 17), (x, 7, 17), 'glass')
+        b.block(x, 8, 17, brick_at(x, 8, 17))
+        b.block(x, 9, 17, f'{WOOD}_log', {'axis': 'x'})
+    for x in (16, 22, 23, 46, 47, 54, 55):
+        B((x, 5, 17), (x, 7, 17), 'iron_bars', dict(PANE), over=True)
+    B((18, 4, 17), (19, 5, 17), 'air', over=True)
+    B((50, 4, 17), (51, 5, 17), 'air', over=True)
 
-    # 4. South Hall north wall facing Central Operating Floor (z = 25, x = 18..64)
-    for x in range(18, 65):
-        if x in (18, 35, 52):
+    # 4. Central Operating Hall south wall facing Zones D/F/E (z = 23, x = 15..56)
+    for x in range(15, 57):
+        if x in (15, 32, 47):
             for y in range(4, 10):
-                b.block(x, y, 25, 'stone_bricks' if y == 4 else brick_at(x, y, 25))
+                b.block(x, y, 23, 'stone_bricks' if y == 4 else brick_at(x, y, 23))
             continue
-        b.block(x, 4, 25, 'bricks')
-        B((x, 5, 25), (x, 7, 25), 'glass')
-        b.block(x, 8, 25, brick_at(x, 8, 25))
-        b.block(x, 9, 25, f'{WOOD}_log', {'axis': 'x'})
-    for dx in (22, 37, 57):
-        B((dx, 4, 25), (dx + 1, 5, 25), 'air', over=True)
+        b.block(x, 4, 23, 'bricks')
+        B((x, 5, 23), (x, 7, 23), 'glass')
+        b.block(x, 8, 23, brick_at(x, 8, 23))
+        b.block(x, 9, 23, f'{WOOD}_log', {'axis': 'x'})
+    for dx in (20, 34, 50):
+        B((dx, 4, 23), (dx + 1, 5, 23), 'air', over=True)
 
-    # 5. Zone C / Zone D solid brick-and-oak acoustic partition (x = 18, z = 26..42, NO glass!)
-    for z in range(26, 43):
-        b.block(18, 4, z, 'deepslate_bricks')
+    # 5. Zone C / Zone D solid brick-and-oak acoustic partition (x = 15, z = 24..38, NO glass!)
+    for z in range(24, 39):
+        b.block(15, 4, z, 'deepslate_bricks')
         for y in range(5, 10):
-            b.block(18, y, z, f'{WOOD}_planks' if y in (5, 8) and z % 2 == 0 else brick_at(18, y, z))
-    B((18, 4, 27), (18, 5, 28), 'air', over=True)
-    b.block(18, 4, 31, 'oak_fence_gate', gate_props('east', 'false'), over=True)
-    b.block(18, 5, 31, 'air', over=True)
+            b.block(15, y, z, f'{WOOD}_planks' if y in (5, 8) and z % 2 == 0 else brick_at(15, y, z))
+    B((15, 4, 25), (15, 5, 26), 'air', over=True)
+    b.block(15, 4, 29, 'oak_fence_gate', gate_props('east', 'false'), over=True)
+    b.block(15, 5, 29, 'air', over=True)
 
-    # 6. Zone D / Zone F shared wall (x = 35, z = 26..42) with raised shutter_window at y=5, z=31..33
-    for z in range(26, 43):
-        b.block(35, 4, z, 'bricks')
+    # 6. Zone D / Zone F shared wall (x = 32, z = 24..38) with raised shutter_window at y=5, z=29..31
+    for z in range(24, 39):
+        b.block(32, 4, z, 'bricks')
         for y in range(5, 10):
-            b.block(35, y, z, brick_at(35, y, z))
-    for z in (31, 32, 33):
-        shutter_window(b, 35, 5, z, 'west', TRIM_WOOD, open_shutter=active_demo)
-    b.block(35, 4, 30, 'oak_fence_gate', gate_props('east', 'false'), over=True)
-    b.block(35, 5, 30, 'air', over=True)
+            b.block(32, y, z, brick_at(32, y, z))
+    for z in (29, 30, 31):
+        shutter_window(b, 32, 5, z, 'west', TRIM_WOOD, open_shutter=active_demo)
+    b.block(32, 4, 28, 'oak_fence_gate', gate_props('east', 'false'), over=True)
+    b.block(32, 5, 28, 'air', over=True)
 
-    # 7. Zone F / Zone E permanent single-layer clear glass wall (x = 52, z = 26..42, y=4..7)
-    glass_wall(b, 52, 26, 52, 42, y0=4, y1=7)
-    for z in range(26, 43):
-        b.block(52, 8, z, brick_at(52, 8, z))
-        b.block(52, 9, z, f'{WOOD}_log', {'axis': 'z'})
-    b.block(52, 4, 31, 'oak_fence_gate', gate_props('west', 'false'), over=True)
-    b.block(52, 5, 31, 'air', over=True)
+    # 7. Zone F / Zone E permanent single-layer clear glass wall (x = 47, z = 24..38, y=4..7)
+    glass_wall(b, 47, 24, 47, 38, y0=4, y1=7)
+    for z in range(24, 39):
+        b.block(47, 8, z, brick_at(47, 8, z))
+        b.block(47, 9, z, f'{WOOD}_log', {'axis': 'z'})
+    b.block(47, 4, 29, 'oak_fence_gate', gate_props('west', 'false'), over=True)
+    b.block(47, 5, 29, 'air', over=True)
 
 
 def build_trusses_and_roof(b):
-    """Heavy dark-oak/spruce trusses (y=10..16), stepped monitor skylight roof (y=10..17), brick chimney stack."""
+    """Heavy dark-oak/spruce trusses (y=10..16), stepped monitor skylight roof (y=10..17), ZERO chimney."""
     B = b.box
 
-    for tx in (12, 18, 24, 30, 36, 42, 48, 54, 60):
-        for z in range(7, 43):
+    truss_xs = (8, 14, 20, 26, 32, 38, 44, 50)
+    for tx in truss_xs:
+        for z in range(7, 39):
             b.block(tx, 10, z, f'{WOOD}_log', {'axis': 'z'})
-        for pz in (14, 24, 25, 35):
-            top = 16 if pz in (24, 25) else 14
+        for pz in (13, 22, 23, 32):
+            top = 16 if pz in (22, 23) else 14
             B((tx, 11, pz), (tx, top, pz), f'{WOOD}_log', {'axis': 'y'})
         b.block(tx, 11, 10, f'stripped_{WOOD}_log', {'axis': 'y'})
-        b.block(tx, 11, 39, f'stripped_{WOOD}_log', {'axis': 'y'})
-        B((tx, 14, 15), (tx, 14, 34), f'{WOOD}_log', {'axis': 'z'})
+        b.block(tx, 11, 35, f'stripped_{WOOD}_log', {'axis': 'y'})
+        B((tx, 14, 14), (tx, 14, 31), f'{WOOD}_log', {'axis': 'z'})
 
-    for x in range(5, 67):
-        is_trim = x in (5, 6, 65, 66) or x % 12 == 0
+    for x in range(1, 59):
+        is_trim = x in (1, 2, 8, 14, 20, 26, 32, 38, 44, 50, 57, 58)
         mat = 'deepslate_brick' if is_trim else TRIM_WOOD
+        # North lower slope (z=5..12)
         slab(b, x, 10, 5, mat)
         stairs(b, x, 10, 6, mat, 'south')
         slab(b, x, 11, 7, mat)
@@ -517,45 +477,44 @@ def build_trusses_and_roof(b):
         stairs(b, x, 11, 9, mat, 'south')
         slab(b, x, 12, 10, mat)
         slab(b, x, 12, 11, mat)
-        slab(b, x, 12, 12, mat)
-        stairs(b, x, 12, 13, mat, 'south')
+        stairs(b, x, 12, 12, mat, 'south')
 
-        slab(b, x, 10, 44, mat)
-        stairs(b, x, 10, 43, mat, 'north')
-        slab(b, x, 11, 42, mat)
-        slab(b, x, 11, 41, mat)
-        stairs(b, x, 11, 40, mat, 'north')
-        slab(b, x, 12, 39, mat)
-        slab(b, x, 12, 38, mat)
-        slab(b, x, 12, 37, mat)
-        stairs(b, x, 12, 36, mat, 'north')
+        # South lower slope (z=33..40)
+        slab(b, x, 10, 40, mat)
+        stairs(b, x, 10, 39, mat, 'north')
+        slab(b, x, 11, 38, mat)
+        slab(b, x, 11, 37, mat)
+        stairs(b, x, 11, 36, mat, 'north')
+        slab(b, x, 12, 35, mat)
+        slab(b, x, 12, 34, mat)
+        stairs(b, x, 12, 33, mat, 'north')
 
-    for x in (6, 65):
-        for z in range(7, 14):
+    for x in (2, 57):
+        for z in range(7, 13):
             top_y = 11 if z <= 9 else 12
             for y in range(10, top_y):
                 b.block(x, y, z, brick_at(x, y, z))
-        for z in range(36, 43):
-            top_y = 11 if z >= 40 else 12
+        for z in range(33, 39):
+            top_y = 11 if z >= 36 else 12
             for y in range(10, top_y):
                 b.block(x, y, z, brick_at(x, y, z))
 
-    for z in (14, 35):
-        for x in range(6, 66):
+    for z in (13, 32):
+        for x in range(2, 58):
             b.block(x, 12, z, f'{WOOD}_planks')
-            if x in (6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 65):
+            if x in (2, 57, *truss_xs):
                 b.block(x, 13, z, f'{WOOD}_log', {'axis': 'y'})
             else:
                 b.block(x, 13, z, 'glass')
             b.block(x, 14, z, f'{WOOD}_log', {'axis': 'x'})
 
-    for x in range(5, 67):
-        is_trim = x in (5, 6, 65, 66) or x % 12 == 0
+    for x in range(1, 59):
+        is_trim = x in (1, 2, 8, 14, 20, 26, 32, 38, 44, 50, 57, 58)
         mat = 'deepslate_brick' if is_trim else TRIM_WOOD
-        skylight = (not is_trim) and (x % 6 in (2, 3, 4))
-        for z in range(14, 36):
-            front = z <= 24
-            d = min(z - 14, 35 - z)
+        skylight = (not is_trim) and ((x - 2) % 6 in (2, 3, 4))
+        for z in range(13, 33):
+            front = z <= 22
+            d = min(z - 13, 32 - z)
             if d in (0, 1):
                 if d == 0:
                     slab(b, x, 15, z, mat)
@@ -573,273 +532,274 @@ def build_trusses_and_roof(b):
             else:
                 if skylight and d in (7, 8):
                     b.block(x, 17, z, 'glass')
-                elif d >= 9:
+                elif d >= 8:
                     slab(b, x, 17, z, 'deepslate_brick')
                 else:
                     slab(b, x, 17, z, mat)
 
-    for x in (6, 65):
-        for z in range(15, 35):
-            d = min(z - 14, 35 - z)
+    for x in (2, 57):
+        for z in range(14, 32):
+            d = min(z - 13, 32 - z)
             top_y = 15 if d <= 1 else (16 if d <= 5 else 17)
             for y in range(11, top_y):
-                if 21 <= z <= 28 and 13 <= y <= 15:
+                if 19 <= z <= 26 and 13 <= y <= 15:
                     b.block(x, y, z, 'glass')
                 else:
                     b.block(x, y, z, brick_at(x, y, z))
 
-    for x in (31, 32):
-        for z in (30, 31):
-            b.block(x, 9, z, 'deepslate_bricks', over=True)
-            for y in range(10, 17):
-                b.block(x, y, z, brick_at(x, y, z, salt=41), over=True)
-            b.block(x, 17, z, 'brick_wall', over=True)
-
 
 def furnish_zones(b, active_demo=False):
-    """Place doors, machines, vanilla rail tracks, gravity pits, signs, furniture, barrels, and lanterns."""
+    """Place doors, machines, vanilla rail tracks, single gravity stack, signs, furniture, barrels, and lanterns."""
     b.strict = True
     occ = 'true' if active_demo else 'false'
 
     # ---- Doors ----
-    door_pair(b, 12, 6, 'north', kind=WOOD, y=WALK_Y)
-    door_pair(b, 18, 9, 'west', kind='waxed_copper', y=WALK_Y)
-    door_pair(b, 11, 25, 'north', kind='waxed_copper', y=WALK_Y)
-    door_pair(b, 6, 34, 'west', kind=WOOD, y=WALK_Y)
-    door_pair(b, 18, 27, 'west', kind='waxed_copper', y=WALK_Y)
-    door_pair(b, 22, 18, 'south', kind='waxed_copper', y=WALK_Y)
-    door_pair(b, 56, 18, 'south', kind='waxed_copper', y=WALK_Y)
-    door_pair(b, 22, 25, 'north', kind='waxed_copper', y=WALK_Y)
-    door_pair(b, 37, 25, 'north', kind='waxed_copper', y=WALK_Y)
-    door_pair(b, 57, 25, 'north', kind='waxed_copper', y=WALK_Y)
+    door_pair(b, 9, 6, 'north', kind=WOOD, y=WALK_Y)            # Forecourt -> Zone A
+    door_pair(b, 14, 9, 'west', kind='waxed_copper', y=WALK_Y)   # Zone A -> Zone B
+    door_pair(b, 8, 23, 'north', kind='waxed_copper', y=WALK_Y)  # Zone A -> Zone C
+    door_pair(b, 15, 25, 'west', kind='waxed_copper', y=WALK_Y)  # Zone C -> Zone D
+    door_pair(b, 18, 17, 'south', kind='waxed_copper', y=WALK_Y) # Zone B 1C <-> Central Hall
+    door_pair(b, 50, 17, 'south', kind='waxed_copper', y=WALK_Y) # Zone B 1A <-> Central Hall
+    door_pair(b, 20, 23, 'north', kind='waxed_copper', y=WALK_Y) # Central Hall <-> Zone D
+    door_pair(b, 34, 23, 'north', kind='waxed_copper', y=WALK_Y) # Central Hall <-> Zone F
+    door_pair(b, 50, 23, 'north', kind='waxed_copper', y=WALK_Y) # Central Hall <-> Zone E
 
-    # ---- Forecourt Signs & Crates (all solid-backed) ----
-    wall_sign(b, 12, 7, 1, 'south', ['红砖油库里加工厂', 'SHOWA YUKKURI', 'PROCESSING HALL', ''])
-    wall_sign(b, 10, 6, 2, 'north', ['接待 · 入厂检疫', 'A区 · 前庭入口', '', ''])
-    for x, z, facing in ((7, 2, 'east'), (8, 2, 'east'), (17, 2, 'west'), (18, 2, 'west')):
+    # ---- Forecourt Signs & Crates (all solid-backed, plain Chinese <= 15 chars/line) ----
+    wall_sign(b, 9, 7, 1, 'south', ['红砖油库里加工厂', 'A区接待检疫', '标准流水线作业', ''])
+    wall_sign(b, 7, 6, 2, 'north', ['正门入厂检疫', '访客请走大门', '工头台领活分流', ''])
+    for x, z, facing in ((3, 2, 'east'), (4, 2, 'east'), (15, 2, 'west'), (16, 2, 'west')):
         b.block(x, WALK_Y, z, 'mcyukkuri:produce_crate', {'facing': facing, 'wood': TRIM_WOOD},
                 {'id': string('mcyukkuri:produce_crate')})
-    barrel(b, 7, WALK_Y, 4, 'up')
-    barrel(b, 18, WALK_Y, 4, 'up')
-    b.block(19, WALK_Y, 2, 'hay_block', {'axis': 'y'})
-    b.block(20, WALK_Y, 2, 'hay_block', {'axis': 'y'})
+    barrel(b, 3, WALK_Y, 4, 'up')
+    barrel(b, 16, WALK_Y, 4, 'up')
+    b.block(17, WALK_Y, 2, 'hay_block', {'axis': 'y'})
+    b.block(18, WALK_Y, 2, 'hay_block', {'axis': 'y'})
 
-    # ---- Zone A: Reception & Quarantine (x=7..18, z=7..24) ----
-    for z in range(10, 15):
-        b.block(9, WALK_Y, z, 'oak_planks')
-        slab(b, 9, WALK_Y + 1, z, 'oak')
-    bench(b, [(7, 11), (7, 12), (7, 13)], 'z', wood='oak', y=WALK_Y)
-    wall_sign(b, 7, 6, 11, 'east', ['厂务告示板', '先去饰清洗全剃', '再精细控甜定型', '禁对馒头原料用防药'])
-    wall_sign(b, 7, 6, 13, 'east', ['工头接待处', '对话领活 · 领养良油', '外勤入厂开篮分流', ''])
-    chest(b, 8, 8, 'south', y=WALK_Y)
-    for x, z in ((15, 7), (16, 7), (17, 7), (17, 8)):
+    # ---- Zone A: North Reception & Quarantine (x=3..14, z=7..22) ----
+    for z in range(10, 14):
+        b.block(5, WALK_Y, z, 'oak_planks')
+        slab(b, 5, WALK_Y + 1, z, 'oak')
+    bench(b, [(3, 10), (3, 11), (3, 12)], 'z', wood='oak', y=WALK_Y)
+    wall_sign(b, 3, 6, 11, 'east', ['工头接待处', '对话领活领养', '外勤来料先检疫', ''])
+    wall_sign(b, 3, 6, 13, 'east', ['厂区流程说明', '先擦干剃毛控甜', '再进冷柜定型', '馒头原料禁防药'])
+    chest(b, 4, 7, 'south', y=WALK_Y)
+    for x, z in ((11, 7), (12, 7), (13, 7), (13, 8)):
         b.block(x, WALK_Y, z, 'mcyukkuri:produce_crate', {'facing': 'south', 'wood': 'oak'},
                 {'id': string('mcyukkuri:produce_crate')})
-    barrel(b, 14, WALK_Y, 7, 'up')
-    barrel(b, 14, WALK_Y, 8, 'up')
-    chest(b, 16, 8, 'south', y=WALK_Y)
+    barrel(b, 10, WALK_Y, 7, 'up')
+    barrel(b, 10, WALK_Y, 8, 'up')
+    chest(b, 12, 8, 'south', y=WALK_Y)
 
-    # ---- Zone B: Reproduction Line (x=19..64, z=7..17, EAST -> WEST) ----
-    # 1A Preprocessing (East, x=57..63)
-    for x in range(58, 63):
+    # ---- Zone B: North Reproduction Line (x=15..56, z=7..16, EAST -> WEST) ----
+    # 1A Preprocessing (East, x=49..56)
+    for x in range(50, 55):
         b.block(x, WALK_Y, 9, 'oak_planks')
-    bench(b, [(59, 10), (60, 10)], 'x', wood='oak', y=WALK_Y)
-    chest(b, 58, 7, 'south', y=WALK_Y)
-    chest(b, 59, 7, 'south', y=WALK_Y)
-    b.block(62, WALK_Y, 7, 'water_cauldron', {'level': '3'})
-    barrel(b, 63, WALK_Y, 7, 'up')
-    barrel(b, 63, WALK_Y, 8, 'up')
-    wall_sign(b, 61, 6, 7, 'south', ['1A 预处理工位', '三部位去势留茎生', '喂预防药 + 橙汁点滴', ''])
-    b.block(60, WALK_Y, 11, 'mcyukkuri:restraint_frame', {'occupied': occ})
+    bench(b, [(51, 10), (52, 10)], 'x', wood='oak', y=WALK_Y)
+    chest(b, 50, 7, 'south', y=WALK_Y)
+    chest(b, 51, 7, 'south', y=WALK_Y)
+    b.block(54, WALK_Y, 7, 'water_cauldron', {'level': '3'})
+    barrel(b, 55, WALK_Y, 7, 'up')
+    barrel(b, 55, WALK_Y, 8, 'up')
+    wall_sign(b, 52, 6, 7, 'south', ['1A 预处理工位', '去饰留茎生', '喂药配橙汁吊命', ''])
+    b.block(52, WALK_Y, 11, 'mcyukkuri:restraint_frame', {'occupied': occ})
 
-    # 1B Maternity Row (Center, x=34..52): 4x brood_restraint at x=36, 40, 44, 48, z=11
-    for x in range(34, 51):
+    # 1B Maternity Row (x=28..45): 4x brood_restraint at x=30, 34, 38, 42, z=11
+    for x in range(28, 46):
         b.block(x, WALK_Y, 10, 'oak_slab', {'type': 'bottom', 'waterlogged': 'false'})
-    for bx in (36, 40, 44, 48):
+    for bx in (30, 34, 38, 42):
         b.block(bx, WALK_Y, 11, 'mcyukkuri:brood_restraint', {'facing': 'south', 'occupied': occ}, over=True)
         barrel(b, bx, WALK_Y, 8, 'up')
-        wall_sign(b, bx, 5, 7, 'south', ['固定产台', '纯茎生 · 橙汁吊命', '', ''])
+        wall_sign(b, bx, 5, 7, 'south', ['固定产台', '纯茎生留底', '橙汁吊命连续产', ''])
 
-    # Continuous EAST -> WEST vanilla rail at z=12 (x=50 west to x=24) + south reject spur at x=24
-    for x in (50, 49, 44, 43, 42, 38, 37, 36, 30, 29):
+    # Continuous EAST -> WEST vanilla rail at z=12 (x=44 -> x=20) + south reject spur at x=20
+    for x in (44, 43, 38, 37, 36, 32, 31, 30, 29, 28):
         rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    for lx in (29, 37, 43, 49):
+    for lx in (29, 31, 37, 43):
         lever_block(b, lx, WALK_Y, 11, facing='south', face='floor', powered=active_demo)
-    for x in (48, 47, 46, 45, 41, 40, 39, 35, 34, 33, 32, 31):
+    for x in (42, 41, 40, 39, 35, 34, 33, 27, 26, 25):
         rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='rail')
-    rail_block(b, 28, 12, 'east_west', y=WALK_Y, kind='detector_rail', powered=False)
-    for x in (27, 26, 25):
+    rail_block(b, 24, 12, 'east_west', y=WALK_Y, kind='detector_rail', powered=False)
+    for x in (23, 22, 21):
         rail_block(b, x, 12, 'east_west', y=WALK_Y, kind='powered_rail', powered=False)
-    lever_block(b, 26, WALK_Y, 11, facing='south', face='floor', powered=False)
+    lever_block(b, 22, WALK_Y, 11, facing='south', face='floor', powered=False)
 
-    # Junction at (24, 4, 12): coming from east (+x) turning south (+z) -> 'south_east'
-    rail_block(b, 24, 12, 'south_east', y=WALK_Y, kind='rail')
-    lever_block(b, 24, WALK_Y, 11, facing='south', face='floor', powered=False)
-    for z in range(13, 17):
-        rail_block(b, 24, z, 'north_south', y=WALK_Y, kind='rail')
-    b.block(24, WALK_Y, 17, 'oak_fence_gate', gate_props('south', 'false'), over=True)
+    # 1C West Sorting (x=16..20): curve at (20,4,12) south down z=13..15 to oak_fence_gate (20,4,16)
+    rail_block(b, 20, 12, 'south_east', y=WALK_Y, kind='rail')
+    lever_block(b, 20, WALK_Y, 11, facing='south', face='floor', powered=False)
+    for z in range(13, 16):
+        rail_block(b, 20, z, 'north_south', y=WALK_Y, kind='rail')
+    b.block(20, WALK_Y, 16, 'oak_fence_gate', gate_props('south', 'false'), over=True)
 
-    # 1C Sorting Junction (West, x=20..24)
     for z in (11, 12):
-        b.block(20, WALK_Y, z, 'oak_planks')
-        b.block(21, WALK_Y, z, 'oak_planks')
-    b.block(21, WALK_Y, 9, f'stripped_{TRIM_WOOD}_log', {'axis': 'y'})
-    b.block(21, WALK_Y + 1, 9, f'stripped_{TRIM_WOOD}_log', {'axis': 'y'})
-    wall_sign(b, 21, WALK_Y + 1, 10, 'south', ['1C 初筛分选台', '健康赤油 -> C区', '不足/旧亲 -> F压榨', ''])
-    chest(b, 19, 7, 'east', y=WALK_Y)
-    for cx in (20, 21, 22):
+        b.block(16, WALK_Y, z, 'oak_planks')
+        b.block(17, WALK_Y, z, 'oak_planks')
+    b.block(17, WALK_Y, 9, f'stripped_{TRIM_WOOD}_log', {'axis': 'y'})
+    b.block(17, WALK_Y + 1, 9, f'stripped_{TRIM_WOOD}_log', {'axis': 'y'})
+    wall_sign(b, 17, WALK_Y + 1, 10, 'south', ['1C 初筛分选台', '好子油送去C区', '次品老油进F压榨', ''])
+    for cx in (16, 17, 18):
         chest(b, cx, 7, 'south', y=WALK_Y)
-    barrel(b, 23, WALK_Y, 7, 'up')
+    barrel(b, 19, WALK_Y, 7, 'up')
 
-    # ---- Zone C: Young Pre-sweetening Buffer (x=7..17, z=26..42) ----
-    b.block(10, WALK_Y, 30, 'mcyukkuri:straw_nest', {'facing': 'south', 'north': 'false', 'east': 'false', 'south': 'false', 'west': 'false'})
-    b.block(14, WALK_Y, 36, 'mcyukkuri:straw_nest', {'facing': 'north', 'north': 'false', 'east': 'false', 'south': 'false', 'west': 'false'})
-    b.bowl(9, 34, y=WALK_Y, grain=6)
-    b.bowl(13, 39, y=WALK_Y, grain=6)
-    b.waterer(9, 36, y=WALK_Y, water=6)
-    b.waterer(15, 39, y=WALK_Y, water=6)
-    barrel(b, 8, WALK_Y, 41, 'up')
-    b.block(16, WALK_Y, 41, 'hay_block', {'axis': 'y'})
-    bench(b, [(8, 27), (9, 27)], 'x', wood='oak', y=WALK_Y)
-    wall_sign(b, 17, 6, 31, 'west', ['幼体上线闸口', '预甜达标入D区2A', '', ''])
-    place_carpet(b, 9, 29, 15, 32, 'light_blue', y=WALK_Y)
-    place_carpet(b, 11, 35, 16, 38, 'yellow', y=WALK_Y)
+    # ---- Zone C: Indoor Nursery Buffer (x=3..14, z=24..38) ----
+    # Interior oak fence at z=27 with 2-wide walk-in oak_fence_gate aligned with north double door (x=8..9)
+    for x in range(3, 15):
+        if x in (8, 9):
+            b.block(x, WALK_Y, 27, 'oak_fence_gate', gate_props('north', 'false'))
+        else:
+            b.block(x, WALK_Y, 27, 'oak_fence')
+    b.block(6, WALK_Y, 30, 'mcyukkuri:straw_nest', {'facing': 'south', 'north': 'false', 'east': 'false', 'south': 'false', 'west': 'false'})
+    b.block(11, WALK_Y, 34, 'mcyukkuri:straw_nest', {'facing': 'north', 'north': 'false', 'east': 'false', 'south': 'false', 'west': 'false'})
+    b.bowl(5, 33, y=WALK_Y, grain=6)
+    b.bowl(10, 37, y=WALK_Y, grain=6)
+    b.waterer(5, 35, y=WALK_Y, water=6)
+    b.waterer(12, 37, y=WALK_Y, water=6)
+    barrel(b, 4, WALK_Y, 37, 'up')
+    b.block(13, WALK_Y, 37, 'hay_block', {'axis': 'y'})
+    bench(b, [(4, 25), (5, 25)], 'x', wood='oak', y=WALK_Y)
+    wall_sign(b, 14, 6, 25, 'west', ['C区 育幼缓冲栏', '开门挑幼油领养', '东门去馒头线', ''])
+    wall_sign(b, 14, 6, 29, 'west', ['上线送油闸口', '只放灵梦和魔理沙', '推开闸门上轨道', ''])
+    place_carpet(b, 5, 29, 12, 31, 'light_blue', y=WALK_Y)
+    place_carpet(b, 7, 33, 13, 36, 'yellow', y=WALK_Y)
 
-    # ---- Zone D: Manju Line (x=19..34, z=26..42, Reimu & Marisa ONLY) ----
-    # Straight eastbound rail along z=31 (x=20..31) -> open thermal sweetening pad at (32, 4, 31)
-    for x in (20, 22, 25, 27, 31):
-        rail_block(b, x, 31, 'east_west', y=WALK_Y, kind='rail')
-    # 2A wash brake (x=21), 2B shave brake (x=26)
-    rail_block(b, 21, 31, 'east_west', y=WALK_Y, kind='powered_rail', powered=False)
-    b.block(21, WALK_Y, 30, 'stone_bricks')
-    lever_block(b, 21, WALK_Y + 1, 30, facing='south', face='floor', powered=False)
+    # ---- Zone D: Manju Line (x=16..31, z=24..38, Reimu & Marisa ONLY) ----
+    # Straight eastbound rail along z=29 (x=17..28, y=4) -> open pad (29,4,29)
+    rail_block(b, 17, 29, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 18, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=False)  # 2A Dry Wipe brake
+    rail_block(b, 19, 29, 'east_west', y=WALK_Y, kind='rail')
+    for x in (20, 21):
+        rail_block(b, x, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    rail_block(b, 22, 29, 'east_west', y=WALK_Y, kind='rail')
+    rail_block(b, 23, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=False)  # 2B Full Shave brake
+    rail_block(b, 24, 29, 'east_west', y=WALK_Y, kind='rail')
+    for x in (25, 26, 27):
+        rail_block(b, x, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    rail_block(b, 28, 29, 'east_west', y=WALK_Y, kind='rail')
 
-    for x in (23, 24):
-        rail_block(b, x, 31, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    b.block(23, WALK_Y, 30, 'stone_bricks')
-    lever_block(b, 23, WALK_Y + 1, 30, facing='south', face='floor', powered=active_demo)
+    # 2A Dry Wipe: bench (17..19,4,28), wash_cloth chest (17,4,27), rinse water_cauldron behind bench (19,4,27)
+    b.block(17, WALK_Y, 28, 'oak_planks')
+    b.block(18, WALK_Y, 28, 'stone_bricks')
+    lever_block(b, 18, WALK_Y + 1, 28, facing='south', face='floor', powered=False)
+    b.block(19, WALK_Y, 28, 'oak_planks')
+    chest(b, 17, 27, 'north', y=WALK_Y)
+    b.block(19, WALK_Y, 27, 'water_cauldron', {'level': '3'})
+    wall_sign(b, 16, 5, 28, 'east', ['2A 干布擦拭台', '干布擦净别沾水', '水槽只用来拧布', ''])
 
-    rail_block(b, 26, 31, 'east_west', y=WALK_Y, kind='powered_rail', powered=False)
+    # Booster lever for x=20..21
+    b.block(20, WALK_Y, 28, 'stone_bricks')
+    lever_block(b, 20, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
 
-    for x in (28, 29, 30):
-        rail_block(b, x, 31, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    b.block(29, WALK_Y, 30, 'stone_bricks')
-    lever_block(b, 29, WALK_Y + 1, 30, facing='south', face='floor', powered=active_demo)
+    # 2B Full Shave: shearing bench & shears chest (23..24,4,28)
+    b.block(23, WALK_Y, 28, 'oak_planks')
+    lever_block(b, 23, WALK_Y + 1, 28, facing='south', face='floor', powered=False)
+    chest(b, 24, 28, 'north', y=WALK_Y)
+    wall_sign(b, 23, WALK_Y, 27, 'north', ['2B 全剃无毛位', '剪刀剃净成无毛', '留着恐吓更好控', ''])
 
-    # 2A 去饰清洗位 (north side of rail so south camera/walkway stays unobstructed)
-    b.block(22, WALK_Y, 30, 'water_cauldron', {'level': '3'})
-    barrel(b, 20, WALK_Y, 30, 'up')
-    chest(b, 20, 29, 'south', y=WALK_Y)
-    wall_sign(b, 19, 5, 30, 'east', ['2A 去饰清洗位', '摘饰+温水去污', '不安预热 45-55', ''])
+    # Booster lever for x=25..27
+    b.block(25, WALK_Y, 28, 'stone_bricks')
+    lever_block(b, 25, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
 
-    # 2B 全剃无毛位
-    b.block(25, WALK_Y, 30, 'oak_planks')
-    b.block(26, WALK_Y, 30, 'oak_planks')
-    lever_block(b, 26, WALK_Y + 1, 30, facing='south', face='floor', powered=False)
-    chest(b, 27, 30, 'south', y=WALK_Y)
-    wall_sign(b, 26, WALK_Y, 29, 'north', ['2B 全剃无毛位', '剪刀剃净成无毛态', '不安落入 60-72', ''])
+    # 2C Mental-Trauma Sweetening at (29,4,29): open non-rail pad (NO campfire/trapdoors!),
+    # intimidation table (28..29,4,28) + chest (27,4,28) + shutter lever (31,4,28)
+    chest(b, 27, 28, 'north', y=WALK_Y)
+    b.block(28, WALK_Y, 28, 'oak_planks')
+    b.block(29, WALK_Y, 28, 'oak_planks')
+    lever_block(b, 31, WALK_Y, 28, facing='south', face='floor', powered=active_demo)
+    wall_sign(b, 31, 5, 27, 'west', ['2C 恐吓控甜台', '只吓不烤禁加药', '吓过头推去F区', ''])
+    wall_sign(b, 31, 6, 30, 'west', ['威慑观察窗', '拉杆开窗看压榨', '甜度够了送南线', ''])
 
-    # 2C 精细控甜台 at (32, 4, 31): open pad over campfire(y=1) + spruce_trapdoor(y=2) + iron_trapdoor(y=3)
-    sweeten_pad_stack(b, 32, 31, wood=TRIM_WOOD, lit=active_demo, open_damper=active_demo)
-    lever_block(b, 31, WALK_Y, 30, facing='south', face='floor', powered=active_demo)
-    wall_sign(b, 34, 5, 28, 'west', ['2C 精细控甜工位', '开窗威慑+底温微炙', '72-92 禁防非油症药', ''])
-    wall_sign(b, 34, 6, 30, 'west', ['威慑玻璃窗', '拉开挡板目击压榨', '', ''])
+    # 2E Industrial Stasis Setting Chamber: (29,4,30..31) -> ascending_south (29,4,32)
+    # -> steel deck (29,5,33..34) -> stasis_chiller (29,5,35) -> hopper (29,4,35) -> barrels (27..28,4,35)
+    for pz in (33, 34):
+        b.block(29, WALK_Y, pz, 'stone_bricks')
+    b.block(30, WALK_Y, 34, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
+    b.block(30, WALK_Y, 35, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
+    b.block(29, WALK_Y, 36, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
 
-    # 2E Industrial Stasis Setting Chamber: 90° south rail spur (32,4,32..33) -> ascending_south (32,4,34)
-    # -> level deck (32,5,35..36) -> stasis_chiller (32,5,37) -> exposed hopper (32,4,37) -> double chest (30..31,4,37)
-    for pz in (35, 36):
-        b.block(32, WALK_Y, pz, 'stone_bricks')
-    b.block(33, WALK_Y, 36, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
-    b.block(33, WALK_Y, 37, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
-    b.block(32, WALK_Y, 38, 'deepslate_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
+    rail_block(b, 29, 30, 'north_south', y=WALK_Y, kind='rail')
+    rail_block(b, 29, 31, 'north_south', y=WALK_Y, kind='rail')
+    rail_block(b, 29, 32, 'ascending_south', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    lever_block(b, 28, WALK_Y, 32, facing='east', face='floor', powered=active_demo)
+    rail_block(b, 29, 33, 'north_south', y=WALK_Y + 1, kind='rail')
+    rail_block(b, 29, 34, 'north_south', y=WALK_Y + 1, kind='detector_rail', powered=False)
 
-    rail_block(b, 32, 32, 'north_south', y=WALK_Y, kind='rail')
-    rail_block(b, 32, 33, 'north_south', y=WALK_Y, kind='rail')
-    rail_block(b, 32, 34, 'ascending_south', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    lever_block(b, 31, WALK_Y, 34, facing='east', face='floor', powered=active_demo)
-    rail_block(b, 32, 35, 'north_south', y=WALK_Y + 1, kind='rail')
-    rail_block(b, 32, 36, 'north_south', y=WALK_Y + 1, kind='detector_rail', powered=False)
+    b.block(29, WALK_Y + 1, 35, 'mcyukkuri:stasis_chiller', {'facing': 'north', 'active': occ}, over=True)
+    b.block(29, WALK_Y, 35, 'hopper', {'enabled': 'true', 'facing': 'west'})
+    barrel(b, 28, WALK_Y, 35, 'north')
+    barrel(b, 27, WALK_Y, 35, 'north')
+    wall_sign(b, 31, 5, 35, 'west', ['2E 冷雾定型台', '不用冰块不堵车', '漏斗直落成品桶', ''])
 
-    b.block(32, WALK_Y + 1, 37, 'mcyukkuri:stasis_chiller', {'facing': 'north', 'active': occ}, over=True)
-    b.block(32, WALK_Y, 37, 'hopper', {'enabled': 'true', 'facing': 'west'})
-    barrel(b, 31, WALK_Y, 37, 'north')
-    barrel(b, 30, WALK_Y, 37, 'north')
-    wall_sign(b, 34, 5, 37, 'west', ['2E 假死定型台', '漏斗直入成品馒头桶', '冷雾定型无冰阻流', ''])
+    # ---- Zone F: Single-Hopper Elevated Pressing Bay (x=33..46, z=24..38) ----
+    # West Reject Chute (z=29, open walkway at x=33): powered_rail (34,4,29) -> ascending_east (35,4,29) -> activator (36,5,29)
+    rail_block(b, 34, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    rail_block(b, 35, 29, 'ascending_east', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    b.block(35, WALK_Y, 28, 'stone_bricks')
+    lever_block(b, 35, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
+    b.block(36, WALK_Y, 29, 'deepslate_bricks')
+    rail_block(b, 36, 29, 'east_west', y=WALK_Y + 1, kind='activator_rail', powered=active_demo)
 
-    # ---- Zone F: Elevated Gravity-Fed Pressing Bay (x=36..51, z=26..42) ----
-    # West Reject Chute: open walkway at x=36, rail x=37..38 (y=4) -> ascending_east x=39 (y=4) -> activator_rail (40,5,31)
-    for x in (37, 38):
-        rail_block(b, x, 31, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    rail_block(b, 39, 31, 'ascending_east', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    b.block(38, WALK_Y, 30, 'stone_bricks')
-    lever_block(b, 38, WALK_Y + 1, 30, facing='south', face='floor', powered=active_demo)
-    b.block(40, WALK_Y, 31, 'deepslate_bricks')
-    rail_block(b, 40, 31, 'east_west', y=WALK_Y + 1, kind='activator_rail', powered=active_demo)
+    # East Intake Rail from Zone E (z=29): powered_rail (46..41,4,29) -> ascending_west (40,4,29) -> activator (39,5,29)
+    for x in range(41, 47):
+        rail_block(b, x, 29, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    rail_block(b, 40, 29, 'ascending_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
+    b.block(41, WALK_Y, 28, 'stone_bricks')
+    lever_block(b, 41, WALK_Y + 1, 28, facing='south', face='floor', powered=active_demo)
+    b.block(39, WALK_Y, 29, 'deepslate_bricks')
+    rail_block(b, 39, 29, 'east_west', y=WALK_Y + 1, kind='activator_rail', powered=active_demo)
 
-    # East Intake Rail: x=51..46 (y=4) -> ascending_west x=45 (y=4) -> level x=44 (y=5) -> activator_rail (43,5,31)
-    for x in range(46, 52):
-        rail_block(b, x, 31, 'east_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    rail_block(b, 45, 31, 'ascending_west', y=WALK_Y, kind='powered_rail', powered=active_demo)
-    b.block(46, WALK_Y, 30, 'stone_bricks')
-    lever_block(b, 46, WALK_Y + 1, 30, facing='south', face='floor', powered=active_demo)
-    b.block(44, WALK_Y, 31, 'deepslate_bricks')
-    rail_block(b, 44, 31, 'east_west', y=WALK_Y + 1, kind='powered_rail', powered=active_demo)
-    b.block(43, WALK_Y, 31, 'deepslate_bricks')
-    rail_block(b, 43, 31, 'east_west', y=WALK_Y + 1, kind='activator_rail', powered=active_demo)
+    # 3 masonry piers under nw/ne/se + west flanking pier + iron_bars safety rails flanking sump pit
+    b.block(37, WALK_Y, 29, 'deepslate_bricks')  # pier under nw
+    b.block(38, WALK_Y, 29, 'deepslate_bricks')  # pier under ne
+    b.block(38, WALK_Y, 30, 'deepslate_bricks')  # pier under se
+    b.block(36, WALK_Y, 30, 'deepslate_bricks')
+    for z_rail in (31, 32, 33):
+        b.block(36, WALK_Y, z_rail, 'iron_bars', dict(PANE))
+        b.block(38, WALK_Y, z_rail, 'iron_bars', dict(PANE))
 
-    # Gantry piers flanking vat hoppers + iron_bars safety railing flanking sump pit
-    b.block(40, WALK_Y, 32, 'deepslate_bricks')
-    b.block(43, WALK_Y, 32, 'deepslate_bricks')
-    for z_rail in (33, 34, 35):
-        b.block(40, WALK_Y, z_rail, 'iron_bars', dict(PANE))
-        b.block(43, WALK_Y, z_rail, 'iron_bars', dict(PANE))
-
-    # Elevated 2x2 press_vat at x=41..42, z=31..32, y=5
+    # Elevated 2x2 press_vat at x=37..38, z=29..30, y=5
     vat_stage = '1' if active_demo else '0'
     for (vx, vz), part in {
-        (41, 31): 'nw',
-        (42, 31): 'ne',
-        (41, 32): 'sw',
-        (42, 32): 'se',
+        (37, 29): 'nw',
+        (38, 29): 'ne',
+        (37, 30): 'sw',
+        (38, 30): 'se',
     }.items():
         b.block(vx, WALK_Y + 1, vz, 'mcyukkuri:press_vat', {'part': part, 'stage': vat_stage}, over=True)
 
-    # Gravity discharge stack under press_vat:
-    # y=4: 4x hopper -> y=3: 2x composter -> y=2: 2x hopper -> y=2: double bone-meal chest
-    for hx in (41, 42):
-        b.block(hx, WALK_Y, 31, 'hopper', {'enabled': 'true', 'facing': 'south'})
-        b.block(hx, WALK_Y, 32, 'hopper', {'enabled': 'true', 'facing': 'down'})
-        b.block(hx, FLOOR_Y, 32, 'composter', {'level': ('6' if hx == 41 else '8') if active_demo else '0'}, over=True)
-        b.block(hx, FLOOR_Y - 1, 32, 'hopper', {'enabled': 'true', 'facing': 'south'}, over=True)
-        barrel(b, hx, FLOOR_Y - 1, 33, 'south')
+    # Single gravity discharge stack under sw (37,5,30):
+    # (37,4,30) down hopper -> (37,3,30) composter -> (37,2,30) south hopper -> (37,2,31) bone-meal barrel
+    b.block(37, WALK_Y, 30, 'hopper', {'enabled': 'true', 'facing': 'down'})
+    b.block(37, FLOOR_Y, 30, 'composter', {'level': '7' if active_demo else '0'}, over=True)
+    b.block(37, FLOOR_Y - 1, 30, 'hopper', {'enabled': 'true', 'facing': 'south'}, over=True)
+    barrel(b, 37, FLOOR_Y - 1, 31, 'south')
 
-    # OJ barrels & pressing signage on north bench (z=28..29)
-    barrel(b, 41, WALK_Y, 29, 'up')
-    barrel(b, 42, WALK_Y, 29, 'up')
-    barrel(b, 45, WALK_Y, 29, 'up')
-    wall_sign(b, 41, WALK_Y, 28, 'north', ['压榨线 · 2×2压榨槽', '1档橙汁吊命制裁', '2档粉碎入堆肥出骨粉', ''])
+    # OJ barrels & plain Chinese sign on north bench (z=27..28)
+    barrel(b, 37, WALK_Y, 28, 'up')
+    barrel(b, 38, WALK_Y, 28, 'up')
+    b.block(39, WALK_Y, 28, 'stone_bricks')
+    barrel(b, 42, WALK_Y, 28, 'up')
+    wall_sign(b, 39, WALK_Y, 27, 'north', ['F区 高台压榨槽', '一档出橙汁制裁', '二档榨碎出骨粉', ''])
 
-    # ---- Zone E: Adult Sorting Buffer Pen (x=53..64, z=26..42) ----
-    # Clean north frontage (z=28..29): zero exterior waste barrels
-    for x in range(53, 65):
-        b.block(x, WALK_Y, 30, 'oak_fence')
-    b.block(57, WALK_Y, 30, 'oak_fence_gate', gate_props('south', 'false'), over=True)
-    b.block(58, WALK_Y, 30, 'oak_fence_gate', gate_props('south', 'false'), over=True)
-    wall_sign(b, 53, 6, 31, 'east', ['西墙常开单层玻璃', '直视F区压榨槽与铁轨', '', ''])
+    # ---- Zone E: Adult Sorting Buffer Pen (x=48..56, z=24..38) ----
+    # Clean north pen apron (z=26..27): zero waste barrels
+    for x in range(48, 57):
+        b.block(x, WALK_Y, 28, 'oak_fence')
+    b.block(51, WALK_Y, 28, 'oak_fence_gate', gate_props('south', 'false'), over=True)
+    b.block(52, WALK_Y, 28, 'oak_fence_gate', gate_props('south', 'false'), over=True)
+    wall_sign(b, 56, 5, 27, 'west', ['E区 成年暂存栏', '西墙玻璃看F区', '开门推上东轨道', ''])
 
-    b.bowl(62, 39, y=WALK_Y, grain=6)
-    b.waterer(63, 39, y=WALK_Y, water=6)
-    b.block(63, WALK_Y, 40, 'hay_block', {'axis': 'y'})
+    b.bowl(54, 36, y=WALK_Y, grain=6)
+    b.waterer(55, 36, y=WALK_Y, water=6)
+    b.block(55, WALK_Y, 37, 'hay_block', {'axis': 'y'})
 
     # ---- Hanging Industrial Lanterns ----
     lantern_spots = [
-        (10, 12), (15, 14), (13, 21),
-        (23, 12), (32, 14), (40, 14), (48, 14), (56, 14), (62, 14),
-        (22, 22), (30, 22), (38, 22), (46, 22), (54, 22), (61, 22),
-        (10, 29), (14, 34), (12, 39),
-        (22, 30), (27, 35), (32, 35),
-        (40, 30), (48, 34), (42, 39),
-        (55, 34), (61, 34), (58, 38), (57, 27),
+        (6, 12), (11, 14), (10, 20),
+        (19, 12), (26, 14), (34, 14), (42, 14), (50, 14), (54, 14),
+        (18, 20), (26, 20), (34, 20), (42, 20), (50, 20), (54, 20),
+        (6, 26), (10, 32), (8, 36),
+        (19, 26), (23, 33), (28, 33),
+        (35, 26), (42, 33), (39, 36),
+        (51, 26), (52, 32), (51, 36),
     ]
     for lx, lz in lantern_spots:
         hang_lantern(b, lx, lz, y=8, ceiling_y=EAVES_Y)
@@ -861,81 +821,76 @@ def place_markers(b):
         })
 
     # 3. Zone A foreman counter stand & quarantine apron
-    foreman_anchor = (8, WALK_Y, 12)
+    foreman_anchor = (4, WALK_Y, 12)
     site_marker(b, foreman_anchor, 'mcy_factory_foreman', {
-        'ApronLow': relative(foreman_anchor, (11, WALK_Y, 10)),
-        'ApronHigh': relative(foreman_anchor, (17, WALK_Y, 17)),
+        'ApronLow': relative(foreman_anchor, (7, WALK_Y, 10)),
+        'ApronHigh': relative(foreman_anchor, (13, WALK_Y, 16)),
     })
 
     # 4. Zone B reproduction line anchor (East -> West)
-    repro_anchor = (22, WALK_Y, 11)
+    repro_anchor = (18, WALK_Y, 11)
     site_marker(b, repro_anchor, 'mcy_factory_repro', {
-        'Prep': relative(repro_anchor, (60, WALK_Y, 11)),
-        'Brood0': relative(repro_anchor, (36, WALK_Y, 11)),
-        'Brood1': relative(repro_anchor, (40, WALK_Y, 11)),
-        'Brood2': relative(repro_anchor, (44, WALK_Y, 11)),
-        'Brood3': relative(repro_anchor, (48, WALK_Y, 11)),
-        'RailStart': relative(repro_anchor, (50, WALK_Y, 12)),
-        'RailEnd': relative(repro_anchor, (24, WALK_Y, 12)),
-        'Sort': relative(repro_anchor, (20, WALK_Y, 11)),
-        'RejectEnd': relative(repro_anchor, (24, WALK_Y, 16)),
+        'Prep': relative(repro_anchor, (52, WALK_Y, 11)),
+        'Brood0': relative(repro_anchor, (30, WALK_Y, 11)),
+        'Brood1': relative(repro_anchor, (34, WALK_Y, 11)),
+        'Brood2': relative(repro_anchor, (38, WALK_Y, 11)),
+        'Brood3': relative(repro_anchor, (42, WALK_Y, 11)),
+        'RailStart': relative(repro_anchor, (44, WALK_Y, 12)),
+        'RailEnd': relative(repro_anchor, (20, WALK_Y, 12)),
+        'Sort': relative(repro_anchor, (17, WALK_Y, 11)),
+        'RejectEnd': relative(repro_anchor, (20, WALK_Y, 16)),
     })
 
-    # 5. Zone C nursery buffer anchor
-    nursery_anchor = (12, WALK_Y, 34)
+    # 5. Zone C indoor nursery buffer anchor
+    nursery_anchor = (8, WALK_Y, 32)
     site_marker(b, nursery_anchor, 'mcy_factory_nursery', {
-        'Low': relative(nursery_anchor, (7, WALK_Y, 26)),
-        'High': relative(nursery_anchor, (17, WALK_Y, 42)),
-        'SideDoor': relative(nursery_anchor, (6, WALK_Y, 34)),
-        'FeedGate': relative(nursery_anchor, (18, WALK_Y, 31)),
+        'Low': relative(nursery_anchor, (3, WALK_Y, 24)),
+        'High': relative(nursery_anchor, (14, WALK_Y, 38)),
+        'PenGate': relative(nursery_anchor, (8, WALK_Y, 27)),
+        'FeedGate': relative(nursery_anchor, (15, WALK_Y, 29)),
     })
 
-    # 6. Zone D manju line anchor
-    manju_anchor = (26, WALK_Y, 32)
+    # 6. Zone D manju line anchor (NO Campfire/Damper keys)
+    manju_anchor = (23, WALK_Y, 31)
     site_marker(b, manju_anchor, 'mcy_factory_manju', {
-        'Wash': relative(manju_anchor, (21, WALK_Y, 31)),
-        'Shave': relative(manju_anchor, (26, WALK_Y, 31)),
-        'Sweeten': relative(manju_anchor, (32, WALK_Y, 31)),
-        'Campfire': relative(manju_anchor, (32, 1, 31)),
-        'Damper': relative(manju_anchor, (32, 2, 31)),
-        'DamperLever': relative(manju_anchor, (31, WALK_Y, 30)),
-        'Shutter': relative(manju_anchor, (35, 5, 32)),
-        'Chiller': relative(manju_anchor, (32, 5, 37)),
-        'Hopper': relative(manju_anchor, (32, WALK_Y, 37)),
-        'Output': relative(manju_anchor, (30, WALK_Y, 37)),
-        'RejectGate': relative(manju_anchor, (35, WALK_Y, 30)),
+        'Wash': relative(manju_anchor, (18, WALK_Y, 29)),
+        'Shave': relative(manju_anchor, (23, WALK_Y, 29)),
+        'Sweeten': relative(manju_anchor, (29, WALK_Y, 29)),
+        'Shutter': relative(manju_anchor, (32, 5, 30)),
+        'Chiller': relative(manju_anchor, (29, 5, 35)),
+        'Hopper': relative(manju_anchor, (29, WALK_Y, 35)),
+        'Output': relative(manju_anchor, (27, WALK_Y, 35)),
+        'RejectGate': relative(manju_anchor, (32, WALK_Y, 28)),
     })
 
-    # 7. Zone F pressing line anchor
-    press_anchor = (38, WALK_Y, 33)
+    # 7. Zone F single-hopper pressing line anchor
+    press_anchor = (35, WALK_Y, 33)
     site_marker(b, press_anchor, 'mcy_factory_press', {
-        'RailStart': relative(press_anchor, (51, WALK_Y, 31)),
-        'Activator': relative(press_anchor, (43, 5, 31)),
-        'RejectActivator': relative(press_anchor, (40, 5, 31)),
-        'VatLow': relative(press_anchor, (41, 5, 31)),
-        'VatHigh': relative(press_anchor, (42, 5, 32)),
-        'VatHopperLow': relative(press_anchor, (41, WALK_Y, 31)),
-        'VatHopperHigh': relative(press_anchor, (42, WALK_Y, 32)),
-        'Composter0': relative(press_anchor, (41, FLOOR_Y, 32)),
-        'Composter1': relative(press_anchor, (42, FLOOR_Y, 32)),
-        'BoneMealChest': relative(press_anchor, (41, 2, 33)),
-        'PitFloor': relative(press_anchor, (41, 2, 34)),
-        'JuiceBarrel': relative(press_anchor, (41, WALK_Y, 29)),
+        'RailStart': relative(press_anchor, (46, WALK_Y, 29)),
+        'Activator': relative(press_anchor, (39, 5, 29)),
+        'RejectActivator': relative(press_anchor, (36, 5, 29)),
+        'VatLow': relative(press_anchor, (37, 5, 29)),
+        'VatHigh': relative(press_anchor, (38, 5, 30)),
+        'VatHopper': relative(press_anchor, (37, WALK_Y, 30)),
+        'Composter': relative(press_anchor, (37, FLOOR_Y, 30)),
+        'BoneMealBarrel': relative(press_anchor, (37, 2, 31)),
+        'PitFloor': relative(press_anchor, (37, 2, 32)),
+        'JuiceBarrel': relative(press_anchor, (37, WALK_Y, 28)),
     })
 
     # 8. Zone E adult pen anchor
-    pen_anchor = (58, WALK_Y, 34)
+    pen_anchor = (52, WALK_Y, 33)
     site_marker(b, pen_anchor, 'mcy_factory_adult_pen', {
-        'Low': relative(pen_anchor, (53, WALK_Y, 31)),
-        'High': relative(pen_anchor, (64, WALK_Y, 41)),
-        'FeedGate': relative(pen_anchor, (52, WALK_Y, 31)),
+        'Low': relative(pen_anchor, (48, WALK_Y, 29)),
+        'High': relative(pen_anchor, (56, WALK_Y, 37)),
+        'FeedGate': relative(pen_anchor, (47, WALK_Y, 29)),
     })
 
     # 9. Three initial staff spawn anchors
     for role, pos in (
-        ('foreman', (8, WALK_Y, 12)),
-        ('catcher', (15, WALK_Y, 14)),
-        ('line_worker', (36, WALK_Y, 21)),
+        ('foreman', (4, WALK_Y, 12)),
+        ('catcher', (11, WALK_Y, 13)),
+        ('line_worker', (30, WALK_Y, 20)),
     ):
         site_marker(b, pos, 'mcy_factory_staff', {'Role': string(role)})
 
@@ -946,7 +901,7 @@ def build_plant(active_demo=False):
     b.floor = WALK_Y
     build_foundation_and_grounds(b)
     build_outer_walls(b)
-    build_forecourt_and_yard(b)
+    build_forecourt(b)
     build_interior_partitions(b, active_demo=active_demo)
     build_trusses_and_roof(b)
     furnish_zones(b, active_demo=active_demo)
@@ -957,7 +912,7 @@ def build_plant(active_demo=False):
 
 
 def _reach_with_gates(b, start, y=WALK_Y):
-    """Flood-fill reachability allowing doors and fence gates (staff can open gates into pens)."""
+    """Flood-fill reachability allowing doors and fence gates (staff/players open gates into pens)."""
     from check_structure import free, state_at
     def passable(x, yy, z):
         n, _ = state_at(b, x, yy, z)
@@ -977,10 +932,40 @@ def _reach_with_gates(b, start, y=WALK_Y):
     return seen
 
 
+def _reach_stair(b, start):
+    """3D flood-fill reachability allowing 1-block vertical steps (dy in -1, 0, +1) and doors."""
+    from check_structure import free, full_block, state_at
+    def passable(x, yy, z):
+        n, _ = state_at(b, x, yy, z)
+        return free(n) or n.endswith('_door')
+    def ok(x, y, z):
+        if not (0 <= x < b.size[0] and 1 <= y < b.size[1] - 1 and 0 <= z < b.size[2]):
+            return False
+        if not full_block(name_at(b, x, y - 1, z)):
+            return False
+        return passable(x, y, z) and passable(x, y + 1, z)
+    seen = {start} if ok(*start) else set()
+    queue = deque(seen)
+    while queue:
+        x, y, z = queue.popleft()
+        for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+            for dy in (0, -1, 1):
+                ny = y + dy
+                if (nx, ny, nz) in seen or not ok(nx, ny, nz):
+                    continue
+                if dy == 1 and not passable(x, y + 2, z):
+                    continue
+                if dy == -1 and not passable(nx, y + 1, nz):
+                    continue
+                seen.add((nx, ny, nz))
+                queue.append((nx, ny, nz))
+    return seen
+
+
 def check_factory(b=None):
     """Run all deterministic structural, machine, rail, gravity stack, reachability, marker, and patch checks."""
     from check_structure import (
-        WORKSTATIONS, door_errors, free, full_block, light_errors, plane_patches, reach_from, state_at,
+        WORKSTATIONS, door_errors, free, full_block, light_errors, plane_patches, reach_from, roof_patches, state_at,
     )
 
     if b is None:
@@ -995,14 +980,10 @@ def check_factory(b=None):
     counts = {}
     vat_cells = []
     chiller_cells = []
-    for pos, (name, props, _) in b.blocks.items():
+    for pos, (name, props, nbt) in b.blocks.items():
         counts[name] = counts.get(name, 0) + 1
-        if name == 'minecraft:blue_ice':
-            errors.append(f'{b.name}: forbidden minecraft:blue_ice at {pos}')
-        if name == 'minecraft:white_concrete':
-            errors.append(f'{b.name}: forbidden minecraft:white_concrete at {pos}')
-        if name == 'mcyukkuri:factory_conveyor':
-            errors.append(f'{b.name}: forbidden mcyukkuri:factory_conveyor at {pos}')
+        if name in ('minecraft:campfire', 'minecraft:blue_ice', 'minecraft:white_concrete', 'mcyukkuri:factory_conveyor'):
+            errors.append(f'{b.name}: forbidden {name} at {pos}')
         if name == 'mcyukkuri:press_vat':
             vat_cells.append((pos, props))
         if name == 'mcyukkuri:stasis_chiller':
@@ -1018,106 +999,119 @@ def check_factory(b=None):
                     errors.append(f'{b.name}: ascending rail at {pos} lacks solid support below')
                 if not free(name_at(b, rx, ry + 1, rz)) or not free(name_at(b, rx, ry + 2, rz)):
                     errors.append(f'{b.name}: ascending rail at {pos} lacks 2-block air headroom')
+        if name.endswith('_wall_sign') and nbt:
+            msgs = nbt['front_text'][1]['messages'][1][1]
+            for raw in msgs:
+                txt = json.loads(raw)['text']
+                if len(txt) > 15:
+                    errors.append(f'{b.name}: wall_sign at {pos} line > 15 chars: {txt!r}')
 
     allowed_ws = {'minecraft:composter', 'minecraft:barrel', 'minecraft:water_cauldron', 'minecraft:cauldron'}
     disallowed_ws = sorted((set(counts) & WORKSTATIONS) - allowed_ws)
     if disallowed_ws:
         errors.append(f'{b.name}: disallowed villager workstations {disallowed_ws}')
 
-    if counts.get('minecraft:blue_ice', 0) != 0:
-        errors.append(f'{b.name}: expected blue_ice == 0, got {counts.get("minecraft:blue_ice", 0)}')
-    if counts.get('mcyukkuri:factory_conveyor', 0) != 0:
-        errors.append(f'{b.name}: expected factory_conveyor == 0, got {counts.get("mcyukkuri:factory_conveyor", 0)}')
+    for forbidden in ('minecraft:campfire', 'minecraft:blue_ice', 'minecraft:white_concrete', 'mcyukkuri:factory_conveyor'):
+        if counts.get(forbidden, 0) != 0:
+            errors.append(f'{b.name}: expected {forbidden} == 0, got {counts.get(forbidden, 0)}')
+
     if counts.get('mcyukkuri:brood_restraint', 0) != 4:
         errors.append(f'{b.name}: expected brood_restraint == 4, got {counts.get("mcyukkuri:brood_restraint", 0)}')
     if counts.get('mcyukkuri:restraint_frame', 0) < 1:
         errors.append(f'{b.name}: expected restraint_frame >= 1, got {counts.get("mcyukkuri:restraint_frame", 0)}')
 
-    # Elevated press_vat == 4 at y=5 directly over 4 hoppers at y=4 -> 2 composters at y=3 -> 2 hoppers at y=2 -> chests at y=2
+    # Elevated 2x2 press_vat at (37..38, 5, 29..30) over 3 deepslate_bricks piers (nw/ne/se) + single hopper stack under sw
     if counts.get('mcyukkuri:press_vat', 0) != 4:
         errors.append(f'{b.name}: expected press_vat == 4, got {counts.get("mcyukkuri:press_vat", 0)}')
     else:
         xs = sorted({p[0] for p, _ in vat_cells})
         ys = sorted({p[1] for p, _ in vat_cells})
         zs = sorted({p[2] for p, _ in vat_cells})
-        if xs != [41, 42] or ys != [5] or zs != [31, 32]:
-            errors.append(f'{b.name}: press_vat must be 2x2 at x=41..42, y=5, z=31..32, got {[p for p, _ in vat_cells]}')
-    for hx in (41, 42):
-        if state_at(b, hx, 4, 31) != ('minecraft:hopper', {'enabled': 'true', 'facing': 'south'}):
-            errors.append(f'{b.name}: expected south hopper at ({hx}, 4, 31), got {state_at(b, hx, 4, 31)}')
-        if state_at(b, hx, 4, 32) != ('minecraft:hopper', {'enabled': 'true', 'facing': 'down'}):
-            errors.append(f'{b.name}: expected down hopper at ({hx}, 4, 32), got {state_at(b, hx, 4, 32)}')
-        if name_at(b, hx, 3, 32) != 'minecraft:composter':
-            errors.append(f'{b.name}: expected composter at ({hx}, 3, 32), got {name_at(b, hx, 3, 32)}')
-        if state_at(b, hx, 2, 32) != ('minecraft:hopper', {'enabled': 'true', 'facing': 'south'}):
-            errors.append(f'{b.name}: expected south hopper at ({hx}, 2, 32), got {state_at(b, hx, 2, 32)}')
-        if name_at(b, hx, 2, 33) != 'minecraft:barrel':
-            errors.append(f'{b.name}: expected bone-meal barrel at ({hx}, 2, 33), got {name_at(b, hx, 2, 33)}')
+        if xs != [37, 38] or ys != [5] or zs != [29, 30]:
+            errors.append(f'{b.name}: press_vat must be 2x2 at x=37..38, y=5, z=29..30, got {[p for p, _ in vat_cells]}')
+    for px, pz in ((37, 29), (38, 29), (38, 30)):
+        if name_at(b, px, 4, pz) != 'minecraft:deepslate_bricks':
+            errors.append(f'{b.name}: expected masonry pier deepslate_bricks at ({px}, 4, {pz}), got {name_at(b, px, 4, pz)}')
+    if state_at(b, 37, 4, 30) != ('minecraft:hopper', {'enabled': 'true', 'facing': 'down'}):
+        errors.append(f'{b.name}: expected down hopper at (37, 4, 30), got {state_at(b, 37, 4, 30)}')
+    if name_at(b, 37, 3, 30) != 'minecraft:composter':
+        errors.append(f'{b.name}: expected composter at (37, 3, 30), got {name_at(b, 37, 3, 30)}')
+    if state_at(b, 37, 2, 30) != ('minecraft:hopper', {'enabled': 'true', 'facing': 'south'}):
+        errors.append(f'{b.name}: expected south hopper at (37, 2, 30), got {state_at(b, 37, 2, 30)}')
+    if name_at(b, 37, 2, 31) != 'minecraft:barrel':
+        errors.append(f'{b.name}: expected bone-meal barrel at (37, 2, 31), got {name_at(b, 37, 2, 31)}')
 
-    # Stasis chiller == 1 at y=5 directly over hopper at y=4 into output barrel
-    if counts.get('mcyukkuri:stasis_chiller', 0) != 1 or chiller_cells[0][0] != (32, 5, 37):
-        errors.append(f'{b.name}: expected stasis_chiller == 1 at (32, 5, 37), got {chiller_cells}')
-    if state_at(b, 32, 4, 37) != ('minecraft:hopper', {'enabled': 'true', 'facing': 'west'}):
-        errors.append(f'{b.name}: expected west hopper at (32, 4, 37), got {state_at(b, 32, 4, 37)}')
-    for cx in (30, 31):
-        if name_at(b, cx, 4, 37) != 'minecraft:barrel':
-            errors.append(f'{b.name}: expected finished Manju barrel at ({cx}, 4, 37), got {name_at(b, cx, 4, 37)}')
+    # Stasis chiller == 1 at (29, 5, 35) directly over west hopper at (29, 4, 35) into barrels (27..28, 4, 35)
+    if counts.get('mcyukkuri:stasis_chiller', 0) != 1 or chiller_cells[0][0] != (29, 5, 35):
+        errors.append(f'{b.name}: expected stasis_chiller == 1 at (29, 5, 35), got {chiller_cells}')
+    if state_at(b, 29, 4, 35) != ('minecraft:hopper', {'enabled': 'true', 'facing': 'west'}):
+        errors.append(f'{b.name}: expected west hopper at (29, 4, 35), got {state_at(b, 29, 4, 35)}')
+    for cx in (27, 28):
+        if name_at(b, cx, 4, 35) != 'minecraft:barrel':
+            errors.append(f'{b.name}: expected finished Manju barrel at ({cx}, 4, 35), got {name_at(b, cx, 4, 35)}')
 
-    # Zone D 2C campfire + damper + iron_trapdoor stack at (32, 1..3, 31)
-    if counts.get('minecraft:campfire', 0) != 1 or name_at(b, 32, 1, 31) != 'minecraft:campfire':
-        errors.append(f'{b.name}: expected campfire == 1 at (32, 1, 31), got count={counts.get("minecraft:campfire", 0)} name={name_at(b, 32, 1, 31)}')
-    damper_name, damper_props = state_at(b, 32, 2, 31)
-    if damper_name != 'minecraft:spruce_trapdoor' or damper_props.get('half') != 'top':
-        errors.append(f'{b.name}: expected spruce_trapdoor(half=top) at (32, 2, 31), got {(damper_name, damper_props)}')
-    grate_name, grate_props = state_at(b, 32, 3, 31)
-    if grate_name != 'minecraft:iron_trapdoor' or grate_props.get('half') != 'top' or grate_props.get('open') != 'false':
-        errors.append(f'{b.name}: expected closed iron_trapdoor(half=top) at (32, 3, 31), got {(grate_name, grate_props)}')
-    if not free(name_at(b, 32, 4, 31)):
-        errors.append(f'{b.name}: expected open thermal pad at (32, 4, 31), got {name_at(b, 32, 4, 31)}')
+    # Zone D 2C open non-rail pad at (29, 4, 29) beside 3-block shutter window (32, 5, 29..31)
+    if not free(name_at(b, 29, 4, 29)):
+        errors.append(f'{b.name}: expected open pad at (29, 4, 29), got {name_at(b, 29, 4, 29)}')
+    for sz in (29, 30, 31):
+        if name_at(b, 32, 5, sz) != 'minecraft:glass' or name_at(b, 31, 5, sz) != f'minecraft:{TRIM_WOOD}_trapdoor':
+            errors.append(f'{b.name}: expected D<->F shutter window at z={sz}')
 
+    # Exact hopper / composter / rail totals
+    if counts.get('minecraft:hopper', 0) != 3:
+        errors.append(f'{b.name}: expected hopper == 3 total, got {counts.get("minecraft:hopper", 0)}')
+    if counts.get('minecraft:composter', 0) != 1:
+        errors.append(f'{b.name}: expected composter == 1, got {counts.get("minecraft:composter", 0)}')
     rail_total = sum(counts.get(r, 0) for r in RAIL_BLOCKS)
     if rail_total < 35:
         errors.append(f'{b.name}: expected vanilla rails >= 35, got {rail_total}')
-    if counts.get('minecraft:composter', 0) < 2:
-        errors.append(f'{b.name}: expected composter >= 2, got {counts.get("minecraft:composter", 0)}')
-    if counts.get('minecraft:hopper', 0) < 5:
-        errors.append(f'{b.name}: expected hopper >= 5, got {counts.get("minecraft:hopper", 0)}')
 
-    # Zone E clean frontage (no exterior waste barrels)
-    for x in range(53, 65):
-        for z in (28, 29):
+    # Clean Zone C perimeter (NO west exterior door, NO exterior oak_fence yard)
+    for z in range(24, 40):
+        for y in range(4, 10):
+            if name_at(b, 2, y, z).endswith('_door') or name_at(b, 2, y, z) == 'minecraft:air':
+                errors.append(f'{b.name}: Zone C west outer wall (2, {y}, {z}) not solid: {name_at(b, 2, y, z)}')
+    for (x, y, z), (name, _, _) in b.blocks.items():
+        if name == 'minecraft:oak_fence' and (x < 2 or z > 39):
+            errors.append(f'{b.name}: forbidden exterior oak_fence at {(x, y, z)}')
+
+    # Zone E clean north apron (z=26..27)
+    for x in range(48, 57):
+        for z in (26, 27):
             n = name_at(b, x, WALK_Y, z)
             if n not in ('minecraft:air', 'minecraft:light'):
                 errors.append(f'{b.name}: Zone E north strip ({x}, {WALK_Y}, {z}) not clean: {n}')
 
-    # Reachability from (ENTRANCE_X, 0) at y=WALK_Y=4 to all 6 zones + adoption yard + bone-meal pit
+    # Reachability from (ENTRANCE_X, 0) at y=WALK_Y=4 and 3D stair reachability to pit floor (37, 2, 32)
     seen = reach_from(b, (ENTRANCE_X, 0), WALK_Y)
     seen_gates = _reach_with_gates(b, (ENTRANCE_X, 0), WALK_Y)
+    stair_seen = _reach_stair(b, (ENTRANCE_X, WALK_Y, 0))
     reach_targets = {
-        'Zone A': (14, 14),
-        'Zone B West': (23, 15),
-        'Zone B East': (60, 15),
-        'Central Floor': (36, 21),
-        'Zone C': (12, 34),
-        'Adoption Yard': (3, 34),
-        'Zone D': (26, 35),
-        'Zone F North': (40, 27),
-        'Zone F': (39, 35),
-        'Zone F Pit Stair Top': (41, 36),
-        'Zone E Walkway': (58, 27),
+        'Zone A': (10, 13),
+        'Zone B West': (18, 15),
+        'Zone B East': (52, 15),
+        'Central Floor': (30, 20),
+        'Zone C Vestibule': (8, 25),
+        'Zone D': (24, 34),
+        'Zone F North': (36, 26),
+        'Zone F': (35, 34),
+        'Zone F Pit Stair Top': (37, 34),
+        'Zone E Walkway': (52, 26),
     }
     for label, cell in reach_targets.items():
         if cell not in seen:
             errors.append(f'{b.name}: {label} {cell} unreachable on foot from ({ENTRANCE_X}, 0)')
-    if (58, 34) not in seen_gates:
-        errors.append(f'{b.name}: Zone E pen interior (58, 34) unreachable through pen gate')
+    if (8, 32) not in seen_gates:
+        errors.append(f'{b.name}: Zone C pen interior (8, 32) unreachable through fence gate')
+    if (52, 33) not in seen_gates:
+        errors.append(f'{b.name}: Zone E pen interior (52, 33) unreachable through pen gate')
 
-    pit_seen = reach_from(b, (41, 34), 2)
-    for px in (41, 42):
-        if (px, 34) not in pit_seen or not free(name_at(b, px, 4, 34)) or not free(name_at(b, px, 5, 34)):
-            errors.append(f'{b.name}: bone-meal pit floor ({px}, 2, 34) blocked')
-        if name_at(b, px, 2, 35) == 'minecraft:air' or not all(free(name_at(b, px, yy, 35)) for yy in (3, 4, 5)):
-            errors.append(f'{b.name}: bone-meal pit step ({px}, 35) invalid')
+    if (37, 2, 32) not in stair_seen:
+        errors.append(f'{b.name}: bone-meal pit floor (37, 2, 32) unreachable via _reach_stair from ({ENTRANCE_X}, {WALK_Y}, 0)')
+    if not free(name_at(b, 37, 4, 32)) or not free(name_at(b, 37, 5, 32)):
+        errors.append(f'{b.name}: bone-meal pit floor (37, 2, 32) lacks upper clearance')
+    if name_at(b, 37, 2, 33) == 'minecraft:air' or not all(free(name_at(b, 37, yy, 33)) for yy in (3, 4, 5)):
+        errors.append(f'{b.name}: bone-meal pit step (37, 33) invalid')
 
     # Solid-backed wall signs
     for (x, y, z), (name, props, _) in b.blocks.items():
@@ -1185,19 +1179,19 @@ def check_factory(b=None):
         errors.append(f'{b.name}: zone marker ids {sorted(zone_seen)} != A..F')
 
     for bpos, data in markers.get('mcy_factory_foreman', []):
-        resolve(bpos, data, 'ApronLow')
-        resolve(bpos, data, 'ApronHigh')
+        for k in ('ApronLow', 'ApronHigh'):
+            resolve(bpos, data, k)
     for bpos, data in markers.get('mcy_factory_repro', []):
         for k in ('Prep', 'Brood0', 'Brood1', 'Brood2', 'Brood3', 'RailStart', 'RailEnd', 'Sort', 'RejectEnd'):
             resolve(bpos, data, k)
     for bpos, data in markers.get('mcy_factory_nursery', []):
-        for k in ('Low', 'High', 'SideDoor', 'FeedGate'):
+        for k in ('Low', 'High', 'PenGate', 'FeedGate'):
             resolve(bpos, data, k)
     for bpos, data in markers.get('mcy_factory_manju', []):
-        for k in ('Wash', 'Shave', 'Sweeten', 'Campfire', 'Damper', 'DamperLever', 'Shutter', 'Chiller', 'Hopper', 'Output', 'RejectGate'):
+        for k in ('Wash', 'Shave', 'Sweeten', 'Shutter', 'Chiller', 'Hopper', 'Output', 'RejectGate'):
             resolve(bpos, data, k)
     for bpos, data in markers.get('mcy_factory_press', []):
-        for k in ('RailStart', 'Activator', 'RejectActivator', 'VatLow', 'VatHigh', 'VatHopperLow', 'VatHopperHigh', 'Composter0', 'Composter1', 'BoneMealChest', 'PitFloor', 'JuiceBarrel'):
+        for k in ('RailStart', 'Activator', 'RejectActivator', 'VatLow', 'VatHigh', 'VatHopper', 'Composter', 'BoneMealBarrel', 'PitFloor', 'JuiceBarrel'):
             resolve(bpos, data, k)
     for bpos, data in markers.get('mcy_factory_adult_pen', []):
         for k in ('Low', 'High', 'FeedGate'):
@@ -1212,12 +1206,13 @@ def check_factory(b=None):
 
     # Wall plane patch check (no single-block patch > 6x6 on outer walls)
     planes = (
-        ('z=6', [(x, y, 6) for x in range(6, 66) for y in range(4, 10)]),
-        ('z=43', [(x, y, 43) for x in range(6, 66) for y in range(4, 10)]),
-        ('x=6', [(6, y, z) for z in range(6, 44) for y in range(4, 10)]),
-        ('x=65', [(65, y, z) for z in range(6, 44) for y in range(4, 10)]),
+        ('z=6', [(x, y, 6) for x in range(2, 58) for y in range(4, 10)]),
+        ('z=39', [(x, y, 39) for x in range(2, 58) for y in range(4, 10)]),
+        ('x=2', [(2, y, z) for z in range(6, 40) for y in range(4, 10)]),
+        ('x=57', [(57, y, z) for z in range(6, 40) for y in range(4, 10)]),
     )
     errors.extend(f'{b.name}: {e}' for e in plane_patches(b, planes))
+    errors.extend(f'{b.name}: {e}' for e in roof_patches(b, skip=f'minecraft:{WOOD}_planks'))
 
     if errors:
         raise AssertionError('\n'.join(errors))
