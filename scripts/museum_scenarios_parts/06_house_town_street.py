@@ -2102,3 +2102,110 @@ add('yard_owner_return', 'town', '宠物院子：主人归来，宠物上前迎�
     ], env=DAY, vantage=(-4, 8, -155, 16),
     reads=[('读院宠状态', f'yukkuri status {sel("yard_pet")} raw'),
            ('读院宠日常技能', f'data get entity {sel("yard_pet")} YukkuriSkills')])
+
+
+# ================================================================================================= the rump-shake dance (摇臀舞)
+_DANCE_DAILY = 'YukkuriDailyLife:{Boredom:0,Affection:0}'
+_DANCE_BYSTANDER = 'YukkuriDailyLife:{Boredom:0,Cooldown:2400}'
+_dance_a = _uuid_text('rump_dance', 'rule_pet')
+_dance_shy = _uuid_text('rump_dance', 'dance_shy')
+_dance_loose_a = _uuid_text('rump_dance_loose', 'rule_pet')
+_dance_loose_b = _uuid_text('rump_dance_loose', 'dance_firm')
+
+add('rump_dance', 'town', '展示臀部：愿意的摇臀舞，害羞的只摆姿势', '展示臀部：愿意的摇臀舞，害羞的只摆姿势',
+    '对信任你的宠物用互动轮盘「展示臀部」：开朗、自制低的灵梦站直面向你摇臀舞，起舞时旁边相识的魔理沙看着、露出笑脸，舞完灵梦压力降低、魔理沙对它多一点好感；'
+    '自制高、不爱闹的帕秋莉只摆出静止的亮臀姿势并红着脸（受伤的宠物则会哭）。', '约 1 分钟', [
+        *_rule_court,
+        yk('reimu', 0, 1, 'rule_pet', uuid=uid('rump_dance', 'rule_pet'), lead=True, intelligence=80, friendliness=95, self_control=20, boldness=85,
+           skills={'wait': 5}, extra=_DANCE_DAILY),
+        *own('rule_pet'), home('rule_pet', 0, -4),
+        yk('patchouli', -3, 1, 'dance_shy', uuid=uid('rump_dance', 'dance_shy'), yaw=270, friendliness=30, self_control=90, boldness=20,
+           skills={'wait': 5}, extra=_DANCE_DAILY),
+        *own('dance_shy'), home('dance_shy', -3, 1),
+        yk('marisa', 3, 1, 'dance_watch', uuid=uid('rump_dance', 'dance_watch'), yaw=90, nutrition=90, extra=_DANCE_BYSTANDER),
+        home('dance_watch', 3, 1)],
+    env=DAY, vantage=(0, 4),
+    late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
+    smoke=dict(ticks=1100, commands=[
+        (1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
+        (60, f'yukkuri scenario care_click {sel("rule_pet")} show_rump'),
+        (700, f'yukkuri scenario care_click {sel("dance_shy")} show_rump'),
+        (1000, 'yukkuri scenario tool_operator leave')],
+        expect=[rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session reserved kind=DANCE',
+                rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*rump dance done [^\n]*watchers=1 fond=1',
+                rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session result kind=DANCE',
+                rf'\[interaction\][^\n]*uuid={_dance_shy} [^\n]*action=SHOW_RUMP success=true pose=RUMP'],
+        forbid=[rf'uuid={_dance_shy} [^\n]*session reserved kind=DANCE', rf'uuid={_dance_a} [^\n]*rump dance loosened']),
+    reads=[('读灵梦的日常与压力', f'yukkuri status {sel("rule_pet")} raw')])
+
+add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便，自制高的跳完', '摇臀舞：自制低的憋不住拉大便，自制高的跳完',
+    '两只肚子里都有存货（便意未到上厕所的程度）的灵梦先后被要求「展示臀部」：自制力为 0 的那只摇着摇着憋不住，在原地真的拉出大便（舞就此停下，它哭丧着脸），'
+    '自制力高的那只照样跳完整支舞，没有出事。', '约 1 分钟', [
+        *_rule_court,
+        yk('reimu', 0, 1, 'rule_pet', uuid=uid('rump_dance_loose', 'rule_pet'), lead=True, intelligence=80, friendliness=95, self_control=0, boldness=90,
+           bladder=66, skills={'wait': 5}, extra=_DANCE_DAILY),
+        *own('rule_pet'), home('rule_pet', 0, -4),
+        yk('reimu', -3, 1, 'dance_firm', uuid=uid('rump_dance_loose', 'dance_firm'), yaw=270, friendliness=95, self_control=95, boldness=60,
+           bladder=66, skills={'wait': 5}, extra=_DANCE_DAILY),
+        *own('dance_firm'), home('dance_firm', -3, 1)],
+    env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=1100, commands=[
+        (1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
+        (60, f'yukkuri scenario care_click {sel("rule_pet")} show_rump'),
+        (500, f'yukkuri scenario care_click {sel("dance_firm")} show_rump'),
+        (1000, 'yukkuri scenario tool_operator leave')],
+        expect=[rf'\[daily\][^\n]*uuid={_dance_loose_a} [^\n]*rump dance loosened [^\n]*bowel=\d+ -> \d+',
+                rf'\[needs\][^\n]*uuid={_dance_loose_a} [^\n]*poop (?:placed|stays a loose item)',
+                rf'\[daily\][^\n]*uuid={_dance_loose_a} [^\n]*session stopped kind=DANCE',
+                rf'\[daily\][^\n]*uuid={_dance_loose_b} [^\n]*rump dance done'],
+        forbid=[rf'uuid={_dance_loose_b} [^\n]*rump dance loosened', rf'uuid={_dance_loose_a} [^\n]*rump dance done']),
+    reads=[('读灵梦的便意', f'yukkuri status {sel("rule_pet")} raw')])
+
+_rule_dances = _rule_owner(257) + [(13, f'yukkuri scenario owner_at {_rule_pet} away'), (13, 'scoreboard players set #dance_caught museum 0')]
+for _tick in range(100, 6400, 20):
+    _rule_dances += [
+        # Only the boredom that opens a leisure round is topped up until the breach is on record; the dance itself reads the pet's eagerness.
+        (_tick, f'execute if score #dance_caught museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_dancing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
+        # The dance makes no sound: the owner who comes back in front of the dancing pet is seen, and sees (the catch by sight).
+        (_tick, f'execute if score #dance_caught museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_dancing"}} store success score #dance_caught museum run yukkuri scenario owner_at {_rule_pet} watch'),
+        (_tick + 1, 'execute if score #dance_caught museum matches 1.. run scoreboard players add #dance_caught museum 1'),
+        (_tick + 2, 'execute if score #dance_caught museum matches 30.. run yukkuri scenario tool_operator leave')]
+_rule_dances.append((6450, 'yukkuri scenario tool_operator leave'))
+
+
+def _dance_discipline(window, trace):
+    catch = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*caught rule=no_dancing evidence=sight', window)
+    if not catch:
+        return 'Missing caught rule=no_dancing'
+    victim, caught_at = catch[1], int(catch[2])
+    breach = re.search(rf'\[rules\][^\n]*uuid={victim} t=(\d+) [^\n]*breach rule=no_dancing watched=false', window)
+    if not breach or int(breach[1]) >= caught_at:
+        return f'The breach must be on record before the catch ({caught_at}), got {breach and breach[1]}'
+    # The dance makes no sound and the owner was away: the pet knows nothing until it sees the owner, so it dances on up to the catch.
+    stops = [int(m[1]) for m in re.finditer(rf'\[daily\][^\n]*uuid={victim} t=(\d+) [^\n]*session stopped kind=DANCE', window)]
+    if any(int(breach[1]) <= t < caught_at - 3 for t in stops):
+        return f'The pet stopped dancing at {stops}, before it perceived the catch at {caught_at}'
+    if not any(caught_at - 3 <= t <= caught_at + 3 for t in stops):
+        return f'The dance must stop within three ticks of the catch at {caught_at}, stops {stops}'
+    after = '\n'.join(line for line in window[catch.end():].splitlines()
+                      if f'uuid={victim} ' in line and (stamp := re.search(r' t=(\d+) ', line)) and int(stamp[1]) <= caught_at + 400)
+    if re.search(r'session result kind=DANCE|rump dance done', after):
+        return 'After the catch the pet must not finish the dance'
+    beats = _penance_beats(window, 'CAUGHT', 'no_dancing', victim)
+    if not beats:
+        return 'No penance beats after the catch'
+    for tick, name, shown, declared, *_rest in beats:
+        if shown != declared:
+            return f'Beat {name} at {tick} declared face {declared} but showed {shown}'
+    return None
+
+
+add('rule_dance_sneak', 'town', '禁止摇臀舞：主人不在偷偷跳，被看见当场抓住', '禁止摇臀舞：主人不在偷偷跳，被看见当场抓住',
+    '在互动轮盘中心的档案窗家规页勾选「不准跳摇臀舞」，离开院子。开朗的灵梦趁没人偷偷摇臀舞；等你走回它面前被它看见（跳舞无声，只能看见），'
+    '舞立刻断，它愣住后认错发抖，接着等你发落。', '约 1～3 分钟', [
+        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, friendliness=95, self_control=20, boldness=85,
+                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
+        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=6500, commands=_rule_dances, verify=_dance_discipline, verify_trace=True,
+               forbid=[r'penance abandoned', r'caught rule=no_dancing evidence=(?:confession|scold|blow)'],
+               expect=[r'\[rules\][^\n]*breach rule=no_dancing watched=false', r'\[rules\][^\n]*caught rule=no_dancing evidence=sight']))

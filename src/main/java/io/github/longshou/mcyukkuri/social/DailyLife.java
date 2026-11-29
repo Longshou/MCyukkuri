@@ -705,7 +705,7 @@ public final class DailyLife {
             level().sendParticles(ParticleTypes.NOTE, listener.getX(), listener.getEyeY() + .1, listener.getZ(), 1, .05, .05, .05, 0);
         }
         if (current.kind == Kind.DANCE) {
-            if (current.contact % 40 == 1) watched(current);
+            if (current.contact % 40 == 1 && watched(current)) return;
             if (current.contact % RumpDance.LOOSEN_INTERVAL == 0 && loosened(current)) return;
         }
         int duration = current.kind == Kind.NUZZLE ? 60 : current.kind == Kind.SING ? 160
@@ -733,21 +733,30 @@ public final class DailyLife {
     }
     /**
      * The audience of a dance, by sight: the companion answers every beat by how well it knows the dancer (as at a song), and any
-     * other body that sees it and is acquainted smiles and is remembered for the small fondness the dance earns at its end.
+     * other body that sees it and is acquainted smiles and is remembered for the small fondness the dance earns at its end. A shy
+     * dancer that sees a stranger watching flushes and stops (true: the session ended).
      */
-    private void watched(Session current) {
+    private boolean watched(Session current) {
         var dancer = current.leader;
         var data = YukkuriWorldData.get(level());
         level().sendParticles(ParticleTypes.NOTE, dancer.getX(), dancer.getEyeY() + .2, dancer.getZ(), 1, .15, .05, .15, 0);
         for (var watcher : level().getEntitiesOfClass(YukkuriEntity.class, dancer.getBoundingBox().inflate(WATCH_RANGE),
                 w -> w != dancer && w.isAlive() && !w.isPassenger())) {
             if (!Senses.sees(watcher, dancer)) continue;
+            if (RumpDancer.shy(dancer) && watcher != current.companion && Senses.sees(dancer, watcher) && !Bonds.comfortFamily(dancer, watcher)
+                    && data.affinity(dancer.getUUID(), watcher.getUUID()) < BondLevels.AFFINITY_ACQUAINTED) {
+                GameplayLog.event(dancer, "daily", "rump dance shy stranger={} contact={}", watcher.getUUID(), current.contact);
+                dancer.showReaction("flushed_smile", "", FaceTier.Tier.SHORT);
+                stop();
+                return true;
+            }
             boolean known = data.affinity(watcher.getUUID(), dancer.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
             if (watcher != current.companion && !known) continue;
             if (known) current.watchers.add(watcher.getUUID());
             watcher.showReaction(known ? "happy" : "neutral", "known_peer", FaceTier.Tier.SHORT);
             level().sendParticles(ParticleTypes.NOTE, watcher.getX(), watcher.getEyeY() + .1, watcher.getZ(), 1, .05, .05, .05, 0);
         }
+        return false;
     }
 
     /**

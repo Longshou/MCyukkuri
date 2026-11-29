@@ -26,7 +26,8 @@ class RumpDanceTest {
         assertEquals(1, RumpDance.weight(1, 1), 1e-9);
         assertTrue(RumpDance.weight(.5, 1.5) > RumpDance.weight(.5, 1));
         assertEquals(0, RumpDance.pickChance(0), 1e-9);
-        assertTrue(RumpDance.pickChance(1.5) < 1 && RumpDance.pickChance(1.5) >= .5);
+        assertEquals(.6, RumpDance.pickChance(1.5), 1e-9);
+        assertEquals(.5, RumpDance.pickChance(1), 1e-9);
     }
 
     @Test void sessionLengthIsSixToFourteenSeconds() {
@@ -83,10 +84,10 @@ class RumpDanceTest {
         assertEquals(0, RumpDance.loosenChance(50, 80), 1e-9);
         assertEquals(0, RumpDance.loosenChance(0, 30), 1e-9, "no load, nothing to let go");
         assertEquals(0, RumpDance.loosenChance(0, 10), 1e-9);
-        assertTrue(RumpDance.loosenChance(10, 70) > 0);
+        assertTrue(RumpDance.loosenChance(10, 60) > 0);
         assertTrue(RumpDance.loosenChance(0, 70) > RumpDance.loosenChance(30, 70), "weaker control, more likely");
-        assertTrue(RumpDance.loosenChance(20, 85) > RumpDance.loosenChance(20, 50), "fuller bowel, more likely");
-        assertEquals(.25, RumpDance.loosenChance(0, 100), 1e-9, "the most is one in four per check");
-        assertEquals(.25, RumpDance.loosenChance(0, 90), 1e-9, "a body that filled up while dancing cannot hold it");
+        assertTrue(RumpDance.loosenChance(20, 65) > RumpDance.loosenChance(20, 50), "fuller bowel, more likely");
+        assertEquals(.30, RumpDance.loosenChance(0, 70), 1e-9, "the most is three in ten per check, from the toilet line");
+        assertEquals(.30, RumpDance.loosenChance(0, 100), 1e-9, "a body that filled up while dancing cannot hold it");
     }
 }

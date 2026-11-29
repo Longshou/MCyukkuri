@@ -394,6 +394,9 @@
     "rule_ask_innocent": "TN-83",
     "rule_question_brood": "TN-84",
     "rule_question_lie": "TN-85",
-    "rule_song_interrupt": "TN-86"
+    "rule_song_interrupt": "TN-86",
+    "rump_dance": "TN-87",
+    "rump_dance_loose": "TN-88",
+    "rule_dance_sneak": "TN-89"
   }
 }
