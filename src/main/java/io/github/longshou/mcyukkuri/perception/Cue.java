@@ -26,6 +26,12 @@ public enum Cue {
     LOST_CRY(12, null, false),
     /** A directed puff or threat display at another body: seen by whoever faces it, heard as a hiss close by, never wakes a sleeper. */
     PUFF(6, null, false),
+    /** A pet singing against its owner's rule: heard by the owner, whether or not the pet sees the owner. */
+    FORBIDDEN_SING(14, null, false),
+    /** A pet splashing in a tub against its owner's rule. */
+    FORBIDDEN_SPLASH(8, null, false),
+    /** A guilty pet muttering its worry to itself as the owner comes near. */
+    GUILTY_MUTTER(5, null, false),
     THUNDER(96, null, true);
 
     public enum Need { WATER, FOOD, PLAY }

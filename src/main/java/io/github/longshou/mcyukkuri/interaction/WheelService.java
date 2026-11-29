@@ -36,7 +36,9 @@ public final class WheelService {
     static CareWheel.Mode mode(Player player, YukkuriEntity target) {
         if (target.operations().restrained()) return CareWheel.Mode.BOUND;
         var role = role(player, target);
-        return role == CareWheel.Mode.PET && target.pet().conscience().payingTo(player) ? CareWheel.Mode.PENANCE : role;
+        if (role != CareWheel.Mode.PET) return role;
+        var conscience = target.pet().conscience();
+        return conscience.payingTo(player) ? CareWheel.Mode.PENANCE : conscience.suspected(player) ? CareWheel.Mode.SUSPECTED : role;
     }
 
     /** Tier 1: whether the action concerns this individual at all (otherwise the wheel does not show it). */
@@ -46,6 +48,7 @@ public final class WheelService {
             case "remove_badge" -> target.pet().visibleGrade() != BadgeGrade.NONE && (own || target.pet().collectible());
             case "take_accessory" -> target.life().hasAccessory() || target.headwear().reassembling() || target.life().custody().junk() != null;
             case "unwrap" -> own && target.pet().care().swaddled();
+            case "ask_good", "question" -> own;
             case "adopt" -> target.status().identity().free();
             case "decline_event" -> target.social().canDismissFoodRequest(player) || WildEvents.canDecline(target, player);
             case "release" -> target.operations().canRelease();

@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
@@ -35,7 +36,8 @@ public final class Conscience {
     private HouseRule guilt;
     private UUID guiltOwner;
     private long at;
-    private boolean caught;
+    /** What the pet itself knows of its secret and what the owner really perceived of it (see {@link GuiltState}, {@link OwnerEvidence}). */
+    private final Guilt secret = new Guilt();
     private long reactAfter;
     /** Ten seconds: a catch the pet cannot freeze for within this (a long meal, a flight) is lost, not replayed late. */
     private static final int CATCH_PATIENCE = 200;
@@ -45,7 +47,23 @@ public final class Conscience {
     public static final int SYNC_RANGE = 16;
     /** Brief debounce before answering a rule toggle: lets rapid double-clicks settle on the final rule state without a bogus bow. */
     private static final int ANSWER_DEBOUNCE = 16;
+    /** A secret act this fresh (ten seconds) is still being committed: the owner's voice or hand on the pet stops it and is the catch. */
+    private static final int ACTIVE_BREACH = 200;
+    /** Closer than this (four blocks) the pet cannot fail to notice an owner who sees it, whichever way it faces. */
+    private static final double CLOSE_SQ = 16;
+    /** Questions within a minute of each other wear the pet down; a quiet minute lets it recover. */
+    private static final int PRESSURE_WINDOW = 1200;
+    /** A catch is remembered as unresolved for a day. */
+    private static final int DAY = 24000;
     private long catchAt = -1;
+    /** How the pending catch is staged: by sight, owned up or slipped under questioning, or a denial broken (see {@link Penance.Entrance}). */
+    private Penance.Entrance catchEntrance = Penance.Entrance.CAUGHT;
+    private boolean catchSlip;
+    /** The owner's questions just before this one (see {@link #PRESSURE_WINDOW}). */
+    private int grilled;
+    private long grilledAt = -1;
+    /** When the last stern question was asked (the next one is a repeat while this is within the window). */
+    private long pressedAt = -1;
     private Penance penance;
     private Penance.Verdict early;
     private boolean earlyBlow;
@@ -514,13 +532,70 @@ public final class Conscience {
         guilt = rule;
         at = pet.level().getGameTime();
         guiltOwner = pet.pet().owner();
-        caught = false;
+        secret.breach();
         catchAt = -1;
         early = null;
+        resetCatch();
         reactAfter = at;
         boolean watched = HumanSight.watching(pet);
         GameplayLog.event(pet, "rules", "breach rule={} watched={} owner={}", rule.key(), watched, guiltOwner);
-        if (watched) caught("sight");
+        ownerPerceives(cueOf(rule));
+        return true;
+    }
+
+    /** The sound a rule's breach makes, or null for one that makes none (it can only be seen). */
+    private static Cue cueOf(HouseRule rule) {
+        return switch (rule) {
+            case NO_SINGING -> Cue.FORBIDDEN_SING;
+            case NO_TUB_WHEN_HEALTHY, NO_TUB_WHEN_HURT -> Cue.FORBIDDEN_SPLASH;
+            default -> null;
+        };
+    }
+
+    private long now() { return pet.level().getGameTime(); }
+
+    private void resetCatch() {
+        catchEntrance = Penance.Entrance.CAUGHT;
+        catchSlip = false;
+    }
+
+    /**
+     * The owner's own senses on a secret act under way. Only a mutual sight is a catch: the owner sees the pet and the pet sees the
+     * owner (or they are so close it cannot miss them). What the owner sees or hears behind the pet's back is only the owner's
+     * evidence; the pet knows nothing of it and carries on.
+     */
+    private void ownerPerceives(Cue cue) {
+        var owner = pet.pet().presentOwner();
+        if (owner == null || secret.state(now()) != GuiltState.SECRET) return;
+        if (HumanSight.sees(owner, pet)) {
+            if (pet.distanceToSqr(owner) <= CLOSE_SQ || Senses.sees(pet, owner)) caught("sight");
+            else noted(OwnerEvidence.SAW_SECRET_ACT, owner);
+        } else if (cue != null && Senses.perceives(owner, pet, cue) != null) noted(OwnerEvidence.HEARD_ACT, owner);
+    }
+
+    private void noted(OwnerEvidence found, LivingEntity owner) {
+        if (secret.perceived(found, now()))
+            GameplayLog.event(pet, "rules", "owner evidence kind={} rule={} owner={}", found, guilt.key(), owner.getUUID());
+    }
+
+    /**
+     * The owner's blow, scold or probing question reaches a pet still at its secret act, or one that already denied: it perceives that
+     * it is found out (the act stopped, or the denial broken by the owner's hand) and that is the catch.
+     */
+    private boolean atSecretAct(LivingEntity actor) {
+        if (guilt == null || !pet.pet().ownedBy(actor.getUUID()) || !pet.pet().ownedBy(guiltOwner)) return false;
+        var state = secret.state(now());
+        return state == GuiltState.SUSPECTED || state == GuiltState.SECRET && now() - at <= ACTIVE_BREACH;
+    }
+
+    /** Whether the owner's scold would land on a pet at its secret act (it is then not too busy to answer: the scold is the catch). */
+    public boolean secretActBy(LivingEntity actor) { return atSecretAct(actor); }
+
+    /** The owner's voice or hand on the pet while it is at its secret act is the catch; true when it was. */
+    public boolean interrupted(LivingEntity actor, String how) {
+        if (!atSecretAct(actor)) return false;
+        GameplayLog.event(pet, "rules", "secret act interrupted by={} rule={} age={}", how, guilt.key(), now() - at);
+        caught(how);
         return true;
     }
 
@@ -529,15 +604,20 @@ public final class Conscience {
     }
 
     public void witnessedSong() {
-        if (guilt == HouseRule.NO_SINGING && !caught && pet.pet().ownedBy(guiltOwner) && HumanSight.watching(pet)) caught("sight");
+        if (guilt == HouseRule.NO_SINGING && pet.pet().ownedBy(guiltOwner)) ownerPerceives(Cue.FORBIDDEN_SING);
     }
 
     void witnessedYard(long crossing) {
-        if (guilt == HouseRule.NO_LEAVING_YARD && at == crossing && !caught && pet.pet().ownedBy(guiltOwner)) caught("sight");
+        if (guilt == HouseRule.NO_LEAVING_YARD && at == crossing && pet.pet().ownedBy(guiltOwner)) ownerPerceives(null);
     }
 
     boolean undiscovered() {
-        return guilt != null && !caught && pet.pet().ownedBy(guiltOwner) && pet.level().getGameTime() - at < 24000;
+        return guilt != null && secret.state(now()) == GuiltState.SECRET && pet.pet().ownedBy(guiltOwner) && now() - at < DAY;
+    }
+
+    /** The owner questioned this pet and it denied: the matter stays open for the owner to press or let go. */
+    public boolean suspected(LivingEntity owner) {
+        return guilt != null && pet.pet().ownedBy(owner.getUUID()) && pet.pet().ownedBy(guiltOwner) && secret.state(now()) == GuiltState.SUSPECTED;
     }
 
     LivingEntity encounter() {
@@ -567,6 +647,9 @@ public final class Conscience {
         var owner = encounter();
         if (owner == null || confesses()) return;
         reacted();
+        // The pet does not know it is found out: it shies and mutters to itself, and whatever the owner sees or hears of that is only evidence.
+        noted(OwnerEvidence.SAW_AFTERMATH, owner);
+        if (Senses.perceives(owner, pet, Cue.GUILTY_MUTTER) != null) noted(OwnerEvidence.HEARD_MUTTER, owner);
         if (pet.pet().obedience() < 40 && pet.life().personality().temperament().is(Gate.BOLD)) {
             var away = pet.position().scale(2).subtract(owner.position());
             pet.getLookControl().setLookAt(away.x, pet.getEyeY(), away.z);
@@ -582,7 +665,7 @@ public final class Conscience {
         if (told()) for (var rule : HouseRule.values()) {
             if (policy.enabled(rule)) line.append(" · ").append(Component.translatable("rules.mcyukkuri." + rule.key()));
         }
-        if (caught && pet.pet().ownedBy(guiltOwner)) line.append("\n").append(Component.translatable("rules.mcyukkuri.memory",
+        if (secret.state(now()) == GuiltState.EXPOSED && pet.pet().ownedBy(guiltOwner)) line.append("\n").append(Component.translatable("rules.mcyukkuri.memory",
                 at / 24000 + 1, Component.translatable("rules.mcyukkuri." + guilt.key())));
         return line;
     }
@@ -592,18 +675,154 @@ public final class Conscience {
      * (the goal runs it as soon as the pet is free); a confession is the goal's own walk and starts its penance on arrival.
      */
     void caught(String evidence) {
-        caught = true;
+        // A pet that denied when asked and is caught anyway has lied: the performance and the lesson are harder.
+        boolean denied = secret.state(now()) == GuiltState.SUSPECTED;
+        if (denied && catchEntrance == Penance.Entrance.CAUGHT) catchEntrance = Penance.Entrance.CAUGHT_LIE;
+        secret.expose();
         clearAnswerHold();
-        pet.pet().caught(guiltOwner);
+        if (denied) pet.pet().exposedLie(guiltOwner); else pet.pet().caught(guiltOwner);
         pet.pet().waiveWelcome();
         if (!evidence.equals("confession")) {
-            catchAt = pet.level().getGameTime();
+            catchAt = now();
             early = null;
             // The face is the pet's from this very tick (the song's or the chewing's face is cut); the goal takes over once the pet is free.
             pet.holdReaction("horrified", "", CATCH_PATIENCE);
-            witnessDiscipline(guiltyOwner(), guilt, false, false);
+            witnessDiscipline(guiltyOwner(), guilt, denied, false);
         }
-        GameplayLog.event(pet, "rules", "caught rule={} evidence={} owner={}", guilt.key(), evidence, guiltOwner);
+        GameplayLog.event(pet, "rules", "caught rule={} evidence={} owner={} entrance={}", guilt.key(), evidence, guiltOwner, catchEntrance);
+    }
+
+    /** The performance a pending catch opens with, by how the pet was found out; its staging is spent with it. */
+    Penance openPenance(LivingEntity owner) {
+        return switch (catchEntrance) {
+            case ACCUSED -> Penance.accused(pet, owner, guilt.key(), guilt, catchSlip);
+            case CAUGHT_LIE -> Penance.caughtLie(pet, owner, guilt.key(), guilt);
+            default -> Penance.caught(pet, owner, guilt.key(), guilt);
+        };
+    }
+
+    // ---- the owner's questions ----------------------------------------------------------------------
+
+    /** One answer of the pet that is not a penance: its clip, face, the line event and how long it holds. */
+    private record Reply(String name, YukkuriAction clip, String face, String event, int ticks) {}
+
+    private static Reply replyOf(Interrogation.Outcome outcome) {
+        return switch (outcome) {
+            case INNOCENT_PROUD -> new Reply("proud", YukkuriAction.PROUD, "smug", "ask_good_proud", 60);
+            case INNOCENT_CONFUSED -> new Reply("confused", YukkuriAction.THINK, "confused_small", "question_confused", 60);
+            case INNOCENT_SAD -> new Reply("wronged", YukkuriAction.DROOP, "cry", "question_wronged", 80);
+            case INNOCENT_SCARED -> new Reply("scared", YukkuriAction.TREMBLE, "teary_frown", "question_scared", 60);
+            case SWEAT -> new Reply("sweat", YukkuriAction.SHY, "confused_small", "ask_good_sweat", 60);
+            case BLUFF -> new Reply("bluff", YukkuriAction.PROUD, "smug", "ask_good_bluff", 60);
+            case DENY -> new Reply("deny", YukkuriAction.PUFF, "down_angry", "question_deny", 60);
+            case LIE -> new Reply("excuse", YukkuriAction.TURN, "confused_small", "question_lie", 60);
+            default -> throw new IllegalArgumentException(outcome.name());
+        };
+    }
+
+    private Interrogation.Subject subject(LivingEntity owner) {
+        var personality = pet.life().personality();
+        return new Interrogation.Subject(pet.pet().obedience(), personality.attachment(), personality.boldness(), personality.intelligence(),
+                personality.selfControl(), SocialDisposition.ownerDread(pet, owner.getUUID()));
+    }
+
+    private int pressure() { return grilledAt >= 0 && now() - grilledAt < PRESSURE_WINDOW ? grilled : 0; }
+
+    /**
+     * The owner asks. A question that finds the pet at its secret act stops it (the catch); otherwise the pet answers by its own
+     * numbers, what it knows of its own record and what the owner really holds ({@link Interrogation}). Returns false when the plain
+     * answer of the question must follow, true when the pet has answered already.
+     */
+    public boolean questioned(Player owner, Interrogation.Kind kind) {
+        // The press after a denial is the question itself; only a fresh secret act is cut short by it.
+        if (kind != Interrogation.Kind.ASK && !suspected(owner) && interrupted(owner, "question")) return true;
+        var hidden = kind == Interrogation.Kind.QUESTION && (guilt == null || guilt == HouseRule.NO_SUKKIRI)
+                ? pet.pet().discovery().hidden(pet, owner) : null;
+        if (hidden != null && guilt == null) {
+            // A parent hiding its young has a secret even when no rule recorded one.
+            guilt = HouseRule.NO_SUKKIRI;
+            guiltOwner = owner.getUUID();
+            at = now() - ACTIVE_BREACH - 1;
+            secret.breach();
+        }
+        var state = guilt != null && pet.pet().ownedBy(guiltOwner) ? secret.state(now()) : GuiltState.NONE;
+        if (state == GuiltState.EXPOSED && now() - at >= DAY) state = GuiltState.NONE;
+        boolean evidence = secret.hasEvidence() || hidden != null && hidden.evidence();
+        boolean repeated = pressedAt >= 0 && now() - pressedAt < PRESSURE_WINDOW;
+        var standing = new Interrogation.Standing(state, secret.lied(), evidence, pressure(), repeated);
+        var outcome = Interrogation.decide(kind, subject(owner), standing, pet.getRandom().nextDouble());
+        // A parent whose young the owner has seen with it cannot keep a denial standing.
+        if (hidden != null && hidden.evidence() && (outcome == Interrogation.Outcome.DENY || outcome == Interrogation.Outcome.LIE))
+            outcome = Interrogation.Outcome.EXPOSED_LIE;
+        if (kind != Interrogation.Kind.ASK) {
+            grilled = pressure() + 1;
+            grilledAt = now();
+            if (kind == Interrogation.Kind.QUESTION) pressedAt = now();
+        }
+        GameplayLog.event(pet, "rules", "questioned kind={} state={} evidence={} pressure={} outcome={} owner={}",
+                kind, state, evidence, standing.pressure(), outcome, owner.getUUID());
+        switch (outcome) {
+            case PLAIN -> { return false; }
+            case SLIP_UP -> {
+                noted(OwnerEvidence.HEARD_MUTTER, owner);
+                accuse(owner, Penance.Entrance.ACCUSED, true, hidden, "confession");
+            }
+            case CONFESS_UNDER_PRESSURE -> accuse(owner, Penance.Entrance.ACCUSED, false, hidden, "confession");
+            case EXPOSED_LIE -> accuse(owner, Penance.Entrance.CAUGHT_LIE, false, hidden, hidden != null && hidden.heardCall() ? "lie_exposed" : "babies");
+            case DENY, LIE -> {
+                secret.suspect(outcome == Interrogation.Outcome.LIE, now());
+                answer(owner, outcome);
+            }
+            default -> answer(owner, outcome);
+        }
+        return true;
+    }
+
+    /** The pet owns up (or its mouth runs away with it) in front of the owner: found out by its own words, performed as a penance. */
+    private void accuse(Player owner, Penance.Entrance entrance, boolean slip, Discovery.Hidden hidden, String cause) {
+        catchEntrance = entrance;
+        catchSlip = slip;
+        caught(entrance == Penance.Entrance.CAUGHT_LIE ? "lie_broken" : slip ? "question_slip" : "question_confess");
+        // A hiding parent's brood is decided by what it said or what the owner saw of it, at this moment: not when the penance ends.
+        if (hidden != null) pet.pet().discovery().exposed(pet, owner, hidden.entry(), cause);
+    }
+
+    /** A guilty or innocent pet's visible answer to a question that does not decide the matter. */
+    private void answer(Player owner, Interrogation.Outcome outcome) {
+        var reply = replyOf(outcome);
+        holdRuleAnswer(owner, reply.ticks() + 20);
+        pet.getLookControl().setLookAt(owner, 30, 30);
+        String line = BadgeSocial.reactionLine(pet, reply.event(), owner);
+        boolean shown = pet.showWithDeferredLine(reply.clip(), reply.ticks(), reply.face(), line, FaceTier.Tier.ofTicks(reply.ticks()), 2,
+                said -> GameplayLog.event(pet, "rules", "question speech beat={} event={} tick={} holdEnd={} spoken={}",
+                        reply.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken()));
+        if (shown) pet.pet().expectBeat("question_" + reply.name(), reply.face(), reply.event(), reply.name());
+        GameplayLog.event(pet, "rules", "question answer beat={} face={} line={} shown={} owner={}",
+                reply.name(), reply.face(), reply.event(), shown, owner.getUUID());
+    }
+
+    /**
+     * The owner drops a denied matter with a stroke: a clinging, obedient pet is struck by the trust and owns up after the hand lets
+     * go; a selfish, bold one is quietly relieved. False when no matter was open.
+     */
+    public boolean letGo(Player owner) {
+        if (!suspected(owner)) return false;
+        secret.letGo(now());
+        var outcome = Interrogation.mercy(subject(owner), pet.getRandom().nextDouble());
+        GameplayLog.event(pet, "rules", "let go mercy={} rule={} owner={}", outcome, guilt.key(), owner.getUUID());
+        if (outcome == Interrogation.Mercy.GUILT_CONFESS) {
+            PetScenes.later(pet, 42, () -> {
+                if (pet.isAlive() && undiscovered() && pet.pet().ownedBy(owner.getUUID())) accuse(owner, Penance.Entrance.ACCUSED, false, null, "confession");
+            });
+        } else {
+            holdRuleAnswer(owner, 80);
+            String line = BadgeSocial.reactionLine(pet, "question_relief", owner);
+            boolean shown = pet.showWithDeferredLine(YukkuriAction.SWAY, 60, "closed_smile", line, FaceTier.Tier.ofTicks(60), 2,
+                    said -> GameplayLog.event(pet, "rules", "question speech beat=relief event={} tick={} holdEnd={} spoken={}",
+                            line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken()));
+            if (shown) pet.pet().expectBeat("question_relief", "closed_smile", "question_relief", "relief");
+        }
+        return true;
     }
 
     /** A catch waiting for the pet to be free to freeze (it does not wait out a long meal). */
@@ -622,6 +841,7 @@ public final class Conscience {
                 pet.level().getGameTime() - catchAt, guilt.key());
         catchAt = -1;
         early = null;
+        resetCatch();
         pet.cancelReaction();
     }
 
@@ -634,6 +854,7 @@ public final class Conscience {
     void startedPenance(Penance running) {
         clearAnswerHold();
         catchAt = -1;
+        resetCatch();
         penance = running;
         // An owner who answered before the pet was free to freeze (it was still chewing) is answered once it has.
         if (early != null) running.judged(early, earlyBlow);
@@ -703,7 +924,7 @@ public final class Conscience {
     }
 
     public void broodDiscovered(UUID owner) {
-        if (guilt == HouseRule.NO_SUKKIRI && owner.equals(guiltOwner)) caught = true;
+        if (guilt == HouseRule.NO_SUKKIRI && owner.equals(guiltOwner)) secret.expose();
         pet.pet().caught(owner);
     }
 
@@ -714,8 +935,11 @@ public final class Conscience {
         clearAnswerHold();
         guilt = null;
         guiltOwner = null;
+        secret.clear();
+        grilledAt = pressedAt = -1;
         catchAt = -1;
         early = null;
+        resetCatch();
     }
 
     public CompoundTag save() {
@@ -742,7 +966,8 @@ public final class Conscience {
             tag.putString("Rule", guilt.key());
             tag.putUUID("Owner", guiltOwner);
             tag.putLong("At", at);
-            tag.putBoolean("Caught", caught);
+            tag.putString("Guilt", secret.saved().name());
+            tag.putInt("Evidence", secret.mask());
             tag.putLong("ReactAfter", reactAfter);
         }
         return tag;
@@ -766,7 +991,7 @@ public final class Conscience {
             for (var rule : HouseRule.values()) if (rule.key().equals(tag.getString("Rule"))) guilt = rule;
             guiltOwner = tag.getUUID("Owner");
             at = tag.getLong("At");
-            caught = tag.getBoolean("Caught");
+            secret.restore(GuiltState.valueOf(tag.getString("Guilt")), tag.getInt("Evidence"));
             reactAfter = tag.getLong("ReactAfter");
         }
     }

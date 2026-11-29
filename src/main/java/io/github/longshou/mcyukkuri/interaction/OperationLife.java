@@ -37,6 +37,7 @@ import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
+import io.github.longshou.mcyukkuri.pet.rules.Interrogation;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -233,6 +234,8 @@ public final class OperationLife {
         boolean statApplied=true;
         boolean done=switch(action){
             case COLD -> {
+                // A scold that reaches a pet at its secret act (or one that denied) is the catch: the performance then takes the scold as its verdict.
+                entity.pet().conscience().interrupted(player,"scold");
                 var talked = entity.social().talk(player,false);
                 statApplied = talked == YukkuriSocial.Talked.APPLIED;
                 yield talked.answered();
@@ -273,7 +276,9 @@ public final class OperationLife {
             case RUB -> {
                 if(!begin(player,Pose.RUB,40,null))yield false;
                 if(entity.life().personality().talk(player.getUUID(),true))entity.mind().felt(EmotionEvent.COMFORTED);
-                if(!entity.pet().conscience().judged(player,Penance.Verdict.FORGIVEN,false))entity.showReaction("happy","gentle",FaceTier.Tier.MEDIUM);
+                // A stroke on a pet that denied drops the matter; otherwise it answers a penance, or is the plain pleased face.
+                var conscience=entity.pet().conscience();
+                if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))entity.showReaction("happy","gentle",FaceTier.Tier.MEDIUM);
                 entity.pet().conscience().treatedBy(player,Penance.Verdict.FORGIVEN,false);
                 yield true;
             }
@@ -296,7 +301,9 @@ public final class OperationLife {
             }
             case CUT_STEM,BOTTLE_STEM -> DetachedStemBlockEntity.cut(entity,player,action==CareAction.BOTTLE_STEM);
             case TAKE_ACCESSORY -> takeAccessory(player);
-            case ASK -> entity.pet().care().ask(player);
+            case ASK -> entity.pet().conscience().questioned(player,Interrogation.Kind.ASK)||entity.pet().care().ask(player);
+            case ASK_GOOD -> entity.pet().conscience().questioned(player,Interrogation.Kind.ASK_GOOD);
+            case QUESTION -> entity.pet().conscience().questioned(player,Interrogation.Kind.QUESTION);
             case REMOVE_BADGE -> entity.pet().confiscate(player);
             case UNWRAP -> entity.pet().care().takeOffSwaddle(player);
             case RELEASE -> release(player);

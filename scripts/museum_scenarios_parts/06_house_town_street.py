@@ -359,7 +359,11 @@ _PENANCE_BEAT = re.compile(r'\[rules\][^\n]*? t=(\d+) [^\n]*penance beat=(\w+) f
 # Faces of pleasure and pout: nothing between the catch (or the bow) and the owner's answer may show one.
 _PLEASED_OR_POUTING = {'happy', 'open_smile', 'satisfied', 'smug', 'closed_smile', 'pursed', 'angry', 'cheek_puff', 'puff', 'sneer',
                        'hmph', 'blank_happy', 'flushed_smile', 'sukkiri_grin', 'sukkiri_smug'}
-_PENANCE_LINES = {'startle': '-|rule_gasp', 'bow': 'confess|confess_mate|rule_confess', 'mutter': 'rule_mutter', 'afraid': '-|sukkiri_boast_shock', 'plea': 'rule_beg', 'apology': 'caught_guilty',
+# Lines of the interrogation performances (docs/features/care-and-life.md). Their dialogue lines come from a separate dialogue package: until
+# it lands the events are silent, so a beat with one of them is not required to have been voiced (set True once the lines exist).
+_INTERROGATE_LINES = {'lie_broken', 'question_slip', 'question_confess'}
+_INTERROGATE_VOICED = False
+_PENANCE_LINES = {'startle': '-|rule_gasp|lie_broken|question_slip', 'bow': 'confess|confess_mate|rule_confess|question_confess', 'mutter': 'rule_mutter', 'afraid': '-|sukkiri_boast_shock', 'plea': 'rule_beg', 'apology': 'caught_guilty',
                   'excuse': 'rule_excuse', 'vow': 'rule_vow', 'settle': '-|rule_accept|rule_withdraw',
                   'prostrate': '-', 'shiver': '-|rule_wait', 'stiff': '-', 'punished': 'scolded|hurt_plea', 'forgiven': 'rule_thanks|sukkiri_boast_praised', 'withdraw': '-',
                   'boast_show': 'sukkiri_boast', 'boast_expect': 'sukkiri_boast_ask', 'boast_wait': '-', 'boast_puzzle': '-|sukkiri_boast_wait', 'boast_uneasy': '-',
@@ -386,7 +390,7 @@ def _penance_problem(beats, first, last):
             return f'Beat {name} at {tick} declared face {declared} but showed {shown}'
         if not re.fullmatch(_PENANCE_LINES[name], line):
             return f'Beat {name} at {tick} carries line {line}, expected {_PENANCE_LINES[name]}'
-        if line != '-' and spoke != 'true':
+        if line != '-' and spoke != 'true' and not (line in _INTERROGATE_LINES and not _INTERROGATE_VOICED):
             return f'Beat {name} at {tick} line {line} was not voiced'
         if name not in ('mutter', 'settle', 'forgiven', 'boast_show', 'boast_expect', 'boast_wait') and shown in _PLEASED_OR_POUTING:
             return f'Beat {name} at {tick} shows {shown}'
@@ -431,6 +435,14 @@ def _song_discipline(window, trace):
     if not catch:
         return 'Missing caught rule=no_singing'
     victim_id, catch_tick = catch[1], int(catch[2])
+    # The owner first heard the song from behind, out of the pet's sight: that is the owner's evidence only. The pet knows nothing, so it
+    # goes on singing until the owner stands in front of it and is seen.
+    heard = re.search(rf'\[rules\][^\n]*uuid={victim_id} t=(\d+) [^\n]*owner evidence kind=HEARD_ACT rule=no_singing', window)
+    if not heard or catch_tick - int(heard[1]) < 30:
+        return f'The song heard from behind must be on record well before the catch ({catch_tick}), got {heard and heard[1]}'
+    for early in re.finditer(rf'\[daily\][^\n]*uuid={victim_id} t=(\d+) [^\n]*session stopped kind=SING', window):
+        if int(early[1]) < catch_tick:
+            return f'The pet stopped singing at {early[1]}, before it perceived the catch at {catch_tick}: it must not know what the owner heard'
     changes = re.findall(rf'\[rules\][^\n]*uuid={victim_id} [^\n]* obedience reason=(caught|scold) [^\n]*shift=(-?\d+) -> (-?\d+)[^\n]*closeness=(-?\d+) fear=(\d+)', window)
     if len(changes) != 2 or [row[0] for row in changes] != ['caught', 'scold']:
         return f'Expected one catch followed by one reprimand, got {changes}'
@@ -472,7 +484,8 @@ _rule_songs = _rule_owner(3) + [(11, f'data modify entity {_rule_bystander} {OWN
                                (12, f'yukkuri scenario owner_at {_rule_pet} watch'),
                                (12, f'yukkuri scenario house_rules {_rule_bystander} 3'),
                                (13, f'yukkuri scenario owner_at {_rule_pet} away'),
-                               (13, 'scoreboard players set #rule_scold museum 0'), (13, 'scoreboard players set #rule_armed museum 0')]
+                               (13, 'scoreboard players set #rule_scold museum 0'), (13, 'scoreboard players set #rule_armed museum 0'),
+                               (13, 'scoreboard players set #rule_heard museum 0')]
 # The observer returns during an actual song (the pet has by then broken the rule). The catch is the pet's to show: the scold comes
 # about 280 ticks after the catch is on record (the startle, the mutter and the small excuse are over, the pet stands stiff), then the
 # observer stays through the rest of the penance (the owner's answer, the settled posture) and leaves 560 ticks after the scold.
@@ -481,9 +494,13 @@ for _tick in range(100, 6400, 20):
         # The urge the song reads stays at full pressure until the pet has broken the rule: a leisure session of another kind (an exercise)
         # must not spend the boredom first. The beat itself (the song, the catch) is left to the pet.
         (_tick, f'execute if score #rule_armed museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
-        (_tick, f'execute if score #rule_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run yukkuri scenario owner_at {_rule_pet} watch'),
+        # The observer first stands behind the pet and faces away, near enough to hear (a song carries 14 blocks): the pet does not see them,
+        # so it knows nothing and goes on singing. About 40 ticks later the observer turns up in front of it, near enough to be seen.
+        (_tick, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #rule_heard museum run yukkuri scenario owner_at {_rule_pet} hear'),
+        (_tick + 1, 'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 1.. run scoreboard players add #rule_heard museum 1'),
+        (_tick + 2, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 4.. if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run yukkuri scenario owner_at {_rule_pet} watch'),
         (_tick, f'execute if score #rule_armed museum matches 26.. if score #rule_scold museum matches 0 store result score #rule_scold museum run yukkuri scenario care_click {_rule_pet} cold'),
-        (_tick + 1, f'execute if score #rule_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing",Caught:1b}} run scoreboard players set #rule_armed museum 1'),
+        (_tick + 1, f'execute if score #rule_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing",Guilt:"EXPOSED"}} run scoreboard players set #rule_armed museum 1'),
         (_tick + 2, 'execute if score #rule_armed museum matches 1.. run scoreboard players add #rule_armed museum 1'),
         (_tick + 3, 'execute if score #rule_scold museum matches 1.. run scoreboard players add #rule_scold museum 1'),
         (_tick + 4, 'execute if score #rule_scold museum matches 28.. run yukkuri scenario tool_operator leave')]
@@ -491,7 +508,7 @@ _rule_songs.append((6450, 'yukkuri scenario tool_operator leave'))
 
 for _sid, _title, _hint, _control in (
         ('rule_song_hold', '禁止唱歌：想唱又憋回去', '在互动轮盘中心的档案窗家规页勾选「不准唱歌」，面对灵梦，看它露出忍住的表情并乖乖自言自语憋回去。', 95),
-        ('rule_song_sneak', '禁止唱歌：主人不在偷偷唱', '勾选「不准唱歌」，离开院子。听到歌时回来面对灵梦：它被抓到会立刻停歌惊住，随后小声辩嘟、绷着脸认错发抖，等你发落。旁观的大胆魔理沙看见同伴被抓挨训也会咽口水老实下来，小幅提升服从度与恐惧。', 20)):
+        ('rule_song_sneak', '禁止唱歌：主人不在偷偷唱', '勾选「不准唱歌」，离开院子。听到歌时先绕到灵梦背后听着：它没看见你，不知道自己露馅，会照常唱下去；等你走到它面前被它看见，它才会立刻停歌惊住，随后小声辩嘟、绷着脸认错发抖，等你发落。旁观的大胆魔理沙看见同伴被抓挨训也会咽口水老实下来，小幅提升服从度与恐惧。', 20)):
     _extra_actors = ([yk('marisa', -2, 1, 'rule_bystander', label='旁观的大胆同伴', boldness=80, self_control=35,
                          nutrition=85, extra='YukkuriDailyLife:{Boredom:0,Cooldown:2400}'),
                       *own('rule_bystander'), home('rule_bystander', -2, 1)] if _sid == 'rule_song_sneak' else [])
@@ -501,8 +518,111 @@ for _sid, _title, _hint, _control in (
         *own('rule_pet'), home('rule_pet', 0, -4), *_extra_actors], env=DAY, vantage=(0, 4),
         smoke=dict(ticks=6500, commands=_rule_songs, verify=_song_discipline, verify_trace=True, forbid=[r'\[rules\][^\n]*caught rule=no_singing evidence=confession', r'penance abandoned',
                            r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87'],
-                   expect=[r'\[rules\][^\n]*breach rule=no_singing watched=false', r'\[rules\][^\n]*caught rule=no_singing evidence=sight'])
+                   expect=[r'\[rules\][^\n]*breach rule=no_singing watched=false', r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing',
+                           r'\[rules\][^\n]*caught rule=no_singing evidence=sight'])
         if _sid == 'rule_song_sneak' else None)
+
+_QUESTION = re.compile(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*questioned kind=(\w+) state=(\w+) evidence=(\w+) pressure=(\d+) outcome=(\w+)')
+
+
+def _questions(window, pet=None):
+    """Each of the owner's questions the pet answered, as (tick, kind, state it was asked in, evidence, outcome), in log order."""
+    return [(int(m[2]), m[3], m[4], m[5], m[7]) for line in window.splitlines()
+            if (m := _QUESTION.search(line)) and (pet is None or m[1] == pet)]
+
+
+def _beat_matches_declared(window, beats):
+    """Every named one-off answer showed the face it declared (a shown face that differs is the shown==declared gate)."""
+    for beat in beats:
+        seen = re.search(rf'\[badge\][^\n]*beat=question_{beat} face=(\S+) declared=(\S+)', window)
+        if not seen or seen[1] != seen[2]:
+            return f'Answer {beat} showed {seen and seen[1]} but declared {seen and seen[2]}'
+        spoken = re.search(rf'\[rules\][^\n]*question answer beat={beat} face=\S+ line=\S+ shown=true', window)
+        if not spoken:
+            return f'Answer {beat} was never shown'
+    return None
+
+
+def _innocent_questions(window, trace):
+    """A pet with nothing to hide never owns up: it brags when asked if it has been good, is puzzled by a stern question and wronged when asked again."""
+    rows = _questions(window)
+    if [(row[1], row[2], row[3], row[4]) for row in rows] != [('ASK_GOOD', 'NONE', 'false', 'INNOCENT_PROUD'), ('QUESTION', 'NONE', 'false', 'INNOCENT_CONFUSED'),
+                                                              ('QUESTION', 'NONE', 'false', 'INNOCENT_SAD'), ('ASK', 'NONE', 'false', 'PLAIN')]:
+        return f'Expected proud, puzzled, wronged and a plain answer for a pet with nothing to hide, got {rows}'
+    for pattern in (r'penance begin', r'\[rules\][^\n]*(?:caught|breach) rule=', r'disqualified cause=', r'question answer beat=(?:deny|excuse|sweat|bluff)'):
+        if re.search(pattern, window):
+            return f'A pet with nothing to hide must not show {pattern}'
+    return _beat_matches_declared(window, ('proud', 'confused', 'wronged'))
+
+
+def _question_lie(window, trace):
+    """The owner heard the secret song from behind, long after it was over: the pet denies with an excuse, and the next question (the owner holds real evidence) breaks the lie."""
+    heard = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*owner evidence kind=HEARD_ACT rule=no_singing', window)
+    if not heard:
+        return 'Missing the owner evidence of the heard song'
+    pet = heard[1]
+    rows = _questions(window, pet)
+    if [(row[1], row[2], row[3], row[4]) for row in rows] != [('QUESTION', 'SECRET', 'true', 'LIE'), ('QUESTION', 'SUSPECTED', 'true', 'EXPOSED_LIE')]:
+        return f'Expected an excuse, then the lie broken by the evidence the owner holds, got {rows}'
+    if int(rows[0][0]) - int(heard[2]) < 200 or re.search(r'secret act interrupted', window):
+        return 'The questions must come after the song is over (the act is no longer fresh), not interrupt it'
+    problem = _beat_matches_declared(window, ('excuse',))
+    if problem:
+        return problem
+    if not re.search(rf'uuid={pet} t=\d+ [^\n]*caught rule=no_singing evidence=lie_broken owner=\S+ entrance=CAUGHT_LIE', window):
+        return 'The broken lie must be caught as CAUGHT_LIE'
+    beats = _penance_beats(window, 'CAUGHT_LIE', 'no_singing', pet)
+    problem = _penance_problem(beats, ['startle'], ['punished'])
+    if problem:
+        return problem
+    gains = {reason: (int(a), int(b)) for reason, a, b in re.findall(rf'uuid={pet} t=\d+ [^\n]*obedience reason=(lie_exposed|lie_punished) owner=\S+ shift=(-?\d+) -> (-?\d+)', window)}
+    if set(gains) != {'lie_exposed', 'lie_punished'} or gains['lie_exposed'][1] - gains['lie_exposed'][0] != 5 or gains['lie_punished'][1] - gains['lie_punished'][0] != 2:
+        return f'A broken lie teaches 5 and its punishment 2 more, got {gains}'
+    return _pleased_between(trace, rows[1][0], _answer_tick(window), pet)
+
+
+_rule_innocent = _rule_owner(3)
+for _at, _click in ((40, 'ask_good'), (160, 'question'), (280, 'question'), (400, 'ask')):
+    _rule_innocent += [(_at - 1, f'yukkuri scenario owner_at {_rule_pet} watch'), (_at, f'yukkuri scenario care_click {_rule_pet} {_click}')]
+_rule_innocent.append((520, 'yukkuri scenario tool_operator leave'))
+
+add('rule_ask_innocent', 'town', '盘问清白的宠物', '盘问清白的宠物',
+    '灵梦没有犯规。依次点互动轮盘「问话」里的「问它乖不乖」「严厉盘问」「严厉盘问」「问近况」：它没做错事，先得意邀功，再困惑，被连着盘问就委屈大哭，不会凭空认罪。',
+    '约 30 秒', [
+        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, boldness=70, intelligence=70,
+                          extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:2400}'),
+        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=560, commands=_rule_innocent, verify=_innocent_questions, verify_trace=True,
+               expect=[r'\[rules\][^\n]*questioned kind=ASK_GOOD state=NONE', r'\[rules\][^\n]*questioned kind=QUESTION state=NONE'],
+               forbid=[r'penance begin', r'\[rules\][^\n]*caught rule=', r'disqualified cause=']))
+
+_rule_lie = _rule_owner(3) + [(12, f'yukkuri scenario owner_at {_rule_pet} watch'), (13, f'yukkuri scenario owner_at {_rule_pet} away'),
+                              (13, 'scoreboard players set #ql_heard museum 0'), (13, 'scoreboard players set #ql_done museum 0')]
+# The observer stands behind the pet, facing away, near enough to hear the song (the pet never sees them). Once the song has long been over
+# (15 steps of 20 ticks) they turn up in front of the pet; 80 ticks later they question it twice, 40 ticks apart, and scold the one whose
+# lie was broken 200 ticks after the second, still in front of it.
+for _tick in range(100, 6400, 20):
+    _rule_lie += [
+        (_tick, f'execute if score #ql_heard museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
+        (_tick, f'execute if score #ql_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #ql_heard museum run yukkuri scenario owner_at {_rule_pet} hear'),
+        (_tick + 1, 'execute if score #ql_heard museum matches 1.. run scoreboard players add #ql_heard museum 1'),
+        (_tick + 2, f'execute if score #ql_heard museum matches 17 run yukkuri scenario owner_at {_rule_pet} watch'),
+        (_tick + 3, f'execute if score #ql_heard museum matches 21 run yukkuri scenario care_click {_rule_pet} question'),
+        (_tick + 3, f'execute if score #ql_heard museum matches 23 run yukkuri scenario care_click {_rule_pet} question'),
+        (_tick + 3, f'execute if score #ql_heard museum matches 33 run yukkuri scenario care_click {_rule_pet} cold'),
+        (_tick + 4, 'execute if score #ql_heard museum matches 40 run yukkuri scenario tool_operator leave')]
+_rule_lie.append((6450, 'yukkuri scenario tool_operator leave'))
+
+add('rule_question_lie', 'town', '禁止唱歌：听见了歌，盘问拆穿谎话', '禁止唱歌：听见了歌，盘问拆穿谎话',
+    '勾选「不准唱歌」，离开院子。在灵梦背后听完它偷唱的歌，等歌唱完后回到它面前，点「严厉盘问」：胆大机灵的灵梦会编借口否认，轮盘变成「继续逼问／训斥／弹额头／算了放过」；再点「继续逼问」，你确实听见了歌，当场拆穿，它崩溃认错，等你发落。',
+    '约 2～4 分钟', [
+        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=100, self_control=25, boldness=100, attachment=25,
+                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
+        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=6500, commands=_rule_lie, verify=_question_lie, verify_trace=True,
+               forbid=[r'penance abandoned', r'secret act interrupted', r'caught rule=no_singing evidence=(?:sight|scold|blow)'],
+               expect=[r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing', r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET evidence=true',
+                       r'\[rules\][^\n]*caught rule=no_singing evidence=lie_broken', r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
 
 add('rule_eat_wait', 'town', '禁止擅自吃：守着食盆等主人点头', '等主人允许才吃',
     '勾选「不准擅自吃东西」，把苹果放进面前的食盆。灵梦流口水等候时空手右键，看一份苹果从盆里送进嘴再吞下。', '约 20 秒', [
@@ -572,7 +692,7 @@ def _eat_struck_commands():
             (tick, f'execute if score #eat_armed museum matches 16.. if score #eat_blow museum matches 0 at {_rule_pet} run tp @e[tag={tag("rule_bystander")},distance=2.5..,limit=1] ~1.2 ~ ~1.2 facing entity {_rule_pet} eyes'),
             (tick, f'execute if score #eat_armed museum matches 16.. if score #eat_blow museum matches 0 store result score #eat_blow museum run yukkuri scenario care_click {_rule_pet} flick'),
             (tick, f'execute if score #eat_blow museum matches 4.. if score #eat_blow2 museum matches 0 store result score #eat_blow2 museum run yukkuri scenario care_click {_rule_pet} flick'),
-            (tick + 1, f'execute if score #eat_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_eating_unasked",Caught:1b}} run scoreboard players set #eat_armed museum 1'),
+            (tick + 1, f'execute if score #eat_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_eating_unasked",Guilt:"EXPOSED"}} run scoreboard players set #eat_armed museum 1'),
             (tick + 2, 'execute if score #eat_armed museum matches 1.. run scoreboard players add #eat_armed museum 1'),
             (tick + 3, 'execute if score #eat_blow museum matches 1.. run scoreboard players add #eat_blow museum 1'),
             (tick + 4, 'execute if score #eat_blow museum matches 28.. run yukkuri scenario tool_operator leave')]
@@ -588,7 +708,7 @@ for _tick in range(40, 2300, 20):
         # The stroke comes about 540 ticks after the catch is on record: the gasp, the apology and the oath are said and the pet is lying low and shivering.
         (_tick, f'execute if score #eat_armed museum matches 27.. if score #eat_rub museum matches 0 run yukkuri scenario owner_at {_rule_pet} watch'),
         (_tick, f'execute if score #eat_armed museum matches 27.. if score #eat_rub museum matches 0 store result score #eat_rub museum run yukkuri scenario care_click {_rule_pet} rub'),
-        (_tick + 1, f'execute if score #eat_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_eating_unasked",Caught:1b}} run scoreboard players set #eat_armed museum 1'),
+        (_tick + 1, f'execute if score #eat_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_eating_unasked",Guilt:"EXPOSED"}} run scoreboard players set #eat_armed museum 1'),
         (_tick + 2, 'execute if score #eat_armed museum matches 1.. run scoreboard players add #eat_armed museum 1'),
         (_tick + 3, 'execute if score #eat_rub museum matches 1.. run scoreboard players add #eat_rub museum 1'),
         (_tick + 4, 'execute if score #eat_rub museum matches 28.. run yukkuri scenario tool_operator leave')]
@@ -1350,6 +1470,56 @@ for sid, title, description, traits, child_pos in (
               f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:{45 if hide else 85}f}}}}'],
         give=['mcyukkuri:field_notebook'], smoke=smoke, env=DAY, vantage=(0, -5, 0, 9))
 
+
+def _question_brood(log):
+    """The owner saw the young at the mother's side and asks her sternly before any sighting has counted: the question decides the brood (she owns up, slips or her denial breaks)."""
+    mother = _uuid_text('rule_question_brood', 'mother')
+    rows = _questions(log, mother)
+    if len(rows) != 1 or rows[0][1:4] != ('QUESTION', 'SECRET', 'true') or rows[0][4] not in ('CONFESS_UNDER_PRESSURE', 'SLIP_UP', 'EXPOSED_LIE'):
+        return f'Expected one stern question that finds the hiding mother out, got {rows}'
+    verdicts = re.findall(r'\[badge\][^\n]* t=(\d+) [^\n]*disqualified cause=(\w+) ', log)
+    cause = 'confession' if rows[0][4] != 'EXPOSED_LIE' else None
+    if len(verdicts) != 2 or int(verdicts[0][0]) < rows[0][0] or cause and {c for _, c in verdicts} != {cause} or not cause and {c for _, c in verdicts} - {'babies', 'lie_exposed'}:
+        return f'The question must decide the brood for both parents before any sighting does ({rows[0][4]}), got {verdicts}'
+    entrance = 'CAUGHT_LIE' if rows[0][4] == 'EXPOSED_LIE' else 'ACCUSED'
+    if not re.search(rf'uuid={mother} t=\d+ [^\n]*penance begin entrance={entrance} rule=no_sukkiri ', log):
+        return f'The found-out mother must perform a {entrance} penance'
+    return None
+
+
+def _brood_question_scene():
+    sid = 'rule_question_brood'
+    owner_pos = '~0.5 ~ ~-4.5'
+    child = sel('child')
+    commands = [(1, 'scoreboard players set #qb museum 0'), (1, f'execute positioned {owner_pos} run yukkuri scenario tool_operator enter'),
+                *((2, f'execute as @a[name=MuseumOperator,distance=..32] run {command}') for role in ('pet', 'father') for command in own(role)),
+                (3, f'tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes')]
+    commands += [(t, f'execute as @a[name=MuseumOperator,distance=..32] run {command}') for t in (6, 10, 20) for role in ('pet', 'father') for command in own(role)]
+    commands += [(t, f'tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes') for t in range(13, 500, 10)]
+    # The young appear about two seconds in: the owner has glimpsed them at her side 40 ticks later, but the 40-tick sighting that would
+    # decide the brood by itself is not complete yet when the owner asks.
+    for t in range(5, 300, 5):
+        commands += [(t, f'execute if entity {child} run scoreboard players add #qb museum 1'),
+                     (t + 1, f'execute if score #qb museum matches 8 run yukkuri scenario care_click {sel("pet")} question')]
+    commands.append((599, 'yukkuri scenario tool_operator leave'))
+    add(sid, 'town', '盘问藏起孩子的母油', '盘问藏起孩子的母油',
+        '面对灵梦：她身边的小贝比酱已被你看在眼里。在她开口前点互动轮盘「问话」里的「严厉盘问」：她按性格招供、嘴瓢，或编借口被你当场拆穿，然后趴低等你发落。',
+        '约 20 秒', [
+            box(-5, -1, -6, 14, -1, 7, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 7, 'minecraft:air'), *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),
+            box(10, 0, 0, 14, 1, 4, 'minecraft:oak_planks'), box(11, 0, 1, 13, 1, 3, 'minecraft:air'),
+            yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'), **pair_ready(), intelligence=70, friendliness=20, attachment=30, self_control=45),
+            yk('marisa', 12, 2, 'father', grade=1, uuid=uid(sid, 'father'), **pair_ready()),
+            *own('pet'), *own('father'), f'yukkuri scenario bond {sel("pet")} {sel("father")}', home('pet', 0, 5)],
+        late=[f'{_PENDING_BROOD} ~1.5 ~ ~0.5',
+              f'data merge entity {child} {{YukkuriFamily:{{Age:76000L,Nourishment:76000L,Scale:0.40f,AwaitingLanding:0b}},'
+              f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:85f}}}}'],
+        give=['mcyukkuri:field_notebook'], env=DAY, vantage=(0, -5, 0, 9),
+        smoke=dict(ticks=600, commands=sorted(commands, key=lambda command: command[0]), verify=_question_brood,
+                   expect=[r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET evidence=true', r'\[badge\][^\n]*disqualified cause='],
+                   forbid=[r'penance abandoned']))
+
+
+_brood_question_scene()
 
 add('date', 'town', '店方牵线，银章灵梦相亲', '店方牵线，银章灵梦相亲', '北侧店员牵线：有顶窝、真实银章的玩家灵梦，与店方登记的银章种油魔理沙害羞、靠近、蹭蹭', '等 2 秒登记窝位后，右键北侧店员，点「相亲预约」；约 1 分钟', [
     human('caretaker_brother', 4, -4, 'keeper', 1, yaw=180, label='店方店员'), *shed(-4, -3),

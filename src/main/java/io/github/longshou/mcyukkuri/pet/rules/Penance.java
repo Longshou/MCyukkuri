@@ -23,7 +23,8 @@ import net.minecraft.world.phys.Vec3;
  * {@link ConscienceGoal}; it owns the pet's face, clip and line from start to end and hands the body back to self-drive.
  */
 public final class Penance {
-    public enum Entrance { CAUGHT, CONFESSION, BOAST }
+    /** ACCUSED: owned up or slipped under the owner's questioning. CAUGHT_LIE: a denial the owner's evidence broke. */
+    public enum Entrance { CAUGHT, CONFESSION, BOAST, ACCUSED, CAUGHT_LIE }
     public enum Verdict { FORGIVEN, PUNISHED }
     private enum Phase { STARTLE, MUTTER, PLEA, EXCUSE, VOW, BOW, BOAST_SHOW, BOAST_EXPECT, WAIT, AFRAID, TORN, ACT, RESOLVE, SETTLE, DONE }
 
@@ -40,8 +41,8 @@ public final class Penance {
     private static final int TORN_FEAR_SCOLD = 8, TORN_FEAR_BLOW = 12;
     /** Farther than this from the owner the pet has lost its audience. */
     static final double AUDIENCE_SQ = 24 * 24;
-    /** Eight seconds for the most defiant, fifteen for the most guilty. */
-    private static final int MIN_WAIT = 160, WAIT_SPREAD = 140;
+    /** Eight seconds for the most defiant, fifteen for the most guilty; a broken lie waits three seconds longer. */
+    private static final int MIN_WAIT = 160, WAIT_SPREAD = 140, LIE_WAIT = 60;
 
     private final YukkuriEntity pet;
     private final LivingEntity owner;
@@ -94,6 +95,26 @@ public final class Penance {
         return penance;
     }
 
+    /**
+     * Owned up under the owner's questioning: it crumples and bows with its confession, or (a slip) is startled by its own words and
+     * gasps. The owner is at its side, so there is no walk; the rest is the same posture, wait and answer.
+     */
+    static Penance accused(YukkuriEntity pet, LivingEntity owner, String rule, HouseRule houseRule, boolean slip) {
+        var penance = new Penance(pet, owner, Entrance.ACCUSED, rule, houseRule, null, () -> {});
+        pet.interruptSpeech();
+        if (slip) penance.enter(Phase.STARTLE, "startle", YukkuriAction.STARTLE, "surprise", "question_slip", STARTLE_TICKS);
+        else penance.enter(Phase.BOW, "bow", YukkuriAction.BOW, "side_teary", "question_confess", YukkuriAction.BOW.durationTicks());
+        return penance;
+    }
+
+    /** The owner's evidence broke the pet's denial: it is startled like any catch, then waits longer for its answer. */
+    static Penance caughtLie(YukkuriEntity pet, LivingEntity owner, String rule, HouseRule houseRule) {
+        var penance = new Penance(pet, owner, Entrance.CAUGHT_LIE, rule, houseRule, null, () -> {});
+        pet.interruptSpeech();
+        penance.enter(Phase.STARTLE, "startle", YukkuriAction.STARTLE, penance.mutters ? "surprise" : "horrified", "lie_broken", STARTLE_TICKS);
+        return penance;
+    }
+
     /** Walked up to the owner by itself: bows with {@code openingLine} (see {@link #voiced()}), then lies low and waits. */
     static Penance confession(YukkuriEntity pet, LivingEntity owner, String rule, HouseRule houseRule, String openingLine, Runnable onResolved) {
         var penance = new Penance(pet, owner, Entrance.CONFESSION, rule, houseRule, null, onResolved);
@@ -122,8 +143,9 @@ public final class Penance {
         guilty = guilt >= .5;
         // Only a bold, disobedient pet that does not fear its owner answers a catch with a mutter.
         double defiance = (1 - temper.timid()) * (1 - Temperament.ramp(obedience, 10, 45)) * (1 - Temperament.ramp(fear, 10, 40));
-        mutters = entrance == Entrance.CAUGHT && defiance >= .5;
-        window = MIN_WAIT + (int) Math.round(WAIT_SPREAD * (entrance == Entrance.BOAST ? Math.max(.35, guilt) : guilt));
+        mutters = (entrance == Entrance.CAUGHT || entrance == Entrance.CAUGHT_LIE) && defiance >= .5;
+        window = MIN_WAIT + (int) Math.round(WAIT_SPREAD * (entrance == Entrance.BOAST ? Math.max(.35, guilt) : guilt))
+                + (entrance == Entrance.CAUGHT_LIE ? LIE_WAIT : 0);
         String posture = entrance == Entrance.BOAST ? "boast" : mutters ? "mutter" : fearful ? "cower" : guilty ? "guilty" : "wary";
         GameplayLog.event(pet, "rules", "penance begin entrance={} rule={} owner={} posture={} window={} obedience={} fear={} attachment={} boldness={}",
                 entrance, rule, owner.getUUID(), posture, window, obedience, fear, personality.attachment(), personality.boldness());
@@ -143,6 +165,7 @@ public final class Penance {
                     child == null ? "owner" : "child", child == null ? "-" : child.getUUID());
             if (answer == Verdict.PUNISHED && child == null) {
                 pet.pet().conscience().witnessDiscipline(owner, houseRule, true, hit);
+                if (entrance == Entrance.CAUGHT_LIE) pet.pet().punishedLie(owner.getUUID());
             }
         }
         return true;

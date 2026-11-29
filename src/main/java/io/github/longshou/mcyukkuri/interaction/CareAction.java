@@ -18,7 +18,9 @@ public enum CareAction {
     ASK(44,0), UNWRAP(46,0),
     SHOP_RESERVE(47,CareAction.SHOP), SHOP_BUY(48,CareAction.SHOP), SHOP_ABOUT(49,CareAction.SHOP), SHOP_CANCEL(50,CareAction.SHOP),
     /** Plain owner praise (docs/features/pets-and-shop.md); never costs obedience. */
-    PRAISE(51,0);
+    PRAISE(51,0),
+    /** "Have you been good?" (a probe) and the stern questioning; both answered by the pet's own record (pet/rules/Interrogation). */
+    ASK_GOOD(52,0), QUESTION(53,0);
 
     /** The care wheel's actions are group 0; the shop card's are group SHOP. */
     public static final int SHOP = 3;
@@ -46,7 +48,7 @@ public enum CareAction {
         };
     }
 
-    boolean positiveContact() { return !harmful() || this == WRAP_HANG || this == VIBRATE; }
+    boolean positiveContact() { return (!harmful() && this != QUESTION) || this == WRAP_HANG || this == VIBRATE; }
 
     public static CareAction forTool(Tool tool){
         for(var action:values())if(action.tool==tool)return action;

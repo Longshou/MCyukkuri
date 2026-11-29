@@ -305,10 +305,10 @@ public final class InteractionDispatch {
         reason=action.shears()?(operation.toolReady(false)?null:"busy"):operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
-        if(action==CareAction.ASK||action==CareAction.ABANDON||action==CareAction.UNWRAP||action==CareAction.PRAISE){
+        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP||action==CareAction.PRAISE){
             if(!ownsPet(player,target))return "owner";
         }
-        if(action==CareAction.ASK&&target.pet().busy())return OCCUPIED;
+        if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION)&&target.pet().busy())return OCCUPIED;
 
         var life=target.life();
         var personality=life.personality();
@@ -317,7 +317,8 @@ public final class InteractionDispatch {
             case RUB -> target.isPanicking()||!gentleOwnerContact(player,target)
                     ||!target.pet().owned(player)&&personality.fear(player.getUUID())>=BondLevels.AFFECTION_FEAR_LIMIT?"fear"
                     : life.hasUrgentNeed()||life.isSleeping()||life.mealTicks()>0?OCCUPIED:null;
-            case COLD -> target.social().busyForTalk()?OCCUPIED:null;
+            // A pet at its secret act is never too busy to be caught: the scold or the question is the catch.
+            case COLD -> target.social().busyForTalk()&&!target.pet().conscience().secretActBy(player)?OCCUPIED:null;
             case PRAISE -> target.social().busyForTalk()&&!target.pet().care().habitWindow()?OCCUPIED:null;
             case ROLL, LAY_DOWN -> target.onGround()&&operation.hasRoom()?null:"space";
             case SHOW_RUMP, LIE_COMMAND -> !personality.knowsWait()||personality.trust(player.getUUID())<BondLevels.TRUST_FAMILIAR?"command"
@@ -325,6 +326,7 @@ public final class InteractionDispatch {
             case TAKE_ACCESSORY -> life.hasAccessory() || target.headwear().reassembling() || life.custody().junk() != null ? null : "accessory";
             case CUT_ACCESSORY -> life.hasAccessory()||target.headwear().reassembling()?null:"accessory";
             case ASK -> target.pet().care().canAsk()?null:OCCUPIED;
+            case ASK_GOOD, QUESTION -> target.pet().care().canAsk()||target.pet().conscience().secretActBy(player)?null:OCCUPIED;
             case ADOPT -> !target.status().identity().free()?"identity":!WildEvents.canAdoptHere(target,player)?"adopt":null;
             case ABANDON -> WildEvents.canAbandon(target,player)?null:"busy";
             case DECLINE_EVENT -> target.social().canDismissFoodRequest(player) || WildEvents.canDecline(target,player) ? null : "request";

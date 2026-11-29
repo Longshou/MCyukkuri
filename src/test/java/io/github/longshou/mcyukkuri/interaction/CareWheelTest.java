@@ -90,6 +90,18 @@ final class CareWheelTest {
         assertTrue(byKey.get("praise").enabled());
     }
 
+    @Test void theQuestionsLiveInTheTalkCategoryAndTheDenialWheelIsOneRingOfFour() {
+        var talk = CareWheel.groups(CareWheel.Mode.PET).stream().filter(group -> group.key().equals("talk")).findFirst().orElseThrow();
+        assertEquals(List.of("ask", "ask_good", "question", "decline_event"), talk.actions());
+        assertEquals(List.of("question", "cold", "flick", "rub"), CareWheel.groups(CareWheel.Mode.SUSPECTED).stream().map(CareWheel.Group::key).toList());
+        assertFalse(CareWheel.Mode.SUSPECTED.categories);
+        assertEquals("rub.letgo", CareWheel.labelKey(CareWheel.Mode.SUSPECTED, "rub"));
+        assertEquals("question.press", CareWheel.labelKey(CareWheel.Mode.SUSPECTED, "question"));
+        assertEquals("question", CareWheel.labelKey(CareWheel.Mode.PET, "question"));
+        for (var other : List.of(CareWheel.Mode.FREE, CareWheel.Mode.OTHER))
+            for (String key : List.of("ask_good", "question")) assertFalse(CareWheel.offers(other, key), other + " must not be questioned from the wheel");
+    }
+
     @Test void aCategoryWithNothingLeftIsDropped() {
         var snapshot = WheelSnapshot.build(CareWheel.Mode.FREE, key -> !key.equals("adopt"), key -> null);
         var groups = snapshot.views().stream().map(WheelSnapshot.View::key).toList();

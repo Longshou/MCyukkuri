@@ -266,6 +266,12 @@ public final class PetLife {
         if (ownedBy(actor) && isPet()) learn(actor, feedback.gain, feedback.name().toLowerCase(Locale.ROOT));
     }
     public void caught(UUID owner) { learn(owner, 4, "caught"); }
+    /** A denial broken by the owner's evidence teaches harder than a plain catch, and the punishment after it harder again. */
+    public void exposedLie(UUID owner) { learn(owner, 5, "lie_exposed"); }
+    public void punishedLie(UUID owner) {
+        learn(owner, 2, "lie_punished");
+        animal.life().personality().relationshipChanged(owner, 0, 3);
+    }
     /** A same-owner pet that saw or heard a housemate caught or punished learns a fraction of obedience and fear (no closeness loss). */
     public RulesMath.BystanderLearning witnessedDiscipline(UUID actor, boolean punished, boolean blow) {
         var gain = RulesMath.bystanderLearning(punished, blow, animal.life().personality().temperament().timid());

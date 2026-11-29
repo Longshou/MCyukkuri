@@ -16,10 +16,11 @@ import java.util.Set;
 public final class CareWheel {
     /**
      * PET: the player's own pet (two rings, categories). FREE: wild, stray or house individuals. OTHER: another owner's pet.
-     * PENANCE: an own pet lying prone awaiting judgement (one ring). BOUND: held, hung, boxed, carried or gripped (one ring, the release).
+     * PENANCE: an own pet lying prone awaiting judgement (one ring). SUSPECTED: an own pet that answered a question with a denial (one ring:
+     * press, scold, flick, let go). BOUND: held, hung, boxed, carried or gripped (one ring, the release).
      */
     public enum Mode {
-        PET(true), FREE(true), OTHER(true), PENANCE(false), BOUND(false);
+        PET(true), FREE(true), OTHER(true), PENANCE(false), SUSPECTED(false), BOUND(false);
 
         /** Two rings: the inner ring only opens a category, the outer ring holds the actions. Otherwise one ring of direct actions. */
         public final boolean categories;
@@ -33,7 +34,7 @@ public final class CareWheel {
 
     private static final List<Group> PET = List.of(
             new Group("warm", List.of("rub", "praise", "lift")),
-            new Group("talk", List.of("ask", "decline_event")),
+            new Group("talk", List.of("ask", "ask_good", "question", "decline_event")),
             new Group("discipline", List.of("cold", "flick", "strike", "dislike", "grip", "roll", "lay_down")),
             new Group("play", List.of("sing", "exercise", "lie_command", "show_rump")),
             new Group("care", List.of("remove_badge", "take_accessory", "unwrap", "release", "abandon")));
@@ -44,6 +45,7 @@ public final class CareWheel {
             new Group("ornament", List.of("take_accessory", "remove_badge", "release")));
     private static final List<Group> OTHER = List.of(new Group("contact", List.of("rub", "release")));
     private static final List<Group> PENANCE = single("rub", "cold", "flick");
+    private static final List<Group> SUSPECTED = single("question", "cold", "flick", "rub");
     private static final List<Group> BOUND = single("release");
 
     private CareWheel() {}
@@ -58,6 +60,7 @@ public final class CareWheel {
             case FREE -> FREE;
             case OTHER -> OTHER;
             case PENANCE -> PENANCE;
+            case SUSPECTED -> SUSPECTED;
             case BOUND -> BOUND;
         };
     }
@@ -74,6 +77,8 @@ public final class CareWheel {
     /** The label of an action in a wheel: most are the action's own name; a few read differently for whom they are meant. */
     public static String labelKey(Mode mode, String key) {
         if (mode == Mode.PENANCE && key.equals("rub")) return "rub.forgive";
+        if (mode == Mode.SUSPECTED && key.equals("rub")) return "rub.letgo";
+        if (mode == Mode.SUSPECTED && key.equals("question")) return "question.press";
         if (mode == Mode.FREE && key.equals("cold")) return "cold.free";
         return key;
     }

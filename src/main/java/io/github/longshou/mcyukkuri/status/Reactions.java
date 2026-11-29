@@ -433,6 +433,8 @@ public final class Reactions {
             if (y.body().dying()) return;
             if (human && loss > 0) y.mind().felt(EmotionEvent.FRIGHTENED);
             SurfaceApproach.halt(y);
+            // A blow on a pet at its secret act (or one that denied) is the catch; the penance then takes the blow as its verdict.
+            if (human) y.pet().conscience().interrupted(actor, "blow");
             if (human && y.pet().conscience().taking(actor)) {
                 // The owner's blow on a caught pet is its punishment, taken like the scold: no flight, no angry puff; the penance answers it.
                 y.pet().conscience().judged(actor, io.github.longshou.mcyukkuri.pet.rules.Penance.Verdict.PUNISHED, true);

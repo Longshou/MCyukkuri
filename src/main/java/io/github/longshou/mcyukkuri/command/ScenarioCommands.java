@@ -248,6 +248,10 @@ public final class ScenarioCommands {
                         .executes(ScenarioCommands::unleash)))
                 .then(Commands.literal("owner_at").then(Commands.argument("target", EntityArgument.entity())
                         .then(Commands.literal("watch").executes(c -> ownerAt(c, 4)))
+                        // behind the pet's head and looking at it: the owner sees it, it does not see the owner
+                        .then(Commands.literal("behind").executes(c -> ownerAt(c, 6, 180, true)))
+                        // behind the pet and looking away: the owner can only hear it
+                        .then(Commands.literal("hear").executes(c -> ownerAt(c, 10, 180, false)))
                         .then(Commands.literal("away").executes(c -> ownerAt(c, 30)))))
                 .then(Commands.literal("hold").then(Commands.argument("targets", EntityArgument.entities())
                         .then(Commands.literal("on").executes(c -> hold(c, true)))
@@ -551,15 +555,20 @@ public final class ScenarioCommands {
     }
 
     private static int ownerAt(CommandContext<CommandSourceStack> c, int distance) throws CommandSyntaxException {
+        return ownerAt(c, distance, 0, true);
+    }
+
+    /** The observer {@code distance} blocks from the pet, {@code turn} degrees round from where its head points; it faces the pet, or away from it. */
+    private static int ownerAt(CommandContext<CommandSourceStack> c, int distance, float turn, boolean facing) throws CommandSyntaxException {
         var level = c.getSource().getLevel();
         var pet = yukkuri(c, "target");
         if (pet == null || c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
         if (!pet.pet().owned(owner)) Custody.assign(pet, owner.getUUID(), Custody.OwnerKind.PLAYER, Custody.Role.COMPANION);
-        var ahead = Vec3.directionFromRotation(0, pet.getYHeadRot()).scale(distance);
-        for (int side = 0; side < 4; side++) {
+        var ahead = Vec3.directionFromRotation(0, pet.getYHeadRot() + turn).scale(distance);
+        for (int side = 0; side < (turn == 0 ? 4 : 1); side++) {
             owner.setPos(pet.position().add(ahead.yRot(side * (float) Math.PI / 2)));
-            owner.lookAt(EntityAnchorArgument.Anchor.EYES, pet.getEyePosition());
-            if (distance > 16 || level.noCollision(owner) && HumanSight.sees(owner, pet)) return 1;
+            owner.lookAt(EntityAnchorArgument.Anchor.EYES, facing ? pet.getEyePosition() : owner.getEyePosition().add(ahead));
+            if (distance > 16 && facing || level.noCollision(owner) && HumanSight.sees(owner, pet) == facing) return 1;
         }
         return 0;
     }
@@ -816,10 +825,14 @@ public final class ScenarioCommands {
                     target.getUUID(), tokens, target.pet().visibleGrade(), target.pet().effectiveGrade(), target.pet().humanRank(), target.pet().voidBadge());
             return 1;
         }
-        if (item.equals("cold") || item.equals("serving") || item.equals("rub") || item.equals("flick")) {
+        if (item.equals("cold") || item.equals("serving") || item.equals("rub") || item.equals("flick") || item.equals("ask") || item.equals("ask_good")
+                || item.equals("question")) {
             if (!target.pet().ownedBy(TOOL_OPERATOR)) return 0;
             if (!(target.pet().presentOwner() instanceof FakePlayer owner) || !owner.getUUID().equals(TOOL_OPERATOR)) return 0;
             if (item.equals("cold")) return InteractionDispatch.perform(owner, target, CareAction.COLD) ? 1 : 0;
+            if (item.equals("ask")) return InteractionDispatch.perform(owner, target, CareAction.ASK) ? 1 : 0;
+            if (item.equals("ask_good")) return InteractionDispatch.perform(owner, target, CareAction.ASK_GOOD) ? 1 : 0;
+            if (item.equals("question")) return InteractionDispatch.perform(owner, target, CareAction.QUESTION) ? 1 : 0;
             // A stroke needs the hand on the body: the observer steps up to arm's length first, as a player would.
             if (item.equals("rub")) return ownerAt(c, 1) != 0 && InteractionDispatch.perform(owner, target, CareAction.RUB) ? 1 : 0;
             if (item.equals("flick")) return InteractionDispatch.perform(owner, target, CareAction.FLICK) ? 1 : 0;

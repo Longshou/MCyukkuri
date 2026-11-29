@@ -34,8 +34,33 @@ public final class Discovery {
     private UUID introduced;
     private final Set<Integer> heard = new HashSet<>();
     private final Set<Observation.Sign> calls = new HashSet<>();
+    /** The people who saw this pet's young while its case was open, even for less than the time a sighting needs to count. */
+    private final Set<Integer> glimpsed = new HashSet<>();
 
     List<BadgeConduct.Case> open() { return open; }
+
+    /** What the owner's stern question is about: an open case where this pet hides or lies about its young, and what the owner really perceived of them. */
+    record Hidden(BadgeConduct.Case entry, boolean evidence, boolean heardCall) {}
+
+    Hidden hidden(YukkuriEntity parent, LivingEntity owner) {
+        var families = FamilyData.get((ServerLevel) parent.level());
+        for (var entry : open) {
+            if (entry.verdict() != null) continue;
+            var style = entry.parents.get(parent.getUUID().equals(families.brood(entry.brood).mother) ? 0 : 1).style();
+            if (style != ArcStyle.HIDE && style != ArcStyle.LIE) continue;
+            boolean call = calls.stream().anyMatch(sign -> sign.judge() == owner.getId());
+            return new Hidden(entry, call || glimpsed.contains(owner.getId()), call);
+        }
+        return null;
+    }
+
+    /** The owner's question broke the pet (it owned up, or the owner's own sight of its young broke its denial): the case is decided now. */
+    void exposed(YukkuriEntity parent, LivingEntity owner, BadgeConduct.Case entry, String cause) {
+        var level = (ServerLevel) parent.level();
+        var proof = new BadgeConduct.Evidence(new BadgeConduct.Verdict(cause, level.getDayTime() / 24000 + 1, owner.getUUID()),
+                parent.getUUID(), parent.getUUID(), cause);
+        if (entry.discover(proof.verdict())) publish(parent, entry, proof, null);
+    }
 
     public void fed(YukkuriEntity parent, YukkuriEntity child) {
         for (var entry : open) {
@@ -159,7 +184,10 @@ public final class Discovery {
             staff = open.isEmpty() ? List.of() : nearbyStaff(parent);
             observation.expire(level.getGameTime());
         }
-        if (open.isEmpty()) return;
+        if (open.isEmpty()) {
+            glimpsed.clear();
+            return;
+        }
         for (var entry : open) publish(parent, entry, entry.expireExchanges(level.getGameTime()), null);
         var owner = parent.pet().owner() == null ? null : parent.pet().presentOwner();
         if (owner != null && !(owner instanceof HumanNpc npc && npc.badgeStaff())) witness(parent, owner, false, null);
@@ -203,6 +231,7 @@ public final class Discovery {
                     var person = families.person(member.id);
                     if (Observation.young(entry.brood, parent.getUUID(), person.brood, person.mother, person.father, child.family().adult(),
                             visibleYoung(child) && HumanSight.sees(judge, child))) {
+                        glimpsed.add(judge.getId());
                         var sign = new Observation.Sign(entry.brood, judge.getId(), child.getId(), false, Kind.YOUNG);
                         String spoken = !witnessed ? null : switch (style) {
                             case LIE -> Observation.words(true, true, calls.contains(sign));

@@ -174,7 +174,7 @@ public final class ConscienceGoal extends Goal {
         if (caughtStart) {
             // Stop what it was doing (the song ends at once) and freeze: the penance owns the face, the clip and the line from here.
             pet.dailyLife().stop();
-            begin(Penance.caught(pet, owner, conscience.guiltRule(), conscience.guiltRuleEnum()));
+            begin(conscience.openPenance(owner));
             return;
         }
         if (brood == null) return;
