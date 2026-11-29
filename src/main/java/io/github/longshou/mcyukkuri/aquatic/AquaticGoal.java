@@ -84,6 +84,9 @@ final class AquaticGoal extends Goal {
     /** The brood whose late interval was already reported: the shore return is announced once per brood. */
     private UUID shoreBrood;
     private BoardingLoad refusedBoarding;
+    /** The world (hull cell, her cell, the captain aboard, riders) in which no stand reached the hull for this young: the stand
+     *  search is not run again until one of them changes. */
+    private Object noBoardingStand;
     /** What her day weighs against waiting for a child (0..100), read from her own pulls each time she weighs her desires. */
     private double pressure;
 
@@ -617,10 +620,13 @@ final class AquaticGoal extends Goal {
             double size = body.growthScale() * body.getScale();
             var load = new BoardingLoad(hat.getUUID(), hat.loadRatio(), size / hat.hullScale(),
                     ParentCarry.overloadKeeper(parent) ? Double.POSITIVE_INFINITY : hat.behavior().loadLimit(hat));
-            if (refusedBoarding == null || !refusedBoarding.stillFull(load)) {
+            var standWorld = List.of(world, hat.getPassengers().size());
+            if ((refusedBoarding == null || !refusedBoarding.stillFull(load)) && !standWorld.equals(noBoardingStand)) {
                 var full = hat.boardingRefusal(body);
                 refusedBoarding = full == null ? null : load;
-                if (full == null && Ferry.canBoard(body, hat)) out.add(Desire.of("board_parent", num("follow", 65), world, why, () -> Follow.board(body, hat)));
+                boolean reaches = full == null && Ferry.canBoard(body, hat);
+                noBoardingStand = full == null && !reaches ? standWorld : null;
+                if (reaches) out.add(Desire.of("board_parent", num("follow", 65), world, why, () -> Follow.board(body, hat)));
                 else GameplayLog.limited(body, "aquatic", "board refused hat=" + hat.getUUID(), 1200,
                         "board refused hat={} reason={} size={}", () -> new Object[]{hat.getUUID(), full == null ? "no_boarding_stand" : "hull_full " + full, size});
             }
