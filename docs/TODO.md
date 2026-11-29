@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 灵梦鬓发、帕秋莉颊发垂坠重做：末梢先动、弧形 | `.worktrees/wp-hair-lock-drape` | standards/yukkuri-library/motions/variants/lore/braid_keys.py, lore/author.py, lore/recipe.json (reimu/patchouli), BRAID.md, exported motion outputs |
-| PD-31 叼着的赤油不在水面上被放下（帽船晃动时溺水） | `.worktrees/wp-carry-over-water` | family/ParentCarry, aquatic/Rescue |
 | 摇臀舞触发：自发与开心时跳、展示臀部改跳舞、跳舞时自制低者排便、家规禁止 | `.worktrees/wp-rump-dance-code` | entity/YukkuriAction, social/DailyLife, mind/EmotionCourse, interaction (SHOW_RUMP), pet/rules (HouseRule), toilet |
 
 ## 玩法待办
