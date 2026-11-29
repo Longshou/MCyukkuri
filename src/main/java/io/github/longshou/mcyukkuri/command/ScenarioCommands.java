@@ -247,7 +247,8 @@ public final class ScenarioCommands {
                 .then(Commands.literal("unleash").then(Commands.argument("target", EntityArgument.entity())
                         .executes(ScenarioCommands::unleash)))
                 .then(Commands.literal("owner_at").then(Commands.argument("target", EntityArgument.entity())
-                        .then(Commands.literal("watch").executes(c -> ownerAt(c, 4)))
+                        // in front of the pet and close enough (within four blocks) that it cannot fail to notice an owner who sees it
+                        .then(Commands.literal("watch").executes(c -> ownerAt(c, 3)))
                         // behind the pet's head and looking at it: the owner sees it, it does not see the owner
                         .then(Commands.literal("behind").executes(c -> ownerAt(c, 6, 180, true)))
                         // behind the pet and looking away: the owner can only hear it
