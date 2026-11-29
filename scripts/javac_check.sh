@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: bash scripts/javac_check.sh [worktree-dir] [maxlines]
+# Usage: bash scripts/javac_check.sh [worktree-dir] [maxlines]   (default: the checkout this script is in)
 # Compiles src/main/java with javac -proc:none (no Gradle), then compiles src/test/java and runs the pure-Java unit tests.
 # Needs the local JDK under .local/tools/java, the JUnit console jar under .local/tools/junit, and the NeoForge merged jar
 # plus dependency jars that an earlier Gradle sync left in build/moddev and .local/gradle-home of the main checkout.
@@ -7,7 +7,8 @@
 # mode (scripts/quiet_mode.py) the JVMs are also sized to the pinned CPUs.
 [ -z "$MCY_NICED" ] && command -v nice >/dev/null && MCY_NICED=1 exec nice -n 10 bash "$0" "$@"
 R=$(cd "$(dirname "$0")/.." && git rev-parse --path-format=absolute --git-common-dir | sed 's#/\.git$##')
-W=$(cd "${1:-$R}" && pwd)
+# Without an argument, check the checkout this script lives in (a worktree checks itself, not the main checkout).
+W=$(cd "${1:-$(dirname "$0")/..}" && pwd)
 TAG=$(basename "$W")
 # Per-run names: two concurrent checks of one worktree must not delete each other's list and class files.
 OUT=$R/.local/tmp/javac-$TAG-$$
