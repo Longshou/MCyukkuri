@@ -1095,7 +1095,8 @@ public final class FamilyLife {
             if(stand==null)SurfaceApproach.halt(entity);else SurfaceApproach.walkAround(entity,stand,baby,1.1);
             return;
         }
-        SurfaceApproach.halt(entity);turnTo(baby);comfortNear++;
+        // The head looks where the body turns: a head left on an older target drags the body yaw back off the turn every tick, restarting it.
+        SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(baby,20,20);turnTo(baby);comfortNear++;
         if(comfortNear==10){entity.showReaction("closed_smile","nuzzle",FaceTier.Tier.SHORT);BirthStaging.affection(entity);BirthStaging.caption(entity,"蹭脸安抚");}
         if(comfortNear==70){entity.showReaction("open_smile","",FaceTier.Tier.SHORT);BirthStaging.affection(entity);BirthStaging.caption(entity,"轻轻舔舐安抚");}
         if(comfortNear>=130){comfortTicks=0;comfortNear=0;}
