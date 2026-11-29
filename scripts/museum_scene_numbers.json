@@ -387,6 +387,8 @@
     "cold_stiff_rewarm_fire": "FG-25",
     "family_tether": "FM-31",
     "birth_family_ring": "FM-32",
-    "birth_family_ring_near": "FM-33"
+    "birth_family_ring_near": "FM-33",
+    "rain_hat_fetch": "PD-38",
+    "own_hat_placed": "PD-39"
   }
 }

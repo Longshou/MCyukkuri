@@ -250,6 +250,8 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                         r'\[aquatic\][^\n]* rain reaction [^\n]*line=rain_run [^\n]*wetness=[1-9]\d* [^\n]*boldness=',
                         r'\[aquatic\][^\n]* play return inside [^\n]*place=cabin reason=fear:rain\b',
                         r'\[aquatic\][^\n]* play kind=kid_hide_behind start spot=head reason=fear:rain\b',
+                        rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_boat_play", "a")}[^\n]* rain reaction [^\n]*line=rain_run [^\n]*reason=ashore\b',
+                        rf'\[intent\][^\n]*uuid={_uuid_text("kid_boat_play", "a")}[^\n]* start id=come_ashore\b[^\n]* weather=70\b',
                         r'\[weather\][^\n]* thunder clap heard distance=\d+ via=(?:HEARD|SAW)\b',
                         r'\[choreo\][^\n]* beat=thunder_hide face=horrified line=afraid declared=horrified\b',
                         r'\[choreo\][^\n]* beat=thunder_hide face=surprise line=thunder declared=surprise\b',
@@ -268,7 +270,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
 
 
 def rain_ashore_result(window):
-    """A captain soaked by the rain takes her hull and her crawling child ashore on her own wetness; on land the shared
+    """A captain soaked by the rain takes her hull and her newborn ashore on her own wetness; on land the shared
     weather arbiter takes her under the bank canopy and settles her there."""
     a, c1 = _uuid_text('rain_ashore', 'a'), _uuid_text('rain_ashore', 'c1')
     if not re.search(rf'\[status\][^\n]*uuid={a}[^\n]*come_ashore:70\([^)]*weather=70\b[^)]*rain=true\b', window):
@@ -280,8 +282,11 @@ def rain_ashore_result(window):
     if landed is None:
         return 'the rain landing never completed'
     landing = window[started.end(): started.end() + landed.start()]
-    if not re.search(rf'\[family\][^\n]*uuid={a}[^\n]* carry grip [^\n]*uuid={c1}', landing):
-        return 'the crawling young was not carried off the hull on the rain landing'
+    # A newborn hops from birth: it leaves the hull by its own hop, not on a brim walk or in her braid.
+    if not re.search(rf'\[action\][^\n]*uuid={c1}[^\n]* end id=hop outcome=DONE\b', landing):
+        return 'the newborn did not hop off the hull on the rain landing'
+    if re.search(rf'\[family\][^\n]*uuid={a}[^\n]* brim lift child={c1}\b[^\n]* walk=[1-9]', window):
+        return 'the newborn was walked along the brim instead of hopping'
     if not re.search(rf'\[action\][^\n]*uuid={a}[^\n]* end id=take_prop outcome=DONE\b', landing):
         return 'the captain did not take her hat back after the rain landing'
     after = window[started.end() + landed.end():]
@@ -303,7 +308,7 @@ def rain_ashore_result(window):
 
 
 pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿透的亲油把全家带上岸躲雨',
-     '雨天，亲油已经淋透（湿度 65），和一只还在学爬的赤油坐在近岸水面的帽船上，帽里有木棍和四份苹果。雨还在下，亲油按自己淋到的雨生出去岸的欲望（`wet_need` 压过水上闲游）：把帽靠到最近岸，赤油不会跳，由她用辫子抱上岸放下，她收回帽子戴上。上陆后共享的陆上避雨（`status/Reactions`）把湿透的她带到岸边树冠下的干地，在树下安顿（WAIT 30 刻）；雨还下着，她只走干地，不踏回雨里',
+     '雨天，亲油已经淋透（湿度 65，远过她自己的耐雨量），和一只刚出生的赤油坐在近岸水面的帽船上，帽里有木棍和四份苹果。雨还在下，亲油按自己淋到的雨（`status/RainShelter` 的区间，不是固定数）露出受惊表情、生出去岸的欲望（`wet_need` 压过水上闲游）：把帽靠到最近岸，刚出生的赤油天生会跳，自己小跳上岸（不在帽檐上平移），她收回帽子戴上。上陆后共享的陆上避雨（`status/Reactions`）把湿透的她带到岸边树冠下的干地，在树下安顿（WAIT 30 刻）；雨还下着，她只走干地，不踏回雨里',
      '约 45 秒',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, boldness=80,
          uuid=uid('rain_ashore', 'a'), **pair_ready()),
@@ -313,7 +318,7 @@ pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿�
       set_status('a', 'needs.wetness', 65)],
      env={'time': 'noon', 'weather': 'rain'}, vantage=(-6, 6, -90),
      note='日志：`set_status` 先把亲油淋到 65（雨里还在变湿）：[status] aquatic.desire 的 come_ashore 出现 weather=70、rain=true → '
-          '[intent] start id=come_ashore → paddle 到最近的岸 → [family] carry grip（爬行的赤油由辫子抱下船）→ '
+          '[aquatic] rain reaction … reason=ashore（亲油自己的受惊表情与台词）→ [intent] start id=come_ashore → paddle 到最近的岸 → [action] end id=hop（刚出生的赤油自己小跳上岸，`brim lift` 的 walk 不大于 0）→ '
           '[action] end id=take_prop（收回帽子戴上）→ [intent] end id=come_ashore result=DONE → 上陆后 [weather] shelter response started / '
           'cover chosen（树冠下的干地）→ 在树下 settle（WAIT 30 刻后 response ended，at 仍是树冠格）。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读赤油', f'yukkuri status {sel("c1")} raw'),
@@ -323,7 +328,8 @@ pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿�
                         r'\[status\][^\n]*come_ashore:70\([^)]*weather=70\b',
                         r'\[intent\][^\n]* start id=come_ashore\b',
                         r'\[intent\][^\n]* end id=come_ashore result=DONE\b',
-                        r'\[family\][^\n]* carry grip ',
+                        r'\[aquatic\][^\n]* rain reaction [^\n]*line=rain_run [^\n]*wetness=[1-9]\d* [^\n]*reason=ashore\b',
+                        r'\[action\][^\n]* end id=hop outcome=DONE\b',
                         r'\[weather\][^\n]* cover chosen [^\n]*depth=\d+ preferred=',
                         r'\[weather\][^\n]* shelter response started '],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains',
@@ -332,6 +338,71 @@ pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿�
                         r'\[hat\][^\n]* capsized\b'],
                 verify=rain_ashore_result,
                 readout=[f'yukkuri status {sel("a")} raw', f'yukkuri status {sel("c1")} raw']))
+
+def _own_hat_stack(scene, slot):
+    """The aquatic hat item as it leaves its owner (``AccessoryItem.markSource``): the stack records who it left."""
+    return ('{id:"mcyukkuri:marisa_aquatic_hat",count:1,components:{"minecraft:custom_data":'
+            f'{{Variant:"marisa",SourceModel:"marisa",Owner:{uuid_nbt(uid(scene, slot))},HatScale:1.4f}}}}}}')
+
+
+def rain_hat_fetch_result(window):
+    a = _uuid_text('rain_hat_fetch', 'a')
+    started = re.search(rf'\[headwear\][^\n]*uuid={a}[^\n]* loose accessory retrieval started item=', window)
+    if started is None:
+        return 'the hatless owner never set out for her own hat lying in the rain'
+    if not re.search(rf'\[headwear\][^\n]*uuid={a}[^\n]* custody LOST -> WORN why=received\b', window[started.end():]):
+        return 'she never took her own hat back'
+    return None
+
+
+_FETCH_X = bank_dx(-3) - 6
+pond('rain_hat_fetch', '雨里去捡自己掉在地上的帽子', '雨里去捡自己掉在地上的帽子',
+     '雨天，没有帽子的亲油（胆小，平时不愿踏进雨里）站在一小块屋檐下，朝东望得见四格外的雨地里躺着她自己的帽子（物品，记着是她的）。去拿自己的饰品对油库是很高的事：她看见帽子就走进雨里取回，不被「保持干燥」拦住，叼起戴上。别的油的帽子她不当成自己的',
+     '约 20 秒',
+     [yk('marisa', _FETCH_X, -3, 'a', aquatic=True, accessory=False, yaw=-90, boldness=30, uuid=uid('rain_hat_fetch', 'a'), **pair_ready()),
+      box(_FETCH_X - 1, 2, -4, _FETCH_X + 1, 2, -2, 'minecraft:oak_planks'),
+      f'summon minecraft:item ~{_FETCH_X + 4.5} ~.05 ~{-3 + .5} {{Tags:["scn","{tag("hat")}"],PickupDelay:0s,Motion:[0d,0d,0d],'
+      f'Item:{_own_hat_stack("rain_hat_fetch", "a")}}}'],
+     env={'time': 'noon', 'weather': 'rain'}, vantage=(-6, 6, -90),
+     note='日志：[headwear] loose accessory retrieval started item=（她自己看见帽子，经共享感知层）→ 走进雨地，不出现 `weather` 拒绝 → [headwear] received loose accessory → custody LOST -> WORN why=received。'
+          '帽子物品的数据里记着 Owner（离开头顶时记下）；准备放帽不算行为成功。',
+     reads=[('读亲油', f'yukkuri status {sel("a")} raw')],
+     smoke=dict(ticks=600,
+                expect=[r'\[headwear\][^\n]* loose accessory retrieval started item=',
+                        r'\[headwear\][^\n]* received loose accessory ',
+                        r'\[headwear\][^\n]* custody LOST -> WORN why=received\b'],
+                forbid=[r'\[headwear\][^\n]* loose accessory unreachable', r'\[headwear\][^\n]* loose accessory retrieval ended',
+                        r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains'],
+                verify=rain_hat_fetch_result,
+                readout=[f'yukkuri status {sel("a")} raw']))
+
+
+def own_hat_placed_result(window):
+    a = _uuid_text('own_hat_placed', 'a')
+    seen = re.search(rf'\[hat\][^\n]*uuid={a}[^\n]* recognised own placed hat hat=', window)
+    if seen is None:
+        return 'the hatless owner never knew her own hat set down on the water'
+    if not re.search(rf'\[headwear\][^\n]*uuid={a}[^\n]* custody LOST -> DEPLOYED why=recognised\b', window[seen.start():]):
+        return 'recognising the hat did not make it her set-down hat again'
+    if not re.search(rf'\[headwear\][^\n]*uuid={a}[^\n]* custody DEPLOYED -> WORN why=returned\b', window[seen.end():]):
+        return 'she never took her recognised hat back'
+    return None
+
+
+pond('own_hat_placed', '玩家放在水面的帽子，亲油认得是自己的', '玩家放在水面的帽子，亲油认得是自己的',
+     '没有帽子的水生亲油站在岸边，约三格外的水面上漂着一顶空帽（玩家右键水面放下的，帽子的数据里记着它原是这只亲油的）。她看见了就认出是自己的帽子，帽子重新成为她放在水上的帽（`HatCustody` 回到 DEPLOYED），走上现有的取回路径：岸边拨水把帽引近、收回戴上。别的油看见这顶帽只当是一顶帽子',
+     '约 20–40 秒',
+     [captain(dx=bank_dx(0), accessory=False, uuid=uid('own_hat_placed', 'a')),
+      f'summon mcyukkuri:placed_hat ~{bank_dx(0) + 3.7} ~-.11 ~.5 {{Tags:["scn","{tag("hat")}"],HullForm:"cone_basin",HullScale:1.4f,'
+      f'State:"CRADLE",Role:"SELF",Accessory:{_own_hat_stack("own_hat_placed", "a")}}}'],
+     note='这顶帽的数据里没有帽主实体（玩家放下的空帽），帽主是物品里记的 Owner：她经共享感知层看见它才认出（[hat] recognised own placed hat），随后走现有的取回（[intent] resolve_own_hat，岸边拨水）直到 custody DEPLOYED -> WORN。' + _DESIRE_NOTE,
+     reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
+     smoke=dict(ticks=2400,
+                expect=[r'\[hat\][^\n]* recognised own placed hat hat=',
+                        r'\[headwear\][^\n]* custody LOST -> DEPLOYED why=recognised\b',
+                        r'\[headwear\][^\n]* custody DEPLOYED -> WORN why=returned\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains', r'\[body\][^\n]* cause=drown'],
+                verify=own_hat_placed_result, readout=[f'yukkuri status {sel("a")} raw', f'data get entity {_HAT} Pos']))
 
 def boat_toilet_result(window):
     """Every stool leaves the body's own rear (the release point is the drawn stool, inside the rim for the hollow), really comes down
@@ -817,7 +888,7 @@ add(_NB, 'pond', '黄昏帽船泊静水，全家睡到天亮', '黄昏帽船泊�
 POND_TOUR = (
     'water_colony', 'sail', 'afloat_stick', 'cargo', 'hat_larder',
     'afloat_family', 'afloat_family_gather', 'afloat_family_ashore', 'shore_family', 'night_boat',
-    'kid_boat_play', 'rain_ashore', 'boat_toilet', 'first_voyage', 'first_voyage_brim',
+    'kid_boat_play', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'first_voyage', 'first_voyage_brim',
     'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_load_warning',
     'self_rescue', 'shake_ashore', 'ledge_spit', 'worn_hat_boat', 'rescue_child', 'rescue_no_seat',
     'birth_boat_missed', 'birth_hat_own', 'shore_capsized', 'shore_hat_beckon', 'shore_capsized_far',
@@ -1357,7 +1428,7 @@ TOPICS = {
     'hat_push': 'A1', 'hat_current': 'A1', 'hat_grounded_capsized': 'A4', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'shake_capsize': 'A4',
     'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6',
     'rescue_child': 'A5', 'rescue_no_seat': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6',
-    'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
+    'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
     'hatless_monster': 'C2', 'puff_response': 'C2',
     'myon_stick': 'S1', 'myon_brave': 'S1', 'species_fatigue': 'S1', 'rare_forms': 'S2', 'kotatsu_winter': 'S2', 'kotatsu_summer': 'S2', 'sunbathe': 'S2',
     'alice_chores': 'S3', 'patchouli_vomit': 'S3', 'chen_speed': 'S3', 'marisa_sumo': 'S3',
