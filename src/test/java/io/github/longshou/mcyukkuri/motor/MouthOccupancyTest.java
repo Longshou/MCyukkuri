@@ -11,8 +11,8 @@ class MouthOccupancyTest {
     void fieldLoadsYieldToHungerPerPurpose() {
         assertTrue(Purpose.HABITAT.yieldsToMeal(29.99f));
         assertFalse(Purpose.HABITAT.yieldsToMeal(30));
-        assertTrue(Purpose.FORAGE.yieldsToMeal(14.99f));
-        assertFalse(Purpose.FORAGE.yieldsToMeal(15));
+        assertTrue(Purpose.FORAGE.yieldsToMeal(29.99f));
+        assertFalse(Purpose.FORAGE.yieldsToMeal(30));
         assertFalse(Purpose.FORAGE.yieldsToMeal(40));
     }
 
