@@ -102,12 +102,12 @@ class FaceGateTest {
         assertNotEquals("closed_smile", show(gate, "closed_smile", 2, TYPICAL));
     }
 
-    @Test void whileTheGateActsAPlainFaceDoesNotFlickerWithTheRung() {
+    @Test void aPlainFaceAlwaysPassesEvenWhileTheGateIsActing() {
         var gate = new FaceGate();
         show(gate, "cry", 0, ATTACHED);
-        String rung = show(gate, "closed_smile", 1, ATTACHED);
-        assertEquals(rung, show(gate, "chewing_closed", 2, ATTACHED), "a clip that alternates a smile with a plain face keeps one face");
-        assertEquals(rung, show(gate, "closed_smile", 3, ATTACHED));
+        assertNotEquals("closed_smile", show(gate, "closed_smile", 1, ATTACHED));
+        for (var plain : new String[] {"sleep", "yawn", "neutral", "chewing_closed", "pursed"})
+            assertEquals(plain, show(gate, plain, 2, ATTACHED), plain);
     }
 
     @Test void aPhysicalStatePassesAndStillFeedsTheMemory() {

@@ -14,9 +14,9 @@ import java.util.Map;
 public final class FaceGate {
     /** A face this low or lower is a low the memory keeps; the memory never sinks below {@link #LOW_CAP}. */
     static final float FEEDS_FROM = -.35f, LOW_CAP = -.8f;
-    /** A requested face from here up is limited; while the gate is acting, from {@link #ARMED_FROM}, so a plain face does not flicker between the rung and itself. */
-    static final float LIMITS_FROM = .25f, ARMED_FROM = 0f;
-    static final int ARMED_TICKS = 40, MIN_HOLD = 10, BOOST_TICKS = 200;
+    /** A requested face from here up is limited; a plain face (sleep, yawn, neutral, chewing) always passes. */
+    static final float LIMITS_FROM = .25f;
+    static final int MIN_HOLD = 10, BOOST_TICKS = 200;
 
     /**
      * The rungs above the mood's own lowest one, in rising valence. Every adjacent pair keeps the eye rule or passes a closed-eye face
@@ -48,7 +48,7 @@ public final class FaceGate {
     private float boost;
     private long boostEnd;
     private String held;
-    private long heldSince, armedUntil;
+    private long heldSince;
 
     private float level(long now, Temper t) { return Math.min(1, low + (now - lowTick) * t.rise()); }
 
@@ -84,13 +84,12 @@ public final class FaceGate {
     public String limit(String want, boolean feeds, boolean exempt, long now, Temper t) {
         if (feeds) feed(want, now, t);
         float v = FaceMood.valence(want);
-        if (exempt || v < (now < armedUntil ? ARMED_FROM : LIMITS_FROM)) { held = null; return want; }
+        if (exempt || v < LIMITS_FROM) { held = null; return want; }
         float ceiling = ceiling(now, t);
         if (v <= ceiling) { held = null; return want; }
         String rung = rung(ceiling);
         if (held != null && !held.equals(rung) && now - heldSince < MIN_HOLD) rung = held;
         else if (!rung.equals(held)) { held = rung; heldSince = now; }
-        armedUntil = now + ARMED_TICKS;
         return rung;
     }
 

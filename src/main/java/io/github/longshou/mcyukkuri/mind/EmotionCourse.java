@@ -172,7 +172,7 @@ public final class EmotionCourse {
         if (now - audienceRead >= AUDIENCE_TICKS) {
             audienceRead = now;
             audience = false;
-            for (var other : entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(Sight.HUMAN_RANGE * 2),
+            for (var other : entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(Sight.range(100, true)),
                     o -> o != entity && o.isAlive() && (o instanceof YukkuriEntity || o instanceof Player || o instanceof HumanNpc)))
                 if (Senses.sees(entity, other)) { audience = true; break; }
         }
