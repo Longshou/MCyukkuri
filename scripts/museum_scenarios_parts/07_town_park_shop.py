@@ -1499,7 +1499,7 @@ _sync_cmds += [(40, f'yukkuri scenario house_rules {sel("sync_src")} 3'),
                (200, f'yukkuri scenario house_sync {sel("sync_src")}'),
                (639, 'yukkuri scenario tool_operator leave')]
 add('rule_sync_nearby', 'town', '家规同步：一键同步到附近自家宠物', '家规同步：一键同步到附近自家宠物',
-    '先在「源头灵梦」的照料菜单家规页勾选「不准唱歌」，再点底部「同步到附近自家宠物」：附近醒着看见或听见的同伴会同步并各自按性格回应，睡着的同伴暂记「未告知」不打扰，之后各宠家规仍保持独立。',
+    '先在「源头灵梦」的档案窗家规页（互动轮盘中心）勾选「不准唱歌」，再点底部「同步到附近自家宠物」：附近醒着看见或听见的同伴会同步并各自按性格回应，睡着的同伴暂记「未告知」不打扰，之后各宠家规仍保持独立。',
     '约 40 秒', [
         box(-6, -1, -4, 6, -1, 4, 'minecraft:grass_block'), box(-6, 0, -4, 6, 3, 4, 'minecraft:air'),
         *(box(-6, 0, z, 6, 1, z, 'minecraft:glass') for z in (-4, 4)),

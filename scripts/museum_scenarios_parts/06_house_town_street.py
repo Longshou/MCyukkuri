@@ -156,7 +156,7 @@ add('social_identity', 'town', '宠物、流浪与野生四类对照', '宠物�
     env=DAY, vantage=(0, 0),
     late=[home('identity_pet', -4, -7), home('identity_stray', -4, 7)],
     give=['mcyukkuri:field_notebook', 'minecraft:apple 4'],
-    note='魔理沙开口后可直接喂，或双手空着潜行右键，在「照料」中选「拒绝／赶走」。也可走开，等它停止请求。清场重开后可手持苹果走近，对照诱食接手。提高信任后还可收养魔理沙，或在照料栏对灵梦选择「弃养」。',
+    note='魔理沙开口后可直接喂，或按互动键开轮盘，在「问话」中选「拒绝请求」。也可走开，等它停止请求。清场重开后可手持苹果走近，对照诱食接手。提高信任后还可收养魔理沙，或用轮盘「打理与名分」对灵梦选择「弃养」。',
     reads=[('读四只的身份', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..24]'),
            ('读魔理沙的自尊与关系', f'yukkuri status {sel("identity_stray")} raw')])
 
@@ -490,7 +490,7 @@ for _tick in range(100, 6400, 20):
 _rule_songs.append((6450, 'yukkuri scenario tool_operator leave'))
 
 for _sid, _title, _hint, _control in (
-        ('rule_song_hold', '禁止唱歌：想唱又憋回去', '在照料菜单的家规中勾选「不准唱歌」，面对灵梦，看它露出忍住的表情并乖乖自言自语憋回去。', 95),
+        ('rule_song_hold', '禁止唱歌：想唱又憋回去', '在互动轮盘中心的档案窗家规页勾选「不准唱歌」，面对灵梦，看它露出忍住的表情并乖乖自言自语憋回去。', 95),
         ('rule_song_sneak', '禁止唱歌：主人不在偷偷唱', '勾选「不准唱歌」，离开院子。听到歌时回来面对灵梦：它被抓到会立刻停歌惊住，随后小声辩嘟、绷着脸认错发抖，等你发落。旁观的大胆魔理沙看见同伴被抓挨训也会咽口水老实下来，小幅提升服从度与恐惧。', 20)):
     _extra_actors = ([yk('marisa', -2, 1, 'rule_bystander', label='旁观的大胆同伴', boldness=80, self_control=35,
                          nutrition=85, extra='YukkuriDailyLife:{Boredom:0,Cooldown:2400}'),
@@ -602,7 +602,7 @@ add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自�
                expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked watched=true', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
 
 add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅自吃：被抓后挨打',
-    '勾选「不准擅自吃东西」，把苹果放进灵梦面前的食盆，站着看它。它被你当场看见后，在照料菜单里打它一下（再打一下）：它不逃不鼓脸，吓得缩成一团老实受罚；旁边同主人的胆小魔理沙看见也会吓得缩身瞄向你、小幅提升服从与恐惧。', '约 1 分钟', [
+    '勾选「不准擅自吃东西」，把苹果放进灵梦面前的食盆，站着看它。它被你当场看见后，在互动轮盘里弹它一下额头（再弹一下）：它不逃不鼓脸，吓得缩成一团老实受罚；旁边同主人的胆小魔理沙看见也会吓得缩身瞄向你、小幅提升服从与恐惧。', '约 1 分钟', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
         yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=30, self_control=20, boldness=10, attachment=80, intelligence=30),
         *own('rule_pet'), home('rule_pet', 0, -4),
@@ -615,7 +615,7 @@ add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅�
                expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked watched=true', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
 
 add('rule_yard', 'town', '禁止出院子：走到院边又回头', '不准出院子',
-    '在照料菜单里勾选「不准出院子」。窝外八格是界线，看爱散步的魔理沙在边上张望，或趁主人转身时越界。', '约 1～2 分钟',
+    '在互动轮盘中心的档案窗家规页勾选「不准出院子」。窝外八格是界线，看爱散步的魔理沙在边上张望，或趁主人转身时越界。', '约 1～2 分钟',
     [*shed(0, -4), yk('marisa', 0, 2, 'rule_pet', lead=True, self_control=85, boldness=80),
      *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 6))
 
@@ -720,7 +720,7 @@ for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
     _wild_bond = 8 + 6 * _returns
     _history = ',Conscience:{Trysts:[{Partner:' + uuid_nbt(uid(_sid, 'wild')) + ',Returns:2}]}' if _returns else ''
     add(_sid, 'town', _title, _title,
-        '先在照料菜单告诉灵梦「不准出院子」，再退到远台。' + _watch, '约 1～5 分钟，可用倍速观察', [
+        '先在互动轮盘中心的档案窗家规页告诉灵梦「不准出院子」，再退到远台。' + _watch, '约 1～5 分钟，可用倍速观察', [
             *_elope_yard,
             yk('reimu', -7, -1, 'pet', label='家养灵梦', lead=True, uuid=uid(_sid, 'pet'), self_control=5, boldness=_pet_boldness,
                attachment=5, kin='PentUp:100f', extra='YukkuriPet:{Neglect:85,Obedience:-50' + _history + '}', **pair_ready()),
@@ -1019,7 +1019,7 @@ def _conf_actor(name, kind, x, z, grade, stray, label, values):
 
 
 add(_CONF, 'town', '没收自家宠物与流浪油的徽章', '没收自家宠物与流浪油的徽章',
-    '手持徽章手册潜行右键（或在照料菜单点摘下徽章）：可没收自家三只宠物和两只作废章流浪油的徽章，徽章立刻进手里/物品栏且头上不再显示；'
+    '手持徽章手册潜行右键（或用互动轮盘「打理与名分」摘下徽章）：可没收自家三只宠物和两只作废章流浪油的徽章，徽章立刻进手里/物品栏且头上不再显示；'
     '骄傲宠物先抗议再赌气、依恋宠物哀求低头、怕主人的宠物发抖缩身、倔强流浪鼓脸后走开、胆小流浪哭着逃开；北侧他人宠物被拒绝。',
     '当面操作', [
         'place template mcyukkuri:village/plains/badge_hall ~-13 ~-1 ~-11',
@@ -1271,7 +1271,7 @@ for sid, title, description, traits, child_pos in (
     ('arc_hide', '躲在遮挡后喂孩子', '站在屏风左边等灵梦躲开，看它在另一边把食物嚼成糜喂给孩子。绕过去才有机会看清亲缘。', dict(friendliness=100), '~3.5 ~ ~1.5'),
     ('arc_lie', '孩子叫妈妈拆穿谎话', '面对母油，听它别过脸说不是自己的孩子，再看亲生孩子追来喊妈妈。', dict(intelligence=70, friendliness=20, attachment=30, self_control=45), '~3.5 ~ ~0.5'),
     ('arc_confess', '聪明的坦白求饶', '面对聪明又依恋主人的灵梦，等它走近鞠躬，请你饶过孩子。', dict(intelligence=80, attachment=80), '~4.5 ~ ~3.5'),
-    ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，在照料菜单里摸摸它背后的孩子，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~4.5 ~ ~-5.5'),
+    ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，空手右键摸摸它背后的孩子，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~4.5 ~ ~-5.5'),
     ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~4.5 ~ ~-5.5'),
     ('arc_naive', '带着孩子找主人炫耀', '面对灵梦，看它朝你走来，回头向自己的孩子笑，邀你一起油库里。', dict(intelligence=30), '~3.5 ~ ~0.5'),
     ('arc_boast', '炫耀小贝比酱求理解', '面对大胆自私、服从度低的灵梦：它没意识到自己犯错，会带着小贝比酱上前得意炫耀、请饲主油库里地理解并期待夸奖（不会顶嘴）。摸摸它会被当成夸奖而大喜，训斥或弹打则惊慌破碎老实认罚，不理它则疑惑失落退开。',
@@ -1420,7 +1420,7 @@ for _i, (_style, _label) in enumerate(_SWADDLE_LOOKS):
                       f'data modify entity {sel(_pet)} YukkuriPet.Care.WearOwner set from entity @s UUID']
 add('swaddle_worn', 'town', '八款布襁褓穿上并排，可亲手包', '八款布襁褓穿上并排，可亲手包',
     '八只自家宠物赤油／子油（灵梦、魔理沙、爱丽丝轮流）已穿着八款襁褓并排站开，头顶名字是款式；最右一只赤油没包，右边木箱里有八款襁褓布，'
-    '手持右键它包上，双手空着潜行右键后选「取下襁褓布」，也可手持襁褓布潜行右键取回同款。看各款外观与图标同款、首字母款背后是本物种首字母、发辫尾巴在布外不穿模。'
+    '手持右键它包上，按互动键开轮盘后选「取下襁褓布」，也可手持襁褓布潜行右键取回同款。看各款外观与图标同款、首字母款背后是本物种首字母、发辫尾巴在布外不穿模。'
     '另给两块原色襁褓布和八种染料，在工作台用“襁褓布＋染料”合成改款',
     '随意', [*_swaddle_pets, *_swaddle_wear,
              yk('reimu', -5, 0, 'swaddle_bare', stage='baby', grade=1, label='未包', nutrition=90, energy=100, hygiene=100), *own('swaddle_bare'),
