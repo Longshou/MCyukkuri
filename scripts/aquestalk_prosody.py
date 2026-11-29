@@ -150,10 +150,12 @@ SAD_EVENTS = {
     'basket_refuse_weary', 'lead_struggle_tired', 'lead_spent', 'request_sulk', 'badge_pity',
     'badge_taken', 'left_ashore_cold', 'sever_cold_mutter', 'sever_cold_leave',
     'sibling_sever_cold', 'ask_good_sweat', 'question_wronged', 'question_confess',
+    'cmd_nest_sulk',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
     'exam_unsure', 'junk_unsure', 'house_peek', 'unrecognized', 'question_confused',
+    'cmd_lost',
 }
 PROUD_EVENTS = {
     'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_food',
@@ -171,6 +173,7 @@ CHEERFUL_EVENTS = {
     'rule_thanks', 'permit_glad', 'mood_good', 'braid_rescue_safe',
     'braid_rescue_safe_ashore', 'self_rescue_safe', 'rapem_victim_safe', 'lead_relief',
     'treated', 'washed', 'toilet_done', 'left_ashore_warm', 'farewell_bless', 'question_relief',
+    'cmd_come', 'cmd_follow_distracted', 'cmd_follow_hurry',
 }
 
 SMALL_AND_MORAS = set('っんーゃゅょぁぃぅぇぉ')
