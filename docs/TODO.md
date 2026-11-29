@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 加工所重做：美术与地编（Gemini orchestrator 带队） | `.worktrees/wp-factory-art` | art/structures/human-world/, standards/yukkuri-library/drafts/, art/props/ |
 | 分娩与死亡时把家人招到身边摆出家庭画面 | `.worktrees/wp-family-tableau` | family/ (birth watch, kin death gather), social/GriefLife |
-| 蕾米莉亚与芙兰的临产、分娩与产后动作 | `.worktrees/wp-predator-birth-art` | standards/yukkuri-library/motions/, yukkuri_presentation/live_birth_pose.json, body_geometry.json |
 
 ## 玩法待办
 
