@@ -120,7 +120,7 @@ URGENT_EVENTS = {
     'rapem_victim_climax', 'predator_screech', 'sever_shock', 'sibling_sever_scared',
     'rule_gasp', 'protect_child_flee', 'junk_afraid', 'doll_snatch_flee', 'doll_stolen',
     'hat_drifting', 'self_rescue_slip', 'deficient_babble', 'airborne', 'leak', 'rain_run',
-    'heat_start', 'shaken_after',
+    'heat_start', 'shaken_after', 'question_slip', 'lie_broken',
 }
 ANGRY_EVENTS = {
     'fume', 'puff', 'food_complain', 'food_grudge', 'food_spit', 'beg_curse', 'beg_grudge',
@@ -134,7 +134,7 @@ ANGRY_EVENTS = {
     'vow_blame_parent', 'partner_blame', 'factory_receive_insult', 'badge_mock',
     'badge_retort', 'badge_plaza_retort', 'badge_envy_snark', 'junk_indignant',
     'kanroken_draw', 'settlement_drive', 'rapem_act', 'rapem_hunt', 'rapem_buffet',
-    'pit_order', 'wait_impatient', 'renamed_upset', 'mood_bad',
+    'pit_order', 'wait_impatient', 'renamed_upset', 'mood_bad', 'question_deny',
 }
 SAD_EVENTS = {
     'hungry', 'famine', 'cold', 'mourn_miss', 'mourn_recall', 'mourn_sob', 'family_died',
@@ -149,16 +149,17 @@ SAD_EVENTS = {
     'sumo_lose', 'contest_lost', 'food_reluctant', 'bitter', 'stench', 'uneasy', 'shy',
     'basket_refuse_weary', 'lead_struggle_tired', 'lead_spent', 'request_sulk', 'badge_pity',
     'badge_taken', 'left_ashore_cold', 'sever_cold_mutter', 'sever_cold_leave',
-    'sibling_sever_cold',
+    'sibling_sever_cold', 'ask_good_sweat', 'question_wronged', 'question_confess',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
-    'exam_unsure', 'junk_unsure', 'house_peek', 'unrecognized',
+    'exam_unsure', 'junk_unsure', 'house_peek', 'unrecognized', 'question_confused',
 }
 PROUD_EVENTS = {
     'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_food',
     'contest_won_toy', 'sumo_win', 'home_declare', 'grown', 'exam_pass',
     'lesson_praised', 'deibu_developed', 'doll_snatch_claim',
+    'ask_good_proud', 'ask_good_bluff',
 }
 CHEERFUL_EVENTS = {
     'fed', 'food_found', 'food_delight', 'glow', 'glow_hum', 'awake', 'nuzzle',
@@ -169,7 +170,7 @@ CHEERFUL_EVENTS = {
     'badge_admire', 'badge_pinned', 'junk_thanks', 'request_thanks', 'rule_grateful',
     'rule_thanks', 'permit_glad', 'mood_good', 'braid_rescue_safe',
     'braid_rescue_safe_ashore', 'self_rescue_safe', 'rapem_victim_safe', 'lead_relief',
-    'treated', 'washed', 'toilet_done', 'left_ashore_warm', 'farewell_bless',
+    'treated', 'washed', 'toilet_done', 'left_ashore_warm', 'farewell_bless', 'question_relief',
 }
 
 SMALL_AND_MORAS = set('っんーゃゅょぁぃぅぇぉ')

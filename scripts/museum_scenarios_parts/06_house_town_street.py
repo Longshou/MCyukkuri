@@ -362,7 +362,7 @@ _PLEASED_OR_POUTING = {'happy', 'open_smile', 'satisfied', 'smug', 'closed_smile
 # Lines of the interrogation performances (docs/features/care-and-life.md). Their dialogue lines come from a separate dialogue package: until
 # it lands the events are silent, so a beat with one of them is not required to have been voiced (set True once the lines exist).
 _INTERROGATE_LINES = {'lie_broken', 'question_slip', 'question_confess'}
-_INTERROGATE_VOICED = False
+_INTERROGATE_VOICED = True
 _PENANCE_LINES = {'startle': '-|rule_gasp|lie_broken|question_slip', 'bow': 'confess|confess_mate|rule_confess|question_confess', 'mutter': 'rule_mutter', 'afraid': '-|sukkiri_boast_shock', 'plea': 'rule_beg', 'apology': 'caught_guilty',
                   'excuse': 'rule_excuse', 'vow': 'rule_vow', 'settle': '-|rule_accept|rule_withdraw',
                   'prostrate': '-', 'shiver': '-|rule_wait', 'stiff': '-', 'punished': 'scolded|hurt_plea', 'forgiven': 'rule_thanks|sukkiri_boast_praised', 'withdraw': '-',
