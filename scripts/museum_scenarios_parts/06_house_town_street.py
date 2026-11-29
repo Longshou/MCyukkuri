@@ -2221,3 +2221,202 @@ add('rule_dance_sneak', 'town', '禁止摇臀舞：主人不在偷偷跳，被�
                forbid=[r'penance abandoned', r'caught rule=no_dancing evidence=(?:confession|scold|blow)'],
                expect=[r'\[rules\][^\n]*breach rule=no_dancing watched=false', r'\[rules\][^\n]*caught rule=no_dancing evidence=sight',
                        r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
+# ====================================================================================================== the owner's voice commands (P3)
+# A flat open court for the voice-command scenes: the owner (the scenario's observer) calls from across it.
+_call_court = [box(-10, -1, -12, 10, -1, 12, 'minecraft:grass_block'), box(-10, 0, -12, 10, 4, 12, 'minecraft:air')]
+# The pet's own routines stay out of the way: nothing to sing about, nobody to greet.
+_CALM = 'YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'
+
+
+def _rows(window, prefix):
+    """The `[command]` lines whose message starts with `prefix`: (pet uuid, tick, the message from the prefix on)."""
+    return [(m[1], int(m[2]), m[3]) for m in re.finditer(r'\[command\] [^\n]*?uuid=(\S+) t=(\d+) [^\n]*? (' + re.escape(prefix) + r'[^\n]*)', window)]
+
+
+def _field(message, name):
+    found = re.search(rf'\b{name}=(\S+)', message)
+    return found[1] if found else None
+
+
+def _owner_assign(*names):
+    """The owner stands 30 blocks off each pet in turn: a pet becomes the operator's own when the owner is first put at it."""
+    return [(10 + i, f'yukkuri scenario owner_at {sel(name)} away') for i, name in enumerate(names)]
+
+
+def _owner_to(dx, dz):
+    """The owner (the scenario's observer) stands exactly here, whatever the pets' headings are (owner_at searches round the pet)."""
+    return f'execute positioned ~{dx} ~ ~{dz} run yukkuri scenario tool_operator move'
+
+
+def _ended(window, kind, pet):
+    rows = [(t, m) for u, t, m in _rows(window, f'ended kind={kind}') if u == pet]
+    return rows[0] if len(rows) == 1 else None
+
+
+_come_a, _come_b, _come_w = (_uuid_text('pet_call_come', n) for n in ('eager', 'plain', 'wall'))
+_come_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('come_plain', 'come_wall', 'come_eager'),
+              (20, _owner_to(0, -4)),
+              # One call to the whole yard: two of the three hear it; the third is 8 blocks off behind a two-block wall.
+              (60, f'yukkuri scenario care_click {sel("come_eager")} yard_come'),
+              (240, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
+              (280, box(3, 0, -8, 4, 3, 0, 'minecraft:air')),
+              (290, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
+              (700, 'yukkuri scenario tool_operator leave')]
+
+
+def _come_check(window):
+    yard = re.search(r'yard call; player=\S+ action=CMD_COME pets_in_reach=(\d+) answered=(\d+)', window)
+    if not yard or (yard[1], yard[2]) != ('3', '2'):
+        return f'The yard call must reach three own pets and be answered by the two that hear, got {yard and yard[0]}'
+    given = {u: t for u, t, _ in _rows(window, 'given kind=COME')}
+    if set(given) != {_come_a, _come_b, _come_w} or given[_come_w] < given[_come_a] + 150:
+        return f'The two pets in the open take the yard call and the one behind the wall only once the wall is gone, got {given}'
+    refused = re.search(rf'\[interaction\][^\n]*uuid={_come_w} t=(\d+) [^\n]*interaction refused; player=\S+ action=cmd_come reason=unheard', window)
+    if not refused or int(refused[1]) >= given[_come_w]:
+        return 'The call through the wall must be refused as unheard before the wall is gone'
+    for pet in (_come_a, _come_b, _come_w):
+        end = _ended(window, 'COME', pet)
+        if not end or _field(end[1], 'reason') != 'arrived':
+            return f'Pet {pet} must end its call by arriving beside the owner, got {end}'
+    arrival = {u: _field(m, 'arrival') for u, _, m in _rows(window, 'started kind=COME')}
+    if arrival.get(_come_a) != 'EAGER' or arrival.get(_come_b) != 'PLAIN':
+        return f'The clinging, trusting pet bounds up and the cool one walks: {arrival}'
+    return None
+
+
+add('pet_call_come', 'town', '隔空喊话：喊它过来', '隔空喊话：喊它过来',
+    '你站在院子这头，三只自家宠物在 8 到 12 格外。准星对着空地按互动键，点全院喊话盘的「都过来」：听得见的两只循着声音走来，黏人又不怕你的那只蹦跳着来，冷淡的那只慢步走来；'
+    '第三只隔着两格厚的墙，听不见，没有任何反应；墙拆了再单独喊它（对准它按互动键选「过来」）它才过来。',
+    '约 1 分钟', [
+        # A pocket east of a two-block wall, shut on its other sides too (a pet that roams off would be out of earshot, not behind a wall).
+        *_call_court, box(3, 0, -9, 4, 3, 1, 'minecraft:stone_bricks'), box(5, 0, -9, 10, 2, -9, 'minecraft:stone_bricks'),
+        box(5, 0, 1, 10, 2, 1, 'minecraft:stone_bricks'), box(10, 0, -8, 10, 2, 0, 'minecraft:stone_bricks'),
+        yk('reimu', 0, 8, 'come_eager', uuid=uid('pet_call_come', 'eager'), lead=True, boldness=60, attachment=100, intelligence=70, extra=_CALM),
+        yk('reimu', -8, 2, 'come_plain', uuid=uid('pet_call_come', 'plain'), boldness=40, attachment=10, friendliness=30, extra=_CALM),
+        yk('reimu', 8, -4, 'come_wall', uuid=uid('pet_call_come', 'wall'), boldness=50, attachment=50, extra=_CALM),
+        *own('come_eager'), *own('come_plain'), *own('come_wall')], env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=760, commands=_come_cmds, verify=_come_check,
+               expect=[r'\[command\][^\n]*given kind=COME', r'\[command\][^\n]*ended kind=COME reason=arrived'],
+               forbid=[r'\[command\][^\n]*ended kind=COME reason=(?:unreachable|unanswered|deadline|danger)']))
+
+_fol_steady, _fol_lured = (_uuid_text('pet_call_follow', n) for n in ('steady', 'lured'))
+_fol_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('fol_lured', 'fol_steady'),
+             (20, _owner_to(0, 0)),
+             (30, f'yukkuri scenario care_click {sel("fol_steady")} cmd_follow'), (31, f'yukkuri scenario care_click {sel("fol_lured")} cmd_follow'),
+             # The owner calls the lured one again and again: whichever moment the apple took its mind, the next call brings it back.
+             *((t, f'yukkuri scenario care_click {sel("fol_lured")} cmd_follow') for t in range(140, 460, 60)),
+             (500, f'yukkuri scenario care_click {sel("fol_lured")} cmd_free'),
+             (520, _owner_to(0, -9)),
+             (900, _owner_to(0, -30)),
+             (1000, 'yukkuri scenario tool_operator leave')]
+
+
+def _follow_check(window):
+    given = {u for u, _, _ in _rows(window, 'given kind=FOLLOW')}
+    if given != {_fol_steady, _fol_lured}:
+        return f'Both pets must be told to follow, got {sorted(given)}'
+    lured = [(t, m) for u, t, m in _rows(window, 'follow distracted') if u == _fol_lured]
+    snapped = [(t, _field(m, 'by')) for u, t, m in _rows(window, 'follow snapped_back') if u == _fol_lured]
+    if not lured or not any(by == 'recall' for _, by in snapped):
+        return f'The loose, unruly pet must be led off by the apple and brought back by the next call, got distracted={lured} snapped={snapped}'
+    if any(u == _fol_steady for u, _, _ in _rows(window, 'follow distracted')):
+        return 'The steady pet was led off by the apple although its obedience and self control leave no chance'
+    steady = [(t, _field(m, 'trailing')) for u, t, m in _rows(window, 'follow trailing') if u == _fol_steady]
+    if not any(flag == 'true' and t >= 520 for t, flag in steady) or not any(flag == 'false' and t > 520 for t, flag in steady):
+        return f'The steady pet must fall in behind the owner who walked off and then settle at its heel, got {steady}'
+    free = _ended(window, 'FOLLOW', _fol_lured)
+    lost = _ended(window, 'FOLLOW', _fol_steady)
+    if not free or _field(free[1], 'reason') != 'released' or not lost or _field(lost[1], 'reason') != 'lost_owner':
+        return f'The called-off follower ends released and the one left 30 blocks behind ends having lost its owner, got {free} / {lost}'
+    return None
+
+
+add('pet_call_follow', 'town', '无绳跟随：被苹果勾走，喊一声回来', '无绳跟随：被苹果勾走，喊一声回来',
+    '互动轮盘「喊它做事」里点「跟着我」，不用拴绳：听话又自制的那只在你身后紧跟，路过苹果也不动心；贪玩不听话的那只会被路边的苹果勾住，站着盯着不走，你再喊一声它就慌忙追上；'
+    '点「可以动了」解除；你走到 30 格外，跟着的那只就跟丢了，指令自动结束。',
+    '约 1 分钟', [
+        *_call_court, item('minecraft:apple', 1, -3, 1, 'lure'),
+        yk('reimu', 0, 3, 'fol_steady', uuid=uid('pet_call_follow', 'steady'), lead=True, self_control=100, attachment=70, boldness=50, extra=_CALM),
+        yk('reimu', -5, 3, 'fol_lured', uuid=uid('pet_call_follow', 'lured'), self_control=0, boldness=100, attachment=50, friendliness=70, extra=_CALM),
+        *own('fol_steady'), *own('fol_lured')], env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=1060, commands=_fol_cmds, verify=_follow_check,
+               expect=[r'\[command\][^\n]*follow distracted', r'\[command\][^\n]*follow snapped_back by=recall',
+                       r'\[command\][^\n]*ended kind=FOLLOW reason=lost_owner'],
+               forbid=[r'\[command\][^\n]*ended kind=FOLLOW reason=(?:danger|need|unanswered|asleep|busy)']))
+
+_stay_fidget, _stay_steady = (_uuid_text('pet_call_stay', n) for n in ('fidget', 'steady'))
+_stay_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('stay_steady', 'stay_fidget'),
+              (20, _owner_to(-4, 0)),
+              (30, f'yukkuri scenario care_click {sel("stay_fidget")} cmd_stay'), (31, f'yukkuri scenario care_click {sel("stay_steady")} cmd_stay'),
+              (60, _owner_to(-4, -27)),
+              (1490, _owner_to(4, 0)),
+              (1500, f'yukkuri scenario care_click {sel("stay_steady")} cmd_free'),
+              (2500, 'yukkuri scenario tool_operator leave')]
+
+
+def _stay_check(window):
+    held = {u: m for u, _, m in _rows(window, 'stay held')}
+    for pet in (_stay_fidget, _stay_steady):
+        if pet not in held or float(_field(held[pet], 'drift')) > 2.5:
+            return f'A pet told to stay keeps to its spot (drift within 2.5 blocks), got {held.get(pet)}'
+    if _field(held[_stay_fidget], 'restless') != 'true' or _field(held[_stay_fidget], 'fidgeted') != 'true':
+        return f'A pet with no self control fidgets before the stay is over, got {held[_stay_fidget]}'
+    if _field(held[_stay_steady], 'restless') != 'false' or _field(held[_stay_steady], 'fidgeted') != 'false':
+        return f'A pet with full self control holds the whole stay without a fidget, got {held[_stay_steady]}'
+    fidget, steady = _ended(window, 'STAY', _stay_fidget), _ended(window, 'STAY', _stay_steady)
+    if not fidget or _field(fidget[1], 'reason') != 'deadline':
+        return f'The stay of the restless pet must run out by itself, got {fidget}'
+    if not steady or _field(steady[1], 'reason') != 'released':
+        return f'The steady pet stays until the owner says it may move, got {steady}'
+    return None
+
+
+add('pet_call_stay', 'town', '待在原地：坐不住的先溜号', '待在原地：坐不住的先溜号',
+    '互动轮盘「喊它做事」里对两只宠物点「待在原地」，你走出 30 格外：自制力满的那只一直待着，不动不看别处；一点自制力都没有的那只过一阵就东张西望，等不到你就自己结束。你回来点「可以动了」放它走。',
+    '约 2 分钟', [
+        *_call_court,
+        yk('reimu', -4, 3, 'stay_fidget', uuid=uid('pet_call_stay', 'fidget'), lead=True, self_control=0, boldness=100, attachment=40, extra=_CALM),
+        yk('reimu', 4, 3, 'stay_steady', uuid=uid('pet_call_stay', 'steady'), self_control=100, boldness=50, attachment=70, extra=_CALM),
+        *own('stay_fidget'), *own('stay_steady')], env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=2560, commands=_stay_cmds, verify=_stay_check,
+               expect=[r'\[command\][^\n]*stay held', r'\[command\][^\n]*ended kind=STAY reason=deadline', r'\[command\][^\n]*ended kind=STAY reason=released'],
+               forbid=[r'\[command\][^\n]*ended kind=STAY reason=(?:danger|need|unanswered|asleep|busy|lost_owner)']))
+
+_nest_scold, _nest_plain = (_uuid_text('pet_call_nest', n) for n in ('scold', 'plain'))
+_nest_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('nest_plain', 'nest_scold'),
+              (20, _owner_to(-5, 8)),
+              (40, f'yukkuri scenario care_click {sel("nest_scold")} cold'),
+              (70, f'yukkuri scenario care_click {sel("nest_scold")} cmd_nest'), (71, f'yukkuri scenario care_click {sel("nest_plain")} cmd_nest'),
+              (2200, 'yukkuri scenario tool_operator leave')]
+
+
+def _nest_check(window):
+    start = {u: _field(m, 'scolded') for u, _, m in _rows(window, 'started kind=NEST')}
+    if start != {_nest_scold: 'true', _nest_plain: 'false'}:
+        return f'Only the pet that was just scolded takes the order as a time-out, got {start}'
+    reached = {u: (int(_field(m, 'hold')), int(_field(m, 'after'))) for u, _, m in _rows(window, 'nest reached')}
+    if set(reached) != {_nest_scold, _nest_plain}:
+        return f'Both pets must reach their nests, got {reached}'
+    (hold_s, walk_s), (hold_p, walk_p) = reached[_nest_scold], reached[_nest_plain]
+    if hold_s < 780 or hold_p > 400 or hold_s <= hold_p:
+        return f'The scolded pet sulks in its nest far longer than the other rests, got hold {hold_s} vs {hold_p}'
+    if walk_s <= walk_p:
+        return f'The scolded pet drags its feet: it takes longer over the same walk, got {walk_s} vs {walk_p} ticks'
+    for pet in (_nest_scold, _nest_plain):
+        end = _ended(window, 'NEST', pet)
+        if not end or _field(end[1], 'reason') != 'deadline':
+            return f'The time-out in the nest ends by itself, got {end}'
+    return None
+
+
+add('pet_call_nest', 'town', '回窝去：挨了骂的垂头丧气面壁', '回窝去：挨了骂的垂头丧气面壁',
+    '先点「训斥」骂灵梦一句，马上点「回窝去」：它垂着头、慢吞吞走回窝，一步三回头，进窝后缩着好一阵；旁边没挨骂的那只被叫回窝，正常走回去，歇一小会儿就自己出来。',
+    '约 1 分钟', [
+        *_call_court, *shed(-5, -6), *shed(5, -6),
+        # They face south, the owner stands south of them and the nests are north: nobody is in the way of the walk.
+        yk('reimu', -5, 5, 'nest_scold', uuid=uid('pet_call_nest', 'scold'), lead=True, boldness=50, attachment=70, yaw=0, extra=_CALM),
+        yk('reimu', 5, 5, 'nest_plain', uuid=uid('pet_call_nest', 'plain'), boldness=50, attachment=70, yaw=0, extra=_CALM),
+        *own('nest_scold'), *own('nest_plain'), home('nest_scold', -5, -6), home('nest_plain', 5, -6)], env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=2260, commands=_nest_cmds, verify=_nest_check,
+               expect=[r'\[command\][^\n]*started kind=NEST', r'\[command\][^\n]*nest reached', r'\[command\][^\n]*ended kind=NEST reason=deadline'],
+               forbid=[r'\[command\][^\n]*ended kind=NEST reason=(?:no_nest|bed_refused|unreachable|danger|need|unanswered|asleep|busy)']))

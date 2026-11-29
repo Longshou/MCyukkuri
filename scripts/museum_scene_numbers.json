@@ -398,6 +398,10 @@
     "rump_dance": "TN-87",
     "rump_dance_shy": "TN-88",
     "rump_dance_loose": "TN-89",
-    "rule_dance_sneak": "TN-90"
+    "rule_dance_sneak": "TN-90",
+    "pet_call_come": "TN-91",
+    "pet_call_follow": "TN-92",
+    "pet_call_stay": "TN-93",
+    "pet_call_nest": "TN-94"
   }
 }

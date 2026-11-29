@@ -85,7 +85,11 @@ final class CareWheelScreen extends Screen {
 
     private void choose(WheelGeometry.Hit hit) {
         switch (hit.kind()) {
-            case HUB -> act(WheelService.PROFILE);
+            case HUB -> act(switch (mode()) {
+                case YARD -> WheelService.ROLL_CALL;
+                case ROLLCALL -> WheelService.YARD;
+                default -> WheelService.PROFILE;
+            });
             case ENTRY -> {
                 var entry = views.get(hit.group()).entries().get(hit.entry());
                 if (entry.enabled()) act(entry.key());
@@ -165,19 +169,26 @@ final class CareWheelScreen extends Screen {
             }
         }
         sector(g, cx, cy, 0, WheelGeometry.HUB, 0, 360, hubHover ? FILL_OPEN : FILL_HUB);
-        g.drawCenteredString(font, Component.translatable("wheel.mcyukkuri.hub"), (int) cx, (int) cy - 8, TEXT);
-        g.drawCenteredString(font, Component.translatable("wheel.mcyukkuri.hub.sub"), (int) cx, (int) cy + 2, TEXT_GREY | 0xff000000);
-        if (hubHover) tip = Component.translatable("wheel.mcyukkuri.hub.tip");
+        String hub = mode() == CareWheel.Mode.YARD ? ".rollcall" : mode() == CareWheel.Mode.ROLLCALL ? ".back" : "";
+        g.drawCenteredString(font, Component.translatable("wheel.mcyukkuri.hub" + hub), (int) cx, (int) cy - 8, TEXT);
+        g.drawCenteredString(font, Component.translatable("wheel.mcyukkuri.hub.sub" + hub), (int) cx, (int) cy + 2, TEXT_GREY | 0xff000000);
+        if (hubHover) tip = Component.translatable("wheel.mcyukkuri.hub.tip" + hub);
         g.drawCenteredString(font, Component.translatable("wheel.mcyukkuri.mode." + mode().name().toLowerCase(java.util.Locale.ROOT), target),
                 (int) cx, (int) (cy - WheelGeometry.OUTER_TO - 14), 0xfff6e7c6);
         g.drawCenteredString(font, tip, (int) cx, (int) (cy + WheelGeometry.OUTER_TO + 8), TIP);
     }
 
     private Component entryLabel(WheelSnapshot.Entry entry) {
+        if (mode() == CareWheel.Mode.ROLLCALL) {
+            // A roll-call sector reads as the pet's name with the way it lies from where the player looks; nothing more is known here.
+            var pet = Minecraft.getInstance().level.getEntity(Integer.parseInt(entry.key().substring(WheelService.PET_PREFIX.length())));
+            return Component.literal(entry.label() + " ").append(pet == null ? Component.literal("?") : pet.getDisplayName());
+        }
         return Component.translatable("wheel.mcyukkuri.label." + CareWheel.labelKey(mode(), entry.key()));
     }
 
     private static Component entryTip(WheelSnapshot.Entry entry) {
+        if (entry.key().startsWith(WheelService.PET_PREFIX)) return Component.translatable("wheel.mcyukkuri.hint.rollcall");
         return entry.enabled() ? Component.translatable("operation.mcyukkuri.help." + entry.key())
                 : Component.translatable("wheel.mcyukkuri.greyed", Component.translatable("operation.mcyukkuri.refuse." + entry.reason()));
     }

@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.life.EscapeWater;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.MindLife;
+import io.github.longshou.mcyukkuri.pet.PetCommandGoal;
 import io.github.longshou.mcyukkuri.pet.PetLife;
 import io.github.longshou.mcyukkuri.predator.PredatorLife;
 import io.github.longshou.mcyukkuri.settlement.ForageGoal;
@@ -130,6 +131,8 @@ final class YukkuriGoals {
         homeTerritory = new HomeTerritoryGoal(owner);
         goalSelector.addGoal(3, landBinding(PresentationGoals.HOME_TERRITORY, homeTerritory));
         goalSelector.addGoal(3, voluntaryLandBinding(PresentationGoals.HOME_CLAIM, new HomeClaimGoal(owner)));
+        // The owner's voice command (come, follow, stay, nest): above every errand, behind the life needs, danger and penance registered before it.
+        goalSelector.addGoal(3, new PetCommandGoal(owner));
         goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, new TemptGoal(owner, 1.15, Ingredient.of(YukkuriEntity.FOOD), false) {
             @Override public boolean canUse() {
                 // A free stray has its own wider, line-of-sight scan (FoodNoticeGoal); this one keeps pets, house bodies and the wild.

@@ -20,7 +20,9 @@ public enum CareAction {
     /** Plain owner praise (docs/features/pets-and-shop.md); never costs obedience. */
     PRAISE(51,0),
     /** "Have you been good?" (a probe) and the stern questioning; both answered by the pet's own record (pet/rules/Interrogation). */
-    ASK_GOOD(52,0), QUESTION(53,0);
+    ASK_GOOD(52,0), QUESTION(53,0),
+    /** The owner's voice commands (pet/PetCommands): called, follow, stay and nest; "free" lets a follower or a stayer go. Heard at the voice reach, not only at arm's length. */
+    CMD_COME(54,0), CMD_FOLLOW(55,0), CMD_STAY(56,0), CMD_NEST(57,0), CMD_FREE(58,0);
 
     /** The care wheel's actions are group 0; the shop card's are group SHOP. */
     public static final int SHOP = 3;
@@ -47,6 +49,11 @@ public enum CareAction {
             default -> false;
         };
     }
+
+    /** A command given by voice: reaches as far as the voice carries, and only a pet that hears it answers. */
+    public boolean command() { return this == CMD_COME || this == CMD_FOLLOW || this == CMD_STAY || this == CMD_NEST || this == CMD_FREE; }
+    /** Said aloud, so it may be given from beyond arm's reach (the scold and the stern question as well as the commands). */
+    public boolean voice() { return command() || this == COLD || this == QUESTION; }
 
     boolean positiveContact() { return (!harmful() && this != QUESTION) || this == WRAP_HANG || this == VIBRATE; }
 

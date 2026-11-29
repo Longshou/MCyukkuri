@@ -163,6 +163,8 @@ public final class NativeDialogue {
                  "confess", "confess_mate", "sukkiri_hide", "sukkiri_lie", "sukkiri_naive",
                  "sukkiri_boast", "sukkiri_boast_ask", "sukkiri_boast_wait", "sukkiri_boast_praised", "sukkiri_boast_shock",
                  "partner_blame",
+                 // The owner's voice commands: each answers the call just given.
+                 "cmd_come", "cmd_come_hesitate", "cmd_follow_distracted", "cmd_follow_hurry", "cmd_stay_fidget", "cmd_nest_sulk", "cmd_lost",
                  // Treats, requests to the owner, mood, walks on the lead and the swaddle answer something the owner just did or ask for something now.
                  "snack_eat", "snack_greedy", "snack_refuse", "ask_food", "ask_water", "ask_snack", "ask_play", "ask_walk", "request_thanks", "request_sulk", "mood_good",
                  "human_food_ask", "human_food_demand", "food_complain", "food_delight", "food_grudge",

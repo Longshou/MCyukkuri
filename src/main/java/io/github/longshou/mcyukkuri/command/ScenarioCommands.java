@@ -91,6 +91,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.HumanSight;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
+import io.github.longshou.mcyukkuri.interaction.WheelService;
 
 /**
  * Operator tools of the playground (试玩场): scenario starting conditions that need code, forced field clearing and the
@@ -254,7 +255,9 @@ public final class ScenarioCommands {
                         .then(Commands.literal("behind").executes(c -> ownerAt(c, 4.5, 180, true)))
                         // behind the pet and looking away: the owner can only hear it
                         .then(Commands.literal("hear").executes(c -> ownerAt(c, 10, 180, false)))
-                        .then(Commands.literal("away").executes(c -> ownerAt(c, 30)))))
+                        .then(Commands.literal("away").executes(c -> ownerAt(c, 30)))
+                        // in front of the pet, facing it from twelve blocks: a call to come has to carry across the yard
+                        .then(Commands.literal("far").executes(c -> ownerAt(c, 12)))))
                 .then(Commands.literal("hold").then(Commands.argument("targets", EntityArgument.entities())
                         .then(Commands.literal("on").executes(c -> hold(c, true)))
                         .then(Commands.literal("off").executes(c -> hold(c, false)))))
@@ -826,6 +829,15 @@ public final class ScenarioCommands {
             GameplayLog.event(target, "scenario", "action=confiscate_badge target={} inv_tokens={} visible={} effective={} rank={} void={}",
                     target.getUUID(), tokens, target.pet().visibleGrade(), target.pet().effectiveGrade(), target.pet().humanRank(), target.pet().voidBadge());
             return 1;
+        }
+        if (item.startsWith("cmd_") || item.startsWith("yard_")) {
+            // The owner's voice commands (docs/features/pets-and-shop.md): to one pet, or "yard_<command>" to every own pet in earshot.
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+            if (item.startsWith("yard_")) {
+                WheelService.callYard(owner, CareAction.valueOf("CMD_" + item.substring(5).toUpperCase(java.util.Locale.ROOT)));
+                return 1;
+            }
+            return InteractionDispatch.perform(owner, target, CareAction.valueOf(item.toUpperCase(java.util.Locale.ROOT))) ? 1 : 0;
         }
         if (item.equals("cold") || item.equals("serving") || item.equals("rub") || item.equals("flick") || item.equals("ask") || item.equals("ask_good")
                 || item.equals("question") || item.equals("show_rump")) {

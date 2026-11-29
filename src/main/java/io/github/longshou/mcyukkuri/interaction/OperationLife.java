@@ -37,6 +37,7 @@ import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
+import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.rules.Interrogation;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
 import java.util.UUID;
@@ -242,6 +243,8 @@ public final class OperationLife {
             case COLD -> {
                 // A scold that reaches a pet at its secret act (or one that denied) is the catch: the performance then takes the scold as its verdict.
                 entity.pet().conscience().interrupted(player,"scold");
+                // A follower that wandered off its owner's heel snaps back at the scold.
+                entity.pet().care().commands().scolded(player);
                 var talked = entity.social().talk(player,false);
                 statApplied = talked == YukkuriSocial.Talked.APPLIED;
                 yield talked.answered();
@@ -314,6 +317,15 @@ public final class OperationLife {
             case REMOVE_BADGE -> entity.pet().confiscate(player);
             case UNWRAP -> entity.pet().care().takeOffSwaddle(player);
             case RELEASE -> release(player);
+            case CMD_COME -> entity.pet().care().commands().give(player,CommandMath.Command.COME);
+            case CMD_FOLLOW -> entity.pet().care().commands().give(player,CommandMath.Command.FOLLOW);
+            case CMD_STAY -> entity.pet().care().commands().give(player,CommandMath.Command.STAY);
+            case CMD_NEST -> {
+                // Sent to the nest by a pet that is paying penance: the owner's word is its punishment, then it goes.
+                if(entity.pet().conscience().payingTo(player))entity.social().talk(player,false);
+                yield entity.pet().care().commands().give(player,CommandMath.Command.NEST);
+            }
+            case CMD_FREE -> entity.pet().care().commands().free(player);
             default -> throw new IllegalArgumentException(action.name());
         };
         if(done&&action!=CareAction.RELEASE){

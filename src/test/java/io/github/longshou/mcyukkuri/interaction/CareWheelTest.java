@@ -38,9 +38,9 @@ final class CareWheelTest {
         }
     }
 
-    @Test void theOwnPetWheelIsFiveCategoriesAndKeepsItsPraiseAndStrike() {
+    @Test void theOwnPetWheelIsSixCategoriesAndKeepsItsPraiseAndStrike() {
         var groups = CareWheel.groups(CareWheel.Mode.PET).stream().map(CareWheel.Group::key).toList();
-        assertEquals(List.of("warm", "talk", "discipline", "play", "care"), groups);
+        assertEquals(List.of("warm", "talk", "discipline", "command", "play", "care"), groups);
         assertTrue(CareWheel.groups(CareWheel.Mode.PET).get(0).actions().containsAll(List.of("rub", "praise", "lift")));
     }
 
@@ -57,9 +57,35 @@ final class CareWheelTest {
     }
 
     @Test void onlyThePetsOwnStateLeavesAButtonClickable() {
-        for (String own : List.of("fear", "occupied", "leisure", "throttle")) assertTrue(CareWheel.petState(own), own);
+        for (String own : List.of("fear", "occupied", "leisure", "throttle", "unheard")) assertTrue(CareWheel.petState(own), own);
         for (String world : List.of("reach", "sight", "water", "hat", "carried", "stiff", "space", "command", "busy", "adopt", "custody"))
             assertFalse(CareWheel.petState(world), world);
+    }
+
+    @Test void theVoiceWheelsOfferOnlyWhatCanBeSaidAloud() {
+        var spoken = List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest", "cmd_free", "cold", "question");
+        assertTrue(spoken.containsAll(keys(CareWheel.Mode.DISTANT)), "a hand-only action is on the distant wheel: " + keys(CareWheel.Mode.DISTANT));
+        assertEquals(Set.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest"), keys(CareWheel.Mode.YARD));
+        assertEquals(6, CareWheel.groups(CareWheel.Mode.DISTANT).size() - 1, "six sectors: come, follow, nest, scold, stay, question (free only while a command stands)");
+        assertTrue(keys(CareWheel.Mode.PET).containsAll(keys(CareWheel.Mode.DISTANT)), "every distant action is also in the own pet's near wheel");
+        assertTrue(CareWheel.groups(CareWheel.Mode.ROLLCALL).isEmpty(), "the roll call is made by the server, one sector per pet");
+        for (var mode : List.of(CareWheel.Mode.DISTANT, CareWheel.Mode.YARD, CareWheel.Mode.ROLLCALL)) assertFalse(mode.categories, mode.name());
+        for (var mode : List.of(CareWheel.Mode.FREE, CareWheel.Mode.OTHER))
+            for (String key : keys(mode)) assertFalse(key.startsWith("cmd_"), mode + " offers a command to a pet that is not the player's");
+    }
+
+    @Test void aPenanceWheelCanSendThePetToItsNestAndTheYardLabelsSayAll() {
+        assertTrue(CareWheel.offers(CareWheel.Mode.PENANCE, "cmd_nest"));
+        assertEquals("cmd_nest.penance", CareWheel.labelKey(CareWheel.Mode.PENANCE, "cmd_nest"));
+        assertEquals("cmd_come.all", CareWheel.labelKey(CareWheel.Mode.YARD, "cmd_come"));
+        assertEquals("cmd_come", CareWheel.labelKey(CareWheel.Mode.DISTANT, "cmd_come"));
+    }
+
+    @Test void aRollCallSnapshotMakesOneSectorPerPetAndKeepsItsBearing() {
+        var snapshot = new WheelSnapshot(CareWheel.Mode.ROLLCALL, List.of(new WheelSnapshot.Entry("pet:7", "", "↑"), new WheelSnapshot.Entry("pet:9", "", "↙")));
+        assertEquals(2, snapshot.views().size());
+        assertEquals("↙", snapshot.views().get(1).entries().get(0).label());
+        assertTrue(snapshot.views().get(0).entries().get(0).enabled());
     }
 
     @Test void labelsReadDifferentlyOnlyWhereTheMeaningDoes() {
