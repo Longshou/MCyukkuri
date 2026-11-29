@@ -65,9 +65,9 @@
       "diameter": 0.09375
     },
     "alice": {
-      "model_sha256": "0993050561ac5ff01a5fc0383d90e85360c358f8d29d26fb9c2f60953a878d0f",
+      "model_sha256": "44ace2e0676afd2bbe2dc714fe9de39539bdad689e932d0da8dfefe541db86bf",
       "part": "alice_band_red_2",
-      "triangle": 38385,
+      "triangle": 35121,
       "weights": [
         0.4545454545454536,
         0.4508599508599519,
@@ -170,7 +170,7 @@
       "diameter": 0.1
     },
     "flandre": {
-      "model_sha256": "ebcfb21ba0060cb317d3ad82eaa5ca2f7da18fe2628d573d386edec02d5042d3",
+      "model_sha256": "2f8f9b2ead0b7f95bbb507bfb5b5c337c820d8577cbdfcb7ab6df910d516b576",
       "part": "predator_cap_crown",
       "triangle": 7224,
       "weights": [

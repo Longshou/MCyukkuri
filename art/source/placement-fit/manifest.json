@@ -1223,7 +1223,7 @@
     },
     "alice": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
-      "base_sha256": "0993050561ac5ff01a5fc0383d90e85360c358f8d29d26fb9c2f60953a878d0f",
+      "base_sha256": "44ace2e0676afd2bbe2dc714fe9de39539bdad689e932d0da8dfefe541db86bf",
       "parts": [
         "alice_hair_cap_left",
         "alice_hair_cap_right",
@@ -1334,7 +1334,9 @@
         "alice_bang_5",
         "alice_bang_6",
         "alice_hair_front_left",
-        "alice_hair_front_right"
+        "alice_hair_front_strand_left",
+        "alice_hair_front_right",
+        "alice_hair_front_strand_right"
       ],
       "bone_pivots": [],
       "log": [
@@ -1372,7 +1374,7 @@
     },
     "flandre": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-      "base_sha256": "ebcfb21ba0060cb317d3ad82eaa5ca2f7da18fe2628d573d386edec02d5042d3",
+      "base_sha256": "2f8f9b2ead0b7f95bbb507bfb5b5c337c820d8577cbdfcb7ab6df910d516b576",
       "unchanged": "Rounded hair crown with the mob cap ruffle resting on it."
     },
     "myon": {
@@ -1449,7 +1451,9 @@
         "alice_bang_5",
         "alice_bang_6",
         "alice_hair_front_left",
-        "alice_hair_front_right"
+        "alice_hair_front_strand_left",
+        "alice_hair_front_right",
+        "alice_hair_front_strand_right"
       ],
       "bone_pivots": [],
       "log": [
@@ -1530,7 +1534,9 @@
         "alice_bang_5",
         "alice_bang_6",
         "alice_hair_front_left",
-        "alice_hair_front_right"
+        "alice_hair_front_strand_left",
+        "alice_hair_front_right",
+        "alice_hair_front_strand_right"
       ],
       "bone_pivots": [],
       "log": [
@@ -1871,5 +1877,5 @@
       ]
     }
   },
-  "runtime_sha256": "516d0b09d674d3da733e5db8f395f288dae30f358cfe03fab36ed5774842d2b4"
+  "runtime_sha256": "3fc7d7962db53b9a9f4ec603d2d2cd3a3bb9e56ed612d30484b0c6e8a7f48086"
 }

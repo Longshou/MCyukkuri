@@ -41,45 +41,12 @@ def sha(path):
 BODY_FOLLOW_BONES=('hair','bangs','rear_hair')
 
 
-# Flandre's long side ponytail hangs from hand_left through a 5-bone chain (zero vertex/part count change).
-FLANDRE_PONYTAIL_JOINTS = (
-    ('hand_left_lock_1', [-7.2, 6.0, 1.8]),
-    ('hand_left_lock_2', [-7.55, 3.8, 1.6]),
-    ('hand_left_lock_3', [-7.6, 1.7, 1.2]),
-    ('hand_left_tip', [-6.9, 0.9, 0.8]),
-)
-
-
-def _ponytail_weight(y, names):
-    chain = [names['hand_left']] + [names[n] for n, _ in FLANDRE_PONYTAIL_JOINTS]
-    ys = [p[1] for _, p in FLANDRE_PONYTAIL_JOINTS]
-    radius = 0.85
-    intervals = []
-    for j, yj in enumerate(ys):
-        hi, lo = yj + radius, yj - radius
-        if intervals and hi > intervals[-1][1]:
-            mid = 0.5 * (intervals[-1][1] + hi)
-            intervals[-1] = (intervals[-1][0], mid, intervals[-1][2], intervals[-1][3])
-            hi = mid
-        intervals.append((hi, lo, chain[j], chain[j + 1]))
-    for hi, lo, bp, bc in intervals:
-        if y >= hi:
-            return [bp, bp, 0.0]
-        if y >= lo:
-            q = min(1.0, max(0.0, (hi - y) / max(1e-6, hi - lo)))
-            return [bp, bc, round(q * q * (3.0 - 2.0 * q), 7)]
-    return [chain[-1], chain[-1], 0.0]
-
-
 def weights_for(element, group, names, geometry):
     result=[]
-    ponytail = element['name'] == 'predator_ponytail' and 'hand_left_lock_1' in names
     for i in range(0,len(geometry),8):
         if element['name'] in ('predator_body_surface','rounded_rump_mark','face_mouth') or group in BODY_FOLLOW_BONES:
             q=min(31,max(0,geometry[i+1]/9.328*32-.5));lo=int(q);hi=min(31,lo+1)
             result.append([names[f'soft_head_slice_{lo}_bend'],names[f'soft_head_slice_{hi}_bend'],round(q-lo,7)])
-        elif ponytail:
-            result.append(_ponytail_weight(geometry[i+1], names))
         else:result.append([names[group],names[group],0])
     return result
 
@@ -377,11 +344,6 @@ def export(ident, config):
         elements.append(e)
     elements.extend(hair(config,uv,ident));elements.extend(cap(config,uv,ident))
     wing_elements,wing_bones=wings(config,spec,uv);elements.extend(wing_elements)
-    if ident=='flandre':
-        parent='hand_left'
-        for bname,piv in FLANDRE_PONYTAIL_JOINTS:
-            wing_bones.append(dict(name=bname,parent=parent,pivot=list(piv)))
-            parent=bname
     rig=rig_for(original,config,wing_bones)
     rig['groups']=[e['bone'] for e in elements]
     rig['element_vertex_counts']=[len(vertices(e,256))//8 for e in elements]

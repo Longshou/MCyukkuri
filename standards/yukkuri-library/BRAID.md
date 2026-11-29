@@ -9,12 +9,11 @@
 - 接触点是发尾网格离辫根最远的顶点（游戏 `BraidPose.resolve`、制作 `braid_keys.Chain.end` 同法），不是 `hand_right_tip` 骨的枢轴；导出的 `tip` 轨道就是这一点，幼油、食物、木棍都按它画。
 - 标准体辫长约 9.7 模型单位、粗约 2.5，辫根在帽檐下。辫长从辫根到静止辫梢量（`braid_rescue.json` 的 `braid_root`／`braid_tip`），服务端按 `growthScale × scale / 16` 换算成格；各节长度固定，任何解算都不拉长辫子。唯一例外是片段显式声明的拉长（无棍划水的 `lean_stretch`、取戴帽），发梢保持原大。
 - 辫根随身体动：身体侧倾、压扁会移动辫根，`reach_lean_root` 是低位俯身时的辫根；够取判定按片段实际所处的姿态取辫根。
+- **只有魔理沙的单辫、灵梦的鬓发（吊着纸筒的垂发，当手用）与帕秋莉的两束长脸颊发算辫状附肢**；爱丽丝、妖梦、蕾米莉亚、芙兰朵露等只有两侧垂发、没有明显发辫的是侧发，不是辫子，不做骨链、行波与辫式动作，只随头身体摆动并靠共享跟随避脸、避地。橙的双尾是尾巴，不是头发。
 - 非魔理沙多骨发束／尾链（保持静止外廓与旧骨索引不变，新骨追加到 `rig.bones` 末尾）：
   - 灵梦（`reimu`、`reimu_face`、`reimu_deibu`）：`body-standard/features/hair-chains/author.py` 导出，左右鬓发各 6 骨链 `hand_{side}` → `hand_{side}_lock_1`（`y=7.80`）→ `lock_2`（`6.55`）→ `lock_3`（`5.25`）→ `lock_4`（`4.00`，刚性携带纸筒与筒内发束防穿筒）→ `hand_{side}_tip`（`1.75`）；各关节采用以枢轴为中心的分段 smoothstep 蒙皮（`y ≥ 8.42` 刚性归根骨，`y ≤ 4.00` 刚性归纸筒骨），防止大角度弯曲时发根内拉变细。
   - 帕秋莉（`patchouli`）：`body-standard/features/hair-chains/author.py` 导出，左右长脸颊发束各 6 骨链 `hand_{side}` → `hand_{side}_lock_1..4`（`y=7.45/5.50/3.55/1.90`）→ `hand_{side}_tip`（`y=0.80`，携带发结与发尾簇）。
-  - 爱丽丝与妖梦（`alice`、`myon`、`myon_redeye`）：`body-standard/features/hair-chains/author.py` 导出，左右前发束各 6 骨链 `hand_{side}` → `hand_{side}_lock_1..4`（`y=7.20/5.80/4.40/3.00`）→ `hand_{side}_tip`（`y=1.90`），分段 smoothstep 蒙皮。
   - 橙与长尾橙（`chen`、`chen_longtail`）：`body-standard/features/hair-chains/author.py` 导出，左右双尾各 7 骨链 `chen_tail_{side}` → `chen_tail_{side}_seg_1..5`（相邻尾段重心连线中点）→ `chen_tail_{side}_tip`；`rare-forms/build.py:build_tail` 按根尾骨枢轴变形并同步变换 `chen_longtail` 追加子骨枢轴，`chen_roundtail` 保持单骨刚性；客户端 `CarryTailCurl.java` 按部件绑定骨求逆以兼容子骨动画。
-  - 芙兰朵露（`flandre`）：`subspecies/predator/author_species.py` 导出，左侧马尾 5 骨链 `hand_left` → `hand_left_lock_1..3` → `hand_left_tip`（仅蒙皮 `predator_ponytail`）。
 
 | 形态 | 辫子 | 能做的辫子动作 |
 | --- | --- | --- |
@@ -25,7 +24,7 @@
 | `marisa_sparse` | 一撮贴在头皮上的短辫，不挂骨链 | 无，随皮肤变形，只用嘴 |
 | `marisa_bean` | 按头部比例缩小的骨链 | 只跟随；辫根（`y=12.66`）高于帽檐底（`12.54`），静止 `braid_hat=+0.069`，主动摆辫必超 0.1 门槛 |
 | `house_marisa` | 自身缩小骨链，夹点都在发尾骨 | 家油专用夹取、搬运、放下（`scripts/runtime_house_interactions.py`）与水中扑腾（`water_flail`／`water_struggle`） |
-| 捕食种 | 辫链已剥除，`hand_right_tip` 直接挂在 `hand_right` | 无 |
+| 捕食种 | 无辫（只有侧发），`hand_right_tip` 直接挂在 `hand_right` | 无 |
 
 ## 2. 制作方式与垂坠手感
 
@@ -68,7 +67,7 @@
 ### 手骨手势
 
 - 只给真正带 `braid_lock_*` 的手骨加手势（`braid_carried`）；同一骨在别的形态上带侧发、前发、马尾，不做手势，只随身体（种族适配见第 5 节）。
-- 情绪类用配方 `display`：`braid`（`forward_keys`、`out_keys`、`wags`、`whip`、`lag`，摆动按 `lag` 沿各节延后）、`sideburn`（灵梦侧发）、`cheek_lock`（帕秋莉长脸颊发束）、`tail`（橙的两尾）。
+- 情绪类用配方 `display`：`braid`（`forward_keys`、`out_keys`、`wags`、`whip`、`lag`，摆动按 `lag` 沿各节延后）、`sideburn`（灵梦鬓发；可加 `distal` 逐节份额与 `lag`，从下段发力）、`cheek_lock`（帕秋莉长脸颊发束）、`tail`（橙的两尾）。
 - 整体只转辫根时辫子是一根僵直的杆：需要弯曲、卷起或真接触的动作不要用这一做法。
 
 ## 3. 运行时
@@ -114,7 +113,7 @@
   - **灵梦**（`reimu`、`reimu_face`、`reimu_deibu`）：6 骨纸筒鬓发链（`sideburn`），`bin_nose_in` 与 `water_flail`／`water_struggle` 均用 `hair_chain_keys`（小根角 `root_max ≤ 10°`、上段逐节缓弯、纸筒节刚性、发尾发力）。`house_reimu`、`reimu_bean`、`reimu_sparse`、`reimu_wasa*` 留在嘴／纯身体路线。
   - **帕秋莉**（`patchouli`）：6 骨长脸颊发束链（`cheek_lock`），`bin_nose_in` 与 `water_flail`／`water_struggle` 均用 `hair_chain_keys`（根部贴帽檐下方几乎不动 `root_max ≤ 10°`，中下段下移权重并加重力下垂 `sag` 与向下末端 `tip_keys`），情绪片段配克制的 `display.cheek_lock`。
   - **橙**（`chen`、`chen_longtail`、`chen_roundtail`）：默认翻桶用嘴（`bin_nose_in`）、扑腾用纯身体（`water_flail`／`water_struggle`）；**偶尔**按胆量随机（25%–40%）改播双尾专用片段 `bin_nose_in_tail`／`water_flail_tail`／`water_struggle_tail`（仅驱动 `chen_tail_left`／`chen_tail_right`，侧发 `loose_hair` 保持自然不乱动）；其中 `chen` 与 `chen_longtail` 使用 7 骨 `hair_chain_keys`（`hair_chain_bones` 支持 `seg` 前缀），`chen_roundtail` 保持单骨 `appendage_keys`。
-  - **其余全部种族**（爱丽丝 `alice`、妖梦 `myon`／`myon_redeye`、蕾米莉亚 `remilia`、芙兰朵露 `flandre` 等）：翻垃圾桶只用嘴，水中扑腾只用纯身体，不做发束或翅膀主动扑腾／翻桶适配；多骨前发与侧马尾只通过共享 `contact-safe` 链路获得被动避脸、离地与行波跟随。
+  - **其余全部种族**（爱丽丝 `alice`、妖梦 `myon`／`myon_redeye`、蕾米莉亚 `remilia`、芙兰朵露 `flandre` 等）：翻垃圾桶只用嘴，水中扑腾只用纯身体，不做发束或翅膀主动扑腾／翻桶适配；侧发是单骨，只通过共享 `contact-safe` 的 `_hair_follow` 获得被动避脸与避地（不做骨链与行波）。
 - 部位分类器 `author.py:appendage_group(model, bone)` 只将上述四类真正参与动作的部位归为 `braid_chain`、`sideburn`、`cheek_lock`、`chen_tail`，其余发束与翅膀一律归为 `loose_hair`（不参与主动驱动）。`hair_chain_keys` 与 `appendage_keys` 编译时统一过 `appendage_gate`（身体、头饰、地面、扑腾入水深度、身体局部系眼部不遮挡、单步转角 ≤ 40°、循环闭合，并打印 `root_max` 与 `distal_max`）；魔理沙的 `hair_chain_keys` 片段同步过 `braid_keys.continuity` 并导出 `tip` 轨道。
 - 魔理沙各形态的取舍见第 1 节的表；把片段推广到新形态前在该形态上跑门槛，过不了就留在嘴或纯身体路线并写明原因。
 
@@ -143,7 +142,7 @@
 - 推广到非标准形态漏查静止帽檐深度：`braid_keys.gate` 按含 `body_surface` 的部件找身体皮肤；先量静止 `braid_hat`（`marisa_bean` 静止已 `+0.069`、主动摆辫即超 `TOUCH`），过不了就留在身体路线。
 - `RamContact`（`Shove`）把辫子顶点算进最前伸 `-Z`：用 `Shove` 的辫子片段（如 `bin_nose_in`）把辫梢世界 `-Z` 控制在站位到目标面距离内，否则电机反推身体后退。
 - `braid_path` 不约束辫根出射方向导致辫根穿帽：`braid_chain.arc` 抬高或前探目标时会直接转动 `hand_right` 根骨，使 `braid_lock_root` 穿入自身帽檐与帽座（`brim_center`／`hat_base`，`water_hat_climb` 曾达 +0.52 单位）；且 `braid_path` 片段不走 `braid_keys.gate`。需要高位前探勾檐的动作改用 `braid_keys`（`braid_frame: "body"`），把 `root` 方向保持向下略外展（如 `[0.55, -1.0, -0.1]`），让辫根先从帽檐下垂出再向前弯曲，并用 `braid_keys.gate` 核对 `braid_hat <= 0.1`。
-- 单骨长发束水中扑腾下沉超深与帽檐冲突：灵梦、爱丽丝／妖梦、帕秋莉与捕食种的静止侧发下沿低至 `y=0.00..1.90`，叠加扑腾时身体下沉（`-0.4`）与侧倾（`-6.5°`），外张角不足会把发梢压进水线 `1.8` 以下；扑腾需保持较大外张（`Rz ≥ 54°..64°`），帕秋莉因发顶紧贴睡帽檐（`y=10.02` vs `9.78`）须同时把外张压在 `≤ 67°`、前倾 `≤ 10°`；捕食种侧发向后延伸至 `z=+4.1`，负 `Rx` 会把后段抬进帽边，须保持 `Rx ≥ 0`。
+- 单骨长发束水中扑腾下沉超深与帽檐冲突：灵梦、爱丽丝／妖梦、帕秋莉与捕食种的静止侧发／鬓发下沿低至 `y=0.00..1.90`，叠加扑腾时身体下沉（`-0.4`）与侧倾（`-6.5°`），外张角不足会把发梢压进水线 `1.8` 以下；扑腾需保持较大外张（`Rz ≥ 54°..64°`），帕秋莉因发顶紧贴睡帽檐（`y=10.02` vs `9.78`）须同时把外张压在 `≤ 67°`、前倾 `≤ 10°`；捕食种侧发向后延伸至 `z=+4.1`，负 `Rx` 会把后段抬进帽边，须保持 `Rx ≥ 0`。
 - 橙的长尾与圆尾几何差异：`chen_longtail` 尾长至 `z=21.38`，扑腾时身体抬头（`+7°`）会把尾部大幅下压，必须全程抬尾（`Rx ≤ -6°..-16°`）并在翻桶时减小转体偏航（`96°`）以控制 `RamContact` 最前 `-Z` 在 `11.6` 内；`chen_roundtail` 球尾前缘伸到骨枢轴前方（`z=4.50 < 6.27`），过度负 `Rx` 反而压低前缘，且埋在臀窝内的根塞（`rest_z < pivot_z`）与露在体外的尾身须分开核对。
 - 非凸／开口头饰穿插误报：蕾米莉亚／芙兰朵露的圆形帽边（`predator_cap_ruffle`）与灵梦后垂丝带（`bow_tail_mid_*`）不是单盒体，直接用三角有符号距离会在开口面背侧产生十余单位误报，用世界轴 AABB 又会在身体偏航／侧倾时膨胀并吞进圆边外的空角；`appendage_gate` 在身体根骨局部系内做 AABB 预筛并核对实际表面顶点距离（`< 0.45`），杜绝误报同时抓住真实穿帽。
 - 辫根直抬成触角与单骨硬转：旧版 `water_flail`／`water_struggle` 的 `arrive.y < 0` 令辫梢上翘、根部斜抬 > 30°，灵梦与帕秋莉旧单骨更是从根部硬转 60–80°；改用多骨链 `hair_chain_keys`（根角 ≤ 20°、弯曲集中在中下段并带行波 `lag` 与重力 `sag`、末端 `tip_keys` 甩拍）和 `braid_keys` 的 `root_weight`（`1.2–1.45`）+ `tip_curl`，彻底消除触角感。
@@ -151,9 +150,11 @@
 - 新加发束子骨必须追加到 `rig.bones` 末尾：在 `hair-chains/author.py` 切分灵梦／帕秋莉发束时，把新增骨全部追加在骨架末尾，不移动既有骨索引，避免破坏 `reimu_face` 等共享权重供体的索引映射。
 - 跨整段线性蒙皮叠加单关节大弯角导致发束根部内拉变细：旧版灵梦 4 骨鬓发在 `[6.65, 9.328]` 整段线性混入 `lock_1` 权重，且扑腾时 `hand` 转 `21°`、`lock_1` 单节转 `45–47°`，把 `lock_1` 枢轴上方顶点反向拉向头内，令根部截面缩至 `0.78–0.83x`、内侧拉伸 `+49%` 并在太阳穴露缝；改为灵梦 6 骨链（`lock_1..4` 分布在 `7.80/6.55/5.25/4.00`）配以关节枢轴为中心的分段 smoothstep 蒙皮（`hair-chains/author.py:_joint_intervals`，灵梦与帕秋莉共用，根骨顶部刚性不反向受拉、纸筒段 `y ≤ 4.00` 刚性防穿筒）并把扑腾根角压至 `≤ 10°`、单节弯角压至 `≤ 27°`，根部截面恢复 `0.94–1.00x` 且静止轮廓零变化。
 - `aquatic_tools.braid_rotation` 对左右 `hand_*` 对称套用大幅甩动会把魔理沙非辫子侧短鬓发（`hand_left`）当成第二条辫子乱甩，且只转根骨会把 7 骨单辫举成硬杆（如旧 `boat_thrown` 的 `side*(64+...)`）；魔理沙主动甩辫片段须把 `hand_right` 交给 `hair_chain_keys`（小根角垂坠、行波滞后与末端发力，经 `appendage_gate` 与 `braid_keys` 连续性核对），`hand_left` 仅保留小幅重力／惯性跟随。
-- 共享跟随旧版只认魔理沙单辫：`braid_chain.follow` 与 `braid_follow` 原本只查找 `hand_right_braid_*`，导致灵梦、帕秋莉、爱丽丝、橙、芙兰的多骨链在通用步态／蹲压／怀抱里退化成单骨硬杆或穿脸钻地；改为 `all_chains` + `hair_chain_profiles` 与 `_hair_follow` 统一处理，且 `_hair_follow` 必须跳过片段已手写旋转轨道的骨头，防止覆盖 `display` 或手势。
+- 共享跟随旧版只认魔理沙单辫：`braid_chain.follow` 与 `braid_follow` 原本只查找 `hand_right_braid_*`，导致灵梦、帕秋莉、橙的多骨链在通用步态／蹲压／怀抱里退化成单骨硬杆或穿脸钻地；改为 `all_chains` + `hair_chain_profiles` 与 `_hair_follow` 统一处理，且 `_hair_follow` 必须跳过片段已手写旋转轨道的骨头，防止覆盖 `display` 或手势。
+- 侧发不是辫子：只有魔理沙单辫、灵梦鬓发（当手用）与帕秋莉长脸颊发算辫状附肢；爱丽丝、妖梦、蕾米莉亚、芙兰朵露的两侧垂发加骨链与行波是误判，已撤回，新种族先问“有没有明显发辫／当手用的发束”再决定是否做骨链。
+- 鬓发与长脸颊发像手：情绪展示（`display.sideburn`／`display.cheek_lock`）若只转根骨，整条发束从上段像大臂一样整根甩动；用 `distal`（根到尖逐节份额，根约 0.05、尖端最大）加逐节延后 `lag`，让头侧的根保持安静、发力与最大幅度在下段纸筒与发尾（`mood_flutter`、`mood_flick`、`home_declare`、`home_declare_timid`、`sneeze_c`、`mood_droop` 灵梦与帕秋莉都已用；`cold_*` 幅度 ≤ 6° 且首末帧须与彼此相等，保持单根骨）。
 - 贴地长发束加低帽檐不能靠抬根骨避地：帕秋莉脸颊长发静止已贴地（`y=0.00`）且发根紧贴低睡帽檐，蹲压（`brace`／`press`）时单靠根骨外摆会顶穿帽檐或僵硬平翘；通过 `hair_follow.model_caps` 把帕秋莉根骨上限锁在 `9°`、把离地顺弯下放到 `lock_1..4` 逐节铺开（蹲压最低点由 `-1.21` 改善至 `-0.27`），蕾米／芙兰锁在 `14°` 避荷叶帽边。
-- 情绪内摆扎脸与扑腾上段过重：灵梦 `display.sideburn` 负 `out_keys` 与大 `wags` 会把纸筒与发尾扫进脸颊（`mood_flutter` 曾达 `+0.39`、`cold_thaw` `+0.15`），须保持外让并压低根角，且保持 `cold_curl` 末帧、`cold_stiff` 与 `cold_thaw` 首帧同值衔接；帕秋莉 `water_flail`／`water_struggle` 上段权重偏高（`lock_1=0.34`）会抬成水平象耳，改为下移权重（`[0.02, 0.25, 0.29, 0.23, 0.13, 0.08]`）配较大末端 `sag` 与向下 `tip_keys`。
+- 情绪内摆扎脸与扑腾上段过重：灵梦 `display.sideburn` 负 `out_keys` 与大 `wags` 会把纸筒与发尾扫进脸颊（`mood_flutter` 曾达 `+0.39`、`cold_thaw` `+0.15`），须保持外让并压低根角，且保持 `cold_curl` 末帧、`cold_stiff` 与 `cold_thaw` 首帧同值衔接；帕秋莉 `water_flail`／`water_struggle` 上段权重偏高（`lock_1=0.34`）会抬成水平象耳，改为下移权重并加大总弯角（`weights [0.02, 0.14, 0.24, 0.24, 0.20, 0.16]`、`drive_keys` 约 `150°`，末三节份额约 0.6）配末端 `sag` 与向下 `tip_keys`；水线门槛（发梢不低于 `y=1.8`）要求发束整体抬出水面，所以总弯角不能再降，末端发力只能靠把份额下移，末三节份额 0.70 且总弯角 `1.3×` 时 `app_water` 仍超 `+0.7`。
 - 切分双尾多骨链须同步改变体构建与客户端卷尾：橙与长尾橙的 7 骨双尾追加在 `rig.bones` 末尾，`rare-forms/build.py:build_tail` 须按根尾骨枢轴做缩放并同步变换追加子骨枢轴（圆尾保持单骨）；客户端 `CarryTailCurl.java` 须按每个尾部件自身绑定骨求逆，避免子骨运动时尾段错位。
 
 ## 7. 检查方法

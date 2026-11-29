@@ -37,12 +37,6 @@ CHAIN_SPECS = {
         'subdivide_step': 0.55,
         'blend_radius': 0.78,
     },
-    'alice': {
-        'joints': [('lock_1', 7.60), ('lock_2', 5.95), ('lock_3', 4.30), ('lock_4', 2.95), ('tip', 1.85)],
-        'subdivide_prefixes': ('alice_hair_front_',),
-        'subdivide_step': 0.45,
-        'blend_radius': 0.65,
-    },
     'chen': {
         'tail_chain': ['seg_1', 'seg_2', 'seg_3', 'seg_4', 'seg_5', 'tip'],
     },
@@ -271,8 +265,8 @@ def binding(ident, part_name, hand_bone, y, names):
                 q = _smoothstep((hi - y) / max(1e-6, hi - lo))
                 return [bp, bc, round(q, 7)]
         return [cuff_bone, cuff_bone, 0.0]
-    if ident in ('patchouli', 'alice'):
-        if ident == 'patchouli' and part_name.startswith(('patchouli_terminal_', 'patchouli_resting_tuft')):
+    if ident == 'patchouli':
+        if part_name.startswith(('patchouli_terminal_', 'patchouli_resting_tuft')):
             return [tip, tip, 0.0]
         intervals = _joint_intervals(joints, chain_ids, spec['blend_radius'])
         for hi, lo, bp, bc in intervals:

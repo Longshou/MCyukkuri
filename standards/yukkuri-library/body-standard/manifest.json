@@ -63,7 +63,7 @@
     "standards\\yukkuri-library\\runtime\\viewer.html": "38a52c60766699fb08d18b2a35644d0d62ecef9a7f77e6ba109643e69ea25b9e",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\recipe.json": "32e2d58b061ca9cd869997ed3130e80c5f9643f9f18745bb9d75cec3e48bfc12",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\author.py": "6fb96a84fd34fd751f5828e2f56c3fe7eae233c2955cd6157b7c125ebabffa2c",
-    "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "5a110f31faba7776d261a516e30b44bad79c76063f441e08003aca66cea7e202",
+    "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "508bcf8cf8e784df4e803e1148c593d24d5bceb1f43fbd3973b31ee86b11e4aa",
     "standards\\yukkuri-library\\character_appearance.py": "cbfe72ad91393b0d439a424c5c479686b19809ee437b4174c222bc14b86fdc1d",
     "standards\\yukkuri-library\\characters\\alice.json": "2e981fbb5f31ef86af2955f463cb064818657267084e39f6b38b89c705ea6ef0",
     "standards\\yukkuri-library\\body-standard\\features\\alice-hakkei\\sync_inputs.py": "92a9ce6db143591fe0b75d440e337d66d57ed8abe8939c63ad400386210ae08b",
@@ -110,11 +110,11 @@
       "source_model_sha256": "825ec048cee6a008333d8351efacbe82ac19662e5aa9cf0a54a60cd1e6f20435",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\alice\\selected-rig.json",
       "source_rig_sha256": "d2dfd3f93b0cfa558a21dc58c657bbfe9b023d017646db90fc27ad8b5939d3a9",
-      "model_sha256": "acb74e155774646d7a87ccd92d40ce2a4185bb0b9fca89f96d1e9270e6a099f3",
-      "rig_sha256": "bbc31e0a5397477ce5ceafc525beca7b32ba4aed51a93956f5dc07dc1750c3e0",
-      "runtime_sha256": "9c4ca76c01639c70fabf2f886ebec3439cb7d269f00514721bae738fd6204521",
+      "model_sha256": "68c1f3606a801ba5ab43444d831727b900a2373598f129988c6899ebb00b51b2",
+      "rig_sha256": "947e690b59e33a06151150ecbfbe2e31eab197be73f52643cd4c3decd1802026",
+      "runtime_sha256": "d8f888a7d2efa757e1f09cffa7a96b8d017028772a228d17e13e8e38425d2481",
       "elements": 151,
-      "vertices": 40038
+      "vertices": 36774
     },
     "patchouli": {
       "source_model": "standards\\yukkuri-library\\body-standard\\inputs\\patchouli\\patchouli.bbmodel",

@@ -61,10 +61,8 @@ def all_chains(model):
             kind = 'sideburn'
         elif any(n.startswith('patchouli_cheek_lock_') for n in part_names):
             kind = 'cheek_lock'
-        elif any(n.startswith('predator_ponytail') for n in part_names):
-            kind = 'ponytail'
         else:
-            kind = 'front_lock'
+            continue
         found.append((root_name, kind, ch))
     for root_name in ('chen_tail_right', 'chen_tail_left'):
         ch = named_chain(names, root_name)

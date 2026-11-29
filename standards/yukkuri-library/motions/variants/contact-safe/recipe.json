@@ -105,7 +105,7 @@
     "settle_seconds": 0.3
   },
   "hair_chain_profiles": {
-    "note": "Species-adapted travelling-wave chain profiles carrying Marisa's braid_chain physics (graded lag, tanh bend damping, gravity sag, end-of-clip settle) to every other multi-bone hair/tail chain.",
+    "note": "Travelling-wave chain profiles (Reimu sideburns, Patchouli cheek locks, Chen tails; side hair of other species is not a braid and has none) carrying Marisa's braid_chain physics (graded lag, tanh bend damping, gravity sag, end-of-clip settle) to every other multi-bone hair/tail chain.",
     "sideburn": {
       "lag_seconds": [0.026, 0.036, 0.046, 0.052, 0.068],
       "max_bend_degrees": [7, 13, 16, 10, 22],
@@ -117,18 +117,6 @@
       "max_bend_degrees": [5, 11, 16, 20, 24],
       "sag_degrees": [1.2, 2.0, 2.8, 3.4, 3.8],
       "settle_seconds": 0.34
-    },
-    "front_lock": {
-      "lag_seconds": [0.028, 0.038, 0.050, 0.062, 0.074],
-      "max_bend_degrees": [6, 12, 16, 20, 22],
-      "sag_degrees": [1.0, 1.8, 2.4, 2.8, 3.2],
-      "settle_seconds": 0.30
-    },
-    "ponytail": {
-      "lag_seconds": [0.030, 0.045, 0.062, 0.078],
-      "max_bend_degrees": [8, 14, 20, 24],
-      "sag_degrees": [1.2, 2.0, 2.8, 3.4],
-      "settle_seconds": 0.28
     },
     "tail": {
       "lag_seconds": [0.024, 0.032, 0.042, 0.052, 0.064, 0.078],

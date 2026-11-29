@@ -4,15 +4,15 @@
   "runtime_morph_geometry_modified": false,
   "geometry_note": "Base selected models and their fingerprints are unchanged; the whole-body puff is a root transform clip, the derived cheek_puff face adds only a mouth patch to the motion resource.",
   "recipe": "standards/yukkuri-library/motions/variants/contact-safe/recipe.json",
-  "recipe_sha256": "a46a365ec7d8839ddba23c007e955e5be38a40adc63c353eebefd277991b7121",
+  "recipe_sha256": "0be5dc81d6ea50a9438d3cacf43e81d1b9820b652c538f1529127473aa07f29f",
   "author": "standards/yukkuri-library/motions/variants/contact-safe/author.py",
   "author_sha256": "d0676d4268e15ae350615de868c0154c52a614b9f6490789f7b2ea1dc0912cb0",
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
-  "braid_chain_sha256": "157500e07cfc5b3fb0cd130ecf66308a6c762ea3d30c933e2d5fe5b1c0176356",
+  "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
-  "lore_recipe_sha256": "6927b9e78d6977ed94e3f5bd35aec4088e030ec7650d5690e16594596ecc1c64",
+  "lore_recipe_sha256": "6b216772c40479d3a9ebd97fa269447c78f64d151ef3b6cb061388df1fee5623",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
-  "lore_author_sha256": "07b02e6f675ab8445c2637a21a65cb10c928ebcfebefe942ec3e0a6a984a779d",
+  "lore_author_sha256": "8df93e7b151a2ccc5290fc9d9c75b7708bfeac4b424e7296b9ab372d99d9ac63",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "a007b28152fef6b2272c501f19cd7ff0650180bb8279f772c12ee01e35213e4a",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
@@ -26,17 +26,17 @@
   "braid_rescue_author": "standards/yukkuri-library/interactions/braid-water-rescue/author.py",
   "braid_rescue_author_sha256": "f076bc22f9d8e17051182f318b7eee96b58d2622b355caadc278ee2a384cc244",
   "braid_rescue_geometry": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json",
-  "braid_rescue_geometry_sha256": "69601c6f65e58611b0469902058457e9bebd0569b868c2d43158ceff38d6bd2f",
+  "braid_rescue_geometry_sha256": "b8f1ff0c6a0ffa4b050e36bf186a96303631b937e5cad67fc577ea75f6c47cb7",
   "exporter": "scripts/export_motion_corrections.py",
   "exporter_sha256": "7f1a4f89428bcab409919c12e9da0a235697e078175b2a97042e64b84a828dc6",
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "516d0b09d674d3da733e5db8f395f288dae30f358cfe03fab36ed5774842d2b4",
+  "placement_fit_sha256": "3fc7d7962db53b9a9f4ec603d2d2cd3a3bb9e56ed612d30484b0c6e8a7f48086",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "bc2acfec9329e0cc49fca7361a584e60bab9e7f2761a03f9d6a4b9d509816177",
+  "runtime_sha256": "0536ee8977c09448d10f4ec00ff4888ad839d3f03ed1892dcc05a93e1d336fea",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
-      "sha256": "0993050561ac5ff01a5fc0383d90e85360c358f8d29d26fb9c2f60953a878d0f",
+      "sha256": "44ace2e0676afd2bbe2dc714fe9de39539bdad689e932d0da8dfefe541db86bf",
       "placement_fit": true,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/alice/angry.png",
@@ -100,7 +100,7 @@
     },
     "flandre": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-      "sha256": "ebcfb21ba0060cb317d3ad82eaa5ca2f7da18fe2628d573d386edec02d5042d3",
+      "sha256": "2f8f9b2ead0b7f95bbb507bfb5b5c337c820d8577cbdfcb7ab6df910d516b576",
       "placement_fit": false,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/angry.png",
@@ -422,5 +422,5 @@
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
   "birth_pose_sha256": "f3b1744abaa050ff050961bd50231aec92167e3b1427970b5dccaf427c55c9a6",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "f4555ede8f8f01ac24d5121e916332e8902b9f0ddb7095ca943daa4d173bf45a"
+  "side_profile_sha256": "e00bd7344261f4d51212f345cb5fd05c84343d7fe5e1e3909700bc1075f98d84"
 }

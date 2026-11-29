@@ -1439,6 +1439,14 @@ def flourish_tracks(model, action, samples, cfg, c):
                 hand, group, parts = appendage_group(model, bone)
                 if group in ('sideburn', 'cheek_lock') and group in display and parts:
                     spec = display[group]
+                    chain = hair_chain_bones(model, bone) if 'distal' in spec else None
+                    if chain and len(chain) == len(spec['distal']):
+                        # Hand-like drive: `distal` is each joint's share of the swing (root .. tip), kept small near the head and
+                        # large at the tip; every joint runs `lag` seconds behind the one above, so the force arrives from the tip end.
+                        for k, (joint, share) in enumerate(zip(chain, spec['distal'])):
+                            late = k*spec.get('lag', 0.)
+                            track(joint, lambda t, side=side, spec=spec, share=share, late=late: [share*held(spec, 'forward_keys', t-late), 0, side*share*(held(spec, 'out_keys', t-late)+wag(spec, t-late))])
+                        continue
                     track(hand, lambda t, side=side, spec=spec: [held(spec, 'forward_keys', t), 0, side*(held(spec, 'out_keys', t)+wag(spec, t))])
         if 'tail' in display:
             spec = display['tail']
