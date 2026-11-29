@@ -38,7 +38,6 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
-import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Feedback;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -247,10 +246,9 @@ public final class OperationLife {
                 var pet = entity.pet();
                 // A lesson or a habit waiting for the owner's word is answered by that word; otherwise it is plain kind words.
                 if (pet.lessons().praise(player) || pet.care().praise(player)) yield true;
-                if (entity.life().personality().praised(player.getUUID())) {
-                    pet.feedback(player.getUUID(), Feedback.PRAISE);
-                    entity.mind().felt(EmotionEvent.PRAISED);
-                } else statApplied = false;
+                // Plain praise warms the bond (with its cooldown) but teaches nothing: obedience only grows from praise that answers a lesson or habit.
+                if (entity.life().personality().praised(player.getUUID())) entity.mind().felt(EmotionEvent.PRAISED);
+                else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic pleased face.
                 if (!pet.conscience().judged(player, Penance.Verdict.FORGIVEN, false))
                     entity.showReaction("happy", "caregiver", FaceTier.Tier.MEDIUM);
