@@ -29,10 +29,10 @@ public final class PuffAnswer {
     /**
      * {@code danger}: panicking, burning, in water or an importance of 100; {@code importance} the busy rank (70 and up is busy);
      * {@code weak}: at or under the fight-or-flee health line; {@code size} the width ratio minus one, clamped to -1..1;
-     * {@code confidence} 0..1 from self-esteem; {@code wariness} 0..1; {@code mayAttack}: insistent, strong enough and fit to fight.
+     * {@code pet}: owned (only a clever pet may stay calm; a wild body is always affected); {@code confidence} 0..1 from self-esteem; {@code wariness} 0..1; {@code mayAttack}: insistent, strong enough and fit to fight.
      */
     public record Inputs(boolean danger, int importance, boolean weak, double wariness, double confidence, double size,
-                         int intelligence, int boldness, boolean baby, boolean mayAttack) {}
+                         int intelligence, int boldness, boolean baby, boolean pet, boolean mayAttack) {}
 
     private PuffAnswer() {}
 
@@ -56,7 +56,7 @@ public final class PuffAnswer {
         if (i.danger) return Answer.DANGER_FIRST;
         if (i.weak || i.wariness >= .62 || i.confidence + .55 * i.size < -.20) return Answer.FLEE;
         if (i.baby) return Answer.CRY;
-        if (calm(i.intelligence, i.wariness) >= CALM_AT) return Answer.CALM;
+        if (i.pet && calm(i.intelligence, i.wariness) >= CALM_AT) return Answer.CALM;
         if (i.importance >= 70) return Answer.BUSY;
         if (i.mayAttack) return Answer.ATTACK;
         return defiance(i.boldness, i.confidence, i.size, i.wariness) >= DEFIANT_AT ? Answer.PUFF_BACK : Answer.FLINCH;

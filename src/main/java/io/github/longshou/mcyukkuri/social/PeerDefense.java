@@ -67,7 +67,7 @@ public final class PeerDefense extends Goal {
         double combat = combatScore(source, bond.fear());
         var answer = PuffAnswer.decide(new PuffAnswer.Inputs(
                 entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || importance >= 100, importance,
-                entity.body().healthRatio() <= FLEE_HEALTH, wariness, confidence, size, p.intelligence(), p.boldness(), entity.newbornStage(),
+                entity.body().healthRatio() <= FLEE_HEALTH, wariness, confidence, size, p.intelligence(), p.boldness(), entity.newbornStage(), entity.pet().owner() != null,
                 insistence >= .52 && combat >= 50 && refusal() == null));
         String result = answer.id();
         GameplayLog.event(entity, "social", "puff response={} source={} sizeRatio={} intelligence={} calm={} friendliness={} boldness={} importance={} esteem={} wariness={} closeness={} insistence={} combat={}",

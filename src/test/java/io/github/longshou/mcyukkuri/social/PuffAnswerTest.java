@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 class PuffAnswerTest {
     private static Inputs puffed(int intelligence, int boldness, double confidence, double wariness) {
-        return new Inputs(false, 10, false, wariness, confidence, 0, intelligence, boldness, false, false);
+        return new Inputs(false, 10, false, wariness, confidence, 0, intelligence, boldness, false, true, false);
     }
 
     @Test void calmIsAnIntervalOnIntelligenceAndWorry() {
@@ -24,6 +24,12 @@ class PuffAnswerTest {
         assertNotEquals(CALM, PuffAnswer.decide(puffed(55, 50, .5, 0)), "an ordinary mind is not calm");
         assertNotEquals(CALM, PuffAnswer.decide(puffed(95, 50, .5, .55)), "a worried clever body is not calm");
         assertNotEquals(CALM, PuffAnswer.decide(puffed(70, 50, .5, 0)));
+    }
+
+    @Test void aWildBodyIsNeverCalmHoweverClever() {
+        var wild = new Inputs(false, 10, false, 0, .5, 0, 95, 50, false, false, false);
+        assertNotEquals(CALM, PuffAnswer.decide(wild));
+        assertTrue(PuffAnswer.decide(wild) == PUFF_BACK || PuffAnswer.decide(wild) == FLINCH);
     }
 
     @Test void everyOrdinaryBodyShowsSomething() {
@@ -41,11 +47,11 @@ class PuffAnswerTest {
     }
 
     @Test void youngCriesHurtRunsAndEmergencyComesFirst() {
-        assertEquals(CRY, PuffAnswer.decide(new Inputs(false, 10, false, 0, .5, 0, 40, 50, true, false)));
-        assertEquals(FLEE, PuffAnswer.decide(new Inputs(false, 10, true, 0, .5, 0, 95, 50, false, false)), "hurt is never calm");
-        assertEquals(DANGER_FIRST, PuffAnswer.decide(new Inputs(true, 100, false, 0, .5, 0, 95, 50, false, true)));
-        assertEquals(BUSY, PuffAnswer.decide(new Inputs(false, 75, false, 0, .5, 0, 40, 50, false, true)));
-        assertEquals(ATTACK, PuffAnswer.decide(new Inputs(false, 10, false, 0, .5, 0, 40, 50, false, true)));
+        assertEquals(CRY, PuffAnswer.decide(new Inputs(false, 10, false, 0, .5, 0, 40, 50, true, true, false)));
+        assertEquals(FLEE, PuffAnswer.decide(new Inputs(false, 10, true, 0, .5, 0, 95, 50, false, true, false)), "hurt is never calm");
+        assertEquals(DANGER_FIRST, PuffAnswer.decide(new Inputs(true, 100, false, 0, .5, 0, 95, 50, false, true, true)));
+        assertEquals(BUSY, PuffAnswer.decide(new Inputs(false, 75, false, 0, .5, 0, 40, 50, false, true, true)));
+        assertEquals(ATTACK, PuffAnswer.decide(new Inputs(false, 10, false, 0, .5, 0, 40, 50, false, true, true)));
     }
 
     @Test void friendlinessAndClosenessAreNotAmongTheInputs() {

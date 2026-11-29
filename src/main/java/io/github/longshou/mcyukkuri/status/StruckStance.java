@@ -41,8 +41,8 @@ public enum StruckStance {
         // Cornered, a bold body does not freeze: it fights (below), so only the timid and the composed stand still.
         double freeze = i.wasFrozen ? 0 : i.exitOpen ? (i.baby ? 1.18 : .95) * paralysis * (1 - .30 * intel) * (1 + .60 * dread)
                 : (.28 + .44 * (1 - b) + .28 * sc + .18 * un) * (1 - .55 * weak) * (1 - .45 * b) * (1 + .60 * dread);
-        // An actual first human blow gives even a bold adult 19 fear. Repeated blows erode its nerve, the less the bolder it is.
-        double cowed = Math.clamp((i.fearAfter - 19.) / 16, 0, 1) * (1 - .75 * b);
+        // An actual first human blow gives even a bold adult 19 fear. Repeated blows erode its nerve over fear 19-60, the less the bolder it is (a bold body stops fighting at about fear 55).
+        double cowed = Math.clamp((i.fearAfter - 19.) / 41, 0, 1) * (1 - .60 * b);
         double drive = Math.clamp((t.boldness() + 25 * dep - 45.) / 27, 0, 1);
         double fight = i.canFight && !i.baby && i.healthRatio > .45
                 ? Math.max(0, .54 * b + .26 * gesu + .30 * dep + .14 * (1 - un) - .22 * tame * (1 - dep))

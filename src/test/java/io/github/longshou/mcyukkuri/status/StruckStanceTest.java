@@ -48,8 +48,11 @@ class StruckStanceTest {
 
     /** A bold body stuck behind a lead it has learned of fights through the repeated blows; a timid one stands still, and the fear cap keeps both. */
     @Test void boldHeldBodyKeepsFightingAndTimidOneStandsStill() {
-        for (int fear : new int[]{19, 38, 57, 76})
+        for (int fear : new int[]{19, 38})
             assertEquals(PUFF_FIGHT, decide(hit(85,70,40,50,20,fear,.9,false,false,false,false)), "bold at fear " + fear);
+        // The nerve a bold body keeps is not endless: once the fear is high the composed one endures, the unsteady one still fights.
+        assertEquals(ENDURE, decide(hit(85,70,40,50,20,76,.9,false,false,false,false)));
+        assertEquals(PUFF_FIGHT, decide(hit(85,30,40,50,20,76,.9,false,false,false,false)));
         for (int fear : new int[]{19, 38, 57, 76})
             assertNotEquals(PUFF_FIGHT, decide(hit(15,70,40,50,20,fear,.9,false,false,false,false)), "timid at fear " + fear);
         assertEquals(FREEZE, decide(hit(15,70,40,50,20,38,.9,false,false,false,false)));
@@ -59,7 +62,7 @@ class StruckStanceTest {
     @Test void openWayOutOnlyRunsWhenFrightened() {
         assertEquals(PUFF_FIGHT, decide(hit(85,70,40,50,20,19,.9,false,true,false,false)));
         assertEquals(FLEE, decide(hit(85,70,40,50,20,76,.9,false,true,false,false)));
-        assertEquals(PUFF_FIGHT, decide(hit(85,70,40,50,20,76,.9,false,false,false,false)));
+        assertEquals(ENDURE, decide(hit(85,70,40,50,20,76,.9,false,false,false,false)));
     }
 
     /** The owner a pet dreads is not run from like a stranger: it pleads or freezes, and only a bold, loose, unafraid pet protests. */
