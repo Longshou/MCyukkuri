@@ -176,6 +176,8 @@ final class FamilyTether {
         if (e.isPassenger()) { endWait("aboard"); return; }
         // a young in the water is not waiting: it is in trouble and cries as it always did
         if (e.isInWaterOrBubble()) return;
+        // one that is no longer where it waits (carried or driven off its spot) is just a lost young again
+        if (wait != null && e.distanceToSqr(Vec3.atBottomCenterOf(wait.spot)) > square(2 * band(e).far())) { endWait("left_spot"); return; }
         long now = o.level().getGameTime();
         var parent = seenCaregiver();
         if (parent != null && leaving(parent)) {
