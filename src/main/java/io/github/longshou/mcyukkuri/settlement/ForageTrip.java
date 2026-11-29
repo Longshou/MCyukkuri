@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
 import javax.annotation.Nullable;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.family.FamilyProvision;
 import java.util.EnumSet;
@@ -66,7 +67,7 @@ public final class ForageTrip extends Goal {
     private BlockPos home, dest;
     private int radius;
     private long startedAt, deadline, lastTrip = Long.MIN_VALUE / 2;
-    private int scanAfter, ticks, failures, barren, watchdog, far;
+    private int scanAfter, ticks, failures, barren, watchdog, far, doorWait;
     private double pace;
     private double watchBest = Double.MAX_VALUE;
     private String reason = "";
@@ -140,7 +141,7 @@ public final class ForageTrip extends Goal {
     public void recall(String why) {
         if (outing() && phase != Phase.BACK) {
             GameplayLog.event(entity,"forage","phase={} -> BACK reason={} gathered={} carried={} home={}",phase,why,gathered,load().getCount(),home);
-            phase = Phase.BACK; reason = why; ticks = 0; failures = 0; plants.stop();
+            phase = Phase.BACK; reason = why; ticks = 0; failures = doorWait = 0; plants.stop();
             if (hunting && role == Role.CHIEF) CommonHunt.chiefRecall(entity, why);
         }
     }
@@ -347,7 +348,7 @@ public final class ForageTrip extends Goal {
         }
         scanAfter = entity.tickCount + 80 + entity.getRandom().nextInt(60);
         var home = shelter();
-        if (home == null || !familyConditions()) return false;
+        if (home == null || !familyConditions() || doorHeld(home)) return false;
         var household = household(home);
         if (household.provider() != entity || waitsForMate(household)) return false;
         int shortage = shortage(home);
@@ -373,12 +374,28 @@ public final class ForageTrip extends Goal {
         begin(Role.FAMILY, target, r, departure);
         return true;
     }
+    /**
+     * The walk to {@code goal} (home) is refused because it was given up for a body standing in the way (asleep, busy): wait as long as the own
+     * patience lasts, then set the load down outside rather than carry it round in circles. The walk stays refused until that body moves,
+     * leaves or dies, so nothing is retried before. True while held (the route failure is not counted).
+     */
+    private boolean heldAtDoor(BlockPos goal) {
+        if (!(entity.getNavigation() instanceof YukkuriGroundNavigation ground) || !ground.refuses(Vec3.atBottomCenterOf(goal))) return false;
+        if (++doorWait >= 3 * entity.life().personality().waitingTicks()) giveUp("door_held");
+        return true;
+    }
+    /** The way to the own door or pile was given up for a body that has not moved since: a new trip would only end at the same door. */
+    private boolean doorHeld(ShelterBlockEntity home) {
+        if (!(entity.getNavigation() instanceof YukkuriGroundNavigation ground)) return false;
+        var pile = home.pile();
+        return ground.refuses(Vec3.atBottomCenterOf(outside(home))) || pile != null && ground.refuses(Vec3.atBottomCenterOf(pile.standCell()));
+    }
     private void begin(Role who, BlockPos target, int r, String why) {
         var home = shelter();
         this.role = who; this.dest = target; this.radius = r; this.home = home == null ? entity.blockPosition() : home.getBlockPos();
         this.phase = Phase.OUT; this.reason = why; this.startedAt = level().getGameTime();
         this.deadline = startedAt + MAX_TRIP_TICKS;
-        this.ticks = failures = barren = watchdog = far = 0; this.watchBest = Double.MAX_VALUE; trips++;
+        this.ticks = failures = barren = watchdog = far = doorWait = 0; this.watchBest = Double.MAX_VALUE; trips++;
         this.levy = -1; this.gathered = 0; this.storeAim = null;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} home={} destination={} radius={} deadline={}",role,phase,reason,this.home,dest,radius,deadline);
     }
@@ -399,7 +416,7 @@ public final class ForageTrip extends Goal {
         this.phase = hunt.phase == Commons.HuntPhase.MUSTER ? Phase.MUSTER : Phase.OUT;
         this.startedAt = level().getGameTime();
         this.deadline = Math.max(hunt.deadline, startedAt + CommonHunt.HUNT_TICKS);
-        this.ticks = failures = barren = watchdog = far = 0; this.watchBest = Double.MAX_VALUE; trips++;
+        this.ticks = failures = barren = watchdog = far = doorWait = 0; this.watchBest = Double.MAX_VALUE; trips++;
         this.levy = -1; this.gathered = 0; this.storeAim = null;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} muster={} destination={} deadline={}",role,phase,reason,this.home,dest,deadline);
     }
@@ -517,7 +534,7 @@ public final class ForageTrip extends Goal {
             case BACK -> { if (hunting) backToStore(); else back(home); }
             default -> { }
         }
-        watchdog();
+        if (phase != Phase.NONE) watchdog(); // a leg that just ended the trip (door_held, no_route_home) is not judged again
     }
     private double horizontal(BlockPos pos) { return Math.sqrt(Math.max(0, entity.distanceToSqr(Vec3.atBottomCenterOf(pos)) - Math.pow(entity.getY() - pos.getY(), 2))); }
     /** Gives up on a leg that makes no progress for ten seconds three times in a row. */
@@ -544,7 +561,7 @@ public final class ForageTrip extends Goal {
         if (!entity.getNavigation().isDone() && ticks % 40 != 1) return;
         double dx = goal.getX() + .5 - entity.getX(), dz = goal.getZ() + .5 - entity.getZ(), d = Math.hypot(dx, dz);
         if (d <= 10) {
-            if (entity.life().navigate(goal, pace, false)) { failures = 0; return; }
+            if (entity.life().navigate(goal, pace, false)) { failures = doorWait = 0; return; }
         } else {
             double base = Math.atan2(dz, dx);
             for (int turn : new int[] {0, 35, -35, 70, -70, 110, -110}) {
@@ -554,9 +571,10 @@ public final class ForageTrip extends Goal {
                 if (!level().hasChunkAt(probe)) continue;
                 var way = new BlockPos(x, level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
                 if (Math.abs(way.getY() - entity.getBlockY()) > 6 || !entity.life().dryStand(way)) continue;
-                if (entity.life().navigate(way, pace, false)) { failures = 0; return; }
+                if (entity.life().navigate(way, pace, false)) { failures = doorWait = 0; return; }
             }
         }
+        if (phase == Phase.BACK && storeAim == null && heldAtDoor(goal)) return;
         if (++failures >= 4) { failures = 0; if (phase == Phase.OUT) recall("no_route"); else if (storeAim != null) skipLevy("levy_no_route"); else giveUp("no_route_home"); }
     }
     private void gather(ShelterBlockEntity home) {
@@ -602,7 +620,12 @@ public final class ForageTrip extends Goal {
         // Back from the meadow: to the mouth first (the store is inside the hill), then in to the pile.
         if (!home.contains(entity.blockPosition()) && horizontal(outside(home)) > 2.5) { travel(outside(home)); return; }
         if (horizontal(pile.standCell()) > 6) { travel(pile.standCell()); return; }
-        if (!contact.near(pile)) { contact.reset(); entity.life().navigate(pile.standCell(), pace, false); return; }
+        if (!contact.near(pile)) {
+            contact.reset();
+            if (entity.life().navigate(pile.standCell(), pace, false)) { doorWait = 0; return; }
+            heldAtDoor(pile.standCell());
+            return;
+        }
         if (!contact.tick(pile)) return;
         int before = load().getCount();
         carry(home.returnFood(load()));

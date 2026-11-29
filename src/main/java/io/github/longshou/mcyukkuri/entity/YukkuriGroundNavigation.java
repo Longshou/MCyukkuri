@@ -674,6 +674,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
      * The walk given up, while the body that held it up is alive and on the spot where it stood (a goal within 2 blocks is the same
      * walk). A walk to another place goes without lifting the refusal, so coming back to the refused target is still refused.
      */
+    public boolean refuses(Vec3 walk) { return declines(walk); }
     private boolean declines(Vec3 walk) {
         var d = declined;
         if (d == null) return false;
