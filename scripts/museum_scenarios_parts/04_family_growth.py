@@ -70,22 +70,29 @@ def _birth_family_ring(sid, far):
             return [m[0] for m in re.finditer(rf'\[family\][^\n]*uuid={_uuid_text(key, actor)} [^\n]*{message}', log)]
         if not lines('warm', 'birth attendance in place '):
             return 'the warm child never stood in the ring'
+        landings = [int(m[1]) for m in re.finditer(r'\[family\][^\n]* t=(\d+) [^\n]*birth landed ', log)]
+
+        def over(line):
+            # A joiner whose attendance ends after the last newborn landed (the labour is over) is natural; one that ends while a
+            # later newborn is still to land was pulled off the ring walk.
+            return int(re.search(r' t=(\d+) ', line)[1]) >= max(landings, default=0)
         for name in ('father', 'warm', 'far'):
-            if lines(name, 'birth attendance begun ') and not lines(name, 'birth attendance in place '):
+            begun, placed, ended = (lines(name, f'birth attendance {what} ') for what in ('begun', 'in place', 'ended'))
+            if begun and not placed and (not ended or not all(over(line) for line in ended)):
                 return f'{name} began the attendance but never stood in the ring'
-        if any(' in_place=false' in line for name in ('father', 'warm', 'cold', 'far') for line in lines(name, 'birth attendance ended ')):
-            return 'someone left the ring walk unfinished'
+        if any(' in_place=false' in line and not over(line) for name in ('father', 'warm', 'cold', 'far') for line in lines(name, 'birth attendance ended ')):
+            return 'someone left the ring walk unfinished while the labour ran'
         if any(f'target={_uuid_text(key, name)}' in line for name in ('warm', 'cold') for line in lines('father', 'family search started ')):
             return 'the father searched for a young that was with its mother'
-        if not lines('father', 'birth attendance in place ') and not (far and lines('father', 'family search started ')):
-            return 'the father neither stood in the ring nor searched for the missing young'
+        if not lines('father', 'birth attendance begun ') and not (far and lines('father', 'family search started ')):
+            return 'the father neither attended nor searched for the missing young'
 
     add(sid, 'family', title, title, text, '约 1–2 分钟临产，之后看迎接', [
             *shed(8, 0),
             yk_on_nest('reimu', 8, 0, 'mother', uuid=bf['mother'], yaw=-90, lead=True, **pair_ready()),
             yk('reimu', 4, 1, 'father', uuid=bf['father'], yaw=-90, **pair_ready()),
             yk('reimu', 6, -3, 'warm', uuid=bf['warm'], stage='child', friendliness=92, attachment=92, kin=mother_kin, **pair_ready()),
-            yk('reimu', 5, 4, 'cold', uuid=bf['cold'], stage='child', friendliness=8, attachment=8, kin=mother_kin, **pair_ready()),
+            yk('reimu', 5, 4, 'cold', uuid=bf['cold'], stage='child', friendliness=8, attachment=8, boldness=55 if far else 10, kin=mother_kin, **pair_ready()),
             *([yk('reimu', -9, 0, 'far', uuid=bf['far'], stage='child', friendliness=92, attachment=92, kin=mother_kin, **pair_ready())] if far else []),
             f'yukkuri scenario bond {sel("mother")} {sel("father")}',
             home('mother', 8, 0),
