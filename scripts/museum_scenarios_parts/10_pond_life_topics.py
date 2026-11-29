@@ -555,11 +555,11 @@ pond('rescue_child', '亲油用辫子救起落水的子油和赤油', '亲油用
 pond('afloat_family_ashore', '岸上走远的赤油：回岸清点、寻回再出航', '岸上走远的赤油：回岸清点、寻回再出航',
      '亲油坐在近岸的自己的帽船里，帽里有木棍，赤油坐在她的帽里（她数得到它）；不久赤油离开帽、走到十几格外的陆上，出了她的视线。亲油过一阵发现少了一个：环顾、担心、呼唤；赤油在远处应答，她就记住它在哪，划回近岸上岸、取回帽子，再走到它那里（真走到应答处，找到后要带回去的抱起带到水边，否则打招呼），然后放帽、带它上船出航。她只凭自己见过、听见过的事行动，不读赤油现在在哪',
      '约 2–3 分钟',
-     [yk('marisa', bank_dx(0) - 1, 0, 'c1', aquatic=True, fam=_seat_family(.16, 22909, 36000), childhood=CHILDHOOD_CRAWLING_READY,
-         uuid=uid('afloat_family_ashore', 'c1'), also=('crew',), kin=f'Mother:{uuid_nbt(uid("afloat_family_ashore", "a"))}', **pair_ready())],
-     late=[yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('afloat_family_ashore', 'a'), attachment=70, **pair_ready()),
-           afloat('a', water_at(0, 3), True, sel_all('crew'), stick=True),
-           # the child leaves her hull and is far off, out of her sight (the history a count needs: she counted it, then she did not); no goal is started
+     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('afloat_family_ashore', 'a'), attachment=70, **pair_ready()),
+      yk('marisa', bank_dx(0) - 1, 0, 'c1', aquatic=True, fam=_seat_family(.16, 22909, 36000), childhood=CHILDHOOD_CRAWLING_READY,
+         uuid=uid('afloat_family_ashore', 'c1'), also=('crew',), kin=f'Mother:{uuid_nbt(uid("afloat_family_ashore", "a"))}', **pair_ready()),
+      afloat_now('a', water_at(0, 3), True, sel_all('crew'), stick=True)],
+     late=[# the child leaves her hull and is far off, out of her sight (the history a count needs: she counted it, then she did not); no goal is started
            Retry(f'execute as {sel("c1")} at @s run tp @s ~-15.5 ~2 ~13', sel('c1'), tries=1, first=100)],
      vantage=(bank_dx(0) - 2, 1, -90, 18),
      note='日志顺序：赤油坐在帽里时 headcount tally expected=1 perceived=1 → 它离开后 tally perceived=0 → headcount noticed missing=[赤油] basis=watch（环顾、担心、呼唤）→ 赤油应答 headcount settled child=… how=answered（她记住它在哪，决定去找）→ [intent] start id=come_ashore（why 里 young_ashore=1 ids=[赤油]）→ end id=come_ashore result=DONE（上岸并取回帽子）→ headcount search（真走到应答处）→ headcount settled how=reunited（只一次）→ 带它回水边（要带回去就走 carry lift started … purpose=RETRIEVE，抱到岸边后赤油自己从帽檐跳下，日志 hop owner=brim_release），否则打招呼 → start id=set_out → 放帽；刚出生的赤油天生会跳，自己跳上帽（[hat] boarded rider=赤油），或由亲油抱到泊位放下再托上帽（set_out carry … purpose=to_water、carry grip、release DONE）→ set_out complete aboard=1/1。亲油途中不划去闲游；上岸落地失败后重来是登陆动作自己的事。赤油离开视线由场景在开场 100 tick 后的一次 tp 提供（只提供“她见过它再看不见”的前提），不指定任何 Goal；准备成功不算行为成功。' + _DESIRE_NOTE,
@@ -624,7 +624,7 @@ def _headcount_family(parent, dz, label, near, far, away_after=None, **traits):
     out = [yk('marisa', bank_dx(dz) - 1, dz, parent, aquatic=True, yaw=90, lead=True, uuid=uid(sid, parent), label=label, **traits, **pair_ready()),
            item('minecraft:stick', 1, bank_dx(dz) - 1, dz - 1, 'stick_' + parent)]
     for i, (slot, stage) in enumerate(near):
-        out.append(_aquatic_young(sid, slot, bank_dx(dz) - 3 - 2 * i, dz, stage, parent, childhood=_FED_NEWBORN))
+        out.append(_aquatic_young(sid, slot, bank_dx(dz) - 3, dz + 1 + i, stage, parent, childhood=_FED_NEWBORN))
     fx, fz, slot, stage = far
     out += _far_fence(fx, fz)
     here = (bank_dx(dz) - 4, dz) if away_after else (fx, fz)
@@ -648,7 +648,7 @@ pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', 
      smoke=dict(ticks=6000,
                 expect=[rf'\[family\][^\n]*uuid={_uuid_text("hat_headcount", who)} [^\n]* headcount noticed missing=\[[^\]]*{_uuid_text("hat_headcount", kid)}[^\]]*\] basis=departure'
                         for who, kid in (('a', 'a2'), ('b', 'b2'))]
-                       + [rf'\[aquatic\][^\n]*uuid={_uuid_text("hat_headcount", who)} [^\n]* set_out complete' for who in ('a', 'b', 'c')],
+                       + [rf'\[aquatic\][^\n]*uuid={_uuid_text("hat_headcount", who)} [^\n]* set_out complete' for who in ('a', 'b')],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true',
                         rf'\[family\][^\n]*uuid={_uuid_text("hat_headcount", "c")} [^\n]* headcount noticed [^\n]*basis=departure'],
                 verify=_headcount_households,

@@ -140,7 +140,8 @@ public final class Headcount {
 
     private void perceive(YukkuriEntity e, YukkuriEntity child, boolean contact, long now) {
         var kid = kid(child.getUUID());
-        boolean near = contact || child.family().withinFollowDistance(e);
+        // at her side: on her, or within the distance this child ordinarily keeps to its parent (not what her gathering asks of it now)
+        boolean near = contact || child.distanceTo(e) <= child.family().followRadius();
         long region = HeadcountMath.region(child.getBlockX(), child.getBlockZ());
         // her own hull is no place to be reunited from: ashore, or the child is on her
         boolean together = near && (contact || !e.isPassenger());

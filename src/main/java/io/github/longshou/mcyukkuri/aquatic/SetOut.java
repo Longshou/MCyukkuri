@@ -63,6 +63,8 @@ final class SetOut implements Intent, FamilyRendezvous {
     private static final int GATHER_RINGS = 3;
     /** The longest stretch (blocks) she walks toward a far shore before she waits for her young. */
     private static final double STRIDE = 6;
+    /** The most missing children one setting out deals with (a count deals with one; the next count looks for another). */
+    private static final int MAX_COUNTS = 3;
 
     private final YukkuriEntity owner;
     private final long started;
@@ -85,8 +87,10 @@ final class SetOut implements Intent, FamilyRendezvous {
     private final Consumer<Map<UUID, String>> left;
     /** The pressure of her day against waiting for a child (the caller's own reading). */
     private final DoubleSupplier pressure;
-    /** The two counts of this setting out (on the bank before the hat goes down, aboard once it lies steady) were made. */
-    private boolean countedAshore, countedAboard;
+    /** The gather call is over; the two counts of this setting out (on the bank before the hat goes down, aboard once it lies steady) are
+     *  done; how many missing children she dealt with (each count deals with one, the next count looks for another). */
+    private boolean gatherDone, countedAshore, countedAboard;
+    private int counts;
 
     SetOut(YukkuriEntity owner, Consumer<Map<UUID, String>> left, DoubleSupplier pressure) {
         this.owner = owner;
@@ -141,13 +145,16 @@ final class SetOut implements Intent, FamilyRendezvous {
 
     /** One count of her family: the missing child, if she can tell, is dealt with by her count intent before she goes on. */
     private List<Supplier<Step>> checkpoint() {
+        if (counts >= MAX_COUNTS) return null;
         var headcount = owner.family().headcount();
         headcount.refresh();
         // a child she knows why it is not coming (hull full, asleep, in the water) is not a missing one
         var known = owner.level().getEntitiesOfClass(YukkuriEntity.class, owner.getBoundingBox().inflate(AquaticLife.FAMILY_RANGE),
                 y -> y.isAlive() && owner.family().caresFor(y) && staying(y) != null).stream().map(YukkuriEntity::getUUID).toList();
         var due = headcount.atDeparture(known::contains);
-        return due == null ? null : List.of(() -> new Step.Sub(new Count(owner, due.child(), due.basis(), pressure)));
+        if (due == null) return null;
+        counts++;
+        return List.of(() -> new Step.Sub(new Count(owner, due.child(), due.basis(), pressure)));
     }
 
     @Override public List<Method> methods() { return List.of(Plan.of("launch", this::derive)); }
@@ -203,7 +210,7 @@ final class SetOut implements Intent, FamilyRendezvous {
                     return carriable != null ? lift(carriable, heading) : toShore(heading);
                 }
             }
-            if (edge != null && gatherUntil == 0 && !fetch.isEmpty() && !countedAshore) {
+            if (edge != null && gatherUntil == 0 && !fetch.isEmpty() && !gatherDone) {
                 GameplayLog.event(owner, "aquatic", "set_out gather start children={}", fetch.stream()
                         .map(y -> y.getUUID() + "@" + GameplayLog.at(y.position())).toList());
                 var stand = Waters.boardingStand(edge, owner);
@@ -226,14 +233,15 @@ final class SetOut implements Intent, FamilyRendezvous {
                     }
                 }
                 gatherUntil = 0;
+                gatherDone = true;
                 if (ready) GameplayLog.event(owner, "aquatic", "set_out gathered children={}", fetch.stream()
                         .map(y -> y.getUUID() + "@" + GameplayLog.at(y.position())).toList());
             }
             // The count: with the gather over, before the hat goes down. The child she cannot account for is dealt with here, once.
             if (edge != null && !countedAshore) {
-                countedAshore = true;
                 var count = checkpoint();
                 if (count != null) return count;
+                countedAshore = true;
             }
             return place(owner);
         }
@@ -243,9 +251,9 @@ final class SetOut implements Intent, FamilyRendezvous {
         if (!hat.settled(owner)) return Ferry.hopAboard(owner, hat, beckoning);
         // The count aboard, once the hull lies steady: the child she did not see go is noticed here too.
         if (!countedAboard) {
-            countedAboard = true;
             var count = checkpoint();
             if (count != null) return count;
+            countedAboard = true;
         }
         // a second call means the first went unanswered: those not aboard by now stay
         if (calls++ > 0) for (var y : AquaticLife.young(owner))
