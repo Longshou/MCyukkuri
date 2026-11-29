@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | PD-31 亲油只凭感知清点孩子：少了才演、等／找／放弃，留下与重逢 | `.worktrees/wp-headcount-core` | family/KinAbsence, aquatic/SetOut, aquatic/AquaticGoal, family/ParentCarry.purposeFor, perception/Cue |
 | 摇臀舞动作（全种族）与表情 | `.worktrees/wp-rump-dance-art` | standards/yukkuri-library/motions/ (rump_dance clip, lore recipe/author), presentation moments rows, exported clips |
-| 宠物互动 P1：轮盘菜单、空手右键、动作精简合并、不因冷却隐藏 | `.worktrees/wp-pet-wheel-ui` | interaction/CareAction, CareMenu, InteractionDispatch, OperationLife, client/CareScreen, client/CareWheelScreen(new), network wheel payloads(new), social/YukkuriSocial.clickedTalk, YukkuriPersonality, keybinds, lang |
 | 灵梦鬓发、帕秋莉颊发垂坠重做：末梢先动、弧形 | `.worktrees/wp-hair-lock-drape` | standards/yukkuri-library/motions/variants/lore/braid_keys.py, lore/author.py, lore/recipe.json (reimu/patchouli), BRAID.md, exported motion outputs |
 
 ## 玩法待办
