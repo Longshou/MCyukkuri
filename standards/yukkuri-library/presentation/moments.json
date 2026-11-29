@@ -1844,26 +1844,30 @@
         {
           "clip": "puff_teary",
           "intensity": 1,
-          "tempo": 1,
+          "tempo": 0.8,
           "faces": [
             [
               0,
-              "impact_teary"
+              "squeezed_frown"
             ],
             [
               0.5,
-              "puff_teary"
-            ],
-            [
-              1.65,
               "impact_teary"
             ],
             [
-              2.15,
+              1.0,
+              "puff_teary"
+            ],
+            [
+              1.9,
+              "impact_teary"
+            ],
+            [
+              2.4,
               "side_teary"
             ],
             [
-              2.65,
+              2.9,
               "teary"
             ]
           ],
@@ -2233,7 +2237,7 @@
         {
           "clip": "boat_answer_call",
           "intensity": 1,
-          "tempo": 0.65,
+          "tempo": 0.5,
           "faces": [
             [
               0,
@@ -2245,6 +2249,10 @@
             ],
             [
               1.0,
+              "cry"
+            ],
+            [
+              1.5,
               "teary"
             ]
           ]
@@ -2648,14 +2656,14 @@
         {
           "clip": "hat_jostle",
           "intensity": 1,
-          "tempo": 1,
+          "tempo": 0.7,
           "faces": [
             [
               0,
               "teary"
             ],
             [
-              0.5,
+              0.7,
               "surprise"
             ]
           ]
@@ -2663,15 +2671,15 @@
         {
           "clip": "hat_jostle",
           "intensity": 1,
-          "tempo": 1,
+          "tempo": 0.7,
           "faces": [
             [
               0,
               "open_cry"
             ],
             [
-              0.5,
-              "teary"
+              0.7,
+              "cry"
             ]
           ]
         }
@@ -3202,7 +3210,7 @@
             ],
             [
               0.5,
-              "confused_small"
+              "sleepy"
             ],
             [
               1.0,
@@ -3230,7 +3238,7 @@
             ],
             [
               0.5,
-              "confused_small"
+              "waking"
             ],
             [
               1.0,
@@ -3374,14 +3382,14 @@
         {
           "clip": "hat_jostle",
           "intensity": 1,
-          "tempo": 1,
+          "tempo": 0.7,
           "faces": [
             [
               0,
               "teary"
             ],
             [
-              0.5,
+              0.7,
               "surprise"
             ]
           ]
@@ -3389,15 +3397,15 @@
         {
           "clip": "hat_jostle",
           "intensity": 1,
-          "tempo": 1,
+          "tempo": 0.7,
           "faces": [
             [
               0,
               "open_cry"
             ],
             [
-              0.5,
-              "teary"
+              0.7,
+              "cry"
             ]
           ]
         }
@@ -3409,14 +3417,14 @@
         {
           "clip": "hat_jostle",
           "intensity": 1,
-          "tempo": 1,
+          "tempo": 0.7,
           "faces": [
             [
               0,
               "teary"
             ],
             [
-              0.5,
+              0.7,
               "surprise"
             ]
           ]
@@ -3424,15 +3432,15 @@
         {
           "clip": "hat_jostle",
           "intensity": 1,
-          "tempo": 1,
+          "tempo": 0.7,
           "faces": [
             [
               0,
               "open_cry"
             ],
             [
-              0.5,
-              "teary"
+              0.7,
+              "cry"
             ]
           ]
         }
@@ -3444,14 +3452,14 @@
         {
           "clip": "hat_jostle",
           "intensity": 1,
-          "tempo": 1,
+          "tempo": 0.7,
           "faces": [
             [
               0,
               "teary"
             ],
             [
-              0.5,
+              0.7,
               "surprise"
             ]
           ]
@@ -3459,15 +3467,15 @@
         {
           "clip": "hat_jostle",
           "intensity": 1,
-          "tempo": 1,
+          "tempo": 0.7,
           "faces": [
             [
               0,
               "open_cry"
             ],
             [
-              0.5,
-              "teary"
+              0.7,
+              "cry"
             ]
           ]
         }
@@ -4312,10 +4320,14 @@
           "faces": [
             [
               0,
-              "hmph"
+              "envy"
             ],
             [
               0.5,
+              "hmph"
+            ],
+            [
+              1.0,
               "puff_open"
             ],
             [
