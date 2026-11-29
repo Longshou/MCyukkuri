@@ -18,6 +18,7 @@ Findings (thresholds are at the top of the file):
 
 The runtime faces that no authored timeline lists are checked by the same rule (--check includes them, with no baseline):
   calming       each consecutive pair of FaceMood.calming (a hold calms through these)
+  gate          each adjacent rung of the FaceGate ladder (a face held down after a low climbs these), and each mood's lowest rung to the first
   course        each pair that can follow each other in CourseFaces (peak -> easing -> fading -> tail, every look the character can pick)
 """
 import argparse
@@ -281,7 +282,7 @@ def findings(t):
 
 
 def runtime_pairs():
-    """[(source, face, next face)] from the two Java tables, read as text: FaceMood.calming and CourseFaces.ROWS."""
+    """[(source, face, next face)] from the Java tables, read as text: FaceMood.calming, FaceGate.UPPER and FLOOR, CourseFaces.ROWS."""
     import re
     src = ROOT/'src/main/java/io/github/longshou/mcyukkuri'
     pairs = []
@@ -296,6 +297,11 @@ def runtime_pairs():
             steps = re.findall(r'"([a-z_]+)"', chain)
             pairs.extend(('calming', face, steps[0]) for face in faces)
             pairs.extend(('calming', a, b) for a, b in zip(steps, steps[1:]))
+    gate = (src/'entity/presentation/FaceGate.java').read_text(encoding='utf-8')
+    upper = re.findall(r'"([a-z_]+)"', re.search(r'UPPER = List\.of\(([^)]*)\)', gate).group(1))
+    floors = re.findall(r'FaceMood\.\w+, "([a-z_]+)"', re.search(r'FLOOR = Map\.of\(([^;]*)\);', gate).group(1))
+    pairs.extend(('gate', a, b) for a, b in zip(upper, upper[1:]))
+    pairs.extend(('gate', floor, upper[0]) for floor in floors)
     course = (src/'mind/CourseFaces.java').read_text(encoding='utf-8')
     tail = re.search(r'TAIL = "([a-z_]+)"', course).group(1)
     rows = {}

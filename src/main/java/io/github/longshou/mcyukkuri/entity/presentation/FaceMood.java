@@ -29,6 +29,27 @@ public enum FaceMood {
     public static FaceMood of(String face) { return OF.getOrDefault(face, NEUTRAL); }
 
     /**
+     * The rung of a face on the one scale of how good it looks to feel, -1 (a wail) to 1 (beaming); a face not listed is plain (0).
+     * {@link FaceGate} reads it to keep a face from rising far above the low a body has just been through.
+     */
+    private static final Map<String, Float> VALENCE = Map.ofEntries(
+            Map.entry("cry", -1f), Map.entry("open_cry", -1f), Map.entry("pin_cry", -1f), Map.entry("blank_cry", -1f),
+            Map.entry("tongue_cry", -.9f), Map.entry("pressed_cry", -.9f),
+            Map.entry("squeezed_cry_tears", -.8f), Map.entry("squeezed_frown", -.8f), Map.entry("impact_teary", -.8f),
+            Map.entry("puff_teary", -.8f), Map.entry("horrified", -.8f),
+            Map.entry("teary", -.6f), Map.entry("pressed_teary", -.6f), Map.entry("teary_frown", -.6f), Map.entry("teary_pant", -.6f),
+            Map.entry("teary_tongue", -.6f), Map.entry("afraid", -.6f), Map.entry("fierce", -.6f),
+            Map.entry("blank_frown", -.5f), Map.entry("angry", -.5f), Map.entry("angry_stare", -.5f),
+            Map.entry("cheek_puff", -.4f), Map.entry("puff", -.4f), Map.entry("puff_open", -.4f),
+            Map.entry("side_teary", -.3f), Map.entry("confused_small", -.3f), Map.entry("hmph", -.3f), Map.entry("down_angry", -.3f),
+            Map.entry("surprise", -.3f), Map.entry("ashamed", -.3f),
+            Map.entry("satisfied", .3f), Map.entry("closed_smile", .35f),
+            Map.entry("smug", .6f), Map.entry("open_smile", .6f), Map.entry("blank_happy", .8f),
+            Map.entry("happy", .9f), Map.entry("sparkle", .9f));
+
+    public static float valence(String face) { return VALENCE.getOrDefault(face, 0f); }
+
+    /**
      * The faces a hold calms through after it ends, in order (empty: none; mild faces have no calmer one). Anger passes through a
      * lowered brow and, after a LONG hold, a sulk. Every id is in every model's selectable set (unit-tested), and every consecutive
      * pair keeps the eye rule of standards/yukkuri-library/FACE-MOTION.md or passes through a closed-eye face (scripts/check_face_fit.py

@@ -26,7 +26,7 @@
 ```
 
 - 读的来源：lore `recipe.json` 的片段 `faces`（`base` 预设已展开）、`interactions/toilet-contact/recipe.json`、`presentation/moments.json` 步的 `faces`、`presentation/expressions.json`。演出行里与片段自带脸完全相同的步不重复报，改片段时同提交改这些行。
-- 运行时脸不在时间线里，也按同一眼位规则检查且无基线：`FaceMood.calming` 的每对相邻脸，以及 `mind/CourseFaces` 每个过程相邻阶段（高峰→缓和→淡去→收尾）所有性格可选的脸；`--calming` 只跑这一项，`--check` 一并跑。新增或改这两张表要保证每对相邻脸眼位位移≤0.45、眼高变化≤0.9，或经一张闭眼脸（如鼓腮闭眼的 `cheek_puff`、闭眼含泪的 `impact_teary`）过渡。
+- 运行时脸不在时间线里，也按同一眼位规则检查且无基线：`FaceMood.calming` 的每对相邻脸，`entity/presentation/FaceGate` 梯子（`UPPER` 相邻两级与各情绪的最低一级到第一级），以及 `mind/CourseFaces` 每个过程相邻阶段（高峰→缓和→淡去→收尾）所有性格可选的脸；`--calming` 只跑这一项，`--check` 一并跑。新增或改这两张表要保证每对相邻脸眼位位移≤0.45、眼高变化≤0.9，或经一张闭眼脸（如鼓腮闭眼的 `cheek_puff`、闭眼含泪的 `impact_teary`）过渡。
 - 基线 `scripts/face_fit_allow.json` 记录既有违规的每条时间线每类数量，只降不升；新做或修改的时间线必须干净，改好后用 `--write-baseline` 收紧。
 - `scripts/export.py`（`face-fit`）与 `scripts/pkg.py land`（脸或动作源改动时）自动调用。
 - 改了 `faces` 要重新导出：`<py> scripts/export.py --family motion-corrections --family moments --family ecology-expressions`（动作导出约 8～30 分钟，放后台）。
@@ -43,6 +43,7 @@
 - 制裁宣告（`behavior_sanction_declare`）此前写成 `angry → puff → cheek_puff` 无闭眼过渡且 0.28 秒短切，制裁接近（`behavior_sanction_approach`）误借 `look_around` 的 `neutral`/`confused`；改为整段保持新标准凶悍脸 `fierce`，既贴合凶悍个体状态，又消除眼位跳变与短闪并收紧了基线。
 - 低温冻僵解冻（`cold_thaw`）初稿计划用 `frozen → waking → blank_confused → cold`，但 `waking` 一只眼已睁开不算闭眼（切到 `blank_confused` 眼高差 2.12），且 `blank_confused → cold` 眼高差 1.06 超出 0.9；改为抖霜段保持闭眼 `frozen`，睁眼愣神改 `confused_small` 再回 `cold`（眼位差 0.02、眼高差 0.795），三拍零跳变。
 - 成批修如厕（`toilet*`）、`labor`、`puff_teary`、`behavior_mold_sorrow`、`behavior_window_envy`、`doze_off`、`wake` 与各演出行时，不删减表达情绪的表情：进出 `puff` 族插真正闭眼的 `impact`／`impact_teary`／`hmph`（注意 `cheek_puff` 虽无预设被检查器视作闭眼，贴图实为睁眼 `angry` 眼位），`surprise` 与眯眼哭喊 `cry` 眼高差 1.06 超限时，不拿睁眼哭喊 `open_cry` 顶替 `cry`（眼型不同、力度不同），而是 `surprise → open_cry → cry` 逐级收眼，原脸全留；循环首尾衔接做不到逐级时让脸钟长于循环、末段停在 `teary`；`waking`／`sleepy` 接 `surprise` 的一次性睁眼是醒来本身，保留原脸并入基线，不换成 `confused_small`，1 秒重复循环的演出行拆成两步循环给足每张脸 ≥0.5 秒停留。
+- 片段、演出行自带的笑脸（划桨 `closed_smile`、进食的 `happy` 等）不知道个体刚经历过什么：运行时由 `FaceGate` 在发布处按个体的低点把过高的脸换成梯子上的低一级，片段和演出行的时间线一概不改、不删脸；某脸要进梯子，须先进 `FaceMood` 的档位表，梯子相邻两级过眼位规则（`--calming`）。
 
 ## 补充规则
 

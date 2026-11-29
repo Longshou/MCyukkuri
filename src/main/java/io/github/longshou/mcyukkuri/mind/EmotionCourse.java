@@ -11,8 +11,11 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.FamilyTableau;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
@@ -33,6 +36,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -80,6 +84,10 @@ public final class EmotionCourse {
     private String publishedActivity;
     private Stage publishedStage;
     private GriefFocus griefFocus;
+    /** Whether anyone was in sight at the last read of {@link #fumes} (not saved: read again within a second). */
+    private boolean audience;
+    private long audienceRead = Long.MIN_VALUE / 2;
+    private static final int AUDIENCE_TICKS = 20;
 
     EmotionCourse(YukkuriEntity entity) { this.entity = entity; }
 
@@ -139,11 +147,37 @@ public final class EmotionCourse {
 
     /** The face it wears over ordinary behaviour, or null; meals keep their chewing faces, its own goal its presentation row. */
     public String face() {
-        if (kind == null || running && goalPriority() != 0 || entity.life().mealTicks() > 0) return null;
+        if (kind == null || running && goalPriority() != 0 && !aloneRage() || entity.life().mealTicks() > 0) return null;
         if (entity.life().isSleeping()) return grieving() && stage() != Stage.ONSET ? "teary_sleep" : null;
         return stageFace();
     }
-    private String stageFace() { return CourseFaces.face(kind, stage(), lean()); }
+    /** The face the feeling holds it in whatever the body is doing (a meal, its own goal's row): the face gate remembers it. Null: no course. */
+    public String moodFace() { return kind == null ? null : stageFace(); }
+    private String stageFace() {
+        Stage s = stage();
+        // Alone, anger has nobody to be shown to: the lowered brow of a sulk, not the glare of a display.
+        if (kind == Kind.RAGE && (s == Stage.ONSET || s == Stage.PEAK) && !fumes()) return "down_angry";
+        return CourseFaces.face(kind, s, lean());
+    }
+
+    /** Anger with nobody in sight to direct it at: it sulks (its idle pose and face) instead of the puff row. */
+    private boolean aloneRage() { return kind == Kind.RAGE && !fumes(); }
+
+    /**
+     * The puff (噗咕) is a display of strong displeasure or a threat, so it needs someone to be shown to: the body sees another
+     * yukkuri, a player or a human now (the offender among them). Re-read once a second, not every tick.
+     */
+    private boolean fumes() {
+        long now = entity.level().getGameTime();
+        if (now - audienceRead >= AUDIENCE_TICKS) {
+            audienceRead = now;
+            audience = false;
+            for (var other : entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(Sight.HUMAN_RANGE * 2),
+                    o -> o != entity && o.isAlive() && (o instanceof YukkuriEntity || o instanceof Player || o instanceof HumanNpc)))
+                if (Senses.sees(entity, other)) { audience = true; break; }
+        }
+        return audience;
+    }
 
     /** The reading of the individual's own character for this kind's mood (FaceTier.lean), which picks between a stage's looks. */
     private float lean() { return lean(kind); }
@@ -197,7 +231,7 @@ public final class EmotionCourse {
         return switch (kind) {
             case GRIEF -> peak ? Behaviors.MOURN : entity.hasReaction() ? null : Behaviors.MOURN_LISTLESS;
             case TERROR -> peak ? Behaviors.SHAKEN : Behaviors.SHAKEN_WARY;
-            case RAGE -> Behaviors.FUME;
+            case RAGE -> fumes() ? Behaviors.FUME : null;
             case JOY -> null;
             case PARTING -> partedFromAbout() ? Behaviors.PARTING_GAZE : null;
         };
@@ -458,6 +492,8 @@ public final class EmotionCourse {
                 if (event != null) return vow(event, lost, GriefVow.style(t.is(Gate.ATTACHED), t.is(Gate.STOIC), t.is(Gate.BOLD)));
             }
         }
+        // The puff and its line are a display for someone; alone it sulks wordlessly.
+        if (kind == Kind.RAGE && !fumes()) return true;
         // Grief for a thing (a lost ornament) has no companion to sob for: only the face shows it.
         String event = switch (kind) {
             case GRIEF -> about == null ? "" : peak ? "mourn_sob" : "mourn_miss";

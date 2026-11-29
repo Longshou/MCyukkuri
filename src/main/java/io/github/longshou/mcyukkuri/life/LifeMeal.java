@@ -678,6 +678,7 @@ final class LifeMeal {
                         grade.id(),mealVerdict.name(),o.pickiness());
                 o.entity().childhood().firstMealSwallowed();
                 var eater = o.entity();
+                if (!spicy && toxic == 0 && !waste) eater.relish(Taste.relish(grade));
                 UUID bondTarget = feeder;
                 var bond = o.personality().relation(bondTarget);
                 double esteem = SocialDisposition.selfEsteem(eater);

@@ -24,6 +24,9 @@ public final class PresentationArbiter {
     /** The frozen face of a body stiffened by the cold (frost-rimmed closed eyes, chilled blue lips). */
     private static final String STIFF_FACE = "frozen";
     private final PresentationAccess state;
+    /** Server only: what the body recently felt, and how far above it a face may rise (FaceGate); {@link #face} sets how the face it returned counts. */
+    private final FaceGate gate = new FaceGate();
+    private boolean exempt, feeds;
     // Observation only, never loaded or used by gameplay. Serialization shares the D4 view gate.
     private String lastSource;
     private int lastEntityTick;
@@ -40,6 +43,13 @@ public final class PresentationArbiter {
     private final java.util.ArrayDeque<Beat> noted = new java.util.ArrayDeque<>();
 
     public PresentationArbiter(PresentationAccess state) { this.state = state; }
+
+    /** A meal it finds very good lifts what it may show for a while (cause: the food's relish, see Taste#relish). */
+    public void relish(float cause) {
+        var e = state.owner();
+        var p = e.life().personality();
+        gate.boost(cause, e.level().getGameTime(), new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease()));
+    }
 
     /** Records one beat of a performance (declared face and line event); the next published frame logs it with the face actually shown. */
     public void note(String name, String face, String line) {
@@ -86,6 +96,7 @@ public final class PresentationArbiter {
         publishMoment(id);
         var e = state.owner();
         String shown = face(id);
+        if (!e.level().isClientSide) shown = gated(id, shown);
         state.expression(shown);
         if (e.level().isClientSide) return;
         e.predator().observeFace(shown);
@@ -116,6 +127,36 @@ public final class PresentationArbiter {
         }
     }
 
+    /**
+     * The one entry gate of the published face (FaceGate): a face that would leap far above the low the body has just been in is
+     * replaced by the nearest rung of its ladder. Physical states pass untouched (and still feed the memory), as do the takeover
+     * presenters of flight, shell and agitation and the distress of the water; the course it is held in feeds the memory every tick.
+     */
+    private String gated(String source, String want) {
+        var e = state.owner();
+        long now = e.level().getGameTime();
+        var p = e.life().personality();
+        var temper = new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease());
+        String held = e.mind().feeling().moodFace();
+        if (held != null) gate.feed(held, now, temper);
+        boolean takeover = switch (source) {
+            case "panic", "shell", "agitation" -> true;
+            case "water_distress" -> e.waterDistress().phase() != WaterDistress.Phase.RECOVER;
+            default -> false;
+        };
+        String shown = gate.limit(want, feeds, exempt || takeover, now, temper);
+        if (!shown.equals(want))
+            GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}",
+                    () -> new Object[]{want, shown, Math.round(gate.low(now, temper) * 100) / 100f, Math.round(gate.ceiling(now, temper) * 100) / 100f});
+        return shown;
+    }
+
+    /** A physical state's own face: the gate lets it through whatever the memory holds. */
+    private String physical(String face) { exempt = true; return face; }
+
+    /** The face of a state of the body (hunger, weakness), not of a feeling: it is not remembered as a low. */
+    private String baseline(String face) { feeds = false; return face; }
+
     private void publishMoment(String source) {
         var e = state.owner();
         String id = "";
@@ -141,9 +182,10 @@ public final class PresentationArbiter {
     /** Walks {@link FacePrecedence} top to bottom: the first source with a face wins. */
     private String face(String source){
         var e=state.owner();
+        exempt=false;feeds=true;
         // A stiff body keeps its frost-rimmed closed eyes whatever else paints a face.
-        if(e.coldStiff())return STIFF_FACE;
-        if(e.operations().active())return switch(e.operations().pose()){
+        if(e.coldStiff())return physical(STIFF_FACE);
+        if(e.operations().active())return physical(switch(e.operations().pose()){
             case HAT_REMOVE->"teary";
             case HAT_RETURN,RUB->"closed_smile";
             case PIN,FIXED->!state.reactionFace().isEmpty()?state.reactionFace():"pressed_hidden";
@@ -154,29 +196,29 @@ public final class PresentationArbiter {
             case SLIDE->!state.reactionFace().isEmpty()?state.reactionFace():"impact_teary";
             case ROLL->"flick_dull";
             default->"surprise";
-        };
+        });
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
         // A body out of breath mid-fight pants through its fighting face; only a body at rest from the fight gasps teary (HD-04).
         if (e.species().catchingBreath() && !e.isInWaterOrBubble() && !e.fighting()
                 && (YukkuriAction.WATER_GASP.id().equals(clip) || e.predatorFlying() && e.species().sprintRequested()
                     || e.onGround() && (YukkuriAction.WADDLE.id().equals(clip) || YukkuriAction.RUN.id().equals(clip))))
-            return "teary_pant"; // The face library plays both authored tear frames.
+            return physical("teary_pant"); // The face library plays both authored tear frames.
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying())
-            return ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f);
+            return physical(ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f));
         // Only ready and win lock the authored sumo face; shove and push-out let the pushed-back body show its varied reaction face (the pusher still gets smug from group_sumo_push).
         if(YukkuriAction.sumoFixedFace(clip)&&!e.body().dying())
             return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"smug");
         if(YukkuriAction.COUGH_MUKYU.id().equals(clip))
-            return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"teary");
+            return physical(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"teary"));
         if(YukkuriAction.SNEEZE_C.id().equals(clip))
-            return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"neutral");
+            return physical(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"neutral"));
         if((YukkuriAction.COLD_THAW.id().equals(clip)||YukkuriAction.COLD_CURL.id().equals(clip))&&!e.body().dying())
-            return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"cold");
+            return physical(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"cold"));
         if(YukkuriAction.STAMP.id().equals(clip))
-            return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"angry");
+            return physical(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"angry"));
         if(YukkuriAction.REJECT_OR_SPIT.id().equals(clip)||YukkuriAction.SPIT_ALONE.id().equals(clip))
-            return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"distaste_grimace");
+            return physical(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"distaste_grimace"));
         if (clip.equals(e.life().braidMealClip()))
             return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, "look_down");
         if (clip.equals(Behaviors.BIN_SNIFF) || clip.equals(Behaviors.BIN_NOSE_IN) || clip.equals(YukkuriAction.BIN_NOSE_IN_TAIL.id()))
@@ -186,12 +228,12 @@ public final class PresentationArbiter {
         if(e.getBehaviorId().equals(Behaviors.ALICE_WATCH)||e.getBehaviorId().equals(Behaviors.ALICE_APPROACH))return e.getExpressionId();
         String reaction=state.reactionFace();
         if(!reaction.isEmpty())return reaction;
-        if(e.body().dying())return "blank_cry";
+        if(e.body().dying())return physical("blank_cry");
         String leakFace=e.mind().leakFace();
-        if(!leakFace.isEmpty())return leakFace;
+        if(!leakFace.isEmpty())return physical(leakFace);
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
-        if(e.body().condition().needsPainExpression()&&!e.fightsOn())return "cry";
-        if(e.life().spicyTicks()>0)return "teary_tongue";
+        if(e.body().condition().needsPainExpression()&&!e.fightsOn())return physical("cry");
+        if(e.life().spicyTicks()>0)return physical("teary_tongue");
         String linger=state.lingerFace();
         if(!linger.isEmpty())return linger;
         if (source.equals("water_distress")) {
@@ -213,11 +255,11 @@ public final class PresentationArbiter {
         if(e.aftermathDrain()>0&&e.life().mealTicks()==0)switch(e.getBehaviorId()) {
             case Behaviors.FLEE, Behaviors.BOAT_ALARM_WAIT, Behaviors.ESCAPE_WATER, Behaviors.HAT_SLIPPING, Behaviors.SHELL_RETRACT,
                  Behaviors.PAIRING, Behaviors.HEAT_RELIEF, Behaviors.ALICE_ACT, Behaviors.RAPEM_HELD -> {}
-            default -> { return e.aftermathDrain()==1?"teary":"blank_frown"; }
+            default -> { return baseline(e.aftermathDrain()==1?"teary":"blank_frown"); }
         }
-        if(e.body().weak()||e.settlement().society().dejected())return "teary";
+        if(e.body().weak()||e.settlement().society().dejected())return baseline("teary");
         if (!e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING)
-            return e.life().energy() <= 25 ? "sleepy" : "teary";
+            return baseline(e.life().energy() <= 25 ? "sleepy" : "teary");
         switch(e.getBehaviorId()){
             case Behaviors.TOILET,Behaviors.GROUND_TOILET,Behaviors.BOAT_TOILET,Behaviors.TOILET_ACCIDENT,
                  Behaviors.FIRST_TOILET_ASSIST,Behaviors.FIRST_TOILET_WAIT,Behaviors.FIRST_TOILET_STIMULATED->{clip=e.getBehaviorId();start=e.getBehaviorStartTick();}

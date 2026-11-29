@@ -64,6 +64,15 @@ public final class Taste {
         return nutritionBefore < 30 ? delta - 1 : delta;
     }
 
+    /** How far one swallowed serving lifts the face a grieving or frightened body may show (entity/presentation/FaceGate): only good food does. */
+    public static float relish(Grade grade) {
+        return switch (grade) {
+            case COARSE, ORDINARY -> 0;
+            case FINE -> .2f;
+            case TREAT -> .4f;
+        };
+    }
+
     /** Unease change of a grass meal: ordinary meal relief when hardy (taste <= 25), scaling across 25..65 to full bitter unease for pampered/picky bodies. */
     public static float grassUnease(int taste, float mealRelief, float bitterPenalty) {
         return (float) (mealRelief + (bitterPenalty - mealRelief) * ramp(taste, 25, 65));
