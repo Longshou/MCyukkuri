@@ -1092,7 +1092,7 @@ def appendage_group(model, bone):
 
     Only species whose hair/tail acts as a bin-rummage or water-flail limb get active groups:
       - `braid_chain`: Marisa's 7-bone braid (hand_right + hand_right_braid_1..5 + tip)
-      - `sideburn`: Reimu's cuffed sideburns (4-bone chain on rounded/face/deibu)
+      - `sideburn`: Reimu's cuffed sideburns (6-bone chain on rounded/face/deibu)
       - `cheek_lock`: Patchouli's long cheek locks (6-bone chain)
       - `chen_tail`: Chen's two tails (used only on Chen's occasional *_tail clips)
     Alice/Youmu front locks, Chen side locks, and predator wings/locks return `loose_hair`
@@ -1159,11 +1159,21 @@ def _keyed_vec(t, keys, duration, loop):
     return list(keys[-1][1])
 
 
-def hair_chain_tracks(model, samples, c):
+def lock_arc(model, root_bone, group, samples, c, cfg, swing, over=None):
+    """Rotation tracks of a hair lock (Reimu's sideburn, Patchouli's cheek lock) bent into one arc by its swinging tip
+    (`braid_keys.lock_tracks`): `swing(t)` is the tip chord's [out, forward] degrees, the species' `weights`, `sag` and `lag`
+    come from `flourishes.lock_arc[group]` and may be overridden per clip entry."""
+    spec = {**cfg['flourishes']['lock_arc'][group], **(over or {})}
+    return BRAID_KEYS['lock_tracks'](model, root_bone, samples, c['duration'], c['loop'], swing, spec, float(c.get('settle', 0.30)))
+
+
+def hair_chain_tracks(model, samples, c, cfg):
     """Gravity-draped, follow-through, tip-driven multi-bone chain tracks from `hair_chain_keys`.
 
     Each entry maps a chain root bone (`hand_right`, `hand_left`) to:
-      - `group`: expected active appendage group (`braid_chain`, `sideburn`, `cheek_lock`)
+      - `group`: expected active appendage group (`braid_chain`, `sideburn`, `cheek_lock`, `chen_tail`)
+      - `guide` (`sideburn`, `cheek_lock` only, replaces everything below): `keys` [[t, [out, forward]], ...] is the chord the
+        lock's tip takes away from the head and forward (degrees) and the lock is bent into one arc, tip first (see `lock_arc`)
       - `weights`: per-bone share of `drive_keys` (small at root, rising toward tip)
       - `lag`: per-joint phase lag in seconds (travelling wave from root to tip)
       - `sag`: per-bone gravity droop in degrees toward world -Y whenever lifted off rest
@@ -1184,6 +1194,10 @@ def hair_chain_tracks(model, samples, c):
         expected = spec['group']
         if idx is None or group != expected or not parts:
             raise ValueError(f'{model["id"]}: hair_chain_keys[{root_bone}] expected group {expected!r}, got {group!r}')
+        if 'guide' in spec:
+            guide = dict(spec['guide']); keys = guide.pop('keys')
+            tracks += lock_arc(model, root_bone, group, samples, c, cfg, lambda t, keys=keys: _keyed_vec(t, keys, d, loop)[:2], guide)
+            continue
         chain = hair_chain_bones(model, root_bone)
         if not chain or len(chain) < 3:
             raise ValueError(f'{model["id"]}: hair_chain_keys[{root_bone}] requires a multi-bone chain (>= 3 bones), got {chain}')
@@ -1434,6 +1448,59 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
     return worst
 
 
+ARC_SWING = 15.    # degrees the lock's tip chord must be off rest before the arc is judged
+ARC_ROOT = .12     # largest share of the total joint turn the root may carry
+ARC_TAIL = .40     # smallest share the last three joints carry together
+ARC_SINGLE = .40   # largest share one joint may carry (a hinge)
+ARC_SPREAD = 2.    # degrees a joint must turn to count as bending (all but two of them must)
+
+
+def lock_arc_gate(model, name, samples, all_tracks, c):
+    """Arc and tip-lead gate for a clip that bends a hair lock's whole chain (Reimu's sideburns, Patchouli's cheek locks).
+    At every sample where the lock's tip chord lies more than ARC_SWING degrees off its rest chord the joint turns must be one
+    arc and not a rigid pole or a hinge: the root carries at most ARC_ROOT of the total turn, the last three joints at least
+    ARC_TAIL, no joint more than ARC_SINGLE, all but two joints turn at least ARC_SPREAD degrees, and the joints turn the same
+    way (the last, which droops under gravity, excepted). On a one-shot clip the tip joint also starts before every other joint
+    (tip first). Prints the worst of each and raises on a failure."""
+    bc = BRAID_KEYS['braid_chain']; rotvec = BRAID_KEYS['rotvec']
+    by_bone = {t['bone']: t['keys'] for t in all_tracks if t['channel'] == 'rotation'}
+    for root_bone in ('hand_right', 'hand_left'):
+        idx, group, parts = appendage_group(model, root_bone)
+        chain = hair_chain_bones(model, root_bone)
+        if group not in FRONT_LOCK_GROUPS or not chain or len(chain) < 4 or any(b not in by_bone for b in chain): continue
+        rest = BRAID_KEYS['Chain'](model, root_bone).rest; v0 = rest[-1]-rest[0]; n = len(chain)
+        worst = {'root': 0., 'tail': 1., 'single': 0., 'spread': n, 'dev': 0.}; bad = []
+        turn = np.array([[np.degrees(np.linalg.norm(rotvec(bc.euler(k[1:4])))) for k in by_bone[b]] for b in chain])  # degrees, joint x sample
+        onset = [next((t for t, a in zip(samples, turn[j]) if a >= .2*turn[j].max()), None) for j in range(n)]
+        for i, t in enumerate(samples):
+            Rs = [bc.euler(by_bone[b][i][1:4]) for b in chain]; above = np.eye(3); chord = np.zeros(3)
+            for j, R in enumerate(Rs):
+                above = above@R; chord = chord+above@(rest[j+1]-rest[j])
+            dev = math.degrees(math.acos(max(-1., min(1., float(chord@v0)/(np.linalg.norm(chord)*np.linalg.norm(v0))))))
+            vec = [rotvec(R) for R in Rs]; ang = turn[:, i]; total = float(ang.sum())
+            worst['dev'] = max(worst['dev'], dev)
+            if dev <= ARC_SWING: continue
+            axis = sum(vec); axis = axis/np.linalg.norm(axis)
+            checks = {'root': ang[0]/total, 'tail': ang[-3:].sum()/total, 'single': ang.max()/total,
+                      'spread': int((ang >= ARC_SPREAD).sum())}
+            worst['root'] = max(worst['root'], checks['root']); worst['tail'] = min(worst['tail'], checks['tail'])
+            worst['single'] = max(worst['single'], checks['single']); worst['spread'] = min(worst['spread'], checks['spread'])
+            sign = [float(v@axis) for v in vec[:-1]]
+            if checks['root'] > ARC_ROOT: bad.append(('root', round(t, 2), round(checks['root'], 2)))
+            if checks['tail'] < ARC_TAIL: bad.append(('tail', round(t, 2), round(checks['tail'], 2)))
+            if checks['single'] > ARC_SINGLE: bad.append(('single', round(t, 2), round(checks['single'], 2)))
+            if checks['spread'] < n-2: bad.append(('spread', round(t, 2), checks['spread']))
+            if min(sign) < -1e-3 and total > 0: bad.append(('sign', round(t, 2), round(min(sign), 3)))
+        lead = ''
+        bending = [j for j in range(n) if turn[j].max() >= ARC_SPREAD]  # the joints that bend (the tip joint droops by little)
+        if not c['loop'] and len(bending) > 1:
+            times = [onset[j] for j in bending]; lead = f', onset root-to-tip {times[0]:.2f}..{times[-1]:.2f}s'
+            if any(later > earlier+1e-9 for earlier, later in zip(times, times[1:])): bad.append(('tip_first', [round(x, 2) for x in times]))
+        print(f'  {model["id"]} {name} ({root_bone} arc): chord up to {worst["dev"]:.0f} deg, root share {worst["root"]:.2f}, last-three share {worst["tail"]:.2f}, '
+              f'one joint {worst["single"]:.2f}, joints bending >= {worst["spread"]}/{n}{lead}', flush=True)
+        if bad: raise ValueError(f'{model["id"]} {name} {root_bone}: lock is not one tip-led arc {bad[:5]}')
+
+
 def braid_length(model, hand, parts):
     pivot = model['bones'][hand]['pivot']; V = model['vertices']
     return max(math.dist(V[i*8:i*8+3], pivot) for p in parts for i in range(p['start'], p['start']+p['count']))
@@ -1551,13 +1618,9 @@ def flourish_tracks(model, action, samples, cfg, c):
                 hand, group, parts = appendage_group(model, bone)
                 if group in ('sideburn', 'cheek_lock') and group in display and parts:
                     spec = display[group]
-                    chain = hair_chain_bones(model, bone) if 'distal' in spec else None
-                    if chain and len(chain) == len(spec['distal']):
-                        # Hand-like drive: `distal` is each joint's share of the swing (root .. tip), kept small near the head and
-                        # large at the tip; every joint runs `lag` seconds behind the one above, so the force arrives from the tip end.
-                        for k, (joint, share) in enumerate(zip(chain, spec['distal'])):
-                            late = k*spec.get('lag', 0.)
-                            track(joint, lambda t, side=side, spec=spec, share=share, late=late: [share*held(spec, 'forward_keys', t-late), 0, side*share*(held(spec, 'out_keys', t-late)+wag(spec, t-late))])
+                    if action in cfg['flourishes']['lock_arc']['clips'] and hair_chain_bones(model, bone):
+                        # The keys are the chord the lock's tip takes (degrees away from the head and forward); the lock bends into an arc, tip first.
+                        tracks += lock_arc(model, bone, group, samples, c, cfg, lambda t, spec=spec: [held(spec, 'out_keys', t)+wag(spec, t), held(spec, 'forward_keys', t)])
                         continue
                     track(hand, lambda t, side=side, spec=spec: [held(spec, 'forward_keys', t), 0, side*(held(spec, 'out_keys', t)+wag(spec, t))])
         if 'tail' in display:
@@ -1783,7 +1846,8 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         tracks += rump_dance_tracks(model, samples, c, height)
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
-        tracks += hair_chain_tracks(model, samples, c)
+        tracks += hair_chain_tracks(model, samples, c, cfg)
+        lock_arc_gate(model, name, samples, tracks, c)
         fields = {}
         if BRAID_KEYS['authored'](c):
             tracks += BRAID_KEYS['tracks'](model, name, c, samples, tracks, TOOLS['palette'])

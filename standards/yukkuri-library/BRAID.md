@@ -35,7 +35,8 @@
 | 做法 | 用在 | 入口 |
 | --- | --- | --- |
 | 跟随 | 辫子不干活，只随身体摆动 | `contact-safe/braid_chain.follow`；clip 列在 `contact-safe/recipe.json` 与 lore `recipe.json` 的 `braid_follow`，或家族 `braid_follow: true` |
-| 垂坠发链（`hair_chain_keys`） | 拍水扑腾、灵梦／帕秋莉翻桶、翻正推帽、推出帽檐等动态甩拍与软弯 | lore `author.py:hair_chain_tracks`，配方 `hair_chain_keys`（小根角 `root_keys` + 按节递增权重与行波滞后 `lag` 的 `drive_keys` + 重力下垂 `sag` + 末端 `tip_keys` 发力） |
+| 垂坠发链（`hair_chain_keys`） | 魔理沙辫与橙双尾的拍水扑腾、翻正推帽、推出帽檐等动态甩拍与软弯 | lore `author.py:hair_chain_tracks`，配方 `hair_chain_keys`（小根角 `root_keys` + 按节递增权重与行波滞后 `lag` 的 `drive_keys` + 重力下垂 `sag` + 末端 `tip_keys` 发力） |
+| 鬓发／脸颊长发弧（`lock_arc`） | 灵梦鬓发与帕秋莉脸颊长发的扑腾、翻桶（`hair_chain_keys.guide`）与全部情绪展示（`display.sideburn`／`cheek_lock`） | `braid_keys.lock_tracks`，见下节「鬓发与脸颊长发」 |
 | 关键姿态（`braid_keys`） | 魔理沙辫梢在身旁的地面、帽檐、食物、幼油、桶口上做精确接触 | lore `braid_keys.py`，配方 `braid_keys`（配合 `root_weight` 非对称根手柄保持上段垂坠，及逐键 `tip_curl` 末端勾卷） |
 | 目标点轨迹（`braid_path`） | 辫梢按时间走到给定点：拨水、船上姿态、托幼上头、持物 | lore `aquatic_tools.py`，配方 `braid_path`（可配 `braid_drape` 改用垂坠贝塞尔引导线替代等曲率圆弧） |
 | 手骨手势 | 仅限小幅根部姿态与情绪展示：落水冲击、喘息、情绪垂发、挥手 | lore `author.py` 的 `flourish_tracks`、`display`、`flourishes.braid_wave` |
@@ -49,6 +50,13 @@
 - 一次性片段在最后 `settle_seconds` 内收回滞后；静止与保持姿势不产生滞后。
 - `braid_follow`（`contact-safe`）另求最小外摆角：魔理沙辫子不比静止多进皮肤 0.02 以上、辫梢离地至少 0.03，外摆上限 30°；非魔理沙垂发走同一入口内的 `_hair_follow`（参数在 `hair_follow`），跳过片段已手写旋转轨道的骨头以防覆盖情绪／手势；对贴地低帽檐的帕秋莉通过 `model_caps` 把根骨上限压在 `9°` 并把避地弯折下放到 `lock_1..4`（总顺弯上限 `86°`），对蕾米／芙兰把根骨上限压在 `14°` 防穿荷叶帽边。
 - 片段自己已摆了中间节的，跟随保留原样；带 `braid_keys` 或 `braid_path` 的片段不进跟随。
+
+### 鬓发与脸颊长发（`lock_arc`）
+
+- 灵梦鬓发与帕秋莉长脸颊发是垂着的发束，不是辫子：片段只给发梢弦线（发根到发梢的连线）离开静止的摆角 `[out, forward]`（度，`out` 朝离开头的一侧、`forward` 朝前），由 `braid_keys.Chain.swing` 把整条链弯成一条弧：全链各骨绕同一根轴转，转角按 `flourishes.lock_arc.<组>.weights`（根到尖的曲率份额）递增，根几乎不动、弯曲集中在中下段（灵梦的纸筒是一段直线，弧在它上面），再按 `sag` 让下段回落向竖直；总转角解到弦线恰好摆到给定角，单关节不超 40°。魔理沙辫的 `braid_keys` 引导线同理，只是靠贝塞尔与精确接触点，鬓发没有接触点，用解析弧更稳（弦线接近全长时贝塞尔会折叠）。
+- 末梢先动：关节 `k` 比其下一节晚 `lag` 秒响应同一摆角，发梢最先动、发根最后（片段最后 `settle` 秒把延迟收掉）。
+- 数据：`flourishes.lock_arc` 里的 `clips` 列出走这一做法的展示片段（其余片段如 `cold_*` 仍只转根骨），`sideburn`／`cheek_lock` 给 `weights`、`sag`、`lag`；扑腾与翻桶在 `hair_chain_keys.<骨>` 里写 `group` 与 `guide.keys`（`[秒, [out, forward]]`），可在 `guide` 里覆盖三项。种族差别写在这些数据里。
+- 门槛 `author.py:lock_arc_gate`（硬错误）：发梢弦线离静止超过 15° 的每个采样，根骨转角不超总转角 12%，最后三节不少于 40%，单节不超 40%，至少 4 个关节转过 2°，各节同向（最后一节的重力回落除外）；一次性片段中参与弯曲的关节从下往上逐节不早于上一节起动。
 
 ### 关键姿态（`braid_keys`）
 
@@ -67,7 +75,7 @@
 ### 手骨手势
 
 - 只给真正带 `braid_lock_*` 的手骨加手势（`braid_carried`）；同一骨在别的形态上带侧发、前发、马尾，不做手势，只随身体（种族适配见第 5 节）。
-- 情绪类用配方 `display`：`braid`（`forward_keys`、`out_keys`、`wags`、`whip`、`lag`，摆动按 `lag` 沿各节延后）、`sideburn`（灵梦鬓发；可加 `distal` 逐节份额与 `lag`，从下段发力）、`cheek_lock`（帕秋莉长脸颊发束）、`tail`（橙的两尾）。
+- 情绪类用配方 `display`：`braid`（`forward_keys`、`out_keys`、`wags`、`whip`、`lag`，摆动按 `lag` 沿各节延后）、`sideburn`（灵梦鬓发）、`cheek_lock`（帕秋莉长脸颊发束；两者在 `flourishes.lock_arc.clips` 里的片段，`out_keys`／`forward_keys`／`wags` 是发梢弦线的摆角而不是根骨转角，见「鬓发与脸颊长发」）、`tail`（橙的两尾）。
 - 整体只转辫根时辫子是一根僵直的杆：需要弯曲、卷起或真接触的动作不要用这一做法。
 
 ## 3. 运行时
@@ -114,7 +122,7 @@
   - **帕秋莉**（`patchouli`）：6 骨长脸颊发束链（`cheek_lock`），`bin_nose_in` 与 `water_flail`／`water_struggle` 均用 `hair_chain_keys`（根部贴帽檐下方几乎不动 `root_max ≤ 10°`，中下段下移权重并加重力下垂 `sag` 与向下末端 `tip_keys`），情绪片段配克制的 `display.cheek_lock`。
   - **橙**（`chen`、`chen_longtail`、`chen_roundtail`）：默认翻桶用嘴（`bin_nose_in`）、扑腾用纯身体（`water_flail`／`water_struggle`）；**偶尔**按胆量随机（25%–40%）改播双尾专用片段 `bin_nose_in_tail`／`water_flail_tail`／`water_struggle_tail`（仅驱动 `chen_tail_left`／`chen_tail_right`，侧发 `loose_hair` 保持自然不乱动）；其中 `chen` 与 `chen_longtail` 使用 7 骨 `hair_chain_keys`（`hair_chain_bones` 支持 `seg` 前缀），`chen_roundtail` 保持单骨 `appendage_keys`。
   - **其余全部种族**（爱丽丝 `alice`、妖梦 `myon`／`myon_redeye`、蕾米莉亚 `remilia`、芙兰朵露 `flandre` 等）：翻垃圾桶只用嘴，水中扑腾只用纯身体，不做发束或翅膀主动扑腾／翻桶适配；侧发是单骨，只通过共享 `contact-safe` 的 `_hair_follow` 获得被动避脸与避地（不做骨链与行波）。
-- 部位分类器 `author.py:appendage_group(model, bone)` 只将上述四类真正参与动作的部位归为 `braid_chain`、`sideburn`、`cheek_lock`、`chen_tail`，其余发束与翅膀一律归为 `loose_hair`（不参与主动驱动）。`hair_chain_keys` 与 `appendage_keys` 编译时统一过 `appendage_gate`（身体、头饰、地面、扑腾入水深度、身体局部系眼部不遮挡、单步转角 ≤ 40°、循环闭合，并打印 `root_max` 与 `distal_max`）；魔理沙的 `hair_chain_keys` 片段同步过 `braid_keys.continuity` 并导出 `tip` 轨道。
+- 部位分类器 `author.py:appendage_group(model, bone)` 只将上述四类真正参与动作的部位归为 `braid_chain`、`sideburn`、`cheek_lock`、`chen_tail`，其余发束与翅膀一律归为 `loose_hair`（不参与主动驱动）。`hair_chain_keys` 与 `appendage_keys` 编译时统一过 `appendage_gate`（身体、头饰、地面、扑腾入水深度、身体局部系眼部不遮挡、单步转角 ≤ 40°、循环闭合，并打印 `root_max` 与 `distal_max`）；灵梦鬓发与帕秋莉长脸颊发在整条链都有轨道的片段上另过 `lock_arc_gate`（见「鬓发与脸颊长发」）；魔理沙的 `hair_chain_keys` 片段同步过 `braid_keys.continuity` 并导出 `tip` 轨道。
 - 魔理沙各形态的取舍见第 1 节的表；把片段推广到新形态前在该形态上跑门槛，过不了就留在嘴或纯身体路线并写明原因。
 
 ## 6. 已踩过的坑
@@ -152,7 +160,7 @@
 - `aquatic_tools.braid_rotation` 对左右 `hand_*` 对称套用大幅甩动会把魔理沙非辫子侧短鬓发（`hand_left`）当成第二条辫子乱甩，且只转根骨会把 7 骨单辫举成硬杆（如旧 `boat_thrown` 的 `side*(64+...)`）；魔理沙主动甩辫片段须把 `hand_right` 交给 `hair_chain_keys`（小根角垂坠、行波滞后与末端发力，经 `appendage_gate` 与 `braid_keys` 连续性核对），`hand_left` 仅保留小幅重力／惯性跟随。
 - 共享跟随旧版只认魔理沙单辫：`braid_chain.follow` 与 `braid_follow` 原本只查找 `hand_right_braid_*`，导致灵梦、帕秋莉、橙的多骨链在通用步态／蹲压／怀抱里退化成单骨硬杆或穿脸钻地；改为 `all_chains` + `hair_chain_profiles` 与 `_hair_follow` 统一处理，且 `_hair_follow` 必须跳过片段已手写旋转轨道的骨头，防止覆盖 `display` 或手势。
 - 侧发不是辫子：只有魔理沙单辫、灵梦鬓发（当手用）与帕秋莉长脸颊发算辫状附肢；爱丽丝、妖梦、蕾米莉亚、芙兰朵露的两侧垂发加骨链与行波是误判，已撤回，新种族先问“有没有明显发辫／当手用的发束”再决定是否做骨链。
-- 鬓发与长脸颊发像手：情绪展示（`display.sideburn`／`display.cheek_lock`）若只转根骨，整条发束从上段像大臂一样整根甩动；用 `distal`（根到尖逐节份额，根约 0.05、尖端最大）加逐节延后 `lag`，让头侧的根保持安静、发力与最大幅度在下段纸筒与发尾（`mood_flutter`、`mood_flick`、`home_declare`、`home_declare_timid`、`sneeze_c`、`mood_droop` 灵梦与帕秋莉都已用；`cold_*` 幅度 ≤ 6° 且首末帧须与彼此相等，保持单根骨）。
+- 鬓发与长脸颊发像手、像几节刚体：只转根骨整条发束像大臂；逐节同号份额乘一个信号再叫根先动（旧 `distal` 加根先行滞后）也只是弯成弧前一节节转的杆，末梢最后才动。改为按「鬓发与脸颊长发」一节的弧形解算（发梢弦线摆角、根几乎不动、曲率向发梢递增、末梢先动、下段受重力回落），展示与扑腾／翻桶都走这一条；`cold_*` 幅度 ≤ 6° 且首末帧须与彼此相等，仍只转根骨。
 - 贴地长发束加低帽檐不能靠抬根骨避地：帕秋莉脸颊长发静止已贴地（`y=0.00`）且发根紧贴低睡帽檐，蹲压（`brace`／`press`）时单靠根骨外摆会顶穿帽檐或僵硬平翘；通过 `hair_follow.model_caps` 把帕秋莉根骨上限锁在 `9°`、把离地顺弯下放到 `lock_1..4` 逐节铺开（蹲压最低点由 `-1.21` 改善至 `-0.27`），蕾米／芙兰锁在 `14°` 避荷叶帽边。
 - 情绪内摆扎脸与扑腾上段过重：灵梦 `display.sideburn` 负 `out_keys` 与大 `wags` 会把纸筒与发尾扫进脸颊（`mood_flutter` 曾达 `+0.39`、`cold_thaw` `+0.15`），须保持外让并压低根角，且保持 `cold_curl` 末帧、`cold_stiff` 与 `cold_thaw` 首帧同值衔接；帕秋莉 `water_flail`／`water_struggle` 上段权重偏高（`lock_1=0.34`）会抬成水平象耳，改为下移权重并加大总弯角（`weights [0.02, 0.14, 0.24, 0.24, 0.20, 0.16]`、`drive_keys` 约 `150°`，末三节份额约 0.6）配末端 `sag` 与向下 `tip_keys`；水线门槛（发梢不低于 `y=1.8`）要求发束整体抬出水面，所以总弯角不能再降，末端发力只能靠把份额下移，末三节份额 0.70 且总弯角 `1.3×` 时 `app_water` 仍超 `+0.7`。
 - 切分双尾多骨链须同步改变体构建与客户端卷尾：橙与长尾橙的 7 骨双尾追加在 `rig.bones` 末尾，`rare-forms/build.py:build_tail` 须按根尾骨枢轴做缩放并同步变换追加子骨枢轴（圆尾保持单骨）；客户端 `CarryTailCurl.java` 须按每个尾部件自身绑定骨求逆，避免子骨运动时尾段错位。
@@ -165,7 +173,7 @@
 命令在仓库根目录运行，`<py>` 见根目录约定，用法详见[脚本说明](../../scripts/README.md)。
 
 - 导出与门槛：`<py> scripts/export.py motion <片段> --beats <节拍文件> --model marisa,reimu,patchouli,chen,alice` 导出所属家族，检查整身倾角、`braid_*` 片段的辫节连续性、节拍姿态报告并出渲染条；`--check` 不重导出。带辫子的家族：`brim-carry`、`braid-eat`、`dig`、`distress`、`aquatic`、`badge`、`paper`、`braid-water-rescue`、`bin-rummage`，跟随类在 `motion-corrections`。
-- 辫子与发束专项：`<py> standards/yukkuri-library/motions/variants/lore/braid_keys.py --check` 对魔理沙关键姿态片段跑辫子、幼油与身体、帽子、地面的穿插门槛，对全部 `braid_*` 与 `hair_chain_keys` 辫子片段跑连续性；含 `hair_chain_keys`／`appendage_keys` 的变体在 `lore/author.py` 编译时自动跑 `appendage_gate`（核对 `app_body`、`app_hat`、`app_floor`、扑腾 `app_water`、`eye_hits`、单步转角、循环闭合与 `root_max`/`distal_max`）；`<py> scripts/export_motion_corrections.py --check` 核对整份动作覆盖；`aquatic_tools` 的 `stroke_gate`、`held_gate`、`stow_gate`、`hull_gate` 在水上家族导出时自动跑，`<py> scripts/check_pose_consumers.py <基线> --lore --stow` 复核持物交接。
+- 辫子与发束专项：`<py> standards/yukkuri-library/motions/variants/lore/braid_keys.py --check` 对魔理沙关键姿态片段跑辫子、幼油与身体、帽子、地面的穿插门槛，对全部 `braid_*` 与 `hair_chain_keys` 辫子片段跑连续性；含 `hair_chain_keys`／`appendage_keys` 的变体在 `lore/author.py` 编译时自动跑 `appendage_gate`（核对 `app_body`、`app_hat`、`app_floor`、扑腾 `app_water`、`eye_hits`、单步转角、循环闭合与 `root_max`/`distal_max`；鬓发与长脸颊发片段再跑 `lock_arc_gate`）；`<py> scripts/export_motion_corrections.py --check` 核对整份动作覆盖；`aquatic_tools` 的 `stroke_gate`、`held_gate`、`stow_gate`、`hull_gate` 在水上家族导出时自动跑，`<py> scripts/check_pose_consumers.py <基线> --lore --stow` 复核持物交接。
 - 离线看图：`<py> scripts/preview.py strip <主题> --model marisa --clip <片段> --times ... --view 0 4 --view 90 4`，至少看正面（辫子在画面左）和辫侧；`--wall` 看避墙；`--before <ref>` 出新旧对比。划桨与拨水看 `lore/aquatic_paddle_preview.py`（`--form`、`--against`）与 `lore/aquatic_strokes_preview.py`。逐帧数值用 `<py> scripts/pose_check.py --model marisa --clip <片段> --t 0:<时长>:0.05 --metric tilt,pass[,wet]`。
 - 读哪些帧：每个标记时刻（`contact`、`lift_start`、`place`、`release`、`pick`、`mouth`、`power_start`、`power_end`、`grip`）；每段 `turn` 的起点、中点、终点；门槛报告打印的最差时刻；首帧与末帧（与前后片段的衔接）；跨水面扑腾另核最低点高于 `1.8`（水线 `4.0` 下最多入水 `2.2`）且不低于地面。
 - 交给用户：`<py> scripts/preview.py video <主题> --model marisa reimu patchouli chen alice --clip ... --before <基线> --decision <要用户决定什么>` 出单页 MP4 对比视频登记到待你查看页（动作验收优先视频，不再堆多帧静态图条）。

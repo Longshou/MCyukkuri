@@ -101,12 +101,18 @@ def authored(c):
 
 
 class Chain:
-    """The model's braid chain at rest: bones root to tuft, their pivots and the tuft end, the segment lengths."""
-    def __init__(self, model):
+    """The model's hair chain at rest: bones root to tip, their pivots and the end vertex, the segment lengths. Marisa's braid
+    (no `root`) ends on the farthest braid tuft vertex; any other chain (Reimu's and Patchouli's locks, named by its root bone)
+    on the farthest vertex skinned to one of its bones."""
+    def __init__(self, model, root=None):
         self.model = model; names = {b['name']: i for i, b in enumerate(model['bones'])}
-        self.bones = braid_chain.chain(names)
         V = np.array(model['vertices']).reshape(-1, 8)[:, :3]
-        tuft = [i for p in model['parts'] if p['name'].startswith('braid_lock_tuft') for i in range(p['start'], p['start']+p['count'])]
+        if root is None:
+            self.bones = braid_chain.chain(names)
+            tuft = [i for p in model['parts'] if p['name'].startswith('braid_lock_tuft') for i in range(p['start'], p['start']+p['count'])]
+        else:
+            self.bones = braid_chain.named_chain(names, root); on = set(self.bones)
+            tuft = [i for i, w in enumerate(model['weights']) if int(w[0]) in on]
         top = np.array(model['bones'][self.bones[0]]['pivot'], float)
         self.end = tuft[int(np.argmax(np.linalg.norm(V[tuft]-top, axis=1)))]
         self.rest = np.array([model['bones'][i]['pivot'] for i in self.bones]+[V[self.end].tolist()], float)
@@ -143,6 +149,32 @@ class Chain:
             if self.along(bez(mid)) is None: lo = mid
             else: hi = mid
         return self.along(bez(hi))
+
+    def swing(self, out, fwd, side, weights, sag=0.):
+        """Local rotation vectors (one per chain bone) of a hanging lock whose tip chord is swung `out` degrees away from the
+        head (`side` +1 / -1 gives the head side) and `fwd` degrees forward about the root pivot. Every segment turns about
+        the one axis that carries the rest chord onto the swung one, by the cumulative share of `weights` (root .. tip joints):
+        the upper segments hang near rest and the curvature grows toward the tip, one smooth arc. Gravity then lets the
+        lower segments fall back toward vertical, `sag` (0..1) of the way at the tip. The total turn is solved so the chord
+        of the bent lock, not just its end segment, lies the swung angle off its rest chord; each joint turns at most 40 degrees."""
+        n = len(self.bones); v0 = self.rest[-1]-self.rest[0]
+        c = braid_chain.euler([fwd, 0, side*out])@v0; axis = np.cross(v0, c); s = float(np.linalg.norm(axis))
+        if s < 1e-9: return np.zeros((n, 3))
+        axis /= s; K = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+        target = math.acos(max(-1., min(1., float(c@v0)/(np.linalg.norm(c)*np.linalg.norm(v0)))))
+        w = np.asarray(weights, float); w = w/w.sum(); share = np.cumsum(w)*(1-sag*((np.arange(n)+1)/n)**2)
+        dirs = np.diff(self.rest, axis=0)  # segment vectors at rest
+        def bend(total):
+            a = total*share; R = np.eye(3)[None]+np.sin(a)[:, None, None]*K+(1-np.cos(a))[:, None, None]*(K@K)
+            chord = np.einsum('nij,nj->ni', R, dirs).sum(0)
+            return a, math.acos(max(-1., min(1., float(chord@v0)/(np.linalg.norm(chord)*np.linalg.norm(v0)))))
+        step = np.abs(np.diff(np.r_[0., share])).max(); lo, hi = 0., math.radians(40)/step
+        for _ in range(36):
+            mid = (lo+hi)/2
+            if bend(mid)[1] < target: lo = mid
+            else: hi = mid
+        a, _ = bend(lo)
+        return axis[None]*np.diff(np.r_[0., a])[:, None]
 
 
 def rotvec(R):
@@ -219,6 +251,30 @@ def tracks(model, name, c, samples, root_tracks, palette):
         v = pose(at(t))
         for b, x in zip(chain.bones, v):
             last[b] = braid_chain.to_euler(matrix(x), last.get(b)); rows[b].append([round(t, 8), *[round(y, 5) for y in last[b]]])
+    return [{'bone': b, 'channel': 'rotation', 'keys': rows[b]} for b in chain.bones]
+
+
+def lock_tracks(model, root_bone, samples, duration, loop, swing, spec, settle=.3):
+    """Rotation tracks of a hair lock's chain (Reimu's sideburn, Patchouli's cheek lock) swung by its tip. `swing(t)` gives
+    (out, fwd) degrees: the chord the lock's tip takes away from the head and forward, about the root pivot. Every sample the
+    lock is bent by `Chain.swing` into one arc, the root hanging and the curvature growing toward the tip (`weights`, root to
+    tip, the species' stiffness), the lower segments falling back toward vertical by `sag`. The tip leads: joint k answers the
+    swing `lag` seconds per joint after the one below it, so the tip starts first and the root last (a clip ends with the
+    delays gone over its last `settle` seconds)."""
+    chain = Chain(model, root_bone); n = len(chain.bones)
+    side = 1. if chain.rest[0][0] > 0 else -1.
+    weights, sag, lag = spec['weights'], float(spec.get('sag', .3)), float(spec.get('lag', .025))
+    if len(weights) != n: raise ValueError(f'{model["id"]} {root_bone}: lock weights {len(weights)} != chain {n}')
+    def at(u):
+        return chain.swing(*swing(u % duration if loop else min(max(u, 0.), duration)), side, weights, sag)
+    rows, last = {b: [] for b in chain.bones}, {}
+    for t in samples:
+        fade = 1. if loop or settle <= 0 else min(1., max(0., (duration-t)/settle))
+        for k, b in enumerate(chain.bones):
+            v = at(t-(n-1-k)*lag*fade)[k]
+            last[b] = braid_chain.to_euler(matrix(v), last.get(b)); rows[b].append([round(t, 8), *[round(y, 5) for y in last[b]]])
+    if loop:
+        for b in chain.bones: rows[b][-1][1:] = rows[b][0][1:]
     return [{'bone': b, 'channel': 'rotation', 'keys': rows[b]} for b in chain.bones]
 
 
