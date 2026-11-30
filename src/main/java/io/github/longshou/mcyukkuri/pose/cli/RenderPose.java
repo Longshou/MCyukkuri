@@ -52,12 +52,10 @@ final class RenderPose implements Overlays.Contact {
     private ReviewMarks.Wet wet;
     private ReviewMarks.Scratch scratchMark;
     private JsonObject reviewActor;
-    /** The game's lock follow-through, replayed from a settled start for each requested time (hairReplay). */
-    private HairSim hair;
-    private HairSim.State hairState;
-    private Compose hairComposer;
-    private Matrix4f[] hairWorld;
-    private float[][] hairPose;
+    /** The hair simulation per mode (request "hair": game by default, light, heavy, current, off), built on first use. */
+    private final Map<String,HairReplay> hairModes=new HashMap<>();
+    private final String[] partNames;
+    private final int[] partStarts,partCounts;
     RenderPose(JsonObject request) {
         data=request.getAsJsonObject("model");
         if(request.has("fit")&&!request.get("fit").isJsonNull())Splice.fit(data,request.getAsJsonObject("fit"),hash->true);
@@ -90,28 +88,15 @@ final class RenderPose implements Overlays.Contact {
         }
         body=Skin.retentionFrame(rest,ranges.stream().mapToInt(Integer::intValue).toArray());
         var partList=data.getAsJsonArray("parts");int partCount=partList.size();
-        var partNames=new String[partCount];var partStarts=new int[partCount];var partCounts=new int[partCount];
+        partNames=new String[partCount];partStarts=new int[partCount];partCounts=new int[partCount];
         for(int i=0;i<partCount;i++){var p=partList.get(i).getAsJsonObject();partNames[i]=p.get("name").getAsString();partStarts[i]=start(p);partCounts[i]=count(p);}
-        hair=HairSim.of(data.get("id").getAsString(),bones,rest,bindings,partNames,partStarts,partCounts);
-        if(hair!=null){hairState=hair.state();hairComposer=new Compose(bones);hairWorld=Rig.matrices(bones.length);hairPose=Rig.values(bones.length);}
         retain=(index,point)->Skin.deformRetention(point,retention,body,overSkin.get(index));
     }
-    /**
-     * Run the lock simulation in fixed steps up to clip time t, as the game does while the clip plays: a one-shot clip from its
-     * start, a loop through whole periods (at least two seconds) before t, so every frame shows the settled follow-through.
-     */
-    private void hairReplay(Clips.Clip clip,float t){
-        float span=clip.loop?clip.duration*(float)Math.ceil(2/clip.duration):Math.clamp(t,0,clip.duration);
-        float start=clip.loop?t-span:0;int steps=Math.round(span/HairSim.STEP);
-        hairState.reset();
-        for(int i=0;i<=steps;i++){
-            float time=start+i*HairSim.STEP;
-            if(clip.loop)time=((time%clip.duration)+clip.duration)%clip.duration;
-            for(int b=0;b<hairPose.length;b++)System.arraycopy(defaults[b],0,hairPose[b],0,9);
-            clip.sample(time,hairPose);
-            hairComposer.world(hairPose,hairWorld,-1,1,null,null);
-            hair.step(hairState,hairWorld,i==0?0:HairSim.STEP,null);
-        }
+    /** The hair replay of a request: "hair" names the mode (default: as the game draws it); "hairSim": false means off. */
+    private HairReplay hair(JsonObject request){
+        String mode=request.has("hair")?request.get("hair").getAsString():request.has("hairSim")&&!request.get("hairSim").getAsBoolean()?"off":"game";
+        if(!hairModes.containsKey(mode))hairModes.put(mode,HairReplay.of(mode,data.get("id").getAsString(),bones,defaults,rest,bindings,partNames,partStarts,partCounts));
+        return hairModes.get(mode);
     }
     private static int start(JsonObject p){return p.get("start").getAsInt();}
     private static int count(JsonObject p){return p.get("count").getAsInt();}
@@ -156,6 +141,11 @@ final class RenderPose implements Overlays.Contact {
         String action=request.get("action").getAsString();float t=request.get("time").getAsFloat();
         for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
         clips.get(action).sample(t,pose);
+        var hair=hair(request);
+        // World motion (hair previews): the clock is seconds since the video started; the hair feels the motion, the drawing turns.
+        var motion=request.has("motion")?new PreviewMotion(request.get("motion").getAsString()):null;
+        Float clock=request.has("clock")?request.get("clock").getAsFloat():null;
+        if(hair!=null)hair.intent(pose);
         if(request.has("intensity")&&!request.get("intensity").isJsonNull()){
             float q=request.get("intensity").getAsFloat();for(int b=0;b<pose.length;b++)for(int c=0;c<9;c++)if(c!=3&&c!=5)pose[b][c]=defaults[b][c]+(pose[b][c]-defaults[b][c])*q;
             float tilt=Math.abs(pose[root][3])+Math.abs(pose[root][5]);if(tilt>12){pose[root][3]*=12/tilt;pose[root][5]*=12/tilt;}
@@ -186,7 +176,7 @@ final class RenderPose implements Overlays.Contact {
             hatScale = 1;
         }
         compose();
-        if(hair!=null&&!(request.has("hairSim")&&!request.get("hairSim").getAsBoolean())){hairReplay(clips.get(action),t);hair.apply(hairState,world);updateFeatures();}
+        if(hair!=null){hair.advance(clips.get(action),t,clock,motion);hair.apply(world,motion,clock==null?0:clock);updateFeatures();}
         var rear=anatomy!=null&&anatomy.rear()!=null?anatomy.rear().transform(world[root]):null;
         if(request.has("care")){
             var care=request.getAsJsonObject("care");anchor=new Vector3f(Rig.floats(care.getAsJsonArray("anchor")));
@@ -203,6 +193,7 @@ final class RenderPose implements Overlays.Contact {
             turn=new Matrix4f().rotateY((float)Math.toRadians(wall.get("yaw").getAsFloat()));yield=wall.get("yield").getAsBoolean();
             for(var raw:wall.getAsJsonArray("faces")){var f=Rig.floats(raw.getAsJsonArray());faces.add(new WallYield.Face(f[0],f[1],f[2],f[3],f[4]));}
         }
+        if(turn==null&&motion!=null)turn=motion.drawn(clock==null?t:clock);
         if(wall!=null||partnerFace!=null){
             if(!wallYieldBuilt){wallYieldBuilt=true;var parts=data.getAsJsonArray("parts");int n=parts.size();
                 var names=new String[n];var starts=new int[n];var counts=new int[n];

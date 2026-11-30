@@ -41,6 +41,9 @@ const actors=job.actors.map(a=>{
   const c=bounds.captain_seat;a.hull.scale=bounds.scale;a.hull.seat=[c.x*16,c.y*16,c.z*16];
   pose.wornHat={scale:1,anchor:[0,0,0],accessories:living[a.id].accessory_prefixes};
  }
+ // Hair previews: the hair mode, a world-motion preset and the video clock (seconds since the video started, per frame).
+ if(pose&&a.hair)pose.hair=a.hair;
+ if(pose&&a.motion)pose.motion=a.motion;
  // Walls stand beside the first actor only: it turns by the wall's yaw and, with yield, gives way as in the game.
  if(pose){
   const clipAt=frame=>a.clipSchedule?a.clipSchedule[frame]:a.clip;
@@ -59,6 +62,7 @@ const frames=job.times.map((t,frame)=>{
   const firstVertex=vertices.length,firstTranslucent=translucent.length;
   // Each actor stands beside its own copy of the walls: it turns by this frame's yaw and, with yield, gives way as in the game.
   if(a.pose&&job.wall)a.pose.wall={yaw:job.wall.yaws[frame],faces:job.wall.faces,yield:job.wall.yield};
+  if(a.pose&&job.clocks)a.pose.clock=job.clocks[frame];
   if(a.pose)a.pose.paperCover=a.paperSlots?(living[a.id]?.accessory_prefixes||[]):null;
   if(a.pose)a.pose.leashLoop=a.leashSlot!=null?true:null;
   if(a.pose)a.pose.iceShell=a.iceSlot!=null?(Array.isArray(a.iceSchedule)?a.iceSchedule[frame]:(a.iceSpec||{growth:1,crack:0})):null;
