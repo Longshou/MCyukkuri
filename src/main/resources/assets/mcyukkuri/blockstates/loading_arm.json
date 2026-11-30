@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "working=false": {
+      "model": "mcyukkuri:block/loading_arm"
+    },
+    "working=true": {
+      "model": "mcyukkuri:block/loading_arm_working"
+    }
+  }
+}

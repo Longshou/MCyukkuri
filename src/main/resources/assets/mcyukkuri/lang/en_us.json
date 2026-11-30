@@ -20401,5 +20401,7 @@
   "block.mcyukkuri.auto_shaver": "Auto Ring Shaver",
   "block.mcyukkuri.trauma_chamber": "Mirror & Horn Sweetening Booth",
   "block.mcyukkuri.small_yukkuri_manju": "Small Yukkuri Manju Block",
-  "block.mcyukkuri.large_yukkuri_manju": "Large Yukkuri Manju Block"
+  "block.mcyukkuri.large_yukkuri_manju": "Large Yukkuri Manju Block",
+  "block.mcyukkuri.loading_arm": "Loading Arm",
+  "entity.mcyukkuri.arm_claw": "Arm Claw"
 }

@@ -1,4 +1,4 @@
-"""Self-contained exporter for the 6 unique factory effect blocks (`brood_restraint`, `stasis_chiller`, `press_vat`, `dry_brush_cleaner`, `auto_shaver`, `trauma_chamber`).
+"""Self-contained exporter for the 7 unique factory effect blocks (`brood_restraint`, `stasis_chiller`, `press_vat`, `dry_brush_cleaner`, `auto_shaver`, `trauma_chamber`, `loading_arm`) and the entity-drawn `arm_claw_open` / `arm_claw_closed` models.
 
 Run from repository root:
     <py> art/props/factory-machines/build.py [--check]
@@ -48,6 +48,7 @@ BLOCK_IDS = (
     'dry_brush_cleaner',
     'auto_shaver',
     'trauma_chamber',
+    'loading_arm',
 )
 EXPECTED_BLOCK_MODELS = (
     'brood_restraint',
@@ -61,6 +62,10 @@ EXPECTED_BLOCK_MODELS = (
     'auto_shaver',
     'auto_shaver_active',
     *(f'trauma_chamber_stage{stage}' for stage in (0, 1, 2)),
+    'loading_arm',
+    'loading_arm_working',
+    'arm_claw_open',
+    'arm_claw_closed',
 )
 
 HEADINGS = (('north', 0), ('east', 90), ('south', 180), ('west', 270))
@@ -2097,6 +2102,233 @@ def trauma_chamber_model(stage: int) -> dict:
 
 
 # ====================================================================================================
+# 7. mcyukkuri:loading_arm (trolley head + winch) and the arm_claw open/closed models + rope strip
+# ====================================================================================================
+
+# Rope anchor under the head's sheave, and the rope eye on top of the claw (model px, centre x/z = 8).
+LOADING_ARM_ROPE_ANCHOR_Y = 4.6
+ARM_CLAW_ROPE_EYE_Y = 16.0
+# Rope strip columns inside loading_arm_rope.png (the renderer samples u 6..10 and tiles v once per block).
+LOADING_ARM_ROPE_U = (6, 10)
+
+
+def loading_arm_textures() -> dict[str, Image.Image]:
+    """Cast-iron cheeks and plate, rope-wound winch drum (idle / turning), brass gear-motor atlas, steel rope strip."""
+    D = ramp(DRUM)
+    I = ramp(IRON)
+    B = ramp(BRASS)
+    C = ramp(COPPER)
+    WG = ramp(WARM_GLOW)
+
+    iron = paint_grid(lambda x, y: (
+        D[0] if (x in (0, 15) or y in (0, 15))
+        else B[2] if (x in (2, 13) and y in (2, 13))
+        else D[3] if (x == 1 or y == 1)
+        else I[1] if noise(x, y, 'la_iron') > 0.64
+        else D[1]
+    ))
+
+    # Drum: rope coils wound round an x-axis drum read as vertical cable bands; turning shifts the lay one texel
+    # and adds a running glint.
+    drums = {}
+    for working in (False, True):
+        shift = 1 if working else 0
+        def drum_px(x, y, shift=shift, working=working):
+            if x in (0, 15):
+                return D[0]
+            if x % 2 == 0:
+                return D[1]
+            twist = (y + x // 2 + 2 * shift) % 4
+            if working and twist == 0 and (x // 2) % 2 == 0:
+                return I[4]
+            return (I[1], I[2], I[3], I[2])[twist]
+        drums[working] = paint_grid(drum_px)
+
+    # Brass atlas: gear-motor housing [0..8, 0..16], gear teeth [8..16, 0..10], warning lamp [8..16, 10..16]
+    brasses = {}
+    for working in (False, True):
+        im = new_tex(16, 16)
+        cp = im.load()
+        for y in range(16):
+            for x in range(16):
+                if x < 8:
+                    if x in (0, 7) or y in (0, 15):
+                        cp[x, y] = B[0]
+                    elif y in (4, 11):
+                        cp[x, y] = C[2]
+                    elif y in (6, 8) and 2 <= x <= 5:
+                        cp[x, y] = D[1]
+                    elif x == 1 or y == 1:
+                        cp[x, y] = B[3]
+                    else:
+                        cp[x, y] = B[1] if (x + y) % 3 == 0 else B[2]
+                elif y < 10:
+                    tooth = (y + x // 2 + (1 if working else 0)) % 2 == 0
+                    if x in (8, 15) or y in (0, 9):
+                        cp[x, y] = B[0]
+                    elif 11 <= x <= 12 and 4 <= y <= 5:
+                        cp[x, y] = D[0]
+                    else:
+                        cp[x, y] = B[3] if tooth else B[1]
+                else:
+                    if x in (8, 15) or y in (10, 15):
+                        cp[x, y] = B[0]
+                    elif working and 10 <= x <= 13 and 12 <= y <= 13:
+                        cp[x, y] = WG[3] if (x in (11, 12) and y == 12) else WG[2]
+                    elif working:
+                        cp[x, y] = WG[1]
+                    else:
+                        cp[x, y] = D[2] if (10 <= x <= 13 and 12 <= y <= 13) else B[1]
+        brasses[working] = im
+
+    # Steel rope strip: a 4-texel twisted cable in columns 6..9, transparent elsewhere; tiles vertically.
+    rope = new_tex(16, 16)
+    rp = rope.load()
+    u0, u1 = LOADING_ARM_ROPE_U
+    for y in range(16):
+        for x in range(u0, u1):
+            strand = (x - u0 + y) % 4
+            rp[x, y] = (D[1], I[1], I[3], I[2])[strand] if x not in (u0, u1 - 1) else (D[2] if strand < 2 else I[1])
+
+    return {
+        'loading_arm_iron': iron,
+        'loading_arm_drum': drums[False],
+        'loading_arm_drum_working': drums[True],
+        'loading_arm_brass': brasses[False],
+        'loading_arm_brass_working': brasses[True],
+        'loading_arm_rope': rope,
+    }
+
+
+def loading_arm_model(working: bool) -> dict:
+    """Ceiling-hung trolley head: bolt plate, twin iron cheeks, flanged rope drum, east gear, west motor, sheave."""
+    els: list[dict] = []
+    iron_all = lambda uv: {f: face('iron', uv) for f in ALL_FACES}
+
+    # Bolt plate under the overhead beam (top kept off the neighbour plane y=16)
+    els.append(box([1.0, 14.6, 2.0], [15.0, 15.9, 14.0], iron_all([1.0, 1.0, 15.0, 3.0])))
+    # Twin hanger cheeks
+    for cx0, cx1 in ((2.0, 3.4), (12.6, 14.0)):
+        els.append(box([cx0, 6.0, 3.0], [cx1, 14.55, 13.0], iron_all([1.0, 1.0, 3.0, 15.0])))
+    # Flanged rope drum (x axis): iron flanges + rope-wound core
+    for fx0, fx1 in ((3.45, 4.45), (11.55, 12.55)):
+        els.append(box([fx0, 8.0, 4.0], [fx1, 14.0, 12.0], iron_all([2.0, 2.0, 14.0, 14.0])))
+    els.append(box(
+        [4.5, 8.6, 4.6], [11.5, 13.4, 11.4],
+        {
+            **{f: face('drum', [1.0, 0.0, 15.0, 16.0]) for f in ('north', 'south', 'up', 'down')},
+            'west': face('drum', [0.0, 0.0, 1.0, 16.0]),
+            'east': face('drum', [15.0, 0.0, 16.0, 16.0]),
+        },
+    ))
+    # East spur gear (outside the east cheek) and west gear-motor housing
+    els.append(box(
+        [14.05, 8.0, 4.5], [15.4, 14.0, 11.5],
+        {f: face('brass', [8.0, 0.0, 16.0, 10.0]) for f in ALL_FACES},
+    ))
+    els.append(box(
+        [0.6, 8.4, 5.0], [1.95, 13.6, 11.0],
+        {f: face('brass', [0.0, 0.0, 8.0, 16.0]) for f in ALL_FACES},
+    ))
+    # Lower crosshead tying the cheeks, rope guide sheave under it (rope leaves at LOADING_ARM_ROPE_ANCHOR_Y)
+    els.append(box([3.45, 6.0, 5.0], [12.55, 7.4, 11.0], iron_all([1.0, 1.0, 15.0, 4.0])))
+    els.append(box(
+        [6.8, LOADING_ARM_ROPE_ANCHOR_Y, 6.8], [9.2, 5.95, 9.2],
+        {f: face('brass', [8.0, 0.0, 16.0, 6.0]) for f in ALL_FACES},
+    ))
+    # Short rope run from the drum down through the crosshead
+    els.append(box(
+        [7.5, 7.45, 7.5], [8.5, 8.55, 8.5],
+        {f: face('rope', [6.0, 0.0, 10.0, 4.0]) for f in SIDE_FACES},
+    ))
+    # Warning lamps on the north and south edges under the plate (lit while working)
+    for lz0, lz1 in ((2.0, 2.9), (13.1, 14.0)):
+        els.append(box(
+            [5.8, 12.4, lz0], [10.2, 14.5, lz1],
+            {f: face('brass', [8.0, 10.0, 16.0, 16.0]) for f in ALL_FACES},
+            shade=not working,
+        ))
+
+    suffix = '_working' if working else ''
+    return {
+        'parent': 'minecraft:block/block',
+        'render_type': 'minecraft:cutout',
+        'textures': {
+            'particle': 'mcyukkuri:block/loading_arm_iron',
+            'iron': 'mcyukkuri:block/loading_arm_iron',
+            'drum': 'mcyukkuri:block/loading_arm_drum' + suffix,
+            'brass': 'mcyukkuri:block/loading_arm_brass' + suffix,
+            'rope': 'mcyukkuri:block/loading_arm_rope',
+        },
+        'elements': els,
+    }
+
+
+def _claw_prong(side: str, open_: bool) -> list[dict]:
+    """One of four prongs. Local frame: r = outward offset from centre, t = tangential offset, y = up.
+
+    Open: arm tilts 45 deg outward, finger hangs straight with a brass pad and inward tooth (tips about 0.9 apart).
+    Closed: arm hangs straight, finger tilts 22.5 deg inward (claw about 0.5 wide).
+    """
+    axis = 'z' if side in ('east', 'west') else 'x'
+    out_sign = 1 if side in ('east', 'south') else -1
+    # + angle about z moves an element's bottom toward +x; + angle about x moves it toward -z.
+    outward = out_sign if axis == 'z' else -out_sign
+
+    def el(r0, r1, y0, y1, tex, uv, rot=None, skip=()):
+        lo, hi = (8 + r0, 8 + r1) if out_sign > 0 else (8 - r1, 8 - r0)
+        t0, t1 = 7.3, 8.7
+        a, b = ([lo, y0, t0], [hi, y1, t1]) if axis == 'z' else ([t0, y0, lo], [t1, y1, hi])
+        e = box(a, b, {f: face(tex, uv) for f in ALL_FACES if f not in skip})
+        if rot:
+            (pr, py), angle = rot
+            p = 8 + out_sign * pr
+            origin = [p, py, 8.0] if axis == 'z' else [8.0, py, p]
+            e['rotation'] = {'origin': [round(v, 4) for v in origin], 'axis': axis, 'angle': angle * outward}
+        return e
+
+    iron_uv = [1.0, 1.0, 3.0, 15.0]
+    pivot_r, pivot_y = 3.3, 9.9
+    els = []
+    if open_:
+        arm_len = 5.0
+        els.append(el(2.6, 4.0, pivot_y - arm_len, pivot_y, 'iron', iron_uv, ((pivot_r, pivot_y), 45)))
+        end_r = pivot_r + arm_len * 0.7071
+        end_y = pivot_y - arm_len * 0.7071
+        els.append(el(end_r - 0.85, end_r + 0.85, end_y - 0.6, end_y + 0.65, 'brass', [8.0, 0.0, 16.0, 6.0]))
+        els.append(el(end_r - 0.7, end_r + 0.7, 1.0, end_y - 0.65, 'iron', iron_uv))
+        els.append(el(end_r - 0.7, end_r + 0.7, 0.3, 0.95, 'brass', [8.0, 0.0, 16.0, 6.0]))
+        els.append(el(end_r - 1.65, end_r - 0.75, 0.3, 1.3, 'brass', [8.0, 0.0, 16.0, 6.0]))
+    else:
+        els.append(el(2.6, 4.0, 5.3, pivot_y, 'iron', iron_uv))
+        els.append(el(2.45, 4.15, 4.05, 5.25, 'brass', [8.0, 0.0, 16.0, 6.0]))
+        els.append(el(2.6, 4.0, 1.35, 4.0, 'iron', iron_uv, ((pivot_r, 4.0), -22.5)))
+        els.append(el(2.6, 4.0, 0.4, 1.3, 'brass', [8.0, 0.0, 16.0, 6.0], ((pivot_r, 4.0), -22.5)))
+    return els
+
+
+def arm_claw_model(open_: bool) -> dict:
+    """Entity-drawn claw: brass rope eye on top (y = ARM_CLAW_ROPE_EYE_Y), iron hub, brass collar, four prongs."""
+    els: list[dict] = [
+        box([7.0, 14.6, 7.0], [9.0, 15.95, 9.0], {f: face('brass', [8.0, 0.0, 16.0, 6.0]) for f in ALL_FACES}),
+        box([5.0, 11.0, 5.0], [11.0, 14.55, 11.0], {f: face('iron', [2.0, 2.0, 14.0, 14.0]) for f in ALL_FACES}),
+        box([4.4, 10.0, 4.4], [11.6, 10.95, 11.6], {f: face('brass', [0.0, 0.0, 8.0, 16.0]) for f in ALL_FACES}),
+    ]
+    for side in ('north', 'east', 'south', 'west'):
+        els.extend(_claw_prong(side, open_))
+    return {
+        'parent': 'minecraft:block/block',
+        'render_type': 'minecraft:cutout',
+        'textures': {
+            'particle': 'mcyukkuri:block/loading_arm_iron',
+            'iron': 'mcyukkuri:block/loading_arm_iron',
+            'brass': 'mcyukkuri:block/loading_arm_brass',
+        },
+        'elements': els,
+    }
+
+
+# ====================================================================================================
 # Export, Manifest & Validation
 # ====================================================================================================
 
@@ -2122,6 +2354,7 @@ def collect_outputs() -> dict[Path, bytes]:
         **dry_brush_cleaner_textures(),
         **auto_shaver_textures(),
         **trauma_chamber_textures(),
+        **loading_arm_textures(),
     }
     for name, im in textures.items():
         raw_png = _encode_png(im)
@@ -2211,7 +2444,19 @@ def collect_outputs() -> dict[Path, bytes]:
         {'parent': 'mcyukkuri:block/trauma_chamber_stage0'}
     )
 
-    # 7. Empty survival loot tables (plant-only non-harvestable blocks)
+    # 7. loading_arm models, blockstate, item model; arm_claw open/closed models (entity-drawn, no blockstate)
+    arm_variants = {}
+    for working in (False, True):
+        model_name = 'loading_arm' + ('_working' if working else '')
+        files[RUNTIME_ASSETS / 'models/block' / f'{model_name}.json'] = _encode_json(loading_arm_model(working))
+        arm_variants[f'working={str(working).lower()}'] = {'model': f'mcyukkuri:block/{model_name}'}
+    files[RUNTIME_ASSETS / 'blockstates/loading_arm.json'] = _encode_json({'variants': arm_variants})
+    files[RUNTIME_ASSETS / 'models/item/loading_arm.json'] = _encode_json({'parent': 'mcyukkuri:block/loading_arm'})
+    for open_ in (True, False):
+        model_name = 'arm_claw_open' if open_ else 'arm_claw_closed'
+        files[RUNTIME_ASSETS / 'models/block' / f'{model_name}.json'] = _encode_json(arm_claw_model(open_))
+
+    # 8. Empty survival loot tables (plant-only non-harvestable blocks)
     empty_loot = _encode_json({'type': 'minecraft:block', 'pools': []})
     for block_id in BLOCK_IDS:
         files[RUNTIME_DATA / f'loot_table/blocks/{block_id}.json'] = empty_loot

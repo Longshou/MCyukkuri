@@ -7,7 +7,8 @@
     "blocks": [
       "brood_restraint",
       "stasis_chiller",
-      "press_vat"
+      "press_vat",
+      "loading_arm"
     ]
   },
   "items": {

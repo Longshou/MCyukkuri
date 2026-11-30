@@ -205,6 +205,103 @@ def place_prop(a, prop_id, offset, scale=1.0, turn=0):
     return np.c_[v, out_uv, n]
 
 
+def rope_mesh(a, top, bottom, half_width=0.045):
+    """Two crossed quads of `loading_arm_rope` (u 6..10) from `top` to `bottom`, tiled once per block of length."""
+    top, bottom = np.asarray(top, float), np.asarray(bottom, float)
+    origin = a.tex('mcyukkuri:block/loading_arm_rope')
+    out = []
+    length = float(np.linalg.norm(top - bottom))
+    steps = max(1, int(np.ceil(length)))
+    for k in range(steps):
+        t0, t1 = k / steps, (k + 1) / steps
+        p0, p1 = top + (bottom - top) * t0, top + (bottom - top) * t1
+        v1 = 16.0 * (t1 - t0) * length
+        for side, normal in (((half_width, 0, 0), (0, 0, 1)), ((0, 0, half_width), (1, 0, 0))):
+            s = np.array(side)
+            quad = [p0 - s, p1 - s, p1 + s, p0 + s]
+            uvs = [(6, 0), (6, v1), (10, v1), (10, 0)]
+            for tri in ((0, 1, 2), (0, 2, 3)):
+                for i in tri:
+                    out.append([*quad[i], *(np.array(uvs[i]) / 1024 + origin), *normal])
+    return np.array(out).reshape(-1, 8)
+
+
+def render_loading_arm(jar, out):
+    """Loading arm head (idle / working), rope and the claw open / closed, beside the 2A head for family match."""
+    a = ShippedAssets(jar)
+    work = out / '_work'
+    work.mkdir(parents=True, exist_ok=True)
+    floor = lambda x0, z0, x1, z1, y=-1: [
+        model_at(a, 'minecraft:polished_andesite' if (x + z) % 2 == 0 else 'minecraft:stone_bricks', {}, (x, y, z))
+        for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
+    ]
+    claw = lambda open_, pos: a.faces('mcyukkuri:block/arm_claw_' + ('open' if open_ else 'closed'), offset=pos)
+    anchor_y = 4.6 / 16
+
+    # 1. Lift over the pen fence: beam at y=4, idle head at y=3, rope down to the closed claw gripping a juvenile.
+    a._body_tex_slots = {}
+    body_y = 1.75
+    lift = place_bodies(a, [{'model': 'reimu', 'scale': 0.55, 'pos': (0.5, body_y, 0.5), 'yaw_turns': 0, 'face': 'afraid'}], work)
+    top = float(lift[:, 1].max())
+    claw_y = top - 3.0 / 16
+    fence = {'north': 'false', 'south': 'false', 'east': 'true', 'west': 'true', 'waterlogged': 'false'}
+    scene = (
+        [model_at(a, 'minecraft:polished_deepslate', {}, (x, 4, 0)) for x in (-1, 0, 1, 2)]
+        + [model_at(a, 'mcyukkuri:loading_arm', {'working': 'true'}, (0, 3, 0))]
+        + [model_at(a, 'minecraft:oak_fence', fence, (x, y, 1)) for x in (-1, 0, 1, 2) for y in (0,)]
+        + [model_at(a, 'minecraft:rail', {'shape': 'east_west', 'waterlogged': 'false'}, (x, 0, 2)) for x in (-1, 0, 1, 2)]
+        + floor(-1, -1, 2, 3)
+    )
+    cart = minecart_mesh(a, (0.0, 0.06, 2.0))
+    lift_im = view(a, np.concatenate(scene + [cart, lift, claw(False, (0, claw_y, 0)),
+                                              rope_mesh(a, (0.5, 3 + anchor_y, 0.5), (0.5, claw_y + 1.0, 0.5))]),
+                   out, '_la_lift', 900, 640, 2.35, 0.26, 2.9, 2.0)
+
+    # 2. Heads: idle and working loading arm beside the 2A dry brush head (same M7 family).
+    heads = (
+        [model_at(a, 'mcyukkuri:loading_arm', {'working': 'false'}, (-2, 1, 0)),
+         model_at(a, 'mcyukkuri:loading_arm', {'working': 'true'}, (0, 1, 0)),
+         model_at(a, 'mcyukkuri:dry_brush_cleaner', {'facing': 'east', 'active': 'false'}, (2, 1, 0)),
+         model_at(a, 'minecraft:polished_deepslate', {}, (2, 0, 0))]
+        + [model_at(a, 'minecraft:polished_deepslate', {}, (x, 2, 0)) for x in (-2, 0)]
+    )
+    heads_im = view(a, np.concatenate(heads), out, '_la_heads', 900, 640, 2.6, 0.20, 2.3, 1.4)
+
+    # 3. Claw open descending over a juvenile, claw closed alone (actual size against the body).
+    a._body_tex_slots = {}
+    pen = place_bodies(a, [{'model': 'marisa', 'scale': 0.55, 'pos': (0.5, 0.0, 0.5), 'yaw_turns': 0, 'face': 'afraid'}], work)
+    pen_top = float(pen[:, 1].max())
+    claws = (
+        [claw(True, (0, pen_top - 1.0 / 16, 0)), claw(False, (1.6, 0.25, 0))]
+        + floor(-1, -1, 2, 1)
+    )
+    claws_im = view(a, np.concatenate(claws + [pen, rope_mesh(a, (0.5, 2.9, 0.5), (0.5, pen_top - 1.0 / 16 + 1.0, 0.5)),
+                                                rope_mesh(a, (2.1, 2.6, 0.5), (2.1, 1.25, 0.5))]),
+                    out, '_la_claws', 900, 640, 2.30, 0.18, 1.9, 0.9)
+
+    panels = [
+        ps.label(lift_im, '1. 吊臂夹起幼体越过栏杆', '小车挂在梁下，钢索放下合拢的吊爪，抓住头顶把它吊过栏杆，下面是等着的矿车'),
+        ps.label(heads_im, '2. 吊臂小车（待机 / 运转）与 2A 机头同族', '左待机、中运转（卷筒转动、黄铜齿轮错齿、警示灯亮），右为 2A 干刷机头作对照'),
+        ps.label(claws_im, '3. 张开的吊爪下降罩住头顶 / 合拢的吊爪', '张开约 0.9 格罩住个体，合拢后约 0.5 格宽，爪尖收进头顶'),
+    ]
+    for i, im in enumerate(panels):
+        im.save(out / f'loading-arm-{i + 1}.png')
+    for tmp in ('_la_lift', '_la_heads', '_la_claws'):
+        (out / f'{tmp}.png').unlink(missing_ok=True)
+    lines = (
+        '吊臂夹起幼体越过栏杆，钢索从小车卷筒放下，下面是等着的矿车。',
+        '吊臂小车待机与运转对比，右侧 2A 干刷机头作同族对照。',
+        '张开的吊爪罩住头顶与合拢的吊爪，按实际大小与幼体并排。',
+    )
+    figs = '\n'.join(f'<figure><img src="loading-arm-{i + 1}.png"><figcaption>{t}</figcaption></figure>' for i, t in enumerate(lines))
+    (out / 'index.html').write_text(
+        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>装载吊臂与吊爪</title>'
+        '<style>body{font-family:"Microsoft YaHei",sans-serif;background:#eef2ec;max-width:960px;margin:0 auto;padding:20px}'
+        'img{max-width:100%;border:1px solid #cbd5e1;border-radius:6px}figure{margin:0 0 18px}</style></head><body>'
+        f'<h1>装载吊臂与吊爪</h1>\n{figs}\n</body></html>\n', encoding='utf-8')
+    return sorted(a.missing)
+
+
 _FAMILY_JSON = None
 
 
@@ -1603,9 +1700,15 @@ def main():
     ap.add_argument('--minecraft-resources', type=Path, required=True)
     ap.add_argument('--out', type=Path, default=Path(os.environ.get('MCYUKKURI_PREVIEWS', 'F:/yukkuri/.local/previews')) / 'factory-v7')
     ap.add_argument('--keep-audit-frames', action='store_true', help='Keep _work/_audit_video_frames.png for reviewer inspection')
+    ap.add_argument('--loading-arm', action='store_true', help='Only render the loading arm and claw page into --out')
     args = ap.parse_args()
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
+    if args.loading_arm:
+        missing = render_loading_arm(args.minecraft_resources, out)
+        shutil.rmtree(out / '_work', ignore_errors=True)
+        print('Rendered loading arm page to:', out, '| omitted:', ', '.join(missing) or 'none')
+        return
 
     render_flow_diagram(out)
     missing = set()

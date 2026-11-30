@@ -20399,5 +20399,7 @@
   "block.mcyukkuri.auto_shaver": "自動リング剃毛機",
   "block.mcyukkuri.trauma_chamber": "鏡音糖度調整ブース",
   "block.mcyukkuri.small_yukkuri_manju": "小ゆっくりまんじゅう（設置）",
-  "block.mcyukkuri.large_yukkuri_manju": "大ゆっくりまんじゅう（設置）"
+  "block.mcyukkuri.large_yukkuri_manju": "大ゆっくりまんじゅう（設置）",
+  "block.mcyukkuri.loading_arm": "積み込みアーム",
+  "entity.mcyukkuri.arm_claw": "吊りクロー"
 }
