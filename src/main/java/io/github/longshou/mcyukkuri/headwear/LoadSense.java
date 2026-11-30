@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.headwear;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashMap;
+import java.util.WeakHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -27,19 +27,17 @@ public final class LoadSense {
 
     private LoadSense() {}
 
-    /** The overload draws each parent has survived (memory only, not saved): she keeps what she learnt when she picks up her hat and
-     *  puts it down again. Least recently scared are forgotten past the bound. */
-    private static final Map<UUID, Integer> MISSES = Collections.synchronizedMap(new LinkedHashMap<>(16, .75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<UUID, Integer> eldest) { return size() > 512; }
-    });
+    /** The overload draws each parent (any object standing for her body) has survived, in memory only: she keeps what she learnt when
+     *  she picks up her hat and puts it down again, and forgets it with her body (a reload). */
+    private static final Map<Object, Integer> MISSES = Collections.synchronizedMap(new WeakHashMap<>());
 
-    public static int misses(UUID parent) { return MISSES.getOrDefault(parent, 0); }
+    public static int misses(Object parent) { return MISSES.getOrDefault(parent, 0); }
 
     /** She survived an overload draw. */
-    public static int nearMiss(UUID parent) { return MISSES.merge(parent, 1, Integer::sum); }
+    public static int nearMiss(Object parent) { return MISSES.merge(parent, 1, Integer::sum); }
 
     /** She is gone (a test, a death): nothing to remember. */
-    public static void forget(UUID parent) { MISSES.remove(parent); }
+    public static void forget(Object parent) { MISSES.remove(parent); }
 
     /** The relative error of her read: .30 at intelligence 0, .19 at 25, .105 at 50, .056 at 75, .04 at 100. */
     public static double sigma(int intelligence) {

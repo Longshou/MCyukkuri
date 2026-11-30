@@ -337,7 +337,7 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         double ratio = HullBounds.loadRatio(scale, sizes(bodies));
         if (warning >= 1) return new LoadSense.Read(ratio, ratio, 0, 0, warning);
         var personality = reader.life().personality();
-        int misses = LoadSense.misses(reader.getUUID());
+        int misses = LoadSense.misses(reader);
         long seed = LoadSense.seed(reader.getUUID(), misses, bodies.stream().map(YukkuriEntity::getUUID).toList());
         var read = LoadSense.read(ratio, warning, personality.intelligence(), personality.boldness(), personality.attachment(), misses, seed);
         GameplayLog.limited(reader, "aquatic", "load.estimate." + Long.toHexString(seed) + "." + Math.round(ratio * 20), 600,

@@ -144,11 +144,11 @@ public final class AquaticLife {
     /** An overload draw her hull survived: she looks down at it, worried, and reads her hull twice as accurately from now on
      *  ({@link LoadSense#nearMiss}: the next read is a new one, and she keeps it when she puts her hat down again), so a hull she carried over its limit by mistake is unloaded. */
     static void nearMiss(PlacedHatEntity hat, double ratio) {
-        var id = hat.ownerYukkuri();
-        if (id != null) LoadSense.nearMiss(id);
         var parent = hat.owner();
-        if (parent == null || !parent.isAlive() || parent.life().isSleeping() || parent.getVehicle() != hat) return;
-        int misses = LoadSense.misses(parent.getUUID()), intelligence = parent.life().personality().intelligence();
+        if (parent == null) return;
+        LoadSense.nearMiss(parent);
+        if (!parent.isAlive() || parent.life().isSleeping() || parent.getVehicle() != hat) return;
+        int misses = LoadSense.misses(parent), intelligence = parent.life().personality().intelligence();
         GameplayLog.event(parent, "aquatic", "hull feels heavy hat={} ratio={} near_misses={}", hat.getUUID(),
                 String.format(Locale.ROOT, "%.3f", ratio), misses);
         // the first scare, and each one that still sharpens her read; once she reads it as well as she can, a survived draw is no news
