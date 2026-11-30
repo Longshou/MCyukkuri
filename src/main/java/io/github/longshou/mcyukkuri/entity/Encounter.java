@@ -35,7 +35,7 @@ public final class Encounter {
     /** A detour shorter than this is a shift aside (a veer while walking on), not a yield. */
     private static final double MINOR = 1.2;
     /** A yielder stands and turns until the way to its next waypoint is within this many degrees of its facing, then walks on while it finishes the turn (never off backwards). */
-    static final double TURN_FIRST = 55;
+    public static final double TURN_FIRST = 55;
     /** Keeper stops at this gap to a yielder still on its line and goes on once it is off the line or past RELEASE (a band in distance, one stop). */
     static final double HOLD = .6, RELEASE = 2;
     /** Failure bounds (ticks): a yielder that does not move, a keeper that stopped walking or does not move; ticks a body keeps a spoken line to itself. */
