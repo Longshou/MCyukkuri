@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 美术：摇臀舞动作第 2 版（转身亮臀、前倾、左右甩） | `.worktrees/wp-rump-dance-r2` | lore author.py/recipe.json (rump_dance), motion_corrections.json, social/RumpDance (if turn needs code) |
 
 ## 玩法待办
 
