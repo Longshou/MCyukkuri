@@ -391,6 +391,8 @@
     "rain_hat_fetch": "PD-38",
     "own_hat_placed": "PD-39",
     "hat_headcount": "PD-40",
+    "hat_load_misjudge": "PD-41",
+    "hat_sever_dim": "PD-42",
     "rule_ask_innocent": "TN-83",
     "rule_question_brood": "TN-84",
     "rule_question_lie": "TN-85",

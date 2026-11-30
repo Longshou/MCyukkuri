@@ -66,6 +66,16 @@ class LoadSenseTest {
         assertEquals(seed, LoadSense.seed(parent, 0, List.of(b, a)), "growth alone is no new read");
     }
 
+    @Test void theSeedMatchesTheSceneScriptsMirror() {
+        // scripts/museum_scenarios_parts picks scene uuids with a Python copy of this arithmetic; both must give these numbers
+        var parent = new UUID(1, 2);
+        var riders = List.of(new UUID(3, 4), new UUID(-5, 6));
+        assertEquals(-4354685564936813631L, LoadSense.seed(parent, 0, riders));
+        assertEquals(0.41939654559866457, LoadSense.unit(LoadSense.seed(parent, 0, riders)), 1e-15);
+        assertEquals(-4354685564936813569L, LoadSense.seed(parent, 2, riders));
+        assertEquals(0.8246093027464307, LoadSense.unit(LoadSense.seed(parent, 2, riders)), 1e-15);
+    }
+
     @Test void aDimBoldAttachedParentAcceptsWhatACleverCautiousOneRefuses() {
         double dimLimit = WARNING + LoadSense.margin(10, 85, 85), cleverLimit = WARNING + LoadSense.margin(90, 20, 20);
         assertEquals(1.15, dimLimit, 1e-9);

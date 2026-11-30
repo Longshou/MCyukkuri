@@ -437,50 +437,67 @@ def _wait_answer(after, owner, parent):
     return None
 
 
+def _load_sigma(intelligence, misses=0):
+    """LoadSense.sigma: the relative error of a parent's read of the hull's load, halved for each overload draw the hull survived."""
+    return max(.04, (.04 + .26 * (1 - intelligence / 100) ** 2) / 2 ** misses)
+
+
+def _load_estimates(window, owner, intelligence):
+    """Every `load estimate` the parent logged: what she perceived stays within sigma of the real ratio, sigma is the formula's for
+    her intelligence (halved per survived draw), and `accept` agrees with the limit. Returns (failure, rows of
+    (position, real, est, sigma, limit, accept))."""
+    allowed = [_load_sigma(intelligence, n) for n in range(6)]
+    rows = []
+    for m in re.finditer(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* load estimate hat=\S+ riders=\d+ real=(\S+) est=(\S+) sigma=(\S+) '
+                         r'margin=(\S+) limit=(\S+) accept=(true|false)', window):
+        real, est, sigma, margin, limit = map(float, m.groups()[:5])
+        if not any(abs(sigma - a) <= .0011 for a in allowed):
+            return f'{owner}: load estimate sigma={sigma} is not the formula\'s for intelligence {intelligence} {allowed}', rows
+        if abs(est / real - 1) > sigma + .003:
+            return f'{owner}: perceived {est} is further than sigma {sigma} from the real {real}', rows
+        if abs(limit - .85 - margin) > .0011:
+            return f'{owner}: limit {limit} is not the warning line plus margin {margin}', rows
+        if m[6] != str(est <= limit + .0005).lower() and abs(est - limit) > .0015:
+            return f'{owner}: accept={m[6]} disagrees with est {est} against limit {limit}', rows
+        rows.append((m.start(), real, est, sigma, limit, m[6] == 'true'))
+    return None, rows
+
+
 def _load_warning_choice(window):
-    """Both kinds of parent at the load warning (FEATURES 载重): the ordinary parent reads her hull's load warning and takes the
-    family ashore to unload before it goes over; the keeper (low intelligence, high friendliness) ignores it and keeps going
-    until it capsizes, then keeps all her young. The `early` family's young grow only into the warning: she must turn for the
-    bank and land them, with no overload capsize and nobody dismissed."""
-    for parent, exceptional in (('early', False), ('kind', True)):
-        failure, owner, boats, overloaded_growth = _overload_hull(window, 'hat_load_warning', parent, exceptional)
+    """Both parents at the load warning (FEATURES 载重), the same hull load 0.96 (no overload): the clever, cautious one reads it as
+    past her limit, takes the family ashore to unload before it goes over and, with the young her full hull left on the bank, looks
+    back at it from the hull; the dim, bold, attached one reads it within hers and sails on. Nobody is dismissed, nothing capsizes."""
+    for parent, intelligence in (('early', 90), ('rash', 10)):
+        failure, owner, boats, _grown = _overload_hull(window, 'hat_load_warning', parent, False)
         if failure:
             return failure
-        capsized = re.search(r'\[hat\][^\n]*uuid=' + boats + r'[^\n]* capsized cause=too_heavy\b[^\n]*thrown=[1-9]', window)
-        dismissals = list(re.finditer(r'\[family\][^\n]*uuid=' + owner + r'[^\n]* parent dismissed child=(\S+)', window))
-        if exceptional:
-            if not overloaded_growth:
-                return f'{parent}: no real growth into overload'
-            if capsized is None:
-                return f'{parent}: no overload capsize in this random run'
-            thrown = re.search(
-                r'\[water\][^\n]*uuid=' + owner + r'[^\n]* thrown clip=boat_thrown start=\d+ face=(\S+) declared=(\S+)',
-                window[capsized.end():])
-            if thrown is None:
-                return f'{parent}: captain did not play boat_thrown on capsize'
-            if thrown[1] != thrown[2]:
-                return f'{parent}: boat_thrown showed face={thrown[1]} declared={thrown[2]}'
-            if dismissals or not re.search(r'\[family\][^\n]*uuid=' + owner + r'[^\n]* overload keeps children', window[capsized.end():]):
-                return 'exceptional parent did not keep all children after overload'
-            if re.search(r'\[aquatic\][^\n]*uuid=' + owner + r'[^\n]* load heavy ', window):
-                return 'exceptional parent reacted to the load warning'
-            failure = _carried_boarding(window, owner)
-            if failure:
-                return failure
+        failure, rows = _load_estimates(window, owner, intelligence)
+        if failure:
+            return failure
+        late = [row for row in rows if row[1] >= .9]
+        if not late:
+            return f'{parent}: never read the hull at its warning load (no load estimate at real >= 0.9)'
+        if re.search(r'\[hat\][^\n]*uuid=' + boats + r'[^\n]* capsized cause=too_heavy\b', window):
+            return f'{parent}: the hull capsized from overload though its young grow only into the warning'
+        if list(re.finditer(r'\[family\][^\n]*uuid=' + owner + r'[^\n]* parent dismissed child=(\S+)', window)):
+            return f'{parent}: dismissed a young without an overload capsize'
+        heavy = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r'[^\n]* load heavy hat=' + boats + r'[^\n]* reason=unload_ashore', window)
+        if parent == 'rash':
+            if not any(row[5] for row in late):
+                return 'rash: never read the warning load as acceptable (accept=true at real >= 0.9)'
+            if heavy:
+                return 'rash: unloaded at the warning though she read it within her limit'
             continue
-        if parent == 'early' and capsized is not None:
-            return 'early: the hull capsized from overload though its young grow only into the warning'
+        if not any(not row[5] for row in late):
+            return 'early: never read the warning load as past her limit (accept=false at real >= 0.9)'
         if parent == 'early' and len(re.findall(r'\[action\][^\n]*uuid=' + _uuid_text('hat_load_warning', 'early2')
                                                 + r' [^\n]* refused id=hop [^\n]*detail=no_spot', window)) > 1:
             return 'early2: hopped for a hull with no spot more than once'
-        # in time: the load warning sends her ashore, the family lands, and nobody is dismissed
-        heavy = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r'[^\n]* load heavy hat=' + boats + r'[^\n]* reason=unload_ashore', window)
+        # in time: the load warning sends her ashore and the family lands
         if heavy is None:
             return f'{parent}: neither unloaded at the load warning nor capsized'
         if not re.search(r'\[intent\][^\n]*uuid=' + owner + r'[^\n]* end id=come_ashore result=DONE\b', window[heavy.end():]):
             return f'{parent}: turned for the bank at the load warning but never landed the family'
-        if dismissals:
-            return f'{parent}: dismissed a young without an overload capsize'
         # the trade-off seen without a capsize: the young her full hull left on the bank gets her look back from the hull
         left = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out left_ashore=\{[^}]*=hull_full', window)
         if left and not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount left child=\S+ reason=hull_full returns=true', window):
@@ -494,6 +511,73 @@ def _load_warning_choice(window):
             failure = _wait_answer(window[left.end():], owner, parent)
             if failure:
                 return failure
+    return None
+
+
+def _load_misjudge(window):
+    """Three parents read the same hull (real load 1.06, over capacity) with errors that shrink with intelligence. The overload
+    draw that does not capsize (94 percent) is the near miss: she looks down at the hull, worried (`hull feels heavy`), and reads
+    it with half the error from then on. The clever and the middling parent then refuse that load and unload ashore; the dim, bold,
+    attached one reads it within her limit and sails on. A family whose draw capsized plays the overload verdict instead (not
+    counted); two of the three must have had the near miss."""
+    survived = 0
+    for parent, intelligence, _traits, _label in _LOAD_PARENTS:
+        failure, owner, boats, _grown = _overload_hull(window, 'hat_load_misjudge', parent, False)
+        if failure:
+            return failure
+        failure, rows = _load_estimates(window, owner, intelligence)
+        if failure:
+            return failure
+        if not rows:
+            return f'{parent}: logged no load estimate'
+        if re.search(r'\[hat\][^\n]*uuid=' + boats + r'[^\n]* capsized cause=too_heavy\b', window):
+            if not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* overload verdict ', window):
+                return f'{parent}: the hull capsized from overload and no overload verdict followed'
+            continue
+        miss = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* hull feels heavy hat=' + boats + r' ratio=(\S+) near_misses=1\b', window)
+        if miss is None:
+            return f'{parent}: the overload draw was survived but she did not feel the hull heavy'
+        if not 1.0 < float(miss[1]) < 1.15:
+            return f'{parent}: the near miss was at ratio {miss[1]}, not the staged 1.06'
+        after = [row for row in rows if row[0] > miss.start() and row[1] > 1]
+        if not after:
+            return f'{parent}: read no load estimate of the overloaded hull after the near miss'
+        if any(abs(row[3] - _load_sigma(intelligence, 1)) > .0011 for row in after[:1]):
+            return f'{parent}: her first read after the near miss did not have the halved error {_load_sigma(intelligence, 1):.3f}: {after[0]}'
+        heavy = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r'[^\n]* load heavy hat=' + boats + r'[^\n]* reason=unload_ashore', window[miss.end():])
+        if parent == 'dim':
+            if not any(row[5] for row in after):
+                return 'dim: never read the overloaded hull within her limit after the near miss'
+            if heavy:
+                return 'dim: unloaded although she read the hull within her limit'
+        else:
+            if not any(not row[5] for row in after):
+                return f'{parent}: never read the overloaded hull as past her limit after the near miss'
+            if heavy is None:
+                return f'{parent}: read the hull as past her limit but never turned for the bank to unload'
+        survived += 1
+    if survived < 2:
+        return f'only {survived} of 3 families had the near miss (the rest capsized): the premise did not happen'
+    return None
+
+
+def _severance_dim(window):
+    """The simple kind parent (intelligence <= 25, friendliness >= 75) is on a hull that capsizes from overload and still keeps
+    every child: the verdict is KEEP and nobody is dismissed."""
+    failure, owner, boats, overloaded_growth = _overload_hull(window, 'hat_sever_dim', 'kind', True)
+    if failure:
+        return failure
+    if not overloaded_growth:
+        return 'kind: no real growth into overload'
+    capsized = re.search(r'\[hat\][^\n]*uuid=' + boats + r' t=(\d+)[^\n]* capsized cause=too_heavy\b[^\n]*thrown=[1-9]', window)
+    if capsized is None:
+        return 'kind: no overload capsize in this random run'
+    if not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* overload verdict child=\S+ verdict=KEEP ', window[capsized.end():]):
+        return 'kind: the capsize did not end in the KEEP verdict'
+    if re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* overload verdict [^\n]*verdict=DRIVE_', window):
+        return 'kind: judged to drive a child out'
+    if re.search(r'\[family\][^\n]*uuid=' + owner + r'[^\n]* parent dismissed child=', window):
+        return 'kind: dismissed a child'
     return None
 
 
@@ -1030,8 +1114,8 @@ pond('cargo', '帽里存粮取食，空帽打下', '帽里存粮取食，空帽�
                 forbid=[r'\[body\][^\n]* invariant\b'],
                 readout=[f'yukkuri status {sel("a")} raw', f'yukkuri status {sel("full")} raw']))
 
-_TEARFUL = dict(intelligence=55, friendliness=20, attachment=65, self_control=45)
-_COLD = dict(intelligence=55, friendliness=20, attachment=15, self_control=40)
+_TEARFUL = dict(intelligence=55, friendliness=20, attachment=65, boldness=80, self_control=45)
+_COLD = dict(intelligence=55, friendliness=20, attachment=15, boldness=80, self_control=40)
 _PLEAD_KID = dict(attachment=75, friendliness=60, boldness=45, self_control=70)
 _FREEZE_KID = dict(attachment=45, friendliness=60, boldness=35, self_control=70)
 _SULK_KID = dict(attachment=20, friendliness=60, boldness=45, self_control=70)
@@ -1157,26 +1241,25 @@ _severance_scene('hat_sever_sulk', '超载断亲：赌气哼走',
                  '翻船后冷淡亲油赶走最大孩子：感情淡薄的孩子冷嘲、哼气长留、走远途中补哼，全程不流泪；冷淡手足冷眼留在原地，不上前也不露笑脸',
                  'sulk', '冷淡·哼走', _COLD, _SULK_KID, 'DRIVE_COLD', 'sulk', child2_traits=_SIB_COLD, step_in=False)
 
-pond('hat_load_warning', '载重警戒，亲油靠岸卸人', '载重警戒，亲油靠岸卸人',
-     '两位亲油各带孩子：北侧普通亲油看到帽船吃水下沉、多晃（载重警戒）就划回岸边卸下全家，再出航只带载得下的孩子；南侧低智力高友善的亲油不理会警戒，载着全家直到翻船，之后仍认全部孩子',
+pond('hat_load_warning', '载重警戒：谨慎亲油卸人，大胆亲油照划', '载重警戒：谨慎亲油卸人，大胆亲油照划',
+     '两位亲油带着同样的孩子，帽船同样吃水下沉进载重警戒（真实载重 0.96，不超载）：北侧聪明谨慎的亲油从帽的下沉和多晃读出载重已近上限，划回岸边卸下全家，再出航只带载得下的孩子；南侧愚钝、大胆又依恋孩子的亲油读不准，只觉得还在自己肯接受的范围，照常划着',
      '约 5 分钟，建议倍速',
-     [*_overload_family('hat_load_warning', 'early', -4, False, '智55·友善70', intelligence=55, friendliness=70),
-      *_overload_family('hat_load_warning', 'kind', 4, True, '智20·友善80', intelligence=20, friendliness=80)],
+     [*_overload_family('hat_load_warning', 'early', -4, False, '智90·谨慎', intelligence=90, boldness=20, attachment=25, friendliness=70),
+      *_overload_family('hat_load_warning', 'rash', 4, False, '智10·大胆依恋', intelligence=10, boldness=85, attachment=85, friendliness=50)],
      late=[f'execute as {sel("early")} on vehicle run tag @s add seat_reload',
-           *_overload_growth('early', _WARNING_STEPS), *_overload_growth('kind', _OVERLOAD_STEPS)],
+           *_overload_growth('early', _WARNING_STEPS), *_overload_growth('rash', _WARNING_STEPS)],
      capture=dict(shots=(1, 600, 2400, 5200), sequences=((600, 5200, 200), (1400, 2600, 4))),
-     note='本场景不断亲：北侧普通亲油演的是「卸人」这一取舍——先看到她皱眉哭一声再划回岸卸人，再出航时载不下的最大孩子留在岸上，她在帽上回头看它一眼，孩子按性格哭、哼或发火（日志 overload beat start … ferry=true → overload left ashore child answers）；南侧不理会警戒、翻船后全认，不演取舍。'
-          '日志 [aquatic] load heavy … reason=unload_ashore → come_ashore 结束 DONE → set_out left_ashore（hull_full）；另一位记 capsized cause=too_heavy 与 overload keeps children。'
-          '读 load changed 看载重、概率与抽值；不强制翻船或死亡，真实碰撞、拒绝和水伤保留，整窗不得有人饿死。',
-     reads=[('读北侧普通亲油（只进警戒）', f'yukkuri status {sel("early")} raw'),
-            ('读低智力高友善亲油', f'yukkuri status {sel("kind")} raw'),
-            ('读低智力高友善亲油的最大孩子', f'yukkuri status {sel("kind3")} raw'),
+     note='本场景不断亲：两位亲油的帽船载重相同（0.96），差别只在她们各自读到的载重（LoadSense：误差随智力缩小，肯接受的上限随大胆与依恋抬高）。'
+          '北侧谨慎亲油日志 [aquatic] load estimate … accept=false → load heavy … reason=unload_ashore → come_ashore 结束 DONE → set_out left_ashore（hull_full），载不下的最大孩子留岸时她回头叮嘱它等着（overload beat start … ferry=true → overload left ashore child answers）；'
+          '南侧亲油 load estimate … accept=true，没有 load heavy，也不翻船（载重未超过容量，翻船概率为 0）。读 load estimate 看真实载重、她读到的值、误差 sigma 与上限；不强制翻船或死亡，整窗不得有人饿死。',
+     reads=[('读北侧谨慎亲油', f'yukkuri status {sel("early")} raw'),
+            ('读南侧大胆亲油', f'yukkuri status {sel("rash")} raw'),
+            ('读南侧亲油的最大孩子', f'yukkuri status {sel("rash3")} raw'),
             ('读载重帽', 'data get entity @e[tag=seat_reload,limit=1]')],
      smoke=dict(ticks=6000, reload=(60, '@e[tag=seat_reload,limit=1]'),
-                expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=3\b[^\n]*food=0\b',
-                        r'\[hat\][^\n]* scenario place [^\n]*place=CABIN\b[\s\S]*\[hat\][^\n]* scenario place [^\n]*place=BRIM\b',
-                        r'\[hat\][^\n]* load warning ratio=[\s\S]*\[hat\][^\n]* capsized cause=too_heavy\b[^\n]*thrown=[1-9]\b',
-                        r'\[water\][^\n]* phase=(?:STRUGGLE|EXHAUSTED) -> RECOVER\b'],
+                expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=2\b[^\n]*food=0\b',
+                        r'\[hat\][^\n]* scenario place [^\n]*place=BRIM\b',
+                        r'\[hat\][^\n]* load warning ratio='],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b',
                         # the early family's brim young, left ashore by the load rule, may walk up once and find the hull taken
                         r'\[action\][^\n]* uuid=(?!' + _uuid_text('hat_load_warning', 'early2') + r')\S+ [^\n]* refused id=hop [^\n]*detail=no_spot',
@@ -1184,10 +1267,56 @@ pond('hat_load_warning', '载重警戒，亲油靠岸卸人', '载重警戒，�
                         r'\[body\][^\n]* death settled[^\n]*cause=(?!.*(?:drown|water))'],
                 verify=lambda window: _load_warning_choice(window) or _escape_needs_place(window) or _bank_pickup_retries(window),
                 readout=[f'yukkuri status {sel(who)} raw'
-                         for who in ('early', 'kind', 'early2', 'early3', 'kind1', 'kind2', 'kind3')]
+                         for who in ('early', 'rash', 'early2', 'early3', 'rash2', 'rash3')]
                         + ['data get entity @e[tag=seat_reload,limit=1] Riders',
                            'data get entity @e[tag=seat_reload,limit=1] Motion',
                            'data get entity @e[tag=seat_reload,limit=1] Inverted']))
+
+# One step into just-over capacity: the head young to 0.39 (load 1.06 of capacity, capsize chance 6 percent). The roll nearly always
+# survives, which is the near miss.
+_MISJUDGE_STEPS = ((3, 163750),)
+_LOAD_PARENTS = (('wise', 90, dict(intelligence=90, boldness=20, attachment=25, friendliness=60), '智90·谨慎'),
+                 ('mid', 50, dict(intelligence=50, boldness=50, attachment=50, friendliness=60), '智50·中等'),
+                 ('dim', 10, dict(intelligence=10, boldness=70, attachment=70, friendliness=50), '智10·大胆依恋'))
+
+pond('hat_load_misjudge', '同一只帽船，三位亲油读到的载重不同', '同一只帽船，三位亲油读到的载重不同',
+     '三位亲油带着同样的孩子，帽船同样刚过容量（真实载重 1.06）：每次翻船抽中前她们都只凭帽的下沉与多晃读载重，误差随智力缩小。抽中没翻的那一刻她低头看帽、担心，从此把这只帽读得更准（误差减半）：聪明谨慎和中等的亲油划回岸边卸人；愚钝大胆又依恋的亲油按更准的读数仍觉得在自己肯接受的范围，明知故犯地继续划（小概率赌一把）',
+     '约 4 分钟，建议倍速',
+     [y for i, (name, _int, traits, label) in enumerate(_LOAD_PARENTS)
+      for y in _overload_family('hat_load_misjudge', name, (-8, 0, 8)[i], False, label, **traits)],
+     late=[f'execute as {sel("wise")} on vehicle run tag @s add seat_reload',
+           *[step for name, *_ in _LOAD_PARENTS for step in _overload_growth(name, _MISJUDGE_STEPS)]],
+     capture=dict(shots=(1, 600, 2400, 4800), sequences=((600, 4800, 200),)),
+     note='三家同一布置（0.20 与 0.355 两只孩子），先成长一步到真实载重 1.06。日志：[aquatic] load estimate … sigma=（0.043 / 0.105 / 0.251；抽中没翻后减半）→ hull feels heavy（低头担心，抽中未翻）→ 再读 load estimate（sigma 减半）。'
+          '谨慎和中等亲油：accept=false → load heavy … reason=unload_ashore → 靠岸卸人；愚钝亲油：accept=true、没有 load heavy，仍在水上（她的上限在 1.10 左右）。'
+          '抽中翻船（约 6 percent）的那家改走既有的超载断亲（overload verdict）；整窗不得有人饿死。',
+     reads=[('读谨慎亲油', f'yukkuri status {sel("wise")} raw'), ('读中等亲油', f'yukkuri status {sel("mid")} raw'),
+            ('读愚钝亲油', f'yukkuri status {sel("dim")} raw'), ('读载重帽', 'data get entity @e[tag=seat_reload,limit=1]')],
+     smoke=dict(ticks=4800,
+                expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=2\b[^\n]*food=0\b',
+                        r'\[aquatic\][^\n]* load estimate [^\n]*accept='],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b',
+                        r'\[needs\][^\n]* starvation damage accepted=true',
+                        r'\[body\][^\n]* death settled[^\n]*cause=(?!.*(?:drown|water))'],
+                verify=lambda window: _load_misjudge(window),
+                readout=[f'yukkuri status {sel(who + n)} raw' for who in ('wise', 'mid', 'dim') for n in ('', '2', '3')]))
+
+pond('hat_sever_dim', '超载翻船：愚钝友善的亲油不断亲', '超载翻船：愚钝友善的亲油不断亲',
+     '一位智力低、很友善、又大胆依恋的亲油带着三个孩子，帽船的载重越来越大，她读不出危险；翻船后她认全部孩子，不赶走任何一只（超载裁决 KEEP：这类亲油只是从不断亲）',
+     '约 3 分钟，建议倍速',
+     _overload_family('hat_sever_dim', 'kind', 0, True, '智20·友善80', intelligence=20, friendliness=80, boldness=85, attachment=85),
+     late=_overload_growth('kind', _OVERLOAD_STEPS),
+     capture=dict(shots=(1, 600, 1800, 3600), sequences=((600, 3600, 200),)),
+     note='日志 [aquatic] load estimate … accept=true（她读到的载重仍在她肯接受的范围）→ [hat] capsized cause=too_heavy → [family] overload verdict … verdict=KEEP（SIMPLE_KIND 门：智力≤25 且友善≥75 从不断亲）；之后没有 parent dismissed，孩子都还认她。',
+     reads=[('读亲油', f'yukkuri status {sel("kind")} raw'), ('读最大孩子', f'yukkuri status {sel("kind3")} raw')],
+     smoke=dict(ticks=3600,
+                expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=3\b[^\n]*food=0\b',
+                        r'\[hat\][^\n]* capsized cause=too_heavy\b[^\n]*thrown=[1-9]\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b',
+                        r'\[needs\][^\n]* starvation damage accepted=true',
+                        r'\[family\][^\n]* parent dismissed child='],
+                verify=lambda window: _severance_dim(window),
+                readout=[f'yukkuri status {sel(who)} raw' for who in ('kind', 'kind1', 'kind2', 'kind3')]))
 
 pond('hat_larder', '捞苹果存进帽里，再取食', '捞苹果存进帽里，再取食',
      '帽里一开始是空的：亲油划向水面漂着的苹果，叼起放进帽底，帽底的苹果图随存量变多。之后饿的孩子被喂或自己吃时，看她从帽里取粮',

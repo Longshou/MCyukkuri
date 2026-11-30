@@ -49,6 +49,10 @@ _FATES = {
                             why='the capsize throws the cold family in and she drops her largest; the water decides for her young')],
     'hat_load_warning': [dict(kind='drown', why='overloaded hats capsize and throw the families in'),
                          dict(kind='death', match=r'category=drowned\b', why='the scene keeps real water damage: survival is not guaranteed')],
+    'hat_load_misjudge': [dict(kind='drown', why='a draw that capsizes throws a family in (6 percent each)'),
+                          dict(kind='death', match=r'category=drowned\b', why='the scene keeps real water damage: survival is not guaranteed')],
+    'hat_sever_dim': [dict(kind='drown', why='overloaded hat capsizes and throws the family in'),
+                      dict(kind='death', match=r'category=drowned\b', why='the capsize throws the family in; the water decides')],
     'rescue_child': [dict(kind='drown', who=f'uuid=(?:{_uuid_text("rescue_child", "c1")}|{_uuid_text("rescue_child", "k1")}) ',
                           why='both young are shoved off the bank to be rescued')],
     'rescue_no_seat': [dict(kind='drown', who=f'uuid={_uuid_text("rescue_no_seat", "c1")} ', why='the newborn floats in open water')],
@@ -311,10 +315,14 @@ _scene_end('hat_sever_freeze', [('freeze', 'alive=true and distress=false'), ('f
 _scene_end('hat_sever_sulk', [('sulk', 'alive=true and distress=false')],
            [('sulk', 'seen:family:overload verdict .*verdict=DRIVE_COLD'), ('sulk', 'seen:family:overload beat start .*verdict=DRIVE_COLD'),
             ('sulk', 'seen:family:parent dismissed child=')])
-_scene_end('hat_load_warning', [('early', _DRY), ('kind', 'alive=true and distress=false')],
-           [('early', 'seen:aquatic:load heavy .*reason=unload_ashore'),
+_scene_end('hat_load_warning', [('early', _DRY), ('rash', 'alive=true and distress=false')],
+           [('early', 'seen:aquatic:load estimate .*accept=false'), ('early', 'seen:aquatic:load heavy .*reason=unload_ashore'),
             ('early', 'seen:intent:end id=come_ashore result=DONE')],
-           [('kind', 'seen:family:overload keeps children')])
+           [('rash', 'seen:aquatic:load estimate .*accept=true')])
+_scene_end('hat_load_misjudge', [(n, 'alive=true') for n in ('wise', 'mid', 'dim')],
+           [(n, 'seen:aquatic:load estimate') for n in ('wise', 'mid', 'dim')])
+_scene_end('hat_sever_dim', [('kind', 'alive=true and distress=false')],
+           [('kind', 'seen:family:overload verdict .*verdict=KEEP')])
 _scene_end('hat_swap', [(name, _DRY) for name in ('land_worn', 'aqua_worn', 'land_owner', 'aqua_owner', 'kid_owner')],
            [('aqua_owner', 'seen:headwear:reclaim done how=worn')])
 _scene_end('sail', [('a', _DRY)],
