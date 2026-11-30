@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.motor;
 import io.github.longshou.mcyukkuri.motor.geom.NestFooting;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
+import io.github.longshou.mcyukkuri.entity.SceneHold;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -193,7 +194,15 @@ public final class Motor {
     /** Vanilla's old passenger snapshot may still visit a child just grabbed from the carrier's host.
      *  Keep the live grip; explicit motor releases and either body's death still dismount normally. */
     public static void mounting(EntityMountEvent event) {
-        if (!event.isDismounting() || event.getLevel().isClientSide || DISMOUNTING.get()) return;
+        if (event.getLevel().isClientSide || DISMOUNTING.get()) return;
+        // Vanilla minecarts take any pushable mob that touches them: on a plant vehicle only Motor.mount may seat a mob.
+        if (event.isMounting()) {
+            if (event.getEntityMounting() instanceof net.minecraft.world.entity.Mob mob && SceneHold.plantVehicle(event.getEntityBeingMounted())) {
+                event.setCanceled(true);
+                GameplayLog.event(mob, "plant", "guard_refused_boarding vehicle={}", event.getEntityBeingMounted().getUUID());
+            }
+            return;
+        }
         if (event.getEntityMounting() instanceof YukkuriEntity child && child.isAlive()
                 && event.getEntityBeingMounted() instanceof YukkuriEntity carrier && carrier.isAlive()
                 && carrier.motor().current() instanceof Grab grab && grab.target() == child) {

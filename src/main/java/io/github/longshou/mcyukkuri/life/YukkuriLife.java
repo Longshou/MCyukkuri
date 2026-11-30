@@ -572,6 +572,8 @@ public final class YukkuriLife {
     /** A real cleaning or soiling of the body surface, bounded like every other hygiene change. */
     public void changeHygiene(float delta) { if (Float.isFinite(delta)) hygiene = Math.clamp(hygiene + delta, 0, 100); }
     public float wetness() { return wetness; }
+    /** A dry brush takes the wet off the coat (the plant brush): no water left and a little cleaner. */
+    public void cleanDry() { wetness = 0; hygiene = Math.min(100, hygiene + 5); }
     public float dryness(){return dryness;}
     void addDryness(float amount) { if (Float.isFinite(amount) && amount > 0) dryness = Math.min(100, dryness + amount); }
     public boolean constipated(){return dryness>=70 && exerciseReliefTicks==0;}

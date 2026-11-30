@@ -191,10 +191,17 @@ public final class BodyLife {
             Math.min(8,wounds.stream().filter(w->w.kind()==WoundKind.SCORCH).mapToInt(BodyWound::severity).sum());
         entity.syncBody();}
     public boolean cutHair(int parts,Player player){
+        int cut=(parts&7)&~hairLoss;
+        if(!shaveBy(parts,"player"))return false;
+        ItemContact.shearFeedback(entity,player,WoundPlacement.shearContact(entity,cut));
+        entity.life().personality().confiscated(player.getUUID());return true;
+    }
+    /** The player-free commit of a cut: the hair comes off, the body is frightened and shows it. {@code by} names the cutter in the log. */
+    public boolean shaveBy(int parts,String by){
         parts&=7;int cut=parts&~hairLoss;if(cut==0||entity.level().isClientSide||!entity.isAlive())return false;
         hairLoss|=cut;entity.syncBody();entity.mind().felt(EmotionEvent.FRIGHTENED);
-        ItemContact.shearFeedback(entity,player,WoundPlacement.shearContact(entity,cut));
-                entity.showReaction("surprise","afraid",FaceTier.Tier.MEDIUM);entity.life().personality().confiscated(player.getUUID());return true;
+        entity.showReaction("surprise","afraid",FaceTier.Tier.MEDIUM);
+        GameplayLog.event(entity,"body","hair_cut by={} mask={}",by,cut);return true;
     }
     /** Older wound lists may contain surface marks; those are not injuries. */
     private static boolean injury(BodyWound w){return w.kind().injury();}

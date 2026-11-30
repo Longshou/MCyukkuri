@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.body.BodyLife;
 import io.github.longshou.mcyukkuri.family.FamilyConfig;
 import io.github.longshou.mcyukkuri.freezer.FreezerModule;
 import io.github.longshou.mcyukkuri.human.HumanWorld;
+import io.github.longshou.mcyukkuri.plant.PlantWorld;
 import io.github.longshou.mcyukkuri.item.EmptyFineBasketIngredient;
 import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.Facilities;
@@ -39,6 +40,7 @@ public final class MCYukkuri {
     public MCYukkuri(IEventBus modBus, ModContainer container) {
         SettlementEvents.install(new SettlementEventBridge());
         HumanWorld.register(modBus, container);
+        PlantWorld.register(modBus);
         SiteWorld.register(modBus);
         Facilities.register(modBus);
         Playgrounds.register(modBus);
