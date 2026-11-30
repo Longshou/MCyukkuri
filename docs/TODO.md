@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| HD-04 发抖凶脸、PK-20 被噗咕、PD-31 抖动 | `.worktrees/wp-face-react` | status/Reactions, presentation/PresentationArbiter, social/PeerDefense, headwear/ScornLadder, moments.json |
 
 ## 玩法待办
 
