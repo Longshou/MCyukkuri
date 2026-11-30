@@ -2568,4 +2568,6 @@ add('wheel_afar', 'town', '轮盘：隔空喊话盘与只读档案', '轮盘：�
         yk('reimu', 8, -4, 'afar_wall', uuid=uid('wheel_afar', 'wall'), boldness=50, attachment=50, extra=_CALM),
         *own('afar_open'), *own('afar_wall')], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=110, commands=_afar_cmds, verify=_afar_check,
-               expect=[r'\[interaction\][^\n]*profile opened readonly=true', r'interaction refused; player=\S+ action=profile reason=sight']))
+               expect=[r'\[interaction\][^\n]*profile opened readonly=true', r'interaction refused; player=\S+ action=profile reason=sight'],
+               forbid=[r'\[interaction\][^
+]*wheel_open pet=\d+ mode=(?:PET|GRIPPED|BOUND)']))
