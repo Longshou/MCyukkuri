@@ -373,7 +373,8 @@ final class AquaticGoal extends Goal {
         Supplier<String> why = () -> String.format(Locale.ROOT, "hunger=%.0f food_aboard=%b land_food=%b stick=%b stick_ashore=%b weather=%.0f breed=%.0f birth=%.0f young_ashore=%d ids=%s dusk=%b rain=%b heavy=%b tired=%.0f head_feed=%b",
                 hunger, food, landFood, stick, toHave, weather, breed, birthWant, ashore, pulling.keySet(), dusk, rain, heavy, tired, headFeed);
         // The weather pull is a danger-class desire like the land goal's shelter run: it starts on the evaluation that notices it, no sustain.
-        boolean weatherPull = weather > 0 && pull == weather;
+        // (a child held in her mouth is carry_ashore's: that landing keeps its own commitment and is not preempted)
+        boolean weatherPull = weather > 0 && pull == weather && child == null;
         var ashoreDesire = new Desire("come_ashore", floor(pull), 0, weatherPull, world, why, () -> {
             if (heavy) {
                 // she feels it sit low and wallow with her young aboard: a worried cry before she turns for the bank
