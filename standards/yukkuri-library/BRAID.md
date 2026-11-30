@@ -38,7 +38,7 @@
 | 垂坠发链（`hair_chain_keys`） | 魔理沙辫与橙双尾的拍水扑腾、翻正推帽、推出帽檐等动态甩拍与软弯 | lore `author.py:hair_chain_tracks`，配方 `hair_chain_keys`（小根角 `root_keys` + 按节递增权重与行波滞后 `lag` 的 `drive_keys` + 重力下垂 `sag` + 末端 `tip_keys` 发力） |
 | 鬓发／脸颊长发弧（`lock_arc`） | 灵梦鬓发与帕秋莉脸颊长发的扑腾、翻桶（`hair_chain_keys.guide`）与全部情绪展示（`display.sideburn`／`cheek_lock`） | `braid_keys.lock_tracks`，见下节「鬓发与脸颊长发」 |
 | 关键姿态（`braid_keys`） | 魔理沙辫梢在身旁的地面、帽檐、食物、幼油、桶口上做精确接触 | lore `braid_keys.py`，配方 `braid_keys`（配合 `root_weight` 非对称根手柄保持上段垂坠，及逐键 `tip_curl` 末端勾卷） |
-| 目标点轨迹（`braid_path`） | 辫梢按时间走到给定点：拨水、船上姿态、托幼上头、持物 | lore `aquatic_tools.py`，配方 `braid_path`（可配 `braid_drape` 改用垂坠贝塞尔引导线替代等曲率圆弧） |
+| 目标点轨迹（`braid_path`）／整辫拨水（`braid_stroke`） | 辫梢按时间走到给定点（船上姿态、托幼上头、持物、拍水 `kid_brim_splash` 可配非水上 `braid_drape`）；岸边与水上拨水（`bank_beckon`、`water_beckon`）走整辫 7 骨 FK 划水 `braid_stroke` | lore `aquatic_tools.py`，配方 `braid_path`／`braid_stroke` |
 | 手骨手势 | 仅限小幅根部姿态与情绪展示：落水冲击、喘息、情绪垂发、挥手 | lore `author.py` 的 `flourish_tracks`、`display`、`flourishes.braid_wave` |
 
 另有两类专用解算：取帽、戴帽、扶帽、水生护帽由 `lore/hat.py` 把辫子弯到帽檐握点；持棍划桨由 `paddle_shared`（`curl`、`aim`、`braid_raise`）铺辫。
@@ -165,8 +165,8 @@
 - 贴地长发束加低帽檐不能靠抬根骨避地：帕秋莉脸颊长发静止已贴地（`y=0.00`）且发根紧贴低睡帽檐，蹲压（`brace`／`press`）时单靠根骨外摆会顶穿帽檐或僵硬平翘；通过 `hair_follow.model_caps` 把帕秋莉根骨上限锁在 `9°`、把离地顺弯下放到 `lock_1..4` 逐节铺开（蹲压最低点由 `-1.21` 改善至 `-0.27`），蕾米／芙兰锁在 `14°` 避荷叶帽边。
 - 情绪内摆扎脸与扑腾上段过重：灵梦 `display.sideburn` 负 `out_keys` 与大 `wags` 会把纸筒与发尾扫进脸颊（`mood_flutter` 曾达 `+0.39`、`cold_thaw` `+0.15`），须保持外让并压低根角，且保持 `cold_curl` 末帧、`cold_stiff` 与 `cold_thaw` 首帧同值衔接；帕秋莉 `water_flail`／`water_struggle` 旧做法把发束抬成水平象耳；强行把湿发抬出水线（发梢 `y ≥ 1.8`）还会把弧卷成向上的角（弦线 70° 以上，像两只角），所以水线门槛不再约束前发，弦线摆角留在 `24°..58°`、发梢可入水，只受地面（`app_floor`）限制。
 - 切分双尾多骨链须同步改变体构建与客户端卷尾：橙与长尾橙的 7 骨双尾追加在 `rig.bones` 末尾，`rare-forms/build.py:build_tail` 须按根尾骨枢轴做缩放并同步变换追加子骨枢轴（圆尾保持单骨）；客户端 `CarryTailCurl.java` 须按每个尾部件自身绑定骨求逆，避免子骨运动时尾段错位。
-- `display.braid` 写死中段骨会跳过 `braid_chain.follow`：`lore/author.py` 若给 `hand_right_braid_1..5` 写 `whip` 轨道，`finish_chain` 会因检测到中段已有轨道而跳过行波与重力下垂，导致抬起时整根偏僵直且发梢不动；设 `"whip": 0`（如 `puff`、`puff_teary`）只写 `hand_right` 根轨即可交给 `braid_chain.follow` 自动生成 7 骨行波与垂坠，同时可用 `"exclude": ["marisa_bean", "marisa_kotatsu"]` 跳过帽檐／被炉净空受限的形态，`braid_follow` 亦须跳过已有 `hand_right` 旋转轨的片段以防覆盖。
-- 岸边拨水（`bank_beckon`）以核准侧身倾斜替代重度压扁：靠 `21–24.5°` 侧倾与轻微压缩（高 `0.90..0.86`）降下辫根即可让发梢稳定入水且脸部不探出岸沿（`stroke.edge`），须在配方声明 `tilt_max` 与 `tilt_why` 并由 `lore/author.py` 带入导出 `parameters`，同时把 `entry` 放缓至 `0.10`、压低单步转角至 `≤ 40°` 防止入水瞬帧回退到僵直圆弧。
+- 情绪甩辫用被动跟随会无力下垂：`puff` 与 `puff_teary` 初版用 `display.braid`（`whip: 0`）只动根骨 `30°`、靠 `braid_chain.follow` 被动拖曳，导致发梢始终指向水平以下（`-31°`）且末端无发力；改为魔理沙专用 `hair_chain_keys`（快速行波 `lag=0.018s`、小根角 `root_max ≤ 18°`、强中下段与 `tip_keys` 末端双甩发力，并按模型缩放 `house_marisa` 保持 `app_hat ≤ 0.08`、`exclude` 跳过 `marisa_bean`/`marisa_kotatsu`），双甩峰值发梢越过水平线、角速度接近 `greet`，且因中段已写轨，`finish_chain` 自动跳过、不叠加第二层滞后。
+- 岸边与水上拨水（`bank_beckon`、`water_beckon`）禁用 `chain[1:]` 锁根 + 水上 `braid_drape`：原做法把 `hand_right` 冻死并把身体局部系 `arrive_pull`/`arrive_recover` 塞进短距回程，导致 `hand_right_tip` 在末端反向扭转甚至整圈旋转（`bank_beckon` `rx` 跨 `130°`、`water_beckon` `418°`）；现已删除水上 `braid_drape` 支路（保留非水上 `kid_brim_splash`），改由 `aquatic_tools.braid_stroke_tracks` 驱动全部 7 骨在避帽区整根划水（`bank_beckon` 保留 21–24.5° 侧倾、`tilt_max=26` 与单条 `braid_length_scale=1.08` 抵消 0.86–0.90 压缩还原 9.7 单位原长，`water_beckon` 不加缩放），同时过 `stroke_gate` 与 `aquatic_tools.py --audit`（根骨幅、末端转幅、单步、戴帽净空与不遮脸）。
 - 循环节拍动作（如 `rump_dance`）不用 `display.wags`（`bump` 在首末帧收零会造成循环接缝死点且无重力下垂与门槛），改用多骨链 `hair_chain_keys`（圆尾橙仍用 `appendage_keys`）做无缝循环行波、重力垂坠与 `appendage_gate` 校验；同时，绕面部旋转 `soft_head_slice_*_bend` 摇臀时须在脸部高度区间保持旋转角无梯度（标准体 `h ≤ 0.80`、家油 `≤ 0.86`、豆形 `≥ 0.62`），否则负偏航半程时粗糙脸颊三角会切到嘴／眼贴片前方。
 
 ## 7. 检查方法

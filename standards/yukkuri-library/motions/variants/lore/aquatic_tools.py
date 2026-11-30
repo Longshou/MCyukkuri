@@ -453,15 +453,7 @@ def path_tracks(model, action, samples, tracks, c):
         if drape:
             sub = drape_chain(taut)
             if np.linalg.norm(local - taut[0]) < sub.seg.sum() * 0.992:
-                if water:
-                    u = paddle_phase(t, c)
-                    # Smooth blend between underwater pull arrival and gravity-drooped recovery arrival.
-                    rec = smooth((u - 0.5) / 0.14) * (1 - smooth((u - 0.88) / 0.12)) if u >= 0.5 else 0.
-                    a0 = np.asarray(drape.get('arrive_pull', [0.0, 0.85, 0.52]), float)
-                    a1 = np.asarray(drape.get('arrive_recover', [0.15, 0.95, 0.25]), float)
-                    arr = a0 * (1 - rec) + a1 * rec
-                else:
-                    arr = np.asarray(drape.get('arrive', [0.15, 0.92, 0.25]), float)
+                arr = np.asarray(drape.get('arrive', [0.15, 0.92, 0.25]), float)
                 d0 = np.asarray(drape.get('root', [0.10, -1.0, -0.05]), float)
                 joints = sub.lay(local, d0, arr, float(drape.get('root_weight', 1.7)))
         if joints is None:
@@ -483,6 +475,53 @@ def path_tracks(model, action, samples, tracks, c):
     if stretch:
         out += [{'bone': chain[0], 'channel': 'scale', 'keys': [[round(t, 8), 1., round(sy, 5), 1.] for t, sy in sizes]},
                 {'bone': chain[-1], 'channel': 'scale', 'keys': [[round(t, 8), 1., round(1/sy, 5), 1.] for t, sy in sizes]}]
+    return out
+
+
+def braid_stroke_tracks(model, samples, c):
+    """Whole-braid FK water-beckoning paddle sweep (`braid_stroke`) over all 7 braid bones (`hand_right`..`hand_right_tip`).
+
+    Drives `hand_right` directly in the hat-safe outward sweep range (`root` keys over `paddle_phase`) while distributing
+    smooth progressive paddling curvature (`curl` keys weighted by `weights` with travelling-wave `lag`) across `braid_1..tip`,
+    eliminating the frozen-root / terminal-tuft corkscrew produced by `chain[1:]` + `braid_drape`. Optional single
+    `braid_length_scale` compensates mild vertical root squash on `bank_beckon` (restoring natural ~9.7 mu rest length, with
+    `1/sy` on `hand_right_tip` keeping the tuft unstretched and zero scale-track collision)."""
+    spec = c['braid_stroke']
+    names = {b['name']: i for i, b in enumerate(model['bones'])}
+    chain = braid_chain.chain(names)
+    d, lag = c['duration'], float(spec.get('lag', 0.02))
+    weights = spec['weights']
+    if len(weights) != len(chain):
+        raise ValueError(f'{model["id"]}: braid_stroke weights len {len(weights)} != chain len {len(chain)}')
+
+    def sample_vec(t_q, kpts):
+        u = paddle_phase(t_q, c)
+        if u <= kpts[0][0]: return list(kpts[0][1])
+        for (ua, va), (ub, vb) in zip(kpts, kpts[1:]):
+            if u <= ub:
+                q = smooth((u - ua) / (ub - ua)) if ub > ua else 0.0
+                return [a + (b - a) * q for a, b in zip(va, vb)]
+        return list(kpts[-1][1])
+
+    rows, last = {b: [] for b in chain}, {}
+    for t in samples:
+        for k, b in enumerate(chain):
+            tk = (t - k * lag) % d
+            v0 = sample_vec(t, spec['root']) if k == 0 else [0.0, 0.0, 0.0]
+            vd = sample_vec(tk, spec['curl'])
+            w = float(weights[k])
+            ang = [v0[a] + w * vd[a] for a in range(3)]
+            last[b] = braid_chain.to_euler(braid_chain.euler(ang), last.get(b))
+            rows[b].append([round(t, 8), *[round(v, 5) for v in last[b]]])
+    if c['loop']:
+        for b in chain:
+            rows[b][-1][1:] = rows[b][0][1:]
+    out = [{'bone': b, 'channel': 'rotation', 'keys': rows[b]} for b in chain]
+    sy = spec.get('braid_length_scale')
+    if sy and abs(float(sy) - 1.0) > 1e-6:
+        sy = float(sy)
+        out += [{'bone': chain[0], 'channel': 'scale', 'keys': [[round(t, 8), 1., round(sy, 5), 1.] for t in samples]},
+                {'bone': chain[-1], 'channel': 'scale', 'keys': [[round(t, 8), 1., round(1.0 / sy, 5), 1.] for t in samples]}]
     return out
 
 
@@ -961,6 +1000,8 @@ def extras(model, action, samples, tracks, c):
         more += braid; fields['props'] = {'item': prop}
         fields.setdefault('markers', {})
         hull_gate(model, action, samples, tracks+braid, sticks, c)
+    if 'braid_stroke' in c and braid_chain.chain(names):
+        more += braid_stroke_tracks(model, samples, c)
     if 'braid_path' in c and braid_chain.chain(names):
         more += path_tracks(model, action, samples, tracks, c)
     if 'held_item' in c and 'hand_right_tip' in names:
@@ -1052,13 +1093,77 @@ def body_clearance(action, profiles=None, yaws=None):
             for k, parts in out.items()}
 
 
+def audit_beckon(clips_path=None, clip_names=('bank_beckon', 'water_beckon')):
+    """Negative-control audit for Marisa water-beckoning clips: fails frozen-root or tip-spinning exports (such as
+    origin/main's bank_beckon tip rx range 129.5 deg and water_beckon 418.1 deg), checks per-sample joint step <= 35 deg,
+    worn-hat clearance (braid_hat <= 0.10), and zero face-box occlusion."""
+    model = runtime_model()
+    names = {b['name']: i for i, b in enumerate(model['bones'])}
+    chain = braid_chain.chain(names)
+    src = Path(clips_path) if clips_path else ASSETS/'yukkuri_presentation/motion_corrections.json'
+    rev = json.loads(src.read_text(encoding='utf-8'))['models'][model['id']]
+    cfg = json.loads((Path(__file__).resolve().parent/'recipe.json').read_text(encoding='utf-8'))
+    span = lambda p: list(range(p['start'], p['start']+p['count']))
+    hat_parts = [span(p) for p in model['parts'] if p['name'].startswith(('brim_', 'hat_', 'bow_')) and not p.get('anatomy')]
+    braid_verts = sorted({i for p in model['parts'] if p['name'].startswith('braid_lock_') for i in span(p)})
+    face_verts = sorted({i for p in model['parts'] if p['name'].startswith('face_') for i in span(p)})
+    all_idx = list(range(len(model['weights'])))
+    M0 = palette(model, [], 0); P0 = braid_keys.posed(model, M0, all_idx)
+    base_hat = [np.maximum(braid_keys.depth(P0[braid_verts], P0[h]), 0) for h in hat_parts]
+    root_idx = names['root']
+    failures = []
+    for name in clip_names:
+        clip = rev['clips'][name]
+        tracks = [dict(t, bone=names[rev['bone_names'][t['bone']]]) for t in clip['tracks'] if rev['bone_names'][t['bone']] in names]
+        by_bone = {tr['bone']: tr['keys'] for tr in tracks if tr['channel'] == 'rotation'}
+        hr_keys = by_bone.get(chain[0])
+        tip_keys = by_bone.get(chain[-1])
+        hr_span = max(max(k[a] for k in hr_keys) - min(k[a] for k in hr_keys) for a in (1, 2, 3)) if hr_keys else 0.0
+        tip_spans = [max(k[a] for k in tip_keys) - min(k[a] for k in tip_keys) for a in (1, 2, 3)] if tip_keys else [0., 0., 0.]
+        max_step = 0.0
+        for b in chain:
+            ks = by_bone.get(b, [])
+            for a, z in zip(ks, ks[1:]):
+                max_step = max(max_step, max(abs(y - x) for x, y in zip(a[1:4], z[1:4])))
+        d = clip['duration']; n = math.ceil(d / cfg['sample_seconds']); samples = [d * i / n for i in range(n + 1)]
+        max_hat, hat_t, face_hits = -math.inf, 0.0, 0
+        for t in samples:
+            M = palette(model, tracks, t); P = braid_keys.posed(model, M, all_idx); B = P[braid_verts]
+            hp = max(float((braid_keys.depth(B, P[h]) - bh).max()) for h, bh in zip(hat_parts, base_hat))
+            if hp > max_hat: max_hat, hat_t = hp, t
+            inv = np.linalg.inv(M[root_idx])
+            Bloc = (inv @ np.c_[B, np.ones(len(B))].T).T[:, :3]
+            Floc = (inv @ np.c_[P[face_verts], np.ones(len(face_verts))].T).T[:, :3]
+            in_face = ((Bloc[:, 0] >= Floc[:, 0].min()) & (Bloc[:, 0] <= Floc[:, 0].max()) &
+                       (Bloc[:, 1] >= Floc[:, 1].min()) & (Bloc[:, 1] <= Floc[:, 1].max()) &
+                       (Bloc[:, 2] < Floc[:, 2].max() + 0.25))
+            face_hits = max(face_hits, int(in_face.sum()))
+        reasons = []
+        if hr_span < 10.0: reasons.append(f'root_span={hr_span:.1f}<10')
+        if max(tip_spans) > 45.0: reasons.append(f'tip_span={[round(v,1) for v in tip_spans]}>45')
+        if max_step > 35.0: reasons.append(f'max_step={max_step:.1f}>35')
+        if max_hat > TOUCH: reasons.append(f'braid_hat={max_hat:+.3f}>0.10')
+        if face_hits > 0: reasons.append(f'face_hits={face_hits}')
+        status = 'FAIL' if reasons else 'PASS'
+        print(f'  audit {name} ({src.name}): {status} | root_span={hr_span:.1f} deg, tip_span=[{tip_spans[0]:.1f},{tip_spans[1]:.1f},{tip_spans[2]:.1f}] deg, max_step={max_step:.1f} deg, braid_hat={max_hat:+.3f}@{hat_t:.2f}s, face_hits={face_hits}', flush=True)
+        if reasons:
+            failures.append(f'{name}: {", ".join(reasons)}')
+    if failures:
+        raise ValueError('beckon audit failed: ' + '; '.join(failures))
+
+
 if __name__ == '__main__':
     import argparse, time
     ap = argparse.ArgumentParser(description='Gate exported aquatic clips against the exported hull profiles (no re-authoring).')
-    ap.add_argument('clips', help='comma-separated clip names')
+    ap.add_argument('clips', nargs='?', default='', help='comma-separated clip names')
     ap.add_argument('--body', action='store_true', help='whole-body clearance instead of the paddle braid and twig gate')
+    ap.add_argument('--audit', nargs='?', const='', default=None, help='audit bank_beckon/water_beckon root sweep, tip range, hat & face clearance (optional path to motion_corrections.json)')
     args = ap.parse_args(); start = time.time()
-    for name in args.clips.split(','):
-        if args.body: print(name, body_clearance(name), flush=True)
-        else: gate_exported(name)
+    if args.audit is not None:
+        audit_beckon(args.audit or None)
+    else:
+        for name in args.clips.split(','):
+            if not name: continue
+            if args.body: print(name, body_clearance(name), flush=True)
+            else: gate_exported(name)
     print(f'{time.time()-start:.1f}s')

@@ -165,7 +165,19 @@ def compile_revision(model, cfg, face, cache=None):
                 keys[c].append([round(t, 8), *[round(x, 7) for x in value]])
         clip = {'duration': duration, 'loop': model['clips'][action]['loop'],
                 'tracks': [{'bone': root, 'channel': c, 'keys': k} for c, k in keys.items()]}
-        if action == 'puff' and lore and cfg['puff'].get('display'):
+        if action == 'puff' and lore and cfg['puff'].get('hair_chain_keys'):
+            hc = cfg['puff']['hair_chain_keys']
+            if model['id'] not in hc.get('exclude', ()) and lore['appendage_group'](model, 'hand_right')[1] == 'braid_chain':
+                spec = dict(hc['hand_right'])
+                mscale = hc.get('model_scale', {}).get(model['id'])
+                if mscale is not None:
+                    for field in ('root_keys', 'drive_keys'):
+                        spec[field] = [[t, [v * mscale for v in vec]] for t, vec in spec.get(field, [])]
+                c_hc = {'duration': duration, 'loop': clip['loop'], 'settle': 0.22, 'hair_chain_keys': {'hand_right': spec}}
+                clip['tracks'] += lore['hair_chain_tracks'](model, times, c_hc, lore_cfg)
+                lore['BRAID_KEYS']['continuity'](model, 'puff', clip['tracks'])
+                lore['appendage_gate'](model, 'puff', times, clip['tracks'], c_hc, height, lore['TOOLS']['palette'])
+        elif action == 'puff' and lore and cfg['puff'].get('display'):
             clip['tracks'] += lore['flourish_tracks'](model, 'puff', times, lore_cfg, {'display': cfg['puff']['display']})
         if action in ('puff', 'exercise_all'):
             start, span = (0, duration) if action == 'puff' else (10.4, cfg['exercise_all_puff_seconds'])
