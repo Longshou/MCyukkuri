@@ -1798,24 +1798,22 @@ public final class YukkuriModel {
         }
     }
     /** The remains data a frame reads, derived once per synced snapshot (RemainsRenderer caches it per entity). */
-    record RemainsInputs(List<BodyWound> wounds,UUID seed,int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
-                         int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk){}
+    record RemainsInputs(UUID seed,int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
+                         int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk){
+        /** The mesh-shaping inputs alone: the same value for every corpse that bakes to the same mesh (fullness only scales the pose). */
+        RemainsInputs shape(){return new RemainsInputs(packedSigns==0?new UUID(0,0):seed,rotStage,packedSigns,1,subspeciesFlags,accessory,headwear,hairLoss,medal,wear,junk);}
+    }
     RemainsInputs remainsInputs(CompoundTag data){
         var body=data.getCompound("Body");
-        var mesh=WoundSurface.get(id);
-        var injuries=(WoundTags.read(body).stream()
-                .map(w->WoundMigration.restore(id,mesh,body,w))
-                .filter(Objects::nonNull).filter(mesh::valid).toList());
-        var wounds=new ArrayList<>(injuries);
-        wounds.addAll(Marks.read(data.getCompound("Marks")).stream().filter(mesh::valid).toList());
-        // The remains keep the body signs (mould, baked sole, bare or broken core) of the moment of death.
+        // Remains never draw the dead body's own wounds or marks: the death cause picks one fixed look (RemainsAssets), so a corpse
+        // is a static mesh baked once (RemainsBake). Only the rot stage adds mould, as a fixed sign set per stage.
         var seed=data.hasUUID("Identity")?data.getUUID("Identity"):new UUID(0,0);
         // Decay shows as mould patches (stale: middle tier, rotten: terminal) over the discoloured, sagging body (RemainsRenderer squashes it).
         int rotStage=RemainsRot.stage(data);
-        int packedSigns=BodySigns.pack(Math.max(body.getInt("Mold"),rotStage==2?8:rotStage==1?4:0),body.getBoolean("FootBurned"),body.getBoolean("CoreHurt"),false);
+        int packedSigns=BodySigns.pack(rotStage==2?8:rotStage==1?4:0,false,false,false);
         float foodCapacity=CorpseFood.capacity(data);
         float fullness=foodCapacity<=0?0:Math.clamp(CorpseFood.remaining(data)/foodCapacity,0,1);
-        return new RemainsInputs(wounds,seed,rotStage,packedSigns,fullness,data.getInt("SubspeciesFlags"),
+        return new RemainsInputs(seed,rotStage,packedSigns,fullness,data.getInt("SubspeciesFlags"),
                 !data.contains("Accessory")||data.getBoolean("Accessory"),data.getInt("Headwear"),body.getInt("HairLoss"),data.getInt("Medal"),
                 // a retention death keeps its hard leaf and swelling: the living wear bits, drawn the same way (RemainsRenderer)
                 data.getCompound(LeafSwaddle.REMAINS_KEY).getInt("Wear"),JunkHeadwear.read(data));
@@ -1824,9 +1822,9 @@ public final class YukkuriModel {
                               MultiBufferSource buffers,int light,int overlay){
         String face=look.face();
         boolean house=id.startsWith("house_");
-        var wounds=in.wounds();int packedSigns=in.packedSigns();float fullness=in.fullness();
+        var wounds=List.<BodyWound>of();int packedSigns=in.packedSigns();float fullness=in.fullness();
         var signs=WoundRenderer.signs(key,in.seed(),id,packedSigns,0,wounds);
-        drawingSurfaceMarks=(!wounds.isEmpty()||!signs.isEmpty())&&woundGeometryCompatible();
+        drawingSurfaceMarks=!signs.isEmpty()&&woundGeometryCompatible();
         drawingWoundedBody=false;
         setCarrying(false);setPregnancy(0,0);setDelivery(null);setExpression(face);setWear(in.wear());
         hatScale=HatScale.factor(in.subspeciesFlags());
@@ -1834,17 +1832,8 @@ public final class YukkuriModel {
         boolean accessory=in.accessory();
         int headwear=in.headwear();hatDamageDraw.visual(headwear);
         try{
-            long perfStart=WoundLod.start();
-            if(woundGeometryCompatible()&&HairWoundAssets.model(id)!=null&&(!wounds.isEmpty()||(packedSigns&BodySigns.FOOT_BURNED)!=0))
-                woundDisplay=HairWoundRenderer.prepare(key,this,id,face,wounds,packedSigns,0,in.hairLoss(),accessory&&hatProp==null,headwear,cameraDistanceSquared(stack));
-            if(woundDisplay!=null)WoundLod.time(WoundLod.PREPARE,perfStart);
-            long bodyStart=woundDisplay==null?0:WoundLod.start();
             render("idle",0,stack,buffer,light,overlay,accessory,Behaviors.IDLE,0,in.hairLoss());
-            if(woundDisplay!=null)WoundLod.time(WoundLod.BODY,bodyStart);
-            long surfaceStart=woundDisplay==null?0:WoundLod.start();
             if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay);
-            if(woundDisplay!=null){WoundLod.time(WoundLod.SURFACE,surfaceStart);long displayStart=WoundLod.start();
-                woundDisplay.render(world,0,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
             // Taken last: the body and wound passes above still write into their own buffers.
             if(look.overlay()!=null)renderRemainsSkin(stack,buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(look.overlay())),light,overlay);
             if(accessory)renderBadge(in.medal(),stack,buffers,light,overlay);
@@ -1931,7 +1920,6 @@ public final class YukkuriModel {
         for(var part:parts){
             if(!bodySurface(part.name))continue;
             for(int first=part.start;first<part.start+part.count;first+=3){
-                if(woundDisplay!=null&&woundDisplay.replaced(first))continue;
                 float minU=1,maxU=0;
                 for(int corner=0;corner<3;corner++){
                     int offset=(first+corner)*8;

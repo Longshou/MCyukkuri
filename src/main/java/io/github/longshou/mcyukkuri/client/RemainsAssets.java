@@ -5,7 +5,6 @@ import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.RemainsCause;
 import io.github.longshou.mcyukkuri.body.RemainsWater;
-import io.github.longshou.mcyukkuri.body.WoundTags;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -74,14 +73,13 @@ final class RemainsAssets {
     private static ResourceLocation decal(String name){return name==null?null:MCYukkuri.id("textures/entity/remains/decal_"+name+".png");}
 
     static Look resolve(String model,CompoundTag data){
-        int burn=HairWoundAssets.wholeBurn(WoundTags.read(data.getCompound("Body")),model.startsWith("house_"));
         String form=RemainsCause.form(RemainsCause.of(data));
         var look=FORMS.get(form);
-        if(look==null)return new Look("sleep",HairWoundAssets.texture(model,"sleep",burn),1,.65f,1,0,null,null,0);
-        // A whole-body burn from another cause keeps its burnt sleep face; the burned form has its own charred atlas.
-        boolean own=atlas(model,form)&&(burn==0||form.equals(RemainsCause.BURNED));
+        if(look==null)return new Look("sleep",HairWoundAssets.texture(model,"sleep",0),1,.65f,1,0,null,null,0);
+        // One fixed look per cause: the body's own wounds (even a whole-body burn) never change it.
+        boolean own=atlas(model,form);
         String face=own?look.face():"sleep";
-        var texture=own?MCYukkuri.id("textures/entity/"+model+"/remains_"+form+".png"):HairWoundAssets.texture(model,"sleep",burn);
+        var texture=own?MCYukkuri.id("textures/entity/"+model+"/remains_"+form+".png"):HairWoundAssets.texture(model,"sleep",0);
         float sx=look.sx(),sy=look.sy(),sz=look.sz(),roll=look.roll();
         String overlay=look.overlay(),decal=look.decal();float radius=look.decalRadius();
         int stage=RemainsWater.stage(data);
