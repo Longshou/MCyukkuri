@@ -2422,3 +2422,150 @@ add('pet_call_nest', 'town', '回窝去：挨了骂的垂头丧气面壁', '回�
     smoke=dict(ticks=2260, commands=_nest_cmds, verify=_nest_check,
                expect=[r'\[command\][^\n]*started kind=NEST', r'\[command\][^\n]*nest reached', r'\[command\][^\n]*ended kind=NEST reason=deadline'],
                forbid=[r'\[command\][^\n]*ended kind=NEST reason=(?:no_nest|bed_refused|unreachable|danger|need|unanswered|asleep|busy)']))
+# ====================================================================================================== the care wheel's situation wheels
+# `yukkuri scenario wheel_open <pet> [full]` logs the wheel the server would send the observer: `wheel_open pet=<id> mode=<MODE> shown=<keys> enabled=<keys>`.
+_WHEEL_OPERATOR = uuid.UUID('2d4c7192-2a6d-4da4-9f94-c82721b9de87')
+_WHEEL_OPERATOR_NBT = uuid_nbt([int.from_bytes(_WHEEL_OPERATOR.bytes[i:i + 4], 'big', signed=True) for i in range(0, 16, 4)])
+_wheel_pet = sel('wheel_pet')
+_HELD_ENDS = r'operation ended; actor=\S+ pose=%s elapsed=\d+ remaining=\d+ reason=(?:interrupted|impact|contact_lost|timeout|operator_unreachable|danger|support_lost)'
+_gripped_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
+                 (10, f'yukkuri scenario owner_at {_wheel_pet} watch'),
+                 (30, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (40, f'yukkuri scenario care_click {_wheel_pet} grip'),
+                 (50, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 # each of the three is done to the held body in turn; the hold goes on (the next wheel is read after each)
+                 (60, f'yukkuri scenario care_click {_wheel_pet} cold'),
+                 (75, f'yukkuri scenario care_click {_wheel_pet} flick'),
+                 (90, f'yukkuri scenario care_click {_wheel_pet} take_accessory'),
+                 (100, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (115, f'yukkuri scenario care_click {_wheel_pet} release'),
+                 (160, 'yukkuri scenario tool_operator leave')]
+add('wheel_gripped', 'town', '轮盘：用力抓着时的抓握盘', '轮盘：用力抓着时的抓握盘',
+    '互动轮盘选「用力抓」把灵梦抓在手里：轮盘变成四个大扇区的抓握盘，正上方是「松手放下」，另有「训斥」「弹额头」「取下饰物」。依次点后三项：它一直被你抓着、没有掉下来，'
+    '饰物被取走后「取下饰物」就不再出现；最后点「松手放下」才放它回地面。',
+    '约 10 秒', [
+        *_call_court,
+        yk('reimu', 0, 3, 'wheel_pet', lead=True, boldness=60, attachment=60, extra=_CALM),
+        *own('wheel_pet')], env=DAY, vantage=(0, 12, 180, 20),
+    smoke=dict(ticks=200, commands=_gripped_cmds,
+               expect=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET ', r'operation started; actor=\S+ pose=GRIP ',
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=GRIPPED shown=release,cold,flick,take_accessory enabled=',
+                       r'care result; actor=\S+ action=COLD success=true [^\n]*pose=GRIP',
+                       r'care result; actor=\S+ action=FLICK success=true [^\n]*pose=GRIP',
+                       r'care result; actor=\S+ action=TAKE_ACCESSORY success=true [^\n]*pose=GRIP',
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=GRIPPED shown=release,cold,flick enabled=',
+                       r'care result; actor=\S+ action=RELEASE success=true', r'operation ended; actor=\S+ pose=GRIP [^\n]*reason=released'],
+               forbid=[_HELD_ENDS % 'GRIP']))
+
+_carried_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
+                 (10, f'yukkuri scenario owner_at {_wheel_pet} watch'),
+                 (30, f'yukkuri scenario care_click {_wheel_pet} lift'),
+                 (45, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (55, f'yukkuri scenario care_click {_wheel_pet} praise'),
+                 (75, f'yukkuri scenario care_click {_wheel_pet} rub'),
+                 (95, f'yukkuri scenario care_click {_wheel_pet} cold'),
+                 (115, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (130, f'yukkuri scenario care_click {_wheel_pet} release'),
+                 (180, 'yukkuri scenario tool_operator leave')]
+add('wheel_carried', 'town', '轮盘：抱在手里时的放下盘', '轮盘：抱在手里时的放下盘',
+    '互动轮盘选「抱起来」抱着灵梦：轮盘变成「放下 / 摸摸 / 夸夸 / 训斥」四个大扇区，正上方是「放下」。摸它、夸它、骂它它都还抱在你手里，只有点「放下」才放回地面。',
+    '约 10 秒', [
+        *_call_court,
+        yk('reimu', 0, 3, 'wheel_pet', lead=True, boldness=60, attachment=80, extra=_CALM),
+        *own('wheel_pet')], env=DAY, vantage=(0, 12, 180, 20),
+    smoke=dict(ticks=230, commands=_carried_cmds,
+               expect=[r'operation started; actor=\S+ pose=LIFT ',
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=CARRIED shown=release,rub,praise,cold enabled=',
+                       r'care result; actor=\S+ action=PRAISE success=true [^\n]*pose=LIFT',
+                       r'care result; actor=\S+ action=RUB success=true [^\n]*pose=LIFT',
+                       r'care result; actor=\S+ action=COLD success=true [^\n]*pose=LIFT',
+                       r'care result; actor=\S+ action=RELEASE success=true', r'operation ended; actor=\S+ pose=LIFT [^\n]*reason=released'],
+               forbid=[_HELD_ENDS % 'LIFT']))
+
+_VERDICT_PETS = ('timid_a', 'timid_b', 'bold_a', 'bold_b')
+_verdict_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset')]
+for _i, _name in enumerate(_VERDICT_PETS):
+    _p, _base = sel(_name), 30 + 240 * _i
+    # the owner takes each pet in turn (the secret is the pet's own: it is written once the owner is its keeper); the question and the wheel read 150 ticks later
+    _verdict_cmds += [(10 + _i, f'yukkuri scenario owner_at {_p} watch'),
+                      (14 + _i, f'data merge entity {_p} {{YukkuriPet:{{Conscience:{{Rule:"no_singing",Owner:{_WHEEL_OPERATOR_NBT},At:0L,Guilt:"SECRET",'
+                                f'Evidence:{1 if _name.startswith("timid") else 0},ReactAfter:0L}}}}}}'),
+                      (_base, f'yukkuri scenario owner_at {_p} watch'), (_base + 1, f'yukkuri scenario care_click {_p} question'),
+                      (_base + 150, f'yukkuri scenario owner_at {_p} watch'), (_base + 151, f'yukkuri scenario wheel_open {_p}'),
+                      (_base + 152, f'yukkuri scenario wheel_open {_p} full'), (_base + 153, f'yukkuri scenario wheel_open {_p}')]
+_verdict_cmds.append((1010, 'yukkuri scenario tool_operator leave'))
+
+
+def _wheel_verdict_check(window):
+    """Each pet's wheel after the stern question follows the answer it gave: an owned-up pet gets the penance wheel, a denying one the denial wheel; the full wheel replaces either and stays until the verdict changes."""
+    answers = {}
+    for m in re.finditer(r'\[rules\][^\n]*uuid=(\S+) t=\d+ [^\n]*questioned kind=QUESTION state=SECRET evidence=\w+ pressure=\d+ outcome=(\w+)', window):
+        answers.setdefault(m[1], m[2])
+    wheels = {}
+    for m in re.finditer(r'\[interaction\][^\n]*uuid=(\S+) t=\d+ [^\n]*wheel_open pet=\d+ mode=(\w+) shown=(\S*) enabled=(\S*)', window):
+        wheels.setdefault(m[1], []).append((m[2], m[3]))
+    if len(answers) != len(_VERDICT_PETS):
+        return f'Every pet must be questioned once, got {answers}'
+    seen = set()
+    for pet, outcome in answers.items():
+        rows = wheels.get(pet, [])
+        want = {'DENY': 'SUSPECTED', 'LIE': 'SUSPECTED', 'SLIP_UP': 'PENANCE', 'CONFESS_UNDER_PRESSURE': 'PENANCE'}.get(outcome)
+        if want is None:
+            return f'Pet {pet} answered {outcome}: neither a denial nor an owning up'
+        if [row[0] for row in rows] != [want, 'PET', 'PET'] or 'full_wheel' not in rows[0][1] or 'full_wheel' in rows[1][1] or 'lift' not in rows[1][1]:
+            return f'Pet {pet} answered {outcome}: expected the {want} wheel with its way back, then the full wheel twice, got {rows}'
+        seen.add(want)
+    if seen != {'PENANCE', 'SUSPECTED'}:
+        return f'The four pets must show both a penance wheel and a denial wheel, got {sorted(seen)} from {answers}'
+    return None
+
+
+add('wheel_verdict', 'town', '轮盘：发落盘、对峙盘与切回完整盘', '轮盘：发落盘、对峙盘与切回完整盘',
+    '四只背着「不准唱歌」秘密的自家宠物，依次被严厉盘问：胆小心虚的认罪后趴着等发落，轮盘是「摸摸（原谅）/ 训斥 / 弹额头 / 罚它回窝」；胆大机灵的嘴硬否认，轮盘是「继续逼问 / 训斥 / 弹额头 / 算了放过」；'
+    '两种盘的最后都有「完整盘」，点了就换成完整的互动轮盘。',
+    '约 1 分钟', [
+        *_rule_court,
+        yk('reimu', -4, 1, 'timid_a', lead=True, boldness=5, intelligence=15, self_control=20, attachment=90, extra=_CALM),
+        yk('reimu', -1, 1, 'timid_b', boldness=5, intelligence=15, self_control=20, attachment=90, extra=_CALM),
+        yk('reimu', 2, 1, 'bold_a', boldness=100, intelligence=100, self_control=90, attachment=10, extra=_CALM),
+        yk('reimu', 4, 1, 'bold_b', boldness=100, intelligence=100, self_control=90, attachment=10, extra=_CALM),
+        *(cmd for n in _VERDICT_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=1060, commands=_verdict_cmds, verify=_wheel_verdict_check,
+               expect=[r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET', r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET shown='],
+               forbid=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:DISTANT|BOUND|GRIPPED)']))
+
+_afar_a, _afar_b = (_uuid_text('wheel_afar', n) for n in ('open', 'wall'))
+_afar_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('afar_open', 'afar_wall'),
+              (20, _owner_to(0, -4)),
+              (40, f'yukkuri scenario wheel_open {sel("afar_open")}'), (41, f'yukkuri scenario care_click {sel("afar_open")} profile'),
+              (50, f'yukkuri scenario wheel_open {sel("afar_wall")}'), (51, f'yukkuri scenario care_click {sel("afar_wall")} profile'),
+              (70, 'yukkuri scenario tool_operator leave')]
+
+
+def _afar_check(window):
+    wheels = {}
+    for m in re.finditer(r'\[interaction\][^\n]*uuid=(\S+) t=\d+ [^\n]*wheel_open pet=\d+ mode=(\w+) shown=(\S*) enabled=(\S*)', window):
+        wheels.setdefault(m[1], []).append((m[2], m[3].split(','), m[4].split(',')))
+    for pet, visible in ((_afar_a, True), (_afar_b, False)):
+        rows = wheels.get(pet)
+        if not rows or rows[0][0] != 'DISTANT' or 'profile' not in rows[0][1]:
+            return f'Pet {pet} is out of arm reach: the distant wheel with its profile item, got {rows}'
+        if ('profile' in rows[0][2]) != visible:
+            return f'The profile item of pet {pet} must be {"clickable" if visible else "greyed"}, got enabled={rows[0][2]}'
+    opened = re.findall(r'\[interaction\][^\n]*uuid=(\S+) t=\d+ [^\n]*profile opened readonly=(\w+)', window)
+    refused = re.findall(r'\[interaction\][^\n]*uuid=(\S+) t=\d+ [^\n]*interaction refused; player=\S+ action=profile reason=(\w+)', window)
+    if opened != [(_afar_a, 'true')] or refused != [(_afar_b, 'sight')]:
+        return f'Only the pet in sight opens its profile, read-only; the one behind the wall is refused as unseen, got opened={opened} refused={refused}'
+    return None
+
+
+add('wheel_afar', 'town', '轮盘：隔空喊话盘与只读档案', '轮盘：隔空喊话盘与只读档案',
+    '你站在院子这头，一只自家宠物在十几格外的空地上，另一只在隔着厚墙的小间里。对准它们按互动键，都是隔空喊话盘；盘里的「查看档案」在看得见它时可点，打开的档案窗只能看（家规也不能改），隔着墙看不见就是灰的。',
+    '约 10 秒', [
+        *_call_court, box(3, 0, -9, 4, 3, 1, 'minecraft:stone_bricks'), box(5, 0, -9, 10, 2, -9, 'minecraft:stone_bricks'),
+        box(5, 0, 1, 10, 2, 1, 'minecraft:stone_bricks'), box(10, 0, -8, 10, 2, 0, 'minecraft:stone_bricks'),
+        yk('reimu', 0, 8, 'afar_open', uuid=uid('wheel_afar', 'open'), lead=True, boldness=60, attachment=60, extra=_CALM),
+        yk('reimu', 8, -4, 'afar_wall', uuid=uid('wheel_afar', 'wall'), boldness=50, attachment=50, extra=_CALM),
+        *own('afar_open'), *own('afar_wall')], env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=110, commands=_afar_cmds, verify=_afar_check,
+               expect=[r'\[interaction\][^\n]*profile opened readonly=true', r'interaction refused; player=\S+ action=profile reason=sight']))
