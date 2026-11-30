@@ -20,8 +20,8 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 /**
  * F: the press vat (carried by its south-west part). A body set inside waits 40 ticks, is pressed 160 ticks (stage 1, a cramming hurt every
  * 20 ticks, never lethal by design though a weak body may die) and then 40 ticks under the full plate (stage 2) before the last squeeze.
- * Death goes through the ordinary death flow; the remains it leaves inside the vat become bone meal, one per remaining portion, in a nine
- * slot output a hopper pulls from below.
+ * Death goes through the ordinary death flow; the remains it leaves inside the vat become bone meal, as many as the body's immutable
+ * capacity (at least one), in a nine slot output a hopper pulls from below.
  */
 public final class PressVatBlockEntity extends PlantBlockEntity implements PlantSink {
     public static final int WAIT = 40, PRESS = 160, PLATE = 40, HURT_EVERY = 20;
@@ -111,6 +111,12 @@ public final class PressVatBlockEntity extends PlantBlockEntity implements Plant
             entity.discard();
         }
         reset(level, "pressed");
+    }
+
+    @Override public void blockRemoved() {
+        if (occupant != null && level instanceof ServerLevel server && server.getEntity(occupant) instanceof YukkuriEntity body)
+            PlantHold.release(body, "press_removed");
+        occupant = null; ticks = 0; lost = 0;
     }
 
     private void reset(ServerLevel level, String cause) {

@@ -42,4 +42,9 @@ public final class StationBlock extends Block implements EntityBlock {
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> given) {
         return PlantBlockEntity.ticker(level, given, type.get());
     }
+
+    @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof PlantBlockEntity machine) machine.blockRemoved();
+        super.onRemove(state, level, pos, next, moved);
+    }
 }

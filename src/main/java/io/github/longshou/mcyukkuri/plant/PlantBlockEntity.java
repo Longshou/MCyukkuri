@@ -14,6 +14,9 @@ public abstract class PlantBlockEntity extends BlockEntity {
 
     public abstract void serverTick(ServerLevel level);
 
+    /** The block is being broken or replaced: a machine that keeps an occupant lets it go. */
+    public void blockRemoved() {}
+
     @SuppressWarnings("unchecked")
     static <T extends BlockEntity> BlockEntityTicker<T> ticker(Level level, BlockEntityType<T> given, BlockEntityType<?> expected) {
         if (level.isClientSide || given != expected) return null;

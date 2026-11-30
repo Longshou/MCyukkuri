@@ -78,6 +78,13 @@ public final class StasisChillerBlockEntity extends PlantBlockEntity implements 
         if (++progress >= TOTAL) commit(level, body);
     }
 
+    @Override public void blockRemoved() {
+        if (occupant == null) return;
+        if (level instanceof ServerLevel server && server.getEntity(occupant) instanceof YukkuriEntity body)
+            PlantHold.release(body, "chiller_removed");
+        occupant = null; progress = 0;
+    }
+
     private void commit(ServerLevel level, YukkuriEntity body) {
         boolean baby = body.family().stage() == FamilyLife.Stage.BABY;
         PlantHold.release(body, "chiller_commit");
