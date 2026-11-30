@@ -521,6 +521,10 @@ final class Waters {
 
     /** Give up this approach when the chosen hop is refused: a geometry refusal is not asked again at this take-off. A different
      *  position, crew or reason can still open a way. */
+    /** The chosen take-off is held by another body that did not give way: it is set aside like a refused one, so the next search lands
+     *  on another stand (or finds none and the hull is paddled to another landing). */
+    static void setAside(PlacedHatEntity hat, YukkuriEntity body, Exit exit) { refuseExit(hat, body, exit, Reason.NO_CONTACT); }
+
     private static void refuseExit(PlacedHatEntity hat, YukkuriEntity body, Exit exit, Reason reason) {
         if (body.getVehicle() != hat) return;
         if (reason != Reason.NO_ROOM) remember(body, hat.toWorld(exit.brim()), exit.bank());

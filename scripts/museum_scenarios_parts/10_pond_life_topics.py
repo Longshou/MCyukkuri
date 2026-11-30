@@ -154,6 +154,26 @@ pond('afloat_stick', '划去捞水面上的木棍', '划去捞水面上的木棍
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* capsized\b', r'\[body\][^\n]* death settled into remains',
                         r'\[action\][^\n]* start id=place_prop\b', r'prop_not_worn']))
 
+def rain_ashore_prompt(window, who):
+    """The soaked captain hurries and does not give up: her rain reaction is followed within a few evaluations by come_ashore (no
+    sustain wait), a stand the young holds never ends in a bank wait that times out, and she never goes back to cruising in the rain
+    once she has started the landing."""
+    m = re.search(rf'\[aquatic\][^\n]*uuid={who} t=(\d+)[^\n]* rain reaction [^\n]*reason=ashore\b', window)
+    if m is None:
+        return 'the captain never showed the rain reaction before turning for the bank'
+    s = re.search(rf'\[intent\][^\n]*uuid={who} t=(\d+)[^\n]* start id=come_ashore\b', window[m.start():])
+    if s is None:
+        return 'the captain showed the rain reaction but never started come_ashore'
+    if int(s[1]) - int(m[1]) > 30:
+        return f'come_ashore began {int(s[1]) - int(m[1])} ticks after the rain reaction (the weather pull must not wait out the sustain)'
+    after = window[m.start() + s.end():]
+    if re.search(rf'\[action\][^\n]*uuid={who}[^\n]* end id=await outcome=BLOCKED[^\n]* why=boat_call\b', after):
+        return 'the captain waited out a bank wait that timed out (boat_call) instead of changing the landing'
+    if re.search(rf'\[intent\][^\n]*uuid={who}[^\n]* start id=cruise\b', after):
+        return 'the captain went back to cruising in the rain after turning for the bank'
+    return None
+
+
 def kid_play_shelter(window):
     """Verify the full PD-09 weather arc: brim play -> the rain wets both riders (brim kid back inside, head kid tucked) ->
     perceived lightning clap -> boldness-scaled hide beats (shown==declared) -> real cabin/head shelter -> storm passes ->
@@ -276,6 +296,9 @@ def rain_ashore_result(window):
     """A captain soaked by the rain takes her hull and her newborn ashore on her own wetness; on land the shared
     weather arbiter takes her under the bank canopy and settles her there."""
     a, c1 = _uuid_text('rain_ashore', 'a'), _uuid_text('rain_ashore', 'c1')
+    prompt = rain_ashore_prompt(window, a)
+    if prompt:
+        return prompt
     if not re.search(rf'\[status\][^\n]*uuid={a}[^\n]*come_ashore:70\([^)]*weather=70\b[^)]*rain=true\b', window):
         return 'the captain never wanted the bank on her own rain wetness'
     started = re.search(rf'\[intent\][^\n]*uuid={a}[^\n]* start id=come_ashore\b[^\n]* top=\[come_ashore:70\b[^\n]* weather=70\b', window)
@@ -340,6 +363,7 @@ pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿�
                 # the newborn's hop or braid ride, the captain's hat, the cover and the settled stand are judged by uuid in rain_ashore_result
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains',
                         r'\[intent\][^\n]* end id=come_ashore result=(?:EXHAUSTED|BLOCKED|NO_PROGRESS)\b',
+                        r'\[action\][^\n]* end id=await outcome=BLOCKED[^\n]* why=boat_call\b',
                         r'\[intent\][^\n]* start id=set_out\b',
                         r'\[hat\][^\n]* capsized\b'],
                 verify=rain_ashore_result,

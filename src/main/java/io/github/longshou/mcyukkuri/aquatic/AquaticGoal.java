@@ -210,8 +210,9 @@ final class AquaticGoal extends Goal {
         // drops, bold ones once soaked) draws her ashore; thunder draws by her boldness.
         var personality = life.personality();
         boolean thunder = body.status().reactions().weather().thunderFrightened(body.level().getGameTime());
-        boolean soaked = !thunder && life.rainOnBody() && life.wetness() >= RainShelter.tolerance(personality.boldness(), personality.intelligence());
-        double weather = thunder ? ThunderFear.ashoreNeed(num("thunder_need", 60), personality.boldness()) : soaked ? num("wet_need", 70) : 0;
+        boolean soaked = life.rainOnBody() && life.wetPastTolerance();
+        // Thunder adds to the rain, never cancels it: a soaked body keeps its wet pull through a clap.
+        double weather = Math.max(thunder ? ThunderFear.ashoreNeed(num("thunder_need", 60), personality.boldness()) : 0, soaked ? num("wet_need", 70) : 0);
         double breed = body.family().ready(false) && body.family().partner() != null ? num("breed_need", 35) : 0;
         // Tired below the energy a voyage takes: rest comes only on dry ground (grounded rest), so it draws her ashore and keeps her there.
         // R6: the night is slept on the water, so dusk pulls her ashore only in rain or thunder, or on a night when no still water could be had.
@@ -371,7 +372,9 @@ final class AquaticGoal extends Goal {
         var world = List.of(region(hat), stick, young.size(), ashore, birth, heavy, List.of(floor(tired) > 0, nightAshore), landFood, headFeed, verdictAshore, headcount.summary());
         Supplier<String> why = () -> String.format(Locale.ROOT, "hunger=%.0f food_aboard=%b land_food=%b stick=%b stick_ashore=%b weather=%.0f breed=%.0f birth=%.0f young_ashore=%d ids=%s dusk=%b rain=%b heavy=%b tired=%.0f head_feed=%b",
                 hunger, food, landFood, stick, toHave, weather, breed, birthWant, ashore, pulling.keySet(), dusk, rain, heavy, tired, headFeed);
-        var ashoreDesire = Desire.of("come_ashore", floor(pull), world, why, () -> {
+        // The weather pull is a danger-class desire like the land goal's shelter run: it starts on the evaluation that notices it, no sustain.
+        boolean weatherPull = weather > 0 && pull == weather;
+        var ashoreDesire = new Desire("come_ashore", floor(pull), 0, weatherPull, world, why, () -> {
             if (heavy) {
                 // she feels it sit low and wallow with her young aboard: a worried cry before she turns for the bank
                 body.showReaction("teary", Behaviors.BOAT_ROCK_STARTLE, FaceTier.Tier.SHORT);

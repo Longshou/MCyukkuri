@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
  * A sailor without a bank action swims directly to the hat; an unsailed young yields to normal goals. */
 final class Ashore implements Intent {
     /** The whole landing and unload; the whole reclaim; the longest wait for young to hop off or for the hat to drift into reach (ticks). */
-    private static final int COME = 2400, RECLAIM = 1600, WAIT = 300;
+    private static final int COME = 2400, RECLAIM = 1600, WAIT = 300, CLEAR_WAIT = 60;
     /** Route-leg arrival distance. */
     private static final double ARRIVE = .6;
     /** Within this of its dock (blocks) the hull lies against the bank, its rim or its first rider's body touching it; the
@@ -166,12 +166,22 @@ final class Ashore implements Intent {
             if (carryProblem != null) GameplayLog.limited(owner, "aquatic", "land.carry", WAIT,
                     "land without dependent child={} reason={}", dependent.getUUID(), carryProblem);
             // A young that hopped off first stands on the bank stand her own hop lands on (both leave from the same brim): she asks it
-            // to give way once and waits for the stand to clear; a body that cannot or will not move is the hop's real refusal.
+            // to give way once and waits a short while for the stand to clear. A body that stays is not waited on again: the stand is
+            // set aside and she lands on another one, or paddles to another landing (never back to cruising in the rain).
             var onLanding = landingOccupant(hat);
-            if (onLanding != null && askedClear.add(onLanding.getUUID())) {
-                YukkuriGroundNavigation.giveWay(onLanding, owner, Waters.brimAshore(hat, owner).bank());
-                GameplayLog.limited(owner, "aquatic", "land.stand_taken", WAIT, "land waits for young on her landing stand child={}", onLanding.getUUID());
-                return List.of(() -> new Step.Wait(() -> landingOccupant(hat) == null, WAIT, Behaviors.BOAT_CALL));
+            if (onLanding != null) {
+                var exit = Waters.brimAshore(hat, owner);
+                if (askedClear.add(onLanding.getUUID())) {
+                    boolean moving = YukkuriGroundNavigation.giveWay(onLanding, owner, exit.bank());
+                    GameplayLog.limited(owner, "aquatic", "land.stand_taken", CLEAR_WAIT, "land asks young to clear her landing stand child={} asked_moving={}",
+                            onLanding.getUUID(), moving);
+                    long until = owner.level().getGameTime() + CLEAR_WAIT;
+                    return List.of(() -> new Step.Wait(() -> landingOccupant(hat) == null || owner.level().getGameTime() >= until, CLEAR_WAIT + 20, Behaviors.BOAT_CALL));
+                }
+                Waters.setAside(hat, owner, exit);
+                GameplayLog.limited(owner, "aquatic", "land.stand_set_aside", CLEAR_WAIT, "land sets aside the stand a young holds child={} stand={}",
+                        onLanding.getUUID(), GameplayLog.at(exit.bank()));
+                return Waters.brimAshore(hat, owner) != null && landingOccupant(hat) == null ? List.of(Ferry.hopAshore(owner)) : paddle(hat);
             }
             return List.of(Ferry.hopAshore(owner));
         }

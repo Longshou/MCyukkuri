@@ -263,8 +263,7 @@ final class PlayAboard implements Intent {
             if (player.getLookAngle().dot(hat.position().subtract(player.position())) > 0) return "rushing_player";
         }
         // Rain on its own place: nothing on the hat is a roof, so the drops it has taken are past its own tolerance while it rides.
-        var personality = body.life().personality();
-        if (body.life().rainOnBody() && body.life().wetness() >= RainShelter.tolerance(personality.boldness(), personality.intelligence()))
+        if (body.life().rainOnBody() && body.life().wetPastTolerance())
             return "rain";
         return "none";
     }

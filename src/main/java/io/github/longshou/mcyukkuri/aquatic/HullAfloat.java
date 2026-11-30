@@ -510,7 +510,9 @@ public final class HullAfloat implements PlacedHatBehavior {
         var cabin = body.getUUID().equals(hat.ownerYukkuri()) ? body.family().birthCabin() : null;
         if (cabin != null && body.family().cabinBirth() && (body.family().laboring() || body.getAnimationId().equals("postpartum")))
             return OptionalDouble.of(cabin.underside());
-        return PlacedHatBehavior.super.support(hat, local, body);
+        // Young seat a little above the cloth so a crouching clip (landed on a flat floor) no longer sinks into it.
+        var seat = PlacedHatBehavior.super.support(hat, local, body);
+        return seat.isPresent() && !body.getUUID().equals(hat.ownerYukkuri()) ? OptionalDouble.of(seat.getAsDouble() + HullBounds.SEAT_LIFT) : seat;
     }
     @Override public boolean steady(PlacedHatEntity hat) { return phase == Phase.UPRIGHT && rightProgress < 0; }
     /** An ordinary parent reads the hull sitting low and rocking: she takes no young aboard past its load warning. */

@@ -42,6 +42,7 @@ import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
+import io.github.longshou.mcyukkuri.status.RainShelter;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.cognition.SkillMath.Attempt;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
@@ -849,6 +850,10 @@ public final class YukkuriLife {
         if (foundCover.targeting(pos)) stopGoal();
         foundCover.removed(pos, wet);
     }
+    /** The one rain judgement of land and water bodies alike: wet past what this personality bears (timid and clever early, bold once soaked). */
+    public boolean wetPastTolerance() {
+        return wetness >= RainShelter.tolerance(personality.boldness(), personality.intelligence());
+    }
     /** Whether rain falls directly on this body: starts at its top block and steps past any non-solid fluid it sits in
      *  (a small rider in a hull cavity can have its top inside the surface water block, below the MOTION_BLOCKING heightmap,
      *  while the sky above the water is open). */
@@ -952,9 +957,9 @@ public final class YukkuriLife {
         if (++hygieneTicks >= YukkuriConfig.HYGIENE_INTERVAL.get()) { hygieneTicks = 0; hygiene = Math.max(0, hygiene - 1); }
         if (ageTicks % 20 == 0) {
             if (entity.isInWaterOrBubble()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(8));
-            else if (entity.habitat().leaking() || rainOnBody()) wetness = Math.min(100, wetness + (entity.profile().aquatic() ? 1.5f : entity.subspecies().waterGain(3)));
+            else if (entity.habitat().leaking() || rainOnBody()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(3));
             else wetness = Math.max(0, wetness - 3);
-            if (!entity.isInWaterOrBubble() && wetness >= YukkuriConfig.WET_DAMAGE_THRESHOLD.get() && ageTicks % (entity.profile().aquatic() ? 200 : 100) == 0) {
+            if (!entity.isInWaterOrBubble() && wetness >= YukkuriConfig.WET_DAMAGE_THRESHOLD.get() && ageTicks % 100 == 0) {
                 float before = entity.getHealth();
                 boolean accepted = entity.hurt(soaking(), 1);
                 GameplayLog.event(entity,"needs","soaking damage wetness={} aquatic={} accepted={} health={} -> {}",wetness,entity.profile().aquatic(),accepted,before,entity.getHealth());

@@ -21,6 +21,9 @@ public final class HullBounds {
     public static final double EYE_BOX = .4;
     /** Blocks (exported scale) a resting brim rider's collision box and eye box stay strictly inside the hull's own collision footprint. */
     public static final double EPSILON = .002;
+    /** Hull units a young rider on the round hull rests above the bare cloth surface: the worst dip of a posed brim or head clip into the
+     *  sloping cloth was measured at 0.16 (layout.py gate 0.2, clips are landed on a flat floor), so a crouching child no longer sinks in. */
+    public static final double SEAT_LIFT = .2;
     private HullBounds() {}
 
     private static final RadialWall WALL = RadialWall.read("yukkuri_props/aquatic_basin_hat_turned.json", "hull");
