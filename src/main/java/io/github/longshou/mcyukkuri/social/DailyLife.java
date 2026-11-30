@@ -65,8 +65,14 @@ public final class DailyLife {
         final Set<UUID> watchers = new HashSet<>();
         PeerRub rub;
         PairContact pair;
+        /** The dance: how long it shakes, the way the leader faced when it began, the ticks spent on the current turn, and whether
+         *  its rump is turned to its audience now (the clip plays only then); a body that could not turn round dances as it stands. */
+        int danceTicks, turnWait;
+        float faceYaw;
+        boolean presenting, turnFailed;
         Session(YukkuriEntity leader, Entity companion, Kind kind, boolean welcome) {
             this.leader = leader; this.companion = companion; this.kind = kind;
+            if (kind == Kind.DANCE) { danceTicks = RumpDance.sessionTicks(RumpDancer.eagerness(leader)); faceYaw = leader.yBodyRot; }
             if (kind == Kind.NUZZLE)
                 approachBudget = approachBudget(leader, leader.distanceTo(companion), nuzzleReach(leader, companion));
             if (kind == Kind.NUZZLE && companion instanceof YukkuriEntity peer)
@@ -74,6 +80,7 @@ public final class DailyLife {
         }
         int contactTicks() { return pair == null ? contact : pair.ticks(); }
         boolean hasTime() {
+            if (kind == Kind.DANCE) return elapsed < Math.max(320, danceTicks + 2 * RumpDance.TURN_WAIT + 40);
             if (kind != Kind.NUZZLE) return elapsed < 320;
             var phase = pair != null || contact > 0 ? ContactPhase.NUZZLE
                     : greetHold > 0 ? ContactPhase.GREETING : ContactPhase.APPROACH;
@@ -145,7 +152,7 @@ public final class DailyLife {
             case NUZZLE -> session.contact > 0 ? Behaviors.NUZZLE : Behaviors.SEEK_AFFECTION;
             case SING -> session.leader == entity ? Behaviors.SING : joinsIn() ? Behaviors.LISTEN_DANCE : Behaviors.LISTEN_SONG;
             case EXERCISE -> !entity.family().adult() ? Behaviors.UNUN_EXERCISE : session.leader != entity && joinsIn() ? Behaviors.LISTEN_DANCE : Behaviors.EXERCISE_WATCH;
-            case DANCE -> session.leader == entity ? Behaviors.RUMP_DANCE : joinsIn() ? Behaviors.LISTEN_DANCE : Behaviors.LISTEN_SONG;
+            case DANCE -> session.leader == entity ? session.presenting ? Behaviors.RUMP_DANCE : Behaviors.IDLE : joinsIn() ? Behaviors.LISTEN_DANCE : Behaviors.LISTEN_SONG;
         };
     }
     /** A listener keen enough dances along where the rest sway: adults sing, the young dance (from traits and body, so the choice rarely changes mid-session). */
@@ -504,6 +511,31 @@ public final class DailyLife {
         entity.motor().run(body, new Face(yaw));
         return false;
     }
+    /**
+     * Where the dance leader stands as the dance wants (true) or is still turning (false): its back to its audience (alone, to
+     * the way it faced when it began) while it dances, turned back round to them once its shakes are done. An audience that
+     * drifts more than {@link RumpDance#REAIM} round it is followed with a new turn. A turn that has not arrived after
+     * {@link RumpDance#TURN_WAIT} ticks is given up: the dance goes on, or ends, where the body stands.
+     */
+    private boolean danceFacing(Session s, Entity audience) {
+        boolean done = s.contact >= s.danceTicks;
+        float toward = audience != null ? SurfaceApproach.yaw(entity.position(), audience.position()) : s.faceYaw;
+        float yaw = done ? toward : RumpDance.presentYaw(toward);
+        double tolerance = s.presenting && !done ? RumpDance.REAIM : Face.FACE_ARRIVED;
+        boolean arrived = s.turnFailed && !done || Math.abs(Mth.wrapDegrees(yaw - entity.yBodyRot)) <= tolerance;
+        if (!arrived && !(entity.motor().current() instanceof Face)) {
+            GameplayLog.event(entity, "daily", "dance turn {} yaw={} bodyYaw={}", done ? "back" : "round",
+                    Math.round(yaw * 10) / 10.0, Math.round(entity.yBodyRot * 10) / 10.0);
+            entity.motor().run(body, new Face(yaw));
+        }
+        if (!arrived && ++s.turnWait > RumpDance.TURN_WAIT) {
+            GameplayLog.event(entity, "daily", "dance turn {} given up after {} ticks", done ? "back" : "round", RumpDance.TURN_WAIT);
+            arrived = s.turnFailed = true;
+        }
+        if (arrived) s.turnWait = 0;
+        s.presenting = arrived && !done;
+        return arrived;
+    }
     /** A stand beside the other at its own height, or (a bank over a hollow) a block above or below it. */
     private Vec3 standBeside(Entity other, double distance) {
         var stand = SurfaceApproach.beside(entity, other, distance, LEAN);
@@ -658,10 +690,11 @@ public final class DailyLife {
         boolean peerNuzzle = current.kind == Kind.NUZZLE && other instanceof YukkuriEntity;
         if (peerNuzzle) {
             if (!peerContact(current, (YukkuriEntity)other)) return;
+        } else if (current.kind == Kind.DANCE && current.leader == entity) {
+            // The dance shows the rump: the whole body turns round first and back after, standing still while it turns.
+            if (!danceFacing(current, other)) { EcologyMovement.halt(entity); current.elapsed++; return; }
         } else if (other != null) {
             entity.getLookControl().setLookAt(other, 30, 30);
-            // The dance is shown to its audience: the whole body faces it, not only the head.
-            if (current.kind == Kind.DANCE && current.leader == entity) turnToFace(other);
         }
         if (current.kind == Kind.NUZZLE && (other instanceof Player || other instanceof PlacedDollEntity)) {
             double reach = nuzzleReach(entity, other);
@@ -709,8 +742,9 @@ public final class DailyLife {
             if (current.contact % 40 == 1 && watched(current)) return;
             if (current.contact % RumpDance.LOOSEN_INTERVAL == 0 && loosened(current)) return;
         }
+        // The dance counts one tick past its length: the tick after its last shake turns it back round (danceFacing) first.
         int duration = current.kind == Kind.NUZZLE ? 60 : current.kind == Kind.SING ? 160
-                : current.kind == Kind.DANCE ? RumpDance.sessionTicks(RumpDancer.eagerness(leader)) : 280;
+                : current.kind == Kind.DANCE ? current.danceTicks + 1 : 280;
         if (peerNuzzle ? !current.pair.complete() : current.contact < duration) return;
         boolean dollCompanion = current.kind == Kind.NUZZLE && current.companion instanceof PlacedDollEntity;
         int affectionBefore = current.leader.dailyLife().affection;

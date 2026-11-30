@@ -56,6 +56,17 @@ public final class RumpDance {
     /** A session's length in ticks: 6 s for the barely willing, 14 s for the keenest. */
     public static int sessionTicks(double eagerness) { return SESSION_MIN + (int) Math.round(SESSION_SPAN * Math.clamp(eagerness, 0, 1)); }
 
+    /** The longest the dancer tries to turn round (before the dance and back after it); a body that cannot turn dances where it stands. */
+    public static final int TURN_WAIT = 40;
+    /** How far its audience may drift round it (degrees) before a dancer stops and turns its rump to them again. */
+    public static final double REAIM = 35;
+
+    /** The body yaw that shows the rump to one at {@code towardYaw} (the yaw it would face them with): turned right round, -180..180. */
+    public static float presentYaw(float towardYaw) {
+        float yaw = (towardYaw + 180) % 360;
+        return yaw >= 180 ? yaw - 360 : yaw < -180 ? yaw + 360 : yaw;
+    }
+
     /** Whether an individual of this eagerness lets a joy of this strength (0-1) move it to dance: the eager dance for even a small joy. */
     public static boolean joyDances(double eagerness, float strength) {
         return eagerness >= WILLING_FROM && strength >= JOY_BASE - JOY_REACH * eagerness;

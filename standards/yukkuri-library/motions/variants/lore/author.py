@@ -118,29 +118,63 @@ def push_tracks(model, c, height):
     return [{'bone': bone, 'channel': channel, 'keys': keys} for (bone, channel), keys in rows.items()]
 
 
+# One `rump_dance` cycle as (fraction of the cycle, sway): the rear swings out to one side, flicks back a little and out
+# again there (左甩甩), crosses to the other side and does the same (右甩甩). -1 is the model's -X side, +1 its +X side.
+DANCE_BEATS = ((0.0, -1.0), (0.11, -0.62), (0.22, -1.0), (0.5, 1.0), (0.61, 0.62), (0.72, 1.0), (1.0, -1.0))
+
+
+def dance_keys(c):
+    """The sway beats of the whole `rump_dance` loop as (seconds, sway) keys."""
+    n = c.get('cycles', 2); cyc = c['duration'] / n
+    return [(round((k + f) * cyc, 6), v) for k in range(n) for f, v in (DANCE_BEATS if k == 0 else DANCE_BEATS[1:])]
+
+
+def dance_sway(t, c):
+    """Rear sway -1..1 of `rump_dance` at t: eased holds at each flick, a smooth crossing between the sides."""
+    return keyed(t % c['duration'], dance_keys(c))
+
+
+def dance_pose_keys(c):
+    """Expands the hair/tail poses of `rump_dance` onto its sway beats: a key list written as {"rest", "plus", "minus"} becomes
+    one key per beat, the pose blended from rest toward `plus` (rear on +X) or `minus` (rear on -X) by the beat's sway, so every
+    lock and tail keeps time with the body without a hand-timed key table."""
+    beats = dance_keys(c)
+    def blend(v, pose):
+        far = pose['plus'] if v > 0 else pose['minus']
+        if isinstance(far, list):
+            return [round(r + (f - r) * abs(v), 4) for r, f in zip(pose['rest'], far)]
+        return round(pose['rest'] + (far - pose['rest']) * abs(v), 4)
+    def walk(x):
+        if isinstance(x, dict):
+            if set(x) == {'rest', 'plus', 'minus'}:
+                return [[t, blend(v, x)] for t, v in beats]
+            return {k: walk(v) for k, v in x.items()}
+        return x
+    return {**c, **{k: walk(c[k]) for k in ('hair_chain_keys', 'appendage_keys') if k in c}}
+
+
 def rump_dance_tracks(model, samples, c, height):
     """Rump-swing tracks for `rump_dance`: drives `rump_sway` / `rump_roll` (and Chen's tail parent) plus
     face-pivoted `soft_head_slice_*_bend` (and `*_skin_anchor` where face decals are anchored) so the visible
-    rounded rear swings prominently opposite to the face while the face stays calm and the hat stays steady."""
+    rounded rear swings prominently left and right while the face and hat stay steady; `rump_push_z` pushes the rear out."""
     rd = c.get('rump_dance')
     if not rd:
         return []
-    d = c['duration']
-    cycles = c.get('cycles', 4)
     bones = {b['name']: i for i, b in enumerate(model['bones'])}
     k_scale = height / 9.2
     tracks = []
 
     def wave(t):
-        return math.sin(2 * math.pi * cycles * t / d)
+        return dance_sway(t, c)
 
     if rd.get('rump_bones', True):
         sway_x = float(rd.get('rump_sway_x', 0.7)) * k_scale
         sway_y = float(rd.get('rump_sway_yaw', 12.0))
         roll_z = float(rd.get('rump_roll_z', 5.0))
+        push_z = float(rd.get('rump_push_z', 0.0)) * k_scale
         if 'rump_sway' in bones:
             bi = bones['rump_sway']
-            pkeys = [[round(t, 8), round(sway_x * wave(t), 5), 0.0, 0.0] for t in samples]
+            pkeys = [[round(t, 8), round(sway_x * wave(t), 5), 0.0, round(push_z, 5)] for t in samples]
             rkeys = [[round(t, 8), 0.0, round(sway_y * wave(t), 5), 0.0] for t in samples]
             pkeys[-1][1:] = pkeys[0][1:]
             rkeys[-1][1:] = rkeys[0][1:]
@@ -635,27 +669,14 @@ def state(action, t, c, height):
     elif action == 'sway':
         r = [c['chin_up'], 0., c['sway']*math.sin(2*math.pi*t/d)]
     elif action == 'rump_dance':
-        # Joyful frontal rump-shake dance (八景 正面ケツ振り, L36/W2/W4): 4 left-right swings per 2.4 s loop,
-        # upright chin-up posture (+1.5 deg pitch, never pitched forward), tiny bounce per swing (feet land each
-        # swing), subtle upward stretch at swing peaks (never squash), root yaw opposite to rear swing with roll
-        # lagging 90 deg. Composed pitch+roll stays within 5 deg.
-        cycles = c.get('cycles', 4)
-        ph = 2 * math.pi * cycles * t / d
-        sw = math.sin(ph)
-        bounce = sw * sw
+        # Rump-shake dance shown with the back to the audience (八景 ケツ振り; the game turns the body round first, user 11-30
+        # 「转身…稍微前倾突出左甩甩右甩甩」): a steady small forward lean so the rear sticks out, then the rear swings left with a
+        # second flick there and right with a second flick (dance_sway), feet planted (no bounce, no squash), the whole body rocking
+        # a little with the rear (yaw and roll in step with it); the rump tracks carry the big sideways swing.
+        p = dance_sway(t, c)
         amp = c.get('amp', 1.0)
-        yaw_deg = c.get('yaw', 9.0) * amp
-        roll_deg = c.get('roll', 3.5) * amp
-        pitch_deg = c.get('pitch', 1.5)
-        lift_ratio = c.get('lift_ratio', 0.04)
-        stretch = c.get('stretch', 0.03)
-        shift_ratio = c.get('shift_x', 0.02) * amp
-        h = 1.0 + stretch * bounce
-        w = h ** -0.5
-        s = [w, h, w]
-        r = [pitch_deg, yaw_deg * sw, -roll_deg * math.cos(ph)]
-        lift = lift_ratio * height * bounce
-        shift = [shift_ratio * height * sw, 0.0]
+        r = [c.get('pitch', -9.0), c.get('yaw', 4.0) * amp * p, c.get('roll', 3.0) * amp * p]
+        shift = [c.get('shift_x', 0.0) * amp * height * p, 0.0]
     elif action == 'push':
         back, out = c['windup_shift']*height, -c['lunge_shift']*height
         if t < .45:
@@ -1728,9 +1749,8 @@ def predator_wing_tracks(model, action, samples, c):
                 roll += pw['lick_roll'] * pulse
             return [pitch, sign * yaw, sign * roll]
         if action == 'rump_dance':
-            ph = 2 * math.pi * c.get('cycles', 4) * t / d
-            beat = 0.5 - 0.5 * math.cos(2 * ph)
-            asym = math.sin(ph)
+            asym = dance_sway(t, c)
+            beat = abs(asym)
             yaw = pw['fold_yaw'] - pw['flutter_yaw'] * beat - sign * pw.get('asym_yaw', 0.0) * asym
             roll = pw['fold_roll'] + pw['flutter_roll'] * beat + sign * pw.get('asym_roll', 0.0) * asym
             pitch = pw.get('pitch', 0.0) * beat
@@ -1814,6 +1834,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         base = resolve(cfg['clips'], name)
         if 'library_only' in cfg['clips'][name] or not applies(cfg, base['applies'], ident): continue  # library_only: authored, no runtime track
         c = variant(base, ident)
+        if c.get('motion', name) == 'rump_dance': c = dance_pose_keys(c)
         if cache:
             from motion_compile_cache import lore_inputs
             key = cache.key('lore', name, lore_inputs(cfg, name))

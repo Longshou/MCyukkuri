@@ -2115,7 +2115,7 @@ _DANCE_OWNER = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenar
                 (13, f'yukkuri scenario owner_at {_rule_pet} away')]
 
 add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀部：愿意的宠物摇臀舞',
-    '对信任你的宠物用互动轮盘「展示臀部」：开朗、自制低的灵梦站直面向你摇臀舞，起舞时旁边相识的魔理沙看着、露出笑脸；舞完灵梦压力降低，魔理沙对它多一点好感。',
+    '对信任你的宠物用互动轮盘「展示臀部」：开朗、自制低的灵梦先转身把屁股对着你，稍前倾左甩甩右甩甩地摇臀舞，舞完转回来面向你；起舞时旁边相识的魔理沙看着、露出笑脸；舞完灵梦压力降低，魔理沙对它多一点好感。',
     '约 1 分钟', [
         *_rule_court,
         yk('reimu', 0, 1, 'rule_pet', uuid=uid('rump_dance', 'rule_pet'), lead=True, intelligence=80, friendliness=95, self_control=20, boldness=85,
@@ -2129,9 +2129,11 @@ add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀�
         (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
         (600, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session reserved kind=DANCE',
+                rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*dance turn round ',
+                rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*dance turn back ',
                 rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*rump dance done [^\n]*watchers=1 fond=1',
                 rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session result kind=DANCE'],
-        forbid=[rf'uuid={_dance_a} [^\n]*rump dance loosened']),
+        forbid=[rf'uuid={_dance_a} [^\n]*rump dance loosened', rf'uuid={_dance_a} [^\n]*dance turn \w+ given up']),
     reads=[('读灵梦的日常与压力', f'yukkuri status {sel("rule_pet")} raw')])
 
 add('rump_dance_shy', 'town', '展示臀部：害羞的只摆静止姿势', '展示臀部：害羞的只摆静止姿势',

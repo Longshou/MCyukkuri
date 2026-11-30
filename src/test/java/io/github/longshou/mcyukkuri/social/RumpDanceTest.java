@@ -37,6 +37,16 @@ class RumpDanceTest {
         assertEquals(280, RumpDance.sessionTicks(3), "clamped to the eagerness range");
     }
 
+    @Test void theRumpIsShownByTurningRightRound() {
+        assertEquals(-180, RumpDance.presentYaw(0), 1e-4);
+        assertEquals(-90, RumpDance.presentYaw(90), 1e-4);
+        assertEquals(90, RumpDance.presentYaw(-90), 1e-4);
+        assertEquals(-10, RumpDance.presentYaw(170), 1e-4);
+        assertEquals(10, RumpDance.presentYaw(-170), 1e-4);
+        assertEquals(30, RumpDance.presentYaw(570), 1e-4, "an unwrapped body yaw still lands in -180..180");
+        assertEquals(30, RumpDance.presentYaw(-510), 1e-4);
+    }
+
     @Test void noOneUnderTheWillingLineDancesWhateverTheJoy() {
         assertFalse(RumpDance.may(.29, FREE));
         assertFalse(RumpDance.joyDances(.29, 1));
