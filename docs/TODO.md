@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
-| 大孩子反复被留在岸上也会断亲（断亲触发 P2） | `.worktrees/wp-leftashore-sever` | aquatic/AquaticGoal, aquatic/SetOut, social/SeveranceVerdict, family/DrivenOut, docs/features/aquatic-marisa.md |
 
 ## 玩法待办
 
