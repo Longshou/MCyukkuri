@@ -74,7 +74,7 @@ def _verify_cull(window):
 
 
 def _verify_cull_readout(readout):
-    meal = re.search(r'id: "minecraft:bone_meal", count: (\d+)', readout)
+    meal = re.search(r'count: (\d+), Slot: \d+b, id: "minecraft:bone_meal"', readout)
     return None if meal else f'no bone meal in the barrel: {readout[-300:]}'
 
 

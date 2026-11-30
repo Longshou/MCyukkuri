@@ -130,7 +130,7 @@ class Slice:
         self.put(-5, 0, k + 2, 'minecraft:barrel[facing=up]')
         for part, (pu, pv) in {'nw': (-5, k), 'ne': (-4, k), 'sw': (-5, k + 1), 'se': (-4, k + 1)}.items():
             self.put(pu, 1, pv, f'mcyukkuri:press_vat[part={part},stage=0]')
-        self.arm(-10, -4, k, [self.unload_job(-9, (-4, 1 + 2 / 16, k), k, sink=(-5, 1, k + 1))])
+        self.arm(-10, -4, k, [self.unload_job(-9, (-4.5, 1 + 2 / 16, k), k, sink=(-5, 1, k + 1))])
         return self.out
 
 

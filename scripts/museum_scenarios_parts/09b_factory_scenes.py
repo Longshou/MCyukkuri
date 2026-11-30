@@ -27,7 +27,7 @@ add('factory_line', 'plant', '加工所：从围栏到馒头', '加工所：从�
     '沿轨道运到第一辆矿车上；车依次停进滚刷（头饰被毁、身上变干）和剃毛机（全剃），推到群处室边，第二台吊臂把它吊进玻璃围起的群处室，'
     '稍后再抓起放上第二辆车，第三台吊臂把它放上冷冻台，台冒冷雾，最后变成馒头滚进右端的木桶。',
     '约一分半。可用「实用」里的快进',
-    [_plant_cart(-17, 0), *_factory_pen('factory_line', 0, _line_specs)],
+    [_plant_cart(-17, 0), _plant_cart(8, 0), *_factory_pen('factory_line', 0, _line_specs)],
     late=[set_status('lead', 'needs.wetness', 80), set_status('pen_a', 'needs.wetness', 5)],
     env=DAY, vantage=_PVANTAGE,
     reads=[('读带队个体', f'yukkuri status {sel("lead")} raw'), ('读冷冻台出料桶', _plant_barrel(17, 0))])

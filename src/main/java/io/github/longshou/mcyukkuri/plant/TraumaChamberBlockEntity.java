@@ -21,7 +21,7 @@ public final class TraumaChamberBlockEntity extends PlantBlockEntity {
         for (YukkuriEntity body : level.getEntitiesOfClass(YukkuriEntity.class, new AABB(getBlockPos()).inflate(RANGE), YukkuriEntity::isAlive)) {
             if ((body.body().hairLoss() & 7) != 7 || !Senses.sees(body, getBlockPos(), null)) continue;
             body.mind().felt(EmotionEvent.FRIGHTENED);
-            GameplayLog.event(body, PlantKeys.LOG, "chamber_look");
+            GameplayLog.limited(body, PlantKeys.LOG, "chamber_look", 600, "chamber_look");
         }
     }
 }
