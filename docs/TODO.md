@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| PD-09/PD-36 水生躲雨、帽上孩子抬高、淋雨耐久 | `.worktrees/wp-rain-aquatic` | aquatic/AquaticGoal, aquatic/Ashore, life/YukkuriLife, headwear/HullBounds, docs/features |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
 | 宠物被抓轮盘、整盘切换与远处档案 | `.worktrees/wp-pet-wheel-modes` | client/CareWheelHud, interaction/CareWheel*, PetCommands |
 
