@@ -818,8 +818,18 @@ def _kid_sails_family(window):
     for distance, limit in leashes:
         if not 3 <= limit <= 6 or distance > limit + 1.05:
             return f'convoy leash {distance} outside its limit {limit} (3..6 plus one block of slack)'
-    if re.search(r'\[family\][^\n]*uuid=' + parent + r'\b[^\n]* headcount noticed missing=\[[^\]]*' + bold, window):
-        return 'she took the convoying young for a missing child'
+    # while it paddles alongside (convoy start to the next convoy end) she never takes it for a missing child; after she lands and the
+    # family wanders ashore her ordinary count is none of this scene's business
+    spans, begun = [], None
+    for m in re.finditer(aq % bold + r't=(\d+)[^\n]* convoy (start|end)\b', window):
+        if m[2] == 'start':
+            begun = int(m[1])
+        elif begun is not None:
+            spans.append((begun, int(m[1])))
+            begun = None
+    for m in re.finditer(r'\[family\][^\n]*uuid=' + parent + r' t=(\d+)[^\n]* headcount noticed missing=\[[^\]]*' + bold, window):
+        if any(a <= int(m[1]) <= b for a, b in spans):
+            return 'she took the convoying young for a missing child'
     tail = window[start.start():]
     if not re.search(r'\[intent\][^\n]*uuid=' + bold + r'\b[^\n]* start id=come_ashore', tail):
         return 'the convoying young never came ashore after her'

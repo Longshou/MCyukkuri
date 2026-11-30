@@ -170,8 +170,9 @@ public final class Headcount {
         kid.cryAt = -1;
     }
 
-    /** How far (blocks) she hears a child paddling its own hat beside her (a convoying young keeps within six blocks of her hull). */
-    private static final double PADDLE_HEARD = 8;
+    /** How far (blocks) she hears a child paddling its own hat beside her: twice the longest leash a convoying young keeps from her hull
+     *  (six blocks), which also covers it lagging a few strokes behind when she moves off. */
+    private static final double PADDLE_HEARD = 12;
 
     /** The child is on its own hat close by: she hears it paddle, though it is behind her, so it is with her. */
     private static boolean paddlingAlong(YukkuriEntity parent, YukkuriEntity child) {
