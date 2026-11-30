@@ -91,8 +91,9 @@ _smoke('factory_exits', 1500, [r'\[plant\][^\n]* release cause=cart_gone', r'\[p
 _fx = next(s for s in S if s.id == 'factory_exits').smoke
 _arm_a1 = f'{_PX - 28} {FEET + 6} {_PZ}'
 _fx['commands'] = [
-    *[(t, 'kill @e[type=minecraft:minecart,tag=plant_cart,nbt={Passengers:[{}]},limit=1,distance=..80]') for t in range(120, 560, 4)],
-    (600, 'execute unless entity @e[type=minecraft:minecart,tag=plant_cart,distance=..80] run summon minecraft:minecart ~-16.5 ~ ~.5'),
-    *[(t, f'execute if entity @e[type=mcyukkuri:arm_claw,nbt={{Passengers:[{{}}]}},distance=..80] run setblock {_arm_a1} minecraft:air')
-      for t in range(620, 1000, 4)],
+    # the cart of the near line (v 14) is killed once it carries a rider; the arm of the far line (v 0) is removed while its claw carries one
+    *[(t, 'execute positioned ~-16.5 ~ ~14.5 run kill @e[type=minecraft:minecart,tag=plant_cart,nbt={Passengers:[{}]},limit=1,distance=..3]')
+      for t in range(100, 700, 3)],
+    *[(t, f'execute positioned ~-22 ~ ~.5 if entity @e[type=mcyukkuri:arm_claw,nbt={{Passengers:[{{}}]}},distance=..12] run setblock {_arm_a1} minecraft:air')
+      for t in range(100, 700, 3)],
 ]

@@ -53,7 +53,10 @@ add('factory_cull', 'plant', '加工所：压榨槽线', '加工所：压榨槽�
     reads=[('读压榨槽出料桶', _plant_barrel(-5, 16))])
 
 add('factory_exits', 'plant', '加工所：车被毁、吊臂被拆', '加工所：车被毁、吊臂被拆',
-    '第一只被抓上车后，车在半路被毁，个体落回地面；随后补一辆车，第二只被抓起后吊臂被拆，个体直落地面。看落地后个体都还活着、没有卡进方块。',
+    '近处一排（压榨线）的个体被抓上车后，车在半路被毁，个体落回地面；远处一排的个体被吊爪抓起后，吊臂被拆，个体直落地面。'
+    '看落地后个体都还活着、没有卡进方块。',
     '约一分钟',
-    [_plant_cart(-17, 0), *_factory_pen('factory_exits', 0, (('first', 'reimu', -24, 'teen', 60, False), ('second', 'marisa', -22, 'teen', 40, False)))],
-    env=DAY, vantage=_PVANTAGE)
+    [_plant_cart(-17, 0), _plant_cart(-17, 14),
+     *_factory_pen('factory_exits', 0, (('first', 'reimu', -24, 'teen', 60, False),)),
+     *_factory_pen('factory_exits', 14, (('second', 'marisa', -24, 'teen', 40, False),))],
+    env=DAY, vantage=(-8, 10, 180, -14))
