@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
-| 水生亲油按智力估计载重（断亲触发 P1） | `.worktrees/wp-load-sense` | aquatic/LoadSense, aquatic/AquaticGoal, family/ParentCarry, docs/features/aquatic-marisa.md |
 
 ## 玩法待办
 
