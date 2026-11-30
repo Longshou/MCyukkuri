@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 美术：发束垂坠第 4 轮（灵梦更弯、帕秋莉不外张） | `.worktrees/wp-hair-lock-r2` | standards/yukkuri-library/motions/variants/lore/{braid_keys.py,author.py,recipe.json}, motion_corrections.json |
+| 美术：PD-21 拨水辫子与噗咕甩辫返修 | `.worktrees/wp-beckon-puff-r2` | lore recipe.json (bank_beckon, puff), motion_corrections.json |
 
 ## 玩法待办
 
