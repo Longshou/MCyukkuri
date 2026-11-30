@@ -517,89 +517,6 @@ def shop(p=PLAINS,name='yukkuri_shop'):
     gable_snow(b); light_up(b)
     return b
 
-def specialized_factory(kind):
-    """Separate footprints share service conventions, not an interchangeable empty warehouse."""
-    role=kind+'_worker';colors={'labor':'yellow','manju':'orange','bag':'cyan'};color=colors[kind]
-    title={'labor':'油库里劳力工场','manju':'油库里馒头工厂','bag':'活体袋装加工厂'}[kind]
-    b=Building('yukkuri_'+kind+'_factory',[41,15,35]);shell(b,41,35,'light_gray_concrete')
-    b.box((1,8,1),(39,8,33),'smooth_stone')
-    for x in (5,17,29):b.box((x,8,5),(x+6,8,29),'glass')
-    for z in (9,19,29):b.box((2,8,z),(38,8,z),'polished_andesite')
-    b.box((2,6,2),(38,6,2),color+'_concrete');b.door(20,3,2);b.entrance(20)
-    b.sign(20,7,1,[title,'接待 / 原料 / 成品','白天营业','请沿黄色访客线'])
-    # Public gallery at the front and a broad service corridor down the middle.
-    b.box((3,2,3),(37,2,8),'white_concrete')
-    b.box((3,2,8),(37,2,8),'yellow_concrete')
-    b.box((3,3,9),(37,6,9),'glass');b.door(20,3,9)
-    for x in (7,31):
-        furniture(b,'bench',3,[(xx,4) for xx in range(x,x+4)])
-    b.sign(12,3,6,['收货 / 成品采购','交付运输箱内个体','每笔 3 绿宝石','原料补给 ×8'])
-    b.sign(28,3,6,['生产须消耗原料','成品库存最多 16','育成遵守成长周期' if kind!='labor' else '油库里劳动 · 不发工资','成品向工人购买'])
-    # Open staff office, material cages and sleeping/service rooms at the east side.
-    b.box((30,3,10),(30,6,31),'glass');b.door(30,3,20,'east')
-    b.box((31,3,22),(37,6,22),'light_gray_concrete');b.door(34,3,22)
-    b.bed(32,27,'gray');b.bed(36,27,'red')
-    b.block(35,3,24,'crafting_table');b.block(33,3,24,'lectern',{'facing':'south','has_book':'false','powered':'false'})
-    for x in (32,34,36):
-        for z in (12,15):b.block(x,3,z,'barrel',{'facing':'north','open':'false'});b.block(x,4,z,'barrel',{'facing':'north','open':'false'})
-    b.sign(34,3,18,['原料与成品库',{'labor':'甘蔗 → 纸张','manju':'小麦 + 实际馅料','bag':'纸袋 + 同一活体'}[kind],'库存由工人登记','原料耗尽即停工'])
-    # Machine banks have their own authored models; vanilla blocks form housings and rails only.
-    machine={'labor':'labor_bench','manju':'manju_steamer','bag':'live_packing_table'}[kind]
-    for x in ((18,24) if kind=='labor' else ()):
-        for z in (14,20,26):b.block(x,3,z,'mcyukkuri:'+machine)
-        b.box((x+1,3,12),(x+1,3,28),'smooth_stone_slab',{'type':'top','waterlogged':'false'})
-        for z in range(12,29,2):b.block(x+1,4,z,'heavy_weighted_pressure_plate',{'power':'0'})
-    for x,z in [(17,17),(27,25)]:b.bowl(x,z)
-    b.human(21.5,18.5,'caretaker_brother',2,2,role)
-    b.human(35.5,25.5,'oniisan',0,0,kind+'_foreman')
-    # End-of-line inspection and labeled storage make the material flow legible from the gallery.
-    for x in (17,20,23,26):
-        b.block(x,3,31,'barrel',{'facing':'north','open':'false'})
-        b.display(x,4,31,'yukkuri_manju' if kind=='manju' else 'live_yukkuri_bag' if kind=='bag' else 'minecraft:paper')
-    for z in (14,26):
-        b.box((16,7,z),(28,7,z),'polished_andesite_slab',{'type':'top','waterlogged':'false'})
-    if kind=='manju':
-        for x in (18,24):b.box((x,5,14),(x,7,14),'iron_bars')
-    if kind=='labor':
-        b.box((3,2,11),(13,2,30),'oak_planks')
-        for z in (12,19,26):
-            b.block(5,3,z,'mcyukkuri:yukkuri_nest');b.bowl(8,z)
-            b.block(11,3,z,'mcyukkuri:yukkuri_toilet')
-        b.sign(9,3,10,['集体宿舍 / 食堂','低成本油库里劳力','供粮耗尽需要补给','休息后继续上工'])
-        for x,z,variant in [(17.5,13.5,'reimu'),(23.5,13.5,'marisa'),(17.5,19.5,'chen'),(23.5,19.5,'alice')]:b.animal(x,z,variant,role,'labor')
-        b.box((35,9,27),(36,11,28),'iron_bars')
-    else:
-        b.box((14,3,10),(14,6,31),'glass');b.box((14,3,18),(14,4,19),'air')
-        b.box((3,2,11),(13,2,30),'pink_terracotta')
-        b.sign(8,3,10,['专用子油生产车间','亲代配对 → 子油育成','子油分流 → 加工线','缺粮 / 超量时暂停'])
-        for x,z in [(5,14),(9,14),(5,18),(9,18),(5,24),(11,27)]:
-            b.block(x,3,z,'mcyukkuri:yukkuri_nest');b.bowl(x,z+2)
-        b.block(8,3,25,'mcyukkuri:nursery_station');b.block(4,3,20,'mcyukkuri:yukkuri_toilet')
-        for x,z,device in [(16,14,'factory_receiving_table'),(20,19,'factory_inspection_table'),(24,23,'factory_washing_table'),(5,29,'factory_observation_station'),(24,28,machine)]:
-            b.block(x,3,z,'mcyukkuri:'+device,{'facing':'north'})
-        for x,z,lines in [(17,11,['01 落地接收','批次 / 出生检查','周转托盘搬运','禁止堆放堵道']),
-                (21,17,['02 出货分选','种类 / 体型 / 健康','油虐用 / 饲料用','按订单分流']),
-                (25,21,['03 清洁处理','工人接触作业','完成后送往封装','保持通道畅通']),
-                (6,27,['异常观察区','护理后重新检查','不合格继续暂存','现场档案可查']),
-                (8,22,['两栏子油育成','同胎同批次','年龄与营养达标','再送出货分选']),
-                (5,11,['亲代工位 A / B','轮换 / 休养 / 替换','后备亲代交给工人','单胎仍为 1–5 只'])]:
-            b.sign(x,3,z,lines)
-        b.box((15,2,12),(17,2,28),'yellow_terracotta')
-        b.box((18,2,18),(27,2,18),'yellow_terracotta')
-        b.box((22,2,19),(22,2,28),'yellow_terracotta')
-        b.human(11.5,18.5,'caretaker_sister',0,1,kind+'_nursery_attendant')
-        # Actual parents receive nearby nests and relationship records on structure binding.
-        b.animal(6.5,15.5,'reimu',role,'breeder');b.animal(8.5,15.5,'marisa',role,'breeder')
-        b.animal(6.5,19.5,'reimu',role,'breeder',group=1);b.animal(8.5,19.5,'marisa',role,'breeder',group=1)
-        for x,z,variant in [(17.5,13.5,'reimu'),(23.5,13.5,'chen')]:b.animal(x,z,variant,role,'input')
-        if kind=='manju':
-            b.box((34,9,27),(36,14,29),'bricks');b.block(35,14,28,'air')
-            b.sign(21,3,30,['馅料处理 / 蒸制','每份消耗实际馅料','成品：油库里馒头','原料：小麦'])
-        else:
-            b.box((5,9,3),(35,9,3),'cyan_concrete')
-            b.sign(21,3,30,['04 活体封装 / 出货','油虐用 / 饲料用规格','批次 / 体型 / 状态','同一个体 · 单次拆袋'])
-    return b
-
 def village_shop(original):
     """The pet shop as the village frontage `village/<type>/pet_shop`: the same building behind an 8-row street apron (entities and posts
     move along). The apron's lane is the type's vanilla street block; a 3-wide stub of it runs out to the village centre, fraying into
@@ -637,13 +554,13 @@ def village_shop(original):
 
 
 def export():
-    import author_street, author_plant
+    import author_street
     summary=[]
     for style in STYLES:
         built=shop(PALETTES[style])
         if style=='plains': summary.append(built.save())   # the museum template (`human build shop`)
         summary.append(village_shop(built).save())
-    summary+=[specialized_factory(k).save() for k in ('labor','manju','bag')]+author_street.export()+author_plant.export()
+    summary+=author_street.export()
     p=OUT/'tags/worldgen/biome/human_buildings.json';p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps({'replace':False,'values':['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','minecraft:savanna']},indent=2)+'\n',encoding='utf-8',newline='\n')
     p=OUT/'neoforge/biome_modifier/human_spawns.json'

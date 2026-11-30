@@ -4,7 +4,7 @@
 
 本页属于**原作资料整理**，按篇记录活体生产、育成、分选与出货用途的作品场景和来源边界（F9 为学校题材，与工厂无关；各篇不是同一条连续生产线，也不直接规定游戏规则）。同组原作专题见[商店、加工所与人类 NPC](shops-factory-npcs.md)与[徽章作品资料](badges.md)，城乡流浪生态见**城市边缘生态**[城市边缘生活](city-life.md)，村庄设施与制作口径见**八景世界设定**[人类世界](hakkei-reference/world/human-world.md)。
 
-现行游戏规则见[人类世界实现](../docs/features/human-world.md#人类世界)（加工所收货、甜化箱、蒸台与旧厂停产）、[宠物店实现](../docs/features/pets-and-shop.md#宠物店徽章与宠物培育)及[功能说明索引](../docs/FEATURES.md)。
+现行游戏规则见[人类世界实现](../docs/features/human-world.md#人类世界)（旧加工所已移除，待重做）、[宠物店实现](../docs/features/pets-and-shop.md#宠物店徽章与宠物培育)及[功能说明索引](../docs/FEATURES.md)。
 
 | 编号与来源 | 作品中的场景 | 来源边界 |
 | --- | --- | --- |

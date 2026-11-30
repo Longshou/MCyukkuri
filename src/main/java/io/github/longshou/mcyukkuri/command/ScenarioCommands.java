@@ -28,7 +28,6 @@ import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
-import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.PetLife;
 import io.github.longshou.mcyukkuri.pet.PetPrivileges;
@@ -316,8 +315,6 @@ public final class ScenarioCommands {
                         .then(Commands.literal("capture").then(Commands.argument("target", EntityArgument.entity())
                                 .executes(c -> basketClick(c, false))))
                         .then(Commands.literal("swap_hands").executes(ScenarioCommands::basketSwapHands))
-                        .then(Commands.literal("plant_receive").then(Commands.argument("staff", EntityArgument.entity())
-                                .executes(ScenarioCommands::basketPlantReceive)))
                         .then(Commands.literal("release").then(Commands.argument("floor", BlockPosArgument.blockPos())
                                 .executes(ScenarioCommands::basketRelease))))
                 .then(Commands.literal("chisel").then(Commands.argument("target", EntityArgument.entity())
@@ -977,23 +974,6 @@ public final class ScenarioCommands {
         player.setItemInHand(InteractionHand.MAIN_HAND, player.getOffhandItem());
         player.setItemInHand(InteractionHand.OFF_HAND, main);
         return 1;
-    }
-
-    private static int basketPlantReceive(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        var source = c.getSource();
-        if (!(EntityArgument.getEntity(c, "staff") instanceof HumanNpc staff)) return 0;
-        var player = FakePlayerFactory.getMinecraft(source.getLevel());
-        player.setPos(source.getPosition());
-        var basket = player.getMainHandItem();
-        var token = CarrierContents.singleToken(basket);
-        int before = player.getInventory().countItem(Items.EMERALD);
-        var result = player.interactOn(staff, InteractionHand.MAIN_HAND);
-        var held = player.getMainHandItem();
-        GameplayLog.world(source.getLevel(), "scenario", "action=plant_receive_click result={} token={} kept_token={} captive={} same_carrier={} carrier_count={} occupants={} paid={}",
-                result, token, token != null && token.equals(CarrierContents.singleToken(held)),
-                token != null && YukkuriWorldData.get(source.getLevel()).hasToken(token), basket == held, held.getCount(),
-                CarrierContents.tokens(held).size(), player.getInventory().countItem(Items.EMERALD) - before);
-        return result.consumesAction() ? 1 : 0;
     }
 
     private static int basketUpgradeCheck(CommandContext<CommandSourceStack> c) {

@@ -23,7 +23,6 @@ import io.github.longshou.mcyukkuri.shop.ShopMenu;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -36,29 +35,12 @@ public final class HumanWorld {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MCYukkuri.MOD_ID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MCYukkuri.MOD_ID);
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MCYukkuri.MOD_ID);
-    public static final DeferredBlock<FactoryStationBlock> LABOR_BENCH = station("labor_bench");
-    public static final DeferredBlock<FactoryStationBlock.Belt> FACTORY_BELT = simple("factory_belt",
-            () -> new FactoryStationBlock.Belt(stationProperties()));
-    public static final DeferredBlock<FactoryStationBlock.Steamer> MANJU_STEAMER = simple("manju_steamer",
-            () -> new FactoryStationBlock.Steamer(stationProperties()));
-    public static final DeferredBlock<FactoryStationBlock> PACKING_TABLE = station("live_packing_table");
-    public static final DeferredBlock<FactoryStationBlock> NURSERY_STATION = station("nursery_station");
-    public static final DeferredBlock<FactoryStationBlock> RECEIVING_TABLE = station("factory_receiving_table");
-    public static final DeferredBlock<FactoryStationBlock> INSPECTION_TABLE = station("factory_inspection_table");
-    public static final DeferredBlock<FactoryStationBlock> WASHING_TABLE = station("factory_washing_table");
-    public static final DeferredBlock<FactoryStationBlock> OBSERVATION_STATION = station("factory_observation_station");
-    public static final DeferredBlock<FactoryStationBlock> TRANSFER_TRAY = station("factory_transfer_tray");
     public static final DeferredBlock<ExamPodiumBlock> EXAM_PODIUM = simple("exam_podium",
             () -> new ExamPodiumBlock(BlockBehaviour.Properties.of().strength(1.5f).sound(SoundType.WOOD).noOcclusion()));
     public static final DeferredBlock<WoodenBenchBlock> WOODEN_BENCH = simple("wooden_bench",
             () -> new WoodenBenchBlock(BlockBehaviour.Properties.of().strength(2f).sound(SoundType.WOOD).ignitedByLava().noOcclusion()));
     public static final DeferredBlock<NewspaperStackBlock> NEWSPAPER_STACK = simple("newspaper_stack",
             () -> new NewspaperStackBlock(BlockBehaviour.Properties.of().strength(.5f).sound(SoundType.WOOL).ignitedByLava().noOcclusion()));
-    public static final DeferredHolder<EntityType<?>, EntityType<FactoryTray>> TRAY = ENTITIES.register("factory_tray", () -> EntityType.Builder.<FactoryTray>of(FactoryTray::new, MobCategory.MISC)
-            .sized(.95f, .25f).clientTrackingRange(10).build(MCYukkuri.id("factory_tray").toString()));
-    public static final DeferredItem<Item> MANJU = ITEMS.register("yukkuri_manju", () -> new Item(new Item.Properties()
-            .food(new FoodProperties.Builder().nutrition(5).saturationModifier(.4f).build())));
-    public static final DeferredItem<LiveBagItem> LIVE_BAG = ITEMS.register("live_yukkuri_bag", () -> new LiveBagItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> BRONZE_BADGE = ITEMS.register("bronze_yukkuri_badge", () -> new BadgeItem(false));
     public static final DeferredItem<Item> SILVER_BADGE = ITEMS.register("silver_yukkuri_badge", () -> new BadgeItem(false));
     public static final DeferredItem<Item> GOLD_BADGE = ITEMS.register("gold_yukkuri_badge", () -> new BadgeItem(false));
@@ -98,12 +80,6 @@ public final class HumanWorld {
         return ENTITIES.register(id, () -> EntityType.Builder.<HumanNpc>of((type, level) -> new HumanNpc(type, level, look), MobCategory.CREATURE)
                 .sized(.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10).build(MCYukkuri.id(id).toString()));
     }
-    private static DeferredBlock<FactoryStationBlock> station(String id) {
-        return simple(id, () -> new FactoryStationBlock(id, stationProperties()));
-    }
-    private static BlockBehaviour.Properties stationProperties() {
-        return BlockBehaviour.Properties.of().strength(3).noOcclusion();
-    }
     private static <B extends Block> DeferredBlock<B> simple(String id, Supplier<B> block) {
         var result=BLOCKS.register(id,block); ITEMS.registerSimpleBlockItem(id,result); return result;
     }
@@ -115,7 +91,6 @@ public final class HumanWorld {
         container.registerConfig(ModConfig.Type.SERVER, SPEC, "mcyukkuri-human-world.toml");
     }
     public static void attributes(EntityAttributeCreationEvent e) {
-        e.put(TRAY.get(), FactoryTray.attributes().build());
         for (var type : List.of(ONIISAN, BROTHER, SISTER)) e.put(type.get(), HumanNpc.attributes().build());
     }
     public static void placements(RegisterSpawnPlacementsEvent e) {

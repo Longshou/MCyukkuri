@@ -39,7 +39,6 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.cognition.SkillMath.Attempt;
 import io.github.longshou.mcyukkuri.pet.PetStudy;
-import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import io.github.longshou.mcyukkuri.status.Identity;
@@ -430,10 +429,7 @@ public final class YukkuriSocial implements MotorOwner {
 
     private boolean mayRequestFrom(LivingEntity person) {
         if (person instanceof HumanNpc resident && resident.attendingKiosk()) return resident.offersKioskFoodTo(entity);
-        if (entity.life().seeksOfferedFood(person) || entity.status().identity().free()) return true;
-        var custody = Custody.view(entity);
-        return person instanceof HumanNpc staff && staff.sweeteningStaff() && custody.role() == Custody.Role.PLANT_STOCK
-                && custody.ownedBy(staff.plantSite());
+        return entity.life().seeksOfferedFood(person) || entity.status().identity().free();
     }
 
     private boolean offersFood(LivingEntity person) {

@@ -110,7 +110,6 @@ public final class HumanRenderer extends HumanoidMobRenderer<HumanNpc, HumanRend
     }
     public static final class Events {
         public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
-            e.registerEntityRenderer(HumanWorld.TRAY.get(), FactoryTrayRenderer::new);
             e.registerEntityRenderer(HumanWorld.ONIISAN.get(), HumanRenderer::new);
             e.registerEntityRenderer(HumanWorld.BROTHER.get(), HumanRenderer::new);
             e.registerEntityRenderer(HumanWorld.SISTER.get(), HumanRenderer::new);

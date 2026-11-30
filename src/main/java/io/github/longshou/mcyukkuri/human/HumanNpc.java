@@ -109,8 +109,6 @@ public final class HumanNpc extends PathfinderMob {
     private int nextBadgeGreeting;
     private YukkuriEntity attention;
     final HumanStreet street = new HumanStreet(this);
-    private final LegacyFactoryOutput legacyOutput = new LegacyFactoryOutput();
-    private UUID plantSite;
     /** Created on first use: registerGoals() runs inside the Mob constructor, before field initialisers. */
     private HumanWalk walk;
     private HumanWalk walk() { if (walk == null) walk = new HumanWalk(this); return walk; }
@@ -303,15 +301,6 @@ public final class HumanNpc extends PathfinderMob {
     public void setJob(Job job) { entityData.set(JOB, job.ordinal()); }
     public void setAttitude(Attitude attitude) { entityData.set(ATTITUDE, attitude.ordinal()); }
     public String siteRole() { return siteRole; }
-    public UUID plantSite() { return plantSite; }
-    public boolean sweeteningStaff() { return job() == Job.FACTORY && siteRole.equals("plant_sweetening") && plantSite != null; }
-    void postAtPlant(UUID site, String role, BlockPos post) {
-        plantSite = site;
-        siteRole = role;
-        home = post;
-        setJob(Job.FACTORY);
-        setAttitude(Attitude.NEUTRAL);
-    }
     public BlockPos home() { return home == null ? blockPosition() : home; }
     public boolean resting() { return entityData.get(RESTING); }
     public boolean showsStreetGrain() { return entityData.get(STREET_GRAIN); }
@@ -434,8 +423,6 @@ public final class HumanNpc extends PathfinderMob {
         });
         goalSelector.addGoal(1, new CourierGoal());
         goalSelector.addGoal(2, new CollectBadgeGoal());
-        goalSelector.addGoal(2, new PlantTransfer(this));
-        goalSelector.addGoal(2, new PlantSweetening(this));
         goalSelector.addGoal(2, new YardClaimGoal());
         goalSelector.addGoal(2, new YardBowlGoal());
         goalSelector.addGoal(2, new RoutineGoal());
@@ -456,7 +443,7 @@ public final class HumanNpc extends PathfinderMob {
     }
     @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (job() == Job.FACTORY) return sweeteningStaff() ? PlantSweetening.receiveBasket(this, player, hand) : PlantReceiving.interact(player, this, hand);
+        if (job() == Job.FACTORY) return InteractionResult.PASS;
         if (!level().isClientSide) {
             if (job() == Job.SHOPKEEPER) ShopMenu.open(player, this);
             else if (job() == Job.EXAMINER || badgeCounter() && atBadgeCounter()) ExamMenu.open(player, this);
@@ -937,8 +924,6 @@ public final class HumanNpc extends PathfinderMob {
         if (!level().isClientSide) {
             dropPicnicFood("death");
             ShelterCartons.releaseOnRemoval(this, "death");
-            legacyOutput.collect(this);
-            if (level() instanceof ServerLevel server) PlantReceiving.dropOnDeath(server, this);
             // Held doses and operation tools fall where the worker fell.
             if (getMainHandItem().getItem() instanceof TreatmentItem || getMainHandItem().getItem() instanceof OperationToolItem)
                 setDropChance(EquipmentSlot.MAINHAND, 2.0f);
@@ -1002,7 +987,6 @@ public final class HumanNpc extends PathfinderMob {
         if (street.frownPose > 0) street.frownPose--;
         seatStep();
         if (level().isClientSide || !isAlive()) return;
-        if (tickCount % 100 == 1) legacyOutput.collect(this);
         if (inert()) {
             if (job() == Job.SHOPKEEPER) ShopStaff.cancelWater(this, "no_ai");
             return;
@@ -1459,8 +1443,6 @@ public final class HumanNpc extends PathfinderMob {
         if (yardBowl != null) t.putLong("YardBowl", yardBowl.asLong());
         if (yardCrate != null) t.putLong("YardCrate", yardCrate.asLong());
         t.putInt("CareFood", careFood); t.putInt("Medicine", medicine); t.putInt("Trades", trades); t.putLong("NextRestock", nextRestock);
-        if (plantSite != null) t.putUUID("PlantSite", plantSite);
-        legacyOutput.save(t, registryAccess());
         walk().save(t);
         stroll().save(t);
         street.save(t);
@@ -1473,8 +1455,6 @@ public final class HumanNpc extends PathfinderMob {
         home = t.contains("HumanHome") ? BlockPos.of(t.getLong("HumanHome")) : null;
         yardBowl = t.contains("YardBowl") ? BlockPos.of(t.getLong("YardBowl")) : null;
         yardCrate = t.contains("YardCrate") ? BlockPos.of(t.getLong("YardCrate")) : null;
-        plantSite = t.hasUUID("PlantSite") ? t.getUUID("PlantSite") : null;
-        legacyOutput.load(t, registryAccess());
         walk().load(t);
         stroll().load(t);
         street.load(t);

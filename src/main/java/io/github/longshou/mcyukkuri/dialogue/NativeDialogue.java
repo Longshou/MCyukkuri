@@ -142,7 +142,7 @@ public final class NativeDialogue {
                  // Matchmaking, permit, badge-wearing, basket, spray and wild-plea reactions are one-off moments tied to a player action.
                  "date_meet", "date_fond", "permit_glad", "courtship_held", "badge_pinned", "badge_taken", "spray_drowsy",
                  "basket_refuse", "basket_refuse_guarded", "basket_refuse_defiant", "basket_refuse_weary", "basket_enter", "basket_exit",
-                 "factory_receive_insult", "handover_plea", "tool_appease", "scorn_hurt", "refuse", "wash_refuse", "receive_mash",
+                 "handover_plea", "tool_appease", "scorn_hurt", "refuse", "wash_refuse", "receive_mash",
                  "thunder", "deibu_developed", "wild_plea_keep", "pet_report_owner",
                  "predator_restrain", "predator_obey", "predator_defy", "predator_screech",
                  // Badge social arcs: every beat's line must stay in step with its animation, so none may be swallowed by the quiet-gap rule.

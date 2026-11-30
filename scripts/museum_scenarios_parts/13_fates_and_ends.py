@@ -82,7 +82,6 @@ _scene_end('den_mold_child_exile', [(n, _DRY) for n in ('mother', 'father', 'chi
 _scene_end('den_mold_keep', [(n, _DRY) for n in ('mother', 'father', 'child', 'baby')],
            *[[(n, 'seen:body:mold caught from=')] for n in ('mother', 'father', 'baby')])
 
-_scene_end(_sweet_box, [(name, _DRY) for name, *_ in _sweet_cast])
 _scene_end('park_picnic', [('picnic_pet', _DRY), ('picnic_stray', _DRY)])
 _scene_end(_park_aid, [('park_waiter', _DRY), ('park_local', _DRY)])
 

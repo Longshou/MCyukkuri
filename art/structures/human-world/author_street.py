@@ -507,7 +507,7 @@ def oni_body(p, name):
     for x in range(5, 14): slab(b, x, 4, 16, p.wood, 'bottom')
     # The goods on show lie on the counter top under the grille's lintel row: the bars of their cells start one row up (a 1-high window the
     # strays cannot reach, the counter top is two blocks above the shop floor).
-    for x, item in [(6, 'mcyukkuri:yukkuri_manju'), (7, 'mcyukkuri:yukkuri_manju'), (12, 'minecraft:cookie'), (13, 'mcyukkuri:spicy_grain')]:
+    for x, item in [(6, 'minecraft:bread'), (7, 'minecraft:bread'), (12, 'minecraft:cookie'), (13, 'mcyukkuri:spicy_grain')]:
         b.block(x, 5, 16, 'air', over=True)
         display_frame(b, x, 4, 16, item, raised=True)
     # Lending crate at the counter's west end, the one nearest the stress room door: the shop's one real restraint frame lies in it, and

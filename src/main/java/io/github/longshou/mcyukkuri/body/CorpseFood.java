@@ -56,11 +56,6 @@ public final class CorpseFood {
         return bite;
     }
 
-    /** Factory work is restricted to fresh, ordinary edible remains. */
-    public static boolean canProcessInFactory(CompoundTag remains) {
-        return RemainsRot.stage(remains) == RemainsRot.FRESH && !remains.getBoolean("FoodFoul") && remaining(remains) >= 1;
-    }
-
     private static boolean isRemains(ItemStack stack) { return !stack.isEmpty() && stack.is(ModItems.REMAINS.get()); }
 
     private static CompoundTag data(ItemStack stack) {

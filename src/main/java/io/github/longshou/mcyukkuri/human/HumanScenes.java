@@ -40,7 +40,7 @@ public final class HumanScenes {
 
     public enum Kind {
         // Template x of the street door. The oni shop template carries its stress room on the west (author_street.ROOM = 6 columns).
-        SHOP("yukkuri_shop", 12), ONI_SHOP("yukkuri_oni_shop", 17), PLANT("yukkuri_processing_plant", 10);
+        SHOP("yukkuri_shop", 12), ONI_SHOP("yukkuri_oni_shop", 17);
         public final ResourceLocation template;
         final int entranceX;
         Kind(String id, int entranceX) { this.template = MCYukkuri.id(id); this.entranceX = entranceX; }
@@ -74,8 +74,7 @@ public final class HumanScenes {
         var before = new HashSet<UUID>();
         var area = AABB.of(box).inflate(1);
         for (var e : level.getEntitiesOfClass(Entity.class, area)) before.add(e.getUUID());
-        if (template.placeInWorld(level, origin, origin, settings, level.getRandom(), 2) && kind == Kind.PLANT)
-            PlantSite.place(level, template, origin, rotation, box);
+        template.placeInWorld(level, origin, origin, settings, level.getRandom(), 2);
         var staff = new ArrayList<HumanNpc>();
         var animals = new ArrayList<YukkuriEntity>();
         for (var n : level.getEntitiesOfClass(HumanNpc.class, area)) if (!before.contains(n.getUUID())) staff.add(n);

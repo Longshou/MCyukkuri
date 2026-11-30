@@ -7,6 +7,7 @@ import java.util.Comparator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -19,6 +20,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSetting
 
 /** Add one edge building after all the original village lots and roads have been decided. */
 public final class VillagePlant {
+    /** The future hall template and its street door cell; the pool file is absent until the plant shell package, so nothing generates. */
+    private static final ResourceLocation TEMPLATE = MCYukkuri.id("factory_plant");
+    private static final BlockPos ENTRANCE = new BlockPos(10, 0, 0);
+
     private record RoadEnd(BlockPos cell, Direction outward) {}
 
     public static void append(Structure.GenerationContext context, BlockPos center, int radius, StructurePiecesBuilder builder) {
@@ -26,7 +31,7 @@ public final class VillagePlant {
         var townCenter = template(village.getFirst());
         if (townCenter.contains("/zombie/")) return;
         var manager = context.structureTemplateManager();
-        if (manager.get(PlantSite.TEMPLATE).isEmpty()) return;
+        if (manager.get(TEMPLATE).isEmpty()) return;
         var pool = context.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL).getOptional(MCYukkuri.id("processing_plant"));
         if (pool.isEmpty()) return;
         // Keep this draw and the connector order independent of the village's jigsaw random stream.
@@ -61,7 +66,7 @@ public final class VillagePlant {
         for (var end : ends) {
             var cell = end.cell();
             var rotation = HumanScenes.rotationFor(end.outward().getOpposite());
-            var origin = cell.subtract(PlantSite.ENTRANCE.rotate(rotation));
+            var origin = cell.subtract(ENTRANCE.rotate(rotation));
             var box = plant.getBoundingBox(manager, origin, rotation);
             if (box.minX() < center.getX() - radius || box.maxX() > center.getX() + radius
                     || box.minZ() < center.getZ() - radius || box.maxZ() > center.getZ() + radius

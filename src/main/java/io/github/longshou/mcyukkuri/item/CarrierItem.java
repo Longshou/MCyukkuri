@@ -12,7 +12,6 @@ import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.interaction.RestraintTableBlockEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
-import io.github.longshou.mcyukkuri.human.PlantReceiving;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.shop.ShopPerformance;
@@ -245,7 +244,7 @@ public final class CarrierItem extends Item {
         var role = Custody.fromData(previousCustody).role();
         if (role == Custody.Role.PLANT_STOCK && Custody.harmRefusal(player, entity, entity.blockPosition()) != null) return "custody";
         if (role == Custody.Role.PLANT_STOCK && (entity.operations().active() || InteractionDispatch.contactRefusal(entity) != null)) return "condition";
-        if (role != Custody.Role.LOST && !PlantReceiving.acceptsConsignment(level, entity))
+        if (role != Custody.Role.LOST)
             Custody.assign(entity, player, Custody.Role.COMPANION);
         UUID token = world.capture(entity, () -> HomeClaim.displaced(entity,player));
         if (token == null) {

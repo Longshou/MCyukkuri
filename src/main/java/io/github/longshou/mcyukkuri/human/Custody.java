@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Marker;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -27,22 +26,16 @@ import java.util.Set;
 /** Queries and ownership transitions for the existing NeoForgeData.HumanCommerce storage. */
 public final class Custody {
     public enum OwnerKind { NONE, UNKNOWN, PLAYER, NPC }
-    public enum ReleaseReason { ABANDON, LOST_CONTACT, PLANT_EXIT, DELIVERY_FAILED, OWNER_DIED, ELOPED }
+    public enum ReleaseReason { ABANDON, LOST_CONTACT, DELIVERY_FAILED, OWNER_DIED, ELOPED }
     private static final String PENDING_RELEASE = "PendingCustodyRelease";
     private static final List<String> ACTIVE_KEYS = List.of(
-            "Owner", "OwnerKind", "Use", "PendingRole", "FactoryStage", "StageWork", "LastFactoryWork",
-            "FactoryYoung", "HoldReason", "ShopCandidate", "RetiredParent", "ForSaleSince", "StaleCuts", "ShipOut", "FamilyStock", "Litter");
-    private static final Set<String> FACTORY_STAFF_ROLES = Set.of("labor_worker", "manju_worker", "bag_worker");
-    private static final Set<Role> FACTORY_ROLES = Set.of(Role.BREEDER, Role.RESERVE_PARENT, Role.NURSERY,
-            Role.INPUT, Role.LABOR, Role.RESERVE);
+            "Owner", "OwnerKind", "Use", "PendingRole", "ShopCandidate", "RetiredParent", "ForSaleSince", "StaleCuts", "ShipOut", "FamilyStock", "Litter");
     /** Reentrancy guard only; all durable state lives in NBT/SavedData, never in this set. */
     private static final Set<YukkuriEntity> CLEANING = Collections.newSetFromMap(new IdentityHashMap<>());
 
     /** Stable Use IDs. UNKNOWN has no replacement ID: retain View.rawUse when preserving old data. */
     public enum Role {
-        NONE(""), UNKNOWN(null), COMPANION("companion"), STOCK("stock"), BREEDER("breeder"),
-        RESERVE_PARENT("reserve_parent"), NURSERY("nursery"), INPUT("input"), LABOR("labor"),
-        RESERVE("reserve"), LOST("lost"), STUD("stud"), SHOP_NURSERY("shop_nursery"),
+        NONE(""), UNKNOWN(null), COMPANION("companion"), STOCK("stock"), LOST("lost"), STUD("stud"), SHOP_NURSERY("shop_nursery"),
         TRAINEE("trainee"), EXAM_ACTOR("exam_actor"), PLANT_STOCK("plant_stock");
 
         private static final Role[] ROLES = values();
@@ -60,11 +53,11 @@ public final class Custody {
 
     /** Immutable values read at the call site, not a mutable tag or a live entity handle. */
     public record View(@Nullable UUID owner, OwnerKind ownerKind, Role role, String rawUse,
-                       String pendingStaffRole, boolean hasPendingStaffRole, String factoryStage) {
+                       String pendingStaffRole, boolean hasPendingStaffRole) {
         public boolean ownedBy(UUID id) { return owner != null && owner.equals(id); }
     }
 
-    private static final View EMPTY_VIEW = new View(null, OwnerKind.NONE, Role.NONE, "", "", false, "");
+    private static final View EMPTY_VIEW = new View(null, OwnerKind.NONE, Role.NONE, "", "", false);
 
     /** Live-tag compatibility access; server reads backfill positive identity and normalize confirmed deaths, without world effects. */
     public static CompoundTag data(YukkuriEntity animal) {
@@ -111,11 +104,6 @@ public final class Custody {
             queueRelease(tag, "owner_died", owner);
             return true;
         }
-        if (custody.ownerKind() != OwnerKind.PLAYER
-                && (FACTORY_ROLES.contains(custody.role()) || FACTORY_STAFF_ROLES.contains(custody.pendingStaffRole()))) {
-            queueRelease(tag, "factory_closed", owner);
-            return true;
-        }
         if (owner == null) return false;
         var kind = custody.ownerKind();
         ledger.remember(owner, kind);
@@ -150,7 +138,7 @@ public final class Custody {
 
     private static boolean releaseQueued(CompoundTag pending) {
         String reason = pending.getString("Reason");
-        return reason.equals("factory_closed") || reason.equals("owner_died") && pending.hasUUID("FormerOwner");
+        return reason.equals("owner_died") && pending.hasUUID("FormerOwner");
     }
 
     /** Idempotent world effects, strictly after successful admission; queries never call this. */
@@ -162,25 +150,17 @@ public final class Custody {
                 || level.getEntity(animal.getUUID()) != animal || !CLEANING.add(animal)) return false;
         try {
             UUID former = pending.hasUUID("FormerOwner") ? pending.getUUID("FormerOwner") : null;
-            if (animal.getVehicle() instanceof FactoryTray tray) tray.unload();
             animal.life().releaseHome();
             if (former != null) animal.pet().ownerReleased(former);
             animal.social().stop(); animal.dailyLife().stop(); animal.getNavigation().stop(); animal.setPersistenceRequired();
             var done = data(animal).copy(); done.remove(PENDING_RELEASE); store(animal, done);
-            String transition = pending.getString("Reason").equals("owner_died") ? "owner death" : "factory closure";
-            GameplayLog.event(animal, "custody", "{} cleanup completed formerOwner={} identity={}", transition, former, animal.status().identity().id());
+            GameplayLog.event(animal, "custody", "owner death cleanup completed formerOwner={} identity={}", former, animal.status().identity().id());
             return true;
         } finally { CLEANING.remove(animal); }
     }
 
     public static void tick(YukkuriEntity animal) {
-        if (!(animal.level() instanceof ServerLevel level) || !animal.isAlive()) return;
-        if (!cleanup(animal) || animal.body().dying()) return;
-        var custody = view(animal);
-        if (custody.role() != Role.PLANT_STOCK) return;
-        var boundary = CustodyData.get(level).plant(custody.owner());
-        if (boundary != null && !boundary.contains(level, animal.blockPosition()))
-            release(animal, ReleaseReason.PLANT_EXIT, custody.owner());
+        if (animal.level() instanceof ServerLevel && animal.isAlive()) cleanup(animal);
     }
 
     public static void joining(EntityJoinLevelEvent event) {
@@ -188,7 +168,6 @@ public final class Custody {
         if (event.getEntity() instanceof HumanNpc npc) CustodyData.get(level).remember(npc.getUUID(), OwnerKind.NPC);
         else if (event.getEntity() instanceof Player player) CustodyData.get(level).remember(player.getUUID(), OwnerKind.PLAYER);
         else if (event.getEntity() instanceof YukkuriEntity animal) data(animal);
-        else if (event.getEntity() instanceof Marker marker) PlantSite.loaded(level, marker);
     }
 
     /** A real NPC death, never unload/remove or a player's death. */
@@ -278,11 +257,6 @@ public final class Custody {
         else if (kind == OwnerKind.NPC) tag.putString("OwnerKind", "npc");
         else tag.remove("OwnerKind");
         set(animal, tag);
-        if (use.equals("companion") || use.equals("stock") || use.equals("reserve_parent")) {
-            var clean = data(animal).copy();
-            for (String key : List.of("FactoryStage", "StageWork", "LastFactoryWork", "FactoryYoung", "HoldReason")) clean.remove(key);
-            set(animal, clean);
-        }
         animal.setPersistenceRequired(); animal.pet().newOwner(owner);
     }
 
@@ -306,7 +280,7 @@ public final class Custody {
     /** Callers retain scene creation and exam eligibility guards; each reason keeps its original cleanup order. */
     public static void release(YukkuriEntity animal, ReleaseReason reason, @Nullable UUID formerOwner) {
         switch (reason) {
-            case ABANDON, LOST_CONTACT, PLANT_EXIT, ELOPED -> {
+            case ABANDON, LOST_CONTACT, ELOPED -> {
                 var before = animal.status().identity();
                 if (reason == ReleaseReason.ABANDON) animal.pet().abandonedBy(Objects.requireNonNull(formerOwner));
                 animal.settlement().exile();
@@ -314,15 +288,13 @@ public final class Custody {
                 for (var key : ACTIVE_KEYS) tag.remove(key);
                 set(animal, tag);
                 if (reason == ReleaseReason.LOST_CONTACT) animal.pet().lostContact();
-                if (reason == ReleaseReason.PLANT_EXIT || reason == ReleaseReason.ELOPED)
-                    animal.pet().ownerReleased(Objects.requireNonNull(formerOwner));
+                if (reason == ReleaseReason.ELOPED) animal.pet().ownerReleased(Objects.requireNonNull(formerOwner));
                 if (reason == ReleaseReason.ELOPED) animal.pet().leaveTownLife();
                 animal.habitat().release();
                 animal.life().releaseHome(); animal.social().stop(); animal.dailyLife().stop(); animal.setPersistenceRequired();
                 YukkuriStatus.identityChanged(animal, before, switch (reason) {
                     case ABANDON -> "abandon";
                     case LOST_CONTACT -> "lost_contact";
-                    case PLANT_EXIT -> "plant_exit";
                     case ELOPED -> "eloped";
                     default -> throw new IllegalStateException(reason.name());
                 });
@@ -350,8 +322,7 @@ public final class Custody {
             default -> OwnerKind.UNKNOWN;
         };
         String use = tag.getString("Use");
-        return new View(owner, kind, Role.parse(use), use, tag.getString("PendingRole"), tag.contains("PendingRole"),
-                tag.getString("FactoryStage"));
+        return new View(owner, kind, Role.parse(use), use, tag.getString("PendingRole"), tag.contains("PendingRole"));
     }
 
     public static boolean ownedBy(YukkuriEntity animal, UUID id) { return view(animal).ownedBy(id); }
@@ -378,14 +349,9 @@ public final class Custody {
     public static boolean mayCapture(Player player, YukkuriEntity animal) {
         if (!animal.profile().petable()) return false;
         var custody = view(animal);
-        if (custody.role() == Role.PLANT_STOCK) return plantContact(player, animal, custody);
+        if (custody.role() == Role.PLANT_STOCK) return false;
         return !custody.hasPendingStaffRole() && (custody.owner() == null || custody.owner().equals(player.getUUID())
                 || custody.role() == Role.LOST);
-    }
-
-    private static boolean plantContact(@Nullable LivingEntity actor, YukkuriEntity animal, View custody) {
-        return (actor instanceof Player || actor instanceof HumanNpc npc && custody.ownedBy(npc.plantSite()))
-                && animal.level() instanceof ServerLevel level && PlantSite.contains(level, custody.owner(), animal.blockPosition());
     }
 
     /** A passive exposure has no actor authorized to harm an owned animal. */
@@ -397,7 +363,7 @@ public final class Custody {
                     || actor != null && shops.protectedAt(level, actor.blockPosition())) return "shop";
         }
         var custody = view(animal);
-        if (custody.role() == Role.PLANT_STOCK) return plantContact(actor, animal, custody) ? null : "protected";
+        if (custody.role() == Role.PLANT_STOCK) return "protected";
         if (custody.hasPendingStaffRole() || custody.role() == Role.STOCK || custody.role() == Role.SHOP_NURSERY
                 || custody.ownerKind() == OwnerKind.NPC) return "protected";
         return custody.owner() != null && (!(actor instanceof Player) || !custody.ownedBy(actor.getUUID())) ? "owner" : null;

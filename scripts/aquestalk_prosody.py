@@ -131,7 +131,7 @@ ANGRY_EVENTS = {
     'scorn_hurt', 'mold_scorn', 'mold_resist', 'hatless_jeer', 'hatless_monster',
     'hatless_sanction', 'hatless_sanction_drive', 'hatless_scorn', 'hatless_shoo',
     'contest_faceoff', 'contest_tussle', 'human_food_demand', 'sukkiri_defiant', 'sulk_huff',
-    'vow_blame_parent', 'partner_blame', 'factory_receive_insult', 'badge_mock',
+    'vow_blame_parent', 'partner_blame', 'badge_mock',
     'badge_retort', 'badge_plaza_retort', 'badge_envy_snark', 'junk_indignant',
     'kanroken_draw', 'settlement_drive', 'rapem_act', 'rapem_hunt', 'rapem_buffet',
     'pit_order', 'wait_impatient', 'renamed_upset', 'mood_bad', 'question_deny',
