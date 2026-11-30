@@ -209,8 +209,10 @@ def capture(parser, args):
             cam = settings.get('camera', (4, 2, 4))   # where the camera hangs relative to the followed individual (blocks)
             camera = f'execute as @a run yukkuri observe off\nfunction mcylab:capture/{view_id}_camera\n'
             (functions / f'capture/{view_id}_camera.mcfunction').write_text(
-                f'gamemode spectator @a\nexecute at {follow} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {follow} eyes\n'
-                f'schedule function mcylab:capture/{view_id}_camera 1t replace\n', encoding='utf-8')
+                'gamemode spectator @a\n'
+                + ''.join(f'execute at {one} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {one} eyes\n'
+                          for one in ([follow] if isinstance(follow, str) else follow))   # a list: the last one that exists wins
+                + f'schedule function mcylab:capture/{view_id}_camera 1t replace\n', encoding='utf-8')
             clear = functions / f'field/{scene.field}/clear.mcfunction'
             with clear.open('a', encoding='utf-8') as output_file:
                 output_file.write(f'\nschedule clear mcylab:capture/{view_id}_camera\n')
