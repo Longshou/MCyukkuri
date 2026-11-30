@@ -1121,8 +1121,8 @@ pond('cargo', '帽里存粮取食，空帽打下', '帽里存粮取食，空帽�
                 forbid=[r'\[body\][^\n]* invariant\b'],
                 readout=[f'yukkuri status {sel("a")} raw', f'yukkuri status {sel("full")} raw']))
 
-_TEARFUL = dict(intelligence=55, friendliness=20, attachment=65, boldness=80, self_control=45)
-_COLD = dict(intelligence=55, friendliness=20, attachment=15, boldness=80, self_control=40)
+_TEARFUL = dict(intelligence=55, friendliness=20, attachment=65, self_control=45)
+_COLD = dict(intelligence=55, friendliness=20, attachment=15, self_control=40)
 _PLEAD_KID = dict(attachment=75, friendliness=60, boldness=45, self_control=70)
 _FREEZE_KID = dict(attachment=45, friendliness=60, boldness=35, self_control=70)
 _SULK_KID = dict(attachment=20, friendliness=60, boldness=45, self_control=70)
