@@ -125,6 +125,17 @@ public final class ScenarioCommands {
         return grew ? 1 : 0;
     }
 
+    /** The history a repeated departure needs: the parent already left this child ashore {@code count} departures in a row. */
+    private static int lefts(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var parent = yukkuri(context, "parent");
+        var child = yukkuri(context, "child");
+        if (parent == null || child == null) return 0;
+        int count = IntegerArgumentType.getInteger(context, "count");
+        parent.family().headcount().seedLefts(child.getUUID(), count);
+        GameplayLog.event(parent, "scenario", "lefts child={} count={}", child.getUUID(), count);
+        return 1;
+    }
+
     private static int certify(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var level = context.getSource().getLevel();
         if (context.getSource().getEntity() != null || !level.players().isEmpty()) return 0;
@@ -340,6 +351,9 @@ public final class ScenarioCommands {
                                 .then(Commands.literal("bandits").executes(c -> community(c, SettlementData.Kind.BANDITS))))))
                 .then(Commands.literal("grow").then(Commands.argument("target", EntityArgument.entity())
                         .then(Commands.argument("nourishment", LongArgumentType.longArg(0)).executes(ScenarioCommands::grow))))
+                .then(Commands.literal("lefts").then(Commands.argument("parent", EntityArgument.entity())
+                        .then(Commands.argument("child", EntityArgument.entity())
+                                .then(Commands.argument("count", IntegerArgumentType.integer(0)).executes(ScenarioCommands::lefts)))))
                 .then(Commands.literal("push").then(Commands.argument("target", EntityArgument.entity())
                         .then(Commands.argument("dx", DoubleArgumentType.doubleArg())
                                 .then(Commands.argument("dz", DoubleArgumentType.doubleArg()).executes(c -> {

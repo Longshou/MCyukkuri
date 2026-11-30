@@ -375,6 +375,9 @@ public final class Headcount {
         GameplayLog.event(body(), "family", "headcount left child={} reason={} returns={} lefts={}", id, reason, returns, kid.lefts);
     }
 
+    /** Scenario setup only: she has already left this child ashore this many departures in a row. */
+    public void seedLefts(UUID id, int lefts) { kid(id).lefts = lefts; }
+
     /** How many departures in a row her full hull left this child on the bank. */
     public int lefts(UUID id) {
         var kid = kids.get(id);

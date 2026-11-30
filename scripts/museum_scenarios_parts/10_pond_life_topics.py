@@ -692,6 +692,96 @@ pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', 
                 verify=_headcount_households,
                 readout=[f'yukkuri status {sel(who)} raw' for who in ('a', 'b', 'c', 'a2', 'b2', 'c2')]))
 
+# Left ashore again and again (FEATURES 超载断亲, PD-43): three families on the west bank, each with a child too big for the hull on its own
+# (1.25 of capacity) and a small sibling it does carry. The parent has already left the big one ashore on earlier departures (the
+# scenario `lefts` seeds that history, since each real departure is minutes apart): the first has one to go before her limit (the visible
+# last warning), the second is at it (she turns back, lands and severs), the third is a kind, attached parent who never severs.
+_LEFT_BIG = (.43, 180500)
+_LEFT_FAMILIES = (
+    # parent, dz, label, seeded departures, traits
+    ('last', -8, '冷淡寡情·上限前最后一次', 1, dict(intelligence=60, friendliness=0, boldness=30, attachment=0, self_control=80)),
+    ('cut', 0, '冷淡寡情·到上限断亲', 2, dict(intelligence=60, friendliness=0, boldness=30, attachment=0, self_control=80)),
+    ('keep', 8, '友善依恋·永远等着', 7, dict(intelligence=60, friendliness=85, boldness=20, attachment=60, self_control=45)))
+
+
+def _left_family(sid, parent, dz, label, **traits):
+    return [yk('marisa', bank_dx(dz) - 1, dz, parent, aquatic=True, yaw=90, lead=True, uuid=uid(sid, parent), label=label, **traits, **pair_ready()),
+            item('minecraft:stick', 1, bank_dx(dz) - 1, dz - 1, 'stick_' + parent),
+            _aquatic_young(sid, parent + '2', bank_dx(dz) - 3, dz + 1, 'child', parent, childhood=CHILDHOOD_HOPPING,
+                           fam=_seat_family(.20, _YOUNG2_NOURISHMENT, 72000)),
+            _aquatic_young(sid, parent + '3', bank_dx(dz) - 3, dz - 1, 'child', parent, childhood=CHILDHOOD_HOPPING,
+                           fam=_seat_family(_LEFT_BIG[0], _LEFT_BIG[1], 72000), label='最大的孩子')]
+
+
+def _left_ashore_sever(window):
+    sid = 'hat_left_ashore_sever'
+    for parent, _dz, _label, seeded, _traits in _LEFT_FAMILIES:
+        owner, big = _uuid_text(sid, parent), _uuid_text(sid, parent + '3')
+        fam = r'\[family\][^\n]*uuid=' + owner + r' [^\n]* '
+        lefts = [(m.start(), int(m[1]), int(m[2])) for m in re.finditer(fam + r'overload left ashore child=' + big + r' count=(\d+) limit=(\d+)', window)]
+        if not lefts:
+            return f'{parent}: never set out leaving the big child ashore'
+        if lefts[0][1] != seeded + 1:
+            return f'{parent}: first departure counted {lefts[0][1]}, expected the seeded {seeded} plus one'
+        verdicts = [m.start() for m in re.finditer(fam + r'overload verdict child=' + big + r' [^\n]*cause=left_ashore count=(\d+) limit=(\d+)', window)]
+        cuts = re.findall(fam + r'parent dismissed child=' + big + r' [^\n]*direction=both', window)
+        if parent == 'keep':
+            if lefts[0][2] != 0:
+                return f'{parent}: a kind attached parent has a severing limit {lefts[0][2]}'
+            if re.search(fam + r'overload verdict', window) or cuts:
+                return f'{parent}: a kind attached parent played a severance'
+            if not re.search(fam + r'overload left ashore AGAIN child=' + big, window):
+                return f'{parent}: no heavier look back at a child left again'
+            if not re.search(fam + r'overload beat start child=' + big + r' verdict=KEEP ferry=true', window):
+                return f'{parent}: left the big child ashore without looking back at it'
+            continue
+        limit = lefts[0][2]
+        if limit < 3 or limit > 6:
+            return f'{parent}: severing limit {limit} outside 3..6'
+        if parent == 'last':
+            if lefts[0][1] != limit - 1:
+                return f'{parent}: the first departure was not her last warning (count {lefts[0][1]}, limit {limit})'
+            if not re.search(fam + r'overload left ashore LAST child=' + big + r' count=' + str(limit - 1), window):
+                return f'{parent}: no last-warning beat at departure {limit - 1}'
+            if verdicts and verdicts[0] < lefts[0][0]:
+                return f'{parent}: severed before her last warning'
+            continue
+        if lefts[0][1] != limit:
+            return f'{parent}: the first departure was not her limit (count {lefts[0][1]}, limit {limit})'
+        if not verdicts:
+            return f'{parent}: at her limit she never played the overload verdict'
+        if len(verdicts) > 1 or len(cuts) != 1:
+            return f'{parent}: the severance repeated (verdicts {len(verdicts)}, cuts {len(cuts)})'
+        tail = window[verdicts[0]:]
+        for beat in (r'overload beat start child=' + big + r' verdict=DRIVE_COLD ferry=false', r'overload orders child out child=' + big):
+            if not re.search(fam + beat, tail):
+                return f'{parent}: the severance missed {beat}'
+        if re.search(fam + r'overload leaves child ashore', tail):
+            return f'{parent}: set out again after the verdict'
+    return None
+
+
+pond('hat_left_ashore_sever', '一次次留岸的最大孩子：数到上限就断亲', '一次次留岸的最大孩子：数到上限就断亲',
+     '三位亲油各在西岸，木棍在脚边，最大的孩子体型已超过一只帽单独载得动的量（载重约 1.25），小孩子载得下。她们之前已多次出航把大孩子留在岸上：北侧冷淡寡情的亲油离自己的上限还差一次，这次回头看孩子的神情比头一次更久更沉，是她最后一次警告；中间冷淡寡情的亲油这次已到上限，不再一走了之，回头靠岸带全家上岸，转向孩子冷冷说帽子满了、自己想办法，孩子按性格答话、走远，彻底断亲（演出同翻船断亲）；南侧友善依恋的亲油留岸次数再多也不断亲，每次都回头叮嘱它等着，回头的神情一次比一次重',
+     '约 5 分钟，建议倍速',
+     [y for parent, dz, label, _seeded, traits in _LEFT_FAMILIES for y in _left_family('hat_left_ashore_sever', parent, dz, label, **traits)],
+     late=[Retry(f'yukkuri scenario lefts {sel(parent)} {sel(parent + "3")} {seeded}', sel(parent), tries=4, every=20, first=20)
+           for parent, _dz, _label, seeded, _traits in _LEFT_FAMILIES],
+     vantage=(bank_dx(0) - 2, 1, -90, 18),
+     note='三家同一布置（0.43 体型的大孩子单独就超过载重上限，0.20 的小孩子载得下），亲油此前已把大孩子留岸若干次（场景用 `yukkuri scenario lefts` 写入历次留岸，真实的每次出航相隔数分钟）。日志 [family] overload left ashore child=… count=… limit=…（limit 由她的自利、耐性、依恋与对孩子的好感算出，3 到 6；0 即永不断亲）。'
+          '北侧：count=limit-1 → overload left ashore LAST → overload beat start … ferry=true（久而沉的回头看）。中间：count=limit → overload verdict … cause=left_ashore → 靠岸卸人 → overload beat start … verdict=DRIVE_COLD ferry=false → overload orders child out → … → parent dismissed … direction=both。'
+          '南侧：limit=0，count 一路上升，只有 AGAIN 的回头看，没有 overload verdict。整窗不得有人饿死或溺水。' + _DESIRE_NOTE,
+     reads=[(f'读{name}亲油', f'yukkuri status {sel(p)} raw') for p, name in (('last', '北侧'), ('cut', '中间'), ('keep', '南侧'))]
+           + [('读中间亲油的大孩子', f'yukkuri status {sel("cut3")} raw')],
+     capture=dict(shots=(1, 600, 2400, 5400), sequences=((600, 5400, 200),)),
+     smoke=dict(ticks=7200,
+                expect=[rf'\[family\][^\n]*uuid={_uuid_text("hat_left_ashore_sever", p)} [^\n]* overload left ashore child=\S+ count=\d+ limit=\d+' for p in ('last', 'cut', 'keep')],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true',
+                        r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b',
+                        r'\[body\][^\n]* death settled[^\n]*cause=(?!.*(?:drown|water))'],
+                verify=_left_ashore_sever,
+                readout=[f'yukkuri status {sel(who + n)} raw' for who in ('last', 'cut', 'keep') for n in ('', '2', '3')]))
+
 pond('rescue_no_seat', '满载亲帽救起新生儿送上岸', '满载亲帽救起新生儿送上岸',
      '1.0 体型亲油的帽船载着四只自己的孩子：0.10 舱内赤油、0.19 和 0.285 幼体在头顶、0.28 会跳的子油在帽檐，载重 0.0530，在普通亲油的载重警戒线 0.0540（容量 0.0635 的 85%）之下，只差一只新生赤油的重量。尚未学爬的 0.19 体型新生赤油在离岸约九格的开阔水面上漂着，离最近的干岸七格开外，自己爬不出去；亲油划近后帽内、头顶、帽檐虽各有空位，普通亲油的载重规则不接受再多一只（0.0530+0.0069 越过警戒线），按满船处理：辫子托着它不放，把整只帽船划到岸边，靠岸后船停稳，帽檐上的子油先自己跳上岸，亲油再嘴叼起舱内赤油，带着辫中、嘴里和头顶的孩子经帽檐跳上岸，逐只放到干地，最后收回空帽，全家都在岸上。必须看见真实接起、离船和放下，孩子自己上岸不算救起',
      '约 30–90 秒',
@@ -1022,7 +1112,7 @@ POND_TOUR = (
     'water_colony', 'sail', 'afloat_stick', 'cargo', 'hat_larder',
     'afloat_family', 'afloat_family_gather', 'afloat_family_ashore', 'shore_family', 'night_boat',
     'kid_boat_play', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'first_voyage', 'first_voyage_brim',
-    'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_load_misjudge', 'hat_headcount',
+    'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_load_misjudge', 'hat_headcount', 'hat_left_ashore_sever',
     'self_rescue', 'shake_ashore', 'ledge_spit', 'worn_hat_boat', 'rescue_child', 'rescue_no_seat',
     'birth_boat_missed', 'birth_hat_own', 'shore_capsized', 'shore_hat_beckon', 'shore_capsized_far',
     'hat_swap', 'shake_capsize', 'hat_push', 'hat_current',
@@ -1556,7 +1646,7 @@ TOPICS = {
     'airborne': 'R8', 'house_health': 'R9',
     'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'cannibal_hunt': 'R6',
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7',
-    'hat_push': 'A1', 'hat_current': 'A1', 'hat_grounded_capsized': 'A4', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_load_misjudge': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
+    'hat_push': 'A1', 'hat_current': 'A1', 'hat_grounded_capsized': 'A4', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_load_misjudge': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
     'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6',
     'rescue_child': 'A5', 'rescue_no_seat': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6',
     'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
