@@ -17,12 +17,10 @@ final class RemainsBake {
     static final int LIGHT = 0x00ABCDEF, OVERLAY = 0x00123456;
     private static final int MAX_BAKES = 96;
     private static final Map<Object, RemainsBake> BAKES = new BoundedRenderCache<>(MAX_BAKES);
-    private static boolean timing;
     private static long frameNanos, windowStart, bakeNanos;
     private static int frames, bakes;
 
     static void reload() { BAKES.clear(); }
-
 
     /** One frame's remains replays; the optional readout reports the per-window cost when woundPerfLog is on. */
     static RemainsBake get(Object key, java.util.function.Consumer<MultiBufferSource> builder) {

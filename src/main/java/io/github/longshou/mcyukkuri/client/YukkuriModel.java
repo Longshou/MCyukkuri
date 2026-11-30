@@ -1798,22 +1798,22 @@ public final class YukkuriModel {
         }
     }
     /** The remains data a frame reads, derived once per synced snapshot (RemainsRenderer caches it per entity). */
-    record RemainsInputs(UUID seed,int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
+    record RemainsInputs(int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
                          int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk){
         /** The mesh-shaping inputs alone: the same value for every corpse that bakes to the same mesh (fullness only scales the pose). */
-        RemainsInputs shape(){return new RemainsInputs(packedSigns==0?new UUID(0,0):seed,rotStage,packedSigns,1,subspeciesFlags,accessory,headwear,hairLoss,medal,wear,junk);}
+        RemainsInputs shape(){return new RemainsInputs(rotStage,packedSigns,1,subspeciesFlags,accessory,headwear,hairLoss,medal,wear,junk);}
     }
+    private static final UUID REMAINS_SEED=new UUID(0,0);
     RemainsInputs remainsInputs(CompoundTag data){
         var body=data.getCompound("Body");
         // Remains never draw the dead body's own wounds or marks: the death cause picks one fixed look (RemainsAssets), so a corpse
-        // is a static mesh baked once (RemainsBake). Only the rot stage adds mould, as a fixed sign set per stage.
-        var seed=data.hasUUID("Identity")?data.getUUID("Identity"):new UUID(0,0);
+        // is a static mesh baked once (RemainsBake). Only the rot stage adds mould, as one fixed sign set per stage (no per-corpse seed).
         // Decay shows as mould patches (stale: middle tier, rotten: terminal) over the discoloured, sagging body (RemainsRenderer squashes it).
         int rotStage=RemainsRot.stage(data);
         int packedSigns=BodySigns.pack(rotStage==2?8:rotStage==1?4:0,false,false,false);
         float foodCapacity=CorpseFood.capacity(data);
         float fullness=foodCapacity<=0?0:Math.clamp(CorpseFood.remaining(data)/foodCapacity,0,1);
-        return new RemainsInputs(seed,rotStage,packedSigns,fullness,data.getInt("SubspeciesFlags"),
+        return new RemainsInputs(rotStage,packedSigns,fullness,data.getInt("SubspeciesFlags"),
                 !data.contains("Accessory")||data.getBoolean("Accessory"),data.getInt("Headwear"),body.getInt("HairLoss"),data.getInt("Medal"),
                 // a retention death keeps its hard leaf and swelling: the living wear bits, drawn the same way (RemainsRenderer)
                 data.getCompound(LeafSwaddle.REMAINS_KEY).getInt("Wear"),JunkHeadwear.read(data));
@@ -1823,7 +1823,7 @@ public final class YukkuriModel {
         String face=look.face();
         boolean house=id.startsWith("house_");
         var wounds=List.<BodyWound>of();int packedSigns=in.packedSigns();float fullness=in.fullness();
-        var signs=WoundRenderer.signs(key,in.seed(),id,packedSigns,0,wounds);
+        var signs=WoundRenderer.signs(key,REMAINS_SEED,id,packedSigns,0,wounds);
         drawingSurfaceMarks=!signs.isEmpty()&&woundGeometryCompatible();
         drawingWoundedBody=false;
         setCarrying(false);setPregnancy(0,0);setDelivery(null);setExpression(face);setWear(in.wear());
