@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Hearing;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
 
 /**
@@ -50,6 +51,16 @@ public final class CommandMath {
     public static boolean heard(double distance, int boldness, boolean asleep, boolean panicking, int layers) {
         if (asleep && !Cue.OWNER_CALL.loud) return false;
         return Hearing.audible(hearRadius(boldness, asleep, panicking, layers), distance * distance);
+    }
+
+    // waking
+
+    /**
+     * Whether a pet woken by its owner's scold wakes startled and afraid (else grumpy and groggy): the light sleeper, the timid, the
+     * young and the one that dreads its owner start; the bold, grown and unafraid grumble. An interval of the sum, not a switch on one stat.
+     */
+    public static boolean wakesStartled(int boldness, double dread, boolean young) {
+        return .5 * (1 - Sight.ramp(boldness, 30, 70)) + .5 * Math.clamp(dread, 0, 1) + (young ? .25 : 0) >= .35;
     }
 
     // come

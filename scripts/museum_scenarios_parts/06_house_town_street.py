@@ -2301,6 +2301,57 @@ add('pet_call_come', 'town', '隔空喊话：喊它过来', '隔空喊话：喊�
                expect=[r'\[command\][^\n]*given kind=COME', r'\[command\][^\n]*ended kind=COME reason=arrived'],
                forbid=[r'\[command\][^\n]*ended kind=COME reason=(?:unreachable|unanswered|deadline|danger)']))
 
+_wake_t, _wake_b, _wake_w = (_uuid_text('pet_wake_scold', n) for n in ('timid', 'bold', 'wall'))
+_wake_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('wake_timid', 'wake_bold', 'wake_wall'),
+              (20, _owner_to(0, -4)),
+              # Asleep from the start (no energy): a mild call from 8 blocks is not heard; the same call and a scold through a thick wall are not either.
+              (120, f'yukkuri scenario care_click {sel("wake_timid")} cmd_come'),
+              (130, f'yukkuri scenario care_click {sel("wake_wall")} cold'),
+              (140, f'yukkuri scenario care_click {sel("wake_wall")} cmd_come'),
+              (260, f'yukkuri scenario care_click {sel("wake_timid")} cold'),
+              (300, f'yukkuri scenario care_click {sel("wake_bold")} cold'),
+              (520, 'yukkuri scenario tool_operator leave')]
+
+
+def _wake_check(window):
+    def rows(pet, pattern):
+        return [(int(m[1]), m) for m in re.finditer(rf'\[(?:sleep|interaction)\][^\n]*uuid={pet} t=(\d+) [^\n]*?({pattern})', window)]
+    for pet in (_wake_t, _wake_b, _wake_w):
+        if not rows(pet, r'begin source=fatigue'):
+            return f'Pet {pet} must be asleep before the calls, got no sleep begin'
+    faces = {}
+    for pet in (_wake_t, _wake_b):
+        woke = rows(pet, r'woke by=owner_scold wake_face=\w+')
+        if len(woke) != 1:
+            return f'Pet {pet} must be woken once by the scold, got {[m[2] for _, m in woke]}'
+        faces[pet] = _field(woke[0][1][2], 'wake_face')
+    if faces[_wake_t] != 'startle' or faces[_wake_b] != 'grumpy':
+        return f'The timid sleeper wakes startled and the bold one grumpy, got {faces}'
+    t_woke = rows(_wake_t, r'woke by=owner_scold')[0][0]
+    if t_woke < 255 or rows(_wake_t, r'end source=fatigue') and rows(_wake_t, r'end source=fatigue')[0][0] < 255:
+        return 'The mild call must not wake the timid sleeper before the scold'
+    if not rows(_wake_t, r'action=cmd_come reason=unheard'):
+        return 'The mild call at a sleeper 8 blocks away must be refused as unheard'
+    if rows(_wake_w, r'woke by=owner_scold') or rows(_wake_w, r'end source=fatigue'):
+        return 'The sleeper behind the thick wall must not be woken'
+    if not rows(_wake_w, r'action=cold reason=unheard'):
+        return 'The scold through a thick wall must be refused as unheard'
+    return None
+
+
+add('pet_wake_scold', 'town', '大声训斥叫醒睡着的宠物', '大声训斥叫醒睡着的宠物',
+    '三只自家宠物睡在你 8 格外。对睡着的它选「过来」没有任何反应；对它「训斥」则把它吵醒：胆小的惊得睁眼、怕得发抖，胆大的皱眉嘟囔、迷迷糊糊；隔着三格厚的墙的那只，喊也好骂也好都听不见，继续睡。',
+    '约 30 秒', [
+        *_call_court, box(-6, 0, -9, -4, 3, 1, 'minecraft:stone_bricks'),
+        yk('reimu', 0, 4, 'wake_timid', uuid=uid('pet_wake_scold', 'timid'), lead=True, boldness=15, attachment=60, energy=0, extra=_CALM),
+        yk('reimu', 8, -4, 'wake_bold', uuid=uid('pet_wake_scold', 'bold'), boldness=95, attachment=30, energy=0, extra=_CALM),
+        yk('reimu', -8, -4, 'wake_wall', uuid=uid('pet_wake_scold', 'wall'), boldness=50, energy=0, extra=_CALM),
+        *own('wake_timid'), *own('wake_bold'), *own('wake_wall')], env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=560, commands=_wake_cmds, verify=_wake_check,
+               expect=[r'\[sleep\][^\n]*woke by=owner_scold wake_face=startle', r'\[sleep\][^\n]*woke by=owner_scold wake_face=grumpy',
+                       r'interaction refused; player=\S+ action=cold reason=unheard'],
+               forbid=[r'\[command\][^\n]*given kind=COME']))
+
 _fol_steady, _fol_lured = (_uuid_text('pet_call_follow', n) for n in ('steady', 'lured'))
 _fol_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('fol_lured', 'fol_steady'),
              (20, _owner_to(0, 0)),

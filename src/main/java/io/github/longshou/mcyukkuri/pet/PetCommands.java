@@ -35,6 +35,14 @@ public final class PetCommands {
         return Senses.perceives(pet, owner.getEyePosition(), null, Cue.OWNER_CALL) != null;
     }
 
+    /**
+     * Whether this pet hears its owner's scold from where the owner stands: an awake pet hears it as it hears a call; a sleeper hears only the
+     * loud scold (and wakes), at its shorter carry.
+     */
+    public static boolean heardScold(YukkuriEntity pet, Player owner) {
+        return Senses.perceives(pet, owner.getEyePosition(), null, pet.life().isSleeping() ? Cue.OWNER_SCOLD : Cue.OWNER_CALL) != null;
+    }
+
     /** The owner who gave the command, while still here with the pet. */
     Player owner() {
         var owner = pet.level().getPlayerByUUID(by);

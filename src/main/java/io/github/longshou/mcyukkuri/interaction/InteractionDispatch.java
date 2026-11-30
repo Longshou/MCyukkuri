@@ -326,7 +326,9 @@ public final class InteractionDispatch {
         if(voiced&&!ownsPet(player,target))return "owner";
         if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action.command())&&target.pet().busy())return OCCUPIED;
         // The call is a mild sound: a wall softens it, a sleeper or a distant ear misses it, and the pet then gives no sign it was called.
-        if(voiced&&!PetCommands.heard(target,player))return UNHEARD;
+        // A scold is loud: a sleeper hears it (it wakes), within its shorter carry and through a wall as softly as any sound.
+        boolean sleeper=action==CareAction.COLD&&target.life().wakeableByVoice();
+        if(action==CareAction.COLD?(voiced||sleeper)&&!PetCommands.heardScold(target,player):voiced&&!PetCommands.heard(target,player))return UNHEARD;
 
         var life=target.life();
         var personality=life.personality();
@@ -336,7 +338,7 @@ public final class InteractionDispatch {
                     ||!target.pet().owned(player)&&personality.fear(player.getUUID())>=BondLevels.AFFECTION_FEAR_LIMIT?"fear"
                     : life.hasUrgentNeed()||life.isSleeping()||life.mealTicks()>0?OCCUPIED:null;
             // A pet at its secret act is never too busy to be caught: the scold or the question is the catch.
-            case COLD -> target.social().busyForTalk()&&!target.pet().conscience().secretActBy(player)?OCCUPIED:null;
+            case COLD -> target.social().busyForTalk(sleeper)&&!target.pet().conscience().secretActBy(player)?OCCUPIED:null;
             case PRAISE -> target.social().busyForTalk()&&!target.pet().care().habitWindow()?OCCUPIED:null;
             case ROLL, LAY_DOWN -> target.onGround()&&operation.hasRoom()?null:"space";
             case SHOW_RUMP, LIE_COMMAND -> !personality.knowsWait()||personality.trust(player.getUUID())<BondLevels.TRUST_FAMILIAR?"command"

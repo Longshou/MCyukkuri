@@ -31,6 +31,21 @@ final class CommandMathTest {
         assertTrue(CommandMath.hearRadius(50, false, true, 0) < CommandMath.hearRadius(50, false, false, 0));
     }
 
+    @Test void aLoudScoldReachesASleeperAndAWallShutsItOut() {
+        double carry = io.github.longshou.mcyukkuri.perception.Hearing.radius(io.github.longshou.mcyukkuri.perception.Cue.OWNER_SCOLD.loudness, 50, false, true, false, 0);
+        assertTrue(carry > 8 && carry < 12, "a sleeper hears a scold from about 8 to 11 blocks, got " + carry);
+        assertTrue(io.github.longshou.mcyukkuri.perception.Hearing.radius(io.github.longshou.mcyukkuri.perception.Cue.OWNER_SCOLD.loudness, 50, false, true, false, 3) < 2,
+                "a thick wall leaves it a block or two");
+    }
+
+    @Test void theLightTimidAndFearfulWakeStartledAndTheBoldGrumble() {
+        assertTrue(CommandMath.wakesStartled(15, 0, false), "timid");
+        assertTrue(CommandMath.wakesStartled(60, .8, false), "dreads its owner");
+        assertTrue(CommandMath.wakesStartled(60, 0, true), "young");
+        assertFalse(CommandMath.wakesStartled(95, 0, false), "bold, grown, unafraid");
+        assertFalse(CommandMath.wakesStartled(55, .1, false));
+    }
+
     @Test void aLureOnlyLeadsAstrayAPetThatIsBothLooseAndUnruly() {
         assertEquals(0, CommandMath.distraction(100, 100));
         assertEquals(0, CommandMath.distraction(100, 0), "full obedience is never led off however loose");

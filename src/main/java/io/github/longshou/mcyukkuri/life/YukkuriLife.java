@@ -360,6 +360,25 @@ public final class YukkuriLife {
         if(entity.house().sleeping())entity.house().stop();
     }
 
+    private long scoldWokeAt = -100;
+    /** It was woken by its owner's scold this very moment: the wake face stands in for the scold's own first reaction. */
+    public boolean justWoken() { return entity.level().getGameTime() - scoldWokeAt < 2; }
+    /** Whether a loud word can wake it now: asleep, and not in a drugged sleep. */
+    public boolean wakeableByVoice() { return isSleeping() && drugSleep() <= 0; }
+    /** The owner's scold woke it: it comes out of sleep with its own face (startled and afraid, or grumpy and groggy), with the energy a danger wake leaves. */
+    public void wakeForScold(boolean startled) {
+        if (!wakeableByVoice()) return;
+        float before = energy;
+        energy = Math.max(50, energy);
+        String face = startled ? "startle" : "grumpy";
+        GameplayLog.event(entity, "sleep", "woke by=owner_scold wake_face={} sleepiness={} -> {}", face, 100 - before, 100 - energy);
+        stopFatigueRest();
+        interrupt();
+        if (entity.house().sleeping()) entity.house().stop();
+        scoldWokeAt = entity.level().getGameTime();
+        entity.forceReaction(startled ? "surprise" : "down_angry", "", FaceTier.Tier.MEDIUM);
+    }
+
     public void wakeForService() {
         if (!isSleeping()) return;
         interrupt();

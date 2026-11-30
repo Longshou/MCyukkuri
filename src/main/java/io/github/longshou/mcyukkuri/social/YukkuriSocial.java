@@ -223,8 +223,10 @@ public final class YukkuriSocial implements MotorOwner {
     public void mealStarted() {
         if (humanContact()) stop();
     }
-    public boolean busyForTalk() {
-        return entity.isPanicking() || entity.dailyLife().active() || entity.life().isSleeping()
+    public boolean busyForTalk() { return busyForTalk(false); }
+    /** {@code waking}: the talk is a scold that has just woken it, so being asleep is no longer a reason to refuse. */
+    public boolean busyForTalk(boolean waking) {
+        return entity.isPanicking() || entity.dailyLife().active() || !waking && entity.life().isSleeping()
                 || entity.life().hasUrgentNeed() || entity.life().mealTicks() > 0;
     }
     /** What a talk did: refused (the pet is busy), echoed (answered on screen inside its cooldown, no lasting change), or applied. */
@@ -243,7 +245,7 @@ public final class YukkuriSocial implements MotorOwner {
             entity.pet().contact(player.getUUID(), false);
             return Talked.APPLIED;
         }
-        if (busyForTalk()) {
+        if (busyForTalk(entity.life().justWoken())) {
             entity.showReaction("surprise", "busy", FaceTier.Tier.SHORT); return Talked.REFUSED;
         }
         boolean applied = personality().talk(player.getUUID(), gentle);
@@ -269,7 +271,7 @@ public final class YukkuriSocial implements MotorOwner {
             boolean plead = dread >= OwnerFear.PLEAD_DREAD;
             entity.showReaction(plead ? YukkuriAction.BEG : YukkuriAction.TREMBLE, plead ? "cry" : "teary", "scolded", 60, FaceTier.Tier.MEDIUM);
             GameplayLog.event(entity, "social", "scold cower owner={} dread={} response={}", player.getUUID(), dread, plead ? "plead" : "tremble");
-        } else entity.showReaction(gentle ? "happy" : "surprise", gentle ? "gentle" : "scolded", FaceTier.Tier.MEDIUM);
+        } else if (gentle || !entity.life().justWoken()) entity.showReaction(gentle ? "happy" : "surprise", gentle ? "gentle" : "scolded", FaceTier.Tier.MEDIUM);
         quarrelPeer = null;
         if (applied) entity.pet().contact(player.getUUID(), gentle);
         return applied ? Talked.APPLIED : Talked.ECHOED;

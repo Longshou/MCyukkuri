@@ -258,6 +258,10 @@ public final class OperationLife {
                 entity.pet().conscience().interrupted(player,"scold");
                 // A follower that wandered off its owner's heel snaps back at the scold.
                 entity.pet().care().commands().scolded(player);
+                // A scold loud enough to wake a sleeper wakes it with its own face (afraid for the light sleeper, timid, young or fearful one, grumpy for the rest).
+                var life = entity.life();
+                if (life.wakeableByVoice()) life.wakeForScold(CommandMath.wakesStartled(life.personality().boldness(),
+                        SocialDisposition.ownerDread(entity, player.getUUID()), !entity.family().adult()));
                 var talked = entity.social().talk(player,false);
                 statApplied = talked == YukkuriSocial.Talked.APPLIED;
                 yield talked.answered();
