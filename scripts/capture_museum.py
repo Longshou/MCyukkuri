@@ -206,9 +206,10 @@ def capture(parser, args):
         follow = settings.get('follow')
         if follow:
             settings = dict(settings, offset=settings.get('offset', (-1.4, .65, .8)))
+            cam = settings.get('camera', (4, 2, 4))   # where the camera hangs relative to the followed individual (blocks)
             camera = f'execute as @a run yukkuri observe off\nfunction mcylab:capture/{view_id}_camera\n'
             (functions / f'capture/{view_id}_camera.mcfunction').write_text(
-                f'gamemode spectator @a\nexecute at {follow} run tp @a ~4 ~2 ~4 facing entity {follow} eyes\n'
+                f'gamemode spectator @a\nexecute at {follow} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {follow} eyes\n'
                 f'schedule function mcylab:capture/{view_id}_camera 1t replace\n', encoding='utf-8')
             clear = functions / f'field/{scene.field}/clear.mcfunction'
             with clear.open('a', encoding='utf-8') as output_file:

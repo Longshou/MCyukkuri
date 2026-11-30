@@ -5,7 +5,7 @@ h = RAIL, one cell wide, along the lanes: the arm's claw can only reach what lie
 
  Line D (v = 0): pen lane u -27..-20 (4 bodies) -> arm A1 -> cart S0 (u -17) -> dry brush 2A (u -13) -> shaver 2B (u -9) -> S1 (u -6)
    -> arm A2 lifts the rider into the group room (u -4..3, console at u 4) and later lifts an admitted body onto the cart at S2 (u 8)
-   -> S3 (u 13) -> arm A3 sets it on the stasis chiller (u 16) -> hopper -> barrel (u 17).
+   -> S3 (u 13) -> arm A3 sets it on the stasis chiller (u 15, v 2, round a corner of the rail) -> hopper -> barrel (u 16, v 2).
  Line K (v = 14): pen lane u -27..-20 -> arm A4 -> cart S4 (u -17) -> S5 (u -9) -> arm A5 sets the rider into the press vat (u -5..-4)
    -> hopper under the vat -> barrel.
 The slice is stone and iron bars only (no villager workstation, no power): the machines are placed blocks with block entity data.
@@ -53,7 +53,7 @@ class Slice:
     def cart_rail(self, u1, u2, v):
         self.line(u1, 0, v, u2, 0, v, 'minecraft:rail[shape=east_west]')
 
-    def arm(self, controller_u, last_u, v, jobs):
+    def arm(self, controller_u, last_u, v, jobs, posts=None):
         """A loading arm: the drive box at ``controller_u`` and rail cells out to ``last_u`` (east or west of it), shaped like the rails
         shape themselves from their neighbours (the last cell is an end stop)."""
         step = 1 if last_u > controller_u else -1
@@ -64,6 +64,15 @@ class Slice:
             shape = ('end_west' if step > 0 else 'end_east') if last else 'east_west'
             self.put(u, RAIL, v, f'mcyukkuri:loading_arm_rail[shape={shape}]')
         self.nbt(controller_u, RAIL, v, '{Jobs:[' + ','.join(jobs) + ']}')
+        self.gantry(posts if posts is not None else [controller_u] + cells[3::4] + [cells[-1]], v)
+
+    def gantry(self, us, v, sides=(-2, 2)):
+        """Iron-bar posts from the floor to the rail height at v+-2 with a bar across to the rail cell: the portal frames that hold an
+        arm's rail up (the cart lane and the lane between the posts stay clear)."""
+        for u in us:
+            for side in sides:
+                self.line(u, 0, v + side, u, RAIL, v + side, 'minecraft:iron_bars')
+                self.put(u, RAIL, v + side // 2, 'minecraft:iron_bars')
 
     def at(self, u, h, v):
         return f'[I;{self.x(u)},{self.y(h)},{self.z(v)}]'
@@ -109,14 +118,26 @@ class Slice:
         self.line(4, 1, d, 4, 2, d, 'minecraft:stone_bricks')
         self.cart_rail(8, 13, d)                                           # S2 8 -> S3 13
         self.put(14, 0, d, 'minecraft:stone_bricks')                       # the bumper behind S3
-        self.put(16, 0, d, 'minecraft:hopper[facing=east]')
-        self.put(16, 1, d, 'mcyukkuri:stasis_chiller[facing=east,active=false]')
-        self.put(17, 0, d, 'minecraft:barrel[facing=up]')
+        # the chiller stands round the corner of A3's rail (the rail turns south at u 15): hopper under it, barrel beside the hopper
+        self.put(15, 0, d + 2, 'minecraft:hopper[facing=east]')
+        self.put(15, 1, d + 2, 'mcyukkuri:stasis_chiller[facing=east,active=false]')
+        self.put(16, 0, d + 2, 'minecraft:barrel[facing=up]')
         self.arm(-28, -17, d, [self.load_job((-27, -20), -17, -13, d,
                                              gates=(self.free(-13, d), self.free(-9, d), self.free(-6, d)))])
         self.arm(-7, 8, d, [self.unload_job(-6, (-2, 0, d), d, gates=(self.below(-4, 3, d, 6),)),
-                            self.load_job((-4, 3), 8, 13, d, gates=(self.free(13, d), self.sink_free(16, 1, d)), admit=True)])
-        self.arm(12, 16, d, [self.unload_job(13, (16, 2, d), d, sink=(16, 1, d))])
+                            self.load_job((-4, 3), 8, 13, d, gates=(self.free(13, d), self.sink_free(15, 1, d + 2)), admit=True)])
+        # arm A3: east along the cart lane's line, then a corner south (turntable) to the chiller
+        self.put(12, RAIL, d, 'mcyukkuri:loading_arm[working=false]')
+        self.put(13, RAIL, d, 'mcyukkuri:loading_arm_rail[shape=east_west]')
+        self.put(14, RAIL, d, 'mcyukkuri:loading_arm_rail[shape=east_west]')
+        self.put(15, RAIL, d, 'mcyukkuri:loading_arm_rail[shape=south_west]')
+        self.put(15, RAIL, d + 1, 'mcyukkuri:loading_arm_rail[shape=north_south]')
+        self.put(15, RAIL, d + 2, 'mcyukkuri:loading_arm_rail[shape=end_north]')
+        self.nbt(12, RAIL, d, '{Jobs:[' + self.unload_job(13, (15, 2, d + 2), d, sink=(15, 1, d + 2)) + ']}')
+        self.gantry([12, 14], d)
+        for side in (-2, 2):
+            self.line(15 + side, 0, d + 1, 15 + side, RAIL, d + 1, 'minecraft:iron_bars')
+            self.put(15 + side // 2, RAIL, d + 1, 'minecraft:iron_bars')
         # ---- line K
         self.lane(-27, -20, k)
         self.put(-18, 0, k, 'minecraft:stone_bricks')

@@ -49,13 +49,13 @@ def _verify_line_readout(readout):
 
 
 _smoke('factory_line', 2600, [r'\[plant\][^\n]* cart_depart from=', r'\[plant\][^\n]* stasis_commit body=\S+ token=\S+ item=mcyukkuri:'],
-       forbid=_PLANT_FORBID, readout=[_plant_barrel(17, 0)])
+       forbid=_PLANT_FORBID, readout=[_plant_barrel(16, 2)])
 _fl = next(s for s in S if s.id == 'factory_line').smoke
 _fl['verify'] = _verify_line
 _fl['verify_readout'] = _verify_line_readout
 
 _smoke('factory_back_half', 1500, [r'\[plant\][^\n]* stasis_commit body=\S+ token=\S+ item=mcyukkuri:'], forbid=_PLANT_FORBID,
-       readout=[_plant_barrel(17, 0)])
+       readout=[_plant_barrel(16, 2)])
 _bh = next(s for s in S if s.id == 'factory_back_half').smoke
 _bh['verify'] = lambda window: (None if (_first_grab(window) and _chain(window, _first_grab(window), ['arm_grab gap=', 'arm_load gap=', 'arm_grab gap=', 'arm_place drop=', 'stasis_start']) is None)
                                 else 'back half chain broken')
