@@ -502,9 +502,9 @@ def _load_warning_choice(window):
         left = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out left_ashore=\{[^}]*=hull_full', window)
         if left and not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount left child=\S+ reason=hull_full returns=true', window):
             return f'{parent}: left a young ashore for a full hull without her count writing the leave (returns=true)'
-        # no second leaving of the same refusal: after the reunion she does not set out for one more hull-full leave
-        if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out left_ashore=\{[^}]*=hull_full', window)) > 1:
-            return f'{parent}: left a young ashore for a full hull again (no errand to set out for)'
+        # the hull keeps growing under her young: she may leave the big one again once it is too heavy again, but never in a loop
+        if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out left_ashore=\{[^}]*=hull_full', window)) > 3:
+            return f'{parent}: left a young ashore for a full hull again and again (no errand to set out for)'
         if left and not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* overload beat start child=\S+ verdict=KEEP ferry=true', window[left.end():]):
             return f'{parent}: set out leaving a young ashore for a full hull without looking back at it'
         if left:
@@ -516,10 +516,11 @@ def _load_warning_choice(window):
 
 def _load_misjudge(window):
     """Three parents read the same hull (real load 1.06, over capacity) with errors that shrink with intelligence. The overload
-    draw that does not capsize (94 percent) is the near miss: she looks down at the hull, worried (`hull feels heavy`), and reads
-    it with half the error from then on. The clever and the middling parent then refuse that load and unload ashore; the dim, bold,
-    attached one reads it within her limit and sails on. A family whose draw capsized plays the overload verdict instead (not
-    counted); two of the three must have had the near miss."""
+    draw that does not capsize is the near miss: she looks down at the hull, worried (`hull feels heavy`), and reads it with half the
+    error from then on. The clever and the middling parent then refuse that load and unload ashore; the dim, bold, attached one
+    reads it within her limit and sails on until further survived draws sharpen her read past it. The hull keeps growing, so a
+    family may capsize later: only what happens between its first near miss and that capsize is judged, and a family whose first
+    draw capsized plays the overload verdict instead. Two of the three must have had the near miss."""
     survived = 0
     for parent, intelligence, _traits, _label in _LOAD_PARENTS:
         failure, owner, boats, _grown = _overload_hull(window, 'hat_load_misjudge', parent, False)
@@ -530,36 +531,38 @@ def _load_misjudge(window):
             return failure
         if not rows:
             return f'{parent}: logged no load estimate'
-        if re.search(r'\[hat\][^\n]*uuid=' + boats + r'[^\n]* capsized cause=too_heavy\b', window):
+        miss = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* hull feels heavy hat=' + boats + r' ratio=(\S+) near_misses=1\b', window)
+        capsized = re.search(r'\[hat\][^\n]*uuid=' + boats + r'[^\n]* capsized cause=too_heavy\b', window)
+        if miss is None:
+            if capsized is None:
+                return f'{parent}: neither capsized nor felt the hull heavy'
             if not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* overload verdict ', window):
                 return f'{parent}: the hull capsized from overload and no overload verdict followed'
             continue
-        miss = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* hull feels heavy hat=' + boats + r' ratio=(\S+) near_misses=1\b', window)
-        if miss is None:
-            return f'{parent}: the overload draw was survived but she did not feel the hull heavy'
         if not 1.0 < float(miss[1]) < 1.15:
             return f'{parent}: the near miss was at ratio {miss[1]}, not the staged 1.06'
-        after = [row for row in rows if row[0] > miss.start() and row[1] > 1]
+        until = capsized.start() if capsized and capsized.start() > miss.start() else len(window)
+        after = [row for row in rows if miss.start() < row[0] < until and row[1] > 1]
         if not after:
             return f'{parent}: read no load estimate of the overloaded hull after the near miss'
-        if any(abs(row[3] - _load_sigma(intelligence, 1)) > .0011 for row in after[:1]):
+        if abs(after[0][3] - _load_sigma(intelligence, 1)) > .0011:
             return f'{parent}: her first read after the near miss did not have the halved error {_load_sigma(intelligence, 1):.3f}: {after[0]}'
-        heavy = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r'[^\n]* load heavy hat=' + boats + r'[^\n]* reason=unload_ashore', window[miss.end():])
+        heavy = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r'[^\n]* load heavy hat=' + boats + r'[^\n]* reason=unload_ashore', window[miss.end():until])
         if parent == 'dim':
-            # she sails on while her read stays within her limit; the hull keeps growing and each survived draw sharpens her read,
-            # so she turns for the bank only once a read puts it past her limit
+            # she sails on while her read stays within her limit; each survived draw sharpens it, and she turns for the bank
+            # only once a read puts the hull past her limit
             if not after[0][5]:
                 return 'dim: her first read after the near miss was already past her limit'
             if heavy and not any(not row[5] and row[0] < miss.end() + heavy.start() for row in after):
                 return 'dim: unloaded though no read of hers had put the hull past her limit'
         else:
-            if not any(not row[5] for row in after):
-                return f'{parent}: never read the overloaded hull as past her limit after the near miss'
-            if heavy is None:
+            if after[0][5]:
+                return f'{parent}: read the overloaded hull within her limit after the near miss'
+            if heavy is None and until == len(window):
                 return f'{parent}: read the hull as past her limit but never turned for the bank to unload'
         survived += 1
     if survived < 2:
-        return f'only {survived} of 3 families had the near miss (the rest capsized): the premise did not happen'
+        return f'only {survived} of 3 families had the near miss: the premise did not happen'
     return None
 
 
