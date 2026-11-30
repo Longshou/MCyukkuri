@@ -317,7 +317,7 @@ public final class InteractionDispatch {
             reason = contactRefusal(target);
             if (reason != null) return reason;
         }
-        reason=action.shears()?(operation.toolReady(false)?null:"busy"):held?null:operation.startRefusal();
+        reason=action.shears()?(operation.toolReady(false)?null:"busy"):held?operation.heldRefusal():operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
         if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP||action==CareAction.PRAISE||action.command()){

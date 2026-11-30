@@ -2433,12 +2433,13 @@ _gripped_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scena
                  (30, f'yukkuri scenario wheel_open {_wheel_pet}'),
                  (40, f'yukkuri scenario care_click {_wheel_pet} grip'),
                  (50, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 # each of the three is done to the held body in turn; the hold goes on (the next wheel is read after each)
-                 (60, f'yukkuri scenario care_click {_wheel_pet} cold'),
-                 (75, f'yukkuri scenario care_click {_wheel_pet} flick'),
-                 (90, f'yukkuri scenario care_click {_wheel_pet} take_accessory'),
-                 (100, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 (115, f'yukkuri scenario care_click {_wheel_pet} release'),
+                 # each of the three is done to the held body in turn, past the 20-tick contact pause and clear of the grip's own squeeze
+                 # (every 40 ticks); the hold goes on (the next wheel is read after the last)
+                 (62, f'yukkuri scenario care_click {_wheel_pet} flick'),
+                 (84, f'yukkuri scenario care_click {_wheel_pet} cold'),
+                 (106, f'yukkuri scenario care_click {_wheel_pet} take_accessory'),
+                 (110, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (116, f'yukkuri scenario care_click {_wheel_pet} release'),
                  (160, 'yukkuri scenario tool_operator leave')]
 add('wheel_gripped', 'town', '轮盘：用力抓着时的抓握盘', '轮盘：用力抓着时的抓握盘',
     '互动轮盘选「用力抓」把灵梦抓在手里：轮盘变成四个大扇区的抓握盘，正上方是「松手放下」，另有「训斥」「弹额头」「取下饰物」。依次点后三项：它一直被你抓着、没有掉下来，'
@@ -2462,8 +2463,8 @@ _carried_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scena
                  (30, f'yukkuri scenario care_click {_wheel_pet} lift'),
                  (45, f'yukkuri scenario wheel_open {_wheel_pet}'),
                  (55, f'yukkuri scenario care_click {_wheel_pet} praise'),
-                 (75, f'yukkuri scenario care_click {_wheel_pet} rub'),
-                 (95, f'yukkuri scenario care_click {_wheel_pet} cold'),
+                 (80, f'yukkuri scenario care_click {_wheel_pet} rub'),
+                 (105, f'yukkuri scenario care_click {_wheel_pet} cold'),
                  (115, f'yukkuri scenario wheel_open {_wheel_pet}'),
                  (130, f'yukkuri scenario care_click {_wheel_pet} release'),
                  (180, 'yukkuri scenario tool_operator leave')]

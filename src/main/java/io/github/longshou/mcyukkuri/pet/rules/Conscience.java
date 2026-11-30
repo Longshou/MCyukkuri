@@ -624,6 +624,9 @@ public final class Conscience {
         return guilt != null && secret.state(now()) == GuiltState.SECRET && pet.pet().ownedBy(guiltOwner) && now() - at < DAY;
     }
 
+    /** When the matter now open was committed: every new breach is a new matter, whatever the verdict on the last one was. */
+    public long matterAt() { return at; }
+
     /** The owner questioned this pet and it denied: the matter stays open for the owner to press or let go. */
     public boolean suspected(LivingEntity owner) {
         return guilt != null && pet.pet().ownedBy(owner.getUUID()) && pet.pet().ownedBy(guiltOwner) && secret.state(now()) == GuiltState.SUSPECTED;

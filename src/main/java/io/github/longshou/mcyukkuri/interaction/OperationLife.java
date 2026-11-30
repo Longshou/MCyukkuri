@@ -146,6 +146,8 @@ public final class OperationLife {
      * pause plays (the click is dropped, the pet is already answering), null when free.
      */
     String startRefusal(){return restrained()?"busy":!ready()?"throttle":null;}
+    /** Why an action allowed on a held body cannot start now: the same 20-tick contact pause as any care action, so a held pet is not stroked or flicked faster than a free one. */
+    String heldRefusal(){return cooldown==0?null:"throttle";}
     boolean toolReady(boolean insertedTool) {
         return cooldown==0 && (pose==Pose.NONE && inserted.isEmpty() || table!=null && !insertedTool);
     }

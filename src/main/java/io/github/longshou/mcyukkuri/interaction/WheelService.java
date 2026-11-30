@@ -45,7 +45,7 @@ public final class WheelService {
     private static final String[] BEARING = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
     /** A situation wheel (penance, denial) the player swapped for the full own-pet wheel, until that situation ends: per player, never kept on the pet. */
-    private record FullWheel(int entityId, CareWheel.Mode situation) {}
+    private record FullWheel(int entityId, CareWheel.Mode situation, long matter) {}
     private static final Map<UUID, FullWheel> FULL = new HashMap<>();
 
     private WheelService() {}
@@ -62,7 +62,8 @@ public final class WheelService {
         var situation = situation(player, target);
         var full = FULL.get(player.getUUID());
         if (full == null || full.entityId() != target.getId()) return situation;
-        if (full.situation() == situation) return CareWheel.Mode.PET;
+        // The same situation over the same matter: a later penance for a new breach, even unseen in between, brings the situation wheel back.
+        if (full.situation() == situation && full.matter() == target.pet().conscience().matterAt()) return CareWheel.Mode.PET;
         FULL.remove(player.getUUID()); // the verdict changed: the situation wheel is back
         return situation;
     }
@@ -146,7 +147,7 @@ public final class WheelService {
     static boolean chooseFull(Player player, YukkuriEntity target) {
         var situation = situation(player, target);
         if (situation != CareWheel.Mode.PENANCE && situation != CareWheel.Mode.SUSPECTED) return false;
-        FULL.put(player.getUUID(), new FullWheel(target.getId(), situation));
+        FULL.put(player.getUUID(), new FullWheel(target.getId(), situation, target.pet().conscience().matterAt()));
         return true;
     }
 
