@@ -109,6 +109,7 @@
   "wheel.mcyukkuri.label.adopt": "Adopt",
   "wheel.mcyukkuri.hint.hold": "Move the mouse onto an action and release the key to do it; release in the middle or on empty space to cancel.",
   "wheel.mcyukkuri.hint.wait": "Asking...",
+  "wheel.mcyukkuri.hint.again": "Hold the key again, point at an action and release the key to do it.",
   "wheel.mcyukkuri.group.profile": "Profile",
   "wheel.mcyukkuri.label.profile": "Profile",
   "wheel.mcyukkuri.label.rollcall": "Roll call",

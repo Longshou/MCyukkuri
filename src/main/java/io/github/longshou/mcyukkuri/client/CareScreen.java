@@ -33,7 +33,7 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     public CareScreen(CareMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         inspection = new CareInspection(menu);
-        // The shop card lists its actions; the profile window (opened from the care wheel's hub) has no action page.
+        // The shop card lists its actions; the profile window (opened from the care wheel's profile item) has no action page.
         page = menu.shop() ? Page.ACTIONS : Page.OBSERVE;
     }
 

@@ -109,6 +109,7 @@
   "wheel.mcyukkuri.label.adopt": "飼う",
   "wheel.mcyukkuri.hint.hold": "マウスで動作を指してキーを離すと実行。中央や何もない所で離すと取り消し。",
   "wheel.mcyukkuri.hint.wait": "確認中……",
+  "wheel.mcyukkuri.hint.again": "もう一度キーを押したまま動作を指し、離すと実行。",
   "wheel.mcyukkuri.group.profile": "記録",
   "wheel.mcyukkuri.label.profile": "記録を見る",
   "wheel.mcyukkuri.label.rollcall": "点呼",

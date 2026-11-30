@@ -106,7 +106,7 @@ public final class WheelService {
         PacketDistributor.sendToPlayer(player, new WheelPayload.Sync(target.getId(), snapshot));
     }
 
-    /** The player chose an entry of the wheel (an action key, or {@link #PROFILE} for the hub). */
+    /** The player chose an entry of the wheel (an action key, {@link #PROFILE}, or a yard navigation key). */
     public static void act(ServerPlayer player, int entityId, String key) {
         if (entityId == NO_TARGET) {
             actYard(player, key);

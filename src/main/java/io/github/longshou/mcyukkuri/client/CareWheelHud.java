@@ -189,23 +189,35 @@ final class CareWheelHud {
             px *= max / length;
             py *= max / length;
         }
-        hit = WheelGeometry.hit(px, py, sizes, open, !awaiting() && mode.categories);
+        boolean twoRings = !awaiting() && mode.categories;
+        hit = WheelGeometry.hit(px, py, sizes, open, twoRings);
+        double r = Math.hypot(px, py);
+        if (twoRings && hit.kind() == WheelGeometry.Kind.NONE && sizes.length > 0 && r > WheelGeometry.INNER_TO) {
+            // A quick flick can carry the pointer past the inner ring within one frame: off the open fan, its direction picks the category.
+            double k = (WheelGeometry.INNER_FROM + WheelGeometry.INNER_TO) / 2 / r;
+            open = WheelGeometry.hit(px * k, py * k, sizes, -1, true).group();
+            hit = WheelGeometry.hit(px, py, sizes, open, true);
+        }
         if (hit.kind() == WheelGeometry.Kind.GROUP) open = hit.group();
     }
 
-    /** Once per client tick: follows the pointer and carries out the release. */
-    static void tick() {
+    /**
+     * Once per client tick: follows the pointer and carries out the release.
+     * @param clicked the key went down since the last tick (a tap shorter than a tick still counts as the press a follow-up wheel waits for)
+     */
+    static void tick(boolean clicked) {
         var hud = current;
         if (hud == null) return;
         var mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.screen != null) {
+        // Losing focus lets go of every key (GLFW sends the releases): that is not a choice.
+        if (mc.player == null || mc.level == null || mc.screen != null || !mc.isWindowActive()) {
             close();
             return;
         }
         hud.age++;
         hud.movePointer();
         boolean down = CareWheelClient.KEY.isDown();
-        if (down) hud.pressed = true;
+        if (down || clicked) hud.pressed = true;
         if (hud.pressed && !down) {
             // Released before the server answered: nothing was chosen.
             if (hud.awaiting()) close();
@@ -245,7 +257,8 @@ final class CareWheelHud {
         var font = Minecraft.getInstance().font;
         double s = scale();
         int w = g.guiWidth(), h = g.guiHeight();
-        Component caption = Component.translatable("wheel.mcyukkuri.hint." + (awaiting() ? "wait" : "hold")), sub = null;
+        // A follow-up wheel (after the roll call or back to the yard) waits for the key to be pressed again: say so.
+        Component caption = Component.translatable("wheel.mcyukkuri.hint." + (awaiting() ? "wait" : pressed ? "hold" : "again")), sub = null;
         ItemStack centreIcon = null;
         g.pose().pushPose();
         g.pose().translate(w / 2.0, h / 2.0, 0);
@@ -342,7 +355,7 @@ final class CareWheelHud {
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
         g.pose().scale(scale, scale, 1);
-        if (!live) RenderSystem.setShaderColor(1, 1, 1, .4f);
+        if (!live) RenderSystem.setShaderColor(.45f, .45f, .45f, 1); // item render types are mostly opaque: darken rather than fade
         g.renderItem(stack, -8, -8);
         RenderSystem.setShaderColor(1, 1, 1, 1);
         g.pose().popPose();

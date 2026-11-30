@@ -109,6 +109,7 @@
   "wheel.mcyukkuri.label.adopt": "收养",
   "wheel.mcyukkuri.hint.hold": "移动鼠标指向动作，松开按键执行；停在中间或空处松开则取消。",
   "wheel.mcyukkuri.hint.wait": "正在问它……",
+  "wheel.mcyukkuri.hint.again": "再按住互动键，指向动作后松开执行。",
   "wheel.mcyukkuri.group.profile": "档案",
   "wheel.mcyukkuri.label.profile": "查看档案",
   "wheel.mcyukkuri.label.rollcall": "点名",

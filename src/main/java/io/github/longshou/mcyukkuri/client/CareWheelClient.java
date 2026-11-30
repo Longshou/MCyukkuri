@@ -33,6 +33,8 @@ final class CareWheelClient {
     private static final double REACH = WheelService.VOICE;
     /** Sensitivity at which vanilla's turn formula (0.6 s + 0.2, cubed) gives no turn at all. */
     private static final double FROZEN = -0.2 / 0.6;
+    /** The key is still held after its wheel closed without a choice; it must come up before it opens another. */
+    private static boolean spent;
 
     private CareWheelClient() {}
 
@@ -47,7 +49,9 @@ final class CareWheelClient {
             event.setCinematicCameraEnabled(false);
         });
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, event -> {
-            if (CareWheelHud.active()) event.setCanceled(true);
+            if (!CareWheelHud.active()) return;
+            event.setCanceled(true);
+            event.setSwingHand(false); // a cancelled click still swings the arm unless told not to
         });
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, event -> {
             if (CareWheelHud.active()) event.setCanceled(true);
@@ -57,8 +61,17 @@ final class CareWheelClient {
     private static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (CareWheelHud.active()) {
-            CareWheelHud.tick();
-            while (KEY.consumeClick()) { } // a press while the wheel is up (a follow-up wheel waiting for it) is not a new wheel
+            // A press while the wheel is up is not a new wheel; it counts as the press a follow-up wheel waits for, even a tap shorter than a tick.
+            boolean clicked = false;
+            while (KEY.consumeClick()) clicked = true;
+            CareWheelHud.tick(clicked);
+            // A wheel that gave up while the key is still held (the server only answered with a message) opens no new one until it is let go.
+            if (!CareWheelHud.active() && KEY.isDown()) spent = true;
+            return;
+        }
+        if (spent) {
+            spent = KEY.isDown();
+            while (KEY.consumeClick()) { }
             return;
         }
         while (KEY.consumeClick()) {
