@@ -194,6 +194,7 @@
     "model_caps": {
       "patchouli": {
         "max_root_splay": 12,
+        "floor_drape_axis": "x",
         "floor_drape_bones": ["lock_1", "lock_2", "lock_3", "lock_4"],
         "floor_drape_weights": [0.16, 0.28, 0.30, 0.26],
         "max_floor_drape": 86

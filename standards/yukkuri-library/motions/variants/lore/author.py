@@ -1605,8 +1605,8 @@ def flourish_tracks(model, action, samples, cfg, c):
     if display:
         # Mood displays (flourishes.mood_display): the braid, Reimu's sideburns and Chen's tails show the feeling themselves.
         names = {b['name']: i for i, b in enumerate(model['bones'])}
-        def wag(spec, t):
-            return sum(deg*math.sin(2*math.pi*hz*(t-a))*bump((t-a)/(b-a)) for a, b, deg, hz in spec.get('wags', []) if a <= t <= b)
+        def wag(spec, t, key='wags'):
+            return sum(deg*math.sin(2*math.pi*hz*(t-a))*bump((t-a)/(b-a)) for a, b, deg, hz in spec.get(key, []) if a <= t <= b)
         def held(spec, key, t): return keyed(t, spec[key]) if key in spec else 0.
         def track(bone, value):
             tracks.append({'bone': bone, 'channel': 'rotation', 'keys': [[round(t, 8), *[round(v, 5) for v in value(t)]] for t in samples]})
@@ -1625,9 +1625,9 @@ def flourish_tracks(model, action, samples, cfg, c):
                     spec = display[group]
                     if action in cfg['flourishes']['lock_arc']['clips'] and hair_chain_bones(model, bone):
                         # The keys are the chord the lock's tip takes (degrees away from the head and forward); the lock bends into an arc, tip first.
-                        tracks += lock_arc(model, bone, group, samples, c, cfg, lambda t, spec=spec: [held(spec, 'out_keys', t)+wag(spec, t), held(spec, 'forward_keys', t)])
+                        tracks += lock_arc(model, bone, group, samples, c, cfg, lambda t, spec=spec: [held(spec, 'out_keys', t)+wag(spec, t), held(spec, 'forward_keys', t)+wag(spec, t, 'forward_wags')])
                         continue
-                    track(hand, lambda t, side=side, spec=spec: [held(spec, 'forward_keys', t), 0, side*(held(spec, 'out_keys', t)+wag(spec, t))])
+                    track(hand, lambda t, side=side, spec=spec: [held(spec, 'forward_keys', t)+wag(spec, t, 'forward_wags'), 0, side*(held(spec, 'out_keys', t)+wag(spec, t))])
         if 'tail' in display:
             spec = display['tail']
             for bone, side in (('chen_tail_right', 1), ('chen_tail_left', -1)):

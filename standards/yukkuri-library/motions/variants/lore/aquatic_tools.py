@@ -1026,7 +1026,17 @@ def braid_tracks(model, action, samples, c):
     names = {b['name']: i for i, b in enumerate(model['bones'])}; out = []
     for bone, side in (('hand_right', 1), ('hand_left', -1)):
         if bone not in names or (side > 0 and 'braid_path' in c and braid_chain.chain(names)): continue
-        rows = [braid_rotation(action, t, c, side) for t in samples]
+        if model['id'] == 'patchouli' and action in ('be_cradled', 'mouth_bite_hold'):
+            d = c['duration']
+            if action == 'be_cradled':
+                rows = [[4+2*math.sin(2*math.pi*t/d), 0, side*(4+1*math.sin(2*math.pi*t/d))] for t in samples]
+            else:
+                def mbh(t):
+                    u = (t % (d/2))/(d/2); tug = smooth(u/.3) if u < .3 else 1-smooth((u-.3)/.7)
+                    return [5*tug, 0, side*(3+3*tug)]
+                rows = [mbh(t) for t in samples]
+        else:
+            rows = [braid_rotation(action, t, c, side) for t in samples]
         if rows[0] is None: continue
         out.append({'bone': names[bone], 'channel': 'rotation', 'keys': [[round(t, 8), *[round(v, 5) for v in row]] for t, row in zip(samples, rows)]})
     return out

@@ -4,15 +4,15 @@
   "runtime_morph_geometry_modified": false,
   "geometry_note": "Base selected models and their fingerprints are unchanged; the whole-body puff is a root transform clip, the derived cheek_puff face adds only a mouth patch to the motion resource.",
   "recipe": "standards/yukkuri-library/motions/variants/contact-safe/recipe.json",
-  "recipe_sha256": "76f5ee770bcd6bd10b7b58c52f279a14e65b4b40e895b326e22026a328ba4341",
+  "recipe_sha256": "cfcd76037a739bd617c8970607861b6d7bbcb762a37fc9f06f9b6cfdfb5c9c0b",
   "author": "standards/yukkuri-library/motions/variants/contact-safe/author.py",
-  "author_sha256": "861d04994d2be537b1758f3d13482ab4e339b1fd23c197beaa69e8ea8975666a",
+  "author_sha256": "af09dee2703eba68ded2f798f50eb3422b71c2bd12f80c32fee6fdb4dae6feeb",
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
-  "lore_recipe_sha256": "87b562ef9f041057d0ba0fefd00d4b1a58ae528110d398a4cbe96bcf72dcd7d1",
+  "lore_recipe_sha256": "e99d3ece2f0fc500d82dc6e1147b685474997e1687cb00db8d9646f9b796aab8",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
-  "lore_author_sha256": "fef5a3ae88ee76f525531654aaeaa46020d92ef050f0ffcdf46d323524284a7b",
+  "lore_author_sha256": "8b01fc55785ece2db2cf3170286ab2918f52e4db139679dad1d40617f510923f",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "a007b28152fef6b2272c501f19cd7ff0650180bb8279f772c12ee01e35213e4a",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
@@ -20,7 +20,7 @@
   "aquatic_hull_bounds": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json",
   "aquatic_hull_bounds_sha256": "2e918b32fafdf195e4d621680552413e20221a6a5578fe935353f6fd0dce77db",
   "lore_aquatic_tools": "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py",
-  "lore_aquatic_tools_sha256": "aa5ddd338918758ddd51c81cb1766d6c04a56bb49b7077f659b3a0f8eed5ec70",
+  "lore_aquatic_tools_sha256": "b71508fdde967621ee1cff16289647a24e41ca12cf9366526042d85be85348be",
   "braid_rescue_recipe": "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json",
   "braid_rescue_recipe_sha256": "14f98a0ad4e248348106310d5250180b67960514753f978cf407f1de1752bcea",
   "braid_rescue_author": "standards/yukkuri-library/interactions/braid-water-rescue/author.py",
@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "3fc7d7962db53b9a9f4ec603d2d2cd3a3bb9e56ed612d30484b0c6e8a7f48086",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "303147c079def31b17aaca053270d3cedb36c765fb34c7430f61168f46e58b47",
+  "runtime_sha256": "42dcfffb1543d04f4b7f00a57cfc8c69538dce4e2112411a85e4062438a4e20a",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -422,5 +422,5 @@
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
   "birth_pose_sha256": "f3b1744abaa050ff050961bd50231aec92167e3b1427970b5dccaf427c55c9a6",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "e00bd7344261f4d51212f345cb5fd05c84343d7fe5e1e3909700bc1075f98d84"
+  "side_profile_sha256": "82dea8a6807aa7971165641e4c235906da808f619d1a08e3ce46e77fb6de7c3b"
 }

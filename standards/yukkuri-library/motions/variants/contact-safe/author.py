@@ -416,6 +416,7 @@ def _hair_follow(model, cfg, corrected=None):
         tri = np.arange(skin['start'], skin['start']+skin['count']).reshape(-1, 3)
         cap = hf.get('model_caps', {}).get(model['id'], {})
         max_root = float(cap.get('max_root_splay', hf['max_splay_degrees']))
+        drape_axis = cap.get('floor_drape_axis', 'z')
         drape_suffixes = cap.get('floor_drape_bones', [])
         drape_weights = cap.get('floor_drape_weights', [])
         max_drape = float(cap.get('max_floor_drape', 0.0))
@@ -481,7 +482,7 @@ def _hair_follow(model, cfg, corrected=None):
             sinfo['span'] = (sinfo['points'][:, 1].min(), sinfo['points'][:, 1].max())
             sinfo['rest_mask'] = mask0
         prep = {
-            'V': V, 'W': W, 'sides': sides, 'max_root': max_root, 'drape_weights': drape_weights, 'max_drape': max_drape,
+            'V': V, 'W': W, 'sides': sides, 'max_root': max_root, 'drape_axis': drape_axis, 'drape_weights': drape_weights, 'max_drape': max_drape,
             'tri_local': tri_local, 'hv_skin': hv_skin, 'wa_skin': wa_skin, 'wb_skin': wb_skin, 'wq_skin': wq_skin,
             'rest_ctr': rest_ctr, 'rest_n': rest_n,
             'root': names.get('root', -1), 'root_pivot': np.array(model['bones'][names['root']]['pivot'], float) if 'root' in names else np.zeros(3),
@@ -492,7 +493,7 @@ def _hair_follow(model, cfg, corrected=None):
         return {}
 
     V, W, sides = prep['V'], prep['W'], prep['sides']
-    max_root, drape_weights, max_drape = prep['max_root'], prep['drape_weights'], prep['max_drape']
+    max_root, drape_axis, drape_weights, max_drape = prep['max_root'], prep['drape_axis'], prep['drape_weights'], prep['max_drape']
     tri_local, hv_skin = prep['tri_local'], prep['hv_skin']
     wa_skin, wb_skin, wq_skin = prep['wa_skin'], prep['wb_skin'], prep['wq_skin']
     rest_ctr, rest_n, root_idx, root_pivot, slices = prep['rest_ctr'], prep['rest_n'], prep['root'], prep['root_pivot'], prep['slices']
@@ -528,11 +529,14 @@ def _hair_follow(model, cfg, corrected=None):
         R = euler([0, y, z_signed]); local = (sinfo['points']-sinfo['pivot'])@R.T+sinfo['pivot']
         return local @ parent_m[:3, :3].T + parent_m[:3, 3]
 
-    def chain_posed_min_y(parent_m, sinfo, y, z_signed, drape_signed):
+    def chain_posed_min_y(parent_m, sinfo, y, z_signed, drape_ang):
         """Evaluate world min-Y of the lowest lock vertices with root [0, y, z_signed] and lower drape joints."""
         overrides = {sinfo['hand']: [0., y, z_signed]}
         for bid, w in zip(sinfo['drape_ids'], drape_weights):
-            overrides[bid] = [0., 0., drape_signed * w]
+            if drape_axis == 'x':
+                overrides[bid] = [drape_ang * w, 0., 0.]
+            else:
+                overrides[bid] = [0., 0., sinfo['side'] * drape_ang * w]
         c_mats = {}
         for idx_in, bi in enumerate(sinfo['chain']):
             b = model['bones'][bi]
@@ -542,7 +546,7 @@ def _hair_follow(model, cfg, corrected=None):
             m[:3, 3] = pv - m[:3, :3]@pv
             pm = parent_m if idx_in == 0 else c_mats[b['parent']]
             c_mats[bi] = pm @ m
-        u = sinfo['low_verts']
+        u = sinfo['verts'] if drape_axis == 'x' else sinfo['low_verts']
         pts = V[u]
         out_y = np.empty(len(u), float)
         for k, vi in enumerate(u):
@@ -605,7 +609,7 @@ def _hair_follow(model, cfg, corrected=None):
                         lo_d, hi_d = 1, int(math.ceil(max_drape / 2.0))
                         while lo_d < hi_d:
                             mid = (lo_d + hi_d) // 2
-                            if chain_posed_min_y(M, sinfo, 0.0, side*z, side*(mid*2.0)) >= sinfo['floor_target']: hi_d = mid
+                            if chain_posed_min_y(M, sinfo, 0.0, side*z, mid*2.0) >= sinfo['floor_target']: hi_d = mid
                             else: lo_d = mid + 1
                         d_ang = min(max_drape, hi_d * 2.0)
                     ys.append(0.0); zs.append(z); drapes.append(d_ang)
@@ -637,7 +641,7 @@ def _hair_follow(model, cfg, corrected=None):
                         lo_d, hi_d = 1, int(math.ceil(max_drape / 2.0))
                         while lo_d < hi_d:
                             mid = (lo_d + hi_d) // 2
-                            if chain_posed_min_y(pm, sinfo, y, side*z, side*(mid*2.0)) >= sinfo['floor_target']: hi_d = mid
+                            if chain_posed_min_y(pm, sinfo, y, side*z, mid*2.0) >= sinfo['floor_target']: hi_d = mid
                             else: lo_d = mid + 1
                         d_ang = min(max_drape, hi_d * 2.0)
                     ys.append(y); zs.append(z); drapes.append(d_ang)
@@ -657,7 +661,10 @@ def _hair_follow(model, cfg, corrected=None):
             if max(drapes) >= 1.0:
                 drapes = held(drapes)
                 for bid, w in zip(sinfo['drape_ids'], drape_weights):
-                    dkeys = [[round(t, 8), 0, 0, round(side*d*w, 5)] for t, d in zip(times, drapes)]
+                    if drape_axis == 'x':
+                        dkeys = [[round(t, 8), round(d*w, 5), 0, 0] for t, d in zip(times, drapes)]
+                    else:
+                        dkeys = [[round(t, 8), 0, 0, round(side*d*w, 5)] for t, d in zip(times, drapes)]
                     if clip['loop']: dkeys[-1][1:] = dkeys[0][1:]
                     replaced_bones.add(bid)
                     new_tracks.append({'bone': bid, 'channel': 'rotation', 'keys': dkeys})
