@@ -16,20 +16,9 @@ tools. Registration in the standard set (index.json, provenance) is done once by
     python standards/yukkuri-library/tools/author_feeling_faces.py [--check]
 """
 from pathlib import Path
-import argparse, hashlib, json
+import argparse, copy, hashlib, json
 from PIL import Image
-from author_sukkiri_faces import LIB, PALETTE as BASE_PALETTE, encode, read, std
-
-PALETTE = {
-    **BASE_PALETTE,
-    # Frost / cold-stiff palette (R5 frozen face): frost rime white, glacial ice blue, deep chilled slate outline/lips, pale cheek chill.
-    'W': (242, 250, 255, 255),
-    'I': (176, 224, 248, 255),
-    'Q': (128, 178, 224, 255),
-    'P': (78, 108, 156, 255),
-    'D': (44, 54, 82, 255),
-    'R': (166, 208, 240, 175),
-}
+from author_sukkiri_faces import LIB, PALETTE, encode, read, std
 
 
 def draw(rows):
@@ -119,70 +108,13 @@ ART = {
                      '..............',
                      '..............',
                      '..............'],
-    # Frozen (冻僵) tightly squeezed > < wincing eye with frost-rimmed lashes (5 rows tall -> closed-eye in check_face_fit).
-    'eye_frozen_l': ['...............',
-                     '...............',
-                     '...............',
-                     '...............',
-                     '...............',
-                     '..AAW..........',
-                     '....AAAA.......',
-                     '.......AAAAW...',
-                     '...AAAAAAAAI...',
-                     '..AAA..........',
-                     '...............',
-                     '...............'],
-    # Frozen (冻僵) steeply furrowed worried/suffering brow dusted with frost rime, set low enough to clear bangs.
-    'brow_frozen_l': ['.............WI..',
-                      '............AAA..',
-                      '.........WAAA....',
-                      '......IAAAA......',
-                      '...AAAAA.........',
-                      '..AAA............'],
-    # Frozen (冻僵) crystalline frost tears welling beneath the squeezed eye with a frozen teardrop caught on the cheek.
-    'tear_frozen_l': ['...............',
-                      '...............',
-                      '...............',
-                      '....WW...WW....',
-                      '...QIIWWWIIQ...',
-                      '...QIIIIIIIQ...',
-                      '....QQIIIQQ....',
-                      '.....QQ.QQ.....',
-                      '.....QI........',
-                      '.....QW........',
-                      '...............',
-                      '...............',
-                      '...............',
-                      '...............',
-                      '...............',
-                      '...............'],
-    # Frozen (冻僵) tightly clenched, chattering cold-grimace mouth with chilled blue-slate lips and downturned corners.
-    'mouth_frozen': ['..............',
-                     '..............',
-                     '..............',
-                     '....DDDDDD....',
-                     '...DWIWWWID...',
-                     '..PDIQIIQIDP..',
-                     '..PDDDDDDDDP..',
-                     '..P........P..',
-                     '..............',
-                     '..............',
-                     '..............',
-                     '..............'],
-    # Frozen (冻僵) pale frost-blue chill tint on cheeks (replaces warm pink blush).
-    'blush_frozen': ['..........',
-                     '..RRRRRR..',
-                     '.RRRRRRRR.',
-                     '..RRRRRR..',
-                     '..........',
-                     '..........'],
 }
 # Approved parts reused by hash prefix.
 STD = dict(smug_eye_l='4e7eae754f', smug_eye_r='8ea6755ac7', smug_brow_l='4a98859cf9', smug_brow_r='87649084e1',
            worry_brow_l='38cbe6444a', worry_brow_r='72256f4d77', flush='cef8e0a1eb', bridge='78921e8cff',
            waver='ef9406d62e', blank='fd1165af5d',
            squeeze_eye_l='3b9c6d8991', squeeze_eye_r='566eded4a7', skew_mouth='5617664e42',
-           plain_tear='d114c9609a', normal_blush='83cd598f7e', soft_brow='fbfe0d80b0')
+           plain_tear='d114c9609a', normal_blush='83cd598f7e', no_blush='0fa6d9dedc', soft_brow='fbfe0d80b0')
 SMUG_BROWS = {'face_brow_left': 'smug_brow_l', 'face_brow_right': 'smug_brow_r'}
 # id: (base preset, label, group, slots, note)
 FACES = {
@@ -234,13 +166,13 @@ FACES = {
                 'face_brow_left': 'brow_fierce_l', 'face_brow_right': 'brow_fierce_r',
                 'face_mouth': 'mouth_fierce', 'face_effect_mouth': 'blank'},
                'fierce/menacing glare: steep heavy V-brows, sharply slanted narrowed glaring eyes, clenched gritted snarl'),
-    'frozen': ('neutral', '冻僵', '睡眠 / 生理',
-               {'face_eye_left': 'eye_frozen_l', 'face_eye_right': 'eye_frozen_r',
-                'face_brow_left': 'brow_frozen_l', 'face_brow_right': 'brow_frozen_r',
-                'face_blush_left': 'blush_frozen', 'face_blush_right': 'blush_frozen',
-                'face_tear_left': 'tear_frozen_l', 'face_tear_right': 'tear_frozen_r',
-                'face_mouth': 'mouth_frozen', 'face_effect_mouth': 'blank'},
-               'frozen stiff face (R5): tightly squeezed > < wincing eyes with frost-rimmed lashes and frozen crystalline tears, steeply furrowed frost-dusted brows, clenched chattering blue-lipped grimace, pale frost-blue cheeks'),
+    'frozen': ('cold', '冻僵', '睡眠 / 生理',
+               {'face_eye_left': 'squeeze_eye_l', 'face_eye_right': 'squeeze_eye_r',
+                'face_blush_left': 'no_blush', 'face_blush_right': 'no_blush'},
+               'existing-part composition (donors: cold, squeezed_frown, pressed_hidden): squeezed > < eyes, worried lowered brows, static glistening lower-eyelid tear sheen, cute wavy shivering mouth (no teeth), pale blushless cheeks'),
+}
+EXISTING_COMPOSITION = {
+    'frozen': ('cold', 'squeezed_frown', 'pressed_hidden'),
 }
 
 
@@ -260,14 +192,26 @@ def outputs():
             parts[vname] = path
     index = read(LIB/'expressions/index.json')
     for ident, (base, label, group, slots, note) in FACES.items():
-        chosen = dict(read(LIB/index['presets'][base])['parts'])
+        base_preset = read(LIB/index['presets'][base])
+        chosen = dict(base_preset['parts'])
         for slot, value in slots.items():
             chosen[slot] = parts.get(value) or std(STD[value])
-        preset = dict(id=ident, label=label, group=group,
-                      recipe=dict(source='tools/author_feeling_faces.py', base=base, note=note),
-                      parts=chosen, sources=[], status='accepted', art='Project design; drawn on the standard part grid',
-                      aliases=[], origin='project design', review_pair=None,
-                      review_decision=dict(status='accepted', date='2026-11-16'))
+        donors = EXISTING_COMPOSITION.get(ident)
+        if donors:
+            recipe = dict(source='tools/author_feeling_faces.py', base=base, composition='existing-part-composition',
+                          donors=list(donors), note=note)
+            art_note = f'Project design; existing-part composition (donors: {", ".join(donors)})'
+            decision = dict(status='accepted',
+                            note='pipeline slot accepted; r3 existing-part composition pending user look-page review (wp-cold-stiff-r3)')
+        else:
+            recipe = dict(source='tools/author_feeling_faces.py', base=base, note=note)
+            art_note = 'Project design; drawn on the standard part grid'
+            decision = dict(status='accepted', date='2026-11-16')
+        preset = dict(id=ident, label=label, group=group, recipe=recipe, parts=chosen, sources=[],
+                      status='accepted', art=art_note, aliases=[], origin='project design', review_pair=None,
+                      review_decision=decision)
+        if base_preset.get('geometry_offsets'):
+            preset['geometry_offsets'] = copy.deepcopy(base_preset['geometry_offsets'])
         files[LIB/'expressions/presets'/(ident+'.json')] = (json.dumps(preset, ensure_ascii=False, indent=2)+'\n').encode()
     files[registry_path] = json.dumps(registry, indent=2).encode()
     return files

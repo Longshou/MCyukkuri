@@ -4,29 +4,65 @@
   "group": "睡眠 / 生理",
   "recipe": {
     "source": "tools/author_feeling_faces.py",
-    "base": "neutral",
-    "note": "frozen stiff face (R5): tightly squeezed > < wincing eyes with frost-rimmed lashes and frozen crystalline tears, steeply furrowed frost-dusted brows, clenched chattering blue-lipped grimace, pale frost-blue cheeks"
+    "base": "cold",
+    "composition": "existing-part-composition",
+    "donors": [
+      "cold",
+      "squeezed_frown",
+      "pressed_hidden"
+    ],
+    "note": "existing-part composition (donors: cold, squeezed_frown, pressed_hidden): squeezed > < eyes, worried lowered brows, static glistening lower-eyelid tear sheen, cute wavy shivering mouth (no teeth), pale blushless cheeks"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/d739d33de1e7bf344ec9.png",
-    "face_eye_right": "expressions/parts/0869b8418c35da23e631.png",
-    "face_brow_left": "expressions/parts/0797ba171daf432dd875.png",
-    "face_brow_right": "expressions/parts/93bd2fe116172d554071.png",
-    "face_mouth": "expressions/parts/511ac2dfd8e34061ae00.png",
-    "face_blush_left": "expressions/parts/124482957d3881dfe03f.png",
-    "face_blush_right": "expressions/parts/124482957d3881dfe03f.png",
-    "face_tear_left": "expressions/parts/5300b778573689f8c50d.png",
-    "face_tear_right": "expressions/parts/f868a52afd7e1dec7e17.png",
+    "face_eye_left": "expressions/parts/3b9c6d89915676f44eaa.png",
+    "face_brow_left": "expressions/parts/6c43e5c9d5978be4060c.png",
+    "face_blush_left": "expressions/parts/0fa6d9dedc86a49f382f.png",
+    "face_tear_left": "expressions/parts/70d38ef30d920ef604f2.png",
+    "face_eye_right": "expressions/parts/566eded4a7f31e2afb97.png",
+    "face_brow_right": "expressions/parts/37e940968392d59867a9.png",
+    "face_blush_right": "expressions/parts/0fa6d9dedc86a49f382f.png",
+    "face_tear_right": "expressions/parts/dc96140aab738d6ad443.png",
+    "face_mouth": "expressions/parts/ef9406d62e2711bc47b6.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [],
   "status": "accepted",
-  "art": "Project design; drawn on the standard part grid",
+  "art": "Project design; existing-part composition (donors: cold, squeezed_frown, pressed_hidden)",
   "aliases": [],
   "origin": "project design",
   "review_pair": null,
   "review_decision": {
     "status": "accepted",
-    "date": "2026-11-16"
+    "note": "pipeline slot accepted; r3 existing-part composition pending user look-page review (wp-cold-stiff-r3)"
+  },
+  "geometry_offsets": {
+    "face_brow_left": {
+      "position": [
+        0,
+        -0.35,
+        0
+      ]
+    },
+    "face_brow_right": {
+      "position": [
+        0,
+        -0.35,
+        0
+      ]
+    },
+    "face_tear_left": {
+      "position": [
+        0,
+        -0.145,
+        0
+      ]
+    },
+    "face_tear_right": {
+      "position": [
+        0,
+        -0.145,
+        0
+      ]
+    }
   }
 }

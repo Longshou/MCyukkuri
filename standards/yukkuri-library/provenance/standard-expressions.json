@@ -891,7 +891,8 @@
     "expressions/presets/ashamed.json": "5c5172cdf479696679488b9635ef0dbcc5915aeb1c859eaf99858a5b0f4cce8d",
     "expressions/parts/37c1543499c07ab08f91.png": "f7ffbf677443a8c8e0339a176bacf460e3eb168a1cf3bf55a59dc9113d5dd2e1",
     "expressions/presets/sparkle.json": "e94da340d1c33b289c5ed508e0b2119fe2dd0beddbacbf81e6a8d6d6f2c2b258",
-    "expressions/parts/index.json": "25d6794d66d201772a5b0869bd91c28089c70126c1d0f0ca66b6bc859ce0f892"
+    "expressions/parts/index.json": "5eaca6d2ab9469e4653b02773989e9d394f13586386a2d6f0418047b9ca4dc22",
+    "expressions/presets/frozen.json": "cddb45c415709c9410b5da4fe7fb53d31e25c170a9ad177a4c6692a42a42346e"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",
