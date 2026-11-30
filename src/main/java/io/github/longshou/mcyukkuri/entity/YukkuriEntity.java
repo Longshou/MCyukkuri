@@ -46,6 +46,7 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.KinProtection;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import io.github.longshou.mcyukkuri.family.IndependenceLife;
@@ -404,8 +405,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      * back at, or a contest rival it is pushing over a prize. A contest still standing face to face is not yet a fight, a body
      * in a panic is running from something whatever its sanction still names, and a dangerous species is never in this rule.
      */
+    /** Bolting or in a threat response (retreating, hiding): a body in flight is not fighting, scorning or sanctioning. */
+    public boolean fleeing() {
+        var stage = status().reactions().threat().stage();
+        return isPanicking() || stage == Reactions.Threat.Stage.RETREAT || stage == Reactions.Threat.Stage.HIDE;
+    }
     public UUID fightingOpponent() {
-        if (isPanicking() || profile().dangerToYukkuri()) return null;
+        if (fleeing() || profile().dangerToYukkuri()) return null;
         if (sanction().active()) return sanction().target().getUUID();
         UUID defended = groupInteraction().defense().opponent();
         if (defended != null) return defended;
@@ -645,7 +651,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if(level().isClientSide||!isAlive())return;
         interrupt(Interrupt.FRIGHT);
         setLastHurtByMob(threat);panicTicks=100;
-        if (threat instanceof YukkuriEntity y && y.profile().dangerToYukkuri()) mind.feeling().frightened(1);
+        mind.feeling().fledFrom(threat);
         life.involuntaryRelease("fright", false);
     }
     /** Actual bullying shares the same numeric choice as a peer's accepted attack. */

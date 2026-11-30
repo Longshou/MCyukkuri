@@ -521,6 +521,7 @@ public final class Reactions {
                 noticeUntil = now + 400; fright(s, 60);
             }
             if (s != null) know(s, now);
+            if (stage == Stage.RETREAT) y.mind().feeling().fledFrom(danger);
         }
         /** The bound flight with the young is over: the response to the same danger may start again at once. */
         public void resume() { cooldownUntil = 0; }
@@ -551,7 +552,7 @@ public final class Reactions {
                 case WATCH -> {
                     y.getNavigation().stop();
                     if (s == null) { end(60); return; }
-                    if (ticks >= 25) { stage = Stage.RETREAT; ticks = 0; }
+                    if (ticks >= 25) { stage = Stage.RETREAT; ticks = 0; y.mind().feeling().fledFrom(s); }
                 }
                 case RETREAT -> {
                     if (s == null) { stage = Stage.HIDE; ticks = 0; return; }

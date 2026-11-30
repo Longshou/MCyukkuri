@@ -230,7 +230,7 @@ public final class PresentationArbiter {
             return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, "smug");
         if(e.getBehaviorId().equals(Behaviors.ALICE_WATCH)||e.getBehaviorId().equals(Behaviors.ALICE_APPROACH))return e.getExpressionId();
         String reaction=state.reactionFace();
-        if(!reaction.isEmpty())return reaction;
+        if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction;
         if(e.body().dying())return physical("blank_cry");
         String leakFace=e.mind().leakFace();
         if(!leakFace.isEmpty())return physical(leakFace);
@@ -238,7 +238,7 @@ public final class PresentationArbiter {
         if(e.body().condition().needsPainExpression()&&!e.fightsOn())return physical("cry");
         if(e.life().spicyTicks()>0)return physical("teary_tongue");
         String linger=state.lingerFace();
-        if(!linger.isEmpty())return linger;
+        if(!linger.isEmpty()&&!angerOnFlight(e,linger))return linger;
         if (source.equals("water_distress")) {
             var phase = e.waterDistress().airbornePlunge() ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
             if (e.profile().aquatic()) return aquaticWaterFace(phase);
@@ -248,7 +248,7 @@ public final class PresentationArbiter {
         // The published emotion row and the last frame of a flight precede the drain, weakness and resting faces.
         if (!source.equals(EMOTION_GOAL) && !source.equals("panic")) {
             String mood = e.mind().face("neutral");
-            if (!mood.equals("neutral")) return mood;
+            if (!mood.equals("neutral") && !angerOnFlight(e, mood)) return mood;
         }
         // What the body is doing right now keeps its own face; hunger, tiredness and mild injury do not repaint it.
         String activity = e.activityFace();
@@ -276,6 +276,11 @@ public final class PresentationArbiter {
         String row = e.getExpressionId();
         return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,
                 quiet != null && row.equals("neutral") ? quiet : row);
+    }
+
+    /** A body bolting or in a threat response never wears an angry face (HD-04): a held fierce or puff beat yields to the fright. */
+    private static boolean angerOnFlight(YukkuriEntity e,String face){
+        return e.fleeing()&&FaceMood.of(face)==FaceMood.ANGRY;
     }
 
     /**

@@ -808,7 +808,7 @@
       "loop": true,
       "steps": [
         {
-          "clip": "tremble",
+          "clip": "thunder_cower",
           "intensity": 1,
           "tempo": 1,
           "faces": [
@@ -4530,43 +4530,7 @@
       "loop": true,
       "steps": [
         {
-          "clip": "tremble",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [
-            [
-              0,
-              "horrified"
-            ]
-          ],
-          "emote": "shiver"
-        },
-        {
-          "clip": "tremble",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [
-            [
-              0,
-              "horrified"
-            ]
-          ],
-          "emote": "shiver"
-        },
-        {
-          "clip": "tremble",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [
-            [
-              0,
-              "horrified"
-            ]
-          ],
-          "emote": "shiver"
-        },
-        {
-          "clip": "tremble",
+          "clip": "thunder_cower",
           "intensity": 1,
           "tempo": 1,
           "faces": [

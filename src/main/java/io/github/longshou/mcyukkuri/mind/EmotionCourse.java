@@ -220,7 +220,7 @@ public final class EmotionCourse {
         boolean peak = s == Stage.PEAK;
         return switch (kind) {
             case GRIEF -> YukkuriAction.DROOP;
-            case TERROR -> peak ? YukkuriAction.TREMBLE : YukkuriAction.NERVOUS;
+            case TERROR -> peak ? YukkuriAction.THUNDER_COWER : YukkuriAction.NERVOUS;
             case RAGE -> YukkuriAction.SULK;
             case JOY -> peak ? joyDances() ? YukkuriAction.RUMP_DANCE : YukkuriAction.SWAY : null;
             case PARTING -> null;
@@ -341,6 +341,18 @@ public final class EmotionCourse {
         if (begin(Kind.TERROR, power, threat == null ? null : threat.getUUID(), entity.blockPosition())
                 && (PunishmentReaction.isHuman(threat) || threat instanceof YukkuriEntity peer && peer.profile().dangerToYukkuri()))
             entity.life().personality().experienced(Trait.BOLDNESS, -1, "terrified");
+    }
+
+    /**
+     * Turning to flight from {@code threat} (HD-04): whatever the body was, a fighting anger gives way to fright and the face follows
+     * it. A fright already running is left as it is (its onset may be this same blow); a flight from a predator is the full fright, any other threat a firm one.
+     */
+    public void fledFrom(LivingEntity threat) {
+        if (kind == Kind.TERROR && stage() != Stage.FADING) return;
+        if (entity.newbornStage()) return;
+        boolean predator = threat instanceof YukkuriEntity peer && peer.profile().dangerToYukkuri();
+        // TERROR outranks RAGE in begin(), so a running anger ends here and the face follows the fright.
+        begin(Kind.TERROR, predator ? 1 : .6f, threat == null ? null : threat.getUUID(), entity.blockPosition());
     }
 
     /** Start a course of {@code next} at strength 0-1. A weaker kind does not replace a stronger one before it fades. */

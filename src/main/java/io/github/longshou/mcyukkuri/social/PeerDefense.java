@@ -53,8 +53,16 @@ public final class PeerDefense extends Goal {
     String receive(YukkuriEntity source) {
         long now = entity.level().getGameTime();
         if (source == null || source == entity || !source.isAlive() || source.level() != entity.level()
-                || now < nextPuffResponse || !entity.isAlive() || entity.inert() || entity.life().isSleeping()
+                || !entity.isAlive() || entity.inert() || entity.life().isSleeping()
                 || entity.operations().active() || entity.isCommandPlaying() || entity.isPassenger()) return "none";
+        if (now < nextPuffResponse) {
+            // Inside the answer cooldown the puff is still seen: a glance, unless the body is already showing its answer.
+            if (!active()) {
+                entity.getLookControl().setLookAt(source, 30, 30);
+                answerFace("puff_glance", null, "surprise", "");
+            }
+            return "none";
+        }
         nextPuffResponse = now + 100;
         var p = entity.life().personality();
         var bond = p.relation(source.getUUID());
@@ -79,15 +87,19 @@ public final class PeerDefense extends Goal {
             case BUSY, CALM -> {
                 // A glance at the puffer: the plan goes on, but the puff was seen.
                 entity.getLookControl().setLookAt(source, 30, 30);
-                entity.forceReaction(answer == PuffAnswer.Answer.CALM ? "neutral" : "surprise", "", FaceTier.Tier.SHORT);
+                answerFace("puff_" + result, null, answer == PuffAnswer.Answer.CALM ? "pursed" : "surprise", "");
                 return result;
             }
             case CRY, FLINCH -> {
                 entity.getLookControl().setLookAt(source, 30, 30);
-                entity.forceReaction(YukkuriAction.STARTLE, answer == PuffAnswer.Answer.CRY ? "cry" : "surprise", "afraid", FaceTier.Tier.SHORT);
+                answerFace("puff_" + result, YukkuriAction.STARTLE, answer == PuffAnswer.Answer.CRY ? "cry" : "surprise", "afraid");
                 return result;
             }
-            case FLEE -> { stop(); entity.cannibalism().stop(); entity.life().interrupt(); entity.fleeFrom(source); return result; }
+            case FLEE -> {
+                // The fright shows at once, over any face it was holding (a smug hold must not ride the flight).
+                answerFace("puff_flee", YukkuriAction.STARTLE, "surprise", "afraid");
+                stop(); entity.cannibalism().stop(); entity.life().interrupt(); entity.fleeFrom(source); return result;
+            }
             case ATTACK, PUFF_BACK -> { }
         }
         // Preserve the same combat and interruption machinery used after a real peer attack.
@@ -99,7 +111,18 @@ public final class PeerDefense extends Goal {
         strikeWait = 12;
         entity.groupInteraction().stop(); entity.sanction().stop(); entity.cannibalism().stop();
         entity.social().stop(); entity.dailyLife().stop(); entity.playLife().stop(); entity.life().interrupt();
+        // The answer shows now, forced over a smug or hold face it was wearing; a puff-back also plays its puff in start().
+        entity.getLookControl().setLookAt(source, 30, 30);
+        if (puffBack) answerFace("puff_" + result, YukkuriAction.PUFF, "cheek_puff", "puff");
+        else answerFace("puff_" + result, null, fierceAttacker() ? "fierce" : "angry", "");
         return result;
+    }
+
+    /** The visible answer to a puff: forced over any face the body was holding, and logged as a beat so the shown face can be checked. */
+    private void answerFace(String beat, YukkuriAction action, String face, String line) {
+        if (action == null) entity.forceReaction(face, line, FaceTier.Tier.SHORT);
+        else entity.forceReaction(action, face, line, FaceTier.Tier.SHORT);
+        entity.beat(beat, face, line);
     }
 
     private int importance() {
@@ -135,7 +158,8 @@ public final class PeerDefense extends Goal {
             // It chose to hit back: the fright this blow raised becomes anger about this attacker instead (HD-04).
             entity.mind().feeling().fightBack(aggressor.getUUID());
             String face = fierceAttacker() ? "fierce" : "angry";
-            if (entity.showReaction(face, "", FaceTier.Tier.MEDIUM)) entity.beat("defense_counter", face, "");
+            entity.forceReaction(face, "", FaceTier.Tier.MEDIUM);
+            entity.beat("defense_counter", face, "");
         } else stop();
         GameplayLog.limited(entity, "social", "defense_" + decision, 40,
                 "self defense decision={} attacker={} health={}/{} energy={} boldness={} fear={} ownPower={} attackerPower={} score={}", () -> new Object[]{
@@ -196,7 +220,6 @@ public final class PeerDefense extends Goal {
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void start() {
         if (puffBack && attacker != null) {
-            entity.showReaction(YukkuriAction.PUFF, "cheek_puff", "puff", YukkuriAction.PUFF.durationTicks(), FaceTier.Tier.SHORT);
             Provocation.puffAt(entity, attacker);
         }
     }
@@ -223,7 +246,7 @@ public final class PeerDefense extends Goal {
         GameplayLog.event(entity, "social", "self defense strike attacker={} accepted={} health={} -> {} energy={}",
                 target.getUUID(), accepted, before, target.getHealth(), entity.life().energy());
         if (accepted) {
-            entity.showReaction(fierceAttacker() ? "fierce" : "angry", "", FaceTier.Tier.SHORT);
+            entity.forceReaction(fierceAttacker() ? "fierce" : "angry", "", FaceTier.Tier.SHORT);
             target.knockback(.25, entity.getX() - target.getX(), entity.getZ() - target.getZ());
             target.hurtMarked = true;
         }

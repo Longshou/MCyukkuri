@@ -206,7 +206,7 @@ public final class Sanction extends Goal {
     }
     private boolean valid() {
         return target != null && target.isAlive() && !target.isRemoved() && target.level() == entity.level() && entity.isAlive()
-                && !entity.isPanicking() && !entity.body().dying() && entity.body().healthRatio() >= .3f
+                && !entity.fleeing() && !entity.body().dying() && entity.body().healthRatio() >= .3f
                 && entity.distanceToSqr(target) < CHASE_RANGE * CHASE_RANGE && ticks < GIVE_UP_TICKS && eligibleTarget(target)
                 && !(hatlessReason() && Recognition.junkCovered(target))
                 && !(reason.equals("hatless") && SettlementSociety.sparesHatlessBlame(entity, target)) && enabled();

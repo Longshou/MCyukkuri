@@ -36,6 +36,26 @@ def _hatless_scorn_verify(window):
             saw_fierce = True
     if not saw_fierce:
         return 'no harsh scorn/sanction/defense beat showed the fierce face'
+    # HD-04: a body in a threat response never shows a fierce beat, and a flight that starts (RETREAT) has its fright course.
+    spans = {}
+    for m in re.finditer(r'\[threat\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*response (started|ended)( source=\S+ stage=(\w+))?', window):
+        uid_, t_, what, _, stage_ = m.groups()
+        spans.setdefault(uid_, []).append((int(t_), what, stage_))
+    for fb in re.finditer(r'\[choreo\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*beat=(\S+) face=fierce ', window):
+        who, t_, name = fb[1], int(fb[2]), fb[3]
+        open_at = None
+        for at, what, _ in spans.get(who, []):
+            if at >= t_:
+                break
+            open_at = at if what == 'started' else None
+        if open_at is not None:
+            return f'fierce beat {name} at t={t_} on {who} inside its threat response started at t={open_at}'
+    for who, rows in spans.items():
+        for at, what, stage_ in rows:
+            if what == 'started' and stage_ == 'RETREAT':
+                terror = [int(m[1]) for m in re.finditer(rf'uuid={who} t=(\d+) [^\n]*course (?:begun|renewed) kind=terror\b', window)]
+                if not any(t_ <= at + 40 for t_ in terror):
+                    return f'{who} fled at t={at} (RETREAT) without a terror course (the anger course must give way to fright)'
     return None
 
 
