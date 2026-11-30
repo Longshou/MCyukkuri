@@ -12,7 +12,7 @@
     "mcyukkuri:loading_arm_rail"
   ],
   "inputs": {
-    "art/props/factory-machines/build.py": "b332a2fb58c75b65266d07dd665e3aed2dba80cf65b2166355ffee88dea2fbde"
+    "art/props/factory-machines/build.py": "42f03571d9eeaa88a2fae5705655b8a5ffa40f534f7b188c9c22024058232697"
   },
   "outputs": {
     "art/props/factory-machines/textures/auto_shaver_blade.png": "0df5e779373aeafcfcb95b4e215bf1d398164eb4922fdf1416b722c12e12cca5",
@@ -60,7 +60,7 @@
     "src/main/resources/assets/mcyukkuri/blockstates/brood_restraint.json": "8788620d4a942b57fcdf006724c0833a432a7e6e08ee5763cab93e5429cc64ac",
     "src/main/resources/assets/mcyukkuri/blockstates/dry_brush_cleaner.json": "2b129b06ff84f920a154285d8f0aaee9d37a89c7dd1be2b77fc9f3ef1b165594",
     "src/main/resources/assets/mcyukkuri/blockstates/loading_arm.json": "47ee3ca4673cd42b5bcc2db396b7078f58b29124c23fc6dca81998ceeb79a1ea",
-    "src/main/resources/assets/mcyukkuri/blockstates/loading_arm_rail.json": "032efb1df75785a0fa2fefa8f709f634e9e570c303c86bb91f91d9649632887f",
+    "src/main/resources/assets/mcyukkuri/blockstates/loading_arm_rail.json": "fe9156dd399e0164b1c11271bffcb9e01255c8a2c481badf85dce6f189d85c54",
     "src/main/resources/assets/mcyukkuri/blockstates/press_vat.json": "07ff3249ee6b87b288cd4bb05ede969c61af55eafa225d59ee3896549db86754",
     "src/main/resources/assets/mcyukkuri/blockstates/stasis_chiller.json": "a57e3df2d0916e938d28ff7fb11cf3463a5fb4092edf653df49adc7372ee8a74",
     "src/main/resources/assets/mcyukkuri/blockstates/trauma_chamber.json": "87855a213e6290d2d39418818cd84fc2352eff4b348114a88fae318d6718c42d",
@@ -72,10 +72,15 @@
     "src/main/resources/assets/mcyukkuri/models/block/brood_restraint_occupied.json": "06711eb135a5446b22bf16a2482a960e029d7d622ed3124f63bbed54179a05d8",
     "src/main/resources/assets/mcyukkuri/models/block/dry_brush_cleaner.json": "10231e0872dcad8e4fd83dae8d38bf3b042979b1a485faa7f89b725486b6e0d4",
     "src/main/resources/assets/mcyukkuri/models/block/dry_brush_cleaner_active.json": "23844e9146bf03aa95141ba1b44567c17133d9cf8d43ee71c05002bc0a28310c",
-    "src/main/resources/assets/mcyukkuri/models/block/loading_arm.json": "956cda1edb4efbe3155f0aa36675ef79a0a2d388c43ee87d00f8e779a5356e16",
-    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_rail.json": "f8d625b7492965cbe0d23014bd9f3182fd3b7fa8c12c4a1464c4141e8a33a6be",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm.json": "1b05be6b4f81d9e70fd90d70e85fe5c789238265e50e93d34c6c3882e1cb7246",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_rail.json": "aefe932c83835b923eec1023e2d77bebbd1f555aa1acbcd339b7f2b84b042d62",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_rail_corner.json": "ff9487b480f8e941dcb057a9056eefd95425245cf23f062792e2f29f4442900f",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_rail_cross.json": "f06da1e6c4553a70d055338986475ebeef3ad48062568e6ae82835326db4ea28",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_rail_end.json": "1ea59b3cf7d58b20de426acaad25e49a6dd648ca01fecfd29bb787b1420af73b",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_rail_tee.json": "dea08cbc3432c7e0099d29f556941406cd286522fa7e53431726bd87cf2e23de",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_rail_turntable.json": "d5f69371846fe32a134029980233b91cbf77e793f48ccf0d6f77e9a57de5b833",
     "src/main/resources/assets/mcyukkuri/models/block/loading_arm_trolley.json": "c698e6dad9deb0ebea7eccc4bfdc9aaec47aec9b0855822d2908bc8d0a764628",
-    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_working.json": "accc47da5cdb43bfad9d5280f298ad6303771a27a6d0eba3736b61464a767f39",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_working.json": "fa062618b4b9eb8abc47d1f9a4a61ccdc1d869ffcb025ff049f6266f4500071c",
     "src/main/resources/assets/mcyukkuri/models/block/press_vat_item.json": "12ba8aa029c6635c7f8ffcbe60af2771052b8010990384c9a1ae7d206cc46c80",
     "src/main/resources/assets/mcyukkuri/models/block/press_vat_ne_stage0.json": "4c5ec3f14749b8c06068141b607909ca76d15ef6731e68b52bcfecaa04ed8bb8",
     "src/main/resources/assets/mcyukkuri/models/block/press_vat_ne_stage1.json": "a1db27d1d77442a94c4df39bc213fc28ca045b504ebde3ee92fd7ee43754d5a6",

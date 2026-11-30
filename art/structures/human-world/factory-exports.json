@@ -1,6 +1,6 @@
 {
   "files": {
-    "art/props/factory-machines/build.py": "b332a2fb58c75b65266d07dd665e3aed2dba80cf65b2166355ffee88dea2fbde",
+    "art/props/factory-machines/build.py": "42f03571d9eeaa88a2fae5705655b8a5ffa40f534f7b188c9c22024058232697",
     "art/props/factory-items/build.py": "c1d7e5a616c0c0eaa008eef3f13fa69314c095de8572cb461063fef68bdc8ace",
     "art/structures/human-world/author_factory.py": "79aaa966bf5760bb9743750565ff5a09e9e468d2127fcde4926fe315e940469c",
     "scripts/export_factory_art.py": "68b3203b6c05d32f39810ac37fad803d4805b94fa6a25bc1552827cd103103f9",

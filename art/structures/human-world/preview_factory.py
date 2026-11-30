@@ -238,45 +238,38 @@ def render_loading_arm(jar, out):
     claw = lambda open_, pos: a.faces('mcyukkuri:block/arm_claw_' + ('open' if open_ else 'closed'), offset=pos)
     trolley = lambda pos, yrot=0: a.faces('mcyukkuri:block/loading_arm_trolley', offset=pos, yrot=yrot)
     rope_y = 3.0 / 16
-    ceiling = lambda xs, y, zs=(0,): [model_at(a, 'minecraft:polished_deepslate', {}, (x, y, z)) for x in xs for z in zs]
-    rail = lambda xs, y, axis='x', z=0: [model_at(a, 'mcyukkuri:loading_arm_rail', {'axis': axis}, (x, y, z)) for x in xs]
+    rail = lambda shape, pos: model_at(a, 'mcyukkuri:loading_arm_rail', {'shape': shape}, pos)
+    turntable = lambda pos, yrot=0: a.faces('mcyukkuri:block/loading_arm_rail_turntable', offset=pos, yrot=yrot)
 
-    # 1. Assembled: drive housing at the west end of a ceiling rail, trolley moved off-grid over the pen, rope straight
-    #    down to the lowered closed claw gripping a juvenile; fence and the waiting cart beyond.
+    # 1. L run: drive housing at the west end, straight east_west rails, a south_west corner, a north_south leg and an
+    #    end stop. The trolley is mid-corner: it pivots on the corner turntable (both at 45 deg), rope straight down to
+    #    the lowered closed claw holding a juvenile.
     a._body_tex_slots = {}
-    body_y = 1.75
-    tx = 0.35
-    lift = place_bodies(a, [{'model': 'reimu', 'scale': 0.55, 'pos': (tx + 0.5, body_y, 0.5), 'yaw_turns': 0, 'face': 'afraid'}], work)
+    body_y = 1.0
+    cx, cz = 0, 0
+    lift = place_bodies(a, [{'model': 'reimu', 'scale': 0.55, 'pos': (cx + 0.5, body_y, cz + 0.5), 'yaw_turns': 0, 'face': 'afraid'}], work)
     top = float(lift[:, 1].max())
     claw_y = top - 3.0 / 16
-    fence = {'north': 'false', 'south': 'false', 'east': 'true', 'west': 'true', 'waterlogged': 'false'}
     scene = (
-        ceiling((-2, -1, 0, 1, 2), 4)
-        + [model_at(a, 'mcyukkuri:loading_arm', {'working': 'true'}, (-2, 3, 0))]
-        + rail((-1, 0, 1, 2), 3)
-        + [model_at(a, 'minecraft:oak_fence', fence, (x, 0, 1)) for x in (-1, 0, 1, 2)]
-        + [model_at(a, 'minecraft:rail', {'shape': 'east_west', 'waterlogged': 'false'}, (x, 0, 2)) for x in (-1, 0, 1, 2)]
-        + floor(-2, -1, 2, 3)
+        [model_at(a, 'mcyukkuri:loading_arm', {'working': 'true'}, (-3, 3, 0))]
+        + [rail('east_west', (x, 3, 0)) for x in (-2, -1)]
+        + [rail('south_west', (0, 3, 0)), rail('north_south', (0, 3, 1)), rail('end_north', (0, 3, 2))]
     )
-    cart = minecart_mesh(a, (0.0, 0.06, 2.0))
-    lift_im = view(a, np.concatenate(scene + [cart, lift, trolley((tx, 3, 0)), claw(False, (tx, claw_y, 0)),
-                                              rope_mesh(a, (tx + 0.5, 3 + rope_y, 0.5), (tx + 0.5, claw_y + 1.0, 0.5))]),
-                   out, '_la_lift', 900, 640, 2.35, 0.26, 3.2, 2.1)
+    lift_im = view(a, np.concatenate(scene + [lift, turntable((cx, 3, cz), 45), trolley((cx, 3, cz), 45),
+                                              claw(False, (cx, claw_y, cz)),
+                                              rope_mesh(a, (cx + 0.5, 3 + rope_y, cz + 0.5), (cx + 0.5, claw_y + 1.0, cz + 0.5))]),
+                   out, '_la_lift', 1000, 700, 3.75, 0.32, 3.0, 2.4)
 
-    # 2. Close-up from below: idle housing + rail with the trolley parked, a z-axis rail with a turned trolley, and the
-    #    working housing (lamps lit).
+    # 2. T run seen from below: end stop, east_west line through a tee_south junction (turntable at rest along x) to the
+    #    drive housing, and a south leg ending in an end stop with the trolley on it.
     parts = (
-        ceiling((-3, -2, -1, 0), 2) + ceiling((2,), 2, zs=(-1, 0, 1))
-        + [model_at(a, 'mcyukkuri:loading_arm', {'working': 'false'}, (-3, 1, 0))]
-        + rail((-2, -1, 0), 1)
-        + [model_at(a, 'mcyukkuri:loading_arm_rail', {'axis': 'z'}, (2, 1, z)) for z in (-1, 0, 1)]
-        + [model_at(a, 'mcyukkuri:loading_arm', {'working': 'true'}, (4, 1, 0))]
-        + ceiling((4,), 2)
+        [rail('end_east', (-3, 1, 0))] + [rail('east_west', (x, 1, 0)) for x in (-2, -1, 1, 2)]
+        + [rail('tee_south', (0, 1, 0)), rail('north_south', (0, 1, 1)), rail('end_north', (0, 1, 2))]
+        + [model_at(a, 'mcyukkuri:loading_arm', {'working': 'false'}, (3, 1, 0))]
     )
-    heads_im = view(a, np.concatenate(parts + [trolley((-1.3, 1, 0)), trolley((2, 1, 0.4), 90),
-                                               rope_mesh(a, (-0.8, 1 + rope_y, 0.5), (-0.8, 0.2, 0.5)),
-                                               rope_mesh(a, (2.5, 1 + rope_y, 0.9), (2.5, 0.2, 0.9))]),
-                    out, '_la_heads', 1100, 600, 2.45, -0.20, 2.6, 1.7)
+    heads_im = view(a, np.concatenate(parts + [turntable((0, 1, 0)), trolley((0, 1, 1.3), 90),
+                                               rope_mesh(a, (0.5, 1 + rope_y, 1.8), (0.5, 0.0, 1.8))]),
+                    out, '_la_heads', 1100, 640, 2.45, -0.45, 3.0, 1.0)
 
     # 3. Claw open descending over a juvenile, claw closed alone (actual size against the body).
     a._body_tex_slots = {}
@@ -291,8 +284,8 @@ def render_loading_arm(jar, out):
                     out, '_la_claws', 900, 640, 2.30, 0.18, 1.9, 0.9)
 
     panels = [
-        ps.label(lift_im, '1. 整套吊臂：导轨、小车、放下的吊爪', '左端驱动箱运转，小车停在导轨中段，钢索垂直放下合拢的吊爪抓住幼体头顶，越过栏杆送往矿车'),
-        ps.label(heads_im, '2. 导轨、小车与驱动箱（仰视）', '左：待机驱动箱接 x 向导轨、小车停靠；中：z 向导轨与转向小车；右：运转驱动箱（警示灯亮）'),
+        ps.label(lift_im, '1. L 形导轨：小车在转角转盘上转向', '驱动箱接直段，转角处小车随转盘转到 45°，钢索垂直放下合拢的吊爪抓住幼体，另一端是止挡'),
+        ps.label(heads_im, '2. T 形导轨（仰视）', '直线两端为止挡与驱动箱，三通处转盘静置沿东西向，南支线上停着小车，末端止挡'),
         ps.label(claws_im, '3. 张开的吊爪下降罩住头顶 / 合拢的吊爪', '张开约 0.9 格罩住个体，合拢后约 0.5 格宽，爪尖收进头顶'),
     ]
     for i, im in enumerate(panels):
@@ -300,8 +293,8 @@ def render_loading_arm(jar, out):
     for tmp in ('_la_lift', '_la_heads', '_la_claws'):
         (out / f'{tmp}.png').unlink(missing_ok=True)
     lines = (
-        '整套装配：驱动箱在导轨一端，小车沿导轨走到栏杆上方，钢索垂直放下吊爪夹起幼体。',
-        '仰视导轨与小车：车轮骑在工字梁下翼缘上，卷筒、齿轮、电机都在小车上；驱动箱待机与运转对比。',
+        'L 形导轨：驱动箱在一端，小车走到转角，随转盘转向时停在 45°，吊爪放下夹起幼体，另一端止挡收尾。',
+        'T 形导轨：三通转盘静置时沿东西向，小车停在南支线上，直线一端止挡、另一端接驱动箱。',
         '张开的吊爪罩住头顶与合拢的吊爪，按实际大小与幼体并排。',
     )
     figs = '\n'.join(f'<figure><img src="loading-arm-{i + 1}.png"><figcaption>{t}</figcaption></figure>' for i, t in enumerate(lines))

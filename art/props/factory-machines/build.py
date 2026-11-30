@@ -66,6 +66,11 @@ EXPECTED_BLOCK_MODELS = (
     'loading_arm',
     'loading_arm_working',
     'loading_arm_rail',
+    'loading_arm_rail_end',
+    'loading_arm_rail_corner',
+    'loading_arm_rail_tee',
+    'loading_arm_rail_cross',
+    'loading_arm_rail_turntable',
     'loading_arm_trolley',
     'arm_claw_open',
     'arm_claw_closed',
@@ -2231,8 +2236,12 @@ def loading_arm_model(working: bool) -> dict:
     els: list[dict] = []
     iron_all = lambda uv: {f: face('iron', uv) for f in ALL_FACES}
 
-    # Bolt plate under the overhead beam (top kept off the neighbour plane y=16)
-    els.append(box([1.0, 14.6, 2.0], [15.0, 15.9, 14.0], iron_all([1.0, 1.0, 15.0, 3.0])))
+    # Ceiling bolt plate (top kept off the neighbour plane y=16)
+    els.append(box([0.6, 14.6, 0.6], [15.4, 15.9, 15.4], iron_all([1.0, 1.0, 15.0, 3.0])))
+    # Rail socket plate on every side: a rail run ending here butts its capped beam 0.15 from the plate
+    socket = iron_all([1.0, 1.0, 15.0, 15.0])
+    for x0, z0, x1, z1 in ((0.1, 3.8, 0.55, 12.2), (15.45, 3.8, 15.9, 12.2), (3.8, 0.1, 12.2, 0.55), (3.8, 15.45, 12.2, 15.9)):
+        els.append(box([x0, LOADING_ARM_RAIL_BOTTOM_Y - 0.2, z0], [x1, LOADING_ARM_RAIL_TOP_Y, z1], socket))
     # Twin hanger cheeks
     for cx0, cx1 in ((2.0, 3.4), (12.6, 14.0)):
         els.append(box([cx0, 6.0, 3.0], [cx1, 14.55, 13.0], iron_all([1.0, 1.0, 3.0, 15.0])))
@@ -2285,29 +2294,101 @@ def loading_arm_model(working: bool) -> dict:
     }
 
 
+LOADING_ARM_RAIL_SHAPES = {
+    # shape: (model, blockstate y); each base model is built for the first shape of its group, y turns clockwise.
+    'east_west': ('loading_arm_rail', 0), 'north_south': ('loading_arm_rail', 90),
+    'end_north': ('loading_arm_rail_end', 0), 'end_east': ('loading_arm_rail_end', 90),
+    'end_south': ('loading_arm_rail_end', 180), 'end_west': ('loading_arm_rail_end', 270),
+    'north_east': ('loading_arm_rail_corner', 0), 'south_east': ('loading_arm_rail_corner', 90),
+    'south_west': ('loading_arm_rail_corner', 180), 'north_west': ('loading_arm_rail_corner', 270),
+    'tee_north': ('loading_arm_rail_tee', 0), 'tee_east': ('loading_arm_rail_tee', 90),
+    'tee_south': ('loading_arm_rail_tee', 180), 'tee_west': ('loading_arm_rail_tee', 270),
+    'cross': ('loading_arm_rail_cross', 0),
+}
+# Turntable section half length (px): its corner sweeps sqrt(6.8^2 + 4^2) = 7.89 < 8.05 (neighbour beam end).
+LOADING_ARM_TURNTABLE_HALF = 6.8
+# Ceiling bearing of junction shapes; the turntable section's top flange stops 0.05 under it.
+LOADING_ARM_BEARING_Y = 15.25
+
+
+def _turn_xz(el: dict) -> dict:
+    """Swap x and z of an element (up / down textures turned 90 so the grain follows the new axis)."""
+    out = _transpose_element(el)
+    for f in ('up', 'down'):
+        if f in out['faces']:
+            out['faces'][f]['rotation'] = 90
+    return out
+
+
+def _rail_beam(a: float, b: float, top: float = LOADING_ARM_RAIL_TOP_Y, along_z: bool = False) -> list[dict]:
+    """I-beam between a and b along x (or z): top flange, web, bottom flange, both ends capped."""
+    tread, bottom = LOADING_ARM_RAIL_TREAD_Y, LOADING_ARM_RAIL_BOTTOM_Y
+    web_hi = LOADING_ARM_RAIL_TOP_Y - 1.5
+
+    def flange(y0, y1):
+        return box([a, y0, 4.0], [b, y1, 12.0], {
+            'north': face('rail', [a, 0.0, b, y1 - y0]), 'south': face('rail', [a, 0.0, b, y1 - y0]),
+            'up': face('rail', [a, 4.0, b, 12.0]), 'down': face('rail', [a, 12.0, b, 16.0]),
+            'west': face('rail', [4.0, 4.0, 12.0, 4.0 + (y1 - y0)]), 'east': face('rail', [4.0, 4.0, 12.0, 4.0 + (y1 - y0)]),
+        })
+    els = [
+        flange(web_hi, top),
+        box([a, tread, 7.2], [b, web_hi, 8.8], {
+            'north': face('rail', [a, 4.0, b, 12.0]), 'south': face('rail', [a, 4.0, b, 12.0]),
+            'west': face('rail', [7.0, 4.0, 9.0, 6.0]), 'east': face('rail', [7.0, 4.0, 9.0, 6.0]),
+        }),
+        flange(bottom, tread),
+    ]
+    return [_turn_xz(e) for e in els] if along_z else els
+
+
+def _rail_model(texture_keys: tuple[str, ...], els: list[dict]) -> dict:
+    textures = {'particle': 'mcyukkuri:block/loading_arm_rail', 'rail': 'mcyukkuri:block/loading_arm_rail'}
+    if 'iron' in texture_keys:
+        textures['iron'] = 'mcyukkuri:block/loading_arm_iron'
+    if 'brass' in texture_keys:
+        textures['brass'] = 'mcyukkuri:block/loading_arm_brass'
+    return {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': textures, 'elements': els}
+
+
 def loading_arm_rail_model() -> dict:
-    """Overhead I-beam along x, inset 0.05 from the block ends so neighbouring rails meet at a seam with capped ends."""
-    x0, x1 = 0.05, 15.95
-    top, tread, bottom = LOADING_ARM_RAIL_TOP_Y, LOADING_ARM_RAIL_TREAD_Y, LOADING_ARM_RAIL_BOTTOM_Y
-    web_lo, web_hi = tread, top - 1.5
-    flange = lambda y0, y1, side_uv, under_uv: box([x0, y0, 4.0], [x1, y1, 12.0], {
-        'north': face('rail', side_uv), 'south': face('rail', side_uv),
-        'up': face('rail', [0.0, 4.0, 16.0, 12.0]), 'down': face('rail', under_uv),
-        'west': face('rail', [4.0, 4.0, 12.0, 4.0 + (y1 - y0)]), 'east': face('rail', [4.0, 4.0, 12.0, 4.0 + (y1 - y0)]),
-    })
-    return {
-        'parent': 'minecraft:block/block',
-        'render_type': 'minecraft:cutout',
-        'textures': {'particle': 'mcyukkuri:block/loading_arm_rail', 'rail': 'mcyukkuri:block/loading_arm_rail'},
-        'elements': [
-            flange(web_hi, top, [0.0, 0.0, 16.0, 1.5], [0.0, 12.0, 16.0, 16.0]),
-            box([x0, web_lo, 7.2], [x1, web_hi, 8.8], {
-                'north': face('rail', [0.0, 4.0, 16.0, 12.0]), 'south': face('rail', [0.0, 4.0, 16.0, 12.0]),
-                'west': face('rail', [7.0, 4.0, 9.0, 6.0]), 'east': face('rail', [7.0, 4.0, 9.0, 6.0]),
-            }),
-            flange(bottom, tread, [0.0, 0.0, 16.0, 1.0], [0.0, 12.0, 16.0, 16.0]),
-        ],
-    }
+    """Straight overhead I-beam along x (east_west), inset 0.05 from the block ends: neighbours meet at a seam."""
+    return _rail_model((), _rail_beam(0.05, 15.95))
+
+
+def loading_arm_rail_end_model() -> dict:
+    """End stop connected to the north: beam from the north edge to z 14.5, iron stop plate, two brass buffers on the
+    wheel lines (a trolley centred on the block clears them by 0.5)."""
+    els = _rail_beam(0.05, 14.5, along_z=True)
+    els.append(box([4.0, 11.0, 14.55], [12.0, LOADING_ARM_RAIL_TOP_Y, 15.5],
+                   {f: face('iron', [1.0, 1.0, 15.0, 15.0]) for f in ALL_FACES}))
+    for bx0, bx1 in ((5.2, 6.8), (9.2, 10.8)):
+        els.append(box([bx0, 12.6, 13.5], [bx1, 14.0, 14.45], {f: face('brass', [8.0, 10.0, 16.0, 16.0]) for f in ALL_FACES}))
+    return _rail_model(('iron', 'brass'), els)
+
+
+def _junction_model(sides: tuple[str, ...]) -> dict:
+    """Junction cell: ceiling bearing the turntable section hangs from (drawn by the renderer) and an iron ceiling strap
+    toward each connected side. Everything sits at y >= LOADING_ARM_BEARING_Y, above the swept turntable and trolley."""
+    lo, hi = 3.5, 12.5
+    els = [box([lo, LOADING_ARM_BEARING_Y, lo], [hi, LOADING_ARM_RAIL_TOP_Y, hi], {
+        **{f: face('brass', [0.0, 0.0, 8.0, 0.65]) for f in SIDE_FACES},
+        'up': face('iron', [2.0, 2.0, 14.0, 14.0]), 'down': face('iron', [2.0, 2.0, 14.0, 14.0]),
+    })]
+    strap = {f: face('iron', [1.0, 1.0, 15.0, 3.0]) for f in ALL_FACES}
+    spans = {'north': ([6.5, 0.05], [9.5, lo - 0.05]), 'south': ([6.5, hi + 0.05], [9.5, 15.95]),
+             'west': ([0.05, 6.5], [lo - 0.05, 9.5]), 'east': ([hi + 0.05, 6.5], [15.95, 9.5])}
+    for side in sides:
+        (x0, z0), (x1, z1) = spans[side]
+        els.append(box([x0, LOADING_ARM_BEARING_Y + 0.05, z0], [x1, LOADING_ARM_RAIL_TOP_Y, z1], strap))
+    return _rail_model(('iron', 'brass'), els)
+
+
+def loading_arm_rail_turntable_model() -> dict:
+    """Entity-drawn rotating I-beam section for junction cells (rest along x, pivot (8, 8)); same tread as the rail,
+    top flange thinned to stop 0.05 under the ceiling bearing."""
+    h = LOADING_ARM_TURNTABLE_HALF
+    return _rail_model((), _rail_beam(8.0 - h, 8.0 + h, top=LOADING_ARM_BEARING_Y - 0.05))
 
 
 def loading_arm_trolley_model() -> dict:
@@ -2547,11 +2628,20 @@ def collect_outputs() -> dict[Path, bytes]:
         arm_variants[f'working={str(working).lower()}'] = {'model': f'mcyukkuri:block/{model_name}'}
     files[RUNTIME_ASSETS / 'blockstates/loading_arm.json'] = _encode_json({'variants': arm_variants})
     files[RUNTIME_ASSETS / 'models/item/loading_arm.json'] = _encode_json({'parent': 'mcyukkuri:block/loading_arm'})
-    files[RUNTIME_ASSETS / 'models/block/loading_arm_rail.json'] = _encode_json(loading_arm_rail_model())
-    files[RUNTIME_ASSETS / 'blockstates/loading_arm_rail.json'] = _encode_json({'variants': {
-        'axis=x': {'model': 'mcyukkuri:block/loading_arm_rail'},
-        'axis=z': {'model': 'mcyukkuri:block/loading_arm_rail', 'y': 90},
-    }})
+    rail_models = {
+        'loading_arm_rail': loading_arm_rail_model(),
+        'loading_arm_rail_end': loading_arm_rail_end_model(),
+        'loading_arm_rail_corner': _junction_model(('north', 'east')),
+        'loading_arm_rail_tee': _junction_model(('north', 'east', 'west')),
+        'loading_arm_rail_cross': _junction_model(('north', 'east', 'south', 'west')),
+        'loading_arm_rail_turntable': loading_arm_rail_turntable_model(),
+    }
+    for model_name, model in rail_models.items():
+        files[RUNTIME_ASSETS / 'models/block' / f'{model_name}.json'] = _encode_json(model)
+    rail_variants = {}
+    for shape, (model_name, turn) in LOADING_ARM_RAIL_SHAPES.items():
+        rail_variants[f'shape={shape}'] = {'model': f'mcyukkuri:block/{model_name}', **({'y': turn} if turn else {})}
+    files[RUNTIME_ASSETS / 'blockstates/loading_arm_rail.json'] = _encode_json({'variants': rail_variants})
     files[RUNTIME_ASSETS / 'models/item/loading_arm_rail.json'] = _encode_json({'parent': 'mcyukkuri:block/loading_arm_rail'})
     files[RUNTIME_ASSETS / 'models/block/loading_arm_trolley.json'] = _encode_json(loading_arm_trolley_model())
     for open_ in (True, False):

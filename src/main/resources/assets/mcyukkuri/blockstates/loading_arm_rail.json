@@ -1,11 +1,59 @@
 {
   "variants": {
-    "axis=x": {
+    "shape=east_west": {
       "model": "mcyukkuri:block/loading_arm_rail"
     },
-    "axis=z": {
+    "shape=north_south": {
       "model": "mcyukkuri:block/loading_arm_rail",
       "y": 90
+    },
+    "shape=end_north": {
+      "model": "mcyukkuri:block/loading_arm_rail_end"
+    },
+    "shape=end_east": {
+      "model": "mcyukkuri:block/loading_arm_rail_end",
+      "y": 90
+    },
+    "shape=end_south": {
+      "model": "mcyukkuri:block/loading_arm_rail_end",
+      "y": 180
+    },
+    "shape=end_west": {
+      "model": "mcyukkuri:block/loading_arm_rail_end",
+      "y": 270
+    },
+    "shape=north_east": {
+      "model": "mcyukkuri:block/loading_arm_rail_corner"
+    },
+    "shape=south_east": {
+      "model": "mcyukkuri:block/loading_arm_rail_corner",
+      "y": 90
+    },
+    "shape=south_west": {
+      "model": "mcyukkuri:block/loading_arm_rail_corner",
+      "y": 180
+    },
+    "shape=north_west": {
+      "model": "mcyukkuri:block/loading_arm_rail_corner",
+      "y": 270
+    },
+    "shape=tee_north": {
+      "model": "mcyukkuri:block/loading_arm_rail_tee"
+    },
+    "shape=tee_east": {
+      "model": "mcyukkuri:block/loading_arm_rail_tee",
+      "y": 90
+    },
+    "shape=tee_south": {
+      "model": "mcyukkuri:block/loading_arm_rail_tee",
+      "y": 180
+    },
+    "shape=tee_west": {
+      "model": "mcyukkuri:block/loading_arm_rail_tee",
+      "y": 270
+    },
+    "shape=cross": {
+      "model": "mcyukkuri:block/loading_arm_rail_cross"
     }
   }
 }

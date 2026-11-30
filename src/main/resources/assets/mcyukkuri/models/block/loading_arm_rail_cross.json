@@ -1,0 +1,352 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "mcyukkuri:block/loading_arm_rail",
+    "rail": "mcyukkuri:block/loading_arm_rail",
+    "iron": "mcyukkuri:block/loading_arm_iron",
+    "brass": "mcyukkuri:block/loading_arm_brass"
+  },
+  "elements": [
+    {
+      "from": [
+        3.5,
+        15.25,
+        3.5
+      ],
+      "to": [
+        12.5,
+        15.9,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            0.65
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            0.65
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            0.65
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            0.65
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            14.0
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            14.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        15.3,
+        0.05
+      ],
+      "to": [
+        9.5,
+        15.9,
+        3.45
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12.55,
+        15.3,
+        6.5
+      ],
+      "to": [
+        15.95,
+        15.9,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        15.3,
+        12.55
+      ],
+      "to": [
+        9.5,
+        15.9,
+        15.95
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.05,
+        15.3,
+        6.5
+      ],
+      "to": [
+        3.45,
+        15.9,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            3.0
+          ]
+        }
+      }
+    }
+  ]
+}
