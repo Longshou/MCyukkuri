@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| runtime hair physics | `.worktrees/wp-hair-physics` | src/main/java/io/github/longshou/mcyukkuri/pose/HairSim.java,src/main/java/io/github/longshou/mcyukkuri/client/YukkuriModel.java,src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java,src/test/java,standards/yukkuri-library/BRAID.md,standards/yukkuri-library/motions/variants |
 
 ## 玩法待办
 
