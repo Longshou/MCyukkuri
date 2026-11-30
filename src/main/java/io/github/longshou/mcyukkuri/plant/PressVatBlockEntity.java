@@ -51,7 +51,7 @@ public final class PressVatBlockEntity extends PlantBlockEntity implements Plant
         return true;
     }
 
-    @Override public boolean accepts(YukkuriEntity body) { return stage == 0 && occupant == null && !outputFull(); }
+    @Override public boolean free() { return stage == 0 && occupant == null && !outputFull(); }
 
     private void setStage(ServerLevel level, int value) {
         if (stage == value) return;

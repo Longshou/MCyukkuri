@@ -402,6 +402,10 @@
     "pet_call_come": "TN-91",
     "pet_call_follow": "TN-92",
     "pet_call_stay": "TN-93",
-    "pet_call_nest": "TN-94"
+    "pet_call_nest": "TN-94",
+    "factory_line": "FA-10",
+    "factory_back_half": "FA-11",
+    "factory_cull": "FA-12",
+    "factory_exits": "FA-13"
   }
 }

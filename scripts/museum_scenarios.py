@@ -156,10 +156,12 @@ _PARTS = (
     '07_town_park_shop.py',
     '08_new_round_colony.py',
     '09_pond_core.py',
+    '09b_factory_scenes.py',
     '10_pond_life_topics.py',
     '11_smoke_verifiers_a.py',
     '12_smoke_verifiers_b.py',
     '13_fates_and_ends.py',
+    '14_factory_slice.py',
 )
 for _part_name in _PARTS:
     _part_path = _PARTS_DIR / _part_name

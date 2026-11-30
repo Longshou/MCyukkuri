@@ -599,6 +599,13 @@ class Village(Field):
                 for command in fillbiome_boxes(max(x1, x), max(z1, z), min(x2, x + 31), min(z2, z + 15), biome, 56, 103)]
 
 
+class PlantSlice(Field):
+    """The processing-plant slice: real machine blocks, overhead arm rails and vanilla carts on a stone floor (museum_plant_slice)."""
+    def features(self):
+        import museum_plant_slice
+        return museum_plant_slice.features(self.cx, self.cz)
+
+
 def _pick(options, x, z, salt=0):
     """A deterministic weighted choice per cell (the village palettes' ``pick``): options = ((block, weight), ...)."""
     total = sum(w for _, w in options)
@@ -848,6 +855,8 @@ FIELDS = [
     House('house', '家油人类屋', 'house', 8, 296, 22, 18, 'minecraft:plains', blurb='有人类活动的屋子：隐蔽墙角、搬入、筑巢、迁卵'),
     Town('town', '街道', 'human', -900, 700, 36, 28, 'minecraft:plains', blurb='牵宠散步、喂野生油、鬼威惨、徽章、考试、相亲、运输'),
     Lot('shop', '商店', 'human', -750, 700, 26, 22, 'minecraft:plains', blurb='宠物店：临街展舱、捕食种房、后院放养，店员照料、补货、买卖'),
+    PlantSlice('plant', '加工所', 'human', -600, 700, 30, 22, 'minecraft:plains',
+               blurb='实际机械方块与矿车：吊臂装车、滚刷、剃毛、群处、定型成馒头，另有压榨槽线'),
     Park('park', '公园', 'human', -450, 700, 36, 28, 'minecraft:plains'),
     Village(384, 512),
     Species('species', '物种与稀有形态', 'misc', 150, 500, 36, 28, 'minecraft:plains', blurb='妖梦与楼观剑、稀有形态、暖桌魔理沙、帕琪呕吐、橙速度、魔理沙相扑'),

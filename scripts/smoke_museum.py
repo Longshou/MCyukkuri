@@ -519,7 +519,8 @@ def check_layout(st, builder, scene):
             if not row['clear']:
                 problems.append(f't={tick} {who} intersects blocks box={box}')
             # Allow ordinary settling during initialization; a supported actor's later jump is not a bad spawn.
-            if row['supported']:
+            # A loading claw hangs on its rope from the rail: it stands on nothing by design.
+            if row['supported'] or row['type'] == 'mcyukkuri:arm_claw':
                 unsupported.pop(row['uuid'], None)
             elif row['uuid'] not in inspected:
                 unsupported[row['uuid']] = f'{who} has no support through initialization; first box={box}'

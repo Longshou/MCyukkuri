@@ -203,6 +203,9 @@ public final class Motor {
             }
             return;
         }
+        // A rider leaving a plant vehicle by anything but the motor (the cart killed, the claw discarded) is a recorded release.
+        if (event.getEntityMounting() instanceof YukkuriEntity rider && SceneHold.plantVehicle(event.getEntityBeingMounted()))
+            GameplayLog.event(rider, "plant", "release cause={}_gone", event.getEntityBeingMounted().getTags().contains("plant_cart") ? "cart" : "claw");
         if (event.getEntityMounting() instanceof YukkuriEntity child && child.isAlive()
                 && event.getEntityBeingMounted() instanceof YukkuriEntity carrier && carrier.isAlive()
                 && carrier.motor().current() instanceof Grab grab && grab.target() == child) {

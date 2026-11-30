@@ -34,7 +34,7 @@ public final class StasisChillerBlockEntity extends PlantBlockEntity implements 
 
     public ItemStackHandler output() { return output; }
 
-    public boolean free() { return occupant == null && output.getStackInSlot(0).isEmpty(); }
+    @Override public boolean free() { return occupant == null && output.getStackInSlot(0).isEmpty(); }
 
     @Override public boolean accepts(YukkuriEntity body) { return free() && ManjuAdmission.ok(body); }
 
@@ -94,7 +94,7 @@ public final class StasisChillerBlockEntity extends PlantBlockEntity implements 
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         output.setStackInSlot(0, stack);
         setChanged();
-        GameplayLog.world(level, PlantKeys.LOG, "stasis_commit token={} item={}", token, stack.getItem());
+        GameplayLog.world(level, PlantKeys.LOG, "stasis_commit body={} token={} item={}", body.getUUID(), token, stack.getItem());
     }
 
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {

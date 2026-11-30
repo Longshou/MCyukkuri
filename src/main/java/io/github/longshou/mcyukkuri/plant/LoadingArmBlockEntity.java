@@ -32,7 +32,8 @@ import net.minecraft.world.phys.Vec3;
  *        {Kind:"UNLOAD", Stop:[I;x,y,z], Drop:[D;x,y,z], Sink:[I;x,y,z], Gates:[..]}]</pre>
  * LOAD lifts a body from the pick box onto the empty cart resting at Stop and sends the cart toward Next; UNLOAD lifts the rider off the cart
  * at Stop and sets it down at Drop (into the machine at Sink, which must accept it first). A gate is
- * {Kind:"STOP_FREE", At:[I;..]} (no cart there) or {Kind:"BELOW", At:[I;..], Max:[I;..], Count:n} (fewer than n bodies in the box); all must hold.
+ * {Kind:"STOP_FREE", At:[I;..]} (no cart there), {Kind:"SINK_FREE", At:[I;..]} (the machine there has room) or
+ * {Kind:"BELOW", At:[I;..], Max:[I;..], Count:n} (fewer than n bodies in the box); all must hold.
  * Every wait reads the real world each time: a stop's cart, the bodies in a box, the machine's own state.
  */
 public final class LoadingArmBlockEntity extends PlantBlockEntity {
@@ -227,6 +228,7 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
         for (var gate : j.gates) {
             switch (gate.kind) {
                 case "STOP_FREE" -> { if (CartStop.occupied(level, gate.at)) return false; }
+                case "SINK_FREE" -> { if (!(level.getBlockEntity(gate.at) instanceof PlantSink sink && sink.free())) return false; }
                 case "BELOW" -> {
                     var box = new AABB(gate.at.getX(), gate.at.getY(), gate.at.getZ(), gate.max.getX() + 1, gate.max.getY() + 1, gate.max.getZ() + 1);
                     if (level.getEntitiesOfClass(YukkuriEntity.class, box, YukkuriEntity::isAlive).size() >= gate.count) return false;

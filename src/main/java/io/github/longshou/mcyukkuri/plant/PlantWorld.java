@@ -39,6 +39,8 @@ public final class PlantWorld {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LoadingArmBlockEntity>> LOADING_ARM_ENTITY = BLOCK_ENTITIES.register("loading_arm",
             () -> BlockEntityType.Builder.of(LoadingArmBlockEntity::new, LOADING_ARM.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LoadingArmRailBlockEntity>> RAIL_ENTITY = BLOCK_ENTITIES.register("loading_arm_rail",
+            () -> BlockEntityType.Builder.of(LoadingArmRailBlockEntity::new, LOADING_ARM_RAIL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryBrushBlockEntity>> DRY_BRUSH_ENTITY = BLOCK_ENTITIES.register("dry_brush_cleaner",
             () -> BlockEntityType.Builder.of(DryBrushBlockEntity::new, DRY_BRUSH.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AutoShaverBlockEntity>> SHAVER_ENTITY = BLOCK_ENTITIES.register("auto_shaver",

@@ -41,7 +41,8 @@ public abstract class StationBlockEntity extends PlantBlockEntity {
             if (!cart.getTags().contains(done)) {
                 CartStop.hold(cart);
                 working = true;
-                if (progress == 0) GameplayLog.event(cart, PlantKeys.LOG, "station_start {} cell={}", name(), cell.toShortString());
+                if (progress == 0 && cart.getFirstPassenger() instanceof YukkuriEntity first)
+                    GameplayLog.event(first, PlantKeys.LOG, "station_start {} cell={}", name(), cell.toShortString());
                 if (++progress >= WORK_TICKS && cart.getFirstPassenger() instanceof YukkuriEntity rider) {
                     work(rider);
                     cart.addTag(done);

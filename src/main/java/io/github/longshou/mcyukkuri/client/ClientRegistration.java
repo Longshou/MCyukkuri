@@ -70,6 +70,8 @@ public final class ClientRegistration {
         modBus.addListener(EventPriority.NORMAL, false, RegisterClientExtensionsEvent.class, PlacedHatRenderer::items);
         modBus.addListener(EventPriority.NORMAL, false, ModelEvent.RegisterAdditional.class, ItemIcons::register);
         modBus.addListener(EventPriority.NORMAL, false, ModelEvent.RegisterAdditional.class, ArmClawRenderer::models);
+        modBus.addListener(EventPriority.NORMAL, false, ModelEvent.RegisterAdditional.class, LoadingArmRailRenderer::models);
+        modBus.addListener(EventPriority.NORMAL, false, EntityRenderersEvent.RegisterRenderers.class, LoadingArmRailRenderer::register);
         modBus.addListener(EventPriority.NORMAL, false, EntityRenderersEvent.RegisterRenderers.class, ArmClawRenderer::register);
         modBus.addListener(EventPriority.NORMAL, false, ModelEvent.ModifyBakingResult.class, ItemIcons::wrap);
 

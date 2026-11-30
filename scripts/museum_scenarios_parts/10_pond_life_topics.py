@@ -1471,6 +1471,7 @@ _number_scenes()
 
 # Topic codes are shared by the scene buttons, signs, and readouts.
 TOPICS = {
+    'factory_line': 'M2', 'factory_back_half': 'M2', 'factory_cull': 'M2', 'factory_exits': 'M2',
     'oversized_nest': 'D1',
     'single_bed_contest': 'D1',
     'bed_contest_even': 'D1',
