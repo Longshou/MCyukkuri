@@ -33,7 +33,7 @@ public final class SeveranceVerdict {
     }
 
     static Verdict decide(Temperament t, double resolve) {
-        if (resolve < .40) return Verdict.KEEP;
+        if (t.is(Gate.SIMPLE_KIND) || resolve < .40) return Verdict.KEEP;
         return !t.is(Gate.ATTACHED) && t.is(Gate.HARSH) ? Verdict.DRIVE_COLD : Verdict.DRIVE_TEARFUL;
     }
 }

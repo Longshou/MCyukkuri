@@ -57,6 +57,7 @@ public record Temperament(int intelligence, int friendliness, int boldness, int 
             case CLEVER -> clever() >= TOP35;
             case SHARP -> clever() >= TOP16;
             case SEES_PAST_HAT -> intelligence >= 75;
+            case SIMPLE_KIND -> intelligence <= 25 && friendliness >= 75;
         };
     }
 
@@ -69,6 +70,6 @@ public record Temperament(int intelligence, int friendliness, int boldness, int 
         HARSH, SELFISH, GREEDY, DEFIES_HUNT,
         KINDLY, WARM, DEVOTED, SWADDLER, SELF_OFFER, DOCILE, WAITS_FOR_OWNER,
         IMPULSIVE, RESTLESS, PATIENT, STOIC, COMPOSED, KEEPS_RULE,
-        ALOOF, DETACHED, ATTACHED, CLINGY, DEVOTED_KIN, CLEVER, SHARP, SEES_PAST_HAT
+        ALOOF, DETACHED, ATTACHED, CLINGY, DEVOTED_KIN, CLEVER, SHARP, SEES_PAST_HAT, SIMPLE_KIND
     }
 }

@@ -212,6 +212,7 @@ public final class HullAfloat implements PlacedHatBehavior {
         GameplayLog.event(hat, "aquatic", "load changed event={} body={} load={} capacity={} chance={} roll={} result={}",
                 event, body.getUUID(), ratio * capacity, capacity, chance, roll, capsize ? "capsize" : "afloat");
         if (capsize) trigger("too_heavy", ratio, false);
+        else if (chance > 0) AquaticLife.nearMiss(hat, ratio);
     }
 
     @Override public void tick(PlacedHatEntity hat) {

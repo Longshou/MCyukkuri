@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.aquatic;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.Headcount;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
@@ -30,6 +31,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -66,10 +68,14 @@ final class SetOut implements Intent, FamilyRendezvous {
     private static final double STRIDE = 6;
     /** The most missing children one setting out deals with (a count deals with one; the next count looks for another). */
     private static final int MAX_COUNTS = 3;
+    /** How far under her limit a read of the hull with the last child counts as near it (a ratio). */
+    private static final double NEAR = .10;
 
     private final YukkuriEntity owner;
     private final long started;
     private final Set<UUID> sticks = new HashSet<>();
+    /** The young she already hesitated before this setting out. */
+    private final Set<UUID> paused = new HashSet<>();
     /** The far shores she already walked to this setting out (the berth was still none there): not chosen again. */
     private final Set<BlockPos> shores = new HashSet<>();
     private int calls;
@@ -267,7 +273,10 @@ final class SetOut implements Intent, FamilyRendezvous {
         }
         if (!AquaticLife.afloat(hat)) return null;
         var dependent = dependentAshore(hat);
-        if (!dependent.isEmpty()) return Ferry.loadFromBank(owner, hat, dependent.getFirst(), beckoning);
+        if (!dependent.isEmpty()) {
+            var pause = pauseBefore(hat, dependent);
+            return pause != null ? pause : Ferry.loadFromBank(owner, hat, dependent.getFirst(), beckoning);
+        }
         if (!hat.settled(owner)) return Ferry.hopAboard(owner, hat, beckoning);
         // The count aboard, once the hull lies steady: the child she did not see go is noticed here too.
         if (!countedAboard) {
@@ -279,6 +288,32 @@ final class SetOut implements Intent, FamilyRendezvous {
         if (calls++ > 0) for (var y : AquaticLife.young(owner))
             if (!AquaticLife.aboard(y, hat) && staying(y) == null) excused.put(y.getUUID(), "did_not_board");
         return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty(), WAIT_YOUNG, Behaviors.BOAT_CALL));
+    }
+
+    /** A careful parent (clever, timid) hesitates before she takes the last child aboard when her read of the hull with it is just under
+     *  her limit: a glance at the hull, a glance at the child (20 to 40 ticks, once for that child this setting out). A careless one,
+     *  or a hull she reads as comfortably light, does not. */
+    private List<Supplier<Step>> pauseBefore(PlacedHatEntity hat, List<YukkuriEntity> dependent) {
+        var child = dependent.getFirst();
+        if (dependent.size() != 1 || paused.contains(child.getUUID())) return null;
+        var t = owner.life().personality().temperament();
+        double careful = .6 * t.clever() + .4 * t.timid();
+        var read = hat.loadReadWith(owner, child);
+        if (careful < .5 || !read.accepts() || read.perceived() < read.limit() - NEAR) return null;
+        paused.add(child.getUUID());
+        int ticks = 20 + (int) Math.round(40 * (careful - .5));
+        long half = owner.level().getGameTime() + ticks / 2, end = owner.level().getGameTime() + ticks;
+        GameplayLog.event(owner, "aquatic", "load hesitate child={} est={} limit={} ticks={}", child.getUUID(),
+                String.format(Locale.ROOT, "%.3f", read.perceived()), String.format(Locale.ROOT, "%.3f", read.limit()), ticks);
+        owner.showReaction(t.attached() >= .5 ? "teary_frown" : "flick_dull", "", FaceTier.Tier.SHORT);
+        return List.of(() -> new Step.Wait(() -> {
+                    owner.getLookControl().setLookAt(hat, 30, 30);
+                    return owner.level().getGameTime() >= half;
+                }, ticks + 20, Behaviors.CALL_LISTEN),
+                () -> new Step.Wait(() -> {
+                    owner.getLookControl().setLookAt(child, 30, 30);
+                    return owner.level().getGameTime() >= end;
+                }, ticks + 20, Behaviors.CALL_LISTEN));
     }
 
     /** Launch and sit only; the parent runner consumes this result before rescue or family boarding continues. */

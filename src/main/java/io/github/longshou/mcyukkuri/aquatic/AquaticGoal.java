@@ -356,8 +356,8 @@ final class AquaticGoal extends Goal {
         // no stick aboard pulls her ashore only when one lies there to be had; hunger only with nothing aboard or afloat she can eat
         boolean toHave = !stick && Waters.stick(body, 12, false) != null;
         boolean fed = food && !drive().failed("eat_aboard") || catchable != null && !drive().failed("forage");
-        // The hull sits low and rocks under her young's weight (its load warning): an ordinary parent takes the family ashore to
-        // unload before it goes over; a keeper (low intelligence, high friendliness) keeps going (FEATURES 载重).
+        // The hull sits low and rocks under her young's weight (its load warning): a parent who reads it so takes the family ashore to
+        // unload before it goes over, by what she reads of it (a dim parent may read it wrong and keep going: FEATURES 载重).
         boolean heavy = overladen(body, hat);
         // A hungry head rider with no free cabin place is out of her mouth's reach: she is fed on dry ground.
         boolean headFeed = young.stream().anyMatch(y -> y.getVehicle() == body && ParentCarry.hold(body, y) == ParentCarry.Hold.HEAD
@@ -379,8 +379,10 @@ final class AquaticGoal extends Goal {
             if (heavy) {
                 // she feels it sit low and wallow with her young aboard: a worried cry before she turns for the bank
                 body.showReaction("teary", Behaviors.BOAT_ROCK_STARTLE, FaceTier.Tier.SHORT);
-                GameplayLog.event(body, "aquatic", "load heavy hat={} ratio={} limit={} riders={} reason=unload_ashore", hat.getUUID(),
-                        String.format(Locale.ROOT, "%.3f", hat.loadRatio()), hat.behavior().loadLimit(hat), hat.getPassengers().size() - 1);
+                var read = hat.loadRead(body);
+                GameplayLog.event(body, "aquatic", "load heavy hat={} ratio={} est={} limit={} riders={} reason=unload_ashore", hat.getUUID(),
+                        String.format(Locale.ROOT, "%.3f", hat.loadRatio()), String.format(Locale.ROOT, "%.3f", read.perceived()),
+                        String.format(Locale.ROOT, "%.3f", read.limit()), hat.getPassengers().size() - 1);
             } else if (soaked && pull == weather) {
                 // the rain she has taken is what turns her: the same worried face and line her young show on the brim, then the bank
                 String face = RainShelter.face(personality.boldness()), line = RainShelter.line();
@@ -422,16 +424,15 @@ final class AquaticGoal extends Goal {
                 && hungryYoung(parent, y, hat));
     }
 
-    /** An ordinary parent's read of her hull's load: aboard, it sits in its load warning; ashore, it would once she boarded with the
-     *  young she carries (on her head, in her braid or mouth). A keeper (low intelligence, high friendliness, FEATURES 载重) never
-     *  weighs it. */
+    /** Her read of her hull's load ({@code LoadSense}: what she sees of the sink and sway, with an error that shrinks with her
+     *  intelligence, against her limit): aboard, it is past what she accepts; ashore, it would be once she boarded with the young she
+     *  carries (on her head, in her braid or mouth). */
     private static boolean overladen(YukkuriEntity body, PlacedHatEntity hat) {
-        if (ParentCarry.overloadKeeper(body)) return false;
-        if (hat != null) return AquaticLife.aboard(body, hat) ? HullPresentation.loadWarning(hat.loadRatio()) > 0
+        if (hat != null) return AquaticLife.aboard(body, hat) ? !hat.loadRead(body).accepts()
                 : AquaticLife.onWater(hat) && hat.boardingRefusal(body) != null;
-        var sizes = new ArrayList<Double>();
-        for (var p : body.getPassengers()) if (p instanceof YukkuriEntity y) sizes.add((double) (y.growthScale() * y.getScale()));
-        return !sizes.isEmpty() && HullPresentation.loadWarning(HullBounds.loadRatio(HatScale.of(body) / HullBounds.SCALE, sizes)) > 0;
+        var carried = body.getPassengers().stream().filter(p -> p instanceof YukkuriEntity).map(p -> (YukkuriEntity) p).toList();
+        return !carried.isEmpty() && !PlacedHatEntity.read(body, body.getUUID(), 0, HullPresentation.number("load_warning"),
+                HatScale.of(body) / HullBounds.SCALE, carried).accepts();
     }
 
     /** On the water: in it, or aboard (or carried by one aboard) a hull on the water. */
@@ -631,7 +632,7 @@ final class AquaticGoal extends Goal {
                 && parentOn && (Senses.sees(body, parent) || parent.family().beckonAnswered(body))) {
             double size = body.growthScale() * body.getScale();
             var load = new BoardingLoad(hat.getUUID(), hat.loadRatio(), size / hat.hullScale(),
-                    ParentCarry.overloadKeeper(parent) ? Double.POSITIVE_INFINITY : hat.behavior().loadLimit(hat));
+                    hat.loadRead(parent).limit());
             var standWorld = List.of(world, hat.getPassengers().size());
             if ((refusedBoarding == null || !refusedBoarding.stillFull(load)) && !standWorld.equals(noBoardingStand)) {
                 var full = hat.boardingRefusal(body);

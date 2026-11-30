@@ -313,39 +313,66 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
                 BodyFootprint.envelope(body.assetId(), width, tall, 0), Occupancy.MARGIN / unit());
     }
     public double loadRatio() {
-        return HullBounds.loadRatio(hullScale() / HullBounds.SCALE, riderSizes(null));
+        return HullBounds.loadRatio(hullScale() / HullBounds.SCALE, sizes(riders(null)));
     }
-    /** Every rider but the captain, by the size its weight is taken at; a young still carried by a rider counts where it rides. */
-    private List<Double> riderSizes(YukkuriEntity except) {
+    /** Every rider but the captain; a young still carried by a rider counts where it rides. */
+    private List<YukkuriEntity> riders(YukkuriEntity except) {
         return getSelfAndPassengers().filter(p -> !p.getUUID().equals(ownerYukkuri()) && p != except)
-                .filter(p -> p instanceof YukkuriEntity).map(p -> (YukkuriEntity) p)
-                .map(y -> (double) (y.growthScale() * y.getScale())).toList();
+                .filter(p -> p instanceof YukkuriEntity).map(p -> (YukkuriEntity) p).toList();
     }
-    /** Why an ordinary carer would not load the hull with these sizes ({@link HullBounds#loadRatio} past this hat's
-     *  {@link PlacedHatBehavior#loadLimit}: afloat, its load warning), or null while it stays within it. */
-    private String weigh(List<Double> sizes) {
-        double scale = hullScale() / HullBounds.SCALE, capacity = HullBounds.capacity(scale), ratio = HullBounds.loadRatio(scale, sizes);
-        double limit = behavior().loadLimit(this);
-        return ratio <= limit ? null : String.format(Locale.ROOT, "load=%.4f capacity=%.4f limit=%.4f", ratio * capacity, capacity, limit * capacity);
+    /** The size each body's weight is taken at. */
+    private static List<Double> sizes(List<YukkuriEntity> bodies) {
+        return bodies.stream().map(y -> (double) (y.growthScale() * y.getScale())).toList();
     }
-    /** The sizes the hull would carry once this body is aboard: the riders already there plus what she brings, a young her own
+    /** Overload draws this hull survived (she reads it more accurately after each; not saved). */
+    private int nearMisses;
+    public int nearMisses() { return nearMisses; }
+    public void nearMiss() { nearMisses++; }
+    /** How the reader sees this hull loaded with {@code bodies}: the real ratio against what she makes of it ({@link LoadSense}), and
+     *  the limit she accepts it within (this hat's {@link PlacedHatBehavior#loadLimit} warning line plus her margin). A hull
+     *  whose limit is not below 1 is read exactly. */
+    private LoadSense.Read loadRead(YukkuriEntity reader, List<YukkuriEntity> bodies) {
+        return read(reader, getUUID(), nearMisses, behavior().loadLimit(this), hullScale() / HullBounds.SCALE, bodies);
+    }
+    /** The hull as its current riders load it. */
+    public LoadSense.Read loadRead(YukkuriEntity reader) { return loadRead(reader, riders(null)); }
+    /** One read of {@code bodies} on a hull of {@code scale}; {@code hull} is her own id when the hull is the hat she would put down. */
+    public static LoadSense.Read read(YukkuriEntity reader, UUID hull, int misses, double warning, double scale, List<YukkuriEntity> bodies) {
+        double ratio = HullBounds.loadRatio(scale, sizes(bodies));
+        if (warning >= 1) return new LoadSense.Read(ratio, ratio, 0, 0, warning);
+        var personality = reader.life().personality();
+        long seed = LoadSense.seed(reader.getUUID(), misses, bodies.stream().map(YukkuriEntity::getUUID).toList());
+        var read = LoadSense.read(ratio, warning, personality.intelligence(), personality.boldness(), personality.attachment(), misses, seed);
+        GameplayLog.limited(reader, "aquatic", "load.estimate." + Long.toHexString(seed) + "." + Math.round(ratio * 20), 600,
+                "load estimate hat={} riders={} real={} est={} sigma={} margin={} limit={} accept={}", hull, bodies.size(),
+                String.format(Locale.ROOT, "%.3f", read.real()), String.format(Locale.ROOT, "%.3f", read.perceived()),
+                String.format(Locale.ROOT, "%.3f", read.sigma()), String.format(Locale.ROOT, "%.3f", read.margin()),
+                String.format(Locale.ROOT, "%.3f", read.limit()), read.accepts());
+        return read;
+    }
+    private String refusal(LoadSense.Read read) {
+        double capacity = HullBounds.capacity(hullScale() / HullBounds.SCALE);
+        return read.accepts() ? null : String.format(Locale.ROOT, "load=%.4f capacity=%.4f limit=%.4f", read.real() * capacity, capacity, read.limit() * capacity);
+    }
+    /** The bodies the hull would carry once this body is aboard: the riders already there plus what she brings, a young her own
      *  and a captain only the young she carries, her own body being the hull's design weight (the same exclusion
      *  {@code HullAfloat.loadChanged} makes). */
-    private List<Double> boardingSizes(YukkuriEntity boarder) {
-        var sizes = new ArrayList<>(riderSizes(null));
+    private List<YukkuriEntity> boardingBodies(YukkuriEntity boarder) {
+        var bodies = new ArrayList<>(riders(null));
         boarder.getPassengers().stream().filter(p -> p instanceof YukkuriEntity y && !y.getUUID().equals(ownerYukkuri()))
-                .forEach(p -> sizes.add((double) (((YukkuriEntity) p).growthScale() * ((YukkuriEntity) p).getScale())));
-        return sizes;
+                .forEach(p -> bodies.add((YukkuriEntity) p));
+        return bodies;
     }
     /** The load rule a carer's own choice follows: her young may only be put down while the hull still carries it, with what she
      *  brings aboard herself when she is not aboard yet (she puts it down from her seat). */
-    @Override public String loadRefusal(YukkuriEntity carer, YukkuriEntity child) {
-        if (ParentCarry.overloadKeeper(carer)) return null;
-        var sizes = new ArrayList<>(riderSizes(child));
+    @Override public String loadRefusal(YukkuriEntity carer, YukkuriEntity child) { return refusal(loadReadWith(carer, child)); }
+    /** How the carer reads the hull with this young put down on it ({@link #loadRefusal}'s own read). */
+    public LoadSense.Read loadReadWith(YukkuriEntity carer, YukkuriEntity child) {
+        var bodies = new ArrayList<>(riders(child));
         if (carer.getVehicle() != this) for (var p : carer.getPassengers())
-            if (p instanceof YukkuriEntity y && y != child && !y.getUUID().equals(ownerYukkuri())) sizes.add((double) (y.growthScale() * y.getScale()));
-        sizes.add((double) (child.growthScale() * child.getScale()));
-        return weigh(sizes);
+            if (p instanceof YukkuriEntity y && y != child && !y.getUUID().equals(ownerYukkuri())) bodies.add(y);
+        bodies.add(child);
+        return loadRead(carer, bodies);
     }
     @Override public void loadChanged(YukkuriEntity body, String event) { behavior().loadChanged(this, body, event); }
     @Override public OptionalDouble support(Vec3 local, BodyFootprint body) {
@@ -594,11 +621,11 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         return child != null && !child.family().adult() && young(child) && boardingRefusal(child) == null;
     }
     /** Why this hull does not take a body that climbs aboard by her own means: the over-capacity detail, or null while it carries
-     *  what she brings ({@link #boardingSizes}). The captain is weighed too: she does not climb onto a hull she would swamp, unless she is a
-     *  keeper who overloads on purpose. A young's boarding is the captain's own choice. */
+     *  what she brings ({@link #boardingBodies}). The captain is weighed too: she does not climb onto a hull she reads as too full for her margin.
+     *  A young's boarding is the captain's own choice. */
     @Override public String boardingRefusal(YukkuriEntity body) {
         if (body.getVehicle() instanceof YukkuriEntity) return null;
-        if (body.getUUID().equals(ownerYukkuri())) return ParentCarry.overloadKeeper(body) ? null : weigh(boardingSizes(body));
+        if (body.getUUID().equals(ownerYukkuri())) return refusal(loadRead(body, boardingBodies(body)));
         var captain = placeCarrier();
         return captain == null ? null : loadRefusal(captain, body);
     }

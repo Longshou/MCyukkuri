@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
+import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.Braid;
@@ -138,19 +140,25 @@ public final class AquaticLife {
         return out;
     }
 
+    /** An overload draw the hull survived: she looks down at it, worried, and reads this hull twice as accurately from now on
+     *  ({@link PlacedHatEntity#nearMiss}: the next read is a new one), so a hull she carried over its limit by mistake is unloaded. */
+    static void nearMiss(PlacedHatEntity hat, double ratio) {
+        hat.nearMiss();
+        var parent = hat.owner();
+        if (parent == null || !parent.isAlive() || parent.life().isSleeping() || parent.getVehicle() != hat) return;
+        parent.getLookControl().setLookAt(hat, 30, 30);
+        parent.showReaction("teary", Behaviors.BOAT_ROCK_STARTLE, FaceTier.Tier.SHORT);
+        GameplayLog.event(parent, "aquatic", "hull feels heavy hat={} ratio={} near_misses={}", hat.getUUID(),
+                String.format(Locale.ROOT, "%.3f", ratio), hat.nearMisses());
+    }
+
     /** The real overload outcome, after the occupants were thrown, at the {@code ratio} (load over capacity) that capsized it: an
-     *  ordinary parent weighs the largest young that is no helpless newborn ({@link SeveranceVerdict}: the danger of the load
+     *  parent weighs the largest young that is no helpless newborn ({@link SeveranceVerdict}: the danger of the load
      *  against her temperament, her bond to it and its siblings). The verdict is played out in view by {@link LeaveBehind}, which
-     *  makes the cut; genealogy and the child's recognition stay intact. */
+     *  makes the cut (a simple kind one, {@code Gate.SIMPLE_KIND}, never cuts); genealogy and the child's recognition stay intact. */
     static void overloadCapsized(PlacedHatEntity hat, double ratio) {
         var parent = hat.owner();
         if (parent == null || !parent.isAlive()) return;
-        int intelligence = parent.life().personality().intelligence(), friendliness = parent.life().personality().friendliness();
-        if (ParentCarry.overloadKeeper(parent)) {
-            GameplayLog.event(parent, "family", "overload keeps children hat={} intelligence={} friendliness={}",
-                    hat.getUUID(), intelligence, friendliness);
-            return;
-        }
         var candidates = young(parent).stream().filter(y -> y.isAlive() && Bonds.parentOf(parent, y) && !y.childhood().needsNewbornCare()).toList();
         candidates.stream().max(Comparator.comparingDouble(y -> y.growthScale() * y.getScale())).ifPresent(child -> {
             int bond = YukkuriWorldData.get((ServerLevel) parent.level()).affinity(parent.getUUID(), child.getUUID());
