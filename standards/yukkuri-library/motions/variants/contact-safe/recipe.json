@@ -162,19 +162,7 @@
     "settle_seconds": 0.3
   },
   "hair_chain_profiles": {
-    "note": "Travelling-wave chain profiles (Reimu sideburns, Patchouli cheek locks, Chen tails; side hair of other species is not a braid and has none) carrying Marisa's braid_chain physics (graded lag, tanh bend damping, gravity sag, end-of-clip settle) to every other multi-bone hair/tail chain.",
-    "sideburn": {
-      "lag_seconds": [0.026, 0.036, 0.046, 0.052, 0.068],
-      "max_bend_degrees": [7, 13, 16, 10, 22],
-      "sag_degrees": [1.5, 2.2, 2.8, 1.4, 3.2],
-      "settle_seconds": 0.28
-    },
-    "cheek_lock": {
-      "lag_seconds": [0.034, 0.046, 0.058, 0.070, 0.084],
-      "max_bend_degrees": [5, 11, 16, 20, 24],
-      "sag_degrees": [1.2, 2.0, 2.8, 3.4, 3.8],
-      "settle_seconds": 0.34
-    },
+    "note": "Travelling-wave chain profiles (Chen tails; side hair of other species is not a braid and has none; Reimu sideburns and Patchouli cheek locks get their follow-through from the game simulation pose/HairSim.java instead) carrying Marisa's braid_chain physics (graded lag, tanh bend damping, gravity sag, end-of-clip settle) to every other multi-bone hair/tail chain.",
     "tail": {
       "lag_seconds": [0.024, 0.032, 0.042, 0.052, 0.064, 0.078],
       "max_bend_degrees": [8, 13, 18, 22, 26, 30],

@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.pose.Clips.Clip;
 import io.github.longshou.mcyukkuri.pose.Clips.Track;
 import io.github.longshou.mcyukkuri.pose.Compose;
 import io.github.longshou.mcyukkuri.pose.DishFit;
+import io.github.longshou.mcyukkuri.pose.HairSim;
 import io.github.longshou.mcyukkuri.pose.IceShell;
 import io.github.longshou.mcyukkuri.pose.LeashRing;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -66,6 +67,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.nbt.CompoundTag;
@@ -121,6 +123,14 @@ public final class YukkuriModel {
     private WallYield wallYield,wallTurns;
     private boolean wallYieldChecked;
     private final Matrix4f wallFrame=new Matrix4f();
+    /** Lock follow-through (HairSim) for the forms with hand-like lock chains; one state per drawn entity. */
+    private HairSim hairSim;
+    private boolean hairSimChecked;
+    private HairSim.State hairDrawn;
+    private static final WeakHashMap<YukkuriView,HairTrack> hairTracks=new WeakHashMap<>();
+    /** Beyond this camera distance in blocks the locks show their posed shape and the state restarts when it comes near. */
+    private static final float HAIR_RANGE=32;
+    private static final class HairTrack{HairSim sim;HairSim.State state;double time=Double.NaN;final Matrix4f frame=new Matrix4f();}
     private float[] looseBounds;
     /** Farthest horizontal reach from the body axis and greatest height of the loose parts at rest (model units). */
     float[] restLooseBounds(){
@@ -1356,6 +1366,8 @@ public final class YukkuriModel {
         }
         if(!tailCurlChecked){tailCurlChecked=true;tailCurl=CarryTailCurl.of(this);}
         if(tailCurl!=null){if(carryCurlLeft>0||carryCurlRight>0)tailCurl.pose(world,carryCurlLeft,carryCurlRight);else tailCurl.clear();}
+        hairDrawn=null;
+        if(entity!=null)simulateHair(entity,stack,partial);
         if(braidPose.active())braidPose.pose();
         if(hatInBraid>0&&hatGrip!=null)braidPose.holdHat(hatFollowBone(),hatInBraid,hatGrip);
         if(pregnancyBelly>.001f)rigidLifts();
@@ -1432,6 +1444,7 @@ public final class YukkuriModel {
                     bridge.takeContactFrame(fitted);
                     bridgeWeight = bridge.weight;
                     composeWorld();
+                    if (hairDrawn != null) hairSim.apply(hairDrawn, world);
                     Compose.features(bones,world,featureTransforms,featureParentInverse);
                     skinningCache.begin();
                     if (observe != null) observe.clear();
@@ -1617,6 +1630,31 @@ public final class YukkuriModel {
                 if(fourth>=0)first+=3;
             }
         }
+    }
+
+    /**
+     * Advance this entity's lock state to the frame's game time and turn the lock bones onto it. The frame matrix (model units to
+     * world blocks) carries the body's travel and turning into the locks' inertia; a pause holds them, a gap or far camera restarts.
+     */
+    private void simulateHair(YukkuriView entity,PoseStack stack,float partial){
+        if(!hairSimChecked){
+            hairSimChecked=true;int n=parts.size();var names=new String[n];var starts=new int[n];var counts=new int[n];
+            for(int i=0;i<n;i++){names[i]=parts.get(i).name;starts[i]=parts.get(i).start;counts[i]=parts.get(i).count;}
+            hairSim=HairSim.of(id,bones,restVertices,bindings,names,starts,counts);
+        }
+        if(hairSim==null)return;
+        var track=hairTracks.computeIfAbsent(entity,key->new HairTrack());
+        if(track.sim!=hairSim){track.sim=hairSim;track.state=hairSim.state();track.time=Double.NaN;}
+        if(cameraDistanceSquared(stack)>HAIR_RANGE*HAIR_RANGE){track.state.reset();track.time=Double.NaN;return;}
+        double now=(entity.level().getGameTime()+partial)/20.0;
+        var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        var frame=new Matrix4f().translation((float)camera.x,(float)camera.y,(float)camera.z).mul(stack.last().pose());
+        Matrix4f delta=null;float dt=0;
+        if(!Double.isNaN(track.time)){dt=(float)(now-track.time);delta=new Matrix4f(frame).invert().mul(track.frame);}
+        hairSim.step(track.state,world,dt,delta);
+        track.time=now;track.frame.set(frame);
+        hairSim.apply(track.state,world);
+        hairDrawn=track.state;
     }
 
     private void composeWorld(){

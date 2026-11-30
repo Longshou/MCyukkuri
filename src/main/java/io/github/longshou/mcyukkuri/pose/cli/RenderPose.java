@@ -52,6 +52,12 @@ final class RenderPose implements Overlays.Contact {
     private ReviewMarks.Wet wet;
     private ReviewMarks.Scratch scratchMark;
     private JsonObject reviewActor;
+    /** The game's lock follow-through, replayed from a settled start for each requested time (hairReplay). */
+    private HairSim hair;
+    private HairSim.State hairState;
+    private Compose hairComposer;
+    private Matrix4f[] hairWorld;
+    private float[][] hairPose;
     RenderPose(JsonObject request) {
         data=request.getAsJsonObject("model");
         if(request.has("fit")&&!request.get("fit").isJsonNull())Splice.fit(data,request.getAsJsonObject("fit"),hash->true);
@@ -83,7 +89,29 @@ final class RenderPose implements Overlays.Contact {
             if(WallYield.loose(name))for(int i=start(p);i<start(p)+count(p);i++)looseTop=Math.max(looseTop,rest[i*8+1]);
         }
         body=Skin.retentionFrame(rest,ranges.stream().mapToInt(Integer::intValue).toArray());
+        var partList=data.getAsJsonArray("parts");int partCount=partList.size();
+        var partNames=new String[partCount];var partStarts=new int[partCount];var partCounts=new int[partCount];
+        for(int i=0;i<partCount;i++){var p=partList.get(i).getAsJsonObject();partNames[i]=p.get("name").getAsString();partStarts[i]=start(p);partCounts[i]=count(p);}
+        hair=HairSim.of(data.get("id").getAsString(),bones,rest,bindings,partNames,partStarts,partCounts);
+        if(hair!=null){hairState=hair.state();hairComposer=new Compose(bones);hairWorld=Rig.matrices(bones.length);hairPose=Rig.values(bones.length);}
         retain=(index,point)->Skin.deformRetention(point,retention,body,overSkin.get(index));
+    }
+    /**
+     * Run the lock simulation in fixed steps up to clip time t, as the game does while the clip plays: a one-shot clip from its
+     * start, a loop through whole periods (at least two seconds) before t, so every frame shows the settled follow-through.
+     */
+    private void hairReplay(Clips.Clip clip,float t){
+        float span=clip.loop?clip.duration*(float)Math.ceil(2/clip.duration):Math.clamp(t,0,clip.duration);
+        float start=clip.loop?t-span:0;int steps=Math.round(span/HairSim.STEP);
+        hairState.reset();
+        for(int i=0;i<=steps;i++){
+            float time=start+i*HairSim.STEP;
+            if(clip.loop)time=((time%clip.duration)+clip.duration)%clip.duration;
+            for(int b=0;b<hairPose.length;b++)System.arraycopy(defaults[b],0,hairPose[b],0,9);
+            clip.sample(time,hairPose);
+            hairComposer.world(hairPose,hairWorld,-1,1,null,null);
+            hair.step(hairState,hairWorld,i==0?0:HairSim.STEP,null);
+        }
     }
     private static int start(JsonObject p){return p.get("start").getAsInt();}
     private static int count(JsonObject p){return p.get("count").getAsInt();}
@@ -158,6 +186,7 @@ final class RenderPose implements Overlays.Contact {
             hatScale = 1;
         }
         compose();
+        if(hair!=null&&!(request.has("hairSim")&&!request.get("hairSim").getAsBoolean())){hairReplay(clips.get(action),t);hair.apply(hairState,world);updateFeatures();}
         var rear=anatomy!=null&&anatomy.rear()!=null?anatomy.rear().transform(world[root]):null;
         if(request.has("care")){
             var care=request.getAsJsonObject("care");anchor=new Vector3f(Rig.floats(care.getAsJsonArray("anchor")));

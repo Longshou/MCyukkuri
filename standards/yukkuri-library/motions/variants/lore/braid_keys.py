@@ -257,25 +257,21 @@ def tracks(model, name, c, samples, root_tracks, palette):
     return [{'bone': b, 'channel': 'rotation', 'keys': rows[b]} for b in chain.bones]
 
 
-def lock_tracks(model, root_bone, samples, duration, loop, swing, spec, settle=.3):
+def lock_tracks(model, root_bone, samples, duration, loop, swing, spec):
     """Rotation tracks of a hair lock's chain (Reimu's sideburn, Patchouli's cheek lock) swung by its tip. `swing(t)` gives
     (out, fwd) degrees: the chord the lock's tip takes away from the head and forward, about the root pivot. Every sample the
     lock is bent by `Chain.swing` into one arc, the root hanging and the curvature growing toward the tip (`weights`, root to
-    tip, the species' stiffness), the lower segments falling back toward vertical by `sag`. The tip leads: joint k answers the
-    swing `lag` seconds per joint after the one below it, so the tip starts first and the root last (a clip ends with the
-    delays gone over its last `settle` seconds)."""
+    tip, the species' stiffness), the lower segments falling back toward vertical by `sag`. These tracks are the posed target
+    only: the game's lock simulation (`pose/HairSim.java`) adds the follow-through, so no joint is delayed here."""
     chain = Chain(model, root_bone); n = len(chain.bones)
     side = 1. if chain.rest[0][0] > 0 else -1.
-    weights, sag, lag = spec['weights'], float(spec.get('sag', .3)), float(spec.get('lag', .025))
+    weights, sag = spec['weights'], float(spec.get('sag', .3))
     droop = float(spec.get('droop', 0.))
     if len(weights) != n: raise ValueError(f'{model["id"]} {root_bone}: lock weights {len(weights)} != chain {n}')
-    def at(u):
-        return chain.swing(*swing(u % duration if loop else min(max(u, 0.), duration)), side, weights, sag, droop)
     rows, last = {b: [] for b in chain.bones}, {}
     for t in samples:
-        fade = 1. if loop or settle <= 0 else min(1., max(0., (duration-t)/settle))
-        for k, b in enumerate(chain.bones):
-            v = at(t-(n-1-k)*lag*fade)[k]
+        u = t % duration if loop else min(max(t, 0.), duration)
+        for b, v in zip(chain.bones, chain.swing(*swing(u), side, weights, sag, droop)):
             last[b] = braid_chain.to_euler(matrix(v), last.get(b)); rows[b].append([round(t, 8), *[round(y, 5) for y in last[b]]])
     if loop:
         for b in chain.bones: rows[b][-1][1:] = rows[b][0][1:]

@@ -1182,10 +1182,10 @@ def _keyed_vec(t, keys, duration, loop):
 
 def lock_arc(model, root_bone, group, samples, c, cfg, swing, over=None):
     """Rotation tracks of a hair lock (Reimu's sideburn, Patchouli's cheek lock) bent into one arc by its swinging tip
-    (`braid_keys.lock_tracks`): `swing(t)` is the tip chord's [out, forward] degrees, the species' `weights`, `sag` and `lag`
+    (`braid_keys.lock_tracks`): `swing(t)` is the tip chord's [out, forward] degrees, the species' `weights`, `sag` and `droop`
     come from `flourishes.lock_arc[group]` and may be overridden per clip entry."""
     spec = {**cfg['flourishes']['lock_arc'][group], **(over or {})}
-    return BRAID_KEYS['lock_tracks'](model, root_bone, samples, c['duration'], c['loop'], swing, spec, float(c.get('settle', 0.30)))
+    return BRAID_KEYS['lock_tracks'](model, root_bone, samples, c['duration'], c['loop'], swing, spec)
 
 
 def hair_chain_tracks(model, samples, c, cfg):
@@ -1482,12 +1482,11 @@ ARC_SPREAD = 2.    # degrees a joint must turn to count as bending (all but two 
 
 
 def lock_arc_gate(model, name, samples, all_tracks, c):
-    """Arc and tip-lead gate for a clip that bends a hair lock's whole chain (Reimu's sideburns, Patchouli's cheek locks).
+    """Arc gate for a clip that bends a hair lock's whole chain (Reimu's sideburns, Patchouli's cheek locks).
     At every sample where the lock's tip chord lies more than ARC_SWING degrees off its rest chord the joint turns must be one
     arc and not a rigid pole or a hinge: the root carries at most ARC_ROOT of the total turn, the last three joints at least
     ARC_TAIL, no joint more than ARC_SINGLE, all but two joints turn at least ARC_SPREAD degrees, and the joints turn the same
-    way (the last, which droops under gravity, excepted). On a one-shot clip the tip joint also starts before every other joint
-    (tip first). Prints the worst of each and raises on a failure."""
+    way (the last, which droops under gravity, excepted). Prints the worst of each and raises on a failure."""
     bc = BRAID_KEYS['braid_chain']; rotvec = BRAID_KEYS['rotvec']
     by_bone = {t['bone']: t['keys'] for t in all_tracks if t['channel'] == 'rotation'}
     for root_bone in ('hand_right', 'hand_left'):
@@ -1497,7 +1496,6 @@ def lock_arc_gate(model, name, samples, all_tracks, c):
         rest = BRAID_KEYS['Chain'](model, root_bone).rest; v0 = rest[-1]-rest[0]; n = len(chain)
         worst = {'root': 0., 'tail': 1., 'single': 0., 'spread': n, 'dev': 0.}; bad = []
         turn = np.array([[np.degrees(np.linalg.norm(rotvec(bc.euler(k[1:4])))) for k in by_bone[b]] for b in chain])  # degrees, joint x sample
-        onset = [next((t for t, a in zip(samples, turn[j]) if a >= .2*turn[j].max()), None) for j in range(n)]
         for i, t in enumerate(samples):
             Rs = [bc.euler(by_bone[b][i][1:4]) for b in chain]; above = np.eye(3); chord = np.zeros(3)
             for j, R in enumerate(Rs):
@@ -1517,14 +1515,9 @@ def lock_arc_gate(model, name, samples, all_tracks, c):
             if checks['single'] > ARC_SINGLE: bad.append(('single', round(t, 2), round(checks['single'], 2)))
             if checks['spread'] < n-2: bad.append(('spread', round(t, 2), checks['spread']))
             if min(sign) < -1e-3 and total > 0: bad.append(('sign', round(t, 2), round(min(sign), 3)))
-        lead = ''
-        bending = [j for j in range(n) if turn[j].max() >= ARC_SPREAD]  # the joints that bend (the tip joint droops by little)
-        if not c['loop'] and len(bending) > 1:
-            times = [onset[j] for j in bending]; lead = f', onset root-to-tip {times[0]:.2f}..{times[-1]:.2f}s'
-            if any(later > earlier+1e-9 for earlier, later in zip(times, times[1:])): bad.append(('tip_first', [round(x, 2) for x in times]))
         print(f'  {model["id"]} {name} ({root_bone} arc): chord up to {worst["dev"]:.0f} deg, root share {worst["root"]:.2f}, last-three share {worst["tail"]:.2f}, '
-              f'one joint {worst["single"]:.2f}, joints bending >= {worst["spread"]}/{n}{lead}', flush=True)
-        if bad: raise ValueError(f'{model["id"]} {name} {root_bone}: lock is not one tip-led arc {bad[:5]}')
+              f'one joint {worst["single"]:.2f}, joints bending >= {worst["spread"]}/{n}', flush=True)
+        if bad: raise ValueError(f'{model["id"]} {name} {root_bone}: lock is not one drape arc {bad[:5]}')
 
 
 def braid_length(model, hand, parts):
