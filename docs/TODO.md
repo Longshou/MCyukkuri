@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
-| 初航只算学会操帽，自立按成长阶段（断亲触发 P3） | `.worktrees/wp-sailing-family` | aquatic/AquaticGoal, aquatic/Rescue, aquatic/Convoy, family/ChildhoodLife, docs/features/aquatic-marisa.md, family-and-breeding.md |
 
 ## 玩法待办
 
