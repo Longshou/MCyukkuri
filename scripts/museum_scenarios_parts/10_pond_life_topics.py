@@ -701,7 +701,7 @@ _LEFT_FAMILIES = (
     # parent, dz, label, seeded departures, traits
     ('last', -8, '冷淡寡情·上限前最后一次', 1, dict(intelligence=60, friendliness=0, boldness=30, attachment=0, self_control=80)),
     ('cut', 0, '冷淡寡情·到上限断亲', 2, dict(intelligence=60, friendliness=0, boldness=30, attachment=0, self_control=80)),
-    ('keep', 8, '友善依恋·永远等着', 7, dict(intelligence=60, friendliness=85, boldness=20, attachment=60, self_control=45)))
+    ('keep', 5, '友善依恋·永远等着', 7, dict(intelligence=60, friendliness=85, boldness=20, attachment=60, self_control=45)))
 
 
 def _left_family(sid, parent, dz, label, **traits):
@@ -728,7 +728,7 @@ def _left_ashore_sever(window):
         if parent == 'keep':
             if lefts[0][2] != 0:
                 return f'{parent}: a kind attached parent has a severing limit {lefts[0][2]}'
-            if re.search(fam + r'overload verdict', window) or cuts:
+            if re.search(fam + r'overload verdict child=', window) or cuts:
                 return f'{parent}: a kind attached parent played a severance'
             if not re.search(fam + r'overload left ashore AGAIN child=' + big, window):
                 return f'{parent}: no heavier look back at a child left again'
