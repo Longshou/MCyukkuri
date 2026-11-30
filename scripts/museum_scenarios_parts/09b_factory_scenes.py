@@ -29,7 +29,7 @@ add('factory_line', 'plant', '加工所：从围栏到馒头', '加工所：从�
     '约一分半。可用「实用」里的快进',
     [_plant_cart(-17, 0), _plant_cart(8, 0), *_factory_pen('factory_line', 0, _line_specs)],
     late=[set_status('lead', 'needs.wetness', 80), set_status('pen_a', 'needs.wetness', 5)],
-    env=DAY, vantage=_PVANTAGE, capture=dict(follow=sel('lead'), camera=(3, 1.4, 3), shots=tuple(range(60, 1400, 10)), sequences=()),
+    env=DAY, vantage=_PVANTAGE, capture=dict(follow=f'@e[tag={tag("lead")},limit=1]', camera=(3, 1.4, 3), shots=tuple(range(60, 1400, 10)), sequences=()),
     reads=[('读带队个体', f'yukkuri status {sel("lead")} raw'), ('读冷冻台出料桶', _plant_barrel(16, 2))])
 
 _back_specs = (('lead', 'reimu', -2, 'teen', 60, False), ('mate', 'marisa', 1, 'teen', 40, False))
@@ -49,7 +49,7 @@ add('factory_cull', 'plant', '加工所：压榨槽线', '加工所：压榨槽�
     '压板先半降、再全降，被压成残骸后变成骨粉进木桶。',
     '约一分钟到两分钟',
     [_plant_cart(-17, 14), *_factory_pen('factory_cull', 14, _cull_specs)],
-    env=DAY, vantage=(-8, 20, 180, -14), capture=dict(follow=sel('lead'), camera=(3, 1.4, 3), shots=tuple(range(60, 1000, 10)), sequences=()),
+    env=DAY, vantage=(-8, 20, 180, -14), capture=dict(follow=f'@e[tag={tag("lead")},limit=1]', camera=(3, 1.4, 3), shots=tuple(range(60, 1000, 10)), sequences=()),
     reads=[('读压榨槽出料桶', _plant_barrel(-5, 16))])
 
 add('factory_exits', 'plant', '加工所：车被毁、吊臂被拆', '加工所：车被毁、吊臂被拆',
