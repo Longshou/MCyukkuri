@@ -1,18 +1,20 @@
 package io.github.longshou.mcyukkuri.interaction;
 
 /**
- * The care wheel's hit testing in GUI pixels from the wheel centre, shared by drawing and clicking. Sector 0 is straight up and the
- * sectors run clockwise; the actions of the open category fan out over the outer ring around the category's own angle.
+ * The care wheel's hit testing in design units from the wheel centre (the screen scales design units to the window), shared by drawing
+ * and by the pointer. Sector 0 is straight up and the sectors run clockwise; the actions of the open category fan out over the outer
+ * ring around the category's own angle. The centre is a dead zone: the pointer there (or on a category, or on empty ring) selects nothing.
  */
 public final class WheelGeometry {
-    /** Hub radius, the inner ring (categories), the outer ring (actions). */
-    public static final double HUB = 26, INNER_FROM = 30, INNER_TO = 70, OUTER_FROM = 74, OUTER_TO = 118;
+    /** Dead zone radius, the inner ring (categories), the outer ring (actions). */
+    public static final double DEAD = 26, INNER_FROM = 30, INNER_TO = 70, OUTER_FROM = 74, OUTER_TO = 118;
     private static final double FAN_STEP_MAX = 38, FAN_TOTAL_MAX = 174;
 
-    public enum Kind { NONE, HUB, GROUP, ENTRY }
+    /** NONE: nothing selected (dead zone, empty ring). GROUP: a category (opens its fan, never acts). ENTRY: an action. */
+    public enum Kind { NONE, GROUP, ENTRY }
 
     public record Hit(Kind kind, int group, int entry) {
-        static final Hit NONE = new Hit(Kind.NONE, -1, -1), HUB = new Hit(Kind.HUB, -1, -1);
+        public static final Hit NONE = new Hit(Kind.NONE, -1, -1);
     }
 
     private WheelGeometry() {}
@@ -40,14 +42,13 @@ public final class WheelGeometry {
 
     /**
      * @param sizes     the number of actions in each category, in drawing order
-     * @param open      the category whose actions are fanned out, or -1
+     * @param open      the category whose actions are fanned out, or -1 (the pointer's own category when it is on the inner ring)
      * @param twoRings  false for a single ring of direct actions
      */
     public static Hit hit(double dx, double dy, int[] sizes, int open, boolean twoRings) {
         double r = Math.hypot(dx, dy);
-        if (r < HUB) return Hit.HUB;
         int groups = sizes.length;
-        if (groups == 0 || r > OUTER_TO) return Hit.NONE;
+        if (r < DEAD || groups == 0 || r > OUTER_TO) return Hit.NONE;
         double degrees = Math.toDegrees(Math.atan2(dy, dx));
         if (!twoRings) return new Hit(Kind.ENTRY, sectorAt(degrees, groups), 0);
         if (r <= (INNER_TO + OUTER_FROM) / 2) return new Hit(Kind.GROUP, sectorAt(degrees, groups), -1);

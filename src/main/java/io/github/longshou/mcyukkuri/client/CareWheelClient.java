@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.interaction.WheelService;
 import io.github.longshou.mcyukkuri.network.WheelPayload;
@@ -11,48 +12,72 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The care wheel's key (default R, rebindable): aims at the individual under the crosshair, asks the server what applies to it and
- * opens {@link CareWheelScreen} with the answer. Holding the key and releasing it on an action runs it; tapping the key keeps the
- * wheel open for clicking.
+ * The care wheel's key (default R, rebindable): holding it aims at the individual under the crosshair, shows {@link CareWheelHud} at
+ * once and asks the server what applies to it; releasing the key runs the action the pointer is on. While the wheel is open the mouse
+ * moves its pointer instead of the camera, and attacking, using and the hotbar wheel are held back so nothing else happens by accident.
  */
 final class CareWheelClient {
     static final KeyMapping KEY = new KeyMapping("key.mcyukkuri.care_wheel", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.mcyukkuri");
     /** How far the crosshair picks an individual: the voice's reach (the server checks each action's own reach and who can hear). */
     private static final double REACH = WheelService.VOICE;
-    /** When the key press that asked for the wheel happened; a wheel opened by a press shorter than {@link CareWheelScreen#TAP_MILLIS} stays open. */
-    private static long pressed;
+    /** Sensitivity at which vanilla's turn formula (0.6 s + 0.2, cubed) gives no turn at all. */
+    private static final double FROZEN = -0.2 / 0.6;
 
     private CareWheelClient() {}
 
-    static void keys(RegisterKeyMappingsEvent event) { event.register(KEY); }
+    static void hook(IEventBus modBus) {
+        WheelPayload.Sync.installClientReceiver(CareWheelClient::answer);
+        modBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(KEY));
+        modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAboveAll(MCYukkuri.id("care_wheel"), CareWheelHud::render));
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, CareWheelClient::tick);
+        NeoForge.EVENT_BUS.addListener(CalculatePlayerTurnEvent.class, event -> {
+            if (!CareWheelHud.active()) return;
+            event.setMouseSensitivity(FROZEN);
+            event.setCinematicCameraEnabled(false);
+        });
+        NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, event -> {
+            if (CareWheelHud.active()) event.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, event -> {
+            if (CareWheelHud.active()) event.setCanceled(true);
+        });
+    }
 
-    static void tick(ClientTickEvent.Post event) {
+    private static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
+        if (CareWheelHud.active()) {
+            CareWheelHud.tick();
+            while (KEY.consumeClick()) { } // a press while the wheel is up (a follow-up wheel waiting for it) is not a new wheel
+            return;
+        }
         while (KEY.consumeClick()) {
-            if (mc.screen != null || mc.player == null || mc.level == null) continue;
+            // Only a key that is still down opens it (a tap shorter than a tick has nothing to hold).
+            if (mc.screen != null || mc.player == null || mc.level == null || !KEY.isDown()) continue;
             // Nothing aimed at: the yard wheel (the server answers with a message when none of the player's pets is in earshot).
             var target = pick(mc);
-            pressed = System.currentTimeMillis();
+            CareWheelHud.begin(target == null ? WheelService.NO_TARGET : target.getId(), target == null ? Component.empty() : target.getDisplayName());
             PacketDistributor.sendToServer(new WheelPayload.Open(target == null ? WheelService.NO_TARGET : target.getId()));
         }
     }
 
-    /** The server's answer: open the wheel, unless the player has since opened something else. */
-    static void open(WheelPayload.Sync sync) {
-        var mc = Minecraft.getInstance();
-        if (mc.screen != null || mc.level == null) return;
-        if (sync.entityId() == WheelService.NO_TARGET) {
-            mc.setScreen(new CareWheelScreen(sync, Component.empty(), pressed));
-            return;
-        }
-        if (mc.level.getEntity(sync.entityId()) == null) return;
-        mc.setScreen(new CareWheelScreen(sync, mc.level.getEntity(sync.entityId()).getDisplayName(), pressed));
+    /** The server's answer: fills the wheel that is waiting for it (none if the key has been let go since). */
+    private static void answer(WheelPayload.Sync sync) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return;
+        var entity = sync.entityId() == WheelService.NO_TARGET ? null : level.getEntity(sync.entityId());
+        if (sync.entityId() != WheelService.NO_TARGET && entity == null) return;
+        CareWheelHud.answer(sync, entity == null ? Component.empty() : entity.getDisplayName());
     }
 
     private static YukkuriEntity pick(Minecraft mc) {
@@ -66,12 +91,5 @@ final class CareWheelClient {
         var hit = ProjectileUtil.getEntityHitResult(player, from, to, new AABB(from, to).inflate(1),
                 entity -> entity instanceof YukkuriEntity && entity.isAlive() && !entity.isSpectator(), reach * reach);
         return hit == null ? null : (YukkuriEntity) hit.getEntity();
-    }
-
-    /** Whether the wheel key is still down (a mouse button binding counts as released, so it behaves as a tap). */
-    static boolean held() {
-        var key = KEY.getKey();
-        return key.getType() == InputConstants.Type.KEYSYM
-                && InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), key.getValue());
     }
 }

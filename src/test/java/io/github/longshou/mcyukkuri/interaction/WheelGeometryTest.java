@@ -12,9 +12,10 @@ final class WheelGeometryTest {
         return WheelGeometry.hit(radius * Math.cos(rad), radius * Math.sin(rad), sizes, open, twoRings);
     }
 
-    @Test void theHubIsTheCentreDisc() {
-        assertEquals(WheelGeometry.Kind.HUB, WheelGeometry.hit(0, 0, FIVE, -1, true).kind());
-        assertEquals(WheelGeometry.Kind.HUB, WheelGeometry.hit(10, -10, FIVE, -1, true).kind());
+    @Test void theCentreIsADeadZoneThatSelectsNothing() {
+        assertEquals(WheelGeometry.Kind.NONE, WheelGeometry.hit(0, 0, FIVE, -1, true).kind());
+        assertEquals(WheelGeometry.Kind.NONE, WheelGeometry.hit(10, -10, FIVE, 2, true).kind());
+        assertEquals(WheelGeometry.Kind.NONE, WheelGeometry.hit(0, 0, new int[] {1}, -1, false).kind());
     }
 
     @Test void theInnerRingOnlyOpensCategoriesAndNeverReturnsAnAction() {
@@ -51,7 +52,7 @@ final class WheelGeometryTest {
         assertEquals(mid, WheelGeometry.fanMid(mid, 3, 1), 1e-9);
     }
 
-    @Test void aSingleRingIsDirectActionsFromTheHubToTheRim() {
+    @Test void aSingleRingIsDirectActionsFromTheDeadZoneToTheRim() {
         int[] three = {1, 1, 1};
         var up = at(-90, 100, three, -1, false);
         assertEquals(WheelGeometry.Kind.ENTRY, up.kind());
