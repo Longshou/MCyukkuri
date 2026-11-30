@@ -453,7 +453,7 @@ def _load_estimates(window, owner, intelligence):
         real, est, sigma, margin, limit = map(float, m.groups()[:5])
         if not any(abs(sigma - a) <= .0011 for a in allowed):
             return f'{owner}: load estimate sigma={sigma} is not the formula\'s for intelligence {intelligence} {allowed}', rows
-        if abs(est / real - 1) > sigma + .003:
+        if real > 0 and abs(est / real - 1) > sigma + .003:
             return f'{owner}: perceived {est} is further than sigma {sigma} from the real {real}', rows
         if abs(limit - .85 - margin) > .0011:
             return f'{owner}: limit {limit} is not the warning line plus margin {margin}', rows
@@ -546,10 +546,12 @@ def _load_misjudge(window):
             return f'{parent}: her first read after the near miss did not have the halved error {_load_sigma(intelligence, 1):.3f}: {after[0]}'
         heavy = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r'[^\n]* load heavy hat=' + boats + r'[^\n]* reason=unload_ashore', window[miss.end():])
         if parent == 'dim':
-            if not any(row[5] for row in after):
-                return 'dim: never read the overloaded hull within her limit after the near miss'
-            if heavy:
-                return 'dim: unloaded although she read the hull within her limit'
+            # she sails on while her read stays within her limit; the hull keeps growing and each survived draw sharpens her read,
+            # so she turns for the bank only once a read puts it past her limit
+            if not after[0][5]:
+                return 'dim: her first read after the near miss was already past her limit'
+            if heavy and not any(not row[5] and row[0] < miss.end() + heavy.start() for row in after):
+                return 'dim: unloaded though no read of hers had put the hull past her limit'
         else:
             if not any(not row[5] for row in after):
                 return f'{parent}: never read the overloaded hull as past her limit after the near miss'
@@ -1244,7 +1246,7 @@ _severance_scene('hat_sever_sulk', '超载断亲：赌气哼走',
 pond('hat_load_warning', '载重警戒：谨慎亲油卸人，大胆亲油照划', '载重警戒：谨慎亲油卸人，大胆亲油照划',
      '两位亲油带着同样的孩子，帽船同样吃水下沉进载重警戒（真实载重 0.96，不超载）：北侧聪明谨慎的亲油从帽的下沉和多晃读出载重已近上限，划回岸边卸下全家，再出航只带载得下的孩子；南侧愚钝、大胆又依恋孩子的亲油读不准，只觉得还在自己肯接受的范围，照常划着',
      '约 5 分钟，建议倍速',
-     [*_overload_family('hat_load_warning', 'early', -4, False, '智90·谨慎', intelligence=90, boldness=20, attachment=25, friendliness=70),
+     [*_overload_family('hat_load_warning', 'early', -4, False, '智90·谨慎', intelligence=90, boldness=30, attachment=30, friendliness=70),
       *_overload_family('hat_load_warning', 'rash', 4, False, '智10·大胆依恋', intelligence=10, boldness=85, attachment=85, friendliness=50)],
      late=[f'execute as {sel("early")} on vehicle run tag @s add seat_reload',
            *_overload_growth('early', _WARNING_STEPS), *_overload_growth('rash', _WARNING_STEPS)],
@@ -1275,7 +1277,7 @@ pond('hat_load_warning', '载重警戒：谨慎亲油卸人，大胆亲油照划
 # One step into just-over capacity: the head young to 0.39 (load 1.06 of capacity, capsize chance 6 percent). The roll nearly always
 # survives, which is the near miss.
 _MISJUDGE_STEPS = ((3, 163750),)
-_LOAD_PARENTS = (('wise', 90, dict(intelligence=90, boldness=20, attachment=25, friendliness=60), '智90·谨慎'),
+_LOAD_PARENTS = (('wise', 90, dict(intelligence=90, boldness=30, attachment=30, friendliness=60), '智90·谨慎'),
                  ('mid', 50, dict(intelligence=50, boldness=50, attachment=50, friendliness=60), '智50·中等'),
                  ('dim', 10, dict(intelligence=10, boldness=70, attachment=70, friendliness=50), '智10·大胆依恋'))
 

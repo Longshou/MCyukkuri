@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
+import io.github.longshou.mcyukkuri.headwear.LoadSense;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
@@ -146,13 +147,16 @@ public final class AquaticLife {
         hat.nearMiss();
         var parent = hat.owner();
         if (parent == null || !parent.isAlive() || parent.life().isSleeping() || parent.getVehicle() != hat) return;
+        int misses = hat.nearMisses(), intelligence = parent.life().personality().intelligence();
+        GameplayLog.event(parent, "aquatic", "hull feels heavy hat={} ratio={} near_misses={}", hat.getUUID(),
+                String.format(Locale.ROOT, "%.3f", ratio), misses);
+        // the first scare, and each one that still sharpens her read; once she reads it as well as she can, a survived draw is no news
+        if (misses > 1 && LoadSense.sigma(intelligence, misses - 1) <= LoadSense.sigma(intelligence, misses) + 1e-9) return;
         parent.getLookControl().setLookAt(hat, 30, 30);
         parent.showReaction("teary", Behaviors.BOAT_ROCK_STARTLE, FaceTier.Tier.SHORT);
-        GameplayLog.event(parent, "aquatic", "hull feels heavy hat={} ratio={} near_misses={}", hat.getUUID(),
-                String.format(Locale.ROOT, "%.3f", ratio), hat.nearMisses());
     }
 
-    /** The real overload outcome, after the occupants were thrown, at the {@code ratio} (load over capacity) that capsized it: an
+    /** The real overload outcome, after the occupants were thrown, at the {@code ratio} (load over capacity) that capsized it: the
      *  parent weighs the largest young that is no helpless newborn ({@link SeveranceVerdict}: the danger of the load
      *  against her temperament, her bond to it and its siblings). The verdict is played out in view by {@link LeaveBehind}, which
      *  makes the cut (a simple kind one, {@code Gate.SIMPLE_KIND}, never cuts); genealogy and the child's recognition stay intact. */
