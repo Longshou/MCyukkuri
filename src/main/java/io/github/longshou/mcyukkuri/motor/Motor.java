@@ -351,11 +351,14 @@ public final class Motor {
         if (host instanceof SurfaceHost surface && !surface.mountable(body)) return false;
         // Moving from one vehicle to another (a grab off the placed hat) leaves the old one where the body stands.
         Entity oldRoot = body.getRootVehicle();
+        Vec3 stood = body.position();
         boolean previous = DISMOUNTING.get();
         DISMOUNTING.set(true);
         boolean mounted;
         try { mounted = body.startRiding(host, true); } finally { DISMOUNTING.set(previous); }
         if (!mounted) return false;
+        // Vanilla vehicles (a minecart) put a leaving rider beside themselves; the body left where it stood, and the new seat takes it from there.
+        if (oldRoot != body && body.position().distanceToSqr(stood) > 1e-6) body.setPos(stood.x, stood.y, stood.z);
         GameplayLog.event(body, "body", "mount host={} cause={}", host.getUUID(), cause);
         // The mount is the transition: the moved body's own attach slot and nudge-out run here, once (settle never mounts).
         Attach.settle(body, cause);

@@ -59,6 +59,10 @@ final class SceneGeometry {
             if (entity instanceof HangingEntity hanging) {
                 row.addProperty("hanging", true);
                 row.addProperty("supported", hanging.survives());
+            } else if (entity instanceof io.github.longshou.mcyukkuri.plant.ArmClaw claw) {
+                // A loading claw hangs from its arm's rope, not from the ground.
+                row.addProperty("hanging", true);
+                row.addProperty("supported", claw.arm() != null && source.getLevel().getBlockEntity(claw.arm()) instanceof io.github.longshou.mcyukkuri.plant.LoadingArmBlockEntity);
             } else {
                 row.addProperty("supported", supported(entity, box));
             }

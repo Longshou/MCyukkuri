@@ -76,6 +76,8 @@ public final class ArmClaw extends Entity {
 
     @Override protected boolean canAddPassenger(Entity passenger) { return getPassengers().isEmpty(); }
     @Override protected Vec3 getPassengerAttachmentPoint(Entity rider, EntityDimensions dimensions, float scale) { return Vec3.ZERO; }
+    /** A rider leaves where it stands, never moved aside by vanilla. */
+    @Override public Vec3 getDismountLocationForPassenger(net.minecraft.world.entity.LivingEntity passenger) { return passenger.position(); }
     @Override public boolean isPickable() { return false; }
     @Override public boolean isPushable() { return false; }
     @Override public boolean isNoGravity() { return true; }

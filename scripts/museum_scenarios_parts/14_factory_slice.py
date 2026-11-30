@@ -85,3 +85,14 @@ _fc['allow_fate'] = [dict(kind='death', who=f'uuid={_uuid_text("factory_cull", s
 
 _smoke('factory_exits', 1500, [r'\[plant\][^\n]* release cause=cart_gone', r'\[plant\][^\n]* release cause=arm_removed'], forbid=[
     r'\[plant\][^\n]* plant_stall', r'nudge refused', r'rawInWall', r'suffocat'])
+
+# The exits are real losses done to a running line: a loaded cart is killed the moment it carries a rider, a new cart is supplied
+# for the second body, and the arm block is taken away while its claw carries that body.
+_fx = next(s for s in S if s.id == 'factory_exits').smoke
+_arm_a1 = f'{_PX - 28} {FEET + 6} {_PZ}'
+_fx['commands'] = [
+    *[(t, 'kill @e[type=minecraft:minecart,tag=plant_cart,nbt={Passengers:[{}]},limit=1,distance=..80]') for t in range(120, 560, 4)],
+    (600, 'execute unless entity @e[type=minecraft:minecart,tag=plant_cart,distance=..80] run summon minecraft:minecart ~-16.5 ~ ~.5'),
+    *[(t, f'execute if entity @e[type=mcyukkuri:arm_claw,nbt={{Passengers:[{{}}]}},distance=..80] run setblock {_arm_a1} minecraft:air')
+      for t in range(620, 1000, 4)],
+]
