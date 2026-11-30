@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | runtime hair physics | `.worktrees/wp-hair-physics` | src/main/java/io/github/longshou/mcyukkuri/pose/HairSim.java,src/main/java/io/github/longshou/mcyukkuri/client/YukkuriModel.java,src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java,src/test/java,standards/yukkuri-library/BRAID.md,standards/yukkuri-library/motions/variants |
 | remove old factory (v9 §11) | `.worktrees/wp-plant-demolish` | human/Plant*, human/Factory*, LegacyFactoryOutput, HumanWorld factory blocks, plant resources, FA-01..09/FC-01..03, field plant |
+| Loading arm guide rail + trolley art (factory) | `.worktrees/wp-loading-arm-rail` | art/props/factory-machines/, src/main/resources/assets/mcyukkuri/ (loading_arm*), art/catalog.json, art/runtime-sources.json, art/CATALOG.md |
 
 ## 玩法待办
 
