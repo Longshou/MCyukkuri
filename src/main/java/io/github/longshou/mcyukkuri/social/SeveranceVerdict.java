@@ -30,6 +30,16 @@ public final class SeveranceVerdict {
                 - .45 * t.attached() - .30 * Temperament.ramp(in.bond(), 0, 60) + (in.siblings() ? .15 * t.caring() : 0);
     }
 
+    /** The standing burden of a hull that keeps leaving its biggest child ashore (about 1.18x capacity): the severity of that route. */
+    public static final double LEFT_ASHORE_SEVERITY = .15;
+
+    /** How many departures with the same child left ashore she bears before she severs it: 6 at the edge of her resolve down to 3 at its
+     *  top; 0 when she never would (her verdict stays KEEP). Same weighing as {@link #decide(Inputs)}, so a parent who keeps it keeps waiting. */
+    public static int leftAshoreLimit(Inputs in) {
+        if (decide(in) == Verdict.KEEP) return 0;
+        return 6 - (int) Math.round(3 * Math.clamp((resolve(in) - .40) / .50, 0, 1));
+    }
+
     public static Verdict decide(Inputs in) {
         if (in.cause() == Cause.OVERLOAD && in.t().is(Gate.SIMPLE_KIND)) return Verdict.KEEP;
         return decide(in.t(), resolve(in));

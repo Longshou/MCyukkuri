@@ -156,6 +156,18 @@ public final class AquaticLife {
         parent.showReaction("teary", Behaviors.BOAT_ROCK_STARTLE, FaceTier.Tier.SHORT);
     }
 
+    /** Her young a hull that cannot carry the family may cost her: alive, still acknowledged, no helpless newborn. */
+    static List<YukkuriEntity> severable(YukkuriEntity parent) {
+        return young(parent).stream().filter(y -> y.isAlive() && Bonds.parentOf(parent, y) && !y.childhood().needsNewbornCare()).toList();
+    }
+
+    /** What she weighs about this child over an overloaded hull of this danger: her temperament, her bond to it, its siblings. */
+    static SeveranceVerdict.Inputs weigh(YukkuriEntity parent, YukkuriEntity child, double severity) {
+        int bond = YukkuriWorldData.get((ServerLevel) parent.level()).affinity(parent.getUUID(), child.getUUID());
+        return new SeveranceVerdict.Inputs(parent.life().personality().temperament(), severity, bond,
+                severable(parent).size() > 1, SeveranceVerdict.Cause.OVERLOAD);
+    }
+
     /** The real overload outcome, after the occupants were thrown, at the {@code ratio} (load over capacity) that capsized it: the
      *  parent weighs the largest young that is no helpless newborn ({@link SeveranceVerdict}: the danger of the load
      *  against her temperament, her bond to it and its siblings). The verdict is played out in view by {@link LeaveBehind}, which
@@ -163,15 +175,12 @@ public final class AquaticLife {
     static void overloadCapsized(PlacedHatEntity hat, double ratio) {
         var parent = hat.owner();
         if (parent == null || !parent.isAlive()) return;
-        var candidates = young(parent).stream().filter(y -> y.isAlive() && Bonds.parentOf(parent, y) && !y.childhood().needsNewbornCare()).toList();
-        candidates.stream().max(Comparator.comparingDouble(y -> y.growthScale() * y.getScale())).ifPresent(child -> {
-            int bond = YukkuriWorldData.get((ServerLevel) parent.level()).affinity(parent.getUUID(), child.getUUID());
-            var inputs = new SeveranceVerdict.Inputs(parent.life().personality().temperament(), SeveranceVerdict.overload(ratio), bond,
-                    candidates.size() > 1, SeveranceVerdict.Cause.OVERLOAD);
+        severable(parent).stream().max(Comparator.comparingDouble(y -> y.growthScale() * y.getScale())).ifPresent(child -> {
+            var inputs = weigh(parent, child, SeveranceVerdict.overload(ratio));
             var verdict = SeveranceVerdict.decide(inputs);
             GameplayLog.event(parent, "family", "overload verdict child={} verdict={} resolve={} severity={} bond={} siblings={} hat={}",
                     child.getUUID(), verdict, String.format(Locale.ROOT, "%.3f", SeveranceVerdict.resolve(inputs)),
-                    String.format(Locale.ROOT, "%.3f", inputs.severity()), bond, inputs.siblings(), hat.getUUID());
+                    String.format(Locale.ROOT, "%.3f", inputs.severity()), inputs.bond(), inputs.siblings(), hat.getUUID());
             LeaveBehind.remember(parent, child, verdict);
         });
     }

@@ -57,11 +57,15 @@ public final class Headcount {
         /** The size her hull refused it at (0: none): she does not set out again for it until it has grown (the hull is placed anew at each
          *  landing, so its identity cannot key this). */
         float fullSize;
+        /** How many departures in a row her hull left it on the bank (reset when it is aboard on any trip). */
+        int lefts;
         /** She decided to go and find it. */
         boolean seek;
     }
 
     private static final int MAX = 16, SEEN_NOW = 12, CRY_KEPT = 900;
+    /** How long after leaving a child her full hull refused she waits before she sets out for the same refusal again (ticks). */
+    private static final int RETRY = 2400;
 
     private final FamilyLife family;
     private final Map<UUID, Kid> kids = new LinkedHashMap<>();
@@ -153,7 +157,11 @@ public final class Headcount {
             // a glimpse only updates where and when she saw it; being together again is the reunion, and a new place is fresh evidence
             case NONE -> { if (together && (kid.tried != 0 || kid.seek)) reunited(child.getUUID(), kid); else if (kid.region != region) kid.tried = 0; }
         }
-        if (contact && e.isPassenger()) kid.fullSize = 0;
+        // it rides her hull (or her): the hull carries it after all, so no refusal is counted against it any more
+        if (contact && e.isPassenger()) {
+            kid.fullSize = 0;
+            kid.lefts = 0;
+        }
         kid.seen = child.blockPosition();
         kid.tick = now;
         kid.near = near;
@@ -359,9 +367,18 @@ public final class Headcount {
         kid.leftAt = now();
         kid.seek = false;
         kid.cryAt = -1;
-        if ("hull_full".equals(reason)) kid.fullSize = size;
+        if ("hull_full".equals(reason)) {
+            kid.fullSize = size;
+            kid.lefts++;
+        }
         if (kid.seen != null) kid.region = HeadcountMath.region(kid.seen.getX(), kid.seen.getZ());
-        GameplayLog.event(body(), "family", "headcount left child={} reason={} returns={}", id, reason, returns);
+        GameplayLog.event(body(), "family", "headcount left child={} reason={} returns={} lefts={}", id, reason, returns, kid.lefts);
+    }
+
+    /** How many departures in a row her full hull left this child on the bank. */
+    public int lefts(UUID id) {
+        var kid = kids.get(id);
+        return kid == null ? 0 : kid.lefts;
     }
 
     private void reunited(UUID id, Kid kid) {
@@ -411,14 +428,15 @@ public final class Headcount {
         return out;
     }
 
-    /** A child her hull refused is not left behind for again until it has grown (the same refusal after she lands the family and goes
-     *  again is not a reason to set out). She reads the child's size as she would to load it. */
+    /** A child her hull refused is not left behind for again at once (the same refusal after she lands the family is not a reason to set
+     *  out): it waits until the child has grown or {@link #RETRY} ticks have passed since she left it, and then she tries again (each try is
+     *  counted, see {@link #lefts}). She reads the child's size as she would to load it. */
     public boolean noRoomHeld() {
         for (var entry : kids.entrySet()) {
             var kid = entry.getValue();
             if (kid.fullSize > 0 && kid.account == Account.NONE
                     && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child
-                    && child.growthScale() * child.getScale() < kid.fullSize * 1.1f) return true;
+                    && now() - kid.leftAt < RETRY && child.growthScale() * child.getScale() < kid.fullSize * 1.1f) return true;
         }
         return false;
     }
@@ -452,6 +470,7 @@ public final class Headcount {
             value.putInt("Tried", kid.tried);
             value.putLong("LeftAt", kid.leftAt);
             value.putFloat("FullSize", kid.fullSize);
+            value.putInt("Lefts", kid.lefts);
             value.putBoolean("Seek", kid.seek);
             list.add(value);
         });
@@ -470,6 +489,7 @@ public final class Headcount {
             kid.tried = Math.clamp(value.getInt("Tried"), 0, 3);
             kid.leftAt = value.getLong("LeftAt");
             kid.fullSize = value.getFloat("FullSize");
+            kid.lefts = value.getInt("Lefts");
             kid.seek = value.getBoolean("Seek");
             kids.put(value.getUUID("Child"), kid);
         }

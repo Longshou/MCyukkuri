@@ -21,12 +21,14 @@ import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.SeveranceReaction;
 import io.github.longshou.mcyukkuri.social.SeveranceReaction.ParentStepInAnswer;
+import io.github.longshou.mcyukkuri.social.SeveranceVerdict;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict.Verdict;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.WaitAnswer;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -58,6 +60,8 @@ final class LeaveBehind implements Intent {
     /** Holds (ticks) when answering an interceding sibling: soothing beat, cold ignore/blocked-nudge flick, and speech-turn wait. */
     private static final int SOOTHE_HOLD = 50, IGNORE_HOLD = 36, ANSWER_QUIET_WAIT = 180;
 
+    private enum Stage { FIRST, AGAIN, LAST }
+
     /** A verdict already drawn at a capsize, waiting for the parent to stand where she can play it out (never saved). */
     private static final class Memo {
         final UUID child;
@@ -70,6 +74,8 @@ final class LeaveBehind implements Intent {
         int tries;
         /** The order is given: the child owns its departure and she only watches it go. */
         boolean ordered;
+        /** How many times she has left it ashore by now: the look back is longer and heavier from the second, and heaviest at her last warning. */
+        Stage stage = Stage.FIRST;
         /** The child's answer to "wait here", once it was shown (a retried beat does not repeat it). */
         WaitAnswer reply;
 
@@ -89,11 +95,29 @@ final class LeaveBehind implements Intent {
     }
 
     /** Her hull is too full for this young and she sets out without it: she looks back at it from the hull (a verdict still owed from
-     *  a capsize goes first). The same trade-off as the capsize, played where the hull's load rule already decided. */
+     *  a capsize goes first). The same trade-off as the capsize, played where the hull's load rule already decided. A child left again and
+     *  again is looked back at harder (departure 2 on, and the last one before her limit is her visible last warning); at her limit a parent
+     *  who can sever it turns the hull back and plays the overload verdict on the bank (the capsize path, over a hull that only ever carried
+     *  too little); one who cannot, or would not, only keeps the wait. */
     static void leftAshore(YukkuriEntity parent, YukkuriEntity child) {
         var t = parent.life().personality().temperament();
-        MEMOS.putIfAbsent(parent, new Memo(child.getUUID(), Verdict.KEEP, parent.level().getGameTime() + MEMO, true,
-                !t.is(Temperament.Gate.ATTACHED) && t.is(Temperament.Gate.HARSH)));
+        int count = parent.family().headcount().lefts(child.getUUID());
+        var inputs = AquaticLife.weigh(parent, child, SeveranceVerdict.LEFT_ASHORE_SEVERITY);
+        int limit = child.childhood().canSail() ? 0 : SeveranceVerdict.leftAshoreLimit(inputs);
+        GameplayLog.event(parent, "family", "overload left ashore child={} count={} limit={}", child.getUUID(), count, limit);
+        if (limit > 0 && count >= limit) {
+            var verdict = SeveranceVerdict.decide(inputs);
+            GameplayLog.event(parent, "family", "overload verdict child={} verdict={} resolve={} severity={} bond={} siblings={} cause=left_ashore count={} limit={}",
+                    child.getUUID(), verdict, String.format(Locale.ROOT, "%.3f", SeveranceVerdict.resolve(inputs)),
+                    String.format(Locale.ROOT, "%.3f", inputs.severity()), inputs.bond(), inputs.siblings(), count, limit);
+            remember(parent, child, verdict);
+            return;
+        }
+        var memo = new Memo(child.getUUID(), Verdict.KEEP, parent.level().getGameTime() + MEMO, true,
+                !t.is(Temperament.Gate.ATTACHED) && t.is(Temperament.Gate.HARSH));
+        memo.stage = limit > 0 && count == limit - 1 && count > 1 ? Stage.LAST : count > 1 ? Stage.AGAIN : Stage.FIRST;
+        if (MEMOS.putIfAbsent(parent, memo) == null && memo.stage != Stage.FIRST)
+            GameplayLog.event(parent, "family", "overload left ashore {} child={} count={} limit={}", memo.stage, child.getUUID(), count, limit);
     }
 
     /** She is saving her young: a verdict still owed waits for them and does not run out meanwhile (the rescue's own deadlines bound
@@ -156,13 +180,17 @@ final class LeaveBehind implements Intent {
         this.child = child;
         this.memo = memo;
         started = parent.level().getGameTime();
-        beat = memo.verdict == Verdict.DRIVE_COLD ? COLD_BEAT : WARM_BEAT;
+        // a child left again and again is looked at longer, the last time longest (she hesitates on the hull before she goes)
+        beat = memo.verdict == Verdict.DRIVE_COLD ? COLD_BEAT : memo.stage == Stage.LAST ? 2 * WARM_BEAT : memo.stage == Stage.AGAIN ? 3 * WARM_BEAT / 2 : WARM_BEAT;
         // only a child the hull left ashore answers on the spot; a driven child answers when it stands to go (DrivenOut)
-        hear = memo.ferry ? HEAR_WARM : 0;
+        hear = memo.ferry ? memo.stage == Stage.FIRST ? HEAR_WARM : 3 * HEAR_WARM / 2 : 0;
         String face, line;
         YukkuriAction clip = null;
         switch (memo.verdict) {
-            case KEEP -> { face = "puff_teary"; line = memo.ferry ? ReactionSpeech.leftAshore(memo.coldParent) : "keep_child"; }
+            case KEEP -> {
+                face = memo.stage == Stage.FIRST ? "puff_teary" : memo.coldParent ? "flick_dull" : "teary_frown";
+                line = memo.ferry ? ReactionSpeech.leftAshore(memo.coldParent) : "keep_child";
+            }
             case DRIVE_TEARFUL -> { face = "puff_teary"; line = "drive_child_tearful"; }
             default -> { face = "angry"; line = "drive_child_cold"; clip = YukkuriAction.MOOD_FLICK; }
         }
