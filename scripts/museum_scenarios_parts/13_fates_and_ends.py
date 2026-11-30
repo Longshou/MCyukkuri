@@ -315,7 +315,7 @@ _scene_end('hat_sever_freeze', [('freeze', 'alive=true and distress=false'), ('f
 _scene_end('hat_sever_sulk', [('sulk', 'alive=true and distress=false')],
            [('sulk', 'seen:family:overload verdict .*verdict=DRIVE_COLD'), ('sulk', 'seen:family:overload beat start .*verdict=DRIVE_COLD'),
             ('sulk', 'seen:family:parent dismissed child=')])
-_scene_end('hat_load_warning', [('early', _DRY), ('rash', 'alive=true and distress=false')],
+_scene_end('hat_load_warning', [('early', _DRY), ('rash', 'alive=true')],
            [('early', 'seen:aquatic:load estimate .*accept=false'), ('early', 'seen:aquatic:load heavy .*reason=unload_ashore'),
             ('early', 'seen:intent:end id=come_ashore result=DONE')],
            [('rash', 'seen:aquatic:load estimate .*accept=true')])

@@ -477,16 +477,18 @@ def _load_warning_choice(window):
         late = [row for row in rows if row[1] >= .9]
         if not late:
             return f'{parent}: never read the hull at its warning load (no load estimate at real >= 0.9)'
-        if re.search(r'\[hat\][^\n]*uuid=' + boats + r'[^\n]* capsized cause=too_heavy\b', window):
+        capsized = re.search(r'\[hat\][^\n]*uuid=' + boats + r'[^\n]* capsized cause=too_heavy\b', window)
+        # the cautious parent unloads in time; the dim one may let the growing hull overload (her misjudge) and play the overload verdict
+        if capsized and parent == 'early':
             return f'{parent}: the hull capsized from overload though its young grow only into the warning'
-        if list(re.finditer(r'\[family\][^\n]*uuid=' + owner + r'[^\n]* parent dismissed child=(\S+)', window)):
+        if list(re.finditer(r'\[family\][^\n]*uuid=' + owner + r'[^\n]* parent dismissed child=(\S+)', window)) and not capsized:
             return f'{parent}: dismissed a young without an overload capsize'
         heavy = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r'[^\n]* load heavy hat=' + boats + r'[^\n]* reason=unload_ashore', window)
         if parent == 'rash':
             if not any(row[5] for row in late):
                 return 'rash: never read the warning load as acceptable (accept=true at real >= 0.9)'
-            if heavy:
-                return 'rash: unloaded at the warning though she read it within her limit'
+            if heavy and not any(not row[5] and row[0] < heavy.start() for row in rows):
+                return 'rash: unloaded though no read of hers had put the hull past her limit'
             continue
         if not any(not row[5] for row in late):
             return 'early: never read the warning load as past her limit (accept=false at real >= 0.9)'

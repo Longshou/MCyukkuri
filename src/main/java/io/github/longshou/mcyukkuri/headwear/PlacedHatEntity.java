@@ -324,23 +324,20 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     private static List<Double> sizes(List<YukkuriEntity> bodies) {
         return bodies.stream().map(y -> (double) (y.growthScale() * y.getScale())).toList();
     }
-    /** Overload draws this hull survived (she reads it more accurately after each; not saved). */
-    private int nearMisses;
-    public int nearMisses() { return nearMisses; }
-    public void nearMiss() { nearMisses++; }
     /** How the reader sees this hull loaded with {@code bodies}: the real ratio against what she makes of it ({@link LoadSense}), and
      *  the limit she accepts it within (this hat's {@link PlacedHatBehavior#loadLimit} warning line plus her margin). A hull
      *  whose limit is not below 1 is read exactly. */
     private LoadSense.Read loadRead(YukkuriEntity reader, List<YukkuriEntity> bodies) {
-        return read(reader, getUUID(), nearMisses, behavior().loadLimit(this), hullScale() / HullBounds.SCALE, bodies);
+        return read(reader, getUUID(), behavior().loadLimit(this), hullScale() / HullBounds.SCALE, bodies);
     }
     /** The hull as its current riders load it. */
     public LoadSense.Read loadRead(YukkuriEntity reader) { return loadRead(reader, riders(null)); }
     /** One read of {@code bodies} on a hull of {@code scale}; {@code hull} is her own id when the hull is the hat she would put down. */
-    public static LoadSense.Read read(YukkuriEntity reader, UUID hull, int misses, double warning, double scale, List<YukkuriEntity> bodies) {
+    public static LoadSense.Read read(YukkuriEntity reader, UUID hull, double warning, double scale, List<YukkuriEntity> bodies) {
         double ratio = HullBounds.loadRatio(scale, sizes(bodies));
         if (warning >= 1) return new LoadSense.Read(ratio, ratio, 0, 0, warning);
         var personality = reader.life().personality();
+        int misses = LoadSense.misses(reader.getUUID());
         long seed = LoadSense.seed(reader.getUUID(), misses, bodies.stream().map(YukkuriEntity::getUUID).toList());
         var read = LoadSense.read(ratio, warning, personality.intelligence(), personality.boldness(), personality.attachment(), misses, seed);
         GameplayLog.limited(reader, "aquatic", "load.estimate." + Long.toHexString(seed) + "." + Math.round(ratio * 20), 600,

@@ -431,7 +431,7 @@ final class AquaticGoal extends Goal {
         if (hat != null) return AquaticLife.aboard(body, hat) ? !hat.loadRead(body).accepts()
                 : AquaticLife.onWater(hat) && hat.boardingRefusal(body) != null;
         var carried = body.getPassengers().stream().filter(p -> p instanceof YukkuriEntity).map(p -> (YukkuriEntity) p).toList();
-        return !carried.isEmpty() && !PlacedHatEntity.read(body, body.getUUID(), 0, HullPresentation.number("load_warning"),
+        return !carried.isEmpty() && !PlacedHatEntity.read(body, body.getUUID(), HullPresentation.number("load_warning"),
                 HatScale.of(body) / HullBounds.SCALE, carried).accepts();
     }
 

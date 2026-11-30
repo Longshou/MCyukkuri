@@ -17,6 +17,17 @@ class LoadSenseTest {
         for (int i = 1; i <= 100; i++) assertTrue(LoadSense.sigma(i) < LoadSense.sigma(i - 1));
     }
 
+    @Test void aParentKeepsWhatASurvivedOverloadTaughtHer() {
+        var parent = UUID.randomUUID();
+        assertEquals(0, LoadSense.misses(parent));
+        assertEquals(1, LoadSense.nearMiss(parent));
+        assertEquals(2, LoadSense.nearMiss(parent));
+        assertEquals(2, LoadSense.misses(parent));
+        assertNotEquals(LoadSense.seed(parent, 0, List.of()), LoadSense.seed(parent, LoadSense.misses(parent), List.of()));
+        LoadSense.forget(parent);
+        assertEquals(0, LoadSense.misses(parent));
+    }
+
     @Test void aSurvivedOverloadHalvesTheErrorDownToTheFloor() {
         assertEquals(LoadSense.sigma(10) / 2, LoadSense.sigma(10, 1), 1e-12);
         assertEquals(LoadSense.sigma(10) / 4, LoadSense.sigma(10, 2), 1e-12);
