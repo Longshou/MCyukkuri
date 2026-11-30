@@ -35,13 +35,15 @@ class TemperamentTest {
 
         double[] shares = {16.6, 35.7, 35.8, 16.7, 15.7, 5.9, 6.0, 18.0, 34.1, 15.7, 7.9,
                 12.2, 65.3, 34.4, 15.9, 17.7, 13.3, 22.9, 18.0, 35.5, 16.5, 35.6, 16.6, 8.5, 72.4,
-                15.3, 35.8, 35.9, 16.8, 8.5, 35.9, 16.8, 5.1};
+                15.3, 35.8, 35.9, 16.8, 8.5, 35.9, 16.8, 5.1, .24};
         var rare = EnumSet.of(Gate.SHY_REFUSAL, Gate.OBJECTS_TO_MOVE, Gate.GREEDY,
                 Gate.COMPOSED, Gate.DEVOTED_KIN, Gate.SEES_PAST_HAT);
+        // Two raw tails at once (intelligence <= 25 and friendliness >= 75): a corner of the population, well under one in a hundred.
+        var corner = EnumSet.of(Gate.SIMPLE_KIND);
         for (Gate gate : Gate.values()) {
             double share = 100.0 * Arrays.stream(wild).filter(t -> t.is(gate)).count() / wild.length;
-            assertEquals(shares[gate.ordinal()], share, 3, gate.name());
-            assertTrue(rare.contains(gate) ? share >= 2 && share <= 12 : share >= 5 && share <= 95, gate.name());
+            assertEquals(shares[gate.ordinal()], share, corner.contains(gate) ? .2 : 3, gate.name());
+            assertTrue(corner.contains(gate) ? share > 0 && share < 1 : rare.contains(gate) ? share >= 2 && share <= 12 : share >= 5 && share <= 95, gate.name());
         }
         double giving = Arrays.stream(wild).filter(t -> t.willingToGive() > 0).count() / (double) wild.length;
         assertTrue(giving >= .50 && giving <= .65);
