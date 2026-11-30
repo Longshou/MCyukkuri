@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
+| 永不断亲亲油二次出航、出航起跳卡在帽上 | `.worktrees/wp-aquatic-hold-fix` | aquatic/Headcount, aquatic/SetOut, headwear/PlacedHatEntity turn |
 
 ## 玩法待办
 
