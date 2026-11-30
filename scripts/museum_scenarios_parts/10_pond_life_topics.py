@@ -732,6 +732,8 @@ def _left_ashore_sever(window):
                 return f'{parent}: a kind attached parent played a severance'
             if not re.search(fam + r'overload left ashore AGAIN child=' + big, window):
                 return f'{parent}: no heavier look back at a child left again'
+            if len(lefts) > 1:
+                return f'{parent}: a parent who never severs set out again for the same refusal ({len(lefts)} departures)'
             if not re.search(fam + r'overload beat start child=' + big + r' verdict=KEEP ferry=true', window):
                 return f'{parent}: left the big child ashore without looking back at it'
             continue
@@ -762,7 +764,7 @@ def _left_ashore_sever(window):
 
 
 pond('hat_left_ashore_sever', '一次次留岸的最大孩子：数到上限就断亲', '一次次留岸的最大孩子：数到上限就断亲',
-     '三位亲油各在西岸，木棍在脚边，最大的孩子体型已超过一只帽单独载得动的量（载重约 1.25），小孩子载得下。她们之前已多次出航把大孩子留在岸上：北侧冷淡寡情的亲油离自己的上限还差一次，这次回头看孩子的神情比头一次更久更沉，是她最后一次警告；中间冷淡寡情的亲油这次已到上限，不再一走了之，回头靠岸带全家上岸，转向孩子冷冷说帽子满了、自己想办法，孩子按性格答话、走远，彻底断亲（演出同翻船断亲）；南侧友善依恋的亲油留岸次数再多也不断亲，每次都回头叮嘱它等着，回头的神情一次比一次重',
+     '三位亲油各在西岸，木棍在脚边，最大的孩子体型已超过一只帽单独载得动的量（载重约 1.25），小孩子载得下。她们之前已多次出航把大孩子留在岸上：北侧冷淡寡情的亲油离自己的上限还差一次，这次回头看孩子的神情比头一次更久更沉，是她最后一次警告；中间冷淡寡情的亲油这次已到上限，不再一走了之，回头靠岸带全家上岸，转向孩子冷冷说帽子满了、自己想办法，孩子按性格答话、走远，彻底断亲（演出同翻船断亲）；南侧友善依恋的亲油留岸次数再多也不断亲，这次回头叮嘱它等着，神情比头一次重，回岸后带全家在岸上等它长大，不再为它反复出航',
      '约 5 分钟，建议倍速',
      [y for parent, dz, label, _seeded, traits in _LEFT_FAMILIES for y in _left_family('hat_left_ashore_sever', parent, dz, label, **traits)],
      late=[Retry(f'yukkuri scenario lefts {sel(parent)} {sel(parent + "3")} {seeded}', sel(parent), tries=4, every=20, first=20)
@@ -770,7 +772,7 @@ pond('hat_left_ashore_sever', '一次次留岸的最大孩子：数到上限就�
      vantage=(bank_dx(0) - 2, 1, -90, 18),
      note='三家同一布置（0.43 体型的大孩子单独就超过载重上限，0.20 的小孩子载得下），亲油此前已把大孩子留岸若干次（场景用 `yukkuri scenario lefts` 写入历次留岸，真实的每次出航相隔数分钟）。日志 [family] overload left ashore child=… count=… limit=…（limit 由她的自利、耐性、依恋与对孩子的好感算出，3 到 6；0 即永不断亲）。'
           '北侧：count=limit-1 → overload left ashore LAST → overload beat start … ferry=true（久而沉的回头看）。中间：count=limit → overload verdict … cause=left_ashore → 靠岸卸人 → overload beat start … verdict=DRIVE_COLD ferry=false → overload orders child out → … → parent dismissed … direction=both。'
-          '南侧：limit=0，count 一路上升，只有 AGAIN 的回头看，没有 overload verdict。整窗不得有人饿死或溺水。' + _DESIRE_NOTE,
+          '南侧：limit=0，只有一次 AGAIN 的回头看，回岸后不再为它出航（孩子没长大 10%），没有 overload verdict。整窗不得有人饿死或溺水。' + _DESIRE_NOTE,
      reads=[(f'读{name}亲油', f'yukkuri status {sel(p)} raw') for p, name in (('last', '北侧'), ('cut', '中间'), ('keep', '南侧'))]
            + [('读中间亲油的大孩子', f'yukkuri status {sel("cut3")} raw')],
      capture=dict(shots=(1, 600, 2400, 5400), sequences=((600, 5400, 200),)),
@@ -778,7 +780,7 @@ pond('hat_left_ashore_sever', '一次次留岸的最大孩子：数到上限就�
                 expect=[rf'\[family\][^\n]*uuid={_uuid_text("hat_left_ashore_sever", p)} [^\n]* overload left ashore child=\S+ count=\d+ limit=\d+' for p in ('last', 'cut', 'keep')],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true',
                         r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b',
-                        r'\[body\][^\n]* death settled[^\n]*cause=(?!.*(?:drown|water))'],
+                        r'\[body\][^\n]* death settled'],
                 verify=_left_ashore_sever,
                 readout=[f'yukkuri status {sel(who + n)} raw' for who in ('last', 'cut', 'keep') for n in ('', '2', '3')]))
 

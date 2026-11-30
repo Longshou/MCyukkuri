@@ -103,7 +103,7 @@ final class LeaveBehind implements Intent {
         var t = parent.life().personality().temperament();
         int count = parent.family().headcount().lefts(child.getUUID());
         var inputs = AquaticLife.weigh(parent, child, SeveranceVerdict.LEFT_ASHORE_SEVERITY);
-        int limit = child.childhood().canSail() ? 0 : SeveranceVerdict.leftAshoreLimit(inputs);
+        int limit = leftAshoreLimit(child, inputs);
         GameplayLog.event(parent, "family", "overload left ashore child={} count={} limit={}", child.getUUID(), count, limit);
         if (limit > 0 && count >= limit) {
             var verdict = SeveranceVerdict.decide(inputs);
@@ -118,6 +118,15 @@ final class LeaveBehind implements Intent {
         memo.stage = limit > 0 && count == limit - 1 && count > 1 ? Stage.LAST : count > 1 ? Stage.AGAIN : Stage.FIRST;
         if (MEMOS.putIfAbsent(parent, memo) == null && memo.stage != Stage.FIRST)
             GameplayLog.event(parent, "family", "overload left ashore {} child={} count={} limit={}", memo.stage, child.getUUID(), count, limit);
+    }
+
+    /** How many departures leaving this child ashore she bears before she severs it (0: never; a child that can sail is not hers to weigh here). */
+    static int leftAshoreLimit(YukkuriEntity parent, YukkuriEntity child) {
+        return leftAshoreLimit(child, AquaticLife.weigh(parent, child, SeveranceVerdict.LEFT_ASHORE_SEVERITY));
+    }
+
+    private static int leftAshoreLimit(YukkuriEntity child, SeveranceVerdict.Inputs inputs) {
+        return child.childhood().canSail() ? 0 : SeveranceVerdict.leftAshoreLimit(inputs);
     }
 
     /** She is saving her young: a verdict still owed waits for them and does not run out meanwhile (the rescue's own deadlines bound

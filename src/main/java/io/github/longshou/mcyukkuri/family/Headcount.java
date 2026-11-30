@@ -432,14 +432,16 @@ public final class Headcount {
     }
 
     /** A child her hull refused is not left behind for again at once (the same refusal after she lands the family is not a reason to set
-     *  out): it waits until the child has grown or {@link #RETRY} ticks have passed since she left it, and then she tries again (each try is
-     *  counted, see {@link #lefts}). She reads the child's size as she would to load it. */
-    public boolean noRoomHeld() {
+     *  out): she waits with the family until the child has grown. Only a parent whose patience with it can run out ({@code wearsOut}) sets out
+     *  again for the same refusal, {@link #RETRY} ticks after she left it (each try is counted, see {@link #lefts}, and ends at her limit);
+     *  one who would never sever it just waits. She reads the child's size as she would to load it. */
+    public boolean noRoomHeld(Predicate<YukkuriEntity> wearsOut) {
         for (var entry : kids.entrySet()) {
             var kid = entry.getValue();
             if (kid.fullSize > 0 && kid.account == Account.NONE
                     && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child
-                    && now() - kid.leftAt < RETRY && child.growthScale() * child.getScale() < kid.fullSize * 1.1f) return true;
+                    && child.growthScale() * child.getScale() < kid.fullSize * 1.1f
+                    && (now() - kid.leftAt < RETRY || !wearsOut.test(child))) return true;
         }
         return false;
     }
