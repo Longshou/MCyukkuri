@@ -2308,8 +2308,8 @@ _wake_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('wake_
               (120, f'yukkuri scenario care_click {sel("wake_timid")} cmd_come'),
               (130, f'yukkuri scenario care_click {sel("wake_wall")} cold'),
               (140, f'yukkuri scenario care_click {sel("wake_wall")} cmd_come'),
-              (260, f'yukkuri scenario care_click {sel("wake_timid")} cold'),
-              (300, f'yukkuri scenario care_click {sel("wake_bold")} cold'),
+              (170, f'yukkuri scenario care_click {sel("wake_timid")} cold'),
+              (210, f'yukkuri scenario care_click {sel("wake_bold")} cold'),
               (520, 'yukkuri scenario tool_operator leave')]
 
 
@@ -2327,12 +2327,11 @@ def _wake_check(window):
         faces[pet] = _field(woke[0][1][2], 'wake_face')
     if faces[_wake_t] != 'startle' or faces[_wake_b] != 'grumpy':
         return f'The timid sleeper wakes startled and the bold one grumpy, got {faces}'
-    t_woke = rows(_wake_t, r'woke by=owner_scold')[0][0]
-    if t_woke < 255 or rows(_wake_t, r'end source=fatigue') and rows(_wake_t, r'end source=fatigue')[0][0] < 255:
-        return 'The mild call must not wake the timid sleeper before the scold'
+    if rows(_wake_t, r'end source=fatigue[^\n]*cause=rested'):
+        return 'The timid sleeper must wake by the scold, not by finishing its sleep'
     if not rows(_wake_t, r'action=cmd_come reason=unheard'):
         return 'The mild call at a sleeper 8 blocks away must be refused as unheard'
-    if rows(_wake_w, r'woke by=owner_scold') or rows(_wake_w, r'end source=fatigue'):
+    if rows(_wake_w, r'woke by=owner_scold') or rows(_wake_w, r'end source=fatigue[^\n]*cause=(?!rested)'):
         return 'The sleeper behind the thick wall must not be woken'
     if not rows(_wake_w, r'action=cold reason=unheard'):
         return 'The scold through a thick wall must be refused as unheard'

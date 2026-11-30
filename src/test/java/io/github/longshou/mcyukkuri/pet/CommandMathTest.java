@@ -33,7 +33,7 @@ final class CommandMathTest {
 
     @Test void aLoudScoldReachesASleeperAndAWallShutsItOut() {
         double carry = io.github.longshou.mcyukkuri.perception.Hearing.radius(io.github.longshou.mcyukkuri.perception.Cue.OWNER_SCOLD.loudness, 50, false, true, false, 0);
-        assertTrue(carry > 8 && carry < 12, "a sleeper hears a scold from about 8 to 11 blocks, got " + carry);
+        assertTrue(carry > 9 && carry < 14, "a sleeper hears a scold from about 10 to 13 blocks, got " + carry);
         assertTrue(io.github.longshou.mcyukkuri.perception.Hearing.radius(io.github.longshou.mcyukkuri.perception.Cue.OWNER_SCOLD.loudness, 50, false, true, false, 3) < 2,
                 "a thick wall leaves it a block or two");
     }

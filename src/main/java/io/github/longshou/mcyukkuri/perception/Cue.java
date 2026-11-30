@@ -35,10 +35,10 @@ public enum Cue {
     /** The owner calls a pet by voice (the four commands, a scold or a question from afar): a mild sound, so a sleeper does not hear it. */
     OWNER_CALL(16, null, false),
     /**
-     * The owner scolds a pet aloud: loud, so it reaches a sleeper (at the sleeper's fraction of the carry, about 9 to 11 blocks in the open,
+     * The owner scolds a pet aloud: loud, so it reaches a sleeper (at the sleeper's fraction of the carry, about 10 to 13 blocks in the open,
      * a thick wall leaves a block or two) and wakes it; a mild call does not.
      */
-    OWNER_SCOLD(24, null, true),
+    OWNER_SCOLD(28, null, true),
     THUNDER(96, null, true);
 
     public enum Need { WATER, FOOD, PLAY }
