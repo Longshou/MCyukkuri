@@ -86,8 +86,8 @@ _fc['allow_fate'] = [dict(kind='death', who=f'uuid={_uuid_text("factory_cull", s
 _smoke('factory_exits', 1500, [r'\[plant\][^\n]* release cause=cart_gone', r'\[plant\][^\n]* release cause=arm_removed'], forbid=[
     r'\[plant\][^\n]* plant_stall', r'nudge refused', r'rawInWall', r'suffocat'])
 
-# The exits are real losses done to a running line: a loaded cart is killed the moment it carries a rider, a new cart is supplied
-# for the second body, and the arm block is taken away while its claw carries that body.
+# The exits are real losses done to running lines: the near line's loaded cart is killed the moment it carries a rider, and the
+# far line's arm block is taken away while its claw carries a body.
 _fx = next(s for s in S if s.id == 'factory_exits').smoke
 _arm_a1 = f'{_PX - 28} {FEET + 6} {_PZ}'
 _fx['commands'] = [
