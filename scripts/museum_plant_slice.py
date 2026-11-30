@@ -134,10 +134,10 @@ class Slice:
         self.put(15, RAIL, d + 1, 'mcyukkuri:loading_arm_rail[shape=north_south]')
         self.put(15, RAIL, d + 2, 'mcyukkuri:loading_arm_rail[shape=end_north]')
         self.nbt(12, RAIL, d, '{Jobs:[' + self.unload_job(13, (15, 2, d + 2), d, sink=(15, 1, d + 2)) + ']}')
-        self.gantry([12, 14], d)
-        for side in (-2, 2):
-            self.line(15 + side, 0, d + 1, 15 + side, RAIL, d + 1, 'minecraft:iron_bars')
-            self.put(15 + side // 2, RAIL, d + 1, 'minecraft:iron_bars')
+        self.gantry([12], d)
+        # the corner leg is held from the east only: a post west of it would stand in the stop cell's corridor (the claw clears every block near its path)
+        self.line(17, 0, d + 1, 17, RAIL, d + 1, 'minecraft:iron_bars')
+        self.put(16, RAIL, d + 1, 'minecraft:iron_bars')
         # ---- line K
         self.lane(-27, -20, k)
         self.put(-18, 0, k, 'minecraft:stone_bricks')
