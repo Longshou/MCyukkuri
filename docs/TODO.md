@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 美术：发束垂坠第 4 轮（灵梦更弯、帕秋莉不外张） | `.worktrees/wp-hair-lock-r2` | standards/yukkuri-library/motions/variants/lore/{braid_keys.py,author.py,recipe.json}, motion_corrections.json |
 | 美术：PD-21 拨水辫子与噗咕甩辫返修 | `.worktrees/wp-beckon-puff-r2` | lore recipe.json (bank_beckon, puff), motion_corrections.json |
+| 美术：冻僵表情改用现有表情 | `.worktrees/wp-cold-stiff-r3` | presentation/moments.json (cold rows), expressions frozen |
 
 ## 玩法待办
 
