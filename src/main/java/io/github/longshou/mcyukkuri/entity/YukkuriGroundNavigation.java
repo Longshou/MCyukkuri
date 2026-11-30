@@ -1087,6 +1087,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         }
         var start = blocker.position();
         Vec3 stand = Passage.aside(start, offset, side, width, margin, at -> Encounter.standFree(blocker, at));
+        // No room to either side (a bank spit one cell wide): an asked body that stands ahead of the walker steps on along its line, clear of the stand.
+        if (stand == null && !person && offset.dot(heading) > 0) {
+            var onward = start.add(heading.scale(Passage.halfWidth(blocker, heading) + Passage.halfWidth(walker, heading) + margin));
+            if (Encounter.standFree(blocker, onward)) stand = onward;
+        }
         if (person && stand != null && stand.distanceTo(start) > GIVE_WAY_STEP) stand = null;
         if (stand != null) {
             blocker.getLookControl().setLookAt(walker, 30, 30);
