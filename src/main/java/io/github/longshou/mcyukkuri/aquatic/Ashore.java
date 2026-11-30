@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
+import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
@@ -113,7 +114,9 @@ final class Ashore implements Intent {
     }
 
     @Override public List<Method> methods() {
-        var land = reclaim() ? Plan.of("take_back", this::beckonable, this::derive) : Plan.of("land", this::derive);
+        // A hop refused for a body on the stand is retried from another stand or landing (derive changes the take-off first).
+        var land = reclaim() ? Plan.of("take_back", this::beckonable, this::derive)
+                : new Plan("land", Feasibility::pass, Set.of(Reason.NO_PROGRESS, Reason.NO_CONTACT, Reason.TOO_FAR, Reason.TARGET_MOVED, Reason.NO_ROOM), this::derive);
         if (!reclaim()) return List.of(land);
         if (waterTried) return List.of();
         var swim = new Plan("swim_to_hat", this::swimmable, Set.of(Reason.NO_PROGRESS, Reason.NO_CONTACT, Reason.TOO_FAR), this::swim);
@@ -183,6 +186,13 @@ final class Ashore implements Intent {
                         onLanding.getUUID(), GameplayLog.at(exit.bank()));
                 return Waters.brimAshore(hat, owner) != null && landingOccupant(hat) == null ? List.of(Ferry.hopAshore(owner)) : paddle(hat);
             }
+            // The stand was taken in the instant of the hop (a young stepping onto it): that take-off is set aside and she lands elsewhere.
+            if (hopCrowded()) {
+                var crowded = Waters.brimAshore(hat, owner);
+                if (crowded != null) Waters.setAside(hat, owner, crowded);
+                GameplayLog.limited(owner, "aquatic", "land.stand_crowded", CLEAR_WAIT, "land hop refused by a body on the stand, lands elsewhere");
+                return paddle(hat);
+            }
             return List.of(Ferry.hopAshore(owner));
         }
         if (!AquaticLife.ashore(owner)) return null;
@@ -241,6 +251,17 @@ final class Ashore implements Intent {
     private boolean youngCanLand(PlacedHatEntity hat) {
         for (var child : AquaticLife.young(owner))
             if (child.getVehicle() == hat && leavesByItself(child) && Waters.brimAshore(hat, child) == null) return false;
+        return true;
+    }
+
+    private long crowdedHandled;
+
+    /** Her last hop ended refused because a body stands where it would land (once per refusal). */
+    private boolean hopCrowded() {
+        var driver = owner.motor();
+        if (!(driver.last() instanceof Outcome.Blocked blocked) || blocked.reason() != Reason.NO_ROOM
+                || !blocked.detail().startsWith("destination_occupied") || driver.lastTick() <= crowdedHandled) return false;
+        crowdedHandled = driver.lastTick();
         return true;
     }
 

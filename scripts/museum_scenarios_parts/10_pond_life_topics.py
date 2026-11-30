@@ -169,8 +169,10 @@ def rain_ashore_prompt(window, who):
     after = window[m.start() + s.end():]
     if re.search(rf'\[action\][^\n]*uuid={who}[^\n]* end id=await outcome=BLOCKED[^\n]* why=boat_call\b', after):
         return 'the captain waited out a bank wait that timed out (boat_call) instead of changing the landing'
-    if re.search(rf'\[intent\][^\n]*uuid={who}[^\n]* start id=cruise\b', after):
-        return 'the captain went back to cruising in the rain after turning for the bank'
+    # A failed landing may move her on (cruise changes the hull's region, which reopens the desire); it must not stay there.
+    for cruise in re.finditer(rf'\[intent\][^\n]*uuid={who} t=(\d+)[^\n]* start id=cruise\b', after):
+        if not re.search(rf'\[intent\][^\n]*uuid={who} t=(\d+)[^\n]* start id=come_ashore\b', after[cruise.end():]) or                 int(re.search(rf'\[intent\][^\n]*uuid={who} t=(\d+)[^\n]* start id=come_ashore\b', after[cruise.end():])[1]) - int(cruise[1]) > 60:
+            return 'the captain went back to cruising in the rain after turning for the bank'
     return None
 
 
@@ -273,6 +275,9 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                         r'\[aquatic\][^\n]* play kind=(?:kid_brim_splash|kid_mimic_paddle) start spot=brim [^\n]*braid_out=true\b',
                         r'\[aquatic\][^\n]* play kind=hat_cradle start spot=head reason=head_dry\b',
                         r'\[aquatic\][^\n]* rain reaction [^\n]*line=rain_run [^\n]*wetness=[1-9]\d* [^\n]*boldness=',
+                        # PD-09: the soaked captain hurries ashore on the same evaluation as her rain reaction (the weather pull is a danger-class desire)
+                        rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* rain reaction [^\n]*reason=ashore\b',
+                        rf'\[intent\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* start id=come_ashore\b[^\n]* weather=70',
                         r'\[aquatic\][^\n]* play return inside [^\n]*place=cabin reason=fear:rain\b',
                         r'\[aquatic\][^\n]* play kind=kid_hide_behind start spot=head reason=fear:rain\b',
                         r'\[weather\][^\n]* thunder clap heard distance=\d+ via=(?:HEARD|SAW)\b',
