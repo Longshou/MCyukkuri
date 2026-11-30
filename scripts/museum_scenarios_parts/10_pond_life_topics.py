@@ -784,6 +784,102 @@ pond('hat_left_ashore_sever', '一次次留岸的最大孩子：数到上限就�
                 verify=_left_ashore_sever,
                 readout=[f'yukkuri status {sel(who + n)} raw' for who in ('last', 'cut', 'keep') for n in ('', '2', '3')]))
 
+_KID_SIZE = _seat_family(.20, _YOUNG2_NOURISHMENT, 72000)
+
+
+def _sailing_family(sid, young):
+    """A parent on the bank with her stick and the sailing young (``label, slot, traits``) that learned sailing on their first voyage."""
+    return [yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid(sid, 'a'), kit='minecraft:stick', **pair_ready()),
+            *[_aquatic_young(sid, slot, bank_dx(0) - 3, dz, 'child', 'a', childhood=CHILDHOOD_HOPPING, fam=_KID_SIZE, skills={'sailing': 2},
+                             kit='minecraft:stick', label=label, **traits)
+              for (label, slot, traits), dz in zip(young, (1, -1))]]
+
+
+def _kid_sails_family(window):
+    sid = 'kid_sails_family'
+    bold, timid, parent = (_uuid_text(sid, n) for n in ('bold', 'timid', 'a'))
+    aq = r'\[aquatic\][^\n]*uuid=%s\b[^\n]* '
+    for who, name, want in ((bold, 'bold', 'CONVOY'), (timid, 'timid', 'SQUEEZE')):
+        m = re.search(aq % who + r'convoy choice choice=(\w+)', window)
+        if m is None:
+            return f'{name}: never chose how to go out with her'
+        if m[1] != want:
+            return f'{name}: chose {m[1]}, expected {want}'
+    if re.search(aq % timid + r'convoy start', window):
+        return 'the timid young convoyed after choosing the boat'
+    if not re.search(r'\[intent\][^\n]*uuid=' + timid + r'\b[^\n]* start id=board_parent', window):
+        return 'the timid young never squeezed aboard'
+    start = re.search(aq % bold + r'convoy start mode=convoy', window)
+    if start is None:
+        return 'the bold young never started its convoy'
+    leashes = [(float(m[1]), float(m[2])) for m in re.finditer(aq % bold + r'convoy leash distance=([\d.]+) limit=([\d.]+)', window)]
+    if not leashes:
+        return 'the convoy never read its leash beside her hull'
+    for distance, limit in leashes:
+        if not 3 <= limit <= 6 or distance > limit + 1.05:
+            return f'convoy leash {distance} outside its limit {limit} (3..6 plus one block of slack)'
+    if re.search(r'\[family\][^\n]*uuid=' + parent + r'\b[^\n]* headcount noticed missing=\[[^\]]*' + bold, window):
+        return 'she took the convoying young for a missing child'
+    tail = window[start.start():]
+    if not re.search(r'\[intent\][^\n]*uuid=' + bold + r'\b[^\n]* start id=come_ashore', tail):
+        return 'the convoying young never came ashore after her'
+    if not re.search(r'\[intent\][^\n]*uuid=' + timid + r'\b[^\n]* start id=follow_ashore', tail):
+        return 'the squeezed young never followed her ashore'
+    return None
+
+
+pond('kid_sails_family', '会操帽的子油仍是家里的孩子：并行划自己的帽或挤上亲船', '会操帽的子油仍是家里的孩子：并行划自己的帽或挤上亲船',
+     '岸上的亲油带着两只已经初航过、会操帽的子油出航：大胆又不依恋的那只自己放下帽子，划着自己的帽子在亲船旁 3–6 格内跟着；胆小依恋的那只挤上亲船，坐在帽里。'
+     '亲油因饿而返岸时，并行的那只也划回岸上并收帽，挤上船的那只跳上岸。会操帽不等于独立，它们仍由亲油喂养、与她同进同出',
+     '约 3–5 分钟（可倍速）',
+     [*_sailing_family('kid_sails_family', (('大胆·不依恋', 'bold', dict(boldness=90, attachment=10)), ('胆小·依恋', 'timid', dict(boldness=10, attachment=90)))),
+      *_bank_food()],
+     vantage=(bank_dx(0) - 2, 1, -90, 18),
+     note='初态：亲油在西岸，两只子油已学会操帽（技能 sailing），各戴着夹木棍的帽子，体型 0.20，亲油的帽载得下两只。每只子油按自己的数值选一次（日志 [aquatic] convoy choice choice= convoy= squeeze=）：'
+          '大胆的 CONVOY：[aquatic] convoy start mode=convoy → 放帽上帽（[hat] placed owner=子油）→ [aquatic] convoy leash distance= limit=（limit 在 3..6）；胆小的 SQUEEZE：[intent] start id=board_parent。'
+          '第 1800 tick 亲油营养降到 30，岸上有苹果，她返岸：并行的子油 [intent] start id=come_ashore，挤上船的 id=follow_ashore。亲油的 headcount 里并行的子油不记走失。' + _DESIRE_NOTE,
+     reads=[('读大胆子油', f'yukkuri status {sel("bold")} raw'), ('读胆小子油', f'yukkuri status {sel("timid")} raw'),
+            ('读亲油', f'yukkuri status {sel("a")} raw'), ('读最近的帽子', f'data get entity {_HAT}')],
+     smoke=dict(ticks=5400, commands=[(1800, f'execute as {sel("a")} run yukkuri status set @s needs.nutrition 30')],
+                expect=[rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_sails_family", "bold")}\b[^\n]* convoy choice choice=CONVOY',
+                        rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_sails_family", "timid")}\b[^\n]* convoy choice choice=SQUEEZE'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true', r'\[body\][^\n]* death settled',
+                        r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b'],
+                verify=_kid_sails_family,
+                readout=[f'yukkuri status {sel(n)} raw' for n in ('a', 'bold', 'timid')]))
+
+
+def _kid_sails_independent(window):
+    sid = 'kid_sails_independent'
+    dep, ind = _uuid_text(sid, 'dep'), _uuid_text(sid, 'ind')
+    if not re.search(r'\[aquatic\][^\n]*uuid=' + dep + r'\b[^\n]* convoy choice choice=', window):
+        return 'the family child never chose how to go out with her'
+    if re.search(r'\[aquatic\][^\n]*uuid=' + ind + r'\b[^\n]* convoy choice', window):
+        return 'the independent young was treated as a family child'
+    if re.search(r'\[intent\][^\n]*uuid=' + dep + r'\b[^\n]* start id=(?:set_out|cruise)\b', window):
+        return 'the family child lived its own owner life'
+    if not re.search(r'\[intent\][^\n]*uuid=' + ind + r'\b[^\n]* start id=set_out\b', window):
+        return 'the independent young never set out on its own hat'
+    return None
+
+
+pond('kid_sails_independent', '独立的子油自己出航，没离巢的仍跟着家', '独立的子油自己出航，没离巢的仍跟着家',
+     '岸上的亲油带着两只会操帽的子油：一只已经离巢独立（存档里写着独立），一只没有。独立的那只按成体那样自己放帽出航、自己决定去留，不再跟着亲油选并行或挤上船；'
+     '没离巢的那只仍是家里的孩子，跟着亲油出航。两只都有帽子和木棍',
+     '约 2–4 分钟（可倍速）',
+     [*_sailing_family('kid_sails_independent', (('没离巢', 'dep', dict(boldness=90, attachment=10)),
+                                                  ('已独立', 'ind', dict(boldness=70, attachment=30, extra='YukkuriIndependence:{Independent:1b}'))))],
+     vantage=(bank_dx(0) - 2, 1, -90, 18),
+     note='独立由离巢这一共用的生活阶段决定（`IndependenceLife.independent`，场景直接写入存档里的 Independent 标志，没有另建洞穴去走告别；离巢本身见“亚成离巢”场景）。'
+          '独立的那只：[intent] start id=set_out（自己的出航欲望），没有 convoy choice；没离巢的那只：[aquatic] convoy choice，没有自己的 set_out / cruise。' + _DESIRE_NOTE,
+     reads=[('读没离巢的子油', f'yukkuri status {sel("dep")} raw'), ('读已独立的子油', f'yukkuri status {sel("ind")} raw'),
+            ('读亲油', f'yukkuri status {sel("a")} raw')],
+     smoke=dict(ticks=3000,
+                expect=[rf'\[intent\][^\n]*uuid={_uuid_text("kid_sails_independent", "ind")}\b[^\n]* start id=set_out\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true', r'\[body\][^\n]* death settled'],
+                verify=_kid_sails_independent,
+                readout=[f'yukkuri status {sel(n)} raw' for n in ('a', 'dep', 'ind')]))
+
 pond('rescue_no_seat', '满载亲帽救起新生儿送上岸', '满载亲帽救起新生儿送上岸',
      '1.0 体型亲油的帽船载着四只自己的孩子：0.10 舱内赤油、0.19 和 0.285 幼体在头顶、0.28 会跳的子油在帽檐，载重 0.0530，在普通亲油的载重警戒线 0.0540（容量 0.0635 的 85%）之下，只差一只新生赤油的重量。尚未学爬的 0.19 体型新生赤油在离岸约九格的开阔水面上漂着，离最近的干岸七格开外，自己爬不出去；亲油划近后帽内、头顶、帽檐虽各有空位，普通亲油的载重规则不接受再多一只（0.0530+0.0069 越过警戒线），按满船处理：辫子托着它不放，把整只帽船划到岸边，靠岸后船停稳，帽檐上的子油先自己跳上岸，亲油再嘴叼起舱内赤油，带着辫中、嘴里和头顶的孩子经帽檐跳上岸，逐只放到干地，最后收回空帽，全家都在岸上。必须看见真实接起、离船和放下，孩子自己上岸不算救起',
      '约 30–90 秒',
@@ -1017,7 +1113,7 @@ pond('birth_hat_own', '独自在自己帽里生下两只赤油', '独自在自�
 pond('first_voyage', '子油跳上岸，自己放帽划一圈', '子油跳上岸，自己放帽划一圈',
      '亲油与处于初航欲望带的子油已坐在近岸亲帽里；子油能自己吃、会跳和学习，戴着夹有一根木棍的帽子，'
      '还没自己操过帽。晴天静水里，子油想试试自己的帽子（越大胆越想）：先从亲帽跳上岸，再走到有静水和船位的地方把自己的帽子放到水面上、'
-     '跳进去，用木棍划到亲船旁两三格外的开阔水面绕一下，再划回岸边跳上岸，从岸沿把帽子收回戴上；回到岸上戴好帽子才算学会操帽，之后只乘自己的帽子，落水能自己爬回、'
+     '跳进去，用木棍划到亲船旁两三格外的开阔水面绕一下，再划回岸边跳上岸，从岸沿把帽子收回戴上；回到岸上戴好帽子才算学会操帽，之后仍是家里的孩子，落水能自己爬回、'
      '扶正帽子。路上翻帽或滑落是真实的，这次初航失败；落水救助按功能说明的水生规则执行',
      '约 2–4 分钟（可倍速）',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=0, lead=True, uuid=uid('first_voyage', 'a'), kit='minecraft:stick',
@@ -1047,7 +1143,7 @@ pond('first_voyage_brim', '子油在帽檐脱帽放水划一圈', '子油在帽�
      '亲油坐在离岸四格以外的开阔静水里歇泊，帽里有粮和木棍；处于初航欲望带的子油站在亲帽的帽檐上（它太大，帽里容不下），能自己吃、会跳和学习，戴着夹有一根木棍的帽子，'
      '还没自己操过帽。周围没有一跳够得着的岸，子油想试试自己的帽子（越大胆越想）：在帽檐上面向水面脱下自己的帽子放到亲船旁的静水上，'
      '再一步从亲帽帽檐跳进自己的帽子（跳向与朝向一致），用木棍划到亲船旁两三格外的开阔水面绕一下，再划回岸边跳上岸，从岸沿把帽子收回戴上；'
-     '回到岸上戴好帽子才算学会操帽，之后只乘自己的帽子。路上翻帽或滑落是真实的，这次初航失败；落水救助按功能说明的水生规则执行',
+     '回到岸上戴好帽子才算学会操帽；会操帽不等于独立，之后它仍是家里的孩子，出航时自己选并行或挤上亲船（见“会操帽的子油仍是家里的孩子”）。路上翻帽或滑落是真实的，这次初航失败；落水救助按功能说明的水生规则执行',
      '约 2–4 分钟（可倍速）',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=0, lead=True, uuid=uid('first_voyage_brim', 'a'), kit='minecraft:stick',
          **{**pair_ready(), 'energy': 20}),
@@ -1113,7 +1209,7 @@ add(_NB, 'pond', '黄昏帽船泊静水，全家睡到天亮', '黄昏帽船泊�
 POND_TOUR = (
     'water_colony', 'sail', 'afloat_stick', 'cargo', 'hat_larder',
     'afloat_family', 'afloat_family_gather', 'afloat_family_ashore', 'shore_family', 'night_boat',
-    'kid_boat_play', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'first_voyage', 'first_voyage_brim',
+    'kid_boat_play', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'first_voyage', 'first_voyage_brim', 'kid_sails_family', 'kid_sails_independent',
     'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_load_misjudge', 'hat_headcount', 'hat_left_ashore_sever',
     'self_rescue', 'shake_ashore', 'ledge_spit', 'worn_hat_boat', 'rescue_child', 'rescue_no_seat',
     'birth_boat_missed', 'birth_hat_own', 'shore_capsized', 'shore_hat_beckon', 'shore_capsized_far',
@@ -1650,7 +1746,7 @@ TOPICS = {
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7',
     'hat_push': 'A1', 'hat_current': 'A1', 'hat_grounded_capsized': 'A4', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_load_misjudge': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
     'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6',
-    'rescue_child': 'A5', 'rescue_no_seat': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6',
+    'rescue_child': 'A5', 'rescue_no_seat': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6',
     'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
     'hatless_monster': 'C2', 'puff_response': 'C2',
     'myon_stick': 'S1', 'myon_brave': 'S1', 'species_fatigue': 'S1', 'rare_forms': 'S2', 'kotatsu_winter': 'S2', 'kotatsu_summer': 'S2', 'sunbathe': 'S2',

@@ -61,7 +61,7 @@ final class Rescue implements Intent {
     /** Why she cannot accept this rescue, or null. A missing seat does not refuse a dependent child;
      *  the accepted rescue still needs a reachable destination and physically feasible actions. */
     static String refusal(YukkuriEntity parent, YukkuriEntity child) {
-        if (child.childhood().canSail()) return "can_sail";
+        if (child.childhood().canSail() && AquaticLife.selfReliant(child)) return "can_sail";
         if (AquaticLife.hat(parent) == null && !parent.life().custody().worn()) return "no_hat";
         return null;
     }
@@ -194,36 +194,44 @@ final class Rescue implements Intent {
                 result, outcome, faller.getUUID(), incident, aboard, helper.motor().lastDetail());
     }
 
-    /** A protecting parent stays facing an independent child and cries; she never accepts its rescue. */
+    /** A protecting parent stays facing an independent child and cries; she never accepts its rescue. Before a child of hers that sails
+     *  but is still her family child ({@code graceUntil} > 0) she watches only for the grace in which it tries its own way out; the
+     *  watch then ends with no word to the ledger, and her decision to rescue it is drawn afterwards like any other. */
     static final class Watch implements Intent {
         private static final int REFACE = 20, TEARS = 40;
         private final YukkuriEntity parent, faller;
         private final String incident;
-        private final long started;
+        private final long started, graceUntil;
+        private final String face;
 
-        Watch(YukkuriEntity parent, YukkuriEntity faller, String incident) {
-            this.parent = parent; this.faller = faller; this.incident = incident;
+        Watch(YukkuriEntity parent, YukkuriEntity faller, String incident, long graceUntil) {
+            this.parent = parent; this.faller = faller; this.incident = incident; this.graceUntil = graceUntil;
             started = parent.level().getGameTime();
-            parent.showReaction("teary", null, FaceTier.Tier.ofTicks(TEARS));
-            GameplayLog.event(parent, "aquatic", "watch start faller={} incident={} reason=can_sail", faller.getUUID(), incident);
+            // a cool parent only watches; an attached one cries
+            face = graceUntil == 0 || parent.life().personality().temperament().attached() >= .5 ? "teary" : "flick_dull";
+            parent.showReaction(face, null, FaceTier.Tier.ofTicks(TEARS));
+            if (graceUntil == 0) GameplayLog.event(parent, "aquatic", "watch start faller={} incident={} reason=can_sail", faller.getUUID(), incident);
+            else GameplayLog.event(parent, "aquatic", "rescue grace faller={} incident={} grace={}", faller.getUUID(), incident, graceUntil - started);
         }
         YukkuriEntity faller() { return faller; }
         String incident() { return incident; }
+        long graceUntil() { return graceUntil; }
         @Override public String id() { return "watch_water"; }
         @Override public long deadline() { return started + (long) DriveWeights.of(AquaticGoal.DOMAIN, "rescue_ticks"); }
         @Override public boolean satisfied() {
-            return !faller.isInWaterOrBubble() || !incident.equals(AskLedger.server().openOf(faller.getUUID(), "water"));
+            return !faller.isInWaterOrBubble() || !incident.equals(AskLedger.server().openOf(faller.getUUID(), "water"))
+                    || graceUntil > 0 && parent.level().getGameTime() >= graceUntil;
         }
         @Override public List<Method> methods() { return List.of(Plan.of("tearful_watch", this::derive)); }
         private float yaw() { return SurfaceApproach.yaw(parent.position(), faller.position()); }
         private List<Supplier<Step>> derive() {
             return List.of(() -> new Step.Do(new Face(yaw())), () -> new Step.Wait(() -> {
-                if ((parent.level().getGameTime() - started) % TEARS == 0) parent.showReaction("teary", null, FaceTier.Tier.ofTicks(TEARS));
+                if ((parent.level().getGameTime() - started) % TEARS == 0) parent.showReaction(face, null, FaceTier.Tier.ofTicks(TEARS));
                 return satisfied() || Math.abs(Mth.wrapDegrees(yaw() - parent.yBodyRot)) > REFACE;
             }, (int) Math.max(1, deadline() - parent.level().getGameTime()), Behaviors.BOAT_REASSURE));
         }
         @Override public void ended(IntentRunner.Result result) {
-            AskLedger.server().ended(incident, parent.getUUID(), result == IntentRunner.Result.DONE ? "watched" : result.name());
+            if (graceUntil == 0) AskLedger.server().ended(incident, parent.getUUID(), result == IntentRunner.Result.DONE ? "watched" : result.name());
             GameplayLog.event(parent, "aquatic", "watch end result={} faller={} incident={}", result, faller.getUUID(), incident);
         }
     }

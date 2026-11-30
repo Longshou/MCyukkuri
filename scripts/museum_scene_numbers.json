@@ -394,6 +394,8 @@
     "hat_load_misjudge": "PD-41",
     "hat_sever_dim": "PD-42",
     "hat_left_ashore_sever": "PD-43",
+    "kid_sails_family": "PD-44",
+    "kid_sails_independent": "PD-45",
     "rule_ask_innocent": "TN-83",
     "rule_question_brood": "TN-84",
     "rule_question_lie": "TN-85",

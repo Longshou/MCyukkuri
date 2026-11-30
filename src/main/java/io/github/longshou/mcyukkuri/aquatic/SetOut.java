@@ -137,6 +137,9 @@ final class SetOut implements Intent, FamilyRendezvous {
     /** Why this young stays ashore now, or null. */
     private String staying(YukkuriEntity y) {
         if (tagsAlong(y)) return null;
+        // a young that sails and chose its own hat alongside is on the water beside her, not left: she sees it paddling
+        var hat = AquaticLife.hat(owner);
+        if (hat != null && Convoy.alongside(y, hat)) return "convoy";
         var own = ownReason(y);
         if (own != null) return own;
         return y.life().isSleeping() ? "asleep" : y.isInWaterOrBubble() ? "in_water" : excused.get(y.getUUID());
@@ -204,7 +207,7 @@ final class SetOut implements Intent, FamilyRendezvous {
                     : "null".equals(stayed.get(y.getUUID())) ? "did_not_board" : stayed.get(y.getUUID());
             // a child asleep or in the water is only known so to her if she has seen it so; else it simply did not come
             if (("asleep".equals(why) || "in_water".equals(why)) && !headcount.counted(y.getUUID())) why = "did_not_gather";
-            if ("searching".equals(why)) continue;
+            if ("searching".equals(why) || "convoy".equals(why)) continue;
             headcount.leave(y.getUUID(), why, returns(why), y.growthScale() * y.getScale());
             newly.put(y.getUUID(), why);
         }

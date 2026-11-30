@@ -707,7 +707,17 @@ final class Waters {
     /** A calm cell {@code min}..{@code max} blocks from the hat that it can be paddled to, picked at random among the open water
      *  on that ring, or null. */
     static BlockPos wander(PlacedHatEntity hat, int min, int max) {
+        return ring(hat, cell(hat), min, max);
+    }
+
+    /** {@link #wander} on the ring round another hat's cell (the water a convoying hat keeps alongside its parent's), or null. */
+    static BlockPos around(PlacedHatEntity hat, PlacedHatEntity anchor, int min, int max) {
         var from = cell(hat);
+        var centre = cell(anchor);
+        return from == null || centre == null || from.getY() != centre.getY() ? null : ring(hat, centre, min, max);
+    }
+
+    private static BlockPos ring(PlacedHatEntity hat, BlockPos from, int min, int max) {
         if (from == null) return null;
         var level = hat.level();
         var random = hat.getRandom();

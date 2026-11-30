@@ -124,7 +124,7 @@ public final class Headcount {
         for (var child : dependents()) {
             present.add(child.getUUID());
             boolean contact = contact(e, child);
-            if (contact || Senses.sees(e, child)) perceive(e, child, contact, now);
+            if (contact || Senses.sees(e, child) || paddlingAlong(e, child)) perceive(e, child, contact, now);
         }
         // a child that is loaded and no longer hers (or no longer dependent), or no longer alive, leaves the count; an unloaded one keeps its account
         var data = FamilyData.get(family.level());
@@ -168,6 +168,14 @@ public final class Headcount {
         kid.ashore = !child.isInWaterOrBubble() && !(child.getVehicle() instanceof PlacedHatEntity);
         kid.region = region;
         kid.cryAt = -1;
+    }
+
+    /** How far (blocks) she hears a child paddling its own hat beside her (a convoying young keeps within six blocks of her hull). */
+    private static final double PADDLE_HEARD = 8;
+
+    /** The child is on its own hat close by: she hears it paddle, though it is behind her, so it is with her. */
+    private static boolean paddlingAlong(YukkuriEntity parent, YukkuriEntity child) {
+        return child.getVehicle() instanceof PlacedHatEntity hat && hat.owner() == child && child.distanceTo(parent) <= PADDLE_HEARD;
     }
 
     /** On her, in her hull, or in her braid or mouth. */

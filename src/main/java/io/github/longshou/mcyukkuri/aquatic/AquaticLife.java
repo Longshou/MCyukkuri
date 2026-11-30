@@ -141,6 +141,13 @@ public final class AquaticLife {
         return out;
     }
 
+    /** Grown past the family's care: an adult, one that left its parents' nest ({@code IndependenceLife}, the shared life stage), or one
+     *  no loaded parent acknowledges (orphaned, severed). A young that sails (its first voyage taught it) is a family child until
+     *  then: the first voyage only teaches sailing. */
+    static boolean selfReliant(YukkuriEntity y) {
+        return y.family().adult() || y.independence().independent() || parents(y).isEmpty();
+    }
+
     /** An overload draw her hull survived: she looks down at it, worried, and reads her hull twice as accurately from now on
      *  ({@link LoadSense#nearMiss}: the next read is a new one, and she keeps it when she puts her hat down again), so a hull she carried over its limit by mistake is unloaded. */
     static void nearMiss(PlacedHatEntity hat, double ratio) {

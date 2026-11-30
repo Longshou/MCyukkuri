@@ -120,13 +120,14 @@ final class LeaveBehind implements Intent {
             GameplayLog.event(parent, "family", "overload left ashore {} child={} count={} limit={}", memo.stage, child.getUUID(), count, limit);
     }
 
-    /** How many departures leaving this child ashore she bears before she severs it (0: never; a child that can sail is not hers to weigh here). */
+    /** How many departures leaving this child ashore she bears before she severs it (0: never; a child that is independent is not hers to
+     *  weigh here, one that sails but is still her family child counts like any other when it neither squeezes aboard nor convoys). */
     static int leftAshoreLimit(YukkuriEntity parent, YukkuriEntity child) {
         return leftAshoreLimit(child, AquaticLife.weigh(parent, child, SeveranceVerdict.LEFT_ASHORE_SEVERITY));
     }
 
     private static int leftAshoreLimit(YukkuriEntity child, SeveranceVerdict.Inputs inputs) {
-        return child.childhood().canSail() ? 0 : SeveranceVerdict.leftAshoreLimit(inputs);
+        return child.childhood().canSail() && AquaticLife.selfReliant(child) ? 0 : SeveranceVerdict.leftAshoreLimit(inputs);
     }
 
     /** She is saving her young: a verdict still owed waits for them and does not run out meanwhile (the rescue's own deadlines bound
