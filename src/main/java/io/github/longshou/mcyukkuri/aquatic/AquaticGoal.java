@@ -86,8 +86,8 @@ final class AquaticGoal extends Goal {
     /** The brood whose late interval was already reported: the shore return is announced once per brood. */
     private UUID shoreBrood;
     private BoardingLoad refusedBoarding;
-    /** The parent's hat this young last rode: once it left that hull with her (she landed), it does not board the same hull again
-     *  (she lies docked beside it), only the next outing's. */
+    /** The parent's hat this young last rode: once it got off that hull while she is still aboard (she is docking), it does not board
+     *  it again; cleared once she has left it too, so the next outing (a new hat, or the same one left afloat) is boarded as usual. */
     private UUID rodeHat;
     /** The tick each fall's grace ends (incident id): a child that sails tries its own way out first; bounded, never saved. */
     private final Map<String, Long> graces = new HashMap<>();
@@ -643,6 +643,8 @@ final class AquaticGoal extends Goal {
         if (!AquaticLife.afloat(hat)) return;
         boolean on = AquaticLife.aboard(body, hat), parentOn = AquaticLife.aboard(parent, hat);
         if (on) rodeHat = hat.getUUID();
+        // she has left that hull too: the next outing from it (a hat she left afloat at the bank) is a new one it may board
+        else if (!parentOn) rodeHat = null;
         var running = IntentRunner.running(parent);
         Supplier<String> why = () -> "parent=" + parent.getUUID() + " parent_aboard=" + parentOn
                 + " doing=" + (running == null ? "none" : running.intent().id());
