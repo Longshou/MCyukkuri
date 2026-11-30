@@ -20401,5 +20401,6 @@
   "block.mcyukkuri.small_yukkuri_manju": "小油库里馒头（可放置）",
   "block.mcyukkuri.large_yukkuri_manju": "大油库里馒头（可放置）",
   "block.mcyukkuri.loading_arm": "装载吊臂",
-  "entity.mcyukkuri.arm_claw": "吊爪"
+  "entity.mcyukkuri.arm_claw": "吊爪",
+  "block.mcyukkuri.loading_arm_rail": "吊臂导轨"
 }

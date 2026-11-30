@@ -5,8 +5,7 @@
     "particle": "mcyukkuri:block/loading_arm_iron",
     "iron": "mcyukkuri:block/loading_arm_iron",
     "drum": "mcyukkuri:block/loading_arm_drum_working",
-    "brass": "mcyukkuri:block/loading_arm_brass_working",
-    "rope": "mcyukkuri:block/loading_arm_rope"
+    "brass": "mcyukkuri:block/loading_arm_brass_working"
   },
   "elements": [
     {
@@ -623,118 +622,68 @@
     },
     {
       "from": [
-        6.8,
-        4.6,
-        6.8
+        5.6,
+        4.4,
+        6.2
       ],
       "to": [
-        9.2,
+        10.4,
         5.95,
-        9.2
+        9.8
       ],
       "faces": {
         "north": {
           "texture": "#brass",
           "uv": [
-            8.0,
             0.0,
-            16.0,
+            0.0,
+            8.0,
             6.0
           ]
         },
         "south": {
           "texture": "#brass",
           "uv": [
-            8.0,
             0.0,
-            16.0,
+            0.0,
+            8.0,
             6.0
           ]
         },
         "east": {
           "texture": "#brass",
           "uv": [
-            8.0,
             0.0,
-            16.0,
+            0.0,
+            8.0,
             6.0
           ]
         },
         "west": {
           "texture": "#brass",
           "uv": [
-            8.0,
             0.0,
-            16.0,
+            0.0,
+            8.0,
             6.0
           ]
         },
         "up": {
           "texture": "#brass",
           "uv": [
-            8.0,
             0.0,
-            16.0,
+            0.0,
+            8.0,
             6.0
           ]
         },
         "down": {
           "texture": "#brass",
           "uv": [
+            0.0,
+            0.0,
             8.0,
-            0.0,
-            16.0,
             6.0
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        7.5,
-        7.45,
-        7.5
-      ],
-      "to": [
-        8.5,
-        8.55,
-        8.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#rope",
-          "uv": [
-            6.0,
-            0.0,
-            10.0,
-            4.0
-          ]
-        },
-        "south": {
-          "texture": "#rope",
-          "uv": [
-            6.0,
-            0.0,
-            10.0,
-            4.0
-          ]
-        },
-        "east": {
-          "texture": "#rope",
-          "uv": [
-            6.0,
-            0.0,
-            10.0,
-            4.0
-          ]
-        },
-        "west": {
-          "texture": "#rope",
-          "uv": [
-            6.0,
-            0.0,
-            10.0,
-            4.0
           ]
         }
       }

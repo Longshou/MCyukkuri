@@ -227,7 +227,7 @@ def rope_mesh(a, top, bottom, half_width=0.045):
 
 
 def render_loading_arm(jar, out):
-    """Loading arm head (idle / working), rope and the claw open / closed, beside the 2A head for family match."""
+    """Rail + trolley + claw: assembled lift with the claw lowered, the rail/trolley/drive housing close-up, claw sizes."""
     a = ShippedAssets(jar)
     work = out / '_work'
     work.mkdir(parents=True, exist_ok=True)
@@ -236,36 +236,47 @@ def render_loading_arm(jar, out):
         for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
     ]
     claw = lambda open_, pos: a.faces('mcyukkuri:block/arm_claw_' + ('open' if open_ else 'closed'), offset=pos)
-    anchor_y = 4.6 / 16
+    trolley = lambda pos, yrot=0: a.faces('mcyukkuri:block/loading_arm_trolley', offset=pos, yrot=yrot)
+    rope_y = 3.0 / 16
+    ceiling = lambda xs, y, zs=(0,): [model_at(a, 'minecraft:polished_deepslate', {}, (x, y, z)) for x in xs for z in zs]
+    rail = lambda xs, y, axis='x', z=0: [model_at(a, 'mcyukkuri:loading_arm_rail', {'axis': axis}, (x, y, z)) for x in xs]
 
-    # 1. Lift over the pen fence: beam at y=4, idle head at y=3, rope down to the closed claw gripping a juvenile.
+    # 1. Assembled: drive housing at the west end of a ceiling rail, trolley moved off-grid over the pen, rope straight
+    #    down to the lowered closed claw gripping a juvenile; fence and the waiting cart beyond.
     a._body_tex_slots = {}
     body_y = 1.75
-    lift = place_bodies(a, [{'model': 'reimu', 'scale': 0.55, 'pos': (0.5, body_y, 0.5), 'yaw_turns': 0, 'face': 'afraid'}], work)
+    tx = 0.35
+    lift = place_bodies(a, [{'model': 'reimu', 'scale': 0.55, 'pos': (tx + 0.5, body_y, 0.5), 'yaw_turns': 0, 'face': 'afraid'}], work)
     top = float(lift[:, 1].max())
     claw_y = top - 3.0 / 16
     fence = {'north': 'false', 'south': 'false', 'east': 'true', 'west': 'true', 'waterlogged': 'false'}
     scene = (
-        [model_at(a, 'minecraft:polished_deepslate', {}, (x, 4, 0)) for x in (-1, 0, 1, 2)]
-        + [model_at(a, 'mcyukkuri:loading_arm', {'working': 'true'}, (0, 3, 0))]
-        + [model_at(a, 'minecraft:oak_fence', fence, (x, y, 1)) for x in (-1, 0, 1, 2) for y in (0,)]
+        ceiling((-2, -1, 0, 1, 2), 4)
+        + [model_at(a, 'mcyukkuri:loading_arm', {'working': 'true'}, (-2, 3, 0))]
+        + rail((-1, 0, 1, 2), 3)
+        + [model_at(a, 'minecraft:oak_fence', fence, (x, 0, 1)) for x in (-1, 0, 1, 2)]
         + [model_at(a, 'minecraft:rail', {'shape': 'east_west', 'waterlogged': 'false'}, (x, 0, 2)) for x in (-1, 0, 1, 2)]
-        + floor(-1, -1, 2, 3)
+        + floor(-2, -1, 2, 3)
     )
     cart = minecart_mesh(a, (0.0, 0.06, 2.0))
-    lift_im = view(a, np.concatenate(scene + [cart, lift, claw(False, (0, claw_y, 0)),
-                                              rope_mesh(a, (0.5, 3 + anchor_y, 0.5), (0.5, claw_y + 1.0, 0.5))]),
-                   out, '_la_lift', 900, 640, 2.35, 0.26, 2.9, 2.0)
+    lift_im = view(a, np.concatenate(scene + [cart, lift, trolley((tx, 3, 0)), claw(False, (tx, claw_y, 0)),
+                                              rope_mesh(a, (tx + 0.5, 3 + rope_y, 0.5), (tx + 0.5, claw_y + 1.0, 0.5))]),
+                   out, '_la_lift', 900, 640, 2.35, 0.26, 3.2, 2.1)
 
-    # 2. Heads: idle and working loading arm beside the 2A dry brush head (same M7 family).
-    heads = (
-        [model_at(a, 'mcyukkuri:loading_arm', {'working': 'false'}, (-2, 1, 0)),
-         model_at(a, 'mcyukkuri:loading_arm', {'working': 'true'}, (0, 1, 0)),
-         model_at(a, 'mcyukkuri:dry_brush_cleaner', {'facing': 'east', 'active': 'false'}, (2, 1, 0)),
-         model_at(a, 'minecraft:polished_deepslate', {}, (2, 0, 0))]
-        + [model_at(a, 'minecraft:polished_deepslate', {}, (x, 2, 0)) for x in (-2, 0)]
+    # 2. Close-up from below: idle housing + rail with the trolley parked, a z-axis rail with a turned trolley, and the
+    #    working housing (lamps lit).
+    parts = (
+        ceiling((-3, -2, -1, 0), 2) + ceiling((2,), 2, zs=(-1, 0, 1))
+        + [model_at(a, 'mcyukkuri:loading_arm', {'working': 'false'}, (-3, 1, 0))]
+        + rail((-2, -1, 0), 1)
+        + [model_at(a, 'mcyukkuri:loading_arm_rail', {'axis': 'z'}, (2, 1, z)) for z in (-1, 0, 1)]
+        + [model_at(a, 'mcyukkuri:loading_arm', {'working': 'true'}, (4, 1, 0))]
+        + ceiling((4,), 2)
     )
-    heads_im = view(a, np.concatenate(heads), out, '_la_heads', 900, 640, 2.6, 0.20, 2.3, 1.4)
+    heads_im = view(a, np.concatenate(parts + [trolley((-1.3, 1, 0)), trolley((2, 1, 0.4), 90),
+                                               rope_mesh(a, (-0.8, 1 + rope_y, 0.5), (-0.8, 0.2, 0.5)),
+                                               rope_mesh(a, (2.5, 1 + rope_y, 0.9), (2.5, 0.2, 0.9))]),
+                    out, '_la_heads', 1100, 600, 2.45, -0.20, 2.6, 1.7)
 
     # 3. Claw open descending over a juvenile, claw closed alone (actual size against the body).
     a._body_tex_slots = {}
@@ -280,8 +291,8 @@ def render_loading_arm(jar, out):
                     out, '_la_claws', 900, 640, 2.30, 0.18, 1.9, 0.9)
 
     panels = [
-        ps.label(lift_im, '1. 吊臂夹起幼体越过栏杆', '小车挂在梁下，钢索放下合拢的吊爪，抓住头顶把它吊过栏杆，下面是等着的矿车'),
-        ps.label(heads_im, '2. 吊臂小车（待机 / 运转）与 2A 机头同族', '左待机、中运转（卷筒转动、黄铜齿轮错齿、警示灯亮），右为 2A 干刷机头作对照'),
+        ps.label(lift_im, '1. 整套吊臂：导轨、小车、放下的吊爪', '左端驱动箱运转，小车停在导轨中段，钢索垂直放下合拢的吊爪抓住幼体头顶，越过栏杆送往矿车'),
+        ps.label(heads_im, '2. 导轨、小车与驱动箱（仰视）', '左：待机驱动箱接 x 向导轨、小车停靠；中：z 向导轨与转向小车；右：运转驱动箱（警示灯亮）'),
         ps.label(claws_im, '3. 张开的吊爪下降罩住头顶 / 合拢的吊爪', '张开约 0.9 格罩住个体，合拢后约 0.5 格宽，爪尖收进头顶'),
     ]
     for i, im in enumerate(panels):
@@ -289,16 +300,16 @@ def render_loading_arm(jar, out):
     for tmp in ('_la_lift', '_la_heads', '_la_claws'):
         (out / f'{tmp}.png').unlink(missing_ok=True)
     lines = (
-        '吊臂夹起幼体越过栏杆，钢索从小车卷筒放下，下面是等着的矿车。',
-        '吊臂小车待机与运转对比，右侧 2A 干刷机头作同族对照。',
+        '整套装配：驱动箱在导轨一端，小车沿导轨走到栏杆上方，钢索垂直放下吊爪夹起幼体。',
+        '仰视导轨与小车：车轮骑在工字梁下翼缘上，卷筒、齿轮、电机都在小车上；驱动箱待机与运转对比。',
         '张开的吊爪罩住头顶与合拢的吊爪，按实际大小与幼体并排。',
     )
     figs = '\n'.join(f'<figure><img src="loading-arm-{i + 1}.png"><figcaption>{t}</figcaption></figure>' for i, t in enumerate(lines))
     (out / 'index.html').write_text(
-        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>装载吊臂与吊爪</title>'
-        '<style>body{font-family:"Microsoft YaHei",sans-serif;background:#eef2ec;max-width:960px;margin:0 auto;padding:20px}'
+        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>装载吊臂：导轨、小车与吊爪</title>'
+        '<style>body{font-family:"Microsoft YaHei",sans-serif;background:#eef2ec;max-width:1140px;margin:0 auto;padding:20px}'
         'img{max-width:100%;border:1px solid #cbd5e1;border-radius:6px}figure{margin:0 0 18px}</style></head><body>'
-        f'<h1>装载吊臂与吊爪</h1>\n{figs}\n</body></html>\n', encoding='utf-8')
+        f'<h1>装载吊臂：导轨、小车与吊爪</h1>\n{figs}\n</body></html>\n', encoding='utf-8')
     return sorted(a.missing)
 
 

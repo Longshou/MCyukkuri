@@ -3026,7 +3026,8 @@
         "brood_restraint",
         "stasis_chiller",
         "press_vat",
-        "loading_arm"
+        "loading_arm",
+        "loading_arm_rail"
       ]
     },
     "items": {

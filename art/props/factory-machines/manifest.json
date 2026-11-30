@@ -8,10 +8,11 @@
     "mcyukkuri:dry_brush_cleaner",
     "mcyukkuri:auto_shaver",
     "mcyukkuri:trauma_chamber",
-    "mcyukkuri:loading_arm"
+    "mcyukkuri:loading_arm",
+    "mcyukkuri:loading_arm_rail"
   ],
   "inputs": {
-    "art/props/factory-machines/build.py": "1db0223e38084edb4e784fc82f2ceaf9a8be4eb1ef962bda232b5b6103ca72ed"
+    "art/props/factory-machines/build.py": "b332a2fb58c75b65266d07dd665e3aed2dba80cf65b2166355ffee88dea2fbde"
   },
   "outputs": {
     "art/props/factory-machines/textures/auto_shaver_blade.png": "0df5e779373aeafcfcb95b4e215bf1d398164eb4922fdf1416b722c12e12cca5",
@@ -31,6 +32,7 @@
     "art/props/factory-machines/textures/loading_arm_drum.png": "4168e945f57a3938663e999ea9dd79d09bc6f6cc0cd812b752fdcba069760fa2",
     "art/props/factory-machines/textures/loading_arm_drum_working.png": "17342aaa65cdabf923b32d21a81cbc536a3bcd2b18a38ae950656fcbef923215",
     "art/props/factory-machines/textures/loading_arm_iron.png": "1dec456f722a325b39d4546e46631b5f943bd5ced619a405572975e36ed0f861",
+    "art/props/factory-machines/textures/loading_arm_rail.png": "24d4d9c598efbf29756c1ff8f4667417fbdef78f56beb134f30e5a4441d54f58",
     "art/props/factory-machines/textures/loading_arm_rope.png": "e0c5c016544eaa45b215d1cdea1f94a524f8eb657b2328ab0c5a0f6ff70d7c33",
     "art/props/factory-machines/textures/press_vat_glass.png": "3b2ba4893ed0fd7c4bf00b7187f12f4d4d18bdd63124d63295a95e38a9ee61f5",
     "art/props/factory-machines/textures/press_vat_grate.png": "13552533ac09d0a9c9bdf9787d1692913a0aba6ccab89f1c125ce03ab4b490ae",
@@ -58,6 +60,7 @@
     "src/main/resources/assets/mcyukkuri/blockstates/brood_restraint.json": "8788620d4a942b57fcdf006724c0833a432a7e6e08ee5763cab93e5429cc64ac",
     "src/main/resources/assets/mcyukkuri/blockstates/dry_brush_cleaner.json": "2b129b06ff84f920a154285d8f0aaee9d37a89c7dd1be2b77fc9f3ef1b165594",
     "src/main/resources/assets/mcyukkuri/blockstates/loading_arm.json": "47ee3ca4673cd42b5bcc2db396b7078f58b29124c23fc6dca81998ceeb79a1ea",
+    "src/main/resources/assets/mcyukkuri/blockstates/loading_arm_rail.json": "032efb1df75785a0fa2fefa8f709f634e9e570c303c86bb91f91d9649632887f",
     "src/main/resources/assets/mcyukkuri/blockstates/press_vat.json": "07ff3249ee6b87b288cd4bb05ede969c61af55eafa225d59ee3896549db86754",
     "src/main/resources/assets/mcyukkuri/blockstates/stasis_chiller.json": "a57e3df2d0916e938d28ff7fb11cf3463a5fb4092edf653df49adc7372ee8a74",
     "src/main/resources/assets/mcyukkuri/blockstates/trauma_chamber.json": "87855a213e6290d2d39418818cd84fc2352eff4b348114a88fae318d6718c42d",
@@ -69,8 +72,10 @@
     "src/main/resources/assets/mcyukkuri/models/block/brood_restraint_occupied.json": "06711eb135a5446b22bf16a2482a960e029d7d622ed3124f63bbed54179a05d8",
     "src/main/resources/assets/mcyukkuri/models/block/dry_brush_cleaner.json": "10231e0872dcad8e4fd83dae8d38bf3b042979b1a485faa7f89b725486b6e0d4",
     "src/main/resources/assets/mcyukkuri/models/block/dry_brush_cleaner_active.json": "23844e9146bf03aa95141ba1b44567c17133d9cf8d43ee71c05002bc0a28310c",
-    "src/main/resources/assets/mcyukkuri/models/block/loading_arm.json": "c1454b7640ee0fab82afd9c060864bce2f96ec27199309011eeef89f433e193e",
-    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_working.json": "065cec50c4b59aa1016c2410b4822a5fe5996e18a894f0b4853b16f8200d6fd5",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm.json": "956cda1edb4efbe3155f0aa36675ef79a0a2d388c43ee87d00f8e779a5356e16",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_rail.json": "f8d625b7492965cbe0d23014bd9f3182fd3b7fa8c12c4a1464c4141e8a33a6be",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_trolley.json": "c698e6dad9deb0ebea7eccc4bfdc9aaec47aec9b0855822d2908bc8d0a764628",
+    "src/main/resources/assets/mcyukkuri/models/block/loading_arm_working.json": "accc47da5cdb43bfad9d5280f298ad6303771a27a6d0eba3736b61464a767f39",
     "src/main/resources/assets/mcyukkuri/models/block/press_vat_item.json": "12ba8aa029c6635c7f8ffcbe60af2771052b8010990384c9a1ae7d206cc46c80",
     "src/main/resources/assets/mcyukkuri/models/block/press_vat_ne_stage0.json": "4c5ec3f14749b8c06068141b607909ca76d15ef6731e68b52bcfecaa04ed8bb8",
     "src/main/resources/assets/mcyukkuri/models/block/press_vat_ne_stage1.json": "a1db27d1d77442a94c4df39bc213fc28ca045b504ebde3ee92fd7ee43754d5a6",
@@ -93,6 +98,7 @@
     "src/main/resources/assets/mcyukkuri/models/item/brood_restraint.json": "08567aee0da3c954d5e7965a99a6586c85c67f4fc08d149678d84e1826c5200d",
     "src/main/resources/assets/mcyukkuri/models/item/dry_brush_cleaner.json": "bdc8a4902788269351d2870e40fb84a319e8f2df47f6432e72fba579790fa139",
     "src/main/resources/assets/mcyukkuri/models/item/loading_arm.json": "3336c5de31481deb39d2bc7fdef6f749a35d8d62e7954c4774079476bc03d902",
+    "src/main/resources/assets/mcyukkuri/models/item/loading_arm_rail.json": "97cd79aad1c9ca9ffd63aef097bfeda6ef7bd932f2c399d44deff71d343812ed",
     "src/main/resources/assets/mcyukkuri/models/item/press_vat.json": "ebe6af46c057ebc81f27a1321572b8ac23f19bdcb760b1698ffddf33fe3b9d05",
     "src/main/resources/assets/mcyukkuri/models/item/stasis_chiller.json": "12c3fc0f446ac51eef76b3ea51ee35afa90150e6b25b05de8fb2ffef166f750c",
     "src/main/resources/assets/mcyukkuri/models/item/trauma_chamber.json": "b58cbc9122049edbdefc007e3cd9046f86ee3b1a6e9dcd6b99dcdfa718f9423b",
@@ -113,6 +119,7 @@
     "src/main/resources/assets/mcyukkuri/textures/block/loading_arm_drum.png": "4168e945f57a3938663e999ea9dd79d09bc6f6cc0cd812b752fdcba069760fa2",
     "src/main/resources/assets/mcyukkuri/textures/block/loading_arm_drum_working.png": "17342aaa65cdabf923b32d21a81cbc536a3bcd2b18a38ae950656fcbef923215",
     "src/main/resources/assets/mcyukkuri/textures/block/loading_arm_iron.png": "1dec456f722a325b39d4546e46631b5f943bd5ced619a405572975e36ed0f861",
+    "src/main/resources/assets/mcyukkuri/textures/block/loading_arm_rail.png": "24d4d9c598efbf29756c1ff8f4667417fbdef78f56beb134f30e5a4441d54f58",
     "src/main/resources/assets/mcyukkuri/textures/block/loading_arm_rope.png": "e0c5c016544eaa45b215d1cdea1f94a524f8eb657b2328ab0c5a0f6ff70d7c33",
     "src/main/resources/assets/mcyukkuri/textures/block/press_vat_glass.png": "3b2ba4893ed0fd7c4bf00b7187f12f4d4d18bdd63124d63295a95e38a9ee61f5",
     "src/main/resources/assets/mcyukkuri/textures/block/press_vat_grate.png": "13552533ac09d0a9c9bdf9787d1692913a0aba6ccab89f1c125ce03ab4b490ae",
@@ -140,6 +147,7 @@
     "src/main/resources/data/mcyukkuri/loot_table/blocks/brood_restraint.json": "f2ef2d7bc8fa2d343b0a7dd834f0eb550f84937bc0ce41f37b2cbae81c945496",
     "src/main/resources/data/mcyukkuri/loot_table/blocks/dry_brush_cleaner.json": "f2ef2d7bc8fa2d343b0a7dd834f0eb550f84937bc0ce41f37b2cbae81c945496",
     "src/main/resources/data/mcyukkuri/loot_table/blocks/loading_arm.json": "f2ef2d7bc8fa2d343b0a7dd834f0eb550f84937bc0ce41f37b2cbae81c945496",
+    "src/main/resources/data/mcyukkuri/loot_table/blocks/loading_arm_rail.json": "f2ef2d7bc8fa2d343b0a7dd834f0eb550f84937bc0ce41f37b2cbae81c945496",
     "src/main/resources/data/mcyukkuri/loot_table/blocks/press_vat.json": "f2ef2d7bc8fa2d343b0a7dd834f0eb550f84937bc0ce41f37b2cbae81c945496",
     "src/main/resources/data/mcyukkuri/loot_table/blocks/stasis_chiller.json": "f2ef2d7bc8fa2d343b0a7dd834f0eb550f84937bc0ce41f37b2cbae81c945496",
     "src/main/resources/data/mcyukkuri/loot_table/blocks/trauma_chamber.json": "f2ef2d7bc8fa2d343b0a7dd834f0eb550f84937bc0ce41f37b2cbae81c945496"

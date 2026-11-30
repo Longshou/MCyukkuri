@@ -1,4 +1,4 @@
-"""Self-contained exporter for the 7 unique factory effect blocks (`brood_restraint`, `stasis_chiller`, `press_vat`, `dry_brush_cleaner`, `auto_shaver`, `trauma_chamber`, `loading_arm`) and the entity-drawn `arm_claw_open` / `arm_claw_closed` models.
+"""Self-contained exporter for the 8 unique factory effect blocks (`brood_restraint`, `stasis_chiller`, `press_vat`, `dry_brush_cleaner`, `auto_shaver`, `trauma_chamber`, `loading_arm`, `loading_arm_rail`) and the entity-drawn `loading_arm_trolley` / `arm_claw_open` / `arm_claw_closed` models.
 
 Run from repository root:
     <py> art/props/factory-machines/build.py [--check]
@@ -49,6 +49,7 @@ BLOCK_IDS = (
     'auto_shaver',
     'trauma_chamber',
     'loading_arm',
+    'loading_arm_rail',
 )
 EXPECTED_BLOCK_MODELS = (
     'brood_restraint',
@@ -64,6 +65,8 @@ EXPECTED_BLOCK_MODELS = (
     *(f'trauma_chamber_stage{stage}' for stage in (0, 1, 2)),
     'loading_arm',
     'loading_arm_working',
+    'loading_arm_rail',
+    'loading_arm_trolley',
     'arm_claw_open',
     'arm_claw_closed',
 )
@@ -2102,11 +2105,16 @@ def trauma_chamber_model(stage: int) -> dict:
 
 
 # ====================================================================================================
-# 7. mcyukkuri:loading_arm (trolley head + winch) and the arm_claw open/closed models + rope strip
+# 7. mcyukkuri:loading_arm (end drive housing), loading_arm_rail (overhead I-beam), the entity-drawn
+#    loading_arm_trolley, the arm_claw open/closed models + rope strip
 # ====================================================================================================
 
-# Rope anchor under the head's sheave, and the rope eye on top of the claw (model px, centre x/z = 8).
-LOADING_ARM_ROPE_ANCHOR_Y = 4.6
+# Rail I-beam profile in the rail block (model px; beam runs along x for axis=x, blockstate y=90 for axis=z).
+LOADING_ARM_RAIL_TOP_Y = 15.9
+LOADING_ARM_RAIL_TREAD_Y = 12.4      # top of the bottom flange: the trolley wheels ride here
+LOADING_ARM_RAIL_BOTTOM_Y = 11.4     # underside of the bottom flange
+# Rope origin under the trolley sheave (trolley model space = rail block space, x/z centre 8), and the claw rope eye.
+LOADING_ARM_TROLLEY_ROPE_Y = 3.0
 ARM_CLAW_ROPE_EYE_Y = 16.0
 # Rope strip columns inside loading_arm_rope.png (the renderer samples u 6..10 and tiles v once per block).
 LOADING_ARM_ROPE_U = (6, 10)
@@ -2190,8 +2198,25 @@ def loading_arm_textures() -> dict[str, Image.Image]:
             strand = (x - u0 + y) % 4
             rp[x, y] = (D[1], I[1], I[3], I[2])[strand] if x not in (u0, u1 - 1) else (D[2] if strand < 2 else I[1])
 
+    # Rail steel: rows 0..4 flange edge (bright lip, brass rivets at x 3 / 11), rows 4..12 rolled web with grain,
+    # rows 12..16 shadowed flange underside.
+    def rail_px(x, y):
+        if y == 0:
+            return I[3]
+        if y < 4:
+            if y == 2 and x in (3, 11):
+                return B[2]
+            return I[2] if y == 1 else D[3]
+        if y < 12:
+            if y in (4, 11):
+                return D[2]
+            return I[1] if noise(x // 3, y, 'la_rail') > 0.7 else D[3]
+        return D[1] if y < 15 else D[0]
+    rail = paint_grid(rail_px)
+
     return {
         'loading_arm_iron': iron,
+        'loading_arm_rail': rail,
         'loading_arm_drum': drums[False],
         'loading_arm_drum_working': drums[True],
         'loading_arm_brass': brasses[False],
@@ -2201,7 +2226,8 @@ def loading_arm_textures() -> dict[str, Image.Image]:
 
 
 def loading_arm_model(working: bool) -> dict:
-    """Ceiling-hung trolley head: bolt plate, twin iron cheeks, flanged rope drum, east gear, west motor, sheave."""
+    """Ceiling-hung end drive housing at one end of the rail: bolt plate, twin iron cheeks, flanged traverse drum,
+    east gear, west motor, terminal box, warning lamps."""
     els: list[dict] = []
     iron_all = lambda uv: {f: face('iron', uv) for f in ALL_FACES}
 
@@ -2230,16 +2256,12 @@ def loading_arm_model(working: bool) -> dict:
         [0.6, 8.4, 5.0], [1.95, 13.6, 11.0],
         {f: face('brass', [0.0, 0.0, 8.0, 16.0]) for f in ALL_FACES},
     ))
-    # Lower crosshead tying the cheeks, rope guide sheave under it (rope leaves at LOADING_ARM_ROPE_ANCHOR_Y)
+    # Lower crosshead tying the cheeks, with a brass terminal box under it (no rope leaves the housing: it hangs
+    # from the trolley)
     els.append(box([3.45, 6.0, 5.0], [12.55, 7.4, 11.0], iron_all([1.0, 1.0, 15.0, 4.0])))
     els.append(box(
-        [6.8, LOADING_ARM_ROPE_ANCHOR_Y, 6.8], [9.2, 5.95, 9.2],
-        {f: face('brass', [8.0, 0.0, 16.0, 6.0]) for f in ALL_FACES},
-    ))
-    # Short rope run from the drum down through the crosshead
-    els.append(box(
-        [7.5, 7.45, 7.5], [8.5, 8.55, 8.5],
-        {f: face('rope', [6.0, 0.0, 10.0, 4.0]) for f in SIDE_FACES},
+        [5.6, 4.4, 6.2], [10.4, 5.95, 9.8],
+        {f: face('brass', [0.0, 0.0, 8.0, 6.0]) for f in ALL_FACES},
     ))
     # Warning lamps on the north and south edges under the plate (lit while working)
     for lz0, lz1 in ((2.0, 2.9), (13.1, 14.0)):
@@ -2258,6 +2280,78 @@ def loading_arm_model(working: bool) -> dict:
             'iron': 'mcyukkuri:block/loading_arm_iron',
             'drum': 'mcyukkuri:block/loading_arm_drum' + suffix,
             'brass': 'mcyukkuri:block/loading_arm_brass' + suffix,
+        },
+        'elements': els,
+    }
+
+
+def loading_arm_rail_model() -> dict:
+    """Overhead I-beam along x, inset 0.05 from the block ends so neighbouring rails meet at a seam with capped ends."""
+    x0, x1 = 0.05, 15.95
+    top, tread, bottom = LOADING_ARM_RAIL_TOP_Y, LOADING_ARM_RAIL_TREAD_Y, LOADING_ARM_RAIL_BOTTOM_Y
+    web_lo, web_hi = tread, top - 1.5
+    flange = lambda y0, y1, side_uv, under_uv: box([x0, y0, 4.0], [x1, y1, 12.0], {
+        'north': face('rail', side_uv), 'south': face('rail', side_uv),
+        'up': face('rail', [0.0, 4.0, 16.0, 12.0]), 'down': face('rail', under_uv),
+        'west': face('rail', [4.0, 4.0, 12.0, 4.0 + (y1 - y0)]), 'east': face('rail', [4.0, 4.0, 12.0, 4.0 + (y1 - y0)]),
+    })
+    return {
+        'parent': 'minecraft:block/block',
+        'render_type': 'minecraft:cutout',
+        'textures': {'particle': 'mcyukkuri:block/loading_arm_rail', 'rail': 'mcyukkuri:block/loading_arm_rail'},
+        'elements': [
+            flange(web_hi, top, [0.0, 0.0, 16.0, 1.5], [0.0, 12.0, 16.0, 16.0]),
+            box([x0, web_lo, 7.2], [x1, web_hi, 8.8], {
+                'north': face('rail', [0.0, 4.0, 16.0, 12.0]), 'south': face('rail', [0.0, 4.0, 16.0, 12.0]),
+                'west': face('rail', [7.0, 4.0, 9.0, 6.0]), 'east': face('rail', [7.0, 4.0, 9.0, 6.0]),
+            }),
+            flange(bottom, tread, [0.0, 0.0, 16.0, 1.0], [0.0, 12.0, 16.0, 16.0]),
+        ],
+    }
+
+
+def loading_arm_trolley_model() -> dict:
+    """Entity-drawn carriage in rail block space (rail along x): four wheels on the bottom flange either side of the
+    web, side plates outside the flange, hoist drum (z axis) between them, south gear, north motor, rope sheave."""
+    iron_all = lambda uv: {f: face('iron', uv) for f in ALL_FACES}
+    els: list[dict] = []
+    tread = LOADING_ARM_RAIL_TREAD_Y
+    # Wheels on the bottom flange (0.05 above the tread, 0.1 clear of the web), axle stubs to the side plates
+    for wx0, wx1 in ((3.0, 5.6), (10.4, 13.0)):
+        for wz0, wz1, az0, az1 in ((5.0, 7.1, 3.9, 5.0), (8.9, 11.0, 11.0, 12.1)):
+            els.append(box([wx0, tread + 0.05, wz0], [wx1, tread + 1.9, wz1], {
+                **{f: face('drum', [0.0, 4.0, 16.0, 8.0]) for f in ('up', 'down', 'west', 'east')},
+                **{f: face('brass', [8.0, 0.0, 16.0, 6.0]) for f in ('north', 'south')},
+            }))
+            ax = 0.5 * (wx0 + wx1)
+            els.append(box([ax - 0.45, tread + 0.6, az0], [ax + 0.45, tread + 1.3, az1],
+                           {f: face('iron', [1.0, 1.0, 3.0, 3.0]) for f in ('up', 'down', 'west', 'east')}))
+    # Side plates outside the flange, reaching from above the wheels down to the crosshead
+    for pz0, pz1 in ((3.0, 3.9), (12.1, 13.0)):
+        els.append(box([2.0, 4.4, pz0], [14.0, tread + 1.9, pz1], iron_all([1.0, 1.0, 15.0, 15.0])))
+    # Hoist drum (z axis) under the flange: iron flanges + rope-wound core
+    for fz0, fz1 in ((3.95, 4.95), (11.05, 12.05)):
+        els.append(box([4.0, 5.8, fz0], [12.0, LOADING_ARM_RAIL_BOTTOM_Y - 0.1, fz1], iron_all([2.0, 2.0, 14.0, 14.0])))
+    els.append(box([4.6, 6.4, 5.0], [11.4, 10.6, 11.0], {
+        **{f: face('drum', [1.0, 0.0, 15.0, 16.0]) for f in ('west', 'east')},
+        **{f: face('drum', [1.0, 0.0, 15.0, 16.0], 90) for f in ('up', 'down')},
+    }))
+    # South spur gear and north gear-motor outside the side plates
+    els.append(box([5.0, 6.0, 13.05], [11.0, 11.0, 14.4], {f: face('brass', [8.0, 0.0, 16.0, 10.0]) for f in ALL_FACES}))
+    els.append(box([5.0, 6.4, 1.6], [11.0, 10.6, 2.95], {f: face('brass', [0.0, 0.0, 8.0, 16.0]) for f in ALL_FACES}))
+    # Crosshead tying the plates, rope run from the drum through it, brass sheave (rope leaves at TROLLEY_ROPE_Y)
+    els.append(box([5.0, 4.4, 3.95], [11.0, 5.75, 12.05], iron_all([1.0, 1.0, 15.0, 4.0])))
+    els.append(box([7.5, 5.8, 7.5], [8.5, 6.35, 8.5], {f: face('rope', [6.0, 0.0, 10.0, 2.0]) for f in SIDE_FACES}))
+    els.append(box([6.8, LOADING_ARM_TROLLEY_ROPE_Y, 6.8], [9.2, 4.35, 9.2],
+                   {f: face('brass', [8.0, 0.0, 16.0, 6.0]) for f in ALL_FACES}))
+    return {
+        'parent': 'minecraft:block/block',
+        'render_type': 'minecraft:cutout',
+        'textures': {
+            'particle': 'mcyukkuri:block/loading_arm_iron',
+            'iron': 'mcyukkuri:block/loading_arm_iron',
+            'drum': 'mcyukkuri:block/loading_arm_drum',
+            'brass': 'mcyukkuri:block/loading_arm_brass',
             'rope': 'mcyukkuri:block/loading_arm_rope',
         },
         'elements': els,
@@ -2343,7 +2437,7 @@ def _encode_png(im: Image.Image) -> bytes:
 
 
 def collect_outputs() -> dict[Path, bytes]:
-    """Build deterministic byte payloads for all snapshot and runtime outputs of the 6 machines."""
+    """Build deterministic byte payloads for all snapshot and runtime outputs of the factory machines."""
     files: dict[Path, bytes] = {}
 
     # 1. Textures + .mcmeta (snapshot + runtime, preserving equivalent PNG encodings)
@@ -2444,7 +2538,8 @@ def collect_outputs() -> dict[Path, bytes]:
         {'parent': 'mcyukkuri:block/trauma_chamber_stage0'}
     )
 
-    # 7. loading_arm models, blockstate, item model; arm_claw open/closed models (entity-drawn, no blockstate)
+    # 7. loading_arm and loading_arm_rail models, blockstates, item models; loading_arm_trolley and arm_claw
+    #    open/closed models (entity-drawn, no blockstate)
     arm_variants = {}
     for working in (False, True):
         model_name = 'loading_arm' + ('_working' if working else '')
@@ -2452,6 +2547,13 @@ def collect_outputs() -> dict[Path, bytes]:
         arm_variants[f'working={str(working).lower()}'] = {'model': f'mcyukkuri:block/{model_name}'}
     files[RUNTIME_ASSETS / 'blockstates/loading_arm.json'] = _encode_json({'variants': arm_variants})
     files[RUNTIME_ASSETS / 'models/item/loading_arm.json'] = _encode_json({'parent': 'mcyukkuri:block/loading_arm'})
+    files[RUNTIME_ASSETS / 'models/block/loading_arm_rail.json'] = _encode_json(loading_arm_rail_model())
+    files[RUNTIME_ASSETS / 'blockstates/loading_arm_rail.json'] = _encode_json({'variants': {
+        'axis=x': {'model': 'mcyukkuri:block/loading_arm_rail'},
+        'axis=z': {'model': 'mcyukkuri:block/loading_arm_rail', 'y': 90},
+    }})
+    files[RUNTIME_ASSETS / 'models/item/loading_arm_rail.json'] = _encode_json({'parent': 'mcyukkuri:block/loading_arm_rail'})
+    files[RUNTIME_ASSETS / 'models/block/loading_arm_trolley.json'] = _encode_json(loading_arm_trolley_model())
     for open_ in (True, False):
         model_name = 'arm_claw_open' if open_ else 'arm_claw_closed'
         files[RUNTIME_ASSETS / 'models/block' / f'{model_name}.json'] = _encode_json(arm_claw_model(open_))
@@ -2482,7 +2584,7 @@ def build_manifest(asset_files: dict[Path, bytes], previous: dict | None = None)
 
 
 def check_meshes() -> list[str]:
-    """Validate all 24 factory-machine block models (including `press_vat_item`) and item parents."""
+    """Validate all factory-machine block models (including `press_vat_item`) and item parents."""
     issues: list[str] = []
     eps = 1e-4
 
@@ -2679,7 +2781,7 @@ def check() -> tuple[int, int]:
             if not _matches_recorded_digest(ROOT / rel, digest):
                 errors.append(f'Output fingerprint mismatch: {rel}')
 
-    # 4. Run mesh validation on all 24 block models (including press_vat_item) and item models
+    # 4. Run mesh validation on all block models (including press_vat_item) and item models
     try:
         check_meshes()
     except AssertionError as exc:

@@ -736,6 +736,8 @@
             "stasis_chiller",
             "press_vat",
             "loading_arm",
+            "loading_arm_rail",
+            "loading_arm_trolley",
             "arm_claw_open",
             "arm_claw_closed",
             "small_yukkuri_manju",

@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mcyukkuri:block/loading_arm_rail"
+    },
+    "axis=z": {
+      "model": "mcyukkuri:block/loading_arm_rail",
+      "y": 90
+    }
+  }
+}

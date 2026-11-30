@@ -1,4 +1,4 @@
-"""Build and verify the automated processing plant art: 7 effect blocks (incl. loading arm + claw models), 5 §9 items/props, Study B structure, and lang keys."""
+"""Build and verify the automated processing plant art: 8 effect blocks (incl. loading arm, rail, trolley + claw models), 5 §9 items/props, Study B structure, and lang keys."""
 import argparse
 import hashlib
 import importlib.util
@@ -24,6 +24,7 @@ LANG_KEYS = {
         'block.mcyukkuri.auto_shaver': '自动环形剃毛机',
         'block.mcyukkuri.trauma_chamber': '镜音控甜台',
         'block.mcyukkuri.loading_arm': '装载吊臂',
+        'block.mcyukkuri.loading_arm_rail': '吊臂导轨',
         'entity.mcyukkuri.arm_claw': '吊爪',
         'block.mcyukkuri.sweet_lure_box': '甜食群捕笼',
         'block.mcyukkuri.small_yukkuri_manju': '小油库里馒头（可放置）',
@@ -46,6 +47,7 @@ LANG_KEYS = {
         'block.mcyukkuri.auto_shaver': 'Auto Ring Shaver',
         'block.mcyukkuri.trauma_chamber': 'Mirror & Horn Sweetening Booth',
         'block.mcyukkuri.loading_arm': 'Loading Arm',
+        'block.mcyukkuri.loading_arm_rail': 'Loading Arm Rail',
         'entity.mcyukkuri.arm_claw': 'Arm Claw',
         'block.mcyukkuri.sweet_lure_box': 'Multi-Catch Sweet Trap',
         'block.mcyukkuri.small_yukkuri_manju': 'Small Yukkuri Manju Block',
@@ -68,6 +70,7 @@ LANG_KEYS = {
         'block.mcyukkuri.auto_shaver': '自動リング剃毛機',
         'block.mcyukkuri.trauma_chamber': '鏡音糖度調整ブース',
         'block.mcyukkuri.loading_arm': '積み込みアーム',
+        'block.mcyukkuri.loading_arm_rail': '積み込みアームレール',
         'entity.mcyukkuri.arm_claw': '吊りクロー',
         'block.mcyukkuri.sweet_lure_box': '甘味集団捕獲ケージ',
         'block.mcyukkuri.small_yukkuri_manju': '小ゆっくりまんじゅう（設置）',
@@ -159,7 +162,7 @@ def main(check=False):
         recorded = previous.get('files', {}).get(rel)
         files[rel] = recorded if recorded and _matches(p, content, recorded) else hashlib.sha256(content).hexdigest()
     MANIFEST.write_text(json.dumps({'files': files}, indent=2) + '\n', encoding='utf-8', newline='\n')
-    print('Factory art exported: 7 machines + claw models, 5 §9 items/props, factory_plant.nbt, and lang keys.')
+    print('Factory art exported: 8 machines + trolley and claw models, 5 §9 items/props, factory_plant.nbt, and lang keys.')
     return 0
 
 

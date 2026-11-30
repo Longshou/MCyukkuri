@@ -20401,5 +20401,6 @@
   "block.mcyukkuri.small_yukkuri_manju": "小ゆっくりまんじゅう（設置）",
   "block.mcyukkuri.large_yukkuri_manju": "大ゆっくりまんじゅう（設置）",
   "block.mcyukkuri.loading_arm": "積み込みアーム",
-  "entity.mcyukkuri.arm_claw": "吊りクロー"
+  "entity.mcyukkuri.arm_claw": "吊りクロー",
+  "block.mcyukkuri.loading_arm_rail": "積み込みアームレール"
 }
