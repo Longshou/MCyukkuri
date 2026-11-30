@@ -17,10 +17,10 @@ class SeveranceVerdictPopulationTest {
             for (boolean knows : new boolean[]{false, true}) {
                 double previous = Double.NEGATIVE_INFINITY;
                 for (int tier = 1; tier <= 4; tier++) {
-                    var in = new Inputs(t,SeveranceVerdict.mold(tier,knows),30,true);
+                    var in = new Inputs(t,SeveranceVerdict.mold(tier,knows),30,true,SeveranceVerdict.Cause.MOLD);
                     double resolve = SeveranceVerdict.resolve(in);
                     assertTrue(resolve > previous);
-                    if (knows) assertTrue(resolve > SeveranceVerdict.resolve(new Inputs(t,SeveranceVerdict.mold(tier,false),30,true)));
+                    if (knows) assertTrue(resolve > SeveranceVerdict.resolve(new Inputs(t,SeveranceVerdict.mold(tier,false),30,true,SeveranceVerdict.Cause.MOLD)));
                     if (tier == 2 && SeveranceVerdict.decide(in) != KEEP) {
                         if (knows) aware++; else unaware++;
                     }

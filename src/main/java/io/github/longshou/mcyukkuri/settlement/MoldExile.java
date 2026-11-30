@@ -273,7 +273,7 @@ public final class MoldExile extends Goal implements MotorOwner {
         int bond = YukkuriWorldData.get((ServerLevel)parent.level()).affinity(parent.getUUID(), child.getUUID());
         return new SeveranceVerdict.Inputs(parent.life().personality().temperament(),
                 SeveranceVerdict.mold(BodySigns.moldTier(child.body().mold()), parent.skills().knows(Ability.MOLD_LORE)), bond,
-                !siblings(child, address).isEmpty());
+                !siblings(child, address).isEmpty(), SeveranceVerdict.Cause.MOLD);
     }
 
     private boolean canLeave(Home address, YukkuriEntity by) {

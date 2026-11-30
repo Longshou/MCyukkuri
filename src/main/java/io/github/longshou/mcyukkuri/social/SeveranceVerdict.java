@@ -4,7 +4,9 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 
 /** A guardian weighs a visible danger to the household (its severity) against its attachment to this child. */
 public final class SeveranceVerdict {
-    public record Inputs(Temperament t, double severity, int bond, boolean siblings) {}
+    /** What the danger is: a simple kind parent (`Gate.SIMPLE_KIND`) never severs over her overloaded hat, yet weighs mould as anyone does. */
+    public enum Cause { MOLD, OVERLOAD }
+    public record Inputs(Temperament t, double severity, int bond, boolean siblings, Cause cause) {}
     public enum Verdict { KEEP, DRIVE_TEARFUL, DRIVE_COLD }
     private static final double[] MOLD_SEVERITY = {0, .15, .35, .55, .65};
     /** The largest severity any danger reaches: past it the temperament, not the danger, decides. */
@@ -29,11 +31,12 @@ public final class SeveranceVerdict {
     }
 
     public static Verdict decide(Inputs in) {
+        if (in.cause() == Cause.OVERLOAD && in.t().is(Gate.SIMPLE_KIND)) return Verdict.KEEP;
         return decide(in.t(), resolve(in));
     }
 
     static Verdict decide(Temperament t, double resolve) {
-        if (t.is(Gate.SIMPLE_KIND) || resolve < .40) return Verdict.KEEP;
+        if (resolve < .40) return Verdict.KEEP;
         return !t.is(Gate.ATTACHED) && t.is(Gate.HARSH) ? Verdict.DRIVE_COLD : Verdict.DRIVE_TEARFUL;
     }
 }

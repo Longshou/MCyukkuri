@@ -167,7 +167,7 @@ public final class AquaticLife {
         candidates.stream().max(Comparator.comparingDouble(y -> y.growthScale() * y.getScale())).ifPresent(child -> {
             int bond = YukkuriWorldData.get((ServerLevel) parent.level()).affinity(parent.getUUID(), child.getUUID());
             var inputs = new SeveranceVerdict.Inputs(parent.life().personality().temperament(), SeveranceVerdict.overload(ratio), bond,
-                    candidates.size() > 1);
+                    candidates.size() > 1, SeveranceVerdict.Cause.OVERLOAD);
             var verdict = SeveranceVerdict.decide(inputs);
             GameplayLog.event(parent, "family", "overload verdict child={} verdict={} resolve={} severity={} bond={} siblings={} hat={}",
                     child.getUUID(), verdict, String.format(Locale.ROOT, "%.3f", SeveranceVerdict.resolve(inputs)),

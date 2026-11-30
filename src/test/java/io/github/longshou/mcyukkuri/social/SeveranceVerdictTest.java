@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.social.SeveranceVerdict.Cause;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict.Inputs;
 import org.junit.jupiter.api.Test;
 import static io.github.longshou.mcyukkuri.social.SeveranceVerdict.Verdict.*;
@@ -8,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class SeveranceVerdictTest {
     private void check(Temperament t, int tier, boolean knows, int bond, boolean siblings,
                        double resolve, SeveranceVerdict.Verdict verdict) {
-        var in = new Inputs(t, SeveranceVerdict.mold(tier, knows), bond, siblings);
+        var in = new Inputs(t, SeveranceVerdict.mold(tier, knows), bond, siblings, Cause.MOLD);
         assertEquals(resolve, SeveranceVerdict.resolve(in), .005);
         assertEquals(verdict, SeveranceVerdict.decide(in));
     }
@@ -45,8 +46,14 @@ class SeveranceVerdictTest {
 
     @Test void anAverageParentKeepsAtALightOverloadAndDropsAtAHeavyOne() {
         var ordinary = new Temperament(55,70,55,60,70);
-        assertEquals(KEEP, SeveranceVerdict.decide(new Inputs(ordinary, SeveranceVerdict.overload(1.25), 30, true)));
+        assertEquals(KEEP, SeveranceVerdict.decide(new Inputs(ordinary, SeveranceVerdict.overload(1.25), 30, true, Cause.OVERLOAD)));
         var cool = new Temperament(60,50,45,50,65);
-        assertEquals(DRIVE_TEARFUL, SeveranceVerdict.decide(new Inputs(cool, SeveranceVerdict.overload(2), 30, true)));
+        assertEquals(DRIVE_TEARFUL, SeveranceVerdict.decide(new Inputs(cool, SeveranceVerdict.overload(2), 30, true, Cause.OVERLOAD)));
+    }
+
+    @Test void aSimpleKindParentNeverSeversOverHerHatButWeighsMouldAsAnyoneDoes() {
+        var simple = new Temperament(20, 80, 85, 20, 20);
+        assertEquals(KEEP, SeveranceVerdict.decide(new Inputs(simple, SeveranceVerdict.overload(10), 0, true, Cause.OVERLOAD)));
+        assertNotEquals(KEEP, SeveranceVerdict.decide(new Inputs(simple, SeveranceVerdict.mold(4, true), 0, true, Cause.MOLD)));
     }
 }
