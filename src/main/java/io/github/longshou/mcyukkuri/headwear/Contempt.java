@@ -231,7 +231,7 @@ public final class Contempt {
                 target.beat(outcome.beat(), outcome.face(), "");
             }
             if (fleeRequested) target.fleeFrom(source);
-        } else if (!sameTick && !target.groupInteraction().defense().active() && !target.isPanicking()) {
+        } else if (!sameTick && !target.groupInteraction().defense().active() && !target.fleeing()) {
             boolean shown = outcome.clip() != null
                     ? target.showReaction(outcome.clip(), outcome.face(), outcome.event(), outcome.clip().durationTicks(), FaceTier.Tier.MEDIUM)
                     : target.showReaction(outcome.face(), outcome.event(), FaceTier.Tier.ofTicks(80));
@@ -256,7 +256,7 @@ public final class Contempt {
         boolean sameGroup = SettlementSociety.sameGroup(source, target);
         boolean pitPressure = scorned && sameGroup;
         if (pitPressure) target.mind().addSlavePressure(unease, cause); else target.mind().add(unease, cause);
-        if (!target.groupInteraction().defense().active() && !target.isPanicking() && target.showReaction(face, "", FaceTier.Tier.ofTicks(ticks))) {
+        if (!target.groupInteraction().defense().active() && !target.fleeing() && target.showReaction(face, "", FaceTier.Tier.ofTicks(ticks))) {
             if (!scorned || target.getRandom().nextInt(3) == 0) {
                 target.getLookControl().setLookAt(source, 30, 30);
                 target.speak(ReactionSpeech.contempt(sameGroup));
