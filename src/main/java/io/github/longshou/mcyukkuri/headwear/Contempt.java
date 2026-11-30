@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import java.util.Comparator;
 import java.util.Locale;
 import net.minecraft.server.level.ServerLevel;
@@ -42,7 +43,8 @@ public final class Contempt {
     private Contempt() {}
 
     private static boolean perceives(YukkuriEntity e) {
-        return e.isAlive() && !e.inert() && !e.isRemoved() && !e.life().isSleeping() && !e.fleeing() && !e.isCommandPlaying()
+        return e.isAlive() && !e.inert() && !e.isRemoved() && !e.life().isSleeping() && !e.fleeing()
+                && !(e.mind().feeling().kind() == EmotionCourse.Kind.TERROR && !e.mind().feeling().fading()) && !e.isCommandPlaying()
                 && !e.mind().nonYukkuri() && !e.profile().dangerToYukkuri() && !e.sanction().active() && !e.operations().active()
                 && !e.body().dying();
     }

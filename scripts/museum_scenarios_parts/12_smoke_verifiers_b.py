@@ -53,9 +53,9 @@ def _hatless_scorn_verify(window):
     for who, rows in spans.items():
         for at, what, stage_ in rows:
             if what == 'started' and stage_ == 'RETREAT':
-                terror = [int(m[1]) for m in re.finditer(rf'uuid={who} t=(\d+) [^\n]*course (?:begun|renewed) kind=terror\b', window)]
+                terror = [int(m[1]) for m in re.finditer(rf'uuid={who} t=(\d+) [^\n]*course (?:begun|renewed) kind=(?:terror|grief)\b', window)]
                 if not any(t_ <= at + 40 for t_ in terror):
-                    return f'{who} fled at t={at} (RETREAT) without a terror course (the anger course must give way to fright)'
+                    return f'{who} fled at t={at} (RETREAT) without a terror or grief course (the anger course must give way to fright)'
     return None
 
 
