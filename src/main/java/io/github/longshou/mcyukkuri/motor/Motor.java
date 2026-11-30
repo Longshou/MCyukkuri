@@ -199,7 +199,7 @@ public final class Motor {
         if (event.isMounting()) {
             if (event.getEntityMounting() instanceof net.minecraft.world.entity.Mob mob && SceneHold.plantVehicle(event.getEntityBeingMounted())) {
                 event.setCanceled(true);
-                GameplayLog.event(mob, "plant", "guard_refused_boarding vehicle={}", event.getEntityBeingMounted().getUUID());
+                GameplayLog.limited(mob, "plant", "guard", 100, "guard_refused_boarding vehicle={}", event.getEntityBeingMounted().getUUID());
             }
             return;
         }

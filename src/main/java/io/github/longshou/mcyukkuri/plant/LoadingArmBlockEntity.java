@@ -85,7 +85,7 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
         if (claw == null) return;
         var rider = claw.rider();
         if (rider != null) {
-            Motor.dismount(rider, null, Vec3.ZERO, "arm_lost");
+            Motor.dismount(rider, rider.position(), Vec3.ZERO, "arm_lost");
             GameplayLog.event(rider, PlantKeys.LOG, "release cause=arm_removed");
         }
         claw.discard();
@@ -350,7 +350,9 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
     private Vec3 seat(ServerLevel level, Job j, YukkuriEntity body) {
         if (!j.load) return j.drop;
         var cart = CartStop.cartAt(level, j.stop);
-        if (cart == null || !CartStop.resting(cart) || CartStop.hasRider(cart)) return null;
+        if (cart == null || CartStop.hasRider(cart)) return null;
+        // The cart waits for the load: the body hanging over it may push it, so the arm holds it still (a vehicle write).
+        CartStop.hold(cart);
         return cart.getPassengerRidingPosition(body).subtract(body.getVehicleAttachmentPoint(cart));
     }
 
@@ -403,7 +405,7 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
         var here = new Vec3(at[0], curY, at[1]);
         claw.driveTo(here);
         if (toFloor) {
-            Motor.dismount(body, null, Vec3.ZERO, "arm_return");
+            Motor.dismount(body, body.position(), Vec3.ZERO, "arm_return");
             GameplayLog.event(body, PlantKeys.LOG, "arm_place floor");
         } else if (j.load) {
             var cart = CartStop.cartAt(level, j.stop);
@@ -417,7 +419,7 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
             if (j.next != null) CartStop.launch(cart, j.stop, j.next);
         } else {
             var cart = CartStop.cartAt(level, j.stop);
-            Motor.dismount(body, null, Vec3.ZERO, "arm_place");
+            Motor.dismount(body, body.position(), Vec3.ZERO, "arm_place");
             if (cart != null) CartStop.doneTags(cart).forEach(cart::removeTag);
             GameplayLog.event(body, PlantKeys.LOG, "arm_place drop={}", j.drop);
         }

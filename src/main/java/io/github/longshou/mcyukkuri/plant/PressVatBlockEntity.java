@@ -69,7 +69,7 @@ public final class PressVatBlockEntity extends PlantBlockEntity implements Plant
         YukkuriEntity body = occupant == null ? null : level.getEntity(occupant) instanceof YukkuriEntity found && found.isAlive() ? found : null;
         if (occupant == null) {
             for (YukkuriEntity candidate : level.getEntitiesOfClass(YukkuriEntity.class, box, c -> c.isAlive() && !c.isPassenger()
-                    && c.getY() <= box.minY + .35)) {
+                    && c.getY() <= box.minY + 1)) {
                 body = candidate; occupant = candidate.getUUID(); ticks = 0;
                 PlantHold.claim(candidate, "press");
                 GameplayLog.event(candidate, PlantKeys.LOG, "press_start");
@@ -101,8 +101,9 @@ public final class PressVatBlockEntity extends PlantBlockEntity implements Plant
         }
         for (var entity : remains) {
             ItemStack stack = entity.remains();
-            float portions = CorpseFood.remaining(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag());
-            int meal = Math.round(portions);
+            // Bones do not depend on what was left to eat: the bone meal follows the size of the body (its immutable capacity), at least one.
+            float portions = CorpseFood.capacity(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag());
+            int meal = Math.max(1, Math.round(portions));
             ItemStack left = new ItemStack(Items.BONE_MEAL, meal);
             for (int slot = 0; slot < output.getSlots() && !left.isEmpty(); slot++) left = output.insertItem(slot, left, false);
             GameplayLog.world(level, PlantKeys.LOG, "press_done portions={} bone_meal={} overflow={}", portions, meal, left.getCount());

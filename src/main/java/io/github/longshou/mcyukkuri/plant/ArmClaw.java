@@ -67,7 +67,7 @@ public final class ArmClaw extends Entity {
         if (arm == null || !(level().getBlockEntity(arm) instanceof LoadingArmBlockEntity block) || !block.owns(this)) {
             var rider = rider();
             if (rider != null) {
-                Motor.dismount(rider, null, Vec3.ZERO, "arm_lost");
+                Motor.dismount(rider, rider.position(), Vec3.ZERO, "arm_lost");
                 GameplayLog.event(rider, PlantKeys.LOG, "release cause=arm_removed");
             }
             discard();

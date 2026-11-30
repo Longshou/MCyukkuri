@@ -46,7 +46,7 @@ public final class StasisChillerBlockEntity extends PlantBlockEntity implements 
     private boolean onTop(YukkuriEntity body) {
         var box = top();
         return body.getX() >= box.minX && body.getX() <= box.maxX && body.getZ() >= box.minZ && body.getZ() <= box.maxZ
-                && body.getY() >= box.minY && body.getY() <= box.minY + .5;
+                && body.getY() >= box.minY && body.getY() <= box.minY + 1;
     }
 
     @Override public void serverTick(ServerLevel level) {
