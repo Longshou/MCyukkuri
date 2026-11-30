@@ -139,7 +139,10 @@ final class Convoy implements Intent {
         }
         GameplayLog.limited(young, "aquatic", "convoy.leash", 200, "convoy leash distance={} limit={} parent={}",
                 () -> new Object[]{String.format(Locale.ROOT, "%.1f", gap), String.format(Locale.ROOT, "%.1f", limit), parent.getUUID()});
-        return List.of(() -> new Step.Wait(() -> satisfied() || own.distanceTo(parentHat) > limit + 1, WAIT, Behaviors.BOAT_DRIFT));
+        // the wait ends on a condition, never by running out: a spent wait is a failed way (as in Cruise's rest)
+        long end = young.level().getGameTime() + WAIT;
+        return List.of(() -> new Step.Wait(() -> satisfied() || own.distanceTo(parentHat) > limit + 1 || young.level().getGameTime() >= end, WAIT + 20,
+                Behaviors.BOAT_DRIFT));
     }
 
     @Override public void ended(IntentRunner.Result result) {

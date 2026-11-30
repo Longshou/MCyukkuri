@@ -856,9 +856,9 @@ def _kid_sails_independent(window):
         return 'the family child never chose how to go out with her'
     if re.search(r'\[aquatic\][^\n]*uuid=' + ind + r'\b[^\n]* convoy choice', window):
         return 'the independent young was treated as a family child'
-    if re.search(r'\[intent\][^\n]*uuid=' + dep + r'\b[^\n]* start id=(?:set_out|cruise)\b', window):
+    if re.search(r'\[intent\][^\n]*uuid=' + dep + r'\b[^\n]* start id=(?:set_out|cruise)\b[^\n]*source=drive:aquatic', window):
         return 'the family child lived its own owner life'
-    if not re.search(r'\[intent\][^\n]*uuid=' + ind + r'\b[^\n]* start id=set_out\b', window):
+    if not re.search(r'\[intent\][^\n]*uuid=' + ind + r'\b[^\n]* start id=set_out\b[^\n]*source=drive:aquatic', window):
         return 'the independent young never set out on its own hat'
     return None
 
@@ -875,7 +875,7 @@ pond('kid_sails_independent', '独立的子油自己出航，没离巢的仍跟�
      reads=[('读没离巢的子油', f'yukkuri status {sel("dep")} raw'), ('读已独立的子油', f'yukkuri status {sel("ind")} raw'),
             ('读亲油', f'yukkuri status {sel("a")} raw')],
      smoke=dict(ticks=3000,
-                expect=[rf'\[intent\][^\n]*uuid={_uuid_text("kid_sails_independent", "ind")}\b[^\n]* start id=set_out\b'],
+                expect=[rf'\[intent\][^\n]*uuid={_uuid_text("kid_sails_independent", "ind")}\b[^\n]* start id=set_out\b[^\n]*source=drive:aquatic'],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true', r'\[body\][^\n]* death settled'],
                 verify=_kid_sails_independent,
                 readout=[f'yukkuri status {sel(n)} raw' for n in ('a', 'dep', 'ind')]))

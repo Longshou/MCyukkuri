@@ -86,6 +86,9 @@ final class AquaticGoal extends Goal {
     /** The brood whose late interval was already reported: the shore return is announced once per brood. */
     private UUID shoreBrood;
     private BoardingLoad refusedBoarding;
+    /** The parent's hat this young last rode: once it left that hull with her (she landed), it does not board the same hull again
+     *  (she lies docked beside it), only the next outing's. */
+    private UUID rodeHat;
     /** The tick each fall's grace ends (incident id): a child that sails tries its own way out first; bounded, never saved. */
     private final Map<String, Long> graces = new HashMap<>();
     private static final int GRACES = 16;
@@ -639,6 +642,7 @@ final class AquaticGoal extends Goal {
                     () -> "nutrition=" + Math.round(body.life().nutrition()), () -> Provision.eat(body)));
         if (!AquaticLife.afloat(hat)) return;
         boolean on = AquaticLife.aboard(body, hat), parentOn = AquaticLife.aboard(parent, hat);
+        if (on) rodeHat = hat.getUUID();
         var running = IntentRunner.running(parent);
         Supplier<String> why = () -> "parent=" + parent.getUUID() + " parent_aboard=" + parentOn
                 + " doing=" + (running == null ? "none" : running.intent().id());
@@ -661,7 +665,7 @@ final class AquaticGoal extends Goal {
         if (rest != null)
             out.add(Desire.of("take_seat", num("take_seat_want", 70), rest.world(), rest::why, () -> rest));
         voyage(out, parent, hat);
-        if (!on && squeezes && AquaticLife.ashore(body) && AquaticLife.jumper(body) && body.distanceTo(hat) < AquaticLife.FAMILY_RANGE
+        if (!on && squeezes && !hat.getUUID().equals(rodeHat) && AquaticLife.ashore(body) && AquaticLife.jumper(body) && body.distanceTo(hat) < AquaticLife.FAMILY_RANGE
                 && !body.childhood().needsNewbornCare() && AquaticLife.nursing(parent).isEmpty()
                 && !(running != null && running.intent() instanceof Ashore)
                 // it boards a hull it perceives her on (its own sight of her, or her call it answered), not one it only knows of
