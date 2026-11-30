@@ -85,7 +85,9 @@ public final class Motor {
         // body turns on the spot; once the facing is within that, the step goes as planned. The dry rule is the planner's own
         // (SurfaceApproach.dryStep), applied to the step actually taken.
         var control = body.getMoveControl();
-        if (!body.level().isClientSide && driving && control.hasWanted() && limited.horizontalDistanceSqr() > 1.0E-10 && body.onGround()
+        // (Vanilla's move control has already consumed its order by now - hasWanted() is false while the body is being driven - so the
+        // driven step itself says it walks, and the order's coordinates are what it walks toward.)
+        if (!body.level().isClientSide && driving && limited.horizontalDistanceSqr() > 1.0E-10 && body.onGround()
                 && !body.isInLiquid() && !body.isPassenger() && body.motor().current() == null && BodyAbility.of(body).turnRate() > 0
                 && SurfaceApproach.overWater(body)) {
             var from = body.position();

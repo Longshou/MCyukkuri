@@ -1,13 +1,11 @@
 package io.github.longshou.mcyukkuri.house;
 
-import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.Vec3;
@@ -33,16 +31,6 @@ public final class HouseCrawlControl extends MoveControl {
         }
         boolean wanted = hasWanted();
         boolean moving = operation == Operation.MOVE_TO;
-        // A body walks along its facing while it turns at its own rate: on a brink (part of it over water) it turns on the spot first,
-        // or the old facing carries it off the edge before it faces its way.
-        if (moving && entity.onGround() && !entity.isInWaterOrBubble() && SurfaceApproach.overWater(entity)) {
-            float toward = (float) (Mth.atan2(wantedZ - entity.getZ(), wantedX - entity.getX()) * Mth.RAD_TO_DEG) - 90;
-            if (Math.abs(Mth.wrapDegrees(toward - entity.yBodyRotO)) > Encounter.TURN_FIRST) {
-                entity.setSpeed(0);
-                Motor.face(entity, toward);
-                return;
-            }
-        }
         double footTop = Double.NaN;
         boolean blockedByHigherTarget = false;
         if (moving) {
