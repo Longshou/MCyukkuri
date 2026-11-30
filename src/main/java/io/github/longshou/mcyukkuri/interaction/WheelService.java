@@ -11,7 +11,10 @@ import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,6 +44,10 @@ public final class WheelService {
     private static final int ROLL_CALL_MAX = 12;
     private static final String[] BEARING = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
+    /** A situation wheel (penance, denial) the player swapped for the full own-pet wheel, until that situation ends: per player, never kept on the pet. */
+    private record FullWheel(int entityId, CareWheel.Mode situation) {}
+    private static final Map<UUID, FullWheel> FULL = new HashMap<>();
+
     private WheelService() {}
 
     /** What the wheel treats this individual as for this player. */
@@ -50,8 +57,25 @@ public final class WheelService {
         return identity.free() || identity == Identity.HOUSE ? CareWheel.Mode.FREE : CareWheel.Mode.OTHER;
     }
 
+    /** The wheel this player gets for this individual: what its situation calls for, unless the player chose the full wheel for this very situation. */
     static CareWheel.Mode mode(Player player, YukkuriEntity target) {
-        if (target.operations().restrained()) return CareWheel.Mode.BOUND;
+        var situation = situation(player, target);
+        var full = FULL.get(player.getUUID());
+        if (full == null || full.entityId() != target.getId()) return situation;
+        if (full.situation() == situation) return CareWheel.Mode.PET;
+        FULL.remove(player.getUUID()); // the verdict changed: the situation wheel is back
+        return situation;
+    }
+
+    private static CareWheel.Mode situation(Player player, YukkuriEntity target) {
+        var operations = target.operations();
+        if (operations.restrained()) {
+            return switch (operations.pose()) {
+                case GRIP -> CareWheel.Mode.GRIPPED;
+                case LIFT -> CareWheel.Mode.CARRIED;
+                default -> CareWheel.Mode.BOUND;
+            };
+        }
         var role = role(player, target);
         if (role != CareWheel.Mode.PET) return role;
         // Beyond arm's reach but in earshot: what can be said aloud.
@@ -62,7 +86,10 @@ public final class WheelService {
 
     /** Tier 1: whether the action concerns this individual at all (otherwise the wheel does not show it). */
     static boolean applies(Player player, YukkuriEntity target, String key) {
-        boolean own = role(player, target) == CareWheel.Mode.PET;
+        var role = role(player, target);
+        boolean own = role == CareWheel.Mode.PET;
+        // Another's pet and a free one are only ever offered what their own wheel offers, whatever situation wheel they are in.
+        if (!own && !CareWheel.offers(role, key)) return false;
         return switch (key) {
             case "remove_badge" -> target.pet().visibleGrade() != BadgeGrade.NONE && (own || target.pet().collectible());
             case "take_accessory" -> target.life().hasAccessory() || target.headwear().reassembling() || target.life().custody().junk() != null;
@@ -101,9 +128,57 @@ public final class WheelService {
             InteractionDispatch.openCare(player, target);
             return;
         }
-        var snapshot = WheelSnapshot.build(mode(player, target), key -> applies(player, target, key),
-                key -> InteractionDispatch.refusal(player, target, action(key)));
-        PacketDistributor.sendToPlayer(player, new WheelPayload.Sync(target.getId(), snapshot));
+        PacketDistributor.sendToPlayer(player, new WheelPayload.Sync(target.getId(), snapshot(player, target)));
+    }
+
+    /** What the server offers this player at this individual now (the same snapshot the client is sent). */
+    static WheelSnapshot snapshot(Player player, YukkuriEntity target) {
+        return WheelSnapshot.build(mode(player, target), key -> applies(player, target, key), key -> refusal(player, target, key));
+    }
+
+    private static String refusal(Player player, YukkuriEntity target, String key) {
+        if (key.equals(PROFILE)) return profileRefusal(player, target);
+        if (key.equals(CareWheel.FULL_WHEEL)) return null;
+        return InteractionDispatch.refusal(player, target, action(key));
+    }
+
+    /** The player chose the full wheel in a penance or denial wheel; false when the situation is already over. */
+    static boolean chooseFull(Player player, YukkuriEntity target) {
+        var situation = situation(player, target);
+        if (situation != CareWheel.Mode.PENANCE && situation != CareWheel.Mode.SUSPECTED) return false;
+        FULL.put(player.getUUID(), new FullWheel(target.getId(), situation));
+        return true;
+    }
+
+    /** Why the profile window will not open, null when it can: within reach it is the whole window, an own pet farther off but in earshot and in sight shows it read-only. */
+    static String profileRefusal(Player player, YukkuriEntity target) {
+        var near = InteractionDispatch.reachRefusal(player, target, REACH);
+        if (near == null || role(player, target) != CareWheel.Mode.PET) return near;
+        return InteractionDispatch.reachRefusal(player, target, VOICE);
+    }
+
+    /** The profile click; {@code open} false only for the scenario observer, which has no window to open. */
+    public static boolean profile(ServerPlayer player, YukkuriEntity target, boolean open) {
+        String reason = profileRefusal(player, target);
+        if (reason != null) {
+            InteractionDispatch.refuse(player, target, PROFILE, reason);
+            return false;
+        }
+        boolean readonly = InteractionDispatch.reachRefusal(player, target, REACH) != null;
+        GameplayLog.event(target, "interaction", "profile opened readonly={} player={}", readonly, player.getUUID());
+        if (!open) return true;
+        if (readonly) InteractionDispatch.openProfileFromAfar(player, target);
+        else InteractionDispatch.openCare(player, target);
+        return true;
+    }
+
+    /** Scenario readout of the wheel the server would send: its mode, the keys it shows and those clickable. {@code full} first picks the full wheel. */
+    public static void describe(ServerPlayer player, YukkuriEntity target, boolean full) {
+        if (full) chooseFull(player, target);
+        var snapshot = snapshot(player, target);
+        GameplayLog.event(target, "interaction", "wheel_open pet={} mode={} shown={} enabled={}", target.getId(), snapshot.mode(),
+                String.join(",", snapshot.entries().stream().map(WheelSnapshot.Entry::key).toList()),
+                String.join(",", snapshot.entries().stream().filter(WheelSnapshot.Entry::enabled).map(WheelSnapshot.Entry::key).toList()));
     }
 
     /** The player chose an entry of the wheel (an action key, {@link #PROFILE}, or a yard navigation key). */
@@ -115,7 +190,12 @@ public final class WheelService {
         var target = reachable(player, entityId);
         if (target == null || ShopTrade.shopOfStock(target) != null) return;
         if (key.equals(PROFILE)) {
-            InteractionDispatch.openCare(player, target);
+            profile(player, target, true);
+            return;
+        }
+        if (key.equals(CareWheel.FULL_WHEEL)) {
+            if (chooseFull(player, target)) open(player, entityId);
+            else GameplayLog.limited(target, "interaction", "wheel:" + key, 20, "wheel click rejected; player={} key={}", player.getUUID(), key);
             return;
         }
         var action = action(key);

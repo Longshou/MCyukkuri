@@ -180,7 +180,7 @@ public final class InteractionDispatch {
         if (!requireReach(player, target, 5)) return;
         boolean shop = ShopTrade.shopOfStock(target) != null;
         if (!shop && target.pet().isPet()) target.pet().conscience().tell(player);
-        if (open(player, target, false, shop) && shop)
+        if (open(player, target, false, shop, false) && shop)
             GameplayLog.event(target, "shop", "action=card result=opened player={}", player.getUUID());
     }
     public static boolean openCutter(ServerPlayer player,YukkuriEntity target){
@@ -191,16 +191,21 @@ public final class InteractionDispatch {
             refuse(player,target,"cutter",reason);
             return false;
         }
-        open(player,target,true,false);
+        open(player,target,true,false,false);
         return true;
     }
-    private static boolean open(ServerPlayer player,YukkuriEntity target,boolean cutter,boolean shop){
+    /** The profile window of an own pet seen from beyond arm's reach: observe, lineage and the house rules to read, nothing to change. */
+    public static void openProfileFromAfar(ServerPlayer player,YukkuriEntity target){
+        open(player, target, false, false, true);
+    }
+    private static boolean open(ServerPlayer player,YukkuriEntity target,boolean cutter,boolean shop,boolean readonly){
         var lineage=cutter||shop?null:CareLineage.of(player.serverLevel(),target);
-        return player.openMenu(new SimpleMenuProvider((id,inventory,owner)->new CareMenu(id,inventory,target.getId(),cutter,shop,lineage),
+        return player.openMenu(new SimpleMenuProvider((id,inventory,owner)->new CareMenu(id,inventory,target.getId(),cutter,shop,readonly,lineage),
                 cutter?Component.translatable("item.minecraft.shears"):target.getDisplayName()),buffer->{
             buffer.writeVarInt(target.getId());
             buffer.writeBoolean(cutter);
             buffer.writeBoolean(shop);
+            buffer.writeBoolean(readonly);
             if(lineage!=null)lineage.write(buffer);
         }).isPresent();
     }
@@ -303,14 +308,16 @@ public final class InteractionDispatch {
             if(!operation.canRelease())return "no_operation";
             return operation.pinned()||operation.table()!=null?Custody.harmRefusal(player,target,target.blockPosition()):null;
         }
+        // A held body (gripped, carried, restrained) is still scolded, flicked and stripped of an ornament from the situation wheels: the hold goes on.
+        boolean held = operation.restrained() && operation.allowsWhileHeld(action);
         if (action.harmful()) {
-            reason = harmContactRefusal(player, target);
+            reason = held ? Custody.harmRefusal(player, target, target.blockPosition()) : harmContactRefusal(player, target);
             if (reason != null) return reason;
         } else if (action == CareAction.LIFT || action == CareAction.LAY_DOWN || action == CareAction.SHOW_RUMP || action == CareAction.LIE_COMMAND) {
             reason = contactRefusal(target);
             if (reason != null) return reason;
         }
-        reason=action.shears()?(operation.toolReady(false)?null:"busy"):operation.startRefusal();
+        reason=action.shears()?(operation.toolReady(false)?null:"busy"):held?null:operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
         if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP||action==CareAction.PRAISE||action.command()){

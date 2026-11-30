@@ -18,17 +18,20 @@ public final class CareMenu extends AbstractContainerMenu {
     private final Player player;
     private final boolean cutter;
     private final boolean shop;
+    /** Opened from beyond arm's reach for a pet in sight: everything is shown, nothing can be changed (the house rules stay as they are). */
+    private final boolean readonly;
     private final CareLineage lineage;
     private final SimpleContainerData available=new SimpleContainerData(4);
     public static final int RULE_BUTTON = 120;
     public static final int RULE_SYNC_BUTTON = RULE_BUTTON + HouseRule.values().length;
     private final SimpleContainerData household = new SimpleContainerData(3);
 
-    public CareMenu(int id,Inventory inventory,int entityId,boolean cutter,boolean shop,CareLineage lineage){
+    public CareMenu(int id,Inventory inventory,int entityId,boolean cutter,boolean shop,boolean readonly,CareLineage lineage){
         super(ModMenus.CARE.get(),id);
         player=inventory.player;
         this.cutter=cutter;
         this.shop=shop;
+        this.readonly=readonly;
         this.lineage=lineage;
         target=player.level().getEntity(entityId) instanceof YukkuriEntity value?value:null;
         addDataSlots(available);
@@ -38,6 +41,7 @@ public final class CareMenu extends AbstractContainerMenu {
     public YukkuriEntity target(){return target;}
     public boolean cutter(){return cutter;}
     public boolean shop(){return shop;}
+    public boolean readonly(){return readonly;}
     public CareLineage lineage(){return lineage;}
     public boolean rulesPage() { return household.get(2) > 0; }
     public int rulesMask() { return household.get(0); }
@@ -75,18 +79,20 @@ public final class CareMenu extends AbstractContainerMenu {
         super.broadcastChanges();
     }
     @Override public boolean stillValid(Player player){
-        return InteractionDispatch.requireReach(player,target,5) && shop == (ShopTrade.shopOfStock(target) != null);
+        // A window read from afar stays open while the pet is in earshot and in sight; the near window while it is within reach.
+        boolean near=readonly?InteractionDispatch.reachRefusal(player,target,InteractionDispatch.VOICE_REACH)==null:InteractionDispatch.requireReach(player,target,5);
+        return near && shop == (ShopTrade.shopOfStock(target) != null);
     }
     @Override public ItemStack quickMoveStack(Player player,int slot){return ItemStack.EMPTY;}
     @Override public boolean clickMenuButton(Player player,int id){
         if (id >= RULE_BUTTON && id < RULE_BUTTON + HouseRule.values().length) {
-            if (cutter || shop || !stillValid(player) || !target.pet().owned(player) || !target.pet().isPet()) return false;
+            if (cutter || shop || readonly || !stillValid(player) || !target.pet().owned(player) || !target.pet().isPet()) return false;
             target.pet().conscience().toggle(player, HouseRule.values()[id - RULE_BUTTON]);
             broadcastChanges();
             return true;
         }
         if (id == RULE_SYNC_BUTTON) {
-            if (cutter || shop || !stillValid(player) || !target.pet().owned(player) || !target.pet().isPet()) return false;
+            if (cutter || shop || readonly || !stillValid(player) || !target.pet().owned(player) || !target.pet().isPet()) return false;
             int synced = target.pet().conscience().syncNearby(player);
             player.displayClientMessage(synced > 0
                     ? Component.translatable("rules.mcyukkuri.synced", synced)

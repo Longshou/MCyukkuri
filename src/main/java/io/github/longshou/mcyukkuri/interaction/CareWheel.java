@@ -17,17 +17,22 @@ public final class CareWheel {
     /**
      * PET: the player's own pet (two rings, categories). FREE: wild, stray or house individuals. OTHER: another owner's pet.
      * PENANCE: an own pet lying prone awaiting judgement (one ring). SUSPECTED: an own pet that answered a question with a denial (one ring:
-     * press, scold, flick, let go). BOUND: held, hung, boxed, carried or gripped (one ring, the release). DISTANT: an own pet beyond arm's
-     * reach but in earshot (one ring of what can be said aloud). YARD: no pet aimed at (one ring: the four commands to every own pet in
+     * press, scold, flick, let go); both end with {@link #FULL_WHEEL}, the way back to the full wheel until the verdict changes. GRIPPED: held
+     * hard in the player's hand (one ring: let go on top, scold, flick, take an ornament off). BOUND: fixed, pinned, hung or boxed (the same
+     * four, the release first). CARRIED: lifted gently (put down, rub, praise, scold). DISTANT: an own pet beyond arm's
+     * reach but in earshot (one ring of what can be said aloud, and its profile window to read). YARD: no pet aimed at (one ring: the four commands to every own pet in
      * earshot; its hub is the roll call). ROLLCALL: one sector per own pet in earshot (name and bearing), each opens that pet's own wheel.
      */
     public enum Mode {
-        PET(true), FREE(true), OTHER(true), PENANCE(false), SUSPECTED(false), BOUND(false), DISTANT(false), YARD(false), ROLLCALL(false);
+        PET(true), FREE(true), OTHER(true), PENANCE(false), SUSPECTED(false), GRIPPED(false), BOUND(false), CARRIED(false), DISTANT(false), YARD(false), ROLLCALL(false);
 
         /** Two rings: the inner ring only opens a category, the outer ring holds the actions. Otherwise one ring of direct actions. */
         public final boolean categories;
         Mode(boolean categories) { this.categories = categories; }
     }
+
+    /** The wheel entry that swaps a situation wheel (penance, denial) for the full own-pet wheel; a navigation key like the profile, never a care action. */
+    public static final String FULL_WHEEL = "full_wheel";
 
     public record Group(String key, List<String> actions) {}
 
@@ -47,10 +52,11 @@ public final class CareWheel {
             new Group("adopt", List.of("adopt")),
             new Group("ornament", List.of("take_accessory", "remove_badge", "release")));
     private static final List<Group> OTHER = List.of(new Group("contact", List.of("rub", "release")));
-    private static final List<Group> PENANCE = single("rub", "cold", "flick", "cmd_nest");
-    private static final List<Group> SUSPECTED = single("question", "cold", "flick", "rub");
-    private static final List<Group> BOUND = single("release");
-    private static final List<Group> DISTANT = single("cmd_come", "cmd_follow", "cmd_nest", "cold", "cmd_stay", "question", "cmd_free");
+    private static final List<Group> PENANCE = single("rub", "cold", "flick", "cmd_nest", FULL_WHEEL);
+    private static final List<Group> SUSPECTED = single("question", "cold", "flick", "rub", FULL_WHEEL);
+    private static final List<Group> GRIPPED = single("release", "cold", "flick", "take_accessory");
+    private static final List<Group> CARRIED = single("release", "rub", "praise", "cold");
+    private static final List<Group> DISTANT = single("cmd_come", "cmd_follow", "cmd_nest", "cold", "cmd_stay", "question", "cmd_free", WheelService.PROFILE);
     private static final List<Group> YARD = single("cmd_come", "cmd_follow", "cmd_nest", "cmd_stay");
 
     private CareWheel() {}
@@ -66,7 +72,8 @@ public final class CareWheel {
             case OTHER -> OTHER;
             case PENANCE -> PENANCE;
             case SUSPECTED -> SUSPECTED;
-            case BOUND -> BOUND;
+            case GRIPPED, BOUND -> GRIPPED;
+            case CARRIED -> CARRIED;
             case DISTANT -> DISTANT;
             case YARD -> YARD;
             case ROLLCALL -> List.of(); // one sector per pet in earshot, made by the server (WheelService.rollCall)
@@ -90,6 +97,8 @@ public final class CareWheel {
         if (mode == Mode.FREE && key.equals("cold")) return "cold.free";
         if (mode == Mode.YARD) return key + ".all";
         if (mode == Mode.PENANCE && key.equals("cmd_nest")) return "cmd_nest.penance";
+        if (mode == Mode.GRIPPED && key.equals("release")) return "release.grip";
+        if (mode == Mode.CARRIED && key.equals("release")) return "release.carried";
         return key;
     }
 }

@@ -131,6 +131,17 @@ public final class OperationLife {
         return table!=null||switch(pose){case LIFT,GRIP,PIN,WRAPPED,HOOK,VIBRATE,BOX->true;default->false;};
     }
     /**
+     * What the owner can still do to a body that is held (the situation wheels): scold it, flick it, take an ornament off it, and for a
+     * gently carried one stroke and praise it too. None of it ends the hold; only the release does.
+     */
+    boolean allowsWhileHeld(CareAction action){
+        return switch(action){
+            case COLD,FLICK,TAKE_ACCESSORY -> true;
+            case RUB,PRAISE -> pose==Pose.LIFT;
+            default -> false;
+        };
+    }
+    /**
      * Why a new care action cannot start now: "busy" while restrained, "throttle" while a short animation or the 20-tick contact
      * pause plays (the click is dropped, the pet is already answering), null when free.
      */
@@ -283,7 +294,9 @@ public final class OperationLife {
             }
             case GRIP -> begin(player,Pose.GRIP,100,null);
             case RUB -> {
-                if(!begin(player,Pose.RUB,40,null))yield false;
+                // A carried pet is stroked where it is held: the stroke's own pose would be a second owner of the body.
+                if(pose==Pose.LIFT)stroked(player);
+                else if(!begin(player,Pose.RUB,40,null))yield false;
                 if(entity.life().personality().talk(player.getUUID(),true))entity.mind().felt(EmotionEvent.COMFORTED);
                 // A stroke on a pet that denied drops the matter; otherwise it answers a penance, or is the plain pleased face.
                 var conscience=entity.pet().conscience();
@@ -295,9 +308,14 @@ public final class OperationLife {
                 float damage=action==CareAction.STRIKE?STRIKE_DAMAGE:.5f;
                 entity.pet().conscience().judged(player,Penance.Verdict.PUNISHED,true);
                 if(!strike(player,damage,WoundShape.BLUNT))yield false;
-                var away=entity.position().subtract(player.position()).multiply(1,0,1).normalize();
-                Motor.velocity(entity, away.scale(action==CareAction.FLICK?.25:.4).add(0,.16,0), "care_knockback");
-                if(entity.isAlive()){begin(player,Pose.SLIDE,30,null);if(action==CareAction.FLICK)entity.showReaction("flick_dull","",FaceTier.Tier.SHORT);}yield true;
+                // A held body takes the blow where it hangs: it is not knocked loose and the hold goes on.
+                if(!restrained()){
+                    var away=entity.position().subtract(player.position()).multiply(1,0,1).normalize();
+                    Motor.velocity(entity, away.scale(action==CareAction.FLICK?.25:.4).add(0,.16,0), "care_knockback");
+                    if(entity.isAlive())begin(player,Pose.SLIDE,30,null);
+                }
+                if(entity.isAlive()&&action==CareAction.FLICK)entity.showReaction("flick_dull","",FaceTier.Tier.SHORT);
+                yield true;
             }
             case ROLL -> begin(player,Pose.ROLL,50,null);
             case LAY_DOWN -> begin(player,Pose.SUPINE,60,null);
@@ -351,6 +369,11 @@ public final class OperationLife {
         if(done&&action==CareAction.RELEASE)message(player,"released");
         logResult(player,action,done);
         return done;
+    }
+    private void stroked(Player player){
+        entity.life().personality().petted(player.getUUID());
+        entity.pet().care().affection(player);
+        entity.dailyLife().comfort(25);
     }
     private void message(Player player,String result){
         player.displayClientMessage(Component.translatable("operation.mcyukkuri.result."+result),true);
@@ -487,11 +510,7 @@ public final class OperationLife {
         }
         if(pose==Pose.RUB){
             if(actor.distanceToSqr(entity)>2.25||entity.life().hasUrgentNeed()||entity.isPanicking()){end();return;}
-            if(elapsed==30){
-                entity.life().personality().petted(actor.getUUID());
-                entity.pet().care().affection((Player)actor);
-                entity.dailyLife().comfort(25);
-            }
+            if(elapsed==30)stroked((Player)actor);
         }
         if(pose==Pose.WRAPPED||pose==Pose.HOOK){
             if(table==null){

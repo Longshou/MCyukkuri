@@ -83,6 +83,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
@@ -243,6 +244,10 @@ public final class ScenarioCommands {
                                 .executes(c -> staffTool(c, "pickup"))))))
                 .then(Commands.literal("care_click").then(Commands.argument("target", EntityArgument.entity())
                         .then(Commands.argument("item", StringArgumentType.word()).executes(ScenarioCommands::careClick))))
+                // What the server would show the observer at this pet: the wheel's mode and the keys it offers (the client cannot be driven in a smoke run).
+                .then(Commands.literal("wheel_open").then(Commands.argument("target", EntityArgument.entity())
+                        .executes(c -> wheelOpen(c, false))
+                        .then(Commands.literal("full").executes(c -> wheelOpen(c, true)))))
                 .then(Commands.literal("leash").then(Commands.argument("target", EntityArgument.entity())
                         .executes(ScenarioCommands::leash)))
                 .then(Commands.literal("unleash").then(Commands.argument("target", EntityArgument.entity())
@@ -739,7 +744,7 @@ public final class ScenarioCommands {
             var tool = new ItemStack(action.shears() ? Items.SHEARS : action.tool.item());
             player.setItemInHand(InteractionHand.MAIN_HAND, tool);
             if (action.shears()) {
-                var menu = new CareMenu(0, player.getInventory(), target.getId(), true, false, null);
+                var menu = new CareMenu(0, player.getInventory(), target.getId(), true, false, false, null);
                 return menu.clickMenuButton(player, action.id()) ? 1 : 0;
             }
             return tool.interactLivingEntity(player, target, InteractionHand.MAIN_HAND).consumesAction() ? 1 : 0;
@@ -783,10 +788,27 @@ public final class ScenarioCommands {
     }
 
     /** Drives the real held-item boundary on a dedicated smoke server. */
+    private static int wheelOpen(CommandContext<CommandSourceStack> c, boolean full) throws CommandSyntaxException {
+        var target = yukkuri(c, "target");
+        if (target == null || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+        WheelService.describe(owner, target, full);
+        return 1;
+    }
+
+    /** The wheel's actions on a held body, and its profile window: the observer must already be the pet's owner and near it. */
+    private static final Set<String> WHEEL_CLICKS = Set.of("grip", "lift", "take_accessory", "release", "praise", "profile");
+
     private static int careClick(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var target = yukkuri(c, "target");
         if (target == null) return 0;
         String item = StringArgumentType.getString(c, "item");
+        if (WHEEL_CLICKS.contains(item)) {
+            if (!target.pet().ownedBy(TOOL_OPERATOR) || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+            if (item.equals("profile")) return WheelService.profile(owner, target, false) ? 1 : 0;
+            // A hand that grips or lifts has to be at the body first.
+            if ((item.equals("grip") || item.equals("lift")) && ownerAt(c, 2) == 0) return 0;
+            return InteractionDispatch.perform(owner, target, CareAction.valueOf(item.toUpperCase(java.util.Locale.ROOT))) ? 1 : 0;
+        }
         if (item.equals("decline_event")) {
             var player = c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR);
             return player instanceof FakePlayer && InteractionDispatch.perform(player, target, CareAction.DECLINE_EVENT) ? 1 : 0;

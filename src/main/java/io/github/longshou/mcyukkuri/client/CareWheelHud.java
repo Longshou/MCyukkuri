@@ -72,6 +72,7 @@ final class CareWheelHud {
             Map.entry("cmd_come", new ItemStack(Items.BELL)), Map.entry("cmd_follow", new ItemStack(Items.LEAD)),
             Map.entry("cmd_stay", new ItemStack(Items.ANVIL)), Map.entry("cmd_nest", new ItemStack(Items.WHITE_BED)),
             Map.entry("cmd_free", new ItemStack(Items.FEATHER)), Map.entry(WheelService.PROFILE, new ItemStack(Items.BOOK)),
+            Map.entry(CareWheel.FULL_WHEEL, new ItemStack(Items.MAP)),
             Map.entry(WheelService.ROLL_CALL, new ItemStack(Items.BELL)), Map.entry(WheelService.YARD, new ItemStack(Items.COMPASS)),
             // categories
             Map.entry("warm", new ItemStack(Items.HONEY_BOTTLE)), Map.entry("talk", new ItemStack(Items.WRITABLE_BOOK)),
@@ -137,7 +138,7 @@ final class CareWheelHud {
         // Where the wheel leads to the pet's profile, or a yard wheel to the roll call and back, is an item like any other.
         switch (mode) {
             case PET, FREE, OTHER -> list.add(synthetic(WheelService.PROFILE, true));
-            case BOUND, PENANCE, SUSPECTED -> list.add(synthetic(WheelService.PROFILE, false));
+            case GRIPPED, BOUND, CARRIED, PENANCE, SUSPECTED -> list.add(synthetic(WheelService.PROFILE, false));
             case YARD -> list.add(synthetic(WheelService.ROLL_CALL, false));
             case ROLLCALL -> list.add(synthetic(WheelService.YARD, false));
             default -> { }
@@ -238,7 +239,8 @@ final class CareWheelHud {
             return;
         }
         PacketDistributor.sendToServer(new WheelPayload.Act(entityId, slot.key()));
-        if (slot.key().equals(WheelService.ROLL_CALL) || slot.key().equals(WheelService.YARD) || slot.key().startsWith(WheelService.PET_PREFIX)) {
+        if (slot.key().equals(WheelService.ROLL_CALL) || slot.key().equals(WheelService.YARD) || slot.key().startsWith(WheelService.PET_PREFIX)
+                || slot.key().equals(CareWheel.FULL_WHEEL)) {
             // The server answers with the next wheel: it shows at once and waits for the key to be pressed and released again.
             current = new CareWheelHud(entityId, target);
             current.pressed = false;

@@ -109,9 +109,11 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
             for (var rule : HouseRule.values()) {
                 var name = Component.translatable("rules.mcyukkuri." + rule.key());
                 var label = Component.translatable((rulesMask & rule.bit()) != 0 ? "options.on.composed" : "options.off.composed", name);
-                addRenderableWidget(Button.builder(label, b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CareMenu.RULE_BUTTON + rule.ordinal()))
+                var toggle = Button.builder(label, b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CareMenu.RULE_BUTTON + rule.ordinal()))
                         .bounds(leftPos + MARGIN, topPos + contentTop + 15 + pitch * rule.ordinal(), imageWidth - 2 * MARGIN, pitch - 1)
-                        .build(GuiKit.ActionButton::new));
+                        .build(GuiKit.ActionButton::new);
+                toggle.active = !menu.readonly(); // read from afar: the rules are shown, never changed
+                addRenderableWidget(toggle);
             }
         }
         int footerY = topPos + imageHeight - MARGIN - FOOT_HEIGHT;
@@ -121,11 +123,13 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
                     .build(GuiKit.ActionButton::new));
         }
         if (page == Page.RULES) {
-            addRenderableWidget(Button.builder(Component.translatable("rules.mcyukkuri.sync_nearby"),
+            var sync = Button.builder(Component.translatable("rules.mcyukkuri.sync_nearby"),
                             button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CareMenu.RULE_SYNC_BUTTON))
                     .bounds(leftPos + MARGIN, footerY, Math.min(130, (imageWidth - 82) / 2 - MARGIN - GAP), FOOT_HEIGHT)
                     .tooltip(Tooltip.create(Component.translatable("rules.mcyukkuri.sync_nearby.help")))
-                    .build(GuiKit.ActionButton::new));
+                    .build(GuiKit.ActionButton::new);
+            sync.active = !menu.readonly();
+            addRenderableWidget(sync);
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
                 .bounds(leftPos + (imageWidth - 82) / 2, footerY, 82, FOOT_HEIGHT).build(GuiKit.ActionButton::new));

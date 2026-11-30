@@ -45,7 +45,9 @@ final class CareWheelTest {
     }
 
     @Test void situationalWheelsOnlyOfferWhatTheirRoleOffers() {
-        assertTrue(keys(CareWheel.Mode.PET).containsAll(keys(CareWheel.Mode.PENANCE)));
+        var penance = keys(CareWheel.Mode.PENANCE);
+        assertTrue(penance.remove(CareWheel.FULL_WHEEL));
+        assertTrue(keys(CareWheel.Mode.PET).containsAll(penance));
         for (var role : List.of(CareWheel.Mode.PET, CareWheel.Mode.FREE, CareWheel.Mode.OTHER))
             assertTrue(CareWheel.offers(role, "release"), role + " cannot release a restrained body");
         assertEquals(Set.of("rub", "release"), keys(CareWheel.Mode.OTHER));
@@ -53,7 +55,8 @@ final class CareWheelTest {
         assertFalse(CareWheel.offers(CareWheel.Mode.FREE, "abandon"));
         assertFalse(CareWheel.offers(CareWheel.Mode.PET, "adopt"));
         assertTrue(CareWheel.Mode.PET.categories && CareWheel.Mode.FREE.categories && CareWheel.Mode.OTHER.categories);
-        assertFalse(CareWheel.Mode.PENANCE.categories || CareWheel.Mode.BOUND.categories);
+        for (var single : List.of(CareWheel.Mode.PENANCE, CareWheel.Mode.SUSPECTED, CareWheel.Mode.GRIPPED, CareWheel.Mode.BOUND, CareWheel.Mode.CARRIED))
+            assertFalse(single.categories, single.name());
     }
 
     @Test void onlyThePetsOwnStateLeavesAButtonClickable() {
@@ -63,11 +66,13 @@ final class CareWheelTest {
     }
 
     @Test void theVoiceWheelsOfferOnlyWhatCanBeSaidAloud() {
-        var spoken = List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest", "cmd_free", "cold", "question");
+        var spoken = List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest", "cmd_free", "cold", "question", WheelService.PROFILE);
         assertTrue(spoken.containsAll(keys(CareWheel.Mode.DISTANT)), "a hand-only action is on the distant wheel: " + keys(CareWheel.Mode.DISTANT));
         assertEquals(Set.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest"), keys(CareWheel.Mode.YARD));
-        assertEquals(6, CareWheel.groups(CareWheel.Mode.DISTANT).size() - 1, "six sectors: come, follow, nest, scold, stay, question (free only while a command stands)");
-        assertTrue(keys(CareWheel.Mode.PET).containsAll(keys(CareWheel.Mode.DISTANT)), "every distant action is also in the own pet's near wheel");
+        assertEquals(6, CareWheel.groups(CareWheel.Mode.DISTANT).size() - 2, "six sectors: come, follow, nest, scold, stay, question (free only while a command stands), then the read-only profile");
+        var distant = keys(CareWheel.Mode.DISTANT);
+        assertTrue(distant.remove(WheelService.PROFILE));
+        assertTrue(keys(CareWheel.Mode.PET).containsAll(distant), "every distant action is also in the own pet's near wheel");
         assertTrue(CareWheel.groups(CareWheel.Mode.ROLLCALL).isEmpty(), "the roll call is made by the server, one sector per pet");
         for (var mode : List.of(CareWheel.Mode.DISTANT, CareWheel.Mode.YARD, CareWheel.Mode.ROLLCALL)) assertFalse(mode.categories, mode.name());
         for (var mode : List.of(CareWheel.Mode.FREE, CareWheel.Mode.OTHER))
@@ -79,6 +84,29 @@ final class CareWheelTest {
         assertEquals("cmd_nest.penance", CareWheel.labelKey(CareWheel.Mode.PENANCE, "cmd_nest"));
         assertEquals("cmd_come.all", CareWheel.labelKey(CareWheel.Mode.YARD, "cmd_come"));
         assertEquals("cmd_come", CareWheel.labelKey(CareWheel.Mode.DISTANT, "cmd_come"));
+    }
+
+    @Test void aGrippedPetGetsFourSectorsWithTheLetGoOnTop() {
+        var gripped = CareWheel.groups(CareWheel.Mode.GRIPPED).stream().map(CareWheel.Group::key).toList();
+        assertEquals(List.of("release", "cold", "flick", "take_accessory"), gripped);
+        assertEquals(gripped, CareWheel.groups(CareWheel.Mode.BOUND).stream().map(CareWheel.Group::key).toList(), "a restrained pet gets the same four");
+        assertEquals("release.grip", CareWheel.labelKey(CareWheel.Mode.GRIPPED, "release"));
+        assertEquals("release", CareWheel.labelKey(CareWheel.Mode.BOUND, "release"));
+    }
+
+    @Test void aCarriedPetIsPutDownStrokedPraisedOrScolded() {
+        assertEquals(List.of("release", "rub", "praise", "cold"), CareWheel.groups(CareWheel.Mode.CARRIED).stream().map(CareWheel.Group::key).toList());
+        assertEquals("release.carried", CareWheel.labelKey(CareWheel.Mode.CARRIED, "release"));
+    }
+
+    @Test void penanceAndDenialEndWithTheWayBackToTheFullWheel() {
+        for (var mode : List.of(CareWheel.Mode.PENANCE, CareWheel.Mode.SUSPECTED)) {
+            var groups = CareWheel.groups(mode);
+            assertEquals(CareWheel.FULL_WHEEL, groups.get(groups.size() - 1).key(), mode.name());
+            assertEquals(5, groups.size(), mode.name());
+        }
+        for (var mode : List.of(CareWheel.Mode.PET, CareWheel.Mode.GRIPPED, CareWheel.Mode.CARRIED, CareWheel.Mode.DISTANT))
+            assertFalse(CareWheel.offers(mode, CareWheel.FULL_WHEEL), mode + " has no situation to leave");
     }
 
     @Test void aRollCallSnapshotMakesOneSectorPerPetAndKeepsItsBearing() {
@@ -116,10 +144,10 @@ final class CareWheelTest {
         assertTrue(byKey.get("praise").enabled());
     }
 
-    @Test void theQuestionsLiveInTheTalkCategoryAndTheDenialWheelIsOneRingOfFour() {
+    @Test void theQuestionsLiveInTheTalkCategoryAndTheDenialWheelIsOneRingOfFourAndTheWayBack() {
         var talk = CareWheel.groups(CareWheel.Mode.PET).stream().filter(group -> group.key().equals("talk")).findFirst().orElseThrow();
         assertEquals(List.of("ask", "ask_good", "question", "decline_event"), talk.actions());
-        assertEquals(List.of("question", "cold", "flick", "rub"), CareWheel.groups(CareWheel.Mode.SUSPECTED).stream().map(CareWheel.Group::key).toList());
+        assertEquals(List.of("question", "cold", "flick", "rub", CareWheel.FULL_WHEEL), CareWheel.groups(CareWheel.Mode.SUSPECTED).stream().map(CareWheel.Group::key).toList());
         assertFalse(CareWheel.Mode.SUSPECTED.categories);
         assertEquals("rub.letgo", CareWheel.labelKey(CareWheel.Mode.SUSPECTED, "rub"));
         assertEquals("question.press", CareWheel.labelKey(CareWheel.Mode.SUSPECTED, "question"));

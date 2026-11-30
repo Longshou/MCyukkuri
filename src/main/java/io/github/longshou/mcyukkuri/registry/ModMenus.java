@@ -16,7 +16,8 @@ public final class ModMenus {
                 int target=buffer.readVarInt();
                 boolean cutter=buffer.readBoolean();
                 boolean shop=buffer.readBoolean();
-                return new CareMenu(id,inventory,target,cutter,shop,cutter||shop?null:CareLineage.read(buffer));
+                boolean readonly=buffer.readBoolean();
+                return new CareMenu(id,inventory,target,cutter,shop,readonly,cutter||shop?null:CareLineage.read(buffer));
             }));
     private ModMenus(){}
 }
