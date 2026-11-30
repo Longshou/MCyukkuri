@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
-| 宠物被抓轮盘、整盘切换与远处档案 | `.worktrees/wp-pet-wheel-modes` | client/CareWheelHud, interaction/CareWheel*, PetCommands |
 | 水生亲油按智力估计载重（断亲触发 P1） | `.worktrees/wp-load-sense` | aquatic/LoadSense, aquatic/AquaticGoal, family/ParentCarry, docs/features/aquatic-marisa.md |
 | 尸体按死因固定外观（PD-32 掉帧） | `.worktrees/wp-remains-fixed-look` | client/RemainsRenderer, client/YukkuriModel, remains entity |
 
