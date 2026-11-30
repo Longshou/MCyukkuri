@@ -7,7 +7,7 @@ _PEN = (-26, -25, -23, -22, -21)   # standing cells (u) along the one-body-wide 
 
 
 def _plant_cart(u, v):
-    return f'summon minecraft:minecart ~{u}.5 ~ ~{v}.5'
+    return f'summon minecraft:minecart ~{u + .5} ~ ~{v + .5}'
 
 
 def _plant_barrel(u, v):
