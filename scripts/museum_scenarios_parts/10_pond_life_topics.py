@@ -218,10 +218,11 @@ def kid_play_shelter(window):
         return 'c1 dried out and cleared rain fear inside the open cabin while it was still raining'
     # The captain turns for the bank on her own wetness and the young follows her instead of crouching on a hull she is leaving:
     # the head rider's calm play ends on the rain (no rain huddle), and its thunder hide below still shows the open head place.
-    if not re.search(rf'\[aquatic\][^\n]*uuid={c2}[^\n]* play kind=hat_cradle end spot=head result=DONE fear=rain\b', window[m_c2_wet.end():m_c2_heard.start()]):
+    # Which comes first is the two bodies' own wetness: a head rider wet before the captain turns crouches (start fear:rain); one wet
+    # after she turned only stops its play (end fear=rain) and goes ashore with her.
+    if not re.search(rf'\[aquatic\][^\n]*uuid={c2}[^\n]* play (?:kind=kid_hide_behind start spot=head reason=fear:rain|kind=hat_cradle end spot=head result=(?:DONE|INTERRUPTED) fear=rain)\b',
+                     window[m_c2_wet.end():m_c2_heard.start()]):
         return 'c2 kept playing on its head place while the rain wet it'
-    if re.search(rf'\[aquatic\][^\n]*uuid={c2}[^\n]* play kind=kid_hide_behind start spot=head reason=fear:rain\b', window[m_c2_wet.end():m_c2_heard.start()]):
-        return 'c2 crouched for the rain on the hull its parent was leaving for the bank'
     c1_hide, _ = find_tick(rf'\[choreo\][^\n]*uuid={c1} t=(\d+)[^\n]* beat=thunder_hide face=horrified line=afraid declared=horrified\b', window[m_c1_heard.end():])
     c2_hide, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_hide face=surprise line=thunder declared=surprise\b', window[m_c2_heard.end():])
     if c1_hide is None or c2_hide is None:
@@ -244,7 +245,7 @@ def kid_play_shelter(window):
 pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐玩耍，打雷躲避',
      '静水亲帽停在离岸三格的水面，沉稳的亲油坐在船长位置面朝船首，帽里有一根木棍和四份苹果；两只赤油都已学会短跳，个头小些的胆小那只在舱内（舱内能转身的位置只容得下它这么大）、胆大的在头顶，都已吃饱。'
      '舱内那只先跳上帽檐，辫子朝外对着水面拍水（亲油划桨时改成学划水）；头顶那只安静静坐。'
-     '第 8 秒起天暗下雨：帽船露天，舱口和帽檐都淋得到雨，两只赤油都按自己淋到的雨躲——胆小的舱内那只先露出受惊表情说 `rain_run`，舱内还有它自己的空位，就跳回舱里缩身；亲油（沉稳的船长）淋到自己的耐雨量就转向岸边（她不等孩子的雷，赶紧带全家躲雨），这时头顶那只不再在即将离开的帽上缩身，只停下安静坐着等被带上岸；第 17 秒远处池塘水面真实落雷（不伤人不引火）：两只听到雷声后按各自胆量改演受惊表情与台词，胆大那只仍在头顶缩身；落雷后雨势渐收，雨一停，胆大那只先舒气平静；舱里的胆小那只按自己更长的雷声余量稍晚才平静，然后跳回帽檐继续玩耍。空手右击赤油看问候',
+     '第 8 秒起天暗下雨：帽船露天，舱口和帽檐都淋得到雨，两只赤油都按自己淋到的雨躲——胆小的舱内那只先露出受惊表情说 `rain_run`，舱内还有它自己的空位，就跳回舱里缩身；亲油（沉稳的船长）淋到自己的耐雨量就转向岸边（她不等孩子的雷，赶紧带全家躲雨），头顶那只若比她先淋够就在原处缩身，若她已先转向岸边就不再在即将离开的帽上缩身，只停下安静坐着等被带上岸；第 17 秒远处池塘水面真实落雷（不伤人不引火）：两只听到雷声后按各自胆量改演受惊表情与台词，胆大那只仍在头顶缩身；落雷后雨势渐收，雨一停，胆大那只先舒气平静；舱里的胆小那只按自己更长的雷声余量稍晚才平静，然后跳回帽檐继续玩耍。空手右击赤油看问候',
      '约 45 秒；可按「附近落雷」再看受惊',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, boldness=80,
          uuid=uid('kid_boat_play', 'a'), **pair_ready()),
@@ -261,7 +262,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
            'schedule function mcylab:util/weather_clear 340t replace'],
      note='日志：舱内赤油自己 hop 上帽檐 → [aquatic] play kind=kid_brim_splash start spot=brim reason=brim_water braid_out=true（亲油在划桨时是 kind=kid_mimic_paddle reason=captain_paddle，两者都是水上动作）'
           '→ 头顶那只 play kind=hat_cradle start spot=head reason=head_dry（静坐，不做水上动作）。'
-          '第 8 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide（face==declared）→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，帽已是向岸的帽，头顶那只不再蹲缩（play kind=hat_cradle end spot=head result=DONE fear=rain），随亲油上岸。'
+          '第 8 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide（face==declared）→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，头顶那只若先淋够则 play kind=kid_hide_behind start spot=head reason=fear:rain 原地缩身，若亲油先转向岸边则不再蹲缩（play kind=hat_cradle end spot=head fear=rain），随亲油上岸。'
           '第 17 秒池塘远水真实落雷：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder，face==declared）'
           '→ 帽檐那只舱内有空位时 play return inside place=cabin reason=fear:thunder，再 play kind=kid_hide_behind start spot=cabin；舱内无位且 head=free 时先在帽檐缩身，亲油 shelter_young → carry lowering clip=braid_head_set → seat landed place=HEAD，随后在头顶缩身。'
           '雨停转晴：头顶那只先按自己较短的雷声余量平静（happy）；舱里的胆小那只按更长的雷声余量（胆量越小越久）稍晚再平静（closed_smile），随后再次跳回帽檐玩耍。'
@@ -283,7 +284,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                         rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* rain reaction [^\n]*reason=ashore\b',
                         rf'\[intent\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* start id=come_ashore\b[^\n]* weather=70',
                         r'\[aquatic\][^\n]* play return inside [^\n]*place=cabin reason=fear:rain\b',
-                        r'\[aquatic\][^\n]* play kind=hat_cradle end spot=head result=DONE fear=rain\b',
+                        r'\[aquatic\][^\n]* play (?:kind=kid_hide_behind start spot=head reason=fear:rain|kind=hat_cradle end spot=head result=(?:DONE|INTERRUPTED) fear=rain)\b',
                         r'\[weather\][^\n]* thunder clap heard distance=\d+ via=(?:HEARD|SAW)\b',
                         r'\[choreo\][^\n]* beat=thunder_hide face=horrified line=afraid declared=horrified\b',
                         r'\[choreo\][^\n]* beat=thunder_hide face=surprise line=thunder declared=surprise\b',
