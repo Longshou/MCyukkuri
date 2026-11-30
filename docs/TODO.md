@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | runtime hair physics | `.worktrees/wp-hair-physics` | src/main/java/io/github/longshou/mcyukkuri/pose/HairSim.java,src/main/java/io/github/longshou/mcyukkuri/client/YukkuriModel.java,src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java,src/test/java,standards/yukkuri-library/BRAID.md,standards/yukkuri-library/motions/variants |
 | factory slice: real machine blocks, arms, carts (package C) | `.worktrees/wp-factory-slice` | plant/, motor/Motor, SceneHold, BodyLife, museum_plant_slice, FA-10..13 |
-| Loading arm rail shapes: corners, tee, cross, end stop, turntable (factory) | `.worktrees/wp-loading-arm-rail-r2` | art/props/factory-machines/, src/main/resources/assets/mcyukkuri/ (loading_arm*), art/structures/human-world/preview_factory.py, art/catalog.json, art/runtime-sources.json, art/CATALOG.md |
 
 ## 玩法待办
 
