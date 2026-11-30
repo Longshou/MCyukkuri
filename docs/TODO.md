@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | runtime hair physics | `.worktrees/wp-hair-physics` | src/main/java/io/github/longshou/mcyukkuri/pose/HairSim.java,src/main/java/io/github/longshou/mcyukkuri/client/YukkuriModel.java,src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java,src/test/java,standards/yukkuri-library/BRAID.md,standards/yukkuri-library/motions/variants |
+| loading arm and claw models | `.worktrees/wp-loading-arm-art` | art/props/factory-machines/, scripts/export_factory_art.py, art/structures/human-world/factory-exports.json, art/catalog.json, art/CATALOG.md, src/main/resources/assets/mcyukkuri/{models,textures,blockstates,lang}, src/main/resources/data/mcyukkuri/loot_table/blocks/loading_arm.json |
 
 ## 玩法待办
 
