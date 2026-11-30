@@ -7,7 +7,8 @@ import org.joml.Vector3f;
 
 /**
  * Runtime follow-through of the hair locks that hang like hands (Reimu's tied sideburns, Patchouli's long cheek locks): a short
- * Verlet chain per lock whose points sit on the lock joints and the lock end. The clip's posed chain is the target: the lock root
+ * Verlet chain per lock whose points sit on the lock joints, the joints of the free tuft below the lock's tip joint (Reimu's black
+ * tuft under the cuff, Patchouli's resting tuft under the tie; bones hand_{side}_tip_2..) and the lock end. The clip's posed chain is the target: the lock root
  * is pinned to it (the root drives), every point is pulled toward its posed place (strongly near the root, weakly at the tip) and
  * toward the posed bend relative to its simulated parent, gravity drapes it, the floor and the own body push it out, and segment
  * lengths stay exact. The solved points turn each chain bone about its posed pivot, so skinning, wall yield and every reader of the
@@ -22,24 +23,28 @@ public final class HairSim {
     private static final int ITERATIONS = 3;
 
     /**
-     * Per-species lock behaviour. Arrays run over the chain points after the pinned root (lock_2 pivot .. lock end).
-     * follow: share of the gap to the posed point closed each step; bend: share of the gap to the posed bend about the simulated
+     * Per-species lock behaviour. Arrays run over the lock points after the pinned root (lock_2, lock_3, lock_4, tip pivots); the
+     * tuft values apply to every point below the tip joint (tuft joints and the lock end). follow: share of the gap to the posed point closed each step; bend: share of the gap to the posed bend about the simulated
      * parent; cap: most degrees a segment's direction may leave its posed direction (hair lags, it never wraps round the face);
      * damping: velocity loss per step; gravity: model units/s^2; lateral: kept share of sideways (body x) deviation from the pose;
-     * curl: forward and inward degrees the last segment hooks beyond the pose; radius: hair half-thickness above the floor;
+     * curl: forward and inward degrees the tuft curls beyond the pose, shared evenly by its segments so it bends along its length; radius: hair half-thickness above the floor;
      * friction: horizontal velocity loss on the floor per step; slide: forward share of a floor push.
      */
-    public record Profile(float[] follow, float[] bend, float[] cap, float damping, float gravity, float lateral,
-            float curlForward, float curlIn, float radius, float friction, float slide) {}
+    public record Profile(float[] follow, float[] bend, float[] cap, float tuftFollow, float tuftBend, float tuftCap,
+            float damping, float gravity, float lateral, float curlForward, float curlIn, float radius, float friction, float slide) {
+        float follow(int k) { return k <= 4 ? follow[k - 1] : tuftFollow; }
+        float bend(int k) { return k <= 4 ? bend[k - 1] : tuftBend; }
+        float cap(int k) { return k <= 4 ? cap[k - 1] : tuftCap; }
+    }
 
-    /** Reimu's thin tied sideburn: soft, wide follow-through, the black tuft below the cuff hooks forward and in, under the cheek. */
+    /** Reimu's thin tied sideburn: soft, wide follow-through, the black tuft below the cuff curls forward and in, under the cheek. */
     public static final Profile SIDEBURN = new Profile(
-            new float[]{.25f, .10f, .05f, .035f, .025f}, new float[]{.6f, .30f, .22f, .55f, .16f},
-            new float[]{8, 20, 28, 32, 55}, .12f, 150, 1, 24, 30, .3f, .55f, .45f);
+            new float[]{.25f, .10f, .05f, .035f}, new float[]{.6f, .30f, .22f, .55f}, new float[]{8, 20, 28, 32},
+            .02f, .24f, 45, .12f, 150, 1, 36, 30, .3f, .55f, .45f);
     /** Patchouli's thick cheek lock: heavier and smaller swing, falls forward on the floor, never splays sideways. */
     public static final Profile CHEEK_LOCK = new Profile(
-            new float[]{.20f, .09f, .05f, .035f, .025f}, new float[]{.55f, .4f, .35f, .33f, .3f},
-            new float[]{5, 12, 16, 20, 26}, .14f, 150, .3f, 0, 0, .25f, .65f, .85f);
+            new float[]{.20f, .09f, .05f, .035f}, new float[]{.55f, .4f, .35f, .33f}, new float[]{5, 12, 16, 20},
+            .025f, .3f, 26, .14f, 150, .3f, 0, 0, .25f, .65f, .85f);
 
     /** The profile for a form, or null: only these forms carry the hand-like lock chains. */
     public static Profile profile(String id) {
@@ -58,15 +63,19 @@ public final class HairSim {
     private final Vector3f a = new Vector3f(), b = new Vector3f(), c = new Vector3f(), axis = new Vector3f(), forward = new Vector3f();
     private final Quaternionf q = new Quaternionf();
     private final Matrix4f inverse = new Matrix4f(), m = new Matrix4f();
-    private final Vector3f[] lerped = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
+    private final Vector3f[] lerped;
 
     private HairSim(Profile profile, Chain[] chains, int root, Vector3f center, Vector3f radii) {
         this.profile = profile; this.chains = chains; this.root = root; this.center = center; this.radii = radii;
+        int most = 0;
+        for (var chain : chains) most = Math.max(most, chain.rest.length);
+        lerped = new Vector3f[most];
+        for (int k = 0; k < most; k++) lerped[k] = new Vector3f();
     }
 
     /**
      * The lock simulation for a model, or null when the form has no simulated locks. Chains are hand_{side} → hand_{side}_lock_1..4
-     * → hand_{side}_tip; the lock end is the centre of the far end (along the line from the tip joint through the tip-bound vertices). The body is a rounded box
+     * → hand_{side}_tip → hand_{side}_tip_2.. (the tuft bones, when the form has them); the lock end is the centre of the far end (along the line from the tip joint through the tip-bound vertices). The body is a rounded box
      * (superellipsoid) fitted to the rest body surface and shrunk until every rest lock point lies outside it.
      */
     public static HairSim of(String id, Rig.Bone[] bones, float[] rest, Skin.Binding[] bindings, String[] names, int[] starts, int[] counts) {
@@ -77,16 +86,19 @@ public final class HairSim {
         for (String side : new String[]{"left", "right"}) {
             int tip = index(bones, "hand_" + side + "_tip");
             if (tip < 0) continue;
-            int[] chain = new int[5];
-            for (int k = 0; k < 4; k++) chain[k] = index(bones, "hand_" + side + "_lock_" + (k + 1));
-            chain[4] = tip;
-            for (int k = 0; k < 5; k++) if (chain[k] < 0 || k > 0 && bones[chain[k]].parent != chain[k - 1])
+            var list = new ArrayList<Integer>();
+            for (int k = 1; k <= 4; k++) list.add(index(bones, "hand_" + side + "_lock_" + k));
+            list.add(tip);
+            for (int k = 2; index(bones, "hand_" + side + "_tip_" + k) >= 0; k++) list.add(index(bones, "hand_" + side + "_tip_" + k));
+            int[] chain = list.stream().mapToInt(Integer::intValue).toArray();
+            int n = chain.length;
+            for (int k = 0; k < n; k++) if (chain[k] < 0 || k > 0 && bones[chain[k]].parent != chain[k - 1])
                 throw new IllegalArgumentException(id + ": broken lock chain " + side);
-            var points = new Vector3f[6];
-            for (int k = 0; k < 5; k++) points[k] = new Vector3f(bones[chain[k]].x, bones[chain[k]].y, bones[chain[k]].z);
-            points[5] = lockEnd(points[4], tip, rest, bindings);
-            var floor = new float[6];
-            for (int k = 0; k < 6; k++) floor[k] = Math.min(profile.radius, points[k].y);
+            var points = new Vector3f[n + 1];
+            for (int k = 0; k < n; k++) points[k] = new Vector3f(bones[chain[k]].x, bones[chain[k]].y, bones[chain[k]].z);
+            points[n] = lockEnd(points[n - 1], chain[n - 1], rest, bindings);
+            var floor = new float[n + 1];
+            for (int k = 0; k <= n; k++) floor[k] = Math.min(profile.radius, points[k].y);
             chains.add(new Chain(chain, points, floor, Math.signum(points[0].x)));
         }
         if (chains.isEmpty()) return null;
@@ -100,7 +112,7 @@ public final class HairSim {
         var center = new Vector3f(min).add(max).mul(.5f);
         var radii = new Vector3f(max).sub(min).mul(.5f);
         float inside = Float.MAX_VALUE;
-        for (var chain : chains) for (int k = 1; k < 6; k++) inside = Math.min(inside, metric(chain.rest[k], center, radii));
+        for (var chain : chains) for (int k = 1; k < chain.rest.length; k++) inside = Math.min(inside, metric(chain.rest[k], center, radii));
         if (inside < 1.05f) radii.mul(inside / 1.05f);
         return new HairSim(profile, chains.toArray(Chain[]::new), root, center, radii);
     }
@@ -140,22 +152,26 @@ public final class HairSim {
         final Vector3f[][] pos, prev, target, last;
         boolean ready;
         float carry;
-        State(int chains) {
+        State(Chain[] chains) {
             pos = points(chains); prev = points(chains); target = points(chains); last = points(chains);
         }
-        private static Vector3f[][] points(int chains) {
-            var r = new Vector3f[chains][6];
-            for (var c : r) for (int k = 0; k < 6; k++) c[k] = new Vector3f();
+        private static Vector3f[][] points(Chain[] chains) {
+            var r = new Vector3f[chains.length][];
+            for (int i = 0; i < r.length; i++) {
+                r[i] = new Vector3f[chains[i].rest.length];
+                for (int k = 0; k < r[i].length; k++) r[i][k] = new Vector3f();
+            }
             return r;
         }
         /** Forget the motion: the next step starts at the posed lock. */
         public void reset() { ready = false; carry = 0; }
         /** Simulated lock end of a chain (0 left, 1 right when both exist), model units; for tests and checks. */
-        public Vector3f end(int chain) { return new Vector3f(pos[chain][5]); }
+        public Vector3f end(int chain) { return new Vector3f(pos[chain][pos[chain].length - 1]); }
+        public int points(int chain) { return pos[chain].length; }
         public Vector3f point(int chain, int k) { return new Vector3f(pos[chain][k]); }
     }
 
-    public State state() { return new State(chains.length); }
+    public State state() { return new State(chains); }
     public int chains() { return chains.length; }
 
     /**
@@ -166,12 +182,12 @@ public final class HairSim {
         for (int i = 0; i < chains.length; i++) targets(chains[i], world, s.target[i]);
         if (delta != null && s.ready) {
             if (Math.abs(delta.m30()) + Math.abs(delta.m31()) + Math.abs(delta.m32()) > RESTART_MOVE) s.ready = false;
-            else for (int i = 0; i < chains.length; i++) for (int k = 0; k < 6; k++) {
+            else for (int i = 0; i < chains.length; i++) for (int k = 0; k < s.pos[i].length; k++) {
                 delta.transformPosition(s.pos[i][k]); delta.transformPosition(s.prev[i][k]); delta.transformPosition(s.last[i][k]);
             }
         }
         if (!s.ready || dt > RESTART_GAP || dt < 0) {
-            for (int i = 0; i < chains.length; i++) for (int k = 0; k < 6; k++) {
+            for (int i = 0; i < chains.length; i++) for (int k = 0; k < s.pos[i].length; k++) {
                 s.pos[i][k].set(s.target[i][k]); s.prev[i][k].set(s.target[i][k]); s.last[i][k].set(s.target[i][k]);
             }
             s.ready = true; s.carry = 0;
@@ -188,61 +204,66 @@ public final class HairSim {
             var t = s.target[i]; var l = s.last[i];
             for (int n = 1; n <= steps; n++) {
                 float share = n / (float) steps;
-                for (int k = 0; k < 6; k++) lerped[k].set(l[k]).lerp(t[k], share);
+                for (int k = 0; k < t.length; k++) lerped[k].set(l[k]).lerp(t[k], share);
                 integrate(chains[i], s.pos[i], s.prev[i], lerped);
             }
-            for (int k = 0; k < 6; k++) l[k].set(t[k]);
+            for (int k = 0; k < t.length; k++) l[k].set(t[k]);
         }
     }
 
     private void targets(Chain chain, Matrix4f[] world, Vector3f[] out) {
         out[0].set(chain.rest[0]); world[chain.bones[0]].transformPosition(out[0]);
-        for (int k = 1; k < 6; k++) { out[k].set(chain.rest[k]); world[chain.bones[k - 1]].transformPosition(out[k]); }
+        for (int k = 1; k < chain.rest.length; k++) { out[k].set(chain.rest[k]); world[chain.bones[k - 1]].transformPosition(out[k]); }
     }
 
     private void integrate(Chain chain, Vector3f[] pos, Vector3f[] prev, Vector3f[] t) {
         var p = profile;
+        int n = chain.rest.length;
+        // The tuft segments (below the tip joint, point 4) share the curl.
+        float curl = n > 5 ? 1f / (n - 5) : 0;
         pos[0].set(t[0]); prev[0].set(t[0]);
         float drop = p.gravity * STEP * STEP;
-        for (int k = 1; k < 6; k++) {
+        for (int k = 1; k < n; k++) {
             a.set(pos[k]).sub(prev[k]).mul(1 - p.damping);
             prev[k].set(pos[k]);
             pos[k].add(a).sub(0, drop, 0);
-            pos[k].lerp(t[k], p.follow[k - 1]);
+            pos[k].lerp(t[k], p.follow(k));
         }
         // Posed bend about the simulated parent: the authored curvature travels down from the pinned root.
-        for (int k = 1; k < 6; k++) {
+        for (int k = 1; k < n; k++) {
             b.set(t[k]).sub(t[k - 1]);
             if (k >= 2) {
                 a.set(t[k - 1]).sub(t[k - 2]); c.set(pos[k - 1]).sub(pos[k - 2]);
                 q.rotationTo(a, c); q.transform(b);
             }
-            if (k == 5 && (p.curlForward != 0 || p.curlIn != 0)) {
-                q.identity().rotateAxis((float) Math.toRadians(p.curlForward), axis.x, axis.y, axis.z)
-                        .rotateAxis((float) Math.toRadians(p.curlIn * chain.side), forward.x, forward.y, forward.z);
+            if (k >= 5 && (p.curlForward != 0 || p.curlIn != 0)) {
+                q.identity().rotateAxis((float) Math.toRadians(p.curlForward * curl), axis.x, axis.y, axis.z)
+                        .rotateAxis((float) Math.toRadians(p.curlIn * curl * chain.side), forward.x, forward.y, forward.z);
                 q.transform(b);
             }
             b.add(pos[k - 1]);
-            pos[k].lerp(b, p.bend[k - 1]);
+            pos[k].lerp(b, p.bend(k));
         }
-        if (p.lateral < 1) for (int k = 1; k < 6; k++) {
+        if (p.lateral < 1) for (int k = 1; k < n; k++) {
             float d = a.set(pos[k]).sub(t[k]).dot(axis) * (1 - p.lateral);
             pos[k].fma(-d, axis);
         }
         for (int iteration = 0; iteration < ITERATIONS; iteration++) {
-            for (int k = 1; k < 6; k++) {
+            for (int k = 1; k < n; k++) {
                 b.set(t[k]).sub(t[k - 1]);
                 float length = b.length();
                 a.set(pos[k]).sub(pos[k - 1]);
-                float cap = (float) Math.toRadians(p.cap[k - 1]);
+                float cap = (float) Math.toRadians(p.cap(k));
                 if (a.angle(b) > cap) {
                     c.set(b).cross(a);
-                    if (c.lengthSquared() > 1e-10f) { c.normalize(); q.rotationAxis(cap, c.x, c.y, c.z); a.set(b); q.transform(a); }
+                    // Folded straight back on the pose: turn the capped amount forward (about the body's sideways axis).
+                    if (c.lengthSquared() < 1e-6f * a.lengthSquared() * b.lengthSquared()) c.set(axis);
+                    c.normalize(); q.rotationAxis(cap, c.x, c.y, c.z); a.set(b); q.transform(a);
                 }
                 float d = a.length();
                 if (d > 1e-5f) pos[k].set(pos[k - 1]).fma(length / d, a);
             }
-            for (int k = 1; k < 6; k++) collide(chain, k, pos[k], prev[k]);
+            for (int k = 1; k < n; k++) collide(chain, k, pos[k], prev[k]);
         }
     }
 
@@ -273,7 +294,7 @@ public final class HairSim {
             targets(chain, world, t);
             // Each bone keeps its posed pivot on the simulated parent and turns its posed direction onto the simulated one.
             c.set(t[0]);
-            for (int k = 0; k < 5; k++) {
+            for (int k = 0; k < chain.bones.length; k++) {
                 a.set(t[k + 1]).sub(t[k]);
                 b.set(pos[k + 1]).sub(k == 0 ? t[0] : pos[k]);
                 q.rotationTo(a, b);

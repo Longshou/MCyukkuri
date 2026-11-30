@@ -173,6 +173,9 @@ def render_strip(args, stage, times, before=False, unyielded=False):
         a, images = actor(model, prop, clip_id, offset, source_root)
         if custom_scale is not None:
             a['scale'] = custom_scale
+        if before:
+            # Both sides render on this checkout's pose core; the before side shows its locks without the lock simulation (HairSim).
+            a['hairSim'] = False
         if getattr(args, 'draft_clip', None) and index == 0:
             # A draft clip in runtime units, bones by name; only the main actor plays it.
             draft = read(Path(args.draft_clip))

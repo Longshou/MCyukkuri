@@ -27,6 +27,7 @@ const actors=job.actors.map(a=>{
  if(!a.prop&&a.draftFace)model.expression_patches={...model.expression_patches,[a.face]:a.draftFace};
  if(a.draftClip)model.clips={...model.clips,[a.clip]:a.draftClip};
  const pose=a.prop?null:new RuntimePose(model,a.scale,revised(a.id,model),fits[a.id]);
+ if(pose&&a.hairSim===false)pose.hairSim=false;
  // Walls stand beside the first actor only: it turns by the wall's yaw and, with yield, gives way as in the game.
  if(pose){
   const clipAt=frame=>a.clipSchedule?a.clipSchedule[frame]:a.clip;

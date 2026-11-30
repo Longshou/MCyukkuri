@@ -63,7 +63,7 @@
     "standards\\yukkuri-library\\runtime\\viewer.html": "38a52c60766699fb08d18b2a35644d0d62ecef9a7f77e6ba109643e69ea25b9e",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\recipe.json": "32e2d58b061ca9cd869997ed3130e80c5f9643f9f18745bb9d75cec3e48bfc12",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\author.py": "6fb96a84fd34fd751f5828e2f56c3fe7eae233c2955cd6157b7c125ebabffa2c",
-    "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "508bcf8cf8e784df4e803e1148c593d24d5bceb1f43fbd3973b31ee86b11e4aa",
+    "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "a6f6a0bb1f1884030dfd4c90e4593a2e97fe296331e1a719e48955af9910f45f",
     "standards\\yukkuri-library\\character_appearance.py": "cbfe72ad91393b0d439a424c5c479686b19809ee437b4174c222bc14b86fdc1d",
     "standards\\yukkuri-library\\characters\\alice.json": "2e981fbb5f31ef86af2955f463cb064818657267084e39f6b38b89c705ea6ef0",
     "standards\\yukkuri-library\\body-standard\\features\\alice-hakkei\\sync_inputs.py": "92a9ce6db143591fe0b75d440e337d66d57ed8abe8939c63ad400386210ae08b",
@@ -77,11 +77,11 @@
       "source_model_sha256": "dbe3268523e4466714f3b7befd1e1bd549552b1df851f51235b44517c90bc6e8",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\reimu\\selected-rig.json",
       "source_rig_sha256": "fd474448a295c8594c5857f10b6b390f5b88a6497fddc2091fe5e81da6674dce",
-      "model_sha256": "601f6284062d960d162db1f7f0107e1c24f89f307fee264ab68a0aaa17a3cda9",
-      "rig_sha256": "c9f4e8f3e19739b54ce044c7f236324169a9a093fed6135ceaceb5897016e422",
-      "runtime_sha256": "ac95502fc142e6e1f97459832f1b0919f7edd0e7d9ba7254e9f836dfb29c3de8",
+      "model_sha256": "593461c66ff504fa8025a8fb229943b26dc82703bd42ad380b1ada7c558327d8",
+      "rig_sha256": "66f8cf97a94eafdcb48c14562f3f96119b492a4a2fe6a3e023fb6e85fe733de7",
+      "runtime_sha256": "ce4413fc94bef4b440a8dc7908cd483d931eb034babd3f23ed32216bb0cd6155",
       "elements": 95,
-      "vertices": 21942
+      "vertices": 23286
     },
     "marisa": {
       "source_model": "standards\\yukkuri-library\\body-standard\\inputs\\marisa\\marisa.bbmodel",
@@ -121,9 +121,9 @@
       "source_model_sha256": "a7654d3bc03bb0e62db6a43464ba598c231800eccc36ee7e7da8becf509916ad",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\patchouli\\selected-rig.json",
       "source_rig_sha256": "caa8045cc242cb4d8df33ac4b1a0e1d1f43f4419ca9c583e878100291745aa8f",
-      "model_sha256": "eea1ecc5809000716b639ab06054a7eaad994fe33e4502681c13b2f21a8f9aca",
-      "rig_sha256": "f202442febc9dc8bae7be3380960124d00bfe7687a2de37cfbbfddf0d37f777a",
-      "runtime_sha256": "dfdaf91d796b89f9cd189493735bc0bfb39454a494a26d782aa281403aa76409",
+      "model_sha256": "e47e4db689e7b569e1f57c3c944051c0abe3ca4120bcbcfe5a3bc610e4752f04",
+      "rig_sha256": "ef8abbeb26d238baabcbc7f83a2cb2a22a243e285a99b7a9b7f90d38c5fdaf14",
+      "runtime_sha256": "bb6296cb7bae7ab4d9825740e35420cd5a41666e6c7c9c670d568cf64edf70ac",
       "elements": 715,
       "vertices": 92550
     },
@@ -154,11 +154,11 @@
       "source_model_sha256": "f12fb8f8cac8386f3f2af0e320d6e24146b8a21b2b8b98fe5f9b0c7d04c654ae",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\reimu_deibu\\animation-rig.json",
       "source_rig_sha256": "8929a95fccc8e9cb322a7de594d72bb5b7fdf99cfaad79cca0080c961043dc11",
-      "model_sha256": "db96d05b0d83eab797bc9980e320e60f5119559d268fd7eec37c8a4615ab3d59",
-      "rig_sha256": "6ba7fe25e8ee4df7042408d85d494cc099394ce93277f29c28304e50d888dfd7",
-      "runtime_sha256": "f7446a5e96c9699d0d3af6cc02f5f2c0b909dd8be42e1dba61b5bc6a5862a074",
+      "model_sha256": "569400ddebafbadf12381ebd864fb6981e5400d9fc312316bdd26b5f2bb0c633",
+      "rig_sha256": "d3aedf45992c2fa5d86fcc232edc409cdea55c45c08ec14a715caf06dddf30bb",
+      "runtime_sha256": "1a9c5bc85de7fefe0c126a9687c42507ba5c6cfa0c7f7975df9998dda4e83d75",
       "elements": 215,
-      "vertices": 23226
+      "vertices": 24090
     }
   },
   "already_matching": [

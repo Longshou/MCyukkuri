@@ -546,6 +546,10 @@ def _hair_follow(model, cfg, corrected=None):
             m[:3, 3] = pv - m[:3, :3]@pv
             pm = parent_m if idx_in == 0 else c_mats[b['parent']]
             c_mats[bi] = pm @ m
+        # Bones hung under the chain (the lock's tuft bones) carry their vertices with it.
+        for i, b in enumerate(model['bones']):
+            if i not in c_mats and b['parent'] in c_mats:
+                c_mats[i] = c_mats[b['parent']]
         u = sinfo['verts'] if drape_axis == 'x' else sinfo['low_verts']
         pts = V[u]
         out_y = np.empty(len(u), float)

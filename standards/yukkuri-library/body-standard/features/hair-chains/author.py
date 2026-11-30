@@ -6,36 +6,52 @@ progressive curvature along the lock, and tip-driven motion instead of rigid sin
 import math
 
 
+# The free hair below the lock's last joint (Reimu: the black tuft under the paper cuff; Patchouli: the resting tuft under the
+# tie) bends along its length on extra bones under hand_{side}_tip: `joints` are their pivot heights, `blends` the Y intervals
+# (top, bottom) over which each bone's parent hands over to it (rigid on the child below), `rows` the extra horizontal cuts so
+# the subdivided tuft has vertices inside every blend, `parts` the part-name prefixes that ride the tuft bones and locate pivots.
+TUFTS = {
+    'reimu': {'joints': [('tip_2', 1.15), ('tip_3', 0.75)], 'blends': [(1.75, 1.45), (1.30, 1.00), (0.90, 0.60)],
+              'rows': [1.60, 1.45, 1.30, 1.00, 0.90, 0.60], 'parts': ('lock_tip_', 'tied_lock_')},
+    'patchouli': {'joints': [('tip_2', 0.39)], 'blends': [(0.80, 0.80), (0.55, 0.25)], 'rows': [],
+                  'parts': ('patchouli_resting_tuft',)},
+}
+
+
 CHAIN_SPECS = {
     'reimu': {
         'joints': [('lock_1', 7.80), ('lock_2', 6.55), ('lock_3', 5.25), ('lock_4', 4.00), ('tip', 1.75)],
-        'subdivide_prefixes': ('side_hair_', 'tied_lock_'),
+        'subdivide_prefixes': ('side_hair_', 'tied_lock_', 'lock_tip_'),
         'subdivide_step': 0.45,
         'blend_radius': 0.62,
         'cuff_blend': 0.75,
         'cuff_bone': 'lock_4',
+        'tuft': TUFTS['reimu'],
     },
     'reimu_face': {
         'joints': [('lock_1', 7.80), ('lock_2', 6.55), ('lock_3', 5.25), ('lock_4', 4.00), ('tip', 1.75)],
-        'subdivide_prefixes': ('side_hair_', 'tied_lock_'),
+        'subdivide_prefixes': ('side_hair_', 'tied_lock_', 'lock_tip_'),
         'subdivide_step': 0.45,
         'blend_radius': 0.62,
         'cuff_blend': 0.75,
         'cuff_bone': 'lock_4',
+        'tuft': TUFTS['reimu'],
     },
     'reimu_deibu': {
         'joints': [('lock_1', 7.80), ('lock_2', 6.55), ('lock_3', 5.25), ('lock_4', 4.00), ('tip', 1.75)],
-        'subdivide_prefixes': (),  # already tapered into 14 horizontal layers
+        'subdivide_prefixes': ('lock_tip_',),  # the rest is already tapered into 14 horizontal layers
         'subdivide_step': 0.45,
         'blend_radius': 0.62,
         'cuff_blend': 0.75,
         'cuff_bone': 'lock_4',
+        'tuft': TUFTS['reimu'],
     },
     'patchouli': {
         'joints': [('lock_1', 7.45), ('lock_2', 5.50), ('lock_3', 3.55), ('lock_4', 1.90), ('tip', 0.80)],
         'subdivide_prefixes': (),  # already 36 fine horizontal layers
         'subdivide_step': 0.55,
         'blend_radius': 0.78,
+        'tuft': TUFTS['patchouli'],
     },
     'chen': {
         'tail_chain': ['seg_1', 'seg_2', 'seg_3', 'seg_4', 'seg_5', 'tip'],
@@ -155,10 +171,13 @@ def segment(ident, elements, rig, mesh, vertices, atlas_size):
     joint_ys = [y for _, y in joints]
     grid = [round(i * step, 4) for i in range(1, int(10.5 / step) + 1)
             if all(abs(round(i * step, 4) - jy) >= 0.10 for jy in joint_ys)]
-    rows = sorted(set(joint_ys + grid))
+    tuft = spec.get('tuft')
+    tuft_rows = tuft['rows'] + [y for _, y in tuft['joints']] if tuft else []
+    rows = sorted(set(joint_ys + grid + tuft_rows))
 
     out_elements = []
     side_pts = {'left': [], 'right': []}
+    tuft_pts = {'left': [], 'right': []}
     for e in elements:
         bone = e['bone']
         if bone in ('hand_left', 'hand_right'):
@@ -168,11 +187,14 @@ def segment(ident, elements, rig, mesh, vertices, atlas_size):
             side = 'left' if bone == 'hand_left' else 'right'
             for i in range(0, len(vv), 8):
                 side_pts[side].append((vv[i], vv[i + 1], vv[i + 2]))
+                if tuft and e['name'].startswith(tuft['parts']):
+                    tuft_pts[side].append((vv[i], vv[i + 1], vv[i + 2]))
         out_elements.append(e)
 
     # Append child chain bones at the end of rig['bones'] (topological parent-before-child order,
     # keeping all existing bone indices unchanged for donor-copied weights and downstream references).
     appended = []
+    tips = {}
     for side in ('left', 'right'):
         root_name = f'hand_{side}'
         if root_name not in by_name:
@@ -186,6 +208,18 @@ def segment(ident, elements, rig, mesh, vertices, atlas_size):
                 parent = name
                 continue
             pivot = _band_center(pts, y_target, 0.35, prev_pivot)
+            appended.append({'name': name, 'parent': parent, 'pivot': pivot})
+            parent = name
+            prev_pivot = pivot
+        tips[side] = (parent, prev_pivot)
+    # The tuft bones go after both chains, so the chain bones keep their indices.
+    for side, (parent, prev_pivot) in tips.items() if tuft else ():
+        for suffix, y_target in tuft['joints']:
+            name = f'hand_{side}_{suffix}'
+            if name in existing:
+                parent = name
+                continue
+            pivot = _band_center(tuft_pts[side], y_target, 0.12, prev_pivot)
             appended.append({'name': name, 'parent': parent, 'pivot': pivot})
             parent = name
             prev_pivot = pivot
@@ -215,6 +249,18 @@ def _joint_intervals(joints, chain_ids, radius, cuff_y=None, cuff_blend=None):
             hi = mid
         intervals.append((hi, lo, chain_ids[j], chain_ids[j + 1]))
     return intervals
+
+
+def _tuft_binding(tuft, bones, y):
+    """[parent, child, share] down the tuft bones (bones[0] is the bone above the tuft): within blend k bones[k] hands over to
+    bones[k+1]; between blends the vertex is rigid on the bone below the last blend above it."""
+    for k, (top, bottom) in enumerate(tuft['blends']):
+        if y >= top:
+            return [bones[k], bones[k], 0.0]
+        if y >= bottom:
+            q = _smoothstep((top - y) / max(1e-6, top - bottom))
+            return [bones[k], bones[k + 1], round(q, 7)]
+    return [bones[-1], bones[-1], 0.0]
 
 
 def binding(ident, part_name, hand_bone, y, names):
@@ -250,12 +296,9 @@ def binding(ident, part_name, hand_bone, y, names):
         # Paper cuff stays completely rigid on the cuff bone; hair passing through the cuff matches it.
         if part_name.startswith('cuff_'):
             return [cuff_bone, cuff_bone, 0.0]
-        if part_name.startswith('lock_tip_'):
-            q = _smoothstep((1.75 - y) / 0.35)
-            return [cuff_bone, tip, round(q, 7)]
-        if y < 1.75:
-            q = _smoothstep((1.75 - y) / 0.45)
-            return [cuff_bone, tip, round(q, 7)]
+        if part_name.startswith('lock_tip_') or y < 1.75:
+            tuft = spec['tuft']
+            return _tuft_binding(tuft, [cuff_bone, tip] + [names[f'hand_{side}_{suf}'] for suf, _ in tuft['joints']], y)
         intervals = _joint_intervals(joints[:-1], chain_ids[:-1], spec['blend_radius'],
                                      cuff_y=4.00, cuff_blend=spec['cuff_blend'])
         for hi, lo, bp, bc in intervals:
@@ -266,8 +309,11 @@ def binding(ident, part_name, hand_bone, y, names):
                 return [bp, bc, round(q, 7)]
         return [cuff_bone, cuff_bone, 0.0]
     if ident == 'patchouli':
-        if part_name.startswith(('patchouli_terminal_', 'patchouli_resting_tuft')):
+        if part_name.startswith('patchouli_terminal_'):
             return [tip, tip, 0.0]
+        if part_name.startswith('patchouli_resting_tuft'):
+            tuft = spec['tuft']
+            return _tuft_binding(tuft, [tip, tip] + [names[f'hand_{side}_{suf}'] for suf, _ in tuft['joints']], y)
         intervals = _joint_intervals(joints, chain_ids, spec['blend_radius'])
         for hi, lo, bp, bc in intervals:
             if y >= hi:

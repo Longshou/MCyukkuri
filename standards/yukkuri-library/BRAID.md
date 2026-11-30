@@ -11,8 +11,8 @@
 - 辫根随身体动：身体侧倾、压扁会移动辫根，`reach_lean_root` 是低位俯身时的辫根；够取判定按片段实际所处的姿态取辫根。
 - **只有魔理沙的单辫、灵梦的鬓发（吊着纸筒的垂发，当手用）与帕秋莉的两束长脸颊发算辫状附肢**；爱丽丝、妖梦、蕾米莉亚、芙兰朵露等只有两侧垂发、没有明显发辫的是侧发，不是辫子，不做骨链、行波与辫式动作，只随头身体摆动并靠共享跟随避脸、避地。橙的双尾是尾巴，不是头发。
 - 非魔理沙多骨发束／尾链（保持静止外廓与旧骨索引不变，新骨追加到 `rig.bones` 末尾）：
-  - 灵梦（`reimu`、`reimu_face`、`reimu_deibu`）：`body-standard/features/hair-chains/author.py` 导出，左右鬓发各 6 骨链 `hand_{side}` → `hand_{side}_lock_1`（`y=7.80`）→ `lock_2`（`6.55`）→ `lock_3`（`5.25`）→ `lock_4`（`4.00`，刚性携带纸筒与筒内发束防穿筒）→ `hand_{side}_tip`（`1.75`）；各关节采用以枢轴为中心的分段 smoothstep 蒙皮（`y ≥ 8.42` 刚性归根骨，`y ≤ 4.00` 刚性归纸筒骨），防止大角度弯曲时发根内拉变细。
-  - 帕秋莉（`patchouli`）：`body-standard/features/hair-chains/author.py` 导出，左右长脸颊发束各 6 骨链 `hand_{side}` → `hand_{side}_lock_1..4`（`y=7.45/5.50/3.55/1.90`）→ `hand_{side}_tip`（`y=0.80`，携带发结与发尾簇）。
+  - 灵梦（`reimu`、`reimu_face`、`reimu_deibu`）：`body-standard/features/hair-chains/author.py` 导出，左右鬓发各 6 骨链 `hand_{side}` → `hand_{side}_lock_1`（`y=7.80`）→ `lock_2`（`6.55`）→ `lock_3`（`5.25`）→ `lock_4`（`4.00`，刚性携带纸筒与筒内发束防穿筒）→ `hand_{side}_tip`（`1.75`）→ 纸筒下黑发梢 `hand_{side}_tip_2`（`1.15`）→ `tip_3`（`0.75`）（发梢细分成横向切片，按 `hair-chains/author.py` 的 `TUFTS` 逐段过渡蒙皮，可沿长度弯曲；新骨追加在两侧发链之后，`reimu_face` 取选定几何，暂无发梢骨）；各关节采用以枢轴为中心的分段 smoothstep 蒙皮（`y ≥ 8.42` 刚性归根骨，`y ≤ 4.00` 刚性归纸筒骨），防止大角度弯曲时发根内拉变细。
+  - 帕秋莉（`patchouli`）：`body-standard/features/hair-chains/author.py` 导出，左右长脸颊发束各 6 骨链 `hand_{side}` → `hand_{side}_lock_1..4`（`y=7.45/5.50/3.55/1.90`）→ `hand_{side}_tip`（`y=0.80`，携带发结）→ `hand_{side}_tip_2`（`y=0.39`，携带贴地发尾簇，在 `0.25–0.55` 间过渡蒙皮）。
   - 橙与长尾橙（`chen`、`chen_longtail`）：`body-standard/features/hair-chains/author.py` 导出，左右双尾各 7 骨链 `chen_tail_{side}` → `chen_tail_{side}_seg_1..5`（相邻尾段重心连线中点）→ `chen_tail_{side}_tip`；`rare-forms/build.py:build_tail` 按根尾骨枢轴变形并同步变换 `chen_longtail` 追加子骨枢轴，`chen_roundtail` 保持单骨刚性；客户端 `CarryTailCurl.java` 按部件绑定骨求逆以兼容子骨动画。
 
 | 形态 | 辫子 | 能做的辫子动作 |
@@ -99,7 +99,7 @@
 ### 客户端绘制
 
 - 渲染器播服务端同步的动画 ID；魔理沙辫子的动作完全来自片段时，客户端没有别处能动它。
-- 发束物理（`pose/HairSim.java`，`YukkuriModel.simulateHair` 与离线预览 `RenderPose` 共用）：灵梦（`reimu`、`reimu_face`、`reimu_deibu`）鬓发与帕秋莉长脸颊发每条一根 6 点 Verlet 链，点在 `lock_1..4`、`tip` 枢轴与发尾远端中心。片段姿态是目标：发根钉在片段姿态上（发根发力），各点按 `follow` 拉向片段位置（根强尖弱）、按 `bend` 拉向相对已解算上一节的片段弯曲，重力下垂，各节保长，单节偏离片段方向不超过 `cap`（不绕脸），地面托住并向前滑（`slide`）、贴地减速（`friction`），身体按静止身体包围盒的圆角盒挤出；`lateral` 只保留横向偏离的份额（帕秋莉 0.3，不往两边打开）；灵梦纸筒下的黑发梢另向前、向内勾 `curl`。解出的点把各发束骨绕片段枢轴转过去，蒙皮、避墙与读骨的代码都看到同一姿态。游戏里按实际帧时间以 1/60 秒定步推进，身体在世界里的移动与转身带入惯性；暂停时保持，距相机超过 32 格或间隔超过 0.5 秒从片段姿态重开。离线预览每帧从片段起点（循环片段向前整周期至少 2 秒）重放，不含世界移动。参数在 `HairSim.SIDEBURN`／`CHEEK_LOCK`；魔理沙辫子与橙双尾不走这一路（辫梢接触与 `tip` 轨道由片段决定）。
+- 发束物理（`pose/HairSim.java`，`YukkuriModel.simulateHair` 与离线预览 `RenderPose` 共用）：灵梦（`reimu`、`reimu_face`、`reimu_deibu`）鬓发与帕秋莉长脸颊发每条一根 一根 Verlet 链，点在 `lock_1..4`、`tip`、发梢骨 `tip_2..` 枢轴与发尾远端中心。片段姿态是目标：发根钉在片段姿态上（发根发力），各点按 `follow` 拉向片段位置（根强尖弱）、按 `bend` 拉向相对已解算上一节的片段弯曲，重力下垂，各节保长，单节偏离片段方向不超过 `cap`（不绕脸），地面托住并向前滑（`slide`）、贴地减速（`friction`），身体按静止身体包围盒的圆角盒挤出；`lateral` 只保留横向偏离的份额（帕秋莉 0.3，不往两边打开）；灵梦纸筒下的黑发梢另按 `curl` 向前、向内弯，转角均分到发梢各段，贴地时沿地面弯成一绺。解出的点把各发束骨绕片段枢轴转过去，蒙皮、避墙与读骨的代码都看到同一姿态。游戏里按实际帧时间以 1/60 秒定步推进，身体在世界里的移动与转身带入惯性；暂停时保持，距相机超过 32 格或间隔超过 0.5 秒从片段姿态重开。离线预览每帧从片段起点（循环片段向前整周期至少 2 秒）重放，不含世界移动。参数在 `HairSim.SIDEBURN`／`CHEEK_LOCK`；魔理沙辫子与橙双尾不走这一路（辫梢接触与 `tip` 轨道由片段决定）。
 - 托到帽檐 `braid_brim_lift`／`braid_brim_lower` 是制作片段，`ParentCarryPresentation.liftClip` 对帽檐返回空，不再程序弯辫。
 - 程序弯辫只剩 `BraidPose.reach`：救援取幼（`BraidFetch` 的 `REACH`／`HOLD`）、低位俯身、`braid_head_take` 与辫子夹着的幼油。解算是 `motor/geom/BraidChain`：圆弧、各节保长、相邻两节转角不超过 40°，过近继续折叠、过远伸直，弯向模型前方并略向下；权重按片段 `contact` 标记缓入。
 - 帽子在辫梢上只在片段 `grip`～`release` 之间（`setHatInBraid`），两端停在片段给的位置，不同时出现在两处。
