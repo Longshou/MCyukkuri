@@ -2,7 +2,7 @@
   "status": "pending_user_review",
   "source": "standards/yukkuri-library/interactions/toilet-contact",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/toilet_contact.json",
-  "sha256": "9ef28bb2a41366cb2957e7ecc9f11ed4dbb05dc510a21cb84e2d5a9ce82bc1d0",
+  "sha256": "c875c65d96eeb070d83c23149cbbd197adb47ba61298697007df2631754b4410",
   "models": [
     "alice",
     "chen",

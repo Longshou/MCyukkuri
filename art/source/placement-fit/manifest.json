@@ -118,7 +118,7 @@
     },
     "reimu_face": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json",
-      "base_sha256": "ce95bfb9690bf7a2fe24d2530e27f28ea33a255c7f6d15977c13cbfcda077b62",
+      "base_sha256": "00e0af74289d3d764b61eba015f2642f190276e19c959fdd325e3817d31211b9",
       "parts": [
         "crown",
         "back_hair",
@@ -1877,5 +1877,5 @@
       ]
     }
   },
-  "runtime_sha256": "1ef523e766b3eaf6e3a9a297133c7355e77a8fea934ee0674559f98bd76b2bd3"
+  "runtime_sha256": "87c509a0deb4fab1c46e88e1de1fe33d46b425b5671d98bc3062a93adb865e0a"
 }

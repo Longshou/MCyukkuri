@@ -380,9 +380,9 @@
       "diameter": 0.11875
     },
     "reimu_face": {
-      "model_sha256": "ce95bfb9690bf7a2fe24d2530e27f28ea33a255c7f6d15977c13cbfcda077b62",
+      "model_sha256": "00e0af74289d3d764b61eba015f2642f190276e19c959fdd325e3817d31211b9",
       "part": "bow_outer_1",
-      "triangle": 20634,
+      "triangle": 21978,
       "weights": [
         0.531914893617021,
         0.2850404312668462,
