@@ -56,10 +56,11 @@ public final class PeerDefense extends Goal {
                 || !entity.isAlive() || entity.inert() || entity.life().isSleeping()
                 || entity.operations().active() || entity.isCommandPlaying() || entity.isPassenger()) return "none";
         if (now < nextPuffResponse) {
-            // Inside the answer cooldown the puff is still seen: a glance, unless the body is already showing its answer.
+            // Inside the answer cooldown the puff is still seen: a glance, unless the body is already showing its answer. The glance
+            // face only displaces what may be displaced, so repeated puffs cannot strip a pain, danger or bound face.
             if (!active()) {
                 entity.getLookControl().setLookAt(source, 30, 30);
-                answerFace("puff_glance", null, "surprise", "");
+                if (entity.showReaction("surprise", "", FaceTier.Tier.SHORT)) entity.beat("puff_glance", "surprise", "");
             }
             return "none";
         }

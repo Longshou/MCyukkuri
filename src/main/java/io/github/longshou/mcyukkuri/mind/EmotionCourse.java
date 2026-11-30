@@ -348,11 +348,12 @@ public final class EmotionCourse {
      * it. A fright already running is left as it is (its onset may be this same blow); a flight from a predator is the full fright, any other threat a firm one.
      */
     public void fledFrom(LivingEntity threat) {
-        if (kind == Kind.TERROR && stage() != Stage.FADING) return;
-        if (entity.newbornStage()) return;
         boolean predator = threat instanceof YukkuriEntity peer && peer.profile().dangerToYukkuri();
+        // A predator flight is always the full fright and costs boldness, as before; any other flight only starts one.
+        if (!predator && (kind == Kind.TERROR && stage() != Stage.FADING || entity.newbornStage())) return;
         // TERROR outranks RAGE in begin(), so a running anger ends here and the face follows the fright.
-        begin(Kind.TERROR, predator ? 1 : .6f, threat == null ? null : threat.getUUID(), entity.blockPosition());
+        if (begin(Kind.TERROR, predator ? 1 : .6f, threat == null ? null : threat.getUUID(), entity.blockPosition()) && predator)
+            entity.life().personality().experienced(Trait.BOLDNESS, -1, "terrified");
     }
 
     /** Start a course of {@code next} at strength 0-1. A weaker kind does not replace a stronger one before it fades. */

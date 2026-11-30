@@ -400,16 +400,16 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (face.isEmpty()) face = keepsake().activityFace();
         return face.isEmpty() ? life.urgeFace() : face;
     }
-    /**
-     * The one this body is trading blows with right now, or null: the accused it is sanctioning, the peer it answers or puffs
-     * back at, or a contest rival it is pushing over a prize. A contest still standing face to face is not yet a fight, a body
-     * in a panic is running from something whatever its sanction still names, and a dangerous species is never in this rule.
-     */
     /** Bolting or in a threat response (retreating, hiding): a body in flight is not fighting, scorning or sanctioning. */
     public boolean fleeing() {
         var stage = status().reactions().threat().stage();
         return isPanicking() || stage == Reactions.Threat.Stage.RETREAT || stage == Reactions.Threat.Stage.HIDE;
     }
+    /**
+     * The one this body is trading blows with right now, or null: the accused it is sanctioning, the peer it answers or puffs
+     * back at, or a contest rival it is pushing over a prize. A contest still standing face to face is not yet a fight, a body
+     * in flight is running from something whatever its sanction still names, and a dangerous species is never in this rule.
+     */
     public UUID fightingOpponent() {
         if (fleeing() || profile().dangerToYukkuri()) return null;
         if (sanction().active()) return sanction().target().getUUID();
