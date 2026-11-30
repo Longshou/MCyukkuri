@@ -211,7 +211,7 @@ def capture(parser, args):
             (functions / f'capture/{view_id}_camera.mcfunction').write_text(
                 'gamemode spectator @a\n'
                 + ''.join(f'execute at {one} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {one} eyes\n'
-                          for one in ([follow] if isinstance(follow, str) else follow))   # a list: the last one that exists wins
+                          for one in [*settings.get('follow_first', ()), follow])   # the followed selector wins over the 'follow_first' ones
                 + f'schedule function mcylab:capture/{view_id}_camera 1t replace\n', encoding='utf-8')
             clear = functions / f'field/{scene.field}/clear.mcfunction'
             with clear.open('a', encoding='utf-8') as output_file:
