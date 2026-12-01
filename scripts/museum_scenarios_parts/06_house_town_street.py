@@ -2557,7 +2557,7 @@ add('return_jealousy', 'meadow', '主人回家：迎接、争宠推搡与道歉�
 # ====================================================================================================== a young gripped before its parent
 # family/KinWitness: the parent pleads (or charges) while the hand grips its young, each scold, flick or taken hat raising the plea; let go,
 # it licks the young (WoundComfort) and both carry a fright home to huddle at the nest (EmotionCourse.aftershock). A gentle lift is the contrast.
-_gk_pa, _gk_pb = _uuid_text('grip_kin', 'pa'), _uuid_text('grip_kin', 'pb')
+_gk_pa, _gk_pb, _gk_ca, _gk_cb = (_uuid_text('grip_kin', n) for n in ('pa', 'pb', 'ca', 'cb'))
 
 
 def _grip_acts(child, start, prefix=''):
@@ -2610,18 +2610,18 @@ def _grip_kin_check(window):
 
 
 add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐与回窝紧贴', '当着亲油的面用力抓孩子',
-    '两对自家母子。先轻轻抱起每只小油再放下：信任你的母亲（黏人）放心地笑着看，怕你的母亲紧绷着盯着。'
-    '再当着母亲的面「用力抓」小油，依次弹额头、训斥、取下饰物，然后松手：黏人的母亲冲到你脚边含泪蹭脚求情，每多做一件就哭得更凶，绝不咬你；'
+    '两对自家魔理沙母子。先轻轻抱起每只小油再放下：信任你的母亲（黏人）放心地笑着看，怕你的母亲紧绷着盯着。'
+    '再当着母亲的面「用力抓」小油，依次弹额头、训斥、摘下帽子（帽子在你手里从头上拿走，抓握不中断），然后松手：黏人的母亲冲到你脚边含泪蹭脚求情，每多做一件就哭得更凶，绝不咬你；'
     '松手后她立刻过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。怕你的母亲在一步外发抖磕头；她不够聪明，孩子的饰物一被摘掉她就认不出孩子了，愣愣地停下。',
     '约 1 分钟', [
         # Each mother rests in her own roofed nest, her young just out in front of it: the hand comes to the young before her eyes.
         *_call_court, *shed(-6, -4), *shed(6, -4),
-        yk('reimu', -6, -4, 'gk_pa', uuid=uid('grip_kin', 'pa'), lead=True, boldness=50, attachment=95, intelligence=80, self_control=50,
+        yk_on_nest('marisa', -6, -4, 'gk_pa', uuid=uid('grip_kin', 'pa'), lead=True, boldness=50, attachment=95, intelligence=80, self_control=50,
            yaw=0, extra=_CALM),
-        yk('reimu', -6, -1, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
+        yk('marisa', -6, -1, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
            extra=_CALM),
-        yk('reimu', 6, -4, 'gk_pb', uuid=uid('grip_kin', 'pb'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=0, extra=_CALM),
-        yk('reimu', 6, -1, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
+        yk_on_nest('marisa', 6, -4, 'gk_pb', uuid=uid('grip_kin', 'pb'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=0, extra=_CALM),
+        yk('marisa', 6, -1, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
            extra=_CALM),
         *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), home('gk_pa', -6, -4), home('gk_pb', 6, -4)],
     env=DAY, vantage=(0, 14, 180, 20),
@@ -2636,7 +2636,9 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
                        r'\[kin\][^\n]*aftershock [^\n]*parent_course=terror child_course=(?:terror|grief) ',
                        r'\[kin\][^\n]*nest_huddle parent=', r'\[kin\][^\n]*huddle joined child='],
                forbid=[r'\[kin\][^\n]*charge shove', r'territory ram', r'reaction=charge',
-                       rf'\[punishment\][^\n]*uuid=(?:{_gk_pa}|{_gk_pb}) [^\n]*witness victim=']))
+                       # A mother pleading for her young answers through the plea, not with a witness flinch of her own.
+                       rf'\[punishment\][^\n]*uuid={_gk_pa} [^\n]*witness victim={_gk_ca} ',
+                       rf'\[punishment\][^\n]*uuid={_gk_pb} [^\n]*witness victim={_gk_cb} ']))
 
 _gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_grip_acts('gkw_child', 60, 'stranger_'),
              (900, 'yukkuri scenario tool_operator leave')]

@@ -179,8 +179,9 @@ public final class KinWitness extends Goal implements MotorOwner {
     @Override public boolean requiresUpdateEveryTick() { return true; }
 
     // The lick itself is the shared comfort session's (its own goal); the huddle waits for it to finish. A step no longer wanted
-    // (the grip over unseen, the time gone, the body taken by something urgent) is forgotten; a higher goal only pauses it.
-    @Override public boolean canUse() { return phase != null && kept() && !body.woundComfort().active(); }
+    // (the grip over, the time gone, the young gone) is forgotten; a body not free to move just now (a flinch, a flight, a need) or a
+    // higher goal only pauses it.
+    @Override public boolean canUse() { return phase != null && kept() && mobile() && !body.woundComfort().active(); }
     @Override public boolean canContinueToUse() { return canUse(); }
 
     private boolean kept() {
@@ -194,10 +195,10 @@ public final class KinWitness extends Goal implements MotorOwner {
         if (!kin.isAlive() || kin.level() != body.level() || !body.isAlive()) return false;
         return switch (phase) {
             // Judged seen when it began; a parent kowtowing to the hand does not un-see the young held in it.
-            case PLEAD -> now - since < PLEA_TICKS && mobile() && actor.isAlive() && kin.operations().pose() == OperationLife.Pose.GRIP
+            case PLEAD -> now - since < PLEA_TICKS && actor.isAlive() && kin.operations().pose() == OperationLife.Pose.GRIP
                     && body.distanceToSqr(kin) <= RANGE * RANGE;
-            case REUNION -> now - since < REUNION_TICKS + HOME_TICKS && mobile();
-            case HUDDLE -> (until != 0 ? now < until : homeFrom != 0 ? now - homeFrom < HOME_TICKS + 40 : now - since < PLEA_TICKS + HOME_TICKS) && mobile()
+            case REUNION -> now - since < REUNION_TICKS + HOME_TICKS;
+            case HUDDLE -> (until != 0 ? now < until : homeFrom != 0 ? now - homeFrom < HOME_TICKS + 40 : now - since < PLEA_TICKS + HOME_TICKS)
                     && (leader || kin.kinWitness().phase == Phase.HUDDLE && kin.kinWitness().kin == body);
         };
     }
@@ -255,8 +256,8 @@ public final class KinWitness extends Goal implements MotorOwner {
 
     private void reunion() {
         long now = body.level().getGameTime();
-        // Straight to it: it lands and stops running, then the lick (or the reason there is none) and home together.
-        if (!kin.onGround() || kin.isPanicking() || kin.operations().active()) {
+        // Straight to it: it lands and stops shrinking away, then the lick (or the reason there is none) and home together.
+        if (!kin.onGround() || kin.isPanicking() || kin.operations().active() || !kin.getNavigation().isDone()) {
             if (now - since < REUNION_TICKS) {
                 walkBeside(kin, (kin.getBbWidth() + body.getBbWidth()) / 2 + .2, 1.15);
                 return;
