@@ -32,14 +32,16 @@ public final class PetCommandGoal extends Goal {
     /** Centre distance at which a pet that was called counts as beside its owner. */
     private static final double BESIDE = 1.8;
     private static final int FIDGET_TICKS = 50, BEAT_TICKS = 40, LOOK_BACK_PERIOD = 90, LOOK_BACK_TICKS = 30, SULK_PERIOD = 160;
+    /** A scolded pet looks back at its owner this many times in all before it faces the wall (F 4.3 一步三回头). */
+    private static final int LOOK_BACKS = 3;
 
     private final YukkuriEntity pet;
     private Player owner;
     private Command command;
     private Arrival arrival;
     private long begun, startedAt, commandBegan, lureAt;
-    private int wait, dwell;
-    private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled;
+    private int wait, dwell, lookbacks;
+    private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled, facingWall;
     private ItemEntity lure;
     private Vec3 anchor;
     /** The farthest a staying pet has been pushed from where it was told to stay. */
@@ -84,7 +86,8 @@ public final class PetCommandGoal extends Goal {
         hopOk = !BodyAbility.cannotSpring(pet) && pet.childhood().canJump();
         begun = startedAt = pet.level().getGameTime();
         commandBegan = commands().issued();
-        trailing = distracted = fidgeted = settled = false;
+        trailing = distracted = fidgeted = settled = facingWall = false;
+        lookbacks = 0;
         lure = null;
         lureAt = begun + CommandMath.LURE_ROLL;
         anchor = pet.position();
@@ -281,9 +284,11 @@ public final class PetCommandGoal extends Goal {
             if (pet.distanceToSqr(bed) < .16) {
                 settled = true;
                 begun = now;
+                // A time-out lasts as long as the scolding still weighs on it (its aftermath until it fades), at least the old time-out.
                 int hold = CommandMath.nestHold(scolded, SocialDisposition.ownerDread(pet, owner.getUUID()), pet.life().personality().selfControl());
+                if (scolded) hold = Math.min(CommandMath.WALK * 2, Math.max(hold, pet.mind().feeling().untilFading()));
                 commands().extend(hold);
-                GameplayLog.event(pet, "command", "nest reached hold={} scolded={} after={}", hold, scolded, now - startedAt);
+                GameplayLog.event(pet, "command", "nest reached hold={} scolded={} after={} lookback={}", hold, scolded, now - startedAt, lookbacks);
                 return;
             }
             pet.life().walkToBed(stand, bed, CommandMath.nestSpeed(scolded));
@@ -292,15 +297,29 @@ public final class PetCommandGoal extends Goal {
                 return;
             }
             if (scolded) {
+                if ((now - begun) % LOOK_BACK_PERIOD == 0) lookbacks++;
                 if ((now - begun) % LOOK_BACK_PERIOD < LOOK_BACK_TICKS) pet.getLookControl().setLookAt(owner, 30, 30);
                 if ((now - begun) % SULK_PERIOD == SULK_PERIOD / 2) pet.showReaction("ashamed", "cmd_nest_sulk", FaceTier.Tier.SHORT);
             }
             return;
         }
         SurfaceApproach.halt(pet);
-        if ((now - begun) % SULK_PERIOD == 0) {
-            if (scolded) beat(YukkuriAction.SULK, "pursed", "cmd_nest_sulk");
+        if (!scolded) return;
+        long inNest = now - begun;
+        // Three looks back in all (a short walk owes the rest from the nest's rim), then it turns its back to the owner and faces the wall.
+        if (lookbacks < LOOK_BACKS) {
+            if (inNest % LOOK_BACK_PERIOD == 0) lookbacks++;
+            if (inNest % LOOK_BACK_PERIOD < LOOK_BACK_TICKS) pet.getLookControl().setLookAt(owner, 30, 30);
+            return;
         }
+        if (!facingWall) {
+            facingWall = true;
+            SurfaceApproach.face(pet, SurfaceApproach.yaw(owner.position(), pet.position()));
+            GameplayLog.event(pet, "command", "nest sulk lookback={} facing=wall after={} course={}", lookbacks, inNest,
+                    pet.mind().feeling().describe());
+        }
+        // Its back stays to the owner: the sulk is shown to the wall.
+        if (inNest % SULK_PERIOD == 0) PetScenes.act(pet, YukkuriAction.SULK, "pursed", "cmd_nest_sulk", BEAT_TICKS);
     }
 
     @Override public void stop() {

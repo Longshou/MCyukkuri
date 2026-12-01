@@ -7,11 +7,25 @@ import java.util.Map;
  * Keeps the face of one body from leaping up from its low point to a bright one (a cry, then beaming a moment later). It remembers the
  * lowest {@link FaceMood#valence} it recently showed or was held in by a course and when; the face it may show rises from there as
  * {@code low + jump + elapsed * rise}, and a face above that is replaced by the nearest rung of a short ladder of faces it already has
- * (never a new face, never a removed one). Only upward jumps are limited: a fright or a pain passes at once. A carefree, uncontrolled
- * individual jumps further and recovers sooner; an attached, composed or uneasy one is slower; a food it finds very good lifts the
- * ceiling for a while ({@link #boost}). Pure: the arbiter owns one per body and feeds it the temper.
+ * (never a new face, never a removed one). Only upward jumps are limited: a fright or a pain passes at once. A carefree, composed
+ * individual jumps further and recovers sooner; an attached, impulsive or uneasy one is slower ({@link #recovery}); a food it finds very
+ * good lifts the ceiling for a while ({@link #boost}); a step of a course's recovery ladder lifts the low itself ({@link #lift}). Pure:
+ * the arbiter owns one per body and feeds it the temper.
  */
 public final class FaceGate {
+    /** The range of {@link #recovery}: a detached, fully self-controlled, calm body and a clinging, impulsive, uneasy one. */
+    static final float FASTEST = .7f * .7f, SLOWEST = 1.3f * 1.3f * 1.4f;
+
+    /**
+     * How long this individual takes to get over a hurt, as a factor on the usual time (user ruling on F 6.1): attachment and unease
+     * lengthen it, self-control shortens it, so the carefree (detached, calm) recover fastest. .49 to 2.37. Shared by the face ceiling
+     * and the length of a grief or of a discipline aftermath (mind/EmotionCourse).
+     */
+    public static float recovery(int attachment, int selfControl, float unease) {
+        float worry = Math.clamp((unease - 35) / 45f, 0f, 1f);
+        return (.7f + .6f * Math.clamp(attachment, 0, 100) / 100f) * (1.3f - .6f * Math.clamp(selfControl, 0, 100) / 100f) * (1 + .4f * worry);
+    }
+
     /** A face this low or lower is a low the memory keeps; the memory never sinks below {@link #LOW_CAP}. */
     static final float FEEDS_FROM = -.35f, LOW_CAP = -.8f;
     /** A requested face from here up is limited; a plain face (sleep, yawn, neutral, chewing) always passes. */
@@ -27,17 +41,19 @@ public final class FaceGate {
     static final Map<FaceMood, String> FLOOR = Map.of(FaceMood.SAD, "side_teary", FaceMood.ANGRY, "hmph", FaceMood.FEAR, "confused_small");
 
     /**
-     * What the individual's own character gives: attachment (0-100), self-control (0-100) and unease (0-100). Carefree is the lack of
-     * the first two, less a body that is uneasy; it widens the first jump and shortens the recovery.
+     * What the individual's own character gives: attachment (0-100), self-control (0-100) and unease (0-100). Carefree is the quick
+     * end of {@link #recovery}; it widens the first jump and shortens the recovery.
      */
     public record Temper(int attachment, int selfControl, float unease) {
+        public float recovery() { return FaceGate.recovery(attachment, selfControl, unease); }
+        /** 1 at the fastest recovery, .5 at the usual (1), 0 at the slowest. */
         float carefree() {
-            float worry = Math.clamp((unease - 35) / 45f, 0f, 1f);
-            return (200 - attachment - selfControl) / 200f * (1 - .4f * worry);
+            float r = recovery();
+            return r <= 1 ? .5f + .5f * (1 - r) / (1 - FASTEST) : .5f - .5f * Math.min(1, (r - 1) / (SLOWEST - 1));
         }
-        /** The rise allowed at once above the low: .4 for the attached and composed up to 1 for the carefree. */
+        /** The rise allowed at once above the low: .4 for the slowest to recover up to 1 for the carefree. */
         float jump() { return .4f + .6f * carefree(); }
-        /** Valence per tick: the whole scale in 600 ticks for the carefree, 1800 for the attached and composed. */
+        /** Valence per tick: the whole scale in 600 ticks for the carefree, 1800 for the slowest. */
         float rise() { return 1.5f / (600 + 1200 * (1 - carefree())); }
     }
 
@@ -68,6 +84,17 @@ public final class FaceGate {
         float now0 = level(now, t);
         if (v < now0) lowMood = FaceMood.of(face);
         low = Math.min(now0, v);
+        lowTick = now;
+    }
+
+    /**
+     * A real relief raises the remembered low to {@code face}'s valence (never lowers it): the course's recovery ladder lifts it to the
+     * rung it has just left, so its next rung shows whatever the time since the cry.
+     */
+    public void lift(String face, long now, Temper t) {
+        float v = FaceMood.valence(face);
+        if (level(now, t) >= v) return;
+        low = v;
         lowTick = now;
     }
 

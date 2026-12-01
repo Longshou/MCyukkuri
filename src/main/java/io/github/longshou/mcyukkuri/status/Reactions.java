@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.component.InterruptPhase;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
@@ -462,6 +463,8 @@ public final class Reactions {
             } else {
                 var choice = response.decide(actor, loss);
                 if (human) logHuman(actor, incident, before, choice);
+                // The owner's blow on its own pet (a flick, a strike, a slap of the hand) is a beat of the aftermath: after a scold it wails.
+                if (human && loss > 0) y.mind().feeling().disciplined(actor, EmotionCourse.Discipline.BLOW, EmotionCourse.Discipline.blow(loss));
             }
         }
 

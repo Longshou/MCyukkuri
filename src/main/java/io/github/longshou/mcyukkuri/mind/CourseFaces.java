@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.mind;
 
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Kind;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Stage;
+import java.util.List;
 
 /**
  * The faces of an emotion course stage, and how the individual's own character picks between them. Pure data: no entity types.
@@ -36,6 +37,29 @@ final class CourseFaces {
         new Row(Kind.JOY, Stage.PEAK, "happy", "open_smile", STRONG),
         new Row(Kind.JOY, Stage.EASING, "closed_smile", null, 0),
     };
+
+    /**
+     * The recovery ladder of a discipline aftermath (F 6.1: 痛哭 → 侧泪抽泣 → 含泪小微笑 / 腼腆闭眼笑 → 彻底恢复开心), one rung per kindness
+     * at most. scripts/check_face_fit.py reads it: every adjacent pair keeps the eye rule or passes a closed-eye face.
+     */
+    static final List<String> LADDER = List.of("cry", "side_teary", "teary_smile", "closed_smile", "open_smile", "happy");
+
+    /**
+     * The face a scold in a row opens with: the first by character (brows pressed down to endure it, or shrinking teary), the second
+     * breaks down crying, the third and every later one is the flattened sob. Each follows the one before within the eye rule.
+     */
+    static String scolded(int beat, boolean shrinks) {
+        return beat <= 1 ? shrinks ? "teary_frown" : "endure" : beat == 2 ? "open_cry" : "squeezed_cry_tears";
+    }
+
+    /** The blow that lands on a pet still cowed by a scold: it bursts into a wail instead of starting the fright again. */
+    static final String CRY_OUT = "open_cry";
+
+    /** A scold on a body that was just happy: a dazed blank (it does not understand) or a dawning shame (it does). */
+    static String contrast(boolean understands) { return understands ? "ashamed" : "confused_small"; }
+
+    /** The first kindness in the low: it freezes, not sure what this means, before the ladder starts to climb. */
+    static final String DAZED = "confused_small";
 
     /** The face a trigger's own reaction opens a course with (its onset). */
     static String onset(Kind kind) { return of(kind, Stage.PEAK, 0, true); }

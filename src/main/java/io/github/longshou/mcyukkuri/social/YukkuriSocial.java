@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -274,6 +275,8 @@ public final class YukkuriSocial implements MotorOwner {
         } else if (gentle || !entity.life().justWoken()) entity.showReaction(gentle ? "happy" : "surprise", gentle ? "gentle" : "scolded", FaceTier.Tier.MEDIUM);
         quarrelPeer = null;
         if (applied) entity.pet().contact(player.getUUID(), gentle);
+        // An own pet's scold is the beat of its aftermath (each one in a row deeper, also inside the lesson's cooldown): its onset replaces the generic answer above.
+        if (!gentle) entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.SCOLD, EmotionCourse.Discipline.SCOLD.power);
         return applied ? Talked.APPLIED : Talked.ECHOED;
     }
     public boolean canUse() {

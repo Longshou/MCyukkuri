@@ -19,7 +19,8 @@ Findings (thresholds are at the top of the file):
 The runtime faces that no authored timeline lists are checked by the same rule (--check includes them, with no baseline):
   calming       each consecutive pair of FaceMood.calming (a hold calms through these)
   gate          each adjacent rung of the FaceGate ladder (a face held down after a low climbs these), and each mood's lowest rung to the first
-  course        each pair that can follow each other in CourseFaces (peak -> easing -> fading -> tail, every look the character can pick)
+  course        each pair that can follow each other in CourseFaces (peak -> easing -> fading -> tail, every look the character can pick),
+                and each adjacent rung of its discipline recovery LADDER
 """
 import argparse
 import fnmatch
@@ -313,6 +314,8 @@ def runtime_pairs():
             order.append([tail])
         for now, nxt in zip(order, order[1:]):
             pairs.extend(('course ' + kind, a, b) for a in now for b in nxt if a != b)
+    ladder = re.findall(r'"([a-z_]+)"', re.search(r'LADDER = List\.of\(([^)]*)\)', course).group(1))
+    pairs.extend(('course ladder', a, b) for a, b in zip(ladder, ladder[1:]))
     return pairs
 
 

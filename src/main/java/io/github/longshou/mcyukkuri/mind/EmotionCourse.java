@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceGate;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
@@ -19,6 +20,7 @@ import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.RumpDance;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
@@ -48,12 +50,29 @@ import net.minecraft.world.phys.Vec3;
  * cause, shifted by the individual's values; kin who nuzzle it and a night's sleep carry it through sooner. One course at a
  * time: a stronger kind replaces a weaker one, and a fading course gives way to any new one.
  * <p>Shared entries: {@link #mourn} (a death or a loss of kin), {@link #wronged} (something taken by force: anger or sorrow by
- * character), {@link #frightened} (the course that starts with a real danger), {@link #begin} for the rest.
+ * character), {@link #frightened} (the course that starts with a real danger), {@link #disciplined} (its owner's scold, slight, blow or
+ * punished penance; {@link #soothed} and {@link #forgiven} lead it back up its recovery ladder), {@link #begin} for the rest.
  */
 public final class EmotionCourse {
     public static final int PARTING_PRIORITY = 8;
 
     public enum Kind { GRIEF, TERROR, RAGE, JOY, PARTING }
+
+    /** What its owner did to it (the usual strength of the aftermath); a blow's own strength comes from the hurt ({@link #blow}). */
+    public enum Discipline {
+        SCOLD(.35f), SLIGHT(.3f), BLOW(.5f), PENANCE(.4f);
+        public final float power;
+        Discipline(float power) { this.power = power; }
+        /** A flick (half a heart, .5) is the lighter blow, a strike (1.5) the heavier: .5 to .8. */
+        public static float blow(float loss) { return .5f + .3f * Math.clamp((loss - .5f) / 1f, 0f, 1f); }
+    }
+
+    /** A kindness from the owner during an aftermath: a stroke and praise show their own step, a treat shows it in the meal's face. */
+    public enum Kindness {
+        RUB(true), PRAISE(true), TREAT(false);
+        final boolean shows;
+        Kindness(boolean shows) { this.shows = shows; }
+    }
     public enum Stage {
         NONE, ONSET, PEAK, EASING, FADING;
 
@@ -82,6 +101,9 @@ public final class EmotionCourse {
     private BlockPos where;
     /** The event whose cause set this course off (null: a direct entry such as a death), so that cause alone can resolve it. */
     private EmotionEvent origin;
+    /** A discipline aftermath only: the scolds in a row (1-3), the rung of {@link CourseFaces#LADDER} it shows, and since when. */
+    private int beat, rung;
+    private long rungSince;
     private final LineClock lineClock = new LineClock();
     private final RecallClock recallClock = new RecallClock();
     private boolean running;
@@ -106,16 +128,27 @@ public final class EmotionCourse {
     public boolean mourning() { return grieving() && !carried() && !dying() && !hurt(); }
     /** The grief of kin still dying in its sight: it may walk to the dying one, and nothing of its ordinary living is held back yet. */
     private boolean dying() { return origin == EmotionEvent.KIN_DYING; }
-    /** A wrong with no one and nothing to mourn (driven off, shunned, bullied): only its face, voice and pace stay low; it still goes about its living. */
-    private boolean hurt() { return kind == Kind.GRIEF && about == null && origin == EmotionEvent.SOCIAL_HURT; }
+    /**
+     * A wrong with no one and nothing to mourn (driven off, shunned, bullied, scolded by its owner): only its face, voice and pace stay
+     * low; it still goes about its living.
+     */
+    private boolean hurt() { return kind == Kind.GRIEF && (about == null && origin == EmotionEvent.SOCIAL_HURT || disciplined()); }
+    /** The aftermath of its owner's discipline (any stage): the recovery ladder paints its face. */
+    public boolean disciplined() { return kind != null && origin == EmotionEvent.DISCIPLINED; }
+    /** Still cowed by its owner's discipline: the aftermath has not reached its fading tail (tearful meals, the nest time-out). */
+    public boolean chastened() { return disciplined() && stage() != Stage.FADING; }
     private boolean grieving() { return kind == Kind.GRIEF && stage() != Stage.FADING && stage() != Stage.NONE; }
     /** Grief still at its onset or peak: too stricken to go and plead or to start anything of its own. */
     public boolean stricken() { return kind == Kind.GRIEF && (stage() == Stage.ONSET || stage() == Stage.PEAK); }
     public String describe() {
         if (kind == null) return "none";
         return kind.name().toLowerCase(Locale.ROOT) + " stage=" + stage().name().toLowerCase(Locale.ROOT) + " strength="
-                + Math.round(strength * 100) / 100f + " elapsed=" + elapsed + "/" + length + " about=" + about;
+                + Math.round(strength * 100) / 100f + " elapsed=" + elapsed + "/" + length + " about=" + about
+                + (disciplined() ? " beat=" + beat + " rung=" + CourseFaces.LADDER.get(rung) : "");
     }
+
+    /** Ticks until the aftermath reaches its fading tail (0 when it is not a cowed discipline course): how long a time-out in the nest lasts. */
+    public int untilFading() { return chastened() ? fadingStart() - elapsed : 0; }
 
     /** Low spirits keep it from starting songs, games, group play and chatting: grief and fright until they ease, anger at its height. */
     public boolean subdued() {
@@ -138,9 +171,9 @@ public final class EmotionCourse {
         };
     }
 
-    /** Walk and hop pace factor (motor/BodyAbility temperament): a mourner drags itself along; the rest keep their pace. */
+    /** Walk and hop pace factor (motor/BodyAbility temperament): a mourner or a scolded pet drags itself along; the rest keep their pace. */
     public double pace() {
-        if (kind != Kind.GRIEF) return 1;
+        if (kind != Kind.GRIEF && !disciplined()) return 1;
         return switch (stage()) {
             case ONSET, PEAK -> .7;
             case EASING -> .82;
@@ -151,7 +184,9 @@ public final class EmotionCourse {
 
     /** The face it wears over ordinary behaviour, or null; meals keep their chewing faces, its own goal its presentation row. */
     public String face() {
-        if (kind == null || running && goalPriority() != 0 && !aloneRage() || entity.life().mealTicks() > 0) return null;
+        // A cowed pet eats with tears at the side of its eyes instead of the chewing faces (F 6.1 余波里吃普通粮).
+        if (entity.life().mealTicks() > 0) return chastened() && rung <= 1 ? CourseFaces.LADDER.get(1) : null;
+        if (kind == null || running && goalPriority() != 0 && !aloneRage()) return null;
         if (entity.life().isSleeping()) return grieving() && stage() != Stage.ONSET ? "teary_sleep" : null;
         return stageFace();
     }
@@ -159,6 +194,9 @@ public final class EmotionCourse {
     public String moodFace() { return kind == null ? null : stageFace(); }
     private String stageFace() {
         Stage s = stage();
+        // A discipline aftermath shows its ladder rung; left to itself it fades through the quiet pursed look, while a kindness that
+        // lifted it to a smile keeps that smile to its end.
+        if (disciplined()) return s != Stage.FADING || rung >= 2 ? CourseFaces.LADDER.get(rung) : CourseFaces.face(Kind.GRIEF, Stage.FADING, 0);
         // Alone, anger has nobody to be shown to: the lowered brow of a sulk, not the glare of a display.
         if (kind == Kind.RAGE && (s == Stage.ONSET || s == Stage.PEAK) && !fumes()) return "down_angry";
         return CourseFaces.face(kind, s, lean());
@@ -283,7 +321,8 @@ public final class EmotionCourse {
 
     /** The selector tier for the current stage, or 0 when it owns no goal. */
     int goalPriority() {
-        if (kind == null || carried() || dying() || hurt()) return 0;
+        // A scolded pet keeps going about its living (its owner's commands included): the aftermath owns no goal, only face, pace and spirits.
+        if (kind == null || carried() || dying() || hurt() || disciplined()) return 0;
         Stage s = stage().presentation();
         return switch (kind) {
             case GRIEF, TERROR -> s == Stage.PEAK ? 3 : s == Stage.EASING ? 6 : 0;
@@ -356,6 +395,129 @@ public final class EmotionCourse {
             entity.life().personality().experienced(Trait.BOLDNESS, -1, "terrified");
     }
 
+    /**
+     * Its owner's scold, slight, blow or punished penance (F 6.1, 6.2.1, 6.2.2). The first one opens an aftermath of sorrow, or of fright
+     * for a pet that shrinks ({@link Chastening#shrink}: timidity and dread of the owner); each further one while it is still cowed
+     * deepens the same course instead of starting it again: the second scold breaks down crying behind its braids, the third and later
+     * ones are the flattened sob, a blow after a scold bursts into a wail. Scolded out of a happy moment (a joy, or the top of its
+     * ladder) it first stands startled, blank or ashamed by its wits, then the tears come. A penance the owner is still answering is
+     * left to the penance, whose verdict calls this; a stronger feeling of its own (a grief, a defiant anger) is left to run.
+     */
+    public void disciplined(LivingEntity by, Discipline act, float power) {
+        if (entity.level().isClientSide || !entity.isAlive() || entity.body().dying() || entity.profile().dangerToYukkuri()
+                || !entity.pet().ownedBy(by.getUUID()) || act != Discipline.PENANCE && entity.pet().conscience().taking(by)) return;
+        Stage now = stage();
+        boolean cowed = chastened();
+        boolean contrast = !cowed && now != Stage.FADING && kind == Kind.JOY || disciplined() && rung >= 3;
+        // The fright this same blow or slight just raised (its onset, about nobody else) is this aftermath's own beginning.
+        boolean ownFright = kind == Kind.TERROR && elapsed == 0 && !disciplined() && (about == null || about.equals(by.getUUID()));
+        if (kind != null && now != Stage.FADING && !cowed && !contrast && !ownFright && !disciplined()) {
+            GameplayLog.event(entity, "course", "disciplined kept={} act={} by={}", kind.name().toLowerCase(Locale.ROOT), act, by.getUUID());
+            return;
+        }
+        var p = entity.life().personality();
+        double dread = SocialDisposition.ownerDread(entity, by.getUUID());
+        boolean shrinks = Chastening.shrinks(p.boldness(), dread);
+        boolean blow = act == Discipline.BLOW;
+        int next = cowed ? Math.min(3, beat + 1) : 1;
+        Kind feeling = cowed ? kind : shrinks ? Kind.TERROR : Kind.GRIEF;
+        // The onset shown now: the penance has its own, so has a first blow (its struck stance), and a scold that woke it its waking.
+        String face = null, step = String.valueOf(next);
+        YukkuriAction clip = null;
+        if (contrast) {
+            boolean understands = Chastening.understands(p.intelligence());
+            face = CourseFaces.contrast(understands); clip = YukkuriAction.STARTLE; step = "contrast";
+            GameplayLog.event(entity, "course", "contrast startle face={} understood={} intelligence={} from={}", face, understands,
+                    p.intelligence(), kind == Kind.JOY ? "joy" : CourseFaces.LADDER.get(rung));
+        } else if (blow && cowed) {
+            face = CourseFaces.CRY_OUT; clip = YukkuriAction.BEG; step = "cry_out";
+        } else if (!blow && act != Discipline.PENANCE) {
+            face = CourseFaces.scolded(next, shrinks);
+            clip = next == 1 ? shrinks ? YukkuriAction.DROOP : YukkuriAction.BRACE : next == 2 ? YukkuriAction.HIDE_FACE : YukkuriAction.THUNDER_COWER;
+        }
+        int entry = contrast || act == Discipline.PENANCE ? 1 : Chastening.entry(next, blow, shrinks, lean(Kind.GRIEF));
+        int before = rung;
+        if (!start(feeling, cowed ? Chastening.escalate(strength, power) : power, by.getUUID(), entity.blockPosition(), EmotionEvent.DISCIPLINED)) return;
+        beat = next;
+        rung = cowed ? Math.min(before, entry) : entry;
+        rungSince = entity.level().getGameTime();
+        if (face != null && !entity.life().justWoken()) entity.forceReaction(clip, face, "", FaceTier.Tier.MEDIUM);
+        GameplayLog.event(entity, "course", "disciplined beat={} act={} face={} kind={} rung={} strength={} length={} shrink={} dread={} by={}",
+                step, act, face == null ? "none" : face, kind.name().toLowerCase(Locale.ROOT), CourseFaces.LADDER.get(rung),
+                Math.round(strength * 100) / 100f, length, Math.round(Chastening.shrink(p.boldness(), dread) * 100) / 100f,
+                Math.round(dread * 100) / 100.0, by.getUUID());
+    }
+
+    /**
+     * Forgiven after owning up (a penance's pardon): a short, cautious tail of a teary little smile instead of joy at once (F 6.1 原谅后的余韵);
+     * the more it dreads its owner the longer it lasts. A stronger feeling of its own is left to run.
+     */
+    public void forgiven(LivingEntity by) {
+        if (entity.level().isClientSide || !entity.isAlive() || !entity.pet().ownedBy(by.getUUID())) return;
+        if (kind != null && !disciplined() && stage() != Stage.FADING) return;
+        double dread = SocialDisposition.ownerDread(entity, by.getUUID());
+        Kind feeling = disciplined() ? kind : Chastening.shrinks(entity.life().personality().boldness(), dread) ? Kind.TERROR : Kind.GRIEF;
+        if (!start(feeling, .2f, by.getUUID(), entity.blockPosition(), EmotionEvent.DISCIPLINED)) return;
+        float tail = Chastening.tail(dread, recovery());
+        length = Math.clamp(Math.round(ONSET_TICKS + tail / (1 - EASING_END)), 300, 24000);
+        elapsed = fadingStart();
+        beat = 0;
+        rung = 2;
+        rungSince = entity.level().getGameTime();
+        GameplayLog.event(entity, "course", "forgiven tail={} kind={} rung={} dread={} by={}", length - elapsed,
+                kind.name().toLowerCase(Locale.ROOT), CourseFaces.LADDER.get(rung), Math.round(dread * 100) / 100.0, by.getUUID());
+    }
+
+    /**
+     * A stroke, praise or a treat during the aftermath: one rung up the recovery ladder at most, and only once the rung it is on has
+     * shown for its minimum (FaceGate-style recovery: the clinging, impulsive and uneasy hold longer). The first kindness in the low
+     * meets a dazed pause before the tears thin; the top rung ends the course. Returns the face it now shows, or null when no aftermath
+     * takes the kindness.
+     */
+    public String soothed(Kindness how) {
+        if (entity.level().isClientSide || !disciplined()) return null;
+        long now = entity.level().getGameTime();
+        int min = Chastening.hold(recovery());
+        int next = Chastening.step(rung, now - rungSince, min);
+        String from = CourseFaces.LADDER.get(rung);
+        if (next == rung) {
+            GameplayLog.limited(entity, "course", "soothe_held", 40, "soothe held rung={} held={} min={} by={}",
+                    () -> new Object[]{from, now - rungSince, min, how});
+            if (how.shows) entity.showReaction(from, "", FaceTier.Tier.SHORT);
+            return from;
+        }
+        String to = CourseFaces.LADDER.get(next);
+        entity.faceSettled(from);
+        GameplayLog.event(entity, "course", "face_step from={} to={} by={} held={} min={} kind={}", from, to, how, now - rungSince, min,
+                kind.name().toLowerCase(Locale.ROOT));
+        rung = next;
+        rungSince = now;
+        int at = next == 1 ? easingStart() : fadingStart();
+        if (elapsed < at) { elapsed = at; lineClock.stageChanged(); }
+        if (how.shows) {
+            YukkuriAction clip = switch (next) {
+                case 1, 2 -> YukkuriAction.SHY;
+                case 3 -> YukkuriAction.NUZZLE;
+                case 4 -> YukkuriAction.GREET;
+                default -> YukkuriAction.JOY_HOP;
+            };
+            // The first kindness in the low: a dazed pause where it stands; the side tears show once it has passed.
+            if (next == 1) entity.forceReaction(CourseFaces.DAZED, "", FaceTier.Tier.MEDIUM);
+            else entity.forceReaction(clip, to, "", FaceTier.Tier.MEDIUM);
+        }
+        if (next == CourseFaces.LADDER.size() - 1) {
+            GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={} by=kindness", kind.name().toLowerCase(Locale.ROOT), length, about);
+            clear();
+        }
+        return to;
+    }
+
+    /** {@link FaceGate#recovery} of this individual now. */
+    private float recovery() {
+        var p = entity.life().personality();
+        return FaceGate.recovery(p.attachment(), p.selfControl(), entity.mind().unease());
+    }
+
     /** Start a course of {@code next} at strength 0-1. A weaker kind does not replace a stronger one before it fades. */
     public boolean begin(Kind next, float power, UUID cause, BlockPos at) { return start(next, power, cause, at, null); }
 
@@ -389,15 +551,23 @@ public final class EmotionCourse {
         if (entity.level().isClientSide || !entity.isAlive() || next == null || power <= 0 || entity.profile().dangerToYukkuri()) return false;
         Stage now = stage();
         if (kind != null && now != Stage.FADING && next.ordinal() > kind.ordinal()) return false;
+        if (disciplined() && source != EmotionEvent.DISCIPLINED) {
+            // Its recovery ladder is its way back to joy: no joy cuts in, whatever stage it is at.
+            if (next == Kind.JOY) return false;
+            // The fright or anger its owner's own hand raises (a blow's fright, the owner as its cause) is this aftermath already.
+            if (now != Stage.FADING && (cause == null ? source != null && next == Kind.TERROR : cause.equals(about))) return false;
+        }
         boolean renewal = next == kind && now != Stage.FADING;
         power = Math.min(1, power);
         if (renewal) power = Math.max(strength, power);
         var p = entity.life().personality();
-        float span = length(next, power, p, entity.mind().unease(), hasDependants());
+        float span = source == EmotionEvent.DISCIPLINED ? Chastening.length(power, recovery())
+                : length(next, power, p, entity.mind().unease(), hasDependants());
         if (next != Kind.PARTING) span *= .9f + .2f * entity.getRandom().nextFloat();
         int duration = Math.clamp(Math.round(span), 300, 24000);
         if (renewal) duration = Math.max(duration, length - elapsed);
         kind = next; strength = power; length = duration; elapsed = 0; origin = source;
+        if (source != EmotionEvent.DISCIPLINED) { beat = rung = 0; rungSince = 0; }
         // A renewal that brings no target of its own (a social hurt, kin still dying, a fright with no source) keeps what the course mourns.
         if (cause != null || about == null) { about = cause; where = at; }
         griefFocus = kind == Kind.GRIEF ? new GriefFocus(false) : null;
@@ -423,7 +593,7 @@ public final class EmotionCourse {
         float attachment = p.attachment() / 100f, self = p.selfControl() / 100f, bold = p.boldness() / 100f, friendly = p.friendliness() / 100f;
         float worry = ramp(unease, 35, 80);
         return switch (kind) {
-            case GRIEF -> lerp(2400, 12000, strength) * (.7f + .6f * attachment) * (1.3f - .6f * self) * (1 + .4f * worry) * (dependants ? .7f : 1);
+            case GRIEF -> lerp(2400, 12000, strength) * FaceGate.recovery(p.attachment(), p.selfControl(), unease) * (dependants ? .7f : 1);
             case TERROR -> lerp(600, 3600, strength) * (1.35f - .7f * bold) * (1.2f - .4f * self) * (1 + .4f * worry);
             case RAGE -> lerp(400, 2400, strength) * (1.4f - .8f * self) * (1.2f - .4f * friendly);
             case JOY -> lerp(400, 2400, strength) * (.7f + .6f * friendly) * (1 - .4f * worry);
@@ -474,12 +644,19 @@ public final class EmotionCourse {
                     kind.name().toLowerCase(Locale.ROOT), now.name().toLowerCase(Locale.ROOT), elapsed, length, comforted);
             lineClock.stageChanged();
             if (now == Stage.FADING) recallClock.schedule((length - elapsed) / 2);
+            // Left to itself the wail thins to side tears once the peak has passed: one rung, the same as a kindness would give.
+            if (disciplined() && now == Stage.EASING && rung == 0) {
+                GameplayLog.event(entity, "course", "face_step from={} to={} by=time held={} min=0 kind={}", CourseFaces.LADDER.get(0),
+                        CourseFaces.LADDER.get(1), entity.level().getGameTime() - rungSince, kind.name().toLowerCase(Locale.ROOT));
+                rung = 1;
+                rungSince = entity.level().getGameTime();
+            }
         }
         if (lineClock.due(kind, now)) {
             if (voice(now)) lineClock.scheduleNext(kind, now, interval(now));
             else lineClock.waitForCalm();
         }
-        if (now == Stage.FADING && kind == Kind.GRIEF && recallClock.due() && !recall()) recallClock.schedule(60);
+        if (now == Stage.FADING && kind == Kind.GRIEF && !disciplined() && recallClock.due() && !recall()) recallClock.schedule(60);
     }
 
     private int interval(Stage stage) {
@@ -497,6 +674,8 @@ public final class EmotionCourse {
 
     /** A stage's own line: sobs at the peak of grief, a sigh of missing later; the shaking, the huff and the glow likewise. */
     private boolean voice(Stage stage) {
+        // An aftermath of discipline has no lines yet (the wp-pet-lines-2 package writes them): its face and pose speak for it.
+        if (disciplined()) return true;
         if (stage != Stage.PEAK && (stage != Stage.EASING || kind == Kind.PARTING)) return true;
         if (kind == Kind.PARTING && !partedFromAbout(16)) return false;
         if (!calm()) return false;
@@ -559,7 +738,7 @@ public final class EmotionCourse {
         // "That little one will be fine" is said by a parent about its own child; a child or sibling parting stays quiet.
         boolean ownChild = kind == Kind.PARTING && about != null
                 && FamilyData.get((ServerLevel)entity.level()).children(entity.getUUID()).contains(about);
-        String closing = switch (kind) {
+        String closing = disciplined() ? null : switch (kind) {
             // The closing vow carries a lost one's share forward: only a confirmed death earns it.
             case GRIEF -> aboutDead() ? "mourn_over" : null;
             case TERROR -> about == null ? null : "shaken_over";
@@ -567,7 +746,7 @@ public final class EmotionCourse {
             default -> null;
         };
         String face = closing != null && kind == Kind.GRIEF ? "teary_smile" : CourseFaces.TAIL;
-        boolean tail = closing != null || CourseFaces.face(kind, Stage.FADING, 0) != null;
+        boolean tail = closing != null || disciplined() || CourseFaces.face(kind, Stage.FADING, 0) != null;
         GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={}", kind.name().toLowerCase(Locale.ROOT), length, about);
         clear();
         // A course whose last stage paints a face ends on one step (the closing vow's face, or a relieved breath) instead of snapping from it.
@@ -577,6 +756,7 @@ public final class EmotionCourse {
     private void clear() {
         kind = null; strength = 0; length = elapsed = 0; about = null; where = null; origin = null;
         griefFocus = null;
+        beat = rung = 0; rungSince = 0;
     }
 
     // ---- save --------------------------------------------------------------------------------------------------------------------
@@ -633,12 +813,14 @@ public final class EmotionCourse {
         if (about != null) tag.putUUID("About", about);
         if (where != null) tag.putLong("Where", where.asLong());
         if (origin != null) tag.putString("Origin", origin.name());
+        if (disciplined()) { tag.putInt("Beat", beat); tag.putInt("Rung", rung); tag.putLong("RungSince", rungSince); }
         mind.put("Feeling", tag);
     }
     void load(CompoundTag mind) {
         kind = null; strength = 0; length = elapsed = 0; about = null; where = null; origin = null; running = false;
         publishedStage = null; publishedActivity = null;
         griefFocus = null;
+        beat = rung = 0; rungSince = 0;
         if (!mind.contains("Feeling")) return;
         var tag = mind.getCompound("Feeling");
         try { kind = Kind.valueOf(tag.getString("Kind")); } catch (IllegalArgumentException ex) { return; }
@@ -648,6 +830,9 @@ public final class EmotionCourse {
         about = tag.hasUUID("About") ? tag.getUUID("About") : null;
         where = tag.contains("Where") ? BlockPos.of(tag.getLong("Where")) : null;
         origin = tag.contains("Origin") ? EmotionEvent.valueOf(tag.getString("Origin")) : null;
+        beat = tag.getInt("Beat");
+        rung = Math.clamp(tag.getInt("Rung"), 0, CourseFaces.LADDER.size() - 2);
+        rungSince = tag.getLong("RungSince");
         if (kind == Kind.GRIEF) griefFocus = new GriefFocus(tag.contains("ApproachConsidered")
                 ? tag.getBoolean("ApproachConsidered") : stage() != Stage.ONSET);
         lineClock.load(tag::getInt, tag.contains("LineClock"));

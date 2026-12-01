@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.social.Temperament;
@@ -39,6 +40,8 @@ public final class Penance {
     private static final int ACT_TICKS = 120, ARRIVAL_TICKS = 30;
     /** The parent was not the one struck: a fright of the owner, not the victim's twenty-five. */
     private static final int TORN_FEAR_SCOLD = 8, TORN_FEAR_BLOW = 12;
+    /** A punishment after a broken lie weighs this much more on its aftermath than one after a plain catch (.4 -> .55). */
+    private static final float LIE_WEIGHT = .15f;
     /** Farther than this from the owner the pet has lost its audience. */
     static final double AUDIENCE_SQ = 24 * 24;
     /** Eight seconds for the most defiant, fifteen for the most guilty; a broken lie waits three seconds longer. */
@@ -462,12 +465,17 @@ public final class Penance {
             declare("punished", scared ? YukkuriAction.THUNDER_COWER : YukkuriAction.DROOP,
                     scared ? "horrified" : blow ? "impact_teary" : "teary_frown",
                     blow && scared ? "hurt_plea" : "scolded");
+            // The punishment leaves its aftermath once the performance has shown it (a broken lie weighs heavier).
+            pet.mind().feeling().disciplined(owner, EmotionCourse.Discipline.PENANCE,
+                    EmotionCourse.Discipline.PENANCE.power + (entrance == Entrance.CAUGHT_LIE ? LIE_WEIGHT : 0));
         } else if (verdict == Verdict.FORGIVEN) {
             outcome = "forgiven";
             if (entrance == Entrance.BOAST) {
                 declare("forgiven", !pet.body().weak() ? YukkuriAction.JOY_JUMP : YukkuriAction.BOW, "happy", "sukkiri_boast_praised");
             } else {
                 declare("forgiven", fear < .5 && !pet.body().weak() ? YukkuriAction.JOY_JUMP : YukkuriAction.BOW, "teary_smile", "rule_thanks");
+                // Owning up and being forgiven leaves a cautious teary-smile tail, not a leap into joy.
+                pet.mind().feeling().forgiven(owner);
             }
             pet.pet().addStress(-6);
         } else {

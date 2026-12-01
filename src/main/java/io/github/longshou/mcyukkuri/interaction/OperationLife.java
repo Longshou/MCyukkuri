@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem.Tool;
 import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
@@ -66,6 +67,8 @@ public final class OperationLife {
     private static final int BOX_BEAT = 80, ROTOR_PLEA = 100;
     /** The one heavy blow (the old slap 1 and punch 2 merged); a flick is 0.5. */
     private static final float STRIKE_DAMAGE = 1.5f;
+    /** An own pet's gladness at a stroke: the strength of play (EmotionEvent.PLAYED .2), a little under praise (.25). */
+    private static final float RUB_JOY = .2f;
     /** Below this nutrition the gentle sling no longer soothes: it wants to come down (MindLife). */
     public static final float SLING_HUNGER = 20;
     /** Exposed shank beside the embedded tip, in blocks at adult render scale. */
@@ -279,8 +282,7 @@ public final class OperationLife {
                 if (entity.life().personality().praised(player.getUUID())) entity.mind().felt(EmotionEvent.PRAISED);
                 else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic pleased face.
-                if (!pet.conscience().judged(player, Penance.Verdict.FORGIVEN, false))
-                    entity.showReaction("happy", "caregiver", FaceTier.Tier.MEDIUM);
+                if (!pet.conscience().judged(player, Penance.Verdict.FORGIVEN, false)) kindness(player, EmotionCourse.Kindness.PRAISE, "caregiver");
                 // A parent paying penance to this owner reads the treatment of its child as the answer to its own confession.
                 pet.conscience().treatedBy(player, Penance.Verdict.FORGIVEN, false);
                 yield true;
@@ -291,6 +293,8 @@ public final class OperationLife {
                 // A pet paying penance answers with its own performance, not the generic startled face.
                 if (!entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false))
                     entity.showReaction("surprise", "afraid", FaceTier.Tier.MEDIUM);
+                // An own pet slighted by its owner: a beat of its aftermath (after the startle above it shrinks or braces).
+                entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.SLIGHT, EmotionCourse.Discipline.SLIGHT.power);
                 yield true;
             }
             case LIFT -> {
@@ -306,7 +310,7 @@ public final class OperationLife {
                 if(entity.life().personality().talk(player.getUUID(),true))entity.mind().felt(EmotionEvent.COMFORTED);
                 // A stroke on a pet that denied drops the matter; otherwise it answers a penance, or is the plain pleased face.
                 var conscience=entity.pet().conscience();
-                if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))entity.showReaction("happy","gentle",FaceTier.Tier.MEDIUM);
+                if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))kindness(player,EmotionCourse.Kindness.RUB,"gentle");
                 entity.pet().conscience().treatedBy(player,Penance.Verdict.FORGIVEN,false);
                 yield true;
             }
@@ -375,6 +379,17 @@ public final class OperationLife {
         if(done&&action==CareAction.RELEASE)message(player,"released");
         logResult(player,action,done);
         return done;
+    }
+    /**
+     * A stroke or praise that no penance took: during an aftermath it lifts the recovery ladder one rung (its own step face); otherwise it
+     * is the plain pleased face, and an own pet stroked is a little glad (a short joy, the happy moment a sudden scold breaks).
+     */
+    private void kindness(Player player,EmotionCourse.Kindness how,String line){
+        var feeling=entity.mind().feeling();
+        if(feeling.soothed(how)!=null)return;
+        if(how==EmotionCourse.Kindness.RUB&&entity.pet().ownedBy(player.getUUID()))
+            feeling.begin(EmotionCourse.Kind.JOY,RUB_JOY,player.getUUID(),entity.blockPosition());
+        entity.showReaction("happy",line,FaceTier.Tier.MEDIUM);
     }
     private void stroked(Player player){
         entity.life().personality().petted(player.getUUID());

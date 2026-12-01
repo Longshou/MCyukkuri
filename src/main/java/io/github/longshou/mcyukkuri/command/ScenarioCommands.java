@@ -823,6 +823,14 @@ public final class ScenarioCommands {
             if ((item.equals("grip") || item.equals("lift")) && ownerAt(c, 2) == 0) return 0;
             return InteractionDispatch.perform(owner, target, CareAction.valueOf(item.toUpperCase(java.util.Locale.ROOT))) ? 1 : 0;
         }
+        if (item.equals("fear_owner")) {
+            // A start state: a pet that has learned to dread its owner (its fear of the observer raised to 50, as after a few blows).
+            if (!target.pet().ownedBy(TOOL_OPERATOR)) return 0;
+            int current = target.life().personality().fear(TOOL_OPERATOR);
+            if (current < 50) target.life().personality().relationshipChanged(TOOL_OPERATOR, 0, 50 - current);
+            GameplayLog.event(target, "scenario", "action=fear_owner fear={} -> {}", current, target.life().personality().fear(TOOL_OPERATOR));
+            return 1;
+        }
         if (item.equals("decline_event")) {
             var player = c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR);
             return player instanceof FakePlayer && InteractionDispatch.perform(player, target, CareAction.DECLINE_EVENT) ? 1 : 0;

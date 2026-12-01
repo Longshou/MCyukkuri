@@ -2351,6 +2351,105 @@ add('pet_wake_scold', 'town', '大声训斥叫醒睡着的宠物', '大声训斥
                        r'interaction refused; player=\S+ action=cold reason=unheard'],
                forbid=[r'\[command\][^\n]*given kind=COME']))
 
+# ====================================================================================================== the aftermath of discipline
+# EmotionCourse.disciplined / soothed: scolds in a row deepen one course, kindness lifts its recovery ladder one rung at a time.
+_dc_t, _dc_b, _dc_c = (_uuid_text('discipline_course', n) for n in ('timid', 'bold', 'clingy'))
+_DC_NAMES = {'dc_timid': 0, 'dc_bold': 40, 'dc_clingy': 80}
+_DC_PRAISE = {'dc_timid': 0, 'dc_bold': 2, 'dc_clingy': 4}
+_dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy'),
+            (20, _owner_to(0, 9)),
+            # The timid one has learned to dread its owner (fear 50, as after a few blows).
+            (30, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
+            # Three scolds in a row at each pet, 5 s apart.
+            *((t + i, f'yukkuri scenario care_click {sel(n)} cold') for t in (60, 160, 260) for i, n in enumerate(_DC_NAMES)),
+            # The ladder: two strokes, then three praises (praise does not speed the clock the way a stroke's contact does).
+            *((t + off, f'yukkuri scenario care_click {sel(n)} rub') for t in (400, 530) for n, off in _DC_NAMES.items()),
+            *((t + off, f'yukkuri scenario care_click {sel(n)} praise') for t in (660, 790, 920) for n, off in _DC_PRAISE.items()),
+            # The timid one is scolded again and eats: plain grain with tears, then the fine grain lifts it a rung.
+            (1300, f'yukkuri scenario care_click {sel("dc_timid")} cold'),
+            (1340, f'yukkuri scenario care_click {sel("dc_timid")} budget_grain'),
+            (1520, f'yukkuri scenario care_click {sel("dc_timid")} premium_grain'),
+            # The bold one: a scold, then a flick on top of it (a wail, not a new fright), then sent to its nest.
+            (1320, f'yukkuri scenario owner_at {sel("dc_bold")} watch'),
+            (1330, f'yukkuri scenario care_click {sel("dc_bold")} cold'),
+            (1380, f'yukkuri scenario care_click {sel("dc_bold")} flick'),
+            (1440, f'yukkuri scenario care_click {sel("dc_bold")} cmd_nest'),
+            # The clingy one is stroked into a happy mood, then scolded out of it.
+            *((t, f'yukkuri scenario care_click {sel("dc_clingy")} rub') for t in (1600, 1680, 1760)),
+            (1800, f'yukkuri scenario care_click {sel("dc_clingy")} cold'),
+            (2650, 'yukkuri scenario tool_operator leave')]
+
+
+def _dc_rows(window, category, prefix):
+    """`[category]` lines whose message starts with `prefix`: (pet uuid, tick, the message from the prefix on)."""
+    return [(m[1], int(m[2]), m[3]) for m in re.finditer(r'\[' + category + r'\] [^\n]*?uuid=(\S+) t=(\d+) [^\n]*?(' + re.escape(prefix) + r'[^\n]*)', window)]
+
+
+def _discipline_check(window):
+    pets = {_dc_t: 'timid', _dc_b: 'bold', _dc_c: 'clingy'}
+    beats = {u: [] for u in pets}
+    for u, t, m in _dc_rows(window, 'course', 'disciplined beat='):
+        if u in beats:
+            beats[u].append((t, _field(m, 'beat'), _field(m, 'face'), int(_field(m, 'length'))))
+    first, lengths = {}, {}
+    for u, name in pets.items():
+        early = [b for b in beats[u] if b[0] < 400]
+        if [b[1] for b in early] != ['1', '2', '3']:
+            return f'The {name} pet must take three scolds in a row as beats 1, 2, 3 of one course (no replay of beat 1), got {early}'
+        first[name], lengths[name] = early[0][2], early[0][3]
+    if first != {'timid': 'teary_frown', 'bold': 'endure', 'clingy': 'endure'}:
+        return f'The first scold shrinks the timid, dreading pet and the others endure it, got {first}'
+    if max(lengths.values()) < 1.5 * min(lengths.values()) or lengths['clingy'] <= lengths['bold']:
+        return f'The aftermath lasts by character (clingy and impulsive longest, at least 1.5x the shortest), got {lengths}'
+    ladder = ['cry', 'side_teary', 'teary_smile', 'closed_smile', 'open_smile', 'happy']
+    for u, name in pets.items():
+        steps = [(t, _field(m, 'from'), _field(m, 'to'), _field(m, 'by'), int(_field(m, 'held')), int(_field(m, 'min')))
+                 for v, t, m in _dc_rows(window, 'course', 'face_step ') if v == u and 400 <= t < 1300]
+        walk = [steps[0][1]] + [s[2] for s in steps] if steps else []
+        if walk != ladder:
+            return f'Kindness must walk the {name} pet up the whole ladder one rung at a time, got {walk}'
+        late = [s for s in steps if s[3] != 'time' and s[4] < s[5]]
+        if late:
+            return f'A rung of the {name} pet was lifted before its minimum hold: {late}'
+    bold_late = [b for b in beats[_dc_b] if b[0] >= 1300]
+    if [b[1] for b in bold_late][:2] not in (['1', 'cry_out'], ['contrast', 'cry_out']):
+        return f'A flick after a scold must burst into the wail (beat=cry_out) on the same course, got {bold_late}'
+    nest = [m for u, _, m in _dc_rows(window, 'command', 'nest sulk lookback=') if u == _dc_b]
+    if not nest or int(_field(nest[0], 'lookback')) < 3 or _field(nest[0], 'facing') != 'wall':
+        return f'Sent to its nest after the scold, the bold pet looks back three times and then faces the wall, got {nest}'
+    meals = [(t, m) for u, t, m in _dc_rows(window, 'meal', 'eat tearful=') if u == _dc_t]
+    if [(_field(m, 'tearful'), _field(m, 'ceiling_raised')) for _, m in meals] != [('true', 'false'), ('false', 'true')]:
+        return f'While cowed the timid pet eats plain grain with tears, then the fine grain lifts it a rung, got {meals}'
+    contrast = [(t, m) for u, t, m in _dc_rows(window, 'course', 'contrast startle') if u == _dc_c and t >= 1800]
+    after = [b for b in beats[_dc_c] if b[0] >= 1800]
+    if not contrast or _field(contrast[0][1], 'face') != 'confused_small' or not after or after[0][1] != 'contrast':
+        return f'Scolded out of its happy mood the clingy pet first stares blankly, then the aftermath begins, got {contrast} / {after}'
+    if not re.search(rf'\[course\][^\n]*uuid={_dc_c} [^\n]*disciplined beat=contrast [^\n]*kind=(?:grief|terror)', window):
+        return 'The contrast must open a sorrow or fright aftermath'
+    return None
+
+
+add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝面壁与台阶回暖', '管教余波：连训、弹额头、回窝面壁与台阶回暖',
+    '三只自家宠物：胆小又怕你的、胆大的、黏人又没自制的。连骂三句：第一句胆小的缩身含泪、另两只压眉忍着，第二句捂脸大哭，第三句吓得压扁抽泣，不会从头再演一遍；'
+    '随后摸两下、夸三句，它们一级一级缓过来：痛哭 → 侧泪抽泣 → 含泪小微笑 → 闭眼笑 → 开心，黏人的那只缓得最慢。'
+    '之后再骂胆小的，喂普通粮它含泪慢嚼、吃完不笑，喂高级粮才露出一点小满足；骂胆大的后再弹额头，它直接哭嚎，叫它回窝它一步三回头、进窝后背对你面壁；'
+    '把黏人的摸开心了再突然训斥，它先愣住，再委屈落泪。',
+    '约 2 分钟', [
+        *_call_court, *shed(0, -6),
+        # They face south, the owner stands south of them and the nest is north: nobody is in the way of the walk.
+        yk('reimu', -6, 5, 'dc_timid', uuid=uid('discipline_course', 'timid'), lead=True, boldness=5, attachment=40, self_control=50,
+           intelligence=40, nutrition=45, picky=0, yaw=0, extra=_CALM),
+        yk('reimu', 0, 5, 'dc_bold', uuid=uid('discipline_course', 'bold'), boldness=95, attachment=20, self_control=70, yaw=0, extra=_CALM),
+        yk('reimu', 6, 5, 'dc_clingy', uuid=uid('discipline_course', 'clingy'), boldness=50, attachment=95, self_control=10, intelligence=30,
+           yaw=0, extra=_CALM),
+        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), home('dc_bold', 0, -6)], env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=2700, commands=_dc_cmds, verify=_discipline_check,
+               expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=cry_out ',
+                       r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
+                       r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
+                       r'\[course\][^\n]*contrast startle face=confused_small '],
+               forbid=[r'\[course\][^\n]*face_step from=cry to=(?!side_teary )', r'\[course\][^\n]*disciplined kept=']))
+
 _fol_steady, _fol_lured = (_uuid_text('pet_call_follow', n) for n in ('steady', 'lured'))
 _fol_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('fol_lured', 'fol_steady'),
              (20, _owner_to(0, 0)),

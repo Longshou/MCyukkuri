@@ -15,6 +15,8 @@ public enum EmotionEvent {
     KIN_DYING(0, 0, "kin_dying"),
     /** A treasure or keepsake taken from it; only an origin marker of {@link EmotionCourse#robbed}, resolved when the doll is back in its mouth. */
     TREASURE_STOLEN(0, 0, "treasure_stolen"),
+    /** Its owner's scold, slight, blow or punished penance; only an origin marker of {@link EmotionCourse#disciplined} (the aftermath and its recovery ladder). */
+    DISCIPLINED(0, 0, "disciplined"),
     SUBMITTED(8, 600, "settlement_submit"),
     WOUND_DISTRESS(4, 600, "wounded", new Course(Kind.TERROR, .3f)),
     FRIGHTENED(3, 600, "afraid", new Course(Kind.TERROR, .2f)),

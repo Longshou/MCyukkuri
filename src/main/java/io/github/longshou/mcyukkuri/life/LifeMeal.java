@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.pet.PetRequests;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Feedback;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.life.Taste.Verdict;
 import io.github.longshou.mcyukkuri.body.BodyEffects;
@@ -689,7 +690,19 @@ final class LifeMeal {
                 boolean defiant = ordinaryAdult && pleasant && feeder != null && !guarded
                         && SocialDisposition.insistence(o.personality(), esteem, wariness, bond) >= .52;
                 if (!unhappy) finishFace = guarded ? "teary" : defiant ? "smug" : null;
-                sated(nutritionBefore, pleasant, unhappy, guarded, defiant);
+                // Still cowed after its owner's discipline (F 6.1): plain food is eaten with tears and only a small sigh after, never the
+                // melt; a sweet or the fine grain lifts its recovery ladder one rung and shows that small contentment, still with its afterglow.
+                var feeling = eater.mind().feeling();
+                boolean chastened = feeling.chastened() && pleasant && !unhappy;
+                String chastenedFace = null;
+                if (chastened) {
+                    boolean fine = sweet || premium;
+                    chastenedFace = fine ? feeling.soothed(EmotionCourse.Kindness.TREAT) : "side_teary";
+                    finishFace = fine ? chastenedFace : "pursed";
+                    GameplayLog.event(eater, "meal", "eat tearful={} ceiling_raised={} face={} item={} course={}", !fine, fine, chastenedFace,
+                            swallowed.getItem(), feeling.describe());
+                }
+                sated(nutritionBefore, pleasant, unhappy || chastened, guarded, defiant);
                 if(spicy)o.entity().body().poisoned(Toxins.SPICY_DOSE);
                 else if(toxic>0)o.entity().body().poisoned(toxic);
                 if(waste)o.changeHygiene(-PIT_MEAL_DIRT);
@@ -720,9 +733,11 @@ final class LifeMeal {
                 // Caught breaking the eating rule with this very bite: no relish, no thanks, no hearts over the swallow.
                 boolean guilty = !harmful && eater.pet().conscience().catchPending();
                 String face = guilty ? "ashamed" : harmful ? "surprise" : waste ? "teary" : reluctant ? "squeezed_cry_tears" : grudging ? "pursed"
+                        : chastenedFace != null ? chastenedFace
                         : guarded ? "teary" : grass && !liked ? "teary"
                         : defiant ? "smug" : grateful ? "closed_smile" : liked ? "sparkle" : "happy";
-                String line = guilty ? "" : harmful ? "hurt" : waste ? "bitter" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
+                // A tearful swallow says nothing yet (its quiet sigh is a line still to be written); a treat keeps its line.
+                String line = guilty || chastened && finishFace.equals("pursed") ? "" : harmful ? "hurt" : waste ? "bitter" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
                         : guarded || defiant ? "" : grass && !liked ? "bitter" : treat != null ? treat
                         : liked && fedLine.equals("fed") ? "food_delight" : fedLine;
                 if (!coughing() && (!eater.body().sick() || !harmful)
@@ -731,7 +746,7 @@ final class LifeMeal {
                         && !harmful && !line.isEmpty()) {
                     eater.speakCue(line, line.equals("fed") ? "plain" : null);
                 }
-                if (!harmful && !grass && !waste && !unhappy && !guilty)
+                if (!harmful && !grass && !waste && !unhappy && !guilty && !chastened)
                     o.level().sendParticles(ParticleTypes.HEART, eater.getX(), eater.getY()+eater.getBbHeight(), eater.getZ(), 3, .1, .05, .1, 0);
                 if (bowlMeal) { bowlMeal = false; eater.pet().routineCompleted(Ability.FOOD_GUARD); }
                 }

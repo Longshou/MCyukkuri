@@ -12,7 +12,8 @@ import java.util.HashSet;
 import org.junit.jupiter.api.Test;
 
 class FaceGateTest {
-    private static final Temper TYPICAL = new Temper(50, 50, 0), ATTACHED = new Temper(90, 90, 0), CAREFREE = new Temper(5, 5, 0);
+    /** The usual temper; a clinging, impulsive one (slowest to recover); a detached, composed one (fastest), per the F 6.1 ruling. */
+    private static final Temper TYPICAL = new Temper(50, 50, 0), ATTACHED = new Temper(90, 10, 0), CAREFREE = new Temper(5, 95, 0);
 
     private static String show(FaceGate gate, String want, long now, Temper t) { return gate.limit(want, true, false, now, t); }
 
@@ -53,10 +54,31 @@ class FaceGateTest {
         assertTrue(happy < 6000, "it recovers");
     }
 
-    @Test void theAttachedAndComposedRecoverSlowerThanTheCarefree() {
+    @Test void theAttachedAndImpulsiveRecoverSlowerThanTheCarefree() {
         assertTrue(passes(ATTACHED, "closed_smile") > passes(TYPICAL, "closed_smile"));
         assertTrue(passes(TYPICAL, "closed_smile") > passes(CAREFREE, "closed_smile"));
         assertTrue(passes(CAREFREE, "happy") < passes(ATTACHED, "happy"), "the carefree beam sooner than the attached");
+    }
+
+    @Test void selfControlShortensTheRecoveryAndAttachmentAndUneaseLengthenIt() {
+        assertTrue(passes(new Temper(50, 90, 0), "closed_smile") < passes(new Temper(50, 10, 0), "closed_smile"), "self-control shortens");
+        assertTrue(passes(new Temper(90, 50, 0), "closed_smile") > passes(new Temper(10, 50, 0), "closed_smile"), "attachment lengthens");
+        assertTrue(Math.abs(FaceGate.recovery(50, 50, 0) - 1) < 1e-6, "the usual temper recovers in the usual time");
+        assertTrue(Math.abs(FaceGate.recovery(0, 100, 0) - FaceGate.FASTEST) < 1e-6 && Math.abs(FaceGate.recovery(100, 0, 100) - FaceGate.SLOWEST) < 1e-6);
+    }
+
+    @Test void aLadderStepLiftsTheLowSoTheNextRungShowsAtOnce() {
+        var gate = new FaceGate();
+        show(gate, "cry", 0, ATTACHED);
+        assertNotEquals("closed_smile", show(gate, "closed_smile", 1, ATTACHED));
+        gate.lift("teary_smile", 2, ATTACHED);
+        assertEquals("closed_smile", show(gate, "closed_smile", 3, ATTACHED));
+        gate.lift("closed_smile", 4, ATTACHED);
+        assertEquals("open_smile", show(gate, "open_smile", 5, ATTACHED));
+        gate.lift("open_smile", 6, ATTACHED);
+        assertEquals("happy", show(gate, "happy", 7, ATTACHED));
+        gate.lift("cry", 8, ATTACHED);
+        assertEquals("happy", show(gate, "happy", 9, ATTACHED), "a lift never lowers the memory");
     }
 
     @Test void anUneasyBodyIsSlowerThanACalmOne() {

@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationGoals.Actions;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
+import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
@@ -50,6 +51,13 @@ public final class PresentationArbiter {
         var e = state.owner();
         var p = e.life().personality();
         gate.boost(cause, e.level().getGameTime(), new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease()));
+    }
+
+    /** A step of the recovery ladder (mind/EmotionCourse): the low the gate remembers rises to the rung the body has just left. */
+    public void settled(String face) {
+        var e = state.owner();
+        var p = e.life().personality();
+        gate.lift(face, e.level().getGameTime(), new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease()));
     }
 
     /** Records one beat of a performance (declared face and line event); the next published frame logs it with the face actually shown. */
@@ -186,6 +194,8 @@ public final class PresentationArbiter {
         exempt=false;feeds=true;
         // A stiff body keeps its frost-rimmed closed eyes whatever else paints a face.
         if(e.coldStiff())return physical(STIFF_FACE);
+        // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
+        if(e.operations().active()&&e.operations().pose()==OperationLife.Pose.RUB&&!state.reactionFace().isEmpty())return state.reactionFace();
         if(e.operations().active())return physical(switch(e.operations().pose()){
             case HAT_REMOVE->"teary";
             case HAT_RETURN,RUB->"closed_smile";

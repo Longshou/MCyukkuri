@@ -1136,6 +1136,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void beatLast(String name, String line) { presentation.noteLast(name, line); }
     /** A very good meal lifts the face the body may show for a while (see PresentationArbiter#relish). */
     public void relish(float cause) { presentation.relish(cause); }
+    /** A step of the recovery ladder: the face gate's remembered low rises to the rung it leaves. */
+    public void faceSettled(String face) { presentation.settled(face); }
     private YukkuriAction reactionAction, reactionAfter;
     private long reactionStartedAt = -1;
     public YukkuriAction reactionAction() { return reactionTicks > 0 ? reactionAction : null; }

@@ -416,6 +416,7 @@
     "factory_line": "FA-10",
     "factory_back_half": "FA-11",
     "factory_cull": "FA-12",
-    "factory_exits": "FA-13"
+    "factory_exits": "FA-13",
+    "discipline_course": "MD-31"
   }
 }
