@@ -34,14 +34,22 @@ public final class CareWheel {
     /** The wheel entry that swaps a situation wheel (penance, denial) for the full own-pet wheel; a navigation key like the profile, never a care action. */
     public static final String FULL_WHEEL = "full_wheel";
 
-    /**
-     * The entry label that marks a toggle's second state: 跟着我 and 待在原地 are their own undoing while the pet is under that command (the
-     * click lets it go, the wire action is {@code cmd_free}). The key and its icon stay the same; only the label reads 可以动了.
-     */
-    public static final String LETS_GO = "free";
-
     /** Whether this key is a toggle (the command it gives is also the one it lifts). */
     public static boolean toggles(String key) { return key.equals("cmd_follow") || key.equals("cmd_stay"); }
+
+    /**
+     * The action a click on this wheel key runs now, for the items whose action follows the pet's state: 跟着我 / 待在原地 on a pet under that
+     * very command lift it ({@code cmd_free}, 可以动了); the design's one 滚动·放倒 item lays a standing pet down and rolls one this player
+     * already holds on its back. Every other key runs its own action. The key and its icon stay; the label names what the click does.
+     *
+     * @param command   the command key the pet is under ({@code cmd_follow}, ...), null when none
+     * @param onItsBack the pet lies on its back in this player's hold (laid down, or lying on command)
+     */
+    public static String actsAs(String key, String command, boolean onItsBack) {
+        if (toggles(key) && key.equals(command)) return "cmd_free";
+        if (key.equals("lay_down") && onItsBack) return "roll";
+        return key;
+    }
 
     public record Group(String key, List<String> actions) {}
 
@@ -51,13 +59,13 @@ public final class CareWheel {
     private static final List<Group> PET = List.of(
             new Group("warm", List.of("rub", "praise", "lift")),
             new Group("talk", List.of("ask", "ask_good", "question", "decline_event")),
-            new Group("discipline", List.of("cold", "flick", "strike", "dislike", "grip", "roll", "lay_down")),
+            new Group("discipline", List.of("cold", "flick", "strike", "dislike", "grip", "lay_down")),
             new Group("command", List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest")),
             new Group("play", List.of("sing", "exercise", "lie_command", "show_rump")),
             new Group("care", List.of("remove_badge", "take_accessory", "unwrap", "release", "abandon")));
     private static final List<Group> FREE = List.of(
             new Group("gentle", List.of("rub", "lift", "sing")),
-            new Group("rough", List.of("cold", "decline_event", "flick", "strike", "grip", "roll", "lay_down")),
+            new Group("rough", List.of("cold", "decline_event", "flick", "strike", "grip", "lay_down")),
             new Group("adopt", List.of("adopt")),
             new Group("ornament", List.of("take_accessory", "remove_badge", "release")));
     private static final List<Group> OTHER = List.of(new Group("contact", List.of("rub", "release")));

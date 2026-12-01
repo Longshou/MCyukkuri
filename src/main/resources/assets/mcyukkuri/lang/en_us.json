@@ -680,7 +680,7 @@
   "operation.mcyukkuri.roll": "Roll",
   "operation.mcyukkuri.help.roll": "Roll. Requires close range; active operations may be released.",
   "operation.mcyukkuri.lay_down": "Lay down",
-  "operation.mcyukkuri.help.lay_down": "Lay down. Requires close range; active operations may be released.",
+  "operation.mcyukkuri.help.lay_down": "Lay it on its back for a moment; while it lies there this item becomes Roll.",
   "operation.mcyukkuri.pin": "Pin",
   "operation.mcyukkuri.help.pin": "Right-click the pinned yukkuri with both hands empty to pull the pin out.",
   "operation.mcyukkuri.pierce": "Pierce",

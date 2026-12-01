@@ -312,7 +312,9 @@ public final class InteractionDispatch {
             reason = contactRefusal(target);
             if (reason != null) return reason;
         }
-        reason=action.shears()?(operation.toolReady(false)?null:"busy"):held?operation.heldRefusal():operation.startRefusal();
+        // A roll takes over this player's own supine hold (OperationLife.laidOutBy) after the same contact pause, instead of waiting for it to end.
+        boolean handover=action==CareAction.ROLL&&operation.laidOutBy(player);
+        reason=action.shears()?(operation.toolReady(false)?null:"busy"):held||handover?operation.heldRefusal():operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
         if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP||action==CareAction.PRAISE||action.command()){
@@ -335,7 +337,8 @@ public final class InteractionDispatch {
             // A pet at its secret act is never too busy to be caught: the scold or the question is the catch.
             case COLD -> target.social().busyForTalk(sleeper)&&!target.pet().conscience().secretActBy(player)?OCCUPIED:null;
             case PRAISE -> target.social().busyForTalk()&&!target.pet().care().habitWindow()?OCCUPIED:null;
-            case ROLL, LAY_DOWN -> target.onGround()&&operation.hasRoom()?null:"space";
+            // A body held on its back where it was laid (the roll's handover) is pinned to that ground spot, not free-standing on it.
+            case ROLL, LAY_DOWN -> (target.onGround()||handover)&&operation.hasRoom()?null:"space";
             case SHOW_RUMP, LIE_COMMAND -> !personality.knowsWait()||personality.trust(player.getUUID())<BondLevels.TRUST_FAMILIAR?"command"
                     : target.isPanicking()?"fear":!operation.hasRoom()&&action==CareAction.LIE_COMMAND?"space":null;
             case TAKE_ACCESSORY -> life.hasAccessory() || target.headwear().reassembling() || life.custody().junk() != null ? null : "accessory";

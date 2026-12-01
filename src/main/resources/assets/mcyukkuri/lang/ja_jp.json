@@ -867,7 +867,7 @@
   "operation.mcyukkuri.roll": "転がす",
   "operation.mcyukkuri.help.roll": "地面に沿って転がします。硬い地面では摩擦で傷つくことがあり、柔らかい敷物では軽減されます。",
   "operation.mcyukkuri.lay_down": "横にする",
-  "operation.mcyukkuri.help.lay_down": "体を横にし、少しの間その姿勢を保たせます。",
+  "operation.mcyukkuri.help.lay_down": "体を横にし、少しの間その姿勢を保たせます。仰向けの間はこの項目が「転がす」になります。",
   "operation.mcyukkuri.pin": "ピンで固定する",
   "operation.mcyukkuri.help.pin": "両手を空けて固定中のゆっくりを右クリックすると、ピンを抜けます。",
   "operation.mcyukkuri.pierce": "錐で刺す",

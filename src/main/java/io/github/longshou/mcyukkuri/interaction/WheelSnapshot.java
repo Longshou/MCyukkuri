@@ -10,7 +10,7 @@ import java.util.function.Predicate;
  * reason it is greyed (empty when it can be clicked). Actions that do not apply are not in it. Pure data.
  */
 public record WheelSnapshot(CareWheel.Mode mode, List<Entry> entries) {
-    /** An empty reason means clickable; {@code label} is the server's own text for a roll-call sector (a bearing mark) or {@link CareWheel#LETS_GO} on a toggle, empty for every other entry. */
+    /** An empty reason means clickable; {@code label} is the server's own text for a roll-call sector (a bearing mark) or, on an item whose action follows the pet's state, the action key a click runs now ({@link CareWheel#actsAs}), empty for every other entry. */
     public record Entry(String key, String reason, String label) {
         public Entry(String key, String reason) { this(key, reason, ""); }
         public boolean enabled() { return reason.isEmpty(); }
@@ -27,7 +27,7 @@ public record WheelSnapshot(CareWheel.Mode mode, List<Entry> entries) {
         return build(mode, applies, refusal, key -> "");
     }
 
-    /** @param variant the entry's label text when its click means something else now ({@link CareWheel#LETS_GO}), empty otherwise */
+    /** @param variant the action key a click on the entry runs now when it is not the entry's own ({@link CareWheel#actsAs}), empty otherwise */
     public static WheelSnapshot build(CareWheel.Mode mode, Predicate<String> applies, Function<String, String> refusal, Function<String, String> variant) {
         var entries = new ArrayList<Entry>();
         for (var group : CareWheel.groups(mode)) {

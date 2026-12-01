@@ -169,6 +169,6 @@ final class CareWheelTest {
         var discipline = snapshot.views().stream().filter(view -> view.key().equals("discipline")).findFirst().orElseThrow();
         var strike = discipline.entries().stream().filter(entry -> entry.key().equals("strike")).findFirst().orElseThrow();
         assertEquals("reach", strike.reason());
-        assertEquals(7, discipline.entries().size());
+        assertEquals(6, discipline.entries().size());
     }
 }

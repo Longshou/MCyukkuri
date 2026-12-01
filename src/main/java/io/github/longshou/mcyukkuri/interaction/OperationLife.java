@@ -103,6 +103,8 @@ public final class OperationLife {
     public boolean controlling(){return table!=null||pose!=Pose.NONE&&pose!=Pose.SLIDE;}
     public Pose pose(){return table!=null?Pose.FIXED:pose;}
     public boolean pinned(){return pose==Pose.PIN;}
+    /** On its back in this player's hold (laid down, or lying on its command): the one hold a roll may take over (the wheel's 滚动·放倒 item). */
+    public boolean laidOutBy(Player player){return pose==Pose.SUPINE&&table==null&&player.getUUID().equals(operator);}
     public boolean pinsWound(UUID wound){return pinned()&&wound.equals(attachedWound);}
     public boolean releasePinForTreatment(){return !pinned()||end("wound_closed");}
     public UUID operator(){return operator!=null?operator:tableOperator;}
@@ -329,7 +331,11 @@ public final class OperationLife {
                 if(entity.isAlive()&&action==CareAction.FLICK)entity.showReaction("flick_dull","",FaceTier.Tier.SHORT);
                 yield true;
             }
-            case ROLL -> begin(player,Pose.ROLL,50,null);
+            case ROLL -> {
+                // A pet already laid out on its back by this player is rolled from there: the hold hands over to the roll.
+                if(laidOutBy(player))end("rolled");
+                yield begin(player,Pose.ROLL,50,null);
+            }
             case LAY_DOWN -> begin(player,Pose.SUPINE,60,null);
             case LIE_COMMAND -> begin(player,Pose.SUPINE,80,null);
             case SHOW_RUMP -> showRump(player);
@@ -532,7 +538,8 @@ public final class OperationLife {
             }
         }
         if(pose==Pose.RUB){
-            if(actor.distanceToSqr(entity)>2.25||entity.life().hasUrgentNeed()||entity.isPanicking()){end();return;}
+            // The stroke holds within the same hand reach it started at (the operator check above), like every other hand action.
+            if(entity.life().hasUrgentNeed()||entity.isPanicking()){end();return;}
             if(elapsed==30)stroked((Player)actor);
         }
         if(pose==Pose.WRAPPED||pose==Pose.HOOK){

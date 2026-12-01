@@ -108,15 +108,14 @@ public final class WheelService {
         return Arrays.stream(CareAction.values()).filter(value -> value.key().equals(key)).findFirst().orElse(null);
     }
 
-    /** Whether a click on this key lifts the command the pet is under instead of giving it again (跟着我 on a follower, 待在原地 on a stayer). */
-    private static boolean letsGo(YukkuriEntity target, String key) {
+    /** The action key a click on this wheel key runs now ({@link CareWheel#actsAs}): the toggles lift a standing command, 放倒 rolls a pet already on its back. */
+    private static String actsAs(Player player, YukkuriEntity target, String key) {
         var current = target.pet().care().commands().current();
-        return current != null && CareWheel.toggles(key) && key.equals("cmd_" + current.name().toLowerCase(Locale.ROOT));
+        return CareWheel.actsAs(key, current == null ? null : "cmd_" + current.name().toLowerCase(Locale.ROOT), target.operations().laidOutBy(player));
     }
 
-    /** What a click on this key does now: the toggles fold the old separate release into the two commands. */
-    private static CareAction effective(YukkuriEntity target, String key) {
-        return letsGo(target, key) ? CareAction.CMD_FREE : action(key);
+    private static CareAction effective(Player player, YukkuriEntity target, String key) {
+        return action(actsAs(player, target, key));
     }
 
     /** The individual this request names, if the player can still reach it; a live one out of reach says why. */
@@ -146,13 +145,16 @@ public final class WheelService {
     /** What the server offers this player at this individual now (the same snapshot the client is sent). */
     static WheelSnapshot snapshot(Player player, YukkuriEntity target) {
         return WheelSnapshot.build(mode(player, target), key -> applies(player, target, key), key -> refusal(player, target, key),
-                key -> letsGo(target, key) ? CareWheel.LETS_GO : "");
+                key -> {
+                    String now = actsAs(player, target, key);
+                    return now.equals(key) ? "" : now;
+                });
     }
 
     private static String refusal(Player player, YukkuriEntity target, String key) {
         if (key.equals(PROFILE)) return profileRefusal(player, target);
         if (key.equals(CareWheel.FULL_WHEEL)) return null;
-        return InteractionDispatch.refusal(player, target, effective(target, key));
+        return InteractionDispatch.refusal(player, target, effective(player, target, key));
     }
 
     /** The player chose the full wheel in a penance or denial wheel; false when the situation is already over. */
@@ -189,10 +191,11 @@ public final class WheelService {
     public static void describe(ServerPlayer player, YukkuriEntity target, boolean full) {
         if (full) chooseFull(player, target);
         var snapshot = snapshot(player, target);
-        GameplayLog.event(target, "interaction", "wheel_open pet={} mode={} shown={} enabled={} lets_go={}", target.getId(), snapshot.mode(),
+        GameplayLog.event(target, "interaction", "wheel_open pet={} mode={} shown={} enabled={} acts_as={}", target.getId(), snapshot.mode(),
                 String.join(",", snapshot.entries().stream().map(WheelSnapshot.Entry::key).toList()),
                 String.join(",", snapshot.entries().stream().filter(WheelSnapshot.Entry::enabled).map(WheelSnapshot.Entry::key).toList()),
-                String.join(",", snapshot.entries().stream().filter(entry -> entry.label().equals(CareWheel.LETS_GO)).map(WheelSnapshot.Entry::key).toList()));
+                String.join(",", snapshot.entries().stream().filter(entry -> !entry.label().isEmpty())
+                        .map(entry -> entry.key() + ">" + entry.label()).toList()));
     }
 
     /** The player chose an entry of the wheel (an action key, {@link #PROFILE}, or a yard navigation key). */
@@ -212,7 +215,7 @@ public final class WheelService {
             else GameplayLog.limited(target, "interaction", "wheel:" + key, 20, "wheel click rejected; player={} key={}", player.getUUID(), key);
             return;
         }
-        var action = effective(target, key);
+        var action = effective(player, target, key);
         if (action == null || !applies(player, target, key)) {
             GameplayLog.limited(target, "interaction", "wheel:" + key, 20, "wheel click rejected; player={} key={}", player.getUUID(), key);
             return;

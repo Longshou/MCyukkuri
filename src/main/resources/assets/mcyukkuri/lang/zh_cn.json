@@ -680,7 +680,7 @@
   "operation.mcyukkuri.roll": "滚动",
   "operation.mcyukkuri.help.roll": "沿地面滚动；硬地摩擦可造成伤害，软垫减免。",
   "operation.mcyukkuri.lay_down": "放倒",
-  "operation.mcyukkuri.help.lay_down": "将身体放倒，短暂维持姿态。",
+  "operation.mcyukkuri.help.lay_down": "将身体放倒，短暂维持姿态；它仰面躺着时这一项变成「滚动」。",
   "operation.mcyukkuri.pin": "大头针固定",
   "operation.mcyukkuri.help.pin": "双手空着右键被固定的油库里即可拔针。",
   "operation.mcyukkuri.pierce": "锥刺",

@@ -2502,7 +2502,7 @@ add('pet_call_follow', 'town', '无绳跟随：被苹果勾走，喊一声回来
     smoke=dict(ticks=1060, commands=_fol_cmds, verify=_follow_check,
                expect=[r'\[command\][^\n]*follow distracted', r'\[command\][^\n]*follow snapped_back by=recall',
                        r'\[command\][^\n]*ended kind=FOLLOW reason=lost_owner', r'\[command\][^\n]*ended kind=FOLLOW reason=released',
-                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*lets_go=cmd_follow'],
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*acts_as=[^ \n]*\bcmd_follow>cmd_free'],
                forbid=[r'\[command\][^\n]*ended kind=FOLLOW reason=(?:danger|need|unanswered|asleep|busy)']))
 
 _stay_fidget, _stay_steady = (_uuid_text('pet_call_stay', n) for n in ('fidget', 'steady'))
@@ -2542,7 +2542,7 @@ add('pet_call_stay', 'town', '待在原地：坐不住的先溜号', '待在原�
         *own('stay_fidget'), *own('stay_steady')], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=2560, commands=_stay_cmds, verify=_stay_check,
                expect=[r'\[command\][^\n]*stay held', r'\[command\][^\n]*ended kind=STAY reason=deadline', r'\[command\][^\n]*ended kind=STAY reason=released',
-                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*lets_go=cmd_stay'],
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*acts_as=[^ \n]*\bcmd_stay>cmd_free'],
                forbid=[r'\[command\][^\n]*ended kind=STAY reason=(?:danger|need|unanswered|asleep|busy|lost_owner)']))
 
 _nest_scold, _nest_plain = (_uuid_text('pet_call_nest', n) for n in ('scold', 'plain'))
@@ -2601,23 +2601,34 @@ _gripped_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scena
                  (106, f'yukkuri scenario care_click {_wheel_pet} take_accessory'),
                  (110, f'yukkuri scenario wheel_open {_wheel_pet}'),
                  (116, f'yukkuri scenario care_click {_wheel_pet} release'),
-                 (160, 'yukkuri scenario tool_operator leave')]
+                 # the design's one 滚动·放倒 item: on the standing pet it lays it down; past the contact pause, on the pet on its back, it rolls it
+                 (138, f'yukkuri scenario owner_at {_wheel_pet} watch'),
+                 (140, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (142, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
+                 (166, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (168, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
+                 (240, 'yukkuri scenario tool_operator leave')]
 add('wheel_gripped', 'town', '轮盘：用力抓着时的抓握盘', '轮盘：用力抓着时的抓握盘',
     '互动轮盘选「用力抓」把灵梦抓在手里：轮盘变成四个大扇区的抓握盘，正上方是「松手放下」，另有「训斥」「弹额头」「取下饰物」。依次点后三项：它一直被你抓着、没有掉下来，'
-    '饰物被取走后「取下饰物」就不再出现；最后点「松手放下」才放它回地面。',
-    '约 10 秒', [
+    '饰物被取走后「取下饰物」就不再出现；最后点「松手放下」才放它回地面。随后在「管教与惩罚」里点「放倒」把它仰面放倒，趁它还躺着再开轮盘，同一项变成「滚动」，点它就把仰躺的它沿地面滚出去。',
+    '约 15 秒', [
         *_call_court,
         yk('reimu', 0, 3, 'wheel_pet', lead=True, boldness=60, attachment=60, extra=_CALM),
         *own('wheel_pet')], env=DAY, vantage=(0, 12, 180, 20),
-    smoke=dict(ticks=200, commands=_gripped_cmds,
+    smoke=dict(ticks=280, commands=_gripped_cmds,
                expect=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET ', r'operation started; actor=\S+ pose=GRIP ',
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=GRIPPED shown=release,cold,flick,take_accessory enabled=',
                        r'care result; actor=\S+ action=COLD success=true [^\n]*pose=GRIP',
                        r'care result; actor=\S+ action=FLICK success=true [^\n]*pose=GRIP',
                        r'care result; actor=\S+ action=TAKE_ACCESSORY success=true [^\n]*pose=GRIP',
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=GRIPPED shown=release,cold,flick enabled=',
-                       r'care result; actor=\S+ action=RELEASE success=true', r'operation ended; actor=\S+ pose=GRIP [^\n]*reason=released'],
-               forbid=[_HELD_ENDS % 'GRIP']))
+                       r'care result; actor=\S+ action=RELEASE success=true', r'operation ended; actor=\S+ pose=GRIP [^\n]*reason=released',
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET shown=[^ \n]*\blay_down\b', r'operation started; actor=\S+ pose=SUPINE ',
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET [^\n]*acts_as=[^ \n]*\blay_down>roll\b',
+                       r'operation ended; actor=\S+ pose=SUPINE [^\n]*reason=rolled', r'operation started; actor=\S+ pose=ROLL ',
+                       r'care result; actor=\S+ action=ROLL success=true'],
+               forbid=[_HELD_ENDS % 'GRIP', r'\[interaction\][^\n]*wheel_open [^\n]*shown=[^ \n]*\broll\b',
+                       r'interaction refused; player=\S+ action=(?:roll|lay_down) ']))
 
 _carried_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
                  (10, f'yukkuri scenario owner_at {_wheel_pet} watch'),

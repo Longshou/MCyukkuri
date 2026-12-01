@@ -46,7 +46,7 @@ final class CareWheelHud {
     private static final int WAIT_TICKS = 40;
     /** A follow-up wheel (opened with the key up) waits this long for the key to be pressed and released again. */
     private static final int LATCH_TICKS = 200;
-    private static final Set<String> DANGER = Set.of("discipline", "rough", "cold", "flick", "strike", "dislike", "grip", "roll", "lay_down");
+    private static final Set<String> DANGER = Set.of("discipline", "rough", "cold", "flick", "strike", "dislike", "grip", "lay_down");
 
     /** One action as drawn: the key sent on release, its refusal reason (empty when it can be done) and what the player reads. */
     private record Slot(String key, String reason, Component label, ItemStack icon, Component tip) {
@@ -63,7 +63,7 @@ final class CareWheelHud {
             Map.entry("decline_event", new ItemStack(Items.BARRIER)), Map.entry("cold", new ItemStack(Items.GOAT_HORN)),
             Map.entry("flick", new ItemStack(Items.SNOWBALL)), Map.entry("strike", new ItemStack(Items.STICK)),
             Map.entry("dislike", new ItemStack(Items.COBWEB)), Map.entry("grip", new ItemStack(Items.STRING)),
-            Map.entry("roll", new ItemStack(Items.SLIME_BALL)), Map.entry("lay_down", new ItemStack(Items.HAY_BLOCK)),
+            Map.entry("lay_down", new ItemStack(Items.HAY_BLOCK)),
             Map.entry("sing", new ItemStack(Items.NOTE_BLOCK)), Map.entry("exercise", new ItemStack(Items.LEATHER_BOOTS)),
             Map.entry("lie_command", new ItemStack(Items.WHITE_CARPET)), Map.entry("show_rump", new ItemStack(Items.MELON_SLICE)),
             Map.entry("remove_badge", new ItemStack(Items.NAME_TAG)), Map.entry("take_accessory", new ItemStack(Items.SHEARS)),
@@ -161,14 +161,14 @@ final class CareWheelHud {
             var label = Component.literal(entry.label() + " ").append(pet == null ? Component.literal("?") : pet.getDisplayName());
             return new Slot(entry.key(), "", label, new ItemStack(Items.NAME_TAG), Component.translatable("wheel.mcyukkuri.hint.rollcall"));
         }
-        // A toggle's second state reads as its own action (可以动了) on the same key and icon; any label that reads differently from the action's own
-        // name (the contextual ones the design names) says in its tip which action it is.
-        boolean letsGo = entry.label().equals(CareWheel.LETS_GO);
-        String labelKey = letsGo ? "cmd_free" : CareWheel.labelKey(mode, entry.key());
-        var help = Component.translatable("operation.mcyukkuri.help." + (letsGo ? "cmd_free" : entry.key()));
+        // An item whose action follows the pet's state (CareWheel.actsAs: 可以动了 on a toggle, 滚动 on a pet already laid out) reads as the action
+        // the click runs now, on the same key and icon; a contextual label the design names (原谅它（摸摸）...) says in its tip which action it is.
+        String acts = entry.label();
+        String labelKey = acts.isEmpty() ? CareWheel.labelKey(mode, entry.key()) : acts;
+        var help = Component.translatable("operation.mcyukkuri.help." + (acts.isEmpty() ? entry.key() : acts));
         Component tip = !entry.enabled()
                 ? Component.translatable("wheel.mcyukkuri.greyed", Component.translatable("operation.mcyukkuri.refuse." + entry.reason()))
-                : labelKey.equals(entry.key()) ? help
+                : !acts.isEmpty() || labelKey.equals(entry.key()) ? help
                 : Component.translatable("wheel.mcyukkuri.tip.base", Component.translatable("wheel.mcyukkuri.label." + entry.key()), help);
         return new Slot(entry.key(), entry.reason(), Component.translatable("wheel.mcyukkuri.label." + labelKey), icon(entry.key()), tip);
     }
