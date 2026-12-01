@@ -63,7 +63,7 @@
     "standards\\yukkuri-library\\runtime\\viewer.html": "38a52c60766699fb08d18b2a35644d0d62ecef9a7f77e6ba109643e69ea25b9e",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\recipe.json": "32e2d58b061ca9cd869997ed3130e80c5f9643f9f18745bb9d75cec3e48bfc12",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\author.py": "6fb96a84fd34fd751f5828e2f56c3fe7eae233c2955cd6157b7c125ebabffa2c",
-    "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "a6f6a0bb1f1884030dfd4c90e4593a2e97fe296331e1a719e48955af9910f45f",
+    "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "fe55a824d1beaa6fe258e69c8785221373c6b442fb48521dd64d85ca33e03ba0",
     "standards\\yukkuri-library\\character_appearance.py": "cbfe72ad91393b0d439a424c5c479686b19809ee437b4174c222bc14b86fdc1d",
     "standards\\yukkuri-library\\characters\\alice.json": "2e981fbb5f31ef86af2955f463cb064818657267084e39f6b38b89c705ea6ef0",
     "standards\\yukkuri-library\\body-standard\\features\\alice-hakkei\\sync_inputs.py": "92a9ce6db143591fe0b75d440e337d66d57ed8abe8939c63ad400386210ae08b",
@@ -77,11 +77,11 @@
       "source_model_sha256": "dbe3268523e4466714f3b7befd1e1bd549552b1df851f51235b44517c90bc6e8",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\reimu\\selected-rig.json",
       "source_rig_sha256": "fd474448a295c8594c5857f10b6b390f5b88a6497fddc2091fe5e81da6674dce",
-      "model_sha256": "593461c66ff504fa8025a8fb229943b26dc82703bd42ad380b1ada7c558327d8",
-      "rig_sha256": "66f8cf97a94eafdcb48c14562f3f96119b492a4a2fe6a3e023fb6e85fe733de7",
-      "runtime_sha256": "ce4413fc94bef4b440a8dc7908cd483d931eb034babd3f23ed32216bb0cd6155",
+      "model_sha256": "bc37ba6b0324d1769d764fc9f729687778718f825943d4d9db979859c465394c",
+      "rig_sha256": "b00cc80644274eb55fec8cf8c668184c79abecc805ac36d7e71422bb70879bc1",
+      "runtime_sha256": "3f8a76ebddfa6c7026139bc499db19940a600f02eed9bb117fc9662e0913fed4",
       "elements": 95,
-      "vertices": 23286
+      "vertices": 22518
     },
     "marisa": {
       "source_model": "standards\\yukkuri-library\\body-standard\\inputs\\marisa\\marisa.bbmodel",
@@ -154,11 +154,11 @@
       "source_model_sha256": "f12fb8f8cac8386f3f2af0e320d6e24146b8a21b2b8b98fe5f9b0c7d04c654ae",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\reimu_deibu\\animation-rig.json",
       "source_rig_sha256": "8929a95fccc8e9cb322a7de594d72bb5b7fdf99cfaad79cca0080c961043dc11",
-      "model_sha256": "569400ddebafbadf12381ebd864fb6981e5400d9fc312316bdd26b5f2bb0c633",
-      "rig_sha256": "d3aedf45992c2fa5d86fcc232edc409cdea55c45c08ec14a715caf06dddf30bb",
-      "runtime_sha256": "1a9c5bc85de7fefe0c126a9687c42507ba5c6cfa0c7f7975df9998dda4e83d75",
+      "model_sha256": "3d5c0b7bb5c8990159f1a991a2eab12b301f5f2255221cecbf304c0a7922b8a6",
+      "rig_sha256": "bdfc076cbd7b5cb381655c66ba07b14ebebac12db73e1c785c7fa3c81615d8cd",
+      "runtime_sha256": "c7e075a32dd9b6accfc397e565e70661b57ad50397bb7eecc2cf7340bbd50e1d",
       "elements": 215,
-      "vertices": 24090
+      "vertices": 23322
     }
   },
   "already_matching": [
