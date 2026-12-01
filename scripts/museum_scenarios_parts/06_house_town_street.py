@@ -2614,15 +2614,16 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
     '再当着母亲的面「用力抓」小油，依次弹额头、训斥、取下饰物，然后松手：黏人的母亲冲到你脚边含泪蹭脚求情，每多做一件就哭得更凶，绝不咬你；'
     '松手后她立刻过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。怕你的母亲在一步外发抖磕头；她不够聪明，孩子的饰物一被摘掉她就认不出孩子了，愣愣地停下。',
     '约 1 分钟', [
-        *_call_court, *shed(-6, -7), *shed(6, -7),
-        yk('reimu', -6, 0, 'gk_pa', uuid=uid('grip_kin', 'pa'), lead=True, boldness=50, attachment=95, intelligence=80, self_control=50,
+        # Each mother rests in her own roofed nest, her young just out in front of it: the hand comes to the young before her eyes.
+        *_call_court, *shed(-6, -4), *shed(6, -4),
+        yk('reimu', -6, -4, 'gk_pa', uuid=uid('grip_kin', 'pa'), lead=True, boldness=50, attachment=95, intelligence=80, self_control=50,
            yaw=0, extra=_CALM),
-        yk('reimu', -6, 2, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
+        yk('reimu', -6, -1, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
            extra=_CALM),
-        yk('reimu', 6, 0, 'gk_pb', uuid=uid('grip_kin', 'pb'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=0, extra=_CALM),
-        yk('reimu', 6, 2, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
+        yk('reimu', 6, -4, 'gk_pb', uuid=uid('grip_kin', 'pb'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=0, extra=_CALM),
+        yk('reimu', 6, -1, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
            extra=_CALM),
-        *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), home('gk_pa', -6, -7), home('gk_pb', 6, -7)],
+        *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), home('gk_pa', -6, -4), home('gk_pb', 6, -4)],
     env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=1550, commands=_gk_cmds, verify=_grip_kin_check,
                expect=[r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=lift reaction=calm_smile ',

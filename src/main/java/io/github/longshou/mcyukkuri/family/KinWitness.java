@@ -208,6 +208,9 @@ public final class KinWitness extends Goal implements MotorOwner {
     }
 
     @Override public void tick() {
+        // An act published between two selector passes can end the step (a hat gone, an aftershock handed to the young): the selector
+        // stops the goal on its next pass.
+        if (phase == null) return;
         switch (phase) {
             case PLEAD -> plead();
             case REUNION -> reunion();
