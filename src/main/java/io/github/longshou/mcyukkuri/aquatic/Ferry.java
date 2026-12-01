@@ -156,8 +156,8 @@ final class Ferry {
 
     /** The captain's own hull holds her on its brim, off the floor (a launch hop that came down short and left her on the rim
      *  stand): she cannot turn there, so every turn from that spot is refused for ever. She steps in to her rest place first (the
-     *  shared seating hop), from where each later turn, paddle stroke and take-off works. When the hull lies pressed to the bank the
-     *  turn is refused by the bank blocks, so she poles the hull off first. Null when she stands on the floor. */
+     *  shared seating hop), from where each later turn, paddle stroke and take-off works. Only when the hull lies pressed to the bank, where the
+     *  turn is refused by the bank blocks: she poles the hull off first. Null when she stands on the floor or the bank is not what holds her. */
     static List<Supplier<Step>> reseat(YukkuriEntity body, PlacedHatEntity hat) {
         if (!AquaticLife.aboard(body, hat) || hat.owner() != body || hat.capsized()
                 || hat.insideFloor(hat.riders().local(body.getUUID()))) return null;
@@ -165,9 +165,8 @@ final class Ferry {
                 .filter(e -> e.edge().subtract(body.position()).multiply(1, 0, 1).length() < body.getBbWidth() + .5).orElse(null);
         GameplayLog.limited(body, "aquatic", "reseat.brim", 200, "reseat from brim hat={} at={} pressed_to_bank={}", hat.getUUID(),
                 GameplayLog.at(body.position()), bank != null);
-        var hop = List.<Supplier<Step>>of(() -> act(new Hop(hat)));
-        if (bank == null) return hop;
-        return List.of(() -> act(new PushOff(bank.normal())), hop.get(0));
+        if (bank == null) return null;
+        return List.of(() -> act(new PushOff(bank.normal())), () -> act(new Hop(hat)));
     }
 
     /** Approach the bank, then land at the host's current admitted seat. A body standing in the takeoff arc — one not riding the

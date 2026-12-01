@@ -31,11 +31,11 @@ public final class Face implements Action {
     private long startTick;
     /** The stroke clip she turns the hull with this tick (Paddle.strokeClip), or null while she turns on her seat. */
     private String hullStroke;
-    /** Hull-turn fallback: consecutive ticks the hull did not yaw, and its yaw the tick before. */
+    /** Hull-turn fallback: consecutive ticks without the remaining angle closing, and the least it has been. */
     private int stalled;
-    private float hullYaw = Float.NaN;
+    private double bestLeft = Double.MAX_VALUE;
     private static final int HULL_STALL = 8;
-    private static final float HULL_MOVED = .05f;
+    private static final double HULL_GAIN = .5;
 
     public Face(float yaw) { this(yaw, FACE_ARRIVED); }
 
@@ -84,16 +84,14 @@ public final class Face implements Action {
                 var host = on.host();
                 if (host.entity().getControllingPassenger() != body || !Paddle.toolCheck(body, host).ok()
                         || !host.thrust(body, Vec3.ZERO, turn)) return Outcome.of(Reason.NO_ROOM, 0, "turn:riders");
-                // The hull turn she falls back on is held by the bank (or a hull beside it): a hull that does not yaw is a
+                // The hull turn she falls back on is held by the bank (or a hull beside it): an angle that does not close is a
                 // geometry refusal at once, not a stall the watchdog ends 40 ticks later.
-                float now = host.entity().getYRot();
-                stalled = Float.isNaN(hullYaw) || Math.abs(Mth.wrapDegrees(now - hullYaw)) >= HULL_MOVED ? 0 : stalled + 1;
-                hullYaw = now;
+                if (Math.abs(left) < bestLeft - HULL_GAIN) { bestLeft = Math.abs(left); stalled = 0; } else stalled++;
                 if (stalled >= HULL_STALL) return Outcome.of(Reason.NO_SUPPORT, 0, "turn:blocked");
                 body.life().spendEnergy(Paddle.cost(body, host));
                 hullStroke = Paddle.strokeClip(body, host);
                 GameplayLog.limited(body, "hat", "turn_hull", 100, "turn via_hull body={} step={}", body.getUUID(), turn);
-            } else { stalled = 0; hullYaw = Float.NaN; }
+            } else { stalled = 0; bestLeft = Double.MAX_VALUE; }
         } else if (step > 0) Motor.face(body, body.yBodyRot + turn);
         // The remaining angle is the progress: a body whose turn rate is zero never reports progress and the watchdog ends it.
         return new Running(Math.abs(left), TravelMode.CONSUMED);

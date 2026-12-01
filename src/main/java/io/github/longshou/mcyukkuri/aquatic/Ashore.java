@@ -72,6 +72,8 @@ final class Ashore implements Intent {
     /** The one water way has been derived; ending anywhere but aboard gives this reclaim up. */
     private boolean waterTried;
     private boolean outOfReachNoticed;
+    /** She has already poled off and re-seated once in this run: a second wedge is left to the intent's own fallbacks. */
+    private boolean reseated;
 
     private Ashore(YukkuriEntity owner, Purpose purpose) {
         this.owner = owner;
@@ -138,8 +140,9 @@ final class Ashore implements Intent {
         var dependent = dependentAboard(hat);
         String carryProblem = dependent == null ? null : ParentCarry.capacityProblem(owner, dependent);
         if (AquaticLife.aboard(owner, hat)) {
-            // On the brim stand after a launch hop that fell short, no turn works: she steps in to her rest place before anything else.
-            var reseat = Ferry.reseat(owner, hat);
+            // On the brim stand with no way off from it (a launch hop that fell short, a turn the bank refuses), she steps in to her rest place first.
+            var reseat = !reseated && Waters.brimAshore(hat, owner) == null ? Ferry.reseat(owner, hat) : null;
+            reseated |= reseat != null;
             if (reseat != null) return reseat;
             // Paddled in against the bank, she lets the hull come to rest before anyone leaves it: a hop off is judged, and taken,
             // from a hull lying still. One bounded wait per docking; when it ends she goes on.
