@@ -26,6 +26,8 @@ public final class FlightPlanner {
     private static final int[] FAN = {0, 25, -25, 50, -50, 80, -80, 100, -100};
     private static final double[] STRIDES = {1, .6, .3};
     private static final double CLEARANCE = 3.8;
+    /** How far a struck flight from the own owner looks for the nest (the panic lasts about 100 ticks), and how near the doorway counts as arrived. */
+    private static final double HOME_REACH = 16, AT_NEST = 2.5;
     private final YukkuriEntity body;
     private final FailedRetreat<Vec3> failed = new FailedRetreat<>();
     private float failedWidth, failedHeight;
@@ -34,7 +36,7 @@ public final class FlightPlanner {
     private long plannedAt = Long.MIN_VALUE / 2;
     private Path route;
     private Vec3 checkedDanger, shielded;
-    private LivingEntity shieldedFrom;
+    private LivingEntity shieldedFrom, nestHeldFrom;
 
     FlightPlanner(YukkuriEntity body) { this.body = body; }
 
@@ -146,7 +148,27 @@ public final class FlightPlanner {
             var path = routeTo(keeper.position(), danger.position());
             if (path != null) return path;
         }
+        // Struck by its own owner it goes to its own nest (the walk the learned retreat takes), not the bed cell no route reaches.
+        if (body.pet().ownedBy(danger.getUUID())) {
+            var nest = nestRoute(danger.position(), HOME_REACH, 0);
+            if (nest != null) return nest;
+        }
         return routeTo(refugeStand(), danger.position());
+    }
+
+    /** Standing at its own nest's doorway with its own owner as the danger: it stays there instead of fanning out again. */
+    private boolean holdsAtNest(LivingEntity danger) {
+        if (!body.pet().ownedBy(danger.getUUID()) || shieldsHomeFrom(danger)) return false;
+        var stand = refugeStand(true);
+        if (stand == null || Math.hypot(stand.x - body.getX(), stand.z - body.getZ()) > AT_NEST || Math.abs(stand.y - body.getY()) > 1.5) return false;
+        if (nestHeldFrom != danger) {
+            nestHeldFrom = danger;
+            GameplayLog.event(body, "threat", "flight home result=nest stand={} danger={} distance={}",
+                    BlockPos.containing(stand), danger.getUUID(), Math.round(danger.distanceTo(body)));
+        }
+        route = null;
+        SurfaceApproach.halt(body);
+        return true;
     }
 
     private LivingEntity keeper(LivingEntity danger) {
@@ -286,6 +308,7 @@ public final class FlightPlanner {
         // A panic/goal handoff can still be the same pursuer. Anonymous panics and evictions end with their goal.
         if (failed.cornered(null, body.position(), null)) failed.clear();
         source = null;
+        nestHeldFrom = null;
         route = null;
         plannedAt = Long.MIN_VALUE / 2;
     }
@@ -309,6 +332,8 @@ public final class FlightPlanner {
         var dangerAt = danger.position();
         var navigation = body.getNavigation();
         if (danger != shieldedFrom) { shieldedFrom = null; shielded = null; }
+        if (den == null && holdsAtNest(danger)) return;
+        nestHeldFrom = null;
         if (holdsFailure(danger, dangerAt, den)) return;
         boolean changed = source != danger;
         var away = away(den == null ? dangerAt : dangerAt.lerp(den, .5));

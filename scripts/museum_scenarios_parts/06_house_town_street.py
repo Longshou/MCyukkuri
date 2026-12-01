@@ -2386,7 +2386,11 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             # Long after, the owner steps up to the timid one that fears it: it may walk back to its own nest (`learned retreat to nest`, not required: it depends on its footing) instead of a few steps aside.
             (2090, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             (2100, f'yukkuri scenario owner_at {sel("dc_timid")} watch'),
-            (2650, 'yukkuri scenario tool_operator leave')]
+            # Then the timid one is called out into the open yard, away from its nest, and flicked: it flees to its own nest and stays there (`flight home result=nest`).
+            (2300, _owner_to(-6, 13)), (2305, f'yukkuri scenario care_click {sel("dc_timid")} cmd_come'),
+            (2440, f'yukkuri scenario owner_at {sel("dc_timid")} watch'),
+            (2445, f'yukkuri scenario care_click {sel("dc_timid")} flick'),
+            (2780, 'yukkuri scenario tool_operator leave')]
 
 
 def _dc_rows(window, category, prefix):
@@ -2447,7 +2451,7 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
     '三只自家宠物：胆小又怕你的、胆大的、黏人又没自制的。连骂三句：第一句胆小的缩身含泪、另两只压眉忍着，第二句捂脸大哭，第三句吓得压扁抽泣，不会从头再演一遍；'
     '随后摸两下、夸三句，它们一级一级缓过来：痛哭 → 侧泪抽泣 → 含泪小微笑 → 闭眼笑 → 开心，黏人的那只缓得最慢。'
     '之后再骂胆小的，喂普通粮它含泪慢嚼、吃完不笑，喂高级粮才露出一点小满足；骂胆大的后再弹额头，它直接哭嚎，叫它回窝它一步三回头、进窝后背对你面壁；'
-    '把黏人的摸开心了再突然训斥，它先愣住，再委屈落泪。',
+    '把黏人的摸开心了再突然训斥，它先愣住，再委屈落泪。最后把胆小的叫到院子里弹一下额头，它逃回自己的窝边站定，不再跑出来。',
     '约 2 分钟', [
         *_call_court, *shed(0, -6), *shed(-6, 1), *shed(6, 1),
         # They face south, the owner stands south of them; the timid and clingy pets have their own roofed nests just north of them and the bold one has the far shed, so no nest is left unclaimed to draw them out of the owner's reach.
@@ -2457,11 +2461,11 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
         yk('reimu', 6, 5, 'dc_clingy', uuid=uid('discipline_course', 'clingy'), boldness=50, attachment=95, self_control=10, intelligence=30,
            yaw=0, extra=_CALM),
         *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), home('dc_timid', -6, 1), home('dc_bold', 0, -6), home('dc_clingy', 6, 1)], env=DAY, vantage=(0, 14, 180, 20),
-    smoke=dict(ticks=2700, commands=_dc_cmds, verify=_discipline_check,
+    smoke=dict(ticks=2820, commands=_dc_cmds, verify=_discipline_check,
                expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=cry_out ',
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
                        r'\[meal\][^\n]*chew slowed extra=\d+ ',                       r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
-                       r'\[course\][^\n]*contrast startle face=confused_small '],
+                       r'\[course\][^\n]*contrast startle face=confused_small ', r'\[threat\][^\n]*flight home result=nest '],
                forbid=[r'\[course\][^\n]*face_step from=cry to=(?!side_teary )', r'\[course\][^\n]*disciplined kept=']))
 
 _fol_steady, _fol_lured = (_uuid_text('pet_call_follow', n) for n in ('steady', 'lured'))
