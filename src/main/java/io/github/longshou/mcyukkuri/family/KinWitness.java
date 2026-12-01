@@ -222,9 +222,10 @@ public final class KinWitness extends Goal implements MotorOwner {
     }
 
     @Override public void tick() {
-        // An act published between two selector passes can end the step (a hat gone, an aftershock handed to the young): the selector
-        // stops the goal on its next pass.
-        if (phase == null) return;
+        // An act published between two selector passes can end the step (a hat gone, an aftershock handed to the young), and the lick
+        // begun by the reunion owns the body from the same tick: the selector only stops this goal on its next (even) pass, so the
+        // tick in between waits for both.
+        if (phase == null || body.woundComfort().active()) return;
         switch (phase) {
             case PLEAD -> plead();
             case REUNION -> reunion();
