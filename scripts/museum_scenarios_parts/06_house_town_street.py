@@ -2355,17 +2355,19 @@ add('pet_wake_scold', 'town', '大声训斥叫醒睡着的宠物', '大声训斥
 # EmotionCourse.disciplined / soothed: scolds in a row deepen one course, kindness lifts its recovery ladder one rung at a time.
 _dc_t, _dc_b, _dc_c = (_uuid_text('discipline_course', n) for n in ('timid', 'bold', 'clingy'))
 _DC_NAMES = {'dc_timid': 0, 'dc_bold': 40, 'dc_clingy': 80}
-_DC_PRAISE = {'dc_timid': 0, 'dc_bold': 2, 'dc_clingy': 4}
 _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy'),
             (20, _owner_to(0, 9)),
             # The timid one has learned to dread its owner (fear 50, as after a few blows).
             (30, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             # Three scolds in a row at each pet, 5 s apart.
             *((t + i, f'yukkuri scenario care_click {sel(n)} cold') for t in (60, 160, 260) for i, n in enumerate(_DC_NAMES)),
-            # The ladder: two strokes, then three praises (praise does not speed the clock the way a stroke's contact does).
+            # The ladder: two strokes, then three praises (praise does not speed the clock the way a stroke's contact does); praise is
+            # said within arm's reach, so the owner steps up in front of the pet first.
             *((t + off, f'yukkuri scenario care_click {sel(n)} rub') for t in (400, 530) for n, off in _DC_NAMES.items()),
-            *((t + off, f'yukkuri scenario care_click {sel(n)} praise') for t in (660, 790, 920) for n, off in _DC_PRAISE.items()),
+            *(c for t in (660, 790, 920) for n, off in _DC_NAMES.items()
+              for c in ((t + off, f'yukkuri scenario owner_at {sel(n)} watch'), (t + off + 1, f'yukkuri scenario care_click {sel(n)} praise'))),
             # The timid one is scolded again and eats: plain grain with tears, then the fine grain lifts it a rung.
+            (1295, f'yukkuri scenario owner_at {sel("dc_timid")} watch'),
             (1300, f'yukkuri scenario care_click {sel("dc_timid")} cold'),
             (1340, f'yukkuri scenario care_click {sel("dc_timid")} budget_grain'),
             (1520, f'yukkuri scenario care_click {sel("dc_timid")} premium_grain'),
@@ -2387,10 +2389,15 @@ def _dc_rows(window, category, prefix):
 
 def _discipline_check(window):
     pets = {_dc_t: 'timid', _dc_b: 'bold', _dc_c: 'clingy'}
+    # Log ticks are game time: the owner's fear setup is scene tick 30, every window below counts from the scene start.
+    setup = [t for u, t, _ in _dc_rows(window, 'scenario', 'action=fear_owner') if u == _dc_t]
+    if not setup:
+        return 'The timid pet must be set up to dread its owner (care_click fear_owner)'
+    start = setup[0] - 30
     beats = {u: [] for u in pets}
     for u, t, m in _dc_rows(window, 'course', 'disciplined beat='):
         if u in beats:
-            beats[u].append((t, _field(m, 'beat'), _field(m, 'face'), int(_field(m, 'length'))))
+            beats[u].append((t - start, _field(m, 'beat'), _field(m, 'face'), int(_field(m, 'length'))))
     first, lengths = {}, {}
     for u, name in pets.items():
         early = [b for b in beats[u] if b[0] < 400]
@@ -2404,7 +2411,7 @@ def _discipline_check(window):
     ladder = ['cry', 'side_teary', 'teary_smile', 'closed_smile', 'open_smile', 'happy']
     for u, name in pets.items():
         steps = [(t, _field(m, 'from'), _field(m, 'to'), _field(m, 'by'), int(_field(m, 'held')), int(_field(m, 'min')))
-                 for v, t, m in _dc_rows(window, 'course', 'face_step ') if v == u and 400 <= t < 1300]
+                 for v, t, m in _dc_rows(window, 'course', 'face_step ') if v == u and 400 <= t - start < 1300]
         walk = [steps[0][1]] + [s[2] for s in steps] if steps else []
         if walk != ladder:
             return f'Kindness must walk the {name} pet up the whole ladder one rung at a time, got {walk}'
@@ -2420,7 +2427,7 @@ def _discipline_check(window):
     meals = [(t, m) for u, t, m in _dc_rows(window, 'meal', 'eat tearful=') if u == _dc_t]
     if [(_field(m, 'tearful'), _field(m, 'ceiling_raised')) for _, m in meals] != [('true', 'false'), ('false', 'true')]:
         return f'While cowed the timid pet eats plain grain with tears, then the fine grain lifts it a rung, got {meals}'
-    contrast = [(t, m) for u, t, m in _dc_rows(window, 'course', 'contrast startle') if u == _dc_c and t >= 1800]
+    contrast = [(t, m) for u, t, m in _dc_rows(window, 'course', 'contrast startle') if u == _dc_c and t - start >= 1800]
     after = [b for b in beats[_dc_c] if b[0] >= 1800]
     if not contrast or _field(contrast[0][1], 'face') != 'confused_small' or not after or after[0][1] != 'contrast':
         return f'Scolded out of its happy mood the clingy pet first stares blankly, then the aftermath begins, got {contrast} / {after}'

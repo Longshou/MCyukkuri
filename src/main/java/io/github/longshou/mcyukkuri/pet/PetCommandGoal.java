@@ -39,7 +39,7 @@ public final class PetCommandGoal extends Goal {
     private Player owner;
     private Command command;
     private Arrival arrival;
-    private long begun, startedAt, commandBegan, lureAt;
+    private long begun, startedAt, commandBegan, lureAt, lookingUntil;
     private int wait, dwell, lookbacks;
     private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled, facingWall;
     private ItemEntity lure;
@@ -88,6 +88,7 @@ public final class PetCommandGoal extends Goal {
         commandBegan = commands().issued();
         trailing = distracted = fidgeted = settled = facingWall = false;
         lookbacks = 0;
+        lookingUntil = 0;
         lure = null;
         lureAt = begun + CommandMath.LURE_ROLL;
         anchor = pet.position();
@@ -297,8 +298,8 @@ public final class PetCommandGoal extends Goal {
                 return;
             }
             if (scolded) {
-                if ((now - begun) % LOOK_BACK_PERIOD == 0) lookbacks++;
-                if ((now - begun) % LOOK_BACK_PERIOD < LOOK_BACK_TICKS) pet.getLookControl().setLookAt(owner, 30, 30);
+                if ((now - begun) % LOOK_BACK_PERIOD == 0) { lookbacks++; lookingUntil = now + LOOK_BACK_TICKS; }
+                if (now < lookingUntil) pet.getLookControl().setLookAt(owner, 30, 30);
                 if ((now - begun) % SULK_PERIOD == SULK_PERIOD / 2) pet.showReaction("ashamed", "cmd_nest_sulk", FaceTier.Tier.SHORT);
             }
             return;
@@ -307,12 +308,10 @@ public final class PetCommandGoal extends Goal {
         if (!scolded) return;
         long inNest = now - begun;
         // Three looks back in all (a short walk owes the rest from the nest's rim), then it turns its back to the owner and faces the wall.
-        if (lookbacks < LOOK_BACKS) {
-            if (inNest % LOOK_BACK_PERIOD == 0) lookbacks++;
-            if (inNest % LOOK_BACK_PERIOD < LOOK_BACK_TICKS) pet.getLookControl().setLookAt(owner, 30, 30);
-            return;
-        }
         if (!facingWall) {
+            if (lookbacks < LOOK_BACKS && inNest % LOOK_BACK_PERIOD == 0) { lookbacks++; lookingUntil = now + LOOK_BACK_TICKS; }
+            if (now < lookingUntil) { pet.getLookControl().setLookAt(owner, 30, 30); return; }
+            if (lookbacks < LOOK_BACKS) return;
             facingWall = true;
             SurfaceApproach.face(pet, SurfaceApproach.yaw(owner.position(), pet.position()));
             GameplayLog.event(pet, "command", "nest sulk lookback={} facing=wall after={} course={}", lookbacks, inNest,
