@@ -2575,7 +2575,8 @@ _gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa',
             # The contrast first: each young is lifted gently and set down again before its mother.
             (40, f'yukkuri scenario care_click {sel("gk_ca")} lift'), (75, f'yukkuri scenario care_click {sel("gk_ca")} release'),
             (100, f'yukkuri scenario care_click {sel("gk_cb")} lift'), (135, f'yukkuri scenario care_click {sel("gk_cb")} release'),
-            *_grip_acts('gk_ca', 170), *_grip_acts('gk_cb', 480),
+            # The fearful mother's young is gripped right after its lift, before she can pick it up herself; the clinging one's later.
+            *_grip_acts('gk_cb', 160), *_grip_acts('gk_ca', 420),
             (1500, 'yukkuri scenario tool_operator leave')]
 
 
@@ -2593,13 +2594,18 @@ def _grip_kin_check(window):
     if grip_a != [('grip', 'nuzzle_plea', '1'), ('flick', 'nuzzle_plea', '2'), ('scold', 'nuzzle_plea', '3'), ('take_accessory', 'nuzzle_plea', '3')]:
         return f"The clinging, clever mother nuzzles at the owner's feet and her plea rises a stage per act (capped at 3), got {grip_a}"
     grip_b = [(a, r, s) for a, r, s in stages[_gk_pb] if a != 'lift']
-    if grip_b != [('grip', 'kowtow', '1'), ('flick', 'kowtow', '2'), ('scold', 'kowtow', '3'), ('take_accessory', 'unrecognized', '3')]:
-        return f'The fearful mother kowtows from a step away, and once the hat is off she no longer knows her young, got {grip_b}'
+    if grip_b != [('grip', 'kowtow', '1'), ('flick', 'kowtow', '2'), ('scold', 'kowtow', '3'), ('take_accessory', 'kowtow', '3')]:
+        return f'The fearful mother kowtows from a step away, and she saw the hat come off so her plea goes on, got {grip_b}'
+    known = {v: _field(m, 'via') for v, _, m in _gk_rows(window, 'recognize ')}
+    if known != {_gk_pa: 'sees_past', _gk_pb: 'witnessed_loss'}:
+        return f'The clever mother knows her bare young by sight, the dim one because she saw its hat taken, got {known}'
     after = [_field(m, 'reason') for v, _, m in _gk_rows(window, 'comfort_lick ') if v == _gk_pa]
     if after != ['none']:
         return f'Let go, the clinging mother goes to lick her young at once, got {after}'
-    if [v for v, _, _ in _gk_rows(window, 'release ')] != [_gk_pa]:
-        return 'Only the mother still pleading (the clinging one) answers the release'
+    if 'unrecognized' in [_field(m, 'reason') for v, _, m in _gk_rows(window, 'comfort_lick ') if v == _gk_pb]:
+        return 'The dim mother that saw the hat taken still knows her young when she comes to it'
+    if sorted(v for v, _, _ in _gk_rows(window, 'release ')) != sorted([_gk_pa, _gk_pb]):
+        return 'Both mothers, still pleading, answer the release'
     shock = [(_field(m, 'parent_course'), _field(m, 'child_course')) for v, _, m in _gk_rows(window, 'aftershock ') if v == _gk_pa]
     # A young that lost its hat to the hand may already grieve it (the deeper feeling, one course at a time): its huddle is the same.
     if len(shock) != 1 or shock[0][0] != 'terror' or shock[0][1] not in ('terror', 'grief'):
@@ -2612,7 +2618,8 @@ def _grip_kin_check(window):
 add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐与回窝紧贴', '当着亲油的面用力抓孩子',
     '两对自家魔理沙母子。先轻轻抱起每只小油再放下：信任你的母亲（黏人）放心地笑着看，怕你的母亲紧绷着盯着。'
     '再当着母亲的面「用力抓」小油，依次弹额头、训斥、摘下帽子（帽子在你手里从头上拿走，抓握不中断），然后松手：黏人的母亲冲到你脚边含泪蹭脚求情，每多做一件就哭得更凶，绝不咬你；'
-    '松手后她立刻过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。怕你的母亲在一步外发抖磕头；她不够聪明，孩子的饰物一被摘掉她就认不出孩子了，愣愣地停下。',
+    '松手后她立刻过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。怕你的母亲在一步外发抖磕头；她不够聪明看穿失饰，但亲眼看着帽子被摘下，仍认得孩子，继续求情'
+    '（没看见摘帽的笨亲油才认不出，见「失饰子油：笨亲油认不出」）。',
     '约 1 分钟', [
         # Each mother rests in her own roofed nest, her young just out in front of it: the hand comes to the young before her eyes.
         *_call_court, *shed(-6, -4), *shed(6, -4),
@@ -2629,13 +2636,13 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
                expect=[r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=lift reaction=calm_smile ',
                        r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=nuzzle_plea stage=1 ',
                        r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=kowtow stage=1 ',
-                       r'\[kin\][^\n]*act=take_accessory reaction=unrecognized ',
+                       r'\[kin\][^\n]*saw_bare parent=\d+ young=\S+ via=(?:saw|heard) cause=taken',
                        r'\[headwear\][^\n]*hat motion=HAT_REMOVE [^\n]*hold=GRIP',
                        r'\[kin\][^\n]*comfort_lick parent=\d+ child=\S+ started=true ',
                        r'\[comfort\][^\n]*mouth contact started',
                        r'\[kin\][^\n]*aftershock [^\n]*parent_course=terror child_course=(?:terror|grief) ',
                        r'\[kin\][^\n]*nest_huddle parent=', r'\[kin\][^\n]*huddle joined child='],
-               forbid=[r'\[kin\][^\n]*charge shove', r'territory ram', r'reaction=charge',
+               forbid=[r'\[kin\][^\n]*charge shove', r'territory ram', r'reaction=charge', r'reaction=unrecognized',
                        # A mother pleading for her young answers through the plea, not with a witness flinch of her own.
                        rf'\[punishment\][^\n]*uuid={_gk_pa} [^\n]*witness victim={_gk_ca} ',
                        rf'\[punishment\][^\n]*uuid={_gk_pb} [^\n]*witness victim={_gk_cb} ']))

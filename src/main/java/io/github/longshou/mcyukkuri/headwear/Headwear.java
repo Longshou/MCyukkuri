@@ -27,6 +27,8 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
@@ -93,6 +95,10 @@ public final class Headwear extends Goal implements MotorOwner {
     private String lastScornEvent = "";
     /** Runtime-only avoidance of taunters after going numb or leaving (not saved). */
     private final Map<UUID, Long> scornAvoidUntil = new HashMap<>();
+    /** Its young it saw lose the hat: young → that loss's custody tick ({@link HatCustody#since}); saved, it is what the parent knows. */
+    private final Map<UUID, Long> sawBare = new HashMap<>();
+    /** More young than a parent has bare at once; past it the oldest memory goes. */
+    private static final int SAW_BARE_CAPACITY = 16;
 
     public Headwear(YukkuriEntity entity) {
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -669,6 +675,20 @@ public final class Headwear extends Goal implements MotorOwner {
         target = null; lickTicks = 0; entity.getNavigation().stop();
     }
 
+    // ---- what it saw of its young's hats (Recognition) -------------------------------------------------------------------
+    /** It saw (or heard) its young {@code young}'s hat come off in the loss stamped {@code since}. */
+    void rememberBare(UUID young, long since) {
+        sawBare.put(young, since);
+        if (sawBare.size() > SAW_BARE_CAPACITY)
+            sawBare.entrySet().stream().min(Map.Entry.comparingByValue()).ifPresent(oldest -> sawBare.remove(oldest.getKey()));
+    }
+
+    /** {@code young} is bare from the very loss it saw: the same hatless spell, not a later one it missed. */
+    boolean sawGoBare(YukkuriEntity young) {
+        Long since = sawBare.get(young.getUUID());
+        return since != null && since == young.life().custody().since();
+    }
+
     // ---- save ----------------------------------------------------------------------------------------------------
     public CompoundTag save() {
         var tag = new CompoundTag();
@@ -679,6 +699,11 @@ public final class Headwear extends Goal implements MotorOwner {
         tag.putLong("LastProgress", lastProgress); tag.putString("Cause", cause);
         if (junkRefitAt > entity.level().getGameTime()) tag.putLong("JunkRefitAt", junkRefitAt);
         if (junkMocked) tag.putBoolean("JunkMocked", true);
+        if (!sawBare.isEmpty()) {
+            var list = new ListTag();
+            sawBare.forEach((young, since) -> { var e = new CompoundTag(); e.putUUID("Young", young); e.putLong("Since", since); list.add(e); });
+            tag.put("SawBare", list);
+        }
         return tag;
     }
     public void load(CompoundTag tag) {
@@ -690,6 +715,11 @@ public final class Headwear extends Goal implements MotorOwner {
         reassembly = Math.max(0, tag.getInt("Reassembly")); lastProgress = tag.getLong("LastProgress"); cause = tag.getString("Cause");
         junkRefitAt = tag.getLong("JunkRefitAt");
         junkMocked = tag.getBoolean("JunkMocked");
+        sawBare.clear();
+        for (var e : tag.getList("SawBare", Tag.TAG_COMPOUND)) {
+            var entry = (CompoundTag) e;
+            sawBare.put(entry.getUUID("Young"), entry.getLong("Since"));
+        }
         if (shattered && shardToken == null) { shattered = false; lost = true; }
         target = null; hatlessContacts.clear(); scornedRounds = 0; lastScornedTick = 0; lastScornEvent = ""; scornAvoidUntil.clear();
         gatherCheck="not_checked";gatherScanTick=-1;gatherCandidates=gatherReachable=0;

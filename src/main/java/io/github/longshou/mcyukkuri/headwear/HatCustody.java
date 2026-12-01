@@ -176,9 +176,12 @@ public final class HatCustody {
     /** The custody ends. {@code keepToken} leaves a way back through the same physical hat; a taken or destroyed hat has none. */
     public void lose(String why, boolean keepToken) {
         finishReclaim("expired", why);
+        boolean offHead = worn();
         cause = why;
         if (!keepToken) { token = null; boat = null; }
         go(State.LOST, why);
+        // The hat leaving the head is an event the parents near it may see: those that do still know the bare body afterwards.
+        if (offHead) Recognition.wentBare(owner, why);
     }
 
     // ---------------------------------------------------------------- persistence

@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -95,7 +96,7 @@ public final class KinWitness extends Goal implements MotorOwner {
                 continue;
             }
             // Anyone else learns of a release by meeting the young later. A young it cannot tell for its own (hatless, to a parent that
-            // cannot see past the hat) is no young of its; a plant-stock parent answers through KinProtection, one paying penance to this
+            // cannot see past the hat and did not see it come off) is no young of its; a plant-stock parent answers through KinProtection, one paying penance to this
             // person through the penance itself.
             if (act == Act.RELEASE || !parent.life().canRecognize(young) || PunishmentReaction.decidesAsPlantParent(parent, young, actor)
                     || parent.pet().conscience().payingTo(actor) || !perceives(parent, young, actor, act)) continue;
@@ -156,9 +157,13 @@ public final class KinWitness extends Goal implements MotorOwner {
     }
 
     private void escalate(YukkuriEntity young, LivingEntity person, Act act) {
-        if (!body.life().canRecognize(young)) {
-            // Its hat pulled off before a parent that cannot see past it: the young in the hand is a stranger now, and the plea dies
-            // into a blank stare (the recognition rule, kin no exception).
+        // Its hat pulled off: a parent that saw or heard it come off still knows the bare young (the recognition rule's memory); one
+        // that missed it and cannot see past the hat finds a stranger in the hand, and the plea dies into a blank stare.
+        var known = Recognition.via(body, young);
+        if (act == Act.TAKE_ACCESSORY)
+            GameplayLog.event(body, "kin", "recognize parent={} young={} via={} intelligence={}", body.getId(), young.getUUID(),
+                    known == null ? "none" : known, body.life().personality().intelligence());
+        if (known == null) {
             GameplayLog.event(body, "kin", "witness parent={} child={} act={} reaction=unrecognized stage={} intelligence={} by={}", body.getId(),
                     young.getUUID(), act.name().toLowerCase(Locale.ROOT), stage, body.life().personality().intelligence(), person.getUUID());
             body.forceReaction("blank_confused", "", FaceTier.Tier.MEDIUM);

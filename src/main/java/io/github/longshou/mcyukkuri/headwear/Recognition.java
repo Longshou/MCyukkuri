@@ -5,15 +5,21 @@ import io.github.longshou.mcyukkuri.body.BodyPart;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
+import java.util.Locale;
 import net.minecraft.nbt.CompoundTag;
-import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * The one recognition test (docs/FEATURES.md). A yukkuri knows another by its accessory (komicolle 40720 No.11518847).
  * Without it, a clever observer still sees who it is; aquatic Marisa is the one innate exception. Neither route depends on
  * the observer's badge, kinship or friendship (user correction 2026-10-18). A parent that cannot see past the missing hat
- * treats its own child as a hatless stranger: no feeding, no defending, the same contempt.
+ * treats its own child as a hatless stranger: no feeding, no defending, the same contempt; unless it saw (or heard) the hat
+ * come off that young, which it remembers ({@link #wentBare}, user ruling).
  *
  * <p>Land observers recognise a hatless peer when their effective intelligence meets {@link Gate#SEES_PAST_HAT}.
  */
@@ -34,9 +40,35 @@ public final class Recognition {
         return hat != null && target.distanceToSqr(hat) <= 64;
     }
     /** {@code observer} knows {@code target} as a yukkuri (and as itself, so kin as kin). */
-    public static boolean recognizes(YukkuriEntity observer, YukkuriEntity target) {
-        if (observer == target || target.life().hasAccessory() || custodiedInOwnHat(target)) return true;
-        return seesPastAccessory(observer);
+    public static boolean recognizes(YukkuriEntity observer, YukkuriEntity target) { return via(observer, target) != null; }
+
+    /**
+     * How {@code observer} knows {@code target}, or null when it does not: the accessory on it or its own hat beside it, an observer
+     * clever enough to see past a missing one, or a parent that saw (or heard) this young's hat come off and has known the bare
+     * body since (user ruling: a dim parent that did not perceive the loss does not know its hatless young).
+     */
+    public static String via(YukkuriEntity observer, YukkuriEntity target) {
+        if (observer == target) return "self";
+        if (target.life().hasAccessory()) return "accessory";
+        if (custodiedInOwnHat(target)) return "own_hat";
+        if (seesPastAccessory(observer)) return "sees_past";
+        return observer.headwear().sawGoBare(target) ? "witnessed_loss" : null;
+    }
+
+    /**
+     * {@code body}'s hat just left its head ({@code cause}): each parent that perceives it (sight, or the cry it gives) and could not
+     * otherwise tell the bare body for its young remembers this loss. Only the parents of the young: other observers still go by the
+     * hat (the contempt for the hatless stays the rule).
+     */
+    static void wentBare(YukkuriEntity body, String cause) {
+        if (!(body.level() instanceof ServerLevel level) || !body.isAlive()) return;
+        for (var witness : Senses.witnesses(level, body.getEyePosition(), null, Cue.ACCESSORY_CRY, body)) {
+            var parent = witness.body();
+            if (!Bonds.parentOf(parent, body) || seesPastAccessory(parent)) continue;
+            parent.headwear().rememberBare(body.getUUID(), body.life().custody().since());
+            GameplayLog.event(parent, "kin", "saw_bare parent={} young={} via={} cause={}", parent.getId(), body.getUUID(),
+                    witness.via().name().toLowerCase(Locale.ROOT), cause);
+        }
     }
     /** The observer cannot tell that this living hatless individual is a yukkuri; kin are no exception. */
     public static boolean unrecognizedHatless(YukkuriEntity observer, YukkuriEntity target) {
