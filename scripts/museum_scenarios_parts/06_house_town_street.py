@@ -2640,7 +2640,7 @@ add('pet_answers', 'house', '点轮盘：宠物立刻有回应', '点轮盘：�
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'),
         yk('marisa', 6, 3, 'ans_bold', uuid=uid('pet_answers', 'bold'), boldness=90, attachment=40, self_control=50,
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:0}'),
-        *own('ans_soft'), *own('ans_tough'), *own('ans_bold')], env=DAY, vantage=(0, 12, 180, 20),
+        *own('ans_soft'), *own('ans_tough'), *own('ans_bold'), home('ans_soft', -6, 3), home('ans_tough', 0, 3), home('ans_bold', 6, 3)], env=DAY, vantage=(0, 12, 180, 20),
     smoke=dict(ticks=380, commands=_ans_cmds, verify=_answers, verify_trace=True,
                expect=[r'\[interaction\][^\n]*ack action=question latency=(?:\d|10) ', r'\[interrogation\][^\n]*answer latency=(?:\d|[1-3]\d|4[0-5]) beat=\w+ shown=true',
                        r'\[interaction\][^\n]*event pet_praised ', r'\[interaction\][^\n]*event invite_refuse reason=(?:leisure|fear|occupied) ',
