@@ -2387,9 +2387,11 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (2090, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             (2100, f'yukkuri scenario owner_at {sel("dc_timid")} watch'),
             # A fourth pet, timid and with no trust in its owner (so a flick is a real blow, not a soft one it would plead through), is
-            # flicked: it takes the FLEE stance and runs to its own nest doorway and stays there (`flight home result=nest`).
+            # flicked: it takes the FLEE stance and runs to its own nest doorway and stays there (`flight home result=nest`). The owner
+            # steps up on the far side of the pet from its nest doorway (-12, 0), wherever the pet has wandered, so the way home is open.
             (2300, f'yukkuri scenario care_click {sel("dc_wary")} distrust_owner'),
-            (2310, f'yukkuri scenario owner_at {sel("dc_wary")} watch'),
+            (2310, f'execute positioned ~-11.5 ~ ~0.5 facing entity {sel("dc_wary")} feet positioned as {sel("dc_wary")} positioned ^ ^ ^3 '
+                   'run yukkuri scenario tool_operator move'),
             (2315, f'yukkuri scenario care_click {sel("dc_wary")} flick'),
             (2780, 'yukkuri scenario tool_operator leave')]
 
