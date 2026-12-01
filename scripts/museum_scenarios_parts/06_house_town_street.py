@@ -2487,7 +2487,7 @@ _rj_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_RJ_NAM
             # one of them has learned to dread its owner (fear 50, as after a few blows)
             (30, f'yukkuri scenario care_click {sel("rj_dread")} fear_owner'),
             # the owner stays 30 blocks off for 700 ticks (a welcome needs 600 ticks of real absence), then walks up
-            (700, _owner_to(0, 7)),
+            (700, _owner_to(0, 8)),
             # long after the welcome: a stroke for the rubbed pet, the clingy one crowds in, then the owner scolds it
             (1000, f'yukkuri scenario owner_at {sel("rj_rubbed")} watch'),
             (1001, f'yukkuri scenario care_click {sel("rj_rubbed")} rub'),
@@ -2535,6 +2535,9 @@ add('return_jealousy', 'meadow', '主人回家：迎接、争宠推搡与道歉�
     '黏人又没耐性的那只挤过来鼓腮帮子、推搡她，克制的那只在旁边等着，怕主人的那只缩在后面；主人训斥了惹事的那只，它过一阵子主动走到被挤的那只面前道歉、贴脸和好。',
     '约 2 分钟', [
         *_call_court,
+        # A walled yard: an attached pet whose owner is out of sight walks after him, so it is shut in with its housemates.
+        box(-6, 0, -2, 6, 2, -2, 'minecraft:stone_bricks'), box(-6, 0, 10, 6, 2, 10, 'minecraft:stone_bricks'),
+        box(-6, 0, -2, -6, 2, 10, 'minecraft:stone_bricks'), box(6, 0, -2, 6, 2, 10, 'minecraft:stone_bricks'),
         yk('reimu', -2, 2, 'rj_rubbed', uuid=uid('return_jealousy', 'rubbed'), lead=True, boldness=50, attachment=55, friendliness=45, self_control=60,
            yaw=0, extra=_CALM),
         yk('reimu', 2, 2, 'rj_clingy', uuid=uid('return_jealousy', 'clingy'), boldness=60, attachment=95, friendliness=40, self_control=10,

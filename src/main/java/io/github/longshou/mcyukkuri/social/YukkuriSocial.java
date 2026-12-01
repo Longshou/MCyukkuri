@@ -222,7 +222,7 @@ public final class YukkuriSocial implements MotorOwner {
         if (now < apologyAt) return null;
         return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
                 peer -> peer.getUUID().equals(apologyPeer) && peer.isAlive() && !peer.inert() && !peer.life().isSleeping()
-                        && entity.hasLineOfSight(peer) && contactReady(peer)).stream().findFirst().orElse(null);
+                        && entity.hasLineOfSight(peer) && !attachedTo(peer)).stream().findFirst().orElse(null);
     }
     /** A real quarrel (food claim, a bout that ended badly, a peer driven off a home) leaves both bodies a record of each other. */
     public static void quarrelled(YukkuriEntity a, YukkuriEntity b) {
@@ -379,6 +379,8 @@ public final class YukkuriSocial implements MotorOwner {
         if (apology != null) {
             target = apology;
             apologyPeer = null;
+            // The pause after the crowding contact is over for an owed apology (it is the owner's word that brings it).
+            contactWaits.remove(apology.getUUID());
             GameplayLog.event(entity, "quarrel", "apology to={} affinity={}", apology.getUUID(),
                     YukkuriWorldData.get((ServerLevel) entity.level()).affinity(entity.getUUID(), apology.getUUID()));
             approachPeer("reconcile");
