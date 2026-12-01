@@ -63,11 +63,14 @@ public final class WoundComfort {
     private final YukkuriEntity entity;
     private Session session;
     private int cooldown, relief, scanWait;
+    /** Mouth-contact ticks of the last lick this body gave (0: it never touched); the outcome its reunion reports (family/KinWitness). */
+    private int lastContact;
     private long hurtAt = -1;
 
     public WoundComfort(YukkuriEntity entity) { this.entity = entity; }
 
     public boolean active() { return session != null && !session.ended; }
+    public int lastContact() { return lastContact; }
     public boolean licking() { return active() && session.licker == entity; }
     public boolean receiving() { return active() && session.victim == entity; }
     /** The ordinary goals may only drive a ground session. */
@@ -262,6 +265,7 @@ public final class WoundComfort {
         var victim = next.victim;
         if (active() || victim.woundComfort().session != null || victim.life().personality().fear(entity.getUUID()) >= 60) return false;
         session = next;
+        lastContact = 0;
         entity.life().personality().protectRelation(victim.getUUID());
         victim.life().personality().protectRelation(entity.getUUID());
         victim.woundComfort().session = session;
@@ -398,6 +402,7 @@ public final class WoundComfort {
         var s = session;
         if (s == null || s.ended) return;
         s.ended = true;
+        s.licker.woundComfort().lastContact = s.contact;
         s.licker.life().personality().releaseRelation(s.victim.getUUID());
         s.victim.life().personality().releaseRelation(s.licker.getUUID());
         s.licker.woundComfort().session = null;

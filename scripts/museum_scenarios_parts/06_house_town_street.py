@@ -2557,7 +2557,7 @@ add('return_jealousy', 'meadow', '主人回家：迎接、争宠推搡与道歉�
 # ====================================================================================================== a young gripped before its parent
 # family/KinWitness: the parent pleads (or charges) while the hand grips its young, each scold, flick or taken hat raising the plea; let go,
 # it licks the young (WoundComfort) and both carry a fright home to huddle at the nest (EmotionCourse.aftershock). A gentle lift is the contrast.
-_gk_pa, _gk_pb, _gk_ca, _gk_cb = (_uuid_text('grip_kin', n) for n in ('pa', 'pb', 'ca', 'cb'))
+_gk_pa, _gk_pb, _gk_ca, _gk_cb, _gk_pc, _gk_pd = (_uuid_text('grip_kin', n) for n in ('pa', 'pb', 'ca', 'cb', 'pc', 'pd'))
 
 
 def _grip_acts(child, start, prefix=''):
@@ -2569,15 +2569,16 @@ def _grip_acts(child, start, prefix=''):
             (start + 76, f'yukkuri scenario care_click {sel(child)} {prefix}release')]
 
 
-_gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa', 'gk_ca', 'gk_pb', 'gk_cb'),
-            # The fearful mother has learned to dread her owner (fear 50, as after a few blows).
-            (25, f'yukkuri scenario care_click {sel("gk_pb")} fear_owner'),
-            # Each young is lifted gently and set down before its mother (the contrast), then gripped at once, before she comes out
-            # to fetch it home in her mouth.
-            (40, f'yukkuri scenario care_click {sel("gk_ca")} lift'), (75, f'yukkuri scenario care_click {sel("gk_ca")} release'),
-            *_grip_acts('gk_ca', 100),
-            (200, f'yukkuri scenario care_click {sel("gk_cb")} lift'), (235, f'yukkuri scenario care_click {sel("gk_cb")} release'),
-            *_grip_acts('gk_cb', 260),
+_gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa', 'gk_ca', 'gk_pb', 'gk_cb', 'gk_pc', 'gk_cc', 'gk_pd', 'gk_cd'),
+            # The fearful mothers have learned to dread their owner (fear 50, as after a few blows).
+            (25, f'yukkuri scenario care_click {sel("gk_pb")} fear_owner'), (26, f'yukkuri scenario care_click {sel("gk_pd")} fear_owner'),
+            # The contrast on the two families of the south row: a young lifted gently and set down before its mother. A young set down
+            # away from its nest is one its mother rightly fetches home in her mouth, so the gripped young of the north row are never
+            # lifted: nothing in the family's own life can take them out of the hand's reach first.
+            (40, f'yukkuri scenario care_click {sel("gk_cc")} lift'), (75, f'yukkuri scenario care_click {sel("gk_cc")} release'),
+            (90, f'yukkuri scenario care_click {sel("gk_cd")} lift'), (125, f'yukkuri scenario care_click {sel("gk_cd")} release'),
+            # The dim, fearful mother's young first (the capture watches it), then the clinging mother's.
+            *_grip_acts('gk_cb', 160), *_grip_acts('gk_ca', 300),
             (1500, 'yukkuri scenario tool_operator leave')]
 
 
@@ -2587,9 +2588,9 @@ def _gk_rows(window, prefix):
 
 def _grip_kin_check(window):
     stages = {u: [(_field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, _, m in _gk_rows(window, 'witness ') if v == u]
-              for u in (_gk_pa, _gk_pb)}
+              for u in (_gk_pa, _gk_pb, _gk_pc, _gk_pd)}
     lifts = {u: [r for a, r, _ in rows if a == 'lift'] for u, rows in stages.items()}
-    if lifts != {_gk_pa: ['calm_smile'], _gk_pb: ['tense_watch']}:
+    if lifts != {_gk_pa: [], _gk_pb: [], _gk_pc: ['calm_smile'], _gk_pd: ['tense_watch']}:
         return f'A gentle lift: the trusting mother smiles, the fearful one watches tense, got {lifts}'
     grip_a = [(a, r, s) for a, r, s in stages[_gk_pa] if a != 'lift']
     if grip_a != [('grip', 'nuzzle_plea', '1'), ('flick', 'nuzzle_plea', '2'), ('scold', 'nuzzle_plea', '3'), ('take_accessory', 'nuzzle_plea', '3')]:
@@ -2617,23 +2618,38 @@ def _grip_kin_check(window):
 
 
 add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐与回窝紧贴', '当着亲油的面用力抓孩子',
-    '两对自家魔理沙母子。先轻轻抱起每只小油再放下：信任你的母亲（黏人）放心地笑着看，怕你的母亲紧绷着盯着。'
-    '再当着母亲的面「用力抓」小油，依次弹额头、训斥、摘下帽子（帽子在你手里从头上拿走，抓握不中断），然后松手：黏人的母亲冲到你脚边含泪蹭脚求情，每多做一件就哭得更凶，绝不咬你；'
-    '松手后她立刻过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。怕你的母亲在一步外发抖磕头；她不够聪明看穿失饰，但亲眼看着帽子被摘下，仍认得孩子，继续求情'
-    '（没看见摘帽的笨亲油才认不出，见「失饰子油：笨亲油认不出」）。',
+    '四对自家魔理沙母子。南边两对（没有窝）用来对比：轻轻抱起小油再放下，信任你的母亲（黏人）放心地笑着看，怕你的母亲紧绷着盯着。'
+    '北边两对各在自己的窝里，小油就在窝门口：当着母亲的面「用力抓」小油，依次弹额头、训斥、摘下帽子（帽子在你手里从头上拿走，抓握不中断），然后松手。'
+    '怕你的母亲在一步外发抖磕头；她不够聪明看穿失饰，但亲眼看着帽子被摘下，仍认得孩子，继续求情（没看见摘帽的笨亲油才认不出，见「失饰子油：笨亲油认不出」）。'
+    '黏人的母亲冲到你脚边含泪蹭脚求情，每多做一件就哭得更凶，绝不咬你。松手后母亲过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。',
     '约 1 分钟', [
-        # Each mother rests in her own roofed nest, her young just out before its doorway (the north side, where she steps out): the
-        # hand comes to the young before her eyes. On the closed side the nest hides the young and she goes searching for it.
-        *_call_court, *shed(-6, -4), *shed(6, -4),
-        yk_on_nest('marisa', -6, -4, 'gk_pa', uuid=uid('grip_kin', 'pa'), lead=True, boldness=50, attachment=95, intelligence=80, self_control=50,
+        # North row: each mother rests in her own roofed nest, her young just out before its doorway (the north side, where she steps
+        # out): the hand comes to the young before her eyes. On the closed side the nest hides the young and she goes searching for it.
+        # South row: two families with no nest for the gentle lift; with no home there is nowhere to fetch a set-down young to.
+        # The two nests are 14 blocks apart, out of earshot of the other young's blows.
+        *_call_court, *shed(-7, -4), *shed(7, -4),
+        yk_on_nest('marisa', -7, -4, 'gk_pa', uuid=uid('grip_kin', 'pa'), lead=True, boldness=50, attachment=95, intelligence=80, self_control=50,
            yaw=180, extra=_CALM),
-        yk('marisa', -6, -7, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
+        yk('marisa', -7, -7, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
            extra=_CALM),
-        yk_on_nest('marisa', 6, -4, 'gk_pb', uuid=uid('grip_kin', 'pb'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=180, extra=_CALM),
-        yk('marisa', 6, -7, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
+        yk_on_nest('marisa', 7, -4, 'gk_pb', uuid=uid('grip_kin', 'pb'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=180, extra=_CALM),
+        yk('marisa', 7, -7, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
            extra=_CALM),
-        *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), home('gk_pa', -6, -4), home('gk_pb', 6, -4)],
-    env=DAY, vantage=(0, -16, 0, 20),
+        yk('marisa', -6, 5, 'gk_pc', uuid=uid('grip_kin', 'pc'), boldness=50, attachment=95, intelligence=80, self_control=50, yaw=0, extra=_CALM),
+        yk('marisa', -6, 7, 'gk_cc', uuid=uid('grip_kin', 'cc'), stage='child', boldness=20, yaw=180, kin=kin_of(Mother=uid('grip_kin', 'pc')),
+           extra=_CALM),
+        yk('marisa', 6, 5, 'gk_pd', uuid=uid('grip_kin', 'pd'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=0, extra=_CALM),
+        yk('marisa', 6, 7, 'gk_cd', uuid=uid('grip_kin', 'cd'), stage='child', boldness=20, yaw=180, kin=kin_of(Mother=uid('grip_kin', 'pd')),
+           extra=_CALM),
+        *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), *own('gk_pc'), *own('gk_cc'), *own('gk_pd'), *own('gk_cd'),
+        home('gk_pa', -7, -4), home('gk_pb', 7, -4)],
+    env=DAY, vantage=(0, -13, 0, 25),
+    # Near the fearful mother's young at her doorway (7, -7): the grip, the hat lifted off in the hand, her kowtow, the release, the
+    # lick and the huddle in her nest behind it.
+    capture=dict(shots=(150,), sequences=((150, 1250, 10),), observe=False,
+                 views={'': dict(position=(9.6, 1.9, -10.8), look_at=(7, .4, -6),
+                                 criteria='近机位看怕主人的笨母亲一家：小油被用力抓起悬空哭喊，帽子在手里从头上拿走、抓握不中断；母亲在一步外磕头求情、'
+                                          '帽子摘下后仍继续；松手后母亲过去舔孩子，然后母子回窝紧贴发抖。')}),
     smoke=dict(ticks=1550, commands=_gk_cmds, verify=_grip_kin_check,
                expect=[r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=lift reaction=calm_smile ',
                        r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=nuzzle_plea stage=1 ',

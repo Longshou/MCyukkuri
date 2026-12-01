@@ -362,7 +362,10 @@ public final class Headwear extends Goal implements MotorOwner {
         GameplayLog.event(entity, "headwear", "damaged before={} after={} cause={}", damage - levels, damage, why);
         return true;
     }
-    /** The hat breaks apart: two or three pieces fall around the owner, who is now a stranger to everyone. */
+    /**
+     * The hat breaks apart: two or three pieces fall around the owner, who is now a stranger to everyone that cannot see past a
+     * missing hat, except a parent that saw or heard it break ({@link Recognition#via}).
+     */
     private boolean shatter(String why, boolean burned) {
         if (entity.level().isClientSide || !entity.life().hasAccessory()) return false;
         var item = new ItemStack(ModItems.accessoryFor(entity));

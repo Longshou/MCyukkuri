@@ -307,8 +307,10 @@ public final class KinWitness extends Goal implements MotorOwner {
         float youngPower = .5f + .1f * stage;
         var parentFeeling = body.mind().feeling().aftershock(actor, parentPower);
         var youngFeeling = kin.mind().feeling().aftershock(actor, youngPower);
+        // A lick that began but never reached the young (it ran, or the way was lost) is reported as such, from the session's outcome.
+        String reunion = "licked".equals(reunited) && body.woundComfort().lastContact() == 0 ? "lick_no_contact" : reunited;
         GameplayLog.event(body, "kin", "aftershock parent={} child={} parent_course={} child_course={} reunion={}", body.getId(), kin.getUUID(),
-                name(parentFeeling), name(youngFeeling), reunited);
+                name(parentFeeling), name(youngFeeling), reunion);
     }
 
     private void huddle() {

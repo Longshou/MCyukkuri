@@ -16,7 +16,7 @@
 | 被炉名称与能力 | 单列为魔理沙的被炉饰物变体，冬季活动、夏眠；独立于螺壳与帽船（A2） | [被炉资料](species/marisa/kotatsu-marisa.md)的 L12、L22、L23 分类不同；仅选定分类与季节习性，不一并采纳凭空产物等能力（[F126](https://yukkuri.fandom.com/wiki/Yukkuri_Marisa)） |
 | 馅料 | 已明确者统一名称，其他只称“馅” | [身体与馅料出处](entities-sources.md)收录成分、气味、中枢与记忆的多种版本；新鲜吐馅不臭等为本设定 |
 | DOS | 项目定下的 Dosu 规则为极罕见巨型魔理沙，带立场与可造成真实伤害的魔炮，自然成为族长、帕秋莉任军师、不可生育（[妖梦与稀有变体](../../../docs/features/species-and-body.md#妖梦与稀有变体)） | 站点写比人高、成群的追随者，有时放类似 Master Spark 的一击（[F126](https://yukkuri.fandom.com/wiki/Yukkuri_Marisa)）；[《解体新书》](https://w.atwiki.jp/yukkuri_gyakutai/pages/3102.html)与[族群故事](../events/traditional-motifs.md)各有自己的等级与领袖情节。项目采用 L36 的立场、魔炮与族长／军师写法；身高、追随者与吨位不采用，DOS 本体尚未实现 |
-| 饰品与徽章 | 无饰目标只有智力至少 75 的观察者认得出，水生魔理沙例外；徽章与亲缘不参与识别；亲缘仍存在，无饰更易受排斥和自卑（[头饰](../../../docs/features/species-and-body.md#头饰)） | [失帽故事](https://w.atwiki.jp/yukkuri_gyakutai/pages/3183.html)和[徽章故事](https://w.atwiki.jp/yukkuri_gyakutai/pages/3067.html)提供社会母题，但不单独证明本设定的全部识别规则 |
+| 饰品与徽章 | 无饰目标只有智力至少 75 的观察者认得出，水生魔理沙例外；徽章与亲缘不参与识别（亲眼看见或听见孩子失饰的亲油例外）；亲缘仍存在，无饰更易受排斥和自卑（[头饰](../../../docs/features/species-and-body.md#头饰)） | [失帽故事](https://w.atwiki.jp/yukkuri_gyakutai/pages/3183.html)和[徽章故事](https://w.atwiki.jp/yukkuri_gyakutai/pages/3067.html)提供社会母题，但不单独证明本设定的全部识别规则 |
 | 语言与认知 | 高度相关而非绝对，保留幼语和个体例外（[对白与配音](../../../docs/features/behavior-and-mind.md#对白与配音)） | [橙的交流](https://w.atwiki.jp/slowlove/pages/400.html)与[成体螺壳幼语](https://w.atwiki.jp/futabayukkuriss/pages/167.html)各提供具体例子 |
 | 形态 | 保留无胴体馒头状与豆形细长不足油 | [萌娘百科](https://zh.moegirl.org.cn/油库里)所指带倒三角状腿的长条种是另一种形态 |
 
