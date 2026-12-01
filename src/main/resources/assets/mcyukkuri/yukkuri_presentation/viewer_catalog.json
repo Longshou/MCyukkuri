@@ -87,6 +87,7 @@
     ["sing", "唱歌"],
     ["sway", "摇摆"],
     ["rump_dance", "摇臀舞"],
+    ["rump_dance_aq", "水生摇臀舞（戴帽）"],
     ["greet", "打招呼"],
     ["look_around", "张望"],
     ["home_declare", "住家宣言"],
@@ -199,6 +200,7 @@
     ["boat_jettison", "推出帽檐"],
     ["boat_rim_peek", "前台阶探头看水"],
     ["boat_toilet", "帽沿向水后侧排泄"],
+    ["boat_rump_dance", "帽船摇臀舞"],
     ["kid_brim_splash", "子油帽檐拍水"],
     ["kid_mimic_paddle", "子油学亲油划水"],
     ["kid_hide_behind", "子油躲在亲油辫后"]
