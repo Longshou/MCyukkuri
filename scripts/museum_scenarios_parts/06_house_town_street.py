@@ -2561,12 +2561,13 @@ _gk_pa, _gk_pb, _gk_ca, _gk_cb, _gk_pc, _gk_pd = (_uuid_text('grip_kin', n) for 
 
 
 def _grip_acts(child, start, prefix=''):
-    """Grip, then flick, scold and take the hat in turn (clear of the grip's squeeze every 40 ticks and of the 20-tick contact pause), then let go."""
+    """Grip, then flick, scold and take the hat in turn (clear of the grip's squeeze every 40 ticks and of the 20-tick contact pause), then let go
+    once the 21-tick hat removal has played out in the hand (still inside the grip's 100 ticks)."""
     return [(start, f'yukkuri scenario care_click {sel(child)} {prefix}grip'),
             (start + 22, f'yukkuri scenario care_click {sel(child)} {prefix}flick'),
             (start + 44, f'yukkuri scenario care_click {sel(child)} {prefix}cold'),
             (start + 66, f'yukkuri scenario care_click {sel(child)} {prefix}take_accessory'),
-            (start + 76, f'yukkuri scenario care_click {sel(child)} {prefix}release')]
+            (start + 96, f'yukkuri scenario care_click {sel(child)} {prefix}release')]
 
 
 _gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa', 'gk_ca', 'gk_pb', 'gk_cb', 'gk_pc', 'gk_cc', 'gk_pd', 'gk_cd'),
@@ -2652,7 +2653,7 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
     # and the young let go near 316,
     # so that window is sampled every 2 ticks (capture with --tick-rate 2 so the frames keep up).
     capture=dict(shots=(150,), sequences=((150, 280, 10), (282, 350, 2), (360, 1250, 20)), observe=False,
-                 views={'': dict(position=(10.5, 1.4, -9.5), look_at=(7.3, .5, -6.5),
+                 views={'': dict(position=(7, 1.6, -11.5), look_at=(7, .5, -6),
                                  criteria='近机位看怕主人的笨母亲一家：小油被用力抓起悬空哭喊，帽子在手里从头上拿走、抓握不中断；母亲在一步外磕头求情、'
                                           '帽子摘下后仍继续；松手后母亲过去舔孩子，然后母子回窝紧贴发抖。')}),
     smoke=dict(ticks=1550, commands=_gk_cmds, verify=_grip_kin_check,
