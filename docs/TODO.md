@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
-| 宠物点击即时回应、审问不再久等 | `.worktrees/wp-pet-answers` | interaction/WheelService, interaction/InteractionDispatch, pet/rules/Conscience, pet/PetCare |
 
 ## 玩法待办
 
