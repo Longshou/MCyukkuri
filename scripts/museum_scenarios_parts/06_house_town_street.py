@@ -2360,7 +2360,9 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             # The timid one has learned to dread its owner (fear 50, as after a few blows).
             (30, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             # Three scolds in a row at each pet, 5 s apart.
-            *((t + i, f'yukkuri scenario care_click {sel(n)} cold') for t in (60, 160, 260) for i, n in enumerate(_DC_NAMES)),
+            # (the owner steps up in front of each pet first: the pets mill about, a scold must be heard and within reach)
+            *(c for t in (60, 160, 260) for n, off in _DC_NAMES.items()
+              for c in ((t + off - 1, f'yukkuri scenario owner_at {sel(n)} watch'), (t + off, f'yukkuri scenario care_click {sel(n)} cold'))),
             # The ladder: two strokes, then three praises (praise does not speed the clock the way a stroke's contact does); praise is
             # said within arm's reach, so the owner steps up in front of the pet first.
             *((t + off, f'yukkuri scenario care_click {sel(n)} rub') for t in (400, 530) for n, off in _DC_NAMES.items()),
@@ -2376,9 +2378,11 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (1330, f'yukkuri scenario care_click {sel("dc_bold")} cold'),
             (1380, f'yukkuri scenario care_click {sel("dc_bold")} flick'),
             (1440, f'yukkuri scenario care_click {sel("dc_bold")} cmd_nest'),
-            # The clingy one is stroked into a happy mood, then scolded out of it.
-            *((t, f'yukkuri scenario care_click {sel("dc_clingy")} rub') for t in (1600, 1680, 1760)),
-            (1800, f'yukkuri scenario care_click {sel("dc_clingy")} cold'),
+            # The clingy one is stroked into a happy mood, then scolded out of it (before the bold one's flick: a pet that sees a
+            # blow starts a fright course of its own and would not be happy to begin with).
+            (1040, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'),
+            *((t, f'yukkuri scenario care_click {sel("dc_clingy")} rub') for t in (1060, 1140, 1220)),
+            (1260, f'yukkuri scenario care_click {sel("dc_clingy")} cold'),
             (2650, 'yukkuri scenario tool_operator leave')]
 
 
@@ -2427,8 +2431,8 @@ def _discipline_check(window):
     meals = [(t, m) for u, t, m in _dc_rows(window, 'meal', 'eat tearful=') if u == _dc_t]
     if [(_field(m, 'tearful'), _field(m, 'ceiling_raised')) for _, m in meals] != [('true', 'false'), ('false', 'true')]:
         return f'While cowed the timid pet eats plain grain with tears, then the fine grain lifts it a rung, got {meals}'
-    contrast = [(t, m) for u, t, m in _dc_rows(window, 'course', 'contrast startle') if u == _dc_c and t - start >= 1800]
-    after = [b for b in beats[_dc_c] if b[0] >= 1800]
+    contrast = [(t, m) for u, t, m in _dc_rows(window, 'course', 'contrast startle') if u == _dc_c and t - start >= 1260]
+    after = [b for b in beats[_dc_c] if b[0] >= 1260]
     if not contrast or _field(contrast[0][1], 'face') != 'confused_small' or not after or after[0][1] != 'contrast':
         return f'Scolded out of its happy mood the clingy pet first stares blankly, then the aftermath begins, got {contrast} / {after}'
     if not re.search(rf'\[course\][^\n]*uuid={_dc_c} [^\n]*disciplined beat=contrast [^\n]*kind=(?:grief|terror)', window):
@@ -2442,14 +2446,14 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
     '之后再骂胆小的，喂普通粮它含泪慢嚼、吃完不笑，喂高级粮才露出一点小满足；骂胆大的后再弹额头，它直接哭嚎，叫它回窝它一步三回头、进窝后背对你面壁；'
     '把黏人的摸开心了再突然训斥，它先愣住，再委屈落泪。',
     '约 2 分钟', [
-        *_call_court, *shed(0, -6),
-        # They face south, the owner stands south of them and the nest is north: nobody is in the way of the walk.
+        *_call_court, *shed(0, -6), *shed(-6, 1), *shed(6, 1),
+        # They face south, the owner stands south of them; the timid and clingy pets have their own roofed nests just north of them and the bold one has the far shed, so no nest is left unclaimed to draw them out of the owner's reach.
         yk('reimu', -6, 5, 'dc_timid', uuid=uid('discipline_course', 'timid'), lead=True, boldness=5, attachment=40, self_control=50,
            intelligence=40, nutrition=45, picky=0, yaw=0, extra=_CALM),
         yk('reimu', 0, 5, 'dc_bold', uuid=uid('discipline_course', 'bold'), boldness=95, attachment=20, self_control=70, yaw=0, extra=_CALM),
         yk('reimu', 6, 5, 'dc_clingy', uuid=uid('discipline_course', 'clingy'), boldness=50, attachment=95, self_control=10, intelligence=30,
            yaw=0, extra=_CALM),
-        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), home('dc_bold', 0, -6)], env=DAY, vantage=(0, 14, 180, 20),
+        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), home('dc_timid', -6, 1), home('dc_bold', 0, -6), home('dc_clingy', 6, 1)], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=2700, commands=_dc_cmds, verify=_discipline_check,
                expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=cry_out ',
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
