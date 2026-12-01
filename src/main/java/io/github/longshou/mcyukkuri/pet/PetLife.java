@@ -390,7 +390,8 @@ public final class PetLife {
         animal.showReaction("side_teary", "", FaceTier.Tier.SHORT);
         animal.life().deferSocial(600);
         GameplayLog.event(animal, "pet", "owner return declined owner={} wariness={} dread={} approachChance={}", person.getUUID(), wariness, dread, chance);
-        GameplayLog.event(animal, "greet", "welcome owner={} kind=hang_back dread={} attachment={}", person.getUUID(), dread, personality.attachment());
+        GameplayLog.event(animal, "greet", "welcome owner={} kind={} dread={} attachment={}", person.getUUID(),
+                dread >= OwnerFear.REFUGE_DREAD ? "hang_back" : "aloof", dread, personality.attachment());
         return null;
     }
 

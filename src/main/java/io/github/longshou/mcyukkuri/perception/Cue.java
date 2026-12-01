@@ -40,7 +40,7 @@ public enum Cue {
      */
     OWNER_SCOLD(28, null, true),
     /** The owner strokes one pet: seen by housemates facing it, heard only as a murmur at arm's length, never wakes a sleeper. */
-    OWNER_ATTENDS(6, null, false),
+    OWNER_ATTENDS(8, null, false),
     THUNDER(96, null, true);
 
     public enum Need { WATER, FOOD, PLAY }

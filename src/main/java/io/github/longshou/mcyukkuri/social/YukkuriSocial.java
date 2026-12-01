@@ -216,7 +216,7 @@ public final class YukkuriSocial implements MotorOwner {
                 p.selfControl(), p.friendliness());
     }
     /** An owed apology whose time has come and whose peer is in reach; it may start even in low spirits (see SocialGoal). */
-    public boolean apologyDue() { return apologyPeer != null && task == Task.NONE && apologyTarget() != null; }
+    public boolean apologyDue() { return apologyPeer != null && (task == Task.NONE || humanContact()) && apologyTarget() != null; }
     private YukkuriEntity apologyTarget() {
         if (apologyPeer == null) return null;
         long now = entity.level().getGameTime();
@@ -355,7 +355,12 @@ public final class YukkuriSocial implements MotorOwner {
     }
     public boolean canUse() {
         if (task == Task.ANSWER && !answerOpen()) { stop(); return false; }
-        if (task != Task.NONE) return canContinue();
+        if (task != Task.NONE) {
+            // A contact the owner's scold started while low spirits kept this goal from running is left over here (nothing ticks it);
+            // the apology the same scold made it owe takes the body over from it when its time comes.
+            if (apologyTarget() == null || !humanContact()) return canContinue();
+            stop();
+        }
         if (entity.life().isSleeping()) wasSleeping = true;
         else if (wasSleeping) {
             wasSleeping = false;

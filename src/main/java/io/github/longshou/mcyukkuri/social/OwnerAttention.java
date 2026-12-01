@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class OwnerAttention {
     /** Housemates are jealous only this close to the stroked pet. */
-    public static final double CLOSE = 6;
+    public static final double CLOSE = 8;
 
     private OwnerAttention() {}
 

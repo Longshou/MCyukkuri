@@ -2536,8 +2536,8 @@ add('return_jealousy', 'meadow', '主人回家：迎接、争宠推搡与道歉�
     '约 2 分钟', [
         *_call_court,
         # A walled yard: an attached pet whose owner is out of sight walks after him, so it is shut in with its housemates.
-        box(-6, 0, -2, 6, 2, -2, 'minecraft:stone_bricks'), box(-6, 0, 10, 6, 2, 10, 'minecraft:stone_bricks'),
-        box(-6, 0, -2, -6, 2, 10, 'minecraft:stone_bricks'), box(6, 0, -2, 6, 2, 10, 'minecraft:stone_bricks'),
+        box(-5, 0, -1, 5, 2, -1, 'minecraft:stone_bricks'), box(-5, 0, 9, 5, 2, 9, 'minecraft:stone_bricks'),
+        box(-5, 0, -1, -5, 2, 9, 'minecraft:stone_bricks'), box(5, 0, -1, 5, 2, 9, 'minecraft:stone_bricks'),
         yk('reimu', -2, 2, 'rj_rubbed', uuid=uid('return_jealousy', 'rubbed'), lead=True, boldness=50, attachment=55, friendliness=45, self_control=60,
            yaw=0, extra=_CALM),
         yk('reimu', 2, 2, 'rj_clingy', uuid=uid('return_jealousy', 'clingy'), boldness=60, attachment=95, friendliness=40, self_control=10,
