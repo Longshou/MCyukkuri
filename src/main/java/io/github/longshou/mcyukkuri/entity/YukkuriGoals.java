@@ -438,7 +438,8 @@ final class YukkuriGoals {
                     || owner.family().canAnswerDenial();
         }
         SocialGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return !owner.mind().feeling().subdued() && owner.social().canUse(); }
+        // Low spirits keep a body from chatting, but not from the apology its owner's word made it owe a hurt peer.
+        @Override public boolean canUse() { return (!owner.mind().feeling().subdued() || owner.social().apologyDue()) && owner.social().canUse(); }
         @Override public boolean canContinueToUse() { return owner.social().canContinue(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() { owner.social().tickGoal(); }

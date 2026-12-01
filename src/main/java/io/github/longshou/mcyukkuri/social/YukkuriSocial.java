@@ -215,6 +215,8 @@ public final class YukkuriSocial implements MotorOwner {
         GameplayLog.event(entity, "quarrel", "owner verdict={} peer={} delay={} selfControl={} friendliness={}", how, peerId, delay,
                 p.selfControl(), p.friendliness());
     }
+    /** An owed apology whose time has come and whose peer is in reach; it may start even in low spirits (see SocialGoal). */
+    public boolean apologyDue() { return apologyPeer != null && task == Task.NONE && apologyTarget() != null; }
     private YukkuriEntity apologyTarget() {
         if (apologyPeer == null) return null;
         long now = entity.level().getGameTime();
@@ -795,7 +797,8 @@ public final class YukkuriSocial implements MotorOwner {
             EcologyMovement.halt(entity);
             return;
         }
-        if (!greeted && task == Task.PEER && target instanceof YukkuriEntity peer && !entity.isPassenger()) {
+        // A crowding body needs no greeting stance: it walks up close and faces the one it crowds.
+        if (!greeted && task == Task.PEER && !"crowd".equals(greetWhy) && target instanceof YukkuriEntity peer && !entity.isPassenger()) {
             var arrival = GreetingStance.approach(entity, peer, 1.0, 1.5);
             if (arrival == SurfaceApproach.Result.BLOCKED) {
                 entity.showReaction("surprise", "", FaceTier.Tier.SHORT);
@@ -814,7 +817,11 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         EcologyMovement.halt(entity);
-        if (!greeted && task == Task.PEER && "crowd".equals(greetWhy) && target instanceof YukkuriEntity peer) { crowdContact(peer); return; }
+        if (!greeted && task == Task.PEER && "crowd".equals(greetWhy) && target instanceof YukkuriEntity peer) {
+            if (!turnToFace(peer) && elapsed < duration - 30) return;
+            crowdContact(peer);
+            return;
+        }
         if (!greeted && task == Task.PEER && target instanceof YukkuriEntity peer
                 && entity.dailyLife().nuzzleOnArrival(peer)) return;
         if (!greeted) {
