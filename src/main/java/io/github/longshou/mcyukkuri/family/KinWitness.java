@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
-import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.RamPerson;
@@ -91,7 +90,7 @@ public final class KinWitness extends Goal implements MotorOwner {
             var witness = parent.kinWitness();
             if (witness.pleadingFor(young, actor)) {
                 // Pleading, it is watching that hand: the release, and each further thing done to its young there.
-                if (act == Act.RELEASE) { if (GlassSight.sees(parent, young)) witness.released(); }
+                if (act == Act.RELEASE) { if (Senses.sees(parent, young)) witness.released(); }
                 else if (act != Act.LIFT && act != Act.GRIP) witness.escalate(young, actor, act);
                 continue;
             }
