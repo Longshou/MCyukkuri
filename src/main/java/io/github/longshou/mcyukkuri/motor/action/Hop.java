@@ -404,6 +404,12 @@ public final class Hop implements Action {
         }
         var ability = BodyAbility.of(body);
         SurfaceHost anchor = seatHost != null && body.getVehicle() == seatHost.entity() ? seatHost : null;
+        // The bank leg is admitted against the hull she rides: off it (swept off, picked up, moved to another host) the exit
+        // is over where she physically is, and the caller's own failure path decides what comes next.
+        if (bank != null && anchor == null) {
+            GameplayLog.limited(body, "move", "exit.off_host", 200, "exit ended: no longer on host brim={} bank={}", target, bank);
+            return new Flight(Feasibility.of(Reason.NO_CONTACT, 0, "off_host"), null, null);
+        }
         boolean entering = seatHost != null && anchor == null && target == null && !search.stops(seatHost, body).isEmpty();
         if (entering) {
             var stop = entryFrom(body, from, seatHost.frame(), search.stops(seatHost, body).stream()
