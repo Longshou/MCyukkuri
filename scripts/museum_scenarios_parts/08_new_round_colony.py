@@ -1233,14 +1233,17 @@ def _rump_dance_aq_result(window, trace):
 add('rump_dance_aq', 'headwear', '展示臀部：水生魔理沙戴着帽子摇臀舞', '水生魔理沙戴帽摇臀舞',
     '对信任你的水生魔理沙用互动轮盘「展示臀部」：她转身把屁股对着你，比陆地种更夸张地前倾，脸埋到宽大的圆盆帽檐下，屁股更翘、往外左甩甩右甩甩，帽子随头顶一起摆、不卡进身体；舞完转回来面向你。',
     '约 40 秒', [
+        *_rule_court,
         yk('marisa', 0, 1, 'dancer', aquatic=True, uuid=uid('rump_dance_aq', 'dancer'), lead=True, intelligence=80, friendliness=95,
            self_control=20, boldness=85, skills={'wait': 5}, extra='YukkuriDailyLife:{Boredom:0,Affection:0}', **pair_ready()),
-        *own('dancer')],
+        *own('dancer'), home('dancer', 0, -4)],
     env=DAY, note=NEW + ' 日志 [daily] session reserved kind=DANCE → dance turn round → rump dance done → dance turn back；动作是 rump_dance_aq（读 trace 的 animation）。',
     vantage=(0, 4),
     reads=[('读水生魔理沙', f'yukkuri status {sel("dancer")} raw')],
     smoke=dict(ticks=600, commands=[(1, 'yukkuri scenario tool_operator enter'), (13, f'yukkuri scenario owner_at {sel("dancer")} away'),
+                                    # Asked again 100 ticks later if the first ask came while she was busy (a still pose lasts 80 ticks).
                                     (140, f'yukkuri scenario care_click {sel("dancer")} show_rump'),
+                                    (240, f'yukkuri scenario care_click {sel("dancer")} show_rump'),
                                     (520, 'yukkuri scenario tool_operator leave')],
                expect=[rf'\[daily\][^\n]*uuid={_uuid_text("rump_dance_aq", "dancer")} [^\n]*session reserved kind=DANCE',
                        rf'\[daily\][^\n]*uuid={_uuid_text("rump_dance_aq", "dancer")} [^\n]*dance turn round '],

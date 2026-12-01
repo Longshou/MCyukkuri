@@ -545,14 +545,14 @@ def rump_dance_boat_result(window, trace):
 
 
 pond('rump_dance_boat', '帽船上摇臀舞：脸埋帽里、屁股翘出帽沿', '帽船上摇臀舞，憋不住朝帽外拉',
-     '开朗、无聊又毫无自制力的水生魔理沙坐在静水上的帽船里，舱里还坐着一只会跳的赤油，她肚子里有存货（还没到要上厕所的程度）：她在舱里前扑，把脸埋进帽里、屁股撅过帽沿平面左甩甩右甩甩，帽船跟着轻轻摇，赤油不会被甩出去，帽船也不会翻；摇着摇着憋不住，坐回去转身把屁股朝向帽外的水面，粪便飞过帽沿落进水里，不落进帽里。',
+     '开朗、无聊又毫无自制力的水生魔理沙坐在静水上的帽船里，帽檐上坐着她的一只子油，她肚子里有存货（还没到要上厕所的程度）：她在舱里前扑，把脸埋进帽里、屁股撅过帽沿平面左甩甩右甩甩，帽船跟着轻轻摇，帽檐上的子油不会被甩出去，帽船也不会翻；摇着摇着憋不住，坐回去转身把屁股朝向帽外的水面，粪便飞过帽沿落进水里，不落进帽里。',
      '约 40 秒',
      [captain(dx=bank_dx(0), bladder=66, self_control=0, uuid=uid('rump_dance_boat', 'a'), **_BORED_DANCER),
-      _aquatic_young('rump_dance_boat', 'c1', bank_dx(1), 1, 'baby', 'a', childhood=CHILDHOOD_HOPPING),
+      _aquatic_young('rump_dance_boat', 'c1', bank_dx(1), 1, 'child', 'a'),
       afloat_now('a', water_at(0, 3), True, sel('c1'), food=4, stick=True)],
      note='日志：[daily] seated dance begun → [aquatic] boat_dance start shows=…（跳几遍由热衷度定）→ 每 20 tick 一次憋不住的判定 → [aquatic] boat_dance loosened → '
           'boat_toilet turn → boat_toilet dropped place=cabin … land_distance=落水点/船沿 → boat_toilet stool … in_water=true → boat_dance end reason=loosened。'
-          '帽船只多出约 1.5° 的轻摇（不计入摇船次数），不会 capsized，帽檐上的赤油不会 fall_in。' + _DESIRE_NOTE,
+          '帽船只多出约 1.5° 的轻摇（不计入摇船次数），不会 capsized，帽檐上的子油不会 fall_in（scenario place … place=BRIM）。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
      capture=dict(shots=(1, 200), sequences=((40, 200, 2),), observe=False,
                   views={'stern': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(-1.6, .9, 0)),
