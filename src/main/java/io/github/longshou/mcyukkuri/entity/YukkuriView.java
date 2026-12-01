@@ -171,6 +171,9 @@ public interface YukkuriView {
     List<BodyWound> visibleMarks();
     String contactPose();
     float contactTurn();
+    /** The hand taking the hat off or putting it back ("HAT_REMOVE", "HAT_RETURN" or "") and its progress 0-1, whatever holds the body. */
+    String hatMotion();
+    float hatPhase();
     BlockPos contactAnchor();
     UUID contactWound();
     String tableTool();

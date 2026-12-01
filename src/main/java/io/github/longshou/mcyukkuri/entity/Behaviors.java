@@ -191,6 +191,8 @@ public final class Behaviors {
     public static final String RAIN_HUDDLE_LEFT = "rain_huddle_left", RAIN_HUDDLE_RIGHT = "rain_huddle_right";
     public static final String ROAM = "roam";
     public static final String PROTECT_APPROACH = "protect_approach", PROTECT_TAUNT = "protect_taunt";
+    /** A parent pleading for (or charging the hand that holds) its young, and taking it home after (family/KinWitness). */
+    public static final String KIN_PLEA = "kin_plea";
     public static final String RAIN_RUN = "rain_run";
     public static final String RAIN_SHAKE = "rain_shake";
     public static final String RAIN_WAIT = "rain_wait";

@@ -1,0 +1,401 @@
+package io.github.longshou.mcyukkuri.family;
+
+import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.interaction.OperationLife;
+import io.github.longshou.mcyukkuri.life.GlassSight;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.action.RamPerson;
+import io.github.longshou.mcyukkuri.pet.PetScenes;
+import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.PunishmentReaction;
+import io.github.longshou.mcyukkuri.status.Reactions;
+import java.util.EnumSet;
+import java.util.Locale;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.Vec3;
+
+import static io.github.longshou.mcyukkuri.social.SocialDisposition.ramp;
+
+/**
+ * A parent that sees (or hears) something done to its young by a person (F 6.2.4 亲油面前用力抓孩子). The one shared entry is
+ * {@link #seen}: every act against a young is published there and read by the parents that perceive it ({@link PunishmentReaction#perceives}).
+ * A young gripped hard: the parent's own pet pleads at its owner's feet (the clinging one nuzzles them in tears, the fearful one kowtows
+ * trembling from a step away; it never turns on its owner), a parent not its own charges and shoves the person by its nerve or begs in
+ * fright; each further scold, flick or ornament taken while the grip lasts raises the plea a stage. Let go, the parent goes to lick it
+ * (the shared {@link io.github.longshou.mcyukkuri.social.WoundComfort} session), then both carry a fright home and huddle pressed
+ * together at the nest a while ({@link io.github.longshou.mcyukkuri.mind.EmotionCourse#aftershock}). A gentle lift instead: a trusting
+ * parent smiles at it, a fearful one watches tense. Walking uses the ordinary approach; the shove is the motor's {@link RamPerson}.
+ */
+public final class KinWitness extends Goal implements MotorOwner {
+    /** What a person does to a young, as its parent learns of it. */
+    public enum Act { LIFT, GRIP, SCOLD, FLICK, TAKE_ACCESSORY, RELEASE }
+    private enum Reaction { NUZZLE_PLEA, KOWTOW, CHARGE, CRY_PLEA }
+    private enum Phase { PLEAD, REUNION, HUDDLE }
+
+    /** Parents are looked for this far round the young; whether they perceive it is the senses' answer. */
+    private static final double RANGE = 12;
+    /** The longest plea (a grip lasts 5 s; the hand may also hold on through a reload of the scene). */
+    private static final int PLEA_TICKS = 400;
+    /** Time for the let-go young to land and stop running before the parent gives up the lick and only takes it home. */
+    private static final int REUNION_TICKS = 200;
+    /** The walk home; past it they huddle where they are. */
+    private static final int HOME_TICKS = 400;
+    /** The huddle lasts while the parent's fright is at its peak, within half a minute to a minute (F 「好一阵」). */
+    private static final int HUDDLE_MIN = 600, HUDDLE_MAX = 1200;
+    /** A plea beat repeats after its clip and a short breath; the huddle trembles every three seconds. */
+    private static final int BEAT_GAP = 16, TREMBLE_EVERY = 60;
+    /** Kowtowing and begging in fright keep this far from the person; the clinging plea and the charge come to its feet. */
+    private static final double KOWTOW_DISTANCE = 2.4, CRY_DISTANCE = 3.0;
+    /** Only the boldest wild parent shoves a second time (user ruling Q9: a shove, no damage, a bolder one repeats once). */
+    private static final int SECOND_SHOVE_BOLDNESS = 80;
+
+    private final YukkuriEntity body;
+    private Phase phase;
+    private YukkuriEntity kin;
+    private LivingEntity actor;
+    private Reaction reaction;
+    private int stage, shoves;
+    /** When the step began; when the walk home began (0: still waiting for the lick to end); when the huddle ends (0: not settled). */
+    private long since, homeFrom, nextBeat, until;
+    private boolean leader, settled;
+    /** How the reunion went, for the huddle log ("licked", or why there was no lick). */
+    private String reunited;
+    private RamPerson shove;
+    /** The stand beside a moving person or body, looked for again every half second. */
+    private Vec3 aim;
+    private long aimAt;
+
+    public KinWitness(YukkuriEntity body) {
+        this.body = body;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    // ---- the shared entry -------------------------------------------------------------------------------------------------------
+
+    /** Something {@code actor} did to {@code young} (or a grip it let go): each parent near it that perceives it answers. */
+    public static void seen(YukkuriEntity young, LivingEntity actor, Act act) {
+        if (young.level().isClientSide) return;
+        for (var parent : young.level().getEntitiesOfClass(YukkuriEntity.class, young.getBoundingBox().inflate(RANGE),
+                p -> p != young && p != actor && Bonds.parentOf(p, young))) {
+            var witness = parent.kinWitness();
+            if (witness.pleadingFor(young, actor)) {
+                // Pleading, it is watching that hand: the release, and each further thing done to its young there.
+                if (act == Act.RELEASE) { if (GlassSight.sees(parent, young)) witness.released(); }
+                else if (act != Act.LIFT && act != Act.GRIP) witness.escalate(young, actor, act);
+                continue;
+            }
+            // Anyone else learns of a release by meeting the young later. A young it cannot tell for its own (hatless, to a parent that
+            // cannot see past the hat) is no young of its; a plant-stock parent answers through KinProtection, one paying penance to this
+            // person through the penance itself.
+            if (act == Act.RELEASE || !parent.life().canRecognize(young) || PunishmentReaction.decidesAsPlantParent(parent, young, actor)
+                    || parent.pet().conscience().payingTo(actor) || !PunishmentReaction.perceives(parent, young, actor)) continue;
+            switch (act) {
+                case LIFT -> witness.lifted(young, actor);
+                case GRIP -> witness.gripped(young, actor);
+                // A scold or flick shows it a young held in that hand it had not seen gripped.
+                default -> {
+                    if (young.operations().pose() == OperationLife.Pose.GRIP && actor.getUUID().equals(young.operations().operator()))
+                        witness.gripped(young, actor);
+                }
+            }
+        }
+    }
+
+    /** This parent's plea for {@code young} owns its answer to what {@code actor} does to it (no separate witness flinch or flight). */
+    public boolean pleadingFor(YukkuriEntity young, LivingEntity actor) {
+        return phase == Phase.PLEAD && kin == young && this.actor == actor;
+    }
+
+    private void lifted(YukkuriEntity young, LivingEntity person) {
+        var p = body.life().personality();
+        boolean owned = body.pet().ownedBy(person.getUUID());
+        double dread = SocialDisposition.ownerDread(body, person.getUUID());
+        // Carried gently by an owner it trusts, the young is safe: a parent fond of its owner and not afraid of it smiles.
+        boolean calm = owned && ramp(p.attachment(), 40, 85) * (1 - dread) > .45;
+        body.getLookControl().setLookAt(young, 30, 30);
+        body.forceReaction(calm ? "closed_smile" : "pursed", "", FaceTier.Tier.MEDIUM);
+        GameplayLog.event(body, "kin", "witness parent={} child={} act=lift reaction={} owned={} attachment={} dread={} by={}", body.getId(),
+                young.getUUID(), calm ? "calm_smile" : "tense_watch", owned, p.attachment(), round(dread), person.getUUID());
+    }
+
+    private void gripped(YukkuriEntity young, LivingEntity person) {
+        if (pleadingFor(young, person)) return;
+        var p = body.life().personality();
+        boolean owned = body.pet().ownedBy(person.getUUID());
+        double dread = SocialDisposition.ownerDread(body, person.getUUID());
+        double nerve = ramp(p.boldness(), 35, 75) * (1 - .6 * ramp(p.fear(person.getUUID()), 20, 70));
+        // Its own owner: the clinging one comes to the feet, one that dreads the owner more than it clings kowtows from a step away.
+        // Anyone else: a bold one charges, the rest beg in fright.
+        Reaction chosen = owned ? (ramp(p.attachment(), 40, 85) * (1 - .5 * dread) > dread ? Reaction.NUZZLE_PLEA : Reaction.KOWTOW)
+                : nerve > .5 ? Reaction.CHARGE : Reaction.CRY_PLEA;
+        boolean mobile = mobile();
+        GameplayLog.event(body, "kin", "witness parent={} child={} act=grip reaction={} stage=1 owned={} attachment={} boldness={} dread={} nerve={} mobile={} by={}",
+                body.getId(), young.getUUID(), id(chosen), owned, p.attachment(), p.boldness(), round(dread), round(nerve), mobile, person.getUUID());
+        body.getLookControl().setLookAt(young, 30, 30);
+        body.forceReaction(face(chosen, 1), line(chosen), FaceTier.Tier.MEDIUM);
+        if (!mobile) return;
+        stop();
+        phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0;
+        since = body.level().getGameTime(); nextBeat = since;
+    }
+
+    private void escalate(YukkuriEntity young, LivingEntity person, Act act) {
+        if (!body.life().canRecognize(young)) {
+            // Its hat pulled off before a parent that cannot see past it: the young in the hand is a stranger now, and the plea dies
+            // into a blank stare (the recognition rule, kin no exception).
+            GameplayLog.event(body, "kin", "witness parent={} child={} act={} reaction=unrecognized stage={} intelligence={} by={}", body.getId(),
+                    young.getUUID(), act.name().toLowerCase(Locale.ROOT), stage, body.life().personality().intelligence(), person.getUUID());
+            body.forceReaction("blank_confused", "", FaceTier.Tier.MEDIUM);
+            stopMoving();
+            end();
+            return;
+        }
+        stage = Math.min(3, stage + 1);
+        nextBeat = body.level().getGameTime();
+        GameplayLog.event(body, "kin", "witness parent={} child={} act={} reaction={} stage={} by={}", body.getId(), young.getUUID(),
+                act.name().toLowerCase(Locale.ROOT), id(reaction), stage, person.getUUID());
+        body.forceReaction(face(reaction, stage), line(reaction), FaceTier.Tier.MEDIUM);
+    }
+
+    private void released() {
+        stopMoving();
+        phase = Phase.REUNION;
+        since = body.level().getGameTime();
+        GameplayLog.event(body, "kin", "release parent={} child={} stage={} reaction={} by={}", body.getId(), kin.getUUID(), stage, id(reaction), actor.getUUID());
+    }
+
+    // ---- the goal -----------------------------------------------------------------------------------------------------------------
+
+    @Override public String ownerId() { return Behaviors.KIN_PLEA; }
+    @Override public boolean active() { return phase != null; }
+    @Override public boolean requiresUpdateEveryTick() { return true; }
+
+    // The lick itself is the shared comfort session's (its own goal); the huddle waits for it to finish. A step no longer wanted
+    // (the grip over unseen, the time gone, the body taken by something urgent) is forgotten; a higher goal only pauses it.
+    @Override public boolean canUse() { return phase != null && kept() && !body.woundComfort().active(); }
+    @Override public boolean canContinueToUse() { return canUse(); }
+
+    private boolean kept() {
+        if (wanted()) return true;
+        end();
+        return false;
+    }
+
+    private boolean wanted() {
+        long now = body.level().getGameTime();
+        if (!kin.isAlive() || kin.level() != body.level() || !body.isAlive()) return false;
+        return switch (phase) {
+            // Judged seen when it began; a parent kowtowing to the hand does not un-see the young held in it.
+            case PLEAD -> now - since < PLEA_TICKS && mobile() && actor.isAlive() && kin.operations().pose() == OperationLife.Pose.GRIP
+                    && body.distanceToSqr(kin) <= RANGE * RANGE;
+            case REUNION -> now - since < REUNION_TICKS + HOME_TICKS && mobile();
+            case HUDDLE -> (until != 0 ? now < until : homeFrom != 0 ? now - homeFrom < HOME_TICKS + 40 : now - since < PLEA_TICKS + HOME_TICKS) && mobile()
+                    && (leader || kin.kinWitness().phase == Phase.HUDDLE && kin.kinWitness().kin == body);
+        };
+    }
+
+    private boolean mobile() {
+        return Reactions.free(body) && !body.isLeashed() && !body.isPanicking() && !body.body().weak()
+                && !body.life().isSleeping() && !body.life().hasUrgentNeed();
+    }
+
+    @Override public void tick() {
+        switch (phase) {
+            case PLEAD -> plead();
+            case REUNION -> reunion();
+            case HUDDLE -> huddle();
+        }
+    }
+
+    private void plead() {
+        long now = body.level().getGameTime();
+        if (shove != null) {
+            if (body.motor().current() == shove) return;
+            shove = null;
+            nextBeat = now;
+        }
+        if (reaction == Reaction.CHARGE && shoves < (stage >= 2 && body.life().personality().boldness() >= SECOND_SHOVE_BOLDNESS ? 2 : 1)) {
+            var stroke = RamPerson.shove(actor);
+            if (stroke.check(body).ok()) {
+                if (body.motor().run(this, stroke)) { shove = stroke; shoves++; return; }
+                shoves = 2;
+            } else if (SurfaceApproach.walkResult(body, RamPerson.approach(body, actor), actor, 1.25) == SurfaceApproach.Result.BLOCKED) {
+                GameplayLog.event(body, "kin", "charge blocked parent={} child={}", body.getId(), kin.getUUID());
+                shoves = 2;
+            }
+            return;
+        }
+        double reach = switch (reaction) {
+            case NUZZLE_PLEA, CHARGE -> (actor.getBbWidth() + body.getBbWidth()) / 2 + .15;
+            case KOWTOW -> KOWTOW_DISTANCE;
+            case CRY_PLEA -> CRY_DISTANCE;
+        };
+        double flat = body.position().subtract(actor.position()).horizontalDistance();
+        // No way to its feet: it pleads from where it is.
+        if (flat > reach + .5 && walkBeside(actor, reach, 1.15) != SurfaceApproach.Result.BLOCKED) return;
+        SurfaceApproach.halt(body);
+        SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), actor.position()));
+        if (now < nextBeat) return;
+        var clip = clip(reaction, stage);
+        // One face per stage, held through the repeated plea (a looping action keeps its face).
+        PetScenes.act(body, clip, face(reaction, stage), "", clip.durationTicks(), actor);
+        nextBeat = now + clip.durationTicks() + BEAT_GAP;
+    }
+
+    private void reunion() {
+        long now = body.level().getGameTime();
+        // Straight to it: it lands and stops running, then the lick (or the reason there is none) and home together.
+        if (!kin.onGround() || kin.isPanicking() || kin.operations().active()) {
+            if (now - since < REUNION_TICKS) {
+                walkBeside(kin, (kin.getBbWidth() + body.getBbWidth()) / 2 + .2, 1.15);
+                return;
+            }
+            home("child_unsettled");
+            return;
+        }
+        String refused = body.woundComfort().reunite(kin);
+        GameplayLog.event(body, "kin", "comfort_lick parent={} child={} started={} reason={}", body.getId(), kin.getUUID(), refused == null,
+                refused == null ? "none" : refused);
+        // Started: the comfort session's goal takes the body now, and this one takes it back for the huddle when it ends.
+        home(refused == null ? "licked" : refused);
+    }
+
+    /** After the lick (or without one) mother and young go home together; the young trails its mother. */
+    private void home(String after) {
+        stopMoving();
+        reunited = after;
+        phase = Phase.HUDDLE; leader = true; settled = false; until = homeFrom = 0;
+        since = body.level().getGameTime(); nextBeat = since;
+        var follower = kin.kinWitness();
+        follower.stop();
+        follower.phase = Phase.HUDDLE; follower.kin = body; follower.actor = actor; follower.leader = false; follower.settled = false;
+        follower.until = follower.homeFrom = 0; follower.since = since; follower.nextBeat = since; follower.stage = stage;
+    }
+
+    /**
+     * The fright both carry home starts once the lick is over (a fright's own goal would take the body before the comfort session's):
+     * the more the parent clings and the more was done to the young before its eyes, the stronger.
+     */
+    private void shaken() {
+        var p = body.life().personality();
+        float parentPower = (float) (.3 + .3 * ramp(p.attachment(), 30, 85) + .1 * (stage - 1));
+        float youngPower = .5f + .1f * stage;
+        var parentFeeling = body.mind().feeling().aftershock(actor, parentPower);
+        var youngFeeling = kin.mind().feeling().aftershock(actor, youngPower);
+        GameplayLog.event(body, "kin", "aftershock parent={} child={} parent_course={} child_course={} reunion={}", body.getId(), kin.getUUID(),
+                name(parentFeeling), name(youngFeeling), reunited);
+    }
+
+    private void huddle() {
+        long now = body.level().getGameTime();
+        if (homeFrom == 0) {
+            homeFrom = now;
+            if (leader) shaken();
+        }
+        if (!settled) {
+            boolean there = leader ? walkHome(now) : besideLeader(now);
+            if (!there) return;
+            settled = true;
+            if (leader) {
+                int hold = Mth.clamp(body.mind().feeling().untilEased(), HUDDLE_MIN, HUDDLE_MAX);
+                until = now + hold;
+                kin.kinWitness().until = until;
+                GameplayLog.event(body, "kin", "nest_huddle parent={} child={} nest={} hold={} after={} course={}", body.getId(), kin.getUUID(),
+                        body.life().homeStand() == null ? "none" : body.life().homeStand().toShortString(), hold, now - homeFrom,
+                        body.mind().feeling().describe());
+            } else GameplayLog.event(body, "kin", "huddle joined child={} parent={} after={}", body.getId(), kin.getUUID(), now - homeFrom);
+        }
+        SurfaceApproach.halt(body);
+        // Pressed together: each turns to the other and shakes, wearing whatever face its fright has reached.
+        if (kin.kinWitness().settled) SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), kin.position()));
+        if (now >= nextBeat) {
+            var face = body.mind().feeling().moodFace();
+            PetScenes.act(body, YukkuriAction.TREMBLE, face == null ? "teary" : face, "", YukkuriAction.TREMBLE.durationTicks(), kin);
+            nextBeat = now + TREMBLE_EVERY;
+        }
+    }
+
+    /** The parent to its nest's rest place; with no nest, or none in reach in time, it huddles where it stands. */
+    private boolean walkHome(long now) {
+        var bed = body.life().homeStand();
+        var rest = bed == null ? null : FamilyNest.restPosition(body, bed);
+        if (rest == null || now - homeFrom >= HOME_TICKS || !body.life().mayReturnToBed(bed)) return true;
+        if (body.distanceToSqr(rest) < .16) return true;
+        if (!body.life().walkToBed(bed, rest, .9) || SurfaceApproach.lastResult(body, rest) == SurfaceApproach.Result.BLOCKED) {
+            GameplayLog.event(body, "kin", "huddle home unreachable parent={} nest={}", body.getId(), bed.toShortString());
+            return true;
+        }
+        return false;
+    }
+
+    /** The young walks up against its parent once the parent is home (it trails it there). */
+    private boolean besideLeader(long now) {
+        var parent = kin;
+        double touch = (parent.getBbWidth() + body.getBbWidth()) / 2;
+        if (parent.kinWitness().settled && body.position().subtract(parent.position()).horizontalDistance() < touch + .3) return true;
+        if (now - homeFrom >= HOME_TICKS + 40) return true;
+        return walkBeside(parent, touch + .05, 1.0) == SurfaceApproach.Result.BLOCKED && parent.kinWitness().settled;
+    }
+
+    private SurfaceApproach.Result walkBeside(LivingEntity other, double distance, double speed) {
+        long now = body.level().getGameTime();
+        if (aim == null || now >= aimAt) { aim = SurfaceApproach.beside(body, other, distance, 1.0); aimAt = now + 10; }
+        return aim == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(body, aim, other, speed);
+    }
+
+    @Override public void stop() { stopMoving(); }
+
+    private void end() {
+        if (phase == Phase.PLEAD)
+            GameplayLog.event(body, "kin", "plea ended parent={} child={} stage={} gripped={}", body.getId(), kin.getUUID(), stage,
+                    kin.operations().pose() == OperationLife.Pose.GRIP);
+        if (phase == Phase.HUDDLE && leader)
+            GameplayLog.event(body, "kin", "huddle ended parent={} child={} settled={} course={}", body.getId(), kin.getUUID(), settled,
+                    body.mind().feeling().describe());
+        phase = null; kin = null; actor = null; reaction = null; shove = null; reunited = null;
+        stage = shoves = 0; until = homeFrom = 0; settled = leader = false;
+    }
+
+    private void stopMoving() {
+        body.motor().cancel(this, "kin_witness_ended");
+        shove = null;
+        aim = null;
+        SurfaceApproach.stopWalking(body);
+    }
+
+    // ---- faces and clips --------------------------------------------------------------------------------------------------------
+
+    private static String face(Reaction r, int stage) {
+        int i = Math.clamp(stage, 1, 3) - 1;
+        return switch (r) {
+            case NUZZLE_PLEA -> new String[]{"teary", "cry", "open_cry"}[i];
+            case KOWTOW -> new String[]{"teary_frown", "cry", "horrified"}[i];
+            case CHARGE -> new String[]{"angry", "angry_stare", "fierce"}[i];
+            case CRY_PLEA -> new String[]{"horrified", "cry", "open_cry"}[i];
+        };
+    }
+
+    private static YukkuriAction clip(Reaction r, int stage) {
+        return switch (r) {
+            case NUZZLE_PLEA -> stage < 3 ? YukkuriAction.NUZZLE : YukkuriAction.BEG;
+            case KOWTOW -> stage < 3 ? YukkuriAction.BOW : YukkuriAction.THUNDER_COWER;
+            case CHARGE -> YukkuriAction.BRACE;
+            case CRY_PLEA -> stage < 3 ? YukkuriAction.BEG : YukkuriAction.THUNDER_COWER;
+        };
+    }
+
+    /** Existing lines until the dialogue package writes the kin plea, curse, reunion and huddle lines (see the package report). */
+    private static String line(Reaction r) { return r == Reaction.CHARGE ? Behaviors.PROTECT_TAUNT : "plea_spare"; }
+
+    private static String id(Reaction r) { return r.name().toLowerCase(Locale.ROOT); }
+    private static String name(Enum<?> kind) { return kind == null ? "none" : kind.name().toLowerCase(Locale.ROOT); }
+    private static double round(double v) { return Math.round(v * 100) / 100.0; }
+}

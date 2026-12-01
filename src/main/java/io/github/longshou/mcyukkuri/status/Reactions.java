@@ -390,6 +390,8 @@ public final class Reactions {
                 if (PunishmentReaction.decidesAsPlantParent(z, y, danger) && PunishmentReaction.perceives(z, y, danger)) continue;
                 // A parent paying penance to the owner who strikes its young answers through the penance, not by fleeing the owner.
                 if (z.pet().conscience().payingTo(danger) && ProtectivePuff.parentOf(y, z)) continue;
+                // Nor does a parent already pleading for this young in that hand (family/KinWitness): it stays at the feet it begs at.
+                if (z.kinWitness().pleadingFor(y, danger)) continue;
                 z.status().reactions().threat().heard(danger, now);
             }
         }

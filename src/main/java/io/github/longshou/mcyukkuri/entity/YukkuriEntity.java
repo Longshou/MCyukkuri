@@ -45,6 +45,7 @@ import io.github.longshou.mcyukkuri.shop.ShopWindow;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.KinProtection;
+import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
@@ -798,6 +799,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     public String contactPose(){ return sync().contactPose(); }
     public float contactTurn(){ return sync().contactTurn(); }
+    public String hatMotion(){ return sync().hatMotion(); }
+    public float hatPhase(){ return sync().hatPhase(); }
+    public void syncHatMotion(String motion,float phase){ sync().syncHatMotion(motion, phase); }
     public int visibleHairLoss(){ return sync().visibleHairLoss(); }
     public void syncOperation(String pose,float turn){ sync().syncOperation(pose, turn); }
     public void syncOperationAnchor(BlockPos anchor){ sync().syncOperationAnchor(anchor); }
@@ -890,11 +894,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override
     protected void registerGoals() {
         kinProtection = new KinProtection(this);
+        kinWitness = new KinWitness(this);
         goals = new YukkuriGoals(this, goalSelector);
         goals.registerGoals();
     }
 
     public KinProtection kinProtection() { return kinProtection; }
+    public KinWitness kinWitness() { return kinWitness; }
 
     /** One exclusive track: changing action or returning to idle discards every previous pose. */
     public boolean playAction(String id) {
@@ -1713,6 +1719,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     // Assigned only inside Mob.registerGoals; it owns the selector's exact Goal identity bindings.
     private YukkuriGoals goals;
     private KinProtection kinProtection;
+    private KinWitness kinWitness;
     public RoamingGoal roaming() { return goals == null ? null : goals.roaming(); }
     /** Actual selector entries only; observing never starts or probes a Goal. */
     public List<String> runningGoalIds() { return goals.runningGoalIds(); }

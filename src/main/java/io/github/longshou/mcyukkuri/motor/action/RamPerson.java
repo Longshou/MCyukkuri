@@ -19,16 +19,23 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** One low contact stroke. The skinned reach, impact and recovery use the same clip as pane ramming. */
+/**
+ * One low contact stroke. The skinned reach, impact and recovery use the same clip as pane ramming. A territorial bump stings a little;
+ * a {@link #shove} (a parent charging the one who holds its young) only pushes.
+ */
 public final class RamPerson implements Action {
     private static final String CLIP = RamContact.CLIP;
     private final LivingEntity target;
+    private final boolean hurts;
     private Vec3 stand, direction;
     private double stroke;
     private int tick;
     private long started;
 
-    public RamPerson(LivingEntity target) { this.target = target; }
+    public RamPerson(LivingEntity target) { this(target, true); }
+    private RamPerson(LivingEntity target, boolean hurts) { this.target = target; this.hurts = hurts; }
+    /** The same stroke with no damage: a push and nothing more (Q9: a wild parent never hurts the player). */
+    public static RamPerson shove(LivingEntity target) { return new RamPerson(target, false); }
     @Override public String id() { return CLIP; }
 
     public static Vec3 approach(YukkuriEntity body, LivingEntity target) {
@@ -69,11 +76,12 @@ public final class RamPerson implements Action {
                 return Outcome.of(Reason.NO_CONTACT, distance, "person_moved_or_stroke_blocked");
             // A territorial bump is a warning. Leave at least half a heart even on a wounded person.
             boolean peer = target instanceof YukkuriEntity;
-            float damage = Math.clamp(target.getHealth() - 1, 0, peer ? .5f : 1);
+            float damage = hurts ? Math.clamp(target.getHealth() - 1, 0, peer ? .5f : 1) : 0;
             boolean hurt = damage > 0 && target.hurt(body.damageSources().mobAttack(body), damage);
             target.knockback(peer ? .20 : .25, -direction.x, -direction.z);
             target.hurtMarked = true;
-            GameplayLog.event(body, "home-claim", "territory ram target={} damage={}", target.getUUID(), hurt ? damage : 0);
+            if (hurts) GameplayLog.event(body, "home-claim", "territory ram target={} damage={}", target.getUUID(), hurt ? damage : 0);
+            else GameplayLog.event(body, "kin", "charge shove target={} damage=0", target.getUUID());
         }
         return ++tick >= clip.length() ? new Outcome.Done("territory_ram_finished")
                 : new Running(clip.length() - tick, TravelMode.CONSUMED);

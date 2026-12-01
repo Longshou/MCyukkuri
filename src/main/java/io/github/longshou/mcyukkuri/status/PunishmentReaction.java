@@ -53,11 +53,12 @@ public final class PunishmentReaction {
         return Senses.sees(witness, target) && Senses.sees(witness, punisher);
     }
 
-    static boolean decidesAsPlantParent(YukkuriEntity parent, YukkuriEntity child, LivingEntity actor) {
+    public static boolean decidesAsPlantParent(YukkuriEntity parent, YukkuriEntity child, LivingEntity actor) {
         return isHuman(actor) && Custody.samePlantStock(parent, child) && ProtectivePuff.parentOf(child, parent);
     }
 
-    static boolean perceives(YukkuriEntity observer, YukkuriEntity target, LivingEntity punisher) {
+    /** The one perception test for an act on a body: the observer sees both, or hears the blow land. */
+    public static boolean perceives(YukkuriEntity observer, YukkuriEntity target, LivingEntity punisher) {
         return observer != target && observer != punisher && !observer.grieving()
                 && (sees(observer, target, punisher) || Senses.perceives(observer, target.getEyePosition(), null, Cue.BLOW) != null);
     }
@@ -172,6 +173,8 @@ public final class PunishmentReaction {
             // Hearing the blow moves a witness; only seeing the punisher at it teaches fear of the punisher.
             if (sees(observer, target, punisher) && LearnedFear.eligible(observer) && !observer.operations().active())
                 LearnedFear.remember(observer, target, punisher, incident);
+            // A parent pleading for its young in this hand answers through its plea (family/KinWitness), not with a flinch of its own.
+            if (observer.kinWitness().pleadingFor(target, punisher)) continue;
             boolean glass = !observer.hasLineOfSight(target) || !observer.hasLineOfSight(punisher);
             if (decidesAsPlantParent(observer, target, punisher)) {
                 String choice = observer.kinProtection().witnessed(target, punisher, humanInjury);

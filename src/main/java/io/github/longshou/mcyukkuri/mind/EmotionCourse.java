@@ -466,6 +466,29 @@ public final class EmotionCourse {
     }
 
     /**
+     * A fright that outlasts the danger itself (F 6.2.4: a young gripped hard before its parent's eyes, then let go): a fright course
+     * about {@code by} for the young and for its parent alike. On an owner's own pet it is the owner's aftermath (its recovery ladder from
+     * the bottom rung, so a stroke or praise leads it back up); an aftermath of that owner already running on it turns into this fright,
+     * one course at a time. A deeper feeling of its own (a mourning) is left to run. Returns the kind it now feels, or null.
+     */
+    public Kind aftershock(LivingEntity by, float power) {
+        if (entity.level().isClientSide || !entity.isAlive() || entity.body().dying()) return kind;
+        boolean owned = entity.pet().ownedBy(by.getUUID());
+        if (disciplined()) {
+            GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={} by=aftershock", kind.name().toLowerCase(Locale.ROOT), length, about);
+            clear();
+        }
+        boolean begun = start(Kind.TERROR, power, by.getUUID(), entity.blockPosition(), owned ? EmotionEvent.DISCIPLINED : null);
+        if (begun && owned) { beat = 0; rung = 0; rungSince = entity.level().getGameTime(); }
+        GameplayLog.event(entity, "course", "aftershock kind={} begun={} strength={} length={} owned={} by={}",
+                kind == null ? "none" : kind.name().toLowerCase(Locale.ROOT), begun, Math.round(power * 100) / 100f, length, owned, by.getUUID());
+        return kind;
+    }
+
+    /** Ticks until the course eases past its peak (0 when it already has, or none runs): how long a fright keeps it pressed down. */
+    public int untilEased() { return kind == null ? 0 : Math.max(0, easingStart() - elapsed); }
+
+    /**
      * Forgiven after owning up (a penance's pardon): a short, cautious tail of a teary little smile instead of joy at once (F 6.1 原谅后的余韵);
      * the more it dreads its owner the longer it lasts. A stronger feeling of its own is left to run.
      */

@@ -237,6 +237,18 @@ public final class WoundComfort {
         return begin(found);
     }
 
+    /**
+     * A parent that just begged for its young in a person's hand goes to lick it the moment it is let go (family/KinWitness): no noticing
+     * scan and no chance to decline, and the ordeal counts as a hurt it saw. The same walk, contact and receiver as any comfort. Returns
+     * why it cannot (null: the session has begun).
+     */
+    public String reunite(YukkuriEntity child) {
+        child.woundComfort().hurtAt = entity.level().getGameTime();
+        String why = whyNot(child);
+        if (why != null) return why;
+        return begin(child) ? null : "begin_refused";
+    }
+
     static final boolean DEBUG = false;
 
     private boolean begin(YukkuriEntity victim) {

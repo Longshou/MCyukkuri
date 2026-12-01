@@ -70,7 +70,7 @@ public final class WoundPlacement {
     }
     public static WoundSurface.AttachmentLifts pregnancyLifts(YukkuriEntity e) {
         var frame=poseFrame(e);
-        return WoundSurface.get(e.subspecies().assetId()).pregnancyLifts(frame.action(),frame.seconds(),e.contactPose(),e.contactTurn(),e.livePregnancyProgress());
+        return WoundSurface.get(e.subspecies().assetId()).pregnancyLifts(frame.action(),frame.seconds(),e.hatMotion(),e.hatPhase(),e.livePregnancyProgress());
     }
     public static WoundSurface.Hit hit(YukkuriEntity e,DamageSource source){return hit(e,source,true);}
     /** Lowest posed tissue touching the supporting floor, including the body's actual rolling angle. */

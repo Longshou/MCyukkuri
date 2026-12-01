@@ -2554,6 +2554,125 @@ add('return_jealousy', 'meadow', '主人回家：迎接、争宠推搡与道歉�
                        r'\[social\][^\n]*reconcile answered peer='],
                forbid=[]))
 
+# ====================================================================================================== a young gripped before its parent
+# family/KinWitness: the parent pleads (or charges) while the hand grips its young, each scold, flick or taken hat raising the plea; let go,
+# it licks the young (WoundComfort) and both carry a fright home to huddle at the nest (EmotionCourse.aftershock). A gentle lift is the contrast.
+_gk_pa, _gk_pb = _uuid_text('grip_kin', 'pa'), _uuid_text('grip_kin', 'pb')
+
+
+def _grip_acts(child, start, prefix=''):
+    """Grip, then flick, scold and take the hat in turn (clear of the grip's squeeze every 40 ticks and of the 20-tick contact pause), then let go."""
+    return [(start, f'yukkuri scenario care_click {sel(child)} {prefix}grip'),
+            (start + 22, f'yukkuri scenario care_click {sel(child)} {prefix}flick'),
+            (start + 44, f'yukkuri scenario care_click {sel(child)} {prefix}cold'),
+            (start + 66, f'yukkuri scenario care_click {sel(child)} {prefix}take_accessory'),
+            (start + 76, f'yukkuri scenario care_click {sel(child)} {prefix}release')]
+
+
+_gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa', 'gk_ca', 'gk_pb', 'gk_cb'),
+            # The fearful mother has learned to dread her owner (fear 50, as after a few blows).
+            (25, f'yukkuri scenario care_click {sel("gk_pb")} fear_owner'),
+            # The contrast first: each young is lifted gently and set down again before its mother.
+            (40, f'yukkuri scenario care_click {sel("gk_ca")} lift'), (75, f'yukkuri scenario care_click {sel("gk_ca")} release'),
+            (100, f'yukkuri scenario care_click {sel("gk_cb")} lift'), (135, f'yukkuri scenario care_click {sel("gk_cb")} release'),
+            *_grip_acts('gk_ca', 170), *_grip_acts('gk_cb', 480),
+            (1500, 'yukkuri scenario tool_operator leave')]
+
+
+def _gk_rows(window, prefix):
+    return _dc_rows(window, 'kin', prefix)
+
+
+def _grip_kin_check(window):
+    stages = {u: [(_field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, _, m in _gk_rows(window, 'witness ') if v == u]
+              for u in (_gk_pa, _gk_pb)}
+    lifts = {u: [r for a, r, _ in rows if a == 'lift'] for u, rows in stages.items()}
+    if lifts != {_gk_pa: ['calm_smile'], _gk_pb: ['tense_watch']}:
+        return f'A gentle lift: the trusting mother smiles, the fearful one watches tense, got {lifts}'
+    grip_a = [(a, r, s) for a, r, s in stages[_gk_pa] if a != 'lift']
+    if grip_a != [('grip', 'nuzzle_plea', '1'), ('flick', 'nuzzle_plea', '2'), ('scold', 'nuzzle_plea', '3'), ('take_accessory', 'nuzzle_plea', '3')]:
+        return f"The clinging, clever mother nuzzles at the owner's feet and her plea rises a stage per act (capped at 3), got {grip_a}"
+    grip_b = [(a, r, s) for a, r, s in stages[_gk_pb] if a != 'lift']
+    if grip_b != [('grip', 'kowtow', '1'), ('flick', 'kowtow', '2'), ('scold', 'kowtow', '3'), ('take_accessory', 'unrecognized', '3')]:
+        return f'The fearful mother kowtows from a step away, and once the hat is off she no longer knows her young, got {grip_b}'
+    after = [_field(m, 'reason') for v, _, m in _gk_rows(window, 'comfort_lick ') if v == _gk_pa]
+    if after != ['none']:
+        return f'Let go, the clinging mother goes to lick her young at once, got {after}'
+    if [v for v, _, _ in _gk_rows(window, 'release ')] != [_gk_pa]:
+        return 'Only the mother still pleading (the clinging one) answers the release'
+    shock = [(_field(m, 'parent_course'), _field(m, 'child_course')) for v, _, m in _gk_rows(window, 'aftershock ') if v == _gk_pa]
+    # A young that lost its hat to the hand may already grieve it (the deeper feeling, one course at a time): its huddle is the same.
+    if len(shock) != 1 or shock[0][0] != 'terror' or shock[0][1] not in ('terror', 'grief'):
+        return f'After the lick the mother carries a fright home, the young a fright or its grief over the hat, got {shock}'
+    if not [m for v, _, m in _gk_rows(window, 'nest_huddle ') if v == _gk_pa and _field(m, 'nest') != 'none']:
+        return 'The clinging mother takes her young home and huddles at her own nest'
+    return None
+
+
+add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐与回窝紧贴', '当着亲油的面用力抓孩子',
+    '两对自家母子。先轻轻抱起每只小油再放下：信任你的母亲（黏人）放心地笑着看，怕你的母亲紧绷着盯着。'
+    '再当着母亲的面「用力抓」小油，依次弹额头、训斥、取下饰物，然后松手：黏人的母亲冲到你脚边含泪蹭脚求情，每多做一件就哭得更凶，绝不咬你；'
+    '松手后她立刻过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。怕你的母亲在一步外发抖磕头；她不够聪明，孩子的饰物一被摘掉她就认不出孩子了，愣愣地停下。',
+    '约 1 分钟', [
+        *_call_court, *shed(-6, -7), *shed(6, -7),
+        yk('reimu', -6, 0, 'gk_pa', uuid=uid('grip_kin', 'pa'), lead=True, boldness=50, attachment=95, intelligence=80, self_control=50,
+           yaw=0, extra=_CALM),
+        yk('reimu', -6, 2, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
+           extra=_CALM),
+        yk('reimu', 6, 0, 'gk_pb', uuid=uid('grip_kin', 'pb'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=0, extra=_CALM),
+        yk('reimu', 6, 2, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
+           extra=_CALM),
+        *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), home('gk_pa', -6, -7), home('gk_pb', 6, -7)],
+    env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=1550, commands=_gk_cmds, verify=_grip_kin_check,
+               expect=[r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=lift reaction=calm_smile ',
+                       r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=nuzzle_plea stage=1 ',
+                       r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=kowtow stage=1 ',
+                       r'\[kin\][^\n]*act=take_accessory reaction=unrecognized ',
+                       r'\[headwear\][^\n]*hat motion=HAT_REMOVE [^\n]*hold=GRIP',
+                       r'\[kin\][^\n]*comfort_lick parent=\d+ child=\S+ started=true ',
+                       r'\[comfort\][^\n]*mouth contact started',
+                       r'\[kin\][^\n]*aftershock [^\n]*parent_course=terror child_course=(?:terror|grief) ',
+                       r'\[kin\][^\n]*nest_huddle parent=', r'\[kin\][^\n]*huddle joined child='],
+               forbid=[r'\[kin\][^\n]*charge shove', r'territory ram', r'reaction=charge',
+                       rf'\[punishment\][^\n]*uuid=(?:{_gk_pa}|{_gk_pb}) [^\n]*witness victim=']))
+
+_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_grip_acts('gkw_child', 60, 'stranger_'),
+             (900, 'yukkuri scenario tool_operator leave')]
+
+
+def _grip_kin_wild_check(window):
+    pa = _uuid_text('grip_kin_wild', 'parent')
+    seen = [(_field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, _, m in _gk_rows(window, 'witness ') if v == pa]
+    if seen[:1] != [('grip', 'charge', '1')] or [s for _, _, s in seen] != ['1', '2', '3', '3']:
+        return f'The bold stray mother charges the stranger gripping her young and her anger rises a stage per act, got {seen}'
+    shoves = [_field(m, 'damage') for v, _, m in _gk_rows(window, 'charge shove ') if v == pa]
+    if not 1 <= len(shoves) <= 2 or set(shoves) != {'0'}:
+        return f'She shoves the stranger once, the boldest a second time, and never hurts it, got {shoves}'
+    if not [m for v, _, m in _gk_rows(window, 'comfort_lick ') if v == pa and _field(m, 'started') == 'true']:
+        return 'Let go, the stray mother licks her young'
+    if not [m for v, _, m in _gk_rows(window, 'nest_huddle ') if v == pa]:
+        return 'Mother and young huddle together afterwards (where they are: a stray has no nest)'
+    return None
+
+
+add('grip_kin_wild', 'meadow', '当着野生亲油的面用力抓孩子：胆大的亲油冲撞你', '当着野生亲油的面抓孩子',
+    '一对流浪的母子，母亲胆子很大。你用力抓起小油，依次弹额头、训斥、取下饰物后松手：母亲怒骂着冲过来撞你（只是推一下，不会伤到你；特别胆大的会再撞一次），'
+    '松手后它过去舔孩子，然后母子俩带着惊惧挤在一起发抖好一阵。',
+    '约 40 秒', [
+        *_call_court,
+        yk('reimu', 0, 0, 'gkw_parent', uuid=uid('grip_kin_wild', 'parent'), lead=True, boldness=95, attachment=80, intelligence=80, yaw=0,
+           extra=_CALM),
+        yk('reimu', 0, 2, 'gkw_child', uuid=uid('grip_kin_wild', 'child'), stage='child', boldness=20, yaw=0,
+           kin=kin_of(Mother=uid('grip_kin_wild', 'parent')), extra=_CALM)],
+    env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=950, commands=_gkw_cmds, verify=_grip_kin_wild_check,
+               expect=[r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=charge stage=1 ',
+                       r'\[kin\][^\n]*charge shove target=\S+ damage=0',
+                       r'\[kin\][^\n]*comfort_lick parent=\d+ child=\S+ started=true ',
+                       r'\[kin\][^\n]*aftershock ', r'\[kin\][^\n]*nest_huddle parent='],
+               forbid=[r'territory ram', r'reaction=(?:nuzzle_plea|kowtow)']))
+
 _fol_steady, _fol_lured = (_uuid_text('pet_call_follow', n) for n in ('steady', 'lured'))
 _fol_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('fol_lured', 'fol_steady'),
              (20, _owner_to(0, 0)),

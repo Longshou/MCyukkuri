@@ -202,7 +202,8 @@ public final class PresentationArbiter {
             case PIN,FIXED->!state.reactionFace().isEmpty()?state.reactionFace():"pressed_hidden";
             case WRAPPED,HOOK->!state.reactionFace().isEmpty()?state.reactionFace():"pin_cry";
             case VIBRATE,BOX->!state.reactionFace().isEmpty()?state.reactionFace():"surprise";
-            case GRIP->"pressed_cry";
+            // Squeezed in the hand it cries, but what is done to it there (a scold, a flick, its hat pulled off) shows its own answer.
+            case GRIP->!state.reactionFace().isEmpty()?state.reactionFace():"pressed_cry";
             case ASSIST->"cry";
             // The still rump shown by a body that would not or could not dance: a hurt one cries through it, any other is shy.
             case RUMP->RumpDancer.hurting(e)?"cry":"ashamed";

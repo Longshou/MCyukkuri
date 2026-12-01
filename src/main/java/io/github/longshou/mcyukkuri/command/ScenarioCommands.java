@@ -581,10 +581,15 @@ public final class ScenarioCommands {
 
     /** The observer {@code distance} blocks from the pet, {@code turn} degrees round from where its head points; it faces the pet, or away from it. */
     private static int ownerAt(CommandContext<CommandSourceStack> c, double distance, float turn, boolean facing) throws CommandSyntaxException {
+        return observerAt(c, distance, turn, facing, true);
+    }
+
+    /** The same stand for the observer; {@code claim}: it becomes the body's owner (as the owner's scenes need), else it stays a stranger to it. */
+    private static int observerAt(CommandContext<CommandSourceStack> c, double distance, float turn, boolean facing, boolean claim) throws CommandSyntaxException {
         var level = c.getSource().getLevel();
         var pet = yukkuri(c, "target");
         if (pet == null || c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
-        if (!pet.pet().owned(owner)) Custody.assign(pet, owner.getUUID(), Custody.OwnerKind.PLAYER, Custody.Role.COMPANION);
+        if (claim && !pet.pet().owned(owner)) Custody.assign(pet, owner.getUUID(), Custody.OwnerKind.PLAYER, Custody.Role.COMPANION);
         var ahead = Vec3.directionFromRotation(0, pet.getYHeadRot() + turn).scale(distance);
         for (int side = 0; side < (turn == 0 ? 4 : 1); side++) {
             owner.setPos(pet.position().add(ahead.yRot(side * (float) Math.PI / 2)));
@@ -816,6 +821,13 @@ public final class ScenarioCommands {
         var target = yukkuri(c, "target");
         if (target == null) return 0;
         String item = StringArgumentType.getString(c, "item");
+        if (item.startsWith("stranger_")) {
+            // The observer as a passer-by rather than the owner: the same hand actions on a stray it makes no claim on (a wild parent's scenes).
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer hand)) return 0;
+            var act = CareAction.valueOf(item.substring("stranger_".length()).toUpperCase(java.util.Locale.ROOT));
+            if ((act == CareAction.GRIP || act == CareAction.LIFT) && observerAt(c, 2, 0, true, false) == 0) return 0;
+            return InteractionDispatch.perform(hand, target, act) ? 1 : 0;
+        }
         if (WHEEL_CLICKS.contains(item)) {
             if (!target.pet().ownedBy(TOOL_OPERATOR) || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
             if (item.equals("profile")) return WheelService.profile(owner, target, false) ? 1 : 0;

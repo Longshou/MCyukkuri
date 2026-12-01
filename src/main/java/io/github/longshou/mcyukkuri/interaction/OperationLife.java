@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.DetachedStemBlockEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
@@ -66,6 +67,8 @@ import net.minecraft.world.phys.Vec3;
 public final class OperationLife {
     public enum Pose { NONE, LIFT, GRIP, SLIDE, RUB, ROLL, SUPINE, PIN, FIXED, WRAPPED, HOOK, RUMP, VIBRATE, BOX, ASSIST, HAT_REMOVE, HAT_RETURN }
     private static final int BOX_BEAT = 80, ROTOR_PLEA = 100;
+    /** The hand lifting the hat off (or setting it back), the length of the old free-body hat pose. */
+    private static final int HAT_TICKS = 21;
     /** The one heavy blow (the old slap 1 and punch 2 merged); a flick is 0.5. */
     private static final float STRIKE_DAMAGE = 1.5f;
     /** An own pet's gladness at a stroke: the strength of play (EmotionEvent.PLAYED .2), a little under praise (.25). */
@@ -88,6 +91,9 @@ public final class OperationLife {
     private boolean ownDamage;
     private UUID attachedWound;
     private WoundShape settlingShape=WoundShape.NONE;
+    /** The hat in the hand: which way it goes and the ticks left (not saved: a reload finds it where the custody put it). */
+    private String hatMotion="";
+    private int hatTicks;
     /** The dose occupies the same durable reservation slot as a physical tool. */
     public boolean beginAssistance(Player player,InteractionHand hand){
         var stack=player.getItemInHand(hand);
@@ -389,6 +395,15 @@ public final class OperationLife {
             }
         }
         if(done&&action==CareAction.RELEASE)message(player,"released");
+        // What a hand does to a young is its parents' to see (the gentle lift, the hard grip, and what is done to it while gripped).
+        if(done)switch(action){
+            case LIFT -> KinWitness.seen(entity,player,KinWitness.Act.LIFT);
+            case GRIP -> KinWitness.seen(entity,player,KinWitness.Act.GRIP);
+            case COLD -> KinWitness.seen(entity,player,KinWitness.Act.SCOLD);
+            case FLICK -> KinWitness.seen(entity,player,KinWitness.Act.FLICK);
+            case TAKE_ACCESSORY -> KinWitness.seen(entity,player,KinWitness.Act.TAKE_ACCESSORY);
+            default -> {}
+        }
         logResult(player,action,done);
         return done;
     }
@@ -493,6 +508,7 @@ public final class OperationLife {
     public void tick(){
         if(!(entity.level() instanceof ServerLevel level))return;
         if(cooldown>0)cooldown--;
+        if(hatTicks>0){hatTicks--;entity.syncHatMotion(hatTicks==0?"":hatMotion,(HAT_TICKS-hatTicks)/20f);}
         if(table!=null){
             var surface=RestraintTableBlock.surface(table);
             var state=level.getBlockState(table);
@@ -585,7 +601,7 @@ public final class OperationLife {
                 if (abrasion >= 1.5f) { abrasion -= 1.5f; strike(actor, 1, WoundShape.ABRASION); }
             }
         }
-        last=entity.position();entity.syncOperation(pose().name(),pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN?elapsed/20f:turn);
+        last=entity.position();entity.syncOperation(pose().name(),turn);
     }
 
     /** A bold one that does not fear this operator and is not already uneasy dozes in the box instead of panicking. */
@@ -649,6 +665,8 @@ public final class OperationLife {
     private boolean end(String reason){
         if(pinned()&&!detachPin())return false;
         boolean recover = switch (pose) { case PIN, WRAPPED, HOOK, BOX, VIBRATE -> true; default -> false; };
+        // A grip let go (by the hand, by time or by the hand moving off): the young is set down where its parent can come to it.
+        var holder = pose == Pose.GRIP && entity.isAlive() ? loadedOperator() : null;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
                 operator,pose,elapsed,remaining,reason);
         pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;
@@ -658,6 +676,7 @@ public final class OperationLife {
         entity.getNavigation().stop();
         if (recover && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.isPanicking() && entity.hurtTime == 0)
             entity.showReaction("teary", "", FaceTier.Tier.SHORT);
+        if (holder instanceof LivingEntity hand) KinWitness.seen(entity, hand, KinWitness.Act.RELEASE);
         return returnInserted();
     }
     /**
@@ -692,10 +711,17 @@ public final class OperationLife {
         }
         if(!player.getInventory().add(stack))player.drop(stack,false);animateHat(player,false);return true;
     }
+    /**
+     * The hand takes the hat off (or sets it back) where the body is: a free one is held still for it, one already held in the hand
+     * (carried, gripped, strapped) is unhatted as it hangs, and the hold goes on.
+     */
     public void animateHat(Player player,boolean returning){
         if(HatGeometry.worn(entity.assetId())==null)return;
+        hatMotion=returning?"HAT_RETURN":"HAT_REMOVE";hatTicks=HAT_TICKS;
+        entity.syncHatMotion(hatMotion,0);
         if(pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN)end();
-        if(!active())begin(player,returning?Pose.HAT_RETURN:Pose.HAT_REMOVE,21,null);
+        if(!active())begin(player,returning?Pose.HAT_RETURN:Pose.HAT_REMOVE,HAT_TICKS,null);
+        GameplayLog.event(entity,"headwear","hat motion={} player={} hold={}",hatMotion,player.getUUID(),pose());
     }
     private boolean cutAccessory(Player player){
         if(!entity.headwear().harm(3,"cut",false))return false;

@@ -96,6 +96,8 @@ final class YukkuriGoals {
         var hookRescue = new HookRescueGoal(owner);
         goalSelector.addGoal(1, hookRescue);
         goalSelector.addGoal(2, owner.kinProtection());
+        // A parent pleading for its young in a hand, going to lick it when let go and huddling home with it (above the fright course, 3).
+        goalSelector.addGoal(2, owner.kinWitness());
         goalSelector.addGoal(1, presentationGoals.bind(PresentationGoals.THREAT, new Reactions.ThreatGoal(owner, hookRescue)));
         goalSelector.addGoal(2, new LearnedFear.RetreatGoal(owner));
         goalSelector.addGoal(2, landBinding(PresentationGoals.WEATHER, new Reactions.WeatherGoal(owner)));
