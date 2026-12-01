@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Pick;
@@ -98,6 +99,8 @@ final class SetOut implements Intent, FamilyRendezvous {
      *  done; how many missing children she dealt with (each count deals with one, the next count looks for another). */
     private boolean gatherDone, countedAshore, countedAboard;
     private int counts;
+    /** End of the one bounded wait for a young getting ready to convoy, or zero before she first sees one. */
+    private long convoyUntil;
 
     SetOut(YukkuriEntity owner, Consumer<Map<UUID, String>> left, DoubleSupplier pressure) {
         this.owner = owner;
@@ -130,6 +133,7 @@ final class SetOut implements Intent, FamilyRendezvous {
         var hat = AquaticLife.hat(owner);
         return AquaticLife.afloat(hat) && hat.settled(owner) && AquaticLife.carried(owner) == null
                 && AquaticLife.young(owner).stream().allMatch(y -> hat.settled(y) || staying(y) != null)
+                && AquaticLife.young(owner).stream().noneMatch(y -> expecting(y, hat))
                 // the count aboard is part of setting out: a child she cannot account for is dealt with before she goes
                 && countedAboard;
     }
@@ -157,11 +161,23 @@ final class SetOut implements Intent, FamilyRendezvous {
         // one her own load rule would not put aboard (with what she brings herself) stays with the family ashore
         if (AquaticLife.afloat(hat) && !AquaticLife.aboard(y, hat) && hat.loadRefusal(owner, y) != null) return "hull_full";
         if (hat != null && hat.settled(owner) && !AquaticLife.aboard(y, hat) && hat.restSpot(y) == null) return "no_room";
+        // one she sees getting its own hat ready to paddle out with her (on the bank, placing it, boarding it) is on its way: she gives it
+        // a bounded time before she casts off, and then it is one that did not come
+        if (hat != null && expecting(y, hat)) return "convoy";
         var headcount = owner.family().headcount();
         // one she decided to go and find stays where it is until she does; one she left on purpose is not gathered again
         if (headcount.seeking(y.getUUID())) return "searching";
         var account = headcount.account(y.getUUID());
         return account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL ? "left" : null;
+    }
+
+    /** A young she sees getting ready to convoy, within the bounded wait that starts when she first sees one (her count comes from what
+     *  she sees: her own sight, or a sighting her headcount still holds). */
+    private boolean expecting(YukkuriEntity y, PlacedHatEntity hat) {
+        if (!Convoy.preparing(y, hat) || !Senses.sees(owner, y) && !owner.family().headcount().counted(y.getUUID())) return false;
+        long now = owner.level().getGameTime();
+        if (convoyUntil == 0) convoyUntil = now + WAIT_YOUNG;
+        return now < convoyUntil;
     }
 
     /** Only a hull too full for the child is a reason she means to come back for it (its load changes when the hull empties); a child

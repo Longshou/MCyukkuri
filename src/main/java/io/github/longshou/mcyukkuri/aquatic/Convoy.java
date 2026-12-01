@@ -101,6 +101,13 @@ final class Convoy implements Intent {
         return picked(young, parentHat) == ConvoyChoice.Choice.CONVOY && AquaticLife.aboard(young, own) && AquaticLife.afloat(own);
     }
 
+    /** What the parent can see: it chose to paddle its own hat alongside her and is still on the bank getting it ready (placing it,
+     *  boarding it), able to go and not yet afloat on it. */
+    static boolean preparing(YukkuriEntity young, PlacedHatEntity parentHat) {
+        return picked(young, parentHat) == ConvoyChoice.Choice.CONVOY && able(young) && !alongside(young, parentHat)
+                && !young.isInWaterOrBubble() && !young.life().isSleeping();
+    }
+
     // ---------------------------------------------------------------- the intent
 
     @Override public String id() { return "convoy"; }

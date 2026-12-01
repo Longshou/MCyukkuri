@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Launch;
+import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.geom.Ballistic;
 import io.github.longshou.mcyukkuri.motor.geom.Effort;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
@@ -83,12 +84,13 @@ public final class Motor {
         // facing: the arc of a half turn can carry it round the outside corner of the bank and off it. While its step points more than
         // 60 degrees away from where it is going, a step that would put more of it over the water than it already is waits and the
         // body turns on the spot; once the facing is within that, the step goes as planned. The dry rule is the planner's own
-        // (SurfaceApproach.dryStep), applied to the step actually taken.
+        // (SurfaceApproach.dryStep), applied to the step actually taken. It covers a body with no action and one running a Walk (both are
+        // steered by the move control); other actions place the body themselves.
         var control = body.getMoveControl();
         // (Vanilla's move control has already consumed its order by now - hasWanted() is false while the body is being driven - so the
         // driven step itself says it walks, and the order's coordinates are what it walks toward.)
         if (!body.level().isClientSide && driving && limited.horizontalDistanceSqr() > 1.0E-10 && body.onGround()
-                && !body.isInLiquid() && !body.isPassenger() && body.motor().current() == null && BodyAbility.of(body).turnRate() > 0
+                && !body.isInLiquid() && !body.isPassenger() && (body.motor().current() == null || body.motor().current() instanceof Walk) && BodyAbility.of(body).turnRate() > 0
                 && SurfaceApproach.overWater(body)) {
             var from = body.position();
             var want = new Vec3(control.getWantedX() - from.x, 0, control.getWantedZ() - from.z);
