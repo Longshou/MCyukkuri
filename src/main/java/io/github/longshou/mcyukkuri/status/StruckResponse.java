@@ -33,6 +33,11 @@ final class StruckResponse implements MotorOwner {
     private LivingEntity fleeing;
     private long fleeStart, tetherUntil;
     private static final int FLIGHT_TICKS = 110, TETHER_MEMORY = 400;
+    /** Struck by its own owner with its own nest this near, a fleeing pet walks home (LearnedFear.RetreatGoal) instead of the panic bolt; the request waits this long for the body to be free. */
+    static final double HOME_REACH = 16;
+    private static final int HOME_REQUEST_TICKS = 60;
+    private LivingEntity homeFrom;
+    private long homeAt;
 
     StruckResponse(YukkuriEntity body) { this.body = body; }
     @Override public String ownerId() { return Behaviors.STRUCK; }
@@ -84,6 +89,7 @@ final class StruckResponse implements MotorOwner {
     }
 
     StruckStance decide(LivingEntity danger, float loss) {
+        homeFrom = null;
         var seal = body.status().reactions().threat().seal();
         boolean finish = seal.holdsThroughHit();
         if ((!finish || leadingFrom(danger)) && homeTactic(danger)) {
@@ -121,7 +127,7 @@ final class StruckResponse implements MotorOwner {
                 body.interrupt(Interrupt.FRIGHT);
                 body.life().involuntaryRelease("fright", false);
             }
-            flee(danger, loss > 0);
+            if (!fleeHome(danger, loss > 0)) flee(danger, loss > 0);
         }
         else {
             actor = danger;
@@ -249,6 +255,26 @@ final class StruckResponse implements MotorOwner {
         int ticks = startFlight(danger);
         if (body.status().reactions().threat().airEscape(danger)) body.predator().withdraw(danger);
         body.struckReaction(YukkuriAction.STARTLE, startledFace(), line, ticks);
+    }
+
+    /** Its own owner struck it and its own nest is in reach with the way clear of the owner: it goes home rather than bolting. */
+    private boolean fleeHome(LivingEntity danger, boolean hurt) {
+        if (!body.pet().ownedBy(danger.getUUID()) || body.isLeashed() || body.newbornStage()
+                || body.status().reactions().threat().flight().nestRoute(danger.position(), HOME_REACH, 0) == null) return false;
+        homeFrom = danger;
+        homeAt = body.level().getGameTime();
+        body.setLastHurtByMob(danger);
+        body.mind().feeling().frightened(threatPower(danger));
+        body.struckReaction(YukkuriAction.STARTLE, startledFace(), ReactionSpeech.struck(StruckStance.FLEE, hurt, false, false), 20);
+        return true;
+    }
+
+    /** The owner whose blow sends this body home, once (the retreat goal takes it), while the request is fresh. */
+    LivingEntity takeHomeRequest() {
+        var danger = homeFrom;
+        homeFrom = null;
+        return danger != null && danger.isAlive() && danger.level() == body.level()
+                && body.level().getGameTime() - homeAt <= HOME_REQUEST_TICKS ? danger : null;
     }
 
     void flee(LivingEntity danger, boolean hurt) {

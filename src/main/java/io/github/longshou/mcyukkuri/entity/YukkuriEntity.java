@@ -1734,7 +1734,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     // These hooks expose the inherited field/base operation, never a recursively dispatched facade.
     PathNavigation directNavigation() { return navigation; }
     float lastHurtValue() { return lastHurt; }
-    public int panicTicksValue() { return panicTicks; }
+    int panicTicksValue() { return panicTicks; }
     public void setPanicTicks(int ticks) { panicTicks = ticks; }
     public boolean newbornStage() { return lifeStage() == FamilyLife.Stage.BABY.ordinal(); }
     YukkuriAction requestedActionValue() { return requestedAction; }

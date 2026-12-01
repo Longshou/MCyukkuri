@@ -217,6 +217,8 @@ public final class Reactions {
         public boolean seesThreat() { return seen != null && seen.isAlive(); }
         public YukkuriAction stanceAction() { return response.action(); }
         public FlightPlanner flight() { return flight; }
+        LivingEntity takeHomeRequest() { return response.takeHomeRequest(); }
+        void boltFrom(LivingEntity danger) { response.flee(danger, false); }
         boolean airEscape(LivingEntity danger) {
             return PunishmentReaction.isHuman(danger) && y.predator().canWithdrawByAir();
         }

@@ -2357,6 +2357,8 @@ _dc_t, _dc_b, _dc_c, _dc_w = (_uuid_text('discipline_course', n) for n in ('timi
 _DC_NAMES = {'dc_timid': 0, 'dc_bold': 40, 'dc_clingy': 80}
 _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy', 'dc_wary'),
             (20, _owner_to(0, 9)),
+            # The fourth pet waits at its start, 5 blocks south of its nest doorway, for its beat at the end (its start state).
+            (14, f'yukkuri scenario hold {sel("dc_wary")} on'),
             # The timid one has learned to dread its owner (fear 50, as after a few blows).
             (30, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             # Three scolds in a row at each pet, 5 s apart.
@@ -2387,8 +2389,9 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (2090, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             (2100, f'yukkuri scenario owner_at {sel("dc_timid")} watch'),
             # A fourth pet, timid and with no trust in its owner (so a flick is a real blow, not a soft one it would plead through), is
-            # flicked: it takes the FLEE stance and runs to its own nest doorway and stays there (`flight home result=nest`). The owner
+            # flicked: it takes the FLEE stance, walks round its nest to the doorway and cowers there (`struck retreat end result=nest`). The owner
             # steps up on the far side of the pet from its nest doorway (-12, 0), wherever the pet has wandered, so the way home is open.
+            (2290, f'yukkuri scenario hold {sel("dc_wary")} off'),
             (2300, f'yukkuri scenario care_click {sel("dc_wary")} distrust_owner'),
             (2310, f'execute positioned ~-11.5 ~ ~0.5 facing entity {sel("dc_wary")} feet positioned as {sel("dc_wary")} positioned ^ ^ ^3 '
                    'run yukkuri scenario tool_operator move'),
@@ -2473,7 +2476,7 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
                        r'\[meal\][^\n]*chew slowed extra=\d+ ', r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
                        r'\[course\][^\n]*contrast startle face=confused_small ', rf'\[threat\][^\n]*uuid={_dc_w} [^\n]*struck stance=FLEE ',
-                       rf'\[threat\][^\n]*uuid={_dc_w} [^\n]*flight home result=nest '],
+                       rf'\[threat\][^\n]*uuid={_dc_w} [^\n]*struck retreat end result=nest '],
                forbid=[r'\[course\][^\n]*face_step from=cry to=(?!side_teary )', r'\[course\][^\n]*disciplined kept=']))
 
 _fol_steady, _fol_lured = (_uuid_text('pet_call_follow', n) for n in ('steady', 'lured'))

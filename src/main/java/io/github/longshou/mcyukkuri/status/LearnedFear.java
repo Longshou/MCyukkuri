@@ -26,7 +26,7 @@ public final class LearnedFear {
     private static final int WITNESS_INTERVAL = 200;
     private static final int FIRE_RANGE = 3;
     private static final int WARNING_TICKS = 20;
-    private static final int RETREAT_BUDGET = 120, NEST_BUDGET = 260;
+    private static final int RETREAT_BUDGET = 120, NEST_BUDGET = 260, SETTLE = 40;
     private static final double NEST_REACH = 24, NEST_MINIMUM = 3;
     private static final float HUNGRY = 20;
 
@@ -80,6 +80,8 @@ public final class LearnedFear {
         private Path route;
         /** A retreat to its own nest from its owner (a longer walk than the bolt): it holds until it gets there, not only while the owner is near. */
         private boolean toNest;
+        /** Sent home by its owner's blow (StruckResponse), not by a learned cue; and arrived, cowering at the doorway. */
+        private boolean struck, home;
         private int ticks, replans;
         private long nextScan;
         private BlockPos lastBody, lastDanger;
@@ -96,7 +98,10 @@ public final class LearnedFear {
 
         @Override public boolean canUse() {
             long now=body.level().getGameTime();
-            if (now<nextScan || !available()) return false;
+            if (!available()) return false;
+            var sender=body.status().reactions().threat().takeHomeRequest();
+            if (sender!=null) { holder=sender; struck=true; return true; }
+            if (now<nextScan) return false;
             nextScan=now+WARNING_TICKS;
             double best=Double.POSITIVE_INFINITY;
             for (var source : body.level().getEntitiesOfClass(LivingEntity.class,body.getBoundingBox().inflate(3))) {
@@ -142,6 +147,8 @@ public final class LearnedFear {
             ticks=replans=0;
             lastBody=body.blockPosition();
             lastDanger=holder==null?fire:holder.blockPosition();
+            // The blow was its warning: a struck body sets off at once.
+            if (struck) { ticks=WARNING_TICKS-1; return; }
             if (holder != null && body.pet().ownedBy(holder.getUUID()))
                 body.showReaction(YukkuriAction.TREMBLE, "afraid", "afraid", WARNING_TICKS, FaceTier.Tier.ofTicks(WARNING_TICKS));
             else body.showReaction("afraid","afraid",FaceTier.Tier.SHORT);
@@ -151,7 +158,7 @@ public final class LearnedFear {
 
         @Override public boolean canContinueToUse() {
             return ticks<(toNest?NEST_BUDGET:RETREAT_BUDGET) && available()
-                    && (toNest ? holder.isAlive()&&holder.level()==body.level()
+                    && (toNest||struck ? holder.isAlive()&&holder.level()==body.level()
                     : holder!=null ? holder.isAlive()&&holder.level()==body.level()&&body.distanceToSqr(holder)<64&&waryOf(body,holder)
                                        &&!(holder instanceof YukkuriEntity peer&&!peer.profile().dangerToYukkuri()&&SocialDisposition.caringContact(body,peer))
                                      : fire!=null&&body.body().remembersBurn()&&burning(fire));
@@ -164,13 +171,15 @@ public final class LearnedFear {
             if(++ticks<=WARNING_TICKS){
                 body.getLookControl().setLookAt(danger.x,danger.y,danger.z);
                 if(ticks<WARNING_TICKS)return;
-                if(body.distanceToSqr(danger)>9){ticks=RETREAT_BUDGET;return;}
+                if(!struck&&body.distanceToSqr(danger)>9){ticks=RETREAT_BUDGET;return;}
                 var navigation=body.getNavigation();
                 var flight=body.status().reactions().threat().flight();
                 // Afraid of its own owner it goes to its own nest when it has one in reach; any other danger gets the short bolt.
-                route=holder!=null&&body.pet().ownedBy(holder.getUUID())?flight.nestRoute(danger,NEST_REACH,NEST_MINIMUM):null;
-                if(route!=null&&SurfaceApproach.startRetreat(body,route,1.2)){toNest=true;
-                    GameplayLog.event(body,"threat","learned retreat to nest stand={} distance={} holder={}",route.getTarget(),Math.round(body.position().distanceTo(Vec3.atBottomCenterOf(route.getTarget()))),holder.getUUID());}
+                route=holder!=null&&body.pet().ownedBy(holder.getUUID())?flight.nestRoute(danger,reach(),struck?0:NEST_MINIMUM):null;
+                if(route!=null&&SurfaceApproach.startRetreat(body,route,struck?1.4:1.2)){toNest=true;
+                    GameplayLog.event(body,"threat","{} retreat to nest stand={} distance={} holder={}",cause(),route.getTarget(),Math.round(body.position().distanceTo(Vec3.atBottomCenterOf(route.getTarget()))),holder.getUUID());}
+                // The way home closed while it waited to move: the ordinary struck bolt instead.
+                else if(struck){finish("blocked");body.status().reactions().threat().boltFrom(holder);return;}
                 else route=flight.retreatRoute(danger,5);
                 if(!toNest&&(route==null||!SurfaceApproach.startRetreat(body,route,1.2))){finish("no_route");return;}
                 stand=Vec3.atBottomCenterOf(route.getTarget());
@@ -178,12 +187,18 @@ public final class LearnedFear {
                 return;
             }
             var navigation=body.getNavigation();
+            if(home){
+                // Home: it stays at its doorway a moment, trembling and watching the one it fled from, before life goes on.
+                navigation.stop();
+                body.getLookControl().setLookAt(danger.x,danger.y,danger.z);
+                return;
+            }
             if(toNest){
                 if(body.distanceToSqr(stand)<4)finish("nest");
                 else if(navigation.isDone()||navigation.getPath()==null){
                     // The walk stopped short (a re-plan, a hop, a passer-by): plan the way again, a few times, before giving up.
-                    route=replans++<3?body.status().reactions().threat().flight().nestRoute(danger,NEST_REACH,0):null;
-                    if(route==null||!SurfaceApproach.startRetreat(body,route,1.2))finish("blocked");
+                    route=replans++<3?body.status().reactions().threat().flight().nestRoute(danger,reach(),0):null;
+                    if(route==null||!SurfaceApproach.startRetreat(body,route,struck?1.4:1.2))finish("blocked");
                     else route=navigation.getPath();
                 }
                 return;
@@ -193,19 +208,28 @@ public final class LearnedFear {
                     ||holder!=null&&!body.status().reactions().threat().flight().clearsThreat(route,danger))finish("blocked");
         }
 
+        private double reach() { return struck ? StruckResponse.HOME_REACH : NEST_REACH; }
+        private String cause() { return struck ? "struck" : "learned"; }
+
         private void finish(String outcome) {
-            int suppressed = GameplayLog.admit(body, "threat", "learned_" + outcome, 200);
+            int suppressed = GameplayLog.admit(body, "threat", cause() + "_" + outcome, 200);
             if (suppressed >= 0) {
                 var danger=holder==null?Vec3.atCenterOf(fire):holder.position();
-                GameplayLog.limitedEvent(body,"threat",suppressed,"learned retreat end result={} holder={} fire={} stand={} distance={}",
-                        outcome,holder==null?null:holder.getUUID(),fire,stand,body.position().distanceTo(danger));
+                GameplayLog.limitedEvent(body,"threat",suppressed,"{} retreat end result={} holder={} fire={} stand={} distance={}",
+                        cause(),outcome,holder==null?null:holder.getUUID(),fire,stand,body.position().distanceTo(danger));
             }
             ticks=NEST_BUDGET;
+            if(outcome.equals("nest")){
+                home=true;
+                ticks=NEST_BUDGET-SETTLE;
+                SurfaceApproach.halt(body);
+                body.showReaction(YukkuriAction.TREMBLE,"afraid","afraid",SETTLE,FaceTier.Tier.ofTicks(SETTLE));
+            }
         }
 
         @Override public void stop() {
             SurfaceApproach.halt(body);
-            toNest=false;
+            toNest=struck=home=false;
             holder=null;fire=null;stand=null;route=null;
             nextScan=body.level().getGameTime()+WITNESS_INTERVAL;
         }
