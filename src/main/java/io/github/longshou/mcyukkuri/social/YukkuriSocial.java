@@ -203,9 +203,11 @@ public final class YukkuriSocial implements MotorOwner {
      */
     public void ownerVerdict(Player owner, String how) {
         var peerId = quarrelPeer;
+        boolean started = peerId != null && peerId.equals(instigated);
         long now = entity.level().getGameTime();
         quarrelPeer = null;
-        if (peerId == null || !peerId.equals(instigated) || quarrelUntil <= now || !entity.pet().ownedBy(owner.getUUID())
+        instigated = null;
+        if (!started || quarrelUntil <= now || !entity.pet().ownedBy(owner.getUUID())
                 || !(((ServerLevel) entity.level()).getEntity(peerId) instanceof YukkuriEntity peer) || !peer.pet().ownedBy(owner.getUUID())) return;
         var p = personality();
         double slow = (1 - Temperament.ramp(p.selfControl(), 20, 80)) * (1 - .5 * Temperament.ramp(p.friendliness(), 30, 70));
@@ -216,7 +218,7 @@ public final class YukkuriSocial implements MotorOwner {
                 p.selfControl(), p.friendliness());
     }
     /** An owed apology whose time has come and whose peer is in reach; it may start even in low spirits (see SocialGoal). */
-    public boolean apologyDue() { return apologyPeer != null && (task == Task.NONE || humanContact()) && apologyTarget() != null; }
+    public boolean apologyDue() { return apologyPeer != null && task == Task.NONE && apologyTarget() != null; }
     private YukkuriEntity apologyTarget() {
         if (apologyPeer == null) return null;
         long now = entity.level().getGameTime();
@@ -328,17 +330,6 @@ public final class YukkuriSocial implements MotorOwner {
         // A pet that dreads its owner shrinks where it stands; one that does not goes through the ordinary human contact (a sullen retreat).
         double dread = gentle ? 0 : SocialDisposition.ownerDread(entity, player.getUUID());
         boolean cowers = dread >= OwnerFear.SHRINK_DREAD;
-        if (!entity.isPassenger()) {
-            if (cowers) {
-                task = Task.COWER;
-                target = player;
-                duration = 60;
-            } else {
-                startHuman(player, false);
-                duration = 60;
-                retreat = !gentle;
-            }
-        }
         entity.getLookControl().setLookAt(player, 30, 30);
         if (applied) entity.mind().felt(gentle ? EmotionEvent.COMFORTED : EmotionEvent.COLD_TREATMENT);
         if (cowers) {
@@ -351,16 +342,24 @@ public final class YukkuriSocial implements MotorOwner {
         if (applied) entity.pet().contact(player.getUUID(), gentle);
         // An own pet's scold is the beat of its aftermath (each one in a row deeper, also inside the lesson's cooldown): its onset replaces the generic answer above.
         if (!gentle) entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.SCOLD, EmotionCourse.Discipline.SCOLD.power);
+        // The contact that plays the answer runs in SocialGoal, which low spirits (this scold's own aftermath or an earlier grief) keep
+        // from starting: such a body answers with its face where it stands, and no contact is left over that nothing plays or ends.
+        if (!entity.isPassenger() && !entity.mind().feeling().subdued()) {
+            if (cowers) {
+                task = Task.COWER;
+                target = player;
+                duration = 60;
+            } else {
+                startHuman(player, false);
+                duration = 60;
+                retreat = !gentle;
+            }
+        }
         return applied ? Talked.APPLIED : Talked.ECHOED;
     }
     public boolean canUse() {
         if (task == Task.ANSWER && !answerOpen()) { stop(); return false; }
-        if (task != Task.NONE) {
-            // A contact the owner's scold started while low spirits kept this goal from running is left over here (nothing ticks it);
-            // the apology the same scold made it owe takes the body over from it when its time comes.
-            if (apologyTarget() == null || !humanContact()) return canContinue();
-            stop();
-        }
+        if (task != Task.NONE) return canContinue();
         if (entity.life().isSleeping()) wasSleeping = true;
         else if (wasSleeping) {
             wasSleeping = false;
