@@ -2383,6 +2383,9 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (1040, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'),
             *((t, f'yukkuri scenario care_click {sel("dc_clingy")} rub') for t in (1060, 1140, 1220)),
             (1260, f'yukkuri scenario care_click {sel("dc_clingy")} cold'),
+            # Long after, the owner steps up to the timid one that fears it: it may walk back to its own nest (`learned retreat to nest`, not required: it depends on its footing) instead of a few steps aside.
+            (2090, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
+            (2100, f'yukkuri scenario owner_at {sel("dc_timid")} watch'),
             (2650, 'yukkuri scenario tool_operator leave')]
 
 
@@ -2457,8 +2460,7 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
     smoke=dict(ticks=2700, commands=_dc_cmds, verify=_discipline_check,
                expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=cry_out ',
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
-                       r'\[meal\][^\n]*chew slowed extra=\d+ ',
-                       r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
+                       r'\[meal\][^\n]*chew slowed extra=\d+ ',                       r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
                        r'\[course\][^\n]*contrast startle face=confused_small '],
                forbid=[r'\[course\][^\n]*face_step from=cry to=(?!side_teary )', r'\[course\][^\n]*disciplined kept=']))
 

@@ -109,10 +109,16 @@ public final class FlightPlanner {
      * the danger stands in the way), when the caller keeps its ordinary short bolt.
      */
     public Path nestRoute(Vec3 danger, double reach, double minimum) {
-        var stand = refugeStand();
+        var stand = refugeStand(true);
         if (stand == null) return null;
         double distance = Math.hypot(stand.x - body.getX(), stand.z - body.getZ());
-        return distance < minimum || distance > reach ? null : routeTo(stand, danger);
+        if (distance < minimum || distance > reach
+                || FlightCourse.passesNearThreat(body.getX(), body.getZ(), stand.x, stand.z, danger.x, danger.z, CLEARANCE)) return null;
+        // A nest cell is no walk node: the route may end beside it, which is as near as the walk needs.
+        var path = body.getNavigation().createPath(BlockPos.containing(stand), 1);
+        if (path == null || path.getNodeCount() < 2 || Vec3.atBottomCenterOf(path.getNodePos(path.getNodeCount() - 1)).distanceTo(stand) > 1.6)
+            return null;
+        return safeRoute(path, danger) ? path : null;
     }
 
     public void retreatToward(Vec3 danger, Vec3 anchor) {
@@ -151,14 +157,16 @@ public final class FlightPlanner {
                 ? keeper : null;
     }
 
-    private Vec3 refugeStand() {
+    private Vec3 refugeStand() { return refugeStand(false); }
+
+    private Vec3 refugeStand(boolean approach) {
         var shelter = body.habitat().shelter();
         if (shelter != null && !shelter.contains(body.blockPosition()) && DenBarrier.sealed(shelter))
             return Vec3.atBottomCenterOf(shelter.entrance().relative(shelter.facing()));
         var home = body.life().homeStand();
         if (home == null) return null;
         // A nest bed cell has no vanilla walk node; a carrier fleeing home routes to its supported doorway stand.
-        return body.family().carry().carrying() ? body.life().homeApproach(home) : Vec3.atBottomCenterOf(home);
+        return approach || body.family().carry().carrying() ? body.life().homeApproach(home) : Vec3.atBottomCenterOf(home);
     }
 
     boolean hasExit(LivingEntity danger) {

@@ -27,7 +27,7 @@ public final class LearnedFear {
     private static final int FIRE_RANGE = 3;
     private static final int WARNING_TICKS = 20;
     private static final int RETREAT_BUDGET = 120, NEST_BUDGET = 260;
-    private static final double NEST_REACH = 24, NEST_MINIMUM = 4;
+    private static final double NEST_REACH = 24, NEST_MINIMUM = 3;
     private static final float HUNGRY = 20;
 
     private LearnedFear() {}
@@ -80,7 +80,7 @@ public final class LearnedFear {
         private Path route;
         /** A retreat to its own nest from its owner (a longer walk than the bolt): it holds until it gets there, not only while the owner is near. */
         private boolean toNest;
-        private int ticks;
+        private int ticks, replans;
         private long nextScan;
         private BlockPos lastBody, lastDanger;
 
@@ -139,7 +139,7 @@ public final class LearnedFear {
         }
 
         @Override public void start() {
-            ticks=0;
+            ticks=replans=0;
             lastBody=body.blockPosition();
             lastDanger=holder==null?fire:holder.blockPosition();
             if (holder != null && body.pet().ownedBy(holder.getUUID()))
@@ -169,7 +169,8 @@ public final class LearnedFear {
                 var flight=body.status().reactions().threat().flight();
                 // Afraid of its own owner it goes to its own nest when it has one in reach; any other danger gets the short bolt.
                 route=holder!=null&&body.pet().ownedBy(holder.getUUID())?flight.nestRoute(danger,NEST_REACH,NEST_MINIMUM):null;
-                if(route!=null&&SurfaceApproach.startRetreat(body,route,1.2))toNest=true;
+                if(route!=null&&SurfaceApproach.startRetreat(body,route,1.2)){toNest=true;
+                    GameplayLog.event(body,"threat","learned retreat to nest stand={} distance={} holder={}",route.getTarget(),Math.round(body.position().distanceTo(Vec3.atBottomCenterOf(route.getTarget()))),holder.getUUID());}
                 else route=flight.retreatRoute(danger,5);
                 if(!toNest&&(route==null||!SurfaceApproach.startRetreat(body,route,1.2))){finish("no_route");return;}
                 stand=Vec3.atBottomCenterOf(route.getTarget());
@@ -177,9 +178,19 @@ public final class LearnedFear {
                 return;
             }
             var navigation=body.getNavigation();
-            if(body.distanceToSqr(stand)<(toNest?4:1))finish(toNest?"nest":"away");
+            if(toNest){
+                if(body.distanceToSqr(stand)<4)finish("nest");
+                else if(navigation.isDone()||navigation.getPath()==null){
+                    // The walk stopped short (a re-plan, a hop, a passer-by): plan the way again, a few times, before giving up.
+                    route=replans++<3?body.status().reactions().threat().flight().nestRoute(danger,NEST_REACH,0):null;
+                    if(route==null||!SurfaceApproach.startRetreat(body,route,1.2))finish("blocked");
+                    else route=navigation.getPath();
+                }
+                return;
+            }
+            if(body.distanceToSqr(stand)<1)finish("away");
             else if(navigation.isDone()||navigation.getPath()!=route
-                    ||!toNest&&holder!=null&&!body.status().reactions().threat().flight().clearsThreat(route,danger))finish("blocked");
+                    ||holder!=null&&!body.status().reactions().threat().flight().clearsThreat(route,danger))finish("blocked");
         }
 
         private void finish(String outcome) {
