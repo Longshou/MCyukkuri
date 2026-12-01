@@ -156,9 +156,13 @@ public final class FlightPlanner {
         return routeTo(refugeStand(), danger.position());
     }
 
-    /** Standing at its own nest's doorway with its own owner as the danger: it stays there instead of fanning out again. */
+    /**
+     * Standing at its own nest's doorway with its own owner as the danger: it stays there instead of fanning out again. A hold only
+     * starts with the owner out of reach (struck at its own doorway it first gets clear); once it holds, it keeps holding.
+     */
     private boolean holdsAtNest(LivingEntity danger) {
-        if (!body.pet().ownedBy(danger.getUUID()) || shieldsHomeFrom(danger)) return false;
+        if (!body.pet().ownedBy(danger.getUUID()) || shieldsHomeFrom(danger)
+                || nestHeldFrom != danger && danger.distanceToSqr(body) <= CLEARANCE * CLEARANCE) return false;
         var stand = refugeStand(true);
         if (stand == null || Math.hypot(stand.x - body.getX(), stand.z - body.getZ()) > AT_NEST || Math.abs(stand.y - body.getY()) > 1.5) return false;
         if (nestHeldFrom != danger) {

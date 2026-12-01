@@ -2355,7 +2355,7 @@ add('pet_wake_scold', 'town', '大声训斥叫醒睡着的宠物', '大声训斥
 # EmotionCourse.disciplined / soothed: scolds in a row deepen one course, kindness lifts its recovery ladder one rung at a time.
 _dc_t, _dc_b, _dc_c, _dc_w = (_uuid_text('discipline_course', n) for n in ('timid', 'bold', 'clingy', 'wary'))
 _DC_NAMES = {'dc_timid': 0, 'dc_bold': 40, 'dc_clingy': 80}
-_dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy'),
+_dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy', 'dc_wary'),
             (20, _owner_to(0, 9)),
             # The timid one has learned to dread its owner (fear 50, as after a few blows).
             (30, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
@@ -2469,7 +2469,7 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
     smoke=dict(ticks=2820, commands=_dc_cmds, verify=_discipline_check,
                expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=cry_out ',
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
-                       r'\[meal\][^\n]*chew slowed extra=\d+ ',                       r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
+                       r'\[meal\][^\n]*chew slowed extra=\d+ ', r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
                        r'\[course\][^\n]*contrast startle face=confused_small ', rf'\[threat\][^\n]*uuid={_dc_w} [^\n]*struck stance=FLEE ',
                        rf'\[threat\][^\n]*uuid={_dc_w} [^\n]*flight home result=nest '],
                forbid=[r'\[course\][^\n]*face_step from=cry to=(?!side_teary )', r'\[course\][^\n]*disciplined kept=']))
