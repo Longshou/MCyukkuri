@@ -422,6 +422,28 @@ class HairSimTest {
         }
     }
 
+    /** A body squashed on a landing shortens its authored lock; the simulated lock has those lengths, so it is the drawn one. */
+    @Test
+    void squashedBodyShortensTheLock() {
+        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+            var sim = sim(rig);
+            var s = settle(sim, rig);
+            var bones = bones(rig);
+            var pose = Rig.values(bones.length);
+            pose[ROOT][7] = .85f;
+            var world = Rig.matrices(bones.length);
+            new Compose(bones).world(pose, world, -1, 1, null, null);
+            for (int i = 0; i < 30; i++) sim.step(s, world, 1/60f, null);
+            var posed = sim.state();
+            sim.step(posed, world, 0, null);
+            for (int k = 1; k < s.points(0); k++) {
+                float authored = posed.point(0, k).distance(posed.point(0, k - 1));
+                assertEquals(authored, s.point(0, k).distance(s.point(0, k - 1)), 1e-3f, rig.id + " segment " + k);
+            }
+            assertTrue(posed.point(0, 3).distance(posed.point(0, 2)) < .95f * settle(sim, rig).point(0, 3).distance(settle(sim, rig).point(0, 2)), rig.id + " lock shortened");
+        }
+    }
+
     @Test
     void floorHoldsTheLockAndTheReimuTuftCurls() {
         var sim = sim(REIMU);

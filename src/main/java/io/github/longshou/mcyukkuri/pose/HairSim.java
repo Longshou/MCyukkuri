@@ -15,8 +15,9 @@ import org.joml.Vector3f;
  * The root particle plays the authored pose (the root drives); every other particle has inertia, gravity and air drag. Each joint
  * bends back toward the authored shape relative to its simulated parent with a per-joint frequency, and the bending part of the
  * relative velocity is damped near-critically or beyond, so a swing settles with almost no rebound while the lock moving with
- * the head is not damped at all. Lengths are exact by follow-the-leader projection (only the child moves), and a projection only
- * removes stretching motion, so it never turns into bounce. A soft cone per joint is the only angle limit; the skinned body (its
+ * the head is not damped at all. Each segment keeps the length the authored pose gives it (a body that squashes shortens its locks
+ * with it, so the simulated lock is the drawn one), exactly, by follow-the-leader projection (only the child moves), and a
+ * projection only removes stretching motion, so it never turns into bounce. A soft cone per joint is the only angle limit; the skinned body (its
  * horizontal rings, each riding its slice bone) and the floor push particles out with friction.
  * <p>
  * The solved particles turn each chain bone about its posed pivot, so skinning, wall yield and every reader of the bone matrices
@@ -62,7 +63,7 @@ public final class HairSim {
             3, 1, 10, 8, 6, .7f, .5f);
     /** Patchouli's thick cheek lock: stiff, heavy, small swing, stiff edgewise, grips the floor and buckles forward. */
     public static final Profile CHEEK_LOCK = new Profile(
-            new float[]{13.6f, 9.4f, 7.7f, 6, 5.1f, 4.3f, 3.8f}, new float[]{1.3f, 1.3f, 1.3f, 1.3f, 1.3f, 1.28f, 1.28f},
+            new float[]{13.6f, 9.4f, 7.7f, 6, 5.1f, 4.3f, 7}, new float[]{1.3f, 1.3f, 1.3f, 1.3f, 1.3f, 1.28f, 1.28f},
             new float[]{8, 14, 18, 22, 26, 30, 35}, new float[]{0, .01f, .02f, .02f, .02f, .01f, 0},
             5, 3, 0, 0, 99, .85f, .7f);
 
@@ -75,8 +76,8 @@ public final class HairSim {
         };
     }
 
-    /** One lock: bones root to tip, rest particles (pivots, then the end), segment lengths, particle radius and lowest height. */
-    private record Chain(int[] bones, Vector3f[] rest, float[] length, float[] radius, float[] floor, float[] allowance, float side) {}
+    /** One lock: bones root to tip, rest particles (pivots, then the end), particle radius and lowest height. */
+    private record Chain(int[] bones, Vector3f[] rest, float[] radius, float[] floor, float[] allowance, float side) {}
 
     /** One horizontal ring of the rest body surface, riding the slice bone its vertices are skinned to. */
     private record Ring(int bone, float y, float cx, float cz, float[] radius) {
@@ -102,6 +103,8 @@ public final class HairSim {
     private final Quaternionf q = new Quaternionf();
     private final Matrix4f m = new Matrix4f();
     private final Vector3f[] authored, authoredBefore, drawn;
+    /** Authored length of the segment above each particle at the current substep. */
+    private final float[] span;
 
     private HairSim(Profile profile, Chain[] chains, int root, Ring[] rings) {
         this.profile = profile; this.chains = chains; this.root = root; this.rings = rings;
@@ -110,6 +113,7 @@ public final class HairSim {
         int most = 0;
         for (var chain : chains) most = Math.max(most, chain.rest.length);
         authored = points(most); authoredBefore = points(most); drawn = points(most);
+        span = new float[most];
     }
 
     private static Vector3f[] points(int count) {
@@ -148,18 +152,16 @@ public final class HairSim {
             var points = new Vector3f[count + 1];
             for (int k = 0; k < count; k++) points[k] = new Vector3f(bones[chain[k]].x, bones[chain[k]].y, bones[chain[k]].z);
             points[count] = lockEnd(points[count - 1], chain[count - 1], rest, bindings);
-            var length = new float[count + 1];
             var radius = new float[count + 1];
             var floor = new float[count + 1];
             var allowance = new float[count + 1];
             for (int k = 1; k <= count; k++) {
-                length[k] = points[k].distance(points[k - 1]);
                 radius[k] = radius(points[k - 1], points[k], chain[k - 1], rest, bindings);
                 // Highest floor contact of the particle (see collide); never above its rest height (rest contact is not a collision).
                 floor[k] = Math.min(k == count ? 0 : radius[k], points[k].y);
                 allowance[k] = Math.max(0, -clearance(rings, points[k], radius[k]));
             }
-            chains.add(new Chain(chain, points, length, radius, floor, allowance, Math.signum(points[0].x)));
+            chains.add(new Chain(chain, points, radius, floor, allowance, Math.signum(points[0].x)));
         }
         return new HairSim(profile, chains.toArray(Chain[]::new), root, rings);
     }
@@ -332,6 +334,7 @@ public final class HairSim {
             for (int step = 1; step <= steps; step++) {
                 float share = step / (float) steps, previous = (step - 1) / (float) steps;
                 for (int k = 0; k < count; k++) { authored[k].set(l[k]).lerp(t[k], share); authoredBefore[k].set(l[k]).lerp(t[k], previous); }
+                for (int k = 1; k < count; k++) span[k] = l[k].distance(l[k - 1]) * (1 - share) + t[k].distance(t[k - 1]) * share;
                 integrate(chains[i], s, i, h, world);
             }
             for (int k = 0; k < count; k++) l[k].set(t[k]);
@@ -359,7 +362,7 @@ public final class HairSim {
         }
         for (int k = 1; k <= last; k++) {
             // Bend: the authored segment, carried by the turn of the authored parent segment onto the simulated one.
-            seg.set(A[k]).sub(A[k - 1]).normalize(chain.length[k]);
+            seg.set(A[k]).sub(A[k - 1]).normalize(span[k]);
             if (k >= 2) { q.rotationTo(a.set(A[k - 1]).sub(A[k - 2]), b.set(x[k - 1]).sub(x[k - 2])); q.transform(seg); }
             if (k >= p.curlFrom && (p.curlForward != 0 || p.curlIn != 0)) {
                 q.identity().rotateAxis((float) Math.toRadians(p.curlForward), axis.x, axis.y, axis.z)
@@ -383,10 +386,10 @@ public final class HairSim {
                 x[k].set(x[k - 1]).add(u);
             }
             collide(chain, k, x[k], x[k - 1], pos[k], world);
-            // Follow the leader: exact length; only the child moves, so the root drives.
+            // Follow the leader: the authored length, exactly; only the child moves, so the root drives.
             u.set(x[k]).sub(x[k - 1]);
             float len = u.length();
-            if (len > 1e-6f) x[k].set(x[k - 1]).fma(chain.length[k] / len, u);
+            if (len > 1e-6f) x[k].set(x[k - 1]).fma(span[k] / len, u);
         }
         for (int k = 1; k <= last; k++) vel[k].set(x[k]).sub(pos[k]).div(h);
         // Bending damping: only the part of the velocity relative to the parent that bends the joint.
