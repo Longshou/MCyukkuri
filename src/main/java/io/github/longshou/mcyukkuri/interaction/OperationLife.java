@@ -34,6 +34,7 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.OwnerAttention;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
@@ -316,6 +317,9 @@ public final class OperationLife {
                 var conscience=entity.pet().conscience();
                 if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))kindness(player,EmotionCourse.Kindness.RUB,"gentle");
                 entity.pet().conscience().treatedBy(player,Penance.Verdict.FORGIVEN,false);
+                // A stroke settles a quarrel this pet started, and housemates who see the hand busy with it may be jealous.
+                entity.social().ownerVerdict(player,"rub");
+                OwnerAttention.attends(entity,player);
                 yield true;
             }
             case FLICK,STRIKE -> {

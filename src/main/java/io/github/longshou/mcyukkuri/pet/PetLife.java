@@ -33,6 +33,7 @@ import io.github.longshou.mcyukkuri.pet.social.BadgeLedger;
 import io.github.longshou.mcyukkuri.pet.social.BadgePraise;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.OwnerFear;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import java.util.*;
 import net.minecraft.core.component.DataComponents;
@@ -383,10 +384,13 @@ public final class PetLife {
         double affection = SocialDisposition.ramp(animal.dailyLife().affectionNeed(), 40, 80);
         double chance = Math.min(1, .35 + .60 * SocialDisposition.ramp(personality.attachment(), 30, 80) + .25 * affection);
         double wariness = SocialDisposition.humanWariness(animal, person, bond);
-        if (wariness < .50 && (neglect >= 30 || animal.getRandom().nextDouble() < chance)) return person;
+        // A pet that dreads its owner (not merely a distant one) hangs back whatever its attachment.
+        double dread = SocialDisposition.ownerDread(animal, person.getUUID());
+        if (dread < OwnerFear.REFUGE_DREAD && wariness < .50 && (neglect >= 30 || animal.getRandom().nextDouble() < chance)) return person;
         animal.showReaction("side_teary", "", FaceTier.Tier.SHORT);
         animal.life().deferSocial(600);
-        GameplayLog.event(animal, "pet", "owner return declined owner={} wariness={} approachChance={}", person.getUUID(), wariness, chance);
+        GameplayLog.event(animal, "pet", "owner return declined owner={} wariness={} dread={} approachChance={}", person.getUUID(), wariness, dread, chance);
+        GameplayLog.event(animal, "greet", "welcome owner={} kind=hang_back dread={} attachment={}", person.getUUID(), dread, personality.attachment());
         return null;
     }
 
@@ -401,8 +405,10 @@ public final class PetLife {
 
     public String ownerWelcomeClip() {
         var personality = animal.life().personality();
-        double joy = Math.max(SocialDisposition.ramp(neglect, 20, 40),
-                SocialDisposition.ramp(animal.dailyLife().affectionNeed(), 55, 80));
+        // A clinging pet leaps whatever its mood; a restrained one bows or nods.
+        double joy = Math.max(Math.max(SocialDisposition.ramp(neglect, 20, 40),
+                SocialDisposition.ramp(animal.dailyLife().affectionNeed(), 55, 80)),
+                SocialDisposition.ramp(personality.attachment(), 70, 90));
         if (animal.getRandom().nextDouble() < joy) return "joy_jump";
         double manners = SocialDisposition.ramp(animal.skills().grade(Ability.GREETING), 1, 3)
                 * SocialDisposition.ramp(personality.selfControl(), 45, 65);

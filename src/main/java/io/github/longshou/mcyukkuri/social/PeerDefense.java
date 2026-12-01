@@ -77,7 +77,7 @@ public final class PeerDefense extends Goal {
         var answer = PuffAnswer.decide(new PuffAnswer.Inputs(
                 entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || importance >= 100, importance,
                 entity.body().healthRatio() <= FLEE_HEALTH, wariness, confidence, size, p.intelligence(), p.boldness(), entity.newbornStage(), entity.pet().owner() != null,
-                insistence >= .52 && combat >= 50 && refusal() == null));
+                insistence >= .52 && combat >= 50 && refusal() == null && Contest.mayPush(entity, source)));
         String result = answer.id();
         GameplayLog.event(entity, "social", "puff response={} source={} sizeRatio={} intelligence={} calm={} friendliness={} boldness={} importance={} esteem={} wariness={} closeness={} insistence={} combat={}",
                 result, source.getUUID(), entity.getBbWidth()/Math.max(.01,source.getBbWidth()), p.intelligence(),

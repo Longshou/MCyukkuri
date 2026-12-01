@@ -2479,6 +2479,78 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
                        rf'\[threat\][^\n]*uuid={_dc_w} [^\n]*struck retreat end result=nest '],
                forbid=[r'\[course\][^\n]*face_step from=cry to=(?!side_teary )', r'\[course\][^\n]*disciplined kept=']))
 
+# ====================================================================================================== the owner comes home: welcome, jealous crowding, making up
+# `[greet] welcome owner= kind=leap|bow|greet|hang_back`, `[jealous] attended= step=urge|wait|hang_back|approach|puff`, `[quarrel] owner verdict=` and `apology to=`.
+_rj = {n: _uuid_text('return_jealousy', n) for n in ('rubbed', 'clingy', 'calm', 'dread')}
+_RJ_NAMES = ('rj_rubbed', 'rj_clingy', 'rj_calm', 'rj_dread')
+_rj_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_RJ_NAMES),
+            # one of them has learned to dread its owner (fear 50, as after a few blows)
+            (30, f'yukkuri scenario care_click {sel("rj_dread")} fear_owner'),
+            # the owner stays 30 blocks off for 700 ticks (a welcome needs 600 ticks of real absence), then walks up
+            (700, _owner_to(0, 7)),
+            # long after the welcome: a stroke for the rubbed pet, the clingy one crowds in, then the owner scolds it
+            (1000, f'yukkuri scenario owner_at {sel("rj_rubbed")} watch'),
+            (1001, f'yukkuri scenario care_click {sel("rj_rubbed")} rub'),
+            (1330, f'yukkuri scenario owner_at {sel("rj_clingy")} watch'),
+            (1331, f'yukkuri scenario care_click {sel("rj_clingy")} cold'),
+            (2000, 'yukkuri scenario tool_operator leave')]
+
+
+def _rj_rows(window, category, prefix):
+    return [(m[1], int(m[2]), m[3]) for m in re.finditer(r'\[' + category + r'\] [^\n]*?uuid=(\S+) t=(\d+) [^\n]*?(' + re.escape(prefix) + r'[^\n]*)', window)]
+
+
+def _return_jealousy_check(window):
+    welcomes = {n: [(t, _field(m, 'kind')) for u, t, m in _rj_rows(window, 'greet', 'welcome owner=') if u == uuid_] for n, uuid_ in _rj.items()}
+    if [k for _, k in welcomes['clingy']] != ['leap']:
+        return f'The clinging, attached pet must leap to welcome the owner home, got {welcomes["clingy"]}'
+    if [k for _, k in welcomes['dread']] != ['hang_back']:
+        return f'The pet that dreads the owner must hang back, once, got {welcomes["dread"]}'
+    again = {n: w for n, w in welcomes.items() if len(w) > 1}
+    if again:
+        return f'One welcome per real absence, never a repeat: {again}'
+    if any(k == 'leap' for _, k in welcomes['calm']):
+        return f'The calm, restrained pet must not leap, got {welcomes["calm"]}'
+    steps = {n: [(t, _field(m, 'step')) for u, t, m in _rj_rows(window, 'jealous', 'attended=') if u == uuid_] for n, uuid_ in _rj.items()}
+    if [s for _, s in steps['clingy']] != ['urge', 'approach', 'puff']:
+        return f'The attached, impulsive pet must crowd in on the stroked one (urge, approach, one puff), got {steps["clingy"]}'
+    if 'approach' in [s for _, s in steps['calm']] or 'puff' in [s for _, s in steps['calm']]:
+        return f'The calm pet waits and never crowds, got {steps["calm"]}'
+    if [s for _, s in steps['dread']] not in (['hang_back'], []):
+        return f'The pet that dreads the owner hangs back and never crowds, got {steps["dread"]}'
+    if steps['rubbed']:
+        return f'The stroked pet is nobody\'s rival, got {steps["rubbed"]}'
+    verdict = [(t, m) for u, t, m in _rj_rows(window, 'quarrel', 'owner verdict=') if u == _rj['clingy']]
+    apology = [(t, m) for u, t, m in _rj_rows(window, 'quarrel', 'apology to=') if u == _rj['clingy']]
+    if len(verdict) != 1 or len(apology) != 1 or _field(apology[0][1], 'to') != _rj['rubbed'] or apology[0][0] <= verdict[0][0]:
+        return f'The scolded instigator must apologise once to the one it crowded, after the scold, got {verdict} / {apology}'
+    made_up = [t for u, t, m in _rj_rows(window, 'social', 'reconcile answered peer=') if u == _rj['clingy'] and _field(m, 'peer') == _rj['rubbed']]
+    if not made_up or made_up[0] < apology[0][0]:
+        return 'The apology must end in the reconcile contact with the crowded pet'
+    return None
+
+
+add('return_jealousy', 'meadow', '主人回家：迎接、争宠推搡与道歉和好', '主人回家：迎接、争宠推搡与道歉和好',
+    '主人离开半分钟多再走回来：黏人的那只扑跳着迎上去、克制的那只不会扑，怕主人的那只缩着不敢上前，每只只迎一次。过一会儿主人只摸其中一只，'
+    '黏人又没耐性的那只挤过来鼓腮帮子、推搡她，克制的那只在旁边等着，怕主人的那只缩在后面；主人训斥了惹事的那只，它过一阵子主动走到被挤的那只面前道歉、贴脸和好。',
+    '约 2 分钟', [
+        *_call_court,
+        yk('reimu', -2, 2, 'rj_rubbed', uuid=uid('return_jealousy', 'rubbed'), lead=True, boldness=50, attachment=55, friendliness=45, self_control=60,
+           yaw=0, extra=_CALM),
+        yk('reimu', 2, 2, 'rj_clingy', uuid=uid('return_jealousy', 'clingy'), boldness=60, attachment=95, friendliness=40, self_control=10,
+           yaw=0, extra=_CALM),
+        yk('reimu', -2, 6, 'rj_calm', uuid=uid('return_jealousy', 'calm'), boldness=50, attachment=45, friendliness=70, self_control=85,
+           yaw=0, extra=_CALM),
+        yk('reimu', 2, 6, 'rj_dread', uuid=uid('return_jealousy', 'dread'), boldness=40, attachment=90, friendliness=40, self_control=15,
+           yaw=0, extra=_CALM),
+        *own('rj_rubbed'), *own('rj_clingy'), *own('rj_calm'), *own('rj_dread'),
+        home('rj_rubbed', -2, 2), home('rj_clingy', 2, 2), home('rj_calm', -2, 6), home('rj_dread', 2, 6)], env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=2050, commands=_rj_cmds, verify=_return_jealousy_check,
+               expect=[r'\[greet\][^\n]*welcome owner=[^ ]+ kind=leap', r'\[greet\][^\n]*welcome owner=[^ ]+ kind=hang_back',
+                       r'\[jealous\][^\n]*step=approach', r'\[jealous\][^\n]*step=puff', r'\[quarrel\][^\n]*apology to=',
+                       r'\[social\][^\n]*reconcile answered peer='],
+               forbid=[]))
+
 _fol_steady, _fol_lured = (_uuid_text('pet_call_follow', n) for n in ('steady', 'lured'))
 _fol_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('fol_lured', 'fol_steady'),
              (20, _owner_to(0, 0)),

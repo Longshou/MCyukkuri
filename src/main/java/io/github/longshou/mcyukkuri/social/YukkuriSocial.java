@@ -153,7 +153,77 @@ public final class YukkuriSocial implements MotorOwner {
     private long quarrelUntil;
     private boolean answerScorn;
     private int answerDelay;
+    /** Jealousy (runtime only): the stroked housemate this body means to crowd, and until when the urge lasts. */
+    private static final int CROWD_URGE = 200, APOLOGY_EXPIRY = 1200;
+    private UUID crowdPeer, instigated;
+    private long crowdUntil;
+    /** An apology the owner's verdict made this body owe the peer it quarrelled with, and when it sets out. */
+    private UUID apologyPeer;
+    private long apologyAt;
     public YukkuriSocial(YukkuriEntity entity) { this.entity = entity; }
+    /**
+     * The owner strokes a housemate this body perceived ({@link OwnerAttention}). A pet that dreads the owner hangs back; an attached,
+     * impulsive one that does not fear the stroked pet crowds in on it (it sets out from its next free tick); the rest wait.
+     */
+    void jealousOf(YukkuriEntity attended, Player owner) {
+        if (attended == entity || task != Task.NONE || !availableForSocial() || !entity.childhood().canLearn() || entity.isPassenger()) return;
+        var temperament = personality().temperament();
+        double dread = SocialDisposition.ownerDread(entity, owner.getUUID());
+        double wariness = SocialDisposition.wariness(entity, personality().relation(attended.getUUID()));
+        String step = dread >= OwnerFear.REFUGE_DREAD ? "hang_back"
+                : temperament.is(Gate.ATTACHED) && temperament.is(Gate.IMPULSIVE) && wariness < .5 ? "urge" : "wait";
+        GameplayLog.event(entity, "jealous", "attended={} step={} attachment={} selfControl={} dread={}", attended.getUUID(), step,
+                personality().attachment(), personality().selfControl(), dread);
+        if (!step.equals("urge")) return;
+        crowdPeer = attended.getUUID();
+        crowdUntil = entity.level().getGameTime() + CROWD_URGE;
+    }
+    private YukkuriEntity crowdTarget() {
+        if (crowdPeer == null) return null;
+        if (crowdUntil <= entity.level().getGameTime()) { crowdPeer = null; return null; }
+        return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(OwnerAttention.CLOSE + 2),
+                peer -> peer.getUUID().equals(crowdPeer) && peer.isAlive() && !peer.inert() && entity.hasLineOfSight(peer)).stream().findFirst().orElse(null);
+    }
+    /** Contact at the stroked housemate: a cheek puff and, from a restless body, a shove; the puffed one answers by its own stats. */
+    private void crowdContact(YukkuriEntity peer) {
+        greeted = true;
+        entity.showReaction(YukkuriAction.PUFF, "cheek_puff", "", 40, FaceTier.Tier.MEDIUM);
+        boolean shove = personality().temperament().is(Gate.RESTLESS);
+        String answer = Provocation.puffAt(entity, peer);
+        if (shove) GroupInteractionGoal.shove(peer, entity, .10);
+        quarrelled(entity, peer);
+        instigated = peer.getUUID();
+        GameplayLog.event(entity, "jealous", "attended={} step=puff answer={} shove={}", peer.getUUID(), answer, shove);
+        stop();
+    }
+    /**
+     * The owner's verdict on this body (a scold, a stroke or a kind word): a live quarrel this body started with a housemate is settled
+     * by the owner's word, and it owes that peer an apology, set out sooner by self-control and friendliness. The crowded one, stroked
+     * or scolded, owes nothing.
+     */
+    public void ownerVerdict(Player owner, String how) {
+        var peerId = quarrelPeer;
+        long now = entity.level().getGameTime();
+        quarrelPeer = null;
+        if (peerId == null || !peerId.equals(instigated) || quarrelUntil <= now || !entity.pet().ownedBy(owner.getUUID())
+                || !(((ServerLevel) entity.level()).getEntity(peerId) instanceof YukkuriEntity peer) || !peer.pet().ownedBy(owner.getUUID())) return;
+        var p = personality();
+        double slow = (1 - Temperament.ramp(p.selfControl(), 20, 80)) * (1 - .5 * Temperament.ramp(p.friendliness(), 30, 70));
+        int delay = 40 + (int) (160 * slow);
+        apologyPeer = peerId;
+        apologyAt = now + delay;
+        GameplayLog.event(entity, "quarrel", "owner verdict={} peer={} delay={} selfControl={} friendliness={}", how, peerId, delay,
+                p.selfControl(), p.friendliness());
+    }
+    private YukkuriEntity apologyTarget() {
+        if (apologyPeer == null) return null;
+        long now = entity.level().getGameTime();
+        if (now >= apologyAt + APOLOGY_EXPIRY) { apologyPeer = null; return null; }
+        if (now < apologyAt) return null;
+        return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
+                peer -> peer.getUUID().equals(apologyPeer) && peer.isAlive() && !peer.inert() && !peer.life().isSleeping()
+                        && entity.hasLineOfSight(peer) && contactReady(peer)).stream().findFirst().orElse(null);
+    }
     /** A real quarrel (food claim, a bout that ended badly, a peer driven off a home) leaves both bodies a record of each other. */
     public static void quarrelled(YukkuriEntity a, YukkuriEntity b) {
         a.social().rememberQuarrel(b);
@@ -274,7 +344,8 @@ public final class YukkuriSocial implements MotorOwner {
             entity.showReaction(plead ? YukkuriAction.BEG : YukkuriAction.TREMBLE, plead ? "cry" : "teary", "scolded", 60, FaceTier.Tier.MEDIUM);
             GameplayLog.event(entity, "social", "scold cower owner={} dread={} response={}", player.getUUID(), dread, plead ? "plead" : "tremble");
         } else if (gentle || !entity.life().justWoken()) entity.showReaction(gentle ? "happy" : "surprise", gentle ? "gentle" : "scolded", FaceTier.Tier.MEDIUM);
-        quarrelPeer = null;
+        if (applied) ownerVerdict(player, gentle ? "kind_word" : "scold");
+        else quarrelPeer = null;
         if (applied) entity.pet().contact(player.getUUID(), gentle);
         // An own pet's scold is the beat of its aftermath (each one in a row deeper, also inside the lesson's cooldown): its onset replaces the generic answer above.
         if (!gentle) entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.SCOLD, EmotionCourse.Discipline.SCOLD.power);
@@ -300,6 +371,25 @@ public final class YukkuriSocial implements MotorOwner {
             duration = welcomeTravelBudget(distance, returnClip.equals("joy_jump") ? ownerNuzzleReach() : HUMAN_CONTACT);
             GameplayLog.event(entity, "pet", "owner return approach owner={} clip={} distance={} budget={}",
                     returning.getUUID(), returnClip, distance, duration);
+            GameplayLog.event(entity, "greet", "welcome owner={} kind={} attachment={} friendliness={}", returning.getUUID(),
+                    returnClip.equals("joy_jump") ? "leap" : returnClip, personality().attachment(), personality().friendliness());
+            return true;
+        }
+        var apology = apologyTarget();
+        if (apology != null) {
+            target = apology;
+            apologyPeer = null;
+            GameplayLog.event(entity, "quarrel", "apology to={} affinity={}", apology.getUUID(),
+                    YukkuriWorldData.get((ServerLevel) entity.level()).affinity(entity.getUUID(), apology.getUUID()));
+            approachPeer("reconcile");
+            return true;
+        }
+        var crowd = crowdTarget();
+        if (crowd != null) {
+            crowdPeer = null;
+            target = crowd;
+            GameplayLog.event(entity, "jealous", "attended={} step=approach distance={}", crowd.getUUID(), entity.distanceTo(crowd));
+            approachPeer("crowd");
             return true;
         }
         boolean regular = entity.life().nutrition() >= 40;
@@ -722,6 +812,7 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         EcologyMovement.halt(entity);
+        if (!greeted && task == Task.PEER && "crowd".equals(greetWhy) && target instanceof YukkuriEntity peer) { crowdContact(peer); return; }
         if (!greeted && task == Task.PEER && target instanceof YukkuriEntity peer
                 && entity.dailyLife().nuzzleOnArrival(peer)) return;
         if (!greeted) {
@@ -1073,7 +1164,8 @@ public final class YukkuriSocial implements MotorOwner {
     private void approachPeer(String why) {
         task = Task.PEER; duration = CONTACT_APPROACH; elapsed = 0; greeted = false; greetWhy = why;
         choosePeerApproach(target);
-        if (!retreat && target instanceof YukkuriEntity peer) peer.social().noticeApproach(entity);
+        // A crowding body is not greeting: the one it crowds has no greeting to answer.
+        if (!retreat && !"crowd".equals(why) && target instanceof YukkuriEntity peer) peer.social().noticeApproach(entity);
     }
     /**
      * One motor turn of the whole body toward the peer it answers: the look control only tilts the head, so a reply from a body
