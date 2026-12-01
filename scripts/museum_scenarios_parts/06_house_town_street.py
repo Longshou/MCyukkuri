@@ -2687,13 +2687,16 @@ _ans_soft, _ans_tough, _ans_bold = (_uuid_text('pet_answers', n) for n in ('soft
 _ans_pets = [sel(n) for n in ('ans_soft', 'ans_tough', 'ans_bold')]
 _ans_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('ans_bold', 'ans_tough', 'ans_soft'),
              *[(20 + i, f'yukkuri scenario care_click {pet} trust_owner') for i, pet in enumerate(_ans_pets)],
+             # The bold one waits where it stands (the start hold, taken up again once it is trusted) until its own turn: free for 170 ticks it strolls
+             # off and picks a cover home of its own, and a song is the pet's own say only within 10 blocks of its home (a body 11 off refused).
+             (25, f'yukkuri scenario hold {_ans_pets[2]} on'),
              (30, f'yukkuri scenario owner_at {_ans_pets[0]} watch'),
              # a pet still on its song cooldown is invited to sing, twice in a row: the refusal is its own, the second one more visible
              (40, f'yukkuri scenario care_click {_ans_pets[0]} wheel_sing'), (44, f'yukkuri scenario care_click {_ans_pets[0]} wheel_sing'),
              # plain praise lands once; the second click inside the throttle is answered, and teaches nothing
              (80, f'yukkuri scenario care_click {_ans_pets[0]} wheel_praise'), (83, f'yukkuri scenario care_click {_ans_pets[0]} wheel_praise'),
              (120, f'yukkuri scenario owner_at {_ans_pets[1]} watch'), (130, f'yukkuri scenario care_click {_ans_pets[1]} wheel_sing'),
-             (170, f'yukkuri scenario owner_at {_ans_pets[2]} watch'), (180, f'yukkuri scenario care_click {_ans_pets[2]} wheel_sing'),
+             (168, f'yukkuri scenario hold {_ans_pets[2]} off'), (170, f'yukkuri scenario owner_at {_ans_pets[2]} watch'), (180, f'yukkuri scenario care_click {_ans_pets[2]} wheel_sing'),
              # mid-song: the stern question is heard at once and answered inside the bound
              (260, f'yukkuri scenario care_click {_ans_pets[2]} wheel_question'),
              (340, 'yukkuri scenario tool_operator leave')]
