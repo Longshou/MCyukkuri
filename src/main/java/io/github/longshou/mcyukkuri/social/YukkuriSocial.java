@@ -196,6 +196,11 @@ public final class YukkuriSocial implements MotorOwner {
         GameplayLog.event(entity, "jealous", "attended={} step=puff answer={} shove={}", peer.getUUID(), answer, shove);
         stop();
     }
+    /** The crowding walk ended without reaching the housemate (no stand to take, or the urge spent on the way): it sulks in view, never drops silently. */
+    private void crowdGaveUp(String why) {
+        entity.showReaction("side_teary", "", FaceTier.Tier.SHORT);
+        GameplayLog.event(entity, "jealous", "attended={} step=gave_up why={} distance={}", target.getUUID(), why, entity.distanceTo(target));
+    }
     /**
      * The owner's verdict on this body (a scold, a stroke or a kind word): a live quarrel this body started with a housemate is settled
      * by the owner's word, and it owes that peer an apology, set out sooner by self-control and friendliness. The crowded one, stroked
@@ -815,7 +820,8 @@ public final class YukkuriSocial implements MotorOwner {
             // the existing duration limit or a real interruption, rather than abort on the first moving tick.
             // Every tick: the shared approach's last step is a one-tick MoveControl input, so a throttled call crawls.
             if (EcologyMovement.approachResult(entity, target, 1.0) == SurfaceApproach.Result.BLOCKED) {
-                entity.showReaction("surprise", "", FaceTier.Tier.SHORT);
+                if ("crowd".equals(greetWhy) && !greeted) crowdGaveUp("no_stand");
+                else entity.showReaction("surprise", "", FaceTier.Tier.SHORT);
                 stop();
             }
             return;
@@ -1260,6 +1266,8 @@ public final class YukkuriSocial implements MotorOwner {
     }
     public void stop() {
         entity.motor().cancel(this,"social_stop");
+        // The goal's own end reaches here once the approach time is spent: a crowder that never got to its housemate sulks in view.
+        if (task == Task.PEER && "crowd".equals(greetWhy) && !greeted && !retreat && target != null && elapsed >= duration) crowdGaveUp("time_spent");
         if(humanContact()||task==Task.PEER)GameplayLog.limited(entity,"social","contact.ended",200,
                 "social contact ended target={} greeted={} retreat={} elapsed={}/{} phase={}", () -> new Object[]{
                     target.getUUID(),greeted,retreat,elapsed,duration,contactPhase()});

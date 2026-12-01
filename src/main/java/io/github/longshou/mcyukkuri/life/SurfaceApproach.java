@@ -762,6 +762,7 @@ public final class SurfaceApproach {
             double desired=Math.min(distance,Math.sqrt(Math.max(0,maxDistance*maxDistance-Math.pow(at.y-other.getY(),2)))-.025);
             if(Math.abs(flat-desired)<.01&&Math.abs(at.y-other.getY())<=maxHeight
                     &&!actor.getBoundingBox().move(at.subtract(actor.position())).deflate(.005).intersects(other.getBoundingBox())
+                    &&!filled(actor,at,other)
                     &&supported(actor,at)&&contact.test(at))return at;
         }
         // Asking again with nothing changed (the peer's body, this body's cell, the reach) cannot find a stand the last search did not:
@@ -786,6 +787,7 @@ public final class SurfaceApproach {
             }
             var body=actor.getBoundingBox().move(at.subtract(actor.position())).deflate(.005);
             if(body.intersects(other.getBoundingBox())){why.append(" overlap@").append(GameplayLog.at(at));continue;}
+            if(filled(actor,at,other)){why.append(" occupied@").append(GameplayLog.at(at));continue;}
             if(!contact.test(at)){why.append(" contact@").append(GameplayLog.at(at));continue;}
             candidates.add(at);
         }
@@ -800,6 +802,17 @@ public final class SurfaceApproach {
         GameplayLog.limited(actor,"approach","stand",200,"contact stand unavailable peer={} at={} box={} distance={} maxHeight={} rejected:{}",
                 other.getUUID(),GameplayLog.at(other.position()),other.getBoundingBox(),distance,maxHeight,why);
         return null;
+    }
+
+    /**
+     * A person (the owner stroking the peer, a human) or any other body that does not step aside already stands on this stand: it is no
+     * stand to walk into. Another yukkuri yields to a push and is no obstacle; a carried body rides with its carrier.
+     */
+    private static boolean filled(YukkuriEntity actor,Vec3 at,Entity other){
+        var stand=actor.getBoundingBox().move(at.subtract(actor.position())).deflate(.005);
+        return !actor.level().getEntitiesOfClass(LivingEntity.class,stand,
+                body->body!=actor&&body!=other&&body.isAlive()&&!body.isSpectator()&&!body.isPassenger()
+                        &&!(body instanceof YukkuriEntity yukkuri&&yukkuri.nudgeable())).isEmpty();
     }
 
     /** Why {@link #floor} found no stand at {@code near}, for the rejection log: no collision top in reach, or the top it found fails one support test. */
