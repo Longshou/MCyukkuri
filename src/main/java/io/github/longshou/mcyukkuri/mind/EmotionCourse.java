@@ -171,6 +171,16 @@ public final class EmotionCourse {
         };
     }
 
+    /**
+     * Extra ticks a cowed pet chews an ordinary meal (0-40), read once when the meal starts: more after a harsher discipline and
+     * at its peak, half of it while easing, none once the aftermath is only a fading tail.
+     */
+    public int chewDrag() {
+        if (!chastened()) return 0;
+        float stageFactor = stage() == Stage.EASING ? .5f : 1f;
+        return Math.round((10 + 30 * strength) * stageFactor);
+    }
+
     /** Walk and hop pace factor (motor/BodyAbility temperament): a mourner or a scolded pet drags itself along; the rest keep their pace. */
     public double pace() {
         if (kind != Kind.GRIEF && !disciplined()) return 1;

@@ -26,7 +26,8 @@ public final class LearnedFear {
     private static final int WITNESS_INTERVAL = 200;
     private static final int FIRE_RANGE = 3;
     private static final int WARNING_TICKS = 20;
-    private static final int RETREAT_BUDGET = 120;
+    private static final int RETREAT_BUDGET = 120, NEST_BUDGET = 260;
+    private static final double NEST_REACH = 24, NEST_MINIMUM = 4;
     private static final float HUNGRY = 20;
 
     private LearnedFear() {}
@@ -77,6 +78,8 @@ public final class LearnedFear {
         private BlockPos fire;
         private Vec3 stand;
         private Path route;
+        /** A retreat to its own nest from its owner (a longer walk than the bolt): it holds until it gets there, not only while the owner is near. */
+        private boolean toNest;
         private int ticks;
         private long nextScan;
         private BlockPos lastBody, lastDanger;
@@ -147,8 +150,9 @@ public final class LearnedFear {
         }
 
         @Override public boolean canContinueToUse() {
-            return ticks<RETREAT_BUDGET && available()
-                    && (holder!=null ? holder.isAlive()&&holder.level()==body.level()&&body.distanceToSqr(holder)<64&&waryOf(body,holder)
+            return ticks<(toNest?NEST_BUDGET:RETREAT_BUDGET) && available()
+                    && (toNest ? holder.isAlive()&&holder.level()==body.level()
+                    : holder!=null ? holder.isAlive()&&holder.level()==body.level()&&body.distanceToSqr(holder)<64&&waryOf(body,holder)
                                        &&!(holder instanceof YukkuriEntity peer&&!peer.profile().dangerToYukkuri()&&SocialDisposition.caringContact(body,peer))
                                      : fire!=null&&body.body().remembersBurn()&&burning(fire));
         }
@@ -162,16 +166,20 @@ public final class LearnedFear {
                 if(ticks<WARNING_TICKS)return;
                 if(body.distanceToSqr(danger)>9){ticks=RETREAT_BUDGET;return;}
                 var navigation=body.getNavigation();
-                route=body.status().reactions().threat().flight().retreatRoute(danger,5);
-                if(route==null||!SurfaceApproach.startRetreat(body,route,1.2)){finish("no_route");return;}
+                var flight=body.status().reactions().threat().flight();
+                // Afraid of its own owner it goes to its own nest when it has one in reach; any other danger gets the short bolt.
+                route=holder!=null&&body.pet().ownedBy(holder.getUUID())?flight.nestRoute(danger,NEST_REACH,NEST_MINIMUM):null;
+                if(route!=null&&SurfaceApproach.startRetreat(body,route,1.2))toNest=true;
+                else route=flight.retreatRoute(danger,5);
+                if(!toNest&&(route==null||!SurfaceApproach.startRetreat(body,route,1.2))){finish("no_route");return;}
                 stand=Vec3.atBottomCenterOf(route.getTarget());
                 route=navigation.getPath();
                 return;
             }
             var navigation=body.getNavigation();
-            if(body.distanceToSqr(stand)<1)finish("away");
+            if(body.distanceToSqr(stand)<(toNest?4:1))finish(toNest?"nest":"away");
             else if(navigation.isDone()||navigation.getPath()!=route
-                    ||holder!=null&&!body.status().reactions().threat().flight().clearsThreat(route,danger))finish("blocked");
+                    ||!toNest&&holder!=null&&!body.status().reactions().threat().flight().clearsThreat(route,danger))finish("blocked");
         }
 
         private void finish(String outcome) {
@@ -181,11 +189,12 @@ public final class LearnedFear {
                 GameplayLog.limitedEvent(body,"threat",suppressed,"learned retreat end result={} holder={} fire={} stand={} distance={}",
                         outcome,holder==null?null:holder.getUUID(),fire,stand,body.position().distanceTo(danger));
             }
-            ticks=RETREAT_BUDGET;
+            ticks=NEST_BUDGET;
         }
 
         @Override public void stop() {
             SurfaceApproach.halt(body);
+            toNest=false;
             holder=null;fire=null;stand=null;route=null;
             nextScan=body.level().getGameTime()+WITNESS_INTERVAL;
         }

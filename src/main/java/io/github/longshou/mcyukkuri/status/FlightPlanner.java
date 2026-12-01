@@ -103,6 +103,18 @@ public final class FlightPlanner {
         return fan(danger, reach, away(danger), null, null);
     }
 
+    /**
+     * A route to the body's own nest (a sealed den's doorway, else its home stand) when that is within {@code reach} blocks, no
+     * closer than {@code minimum} and the way there keeps clear of {@code danger}; null otherwise (no nest, too far or too near, or
+     * the danger stands in the way), when the caller keeps its ordinary short bolt.
+     */
+    public Path nestRoute(Vec3 danger, double reach, double minimum) {
+        var stand = refugeStand();
+        if (stand == null) return null;
+        double distance = Math.hypot(stand.x - body.getX(), stand.z - body.getZ());
+        return distance < minimum || distance > reach ? null : routeTo(stand, danger);
+    }
+
     public void retreatToward(Vec3 danger, Vec3 anchor) {
         double distance = body.position().distanceTo(anchor);
         if (distance < 1.5) return;

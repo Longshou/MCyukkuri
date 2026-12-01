@@ -2457,6 +2457,7 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
     smoke=dict(ticks=2700, commands=_dc_cmds, verify=_discipline_check,
                expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=cry_out ',
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
+                       r'\[meal\][^\n]*chew slowed extra=\d+ ',
                        r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
                        r'\[course\][^\n]*contrast startle face=confused_small '],
                forbid=[r'\[course\][^\n]*face_step from=cry to=(?!side_teary )', r'\[course\][^\n]*disciplined kept=']))

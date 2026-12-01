@@ -72,6 +72,10 @@ final class LifeMeal {
     /** The take-food beat ends when chewing or spitting begins. */
     static final int TAKE_TICKS = 10, SWALLOW_TICKS = 8;
     private static final int SWALLOW_TICK = 45, SLOW_SWALLOW_TICK = 65;
+    /** Longest extra chewing of a cowed pet's ordinary meal ({@link EmotionCourse#chewDrag()}). */
+    private static final int MAX_CHEW_EXTRA = 40;
+    /** Extra chewing ticks decided once when this meal began and saved with it, so the swallow tick cannot move mid-meal. */
+    private int chewExtra;
     /** Poll every three ticks so a brief hop can end while the serving is still held. */
     private static final int MEAL_SIGHT_INTERVAL = 3;
     private Verdict mealVerdict = Verdict.PLAIN;
@@ -508,6 +512,9 @@ final class LifeMeal {
         offeredForDemand = Sweets.is(transferred) && o.entity().pet().ownedBy(fromPlayer)
                 && o.entity().pet().care().requests().pending() == PetRequests.Kind.SNACK;
         meltFace = meltTail = finishFace = null; mealTicks = 1;
+        chewExtra = Sweets.is(transferred) || transferred.is(ModItems.GRAIN_PREMIUM.get()) ? 0 : o.entity().mind().feeling().chewDrag();
+        if (chewExtra > 0) GameplayLog.event(o.entity(), "meal", "chew slowed extra={} item={} course={}", chewExtra, transferred.getItem(),
+                o.entity().mind().feeling().describe());
         o.entity().social().mealStarted();
         o.beginConsumption(); o.entity().getNavigation().stop(); o.entity().setPersistenceRequired();
         if (preparedMeal) o.entity().showReaction("happy", "receive_mash", FaceTier.Tier.SHORT);
@@ -547,7 +554,7 @@ final class LifeMeal {
         fleeCropAt = 0;
         dollOfferTicks = 0;
         dollOfferTarget = null;
-        feeder = null; mealTicks = 0; mealVerdict = Verdict.PLAIN; refusedSpitAt = null; sharedMeal = false; preparedMeal = false;
+        feeder = null; mealTicks = 0; chewExtra = 0; mealVerdict = Verdict.PLAIN; refusedSpitAt = null; sharedMeal = false; preparedMeal = false;
     }
 
     private YukkuriEntity nearbyHungryKin() {
@@ -774,7 +781,7 @@ final class LifeMeal {
     }
 
     int swallowTick() {
-        return mealVerdict == Verdict.GRUMBLE || mealVerdict == Verdict.RELUCTANT ? SLOW_SWALLOW_TICK : SWALLOW_TICK;
+        return (mealVerdict == Verdict.GRUMBLE || mealVerdict == Verdict.RELUCTANT ? SLOW_SWALLOW_TICK : SWALLOW_TICK) + chewExtra;
     }
 
     String chewActivity() {
@@ -929,7 +936,7 @@ final class LifeMeal {
         if (waitedForTreat) tag.putBoolean("WaitedForTreat", true);
         if (offeredForDemand) tag.putBoolean("OfferedForDemand", true);
         if (sweetFeedback != null) tag.putString("SweetFeedback", sweetFeedback.key());
-        tag.putInt("MealTicks", mealTicks); tag.putBoolean("SharedMeal", sharedMeal); tag.putBoolean("PreparedMeal",preparedMeal); tag.putBoolean("BowlMeal",
+        tag.putInt("MealTicks", mealTicks); tag.putInt("ChewExtra", chewExtra); tag.putBoolean("SharedMeal", sharedMeal); tag.putBoolean("PreparedMeal",preparedMeal); tag.putBoolean("BowlMeal",
                 bowlMeal); if (feeder != null) tag.putUUID("Feeder", feeder);
         if (lastFeeder != null && o.level().getGameTime() - lastFedAt < RECENT_FEED_TICKS) {
             tag.putUUID("LastFeeder", lastFeeder);
@@ -944,10 +951,11 @@ final class LifeMeal {
         String feedback = tag.getString("SweetFeedback");
         for (Ability skill : Ability.values()) if (skill.key().equals(feedback)) sweetFeedback = skill;
         ItemStack held = mouth();
-        mealTicks = hasMouthFood() ? Math.clamp(tag.getInt("MealTicks"), 1, SLOW_SWALLOW_TICK - 1) : 0;
+        chewExtra = Math.clamp(tag.getInt("ChewExtra"), 0, MAX_CHEW_EXTRA);
+        mealTicks = hasMouthFood() ? Math.clamp(tag.getInt("MealTicks"), 1, SLOW_SWALLOW_TICK + chewExtra - 1) : 0;
         if (held.isEmpty() || Consumables.oral(held)) {
             mealVerdict = Verdict.PLAIN;
-            mealTicks = Math.min(mealTicks, SWALLOW_TICK - 1);
+            mealTicks = Math.min(mealTicks, SWALLOW_TICK + chewExtra - 1);
         } else {
             mealVerdict = tag.getBoolean("SpitMeal") ? Verdict.REFUSE : null;
         }
