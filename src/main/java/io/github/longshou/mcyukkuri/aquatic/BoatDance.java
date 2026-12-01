@@ -40,8 +40,9 @@ final class BoatDance implements Intent {
     private final RumpShow show;
     private final int shows;
     private int shown;
-    /** The roll let her go: she finishes the clip's sit-back, then the boat toilet. */
-    private boolean loosening, toilet;
+    /** The roll let her go: she finishes the clip's sit-back, then the boat toilet (its stool over the rim). */
+    private boolean loosening;
+    private BoatToilet toilet;
     private String ended;
 
     private BoatDance(YukkuriEntity body, PlacedHatEntity hat) {
@@ -79,11 +80,15 @@ final class BoatDance implements Intent {
     @Override public List<Method> methods() { return List.of(Plan.of(id(), this::derive)); }
 
     private List<Supplier<Step>> derive() {
-        if (ended != null) return null;
-        if (toilet) return List.of(() -> { ended = "loosened"; return null; });
+        // Over (a play ended it, or the stool went over the rim): one empty tick, so the runner reads it satisfied rather than stuck.
+        if (ended != null || toilet != null && toilet.satisfied()) {
+            if (ended == null) ended = "loosened";
+            return List.of(() -> new Step.Wait(() -> true, 1, "boat_dance_over"));
+        }
+        if (toilet != null) return null;  // the boat toilet found no way out over the rim: she holds it, the dance is not done
         if (loosening) {
-            toilet = true;
-            return List.of(() -> new Step.Sub(BoatToilet.loosened(body, hat)));
+            toilet = BoatToilet.loosened(body, hat);
+            return List.of(() -> new Step.Sub(toilet));
         }
         return shown == 0 ? List.of(this::turn, this::dance) : List.of(this::dance);
     }
