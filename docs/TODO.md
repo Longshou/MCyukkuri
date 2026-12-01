@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
-| 水生摇臀（戴帽与帽船）与挂着孩子不能摇臀 | `.worktrees/wp-rump-dance-aquatic` | social/RumpDance, lore author rump_dance, boat_toilet pose |
 | 宠物入口统一：删潜行右键捷径与多余项 | `.worktrees/wp-pet-entry-merge` | interaction/CareWheel, badge/BadgeItem, interaction/InteractionDispatch, social/YukkuriSocial, client/CareScreen |
 
 ## 玩法待办
