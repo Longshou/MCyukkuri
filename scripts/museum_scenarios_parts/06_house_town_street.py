@@ -2641,13 +2641,18 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
         yk('marisa', 6, 5, 'gk_pd', uuid=uid('grip_kin', 'pd'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=0, extra=_CALM),
         yk('marisa', 6, 7, 'gk_cd', uuid=uid('grip_kin', 'cd'), stage='child', boldness=20, yaw=180, kin=kin_of(Mother=uid('grip_kin', 'pd')),
            extra=_CALM),
-        *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), *own('gk_pc'), *own('gk_cc'), *own('gk_pd'), *own('gk_cd'),
-        home('gk_pa', -7, -4), home('gk_pb', 7, -4)],
+        *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), *own('gk_pc'), *own('gk_cc'), *own('gk_pd'), *own('gk_cd')],
+    # Each nest is its mother's before the first plan: a nest still unclaimed when the scene starts sends every adult out through
+    # its doorway to claim it, the young trailing out of reach and fetched home in a mouth.
+    at_spawn=[home('gk_pa', -7, -4), home('gk_pb', 7, -4)],
     env=DAY, vantage=(0, -13, 0, 25),
-    # Near the fearful mother's young at her doorway (7, -7): the grip, the hat lifted off in the hand, her kowtow, the release, the
+    # Near the fearful mother's young at her doorway (7, -7), clear of the shed's front post: the grip, the hat lifted off in the hand, her kowtow, the release, the
     # lick and the huddle in her nest behind it.
-    capture=dict(shots=(150,), sequences=((150, 1250, 10),), observe=False,
-                 views={'': dict(position=(9.6, 1.9, -10.8), look_at=(7, .4, -6),
+    # Capture ticks run 80 ahead of the command ticks (the hold before the scene starts): the grip is near 240, the hat taken near 306
+    # and the young let go near 316,
+    # so that window is sampled every 2 ticks (capture with --tick-rate 2 so the frames keep up).
+    capture=dict(shots=(150,), sequences=((150, 280, 10), (282, 350, 2), (360, 1250, 20)), observe=False,
+                 views={'': dict(position=(10.5, 1.4, -9.5), look_at=(7.3, .5, -6.5),
                                  criteria='近机位看怕主人的笨母亲一家：小油被用力抓起悬空哭喊，帽子在手里从头上拿走、抓握不中断；母亲在一步外磕头求情、'
                                           '帽子摘下后仍继续；松手后母亲过去舔孩子，然后母子回窝紧贴发抖。')}),
     smoke=dict(ticks=1550, commands=_gk_cmds, verify=_grip_kin_check,
