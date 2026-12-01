@@ -10,9 +10,12 @@ import math
 # tie) bends along its length on extra bones under hand_{side}_tip: `joints` are their pivot heights, `blends` the Y intervals
 # (top, bottom) over which each bone's parent hands over to it (rigid on the child below), `rows` the extra horizontal cuts so
 # the subdivided tuft has vertices inside every blend, `parts` the part-name prefixes that ride the tuft bones and locate pivots.
+# A tuft segment is never shorter than the lock is thick (Reimu: two segments of about 0.6 on a lock 1.1 wide): the runtime
+# hair chain turns a segment by an angle that grows with 1 / its length, so a shorter one twitches at every step of the body.
+# `end` names the tuft's end piece, which continues the lock at the lock's own width (_continue_lock).
 TUFTS = {
-    'reimu': {'joints': [('tip_2', 1.15), ('tip_3', 0.75)], 'blends': [(1.75, 1.45), (1.30, 1.00), (0.90, 0.60)],
-              'rows': [1.60, 1.45, 1.30, 1.00, 0.90, 0.60], 'parts': ('lock_tip_', 'tied_lock_')},
+    'reimu': {'joints': [('tip_2', 1.13)], 'blends': [(1.75, 1.45), (1.28, 0.98)],
+              'rows': [1.60, 1.45, 1.28, 0.98], 'parts': ('lock_tip_', 'tied_lock_'), 'end': 'lock_tip_'},
     'patchouli': {'joints': [('tip_2', 0.39)], 'blends': [(0.80, 0.80), (0.55, 0.25)], 'rows': [],
                   'parts': ('patchouli_resting_tuft',)},
 }
@@ -122,6 +125,29 @@ def _band_center(pts, y_target, half_band, fallback):
     return [round(cx, 7), round(y_target, 7), round(cz, 7)]
 
 
+def _continue_lock(elements, tuft):
+    """Make the tuft's end piece one blunt lock end: it takes the cross-section of the lock piece that reaches lowest on its
+    side and starts where that piece ends, keeping its texel density. A narrower stub nested in the lock stepped the silhouette
+    into a spike and showed every bend of the tuft as a flicker."""
+    for bone in ('hand_left', 'hand_right'):
+        # An end piece that is already a mesh was cut from a reshaped cube (a donor model built through here)
+        ends = [e for e in elements if e['bone'] == bone and e['name'].startswith(tuft['end']) and e.get('type', 'cube') != 'mesh']
+        lock = [e for e in elements if e['bone'] == bone and e['name'].startswith(tuft['parts'])
+                and not e['name'].startswith(tuft['end'])]
+        if not ends:
+            continue
+        end, = ends
+        above = min(lock, key=lambda e: e['from'][1])
+        height = end['to'][1] - end['from'][1]
+        for axis in (0, 2):
+            end['from'][axis], end['to'][axis] = above['from'][axis], above['to'][axis]
+        end['to'][1] = above['from'][1]
+        kept = (end['to'][1] - end['from'][1]) / height
+        for side in ('north', 'east', 'south', 'west'):
+            uv = end['faces'][side]['uv']
+            uv[1] = uv[3] - (uv[3] - uv[1]) * kept
+
+
 def segment(ident, elements, rig, mesh, vertices, atlas_size):
     """Subdivide long cube locks where needed and insert multi-bone chains under hand_left / hand_right or chen_tail_*."""
     spec = CHAIN_SPECS.get(ident)
@@ -172,6 +198,8 @@ def segment(ident, elements, rig, mesh, vertices, atlas_size):
     grid = [round(i * step, 4) for i in range(1, int(10.5 / step) + 1)
             if all(abs(round(i * step, 4) - jy) >= 0.10 for jy in joint_ys)]
     tuft = spec.get('tuft')
+    if tuft and 'end' in tuft:
+        _continue_lock(elements, tuft)
     tuft_rows = tuft['rows'] + [y for _, y in tuft['joints']] if tuft else []
     rows = sorted(set(joint_ys + grid + tuft_rows))
 

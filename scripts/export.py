@@ -48,7 +48,11 @@ TABLE = [
     exporter('rare-forms', 'scripts/export_rare_forms.py', ['standards/yukkuri-library/subspecies/rare-forms/']),
     exporter('predator-assets', 'scripts/export_predator_assets.py', ['standards/yukkuri-library/subspecies/predator/']),
     exporter('predator-language', 'scripts/export_predator_language.py', ['standards/yukkuri-library/subspecies/predator/'], check=None),
-    exporter('reimu-deficient', 'scripts/export_reimu_deficient_rounded.py', ['standards/yukkuri-library/subspecies/deficient/rounded-reimu/'], check=None),
+    exporter('reimu-deficient', 'scripts/export_reimu_deficient_rounded.py', [
+        'standards/yukkuri-library/subspecies/deficient/rounded-reimu/',
+        # reimu_face cuts its sideburns into the same lock chain as the standard Reimu.
+        'standards/yukkuri-library/body-standard/features/hair-chains/',
+    ], check=None),
     exporter('marisa-deficient', 'scripts/export_marisa_deficient_rounded.py', ['standards/yukkuri-library/subspecies/deficient/rounded-marisa/'], check=None),
     exporter('bean-assets', 'scripts/export_bean_assets.py', ['standards/yukkuri-library/subspecies/deficient/'], check=None),
     exporter('living-assets', 'scripts/export_living_assets.py', ['art/props/care-facilities/']),

@@ -591,7 +591,7 @@ def video(args, stage):
         encode_video(frames, stage/name, args.fps)
         label = (f'{clip} ({face_override})' if '@' in spec else clip) + (f' · {WORLD_MOTIONS[motion][0]}' if motion else '')
         heading = (f'{model} / {label}' if multi or args.append else label) + (' · 近景' if args.camera else '') + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
-        body += f'<h2>{E(heading)}</h2>' + media(name, f'{model} / {label} · {"机位 %g°" % view[0] if len(views) > 1 or args.camera else "正对机位"} {args.fps} fps', loop=True)
+        body += f'<h2>{E(heading)}</h2>' + media(name, f'{model} / {label} · {"机位 %g°" % view[0] if view[0] else "正对机位"} {args.fps} fps', loop=True)
     return body
 
 
