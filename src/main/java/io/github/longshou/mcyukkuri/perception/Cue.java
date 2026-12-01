@@ -26,6 +26,8 @@ public enum Cue {
     LOST_CRY(12, null, false),
     /** A young squeezed hard in a hand wails: its parent turns to it whether or not it was looking (family/KinWitness). */
     HELD_CRY(12, null, false),
+    /** A young let go from a squeezing hand sobs as it drops: a parent pleading with its head down hears that the hand let go (family/KinWitness). */
+    RELEASED_CRY(10, null, false),
     /** A body crying out as its ornament leaves its head: a parent that sees or hears it still knows the bare body for its young (headwear/Recognition). */
     ACCESSORY_CRY(10, null, false),
     /** A directed puff or threat display at another body: seen by whoever faces it, heard as a hiss close by, never wakes a sleeper. */

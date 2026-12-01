@@ -90,7 +90,12 @@ public final class KinWitness extends Goal implements MotorOwner {
             var witness = parent.kinWitness();
             if (witness.pleadingFor(young, actor)) {
                 // Pleading, it is watching that hand: the release, and each further thing done to its young there.
-                if (act == Act.RELEASE) { if (Senses.sees(parent, young)) witness.released(); }
+                // A kowtowing parent may not see the hand open, but the young sobs as it drops.
+                if (act == Act.RELEASE) {
+                    String via = Senses.sees(parent, young) ? "saw"
+                            : Senses.perceives(parent, young.getEyePosition(), null, Cue.RELEASED_CRY) != null ? "heard" : null;
+                    if (via != null) witness.released(via);
+                }
                 else if (act != Act.LIFT && act != Act.GRIP) witness.escalate(young, actor, act);
                 continue;
             }
@@ -177,11 +182,11 @@ public final class KinWitness extends Goal implements MotorOwner {
         body.forceReaction(face(reaction, stage), line(reaction), FaceTier.Tier.MEDIUM);
     }
 
-    private void released() {
+    private void released(String via) {
         stopMoving();
         phase = Phase.REUNION;
         since = body.level().getGameTime();
-        GameplayLog.event(body, "kin", "release parent={} child={} stage={} reaction={} by={}", body.getId(), kin.getUUID(), stage, id(reaction), actor.getUUID());
+        GameplayLog.event(body, "kin", "release parent={} child={} stage={} reaction={} via={} by={}", body.getId(), kin.getUUID(), stage, id(reaction), via, actor.getUUID());
     }
 
     // ---- the goal -----------------------------------------------------------------------------------------------------------------
