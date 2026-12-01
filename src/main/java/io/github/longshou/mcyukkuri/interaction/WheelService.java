@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.interaction;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.network.WheelPayload;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
@@ -226,8 +225,11 @@ public final class WheelService {
             return;
         }
         String reason = InteractionDispatch.refusal(player, target, action);
-        if (reason == null) InteractionDispatch.perform(player, target, action);
-        else if (CareWheel.petState(reason)) answer(player, target, action, reason);
+        if (reason == null) {
+            // The pet turns and shows it heard before the verb's own performance (which may wait on a held face) begins.
+            if (WheelAnswers.verbal(action)) WheelAnswers.acknowledge(player, target, action);
+            InteractionDispatch.perform(player, target, action);
+        } else if (CareWheel.petState(reason)) answer(player, target, action, reason);
         else InteractionDispatch.refuse(player, target, action.key(), reason);
     }
 
@@ -299,15 +301,15 @@ public final class WheelService {
         GameplayLog.world((ServerLevel) player.level(), "interaction", "yard call; player={} action={} pets_in_reach={} answered={}", player.getUUID(), action, pets, heard);
     }
 
-    /** The pet's own state keeps it from doing this now: it says so itself, with the face of what it is going through. */
+    /** The pet's own state keeps it from doing this now: it says so itself, an event of its own by the reason and its numbers ({@link WheelAnswers}). */
     static void answer(Player player, YukkuriEntity target, CareAction action, String reason) {
         GameplayLog.limited(target, "interaction", action.key() + ":" + reason, 20,
                 "interaction answered by the pet; player={} action={} reason={}", player.getUUID(), action.key(), reason);
         switch (reason) {
-            case "throttle", "unheard" -> { } // its answer to the previous click is still playing; a call it did not hear gets no sign at all
-            case "fear" -> target.showReaction("surprise", "afraid", FaceTier.Tier.SHORT);
-            case "leisure" -> target.showReaction("cheek_puff", "refuse", FaceTier.Tier.SHORT);
-            default -> target.showReaction("surprise", "busy", FaceTier.Tier.SHORT);
+            case "unheard" -> { } // a call it did not hear gets no sign at all
+            // A click inside the throttle of the one before: the pet goes on with a more visible beat of the run, nothing is taught again.
+            case "throttle" -> WheelAnswers.acknowledge(player, target, action);
+            default -> WheelAnswers.refused(player, target, action, reason);
         }
     }
 }

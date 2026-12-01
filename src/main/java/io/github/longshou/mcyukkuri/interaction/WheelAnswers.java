@@ -1,0 +1,79 @@
+package io.github.longshou.mcyukkuri.interaction;
+
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.Set;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * The pet's immediate, visible answer to a wheel click, shown once for every verb from the click path ({@link WheelService#act}): the
+ * "I heard you" beat of an accepted verbal click, and the refusal that comes from the pet's own state. The beat is chosen by the pet's own
+ * numbers ({@link AnswerBeat}); a click that continues a run of clicks shows a more visible beat and never more stats.
+ */
+final class WheelAnswers {
+    /** The verbal clicks that are acknowledged on accept: ask, ask if good, stern question, scold, praise and the invitations. */
+    private static final Set<CareAction> VERBAL = Set.of(CareAction.ASK, CareAction.ASK_GOOD, CareAction.QUESTION, CareAction.COLD, CareAction.PRAISE,
+            CareAction.SING, CareAction.EXERCISE, CareAction.SHOW_RUMP, CareAction.LIE_COMMAND);
+    /** Invitations to play: a refusal of one is the designed {@code invite_refuse} event. */
+    private static final Set<CareAction> INVITE = Set.of(CareAction.SING, CareAction.EXERCISE, CareAction.SHOW_RUMP, CareAction.LIE_COMMAND);
+    /** How long the pet stands and turns to the owner for the beat when it is free to. */
+    private static final int ATTEND_TICKS = 24;
+    /** Energy under which a pet is drowsy: it half wakes and turns slowly. */
+    private static final float DROWSY_ENERGY = 30;
+    private static Set<String> lined;
+
+    private WheelAnswers() {}
+
+    static boolean verbal(CareAction action) { return VERBAL.contains(action); }
+
+    static AnswerBeat.Stats stats(YukkuriEntity pet, Player owner) {
+        var personality = pet.life().personality();
+        var life = pet.life();
+        return new AnswerBeat.Stats(SocialDisposition.ownerDread(pet, owner.getUUID()), pet.pet().obedience(), personality.selfControl(),
+                personality.boldness(), personality.attachment(), life.isSleeping() || life.energy() < DROWSY_ENERGY, life.hasUrgentNeed());
+    }
+
+    /** The designed line event when it has lines yet, else the existing one that stands in for it (until the dialogue package lands). */
+    static String lineFor(AnswerBeat beat) {
+        if (beat.event().isEmpty()) return "";
+        if (lined == null) lined = NativeDialogue.events();
+        return lined.contains(beat.event()) ? beat.event() : beat.interim();
+    }
+
+    /** The pet turns to the owner: head always, body and stance when it is free to stop. */
+    private static void turnTo(Player owner, YukkuriEntity pet) {
+        pet.getLookControl().setLookAt(owner, 30, 30);
+        var life = pet.life();
+        if (!life.isSleeping() && life.mealTicks() == 0 && !pet.dailyLife().active() && !pet.pet().busy() && !pet.isPassenger())
+            pet.pet().conscience().attend(owner, ATTEND_TICKS);
+    }
+
+    /** An accepted verbal click, or one inside the throttle of the click before it: the pet turns and shows it heard. */
+    static void acknowledge(Player owner, YukkuriEntity pet, CareAction action) {
+        boolean escalated = pet.pet().care().clickContinues(pet.level().getGameTime());
+        var beat = AnswerBeat.ack(stats(pet, owner), action == CareAction.COLD || action == CareAction.QUESTION, escalated);
+        turnTo(owner, pet);
+        boolean shown = pet.showReaction(beat.face(), "", beat.tier());
+        GameplayLog.event(pet, "interaction", "ack action={} latency=0 variant={} face={} shown={} escalated={} player={}",
+                action.key(), beat.variant(), beat.face(), shown, escalated, owner.getUUID());
+    }
+
+    /** A refusal from the pet's own state: it says so itself, by its numbers, as an event of its own. */
+    static void refused(Player owner, YukkuriEntity pet, CareAction action, String reason) {
+        boolean escalated = pet.pet().care().clickContinues(pet.level().getGameTime());
+        var beat = AnswerBeat.refusal(reason, INVITE.contains(action), stats(pet, owner), escalated);
+        turnTo(owner, pet);
+        boolean shown = pet.showReaction(beat.face(), lineFor(beat), beat.tier());
+        GameplayLog.event(pet, "interaction", "event {} reason={} action={} variant={} face={} shown={} escalated={} player={}",
+                beat.event(), reason, action.key(), beat.variant(), beat.face(), shown, escalated, owner.getUUID());
+    }
+
+    /** The plain praise that landed: the pet's own praised beat (face by its numbers), logged as the {@code pet_praised} event. */
+    static AnswerBeat praised(Player owner, YukkuriEntity pet) {
+        var beat = AnswerBeat.praised(stats(pet, owner));
+        GameplayLog.event(pet, "interaction", "event {} variant={} face={} player={}", beat.event(), beat.variant(), beat.face(), owner.getUUID());
+        return beat;
+    }
+}

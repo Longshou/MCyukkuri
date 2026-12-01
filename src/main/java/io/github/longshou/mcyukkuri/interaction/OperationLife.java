@@ -286,7 +286,7 @@ public final class OperationLife {
                 if (entity.life().personality().praised(player.getUUID())) entity.mind().felt(EmotionEvent.PRAISED);
                 else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic pleased face.
-                if (!pet.conscience().judged(player, Penance.Verdict.FORGIVEN, false)) kindness(player, EmotionCourse.Kindness.PRAISE, "caregiver");
+                if (!pet.conscience().judged(player, Penance.Verdict.FORGIVEN, false)) praiseKindness(player);
                 // A parent paying penance to this owner reads the treatment of its child as the answer to its own confession.
                 pet.conscience().treatedBy(player, Penance.Verdict.FORGIVEN, false);
                 yield true;
@@ -398,6 +398,12 @@ public final class OperationLife {
         if(how==EmotionCourse.Kindness.RUB&&entity.pet().ownedBy(player.getUUID()))
             feeling.begin(EmotionCourse.Kind.JOY,RUB_JOY,player.getUUID(),entity.blockPosition());
         entity.showReaction("happy",line,FaceTier.Tier.MEDIUM);
+    }
+    /** Plain praise that lands (not already soothed): the designed pet_praised beat, its face by the pet's own numbers. */
+    private void praiseKindness(Player player){
+        if(entity.mind().feeling().soothed(EmotionCourse.Kindness.PRAISE)!=null)return;
+        var beat=WheelAnswers.praised(player,entity);
+        entity.showReaction(beat.face(),WheelAnswers.lineFor(beat),beat.tier());
     }
     private void stroked(Player player){
         entity.life().personality().petted(player.getUUID());

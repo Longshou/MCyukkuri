@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.interaction.AnswerBeat;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.item.SwaddleStyle;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
@@ -43,9 +44,17 @@ public final class PetCare {
     private boolean swaddle;
     private SwaddleStyle swaddleStyle = SwaddleStyle.KNIT;
     private UUID habitCard;
+    /** The game time of the last wheel click this pet answered (not saved): clicks close together are one run. */
+    private long clickAt = Long.MIN_VALUE / 2;
 
     public PetCare(YukkuriEntity animal) { this.animal = animal; requests = new PetRequests(animal); walk = new PetWalk(animal); commands = new PetCommands(animal); }
     public PetRequests requests() { return requests; }
+    /** A wheel click is answered now; true when it continues a run of clicks (the answer then escalates, the stats never do). */
+    public boolean clickContinues(long now) {
+        boolean continues = AnswerBeat.continuesRun(now - clickAt);
+        clickAt = now;
+        return continues;
+    }
     /** The owner's voice command this pet is under (come, follow, stay, nest), if any. */
     public PetCommands commands() { return commands; }
     public PetWalk walk() { return walk; }

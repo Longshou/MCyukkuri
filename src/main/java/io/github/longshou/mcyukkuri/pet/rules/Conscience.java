@@ -67,6 +67,8 @@ public final class Conscience {
     private long pressedAt = -1;
     /** The newest answer to a question: an older one still waiting to be shown is stale. */
     private int replySeq;
+    /** When the owner's last question or stroke that is answered by a reply came in (the answer's latency is measured from it). */
+    private long askedAt;
     private Penance penance;
     private Penance.Verdict early;
     private boolean earlyBlow;
@@ -209,6 +211,11 @@ public final class Conscience {
 
     LivingEntity answerFocus() { return answerFocus; }
 
+    /** The pet stands and turns to {@code focus} for {@code ticks} (the beat that says it heard a click), unless it has something heavier to do. */
+    public void attend(LivingEntity focus, int ticks) {
+        holdRuleAnswer(focus, ticks);
+    }
+
     void holdRuleAnswer(LivingEntity focus, int ticks) {
         if (focus == null || !focus.isAlive()) return;
         answerFocus = focus;
@@ -222,8 +229,10 @@ public final class Conscience {
 
     /** How far from the owner's rule change a partner still counts as one this pet could turn to. */
     private static final int PARTNER_RANGE = 12;
-    /** The pause between the two beats of one answer; how long a beat waits for a held face or the previous line; the retry step. */
+    /** The pause between the two beats of one answer; how long the witness and bystander beats and the gap between beats wait for a held face or the previous line; the retry step. */
     private static final int BEAT_GAP = 6, NEXT_PATIENCE = 300, RETRY_TICKS = 20;
+    /** How long a click's answer waits for a held face before it gives up (the acknowledgement of the click covers the wait): never a long block. */
+    private static final int ANSWER_PATIENCE = 40;
 
     /** How much this pet wants what the rule withholds, 0-1: the same pressure that tempts it to break the rule. */
     private double urge(HouseRule rule) {
@@ -280,7 +289,7 @@ public final class Conscience {
 
     /**
      * One beat of this pet's answer to its own rule change. Waits if another face or speech gap is active (bounded by
-     * {@link #NEXT_PATIENCE}), and stops at once if a newer revision supersedes it.
+     * {@link #ANSWER_PATIENCE}, the rule change's own acknowledgement covers the wait), and stops at once if a newer revision supersedes it.
      */
     private void showRuleBeat(Answer answer, int index, int waited) {
         var owner = answer.owner();
@@ -289,7 +298,7 @@ public final class Conscience {
             return;
         }
         var beat = answer.beats().get(index);
-        if (!pet.quiet() && waited < NEXT_PATIENCE) {
+        if (!pet.quiet() && waited < ANSWER_PATIENCE) {
             holdRuleAnswer(owner, RETRY_TICKS + 10);
             PetScenes.later(pet, RETRY_TICKS, () -> showRuleBeat(answer, index, waited + RETRY_TICKS));
             return;
@@ -305,7 +314,7 @@ public final class Conscience {
                             beat.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken());
                 });
         if (!shown) {
-            if (waited < NEXT_PATIENCE) {
+            if (waited < ANSWER_PATIENCE) {
                 holdRuleAnswer(owner, RETRY_TICKS + 10);
                 PetScenes.later(pet, RETRY_TICKS, () -> showRuleBeat(answer, index, waited + RETRY_TICKS));
             } else {
@@ -752,6 +761,7 @@ public final class Conscience {
      * answer of the question must follow, true when the pet has answered already.
      */
     public boolean questioned(Player owner, Interrogation.Kind kind) {
+        askedAt = now();
         // The press after a denial is the question itself; only a fresh secret act is cut short by it.
         if (kind != Interrogation.Kind.ASK && !suspected(owner) && interrupted(owner, "question")) return true;
         var hidden = kind == Interrogation.Kind.QUESTION && (guilt == null || guilt == HouseRule.NO_SUKKIRI)
@@ -812,7 +822,7 @@ public final class Conscience {
 
     /**
      * Shows the answer. A face or clip the pet is still holding (a greeting, a feeling) is not cut short for it: the answer waits for it
-     * (bounded by {@link #NEXT_PATIENCE}), and a newer question or a catch makes a waiting answer stale.
+     * (bounded by {@link #ANSWER_PATIENCE}, the click's acknowledgement covers the wait), and a newer question or a catch makes a waiting answer stale.
      */
     private void reply(Player owner, Reply reply, int seq, int waited) {
         if (!pet.isAlive() || seq != replySeq || !pet.pet().ownedBy(owner.getUUID())) return;
@@ -822,10 +832,11 @@ public final class Conscience {
         boolean shown = pet.showWithDeferredLine(reply.clip(), reply.ticks(), reply.face(), line, FaceTier.Tier.ofTicks(reply.ticks()), 2,
                 said -> GameplayLog.event(pet, "rules", "question speech beat={} event={} tick={} holdEnd={} spoken={}",
                         reply.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken()));
-        if (!shown && waited < NEXT_PATIENCE) {
+        if (!shown && waited < ANSWER_PATIENCE) {
             PetScenes.later(pet, RETRY_TICKS, () -> reply(owner, reply, seq, waited + RETRY_TICKS));
             return;
         }
+        GameplayLog.event(pet, "interrogation", "answer latency={} beat={} shown={}", now() - askedAt, reply.name(), shown);
         if (shown) pet.pet().expectBeat("question_" + reply.name(), reply.face(), reply.event(), reply.name());
         GameplayLog.event(pet, "rules", "question answer beat={} face={} line={} shown={} waited={} owner={}",
                 reply.name(), reply.face(), reply.event(), shown, waited, owner.getUUID());
@@ -837,6 +848,7 @@ public final class Conscience {
      */
     public boolean letGo(Player owner) {
         if (!suspected(owner)) return false;
+        askedAt = now();
         secret.letGo(now());
         var outcome = Interrogation.mercy(subject(owner), pet.getRandom().nextDouble());
         GameplayLog.event(pet, "rules", "let go mercy={} rule={} owner={}", outcome, guilt.key(), owner.getUUID());

@@ -2583,6 +2583,69 @@ add('pet_call_nest', 'town', '回窝去：挨了骂的垂头丧气面壁', '回�
     smoke=dict(ticks=2260, commands=_nest_cmds, verify=_nest_check,
                expect=[r'\[command\][^\n]*started kind=NEST', r'\[command\][^\n]*nest reached', r'\[command\][^\n]*ended kind=NEST reason=deadline'],
                forbid=[r'\[command\][^\n]*ended kind=NEST reason=(?:no_nest|bed_refused|unreachable|danger|need|unanswered|asleep|busy)']))
+# ====================================================================================================== every wheel click gets an answer
+# `[interaction] ack action=<verb> latency=<ticks> ... escalated=<bool>` is the pet's "I heard you" beat; `[interaction] event <id> reason=...`
+# the refusal or praise it plays by its numbers; `[interrogation] answer latency=<ticks>` how long the stern question's answer took.
+_ans_soft, _ans_tough, _ans_bold = (_uuid_text('pet_answers', n) for n in ('soft', 'tough', 'bold'))
+_ans_pets = [sel(n) for n in ('ans_soft', 'ans_tough', 'ans_bold')]
+_ans_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('ans_bold', 'ans_tough', 'ans_soft'),
+             (30, f'yukkuri scenario owner_at {_ans_pets[0]} watch'),
+             # a pet still on its song cooldown is invited to sing, twice in a row: the refusal is its own, the second one more visible
+             (40, f'yukkuri scenario care_click {_ans_pets[0]} wheel_sing'), (44, f'yukkuri scenario care_click {_ans_pets[0]} wheel_sing'),
+             # plain praise lands once; the second click inside the throttle is answered, and teaches nothing
+             (80, f'yukkuri scenario care_click {_ans_pets[0]} wheel_praise'), (83, f'yukkuri scenario care_click {_ans_pets[0]} wheel_praise'),
+             (120, f'yukkuri scenario owner_at {_ans_pets[1]} watch'), (130, f'yukkuri scenario care_click {_ans_pets[1]} wheel_sing'),
+             (170, f'yukkuri scenario owner_at {_ans_pets[2]} watch'), (180, f'yukkuri scenario care_click {_ans_pets[2]} wheel_sing'),
+             # mid-song: the stern question is heard at once and answered inside the bound
+             (260, f'yukkuri scenario care_click {_ans_pets[2]} wheel_question'),
+             (340, 'yukkuri scenario tool_operator leave')]
+
+
+def _answers(window, trace):
+    """Each click is acknowledged or answered at once, by the pet's own numbers; the run escalates the beat and teaches nothing."""
+    def rows(pet, pattern):
+        return [m for m in re.finditer(rf'\[interaction\][^\n]*uuid={pet} t=(\d+) [^\n]*? {pattern}', window)]
+    acks = rows(_ans_bold, r'ack action=(\w+) latency=(\d+) variant=(\w+) face=(\S+) shown=(\w+) escalated=(\w+)')
+    if not any(m[2] == 'sing' for m in acks) or not any(m[2] == 'question' and int(m[3]) <= 10 for m in acks):
+        return f'The sing invite and the stern question must each be acknowledged within 10 ticks, got {[m[2:4] for m in acks]}'
+    answered = [(int(m[1]), m[2]) for m in re.finditer(rf'\[interrogation\][^\n]*uuid={_ans_bold} [^\n]*? answer latency=(\d+) beat=\w+ shown=(\w+)', window)]
+    if len(answered) != 1 or answered[0][0] > 45 or answered[0][1] != 'true':
+        return f'The stern question must be answered once, shown, within 45 ticks, got {answered}'
+    refusals = rows(_ans_soft, r'event invite_refuse reason=(\w+) action=sing variant=(\w+) face=(\S+) shown=(\w+) escalated=(\w+)')
+    if len(refusals) != 2 or [m[6] for m in refusals] != ['false', 'true']:
+        return f'The refused invite must be answered twice, the second click escalated, got {[m.group(0)[-60:] for m in refusals]}'
+    tough = rows(_ans_tough, r'event invite_refuse reason=(\w+) action=sing variant=(\w+) ')
+    if len(tough) != 1 or tough[0][3] == refusals[0][3]:
+        return f'A pet with other numbers must refuse another way, got {[m[3] for m in tough]} and {refusals[0][3]}'
+    praised = rows(_ans_soft, r'event pet_praised variant=(\w+) face=(\S+) ')
+    if len(praised) != 1:
+        return f'Plain praise must be answered once, got {len(praised)}'
+    throttled = rows(_ans_soft, r'ack action=praise latency=0 variant=(\w+) face=(\S+) shown=(\w+) escalated=true')
+    if len(throttled) != 1:
+        return f'The click inside the throttle must be answered with an escalated beat, got {len(throttled)}'
+    if len(re.findall(rf'care result; actor=\S+ action=PRAISE success=true', window)) != 1:
+        return 'Only the first praise may be performed (the throttled one teaches and gains nothing)'
+    return None
+
+
+add('pet_answers', 'town', '点轮盘：宠物立刻有回应', '点轮盘：宠物立刻有回应',
+    '依次点互动轮盘：对还在冷却的「软」灵梦点两次「唱歌」，它立刻露出不愿意的反应，第二次更明显；「夸夸」它马上有夸奖反应，紧接着再点一下它只会接着演更明显的反应、不会多涨好感；'
+    '对另一只性格不同的灵梦点「唱歌」，拒绝的样子不一样；对胆大的魔理沙先邀请它唱歌，唱到一半点「严厉盘问」：它马上转向你，随后给出盘问的回答。',
+    '约 20 秒', [
+        *_call_court,
+        yk('reimu', -6, 3, 'ans_soft', uuid=uid('pet_answers', 'soft'), lead=True, boldness=25, attachment=80, self_control=80,
+           extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'),
+        yk('reimu', 0, 3, 'ans_tough', uuid=uid('pet_answers', 'tough'), boldness=85, attachment=25, self_control=20,
+           extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'),
+        yk('marisa', 6, 3, 'ans_bold', uuid=uid('pet_answers', 'bold'), boldness=90, attachment=40, self_control=50,
+           extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:0}'),
+        *own('ans_soft'), *own('ans_tough'), *own('ans_bold')], env=DAY, vantage=(0, 12, 180, 20),
+    smoke=dict(ticks=380, commands=_ans_cmds, verify=_answers, verify_trace=True,
+               expect=[r'\[interaction\][^\n]*ack action=question latency=(?:\d|10) ', r'\[interrogation\][^\n]*answer latency=(?:\d|[1-3]\d|4[0-5]) beat=\w+ shown=true',
+                       r'\[interaction\][^\n]*event pet_praised ', r'\[interaction\][^\n]*event invite_refuse reason=(?:leisure|fear|occupied) ',
+                       r'\[interaction\][^\n]*ack action=praise latency=0 [^\n]*escalated=true'],
+               forbid=[r'penance begin']))
+
 # ====================================================================================================== the care wheel's situation wheels
 # `yukkuri scenario wheel_open <pet> [full]` logs the wheel the server would send the observer: `wheel_open pet=<id> mode=<MODE> shown=<keys> enabled=<keys>`.
 _WHEEL_OPERATOR = uuid.UUID('2d4c7192-2a6d-4da4-9f94-c82721b9de87')
