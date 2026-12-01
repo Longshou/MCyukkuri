@@ -9,6 +9,8 @@ import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.RamPerson;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -96,7 +98,7 @@ public final class KinWitness extends Goal implements MotorOwner {
             // cannot see past the hat) is no young of its; a plant-stock parent answers through KinProtection, one paying penance to this
             // person through the penance itself.
             if (act == Act.RELEASE || !parent.life().canRecognize(young) || PunishmentReaction.decidesAsPlantParent(parent, young, actor)
-                    || parent.pet().conscience().payingTo(actor) || !PunishmentReaction.perceives(parent, young, actor)) continue;
+                    || parent.pet().conscience().payingTo(actor) || !perceives(parent, young, actor, act)) continue;
             switch (act) {
                 case LIFT -> witness.lifted(young, actor);
                 case GRIP -> witness.gripped(young, actor);
@@ -107,6 +109,12 @@ public final class KinWitness extends Goal implements MotorOwner {
                 }
             }
         }
+    }
+
+    /** The act seen, or its blow heard; a young gripped also wails, and a parent that was looking elsewhere hears it. */
+    private static boolean perceives(YukkuriEntity parent, YukkuriEntity young, LivingEntity actor, Act act) {
+        return PunishmentReaction.perceives(parent, young, actor)
+                || act == Act.GRIP && Senses.perceives(parent, young.getEyePosition(), null, Cue.HELD_CRY) != null;
     }
 
     /** This parent's plea for {@code young} owns its answer to what {@code actor} does to it (no separate witness flinch or flight). */
