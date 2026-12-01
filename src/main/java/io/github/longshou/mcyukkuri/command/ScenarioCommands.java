@@ -851,17 +851,8 @@ public final class ScenarioCommands {
                 player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
                 if (level.noCollision(player) && player.hasLineOfSight(target)) break;
             }
-            var previous = player.getMainHandItem();
-            boolean wasShift = player.isShiftKeyDown();
-            var handbook = new ItemStack(HumanWorld.BADGE_HANDBOOK.get());
-            try {
-                player.setItemInHand(InteractionHand.MAIN_HAND, handbook);
-                player.setShiftKeyDown(true);
-                handbook.interactLivingEntity(player, target, InteractionHand.MAIN_HAND);
-            } finally {
-                player.setShiftKeyDown(wasShift);
-                player.setItemInHand(InteractionHand.MAIN_HAND, previous);
-            }
+            // The wheel's one 摘下徽章 item: the same action a click on the wheel runs.
+            InteractionDispatch.perform(player, target, CareAction.REMOVE_BADGE);
             int tokens = 0;
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 var s = player.getInventory().getItem(i);
@@ -869,6 +860,12 @@ public final class ScenarioCommands {
             }
             GameplayLog.event(target, "scenario", "action=confiscate_badge target={} inv_tokens={} visible={} effective={} rank={} void={}",
                     target.getUUID(), tokens, target.pet().visibleGrade(), target.pet().effectiveGrade(), target.pet().humanRank(), target.pet().voidBadge());
+            return 1;
+        }
+        if (item.startsWith("wheel_")) {
+            // A click on the wheel itself (`wheel_<key>`), through the server's own wheel handling: the toggles 跟着我 / 待在原地 lift a standing command.
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+            WheelService.act(owner, target.getId(), item.substring("wheel_".length()));
             return 1;
         }
         if (item.startsWith("cmd_") || item.startsWith("yard_")) {

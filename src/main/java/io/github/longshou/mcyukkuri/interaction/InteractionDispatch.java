@@ -79,18 +79,14 @@ public final class InteractionDispatch {
         if(target.pet().busy())return "busy";
         return target.isPassenger()?"carried":null;
     }
-    public static boolean fitWear(Player player,YukkuriEntity target,ItemStack stack,CareAction removal){
+    /** The swaddle cloth in hand puts it on; taking it off is the wheel's one item (取下襁褓布). */
+    public static boolean fitWear(Player player,YukkuriEntity target,ItemStack stack){
         if(!requireReach(player,target,3))return false;
-        var wear=target.pet().care();
-        if(player.isSecondaryUseActive()&&wear.swaddled()){
-            return perform(player,target,removal);
-        }
-        String reason=ownsPet(player,target)?null:"owner";
-        if(reason!=null){
-            refuse(player,target,removal.key(),reason);
+        if(!ownsPet(player,target)){
+            refuse(player,target,CareAction.UNWRAP.key(),"owner");
             return false;
         }
-        return wear.putOnSwaddle(player,stack);
+        return target.pet().care().putOnSwaddle(player,stack);
     }
     public static boolean hangAccessory(Player player,YukkuriEntity target,InteractionHand hand){
         if(!requireReach(player,target,5))return false;
@@ -294,7 +290,6 @@ public final class InteractionDispatch {
         if(target.coldStiff())return STIFF;
         if(action.tool!=null)return toolRefusal(player,target,action);
         double range=switch(action){
-            case RUB -> 1.5;
             case ADOPT, ABANDON, DECLINE_EVENT, SING, EXERCISE -> 4;
             default -> 5;
         };
@@ -363,9 +358,16 @@ public final class InteractionDispatch {
             default -> null;
         };
     }
-    /** The empty-hand click on an own pet within arm's reach: a stroke when nothing refuses it, otherwise false (the caller greets instead). */
+    /**
+     * The empty-hand click on an own pet, within the hand-action reach like every other hand verb: a stroke when nothing refuses it. A
+     * refusal from the pet's own state is answered by the pet on screen (as from the wheel), one from the world with its message; true only for a stroke.
+     */
     public static boolean stroke(Player player,YukkuriEntity target){
-        return refusal(player,target,CareAction.RUB)==null&&perform(player,target,CareAction.RUB);
+        String reason=refusal(player,target,CareAction.RUB);
+        if(reason==null)return perform(player,target,CareAction.RUB);
+        if(CareWheel.petState(reason))WheelService.answer(player,target,CareAction.RUB,reason);
+        else refuse(player,target,CareAction.RUB.key(),reason);
+        return false;
     }
     public static boolean perform(Player player,YukkuriEntity target,CareAction action){
         if (action == CareAction.LIFT && reachRefusal(player, target, 5) == null) target.homeTerritory().offended(player);

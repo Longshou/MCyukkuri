@@ -120,16 +120,17 @@ public final class YukkuriSocial implements MotorOwner {
         greetUntil = entity.level().getGameTime() + ClipMarkers.of(clip).length();
     }
 
-    /** The existing empty-hand greeting, counted once at its actual player entry. */
+    /** The empty-hand click, counted once at its actual player entry: an own pet is stroked (or answers why not), anyone else's or a free one gets the plain greeting. */
     public void clickedTalk(Player player) {
         if (entity.life().permitServing(player)) return;
         boolean feedback = entity.pet().lessons().praise(player)
                 || (entity.life().isSleeping() && entity.pet().care().praise(player));
-        // Within arm's reach of its own owner the click is a stroke: it forgives a penance and answers a request for a touch.
-        if (!feedback && entity.pet().owned(player) && InteractionDispatch.stroke(player, entity)) {
-            greetClicks++;
-            entity.pet().care().praise(player);
-            GameplayLog.event(entity, "interaction", "greet click player={} accepted=true stroke=true clicks={}", player.getUUID(), greetClicks);
+        // An own pet's click is the stroke within the hand-action reach (it forgives a penance and answers a request for a touch); there is no third greeting for it.
+        if (entity.pet().owned(player)) {
+            boolean stroked = !feedback && InteractionDispatch.stroke(player, entity);
+            if (stroked) entity.pet().care().praise(player);
+            if (feedback || stroked) greetClicks++;
+            GameplayLog.event(entity, "interaction", "greet click player={} accepted={} stroke={} clicks={}", player.getUUID(), feedback || stroked, stroked, greetClicks);
             return;
         }
         boolean accepted = feedback || talk(player, true).answered();

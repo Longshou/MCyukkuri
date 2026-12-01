@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -19,7 +20,8 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     final ShopInfoPanel shopInfo = new ShopInfoPanel();
     private static final int MARGIN = 6, GAP = 5, CARD_PAD = 4, SECTION_HEAD = 15, FOOT_HEIGHT = 16;
     private static final int TAB_HEIGHT = 19;
-    private enum Page { ACTIONS, OBSERVE, LINEAGE, RULES }
+    /** SHOP is the shop card (the only page with action buttons); the rest is the profile window, drawn in the wheel's palette. */
+    private enum Page { SHOP, OBSERVE, LINEAGE, RULES }
     private boolean rulesPage;
     private int rulesMask;
     private final int[] rows = new int[CareAction.GROUP_COUNT];
@@ -33,8 +35,8 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     public CareScreen(CareMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         inspection = new CareInspection(menu);
-        // The shop card lists its actions; the profile window (opened from the care wheel's profile item) has no action page.
-        page = menu.shop() ? Page.ACTIONS : Page.OBSERVE;
+        // The shop card lists its actions; the profile window (opened from the care wheel's profile item) has none: the care actions are the wheel's.
+        page = menu.shop() ? Page.SHOP : Page.OBSERVE;
     }
 
     @Override protected void init() {
@@ -45,7 +47,7 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     @Override protected void containerTick() {
         super.containerTick();
         if (pageChanged || rulesPage != menu.rulesPage() || page == Page.RULES && rulesMask != menu.rulesMask()
-                || page == Page.ACTIONS && actions != menu.actions()) {
+                || page == Page.SHOP && actions != menu.actions()) {
             pageChanged = false;
             buttons();
         }
@@ -82,9 +84,9 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
         int gaps = Math.max(0, groups - 1) * GAP;
         columnWidth = Math.min(Math.min(132, idealColumn), (available - gaps) / Math.max(1, groups));
         int contentWidth = groups * columnWidth + gaps;
-        imageWidth = Math.min(width - 2 * MARGIN, Math.max(menu.cutter() || menu.shop() ? 218 : 366, contentWidth + 2 * MARGIN));
+        imageWidth = Math.min(width - 2 * MARGIN, Math.max(menu.shop() ? 218 : 366, contentWidth + 2 * MARGIN));
 
-        boolean hasTabs = !menu.cutter() && !menu.shop();
+        boolean hasTabs = !menu.shop();
         contentTop = MARGIN + (hasTabs ? TAB_HEIGHT + GAP : 0);
         sectionsTop = contentTop + StatusStrip.CARD_HEIGHT + GAP;
         int footer = FOOT_HEIGHT + GAP + MARGIN;
@@ -103,7 +105,7 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
             tab(Page.LINEAGE, "lineage", GuiKit.ICON_PROFILE);
             if (rulesPage) tab(Page.RULES, "rules", GuiKit.ICON_STATUS);
         }
-        if (page == Page.ACTIONS) actionButtons(contentWidth);
+        if (page == Page.SHOP) actionButtons(contentWidth);
         if (page == Page.RULES) {
             int pitch = Math.min(20, (contentHeight - 15) / HouseRule.values().length);
             for (var rule : HouseRule.values()) {
@@ -111,7 +113,7 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
                 var label = Component.translatable((rulesMask & rule.bit()) != 0 ? "options.on.composed" : "options.off.composed", name);
                 var toggle = Button.builder(label, b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CareMenu.RULE_BUTTON + rule.ordinal()))
                         .bounds(leftPos + MARGIN, topPos + contentTop + 15 + pitch * rule.ordinal(), imageWidth - 2 * MARGIN, pitch - 1)
-                        .build(GuiKit.ActionButton::new);
+                        .build(button());
                 toggle.active = !menu.readonly(); // read from afar: the rules are shown, never changed
                 addRenderableWidget(toggle);
             }
@@ -120,25 +122,30 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
         if (page == Page.OBSERVE) {
             addRenderableWidget(Button.builder(CareInspection.text("reset"), button -> inspection.reset())
                     .bounds(leftPos + MARGIN, footerY, Math.min(112, (imageWidth - 82) / 2 - MARGIN - GAP), FOOT_HEIGHT)
-                    .build(GuiKit.ActionButton::new));
+                    .build(button()));
         }
         if (page == Page.RULES) {
             var sync = Button.builder(Component.translatable("rules.mcyukkuri.sync_nearby"),
                             button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CareMenu.RULE_SYNC_BUTTON))
                     .bounds(leftPos + MARGIN, footerY, Math.min(130, (imageWidth - 82) / 2 - MARGIN - GAP), FOOT_HEIGHT)
                     .tooltip(Tooltip.create(Component.translatable("rules.mcyukkuri.sync_nearby.help")))
-                    .build(GuiKit.ActionButton::new);
+                    .build(button());
             sync.active = !menu.readonly();
             addRenderableWidget(sync);
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
-                .bounds(leftPos + (imageWidth - 82) / 2, footerY, 82, FOOT_HEIGHT).build(GuiKit.ActionButton::new));
+                .bounds(leftPos + (imageWidth - 82) / 2, footerY, 82, FOOT_HEIGHT).build(button()));
+    }
+
+    /** The shop card keeps the shared textured buttons; the profile window's are flat in the wheel's palette. */
+    private Function<Button.Builder, Button> button() {
+        return menu.shop() ? GuiKit.ActionButton::new : WheelPalette.Flat::new;
     }
 
     private void tab(Page target, String key, int icon) {
         int count = rulesPage ? 3 : 2; // observe, lineage and, for an owner's pet, the house rules
         int tabWidth = (imageWidth - 2 * MARGIN - (count - 1) * GAP) / count;
-        var tab = new GuiKit.Tab(leftPos + MARGIN + (target.ordinal() - Page.OBSERVE.ordinal()) * (tabWidth + GAP), topPos + MARGIN,
+        var tab = new WheelPalette.Tab(leftPos + MARGIN + (target.ordinal() - Page.OBSERVE.ordinal()) * (tabWidth + GAP), topPos + MARGIN,
                 tabWidth, TAB_HEIGHT, CareInspection.text(key), icon, button -> {
                     page = target;
                     inspection.changeTab();
@@ -162,7 +169,7 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
             addRenderableWidget(Button.builder(action.title(), button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, action.id()))
                     .bounds(leftPos + sectionX[group] + CARD_PAD, topPos + sectionsTop + SECTION_HEAD + nextRow[group]++ * rowPitch,
                             columnWidth - 2 * CARD_PAD, rowPitch - 1)
-                    .tooltip(Tooltip.create(action.help())).build(GuiKit.ActionButton::new));
+                    .tooltip(Tooltip.create(action.help())).build(button()));
         }
     }
 
@@ -171,7 +178,10 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     }
 
     @Override protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        if (page != Page.OBSERVE) GuiKit.panel(g, leftPos, topPos, imageWidth, imageHeight);
+        if (page != Page.OBSERVE) {
+            if (menu.shop()) GuiKit.panel(g, leftPos, topPos, imageWidth, imageHeight);
+            else WheelPalette.panel(g, leftPos, topPos, imageWidth, imageHeight);
+        }
         int x = leftPos + MARGIN, y = topPos + contentTop, w = imageWidth - 2 * MARGIN;
         if (page == Page.OBSERVE) {
             inspection.renderObserve(g, font, x, y, w, contentHeight);
@@ -193,9 +203,9 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
         if (page == Page.RULES) {
             var state = Component.translatable(menu.told() ? "rules.mcyukkuri.told" : "rules.mcyukkuri.untold");
             g.drawString(font, state.append(" · ").append(Component.translatable("rules.mcyukkuri.obedience." + menu.obedienceBand())),
-                    MARGIN + 2, contentTop + 2, GuiKit.INK, false);
+                    MARGIN + 2, contentTop + 2, WheelPalette.TEXT, false);
         }
-        if (page != Page.ACTIONS) return;
+        if (page != Page.SHOP) return;
         int headerWidth = imageWidth - 2 * MARGIN;
         if (menu.shop()) {
             GuiKit.statusCard(g, MARGIN, contentTop, headerWidth, StatusStrip.CARD_HEIGHT);
@@ -250,7 +260,7 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         if (shopInfo.open()) return true;
         int w = imageWidth - 2 * MARGIN;
-        if (page != Page.ACTIONS && vertical != 0 && overContent(x, y, w)) {
+        if (page != Page.SHOP && vertical != 0 && overContent(x, y, w)) {
             if (page == Page.OBSERVE && overContent(x, y, CareInspection.previewWidth(w))) inspection.zoom(vertical);
             else inspection.scroll(vertical);
             return true;

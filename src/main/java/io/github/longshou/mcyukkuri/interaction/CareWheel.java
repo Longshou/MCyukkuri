@@ -34,6 +34,15 @@ public final class CareWheel {
     /** The wheel entry that swaps a situation wheel (penance, denial) for the full own-pet wheel; a navigation key like the profile, never a care action. */
     public static final String FULL_WHEEL = "full_wheel";
 
+    /**
+     * The entry label that marks a toggle's second state: 跟着我 and 待在原地 are their own undoing while the pet is under that command (the
+     * click lets it go, the wire action is {@code cmd_free}). The key and its icon stay the same; only the label reads 可以动了.
+     */
+    public static final String LETS_GO = "free";
+
+    /** Whether this key is a toggle (the command it gives is also the one it lifts). */
+    public static boolean toggles(String key) { return key.equals("cmd_follow") || key.equals("cmd_stay"); }
+
     public record Group(String key, List<String> actions) {}
 
     /** The pet's own state, never the world: these refusals leave the button clickable and the pet answers on screen. */
@@ -43,7 +52,7 @@ public final class CareWheel {
             new Group("warm", List.of("rub", "praise", "lift")),
             new Group("talk", List.of("ask", "ask_good", "question", "decline_event")),
             new Group("discipline", List.of("cold", "flick", "strike", "dislike", "grip", "roll", "lay_down")),
-            new Group("command", List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest", "cmd_free")),
+            new Group("command", List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest")),
             new Group("play", List.of("sing", "exercise", "lie_command", "show_rump")),
             new Group("care", List.of("remove_badge", "take_accessory", "unwrap", "release", "abandon")));
     private static final List<Group> FREE = List.of(
@@ -56,7 +65,7 @@ public final class CareWheel {
     private static final List<Group> SUSPECTED = single("question", "cold", "flick", "rub", FULL_WHEEL);
     private static final List<Group> GRIPPED = single("release", "cold", "flick", "take_accessory");
     private static final List<Group> CARRIED = single("release", "rub", "praise", "cold");
-    private static final List<Group> DISTANT = single("cmd_come", "cmd_follow", "cmd_nest", "cold", "cmd_stay", "question", "cmd_free", WheelService.PROFILE);
+    private static final List<Group> DISTANT = single("cmd_come", "cmd_follow", "cmd_nest", "cold", "cmd_stay", "question", WheelService.PROFILE);
     private static final List<Group> YARD = single("cmd_come", "cmd_follow", "cmd_nest", "cmd_stay");
 
     private CareWheel() {}

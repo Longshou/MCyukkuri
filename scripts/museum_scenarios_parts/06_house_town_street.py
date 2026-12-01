@@ -2463,7 +2463,9 @@ _fol_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('fol_lu
              (30, f'yukkuri scenario care_click {sel("fol_steady")} cmd_follow'), (31, f'yukkuri scenario care_click {sel("fol_lured")} cmd_follow'),
              # The owner calls the lured one again and again: whichever moment the apple took its mind, the next call brings it back.
              *((t, f'yukkuri scenario care_click {sel("fol_lured")} cmd_follow') for t in range(140, 460, 60)),
-             (500, f'yukkuri scenario care_click {sel("fol_lured")} cmd_free'),
+             # The wheel's own toggle: 跟着我 on a follower is its release (the separate 可以动了 entry is folded into it).
+             (490, f'yukkuri scenario wheel_open {sel("fol_lured")}'),
+             (500, f'yukkuri scenario care_click {sel("fol_lured")} wheel_cmd_follow'),
              (520, _owner_to(0, -9)),
              (900, _owner_to(0, -30)),
              (1000, 'yukkuri scenario tool_operator leave')]
@@ -2499,7 +2501,8 @@ add('pet_call_follow', 'town', '无绳跟随：被苹果勾走，喊一声回来
         *own('fol_steady'), *own('fol_lured')], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=1060, commands=_fol_cmds, verify=_follow_check,
                expect=[r'\[command\][^\n]*follow distracted', r'\[command\][^\n]*follow snapped_back by=recall',
-                       r'\[command\][^\n]*ended kind=FOLLOW reason=lost_owner'],
+                       r'\[command\][^\n]*ended kind=FOLLOW reason=lost_owner', r'\[command\][^\n]*ended kind=FOLLOW reason=released',
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*lets_go=cmd_follow'],
                forbid=[r'\[command\][^\n]*ended kind=FOLLOW reason=(?:danger|need|unanswered|asleep|busy)']))
 
 _stay_fidget, _stay_steady = (_uuid_text('pet_call_stay', n) for n in ('fidget', 'steady'))
@@ -2508,7 +2511,8 @@ _stay_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('stay_
               (30, f'yukkuri scenario care_click {sel("stay_fidget")} cmd_stay'), (31, f'yukkuri scenario care_click {sel("stay_steady")} cmd_stay'),
               (60, _owner_to(-4, -27)),
               (1490, _owner_to(4, 0)),
-              (1500, f'yukkuri scenario care_click {sel("stay_steady")} cmd_free'),
+              (1495, f'yukkuri scenario wheel_open {sel("stay_steady")}'),
+              (1500, f'yukkuri scenario care_click {sel("stay_steady")} wheel_cmd_stay'),
               (2500, 'yukkuri scenario tool_operator leave')]
 
 
@@ -2537,7 +2541,8 @@ add('pet_call_stay', 'town', '待在原地：坐不住的先溜号', '待在原�
         yk('reimu', 4, 3, 'stay_steady', uuid=uid('pet_call_stay', 'steady'), self_control=100, boldness=50, attachment=70, extra=_CALM),
         *own('stay_fidget'), *own('stay_steady')], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=2560, commands=_stay_cmds, verify=_stay_check,
-               expect=[r'\[command\][^\n]*stay held', r'\[command\][^\n]*ended kind=STAY reason=deadline', r'\[command\][^\n]*ended kind=STAY reason=released'],
+               expect=[r'\[command\][^\n]*stay held', r'\[command\][^\n]*ended kind=STAY reason=deadline', r'\[command\][^\n]*ended kind=STAY reason=released',
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*lets_go=cmd_stay'],
                forbid=[r'\[command\][^\n]*ended kind=STAY reason=(?:danger|need|unanswered|asleep|busy|lost_owner)']))
 
 _nest_scold, _nest_plain = (_uuid_text('pet_call_nest', n) for n in ('scold', 'plain'))

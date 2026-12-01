@@ -66,10 +66,10 @@ final class CareWheelTest {
     }
 
     @Test void theVoiceWheelsOfferOnlyWhatCanBeSaidAloud() {
-        var spoken = List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest", "cmd_free", "cold", "question", WheelService.PROFILE);
+        var spoken = List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest", "cold", "question", WheelService.PROFILE);
         assertTrue(spoken.containsAll(keys(CareWheel.Mode.DISTANT)), "a hand-only action is on the distant wheel: " + keys(CareWheel.Mode.DISTANT));
         assertEquals(Set.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest"), keys(CareWheel.Mode.YARD));
-        assertEquals(6, CareWheel.groups(CareWheel.Mode.DISTANT).size() - 2, "six sectors: come, follow, nest, scold, stay, question (free only while a command stands), then the read-only profile");
+        assertEquals(6, CareWheel.groups(CareWheel.Mode.DISTANT).size() - 1, "six sectors: come, follow, nest, scold, stay, question, then the read-only profile");
         var distant = keys(CareWheel.Mode.DISTANT);
         assertTrue(distant.remove(WheelService.PROFILE));
         assertTrue(keys(CareWheel.Mode.PET).containsAll(distant), "every distant action is also in the own pet's near wheel");

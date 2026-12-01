@@ -35,10 +35,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * {@link WheelSnapshot}. The wheel appears at once as a placeholder and fills in when the server answers.
  */
 final class CareWheelHud {
-    private static final int TEXT = 0xfff5f2e8, TEXT_GREY = 0xffa9b0aa, TEXT_HOVER = 0xff1c170f, CAPTION = 0xffdce3dc, NAME = 0xfff6e7c6;
-    private static final int FILL = 0xa0181f1b, FILL_OPEN = 0xc03a483e, FILL_GREY = 0x78202422, FILL_HOVER = 0xe6f0b857, FILL_GHOST = 0x50202a24;
-    private static final int FILL_DANGER = 0xa0682a26, FILL_DANGER_HOVER = 0xe6e06d62, FILL_ACCENT = 0xa0386644, FILL_DEAD = 0xa014241c;
-    private static final int LINE = 0xe6ffe6aa;
+    private static final int TEXT = WheelPalette.TEXT, TEXT_GREY = WheelPalette.TEXT_GREY, TEXT_HOVER = WheelPalette.TEXT_HOVER, CAPTION = WheelPalette.CAPTION, NAME = WheelPalette.NAME;
+    private static final int FILL = WheelPalette.FILL, FILL_OPEN = WheelPalette.FILL_OPEN, FILL_GREY = WheelPalette.FILL_GREY, FILL_HOVER = WheelPalette.FILL_HOVER, FILL_GHOST = WheelPalette.FILL_GHOST;
+    private static final int FILL_DANGER = WheelPalette.FILL_DANGER, FILL_DANGER_HOVER = WheelPalette.FILL_DANGER_HOVER, FILL_ACCENT = WheelPalette.FILL_ACCENT, FILL_DEAD = WheelPalette.FILL_DEAD;
+    private static final int LINE = WheelPalette.LINE;
     private static final double GAP = 1.4;
     /** How fast the pointer follows the mouse (design units per GUI pixel of mouse travel, before the wheel's own scale). */
     private static final double GAIN = 1.25;
@@ -71,7 +71,7 @@ final class CareWheelHud {
             Map.entry("abandon", new ItemStack(Items.OAK_DOOR)), Map.entry("adopt", new ItemStack(Items.CAKE)),
             Map.entry("cmd_come", new ItemStack(Items.BELL)), Map.entry("cmd_follow", new ItemStack(Items.LEAD)),
             Map.entry("cmd_stay", new ItemStack(Items.ANVIL)), Map.entry("cmd_nest", new ItemStack(Items.WHITE_BED)),
-            Map.entry("cmd_free", new ItemStack(Items.FEATHER)), Map.entry(WheelService.PROFILE, new ItemStack(Items.BOOK)),
+            Map.entry(WheelService.PROFILE, new ItemStack(Items.BOOK)),
             Map.entry(CareWheel.FULL_WHEEL, new ItemStack(Items.MAP)),
             Map.entry(WheelService.ROLL_CALL, new ItemStack(Items.BELL)), Map.entry(WheelService.YARD, new ItemStack(Items.COMPASS)),
             // categories
@@ -161,10 +161,16 @@ final class CareWheelHud {
             var label = Component.literal(entry.label() + " ").append(pet == null ? Component.literal("?") : pet.getDisplayName());
             return new Slot(entry.key(), "", label, new ItemStack(Items.NAME_TAG), Component.translatable("wheel.mcyukkuri.hint.rollcall"));
         }
-        var tip = entry.enabled() ? Component.translatable("operation.mcyukkuri.help." + entry.key())
-                : Component.translatable("wheel.mcyukkuri.greyed", Component.translatable("operation.mcyukkuri.refuse." + entry.reason()));
-        return new Slot(entry.key(), entry.reason(), Component.translatable("wheel.mcyukkuri.label." + CareWheel.labelKey(mode, entry.key())),
-                icon(entry.key()), tip);
+        // A toggle's second state reads as its own action (可以动了) on the same key and icon; any label that reads differently from the action's own
+        // name (the contextual ones the design names) says in its tip which action it is.
+        boolean letsGo = entry.label().equals(CareWheel.LETS_GO);
+        String labelKey = letsGo ? "cmd_free" : CareWheel.labelKey(mode, entry.key());
+        var help = Component.translatable("operation.mcyukkuri.help." + (letsGo ? "cmd_free" : entry.key()));
+        Component tip = !entry.enabled()
+                ? Component.translatable("wheel.mcyukkuri.greyed", Component.translatable("operation.mcyukkuri.refuse." + entry.reason()))
+                : labelKey.equals(entry.key()) ? help
+                : Component.translatable("wheel.mcyukkuri.tip.base", Component.translatable("wheel.mcyukkuri.label." + entry.key()), help);
+        return new Slot(entry.key(), entry.reason(), Component.translatable("wheel.mcyukkuri.label." + labelKey), icon(entry.key()), tip);
     }
 
     // pointer and release

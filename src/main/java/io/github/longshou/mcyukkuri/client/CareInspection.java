@@ -94,7 +94,7 @@ final class CareInspection {
     }
 
     void renderLineage(GuiGraphics g, Font font, int x, int y, int w, int h) {
-        GuiKit.statusCard(g, x, y, w, h);
+        WheelPalette.card(g, x, y, w, h);
         int subjectW = w / 3;
         int leftW = (w - subjectW) / 2;
         int subjectX = x + leftW;
@@ -113,7 +113,7 @@ final class CareInspection {
         if (subject != null) drawModel(g, subject, subjectX, portraitY, subjectW, portraitHeight, INITIAL_YAW, INITIAL_PITCH, 1);
         var label = GuiKit.ellipsize(font, name, subjectW - 2 * PAD);
         g.drawString(font, label, subjectX + (subjectW - font.width(label)) / 2,
-                portraitY + portraitHeight, GuiKit.INK, false);
+                portraitY + portraitHeight, WheelPalette.NAME, false);
     }
 
     /** The real individual's live model fitted into a box (also the shop's live-row portraits). */
@@ -206,7 +206,7 @@ final class CareInspection {
             for (var part : font.split(line.text(), w - 2 * PAD - 5)) {
                 int top = offset - scroll;
                 if (top >= -font.lineHeight && top < inner) {
-                    int color = transparent ? 0xFFFFFF : line.heading() ? GuiKit.GOOD : GuiKit.INK;
+                    int color = transparent ? 0xFFFFFF : line.heading() ? WheelPalette.NAME : WheelPalette.TEXT;
                     g.drawString(font, part, x + PAD, y + PAD + top, color, transparent);
                 }
                 offset += font.lineHeight + 2;
@@ -223,7 +223,7 @@ final class CareInspection {
         if (maxScroll > 0) {
             int thumb = Math.max(9, inner * inner / offset);
             int top = y + PAD + (inner - thumb) * scroll / maxScroll;
-            g.fill(right - 7, top, right - 4, top + thumb, GuiKit.SOFT);
+            g.fill(right - 7, top, right - 4, top + thumb, WheelPalette.TEXT_GREY);
         }
     }
 }
