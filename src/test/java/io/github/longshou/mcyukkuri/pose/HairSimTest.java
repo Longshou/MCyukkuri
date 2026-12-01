@@ -427,8 +427,9 @@ class HairSimTest {
         var sim = sim(REIMU);
         var s = settle(sim, REIMU);
         for (int i = 0; i < 180; i++) sim.step(s, pose(REIMU, 0, -.7f), 1/60f, null);
-        // Every particle rests on or above the floor (the tuft end on its rest height, the others on their half thickness).
-        for (int k = 1; k < s.points(0); k++) assertTrue(s.point(0, k).y > .5f, "above floor " + k + ": " + s.point(0, k).y);
+        // Every particle rests on or above the floor, and the tuft end, lowered 0.7 from 0.52 above it, has met it.
+        for (int k = 1; k < s.points(0); k++) assertTrue(s.point(0, k).y > -.01f, "above floor " + k + ": " + s.point(0, k).y);
+        assertTrue(s.end(0).y < .52f, "the tuft end rests on the floor: " + s.end(0).y);
         // The tuft lays into a curl over both of its joints (not a single hinge at the tube).
         float total = 0;
         for (int k = 6; k <= 7; k++) {

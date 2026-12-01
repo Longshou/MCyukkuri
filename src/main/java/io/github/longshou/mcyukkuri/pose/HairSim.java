@@ -38,7 +38,6 @@ public final class HairSim {
     static final float BODY_STATIC = .3f, BODY_KINETIC = .2f;
     /** Bending damping per substep never removes more than this share of the relative velocity. */
     static final float DAMP_CAP = .95f;
-
     /**
      * Per-chain behaviour. Arrays run over the particles after the root (index 0 is the first particle below the root pivot); a
      * shorter array repeats its last value. hz: bending frequency of the joint above the particle; zeta: its damping ratio; cone:
@@ -76,7 +75,7 @@ public final class HairSim {
         };
     }
 
-    /** One lock: bones root to tip, rest particles (pivots, then the end), segment lengths, particle radius and floor height. */
+    /** One lock: bones root to tip, rest particles (pivots, then the end), segment lengths, particle radius and lowest height. */
     private record Chain(int[] bones, Vector3f[] rest, float[] length, float[] radius, float[] floor, float[] allowance, float side) {}
 
     /** One horizontal ring of the rest body surface, riding the slice bone its vertices are skinned to. */
@@ -156,7 +155,8 @@ public final class HairSim {
             for (int k = 1; k <= count; k++) {
                 length[k] = points[k].distance(points[k - 1]);
                 radius[k] = radius(points[k - 1], points[k], chain[k - 1], rest, bindings);
-                floor[k] = Math.min(radius[k], points[k].y);
+                // Highest floor contact of the particle (see collide); never above its rest height (rest contact is not a collision).
+                floor[k] = Math.min(k == count ? 0 : radius[k], points[k].y);
                 allowance[k] = Math.max(0, -clearance(rings, points[k], radius[k]));
             }
             chains.add(new Chain(chain, points, length, radius, floor, allowance, Math.signum(points[0].x)));
@@ -382,7 +382,7 @@ public final class HairSim {
                 q.rotationAxis(CONE_RETURN * (angle - cone), n.x, n.y, n.z).transform(u);
                 x[k].set(x[k - 1]).add(u);
             }
-            collide(chain, k, x[k], pos[k], world);
+            collide(chain, k, x[k], x[k - 1], pos[k], world);
             // Follow the leader: exact length; only the child moves, so the root drives.
             u.set(x[k]).sub(x[k - 1]);
             float len = u.length();
@@ -399,9 +399,18 @@ public final class HairSim {
         for (int k = 1; k <= last; k++) pos[k].set(x[k]);
     }
 
-    /** Push a particle out of the floor and the body; the tangential move this substep meets friction. */
-    private void collide(Chain chain, int k, Vector3f point, Vector3f previous, Matrix4f[] world) {
+    /**
+     * Push a particle out of the floor and the body; the tangential move this substep meets friction. The hair around a joint
+     * reaches below it by the lock's half thickness times how far its segment leans from upright (a lock hanging straight down
+     * has only more hair under the joint, a lock lying down rests on its side); the end particle is the hair's end face and
+     * comes down to the floor itself. So a lock that hangs a little low on a landing does not fold its tuft on air.
+     */
+    private void collide(Chain chain, int k, Vector3f point, Vector3f parent, Vector3f previous, Matrix4f[] world) {
         float floor = chain.floor[k];
+        if (k < chain.rest.length - 1) {
+            float sx = point.x - parent.x, sy = point.y - parent.y, sz = point.z - parent.z, flat = sx * sx + sz * sz;
+            floor = Math.min(floor, chain.radius[k] * (float) Math.sqrt(flat / (flat + sy * sy)));
+        }
         if (point.y < floor) {
             float depth = floor - point.y;
             point.y = floor;
