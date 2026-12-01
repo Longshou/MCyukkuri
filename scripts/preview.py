@@ -161,8 +161,7 @@ def before_checkout(value, stage):
     return root
 
 
-def render_strip(args, stage, times, before=False, unyielded=False, camera=False):
-    """Render frames; before/unyielded/camera reuse the stage's last camera so compared renders line up."""
+def render_strip(args, stage, times, before=False, unyielded=False):
     source_root = Path(args.before).resolve() if before else ROOT
     # A before reference is another checkout's actual model, fit and motion inputs.
     actors, textures, paper_slots, leash_slot, ice_slot = [], [], None, None, None
@@ -174,14 +173,9 @@ def render_strip(args, stage, times, before=False, unyielded=False, camera=False
         a, images = actor(model, prop, clip_id, offset, source_root)
         if custom_scale is not None:
             a['scale'] = custom_scale
-        if before:
-            # Both sides render on this checkout's pose core; the before side shows its locks without the lock simulation (HairSim).
-            a['hairSim'] = False
-        if getattr(args, 'hair', None) and not prop:
-            # Hair previews: the mode (current/light/heavy/off) and an optional world-motion preset on the video clock.
-            a['hair'] = args.hair
-            if getattr(args, 'motion', None):
-                a['motion'] = args.motion
+        if getattr(args, 'motion', None) and not prop:
+            # A world-motion preset on the video clock: the hair feels the body's travel and turning.
+            a['motion'] = args.motion
         if getattr(args, 'draft_clip', None) and index == 0:
             # A draft clip in runtime units, bones by name; only the main actor plays it.
             draft = read(Path(args.draft_clip))
@@ -318,8 +312,10 @@ def render_strip(args, stage, times, before=False, unyielded=False, camera=False
                                **{'yield': not unyielded})
         if getattr(args, 'clocks', None):
             job['clocks'] = args.clocks
-        if before or unyielded or camera:
+        if before or unyielded:
             job['camera'] = read(stage/'camera.json')
+        elif getattr(args, 'camera', None):
+            job['camera'] = dict(center=args.camera[:3], radius=args.camera[3])
         write_json(work/'job.json', job)
         subprocess.run([args.node, str(ROOT/'scripts/render_preview_strip.cjs'), str(work/'job.json')], check=True)
         if not before:
@@ -401,6 +397,10 @@ def encode_video(frames, target, fps):
                         '-framerate', str(fps), '-i', str(work/'%04d.png'),
                         '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
                         '-movflags', '+faststart', str(target)], check=True)
+
+
+# World-motion presets of pose/cli/PreviewMotion.java: label and the seconds one run of the preset takes.
+WORLD_MOTIONS = {'turn': ('转身', 3.6), 'hop': ('跳跃前进', 3.2), 'walk': ('行走起停', 3.4)}
 
 
 def video(args, stage):
@@ -527,6 +527,9 @@ def video(args, stage):
             raise ValueError('No matching model/clip sequence rendered')
         return body
     for model, spec, view in ((m, c, v) for m in models for c in args.clip for v in views):
+        spec, _, motion = spec.partition('~')
+        if motion and motion not in WORLD_MOTIONS:
+            raise ValueError(f'Unknown world motion {motion!r}; use one of {", ".join(WORLD_MOTIONS)}')
         clip, face_override = spec.split('@', 1) if '@' in spec else (spec, args.face)
         try:
             cur_clip = read(Path(args.draft_clip)) if args.draft_clip else resolved_clip(ROOT, model, clip)
@@ -546,6 +549,8 @@ def video(args, stage):
                 has_before = True
             except ValueError:
                 has_before = False
+        if motion:
+            seconds = WORLD_MOTIONS[motion][1]
         count = round(seconds*args.fps)
         if count < 1:
             raise ValueError(f'Clip too short for {args.fps} fps: {model}/{clip}')
@@ -564,6 +569,7 @@ def video(args, stage):
                                   scale=getattr(args, 'scale', None),
                                   hat_prop=getattr(args, 'hat_prop', None), hat_form=getattr(args, 'hat_form', None),
                                   hull=getattr(args, 'hull', None),
+                                  motion=motion or None, clocks=times if motion else None, camera=args.camera,
                                   size=args.size, view=view, node=args.node)
         frames = render_strip(opts, stage, new_times)
         if has_before:
@@ -580,69 +586,12 @@ def video(args, stage):
         else:
             frames = [compose(frame, '新' if before_root else '') for frame in frames]
         angle = f'-{view[0]:g}' if len(views) > 1 else ''
-        slug = f'{clip}-{face_override}' if '@' in spec else clip
-        name = (f'{model}-{slug}' if multi else slug) + angle + '.mp4'
+        slug = (f'{clip}-{face_override}' if '@' in spec else clip) + (f'-{motion}' if motion else '') + ('-close' if args.camera else '')
+        name = (f'{model}-{slug}' if multi or args.append else slug) + angle + '.mp4'
         encode_video(frames, stage/name, args.fps)
-        label = f'{clip} ({face_override})' if '@' in spec else clip
-        heading = (f'{model} / {label}' if multi else label) + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
-        body += f'<h2>{E(heading)}</h2>' + media(name, f'{model} / {label} · {"机位 %g°" % view[0] if len(views) > 1 else "正对机位"} {args.fps} fps', loop=True)
-    return body
-
-
-HAIR_MODES = {'current': '当前', 'light': '新·轻', 'heavy': '新·重', 'off': '无物理'}
-
-
-def hair(args, stage):
-    """Hair-physics comparison: per row one real-speed video, forms down by hair modes across, on one clock."""
-    background = '#eee8dd'
-    label_font = font(max(13, args.size[1]//20))
-    width, height = args.size
-    body = ''
-    for index, spec in enumerate(args.row, 1):
-        fields = spec.split('|')
-        if len(fields) != 6:
-            raise ValueError(f'--row is "LABEL|CLIPS|MOTION|AZIMUTH|SECONDS|SENTENCE": {spec}')
-        label, clips, motion, azimuth, seconds, sentence = fields
-        default, overrides = None, {}
-        for item in clips.split(','):
-            model, _, clip = item.strip().rpartition('=')
-            if model:
-                overrides[model] = clip
-            else:
-                default = clip
-        count = round(float(seconds)*args.fps)
-        if count < 1:
-            raise ValueError(f'Row too short: {spec}')
-        clocks = [i/args.fps for i in range(count)]
-        grid = []
-        for model in args.model:
-            clip = overrides.get(model, default)
-            if clip is None:
-                raise ValueError(f'No clip for {model} in row: {spec}')
-            data = resolved_clip(ROOT, model, clip)
-            times = [c % data['duration'] if data.get('loop') else min(c, data['duration']) for c in clocks]
-            columns = []
-            for n, mode in enumerate(args.modes):
-                opts = argparse.Namespace(model=model, prop=None, clip=clip, partner=None, face=None, draft_clip=None,
-                                          face_preset=None, texture=None, paper_cover=False, leash_loop=False, ice_shell=False,
-                                          scale=None, size=args.size, view=[float(azimuth), args.elevation], node=args.node,
-                                          hair=mode, motion=motion or None, clocks=clocks)
-                # Every mode of one form shares the first mode's camera, so the columns line up.
-                columns.append(render_strip(opts, stage, times, camera=n > 0))
-            grid.append((model, clip, columns))
-        frames = []
-        for i in range(count):
-            canvas = Image.new('RGB', (width*len(args.modes), height*len(grid)), background)
-            draw = ImageDraw.Draw(canvas)
-            for r, (model, clip, columns) in enumerate(grid):
-                for c, mode in enumerate(args.modes):
-                    canvas.paste(columns[c][i], (c*width, r*height), columns[c][i])
-                    draw.text((c*width+6, r*height+4), f'{model} · {clip} · {HAIR_MODES[mode]}', font=label_font,
-                              fill='#222', stroke_width=2, stroke_fill=background)
-            frames.append(canvas)
-        name = f'{index:02d}-' + re.sub(r'[^a-zA-Z0-9_-]+', '-', default or clip) + (f'-{motion}' if motion else '') + '.mp4'
-        encode_video(frames, stage/name, args.fps)
-        body += f'<h2>{E(label)}</h2>' + media(name, sentence, loop=True)
+        label = (f'{clip} ({face_override})' if '@' in spec else clip) + (f' · {WORLD_MOTIONS[motion][0]}' if motion else '')
+        heading = (f'{model} / {label}' if multi or args.append else label) + (' · 近景' if args.camera else '') + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
+        body += f'<h2>{E(heading)}</h2>' + media(name, f'{model} / {label} · {"机位 %g°" % view[0] if len(views) > 1 or args.camera else "正对机位"} {args.fps} fps', loop=True)
     return body
 
 
@@ -1196,19 +1145,6 @@ def parser():
     fp.add_argument('--node', default='node')
     fp.add_argument('--title')
     fp.add_argument('--decision')
-    hp = commands.add_parser('hair', help='hair-physics comparison videos: forms down, hair modes across, with world motion')
-    hp.add_argument('topic', type=valid_topic)
-    hp.add_argument('--row', action='append', required=True, metavar='LABEL|CLIPS|MOTION|AZIMUTH|SECONDS|SENTENCE',
-                    help='one video per row; CLIPS is a default clip plus optional model=clip overrides (comma separated); '
-                         'MOTION is turn, hop, walk or empty; AZIMUTH the camera azimuth in degrees')
-    hp.add_argument('--model', nargs='+', default=['marisa', 'reimu', 'patchouli'])
-    hp.add_argument('--modes', nargs='+', default=['current', 'light', 'heavy'], choices=sorted(HAIR_MODES))
-    hp.add_argument('--elevation', type=float, default=10)
-    hp.add_argument('--fps', type=int, default=20)
-    hp.add_argument('--size', type=int, nargs=2, default=[300, 300])
-    hp.add_argument('--node', default='node')
-    hp.add_argument('--title')
-    hp.add_argument('--decision')
     commands.add_parser('hub', help='refresh the live player and preview home')
     mp = commands.add_parser('moment',help='open a presentation data row in the live player')
     mp.add_argument('topic',type=valid_topic)
@@ -1231,7 +1167,9 @@ def parser():
     vd.add_argument('--title')
     vd.add_argument('--decision', help='also add to the review inbox with this decision')
     vd.add_argument('--model', nargs='+', required=True, help='one or more runtime models')
-    vd.add_argument('--clip', nargs='+', default=['idle'], help='one video per clip')
+    vd.add_argument('--clip', nargs='+', default=['idle'],
+                    help='one video per clip; CLIP@FACE shows that face, CLIP~MOTION adds a world-motion preset the hair feels '
+                         '(turn, hop, walk)')
     vd.add_argument('--sequence', action='append', metavar='CLIP,CLIP,...',
                     help='comma-separated clip chain rendered as one continuous video per model, with phase and face timeline under each video; repeat for variants')
     vd.add_argument('--before', help='before checkout path or Git ref, played beside the current clip')
@@ -1256,6 +1194,9 @@ def parser():
     vd.add_argument('--partner-offset', type=float, nargs=3, default=[20, 0, 0])
     vd.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: the clip)')
     vd.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
+    vd.add_argument('--camera', type=float, nargs=4, metavar=('X', 'Y', 'Z', 'RADIUS'),
+                    help='close-up: look at this model-space point with this half extent (model units) instead of framing the whole model')
+    vd.add_argument('--append', action='store_true', help="add this invocation's videos below the topic's current page instead of replacing it")
     vd.add_argument('--node', default='node')
     return ap
 
@@ -1294,6 +1235,11 @@ def main():
                 raise ValueError('--sequence cannot be combined with --draft-clip')
             with staging(args.topic) as stage:
                 body = globals()[args.command](args, stage)
+                if getattr(args, 'append', False):
+                    current = OUT/args.topic/'index.html'
+                    if not current.is_file():
+                        raise ValueError(f'--append needs the existing page {current}')
+                    body = current.read_text(encoding='utf-8').split('</h1>', 1)[1].rsplit('</body>', 1)[0] + body
                 title = args.title or args.topic
                 (stage/'index.html').write_text(page(title, body), encoding='utf-8')
                 write_json(stage/'topic.json', dict(title=title, command=args.command, inputs=vars(args)))

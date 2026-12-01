@@ -27,7 +27,6 @@ const actors=job.actors.map(a=>{
  if(!a.prop&&a.draftFace)model.expression_patches={...model.expression_patches,[a.face]:a.draftFace};
  if(a.draftClip)model.clips={...model.clips,[a.clip]:a.draftClip};
  const pose=a.prop?null:new RuntimePose(model,a.scale,revised(a.id,model),fits[a.id]);
- if(pose&&a.hairSim===false)pose.hairSim=false;
  // A worn prop hat (the aquatic basin hat): the game hides the model's own hat and draws the prop on hat_follow at its form's size.
  if(pose&&a.hat){
   const {fit}=require('./pose_client.cjs').request({op:'prop',mesh:a.hat.mesh,form:a.hat.form});
@@ -41,8 +40,7 @@ const actors=job.actors.map(a=>{
   const c=bounds.captain_seat;a.hull.scale=bounds.scale;a.hull.seat=[c.x*16,c.y*16,c.z*16];
   pose.wornHat={scale:1,anchor:[0,0,0],accessories:living[a.id].accessory_prefixes};
  }
- // Hair previews: the hair mode, a world-motion preset and the video clock (seconds since the video started, per frame).
- if(pose&&a.hair)pose.hair=a.hair;
+ // A world-motion preset (turn, hop, walk) on the video clock (job.clocks: seconds since the video started, per frame).
  if(pose&&a.motion)pose.motion=a.motion;
  // Walls stand beside the first actor only: it turns by the wall's yaw and, with yield, gives way as in the game.
  if(pose){

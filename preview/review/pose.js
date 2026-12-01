@@ -17,7 +17,7 @@ class RuntimePose{
  expression(name){this.selectedExpression=name;}
  dispose(){request({op:'release',id:this.id});}
  frame(action,t,adjustment=null,intensity=null,care=null){
-  const result=request({op:'render',id:this.id,action,time:t,adjustment,intensity,expression:this.selectedExpression,scale:this.scale,...(care?{care}: {}),...(this.retention?{retention:this.retention}:{}),...(this.wall?{wall:this.wall}:{}),...(this.paperCover?{paperCover:this.paperCover}:{}),...(this.leashLoop?{leashLoop:this.leashLoop}:{}),...(this.iceShell?{iceShell:this.iceShell}:{}),...(this.hairSim===false?{hairSim:false}:{}),...(this.wornHat?{hat:this.wornHat}:{}),...(this.hair?{hair:this.hair}:{}),...(this.motion?{motion:this.motion}:{}),...(this.clock!=null?{clock:this.clock}:{})});
+  const result=request({op:'render',id:this.id,action,time:t,adjustment,intensity,expression:this.selectedExpression,scale:this.scale,...(care?{care}: {}),...(this.retention?{retention:this.retention}:{}),...(this.wall?{wall:this.wall}:{}),...(this.paperCover?{paperCover:this.paperCover}:{}),...(this.leashLoop?{leashLoop:this.leashLoop}:{}),...(this.iceShell?{iceShell:this.iceShell}:{}),...(this.wornHat?{hat:this.wornHat}:{}),...(this.motion?{motion:this.motion}:{}),...(this.clock!=null?{clock:this.clock}:{})});
   this.output=Float64Array.from(result.vertices);this.world=result.world;this.rootPose=result.root_pose;this.paperTop=result.paper_top||null;this.paperUnder=result.paper_under||null;this.leashMesh=result.leash_loop||null;this.iceShellMesh=result.ice_shell||null;this.hatRows=result.hat||null;return this.output;
  }
  careFrame(action,t,anchor,target,blend=1){return this.frame(action,t,null,null,{anchor,target,blend});}

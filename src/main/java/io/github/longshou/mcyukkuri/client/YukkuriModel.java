@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.pose.Clips.Clip;
 import io.github.longshou.mcyukkuri.pose.Clips.Track;
 import io.github.longshou.mcyukkuri.pose.Compose;
 import io.github.longshou.mcyukkuri.pose.DishFit;
+import io.github.longshou.mcyukkuri.pose.HairLod;
 import io.github.longshou.mcyukkuri.pose.HairSim;
 import io.github.longshou.mcyukkuri.pose.IceShell;
 import io.github.longshou.mcyukkuri.pose.LeashRing;
@@ -128,9 +129,9 @@ public final class YukkuriModel {
     private boolean hairSimChecked;
     private HairSim.State hairDrawn;
     private static final WeakHashMap<YukkuriView,HairTrack> hairTracks=new WeakHashMap<>();
-    /** Beyond this camera distance in blocks the locks show their posed shape and the state restarts when it comes near. */
-    private static final float HAIR_RANGE=32;
-    private static final class HairTrack{HairSim sim;HairSim.State state;double time=Double.NaN;final Matrix4f frame=new Matrix4f();}
+    /** Which drawn entities simulate their locks this frame, and how finely (camera distance and the nearest-entities cap). */
+    private static final HairLod hairLod=new HairLod();
+    private static final class HairTrack{HairSim sim;HairSim.State state;double time=Double.NaN;final Matrix4f frame=new Matrix4f(),now=new Matrix4f(),delta=new Matrix4f();}
     private float[] looseBounds;
     /** Farthest horizontal reach from the body axis and greatest height of the loose parts at rest (model units). */
     float[] restLooseBounds(){
@@ -1634,7 +1635,8 @@ public final class YukkuriModel {
 
     /**
      * Advance this entity's lock state to the frame's game time and turn the lock bones onto it. The frame matrix (model units to
-     * world blocks) carries the body's travel and turning into the locks' inertia; a pause holds them, a gap or far camera restarts.
+     * world blocks) carries the body's travel and turning into the locks' inertia; a pause holds them, a gap restarts, and an
+     * entity too far away or beyond the nearest-entities cap ({@link HairLod}) shows its posed locks.
      */
     private void simulateHair(YukkuriView entity,PoseStack stack,float partial){
         if(!hairSimChecked){
@@ -1645,13 +1647,15 @@ public final class YukkuriModel {
         if(hairSim==null)return;
         var track=hairTracks.computeIfAbsent(entity,key->new HairTrack());
         if(track.sim!=hairSim){track.sim=hairSim;track.state=hairSim.state();track.time=Double.NaN;}
-        if(cameraDistanceSquared(stack)>HAIR_RANGE*HAIR_RANGE){track.state.reset();track.time=Double.NaN;return;}
         double now=(entity.level().getGameTime()+partial)/20.0;
+        var level=hairLod.level(now,cameraDistanceSquared(stack));
+        if(level==HairLod.Level.POSED){track.state.reset();track.time=Double.NaN;return;}
         var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        var frame=new Matrix4f().translation((float)camera.x,(float)camera.y,(float)camera.z).mul(stack.last().pose());
+        var frame=track.now.translation((float)camera.x,(float)camera.y,(float)camera.z).mul(stack.last().pose());
         Matrix4f delta=null;float dt=0;
-        if(!Double.isNaN(track.time)){dt=(float)(now-track.time);delta=new Matrix4f(frame).invert().mul(track.frame);}
-        hairSim.step(track.state,world,dt,delta);
+        if(!Double.isNaN(track.time)){dt=(float)(now-track.time);delta=track.delta.set(frame).invert().mul(track.frame);}
+        track.state.size(entity.getScale()*entity.growthScale());
+        hairSim.step(track.state,world,dt,delta,level==HairLod.Level.COARSE);
         track.time=now;track.frame.set(frame);
         hairSim.apply(track.state,world);
         hairDrawn=track.state;

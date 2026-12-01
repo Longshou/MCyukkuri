@@ -52,10 +52,8 @@ final class RenderPose implements Overlays.Contact {
     private ReviewMarks.Wet wet;
     private ReviewMarks.Scratch scratchMark;
     private JsonObject reviewActor;
-    /** The hair simulation per mode (request "hair": game by default, light, heavy, current, off), built on first use. */
-    private final Map<String,HairReplay> hairModes=new HashMap<>();
-    private final String[] partNames;
-    private final int[] partStarts,partCounts;
+    /** The game's hair simulation replayed behind each frame, or null when the form has none. */
+    private final HairReplay hair;
     RenderPose(JsonObject request) {
         data=request.getAsJsonObject("model");
         if(request.has("fit")&&!request.get("fit").isJsonNull())Splice.fit(data,request.getAsJsonObject("fit"),hash->true);
@@ -88,15 +86,10 @@ final class RenderPose implements Overlays.Contact {
         }
         body=Skin.retentionFrame(rest,ranges.stream().mapToInt(Integer::intValue).toArray());
         var partList=data.getAsJsonArray("parts");int partCount=partList.size();
-        partNames=new String[partCount];partStarts=new int[partCount];partCounts=new int[partCount];
+        var partNames=new String[partCount];var partStarts=new int[partCount];var partCounts=new int[partCount];
         for(int i=0;i<partCount;i++){var p=partList.get(i).getAsJsonObject();partNames[i]=p.get("name").getAsString();partStarts[i]=start(p);partCounts[i]=count(p);}
+        hair=HairReplay.of(data.get("id").getAsString(),bones,defaults,rest,bindings,partNames,partStarts,partCounts);
         retain=(index,point)->Skin.deformRetention(point,retention,body,overSkin.get(index));
-    }
-    /** The hair replay of a request: "hair" names the mode (default: as the game draws it); "hairSim": false means off. */
-    private HairReplay hair(JsonObject request){
-        String mode=request.has("hair")?request.get("hair").getAsString():request.has("hairSim")&&!request.get("hairSim").getAsBoolean()?"off":"game";
-        if(!hairModes.containsKey(mode))hairModes.put(mode,HairReplay.of(mode,data.get("id").getAsString(),bones,defaults,rest,bindings,partNames,partStarts,partCounts));
-        return hairModes.get(mode);
     }
     private static int start(JsonObject p){return p.get("start").getAsInt();}
     private static int count(JsonObject p){return p.get("count").getAsInt();}
@@ -141,11 +134,9 @@ final class RenderPose implements Overlays.Contact {
         String action=request.get("action").getAsString();float t=request.get("time").getAsFloat();
         for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
         clips.get(action).sample(t,pose);
-        var hair=hair(request);
-        // World motion (hair previews): the clock is seconds since the video started; the hair feels the motion, the drawing turns.
+        // World motion: the clock is seconds since the video started; the hair feels the motion, the drawing keeps the turn.
         var motion=request.has("motion")?new PreviewMotion(request.get("motion").getAsString()):null;
         Float clock=request.has("clock")?request.get("clock").getAsFloat():null;
-        if(hair!=null)hair.intent(pose);
         if(request.has("intensity")&&!request.get("intensity").isJsonNull()){
             float q=request.get("intensity").getAsFloat();for(int b=0;b<pose.length;b++)for(int c=0;c<9;c++)if(c!=3&&c!=5)pose[b][c]=defaults[b][c]+(pose[b][c]-defaults[b][c])*q;
             float tilt=Math.abs(pose[root][3])+Math.abs(pose[root][5]);if(tilt>12){pose[root][3]*=12/tilt;pose[root][5]*=12/tilt;}
