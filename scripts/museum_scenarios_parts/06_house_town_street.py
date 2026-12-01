@@ -2731,13 +2731,17 @@ add('pet_answers', 'house', '点轮盘：宠物立刻有回应', '点轮盘：�
     '对另一只性格不同的灵梦点「唱歌」，拒绝的样子不一样；对胆大的魔理沙先邀请它唱歌，唱到一半点「严厉盘问」：它马上转向你，随后给出盘问的回答。',
     '约 20 秒', [
         *_call_court,
+        # The bold one's song is the pet's own say only while it is within a leisure radius (10) of its home: it has a small roofed home of
+        # its own inside a walled pen, so a stroll cannot take it out of that radius (no home of its own, it takes a random cover and strolls off).
+        box(2, 0, -1, 10, 2, -1, 'minecraft:stone_bricks'), box(2, 0, 9, 10, 2, 9, 'minecraft:stone_bricks'),
+        box(2, 0, -1, 2, 2, 9, 'minecraft:stone_bricks'), box(10, 0, -1, 10, 2, 9, 'minecraft:stone_bricks'), *shed(6, 1, half=1),
         yk('reimu', -6, 3, 'ans_soft', uuid=uid('pet_answers', 'soft'), lead=True, boldness=25, attachment=80, self_control=80,
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'),
         yk('reimu', 0, 3, 'ans_tough', uuid=uid('pet_answers', 'tough'), boldness=85, attachment=25, self_control=20,
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'),
-        yk('marisa', 6, 3, 'ans_bold', uuid=uid('pet_answers', 'bold'), boldness=90, attachment=40, self_control=50,
+        yk('marisa', 6, 3, 'ans_bold', uuid=uid('pet_answers', 'bold'), boldness=90, attachment=40, self_control=50, yaw=0,
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:0}'),
-        *own('ans_soft'), *own('ans_tough'), *own('ans_bold'), home('ans_soft', -6, 3), home('ans_tough', 0, 3), home('ans_bold', 6, 3)], env=DAY, vantage=(0, 12, 180, 20),
+        *own('ans_soft'), *own('ans_tough'), *own('ans_bold'), home('ans_soft', -6, 3), home('ans_tough', 0, 3), home('ans_bold', 6, 1)], env=DAY, vantage=(0, 12, 180, 20),
     smoke=dict(ticks=380, commands=_ans_cmds, verify=_answers, verify_trace=True,
                expect=[r'\[interaction\][^\n]*ack action=question latency=(?:\d|10) ', r'\[interrogation\][^\n]*answer latency=(?:\d|[1-3]\d|4[0-5]) beat=\w+ shown=true',
                        r'\[interaction\][^\n]*event pet_praised ', r'\[interaction\][^\n]*event invite_refuse reason=(?:leisure|fear|occupied) ',
