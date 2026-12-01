@@ -830,6 +830,14 @@ public final class ScenarioCommands {
             if (personality.trust(TOOL_OPERATOR) < BondLevels.TRUST_FAMILIAR) personality.relationshipChanged(TOOL_OPERATOR, BondLevels.TRUST_FAMILIAR, 0);
             return 1;
         }
+        if (item.equals("distrust_owner")) {
+            // A start state: a pet with no trust in its owner (its closeness to the observer below zero), so a blow is no soft one.
+            if (!target.pet().ownedBy(TOOL_OPERATOR)) return 0;
+            var personality = target.life().personality();
+            if (personality.trust(TOOL_OPERATOR) >= 0) personality.relationshipChanged(TOOL_OPERATOR, -personality.trust(TOOL_OPERATOR) - 20, 0);
+            GameplayLog.event(target, "scenario", "action=distrust_owner trust={}", personality.trust(TOOL_OPERATOR));
+            return 1;
+        }
         if (item.equals("fear_owner")) {
             // A start state: a pet that has learned to dread its owner (its fear of the observer raised to 50, as after a few blows).
             if (!target.pet().ownedBy(TOOL_OPERATOR)) return 0;
