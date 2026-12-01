@@ -40,6 +40,8 @@ final class Cruise implements Intent {
     private List<Supplier<Step>> derive() {
         var hat = AquaticLife.hat(owner);
         if (!AquaticLife.aboard(owner, hat) || !AquaticLife.afloat(hat)) return null;
+        var reseat = Ferry.reseat(owner, hat);
+        if (reseat != null) return reseat;
         if (!planned) {
             planned = true;
             if (owner.life().energy() >= ENERGY) goal = Waters.wander(hat, MIN, MAX);

@@ -447,7 +447,7 @@ public final class Headcount {
     public boolean noRoomHeld(Predicate<YukkuriEntity> wearsOut) {
         for (var entry : kids.entrySet()) {
             var kid = entry.getValue();
-            if (kid.fullSize > 0 && kid.account == Account.NONE
+            if (kid.fullSize > 0 && (kid.account == Account.NONE || kid.account == Account.LEFT_RETURN)
                     && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child
                     && child.growthScale() * child.getScale() < kid.fullSize * 1.1f
                     && (now() - kid.leftAt < RETRY || !wearsOut.test(child))) return true;

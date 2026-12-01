@@ -138,6 +138,9 @@ final class Ashore implements Intent {
         var dependent = dependentAboard(hat);
         String carryProblem = dependent == null ? null : ParentCarry.capacityProblem(owner, dependent);
         if (AquaticLife.aboard(owner, hat)) {
+            // On the brim stand after a launch hop that fell short, no turn works: she steps in to her rest place before anything else.
+            var reseat = Ferry.reseat(owner, hat);
+            if (reseat != null) return reseat;
             // Paddled in against the bank, she lets the hull come to rest before anyone leaves it: a hop off is judged, and taken,
             // from a hull lying still. One bounded wait per docking; when it ends she goes on.
             if (docked() && !Waters.moored(hat) && settledAt.add(landing.stand()))

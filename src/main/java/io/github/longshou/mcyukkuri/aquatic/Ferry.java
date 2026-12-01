@@ -153,6 +153,17 @@ final class Ferry {
                 () -> act(new Grab(child)));
     }
 
+    /** The captain's own hull holds her on its brim, off the floor (a launch hop that came down short and left her on the rim
+     *  stand): she cannot turn there, so every turn from that spot is refused for ever. She steps in to her rest place first (the
+     *  shared seating hop), from where each later turn, paddle stroke and take-off works. Null when she stands on the floor. */
+    static List<Supplier<Step>> reseat(YukkuriEntity body, PlacedHatEntity hat) {
+        if (!AquaticLife.aboard(body, hat) || hat.owner() != body || hat.capsized()
+                || hat.insideFloor(hat.riders().local(body.getUUID()))) return null;
+        GameplayLog.limited(body, "aquatic", "reseat.brim", 200, "reseat from brim hat={} at={}", hat.getUUID(),
+                GameplayLog.at(body.position()));
+        return List.of(() -> act(new Hop(hat)));
+    }
+
     /** Approach the bank, then land at the host's current admitted seat. A body standing in the takeoff arc — one not riding the
      *  hull — is waited out with the boat call; a body entering after takeoff remains an honest flight failure. A capsized hull is
      *  no footing to board: its righting belongs to the reclaim, so the boarding ends there instead of waiting for it to steady. */
