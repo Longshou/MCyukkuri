@@ -736,8 +736,8 @@ final class LifeMeal {
                         : chastenedFace != null ? chastenedFace
                         : guarded ? "teary" : grass && !liked ? "teary"
                         : defiant ? "smug" : grateful ? "closed_smile" : liked ? "sparkle" : "happy";
-                // A tearful swallow says nothing yet (its quiet sigh is a line still to be written); a treat keeps its line.
-                String line = guilty || chastened && finishFace.equals("pursed") ? "" : harmful ? "hurt" : waste ? "bitter" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
+                // A tearful swallow only sniffs a small "tasty" through its tears; a treat keeps its line.
+                String line = guilty ? "" : chastened && finishFace.equals("pursed") ? "meal_chastened_sigh" : harmful ? "hurt" : waste ? "bitter" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
                         : guarded || defiant ? "" : grass && !liked ? "bitter" : treat != null ? treat
                         : liked && fedLine.equals("fed") ? "food_delight" : fedLine;
                 if (!coughing() && (!eater.body().sick() || !harmful)

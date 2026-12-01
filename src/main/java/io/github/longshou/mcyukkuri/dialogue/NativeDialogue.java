@@ -118,7 +118,7 @@ public final class NativeDialogue {
                     "hurt_plea", "plea_spare", "afraid", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "birth", "non_yukkuri", "renamed_upset",
                     "dying_kin", "kin_dying", "sacrifice",
                     "offer_ask", "offer_insist", "offer_give", "offer_refuse", "offer_eat", "offer_grief", "offer_spared",
-                    "boat_rock_startle", "water_help",
+                    "boat_rock_startle", "water_help", "hull_feels_heavy_warm", "hull_feels_heavy_cold",
                     "braid_rescue_offer", "braid_rescue_grip", "braid_rescue_mouth_grip",
                     "self_rescue_hat", "self_rescue_hat_seek", "self_rescue_grip",
                     "self_rescue_climb", "self_rescue_slip", "hat_drifting", "hat_out_of_reach", "hurt",
@@ -127,6 +127,10 @@ public final class NativeDialogue {
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
                     "glass_wait", "glass_child_answer", "glass_ram", "search_family" -> 2;
             case "give_up_search" -> 3;
+            // A discipline beat's own words come in the same tick as the scold's generic answer (rank 2) and must replace it.
+            case "scold_endure", "scold_shrink", "scold_break", "scold_crushed", "scold_contrast_dazed", "scold_contrast_ashamed" -> 3;
+            // The wail of a blow on a cowed pet replaces the struck cry of the same blow (said at rank 3).
+            case "flick_cry_out" -> 4;
             // Period onset, the staged sukkiri completion, its unmet ending and the aftermath realization
             // are one-off state beats; they must not be swallowed by ordinary chatter.
             case "heat_start", "heat_relief_1", "heat_relief_2", "heat_relief_3", "heat_unmet", "aftermath_realize",
@@ -165,6 +169,9 @@ public final class NativeDialogue {
                  "partner_blame",
                  // The owner's voice commands: each answers the call just given.
                  "cmd_come", "cmd_come_hesitate", "cmd_follow_distracted", "cmd_follow_hurry", "cmd_stay_fidget", "cmd_nest_sulk", "cmd_lost",
+                 // Its answer to a wheel click, the waking scold and each rung a kindness lifts it up after discipline.
+                 "pet_praised", "invite_refuse", "wake_startle", "wake_grumpy",
+                 "soothe_dazed", "soothe_teary_smile", "soothe_nuzzle", "soothe_recovered",
                  // Treats, requests to the owner, mood, walks on the lead and the swaddle answer something the owner just did or ask for something now.
                  "snack_eat", "snack_greedy", "snack_refuse", "ask_food", "ask_water", "ask_snack", "ask_play", "ask_walk", "request_thanks", "request_sulk", "mood_good",
                  "human_food_ask", "human_food_demand", "food_complain", "food_delight", "food_grudge",
@@ -198,6 +205,8 @@ public final class NativeDialogue {
                  "parent_stepin_soothe_elder", "parent_stepin_soothe_younger", "parent_stepin_nudge", "parent_stepin_ignore",
                  "mold_itch", "mold_self_aware", "mold_notice_unaware", "mold_shun_unaware",
                  "keep_child", "drive_child_tearful", "drive_child_cold", "left_ashore_warm", "left_ashore_cold", "mold_sorrow_mate",
+                 "drive_child_tearful_left", "drive_child_cold_left", "left_ashore_again_warm", "left_ashore_again_cold",
+                 "left_ashore_last_warm", "left_ashore_last_cold", "wait_again_teary", "wait_again_puff", "wait_again_shrug", "load_hesitate",
                  "vow_partner_young", "vow_to_mother", "vow_to_father", "vow_blame_parent", "vow_for_child",
                  "parting_gaze", "parting_over",
                  "mold_notice", "mold_warn", "mold_scorn", "mold_sorrow", "mold_plea", "mold_resist", "mold_leave", "mold_child_cry" -> 2;

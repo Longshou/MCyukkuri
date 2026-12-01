@@ -324,7 +324,7 @@ final class SetOut implements Intent, FamilyRendezvous {
         long half = owner.level().getGameTime() + ticks / 2, end = owner.level().getGameTime() + ticks;
         GameplayLog.event(owner, "aquatic", "load hesitate child={} est={} limit={} ticks={}", child.getUUID(),
                 String.format(Locale.ROOT, "%.3f", read.perceived()), String.format(Locale.ROOT, "%.3f", read.limit()), ticks);
-        owner.showReaction(t.attached() >= .5 ? "teary_frown" : "flick_dull", "", FaceTier.Tier.SHORT);
+        owner.showReaction(t.attached() >= .5 ? "teary_frown" : "flick_dull", "load_hesitate", FaceTier.Tier.SHORT);
         return List.of(() -> new Step.Wait(() -> {
                     owner.getLookControl().setLookAt(hat, 30, 30);
                     return owner.level().getGameTime() >= half;

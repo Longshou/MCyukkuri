@@ -423,17 +423,24 @@ public final class EmotionCourse {
         Kind feeling = cowed ? kind : shrinks ? Kind.TERROR : Kind.GRIEF;
         // The onset shown now: the penance has its own, so has a first blow (its struck stance), and a scold that woke it its waking.
         String face = null, step = String.valueOf(next);
+        // The beat's own words replace the scold's generic answer said this same tick (they rank above it); a slight keeps its own
+        // startled cry, and the wail of a blow replaces the struck cry of the same blow.
+        String line = "";
+        boolean scold = act == Discipline.SCOLD;
         YukkuriAction clip = null;
         if (contrast) {
             boolean understands = Chastening.understands(p.intelligence());
             face = CourseFaces.contrast(understands); clip = YukkuriAction.STARTLE; step = "contrast";
+            if (scold) line = understands ? "scold_contrast_ashamed" : "scold_contrast_dazed";
             GameplayLog.event(entity, "course", "contrast startle face={} understood={} intelligence={} from={}", face, understands,
                     p.intelligence(), kind == Kind.JOY ? "joy" : CourseFaces.LADDER.get(rung));
         } else if (blow && cowed) {
             face = CourseFaces.CRY_OUT; clip = YukkuriAction.BEG; step = "cry_out";
+            line = "flick_cry_out";
         } else if (!blow && act != Discipline.PENANCE) {
             face = CourseFaces.scolded(next, shrinks);
             clip = next == 1 ? shrinks ? YukkuriAction.DROOP : YukkuriAction.BRACE : next == 2 ? YukkuriAction.HIDE_FACE : YukkuriAction.THUNDER_COWER;
+            if (scold) line = next == 1 ? shrinks ? "scold_shrink" : "scold_endure" : next == 2 ? "scold_break" : "scold_crushed";
         }
         int entry = contrast || act == Discipline.PENANCE ? 1 : Chastening.entry(next, blow, shrinks, lean(Kind.GRIEF));
         int before = rung;
@@ -441,7 +448,7 @@ public final class EmotionCourse {
         beat = next;
         rung = cowed ? Math.min(before, entry) : entry;
         rungSince = entity.level().getGameTime();
-        if (face != null && !entity.life().justWoken()) entity.forceReaction(clip, face, "", FaceTier.Tier.MEDIUM);
+        if (face != null && !entity.life().justWoken()) entity.forceReaction(clip, face, line, FaceTier.Tier.MEDIUM);
         GameplayLog.event(entity, "course", "disciplined beat={} act={} face={} kind={} rung={} strength={} length={} shrink={} dread={} by={}",
                 step, act, face == null ? "none" : face, kind.name().toLowerCase(Locale.ROOT), CourseFaces.LADDER.get(rung),
                 Math.round(strength * 100) / 100f, length, Math.round(Chastening.shrink(p.boldness(), dread) * 100) / 100f,
@@ -501,9 +508,16 @@ public final class EmotionCourse {
                 case 4 -> YukkuriAction.GREET;
                 default -> YukkuriAction.JOY_HOP;
             };
-            // The first kindness in the low: a dazed pause where it stands; the side tears show once it has passed.
-            if (next == 1) entity.forceReaction(CourseFaces.DAZED, "", FaceTier.Tier.MEDIUM);
-            else entity.forceReaction(clip, to, "", FaceTier.Tier.MEDIUM);
+            // The first kindness in the low: a dazed pause where it stands; the side tears show once it has passed. Each rung says its
+            // own small word (the greeting rung only shows it); the top one says it is all better.
+            String line = switch (next) {
+                case 2 -> "soothe_teary_smile";
+                case 3 -> "soothe_nuzzle";
+                case 4 -> "";
+                default -> "soothe_recovered";
+            };
+            if (next == 1) entity.forceReaction(CourseFaces.DAZED, "soothe_dazed", FaceTier.Tier.MEDIUM);
+            else entity.forceReaction(clip, to, line, FaceTier.Tier.MEDIUM);
         }
         if (next == CourseFaces.LADDER.size() - 1) {
             GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={} by=kindness", kind.name().toLowerCase(Locale.ROOT), length, about);
@@ -674,8 +688,12 @@ public final class EmotionCourse {
 
     /** A stage's own line: sobs at the peak of grief, a sigh of missing later; the shaking, the huff and the glow likewise. */
     private boolean voice(Stage stage) {
-        // An aftermath of discipline has no lines yet (the wp-pet-lines-2 package writes them): its face and pose speak for it.
-        if (disciplined()) return true;
+        // An aftermath of discipline sobs at its peak and sniffles as it eases, on the face of the rung it is on; fading, it is quiet.
+        if (disciplined()) {
+            if (stage != Stage.PEAK && stage != Stage.EASING) return true;
+            if (!calm()) return false;
+            return entity.showReaction(stageFace(), stage == Stage.PEAK ? "chastened_sob" : "chastened_sniff", FaceTier.Tier.MEDIUM);
+        }
         if (stage != Stage.PEAK && (stage != Stage.EASING || kind == Kind.PARTING)) return true;
         if (kind == Kind.PARTING && !partedFromAbout(16)) return false;
         if (!calm()) return false;
@@ -738,7 +756,8 @@ public final class EmotionCourse {
         // "That little one will be fine" is said by a parent about its own child; a child or sibling parting stays quiet.
         boolean ownChild = kind == Kind.PARTING && about != null
                 && FamilyData.get((ServerLevel)entity.level()).children(entity.getUUID()).contains(about);
-        String closing = disciplined() ? null : switch (kind) {
+        // The cautious tail after a pardon (beat 0: no scold since) closes with a small relieved word; an aftermath that faded by itself is quiet.
+        String closing = disciplined() ? beat == 0 ? "forgiven_tail" : null : switch (kind) {
             // The closing vow carries a lost one's share forward: only a confirmed death earns it.
             case GRIEF -> aboutDead() ? "mourn_over" : null;
             case TERROR -> about == null ? null : "shaken_over";

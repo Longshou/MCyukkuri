@@ -403,7 +403,7 @@ public final class OperationLife {
     private void praiseKindness(Player player){
         if(entity.mind().feeling().soothed(EmotionCourse.Kindness.PRAISE)!=null)return;
         var beat=WheelAnswers.praised(player,entity);
-        entity.showReaction(beat.face(),WheelAnswers.lineFor(beat),beat.tier());
+        WheelAnswers.show(entity,beat);
     }
     private void stroked(Player player){
         entity.life().personality().petted(player.getUUID());

@@ -376,7 +376,7 @@ public final class YukkuriLife {
         interrupt();
         if (entity.house().sleeping()) entity.house().stop();
         scoldWokeAt = entity.level().getGameTime();
-        entity.forceReaction(startled ? "surprise" : "down_angry", "", FaceTier.Tier.MEDIUM);
+        entity.forceReaction(startled ? "surprise" : "down_angry", startled ? "wake_startle" : "wake_grumpy", FaceTier.Tier.MEDIUM);
     }
 
     public void wakeForService() {

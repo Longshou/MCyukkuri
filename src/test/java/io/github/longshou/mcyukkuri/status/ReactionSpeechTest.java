@@ -31,6 +31,15 @@ class ReactionSpeechTest {
         assertEquals("basket_refuse", ReactionSpeech.basketRefusal(false));
     }
 
+    @Test void aChildLeftAshoreAgainHearsHeavierWords() {
+        assertEquals("left_ashore_warm", ReactionSpeech.leftAshore(false, false, false));
+        assertEquals("left_ashore_cold", ReactionSpeech.leftAshore(true, false, false));
+        assertEquals("left_ashore_again_warm", ReactionSpeech.leftAshore(false, true, false));
+        assertEquals("left_ashore_again_cold", ReactionSpeech.leftAshore(true, true, false));
+        assertEquals("left_ashore_last_warm", ReactionSpeech.leftAshore(false, true, true));
+        assertEquals("left_ashore_last_cold", ReactionSpeech.leftAshore(true, true, true));
+    }
+
     @Test void treatmentLinesRequireInjuryAndATrustedKeeper() {
         for (var identity : Identity.values()) {
             boolean kept = identity.companion() || identity == Identity.OWNED || identity == Identity.STOCK;

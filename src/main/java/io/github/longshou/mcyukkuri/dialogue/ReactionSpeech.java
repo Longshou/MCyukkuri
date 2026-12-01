@@ -29,8 +29,13 @@ public final class ReactionSpeech {
     /** Only a weakened animal is too tired to do more than say no to the basket. */
     public static String basketRefusal(boolean weary) { return weary ? "basket_refuse_weary" : "basket_refuse"; }
 
-    /** Her words to the young her full hull leaves on the bank: no tie is cut, so even the cold one only tells it to stay. */
-    public static String leftAshore(boolean cold) { return cold ? "left_ashore_cold" : "left_ashore_warm"; }
+    /** Her words to the young her full hull leaves on the bank: no tie is cut, so even the cold one only tells it to stay. Left again
+     *  (the second time on) she says so; at her last warning she says it may be the last time she comes back for it. */
+    public static String leftAshore(boolean cold, boolean again, boolean last) {
+        if (last) return cold ? "left_ashore_last_cold" : "left_ashore_last_warm";
+        if (again) return cold ? "left_ashore_again_cold" : "left_ashore_again_warm";
+        return cold ? "left_ashore_cold" : "left_ashore_warm";
+    }
 
     /** The fond kin's apology over the mouldy one: only one with young to protect names a child; a mate, sibling or grown child does not. */
     public static String moldSorrow(boolean mate, boolean youngToProtect) { return !mate && youngToProtect ? "mold_sorrow" : "mold_sorrow_mate"; }

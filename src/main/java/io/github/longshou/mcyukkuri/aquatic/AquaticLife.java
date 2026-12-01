@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
-import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -10,6 +9,7 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
@@ -161,7 +161,10 @@ public final class AquaticLife {
         // the first scare, and each one that still sharpens her read; once she reads it as well as she can, a survived draw is no news
         if (misses > 1 && LoadSense.sigma(intelligence, misses - 1) <= LoadSense.sigma(intelligence, misses) + 1e-9) return;
         parent.getLookControl().setLookAt(hat, 30, 30);
-        parent.showReaction("teary", Behaviors.BOAT_ROCK_STARTLE, FaceTier.Tier.SHORT);
+        // a warm parent worries for the young aboard, a cold one (harsh, not attached) for her hull and herself
+        var t = parent.life().personality().temperament();
+        boolean cold = !t.is(Temperament.Gate.ATTACHED) && t.is(Temperament.Gate.HARSH);
+        parent.showReaction("teary", cold ? "hull_feels_heavy_cold" : "hull_feels_heavy_warm", FaceTier.Tier.SHORT);
     }
 
     /** Her young a hull that cannot carry the family may cost her: alive, still acknowledged, no helpless newborn. */

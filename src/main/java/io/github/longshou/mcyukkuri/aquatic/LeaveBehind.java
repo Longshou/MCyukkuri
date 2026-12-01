@@ -78,6 +78,8 @@ final class LeaveBehind implements Intent {
         Stage stage = Stage.FIRST;
         /** The child's answer to "wait here", once it was shown (a retried beat does not repeat it). */
         WaitAnswer reply;
+        /** The verdict was drawn because she left this child ashore too many times (her words name that, not a capsize). */
+        boolean leftTooOften;
 
         Memo(UUID child, Verdict verdict, long until, boolean ferry, boolean coldParent) {
             this.child = child;
@@ -111,6 +113,7 @@ final class LeaveBehind implements Intent {
                     child.getUUID(), verdict, String.format(Locale.ROOT, "%.3f", SeveranceVerdict.resolve(inputs)),
                     String.format(Locale.ROOT, "%.3f", inputs.severity()), inputs.bond(), inputs.siblings(), count, limit);
             remember(parent, child, verdict);
+            MEMOS.get(parent).leftTooOften = true;
             return;
         }
         var memo = new Memo(child.getUUID(), Verdict.KEEP, parent.level().getGameTime() + MEMO, true,
@@ -199,10 +202,10 @@ final class LeaveBehind implements Intent {
         switch (memo.verdict) {
             case KEEP -> {
                 face = memo.stage == Stage.FIRST ? "puff_teary" : memo.coldParent ? "flick_dull" : "teary_frown";
-                line = memo.ferry ? ReactionSpeech.leftAshore(memo.coldParent) : "keep_child";
+                line = memo.ferry ? ReactionSpeech.leftAshore(memo.coldParent, memo.stage != Stage.FIRST, memo.stage == Stage.LAST) : "keep_child";
             }
-            case DRIVE_TEARFUL -> { face = "puff_teary"; line = "drive_child_tearful"; }
-            default -> { face = "angry"; line = "drive_child_cold"; clip = YukkuriAction.MOOD_FLICK; }
+            case DRIVE_TEARFUL -> { face = "puff_teary"; line = memo.leftTooOften ? "drive_child_tearful_left" : "drive_child_tearful"; }
+            default -> { face = "angry"; line = memo.leftTooOften ? "drive_child_cold_left" : "drive_child_cold"; clip = YukkuriAction.MOOD_FLICK; }
         }
         // Her verdict look holds now; the rescue chatter still running as she turns would otherwise swallow the line (Encounter.sulk).
         parent.showWithDeferredLine(clip, beat, face, line, FaceTier.Tier.LONG, SAY_PRIORITY, said ->
@@ -274,17 +277,19 @@ final class LeaveBehind implements Intent {
     private void answer() {
         if (memo.reply != null) return;
         var answer = memo.reply = WaitAnswer.of(child.life().personality().temperament());
+        // left behind again, it has more to say than the first time
+        String line = memo.stage == Stage.FIRST ? answer.line() : answer.again();
         boolean shown;
-        if (!answer.line().isEmpty())
-            shown = child.showWithDeferredLine(answer.clip(), answer.clip() == null ? 0 : answer.clip().durationTicks(), answer.face(), answer.line(),
+        if (!line.isEmpty())
+            shown = child.showWithDeferredLine(answer.clip(), answer.clip() == null ? 0 : answer.clip().durationTicks(), answer.face(), line,
                     FaceTier.Tier.MEDIUM, SAY_PRIORITY, said ->
                     GameplayLog.event(child, "family", "overload left ashore answer speech tick={} event={} holdEnd={} spoken={}",
-                            said.tick() < 0 ? "none" : said.tick(), answer.line(), said.holdEnd(), said.spoken()));
+                            said.tick() < 0 ? "none" : said.tick(), line, said.holdEnd(), said.spoken()));
         else if (answer.clip() != null && !child.isInWaterOrBubble())
             shown = child.showReaction(answer.clip(), answer.face(), "", answer.clip().durationTicks(), FaceTier.Tier.MEDIUM);
         else shown = child.showReaction(answer.face(), "", FaceTier.Tier.MEDIUM);
         child.getLookControl().setLookAt(parent, 30, 30);
-        child.beat("left_ashore_answer", answer.face(), shown ? answer.line() : "");
+        child.beat("left_ashore_answer", answer.face(), shown ? line : "");
         child.family().toldToWait(parent, memo.coldParent);
         GameplayLog.event(child, "family", "overload left ashore child answers parent={} answer={}", parent.getUUID(), answer);
     }

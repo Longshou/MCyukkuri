@@ -121,6 +121,7 @@ URGENT_EVENTS = {
     'rule_gasp', 'protect_child_flee', 'junk_afraid', 'doll_snatch_flee', 'doll_stolen',
     'hat_drifting', 'self_rescue_slip', 'deficient_babble', 'airborne', 'leak', 'rain_run',
     'heat_start', 'shaken_after', 'question_slip', 'lie_broken',
+    'hull_feels_heavy_warm', 'hull_feels_heavy_cold', 'flick_cry_out',
 }
 ANGRY_EVENTS = {
     'fume', 'puff', 'food_complain', 'food_grudge', 'food_spit', 'beg_curse', 'beg_grudge',
@@ -135,6 +136,7 @@ ANGRY_EVENTS = {
     'badge_retort', 'badge_plaza_retort', 'badge_envy_snark', 'junk_indignant',
     'kanroken_draw', 'settlement_drive', 'rapem_act', 'rapem_hunt', 'rapem_buffet',
     'pit_order', 'wait_impatient', 'renamed_upset', 'mood_bad', 'question_deny',
+    'wait_again_puff', 'wait_again_shrug', 'wake_grumpy',
 }
 SAD_EVENTS = {
     'hungry', 'famine', 'cold', 'mourn_miss', 'mourn_recall', 'mourn_sob', 'family_died',
@@ -151,11 +153,14 @@ SAD_EVENTS = {
     'badge_taken', 'left_ashore_cold', 'sever_cold_mutter', 'sever_cold_leave',
     'sibling_sever_cold', 'ask_good_sweat', 'question_wronged', 'question_confess',
     'cmd_nest_sulk',
+    'load_hesitate', 'left_ashore_again_warm', 'left_ashore_again_cold', 'left_ashore_last_warm', 'left_ashore_last_cold',
+    'drive_child_tearful_left', 'wait_again_teary', 'scold_endure', 'scold_shrink', 'scold_break', 'scold_crushed',
+    'scold_contrast_ashamed', 'chastened_sob', 'chastened_sniff', 'meal_chastened_sigh', 'ask_stammer',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
     'exam_unsure', 'junk_unsure', 'house_peek', 'unrecognized', 'question_confused',
-    'cmd_lost',
+    'cmd_lost', 'scold_contrast_dazed', 'soothe_dazed',
 }
 PROUD_EVENTS = {
     'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_food',
@@ -174,6 +179,12 @@ CHEERFUL_EVENTS = {
     'braid_rescue_safe_ashore', 'self_rescue_safe', 'rapem_victim_safe', 'lead_relief',
     'treated', 'washed', 'toilet_done', 'left_ashore_warm', 'farewell_bless', 'question_relief',
     'cmd_come', 'cmd_follow_distracted', 'cmd_follow_hurry',
+    'convoy_call', 'soothe_teary_smile', 'soothe_nuzzle', 'soothe_recovered', 'forgiven_tail', 'pet_praised', 'ask_deflect',
+}
+# Beat variants an event's lines are split by (the beat the pet's numbers chose); they set the voice before its event does.
+VARIANT_EMOTIONS = {
+    'tremble_apology': 'sad', 'needy': 'sad', 'flinch': 'urgent', 'defiant': 'angry', 'pushback': 'angry',
+    'slow_turn': 'sleepy', 'relieved': 'cheerful', 'glad': 'cheerful', 'shy': 'cheerful',
 }
 
 SMALL_AND_MORAS = set('っんーゃゅょぁぃぅぇぉ')
@@ -210,6 +221,8 @@ def classify_emotion(events, variant, japanese):
     ev_set = set(evs)
     var = str(variant or '')
 
+    if var in VARIANT_EMOTIONS:
+        return VARIANT_EMOTIONS[var]
     if ev_set & SLEEPY_EVENTS or any('sleep' in e or 'drowsy' in e for e in evs):
         return 'sleepy'
     if (

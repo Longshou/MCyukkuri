@@ -25,6 +25,12 @@ class WaitAnswerTest {
         assertEquals(SHRUG_WAIT, of(new Temperament(50, 50, 20, 10, 50)), "and over timidity");
     }
 
+    @Test void leftAgainEveryChildSaysMore() {
+        assertEquals("wait_again_teary", TEARY_WAIT.again());
+        assertEquals("wait_again_puff", PUFF_WAIT.again());
+        assertEquals("wait_again_shrug", SHRUG_WAIT.again(), "the aloof one is wordless only the first time");
+    }
+
     @Test void anOrdinaryChildWaitsGently() {
         assertEquals(TEARY_WAIT, of(new Temperament(50, 50, 45, 45, 50)));
         assertEquals("teary", TEARY_WAIT.face());

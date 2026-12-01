@@ -129,6 +129,8 @@ final class Convoy implements Intent {
             begun = true;
             GameplayLog.event(young, "aquatic", "convoy start mode=convoy parent={} parent_hat={} leash={} from={}", parent.getUUID(), parentHat.getUUID(),
                     String.format(Locale.ROOT, "%.1f", ConvoyChoice.leash(young.life().personality().boldness())), AquaticLife.aboard(young, own) ? "own_hat" : "bank");
+            // it tells her it is coming along on its own hat
+            young.speakCue("convoy_call");
         }
         if (!AquaticLife.aboard(young, own)) {
             // On the bank: its hat set on the water beside the family's berth and hopped onto, as in its first voyage (SetOut's own launch).
