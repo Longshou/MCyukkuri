@@ -52,7 +52,7 @@ final class WheelAnswers {
 
     /** An accepted verbal click, or one inside the throttle of the click before it: the pet turns and shows it heard. */
     static void acknowledge(Player owner, YukkuriEntity pet, CareAction action) {
-        boolean escalated = pet.pet().care().clickContinues(pet.level().getGameTime());
+        boolean escalated = pet.pet().care().clickContinues(pet.level().getGameTime(), action);
         var beat = AnswerBeat.ack(stats(pet, owner), action == CareAction.COLD || action == CareAction.QUESTION, escalated);
         turnTo(owner, pet);
         boolean shown = pet.showReaction(beat.face(), "", beat.tier());
@@ -62,7 +62,7 @@ final class WheelAnswers {
 
     /** A refusal from the pet's own state: it says so itself, by its numbers, as an event of its own. */
     static void refused(Player owner, YukkuriEntity pet, CareAction action, String reason) {
-        boolean escalated = pet.pet().care().clickContinues(pet.level().getGameTime());
+        boolean escalated = pet.pet().care().clickContinues(pet.level().getGameTime(), action);
         var beat = AnswerBeat.refusal(reason, INVITE.contains(action), stats(pet, owner), escalated);
         turnTo(owner, pet);
         boolean shown = pet.showReaction(beat.face(), lineFor(beat), beat.tier());

@@ -2589,6 +2589,7 @@ add('pet_call_nest', 'town', '回窝去：挨了骂的垂头丧气面壁', '回�
 _ans_soft, _ans_tough, _ans_bold = (_uuid_text('pet_answers', n) for n in ('soft', 'tough', 'bold'))
 _ans_pets = [sel(n) for n in ('ans_soft', 'ans_tough', 'ans_bold')]
 _ans_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('ans_bold', 'ans_tough', 'ans_soft'),
+             *[(20 + i, f'yukkuri scenario care_click {pet} trust_owner') for i, pet in enumerate(_ans_pets)],
              (30, f'yukkuri scenario owner_at {_ans_pets[0]} watch'),
              # a pet still on its song cooldown is invited to sing, twice in a row: the refusal is its own, the second one more visible
              (40, f'yukkuri scenario care_click {_ans_pets[0]} wheel_sing'), (44, f'yukkuri scenario care_click {_ans_pets[0]} wheel_sing'),
@@ -2607,7 +2608,7 @@ def _answers(window, trace):
         return [m for m in re.finditer(rf'\[interaction\][^\n]*uuid={pet} t=(\d+) [^\n]*? {pattern}', window)]
     acks = rows(_ans_bold, r'ack action=(\w+) latency=(\d+) variant=(\w+) face=(\S+) shown=(\w+) escalated=(\w+)')
     if not any(m[2] == 'sing' for m in acks) or not any(m[2] == 'question' and int(m[3]) <= 10 for m in acks):
-        return f'The sing invite and the stern question must each be acknowledged within 10 ticks, got {[m[2:4] for m in acks]}'
+        return f'The sing invite and the stern question must each be acknowledged within 10 ticks, got {[(m[2], m[3]) for m in acks]}'
     answered = [(int(m[1]), m[2]) for m in re.finditer(rf'\[interrogation\][^\n]*uuid={_ans_bold} [^\n]*? answer latency=(\d+) beat=\w+ shown=(\w+)', window)]
     if len(answered) != 1 or answered[0][0] > 45 or answered[0][1] != 'true':
         return f'The stern question must be answered once, shown, within 45 ticks, got {answered}'

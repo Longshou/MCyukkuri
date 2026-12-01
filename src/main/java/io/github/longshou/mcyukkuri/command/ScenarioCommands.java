@@ -823,6 +823,13 @@ public final class ScenarioCommands {
             if ((item.equals("grip") || item.equals("lift")) && ownerAt(c, 2) == 0) return 0;
             return InteractionDispatch.perform(owner, target, CareAction.valueOf(item.toUpperCase(java.util.Locale.ROOT))) ? 1 : 0;
         }
+        if (item.equals("trust_owner")) {
+            // A start state: a pet that trusts its owner as a played-with one does (invitations to play are then taken up when it is free).
+            if (!target.pet().ownedBy(TOOL_OPERATOR)) return 0;
+            var personality = target.life().personality();
+            if (personality.trust(TOOL_OPERATOR) < BondLevels.TRUST_FAMILIAR) personality.relationshipChanged(TOOL_OPERATOR, BondLevels.TRUST_FAMILIAR, 0);
+            return 1;
+        }
         if (item.equals("fear_owner")) {
             // A start state: a pet that has learned to dread its owner (its fear of the observer raised to 50, as after a few blows).
             if (!target.pet().ownedBy(TOOL_OPERATOR)) return 0;

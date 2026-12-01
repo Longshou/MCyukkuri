@@ -44,15 +44,17 @@ public final class PetCare {
     private boolean swaddle;
     private SwaddleStyle swaddleStyle = SwaddleStyle.KNIT;
     private UUID habitCard;
-    /** The game time of the last wheel click this pet answered (not saved): clicks close together are one run. */
+    /** The last wheel click this pet answered (not saved): the same click again close behind it continues a run. */
     private long clickAt = Long.MIN_VALUE / 2;
+    private CareAction clickAction;
 
     public PetCare(YukkuriEntity animal) { this.animal = animal; requests = new PetRequests(animal); walk = new PetWalk(animal); commands = new PetCommands(animal); }
     public PetRequests requests() { return requests; }
-    /** A wheel click is answered now; true when it continues a run of clicks (the answer then escalates, the stats never do). */
-    public boolean clickContinues(long now) {
-        boolean continues = AnswerBeat.continuesRun(now - clickAt);
+    /** A wheel click is answered now; true when it repeats the click before it close behind (the answer then escalates, the stats never do). */
+    public boolean clickContinues(long now, CareAction action) {
+        boolean continues = action == clickAction && AnswerBeat.continuesRun(now - clickAt);
         clickAt = now;
+        clickAction = action;
         return continues;
     }
     /** The owner's voice command this pet is under (come, follow, stay, nest), if any. */
