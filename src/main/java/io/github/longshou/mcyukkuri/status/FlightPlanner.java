@@ -28,6 +28,8 @@ public final class FlightPlanner {
     private static final double CLEARANCE = 3.8;
     /** How far a struck flight from the own owner looks for the nest (the panic lasts about 100 ticks), and how near the doorway counts as arrived. */
     private static final double HOME_REACH = 16, AT_NEST = 2.5;
+    /** A walk home may outlast the struck panic by up to this many ticks from its first plan; arrived, it cowers there at least this long. */
+    private static final int HOME_WALK = 200, SETTLE = 40;
     private final YukkuriEntity body;
     private final FailedRetreat<Vec3> failed = new FailedRetreat<>();
     private float failedWidth, failedHeight;
@@ -37,6 +39,9 @@ public final class FlightPlanner {
     private Path route;
     private Vec3 checkedDanger, shielded;
     private LivingEntity shieldedFrom, nestHeldFrom;
+    /** Whether the last refuge() answer was the walk to its own nest, and since when the current flight has been walking home. */
+    private boolean homeRoute;
+    private long homeSince = Long.MIN_VALUE;
 
     FlightPlanner(YukkuriEntity body) { this.body = body; }
 
@@ -137,6 +142,7 @@ public final class FlightPlanner {
     }
 
     private Path refuge(LivingEntity danger) {
+        homeRoute = false;
         if (shieldsHomeFrom(danger)) return null;
         var parent = ParentCarry.flightEscort(body, danger);
         if (parent != null) {
@@ -151,7 +157,7 @@ public final class FlightPlanner {
         // Struck by its own owner it goes to its own nest (the walk the learned retreat takes), not the bed cell no route reaches.
         if (body.pet().ownedBy(danger.getUUID())) {
             var nest = nestRoute(danger.position(), HOME_REACH, 0);
-            if (nest != null) return nest;
+            if (nest != null) { homeRoute = true; return nest; }
         }
         return routeTo(refugeStand(), danger.position());
     }
@@ -168,6 +174,7 @@ public final class FlightPlanner {
         if (stand == null || Math.hypot(stand.x - body.getX(), stand.z - body.getZ()) > AT_NEST || Math.abs(stand.y - body.getY()) > 1.5) return false;
         if (nestHeldFrom != danger) {
             nestHeldFrom = danger;
+            body.setPanicTicks(Math.max(body.panicTicksValue(), SETTLE));
             GameplayLog.event(body, "threat", "flight home result=nest stand={} danger={} distance={}",
                     BlockPos.containing(stand), danger.getUUID(), Math.round(danger.distanceTo(body)));
         }
@@ -313,6 +320,9 @@ public final class FlightPlanner {
         // A panic/goal handoff can still be the same pursuer. Anonymous panics and evictions end with their goal.
         if (failed.cornered(null, body.position(), null)) failed.clear();
         source = null;
+        if (homeSince != Long.MIN_VALUE && nestHeldFrom == null)
+            GameplayLog.event(body, "threat", "flight home result=short walked={}", body.level().getGameTime() - homeSince);
+        homeSince = Long.MIN_VALUE;
         nestHeldFrom = null;
         route = null;
         plannedAt = Long.MIN_VALUE / 2;
@@ -339,6 +349,9 @@ public final class FlightPlanner {
         if (danger != shieldedFrom) { shieldedFrom = null; shielded = null; }
         if (den == null && holdsAtNest(danger)) return;
         nestHeldFrom = null;
+        // A frightened pet running home keeps going until it gets there: the panic does not end mid-walk while it still makes way.
+        if (homeSince != Long.MIN_VALUE && now - homeSince < HOME_WALK && route != null && route == navigation.getPath()
+                && !navigation.isDone() && !navigation.isStuck() && body.panicTicksValue() <= 2) body.setPanicTicks(3);
         if (holdsFailure(danger, dangerAt, den)) return;
         boolean changed = source != danger;
         var away = away(den == null ? dangerAt : dangerAt.lerp(den, .5));
@@ -359,12 +372,15 @@ public final class FlightPlanner {
         checkedDanger = dangerAt;
         plannedAt = now;
         route = den == null ? refuge(danger) : null;
-        if (route == null || route.getTarget().equals(stalled)) route = fan(dangerAt, 9, heading, stalled, shielded);
+        boolean home = route != null && den == null && homeRoute;
+        if (route == null || route.getTarget().equals(stalled)) { route = fan(dangerAt, 9, heading, stalled, shielded); home = false; }
         if (route == null && heading.dot(away) < .99) route = fan(dangerAt, 9, away, stalled, shielded);
         if (route == null || !SurfaceApproach.startRetreat(body, route, body.newbornStage() ? .8 : 1.2)) { noExit(dangerAt, den); return; }
         var end = Vec3.atBottomCenterOf(route.getTarget());
         heading = FlightCourse.awayUnit(end.x, end.z, body.getX(), body.getZ(), Math.toRadians(body.getYRot()));
         route = navigation.getPath();
+        if (!home) homeSince = Long.MIN_VALUE;
+        else if (homeSince == Long.MIN_VALUE) homeSince = now;
         GameplayLog.limited(body, "threat", "flight.away", 100, "flight away stand={} danger={} distance={}", () -> new Object[]{
                     BlockPos.containing(end), danger.getUUID(), Math.round(danger.distanceTo(body))});
     }
