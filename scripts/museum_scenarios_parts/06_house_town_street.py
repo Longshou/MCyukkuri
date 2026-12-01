@@ -2572,11 +2572,12 @@ def _grip_acts(child, start, prefix=''):
 _gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa', 'gk_ca', 'gk_pb', 'gk_cb'),
             # The fearful mother has learned to dread her owner (fear 50, as after a few blows).
             (25, f'yukkuri scenario care_click {sel("gk_pb")} fear_owner'),
-            # The contrast first: each young is lifted gently and set down again before its mother.
+            # Each young is lifted gently and set down before its mother (the contrast), then gripped at once, before she comes out
+            # to fetch it home in her mouth.
             (40, f'yukkuri scenario care_click {sel("gk_ca")} lift'), (75, f'yukkuri scenario care_click {sel("gk_ca")} release'),
-            (100, f'yukkuri scenario care_click {sel("gk_cb")} lift'), (135, f'yukkuri scenario care_click {sel("gk_cb")} release'),
-            # The fearful mother's young is gripped right after its lift, before she can pick it up herself; the clinging one's later.
-            *_grip_acts('gk_cb', 160), *_grip_acts('gk_ca', 420),
+            *_grip_acts('gk_ca', 100),
+            (200, f'yukkuri scenario care_click {sel("gk_cb")} lift'), (235, f'yukkuri scenario care_click {sel("gk_cb")} release'),
+            *_grip_acts('gk_cb', 260),
             (1500, 'yukkuri scenario tool_operator leave')]
 
 
@@ -2621,17 +2622,18 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
     '松手后她立刻过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。怕你的母亲在一步外发抖磕头；她不够聪明看穿失饰，但亲眼看着帽子被摘下，仍认得孩子，继续求情'
     '（没看见摘帽的笨亲油才认不出，见「失饰子油：笨亲油认不出」）。',
     '约 1 分钟', [
-        # Each mother rests in her own roofed nest, her young just out in front of it: the hand comes to the young before her eyes.
+        # Each mother rests in her own roofed nest, her young just out before its doorway (the north side, where she steps out): the
+        # hand comes to the young before her eyes. On the closed side the nest hides the young and she goes searching for it.
         *_call_court, *shed(-6, -4), *shed(6, -4),
         yk_on_nest('marisa', -6, -4, 'gk_pa', uuid=uid('grip_kin', 'pa'), lead=True, boldness=50, attachment=95, intelligence=80, self_control=50,
-           yaw=0, extra=_CALM),
-        yk('marisa', -6, -1, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
+           yaw=180, extra=_CALM),
+        yk('marisa', -6, -7, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
            extra=_CALM),
-        yk_on_nest('marisa', 6, -4, 'gk_pb', uuid=uid('grip_kin', 'pb'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=0, extra=_CALM),
-        yk('marisa', 6, -1, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
+        yk_on_nest('marisa', 6, -4, 'gk_pb', uuid=uid('grip_kin', 'pb'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=180, extra=_CALM),
+        yk('marisa', 6, -7, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
            extra=_CALM),
         *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), home('gk_pa', -6, -4), home('gk_pb', 6, -4)],
-    env=DAY, vantage=(0, 14, 180, 20),
+    env=DAY, vantage=(0, -16, 0, 20),
     smoke=dict(ticks=1550, commands=_gk_cmds, verify=_grip_kin_check,
                expect=[r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=lift reaction=calm_smile ',
                        r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=nuzzle_plea stage=1 ',
