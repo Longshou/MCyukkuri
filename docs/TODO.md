@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
 | 永不断亲亲油二次出航、出航起跳卡在帽上 | `.worktrees/wp-aquatic-hold-fix` | aquatic/Headcount, aquatic/SetOut, headwear/PlacedHatEntity turn |
-| 宠物惩戒后的情绪链（P4 链 1、2 与 6.1） | `.worktrees/wp-chain-discipline-course` | mind/EmotionCourse, mind/CourseFaces, pet discipline aftermath |
 | 水生摇臀（戴帽与帽船）与挂着孩子不能摇臀 | `.worktrees/wp-rump-dance-aquatic` | social/RumpDance, lore author rump_dance, boat_toilet pose |
 
 ## 玩法待办
