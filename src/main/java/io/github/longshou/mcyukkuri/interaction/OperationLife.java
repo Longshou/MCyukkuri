@@ -664,7 +664,7 @@ public final class OperationLife {
 
     private boolean end(String reason){
         if(pinned()&&!detachPin())return false;
-        boolean recover = switch (pose) { case PIN, WRAPPED, HOOK, BOX, VIBRATE, GRIP -> true; default -> false; };
+        boolean recover = switch (pose) { case PIN, WRAPPED, HOOK, BOX, VIBRATE -> true; default -> false; };
         // A grip let go (by the hand, by time or by the hand moving off): the young is set down where its parent can come to it.
         var holder = pose == Pose.GRIP && entity.isAlive() ? loadedOperator() : null;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
