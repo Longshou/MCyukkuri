@@ -53,6 +53,10 @@ public final class RumpDance {
     /** The chance the dance is picked among the leisure kinds: its weight against the weights of the song and the exercise together. */
     public static double pickChance(double weight, double others) { return weight / (weight + others); }
 
+    /** Boredom (0-100) at which a body seated where it has no song or exercise to pick from (the captain in her hull) dances: the keen at
+     *  the boredom that opens any leisure (45), the barely willing only near its top (85). */
+    public static double seatedBoredom(double eagerness) { return 45 + 40 * (1 - ramp(eagerness, WILLING_FROM, KEEN_FROM)); }
+
     /** A session's length in ticks: 6 s for the barely willing, 14 s for the keenest. */
     public static int sessionTicks(double eagerness) { return SESSION_MIN + (int) Math.round(SESSION_SPAN * Math.clamp(eagerness, 0, 1)); }
 
@@ -79,9 +83,14 @@ public final class RumpDance {
     public record Facts(boolean hatless, boolean bald, boolean hurt, boolean weakOrFrail, boolean footBurned, boolean subdued,
                         boolean unclean, boolean mouthBusy, boolean carrying, boolean notYetExercising, boolean tired) {
         /** Any fact that keeps it from dancing at all (not even a joy course swaps its sway for the dance). */
-        public boolean never() {
-            return hatless || bald || hurt || weakOrFrail || footBurned || subdued || unclean || mouthBusy || carrying
-                    || notYetExercising || tired;
+        public boolean never() { return reason() != null; }
+
+        /** The first setting fact that keeps it out of the dance, for the log; null when none does. {@code carrying}: any child on its
+         *  body (head, worn brim, braid, mouth, tail) or being lifted, the same for every species. */
+        public String reason() {
+            return hatless ? "hatless" : bald ? "bald" : hurt ? "hurt" : weakOrFrail ? "weak" : footBurned ? "foot_burned"
+                    : subdued ? "subdued" : unclean ? "unclean" : mouthBusy ? "mouth_busy" : carrying ? "carrying"
+                    : notYetExercising ? "not_yet_exercising" : tired ? "tired" : null;
         }
     }
 

@@ -28,6 +28,19 @@ const actors=job.actors.map(a=>{
  if(a.draftClip)model.clips={...model.clips,[a.clip]:a.draftClip};
  const pose=a.prop?null:new RuntimePose(model,a.scale,revised(a.id,model),fits[a.id]);
  if(pose&&a.hairSim===false)pose.hairSim=false;
+ // A worn prop hat (the aquatic basin hat): the game hides the model's own hat and draws the prop on hat_follow at its form's size.
+ if(pose&&a.hat){
+  const {fit}=require('./pose_client.cjs').request({op:'prop',mesh:a.hat.mesh,form:a.hat.form});
+  pose.wornHat={scale:fit.scale,anchor:fit.anchor,accessories:living[a.id].accessory_prefixes};
+  a.hat.model=read(a.hat.path);
+ }
+ // Seated in a hull (the hat boat): the hull prop at its hull_bounds scale, the rider's feet on the captain seat (aquatic_paddle_preview).
+ if(pose&&a.hull){
+  const bounds=read(path.join(assets,'yukkuri_presentation/hull_bounds',a.hull.form+'.json'));
+  a.hull.model=read(path.join(assets,'yukkuri_props',bounds.hull+'.json'));
+  const c=bounds.captain_seat;a.hull.scale=bounds.scale;a.hull.seat=[c.x*16,c.y*16,c.z*16];
+  pose.wornHat={scale:1,anchor:[0,0,0],accessories:living[a.id].accessory_prefixes};
+ }
  // Walls stand beside the first actor only: it turns by the wall's yaw and, with yield, gives way as in the game.
  if(pose){
   const clipAt=frame=>a.clipSchedule?a.clipSchedule[frame]:a.clip;
@@ -73,6 +86,20 @@ const frames=job.times.map((t,frame)=>{
     out.push(...v);
    }
   }
+  // Prop meshes placed by a 3x4 row matrix (model units); each part on its own atlas slot.
+  const placed=(prop,slots,m)=>prop.parts.forEach((p,pi)=>{
+   const slot=job.slots[slots[pi]];
+   for(let i=p.start;i<p.start+p.count;i++){
+    const k=i*8,s=prop.vertices,v=new Array(8);
+    for(let r=0;r<3;r++){v[r]=m[r][0]*s[k]+m[r][1]*s[k+1]+m[r][2]*s[k+2]+m[r][3]+a.offset[r];v[5+r]=m[r][0]*s[k+5]+m[r][1]*s[k+6]+m[r][2]*s[k+7];}
+    const n=Math.hypot(v[5],v[6],v[7])||1;v[5]/=n;v[6]/=n;v[7]/=n;
+    v[3]=(slot.x+(s[k+3]-slot.low[0])*slot.size)/job.textureSize;
+    v[4]=(slot.y+(s[k+4]-slot.low[1])*slot.size)/job.textureSize;
+    (p.translucent?translucent:vertices).push(...v);
+   }
+  });
+  if(a.pose&&a.hat)placed(a.hat.model,a.hat.slots,a.pose.hatRows);
+  if(a.pose&&a.hull){const k=a.hull.scale*a.scale,o=a.hull.seat.map(x=>-x*a.scale);placed(a.hull.model,a.hull.slots,[[k,0,0,o[0]],[0,k,0,o[1]],[0,0,k,o[2]]]);}
   if(a.pose&&a.paperSlots){
    for(const [sheet,slotIdx] of [[a.pose.paperTop,a.paperSlots[0]],[a.pose.paperUnder,a.paperSlots[1]]])if(sheet){
     const slot=job.slots[slotIdx];

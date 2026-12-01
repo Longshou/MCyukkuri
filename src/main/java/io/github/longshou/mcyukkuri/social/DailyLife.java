@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.social.PairContact.Pose;
 
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -35,9 +36,7 @@ import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -61,8 +60,8 @@ public final class DailyLife {
         /** The house rule this leisure breaks and the owner it was broken against, until the breach is on record. */
         HouseRule rule;
         UUID ruleOwner;
-        /** Acquainted watchers that saw the dance (one affinity bump each when it is over). */
-        final Set<UUID> watchers = new HashSet<>();
+        /** The dance's audience, the rule it breaks, its loosening and its reward (DANCE only). */
+        final RumpShow show;
         PeerRub rub;
         PairContact pair;
         /** The dance: how long it shakes, the way the leader faced when it began, the ticks spent on the current turn, and whether
@@ -72,6 +71,7 @@ public final class DailyLife {
         boolean presenting, turnFailed;
         Session(YukkuriEntity leader, Entity companion, Kind kind, boolean welcome) {
             this.leader = leader; this.companion = companion; this.kind = kind;
+            show = kind == Kind.DANCE ? new RumpShow(leader, companion) : null;
             if (kind == Kind.DANCE) { danceTicks = RumpDance.sessionTicks(RumpDancer.eagerness(leader)); faceYaw = leader.yBodyRot; }
             if (kind == Kind.NUZZLE)
                 approachBudget = approachBudget(leader, leader.distanceTo(companion), nuzzleReach(leader, companion));
@@ -108,8 +108,6 @@ public final class DailyLife {
     /** A nuzzle broken off before any contact (the one who asked was called away by its own need) is asked for again soon. */
     private static final int INTERRUPTED_COOLDOWN = 200;
     private static final double LEAN = 1.1;
-    /** How far a dance is seen and answered by the bodies about it. */
-    private static final double WATCH_RANGE = 8;
     private static final double PLAYER_LEAN_STEP = .35;
     private static final double NUZZLE_WALK_SPEED = .8;
     // As with owner greetings, allow turning and route settling on top of the body's predicted walk.
@@ -117,6 +115,12 @@ public final class DailyLife {
     private int affection = 20, boredom = 20, clock, cooldown, scanWait;
     private int nuzzles, songs, exercises;
     private final Map<UUID, Integer> invitations = new HashMap<>();
+    /** Seated where only its domain can dance (DomainHooks.seatedLeisure): an owner's show-rump asking for the dance until it is
+     *  answered or lapses. Not saved: a reload asks again. */
+    private UUID seatedAsk;
+    private int seatedAskTicks;
+    /** How long an owner's show-rump to a seated body waits for its domain to start the dance. */
+    private static final int SEATED_ASK_TICKS = 100;
     /** A homecoming is noticed this long after the member came in (30 s, project design): time for it to set its load down. */
     private static final int WELCOME_WINDOW = 600;
     /** Homecomings (member, its arrival tick) this one already welcomed or let pass; transient. */
@@ -165,6 +169,7 @@ public final class DailyLife {
         if (cooldown > 0) cooldown--;
         if (scanWait > 0) scanWait--;
         invitations.replaceAll((id, ticks) -> ticks - 1);
+        if (seatedAsk != null && --seatedAskTicks <= 0) seatedAsk = null;
         invitations.values().removeIf(ticks -> ticks <= 0);
         if (++clock >= 200) {
             clock = 0;
@@ -268,6 +273,60 @@ public final class DailyLife {
         start(kind, player, false);
         return true;
     }
+    /**
+     * Seated where no session of its own can run (DomainHooks.seatedLeisure: the captain in her hull, with no song or exercise to pick
+     * from), the dance answers to the same leisure, setting facts and cooldown as on the ground: its boredom asks for it from a level its
+     * eagerness sets (RumpDance.seatedBoredom), or a trusted owner's show-rump asked for it (inviteSeated). A shy one dances only before
+     * company it picked itself, so never alone in its seat. A setting fact that keeps it out (a child on its body, a lost hat ...) is
+     * logged when it would have danced.
+     */
+    public boolean seatedDanceWanted() {
+        if (active() || cooldown > 0) return false;
+        double eager = RumpDancer.eagerness(entity);
+        if (eager < RumpDance.WILLING_FROM || seatedAsk == null && (boredom < RumpDance.seatedBoredom(eager) || RumpDancer.shy(entity)))
+            return false;
+        String never = RumpDancer.facts(entity).reason();
+        if (never == null) return true;
+        GameplayLog.limited(entity, "daily", "seated_dance." + never, 600, "seated dance withheld reason={} boredom={} asked={}",
+                never, boredom, seatedAsk != null);
+        return false;
+    }
+
+    /** The seated dance begins (its domain plays it): an owner's ask is obeyed as invite() is, else the house rule weighs it as a
+     *  session's begin() does; null when held back. The leisure cooldown starts either way. */
+    public RumpShow beginSeatedDance() {
+        Player asker = seatedAsk == null ? null : level().getPlayerByUUID(seatedAsk);
+        seatedAsk = null; cooldown = 600;
+        Choice choice = Choice.ALLOW;
+        double pressure = RumpDancer.eagerness(entity);
+        if (asker == null) {
+            choice = entity.pet().conscience().tempted(HouseRule.NO_DANCING, pressure, 1);
+            if (choice == Choice.HOLD || choice == Choice.WAIT) {
+                if (choice == Choice.HOLD) {
+                    boredom = Math.min(100, boredom + 5);
+                    entity.pet().conscience().showHold(HouseRule.NO_DANCING, pressure, entity.pet().presentOwner());
+                }
+                GameplayLog.event(entity, "daily", "seated dance held choice={} eagerness={}", choice, Math.round(pressure * 100) / 100.0);
+                return null;
+            }
+        }
+        entity.social().stop();
+        var show = new RumpShow(entity, asker);
+        if (choice == Choice.BREAK) show.breaks(HouseRule.NO_DANCING, entity.pet().owner());
+        GameplayLog.event(entity, "daily", "seated dance begun asked={} choice={} eagerness={} boredom={}", asker != null, choice,
+                Math.round(pressure * 100) / 100.0, boredom);
+        return show;
+    }
+
+    /** A trusted owner's show-rump to a body seated where only its domain can dance: asked, as invite() asks ashore. */
+    public boolean inviteSeated(Player player) {
+        if (!DomainHooks.seatedLeisure(entity) || !trusted(player) || !entity.hasLineOfSight(player) || active() || cooldown > 0
+                || !RumpDancer.may(entity) || RumpDancer.shy(entity)) return false;
+        seatedAsk = player.getUUID();
+        seatedAskTicks = SEATED_ASK_TICKS;
+        GameplayLog.event(entity, "daily", "seated dance asked player={}", player.getUUID());
+        return true;
+    }
     public boolean begin(Kind kind) { return kind != Kind.NUZZLE && begin(kind, null); }
     private boolean begin(Kind kind, Entity companion) { return begin(kind, companion, false); }
     private static boolean permitsPerformance(YukkuriEntity leader, Entity companion, Kind kind) {
@@ -306,7 +365,8 @@ public final class DailyLife {
             }
         }
         start(kind, companion, welcome);
-        if (choice == Choice.BREAK) { session.rule = rule; session.ruleOwner = entity.pet().owner(); }
+        if (choice == Choice.BREAK && kind == Kind.DANCE) session.show.breaks(rule, entity.pet().owner());
+        else if (choice == Choice.BREAK) { session.rule = rule; session.ruleOwner = entity.pet().owner(); }
         return true;
     }
     private void start(Kind kind, Entity companion, boolean welcome) {
@@ -739,8 +799,8 @@ public final class DailyLife {
             level().sendParticles(ParticleTypes.NOTE, listener.getX(), listener.getEyeY() + .1, listener.getZ(), 1, .05, .05, .05, 0);
         }
         if (current.kind == Kind.DANCE) {
-            if (current.contact % 40 == 1 && watched(current)) return;
-            if (current.contact % RumpDance.LOOSEN_INTERVAL == 0 && loosened(current)) return;
+            if (!current.show.shake()) { stop(); return; }
+            if (current.show.loosens() && loosened(current)) return;
         }
         // The dance counts one tick past its length: the tick after its last shake turns it back round (danceFacing) first.
         int duration = current.kind == Kind.NUZZLE ? 60 : current.kind == Kind.SING ? 160
@@ -748,8 +808,8 @@ public final class DailyLife {
         if (peerNuzzle ? !current.pair.complete() : current.contact < duration) return;
         boolean dollCompanion = current.kind == Kind.NUZZLE && current.companion instanceof PlacedDollEntity;
         int affectionBefore = current.leader.dailyLife().affection;
-        complete(current.leader, current.kind, dollCompanion ? 15 : 35);
-        if (current.kind == Kind.DANCE) danced(current);
+        if (current.kind == Kind.DANCE) current.show.finished();
+        else complete(current.leader, current.kind, dollCompanion ? 15 : 35);
         if (dollCompanion) {
             current.leader.keepsake().emitExternalBeat("done", "satisfied", "nuzzle_done", "ground", false,
                     "comfort=" + affectionBefore + "->" + current.leader.dailyLife().affection);
@@ -767,65 +827,22 @@ public final class DailyLife {
         if (!peerNuzzle) stop();
     }
     /**
-     * The audience of a dance, by sight: the companion answers every beat by how well it knows the dancer (as at a song), and any
-     * other body that sees it and is acquainted smiles and is remembered for the small fondness the dance earns at its end. A shy
-     * dancer that sees a stranger watching flushes and stops (true: the session ended).
-     */
-    private boolean watched(Session current) {
-        var dancer = current.leader;
-        var data = YukkuriWorldData.get(level());
-        level().sendParticles(ParticleTypes.NOTE, dancer.getX(), dancer.getEyeY() + .2, dancer.getZ(), 1, .15, .05, .15, 0);
-        for (var watcher : level().getEntitiesOfClass(YukkuriEntity.class, dancer.getBoundingBox().inflate(WATCH_RANGE),
-                w -> w != dancer && w.isAlive() && !w.isPassenger())) {
-            if (!Senses.sees(watcher, dancer)) continue;
-            if (RumpDancer.shy(dancer) && watcher != current.companion && Senses.sees(dancer, watcher) && !Bonds.comfortFamily(dancer, watcher)
-                    && data.affinity(dancer.getUUID(), watcher.getUUID()) < BondLevels.AFFINITY_ACQUAINTED) {
-                GameplayLog.event(dancer, "daily", "rump dance shy stranger={} contact={}", watcher.getUUID(), current.contact);
-                dancer.showReaction("flushed_smile", "", FaceTier.Tier.SHORT);
-                stop();
-                return true;
-            }
-            boolean known = data.affinity(watcher.getUUID(), dancer.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
-            if (watcher != current.companion && !known) continue;
-            if (known) current.watchers.add(watcher.getUUID());
-            watcher.showReaction(known ? "happy" : "neutral", "known_peer", FaceTier.Tier.SHORT);
-            level().sendParticles(ParticleTypes.NOTE, watcher.getX(), watcher.getEyeY() + .1, watcher.getZ(), 1, .05, .05, .05, 0);
-        }
-        return false;
-    }
-
-    /**
-     * A dancer without self-control who carries a load lets it go while it shakes: the real stool drops where it stands
-     * (the one involuntary-release path, so the bowel and the hygiene pay for it) and the dance ends there. True when it did.
+     * A dancer without self-control lets its load go while it shakes (RumpShow.loosens): the real stool drops where it stands (the one
+     * involuntary-release path, so the bowel and the hygiene pay for it) and the dance ends there. True when it did.
      */
     private boolean loosened(Session current) {
         var dancer = current.leader;
         int control = dancer.life().personality().selfControl();
         float bowel = dancer.life().bowel();
-        double chance = RumpDance.loosenChance(control, bowel);
-        if (chance <= 0 || dancer.getRandom().nextDouble() >= chance || !dancer.life().involuntaryRelease("rump_dance", true)) return false;
+        double chance = current.show.loosenChance();
+        if (!dancer.life().involuntaryRelease("rump_dance", true)) return false;
         GameplayLog.event(dancer, "daily", "rump dance loosened selfControl={} bowel={} -> {} chance={} contact={}", control,
                 Math.round(bowel), Math.round(dancer.life().bowel()), Math.round(chance * 1000) / 1000.0, current.contact);
         stop();
         return true;
     }
 
-    /** A dance danced to its end: the dancer is lighter (stress relief) and each acquainted body that watched likes it a little more. */
-    private void danced(Session current) {
-        var dancer = current.leader;
-        float before = dancer.mind().unease();
-        dancer.mind().add(-3, "rump_dance");
-        int fond = 0;
-        for (var id : current.watchers) {
-            if (!(level().getEntity(id) instanceof YukkuriEntity watcher) || !watcher.isAlive()) continue;
-            watcher.life().personality().relationshipChanged(dancer.getUUID(), 1, 0);
-            fond++;
-        }
-        GameplayLog.event(dancer, "daily", "rump dance done stress={} -> {} watchers={} fond={}", Math.round(before),
-                Math.round(dancer.mind().unease()), current.watchers.size(), fond);
-    }
-
-    private static void complete(YukkuriEntity e, Kind kind, int nuzzleComfort) {
+    static void complete(YukkuriEntity e, Kind kind, int nuzzleComfort) {
         var daily = e.dailyLife();
         int affectionBefore=daily.affection,boredomBefore=daily.boredom;
         float energyBefore=e.life().energy();

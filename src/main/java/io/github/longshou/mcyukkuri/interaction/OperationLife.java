@@ -246,10 +246,12 @@ public final class OperationLife {
                 actor.getUUID(),action,done,entity.getHealth(),entity.getMaxHealth(),pose);
     }
 
-    /** "Show your rump": a willing, cheerful, free pet shakes it (the rump-shake dance, as its session); a shy, tired or hurt one holds the still pose. */
+    /** "Show your rump": a willing, cheerful, free pet shakes it (the rump-shake dance, as its session, or in the seat its domain runs:
+     *  the captain in her hull); a shy, tired or hurt one holds the still pose. */
     private boolean showRump(Player player){
         var daily=entity.dailyLife();
-        return daily.canInvite(player,DailyLife.Kind.DANCE)&&daily.invite(player,DailyLife.Kind.DANCE)||begin(player,Pose.RUMP,80,null);
+        return daily.canInvite(player,DailyLife.Kind.DANCE)&&daily.invite(player,DailyLife.Kind.DANCE)||daily.inviteSeated(player)
+                ||begin(player,Pose.RUMP,80,null);
     }
 
     boolean perform(Player player,CareAction action){

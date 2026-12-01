@@ -83,6 +83,9 @@ final class BoatToilet implements Intent {
                 () -> new BoatToilet(body, hat, kind)));
     }
 
+    /** A dancer without self-control that let go aboard (BoatDance): the stool goes over the rim this same way, below the toilet line too. */
+    static BoatToilet loosened(YukkuriEntity body, PlacedHatEntity hat) { return new BoatToilet(body, hat, ToiletNeeds.Kind.STOOL); }
+
     /** A young of {@code parent} is out on the brim of {@code hat} relieving itself over the rim: paddled on now, the hull would run over its stool. */
     static boolean overboard(YukkuriEntity parent, PlacedHatEntity hat) {
         return AquaticLife.young(parent).stream().anyMatch(y -> Drive.running(y, AquaticGoal.DOMAIN) instanceof BoatToilet toilet

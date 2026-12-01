@@ -18,6 +18,13 @@ public final class HullPresentation {
     public static float roll(long tick) { return (float) (number("roll_degrees") * wave(tick, "roll_period")); }
     public static float pitch(long tick) { return (float) (number("pitch_degrees") * wave(tick, "pitch_period")); }
     public static float rock(long tick, double strength) { return (float) (strength * number("shake_degrees") * wave(tick, "rock_period")); }
+    /** The extra roll of a rump dance aboard, {@code ticks} into its clip: dance_rock_degrees in step with the shakes (from
+     *  dance_rock_from, dance_rock_cycles of dance_rock_period, zero at both ends); a clip-less joy rocks on the game clock. */
+    public static float danceRock(long ticks, boolean clip) {
+        double from = number("dance_rock_from"), period = number("dance_rock_period");
+        if (clip && (ticks < from || ticks > from + period * number("dance_rock_cycles"))) return 0;
+        return (float) (number("dance_rock_degrees") * Math.sin((ticks - from) * 2 * Math.PI / period));
+    }
     public static double loadWarning(double ratio) {
         double threshold = number("load_warning");
         return Math.clamp((ratio - threshold) / (1 - threshold), 0, 1);

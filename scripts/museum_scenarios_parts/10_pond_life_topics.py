@@ -509,6 +509,86 @@ pond('boat_toilet', '帽船上朝帽外排便', '帽船上朝帽外排便',
                 verify=boat_toilet_result,
                 readout=[f'yukkuri status {sel("a")} raw', f'yukkuri status {sel("c1")} raw', f'data get entity {_HAT} Riders']))
 
+_BORED_DANCER = dict(friendliness=95, boldness=85, extra='YukkuriDailyLife:{Boredom:100,Affection:0}')
+
+
+def _boat_dance_clips(trace, who):
+    """The animations the dense trace sampled for ``who``: the boat dance clip played, and never the standing rump_dance aboard."""
+    clips = {animation for _, _, animation in _clips(trace, who)}
+    if not trace:
+        return 'no dense trace to read the clip from'
+    if 'boat_rump_dance' not in clips:
+        return f'{who} never played boat_rump_dance (saw {sorted(clips)})'
+    if 'rump_dance' in clips:
+        return f'{who} played the standing rump_dance in the hull'
+    return None
+
+
+def rump_dance_boat_result(window, trace):
+    """The captain danced in her hull (the boat clip), let go mid-dance and her stool flew out over the rim into the water."""
+    a = _uuid_text('rump_dance_boat', 'a')
+    start = re.search(rf'uuid={a} [^\n]*boat_dance start ', window)
+    if not start:
+        return 'the captain never began the boat dance'
+    after = window[start.end():]
+    if not re.search(rf'uuid={a} [^\n]*boat_dance loosened ', after):
+        return 'the captain danced but never let go'
+    drop = re.search(rf'uuid={a}[^\n]* boat_toilet dropped hat=\S+ place=(\w+) [^\n]*? push=([\d.]+) [^\n]*? land_distance=([\d.]+)/([\d.]+)', after)
+    if not drop:
+        return 'no stool released by the boat toilet after the dance began'
+    if drop[1] != 'cabin' or float(drop[2]) <= 0 or float(drop[3]) < float(drop[4]):
+        return f'the stool was not thrown from the hollow to beyond the rim: {drop.group(0)}'
+    stool = re.search(rf'uuid={a}[^\n]* boat_toilet stool hat=\S+ at=[^\n]*? hull_distance=([\d.]+)/([\d.]+) in_water=(\w+)', after)
+    if not stool or float(stool[1]) < float(stool[2]) or stool[3] != 'true':
+        return f'the stool did not end in the water outside the rim: {stool and stool.group(0)}'
+    return _boat_dance_clips(trace, a)
+
+
+pond('rump_dance_boat', '帽船上摇臀舞：脸埋帽里、屁股翘出帽沿', '帽船上摇臀舞，憋不住朝帽外拉',
+     '开朗、无聊又毫无自制力的水生魔理沙坐在静水上的帽船里，舱里还坐着一只会跳的赤油，她肚子里有存货（还没到要上厕所的程度）：她在舱里前扑，把脸埋进帽里、屁股撅过帽沿平面左甩甩右甩甩，帽船跟着轻轻摇，赤油不会被甩出去，帽船也不会翻；摇着摇着憋不住，坐回去转身把屁股朝向帽外的水面，粪便飞过帽沿落进水里，不落进帽里。',
+     '约 40 秒',
+     [captain(dx=bank_dx(0), bladder=66, self_control=0, uuid=uid('rump_dance_boat', 'a'), **_BORED_DANCER),
+      _aquatic_young('rump_dance_boat', 'c1', bank_dx(1), 1, 'baby', 'a', childhood=CHILDHOOD_HOPPING),
+      afloat_now('a', water_at(0, 3), True, sel('c1'), food=4, stick=True)],
+     note='日志：[daily] seated dance begun → [aquatic] boat_dance start shows=…（跳几遍由热衷度定）→ 每 20 tick 一次憋不住的判定 → [aquatic] boat_dance loosened → '
+          'boat_toilet turn → boat_toilet dropped place=cabin … land_distance=落水点/船沿 → boat_toilet stool … in_water=true → boat_dance end reason=loosened。'
+          '帽船只多出约 1.5° 的轻摇（不计入摇船次数），不会 capsized，帽檐上的赤油不会 fall_in。' + _DESIRE_NOTE,
+     reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
+     capture=dict(shots=(1, 200), sequences=((40, 200, 2),), observe=False,
+                  views={'stern': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(-1.6, .9, 0)),
+                         'port': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(0, .7, 1.6))}),
+     smoke=dict(ticks=1200, expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*owner_aboard=true[^\n]*young=1\b',
+                                   rf'\[daily\][^\n]*uuid={_uuid_text("rump_dance_boat", "a")} [^\n]*seated dance begun ',
+                                   rf'\[aquatic\][^\n]*uuid={_uuid_text("rump_dance_boat", "a")} [^\n]*boat_dance end [^\n]*reason=loosened'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled', r'\[hat\][^\n]* capsized\b',
+                        r'\[aquatic\][^\n]* play fall_in ', r'\[aquatic\][^\n]* boat_toilet refused\b'],
+                verify=rump_dance_boat_result, verify_trace=True,
+                readout=[f'yukkuri status {sel("a")} raw', f'data get entity {_HAT} Riders']))
+
+
+def rump_dance_boat_carrying_result(window, trace):
+    """The baby rode on her head the whole time and her leisure asked for the dance, which the child on her body refused."""
+    a = _uuid_text('rump_dance_boat_carrying', 'a')
+    if re.search(rf'uuid={a} [^\n]*(?:boat_dance start|seated dance begun)', window):
+        return 'the captain danced with a child on her head'
+    if not re.search(rf'\[daily\][^\n]*uuid={a} [^\n]*seated dance withheld reason=carrying ', window):
+        return 'no record that the child on her head kept her from the dance'
+    return None
+
+
+pond('rump_dance_boat_carrying', '帽船上头顶有孩子：不摇臀', '头顶背着孩子不摇臀',
+     '同样开朗、无聊、想跳舞的水生魔理沙坐在帽船里，一只还不会跳的赤油坐在她头顶上：身上挂着孩子，她不跳摇臀舞（陆地种同样）；舱里或帽檐上坐着的孩子不算挂在身上。',
+     '约 30 秒',
+     [captain(dx=bank_dx(0), self_control=20, uuid=uid('rump_dance_boat_carrying', 'a'), **_BORED_DANCER),
+      _aquatic_young('rump_dance_boat_carrying', 'c1', bank_dx(1), 1, 'baby', 'a'),
+      afloat_now('a', water_at(0, 3), True, sel('c1'), food=4, stick=True)],
+     note='日志：[hat] scenario place … place=HEAD（赤油在她头顶）→ [daily] seated dance withheld reason=carrying；不应出现 seated dance begun 或 boat_dance start。' + _DESIRE_NOTE,
+     reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读帽子乘员', f'data get entity {_HAT} Riders')],
+     smoke=dict(ticks=600, expect=[r'\[hat\][^\n]* scenario place [^\n]*place=HEAD\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled', r'\[hat\][^\n]* capsized\b'],
+                verify=rump_dance_boat_carrying_result, verify_trace=True,
+                readout=[f'yukkuri status {sel("a")} raw', f'data get entity {_HAT} Riders']))
+
 pond('shore_family', '饿了带孩子划回岸边', '饿了带孩子划回岸边',
      '亲油和一只子油在离岸 3 格的帽子上，帽里有木棍、没有粮，水上也没有吃的，岸边草地上放着一个苹果；亲油已经饿了：她划回岸边；子油站在帽檐上，船靠岸后自己跳上干地，亲油随后把空帽子收回戴上，走去吃那个苹果，不往内陆游荡找草（她不吃陆地草）',
      '约 1 分钟',
@@ -1219,7 +1299,7 @@ add(_NB, 'pond', '黄昏帽船泊静水，全家睡到天亮', '黄昏帽船泊�
 POND_TOUR = (
     'water_colony', 'sail', 'afloat_stick', 'cargo', 'hat_larder',
     'afloat_family', 'afloat_family_gather', 'afloat_family_ashore', 'shore_family', 'night_boat',
-    'kid_boat_play', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'first_voyage', 'first_voyage_brim', 'kid_sails_family', 'kid_sails_independent',
+    'kid_boat_play', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'rump_dance_boat', 'rump_dance_boat_carrying', 'first_voyage', 'first_voyage_brim', 'kid_sails_family', 'kid_sails_independent',
     'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_load_misjudge', 'hat_headcount', 'hat_left_ashore_sever',
     'self_rescue', 'shake_ashore', 'ledge_spit', 'worn_hat_boat', 'rescue_child', 'rescue_no_seat',
     'birth_boat_missed', 'birth_hat_own', 'shore_capsized', 'shore_hat_beckon', 'shore_capsized_far',
@@ -1755,7 +1835,7 @@ TOPICS = {
     'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'cannibal_hunt': 'R6',
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7',
     'hat_push': 'A1', 'hat_current': 'A1', 'hat_grounded_capsized': 'A4', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_load_misjudge': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
-    'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6',
+    'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
     'rescue_child': 'A5', 'rescue_no_seat': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6',
     'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
     'hatless_monster': 'C2', 'puff_response': 'C2',

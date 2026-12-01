@@ -89,6 +89,22 @@ class RumpDanceTest {
         }
     }
 
+    @Test void aSeatedBodyDancesFromABoredomItsEagernessSets() {
+        assertEquals(45, RumpDance.seatedBoredom(1), 1e-9, "the keenest at the boredom that opens any leisure");
+        assertEquals(45, RumpDance.seatedBoredom(RumpDance.KEEN_FROM), 1e-9);
+        assertEquals(85, RumpDance.seatedBoredom(RumpDance.WILLING_FROM), 1e-9, "the barely willing near the top");
+        assertTrue(RumpDance.seatedBoredom(.5) > RumpDance.seatedBoredom(.6));
+    }
+
+    @Test void aChildOnTheBodyKeepsEveryDancerFromDancingAndIsNamedInTheLog() {
+        var carrying = new RumpDance.Facts(false, false, false, false, false, false, false, false, true, false, false);
+        assertFalse(RumpDance.may(1, carrying), "the keenest dancer with a child on it does not dance, ashore or aboard");
+        assertEquals("carrying", carrying.reason());
+        assertEquals(null, FREE.reason());
+        var hatlessAndCarrying = new RumpDance.Facts(true, false, false, false, false, false, false, false, true, false, false);
+        assertEquals("hatless", hatlessAndCarrying.reason(), "the first fact is the one logged");
+    }
+
     @Test void onlyALooseBodyWithAFullBowelLetsGoWhileDancing() {
         assertEquals(0, RumpDance.loosenChance(60, 80), 1e-9, "self-control holds it");
         assertEquals(0, RumpDance.loosenChance(50, 80), 1e-9);

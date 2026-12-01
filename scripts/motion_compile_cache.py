@@ -104,4 +104,11 @@ def lore_inputs(cfg, name):
     # motion packages bump runtime_revision (and sometimes revision) alongside
     # their one-clip edits; neither is read by the compiler.
     metadata = ('clips', 'export_families', 'version', 'runtime_revision', 'revision', 'status', 'note')
-    return [{k: v for k, v in cfg.items() if k not in metadata}, dependencies]
+    # A clip built on a toilet-contact pose (author.toilet_pose: the boat rump dance on boat_toilet) also depends on that clip's keys.
+    shared = {c['base_pose']: toilet_contact_clip(c['base_pose']) for c in dependencies.values() if 'base_pose' in c}
+    return [{k: v for k, v in cfg.items() if k not in metadata}, dependencies] + ([shared] if shared else [])
+
+
+def toilet_contact_clip(name):
+    path = Path(__file__).resolve().parents[1]/'standards/yukkuri-library/interactions/toilet-contact/recipe.json'
+    return json.loads(path.read_text(encoding='utf-8'))['clips'][name]

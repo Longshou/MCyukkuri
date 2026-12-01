@@ -68,7 +68,7 @@ final class AquaticGoal extends Goal {
     /** The clips of the boat life the presentation may show while this goal drives the body. */
     private static final Set<String> SHOWN = Set.of(Behaviors.BOAT_CALL, Behaviors.BOAT_DRIFT,
             Behaviors.BOAT_EAT, Behaviors.BOAT_FEED_YOUNG, Behaviors.BOAT_NUZZLE, Behaviors.BOAT_REASSURE, Behaviors.FAMILY_CHEW,
-            Behaviors.KID_BRIM_SPLASH, Behaviors.KID_MIMIC_PADDLE, Behaviors.BOAT_RIM_PEEK, Behaviors.KID_HIDE_BEHIND, Behaviors.BOAT_TOILET,
+            Behaviors.KID_BRIM_SPLASH, Behaviors.KID_MIMIC_PADDLE, Behaviors.BOAT_RIM_PEEK, Behaviors.KID_HIDE_BEHIND, Behaviors.BOAT_TOILET, Behaviors.BOAT_RUMP_DANCE,
             Behaviors.CALL_LISTEN, Behaviors.CALL_UNANSWERED);
     /** How many comforted young she remembers. */
     private static final int COMFORT_MAX = 16;
@@ -345,6 +345,7 @@ final class AquaticGoal extends Goal {
                 () -> "item at=" + GameplayLog.at(floating.position()), () -> Provision.stick(body, floating)));
         care(out, hat, young, at);
         BoatToilet.offer(out, body, hat);
+        BoatDance.offer(out, body, hat);
         // Newborns in her care on the water (in her hat, her mate's, or the water itself) hold her where she is; those ashore are young
         // left ashore like any other, and pull her to them (young_ashore).
         if (nursing.stream().anyMatch(AquaticGoal::onTheWater)) {

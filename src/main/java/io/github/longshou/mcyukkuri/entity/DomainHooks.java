@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.Predicate;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 
@@ -19,12 +20,19 @@ public final class DomainHooks {
 
     private static final List<GoalFactory> GOALS = new CopyOnWriteArrayList<>();
     private static final List<BiConsumer<YukkuriEntity, String>> SPAWNS = new CopyOnWriteArrayList<>();
+    private static final List<Predicate<YukkuriEntity>> SEATS = new CopyOnWriteArrayList<>();
 
     private DomainHooks() {}
 
     public static void goal(int priority, BiFunction<YukkuriEntity, PresentationGoals, Goal> create) { GOALS.add(new GoalFactory(priority, create)); }
 
     public static void spawn(BiConsumer<YukkuriEntity, String> place) { SPAWNS.add(place); }
+
+    /** A seat where an add-on runs the body's leisure itself (the aquatic captain in her hull dances there, not by a ground session). */
+    public static void seatedLeisure(Predicate<YukkuriEntity> seat) { SEATS.add(seat); }
+
+    /** Whether this body sits where an add-on runs its leisure (so a show-rump asks that add-on's dance). */
+    public static boolean seatedLeisure(YukkuriEntity body) { return SEATS.stream().anyMatch(seat -> seat.test(body)); }
 
     static void addGoals(YukkuriEntity owner, GoalSelector selector, PresentationGoals presentation) {
         for (var goal : GOALS) selector.addGoal(goal.priority(), goal.create().apply(owner, presentation));

@@ -46,6 +46,8 @@
 - 片段、演出行自带的笑脸（划桨 `closed_smile`、进食的 `happy` 等）不知道个体刚经历过什么：运行时由 `FaceGate` 在发布处按个体的低点把过高的脸换成梯子上的低一级，片段和演出行的时间线一概不改、不删脸；某脸要进梯子，须先进 `FaceMood` 的档位表，梯子相邻两级过眼位规则（`--calming`）。
 - 干活／划水／拨水类循环片段不用微笑或咀嚼脸：`bank_beckon`、`water_beckon`、`boat_paddle`、`boat_paddle_braid` 曾套用 `closed_smile / chewing_closed / closed_smile`，观感像在笑或嚼东西而非干活；按第 4 条改为整段保持抿嘴专注脸 `pursed`，零眼位切换且贴合发力状态。
 
+- 帽船摇臀舞（`boat_rump_dance`）前扑把脸埋进帽里，正面几乎看不见脸：仍整段只用一张 `open_smile`（与 `rump_dance` 同一张，第 4 条），不为“看不见”改成闭眼或省掉脸；一次性片段（倾入、三次甩、坐回）也不在坐回那拍换脸，收尾的满足脸由会话结束时的 `satisfied` 反应给出。
+
 ## 补充规则
 
 每个碰脸时间线的包在此补一条新经验，并同提交更新基线。

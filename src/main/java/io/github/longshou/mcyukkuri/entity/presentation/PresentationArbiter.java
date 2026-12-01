@@ -566,6 +566,10 @@ public final class PresentationArbiter {
                 : contested != null ? contested
                 : showWalk ? walking(e, behavior)
                 : stationary;
+        // A body wearing a prop hat (the aquatic Marisa's wide basin) dances with its face down under that brim: the worn hat's shape
+        // picks the clip (user 12-01 水生摇臀), whichever path asked for the dance (a session, a joined song, a joy).
+        if (action == YukkuriAction.RUMP_DANCE && e.life().custody().worn() && e.subspeciesKind().hatProp() != null)
+            action = YukkuriAction.RUMP_DANCE_AQ;
         String flightAnimation = state.requestedAction() == null && pose == null ? predatorAnimation(e, actions) : null;
         if (flightAnimation != null) {
             // The old raw flight write has the reverse order of setAnimation: ID, then start.
@@ -628,7 +632,7 @@ public final class PresentationArbiter {
         if (e.life().isSleeping()) return YukkuriAction.SLEEP;
         if (e.life().mealTicks() > 0) return EcologyPresentation.action(behavior);
         // Crawling, hopping and the first-toilet beats keep their own clips inside the hat.
-        if (behavior.equals(Behaviors.NEWBORN_CRAWL) || behavior.equals(Behaviors.BOAT_TOILET)
+        if (behavior.equals(Behaviors.NEWBORN_CRAWL) || behavior.equals(Behaviors.BOAT_TOILET) || behavior.equals(Behaviors.BOAT_RUMP_DANCE)
                 || behavior.equals(Behaviors.FIRST_TOILET_WAIT) || behavior.equals(Behaviors.FIRST_TOILET_STIMULATED))
             return EcologyPresentation.action(behavior);
         // Its own reaction keeps its own clip aboard: startled by the rocking hull, afraid, relieved after a rescue, a
@@ -637,6 +641,8 @@ public final class PresentationArbiter {
             YukkuriAction reaction = EcologyPresentation.reaction(state.reactionEvent());
             // Seated, the land puff would sink the braid into the hull: the seated puff keeps it at its boat rest.
             if (reaction == YukkuriAction.PUFF) reaction = YukkuriAction.BOAT_PUFF;
+            // Seated, a joy's dance is the hull's rump dance (face down in the hollow, rear over the brim), not the standing one.
+            if (reaction == YukkuriAction.RUMP_DANCE) reaction = YukkuriAction.BOAT_RUMP_DANCE;
             if (reaction != YukkuriAction.IDLE) return reaction;
         }
         if (onBrim(hat, e)) return YukkuriAction.HAT_BRIM;

@@ -92,6 +92,7 @@ import io.github.longshou.mcyukkuri.settlement.SettlementLife;
 import io.github.longshou.mcyukkuri.settlement.VillageStrays;
 import io.github.longshou.mcyukkuri.social.Cannibalism;
 import io.github.longshou.mcyukkuri.social.DailyLife;
+import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.social.GriefLife;
 import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
 import io.github.longshou.mcyukkuri.social.PairContact;
@@ -1025,6 +1026,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!isAlive()) return;
         components.tick(ComponentSpec.TickPhase.AFTER_ALIVE_CHECK);
         if (reactionTicks > 0 && reactionEvent.equals("need_tell") && !status().reactions().allowsNeedTell()) cancelReaction();
+        // A joy's dance ends the moment a child gets on its body (or any other setting fact comes true), as every dance does.
+        if (reactionTicks > 0 && reactionAction == YukkuriAction.RUMP_DANCE && RumpDancer.facts(this).never()) {
+            GameplayLog.event(this, "daily", "joy dance ended reason={}", RumpDancer.facts(this).reason());
+            cancelReaction();
+        }
         boolean faceEnds = life().isSleeping() || body().dying();
         if (faceEnds && !faceQuiet) endFaceHold();
         faceQuiet = faceEnds;

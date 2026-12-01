@@ -142,6 +142,8 @@ public final class Behaviors {
     /** A listener or watcher who joins in with the dancer: the rump-dance clip with the quiet closed-smile row. */
     public static final String LISTEN_DANCE = "listen_dance";
     public static final String RUMP_DANCE = "rump_dance";
+    /** The captain's rump dance seated in her hat boat (aquatic BoatDance). */
+    public static final String BOAT_RUMP_DANCE = "boat_rump_dance";
     public static final String MEAL_FINISH = "meal_finish";
     public static final String MEAL_DELIGHT = "meal_delight";
     public static final String MEAL_GRUDGE = "meal_grudge";

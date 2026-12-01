@@ -11,7 +11,7 @@
     "birth": {"clips": ["labor", "boat_labor", "midwife", "postpartum", "first_wake", "hat_hold", "hat_hold_aq", "hat_off_self", "hat_on_self", "hat_off_self_aq", "hat_on_self_aq"], "braid_follow": true, "birth_pose": true},
     "badge": {"clips": ["snatch_pull", "stand_ground", "offer_bite", "eat", "drink", "first_toilet_assist", "newborn_crawl", "nest_harvest", "nest_place", "nest_spread", "greet", "hat_off_aq", "hat_on_aq", "water_plunge", "water_recover"], "braid_follow": true},
     "distress": {"clips": ["hat_stumble", "hat_jostle", "water_plunge", "water_struggle", "water_struggle_tail", "water_flail", "water_flail_tail", "water_gasp", "water_recover", "boat_reassure", "boat_alarm_call", "boat_alarm_wait", "boat_answer_call", "boat_calm", "braid_rescue_reach", "braid_rescue_hold", "braid_rescue_settle", "water_hat_flip", "water_hat_grip", "water_hat_climb", "hat_brim_offer", "hat_hop_up", "water_bob_lunge", "hat_slide_over", "water_mouth_grip", "water_hat_shake", "water_hat_push", "boat_nudge_young", "braid_reach_low"]},
-    "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "reject_or_spit", "spit_alone", "farewell", "snuggle_right", "snuggle_left", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance"], "braid_follow": true, "side_profile": true},
+    "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "reject_or_spit", "spit_alone", "farewell", "snuggle_right", "snuggle_left", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance", "rump_dance_aq", "boat_rump_dance"], "braid_follow": true, "side_profile": true},
     "pet": {"clips": ["think", "nervous", "proud", "joy_jump", "sulk", "hide_face", "beg", "bow", "shy", "doze_off", "struggle", "basket_in", "basket_out", "ignore", "restrain"], "braid_follow": true},
     "territory": {"clips": ["home_declare", "home_declare_timid"], "braid_follow": true},
     "sukkiri": {"clips": ["sukkiri_after_dazed", "sukkiri_after_tender", "sukkiri_after_proud", "sukkiri_after_manic", "sukkiri_pair_loop", "sukkiri_mamu_loop", "sukkiri_pair_climax", "sukkiri_mamu_climax", "sukkiri_alice_loop", "sukkiri_held_loop", "sukkiri_held_climax", "sukkiri_alice_chase"], "braid_follow": true},
@@ -8652,6 +8652,73 @@
       },
       "lore": "Rump-shake dance shown with the back to the audience (八景 ケツ振り / おしり見せて, L36/W2/W4; user 11-30: turn round so the rear faces the way it faced, lean forward a little so the rump sticks out, swing it left-left right-right, not a fast walk). The game turns the body round before the loop and back after it (DailyLife); the clip is the loop alone: a steady forward lean (-9 deg, -7 Patchouli, -6 house, -5 tsumuri), feet planted (no bounce, no squash), and two cycles of the rear swinging out to one side with a second flick there, crossing, and the same on the other side (author.py DANCE_BEATS), the rump tracks carrying a wide sideways swing with the rear pushed out while the face and hat stay steady and the body rocks a little with it. open_smile held throughout. Hair and tails keep time from rest/plus/minus poses on the same beats: Marisa's braid, Reimu's cuffed sideburns, Patchouli's cheek locks and Chen's twin tails trail tip-first; deibu swings heavier; house forms rotate height slices about the face base; marisa_tsumuri rocks in its shell; grounded predators flutter their folded wings in beat with lagging crystals.",
       "triggers": ["rump_dance", "show_rump", "glow_dance"]
+    },
+    "rump_dance_aq": {
+      "label": "水生摇臀舞（戴帽）",
+      "base": "rump_dance",
+      "applies": "aquatic_marisa",
+      "pitch": -20.0,
+      "yaw": 5.0,
+      "roll": 1.0,
+      "tilt_max": 24,
+      "tilt_why": "user 12-01 aquatic rump dance: 夸张些把脸埋进帽子里，屁股更翘朝外; the face goes down under the wide basin brim, past the 12 degree body budget",
+      "rump_dance": {
+        "rump_bones": true,
+        "rump_sway_x": 1.6,
+        "rump_sway_yaw": 18.0,
+        "rump_roll_z": 7.0,
+        "rump_push_z": 1.4,
+        "rump_lift_y": 1.2,
+        "slice_amp_low": 14.0,
+        "slice_amp_top": 2.5,
+        "hat_follow": true
+      },
+      "hair_chain_keys": {
+        "hand_right": {
+          "group": "braid_chain",
+          "weights": [0.03, 0.08, 0.15, 0.21, 0.22, 0.18, 0.13],
+          "lag": 0.04,
+          "sag": [0.0, 0.6, 1.4, 2.6, 4.0, 5.5, 7.0],
+          "tip_shares": [0.25, 0.35, 0.40],
+          "root_keys": {"rest": [0, 0, 7.0], "plus": [-1, 0, 19.0], "minus": [1, 0, 6.0]},
+          "drive_keys": {"rest": [0, 0, 16], "plus": [-4, 0, 38], "minus": [4, 0, 9]},
+          "tip_keys": {"rest": [0, 0, 4], "plus": [-6, 0, 16], "minus": [6, 0, -6]}
+        }
+      },
+      "variants": {},
+      "lore": "Project design (user 12-01: 水生种在戴帽和坐帽船两种形态都能摇臀，水生摇臀可以夸张些把脸埋进帽子里，屁股更翘朝外): the aquatic Marisa's rump dance while she wears her wide basin hat ashore. rump_dance's beats (back to the audience, left-left right-right) with a deeper forward lean (-20) that takes her face down under the basin brim, the rear pushed further out and raised (rump_push_z, rump_lift_y) with a wider swing. The worn hat turns with the crown slice it sits on (hat_follow), so the bending body never swings into it. The game plays it in place of rump_dance for a body wearing the basin prop hat (PresentationArbiter). open_smile throughout; her braid trails the swing as in rump_dance.",
+      "triggers": ["rump_dance, glow_dance or a joined dance while wearing the basin hat"]
+    },
+    "boat_rump_dance": {
+      "label": "帽船摇臀舞（脸埋帽里、屁股翘出帽沿）",
+      "duration": 4.6,
+      "loop": false,
+      "applies": "aquatic_marisa",
+      "base_pose": "boat_toilet",
+      "base_tick": 13,
+      "shake": [0.4, 4.0],
+      "cycles": 3,
+      "pitch_add": 0.0,
+      "yaw": 2.0,
+      "roll": 1.0,
+      "tilt_max": 40,
+      "tilt_why": "user 12-01: the hat-boat rump dance shares boat_toilet's lean (rump raised over the brim, face down into the hollow), past the 12 degree body budget as that clip is",
+      "body_hull_gate": 0.3,
+      "rump_dance": {
+        "rump_bones": true,
+        "rump_sway_x": 1.2,
+        "rump_sway_yaw": 16.0,
+        "rump_roll_z": 7.0,
+        "rump_push_z": 0.8,
+        "rump_lift_y": 0.8,
+        "slice_amp_low": 2.0,
+        "slice_amp_top": 0.5
+      },
+      "faces": [
+        [0, 4.6, "open_smile"]
+      ],
+      "lore": "Project design (user 12-01: 水生摇臀可以夸张些把脸埋进帽子里，屁股更翘朝外; 如果动作相似可以考虑合并): the rump dance seated in her hat boat. She tips onto her front into boat_toilet's strain lean (base_pose/base_tick: the toilet-contact recipe key is the one source of the pose), her face down in the hollow and her rear up over the brim, shakes it out left-left right-right three times (rump_dance's beats and rump tracks, wider and pushed out and up) with a small body rock, and sits back up. One shot of 4.6 s: tip-in 0..0.4, shakes 0.4..4.0, sit-back 4.0..4.6; BoatDance plays it once or more by her eagerness and rocks the hull a little in step (HullAfloat). body_hull_gate: at every seat heading the body enters the hull no more than 0.3 model units deeper than seated (boat_toilet's own lean measures 0.2 by the same gate), so the slice bend stays small and the rump bones carry the swing. open_smile throughout.",
+      "triggers": ["boat_rump_dance (BoatDance aboard, or glow_dance seated in the hull)"]
     }
   },
   "flourishes": {

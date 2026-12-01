@@ -124,14 +124,37 @@ DANCE_BEATS = ((0.0, -1.0), (0.11, -0.62), (0.22, -1.0), (0.5, 1.0), (0.61, 0.62
 
 
 def dance_keys(c):
-    """The sway beats of the whole `rump_dance` loop as (seconds, sway) keys."""
-    n = c.get('cycles', 2); cyc = c['duration'] / n
-    return [(round((k + f) * cyc, 6), v) for k in range(n) for f, v in (DANCE_BEATS if k == 0 else DANCE_BEATS[1:])]
+    """The sway beats of the whole `rump_dance` loop as (seconds, sway) keys; a one-shot dance (`shake` [from, to] seconds) beats
+    only between its tip-in and its sit-back."""
+    a, b = c.get('shake', (0, c['duration']))
+    n = c.get('cycles', 2); cyc = (b - a) / n
+    return [(round(a + (k + f) * cyc, 6), v) for k in range(n) for f, v in (DANCE_BEATS if k == 0 else DANCE_BEATS[1:])]
 
 
 def dance_sway(t, c):
-    """Rear sway -1..1 of `rump_dance` at t: eased holds at each flick, a smooth crossing between the sides."""
-    return keyed(t % c['duration'], dance_keys(c))
+    """Rear sway -1..1 of `rump_dance` at t: eased holds at each flick, a smooth crossing between the sides. A one-shot dance eases
+    the rear out to its first side while it tips in and back to the middle while it sits back (`dance_in`)."""
+    if 'shake' not in c:
+        return keyed(t % c['duration'], dance_keys(c))
+    return dance_in(t, c) * keyed(t, dance_keys(c))
+
+
+def dance_in(t, c):
+    """0 -> 1 over a one-shot dance's tip-in (0..shake[0]), 1 -> 0 over its sit-back (shake[1]..duration)."""
+    a, b = c['shake']
+    return smooth(t / a) * (1 - smooth((t - b) / (c['duration'] - b)))
+
+
+# The hat boat's toilet lean (interactions/toilet-contact/recipe.json `boat_toilet`): forward onto her front, the rear raised over
+# the brim. The one source of that pose: the boat rump dance (`base_pose`) holds its key at `base_tick` and shakes on top of it.
+TOILET_CONTACT = ROOT/'standards/yukkuri-library/interactions/toilet-contact/recipe.json'
+
+
+def toilet_pose(clip, tick):
+    """The toilet-contact key [rx, ry, rz, sx, sy, sz, shift_x, shift_z] of `clip` at exactly `tick`."""
+    keys = json.loads(TOILET_CONTACT.read_text(encoding='utf-8'))['clips'][clip]['keys']
+    key = next(k for k in keys if k[0] == tick)
+    return list(key[1:]) + [0, 0] if len(key) == 7 else list(key[1:])
 
 
 def dance_pose_keys(c):
@@ -172,9 +195,12 @@ def rump_dance_tracks(model, samples, c, height):
         sway_y = float(rd.get('rump_sway_yaw', 12.0))
         roll_z = float(rd.get('rump_roll_z', 5.0))
         push_z = float(rd.get('rump_push_z', 0.0)) * k_scale
+        # rump_lift_y raises the rear while it is pushed out (the aquatic dances: 屁股更翘), eased in with a one-shot dance's tip-in.
+        lift_y = float(rd.get('rump_lift_y', 0.0)) * k_scale
+        out = (lambda t: dance_in(t, c)) if 'shake' in c else (lambda t: 1.0)
         if 'rump_sway' in bones:
             bi = bones['rump_sway']
-            pkeys = [[round(t, 8), round(sway_x * wave(t), 5), 0.0, round(push_z, 5)] for t in samples]
+            pkeys = [[round(t, 8), round(sway_x * wave(t), 5), round(lift_y * out(t), 5), round(push_z * out(t), 5)] for t in samples]
             rkeys = [[round(t, 8), 0.0, round(sway_y * wave(t), 5), 0.0] for t in samples]
             pkeys[-1][1:] = pkeys[0][1:]
             rkeys[-1][1:] = rkeys[0][1:]
@@ -219,6 +245,8 @@ def rump_dance_tracks(model, samples, c, height):
                 pass
             elif is_house and bname == 'features_lift':
                 pass
+            elif rd.get('hat_follow') and bname == 'hat_follow':
+                pass  # the worn hat turns with the crown slice it sits on, so the bending body never swings into it
             else:
                 continue
             x, y, z = bone['pivot']
@@ -239,6 +267,31 @@ def rump_dance_tracks(model, samples, c, height):
             tracks.append({'bone': bi, 'channel': 'rotation', 'keys': rkeys})
             tracks.append({'bone': bi, 'channel': 'position', 'keys': pkeys})
     return tracks
+
+
+def body_hull_gate(model, name, samples, tracks, c):
+    """A seated hull clip (`body_hull_gate`: the depth allowed, model units): at every seat heading (each 45 degrees) her body (no braid,
+    worn hat or cheek puffs) may not enter the hull deeper than her seated rest pose does by more than that; the toilet's own check.
+    Prints the worst extra depth and how high the rump mark rises over the brim plane."""
+    form = TOOLS['hull_forms'](model['units_per_block'])[0]
+    pick = TOOLS['body_part'](model)
+    body = TOOLS['skinned'](model, lambda n: pick(n) and not n.startswith('hand_'))
+    mark = TOOLS['skinned'](model, lambda n: n == 'rounded_rump_mark')
+    yaws = list(range(0, 360, 45)); n = len(yaws)
+    def depth(M):
+        d = TOOLS['clearance'](form, TOOLS['posed'](M, body), yaws).reshape(n, -1)
+        return np.minimum(d.min(1), 0)
+    rest = depth(TOOLS['palette'](model, [], 0))
+    brim = (TOOLS['BOUNDS']['brim']['y'] - TOOLS['BOUNDS']['captain_seat']['y']) * model['units_per_block']
+    worst, high = 0.0, -math.inf
+    for t in samples:
+        M = TOOLS['palette'](model, tracks, t)
+        worst = max(worst, float((rest - depth(M)).max()))
+        if len(mark[0]): high = max(high, float(TOOLS['posed'](M, mark)[:, 1].mean()) - brim)
+    print(f'  {name} ({model["id"]}): body enters the hull {worst:.2f} deeper than seated (allowed {c["body_hull_gate"]}); '
+          f'rump mark peaks {high:.2f} model units over the brim plane', flush=True)
+    if worst > c['body_hull_gate']:
+        raise ValueError(f'{model["id"]} {name}: the body enters the hull {worst:.2f} model units deeper than seated')
 
 
 def curled(c):
@@ -668,6 +721,16 @@ def state(action, t, c, height):
         lift = c['bounce_ratio']*height*q; s = [1-.01*q, 1+.02*q, 1-.01*q]
     elif action == 'sway':
         r = [c['chin_up'], 0., c['sway']*math.sin(2*math.pi*t/d)]
+    elif action == 'boat_rump_dance':
+        # The rump dance seated in the hat boat (user 12-01: 水生摇臀夸张些把脸埋进帽子里，屁股更翘朝外; 如果动作相似可以考虑合并): she
+        # tips onto her front into the toilet's lean (toilet_pose, the shared source), face down in the hollow and rear up over the
+        # brim, shakes it left-left right-right there (the rump tracks, dance_sway) with a little extra dip and body rock, and sits
+        # back up. One shot: tip-in 0..shake[0], shakes, sit-back shake[1]..duration.
+        base = toilet_pose(c['base_pose'], c['base_tick'])
+        q = dance_in(t, c); p = dance_sway(t, c)
+        r = [q * (base[0] + c.get('pitch_add', 0.0)), c.get('yaw', 4.0) * p, q * base[2] + c.get('roll', 2.0) * p]
+        s = [1 + q * (x - 1) for x in base[3:6]]
+        shift = [c.get('shift_x', 0.0) * height * p, q * base[7]]
     elif action == 'rump_dance':
         # Rump-shake dance shown with the back to the audience (八景 ケツ振り; the game turns the body round first, user 11-30
         # 「转身…稍微前倾突出左甩甩右甩甩」): a steady small forward lean so the rear sticks out, then the rear swings left with a
@@ -1867,6 +1930,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c, cfg)
         lock_arc_gate(model, name, samples, tracks, c)
+        if 'body_hull_gate' in c: body_hull_gate(model, name, samples, tracks, c)
         fields = {}
         if BRAID_KEYS['authored'](c):
             tracks += BRAID_KEYS['tracks'](model, name, c, samples, tracks, TOOLS['palette'])

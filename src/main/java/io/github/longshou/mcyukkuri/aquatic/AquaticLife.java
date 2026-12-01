@@ -55,6 +55,7 @@ public final class AquaticLife {
         DomainHooks.goal(AquaticGoal.PRIORITY, AquaticGoal::bound);
         DomainHooks.goal(AquaticGoal.PRIORITY, (body, presentation) -> new BrimPerformance(body));
         DomainHooks.spawn(AquaticLife::spawned);
+        DomainHooks.seatedLeisure(BoatDance::seat);
     }
 
     /** Her own hat while it is set down (ridden or not), else null. */

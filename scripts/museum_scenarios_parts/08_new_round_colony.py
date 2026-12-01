@@ -1213,3 +1213,36 @@ add('balance_deibu', 'family', '吃得好压力大的亚成长成灵胖', '吃�
         item('minecraft:apple', 6, 0, 4)], env=DAY, spot='growth',
     note='累计23999 tick为明确设置的边界起点；完整持续一天可另在亚成期用倍速观察，未用脚本代替成长结算。',
     reads=[('读灵胖锁定与空间状态', 'yukkuri status @e[tag=scn,type=mcyukkuri:reimu,distance=..40] raw')])
+
+
+def _rump_dance_aq_result(window, trace):
+    """The aquatic Marisa danced wearing her basin hat with the aquatic clip (face under the brim), never the ordinary one."""
+    who = _uuid_text('rump_dance_aq', 'dancer')
+    if not re.search(rf'\[daily\][^\n]*uuid={who} [^\n]*rump dance done ', window):
+        return 'the aquatic Marisa never danced to the end'
+    if not trace:
+        return 'no dense trace to read the clip from'
+    clips = {animation for _, _, animation in _clips(trace, who)}
+    if 'rump_dance_aq' not in clips:
+        return f'she never played rump_dance_aq (saw {sorted(clips)})'
+    if 'rump_dance' in clips:
+        return 'she played the ordinary rump_dance while wearing the basin hat'
+    return None
+
+
+add('rump_dance_aq', 'headwear', '展示臀部：水生魔理沙戴着帽子摇臀舞', '水生魔理沙戴帽摇臀舞',
+    '对信任你的水生魔理沙用互动轮盘「展示臀部」：她转身把屁股对着你，比陆地种更夸张地前倾，脸埋到宽大的圆盆帽檐下，屁股更翘、往外左甩甩右甩甩，帽子随头顶一起摆、不卡进身体；舞完转回来面向你。',
+    '约 40 秒', [
+        yk('marisa', 0, 1, 'dancer', aquatic=True, uuid=uid('rump_dance_aq', 'dancer'), lead=True, intelligence=80, friendliness=95,
+           self_control=20, boldness=85, skills={'wait': 5}, extra='YukkuriDailyLife:{Boredom:0,Affection:0}', **pair_ready()),
+        *own('dancer')],
+    env=DAY, note=NEW + ' 日志 [daily] session reserved kind=DANCE → dance turn round → rump dance done → dance turn back；动作是 rump_dance_aq（读 trace 的 animation）。',
+    vantage=(0, 4),
+    reads=[('读水生魔理沙', f'yukkuri status {sel("dancer")} raw')],
+    smoke=dict(ticks=600, commands=[(1, 'yukkuri scenario tool_operator enter'), (13, f'yukkuri scenario owner_at {sel("dancer")} away'),
+                                    (140, f'yukkuri scenario care_click {sel("dancer")} show_rump'),
+                                    (520, 'yukkuri scenario tool_operator leave')],
+               expect=[rf'\[daily\][^\n]*uuid={_uuid_text("rump_dance_aq", "dancer")} [^\n]*session reserved kind=DANCE',
+                       rf'\[daily\][^\n]*uuid={_uuid_text("rump_dance_aq", "dancer")} [^\n]*dance turn round '],
+               forbid=[rf'uuid={_uuid_text("rump_dance_aq", "dancer")} [^\n]*dance turn \w+ given up', r'\[body\][^\n]* invariant\b'],
+               verify=_rump_dance_aq_result, verify_trace=True))

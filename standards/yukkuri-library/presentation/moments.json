@@ -5220,6 +5220,22 @@
         }
       ]
     },
+    "behavior_boat_rump_dance": {
+      "loop": false,
+      "steps": [
+        {
+          "clip": "boat_rump_dance",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_smile"
+            ]
+          ]
+        }
+      ]
+    },
     "behavior_listen_dance": {
       "loop": true,
       "steps": [
@@ -5434,6 +5450,7 @@
     "keepsake_carry": "behavior_keepsake_carry",
     "keepsake_set": "behavior_keepsake_set",
     "rump_dance": "behavior_rump_dance",
+    "boat_rump_dance": "behavior_boat_rump_dance",
     "listen_dance": "behavior_listen_dance"
   },
   "reactions": {

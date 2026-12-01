@@ -43,6 +43,10 @@ public enum YukkuriAction {
     SWAY("sway", 2.4, true),
     /** The upright rump-shake dance (lore recipe base-motions, all standard forms): the 4-cycle loop has the same length as sway so a listener can swap without a phase pop. */
     RUMP_DANCE("rump_dance", 2.4, true),
+    /** The rump dance of a body wearing the wide basin hat (the aquatic Marisa ashore): deeper lean, face under the brim, rear up and out. */
+    RUMP_DANCE_AQ("rump_dance_aq", 2.4, true),
+    /** The rump dance seated in the hat boat, on boat_toilet's lean: tip in, three shakes over the brim, sit back. */
+    BOAT_RUMP_DANCE("boat_rump_dance", 4.6, false),
     PUSH("push", 1.2, true),
     GREET("greet", 1.4, false),
     TREMBLE("tremble", 0.5, true),

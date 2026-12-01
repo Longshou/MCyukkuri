@@ -234,6 +234,19 @@ def render_strip(args, stage, times, before=False, unyielded=False):
                 images = [(src_assets/'textures/entity'/model/(face+'.png'),None,[0,0],[1,1]) for face in names]
         a['slots'] = list(range(len(textures), len(textures)+len(images)))
         textures.extend(images)
+        # The main actor's worn prop hat (--hat-prop, at its --hat-form size) or the hull it sits in (--hull): prop meshes posed by
+        # the render job, each part on its own atlas slot.
+        if index == 0 and not prop and not before:
+            props = []
+            if getattr(args, 'hat_prop', None):
+                props.append(('hat', args.hat_prop, dict(mesh=args.hat_prop, form=args.hat_form)))
+            if getattr(args, 'hull', None):
+                bounds = read(source_root/f'src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/{args.hull}.json')
+                props.append(('hull', bounds['hull'], dict(form=args.hull)))
+            for key, mesh, spec in props:
+                p, prop_images = actor(None, mesh, None, [0, 0, 0], source_root)
+                a[key] = dict(spec, path=p['path'], slots=list(range(len(textures), len(textures)+len(prop_images))))
+                textures.extend(prop_images)
         if getattr(args, 'paper_cover', False) and not prop:
             if paper_slots is None:
                 paper_assets = source_root/'src/main/resources/assets/mcyukkuri/textures/block'
@@ -533,6 +546,8 @@ def video(args, stage):
                                   ice_crack=getattr(args, 'ice_crack', 0),
                                   ice_growth=getattr(args, 'ice_growth', 1.0),
                                   scale=getattr(args, 'scale', None),
+                                  hat_prop=getattr(args, 'hat_prop', None), hat_form=getattr(args, 'hat_form', None),
+                                  hull=getattr(args, 'hull', None),
                                   size=args.size, view=view, node=args.node)
         frames = render_strip(opts, stage, new_times)
         if has_before:
@@ -1057,6 +1072,9 @@ def parser():
             p.add_argument('--ice-shell', action='store_true', help='wrap the live-fitted bevelled cold-stiff ice shell around each model')
             p.add_argument('--ice-crack', type=int, default=0, choices=(0, 1, 2, 3), help='chisel crack stage 0..3 on --ice-shell')
             p.add_argument('--ice-growth', type=float, default=1.0, help='ice shell growth fraction 0..1 on --ice-shell')
+            p.add_argument('--hat-prop', help='worn prop hat drawn on hat_follow in place of the model hat (e.g. aquatic_basin_hat)')
+            p.add_argument('--hat-form', default='aquatic_marisa', help='hat_vessel.json scale form of --hat-prop')
+            p.add_argument('--hull', help='seat the model on the captain seat of this hull_bounds form (e.g. aquatic_basin_hat_turned), own hat hidden')
             p.add_argument('--before', help='before checkout path or Git ref, using the same camera and times')
             p.add_argument('--before-clip', help='clip id to play on --before when replacing a placeholder clip')
             p.add_argument('--before-face', help='face id to show on --before when replacing a placeholder face')
@@ -1143,6 +1161,9 @@ def parser():
     vd.add_argument('--ice-shell', action='store_true', help='wrap the live-fitted bevelled cold-stiff ice shell around each model')
     vd.add_argument('--ice-crack', type=int, default=0, choices=(0, 1, 2, 3), help='chisel crack stage 0..3 on --ice-shell')
     vd.add_argument('--ice-growth', type=float, default=1.0, help='ice shell growth fraction 0..1 on --ice-shell')
+    vd.add_argument('--hat-prop', help='worn prop hat drawn on hat_follow in place of the model hat (e.g. aquatic_basin_hat)')
+    vd.add_argument('--hat-form', default='aquatic_marisa', help='hat_vessel.json scale form of --hat-prop')
+    vd.add_argument('--hull', help='seat the model on the captain seat of this hull_bounds form (e.g. aquatic_basin_hat_turned), own hat hidden')
     vd.add_argument('--node', default='node')
     return ap
 

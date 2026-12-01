@@ -133,7 +133,19 @@ public final class HullAfloat implements PlacedHatBehavior {
     }
 
     private float uprightRoll(long now, double loadRatio) {
-        return HullPresentation.roll(now) + rocking(now) + HullPresentation.loadRock(now, loadRatio);
+        return HullPresentation.roll(now) + rocking(now) + HullPresentation.loadRock(now, loadRatio) + danceRock(now);
+    }
+
+    /** A rider shaking its rump aboard (BoatDance's clip, or a seated joy's dance) rocks the hull a little in step with it: only the drawn
+     *  roll, never a shake toward capsize (no shake count, no phase change), so no rider is thrown and the hull never goes over by it. */
+    private float danceRock(long now) {
+        for (var passenger : hat.getPassengers()) if (passenger instanceof YukkuriEntity y) {
+            var current = y.motor().current();
+            if (current != null && Behaviors.BOAT_RUMP_DANCE.equals(current.pose().clip()))
+                return HullPresentation.danceRock(now - current.pose().startTick(), true);
+            if (y.reactionAction() == YukkuriAction.RUMP_DANCE) return HullPresentation.danceRock(now, false);
+        }
+        return 0;
     }
 
     /** How hard the hull still rocks from the player's shakes and hits: the same decay for both. */
