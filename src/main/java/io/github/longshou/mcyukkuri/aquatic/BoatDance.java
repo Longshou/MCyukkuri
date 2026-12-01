@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
@@ -61,10 +62,13 @@ final class BoatDance implements Intent {
                 && "cabin".equals(PlayAboard.place(body, hat));
     }
 
-    /** The want, when her own leisure asks for the dance in her seat and nothing of her body's comes first. */
+    /** The want, when her own leisure asks for the dance in her seat and nothing of her body's comes first; a dance under way keeps it
+     *  (its start spent the leisure, so the ask itself is gone) until it ends by its own facts. */
     static void offer(List<Desire> out, YukkuriEntity body, PlacedHatEntity hat) {
         var life = body.life();
-        if (life.isSleeping() || life.mealTicks() > 0 || life.hasUrgentNeed() || !seat(body) || !body.dailyLife().seatedDanceWanted()) return;
+        boolean dancing = Drive.running(body, AquaticGoal.DOMAIN) instanceof BoatDance;
+        if (!dancing && (life.isSleeping() || life.mealTicks() > 0 || life.hasUrgentNeed() || !seat(body)
+                || !body.dailyLife().seatedDanceWanted())) return;
         out.add(Desire.of("boat_dance", AquaticGoal.num("dance_want", 40), List.of(hat.getUUID()),
                 () -> String.format(Locale.ROOT, "eagerness=%.2f", RumpDancer.eagerness(body)), () -> new BoatDance(body, hat)));
     }

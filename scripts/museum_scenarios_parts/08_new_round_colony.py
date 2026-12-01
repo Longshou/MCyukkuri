@@ -1241,9 +1241,7 @@ add('rump_dance_aq', 'headwear', '展示臀部：水生魔理沙戴着帽子摇�
     vantage=(0, 4),
     reads=[('读水生魔理沙', f'yukkuri status {sel("dancer")} raw')],
     smoke=dict(ticks=600, commands=[(1, 'yukkuri scenario tool_operator enter'), (13, f'yukkuri scenario owner_at {sel("dancer")} away'),
-                                    # Asked again 100 ticks later if the first ask came while she was busy (a still pose lasts 80 ticks).
                                     (140, f'yukkuri scenario care_click {sel("dancer")} show_rump'),
-                                    (240, f'yukkuri scenario care_click {sel("dancer")} show_rump'),
                                     (520, 'yukkuri scenario tool_operator leave')],
                expect=[rf'\[daily\][^\n]*uuid={_uuid_text("rump_dance_aq", "dancer")} [^\n]*session reserved kind=DANCE',
                        rf'\[daily\][^\n]*uuid={_uuid_text("rump_dance_aq", "dancer")} [^\n]*dance turn round '],
