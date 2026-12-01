@@ -160,7 +160,7 @@ public final class NativeDialogue {
                  "rule_hold", "rule_hold_song", "rule_hold_eat", "rule_hold_yard", "rule_hold_bully",
                  "rule_gasp", "rule_mutter", "rule_beg", "rule_vow", "rule_excuse", "rule_wait",
                  "rule_thanks", "rule_accept", "rule_withdraw", "rule_confess", "rule_guilty_shy",
-                 "ask_good_proud", "ask_good_sweat", "ask_good_bluff",
+                 "ask_good_proud", "ask_good_sweat", "ask_good_bluff", "ask_stammer", "ask_deflect",
                  "question_confused", "question_wronged", "question_scared",
                  "question_deny", "question_lie", "question_slip",
                  "question_confess", "lie_broken", "question_relief",

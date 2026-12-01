@@ -734,9 +734,9 @@ public final class Conscience {
             case INNOCENT_SCARED -> new Reply("scared", YukkuriAction.TREMBLE, "teary_frown", "question_scared", 60);
             case SWEAT -> new Reply("sweat", YukkuriAction.SHY, "confused_small", "ask_good_sweat", 60);
             case BLUFF -> new Reply("bluff", YukkuriAction.PROUD, "smug", "ask_good_bluff", 60);
-            // Step one of a guilty pet. The lines borrow the probe's events until the dialogue package writes ask_stammer / ask_deflect.
-            case STAMMER -> new Reply("stammer", YukkuriAction.TREMBLE, "teary_frown", "ask_good_sweat", 60);
-            case DEFLECT -> new Reply("deflect", YukkuriAction.TURN, "closed_smile", "ask_good_bluff", 60);
+            // Step one of a guilty pet: the nervy one stammers that all is well, the bold clever one changes the subject.
+            case STAMMER -> new Reply("stammer", YukkuriAction.TREMBLE, "teary_frown", "ask_stammer", 60);
+            case DEFLECT -> new Reply("deflect", YukkuriAction.TURN, "closed_smile", "ask_deflect", 60);
             case DENY -> new Reply("deny", YukkuriAction.PUFF, "down_angry", "question_deny", 60);
             case LIE -> new Reply("excuse", YukkuriAction.TURN, "confused_small", "question_lie", 60);
             default -> throw new IllegalArgumentException(outcome.name());
