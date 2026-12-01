@@ -52,19 +52,12 @@ public final class Conscience {
     private static final int ACTIVE_BREACH = 200;
     /** Closer than this (four blocks) the pet cannot fail to notice an owner who sees it, whichever way it faces. */
     private static final double CLOSE_SQ = 16;
-    /** Questions within a minute of each other wear the pet down; a quiet minute lets it recover. */
-    private static final int PRESSURE_WINDOW = 1200;
     /** A catch is remembered as unresolved for a day. */
     private static final int DAY = 24000;
     private long catchAt = -1;
     /** How the pending catch is staged: by sight, owned up or slipped under questioning, or a denial broken (see {@link Penance.Entrance}). */
     private Penance.Entrance catchEntrance = Penance.Entrance.CAUGHT;
     private boolean catchSlip;
-    /** The owner's questions just before this one (see {@link #PRESSURE_WINDOW}). */
-    private int grilled;
-    private long grilledAt = -1;
-    /** When the last stern question was asked (the next one is a repeat while this is within the window). */
-    private long pressedAt = -1;
     /** The newest answer to a question: an older one still waiting to be shown is stale. */
     private int replySeq;
     /** When the owner's last question or stroke that is answered by a reply came in (the answer's latency is measured from it). */
@@ -741,6 +734,9 @@ public final class Conscience {
             case INNOCENT_SCARED -> new Reply("scared", YukkuriAction.TREMBLE, "teary_frown", "question_scared", 60);
             case SWEAT -> new Reply("sweat", YukkuriAction.SHY, "confused_small", "ask_good_sweat", 60);
             case BLUFF -> new Reply("bluff", YukkuriAction.PROUD, "smug", "ask_good_bluff", 60);
+            // Step one of a guilty pet. The lines borrow the probe's events until the dialogue package writes ask_stammer / ask_deflect.
+            case STAMMER -> new Reply("stammer", YukkuriAction.TREMBLE, "teary_frown", "ask_good_sweat", 60);
+            case DEFLECT -> new Reply("deflect", YukkuriAction.TURN, "closed_smile", "ask_good_bluff", 60);
             case DENY -> new Reply("deny", YukkuriAction.PUFF, "down_angry", "question_deny", 60);
             case LIE -> new Reply("excuse", YukkuriAction.TURN, "confused_small", "question_lie", 60);
             default -> throw new IllegalArgumentException(outcome.name());
@@ -753,8 +749,6 @@ public final class Conscience {
                 personality.selfControl(), SocialDisposition.ownerDread(pet, owner.getUUID()));
     }
 
-    private int pressure() { return grilledAt >= 0 && now() - grilledAt < PRESSURE_WINDOW ? grilled : 0; }
-
     /**
      * The owner asks. A question that finds the pet at its secret act stops it (the catch); otherwise the pet answers by its own
      * numbers, what it knows of its own record and what the owner really holds ({@link Interrogation}). Returns false when the plain
@@ -764,8 +758,8 @@ public final class Conscience {
         askedAt = now();
         // The press after a denial is the question itself; only a fresh secret act is cut short by it.
         if (kind != Interrogation.Kind.ASK && !suspected(owner) && interrupted(owner, "question")) return true;
-        var hidden = kind == Interrogation.Kind.QUESTION && (guilt == null || guilt == HouseRule.NO_SUKKIRI)
-                ? pet.pet().discovery().hidden(pet, owner) : null;
+        // A parent hiding its young is guilty at every step of the ladder, not only at the stern question.
+        var hidden = guilt == null || guilt == HouseRule.NO_SUKKIRI ? pet.pet().discovery().hidden(pet, owner) : null;
         if (hidden != null && guilt == null) {
             // A parent hiding its young has a secret even when no rule recorded one.
             guilt = HouseRule.NO_SUKKIRI;
@@ -776,19 +770,21 @@ public final class Conscience {
         var state = guilt != null && pet.pet().ownedBy(guiltOwner) ? secret.state(now()) : GuiltState.NONE;
         if (state == GuiltState.EXPOSED && now() - at >= DAY) state = GuiltState.NONE;
         boolean evidence = secret.hasEvidence() || hidden != null && hidden.evidence();
-        boolean repeated = pressedAt >= 0 && now() - pressedAt < PRESSURE_WINDOW;
-        var standing = new Interrogation.Standing(state, secret.lied(), evidence, pressure(), repeated);
+        // The tension is the pet's own unease: the steps before this one left it there (and calm life lets it drain).
+        double tension = Interrogation.tension(pet.mind().unease());
+        boolean guilty = state == GuiltState.SECRET || state == GuiltState.SUSPECTED;
+        var standing = new Interrogation.Standing(state, secret.lied(), evidence, tension);
         var outcome = Interrogation.decide(kind, subject(owner), standing, pet.getRandom().nextDouble());
         // A parent whose young the owner has seen with it cannot keep a denial standing.
         if (hidden != null && hidden.evidence() && (outcome == Interrogation.Outcome.DENY || outcome == Interrogation.Outcome.LIE))
             outcome = Interrogation.Outcome.EXPOSED_LIE;
-        if (kind != Interrogation.Kind.ASK) {
-            grilled = pressure() + 1;
-            grilledAt = now();
-            if (kind == Interrogation.Kind.QUESTION) pressedAt = now();
-        }
-        GameplayLog.event(pet, "rules", "questioned kind={} state={} evidence={} pressure={} outcome={} owner={}",
-                kind, state, evidence, standing.pressure(), outcome, owner.getUUID());
+        // Every step leaves its weight on the pet for the next one (a how-are-you costs a pet with nothing to hide nothing).
+        float gain = Interrogation.gain(kind, guilty);
+        if (gain > 0) pet.mind().add(gain, "question");
+        GameplayLog.event(pet, "rules", "questioned kind={} state={} evidence={} tension={} outcome={} owner={}",
+                kind, state, evidence, Math.round(tension * 100) / 100.0, outcome, owner.getUUID());
+        GameplayLog.event(pet, "interrogation", "step={} kind={} guilty={} tension={} gain={} outcome={}",
+                kind.ordinal() + 1, kind, guilty, Math.round(tension * 100) / 100.0, gain, outcome);
         switch (outcome) {
             case PLAIN -> { return false; }
             case SLIP_UP -> {
@@ -971,7 +967,6 @@ public final class Conscience {
         guilt = null;
         guiltOwner = null;
         secret.clear();
-        grilledAt = pressedAt = -1;
         catchAt = -1;
         early = null;
         resetCatch();

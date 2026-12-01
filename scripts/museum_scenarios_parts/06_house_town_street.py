@@ -522,7 +522,7 @@ for _sid, _title, _hint, _control in (
                            r'\[rules\][^\n]*caught rule=no_singing evidence=sight'])
         if _sid == 'rule_song_sneak' else None)
 
-_QUESTION = re.compile(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*questioned kind=(\w+) state=(\w+) evidence=(\w+) pressure=(\d+) outcome=(\w+)')
+_QUESTION = re.compile(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*questioned kind=(\w+) state=(\w+) evidence=(\w+) tension=(\S+) outcome=(\w+)')
 
 
 def _questions(window, pet=None):
@@ -2740,7 +2740,7 @@ _verdict_cmds.append((1010, 'yukkuri scenario tool_operator leave'))
 def _wheel_verdict_check(window):
     """Each pet's wheel after the stern question follows the answer it gave: an owned-up pet gets the penance wheel, a denying one the denial wheel; the full wheel replaces either and stays until the verdict changes."""
     answers = {}
-    for m in re.finditer(r'\[rules\][^\n]*uuid=(\S+) t=\d+ [^\n]*questioned kind=QUESTION state=SECRET evidence=\w+ pressure=\d+ outcome=(\w+)', window):
+    for m in re.finditer(r'\[rules\][^\n]*uuid=(\S+) t=\d+ [^\n]*questioned kind=QUESTION state=SECRET evidence=\w+ tension=\S+ outcome=(\w+)', window):
         answers.setdefault(m[1], m[2])
     wheels = {}
     for m in re.finditer(r'\[interaction\][^\n]*uuid=(\S+) t=\d+ [^\n]*wheel_open pet=\d+ mode=(\w+) shown=(\S*) enabled=(\S*)', window):
@@ -2774,6 +2774,110 @@ add('wheel_verdict', 'town', '轮盘：发落盘、对峙盘与切回完整盘',
     smoke=dict(ticks=1060, commands=_verdict_cmds, verify=_wheel_verdict_check,
                expect=[r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET', r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET shown='],
                forbid=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:DISTANT|BOUND|GRIPPED)']))
+
+# ====================================================================================================== the three questions as a ladder
+# Each step leaves unease on the pet (`[interrogation] step=<1 ask|2 ask_good|3 question> kind= guilty= tension= gain= outcome=`); the unease it carries into
+# the next step is the tension that wears its nerve down. The guilty pets keep the no_singing secret (written like wheel_verdict).
+_LADDER = re.compile(r'\[interrogation\][^\n]*uuid=(\S+) t=(\d+) [^\n]*step=(\d) kind=(\w+) guilty=(\w+) tension=(\S+) gain=(\S+) outcome=(\w+)')
+
+
+def _ladder_rows(window):
+    rows = {}
+    for m in _LADDER.finditer(window):
+        rows.setdefault(m[1], []).append((int(m[3]), float(m[6]), m[8]))
+    return rows
+
+
+def _ladder_cmds(plan, secret_pets, pets):
+    """plan: {pet: (base tick, [(offset, click)])}. The owner takes each pet in turn first (the secret is written once the owner is its keeper)."""
+    cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset')]
+    for i, name in enumerate(pets):
+        p = sel(name)
+        cmds.append((10 + i, f'yukkuri scenario owner_at {p} watch'))
+        if name in secret_pets:
+            cmds.append((14 + i, f'data merge entity {p} {{YukkuriPet:{{Conscience:{{Rule:"no_singing",Owner:{_WHEEL_OPERATOR_NBT},At:0L,Guilt:"SECRET",Evidence:0,ReactAfter:0L}}}}}}'))
+    for name, (base, clicks) in plan.items():
+        for offset, click in clicks:
+            cmds += [(base + offset - 1, f'yukkuri scenario owner_at {sel(name)} watch'), (base + offset, f'yukkuri scenario care_click {sel(name)} {click}')]
+    return cmds
+
+
+_LAD_PETS = ('lad_a', 'lad_b1', 'lad_b2', 'lad_c')
+_LAD_STEPS = [(0, 'ask'), (110, 'ask_good'), (220, 'question')]
+_ladder_cmds_list = _ladder_cmds({'lad_a': (40, [(0, 'question')]), 'lad_b1': (260, _LAD_STEPS), 'lad_b2': (700, _LAD_STEPS), 'lad_c': (1140, _LAD_STEPS)},
+                                 _LAD_PETS, _LAD_PETS) + [(1560, 'yukkuri scenario tool_operator leave')]
+_lad_ids = {slot: _uuid_text('pet_ladder', slot) for slot in ('a', 'b1', 'b2', 'c')}
+
+
+def _ladder_check(window):
+    """Identical borderline pets, one asked cold and two led up the ladder: the tension rises step by step, the cold one holds and a laddered one breaks; a bold clever pet lies through the same ladder."""
+    rows = _ladder_rows(window)
+    for slot, want in (('a', [3]), ('b1', [1, 2, 3]), ('b2', [1, 2, 3]), ('c', [1, 2, 3])):
+        got = [step for step, _, _ in rows.get(_lad_ids[slot], [])]
+        if got != want:
+            return f'Pet {slot} must be asked steps {want}, got {got}'
+    for slot in ('b1', 'b2', 'c'):
+        tensions = [t for _, t, _ in rows[_lad_ids[slot]]]
+        if not tensions[0] < tensions[1] < tensions[2]:
+            return f'Pet {slot} tension must rise with every step, got {tensions}'
+    cold = rows[_lad_ids['a']][0]
+    if cold[1] > .1:
+        return f'The cold pet carries no tension into its only question, got {cold}'
+    if cold[2] not in ('DENY', 'LIE'):
+        return f'A borderline pet asked cold holds (deny or excuse), got {cold[2]}'
+    laddered = [rows[_lad_ids[s]][2][2] for s in ('b1', 'b2')]
+    if 'CONFESS_UNDER_PRESSURE' not in laddered:
+        return f'After the ladder at least one of two identical borderline pets breaks, got {laddered}'
+    if rows[_lad_ids['c']][2][2] not in ('LIE', 'DENY'):
+        return f'The bold clever pet lies through the ladder, got {rows[_lad_ids["c"]]}'
+    return None
+
+
+_LAD_CALM = 'YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:9000}'
+add('pet_ladder', 'town', '三问逐级施压：紧张累积', '三问逐级施压：紧张累积',
+    '四只背着「不准唱歌」秘密的灵梦。不胆大也不胆小的甲只被「严厉盘问」一次：它硬撑着否认。乙1、乙2数值一样，依次被「问近况」「问它乖不乖」「严厉盘问」：前两问它发抖、冒汗，每一问都让它更紧张，到第三问多半扛不住认错。'
+    '胆大机灵的丁走同样三问，从头到尾面不改色，还是编借口。',
+    '约 1 分半', [
+        *_rule_court,
+        yk('reimu', -4, 1, 'lad_a', uuid=uid('pet_ladder', 'a'), lead=True, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
+        yk('reimu', -1, 1, 'lad_b1', uuid=uid('pet_ladder', 'b1'), boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
+        yk('reimu', 2, 1, 'lad_b2', uuid=uid('pet_ladder', 'b2'), boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
+        yk('reimu', 4, 1, 'lad_c', uuid=uid('pet_ladder', 'c'), boldness=100, intelligence=100, self_control=90, attachment=10, extra=_LAD_CALM),
+        *(cmd for n in _LAD_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=1600, commands=_ladder_cmds_list, verify=_ladder_check,
+               expect=[r'\[interrogation\][^\n]*step=1 kind=ASK guilty=true', r'\[interrogation\][^\n]*step=3 kind=QUESTION guilty=true'],
+               forbid=[r'\[interrogation\][^\n]*guilty=false']))
+
+_LADI_PETS = ('ladi_bold', 'ladi_timid')
+_LADI_STEPS = [*_LAD_STEPS, (330, 'question')]
+_ladi_cmds = _ladder_cmds({'ladi_bold': (40, _LADI_STEPS), 'ladi_timid': (520, _LADI_STEPS)}, (), _LADI_PETS) + [(1000, 'yukkuri scenario tool_operator leave')]
+_ladi_ids = {slot: _uuid_text('pet_ladder_innocent', slot) for slot in ('bold', 'timid')}
+
+
+def _ladder_innocent_check(window):
+    """Nothing to hide: the bold one brags, is puzzled by the first stern question and wronged and crying at the second; the timid one is afraid of the asking. Neither ever owns up."""
+    rows = _ladder_rows(window)
+    bold = [(s, out) for s, _, out in rows.get(_ladi_ids['bold'], [])]
+    if bold != [(1, 'PLAIN'), (2, 'INNOCENT_PROUD'), (3, 'INNOCENT_CONFUSED'), (3, 'INNOCENT_SAD')]:
+        return f'The bold innocent pet: plain, proud, puzzled, then wronged; got {bold}'
+    timid = [(s, out) for s, _, out in rows.get(_ladi_ids['timid'], [])]
+    if [s for s, _ in timid] != [1, 2, 3, 3] or timid[2][1] != 'INNOCENT_SCARED' or timid[3][1] != 'INNOCENT_SCARED' or timid[1][1] not in ('INNOCENT_PROUD', 'INNOCENT_SCARED'):
+        return f'The timid innocent pet is afraid of the stern questions instead of crying wronged, got {timid}'
+    if re.search(r'questioned kind=\w+ state=(?!NONE)', window):
+        return 'A pet with nothing to hide has no secret'
+    return None
+
+
+add('pet_ladder_innocent', 'town', '三问清白：困惑到委屈', '三问清白：困惑到委屈',
+    '两只没犯错的灵梦，依次被「问近况」「问它乖不乖」「严厉盘问」「严厉盘问」。胆大的先得意邀功，被严厉盘问先困惑，再被盘问就委屈大哭，不会凭空认罪；胆小的只会越问越害怕。',
+    '约 1 分钟', [
+        *_rule_court,
+        yk('reimu', -2, 1, 'ladi_bold', uuid=uid('pet_ladder_innocent', 'bold'), lead=True, boldness=75, intelligence=70, attachment=50, extra=_LAD_CALM),
+        yk('reimu', 2, 1, 'ladi_timid', uuid=uid('pet_ladder_innocent', 'timid'), boldness=10, intelligence=50, attachment=60, extra=_LAD_CALM),
+        *(cmd for n in _LADI_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=1040, commands=_ladi_cmds, verify=_ladder_innocent_check,
+               expect=[r'\[interrogation\][^\n]*step=3 kind=QUESTION guilty=false [^\n]*outcome=INNOCENT_SAD', r'\[interrogation\][^\n]*step=3 kind=QUESTION guilty=false [^\n]*outcome=INNOCENT_SCARED'],
+               forbid=[r'penance begin', r'\[rules\][^\n]*caught rule=', r'\[interrogation\][^\n]*guilty=true']))
 
 _afar_a, _afar_b = (_uuid_text('wheel_afar', n) for n in ('open', 'wall'))
 _afar_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('afar_open', 'afar_wall'),

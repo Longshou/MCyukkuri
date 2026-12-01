@@ -9,6 +9,11 @@ import io.github.longshou.mcyukkuri.social.OwnerFear;
  * caller reads the entity, rolls once and plays the outcome. An innocent pet never owns up to what it did not do; a guilty one breaks, slips,
  * bluffs or lies by obedience, attachment, fear of the owner, boldness, intelligence and self-control, and a question that follows a
  * denial hits only when the owner holds real evidence (otherwise it is a bluff the pet may see through).
+ *
+ * <p>The three questions are a ladder: each one adds unease ({@link #gain}, written by the caller to the mainline {@code MindLife.unease}),
+ * and the unease the pet carries into the next one is its tension ({@link #tension}), which wears down the nerve it holds the next
+ * answer with. A bold, clever pet barely feels it; a nervy one cracks a step sooner. An innocent pet is hurt by the same tension:
+ * puzzled at the first stern question, wronged and crying once it is wound up.
  */
 public final class Interrogation {
     /** ASK: how it is. ASK_GOOD: "have you been good?" (a probe). QUESTION: the stern questioning (also the follow-up press after a denial). */
@@ -21,6 +26,8 @@ public final class Interrogation {
         INNOCENT_PROUD, INNOCENT_CONFUSED, INNOCENT_SAD, INNOCENT_SCARED,
         /** Guilty and unnerved by the probe, but it keeps the secret. */
         SWEAT,
+        /** Asked how it is: a nervy guilty pet stammers and trembles, a bold clever one changes the subject. Neither gives the secret away. */
+        STAMMER, DEFLECT,
         /** Guilty, bold and clever: it pats its chest and bluffs. */
         BLUFF,
         /** The mouth runs ahead of a dim, weak-willed pet: it blurts the secret. */
@@ -37,14 +44,16 @@ public final class Interrogation {
     /** The pet's own numbers (0-100 stats and the 0-1 dread of the owner, {@link OwnerFear#dread}). */
     public record Subject(int obedience, int attachment, int boldness, int intelligence, int selfControl, double dread) {}
 
-    /** What stands between this pet and the owner: its record, whether the owner holds real evidence, and how many questions came just before. */
-    public record Standing(GuiltState state, boolean lied, boolean evidence, int pressure, boolean repeated) {}
+    /** What stands between this pet and the owner: its record, whether the owner holds real evidence, and the tension it carries (0-1, see {@link #tension}). */
+    public record Standing(GuiltState state, boolean lied, boolean evidence, double tension) {}
 
     /** What a pet does when the owner lets a suspected matter go. */
     public enum Mercy { GUILT_CONFESS, RELIEF }
 
-    /** Each question just before this one wears down the pet's nerve by this much, to three. */
-    private static final double PRESSURE_STEP = .12;
+    /** Unease at which the pet is wound as tight as questions can wind it (tension 1). Ordinary calm life sits well below it. */
+    public static final float TENSION_FULL = 24;
+    /** An innocent pet this tense (about seven unease: more than a friendly probe leaves, less than one stern question) is wronged instead of puzzled, and cries. */
+    private static final double WRONGED_TENSION = .3;
 
     private Interrogation() {}
 
@@ -64,41 +73,62 @@ public final class Interrogation {
     /** How likely its mouth runs ahead of it, 0-1: a dim, weak-willed pet. */
     static double slip(Subject s) { return (1 - ramp(s.intelligence, 25, 55)) * (1 - ramp(s.selfControl, 20, 70)); }
 
-    private static double wear(int pressure) { return PRESSURE_STEP * Math.clamp(pressure, 0, 3); }
+    /** The tension a pet carries into the next question: its mainline unease against {@link #TENSION_FULL}. */
+    public static double tension(float unease) { return Math.clamp(unease / TENSION_FULL, 0, 1); }
+
+    /** The unease one question leaves on the pet: heavier for the sterner step and for a guilty pet; a stern question wounds an innocent one almost as much, a friendly how-are-you costs it nothing. */
+    public static float gain(Kind kind, boolean guilty) {
+        return switch (kind) {
+            case ASK -> guilty ? 6 : 0;
+            case ASK_GOOD -> guilty ? 14 : 4;
+            case QUESTION -> guilty ? 16 : 12;
+        };
+    }
+
+    /** How much the tension wears this pet's nerve: a bold, clever, self-possessed pet (nerve near 1) barely feels it, a nervy one feels it most. */
+    static double strain(Subject s, double tension) { return tension * (.05 + 1.3 * Math.pow(1 - nerve(s), 2)); }
 
     public static Outcome decide(Kind kind, Subject s, Standing st, double roll) {
         // A pet already found out and punished for it flinches from being asked again; it neither brags nor owns up twice.
         if (st.state == GuiltState.EXPOSED) return kind == Kind.ASK ? Outcome.PLAIN : Outcome.INNOCENT_SCARED;
         boolean guilty = st.state == GuiltState.SECRET || st.state == GuiltState.SUSPECTED;
-        if (!guilty) return innocent(kind, s, st.repeated);
+        if (!guilty) return innocent(kind, s, st.tension);
         return switch (kind) {
-            case ASK -> roll < .4 * slip(s) ? Outcome.SLIP_UP : Outcome.PLAIN;
-            case ASK_GOOD -> probe(s, st.pressure, roll);
+            case ASK -> chat(s, st.tension, roll);
+            case ASK_GOOD -> probe(s, st.tension, roll);
             case QUESTION -> st.state == GuiltState.SUSPECTED ? press(s, st, roll) : question(s, st, roll);
         };
     }
 
-    /** {@code repeated}: a stern question came just before this one (the puzzled one is now wronged). */
-    private static Outcome innocent(Kind kind, Subject s, boolean repeated) {
+    /** A wound-up innocent (a stern question came just before) is wronged: asked if it was good it cries, asked sternly again it is no longer puzzled. */
+    private static Outcome innocent(Kind kind, Subject s, double tension) {
+        boolean wronged = tension >= WRONGED_TENSION;
         return switch (kind) {
             case ASK -> Outcome.PLAIN;
-            case ASK_GOOD -> s.dread >= OwnerFear.PLEAD_DREAD ? Outcome.INNOCENT_SCARED : Outcome.INNOCENT_PROUD;
-            case QUESTION -> repeated ? Outcome.INNOCENT_SAD
-                    : s.dread >= OwnerFear.REFUGE_DREAD || s.boldness < 35 ? Outcome.INNOCENT_SCARED : Outcome.INNOCENT_CONFUSED;
+            case ASK_GOOD -> s.dread >= OwnerFear.PLEAD_DREAD ? Outcome.INNOCENT_SCARED : wronged ? Outcome.INNOCENT_SAD : Outcome.INNOCENT_PROUD;
+            case QUESTION -> s.dread >= OwnerFear.REFUGE_DREAD || s.boldness < 35 ? Outcome.INNOCENT_SCARED
+                    : wronged ? Outcome.INNOCENT_SAD : Outcome.INNOCENT_CONFUSED;
         };
     }
 
+    /** "How are you?": a dim one's mouth may run away, a bold clever one changes the subject, a nervy one stammers, anyone else answers plainly. */
+    private static Outcome chat(Subject s, double tension, double roll) {
+        if (roll < Math.clamp(.4 * slip(s) * (1 + strain(s, tension)), 0, .9)) return Outcome.SLIP_UP;
+        if (cunning(s) >= .5 && nerve(s) >= .4) return Outcome.DEFLECT;
+        return nerve(s) < .35 ? Outcome.STAMMER : Outcome.PLAIN;
+    }
+
     /** "Have you been good?": a dim one blurts, a bold clever one bluffs, anyone else breaks into a sweat and keeps quiet. */
-    private static Outcome probe(Subject s, int pressure, double roll) {
-        if (roll < Math.clamp(.8 * slip(s) * (1 + wear(pressure)), 0, .9)) return Outcome.SLIP_UP;
+    private static Outcome probe(Subject s, double tension, double roll) {
+        if (roll < Math.clamp(.8 * slip(s) * (1 + strain(s, tension)), 0, .9)) return Outcome.SLIP_UP;
         return .6 * nerve(s) + .4 * cunning(s) >= .5 ? Outcome.BLUFF : Outcome.SWEAT;
     }
 
     /** The first stern question: a slip, a break, or a denial (a made-up reason from a cunning, nervy one). */
     private static Outcome question(Subject s, Standing st, double roll) {
-        double slip = Math.clamp(slip(s) * (1 + wear(st.pressure)), 0, .9);
+        double slip = Math.clamp(slip(s) * (1 + strain(s, st.tension)), 0, .9);
         if (roll < slip) return Outcome.SLIP_UP;
-        double crack = Math.clamp(.15 + .55 * submission(s) - .45 * nerve(s) + wear(st.pressure) + (st.evidence ? .25 : 0), 0, .95);
+        double crack = Math.clamp(.15 + .55 * submission(s) - .45 * nerve(s) + strain(s, st.tension) + (st.evidence ? .25 : 0), 0, .95);
         if ((roll - slip) / (1 - slip) < crack) return Outcome.CONFESS_UNDER_PRESSURE;
         return cunning(s) >= .5 && nerve(s) >= .4 ? Outcome.LIE : Outcome.DENY;
     }
@@ -106,7 +136,7 @@ public final class Interrogation {
     /** The press after a denial: real evidence breaks the lie; without it the press is a bluff the pet may see through. */
     private static Outcome press(Subject s, Standing st, double roll) {
         if (st.evidence) return Outcome.EXPOSED_LIE;
-        double crack = Math.clamp(.10 + .55 * submission(s) - .50 * nerve(s) + wear(st.pressure), 0, .9);
+        double crack = Math.clamp(.10 + .55 * submission(s) - .50 * nerve(s) + strain(s, st.tension), 0, .9);
         return roll < crack ? Outcome.CONFESS_UNDER_PRESSURE : st.lied ? Outcome.LIE : Outcome.DENY;
     }
 
