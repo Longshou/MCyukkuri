@@ -86,7 +86,7 @@ public final class Interrogation {
     }
 
     /** How much the tension wears this pet's nerve: a bold, clever, self-possessed pet (nerve near 1) barely feels it, a nervy one feels it most. */
-    static double strain(Subject s, double tension) { return tension * (.05 + 1.3 * Math.pow(1 - nerve(s), 2)); }
+    static double strain(Subject s, double tension) { return tension * (.1 + 1.5 * Math.pow(1 - nerve(s), 2)); }
 
     public static Outcome decide(Kind kind, Subject s, Standing st, double roll) {
         // A pet already found out and punished for it flinches from being asked again; it neither brags nor owns up twice.
@@ -100,14 +100,15 @@ public final class Interrogation {
         };
     }
 
-    /** A wound-up innocent (a stern question came just before) is wronged: asked if it was good it cries, asked sternly again it is no longer puzzled. */
+    /** A wound-up innocent (a stern question came just before) is wronged: asked if it was good it cries, asked sternly again it is no longer puzzled. A timid one is afraid instead of wronged. */
     private static Outcome innocent(Kind kind, Subject s, double tension) {
         boolean wronged = tension >= WRONGED_TENSION;
+        boolean timid = s.dread >= OwnerFear.REFUGE_DREAD || s.boldness < 35;
         return switch (kind) {
             case ASK -> Outcome.PLAIN;
-            case ASK_GOOD -> s.dread >= OwnerFear.PLEAD_DREAD ? Outcome.INNOCENT_SCARED : wronged ? Outcome.INNOCENT_SAD : Outcome.INNOCENT_PROUD;
-            case QUESTION -> s.dread >= OwnerFear.REFUGE_DREAD || s.boldness < 35 ? Outcome.INNOCENT_SCARED
-                    : wronged ? Outcome.INNOCENT_SAD : Outcome.INNOCENT_CONFUSED;
+            case ASK_GOOD -> s.dread >= OwnerFear.PLEAD_DREAD || wronged && timid ? Outcome.INNOCENT_SCARED
+                    : wronged ? Outcome.INNOCENT_SAD : Outcome.INNOCENT_PROUD;
+            case QUESTION -> timid ? Outcome.INNOCENT_SCARED : wronged ? Outcome.INNOCENT_SAD : Outcome.INNOCENT_CONFUSED;
         };
     }
 
@@ -124,11 +125,14 @@ public final class Interrogation {
         return .6 * nerve(s) + .4 * cunning(s) >= .5 ? Outcome.BLUFF : Outcome.SWEAT;
     }
 
-    /** The first stern question: a slip, a break, or a denial (a made-up reason from a cunning, nervy one). */
+    /**
+     * The first stern question: a slip, a break, or a denial (a made-up reason from a cunning, nervy one). Asked cold, only a yielding
+     * pet (obedience, attachment, dread) breaks; one that leans on none of them holds until the tension the earlier steps left breaks it.
+     */
     private static Outcome question(Subject s, Standing st, double roll) {
         double slip = Math.clamp(slip(s) * (1 + strain(s, st.tension)), 0, .9);
         if (roll < slip) return Outcome.SLIP_UP;
-        double crack = Math.clamp(.15 + .55 * submission(s) - .45 * nerve(s) + strain(s, st.tension) + (st.evidence ? .25 : 0), 0, .95);
+        double crack = Math.clamp(.03 + .6 * submission(s) - .45 * nerve(s) + strain(s, st.tension) + (st.evidence ? .25 : 0), 0, .95);
         if ((roll - slip) / (1 - slip) < crack) return Outcome.CONFESS_UNDER_PRESSURE;
         return cunning(s) >= .5 && nerve(s) >= .4 ? Outcome.LIE : Outcome.DENY;
     }

@@ -21,8 +21,8 @@ final class InterrogationTest {
     /** Dim and weak-willed: its mouth runs ahead of it. */
     private static final Subject DIM = new Subject(45, 50, 50, 15, 10, .2);
     private static final Subject MIDDLING = new Subject(50, 50, 50, 50, 50, .3);
-    /** Holds cold, breaks under tension: middling nerve, leaning on neither obedience nor fear, with sense enough that its mouth does not run. */
-    private static final Subject BORDER = new Subject(40, 35, 35, 60, 35, 0);
+    /** Holds cold, breaks under tension: middling nerve, leaning on neither obedience nor fear, with sense enough that its mouth does not run (the pet_ladder scene's lad_a/lad_b numbers). */
+    private static final Subject BORDER = new Subject(50, 35, 35, 60, 35, 0);
     private static final double[] ROLLS = {0, .05, .2, .4, .6, .8, .95, .999};
     private static final List<Subject> ALL = List.of(MEEK, SLY, DIM, new Subject(50, 50, 50, 50, 50, .3), new Subject(0, 0, 0, 0, 0, 1),
             new Subject(100, 100, 100, 100, 100, 0));
@@ -178,16 +178,17 @@ final class InterrogationTest {
 
     @Test void aBorderlinePetDeniesWhenAskedColdButBreaksAfterTheLadder() {
         int coldBreaks = 0, ladderBreaks = 0, coldHolds = 0;
-        for (int i = 0; i < 100; i++) {
-            double roll = i / 100.0;
+        for (int i = 0; i < 1000; i++) {
+            double roll = i / 1000.0;
             var cold = climb(BORDER, GuiltState.SECRET, false, roll, 0, QUESTION).get(0);
             var ladder = climb(BORDER, GuiltState.SECRET, false, roll, 0, ASK, ASK_GOOD, QUESTION).get(2);
             if (cold == Outcome.CONFESS_UNDER_PRESSURE) coldBreaks++;
             if (cold == Outcome.DENY || cold == Outcome.LIE) coldHolds++;
             if (ladder == Outcome.CONFESS_UNDER_PRESSURE) ladderBreaks++;
         }
-        assertTrue(coldHolds >= 85, "asked cold it mostly holds: " + coldHolds);
-        assertTrue(ladderBreaks >= 60 && ladderBreaks - coldBreaks >= 50, "after the ladder it mostly breaks: " + ladderBreaks + " vs " + coldBreaks);
+        // The odds the scene shows: about one cold question in fourteen breaks it, about seven in eight after the ladder.
+        assertTrue(coldBreaks <= 80 && coldHolds == 1000 - coldBreaks, "asked cold it holds (deny or excuse) at least 92% of the time: " + coldBreaks + " breaks");
+        assertTrue(ladderBreaks >= 850, "after the ladder it breaks at least 85% of the time: " + ladderBreaks);
     }
 
     @Test void aTimidPetBreaksEarlyAndABoldClearPetLiesThroughTheLadderUntilEvidenceBreaksIt() {
@@ -212,6 +213,9 @@ final class InterrogationTest {
         assertEquals(List.of(Outcome.INNOCENT_PROUD, Outcome.INNOCENT_CONFUSED, Outcome.INNOCENT_SAD),
                 climb(SLY, GuiltState.NONE, false, .5, 0, ASK_GOOD, QUESTION, QUESTION));
         assertEquals(Outcome.INNOCENT_SCARED, climb(MEEK, GuiltState.NONE, false, .5, 0, QUESTION, QUESTION).get(1), "a timid one goes to fear instead");
+        var timidUnafraid = new Subject(60, 60, 10, 50, 50, 0);
+        assertEquals(List.of(Outcome.INNOCENT_PROUD, Outcome.INNOCENT_SCARED, Outcome.INNOCENT_SCARED),
+                climb(timidUnafraid, GuiltState.NONE, false, .5, 0, ASK_GOOD, QUESTION, ASK_GOOD), "grilled, a timid one is afraid of the probe too, never wronged");
     }
 
     @Test void trustStrikesTheClingingObedientAndTheSelfishBoldAreRelieved() {

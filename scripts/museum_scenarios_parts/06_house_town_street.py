@@ -2824,7 +2824,8 @@ def _ladder_check(window):
     if cold[1] > .1:
         return f'The cold pet carries no tension into its only question, got {cold}'
     laddered = [rows[_lad_ids[s]][2][2] for s in ('b1', 'b2')]
-    # The numbers are odds (about one cold question in seven breaks a borderline pet, about four in five do after the ladder): a cold break
+    # The numbers are odds (about one cold question in fourteen breaks a borderline pet, about seven in eight do after the ladder; see
+    # InterrogationTest.aBorderlinePetDeniesWhenAskedColdButBreaksAfterTheLadder): a cold break
     # is only a draw when both laddered pets break too, and a cold hold needs at least one of the two to break.
     if cold[2] == 'CONFESS_UNDER_PRESSURE':
         if laddered != ['CONFESS_UNDER_PRESSURE'] * 2:
