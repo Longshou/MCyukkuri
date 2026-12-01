@@ -774,7 +774,8 @@ public final class Conscience {
         double tension = Interrogation.tension(pet.mind().unease());
         boolean guilty = state == GuiltState.SECRET || state == GuiltState.SUSPECTED;
         var standing = new Interrogation.Standing(state, secret.lied(), evidence, tension);
-        var outcome = Interrogation.decide(kind, subject(owner), standing, pet.getRandom().nextDouble());
+        var subject = subject(owner);
+        var outcome = Interrogation.decide(kind, subject, standing, pet.getRandom().nextDouble());
         // A parent whose young the owner has seen with it cannot keep a denial standing.
         if (hidden != null && hidden.evidence() && (outcome == Interrogation.Outcome.DENY || outcome == Interrogation.Outcome.LIE))
             outcome = Interrogation.Outcome.EXPOSED_LIE;
@@ -783,8 +784,8 @@ public final class Conscience {
         if (gain > 0) pet.mind().add(gain, "question");
         GameplayLog.event(pet, "rules", "questioned kind={} state={} evidence={} tension={} outcome={} owner={}",
                 kind, state, evidence, Math.round(tension * 100) / 100.0, outcome, owner.getUUID());
-        GameplayLog.event(pet, "interrogation", "step={} kind={} guilty={} tension={} gain={} outcome={}",
-                kind.ordinal() + 1, kind, guilty, Math.round(tension * 100) / 100.0, gain, outcome);
+        GameplayLog.event(pet, "interrogation", "step={} kind={} guilty={} tension={} gain={} outcome={} stats={}",
+                kind.ordinal() + 1, kind, guilty, Math.round(tension * 100) / 100.0, gain, outcome, subject);
         switch (outcome) {
             case PLAIN -> { return false; }
             case SLIP_UP -> {
