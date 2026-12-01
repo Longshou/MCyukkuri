@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
-| 宠物入口统一：删潜行右键捷径与多余项 | `.worktrees/wp-pet-entry-merge` | interaction/CareWheel, badge/BadgeItem, interaction/InteractionDispatch, social/YukkuriSocial, client/CareScreen |
 | 跟随孩子被点名成走丢、亲油沿路走进水里 | `.worktrees/wp-aquatic-convoy-fix` | aquatic/SetOut, aquatic/Convoy, aquatic/Headcount, motor/Motor |
 | 宠物点击即时回应、审问不再久等 | `.worktrees/wp-pet-answers` | interaction/WheelService, interaction/InteractionDispatch, pet/rules/Conscience, pet/PetCare |
 
