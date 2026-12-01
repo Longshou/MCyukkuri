@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
-| MD-31 管教余波场景：宠物开场走向无主窝 | `.worktrees/wp-discipline-scene-fix` | scripts/museum_scenarios_parts (discipline_course) |
 | 宠物三问逐级升级 | `.worktrees/wp-pet-ladder` | pet/rules/Interrogation, pet/rules/Conscience, mind unease |
 
 ## 玩法待办
