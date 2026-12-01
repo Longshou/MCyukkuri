@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
-| 宠物三问逐级升级 | `.worktrees/wp-pet-ladder` | pet/rules/Interrogation, pet/rules/Conscience, mind unease |
 | 12-01 新演出台词：断亲触发、管教余波、宠物回应、吵醒 | `.worktrees/wp-lines-1201` | art/dialogue/species-original.json, sounds/voice/original, art/audio/aquestalk/manifest.json |
 
 ## 玩法待办
