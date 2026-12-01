@@ -2,24 +2,24 @@
   "note": "Runtime outputs of interactions/aquatic-marisa-hat/export.py",
   "status": "pending_user_review",
   "inputs": {
-    "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "a90ded5640b9cda38a375d9fb52f05b1858eace35bce87d61198abd6612d0fdf",
+    "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "7a75938378ff227615a6a58fd901901c4989d13ce44507402f43fe156145be04",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/food_layer.png": "4911f365477c15e4cbc937d5ca3b1b0e9ec32328c75b92fad98567cc963d154b",
-    "standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py": "15ba616691e5dfa98525cb72ac9778e18c9e5ccccaf2b404a35d8207860412ea",
+    "standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py": "4d7c4d211c75b3c3050b7830f4c34865b21c293a4a6dde44ac7f1338463cd1b5",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/scene.py": "36aed3e7fac9781deee2de3e7cdeea65a873d88ea114fcd8929c2ca717888061",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/layout.py": "6278f2b87e5706c656836434f93cbb334e08a8b63c1f152a239a2f06ab7668f7",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "e994c2cfca8f53c147e8f3d8169e8666d82dd3faf1b01eda2979a20cab4616be",
-    "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "686e905274d4b228d14d16626cefa2ab4e9f0ae81d13b40b9665b9750c53aaae",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "1d82a9b4cb47c3c2765a030902bbcaec722ca894503d54ce0e1fdaeb2894156a",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "67664451d24206ecfef40231926f74754db44163a77a1922e317a9fa4b8e41fc",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json": "63dbb236da22e75dcc82cf411158803e190ede651e42bbfa39e7f2b9dbd8d527"
+    "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "9146587146c184f673b970a004ffd56aece87450d82deb767b9f9d76d4fba230",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "3724904a2d7559fb0036cb9775ff6e7983486c54dff738694d89b41fddc9f823",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "87c509a0deb4fab1c46e88e1de1fe33d46b425b5671d98bc3062a93adb865e0a",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json": "a3054c366aa20d75ec4d497f2253690961cada49365611a57a871233ada22a89"
   },
   "outputs": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "62ead988639dffe81ef4fa20cc529bc4b23bff4c015f3bf0f0387efa065b03fa",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "91116fb25877026359d86d18331f8ca306cb56e25679db46c0ceba8023419b71",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat_turned.json": "2da81c1d28eaf2cc8ceef944a76809093f7f7812627234edc3838cf87ab2c707",
     "src/main/resources/assets/mcyukkuri/textures/props/aquatic_basin_hat_stores.png": "4911f365477c15e4cbc937d5ca3b1b0e9ec32328c75b92fad98567cc963d154b",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json": "2e918b32fafdf195e4d621680552413e20221a6a5578fe935353f6fd0dce77db",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json": "7637660ea7e79203d4ba50733eec5e6f88da5cbbf74644afce063de928a6fc69",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/subspecies-index.json": "ff9c80a527071b9f5e7d57ca1629d4948e5b0e6ef63384947dc23648d0f4101b",
-    "art/source/aquatic-basin-hat/recipe.json": "a90ded5640b9cda38a375d9fb52f05b1858eace35bce87d61198abd6612d0fdf",
+    "art/source/aquatic-basin-hat/recipe.json": "7a75938378ff227615a6a58fd901901c4989d13ce44507402f43fe156145be04",
     "art/source/aquatic-basin-hat/aquatic_basin_hat_stores.png": "4911f365477c15e4cbc937d5ca3b1b0e9ec32328c75b92fad98567cc963d154b"
   }
 }

@@ -60,3 +60,11 @@ def fitted(path, fits=None):
     if fit and matches_model_fingerprint(raw, fit['base_sha256']):
         return splice(model, fit)
     return model
+
+
+def hat_drop(model='marisa'):
+    """How far the fit lowers a form's own hat (the recipe's "hat worn lower" translate; model units, positive down). A prop hat
+    worn in its place (the aquatic basin hat) takes its seat from this one number."""
+    recipe = ROOT/'standards/yukkuri-library/presentation/placement-fit/recipe.json'
+    steps = json.loads(recipe.read_text(encoding='utf-8'))['models'][model]['steps']
+    return -float(next(s['translate'][1] for s in steps if s.get('note') == 'hat worn lower'))

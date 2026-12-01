@@ -90,7 +90,10 @@ class HullProfileTest {
         for(var kind:List.of("land","aquatic"))for(var role:List.of("helper","self")){
             var p=data.getAsJsonObject("placements").getAsJsonObject(kind).getAsJsonObject(role);
             var grip=p.getAsJsonArray("grip_worn");
-            for(int k=0;k<3;k++)assertEquals(grips[i][k],grip.get(k).getAsDouble(),1e-6);
+            // The aquatic basin hat is worn lower than this frame by its recipe's worn_fit share of the land hat's 1.5 fit drop,
+            // and its brim point with it: the same brim point (x, z), no higher than the land brim and no lower than the full drop.
+            for(int k=0;k<3;k++)if(k!=1||kind.equals("land"))assertEquals(grips[i][k],grip.get(k).getAsDouble(),1e-6);
+            if(kind.equals("aquatic"))assertTrue(grip.get(1).getAsDouble()<=10.85+1e-6&&grip.get(1).getAsDouble()>=10.85-1.5-1e-6);
             i++;
             if(!kind.equals("land"))continue;
             double x=p.getAsJsonArray("offset").get(0).getAsDouble(),z=p.getAsJsonArray("offset").get(2).getAsDouble(),yaw=p.get("yaw").getAsDouble();

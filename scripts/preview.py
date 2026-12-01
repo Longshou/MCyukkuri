@@ -235,14 +235,20 @@ def render_strip(args, stage, times, before=False, unyielded=False):
         a['slots'] = list(range(len(textures), len(textures)+len(images)))
         textures.extend(images)
         # The main actor's worn prop hat (--hat-prop, at its --hat-form size) or the hull it sits in (--hull): prop meshes posed by
-        # the render job, each part on its own atlas slot.
-        if index == 0 and not prop and not before:
+        # the render job, each part on its own atlas slot. A --before side wears and sits in its own checkout's props.
+        if index == 0 and not prop:
             props = []
             if getattr(args, 'hat_prop', None):
                 props.append(('hat', args.hat_prop, dict(mesh=args.hat_prop, form=args.hat_form)))
             if getattr(args, 'hull', None):
-                bounds = read(source_root/f'src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/{args.hull}.json')
-                props.append(('hull', bounds['hull'], dict(form=args.hull)))
+                presentation = source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation'
+                bounds = read(presentation/f'hull_bounds/{args.hull}.json')
+                spec = dict(form=args.hull)
+                if getattr(args, 'hull_rock', False):
+                    # The hull's rump-dance rock as the game draws it, from that checkout's own numbers (HullPresentation.danceRock).
+                    motion = read(presentation/'aquatic_hull.json')
+                    spec['rock'] = {key: motion['dance_rock_'+key] for key in ('degrees', 'from', 'period', 'cycles')}
+                props.append(('hull', bounds['hull'], spec))
             for key, mesh, spec in props:
                 p, prop_images = actor(None, mesh, None, [0, 0, 0], source_root)
                 a[key] = dict(spec, path=p['path'], slots=list(range(len(textures), len(textures)+len(prop_images))))
@@ -538,7 +544,9 @@ def video(args, stage):
         times = [i/args.fps for i in range(count)]
         nd = cur_clip['duration']
         new_times = [t % nd if cur_clip.get('loop') else min(t, nd) for t in times]
-        opts = argparse.Namespace(model=model, prop=None, clip=clip, partner=None, face=face_override,
+        opts = argparse.Namespace(model=model, prop=None, clip=clip, partner=getattr(args, 'partner', None), face=face_override,
+                                  partner_offset=getattr(args, 'partner_offset', None), partner_clip=getattr(args, 'partner_clip', None),
+                                  partner_scale=getattr(args, 'partner_scale', None), hull_rock=getattr(args, 'hull_rock', False),
                                   before_clip=before_clip_id, before_face=getattr(args, 'before_face', None),
                                   draft_clip=args.draft_clip, face_preset=None, texture=None, paper_cover=False,
                                   leash_loop=getattr(args, 'leash_loop', False),
@@ -1075,6 +1083,7 @@ def parser():
             p.add_argument('--hat-prop', help='worn prop hat drawn on hat_follow in place of the model hat (e.g. aquatic_basin_hat)')
             p.add_argument('--hat-form', default='aquatic_marisa', help='hat_vessel.json scale form of --hat-prop')
             p.add_argument('--hull', help='seat the model on the captain seat of this hull_bounds form (e.g. aquatic_basin_hat_turned), own hat hidden')
+            p.add_argument('--hull-rock', action='store_true', help='rock the --hull and its rider as the game does for a rump dance aboard (aquatic_hull.json dance_rock_*)')
             p.add_argument('--before', help='before checkout path or Git ref, using the same camera and times')
             p.add_argument('--before-clip', help='clip id to play on --before when replacing a placeholder clip')
             p.add_argument('--before-face', help='face id to show on --before when replacing a placeholder face')
@@ -1164,6 +1173,11 @@ def parser():
     vd.add_argument('--hat-prop', help='worn prop hat drawn on hat_follow in place of the model hat (e.g. aquatic_basin_hat)')
     vd.add_argument('--hat-form', default='aquatic_marisa', help='hat_vessel.json scale form of --hat-prop')
     vd.add_argument('--hull', help='seat the model on the captain seat of this hull_bounds form (e.g. aquatic_basin_hat_turned), own hat hidden')
+    vd.add_argument('--hull-rock', action='store_true', help='rock the --hull and its rider as the game does for a rump dance aboard (aquatic_hull.json dance_rock_*)')
+    vd.add_argument('--partner', help='second model in the same frame (single clips only)')
+    vd.add_argument('--partner-offset', type=float, nargs=3, default=[20, 0, 0])
+    vd.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: the clip)')
+    vd.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
     vd.add_argument('--node', default='node')
     return ap
 

@@ -105,7 +105,8 @@ def lore_inputs(cfg, name):
     # their one-clip edits; neither is read by the compiler.
     metadata = ('clips', 'export_families', 'version', 'runtime_revision', 'revision', 'status', 'note')
     # A clip built on a toilet-contact pose (author.toilet_pose: the boat rump dance on boat_toilet) also depends on that clip's keys.
-    shared = {c['base_pose']: toilet_contact_clip(c['base_pose']) for c in dependencies.values() if 'base_pose' in c}
+    # (base_pose alone also names a lore pose in other clips; base_tick marks the toilet-contact one.)
+    shared = {c['base_pose']: toilet_contact_clip(c['base_pose']) for c in dependencies.values() if 'base_tick' in c}
     return [{k: v for k, v in cfg.items() if k not in metadata}, dependencies] + ([shared] if shared else [])
 
 

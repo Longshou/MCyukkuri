@@ -27,12 +27,15 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
 RECIPE = json.loads((HERE/'recipe.json').read_text(encoding='utf-8'))
+sys.path.insert(0, str(ROOT/'scripts')); import placement_fit
 
 
 def use(recipe):
     """Derive the module's sizes from a recipe (hat units)."""
-    global R, K, W, BRIM, OUT, IN, Z_AXIS, SEG, YB0, YB1, LIP, R0, WATER, DIP, HALF
+    global R, K, W, BRIM, OUT, IN, Z_AXIS, SEG, YB0, YB1, LIP, R0, WATER, DIP, HALF, DROP
     R = recipe; K = R['scale']; W = R['wall']; BRIM = R['brim']; OUT = R['outside']; IN = R['inside']
+    # Worn, the hat sits this far (hat units) below the frame it is modelled in: worn_fit of the land hat's placement-fit drop.
+    DROP = placement_fit.hat_drop('marisa')*R['worn_fit']
     Z_AXIS = R['anchor_worn'][2]; SEG = R['segments']; YB0, YB1 = BRIM['bottom'], BRIM['top']; LIP = YB1-YB0
     R0 = OUT['tiers'][0]['r']; WATER, DIP = R['set_down']['waterline'], R['set_down']['edge_dip']
     HALF = math.ceil(BRIM['radius']*K)+4.   # study grids reach past the brim (world units, whole numbers)
@@ -176,7 +179,9 @@ def worn_parts():
     tip, bow = tip_and_bow()
     rings = worn_rings()
     for q in rings: q['cz'] += Z_AXIS
-    return [('crown', normals(orient(loop_mesh(rings, False)))), ('tip', normals(tip)), ('bow', normals(bow))]
+    parts = [('crown', normals(orient(loop_mesh(rings, False)))), ('tip', normals(tip)), ('bow', normals(bow))]
+    for _, tris in parts: tris[:, :, 1] -= DROP  # seated on the head as deep as the land hat (recipe worn_fit); set down nothing moves
+    return parts
 
 
 def worn_mesh():

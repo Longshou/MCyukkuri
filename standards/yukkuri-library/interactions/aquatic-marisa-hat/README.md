@@ -32,6 +32,7 @@ MCY_LOCAL=<主检出>/.local python standards/yukkuri-library/interactions/aquat
 - 顶上直接用陆生帽自己的弯尖（`hat_tip_bend`、`hat_tip`、`hat_tip_end`），放在顶层台阶上的位置与陆生帽放在 `hat_taper_3` 上相同。
 - 底层台阶有白带，蝴蝶结是陆生帽的那只，移到白带正前方。
 - 帽檐是圆形，直径与陆生帽左右宽相同；外缘戴着时向下垂。
+- 戴多深：戴着的网格整体下移 `worn_fit` × 陆生帽的位置适配下移量（`presentation/placement-fit` 魔理沙「hat worn lower」1.5，`scripts/placement_fit.py hat_drop`）。`worn_fit` 1.0 与陆生帽按比例一样深，帽檐面正好落在游戏安置帽檐孩子的高度；0.74 时帽檐与陆生帽檐同高。放下的帽船、`geometry.json` 不随之变化；辫子抓帽点（`marisa-hat-vessel` 的水生 `grip_worn` 与 `worn_drop`）和脱戴帽片段（`lore/hat.py`）读同一下移量，改 `worn_fit` 后须重导帽子、帽托与动作。
 
 **放下（睡莲叶）**
 

@@ -41,7 +41,7 @@
 | 目标点轨迹（`braid_path`）／整辫拨水（`braid_stroke`） | 辫梢按时间走到给定点（船上姿态、托幼上头、持物、拍水 `kid_brim_splash` 可配非水上 `braid_drape`）；岸边与水上拨水（`bank_beckon`、`water_beckon`）走整辫 7 骨 FK 划水 `braid_stroke` | lore `aquatic_tools.py`，配方 `braid_path`／`braid_stroke` |
 | 手骨手势 | 仅限小幅根部姿态与情绪展示：落水冲击、喘息、情绪垂发、挥手 | lore `author.py` 的 `flourish_tracks`、`display`、`flourishes.braid_wave` |
 
-另有两类专用解算：取帽、戴帽、扶帽、水生护帽由 `lore/hat.py` 把辫子弯到帽檐握点；持棍划桨由 `paddle_shared`（`curl`、`aim`、`braid_raise`）铺辫。
+另有两类专用解算：取帽、戴帽、扶帽、水生护帽由 `lore/hat.py` 把辫子弯到帽檐握点（水生圆盆帽戴得比握点坐标系低 `worn_drop`：握点 `grip_worn` 已随之下移，放下位置与压帽以帽檐面实际所在的 `brim_seat` 为准，缩放仍绕 `anchor_worn`）；持棍划桨由 `paddle_shared`（`curl`、`aim`、`braid_raise`）铺辫。
 
 ### 跟随
 

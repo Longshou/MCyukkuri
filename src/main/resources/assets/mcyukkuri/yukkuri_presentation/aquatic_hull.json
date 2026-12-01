@@ -22,7 +22,7 @@
   "load_warning": 0.85,
   "load_sink": 0.04,
   "load_rock_degrees": 3.0,
-  "dance_rock_degrees": 1.5,
+  "dance_rock_degrees": 5.0,
   "dance_rock_from": 8,
   "dance_rock_period": 24,
   "dance_rock_cycles": 3

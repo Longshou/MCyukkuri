@@ -133,19 +133,32 @@ public final class HullAfloat implements PlacedHatBehavior {
     }
 
     private float uprightRoll(long now, double loadRatio) {
-        return HullPresentation.roll(now) + rocking(now) + HullPresentation.loadRock(now, loadRatio) + danceRock(now);
+        return HullPresentation.roll(now) + rocking(now) + HullPresentation.loadRock(now, loadRatio) + danceRock(now)[0];
     }
 
-    /** A rider shaking its rump aboard (BoatDance's clip, or a seated joy's dance) rocks the hull a little in step with it: only the drawn
-     *  roll, never a shake toward capsize (no shake count, no phase change), so no rider is thrown and the hull never goes over by it. */
-    private float danceRock(long now) {
+    private float uprightPitch(long now) { return HullPresentation.pitch(now) + danceRock(now)[1]; }
+
+    private static final float[] NO_ROCK = {0, 0};
+
+    /** A rider shaking its rump aboard (BoatDance's clip, or a seated joy's dance) rocks the hull in step with it, from side to side
+     *  of the dancer herself: {roll, pitch} of the rock about her own fore-aft axis in the hull's level frame (she may have turned in
+     *  the hollow; facing the bow it is all roll). Only the drawn tilt, never a shake toward capsize (no shake count, no phase
+     *  change), so no rider is thrown and the hull never goes over by it, whatever the angle. */
+    private float[] danceRock(long now) {
         for (var passenger : hat.getPassengers()) if (passenger instanceof YukkuriEntity y) {
             var current = y.motor().current();
+            float rock;
             if (current != null && Behaviors.BOAT_RUMP_DANCE.equals(current.pose().clip()))
-                return HullPresentation.danceRock(now - current.pose().startTick(), true);
-            if (y.reactionAction() == YukkuriAction.RUMP_DANCE) return HullPresentation.danceRock(now, false);
+                rock = HullPresentation.danceRock(now - current.pose().startTick(), true);
+            else if (y.reactionAction() == YukkuriAction.RUMP_DANCE) rock = HullPresentation.danceRock(now, false);
+            else continue;
+            // Her facing in the hull's level frame (the yaw part of HostFrame.toLocal; the bow is -Z).
+            var facing = Vec3.directionFromRotation(0, y.yBodyRot);
+            double yaw = Math.toRadians(180 - hat.getYRot());
+            double fx = facing.x * Math.cos(yaw) - facing.z * Math.sin(yaw), fz = facing.x * Math.sin(yaw) + facing.z * Math.cos(yaw);
+            return new float[]{(float) (-fz * rock), (float) (-fx * rock)};
         }
-        return 0;
+        return NO_ROCK;
     }
 
     /** How hard the hull still rocks from the player's shakes and hits: the same decay for both. */
@@ -181,7 +194,7 @@ public final class HullAfloat implements PlacedHatBehavior {
         long then = hat.level().getGameTime() + ticks;
         double load = hat.loadRatio();
         return frame(hat.level(), at, hat.hullScale(), hat.getYRot(), uprightRoll(then, load),
-                HullPresentation.pitch(then), HullPresentation.loadSink(load) * scale(hat), then);
+                uprightPitch(then), HullPresentation.loadSink(load) * scale(hat), then);
     }
 
     /** How deep (blocks) the water under the hull must be for it to float: shallower, its box rests on the floor. */
@@ -259,7 +272,7 @@ public final class HullAfloat implements PlacedHatBehavior {
             case FLIPPING -> HullPresentation.turn(flipFrom, 180, phaseTicks / HullPresentation.number("flip_ticks"));
             case INVERTED -> rightProgress >= 0 ? hat.roll() : invertedBase + rocking(now);
         };
-        float pitch = phase == Phase.INVERTED ? hat.pitch() : phase == Phase.UPRIGHT ? HullPresentation.pitch(now) : 0;
+        float pitch = phase == Phase.INVERTED ? hat.pitch() : phase == Phase.UPRIGHT ? uprightPitch(now) : 0;
         // Pressed against a block, the hull does not turn a rider into it.
         if (turnBy != 0 && turnTraps(roll, pitch, sink, now)) turnBy = 0;
         var frame = frame(hat.level(), hat.position(), hat.hullScale(), hat.getYRot() + turnBy, roll, pitch, sink, now);

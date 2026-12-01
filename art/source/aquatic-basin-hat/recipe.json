@@ -4,6 +4,8 @@
   "note": "The aquatic Marisa's hat: worn on the head, set down brim up as her boat (a lily pad on the water). Hat units are the land hat's model units; the game draws the hat at scale (hat_vessel.json scale.aquatic_marisa) in every form, so the set-down hat is the worn hat flipped at the same size (round, 1.0x; user 2026-11-01). Outside: round stepped tiers under the land hat's own bent tip. Set down: the base tier upright, the lower tiers pressed into a keel under the water, a dry basin inside, the brim lying on the water. Inside and outside are separate shapes: the cloth between them is as thick as the two leave.",
   "scale": 1.4,
   "anchor_worn": [0.0, 10.3774, 0.2307],
+  "worn_fit": 1.0,
+  "worn_fit_note": "how deep the hat is worn: the share of the land hat's placement-fit drop (presentation/placement-fit, marisa 'hat worn lower', 1.5 hat units) the worn mesh takes. 1.0: as deep as the land hat in proportion, and the brim top lies where the game seats children on a worn brim. 0.74: the brim at the land brim's height (more of the eyes show from above, brim children sink 0.5 model units). The braid's grip (marisa-hat-vessel) and the hat clips (lore hat.py) read the same drop",
   "segments": 24,
   "brim": {
     "radius": 10.13,

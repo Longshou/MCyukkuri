@@ -56,6 +56,7 @@ const actors=job.actors.map(a=>{
 const frames=job.times.map((t,frame)=>{
  const vertices=[],translucent=[];
  for(const a of actors){
+  const firstVertex=vertices.length,firstTranslucent=translucent.length;
   // Each actor stands beside its own copy of the walls: it turns by this frame's yaw and, with yield, gives way as in the game.
   if(a.pose&&job.wall)a.pose.wall={yaw:job.wall.yaws[frame],faces:job.wall.faces,yield:job.wall.yield};
   if(a.pose)a.pose.paperCover=a.paperSlots?(living[a.id]?.accessory_prefixes||[]):null;
@@ -132,6 +133,17 @@ const frames=job.times.map((t,frame)=>{
     v[3]=(slot.x+u*slot.size)/job.textureSize;
     v[4]=(slot.y+vv*slot.size)/job.textureSize;
     translucent.push(...v);
+   }
+  }
+  // The rump-dance rock of the hull (HullPresentation.danceRock, aquatic_hull.json): the hull and its rider roll together about the
+  // hull's bow-stern axis through the middle of the brim face, in step with the clip's own time.
+  if(a.pose&&a.hull&&a.hull.rock){
+   const r=a.hull.rock,ticks=t*20,on=ticks>=r.from&&ticks<=r.from+r.period*r.cycles;
+   const angle=on?r.degrees*Math.PI/180*Math.sin((ticks-r.from)*2*Math.PI/r.period):0,c=Math.cos(angle),s=Math.sin(angle);
+   const ox=a.offset[0]-a.hull.seat[0]*a.scale,oy=a.offset[1]-a.hull.seat[1]*a.scale;
+   for(const [list,first] of [[vertices,firstVertex],[translucent,firstTranslucent]])for(let k=first;k<list.length;k+=8){
+    const x=list[k]-ox,y=list[k+1]-oy,nx=list[k+5],ny=list[k+6];
+    list[k]=ox+x*c-y*s;list[k+1]=oy+x*s+y*c;list[k+5]=nx*c-ny*s;list[k+6]=nx*s+ny*c;
    }
   }
  }

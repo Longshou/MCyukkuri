@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import delivery as DL
 ROOT = HERE.parents[3]
+sys.path.insert(0, str(ROOT/'scripts')); import placement_fit
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
 MODEL = ASSETS/'yukkuri/marisa.json'
 BODY = ASSETS/'yukkuri_presentation/body_geometry.json'
@@ -370,6 +371,13 @@ def outputs():
             helper, mine = place(variant, kind, t, k, lambda role, yaw: origin, worn, anchor, model_root, bowed, length, half, land_from)
         for p in (helper, mine): p['near_brim'] = round(near(p['hat_in_mother']['yaw'], 1.), 4)
         placements[variant] = dict(scale=k, helper=helper, self=mine, mother_half=round(half, 4), exit_front=round(exit_front, 4))
+        if variant == 'aquatic':
+            # Her basin hat is worn lower than this frame (aquatic-marisa-hat recipe worn_fit of the land hat's placement-fit drop):
+            # the brim point the braid takes lies lower by the same drop; where the hat is set down does not change.
+            share = json.loads((HERE.parent/'aquatic-marisa-hat/recipe.json').read_text(encoding='utf-8'))['worn_fit']
+            drop = round(placement_fit.hat_drop('marisa')*share, 4)
+            for p in (helper, mine): p['grip_worn'][1] = round(p['grip_worn'][1]-drop, 4)
+            placements[variant]['worn_drop'] = drop
     metrics = {
         'note': __doc__.splitlines()[0], 'source_model': MODEL.relative_to(ROOT).as_posix(), 'source_model_sha256': sha(MODEL.read_bytes()),
         'prop': 'marisa_hat_turned', 'scale': R['hat_scale'], 'anchor_worn': rnd(anchor),

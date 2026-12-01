@@ -1,12 +1,12 @@
 {
   "note": "Runtime outputs of build.py",
   "recipe_sha256": "c013e64c4353f90f6a9cbb9231155aff10429df027292d754b06d72c73cb45ea",
-  "build_sha256": "56613888049b58fb0e49661a87575e0d01c2383d1bccf31a02ea3c63ef77f30a",
+  "build_sha256": "3a213f1195aaeebfe1db4ac0065706d2bffef91a1ed57dc833407f8de40056b8",
   "growth_sha256": "53bfb67e7f53bccbe9ee418d508ba39da030a3bc7f7c24dd34a47c3cce7d50da",
   "outputs": {
     "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_turned.json": "83145279a480a7986e9f45d417fc00ea33b8dbae7aa7814e08fdf5484e3d8918",
-    "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "20da623a18ca2f2ddae4803067781c96c4c8bf2fd7090d65e22b47e6fa86dbaf",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "37709d9af1ff33f19915c6ebf0b7f07cfd9946523ca5c1710433d57d14666ba3",
+    "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "59fcf0aafb804714a8e88dd7050718c2e31b63cffee21b2d0c7165cae7db9bde",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "9339aad9af5dc2b081f726b284546338a67204e0299f8dfe1984871cac0d571f",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/subspecies-index.json": "ff9c80a527071b9f5e7d57ca1629d4948e5b0e6ef63384947dc23648d0f4101b"
   }
 }

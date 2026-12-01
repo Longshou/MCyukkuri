@@ -121,14 +121,22 @@ class Rig:
         return world(self.parent)
 
 
+def brim_seat(metrics, variant):
+    """The middle of the worn hat's brim face as the game draws it, in rest coordinates: the anchor, or below it by the scaled
+    worn_drop for a hat whose mesh is worn lower than this frame (the aquatic basin hat; marisa-hat-vessel placements). The
+    hat still scales about the anchor; the set-down pose and the crown squash go by this point."""
+    place = metrics['placements'][variant]
+    return np.array(metrics['anchor_worn'])-np.array([0, place['scale']*place.get('worn_drop', 0.), 0])
+
+
 def target_pose(metrics, variant, role):
     """Where the game sets the hat down (hat_vessel.json placements), in the catcher's model space.
 
-    Returns the rigid transform that turns the unscaled worn hat over and puts its anchor (the brim's
-    seat on the head) where the set-down hat's brim lies, the crown squash that presses it down as
+    Returns the rigid transform that turns the unscaled worn hat over and puts its brim seat (brim_seat)
+    where the set-down hat's brim lies, the crown squash that presses it down as
     the game draws it, the hat scale, the brim point the braid takes on the head, and the brim point it holds."""
     place = metrics['placements'][variant]; k = place['scale']; p = place[role]
-    anchor = np.array(metrics['anchor_worn'])
+    anchor = brim_seat(metrics, variant)
     Mv = np.array([[0, 0, -1], [0, -1, 0], [-1, 0, 0]], float)  # worn -> vessel (build.worn_to_vessel)
     Ry = rot_y(math.radians(-p['yaw']))  # hat frame -> catcher frame
     # afloat the brim is a freeboard over the water line; on land the pressed crown stands the brim at the nest height
@@ -227,7 +235,7 @@ def compile_hat(model, cfg, root, ground, height, name, c):
     metrics = json.loads(METRICS.read_text(encoding='utf-8'))
     rig = Rig(model, root); spec = c['hat']; variant, role = spec['variant'], spec['role']
     end, sigma, k, grip_worn, rim = target_pose(metrics, variant, role)
-    anchor = np.array(metrics['anchor_worn'])
+    anchor = np.array(metrics['anchor_worn']); seat = brim_seat(metrics, variant)
     grip_local = anchor+k*(grip_worn-anchor)  # on the (scaled) hat, in rest coordinates
     pv_hat, pv_braid = rig.pivot(rig.hat), rig.pivot(rig.braid)
     v0 = rig.pivot(rig.tips[0])-pv_braid
@@ -264,7 +272,7 @@ def compile_hat(model, cfg, root, ground, height, name, c):
         return m, 1+(sigma-1)*q  # pressed down, the soft crown gives
 
     def braid_target(t, G, sq):
-        on_hat = (squashed(G, anchor, sq)@np.r_[grip_local, 1])[:3]
+        on_hat = (squashed(G, seat, sq)@np.r_[grip_local, 1])[:3]
         if t < P['settle'][0]: return on_hat, smooth(t/P['reach'][1])
         q = smooth((t-P['settle'][0])/(P['settle'][1]-P['settle'][0]))
         target = on_hat+(rim-on_hat)*q  # from the brim it carried by to the rim it holds
@@ -279,7 +287,7 @@ def compile_hat(model, cfg, root, ground, height, name, c):
         pos = [0., ground(s, r), 0.]
         parent = rig.chain((pos, r, s)); inv = np.linalg.inv(parent)
         G, sq = hat_world(t, parent)
-        Gs = squashed(G, anchor, sq)
+        Gs = squashed(G, seat, sq)
         hp, hr, hs = bone_track(inv, Gs, pv_hat, sq)
         target, w = braid_target(t, G, sq)
         Ra, sy = chain_to(inv, target, rig)
@@ -304,7 +312,7 @@ def compile_hold(model, cfg, root, ground, height, c):
     """The helper holds the set-down hat's brim with the braid and cheers with each contraction."""
     metrics = json.loads(METRICS.read_text(encoding='utf-8'))
     rig = Rig(model, root); spec = c['hat']; end, sigma, k, _, rim = target_pose(metrics, spec['variant'], 'helper')
-    anchor = np.array(metrics['anchor_worn'])
+    anchor = brim_seat(metrics, spec['variant'])
     pv_hat, pv_braid = rig.pivot(rig.hat), rig.pivot(rig.braid); v0 = rig.pivot(rig.tips[0])-pv_braid
     d = c['duration']; n = math.ceil(d/cfg['sample_seconds']); samples = [d*i/n for i in range(n+1)]
     keys = Keys(); worst = dict(stretch=[9, 0], clear=9., mother=9.); Gs = squashed(end, anchor, sigma)
