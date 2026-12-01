@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT/'scripts'))
 from pose_client import compose as core_compose
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
 BRAID = ASSETS/'yukkuri_presentation/braid_rescue.json'
+WORN_HAT = ASSETS/'yukkuri_props/aquatic_basin_hat.json'  # the hat an aquatic Marisa is drawn wearing
 BOUNDS = json.loads((ASSETS/'yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json').read_text(encoding='utf-8'))
 RECIPE = json.loads((Path(__file__).resolve().parent/'recipe.json').read_text(encoding='utf-8'))
 SHARED, BOAT_BRAID = RECIPE['paddle_shared'], RECIPE['boat_braid']
@@ -787,12 +788,17 @@ def _slerp_matrix(A, B, s):
     return np.array([[1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)], [2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w)], [2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y)]])
 
 
-def _crossings(a, b, T):
-    """How many triangles T (n, 3, 3) the segment a-b passes through (Moller-Trumbore)."""
+def _crossing_points(a, b, T):
+    """Where the segment a-b passes through the triangles T (n, 3, 3), one point per triangle crossed (Moller-Trumbore)."""
     d = b-a; e1 = T[:, 1]-T[:, 0]; e2 = T[:, 2]-T[:, 0]; p = np.cross(d, e2); det = (e1*p).sum(1)
     ok = np.abs(det) > 1e-9; inv = np.where(ok, 1/np.where(ok, det, 1), 0); s = a-T[:, 0]
     u = (s*p).sum(1)*inv; q = np.cross(s, e1); v = (q*d).sum(1)*inv; w = (q*e2).sum(1)*inv
-    return int((ok & (u >= 0) & (v >= 0) & (u+v <= 1) & (w >= 0) & (w <= 1)).sum())
+    return a+np.outer(w[ok & (u >= 0) & (v >= 0) & (u+v <= 1) & (w >= 0) & (w <= 1)], d)
+
+
+def _crossings(a, b, T):
+    """How many triangles T (n, 3, 3) the segment a-b passes through."""
+    return len(_crossing_points(a, b, T))
 
 
 def stow_gate(model, action, tracks, prop, holds, c):
@@ -800,8 +806,10 @@ def stow_gate(model, action, tracks, prop, holds, c):
     or crosses in front of her face. The game is replayed per tick for each hold the stick may come from (`holds`: name ->
     exported hold clip; ashore braid_item_hold, aboard boat_paddle at 0): her braid blends from that hold's braid over
     [0, braid_busy] and back over [braid_free, end], the stick's key from the hold's key the same share (position and the
-    shorter arc), the aquatic hat bone scales about the worn anchor (hat_vessel.json) and rides the tuft end between the
-    grip and release markers (ParentCarryPresentation, BraidPose.holdHat). Prints the counts and the stick's lowest point."""
+    shorter arc), the aquatic hat bone scales about the worn anchor (hat_vessel.json), carries the basin hat prop she is drawn wearing instead of the model's own hat, and rides the tuft end between the
+    grip and release markers (ParentCarryPresentation, BraidPose.holdHat). A crossing of the hat within the tuft's own length of
+    the tuft end is the grip itself (the tuft hooks the brim and holds the stick in the same hair) and does not count.
+    Prints the counts and the stick's lowest point."""
     names = {b['name']: i for i, b in enumerate(model['bones'])}; bones = model['bones']
     tip, hat, braid, root = names['hand_right_tip'], names['hat_follow'], names['hand_right'], names['root']
     vessel = json.loads((ASSETS/'yukkuri_presentation/hat_vessel.json').read_text(encoding='utf-8'))
@@ -810,10 +818,13 @@ def stow_gate(model, action, tracks, prop, holds, c):
     V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; Wt = np.array(model['weights'])
     tufts = [i for p in model['parts'] if p['name'].startswith('braid_lock_tuft') for i in range(p['start'], p['start']+p['count'])]
     tuft_end = V[tufts][np.argmax(((V[tufts]-np.array(bones[braid]['pivot']))**2).sum(1))]
+    tuft_reach = float(np.linalg.norm(tuft_end-np.array(bones[tip]['pivot'], float)))  # the tuft's own length
     hats = tuple(json.loads((ASSETS/'yukkuri_presentation/living.json').read_text(encoding='utf-8'))['variants'][model['id']]['accessory_prefixes'])
     overlay = ('face_brow', 'face_blush', 'face_tear', 'face_effect')
     pick = lambda f: sorted(i for p in model['parts'] if not p.get('anatomy') and f(p['name']) for i in range(p['start'], p['start']+p['count']))
     body_v, hat_v = pick(lambda n: not n.startswith(('braid_lock_', 'puff_')+hats+overlay)), pick(lambda n: n.startswith(hats))
+    # The aquatic body's own hat is hidden and the basin hat prop is drawn on the hat bone in its place (YukkuriModel.renderReplacementHat).
+    worn = np.array(json.loads(WORN_HAT.read_text(encoding='utf-8'))['vertices']).reshape(-1, 8)[:, :3] if spec['variant'] == 'aquatic' else None
     face = V[pick(lambda n: n.startswith('face_'))]; face = (np.abs(face[:, 0]).max(), face[:, 1].max(), face[:, 2].min())  # no stick before it
     under_hat = [i for i in range(len(bones)) if any(j == hat for j in _ancestry(bones, i))]
     m = c['markers']; d = c['duration']; busy, free = m.get('braid_busy'), m.get('braid_free')
@@ -823,7 +834,7 @@ def stow_gate(model, action, tracks, prop, holds, c):
     for hold_name, held in holds.items():
         braid_keys = [tr for tr in held['tracks'] if bones[tr['bone']]['name'].startswith('hand_right')]
         hk = sample(held['props']['item']['keys'], 0.)
-        through_body = through_hat = before_face = 0; lowest = math.inf
+        through_body = through_hat = before_face = 0; lowest = math.inf; hat_ticks = []
         for tick in range(round(d*20)+1):
             t = tick/20; share = 1-smooth(t/busy) if busy is not None and t < busy else smooth((t-free)/max(1e-3, d-free)) if free is not None and t > free else 0.
             pose = {}
@@ -848,12 +859,16 @@ def stow_gate(model, action, tracks, prop, holds, c):
             P = posed(M, skinned_all(V, Wt))
             ends = [(G+u*along[0]+o, G+u*along[1]+o) for o in (np.zeros(3), side*r, -side*r, up*r, -up*r)]
             through_body += any(_crossings(a, b, tri(P, body_v)) for a, b in ends)
-            through_hat += any(_crossings(a, b, tri(P, hat_v)) for a, b in ends)
+            hat_tri = tri(P, hat_v) if worn is None else (worn@M[hat][:3, :3].T+M[hat][:3, 3]).reshape(-1, 3, 3)
+            held = (M[tip]@np.r_[tuft_end, 1])[:3]  # inside the tuft the brim it hooks and the stick it holds are one grip, hidden by its hair
+            hit = any((np.linalg.norm(_crossing_points(a, b, hat_tri)-held, axis=1) > tuft_reach).any() for a, b in ends); through_hat += hit
+            if hit: hat_ticks.append(tick)
             pts = G+np.outer(np.linspace(along[0], along[1], 25), u); lowest = min(lowest, float(pts[:, 1].min()))
             own = (np.linalg.inv(M[root])@np.c_[pts, np.ones(len(pts))].T).T[:, :3]  # in her body's frame, as she bows
             before_face += bool(((np.abs(own[:, 0]) < face[0]) & (own[:, 1] > 0) & (own[:, 1] < face[1]) & (own[:, 2] < face[2])).any())
         print(f'  {action} from the {hold_name} hold: the stick passes through her body in {through_body}, the hat in {through_hat}'
-              f' and crosses before her face in {before_face} of {round(d*20)+1} ticks; lowest point {lowest:.2f}', flush=True)
+              f' and crosses before her face in {before_face} of {round(d*20)+1} ticks; lowest point {lowest:.2f}'
+              +(f'; hat ticks {hat_ticks[0]}-{hat_ticks[-1]}' if hat_ticks else ''), flush=True)
         if through_body or through_hat or before_face:
             raise ValueError(f'{model["id"]} {action}: the held stick goes through her body or hat, or across her face, from the {hold_name} hold')
 
