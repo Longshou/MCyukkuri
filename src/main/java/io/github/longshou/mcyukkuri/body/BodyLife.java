@@ -456,8 +456,10 @@ public final class BodyLife {
         if(!entity.profile().houseBody())BodyEffects.emit(entity,reason,loss/Math.max(1,entity.getMaxHealth()),
                 WoundPlacement.outlet(entity,outlet),WoundPlacement.outward(entity,outlet));
     }
-    /** Every awake yukkuri in sight but the victim and the one who inflicted it reacts (an attacker does not witness its own blow). */
-    /** {@code byHuman}: a person's blow, which lifts each onlooker's unease only up to its own Naming#ceiling. */
+    /**
+     * Every awake yukkuri in sight but the victim and the one who inflicted it reacts (an attacker does not witness its own blow).
+     * {@code byHuman}: a person's blow, which lifts each onlooker's unease only up to its own Naming#ceiling.
+     */
     private void witnessInjury(boolean byHuman,net.minecraft.world.entity.Entity attacker){
         if(!(entity.level() instanceof ServerLevel level))return;
         long now=level.getGameTime();
