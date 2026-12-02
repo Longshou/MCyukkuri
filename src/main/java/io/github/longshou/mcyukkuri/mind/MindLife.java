@@ -169,17 +169,17 @@ public final class MindLife {
     }
 
     /** A gameplay cause; dialogue playback never supplies or decodes this input. */
-    public void felt(EmotionEvent event) {
-        ExcitedLeak.Stimulus spike = switch (event) {
-            case FRIGHTENED -> ExcitedLeak.Stimulus.SCARE;
+    public void felt(EmotionEvent event) { felt(event, false, spike(event), 100); }
+    private static ExcitedLeak.Stimulus spike(EmotionEvent event) {
+        return switch (event) {
+            case FRIGHTENED, INSULTED -> ExcitedLeak.Stimulus.SCARE;
             case PRAISED -> ExcitedLeak.Stimulus.JOY;
             default -> null;
         };
-        felt(event, false, spike, 100);
     }
     public void felt(EmotionEvent event, ExcitedLeak.Stimulus spike) { felt(event, false, spike, 100); }
     /** A cause with a known actor: a reliever's comfort raises its hope, and a blow or word from the last reliever is felt up to double. */
-    public void feltBy(EmotionEvent event, UUID actor) { felt(event, false, null, 100, false, actor); }
+    public void feltBy(EmotionEvent event, UUID actor) { felt(event, false, spike(event), 100, false, actor); }
     public void feltBelow(EmotionEvent event, float ceiling) { felt(event, false, null, ceiling); }
     /** The same real event and cooldown, but as pressure intrinsic to the slave's pit conditions. */
     public void feltSlavePressure(EmotionEvent event) { felt(event, true, null, 100); }

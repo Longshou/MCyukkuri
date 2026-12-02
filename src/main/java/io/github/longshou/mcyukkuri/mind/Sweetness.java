@@ -22,10 +22,10 @@ public final class Sweetness {
         public boolean needsAwake() { return this == HUMILIATION || this == WITNESS || this == DREAD; }
     }
 
-    /** Deposit per felt unease at full ramp (design 0.6; raised with the fatigue so the alternating operator of SW-01 still reaches 甜化 in 3 minutes, SweetnessTest). */
+    /** Deposit per felt unease at full ramp (design 0.6; at 0.6 the alternating operator of SW-01 gains about a fifth of 甜化 in 3 minutes, because the ramp only opens above unease 35; SweetnessTest). */
     public static final float K = 3f;
-    /** How far fatigue can mute one repeated act: its felt strength falls to {@code 1 − FATIGUE} (design 0.8; raised so a spam of one act stays well under today's one magnitude per 30 s). */
-    public static final float FATIGUE = .98f;
+    /** How far fatigue can mute one repeated act: its felt strength falls to {@code 1 − FATIGUE} (design 0.8). */
+    public static final float FATIGUE = .8f;
     public static final float FATIGUE_STEP = .15f, FATIGUE_TAU = 2000, HOPE_TAU = 1200;
     /** Unease below which a body gains nothing, and at which the deposit is complete. */
     public static final float CALM = 35, RAW = 85;
@@ -39,7 +39,7 @@ public final class Sweetness {
     public static final float ADULT_CAPACITY = 6;
     private static final int SAMPLE = 100;
 
-    /** One shock as felt: the unease it carries, the bucket's state after it, and the hope it used up. */
+    /** One shock as felt: the unease it carries, the habituation and fatigue of its bucket it met, and the hope it used up. */
     public record Felt(float felt, float h, float f, float hope) {}
 
     private static final class Bucket {
@@ -83,11 +83,12 @@ public final class Sweetness {
         b.tau = tau;
         float hopeNow = hope(now), contrast = 1;
         if (actor != null && actor.equals(reliever) && hopeNow > 0) { contrast = 1 + hopeNow; hope = 0; }
-        float felt = magnitude * contrast * (1 - b.h) * (1 - FATIGUE * b.f) * (1 - .6f * numbness);
-        b.h = Math.min(1, b.h + felt / magnitude);
+        float felt = magnitude * contrast * (1 - b.h) * (1 - FATIGUE * b.f) * (1 - .6f * numbness), h = b.h, f = b.f;
+        // The act just happened: fast habituation is full again whatever was felt (fatigue, numbness or contrast do not change how recent it is).
+        b.h = 1;
         b.f = Math.min(1, b.f + FATIGUE_STEP);
         feltWindow.add(new Entry(now, felt));
-        return new Felt(felt, b.h, b.f, contrast > 1 ? hopeNow : 0);
+        return new Felt(felt, h, f, contrast > 1 ? hopeNow : 0);
     }
 
     /** The sweetness one shock deposits (and counts into the minute's income). {@code felt}: what was really added to unease. */
