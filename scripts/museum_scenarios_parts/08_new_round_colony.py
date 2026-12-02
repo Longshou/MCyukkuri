@@ -302,8 +302,11 @@ add('remains_rot', 'body', '遗体腐败发臭，旁人走开', '遗体腐败发
     '三具灵梦遗体：新鲜／陈旧（偏平、霉斑）／腐坏（塌陷、冒烟），臭味半径 5／9／14 格；旁边吃饱的油闻到会说“臭”并走开、不安上涨。放着不管约 20 分钟变陈、60 分钟腐坏',
     '2–5 秒后走开', [
         remains(-16, 0, 'fresh', ident=_rot[0]), remains(0, 0, 'stale', ident=_rot[1], rot=24000), remains(16, 0, 'rotten', ident=_rot[2], rot=72000),
-        yk('reimu', -14, 0, 'o1', lead=True, **pair_ready()), yk('marisa', 2, 0, 'o2', **pair_ready()), yk('chen', 18, 0, 'o3', **pair_ready())],
-    note=NEW, vantage=(0, 14), reads=[('读闻臭者', f'yukkuri status {sel("o2")}')])
+        yk('reimu', -14, 0, 'o1', lead=True, uuid=uid('remains_rot', 'o1'), **pair_ready()),
+        yk('marisa', 2, 0, 'o2', uuid=uid('remains_rot', 'o2'), **pair_ready()), yk('chen', 18, 0, 'o3', uuid=uid('remains_rot', 'o3'), **pair_ready())],
+    note=NEW, vantage=(0, 14), reads=[('读闻臭者', f'yukkuri status {sel("o2")}')],
+    smoke=dict(ticks=700, expect=[rf'\[cannibal\][^\n]*uuid={_uuid_text("remains_rot", who)} [^\n]* started mode=AVOID\b' for who in ('o1', 'o2', 'o3')],
+               forbid=[r'\[body\][^\n]* invariant\b']))
 
 # Each victim dies of one real cause: a vanilla damage type through the ordinary hurt path, or the body's own internal cause
 # (terminal mould, the end of its lifespan). The pool holds a drowning and two remains with a water clock already running; the dry
@@ -352,16 +355,22 @@ for _label, _x, _z, _friend, _control, _bold in (
     _dead = uid('carrion', _label)
     _carrion_lines += [
         remains(_x, _z, 'body_' + _label, ident=_dead, food=6),
-        yk('reimu', _x + 5, _z, 'starving_' + _label, label='饿油', nutrition=2, energy=95,
+        yk('reimu', _x + 5, _z, 'starving_' + _label, label='饿油', uuid=uid('carrion', 'starving_' + _label), nutrition=2, energy=95,
            friendliness=10, self_control=10, boldness=50, lead=_label == 'guard'),
-        yk('chen', _x + 1, _z - 2, 'mate_' + _label, label={'guard':'大胆护尸','eat':'食尸倾向','refuse':'胆小噗咕护尸'}[_label],
+        yk('chen', _x + 1, _z - 2, 'mate_' + _label, uuid=uid('carrion', 'mate_' + _label),
+           label={'guard':'大胆护尸','eat':'低友善伴侣','refuse':'胆小噗咕护尸'}[_label],
            nutrition=2, energy=95, friendliness=_friend, self_control=_control, boldness=_bold,
            kin=f'Partner:{uuid_nbt(_dead)}')]
 add('carrion', 'body', '饿极：护尸、食尸或拒食', '饿极：护尸、食尸或拒食',
     '三组同样饥饿（营养 2），各有有限遗体和食尸者。饿油友善与自制都只有 10，是少数肯吃陌生新鲜遗体的个体；伴侣是亲属，意愿再减 20，就连低友善的伴侣也不吃自己伴侣的遗体。伴侣只改友善、自制、胆量：左大胆护尸走近攻击，右低友善不护也不吃，北边胆小拒食但在尸边噗咕。读decision、score、last和实际Goal；攻击须真实接触，目标停止食尸后短暂观察再结束，吃空留壳、搬运不补资源',
     '约5–20秒，长期饥饿和伤势可能改变选择', _carrion_lines, note=NEW, vantage=(0, 14),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
-           for label in ('guard','eat','refuse') for role in ('mate','starving')])
+           for label in ('guard','eat','refuse') for role in ('mate','starving')],
+    smoke=dict(ticks=900, expect=[
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "starving_eat")} [^\n]* decision=carrion_accepted\b',
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "starving_eat")} [^\n]* body meal handed off '],
+        forbid=[r'\[body\][^\n]* invariant\b',
+                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_eat")} [^\n]* started mode=CARRION\b']))
 
 # ---- same-niche stench (RemainsRot.reeks): ordinary kinds smell every body, a predator only a predator's; starving carrion is rare
 # Each Reimu sits in its own roofed stone hut so no hungry predator can see (and hunt) it; a divider hides a fed Flandre from the Reimu
@@ -532,7 +541,9 @@ add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩
     give=['minecraft:apple 4'], note=NEW, vantage=(0, 12),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
            for label in ('desperate','reluctant','ordinary') for role in ('parent','child')]
-          + [('读同亲子油',f'yukkuri status {sel("other_child")} raw')])
+          + [('读同亲子油',f'yukkuri status {sel("other_child")} raw')],
+    # A fresh offered body is no stench and no sight-corpse: nobody in the scene walks out of its smell.
+    smoke=dict(ticks=1500, expect=[], forbid=[r'\[body\][^\n]* invariant\b', r'\[cannibal\][^\n]* started mode=AVOID\b']))
 
 # ---- predators: a parent drawing the chase, Youmu standing her ground
 _guard_parent, _guard_child = uid('sacrifice', 'parent'), uid('sacrifice', 'child')
