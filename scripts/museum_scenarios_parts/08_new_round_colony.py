@@ -543,7 +543,8 @@ add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩
            for label in ('desperate','reluctant','ordinary') for role in ('parent','child')]
           + [('读同亲子油',f'yukkuri status {sel("other_child")} raw')],
     # A fresh offered body is no stench and no sight-corpse: nobody in the scene walks out of its smell.
-    smoke=dict(ticks=1500, expect=[], forbid=[r'\[body\][^\n]* invariant\b', r'\[cannibal\][^\n]* started mode=AVOID\b']))
+    # The window ends before the children's real starvation (first damage ~1280 ticks in), after the first draw (30-35 s).
+    smoke=dict(ticks=900, expect=[], forbid=[r'\[body\][^\n]* invariant\b', r'\[cannibal\][^\n]* started mode=AVOID\b']))
 
 # ---- predators: a parent drawing the chase, Youmu standing her ground
 _guard_parent, _guard_child = uid('sacrifice', 'parent'), uid('sacrifice', 'child')
