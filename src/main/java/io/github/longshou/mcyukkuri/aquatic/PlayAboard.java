@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.perception.Senses;
 
 /**
  * A young plays where a player can see it: from the hollow it hops out onto the nearest brim place its own hop reaches and plays
@@ -257,7 +258,7 @@ final class PlayAboard implements Intent {
         if (body.status().reactions().weather().thunderFrightened(body.level().getGameTime())) return "thunder";
         double range = number("play_fear_range");
         if (!body.level().getEntitiesOfClass(YukkuriEntity.class, hat.getBoundingBox().inflate(range),
-                y -> y.isAlive() && y.getVariant().isPredator() && io.github.longshou.mcyukkuri.perception.Senses.sees(body, y)).isEmpty()) return "predator";
+                y -> y.isAlive() && y.getVariant().isPredator() && Senses.sees(body, y)).isEmpty()) return "predator";
         for (var player : body.level().players()) {
             if (player.isSpectator() || !player.isSprinting() || player.distanceToSqr(hat) > range * range) continue;
             if (player.getLookAngle().dot(hat.position().subtract(player.position())) > 0) return "rushing_player";

@@ -19,6 +19,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import io.github.longshou.mcyukkuri.perception.Senses;
 
 /**
  * Real immersion, its phases and calls for help, and the breath after reaching safety; never damage immunity (YukkuriLife
@@ -235,7 +236,7 @@ public final class WaterDistress {
         threatLevel=current;threatTick=now;
         return cachedThreat=!current.getEntitiesOfClass(LivingEntity.class,entity.getBoundingBox().inflate(6,3,6),
                 other->other!=entity&&other.isAlive()&&(other instanceof Enemy
-                        ||other instanceof YukkuriEntity y&&y.profile().dangerToYukkuri())&&io.github.longshou.mcyukkuri.perception.Senses.sees(entity,other)).isEmpty();
+                        ||other instanceof YukkuriEntity y&&y.profile().dangerToYukkuri())&&Senses.sees(entity,other)).isEmpty();
     }
     public CompoundTag save(){
         var tag=new CompoundTag();tag.putString("Phase",phase.name());tag.putInt("PhaseTicks",phaseTicks);
