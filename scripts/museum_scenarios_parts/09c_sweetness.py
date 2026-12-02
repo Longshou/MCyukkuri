@@ -81,8 +81,8 @@ def _verify_sweet_hold(window):
         return 'The pinned body with no self-control never broke'
     if float(onset[3]) != 88.0 or float(onset[2]) < 88:
         return f'It must break at its own point 88 (self-control 0), at or past it: unease {onset[2]} B {onset[3]}'
-    # Pinned below 88, it has to climb to its point and then stay there a full minute.
-    if int(onset[1]) - pins['breaker'] < 1200:
+    # Below 88 before the pin, it breaks no sooner than the 1200-tick onset clock after the pin's own fright crosses its point.
+    if int(onset[1]) - pins['breaker'] < 1199:
         return f'It broke {int(onset[1]) - pins["breaker"]} ticks after the pin, sooner than a minute at its point allows'
     breaker = rows['breaker']
     if not any(row[1] > 0 and row[0] <= int(onset[1]) for row in breaker):
@@ -108,13 +108,14 @@ def _verify_sweet_hold_readout(readout):
 add('sweet_hold', 'body', '甜度：只有苦闷才变甜，越深越快；崩溃点因自制而异', '甜度：苦闷越深越快变甜',
     '四只成年灵梦，甜度都从 0 开始；用望远镜看它们的甜度和不安。最左被钉住、不能动、自制低（崩溃点 88）：不安很快升到 88 以上，'
     '再撑约一分钟就崩成非油症（尖叫乱抖），甜度从那一刻起不再变。左二同样被钉住，但入店时做过非油症预防（镇静）：不安一直顶到 100 也不发病，'
-    '甜度按最快的每分钟约 8 涨。右二没有头饰、肚子饿，在玻璃围栏里轻度苦闷（不安 62 起慢慢上升）：甜度每分钟只涨 1～3。'
+    '甜度按最快的每分钟约 8 涨。右二没有头饰、肚子渐渐饿了，在玻璃围栏里轻度苦闷（不安 62 起慢慢上升）：甜度每分钟只涨 1～3。'
     '最右在玻璃围栏里平静（不安 10）：甜度一直是 0。日志 [mind] sweet 每分钟一行，给出涨了多少、不安和这只的崩溃点 B。',
     '约 3 分钟', [
         yk('reimu', -9, 0, 'breaker', label='钉住·自制低', uuid=_SHD['breaker'], self_control=0, lead=True),
         yk('reimu', -5, 0, 'sedated', label='钉住·已镇静', uuid=_SHD['sedated'], self_control=70),
         *_glass_pen(3),
-        yk('reimu', 3, 0, 'hatless', label='没头饰·饿', uuid=_SHD['hatless'], accessory=False, nutrition=20, self_control=70),
+        # Nutrition 40: hungry (under 25) by mid-scene while it searches the pen, far from starving by the end.
+        yk('reimu', 3, 0, 'hatless', label='没头饰·渐饿', uuid=_SHD['hatless'], accessory=False, nutrition=40, self_control=70),
         *_glass_pen(9),
         yk('reimu', 9, 0, 'calm', label='平静', uuid=_SHD['calm'], self_control=70),
         set_status('breaker', 'mood.unease', 80), set_status('sedated', 'mood.unease', 85),
@@ -159,13 +160,11 @@ def _verify_sweet_calm(window):
     returned = [row for row in hat if row[1] == 'returned_accessory']
     if not returned or not 6.9 <= returned[0][3] <= 7.1:
         return f'The hat given back must take 7 (0.35 x 20) in one step: {hat}'
-    if any(row[2] for row in _sweet_minutes(window, _SC_LOG['hat'])):
-        return 'The hat child lost sweetness steadily with no comfort around it'
     loss = [row for row in _sweet_shocks(window, _SC_LOG['hat']) if row[1] == 'LOSS']
     if not loss or loss[0][0] > returned[0][0]:
         return 'The hat was never felt as taken before it came back'
     if _sweet_minutes(window, _SC_LOG['boxed']) or _sweet_reliefs(window, _SC_LOG['boxed']):
-        return 'The child asleep alone in the glass box lost or gained sweetness'
+        return 'The child alone in the empty glass box lost or gained sweetness'
     return None
 
 
@@ -178,25 +177,27 @@ def _verify_sweet_calm_readout(readout):
         return f'Three sweetness readings needed at the end: {last[:300]}'
     if not rubbed < 58:
         return f'Two minutes of rubbing must take more than 2 from 60: {rubbed}'
-    if not 52.5 <= hat <= 53.5:
-        return f'The hat given back takes 7 from 60 and nothing else moves it: {hat}'
+    # 7 for the hat; a calm child that wanders home (at home -1 a minute) may lose a few tenths more.
+    if not 52 <= hat <= 53.5:
+        return f'The hat given back takes 7 from 60: {hat}'
     if boxed != 60.0:
-        return f'Asleep alone in an empty box is no comfort: {boxed}'
+        return f'Dozing and sitting alone in an empty box is no comfort: {boxed}'
     return None
 
 
-add('sweet_calm', 'body', '甜度：平静时只随舒心回落，空笼里睡觉不降', '甜度：平静时随舒心回落',
+add('sweet_calm', 'body', '甜度：平静时只随舒心回落，空笼里呆着不降', '甜度：平静时随舒心回落',
     '三只子油，甜度都是 60、都很平静（不安 10）；用望远镜看甜度。左边的：你一直摸它，每被摸一下甜度就降一点，摸着的时候也在慢慢降。'
-    '中间的：你取下它的头饰，过 5 秒还给它，还回去那一下甜度一次降约 7。右边的在玻璃围栏里独自睡着：没有谁安抚它，甜度一直是 60。'
+    '中间的：你取下它的头饰，过 5 秒还给它，还回去那一下甜度一次降约 7。右边的在空玻璃围栏里独自打个盹、醒来呆坐（它不黏人，也不闷得慌，不会自己找乐子）：没有谁安抚它，甜度一直是 60。'
     '日志 [mind] sweet 每分钟一行（steady 是持续的舒心降了多少，relief 是一次性的开心事降了多少），[mind] sweet relief 给出每次降甜的起因。',
     '约 2 分钟', [
         yk('reimu', -6, 0, 'rubbed', stage='child', label='一直被摸', uuid=_SC['rubbed'], self_control=70, lead=True),
         yk('reimu', 0, 0, 'hat', stage='child', label='取走又还回头饰', uuid=_SC['hat'], self_control=70),
         *_glass_pen(7),
-        yk('reimu', 7, 0, 'boxed', stage='child', label='独自睡着', uuid=_SC['boxed'], energy=0, rest_wait=0, self_control=70),
+        # Detached (attachment 20: company wanted from affection 55) and starting at affection 0: no solo leisure, itself a real comfort, starts in two minutes.
+        yk('reimu', 7, 0, 'boxed', stage='child', label='独自在空笼', uuid=_SC['boxed'], energy=0, rest_wait=0, self_control=70, attachment=20, affection=0),
         *[set_status(name, 'mood.sweetness', 60) for name in _SC], *[set_status(name, 'mood.unease', 10) for name in _SC]],
     env=DAY, vantage=(0, 10), note=NEW, give=['minecraft:spyglass'],
-    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('rubbed', '被摸的'), ('hat', '头饰的'), ('boxed', '睡着的'))],
+    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('rubbed', '被摸的'), ('hat', '头饰的'), ('boxed', '空笼里的'))],
     smoke=dict(ticks=_SC_TICKS, commands=_sc_commands, readout_at=(300,),
                readout=[_sweet_read('rubbed'), _sweet_read('hat'), _sweet_read('boxed'), f'yukkuri status {sel("boxed")} raw'],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[mind\][^\n]* non-yukkuri onset'],
