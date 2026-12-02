@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 冒烟既有问题：关栏饥饿个体原地打转，记住这里找过没有 | `.worktrees/wp-forage-memory` | src/main/java/io/github/longshou/mcyukkuri/life/HungerDrive.java,src/main/java/io/github/longshou/mcyukkuri/settlement/ForageGoal.java |
 | 冒烟既有问题：检查器漏认、加工所落座与观察点 | `.worktrees/wp-smoke-verifiers` | scripts/smoke_checks.py,scripts/smoke_museum.py,scripts/museum_scenarios_parts/09b_factory_scenes.py,src/main/java/io/github/longshou/mcyukkuri/plant/LoadingArmBlockEntity.java |
 | 冒烟既有问题：其余察觉捕食种处也只凭视线 | `.worktrees/wp-predator-sight-sweep` | src/main/java/io/github/longshou/mcyukkuri/aquatic/PlayAboard.java,src/main/java/io/github/longshou/mcyukkuri/life/WaterDistress.java,src/main/java/io/github/longshou/mcyukkuri/settlement/FoundShelter.java |
 
