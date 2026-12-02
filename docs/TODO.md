@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 甜度 P3：美术（失神泪脸、泪痕三档、甜度台词） | `.worktrees/wp-sweet-art` | standards/yukkuri-library face sources (glazed_teary, stain overlay), dialogue lines edge_mutter/betrayed/no_hope/sweet_taste/lick_sweet |
+| 甜度 v4 P2：同生态位尸臭、严苛食尸 | `.worktrees/wp-corpse-niche` | src/main/java/io/github/longshou/mcyukkuri/entity/RemainsEntity.java, src/main/java/io/github/longshou/mcyukkuri/body/RemainsRot.java, src/main/java/io/github/longshou/mcyukkuri/mind/MindLife.java, src/main/java/io/github/longshou/mcyukkuri/social/Cannibalism.java, src/main/java/io/github/longshou/mcyukkuri/social/CannibalDrive.java, src/main/java/io/github/longshou/mcyukkuri/entity/RoamingGoal.java, src/main/java/io/github/longshou/mcyukkuri/status/StatusKey.java, src/main/java/io/github/longshou/mcyukkuri/predator/PredatorLife.java, src/test/java/io/github/longshou/mcyukkuri/social/CannibalDriveTest.java, scripts/museum_dsl.py, scripts/museum_scenarios_parts/08_new_round_colony.py, scripts/museum_scenarios_parts/05_weather_predators.py, scripts/museum_scene_numbers.json, docs/features/species-and-body.md, wiki/hakkei-reference/world/rules.md, wiki/hakkei-reference/world/resources-ecology.md, wiki/hakkei-reference/lore/conflicts.md |
 
 ## 玩法待办
 
