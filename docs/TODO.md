@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 甜度 P3：美术（失神泪脸、泪痕三档、甜度台词） | `.worktrees/wp-sweet-art` | standards/yukkuri-library face sources (glazed_teary, stain overlay), dialogue lines edge_mutter/betrayed/no_hope/sweet_taste/lick_sweet |
-| 甜度 v4 P1：清理甜度读取方、甜化改名苦闷 | `.worktrees/wp-sweet-readers` | src/main/java/io/github/longshou/mcyukkuri/{mind/MindLife,social/BondLevels,pet/PetCare,shop/ShopPricing,headwear/Headwear,life/SpeciesLife,status/YukkuriStatus,status/StatusKey,status/StatusLife,client/MagnifierClient,entity/RemainsEntity,body/BodyFood,body/CorpseFood,predator/PredatorLife,pet/exam/ExamSession,social/WoundComfort}.java, scripts/museum_scenarios_parts/{03_settlements_meadow,13_fates_and_ends}.py, docs/features/{behavior-and-mind,wild-ecology}.md |
 
 ## 玩法待办
 
