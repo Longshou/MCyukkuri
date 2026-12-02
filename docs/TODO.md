@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F5 灵梦发根穿模（美术补发根＋发根摆动限制） | `.worktrees/wp-hair-root` | Reimu model sources pose/HairSim.java |
+| F12 目睹死亡后哀悼持续、守尸后回到遗体、BD-17 carrion 改为新鲜死亡 | `.worktrees/wp-corpse-mourn-scene` | mind/EmotionCourse.java social/Cannibalism.java scripts/museum_scenarios_parts/08_new_round_colony.py |
 
 ## 计划与优先级（12-03）
 
