@@ -361,7 +361,7 @@ public enum StatusKey {
         return y.treasure().add(new ItemStack(item)) ? null : "not a treasure item, or already holding three";
     }),
     // ---- death and the dead (worldview packages 7 and 9) --------------------------------------------------------------------
-    /** Smell pressure (unease per minute) of remains (fresh, stale or rotten) reaching this individual now. */
+    /** Felt stench (unease per minute): the largest excess of any remains' smell here over what this individual bears of it (body/RemainsRot). */
     STENCH("mood", "stench", 0, y -> y.level() instanceof ServerLevel ? RemainsRot.feltPressure(y, y.position()) : 0f, null),
     /** Why it is or is not eating remains, hunting a hatless one or avoiding a smell (social/Cannibalism). */
     CANNIBAL_STATE("home", "cannibal_state", 0, y -> y.cannibalism().describe(), null),

@@ -500,8 +500,8 @@ public final class Cannibalism extends Goal {
                 "stopped mode={} body={} prey={} elapsed={} bites={} last={} nutrition={}",
                 mode, body == null ? null : body.getUUID(), prey == null ? null : prey.getUUID(), elapsed, bites, lastReason, entity.life().nutrition());
         if (mode == Mode.AVOID) {
-            // Only after it has left (or given up); the harder it suffered the sooner it looks again.
-            smellWait = RemainsRot.leaveWait(avoidDesire);
+            // Only after it has left (or given up); the harder a body's smell made it suffer the sooner it looks again (a leaf swaddle keeps the fixed wait).
+            smellWait = avoiding == null ? SMELL_WAIT : RemainsRot.leaveWait(avoidDesire);
             if (avoiding != null) GameplayLog.limited(entity, "cannibal", "avoid.end", 100,
                     "stench avoid ended body={} distance={} intensity={} tolerance={} excess={} elapsed={} wait={}", () -> new Object[]{
                         avoiding.remains().getUUID(), entity.position().distanceTo(avoiding.remains().position()), avoiding.intensity(entity.position()),

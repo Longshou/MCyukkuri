@@ -36,7 +36,11 @@ public final class CorpseFood {
      * (see {@link #bite}); the predators' stricter rule (fresh, not foul) lives in their own choice.
      */
     public static boolean edible(CompoundTag remains) {
-        return remaining(remains) > 0 && RemainsRot.stage(remains) < RemainsRot.ROTTEN && RemainsWater.stage(remains) < RemainsWater.DISSOLVING;
+        return edible(remaining(remains), RemainsRot.stage(remains), RemainsWater.stage(remains));
+    }
+    /** The same rule on plain values (unit-tested without Minecraft). */
+    static boolean edible(float remaining, int rotStage, int waterStage) {
+        return remaining > 0 && rotStage < RemainsRot.ROTTEN && waterStage < RemainsWater.DISSOLVING;
     }
 
     /** Atomically removes up to {@code requested} portions from world remains. */
