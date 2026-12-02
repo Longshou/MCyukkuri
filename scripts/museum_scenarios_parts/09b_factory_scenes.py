@@ -41,8 +41,8 @@ add('factory_back_half', 'plant', '加工所：群处室到馒头', '加工所�
     '约半分钟到一分钟',
     [_plant_cart(8, 0), *[yk(kind, u, 0, slot, stage=stage, label=slot, boldness=bold, accessory=False, uuid=uid('factory_back_half', slot),
                               lead=slot == 'lead', extra='YukkuriBody:{HairLoss:7}') for slot, kind, u, stage, bold, _ in _back_specs]],
-    # Over the group room's south wall (bricks two high, then a glass pane: top 3): the eye above it, looking steeply down into the room.
-    env=DAY, vantage=(-1, 1, 180, 70, 4),
+    # On top of the group room's south wall (bricks two high, then a glass pane: top 3): the eye above it, looking steeply down into the room.
+    env=DAY, vantage=(-1, 1, 180, 70, 3),
     reads=[('读冷冻台出料桶', _plant_barrel(16, 2))])
 
 _cull_specs = (('lead', 'reimu', -26, 'teen', 55, True), ('pen_a', 'marisa', -23, 'teen', 45, True),

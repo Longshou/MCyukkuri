@@ -402,7 +402,10 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
         // A body boarding the cart is lowered to its real seat height, so the mount's settle is under 0.05 block, not a visible drop;
         // the floor and the drop point keep their small hang (the dismount lets it fall the last bit).
         double reach = !toFloor && j.load ? goalY : goalY + SEAT_GAP - .05;
+        boolean lowering = curY > reach + 1e-6;
         if (!stepDown(reach)) return;
+        // The carried body trails the claw by the tick's step: boarding waits the one tick it takes to catch up with the seat.
+        if (lowering && !toFloor && j.load) return;
         double[] at = path.at(curS);
         var here = new Vec3(at[0], curY, at[1]);
         claw.driveTo(here);
