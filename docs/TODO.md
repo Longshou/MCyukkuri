@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 甜度 P3：美术（失神泪脸、泪痕三档、甜度台词） | `.worktrees/wp-sweet-art` | standards/yukkuri-library face sources (glazed_teary, stain overlay), dialogue lines edge_mutter/betrayed/no_hope/sweet_taste/lick_sweet |
-| 发伤草稿导出过时，重跑 hair-wounds/build.py | `.worktrees/wp-hair-wounds-stale` | standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled |
 
 ## 玩法待办
 
