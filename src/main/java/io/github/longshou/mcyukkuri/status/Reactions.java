@@ -190,6 +190,9 @@ public final class Reactions {
         private double closestDistanceSq;
         private final AbortableIterationConsumer<LivingEntity> consider = this::consider;
         private LivingEntity heard;
+        /** The predator last seen and until when: a body that turns its back or steps behind a block still knows where it just was. */
+        private LivingEntity remembered;
+        private long rememberedUntil;
         private long heardUntil, alarmUntil, noticeUntil, cooldownUntil, lostSince, calmLostSince;
         private int ticks;
         private boolean familyAlarmActive, familyFleeSpoken;
@@ -200,7 +203,8 @@ public final class Reactions {
          */
         private UUID knownDanger;
         private long knownAt = Long.MIN_VALUE / 2;
-        static final int SAME_DANGER = 3600, HEARD = 160;
+        /** How long a seen predator stays the source after it leaves sight: the same grace the hide stage gives a lost danger. */
+        static final int SAME_DANGER = 3600, HEARD = 160, SIGHT_MEMORY = 80;
         private final FlightPlanner flight;
 
         private final StruckResponse response;
@@ -232,7 +236,11 @@ public final class Reactions {
             long now = y.level().getGameTime();
             boolean nearby = heard != null && heard.isAlive() && now < heardUntil && heard.level() == y.level() && heard.distanceToSqr(y) < 576;
             if (nearby && heard == y.getLastHurtByMob()) return heard;
-            return seesThreat() ? seen : nearby ? heard : null;
+            if (seesThreat()) return seen;
+            if (nearby) return heard;
+            boolean kept = remembered != null && remembered.isAlive() && now < rememberedUntil && remembered.level() == y.level()
+                    && remembered.distanceToSqr(y) < 576;
+            return kept ? remembered : null;
         }
         public String activity() {
             if (seal.pressing()) return Behaviors.NEST_PRESS;
@@ -254,7 +262,7 @@ public final class Reactions {
             var owner = y.pet().owner();
             if (owner != null && owner.equals(p.pet().owner())) return false;
             if (p.predator().obedient() && HumanCommerce.protectedAnimal(y)) return false;   // an educated predator honours a protected pet
-            return p.distanceToSqr(y) < 36 || y.hasLineOfSight(p);
+            return Senses.sees(y, p);   // noticed by sight only: awake, in range and view cone, no wall between
         }
         /** Observe a real street act, independent of the resident's appearance or attitude alone. */
         private boolean menacing(HumanNpc person) {
@@ -280,7 +288,7 @@ public final class Reactions {
 
         /** Every few ticks: look around, then alarm or notice. */
         void scan() {
-            if (!prey(y) || y.life().isSleeping()) { seen = null; heard = null; return; }
+            if (!prey(y) || y.life().isSleeping()) { seen = null; heard = null; remembered = null; return; }
             var level = (ServerLevel) y.level();
             long now = level.getGameTime();
             closestDistanceSq = Double.MAX_VALUE;
@@ -296,6 +304,7 @@ public final class Reactions {
                 return;
             }
             calmLostSince = 0;
+            if (best instanceof YukkuriEntity) { remembered = best; rememberedUntil = now + SIGHT_MEMORY; }
             if (holdingStance()) return;
             double d = Math.sqrt(closestDistanceSq);
             // A known danger still in sight stays known: one that never leaves is announced once, not again and again.
