@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
-| 甜度 P1a：核心数学（受惊积甜、稀释、希望与麻木） | `.worktrees/wp-sweet-shock` | mind/Sweetness, mind/MindLife, mind/EmotionEvent, body/BodyLife, life/LifeMeal, scenes SW-01/01b/03/03b/14 |
 | 甜度 P3：美术（失神泪脸、泪痕三档、甜度台词） | `.worktrees/wp-sweet-art` | standards/yukkuri-library face sources (glazed_teary, stain overlay), dialogue lines edge_mutter/betrayed/no_hope/sweet_taste/lick_sweet |
 
 ## 玩法待办
