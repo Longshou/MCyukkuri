@@ -185,7 +185,8 @@ public final class KinWitness extends Goal implements MotorOwner {
     private void released(String via) {
         stopMoving();
         phase = Phase.REUNION;
-        since = body.level().getGameTime();
+        reunited = null;
+        since = nextBeat = body.level().getGameTime();
         GameplayLog.event(body, "kin", "release parent={} child={} stage={} reaction={} via={} by={}", body.getId(), kin.getUUID(), stage, id(reaction), via, actor.getUUID());
     }
 
@@ -214,7 +215,8 @@ public final class KinWitness extends Goal implements MotorOwner {
             // Judged seen when it began; a parent kowtowing to the hand does not un-see the young held in it.
             case PLEAD -> now - since < PLEA_TICKS && actor.isAlive() && kin.operations().pose() == OperationLife.Pose.GRIP
                     && body.distanceToSqr(kin) <= RANGE * RANGE;
-            case REUNION -> now - since < REUNION_TICKS + HOME_TICKS;
+            // A lick begun is seen through to the huddle (its own session bounds it) whenever the body is free again.
+            case REUNION -> now - since < REUNION_TICKS + HOME_TICKS || reunited != null;
             case HUDDLE -> (until != 0 ? now < until : homeFrom != 0 ? now - homeFrom < HOME_TICKS + 40 : now - since < PLEA_TICKS + HOME_TICKS)
                     && (leader || kin.kinWitness().phase == Phase.HUDDLE && kin.kinWitness().kin == body);
         };
@@ -274,21 +276,47 @@ public final class KinWitness extends Goal implements MotorOwner {
 
     private void reunion() {
         long now = body.level().getGameTime();
+        var comfort = body.woundComfort();
+        // A lick broken off before it touched (the parent's own fright took its body, the young bolted from something else) is still
+        // wanted: it begins again while the young is in sight and still hurt, within the reunion's own time; touched, ended otherwise
+        // or out of time, the parent takes it home.
+        boolean resume = reunited != null;
+        if (resume && (comfort.lastContact() > 0 || comfort.interruption() == null || now - since >= REUNION_TICKS + HOME_TICKS)) {
+            home("licked");
+            return;
+        }
         // Straight to it once it is down out of the hand: the lick (which waits, watching, for a young still shaking or bolting to settle)
         // or the reason there is none, then home together.
-        if (!kin.onGround() || kin.operations().active()) {
-            if (now - since < REUNION_TICKS) {
+        // Begun again at most every second, and only with the young in sight and in the session's reach.
+        if (resume && now < nextBeat) return;
+        if (!kin.onGround() || kin.operations().active()
+                || resume && (!Senses.sees(body, kin) || body.distanceToSqr(kin) > RANGE * RANGE)) {
+            if (resume || now - since < REUNION_TICKS) {
                 walkBeside(kin, (kin.getBbWidth() + body.getBbWidth()) / 2 + .2, 1.15);
                 return;
             }
             home("child_unsettled");
             return;
         }
-        String refused = body.woundComfort().reunite(kin);
+        String cause = comfort.interruption();
+        String refused = comfort.reunite(kin, resume);
+        if (resume) {
+            nextBeat = now + 20;
+            if (refused != null) {
+                SurfaceApproach.halt(body);
+                body.getLookControl().setLookAt(kin, 30, 30);
+                return;
+            }
+            GameplayLog.event(body, "kin", "comfort resumed after {}; parent={} child={} since_release={}",
+                    "own_fright".equals(cause) ? "own fright" : "interruption", body.getId(), kin.getUUID(), now - since);
+            return;
+        }
         GameplayLog.event(body, "kin", "comfort_lick parent={} child={} started={} reason={}", body.getId(), kin.getUUID(), refused == null,
                 refused == null ? "none" : refused);
-        // Started: the comfort session's goal takes the body now, and this one takes it back for the huddle when it ends.
-        home(refused == null ? "licked" : refused);
+        // Started: the comfort session's goal takes the body now; this one waits for it to end (and begins it again if it is broken off
+        // before it touches), then takes the body back for the huddle.
+        if (refused == null) reunited = "licked";
+        else home(refused);
     }
 
     /** After the lick (or without one) mother and young go home together; the young trails its mother. */

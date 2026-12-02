@@ -329,6 +329,9 @@ public final class EmotionCourse {
         return kind == Kind.GRIEF && about != null && FamilyData.get((ServerLevel)entity.level()).severed(entity.getUUID(), about);
     }
 
+    /** Its own fright holds the body (the peak goal, above errands and comforting): it shakes where it stands. */
+    public boolean shaking() { return kind == Kind.TERROR && goalPriority() == 3; }
+
     /** The selector tier for the current stage, or 0 when it owns no goal. */
     int goalPriority() {
         // A scolded pet keeps going about its living (its owner's commands included): the aftermath owns no goal, only face, pace and spirits.

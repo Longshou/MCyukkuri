@@ -88,12 +88,18 @@ public final class WoundComfort {
     private int cooldown, relief, scanWait;
     /** Mouth-contact ticks of the last lick this body gave (0: it never touched); the outcome its reunion reports (family/KinWitness). */
     private int lastContact;
+    /**
+     * Why the last lick this body began was broken off by something else (null: it was not): "own_fright" when its own fright held the
+     * body, otherwise "other". A reunion that finds this set after no contact begins the lick again (family/KinWitness).
+     */
+    private String interruption;
     private long hurtAt = -1;
 
     public WoundComfort(YukkuriEntity entity) { this.entity = entity; }
 
     public boolean active() { return session != null && !session.ended; }
     public int lastContact() { return lastContact; }
+    public String interruption() { return interruption; }
     public boolean licking() { return active() && session.licker == entity; }
     public boolean receiving() { return active() && session.victim == entity; }
     /** The ordinary goals may only drive a ground session; a hurt one shrinking away is not held still (its fright has the body). */
@@ -291,9 +297,12 @@ public final class WoundComfort {
      * A parent that just begged for its young in a person's hand goes to lick it the moment it is let go (family/KinWitness): no noticing
      * scan and no chance to decline, and the ordeal counts as a hurt it saw. The same walk, contact and receiver as any comfort: a young
      * still shaking or bolting is waited for until the parent sees it settle. Returns why it cannot (null: the session has begun).
+     * {@code again}: the lick was broken off before it touched; the ordeal is not seen afresh (the young must still be hurt or seen
+     * hurt within the witness window) and the short pause after an interruption does not apply.
      */
-    public String reunite(YukkuriEntity child) {
-        child.woundComfort().hurtAt = entity.level().getGameTime();
+    public String reunite(YukkuriEntity child, boolean again) {
+        if (again) cooldown = 0;
+        else child.woundComfort().hurtAt = entity.level().getGameTime();
         String why = whyNot(child, false);
         if (why != null) return why;
         return begin(child) ? null : "begin_refused";
@@ -313,6 +322,7 @@ public final class WoundComfort {
         if (active() || victim.woundComfort().session != null || victim.life().personality().fear(entity.getUUID()) >= 60) return false;
         session = next;
         lastContact = 0;
+        interruption = null;
         entity.life().personality().protectRelation(victim.getUUID());
         victim.life().personality().protectRelation(entity.getUUID());
         victim.woundComfort().session = session;
@@ -494,6 +504,7 @@ public final class WoundComfort {
         if (session != null && !session.ended) {
             GameplayLog.event(session.licker,"comfort","interrupted; victim={} condition={} elapsed={} contact={}",
                     session.victim.getUUID(),invalidReason(),session.elapsed,session.contact);
+            session.licker.woundComfort().interruption = session.licker.mind().feeling().shaking() ? "own_fright" : "other";
             end(INTERRUPTED_COOLDOWN);
         }
         session = null;
