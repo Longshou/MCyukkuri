@@ -23,7 +23,7 @@ final class PredatorFlight {
         }
         boolean pursuit() { return this==TAKEOFF || this==CHASE || this==DIVE; }
         boolean timedOut(int ticks) {
-            return this!=LAND && this!=FOUND && this!=PERCH && this!=PROWL && ticks>(pursuit()?1200:OTHER_TASK_LIMIT);
+            return this!=NONE && this!=LAND && this!=FOUND && this!=PERCH && this!=PROWL && ticks>(pursuit()?1200:OTHER_TASK_LIMIT);
         }
     }
     enum NestSurvey {

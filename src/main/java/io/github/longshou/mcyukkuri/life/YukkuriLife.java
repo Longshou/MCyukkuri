@@ -1378,7 +1378,9 @@ public final class YukkuriLife {
             if (targetBlock != null && !dependentAtHome && settleIntoBed()) return false;
             boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && targetBlock == null && canFatigueRest();
             if (!quietSite(entity.blockPosition())) return false;
-            if (targetBlock != null || energy <= 10 || penSleep || restShort || (shelteredPerch || entity.family().needsMash() && entity.childhood().landed())
+            // A hungry hunter too spent to pounce lies down on dry open ground, no roof or home needed (PredatorLife#spent).
+            boolean spentHunter = entity.predator().spent() && dryStand(entity.blockPosition()) && !level().isRainingAt(entity.blockPosition());
+            if (targetBlock != null || energy <= 10 || penSleep || restShort || spentHunter || (shelteredPerch || entity.family().needsMash() && entity.childhood().landed())
                     && dryStand(entity.blockPosition()) && restable(entity.blockPosition())) { task = Task.SLEEP; resetSleep(); return true; }
         }
         return false;

@@ -107,9 +107,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Leave margin below the predator-only follow range so a moving target is still reachable by each path search. */
     private static final double FLIGHT_PATH_SEGMENT = 24;
     private static final double PATROL_RADIUS = 60;
-    /** Prowl: spots within 8 blocks (the reach of one look around), walked at a little over half pace, with a one second look at each. */
+    /** Prowl: spots within 8 blocks (the reach of one look around), walked at the pace of a walk to carcass, with a one second look at each. */
     private static final int PROWL_RADIUS = 8, PROWL_LOOK = 20;
-    private static final double PROWL_SPEED = .55;
+    private static final double PROWL_SPEED = .85;
     public enum Order { NATURAL, PEACEFUL, HUNT, RETURN }
     /** One attack run: climb above the target, stoop onto it, pull away, circle back (project design, after the Phantom's swoop). */
     private enum Pass { APPROACH, STOOP, WITHDRAW }
