@@ -71,6 +71,8 @@ public final class PeerDefense extends Goal {
             return "none";
         }
         nextPuffResponse = now + PUFF_COOLDOWN;
+        // What it was doing when the puff came decides whose words it answers with (asked before any answer stops it).
+        boolean eatingCarrion = entity.cannibalism().eatingCarrion(), guarding = entity.cannibalism().guardingAgainst(source);
         var p = entity.life().personality();
         double size = Math.clamp(entity.getBbWidth() / Math.max(.01, source.getBbWidth()) - 1, -1, 1);
         // The puff itself frightens, and the fear lasts: it is in the relation before this answer is read, so repeats wear a body down.
@@ -101,17 +103,27 @@ public final class PeerDefense extends Goal {
             }
             case CRY, FLINCH -> {
                 entity.getLookControl().setLookAt(source, 30, 30);
-                answerFace("puff_" + result, YukkuriAction.STARTLE, answer == PuffAnswer.Answer.CRY ? "cry" : "surprise", "afraid");
+                boolean flinch = answer == PuffAnswer.Answer.FLINCH;
+                answerFace("puff_" + result, YukkuriAction.STARTLE, flinch ? "surprise" : "cry", flinch && eatingCarrion ? "corpse_eater_ashamed" : "afraid");
                 // Only a body that was eating or going to eat a yukkuri's flesh is cut off from it: every other flinch is the startle alone.
-                if (answer == PuffAnswer.Answer.FLINCH && entity.cannibalism().eatingFlesh()) shrinkFromFlesh(source, p.boldness());
+                if (flinch && entity.cannibalism().eatingFlesh()) shrinkFromFlesh(source, p.boldness());
                 return result;
             }
             case FLEE -> {
                 // The fright shows at once, over any face it was holding (a smug hold must not ride the flight).
-                answerFace("puff_flee", YukkuriAction.STARTLE, "surprise", "afraid");
-                stop(); entity.cannibalism().stop(); entity.life().interrupt(); entity.fleeFrom(source); return result;
+                // A guard that flees gives its watch up with its own words; a carrion eater is ashamed to have been caught.
+                if (guarding) entity.cannibalism().guardYielded(source);
+                answerFace("puff_flee", YukkuriAction.STARTLE, "surprise", guarding ? "corpse_guard_give_up" : eatingCarrion ? "corpse_eater_ashamed" : "afraid");
+                stop(); entity.cannibalism().driven(source); entity.life().interrupt(); entity.fleeFrom(source); return result;
             }
-            case ATTACK, PUFF_BACK -> { }
+            case ATTACK, PUFF_BACK -> {
+                if (guarding) {
+                    // The watch goes on whatever the eater answers: the guard only shows that it was met (a flight alone ends it, see FLEE).
+                    entity.getLookControl().setLookAt(source, 30, 30);
+                    answerFace("puff_" + result, YukkuriAction.STARTLE, entity.cannibalism().guardFace(), "");
+                    return result;
+                }
+            }
         }
         // Preserve the same combat and interruption machinery used after a real peer attack.
         decision = result;
@@ -120,12 +132,13 @@ public final class PeerDefense extends Goal {
         puffBack = result.equals("puff_back");
         until = now + (puffBack ? YukkuriAction.PUFF.durationTicks() : 240);
         strikeWait = 12;
-        entity.groupInteraction().stop(); entity.sanction().stop(); entity.cannibalism().stop();
+        entity.groupInteraction().stop(); entity.sanction().stop(); entity.cannibalism().driven(source);
         entity.social().stop(); entity.dailyLife().stop(); entity.playLife().stop(); entity.life().interrupt();
         // The answer shows now, forced over a smug or hold face it was wearing; a puff-back also plays its puff in start().
+        // A carrion eater that stands up to the guard says so in its own words.
         entity.getLookControl().setLookAt(source, 30, 30);
-        if (puffBack) answerFace("puff_" + result, YukkuriAction.PUFF, "cheek_puff", "puff");
-        else answerFace("puff_" + result, null, fierceAttacker() ? "fierce" : "angry", "");
+        if (puffBack) answerFace("puff_" + result, YukkuriAction.PUFF, "cheek_puff", eatingCarrion ? "corpse_eater_defiant" : "puff");
+        else answerFace("puff_" + result, null, fierceAttacker() ? "fierce" : "angry", eatingCarrion ? "corpse_eater_defiant" : "");
         return result;
     }
 
@@ -150,7 +163,7 @@ public final class PeerDefense extends Goal {
      * interruption, and it takes a step back from the puffer, a timid one a little further (2.5-3.5 blocks).
      */
     private void shrinkFromFlesh(YukkuriEntity source, int boldness) {
-        entity.cannibalism().stop();
+        entity.cannibalism().driven(source);
         entity.life().interrupt();
         double reach = 2.5 + (1 - Temperament.ramp(boldness, 20, 85));
         var route = entity.status().reactions().threat().flight().retreatRoute(source.position(), reach);

@@ -16,7 +16,7 @@ class CarrionPopulationTest {
             long seed = random.nextLong();
             int friendliness = TraitDraw.wild(seed, Trait.FRIENDLINESS.ordinal(), 50),
                     selfControl = TraitDraw.wild(seed, Trait.SELF_CONTROL.ordinal(), 50);
-            if (CannibalDrive.carrion(nutrition, stage, friendliness, selfControl, false, 0).willing()) eat++;
+            if (CannibalDrive.carrion(nutrition, stage, friendliness, selfControl, false, 0, 0).willing()) eat++;
         }
         return (double) eat / POPULATION;
     }

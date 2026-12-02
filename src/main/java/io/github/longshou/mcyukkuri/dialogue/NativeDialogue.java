@@ -206,6 +206,11 @@ public final class NativeDialogue {
             case "junk_thanks", "junk_unsure", "junk_indignant", "junk_afraid" -> 2;
             // The dead and the smell of them: the stench, the taboo meal and the hunt of a hatless monster answer something happening right now.
             case "stench", "eat_kin", "hunt_sweet", "pit_order" -> 2;
+            // Seeing someone eat the dead: the guard's alarm outranks chatter and the drive, relent and give-up words, the witness's disgust and the
+            // eater's shame or defiance answer something happening right now (the guard's alarm is a cry of the moment, with the other 3s).
+            case "corpse_eater_seen" -> 3;
+            case "corpse_guard_drive", "corpse_guard_relent", "corpse_guard_give_up", "corpse_eater_unwilling",
+                 "corpse_eater_ashamed", "corpse_eater_defiant" -> 2;
             // Settlement calls and headwear beats: a hunt call, a ration, a scolding or a torn / mended ornament answers something that just happened.
             case "accessory_torn", "famine" -> 3;
             // The farewell's and the mould exile's beats are in step with their poses: none may be swallowed by chatter.
