@@ -561,6 +561,7 @@ public final class Cannibalism extends Goal {
     }
     /** One tick of the watch: how it ends is decided here (the eater out of 7 blocks, cowering, hurt, or the guard's own limit), the rest is the timid or bold way. */
     private void guard() {
+        if (guardEnd != null) return; // decided (here or by the eater's flight); the goal ends before its next tick
         entity.getLookControl().setLookAt(prey, 30, 30);
         var p = entity.life().personality();
         double eaterAt = prey.distanceToSqr(body);

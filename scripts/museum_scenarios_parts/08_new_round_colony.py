@@ -365,13 +365,17 @@ for _label, _x, _z, _friend, _control, _bold in (
            nutrition=2, energy=95, friendliness=_friend, self_control=_control, boldness=_bold,
            kin=f'Partner:{uuid_nbt(_dead)}')]
 add('carrion', 'body', '饿极：护尸、食尸或拒食', '饿极：护尸、食尸或拒食',
-    '三组同样饥饿（营养 2），各有有限遗体和食尸者。饿油友善与自制都只有 10，是少数肯吃陌生新鲜遗体的个体；伴侣是亲属，意愿再减 20，就连低友善的伴侣也不吃自己伴侣的遗体。伴侣只改友善、自制、胆量：左大胆护尸走近攻击，右低友善不护也不吃，北边胆小拒食但在尸边噗咕。读decision、score、last和实际Goal；攻击须真实接触，目标停止食尸后短暂观察再结束，吃空留壳、搬运不补资源',
+    '三组同样饥饿（营养 2），各有有限遗体和食尸者。饿油友善与自制都只有 10，是少数肯吃陌生新鲜遗体的个体；伴侣是亲属，意愿再减 20，就连低友善的伴侣也不吃自己伴侣的遗体。伴侣只改友善、自制、胆量：左大胆护尸追着食尸者撞，击退后等它落地再追，直到它被赶出遗体 7 格或吓得缩在远处；右低友善伴侣不护也不吃，只惊一下、含泪皱眉后退一步、盯着食尸油看约 1–1.5 秒；北边胆小伴侣含泪站在尸边每 75 tick 噗咕一次，食尸者被噗咕逐次吓得回嘴、缩、逃，伴侣在它逃开后收手。读decision、score、last和实际Goal（`guard puff`、`guard strike`、`guard witness`、`guard ended` 日志）；攻击须真实接触，吃空留壳、搬运不补资源',
     '约5–20秒，长期饥饿和伤势可能改变选择', _carrion_lines, note=NEW, vantage=(10, 14),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
            for label in ('guard','eat','refuse') for role in ('mate','starving')],
     smoke=dict(ticks=900, expect=[
         rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "starving_eat")} [^\n]* decision=carrion_accepted\b',
-        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "starving_eat")} [^\n]* body meal handed off '],
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "starving_eat")} [^\n]* body meal handed off ',
+        # F11: the bold guard strikes again after the first knockback; the timid one keeps puffing; the low-friendliness one witnesses.
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_guard")} [^\n]* guard strike n=2 ',
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_refuse")} [^\n]* guard puff n=3 ',
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_eat")} [^\n]* guard witness '],
         forbid=[r'\[body\][^\n]* invariant\b',
                 rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_eat")} [^\n]* started mode=CARRION\b']))
 
