@@ -117,6 +117,8 @@ public final class Cannibalism extends Goal {
     private static final int GAVE_UP_COOLDOWN = 300, WITNESS_COOLDOWN = 400, BLOCKED_COOLDOWN = 200, RELENT_COOLDOWN = 100;
     /** The witness stands back from the eater by about a block, then stares a while. */
     private static final int WITNESS_STAND = 20;
+    /** The whole watch, bold or timid, ends by this many ticks (decided in {@link #guard()} so it is spoken and cooled down). */
+    private static final int GUARD_LIMIT = 900;
 
     public Cannibalism(YukkuriEntity entity) {
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -453,7 +455,7 @@ public final class Cannibalism extends Goal {
     }
 
     @Override public boolean canContinueToUse() {
-        if (!eligible() || elapsed > (mode == Mode.AVOID ? 240 : mode == Mode.GUARD ? 900 : 600)) return false;
+        if (!eligible() || elapsed > (mode == Mode.AVOID ? 240 : mode == Mode.GUARD ? GUARD_LIMIT : 600)) return false;
         return switch (mode) {
             // It stops walking where the smell has fallen to what it bears, which lies short of the destination (leaveDistance adds room): no flapping at the edge.
             case AVOID -> glance > 0 || !entity.getNavigation().isDone() && entity.getNavigation().getPath() == away
@@ -571,7 +573,9 @@ public final class Cannibalism extends Goal {
         else if (eaterAt > INTRUSION_SQ) guardEnds("driven_out", "out_of_range");
         else if (awayTicks >= (guardAttacks ? BOLD_AWAY_TICKS : TIMID_AWAY_TICKS)) guardEnds("driven_out", "fled");
         else if (guardAttacks && prey.body().healthRatio() <= PeerDefense.FLEE_HEALTH) guardEnds("driven_out", "eater_hurt");
-        else if (!guardAttacks && elapsed > CannibalDrive.persistence(p.attachment(), p.selfControl())) guardEnds("gave_up", "persistence");
+        // At its own limit it gives up only if the eater is still at the body; an eater that has already backed off was driven out.
+        else if (elapsed >= (guardAttacks ? GUARD_LIMIT : CannibalDrive.persistence(p.attachment(), p.selfControl())))
+            guardEnds(prey.cannibalism().intrusion() == body ? "gave_up" : "driven_out", "persistence");
         if (guardEnd != null) return;
         if (guardAttacks) strike(); else protest();
     }
@@ -634,7 +638,7 @@ public final class Cannibalism extends Goal {
             entity.beat("corpse_guard_puff", "fierce", "");
             Provocation.puffAt(entity, prey);
         }
-        if (distance < 4) { entity.getMoveControl().setWantedPosition(prey.getX(), prey.getY(), prey.getZ(), 1.25); return; }
+        if (distance < 4 && SurfaceApproach.tryStraightStep(entity, prey.position(), 1.25)) return;
         if (entity.tickCount % 8 != 0) return;
         BlockPos goal = prey.blockPosition();
         if (blocked >= FLANK_FROM && blocked < FIERCE_AT) {
