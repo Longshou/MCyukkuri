@@ -183,7 +183,7 @@ public final class Contempt {
         int scornedRounds = target.headwear().recordScorned();
         String answer = SettlementSociety.sparesHatlessBlame(observer, target) ? "none" : Provocation.puffAt(observer, target);
         // A flinch, cry or glance is already the target's shown answer: its own scorn face and beat would replace it in the same tick.
-        boolean answered = switch (answer) { case "flinch", "cry", "calm", "busy" -> true; default -> false; };
+        boolean answered = switch (answer) { case "flinch", "cry", "calm" -> true; default -> false; };
         sufferScorn(target, observer, scornedRounds, rounds >= 2, sameTick || answered, SCORNED, "scorned");
         String eventLog = taunt.event().isEmpty() ? "none" : taunt.event();
         GameplayLog.event(observer, "contempt",

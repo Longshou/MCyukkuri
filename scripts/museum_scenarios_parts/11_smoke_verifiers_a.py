@@ -678,7 +678,7 @@ _smoke(_doll_snatch, 6400, [
     # PK-20: the puffed thief answers by its own stats at once (never ignored), and the answer shows as a puff clip, not only a face.
     rf'\[social\][^\n]*uuid={_snatch_thief_a} [^\n]*puff response=(?:puff_back|attack|flinch|flee) source={_snatch_victim_a} ',
     # PK-20 round 2: the puffed thief's answer is a shown face (forced over its smug grab hold), not only a log line.
-    rf'\[choreo\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=puff_(?:puff_back|attack|flinch|flee|cry|calm|busy) face=(\S+) line=\S+ declared=\1\b',
+    rf'\[choreo\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=puff_(?:puff_back|attack|flinch|flee|cry|calm) face=(\S+) line=\S+ declared=\1\b',
     rf'\[social\][^\n]*uuid={_snatch_victim_b} [^\n]*aftermath what=doll taker={_snatch_thief_b} face=teary ',
     rf'\[keepsake\][^\n]*uuid={_snatch_victim_b} [^\n]*beat=robbed shown=teary declared=teary line=doll_stolen where=ground ',
     rf'\[keepsake\][^\n]*uuid={_snatch_victim_b} [^\n]*beat=answer shown=surprise declared=surprise line=doll_snatch_flee where=peer dolls=2 decision=flee',

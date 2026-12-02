@@ -561,7 +561,7 @@ public final class KeepsakeLife implements MotorOwner {
             // PeerDefense.receive already showed the startle (a cry face for a young body) and spoke its "afraid".
             face = decision.equals("cry") ? "cry" : "surprise";
             line = "afraid";
-        } else if (decision.equals("calm") || decision.equals("busy")) face = decision.equals("calm") ? "neutral" : "surprise";
+        } else if (decision.equals("calm")) face = "neutral";
         pendingBeat = new Beat("answer", face, line, "peer", "decision=" + decision);
     }
 

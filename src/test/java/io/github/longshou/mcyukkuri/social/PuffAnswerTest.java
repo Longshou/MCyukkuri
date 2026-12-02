@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.social;
 
 import static io.github.longshou.mcyukkuri.social.PuffAnswer.Answer.*;
+import static io.github.longshou.mcyukkuri.social.Temperament.ramp;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.longshou.mcyukkuri.social.PuffAnswer.Answer;
@@ -9,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 class PuffAnswerTest {
     private static Inputs puffed(int intelligence, int boldness, double confidence, double wariness) {
-        return new Inputs(false, 10, false, wariness, confidence, 0, intelligence, boldness, false, true, false);
+        return new Inputs(false, false, wariness, confidence, 0, intelligence, boldness, false, true, false, 0);
     }
 
     @Test void calmIsAnIntervalOnIntelligenceAndWorry() {
@@ -27,7 +28,7 @@ class PuffAnswerTest {
     }
 
     @Test void aWildBodyIsNeverCalmHoweverClever() {
-        var wild = new Inputs(false, 10, false, 0, .5, 0, 95, 50, false, false, false);
+        var wild = new Inputs(false, false, 0, .5, 0, 95, 50, false, false, false, 0);
         assertNotEquals(CALM, PuffAnswer.decide(wild));
         assertTrue(PuffAnswer.decide(wild) == PUFF_BACK || PuffAnswer.decide(wild) == FLINCH);
     }
@@ -47,11 +48,68 @@ class PuffAnswerTest {
     }
 
     @Test void youngCriesHurtRunsAndEmergencyComesFirst() {
-        assertEquals(CRY, PuffAnswer.decide(new Inputs(false, 10, false, 0, .5, 0, 40, 50, true, true, false)));
-        assertEquals(FLEE, PuffAnswer.decide(new Inputs(false, 10, true, 0, .5, 0, 95, 50, false, true, false)), "hurt is never calm");
-        assertEquals(DANGER_FIRST, PuffAnswer.decide(new Inputs(true, 100, false, 0, .5, 0, 95, 50, false, true, true)));
-        assertEquals(BUSY, PuffAnswer.decide(new Inputs(false, 75, false, 0, .5, 0, 40, 50, false, true, true)));
-        assertEquals(ATTACK, PuffAnswer.decide(new Inputs(false, 10, false, 0, .5, 0, 40, 50, false, true, true)));
+        assertEquals(CRY, PuffAnswer.decide(new Inputs(false, false, 0, .5, 0, 40, 50, true, true, false, 0)));
+        assertEquals(FLEE, PuffAnswer.decide(new Inputs(false, true, 0, .5, 0, 95, 50, false, true, false, 0)), "hurt is never calm");
+        assertEquals(DANGER_FIRST, PuffAnswer.decide(new Inputs(true, false, 0, .5, 0, 95, 50, false, true, true, 0)));
+        assertEquals(ATTACK, PuffAnswer.decide(new Inputs(false, false, 0, .5, 0, 40, 50, false, true, true, 0)));
+    }
+
+    /** The inputs one wild receiver reads when {@code fear} is its fear of the puffer: wariness and confidence as PeerDefense derives them. */
+    private static Inputs reading(int fear, int boldness, double esteem, double size, double hunger) {
+        double wariness = PuffAnswer.fearWariness(fear);
+        double confidence = ramp(esteem, 44, 56) * (1 - wariness);
+        return new Inputs(false, false, wariness, confidence, size, 50, boldness, false, false, false, hunger);
+    }
+
+    @Test void aStarvingEaterIsWornDownPuffByPuffFromPuffingBackToRunning() {
+        // carrion's Reimu: boldness 50, nutrition 2, same size, esteem 55.2; each puff adds 14 fear before she answers.
+        double hunger = PuffAnswer.hungerDesperation(2);
+        assertEquals(.13, PuffAnswer.HUNGER_DEFIANCE * hunger, .005);
+        Answer[] expected = {PUFF_BACK, PUFF_BACK, FLINCH, FLEE};
+        double[] wariness = {0, .29, .60, .91};
+        double[] defiance = {.68, .49, .28, .07};
+        int fear = 0;
+        for (int puff = 0; puff < 4; puff++) {
+            fear += PuffAnswer.arrivalFear(50, 0);
+            var in = reading(fear, 50, 55.2, 0, hunger);
+            assertEquals(14 * (puff + 1), fear);
+            assertEquals(wariness[puff], in.wariness(), .01, "wariness at puff " + (puff + 1));
+            assertEquals(defiance[puff], PuffAnswer.defiance(in.boldness(), in.confidence(), in.size(), in.wariness(), hunger), .01, "defiance at puff " + (puff + 1));
+            assertEquals(expected[puff], PuffAnswer.decide(in), "answer at puff " + (puff + 1));
+        }
+    }
+
+    @Test void hungerTipsTheBorderlineFlinchIntoAPuffBack() {
+        assertEquals(FLINCH, PuffAnswer.decide(reading(30, 50, 55.2, 0, 0)));
+        assertEquals(PUFF_BACK, PuffAnswer.decide(reading(30, 50, 55.2, 0, PuffAnswer.hungerDesperation(2))));
+        assertEquals(0, PuffAnswer.hungerDesperation(15), 1e-9);
+        assertEquals(0, PuffAnswer.hungerDesperation(60), 1e-9);
+        assertEquals(1, PuffAnswer.hungerDesperation(0), 1e-9);
+    }
+
+    @Test void aPuffFrightensTheBoldLessAndALargerReceiverHalfAsMuch() {
+        assertEquals(14, PuffAnswer.arrivalFear(50, 0));
+        assertEquals(20, PuffAnswer.arrivalFear(10, 0));
+        assertEquals(22, PuffAnswer.arrivalFear(0, 0));
+        assertEquals(5, PuffAnswer.arrivalFear(100, 0));
+        assertEquals(7, PuffAnswer.arrivalFear(50, .3), "clearly larger than the puffer");
+        assertEquals(14, PuffAnswer.arrivalFear(50, .25), "not clearly larger");
+        assertEquals(14, PuffAnswer.arrivalFear(50, -.4), "a larger puffer frightens fully");
+    }
+
+    @Test void aTimidBodyHoldsGroundAgainstTwoPuffBacksAndYieldsToThree() {
+        // Chen (boldness 10) guarding: each puff-back leaves 20 fear; two stay under the flee line (.62), three pass it.
+        assertNotEquals(FLEE, PuffAnswer.decide(reading(2 * PuffAnswer.arrivalFear(10, 0), 10, 55.2, 0, 0)));
+        assertEquals(FLEE, PuffAnswer.decide(reading(3 * PuffAnswer.arrivalFear(10, 0), 10, 55.2, 0, 0)));
+    }
+
+    @Test void aStarvingOrEatingBodyIsNotTooBusyToAnswerAPuff() {
+        // The old busy rank glanced and carried on at nutrition under 10 or while eating: now the stats decide, and only an emergency comes first.
+        for (double hunger : new double[]{0, PuffAnswer.hungerDesperation(2)}) {
+            var answer = PuffAnswer.decide(reading(0, 50, 55.2, 0, hunger));
+            assertTrue(answer == PUFF_BACK || answer == FLINCH || answer == FLEE, "got " + answer);
+        }
+        assertEquals(DANGER_FIRST, PuffAnswer.decide(new Inputs(true, false, 0, .5, 0, 50, 50, false, false, false, 0)));
     }
 
     @Test void friendlinessAndClosenessAreNotAmongTheInputs() {

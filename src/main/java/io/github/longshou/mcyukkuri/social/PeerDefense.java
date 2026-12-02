@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.EnumSet;
@@ -15,6 +16,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 public final class PeerDefense extends Goal {
     /** Project design: at or below forty percent health, survival always wins over courage. */
     public static final float FLEE_HEALTH = .4f;
+    /** Ticks between two answered puffs: a puff-back clip is 56 ticks and a teary one 64, plus a breath, so a repeated puff is answered again. */
+    private static final int PUFF_COOLDOWN = 70;
     private final YukkuriEntity entity;
     private YukkuriEntity attacker;
     private long until;
@@ -48,7 +51,7 @@ public final class PeerDefense extends Goal {
     /**
      * The answer to a directed puff that this body perceived ({@link Provocation#puffAt}, which owns the sight/hearing judgement).
      * Every answer is visible except mid-emergency, where the emergency is the answer (see {@link PuffAnswer}). Returns the answer it
-     * gave, or "none" when the body cannot answer at all (asleep, in a procedure, riding, or a puff within its last 100 ticks).
+     * gave, or "none" when the body cannot answer at all (asleep, in a procedure, riding, or a puff within its last {@link #PUFF_COOLDOWN} ticks).
      */
     String receive(YukkuriEntity source) {
         long now = entity.level().getGameTime();
@@ -64,36 +67,39 @@ public final class PeerDefense extends Goal {
             }
             return "none";
         }
-        nextPuffResponse = now + 100;
+        nextPuffResponse = now + PUFF_COOLDOWN;
         var p = entity.life().personality();
+        double size = Math.clamp(entity.getBbWidth() / Math.max(.01, source.getBbWidth()) - 1, -1, 1);
+        // The puff itself frightens, and the fear lasts: it is in the relation before this answer is read, so repeats wear a body down.
+        p.relationshipChanged(source.getUUID(), 0, PuffAnswer.arrivalFear(p.boldness(), size));
         var bond = p.relation(source.getUUID());
         double esteem = SocialDisposition.selfEsteem(entity);
         double wariness = SocialDisposition.wariness(entity, bond);
         double insistence = SocialDisposition.insistence(p, esteem, wariness, bond);
-        double size = Math.clamp(entity.getBbWidth() / Math.max(.01, source.getBbWidth()) - 1, -1, 1);
-        int importance = importance();
+        double hunger = contestingFood() ? PuffAnswer.hungerDesperation(entity.life().nutrition()) : 0;
         double confidence = SocialDisposition.confidence(esteem) * (1 - wariness);
         double combat = combatScore(source, bond.fear());
-        var answer = PuffAnswer.decide(new PuffAnswer.Inputs(
-                entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || importance >= 100, importance,
+        var answer = PuffAnswer.decide(new PuffAnswer.Inputs(emergency(),
                 entity.body().healthRatio() <= FLEE_HEALTH, wariness, confidence, size, p.intelligence(), p.boldness(), entity.newbornStage(), entity.pet().owner() != null,
-                insistence >= .52 && combat >= 50 && refusal() == null && Contest.mayPush(entity, source)));
+                insistence >= .52 && combat >= 50 && refusal() == null && Contest.mayPush(entity, source), hunger));
         String result = answer.id();
-        GameplayLog.event(entity, "social", "puff response={} source={} sizeRatio={} intelligence={} calm={} friendliness={} boldness={} importance={} esteem={} wariness={} closeness={} insistence={} combat={}",
+        GameplayLog.event(entity, "social", "puff response={} source={} sizeRatio={} intelligence={} calm={} friendliness={} boldness={} hunger={} fear={} esteem={} wariness={} closeness={} insistence={} combat={}",
                 result, source.getUUID(), entity.getBbWidth()/Math.max(.01,source.getBbWidth()), p.intelligence(),
-                PuffAnswer.calm(p.intelligence(), wariness), p.friendliness(), p.boldness(), importance,
-                esteem, wariness, bond.closeness(), insistence, combat);
+                PuffAnswer.calm(p.intelligence(), wariness), p.friendliness(), p.boldness(), hunger,
+                bond.fear(), esteem, wariness, bond.closeness(), insistence, combat);
         switch (answer) {
             case DANGER_FIRST -> { return result; }
-            case BUSY, CALM -> {
+            case CALM -> {
                 // A glance at the puffer: the plan goes on, but the puff was seen.
                 entity.getLookControl().setLookAt(source, 30, 30);
-                answerFace("puff_" + result, null, answer == PuffAnswer.Answer.CALM ? "pursed" : "surprise", "");
+                answerFace("puff_" + result, null, "pursed", "");
                 return result;
             }
             case CRY, FLINCH -> {
                 entity.getLookControl().setLookAt(source, 30, 30);
                 answerFace("puff_" + result, YukkuriAction.STARTLE, answer == PuffAnswer.Answer.CRY ? "cry" : "surprise", "afraid");
+                // Only a body that was eating or going to eat a yukkuri's flesh is cut off from it: every other flinch is the startle alone.
+                if (answer == PuffAnswer.Answer.FLINCH && entity.cannibalism().eatingFlesh()) shrinkFromFlesh(source, p.boldness());
                 return result;
             }
             case FLEE -> {
@@ -126,13 +132,26 @@ public final class PeerDefense extends Goal {
         entity.beat(beat, face, line);
     }
 
-    private int importance() {
-        // A hunt beat in progress is its own visible answer: the hunter keeps its hunt face and speaks no startle line.
-        if (entity.family().prioritizesBirth() || entity.grief().protecting() || entity.life().hotFloor().active() || entity.predator().hunting()) return 100;
-        if (entity.life().nutrition() < 10 || entity.life().energy() <= 10) return 90;
-        if (entity.family().active() || entity.life().mealTicks() > 0 || active()) return 75;
-        if (entity.life().hasUrgentNeed() || entity.settlement().duties().active() || entity.forageTrip().outing()) return 60;
-        return entity.groupInteraction().active() || entity.social().active() ? 30 : 10;
+    /** A true emergency is its own visible answer (a hunt beat in progress keeps its hunt face and speaks no startle line); nothing else outranks a puff. */
+    private boolean emergency() {
+        return entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || entity.family().prioritizesBirth()
+                || entity.grief().protecting() || entity.life().hotFloor().active() || entity.predator().hunting();
+    }
+
+    /** Eating, or going to eat, a corpse or live prey: the puff is about that meal. */
+    private boolean contestingFood() { return entity.cannibalism().eatingFlesh() || entity.life().mealTicks() > 0; }
+
+    /**
+     * A flinch at the puff of a body whose flesh it is eating or approaching breaks the meal: the bite goes back or is spat out as for any
+     * interruption, and it takes a step back from the puffer, a timid one a little further (2.5-3.5 blocks).
+     */
+    private void shrinkFromFlesh(YukkuriEntity source, int boldness) {
+        entity.cannibalism().stop();
+        entity.life().interrupt();
+        double reach = 2.5 + (1 - Temperament.ramp(boldness, 20, 85));
+        var route = entity.status().reactions().threat().flight().retreatRoute(source.position(), reach);
+        boolean back = route != null && SurfaceApproach.startRetreat(entity, route, 1.1);
+        GameplayLog.event(entity, "social", "puff flinch broke meal source={} stepBack={} reach={}", source.getUUID(), back, reach);
     }
 
     /** Called only after a real hit, push, theft or drive-off attempt. No random draw or unconditional counter-hit. */

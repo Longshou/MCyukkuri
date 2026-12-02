@@ -71,7 +71,7 @@ public final class SocialDisposition {
     }
 
     public static double wariness(YukkuriEntity entity, Relation relation) {
-        return Math.max(ramp(relation.fear(), 15, 60), Math.max(.70 * ramp(entity.mind().unease(), 35, 80),
+        return Math.max(PuffAnswer.fearWariness(relation.fear()), Math.max(.70 * ramp(entity.mind().unease(), 35, 80),
                 .45 * (1 - ramp(entity.body().healthRatio(), .30, .65))));
     }
 
