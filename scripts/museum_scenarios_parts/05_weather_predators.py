@@ -762,7 +762,11 @@ add('pred_noon_shade', 'grove', '正午躲荫，傍晚出猎', '正午躲荫，�
 add('forage_empty','weather','没粮的饿灵梦四处找吃的','没粮的饿灵梦四处找吃的',
     '开始不放食物：先切到空手，饥饿灵梦立即主动搜索（同一游荡状态、流口水表情），搜不到也不定时退回idle；手持苹果时立即走向玩家，再丢下观察接近、吞咽与营养回升；读移速可见紧急修正。真实受阻仍会饿，不指定Goal',
     '约30秒后丢食物',[yk('reimu',0,0,'seeker',nutrition=18,energy=90,lead=True)],
-    env=DAY,spot='pred',give=['minecraft:apple 3'],reads=[('读主动寻粮',f'yukkuri status {sel("seeker")} raw')])
+    env=DAY,spot='pred',give=['minecraft:apple 3'],reads=[('读主动寻粮',f'yukkuri status {sel("seeker")} raw')],
+    # Open ground: the hungry seeker walks real sweep legs (or finds a plant) and never takes its search for a searched-out pen.
+    smoke=dict(ticks=600, expect=[r'\[forage\][^\n]* food search started\b',
+                                  r'\[forage\][^\n]* (?:search sweep destination=BlockPos|food found target=)'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[forage\][^\n]* search came up empty\b']))
 
 add('shared_body','weather','普通种与捕食种同一身体结构','普通种与捕食种同一身体结构',
     '同一主人的宠物普通魔理沙、蕾米莉亚、弗兰共用身体结构。绕到背面看油菊；按钮对照佩妮佩妮和马姆马姆伸缩，再看通用行走。伸缩仍互斥，默认收回；这里只验素材，不代表行为成功',
