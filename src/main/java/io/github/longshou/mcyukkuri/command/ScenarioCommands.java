@@ -955,7 +955,9 @@ public final class ScenarioCommands {
             if (!target.life().waitingForServing() || !owner.getMainHandItem().isEmpty() || ownerAt(c, 2) == 0 || !InteractionDispatch.requireReach(owner, target, 5)) return 0;
             return target.interact(owner, InteractionHand.MAIN_HAND).consumesAction() ? 1 : 0;
         }
-        var stack = switch (item) {
+        // "owner_<item>": the owner's own hand gives it (a pet takes a dose only from its owner); otherwise a passer-by's hand.
+        boolean byOwner = item.startsWith("owner_");
+        var stack = switch (byOwner ? item.substring("owner_".length()) : item) {
             case "empty_hand" -> ItemStack.EMPTY;
             case "wet_cloth" -> new ItemStack(ModItems.WASH_CLOTH.get());
             case "junk" -> new ItemStack(ModItems.JUNK_HEADWEAR.get());
@@ -967,7 +969,11 @@ public final class ScenarioCommands {
         };
         if (stack == null) return 0;
         if (stack.is(ModItems.WASH_CLOTH.get())) CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("Water", 1));
-        var player = FakePlayerFactory.getMinecraft(c.getSource().getLevel());
+        Player player = FakePlayerFactory.getMinecraft(c.getSource().getLevel());
+        if (byOwner) {
+            if (!target.pet().ownedBy(TOOL_OPERATOR) || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+            player = owner;
+        }
         player.setPos(target.getX() + 1, target.getY(), target.getZ());
         var previous = player.getMainHandItem();
         try {
