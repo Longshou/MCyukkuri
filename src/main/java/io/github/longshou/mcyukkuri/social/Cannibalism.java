@@ -32,13 +32,15 @@ import net.minecraft.world.level.pathfinder.Path;
 
 /**
  * The smell of the dead and the taboo of eating one's own kind (komicolle 11518847: eating one's kind is forbidden yet not rare; the dead give off
- * a stench only yukkuri smell). User ruling 2026-10-18: a kind's corpse reeks to every yukkuri, hat or no hat, fresh or not, so there is no
+ * a stench only yukkuri smell). User ruling 2026-10-18: a kind's corpse reeks to every ordinary yukkuri (a predator smells only predator bodies), hat or no hat, fresh or not, so there is no
  * "hatless remains as a sweet". Everything below is project design built on that:
  * <ul>
- * <li>Avoid: any idle individual that is not starving moves away from remains (smell radius {@link RemainsRot#radius}, stronger with decay);
- *     the unease itself is in {@code MindLife.surroundings}.</li>
- * <li>Carrion: only an extremely starved free adult (below 8 nutrition; below 4 for rotten remains) overcomes the disgust and eats remains,
- *     with a heavy rise in unease ("cannibal_guilt"). Willingness depends on hunger, friendliness, self-control and the bond. Pets, owned and house individuals never take part, and the remains of kept
+ * <li>Avoid: any idle individual moves away from remains it smells (smell radius {@link RemainsRot#radius}, stronger with decay;
+ *     what an observer smells is {@link RemainsRot#reeks}); the unease itself is in {@code MindLife.surroundings}. One that was starving
+ *     enough to consider a body and turned it down looks at it for about a second first, or plays the reaction once in place if there is no way out.</li>
+ * <li>Carrion: only a starved free adult (below 4 nutrition) may eat a fresh or stale body of an ordinary kind, never a rotten one or a predator's,
+ *     and only when {@link CannibalDrive#carrion} says so (hunger, friendliness, self-control, kinship and fondness: most refuse even at zero),
+ *     with a heavy rise in unease ("cannibal_guilt"). Pets, owned and house individuals never take part, and the remains of kept
  *     individuals are never eaten. <b>Exception:</b> a body its owner offered to this very child ({@code social/SelfOffering}) is eaten
  *     without disgust, by anyone of that child's age, with grief instead.</li>
  * <li>Hunt: below 12 nutrition with no food in sight, a free adult may bite a living, adult, free-living yukkuri that the intelligence-based
@@ -53,6 +55,14 @@ public final class Cannibalism extends Goal {
     private YukkuriEntity prey;
     private Path away;
     private int elapsed, biteClock, bites, scanWait, smellWait;
+    /** Ticks still to look at a refused body before walking out of its smell (AVOID only; the body is {@link #body}). */
+    private int glance;
+    /** Below this nutrition a body of its kind comes up as food at all; who then eats is {@link CannibalDrive#carrion}. */
+    private static final int CARRION_NUTRITION = 4;
+    /** The visible refusal: about a second looking at the body it will not eat. */
+    private static final int GLANCE_TICKS = 20;
+    /** After leaving (or bearing) a smell the next errand is not a second walk at once. */
+    private static final int SMELL_WAIT = 600;
     /** Remaining loaded ticks, so unloading pauses the cooldown just as it did before persistence. */
     private static final String HUNT_COOLDOWN = "CannibalHuntCooldown";
     private int huntCooldown() { return entity.getPersistentData().getInt(HUNT_COOLDOWN); }
@@ -79,7 +89,7 @@ public final class Cannibalism extends Goal {
         if (mode == Mode.NONE) return null;
         if (entity.life().mealTicks() > 0) return entity.life().activity();
         return switch (mode) {
-            case AVOID -> away == null ? null : Behaviors.CANNIBAL_AVOID;
+            case AVOID -> away == null ? null : glance > 0 ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_AVOID;
             case CARRION -> body == null || !body.isAlive() ? null
                     : entity.distanceToSqr(body) > CARRION_CONTACT_BASE + body.getBbWidth() * body.getBbWidth()
                     ? Behaviors.CANNIBAL_APPROACH : Behaviors.CANNIBAL_WAIT;
@@ -133,10 +143,12 @@ public final class Cannibalism extends Goal {
         var data = remains.data();
         if (CorpseFood.remaining(data) <= 0) return false;
         if (offeredToMe(data)) return entity.isAlive();
+        // A predator's body is no food for an ordinary kind, and nobody takes a rotten one.
+        if (RemainsRot.predator(data) || RemainsRot.stage(data) >= RemainsRot.ROTTEN) return false;
         if (!free() || !entity.family().adult() || !YukkuriConfig.CANNIBAL_CARRION.get() || data.getBoolean("Kept")) return false;
 
-        // Every corpse of a kind reeks; only extreme hunger overcomes it, the more so the further it has decayed.
-        return entity.life().nutrition() < (RemainsRot.stage(data) >= RemainsRot.ROTTEN ? 4 : 8);
+        // Every corpse of a kind reeks; only starvation brings it up at all, and then the stats decide (CannibalDrive.carrion).
+        return entity.life().nutrition() < CARRION_NUTRITION;
     }
     private boolean relatedBody(RemainsEntity remains) {
         var data = remains.data();
@@ -156,14 +168,12 @@ public final class Cannibalism extends Goal {
     private boolean mournsDead() {
         return entity.grieving() || entity.mind().feeling().mourning();
     }
-    private double carrionScore(RemainsEntity remains) {
+    private CannibalDrive carrionDrive(RemainsEntity remains) {
         var p = entity.life().personality();
-        int stage = RemainsRot.stage(remains.data());
         int affection = remains.data().hasUUID("Identity")
                 ? YukkuriWorldData.get(level()).affinity(entity.getUUID(), remains.data().getUUID("Identity")) : 0;
-        return 70 + ((stage >= RemainsRot.ROTTEN ? 4 : 8) - entity.life().nutrition()) * 4
-                - p.friendliness() * .35 - p.selfControl() * .3 - stage * 8
-                - (relatedBody(remains) ? 20 : 0) - Math.max(0, affection) * .2;
+        return CannibalDrive.carrion(entity.life().nutrition(), RemainsRot.stage(remains.data()), p.friendliness(), p.selfControl(),
+                relatedBody(remains), affection);
     }
     private CannibalDrive huntDrive(YukkuriEntity target) {
         var p = entity.life().personality();
@@ -241,12 +251,16 @@ public final class Cannibalism extends Goal {
         if (beginGuard()) return true;
         float nutrition = entity.life().nutrition();
         boolean foodAvailable = ordinaryFoodAvailable();
+        RemainsEntity refused = null;
         if (entity.life().canEat() && !foodAvailable && nutrition < 40) {
             var meal = level().getEntitiesOfClass(RemainsEntity.class, entity.getBoundingBox().inflate(12, 4, 12), this::mayEat).stream()
                     .filter(this::reachable).min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
-            if (meal != null && (offeredToMe(meal.data()) || decide("carrion", meal, new CannibalDrive(carrionScore(meal), 35), true))) {
-                body = meal; offeredBody = offeredToMe(meal.data());
-                return begin(Mode.CARRION, offeredBody ? "offered" : "carrion");
+            if (meal != null) {
+                if (offeredToMe(meal.data()) || decide("carrion", meal, carrionDrive(meal), true)) {
+                    body = meal; offeredBody = offeredToMe(meal.data());
+                    return begin(Mode.CARRION, offeredBody ? "offered" : "carrion");
+                }
+                refused = meal;
             }
         }
         if (!foodAvailable && readyToHunt()) {
@@ -255,8 +269,9 @@ public final class Cannibalism extends Goal {
                 prey = target; return begin(Mode.HUNT, "hunt");
             }
         }
-        if (smellWait == 0 && nutrition >= 8 && !mournsDead()) {
-            var source = RemainsRot.source(level(), entity.position(), remains -> !mateBody(remains));
+        // Who eats has been decided above, so hunger no longer keeps it from leaving the smell; a body it just refused is looked at first.
+        if (smellWait == 0 && !mournsDead()) {
+            var source = RemainsRot.source(entity, entity.position(), remains -> !mateBody(remains));
             var wrap = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(3),
                     other -> other != entity && other.isAlive() && other.leafSwaddle().smells()
                             && !entity.family().caresFor(other) && entity.distanceToSqr(other) <= 9).stream()
@@ -266,8 +281,20 @@ public final class Cannibalism extends Goal {
                 // The destination lies beyond the smell, not merely away from the body.
                 double clear = source != null ? RemainsRot.radius(source.stage()) + 2 : 5;
                 var route = entity.status().reactions().threat().flight().retreatRoute(smellAt, clear + 2);
-                if (route != null && Vec3.atBottomCenterOf(route.getTarget()).distanceToSqr(smellAt) >= clear * clear) {
-                    away = route; return begin(Mode.AVOID, "stench");
+                boolean out = route != null && Vec3.atBottomCenterOf(route.getTarget()).distanceToSqr(smellAt) >= clear * clear;
+                var turnedDown = source == null ? null : refused;
+                if (turnedDown != null)
+                    GameplayLog.limited(entity, "cannibal", "carrion.turned_down", 200, "carrion refused body={} then={}", () -> new Object[]{
+                            turnedDown.getUUID(), out ? "avoid" : "stay"});
+                if (out) {
+                    away = route;
+                    if (turnedDown != null) { body = turnedDown; glance = GLANCE_TICKS; }
+                    return begin(Mode.AVOID, "stench");
+                }
+                if (turnedDown != null) {
+                    // No way out of the smell: the same reaction once, in place, then it bears it (smellWait limits the repeat).
+                    entity.showReaction("teary", "stench", FaceTier.Tier.MEDIUM);
+                    smellWait = SMELL_WAIT;
                 }
             }
         }
@@ -321,8 +348,8 @@ public final class Cannibalism extends Goal {
     @Override public boolean canContinueToUse() {
         if (!eligible() || elapsed > (mode == Mode.AVOID ? 240 : 600)) return false;
         return switch (mode) {
-            case AVOID -> !entity.getNavigation().isDone() && entity.getNavigation().getPath() == away
-                    && (elapsed % 10 != 0 || RemainsRot.source(level(), entity.position()) != null);
+            case AVOID -> glance > 0 || !entity.getNavigation().isDone() && entity.getNavigation().getPath() == away
+                    && (elapsed % 10 != 0 || RemainsRot.source(entity, entity.position(), remains -> !mateBody(remains)) != null);
             case CARRION -> body != null && body.isAlive() && mayEat(body);
             case HUNT -> prey != null && prey.isAlive() && !prey.body().dying() && bites < 6 && entity.life().nutrition() < 30
                     && combatFit() && Headwear.fairGame(entity, prey) && !Recognition.grotesque(prey);
@@ -336,11 +363,7 @@ public final class Cannibalism extends Goal {
     @Override public void start() {
         running = true;
         entity.life().interrupt(); entity.social().stop();
-        if (mode == Mode.AVOID) {
-            entity.showReaction("teary", "stench", FaceTier.Tier.MEDIUM);
-            SurfaceApproach.startRetreat(entity, away, 1.1);
-            away = entity.getNavigation().getPath();
-        }
+        if (mode == Mode.AVOID) { if (glance == 0) retreat(); }
         else if (mode == Mode.HUNT) entity.showReaction("neutral", "hunt_sweet", FaceTier.Tier.MEDIUM);
         else if (mode == Mode.GUARD) entity.showReaction("angry", "puff", FaceTier.Tier.MEDIUM);
         GameplayLog.limited(entity, "cannibal", "start." + mode, 200, "started mode={} body={} prey={} nutrition={}",
@@ -350,11 +373,23 @@ public final class Cannibalism extends Goal {
         elapsed++;
         if (biteClock > 0) biteClock--;
         switch (mode) {
+            case AVOID -> { if (glance > 0) lookAtRefused(); }
             case CARRION -> carrion();
             case HUNT -> hunt();
             case GUARD -> guard();
             default -> { }
         }
+    }
+    /** The refused body is looked at where it stands; then the usual walk out of the smell. */
+    private void lookAtRefused() {
+        entity.getLookControl().setLookAt(body, 30, 30);
+        EcologyMovement.halt(entity);
+        if (--glance == 0) retreat();
+    }
+    private void retreat() {
+        entity.showReaction("teary", "stench", FaceTier.Tier.MEDIUM);
+        SurfaceApproach.startRetreat(entity, away, 1.1);
+        away = entity.getNavigation().getPath();
     }
     private void carrion() {
         entity.getLookControl().setLookAt(body, 30, 30);
@@ -454,11 +489,11 @@ public final class Cannibalism extends Goal {
         if (mode != Mode.NONE) GameplayLog.limited(entity, "cannibal", "stop." + mode, 200,
                 "stopped mode={} body={} prey={} elapsed={} bites={} last={} nutrition={}",
                 mode, body == null ? null : body.getUUID(), prey == null ? null : prey.getUUID(), elapsed, bites, lastReason, entity.life().nutrition());
-        if (mode == Mode.AVOID) smellWait = 600; // only after it has left (or given up): the next errand is not a second walk at once
+        if (mode == Mode.AVOID) smellWait = SMELL_WAIT; // only after it has left (or given up)
         if (mode == Mode.HUNT) entity.getPersistentData().putInt(HUNT_COOLDOWN, 3000);
         if (mode == Mode.CARRION && bites > 0 && offeredBody) { entity.mind().add(15, "offered_grief"); entity.showReactionDelayed("blank_cry", "offer_grief", 100, 20); }
         offeredBody = false;
-        mode = Mode.NONE; body = null; prey = null; away = null;
+        mode = Mode.NONE; body = null; prey = null; away = null; glance = 0;
         EcologyMovement.halt(entity);
         scanWait = wasGuard ? 10 : 60;
     }

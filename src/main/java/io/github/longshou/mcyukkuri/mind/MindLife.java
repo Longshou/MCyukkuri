@@ -434,7 +434,7 @@ public final class MindLife {
                 var group = entity.settlement().groupId();
                 if (d <= 6.25 && y.isAlive() && !Bonds.recordedMate(entity, y) && (group == null || !group.equals(y.settlement().groupId()))
                         && !Bonds.biological(entity, y)) strangers++;
-            } else if (other instanceof RemainsEntity && d <= 36 && entity.hasLineOfSight(other)) corpse = true;
+            } else if (other instanceof RemainsEntity remains && d <= 36 && RemainsRot.reeks(entity, remains.data()) && entity.hasLineOfSight(other)) corpse = true;
             else if (other instanceof ItemEntity item && d <= 9 && item.getItem().is(ModItems.WASTE.get())) waste = true;
         }
         // Kept and house individuals live in pens and colonies by design; their keepers manage the pressure.
@@ -442,8 +442,8 @@ public final class MindLife {
             if (strangers >= 10) put("crowded", 2); else if (strangers >= 6) put("crowded", 1);
         }
         if (corpse) put("corpse", 1);
-        // The smell of stale and rotten remains carries farther than sight and needs no line of sight (body/RemainsRot).
-        float stench = RemainsRot.pressureAt(level, entity.position());
+        // The smell carries farther than sight and needs no line of sight; what counts as a corpse (sight too) is body/RemainsRot.reeks.
+        float stench = RemainsRot.pressureFor(entity, entity.position());
         if (stench > 0) put("stench", stench);
         // Droppings lying on the ground (life/Poops) smell like loose ones within three blocks.
         if (!waste && !Poops.near(level, entity.blockPosition(), 3, 2).isEmpty()) waste = true;
