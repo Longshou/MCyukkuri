@@ -224,9 +224,10 @@ public final class WoundComfort {
         return victim.mind().feeling().cowed() ? "chastened" : null;
     }
 
-    /** A cowed one is comforted by its own young only, which sees it so and is not busy with a grip's aftermath (family/KinWitness). */
+    /** A cowed one is comforted by its own young only (not one grown up), which sees it so and is not busy with a grip's aftermath (family/KinWitness). */
     private String chastenedReason(YukkuriEntity parent, boolean noticing) {
         if (!Bonds.parentOf(parent, entity)) return "not_my_parent";
+        if (entity.family().adult()) return "grown";
         if (entity.kinWitness().active() || parent.kinWitness().active()) return "kin_witness";
         return noticing && !Senses.sees(entity, parent) ? "not_seen" : null;
     }
@@ -353,8 +354,9 @@ public final class WoundComfort {
         }
         if (kinDelay < 0 || now - kinSeenAt < kinDelay) return false;
         long waited = now - kinSeenAt;
-        kinSeen = null;
+        // A refused start keeps the hesitation already served: the next scan tries again rather than waiting it all over.
         if (!begin(parent, true)) return false;
+        kinSeen = null;
         GameplayLog.event(entity, "kin", "comfort approach child={} parent={} waited={} course={}", entity.getId(), parent.getId(), waited, feeling.describe());
         return true;
     }

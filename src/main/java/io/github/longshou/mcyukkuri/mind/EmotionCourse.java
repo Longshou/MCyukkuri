@@ -146,7 +146,7 @@ public final class EmotionCourse {
     /** Still cowed by its owner's discipline: the aftermath has not reached its fading tail (tearful meals, the nest time-out). */
     public boolean chastened() { return disciplined() && stage() != Stage.FADING; }
     /**
-     * Low over what its owner's hand did and not yet through the worst of it: a discipline aftermath, or the grief of its hat taken
+     * Low over what its owner's hand did and not yet through the worst of it: a discipline aftermath, or the grief of its accessory lost (taken, shattered or burned)
      * (F 6.2.10 受罚后: scold, ornament lost, sent to the nest). What its own young comes to comfort ({@link KinComfort}).
      */
     public boolean cowed() { return kind != null && stage() != Stage.FADING && (disciplined() || origin == EmotionEvent.ACCESSORY_LOST); }
