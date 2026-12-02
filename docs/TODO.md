@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 甜度 P3：美术（失神泪脸、泪痕三档、甜度台词） | `.worktrees/wp-sweet-art` | standards/yukkuri-library face sources (glazed_teary, stain overlay), dialogue lines edge_mutter/betrayed/no_hope/sweet_taste/lick_sweet |
 | 甜度 v4 P1：清理甜度读取方、甜化改名苦闷 | `.worktrees/wp-sweet-readers` |  |
+| 甜度 v4 P5：加工所四档馒头外观 | `.worktrees/wp-manju-tier` | src/main/java/io/github/longshou/mcyukkuri/plant/StasisChillerBlockEntity.java, src/main/java/io/github/longshou/mcyukkuri/client/ClientEvents.java, docs/features/human-world.md |
 
 ## 玩法待办
 
