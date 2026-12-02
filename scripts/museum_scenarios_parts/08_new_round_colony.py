@@ -353,7 +353,10 @@ _carrion_lines = []
 for _label, _x, _z, _friend, _control, _bold in (
         ('guard', -18, 0, 95, 95, 95), ('eat', 18, 0, 10, 10, 15), ('refuse', 0, -20, 95, 95, 10)):
     _dead = uid('carrion', _label)
+    # Each group stands in its own fence pen so a starving mate only ever meets its own partner's remains (another group's non-kin body is, by design, eaten).
     _carrion_lines += [
+        box(_x - 3, 0, _z - 3, _x + 6, 0, _z - 3, 'minecraft:oak_fence'), box(_x - 3, 0, _z + 6, _x + 6, 0, _z + 6, 'minecraft:oak_fence'),
+        box(_x - 3, 0, _z - 3, _x - 3, 0, _z + 6, 'minecraft:oak_fence'), box(_x + 6, 0, _z - 3, _x + 6, 0, _z + 6, 'minecraft:oak_fence'),
         remains(_x, _z, 'body_' + _label, ident=_dead, food=6),
         yk('reimu', _x + 5, _z, 'starving_' + _label, label='饿油', uuid=uid('carrion', 'starving_' + _label), nutrition=2, energy=95,
            friendliness=10, self_control=10, boldness=50, lead=_label == 'guard'),
@@ -363,7 +366,7 @@ for _label, _x, _z, _friend, _control, _bold in (
            kin=f'Partner:{uuid_nbt(_dead)}')]
 add('carrion', 'body', '饿极：护尸、食尸或拒食', '饿极：护尸、食尸或拒食',
     '三组同样饥饿（营养 2），各有有限遗体和食尸者。饿油友善与自制都只有 10，是少数肯吃陌生新鲜遗体的个体；伴侣是亲属，意愿再减 20，就连低友善的伴侣也不吃自己伴侣的遗体。伴侣只改友善、自制、胆量：左大胆护尸走近攻击，右低友善不护也不吃，北边胆小拒食但在尸边噗咕。读decision、score、last和实际Goal；攻击须真实接触，目标停止食尸后短暂观察再结束，吃空留壳、搬运不补资源',
-    '约5–20秒，长期饥饿和伤势可能改变选择', _carrion_lines, note=NEW, vantage=(0, 14),
+    '约5–20秒，长期饥饿和伤势可能改变选择', _carrion_lines, note=NEW, vantage=(10, 14),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
            for label in ('guard','eat','refuse') for role in ('mate','starving')],
     smoke=dict(ticks=900, expect=[
@@ -580,9 +583,9 @@ add('sacrifice', 'weather', '亲油引开捕食种保护孩子', '亲油引开�
     '芙兰先选小灵梦，亲油决定帮助后靠近、噗咕挑衅，芙兰转怒追亲油，亲油再逃跑；读protection阶段与真实目标，子油按亲密度和友善度分支说话，保留真实拒绝及危险。转怒后为战斗态：俯冲命中1.5伤、两次命中至少隔2秒、不产生食物；亲油被杀后芙兰原地稳住约5秒；读predator的mode、rest。'
     '低意愿对照：生成后立刻点“亲油友善降到10”，仍有机会引开追击；读 behavior.protection 的 chance、decision，不能以一次仍追亲油判失败',
     '约 30 秒内；概率行为可重新生成对比', [
-        yk('reimu', 0, 0, 'parent', uuid=_guard_parent, yaw=-90, lead=True, label='亲油', friendliness=90, boldness=60, attachment=60, **pair_ready()),
-        yk('reimu', 3, 1, 'child', stage='child', uuid=_guard_child, yaw=-90, label='子油', nutrition=95, kin=kin_of(Mother=_guard_parent)),
-        yk('flandre', 12, 0, 'pred', yaw=90, label='捕食者', nutrition=100, energy=100), set_status('pred', 'needs.nutrition', 10),
+        yk('reimu', 0, 0, 'parent', uuid=_guard_parent, yaw=-90, lead=True, label='亲油', friendliness=90, boldness=60, attachment=60, intelligence=20, **pair_ready()),
+        yk('reimu', 7, 1, 'child', stage='child', uuid=_guard_child, yaw=-90, label='子油', nutrition=95, kin=kin_of(Mother=_guard_parent)),
+        yk('flandre', 15, 0, 'pred', yaw=90, label='捕食者', nutrition=100, energy=100), set_status('pred', 'needs.nutrition', 10),
         # A child raised by her is close to her (the worry reaction needs affinity >= 40).
         f'yukkuri status relate {sel("child")} {sel("parent")} 80', f'yukkuri status relate {sel("parent")} {sel("child")} 80'],
     env=DAY, spot='pred', vantage=(6, 14), note=NEW,
