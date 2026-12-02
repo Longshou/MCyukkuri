@@ -30,9 +30,18 @@ public final class CorpseFood {
         return remaining(remains);
     }
 
+    /**
+     * Whether anyone may still eat from these remains: something is left, they have not rotted through and the water has not dissolved
+     * them (user ruling 2026-12-03: remains rotten past a point are eaten by nobody). Ordinary yukkuri also take the foul stale body
+     * (see {@link #bite}); the predators' stricter rule (fresh, not foul) lives in their own choice.
+     */
+    public static boolean edible(CompoundTag remains) {
+        return remaining(remains) > 0 && RemainsRot.stage(remains) < RemainsRot.ROTTEN && RemainsWater.stage(remains) < RemainsWater.DISSOLVING;
+    }
+
     /** Atomically removes up to {@code requested} portions from world remains. */
     public static BodyFood.Bite take(RemainsEntity remains, float requested) {
-        if (remains == null || remains.level().isClientSide) return BodyFood.Bite.EMPTY;
+        if (remains == null || remains.level().isClientSide || !edible(remains.data())) return BodyFood.Bite.EMPTY;
         ItemStack stack = remains.remains();
         BodyFood.Bite bite = take(stack, requested);
         if (bite.isEmpty()) return bite;
@@ -62,6 +71,7 @@ public final class CorpseFood {
     public static BodyFood.Bite take(ItemStack remains, float requested) {
         if (!isRemains(remains) || !Float.isFinite(requested) || requested <= 0) return BodyFood.Bite.EMPTY;
         CompoundTag data = data(remains);
+        if (!edible(data)) return BodyFood.Bite.EMPTY;
         float available = remaining(data);
         float portions = Math.min(available, requested);
         if (portions <= 0) return BodyFood.Bite.EMPTY;
@@ -85,7 +95,7 @@ public final class CorpseFood {
         int stage = RemainsRot.stage(remains);
         boolean offered = RemainsRot.offered(remains);
         boolean foul = remains.getBoolean("FoodFoul");
-        if (stage >= RemainsRot.ROTTEN || foul) return new BodyFood.Bite(portions, portions * 30, 90, "foul");
+        if (foul) return new BodyFood.Bite(portions, portions * 30, 90, "foul");
         if (stage == RemainsRot.STALE) return new BodyFood.Bite(portions, portions * 40, 60, "stale");
         float nutrition = offered ? 60 : 50;
         return new BodyFood.Bite(portions, portions * nutrition, offered ? 0 : 30, "fresh");

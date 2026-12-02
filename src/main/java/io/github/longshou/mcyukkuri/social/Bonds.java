@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import java.util.Set;
@@ -96,6 +98,36 @@ public final class Bonds {
         var data = FamilyData.get((ServerLevel) observer.level());
         return corpseMate(observer, dead, deadPartner) || data.socialKin(observer.getUUID(), dead)
                 || data.related(observer.getUUID(), dead);
+    }
+    /** How the dead one related to {@code observer}: mate (the corpse's partner copy counts), own child, mother, father, or anyone else. */
+    public static Lost lostRelation(YukkuriEntity observer, UUID lost, UUID lostPartner) {
+        var family = observer.family();
+        if (corpseMate(observer, lost, lostPartner)) return Lost.PARTNER;
+        if (FamilyData.get((ServerLevel) observer.level()).children(observer.getUUID()).contains(lost)) return Lost.CHILD;
+        if (lost.equals(family.mother())) return Lost.MOTHER;
+        if (lost.equals(family.father())) return Lost.FATHER;
+        return Lost.OTHER;
+    }
+    /**
+     * How close the lost one was, 0.25-1: mate and own young 1, parents .9 (both by how fond of them it was, at least .3); anyone else
+     * (siblings, foster kin, a keeper) by that fondness and its own attachment. A null {@code lost} (nothing known) is .9. Shared by
+     * the grief of mind/EmotionCourse and the tolerance of the stench in body/RemainsRot.
+     */
+    public static float closeness(YukkuriEntity observer, UUID lost, UUID lostPartner) {
+        if (lost == null) return .9f;
+        float base = switch (lostRelation(observer, lost, lostPartner)) {
+            case PARTNER, CHILD -> 1;
+            case MOTHER, FATHER -> .9f;
+            case OTHER -> 0;
+        };
+        float fond = (float) SocialDisposition.ramp(YukkuriWorldData.get((ServerLevel) observer.level()).affinity(observer.getUUID(), lost), 0, 60);
+        if (base == 0) return .25f + .45f * fond + .2f * observer.life().personality().attachment() / 100f;
+        return Math.clamp(base * (.85f + .3f * fond), .3f, 1);
+    }
+    /** {@link #closeness} for a body on the ground: 0 for one that is neither kin nor ever liked (a stranger's corpse binds nobody). */
+    public static float corpseCloseness(YukkuriEntity observer, UUID dead, UUID deadPartner) {
+        boolean liked = YukkuriWorldData.get((ServerLevel) observer.level()).affinity(observer.getUUID(), dead) > 0;
+        return liked || corpseKin(observer, dead, deadPartner) ? closeness(observer, dead, deadPartner) : 0;
     }
     public static boolean trustedPlayer(YukkuriEntity y, UUID player) {
         var p = y.life().personality();

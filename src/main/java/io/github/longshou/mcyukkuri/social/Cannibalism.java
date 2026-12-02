@@ -35,10 +35,12 @@ import net.minecraft.world.level.pathfinder.Path;
  * a stench only yukkuri smell). User ruling 2026-10-18: a kind's corpse reeks to every ordinary yukkuri (a predator smells only predator bodies), hat or no hat, fresh or not, so there is no
  * "hatless remains as a sweet". Everything below is project design built on that:
  * <ul>
- * <li>Avoid: any idle individual moves away from remains it smells (smell radius {@link RemainsRot#radius}, stronger with decay;
- *     what an observer smells is {@link RemainsRot#reeks}); the unease itself is in {@code MindLife.surroundings}. One that was starving
+ * <li>Avoid: any idle individual walks out of remains' smell once it exceeds what it bears (the gradient and tolerance are in
+ *     {@link RemainsRot}: kin and mourners bear more, a rotten body outstinks every tolerance; what an observer smells is
+ *     {@link RemainsRot#reeks}); the wish to leave grows with the excess, which sets how far, how fast and how soon it looks again.
+ *     The unease itself is in {@code MindLife.surroundings}. One that was starving
  *     enough to consider a body and turned it down looks at it for about a second first, or plays the reaction once in place if there is no way out.</li>
- * <li>Carrion: only a starved free adult (below 4 nutrition) may eat a fresh or stale body of an ordinary kind, never a rotten one or a predator's,
+ * <li>Carrion: only a starved free adult (below 4 nutrition) may eat a fresh or stale body of an ordinary kind, never a rotten one ({@link CorpseFood#edible}, not even an offered one) or a predator's,
  *     and only when {@link CannibalDrive#carrion} says so (hunger, friendliness, self-control, kinship and fondness: most refuse even at zero),
  *     with a heavy rise in unease ("cannibal_guilt"). Pets, owned and house individuals never take part, and the remains of kept
  *     individuals are never eaten. <b>Exception:</b> a body its owner offered to this very child ({@code social/SelfOffering}) is eaten
@@ -74,6 +76,9 @@ public final class Cannibalism extends Goal {
     private int guardCooldown;
     private boolean guardAttacks;
     private int guardQuietTicks;
+    /** The smell it is walking out of (null for a leaf swaddle) and how badly it wants out: set at AVOID's start, they set its pace, face and next wait. */
+    private RemainsRot.Source avoiding;
+    private double avoidDesire, avoidSpeed;
 
     public Cannibalism(YukkuriEntity entity) { this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); scanWait = 40 + entity.getRandom().nextInt(60); }
 
@@ -132,7 +137,7 @@ public final class Cannibalism extends Goal {
 
     /** A body its owner offered to this very individual (social/SelfOffering). */
     private boolean offeredToMe(CompoundTag data) {
-        if (!data.getBoolean("Offered")) return false;
+        if (!RemainsRot.offered(data)) return false;
         if (data.hasUUID("OfferedTo") && data.getUUID("OfferedTo").equals(entity.getUUID())) return true;
         // The same finite offered body can feed the donor's other dependent children too.
         return !entity.family().adult() && data.hasUUID("Identity")
@@ -141,10 +146,11 @@ public final class Cannibalism extends Goal {
     /** Whether this individual could bring itself to eat these remains right now. */
     public boolean mayEat(RemainsEntity remains) {
         var data = remains.data();
-        if (CorpseFood.remaining(data) <= 0) return false;
+        // Nobody takes a rotten or dissolved body, not even one offered to it (a stale offered body is no longer an offering).
+        if (!CorpseFood.edible(data)) return false;
         if (offeredToMe(data)) return entity.isAlive();
-        // A predator's body is no food for an ordinary kind, and nobody takes a rotten one.
-        if (RemainsRot.predator(data) || RemainsRot.stage(data) >= RemainsRot.ROTTEN) return false;
+        // A predator's body is no food for an ordinary kind.
+        if (RemainsRot.predator(data)) return false;
         if (!free() || !entity.family().adult() || !YukkuriConfig.CANNIBAL_CARRION.get() || data.getBoolean("Kept")) return false;
 
         // Every corpse of a kind reeks; only starvation brings it up at all, and then the stats decide (CannibalDrive.carrion).
@@ -154,20 +160,8 @@ public final class Cannibalism extends Goal {
         var data = remains.data();
         return data.hasUUID("Identity") && kin(data.getUUID("Identity"), data.hasUUID("Partner") ? data.getUUID("Partner") : null);
     }
-    /** The remains of its own mate: what it mourns beside, never what it runs from. */
-    private boolean mateBody(RemainsEntity remains) {
-        var data = remains.data();
-        return Bonds.corpseMate(entity, data.hasUUID("Identity") ? data.getUUID("Identity") : null,
-                data.hasUUID("Partner") ? data.getUUID("Partner") : null);
-    }
-    /**
-     * Grief outranks the smell of the dead while it lasts, for a body and for a young that sees its parent mourn
-     * (mind/EmotionCourse: the course runs longer the closer and more attached it was). The smell complaint waits until
-     * the course fades; the remains' decay only decides how far the stench then carries.
-     */
-    private boolean mournsDead() {
-        return entity.grieving() || entity.mind().feeling().mourning();
-    }
+    /** Whether it is running its defence of this very body (its guard raises the stench it bears, body/RemainsRot). */
+    public boolean guards(RemainsEntity remains) { return running && mode == Mode.GUARD && body == remains; }
     private CannibalDrive carrionDrive(RemainsEntity remains) {
         var p = entity.life().personality();
         int affection = remains.data().hasUUID("Identity")
@@ -273,24 +267,33 @@ public final class Cannibalism extends Goal {
             }
         }
         // Who eats has been decided above, so hunger no longer keeps it from leaving the smell; a body it just refused is looked at first.
-        if (smellWait == 0 && !mournsDead()) {
-            var source = RemainsRot.source(entity, entity.position(), remains -> !mateBody(remains));
+        if (smellWait == 0) {
+            // What it feels is the smell above what it bears (tolerance of kin and mourners included): see body/RemainsRot.
+            var smelt = RemainsRot.worst(RemainsRot.sources(entity, entity.position(), 0), entity.position());
+            var source = smelt == null ? null : smelt.remains();
             var wrap = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(3),
                     other -> other != entity && other.isAlive() && other.leafSwaddle().smells()
                             && !entity.family().caresFor(other) && entity.distanceToSqr(other) <= 9).stream()
                     .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
             Vec3 smellAt = source != null ? source.position() : wrap != null ? wrap.position() : null;
             if (smellAt != null) {
-                // The destination lies beyond the smell, not merely away from the body.
-                double clear = source != null ? RemainsRot.radius(source.stage()) + 2 : 5;
+                // The destination lies beyond the point where the smell has fallen to what it bears, further the more it suffers.
+                double excess = smelt == null ? 0 : smelt.excess(entity.position());
+                double desire = smelt == null ? 1 : RemainsRot.desire(excess);
+                double clear = smelt == null ? 5 : RemainsRot.leaveDistance(smelt.tolerance(), smelt.progress(), desire);
                 var route = entity.status().reactions().threat().flight().retreatRoute(smellAt, clear + 2);
                 boolean out = route != null && Vec3.atBottomCenterOf(route.getTarget()).distanceToSqr(smellAt) >= clear * clear;
                 var turnedDown = source == null ? null : refused;
+                if (smelt != null) GameplayLog.limited(entity, "cannibal", "avoid.decide", 100,
+                        "stench body={} rot={} distance={} intensity={} tolerance={} excess={} desire={} leaveTo={} route={}", () -> new Object[]{
+                            source.getUUID(), RemainsRot.id(source.stage()), entity.position().distanceTo(smellAt), smelt.intensity(entity.position()),
+                            smelt.tolerance(), excess, desire, clear, out ? "found" : "none"});
                 if (turnedDown != null)
                     GameplayLog.limited(entity, "cannibal", "carrion.turned_down", 200, "carrion refused body={} then={}", () -> new Object[]{
                             turnedDown.getUUID(), out ? "avoid" : "stay"});
                 if (out) {
-                    away = route;
+                    away = route; avoiding = smelt;
+                    avoidDesire = desire; avoidSpeed = smelt == null ? 1.1 : RemainsRot.leaveSpeed(desire);
                     if (turnedDown != null) { body = turnedDown; glance = GLANCE_TICKS; }
                     return begin(Mode.AVOID, "stench");
                 }
@@ -351,8 +354,9 @@ public final class Cannibalism extends Goal {
     @Override public boolean canContinueToUse() {
         if (!eligible() || elapsed > (mode == Mode.AVOID ? 240 : 600)) return false;
         return switch (mode) {
+            // It stops walking where the smell has fallen to what it bears, which lies short of the destination (leaveDistance adds room): no flapping at the edge.
             case AVOID -> glance > 0 || !entity.getNavigation().isDone() && entity.getNavigation().getPath() == away
-                    && (elapsed % 10 != 0 || RemainsRot.source(entity, entity.position(), remains -> !mateBody(remains)) != null);
+                    && (elapsed % 10 != 0 || RemainsRot.worst(RemainsRot.sources(entity, entity.position(), 0), entity.position()) != null);
             case CARRION -> body != null && body.isAlive() && mayEat(body);
             case HUNT -> prey != null && prey.isAlive() && !prey.body().dying() && bites < 6 && entity.life().nutrition() < 30
                     && combatFit() && Headwear.fairGame(entity, prey) && !Recognition.grotesque(prey);
@@ -390,8 +394,8 @@ public final class Cannibalism extends Goal {
         if (--glance == 0) retreat();
     }
     private void retreat() {
-        entity.showReaction("teary", "stench", FaceTier.Tier.MEDIUM);
-        SurfaceApproach.startRetreat(entity, away, 1.1);
+        entity.showReaction(avoidDesire >= .4 ? "teary" : "pursed", "stench", FaceTier.Tier.MEDIUM);
+        SurfaceApproach.startRetreat(entity, away, avoidSpeed);
         away = entity.getNavigation().getPath();
     }
     private void carrion() {
@@ -495,11 +499,18 @@ public final class Cannibalism extends Goal {
         if (mode != Mode.NONE) GameplayLog.limited(entity, "cannibal", "stop." + mode, 200,
                 "stopped mode={} body={} prey={} elapsed={} bites={} last={} nutrition={}",
                 mode, body == null ? null : body.getUUID(), prey == null ? null : prey.getUUID(), elapsed, bites, lastReason, entity.life().nutrition());
-        if (mode == Mode.AVOID) smellWait = SMELL_WAIT; // only after it has left (or given up)
+        if (mode == Mode.AVOID) {
+            // Only after it has left (or given up); the harder it suffered the sooner it looks again.
+            smellWait = RemainsRot.leaveWait(avoidDesire);
+            if (avoiding != null) GameplayLog.limited(entity, "cannibal", "avoid.end", 100,
+                    "stench avoid ended body={} distance={} intensity={} tolerance={} excess={} elapsed={} wait={}", () -> new Object[]{
+                        avoiding.remains().getUUID(), entity.position().distanceTo(avoiding.remains().position()), avoiding.intensity(entity.position()),
+                        avoiding.tolerance(), avoiding.excess(entity.position()), elapsed, smellWait});
+        }
         if (mode == Mode.HUNT) entity.getPersistentData().putInt(HUNT_COOLDOWN, 3000);
         if (mode == Mode.CARRION && bites > 0 && offeredBody) { entity.mind().add(15, "offered_grief"); entity.showReactionDelayed("blank_cry", "offer_grief", 100, 20); }
         offeredBody = false;
-        mode = Mode.NONE; body = null; prey = null; away = null; glance = 0;
+        mode = Mode.NONE; body = null; prey = null; away = null; avoiding = null; glance = 0;
         EcologyMovement.halt(entity);
         scanWait = wasGuard ? 10 : 60;
     }

@@ -14,10 +14,10 @@ import io.github.longshou.mcyukkuri.family.FamilyTableau;
 import io.github.longshou.mcyukkuri.family.KinComfort;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
-import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.RumpDance;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
@@ -125,6 +125,8 @@ public final class EmotionCourse {
     public Kind kind() { return kind; }
     public Stage stage() { return kind == null ? Stage.NONE : Stage.at(elapsed, length); }
     public UUID about() { return about; }
+    /** How far its grief about exactly this one has come ({@link Stage#NONE} when it grieves about anyone else or not at all). */
+    public Stage griefStageFor(UUID lost) { return kind == Kind.GRIEF && lost.equals(about) ? stage() : Stage.NONE; }
     /** How hard the running course hits, 0-1 (the discipline's own power, deepened by each further scold). */
     public float strength() { return strength; }
     /** The whole length of the running course in ticks (0 when none runs). */
@@ -670,27 +672,8 @@ public final class EmotionCourse {
         };
     }
 
-    /** Mate and own young 1, parents .9; anyone else (siblings, foster kin, a keeper) by how fond of them it was and its attachment. */
-    private float closeness(UUID lost) {
-        if (lost == null) return .9f;
-        float base = switch (lostRelation(lost, FamilyData.get((ServerLevel)entity.level()))) {
-            case PARTNER, CHILD -> 1;
-            case MOTHER, FATHER -> .9f;
-            case OTHER -> 0;
-        };
-        int fondness = YukkuriWorldData.get((ServerLevel)entity.level()).affinity(entity.getUUID(), lost);
-        if (base == 0) return .25f + .45f * ramp(fondness, 0, 60) + .2f * entity.life().personality().attachment() / 100f;
-        return Math.clamp(base * (.85f + .3f * ramp(fondness, 0, 60)), .3f, 1);
-    }
-
-    private Lost lostRelation(UUID lost, FamilyData data) {
-        var family = entity.family();
-        if (lost.equals(family.partner())) return Lost.PARTNER;
-        if (data.children(entity.getUUID()).contains(lost)) return Lost.CHILD;
-        if (lost.equals(family.mother())) return Lost.MOTHER;
-        if (lost.equals(family.father())) return Lost.FATHER;
-        return Lost.OTHER;
-    }
+    /** Mate and own young 1, parents .9; anyone else by how fond of them it was and its attachment (the one rule is {@link Bonds#closeness}). */
+    private float closeness(UUID lost) { return Bonds.closeness(entity, lost, null); }
 
     private boolean hasDependants() {
         var data = FamilyData.get((ServerLevel)entity.level());
@@ -763,7 +746,7 @@ public final class EmotionCourse {
             var person = data.person(about);
             // Social hurt and exile also use GRIEF. A vow addresses a confirmed death.
             if (person != null && person.status == FamilyData.Status.DEAD) {
-                var lost = lostRelation(about, data);
+                var lost = Bonds.lostRelation(entity, about, null);
                 var t = entity.life().personality().temperament();
                 String event = GriefVow.event(lost, t.is(Gate.SELFISH), hasDependants());
                 if (event != null) return vow(event, lost, GriefVow.style(t.is(Gate.ATTACHED), t.is(Gate.STOIC), t.is(Gate.BOLD)));

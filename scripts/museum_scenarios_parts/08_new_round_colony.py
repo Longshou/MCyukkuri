@@ -299,7 +299,7 @@ add('learned_fire', 'body', '烫伤后看见火会退开', '烫伤后看见火�
 
 _rot = [uid('remains_rot', k) for k in ('fresh', 'stale', 'rotten')]
 add('remains_rot', 'body', '遗体腐败发臭，旁人走开', '遗体腐败发臭，旁人走开',
-    '三具灵梦遗体：新鲜／陈旧（偏平、霉斑）／腐坏（塌陷、冒烟），臭味半径 5／9／14 格；旁边吃饱的油闻到会说“臭”并走开、不安上涨。放着不管约 20 分钟变陈、60 分钟腐坏',
+    '三具灵梦遗体：新鲜／陈旧（偏平、霉斑）／腐坏（塌陷、冒烟），臭味由近及远逐渐减弱，半径 6／10／15 格；旁边吃饱的油闻到超出自己忍受的部分就说“臭”并走开，走到臭味降到能忍受处为止，不安随超出量上涨。放着不管约 20 分钟变陈、60 分钟腐坏',
     '2–5 秒后走开', [
         remains(-16, 0, 'fresh', ident=_rot[0]), remains(0, 0, 'stale', ident=_rot[1], rot=24000), remains(16, 0, 'rotten', ident=_rot[2], rot=72000),
         yk('reimu', -14, 0, 'o1', lead=True, uuid=uid('remains_rot', 'o1'), **pair_ready()),

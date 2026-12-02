@@ -28,6 +28,7 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.Reactions;
+import java.util.List;
 import java.util.Locale;
 import java.util.EnumSet;
 import java.util.Comparator;
@@ -241,6 +242,10 @@ public final class RoamingGoal extends Goal {
                         .thenComparingInt(peer -> p.trust(peer.getUUID())))
                 .map(YukkuriEntity::blockPosition).orElse(null);
     }
+    /** The reeking bodies around this walk choice with what the walker bears of each, gathered once per choice (not per candidate cell). */
+    private List<RemainsRot.Source> smells = List.of();
+    /** A spot where the smell is more than it bears (kin and mourners bear more beside a body); a walk never ends there. */
+    private boolean reeksAt(Vec3 at) { return RemainsRot.worst(smells, at) != null; }
     private BlockPos choose() {
         boolean baby = animal.family().stage() == Stage.BABY;
         var home = baby ? animal.life().homeStand() : null;
@@ -254,6 +259,8 @@ public final class RoamingGoal extends Goal {
         BlockPos companion = leash != null || outside ? null : companionSpot();
         var allowed = animal.life().quietSites(origin, radius);
         refusals = new int[5];
+        // A playground walk steps up to 12 blocks toward its goal, so gather at least that far.
+        smells = RemainsRot.sources(animal, animal.position(), Math.max(radius, 16));
         if (!baby && !expedition && !outside && !animal.settlement().underway()
                 && animal.level() instanceof ServerLevel level && level.getGameTime() >= nextPlaza && plazaReady()
                 && TownMarkers.plazaLeisure(level)) {
@@ -271,7 +278,7 @@ public final class RoamingGoal extends Goal {
                     Predicate<BlockPos> local = pos -> allowed.test(pos) && origin.distSqr(pos) <= radius * radius
                             && (anchor == null || pos.distSqr(anchor) <= homeRadius * homeRadius)
                             && animal.family().allowsIdleWalk(Vec3.atBottomCenterOf(pos)) && outsideFoundShelter(pos)
-                            && animal.life().dryStand(pos) && RemainsRot.source(animal, Vec3.atBottomCenterOf(pos)) == null;
+                            && animal.life().dryStand(pos) && !reeksAt(Vec3.atBottomCenterOf(pos));
                     // Half of the ordinary path budget stays available to the rest of the walk choices.
                     for (var pos : site.stands(level, animal, 1).filter(local).limit(PATH_PROBES / 2).toList()) {
                         paths++;
@@ -302,7 +309,7 @@ public final class RoamingGoal extends Goal {
             if (companion != null && companion.distSqr(pos) > 64) continue;
             if (preferInside && !(shelter != null ? shelter.contains(pos) : pos.distSqr(home) <= 4 && animal.life().covered(pos))) continue;
             if (Reactions.Weather.rainAt(animal,pos) || !animal.life().dryStand(pos)) { refusals[3]++; continue; }
-            if (RemainsRot.source(animal, Vec3.atBottomCenterOf(pos)) != null) continue;
+            if (reeksAt(Vec3.atBottomCenterOf(pos))) continue;
             if (++paths > 4) break;
             if (!animal.life().reachableAndBack(pos)) { refusals[4]++; continue; }
             return pos.immutable();
@@ -343,7 +350,7 @@ public final class RoamingGoal extends Goal {
         for (var pos : site.ring(level, animal, gap).filter(p -> allowed.test(p) && origin.distSqr(p) <= radius * radius
                 && (anchor == null || p.distSqr(anchor) <= homeRadius * homeRadius)
                 && animal.family().allowsIdleWalk(Vec3.atBottomCenterOf(p)) && outsideFoundShelter(p)
-                && animal.life().dryStand(p) && RemainsRot.source(animal, Vec3.atBottomCenterOf(p)) == null)
+                && animal.life().dryStand(p) && !reeksAt(Vec3.atBottomCenterOf(p)))
                 .limit(PATH_PROBES / 2).toList()) {
             if (!animal.life().reachableAndBack(pos)) continue;
             plaza = site;
@@ -411,7 +418,7 @@ public final class RoamingGoal extends Goal {
             BlockPos p = BlockPos.containing(at);
             return allowed.test(p) && outsideFoundShelter(p) && animal.life().dryStand(p)
                     && PlayBlock.facility(level, p) == null
-                    && RemainsRot.source(animal, at) == null;
+                    && !reeksAt(at);
         });
         if (stand == null) {
             GameplayLog.limited(animal, "play", "stray_walk_no_stand", 200, "stray playground walk skipped reason=no_stand kind={}", best.kind());

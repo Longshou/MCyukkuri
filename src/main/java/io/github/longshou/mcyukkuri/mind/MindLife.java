@@ -537,8 +537,8 @@ public final class MindLife {
             if (strangers >= 10) put("crowded", 2); else if (strangers >= 6) put("crowded", 1);
         }
         if (corpse) put("corpse", 1);
-        // The smell carries farther than sight and needs no line of sight; what counts as a corpse (sight too) is body/RemainsRot.reeks.
-        float stench = RemainsRot.pressureFor(entity, entity.position());
+        // The smell carries farther than sight and needs no line of sight; what counts as a corpse (sight too) is body/RemainsRot.reeks, and only the part above what the body bears is felt.
+        float stench = RemainsRot.feltPressure(entity, entity.position());
         if (stench > 0) put("stench", stench);
         // Droppings lying on the ground (life/Poops) smell like loose ones within three blocks.
         if (!waste && !Poops.near(level, entity.blockPosition(), 3, 2).isEmpty()) waste = true;
