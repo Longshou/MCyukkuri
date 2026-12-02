@@ -9,6 +9,8 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 甜度 v4 P4：失神预警、背叛台词接线，删尝甜台词（美术收尾） | `.worktrees/wp-sweet-art` | art/dialogue/corpus/situation.json, art/dialogue/speech-tiers.json, src/main/resources/assets/mcyukkuri/dialogue/catalog.json, src/main/resources/assets/mcyukkuri/lang/*.json, src/main/resources/assets/mcyukkuri/sounds.json, src/main/resources/assets/mcyukkuri/sounds/voice/, standards/yukkuri-library/expressions/registry.json, src/main/java/io/github/longshou/mcyukkuri/mind/MindLife.java, src/main/java/io/github/longshou/mcyukkuri/command/ScenarioCommands.java, scripts/museum_scenarios_parts/09c_sweetness.py, scripts/museum_scene_numbers.json, docs/features/behavior-and-mind.md, art/CATALOG.md |
+| 冒烟既有问题：献身护崽表情、献身遗体场景、身体类场景冒烟期望 | `.worktrees/wp-preexisting-scenes` | src/main/java/io/github/longshou/mcyukkuri/predator/PredatorLife.java,src/main/java/io/github/longshou/mcyukkuri/entity/Behaviors.java,scripts/museum_scenarios_parts/08_new_round_colony.py,scripts/museum_scenarios_parts/10_pond_life_topics.py,scripts/museum_scenarios_parts/11_smoke_verifiers_a.py,scripts/museum_scenarios_parts/13_fates_and_ends.py |
+| 隔墙察觉捕食种：只有看得见才察觉 | `.worktrees/wp-menacing-sight` | src/main/java/io/github/longshou/mcyukkuri/status/Reactions.java |
 
 ## 玩法待办
 
@@ -67,12 +69,12 @@
 
 ## 冒烟发现的既有问题
 
-待用户评判是否修、怎么修；评判前不派修复。
+未顺手修好的既有问题；总负责人开包修复，修好即删，涉及玩法取舍的才交用户评判。
 
 1. 献身护崽 `sacrifice`：捕食种俯冲时表情为 `surprise`，场景声明 `biting`，表情禁止项失败；主线 ddf0440f2 同样 0/2。
 2. 加工所后半段 `factory_back_half`：卡顿检查（LAG）失败，进度、跳跃、观察点三项存疑（5fa7eabc3 合入冒烟），未与主线对照。
 3. 普通食尸 `carrion`：结局存疑、账目检查（LEDGER）失败（wp-corpse-niche 作者与合入冒烟均出现），未查原因。
-4. 隔墙听见捕食种：`Reactions.menacing` 让 6 格内的普通种隔着墙也察觉捕食种并逃开（尸臭场景布景时发现）；按“听见等同看见”是否成立待定。
+4. 隔墙听见捕食种：`Reactions.menacing` 让 6 格内的普通种隔着墙也察觉捕食种并逃开（尸臭场景布景时发现）；用户裁定要视线：只有看得见捕食种才察觉，隔墙不算，待开包修复。
 5. 献身遗体不臭无场景演出：`offering` 冒烟窗口内献身未发生（两只幼崽约 1280 tick 起饥饿受伤，场景声明的风险）。
 6. 其余身体类场景（R6）没有冒烟期望，无法冒烟（carrion、remains_rot、offering 已补）。
 7. 关栏里的饥饿个体约每 200 tick 重扫一次找食（`sweet_hold` 冒烟 LOOP 检查失败，只报告不拦合入；wp-sweet-level 作者上报）。
