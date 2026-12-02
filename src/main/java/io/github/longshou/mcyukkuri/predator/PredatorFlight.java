@@ -11,7 +11,7 @@ final class PredatorFlight {
     enum Task {
         NONE, TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, LAND, PATROL, EAT, FOUND, PERCH, FLAP, BRANCH_HOP, FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG,
         WARN, THREAT_APPROACH, THREAT_DIVE, YIELD_TERRITORY, CLEAR_PAD,
-        /** A hungry hunter too spent to pounce walks slowly on the ground looking for prey or fresh remains; only energy, food or a find end it. */
+        /** A hungry hunter too spent to pounce walks slowly on the ground looking for prey or fresh remains, one leg to a nearby spot (a slow leg may outlast the task clock). */
         PROWL;
 
         boolean needsLanding(double energy) {

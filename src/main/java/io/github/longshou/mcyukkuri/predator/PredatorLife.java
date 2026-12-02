@@ -718,7 +718,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /**
      * A hungry hunter with no prey or remains in sight and nothing better to do walks on instead of standing in a hungry droop: a slow
-     * search of the ground around it (see {@link #prowl}). Not while it is about to lie down (spent), not in the air or the water.
+     * search of the ground around it, one leg at a time (see {@link #prowl}). Not while it is about to lie down (spent), not in the
+     * air or the water.
      */
     private boolean chooseProwl() {
         if (!hungry() || order() == Order.RETURN || !dryLanded() || spent() && animal.life().wantsRest()) return false;
@@ -729,10 +730,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return true;
     }
     /**
-     * Prowl: a slow walk to a nearby spot, a short look around there, then another spot, for as long as it is hungry and fit to walk.
-     * It looks for remains and prey the way the idle pass does ({@link #chooseCarrion}, {@link #chooseFeeding}: the hunt still needs its
-     * stamina line) and hands over to what it finds; it ends when it is fed, when it must lie down (the life sleep takes it), or when
-     * the ground in front of it is blocked (the next prowl picks another spot).
+     * Prowl: one slow walk to a nearby spot and a short look around there; the idle pass then chooses again, so a return home, a
+     * patrol flight, a visit to a grounded young or another prowl leg all still get their turn. On the way it looks for remains and prey
+     * the way the idle pass does ({@link #chooseCarrion}, {@link #chooseFeeding}: the hunt still needs its stamina line) and hands over
+     * to what it finds; it ends early when it is fed, when it must lie down (the life sleep takes it), or when the ground in front of it
+     * is blocked (the next prowl picks another spot).
      */
     private void prowl() {
         if (!hungry() || !dryLanded() || spent() && animal.life().wantsRest()) { stop(); return; }
@@ -743,14 +745,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             return;
         }
         if (prowlPause > 0) {
-            prowlPause--;
             SurfaceApproach.halt(animal);
-            if (prowlPause == 0) destination = null;
+            if (--prowlPause == 0) stop();
             return;
-        }
-        if (destination == null) {
-            destination = LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
-            if (destination == null) { stop(); return; }
         }
         switch (SurfaceApproach.walkResult(animal, destination, null, PROWL_SPEED)) {
             case ARRIVED -> prowlPause = PROWL_LOOK;
