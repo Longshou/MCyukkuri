@@ -152,8 +152,8 @@ def _verify_sweet_dilute(window):
     dilutes = [(int(m[1]), float(m[2]), float(m[3]), float(m[4])) for m in re.finditer(
         rf'\[mind\][^\n]* uuid={eater} t=(\d+) [^\n]*? dilute gain=([\d.]+) sweet ([\d.]+) -> ([\d.]+)', window)]
     meals = [int(m[1]) for m in re.finditer(rf'\[meal\][^\n]* uuid={eater} t=(\d+) [^\n]*swallowed item=minecraft:apple ', window)]
-    if len(meals) < 4:
-        return f'The adult ate only {len(meals)} apples (it takes food up to nutrition 75: four of 20)'
+    if len(dilutes) < 2:
+        return f'At least two apples must dilute: {len(dilutes)} dilute lines'
     if len(dilutes) != len(meals):
         return f'One dilution per swallowed apple: {len(dilutes)} dilute lines for {len(meals)} meals'
     first = dilutes[0]
@@ -163,8 +163,11 @@ def _verify_sweet_dilute(window):
         fade = .2 * (after[0] - before[0]) / 1200 + .06   # only the 0.2 a minute calm fade may lie between two meals
         if not 0 <= before[3] - after[2] <= fade or not after[3] < after[2]:
             return f'Each meal dilutes from where the last left it: {before} then {after}'
-    if not dilutes[-1][3] < 35:
-        return f'Below 35 after the meals: {dilutes[-1][3]}'
+    for row in dilutes:
+        # Sweetness.diluted: sweetness * (1 - clamp(gain / (40 * capacity^0.7), 0, .4)); an adult reimu has capacity 6 portions.
+        want = 1 - min(.4, row[1] / (40 * 6 ** .7))
+        if abs(row[3] / row[2] - want) > .01:
+            return f'A meal of {row[1]} nutrition must leave {want:.3f} of the sweetness: {row}'
     drink = re.search(rf'\[meal\][^\n]* uuid={eater} t=(\d+) [^\n]*oral dose resolved item=mcyukkuri:yogurt_drink ', window)
     if not drink:
         return 'The juice drink was never swallowed'
@@ -181,7 +184,7 @@ def _verify_sweet_dilute_readout(readout):
 
 
 add('sweet_dilute', 'body', '甜度：吃饭冲淡，喝饮料不冲淡', '甜度：吃饭冲淡，喝饮料不冲淡',
-    '两只甜度 60 的成年灵梦，都很平静。左边的营养 0，周围的苹果逐个吃：每吃一个，甜度按吃下的营养比例降下去（日志 [mind] dilute），四个苹果后（营养到 75 以上就不再吃）降到 35 以下；'
+    '两只甜度 60 的成年灵梦，都很平静。左边的营养 0，周围的苹果逐个吃：每吃一个，甜度按吃下的营养比例降下去（日志 [mind] dilute），吃几个看它的胃口，每一餐剩下的比例都按吃下的营养算；'
     '之后它渴了，你喂它酸奶饮料，喝饮料不冲淡。右边的什么也不吃，只每分钟慢慢褪 0.2。',
     '约 2 分钟', [
         yk('reimu', -4, 0, 'eater', label='吃苹果', uuid=_SD['eater'], nutrition=0, lead=True),
