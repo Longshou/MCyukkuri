@@ -266827,6 +266827,3246 @@
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "polite"
+  },
+  {
+   "id": "reimu.baby.sw1_edge_mutter",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆっ、ゆっ……ゆっく……ゆっく……",
+   "chinese": "油、油……油库……油库……",
+   "english": "Yu, yu... yukku... yukku...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.juvenile.sw1_edge_mutter",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……ゆっくり……ゆっくり……できないにぇ……できない……",
+   "chinese": "油……油库里……油库里……没法油库里捏……没法……",
+   "english": "Yu... Easy... easy... Reimu can't... can't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.adult.sw1_edge_mutter",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……ゆっくり……ゆっくり、したいよ……ゆっくり……どこ……",
+   "chinese": "油……油库里……想油库里哦……油库里……在哪里……",
+   "english": "Yu... Easy... Reimu wants to take it easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.baby.sw2_edge_mutter",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆっ、ゆっ……ゆっくち……ゆっくち……どこ……",
+   "chinese": "油、油……油库里……油库里……在哪……",
+   "english": "Yu, yu... easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.juvenile.sw2_edge_mutter",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……れいみゅ、ゆっくり……してるにぇ……してる……はず……",
+   "chinese": "油……灵梦在油库里捏……在油库里……才对……",
+   "english": "Yu... Reimu is taking it easy... is... should be...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.adult.sw2_edge_mutter",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……れいむは……ゆっくりしてるよ……ゆっくり……ゆっく……",
+   "chinese": "油……灵梦……很油库里哦……油库里……油库……",
+   "english": "Yu... Reimu is... taking it easy... easy... eas...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.baby.sw1_betrayed",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆっ、ゆっ……どうちて……やさちかったのに……",
+   "chinese": "油、油……为什么……刚才还对窝好好的……",
+   "english": "Yu, yu... why... you were nice...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.juvenile.sw1_betrayed",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……どうちて……さっきまで やさしかったのに……れいみゅ、しんじてたにぇ……",
+   "chinese": "油……为什么……刚才还那么温柔的……灵梦一直相信着捏……",
+   "english": "Yu... Why... you were so gentle just now... Reimu believed you...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.adult.sw1_betrayed",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……どうして……さっきまで あんなに やさしかったのに……れいむ、ゆっくりできると おもったよ……",
+   "chinese": "油……为什么……刚才还那么温柔的……灵梦还以为能油库里了哦……",
+   "english": "Yu... Why... you were so gentle a moment ago... Reimu thought it could finally take it easy...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.baby.sw2_betrayed",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆっ、ゆっ……いちゃい……うしょ……うしょだよ……",
+   "chinese": "油、油……好痛……骗油的吧……骗油的……",
+   "english": "Yu, yu... owie... no... it's a lie...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.juvenile.sw2_betrayed",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……いたいにぇ……うそ……れいみゅ、なにも わるいこと してないにぇ……",
+   "chinese": "油……好痛捏……骗油的吧……灵梦什么坏事都没做捏……",
+   "english": "Yu... It hurts... no way... Reimu didn't do anything bad...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.adult.sw2_betrayed",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……いたい……うそ……れいむ、しんじてたのに……ひどいよ……",
+   "chinese": "油……好痛……骗油的吧……灵梦明明相信了的……太过分了哦……",
+   "english": "Yu... It hurts... no... Reimu trusted you... that's cruel...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.baby.sw_no_hope",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ゆっ、ゆっ……もう いいよ……また いちゃいこと、しゅるんでしょ……",
+   "chinese": "油、油……算了……反正还会弄痛窝的……",
+   "english": "Yu, yu... never mind... you'll hurt me again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.juvenile.sw_no_hope",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ゆ……もう だまされないにぇ……どうせ また いたいこと するにぇ……",
+   "chinese": "油……不会再上当了捏……反正还会再弄痛灵梦的捏……",
+   "english": "Yu... Reimu won't fall for it again... you'll just hurt Reimu again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.adult.sw_no_hope",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ゆ……やさしくされても、もう しんじないよ……どうせ また いたいこと するんでしょ……れいむ、わかってるよ……",
+   "chinese": "油……再温柔也不信了哦……反正等下又会弄痛灵梦……灵梦都明白的哦……",
+   "english": "Yu... Being gentle won't work any more... you'll only hurt Reimu again... Reimu knows...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.baby.sw1_sweet_taste",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆっ、ゆっ♪ あまあま！ あまあまー！",
+   "chinese": "油、油♪ 搞甜搞甜！搞甜搞甜——！",
+   "english": "Yu, yu! Sweet, sweet! So sweeet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.juvenile.sw1_sweet_taste",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "あまあま！ とっても あまいにぇ！ しあわせー！",
+   "chinese": "好甜好甜！特别甜捏！好幸福——！",
+   "english": "Sweet, sweet! It's really sweet! So happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.adult.sw1_sweet_taste",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むーしゃ、むーしゃ……あまあま！ こんなに あまいの、たべたことないよ！",
+   "chinese": "嚼嚼……好甜好甜！这么甜的，灵梦从来没吃过哦！",
+   "english": "Munch, munch... sweet, sweet! Reimu has never eaten anything this sweet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.baby.sw2_sweet_taste",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆっ、ゆっ♪ むーちゃ、むーちゃ……あまあま、しゃーわちぇ！",
+   "chinese": "油、油♪ 嚼嚼……搞甜搞甜，好幸乎！",
+   "english": "Yu, yu! Munch, munch... sweet, so happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.juvenile.sw2_sweet_taste",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むーちゃ、むーちゃ……いつもより ずっと あまいにぇ！",
+   "chinese": "嚼嚼……比平常甜好多捏！",
+   "english": "Munch, munch... way sweeter than usual!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.adult.sw2_sweet_taste",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "あまあまー！ とっても あまくて、とっても ゆっくりできるよ！",
+   "chinese": "好甜好甜——！甜甜的，好能油库里哦！",
+   "english": "So sweet! So sweet that Reimu can really take it easy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.baby.sw_sweet_taste_conflicted",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆっ、ゆっ……あまあま……あまあま、なのに……ゆぇぇ……",
+   "chinese": "油、油……搞甜搞甜……明明搞甜的……呜呜……",
+   "english": "Yu, yu... sweet... it's sweet, but... waaah...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "reimu.juvenile.sw_sweet_taste_conflicted",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆ……あまあま……とっても あまいにぇ……なのに、なみだが とまらないにぇ……",
+   "chinese": "油……好甜好甜……特别甜捏……可是眼泪停不下来捏……",
+   "english": "Yu... Sweet... it's really sweet... but Reimu's tears won't stop...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "reimu.adult.sw_sweet_taste_conflicted",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆ……あまあま……こんなに あまいのに……どうして なみだが でるの……ゆっくり あじわえないよ……",
+   "chinese": "油……好甜好甜……明明这么甜……为什么眼泪一直掉下来……没法好好品尝哦……",
+   "english": "Yu... Sweet... it's so sweet... so why is Reimu crying... Reimu can't even savour it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "reimu.baby.sw_lick_sweet",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ゆっ、ゆっ……ぺーろ、ぺーろ……あれ？ あまあま……ち、ちがうよ……",
+   "chinese": "油、油……舔一舔……咦？搞甜搞甜……不、不是的……",
+   "english": "Yu, yu... lick, lick... huh? Sweet... n-no, I didn't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.juvenile.sw_lick_sweet",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ゆ……ぺーろ、ぺーろ……あれ？ あまあま……！ ……ち、ちがうにぇ、れいみゅ たべたくなんか ないにぇ……",
+   "chinese": "油……舔一舔……咦？好甜好甜……！……不、不是的捏，灵梦才没有想吃捏……",
+   "english": "Yu... Lick, lick... huh? Sweet...! ...N-no, Reimu doesn't want to eat it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.adult.sw_lick_sweet",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ゆ……ぺーろ、ぺーろ……あれ？ ……あまあま……。……ち、ちがうよ。れいむ、なにも かんがえてないよ……",
+   "chinese": "油……舔一舔……咦？……好甜好甜……。……不、不是的哦。灵梦什么都没想哦……",
+   "english": "Yu... Lick, lick... huh? ...Sweet... ...N-no. Reimu wasn't thinking anything...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.baby.sw1_edge_mutter",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆっ、ゆっ……ゆっく……ゆっく……",
+   "chinese": "油、油……油库……油库……",
+   "english": "Yu, yu... yukku... yukku...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.juvenile.sw1_edge_mutter",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……ゆっくり……ゆっくり……できないのじぇ……できない……",
+   "chinese": "油……油库里……油库里……没法油库里惹杰……没法……",
+   "english": "Yu... Easy... easy... Marisa can't... can't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.adult.sw1_edge_mutter",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……ゆっくり……ゆっくり、したいのぜ……ゆっくり……どこ……",
+   "chinese": "油……油库里……想油库里贼……油库里……在哪里……",
+   "english": "Yu... Easy... Marisa wants to take it easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.baby.sw2_edge_mutter",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆっ、ゆっ……ゆっくち……ゆっくち……どこ……",
+   "chinese": "油、油……油库里……油库里……在哪……",
+   "english": "Yu, yu... easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.juvenile.sw2_edge_mutter",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……まりちゃ、ゆっくり……してるのじぇ……してる……はず……",
+   "chinese": "油……魔理沙在油库里惹杰……在油库里……才对……",
+   "english": "Yu... Marisa is taking it easy... is... should be...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.adult.sw2_edge_mutter",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……まりさは……ゆっくりしてるのぜ……ゆっくり……ゆっく……",
+   "chinese": "油……魔理沙……很油库里贼……油库里……油库……",
+   "english": "Yu... Marisa is... taking it easy... easy... eas...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.baby.sw1_betrayed",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆっ、ゆっ……どうちて……やさちかったのに……",
+   "chinese": "油、油……为什么……刚才还对窝好好的……",
+   "english": "Yu, yu... why... you were nice...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.juvenile.sw1_betrayed",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……どうちて……さっきまで やさしかったのに……まりちゃ、しんじてたのじぇ……",
+   "chinese": "油……为什么……刚才还那么温柔的……魔理沙一直相信着惹杰……",
+   "english": "Yu... Why... you were so gentle just now... Marisa believed you...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.adult.sw1_betrayed",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……どうして……さっきまで あんなに やさしかったのに……まりさ、ゆっくりできると おもったのぜ……",
+   "chinese": "油……为什么……刚才还那么温柔的……魔理沙还以为能油库里了贼……",
+   "english": "Yu... Why... you were so gentle a moment ago... Marisa thought it could finally take it easy...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.baby.sw2_betrayed",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆっ、ゆっ……いちゃい……うしょ……うしょだよ……",
+   "chinese": "油、油……好痛……骗油的吧……骗油的……",
+   "english": "Yu, yu... owie... no... it's a lie...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.juvenile.sw2_betrayed",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……いたいのじぇ……うそ……まりちゃ、なにも わるいこと してないのじぇ……",
+   "chinese": "油……好痛惹杰……骗油的吧……魔理沙什么坏事都没做惹杰……",
+   "english": "Yu... It hurts... no way... Marisa didn't do anything bad...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.adult.sw2_betrayed",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……いたい……うそ……まりさ、しんじてたのに……ひどいのぜ……",
+   "chinese": "油……好痛……骗油的吧……魔理沙明明相信了的……太过分了贼……",
+   "english": "Yu... It hurts... no... Marisa trusted you... that's cruel...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.baby.sw_no_hope",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ゆっ、ゆっ……もう いいよ……また いちゃいこと、しゅるんでしょ……",
+   "chinese": "油、油……算了……反正还会弄痛窝的……",
+   "english": "Yu, yu... never mind... you'll hurt me again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.juvenile.sw_no_hope",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ゆ……もう だまされないのじぇ……どうせ また いたいこと するのじぇ……",
+   "chinese": "油……不会再上当了惹杰……反正还会再弄痛魔理沙的惹杰……",
+   "english": "Yu... Marisa won't fall for it again... you'll just hurt Marisa again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.adult.sw_no_hope",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ゆ……やさしくされても、もう しんじないのぜ……どうせ また いたいこと するんでしょ……まりさ、わかってるのぜ……",
+   "chinese": "油……再温柔也不信了贼……反正等下又会弄痛魔理沙……魔理沙都明白的贼……",
+   "english": "Yu... Being gentle won't work any more... you'll only hurt Marisa again... Marisa knows...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.baby.sw1_sweet_taste",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆっ、ゆっ♪ あまあま！ あまあまー！",
+   "chinese": "油、油♪ 搞甜搞甜！搞甜搞甜——！",
+   "english": "Yu, yu! Sweet, sweet! So sweeet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.juvenile.sw1_sweet_taste",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "あまあま！ とっても あまいのじぇ！ しあわせー！",
+   "chinese": "好甜好甜！特别甜惹杰！好幸福——！",
+   "english": "Sweet, sweet! It's really sweet! So happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.adult.sw1_sweet_taste",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むーしゃ、むーしゃ……あまあま！ こんなに あまいの、たべたことないのぜ！",
+   "chinese": "嚼嚼……好甜好甜！这么甜的，魔理沙从来没吃过贼！",
+   "english": "Munch, munch... sweet, sweet! Marisa has never eaten anything this sweet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.baby.sw2_sweet_taste",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆっ、ゆっ♪ むーちゃ、むーちゃ……あまあま、しゃーわちぇ！",
+   "chinese": "油、油♪ 嚼嚼……搞甜搞甜，好幸乎！",
+   "english": "Yu, yu! Munch, munch... sweet, so happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.juvenile.sw2_sweet_taste",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むーちゃ、むーちゃ……いつもより ずっと あまいのじぇ！",
+   "chinese": "嚼嚼……比平常甜好多惹杰！",
+   "english": "Munch, munch... way sweeter than usual!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.adult.sw2_sweet_taste",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "あまあまー！ とっても あまくて、とっても ゆっくりできるのぜ！",
+   "chinese": "好甜好甜——！甜甜的，好能油库里贼！",
+   "english": "So sweet! So sweet that Marisa can really take it easy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.baby.sw_sweet_taste_conflicted",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆっ、ゆっ……あまあま……あまあま、なのに……ゆぇぇ……",
+   "chinese": "油、油……搞甜搞甜……明明搞甜的……呜呜……",
+   "english": "Yu, yu... sweet... it's sweet, but... waaah...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "marisa.juvenile.sw_sweet_taste_conflicted",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆ……あまあま……とっても あまいのじぇ……なのに、なみだが とまらないのじぇ……",
+   "chinese": "油……好甜好甜……特别甜惹杰……可是眼泪停不下来惹杰……",
+   "english": "Yu... Sweet... it's really sweet... but Marisa's tears won't stop...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "marisa.adult.sw_sweet_taste_conflicted",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆ……あまあま……こんなに あまいのに……どうして なみだが でるの……ゆっくり あじわえないのぜ……",
+   "chinese": "油……好甜好甜……明明这么甜……为什么眼泪一直掉下来……没法好好品尝贼……",
+   "english": "Yu... Sweet... it's so sweet... so why is Marisa crying... Marisa can't even savour it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "marisa.baby.sw_lick_sweet",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ゆっ、ゆっ……ぺーろ、ぺーろ……あれ？ あまあま……ち、ちがうよ……",
+   "chinese": "油、油……舔一舔……咦？搞甜搞甜……不、不是的……",
+   "english": "Yu, yu... lick, lick... huh? Sweet... n-no, I didn't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.juvenile.sw_lick_sweet",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ゆ……ぺーろ、ぺーろ……あれ？ あまあま……！ ……ち、ちがうのじぇ、まりちゃ たべたくなんか ないのじぇ……",
+   "chinese": "油……舔一舔……咦？好甜好甜……！……不、不是的惹杰，魔理沙才没有想吃惹杰……",
+   "english": "Yu... Lick, lick... huh? Sweet...! ...N-no, Marisa doesn't want to eat it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "marisa.adult.sw_lick_sweet",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ゆ……ぺーろ、ぺーろ……あれ？ ……あまあま……。……ち、ちがうのぜ。まりさ、なにも かんがえてないのぜ……",
+   "chinese": "油……舔一舔……咦？……好甜好甜……。……不、不是的贼。魔理沙什么都没想贼……",
+   "english": "Yu... Lick, lick... huh? ...Sweet... ...N-no. Marisa wasn't thinking anything...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.baby.sw1_edge_mutter",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆっ、ゆっ……ゆっく……ゆっく……",
+   "chinese": "油、油……油库……油库……",
+   "english": "Yu, yu... yukku... yukku...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.juvenile.sw1_edge_mutter",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……ゆっくり……ゆっくり……できないにょ……できない……",
+   "chinese": "油……油库里……油库里……没法油库里哟……没法……",
+   "english": "Yu... Easy... easy... Alice can't... can't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.adult.sw1_edge_mutter",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……ゆっくり……ゆっくり、したいわ……ゆっくり……どこ……",
+   "chinese": "油……油库里……想油库里呢……油库里……在哪里……",
+   "english": "Yu... Easy... Alice wants to take it easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.baby.sw2_edge_mutter",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆっ、ゆっ……ゆっくち……ゆっくち……どこ……",
+   "chinese": "油、油……油库里……油库里……在哪……",
+   "english": "Yu, yu... easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.juvenile.sw2_edge_mutter",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……ありちゅ、ゆっくり……してるにょ……してる……はず……",
+   "chinese": "油……爱丽丝在油库里哟……在油库里……才对……",
+   "english": "Yu... Alice is taking it easy... is... should be...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.adult.sw2_edge_mutter",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ……ありすは……ゆっくりしてるわ……ゆっくり……ゆっく……",
+   "chinese": "油……爱丽丝……很油库里呢……油库里……油库……",
+   "english": "Yu... Alice is... taking it easy... easy... eas...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.baby.sw1_betrayed",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆっ、ゆっ……どうちて……やさちかったのに……",
+   "chinese": "油、油……为什么……刚才还对窝好好的……",
+   "english": "Yu, yu... why... you were nice...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.juvenile.sw1_betrayed",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……どうちて……さっきまで やさしかったのに……ありちゅ、しんじてたにょ……",
+   "chinese": "油……为什么……刚才还那么温柔的……爱丽丝一直相信着哟……",
+   "english": "Yu... Why... you were so gentle just now... Alice believed you...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.adult.sw1_betrayed",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……どうして……さっきまで あんなに やさしかったのに……ありす、ゆっくりできると おもったわ……",
+   "chinese": "油……为什么……刚才还那么温柔的……爱丽丝还以为能油库里了呢……",
+   "english": "Yu... Why... you were so gentle a moment ago... Alice thought it could finally take it easy...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.baby.sw2_betrayed",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆっ、ゆっ……いちゃい……うしょ……うしょだよ……",
+   "chinese": "油、油……好痛……骗油的吧……骗油的……",
+   "english": "Yu, yu... owie... no... it's a lie...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.juvenile.sw2_betrayed",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……いたいにょ……うそ……ありちゅ、なにも わるいこと してないにょ……",
+   "chinese": "油……好痛哟……骗油的吧……爱丽丝什么坏事都没做哟……",
+   "english": "Yu... It hurts... no way... Alice didn't do anything bad...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.adult.sw2_betrayed",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ……いたい……うそ……ありす、しんじてたのに……ひどいわ……",
+   "chinese": "油……好痛……骗油的吧……爱丽丝明明相信了的……太过分了呢……",
+   "english": "Yu... It hurts... no... Alice trusted you... that's cruel...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.baby.sw_no_hope",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ゆっ、ゆっ……もう いいよ……また いちゃいこと、しゅるんでしょ……",
+   "chinese": "油、油……算了……反正还会弄痛窝的……",
+   "english": "Yu, yu... never mind... you'll hurt me again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.juvenile.sw_no_hope",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ゆ……もう だまされないにょ……どうせ また いたいこと するにょ……",
+   "chinese": "油……不会再上当了哟……反正还会再弄痛爱丽丝的哟……",
+   "english": "Yu... Alice won't fall for it again... you'll just hurt Alice again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.adult.sw_no_hope",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ゆ……やさしくされても、もう しんじないわ……どうせ また いたいこと するんでしょ……ありす、わかってるわ……",
+   "chinese": "油……再温柔也不信了呢……反正等下又会弄痛爱丽丝……爱丽丝都明白的呢……",
+   "english": "Yu... Being gentle won't work any more... you'll only hurt Alice again... Alice knows...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.baby.sw1_sweet_taste",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆっ、ゆっ♪ あまあま！ あまあまー！",
+   "chinese": "油、油♪ 搞甜搞甜！搞甜搞甜——！",
+   "english": "Yu, yu! Sweet, sweet! So sweeet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.juvenile.sw1_sweet_taste",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "あまあま！ とっても あまいにょ！ しあわせー！",
+   "chinese": "好甜好甜！特别甜哟！好幸福——！",
+   "english": "Sweet, sweet! It's really sweet! So happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.adult.sw1_sweet_taste",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むーしゃ、むーしゃ……あまあま！ こんなに あまいの、たべたことないわ！",
+   "chinese": "嚼嚼……好甜好甜！这么甜的，爱丽丝从来没吃过呢！",
+   "english": "Munch, munch... sweet, sweet! Alice has never eaten anything this sweet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.baby.sw2_sweet_taste",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆっ、ゆっ♪ むーちゃ、むーちゃ……あまあま、しゃーわちぇ！",
+   "chinese": "油、油♪ 嚼嚼……搞甜搞甜，好幸乎！",
+   "english": "Yu, yu! Munch, munch... sweet, so happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.juvenile.sw2_sweet_taste",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むーちゃ、むーちゃ……いつもより ずっと あまいにょ！",
+   "chinese": "嚼嚼……比平常甜好多哟！",
+   "english": "Munch, munch... way sweeter than usual!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.adult.sw2_sweet_taste",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "あまあまー！ とっても あまくて、とっても ゆっくりできるわ！",
+   "chinese": "好甜好甜——！甜甜的，好能油库里呢！",
+   "english": "So sweet! So sweet that Alice can really take it easy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.baby.sw_sweet_taste_conflicted",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆっ、ゆっ……あまあま……あまあま、なのに……ゆぇぇ……",
+   "chinese": "油、油……搞甜搞甜……明明搞甜的……呜呜……",
+   "english": "Yu, yu... sweet... it's sweet, but... waaah...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "alice.juvenile.sw_sweet_taste_conflicted",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆ……あまあま……とっても あまいにょ……なのに、なみだが とまらないにょ……",
+   "chinese": "油……好甜好甜……特别甜哟……可是眼泪停不下来哟……",
+   "english": "Yu... Sweet... it's really sweet... but Alice's tears won't stop...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "alice.adult.sw_sweet_taste_conflicted",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆ……あまあま……こんなに あまいのに……どうして なみだが でるの……ゆっくり あじわえないわ……",
+   "chinese": "油……好甜好甜……明明这么甜……为什么眼泪一直掉下来……没法好好品尝呢……",
+   "english": "Yu... Sweet... it's so sweet... so why is Alice crying... Alice can't even savour it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "alice.baby.sw_lick_sweet",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ゆっ、ゆっ……ぺーろ、ぺーろ……あれ？ あまあま……ち、ちがうよ……",
+   "chinese": "油、油……舔一舔……咦？搞甜搞甜……不、不是的……",
+   "english": "Yu, yu... lick, lick... huh? Sweet... n-no, I didn't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.juvenile.sw_lick_sweet",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ゆ……ぺーろ、ぺーろ……あれ？ あまあま……！ ……ち、ちがうにょ、ありちゅ たべたくなんか ないにょ……",
+   "chinese": "油……舔一舔……咦？好甜好甜……！……不、不是的哟，爱丽丝才没有想吃哟……",
+   "english": "Yu... Lick, lick... huh? Sweet...! ...N-no, Alice doesn't want to eat it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "alice.adult.sw_lick_sweet",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ゆ……ぺーろ、ぺーろ……あれ？ ……あまあま……。……ち、ちがうわ。ありす、なにも かんがえてないわ……",
+   "chinese": "油……舔一舔……咦？……好甜好甜……。……不、不是的呢。爱丽丝什么都没想呢……",
+   "english": "Yu... Lick, lick... huh? ...Sweet... ...N-no. Alice wasn't thinking anything...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.baby.sw1_edge_mutter",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ、にゃっ……ゆっく……ゆっく……",
+   "chinese": "油、喵……油库……油库……",
+   "english": "Yu, nya... yukku... yukku...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.juvenile.sw1_edge_mutter",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "にゃ……ゆっくり……ゆっくり……できないよぅ……できない……",
+   "chinese": "喵……油库里……油库里……没法油库里哟——……没法……",
+   "english": "Nya... Easy... easy... Chen can't... can't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.adult.sw1_edge_mutter",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "にゃ……ゆっくり……ゆっくり、したいよー……ゆっくり……どこ……",
+   "chinese": "喵……油库里……想油库里哟——……油库里……在哪里……",
+   "english": "Nya... Easy... Chen wants to take it easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.baby.sw2_edge_mutter",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ゆ、にゃっ……ゆっくち……ゆっくち……どこ……",
+   "chinese": "油、喵……油库里……油库里……在哪……",
+   "english": "Yu, nya... easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.juvenile.sw2_edge_mutter",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "にゃ……ちぇん、ゆっくり……してるよぅ……してる……はず……",
+   "chinese": "喵……橙在油库里哟——……在油库里……才对……",
+   "english": "Nya... Chen is taking it easy... is... should be...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.adult.sw2_edge_mutter",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "にゃ……ちぇんは……ゆっくりしてるよー……ゆっくり……ゆっく……",
+   "chinese": "喵……橙……很油库里哟——……油库里……油库……",
+   "english": "Nya... Chen is... taking it easy... easy... eas...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.baby.sw1_betrayed",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ、にゃっ……どうちて……やさちかったのに……",
+   "chinese": "油、喵……为什么……刚才还对窝好好的……",
+   "english": "Yu, nya... why... you were nice...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.juvenile.sw1_betrayed",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "にゃ……どうちて……さっきまで やさしかったのに……ちぇん、しんじてたよぅ……",
+   "chinese": "喵……为什么……刚才还那么温柔的……橙一直相信着哟——……",
+   "english": "Nya... Why... you were so gentle just now... Chen believed you...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.adult.sw1_betrayed",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "にゃ……どうして……さっきまで あんなに やさしかったのに……ちぇん、ゆっくりできると おもったよー……",
+   "chinese": "喵……为什么……刚才还那么温柔的……橙还以为能油库里了哟——……",
+   "english": "Nya... Why... you were so gentle a moment ago... Chen thought it could finally take it easy...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.baby.sw2_betrayed",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ゆ、にゃっ……いちゃい……うしょ……うしょだよ……",
+   "chinese": "油、喵……好痛……骗油的吧……骗油的……",
+   "english": "Yu, nya... owie... no... it's a lie...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.juvenile.sw2_betrayed",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "にゃ……いたいよぅ……うそ……ちぇん、なにも わるいこと してないよぅ……",
+   "chinese": "喵……好痛哟——……骗油的吧……橙什么坏事都没做哟——……",
+   "english": "Nya... It hurts... no way... Chen didn't do anything bad...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.adult.sw2_betrayed",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "にゃ……いたい……うそ……ちぇん、しんじてたのに……ひどいよー……",
+   "chinese": "喵……好痛……骗油的吧……橙明明相信了的……太过分了哟——……",
+   "english": "Nya... It hurts... no... Chen trusted you... that's cruel...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.baby.sw_no_hope",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ゆ、にゃっ……もう いいよ……また いちゃいこと、しゅるんでしょ……",
+   "chinese": "油、喵……算了……反正还会弄痛窝的……",
+   "english": "Yu, nya... never mind... you'll hurt me again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.juvenile.sw_no_hope",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "にゃ……もう だまされないよぅ……どうせ また いたいこと するよぅ……",
+   "chinese": "喵……不会再上当了哟——……反正还会再弄痛橙的哟——……",
+   "english": "Nya... Chen won't fall for it again... you'll just hurt Chen again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.adult.sw_no_hope",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "にゃ……やさしくされても、もう しんじないよー……どうせ また いたいこと するんでしょ……ちぇん、わかってるよー……",
+   "chinese": "喵……再温柔也不信了哟——……反正等下又会弄痛橙……橙都明白的哟——……",
+   "english": "Nya... Being gentle won't work any more... you'll only hurt Chen again... Chen knows...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.baby.sw1_sweet_taste",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆ、にゃっ♪ あまあま！ あまあまー！",
+   "chinese": "油、喵♪ 搞甜搞甜！搞甜搞甜——！",
+   "english": "Yu, nya! Sweet, sweet! So sweeet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.juvenile.sw1_sweet_taste",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "あまあま！ とっても あまいよぅ！ しあわせー！",
+   "chinese": "好甜好甜！特别甜哟——！好幸福——！",
+   "english": "Sweet, sweet! It's really sweet! So happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.adult.sw1_sweet_taste",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むーしゃ、むーしゃ……あまあま！ こんなに あまいの、たべたことないよー！",
+   "chinese": "嚼嚼……好甜好甜！这么甜的，橙从来没吃过哟——！",
+   "english": "Munch, munch... sweet, sweet! Chen has never eaten anything this sweet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.baby.sw2_sweet_taste",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆ、にゃっ♪ むーちゃ、むーちゃ……あまあま、しゃーわちぇ！",
+   "chinese": "油、喵♪ 嚼嚼……搞甜搞甜，好幸乎！",
+   "english": "Yu, nya! Munch, munch... sweet, so happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.juvenile.sw2_sweet_taste",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むーちゃ、むーちゃ……いつもより ずっと あまいよぅ！",
+   "chinese": "嚼嚼……比平常甜好多哟——！",
+   "english": "Munch, munch... way sweeter than usual!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.adult.sw2_sweet_taste",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "あまあまー！ とっても あまくて、とっても ゆっくりできるよー！",
+   "chinese": "好甜好甜——！甜甜的，好能油库里哟——！",
+   "english": "So sweet! So sweet that Chen can really take it easy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.baby.sw_sweet_taste_conflicted",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ゆ、にゃっ……あまあま……あまあま、なのに……ゆぇぇ……",
+   "chinese": "油、喵……搞甜搞甜……明明搞甜的……呜呜……",
+   "english": "Yu, nya... sweet... it's sweet, but... waaah...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "chen.juvenile.sw_sweet_taste_conflicted",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "にゃ……あまあま……とっても あまいよぅ……なのに、なみだが とまらないよぅ……",
+   "chinese": "喵……好甜好甜……特别甜哟——……可是眼泪停不下来哟——……",
+   "english": "Nya... Sweet... it's really sweet... but Chen's tears won't stop...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "chen.adult.sw_sweet_taste_conflicted",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "にゃ……あまあま……こんなに あまいのに……どうして なみだが でるの……ゆっくり あじわえないよー……",
+   "chinese": "喵……好甜好甜……明明这么甜……为什么眼泪一直掉下来……没法好好品尝哟——……",
+   "english": "Nya... Sweet... it's so sweet... so why is Chen crying... Chen can't even savour it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "chen.baby.sw_lick_sweet",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ゆ、にゃっ……ぺーろ、ぺーろ……あれ？ あまあま……ち、ちがうよ……",
+   "chinese": "油、喵……舔一舔……咦？搞甜搞甜……不、不是的……",
+   "english": "Yu, nya... lick, lick... huh? Sweet... n-no, I didn't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.juvenile.sw_lick_sweet",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "にゃ……ぺーろ、ぺーろ……あれ？ あまあま……！ ……ち、ちがうよぅ、ちぇん たべたくなんか ないよぅ……",
+   "chinese": "喵……舔一舔……咦？好甜好甜……！……不、不是的哟——，橙才没有想吃哟——……",
+   "english": "Nya... Lick, lick... huh? Sweet...! ...N-no, Chen doesn't want to eat it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "chen.adult.sw_lick_sweet",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "にゃ……ぺーろ、ぺーろ……あれ？ ……あまあま……。……ち、ちがうよー。ちぇん、なにも かんがえてないよー……",
+   "chinese": "喵……舔一舔……咦？……好甜好甜……。……不、不是的哟——。橙什么都没想哟——……",
+   "english": "Nya... Lick, lick... huh? ...Sweet... ...N-no. Chen wasn't thinking anything...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.baby.sw1_edge_mutter",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "む、きゅっ……ゆっく……ゆっく……",
+   "chinese": "姆、啾……油库……油库……",
+   "english": "Mu, kyu... yukku... yukku...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.juvenile.sw1_edge_mutter",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "むきゅ……ゆっくり……ゆっくり……できないわ……できない……",
+   "chinese": "姆啾……油库里……油库里……没法油库里惹哇……没法……",
+   "english": "Mukyu... Easy... easy... Patchouli can't... can't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.adult.sw1_edge_mutter",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "むきゅ……ゆっくり……ゆっくり、したいわ……ゆっくり……どこ……",
+   "chinese": "姆啾……油库里……想油库里哇……油库里……在哪里……",
+   "english": "Mukyu... Easy... Patchouli wants to take it easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.baby.sw2_edge_mutter",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "む、きゅっ……ゆっくち……ゆっくち……どこ……",
+   "chinese": "姆、啾……油库里……油库里……在哪……",
+   "english": "Mu, kyu... easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.juvenile.sw2_edge_mutter",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "むきゅ……ぱちゅ、ゆっくり……してるわ……してる……はず……",
+   "chinese": "姆啾……帕秋莉在油库里惹哇……在油库里……才对……",
+   "english": "Mukyu... Patchouli is taking it easy... is... should be...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.adult.sw2_edge_mutter",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "むきゅ……ぱちゅりーは……ゆっくりしてるわ……ゆっくり……ゆっく……",
+   "chinese": "姆啾……帕秋莉……很油库里哇……油库里……油库……",
+   "english": "Mukyu... Patchouli is... taking it easy... easy... eas...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.baby.sw1_betrayed",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "む、きゅっ……どうちて……やさちかったのに……",
+   "chinese": "姆、啾……为什么……刚才还对窝好好的……",
+   "english": "Mu, kyu... why... you were nice...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.juvenile.sw1_betrayed",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "むきゅ……どうちて……さっきまで やさしかったのに……ぱちゅ、しんじてたわ……",
+   "chinese": "姆啾……为什么……刚才还那么温柔的……帕秋莉一直相信着惹哇……",
+   "english": "Mukyu... Why... you were so gentle just now... Patchouli believed you...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.adult.sw1_betrayed",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "むきゅ……どうして……さっきまで あんなに やさしかったのに……ぱちゅりー、ゆっくりできると おもったわ……",
+   "chinese": "姆啾……为什么……刚才还那么温柔的……帕秋莉还以为能油库里了哇……",
+   "english": "Mukyu... Why... you were so gentle a moment ago... Patchouli thought it could finally take it easy...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.baby.sw2_betrayed",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "む、きゅっ……いちゃい……うしょ……うしょだよ……",
+   "chinese": "姆、啾……好痛……骗油的吧……骗油的……",
+   "english": "Mu, kyu... owie... no... it's a lie...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.juvenile.sw2_betrayed",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "むきゅ……いたいわ……うそ……ぱちゅ、なにも わるいこと してないわ……",
+   "chinese": "姆啾……好痛惹哇……骗油的吧……帕秋莉什么坏事都没做惹哇……",
+   "english": "Mukyu... It hurts... no way... Patchouli didn't do anything bad...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.adult.sw2_betrayed",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "むきゅ……いたい……うそ……ぱちゅりー、しんじてたのに……ひどいわ……",
+   "chinese": "姆啾……好痛……骗油的吧……帕秋莉明明相信了的……太过分了哇……",
+   "english": "Mukyu... It hurts... no... Patchouli trusted you... that's cruel...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.baby.sw_no_hope",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "む、きゅっ……もう いいよ……また いちゃいこと、しゅるんでしょ……",
+   "chinese": "姆、啾……算了……反正还会弄痛窝的……",
+   "english": "Mu, kyu... never mind... you'll hurt me again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.juvenile.sw_no_hope",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "むきゅ……もう だまされないわ……どうせ また いたいこと するわ……",
+   "chinese": "姆啾……不会再上当了惹哇……反正还会再弄痛帕秋莉的惹哇……",
+   "english": "Mukyu... Patchouli won't fall for it again... you'll just hurt Patchouli again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.adult.sw_no_hope",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "むきゅ……やさしくされても、もう しんじないわ……どうせ また いたいこと するんでしょ……ぱちゅりー、わかってるわ……",
+   "chinese": "姆啾……再温柔也不信了哇……反正等下又会弄痛帕秋莉……帕秋莉都明白的哇……",
+   "english": "Mukyu... Being gentle won't work any more... you'll only hurt Patchouli again... Patchouli knows...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.baby.sw1_sweet_taste",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "む、きゅっ♪ あまあま！ あまあまー！",
+   "chinese": "姆、啾♪ 搞甜搞甜！搞甜搞甜——！",
+   "english": "Mu, kyu! Sweet, sweet! So sweeet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.juvenile.sw1_sweet_taste",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むきゅ。あまあま！ とっても あまいわ！ しあわせー！",
+   "chinese": "姆啾。好甜好甜！特别甜惹哇！好幸福——！",
+   "english": "Mukyu. Sweet, sweet! It's really sweet! So happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.adult.sw1_sweet_taste",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むきゅ。むーしゃ、むーしゃ……あまあま！ こんなに あまいの、たべたことないわ！",
+   "chinese": "姆啾。嚼嚼……好甜好甜！这么甜的，帕秋莉从来没吃过哇！",
+   "english": "Mukyu. Munch, munch... sweet, sweet! Patchouli has never eaten anything this sweet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.baby.sw2_sweet_taste",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "む、きゅっ♪ むーちゃ、むーちゃ……あまあま、しゃーわちぇ！",
+   "chinese": "姆、啾♪ 嚼嚼……搞甜搞甜，好幸乎！",
+   "english": "Mu, kyu! Munch, munch... sweet, so happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.juvenile.sw2_sweet_taste",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むきゅ。むーちゃ、むーちゃ……いつもより ずっと あまいわ！",
+   "chinese": "姆啾。嚼嚼……比平常甜好多惹哇！",
+   "english": "Mukyu. Munch, munch... way sweeter than usual!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.adult.sw2_sweet_taste",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むきゅ。あまあまー！ とっても あまくて、とっても ゆっくりできるわ！",
+   "chinese": "姆啾。好甜好甜——！甜甜的，好能油库里哇！",
+   "english": "Mukyu. So sweet! So sweet that Patchouli can really take it easy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.baby.sw_sweet_taste_conflicted",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "む、きゅっ……あまあま……あまあま、なのに……ゆぇぇ……",
+   "chinese": "姆、啾……搞甜搞甜……明明搞甜的……呜呜……",
+   "english": "Mu, kyu... sweet... it's sweet, but... waaah...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "patchouli.juvenile.sw_sweet_taste_conflicted",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むきゅ……あまあま……とっても あまいわ……なのに、なみだが とまらないわ……",
+   "chinese": "姆啾……好甜好甜……特别甜惹哇……可是眼泪停不下来惹哇……",
+   "english": "Mukyu... Sweet... it's really sweet... but Patchouli's tears won't stop...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "patchouli.adult.sw_sweet_taste_conflicted",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "むきゅ……あまあま……こんなに あまいのに……どうして なみだが でるの……ゆっくり あじわえないわ……",
+   "chinese": "姆啾……好甜好甜……明明这么甜……为什么眼泪一直掉下来……没法好好品尝哇……",
+   "english": "Mukyu... Sweet... it's so sweet... so why is Patchouli crying... Patchouli can't even savour it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "patchouli.baby.sw_lick_sweet",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "む、きゅっ……ぺーろ、ぺーろ……あれ？ あまあま……ち、ちがうよ……",
+   "chinese": "姆、啾……舔一舔……咦？搞甜搞甜……不、不是的……",
+   "english": "Mu, kyu... lick, lick... huh? Sweet... n-no, I didn't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.juvenile.sw_lick_sweet",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "むきゅ……ぺーろ、ぺーろ……あれ？ あまあま……！ ……ち、ちがうわ、ぱちゅ たべたくなんか ないわ……",
+   "chinese": "姆啾……舔一舔……咦？好甜好甜……！……不、不是的惹哇，帕秋莉才没有想吃惹哇……",
+   "english": "Mukyu... Lick, lick... huh? Sweet...! ...N-no, Patchouli doesn't want to eat it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "patchouli.adult.sw_lick_sweet",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "むきゅ……ぺーろ、ぺーろ……あれ？ ……あまあま……。……ち、ちがうわ。ぱちゅりー、なにも かんがえてないわ……",
+   "chinese": "姆啾……舔一舔……咦？……好甜好甜……。……不、不是的哇。帕秋莉什么都没想哇……",
+   "english": "Mukyu... Lick, lick... huh? ...Sweet... ...N-no. Patchouli wasn't thinking anything...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.baby.sw1_edge_mutter",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー、うー……ゆっく……ゆっく……",
+   "chinese": "呜——、呜——……油库……油库……",
+   "english": "Uu, uu... yukku... yukku...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.juvenile.sw1_edge_mutter",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー……ゆっくり……ゆっくり……できないなのだ……できない……",
+   "chinese": "呜——……油库里……油库里……没法油库里咚……没法……",
+   "english": "Uu... Easy... easy... Remilia can't... can't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.adult.sw1_edge_mutter",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー……ゆっくり……ゆっくり、したいのだ……ゆっくり……どこ……",
+   "chinese": "呜——……油库里……想油库里咚……油库里……在哪里……",
+   "english": "Uu... Easy... Remilia wants to take it easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.baby.sw2_edge_mutter",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー、うー……ゆっくち……ゆっくち……どこ……",
+   "chinese": "呜——、呜——……油库里……油库里……在哪……",
+   "english": "Uu, uu... easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.juvenile.sw2_edge_mutter",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー……れみりゃ、ゆっくり……してるなのだ……してる……はず……",
+   "chinese": "呜——……蕾米莉亚在油库里咚……在油库里……才对……",
+   "english": "Uu... Remilia is taking it easy... is... should be...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.adult.sw2_edge_mutter",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー……れみりあは……ゆっくりしてるのだ……ゆっくり……ゆっく……",
+   "chinese": "呜——……蕾米莉亚……很油库里咚……油库里……油库……",
+   "english": "Uu... Remilia is... taking it easy... easy... eas...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.baby.sw1_betrayed",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー、うー……どうちて……やさちかったのに……",
+   "chinese": "呜——、呜——……为什么……刚才还对窝好好的……",
+   "english": "Uu, uu... why... you were nice...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.juvenile.sw1_betrayed",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー……どうちて……さっきまで やさしかったのに……れみりゃ、しんじてたなのだ……",
+   "chinese": "呜——……为什么……刚才还那么温柔的……蕾米莉亚一直相信着咚……",
+   "english": "Uu... Why... you were so gentle just now... Remilia believed you...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.adult.sw1_betrayed",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー……どうして……さっきまで あんなに やさしかったのに……れみりあ、ゆっくりできると おもったのだ……",
+   "chinese": "呜——……为什么……刚才还那么温柔的……蕾米莉亚还以为能油库里了咚……",
+   "english": "Uu... Why... you were so gentle a moment ago... Remilia thought it could finally take it easy...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.baby.sw2_betrayed",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー、うー……いちゃい……うしょ……うしょだよ……",
+   "chinese": "呜——、呜——……好痛……骗油的吧……骗油的……",
+   "english": "Uu, uu... owie... no... it's a lie...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.juvenile.sw2_betrayed",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー……いたいなのだ……うそ……れみりゃ、なにも わるいこと してないなのだ……",
+   "chinese": "呜——……好痛咚……骗油的吧……蕾米莉亚什么坏事都没做咚……",
+   "english": "Uu... It hurts... no way... Remilia didn't do anything bad...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.adult.sw2_betrayed",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー……いたい……うそ……れみりあ、しんじてたのに……ひどいのだ……",
+   "chinese": "呜——……好痛……骗油的吧……蕾米莉亚明明相信了的……太过分了咚……",
+   "english": "Uu... It hurts... no... Remilia trusted you... that's cruel...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.baby.sw_no_hope",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "うー、うー……もう いいよ……また いちゃいこと、しゅるんでしょ……",
+   "chinese": "呜——、呜——……算了……反正还会弄痛窝的……",
+   "english": "Uu, uu... never mind... you'll hurt me again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.juvenile.sw_no_hope",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "うー……もう だまされないなのだ……どうせ また いたいこと するなのだ……",
+   "chinese": "呜——……不会再上当了咚……反正还会再弄痛蕾米莉亚的咚……",
+   "english": "Uu... Remilia won't fall for it again... you'll just hurt Remilia again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.adult.sw_no_hope",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "うー……やさしくされても、もう しんじないのだ……どうせ また いたいこと するんでしょ……れみりあ、わかってるのだ……",
+   "chinese": "呜——……再温柔也不信了咚……反正等下又会弄痛蕾米莉亚……蕾米莉亚都明白的咚……",
+   "english": "Uu... Being gentle won't work any more... you'll only hurt Remilia again... Remilia knows...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.baby.sw1_sweet_taste",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、うー♪ あまあま！ あまあまー！",
+   "chinese": "呜——、呜——♪ 搞甜搞甜！搞甜搞甜——！",
+   "english": "Uu, uu! Sweet, sweet! So sweeet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.juvenile.sw1_sweet_taste",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、あまあま！ とっても あまいなのだ！ しあわせー！",
+   "chinese": "呜——好甜好甜！特别甜咚！好幸福——！",
+   "english": "Uu... Sweet, sweet! It's really sweet! So happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.adult.sw1_sweet_taste",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、むーしゃ、むーしゃ……あまあま！ こんなに あまいの、たべたことないのだ！",
+   "chinese": "呜——嚼嚼……好甜好甜！这么甜的，蕾米莉亚从来没吃过咚！",
+   "english": "Uu... Munch, munch... sweet, sweet! Remilia has never eaten anything this sweet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.baby.sw2_sweet_taste",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、うー♪ むーちゃ、むーちゃ……あまあま、しゃーわちぇ！",
+   "chinese": "呜——、呜——♪ 嚼嚼……搞甜搞甜，好幸乎！",
+   "english": "Uu, uu! Munch, munch... sweet, so happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.juvenile.sw2_sweet_taste",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、むーちゃ、むーちゃ……いつもより ずっと あまいなのだ！",
+   "chinese": "呜——嚼嚼……比平常甜好多咚！",
+   "english": "Uu... Munch, munch... way sweeter than usual!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.adult.sw2_sweet_taste",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、あまあまー！ とっても あまくて、とっても ゆっくりできるのだ！",
+   "chinese": "呜——好甜好甜——！甜甜的，好能油库里咚！",
+   "english": "Uu... So sweet! So sweet that Remilia can really take it easy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.baby.sw_sweet_taste_conflicted",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、うー……あまあま……あまあま、なのに……ゆぇぇ……",
+   "chinese": "呜——、呜——……搞甜搞甜……明明搞甜的……呜呜……",
+   "english": "Uu, uu... sweet... it's sweet, but... waaah...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "remilia.juvenile.sw_sweet_taste_conflicted",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー……あまあま……とっても あまいなのだ……なのに、なみだが とまらないなのだ……",
+   "chinese": "呜——……好甜好甜……特别甜咚……可是眼泪停不下来咚……",
+   "english": "Uu... Sweet... it's really sweet... but Remilia's tears won't stop...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "remilia.adult.sw_sweet_taste_conflicted",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー……あまあま……こんなに あまいのに……どうして なみだが でるの……ゆっくり あじわえないのだ……",
+   "chinese": "呜——……好甜好甜……明明这么甜……为什么眼泪一直掉下来……没法好好品尝咚……",
+   "english": "Uu... Sweet... it's so sweet... so why is Remilia crying... Remilia can't even savour it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "remilia.baby.sw_lick_sweet",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "うー、うー……ぺーろ、ぺーろ……あれ？ あまあま……ち、ちがうよ……",
+   "chinese": "呜——、呜——……舔一舔……咦？搞甜搞甜……不、不是的……",
+   "english": "Uu, uu... lick, lick... huh? Sweet... n-no, I didn't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.juvenile.sw_lick_sweet",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "うー……ぺーろ、ぺーろ……あれ？ あまあま……！ ……ち、ちがうなのだ、れみりゃ たべたくなんか ないなのだ……",
+   "chinese": "呜——……舔一舔……咦？好甜好甜……！……不、不是的咚，蕾米莉亚才没有想吃咚……",
+   "english": "Uu... Lick, lick... huh? Sweet...! ...N-no, Remilia doesn't want to eat it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "remilia.adult.sw_lick_sweet",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "うー……ぺーろ、ぺーろ……あれ？ ……あまあま……。……ち、ちがうのだ。れみりあ、なにも かんがえてないのだ……",
+   "chinese": "呜——……舔一舔……咦？……好甜好甜……。……不、不是的咚。蕾米莉亚什么都没想咚……",
+   "english": "Uu... Lick, lick... huh? ...Sweet... ...N-no. Remilia wasn't thinking anything...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.baby.sw1_edge_mutter",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー、うー……ゆっく……ゆっく……",
+   "chinese": "呜——、呜——……油库……油库……",
+   "english": "Uu, uu... yukku... yukku...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.juvenile.sw1_edge_mutter",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー……ゆっくり……ゆっくり……できないよぅ……できない……",
+   "chinese": "呜——……油库里……油库里……没法油库里哦……没法……",
+   "english": "Uu... Easy... easy... Flandre can't... can't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.adult.sw1_edge_mutter",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー……ゆっくり……ゆっくり、したいよ……ゆっくり……どこ……",
+   "chinese": "呜——……油库里……想油库里哦……油库里……在哪里……",
+   "english": "Uu... Easy... Flandre wants to take it easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.baby.sw2_edge_mutter",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー、うー……ゆっくち……ゆっくち……どこ……",
+   "chinese": "呜——、呜——……油库里……油库里……在哪……",
+   "english": "Uu, uu... easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.juvenile.sw2_edge_mutter",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー……ふりゃん、ゆっくり……してるよぅ……してる……はず……",
+   "chinese": "呜——……芙兰在油库里哦……在油库里……才对……",
+   "english": "Uu... Flandre is taking it easy... is... should be...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.adult.sw2_edge_mutter",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "うー……ふらんは……ゆっくりしてるよ……ゆっくり……ゆっく……",
+   "chinese": "呜——……芙兰……很油库里哦……油库里……油库……",
+   "english": "Uu... Flandre is... taking it easy... easy... eas...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.baby.sw1_betrayed",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー、うー……どうちて……やさちかったのに……",
+   "chinese": "呜——、呜——……为什么……刚才还对窝好好的……",
+   "english": "Uu, uu... why... you were nice...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.juvenile.sw1_betrayed",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー……どうちて……さっきまで やさしかったのに……ふりゃん、しんじてたよぅ……",
+   "chinese": "呜——……为什么……刚才还那么温柔的……芙兰一直相信着哦……",
+   "english": "Uu... Why... you were so gentle just now... Flandre believed you...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.adult.sw1_betrayed",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー……どうして……さっきまで あんなに やさしかったのに……ふらん、ゆっくりできると おもったよ……",
+   "chinese": "呜——……为什么……刚才还那么温柔的……芙兰还以为能油库里了哦……",
+   "english": "Uu... Why... you were so gentle a moment ago... Flandre thought it could finally take it easy...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.baby.sw2_betrayed",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー、うー……いちゃい……うしょ……うしょだよ……",
+   "chinese": "呜——、呜——……好痛……骗油的吧……骗油的……",
+   "english": "Uu, uu... owie... no... it's a lie...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.juvenile.sw2_betrayed",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー……いたいよぅ……うそ……ふりゃん、なにも わるいこと してないよぅ……",
+   "chinese": "呜——……好痛哦……骗油的吧……芙兰什么坏事都没做哦……",
+   "english": "Uu... It hurts... no way... Flandre didn't do anything bad...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.adult.sw2_betrayed",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "うー……いたい……うそ……ふらん、しんじてたのに……ひどいよ……",
+   "chinese": "呜——……好痛……骗油的吧……芙兰明明相信了的……太过分了哦……",
+   "english": "Uu... It hurts... no... Flandre trusted you... that's cruel...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.baby.sw_no_hope",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "うー、うー……もう いいよ……また いちゃいこと、しゅるんでしょ……",
+   "chinese": "呜——、呜——……算了……反正还会弄痛窝的……",
+   "english": "Uu, uu... never mind... you'll hurt me again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.juvenile.sw_no_hope",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "うー……もう だまされないよぅ……どうせ また いたいこと するよぅ……",
+   "chinese": "呜——……不会再上当了哦……反正还会再弄痛芙兰的哦……",
+   "english": "Uu... Flandre won't fall for it again... you'll just hurt Flandre again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.adult.sw_no_hope",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "うー……やさしくされても、もう しんじないよ……どうせ また いたいこと するんでしょ……ふらん、わかってるよ……",
+   "chinese": "呜——……再温柔也不信了哦……反正等下又会弄痛芙兰……芙兰都明白的哦……",
+   "english": "Uu... Being gentle won't work any more... you'll only hurt Flandre again... Flandre knows...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.baby.sw1_sweet_taste",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、うー♪ あまあま！ あまあまー！",
+   "chinese": "呜——、呜——♪ 搞甜搞甜！搞甜搞甜——！",
+   "english": "Uu, uu! Sweet, sweet! So sweeet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.juvenile.sw1_sweet_taste",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、あまあま！ とっても あまいよぅ！ しあわせー！",
+   "chinese": "呜——好甜好甜！特别甜哦！好幸福——！",
+   "english": "Uu... Sweet, sweet! It's really sweet! So happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.adult.sw1_sweet_taste",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、むーしゃ、むーしゃ……あまあま！ こんなに あまいの、たべたことないよ！",
+   "chinese": "呜——嚼嚼……好甜好甜！这么甜的，芙兰从来没吃过哦！",
+   "english": "Uu... Munch, munch... sweet, sweet! Flandre has never eaten anything this sweet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.baby.sw2_sweet_taste",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、うー♪ むーちゃ、むーちゃ……あまあま、しゃーわちぇ！",
+   "chinese": "呜——、呜——♪ 嚼嚼……搞甜搞甜，好幸乎！",
+   "english": "Uu, uu! Munch, munch... sweet, so happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.juvenile.sw2_sweet_taste",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、むーちゃ、むーちゃ……いつもより ずっと あまいよぅ！",
+   "chinese": "呜——嚼嚼……比平常甜好多哦！",
+   "english": "Uu... Munch, munch... way sweeter than usual!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.adult.sw2_sweet_taste",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、あまあまー！ とっても あまくて、とっても ゆっくりできるよ！",
+   "chinese": "呜——好甜好甜——！甜甜的，好能油库里哦！",
+   "english": "Uu... So sweet! So sweet that Flandre can really take it easy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.baby.sw_sweet_taste_conflicted",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー、うー……あまあま……あまあま、なのに……ゆぇぇ……",
+   "chinese": "呜——、呜——……搞甜搞甜……明明搞甜的……呜呜……",
+   "english": "Uu, uu... sweet... it's sweet, but... waaah...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "flandre.juvenile.sw_sweet_taste_conflicted",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー……あまあま……とっても あまいよぅ……なのに、なみだが とまらないよぅ……",
+   "chinese": "呜——……好甜好甜……特别甜哦……可是眼泪停不下来哦……",
+   "english": "Uu... Sweet... it's really sweet... but Flandre's tears won't stop...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "flandre.adult.sw_sweet_taste_conflicted",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "うー……あまあま……こんなに あまいのに……どうして なみだが でるの……ゆっくり あじわえないよ……",
+   "chinese": "呜——……好甜好甜……明明这么甜……为什么眼泪一直掉下来……没法好好品尝哦……",
+   "english": "Uu... Sweet... it's so sweet... so why is Flandre crying... Flandre can't even savour it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "flandre.baby.sw_lick_sweet",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "うー、うー……ぺーろ、ぺーろ……あれ？ あまあま……ち、ちがうよ……",
+   "chinese": "呜——、呜——……舔一舔……咦？搞甜搞甜……不、不是的……",
+   "english": "Uu, uu... lick, lick... huh? Sweet... n-no, I didn't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.juvenile.sw_lick_sweet",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "うー……ぺーろ、ぺーろ……あれ？ あまあま……！ ……ち、ちがうよぅ、ふりゃん たべたくなんか ないよぅ……",
+   "chinese": "呜——……舔一舔……咦？好甜好甜……！……不、不是的哦，芙兰才没有想吃哦……",
+   "english": "Uu... Lick, lick... huh? Sweet...! ...N-no, Flandre doesn't want to eat it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "flandre.adult.sw_lick_sweet",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "うー……ぺーろ、ぺーろ……あれ？ ……あまあま……。……ち、ちがうよ。ふらん、なにも かんがえてないよ……",
+   "chinese": "呜——……舔一舔……咦？……好甜好甜……。……不、不是的哦。芙兰什么都没想哦……",
+   "english": "Uu... Lick, lick... huh? ...Sweet... ...N-no. Flandre wasn't thinking anything...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.baby.sw1_edge_mutter",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "みょ、みょん……ゆっく……ゆっく……",
+   "chinese": "咪、咪呦……油库……油库……",
+   "english": "Myo, myon... yukku... yukku...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.juvenile.sw1_edge_mutter",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "みょん……ゆっくり……ゆっくり……できないみょ……できない……",
+   "chinese": "咪呦……油库里……油库里……没法油库里哦……没法……",
+   "english": "Myon... Easy... easy... Myon can't... can't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.adult.sw1_edge_mutter",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "みょん……ゆっくり……ゆっくり、したいよ……ゆっくり……どこ……",
+   "chinese": "咪呦……油库里……想油库里哦……油库里……在哪里……",
+   "english": "Myon... Easy... Myon wants to take it easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.baby.sw2_edge_mutter",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "みょ、みょん……ゆっくち……ゆっくち……どこ……",
+   "chinese": "咪、咪呦……油库里……油库里……在哪……",
+   "english": "Myo, myon... easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.juvenile.sw2_edge_mutter",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "みょん……みょん、ゆっくり……してるみょ……してる……はず……",
+   "chinese": "咪呦……妖梦在油库里哦……在油库里……才对……",
+   "english": "Myon... Myon is taking it easy... is... should be...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.adult.sw2_edge_mutter",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "みょん……みょんは……ゆっくりしてるよ……ゆっくり……ゆっく……",
+   "chinese": "咪呦……妖梦……很油库里哦……油库里……油库……",
+   "english": "Myon... Myon is... taking it easy... easy... eas...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.baby.sw1_betrayed",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "みょ、みょん……どうちて……やさちかったのに……",
+   "chinese": "咪、咪呦……为什么……刚才还对窝好好的……",
+   "english": "Myo, myon... why... you were nice...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.juvenile.sw1_betrayed",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "みょん……どうちて……さっきまで やさしかったのに……みょん、しんじてたみょ……",
+   "chinese": "咪呦……为什么……刚才还那么温柔的……妖梦一直相信着哦……",
+   "english": "Myon... Why... you were so gentle just now... Myon believed you...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.adult.sw1_betrayed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "みょん……どうして……さっきまで あんなに やさしかったのに……みょん、ゆっくりできると おもったよ……",
+   "chinese": "咪呦……为什么……刚才还那么温柔的……妖梦还以为能油库里了哦……",
+   "english": "Myon... Why... you were so gentle a moment ago... Myon thought it could finally take it easy...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.baby.sw2_betrayed",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "みょ、みょん……いちゃい……うしょ……うしょだよ……",
+   "chinese": "咪、咪呦……好痛……骗油的吧……骗油的……",
+   "english": "Myo, myon... owie... no... it's a lie...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.juvenile.sw2_betrayed",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "みょん……いたいみょ……うそ……みょん、なにも わるいこと してないみょ……",
+   "chinese": "咪呦……好痛哦……骗油的吧……妖梦什么坏事都没做哦……",
+   "english": "Myon... It hurts... no way... Myon didn't do anything bad...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.adult.sw2_betrayed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "みょん……いたい……うそ……みょん、しんじてたのに……ひどいよ……",
+   "chinese": "咪呦……好痛……骗油的吧……妖梦明明相信了的……太过分了哦……",
+   "english": "Myon... It hurts... no... Myon trusted you... that's cruel...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.baby.sw_no_hope",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "みょ、みょん……もう いいよ……また いちゃいこと、しゅるんでしょ……",
+   "chinese": "咪、咪呦……算了……反正还会弄痛窝的……",
+   "english": "Myo, myon... never mind... you'll hurt me again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.juvenile.sw_no_hope",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "みょん……もう だまされないみょ……どうせ また いたいこと するみょ……",
+   "chinese": "咪呦……不会再上当了哦……反正还会再弄痛妖梦的哦……",
+   "english": "Myon... Myon won't fall for it again... you'll just hurt Myon again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.adult.sw_no_hope",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "みょん……やさしくされても、もう しんじないよ……どうせ また いたいこと するんでしょ……みょん、わかってるよ……",
+   "chinese": "咪呦……再温柔也不信了哦……反正等下又会弄痛妖梦……妖梦都明白的哦……",
+   "english": "Myon... Being gentle won't work any more... you'll only hurt Myon again... Myon knows...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.baby.sw1_sweet_taste",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "みょ、みょん♪ あまあま！ あまあまー！",
+   "chinese": "咪、咪呦♪ 搞甜搞甜！搞甜搞甜——！",
+   "english": "Myo, myon! Sweet, sweet! So sweeet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.juvenile.sw1_sweet_taste",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "みょん！あまあま！ とっても あまいみょ！ しあわせー！",
+   "chinese": "咪呦！好甜好甜！特别甜哦！好幸福——！",
+   "english": "Myon! Sweet, sweet! It's really sweet! So happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.adult.sw1_sweet_taste",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "みょん！むーしゃ、むーしゃ……あまあま！ こんなに あまいの、たべたことないよ！",
+   "chinese": "咪呦！嚼嚼……好甜好甜！这么甜的，妖梦从来没吃过哦！",
+   "english": "Myon! Munch, munch... sweet, sweet! Myon has never eaten anything this sweet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.baby.sw2_sweet_taste",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "みょ、みょん♪ むーちゃ、むーちゃ……あまあま、しゃーわちぇ！",
+   "chinese": "咪、咪呦♪ 嚼嚼……搞甜搞甜，好幸乎！",
+   "english": "Myo, myon! Munch, munch... sweet, so happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.juvenile.sw2_sweet_taste",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "みょん！むーちゃ、むーちゃ……いつもより ずっと あまいみょ！",
+   "chinese": "咪呦！嚼嚼……比平常甜好多哦！",
+   "english": "Myon! Munch, munch... way sweeter than usual!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.adult.sw2_sweet_taste",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "みょん！あまあまー！ とっても あまくて、とっても ゆっくりできるよ！",
+   "chinese": "咪呦！好甜好甜——！甜甜的，好能油库里哦！",
+   "english": "Myon! So sweet! So sweet that Myon can really take it easy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.baby.sw_sweet_taste_conflicted",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "みょ、みょん……あまあま……あまあま、なのに……ゆぇぇ……",
+   "chinese": "咪、咪呦……搞甜搞甜……明明搞甜的……呜呜……",
+   "english": "Myo, myon... sweet... it's sweet, but... waaah...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "myon.miyo.juvenile.sw_sweet_taste_conflicted",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "みょん……あまあま……とっても あまいみょ……なのに、なみだが とまらないみょ……",
+   "chinese": "咪呦……好甜好甜……特别甜哦……可是眼泪停不下来哦……",
+   "english": "Myon... Sweet... it's really sweet... but Myon's tears won't stop...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "myon.miyo.adult.sw_sweet_taste_conflicted",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "みょん……あまあま……こんなに あまいのに……どうして なみだが でるの……ゆっくり あじわえないよ……",
+   "chinese": "咪呦……好甜好甜……明明这么甜……为什么眼泪一直掉下来……没法好好品尝哦……",
+   "english": "Myon... Sweet... it's so sweet... so why is Myon crying... Myon can't even savour it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "myon.miyo.baby.sw_lick_sweet",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "みょ、みょん……ぺーろ、ぺーろ……あれ？ あまあま……ち、ちがうよ……",
+   "chinese": "咪、咪呦……舔一舔……咦？搞甜搞甜……不、不是的……",
+   "english": "Myo, myon... lick, lick... huh? Sweet... n-no, I didn't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.juvenile.sw_lick_sweet",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "みょん……ぺーろ、ぺーろ……あれ？ あまあま……！ ……ち、ちがうみょ、みょん たべたくなんか ないみょ……",
+   "chinese": "咪呦……舔一舔……咦？好甜好甜……！……不、不是的哦，妖梦才没有想吃哦……",
+   "english": "Myon... Lick, lick... huh? Sweet...! ...N-no, Myon doesn't want to eat it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.miyo.adult.sw_lick_sweet",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "みょん……ぺーろ、ぺーろ……あれ？ ……あまあま……。……ち、ちがうよ。みょん、なにも かんがえてないよ……",
+   "chinese": "咪呦……舔一舔……咦？……好甜好甜……。……不、不是的哦。妖梦什么都没想哦……",
+   "english": "Myon... Lick, lick... huh? ...Sweet... ...N-no. Myon wasn't thinking anything...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.baby.sw1_edge_mutter",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ちん、ちーんぽ……ゆっく……ゆっく……",
+   "chinese": "金、金寶……油库……油库……",
+   "english": "Chin, chinpo... yukku... yukku...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.juvenile.sw1_edge_mutter",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ちーんぽ……ゆっくり……ゆっくり……できないよぅ……できない……",
+   "chinese": "金寶……油库里……油库里……没法油库里哦……没法……",
+   "english": "Chinpo... Easy... easy... Youmu can't... can't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.adult.sw1_edge_mutter",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ちーんぽ……ゆっくり……ゆっくり、したいよ……ゆっくり……どこ……",
+   "chinese": "金寶……油库里……想油库里哦……油库里……在哪里……",
+   "english": "Chinpo... Easy... Youmu wants to take it easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.baby.sw2_edge_mutter",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ちん、ちーんぽ……ゆっくち……ゆっくち……どこ……",
+   "chinese": "金、金寶……油库里……油库里……在哪……",
+   "english": "Chin, chinpo... easy... easy... where...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.juvenile.sw2_edge_mutter",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ちーんぽ……ようむ、ゆっくり……してるよぅ……してる……はず……",
+   "chinese": "金寶……妖梦在油库里哦……在油库里……才对……",
+   "english": "Chinpo... Youmu is taking it easy... is... should be...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.adult.sw2_edge_mutter",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "edge_mutter"
+   ],
+   "japanese": "ちーんぽ……ようむは……ゆっくりしてるよ……ゆっくり……ゆっく……",
+   "chinese": "金寶……妖梦……很油库里哦……油库里……油库……",
+   "english": "Chinpo... Youmu is... taking it easy... easy... eas...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.baby.sw1_betrayed",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ちん、ちーんぽ……どうちて……やさちかったのに……",
+   "chinese": "金、金寶……为什么……刚才还对窝好好的……",
+   "english": "Chin, chinpo... why... you were nice...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.juvenile.sw1_betrayed",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ちーんぽ……どうちて……さっきまで やさしかったのに……ようむ、しんじてたよぅ……",
+   "chinese": "金寶……为什么……刚才还那么温柔的……妖梦一直相信着哦……",
+   "english": "Chinpo... Why... you were so gentle just now... Youmu believed you...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.adult.sw1_betrayed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ちーんぽ……どうして……さっきまで あんなに やさしかったのに……ようむ、ゆっくりできると おもったよ……",
+   "chinese": "金寶……为什么……刚才还那么温柔的……妖梦还以为能油库里了哦……",
+   "english": "Chinpo... Why... you were so gentle a moment ago... Youmu thought it could finally take it easy...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.baby.sw2_betrayed",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ちん、ちーんぽ……いちゃい……うしょ……うしょだよ……",
+   "chinese": "金、金寶……好痛……骗油的吧……骗油的……",
+   "english": "Chin, chinpo... owie... no... it's a lie...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.juvenile.sw2_betrayed",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ちーんぽ……いたいよぅ……うそ……ようむ、なにも わるいこと してないよぅ……",
+   "chinese": "金寶……好痛哦……骗油的吧……妖梦什么坏事都没做哦……",
+   "english": "Chinpo... It hurts... no way... Youmu didn't do anything bad...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.adult.sw2_betrayed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "betrayed"
+   ],
+   "japanese": "ちーんぽ……いたい……うそ……ようむ、しんじてたのに……ひどいよ……",
+   "chinese": "金寶……好痛……骗油的吧……妖梦明明相信了的……太过分了哦……",
+   "english": "Chinpo... It hurts... no... Youmu trusted you... that's cruel...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.baby.sw_no_hope",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ちん、ちーんぽ……もう いいよ……また いちゃいこと、しゅるんでしょ……",
+   "chinese": "金、金寶……算了……反正还会弄痛窝的……",
+   "english": "Chin, chinpo... never mind... you'll hurt me again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.juvenile.sw_no_hope",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ちーんぽ……もう だまされないよぅ……どうせ また いたいこと するよぅ……",
+   "chinese": "金寶……不会再上当了哦……反正还会再弄痛妖梦的哦……",
+   "english": "Chinpo... Youmu won't fall for it again... you'll just hurt Youmu again...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.adult.sw_no_hope",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "no_hope"
+   ],
+   "japanese": "ちーんぽ……やさしくされても、もう しんじないよ……どうせ また いたいこと するんでしょ……ようむ、わかってるよ……",
+   "chinese": "金寶……再温柔也不信了哦……反正等下又会弄痛妖梦……妖梦都明白的哦……",
+   "english": "Chinpo... Being gentle won't work any more... you'll only hurt Youmu again... Youmu knows...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.baby.sw1_sweet_taste",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ちん、ちーんぽ♪ あまあま！ あまあまー！",
+   "chinese": "金、金寶♪ 搞甜搞甜！搞甜搞甜——！",
+   "english": "Chin, chinpo! Sweet, sweet! So sweeet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.juvenile.sw1_sweet_taste",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ちーんぽ！あまあま！ とっても あまいよぅ！ しあわせー！",
+   "chinese": "金寶！好甜好甜！特别甜哦！好幸福——！",
+   "english": "Chinpo! Sweet, sweet! It's really sweet! So happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.adult.sw1_sweet_taste",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ちーんぽ！むーしゃ、むーしゃ……あまあま！ こんなに あまいの、たべたことないよ！",
+   "chinese": "金寶！嚼嚼……好甜好甜！这么甜的，妖梦从来没吃过哦！",
+   "english": "Chinpo! Munch, munch... sweet, sweet! Youmu has never eaten anything this sweet!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.baby.sw2_sweet_taste",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ちん、ちーんぽ♪ むーちゃ、むーちゃ……あまあま、しゃーわちぇ！",
+   "chinese": "金、金寶♪ 嚼嚼……搞甜搞甜，好幸乎！",
+   "english": "Chin, chinpo! Munch, munch... sweet, so happy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.juvenile.sw2_sweet_taste",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ちーんぽ！むーちゃ、むーちゃ……いつもより ずっと あまいよぅ！",
+   "chinese": "金寶！嚼嚼……比平常甜好多哦！",
+   "english": "Chinpo! Munch, munch... way sweeter than usual!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.adult.sw2_sweet_taste",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ちーんぽ！あまあまー！ とっても あまくて、とっても ゆっくりできるよ！",
+   "chinese": "金寶！好甜好甜——！甜甜的，好能油库里哦！",
+   "english": "Chinpo! So sweet! So sweet that Youmu can really take it easy!",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.baby.sw_sweet_taste_conflicted",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ちん、ちーんぽ……あまあま……あまあま、なのに……ゆぇぇ……",
+   "chinese": "金、金寶……搞甜搞甜……明明搞甜的……呜呜……",
+   "english": "Chin, chinpo... sweet... it's sweet, but... waaah...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "myon.kinbao.juvenile.sw_sweet_taste_conflicted",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ちーんぽ……あまあま……とっても あまいよぅ……なのに、なみだが とまらないよぅ……",
+   "chinese": "金寶……好甜好甜……特别甜哦……可是眼泪停不下来哦……",
+   "english": "Chinpo... Sweet... it's really sweet... but Youmu's tears won't stop...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "myon.kinbao.adult.sw_sweet_taste_conflicted",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "sweet_taste"
+   ],
+   "japanese": "ちーんぽ……あまあま……こんなに あまいのに……どうして なみだが でるの……ゆっくり あじわえないよ……",
+   "chinese": "金寶……好甜好甜……明明这么甜……为什么眼泪一直掉下来……没法好好品尝哦……",
+   "english": "Chinpo... Sweet... it's so sweet... so why is Youmu crying... Youmu can't even savour it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced",
+   "variant": "conflicted"
+  },
+  {
+   "id": "myon.kinbao.baby.sw_lick_sweet",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ちん、ちーんぽ……ぺーろ、ぺーろ……あれ？ あまあま……ち、ちがうよ……",
+   "chinese": "金、金寶……舔一舔……咦？搞甜搞甜……不、不是的……",
+   "english": "Chin, chinpo... lick, lick... huh? Sweet... n-no, I didn't...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.juvenile.sw_lick_sweet",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ちーんぽ……ぺーろ、ぺーろ……あれ？ あまあま……！ ……ち、ちがうよぅ、ようむ たべたくなんか ないよぅ……",
+   "chinese": "金寶……舔一舔……咦？好甜好甜……！……不、不是的哦，妖梦才没有想吃哦……",
+   "english": "Chinpo... Lick, lick... huh? Sweet...! ...N-no, Youmu doesn't want to eat it...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "myon.kinbao.adult.sw_lick_sweet",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "lick_sweet"
+   ],
+   "japanese": "ちーんぽ……ぺーろ、ぺーろ……あれ？ ……あまあま……。……ち、ちがうよ。ようむ、なにも かんがえてないよ……",
+   "chinese": "金寶……舔一舔……咦？……好甜好甜……。……不、不是的哦。妖梦什么都没想哦……",
+   "english": "Chinpo... Lick, lick... huh? ...Sweet... ...N-no. Youmu wasn't thinking anything...",
+   "origin": "project-original",
+   "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, lost hope, sweet taste, sweet lick); project-original wording, unvoiced"
   }
  ]
 }
