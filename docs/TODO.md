@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 甜度 v4 P4：失神预警、背叛台词接线，删尝甜台词（美术收尾） | `.worktrees/wp-sweet-art` | art/dialogue/corpus/situation.json, art/dialogue/speech-tiers.json, src/main/resources/assets/mcyukkuri/dialogue/catalog.json, src/main/resources/assets/mcyukkuri/lang/*.json, src/main/resources/assets/mcyukkuri/sounds.json, src/main/resources/assets/mcyukkuri/sounds/voice/, standards/yukkuri-library/expressions/registry.json, src/main/java/io/github/longshou/mcyukkuri/mind/MindLife.java, src/main/java/io/github/longshou/mcyukkuri/command/ScenarioCommands.java, scripts/museum_scenarios_parts/09c_sweetness.py, scripts/museum_scene_numbers.json, docs/features/behavior-and-mind.md, art/CATALOG.md |
 | 冒烟既有问题：献身护崽表情、献身遗体场景、身体类场景冒烟期望 | `.worktrees/wp-preexisting-scenes` | src/main/java/io/github/longshou/mcyukkuri/predator/PredatorLife.java,src/main/java/io/github/longshou/mcyukkuri/entity/Behaviors.java,scripts/museum_scenarios_parts/08_new_round_colony.py,scripts/museum_scenarios_parts/10_pond_life_topics.py,scripts/museum_scenarios_parts/11_smoke_verifiers_a.py,scripts/museum_scenarios_parts/13_fates_and_ends.py |
+| 待办：隔墙察觉捕食种改为要视线 | `.worktrees/todo-menacing-sight` | docs/TODO.md |
 
 ## 玩法待办
 
