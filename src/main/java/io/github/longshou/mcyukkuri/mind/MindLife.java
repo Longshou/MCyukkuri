@@ -392,7 +392,8 @@ public final class MindLife {
 
     /** Most body clips loop and a played action is held until replaced: play one for {@code ticks}, then hand back to idle. */
     public boolean perform(String action, int ticks) {
-        if (!entity.playAction(action)) return false;
+        // A broken mind plays no held mood or idle action (a weak body's slump, a pet's sulk): its tremble and lock-up are its whole body.
+        if (nonYukkuri() || !entity.playAction(action)) return false;
         heldAction = action; heldTicks = ticks; return true;
     }
     private void releaseAction() {
@@ -616,6 +617,8 @@ public final class MindLife {
         poseTicks = boutTicks(false);
         GameplayLog.event(entity, "mind", "non-yukkuri onset unease={} B={} sweetness={}", round(unease), round(breakpoint()), round(sweetness));
         entity.interrupt(Interrupt.FRIGHT);
+        heldTicks = 1; // a mood or idle action still held (a weak body's slump) ends now, so the first bout is the seizure
+        releaseAction();
     }
 
     /**

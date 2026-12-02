@@ -400,17 +400,24 @@ def _ny_state_at(rows, tick):
     return last
 
 
-def _ny_face_problem(rows, who_name, from_tick):
-    """The held face on every row from ``from_tick`` on, and no cloud-eye face on any row at all."""
+def _ny_face_problem(rows, who_name, from_tick, until=None):
+    """The held face on every row from ``from_tick`` to the tick it died (``until``, exclusive: the dead body's own row shows the remains' face),
+    and no cloud-eye face on any row at all."""
     if any(state.get('face') in ('shattered', 'shattered_fade') for _, state in rows):
         return f'The {who_name} body showed a cloud-eye face'
-    held = [(at, state.get('face')) for at, state in rows if at >= from_tick]
+    held = [(at, state.get('face')) for at, state in rows if at >= from_tick and (until is None or at < until)]
     if len(held) < 5:
         return f'Only {len(held)} trace rows of the {who_name} body after the onset: the face was not observed'
     other = [row for row in held if row[1] != _NY_FACE]
     if other:
         return f'The {who_name} body must keep {_NY_FACE} from the onset to the end: {other[:4]}'
     return None
+
+
+def _ny_clip_problem(rows, who_name, from_tick, until):
+    """With nothing done to it, the only clips a broken body plays are its two seizure clips (no mood or weakness slump over them)."""
+    other = sorted({(state.get('animation')) for at, state in rows if from_tick <= at < until and state.get('animation') not in ('seize_tremble', 'seize_rigid')})
+    return f'The {who_name} body played {other} between its seizure clips' if other else None
 
 
 def _ny_shares(rows, from_tick):
@@ -427,11 +434,14 @@ def _ny_shares(rows, from_tick):
     return spent, changes
 
 
-def _ny_speech_in_lockup(window, rows, who):
-    """Ticks at which the body spoke while its pose row said lock-up before, at and after the tick (the pose row may lag a tick)."""
+def _ny_speech_in_lockup(window, rows, who, dying_from=None):
+    """Ticks at which the body spoke while its pose row said lock-up before, at and after the tick (the pose row may lag a tick).
+    Its last cry once the core is hurt (``dying_from``) is let through on purpose."""
     bad = []
     for hit in re.finditer(rf'\[speech\][^\n]* uuid={who} t=(\d+) [^\n]*? line event=', window):
         tick = int(hit[1])
+        if dying_from is not None and tick >= dying_from:
+            continue
         if all(_ny_state_at(rows, at).get('behavior') == 'non_yukkuri_rigid' for at in (tick - 1, tick, tick + 1)):
             bad.append(tick)
     return bad
@@ -467,12 +477,13 @@ def _verify_ny_course(window, trace):
     rows = _ny_timeline(trace, broken)
     # In place: from the onset to the end it travels no more than a block while its own goal holds it (a lift, the hand's stroke and a real
     # blow's knockback are the world moving it, not its own walk).
-    own = [(at, state) for at, state in rows if at >= onsets['broken'] + 2 and any(g.startswith('FrenzyGoal') for g in state.get('goals', []))]
-    if len(own) < 5:
-        return f'Its own FrenzyGoal ran on only {len(own)} trace rows after the onset'
+    blows = [int(m[1]) for m in re.finditer(rf'\[threat\][^\n]* uuid={broken} t=(\d+) [^\n]*struck stance=BROKEN ', window)]
+    own = lambda state: any(g.startswith('FrenzyGoal') for g in state.get('goals', []))  # noqa: E731
+    if sum(own(state) for at, state in rows if at >= onsets['broken'] + 2) < 5:
+        return 'Its own FrenzyGoal ran on too few trace rows after the onset'
     walked = 0.0
-    for (at, state), (_, next_state) in zip(own, own[1:]):
-        if _NYC_HIT <= at <= _NYC_HIT + 40 or not state.get('p') or not next_state.get('p'):
+    for (at, state), (_, next_state) in zip(rows, rows[1:]):
+        if at < onsets['broken'] + 2 or not (own(state) and own(next_state)) or any(blow <= at <= blow + 60 for blow in blows):
             continue
         walked += math.hypot(next_state['p'][0] - state['p'][0], next_state['p'][2] - state['p'][2])
     if walked > 1.0:
@@ -568,7 +579,10 @@ def _verify_ny_death(window, trace):
     if not hurt:
         return 'The baby did not die of the sickness itself (the core hurt by non_yukkuri)'
     adult_rows, baby_rows = _ny_timeline(trace, adult), _ny_timeline(trace, baby)
-    problem = _ny_face_problem(adult_rows, 'adult', onset + 2) or _ny_face_problem(baby_rows, 'baby', 0)
+    problem = _ny_face_problem(adult_rows, 'adult', onset + 2, deaths['adult']) or _ny_face_problem(baby_rows, 'baby', 0, deaths['baby'])
+    if problem:
+        return problem
+    problem = _ny_clip_problem(adult_rows, 'adult', onset + 2, deaths['adult']) or _ny_clip_problem(baby_rows, 'baby', 0, int(hurt[1]))
     if problem:
         return problem
     # The face holds through the dying collapse itself.
@@ -577,8 +591,8 @@ def _verify_ny_death(window, trace):
     spent, changes = _ny_shares(baby_rows, 0)
     if min(spent.values()) < 40 or spent['non_yukkuri_rigid'] <= spent['non_yukkuri'] or changes < 3:
         return f'A withering baby locks rigid more than it trembles, in turns: ticks {spent}, {changes} changes'
-    for name, who, rows in (('adult', adult, adult_rows), ('baby', baby, baby_rows)):
-        bad = _ny_speech_in_lockup(window, rows, who)
+    for name, who, rows, dying in (('adult', adult, adult_rows, None), ('baby', baby, baby_rows, int(hurt[1]))):
+        bad = _ny_speech_in_lockup(window, rows, who, dying)
         if bad:
             return f'The {name} spoke while locked rigid at {bad[:5]}'
     return None
