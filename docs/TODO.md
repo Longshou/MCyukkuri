@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 冒烟既有问题：献身护崽与普通食尸布景竞态 | `.worktrees/wp-scene-races` | scripts/museum_scenarios_parts/08_new_round_colony.py |
 
 ## 玩法待办
 
