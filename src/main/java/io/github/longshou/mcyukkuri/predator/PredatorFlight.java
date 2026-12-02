@@ -10,7 +10,9 @@ final class PredatorFlight {
     static final int REST_ENERGY = 15;
     enum Task {
         NONE, TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, LAND, PATROL, EAT, FOUND, PERCH, FLAP, BRANCH_HOP, FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG,
-        WARN, THREAT_APPROACH, THREAT_DIVE, YIELD_TERRITORY, CLEAR_PAD;
+        WARN, THREAT_APPROACH, THREAT_DIVE, YIELD_TERRITORY, CLEAR_PAD,
+        /** A hungry hunter too spent to pounce walks slowly on the ground looking for prey or fresh remains; only energy, food or a find end it. */
+        PROWL;
 
         boolean needsLanding(double energy) {
             return energy < REST_ENERGY && switch (this) {
@@ -21,7 +23,7 @@ final class PredatorFlight {
         }
         boolean pursuit() { return this==TAKEOFF || this==CHASE || this==DIVE; }
         boolean timedOut(int ticks) {
-            return this!=LAND && this!=FOUND && this!=PERCH && ticks>(pursuit()?1200:OTHER_TASK_LIMIT);
+            return this!=LAND && this!=FOUND && this!=PERCH && this!=PROWL && ticks>(pursuit()?1200:OTHER_TASK_LIMIT);
         }
     }
     enum NestSurvey {

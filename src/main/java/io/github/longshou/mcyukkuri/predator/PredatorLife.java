@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.world.SearchBudget.Result;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 
 import io.github.longshou.mcyukkuri.life.CombatCourage;
+import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.EcologyRoutine;
 import io.github.longshou.mcyukkuri.life.EcologyRoutines;
 import io.github.longshou.mcyukkuri.life.TravelRange;
@@ -67,6 +68,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -105,6 +107,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Leave margin below the predator-only follow range so a moving target is still reachable by each path search. */
     private static final double FLIGHT_PATH_SEGMENT = 24;
     private static final double PATROL_RADIUS = 60;
+    /** Prowl: spots within 8 blocks (the reach of one look around), walked at a little over half pace, with a one second look at each. */
+    private static final int PROWL_RADIUS = 8, PROWL_LOOK = 20;
+    private static final double PROWL_SPEED = .55;
     public enum Order { NATURAL, PEACEFUL, HUNT, RETURN }
     /** One attack run: climb above the target, stoop onto it, pull away, circle back (project design, after the Phantom's swoop). */
     private enum Pass { APPROACH, STOOP, WITHDRAW }
@@ -142,7 +147,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private Long lastPerch, previousPerch;
     private int watchTicks;
     private long nextPerchSearch;
-    private int ticks, cooldown, biteTicks, patrolWait = 160, reactWait, restrainWait;
+    private int ticks, cooldown, biteTicks, patrolWait = 160, reactWait, restrainWait, prowlPause;
     /** A beaten fighter's landing search keeps this far from the body that beat it. */
     private static final int WITHDRAW_CLEARANCE_SQR = 256;
     private static final double ARMED_PREY_PENALTY = 60;
@@ -338,8 +343,22 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && !animal.isInWaterOrBubble() && !animal.isOnFire();
     }
     public boolean wantsHunt() {
-        return huntAllowed(30) && animal.life().nutrition() < huntLine();
+        return huntAllowed(huntEnergyLine()) && animal.life().nutrition() < huntLine();
     }
+    /** Stamina a new hunt needs: the personality and hunger range of {@link PredatorStamina}, not one number. */
+    private double huntEnergyLine() {
+        return PredatorStamina.huntLine(animal.life().personality().boldness(), HungerDrive.reachScale(animal.life().nutrition()) - 1);
+    }
+    private boolean hungry() { return animal.life().canEat() && animal.life().nutrition() < huntLine(); }
+    /**
+     * A homeless hungry hunter too spent to pounce lies down where it stands (the life sleep takes it, and its hunger no longer wakes it):
+     * below its rest line, and once asleep until it can pounce. A hunter with a home goes home to rest instead (canUse).
+     */
+    public boolean spent() {
+        if (!EcologyRoutines.predator(animal) || !animal.family().adult() || animal.life().homeStand() != null || !hungry()) return false;
+        return animal.life().energy() < (animal.life().isSleeping() ? huntEnergyLine() : restLine());
+    }
+    private double restLine() { return PredatorStamina.restLine(animal.life().personality().boldness()); }
     /**
      * A hunt already under way does not end on food already swallowed or on hunger: the hunter sees the kill through, then eats it.
      * Only the real stops end it: a prey it can no longer see (lostPrey), a refuge or a defender (huntable), a broken will or a new
@@ -349,8 +368,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return huntAllowed(finishing() ? 0 : PredatorFlight.REST_ENERGY);
     }
     /** A hunter below its rest line that has already wounded this prey, close by, does not fly off tired: it keeps stooping at it, low, until it is dead or out of reach. */
-    private boolean finishing() {
-        return !retaliation && prey != null && hits > 0 && animal.life().energy() < PredatorFlight.REST_ENERGY && prey.isAlive()
+    private boolean finishing() { return closing() && animal.life().energy() < PredatorFlight.REST_ENERGY; }
+    /** A pursuit that has already wounded its prey, still alive within finishing reach, is not ended by the fixed activity clock: a
+     *  wounded prey left behind only bleeds out unseen. Stamina bounds it (the hunter lands at its rest line, or when the prey is out of reach). */
+    private boolean closing() {
+        return task.pursuit() && !retaliation && prey != null && hits > 0 && prey.isAlive()
                 && prey.getHealth() < prey.getMaxHealth()
                 && animal.position().subtract(prey.position()).horizontalDistanceSqr() <= FINISH_REACH * FINISH_REACH;
     }
@@ -656,7 +678,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             }
         }
         double pressure = animal.onGround() ? nestBuild.framePressure() : 0;
-        if ((cooldown > 0 && pressure == 0) || animal.life().energy() < 20) return false;
+        if (cooldown > 0 && pressure == 0) return false;
+        if (animal.life().energy() < 20) return chooseProwl();
         if (chooseLeftovers()) return true;
         // If even an available meal would lose, skip the food searches. Otherwise let a real target compete.
         boolean seekFood = !FoundingFrame.chooseWork(pressure, animal.life().nutrition(), true);
@@ -690,7 +713,50 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             }
             patrolWait = 80;
         }
-        cooldown = 20; return false;
+        cooldown = 20;
+        return chooseProwl();
+    }
+    /**
+     * A hungry hunter with no prey or remains in sight and nothing better to do walks on instead of standing in a hungry droop: a slow
+     * search of the ground around it (see {@link #prowl}). Not while it is about to lie down (spent), not in the air or the water.
+     */
+    private boolean chooseProwl() {
+        if (!hungry() || order() == Order.RETURN || !dryLanded() || spent() && animal.life().wantsRest()) return false;
+        var spot = LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
+        if (spot == null) { cooldown = 20; return false; }
+        destination = spot; prowlPause = 0;
+        task = Task.PROWL;
+        return true;
+    }
+    /**
+     * Prowl: a slow walk to a nearby spot, a short look around there, then another spot, for as long as it is hungry and fit to walk.
+     * It looks for remains and prey the way the idle pass does ({@link #chooseCarrion}, {@link #chooseFeeding}: the hunt still needs its
+     * stamina line) and hands over to what it finds; it ends when it is fed, when it must lie down (the life sleep takes it), or when
+     * the ground in front of it is blocked (the next prowl picks another spot).
+     */
+    private void prowl() {
+        if (!hungry() || !dryLanded() || spent() && animal.life().wantsRest()) { stop(); return; }
+        if (ticks % 20 == 0 && (chooseCarrion() || chooseFeeding())) {
+            GameplayLog.event(animal,"predator","prowl found task={} prey={} nutrition={} energy={} elapsed={}",
+                    task,prey==null?"none":prey.getUUID(),animal.life().nutrition(),animal.life().energy(),ticks);
+            start();
+            return;
+        }
+        if (prowlPause > 0) {
+            prowlPause--;
+            SurfaceApproach.halt(animal);
+            if (prowlPause == 0) destination = null;
+            return;
+        }
+        if (destination == null) {
+            destination = LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
+            if (destination == null) { stop(); return; }
+        }
+        switch (SurfaceApproach.walkResult(animal, destination, null, PROWL_SPEED)) {
+            case ARRIVED -> prowlPause = PROWL_LOOK;
+            case BLOCKED -> stop();
+            default -> { }
+        }
     }
     private boolean slowChild(YukkuriEntity target) {
         return !target.family().adult() && !target.family().subadult()
@@ -1301,7 +1367,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 retaliation,animal.life().nutrition(),animal.life().energy(),destination);
         if (task == Task.SCAVENGE && animal.childhood().nestling()) return;
         if (task == Task.CLEAR_PAD && dryLanded() && SurfaceApproach.at(animal, destination)) return;
-        if (task != Task.FOUND && task != Task.EAT && (task != Task.SCAVENGE || CanopySite.tree(level().getBlockState(animal.blockPosition().below()))
+        if (task != Task.FOUND && task != Task.EAT && task != Task.PROWL && (task != Task.SCAVENGE || CanopySite.tree(level().getBlockState(animal.blockPosition().below()))
                 || (corpse != null ? corpse.getY() : food.getY()) > animal.getY() + 1))
             beginFlight();
     }
@@ -1742,7 +1808,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     drivenFrom, animal.position(), avoidTerritoryUntil);
             drivenFrom = null;
         }
-        boolean timedOut = task.timedOut(ticks);
+        boolean timedOut = task.timedOut(ticks) && !closing();
         if (!runnable() || timedOut) {
             if (timedOut && task == Task.VISIT_YOUNG) rememberBlockedVisit("timeout");
             GameplayLog.event(animal,"predator","activity cancelled; reason={} elapsed={}",timedOut?"timeout":"not_ready",ticks);
@@ -1769,6 +1835,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             return;
         }
         if (task == Task.PERCH) { perch(); return; }
+        if (task == Task.PROWL) { prowl(); return; }
         if (task == Task.WARN) { warnIntruder(); return; }
         if (task == Task.YIELD_TERRITORY) {
             if (!animal.onGround() || ticks >= YukkuriAction.PUFF.durationTicks()) {

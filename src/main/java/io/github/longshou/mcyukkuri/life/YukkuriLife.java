@@ -746,7 +746,8 @@ public final class YukkuriLife {
     private String needWakeCause() {
         if (thirstUrgent()) return "thirst";
         if (toiletUrgent()) return "toilet";
-        if (nutrition < HungerDrive.wakeLevel(personality.boldness()) && canEat()) return "hunger";
+        // A hungry hunter too spent to pounce has nothing to get up for: it sleeps until it can (PredatorLife#spent).
+        if (nutrition < HungerDrive.wakeLevel(personality.boldness()) && canEat() && !entity.predator().spent()) return "hunger";
         return entity.family().hasChildAwaitingFeed() ? "child_hungry" : null;
     }
     public boolean isSleeping() { return fatigueActive() || task == Task.SLEEP && sleepTicks >= 20 && wakeAt == 0 || entity.house().sleeping(); }
@@ -1383,6 +1384,8 @@ public final class YukkuriLife {
         return false;
     }
 
+    /** Whether the life sleep would take this body now, so another goal that holds it up (a prowl) lets go. */
+    public boolean wantsRest() { return wantsOrdinarySleep(); }
     private boolean wantsOrdinarySleep() {
         return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && !entity.family().mealAwaits() && needWakeCause() == null;
     }

@@ -78,6 +78,7 @@ public final class BodyLife {
     private int dying;
     private String dyingCause="";
     /** Internal cause of the death in progress (old age, mould damage ...): read once by the remains snapshot, never saved. */
+    private static final String LEAK="leak";
     private String terminalCause="",internalDamageCause="";
     private DamageSource dyingSource;
     private String lastCoreImpact = "none";
@@ -119,15 +120,17 @@ public final class BodyLife {
     public int filling(){return Math.round(healthRatio()*BodyConstants.MAX_FILLING);}
     public float remainsFood(){return Math.max(0,deathFood);}
     /**
-     * An external wound that kills without the dying state leaves the body as it was when it crossed the weak line, like
-     * {@link #startDying} freezing the balance at the threshold: the crossing hit counts at most the weak-line filling
-     * (a swallowed bite counts what it left). Later swallowed bites and leaks come off it; healing past the line resets it.
+     * A wound that kills without the dying state (a blow, a bite, or the wound's own leak) leaves the body as it was when it crossed
+     * the weak line, like {@link #startDying} freezing the balance at the threshold: the crossing hit counts at most the weak-line
+     * filling (a swallowed bite counts what it left). Later swallowed bites and leaks come off it, the killing hit's own loss
+     * included ({@link TraumaFood}); healing past the line resets it.
      */
     private void trackTraumaFood(BodyHit hit,float loss){
         float max=Math.max(1,entity.getMaxHealth());
         float before=hit.healthBefore()/max,after=Math.max(0,entity.getHealth())/max;
-        if(entryFood>=0){if(hit.kind()==BodyHit.Kind.BITE)entryFood=Math.max(0,entryFood-BodyFood.live(entity,loss).portions());}
-        else if(after<=WEAK_HEALTH_RATIO)entryFood=BodyFood.capacity(entity)*(hit.kind()==BodyHit.Kind.BITE?after:Math.min(before,WEAK_HEALTH_RATIO));
+        boolean bite=hit.kind()==BodyHit.Kind.BITE;
+        float taken=bite||LEAK.equals(internalDamageCause)?BodyFood.live(entity,loss).portions():0;
+        entryFood=TraumaFood.next(entryFood,BodyFood.capacity(entity),before,after,bite,taken,WEAK_HEALTH_RATIO);
         if(entity.getHealth()<=0&&entryFood>=0)deathFood=entryFood;
     }
     private void freezeFood(){if(deathFood<0)deathFood=BodyFood.capacity(entity)*healthRatio();}
@@ -369,7 +372,7 @@ public final class BodyLife {
         }
         if(hit.kind()==BodyHit.Kind.TERMINAL)return new HurtResult(true,loss,null,BodyFood.Bite.EMPTY);
         if(InjuryModel.destroysBody(hit.source(),loss,hit.healthBefore(),hit.incoming())){deathFood=0;coreHurt=true;}
-        if(hit.strike()!=null&&!hit.dyingBefore()&&deathFood<0)trackTraumaFood(hit,loss);
+        if(!hit.dyingBefore()&&deathFood<0&&(hit.strike()!=null||LEAK.equals(internalDamageCause)))trackTraumaFood(hit,loss);
         if(hit.dyingBefore())return new HurtResult(true,loss,hit.part(),BodyFood.Bite.EMPTY);
         var food=hit.kind()==BodyHit.Kind.BITE?BodyFood.live(entity,loss):BodyFood.Bite.EMPTY;
         var outcome=InjuryModel.decide(entity,hit,loss);
@@ -552,10 +555,9 @@ public final class BodyLife {
             var leaking=wounds.stream().filter(w->w.leakLoss()>0).toList();
             float total=0;for(var cut:leaking)total+=cut.leakLoss();
             if(total>0){
-                float before=entity.getHealth();damage(Math.min(1,total),"leak");
+                float before=entity.getHealth();damage(Math.min(1,total),LEAK);
                 float loss=Math.max(0,before-entity.getHealth());
                 if(loss>0){
-                    if(entryFood>=0)entryFood=Math.max(0,entryFood-BodyFood.live(entity,loss).portions());
                     for(var cut:leaking)emitWound("leak",loss*cut.leakLoss()/total,cut);
                     GameplayLog.event(entity,"body","wound leak outlets={} health={} -> {} loss={}",leaking.size(),before,entity.getHealth(),loss);
                     if(entity.isAlive()&&!life.isSleeping()&&life.mealTicks()==0&&!entity.isPanicking()&&!entity.hasReaction()
