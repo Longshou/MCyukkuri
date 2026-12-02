@@ -64,9 +64,9 @@ public final class ProtectivePuff {
         return accepted;
     }
 
-    /** Alive and able to answer while riding, holding or standing: this response never moves the body. */
+    /** Alive and able to answer while riding, holding or standing: this response never moves the body. A broken (非油症) mind answers nothing. */
     private static boolean able(YukkuriEntity parent) {
-        return parent.isAlive() && !parent.body().dying() && !parent.inert() && !parent.life().isSleeping();
+        return parent.isAlive() && !parent.body().dying() && !parent.inert() && !parent.life().isSleeping() && !parent.mind().nonYukkuri();
     }
 
     private ProtectivePuff() {}
