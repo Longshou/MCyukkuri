@@ -413,7 +413,7 @@ final class YukkuriGoals {
         @Override public boolean canContinueToUse() { return owner.woundComfort().groundReceiving(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() { owner.woundComfort().tickReceiver(); }
-        @Override public void stop() { owner.woundComfort().stop(); }
+        @Override public void stop() { owner.woundComfort().receiverYielded(); }
     }
     private final class DailyGoal extends Goal {
         // A catch the owner just made is the one thing that breaks into a song or a workout (the bound penance takes the body).

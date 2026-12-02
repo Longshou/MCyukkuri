@@ -46,7 +46,7 @@ public final class KinWitness extends Goal implements MotorOwner {
     private static final double RANGE = 12;
     /** The longest plea (a grip lasts 5 s; the hand may also hold on through a reload of the scene). */
     private static final int PLEA_TICKS = 400;
-    /** Time for the let-go young to land and stop running before the parent gives up the lick and only takes it home. */
+    /** Time for the let-go young to land out of the hand before the parent gives up the lick and only takes it home. */
     private static final int REUNION_TICKS = 200;
     /** The walk home; past it they huddle where they are. */
     private static final int HOME_TICKS = 400;
@@ -274,8 +274,9 @@ public final class KinWitness extends Goal implements MotorOwner {
 
     private void reunion() {
         long now = body.level().getGameTime();
-        // Straight to it: it lands and stops shrinking away, then the lick (or the reason there is none) and home together.
-        if (!kin.onGround() || kin.isPanicking() || kin.operations().active() || !kin.getNavigation().isDone()) {
+        // Straight to it once it is down out of the hand: the lick (which waits, watching, for a young still shaking or bolting to settle)
+        // or the reason there is none, then home together.
+        if (!kin.onGround() || kin.operations().active()) {
             if (now - since < REUNION_TICKS) {
                 walkBeside(kin, (kin.getBbWidth() + body.getBbWidth()) / 2 + .2, 1.15);
                 return;

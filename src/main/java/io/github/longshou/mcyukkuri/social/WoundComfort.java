@@ -11,12 +11,16 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
 import io.github.longshou.mcyukkuri.settlement.MoldExile;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.Reactions;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A mate, parent or child who notices an injured companion walks up and licks it, crying with worry.
@@ -52,12 +56,28 @@ public final class WoundComfort {
     private static final int RELIEF_SHORT = 400;
     /** Every this many contact ticks the wounded one is eased a little. */
     private static final int EASE_INTERVAL = 40;
+    /**
+     * The hurt one must be seen calm this long before the lick begins (a fright often pauses for a tick between a freeze and a flight):
+     * a clinging kin goes in at the short end, a detached one at the long end.
+     */
+    private static final int SETTLE_MIN = 20, SETTLE_MAX = 60;
+    /** While the hurt one shrinks away the kin waits this far off where it can see it, at most this long in all. */
+    private static final double WATCH_DISTANCE = 2.0;
+    private static final int WAIT_LIMIT = 400;
+    /** A lick broken off by a fresh fright starts over once the hurt one settles, this many times. */
+    private static final int RETRIES = 2;
 
     private static final class Session {
         final YukkuriEntity licker, victim;
-        int elapsed, contact, apart;
+        final int settle;
+        int elapsed, contact, apart, calm, waited, retries;
         boolean ended;
-        Session(YukkuriEntity licker, YukkuriEntity victim) { this.licker = licker; this.victim = victim; }
+        Vec3 watch;
+        long watchAt;
+        Session(YukkuriEntity licker, YukkuriEntity victim) {
+            this.licker = licker; this.victim = victim;
+            settle = (int) Math.round(SETTLE_MAX - (SETTLE_MAX - SETTLE_MIN) * Sight.ramp(licker.life().personality().attachment(), 30, 85));
+        }
     }
 
     private final YukkuriEntity entity;
@@ -73,9 +93,9 @@ public final class WoundComfort {
     public int lastContact() { return lastContact; }
     public boolean licking() { return active() && session.licker == entity; }
     public boolean receiving() { return active() && session.victim == entity; }
-    /** The ordinary goals may only drive a ground session. */
+    /** The ordinary goals may only drive a ground session; a hurt one shrinking away is not held still (its fright has the body). */
     public boolean groundLicking() { return licking(); }
-    public boolean groundReceiving() { return receiving(); }
+    public boolean groundReceiving() { return receiving() && !frightened(entity); }
     /** True while a comforting lick is touching the wounded one. */
     public boolean inContact() { return active() && session.contact > 0 && session.apart == 0; }
     /** Recently comforted: the cry gives way to a calmer face and the one is not licked again for a while. */
@@ -98,18 +118,35 @@ public final class WoundComfort {
         if (active() && !valid()) stop();
     }
 
-    /** Why this one cannot take part right now (an emergency or another activity wins); null when calm. */
+    /**
+     * Shrinking away from a fright: bolting, or frozen, cowering or pleading under a blow, or retreating from a danger it watches. A hurt
+     * one in this state is waited for where the kin can see it, never chased; watching a danger from where it stands is not shrinking away.
+     */
+    static boolean frightened(YukkuriEntity e) {
+        if (e.isPanicking()) return true;
+        var threat = e.status().reactions().threat();
+        return threat.holdingStance() || switch (threat.stage()) {
+            case RETREAT, HIDE, STRUCK -> true;
+            case NONE, WATCH -> false;
+        };
+    }
+
+    /**
+     * Why this one cannot take part right now (an emergency or another activity wins); null when calm. A hurt one's fright is no reason
+     * here: the session waits it out ({@link #tickGoal}), and its other doings are judged again once it settles.
+     */
     private static String busyReason(YukkuriEntity e, boolean hurtOne) {
         if (!e.isAlive() || e.isRemoved()) return "dead";
         if (e.inert()) return "noai";
-        if (!e.onGround()) return "airborne";
         if (e.isPassenger()) return "passenger";
+        if (e.isOnFire()) return "fire";
+        if (e.isInWaterOrBubble()) return "water";
+        if (hurtOne && frightened(e)) return null;
+        if (!e.onGround()) return "airborne";
         if (e.isPanicking()) return "panic";
         // The hurt one flashes whenever its own wound bleeds; that is the very reason it is being comforted, not an interruption.
         if (e.hurtTime != 0 && !hurtOne) return "hurt_flash";
         if (e.isCommandPlaying()) return "command_action";
-        if (e.isOnFire()) return "fire";
-        if (e.isInWaterOrBubble()) return "water";
         if (e.operations().active()) return "operation";
         if (e.predator().active()) return "predator";
         if (e.pet().lessons().directed()) return "social_hold";
@@ -159,12 +196,16 @@ public final class WoundComfort {
         return victim.woundComfort().hurtAt >= 0 && victim.level().getGameTime() - victim.woundComfort().hurtAt <= WITNESS_WINDOW ? "witnessed_hurt" : null;
     }
 
-    /** A visible wound, not a newborn (the birth staging already comforts a fallen newborn), nobody licking it yet. */
-    private static String victimReason(YukkuriEntity victim) {
+    /**
+     * A visible wound, not a newborn (the birth staging already comforts a fallen newborn), nobody licking it yet. A kin that only
+     * notices it does not set out after one running or cowering; a parent that watched it suffer goes to it all the same.
+     */
+    private static String victimReason(YukkuriEntity victim, boolean noticing) {
         if (victim.family().stage() == FamilyLife.Stage.BABY) return "newborn";
         if (victim.woundComfort().session != null) return "being_licked";
         if (victim.woundComfort().relief != 0) return "already_soothed";
         if (needReason(victim) == null) return "no_wound";
+        if (noticing && frightened(victim)) return "victim_frightened";
         var busy = busyReason(victim, true);
         return busy == null ? null : "victim_" + busy;
     }
@@ -187,15 +228,18 @@ public final class WoundComfort {
     private boolean kin(YukkuriEntity victim) { return kinReason(victim) == null; }
 
     /** Why this one is not licking {@code victim} right now (null: it would start). Diagnostic and plan share it. */
-    public String whyNot(YukkuriEntity victim) {
+    public String whyNot(YukkuriEntity victim) { return whyNot(victim, true); }
+
+    /** {@code noticing}: found by looking round, so it must be in sight and calm; a reunion already knows where its young is. */
+    private String whyNot(YukkuriEntity victim, boolean noticing) {
         if (victim == entity) return "self";
         var unable = unableReason(entity);
         if (unable != null) return unable;
-        var v = victimReason(victim);
+        var v = victimReason(victim, noticing);
         if (v != null) return v;
         var k = kinReason(victim);
         if (k != null) return k;
-        if (!entity.hasLineOfSight(victim)) return "no_line_of_sight";
+        if (noticing && !entity.hasLineOfSight(victim)) return "no_line_of_sight";
         if (cooldown > 0) return "cooldown_" + cooldown;
         return null;
     }
@@ -242,12 +286,12 @@ public final class WoundComfort {
 
     /**
      * A parent that just begged for its young in a person's hand goes to lick it the moment it is let go (family/KinWitness): no noticing
-     * scan and no chance to decline, and the ordeal counts as a hurt it saw. The same walk, contact and receiver as any comfort. Returns
-     * why it cannot (null: the session has begun).
+     * scan and no chance to decline, and the ordeal counts as a hurt it saw. The same walk, contact and receiver as any comfort: a young
+     * still shaking or bolting is waited for until the parent sees it settle. Returns why it cannot (null: the session has begun).
      */
     public String reunite(YukkuriEntity child) {
         child.woundComfort().hurtAt = entity.level().getGameTime();
-        String why = whyNot(child);
+        String why = whyNot(child, false);
         if (why != null) return why;
         return begin(child) ? null : "begin_refused";
     }
@@ -294,7 +338,8 @@ public final class WoundComfort {
         var victim = s.victim;
         if (licker.level() != victim.level() || licker.distanceToSqr(victim) > 144) return "far";
         if (victim.life().personality().fear(licker.getUUID()) >= 60) return "fear";
-        if (!licker.hasLineOfSight(victim)) return "no_line_of_sight";
+        // Sight comes and goes on the way (a wall, a corner): the walk and the watch go to where it sees the hurt one, and the lick
+        // itself needs the mouths to meet.
         // The lick only continues while the same wound is still there to worry about.
         var able = unableReason(licker);
         if (able != null) return able;
@@ -313,9 +358,25 @@ public final class WoundComfort {
         if (!licking() || !valid()) { stop(); return; }
         var s = session;
         var victim = s.victim;
-        s.elapsed++;
         entity.getLookControl().setLookAt(victim, 30, 30);
-        if (s.contact == 0 && !touching(s)) {
+        if (frightened(victim)) {
+            // It shrinks away: the kin is not one more thing to flee from. It waits where it can see it, and a lick it broke off starts
+            // over once it has settled again.
+            if (s.contact > 0) {
+                if (++s.retries > RETRIES) { failed("victim_unsettled"); return; }
+                GameplayLog.event(entity, "comfort", "lick broken off; victim={} contact={} retry={}", victim.getUUID(), s.contact, s.retries);
+                s.contact = s.apart = s.elapsed = 0;
+            }
+            s.calm = 0;
+            if (++s.waited > WAIT_LIMIT) { failed("victim_unsettled"); return; }
+            watch(s);
+            return;
+        }
+        // Calm is what the kin sees: it counts only while the hurt one is in its sight.
+        if (s.calm < s.settle && Senses.sees(entity, victim) && ++s.calm == s.settle)
+            GameplayLog.event(entity, "comfort", "victim settled; victim={} settle={} waited={} elapsed={}", victim.getUUID(), s.settle, s.waited, s.elapsed);
+        s.elapsed++;
+        if (s.contact == 0 && (s.calm < s.settle || !touching(s))) {
             if (s.elapsed > APPROACH_LIMIT) { failed("approach_timeout"); return; }
             var spot = FamilyFeedingContact.approachSpot(entity, victim);
             var walking = spot == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(entity, spot, victim, .9);
@@ -340,13 +401,34 @@ public final class WoundComfort {
         if (s.contact >= CONTACT_TICKS) complete();
     }
 
-    /** The hurt one waits for its kin and turns its face to it; it is not chased while fleeing (see {@link #calm}). */
+    /** A stand a little off the shrinking one with it in sight; there (or with no way nearer) the kin stops and watches it. */
+    private void watch(Session s) {
+        var victim = s.victim;
+        long now = entity.level().getGameTime();
+        boolean near = entity.position().subtract(victim.position()).horizontalDistance() <= WATCH_DISTANCE + .5;
+        if (!(near && Senses.sees(entity, victim))) {
+            if (s.watch == null || now >= s.watchAt) { s.watch = SurfaceApproach.beside(entity, victim, WATCH_DISTANCE, 1.0); s.watchAt = now + 10; }
+            if (s.watch != null && SurfaceApproach.walkResult(entity, s.watch, victim, .9) != SurfaceApproach.Result.BLOCKED) return;
+        }
+        SurfaceApproach.halt(entity);
+        SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), victim.position()));
+    }
+
+    /** The hurt one waits for its kin and turns its face to it; it is not chased while fleeing (see {@link #frightened}). */
     public void tickReceiver() {
-        if (!receiving()) return;
+        if (!receiving() || frightened(entity)) return;
         var licker = session.licker;
         SurfaceApproach.halt(entity);
         SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), licker.position()));
         entity.getLookControl().setLookAt(licker, 30, 30);
+    }
+
+    /**
+     * The hurt one's goal lost the body: to a fright (the threat goal takes it before its stage is set), the session only pauses and
+     * the kin waits for it to settle; to anything else, it ends.
+     */
+    public void receiverYielded() {
+        if (receiving() && !frightened(entity) && !entity.status().reactions().threat().responding()) stop();
     }
 
     /** Mood (closeness need, stress) and, while a mild wound is open, a little health from the sugar-water saliva. */
