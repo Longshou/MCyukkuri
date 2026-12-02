@@ -312,6 +312,17 @@ add('pred_range', 'weather', '饥饿芙兰远远飞来追猎灵梦', '饥饿芙�
     env=DAY, spot='pred', vantage=(0, 18),
     reads=[('读远猎', f'yukkuri status {sel("range_pred")} raw'), ('读远猎猎物', f'yukkuri status {sel("range_prey")} raw')])
 
+add('pred_spent', 'weather', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下',
+    '无家的芙兰饥饿（营养 10）、体力 23，附近既无猎物也无遗体：她不发呆，落地慢步巡游找食；体力随之降到她的休息线（15–20，胆量 50 约 17.5）以下，就地躺下睡，睡到能扑猎（约 27）为止，再接着巡游',
+    '约 1 分钟', [
+        yk('flandre', 0, 0, 'spent_pred', lead=True, nutrition=10, energy=23, boldness=50, rest_wait=0)],
+    env=DAY, spot='pred', vantage=(0, 14),
+    reads=[('读疲惫芙兰', f'yukkuri status {sel("spent_pred")} raw')],
+    smoke=dict(ticks=1500, expect=[r'\[predator\] flandre [^\n]* activity started; task=PROWL [^\n]* energy=2\d',
+                                   r'\[sleep\] flandre [^\n]* begin source=life [^\n]* energy=1[5-9]'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'accepted damage cause=starve'],
+               readout=[f'yukkuri status {sel("spent_pred")} raw']))
+
 add('pred_spawn_nest', 'grove', '捕食种自然生成，带着巢出现在树冠', '捕食种自然生成，带着巢出现在树冠',
     '从东南坡看林间大橡树：蕾米莉亚从自然生成起点自行选枝，出生时和枝巢一起出现在树冠。读住所，再飞近看它站的枝巢',
     '开场即见', [yk('remilia', 0, 0, 'spawn_pred', nutrition=100, energy=100, lead=True,
