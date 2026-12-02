@@ -258,7 +258,13 @@ def progress(rows, records=()):
     parents = {(r['u'], r['t']): r['state'] for r in rows if r['u'] in care_parents and known(r['state'], 'p')}
     contact_ticks = defaultdict(list)
     stationary_waits = {}
+    feeling_ticks, feeling_clocks = defaultdict(list), defaultdict(list)
     for record in records:
+        if record['k'] == 'ch' and record.get('key') == 'mood.feeling':
+            # The mood course's own clock, logged whenever its value changes (every 20 ticks while it runs).
+            course = re.match(r'(\w+) stage=\S+ strength=\S+ elapsed=(\d+)/(\d+)', record.get('b') or '')
+            feeling_ticks[record['u']].append(record['t'])
+            feeling_clocks[record['u']].append((course[1], int(course[2]), int(course[3])) if course else None)
         if record['k'] == 'ev' and record.get('cat') == 'wild-event':
             wait = re.fullmatch(r'stationary wait scene=(\S+) phase=(\S+) elapsed=(\d+)', record.get('msg', ''))
             if wait:
@@ -274,6 +280,15 @@ def progress(rows, records=()):
         wa, wb = stationary_waits.get((a['u'], a['t'])), stationary_waits.get((b['u'], b['t']))
         return (wa is not None and wb is not None and wa[:2] == wb[:2] and wb[2] > wa[2]
                 and not any(r['state'].get(k) for r in (a, b) for k in ('int', 'act')))
+    def course_clock(row):
+        i = bisect_right(feeling_ticks[row['u']], row['t']) - 1
+        return feeling_clocks[row['u']][i] if i >= 0 else None
+    def course_advanced(a, b):
+        # A bounded mood course (grief) that its CourseGoal is executing: elapsed moves toward its logged total.
+        # A frozen or reset clock logs no new value, so it earns nothing.
+        ca, cb = course_clock(a), course_clock(b)
+        return (ca is not None and cb is not None and ca[0] == cb[0] and ca[2] == cb[2] and ca[1] < cb[1] <= cb[2]
+                and any(str(goal).split('@')[0] == 'CourseGoal' for goal in b['state']['goals']))
     for actor, samples in actor_samples(rows).items():
         if is_prop(samples[0]['state']):
             continue
@@ -291,6 +306,7 @@ def progress(rows, records=()):
             hits = contact_ticks[actor]
             contacted = bisect_right(hits, row['t']) > bisect_right(hits, anchor['t'])
             if (s.get('sleeping') is True or not active_work(s) or contacted or changed(a, s) or wait_advanced(anchor, row)
+                    or course_advanced(anchor, row)
                     or (action.get('deadline') is not None and row['t'] <= action['deadline'])):
                 anchor = row
                 continue
@@ -319,7 +335,7 @@ def progress(rows, records=()):
                           and known(a['state'], 'defenseWait') and known(b['state'], 'defenseWait')
                           and 0 <= b['state']['defenseWait'] < a['state']['defenseWait'])
             if (b['t'] - a['t'] != 1 or not active_work(b['state']) or work_changed(a['state'], b['state'])
-                    or recovering or wait_advanced(a, b)
+                    or recovering or wait_advanced(a, b) or course_advanced(a, b)
                     or a['state'].get('veh') != b['state'].get('veh')
                     or bisect_right(contact_ticks[actor], b['t']) > bisect_right(contact_ticks[actor], a['t'])
                     or b['state'].get('alive') is False or b['state'].get('hp', 1) <= 0):
@@ -605,6 +621,10 @@ def jumps(samples, records=()):
                 else:
                     out.append(result('JUMP', 'no-evidence', 'host frame/carrier positions missing', b))
                     continue
+            elif sa.get('veh') and sa.get('veh') == sb.get('veh') and known(sa, 'vp') and known(sb, 'vp'):
+                # A rider of a vanilla vehicle (a minecart, which has no trace of its own) is carried by it: the
+                # vehicle's displacement in the same tick explains that much. Its own offset on the seat stays checked.
+                r = distance([sb['p'][i] - sa['p'][i] - (sb['vp'][i] - sa['vp'][i]) for i in range(3)], [0, 0, 0])
             else:
                 # Subtract only the explicitly logged scene-setup input for this actor
                 # and tick; extra motion in the same tick is still checked.
@@ -698,7 +718,7 @@ def ledger(records, samples, dense=False, raw=''):
         if drop and drop[1] in observed:
             boundary.append(dict(k='ev',u=event['uuid'],t=int(re.search(r'\bt=(\d+)',line)[1]),
                                  cat=event['cat'],msg=event['msg']))
-    explanations = [r for r in [*records, *boundary] if r['k'] == 'ev' and re.search(r'\b(eat|ate|swallow|consum|place|pickup|interaction|interrupted item=|drop item=|shear drop; item=|poop stays a loose item|received (?:loose accessory )?item=|gathered item=|shed stem delivered|deposit home=|granary deposit|feed portion reserved|feed reserved portion dropped|feed reserved portion returned store=.*\bitem=|leaf swaddle (?:wrapped|leaf harvested item=)|feed mash prepared|feed plant harvested|feed handed to meal|nest material|pack store=|carried meal|stores (?:put|taken|spilled)|(?:junk|find|paper cover) death transfer item=|paper cover draped\b.*\bitem=|junk equipped variant=\S+ source=offer|junk removed .*destination=player item=)', r.get('msg', ''), re.I)
+    explanations = [r for r in [*records, *boundary] if r['k'] == 'ev' and re.search(r'\b(eat|ate|swallow|(?:body|hunt) meal handed off|consum|place|pickup|interaction|interrupted item=|drop item=|shear drop; item=|poop stays a loose item|received (?:loose accessory )?item=|gathered item=|shed stem delivered|deposit home=|granary deposit|feed portion reserved|feed reserved portion dropped|feed reserved portion returned store=.*\bitem=|leaf swaddle (?:wrapped|leaf harvested item=)|feed mash prepared|feed plant harvested|feed handed to meal|nest material|pack store=|carried meal|stores (?:put|taken|spilled)|(?:junk|find|paper cover) death transfer item=|paper cover draped\b.*\bitem=|junk equipped variant=\S+ source=offer|junk removed .*destination=player item=)', r.get('msg', ''), re.I)
                     or r['k'] == 'life' and r.get('out') == 'discarded'
                         and known(r, 'age', 'lifespan', 'item') and r['age'] >= r['lifespan']]
     explained_items = defaultdict(set)
@@ -717,6 +737,9 @@ def ledger(records, samples, dense=False, raw=''):
         if event.get('cat') == 'needs' and msg.startswith('poop stays a loose item '):
             # ToiletContact logs this only after spawning the waste item.
             items = {'mcyukkuri:yukkuri_waste'}
+        if re.match(r'(?:body|hunt) meal handed off ', msg):
+            # The corpse or prey portion moves into the eater's mouth (traced as a body_food:<taste> item).
+            items = {'body_food:*'}
         for offset in range(-2, 3):
             explained_items[event['t'] + offset].update(items)
     for row in records:
@@ -793,7 +816,9 @@ def ledger(records, samples, dense=False, raw=''):
             dip[1].update(boundary_delta)
         changed_items = {item for item in total.keys() | previous.keys()
                          if total[item] != previous[item]} if previous is not None else set()
-        explained = None in explained_items[tick] or changed_items <= explained_items[tick]
+        explained = None in explained_items[tick] or all(
+            item in explained_items[tick] or item.startswith('body_food:') and 'body_food:*' in explained_items[tick]
+            for item in changed_items)
         if tick in splits and previous is not None:
             # Require the exact signed delta at contact. A receipt cannot explain an extra apple or an unrelated item.
             explained = {item: total[item] - previous[item] for item in changed_items} == dict(splits[tick])
@@ -1299,9 +1324,15 @@ def observations(records, issues=(), raw='', allow=(), end=(), seed=None, rerun=
     findings += endings(records, samples, end, raw if end_raw is None else end_raw)
     findings += presentation_churn(samples, dense)
     lag = [r for r in records if r['k'] == 'lag']
+    # The harness releases the scene hold in one tick (`[scenario] hold off`); the first real AI evaluation of every body
+    # lands on that tick, cold (class load, JIT: 250-900 ms on a fresh server). Only that one tick is harness warm-up, not scene work.
+    releases = {(r['run'], r['dim'], r['win'], r['t']) for r in records
+                if r['k'] == 'ev' and r.get('cat') == 'scenario' and r.get('msg', '').startswith('hold off')}
     for r in lag:
         if 'stall_ms' in r and r['stall_ms'] > 5000:
             findings.append(result('LAG', 'fail', 'server stall', r, stack=r.get('stack'), ms=r['stall_ms']))
+        elif 'ms' in r and r['ms'] > 50 and (r['run'], r['dim'], r['win'], r['t']) in releases:
+            findings.append(result('LAG', 'pass', 'harness warm-up at scene hold release', r, ms=r['ms'], recorder_ms=r.get('rec_ms')))
         elif 'ms' in r and r['ms'] > 50:
             findings.append(result('LAG', band(r['ms'], 50, 500), 'tick work (ms)', r, ms=r['ms'], recorder_ms=r.get('rec_ms')))
     geo = [r for r in records if r['k'] == 'geo']

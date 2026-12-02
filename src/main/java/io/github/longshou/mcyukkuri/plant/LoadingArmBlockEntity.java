@@ -399,7 +399,9 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
             double[] dest = path.project(seat.x, seat.z);
             if (Math.abs(dest[0] - curS) > ALIGN) stepS(dest[0]);
         }
-        double reach = goalY + SEAT_GAP - .05;
+        // A body boarding the cart is lowered to its real seat height, so the mount's settle is under 0.05 block, not a visible drop;
+        // the floor and the drop point keep their small hang (the dismount lets it fall the last bit).
+        double reach = !toFloor && j.load ? goalY : goalY + SEAT_GAP - .05;
         if (!stepDown(reach)) return;
         double[] at = path.at(curS);
         var here = new Vec3(at[0], curY, at[1]);

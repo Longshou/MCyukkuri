@@ -27,7 +27,7 @@ def validate(row):
     s = row.get('st')
     if not isinstance(s, dict):
         raise ValueError('st payload must be an object (velocity v lives inside st)')
-    for key in ('p', 'v'):
+    for key in ('p', 'v', 'vp'):
         value = s.get(key)
         if value is not None and (not isinstance(value, list) or len(value) != 3 or
                                   any(type(n) not in (int, float) or not math.isfinite(n) for n in value)):

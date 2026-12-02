@@ -594,6 +594,8 @@ public final class TraceRecorder {
         out.addProperty("hp", entity.getHealth());
         out.add("att", attachment(entity));
         out.addProperty("veh", entity.getVehicle() == null ? null : entity.getVehicle().getUUID().toString());
+        // The vehicle's own position, so a rider's displacement can be told apart from its vehicle's motion (a minecart is not traced).
+        out.add("vp", entity.getVehicle() == null ? JsonNull.INSTANCE : vec(entity.getVehicle().position()));
 
         BodyDriver.ActionTrace action = entity.motor().actionTrace();
         IntentRunner runner = IntentRunner.running(entity);
