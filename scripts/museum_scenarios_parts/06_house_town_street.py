@@ -2576,14 +2576,15 @@ _gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa',
             # The contrast on the two families of the south row: a young lifted gently and set down before its mother. A young set down
             # away from its nest is one its mother rightly fetches home in her mouth, so the gripped young of the north row are never
             # lifted: nothing in the family's own life can take them out of the hand's reach first.
-            (40, f'yukkuri scenario care_click {sel("gk_cc")} lift'), (75, f'yukkuri scenario care_click {sel("gk_cc")} release'),
-            (90, f'yukkuri scenario care_click {sel("gk_cd")} lift'), (125, f'yukkuri scenario care_click {sel("gk_cd")} release'),
-            # The clinging mother's young is gripped the moment the scene-start hold lets go (a roaming mother that has strolled off her nest
+            (28, f'yukkuri scenario care_click {sel("gk_cc")} lift'), (61, f'yukkuri scenario care_click {sel("gk_cc")} release'),
+            (64, f'yukkuri scenario care_click {sel("gk_cd")} lift'), (97, f'yukkuri scenario care_click {sel("gk_cd")} release'),
+            # The two gentle lifts come first, inside the scene-start hold (one hand: a lift takes the hand off a grip), then the clinging mother's young
+            # is gripped just as the hold lets go (a roaming mother that has strolled off her nest
             # for a while rightly does not hear the blows through a wall). The dim mother's young waits where it was set at her doorway until
             # its turn (a young that strolls off is one its mother rightly fetches home, which took it out of the hand's reach in a land run);
             # the hand is free for it once the first grip has let go.
-            (81, f'yukkuri scenario hold {sel("gk_cb")} on'), (188, f'yukkuri scenario hold {sel("gk_cb")} off'),
-            *_grip_acts('gk_ca', 84), *_grip_acts('gk_cb', 190),
+            (81, f'yukkuri scenario hold {sel("gk_cb")} on'), (206, f'yukkuri scenario hold {sel("gk_cb")} off'),
+            *_grip_acts('gk_ca', 102), *_grip_acts('gk_cb', 208),
             (1500, 'yukkuri scenario tool_operator leave')]
 
 
@@ -2653,10 +2654,10 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
     env=DAY, vantage=(0, -13, 0, 25),
     # Near the fearful mother's young at her doorway (7, -7), clear of the shed's front post: the grip, the hat lifted off in the hand, her kowtow, the release, the
     # lick and the huddle in her nest behind it.
-    # Capture ticks run 80 ahead of the command ticks (the hold before the scene starts): the grip is near 270, the hat taken near 336
-    # and the young let go near 366,
+    # Capture ticks run 80 ahead of the command ticks (the hold before the scene starts): the grip is near 288, the hat taken near 354
+    # and the young let go near 384,
     # so that window is sampled every 2 ticks (capture with --tick-rate 2 so the frames keep up).
-    capture=dict(shots=(150,), sequences=((150, 310, 10), (312, 380, 2), (390, 1250, 20)), observe=False,
+    capture=dict(shots=(150,), sequences=((150, 330, 10), (332, 400, 2), (410, 1250, 20)), observe=False,
                  views={'': dict(position=(7, 1.6, -11.5), look_at=(7, .5, -6),
                                  criteria='近机位看怕主人的笨母亲一家：小油被用力抓起悬空哭喊，帽子在手里从头上拿走、抓握不中断；母亲在一步外磕头求情、'
                                           '帽子摘下后仍继续；松手后母亲过去舔孩子，然后母子回窝紧贴发抖。')}),
