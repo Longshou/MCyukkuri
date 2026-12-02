@@ -19283,7 +19283,6 @@
   "dialogue.mcyukkuri.original.flandre.adult.vc_polite_cmd_lost": "うぅー、 あの、 かいぬしさん…… いく さき が みつかりません…… どちら へ むかえば よい の でしょう？",
   "dialogue.mcyukkuri.original.flandre.adult.vc_cocky_cmd_lost": "うぅー、 なによ これ！ どこ も いけなく なってる じゃない よ！ どう する つもり さ！",
   "dialogue.mcyukkuri.original.flandre.adult.vc_timid_cmd_lost": "うぅー、 ゆぅ…… みち が わからなくて いけない よ…… かいぬしさん、 ふらん どう したら いい の……？",
-<<<<<<< HEAD
   "dialogue.mcyukkuri.original.reimu.adult.kj_plain_kin_plea_nuzzle": "ゆぅ…… かいぬしさん、 その おちびちゃん を はなして…… おねがい、 れいむ の だいじな こ だよ……！",
   "dialogue.mcyukkuri.original.reimu.adult.kj_timid_kin_plea_nuzzle": "ゆぅ…… ひっく…… かいぬしさん、 おこらないで…… おちびちゃん は まだ ちいさい よ、 かえして……",
   "dialogue.mcyukkuri.original.reimu.adult.kj_warm_kin_plea_nuzzle": "ゆぅ…… すりすり…… かいぬしさん、 おちびちゃん が こわがってる よ…… れいむ に だっこ させて……",
@@ -22254,7 +22253,6 @@
   "dialogue.mcyukkuri.original.flandre.young.kj_warm_kin_comfort_received": "うぅー…… やさしい こ だ ね…… ふらん、 おちびちゃん の おかげ で あたたかく なった よ……",
   "dialogue.mcyukkuri.original.flandre.young.kj_timid_kin_comfort_received": "うぅー…… ぐすっ…… こわかった けど、 おちびちゃん が くっついて くれて ちょっと ほっと した よぅ……",
   "dialogue.mcyukkuri.original.flandre.young.kj_polite_kin_comfort_received": "うぅー…… しんぱい して くれて ありがとう、 おちびちゃん…… あなた が いれば ゆっくり たてなおせる よ。",
-=======
   "dialogue.mcyukkuri.original.reimu.baby.sw1_edge_mutter": "ゆっ、ゆっ……ゆっく……ゆっく……",
   "dialogue.mcyukkuri.original.reimu.juvenile.sw1_edge_mutter": "ゆ……ゆっくり……ゆっくり……できないにぇ……できない……",
   "dialogue.mcyukkuri.original.reimu.adult.sw1_edge_mutter": "ゆ……ゆっくり……ゆっくり、したいよ……ゆっくり……どこ……",
@@ -22471,7 +22469,6 @@
   "dialogue.mcyukkuri.original.myon.kinbao.baby.sw_lick_sweet": "ちん、ちーんぽ……ぺーろ、ぺーろ……あれ？ あまあま……ち、ちがうよ……",
   "dialogue.mcyukkuri.original.myon.kinbao.juvenile.sw_lick_sweet": "ちーんぽ……ぺーろ、ぺーろ……あれ？ あまあま……！ ……ち、ちがうよぅ、ようむ たべたくなんか ないよぅ……",
   "dialogue.mcyukkuri.original.myon.kinbao.adult.sw_lick_sweet": "ちーんぽ……ぺーろ、ぺーろ……あれ？ ……あまあま……。……ち、ちがうよ。ようむ、なにも かんがえてないよ……",
->>>>>>> d89eca8a9 (Sweetness lines: edge_mutter, betrayed, no_hope, sweet_taste (plain, conflicted) and lick_sweet per species voice and tier)
   "dialogue.mcyukkuri.original.cold.seek_warmth": "ゆぅ……ここは寒い、もっと暖かいところへいきたい。",
   "dialogue.mcyukkuri.original.need_toilet_urine": "おしっこ でそう！",
   "dialogue.mcyukkuri.original.need_toilet_urine.timid_shy": "ゆぅ……おしっこ でそうだよ……みないでね……",

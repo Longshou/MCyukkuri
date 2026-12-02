@@ -19395,7 +19395,6 @@
   "dialogue.mcyukkuri.original.flandre.adult.vc_polite_cmd_lost": "呜——……那个，饲主先生……找不到过去的路和地方呢……芙兰该往哪边走才好呀？",
   "dialogue.mcyukkuri.original.flandre.adult.vc_cocky_cmd_lost": "搞什么嘛！到处都过不去也没有落脚的地儿哦！想让芙兰去哪儿呀！",
   "dialogue.mcyukkuri.original.flandre.adult.vc_timid_cmd_lost": "呜——……迷糊了找不到路也到不了……饲主先生，芙兰该怎么办才好呀……？",
-<<<<<<< HEAD
   "dialogue.mcyukkuri.original.reimu.adult.kj_plain_kin_plea_nuzzle": "油呜……饲主先生，请放开小贝比酱吧……求求你，那是灵梦最重要的孩子哟……！",
   "dialogue.mcyukkuri.original.reimu.adult.kj_timid_kin_plea_nuzzle": "油呜……呜……饲主先生别生气……小贝比酱还这么小哟，把它还给灵梦好不好……",
   "dialogue.mcyukkuri.original.reimu.adult.kj_warm_kin_plea_nuzzle": "油呜……蹭蹭脚脚……饲主先生，小贝比酱吓坏了哟……让灵梦抱抱它安抚一下……",
@@ -22366,7 +22365,6 @@
   "dialogue.mcyukkuri.original.flandre.young.kj_warm_kin_comfort_received": "呜——……真是贴心的好孩子……多亏了小贝比酱贴过来，芙兰心里暖和多了哦……",
   "dialogue.mcyukkuri.original.flandre.young.kj_timid_kin_comfort_received": "呜——……吸溜……刚才好可怕，不过小贝比酱靠过来后总算稍微安心一点了……",
   "dialogue.mcyukkuri.original.flandre.young.kj_polite_kin_comfort_received": "呜——……谢谢你这么担心芙兰，小贝比酱……有你在，芙兰会慢慢振作起来的哦。",
-=======
   "dialogue.mcyukkuri.original.reimu.baby.sw1_edge_mutter": "油、油……油库……油库……",
   "dialogue.mcyukkuri.original.reimu.juvenile.sw1_edge_mutter": "油……油库里……油库里……没法油库里捏……没法……",
   "dialogue.mcyukkuri.original.reimu.adult.sw1_edge_mutter": "油……油库里……想油库里哦……油库里……在哪里……",
@@ -22583,7 +22581,6 @@
   "dialogue.mcyukkuri.original.myon.kinbao.baby.sw_lick_sweet": "金、金寶……舔一舔……咦？搞甜搞甜……不、不是的……",
   "dialogue.mcyukkuri.original.myon.kinbao.juvenile.sw_lick_sweet": "金寶……舔一舔……咦？好甜好甜……！……不、不是的哦，妖梦才没有想吃哦……",
   "dialogue.mcyukkuri.original.myon.kinbao.adult.sw_lick_sweet": "金寶……舔一舔……咦？……好甜好甜……。……不、不是的哦。妖梦什么都没想哦……",
->>>>>>> d89eca8a9 (Sweetness lines: edge_mutter, betrayed, no_hope, sweet_taste (plain, conflicted) and lick_sweet per species voice and tier)
   "dialogue.mcyukkuri.original.cold.seek_warmth": "油呜……介里凉凉，想去暖一点的地方。",
   "dialogue.mcyukkuri.original.need_toilet_urine": "要嘘嘘了！",
   "dialogue.mcyukkuri.original.need_toilet_urine.timid_shy": "呜……要、要嘘嘘了……不能看哦……",

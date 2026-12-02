@@ -19395,7 +19395,6 @@
   "dialogue.mcyukkuri.original.flandre.adult.vc_polite_cmd_lost": "Um, Owner... there seems to be no way over there. Where should Flandre go?",
   "dialogue.mcyukkuri.original.flandre.adult.vc_cocky_cmd_lost": "Huh? This way is totally blocked! How's Flandre supposed to get there?!",
   "dialogue.mcyukkuri.original.flandre.adult.vc_timid_cmd_lost": "Uu... Flandre is stuck and can't find the way... Owner, what should Flandre do...?",
-<<<<<<< HEAD
   "dialogue.mcyukkuri.original.reimu.adult.kj_plain_kin_plea_nuzzle": "Yuu... Owner, let go of that little one... please, that's Reimu's precious child...!",
   "dialogue.mcyukkuri.original.reimu.adult.kj_timid_kin_plea_nuzzle": "Yuu... sniff... Owner, please don't be angry... the little one is still tiny, give it back...",
   "dialogue.mcyukkuri.original.reimu.adult.kj_warm_kin_plea_nuzzle": "Yuu... nuzzle... Owner, the little one is frightened... let Reimu hold it close...",
@@ -22366,7 +22365,6 @@
   "dialogue.mcyukkuri.original.flandre.young.kj_warm_kin_comfort_received": "Uuu... such a gentle child... thanks to little one, Flandre feels warm again...",
   "dialogue.mcyukkuri.original.flandre.young.kj_timid_kin_comfort_received": "Uuu... sniff... I was so scared, but having little one pressed close eases my heart...",
   "dialogue.mcyukkuri.original.flandre.young.kj_polite_kin_comfort_received": "Uuu... thank you for worrying about Flandre, little one... with you here, Flandre can recover.",
-=======
   "dialogue.mcyukkuri.original.reimu.baby.sw1_edge_mutter": "Yu, yu... yukku... yukku...",
   "dialogue.mcyukkuri.original.reimu.juvenile.sw1_edge_mutter": "Yu... Easy... easy... Reimu can't... can't...",
   "dialogue.mcyukkuri.original.reimu.adult.sw1_edge_mutter": "Yu... Easy... Reimu wants to take it easy... easy... where...",
@@ -22583,7 +22581,6 @@
   "dialogue.mcyukkuri.original.myon.kinbao.baby.sw_lick_sweet": "Chin, chinpo... lick, lick... huh? Sweet... n-no, I didn't...",
   "dialogue.mcyukkuri.original.myon.kinbao.juvenile.sw_lick_sweet": "Chinpo... Lick, lick... huh? Sweet...! ...N-no, Youmu doesn't want to eat it...",
   "dialogue.mcyukkuri.original.myon.kinbao.adult.sw_lick_sweet": "Chinpo... Lick, lick... huh? ...Sweet... ...N-no. Youmu wasn't thinking anything...",
->>>>>>> d89eca8a9 (Sweetness lines: edge_mutter, betrayed, no_hope, sweet_taste (plain, conflicted) and lick_sweet per species voice and tier)
   "dialogue.mcyukkuri.original.cold.seek_warmth": "Yuu... it's cold here; I want somewhere warmer.",
   "dialogue.mcyukkuri.original.need_toilet_urine": "I need to pee!",
   "dialogue.mcyukkuri.original.need_toilet_urine.timid_shy": "Uu... need to pee... don't look...",
