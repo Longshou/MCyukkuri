@@ -96,7 +96,7 @@ class CharacterWordsTest {
                 plainText(lang, "shop.mcyukkuri.tag." + tag);
                 plainText(lang, word.translationKey());
             }
-            assertEquals(4, formatArguments(lang, "magnifier.mcyukkuri.mind"));
+            assertEquals(3, formatArguments(lang, "magnifier.mcyukkuri.mind"));
             assertEquals(2, formatArguments(lang, "magnifier.mcyukkuri.fear_of"));
             assertEquals(1, formatArguments(lang, "magnifier.mcyukkuri.skills"));
         }

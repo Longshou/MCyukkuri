@@ -186,7 +186,7 @@ _scene_end('settle_snow', [('lead', _DRY)], [('actors', 'seen:habitat:home chose
 _scene_end('settle_pit_slave', [('slave', _DRY)],
            [('slave', 'seen:settlement:pit slave back in pit'),
             ('slave', 'seen:settlement:pit slave eats droppings')],
-           forbid=[('slave', 'seen:mind:stage uneasy -> sweetened|non-yukkuri onset|died of non-yukkuri')])
+           forbid=[('slave', 'seen:mind:stage uneasy -> distress|non-yukkuri onset|died of non-yukkuri')])
 _scene_end('settle_pit_famine', [('slave', 'alive=true and need.nut=0 and hp<10')],
            [('slave', 'seen:settlement:pit slave hungry reason=no_droppings'),
             ('slave', 'seen:needs:starvation damage')])

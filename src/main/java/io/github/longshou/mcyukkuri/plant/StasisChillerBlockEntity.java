@@ -98,10 +98,22 @@ public final class StasisChillerBlockEntity extends PlantBlockEntity implements 
         var stack = new ItemStack(baby ? PlantWorld.SMALL_MANJU.get() : PlantWorld.LARGE_MANJU.get());
         var tag = new CompoundTag();
         tag.putUUID("Token", token);
+        float sweetness = body.mind().sweetness();
+        int tier = tier(sweetness);
+        tag.putFloat(SWEETNESS_KEY, sweetness);
+        tag.putInt(TIER_KEY, tier);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         output.setStackInSlot(0, stack);
         setChanged();
-        GameplayLog.world(level, PlantKeys.LOG, "stasis_commit body={} token={} item={}", body.getUUID(), token, stack.getItem());
+        GameplayLog.world(level, PlantKeys.LOG, "stasis_commit body={} token={} item={} sweetness={} tier={}", body.getUUID(), token, stack.getItem(), sweetness, tier);
+    }
+
+    public static final String SWEETNESS_KEY = "Sweetness";
+    public static final String TIER_KEY = "SweetnessTier";
+
+    /** Manju look by the body's sweetness at freezing: below 30, 30-60, 60-85, 85 and up map to 0-3. */
+    static int tier(float sweetness) {
+        return sweetness < 30 ? 0 : sweetness < 60 ? 1 : sweetness < 85 ? 2 : 3;
     }
 
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {

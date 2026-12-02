@@ -146,7 +146,7 @@ public final class PetCare {
                 swaddle = false; syncWear(); giveBack(swaddleStyle.stack(), null);
                 GameplayLog.event(animal, "interaction", "swaddle off reason={} style={}", !animal.pet().isPet() ? "not_pet" : !swaddleAge() ? "outgrown"
                         : animal.isOnFire() ? "fire" : "water", swaddleStyle.id);
-            } else if (++swaddleClock >= 1200) { swaddleClock = 0; animal.pet().addStress(-1); } // calms it: stress eases twice as fast while swaddled
+            } else if (++swaddleClock >= 1200) { swaddleClock = 0; animal.mind().soothe(1, "pet"); } // calms it: stress eases twice as fast while swaddled
         }
         if (animal.level().getGameTime() % 40 == 0 && animal.visibleWear() != animal.wornBits()) syncWear();
     }
@@ -232,7 +232,7 @@ public final class PetCare {
         // Inside the cooldown the pet still answers with its visible mood; only the spoken lines and the repeat are not given again.
         boolean fresh = life.personality().askedFresh(ASK_COOLDOWN);
         if (fresh && requests.repeat()) return true;
-        boolean bad = pet.stress() >= BondLevels.UNEASE_SWEETENED || pet.neglect() >= 30 || life.hasUrgentNeed() || life.temperature().cold() || requests.sulking();
+        boolean bad = pet.stress() >= BondLevels.UNEASE_DISTRESS || pet.neglect() >= 30 || life.hasUrgentNeed() || life.temperature().cold() || requests.sulking();
         boolean good = !bad && pet.stress() <= BondLevels.UNEASE_LOW_LIMIT && pet.neglect() == 0 && daily.affectionNeed() < 50 && daily.boredom() < 50 && life.nutrition() >= 50;
         String mood = bad ? "bad" : good ? "good" : "ok";
         animal.playAction(bad ? "droop" : good ? "greet" : "look_around");
@@ -241,7 +241,7 @@ public final class PetCare {
         if (fresh && !good && life.personality().temperament().is(Gate.CLEVER)) {
             String why = life.nutrition() < 45 ? "hungry" : life.temperature().cold() ? "cold" : requests.sulking() || requests.ignoredToday() > 0 ? "ignored"
                     : pet.neglect() >= 30 || daily.affectionNeed() >= 65 ? "lonely" : daily.boredom() >= 65 ? "bored" : life.energy() < 30 ? "tired"
-                    : life.hygiene() < 40 ? "dirty" : pet.stress() >= BondLevels.UNEASE_SWEETENED ? "stressed" : "";
+                    : life.hygiene() < 40 ? "dirty" : pet.stress() >= BondLevels.UNEASE_DISTRESS ? "stressed" : "";
             if (!why.isEmpty()) player.sendSystemMessage(Component.translatable("pet.mcyukkuri.ask.reason." + why, animal.getDisplayName()));
         }
         return true;

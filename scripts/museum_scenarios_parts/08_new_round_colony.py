@@ -302,8 +302,11 @@ add('remains_rot', 'body', '遗体腐败发臭，旁人走开', '遗体腐败发
     '三具灵梦遗体：新鲜／陈旧（偏平、霉斑）／腐坏（塌陷、冒烟），臭味半径 5／9／14 格；旁边吃饱的油闻到会说“臭”并走开、不安上涨。放着不管约 20 分钟变陈、60 分钟腐坏',
     '2–5 秒后走开', [
         remains(-16, 0, 'fresh', ident=_rot[0]), remains(0, 0, 'stale', ident=_rot[1], rot=24000), remains(16, 0, 'rotten', ident=_rot[2], rot=72000),
-        yk('reimu', -14, 0, 'o1', lead=True, **pair_ready()), yk('marisa', 2, 0, 'o2', **pair_ready()), yk('chen', 18, 0, 'o3', **pair_ready())],
-    note=NEW, vantage=(0, 14), reads=[('读闻臭者', f'yukkuri status {sel("o2")}')])
+        yk('reimu', -14, 0, 'o1', lead=True, uuid=uid('remains_rot', 'o1'), **pair_ready()),
+        yk('marisa', 2, 0, 'o2', uuid=uid('remains_rot', 'o2'), **pair_ready()), yk('chen', 18, 0, 'o3', uuid=uid('remains_rot', 'o3'), **pair_ready())],
+    note=NEW, vantage=(0, 14), reads=[('读闻臭者', f'yukkuri status {sel("o2")}')],
+    smoke=dict(ticks=700, expect=[rf'\[cannibal\][^\n]*uuid={_uuid_text("remains_rot", who)} [^\n]* started mode=AVOID\b' for who in ('o1', 'o2', 'o3')],
+               forbid=[r'\[body\][^\n]* invariant\b']))
 
 # Each victim dies of one real cause: a vanilla damage type through the ordinary hurt path, or the body's own internal cause
 # (terminal mould, the end of its lifespan). The pool holds a drowning and two remains with a water clock already running; the dry
@@ -352,16 +355,106 @@ for _label, _x, _z, _friend, _control, _bold in (
     _dead = uid('carrion', _label)
     _carrion_lines += [
         remains(_x, _z, 'body_' + _label, ident=_dead, food=6),
-        yk('reimu', _x + 5, _z, 'starving_' + _label, label='饿油', nutrition=2, energy=95,
+        yk('reimu', _x + 5, _z, 'starving_' + _label, label='饿油', uuid=uid('carrion', 'starving_' + _label), nutrition=2, energy=95,
            friendliness=10, self_control=10, boldness=50, lead=_label == 'guard'),
-        yk('chen', _x + 1, _z - 2, 'mate_' + _label, label={'guard':'大胆护尸','eat':'食尸倾向','refuse':'胆小噗咕护尸'}[_label],
+        yk('chen', _x + 1, _z - 2, 'mate_' + _label, uuid=uid('carrion', 'mate_' + _label),
+           label={'guard':'大胆护尸','eat':'低友善伴侣','refuse':'胆小噗咕护尸'}[_label],
            nutrition=2, energy=95, friendliness=_friend, self_control=_control, boldness=_bold,
            kin=f'Partner:{uuid_nbt(_dead)}')]
 add('carrion', 'body', '饿极：护尸、食尸或拒食', '饿极：护尸、食尸或拒食',
-    '三组同样饥饿，各有有限遗体和食尸者。伴侣只改友善、自制、胆量：左大胆护尸走近攻击，右较愿食尸，北边胆小拒食但在尸边噗咕。读decision、score、last和实际Goal；攻击须真实接触，目标停止食尸后短暂观察再结束，吃空留壳、搬运不补资源',
+    '三组同样饥饿（营养 2），各有有限遗体和食尸者。饿油友善与自制都只有 10，是少数肯吃陌生新鲜遗体的个体；伴侣是亲属，意愿再减 20，就连低友善的伴侣也不吃自己伴侣的遗体。伴侣只改友善、自制、胆量：左大胆护尸走近攻击，右低友善不护也不吃，北边胆小拒食但在尸边噗咕。读decision、score、last和实际Goal；攻击须真实接触，目标停止食尸后短暂观察再结束，吃空留壳、搬运不补资源',
     '约5–20秒，长期饥饿和伤势可能改变选择', _carrion_lines, note=NEW, vantage=(0, 14),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
-           for label in ('guard','eat','refuse') for role in ('mate','starving')])
+           for label in ('guard','eat','refuse') for role in ('mate','starving')],
+    smoke=dict(ticks=900, expect=[
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "starving_eat")} [^\n]* decision=carrion_accepted\b',
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "starving_eat")} [^\n]* body meal handed off '],
+        forbid=[r'\[body\][^\n]* invariant\b',
+                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_eat")} [^\n]* started mode=CARRION\b']))
+
+# ---- same-niche stench (RemainsRot.reeks): ordinary kinds smell every body, a predator only a predator's; starving carrion is rare
+# Each Reimu sits in its own roofed stone hut so no hungry predator can see (and hunt) it; walls hide a fed Flandre from the Reimu
+# that smells her kill, because only the smell (not sight or hearing) is meant to reach it.
+_sn = 'stench_niche'
+
+
+def _hut(x1, z1, x2, z2):
+    """A stone hut around the interior x1..x2, z1..z2 (floor and walls stone brick, a glass roof)."""
+    return [box(x1 - 1, -1, z1 - 1, x2 + 1, 4, z2 + 1, 'minecraft:stone_bricks', 'hollow'),
+            box(x1 - 1, 4, z1 - 1, x2 + 1, 4, z2 + 1, 'minecraft:glass')]
+
+
+_sn_pad_x, _sn_pad_z = -10, 11
+_sn_logs = {role: _uuid_text(_sn, role) for role in ('flandre_a', 'reimu_a', 'reimu_b', 'reimu_d', 'flandre_c', 'remilia_pad')}
+
+
+def _sn_read(readout):
+    """The three predators' smell registers: none of them may carry a stench or corpse cause (a Reimu's would)."""
+    causes = re.findall(r'unease_causes:"([^"]*)"', readout)
+    if len(causes) < 6:
+        return f'Expected two readings of each of three predators, parsed {len(causes)} unease_causes'
+    bad = [text for text in causes if re.search(r'stench|corpse', text)]
+    if bad:
+        return f'A predator smelled or saw a corpse of the other niche: {bad}'
+
+
+add(_sn, 'body', '同生态位尸臭：捕食种不闻普通遗体', '同生态位尸臭：捕食种不闻普通遗体',
+    '三只灵梦各在自己的石屋里，屋里的遗体都是新鲜的。西北屋分三间：西间吃饱的芙兰守着隔壁自己咬死的灵梦遗体，东间离遗体 4 格的灵梦闻到臭味，含泪走到气味外；'
+    '芙兰自己不觉得臭、不发闷。中间屋：饿极又低友善低自制的灵梦（营养 2）身边是一具芙兰遗体：捕食种遗体不是食物，不考虑吃，只闻到臭味走开。'
+    '西南屋：同样饿极但友善与自制都是中等的灵梦（营养 2）身边是一具灵梦遗体：它考虑后不愿吃，先看那具遗体约 1 秒，再含泪走出气味，之后继续挨饿。'
+    '东边空地：饥饿的芙兰（营养 5）身边是一具陈旧灵梦遗体：捕食种不吃陈遗体，也不觉得臭；南边枝巢上的吃饱蕾米莉亚会把巢垫上的陈遗体推下去',
+    '约 15–40 秒', [
+        # Three rooms: the Flandre (x -17..-16), her kill (-14..-11), the Reimu (-9..-1). A Reimu hears a predator within 6 blocks
+        # through any wall (status/Reactions.menacing), so the Flandre stays more than 6 blocks from the Reimu while both are within
+        # the fresh smell radius (5) of the body; the Reimu's own room reaches beyond the smell (7) so the walk out is real.
+        *_hut(-17, -12, -1, -8), box(-15, 0, -12, -15, 3, -8, 'minecraft:stone_bricks'), box(-10, 0, -12, -10, 3, -8, 'minecraft:stone_bricks'),
+        remains(-13, -10, 'body_a', ident=uid(_sn, 'dead_a')),
+        yk('flandre', -17, -10, 'flandre_a', label='吃饱的芙兰', uuid=uid(_sn, 'flandre_a'), yaw=-90, nutrition=100, energy=100, lead=True),
+        yk('reimu', -9, -10, 'reimu_a', label='闻到的灵梦', uuid=uid(_sn, 'reimu_a'), yaw=90, **pair_ready()),
+        *_hut(-16, -5, -4, -1),
+        remains(-15, -3, 'body_b', variant='flandre', ident=uid(_sn, 'dead_b')),
+        yk('reimu', -13, -3, 'reimu_b', label='饿极·友善自制低', uuid=uid(_sn, 'reimu_b'), yaw=-90, nutrition=2, energy=95,
+           friendliness=10, self_control=10, boldness=50),
+        *_hut(-16, 2, -4, 6),
+        remains(-15, 4, 'body_d', ident=uid(_sn, 'dead_d')),
+        yk('reimu', -12, 4, 'reimu_d', label='饿极·中等性格', uuid=uid(_sn, 'reimu_d'), yaw=-90, nutrition=2, energy=95,
+           friendliness=50, self_control=50, boldness=50),
+        remains(10, -8, 'body_c', ident=uid(_sn, 'dead_c'), rot=24000),
+        yk('flandre', 12, -8, 'flandre_c', label='饥饿的芙兰', uuid=uid(_sn, 'flandre_c'), yaw=90, nutrition=5, energy=100),
+        # the pad scene's shelf (pred_pad_cleanup), moved to the south-west: a stale body with filling left is not eaten, so it is pushed off
+        block(_sn_pad_x, 8, _sn_pad_z, 'mcyukkuri:predator_nest'),
+        block(_sn_pad_x, 7, _sn_pad_z - 1, 'minecraft:oak_log[axis=z]'),
+        box(_sn_pad_x - 1, 7, _sn_pad_z, _sn_pad_x + 4, 7, _sn_pad_z, 'minecraft:oak_log[axis=x]'),
+        box(_sn_pad_x - 1, 9, _sn_pad_z - 1, _sn_pad_x, 9, _sn_pad_z, 'minecraft:oak_leaves[persistent=true]'),
+        block(_sn_pad_x, 8, _sn_pad_z - 1, 'minecraft:air'),
+        remains(_sn_pad_x, _sn_pad_z - .4, 'pad_stale', ident=uid(_sn, 'dead_pad'), rot=24000, dy=8.15, scale=.4, dimensions=(.30, .138)),
+        yk('remilia', _sn_pad_x + 1, _sn_pad_z, 'remilia_pad', label='巢主蕾米莉亚', uuid=uid(_sn, 'remilia_pad'), dy=8, nutrition=100, energy=100),
+        f'yukkuri scenario home {sel("remilia_pad")} ~{_sn_pad_x} ~8 ~{_sn_pad_z}',
+    ],
+    note=NEW, env=DAY, vantage=(0, 14),
+    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (
+        ('flandre_a', '吃饱的芙兰'), ('reimu_a', '闻到的灵梦'), ('reimu_b', '饿极·低性格'), ('reimu_d', '饿极·中等性格'),
+        ('flandre_c', '饥饿的芙兰'), ('remilia_pad', '巢主'))],
+    smoke=dict(ticks=900, readout_at=(300, 800), readout=[f'yukkuri status {sel(name)} raw' for name in ('flandre_a', 'flandre_c', 'remilia_pad')],
+               verify_readout=_sn_read,
+               expect=[rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* started mode=AVOID\b',
+                       # the walk out of the smell runs for at least a second, not cut short at once
+                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* stopped mode=AVOID [^\n]* elapsed=(?:[2-9]\d|\d{{3}})\b',
+                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* started mode=AVOID\b',
+                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* decision=carrion_unwilling\b',
+                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* carrion refused body=\S+ then=avoid\b',
+                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* started mode=AVOID\b',
+                       rf'\[predator\] remilia [^\n]*uuid={_sn_logs["remilia_pad"]} [^\n]* leftovers pushed off pad='],
+               forbid=[r'\[body\][^\n]* invariant\b',
+                       # staging: the Reimu that smells the Flandre's kill must not hear or see the Flandre herself
+                       rf'\[status\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* alarm threat ',
+                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* decision=carrion',
+                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* started mode=CARRION\b',
+                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* started mode=CARRION\b',
+                       rf'\[cannibal\][^\n]*uuid=(?:{_sn_logs["flandre_a"]}|{_sn_logs["flandre_c"]}|{_sn_logs["remilia_pad"]}) [^\n]* started mode=AVOID\b',
+                       rf'\[predator\][^\n]*uuid={_sn_logs["flandre_c"]} [^\n]* (?:activity started; task=(?:scavenge|eat)|remains feeding via=)',
+                       rf'\[predator\][^\n]*uuid={_sn_logs["flandre_c"]} [^\n]* prey selected ']))
+
 
 _hunt_lines = []
 for _label, _x, _friend, _control in (('willing', -16, 10, 10), ('reluctant', 16, 95, 95)):
@@ -455,7 +548,10 @@ add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩
     give=['minecraft:apple 4'], note=NEW, vantage=(0, 12),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
            for label in ('desperate','reluctant','ordinary') for role in ('parent','child')]
-          + [('读同亲子油',f'yukkuri status {sel("other_child")} raw')])
+          + [('读同亲子油',f'yukkuri status {sel("other_child")} raw')],
+    # A fresh offered body is no stench and no sight-corpse: nobody in the scene walks out of its smell.
+    # The window ends before the children's real starvation (first damage ~1280 ticks in), after the first draw (30-35 s).
+    smoke=dict(ticks=900, expect=[], forbid=[r'\[body\][^\n]* invariant\b', r'\[cannibal\][^\n]* started mode=AVOID\b']))
 
 # ---- predators: a parent drawing the chase, Youmu standing her ground
 _guard_parent, _guard_child = uid('sacrifice', 'parent'), uid('sacrifice', 'child')

@@ -49,8 +49,8 @@ public final class Naming {
             "flandre", List.of("flandre", "芙兰", "芙蘭", "フランドール", "ふらん"),
             "myon", List.of("myon", "youmu", "妖梦", "妖夢", "みょん", "ミョン", "ようむ"));
 
-    /** Naming by itself never lifts unease past this (below MindLife.BREAKING), so it cannot start the fatal sickness. */
-    public static final float NAMING_CEILING = 90;
+    /** Naming by itself never lifts unease past this, five short of the body's own breaking point, so it cannot start the fatal sickness. */
+    public static float ceiling(YukkuriEntity y) { return y.mind().breakpoint() - 5; }
 
     /** Vanilla applies the tag after this event, inside Mob.interact; this only reacts (server side). */
 
@@ -121,7 +121,7 @@ public final class Naming {
             }
         }
         // Never fatal, not even through the sickness: naming alone stops short of the breaking point.
-        delta = Math.max(0, Math.min(delta, NAMING_CEILING - mind.unease()));
+        delta = Math.max(0, Math.min(delta, ceiling(y) - mind.unease()));
         mind.add(delta, "renamed");
         String result = (young ? "young" : "adult") + " denied name '" + name + "' (naming " + count + ", unease +" + Math.round(delta)
                 + " -> " + Math.round(mind.unease()) + ", line " + line + ")";

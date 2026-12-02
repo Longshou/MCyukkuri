@@ -8,13 +8,15 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 甜度 P3：美术（失神泪脸、甜度台词） | `.worktrees/wp-sweet-art` | standards/yukkuri-library face sources (glazed_teary), dialogue lines edge_mutter/betrayed/sweet_taste/lick_sweet |
+| 甜度 v4 P4：失神预警、背叛台词接线，删尝甜台词（美术收尾） | `.worktrees/wp-sweet-art` | art/dialogue/corpus/situation.json, art/dialogue/speech-tiers.json, src/main/resources/assets/mcyukkuri/dialogue/catalog.json, src/main/resources/assets/mcyukkuri/lang/*.json, src/main/resources/assets/mcyukkuri/sounds.json, src/main/resources/assets/mcyukkuri/sounds/voice/, standards/yukkuri-library/expressions/registry.json, src/main/java/io/github/longshou/mcyukkuri/mind/MindLife.java, src/main/java/io/github/longshou/mcyukkuri/command/ScenarioCommands.java, scripts/museum_scenarios_parts/09c_sweetness.py, scripts/museum_scene_numbers.json, docs/features/behavior-and-mind.md, art/CATALOG.md |
 
 ## 玩法待办
 
 - PD-29 抱幼返船：已接入待试玩（11-28 返修 84d1b5293，见「2026-11-28 试玩反馈」；11-22 起带幼登船检查在 `hat_load_warning`，取舍演出见 `hat_crowd`）。亲油在岸上抱着幼体招帽、登船，翻船后逐只去向清楚。冒烟 `hat_crowd` 5/5，`hat_load_warning` 3/5：余下两局低智高友善亲油的帽船连翻 6 次、她始终没上岸（前提靠偶然的饿、日落把她赶上岸，场景不保证）；救上岸分支因岸站位差约 8 厘米从未进入。修法：① 站位被拒后同条件沿用拒绝（life/SurfaceApproach，ec0670597）→ 972 次重试循环消失；② 幼体站亲油身后分层环、挡路空闲身体让开（51ad4605f）；③ `Ferry.boardingApproach` 加岸角腿，不能上船先取帽（91b916ea7、af9653186）→ 3/5；④ 站位判定与实际起跳共用转身后姿态（motor/action/Hop，be2e0c9e1）→ `no_dry_hop_stand` 0/5；⑤ 超载前提改为场景定时的真实成长步 `yukkuri scenario grow`（wp-hat-chain）→ 每局都翻船；⑥ 被拒 TOO_FAR／NO_ROOM 时辫子拉帽靠岸一次；⑦ 救援按载重规则选落点，舱放不下就先上岸从岸上抱（`Rescue.derive`），先救还能游得最近者（气息×自身游速，赤油先于会自爬的子油；wp-carry-over-water）（wp-rescue-load）→ `hat_crowd` 5/5。⑧ 岸上集合与 boat call 走共享家庭呼唤（`SetOut.gatherCall` 逐只呼唤、应答即切下一只，避免双幼交替打断），戴帽无泊位时结束 set_out 而非空等，翻船不再等上船（aquatic/SetOut、Ferry、family/ChildCall，wp-pd29-stalls）；泊位判定与实际上船一致，允许从岸唇起跳，体力下降仍能上船（aquatic/Waters）；帽檐只受方块墙挤压，近旁油库里身体不再压形变、纹理不再拖坏（pose/WallYield、client/WallClearance）。⑨ 从停靠帽檐起跳上岸偶发同一岸反复 hop_arc 拒绝（11-04 起已修多次：790506795、78cbac9a7、be2e0c9e1、3a29694b3/5c8dfccba 的岸唇容差、2ccbf184c、2334db70f，每次只补一种几何）。用户 11-29 定不再逐例补几何：几何拒绝（非 NO_ROOM 的入场拒绝与起跳驳回）的起跳（帽檐点＋岸站位）记入 aquatic/Waters 的拒绝记忆，同一起跳在船与站位都没移动（0.3 格内）时 200 tick 内不再询问也不再记拒绝日志，改找别的岸站位／别的停靠，找不到就按原有 come_ashore 失败路径回到常态，船或站位一动或 200 tick 后重新判定；岸唇容差 TakeoffLip.MAX 不变（wp-bank-hop-fallback，待试玩）。完成标准：前提出现时带幼登船完成，无非冷淡家庭的溺水。
 
 - PT-02／PT-05 捕食种树冠住处：已改胎生，落地幼体照料待证实。用户 11-29 定：接手巢穴可有可无，不再追证；捕食种生态比普通种简单，一胎一般一到两只，只有胎生。已做：捕食种只胎生（茎生路径与落果几何已删），胎数 `1+抽(p/2)`，孕期照常捕猎、不守巢，足月在原处分娩（`pred_birth` 3/3 通过；新生儿落在枝台上，受 2 点落地伤，同普通无帽地面分娩）；`pred_fledging` 现断言胆小子油也有首飞，3/3 通过。修法：生物档案出生类型改为 LIVE（entity/SpeciesProfile），`Litter` 捕食种单抽 p/2，`FamilyLife.wildBrood` 只在妊娠最后 1200 tick 起启用现成的落点选择（出口前方有托底的地面，飞不出去就地分娩），`CareBlockEntity.claim` 让足月孕母保住巢位（足月身体比一格宽）。已放弃“落在巢垫上”：巢垫比出口高 0.15 格会挡住出口，足月身体宽 1.17 格也站不进一格宽的枝面。落地幼体：新增 `Cue.NESTLING_CRY`，亲油看见或听见（共享感知层）都算发现，不再被自己脚下的枝面挡住（predator/PredatorLife.groundedChildren）；`pred_fall_tend` 场景留出南侧起飞通路后 5/5 通过。`pred_build_nest` 主线同样 1/4 通过、失败签名相同（founder 休息检查等），是既有的偶发，不属本包。完成标准：待你试玩确认。
+
+- 捕食种戏弄猎物：未做。用户 12-02：「捕食种在不是很饿的时候会玩耍戏弄猎物 增加甜度 提高营养摄入」。用户 12-02 修正：「不是为了摄取更多营养 而是甜的更喜欢吃 这是正常需求」。不太饿的捕食种抓到猎物先玩弄、不急着吃，猎物的苦闷推高甜度；吃时越甜越合口味（吃得更满足、心情更好），营养不按甜度加。捕食种事先看不出甜度，戏弄出于本能与饥饱，甜只在入口时尝到（与 #137「同类观测不到甜度」的边界待设计时核对：尝到甜只影响这一口的满足，不回流成挑猎物）。排在甜度 v4（P2／P3）合入后设计。
 
 - 情绪渐进平复与演出衔接（长期）：部分接入。每个新演出顺带核对起因、过程、收尾的表情与动作衔接和情绪渐进平复。已知缺口：表情先后顺序未冒烟（反应表情盖过活动表情由「捕食种追击专用表情」包修）。CL-06 央求时无居民作答，用户 11-29 定为可接受。用户 11-29 同意开始全量审计。「需要梳理过一遍现在的内容，之前说的情绪渐进平复 演出前后衔接等 感觉没有全部做好」修法（wp-emotion-course，审计 P1–P5、P8，待用户试玩）：共享层 `mind/EmotionCourse` 新增按起因解除（`resolve(EmotionEvent)`：失饰哀伤随饰物戴回、宠物思念随主人回来或有新主人、被抢娃娃回嘴里，课程直接转入淡去后再起喜悦）；`SOCIAL_HURT`（被赶、被欺）、亲属临终（`dyingKin`，半强度、仍可走向临终者，死亡时并入）、非水生个体落水力竭或挣扎≥60 tick 上岸后（`WaterDistress`）起课程；各阶段神情改到纯数据 `mind/CourseFaces` 按性格选；淡去阶段让位给活动与片段自带的神情，课程结束再给一步松口气的神情；`FaceMood` 补表情并改成过闭眼脸的平复链，`check_face_fit.py --calming`（`--check` 一并跑）查这些相邻脸对。P7 家人群像修法（wp-family-tableau，待用户试玩）：共享层 `family/FamilyTableau`（牵挂＝亲缘×好感×性格，低于 .35 不来，其余按牵挂定距离与站圈远近，站位避开已占位者）；分娩新增家庭差事 `ATTEND`（`family/BirthAttendance`，`Cue.LABOUR` 听见或看见临产的醒着的伴侣与较大子女围到母油身边，避开出口、接生者与接生帽，落地后按性格欢喜／好奇／吃醋／无动于衷）；死亡的 `EmotionCourse.GriefFocus` 改用同一套牵挂与站位（原先只有“依恋”性格的 6 格内亲属走近），走路无进展 100 tick 才停（原固定 200 tick），亲属死亡的目击改用 `Cue.DYING_CRY` 的看见或听见。围圈 `ATTEND` 单列一个优先级 3 的目标（`YukkuriGoals.AttendGoal`），高于生境日常（4）与家庭常规（5）；有走失的依亲幼体时成年先去找，落地后的安慰（2）接手。找人的判定：孩子已有别的亲油在身边（`FamilySeparation.lost` 为假）就不算走失，另一位亲油不去找。新场景 `birth_family_ring`（FM-32，含走失在外的远处孩子，父油先去找）与 `birth_family_ring_near`（FM-33，孩子都在母油身边，父油须站进圈位）。未做：P6（单行表情）；弱种类不顶替强种类、片段自带神情压过反应维持原判。
 
@@ -62,6 +64,18 @@
   - 坑奴场景饿死（BM-10 `settle_pit_slave`）：已接入待试玩。本分支冒烟 `settle_pit_slave` 6 次 3/6、`settle_pit_famine` 3 次 3/3；审查复跑 `settle_pit_slave` 2 次 2/2、`settle_pit_famine` 1 次 1/1。`settle_pit_slave` 的 8 局坑奴零饿伤、每局 16 餐（每份 +40 营养）；余下 3 次失败都在坑链之外，各需另开包——窝丘顶抱幼回程 `NO_PATH`、放下 `NO_ROOM`（一名成员饿伤 1 点，`family/ParentCarry`）、`forage blocked reason=cargo` 反复 564 次（该成员营养降到 17 后自行恢复进食）、塘边饮水落水（3 点溺水伤害后脱身）。完成标准：用户在试玩场确认 `settle_pit_slave` 通过（坑链内零饿伤、零死亡）。修法：① 站在窝丘边沿的个体被接触步的整只脚承托要求卡住直至饿死，改为接受与寻路末步相同的半悬边沿落脚（`life/SurfaceApproach.stepsAside`、`motor/Motor.safeContactStep`）；② 短草一餐固定落入苦味事件、换下的蹦跳片段锁住 `requestedAction`，短草不安改为按舌肥连续取值（舌肥 ≤25 时 −3、≥65 时 +3 苦味，`life/Taste`），换下的蹦跳不再算指令（`mind/MindLife`、`entity/YukkuriControl`、`entity/YukkuriEntity`）；③ 群落自控偏低使坑里常空，野生聚落与 `yukkuri settlement spawn` 生成的成员按野生抽取再 −10 舌肥、自制中心 +10（宠物、店存、流浪者与之后出生的幼体不变），场景删去自控 75 和强制催排泄（`social/TraitDraw`、`social/YukkuriPersonality`、`subspecies/SubspeciesLife`、`settlement/SettlementSpawner`、`scripts/museum_scenarios_parts/03_settlements_meadow.py`）；④ 真实原因：一份排泄物仅 +20 营养（成员吃 80 营养才拉一份），坑奴只吃坑内，成员又常因自控不足在远处地面解决；改为每份 +40、聚落至少两名其他成体（共三名）留坑奴、有坑奴的群落成员去坑边所需自控降 20 点（`life/YukkuriLife.planToilet`）、坑内无粪且营养<30 时坑奴走到坑边 14 格内成员留在地上的粪堆进食（`settlement/PitSlave`）、嗯嗯奴隶舌肥按身份取 0（`life/LifeMeal.tasteFor`）；展台小群保持四名成体（`settlement/SettlementComposition`、`settlement/SettlementSociety`）；⑤ 场景的催排泄只点名成体。
 
 - 严寒低温僵直方块化与温暖复温：部分接入（P1 状态核心已接入待试玩：流浪与觅食 FG-20 看冷到发抖后僵住约一分钟、火边慢慢解冻救回，FG-21 读档后仍僵着，FG-22 火边的不冻；冻僵时右键与潜行右键都提示“冻僵了”；冻僵姿态暂为占位。修法：`life/ColdStiffness` 与 `TemperatureLife` 的僵直窗口，僵直并入 `inert()`，取消冻伤扣血（84b2d26cf）。P3 搬运与挖碎已接入待试玩：FG-23 看拿镐敲几下冰壳裂开碎掉、不留遗体、身上东西掉出，FG-24 看伴侣目睹凿碎悲痛，FG-25 看运输篮端到火边放下解冻；铁镐 3 下、剑 8 下、空手 9 下，停手裂纹每 5 秒退一档（74f20ea26）。P2 美术未做）（用户 2026-11-27 裁决，见 [设定差异](../wiki/hakkei-reference/lore/conflicts.md#用户已裁决的边界2026-11-27) R5）。不引入整冬免食冬眠，在严寒致死前增加短时“低温僵直”濒死窗口，此时个体转为类似方块的存在，挖掉会直接死亡且无遗体，也可正常拾起放到温暖处缓慢复温救回，并适配僵直、搬运与复温演出。设计 `.local/refactor/designs/cold-stiff.md`（用户 11-28 同意开工）：v1 按 P1 状态核心 → P3 搬运与挖碎 → P2 美术。
+
+## 冒烟发现的既有问题
+
+待用户评判是否修、怎么修；评判前不派修复。
+
+1. 献身护崽 `sacrifice`：捕食种俯冲时表情为 `surprise`，场景声明 `biting`，表情禁止项失败；主线 ddf0440f2 同样 0/2。
+2. 加工所后半段 `factory_back_half`：卡顿检查（LAG）失败，进度、跳跃、观察点三项存疑（5fa7eabc3 合入冒烟），未与主线对照。
+3. 普通食尸 `carrion`：结局存疑、账目检查（LEDGER）失败（wp-corpse-niche 作者与合入冒烟均出现），未查原因。
+4. 隔墙听见捕食种：`Reactions.menacing` 让 6 格内的普通种隔着墙也察觉捕食种并逃开（尸臭场景布景时发现）；按“听见等同看见”是否成立待定。
+5. 献身遗体不臭无场景演出：`offering` 冒烟窗口内献身未发生（两只幼崽约 1280 tick 起饥饿受伤，场景声明的风险）。
+6. 其余身体类场景（R6）没有冒烟期望，无法冒烟（carrion、remains_rot、offering 已补）。
+7. 关栏里的饥饿个体约每 200 tick 重扫一次找食（`sweet_hold` 冒烟 LOOP 检查失败，只报告不拦合入；wp-sweet-level 作者上报）。
 
 ## 流程与工具
 

@@ -63,7 +63,6 @@ public final class StatusLife {
             var mood = new CompoundTag();
             mood.putFloat("unease", entity.mind().unease());
             mood.putFloat("sweetness", entity.mind().sweetness());
-            mood.putInt("filling", entity.mind().fillingSweetness());
             mood.put("skills", entity.skills().readout());
             if (identity != Identity.STOCK) {
                 mood.putInt("needs", entity.life().needWarnings(0).mask());

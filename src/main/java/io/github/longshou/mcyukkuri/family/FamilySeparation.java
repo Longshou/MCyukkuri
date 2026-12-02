@@ -172,7 +172,7 @@ final class FamilySeparation {
             if(e.family().headcount().account(id)==Headcount.Account.LEFT_RETURN){searching.remove(id);continue;}
             int elapsed=searching.merge(id,20,Integer::sum);
             // A slave is kept in the pit and cannot go to the child: that worry stays at 不安 with its other pit pressures.
-            pressure(.12f,o.entity().settlement().society().slave()?MindLife.UNEASY:MindLife.BREAKING-10,"missing_child");
+            pressure(.12f,o.entity().settlement().society().slave()?MindLife.UNEASY:o.entity().mind().breakpoint()-10,"missing_child");
             if(elapsed==20){e.showReaction("teary","wait_family",FaceTier.Tier.MEDIUM);GameplayLog.event(e,"family","child search clock started child={} limit={}",id,searchLimit());}
             if(elapsed>=searchLimit()&&!o.glass().tracks(child)&&GlassSight.glassBetween(e,e.getEyePosition(),child)==null){
                 Bonds.sever(o.level(),e.getUUID(),e,child,"search_abandoned");searching.remove(id);

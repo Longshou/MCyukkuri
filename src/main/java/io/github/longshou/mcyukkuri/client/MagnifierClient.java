@@ -61,7 +61,7 @@ public final class MagnifierClient {
         if (!mood.isEmpty()) {
             var fear = mood.getCompound("fear");
             var mind = Component.translatable("magnifier.mcyukkuri.mind", decimal(mood.getFloat("unease")),
-                    decimal(mood.getFloat("sweetness")), mood.getInt("filling"), fear.getInt(player.getUUID().toString()));
+                    decimal(mood.getFloat("sweetness")), fear.getInt(player.getUUID().toString()));
             var strongest = mood.getList("strongest", Tag.TAG_COMPOUND);
             for (int i = 0; i < strongest.size(); i++) {
                 var edge = strongest.getCompound(i);

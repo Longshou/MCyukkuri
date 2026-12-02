@@ -21,7 +21,6 @@ import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.Taste;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.registry.ModItems;
-import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
@@ -57,11 +56,13 @@ import net.minecraft.world.item.ItemStack;
  * (bereavement, fright, being driven out, treatment, a returned accessory...).
  */
 public final class MindLife {
-    public enum Stage { CALM, UNEASY, SWEETENED, NON_YUKKURI }
+    public enum Stage { CALM, UNEASY, DISTRESS, NON_YUKKURI }
     public enum Course { NONE, FRENZY, WITHERING }
 
-    /** Unease thresholds. Ordinary life with a home and food settles near 0; see the balance table in the doc. */
-    public static final float UNEASY = 35, SWEETENED = 60, BREAKING = 95, RECOVERED = 70;
+    /** Unease thresholds. Ordinary life with a home and food settles near 0; see the balance table in the doc. The breaking point is each body's own ({@link #breakpoint}). */
+    public static final float UNEASY = 35, DISTRESS = Sweetness.DISTRESS, RECOVERED = 70;
+    /** How far below its breaking point a body is already on the edge ({@link #edge}): the warning band before the sickness. */
+    public static final float EDGE = 8;
     /** Ticks at the top before the mind breaks, the recoverable frenzy, and the whole course to death. */
     public static final int ONSET_TICKS = 1200, FRENZY_TICKS = 24000, FATAL_TICKS = 72000;
     private static final long PREVENTION_TICKS = 72000;
@@ -69,12 +70,17 @@ public final class MindLife {
     /** Per minute while bound: about +4 over a 12 s pin and +7 over a 20 s board or box, on top of the start fright. */
     private static final float RESTRAINED = 20;
     private static final float PER_SAMPLE = SAMPLE / 1200f; // rates below are "per minute" (1200 ticks)
-    /** Per minute while calm, so a body that cannot eat (restrained, carried, sulking) is not sweet forever. */
-    private static final float FADE = .2f;
+    /** Sampler steps in one minute: the `[mind] sweet` line sums one minute. */
+    private static final int MINUTE = 1200 / SAMPLE;
 
     private final YukkuriEntity entity;
     private float unease, sweetness;
     private int breakingTicks, courseTicks, namings, shoutClock, fitClock, moanClock, witherClock;
+    /** Steady comfort paid out between two sampler steps outside it ({@link #soothe}); the next step counts it with its own causes. Transient. */
+    private float soothed;
+    /** This minute's sweetening, steady fall and one-off fall, and the steps it has run, for the `[mind] sweet` line. Transient. */
+    private float minuteGain, minuteSteady, minuteRelief;
+    private int minuteSteps;
     /** Loaded ticks this baby has spent awake with nobody in sight; any sighting clears it. */
     private int aloneTicks;
     private boolean lonely;
@@ -101,8 +107,12 @@ public final class MindLife {
     public float unease() { return unease; }
     /** Rounded view used by the pet systems (former {@code PetLife.stress}). */
     public int stressView() { return Math.round(unease); }
-    /** Accumulated sweetening of the filling, 0-100: rises while unease is high, fades slowly when calm. */
+    /** Accumulated sweetening of the filling, 0-100: rises only in distress, falls only by the comfort the body feels (the sampler and {@link #add}). */
     public float sweetness() { return sweetness; }
+    /** The unease this body breaks at, 88-96 by its current self-control (Sweetness#breakpoint); never stored. */
+    public float breakpoint() { return Sweetness.breakpoint(entity.life().personality().selfControl()); }
+    /** On the edge: not broken, and within {@link #EDGE} of its breaking point or past it while the onset clock runs. */
+    public boolean edge() { return !nonYukkuri() && unease >= breakpoint() - EDGE; }
     public Course course() { return course; }
     public int courseTicks() { return courseTicks; }
     public int namings() { return namings; }
@@ -119,7 +129,7 @@ public final class MindLife {
     public long preventionRemaining() { return Math.max(0, preventionUntil - entity.level().getGameTime()); }
     public Stage stage() {
         if (course != Course.NONE) return Stage.NON_YUKKURI;
-        return unease >= SWEETENED ? Stage.SWEETENED : unease >= UNEASY ? Stage.UNEASY : Stage.CALM;
+        return unease >= DISTRESS ? Stage.DISTRESS : unease >= UNEASY ? Stage.UNEASY : Stage.CALM;
     }
     public String stageId() {
         return course == Course.NONE ? stage().name().toLowerCase(Locale.ROOT) : "non_yukkuri_" + course.name().toLowerCase(Locale.ROOT);
@@ -130,11 +140,8 @@ public final class MindLife {
         causes.forEach((k, v) -> { if (Math.abs(v) >= .05f) text.append(text.length() == 0 ? "" : " ").append(k).append(v > 0 ? "+" : "").append(Math.round(v * 10) / 10f); });
         return text.length() == 0 ? "none" : text.toString();
     }
-    /** Filling portions carry this sweetness (lecture: the filling turns sweet; foul once the mind has broken). */
-    public int fillingSweetness() { return nonYukkuri() ? 5 : Math.round(60 + .4f * sweetness); }
+    /** Foul once the mind has broken. */
     public boolean foulFilling() { return nonYukkuri(); }
-    /** Subtracted from a predator's prey distance score: sweetened prey smells better, a broken one is shunned. */
-    public double preyAppeal() { return nonYukkuri() ? -80 : sweetness * .6; }
 
     // ---- writes ---------------------------------------------------------------------------------------------------
     /** Prevents onset for three game days; an existing course continues under its normal rules. */
@@ -143,19 +150,55 @@ public final class MindLife {
         breakingTicks = 0;
     }
 
-    /** Direct change (pet systems, commands, naming). Relief works at half strength once the mind has broken. */
+    /**
+     * A felt pressure or a one-off comfort (pet systems, naming, gameplay events). Relief works at half strength once the mind has broken.
+     * A relief is comfort the body feels: it takes {@link Sweetness#FALL} sweetness per point when it leaves the body out of distress
+     * ({@link #relieved}). A write that is no comfort (a command, a scene) goes through {@link #set}.
+     */
     public void add(float delta, String cause) {
         if (entity.level().isClientSide) return;
         if (delta < 0 && nonYukkuri()) delta *= .5f;
         unease = Math.clamp(unease + delta, 0f, 100f);
         if (cause != null && Math.abs(delta) >= 1) note(cause + (delta > 0 ? " +" : " ") + Math.round(delta * 10) / 10f);
+        if (delta < 0 && unease < DISTRESS && relieves()) relieved(-delta, cause);
+    }
+    /**
+     * Steady comfort that a system pays out in small steps outside the sampler (a nest shared with kin, a clean swaddle, a keepsake by the
+     * bed, a lick): it eases unease at once like {@link #add}, but lowers sweetness as the sampler's steady comfort does, only while calm.
+     */
+    public void soothe(float amount, String cause) {
+        if (entity.level().isClientSide) return;
+        unease = Math.clamp(unease - (nonYukkuri() ? amount * .5f : amount), 0f, 100f);
+        soothed += amount;
+        if (cause != null && amount >= 1) note(cause + " -" + Math.round(amount * 10) / 10f);
+    }
+    /**
+     * Sweetness falls by comfort only in a body that can feel it: not broken, not held still (cold-stiff, carried, a scene hold: the sweetness
+     * is frozen there), and not at the onset or peak of a grief, fright or anger.
+     */
+    private boolean relieves() {
+        if (nonYukkuri() || entity.inert()) return false;
+        var kind = feeling.kind();
+        var stage = feeling.stage();
+        return !(kind == EmotionCourse.Kind.GRIEF || kind == EmotionCourse.Kind.TERROR || kind == EmotionCourse.Kind.RAGE)
+                || stage != EmotionCourse.Stage.ONSET && stage != EmotionCourse.Stage.PEAK;
+    }
+    /** A one-off comfort of {@code relief} unease that left the body out of distress. */
+    private void relieved(float relief, String cause) {
+        float fall = Math.min(sweetness, Sweetness.fall(relief));
+        if (fall <= 0) return;
+        sweetness -= fall;
+        minuteRelief += fall;
+        if (fall >= 1) GameplayLog.event(entity, "mind", "sweet relief cause={} relief={} fall={} unease={} sweetness={}",
+                cause, round(relief), round(fall), round(unease), round(sweetness));
     }
     /** The pit role's own dirt/contempt/waste pressure stays visible without sweetening on its own; other causes still add normally. */
     public void addSlavePressure(float delta, String cause) {
         if (entity.settlement().society().pitPressureProtected() && delta > 0) delta = Math.min(delta, Math.max(0, UNEASY - unease));
         add(delta, cause);
     }
-    public boolean set(float value) { unease = Math.clamp(value, 0f, 100f); if (unease < BREAKING) breakingTicks = 0; return true; }
+    /** A direct write that is no felt comfort (status command, scene setup): sweetness does not move. */
+    public boolean set(float value) { unease = Math.clamp(value, 0f, 100f); if (unease < breakpoint()) breakingTicks = 0; return true; }
     public boolean setSweetness(float value) { sweetness = Math.clamp(value, 0f, 100f); return true; }
     /** Testing door: start the sickness now (frenzy) or jump to the withering course. */
     public boolean force(String what) {
@@ -220,8 +263,9 @@ public final class MindLife {
     }
 
     /**
-     * One perceived acute event (design §3.2): it lifts unease by what the body feels of it and deposits sweetness by how uneasy that leaves it.
-     * Nothing happens to a body that is cold-stiff, held by a scene, dying or loaded away, and word and sight channels need it awake (pain still wakes a sleeper).
+     * One perceived acute event: it lifts unease by what the body feels of it (habituation, fatigue, numbness and a betrayed hope meter it);
+     * it never sweetens by itself, only the distress it leaves does (the sampler). Nothing happens to a body that is cold-stiff, held by a
+     * scene, dying or loaded away, and word and sight channels need it awake (pain still wakes a sleeper).
      * {@code actor}: whoever caused it (null: no one, so no contrast); {@code bucket}: the act, so that repeating it habituates.
      */
     public void shock(Sweetness.Channel channel, float magnitude, UUID actor, String bucket) {
@@ -231,13 +275,11 @@ public final class MindLife {
         if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || entity.body().dying()
                 || channel.needsAwake() && entity.life().isSleeping()) return;
         long now = entity.level().getGameTime();
+        // felt.hope() is the hope this shock used up: 0.5 or more is the betrayal of the hand that had just comforted it.
         var felt = math.shock(now, magnitude, actor, bucket, tau);
-        float before = unease;
         add(Math.min(felt.felt(), Math.max(0, ceiling - unease)), bucket);
-        float gain = nonYukkuri() ? 0 : math.gain(now, unease - before, unease, size());
-        sweetness = Math.min(100, sweetness + gain);
-        GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} sweet +{} -> {}", channel, magnitude, round(felt.felt()),
-                round(felt.h()), round(felt.f()), round(felt.hope()), round(gain), round(sweetness));
+        GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={}", channel, magnitude, round(felt.felt()),
+                round(felt.h()), round(felt.f()), round(felt.hope()), round(unease));
     }
     /** Predators never sweeten; the young sweeten faster than the adult yardstick and a big body slower. */
     private float size() { return entity.getVariant().isPredator() ? 0 : Sweetness.size(BodyFood.capacity(entity)); }
@@ -255,28 +297,22 @@ public final class MindLife {
 
     public String leakFace() { return leak.face(entity.level().getGameTime()); }
 
-    /** What a meal that granted this much nutrition leaves of the sweetness: it dilutes (drinks and medicine never come here). */
-    private void dilute(float nutrition) {
-        if (nutrition <= 0 || sweetness <= 0) return;
-        float before = sweetness;
-        sweetness = Sweetness.diluted(sweetness, nutrition, BodyFood.capacity(entity));
-        GameplayLog.event(entity, "mind", "dilute gain={} sweet {} -> {}", round(nutrition), round(before), round(sweetness));
-    }
-
-    /** Called by YukkuriLife at the step a meal is swallowed. {@code petSweet}: Sweets.eaten already eased a pet; {@code nutrition}: what it really granted. */
-    public void ate(ItemStack swallowed, boolean petSweet, int taste, float nutrition) {
+    /**
+     * Called by LifeMeal at the step a meal is swallowed. {@code petSweet}: Sweets.eaten already eased a pet. {@code glad}: the swallow
+     * was pleasant and not grudging, reluctant, guarded or chastened; only a glad swallow comforts (a tearful one is food, not ease).
+     */
+    public void ate(ItemStack swallowed, boolean petSweet, int taste, boolean glad) {
         if (entity.level().isClientSide) return;
-        dilute(nutrition);
         if (Consumables.kind(swallowed) == Consumables.Kind.SPICY) { add(6, "spicy"); return; }
-        if (Sweets.is(swallowed)) { if (!petSweet) add(-8, "sweets"); return; }
+        if (Sweets.is(swallowed)) { if (!petSweet && glad) add(-8, "sweets"); return; }
         if (FoodTaste.grass(swallowed)) {
             float delta = Taste.grassUnease(taste, -3f, EmotionEvent.BITTER_TASTE.delta());
             if (delta > 0) feltScaled(EmotionEvent.BITTER_TASTE, delta);
-            else if (delta < 0) add(delta, "meal");
+            else if (delta < 0 && glad) add(delta, "meal");
             return;
         }
         if (swallowed.is(ModItems.WASTE.get())) { addSlavePressure(10, "waste_meal"); return; }
-        add(-3, "meal");
+        if (glad) add(-3, "meal");
     }
 
     private void feltScaled(EmotionEvent event, float delta) {
@@ -287,13 +323,15 @@ public final class MindLife {
         add(delta, event.bucket);
     }
 
-    /** The delayed swallow of a non-item bite from a living body or remains. */
-    public void ate(BodyFood.Bite swallowed, float nutrition) {
+    /**
+     * The delayed swallow of a non-item bite from a living body or remains: always yukkuri filling (BodyFood.live, CorpseFood.bite).
+     * It is a predator's ordinary meal; an ordinary yukkuri eating its own kind feels no comfort from it (its guilt is Cannibalism's).
+     */
+    public void ate(BodyFood.Bite swallowed) {
         if (entity.level().isClientSide || swallowed == null || swallowed.isEmpty()) return;
-        dilute(nutrition);
         if ("foul".equals(swallowed.taste()) || swallowed.odor() >= 90) { add(12, "foul_filling"); return; }
         if ("stale".equals(swallowed.taste()) || swallowed.odor() >= 60) { add(6, "stale_filling"); return; }
-        add(-3, "meal");
+        if (entity.getVariant().isPredator()) add(-3, "meal");
     }
 
     /** Speech while broken: every line becomes the scream. New event {@code non_yukkuri} (speech agent), else the "yukkuri... yukkuri!" line. */
@@ -309,7 +347,7 @@ public final class MindLife {
         if ((felt == null && !feeling.fading() || feeling.kind() == EmotionCourse.Kind.RAGE && feeling.fading())
                 && !entity.life().hasAccessory() && entity.headwear().uneasePerMinute() > 0) return "teary";
         if (felt != null) return felt;
-        if (unease >= SWEETENED && "neutral".equals(fallback)) return "teary";
+        if (unease >= DISTRESS && "neutral".equals(fallback)) return "teary";
         return fallback;
     }
     /** The quiet face of a course in its last stage: the arbiter shows it only where the row or clip declares no face of its own. */
@@ -340,7 +378,7 @@ public final class MindLife {
         releaseAction();
         feeling.tick(comforted(), entity.woundComfort().kinWarmth());
         if (nonYukkuri()) courseTick();
-        else if (preventionRemaining() == 0 && unease >= BREAKING) { if ((breakingTicks += 1) >= ONSET_TICKS) begin(); }
+        else if (preventionRemaining() == 0 && unease >= breakpoint()) { if ((breakingTicks += 1) >= ONSET_TICKS) begin(); }
         else breakingTicks = 0;
         if (entity.tickCount % SAMPLE == 37) sample();
         if (entity.tickCount % 24000 == 23999) namings = Math.max(0, namings - 1); // one naming forgiven per game day
@@ -348,7 +386,7 @@ public final class MindLife {
         if (now != reported) {
             GameplayLog.limited(entity, "mind", "stage", 600, "stage {} -> {} (unease {}, sweetness {})", () -> new Object[]{
                         reported.name().toLowerCase(Locale.ROOT), stageId(), Math.round(unease), Math.round(sweetness)});
-            if (now == Stage.SWEETENED && reported.ordinal() < now.ordinal() && calm()) {
+            if (now == Stage.DISTRESS && reported.ordinal() < now.ordinal() && calm()) {
                 entity.showReaction("teary", pick("uneasy", "mood_bad"), FaceTier.Tier.MEDIUM);
                 if (entity.life().activity().equals(Behaviors.IDLE)) perform("droop", 80);
             }
@@ -401,21 +439,48 @@ public final class MindLife {
         if (life.isSleeping() && life.bedRead() != null) put("bed", life.bedRead().unease());
         if (atHome(identity)) put("home", -1);
         if (comforted()) put("comfort", -6);
-        float rate = 0;
-        for (var e : causes.entrySet()) rate += e.getValue() < 0 && nonYukkuri() ? e.getValue() * .5f : e.getValue();
+        float rate = 0, comfort = soothed;
+        for (var e : causes.entrySet()) {
+            rate += e.getValue() < 0 && nonYukkuri() ? e.getValue() * .5f : e.getValue();
+            // The comfort it really feels this step: every cause but the base ease and an ordinary sleep (dozing in an empty box is no happiness),
+            // with hunger, cold and the other pressures set against it.
+            if (!e.getKey().equals("ease") && !e.getKey().equals("sleep")) comfort -= e.getValue() * PER_SAMPLE;
+        }
+        soothed = 0;
         unease = Math.clamp(unease + rate * PER_SAMPLE, pitPressure ? UNEASY : 0f, 100f);
-        // Lecture: the filling turns sweet while it cannot take it easy. Accumulates above 50 (it counts toward the minute's income), fades slowly below 35.
-        long now = entity.level().getGameTime();
-        if (unease >= BondLevels.UNEASE_CARE_LIMIT) sweetness = Math.min(100, sweetness + math.note(now, (unease - 40) / 20f * PER_SAMPLE * size()));
-        else if (unease < UNEASY) sweetness = Math.max(0, sweetness - FADE * PER_SAMPLE);
-        math.sample(now, unease < UNEASY || life.isSleeping());
-        if (!nonYukkuri() && unease >= SWEETENED && --moanClock <= 0 && calm()) {
+        sweeten(comfort);
+        math.sample(entity.level().getGameTime(), unease < UNEASY || life.isSleeping());
+        if (!nonYukkuri() && unease >= DISTRESS && --moanClock <= 0 && calm()) {
             moanClock = 18 + entity.getRandom().nextInt(18); // every 1.5-3 minutes
             entity.showReaction("teary", pick("uneasy", "mood_bad"), FaceTier.Tier.MEDIUM);
-        } else if (!nonYukkuri() && unease >= UNEASY && unease < SWEETENED && --moanClock <= 0 && calm()) {
+        } else if (!nonYukkuri() && unease >= UNEASY && unease < DISTRESS && --moanClock <= 0 && calm()) {
             moanClock = 36 + entity.getRandom().nextInt(36);
             if (entity.getRandom().nextInt(3) == 0) entity.showReaction("confused_small", pick("uneasy", "mood_bad"), FaceTier.Tier.SHORT);
         }
+    }
+
+    /**
+     * Lecture: the filling turns sweet while it cannot take it easy. This is the one place sweetness rises: in distress, by how deep
+     * (Sweetness#gainPerMinute), up to a broken mind, after which it neither rises nor falls. It falls here by this step's steady comfort
+     * ({@code comfort}, in unease points) only while calm; one-off comforts fall in {@link #add}. The minute's sums go to one log line.
+     */
+    private void sweeten(float comfort) {
+        if (!nonYukkuri()) {
+            float gain = Sweetness.gainPerMinute(unease, breakpoint(), size()) * PER_SAMPLE;
+            if (gain > 0) {
+                gain = Math.min(gain, 100 - sweetness);
+                sweetness += gain; minuteGain += gain;
+            } else if (unease < UNEASY && comfort > 0 && relieves()) {
+                float fall = Math.min(sweetness, Sweetness.fall(comfort));
+                sweetness -= fall; minuteSteady += fall;
+            }
+        }
+        if (++minuteSteps < MINUTE) return;
+        if (minuteGain > 0 || minuteSteady > 0 || minuteRelief > 0)
+            GameplayLog.event(entity, "mind", "sweet gain={} steady={} relief={} unease={} B={} sweetness={}", round(minuteGain),
+                    round(minuteSteady), round(minuteRelief), round(unease), round(breakpoint()), round(sweetness));
+        minuteGain = minuteSteady = minuteRelief = 0;
+        minuteSteps = 0;
     }
 
     private void put(String cause, float perMinute) { causes.merge(cause, perMinute, Float::sum); }
@@ -437,7 +502,7 @@ public final class MindLife {
                 var group = entity.settlement().groupId();
                 if (d <= 6.25 && y.isAlive() && !Bonds.recordedMate(entity, y) && (group == null || !group.equals(y.settlement().groupId()))
                         && !Bonds.biological(entity, y)) strangers++;
-            } else if (other instanceof RemainsEntity && d <= 36 && entity.hasLineOfSight(other)) corpse = true;
+            } else if (other instanceof RemainsEntity remains && d <= 36 && RemainsRot.reeks(entity, remains.data()) && entity.hasLineOfSight(other)) corpse = true;
             else if (other instanceof ItemEntity item && d <= 9 && item.getItem().is(ModItems.WASTE.get())) waste = true;
         }
         // Kept and house individuals live in pens and colonies by design; their keepers manage the pressure.
@@ -445,8 +510,8 @@ public final class MindLife {
             if (strangers >= 10) put("crowded", 2); else if (strangers >= 6) put("crowded", 1);
         }
         if (corpse) put("corpse", 1);
-        // The smell of stale and rotten remains carries farther than sight and needs no line of sight (body/RemainsRot).
-        float stench = RemainsRot.pressureAt(level, entity.position());
+        // The smell carries farther than sight and needs no line of sight; what counts as a corpse (sight too) is body/RemainsRot.reeks.
+        float stench = RemainsRot.pressureFor(entity, entity.position());
         if (stench > 0) put("stench", stench);
         // Droppings lying on the ground (life/Poops) smell like loose ones within three blocks.
         if (!waste && !Poops.near(level, entity.blockPosition(), 3, 2).isEmpty()) waste = true;
@@ -498,7 +563,7 @@ public final class MindLife {
     // ---- non-yukkuri syndrome --------------------------------------------------------------------------------------
     private void begin() {
         course = Course.FRENZY; courseTicks = 0; breakingTicks = 0; shoutClock = 0; fitClock = 40; witherClock = 0;
-        MCYukkuri.LOGGER.info("[mind] {} #{} non-yukkuri onset (unease {}, sweetness {})", entity.getVariant().assetId(), entity.getId(), Math.round(unease), Math.round(sweetness));
+        GameplayLog.event(entity, "mind", "non-yukkuri onset unease={} B={} sweetness={}", round(unease), round(breakpoint()), round(sweetness));
         entity.showReaction("shattered", pick("non_yukkuri", "afraid"), FaceTier.Tier.SHORT);
         PetScenes.later(entity, 30, () -> entity.forceReaction("shattered_fade", "", FaceTier.Tier.SHORT));
         hearing();

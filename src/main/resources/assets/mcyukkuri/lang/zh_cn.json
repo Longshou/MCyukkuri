@@ -179,7 +179,7 @@
   "viewer.mcyukkuri.todo.failed": "失败",
   "viewer.mcyukkuri.todo.ready": "待试",
   "viewer.mcyukkuri.todo.world": "当前世界无法跳转到该场景。请进入试玩场，旧试玩场可用 -Fresh 重建。",
-  "magnifier.mcyukkuri.mind": "不安 %s · 积甜 %s · 馅甜 %s · 怕你 %s",
+  "magnifier.mcyukkuri.mind": "不安 %s · 积甜 %s · 怕你 %s",
   "magnifier.mcyukkuri.character.timid": "胆小",
   "magnifier.mcyukkuri.character.bold": "大胆",
   "magnifier.mcyukkuri.character.patient": "耐心",

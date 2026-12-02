@@ -820,7 +820,7 @@ public final class KeepsakeLife implements MotorOwner {
         }
         if (sleepTicks > 20 && !waking && sleepTicks % 600 == 0) {
             if (Keepsakes.nearestBeside(level(), entity, Keepsakes.BED_RADIUS) != null) {
-                entity.mind().add(-1, "keepsake_sleep");
+                entity.mind().soothe(1, "keepsake_sleep");
             }
         }
     }

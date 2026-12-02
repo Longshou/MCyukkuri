@@ -237,7 +237,7 @@ public final class FamilyNest {
         var peers=e.level().getEntitiesOfClass(YukkuriEntity.class,e.getBoundingBox().inflate(3),other->other!=e&&other.isAlive()&&sameNest(e,other)&&atAssignedNest(other));
         if(peers.isEmpty())return;
         boolean babies=e.family().stage()==FamilyLife.Stage.BABY||peers.stream().anyMatch(other->other.family().stage()==FamilyLife.Stage.BABY);
-        e.mind().add(babies?-.1f:-.05f,"shared_nest");
+        e.mind().soothe(babies?.1f:.05f,"shared_nest");
         if(e.tickCount%(babies?600:1200)==0)for(var peer:peers){
             YukkuriWorldData.get((ServerLevel)e.level()).relate(e.getUUID(),peer.getUUID(),1);
             GameplayLog.event(e,"family","shared nest closeness peer={} change=1 babies={}",peer.getUUID(),babies);

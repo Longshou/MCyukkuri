@@ -134,13 +134,15 @@ public final class RemainsEntity extends Entity {
         var result=new ItemStack(ModItems.REMAINS.get());
         CustomData.update(DataComponents.CUSTOM_DATA,result,tag->{
             tag.putUUID("Identity",source.getUUID());tag.putString("Variant",source.getVariant().assetId());
+            // The smell niche: predator bodies reek to everyone, ordinary bodies only to ordinary kinds (body/RemainsRot.reeks).
+            tag.putBoolean("Predator",source.getVariant().isPredator());
             if(stem!=null)tag.put(RemainsStem.KEY,stem.save());
             tag.putInt("SubspeciesFlags",source.subspeciesFlags());
             tag.putString("Model",source.subspecies().assetId());tag.put("Body",source.body().save());
             tag.put("Marks",Marks.write(source.status().marks().visible()));
             tag.putFloat(CorpseFood.CAPACITY,BodyFood.capacity(source));
             tag.putFloat(CorpseFood.REMAINING,source.body().remainsFood());
-            tag.putInt("FoodSweetness",source.mind().fillingSweetness());
+            tag.putInt("FoodSweetness",Math.round(source.mind().sweetness()));
             tag.putBoolean("FoodFoul",source.mind().foulFilling());
             tag.putFloat("RenderScale",source.growthScale()*source.getScale());
             tag.putFloat("SourceScale",source.growthScale()*source.getScale()*(source.profile().modelScale()));

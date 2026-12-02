@@ -801,7 +801,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                         y -> animal.distanceToSqr(y) <= range * range && mayHunt(y) && PreyEyes.seen(animal, y)).stream()
                 .min(Comparator.<YukkuriEntity>comparingInt(y -> slowChild(y) ? 0 : 1)
                         .thenComparingDouble(y -> slowChild(y) ? y.getAttributeValue(Attributes.MOVEMENT_SPEED) : 0)
-                        .thenComparingDouble(y -> animal.distanceToSqr(y) + y.getHealth() - y.mind().preyAppeal()
+                        .thenComparingDouble(y -> animal.distanceToSqr(y) + y.getHealth() + (y.mind().nonYukkuri() ? 80 : 0)
                                 + (fightsBack(y) ? ARMED_PREY_PENALTY : 0))).orElse(null);
         if (prey == null) return false;
         GameplayLog.event(animal,"predator","prey selected target={} stage={} speed={} slow_child={} range={} distance={} covered={}",
@@ -906,8 +906,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var home = broodPad();
         var stage = body.data().getString("Stage");
         var grounded = groundChild();
-        return (grounded == null || body.distanceToSqr(grounded) > 1.5) && !body.blockPosition().equals(home) && edibleCorpse(body) && body.stage() == RemainsRot.FRESH
-                && !body.data().getBoolean("FoodFoul") && ("baby".equals(stage) || "juvenile".equals(stage))
+        return (grounded == null || body.distanceToSqr(grounded) > 1.5) && !body.blockPosition().equals(home) && edibleCorpse(body)
+                && ("baby".equals(stage) || "juvenile".equals(stage))
                 && ParentCarry.fitsSingleMouth(animal, body.getBbWidth(), body.getBbHeight() / .65);
     }
 
@@ -915,8 +915,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (!animal.family().caresFor(child) || !child.family().needsMash()) return null;
         return level().getEntitiesOfClass(RemainsEntity.class, child.getBoundingBox().inflate(1), body ->
                 (body.blockPosition().equals(child.blockPosition()) || groundChild()==child && body.distanceToSqr(child)<1.5)
-                        && edibleCorpse(body) && body.stage() == RemainsRot.FRESH
-                && !body.data().getBoolean("FoodFoul") && animal.distanceToSqr(body) < 2.25).stream()
+                        && edibleCorpse(body) && animal.distanceToSqr(body) < 2.25).stream()
                 .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
     }
 
@@ -1003,7 +1002,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (pad == null || animal.life().hasUrgentNeed() || !animal.component(YukkuriComponents.MOUTH).freeForExternalWork()) return false;
         for (var body : level().getEntitiesOfClass(RemainsEntity.class, new AABB(pad),
                 remains -> remains.blockPosition().equals(pad) && remains.onGround()
-                        && (remains.stage() == RemainsRot.ROTTEN || CorpseFood.remaining(remains.data()) <= 0))) {
+                        && (remains.stage() > RemainsRot.FRESH || CorpseFood.remaining(remains.data()) <= 0))) {
             for (var outward : Direction.Plane.HORIZONTAL) {
                 double contact = (animal.getBbWidth() + body.getBbWidth()) / 2;
                 var feet = SurfaceApproach.restingFloor(animal, body.position().relative(outward.getOpposite(), contact + .05));
@@ -1260,8 +1259,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return remains.isAlive() && !remains.isRemoved() && animal.hasLineOfSight(remains) && edibleCorpseData(remains.data());
     }
     private boolean edibleCorpseData(CompoundTag data) {
-        if (CorpseFood.remaining(data) <= 0 || (data.getBoolean("FoodFoul") || RemainsRot.stage(data) > RemainsRot.FRESH)
-                && animal.life().nutrition() >= 15) return false;
+        // Only fresh prey: hunger does not make a predator eat stale, rotten or spoiled bodies, nor a predator's own dead.
+        if (CorpseFood.remaining(data) <= 0 || data.getBoolean("FoodFoul") || RemainsRot.stage(data) > RemainsRot.FRESH
+                || RemainsRot.predator(data)) return false;
         if (obedient() && data.getBoolean("Kept")) return false;
         return !data.hasUUID("Identity") || !Bonds.corpseKin(animal,
                 data.getUUID("Identity"), data.hasUUID("Partner") ? data.getUUID("Partner") : null);
