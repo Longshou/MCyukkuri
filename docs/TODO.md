@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 冒烟既有问题：献身护崽表情、献身遗体场景、身体类场景冒烟期望 | `.worktrees/wp-preexisting-scenes` | src/main/java/io/github/longshou/mcyukkuri/predator/PredatorLife.java,src/main/java/io/github/longshou/mcyukkuri/entity/Behaviors.java,scripts/museum_scenarios_parts/08_new_round_colony.py,scripts/museum_scenarios_parts/10_pond_life_topics.py,scripts/museum_scenarios_parts/11_smoke_verifiers_a.py,scripts/museum_scenarios_parts/13_fates_and_ends.py |
 | 隔墙察觉捕食种：只有看得见才察觉 | `.worktrees/wp-menacing-sight` | src/main/java/io/github/longshou/mcyukkuri/status/Reactions.java |
 
 ## 玩法待办
