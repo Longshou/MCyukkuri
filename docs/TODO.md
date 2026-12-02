@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
 | 当着亲油抓孩子连环戏（P4 链 4）与取饰物动作 | `.worktrees/wp-chain-grip-kin` | family/KinProtection, interaction/OperationLife GRIP, accessory custody |
+| 甜度 P1a：核心数学（受惊积甜、稀释、希望与麻木） | `.worktrees/wp-sweet-shock` | mind/Sweetness, mind/MindLife, mind/EmotionEvent, body/BodyLife, life/LifeMeal, scenes SW-01/01b/03/03b/14 |
 
 ## 玩法待办
 
