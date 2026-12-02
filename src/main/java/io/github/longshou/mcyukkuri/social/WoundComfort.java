@@ -250,7 +250,6 @@ public final class WoundComfort {
         if (victim.woundComfort().relief != 0) return "already_soothed";
         if (needReason(victim) == null) return "no_wound";
         if (noticing && frightened(victim)) return "victim_frightened";
-        if ("chastened".equals(needReason(victim)) && ownErrand(victim)) return "victim_command";
         var busy = busyReason(victim, true);
         return busy == null ? null : "victim_" + busy;
     }
@@ -362,6 +361,11 @@ public final class WoundComfort {
                     Math.round(feeling.strength() * 100) / 100.0, me.attachment(), me.boldness());
         }
         if (kinDelay < 0 || now - kinSeenAt < kinDelay) return false;
+        if (ownErrand(parent)) {
+            GameplayLog.limited(entity, "kin", "comfort_held_victim_command", 200, "comfort held back child={} parent={} reason=victim_command",
+                    () -> new Object[]{entity.getId(), parent.getId()});
+            return false;
+        }
         long waited = now - kinSeenAt;
         // A refused start keeps the hesitation already served: the next scan tries again rather than waiting it all over.
         if (!begin(parent, true)) return false;
