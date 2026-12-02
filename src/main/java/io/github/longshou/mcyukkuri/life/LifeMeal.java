@@ -862,7 +862,8 @@ final class LifeMeal {
         o.entity().mind().ate(swallowed);
         // Same rule as an item meal: a melting body keeps the swallow face only to the end of the swallow.
         o.entity().gameEvent(GameEvent.EAT);
-        // Yukkuri flesh (a corpse or a live bite) eaten from grief or need already had its apology line; a rotten bite is a bad taste, not a blow.
+        // Yukkuri flesh (a corpse or a live bite) gives an ordinary body no comfort (MindLife#ate): the swallow is quiet and guilty, not glad;
+        // a rotten bite is a bad taste, not a blow.
         boolean flesh = o.entity().cannibalism().eatingFlesh();
         if (!coughing()) o.entity().showAmbient(swallowed.odor() >= 40 || flesh ? "teary" : "happy",
                 flesh ? "" : swallowed.odor() >= 40 ? "bitter" : "fed", content ? SWALLOW_TICKS : 100);

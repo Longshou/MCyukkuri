@@ -139,9 +139,10 @@ public final class NativeDialogue {
                  "owner_welcome_aloof", "jealous_puff", "jealous_shove", "jealous_gave_up", "quarrel_apology", "quarrel_apology_answered",
                  "kin_comfort_come", "kin_comfort_pressed", "kin_comfort_received" -> 2;
             // A discipline beat's own words come in the same tick as the scold's generic answer (rank 2) and must replace it.
-            case "scold_endure", "scold_shrink", "scold_break", "scold_crushed", "scold_contrast_dazed", "scold_contrast_ashamed", "betrayed" -> 3;
-            // The wail of a blow on a cowed pet replaces the struck cry of the same blow (said at rank 3).
-            case "flick_cry_out" -> 4;
+            case "scold_endure", "scold_shrink", "scold_break", "scold_crushed", "scold_contrast_dazed", "scold_contrast_ashamed" -> 3;
+            // The wail of a blow on a cowed pet, and the betrayal a tick after the hand that comforted it struck, replace the struck cry and the
+            // discipline beat of the same blow (said at rank 3).
+            case "flick_cry_out", "betrayed" -> 4;
             // Period onset, the staged sukkiri completion, its unmet ending and the aftermath realization
             // are one-off state beats; they must not be swallowed by ordinary chatter.
             case "heat_start", "heat_relief_1", "heat_relief_2", "heat_relief_3", "heat_unmet", "aftermath_realize",

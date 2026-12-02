@@ -91,6 +91,10 @@ public final class MindLife {
     private String heldAction = "";
     private int heldTicks;
     private Stage reported = Stage.CALM;
+    /** A betrayal a shock felt (the hope it used, whose hand, when), shown on the next tick, after the hit's own reaction (transient). */
+    private float betrayedHope;
+    private UUID betrayer;
+    private long betrayedAt;
     private boolean migrated;
     /** Last contribution per cause, rounded per minute, for status and traces. Transient. */
     private final Map<String, Float> causes = new LinkedHashMap<>();
@@ -282,17 +286,21 @@ public final class MindLife {
         add(Math.min(felt.felt(), Math.max(0, ceiling - unease)), bucket);
         GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={}", channel, magnitude, round(felt.felt()),
                 round(felt.h()), round(felt.f()), round(felt.hope()), round(unease));
-        if (felt.hope() >= BETRAYED_HOPE && !entity.life().isSleeping()) betrayed(felt.hope(), actor);
+        if (felt.hope() >= BETRAYED_HOPE) { betrayedHope = felt.hope(); betrayer = actor; betrayedAt = now; }
     }
     /**
      * The hand that had just comforted it hurts it (the hope it raised was used up by the blow or the cruel word): it stands blank or ashamed
-     * by its wits, as in the discipline contrast, and says so. When the discipline already played that startle this tick, only the line is added.
+     * by its wits, as in the discipline contrast, and says so. Shown a tick after the shock: a real blow is felt inside the damage, before the
+     * struck reaction cuts speech and picks its own face. When the discipline already played that startle for the same act, only the line is added.
      */
-    private void betrayed(float hope, UUID actor) {
+    private void betrayed() {
+        UUID actor = betrayer;
+        betrayer = null;
+        if (nonYukkuri() || entity.life().isSleeping() || entity.body().dying()) return;
         String line = pick("betrayed", "");
-        if (feeling.contrastNow()) { if (!line.isEmpty()) entity.speak(line); }
+        if (feeling.contrastSince(betrayedAt)) { if (!line.isEmpty()) entity.speak(line); }
         else entity.forceReaction(CourseFaces.contrast(Chastening.understands(entity.life().personality().intelligence())), line, FaceTier.Tier.MEDIUM);
-        GameplayLog.event(entity, "mind", "betrayed hope={} actor={}", round(hope), actor);
+        GameplayLog.event(entity, "mind", "betrayed hope={} actor={}", round(betrayedHope), actor);
     }
     /** Predators never sweeten; the young sweeten faster than the adult yardstick and a big body slower. */
     private float size() { return entity.getVariant().isPredator() ? 0 : Sweetness.size(BodyFood.capacity(entity)); }
@@ -391,6 +399,7 @@ public final class MindLife {
         leak.tick(entity.level().getGameTime());
         if (entity.inert()) return;
         releaseAction();
+        if (betrayer != null) betrayed();
         feeling.tick(comforted(), entity.woundComfort().kinWarmth());
         if (nonYukkuri()) courseTick();
         else if (preventionRemaining() == 0 && unease >= breakpoint()) { if ((breakingTicks += 1) >= ONSET_TICKS) begin(); }

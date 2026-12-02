@@ -215,8 +215,8 @@ public final class Cannibalism extends Goal {
     }
     /** Only actual running approach/feeding counts as a threat, not a candidate discovered by canUse. */
     /**
-     * Eating a yukkuri's flesh, from a corpse (offered or not) or live prey: it takes no joy in it, so the swallow keeps the guilty face and is
-     * quiet (the apology already said what it feels).
+     * Eating a yukkuri's flesh, from a corpse (offered or not) or live prey: it takes no comfort from it, so the swallow keeps the guilty face and
+     * is quiet (a corpse's apology already said what it feels).
      */
     public boolean eatingFlesh() { return running && (mode == Mode.CARRION || mode == Mode.HUNT); }
     private boolean eatingBody(RemainsEntity remains) { return running && mode == Mode.CARRION && body == remains; }

@@ -337,8 +337,9 @@ def _verify_sweet_edge(window):
     if float(felt[2]) < .5:
         return f'Betrayal needs 0.5 hope used up: {felt[2]}'
     shocks = [row for row in _sweet_shocks(window, _SE_LOG['betrayed']) if row[1] == 'PAIN']
-    if not shocks or shocks[0][0] != int(felt[1]) or shocks[0][6] < .5:
-        return f'The betrayal must be the blow own shock with hope used: {shocks}'
+    # The betrayal shows on the tick after the shock (after a real hit's own reaction).
+    if not shocks or not 0 <= int(felt[1]) - shocks[0][0] <= 1 or shocks[0][6] < .5:
+        return f'The betrayal must follow the blow own shock with hope used: {shocks}'
     return None
 
 

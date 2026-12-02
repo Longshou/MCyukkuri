@@ -144,8 +144,8 @@ public final class EmotionCourse {
     private boolean hurt() { return kind == Kind.GRIEF && (about == null && origin == EmotionEvent.SOCIAL_HURT || disciplined()); }
     /** The aftermath of its owner's discipline (any stage): the recovery ladder paints its face. */
     public boolean disciplined() { return kind != null && origin == EmotionEvent.DISCIPLINED; }
-    /** Whether the contrast startle (ashamed or dazed, see {@link CourseFaces#contrast}) was shown this very tick: the betrayal then adds only its line. */
-    public boolean contrastNow() { return contrastAt == entity.level().getGameTime(); }
+    /** Whether the contrast startle (ashamed or dazed, see {@link CourseFaces#contrast}) was shown since {@code tick}: a betrayal then adds only its line. */
+    public boolean contrastSince(long tick) { return contrastAt >= tick; }
     /** Still cowed by its owner's discipline: the aftermath has not reached its fading tail (tearful meals, the nest time-out). */
     public boolean chastened() { return disciplined() && stage() != Stage.FADING; }
     /**
