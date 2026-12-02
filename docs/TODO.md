@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | F5 灵梦发根穿模（美术补发根＋发根摆动限制） | `.worktrees/wp-hair-root` | Reimu model sources pose/HairSim.java |
 | F8 非油症持续失神张嘴脸与僵直动作（美术） | `.worktrees/wp-non-yu-art` | expressions author_feeling_faces, motions lore non-yu, moments.json, YukkuriAction.java, Behaviors.java |
+| F11 守尸持续驱赶、食尸者犹豫不循环、F13 事件登记 | `.worktrees/wp-corpse-guard` | social/Cannibalism.java social/CannibalDrive.java social/PeerDefense.java dialogue/NativeDialogue.java |
 
 ## 计划与优先级（12-03）
 
