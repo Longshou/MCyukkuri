@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | F1 捕食种捕杀后吃遗体、体力空档巡游 | `.worktrees/wp-pred-hunger` | body/BodyLife.java predator/PredatorLife.java |
 | F5 灵梦发根穿模（美术补发根＋发根摆动限制） | `.worktrees/wp-hair-root` | Reimu model sources pose/HairSim.java |
+| F6 馅料颜色按种族（碎屑、馅块、馅渍、呕吐吐馅） | `.worktrees/wp-filling-palette` | hair_wounds palettes, client/BodyEffectsRenderer.java, WoundRenderer, BodyFoodMouthRenderer, body/BodyLife.java hitParticles, art/props/body-marks/core_filling.py |
 
 ## 计划与优先级（12-03）
 
