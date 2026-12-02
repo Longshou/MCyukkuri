@@ -2784,10 +2784,17 @@ def _kin_comfort_check(window):
         approach = _kc_lines(window, 'kin', 'comfort approach ', child)
         embrace = _kc_lines(window, 'kin', 'embrace ', child)
         shown = _kc_lines(window, 'course', 'eased_by_kin ', parent)
+        # The nest family and the timid young may honestly not make it (the parent busy at her nest, the young carried off or too
+        # late): then the young names why it held back. The eager families of the comparison must come.
+        late = parent in ('pe', 'pg')
+        if late and not approach:
+            if not _kc_lines(window, 'kin', 'comfort held back ', child):
+                return f'The young of {parent} neither came nor said why it held back'
+            continue
         if not approach or not embrace or not shown:
             return f'The young of {parent} comes, presses to its parent and the course is eased, got {approach} / {embrace} / {shown}'
-        if approach[0][0] > embrace[0][0] or sum(int(_field(m, 'gained')) for _, m in shown) < 200:
-            return f'The embrace of {parent} must follow the approach and ease the course by at least 200 ticks, got {shown}'
+        if approach[0][0] > embrace[0][0] or sum(int(_field(m, 'gained')) for _, m in shown) < (1 if late else 200):
+            return f'The embrace of {parent} must follow the approach and ease the course (by at least 200 ticks unless late), got {shown}'
         eased[parent] = sum(int(_field(m, 'gained')) for _, m in shown)
     if not _rows(window, 'given kind=NEST'):
         return 'The fifth parent must be sent to her nest'

@@ -426,7 +426,9 @@ public final class WoundComfort {
         if (able != null) return able;
         var busy = busyReason(victim, true);
         if (busy != null) return "victim_" + busy;
-        if (needReason(victim) == null) return "healed";
+        // A young that has come to its cowed parent stays pressed to her while her course still runs, even into its fading tail
+        // (a late, timid young must not touch her and leave at once); the session's own contact length still ends it.
+        if (needReason(victim) == null && !(s.kin && victim.mind().feeling().kind() != null)) return "healed";
         return null;
     }
 
