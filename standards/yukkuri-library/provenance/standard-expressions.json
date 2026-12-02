@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 103,
+  "count": 104,
   "entries": [
     {
       "id": "neutral",
@@ -657,6 +657,12 @@
       "code": "F14",
       "label": "失神含泪 · 泪帧 B",
       "preset": "expressions/presets/glazed_teary_b.json"
+    },
+    {
+      "id": "non_yukkuri_rave",
+      "code": "F15",
+      "label": "失神发狂",
+      "preset": "expressions/presets/non_yukkuri_rave.json"
     }
   ],
   "deferred_ids": [],
@@ -906,7 +912,8 @@
     "expressions/parts/index.json": "5eaca6d2ab9469e4653b02773989e9d394f13586386a2d6f0418047b9ca4dc22",
     "expressions/presets/frozen.json": "cddb45c415709c9410b5da4fe7fb53d31e25c170a9ad177a4c6692a42a42346e",
     "expressions/presets/glazed_teary.json": "11f331d2d305eb23ffd9221e7eeb51104db95f97f25fc2623ccfcf4867acd515",
-    "expressions/presets/glazed_teary_b.json": "7edda64eebc1f6fcff064b8ac38687c4f7442f25242a5a9eed63dfcc7a06b4ec"
+    "expressions/presets/glazed_teary_b.json": "7edda64eebc1f6fcff064b8ac38687c4f7442f25242a5a9eed63dfcc7a06b4ec",
+    "expressions/presets/non_yukkuri_rave.json": "de1ec6ab2fd8f9104a96153edd991c8979cdeec40ce2982efb8156a56bc2b626"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",

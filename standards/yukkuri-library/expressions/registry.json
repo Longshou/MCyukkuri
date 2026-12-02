@@ -455,6 +455,9 @@
       "kind": "standard",
       "frame_of": "glazed_teary"
     },
+    "non_yukkuri_rave": {
+      "kind": "standard"
+    },
     "afraid": {
       "kind": "derived",
       "builder": "standards/yukkuri-library/expressions/derived/faces.py",

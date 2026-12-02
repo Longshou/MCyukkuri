@@ -53,3 +53,4 @@
 每个碰脸时间线的包在此补一条新经验，并同提交更新基线。
 
 - 用现成部件拼要与某张脸交替的新脸时，让新眼睛落在那张脸的眼睛范围内：`glazed_teary`（濒溃时与 `teary` 交替）借 `dull` 的失焦眼，原偏移（0.82×1.04）比 `teary` 的眼顶高 0.57 并压住担心眉；改为 0.82×0.9、下移 0.28 后，与 `teary`、`blank_confused`、`shattered` 的眼位差 0.06～0.10、眼高差 0.03～0.29，交替时只有瞳孔失焦与嘴的变化。离线预览要带表情库的几何补丁（`face_library.json` 的 `expression_patches`），否则看到的是未缩放的眼睛。
+- 非油症发作保持脸 `non_yukkuri_rave` 沿用 `glazed_teary` 相同的失神眼与几何偏移（0.82×0.9、下移 0.28），从濒溃转发作眼位跳变为 0；不设 `open_mouth: true`（避免渲染器在口持等路径替换成 `teary_frown`），`seize_tremble` 与 `seize_rigid` 两段循环整段只保持这一张脸。

@@ -5268,6 +5268,38 @@
           "emote": "note"
         }
       ]
+    },
+    "behavior_non_yukkuri": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "seize_tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "non_yukkuri_rave"
+            ]
+          ]
+        }
+      ]
+    },
+    "behavior_non_yukkuri_rigid": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "seize_rigid",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "non_yukkuri_rave"
+            ]
+          ]
+        }
+      ]
     }
   },
   "behaviors": {
@@ -5451,7 +5483,9 @@
     "keepsake_set": "behavior_keepsake_set",
     "rump_dance": "behavior_rump_dance",
     "boat_rump_dance": "behavior_boat_rump_dance",
-    "listen_dance": "behavior_listen_dance"
+    "listen_dance": "behavior_listen_dance",
+    "non_yukkuri": "behavior_non_yukkuri",
+    "non_yukkuri_rigid": "behavior_non_yukkuri_rigid"
   },
   "reactions": {
     "hello": "reaction_hello",

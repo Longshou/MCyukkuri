@@ -109,7 +109,8 @@
     "fierce": "expressions/presets/fierce.json",
     "frozen": "expressions/presets/frozen.json",
     "glazed_teary": "expressions/presets/glazed_teary.json",
-    "glazed_teary_b": "expressions/presets/glazed_teary_b.json"
+    "glazed_teary_b": "expressions/presets/glazed_teary_b.json",
+    "non_yukkuri_rave": "expressions/presets/non_yukkuri_rave.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",

@@ -220,6 +220,9 @@ public enum YukkuriAction {
     COLD_CURL("cold_curl", 2.4, false),
     COLD_STIFF("cold_stiff", 1.0, true),
     COLD_THAW("cold_thaw", 3.6, false),
+    // F8 non-yukkuri syndrome (lore recipe non-yu family): motionless taut rigid lock-up and convulsive in-place seizure tremor.
+    SEIZE_RIGID("seize_rigid", 1.2, true),
+    SEIZE_TREMBLE("seize_tremble", 1.2, true),
     // Friendly sumo bout phases (lore recipe sumo family): ritual ready stance, 20-tick charge/shove, loser push-out, winner pose.
     SUMO_READY("sumo_ready", 1.6, true),
     SUMO_SHOVE("sumo_shove", 1.0, true),

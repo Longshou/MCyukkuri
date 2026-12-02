@@ -19,6 +19,7 @@
     "braid-eat": {"clips": ["braid_eat", "braid_eat_bin"]},
     "paper": {"clips": ["paper_pull", "paper_cover_under", "paper_cover_child", "cold_shiver"], "braid_follow": true},
     "cold-stiff": {"clips": ["cold_curl", "cold_stiff", "cold_thaw"], "braid_follow": true},
+    "non-yu": {"clips": ["seize_rigid", "seize_tremble"], "braid_follow": true},
     "sumo": {"clips": ["sumo_ready", "sumo_shove", "sumo_push_out", "sumo_win"], "braid_follow": true},
     "aquatic": {"clip_source": "aquatic_tools.py", "clip_field": "EXPORT_CLIPS"}
   },
@@ -8391,6 +8392,50 @@
       "lore": "Project design (R5 cold stiffening): breaking free from the ice shell with cracking tremors, shaking frost off with a crisp yaw shudder (eyes still shut), blinking open into a dazed bewildered pause (confused_small), and settling back with a light recovery shiver (cold). Composed tilt stays within 8 degrees.",
       "triggers": ["TemperatureLife thaw recovery"]
     },
+    "seize_rigid": {
+      "label": "非油僵直",
+      "duration": 1.2,
+      "loop": true,
+      "applies": "all",
+      "display": {
+        "sideburn": {
+          "forward_keys": [[0, -2.0], [1.2, -2.0]],
+          "out_keys": [[0, 5.0], [1.2, 5.0]]
+        },
+        "cheek_lock": {
+          "forward_keys": [[0, -2.0], [1.2, -2.0]],
+          "out_keys": [[0, 5.0], [1.2, 5.0]]
+        }
+      },
+      "faces": [
+        [0, 1.2, "non_yukkuri_rave"]
+      ],
+      "lore": "Project design (F8 non-yukkuri syndrome): motionless locked spasm drawn tall and taut (scale 0.94/1.07/0.94) frozen mid-seizure at a clearly askew angle (pitch +6.5, yaw +11.5, roll +7.2; composed tilt 9.69 degrees <= 12), grounded in place with sideburns, cheek locks and braid held stiffly outward and zero breathing or wag.",
+      "triggers": ["MindLife non_yukkuri_rigid"]
+    },
+    "seize_tremble": {
+      "label": "非油痉挛发抖",
+      "duration": 1.2,
+      "loop": true,
+      "applies": "all",
+      "display": {
+        "sideburn": {
+          "forward_keys": [[0, -1.5], [1.2, -1.5]],
+          "out_keys": [[0, 2.2], [0.34, 3.6], [0.62, 2.2], [0.89, 3.2], [1.2, 2.2]],
+          "wags": [[0.08, 0.6, 2.2, 5.833], [0.66, 1.12, 1.8, 7.5]]
+        },
+        "cheek_lock": {
+          "forward_keys": [[0, -1.5], [1.2, -1.5]],
+          "out_keys": [[0, 2.2], [0.34, 3.2], [0.62, 2.2], [0.89, 2.8], [1.2, 2.2]],
+          "wags": [[0.08, 0.6, 1.8, 5.833], [0.66, 1.12, 1.5, 7.5]]
+        }
+      },
+      "faces": [
+        [0, 1.2, "non_yukkuri_rave"]
+      ],
+      "lore": "Project design (F8 non-yukkuri syndrome): convulsive in-place raving tremor alternating with seize_rigid — strained taut posture (no cowering shrink) with two uneven spasm bursts per 1.2 s loop, jagged yaw and roll jerks, stiff flaring locks and held non_yukkuri_rave face. Composed tilt stays within 8.5 degrees.",
+      "triggers": ["MindLife non_yukkuri"]
+    },
     "sumo_ready": {
       "label": "相扑起势",
       "duration": 1.6,
@@ -8841,6 +8886,8 @@
     "cold_curl",
     "cold_stiff",
     "cold_thaw",
+    "seize_rigid",
+    "seize_tremble",
     "sumo_ready",
     "sumo_shove",
     "sumo_push_out",

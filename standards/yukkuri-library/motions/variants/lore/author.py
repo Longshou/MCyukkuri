@@ -393,6 +393,26 @@ def state(action, t, c, height):
         s = [w, h, w]
         r = [-7.0, 0.0, 0.0]
         shift = [0.0, -.024*height]
+    elif action == 'seize_rigid':
+        # Non-yukkuri locked spasm (F8): motionless taut tall posture frozen askew mid-spasm, zero breathing or squash. Composed tilt 9.69 deg.
+        s = [.94, 1.07, .94]
+        r = [6.5, 11.5, 7.2]
+        shift = [0.0, 0.0]
+    elif action == 'seize_tremble':
+        # Non-yukkuri convulsive seizure tremor (F8): taut strained posture with two uneven spasm bursts per 1.2 s loop,
+        # non-aliased jagged roll/yaw jerks and in-place jitter (never cowering or shrinking). Composed tilt <= 8.5 deg.
+        tau = 2*math.pi*t/d
+        b1 = bump((t-.08)/.52) if .08 <= t <= .60 else 0.
+        b2 = .85*bump((t-.66)/.46) if .66 <= t <= 1.12 else 0.
+        env = .30 + .70*(b1 + b2)
+        spasm = (.50*math.sin(5*tau) + .35*math.sin(7*tau + .6) + .15*math.sin(9*tau + 1.4))*env
+        roll_w = (.50*math.sin(5*tau + .5) + .35*math.sin(7*tau + 1.4) + .15*math.sin(9*tau + 2.3))*env
+        yaw_w = (.45*math.sin(3*tau) + .40*math.sin(5*tau + .9) + .15*math.sin(7*tau + 1.8))*env
+        h = 1.028 + .026*(b1 + b2) + .008*spasm
+        w = h**-.5
+        s = [w, h, w]
+        r = [4.2 + 1.6*(b1 + b2) + 1.2*math.sin(5*tau + .2)*env, 15.5*yaw_w, .8 + 7.0*roll_w]
+        shift = [.032*height*spasm, .010*height*(b1 - b2)]
     elif action == 'cold_thaw':
         # Thawing out (R5): cracking tremor from the stiff pose (0..0.75), crisp lateral yaw shake-off (0.75..1.55),
         # bewildered dazed look (1.55..2.55), then a small relieved stretch with a lingering shiver back to neutral (2.55..3.6).

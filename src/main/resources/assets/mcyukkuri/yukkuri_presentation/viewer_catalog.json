@@ -101,6 +101,8 @@
     ["sumo_win", "相扑胜者得意"],
     ["startle", "受惊"],
     ["tremble", "发抖"],
+    ["seize_tremble", "非油痉挛发抖"],
+    ["seize_rigid", "非油僵直"],
     ["droop", "低落"],
     ["stamp", "跺脚"],
     ["farewell", "原地道别"],
