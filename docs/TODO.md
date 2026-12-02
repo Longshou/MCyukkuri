@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F1 捕食种捕杀后吃遗体、体力空档巡游 | `.worktrees/wp-pred-hunger` | body/BodyLife.java predator/PredatorLife.java |
+| F2 F3 F4 抱起表情、主人回应台词、问话片段收回 | `.worktrees/wp-pet-present` | presentation/PresentationArbiter.java pet/PetCare.java dialogue speech gates |
 
 ## 计划与优先级（12-03）
 
