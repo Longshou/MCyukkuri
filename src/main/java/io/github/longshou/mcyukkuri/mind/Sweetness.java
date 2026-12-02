@@ -100,6 +100,8 @@ public final class Sweetness {
 
     /** A gain made another way (the chronic rise) still counts toward the minute's income. */
     public float note(long now, float gain) {
+        // The sampler notes a chronic gain every step while unshocked: expire here too, so the window stays one minute long.
+        expire(gains, now);
         if (gain > 0) gains.add(new Entry(now, gain));
         return gain;
     }
@@ -143,10 +145,13 @@ public final class Sweetness {
     public float recentGain(long now) { return window(gains, now); }
 
     private static float window(ArrayDeque<Entry> entries, long now) {
-        while (!entries.isEmpty() && now - entries.peekFirst().at() > WINDOW) entries.pollFirst();
+        expire(entries, now);
         float sum = 0;
         for (var e : entries) sum += e.value();
         return sum;
+    }
+    private static void expire(ArrayDeque<Entry> entries, long now) {
+        while (!entries.isEmpty() && now - entries.peekFirst().at() > WINDOW) entries.pollFirst();
     }
 
     // ---- saved state -------------------------------------------------------------------------------------------------

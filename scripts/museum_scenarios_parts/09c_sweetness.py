@@ -142,8 +142,8 @@ add('sweet_hatloop', 'body', '甜度：拿走头饰再还回去，三分钟甜�
 # ---- SW-03: an adult at 60 eats; a drink does not dilute ---------------------------------------------------------------------------------------
 _SD = {name: uid('sweet_dilute', name) for name in ('eater', 'fader')}
 _SD_LOG = {name: _uuid_text('sweet_dilute', name) for name in _SD}
-_sd_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("eater")} watch'),
-                (3300, f'yukkuri scenario owner_at {sel("eater")} watch'), (3290, set_status('eater', 'needs.dryness', 60)), (3304, f'yukkuri scenario care_click {sel("eater")} yogurt_drink'),
+# The eater is wild: a pet takes a dose only from its owner's hand, and the scenario's drink comes from a passer-by.
+_sd_commands = [(3290, set_status('eater', 'needs.dryness', 60)), (3304, f'yukkuri scenario care_click {sel("eater")} yogurt_drink'),
                 (3320, f'yukkuri scenario care_click {sel("eater")} yogurt_drink')]
 
 
@@ -186,7 +186,9 @@ add('sweet_dilute', 'body', '甜度：吃饭冲淡，喝饮料不冲淡', '甜�
     '约 2 分钟', [
         yk('reimu', -4, 0, 'eater', label='吃苹果', uuid=_SD['eater'], nutrition=0, lead=True),
         *[item('minecraft:apple', 1, -9 + 2 * i, 4, 'food') for i in range(6)],
-        box(4, 0, -2, 8, 1, 2, 'minecraft:glass', 'outline'),
+        # Four glass walls only: a filled outline would also lay its floor and roof through the fader.
+        box(4, 0, -2, 8, 1, -2, 'minecraft:glass'), box(4, 0, 2, 8, 1, 2, 'minecraft:glass'),
+        box(4, 0, -1, 4, 1, 1, 'minecraft:glass'), box(8, 0, -1, 8, 1, 1, 'minecraft:glass'),
         yk('reimu', 6, 0, 'fader', label='不吃（玻璃里）', uuid=_SD['fader'], nutrition=100),
         set_status('eater', 'mood.sweetness', 60), set_status('fader', 'mood.sweetness', 60),
         set_status('eater', 'mood.unease', 15), set_status('fader', 'mood.unease', 15)],
