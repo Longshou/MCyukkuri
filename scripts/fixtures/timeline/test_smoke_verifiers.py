@@ -185,5 +185,28 @@ class Ledger(unittest.TestCase):
         self.assertIn('fail', self.verdicts(late))
 
 
+    def returned(self, flag='true', at=70, item='body_food:fresh', why='interrupted'):
+        rows = meal(item=item, receipt=self.body, swallow=False)
+        rows.append(record('ev', at, cat='meal',
+                           msg=f'{why} bodyFood portions=1.0 phaseTick=12 source={BODY} returned={flag}'))
+        return rows
+
+    def test_a_mouthful_returned_to_its_remains_is_explained(self):
+        for why in ('interrupted', 'snatched'):
+            self.assertFalse(self.verdicts(self.returned(why=why)), why)
+
+    def test_a_mouthful_spat_out_and_lost_is_still_unexplained(self):
+        self.assertIn('fail', self.verdicts(self.returned(flag='false')))
+
+    def test_a_mouthful_that_vanishes_without_a_return_receipt_is_still_unexplained(self):
+        self.assertIn('fail', self.verdicts(meal(receipt=self.body, swallow=False)))
+
+    def test_the_return_explains_only_its_own_tick(self):
+        self.assertIn('fail', self.verdicts(self.returned(at=30)))
+
+    def test_the_return_explains_only_corpse_food(self):
+        self.assertIn('fail', self.verdicts(self.returned(item='minecraft:apple')))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
