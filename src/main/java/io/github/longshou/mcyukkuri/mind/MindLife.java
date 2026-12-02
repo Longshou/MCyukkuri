@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.mind;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import net.minecraft.world.level.biome.Biome;
 
-import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
@@ -11,6 +10,7 @@ import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.component.Interrupt;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
@@ -19,7 +19,8 @@ import io.github.longshou.mcyukkuri.life.FoodTaste;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.Taste;
-import io.github.longshou.mcyukkuri.pet.PetScenes;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -37,7 +38,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -65,8 +65,10 @@ public final class MindLife {
     public static final float EDGE = 8;
     /** The hope a shock must use up (a contrast of 1.5 or more) for the body to feel betrayed. */
     private static final float BETRAYED_HOPE = .5f;
-    /** Ticks at the top before the mind breaks, the recoverable frenzy, and the whole course to death. */
-    public static final int ONSET_TICKS = 1200, FRENZY_TICKS = 24000, FATAL_TICKS = 72000;
+    /** Ticks at the top before the mind breaks; the course after it (frenzy, withering, death) is {@link NonYukkuriCourse}. */
+    public static final int ONSET_TICKS = 1200;
+    /** The one face a broken mind wears from onset to death: glazed eyes, open raving mouth (the arbiter holds it over every other face). */
+    public static final String HELD_FACE = "non_yukkuri_rave";
     private static final long PREVENTION_TICKS = 72000;
     private static final int SAMPLE = 100;
     /** Per minute while bound: about +4 over a 12 s pin and +7 over a 20 s board or box, on top of the start fright. */
@@ -77,7 +79,7 @@ public final class MindLife {
 
     private final YukkuriEntity entity;
     private float unease, sweetness;
-    private int breakingTicks, courseTicks, namings, shoutClock, fitClock, moanClock, witherClock;
+    private int breakingTicks, courseTicks, namings, shoutClock, moanClock, witherClock, poseTicks;
     /** Steady comfort paid out between two sampler steps outside it ({@link #soothe}); the next step counts it with its own causes. Transient. */
     private float soothed;
     /** This minute's sweetening, steady fall and one-off fall, and the steps it has run, for the `[mind] sweet` line. Transient. */
@@ -88,6 +90,8 @@ public final class MindLife {
     private boolean lonely;
     private long preventionUntil;
     private Course course = Course.NONE;
+    /** In the motionless lock-up (true) or the tremble bout (false) of the course, and the ticks left of it. Transient: a reload starts a fresh bout. */
+    private boolean rigid;
     private String heldAction = "";
     private int heldTicks;
     private Stage reported = Stage.CALM;
@@ -210,7 +214,7 @@ public final class MindLife {
     public boolean force(String what) {
         switch (what) {
             case "frenzy" -> { unease = 100; begin(); }
-            case "withering" -> { unease = 100; begin(); courseTicks = FRENZY_TICKS; course = Course.WITHERING; }
+            case "withering" -> { unease = 100; begin(); courseTicks = frenzyTicks(); course = Course.WITHERING; }
             case "recover" -> { course = Course.NONE; courseTicks = 0; breakingTicks = 0; unease = Math.min(unease, RECOVERED); }
             default -> { return false; }
         }
@@ -360,10 +364,12 @@ public final class MindLife {
         if (!nonYukkuri() || event == null || event.isEmpty() || event.equals("non_yukkuri")) return event;
         return pick("non_yukkuri", "afraid");
     }
+    /** The face a broken mind holds; the arbiter shows it above every other source, so nothing needs to check it (see {@link #HELD_FACE}). */
+    public String heldFace() { return HELD_FACE; }
+    /** Locked in the motionless lock-up: a broken body says nothing then (only its dying cry is let through). */
+    public boolean muted() { return nonYukkuri() && rigid && !entity.body().dying(); }
     /** The resting face when nothing else is shown. */
     public String face(String fallback) {
-        if (course == Course.FRENZY) return "blank_confused";
-        if (course == Course.WITHERING) return "blank_frown";
         String felt = feeling.fading() ? null : feeling.face();
         if ((felt == null && !feeling.fading() || feeling.kind() == EmotionCourse.Kind.RAGE && feeling.fading())
                 && !entity.life().hasAccessory() && entity.headwear().uneasePerMinute() > 0) return tearyFace();
@@ -376,7 +382,7 @@ public final class MindLife {
     /** The quiet face of a course in its last stage: the arbiter shows it only where the row or clip declares no face of its own. */
     public String fadingFace() { return feeling.fading() ? feeling.face() : null; }
     public boolean active() { return nonYukkuri() && entity.isAlive(); }
-    public String activity() { return course == Course.WITHERING ? Behaviors.NON_YUKKURI_WITHER : Behaviors.NON_YUKKURI; }
+    public String activity() { return rigid ? Behaviors.NON_YUKKURI_RIGID : Behaviors.NON_YUKKURI; }
 
     /** First available catalogued event for this voice, else the fallback (new events wait for the speech agent's lines). */
     public String pick(String wanted, String fallback) {
@@ -588,58 +594,81 @@ public final class MindLife {
     private boolean calm() { return entity.pet().calm() && !entity.status().reactions().active(); }
 
     // ---- non-yukkuri syndrome --------------------------------------------------------------------------------------
-    private void begin() {
-        course = Course.FRENZY; courseTicks = 0; breakingTicks = 0; shoutClock = 0; fitClock = 40; witherClock = 0;
-        GameplayLog.event(entity, "mind", "non-yukkuri onset unease={} B={} sweetness={}", round(unease), round(breakpoint()), round(sweetness));
-        entity.showReaction("shattered", pick("non_yukkuri", "afraid"), FaceTier.Tier.SHORT);
-        PetScenes.later(entity, 30, () -> entity.forceReaction("shattered_fade", "", FaceTier.Tier.SHORT));
-        hearing();
+    private int frenzyTicks() {
+        var personality = entity.life().personality();
+        return NonYukkuriCourse.frenzyTicks(personality.boldness(), personality.selfControl(), NonYukkuriCourse.jitter(entity.getUUID()));
+    }
+    private int boutTicks(boolean lockUp) {
+        var personality = entity.life().personality();
+        boolean withering = course == Course.WITHERING;
+        float health = entity.body().healthRatio();
+        return lockUp ? NonYukkuriCourse.rigidTicks(withering, personality.boldness(), personality.selfControl(), health)
+                : NonYukkuriCourse.trembleTicks(withering, personality.boldness(), personality.selfControl(), health, entity.life().energy());
     }
 
+    /**
+     * Onset: no cloud-eye flash, the held face takes over at once. Whatever the mouth or the life was doing is let go through the shared
+     * fright interrupt (care food, load, leaves, keepsake, meal, errands); young it carries are lowered by ParentCarry (carrier_broken)
+     * before the body roots. It starts in a tremble bout and screams at once.
+     */
+    private void begin() {
+        course = Course.FRENZY; courseTicks = 0; breakingTicks = 0; shoutClock = 0; witherClock = 0; rigid = false;
+        poseTicks = boutTicks(false);
+        GameplayLog.event(entity, "mind", "non-yukkuri onset unease={} B={} sweetness={}", round(unease), round(breakpoint()), round(sweetness));
+        entity.interrupt(Interrupt.FRIGHT);
+    }
+
+    /**
+     * The course in place until death: tremble and lock-up bouts alternate (the lock-up share grows as it withers), it screams only while
+     * trembling, and the frenzy gives way to the withering by the clock or by health. Starvation or the disease cap ends it.
+     */
     private void courseTick() {
         courseTicks++;
-        if (course == Course.FRENZY) {
-            if (unease < RECOVERED) {
-                MCYukkuri.LOGGER.info("[mind] {} #{} recovered from non-yukkuri frenzy after {} ticks (unease {})", entity.getVariant().assetId(), entity.getId(), courseTicks, Math.round(unease));
-                course = Course.NONE; courseTicks = 0; breakingTicks = 0;
-                entity.showReaction("teary", pick("uneasy", "mood_bad"), FaceTier.Tier.MEDIUM);
-                // Out of the frenzy it is not yet itself: it shakes and starts at nothing for a while.
-                feeling.begin(EmotionCourse.Kind.TERROR, 1, null, entity.blockPosition());
-                return;
-            }
-            if (courseTicks >= FRENZY_TICKS) {
-                course = Course.WITHERING;
-                MCYukkuri.LOGGER.info("[mind] {} #{} non-yukkuri withering (no way back)", entity.getVariant().assetId(), entity.getId());
-            }
+        var personality = entity.life().personality();
+        float jitter = NonYukkuriCourse.jitter(entity.getUUID());
+        if (course == Course.FRENZY && NonYukkuriCourse.withering(courseTicks, frenzyTicks(), entity.body().healthRatio())) {
+            course = Course.WITHERING; witherClock = 0;
+            GameplayLog.event(entity, "mind", "non-yukkuri withering (no way back) ticks={} health={}", courseTicks, round(entity.body().healthRatio()));
         }
-        if (--shoutClock <= 0) {
-            shoutClock = course == Course.FRENZY ? 60 + entity.getRandom().nextInt(60) : 200 + entity.getRandom().nextInt(200);
-            entity.showReaction(course == Course.FRENZY ? entity.getRandom().nextBoolean() ? "blank_happy" : "blank_confused" : "blank_cry", pick("non_yukkuri", "afraid"), FaceTier.Tier.SHORT);
+        boolean withering = course == Course.WITHERING;
+        if (--poseTicks <= 0) {
+            rigid = !rigid;
+            poseTicks = boutTicks(rigid);
+        }
+        if (!rigid && --shoutClock <= 0) {
+            shoutClock = NonYukkuriCourse.shoutInterval(withering, entity.getRandom().nextFloat());
+            entity.speak(pick("non_yukkuri", "afraid"));
             hearing();
         }
-        if (course == Course.WITHERING && ++witherClock >= 2400) {
+        if (withering && ++witherClock >= NonYukkuriCourse.witherInterval(personality.selfControl(), entity.body().healthRatio())) {
             witherClock = 0;
-            entity.hurtInternal(entity.damageSources().generic(), Math.min(.2f, Math.max(0, entity.getHealth() - 1)));
+            entity.hurtInternal(entity.damageSources().generic(), Math.min(.5f, Math.max(0, entity.getHealth() - 1)));
         }
-        if (courseTicks >= FATAL_TICKS) {
+        if (courseTicks >= NonYukkuriCourse.fatalTicks(entity.family().stage() == FamilyLife.Stage.BABY, personality.selfControl(), jitter)) {
             MCYukkuri.LOGGER.info("[mind] {} #{} died of non-yukkuri syndrome", entity.getVariant().assetId(), entity.getId());
             // Lecture 11518802: the sickness is one of the few deaths that do not need the core to be struck; it reaches the core itself.
             entity.body().damageCore("non_yukkuri");
         }
     }
 
-    /** The scream unsettles everyone who hears it. */
+    /** The scream is heard by whoever perceives it (8 blocks of carry, halved through walls); it unsettles a calm listener, see {@link #heard}. */
     private void hearing() {
         if (!(entity.level() instanceof ServerLevel level)) return;
-        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8), y -> y != entity && y.isAlive() && !y.mind().nonYukkuri()))
-            other.mind().heard();
+        for (var witness : Senses.witnesses(level, entity.getEyePosition(), null, Cue.NON_YUKKURI_SCREAM, entity))
+            if (!witness.body().mind().nonYukkuri()) witness.body().mind().heard();
     }
+    /**
+     * A scream lifts a listener's unease by up to 1.5 (once per 200 ticks) but never above {@link #UNEASY}: a scream alone unsettles a
+     * calm body and never breaks one, so one broken body cannot start a colony cascade. Real causes (kin death, wounds, hunger) still can.
+     */
     void heard() {
         long now = entity.level().getGameTime();
         Long until = eventCooldown.get("heard_non_yukkuri");
         if (until != null && until > now) return;
         eventCooldown.put("heard_non_yukkuri", now + 200);
-        add(1.5f, null);
+        float before = unease, room = Math.max(0, UNEASY - unease);
+        if (room > 0) add(Math.min(1.5f, room), null);
+        GameplayLog.event(entity, "mind", "heard non-yukkuri scream unease {} -> {}", round(before), round(unease));
     }
 
     private void note(String text) { StatusEvents.note(entity, "mind " + text + " -> unease " + Math.round(unease)); }
@@ -675,45 +704,30 @@ public final class MindLife {
             unease = Math.clamp(pet.getInt("Stress"), 0, 100); sweetness = 0; course = Course.NONE; courseTicks = breakingTicks = namings = 0;
         }
         reported = stage(); causes.clear(); eventCooldown.clear();
+        // The bout clock is not saved: a body reloaded in its course starts a tremble bout (the first tick flips the lock-up state).
+        rigid = true; poseTicks = 0;
         feeling.load(tag);
         leak.load(tag);
     }
 
-    /** While broken it hops about screaming and keeps no ordinary life (priority 1, under water and operations); only urgent needs get through. */
+    /**
+     * While broken it keeps to the spot (priority 1, under water and operations): no errands, no walks, no hops; the course clock plays
+     * tremble and lock-up in place ({@link #activity}). It yields only to what is already in progress on its own clock (a ride, a hold,
+     * labour, a pet session, a command, young being set down, a predator landing).
+     */
     public static final class FrenzyGoal extends Goal {
         private final YukkuriEntity y;
         public FrenzyGoal(YukkuriEntity y) { this.y = y; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP)); }
         private boolean allowed() {
-            var m = y.mind();
-            return m.active() && !y.isPassenger() && !y.isInWaterOrBubble() && !y.operations().active() && !y.pet().busy()
-                    && !y.isCommandPlaying() && y.life().mealTicks() == 0 && !y.family().laboring() && !y.isLeashed()
-                    // Only bare survival breaks through: starving, exhausted or bursting it still eats, sleeps, goes (else it would starve in half a day).
-                    && !y.life().hasUrgentNeed()
-                    // Kin who come to nuzzle or lick it get through: that comfort is the way back from the frenzy.
-                    && !y.woundComfort().receiving() && y.dailyLife().nuzzlePartnerId() < 0 && !y.contactPose().equals("RUB");
+            return y.mind().active() && !y.isPassenger() && !y.isInWaterOrBubble() && !y.operations().active() && !y.body().dying()
+                    && !y.family().laboring() && !y.pet().busy() && !y.isCommandPlaying() && y.life().mealTicks() == 0
+                    && !y.family().carry().setDownDue() && !y.predatorFlying();
         }
         @Override public boolean canUse() { return allowed(); }
         @Override public boolean canContinueToUse() { return allowed(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void start() { y.life().interrupt(); y.social().stop(); y.playLife().stop(); }
-        @Override public void tick() {
-            var m = y.mind();
-            if (--m.fitClock > 0) return;
-            if (m.course == Course.WITHERING) {
-                y.getNavigation().stop();
-                m.fitClock = 160 + y.getRandom().nextInt(120);
-                m.perform(y.getRandom().nextBoolean() ? "tremble" : "droop", 100);
-                return;
-            }
-            m.fitClock = 30 + y.getRandom().nextInt(40);
-            int roll = y.getRandom().nextInt(4);
-            if (roll == 0) m.perform("struggle", 40);
-            else if (roll == 1 && !BodyAbility.cannotSpring(y)) m.perform("hop", 32);
-            else {
-                var to = DefaultRandomPos.getPos(y, 5, 2);
-                if (to != null) y.getNavigation().moveTo(to.x, to.y, to.z, 1.3);
-            }
-        }
+        @Override public void start() { y.getNavigation().stop(); }
+        @Override public void tick() { y.getNavigation().stop(); }
         @Override public void stop() { y.getNavigation().stop(); }
     }
 }

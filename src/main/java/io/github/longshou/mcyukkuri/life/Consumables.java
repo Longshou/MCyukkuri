@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.life;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import java.util.EnumMap;
 import net.minecraft.core.component.DataComponents;
@@ -43,6 +44,7 @@ public final class Consumables {
     /** Everything but the powder comes in a glass bottle that is handed back. */
     public static boolean bottled(ItemStack stack){var kind=kind(stack);return kind!=Kind.FLOUR;}
     public static boolean applicable(YukkuriEntity entity,ItemStack stack){
+        if(entity.mind().nonYukkuri())return false;
         if(water(stack)||kind(stack)==Kind.YOGURT)return entity.life().dryness()>0||entity.life().spicyTicks()>0;
         return switch(kind(stack)){
             case STIMULANT -> entity.family().canTakeStimulant();
@@ -59,6 +61,11 @@ public final class Consumables {
     public static InteractionResult feed(YukkuriEntity entity,Player player,InteractionHand hand){
         var stack=player.getItemInHand(hand);
         if(!entity.level().isClientSide){
+            // A broken mind takes nothing by mouth and answers nothing: the item stays in the hand.
+            if(entity.mind().nonYukkuri()){
+                GameplayLog.limited(entity,"interaction","dose_broken",20,"dose refused; player={} item={} reason=non_yukkuri",player.getUUID(),stack.getItem());
+                return InteractionResult.CONSUME;
+            }
             if(!InteractionDispatch.requireHarmContact(player,entity,3,"dose"))return InteractionResult.FAIL;
             if(!entity.life().beginDose(stack.copyWithCount(1),player.getUUID(),!player.getAbilities().instabuild&&bottled(stack))){
                 entity.showReaction("cheek_puff","refuse",FaceTier.Tier.SHORT);

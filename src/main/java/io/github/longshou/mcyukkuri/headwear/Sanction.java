@@ -179,7 +179,8 @@ public final class Sanction extends Goal {
         if (reason.equals("hatless") && SettlementSociety.sparesHatlessBlame(e, target)) return false;
         boolean knows = Recognition.recognizes(e, target);
         if (nakedGround(reason)) return Recognition.unrecognizedHatless(e, target);
-        if (reason.equals("non_yukkuri")) return target.settlement().groupId() == null || SettlementSociety.sameGroup(e, target);
+        // Close kin who know it stay out: a broken peer is bullied by harsh non-kin only.
+        if (reason.equals("non_yukkuri")) return (target.settlement().groupId() == null || SettlementSociety.sameGroup(e, target)) && !(knows && closeKin(e, target));
         // A judged offence: the community carries it out; whoever knows the accused as its own close kin stays out.
         if (target.settlement().groupId() != null && !(SettlementSociety.sameGroup(e, target) && SettlementSociety.accepted(e))) return false;
         return !(knows && closeKin(e, target));

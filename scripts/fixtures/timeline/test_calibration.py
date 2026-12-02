@@ -789,7 +789,7 @@ class Calibration(unittest.TestCase):
 
     def test_passive_pit_stay_uses_actual_phase_despite_illness_presentation(self):
         rows = [state(t, goals=['PitSlaveGoal@4'], int=None,
-                      behavior='non_yukkuri_wither', pitPhase='STAY') for t in range(1202)]
+                      behavior='non_yukkuri_rigid', pitPhase='STAY') for t in range(1202)]
         self.assertFalse(checks.progress(timeline.states(rows)))
         for row in rows:
             row['st']['pitPhase'] = 'RETURN'

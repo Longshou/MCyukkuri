@@ -23,7 +23,7 @@ public enum FaceMood {
             Map.entry("puff_open", ANGRY), Map.entry("down_angry", ANGRY), Map.entry("hmph", ANGRY),
             Map.entry("horrified", FEAR), Map.entry("afraid", FEAR), Map.entry("surprise", FEAR), Map.entry("confused_small", FEAR),
             Map.entry("happy", JOY), Map.entry("open_smile", JOY), Map.entry("closed_smile", JOY), Map.entry("satisfied", JOY),
-            Map.entry("blank_happy", JOY), Map.entry("sparkle", JOY),
+            Map.entry("sparkle", JOY),
             Map.entry("teary_smile", BITTERSWEET));
 
     public static FaceMood of(String face) { return OF.getOrDefault(face, NEUTRAL); }
@@ -44,7 +44,7 @@ public enum FaceMood {
             Map.entry("side_teary", -.3f), Map.entry("confused_small", -.3f), Map.entry("hmph", -.3f), Map.entry("down_angry", -.3f),
             Map.entry("surprise", -.3f), Map.entry("ashamed", -.3f),
             Map.entry("satisfied", .3f), Map.entry("closed_smile", .35f),
-            Map.entry("smug", .6f), Map.entry("open_smile", .6f), Map.entry("blank_happy", .8f),
+            Map.entry("smug", .6f), Map.entry("open_smile", .6f),
             Map.entry("happy", .9f), Map.entry("sparkle", .9f));
 
     public static float valence(String face) { return VALENCE.getOrDefault(face, 0f); }
@@ -66,7 +66,7 @@ public enum FaceMood {
             case "angry", "angry_stare", "fierce", "cheek_puff" ->
                     tier == FaceTier.Tier.LONG ? List.of("down_angry", "hmph") : List.of("down_angry");
             case "horrified", "afraid", "surprise" -> List.of("confused_small");
-            case "happy", "open_smile", "blank_happy", "sparkle" -> List.of("closed_smile");
+            case "happy", "open_smile", "sparkle" -> List.of("closed_smile");
             default -> List.of();
         };
     }

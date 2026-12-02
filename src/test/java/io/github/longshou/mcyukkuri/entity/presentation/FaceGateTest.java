@@ -202,4 +202,21 @@ class FaceGateTest {
         }
         for (var floor : FaceGate.FLOOR.values()) assertTrue(FaceMood.valence(floor) <= FaceMood.valence(FaceGate.UPPER.getFirst()), floor);
     }
+
+    /** The face a broken mind holds is exempt from the gate in the arbiter, so it must read as no mood at all (never a smile, never a rung). */
+    @Test void theBrokenMindsHeldFaceIsPlainAndExistsInEveryModel() throws Exception {
+        String held = io.github.longshou.mcyukkuri.mind.MindLife.HELD_FACE;
+        assertEquals(FaceMood.NEUTRAL, FaceMood.of(held));
+        assertEquals(0f, FaceMood.valence(held));
+        assertTrue(FaceMood.calming(held, FaceTier.Tier.LONG).isEmpty());
+        assertEquals(FaceMood.NEUTRAL, FaceMood.of("blank_happy"), "the old held smile reads as nothing now: nothing shows it any more");
+        try (var in = FaceGateTest.class.getResourceAsStream("/assets/mcyukkuri/yukkuri_presentation/face_library.json")) {
+            var root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (var model : root.getAsJsonObject("models").entrySet()) {
+                var selectable = new HashSet<String>();
+                for (var id : model.getValue().getAsJsonObject().getAsJsonArray("selectable")) selectable.add(id.getAsString());
+                assertTrue(selectable.contains(held), model.getKey() + " lacks " + held);
+            }
+        }
+    }
 }

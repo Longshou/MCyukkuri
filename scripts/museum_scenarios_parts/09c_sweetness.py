@@ -368,3 +368,246 @@ add('sweet_edge', 'body', '甜度：崩溃前眼神发直、喃喃自语；刚�
                        rf'\[mind\][^\n]* uuid={_SE_LOG["edge"]} [^\n]*? non-yukkuri onset ',
                        rf'\[mind\][^\n]* uuid={_SE_LOG["betrayed"]} [^\n]*? betrayed hope='],
                verify=_verify_sweet_edge))
+
+
+# ---- BD-35 / BD-36: the 非油症 course (docs/features/behavior-and-mind.md#情绪链) --------------------------------------------------------------------------
+# After onset a broken body wears one face (glazed eyes, open raving mouth) from the first tick to the last whatever is done to it, never walks to
+# food, bowl or bed, takes nothing by mouth, and alternates tremble and lock-up where it stands until it dies. The face and the pose are read from
+# the per-tick trace (`face`, `behavior`, `goals`, `p`); the screams from the `[speech] line` log; the rest from the mod's own log lines.
+_NY_FACE = 'non_yukkuri_rave'
+_NY_POSES = ('non_yukkuri', 'non_yukkuri_rigid')
+
+
+def _ny_timeline(trace, who):
+    """One body's trace rows folded into its last known state: (tick, state) at every tick a row changed it."""
+    state, rows = {}, []
+    for line in trace:
+        if who not in line:
+            continue
+        row = json.loads(line.split('[trace] ', 1)[1])
+        if row.get('k') == 'st' and row.get('u') == who:
+            state = {**state, **row['st']}
+            rows.append((row['t'], dict(state)))
+    return rows
+
+
+def _ny_state_at(rows, tick):
+    last = {}
+    for at, state in rows:
+        if at > tick:
+            break
+        last = state
+    return last
+
+
+def _ny_face_problem(rows, who_name, from_tick):
+    """The held face on every row from ``from_tick`` on, and no cloud-eye face on any row at all."""
+    if any(state.get('face') in ('shattered', 'shattered_fade') for _, state in rows):
+        return f'The {who_name} body showed a cloud-eye face'
+    held = [(at, state.get('face')) for at, state in rows if at >= from_tick]
+    if len(held) < 5:
+        return f'Only {len(held)} trace rows of the {who_name} body after the onset: the face was not observed'
+    other = [row for row in held if row[1] != _NY_FACE]
+    if other:
+        return f'The {who_name} body must keep {_NY_FACE} from the onset to the end: {other[:4]}'
+    return None
+
+
+def _ny_shares(rows, from_tick):
+    """Ticks spent in the two course poses (tremble, lock-up) from ``from_tick`` to the last row, and how often it changed pose."""
+    spent = dict.fromkeys(_NY_POSES, 0)
+    changes, last_pose = 0, None
+    for (at, state), (after, _) in zip(rows, rows[1:]):
+        pose = state.get('behavior')
+        if at >= from_tick and pose in _NY_POSES:
+            spent[pose] += after - at
+            if last_pose is not None and pose != last_pose:
+                changes += 1
+            last_pose = pose
+    return spent, changes
+
+
+def _ny_speech_in_lockup(window, rows, who):
+    """Ticks at which the body spoke while its pose row said lock-up before, at and after the tick (the pose row may lag a tick)."""
+    bad = []
+    for hit in re.finditer(rf'\[speech\][^\n]* uuid={who} t=(\d+) [^\n]*? line event=', window):
+        tick = int(hit[1])
+        if all(_ny_state_at(rows, at).get('behavior') == 'non_yukkuri_rigid' for at in (tick - 1, tick, tick + 1)):
+            bad.append(tick)
+    return bad
+
+
+# ---- BD-35: a body that breaks stays glazed and raving and in place, whatever is done to it ------------------------------------------------------------
+_NYC = {name: uid('non_yukkuri_course', name) for name in ('broken', 'hungry', 'witness')}
+_NYC_LOG = {name: _uuid_text('non_yukkuri_course', name) for name in _NYC}
+_NYC_LIFT, _NYC_RELEASE, _NYC_RUB, _NYC_FLICK, _NYC_HIT, _NYC_GRAIN, _NYC_YOGURT, _NYC_APPLE, _NYC_TICKS = 1550, 1610, 1700, 1800, 1900, 2000, 2100, 1450, 3600
+_nyc_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("broken")} watch'),
+                 (_NYC_APPLE, f'execute at {sel("hungry")} run ' + item('minecraft:apple', 1, 1, 0, 'ny_apple')),
+                 (_NYC_LIFT - 6, f'yukkuri scenario owner_at {sel("broken")} watch'), (_NYC_LIFT, f'yukkuri scenario care_click {sel("broken")} lift'),
+                 (_NYC_RELEASE, f'yukkuri scenario care_click {sel("broken")} release'),
+                 (_NYC_RUB - 6, f'yukkuri scenario owner_at {sel("broken")} watch'), (_NYC_RUB, f'yukkuri scenario care_click {sel("broken")} rub'),
+                 (_NYC_FLICK - 6, f'yukkuri scenario owner_at {sel("broken")} watch'), (_NYC_FLICK, f'yukkuri scenario care_click {sel("broken")} flick'),
+                 (_NYC_HIT, f'damage {sel("broken")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                 (_NYC_GRAIN - 6, f'yukkuri scenario owner_at {sel("broken")} watch'), (_NYC_GRAIN, f'yukkuri scenario care_click {sel("broken")} owner_budget_grain'),
+                 (_NYC_YOGURT, f'yukkuri scenario care_click {sel("broken")} owner_yogurt_drink')]
+
+
+def _verify_ny_course(window, trace):
+    broken, hungry, witness = (_NYC_LOG[name] for name in ('broken', 'hungry', 'witness'))
+    onsets = {name: _onset(window, _NYC_LOG[name]) for name in ('broken', 'hungry')}
+    for name, tick in onsets.items():
+        if tick is None:
+            return f'The {name} body never broke'
+    if _onset(window, witness) is not None:
+        return 'The calm witness broke from the screams alone'
+    for name in ('broken', 'hungry'):
+        problem = _ny_face_problem(_ny_timeline(trace, _NYC_LOG[name]), name, onsets[name] + 2)
+        if problem:
+            return problem
+    rows = _ny_timeline(trace, broken)
+    # In place: from the onset to the end it travels no more than a block while its own goal holds it (a lift, the hand's stroke and a real
+    # blow's knockback are the world moving it, not its own walk).
+    own = [(at, state) for at, state in rows if at >= onsets['broken'] + 2 and any(g.startswith('FrenzyGoal') for g in state.get('goals', []))]
+    if len(own) < 5:
+        return f'Its own FrenzyGoal ran on only {len(own)} trace rows after the onset'
+    walked = 0.0
+    for (at, state), (_, next_state) in zip(own, own[1:]):
+        if _NYC_HIT <= at <= _NYC_HIT + 40 or not state.get('p') or not next_state.get('p'):
+            continue
+        walked += math.hypot(next_state['p'][0] - state['p'][0], next_state['p'][2] - state['p'][2])
+    if walked > 1.0:
+        return f'The broken body walked {walked:.2f} blocks on its own after the onset'
+    spent, changes = _ny_shares(rows, onsets['broken'] + 2)
+    if min(spent.values()) < 60 or changes < 4:
+        return f'Tremble and lock-up must alternate in place: ticks {spent}, {changes} changes'
+    bad = _ny_speech_in_lockup(window, rows, broken)
+    if bad:
+        return f'The broken body spoke while locked rigid at {bad[:5]}'
+    screams = [m for m in re.finditer(rf'\[speech\][^\n]* uuid={broken} t=(\d+) [^\n]*? line event=(\S+)', window) if int(m[1]) >= onsets['broken']]
+    if len(screams) < 3:
+        return f'The broken body screamed only {len(screams)} times in its tremble bouts'
+    for action in ('LIFT', 'RUB', 'FLICK'):
+        if not re.search(rf'\[interaction\][^\n]* uuid={broken} t=(\d+) [^\n]*care result; actor=\S+ action={action} success=true', window):
+            return f'The {action} was never done to the broken body'
+    if not re.search(rf'\[threat\][^\n]* uuid={broken} t=\d+ [^\n]*struck stance=BROKEN ', window):
+        return 'The real blow never reached the broken body'
+    # A broken mind refuses what is held out and nothing is eaten: both offers are logged as refused (the forbid lines cover any swallow or pickup).
+    if len(re.findall(rf'\[interaction\][^\n]* uuid={broken} [^\n]*(?:food|dose) refused; [^\n]*reason=non_yukkuri', window)) < 2:
+        return 'The grain and the yogurt were not both refused for the broken mind'
+    # The witness heard it, and only up to uneasy.
+    heard = [float(m[1]) for m in re.finditer(rf'\[mind\][^\n]* uuid={witness} t=\d+ [^\n]*? heard non-yukkuri scream unease [\d.]+ -> ([\d.]+)', window)]
+    if len(heard) < 2:
+        return f'The witness heard the screams {len(heard)} times'
+    if max(heard) > 35.01:
+        return f'A scream must never lift a listener past 35 (uneasy): {max(heard)}'
+    return None
+
+
+add('non_yukkuri_course', 'body', '非油症：发作后脸不变、原地发抖与僵直交替、不进食', '非油症：发作后一张发疯脸，原地发抖和僵直交替',
+    '左边的灵梦（你的宠物）不安已顶满：约一分钟后发作成非油症，不再闪「云朵眼」，脸直接变成失神眼加张大嘴的发疯脸，之后一直是这张脸。'
+    '它原地发抖（只在发抖时尖叫）和僵直（静止不出声）交替，不走动。约 30 秒后：抱起它、放下、摸它、弹它、打它一下、递给它谷粒和酸奶——脸都不变，递的东西不被拿走、不演拒绝。'
+    '右边围栏里的灵梦也发作，饿着肚子；约 25 秒后在它脚边放一个苹果：它不去吃。旁边那只平静的灵梦听到尖叫，会不安起来，但最多到「有点不安」，不会跟着崩溃。'
+    '日志：[mind] non-yukkuri onset；[speech] line（只在发抖时）；[interaction] … food refused … reason=non_yukkuri；[mind] heard non-yukkuri scream。',
+    '约 3 分钟', [
+        yk('reimu', -6, 0, 'broken', label='发作的宠物', uuid=_NYC['broken'], self_control=0, lead=True),
+        yk('reimu', -2, 3, 'witness', label='平静的旁观者', uuid=_NYC['witness'], self_control=70),
+        *_glass_pen(10),
+        yk('reimu', 10, 0, 'hungry', label='发作·饿', uuid=_NYC['hungry'], self_control=0, nutrition=30),
+        set_status('broken', 'mood.unease', 100), set_status('hungry', 'mood.unease', 100), set_status('witness', 'mood.unease', 10)],
+    env=DAY, vantage=(2, 14), note=NEW, give=['minecraft:spyglass'],
+    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('broken', '发作的'), ('hungry', '饿的'), ('witness', '旁观的'))],
+    smoke=dict(ticks=_NYC_TICKS, commands=_nyc_commands,
+               forbid=[r'\[body\][^\n]* invariant\b',
+                       rf'\[meal\][^\n]* uuid=(?:{_NYC_LOG["broken"]}|{_NYC_LOG["hungry"]}) [^\n]*(?:swallowed|pickup item|received item)',
+                       rf'\[mind\][^\n]* uuid={_NYC_LOG["witness"]} [^\n]*? non-yukkuri onset'],
+               expect=[rf'\[mind\][^\n]* uuid={_NYC_LOG["broken"]} [^\n]*? non-yukkuri onset ',
+                       rf'\[mind\][^\n]* uuid={_NYC_LOG["hungry"]} [^\n]*? non-yukkuri onset ',
+                       rf'\[mind\][^\n]* uuid={_NYC_LOG["witness"]} [^\n]*? heard non-yukkuri scream '],
+               verify_trace=True, verify=_verify_ny_course))
+
+
+# ---- BD-36: it ends in death, the face held to the last --------------------------------------------------------------------------------------------------
+_NYD = {name: uid('non_yukkuri_death', name) for name in ('adult', 'baby')}
+_NYD_LOG = {name: _uuid_text('non_yukkuri_death', name) for name in _NYD}
+_NYD_TICKS = 3600
+
+
+def _ny_jitter(text):
+    """mind/NonYukkuriCourse.jitter of a UUID text: the per-body plus or minus a tenth of its clocks."""
+    mask = (1 << 64) - 1
+    value = uuid.UUID(text).int
+    msb, lsb = value >> 64, value & mask
+    x = ((msb * 0x9E3779B97F4A7C15) & mask) ^ lsb
+    x ^= x >> 31
+    x = (x * 0xBF58476D1CE4E5B9) & mask
+    x ^= x >> 29
+    return ((x & 0xFFFF) / 65535 * 2 - 1) * .10
+
+
+# A baby with no self-control that is 1500 ticks short of its cap (NonYukkuriCourse.fatalTicks(baby, 0, j) = 24000 x (1 + j)): already withering, and it
+# dies of the sickness itself because a baby's hunger never kills it.
+_NYD_BABY_SEED = round(24000 * (1 + _ny_jitter(_NYD_LOG['baby']))) - 1500
+
+
+def _verify_ny_death(window, trace):
+    adult, baby = _NYD_LOG['adult'], _NYD_LOG['baby']
+    onset = _onset(window, adult)
+    if onset is None:
+        return 'The starving adult never broke'
+    deaths = {}
+    for name, who in (('adult', adult), ('baby', baby)):
+        found = re.search(rf'\[body\][^\n]* uuid={who} t=(\d+) [^\n]*? death settled (?:into|without) remains', window)
+        if not found:
+            return f'The {name} never died'
+        deaths[name] = int(found[1])
+    if not re.search(rf'\[needs\][^\n]* uuid={adult} t=\d+ [^\n]*starvation damage accepted=true', window):
+        return 'The adult did not die of its starvation'
+    if not re.search(rf'\[mind\][^\n]* uuid={adult} t=\d+ [^\n]*? non-yukkuri withering', window):
+        return 'The adult already weak at the onset did not wither at once'
+    hurt = re.search(rf'\[body\][^\n]* uuid={baby} t=(\d+) [^\n]*? core hurt \(non_yukkuri\), dying for ', window)
+    if not hurt:
+        return 'The baby did not die of the sickness itself (the core hurt by non_yukkuri)'
+    adult_rows, baby_rows = _ny_timeline(trace, adult), _ny_timeline(trace, baby)
+    problem = _ny_face_problem(adult_rows, 'adult', onset + 2) or _ny_face_problem(baby_rows, 'baby', 0)
+    if problem:
+        return problem
+    # The face holds through the dying collapse itself.
+    if not any(int(hurt[1]) <= at <= deaths['baby'] and state.get('face') == _NY_FACE for at, state in baby_rows):
+        return "No trace row shows the baby's face during its dying collapse"
+    spent, changes = _ny_shares(baby_rows, 0)
+    if min(spent.values()) < 40 or spent['non_yukkuri_rigid'] <= spent['non_yukkuri'] or changes < 3:
+        return f'A withering baby locks rigid more than it trembles, in turns: ticks {spent}, {changes} changes'
+    for name, who, rows in (('adult', adult, adult_rows), ('baby', baby, baby_rows)):
+        bad = _ny_speech_in_lockup(window, rows, who)
+        if bad:
+            return f'The {name} spoke while locked rigid at {bad[:5]}'
+    return None
+
+
+def _verify_ny_death_readout(readout):
+    foul = re.findall(r'entity data: (\d)b', readout)
+    if foul != ['1', '1']:
+        return f'Both remains must hold the foul filling (FoodFoul 1b twice): {readout[:300]}'
+    return None
+
+
+_NYD_FOUL = 'data get entity @e[type=mcyukkuri:yukkuri_remains,distance=..48,sort=%s,limit=1] Remains.components."minecraft:custom_data".FoodFoul'
+add('non_yukkuri_death', 'body', '非油症：直到死亡，脸一直不变，遗体馅料腐败', '非油症：死前脸不变，遗体馅料腐败',
+    '左边的成年灵梦饿到零、只剩 2 点生命，不安顶满：约一分钟后发作，一发作就进入衰竭，几乎一直僵直、夹着短促发抖，约 20 秒后饿死；右边的子油早已病入膏肓，一直僵直，约 25 秒后由病变伤中枢而死。'
+    '两只从发作到断气，脸都是那张失神眼加张大嘴的发疯脸；留下的遗体馅料都是腐败的。日志：[mind] non-yukkuri onset／withering；[body] core hurt (non_yukkuri)；death settled。',
+    '约 3 分钟', [
+        yk('reimu', -5, 0, 'adult', label='饿到零·将死', uuid=_NYD['adult'], self_control=0, nutrition=0, lead=True),
+        yk('reimu', 5, 0, 'baby', stage='baby', label='病入膏肓的子油', uuid=_NYD['baby'], self_control=0, childhood=CHILDHOOD_CRAWLING_READY,
+           extra='YukkuriMind:{Unease:100f,Migrated:1b,Course:"WITHERING",CourseTicks:' + str(_NYD_BABY_SEED) + '}'),
+        set_status('adult', 'mood.unease', 100), set_status('adult', 'health.health', 2)],
+    env=DAY, vantage=(0, 12), note=NEW, give=['minecraft:spyglass'],
+    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('adult', '成年的'), ('baby', '子油的'))],
+    smoke=dict(ticks=_NYD_TICKS, verify_trace=True, verify=_verify_ny_death, verify_readout=_verify_ny_death_readout,
+               readout=[_NYD_FOUL % 'nearest', _NYD_FOUL % 'furthest'],
+               allow_fate=[dict(kind='death', who=f'uuid={_NYD_LOG["adult"]} ', why='it is irreversibly broken and starved to zero: hunger finishes it'),
+                           dict(kind='starve', who=f'uuid={_NYD_LOG["adult"]} ', why='it refuses all food after onset and starves'),
+                           dict(kind='death', who=f'uuid={_NYD_LOG["baby"]} ',
+                                why='a baby never starves; the sickness itself reaches its core at the cap')],
+               forbid=[r'\[body\][^\n]* invariant\b'],
+               expect=[rf'\[mind\][^\n]* uuid={_NYD_LOG["adult"]} [^\n]*? non-yukkuri onset ',
+                       rf'\[body\][^\n]* uuid={_NYD_LOG["baby"]} [^\n]*? core hurt \(non_yukkuri\)']))

@@ -164,7 +164,6 @@ public final class Behaviors {
     public static final String NEWBORN_WAIT = "newborn_wait";
     public static final String NON_YUKKURI = "non_yukkuri";
     public static final String NON_YUKKURI_RIGID = "non_yukkuri_rigid";
-    public static final String NON_YUKKURI_WITHER = "non_yukkuri_wither";
     public static final String NONE = "none";
     public static final String NUZZLE = "nuzzle";
     public static final String PAIRING = "pairing";

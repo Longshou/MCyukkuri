@@ -654,7 +654,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     /** A chosen retreat must not be replaced by a species' stand-ground override. */
     public void fleeFrom(LivingEntity threat) {
-        if(level().isClientSide||!isAlive())return;
+        // A broken mind stays where it stands (this also covers frightenFrom).
+        if(level().isClientSide||!isAlive()||mind.nonYukkuri())return;
         interrupt(Interrupt.FRIGHT);
         setLastHurtByMob(threat);panicTicks=100;
         mind.feeling().fledFrom(threat);
@@ -1525,7 +1526,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         // An empty event is "no line": a reaction that shows only its face says nothing at all, in every voice
         // (a deficient yukkuri's babble is a line for a real event, not for a missing one).
         // A body frozen stiff says nothing, whatever layer asks (its last words come before the freeze).
-        if (level().isClientSide || !isAlive() || event.isEmpty() || coldStiff()) return said(outcome, false);
+        // A broken body is also mute while its limbs are locked (MindLife#muted), congenital babble included.
+        if (level().isClientSide || !isAlive() || event.isEmpty() || coldStiff() || mind.muted()) return said(outcome, false);
         long now = level().getGameTime();
         if (subspecies.congenital() != SubspeciesLife.Congenital.NORMAL) {
             int priority = Math.max(priorityFloor, NativeDialogue.priority(event));

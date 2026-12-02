@@ -155,7 +155,8 @@ public final class Reactions {
     }
     /** Whether this individual may be steered right now (not mid-contact, birth, rescue, water). */
     public static boolean free(YukkuriEntity y) {
-        return prey(y) && freeToReact(y);
+        // A broken mind no longer steers: no flight from sight, no weather huddle.
+        return prey(y) && freeToReact(y) && !y.mind().nonYukkuri();
     }
     static boolean freeToReact(YukkuriEntity y) {
         return !y.inert() && !y.isPassenger() && !y.isCommandPlaying() && !y.operations().active() && !y.pet().busy()
@@ -445,6 +446,13 @@ public final class Reactions {
             boolean puff = !human && ProtectivePuff.witnessedHit(y, actor, !homeResponse);
             if (!human) y.life().personality().hurt(actor == null ? null : actor.getUUID());
             if (y.body().dying()) return;
+            // A broken mind takes the blow where it stands: damage and knockback stay, but no flight, puff, stand or flinch face.
+            if (y.mind().nonYukkuri()) {
+                response.clear();
+                y.setPanicTicks(0);
+                GameplayLog.event(y, "threat", "struck stance=BROKEN attacker={} loss={}", actor == null ? "none" : actor.getUUID(), loss);
+                return;
+            }
             if (human && loss > 0) y.mind().felt(EmotionEvent.FRIGHTENED);
             SurfaceApproach.halt(y);
             // A blow on a pet at its secret act (or one that denied) is the catch; the penance then takes the blow as its verdict.

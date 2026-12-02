@@ -254,7 +254,7 @@ public final class YukkuriLife {
     public boolean canFatigueRest() { return canFatigueRest(carrierRest); }
     /** {@code carrier}: the footing is a seat on whatever bears the body (it rides); otherwise dry ground under its own feet. */
     private boolean canFatigueRest(boolean carrier) {
-        return entity.isAlive() && !entity.inert() && (carrier ? entity.isPassenger() : !entity.isPassenger() && entity.onGround())
+        return entity.isAlive() && !entity.inert() && !entity.mind().nonYukkuri() && (carrier ? entity.isPassenger() : !entity.isPassenger() && entity.onGround())
                 && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.operations().active()
                 && !entity.family().awaitingLanding() && !entity.family().laboring() && !entity.family().birthDuty()
                 && !entity.isOnFire() && !entity.isInWaterOrBubble() && !hotFloor.active() && !entity.body().dying()
@@ -1149,6 +1149,8 @@ public final class YukkuriLife {
     }
 
     public boolean plan() {
+        // A broken mind keeps no ordinary life: no errand to a bowl, a toilet or a bed (it stays where it stands until it dies).
+        if (entity.mind().nonYukkuri()) return false;
         // A bout holds the body (a bed contest stands both claimants down from their errand); the errand is planned again after it.
         if (entity.groupInteraction().active()) return false;
         if (entity.family().awaitingLanding()) return false;

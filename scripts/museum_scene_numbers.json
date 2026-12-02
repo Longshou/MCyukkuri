@@ -434,6 +434,8 @@
     "kin_comfort": "MD-35",
     "sweet_hold": "BD-32",
     "sweet_calm": "BD-33",
-    "sweet_edge": "BD-34"
+    "sweet_edge": "BD-34",
+    "non_yukkuri_course": "BD-35",
+    "non_yukkuri_death": "BD-36"
   }
 }

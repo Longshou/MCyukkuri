@@ -209,6 +209,8 @@ public final class PresentationArbiter {
         exempt=false;feeds=true;
         // A stiff body keeps its frost-rimmed closed eyes whatever else paints a face.
         if(e.coldStiff())return physical(STIFF_FACE);
+        // A broken (非油症) mind holds one face from onset to death, over every other source (a hold, a clip, a blow, pain, hunger, dying).
+        if(e.mind().active())return physical(e.mind().heldFace());
         // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
         // A carried body shows its answer to a stroke or a word the same way.
         if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)

@@ -2073,6 +2073,7 @@ public final class ParentCarry {
             if (!carrier.settlement().familyMarching()) return "migration_ended";
         }
         if (life.isSleeping()) return "carrier_sleeping";
+        if (carrier.mind().nonYukkuri()) return "carrier_broken";
         if (purpose != Purpose.MIGRATE && life.mealTicks() > 0 && mouthBusy()) return "carrier_eating";
         if (life.hasUrgentNeed() && !carrier.settlement().marchTiredOnly()) return "carrier_need";
         if (now - since > MAX_CARRY_TICKS) return "timeout";

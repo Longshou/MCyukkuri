@@ -53,6 +53,11 @@ final class YukkuriInteractions {
                 || stack.is(ModItems.WASTE.get()) && (owner.level().isClientSide || owner.life().acceptsFood(stack));
         if(!food)return owner.mobInteractBase(player,hand);
         if(owner.level().isClientSide)return InteractionResult.SUCCESS;
+        // A broken mind takes no food by hand and shows no refusal: the face is held and the item stays in the hand.
+        if (owner.mind().nonYukkuri()) {
+            GameplayLog.limited(owner,"interaction","food_broken",20,"food refused; player={} item={} reason=non_yukkuri",player.getUUID(),stack.getItem());
+            return InteractionResult.CONSUME;
+        }
         if (Consumables.kind(stack) == Consumables.Kind.SPICY
                 && !InteractionDispatch.requireHarmContact(player, owner, 3, "spicy_feed")) return InteractionResult.FAIL;
         if(!InteractionDispatch.gentleOwnerContact(player,owner)){
