@@ -2578,13 +2578,10 @@ _gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa',
             # lifted: nothing in the family's own life can take them out of the hand's reach first.
             (40, f'yukkuri scenario care_click {sel("gk_cc")} lift'), (75, f'yukkuri scenario care_click {sel("gk_cc")} release'),
             (90, f'yukkuri scenario care_click {sel("gk_cd")} lift'), (125, f'yukkuri scenario care_click {sel("gk_cd")} release'),
-            # Each gripped young and its mother stay where they were set, the young at the doorway and the mother on her nest, until
-            # their turn (a young that strolls off at the start is one its mother rightly fetches home; a mother that roams off with her
-            # back to it and a wall between neither sees nor hears the grip).
+            # The gripped young stay where they were set at their doorway until their turn (a young that strolls off at the start is
+            # one its mother rightly fetches home, which took it out of the hand's reach in a land run).
             (81, f'yukkuri scenario hold {sel("gk_cb")} on'), (82, f'yukkuri scenario hold {sel("gk_ca")} on'),  # after the scene-start hold lets go
-            (83, f'yukkuri scenario hold {sel("gk_pb")} on'), (84, f'yukkuri scenario hold {sel("gk_pa")} on'),
-            (157, f'yukkuri scenario hold {sel("gk_pb")} off'), (158, f'yukkuri scenario hold {sel("gk_cb")} off'),
-            (297, f'yukkuri scenario hold {sel("gk_pa")} off'), (298, f'yukkuri scenario hold {sel("gk_ca")} off'),
+            (158, f'yukkuri scenario hold {sel("gk_cb")} off'), (298, f'yukkuri scenario hold {sel("gk_ca")} off'),
             # The dim, fearful mother's young first (the capture watches it), then the clinging mother's.
             *_grip_acts('gk_cb', 160), *_grip_acts('gk_ca', 300),
             (1500, 'yukkuri scenario tool_operator leave')]
