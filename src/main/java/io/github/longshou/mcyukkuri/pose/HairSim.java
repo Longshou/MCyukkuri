@@ -47,9 +47,9 @@ public final class HairSim {
      * stiffer bending toward the body's sideways axis is (a flat thick lock is stiff edgewise); curl: forward and inward degrees
      * of built-in curvature on each joint from particle curlFrom down (the tuft); friction: static and kinetic floor friction.
      * <p>
-     * The numbers are the heavy feel the user picked: joints damped past critical, almost no rebound. The angle of a joint
-     * answers an acceleration of the body in proportion to 1 / its segment length, so a short tuft segment is stiffer than the
-     * lock above it, never softer.
+     * The numbers are the light feel the user picked: joints near critical damping, a little rebound at the tip. The angle of a
+     * joint answers an acceleration of the body in proportion to 1 / its segment length, so a short tuft segment is stiffer than
+     * the lock above it, never softer.
      */
     public record Profile(float[] hz, float[] zeta, float[] cone, float[] hold, float drag, float sideBend, float curlForward,
             float curlIn, int curlFrom, float staticFriction, float kineticFriction) {
@@ -58,14 +58,14 @@ public final class HairSim {
 
     /** Reimu's thin tied sideburn: lock_1..4, the paper tube (particle 5), the black tuft below it (6, 7) with a small built-in hook. */
     public static final Profile SIDEBURN = new Profile(
-            new float[]{10.2f, 6.8f, 5.1f, 3.8f, 3.4f, 6, 6}, new float[]{1.3f, 1.28f, 1.22f, 1.22f, 1.22f, 1.2f, 1.2f},
+            new float[]{12, 8, 6, 4.5f, 4, 7, 7}, new float[]{1, .95f, .9f, .9f, .9f, .85f, .85f},
             new float[]{12, 25, 30, 35, 25, 40, 40}, new float[]{0, 0, .01f, .015f, .015f, .01f, 0},
-            3, 1, 10, 8, 6, .7f, .5f);
-    /** Patchouli's thick cheek lock: stiff, heavy, small swing, stiff edgewise, grips the floor and buckles forward. */
+            1.5f, 1, 10, 8, 6, .7f, .5f);
+    /** Patchouli's thick cheek lock: stiff, small swing, stiff edgewise, grips the floor and buckles forward. */
     public static final Profile CHEEK_LOCK = new Profile(
-            new float[]{13.6f, 9.4f, 7.7f, 6, 5.1f, 4.3f, 7}, new float[]{1.3f, 1.3f, 1.3f, 1.3f, 1.3f, 1.28f, 1.28f},
+            new float[]{16, 11, 9, 7, 6, 5, 8}, new float[]{1, 1, 1, 1, 1, .95f, .95f},
             new float[]{8, 14, 18, 22, 26, 30, 35}, new float[]{0, .01f, .02f, .02f, .02f, .01f, 0},
-            5, 3, 0, 0, 99, .85f, .7f);
+            2.5f, 3, 0, 0, 99, .85f, .7f);
 
     /** The profile of a form's lock chains, or null when the form has none. */
     public static Profile profile(String id) {

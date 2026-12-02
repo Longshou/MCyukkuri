@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * The hair chain solver on small rigs shaped like the runtime models (a ringed body, Reimu's sideburn, Patchouli's cheek lock,
  * each with the real pivots, thickness and lock end): step response (overshoot, settle, root-first onset), impulse decay,
  * world motion, energy, frame-rate independence, determinism, exact lengths, rest, floor and tuft curl, and a tuft that turns
- * no more wildly than the lock above it. Targets are the heavy feel the user picked (almost no rebound).
+ * no more wildly than the lock above it. Targets are the light feel the user picked (near critical damping, a lock that answers quickly).
  */
 class HairSimTest {
     static final int ROOT = 1, HAND = 2;
@@ -168,15 +168,15 @@ class HairSimTest {
     static void report(String name, Response response) { System.out.println("HairSim " + name + ": " + response); }
 
     @Test
-    void stepResponseIsHeavy() {
-        // The heavy feel: no overshoot worth the name, no reversal, settled within 10% and 2% in time, the end crossing half the
-        // step after the root (never before it), and a static drop that reads as weight without sagging like a rope.
+    void stepResponseIsLight() {
+        // The light feel: hardly any overshoot, no reversal, settled within 10% and 2% in time, the end crossing half the step
+        // after the root (never before it), and a static drop that reads as weight without sagging like a rope.
         record Target(Rig1 rig, float settle10, float settle2, float onsetMax, float dropMin, float dropMax) {}
-        for (var t : new Target[]{new Target(REIMU, .7f, .95f, .4f, .3f, .8f), new Target(PATCHOULI, .3f, .45f, .15f, .2f, .7f)}) {
+        for (var t : new Target[]{new Target(REIMU, .5f, .65f, .3f, .25f, .6f), new Target(PATCHOULI, .2f, .3f, .1f, .25f, .6f)}) {
             var r = step(t.rig, false);
             report(t.rig.id, r);
             String at = t.rig.id + ": " + r;
-            assertTrue(r.overshoot <= .01f && r.reversals == 0, at);
+            assertTrue(r.overshoot <= .03f && r.reversals == 0, at);
             assertTrue(r.settle10 <= t.settle10 && r.settle2 <= t.settle2, at);
             assertTrue(r.onset > 0 && r.onset <= t.onsetMax, at);
             assertTrue(r.drop >= t.dropMin && r.drop <= t.dropMax, at);
@@ -271,12 +271,12 @@ class HairSimTest {
 
     @Test
     void worldMotionTrailsSwingsOnceAndRests() {
-        // The end trails the slide, swings past at most once when the body stops (within a tenth of the slide), then rests.
+        // The end trails the slide, swings past at most once when the body stops (within 15% of the slide), then rests.
         for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
             var r = slide(rig);
             String at = rig.id + " trail/swing/reversals/still " + Arrays.toString(r);
             System.out.println("HairSim slide " + at);
-            assertTrue(r[0] > .2f && r[1] <= .1f * 8 && r[2] <= 1 && r[3] < .01f, at);
+            assertTrue(r[0] > .2f && r[1] <= .15f * 8 && r[2] <= 1 && r[3] < .01f, at);
         }
     }
 
