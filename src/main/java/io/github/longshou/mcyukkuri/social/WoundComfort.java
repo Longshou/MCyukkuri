@@ -557,7 +557,7 @@ public final class WoundComfort {
     /** Mood (closeness need, stress) and, while a mild wound is open, a little health from the sugar-water saliva. */
     private void ease(YukkuriEntity victim) {
         victim.dailyLife().comfort(8);
-        victim.pet().addStress(-1);
+        victim.mind().soothe(1, "pet");
         if (YukkuriConfig.LICK_HEALS.get() && victim.body().canLickMend()) victim.heal(.25f);
     }
 

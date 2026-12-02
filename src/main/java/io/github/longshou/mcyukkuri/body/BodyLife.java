@@ -304,7 +304,7 @@ public final class BodyLife {
         float energyBefore=entity.life().energy();
         entity.life().spendEnergy(Math.min(2,entity.life().energy()));
         BodyEffects.emit(entity,"vomit",1,MouthPlacement.position(entity));
-        witnessInjury(100,null);
+        witnessInjury(false,null);
         GameplayLog.limited(entity,"body","vomit",200,"vomited energy={} -> {} toxin={}",energyBefore,entity.life().energy(),toxin);
         return true;
     }
@@ -423,7 +423,7 @@ public final class BodyLife {
             // A body fighting on answers a light wound with anger, not fright (YukkuriEntity#fightsOn, HD-04).
             if(entity.isAlive())entity.mind().wounded(entity.fightsOn(),hit.source().getEntity()==null?null:hit.source().getEntity().getUUID());
             // Human staff never break a bystander by their own violence; the player still can.
-            witnessInjury(hit.source().getEntity() instanceof HumanNpc ? Naming.NAMING_CEILING : 100,hit.source().getEntity());
+            witnessInjury(hit.source().getEntity() instanceof HumanNpc,hit.source().getEntity());
         }
         if(outcome!=InjuryModel.Outcome.NONE){
             coreHurt=true;
@@ -457,14 +457,15 @@ public final class BodyLife {
                 WoundPlacement.outlet(entity,outlet),WoundPlacement.outward(entity,outlet));
     }
     /** Every awake yukkuri in sight but the victim and the one who inflicted it reacts (an attacker does not witness its own blow). */
-    private void witnessInjury(float ceiling,net.minecraft.world.entity.Entity attacker){
+    /** {@code byHuman}: a person's blow, which lifts each onlooker's unease only up to its own Naming#ceiling. */
+    private void witnessInjury(boolean byHuman,net.minecraft.world.entity.Entity attacker){
         if(!(entity.level() instanceof ServerLevel level))return;
         long now=level.getGameTime();
         if(lastWitness!=Long.MIN_VALUE&&now-lastWitness<200)return;
         lastWitness=now;
         for(var witness:level.getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(8),other->other!=entity&&other!=attacker&&other.isAlive()
                 &&!other.life().isSleeping()&&other.distanceToSqr(entity)<=64&&other.hasLineOfSight(entity))){
-            witness.mind().feltBelow(EmotionEvent.WITNESSED_WOUND, ceiling);witness.showAmbient("surprise","",60);
+            witness.mind().feltBelow(EmotionEvent.WITNESSED_WOUND, byHuman ? Naming.ceiling(witness) : 100);witness.showAmbient("surprise","",60);
         }
     }
     /** A point on the underside (lowest fifth of the skin) where a hot floor or campfire touches the sole. */

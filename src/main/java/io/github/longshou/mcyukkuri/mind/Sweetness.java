@@ -6,14 +6,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The pure math of how a mind sweetens its filling (docs/FEATURES.md, sweetness design §3). No Minecraft types: {@link MindLife} owns one
- * instance per body, feeds it what the body perceived and applies what it returns.
+ * The pure math of the mind behind the sweetness of the filling (docs/features/behavior-and-mind.md 馅甜度). No Minecraft types:
+ * {@link MindLife} owns one instance per body, feeds it what the body perceived and applies what it returns.
  *
- * <p>One perceived acute event (a {@link Channel} shock of some magnitude from some actor) is felt as
- * {@code magnitude × contrast × (1 − h) × (1 − FATIGUE·f) × (1 − .6·N)}: {@code h} is the fast habituation of its bucket, {@code f} its slow
- * fatigue, {@code N} the body's numbness, and contrast the hope a reliever raised and then betrays. What is felt lifts unease; the sweetness it
- * deposits is {@code K × felt × ramp(unease after, 35, 85) × size × income}, so a calm body gains nothing, and a farm is capped by the income of
- * the last minute.
+ * <p>Sweetness has one way up and one way down. It rises only while the body is in distress (unease {@link #DISTRESS} or more), by how
+ * deep ({@link #gainPerMinute}); it falls only by the comfort the body really feels, {@link #FALL} per point of relief. An acute event
+ * never sweetens by itself: a perceived {@link Channel} shock is felt as {@code magnitude × contrast × (1 − h) × (1 − FATIGUE·f) × (1 − .6·N)}
+ * ({@code h} the fast habituation of its bucket, {@code f} its slow fatigue, {@code N} the numbness, contrast the hope a reliever raised and
+ * then betrays) and only lifts unease. Each body breaks at its own {@link #breakpoint}.
  */
 public final class Sweetness {
     /** What kind of acute event it was; word and sight channels need an awake perceiver, pain reaches a sleeper. */
@@ -22,24 +22,26 @@ public final class Sweetness {
         public boolean needsAwake() { return this == HUMILIATION || this == WITNESS || this == DREAD; }
     }
 
-    /** Deposit per felt unease at full ramp (design 0.6; at 0.6 the alternating operator of SW-01 gains about a fifth of 甜化 in 3 minutes, because the ramp only opens above unease 35; SweetnessTest). */
-    public static final float K = 3f;
+    /** Unease from which a body is in distress (苦闷) and its filling sweetens. */
+    public static final float DISTRESS = 60;
+    /** The breaking point of the least and of the most self-controlled body (design: 88 + 8 × self-control / 100). */
+    public static final float BREAK_LOW = 88, BREAK_SPAN = 8;
+    /** Sweetening per minute just inside distress, and how much more at the breaking point (1 → 8 for the adult yardstick). */
+    public static final float GAIN_BASE = 1, GAIN_RISE = 7;
+    /** No body sweetens faster than this per minute (the baby's 8 × 1.56 is held here). */
+    public static final float GAIN_CAP = 10;
+    /** Sweetness lost per point of unease that comfort relieves (design 0.35, range 0.3-0.4: an hour-scale road back from 85 under good care). */
+    public static final float FALL = .35f;
     /** How far fatigue can mute one repeated act: its felt strength falls to {@code 1 − FATIGUE} (design 0.8). */
     public static final float FATIGUE = .8f;
     public static final float FATIGUE_STEP = .15f, FATIGUE_TAU = 2000, HOPE_TAU = 1200;
-    /** Unease below which a body gains nothing, and at which the deposit is complete. */
-    public static final float CALM = 35, RAW = 85;
-    /**
-     * The income of the last minute (chronic gains too) closes the next deposit up to {@code INCOME_CAP} of it, 12 closing the full 80 %; and
-     * {@code INCOME_LIMIT} is the most any method deposits in a minute (design: "roughly 10-14"), so the larger K cannot overshoot it in one blow.
-     */
-    public static final float INCOME_RATE = 12, INCOME_CAP = .8f, INCOME_LIMIT = 14;
+    /** The window over which recent felt shocks numb the body. */
     public static final int WINDOW = 1200;
     /** The standard adult's capacity in portions (body/BodyFood), the yardstick of {@link #size}. */
     public static final float ADULT_CAPACITY = 6;
     private static final int SAMPLE = 100;
 
-    /** One shock as felt: the unease it carries, the habituation and fatigue of its bucket it met, and the hope it used up. */
+    /** One shock as felt: the unease it carries, the habituation and fatigue of its bucket it met, and the hope it used up (≥ .5 is a betrayal). */
     public record Felt(float felt, float h, float f, float hope) {}
 
     private static final class Bucket {
@@ -52,7 +54,7 @@ public final class Sweetness {
     private record Entry(long at, float value) {}
 
     private final Map<String, Bucket> buckets = new HashMap<>();
-    private final ArrayDeque<Entry> gains = new ArrayDeque<>(), feltWindow = new ArrayDeque<>();
+    private final ArrayDeque<Entry> feltWindow = new ArrayDeque<>();
     private float hope, numbness;
     private long hopeAt;
     private UUID reliever;
@@ -63,10 +65,21 @@ public final class Sweetness {
     /** Babies and juveniles sweeten faster than the adult yardstick, a big body slower; predators never sweeten (caller passes 0). */
     public static float size(float capacity) { return Math.clamp((float) Math.pow(ADULT_CAPACITY / capacity, .25), .8f, 1.6f); }
 
-    /** What is left of the sweetness after a meal that granted {@code nutrition} to a body of this capacity (design 3.6). */
-    public static float diluted(float sweetness, float nutrition, float capacity) {
-        return sweetness * (1 - Math.clamp(nutrition / (float) (40 * Math.pow(capacity, .7)), 0f, .4f));
+    /** The unease this body breaks at (88-96): the more self-control (0-100), the longer it holds out. Read live, never stored. */
+    public static float breakpoint(int selfControl) { return BREAK_LOW + BREAK_SPAN * selfControl / 100f; }
+
+    /**
+     * Sweetening per minute at this unease: none below distress, {@code (1 + 7·t^1.5) × size} inside it, {@code t} the way from
+     * {@link #DISTRESS} to the body's breaking point, never more than {@link #GAIN_CAP}.
+     */
+    public static float gainPerMinute(float unease, float breakpoint, float size) {
+        if (unease < DISTRESS) return 0;
+        float t = ramp(unease, DISTRESS, breakpoint);
+        return Math.min(GAIN_CAP, (GAIN_BASE + GAIN_RISE * (float) Math.pow(t, 1.5)) * size);
     }
+
+    /** The sweetness a relief of this much unease takes away. */
+    public static float fall(float relief) { return FALL * relief; }
 
     // ---- shock ------------------------------------------------------------------------------------------------------
     /**
@@ -89,21 +102,6 @@ public final class Sweetness {
         b.f = Math.min(1, b.f + FATIGUE_STEP);
         feltWindow.add(new Entry(now, felt));
         return new Felt(felt, h, f, contrast > 1 ? hopeNow : 0);
-    }
-
-    /** The sweetness one shock deposits (and counts into the minute's income). {@code felt}: what was really added to unease. */
-    public float gain(long now, float felt, float unease, float size) {
-        float recent = window(gains, now);
-        float income = 1 - Math.clamp(recent / INCOME_RATE, 0f, INCOME_CAP);
-        return note(now, Math.min(K * felt * ramp(unease, CALM, RAW) * size * income, Math.max(0, INCOME_LIMIT - recent)));
-    }
-
-    /** A gain made another way (the chronic rise) still counts toward the minute's income. */
-    public float note(long now, float gain) {
-        // The sampler notes a chronic gain every step while unshocked: expire here too, so the window stays one minute long.
-        expire(gains, now);
-        if (gain > 0) gains.add(new Entry(now, gain));
-        return gain;
     }
 
     // ---- hope --------------------------------------------------------------------------------------------------------
@@ -136,26 +134,20 @@ public final class Sweetness {
 
     /** Once per sampler step: heavy recent felt numbs, a calm or sleeping spell wears it off (0.1 per game day). */
     public void sample(long now, boolean calm) {
-        numbness += .01f * Math.max(0, window(feltWindow, now) - 15) * SAMPLE / 1200f;
+        numbness += .01f * Math.max(0, recentFelt(now) - 15) * SAMPLE / 1200f;
         if (calm) numbness -= .1f * SAMPLE / 24000f;
         numbness = Math.clamp(numbness, 0f, 1f);
     }
 
-    public float recentFelt(long now) { return window(feltWindow, now); }
-    public float recentGain(long now) { return window(gains, now); }
-
-    private static float window(ArrayDeque<Entry> entries, long now) {
-        expire(entries, now);
+    public float recentFelt(long now) {
+        while (!feltWindow.isEmpty() && now - feltWindow.peekFirst().at() > WINDOW) feltWindow.pollFirst();
         float sum = 0;
-        for (var e : entries) sum += e.value();
+        for (var e : feltWindow) sum += e.value();
         return sum;
-    }
-    private static void expire(ArrayDeque<Entry> entries, long now) {
-        while (!entries.isEmpty() && now - entries.peekFirst().at() > WINDOW) entries.pollFirst();
     }
 
     // ---- saved state -------------------------------------------------------------------------------------------------
-    /** Hope (as it stands now), who raised it, and numbness are saved; habituation, fatigue and income are not (an unload resets them). */
+    /** Hope (as it stands now), who raised it, and numbness are saved; habituation and fatigue are not (an unload resets them). */
     public record Saved(float hope, UUID reliever, float numbness) {}
     public Saved saved(long now) { return new Saved(hope(now), reliever, numbness); }
     /** A loaded body hopes from the moment it is first asked (its clock was not running while it was away). */

@@ -734,7 +734,8 @@ final class LifeMeal {
                 String fedLine = answered ? "request_thanks" : grateful
                         ? (o.level().getEntity(bondTarget) instanceof HumanNpc ? "badge_thanks" : "request_thanks") : "fed";
                 if (pleasant && feeder != null) { lastFeeder = feeder; lastFedAt = o.level().getGameTime(); }
-                o.entity().mind().ate(swallowed, treat != null, mealTaste, o.nutrition() - nutritionBefore); feeder = null;
+                // Only a glad swallow comforts: not grudging or reluctant, guarded, or eaten in tears under its owner's discipline.
+                o.entity().mind().ate(swallowed, treat != null, mealTaste, pleasant && !unhappy && !guarded && !chastened); feeder = null;
                 eater.gameEvent(GameEvent.EAT);
                 boolean harmful = spicy || toxic > 0;
                 // Caught breaking the eating rule with this very bite: no relish, no thanks, no hearts over the swallow.
@@ -858,7 +859,7 @@ final class LifeMeal {
         sated(nutritionBefore, swallowed.odor() < 40, false, false, false);
         o.entity().pet().contact(null, true);
         WildEvents.fed(o.entity(), null);
-        o.entity().mind().ate(swallowed, o.nutrition() - nutritionBefore);
+        o.entity().mind().ate(swallowed);
         // Same rule as an item meal: a melting body keeps the swallow face only to the end of the swallow.
         o.entity().gameEvent(GameEvent.EAT);
         // A corpse eaten from grief or need already had its apology line; a rotten bite is a bad taste, not a blow.

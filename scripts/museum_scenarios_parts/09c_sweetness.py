@@ -1,16 +1,27 @@
-# The sweetness of the filling (field `body`, scenes BD-26..30; docs/features/behavior-and-mind.md#情绪链): one mind, perceived shocks, habituation,
-# hope, dilution at the meal and the snapshot that freezes it. The operator is the scenario player (`tool_operator`); a blow here is the mind side
-# of a strike without the damage (`yukkuri scenario blow`), because three minutes of real strikes would kill the subject. Rubs, taunts, the hat
-# taken and given back and the basket are the real actions.
+# The sweetness of the filling (field `body`, scenes BD-29..32; docs/features/behavior-and-mind.md#情绪链): sweetness rises only in distress,
+# by how deep (`[mind] sweet` minute lines), falls only by the comfort a calm body feels (the same minute line, and `[mind] sweet relief` for a
+# one-off comfort), and each body breaks at its own point B = 88 + 8 x self-control / 100. A perceived shock only moves unease (`[mind] shock`).
+# The operator is the scenario player (`tool_operator`); rubs and the hat taken and given back are the real actions.
 _SWEET_OPERATOR = 'yukkuri scenario tool_operator enter'
-_SWEET_SHOCK = (r'\[mind\][^\n]* uuid=%s t=(\d+) [^\n]*? shock ch=(\w+) mag=([\d.]+) felt=([\d.]+) h=([\d.]+) f=([\d.]+) hope=([\d.]+) '
-                r'sweet \+([\d.]+) -> ([\d.]+)')
+_SWEET_SHOCK = r'\[mind\][^\n]* uuid=%s t=(\d+) [^\n]*? shock ch=(\w+) mag=([\d.]+) felt=([\d.]+) h=([\d.]+) f=([\d.]+) hope=([\d.]+) unease=([\d.]+)'
+_SWEET_MINUTE = (r'\[mind\][^\n]* uuid=%s t=(\d+) [^\n]*? sweet gain=([\d.]+) steady=([\d.]+) relief=([\d.]+) unease=([\d.]+) B=([\d.]+) '
+                 r'sweetness=([\d.]+)')
+_SWEET_RELIEF = r'\[mind\][^\n]* uuid=%s t=(\d+) [^\n]*? sweet relief cause=(\S+) relief=([\d.]+) fall=([\d.]+) unease=([\d.]+) sweetness=([\d.]+)'
 
 
 def _sweet_shocks(window, who):
-    """Every logged shock of one body: (tick, channel, magnitude, felt, h, f, hope used, gain, sweetness after)."""
-    return [(int(m[1]), m[2], float(m[3]), float(m[4]), float(m[5]), float(m[6]), float(m[7]), float(m[8]), float(m[9]))
-            for m in re.finditer(_SWEET_SHOCK % who, window)]
+    """Every logged shock of one body: (tick, channel, magnitude, felt, h, f, hope used, unease after)."""
+    return [(int(m[1]), m[2], *(float(v) for v in m.groups()[2:])) for m in re.finditer(_SWEET_SHOCK % who, window)]
+
+
+def _sweet_minutes(window, who):
+    """Every `[mind] sweet` minute line of one body: (tick, gain, steady fall, one-off fall, unease, B, sweetness)."""
+    return [(int(m[1]), *(float(v) for v in m.groups()[1:])) for m in re.finditer(_SWEET_MINUTE % who, window)]
+
+
+def _sweet_reliefs(window, who):
+    """Every one-off comfort that took a point or more: (tick, cause, relief, fall, unease, sweetness)."""
+    return [(int(m[1]), m[2], *(float(v) for v in m.groups()[2:])) for m in re.finditer(_SWEET_RELIEF % who, window)]
 
 
 def _sweet_read(sel_name):
@@ -23,185 +34,176 @@ def _sweet_of(readout, index):
     return float(values[index]) if index < len(values) else None
 
 
-# ---- SW-01: the same blow spammed, or varied with a rub and a taunt ---------------------------------------------------------------------------
-_SV = {name: uid('sweet_vary', name) for name in ('spam', 'vary')}
-_SV_LOG = {name: _uuid_text('sweet_vary', name) for name in _SV}
-_SV_FIRST, _SV_ACTS = 120, 60
-_sv_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("spam")} watch'), (4, f'yukkuri scenario owner_at {sel("vary")} watch')]
-_sv_commands += [(_SV_FIRST + 60 * i, f'yukkuri scenario blow {sel("spam")} 10') for i in range(_SV_ACTS)]
-for _i in range(15):
-    _t = _SV_FIRST + 240 * _i
-    if _i % 3 == 0:
-        _sv_commands.append((_t, f'yukkuri scenario care_click {sel("vary")} rub'))
-    elif _i % 3 == 1:
-        _sv_commands.append((_t, f'yukkuri scenario blow {sel("vary")} 10'))
-    else:
-        _sv_commands += [(_t, f'yukkuri scenario owner_at {sel("vary")} watch'), (_t + 4, f'yukkuri scenario care_click {sel("vary")} dislike')]
-_sv_commands.sort(key=lambda command: command[0])
+def _glass_pen(x):
+    """Four glass walls around (x, 0) and nothing else: a filled outline would lay its floor and roof through the body."""
+    return [box(x - 2, 0, -2, x + 2, 1, -2, 'minecraft:glass'), box(x - 2, 0, 2, x + 2, 1, 2, 'minecraft:glass'),
+            box(x - 2, 0, -1, x - 2, 1, 1, 'minecraft:glass'), box(x + 2, 0, -1, x + 2, 1, 1, 'minecraft:glass')]
 
 
-def _verify_sweet_vary(window):
-    spam, vary = _sweet_shocks(window, _SV_LOG['spam']), _sweet_shocks(window, _SV_LOG['vary'])
-    if len(spam) < _SV_ACTS - 3:
-        return f'The spammed juvenile felt only {len(spam)} of {_SV_ACTS} blows'
-    first = spam[0]
-    if first[1] != 'PAIN' or first[7] != 0 or first[3] != first[2]:
-        return f'The first blow on a calm body must be felt in full and deposit nothing: {first}'
-    # C2: after the first minute the spam is felt at no more than one magnitude per 30 s, and one blow at 15 % or less.
-    t0 = spam[0][0]
-    for start in range(t0 + 1200, t0 + 3600, 600):
-        felt = sum(row[3] for row in spam if start <= row[0] < start + 600)
-        if felt > first[2]:
-            return f'The spam is felt at {felt:.2f} per 30 s from tick {start}, over one magnitude ({first[2]})'
-    late = [row for row in spam if row[0] >= t0 + 1200]
-    if any(row[3] > .15 * first[2] for row in late):
-        return f'A spammed blow after the first minute is still felt at {max(row[3] for row in late):.2f} of {first[2]}'
-    channels = {row[1] for row in vary}
-    if not {'PAIN', 'HUMILIATION'} <= channels:
-        return f'The varied operator must land both a blow and a taunt: {channels}'
-    # C4: a blow right after a rub is the betrayal (hope used, up to double); a shock after it is plain again.
-    betrayed = [i for i, row in enumerate(vary) if row[6] > 0]
-    if not betrayed:
-        return 'No shock of the varied juvenile used any hope: the rub raised none'
-    if any(row[6] > 1 for row in vary) or any(vary[i + 1][6] > 0 for i in betrayed if vary[i][1] == 'PAIN' and i + 1 < len(vary) and vary[i + 1][1] == 'HUMILIATION'):
-        return 'Hope above 1, or the taunt after the betrayal still found hope that was used up'
+# ---- BD-31: only distress sweetens, by its depth; the breaking point is each body's own ---------------------------------------------------------
+_SHD = {name: uid('sweet_hold', name) for name in ('sedated', 'hatless', 'calm', 'breaker')}
+_SHD_LOG = {name: _uuid_text('sweet_hold', name) for name in _SHD}
+_SHD_TICKS = 3600
+
+
+def _pin(name):
+    """The pin tool from the scenario operator, held over the body: the untimed binding that presses on it the whole scene."""
+    return f'execute at {sel(name)} positioned ~ ~1 ~ run yukkuri scenario tool_click {sel(name)} pin'
+
+
+def _verify_sweet_hold(window):
+    rows = {name: _sweet_minutes(window, who) for name, who in _SHD_LOG.items()}
+    pins = {}
+    for name in ('sedated', 'breaker'):
+        pin = re.search(rf'\[interaction\][^\n]* uuid={_SHD_LOG[name]} t=(\d+) [^\n]* binding wound; pose=PIN ', window)
+        if not pin:
+            return f'The {name} body was never pinned'
+        pins[name] = int(pin[1])
+    sedated = rows['sedated']
+    top = [row for row in sedated if row[4] >= row[5]]
+    if not top:
+        return f'The sedated body never closed a minute at or past its breaking point: {sedated}'
+    if not any(7.9 <= row[1] <= 8.05 for row in top):
+        return f'At the top a sedated adult sweetens 8 a minute (8 x size 1): {top}'
+    for name in ('sedated', 'hatless', 'breaker'):
+        if any(row[2] or row[3] for row in rows[name]):
+            return f'The {name} body lost sweetness in distress: {rows[name]}'
+    hatless = rows['hatless']
+    if not hatless:
+        return 'The hatless hungry body never sweetened'
+    for row in hatless:
+        if not (0 < row[1] < 4 and 60 <= row[4] < row[5] - 8):
+            return f'The hatless hungry body must sweeten slowly (under 4 a minute) in light distress, off the edge: {row}'
+    if rows['calm']:
+        return f'The calm body sweetened or fell: {rows["calm"]}'
+    onset = re.search(rf'\[mind\][^\n]* uuid={_SHD_LOG["breaker"]} t=(\d+) [^\n]*? non-yukkuri onset unease=([\d.]+) B=([\d.]+) sweetness=([\d.]+)', window)
+    if not onset:
+        return 'The pinned body with no self-control never broke'
+    if float(onset[3]) != 88.0 or float(onset[2]) < 88:
+        return f'It must break at its own point 88 (self-control 0), at or past it: unease {onset[2]} B {onset[3]}'
+    # Pinned below 88, it has to climb to its point and then stay there a full minute.
+    if int(onset[1]) - pins['breaker'] < 1200:
+        return f'It broke {int(onset[1]) - pins["breaker"]} ticks after the pin, sooner than a minute at its point allows'
+    breaker = rows['breaker']
+    if not any(row[1] > 0 and row[0] <= int(onset[1]) for row in breaker):
+        return f'The breaker never sweetened before it broke: {breaker}'
+    frozen = float(onset[4])
+    late = [row for row in breaker if row[0] > int(onset[1])]
+    if any(abs(row[6] - frozen) > .011 for row in late):
+        return f'Broken at sweetness {frozen}, it must neither rise nor fall after: {late}'
     return None
 
 
-def _verify_sweet_vary_readout(readout):
-    spam, vary = _sweet_of(readout, 0), _sweet_of(readout, 1)
-    if spam is None or vary is None:
-        return f'No sweetness in the readout: {readout[:300]}'
-    if not vary >= 20:
-        return f'The varied juvenile must reach 甜化 (sweetness >= 20) in 3 minutes: {vary}'
-    if not spam < 20:
-        return f'The spammed juvenile must stay under 20: {spam}'
+def _verify_sweet_hold_readout(readout):
+    sedated, hatless, calm, breaker = (_sweet_of(readout, i) for i in range(4))
+    if None in (sedated, hatless, calm, breaker):
+        return f'Four sweetness readings needed: {readout[:400]}'
+    if calm != 0:
+        return f'The calm body must stay at 0: {calm}'
+    if not sedated > breaker > 0 or not sedated > hatless > 0:
+        return f'The sedated body at the top must be the sweetest, and the slow and the broken ones above 0: sedated {sedated} hatless {hatless} breaker {breaker}'
     return None
 
 
-add('sweet_vary', 'body', '甜度：连打一种不如换着来', '甜度：连打一种不如换着来',
-    '两只一样的子油并排，都不安但还平静（mood.unease 22）。左边的被每 3 秒打一下，右边的每 12 秒依次被摸、被打、被说「讨厌」，共 3 分钟。'
-    '「打」只给心里那一下（不扣血，否则子油撑不过三分钟）；摸和「讨厌」是真实操作。看头顶外的 spyglass 或读数：左边越挨越没感觉，右边每一下都新鲜，甜度到 20 以上，'
-    '左边仍在 20 以下。日志 [mind] shock 每行给出 felt、h、f、hope 和甜度增量。',
+add('sweet_hold', 'body', '甜度：只有苦闷才变甜，越深越快；崩溃点因自制而异', '甜度：苦闷越深越快变甜',
+    '四只成年灵梦，甜度都从 0 开始；用望远镜看它们的甜度和不安。最左被钉住、不能动、自制低（崩溃点 88）：不安很快升到 88 以上，'
+    '再撑约一分钟就崩成非油症（尖叫乱抖），甜度从那一刻起不再变。左二同样被钉住，但入店时做过非油症预防（镇静）：不安一直顶到 100 也不发病，'
+    '甜度按最快的每分钟约 8 涨。右二没有头饰、肚子饿，在玻璃围栏里轻度苦闷（不安 62 起慢慢上升）：甜度每分钟只涨 1～3。'
+    '最右在玻璃围栏里平静（不安 10）：甜度一直是 0。日志 [mind] sweet 每分钟一行，给出涨了多少、不安和这只的崩溃点 B。',
     '约 3 分钟', [
-        yk('reimu', -6, 0, 'spam', stage='child', label='每 3 秒打', uuid=_SV['spam'], lead=True),
-        yk('reimu', 6, 0, 'vary', stage='child', label='摸·打·说讨厌', uuid=_SV['vary']),
-        set_status('spam', 'mood.unease', 22), set_status('vary', 'mood.unease', 22)],
-    env=DAY, vantage=(0, 12), note=NEW,
-    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('spam', '连打的'), ('vary', '换着来的'))],
-    smoke=dict(ticks=_SV_FIRST + 240 * 15 + 60, commands=_sv_commands,
-               readout=[_sweet_read('spam'), _sweet_read('vary')],
-               forbid=[r'\[body\][^\n]* invariant\b', r'\[mind\][^\n]* non-yukkuri onset'],
-               expect=[rf'\[mind\][^\n]* uuid={_SV_LOG["spam"]} [^\n]*? shock ch=PAIN ', rf'\[mind\][^\n]* uuid={_SV_LOG["vary"]} [^\n]*? shock ch=HUMILIATION ',
-                       rf'\[interaction\][^\n]*care result; actor=\S+ action=RUB success=true',
-                       rf'\[interaction\][^\n]*care result; actor=\S+ action=DISLIKE success=true'],
-               verify=_verify_sweet_vary, verify_readout=_verify_sweet_vary_readout))
+        yk('reimu', -9, 0, 'breaker', label='钉住·自制低', uuid=_SHD['breaker'], self_control=0, lead=True),
+        yk('reimu', -5, 0, 'sedated', label='钉住·已镇静', uuid=_SHD['sedated'], self_control=70),
+        *_glass_pen(3),
+        yk('reimu', 3, 0, 'hatless', label='没头饰·饿', uuid=_SHD['hatless'], accessory=False, nutrition=20, self_control=70),
+        *_glass_pen(9),
+        yk('reimu', 9, 0, 'calm', label='平静', uuid=_SHD['calm'], self_control=70),
+        set_status('breaker', 'mood.unease', 80), set_status('sedated', 'mood.unease', 85),
+        set_status('hatless', 'mood.unease', 62), set_status('calm', 'mood.unease', 10),
+        set_status('sedated', 'mood.syndrome_prevention', 1)],
+    env=DAY, vantage=(0, 12), note=NEW, give=['minecraft:spyglass'],
+    late=[_pin('breaker'), _pin('sedated')],
+    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw')
+           for name, label in (('breaker', '自制低的'), ('sedated', '镇静的'), ('hatless', '没头饰的'), ('calm', '平静的'))],
+    smoke=dict(ticks=_SHD_TICKS, readout=[_sweet_read(name) for name in ('sedated', 'hatless', 'calm', 'breaker')],
+               forbid=[r'\[body\][^\n]* invariant\b',
+                       rf'\[mind\][^\n]* uuid=(?:{_SHD_LOG["sedated"]}|{_SHD_LOG["hatless"]}|{_SHD_LOG["calm"]}) [^\n]*? non-yukkuri onset'],
+               expect=[rf'\[interaction\][^\n]* uuid={_SHD_LOG["sedated"]} [^\n]* binding wound; pose=PIN ',
+                       rf'\[mind\][^\n]* uuid={_SHD_LOG["sedated"]} [^\n]*? sweet gain=',
+                       rf'\[mind\][^\n]* uuid={_SHD_LOG["hatless"]} [^\n]*? sweet gain=',
+                       rf'\[mind\][^\n]* uuid={_SHD_LOG["breaker"]} [^\n]*? non-yukkuri onset '],
+               verify=_verify_sweet_hold, verify_readout=_verify_sweet_hold_readout))
 
 
-# ---- SW-01b: the hat taken and given back every 10 s ---------------------------------------------------------------------------------------
-_SH = uid('sweet_hatloop', 'pet')
-_SH_LOG = _uuid_text('sweet_hatloop', 'pet')
-_SH_FIRST, _SH_CYCLES = 120, 18
-_sh_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("pet")} watch')]
-for _i in range(_SH_CYCLES):
-    _t = _SH_FIRST + 200 * _i
-    _sh_commands += [(_t, f'yukkuri scenario owner_at {sel("pet")} watch'), (_t + 4, f'yukkuri scenario care_click {sel("pet")} take_accessory'),
-                     (_t + 100, f'yukkuri scenario owner_at {sel("pet")} watch'), (_t + 104, f'yukkuri scenario care_click {sel("pet")} return_accessory')]
+# ---- BD-32: a calm body loses sweetness only by the comfort it feels ---------------------------------------------------------------------------------
+_SC = {name: uid('sweet_calm', name) for name in ('rubbed', 'hat', 'boxed')}
+_SC_LOG = {name: _uuid_text('sweet_calm', name) for name in _SC}
+# A rub holds its pose 40 ticks and the next one waits out the 20-tick contact pause; every 80 ticks lands each rub.
+_SC_RUBS = range(100, 1900, 80)
+_SC_TAKE, _SC_RETURN, _SC_TICKS = 2000, 2100, 2500
+_sc_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("rubbed")} watch')]
+_sc_commands += [(t, f'yukkuri scenario care_click {sel("rubbed")} rub') for t in _SC_RUBS]
+_sc_commands += [(_SC_TAKE - 6, f'yukkuri scenario owner_at {sel("hat")} watch'), (_SC_TAKE, f'yukkuri scenario care_click {sel("hat")} take_accessory'),
+                 (_SC_RETURN - 6, f'yukkuri scenario owner_at {sel("hat")} watch'), (_SC_RETURN, f'yukkuri scenario care_click {sel("hat")} return_accessory')]
 
 
-def _verify_sweet_hatloop(window):
-    shocks = [row for row in _sweet_shocks(window, _SH_LOG) if row[1] == 'LOSS']
-    taken = len(re.findall(rf'\[headwear\][^\n]* uuid={_SH_LOG} [^\n]* taken player=', window))
-    given = len(re.findall(rf'\[headwear\][^\n]* uuid={_SH_LOG} [^\n]* (?:returned|received loose accessory) ', window))
-    if taken < _SH_CYCLES - 2 or given < _SH_CYCLES - 2:
-        return f'The loop must run: hat taken {taken}, given back {given} of {_SH_CYCLES}'
-    if len(shocks) < _SH_CYCLES - 2:
-        return f'Every taking is a loss shock: {len(shocks)} of {_SH_CYCLES}'
-    if shocks[-1][0] - shocks[0][0] < 3000:
-        return f'The loop must last three minutes: {shocks[-1][0] - shocks[0][0]} ticks'
-    top = max(row[8] for row in shocks)
-    if top >= 55:
-        return f'浓甜 (55) reached inside three minutes of the hat loop: {top}'
+def _verify_sweet_calm(window):
+    rubbed = _sweet_minutes(window, _SC_LOG['rubbed'])
+    rubs = len(re.findall(rf'\[interaction\][^\n]*care result; actor=\S+ action=RUB success=true', window))
+    if rubs < len(_SC_RUBS) // 2:
+        return f'Only {rubs} of {len(_SC_RUBS)} rubs landed'
+    if not any(row[2] > 0 and row[1] == 0 and row[4] < 35 for row in rubbed):
+        return f'The rubbed child, calm, must lose sweetness to the steady comfort of the hand: {rubbed}'
+    if any(row[1] > 0 for row in rubbed):
+        return f'A calm body sweetened: {rubbed}'
+    hat = _sweet_reliefs(window, _SC_LOG['hat'])
+    returned = [row for row in hat if row[1] == 'returned_accessory']
+    if not returned or not 6.9 <= returned[0][3] <= 7.1:
+        return f'The hat given back must take 7 (0.35 x 20) in one step: {hat}'
+    if any(row[2] for row in _sweet_minutes(window, _SC_LOG['hat'])):
+        return 'The hat child lost sweetness steadily with no comfort around it'
+    loss = [row for row in _sweet_shocks(window, _SC_LOG['hat']) if row[1] == 'LOSS']
+    if not loss or loss[0][0] > returned[0][0]:
+        return 'The hat was never felt as taken before it came back'
+    if _sweet_minutes(window, _SC_LOG['boxed']) or _sweet_reliefs(window, _SC_LOG['boxed']):
+        return 'The child asleep alone in the glass box lost or gained sweetness'
     return None
 
 
-add('sweet_hatloop', 'body', '甜度：拿走头饰再还回去，三分钟甜不到浓甜', '甜度：拿走头饰再还回去，三分钟甜不到浓甜',
-    '一只有些不安（mood.unease 50）的子油，你每 10 秒取下它的头饰、5 秒后再还给它，共 3 分钟。取走是「丢失」冲击，还回去是大大的松口气（希望），'
-    '紧接着再取走就是被辜负，会感觉得更重；但同一件事一再发生，感觉会钝，一分钟内能攒的甜度也有上限。日志 [mind] shock ch=LOSS 逐次给出，3 分钟内甜度应当没到 55。',
-    '约 3 分钟', [
-        yk('reimu', 0, 0, 'pet', stage='child', label='取走·还回', uuid=_SH, lead=True),
-        set_status('pet', 'mood.unease', 50)],
-    env=DAY, vantage=(0, 8), note=NEW, reads=[('读子油', f'yukkuri status {sel("pet")} raw')],
-    smoke=dict(ticks=_SH_FIRST + 200 * _SH_CYCLES + 60, commands=sorted(_sh_commands, key=lambda command: command[0]),
-               readout=[f'yukkuri status {sel("pet")} raw'],
-               forbid=[r'\[body\][^\n]* invariant\b', r'\[mind\][^\n]* non-yukkuri onset'],
-               expect=[rf'\[mind\][^\n]* uuid={_SH_LOG} [^\n]*? shock ch=LOSS '],
-               verify=_verify_sweet_hatloop))
-
-
-# ---- SW-03: an adult at 60 eats; a drink does not dilute ---------------------------------------------------------------------------------------
-_SD = {name: uid('sweet_dilute', name) for name in ('eater', 'fader')}
-_SD_LOG = {name: _uuid_text('sweet_dilute', name) for name in _SD}
-# The eater is the operator's pet (it eats the apples where they lie); a pet takes a dose only from its owner's hand.
-_sd_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("eater")} watch'), (3290, set_status('eater', 'needs.dryness', 60)),
-                (3304, f'yukkuri scenario care_click {sel("eater")} owner_yogurt_drink'), (3320, f'yukkuri scenario care_click {sel("eater")} owner_yogurt_drink')]
-
-
-def _verify_sweet_dilute(window):
-    eater = _SD_LOG['eater']
-    dilutes = [(int(m[1]), float(m[2]), float(m[3]), float(m[4])) for m in re.finditer(
-        rf'\[mind\][^\n]* uuid={eater} t=(\d+) [^\n]*? dilute gain=([\d.]+) sweet ([\d.]+) -> ([\d.]+)', window)]
-    meals = [int(m[1]) for m in re.finditer(rf'\[meal\][^\n]* uuid={eater} t=(\d+) [^\n]*swallowed item=minecraft:apple ', window)]
-    if len(dilutes) < 2:
-        return f'At least two apples must dilute: {len(dilutes)} dilute lines'
-    if len(dilutes) != len(meals):
-        return f'One dilution per swallowed apple: {len(dilutes)} dilute lines for {len(meals)} meals'
-    first = dilutes[0]
-    if not 59.7 <= first[2] <= 60.0:
-        return f'The sweetness must still be about 60 at the first meal (a calm body fades 0.2 a minute): {first}'
-    for before, after in zip(dilutes, dilutes[1:]):
-        fade = .2 * (after[0] - before[0]) / 1200 + .06   # only the 0.2 a minute calm fade may lie between two meals
-        if not 0 <= before[3] - after[2] <= fade or not after[3] < after[2]:
-            return f'Each meal dilutes from where the last left it: {before} then {after}'
-    for row in dilutes:
-        # Sweetness.diluted: sweetness * (1 - clamp(gain / (40 * capacity^0.7), 0, .4)); an adult reimu has capacity 6 portions.
-        want = 1 - min(.4, row[1] / (40 * 6 ** .7))
-        if abs(row[3] / row[2] - want) > .01:
-            return f'A meal of {row[1]} nutrition must leave {want:.3f} of the sweetness: {row}'
-    drink = re.search(rf'\[meal\][^\n]* uuid={eater} t=(\d+) [^\n]*oral dose resolved item=mcyukkuri:yogurt_drink ', window)
-    if not drink:
-        return 'The juice drink was never swallowed'
-    if any(row[0] >= int(drink[1]) - 5 for row in dilutes):
-        return f'A drink diluted: {[row for row in dilutes if row[0] >= int(drink[1]) - 5]}'
+def _verify_sweet_calm_readout(readout):
+    first, _, last = readout.partition('MCYSMOKE_READOUT')[2].partition('MCYSMOKE_READOUT')
+    if re.findall(r'sleeping:(\d)b', first)[:1] != ['1']:
+        return f'The boxed child was not asleep at the first reading: {first[:300]}'
+    rubbed, hat, boxed = (_sweet_of(last, i) for i in range(3))
+    if None in (rubbed, hat, boxed):
+        return f'Three sweetness readings needed at the end: {last[:300]}'
+    if not rubbed < 58:
+        return f'Two minutes of rubbing must take more than 2 from 60: {rubbed}'
+    if not 52.5 <= hat <= 53.5:
+        return f'The hat given back takes 7 from 60 and nothing else moves it: {hat}'
+    if boxed != 60.0:
+        return f'Asleep alone in an empty box is no comfort: {boxed}'
     return None
 
 
-def _verify_sweet_dilute_readout(readout):
-    fader = _sweet_of(readout, 1)
-    if fader is None or not 59.0 < fader < 59.8:
-        return f'A calm body that eats nothing fades 0.2 a minute, not a point a minute: {fader}'
-    return None
-
-
-add('sweet_dilute', 'body', '甜度：吃饭冲淡，喝饮料不冲淡', '甜度：吃饭冲淡，喝饮料不冲淡',
-    '两只甜度 60 的成年灵梦，都很平静。左边的营养 0，周围的苹果逐个吃：每吃一个，甜度按吃下的营养比例降下去（日志 [mind] dilute），吃几个看它的胃口，每一餐剩下的比例都按吃下的营养算；'
-    '之后它渴了，你喂它酸奶饮料，喝饮料不冲淡。右边的什么也不吃，只每分钟慢慢褪 0.2。',
+add('sweet_calm', 'body', '甜度：平静时只随舒心回落，空笼里睡觉不降', '甜度：平静时随舒心回落',
+    '三只子油，甜度都是 60、都很平静（不安 10）；用望远镜看甜度。左边的：你一直摸它，每被摸一下甜度就降一点，摸着的时候也在慢慢降。'
+    '中间的：你取下它的头饰，过 5 秒还给它，还回去那一下甜度一次降约 7。右边的在玻璃围栏里独自睡着：没有谁安抚它，甜度一直是 60。'
+    '日志 [mind] sweet 每分钟一行（steady 是持续的舒心降了多少，relief 是一次性的开心事降了多少），[mind] sweet relief 给出每次降甜的起因。',
     '约 2 分钟', [
-        yk('reimu', -4, 0, 'eater', label='吃苹果', uuid=_SD['eater'], nutrition=0, lead=True),
-        *[item('minecraft:apple', 1, -9 + 2 * i, 4, 'food') for i in range(6)],
-        # Four glass walls only: a filled outline would also lay its floor and roof through the fader.
-        box(4, 0, -2, 8, 1, -2, 'minecraft:glass'), box(4, 0, 2, 8, 1, 2, 'minecraft:glass'),
-        box(4, 0, -1, 4, 1, 1, 'minecraft:glass'), box(8, 0, -1, 8, 1, 1, 'minecraft:glass'),
-        yk('reimu', 6, 0, 'fader', label='不吃（玻璃里）', uuid=_SD['fader'], nutrition=100),
-        set_status('eater', 'mood.sweetness', 60), set_status('fader', 'mood.sweetness', 60),
-        set_status('eater', 'mood.unease', 15), set_status('fader', 'mood.unease', 15)],
-    env=DAY, vantage=(0, 10), note=NEW, give=['mcyukkuri:yogurt_drink 4'],
-    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('eater', '吃的'), ('fader', '不吃的'))],
-    smoke=dict(ticks=3500, commands=_sd_commands,
-               readout=[_sweet_read('eater'), _sweet_read('fader')],
-               forbid=[r'\[body\][^\n]* invariant\b'],
-               expect=[rf'\[mind\][^\n]* uuid={_SD_LOG["eater"]} [^\n]*? dilute gain='],
-               verify=_verify_sweet_dilute, verify_readout=_verify_sweet_dilute_readout))
+        yk('reimu', -6, 0, 'rubbed', stage='child', label='一直被摸', uuid=_SC['rubbed'], self_control=70, lead=True),
+        yk('reimu', 0, 0, 'hat', stage='child', label='取走又还回头饰', uuid=_SC['hat'], self_control=70),
+        *_glass_pen(7),
+        yk('reimu', 7, 0, 'boxed', stage='child', label='独自睡着', uuid=_SC['boxed'], energy=0, rest_wait=0, self_control=70),
+        *[set_status(name, 'mood.sweetness', 60) for name in _SC], *[set_status(name, 'mood.unease', 10) for name in _SC]],
+    env=DAY, vantage=(0, 10), note=NEW, give=['minecraft:spyglass'],
+    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('rubbed', '被摸的'), ('hat', '头饰的'), ('boxed', '睡着的'))],
+    smoke=dict(ticks=_SC_TICKS, commands=_sc_commands, readout_at=(300,),
+               readout=[_sweet_read('rubbed'), _sweet_read('hat'), _sweet_read('boxed'), f'yukkuri status {sel("boxed")} raw'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[mind\][^\n]* non-yukkuri onset'],
+               expect=[rf'\[mind\][^\n]* uuid={_SC_LOG["rubbed"]} [^\n]*? sweet gain=',
+                       rf'\[mind\][^\n]* uuid={_SC_LOG["hat"]} [^\n]*? sweet relief cause=returned_accessory ',
+                       rf'\[interaction\][^\n]*care result; actor=\S+ action=RUB success=true'],
+               verify=_verify_sweet_calm, verify_readout=_verify_sweet_calm_readout))
 
 
 # ---- SW-03b: asleep, only pain lands --------------------------------------------------------------------------------------------------------------
@@ -222,8 +224,8 @@ def _verify_sweet_sleep(window):
         return 'The blow on the sleeper was not felt'
     if not re.search(rf'\[interaction\][^\n]*care result; actor=\S+ action=DISLIKE success=true', window):
         return 'The insult was never said'
-    if not pain[0][7] > 0:
-        return f'The uneasy sleeper deposited nothing for its pain: {pain[0]}'
+    if not pain[0][3] > 0:
+        return f'The sleeper felt nothing of its pain: {pain[0]}'
     if not re.search(rf'\[status\][^\n]* uuid={_SS_LOG} t=\d+ [^\n]*needs.sleeping: true -> false', window):
         return 'The blow did not wake the sleeper'
     return None
@@ -268,8 +270,8 @@ def _verify_sweet_freeze(window):
     released = re.search(rf'\[transport\][^\n]* uuid={_SF_LOG} [^\n]* action=release result=committed ', window)
     if not (captured and released and captured.start() < released.start()):
         return f'The body must be captured, then released: captured={bool(captured)} released={bool(released)}'
-    if re.search(rf'\[mind\][^\n]* uuid={_SF_LOG} [^\n]*? (?:shock|dilute) ', window):
-        return 'The frozen body was shocked or fed'
+    if re.search(rf'\[mind\][^\n]* uuid={_SF_LOG} [^\n]*? (?:shock|sweet) ', window):
+        return 'The frozen body was shocked or its sweetness moved'
     return None
 
 

@@ -145,7 +145,7 @@ public final class LeafSwaddle {
         if (wearClock % EFFECT_TICKS == 0) {
             float hygiene = life.hygiene(), unease = entity.mind().unease();
             if (soil == 0) {
-                life.changeHygiene(1); entity.mind().add(-1, "leaf_swaddle");
+                life.changeHygiene(1); entity.mind().soothe(1, "leaf_swaddle");
             } else {
                 // The cost follows the soiled stage the wrap shows (wearBits), not the raw volume: a newborn's wrap is as unpleasant as a child's.
                 float stage = (float)Math.ceil(soil) + neglectStage() - 1;

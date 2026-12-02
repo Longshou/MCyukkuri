@@ -146,7 +146,7 @@ public final class PetCare {
                 swaddle = false; syncWear(); giveBack(swaddleStyle.stack(), null);
                 GameplayLog.event(animal, "interaction", "swaddle off reason={} style={}", !animal.pet().isPet() ? "not_pet" : !swaddleAge() ? "outgrown"
                         : animal.isOnFire() ? "fire" : "water", swaddleStyle.id);
-            } else if (++swaddleClock >= 1200) { swaddleClock = 0; animal.pet().addStress(-1); } // calms it: stress eases twice as fast while swaddled
+            } else if (++swaddleClock >= 1200) { swaddleClock = 0; animal.mind().soothe(1, "pet"); } // calms it: stress eases twice as fast while swaddled
         }
         if (animal.level().getGameTime() % 40 == 0 && animal.visibleWear() != animal.wornBits()) syncWear();
     }
