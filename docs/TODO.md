@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| F1 捕食种捕杀后吃遗体、体力空档巡游 | `.worktrees/wp-pred-hunger` | body/BodyLife.java predator/PredatorLife.java |
 
 ## 计划与优先级（12-03）
 
