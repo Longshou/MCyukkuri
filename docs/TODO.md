@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 12-03 试玩反馈入档与计划登记；派活分工调整 | `.worktrees/docs-fb1203-plan` | docs/TODO.md,docs/roles/lead.md |
 
 ## 计划与优先级（12-03）
 
