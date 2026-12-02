@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | F5 灵梦发根穿模（美术补发根＋发根摆动限制） | `.worktrees/wp-hair-root` | Reimu model sources pose/HairSim.java |
 | F6 馅料颜色按种族（碎屑、馅块、馅渍、呕吐吐馅） | `.worktrees/wp-filling-palette` | hair_wounds palettes, client/BodyEffectsRenderer.java, WoundRenderer, BodyFoodMouthRenderer, body/BodyLife.java hitParticles, art/props/body-marks/core_filling.py |
+| F8 非油症持续失神张嘴脸与僵直动作（美术） | `.worktrees/wp-non-yu-art` | expressions author_feeling_faces, motions lore non-yu, moments.json, YukkuriAction.java, Behaviors.java |
 
 ## 计划与优先级（12-03）
 
