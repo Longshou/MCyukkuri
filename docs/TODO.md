@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | F5 灵梦发根穿模（美术补发根＋发根摆动限制） | `.worktrees/wp-hair-root` | Reimu model sources pose/HairSim.java |
 | F8 非油症持续失神张嘴脸与僵直动作（美术） | `.worktrees/wp-non-yu-art` | expressions author_feeling_faces, motions lore non-yu, moments.json, YukkuriAction.java, Behaviors.java |
-| F10 尸臭随距离与腐烂连续变化、按关系提高忍受、腐烂遗体不可食 | `.worktrees/wp-stench-gradient` | body/RemainsRot.java body/CorpseFood.java social/Cannibalism.java social/Bonds.java mind/EmotionCourse.java mind/MindLife.java status/StatusKey.java entity/RoamingGoal.java |
 
 ## 计划与优先级（12-03）
 
