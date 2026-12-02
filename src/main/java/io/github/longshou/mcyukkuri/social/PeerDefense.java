@@ -58,7 +58,7 @@ public final class PeerDefense extends Goal {
         if (now < nextPuffResponse) {
             // Inside the answer cooldown the puff is still seen: a glance, unless the body is already showing its answer. The glance
             // face only displaces what may be displaced, so repeated puffs cannot strip a pain, danger or bound face.
-            if (!active()) {
+            if (!active() && !entity.predator().hunting()) {
                 entity.getLookControl().setLookAt(source, 30, 30);
                 if (entity.showReaction("surprise", "", FaceTier.Tier.SHORT)) entity.beat("puff_glance", "surprise", "");
             }
@@ -127,7 +127,8 @@ public final class PeerDefense extends Goal {
     }
 
     private int importance() {
-        if (entity.family().prioritizesBirth() || entity.grief().protecting() || entity.life().hotFloor().active()) return 100;
+        // A hunt beat in progress is its own visible answer: the hunter keeps its hunt face and speaks no startle line.
+        if (entity.family().prioritizesBirth() || entity.grief().protecting() || entity.life().hotFloor().active() || entity.predator().hunting()) return 100;
         if (entity.life().nutrition() < 10 || entity.life().energy() <= 10) return 90;
         if (entity.family().active() || entity.life().mealTicks() > 0 || active()) return 75;
         if (entity.life().hasUrgentNeed() || entity.settlement().duties().active() || entity.forageTrip().outing()) return 60;

@@ -218,6 +218,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             default -> biteTicks > 0 ? "biting" : "";
         };
     }
+    /** True while a hunt beat owns the face (takeoff to feed): a hunting body is not startled out of it by a puff. */
+    public boolean hunting() { return !activityFace().isEmpty(); }
     /** A starving or badly hurt hunter still presses on but its stare is strained. */
     private boolean strained() {
         return animal.life().nutrition() < 10 || animal.getHealth() < animal.getMaxHealth() * .5f;
