@@ -104,8 +104,10 @@ public final class WoundComfort {
     private long hurtAt = -1;
     /** The cowed parent this young first saw (null: none), when, and how long it hesitates before it comes (-1: it does not). */
     private UUID kinSeen;
-    private long kinSeenAt;
+    private long kinSeenAt, kinLast;
     private int kinDelay;
+    /** A cowed parent out of reach this long (ticks, 15 s) is a parent it lost sight of: its hesitation starts over. */
+    private static final int KIN_GRACE = 300;
 
     public WoundComfort(YukkuriEntity entity) { this.entity = entity; }
 
@@ -304,9 +306,14 @@ public final class WoundComfort {
             double distance = entity.distanceToSqr(other);
             // Keep the encounter-order winner for an exact-distance tie, as the stable sort did.
             if (why == null && distance < nearest) { found = other; nearest = distance; }
+            // Its own cowed parent in reach that it does not go to now: the real reason (limited per reason).
+            if (why != null && "chastened".equals(needReason(other)) && Bonds.parentOf(other, entity)) {
+                String reason = why;
+                GameplayLog.limited(entity, "kin", "comfort_held_" + why.replaceAll("\\d+", ""), 200, "comfort held back child={} parent={} reason={}",
+                        () -> new Object[]{entity.getId(), other.getId(), reason});
+            }
         }
         boolean cowed = found != null && "chastened".equals(needReason(found));
-        if (!cowed) kinSeen = null;
         if (found == null) return false;
         if (cowed) return comeToCowedParent(found);
         float roll=entity.getRandom().nextFloat();
@@ -329,7 +336,11 @@ public final class WoundComfort {
     private boolean comeToCowedParent(YukkuriEntity parent) {
         long now = level().getGameTime();
         var feeling = parent.mind().feeling();
-        if (!parent.getUUID().equals(kinSeen)) {
+        // The wait is the young's own hesitation: scans that find the parent out of reach (the young busy, the parent in the middle of a
+        // beat) do not restart it, only a long gap does (it lost sight of her for good).
+        boolean fresh = !parent.getUUID().equals(kinSeen) || now - kinLast > KIN_GRACE;
+        kinLast = now;
+        if (fresh) {
             var me = entity.life().personality();
             float eager = KinComfort.eagerness(me.attachment(), me.boldness(), entity.family().growthProgress());
             double dread = feeling.about() == null ? 0 : SocialDisposition.ownerDread(parent, feeling.about());

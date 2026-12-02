@@ -2765,9 +2765,10 @@ def _kin_comfort_check(window):
         if not notice:
             return f'The young of {parent} must notice its cowed parent, got none'
         comes[parent] = _field(notice[0][1], 'delay')
-        # A scan that loses the parent (the young busy, or not seeing her) takes the notice again: every notice of one young says the same.
-        if len({_field(m, 'delay') for _, m in notice}) != 1:
-            return f'The young of {parent} must always read the same delay from the same numbers, got {notice}'
+        # A notice read again after a long gap (the young lost sight of her) reads the same numbers; only its growth drifts a tick or two.
+        delays = {_field(m, 'delay') for _, m in notice}
+        if delays != {'never'} and ('never' in delays or max(map(int, delays)) - min(map(int, delays)) > 5):
+            return f'The young of {parent} must read the same delay from the same numbers, got {notice}'
     if comes['pb'] != 'never':
         return f'A young that does not cling never comes to its parent, got delay={comes["pb"]}'
     if _kc_lines(window, 'kin', 'comfort approach ', 'cb') or _kc_lines(window, 'kin', 'embrace ', 'cb') or _kc_lines(window, 'course', 'eased_by_kin ', 'pb'):
