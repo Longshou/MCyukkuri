@@ -119,6 +119,8 @@ public final class ForageGoal extends Goal {
     /** The search here already came up empty and would run unchanged: the body rests on its other drives instead of re-running it. */
     private boolean searchedOut() {
         float n = entity.life().nutrition();
+        // A meal that lifts it out of urgent hunger ends that hunger's search: the next hunger searches afresh.
+        if (n >= HungerDrive.URGENT) { fruitless.forget(); return false; }
         return fruitless.stands(entity.getX(), entity.getZ(), sweepReach(), HungerDrive.sweepAttempts(n),
                 HungerDrive.retryWidening(entity.life().personality().boldness()));
     }
@@ -335,8 +337,9 @@ public final class ForageGoal extends Goal {
                         "search sweep destination={} moving={} nutrition={} rain={} elapsed={} reach={} refused(noPoint,step,threat,route)={}", () -> new Object[]{searchSpot,
                         !entity.getNavigation().isDone(),entity.life().nutrition(),level().isRainingAt(entity.blockPosition()),elapsed,reach,java.util.Arrays.toString(refused)});
                 // Nothing to eat in reach and nowhere to walk: that is a fact about this ground, not a reason to ask again in ten ticks.
-                // The search ends (canContinueToUse) and stays ended while it would run unchanged.
-                if (searchSpot == null && scanMissed) {
+                // The search ends (canContinueToUse) and stays ended while it would run unchanged. A refusal by a threat zone is no
+                // fact about the ground (the threat passes), so it is not remembered.
+                if (searchSpot == null && scanMissed && refused[2] == 0) {
                     fruitless.remember(entity.getX(), entity.getZ(), reach, attempts);
                     String tell = showHunger();
                     GameplayLog.event(entity, "forage", "search came up empty reach={} attempts={} nutrition={} tell={}",
