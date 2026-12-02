@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 甜度 P3：美术（失神泪脸、泪痕三档、甜度台词） | `.worktrees/wp-sweet-art` | standards/yukkuri-library face sources (glazed_teary, stain overlay), dialogue lines edge_mutter/betrayed/no_hope/sweet_taste/lick_sweet |
-| 甜度 v4 P3：苦闷单轨产甜、舒适降甜、个体崩溃点 | `.worktrees/wp-sweet-level` | src/main/java/io/github/longshou/mcyukkuri/mind/Sweetness.java, src/main/java/io/github/longshou/mcyukkuri/mind/MindLife.java, src/main/java/io/github/longshou/mcyukkuri/life/LifeMeal.java, src/main/java/io/github/longshou/mcyukkuri/family/FamilySeparation.java, src/main/java/io/github/longshou/mcyukkuri/mind/Naming.java, src/test/java/io/github/longshou/mcyukkuri/mind/SweetnessTest.java, scripts/museum_scenarios_parts/09c_sweetness.py, scripts/museum_scenarios_parts/10_pond_life_topics.py, scripts/museum_scene_numbers.json, docs/features/behavior-and-mind.md, wiki/hakkei-reference/world/rules.md |
 
 ## 玩法待办
 
