@@ -70,13 +70,11 @@
 
 未顺手修好的既有问题；总负责人开包修复，修好即删，涉及玩法取舍的才交用户评判。
 
-1. 献身护崽 `sacrifice`：捕食种俯冲时表情为 `surprise`，场景声明 `biting`，表情禁止项失败；主线 ddf0440f2 同样 0/2。
-2. 加工所后半段 `factory_back_half`：卡顿检查（LAG）失败，进度、跳跃、观察点三项存疑（5fa7eabc3 合入冒烟），未与主线对照。
-3. 普通食尸 `carrion`：结局存疑、账目检查（LEDGER）失败（wp-corpse-niche 作者与合入冒烟均出现），未查原因。
-4. 隔墙听见捕食种：`Reactions.menacing` 让 6 格内的普通种隔着墙也察觉捕食种并逃开（尸臭场景布景时发现）；用户裁定要视线：只有看得见捕食种才察觉，隔墙不算，待开包修复。
-5. 献身遗体不臭无场景演出：`offering` 冒烟窗口内献身未发生（两只幼崽约 1280 tick 起饥饿受伤，场景声明的风险）。
-6. 其余身体类场景（R6）没有冒烟期望，无法冒烟（carrion、remains_rot、offering 已补）。
-7. 关栏里的饥饿个体约每 200 tick 重扫一次找食（`sweet_hold` 冒烟 LOOP 检查失败，只报告不拦合入；wp-sweet-level 作者上报）。
+1. 献身护崽 `sacrifice`：约半数冒烟中亲油先看见芙兰、带孩子一起逃，没进入护崽判定，芙兰咬死孩子（俯冲表情已修，wp-preexisting-scenes）；待 wp-menacing-sight 合入后重新布景，让亲油在芙兰选定孩子后才看见它。
+2. 加工所后半段 `factory_back_half`：排查（.local/refactor/reports/investigate-smoke-2-3-7.md）为检查器与布景问题：卡顿是解除场景定格那一 tick 的固定尖峰，进度未认哀伤情绪进程，跳跃含机械臂放入矿车时约 0.2 格的落座顿挫（真问题）与矿车乘客的检查漏洞，观察点被石墙挡住；待开包 wp-smoke-verifiers。
+3. 普通食尸 `carrion`：账目检查漏认 `body meal handed off` 交接（检查器，并入 wp-smoke-verifiers）；咬到一半被打断吐出的那口肉不回尸体、凭空消失（守恒漏洞，`LifeMeal`／`CorpseFood`，待开包）。
+4. 隔墙听见捕食种：`Reactions.menacing` 让 6 格内的普通种隔着墙也察觉捕食种并逃开（尸臭场景布景时发现）；用户裁定要视线：只有看得见捕食种才察觉，隔墙不算；修复中（wp-menacing-sight）。
+5. 关栏里的饥饿个体原地打转到饿死：`ForageGoal` 每 30–40 tick 全量找食、每 10 tick 寻路扫一圈，条件不变仍重复（`sweet_hold` LOOP）；修法定为记住“这里找过没有”，换位置或饿到搜索范围变大才重找，其间休息或向看得见的玩家讨食，待开包。
 
 ## 流程与工具
 
