@@ -583,7 +583,9 @@ add('sacrifice', 'weather', '亲油引开捕食种保护孩子', '亲油引开�
     '芙兰先选小灵梦，亲油决定帮助后靠近、噗咕挑衅，芙兰转怒追亲油，亲油再逃跑；读protection阶段与真实目标，子油按亲密度和友善度分支说话，保留真实拒绝及危险。转怒后为战斗态：俯冲命中1.5伤、两次命中至少隔2秒、不产生食物；亲油被杀后芙兰原地稳住约5秒；读predator的mode、rest。'
     '低意愿对照：生成后立刻点“亲油友善降到10”，仍有机会引开追击；读 behavior.protection 的 chance、decision，不能以一次仍追亲油判失败',
     '约 30 秒内；概率行为可重新生成对比', [
-        yk('reimu', 0, 0, 'parent', uuid=_guard_parent, yaw=-90, lead=True, label='亲油', friendliness=90, boldness=60, attachment=60, intelligence=20, **pair_ready()),
+        # A U-shaped fence open to the east keeps the idle parent from strolling away from the predator, so she stays side-on or facing it (a timid cone is wide).
+        box(-2, 0, -3, -2, 0, 3, 'minecraft:oak_fence'), box(-2, 0, -3, 4, 0, -3, 'minecraft:oak_fence'), box(-2, 0, 3, 4, 0, 3, 'minecraft:oak_fence'),
+        yk('reimu', 0, 0, 'parent', uuid=_guard_parent, yaw=-90, lead=True, label='亲油', friendliness=90, boldness=40, attachment=60, intelligence=20, **pair_ready()),
         yk('reimu', 7, 1, 'child', stage='child', uuid=_guard_child, yaw=-90, label='子油', nutrition=95, kin=kin_of(Mother=_guard_parent)),
         yk('flandre', 15, 0, 'pred', yaw=90, label='捕食者', nutrition=100, energy=100), set_status('pred', 'needs.nutrition', 10),
         # A child raised by her is close to her (the worry reaction needs affinity >= 40).
