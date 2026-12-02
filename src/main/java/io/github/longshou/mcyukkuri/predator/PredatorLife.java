@@ -352,11 +352,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean hungry() { return animal.life().canEat() && animal.life().nutrition() < huntLine(); }
     /**
      * A homeless hungry hunter too spent to pounce lies down where it stands (the life sleep takes it, and its hunger no longer wakes it):
-     * below its rest line, and once asleep until it can pounce. A hunter with a home goes home to rest instead (canUse).
+     * below its rest line, and once asleep for the whole sleep (the life sleep's own hunger wake ends it), not a one-second nap that
+     * a fast sleep refill would end at the hunt line. A hunter with a home goes home to rest instead (canUse).
      */
     public boolean spent() {
         if (!EcologyRoutines.predator(animal) || !animal.family().adult() || animal.life().homeStand() != null || !hungry()) return false;
-        return animal.life().energy() < (animal.life().isSleeping() ? huntEnergyLine() : restLine());
+        return animal.life().isSleeping() || animal.life().energy() < restLine();
     }
     private double restLine() { return PredatorStamina.restLine(animal.life().personality().boldness()); }
     /**

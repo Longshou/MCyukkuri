@@ -313,7 +313,7 @@ add('pred_range', 'weather', '饥饿芙兰远远飞来追猎灵梦', '饥饿芙�
     reads=[('读远猎', f'yukkuri status {sel("range_pred")} raw'), ('读远猎猎物', f'yukkuri status {sel("range_prey")} raw')])
 
 add('pred_spent', 'weather', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下',
-    '无家的芙兰饥饿（营养 10）、体力 23，附近既无猎物也无遗体：她不发呆，落地慢步巡游找食；体力随之降到她的休息线（15–20，胆量 50 约 17.5）以下，就地躺下睡，睡到能扑猎（约 27）为止，再接着巡游',
+    '无家的芙兰饥饿（营养 10）、体力 23，附近既无猎物也无遗体：她不发呆，落地慢步巡游找食；体力随之降到她的休息线（15–20，胆量 50 约 17.5）以下，就地躺下睡足一觉（约 20 秒），醒来体力回满再接着找食',
     '约 1 分钟', [
         yk('flandre', 0, 0, 'spent_pred', lead=True, nutrition=10, energy=23, boldness=50, rest_wait=0)],
     env=DAY, spot='pred', vantage=(0, 14),

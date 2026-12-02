@@ -746,7 +746,7 @@ public final class YukkuriLife {
     private String needWakeCause() {
         if (thirstUrgent()) return "thirst";
         if (toiletUrgent()) return "toilet";
-        // A hungry hunter too spent to pounce has nothing to get up for: it sleeps until it can (PredatorLife#spent).
+        // A hungry hunter too spent to pounce has nothing to get up for: it sleeps the sleep out (PredatorLife#spent).
         if (nutrition < HungerDrive.wakeLevel(personality.boldness()) && canEat() && !entity.predator().spent()) return "hunger";
         return entity.family().hasChildAwaitingFeed() ? "child_hungry" : null;
     }
