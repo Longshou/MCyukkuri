@@ -2121,9 +2121,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         rest(EAT_PAUSE, "prey_kill");
         return true;
     }
+    /** Prey within 8 blocks that see the pursuit bolt; seeing goes through the shared sight (view cone, no wall), not a bare ray. */
     private void alertPrey() {
         for (var target : level().getEntitiesOfClass(YukkuriEntity.class, animal.getBoundingBox().inflate(8),
-                y -> !EcologyRoutines.predator(y) && y.isAlive() && !y.inert() && y.hasLineOfSight(animal)))
+                y -> !EcologyRoutines.predator(y) && y.isAlive() && !y.inert() && Senses.sees(y, animal)))
             target.frightenFrom(animal);
     }
     /** Prey out of sight for a real interval is lost; any sight of it starts the count again. */
