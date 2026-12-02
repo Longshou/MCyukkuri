@@ -1,4 +1,4 @@
-# The sweetness of the filling (field `body`, scenes BD-29..32; docs/features/behavior-and-mind.md#情绪链): sweetness rises only in distress,
+# The sweetness of the filling (field `body`, scenes BD-29..33 (BD-31 is stench_niche); docs/features/behavior-and-mind.md#情绪链): sweetness rises only in distress,
 # by how deep (`[mind] sweet` minute lines), falls only by the comfort a calm body feels (the same minute line, and `[mind] sweet relief` for a
 # one-off comfort), and each body breaks at its own point B = 88 + 8 x self-control / 100. A perceived shock only moves unease (`[mind] shock`).
 # The operator is the scenario player (`tool_operator`); rubs and the hat taken and given back are the real actions.
@@ -40,7 +40,7 @@ def _glass_pen(x):
             box(x - 2, 0, -1, x - 2, 1, 1, 'minecraft:glass'), box(x + 2, 0, -1, x + 2, 1, 1, 'minecraft:glass')]
 
 
-# ---- BD-31: only distress sweetens, by its depth; the breaking point is each body's own ---------------------------------------------------------
+# ---- BD-32: only distress sweetens, by its depth; the breaking point is each body's own ---------------------------------------------------------
 _SHD = {name: uid('sweet_hold', name) for name in ('sedated', 'hatless', 'calm', 'breaker')}
 _SHD_LOG = {name: _uuid_text('sweet_hold', name) for name in _SHD}
 _SHD_TICKS = 3600
@@ -135,7 +135,7 @@ add('sweet_hold', 'body', '甜度：只有苦闷才变甜，越深越快；崩�
                verify=_verify_sweet_hold, verify_readout=_verify_sweet_hold_readout))
 
 
-# ---- BD-32: a calm body loses sweetness only by the comfort it feels ---------------------------------------------------------------------------------
+# ---- BD-33: a calm body loses sweetness only by the comfort it feels ---------------------------------------------------------------------------------
 _SC = {name: uid('sweet_calm', name) for name in ('rubbed', 'hat', 'boxed')}
 _SC_LOG = {name: _uuid_text('sweet_calm', name) for name in _SC}
 # A rub holds its pose 40 ticks and the next one waits out the 20-tick contact pause; every 80 ticks lands each rub.
