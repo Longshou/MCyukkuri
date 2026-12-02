@@ -280,14 +280,14 @@ def progress(rows, records=()):
         wa, wb = stationary_waits.get((a['u'], a['t'])), stationary_waits.get((b['u'], b['t']))
         return (wa is not None and wb is not None and wa[:2] == wb[:2] and wb[2] > wa[2]
                 and not any(r['state'].get(k) for r in (a, b) for k in ('int', 'act')))
-    def course_clock(row):
-        i = bisect_right(feeling_ticks[row['u']], row['t']) - 1
-        return feeling_clocks[row['u']][i] if i >= 0 else None
     def course_advanced(a, b):
         # A bounded mood course (grief) that its CourseGoal is executing: elapsed moves toward its logged total.
-        # A frozen or reset clock logs no new value, so it earns nothing.
-        ca, cb = course_clock(a), course_clock(b)
-        return (ca is not None and cb is not None and ca[0] == cb[0] and ca[2] == cb[2] and ca[1] < cb[1] <= cb[2]
+        # Every clock value logged from a to b must be the same course and never fall, ending higher: a frozen clock earns nothing,
+        # and a course that ends or restarts in between (a re-triggered course loop) earns nothing, whatever it reaches later.
+        ia, ib = (bisect_right(feeling_ticks[a['u']], row['t']) - 1 for row in (a, b))
+        clocks = feeling_clocks[a['u']][ia:ib + 1]
+        return (0 <= ia < ib and None not in clocks and all(c[0] == clocks[0][0] and c[2] == clocks[0][2] for c in clocks)
+                and all(x[1] <= y[1] for x, y in zip(clocks, clocks[1:])) and clocks[0][1] < clocks[-1][1] <= clocks[-1][2]
                 and any(str(goal).split('@')[0] == 'CourseGoal' for goal in b['state']['goals']))
     for actor, samples in actor_samples(rows).items():
         if is_prop(samples[0]['state']):
@@ -621,9 +621,11 @@ def jumps(samples, records=()):
                 else:
                     out.append(result('JUMP', 'no-evidence', 'host frame/carrier positions missing', b))
                     continue
-            elif sa.get('veh') and sa.get('veh') == sb.get('veh') and known(sa, 'vp') and known(sb, 'vp'):
+            elif (sa.get('veh') and sa.get('veh') == sb.get('veh') and known(sa, 'vp') and known(sb, 'vp')
+                  and distance(sa['vp'], sb['vp']) <= 1.2):
                 # A rider of a vanilla vehicle (a minecart, which has no trace of its own) is carried by it: the
                 # vehicle's displacement in the same tick explains that much. Its own offset on the seat stays checked.
+                # A vehicle step above vanilla's on-rail speed cap (1.2 blocks/tick) is itself a snap and is judged whole below.
                 r = distance([sb['p'][i] - sa['p'][i] - (sb['vp'][i] - sa['vp'][i]) for i in range(3)], [0, 0, 0])
             else:
                 # Subtract only the explicitly logged scene-setup input for this actor
@@ -1326,12 +1328,16 @@ def observations(records, issues=(), raw='', allow=(), end=(), seed=None, rerun=
     lag = [r for r in records if r['k'] == 'lag']
     # The harness releases the scene hold in one tick (`[scenario] hold off`); the first real AI evaluation of every body
     # lands on that tick, cold (class load, JIT: 250-900 ms on a fresh server). Only that one tick is harness warm-up, not scene work.
-    releases = {(r['run'], r['dim'], r['win'], r['t']) for r in records
-                if r['k'] == 'ev' and r.get('cat') == 'scenario' and r.get('msg', '').startswith('hold off')}
+    # The harness release is the window's first `hold off`; a scene's own later hold/release of one body is scene work and stays checked.
+    releases = {}
+    for r in records:
+        if r['k'] == 'ev' and r.get('cat') == 'scenario' and r.get('msg', '').startswith('hold off'):
+            key = (r['run'], r['dim'], r['win'])
+            releases[key] = min(releases.get(key, r['t']), r['t'])
     for r in lag:
         if 'stall_ms' in r and r['stall_ms'] > 5000:
             findings.append(result('LAG', 'fail', 'server stall', r, stack=r.get('stack'), ms=r['stall_ms']))
-        elif 'ms' in r and r['ms'] > 50 and (r['run'], r['dim'], r['win'], r['t']) in releases:
+        elif 'ms' in r and r['ms'] > 50 and releases.get((r['run'], r['dim'], r['win'])) == r['t']:
             findings.append(result('LAG', 'pass', 'harness warm-up at scene hold release', r, ms=r['ms'], recorder_ms=r.get('rec_ms')))
         elif 'ms' in r and r['ms'] > 50:
             findings.append(result('LAG', band(r['ms'], 50, 500), 'tick work (ms)', r, ms=r['ms'], recorder_ms=r.get('rec_ms')))

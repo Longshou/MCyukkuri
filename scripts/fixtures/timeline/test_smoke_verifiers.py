@@ -46,6 +46,14 @@ class Lag(unittest.TestCase):
     def test_another_windows_release_does_not_excuse_the_tick(self):
         self.assertEqual(lag_verdicts(RELEASE, window='other')[1], 'fail')
 
+    def test_a_scene_staged_release_later_in_the_window_is_scene_work(self):
+        rows = [record('win', 0, None, scene='fixture', field='land'), state(0), state(RELEASE + 300),
+                record('ev', RELEASE, None, cat='scenario', msg='hold off mobs=2'),
+                record('ev', RELEASE + 200, None, cat='scenario', msg='hold off mobs=1'),
+                record('lag', RELEASE + 200, None, ms=570.0, rec_ms=.6)]
+        report = checks.observations(rows)
+        self.assertEqual(next(f['verdict'] for f in report['summary'] if f['check'] == 'LAG'), 'fail')
+
 
 def grief(count, step=20, total=3583, kind='grief'):
     return [record('ch', t, key='mood.feeling', a=f'{kind} stage=peak strength=0.18 elapsed={t - step}/{total} about=x' if t else 'none',
@@ -79,6 +87,24 @@ class Progress(unittest.TestCase):
     def test_another_actors_course_does_not_count(self):
         self.assertIn('fail', self.verdicts([r | {'u': HOST} for r in grief(1300)]))
 
+    def test_a_course_restarting_in_a_loop_is_not_progress(self):
+        # A terror course re-triggered every 100 ticks: elapsed rises inside each cycle, then starts over (same total).
+        def loop(cycle):
+            out = []
+            for start in range(0, 1300, cycle):
+                for t in range(start, min(start + cycle, 1300), 20):
+                    out.append(record('ch', t, key='mood.feeling', a='x',
+                                      b=f'terror stage=onset strength=0.40 elapsed={t - start + 14}/1200 about=x'))
+            return out
+        self.assertIn('fail', self.verdicts(loop(100)))
+        # Each cycle a little longer, so a later cycle passes the elapsed it had reached before: still a loop.
+        growing, start, cycle = [], 0, 100
+        while start < 1300:
+            growing += [record('ch', t, key='mood.feeling', a='x', b=f'terror stage=onset strength=0.40 elapsed={t - start + 14}/1200 about=x')
+                        for t in range(start, min(start + cycle, 1300), 20)]
+            start, cycle = start + cycle, cycle + 40
+        self.assertIn('fail', self.verdicts(growing))
+
     def test_ended_course_stops_counting(self):
         ended = grief(100) + [record('ch', 100, key='mood.feeling', a='grief stage=peak strength=0.18 elapsed=80/3583 about=x', b='none')]
         self.assertIn('fail', self.verdicts(ended))
@@ -108,6 +134,13 @@ class Jump(unittest.TestCase):
 
     def test_the_small_settle_stays_below_the_report_line(self):
         self.assertFalse(self.verdicts(ride(snap=.05)))
+
+    def test_a_snapping_vehicle_is_not_excused(self):
+        rows = ride()
+        for row in rows[4:]:
+            row['st']['p'][0] += 3
+            row['st']['vp'][0] += 3
+        self.assertEqual(self.verdicts(rows), {'fail'})
 
     def test_vehicle_change_between_ticks_is_not_excused(self):
         rows = ride()
