@@ -290,7 +290,7 @@ public final class OperationLife {
                 // A lesson or a habit waiting for the owner's word is answered by that word; otherwise it is plain kind words.
                 if (pet.lessons().praise(player) || pet.care().praise(player)) yield true;
                 // Plain praise warms the bond (with its cooldown) but teaches nothing: obedience only grows from praise that answers a lesson or habit.
-                if (entity.life().personality().praised(player.getUUID())) entity.mind().felt(EmotionEvent.PRAISED);
+                if (entity.life().personality().praised(player.getUUID())) entity.mind().feltBy(EmotionEvent.PRAISED, player.getUUID());
                 else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic pleased face.
                 if (!pet.conscience().judged(player, Penance.Verdict.FORGIVEN, false)) praiseKindness(player);
@@ -299,7 +299,7 @@ public final class OperationLife {
                 yield true;
             }
             case DISLIKE -> {
-                if (entity.life().personality().slighted(player.getUUID())) entity.mind().felt(EmotionEvent.FRIGHTENED);
+                if (entity.life().personality().slighted(player.getUUID())) entity.mind().feltBy(EmotionEvent.INSULTED, player.getUUID());
                 else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic startled face.
                 if (!entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false))
@@ -318,7 +318,7 @@ public final class OperationLife {
                 // A carried pet is stroked where it is held: the stroke's own pose would be a second owner of the body.
                 if(pose==Pose.LIFT)stroked(player);
                 else if(!begin(player,Pose.RUB,40,null))yield false;
-                if(entity.life().personality().talk(player.getUUID(),true))entity.mind().felt(EmotionEvent.COMFORTED);
+                if(entity.life().personality().talk(player.getUUID(),true))entity.mind().feltBy(EmotionEvent.COMFORTED,player.getUUID());
                 // A stroke on a pet that denied drops the matter; otherwise it answers a penance, or is the plain pleased face.
                 var conscience=entity.pet().conscience();
                 if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))kindness(player,EmotionCourse.Kindness.RUB,"gentle");

@@ -421,7 +421,7 @@ public final class BodyLife {
             hitParticles(strike,hit.source());
             if(BodySigns.open(placed)&&!hit.source().is(DamageTypeTags.IS_FIRE))emitWound("hit",loss,placed);
             // A body fighting on answers a light wound with anger, not fright (YukkuriEntity#fightsOn, HD-04).
-            if(entity.isAlive())entity.mind().wounded(entity.fightsOn());
+            if(entity.isAlive())entity.mind().wounded(entity.fightsOn(),hit.source().getEntity()==null?null:hit.source().getEntity().getUUID());
             // Human staff never break a bystander by their own violence; the player still can.
             witnessInjury(hit.source().getEntity() instanceof HumanNpc ? Naming.NAMING_CEILING : 100,hit.source().getEntity());
         }
@@ -464,7 +464,7 @@ public final class BodyLife {
         lastWitness=now;
         for(var witness:level.getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(8),other->other!=entity&&other!=attacker&&other.isAlive()
                 &&!other.life().isSleeping()&&other.distanceToSqr(entity)<=64&&other.hasLineOfSight(entity))){
-            witness.mind().feltBelow(EmotionEvent.WOUND_DISTRESS, ceiling);witness.showAmbient("surprise","",60);
+            witness.mind().feltBelow(EmotionEvent.WITNESSED_WOUND, ceiling);witness.showAmbient("surprise","",60);
         }
     }
     /** A point on the underside (lowest fifth of the skin) where a hot floor or campfire touches the sole. */

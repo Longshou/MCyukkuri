@@ -21,9 +21,11 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.HumanWorld;
+import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.item.CarrierContents;
 import io.github.longshou.mcyukkuri.item.CarrierRelease;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import io.github.longshou.mcyukkuri.life.Consumables;
@@ -253,6 +255,9 @@ public final class ScenarioCommands {
                                 .executes(c -> staffTool(c, "release"))))
                         .then(Commands.literal("pickup").then(Commands.argument("target", EntityArgument.entity())
                                 .executes(c -> staffTool(c, "pickup"))))))
+                // The mind side of one blow, without the damage (a scene that strikes for minutes would kill its subject): the same shock a wound raises.
+                .then(Commands.literal("blow").requires(source -> source.hasPermission(2)).then(Commands.argument("target", EntityArgument.entity())
+                        .then(Commands.argument("magnitude", IntegerArgumentType.integer(1, 20)).executes(ScenarioCommands::blow))))
                 .then(Commands.literal("care_click").then(Commands.argument("target", EntityArgument.entity())
                         .then(Commands.argument("item", StringArgumentType.word()).executes(ScenarioCommands::careClick))))
                 // What the server would show the observer at this pet: the wheel's mode and the keys it offers (the client cannot be driven in a smoke run).
@@ -817,6 +822,15 @@ public final class ScenarioCommands {
     /** The wheel's actions on a held body, and its profile window: the observer must already be the pet's owner and near it. */
     private static final Set<String> WHEEL_CLICKS = Set.of("grip", "lift", "take_accessory", "release", "praise", "profile");
 
+    private static int blow(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        var target = yukkuri(c, "target");
+        if (target == null) return 0;
+        int magnitude = IntegerArgumentType.getInteger(c, "magnitude");
+        GameplayLog.event(target, "scenario", "action=blow magnitude={}", magnitude);
+        target.mind().shock(Sweetness.Channel.PAIN, magnitude, TOOL_OPERATOR, "wounded");
+        return 1;
+    }
+
     private static int careClick(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var target = yukkuri(c, "target");
         if (target == null) return 0;
@@ -904,11 +918,28 @@ public final class ScenarioCommands {
             }
             return InteractionDispatch.perform(owner, target, CareAction.valueOf(item.toUpperCase(java.util.Locale.ROOT))) ? 1 : 0;
         }
-        if (item.equals("cold") || item.equals("serving") || item.equals("rub") || item.equals("flick") || item.equals("ask") || item.equals("ask_good")
+        if (item.equals("return_accessory")) {
+            // The hat taken earlier is in the operator's pack: hand it back the way a player does, as the item used on the body.
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+            var previous = owner.getMainHandItem();
+            for (int slot = 0; slot < owner.getInventory().getContainerSize(); slot++) {
+                var stack = owner.getInventory().getItem(slot);
+                if (!(stack.getItem() instanceof AccessoryItem)) continue;
+                owner.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                try {
+                    return stack.interactLivingEntity(owner, target, InteractionHand.MAIN_HAND).consumesAction() ? 1 : 0;
+                } finally {
+                    owner.setItemInHand(InteractionHand.MAIN_HAND, previous);
+                }
+            }
+            return 0;
+        }
+        if (item.equals("cold") || item.equals("dislike") || item.equals("serving") || item.equals("rub") || item.equals("flick") || item.equals("ask") || item.equals("ask_good")
                 || item.equals("question") || item.equals("show_rump")) {
             if (!target.pet().ownedBy(TOOL_OPERATOR)) return 0;
             if (!(target.pet().presentOwner() instanceof FakePlayer owner) || !owner.getUUID().equals(TOOL_OPERATOR)) return 0;
             if (item.equals("cold")) return InteractionDispatch.perform(owner, target, CareAction.COLD) ? 1 : 0;
+            if (item.equals("dislike")) return InteractionDispatch.perform(owner, target, CareAction.DISLIKE) ? 1 : 0;
             if (item.equals("ask")) return InteractionDispatch.perform(owner, target, CareAction.ASK) ? 1 : 0;
             if (item.equals("ask_good")) return InteractionDispatch.perform(owner, target, CareAction.ASK_GOOD) ? 1 : 0;
             if (item.equals("question")) return InteractionDispatch.perform(owner, target, CareAction.QUESTION) ? 1 : 0;

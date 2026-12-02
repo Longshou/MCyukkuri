@@ -33,6 +33,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -68,6 +69,8 @@ public final class MindLife {
     /** Per minute while bound: about +4 over a 12 s pin and +7 over a 20 s board or box, on top of the start fright. */
     private static final float RESTRAINED = 20;
     private static final float PER_SAMPLE = SAMPLE / 1200f; // rates below are "per minute" (1200 ticks)
+    /** Per minute while calm, so a body that cannot eat (restrained, carried, sulking) is not sweet forever. */
+    private static final float FADE = .2f;
 
     private final YukkuriEntity entity;
     private float unease, sweetness;
@@ -84,6 +87,8 @@ public final class MindLife {
     /** Last contribution per cause, rounded per minute, for status and traces. Transient. */
     private final Map<String, Float> causes = new LinkedHashMap<>();
     private final Map<String, Long> eventCooldown = new HashMap<>();
+    /** What this body has felt and hoped lately, and how numb it is (design: sweetness §3); only hope and numbness are saved. */
+    private final Sweetness math = new Sweetness();
     private final ExcitedLeakState leak;
     private final EmotionCourse feeling;
 
@@ -173,16 +178,18 @@ public final class MindLife {
         felt(event, false, spike, 100);
     }
     public void felt(EmotionEvent event, ExcitedLeak.Stimulus spike) { felt(event, false, spike, 100); }
+    /** A cause with a known actor: a reliever's comfort raises its hope, and a blow or word from the last reliever is felt up to double. */
+    public void feltBy(EmotionEvent event, UUID actor) { felt(event, false, null, 100, false, actor); }
     public void feltBelow(EmotionEvent event, float ceiling) { felt(event, false, null, ceiling); }
     /** The same real event and cooldown, but as pressure intrinsic to the slave's pit conditions. */
     public void feltSlavePressure(EmotionEvent event) { felt(event, true, null, 100); }
     /** A real wound on the body. One still fighting on answers it with anger instead of taking fright (YukkuriEntity#fightsOn). */
-    public void wounded(boolean fightingOn) { felt(EmotionEvent.WOUND_DISTRESS, false, null, 100, fightingOn); }
+    public void wounded(boolean fightingOn, UUID attacker) { felt(EmotionEvent.WOUND_DISTRESS, false, null, 100, fightingOn, attacker); }
     private void felt(EmotionEvent event, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling) {
-        felt(event, slavePressure, spike, ceiling, false);
+        felt(event, slavePressure, spike, ceiling, false, null);
     }
     /** {@code fightBack}: the wound landed on a body fighting on, so its anger at the attacker answers it instead of a fright. */
-    private void felt(EmotionEvent event, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling, boolean fightBack) {
+    private void felt(EmotionEvent event, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling, boolean fightBack, UUID actor) {
         if (entity.level().isClientSide) return;
         long now = entity.level().getGameTime();
         Long until = eventCooldown.get(event.bucket);
@@ -194,14 +201,47 @@ public final class MindLife {
         if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;
         if (eventCourse != null && !entity.life().isSleeping()) {
+            if (eventCourse.kind() == EmotionCourse.Kind.JOY) math.joy(now, eventCourse.power(), actor);
             if (fightBack && eventCourse.kind() == EmotionCourse.Kind.TERROR) feeling.fightBack(entity.fightingOpponent());
             else feeling.begin(event);
         }
-        if (until != null && until > now) return;
-        if (event.cooldown > 0) eventCooldown.put(event.bucket, now + event.cooldown);
+        // An acute event is a shock (habituation and fatigue meter it); the cooldown now only meters the spike above and the unclassified causes.
+        boolean pulse = event.channel != null && !slavePressure;
+        boolean cooling = until != null && until > now;
+        if (cooling && !pulse) return;
+        if (!cooling && event.cooldown > 0) eventCooldown.put(event.bucket, now + event.cooldown);
+        if (pulse) { shock(event.channel, event.delta, actor, event.bucket, event.cooldown / 2, ceiling); return; }
         float delta = event.delta > 0 ? Math.min(event.delta, Math.max(0, ceiling - unease)) : event.delta;
+        if (delta < 0 && actor != null) {
+            var personality = entity.life().personality();
+            math.relief(now, -delta, actor, personality.trust(actor), personality.intelligence() / 100f, personality.fear(actor));
+        }
         if (slavePressure) addSlavePressure(delta, event.bucket); else add(delta, event.bucket);
     }
+
+    /**
+     * One perceived acute event (design §3.2): it lifts unease by what the body feels of it and deposits sweetness by how uneasy that leaves it.
+     * Nothing happens to a body that is cold-stiff, held by a scene, dying or loaded away, and word and sight channels need it awake (pain still wakes a sleeper).
+     * {@code actor}: whoever caused it (null: no one, so no contrast); {@code bucket}: the act, so that repeating it habituates.
+     */
+    public void shock(Sweetness.Channel channel, float magnitude, UUID actor, String bucket) {
+        shock(channel, magnitude, actor, bucket, 300, 100);
+    }
+    private void shock(Sweetness.Channel channel, float magnitude, UUID actor, String bucket, int tau, float ceiling) {
+        if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || entity.body().dying()
+                || channel.needsAwake() && entity.life().isSleeping()) return;
+        long now = entity.level().getGameTime();
+        var felt = math.shock(now, magnitude, actor, bucket, tau);
+        float before = unease;
+        add(Math.min(felt.felt(), Math.max(0, ceiling - unease)), bucket);
+        float gain = nonYukkuri() ? 0 : math.gain(now, unease - before, unease, size());
+        sweetness = Math.min(100, sweetness + gain);
+        GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} sweet +{} -> {}", channel, magnitude, round(felt.felt()),
+                round(felt.h()), round(felt.f()), round(felt.hope()), round(gain), round(sweetness));
+    }
+    /** Predators never sweeten; the young sweeten faster than the adult yardstick and a big body slower. */
+    private float size() { return entity.getVariant().isPredator() ? 0 : Sweetness.size(BodyFood.capacity(entity)); }
+    private static float round(float value) { return Math.round(value * 100) / 100f; }
 
     /** Stimuli that do not write unease (for example the start of a fall). */
     public void spike(ExcitedLeak.Stimulus stimulus) {
@@ -215,9 +255,18 @@ public final class MindLife {
 
     public String leakFace() { return leak.face(entity.level().getGameTime()); }
 
-    /** Called by YukkuriLife at the step a meal is swallowed. {@code petSweet}: Sweets.eaten already eased a pet. */
-    public void ate(ItemStack swallowed, boolean petSweet, int taste) {
+    /** What a meal that granted this much nutrition leaves of the sweetness: it dilutes (drinks and medicine never come here). */
+    private void dilute(float nutrition) {
+        if (nutrition <= 0 || sweetness <= 0) return;
+        float before = sweetness;
+        sweetness = Sweetness.diluted(sweetness, nutrition, BodyFood.capacity(entity));
+        GameplayLog.event(entity, "mind", "dilute gain={} sweet {} -> {}", round(nutrition), round(before), round(sweetness));
+    }
+
+    /** Called by YukkuriLife at the step a meal is swallowed. {@code petSweet}: Sweets.eaten already eased a pet; {@code nutrition}: what it really granted. */
+    public void ate(ItemStack swallowed, boolean petSweet, int taste, float nutrition) {
         if (entity.level().isClientSide) return;
+        dilute(nutrition);
         if (Consumables.kind(swallowed) == Consumables.Kind.SPICY) { add(6, "spicy"); return; }
         if (Sweets.is(swallowed)) { if (!petSweet) add(-8, "sweets"); return; }
         if (FoodTaste.grass(swallowed)) {
@@ -239,8 +288,9 @@ public final class MindLife {
     }
 
     /** The delayed swallow of a non-item bite from a living body or remains. */
-    public void ate(BodyFood.Bite swallowed) {
+    public void ate(BodyFood.Bite swallowed, float nutrition) {
         if (entity.level().isClientSide || swallowed == null || swallowed.isEmpty()) return;
+        dilute(nutrition);
         if ("foul".equals(swallowed.taste()) || swallowed.odor() >= 90) { add(12, "foul_filling"); return; }
         if ("stale".equals(swallowed.taste()) || swallowed.odor() >= 60) { add(6, "stale_filling"); return; }
         add(-3, "meal");
@@ -354,9 +404,11 @@ public final class MindLife {
         float rate = 0;
         for (var e : causes.entrySet()) rate += e.getValue() < 0 && nonYukkuri() ? e.getValue() * .5f : e.getValue();
         unease = Math.clamp(unease + rate * PER_SAMPLE, pitPressure ? UNEASY : 0f, 100f);
-        // Lecture: the filling turns sweet while it cannot take it easy. Accumulates above 50, fades below 35.
-        if (unease >= BondLevels.UNEASE_CARE_LIMIT) sweetness = Math.min(100, sweetness + (unease - 40) / 20f * PER_SAMPLE);
-        else if (unease < UNEASY) sweetness = Math.max(0, sweetness - PER_SAMPLE);
+        // Lecture: the filling turns sweet while it cannot take it easy. Accumulates above 50 (it counts toward the minute's income), fades slowly below 35.
+        long now = entity.level().getGameTime();
+        if (unease >= BondLevels.UNEASE_CARE_LIMIT) sweetness = Math.min(100, sweetness + math.note(now, (unease - 40) / 20f * PER_SAMPLE * size()));
+        else if (unease < UNEASY) sweetness = Math.max(0, sweetness - FADE * PER_SAMPLE);
+        math.sample(now, unease < UNEASY || life.isSleeping());
         if (!nonYukkuri() && unease >= SWEETENED && --moanClock <= 0 && calm()) {
             moanClock = 18 + entity.getRandom().nextInt(18); // every 1.5-3 minutes
             entity.showReaction("teary", pick("uneasy", "mood_bad"), FaceTier.Tier.MEDIUM);
@@ -510,6 +562,9 @@ public final class MindLife {
         tag.putString("Course", course.name()); tag.putInt("CourseTicks", courseTicks); tag.putInt("BreakingTicks", breakingTicks);
         if (preventionUntil > 0) tag.putLong("PreventionUntil", preventionUntil);
         tag.putInt("Namings", namings); tag.putString("GivenName", givenName); tag.putBoolean("Migrated", true);
+        var saved = math.saved(entity.level().getGameTime());
+        tag.putFloat("Hope", saved.hope()); tag.putFloat("Numbness", saved.numbness());
+        if (saved.reliever() != null) tag.putUUID("HopeReliever", saved.reliever());
         feeling.save(tag);
         leak.save(tag);
         return tag;
@@ -522,6 +577,8 @@ public final class MindLife {
             try { course = Course.valueOf(tag.getString("Course")); } catch (IllegalArgumentException ex) { course = Course.NONE; }
             courseTicks = Math.max(0, tag.getInt("CourseTicks")); breakingTicks = Math.max(0, tag.getInt("BreakingTicks"));
             namings = Math.clamp(tag.getInt("Namings"), 0, 99); givenName = tag.getString("GivenName");
+            math.restore(new Sweetness.Saved(Math.clamp(tag.getFloat("Hope"), 0f, 1f), tag.hasUUID("HopeReliever") ? tag.getUUID("HopeReliever") : null,
+                    Math.clamp(tag.getFloat("Numbness"), 0f, 1f)));
         } else {
             unease = Math.clamp(pet.getInt("Stress"), 0, 100); sweetness = 0; course = Course.NONE; courseTicks = breakingTicks = namings = 0;
         }
