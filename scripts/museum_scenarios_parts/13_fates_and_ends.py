@@ -7,7 +7,7 @@ _FATES = {
     'remains_forms': [dict(kind='death', match=r'cause=(?:starve|inFire|anvil|mob|freeze|drown)\b|internal=(?:old_age|mold)\b|core hurt \(mold\)',
                            why='all live actors are the eight death-form victims and the starved baby buried for its marker'),
                       dict(kind='drown', why='the pool victim is deliberately killed by drowning')],
-    'offering': [dict(kind='death', who='uuid=(?:' + '|'.join(_uuid_text('offering', f'{n}_parent') for n in ('desperate', 'desperate_b')) + ') ',
+    'offering': [dict(kind='death', who='uuid=(?:' + '|'.join(_uuid_text('offering', f'{n}_parent') for n in ('desperate', 'desperate_b', 'desperate_c')) + ') ',
                       match=r'core hurt \(offering\)',
                       why='a devoted parent whose starving child is in reach gives its body: that is the scene')],
     'den_family': [dict(kind='death', who=f'uuid={_uuid_text("den_family", "father")} ', match=r'cause=genericKill\b',

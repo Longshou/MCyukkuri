@@ -535,12 +535,12 @@ add('last_words', 'body', '濒死灵梦对家人留遗言', '濒死灵梦对家�
                   allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("last_words", "dying")} ', match=r'core hurt \(status\)', why='the dying one is the scene: its core is hurt on purpose')]))
 
 # Each group stands in its own fence pen with no food: a hungry parent that walked out of the 12-block reach of its starving child would
-# never draw (the earlier layout let the desperate parent wander 25 blocks away before the sixth check). Two desperate pairs, each with the
+# never draw (the earlier layout let the desperate parent wander 25 blocks away before the sixth check). Three desperate pairs, each with the
 # most the chance formula gives a devoted, bonded parent (about 65%), so a typical run shows at least one offering inside the first draw.
 _pen_fence = 'minecraft:oak_fence'
 _offering_lines = []
 for _label, _x, _z, _friend, _nutrition, _health in (
-        ('desperate', -20, 0, 95, 0, 3), ('desperate_b', 0, -12, 95, 0, 3), ('reluctant', 0, 0, 30, 0, 3), ('ordinary', 20, 0, 95, 8, 10)):
+        ('desperate', -20, 0, 95, 0, 3), ('desperate_b', 0, -12, 95, 0, 3), ('desperate_c', -20, -12, 95, 0, 3), ('reluctant', 0, 0, 30, 0, 3), ('ordinary', 20, 0, 95, 8, 10)):
     _parent, _child = uid('offering', _label + '_parent'), uid('offering', _label + '_child')
     _offering_lines += [
         box(_x - 3, 0, _z - 3, _x + 6, 0, _z - 3, _pen_fence), box(_x - 3, 0, _z + 6, _x + 6, 0, _z + 6, _pen_fence),
@@ -555,13 +555,13 @@ for _label, _x, _z, _friend, _nutrition, _health in (
 _offering_lines += [yk('reimu', -17, 4, 'other_child', stage='child', label='同亲另一只子油', nutrition=20, energy=95,
                        kin=kin_of(Mother=uid('offering','desperate_parent')))]
 _offering_uuid = {role: _uuid_text('offering', role) for role in (
-    'desperate_parent', 'desperate_b_parent', 'reluctant_parent', 'ordinary_parent')}
+    'desperate_parent', 'desperate_b_parent', 'desperate_c_parent', 'reluctant_parent', 'ordinary_parent')}
 add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩子吃了自己',
-    '四组各在无食物的围栏里：左边和后排两组高友善亲油各带濒饿低血孩子（左组另有同亲子油可共享献身遗体）；中间只降低亲油友善；右边孩子一般饥饿。连续六次检查绝境孩子才按概率决定（高友善亲油约六成五），拒绝冷却60秒；投喂或真实照护可中止。自然献身后两子共扣有限余额，吞咽才加营养',
+    '五组各在无食物的围栏里：左边和后排三组高友善亲油各带濒饿低血孩子（左组另有同亲子油可共享献身遗体）；中间只降低亲油友善；右边孩子一般饥饿。连续六次检查绝境孩子才按概率决定（高友善亲油约六成五），拒绝冷却60秒；投喂或真实照护可中止。自然献身后两子共扣有限余额，吞咽才加营养',
     '约30–40秒首次抽签，约50秒见献身；未中可重开，孩子可能因真实缺粮死亡', _offering_lines,
     give=['minecraft:apple 4'], note=NEW, vantage=(0, 12),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
-           for label in ('desperate','desperate_b','reluctant','ordinary') for role in ('parent','child')]
+           for label in ('desperate','desperate_b','desperate_c','reluctant','ordinary') for role in ('parent','child')]
           + [('读同亲子油',f'yukkuri status {sel("other_child")} raw')],
     # A fresh offered body is no stench and no sight-corpse: nobody in the scene walks out of its smell.
     # The window ends before the children's real starvation (first damage ~1280 ticks in): the first draw falls at 30-40 s, the give about 10 s later.
