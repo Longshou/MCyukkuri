@@ -257,7 +257,7 @@ final class PlayAboard implements Intent {
         if (body.status().reactions().weather().thunderFrightened(body.level().getGameTime())) return "thunder";
         double range = number("play_fear_range");
         if (!body.level().getEntitiesOfClass(YukkuriEntity.class, hat.getBoundingBox().inflate(range),
-                y -> y.isAlive() && y.getVariant().isPredator() && body.hasLineOfSight(y)).isEmpty()) return "predator";
+                y -> y.isAlive() && y.getVariant().isPredator() && io.github.longshou.mcyukkuri.perception.Senses.sees(body, y)).isEmpty()) return "predator";
         for (var player : body.level().players()) {
             if (player.isSpectator() || !player.isSprinting() || player.distanceToSqr(hat) > range * range) continue;
             if (player.getLookAngle().dot(hat.position().subtract(player.position())) > 0) return "rushing_player";

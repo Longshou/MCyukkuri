@@ -235,7 +235,7 @@ public final class WaterDistress {
         threatLevel=current;threatTick=now;
         return cachedThreat=!current.getEntitiesOfClass(LivingEntity.class,entity.getBoundingBox().inflate(6,3,6),
                 other->other!=entity&&other.isAlive()&&(other instanceof Enemy
-                        ||other instanceof YukkuriEntity y&&y.profile().dangerToYukkuri())&&entity.hasLineOfSight(other)).isEmpty();
+                        ||other instanceof YukkuriEntity y&&y.profile().dangerToYukkuri())&&io.github.longshou.mcyukkuri.perception.Senses.sees(entity,other)).isEmpty();
     }
     public CompoundTag save(){
         var tag=new CompoundTag();tag.putString("Phase",phase.name());tag.putInt("PhaseTicks",phaseTicks);

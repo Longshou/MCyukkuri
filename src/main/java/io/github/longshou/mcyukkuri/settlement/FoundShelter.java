@@ -1432,7 +1432,7 @@ public final class FoundShelter implements MotorOwner {
                 : streetSpot != null && (!streetSpotValid() || !streetStandValid()) ? "street_spot_gone"
                 : streetSpot == null && gap != null && !gapAt(gap) ? "cover_gone"
                 : body.tickCount % 20 == 0 && !level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(5),
-                        y -> y.isAlive() && y.profile().dangerToYukkuri() && body.hasLineOfSight(y)).isEmpty() ? "predator"
+                        y -> y.isAlive() && y.profile().dangerToYukkuri() && io.github.longshou.mcyukkuri.perception.Senses.sees(body, y)).isEmpty() ? "predator"
                 : restingInPlainGap() && familyDutyPreempts(body.tickCount % 20 == 0) ? "family_duty" : null;
         if (reason == null && (waking || body.life().isSleeping() || wantsCover() || streetSpot != null && level().isRaining())) return true;
         leave(reason == null ? "rested" : reason);
