@@ -224,6 +224,14 @@ public final class WoundComfort {
         return victim.mind().feeling().cowed() ? "chastened" : null;
     }
 
+    /**
+     * A cowed parent her owner has sent somewhere (to her nest) has an errand of her own: the receiving would hold her still and pin her
+     * from it, so her young does not come while it runs and leaves if it is given in the middle; it comes once she is done.
+     */
+    private static boolean ownErrand(YukkuriEntity victim) {
+        return victim.pet().care().commands().active();
+    }
+
     /** A cowed one is comforted by its own young only (not one grown up), which sees it so and is not busy with a grip's aftermath (family/KinWitness). */
     private String chastenedReason(YukkuriEntity parent, boolean noticing) {
         if (!Bonds.parentOf(parent, entity)) return "not_my_parent";
@@ -242,6 +250,7 @@ public final class WoundComfort {
         if (victim.woundComfort().relief != 0) return "already_soothed";
         if (needReason(victim) == null) return "no_wound";
         if (noticing && frightened(victim)) return "victim_frightened";
+        if ("chastened".equals(needReason(victim)) && ownErrand(victim)) return "victim_command";
         var busy = busyReason(victim, true);
         return busy == null ? null : "victim_" + busy;
     }
@@ -426,6 +435,7 @@ public final class WoundComfort {
         if (able != null) return able;
         var busy = busyReason(victim, true);
         if (busy != null) return "victim_" + busy;
+        if (s.kin && ownErrand(victim)) return "victim_command";
         // A young that has come to its cowed parent stays pressed to her while her course still runs, even into its fading tail
         // (a late, timid young must not touch her and leave at once); the session's own contact length still ends it.
         if (needReason(victim) == null && !(s.kin && victim.mind().feeling().kind() != null)) return "healed";

@@ -86,7 +86,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     Encounter encounter;
     private Entity waitFor;
     private boolean holding;
+    /** Back on its own walk after giving way: the body turns on the spot first ({@link #aim}); the ticks it has been turning. */
     private boolean faceFirst;
+    private int faceFirstTicks;
     /** The body whose encounter with this one failed: not met again by encounter until their lines stop crossing. */
     Entity shunned;
     /** A walk given up for a body holding it up: not made again until the walk or that body changes ({@link #giveUp}). */
@@ -695,6 +697,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         timeoutCachedNode = Vec3i.ZERO; timeoutTimer = 0; timeoutLimit = 0; lastTimeoutCheck = level.getGameTime();
         resetBlock();
         faceFirst = true;
+        faceFirstTicks = 0;
         if (path != null && !path.isDone()) recomputePath();
     }
 
@@ -794,7 +797,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 double away = Math.hypot(to.x - at.x, to.z - at.z);
                 float toward = SurfaceApproach.yaw(at, to);
                 if (away < .05 || Math.abs(Mth.wrapDegrees(toward - walker.yBodyRot)) <= Encounter.TURN_FIRST) faceFirst = false;
-                else { Motor.face(walker, toward); return at; }
+                else if (++faceFirstTicks > Math.ceil(180 / BodyAbility.of(walker).turnRate()) + 10) {
+                    // A half turn at the body's own rate is all the turn can take: a longer one is something else holding the body's yaw.
+                    faceFirst = false;
+                    GameplayLog.event(walker, "move", "turn first given up ticks={} at={} toward={}", faceFirstTicks, GameplayLog.at(at), Math.round(toward));
+                } else { SurfaceApproach.turnInPlace(walker, toward); return at; }
             }
         }
         double clear = Occupancy.foot(mob.getBbWidth());

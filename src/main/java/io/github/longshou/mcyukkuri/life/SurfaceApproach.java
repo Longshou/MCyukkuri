@@ -1197,10 +1197,7 @@ public final class SurfaceApproach {
         if (aim == destination && navigation instanceof YukkuriGroundNavigation) {
             float heading = yaw(from, destination);
             if (Gait.needsStandingTurn(remaining, actor.getBbWidth(), heading - actor.yBodyRotO, BodyAbility.of(actor).turnRate())) {
-                haltInput(actor);
-                // A stationary body's yaw follows its head. Aim at this tick's capped heading.
-                var forward = Vec3.directionFromRotation(0, Motor.turnYaw(actor, heading));
-                actor.getLookControl().setLookAt(from.x + forward.x, actor.getEyeY(), from.z + forward.z, 180, 0);
+                turnInPlace(actor, heading);
                 return true;
             }
         }
@@ -1212,6 +1209,18 @@ public final class SurfaceApproach {
         if(Gait.fast(speed)&&remaining>.5)modifier=speed;
         actor.getMoveControl().setWantedPosition(aim.x,aim.y,aim.z,Math.min(speed,modifier));
         return true;
+    }
+
+    /**
+     * One tick of a standing turn toward {@code heading}. A stationary body's yaw follows its head, so the turn is the head's look
+     * (the last look set in the tick wins over a goal's look at its partner), at this tick's capped heading; a direct yaw write is
+     * pulled back by that look-at the same tick and the body never turns.
+     */
+    public static void turnInPlace(YukkuriEntity actor, float heading) {
+        haltInput(actor);
+        var from = actor.position();
+        var forward = Vec3.directionFromRotation(0, Motor.turnYaw(actor, heading));
+        actor.getLookControl().setLookAt(from.x + forward.x, actor.getEyeY(), from.z + forward.z, 180, 0);
     }
 
     /** Cancel walking input without cancelling a real push (for example, a sumo exchange). */
