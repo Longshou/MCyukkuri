@@ -54,6 +54,8 @@ public final class KinWitness extends Goal implements MotorOwner {
     private static final int HUDDLE_MIN = 600, HUDDLE_MAX = 1200;
     /** A plea beat repeats after its clip and a short breath; the huddle trembles every three seconds. */
     private static final int BEAT_GAP = 16, TREMBLE_EVERY = 60;
+    /** Words in the huddle are occasional: each of the pair speaks again five to fifteen seconds after the last (its own hash picks the spot). */
+    private static final int HUDDLE_WORDS_MIN = 100, HUDDLE_WORDS_SPREAD = 200;
     /** Kowtowing and begging in fright keep this far from the person; the clinging plea and the charge come to its feet. */
     private static final double KOWTOW_DISTANCE = 2.4, CRY_DISTANCE = 3.0;
     /** Only the boldest wild parent shoves a second time (user ruling Q9: a shove, no damage, a bolder one repeats once). */
@@ -66,7 +68,7 @@ public final class KinWitness extends Goal implements MotorOwner {
     private Reaction reaction;
     private int stage, shoves;
     /** When the step began; when the walk home began (0: still waiting for the lick to end); when the huddle ends (0: not settled). */
-    private long since, homeFrom, nextBeat, until;
+    private long since, homeFrom, nextBeat, until, nextWords;
     private boolean leader, settled;
     /** How the reunion went, for the huddle log ("licked", or why there was no lick). */
     private String reunited;
@@ -134,7 +136,7 @@ public final class KinWitness extends Goal implements MotorOwner {
         // Carried gently by an owner it trusts, the young is safe: a parent fond of its owner and not afraid of it smiles.
         boolean calm = owned && ramp(p.attachment(), 40, 85) * (1 - dread) > .45;
         body.getLookControl().setLookAt(young, 30, 30);
-        body.forceReaction(calm ? "closed_smile" : "pursed", "", FaceTier.Tier.MEDIUM);
+        body.forceReaction(calm ? "closed_smile" : "pursed", calm ? "kin_lift_calm" : "kin_lift_tense", FaceTier.Tier.MEDIUM);
         GameplayLog.event(body, "kin", "witness parent={} child={} act=lift reaction={} owned={} attachment={} dread={} by={}", body.getId(),
                 young.getUUID(), calm ? "calm_smile" : "tense_watch", owned, p.attachment(), round(dread), person.getUUID());
     }
@@ -153,7 +155,7 @@ public final class KinWitness extends Goal implements MotorOwner {
         GameplayLog.event(body, "kin", "witness parent={} child={} act=grip reaction={} stage=1 owned={} attachment={} boldness={} dread={} nerve={} mobile={} by={}",
                 body.getId(), young.getUUID(), id(chosen), owned, p.attachment(), p.boldness(), round(dread), round(nerve), mobile, person.getUUID());
         body.getLookControl().setLookAt(young, 30, 30);
-        body.forceReaction(face(chosen, 1), line(chosen), FaceTier.Tier.MEDIUM);
+        body.forceReaction(face(chosen, 1), line(chosen, 1), FaceTier.Tier.MEDIUM);
         if (!mobile) return;
         stop();
         phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0;
@@ -179,7 +181,7 @@ public final class KinWitness extends Goal implements MotorOwner {
         nextBeat = body.level().getGameTime();
         GameplayLog.event(body, "kin", "witness parent={} child={} act={} reaction={} stage={} by={}", body.getId(), young.getUUID(),
                 act.name().toLowerCase(Locale.ROOT), id(reaction), stage, person.getUUID());
-        body.forceReaction(face(reaction, stage), line(reaction), FaceTier.Tier.MEDIUM);
+        body.forceReaction(face(reaction, stage), line(reaction, stage), FaceTier.Tier.MEDIUM);
     }
 
     private void released(String via) {
@@ -315,8 +317,10 @@ public final class KinWitness extends Goal implements MotorOwner {
                 refused == null ? "none" : refused);
         // Started: the comfort session's goal takes the body now; this one waits for it to end (and begins it again if it is broken off
         // before it touches), then takes the body back for the huddle.
-        if (refused == null) reunited = "licked";
-        else home(refused);
+        if (refused == null) {
+            reunited = "licked";
+            body.speak("kin_reunion");
+        } else home(refused);
     }
 
     /** After the lick (or without one) mother and young go home together; the young trails its mother. */
@@ -357,6 +361,7 @@ public final class KinWitness extends Goal implements MotorOwner {
             boolean there = leader ? walkHome(now) : besideLeader(now);
             if (!there) return;
             settled = true;
+            nextWords = now + huddleGap(now);
             if (leader) {
                 int hold = Mth.clamp(body.mind().feeling().untilEased(), HUDDLE_MIN, HUDDLE_MAX);
                 until = now + hold;
@@ -373,8 +378,14 @@ public final class KinWitness extends Goal implements MotorOwner {
             var face = body.mind().feeling().moodFace();
             PetScenes.act(body, YukkuriAction.TREMBLE, face == null ? "teary" : face, "", YukkuriAction.TREMBLE.durationTicks(), kin);
             nextBeat = now + TREMBLE_EVERY;
+            if (now >= nextWords) {
+                body.speak("kin_huddle");
+                nextWords = now + huddleGap(now);
+            }
         }
     }
+
+    private long huddleGap(long now) { return HUDDLE_WORDS_MIN + Math.floorMod(body.getUUID().hashCode() ^ (int) now, HUDDLE_WORDS_SPREAD); }
 
     /** The parent to its nest's rest place; with no nest, or none in reach in time, it huddles where it stands. */
     private boolean walkHome(long now) {
@@ -445,8 +456,16 @@ public final class KinWitness extends Goal implements MotorOwner {
         };
     }
 
-    /** Existing lines until the dialogue package writes the kin plea, curse, reunion and huddle lines (see the package report). */
-    private static String line(Reaction r) { return r == Reaction.CHARGE ? Behaviors.PROTECT_TAUNT : "plea_spare"; }
+    /** The reaction's own words; the first beat has the plain plea, each further stage the heavier one (every id spelled out for the cue check). */
+    private static String line(Reaction r, int stage) {
+        boolean more = stage > 1;
+        return switch (r) {
+            case NUZZLE_PLEA -> more ? "kin_plea_nuzzle_more" : "kin_plea_nuzzle";
+            case KOWTOW -> more ? "kin_plea_kowtow_more" : "kin_plea_kowtow";
+            case CHARGE -> more ? "kin_charge_more" : "kin_charge";
+            case CRY_PLEA -> more ? "kin_plea_cry_more" : "kin_plea_cry";
+        };
+    }
 
     private static String id(Reaction r) { return r.name().toLowerCase(Locale.ROOT); }
     private static String name(Enum<?> kind) { return kind == null ? "none" : kind.name().toLowerCase(Locale.ROOT); }

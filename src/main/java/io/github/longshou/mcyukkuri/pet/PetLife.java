@@ -387,12 +387,17 @@ public final class PetLife {
         // A pet that dreads its owner (not merely a distant one) hangs back whatever its attachment.
         double dread = SocialDisposition.ownerDread(animal, person.getUUID());
         if (dread < OwnerFear.REFUGE_DREAD && wariness < .50 && (neglect >= 30 || animal.getRandom().nextDouble() < chance)) return person;
-        animal.showReaction("side_teary", "", FaceTier.Tier.SHORT);
+        animal.showReaction("side_teary", declinedWelcome(dread), FaceTier.Tier.SHORT);
         animal.life().deferSocial(600);
         GameplayLog.event(animal, "pet", "owner return declined owner={} wariness={} dread={} approachChance={}", person.getUUID(), wariness, dread, chance);
         GameplayLog.event(animal, "greet", "welcome owner={} kind={} dread={} attachment={}", person.getUUID(),
                 dread >= OwnerFear.REFUGE_DREAD ? "hang_back" : "aloof", dread, personality.attachment());
         return null;
+    }
+
+    /** The words of a welcome it holds back from: a pet that dreads its owner hangs back, a wary or cool one stays aloof. */
+    public static String declinedWelcome(double dread) {
+        return dread >= OwnerFear.REFUGE_DREAD ? "owner_welcome_hang_back" : "owner_welcome_aloof";
     }
 
     /**

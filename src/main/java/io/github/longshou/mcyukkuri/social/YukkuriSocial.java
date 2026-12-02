@@ -39,6 +39,7 @@ import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.cognition.SkillMath.Attempt;
+import io.github.longshou.mcyukkuri.pet.PetLife;
 import io.github.longshou.mcyukkuri.pet.PetStudy;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
@@ -187,8 +188,8 @@ public final class YukkuriSocial implements MotorOwner {
     /** Contact at the stroked housemate: a cheek puff and, from a restless body, a shove; the puffed one answers by its own stats. */
     private void crowdContact(YukkuriEntity peer) {
         greeted = true;
-        entity.showReaction(YukkuriAction.PUFF, "cheek_puff", "", 40, FaceTier.Tier.MEDIUM);
         boolean shove = personality().temperament().is(Gate.RESTLESS);
+        entity.showReaction(YukkuriAction.PUFF, "cheek_puff", shove ? "jealous_shove" : "jealous_puff", 40, FaceTier.Tier.MEDIUM);
         String answer = Provocation.puffAt(entity, peer);
         if (shove) GroupInteractionGoal.shove(peer, entity, .10);
         quarrelled(entity, peer);
@@ -198,7 +199,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     /** The crowding walk ended without reaching the housemate (no stand to take, or the urge spent on the way): it sulks in view, never drops silently. */
     private void crowdGaveUp(String why) {
-        entity.showReaction("side_teary", "", FaceTier.Tier.SHORT);
+        entity.showReaction("side_teary", "jealous_gave_up", FaceTier.Tier.SHORT);
         GameplayLog.event(entity, "jealous", "attended={} step=gave_up why={} distance={}", target.getUUID(), why, entity.distanceTo(target));
     }
     /**
@@ -947,7 +948,8 @@ public final class YukkuriSocial implements MotorOwner {
         if (task == Task.OWNER_RETURN) {
             welcomePhase = ContactPhase.GREETING;
             greetingBody(returnClip);
-            entity.showReaction("happy", "caregiver", FaceTier.Tier.ofTicks(ClipMarkers.of(returnClip).length()));
+            entity.showReaction("happy", returnClip.equals("joy_jump") ? "owner_welcome_leap" : "owner_welcome_calm",
+                    FaceTier.Tier.ofTicks(ClipMarkers.of(returnClip).length()));
             entity.pet().ownerWelcomed(target.getUUID(), returnClip);
             GameplayLog.event(entity, "pet", "owner return greeted owner={} clip={} distance={}",
                     target.getUUID(), returnClip, entity.distanceTo(target));
@@ -1010,7 +1012,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
 
     private void hesitateAtOwner(double wariness) {
-        entity.showReaction("side_teary", "", FaceTier.Tier.SHORT);
+        entity.showReaction("side_teary", PetLife.declinedWelcome(SocialDisposition.ownerDread(entity, target.getUUID())), FaceTier.Tier.SHORT);
         GameplayLog.event(entity, "pet", "owner return hesitation owner={} wariness={}", target.getUUID(), wariness);
         stop();
     }
@@ -1132,7 +1134,7 @@ public final class YukkuriSocial implements MotorOwner {
     private String greetingDue(YukkuriEntity peer, YukkuriWorldData relations) {
         long now = entity.level().getGameTime();
         Long last = lastContact.get(peer.getUUID());
-        if ("reconcile".equals(greetWhy)) return "reunion";
+        if ("reconcile".equals(greetWhy)) return "reconcile";
         if ("morning".equals(greetWhy)) return last == null || last / 24000L != now / 24000L ? greetWhy : null;
         // Family is never a stranger: kin met with no contact remembered greet as a reunion.
         if (last == null) return Bonds.careKin(entity, peer) || relations.affinity(entity.getUUID(), peer.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED
@@ -1150,7 +1152,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     public void startGreeting(YukkuriEntity peer, String why) {
         greetingBody("greet");
-        entity.showReaction(peerGreetingFace(peer), "hello", FaceTier.Tier.MEDIUM);
+        entity.showReaction(peerGreetingFace(peer), "reconcile".equals(why) ? "quarrel_apology" : "hello", FaceTier.Tier.MEDIUM);
         logGreet(peer, why);
     }
     private String peerGreetingFace(YukkuriEntity peer) {
@@ -1166,7 +1168,7 @@ public final class YukkuriSocial implements MotorOwner {
     public void answerGreeting(YukkuriEntity peer, String clip, String why) {
         greetingBody(clip);
         entity.getLookControl().setLookAt(peer, 30, 30);
-        entity.showReaction(peerGreetingFace(peer), "hello", FaceTier.Tier.MEDIUM);
+        entity.showReaction(peerGreetingFace(peer), "reconcile".equals(why) ? "quarrel_apology_answered" : "hello", FaceTier.Tier.MEDIUM);
         noteContact(peer);
         GameplayLog.limited(entity, "social", "answer." + peer.getUUID(), 200,
                 "greet answer from={} to={} why={} answer={}", entity.getUUID(), peer.getUUID(), why, clip);

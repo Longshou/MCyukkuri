@@ -370,6 +370,7 @@ public final class WoundComfort {
         // A refused start keeps the hesitation already served: the next scan tries again rather than waiting it all over.
         if (!begin(parent, true)) return false;
         kinSeen = null;
+        entity.speak("kin_comfort_come");
         GameplayLog.event(entity, "kin", "comfort approach child={} parent={} waited={} course={}", entity.getId(), parent.getId(), waited, feeling.describe());
         return true;
     }
@@ -493,9 +494,13 @@ public final class WoundComfort {
         s.apart = 0;
         if(s.contact==0)GameplayLog.event(entity,"comfort","mouth contact started; victim={} elapsed={}",victim.getUUID(),s.elapsed);
         // The young presses its face to its parent and she takes it in (the parent's receiving pose is the only clip there is: no hair wrap yet).
-        if (s.kin && s.contact == 0)
+        if (s.kin && s.contact == 0) {
+            // Pressed to her, the young stays; she takes it in, still shaken (priority 2: the two take turns).
+            entity.speak("kin_comfort_pressed");
+            victim.speak("kin_comfort_received");
             GameplayLog.event(entity, "kin", "embrace child={} parent={} warmth={} rate={} child_clip={} parent_clip={} hair_wrap=none", entity.getId(),
                     victim.getId(), Math.round(s.warmth * 100) / 100.0, KinComfort.rate(s.warmth), Behaviors.COMFORT_LICK, Behaviors.COMFORT_RECEIVE);
+        }
         s.contact++;
         if (s.contact % 30 == 1) BirthStaging.tears(entity);
         if (s.contact % EASE_INTERVAL == 0) ease(victim);

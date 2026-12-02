@@ -398,7 +398,11 @@ public final class OperationLife {
         // What a hand does to a young is its parents' to see (the gentle lift, the hard grip, and what is done to it while gripped).
         if(done)switch(action){
             case LIFT -> KinWitness.seen(entity,player,KinWitness.Act.LIFT);
-            case GRIP -> KinWitness.seen(entity,player,KinWitness.Act.GRIP);
+            case GRIP -> {
+                // The young squeezed in the hand wails (the cry its parent hears, Cue.HELD_CRY); one grown past a young's voice has no wail.
+                entity.speak("kin_grip_cry");
+                KinWitness.seen(entity,player,KinWitness.Act.GRIP);
+            }
             case COLD -> KinWitness.seen(entity,player,KinWitness.Act.SCOLD);
             case FLICK -> KinWitness.seen(entity,player,KinWitness.Act.FLICK);
             case TAKE_ACCESSORY -> KinWitness.seen(entity,player,KinWitness.Act.TAKE_ACCESSORY);
@@ -676,7 +680,11 @@ public final class OperationLife {
         entity.getNavigation().stop();
         if (recover && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.isPanicking() && entity.hurtTime == 0)
             entity.showReaction("teary", "", FaceTier.Tier.SHORT);
-        if (holder instanceof LivingEntity hand) KinWitness.seen(entity, hand, KinWitness.Act.RELEASE);
+        if (holder instanceof LivingEntity hand) {
+            // It sobs as it drops from the hand (the cry its parent hears, Cue.RELEASED_CRY).
+            entity.speak("kin_released_sob");
+            KinWitness.seen(entity, hand, KinWitness.Act.RELEASE);
+        }
         return returnInserted();
     }
     /**
