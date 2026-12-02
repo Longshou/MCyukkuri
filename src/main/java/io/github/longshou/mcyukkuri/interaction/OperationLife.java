@@ -423,9 +423,11 @@ public final class OperationLife {
         if(feeling.soothed(how)!=null)return;
         if(how==EmotionCourse.Kindness.RUB&&entity.pet().ownedBy(player.getUUID()))
             feeling.begin(EmotionCourse.Kind.JOY,RUB_JOY,player.getUUID(),entity.blockPosition());
-        // A pet that dreads its owner is relieved by the hand, not delighted (the face its praise beat shows too).
+        // A pet that dreads its owner is relieved by the hand, not delighted (the face its praise beat shows too); a trusting pet melts into
+        // the stroke with a flush, so a stroke reads differently from the happy face a praise shows and the calm closed smile of being held.
         boolean dreads=SocialDisposition.ownerDread(entity,player.getUUID())>=OwnerFear.SHRINK_DREAD;
-        entity.showReaction(dreads?"teary_smile":"happy",line,FaceTier.Tier.MEDIUM);
+        String face=dreads?"teary_smile":how==EmotionCourse.Kindness.RUB?"flushed_smile":"happy";
+        entity.showReaction(face,line,FaceTier.Tier.MEDIUM);
     }
     /** Plain praise that lands (not already soothed): the designed pet_praised beat, its face by the pet's own numbers. */
     private void praiseKindness(Player player){
