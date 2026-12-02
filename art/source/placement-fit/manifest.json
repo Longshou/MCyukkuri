@@ -1379,7 +1379,7 @@
     },
     "myon": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/myon.json",
-      "base_sha256": "c3598271f647163ba018a87975ce18ee3282501efc309e6d24c8b45f0dde01a6",
+      "base_sha256": "ee8cfeb33ca7802cfd2d5b299ac9ebaba584a4495764064e79ed935e9bc0b786",
       "derived_from": "alice",
       "parts": [
         "alice_hair_cap_left",
@@ -1462,7 +1462,7 @@
     },
     "myon_redeye": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/myon_redeye.json",
-      "base_sha256": "d67de155690bd124ad4145e32056fb101095ad288c091c2d028c832a2ccf2f62",
+      "base_sha256": "af18305468daa56458510f0e7bee7287f9c1bdef2b568feb12b748aba4c426eb",
       "derived_from": "alice",
       "parts": [
         "alice_hair_cap_left",
@@ -1877,5 +1877,5 @@
       ]
     }
   },
-  "runtime_sha256": "1c4a6d6fce92f4681a601d674d581d189446a10a4e0cfed113418c28a1cc7604"
+  "runtime_sha256": "fda30a4f504ef858670b799eb163fe19ac6dc138c25cd68c92a0b10bab4df66f"
 }
