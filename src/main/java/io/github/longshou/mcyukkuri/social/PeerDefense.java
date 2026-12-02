@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.EnumSet;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.world.entity.ai.goal.Goal;
 
@@ -18,6 +19,8 @@ public final class PeerDefense extends Goal {
     public static final float FLEE_HEALTH = .4f;
     /** Ticks between two answered puffs: a puff-back clip is 56 ticks and a teary one 64, plus a breath, so a repeated puff is answered again. */
     private static final int PUFF_COOLDOWN = 70;
+    /** Whose puffs leave no lasting fear: blood and care kin, mates and the same family household (the same set that is "not a peer" elsewhere). */
+    private static final Set<Bonds.Kin> FAMILY = EnumSet.of(Bonds.Kin.BIO, Bonds.Kin.CARE, Bonds.Kin.MATE, Bonds.Kin.HOUSEHOLD);
     private final YukkuriEntity entity;
     private YukkuriEntity attacker;
     private long until;
@@ -71,7 +74,8 @@ public final class PeerDefense extends Goal {
         var p = entity.life().personality();
         double size = Math.clamp(entity.getBbWidth() / Math.max(.01, source.getBbWidth()) - 1, -1, 1);
         // The puff itself frightens, and the fear lasts: it is in the relation before this answer is read, so repeats wear a body down.
-        p.relationshipChanged(source.getUUID(), 0, PuffAnswer.arrivalFear(p.boldness(), size));
+        int arrival = PuffAnswer.arrivalFear(p.boldness(), size, Bonds.kin(entity, source, FAMILY));
+        if (arrival > 0) p.relationshipChanged(source.getUUID(), 0, arrival);
         var bond = p.relation(source.getUUID());
         double esteem = SocialDisposition.selfEsteem(entity);
         double wariness = SocialDisposition.wariness(entity, bond);

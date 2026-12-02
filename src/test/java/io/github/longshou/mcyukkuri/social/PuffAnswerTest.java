@@ -70,7 +70,7 @@ class PuffAnswerTest {
         double[] defiance = {.68, .49, .28, .07};
         int fear = 0;
         for (int puff = 0; puff < 4; puff++) {
-            fear += PuffAnswer.arrivalFear(50, 0);
+            fear += PuffAnswer.arrivalFear(50, 0, false);
             var in = reading(fear, 50, 55.2, 0, hunger);
             assertEquals(14 * (puff + 1), fear);
             assertEquals(wariness[puff], in.wariness(), .01, "wariness at puff " + (puff + 1));
@@ -88,19 +88,27 @@ class PuffAnswerTest {
     }
 
     @Test void aPuffFrightensTheBoldLessAndALargerReceiverHalfAsMuch() {
-        assertEquals(14, PuffAnswer.arrivalFear(50, 0));
-        assertEquals(20, PuffAnswer.arrivalFear(10, 0));
-        assertEquals(22, PuffAnswer.arrivalFear(0, 0));
-        assertEquals(5, PuffAnswer.arrivalFear(100, 0));
-        assertEquals(7, PuffAnswer.arrivalFear(50, .3), "clearly larger than the puffer");
-        assertEquals(14, PuffAnswer.arrivalFear(50, .25), "not clearly larger");
-        assertEquals(14, PuffAnswer.arrivalFear(50, -.4), "a larger puffer frightens fully");
+        assertEquals(14, PuffAnswer.arrivalFear(50, 0, false));
+        assertEquals(20, PuffAnswer.arrivalFear(10, 0, false));
+        assertEquals(22, PuffAnswer.arrivalFear(0, 0, false));
+        assertEquals(5, PuffAnswer.arrivalFear(100, 0, false));
+        assertEquals(7, PuffAnswer.arrivalFear(50, .3, false), "clearly larger than the puffer");
+        assertEquals(14, PuffAnswer.arrivalFear(50, .25, false), "not clearly larger");
+        assertEquals(14, PuffAnswer.arrivalFear(50, -.4, false), "a larger puffer frightens fully");
+    }
+
+    @Test void aPuffFromFamilyLeavesNoLastingFear() {
+        for (int boldness = 0; boldness <= 100; boldness += 25)
+            for (double size : new double[]{-.4, 0, .3}) {
+                assertEquals(0, PuffAnswer.arrivalFear(boldness, size, true), "boldness " + boldness + " size " + size);
+                assertTrue(PuffAnswer.arrivalFear(boldness, size, false) > 0, "a stranger's puff still frightens");
+            }
     }
 
     @Test void aTimidBodyHoldsGroundAgainstTwoPuffBacksAndYieldsToThree() {
         // Chen (boldness 10) guarding: each puff-back leaves 20 fear; two stay under the flee line (.62), three pass it.
-        assertNotEquals(FLEE, PuffAnswer.decide(reading(2 * PuffAnswer.arrivalFear(10, 0), 10, 55.2, 0, 0)));
-        assertEquals(FLEE, PuffAnswer.decide(reading(3 * PuffAnswer.arrivalFear(10, 0), 10, 55.2, 0, 0)));
+        assertNotEquals(FLEE, PuffAnswer.decide(reading(2 * PuffAnswer.arrivalFear(10, 0, false), 10, 55.2, 0, 0)));
+        assertEquals(FLEE, PuffAnswer.decide(reading(3 * PuffAnswer.arrivalFear(10, 0, false), 10, 55.2, 0, 0)));
     }
 
     @Test void aStarvingOrEatingBodyIsNotTooBusyToAnswerAPuff() {

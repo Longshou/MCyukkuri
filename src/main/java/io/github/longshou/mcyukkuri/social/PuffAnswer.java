@@ -56,9 +56,11 @@ public final class PuffAnswer {
     /**
      * The fear each puff leaves in its receiver about the puffer, added before the receiver answers: 22 for a body with no boldness down to
      * 5 for a fully bold one (14 at boldness 50, so a few repeated puffs wear such a body down from puffing back to flinching to running),
-     * halved when the receiver is clearly the larger ({@code size} above .25: its width over the puffer's, minus one).
+     * halved when the receiver is clearly the larger ({@code size} above .25: its width over the puffer's, minus one). A puff from family
+     * or a housemate leaves none: a squabble at home must not teach a body to keep away from its own.
      */
-    public static int arrivalFear(int boldness, double size) {
+    public static int arrivalFear(int boldness, double size, boolean family) {
+        if (family) return 0;
         return (int) Math.round(22 * (1 - boldness / 130.) * (size > .25 ? .5 : 1));
     }
 
