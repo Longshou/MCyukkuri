@@ -26,13 +26,13 @@
   "braid_rescue_author": "standards/yukkuri-library/interactions/braid-water-rescue/author.py",
   "braid_rescue_author_sha256": "f076bc22f9d8e17051182f318b7eee96b58d2622b355caadc278ee2a384cc244",
   "braid_rescue_geometry": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json",
-  "braid_rescue_geometry_sha256": "a3054c366aa20d75ec4d497f2253690961cada49365611a57a871233ada22a89",
+  "braid_rescue_geometry_sha256": "1a7f5d29a1117b189b67b5b312beda92c5e730efc9d785a63b792e57f2028c43",
   "exporter": "scripts/export_motion_corrections.py",
   "exporter_sha256": "0391b35118489f48808f79ad735ff4a4af1580f64a204a02cbcf54c0e0d78b30",
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "87c509a0deb4fab1c46e88e1de1fe33d46b425b5671d98bc3062a93adb865e0a",
+  "placement_fit_sha256": "1c4a6d6fce92f4681a601d674d581d189446a10a4e0cfed113418c28a1cc7604",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "1480f5fa37df25e415766a35aa0f6d118cac53268fcdc859037c1bc84f1d3f7a",
+  "runtime_sha256": "0ee3bde052a7b8a7165f2974cb4df6a07157e1021b655847fbe60e307154399a",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -292,7 +292,7 @@
     },
     "reimu": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",
-      "sha256": "65e1316c198775ad08f3bde9821eb628dbe6e02d0968bb1e7e51192b6f46bb06",
+      "sha256": "0490b30023b727cc83839f95d6e1dd287a09ae18f820eb8bc86156fca3bb7563",
       "placement_fit": true,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/angry.png",
@@ -324,7 +324,7 @@
     },
     "reimu_deibu": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json",
-      "sha256": "e2e572aafcd91f6b95e963c320c6ec7e5e44cbcaff251ca3e6e41882c99f6282",
+      "sha256": "9729c7da97df87d6723c7eb229c6c64f81e38e1534ca0b98fa647eaeea015e88",
       "placement_fit": true,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/angry.png",
@@ -340,7 +340,7 @@
     },
     "reimu_face": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json",
-      "sha256": "00e0af74289d3d764b61eba015f2642f190276e19c959fdd325e3817d31211b9",
+      "sha256": "820f61c2a4d022bd8160e04ee5f4f291d5bb5d74ca34c5df922441f3e96b055d",
       "placement_fit": true,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/angry.png",
@@ -422,5 +422,5 @@
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
   "birth_pose_sha256": "f3b1744abaa050ff050961bd50231aec92167e3b1427970b5dccaf427c55c9a6",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "78bb812a06eb3b7d12766662a2f5f5970d189b26198e17e95dc03dce64d505b4"
+  "side_profile_sha256": "55ade5c509bd86e33f91b87305a68062b1435169e04116b80613a6d0ac656a41"
 }

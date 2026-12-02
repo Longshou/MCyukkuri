@@ -160,7 +160,7 @@
     }
   },
   "motion_source": "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",
-  "motion_source_sha256": "65e1316c198775ad08f3bde9821eb628dbe6e02d0968bb1e7e51192b6f46bb06",
+  "motion_source_sha256": "0490b30023b727cc83839f95d6e1dd287a09ae18f820eb8bc86156fca3bb7563",
   "shape_status": "pending_user_confirmation",
   "approval_note": "",
   "runtime_acceptance": "not_executed",
