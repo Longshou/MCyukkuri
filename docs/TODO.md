@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 甜度 v4 P4：失神预警、背叛台词接线，删尝甜台词（美术收尾） | `.worktrees/wp-sweet-art` | art/dialogue/corpus/situation.json, art/dialogue/speech-tiers.json, src/main/resources/assets/mcyukkuri/dialogue/catalog.json, src/main/resources/assets/mcyukkuri/lang/*.json, src/main/resources/assets/mcyukkuri/sounds.json, src/main/resources/assets/mcyukkuri/sounds/voice/, standards/yukkuri-library/expressions/registry.json, src/main/java/io/github/longshou/mcyukkuri/mind/MindLife.java, src/main/java/io/github/longshou/mcyukkuri/command/ScenarioCommands.java, scripts/museum_scenarios_parts/09c_sweetness.py, scripts/museum_scene_numbers.json, docs/features/behavior-and-mind.md, art/CATALOG.md |
+| 冒烟既有问题：顺手能修就修 | `.worktrees/docs-smoke-fixit` | docs/roles/coder.md,docs/roles/lead.md,docs/TODO.md |
 
 ## 玩法待办
 
