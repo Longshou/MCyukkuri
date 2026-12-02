@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 冒烟既有问题：关栏饥饿个体原地打转，记住这里找过没有 | `.worktrees/wp-forage-memory` | src/main/java/io/github/longshou/mcyukkuri/life/HungerDrive.java,src/main/java/io/github/longshou/mcyukkuri/settlement/ForageGoal.java |
+| 冒烟既有问题：被打断的那口肉回到尸体 | `.worktrees/wp-carrion-bite-return` | src/main/java/io/github/longshou/mcyukkuri/body/CorpseFood.java,src/main/java/io/github/longshou/mcyukkuri/life/LifeMeal.java,src/main/java/io/github/longshou/mcyukkuri/social/Cannibalism.java |
 
 ## 玩法待办
 
