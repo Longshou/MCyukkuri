@@ -401,9 +401,9 @@
       "diameter": 0.11875
     },
     "myon": {
-      "model_sha256": "c3598271f647163ba018a87975ce18ee3282501efc309e6d24c8b45f0dde01a6",
+      "model_sha256": "ee8cfeb33ca7802cfd2d5b299ac9ebaba584a4495764064e79ed935e9bc0b786",
       "part": "alice_band_red_2",
-      "triangle": 38385,
+      "triangle": 35121,
       "weights": [
         0.4545454545454536,
         0.4508599508599519,
@@ -422,9 +422,9 @@
       "diameter": 0.1
     },
     "myon_redeye": {
-      "model_sha256": "d67de155690bd124ad4145e32056fb101095ad288c091c2d028c832a2ccf2f62",
+      "model_sha256": "af18305468daa56458510f0e7bee7287f9c1bdef2b568feb12b748aba4c426eb",
       "part": "alice_band_red_2",
-      "triangle": 38385,
+      "triangle": 35121,
       "weights": [
         0.4545454545454536,
         0.4508599508599519,

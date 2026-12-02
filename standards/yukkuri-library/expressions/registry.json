@@ -444,6 +444,18 @@
     "frozen": {
       "kind": "standard"
     },
+    "glazed_teary": {
+      "kind": "standard",
+      "frame_ticks": [
+        28,
+        12
+      ],
+      "reserved": "breaking-edge face of the sweetness design; emitted once wp-sweet-tells wires the edge band"
+    },
+    "glazed_teary_b": {
+      "kind": "standard",
+      "frame_of": "glazed_teary"
+    },
     "afraid": {
       "kind": "derived",
       "builder": "standards/yukkuri-library/expressions/derived/faces.py",

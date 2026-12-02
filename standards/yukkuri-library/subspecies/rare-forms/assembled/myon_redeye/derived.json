@@ -3,14 +3,14 @@
   "label": "红眼妖梦",
   "base_model": "alice",
   "base_form": "myon",
-  "base_runtime_sha256": "c3598271f647163ba018a87975ce18ee3282501efc309e6d24c8b45f0dde01a6",
-  "runtime_sha256": "d67de155690bd124ad4145e32056fb101095ad288c091c2d028c832a2ccf2f62",
-  "vertices": 40290,
+  "base_runtime_sha256": "ee8cfeb33ca7802cfd2d5b299ac9ebaba584a4495764064e79ed935e9bc0b786",
+  "runtime_sha256": "af18305468daa56458510f0e7bee7287f9c1bdef2b568feb12b748aba4c426eb",
+  "vertices": 37026,
   "parts": 158,
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 6685
+    "recoloured_eye_pixels": 7116
   },
   "textures": {
     "afraid": "df600976952b56f78547db51a9cc9a7d1940cbef836ce4ca2fdb7e3d2616970d",
@@ -56,6 +56,8 @@
     "flushed_smile": "8e5b6de08ba4bbf442de0662fd7ebe8e63e217a9b5c29e7e6280132c58080ab2",
     "flushed_tongue": "4828233e0ca5a79552259a3a90c8910688529faa83a83606ef33930398e8675a",
     "frozen": "6b70084f88816f6fff3d84af11af027dbb4c2563c54f5e4adbd0e8cc6d98f7e0",
+    "glazed_teary": "6746e6396fed3ebebac4ef41e975c7bd64c84f5fe17a9af2d01a4170f614850f",
+    "glazed_teary_b": "6485642240647e84b64f145f602a6dfbb19f79f42c805164ea454d7f332b8b6c",
     "happy": "526a9d23c85cd9abe23860541188aae385090265bccdbf342a114953d398f994",
     "hmph": "ca350f509a775621e3395d3dfc3cca220c7b06a799b257a56226cae035602c74",
     "horrified": "f1d6b17f9fa1ecd907f0dbb299336614c575d079be433f4eb84a04af1ffe5cea",

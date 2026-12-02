@@ -1,0 +1,64 @@
+{
+  "id": "glazed_teary",
+  "label": "失神含泪",
+  "group": "哭泣",
+  "recipe": {
+    "source": "tools/author_feeling_faces.py",
+    "base": "teary",
+    "composition": "existing-part-composition",
+    "donors": [
+      "teary",
+      "dull",
+      "sukkiri_dazed"
+    ],
+    "note": "existing-part composition (donors: teary, dull, sukkiri_dazed): the unfocused dull eyes with no glint, the worried brows and welling tear pool of teary, a small slack open mouth"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/6b26a19b89ebe71df2d3.png",
+    "face_eye_right": "expressions/parts/6b26a19b89ebe71df2d3.png",
+    "face_brow_left": "expressions/parts/38cbe6444a87b1b263e8.png",
+    "face_brow_right": "expressions/parts/72256f4d77b93cdc9da0.png",
+    "face_mouth": "expressions/parts/dc95ca80dc92ff1e9657.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/613c33ad86f2e8940fa6.png",
+    "face_tear_right": "expressions/parts/613c33ad86f2e8940fa6.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; existing-part composition (donors: teary, dull, sukkiri_dazed)",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "note": "pipeline slot accepted; existing-part composition pending user look-page review (wp-sweet-art)"
+  },
+  "geometry_offsets": {
+    "face_eye_left": {
+      "scale": [
+        0.82,
+        0.9,
+        1
+      ],
+      "position": [
+        0,
+        -0.28,
+        0
+      ]
+    },
+    "face_eye_right": {
+      "scale": [
+        0.82,
+        0.9,
+        1
+      ],
+      "position": [
+        0,
+        -0.28,
+        0
+      ]
+    }
+  }
+}

@@ -10,6 +10,9 @@ hmph     eyes shut in a firm downward curve, the smug brows and a flat turned-do
 ashamed  eyes looking away and down in the standard eye style, the worried teary brows, the hatched flush and the
          wavering cold mouth.
 
+Later faces assembled here from approved parts only: frozen, and glazed_teary with its B frame (teary with the focus gone,
+shown at the breaking edge of the sweetness design).
+
 Parts are written as expressions/parts/<sha20>.png and registered in expressions/parts/index.json, like the other
 tools. Registration in the standard set (index.json, provenance) is done once by hand.
 
@@ -114,8 +117,10 @@ STD = dict(smug_eye_l='4e7eae754f', smug_eye_r='8ea6755ac7', smug_brow_l='4a9885
            worry_brow_l='38cbe6444a', worry_brow_r='72256f4d77', flush='cef8e0a1eb', bridge='78921e8cff',
            waver='ef9406d62e', blank='fd1165af5d',
            squeeze_eye_l='3b9c6d8991', squeeze_eye_r='566eded4a7', skew_mouth='5617664e42',
-           plain_tear='d114c9609a', normal_blush='83cd598f7e', no_blush='0fa6d9dedc', soft_brow='fbfe0d80b0')
+           plain_tear='d114c9609a', normal_blush='83cd598f7e', no_blush='0fa6d9dedc', soft_brow='fbfe0d80b0',
+           dull_eye='6b26a19b89', slack_mouth='dc95ca80dc')
 SMUG_BROWS = {'face_brow_left': 'smug_brow_l', 'face_brow_right': 'smug_brow_r'}
+GLAZED = {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye', 'face_mouth': 'slack_mouth', 'face_effect_mouth': 'blank'}
 # id: (base preset, label, group, slots, note)
 FACES = {
     'sneer': ('neutral', '嘲讽', '生气 / 鼓脸',
@@ -170,10 +175,26 @@ FACES = {
                {'face_eye_left': 'squeeze_eye_l', 'face_eye_right': 'squeeze_eye_r',
                 'face_blush_left': 'no_blush', 'face_blush_right': 'no_blush'},
                'existing-part composition (donors: cold, squeezed_frown, pressed_hidden): squeezed > < eyes, worried lowered brows, static glistening lower-eyelid tear sheen, cute wavy shivering mouth (no teeth), pale blushless cheeks'),
+    # The edge of breaking: `teary` with the focus gone. Brows, blush and tear pool are teary's own, so alternating the two
+    # reads as the eyes glazing over and the mouth going slack, not as a new face. The B frame is teary_b's spilled tear.
+    'glazed_teary': ('teary', '失神含泪', '哭泣', {**GLAZED},
+                     'existing-part composition (donors: teary, dull, sukkiri_dazed): the unfocused dull eyes with no glint, the worried brows and welling tear pool of teary, a small slack open mouth'),
+    'glazed_teary_b': ('teary_b', '失神含泪 · 泪帧 B', '哭泣', {**GLAZED},
+                       'existing-part composition (donors: teary_b, dull, sukkiri_dazed): glazed_teary with the spilled tear of teary_b running down'),
 }
+# id: (donor presets, review note)
 EXISTING_COMPOSITION = {
-    'frozen': ('cold', 'squeezed_frown', 'pressed_hidden'),
+    'frozen': (('cold', 'squeezed_frown', 'pressed_hidden'),
+               'pipeline slot accepted; r3 existing-part composition pending user look-page review (wp-cold-stiff-r3)'),
+    'glazed_teary': (('teary', 'dull', 'sukkiri_dazed'),
+                     'pipeline slot accepted; existing-part composition pending user look-page review (wp-sweet-art)'),
+    'glazed_teary_b': (('teary_b', 'dull', 'sukkiri_dazed'),
+                       'pipeline slot accepted; existing-part composition pending user look-page review (wp-sweet-art)'),
 }
+# Geometry offsets a face does not take from its base preset. The dull eye is drawn narrower like in dull, and here also
+# lower and less tall, so it fills the span of the teary eye: the brows above and the tear pool below keep their places.
+OFFSETS = {ident: {slot: {'scale': [0.82, 0.9, 1], 'position': [0, -0.28, 0]} for slot in ('face_eye_left', 'face_eye_right')}
+           for ident in ('glazed_teary', 'glazed_teary_b')}
 
 
 def outputs():
@@ -196,13 +217,12 @@ def outputs():
         chosen = dict(base_preset['parts'])
         for slot, value in slots.items():
             chosen[slot] = parts.get(value) or std(STD[value])
-        donors = EXISTING_COMPOSITION.get(ident)
+        donors, review_note = EXISTING_COMPOSITION.get(ident, (None, None))
         if donors:
             recipe = dict(source='tools/author_feeling_faces.py', base=base, composition='existing-part-composition',
                           donors=list(donors), note=note)
             art_note = f'Project design; existing-part composition (donors: {", ".join(donors)})'
-            decision = dict(status='accepted',
-                            note='pipeline slot accepted; r3 existing-part composition pending user look-page review (wp-cold-stiff-r3)')
+            decision = dict(status='accepted', note=review_note)
         else:
             recipe = dict(source='tools/author_feeling_faces.py', base=base, note=note)
             art_note = 'Project design; drawn on the standard part grid'
@@ -210,8 +230,9 @@ def outputs():
         preset = dict(id=ident, label=label, group=group, recipe=recipe, parts=chosen, sources=[],
                       status='accepted', art=art_note, aliases=[], origin='project design', review_pair=None,
                       review_decision=decision)
-        if base_preset.get('geometry_offsets'):
-            preset['geometry_offsets'] = copy.deepcopy(base_preset['geometry_offsets'])
+        offsets = {**copy.deepcopy(base_preset.get('geometry_offsets', {})), **copy.deepcopy(OFFSETS.get(ident, {}))}
+        if offsets:
+            preset['geometry_offsets'] = offsets
         files[LIB/'expressions/presets'/(ident+'.json')] = (json.dumps(preset, ensure_ascii=False, indent=2)+'\n').encode()
     files[registry_path] = json.dumps(registry, indent=2).encode()
     return files

@@ -30,7 +30,7 @@
       ],
       "texture": "textures/entity/house_reimu/<expression>.png",
       "output": "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_reimu.json.gz",
-      "output_sha256": "8a09fa018bf587e33043d884325fc07c36baa9d57b8b18c9f6730366f927f380",
+      "output_sha256": "dc90088afb2fad6722d085fcf7efd1401c45640cf6d16f3e8ee685be6f33fe4d",
       "skin_vertices": 15198,
       "total_vertices": 16638
     },
@@ -61,7 +61,7 @@
       ],
       "texture": "textures/entity/house_marisa/<expression>.png",
       "output": "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_marisa.json.gz",
-      "output_sha256": "ce65de6bb6add34f8a979d2db64b41ae24bb712e11e8e847ed272fea902789e4",
+      "output_sha256": "8d88612f08b715b8aa88a8c562c960703f7975b5428ee3b2cb036a4bfd4cf2c0",
       "skin_vertices": 15198,
       "total_vertices": 16638
     },
@@ -92,7 +92,7 @@
       ],
       "texture": "textures/entity/remilia/<expression>.png",
       "output": "src/main/resources/assets/mcyukkuri/yukkuri_wounds/remilia.json.gz",
-      "output_sha256": "9cb08e6c9b40b0c1ee8aff7196064fa5244b425131ffc0daeb83f99a173eed76",
+      "output_sha256": "3911d5705a6ccf24162fcc03baf97d5e7356cac730f8137558f3224139196df3",
       "skin_vertices": 72669,
       "total_vertices": 126411
     },
@@ -123,7 +123,7 @@
       ],
       "texture": "textures/entity/flandre/<expression>.png",
       "output": "src/main/resources/assets/mcyukkuri/yukkuri_wounds/flandre.json.gz",
-      "output_sha256": "99326bcec986eadebc053e9467d60e17e173aa90535a22c8b76e6675ad9fc75f",
+      "output_sha256": "158a5ab7b3fdf7aeefa0d422da836f0d0b3ffee37111e2bb48e969eb20319bb6",
       "skin_vertices": 72669,
       "total_vertices": 126411
     }
