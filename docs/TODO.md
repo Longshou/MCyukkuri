@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 甜度 P3：美术（失神泪脸、泪痕三档、甜度台词） | `.worktrees/wp-sweet-art` | standards/yukkuri-library face sources (glazed_teary, stain overlay), dialogue lines edge_mutter/betrayed/no_hope/sweet_taste/lick_sweet |
+| 甜度 v4 P1：清理甜度读取方、甜化改名苦闷 | `.worktrees/wp-sweet-readers` |  |
 
 ## 玩法待办
 
