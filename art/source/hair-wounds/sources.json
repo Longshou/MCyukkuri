@@ -21,6 +21,11 @@
       "locator": "项目采用：不同油库里的内馅按品种区分；爱丽丝为卡仕达馅，伤口使用对应配色",
       "supports": "Species-specific filling palettes and a custard presentation for Alice; RGB values remain project art."
     },
+    "user_filling_marisa_patchouli": {
+      "type": "user_rule",
+      "locator": "项目采用（用户 12-03）：魔理沙为颜色更深的黑豆沙馅，帕秋莉为生奶油馅；灵梦为红豆沙馅",
+      "supports": "Black-bean palette for the Marisa forms, fresh-cream palette for Patchouli and a redder red-bean palette; RGB values are project art."
+    },
     "user_predator_filling": {
       "type": "user_rule",
       "locator": "项目采用：蕾米莉亚与芙兰等捕食种为肉包馅，伤口使用熟食肉馅配色",

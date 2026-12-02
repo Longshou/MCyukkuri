@@ -11,7 +11,7 @@ public final class BodyEffectLook {
     public static final double FLOOR_LIFT = .004;
 
     public enum Kind {
-        FILLING("textures/effects/leak_puddle.png", 600, 100),
+        FILLING("textures/effects/leak_splat.png", 600, 100),
         PUDDLE("textures/effects/leak_puddle.png", 1800, 600);
 
         public final String texture;
@@ -31,7 +31,7 @@ public final class BodyEffectLook {
 
     public static List<Shard> shards(int sourceId, long tick, String reason, float amount, float scale,
                                      Vec direction, int capacity) {
-        boolean healthLoss = reason.equals("hit") || reason.equals("leak");
+        boolean healthLoss = reason.equals("hit") || reason.equals("leak") || reason.equals("crumb");
         float small = healthLoss ? .05f : .5f, medium = healthLoss ? .2f : 2f;
         int tier = amount <= small ? 0 : amount <= medium ? 1 : 2;
         if (reason.contains("vomit")) tier = Math.max(tier, 1);

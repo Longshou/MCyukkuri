@@ -323,7 +323,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(!entity.getMouthBodyFood().isEmpty()) {
                 pose.pushPose();
                 HeldItemPresentation.mouth(pose,model);
-                BodyFoodMouthRenderer.render(entity.getMouthBodyFood(),pose,buffers,packedLight,overlay);
+                BodyFoodMouthRenderer.render(entity.getMouthBodyFood(),entity.assetId(),pose,buffers,packedLight,overlay);
                 pose.popPose();
             }
             for(int heldIndex=0;heldIndex<2;heldIndex++){

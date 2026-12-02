@@ -421,7 +421,7 @@
     "grain_amplitude": 0.11,
     "boundary": "Shared hue, shared grain, no specular shell or dark outline."
   },
-  "filling_palette_rule": "Only filling types have sources; all RGB values are project art. Unknown species keep the generic palette and are not asserted to contain red bean paste.",
+  "filling_palette_rule": "Only filling types have sources; all RGB values are project art. Unknown species keep the generic palette and are not asserted to contain red bean paste. `leak` is the swatch set (deep, lit, gloss, base) of the loose-filling lump and the floor splat tint; it is the only place a leak colour is chosen.",
   "filling_palettes": {
     "generic": {
       "label": "未指定馅料（项目默认）",
@@ -432,18 +432,44 @@
       "wall": [128, 85, 60],
       "shadow": [82, 53, 42],
       "mid": [126, 83, 55],
-      "deep": [88, 56, 43]
+      "deep": [88, 56, 43],
+      "leak": {"deep": [88, 56, 43], "lit": [126, 82, 55], "gloss": [171, 143, 125], "base": [128, 85, 60]}
     },
     "red_bean": {
-      "label": "豆沙馅",
+      "label": "红豆沙馅",
       "evidence": ["filling_rules"],
-      "base": [88, 56, 43],
-      "bottom": [118, 76, 53],
-      "core_color": [126, 82, 55],
-      "wall": [128, 85, 60],
-      "shadow": [82, 53, 42],
-      "mid": [126, 83, 55],
-      "deep": [88, 56, 43]
+      "base": [84, 36, 32],
+      "bottom": [124, 54, 46],
+      "core_color": [148, 64, 52],
+      "wall": [130, 56, 46],
+      "shadow": [58, 26, 26],
+      "mid": [138, 60, 50],
+      "deep": [84, 36, 32],
+      "leak": {"deep": [84, 36, 32], "lit": [148, 64, 52], "gloss": [185, 131, 123], "base": [130, 56, 46]}
+    },
+    "black_bean": {
+      "label": "黑豆沙馅",
+      "evidence": ["user_filling_marisa_patchouli"],
+      "base": [30, 24, 28],
+      "bottom": [52, 42, 48],
+      "core_color": [70, 54, 64],
+      "wall": [56, 45, 51],
+      "shadow": [18, 14, 17],
+      "mid": [62, 50, 57],
+      "deep": [30, 24, 28],
+      "leak": {"deep": [30, 24, 28], "lit": [70, 54, 64], "gloss": [135, 124, 131], "base": [56, 45, 51]}
+    },
+    "cream": {
+      "label": "生奶油馅",
+      "evidence": ["user_filling_marisa_patchouli"],
+      "base": [206, 196, 170],
+      "bottom": [238, 230, 208],
+      "core_color": [252, 247, 234],
+      "wall": [240, 232, 212],
+      "shadow": [150, 140, 120],
+      "mid": [246, 239, 222],
+      "deep": [206, 196, 170],
+      "leak": {"deep": [206, 196, 170], "lit": [252, 247, 234], "gloss": [253, 250, 241], "base": [240, 232, 212]}
     },
     "custard": {
       "label": "卡仕达馅",
@@ -454,7 +480,8 @@
       "wall": [188, 142, 62],
       "shadow": [105, 70, 34],
       "mid": [207, 160, 72],
-      "deep": [148, 104, 42]
+      "deep": [148, 104, 42],
+      "leak": {"deep": [148, 104, 42], "lit": [229, 190, 96], "gloss": [238, 213, 152], "base": [188, 142, 62]}
     },
     "chocolate": {
       "label": "巧克力馅",
@@ -465,7 +492,8 @@
       "wall": [99, 61, 42],
       "shadow": [43, 28, 24],
       "mid": [84, 50, 36],
-      "deep": [62, 39, 30]
+      "deep": [62, 39, 30],
+      "leak": {"deep": [62, 39, 30], "lit": [112, 70, 47], "gloss": [162, 135, 120], "base": [99, 61, 42]}
     },
     "meat_bun": {
       "label": "肉包馅",
@@ -476,7 +504,8 @@
       "wall": [145, 110, 75],
       "shadow": [79, 57, 41],
       "mid": [166, 127, 85],
-      "deep": [106, 77, 54]
+      "deep": [106, 77, 54],
+      "leak": {"deep": [106, 77, 54], "lit": [190, 153, 108], "gloss": [213, 189, 159], "base": [145, 110, 75]}
     },
     "white_chocolate": {
       "label": "白巧克力馅",
@@ -487,7 +516,8 @@
       "wall": [198, 174, 127],
       "shadow": [111, 89, 63],
       "mid": [211, 187, 139],
-      "deep": [164, 143, 104]
+      "deep": [164, 143, 104],
+      "leak": {"deep": [164, 143, 104], "lit": [235, 220, 172], "gloss": [242, 232, 201], "base": [198, 174, 127]}
     }
   },
   "surface_rule": "Transparent wound decals without a skin-color background; wound thickness is inside the actual missing tissue. Dent receiver triangles share one sampled field and preserve face UVs.",

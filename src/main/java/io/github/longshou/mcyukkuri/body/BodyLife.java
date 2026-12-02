@@ -35,7 +35,6 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -49,7 +48,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
 
@@ -442,14 +440,14 @@ public final class BodyLife {
         updateMobility();entity.syncBody();
         return new HurtResult(true,loss,hit.part(),food,committed);
     }
-    /** Small server-sent burst at the struck surface point: filling crumbs, or smoke for fire; no gameplay effect. */
+    /** Small server-sent burst at the struck surface point: crumbs of the victim's own filling (client shards in its palette), or smoke for fire; no gameplay effect. */
     private void hitParticles(InjuryModel.Strike strike,DamageSource source){
         if(!(entity.level() instanceof ServerLevel level))return;
         var site=new BodyWound(new UUID(0,0),strike.kind(),strike.hit().triangle(),strike.hit().u(),strike.hit().v(),1,1,0,0);
         var at=WoundPlacement.outlet(entity,site);
         boolean fire=source.is(DamageTypeTags.IS_FIRE)||strike.shape().thermal();
         if(fire)level.sendParticles(ParticleTypes.SMOKE,at.x,at.y,at.z,5,.05,.05,.05,.01);
-        else level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM,new ItemStack(Items.BEETROOT)),at.x,at.y,at.z,6,.06,.06,.06,.04);
+        else if(!entity.profile().houseBody())BodyEffects.emit(entity,"crumb",.1f,at,WoundPlacement.outward(entity,site));
     }
     private void emitWound(String reason,float loss,BodyWound outlet){
         if(loss<=0)return;

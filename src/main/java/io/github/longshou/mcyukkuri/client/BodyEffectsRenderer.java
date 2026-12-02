@@ -40,22 +40,32 @@ public final class BodyEffectsRenderer {
     static {
         for (var kind : Kind.values()) LAYERS.put(kind, RenderType.entityTranslucent(MCYukkuri.id(kind.texture)));
     }
+    /** Urine is drawn in its own pale yellow texture, untinted. */
+    private static final int URINE_TINT = 0xFFFFFF;
     private static ClientLevel clientLevel;
 
     private static final class Fragment {
         Vec3 position;
         Vec velocity;
         final float size;
+        /** Prop look of the lump: the leaking species' filling. */
+        final String look;
+        /** Packed RGB the splat this shard leaves is tinted with. */
+        final int tint;
         int age;
-        Fragment(Vec3 position, Vec velocity, float size) { this.position = position; this.velocity = velocity; this.size = size; }
+        Fragment(Vec3 position, Vec velocity, float size, String look, int tint) {
+            this.position = position; this.velocity = velocity; this.size = size; this.look = look; this.tint = tint;
+        }
     }
     private static final class Trace {
         final Kind kind;
+        /** Packed RGB multiplied into the splat texture: white for urine, the species' filling for a filling splat. */
+        final int tint;
         Vec3 position;
         float size, yaw;
         long born;
-        Trace(Kind kind, Vec3 position, float size, float yaw, long born) {
-            this.kind = kind; this.position = position; this.size = size; this.yaw = yaw; this.born = born;
+        Trace(Kind kind, int tint, Vec3 position, float size, float yaw, long born) {
+            this.kind = kind; this.tint = tint; this.position = position; this.size = size; this.yaw = yaw; this.born = born;
         }
     }
 
@@ -71,14 +81,18 @@ public final class BodyEffectsRenderer {
             var support = grounded(mc, outlet, Kind.PUDDLE);
             if (support != null) {
                 float yaw = (float) Math.atan2(payload.directionX(), payload.directionZ());
-                addTrace(Kind.PUDDLE, support, payload.amount(), yaw, payload.startTick());
+                addTrace(Kind.PUDDLE, URINE_TINT, support, payload.amount(), yaw, payload.startTick());
             }
             return;
         }
         var direction = new Vec(payload.directionX(), payload.directionY(), payload.directionZ());
+        // The filling is the leaking individual's own species; a source that is already gone leaves the generic filling.
+        String asset = mc.level.getEntity(payload.sourceId()) instanceof YukkuriView entity ? entity.assetId() : null;
+        String look = HairWoundAssets.lumpLook(asset);
+        int tint = HairWoundAssets.splatTint(asset);
         for (var shard : BodyEffectLook.shards(payload.sourceId(), payload.startTick(), payload.reason(),
                 payload.amount(), payload.scale(), direction, 48 - FRAGMENTS.size()))
-            FRAGMENTS.addLast(new Fragment(new Vec3(payload.x(), payload.y(), payload.z()), shard.velocity(), shard.size()));
+            FRAGMENTS.addLast(new Fragment(new Vec3(payload.x(), payload.y(), payload.z()), shard.velocity(), shard.size(), look, tint));
     }
 
     public static void tick(ClientTickEvent.Post event) {
@@ -94,7 +108,7 @@ public final class BodyEffectsRenderer {
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
             if (hit != null && hit.getType() != HitResult.Type.MISS) {
                 if (hit instanceof BlockHitResult block && block.getDirection() == Direction.UP)
-                    addTrace(Kind.FILLING, hit.getLocation().add(0, BodyEffectLook.FLOOR_LIFT, 0), fragment.size, 0, now);
+                    addTrace(Kind.FILLING, fragment.tint, hit.getLocation().add(0, BodyEffectLook.FLOOR_LIFT, 0), fragment.size, 0, now);
                 it.remove();
                 continue;
             }
@@ -102,17 +116,17 @@ public final class BodyEffectsRenderer {
             fragment.velocity = BodyEffectLook.nextVelocity(velocity);
             if (++fragment.age >= BodyEffectLook.AIR_TICKS) {
                 var support = grounded(mc, fragment.position, Kind.FILLING);
-                if (support != null) addTrace(Kind.FILLING, support, fragment.size, 0, now);
+                if (support != null) addTrace(Kind.FILLING, fragment.tint, support, fragment.size, 0, now);
                 it.remove();
             }
         }
         TRACES.removeIf(trace -> now - trace.born >= trace.kind.lifetime);
     }
 
-    private static void addTrace(Kind kind, Vec3 position, float size, float yaw, long now) {
+    private static void addTrace(Kind kind, int tint, Vec3 position, float size, float yaw, long now) {
         for (var it = TRACES.iterator(); it.hasNext();) {
             var trace = it.next();
-            if (trace.kind != kind || !BodyEffectLook.touches(
+            if (trace.kind != kind || trace.tint != tint || !BodyEffectLook.touches(
                     new Vec(trace.position.x, trace.position.y, trace.position.z), new Vec(position.x, position.y, position.z))) continue;
             trace.position = trace.position.scale(.5).add(position.scale(.5));
             trace.size = BodyEffectLook.mergedSize(trace.size, size);
@@ -124,7 +138,7 @@ public final class BodyEffectsRenderer {
         long chunk = chunk(position);
         while (tracesIn(chunk) >= MAX_PER_CHUNK) removeOldestIn(chunk);
         while (TRACES.size() >= MAX_TRACES) TRACES.removeFirst();
-        TRACES.addLast(new Trace(kind, position, BodyEffectLook.traceSize(size), yaw, now));
+        TRACES.addLast(new Trace(kind, tint, position, BodyEffectLook.traceSize(size), yaw, now));
     }
 
     /** A short shard that did not hit a wall still settles on the first visible support below it. */
@@ -161,7 +175,7 @@ public final class BodyEffectsRenderer {
             pose.pushPose();
             pose.translate(fragment.position.x - camera.x, fragment.position.y - camera.y, fragment.position.z - camera.z);
             pose.scale(fragment.size, fragment.size, fragment.size);
-            PropModels.render("core_filling", 1, pose, buffers, light, 0);
+            PropModels.renderAs("core_filling", fragment.look, pose, buffers, light, 0);
             pose.popPose();
         }
         buffers.endBatch();
@@ -180,24 +194,24 @@ public final class BodyEffectsRenderer {
             pose.pushPose();
             pose.translate(trace.position.x - camera.x, trace.position.y - camera.y, trace.position.z - camera.z);
             if (kind == Kind.PUDDLE) pose.mulPose(Axis.YP.rotation(trace.yaw));
-            splat(pose.last().pose(), splats, trace.size, alpha, light);
+            splat(pose.last().pose(), splats, trace.size, trace.tint, alpha, light);
             pose.popPose();
         }
     }
 
-    private static void splat(Matrix4f matrix, VertexConsumer out, float size, int a, int light) {
+    private static void splat(Matrix4f matrix, VertexConsumer out, float size, int tint, int a, int light) {
         float x = BodyEffectLook.halfX(size), z = BodyEffectLook.halfZ(size);
         for (int i = 0; i < 12; i++) {
             float ax = BodyEffectLook.rimX(i), az = BodyEffectLook.rimZ(i);
             float bx = BodyEffectLook.rimX(i + 1), bz = BodyEffectLook.rimZ(i + 1);
-            vertex(matrix, out, 0, 0, 0, .5f, .5f, a, light);
-            vertex(matrix, out, x * ax, 0, z * az, .5f + .5f * ax, .5f + .5f * az, a, light);
-            vertex(matrix, out, x * bx, 0, z * bz, .5f + .5f * bx, .5f + .5f * bz, a, light);
-            vertex(matrix, out, 0, 0, 0, .5f, .5f, a, light);
+            vertex(matrix, out, 0, 0, 0, .5f, .5f, tint, a, light);
+            vertex(matrix, out, x * ax, 0, z * az, .5f + .5f * ax, .5f + .5f * az, tint, a, light);
+            vertex(matrix, out, x * bx, 0, z * bz, .5f + .5f * bx, .5f + .5f * bz, tint, a, light);
+            vertex(matrix, out, 0, 0, 0, .5f, .5f, tint, a, light);
         }
     }
-    private static void vertex(Matrix4f matrix, VertexConsumer out, float x, float y, float z, float u, float v, int alpha, int light) {
-        out.addVertex(matrix, x, y, z).setColor(255, 255, 255, alpha).setUv(u, v).setOverlay(0).setLight(light).setNormal(0, 1, 0);
+    private static void vertex(Matrix4f matrix, VertexConsumer out, float x, float y, float z, float u, float v, int tint, int alpha, int light) {
+        out.addVertex(matrix, x, y, z).setColor(tint >> 16 & 255, tint >> 8 & 255, tint & 255, alpha).setUv(u, v).setOverlay(0).setLight(light).setNormal(0, 1, 0);
     }
 
     public static void unload(LevelEvent.Unload event) { if (event.getLevel() == clientLevel) clear(); }

@@ -22,7 +22,9 @@ def filling_palette(name,palettes):
     elif name in ('remilia','flandre'):result='meat_bun'
     elif name=='alice':result='custard'
     elif name.startswith('chen'):result='chocolate'
-    elif name.startswith(('reimu','marisa','house_reimu','house_marisa')):result='red_bean'
+    elif name.startswith(('marisa','house_marisa')):result='black_bean'
+    elif name.startswith(('reimu','house_reimu')):result='red_bean'
+    elif name=='patchouli':result='cream'
     else:result='generic'
     if result not in palettes:raise ValueError(f'Missing filling palette {result} for {name}')
     return result

@@ -62,7 +62,7 @@ def main():
                 levels.append(row+color)
         levels.append(coloured[-1][:3]+palette['base'])
         return levels
-    palette_outputs = {name: dict(core_color=palette['core_color'],
+    palette_outputs = {name: dict(core_color=palette['core_color'], leak=palette['leak'],
         cavity_controls=palette_rows(palette, False), core_levels=palette_rows(palette, True))
         for name, palette in recipe['filling_palettes'].items()}
     cavity_controls = palette_outputs['generic']['cavity_controls']

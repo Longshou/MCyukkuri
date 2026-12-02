@@ -89,8 +89,8 @@ def main():
         for ref in palette['evidence']:
             evidence=EVIDENCE['references'][ref]
             if 'path' in evidence and not (ROOT/evidence['path']).is_file():raise ValueError('Missing filling palette source: '+ref)
-        for key in ('base','bottom','core_color','wall','shadow','mid','deep'):
-            colour=palette[key]
+        for key,colour in [*((k,palette[k]) for k in ('base','bottom','core_color','wall','shadow','mid','deep')),
+                           *((f'leak.{k}',palette['leak'][k]) for k in ('deep','lit','gloss','base'))]:
             if len(colour)!=3 or any(not isinstance(v,(int,float)) or not 0<=v<=255 for v in colour):
                 raise ValueError(f'Invalid RGB filling palette: {palette_name}/{key}')
     textures={f'{kind}-{grade}.png':material(kind,grade,RECIPE['texture_size']) for kind in KINDS for grade in [1,2,3]}

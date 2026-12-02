@@ -30,8 +30,14 @@ final class HairWoundAssets {
     static final class Palette {
         final Vector3f core;
         final float[][] cavityColours,coreColours;
-        Palette(JsonObject data){
+        /** Prop look of a loose filling lump (textures/props/core_filling_<palette>.png) and the packed RGB that tints a floor splat. */
+        final String lump;
+        final int splat;
+        Palette(String name,JsonObject data){
             core=vector(data.getAsJsonArray("core_color"));
+            lump="core_filling_"+name;
+            var lit=data.getAsJsonObject("leak").getAsJsonArray("lit");
+            splat=lit.get(0).getAsInt()<<16|lit.get(1).getAsInt()<<8|lit.get(2).getAsInt();
             cavityColours=rows(data.getAsJsonArray("cavity_controls"));
             coreColours=rows(data.getAsJsonArray("core_levels"));
         }
@@ -89,7 +95,7 @@ final class HairWoundAssets {
             if(data.get("format").getAsInt()!=1)throw new IllegalArgumentException("Unsupported selected hair wounds");
             MODELS.clear();PROFILES.clear();PALETTES.clear();FACES.clear();var recipe=data.getAsJsonObject("recipe");
             for(var entry:data.getAsJsonObject("filling_palettes").entrySet())
-                PALETTES.put(entry.getKey(),new Palette(entry.getValue().getAsJsonObject()));
+                PALETTES.put(entry.getKey(),new Palette(entry.getKey(),entry.getValue().getAsJsonObject()));
             for(var entry:data.getAsJsonObject("models").entrySet())MODELS.put(entry.getKey(),new Model(entry.getKey(),entry.getValue().getAsJsonObject(),
                     data.getAsJsonObject("dry_faces").getAsJsonObject(entry.getKey()),
                     PALETTES.get(entry.getValue().getAsJsonObject().get("filling_palette").getAsString())));
@@ -127,6 +133,9 @@ final class HairWoundAssets {
     static float[] cavityColoursFor(String id,int ring){float[] row=palette(id).cavityColours[ring];return new float[]{row[3],row[4],row[5]};}
     static float[] coreColoursFor(String id,int ring){float[] row=palette(id).coreColours[ring];return new float[]{row[3],row[4],row[5]};}
     static Vector3f coreColourFor(String id){return palette(id).core;}
+    /** The filling of the species with this model id (null: unknown source, the generic filling): its lump prop look and splat tint. */
+    static String lumpLook(String id){return palette(id).lump;}
+    static int splatTint(String id){return palette(id).splat;}
     static Profile profile(BodyWound wound){var profiles=PROFILES.get(wound.kind()==WoundKind.SCAR?"tear":wound.shape().id());
         return profiles==null?null:profiles[wound.severity()];}
     static int wholeBurn(Iterable<BodyWound> wounds,boolean house){int result=0;for(var wound:wounds)
