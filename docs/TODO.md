@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | F5 灵梦发根穿模（美术补发根＋发根摆动限制） | `.worktrees/wp-hair-root` | Reimu model sources pose/HairSim.java |
 | F8 非油症持续失神张嘴脸与僵直动作（美术） | `.worktrees/wp-non-yu-art` | expressions author_feeling_faces, motions lore non-yu, moments.json, YukkuriAction.java, Behaviors.java |
-| F11 噗咕作为最高威胁：忙碌也要回应、逐次升级 | `.worktrees/wp-puff-threat-ladder` | social/PuffAnswer.java social/PeerDefense.java headwear/Contempt.java social/KeepsakeLife.java |
 
 ## 计划与优先级（12-03）
 
