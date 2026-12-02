@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 甜度 P3：美术（失神泪脸、泪痕三档、甜度台词） | `.worktrees/wp-sweet-art` | standards/yukkuri-library face sources (glazed_teary, stain overlay), dialogue lines edge_mutter/betrayed/no_hope/sweet_taste/lick_sweet |
+| 补台词：抓幼崽哀求、回家争宠道歉、幼崽安慰亲代 | `.worktrees/wp-lines-kin-jealousy` | src/main/resources/assets/mcyukkuri/dialogue/catalog.json, art/dialogue/speech-tiers.json |
 
 ## 玩法待办
 
