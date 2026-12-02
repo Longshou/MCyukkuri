@@ -5,7 +5,8 @@ import java.util.UUID;
 
 /**
  * How hunger widens what a creature tries: the nutrition below which it wakes, how much farther and how many more sweep
- * destinations it tries, and the memory of food it already found unreachable so the search moves on instead of fixating.
+ * destinations it tries, the memory of food it already found unreachable so the search moves on instead of fixating, and the
+ * memory of a search that found nothing so the same search is not run again until something has changed.
  */
 public final class HungerDrive {
     private HungerDrive() {}
@@ -41,6 +42,36 @@ public final class HungerDrive {
 
     /** Candidate sweep destinations tried per leg: three when fed, eight when starving. */
     public static int sweepAttempts(float nutrition) { return 3 + Math.round(5 * pressure(nutrition)); }
+
+    /** Blocks of extra sweep reach hunger must add before a body tries a fruitless search again on the same ground: one for the
+     *  boldest, four for the most timid (about 2.5 to 10 nutrition at the ordinary reach of 12). One more sweep destination (a
+     *  {@link #sweepAttempts} step, every 6 nutrition) is a wider search for every body. */
+    public static double retryWidening(int boldness) { return 4 - 3 * Math.clamp(boldness, 0, 100) / 100.0; }
+
+    /**
+     * A food search that came up empty (no reachable food in the scan, every sweep destination refused), kept as the conditions it
+     * ran under rather than a time: it stands while a new search would be the same one, i.e. until the body has moved
+     * {@link #REJECT_MOVED} blocks off that ground or hunger has widened the search. Not saved.
+     */
+    public static final class FruitlessSearch {
+        private boolean held;
+        private double x, z;
+        private int reach, attempts;
+
+        public void remember(double x, double z, int reach, int attempts) {
+            held = true; this.x = x; this.z = z; this.reach = reach; this.attempts = attempts;
+        }
+
+        public void forget() { held = false; }
+
+        /** True while the remembered search would run unchanged here: near where it failed, no more destinations to try and less
+         *  than {@code widening} blocks more reach. A narrower search (a body that ate a little) is inside the failed one. */
+        public boolean stands(double x, double z, int reach, int attempts, double widening) {
+            if (held && (Math.hypot(x - this.x, z - this.z) > REJECT_MOVED || attempts > this.attempts || reach >= this.reach + widening))
+                held = false;
+            return held;
+        }
+    }
 
     /** Food items refused as unreachable, with where and when; not saved. */
     public static final class Rejections {

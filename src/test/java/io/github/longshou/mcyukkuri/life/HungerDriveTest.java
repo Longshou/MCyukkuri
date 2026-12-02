@@ -58,6 +58,37 @@ class HungerDriveTest {
     }
 
     @Test
+    void fruitlessSearchStandsUntilTheBodyMovesOrHungerWidensIt() {
+        var memory = new HungerDrive.FruitlessSearch();
+        assertFalse(memory.stands(0, 0, 13, 3, 1));
+        memory.remember(0, 0, 13, 3);
+        // Pacing the same pen with the same search: it stands, however long.
+        assertTrue(memory.stands(2, 2, 13, 3, 1));
+        // A narrower search (it ate a little) is inside the failed one.
+        assertTrue(memory.stands(0, 0, 12, 3, 4));
+        // One more destination to try, or enough extra reach for this body, is a new search.
+        assertFalse(memory.stands(0, 0, 13, 4, 1));
+        memory.remember(0, 0, 13, 3);
+        assertTrue(memory.stands(0, 0, 15, 3, 4));
+        assertFalse(memory.stands(0, 0, 14, 3, 1));
+        memory.remember(0, 0, 13, 3);
+        assertFalse(memory.stands(HungerDrive.REJECT_MOVED + 1, 0, 13, 3, 1));
+        // Once dropped it stays dropped until a new failure is remembered.
+        assertFalse(memory.stands(0, 0, 13, 3, 1));
+        memory.remember(0, 0, 13, 3);
+        memory.forget();
+        assertFalse(memory.stands(0, 0, 13, 3, 1));
+    }
+
+    @Test
+    void boldBodiesRetrySoonerThanTimidOnes() {
+        assertEquals(4, HungerDrive.retryWidening(0), 1e-9);
+        assertEquals(1, HungerDrive.retryWidening(100), 1e-9);
+        assertEquals(1, HungerDrive.retryWidening(150), 1e-9);
+        assertTrue(HungerDrive.retryWidening(70) < HungerDrive.retryWidening(30));
+    }
+
+    @Test
     void memoryStaysBounded() {
         var memory = new HungerDrive.Rejections();
         var first = UUID.randomUUID();

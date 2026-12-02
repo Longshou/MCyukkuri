@@ -47,6 +47,8 @@ public enum Cue {
     OWNER_SCOLD(28, null, true),
     /** The owner strokes one pet: seen by housemates facing it, heard only as a murmur at arm's length, never wakes a sleeper. */
     OWNER_ATTENDS(8, null, false),
+    /** A gate, door or trapdoor swinging open, or a block broken out: a hungry body that searched its ground out tries it again (settlement/ForageGoal). */
+    WAY_OPENED(8, null, false),
     THUNDER(96, null, true);
 
     public enum Need { WATER, FOOD, PLAY }

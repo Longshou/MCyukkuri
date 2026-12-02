@@ -76,7 +76,6 @@
 1. 献身护崽 `sacrifice`：约半数冒烟中亲油先看见芙兰、带孩子一起逃，没进入护崽判定，芙兰咬死孩子（俯冲表情已修，wp-preexisting-scenes）；待 wp-menacing-sight 合入后重新布景，让亲油在芙兰选定孩子后才看见它。
 2. 加工所后半段 `factory_back_half`：排查（.local/refactor/reports/investigate-smoke-2-3-7.md）为检查器与布景问题：卡顿是解除场景定格那一 tick 的固定尖峰，进度未认哀伤情绪进程，跳跃含机械臂放入矿车时约 0.2 格的落座顿挫（真问题）与矿车乘客的检查漏洞，观察点被石墙挡住；待开包 wp-smoke-verifiers。
 3. 普通食尸 `carrion`：账目检查漏认 `body meal handed off` 交接（检查器，并入 wp-smoke-verifiers）；配偶 chen 营养降到 0 后时而游到别组的非亲属遗体旁（意愿 48.5≥35，按设计会吃），触发禁止行 `mate_eat started mode=CARRION`，约半数冒烟失败（主线同），布景问题，待开包。
-4. 关栏里的饥饿个体原地打转到饿死：`ForageGoal` 每 30–40 tick 全量找食、每 10 tick 寻路扫一圈，条件不变仍重复（`sweet_hold` LOOP）；修法定为记住“这里找过没有”，换位置或饿到搜索范围变大才重找，其间休息或向看得见的玩家讨食，待开包。
 
 ## 流程与工具
 

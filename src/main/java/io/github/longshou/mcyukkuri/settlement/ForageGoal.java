@@ -28,6 +28,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import io.github.longshou.mcyukkuri.rare.MyonLife;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.event.VanillaGameEvent;
 
 /**
  * Finite wild food: one reachable plant becomes one real meal, subject to mob griefing. Searches are staggered per
@@ -48,6 +54,10 @@ public final class ForageGoal extends Goal {
     private int parked;
     /** Until this game time a stray that gave up waiting at a hand ignores hands (and the pull toward them). */
     private long giveUpUntil;
+    /** The last scan of this run found no food it could walk to (cleared when the run stops). */
+    private boolean scanMissed;
+    /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
+    private final HungerDrive.FruitlessSearch fruitless = new HungerDrive.FruitlessSearch();
     public ForageGoal(YukkuriEntity entity) {
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         // Scan budgeting must not delay ownership of the hunger-driven search.
@@ -88,6 +98,7 @@ public final class ForageGoal extends Goal {
                 || !EventHooks.canEntityGrief(level(), entity) || !grazes()) return false;
         if (!entity.life().canEat()) return false;
         if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()) return false;
+        if (searchedOut()) return false;
         scanFood();
         if (target == null && (entity.life().nutrition() >= 30 || entity.family().keepsToParent())) return false;
         elapsed = 0; searchSpot = null; parked = 0;
@@ -102,6 +113,51 @@ public final class ForageGoal extends Goal {
         // An urgent body sees as far as it will sweep (the route cap still bounds what it can walk); beyond the fed reach the scan samples every second column.
         int near = (int)Math.round(TravelRange.search(entity, 6) * scale);
         findFood(n < HungerDrive.URGENT ? (int)Math.round(TravelRange.search(entity, 12) * scale) : near, near);
+    }
+    /** How far the sweep sends a leg: hunger sends it farther (the path range still caps what it can walk). */
+    private int sweepReach() { return (int)Math.round(TravelRange.search(entity, 12) * HungerDrive.reachScale(entity.life().nutrition())); }
+    /** The search here already came up empty and would run unchanged: the body rests on its other drives instead of re-running it. */
+    private boolean searchedOut() {
+        float n = entity.life().nutrition();
+        return fruitless.stands(entity.getX(), entity.getZ(), sweepReach(), HungerDrive.sweepAttempts(n),
+                HungerDrive.retryWidening(entity.life().personality().boldness()));
+    }
+    /**
+     * A gate, door or trapdoor swung open, or a block broken out, where a body that searched its ground out sees or hears it: the
+     * ground has changed, so its next search runs again. Only the event itself counts (no body is told about a way it did not perceive).
+     */
+    public static void wayOpened(VanillaGameEvent event) {
+        var kind = event.getVanillaEvent();
+        if (!(event.getLevel() instanceof ServerLevel level) || !kind.is(GameEvent.BLOCK_OPEN) && !kind.is(GameEvent.BLOCK_DESTROY)) return;
+        var at = event.getEventPosition();
+        var source = BlockPos.containing(at);
+        for (var body : level.getEntitiesOfClass(YukkuriEntity.class, new AABB(at, at).inflate(Sight.range(100, true)),
+                y -> y.forage().searchedOut())) {
+            var via = Senses.perceives(body, at, source, Cue.WAY_OPENED);
+            if (via == null) continue;
+            body.forage().fruitless.forget();
+            GameplayLog.event(body, "forage", "searched ground changed event={} at={} via={} nutrition={}",
+                    kind.unwrapKey().map(k -> k.location().getPath()).orElse("?"), source, via, body.life().nutrition());
+        }
+    }
+    /** An empty search is shown once, not borne in silence: a plea at a person it sees, else (starving) the hungry tear. */
+    private String showHunger() {
+        Player person = null;
+        for (var player : level().players()) {
+            if (player.isSpectator() || entity.life().personality().fear(player.getUUID()) >= BondLevels.SOCIAL_FEAR_LIMIT
+                    || !Senses.sees(entity, player)) continue;
+            if (person == null || entity.distanceToSqr(player) < entity.distanceToSqr(person)) person = player;
+        }
+        if (person != null) {
+            entity.getLookControl().setLookAt(person, 20, 20);
+            entity.showReaction(YukkuriAction.BEG, "teary", "human_food_ask", 60, FaceTier.Tier.SHORT);
+            return "beg";
+        }
+        if (entity.life().nutrition() < 20) {
+            entity.showReaction("teary", "hungry", FaceTier.Tier.SHORT);
+            return "teary";
+        }
+        return "none";
     }
     /**
      * The search is one state: a wander whose purpose is food. Food that shows up during it is acted on at once, not at
@@ -212,6 +268,7 @@ public final class ForageGoal extends Goal {
                 () -> new Object[]{found.size(), testedCount, skipped, reach});
         stalledPlant = null;
         if (target != null && tooColdToGraze(target)) { ForageClaims.release(claim); claim = null; target = null; }
+        scanMissed = target == null;
     }
     @Override public void start() {
         running = true; parked = 0;
@@ -220,7 +277,7 @@ public final class ForageGoal extends Goal {
     @Override public boolean canContinueToUse() {
         if (yieldsToMarch()) return false;
         return running && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.family().awaitingLanding() && entity.life().canEat()
-                && (target != null || entity.life().nutrition() < 30)
+                && (target != null || entity.life().nutrition() < 30 && !searchedOut())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !entity.forageTrip().provisioningFirst()
                 && !entity.isInWaterOrBubble() && EventHooks.canEntityGrief(level(), entity);
     }
@@ -257,10 +314,10 @@ public final class ForageGoal extends Goal {
                 // A sweep reaches as far down as sideways: the walk itself is what carries a member above its food down
                 // to the meadow.
                 // Hunger sends it farther and lets it try more destinations: ground beyond water or a rise is found by trying others.
-                int reach = (int)Math.round(TravelRange.search(entity, 12) * HungerDrive.reachScale(entity.life().nutrition()));
+                int reach = sweepReach(), attempts = HungerDrive.sweepAttempts(entity.life().nutrition());
                 var refused = new int[4]; // no point, refused step, threat zone, no route
                 var pull = streetPull();
-                for (int attempt = 0, attempts = HungerDrive.sweepAttempts(entity.life().nutrition()); attempt < attempts; attempt++) {
+                for (int attempt = 0; attempt < attempts; attempt++) {
                     // Every other try stays close: a body fenced in by water or a ledge it cannot climb still paces the ground it has.
                     int span = attempt % 2 == 1 ? 6 : reach;
                     var point = pull != null && attempt % 2 == 0 ? LandRandomPos.getPosTowards(entity,span,span,pull)
@@ -274,11 +331,17 @@ public final class ForageGoal extends Goal {
                     if (entity.life().reachableAndBack(candidate) && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
                     refused[3]++;
                 }
-                // Starving with nowhere to go is shown, not borne in silence.
-                if (searchSpot == null && entity.life().nutrition() < 20) entity.showReaction("teary", "hungry", FaceTier.Tier.SHORT);
                 GameplayLog.limited(entity,"forage","search_path",200,
                         "search sweep destination={} moving={} nutrition={} rain={} elapsed={} reach={} refused(noPoint,step,threat,route)={}", () -> new Object[]{searchSpot,
                         !entity.getNavigation().isDone(),entity.life().nutrition(),level().isRainingAt(entity.blockPosition()),elapsed,reach,java.util.Arrays.toString(refused)});
+                // Nothing to eat in reach and nowhere to walk: that is a fact about this ground, not a reason to ask again in ten ticks.
+                // The search ends (canContinueToUse) and stays ended while it would run unchanged.
+                if (searchSpot == null && scanMissed) {
+                    fruitless.remember(entity.getX(), entity.getZ(), reach, attempts);
+                    String tell = showHunger();
+                    GameplayLog.event(entity, "forage", "search came up empty reach={} attempts={} nutrition={} tell={}",
+                            reach, attempts, entity.life().nutrition(), tell);
+                }
             }
             return;
         }
@@ -303,7 +366,7 @@ public final class ForageGoal extends Goal {
     @Override public void stop() {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
         ForageClaims.release(claim); claim = null;
-        running = false; searchSpot = null;
+        running = false; searchSpot = null; scanMissed = false;
         target = null; entity.getNavigation().stop();
     }
 }

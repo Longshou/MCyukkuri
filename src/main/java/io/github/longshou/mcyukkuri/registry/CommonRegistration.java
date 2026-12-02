@@ -40,6 +40,7 @@ import io.github.longshou.mcyukkuri.command.PlaygroundFields;
 import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.settlement.ForageClaims;
+import io.github.longshou.mcyukkuri.settlement.ForageGoal;
 import io.github.longshou.mcyukkuri.settlement.Grazing;
 import io.github.longshou.mcyukkuri.settlement.GroupMemberEvents;
 import io.github.longshou.mcyukkuri.settlement.SettlementTicker;
@@ -186,6 +187,8 @@ public final class CommonRegistration {
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerWakeUpEvent.class, HouseholdEcology::woke);
 
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, BlockEvent.BreakEvent.class, HouseholdEcology::broke);
+        // A gate opened or a block broken out in sight or hearing of a body that searched its ground out: it searches again.
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.event.VanillaGameEvent.class, ForageGoal::wayOpened);
         // Pet beds overhang their diagonal cells too, which send no shape update: a block change there refits them.
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, BlockEvent.NeighborNotifyEvent.class,
                 event -> {

@@ -114,7 +114,7 @@ add('sweet_hold', 'body', '甜度：只有苦闷才变甜，越深越快；崩�
         yk('reimu', -9, 0, 'breaker', label='钉住·自制低', uuid=_SHD['breaker'], self_control=0, lead=True),
         yk('reimu', -5, 0, 'sedated', label='钉住·已镇静', uuid=_SHD['sedated'], self_control=70),
         *_glass_pen(3),
-        # Nutrition 40: hungry (under 25) by mid-scene while it searches the pen, far from starving by the end.
+        # Nutrition 40: hungry (under 25) by mid-scene; it searches the pen once per hunger step and otherwise mopes, far from starving by the end.
         yk('reimu', 3, 0, 'hatless', label='没头饰·渐饿', uuid=_SHD['hatless'], accessory=False, nutrition=40, self_control=70),
         *_glass_pen(9),
         yk('reimu', 9, 0, 'calm', label='平静', uuid=_SHD['calm'], self_control=70),
