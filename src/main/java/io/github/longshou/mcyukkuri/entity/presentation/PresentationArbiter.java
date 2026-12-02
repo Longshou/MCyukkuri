@@ -14,8 +14,11 @@ import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
+import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
+import io.github.longshou.mcyukkuri.social.OwnerFear;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import net.minecraft.nbt.CompoundTag;
@@ -163,6 +166,18 @@ public final class PresentationArbiter {
     /** A physical state's own face: the gate lets it through whatever the memory holds. */
     private String physical(String face) { exempt = true; return face; }
 
+    /** The face of a body held in the hand with no answer showing: crying or pleading from a pet that dreads its owner, uneasy from a wary
+     *  one, content from a trusting one that is calm, neutral otherwise; a hand that is not its owner's is the strange hand it always was. */
+    private static String carriedFace(YukkuriEntity e) {
+        var holder = e.operations().operator();
+        if (!e.pet().ownedBy(holder)) return "surprise";
+        double dread = SocialDisposition.ownerDread(e, holder);
+        float unease = e.mind().unease();
+        if (dread >= OwnerFear.PLEAD_DREAD) return "pin_cry";
+        if (dread >= OwnerFear.SHRINK_DREAD || unease >= BondLevels.UNEASE_CARE_LIMIT) return "teary_frown";
+        return SocialDisposition.ownerTie(e) >= .5 && unease < BondLevels.UNEASE_LOW_LIMIT ? "closed_smile" : "neutral";
+    }
+
     /** The face of a state of the body (hunger, weakness), not of a feeling: it is not remembered as a low. */
     private String baseline(String face) { feeds = false; return face; }
 
@@ -195,7 +210,9 @@ public final class PresentationArbiter {
         // A stiff body keeps its frost-rimmed closed eyes whatever else paints a face.
         if(e.coldStiff())return physical(STIFF_FACE);
         // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
-        if(e.operations().active()&&e.operations().pose()==OperationLife.Pose.RUB&&!state.reactionFace().isEmpty())return state.reactionFace();
+        // A carried body shows its answer to a stroke or a word the same way.
+        if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)
+                &&!state.reactionFace().isEmpty())return state.reactionFace();
         if(e.operations().active())return physical(switch(e.operations().pose()){
             case HAT_REMOVE->"teary";
             case HAT_RETURN,RUB->"closed_smile";
@@ -204,6 +221,8 @@ public final class PresentationArbiter {
             case VIBRATE,BOX->!state.reactionFace().isEmpty()?state.reactionFace():"surprise";
             // Squeezed in the hand it cries, but what is done to it there (a scold, a flick, its hat pulled off) shows its own answer.
             case GRIP->!state.reactionFace().isEmpty()?state.reactionFace():"pressed_cry";
+            // Held up in the hand it settles by what it feels toward the one holding it (the sudden lift is a short surprise reaction of its own).
+            case LIFT->carriedFace(e);
             case ASSIST->"cry";
             // The still rump shown by a body that would not or could not dance: a hurt one cries through it, any other is shy.
             case RUMP->RumpDancer.hurting(e)?"cry":"ashamed";

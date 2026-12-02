@@ -317,6 +317,7 @@ public final class YukkuriSocial implements MotorOwner {
         public boolean answered() { return this != REFUSED; }
     }
     public Talked talk(Player player, boolean gentle) {
+        if (entity.pet().ownedBy(player.getUUID())) entity.ownerAction();
         // A scolded child: its parent that is paying penance to this owner takes the scold as its verdict, whatever the child answers.
         if (!gentle) entity.pet().conscience().treatedBy(player, Penance.Verdict.PUNISHED, false);
         if (!gentle && entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false)) {

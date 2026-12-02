@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.dialogue;
 
 /** Server-only transient admission state; deliberately never saved in entity NBT. */
 public final class SpeechTiming {
-    private long end, next, quiet;
+    private long start, end, next, quiet;
     private int priority = -1;
 
     /**
@@ -30,6 +30,17 @@ public final class SpeechTiming {
         return Math.max(now, Math.max(next, incomingPriority < 2 ? quiet : 0));
     }
 
+    /**
+     * The first tick a non-urgent line that answers the owner's own act may start: it ignores the gap and the chatter quiet after the
+     * running line and cuts a running line below the urgent rank once that line has been heard for {@code dwell} ticks (so click spam does
+     * not stutter). A running urgent line (a cry, rank 3 or more) is cut only by an urgent line (the ordinary urgent path), so the reply
+     * waits for its end. {@code now} itself when nothing runs.
+     */
+    public long ownerStart(long now, int dwell) {
+        if (now >= end) return now;
+        return priority >= 3 ? end : Math.max(now, start + dwell);
+    }
+
     /** Keeps the door shut at least until {@code until}: a nearby line still fading staggers the retry. */
     public void defer(long until) { quiet = Math.max(quiet, until); }
 
@@ -41,6 +52,7 @@ public final class SpeechTiming {
 
     public void begin(long now, int duration, int incomingPriority) {
         priority = incomingPriority;
+        start = now;
         end = now + duration;
         next = end + 30 + duration / 2;
         quiet = end + gap(duration, incomingPriority);
@@ -51,5 +63,5 @@ public final class SpeechTiming {
         return priority == 0 ? 200 : priority == 1 ? 120 : 30 + duration / 2;
     }
     public long end() { return end; }
-    public void interrupt() { end = next = quiet = 0; priority = -1; }
+    public void interrupt() { start = end = next = quiet = 0; priority = -1; }
 }

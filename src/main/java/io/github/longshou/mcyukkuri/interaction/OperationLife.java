@@ -36,6 +36,7 @@ import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.OwnerAttention;
+import io.github.longshou.mcyukkuri.social.OwnerFear;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
@@ -310,6 +311,8 @@ public final class OperationLife {
             }
             case LIFT -> {
                 if(!begin(player,Pose.LIFT,160,null))yield false;
+                // The sudden lift is a short surprise; the carried face then settles by the pet's own feeling (PresentationArbiter.carriedFace).
+                entity.showReaction("surprise","",FaceTier.Tier.SHORT);
                 HomeClaim.displaced(entity,player);
                 yield true;
             }
@@ -420,7 +423,9 @@ public final class OperationLife {
         if(feeling.soothed(how)!=null)return;
         if(how==EmotionCourse.Kindness.RUB&&entity.pet().ownedBy(player.getUUID()))
             feeling.begin(EmotionCourse.Kind.JOY,RUB_JOY,player.getUUID(),entity.blockPosition());
-        entity.showReaction("happy",line,FaceTier.Tier.MEDIUM);
+        // A pet that dreads its owner is relieved by the hand, not delighted (the face its praise beat shows too).
+        boolean dreads=SocialDisposition.ownerDread(entity,player.getUUID())>=OwnerFear.SHRINK_DREAD;
+        entity.showReaction(dreads?"teary_smile":"happy",line,FaceTier.Tier.MEDIUM);
     }
     /** Plain praise that lands (not already soothed): the designed pet_praised beat, its face by the pet's own numbers. */
     private void praiseKindness(Player player){

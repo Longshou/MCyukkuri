@@ -209,6 +209,8 @@ public final class WheelService {
             profile(player, target, true);
             return;
         }
+        // Whatever the pet answers to this click (its beat, its refusal, the verb's own line) is spoken to the owner who just acted.
+        if (target.pet().ownedBy(player.getUUID())) target.ownerAction();
         if (key.equals(CareWheel.FULL_WHEEL)) {
             if (chooseFull(player, target)) open(player, entityId);
             else GameplayLog.limited(target, "interaction", "wheel:" + key, 20, "wheel click rejected; player={} key={}", player.getUUID(), key);

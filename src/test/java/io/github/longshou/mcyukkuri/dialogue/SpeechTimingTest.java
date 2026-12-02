@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.dialogue;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -47,6 +48,24 @@ class SpeechTimingTest {
         assertTrue(cue.admit(0, 100, 0, false));
         assertFalse(cue.admit(100 + 30, 40, 2, false), "a cue waits out the line's own gap too");
         assertTrue(cue.admit(100 + 80, 40, 2, false), "and is not held by the chatter quiet");
+    }
+
+    @Test void aReplyToTheOwnerCutsARunningLineAfterItsDwellAndIgnoresTheGap() {
+        var timing = new SpeechTiming();
+        timing.begin(100, 84, 2);
+        assertEquals(100 + 20, timing.ownerStart(105, 20), "a click inside the dwell waits for it instead of being dropped");
+        assertEquals(130, timing.ownerStart(130, 20), "after the dwell the running line is cut");
+        assertEquals(190, timing.ownerStart(190, 20), "inside the gap after the line the reply goes at once");
+        var chatter = new SpeechTiming();
+        chatter.begin(0, 10, 0);
+        assertEquals(500, chatter.ownerStart(500, 30), "an idle speaker answers now, whatever quiet chatter left");
+    }
+
+    @Test void aReplyToTheOwnerWaitsOutAnUrgentCry() {
+        var timing = new SpeechTiming();
+        timing.begin(0, 90, 3);
+        assertEquals(90, timing.ownerStart(40, 15), "a rank 3 cry is not cut by a reply, which follows it at its end");
+        assertEquals(90, timing.ownerStart(0, 15));
     }
 
     @Test void idleIsTheEndOfTheGap() {

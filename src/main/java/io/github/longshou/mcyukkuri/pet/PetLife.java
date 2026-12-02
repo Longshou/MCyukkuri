@@ -473,7 +473,7 @@ public final class PetLife {
         }
         if (neglect > 0 && --searchClock <= 0) {
             searchClock = 2400 + animal.getRandom().nextInt(2400);
-            if (calm()) { animal.playAction(animal.getRandom().nextBoolean() ? "look_around" : "droop"); animal.mind().felt(EmotionEvent.SEPARATED); animal.showReaction("teary", "lost_parent", FaceTier.Tier.MEDIUM); }
+            if (calm()) { var clip = animal.getRandom().nextBoolean() ? YukkuriAction.LOOK_AROUND : YukkuriAction.DROOP; animal.mind().perform(clip.id(), clip.durationTicks()); animal.mind().felt(EmotionEvent.SEPARATED); animal.showReaction("teary", "lost_parent", FaceTier.Tier.MEDIUM); }
         }
     }
     /** Called by WildEvents.abandon before the owner is cleared. A worn badge stays on but its registry entry is void. */

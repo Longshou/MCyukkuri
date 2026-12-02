@@ -123,7 +123,8 @@ public final class NativeDialogue {
                     "self_rescue_hat", "self_rescue_hat_seek", "self_rescue_grip",
                     "self_rescue_climb", "self_rescue_slip", "hat_drifting", "hat_out_of_reach", "hurt",
                     "sole_burned" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded
-            case "airborne", "fed", "returned_accessory", "treated", "newborn", "hatched", "awake", "lesson_learned",
+            // The stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
+            case "gentle", "nuzzle", "airborne", "fed", "returned_accessory", "treated", "newborn", "hatched", "awake", "lesson_learned",
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
                     "glass_wait", "glass_child_answer", "glass_ram", "search_family" -> 2;
             case "give_up_search" -> 3;

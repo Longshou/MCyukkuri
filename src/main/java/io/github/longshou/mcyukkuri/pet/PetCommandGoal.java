@@ -100,7 +100,10 @@ public final class PetCommandGoal extends Goal {
                 var breach = pet.pet().conscience().breachAge(owner.getUUID());
                 wait = CommandMath.hesitation(breach.isPresent() && breach.getAsLong() < 2400, traits.selfControl(), pet.getRandom().nextDouble());
                 commands().started(CommandMath.WALK + wait);
-                if (wait > 0) beat(YukkuriAction.SHY, "confused_small", "cmd_come_hesitate");
+                if (wait > 0) {
+                    pet.ownerAction(); // its answer to the call just given
+                    beat(YukkuriAction.SHY, "confused_small", "cmd_come_hesitate");
+                }
                 else acknowledge();
             }
             case FOLLOW -> {

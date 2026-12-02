@@ -823,6 +823,7 @@ public final class Conscience {
      */
     private void reply(Player owner, Reply reply, int seq, int waited) {
         if (!pet.isAlive() || seq != replySeq || !pet.pet().ownedBy(owner.getUUID())) return;
+        pet.ownerAction(); // the answer to the owner's question or stroke: its line is not dropped for the speech gaps
         holdRuleAnswer(owner, reply.ticks() + 20);
         pet.getLookControl().setLookAt(owner, 30, 30);
         String line = BadgeSocial.reactionLine(pet, reply.event(), owner);
