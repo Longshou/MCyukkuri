@@ -143,8 +143,8 @@ add('sweet_hatloop', 'body', '甜度：拿走头饰再还回去，三分钟甜�
 _SD = {name: uid('sweet_dilute', name) for name in ('eater', 'fader')}
 _SD_LOG = {name: _uuid_text('sweet_dilute', name) for name in _SD}
 _sd_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("eater")} watch'),
-                (3300, f'yukkuri scenario owner_at {sel("eater")} watch'), (3304, f'yukkuri scenario care_click {sel("eater")} orange_juice'),
-                (3320, f'yukkuri scenario care_click {sel("eater")} orange_juice')]
+                (3300, f'yukkuri scenario owner_at {sel("eater")} watch'), (3290, set_status('eater', 'needs.dryness', 60)), (3304, f'yukkuri scenario care_click {sel("eater")} yogurt_drink'),
+                (3320, f'yukkuri scenario care_click {sel("eater")} yogurt_drink')]
 
 
 def _verify_sweet_dilute(window):
@@ -165,7 +165,7 @@ def _verify_sweet_dilute(window):
             return f'Each meal dilutes from where the last left it: {before} then {after}'
     if not dilutes[-1][3] < 35:
         return f'Below 35 after the meals: {dilutes[-1][3]}'
-    drink = re.search(rf'\[meal\][^\n]* uuid={eater} t=(\d+) [^\n]*oral dose resolved item=mcyukkuri:orange_juice ', window)
+    drink = re.search(rf'\[meal\][^\n]* uuid={eater} t=(\d+) [^\n]*oral dose resolved item=mcyukkuri:yogurt_drink ', window)
     if not drink:
         return 'The juice drink was never swallowed'
     if any(row[0] >= int(drink[1]) - 5 for row in dilutes):
@@ -182,15 +182,15 @@ def _verify_sweet_dilute_readout(readout):
 
 add('sweet_dilute', 'body', '甜度：吃饭冲淡，喝饮料不冲淡', '甜度：吃饭冲淡，喝饮料不冲淡',
     '两只甜度 60 的成年灵梦，都很平静。左边的营养 0，周围的苹果逐个吃：每吃一个，甜度按吃下的营养比例降下去（日志 [mind] dilute），四个苹果后（营养到 75 以上就不再吃）降到 35 以下；'
-    '之后你给它喂橙汁，喝饮料不冲淡。右边的什么也不吃，只每分钟慢慢褪 0.2。',
+    '之后它渴了，你喂它酸奶饮料，喝饮料不冲淡。右边的什么也不吃，只每分钟慢慢褪 0.2。',
     '约 2 分钟', [
         yk('reimu', -4, 0, 'eater', label='吃苹果', uuid=_SD['eater'], nutrition=0, lead=True),
         *[item('minecraft:apple', 1, -9 + 2 * i, 4, 'food') for i in range(6)],
-        box(4, 0, -2, 8, 2, 2, 'minecraft:glass', 'hollow'),
+        box(4, 0, -2, 8, 1, 2, 'minecraft:glass', 'outline'),
         yk('reimu', 6, 0, 'fader', label='不吃（玻璃里）', uuid=_SD['fader'], nutrition=100),
         set_status('eater', 'mood.sweetness', 60), set_status('fader', 'mood.sweetness', 60),
         set_status('eater', 'mood.unease', 15), set_status('fader', 'mood.unease', 15)],
-    env=DAY, vantage=(0, 10), note=NEW, give=['mcyukkuri:orange_juice 4'],
+    env=DAY, vantage=(0, 10), note=NEW, give=['mcyukkuri:yogurt_drink 4'],
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('eater', '吃的'), ('fader', '不吃的'))],
     smoke=dict(ticks=3500, commands=_sd_commands,
                readout=[_sweet_read('eater'), _sweet_read('fader')],

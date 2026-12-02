@@ -962,6 +962,7 @@ public final class ScenarioCommands {
             case "budget_grain" -> new ItemStack(ModItems.GRAIN_BUDGET.get());
             case "premium_grain" -> new ItemStack(ModItems.GRAIN_PREMIUM.get());
             case "orange_juice" -> new ItemStack(ModItems.ORANGE_JUICE.get());
+            case "yogurt_drink" -> new ItemStack(Consumables.ITEMS.get(Consumables.Kind.YOGURT).get());
             default -> null;
         };
         if (stack == null) return 0;
