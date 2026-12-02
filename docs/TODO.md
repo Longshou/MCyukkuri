@@ -73,8 +73,9 @@
 未顺手修好的既有问题；总负责人开包修复，修好即删，涉及玩法取舍的才交用户评判。
 
 1. 献身护崽 `sacrifice`：约半数冒烟中亲油先看见芙兰、带孩子一起逃，没进入护崽判定，芙兰咬死孩子（俯冲表情已修，wp-preexisting-scenes）；待 wp-menacing-sight 合入后重新布景，让亲油在芙兰选定孩子后才看见它。
-2. 加工所后半段 `factory_back_half`：排查（.local/refactor/reports/investigate-smoke-2-3-7.md）为检查器与布景问题：卡顿是解除场景定格那一 tick 的固定尖峰，进度未认哀伤情绪进程，跳跃含机械臂放入矿车时约 0.2 格的落座顿挫（真问题）与矿车乘客的检查漏洞，观察点被石墙挡住；待开包 wp-smoke-verifiers。
-3. 普通食尸 `carrion`：账目检查漏认 `body meal handed off` 交接（检查器，并入 wp-smoke-verifiers）；配偶 chen 营养降到 0 后时而游到别组的非亲属遗体旁（意愿 48.5≥35，按设计会吃），触发禁止行 `mate_eat started mode=CARRION`，约半数冒烟失败（主线同），布景问题，待开包。
+2. 普通食尸 `carrion`：配偶 chen 营养降到 0 后时而游到别组的非亲属遗体旁（意愿 48.5≥35，按设计会吃），触发禁止行 `mate_eat started mode=CARRION`，约半数冒烟失败（主线同），布景问题，待开包。
+3. 加工所 `factory_line`：预热之后约 7 tick 还有一次约 1 秒的卡顿（LAG 失败，原因未查）。
+4. 加工所后半段 `factory_back_half`：一次冒烟中魔理沙的惊惧情绪进程每 100 tick 重启、持续 1200 tick 以上（重复 `chamber_look`，疑似循环，原因未查）。
 
 ## 流程与工具
 
