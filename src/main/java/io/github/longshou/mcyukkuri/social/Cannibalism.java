@@ -407,8 +407,11 @@ public final class Cannibalism extends Goal {
         int stage = RemainsRot.stage(data);
         BodyFood.Bite bite = body.biteFood();
         if (bite.isEmpty() || !entity.life().acceptBodyFood(bite)) {
+            // canAcceptBodyFood above is exact, so this is only a safety net; a refused take never costs the remains a portion.
+            boolean returned = !bite.isEmpty() && CorpseFood.give(body, bite);
             GameplayLog.limited(entity, "cannibal", "carrion.refused", 200,
-                    "body meal refused body={} portions={} reason={}", body.getUUID(), bite.portions(), bite.isEmpty() ? "empty_bite" : "meal_rejected");
+                    "body meal refused body={} portions={} reason={} returned={}", body.getUUID(), bite.portions(),
+                    bite.isEmpty() ? "empty_bite" : "meal_rejected", returned);
             mode = Mode.NONE; return;
         }
         bites++; biteClock = 70;

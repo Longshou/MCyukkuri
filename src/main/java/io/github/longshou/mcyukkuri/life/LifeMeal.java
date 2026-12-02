@@ -13,6 +13,9 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.life.Taste.Verdict;
 import io.github.longshou.mcyukkuri.body.BodyEffects;
 import io.github.longshou.mcyukkuri.body.BodyFood;
+import io.github.longshou.mcyukkuri.body.CorpseFood;
+import io.github.longshou.mcyukkuri.entity.RemainsEntity;
+import net.minecraft.server.level.ServerLevel;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -74,6 +77,8 @@ final class LifeMeal {
     private static final int SWALLOW_TICK = 45, SLOW_SWALLOW_TICK = 65;
     /** Longest extra chewing of a cowed pet's ordinary meal ({@link EmotionCourse#chewDrag()}). */
     private static final int MAX_CHEW_EXTRA = 40;
+    /** How far a knocked-out mouthful can still be dropped back onto the remains it was bitten from, mouth to remains box. */
+    private static final double BITE_RETURN_REACH = 2.5;
     /** Extra chewing ticks decided once when this meal began and saved with it, so the swallow tick cannot move mid-meal. */
     private int chewExtra;
     /** Poll every three ticks so a brief hop can end while the serving is still held. */
@@ -362,7 +367,7 @@ final class LifeMeal {
     }
 
     /** A caller checks this before consuming a body's one-shot resource. */
-    boolean canAcceptBodyFood() { return tuftMeal == null && canEat() && occupancy().canHold(Purpose.MEAL); }
+    boolean canAcceptBodyFood() { return tuftMeal == null && canEat() && occupancy().canHold(Purpose.MEAL) && occupancy().freeForExternalWork(); }
 
     boolean canAcceptBodyFood(BodyFood.Bite bite) { return bite != null && !bite.isEmpty() && canAcceptBodyFood(); }
 
@@ -924,8 +929,7 @@ final class LifeMeal {
             GameplayLog.event(o.entity(),"meal","interrupted item={} count={} phaseTick={} drop={}",mouth.getItem(),mouth.getCount(),mealTicks,dropped.getUUID());
             return true;
         }, bite -> {
-            BodyEffects.emit(o.entity(), "spit", bite.portions(), MouthPlacement.position(o.entity()));
-            GameplayLog.event(o.entity(),"meal","interrupted bodyFood portions={} phaseTick={}",bite.portions(),mealTicks);
+            releaseBite(bite, "interrupted");
             return true;
         });
     }
@@ -973,9 +977,25 @@ final class LifeMeal {
     private void loseBodyFood() {
         BodyFood.Bite bodyFood = mouthBodyFood();
         if (bodyFood.isEmpty()) return;
-        BodyEffects.emit(o.entity(), "spit", bodyFood.portions(), MouthPlacement.position(o.entity()));
+        releaseBite(bodyFood, "snatched");
         occupancy().clear(Purpose.MEAL);
         syncBodyFood();
+    }
+
+    /**
+     * A mouthful leaves the mouth unswallowed. If it came out of world remains that are still within reach of the mouth it goes back
+     * into them (the spit flies to the remains and their filling is restored); otherwise it is spat out and lost, as a live bite always is.
+     */
+    private void releaseBite(BodyFood.Bite bite, String why) {
+        var body = o.entity();
+        Vec3 mouth = MouthPlacement.position(body);
+        RemainsEntity remains = bite.source() != null && o.level() instanceof ServerLevel server
+                && server.getEntity(bite.source()) instanceof RemainsEntity found ? found : null;
+        boolean returned = remains != null && remains.getBoundingBox().distanceToSqr(mouth) <= BITE_RETURN_REACH * BITE_RETURN_REACH
+                && CorpseFood.give(remains, bite);
+        BodyEffects.emit(body, "spit", bite.portions(), mouth, returned ? remains.position().add(0, remains.getBbHeight(), 0).subtract(mouth) : body.getLookAngle());
+        GameplayLog.event(body, "meal", "{} bodyFood portions={} phaseTick={} source={} returned={}",
+                why, bite.portions(), mealTicks, bite.source(), returned);
     }
 
     private void syncBodyFood() { o.entity().syncMouthBodyFood(mouthBodyFood()); }

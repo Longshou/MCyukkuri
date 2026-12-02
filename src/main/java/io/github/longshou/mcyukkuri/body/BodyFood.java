@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.body;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 
 /** Food from a real bite; no item, independent live-body balance or second health bar. */
@@ -24,9 +25,15 @@ public final class BodyFood {
         return new Bite(portions, portions * perPortion, foul ? 90 : 0, foul ? "foul" : "fresh");
     }
 
-    /** Nutrition is the total delayed reward for this mouthful, not a per-portion rate. */
-    public record Bite(float portions, float nutrition, int odor, String taste) {
+    /**
+     * Nutrition is the total delayed reward for this mouthful, not a per-portion rate.
+     * {@code source} is the world remains the portion was taken from (null for a live bite or carried remains):
+     * an interrupted bite goes back to it.
+     */
+    public record Bite(float portions, float nutrition, int odor, String taste, UUID source) {
         public static final Bite EMPTY = new Bite(0, 0, 0, "");
+
+        public Bite(float portions, float nutrition, int odor, String taste) { this(portions, nutrition, odor, taste, null); }
 
         public Bite {
             portions = Float.isFinite(portions) ? Math.max(0, portions) : 0;
@@ -38,18 +45,22 @@ public final class BodyFood {
 
         public boolean isEmpty() { return portions <= 0; }
 
+        /** The same mouthful, remembering the remains it came out of. */
+        public Bite from(UUID remains) { return new Bite(portions, nutrition, odor, taste, remains); }
+
         public CompoundTag save() {
             var tag = new CompoundTag();
             tag.putFloat("Portions", portions);
             tag.putFloat("Nutrition", nutrition);
             tag.putInt("Odor", odor);
             tag.putString("Taste", taste);
+            if (source != null) tag.putUUID("Source", source);
             return tag;
         }
 
         public static Bite load(CompoundTag tag) {
             return new Bite(tag.getFloat("Portions"), tag.getFloat("Nutrition"),
-                    tag.getInt("Odor"), tag.getString("Taste"));
+                    tag.getInt("Odor"), tag.getString("Taste"), tag.hasUUID("Source") ? tag.getUUID("Source") : null);
         }
     }
 }

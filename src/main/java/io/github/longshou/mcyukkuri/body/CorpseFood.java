@@ -35,8 +35,27 @@ public final class CorpseFood {
         if (remains == null || remains.level().isClientSide) return BodyFood.Bite.EMPTY;
         ItemStack stack = remains.remains();
         BodyFood.Bite bite = take(stack, requested);
-        if (!bite.isEmpty()) remains.setRemains(stack);
-        return bite;
+        if (bite.isEmpty()) return bite;
+        remains.setRemains(stack);
+        return bite.from(remains.getUUID());
+    }
+
+    /**
+     * Puts a bite taken from these world remains back into them (an interrupted or refused mouthful).
+     * False when it is not this remains' bite, the remains are gone, or the water has already taken the filling.
+     */
+    public static boolean give(RemainsEntity remains, BodyFood.Bite bite) {
+        if (remains == null || remains.isRemoved() || remains.level().isClientSide || bite == null || bite.isEmpty()
+                || !remains.getUUID().equals(bite.source()) || RemainsWater.stage(remains.data()) >= RemainsWater.DISSOLVING) return false;
+        ItemStack stack = remains.remains();
+        float portions = bite.portions();
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            float now = remaining(tag) + portions;
+            tag.putFloat(CAPACITY, Math.max(capacity(tag), now));
+            tag.putFloat(REMAINING, now);
+        });
+        remains.setRemains(stack);
+        return true;
     }
 
     /** Atomically removes up to {@code requested} portions from carried remains. */
