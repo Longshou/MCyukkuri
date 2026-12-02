@@ -2581,8 +2581,9 @@ _gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa',
             # reunion is not staged beside the source of her fear).
             (118, f'execute at {sel("gk_ca")} positioned ~-6 ~ ~ run yukkuri scenario tool_operator move'),
             # The dim mother's young waits where it was set at her doorway until its turn (a young that strolls off is one its mother
-            # rightly fetches home, which took it out of the hand's reach in a land run) and is gripped as soon as the hand is free: she
-            # leaves her nest to search once her young is out of her sight for a while, so she must still be near when the blows land.
+            # rightly fetches home, which took it out of the hand's reach in a land run) and is gripped as soon as the hand is free. It stands
+            # under the shed's front edge, inside her home: a young outside it is a separated young her mother searches for and carries
+            # home in her mouth (refusing the grip: reason=carried) from about tick 40, before the single hand is free for it.
             (81, f'yukkuri scenario hold {sel("gk_cb")} on'), (120, f'yukkuri scenario hold {sel("gk_cb")} off'),
             *_grip_acts('gk_cb', 122),
             (220, f'execute at {sel("gk_cb")} positioned ~8 ~ ~ run yukkuri scenario tool_operator move'),
@@ -2648,7 +2649,7 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
         yk('marisa', -7, -7, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
            extra=_CALM),
         yk_on_nest('marisa', 7, -4, 'gk_pb', uuid=uid('grip_kin', 'pb'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=180, extra=_CALM),
-        yk('marisa', 7, -7, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
+        yk('marisa', 7, -6, 'gk_cb', uuid=uid('grip_kin', 'cb'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pb')),
            extra=_CALM),
         yk('marisa', -6, 5, 'gk_pc', uuid=uid('grip_kin', 'pc'), boldness=50, attachment=95, intelligence=80, self_control=50, yaw=0, extra=_CALM),
         yk('marisa', -6, 7, 'gk_cc', uuid=uid('grip_kin', 'cc'), stage='child', boldness=20, yaw=180, kin=kin_of(Mother=uid('grip_kin', 'pc')),
@@ -2661,13 +2662,13 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
     # its doorway to claim it, the young trailing out of reach and fetched home in a mouth.
     at_spawn=[home('gk_pa', -7, -4), home('gk_pb', 7, -4)],
     env=DAY, vantage=(0, -13, 0, 25),
-    # Near the fearful mother's young at her doorway (7, -7), clear of the shed's front post: the grip, the hat lifted off in the hand, her kowtow, the release, the
+    # Near the fearful mother's young under the front edge of her shed (7, -6), clear of the shed's front post: the grip, the hat lifted off in the hand, her kowtow, the release, the
     # lick and the huddle in her nest behind it.
     # Capture ticks run 80 ahead of the command ticks (the hold before the scene starts): the grip is near 202, the hat taken near 268
     # and the young let go near 298,
     # so that window is sampled every 2 ticks (capture with --tick-rate 2 so the frames keep up).
     capture=dict(shots=(150,), sequences=((150, 198, 10), (200, 310, 2), (320, 1250, 20)), observe=False,
-                 views={'': dict(position=(7, 1.6, -11.5), look_at=(7, .5, -6),
+                 views={'': dict(position=(7, 1.6, -11.5), look_at=(7, .5, -5.5),
                                  criteria='近机位看怕主人的笨母亲一家：小油被用力抓起悬空哭喊，帽子在手里从头上拿走、抓握不中断；母亲在一步外磕头求情、'
                                           '帽子摘下后仍继续；松手后母亲过去舔孩子，然后母子回窝紧贴发抖。')}),
     smoke=dict(ticks=1550, commands=_gk_cmds, verify=_grip_kin_check,
