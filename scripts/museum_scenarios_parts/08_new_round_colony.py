@@ -373,8 +373,8 @@ add('carrion', 'body', '饿极：护尸、食尸或拒食', '饿极：护尸、�
                 rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_eat")} [^\n]* started mode=CARRION\b']))
 
 # ---- same-niche stench (RemainsRot.reeks): ordinary kinds smell every body, a predator only a predator's; starving carrion is rare
-# Each Reimu sits in its own roofed stone hut so no hungry predator can see (and hunt) it; a divider hides a fed Flandre from the Reimu
-# that smells her kill, because only the smell (not sight) is meant to reach it.
+# Each Reimu sits in its own roofed stone hut so no hungry predator can see (and hunt) it; walls hide a fed Flandre from the Reimu
+# that smells her kill, because only the smell (not sight or hearing) is meant to reach it.
 _sn = 'stench_niche'
 
 
@@ -399,15 +399,18 @@ def _sn_read(readout):
 
 
 add(_sn, 'body', '同生态位尸臭：捕食种不闻普通遗体', '同生态位尸臭：捕食种不闻普通遗体',
-    '四只灵梦各在自己的石屋里，三处遗体都是新鲜的。西北屋：吃饱的芙兰守着自己咬死的灵梦遗体（隔墙），隔墙 3 格外的灵梦闻到臭味会走开；'
+    '三只灵梦各在自己的石屋里，屋里的遗体都是新鲜的。西北屋分三间：西间吃饱的芙兰守着隔壁自己咬死的灵梦遗体，东间离遗体 4 格的灵梦闻到臭味，含泪走到气味外；'
     '芙兰自己不觉得臭、不发闷。中间屋：饿极又低友善低自制的灵梦（营养 2）身边是一具芙兰遗体：捕食种遗体不是食物，不考虑吃，只闻到臭味走开。'
     '西南屋：同样饿极但友善与自制都是中等的灵梦（营养 2）身边是一具灵梦遗体：它考虑后不愿吃，先看那具遗体约 1 秒，再含泪走出气味，之后继续挨饿。'
     '东边空地：饥饿的芙兰（营养 5）身边是一具陈旧灵梦遗体：捕食种不吃陈遗体，也不觉得臭；南边枝巢上的吃饱蕾米莉亚会把巢垫上的陈遗体推下去',
     '约 15–40 秒', [
-        *_hut(-16, -12, -4, -8), box(-13, 0, -12, -13, 3, -8, 'minecraft:stone_bricks'),
-        remains(-15, -10, 'body_a', ident=uid(_sn, 'dead_a')),
-        yk('flandre', -16, -10, 'flandre_a', label='吃饱的芙兰', uuid=uid(_sn, 'flandre_a'), yaw=-90, nutrition=100, energy=100, lead=True),
-        yk('reimu', -12, -10, 'reimu_a', label='闻到的灵梦', uuid=uid(_sn, 'reimu_a'), yaw=90, **pair_ready()),
+        # Three rooms: the Flandre (x -17..-16), her kill (-14..-11), the Reimu (-9..-1). A Reimu hears a predator within 6 blocks
+        # through any wall (status/Reactions.menacing), so the Flandre stays more than 6 blocks from the Reimu while both are within
+        # the fresh smell radius (5) of the body; the Reimu's own room reaches beyond the smell (7) so the walk out is real.
+        *_hut(-17, -12, -1, -8), box(-15, 0, -12, -15, 3, -8, 'minecraft:stone_bricks'), box(-10, 0, -12, -10, 3, -8, 'minecraft:stone_bricks'),
+        remains(-13, -10, 'body_a', ident=uid(_sn, 'dead_a')),
+        yk('flandre', -17, -10, 'flandre_a', label='吃饱的芙兰', uuid=uid(_sn, 'flandre_a'), yaw=-90, nutrition=100, energy=100, lead=True),
+        yk('reimu', -9, -10, 'reimu_a', label='闻到的灵梦', uuid=uid(_sn, 'reimu_a'), yaw=90, **pair_ready()),
         *_hut(-16, -5, -4, -1),
         remains(-15, -3, 'body_b', variant='flandre', ident=uid(_sn, 'dead_b')),
         yk('reimu', -13, -3, 'reimu_b', label='饿极·友善自制低', uuid=uid(_sn, 'reimu_b'), yaw=-90, nutrition=2, energy=95,
@@ -435,12 +438,16 @@ add(_sn, 'body', '同生态位尸臭：捕食种不闻普通遗体', '同生态�
     smoke=dict(ticks=900, readout_at=(300, 800), readout=[f'yukkuri status {sel(name)} raw' for name in ('flandre_a', 'flandre_c', 'remilia_pad')],
                verify_readout=_sn_read,
                expect=[rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* started mode=AVOID\b',
+                       # the walk out of the smell runs for at least a second, not cut short at once
+                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* stopped mode=AVOID [^\n]* elapsed=(?:[2-9]\d|\d{{3}})\b',
                        rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* started mode=AVOID\b',
                        rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* decision=carrion_unwilling\b',
                        rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* carrion refused body=\S+ then=avoid\b',
                        rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* started mode=AVOID\b',
                        rf'\[predator\] remilia [^\n]*uuid={_sn_logs["remilia_pad"]} [^\n]* leftovers pushed off pad='],
                forbid=[r'\[body\][^\n]* invariant\b',
+                       # staging: the Reimu that smells the Flandre's kill must not hear or see the Flandre herself
+                       rf'\[status\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* alarm threat ',
                        rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* decision=carrion',
                        rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* started mode=CARRION\b',
                        rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* started mode=CARRION\b',

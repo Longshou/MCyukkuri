@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,7 +14,8 @@ class CarrionPopulationTest {
         var random = new Random(137_2026);
         for (int i = 0; i < POPULATION; i++) {
             long seed = random.nextLong();
-            int friendliness = TraitDraw.wild(seed, 1, 50), selfControl = TraitDraw.wild(seed, 4, 50);
+            int friendliness = TraitDraw.wild(seed, Trait.FRIENDLINESS.ordinal(), 50),
+                    selfControl = TraitDraw.wild(seed, Trait.SELF_CONTROL.ordinal(), 50);
             if (CannibalDrive.carrion(nutrition, stage, friendliness, selfControl, false, 0).willing()) eat++;
         }
         return (double) eat / POPULATION;
