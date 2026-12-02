@@ -107,6 +107,7 @@ public final class EmotionCourse {
     /** A discipline aftermath only: the scolds in a row (1-3), the rung of {@link CourseFaces#LADDER} it shows, and since when. */
     private int beat, rung;
     private long rungSince;
+    private long contrastAt = Long.MIN_VALUE / 2;
     private final LineClock lineClock = new LineClock();
     private final RecallClock recallClock = new RecallClock();
     private boolean running;
@@ -143,6 +144,8 @@ public final class EmotionCourse {
     private boolean hurt() { return kind == Kind.GRIEF && (about == null && origin == EmotionEvent.SOCIAL_HURT || disciplined()); }
     /** The aftermath of its owner's discipline (any stage): the recovery ladder paints its face. */
     public boolean disciplined() { return kind != null && origin == EmotionEvent.DISCIPLINED; }
+    /** Whether the contrast startle (ashamed or dazed, see {@link CourseFaces#contrast}) was shown this very tick: the betrayal then adds only its line. */
+    public boolean contrastNow() { return contrastAt == entity.level().getGameTime(); }
     /** Still cowed by its owner's discipline: the aftermath has not reached its fading tail (tearful meals, the nest time-out). */
     public boolean chastened() { return disciplined() && stage() != Stage.FADING; }
     /**
@@ -474,7 +477,10 @@ public final class EmotionCourse {
         beat = next;
         rung = cowed ? Math.min(before, entry) : entry;
         rungSince = entity.level().getGameTime();
-        if (face != null && !entity.life().justWoken()) entity.forceReaction(clip, face, line, FaceTier.Tier.MEDIUM);
+        if (face != null && !entity.life().justWoken()) {
+            entity.forceReaction(clip, face, line, FaceTier.Tier.MEDIUM);
+            if (contrast) contrastAt = entity.level().getGameTime();
+        }
         GameplayLog.event(entity, "course", "disciplined beat={} act={} face={} kind={} rung={} strength={} length={} shrink={} dread={} by={}",
                 step, act, face == null ? "none" : face, kind.name().toLowerCase(Locale.ROOT), CourseFaces.LADDER.get(rung),
                 Math.round(strength * 100) / 100f, length, Math.round(Chastening.shrink(p.boldness(), dread) * 100) / 100f,

@@ -63,6 +63,8 @@ public final class MindLife {
     public static final float UNEASY = 35, DISTRESS = Sweetness.DISTRESS, RECOVERED = 70;
     /** How far below its breaking point a body is already on the edge ({@link #edge}): the warning band before the sickness. */
     public static final float EDGE = 8;
+    /** The hope a shock must use up (a contrast of 1.5 or more) for the body to feel betrayed. */
+    private static final float BETRAYED_HOPE = .5f;
     /** Ticks at the top before the mind breaks, the recoverable frenzy, and the whole course to death. */
     public static final int ONSET_TICKS = 1200, FRENZY_TICKS = 24000, FATAL_TICKS = 72000;
     private static final long PREVENTION_TICKS = 72000;
@@ -280,6 +282,17 @@ public final class MindLife {
         add(Math.min(felt.felt(), Math.max(0, ceiling - unease)), bucket);
         GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={}", channel, magnitude, round(felt.felt()),
                 round(felt.h()), round(felt.f()), round(felt.hope()), round(unease));
+        if (felt.hope() >= BETRAYED_HOPE && !entity.life().isSleeping()) betrayed(felt.hope(), actor);
+    }
+    /**
+     * The hand that had just comforted it hurts it (the hope it raised was used up by the blow or the cruel word): it stands blank or ashamed
+     * by its wits, as in the discipline contrast, and says so. When the discipline already played that startle this tick, only the line is added.
+     */
+    private void betrayed(float hope, UUID actor) {
+        String line = pick("betrayed", "");
+        if (feeling.contrastNow()) { if (!line.isEmpty()) entity.speak(line); }
+        else entity.forceReaction(CourseFaces.contrast(Chastening.understands(entity.life().personality().intelligence())), line, FaceTier.Tier.MEDIUM);
+        GameplayLog.event(entity, "mind", "betrayed hope={} actor={}", round(hope), actor);
     }
     /** Predators never sweeten; the young sweeten faster than the adult yardstick and a big body slower. */
     private float size() { return entity.getVariant().isPredator() ? 0 : Sweetness.size(BodyFood.capacity(entity)); }
@@ -345,11 +358,13 @@ public final class MindLife {
         if (course == Course.WITHERING) return "blank_frown";
         String felt = feeling.fading() ? null : feeling.face();
         if ((felt == null && !feeling.fading() || feeling.kind() == EmotionCourse.Kind.RAGE && feeling.fading())
-                && !entity.life().hasAccessory() && entity.headwear().uneasePerMinute() > 0) return "teary";
+                && !entity.life().hasAccessory() && entity.headwear().uneasePerMinute() > 0) return tearyFace();
         if (felt != null) return felt;
-        if (unease >= DISTRESS && "neutral".equals(fallback)) return "teary";
+        if (unease >= DISTRESS && "neutral".equals(fallback)) return tearyFace();
         return fallback;
     }
+    /** The tearful resting face: on the edge of breaking it is the glazed one (its two frames alternate in the client). */
+    private String tearyFace() { return edge() ? "glazed_teary" : "teary"; }
     /** The quiet face of a course in its last stage: the arbiter shows it only where the row or clip declares no face of its own. */
     public String fadingFace() { return feeling.fading() ? feeling.face() : null; }
     public boolean active() { return nonYukkuri() && entity.isAlive(); }
@@ -452,7 +467,10 @@ public final class MindLife {
         math.sample(entity.level().getGameTime(), unease < UNEASY || life.isSleeping());
         if (!nonYukkuri() && unease >= DISTRESS && --moanClock <= 0 && calm()) {
             moanClock = 18 + entity.getRandom().nextInt(18); // every 1.5-3 minutes
-            entity.showReaction("teary", pick("uneasy", "mood_bad"), FaceTier.Tier.MEDIUM);
+            // On the edge it mutters to itself with a glazed look instead of the ordinary moan.
+            String line = edge() ? pick("edge_mutter", "uneasy") : pick("uneasy", "mood_bad");
+            if (entity.showReaction(tearyFace(), line, FaceTier.Tier.MEDIUM) && edge())
+                GameplayLog.event(entity, "mind", "edge mutter face={} line={} unease={} B={}", tearyFace(), line, round(unease), round(breakpoint()));
         } else if (!nonYukkuri() && unease >= UNEASY && unease < DISTRESS && --moanClock <= 0 && calm()) {
             moanClock = 36 + entity.getRandom().nextInt(36);
             if (entity.getRandom().nextInt(3) == 0) entity.showReaction("confused_small", pick("uneasy", "mood_bad"), FaceTier.Tier.SHORT);

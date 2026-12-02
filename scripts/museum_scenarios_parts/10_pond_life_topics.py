@@ -1842,7 +1842,7 @@ TOPICS = {
     'myon_stick': 'S1', 'myon_brave': 'S1', 'species_fatigue': 'S1', 'rare_forms': 'S2', 'kotatsu_winter': 'S2', 'kotatsu_summer': 'S2', 'sunbathe': 'S2',
     'alice_chores': 'S3', 'patchouli_vomit': 'S3', 'chen_speed': 'S3', 'marisa_sumo': 'S3',
     'colony_hunt': 'B2', 'colony_ration': 'B2', 'colony_migrate': 'B2', 'colony_mold_exile': 'B2',
-    'sweet_sleep': 'R5', 'sweet_freeze': 'R5', 'sweet_hold': 'R5', 'sweet_calm': 'R5',
+    'sweet_sleep': 'R5', 'sweet_freeze': 'R5', 'sweet_hold': 'R5', 'sweet_calm': 'R5', 'sweet_edge': 'R5',
 }
 for _s in S:
     _s.asks = TOPICS.get(_s.id) or ('B1' if _s.id.startswith('settle_') else '')
