@@ -59,6 +59,9 @@ class SpeechTimingTest {
         var chatter = new SpeechTiming();
         chatter.begin(0, 10, 0);
         assertEquals(500, chatter.ownerStart(500, 30), "an idle speaker answers now, whatever quiet chatter left");
+        var shortLine = new SpeechTiming();
+        shortLine.begin(0, 12, 1);
+        assertEquals(12, shortLine.ownerStart(4, 30), "a line shorter than the dwell is waited out only to its end");
     }
 
     @Test void aReplyToTheOwnerWaitsOutAnUrgentCry() {

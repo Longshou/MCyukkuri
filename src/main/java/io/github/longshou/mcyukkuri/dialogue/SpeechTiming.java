@@ -38,7 +38,7 @@ public final class SpeechTiming {
      */
     public long ownerStart(long now, int dwell) {
         if (now >= end) return now;
-        return priority >= 3 ? end : Math.max(now, start + dwell);
+        return priority >= 3 ? end : Math.max(now, Math.min(end, start + dwell));
     }
 
     /** Keeps the door shut at least until {@code until}: a nearby line still fading staggers the retry. */
