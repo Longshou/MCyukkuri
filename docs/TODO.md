@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 辫子物理对比录像（不合入） | `.worktrees/wp-hair-sim-preview` | pose/HairSim, preview hair-sim-preview |
 | 当着亲油抓孩子连环戏（P4 链 4）与取饰物动作 | `.worktrees/wp-chain-grip-kin` | family/KinProtection, interaction/OperationLife GRIP, accessory custody |
-| 水生戴帽戴深与帽船摇臀晃幅 | `.worktrees/wp-aquatic-hat-depth` | standards/yukkuri-library interactions/aquatic-marisa-hat, lore/hat.py, aquatic hat clips, HullAfloat |
 
 ## 玩法待办
 
