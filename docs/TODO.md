@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 隔墙察觉捕食种：只有看得见才察觉 | `.worktrees/wp-menacing-sight` | src/main/java/io/github/longshou/mcyukkuri/status/Reactions.java |
 
 ## 玩法待办
 
