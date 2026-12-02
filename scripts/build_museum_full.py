@@ -213,7 +213,7 @@ PROBE_COMMANDS = {
     'scenario summon': 'yukkuri scenario summon "reimu,marisa" ~ ~ ~ {UUID:[I;0,0,0,1]}',
     'scenario vary': 'yukkuri scenario vary @s {boldness:[40,60]}',
     'scenario wound': 'yukkuri scenario wound @s', 'scenario bond': 'yukkuri scenario bond @s @s', 'scenario relate': 'yukkuri scenario relate @s @s -40', 'scenario mate': 'yukkuri scenario mate @s @s', 'scenario kin': 'yukkuri scenario kin @s @s false',
-    'scenario push': 'yukkuri scenario push @s 0.5 0',
+    'scenario push': 'yukkuri scenario push @s 0.5 0', 'scenario tool_click': 'yukkuri scenario tool_click @s pin',
     'scenario grow': 'yukkuri scenario grow @s 0', 'scenario lefts': 'yukkuri scenario lefts @s @s 0', 'scenario hold': 'yukkuri scenario hold @s on',
     'scenario aftermath': 'yukkuri scenario aftermath @s @s',
     'scenario sumo': 'yukkuri scenario sumo @s @s', 'scenario badge': 'yukkuri scenario badge @s silver true', 'scenario stud': 'yukkuri scenario stud @s @s',
