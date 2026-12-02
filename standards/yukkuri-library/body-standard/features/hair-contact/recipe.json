@@ -9,5 +9,46 @@
   "deibu_root_start_y": 8.75,
   "deibu_root_full_y": 9.12,
   "deibu_root_back_z": -3.3,
-  "notes": "头发及刘海按身体高度使用相同分段权重；后发按身体截面增加遮盖余量；后发下摆与发束（rear_hair，无片段驱动）保持原形，同样按身体高度加权，走路时不再被后发穿出。灵胖仅加深刘海上部发根，保留前缘、发梢、面容和蝴蝶结。冻结输入及原确认指纹保留。"
+  "forehead_root_caps": {
+    "reimu": {
+      "y_bottom": 6.58,
+      "y_top": 9.4,
+      "z_front": -4.88,
+      "z_bevel": -3.76,
+      "z_back": -2.28,
+      "x_in_front": 4.9,
+      "x_in_back": 4.5,
+      "x_front_out": 6.34,
+      "x_side_out_bottom": 6.76,
+      "x_side_out_top": 6.76,
+      "uv": [16.5, 48.5, 31.5, 63.5]
+    },
+    "reimu_face": {
+      "y_bottom": 6.58,
+      "y_top": 9.4,
+      "z_front": -4.88,
+      "z_bevel": -3.76,
+      "z_back": -2.28,
+      "x_in_front": 4.9,
+      "x_in_back": 4.5,
+      "x_front_out": 6.34,
+      "x_side_out_bottom": 6.76,
+      "x_side_out_top": 6.76,
+      "uv": [16.5, 48.5, 31.5, 63.5]
+    },
+    "reimu_deibu": {
+      "y_bottom": 6.58,
+      "y_top": 9.28,
+      "z_front": -4.88,
+      "z_bevel": -3.76,
+      "z_back": -2.28,
+      "x_in_front": 4.5,
+      "x_in_back": 4.0,
+      "x_front_out": 5.62,
+      "x_side_out_bottom": 6.65,
+      "x_side_out_top": 5.6,
+      "uv": [16.5, 48.5, 31.5, 63.5]
+    }
+  },
+  "notes": "头发及刘海按身体高度使用相同分段权重；后发按身体截面增加遮盖余量；后发下摆与发束（rear_hair，无片段驱动）保持原形，同样按身体高度加权，走路时不再被后发穿出。灵梦（普通、歪脸、灵胖）额头左右两侧发根补齐贴合发帽，令摇晃的鬓发根部始终坐落在暗发帽内不露头皮。灵胖仅加深刘海上部发根，保留前缘、发梢、面容和蝴蝶结。冻结输入及原确认指纹保留。"
 }

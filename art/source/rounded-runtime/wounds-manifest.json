@@ -3,8 +3,8 @@
   "exporter_sha256": "4e1c6f9b6300be1e1ed720937e22e4b9a21e737fb824ab9478bd0c57b01319e5",
   "models": {
     "reimu": {
-      "runtime_sha256": "0490b30023b727cc83839f95d6e1dd287a09ae18f820eb8bc86156fca3bb7563",
-      "surface_sha256": "9c16b54ba53304ada360660b65790578183f880028c307e0386b0f5797b2b709",
+      "runtime_sha256": "2ed9a6b1c080b68e85a1c43584995ff7581d755af4ed4d641b3e8483739664d8",
+      "surface_sha256": "6f712f83972c129644d8ad82bf1c972f0d2f2a42d2423bcb76f3bdb6bd1252e0",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },
@@ -45,8 +45,8 @@
       "total_vertices": 100716
     },
     "reimu_deibu": {
-      "runtime_sha256": "9729c7da97df87d6723c7eb229c6c64f81e38e1534ca0b98fa647eaeea015e88",
-      "surface_sha256": "5152d0fae9aa9ca64b4024bbe4f38266d3756563ff36dbc7bf3cee609c05cf10",
+      "runtime_sha256": "34305ea48f0b5e9316900e294c7b867b69e243b1127f158efeacd4643d202918",
+      "surface_sha256": "98736939e79bafa4e43ad01cec31d3c77ae89fd98c3fbef1d6a6174ae9b3f329",
       "skin_vertices": 50124,
       "total_vertices": 75744
     },

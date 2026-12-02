@@ -2,7 +2,7 @@
   "revision": "placement-fit-20261007-v1",
   "status": "pending_user_review",
   "recipe": "standards/yukkuri-library/presentation/placement-fit/recipe.json",
-  "recipe_sha256": "8ded4b74df9c27f51da1a4e2fd6da92ac6796ca542d88b9d76f989b30068efc3",
+  "recipe_sha256": "6a20ba29afcfd951c9d06e99bfcd801f90c64e5b1b6e7be981e52feb6c562610",
   "author": "standards/yukkuri-library/presentation/placement-fit/author.cjs",
   "author_sha256": "fd45ae79844f5b3033206e096eac00c2e0ad1e299f71acde07553e5f1fb55981",
   "exporter": "scripts/export_placement_fit.cjs",
@@ -11,7 +11,7 @@
   "models": {
     "reimu": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",
-      "base_sha256": "0490b30023b727cc83839f95d6e1dd287a09ae18f820eb8bc86156fca3bb7563",
+      "base_sha256": "2ed9a6b1c080b68e85a1c43584995ff7581d755af4ed4d641b3e8483739664d8",
       "parts": [
         "crown",
         "back_hair",
@@ -64,7 +64,9 @@
         "bow_tail_end_1",
         "bow_tail_hem_1",
         "bow_knot",
-        "bow_knot_fold"
+        "bow_knot_fold",
+        "forehead_root_left",
+        "forehead_root_right"
       ],
       "refined": [
         "crown",
@@ -85,7 +87,9 @@
         "bow_tail_mid_-1",
         "bow_tail_end_-1",
         "bow_tail_hem_-1",
-        "bow_tail_top_1"
+        "bow_tail_top_1",
+        "forehead_root_left",
+        "forehead_root_right"
       ],
       "bone_pivots": [
         "bow_left",
@@ -118,7 +122,7 @@
     },
     "reimu_face": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json",
-      "base_sha256": "820f61c2a4d022bd8160e04ee5f4f291d5bb5d74ca34c5df922441f3e96b055d",
+      "base_sha256": "be0fc27cb7769bfd264c338b666f4755c3156c32060433d9fb92539fb6e055d5",
       "parts": [
         "crown",
         "back_hair",
@@ -171,7 +175,9 @@
         "bow_tail_end_1",
         "bow_tail_hem_1",
         "bow_knot",
-        "bow_knot_fold"
+        "bow_knot_fold",
+        "forehead_root_left",
+        "forehead_root_right"
       ],
       "refined": [
         "crown",
@@ -192,7 +198,9 @@
         "bow_tail_mid_-1",
         "bow_tail_end_-1",
         "bow_tail_hem_-1",
-        "bow_tail_top_1"
+        "bow_tail_top_1",
+        "forehead_root_left",
+        "forehead_root_right"
       ],
       "bone_pivots": [
         "bow_left",
@@ -428,7 +436,7 @@
     },
     "reimu_deibu": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json",
-      "base_sha256": "9729c7da97df87d6723c7eb229c6c64f81e38e1534ca0b98fa647eaeea015e88",
+      "base_sha256": "34305ea48f0b5e9316900e294c7b867b69e243b1127f158efeacd4643d202918",
       "parts": [
         "back_hair_taper_0",
         "back_hair_taper_1",
@@ -551,7 +559,9 @@
         "hair_deibu_pointed_scalp_14",
         "hair_deibu_pointed_scalp_15",
         "hair_deibu_pointed_scalp_16",
-        "hair_deibu_pointed_scalp_17"
+        "hair_deibu_pointed_scalp_17",
+        "forehead_root_left",
+        "forehead_root_right"
       ],
       "refined": [
         "back_hair_taper_9",
@@ -593,7 +603,9 @@
         "hair_deibu_pointed_scalp_12",
         "hair_deibu_pointed_scalp_13",
         "hair_deibu_pointed_scalp_14",
-        "hair_deibu_pointed_scalp_15"
+        "hair_deibu_pointed_scalp_15",
+        "forehead_root_left",
+        "forehead_root_right"
       ],
       "bone_pivots": [
         "bow_left",
@@ -1877,5 +1889,5 @@
       ]
     }
   },
-  "runtime_sha256": "fda30a4f504ef858670b799eb163fe19ac6dc138c25cd68c92a0b10bab4df66f"
+  "runtime_sha256": "ac6579d645d639a010de13c3e8178ec416869a57a1ce83082c21eed48bb41fcf"
 }

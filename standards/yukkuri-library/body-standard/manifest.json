@@ -61,8 +61,8 @@
     "standards\\yukkuri-library\\body-standard\\inputs\\manifest.json": "31c5141ebdb01302a7440765f85fe0f3b142d9dbdb35e922e7d55574a8900420",
     "standards\\yukkuri-library\\runtime\\motion.js": "298e8a0294545fcb0795ba1f49471fb53c8a998d72baa4c8bbb043f4cf1bf062",
     "standards\\yukkuri-library\\runtime\\viewer.html": "38a52c60766699fb08d18b2a35644d0d62ecef9a7f77e6ba109643e69ea25b9e",
-    "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\recipe.json": "32e2d58b061ca9cd869997ed3130e80c5f9643f9f18745bb9d75cec3e48bfc12",
-    "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\author.py": "6fb96a84fd34fd751f5828e2f56c3fe7eae233c2955cd6157b7c125ebabffa2c",
+    "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\recipe.json": "6503773dfd6f67a1afcadac429ce4e17e3401756420aa842ffdd31e620024882",
+    "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\author.py": "03ec47ee91fda2afcb501934d8ef540881983e2655cbe5c54236b89402732174",
     "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "fe55a824d1beaa6fe258e69c8785221373c6b442fb48521dd64d85ca33e03ba0",
     "standards\\yukkuri-library\\character_appearance.py": "cbfe72ad91393b0d439a424c5c479686b19809ee437b4174c222bc14b86fdc1d",
     "standards\\yukkuri-library\\characters\\alice.json": "2e981fbb5f31ef86af2955f463cb064818657267084e39f6b38b89c705ea6ef0",
@@ -77,11 +77,11 @@
       "source_model_sha256": "dbe3268523e4466714f3b7befd1e1bd549552b1df851f51235b44517c90bc6e8",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\reimu\\selected-rig.json",
       "source_rig_sha256": "fd474448a295c8594c5857f10b6b390f5b88a6497fddc2091fe5e81da6674dce",
-      "model_sha256": "bc37ba6b0324d1769d764fc9f729687778718f825943d4d9db979859c465394c",
-      "rig_sha256": "b00cc80644274eb55fec8cf8c668184c79abecc805ac36d7e71422bb70879bc1",
-      "runtime_sha256": "3f8a76ebddfa6c7026139bc499db19940a600f02eed9bb117fc9662e0913fed4",
-      "elements": 95,
-      "vertices": 22518
+      "model_sha256": "9ab8435b543227a99b5283234edfccaa87b37f1570fc64d445af59895903e366",
+      "rig_sha256": "24abad91f3c7777fb9b0e217a1d52d0fead97eaaca8ea8799658745a6f30c9ab",
+      "runtime_sha256": "b1191402e51b8e625937ea4f294f0e3220b5ba49304c77d98ee410e1bb94e60c",
+      "elements": 97,
+      "vertices": 23334
     },
     "marisa": {
       "source_model": "standards\\yukkuri-library\\body-standard\\inputs\\marisa\\marisa.bbmodel",
@@ -154,11 +154,11 @@
       "source_model_sha256": "f12fb8f8cac8386f3f2af0e320d6e24146b8a21b2b8b98fe5f9b0c7d04c654ae",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\reimu_deibu\\animation-rig.json",
       "source_rig_sha256": "8929a95fccc8e9cb322a7de594d72bb5b7fdf99cfaad79cca0080c961043dc11",
-      "model_sha256": "3d5c0b7bb5c8990159f1a991a2eab12b301f5f2255221cecbf304c0a7922b8a6",
-      "rig_sha256": "bdfc076cbd7b5cb381655c66ba07b14ebebac12db73e1c785c7fa3c81615d8cd",
-      "runtime_sha256": "c7e075a32dd9b6accfc397e565e70661b57ad50397bb7eecc2cf7340bbd50e1d",
-      "elements": 215,
-      "vertices": 23322
+      "model_sha256": "f678e57144d75dd93f374dbf56ef37dd376480cdafe5d5e7f58643601297cf93",
+      "rig_sha256": "68c49bf972998c6001ade576867bb841cb54a1a50fb852de24614ac6c3e75b48",
+      "runtime_sha256": "af5385db6f53d63e4036313bc25234085b14d4f88f2212cddf07a5df1143b5b6",
+      "elements": 217,
+      "vertices": 24138
     }
   },
   "already_matching": [

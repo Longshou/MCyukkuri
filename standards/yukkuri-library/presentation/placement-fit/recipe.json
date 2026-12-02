@@ -7,7 +7,7 @@
     {
      "op": "taper",
      "note": "side walls tuck under the crown",
-     "parts": "rear_side_hair_(left|right)|side_hair_-?1",
+     "parts": "rear_side_hair_(left|right)|side_hair_-?1|forehead_root_(left|right)",
      "center": [
       0,
       1.5
@@ -57,7 +57,7 @@
     {
      "op": "dome",
      "note": "hair top follows the rounded head",
-     "parts": "hair_cap|crown|back_hair|back_hair_lower|bang_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)",
+     "parts": "hair_cap|crown|back_hair|back_hair_lower|bang_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)|forehead_root_(left|right)",
      "box": [
       -7,
       7,
@@ -129,7 +129,7 @@
     {
      "op": "taper",
      "note": "side walls tuck under the crown",
-     "parts": "rear_side_hair_(left|right)|side_hair_-?1",
+     "parts": "rear_side_hair_(left|right)|side_hair_-?1|forehead_root_(left|right)",
      "center": [
       0,
       1.5
@@ -179,7 +179,7 @@
     {
      "op": "dome",
      "note": "hair top follows the rounded head",
-     "parts": "hair_cap|crown|back_hair|back_hair_lower|bang_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)",
+     "parts": "hair_cap|crown|back_hair|back_hair_lower|bang_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)|forehead_root_(left|right)",
      "box": [
       -7,
       7,
@@ -367,7 +367,7 @@
       "back": 3
      },
      "refine": 0.03,
-     "parts": "back_hair_taper_[0-9]+|bang_[0-9]+|back_hair_lower_taper_[0-9]+|back_lock_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)_taper_[0-9]+|side_hair_-?1_taper_[0-9]+|hair_deibu_pointed_scalp_[0-9]+"
+     "parts": "back_hair_taper_[0-9]+|bang_[0-9]+|back_hair_lower_taper_[0-9]+|back_lock_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)_taper_[0-9]+|side_hair_-?1_taper_[0-9]+|hair_deibu_pointed_scalp_[0-9]+|forehead_root_(left|right)"
     },
     {
      "op": "seat",

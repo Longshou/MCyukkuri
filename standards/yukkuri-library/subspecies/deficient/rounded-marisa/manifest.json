@@ -1,7 +1,7 @@
 {
   "status": "pending_user_confirmation",
   "exporter": "scripts/export_marisa_deficient_rounded.py",
-  "exporter_sha256": "235747fc9ff0fec7dcfc4ad59a2fb3fb200da2202aeb31e9e735e26045a6ac28",
+  "exporter_sha256": "0a8bae5f9d046f6a0382d50bfe3e67fea58a2a23741bca3c7263ff780375634a",
   "models": {
     "marisa_sparse": {
       "geometry_identifier": "marisa_sparse",

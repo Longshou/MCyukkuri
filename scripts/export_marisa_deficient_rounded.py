@@ -217,6 +217,12 @@ def author(ident):
     hair_chains = None
     if ident == 'reimu_face':
         import runpy as _runpy
+        import uuid as _cap_uuid
+        hair_contact_cfg = read(LIB/'body-standard/features/hair-contact/recipe.json')
+        hair_contact = _runpy.run_path(str(LIB/'body-standard/features/hair-contact/author.py'))
+        for cap in hair_contact['forehead_root_caps'](ident, hair_contact_cfg, body.PROFILE, body.mesh):
+            cap['uuid'] = str(_cap_uuid.uuid5(_cap_uuid.NAMESPACE_URL, f'rounded-standard-body/{ident}/{cap["name"]}'))
+            pairs.append((cap, cap['bone'], True))
         hair_chains = _runpy.run_path(str(LIB/'body-standard/features/hair-chains/author.py'))
         elems_with_bone = [dict(e, bone=g) for e, g, _ in pairs]
         elems_with_bone = hair_chains['segment'](ident, elems_with_bone, rig, body.mesh, body.vertices, bb['resolution']['width'])
@@ -224,7 +230,7 @@ def author(ident):
         pairs = [(e, g, ch or bool(e.get('chain_subdivided'))) for e, (_, g, ch) in zip(elems_with_bone, pairs)]
     flat, weights, parts = [], [], []
     for e, group, changed in pairs:
-        p = oldparts[e['name']]
+        p = oldparts.get(e['name'], {'name': e['name'], 'start': 0, 'count': 0, 'anatomy': ''})
         if changed:
             values = body.vertices(e, bb['resolution']['width'])
             for i in range(0,len(values),24):

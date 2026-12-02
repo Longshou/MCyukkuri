@@ -213,12 +213,12 @@
       "geometry_identifier": "reimu_face",
       "base_species": "reimu",
       "selected_model": "standards/yukkuri-library/subspecies/deficient/assembled/reimu_face/reimu_face.bbmodel",
-      "selected_model_sha256": "1051d59b918fa3016722544322eaff320bd07dc7ed889c05fdb2b85295dbcec8",
+      "selected_model_sha256": "0ba79c858c9b5bd7483f90e655ef8532b79ffb03a859ec63ea3614def1bf5833",
       "selected_rig": "standards/yukkuri-library/subspecies/deficient/assembled/reimu_face/animation-rig.json",
-      "selected_rig_sha256": "c9a2491ed08bec2abd97c9a244c2e2d210bd316e3feb384b86309f53deb81885",
+      "selected_rig_sha256": "1b453c0327553c080743cd9724cdb73c3932c85721d7bd8eecd11d8194ebeaf9",
       "snapshot": "art/source/subspecies-runtime/reimu_face/reimu_face.bbmodel",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json",
-      "runtime_sha256": "820f61c2a4d022bd8160e04ee5f4f291d5bb5d74ca34c5df922441f3e96b055d",
+      "runtime_sha256": "be0fc27cb7769bfd264c338b666f4755c3156c32060433d9fb92539fb6e055d5",
       "bone_count": 273,
       "clips": [
         "idle",
@@ -418,6 +418,6 @@
   },
   "wounds": {
     "reimu_sparse": "e1d1300c53afcfea45c86c9332711613def1d5206a8904dd81739a8d98cb5112",
-    "reimu_face": "76c0195c6a23a603946b0c50301001dbaff78b82a44767c01c70c0f02f9885c2"
+    "reimu_face": "29592e9bde53a9ba08c4ef51ffbd1d06f09f6786a2325444788e2cbe8f1163ab"
   }
 }

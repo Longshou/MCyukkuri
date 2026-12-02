@@ -50,8 +50,9 @@ TABLE = [
     exporter('predator-language', 'scripts/export_predator_language.py', ['standards/yukkuri-library/subspecies/predator/'], check=None),
     exporter('reimu-deficient', 'scripts/export_reimu_deficient_rounded.py', [
         'standards/yukkuri-library/subspecies/deficient/rounded-reimu/',
-        # reimu_face cuts its sideburns into the same lock chain as the standard Reimu.
+        # reimu_face cuts its sideburns into the same lock chain and forehead root cap as the standard Reimu.
         'standards/yukkuri-library/body-standard/features/hair-chains/',
+        'standards/yukkuri-library/body-standard/features/hair-contact/',
     ], check=None),
     exporter('marisa-deficient', 'scripts/export_marisa_deficient_rounded.py', ['standards/yukkuri-library/subspecies/deficient/rounded-marisa/'], check=None),
     exporter('bean-assets', 'scripts/export_bean_assets.py', ['standards/yukkuri-library/subspecies/deficient/'], check=None),
