@@ -634,7 +634,12 @@ public final class Cannibalism extends Goal {
     /** Closing in on the eater on the ground: a chase that gains nothing tries its flank, then puffs fierce, then stops. */
     private void chase(double distance) {
         if (distance < closest - .05) { closest = distance; blocked = 0; } else blocked++;
-        if (blocked >= BLOCKED_STOP) { guardEnds("contact_blocked", "no_progress"); return; }
+        // An eater that is fleeing or cowering out of reach (a starving guard walks slower than a frightened eater runs) is driven off, not unreachable.
+        if (blocked >= BLOCKED_STOP) {
+            if (prey.fleeing()) guardEnds("driven_out", "fled_out_of_reach");
+            else guardEnds("contact_blocked", "no_progress");
+            return;
+        }
         lastReason = "guard_approach";
         if (blocked == FIERCE_AT) {
             entity.forceReaction(YukkuriAction.PUFF, "fierce", "", FaceTier.Tier.SHORT);
@@ -715,6 +720,8 @@ public final class Cannibalism extends Goal {
         if (mode == Mode.HUNT) entity.getPersistentData().putInt(HUNT_COOLDOWN, 3000);
         if (mode == Mode.CARRION && bites > 0 && offeredBody) { entity.mind().add(15, "offered_grief"); entity.showReactionDelayed("blank_cry", "offer_grief", 100, 20); }
         if (wasGuard) endGuard();
+        // Whoever stood watch over the body it mourns goes back to its side (nothing starts again: the grief course keeps running).
+        if (watching && body.identity() != null && body.identity().equals(entity.mind().feeling().about())) entity.mind().feeling().returnToLoss();
         if (mode == Mode.WITNESS) guardCooldown = WITNESS_COOLDOWN; // it has seen this and said so: its stop's short wait must not bring it back at once
         offeredBody = false;
         guardEnd = null;

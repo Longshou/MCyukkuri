@@ -350,34 +350,104 @@ add('remains_forms', 'body', '八种死因遗体，溶化与立碑', '八种死�
     capture=dict(shots=(1, 30, 60, 100, 200, 400), sequences=()))
 
 _carrion_lines = []
-for _label, _x, _z, _friend, _control, _bold in (
-        ('guard', -18, 0, 95, 95, 95), ('eat', 18, 0, 10, 10, 15), ('refuse', 0, -20, 95, 95, 10)):
-    _dead = uid('carrion', _label)
-    # Each group stands in its own fence pen so a starving mate only ever meets its own partner's remains (another group's non-kin body is, by design, eaten).
+_carrion_late = []
+_carrion_allow = []
+for _label, _x, _z, _friend, _control, _bold, _attach in (
+        ('guard', -18, 0, 95, 95, 95, 75), ('eat', 18, 0, 0, 10, 15, 65), ('refuse', 0, -20, 95, 95, 10, 75)):
+    _partner, _mate = uid('carrion', 'partner_' + _label), uid('carrion', 'mate_' + _label)
+    # Each group stands in its own 16x10 fence pen so a starving mate only ever meets its own partner's remains (another group's non-kin body is, by design, eaten).
+    # The pen is long enough for the eater to start 9 blocks from the body and walk in after the mate has begun to mourn.
     _carrion_lines += [
-        box(_x - 3, 0, _z - 3, _x + 6, 0, _z - 3, 'minecraft:oak_fence'), box(_x - 3, 0, _z + 6, _x + 6, 0, _z + 6, 'minecraft:oak_fence'),
-        box(_x - 3, 0, _z - 3, _x - 3, 0, _z + 6, 'minecraft:oak_fence'), box(_x + 6, 0, _z - 3, _x + 6, 0, _z + 6, 'minecraft:oak_fence'),
-        remains(_x, _z, 'body_' + _label, ident=_dead, food=6),
-        yk('reimu', _x + 5, _z, 'starving_' + _label, label='饿油', uuid=uid('carrion', 'starving_' + _label), nutrition=2, energy=95,
-           friendliness=10, self_control=10, boldness=50, lead=_label == 'guard'),
-        yk('chen', _x + 1, _z - 2, 'mate_' + _label, uuid=uid('carrion', 'mate_' + _label),
+        box(_x - 3, 0, _z - 3, _x + 12, 0, _z - 3, 'minecraft:oak_fence'), box(_x - 3, 0, _z + 6, _x + 12, 0, _z + 6, 'minecraft:oak_fence'),
+        box(_x - 3, 0, _z - 3, _x - 3, 0, _z + 6, 'minecraft:oak_fence'), box(_x + 12, 0, _z - 3, _x + 12, 0, _z + 6, 'minecraft:oak_fence'),
+        yk('reimu', _x, _z, 'partner_' + _label, label='伴侣', uuid=_partner, kin=kin_of(Partner=_mate), **pair_ready()),
+        yk('chen', _x + 1, _z - 2, 'mate_' + _label, uuid=_mate, lead=_label == 'guard',
            label={'guard':'大胆护尸','eat':'低友善伴侣','refuse':'胆小噗咕护尸'}[_label],
-           nutrition=2, energy=95, friendliness=_friend, self_control=_control, boldness=_bold,
-           kin=f'Partner:{uuid_nbt(_dead)}')]
-add('carrion', 'body', '饿极：护尸、食尸或拒食', '饿极：护尸、食尸或拒食',
-    '三组同样饥饿（营养 2），各有有限遗体和食尸者。饿油友善与自制都只有 10，是少数肯吃陌生新鲜遗体的个体；伴侣是亲属，意愿再减 20，就连低友善的伴侣也不吃自己伴侣的遗体。伴侣只改友善、自制、胆量：左大胆护尸追着食尸者撞，击退后等它落地再追，直到它被赶出遗体 7 格或吓得缩在远处；右低友善伴侣不护也不吃，只惊一下、含泪皱眉后退一步、盯着食尸油看约 1–1.5 秒；北边胆小伴侣含泪站在尸边每 75 tick 噗咕一次，食尸者被噗咕逐次吓得回嘴、缩、逃，伴侣在它逃开后收手。读decision、score、last和实际Goal（`guard puff`、`guard strike`、`guard witness`、`guard ended` 日志）；攻击须真实接触，吃空留壳、搬运不补资源',
-    '约5–20秒，长期饥饿和伤势可能改变选择', _carrion_lines, note=NEW, vantage=(10, 14),
+           nutrition=2, energy=95, friendliness=_friend, self_control=_control, boldness=_bold, attachment=_attach,
+           kin=kin_of(Partner=_partner))]
+    # A settled pair (affinity 30 both ways) is a mate's full closeness 1, which with attachment 65+ lets the mate stay by the body at nutrition 0.
+    # The low-friendliness mate (friendliness 0) keeps its guard will under the witness line even with that affinity (its will is about 51 of 55).
+    _carrion_lines.append(f'yukkuri scenario bond {sel("partner_" + _label)} {sel("mate_" + _label)}')
+    # The partner dies for real (its core is hurt), so the mate witnesses a fresh death; the starving eater only turns up once the mate has begun to mourn.
+    _carrion_late += [
+        Retry(set_status('partner_' + _label, 'health.core', 'damage'), sel('partner_' + _label), tries=1, first=40),
+        Retry(yk('reimu', _x + 9, _z, 'starving_' + _label, label='饿油', uuid=uid('carrion', 'starving_' + _label), nutrition=2, energy=95,
+                 friendliness=10, self_control=10, boldness=50), sel('mate_' + _label), tries=1, first=180)]
+    _carrion_allow.append(dict(kind='death', who=f'uuid={_uuid_text("carrion", "partner_" + _label)} ', match=r'core hurt \(status\)',
+                               why='the partner is the scene: its core is hurt on purpose so the mate mourns a fresh death'))
+add('carrion', 'body', '饿极：伴侣新死，哀悼、护尸、食尸或拒食', '饿极：伴侣新死，哀悼、护尸、食尸或拒食',
+    '三栏各有一对伴侣：灵梦与已饥饿（营养 2）的橙。约 2 秒后灵梦中枢受损、濒死约 4 秒后真死，橙就在旁边：转向它、露出悲伤，死后在遗体旁哀悼，饿着也不去觅食（三只橙都与伴侣相熟又依恋深，饥饿也不能让它们走开；依恋浅或与伴侣不熟的橙会早些去觅食）。'
+    '约 9 秒后一只饥饿的灵梦（营养 2，友善与自制都只有 10，是少数肯吃陌生新鲜遗体的个体）从东边走向遗体；哀悼中的橙看见它，哀悼让位给护尸：'
+    '左大胆的橙追着撞，击退后等它落地再追，直到它被赶出遗体 7 格或吓得缩在远处；北边胆小的橙含泪站在尸边每 75 tick 噗咕一次，食尸者被噗咕逐次吓得回嘴、缩、逃，橙在它逃开后收手；'
+    '右低友善的橙（友善 0）也守在尸边，但既不护也不吃，只惊一下、含泪皱眉后退一步、盯着食尸油看约 1–1.5 秒，食尸者照吃。护尸一结束，橙走回遗体旁继续哀悼；此后不会再次哀悼或去扫墓。'
+    '读decision、score、last和实际Goal（`guard puff`、`guard strike`、`guard witness`、`guard ended`、`mourn focus` 日志）；攻击须真实接触，吃空留壳、搬运不补资源',
+    '约 30 秒内死亡与哀悼，约 60–90 秒见分晓；长期饥饿和伤势可能改变选择', _carrion_lines, late=_carrion_late, note=NEW, vantage=(5, 27),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
            for label in ('guard','eat','refuse') for role in ('mate','starving')],
-    smoke=dict(ticks=900, expect=[
+    smoke=dict(ticks=1400, verify_trace=True, allow_fate=_carrion_allow, expect=[
+        # a real death: the partner's remains settle with food left (a bled-out body keeps its food), and the mate's grief course is renewed by it
+        *[rf'\[body\][^\n]*uuid={_uuid_text("carrion", "partner_" + _label)} [^\n]* death settled into remains; [^\n]* food=(?!0\.0\b)' for _label in ('guard', 'eat', 'refuse')],
+        *[rf'\[emotion\][^\n]*uuid={_uuid_text("carrion", "mate_" + _label)} [^\n]* course renewed kind=grief [^\n]*about={_uuid_text("carrion", "partner_" + _label)}\b'
+          for _label in ('guard', 'eat', 'refuse')],
         rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "starving_eat")} [^\n]* decision=carrion_accepted\b',
         rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "starving_eat")} [^\n]* body meal handed off ',
-        # F11: the bold guard strikes again after the first knockback; the timid one keeps puffing; the low-friendliness one witnesses.
-        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_guard")} [^\n]* guard strike n=2 ',
+        # F11: the bold guard strikes again after the first knockback, or one knockback already throws the eater out of 7 blocks (the eater now walks in
+        # from 9 blocks and the first blow can end it); the timid one keeps puffing and its eater answers the puffs; the low-friendliness one witnesses.
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_guard")} [^\n]* guard (?:strike n=2 |ended end=driven_out )',
         rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_refuse")} [^\n]* guard puff n=3 ',
+        rf'\[social\][^\n]*uuid={_uuid_text("carrion", "starving_refuse")} [^\n]* puff response=(?:puff_back|flinch|flee)\b',
         rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_eat")} [^\n]* guard witness '],
         forbid=[r'\[body\][^\n]* invariant\b',
+                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_guard")} [^\n]* guard ended end=contact_blocked\b',
                 rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_eat")} [^\n]* started mode=CARRION\b']))
+
+
+def _verify_carrion(window, trace):
+    """Each mate mourns once, stays by the body while starving until the eater is there, and goes back to it after it has stood guard."""
+    where = {}
+    for line in trace:
+        row = json.loads(line.split('[trace] ', 1)[1])
+        if row['k'] == 'st' and 'p' in row['st']:
+            where.setdefault(row['u'], []).append((row['t'], row['st']['p']))
+
+    def near(who, since, until, point, limit=4.5):
+        spots = [p for t, p in where.get(who, ()) if since <= t < until]
+        return spots, [p for p in spots if math.hypot(p[0] - point[0], p[2] - point[2]) <= limit]
+
+    for label in ('guard', 'eat', 'refuse'):
+        chen, partner = _uuid_text('carrion', 'mate_' + label), _uuid_text('carrion', 'partner_' + label)
+        who = f'carrion {label}: '
+        begun = re.findall(rf'\[emotion\][^\n]*uuid={chen} [^\n]* course begun kind=grief ', window)
+        if len(begun) != 1:
+            return who + f'the mate began {len(begun)} grief courses (mourning is one course, never repeated)'
+        renewed = re.search(rf'\[emotion\][^\n]*uuid={chen} t=(\d+) [^\n]* course renewed kind=grief [^\n]*about={partner}\b', window)
+        died = re.search(rf'\[body\][^\n]*uuid={partner} t=(\d+) [^\n]* death settled into remains;', window)
+        watch = re.search(rf'\[cannibal\][^\n]*uuid={chen} t=(\d+) [^\n]* started mode=(?:GUARD|WITNESS)\b', window)
+        stopped = re.search(rf'\[cannibal\][^\n]*uuid={chen} t=(\d+) [^\n]* stopped mode=(?:GUARD|WITNESS)\b', window)
+        if not (renewed and died and watch and stopped):
+            return who + 'the mate did not mourn the death and then stand over the body against the eater'
+        grave = [p for t, p in where.get(partner, ()) if t <= int(died[1])]
+        if not grave:
+            return who + 'no traced position of the dying partner'
+        body = grave[-1]
+        focus = [(int(m[1]), float(m[2])) for m in re.finditer(
+            rf'\[emotion\][^\n]*uuid={chen} t=(\d+) [^\n]*mourn focus target=remains distance=([\d.]+) ', window)]
+        first = next(((t, d) for t, d in focus if int(renewed[1]) <= t < int(watch[1])), None)
+        if not first:
+            return who + 'the mate never turned to the body before the eater came'
+        # held while starving: from its turn to the body (it may have wandered off for food before the death) to the watch, the mate comes
+        # no farther from the body than it was, 4.5 blocks at least
+        spots, held = near(chen, first[0], int(watch[1]), body, max(4.5, first[1] + .5))
+        if not spots or len(held) != len(spots):
+            return who + f'the starving mate left the body before the eater came ({len(spots) - len(held)} of {len(spots)} samples beyond {max(4.5, first[1] + .5):.1f} blocks)'
+        if not any(t >= int(stopped[1]) for t, _ in focus):
+            return who + 'after standing guard the mate did not plan its way back to the body'
+        spots, back = near(chen, int(stopped[1]) + 1, 10 ** 9, body)
+        if not back:
+            return who + 'after standing guard the mate never stood beside the body again'
+
+
+next(s for s in S if s.id == 'carrion').smoke['verify'] = _verify_carrion
 
 # ---- same-niche stench (RemainsRot.reeks): ordinary kinds smell every body, a predator only a predator's; starving carrion is rare
 # Each Reimu sits in its own roofed stone hut so no hungry predator can see (and hunt) it; walls hide a fed Flandre from the Reimu

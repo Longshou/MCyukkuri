@@ -103,6 +103,19 @@ class EmotionCourseTest {
     }
 
     @Test
+    void griefHoldsAMourningMateThroughHungerByBondAndAttachment() {
+        // A mate (closeness 1) stays however hungry once attachment reaches 65; at 60 it breaks only when nearly starved (nutrition 2 stays).
+        assertEquals(0f, EmotionCourse.GriefHold.breakLine(1, 65), 1e-4);
+        assertEquals(0f, EmotionCourse.GriefHold.breakLine(1, 90), 1e-4);
+        assertEquals(1.17f, EmotionCourse.GriefHold.breakLine(1, 60), .01);
+        assertTrue(EmotionCourse.GriefHold.breakLine(1, 60) < 2);
+        // A cold mate leaves earlier, distant kin earlier still, a stranger at the ordinary urgent line.
+        assertEquals(10.5f, EmotionCourse.GriefHold.breakLine(1, 20), .01);
+        assertEquals(16.8f, EmotionCourse.GriefHold.breakLine(.5f, 50), .1);
+        assertEquals(30f, EmotionCourse.GriefHold.breakLine(0, 60), 1e-4);
+        assertTrue(EmotionCourse.GriefHold.breakLine(1, 20) < EmotionCourse.GriefHold.breakLine(.5f, 50));
+    }
+    @Test
     void reloadResumesAPendingRecallAndDoesNotReplayASpentOne() {
         var saved = new HashMap<String, Integer>();
         var clock = new RecallClock();

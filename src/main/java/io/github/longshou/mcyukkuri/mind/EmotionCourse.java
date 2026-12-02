@@ -137,6 +137,37 @@ public final class EmotionCourse {
     public Vec3 tableauStand() { return griefFocus == null ? null : griefFocus.stand; }
     /** Grief that still holds it back from ordinary living (home search, habitat work): not the grief carried over a severed tie. */
     public boolean mourning() { return grieving() && !carried() && !dying() && !hurt(); }
+    /**
+     * The nutrition below which the peak of grief gives way to feeding itself (the ordinary urgent line is 30): the closer the one lost
+     * and the more attached the mourner, the lower. A mate at attachment 65 or more stays even when starving; a cold mate (attachment 20)
+     * leaves at 10.5, distant kin at about 17. Pure (no entity types), so a unit test can load it.
+     */
+    static final class GriefHold {
+        static float breakLine(float closeness, int attachment) {
+            float devotion = Math.clamp((attachment - 20) / 45f, 0f, 1f);
+            return URGENT_NUTRITION * Math.clamp(1 - closeness * (65f + 35f * devotion) / 100f, 0f, 1f);
+        }
+    }
+    private static final float URGENT_NUTRITION = 30;
+
+    /**
+     * Whether the hunger or hurt of this body ends the peak of its grief (the other urgent needs end it as they end any course goal).
+     * How close the lost one was is the strength the course began with (a mate or own young 1): the bond to the dead is not asked again
+     * here, because once the partner is dead the family record no longer names it.
+     */
+    private boolean peakGivesWay() {
+        var life = entity.life();
+        if (entity.body().healthRatio() < .5f) return true;
+        return life.nutrition() < URGENT_NUTRITION && life.nutrition() < GriefHold.breakLine(strength, life.personality().attachment());
+    }
+    /**
+     * The mourner was called away from the body (it guarded it against an eater): its walk back to the body's side is planned again, so it
+     * stands beside it again; the cold stay where they are (family tableau). Not a new course and not a new visit: nothing restarts.
+     */
+    public void returnToLoss() {
+        if (kind == Kind.GRIEF && griefFocus != null && stage() != Stage.FADING) griefFocus.peakSeen = false;
+    }
+
     /** The grief of kin still dying in its sight: it may walk to the dying one, and nothing of its ordinary living is held back yet. */
     private boolean dying() { return origin == EmotionEvent.KIN_DYING; }
     /**
@@ -346,6 +377,9 @@ public final class EmotionCourse {
     private boolean carried() {
         return kind == Kind.GRIEF && about != null && FamilyData.get((ServerLevel)entity.level()).severed(entity.getUUID(), about);
     }
+
+    /** The peak goal of a grief (the one hunger is weighed against the bond for). */
+    private boolean griefPeak(int priority) { return priority == 3 && kind == Kind.GRIEF; }
 
     /** Its own fright holds the body (the peak goal, above errands and comforting): it shakes where it stands. */
     public boolean shaking() { return kind == Kind.TERROR && goalPriority() == 3; }
@@ -1005,7 +1039,9 @@ public final class EmotionCourse {
             // shows its facial overlay while walking, then plays its tremble/stroll once the young are set down.
             return f().goalPriority() == priority && y.isAlive() && !y.inert() && !y.isPassenger() && !y.isPanicking()
                     && !y.isInWaterOrBubble() && !y.isOnFire() && !y.isCommandPlaying() && !y.operations().active()
-                    && !y.life().hasUrgentNeed() && !y.life().isSleeping() && y.life().mealTicks() == 0 && !y.body().dying()
+                    && !(f().griefPeak(priority) ? f().peakGivesWay() || y.family().stemFoodUrgent() || y.life().hasUrgentNonFoodNeed()
+                            : y.life().hasUrgentNeed())
+                    && !y.life().isSleeping() && y.life().mealTicks() == 0 && !y.body().dying()
                     && !y.family().laboring() && !y.family().carry().carrying() && !y.mind().nonYukkuri() && !HomeClaim.retreating(y)
                     && !y.social().recallingOwnHat()
                     && (priority != PARTING_PRIORITY || !y.duty().claimed());
@@ -1045,7 +1081,7 @@ public final class EmotionCourse {
                 long now = y.level().getGameTime();
                 Vec3 point = watched.target(y, f, now);
                 if (watched.stand == null) face(y, point);
-                if (f.stage() == Stage.PEAK && !watched.peakSeen) watched.plan(y, f, point, now);
+                if ((f.stage() == Stage.PEAK || f.stage() == Stage.EASING) && !watched.peakSeen) watched.plan(y, f, point, now);
                 if (watched.stand != null) {
                     watched.walk(y, point, now);
                     if (watched.stand != null) return;
