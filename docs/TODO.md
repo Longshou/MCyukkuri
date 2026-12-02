@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 冒烟既有问题：关栏饥饿个体原地打转，记住这里找过没有 | `.worktrees/wp-forage-memory` | src/main/java/io/github/longshou/mcyukkuri/life/HungerDrive.java,src/main/java/io/github/longshou/mcyukkuri/settlement/ForageGoal.java |
 
 ## 玩法待办
 
