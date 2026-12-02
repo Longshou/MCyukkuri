@@ -8,7 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 甜度 P3：美术（失神泪脸、泪痕三档、甜度台词） | `.worktrees/wp-sweet-art` | standards/yukkuri-library face sources (glazed_teary, stain overlay), dialogue lines edge_mutter/betrayed/no_hope/sweet_taste/lick_sweet |
+| 甜度 v4 P4：失神预警、背叛台词接线，删尝甜台词（美术收尾） | `.worktrees/wp-sweet-art` | art/dialogue/corpus/situation.json, art/dialogue/speech-tiers.json, src/main/resources/assets/mcyukkuri/dialogue/catalog.json, src/main/resources/assets/mcyukkuri/lang/*.json, src/main/resources/assets/mcyukkuri/sounds.json, src/main/resources/assets/mcyukkuri/sounds/voice/, standards/yukkuri-library/expressions/registry.json, src/main/java/io/github/longshou/mcyukkuri/mind/MindLife.java, src/main/java/io/github/longshou/mcyukkuri/command/ScenarioCommands.java, scripts/museum_scenarios_parts/09c_sweetness.py, scripts/museum_scene_numbers.json, docs/features/behavior-and-mind.md, art/CATALOG.md |
 
 ## 玩法待办
 
@@ -75,6 +75,7 @@
 4. 隔墙听见捕食种：`Reactions.menacing` 让 6 格内的普通种隔着墙也察觉捕食种并逃开（尸臭场景布景时发现）；按“听见等同看见”是否成立待定。
 5. 献身遗体不臭无场景演出：`offering` 冒烟窗口内献身未发生（两只幼崽约 1280 tick 起饥饿受伤，场景声明的风险）。
 6. 其余身体类场景（R6）没有冒烟期望，无法冒烟（carrion、remains_rot、offering 已补）。
+7. 关栏里的饥饿个体约每 200 tick 重扫一次找食（`sweet_hold` 冒烟 LOOP 检查失败，只报告不拦合入；wp-sweet-level 作者上报）。
 
 ## 流程与工具
 
