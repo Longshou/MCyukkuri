@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 冒烟既有问题：其余察觉捕食种处也只凭视线 | `.worktrees/wp-predator-sight-sweep` | src/main/java/io/github/longshou/mcyukkuri/aquatic/PlayAboard.java,src/main/java/io/github/longshou/mcyukkuri/life/WaterDistress.java,src/main/java/io/github/longshou/mcyukkuri/settlement/FoundShelter.java |
+| 冒烟既有问题：献身护崽与普通食尸布景竞态 | `.worktrees/wp-scene-races` | scripts/museum_scenarios_parts/08_new_round_colony.py |
 
 ## 玩法待办
 
