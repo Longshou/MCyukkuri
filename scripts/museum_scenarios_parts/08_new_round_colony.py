@@ -473,6 +473,10 @@ add('cannibal_hunt', 'body', '饿油捕食没头饰的同类', '饿油捕食没�
         rf'\[cannibal\][^\n]*uuid={_uuid_text("cannibal_hunt", "hunter_reluctant")} [^\n]* decision=hunt_unwilling target={_uuid_text("cannibal_hunt", "prey_reluctant")}\b',
         rf'\[threat\][^\n]*uuid={_uuid_text("cannibal_hunt", "prey_willing")} [^\n]* struck stance=FLEE\b',
         rf'\[threat\][^\n]*uuid={_uuid_text("cannibal_hunt", "prey_willing")} [^\n]* flight away stand=',
+        # the hunt itself: the bite is handed to the hunter's mouth and swallowed (the swallow face is not pinned here)
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("cannibal_hunt", "hunter_willing")} [^\n]* started mode=HUNT\b',
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("cannibal_hunt", "hunter_willing")} [^\n]* hunt meal handed off prey={_uuid_text("cannibal_hunt", "prey_willing")}\b',
+        rf'\[meal\][^\n]*uuid={_uuid_text("cannibal_hunt", "hunter_willing")} [^\n]* swallowed bodyFood\b',
     ], forbid=[r'\[body\][^\n]* invariant\b',
                rf'\[cannibal\][^\n]*uuid={_uuid_text("cannibal_hunt", "hunter_reluctant")} [^\n]* started mode=HUNT\b'],
     verify_trace=True))
@@ -530,28 +534,45 @@ add('last_words', 'body', '濒死灵梦对家人留遗言', '濒死灵梦对家�
                   forbid=[r'\[body\][^\n]* invariant\b'],
                   allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("last_words", "dying")} ', match=r'core hurt \(status\)', why='the dying one is the scene: its core is hurt on purpose')]))
 
+# Each group stands in its own fence pen with no food: a hungry parent that walked out of the 12-block reach of its starving child would
+# never draw (the earlier layout let the desperate parent wander 25 blocks away before the sixth check). Two desperate pairs, each with the
+# most the chance formula gives a devoted, bonded parent (about 65%), so a typical run shows at least one offering inside the first draw.
+_pen_fence = 'minecraft:oak_fence'
 _offering_lines = []
-for _label, _x, _friend, _nutrition, _health in (
-        ('desperate', -20, 95, 0, 4), ('reluctant', 0, 30, 0, 4), ('ordinary', 20, 95, 8, 10)):
+for _label, _x, _z, _friend, _nutrition, _health in (
+        ('desperate', -20, 0, 95, 0, 3), ('desperate_b', 0, -12, 95, 0, 3), ('reluctant', 0, 0, 30, 0, 3), ('ordinary', 20, 0, 95, 8, 10)):
     _parent, _child = uid('offering', _label + '_parent'), uid('offering', _label + '_child')
     _offering_lines += [
-        yk('reimu', _x, 0, 'parent_' + _label, uuid=_parent, label=_label, lead=_label == 'desperate',
-           nutrition=12, energy=95, friendliness=_friend, boldness=70),
-        yk('reimu', _x + 3, 1, 'child_' + _label, stage='child', uuid=_child,
+        box(_x - 3, 0, _z - 3, _x + 6, 0, _z - 3, _pen_fence), box(_x - 3, 0, _z + 6, _x + 6, 0, _z + 6, _pen_fence),
+        box(_x - 3, 0, _z - 3, _x - 3, 0, _z + 6, _pen_fence), box(_x + 6, 0, _z - 3, _x + 6, 0, _z + 6, _pen_fence),
+        yk('reimu', _x, _z, 'parent_' + _label, uuid=_parent, label=_label, lead=_label == 'desperate',
+           nutrition=8, energy=95, friendliness=_friend, boldness=85, attachment=90),
+        yk('reimu', _x + 3, _z + 1, 'child_' + _label, stage='child', uuid=_child,
            nutrition=_nutrition, energy=95, kin=kin_of(Mother=_parent)),
-        set_status('child_' + _label, 'health.health', _health)]
+        set_status('child_' + _label, 'health.health', _health),
+        f'yukkuri status relate {sel("parent_" + _label)} {sel("child_" + _label)} 100',
+        f'yukkuri status relate {sel("child_" + _label)} {sel("parent_" + _label)} 100']
 _offering_lines += [yk('reimu', -17, 4, 'other_child', stage='child', label='同亲另一只子油', nutrition=20, energy=95,
                        kin=kin_of(Mother=uid('offering','desperate_parent')))]
+_offering_uuid = {role: _uuid_text('offering', role) for role in (
+    'desperate_parent', 'desperate_b_parent', 'reluctant_parent', 'ordinary_parent')}
 add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩子吃了自己',
-    '三组均无食物：左高友善亲油与濒饿低血孩子，另有同亲子油可共享献身遗体；中间只降低亲油友善；右边孩子一般饥饿。连续六次检查绝境孩子才按概率决定，拒绝冷却60秒；投喂或真实照护可中止。自然献身后两子共扣有限余额，吞咽才加营养',
-    '约30–35秒首次抽签；未中可重开，孩子可能因真实缺粮死亡', _offering_lines,
+    '四组各在无食物的围栏里：左边和后排两组高友善亲油各带濒饿低血孩子（左组另有同亲子油可共享献身遗体）；中间只降低亲油友善；右边孩子一般饥饿。连续六次检查绝境孩子才按概率决定（高友善亲油约六成五），拒绝冷却60秒；投喂或真实照护可中止。自然献身后两子共扣有限余额，吞咽才加营养',
+    '约30–40秒首次抽签，约50秒见献身；未中可重开，孩子可能因真实缺粮死亡', _offering_lines,
     give=['minecraft:apple 4'], note=NEW, vantage=(0, 12),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
-           for label in ('desperate','reluctant','ordinary') for role in ('parent','child')]
+           for label in ('desperate','desperate_b','reluctant','ordinary') for role in ('parent','child')]
           + [('读同亲子油',f'yukkuri status {sel("other_child")} raw')],
     # A fresh offered body is no stench and no sight-corpse: nobody in the scene walks out of its smell.
-    # The window ends before the children's real starvation (first damage ~1280 ticks in), after the first draw (30-35 s).
-    smoke=dict(ticks=900, expect=[], forbid=[r'\[body\][^\n]* invariant\b', r'\[cannibal\][^\n]* started mode=AVOID\b']))
+    # The window ends before the children's real starvation (first damage ~1280 ticks in): the first draw falls at 30-40 s, the give about 10 s later.
+    smoke=dict(ticks=1150, expect=[
+        r'\[offering\][^\n]* decision recipient=\S+ [^\n]*accepted=true',
+        r'\[offering\][^\n]* phase=GIVE recipient=',
+        r'\[cannibal\][^\n]* body meal handed off body=\S+ offered=true',
+        r'\[meal\][^\n]* swallowed bodyFood',
+        rf'\[offering\][^\n]*uuid={_offering_uuid["reluctant_parent"]} [^\n]* offering refused recipient='],
+        forbid=[r'\[body\][^\n]* invariant\b', r'\[cannibal\][^\n]* started mode=AVOID\b',
+                rf'\[offering\][^\n]*uuid=(?:{_offering_uuid["reluctant_parent"]}|{_offering_uuid["ordinary_parent"]}) [^\n]* (?:approach|phase=\w+) recipient=']))
 
 # ---- predators: a parent drawing the chase, Youmu standing her ground
 _guard_parent, _guard_child = uid('sacrifice', 'parent'), uid('sacrifice', 'child')
