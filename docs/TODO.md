@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 试玩清单与游戏内待看更新到当前 | `.worktrees/docs-playtest-current` | docs/TODO.md,scripts/playtest_watch.json |
 
 ## 玩法待办
 
