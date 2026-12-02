@@ -122,6 +122,7 @@ URGENT_EVENTS = {
     'hat_drifting', 'self_rescue_slip', 'deficient_babble', 'airborne', 'leak', 'rain_run',
     'heat_start', 'shaken_after', 'question_slip', 'lie_broken',
     'hull_feels_heavy_warm', 'hull_feels_heavy_cold', 'flick_cry_out',
+    'kin_plea_nuzzle_more', 'kin_plea_kowtow_more', 'kin_plea_cry_more', 'kin_grip_cry', 'kin_released_sob',
 }
 ANGRY_EVENTS = {
     'fume', 'puff', 'food_complain', 'food_grudge', 'food_spit', 'beg_curse', 'beg_grudge',
@@ -137,6 +138,7 @@ ANGRY_EVENTS = {
     'kanroken_draw', 'settlement_drive', 'rapem_act', 'rapem_hunt', 'rapem_buffet',
     'pit_order', 'wait_impatient', 'renamed_upset', 'mood_bad', 'question_deny',
     'wait_again_puff', 'wait_again_shrug', 'wake_grumpy',
+    'kin_charge', 'kin_charge_more', 'jealous_puff', 'jealous_shove',
 }
 SAD_EVENTS = {
     'hungry', 'famine', 'cold', 'mourn_miss', 'mourn_recall', 'mourn_sob', 'family_died',
@@ -156,6 +158,9 @@ SAD_EVENTS = {
     'load_hesitate', 'left_ashore_again_warm', 'left_ashore_again_cold', 'left_ashore_last_warm', 'left_ashore_last_cold',
     'drive_child_tearful_left', 'wait_again_teary', 'scold_endure', 'scold_shrink', 'scold_break', 'scold_crushed',
     'scold_contrast_ashamed', 'chastened_sob', 'chastened_sniff', 'meal_chastened_sigh', 'ask_stammer',
+    'kin_plea_nuzzle', 'kin_plea_kowtow', 'kin_plea_cry', 'kin_reunion', 'kin_huddle', 'kin_lift_tense',
+    'owner_welcome_hang_back', 'jealous_gave_up', 'quarrel_apology',
+    'kin_comfort_come', 'kin_comfort_pressed', 'kin_comfort_received',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
@@ -180,6 +185,7 @@ CHEERFUL_EVENTS = {
     'treated', 'washed', 'toilet_done', 'left_ashore_warm', 'farewell_bless', 'question_relief',
     'cmd_come', 'cmd_follow_distracted', 'cmd_follow_hurry',
     'convoy_call', 'soothe_teary_smile', 'soothe_nuzzle', 'soothe_recovered', 'forgiven_tail', 'pet_praised', 'ask_deflect',
+    'kin_lift_calm', 'owner_welcome_leap', 'quarrel_apology_answered',
 }
 # Beat variants an event's lines are split by (the beat the pet's numbers chose); they set the voice before its event does.
 VARIANT_EMOTIONS = {
