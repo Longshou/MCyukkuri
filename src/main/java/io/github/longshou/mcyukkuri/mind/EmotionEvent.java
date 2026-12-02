@@ -24,7 +24,7 @@ public enum EmotionEvent {
     WITNESSED_WOUND(4, 600, "wounded", new Course(Kind.TERROR, .3f)),
     FRIGHTENED(3, 600, "afraid", new Course(Kind.TERROR, .2f), Channel.TERROR),
     /** A word that wounds (the owner's 「讨厌」): the same startle as {@link #FRIGHTENED}, felt as humiliation. */
-    INSULTED(4, 600, "insulted", new Course(Kind.TERROR, .2f), Channel.HUMILIATION),
+    INSULTED(5, 600, "insulted", new Course(Kind.TERROR, .2f), Channel.HUMILIATION),
     SEPARATED(5, 1200, "lost_parent", new Course(Kind.GRIEF, .5f), Channel.LOSS),
     REJECTED(3, 600, "unrecognized"),
     CHILLED(2, 600, "cold"),

@@ -157,6 +157,7 @@ _PARTS = (
     '08_new_round_colony.py',
     '09_pond_core.py',
     '09b_factory_scenes.py',
+    '09c_sweetness.py',
     '10_pond_life_topics.py',
     '11_smoke_verifiers_a.py',
     '12_smoke_verifiers_b.py',
