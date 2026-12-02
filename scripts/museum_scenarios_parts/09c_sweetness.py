@@ -293,35 +293,43 @@ add('sweet_freeze', 'body', '甜度：装进篮子，放出来甜度不变', '�
 
 
 # ---- BD-34: the warning before the break, and the betrayal --------------------------------------------------------------------------------------------
-_SE = {name: uid('sweet_edge', name) for name in ('low', 'high', 'betrayed')}
+_SE = {name: uid('sweet_edge', name) for name in ('edge', 'low', 'high', 'betrayed')}
 _SE_LOG = {name: _uuid_text('sweet_edge', name) for name in _SE}
-_SE_TAKE, _SE_RETURN, _SE_BLOW, _SE_TICKS = 200, 300, 310, 3600
+_SE_PIN, _SE_TAKE, _SE_RETURN, _SE_BLOW, _SE_TICKS = 300, 200, 300, 310, 3600
 _se_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("betrayed")} watch'),
                 (_SE_TAKE - 6, f'yukkuri scenario owner_at {sel("betrayed")} watch'), (_SE_TAKE, f'yukkuri scenario care_click {sel("betrayed")} take_accessory'),
                 (_SE_RETURN - 6, f'yukkuri scenario owner_at {sel("betrayed")} watch'), (_SE_RETURN, f'yukkuri scenario care_click {sel("betrayed")} return_accessory'),
                 (_SE_BLOW, f'yukkuri scenario blow {sel("betrayed")} 12')]
 
 
+def _onset(window, who):
+    onset = re.search(rf'\[mind\][^\n]* uuid={who} t=(\d+) [^\n]*? non-yukkuri onset unease=([\d.]+) B=([\d.]+) ', window)
+    return int(onset[1]) if onset else None
+
+
 def _verify_sweet_edge(window):
-    onsets = {}
-    for name in ('low', 'high'):
-        onset = re.search(rf'\[mind\][^\n]* uuid={_SE_LOG[name]} t=(\d+) [^\n]*? non-yukkuri onset unease=([\d.]+) B=([\d.]+) ', window)
-        onsets[name] = int(onset[1]) if onset else None
-    if onsets['low'] is None:
-        return 'The pinned body with self-control 15 never broke'
-    if onsets['high'] is not None and onsets['high'] <= onsets['low']:
-        return f'The body with self-control 85 must break after the one with 15: {onsets}'
-    mutters = [m for m in re.finditer(rf'\[mind\][^\n]* uuid={_SE_LOG["low"]} t=(\d+) [^\n]*? edge mutter face=(\S+) line=(\S+) unease=([\d.]+) B=([\d.]+)', window)]
+    # (a) a calm body already in its band mutters with the glazed face before it breaks.
+    broke = _onset(window, _SE_LOG['edge'])
+    if broke is None:
+        return 'The restrained body in its band never broke'
+    mutters = list(re.finditer(rf'\[mind\][^\n]* uuid={_SE_LOG["edge"]} t=(\d+) [^\n]*? edge mutter face=(\S+) line=(\S+) unease=([\d.]+) B=([\d.]+)', window))
     if not mutters:
         return 'The body on the edge never muttered to itself before it broke'
     first = mutters[0]
-    if int(first[1]) >= onsets['low']:
-        return f'It muttered at {first[1]}, not before the onset at {onsets["low"]}'
+    if int(first[1]) >= broke:
+        return f'It muttered at {first[1]}, not before the onset at {broke}'
     if first[2] != 'glazed_teary' or first[3] != 'edge_mutter':
-        return f'The edge mutter must be the glazed face with its own line: {first.group(0)[-120:]}'
+        return f'The edge mutter must be the glazed face with its own line: {first[0][-120:]}'
     if float(first[4]) < float(first[5]) - 8:
         return f'It muttered below the warning band: unease {first[4]} B {first[5]}'
-    if re.search(rf'\[mind\][^\n]* uuid={_SE_LOG["betrayed"]} [^\n]*? non-yukkuri onset', window):
+    # (b) the same restraint: the lower self-control breaks first.
+    low, high = _onset(window, _SE_LOG['low']), _onset(window, _SE_LOG['high'])
+    if low is None:
+        return 'The restrained body with self-control 15 never broke'
+    if high is not None and high <= low:
+        return f'The body with self-control 85 must break after the one with 15: low {low} high {high}'
+    # (c) the hand that comforted it strikes.
+    if _onset(window, _SE_LOG['betrayed']) is not None:
         return 'The betrayed child broke'
     felt = re.search(rf'\[mind\][^\n]* uuid={_SE_LOG["betrayed"]} t=(\d+) [^\n]*? betrayed hope=([\d.]+) actor=(\S+)', window)
     if not felt:
@@ -329,29 +337,30 @@ def _verify_sweet_edge(window):
     if float(felt[2]) < .5:
         return f'Betrayal needs 0.5 hope used up: {felt[2]}'
     shocks = [row for row in _sweet_shocks(window, _SE_LOG['betrayed']) if row[1] == 'PAIN']
-    if not shocks or abs(shocks[0][0] - int(felt[1])) > 1 or shocks[0][6] < .5:
-        return f'The betrayal must be the blow\'s own shock with hope used: {shocks}'
-    if int(felt[1]) > _SE_BLOW + 120:
-        return f'The betrayal came at {felt[1]}, long after the blow'
+    if not shocks or shocks[0][0] != int(felt[1]) or shocks[0][6] < .5:
+        return f'The betrayal must be the blow own shock with hope used: {shocks}'
     return None
 
 
 add('sweet_edge', 'body', '甜度：崩溃前眼神发直、喃喃自语；刚被温柔对待又挨打会愣住喊背叛', '甜度：濒溃前的预警，和背叛',
-    '三只成年灵梦。最左两只被钉住、没做过非油症预防，不安已在崩溃点附近：自制低的（崩溃点约 89）先进入预警带——脸换成眼神发直的含泪脸、嘴里喃喃自语，约一分钟后崩成非油症；'
-    '自制高的（崩溃点约 95）撑得更久。最右在玻璃围栏里的子油：你取下它的头饰、5 秒后还给它（它开心起来），紧接着又打它一下：它愣住（羞愧或发呆）并说出背叛的话。'
-    '日志：[mind] edge mutter 给出脸和台词；[mind] betrayed 给出用掉的希望；二者之后才是 non-yukkuri onset。',
+    '最左：玻璃围栏里的成年灵梦，不安已在崩溃点附近的预警带里（自制低，崩溃点约 89）、没做过非油症预防：脸换成眼神发直的含泪脸、嘴里喃喃自语；约 15 秒后它被钉住，不安冲过崩溃点，再撑约一分钟崩成非油症。'
+    '中间两只同样被钉住、没做过预防，只是自制不同（低的崩溃点约 89，高的约 95）：自制低的先崩。'
+    '最右的子油：你取下它的头饰、5 秒后还给它（它开心起来），紧接着又打它一下：它愣住（羞愧或发呆）并说出背叛的话。'
+    '日志：[mind] edge mutter 给出脸和台词；[mind] betrayed 给出用掉的希望；喃喃自语在 non-yukkuri onset 之前。',
     '约 3 分钟', [
-        yk('reimu', -9, 0, 'low', label='钉住·自制低', uuid=_SE['low'], self_control=15, lead=True),
-        yk('reimu', -5, 0, 'high', label='钉住·自制高', uuid=_SE['high'], self_control=85),
-        *_glass_pen(3),
+        *_glass_pen(-12),
+        yk('reimu', -12, 0, 'edge', label='预警带·先被钉住前', uuid=_SE['edge'], self_control=15, lead=True),
+        yk('reimu', -7, 0, 'low', label='钉住·自制低', uuid=_SE['low'], self_control=15),
+        yk('reimu', -3, 0, 'high', label='钉住·自制高', uuid=_SE['high'], self_control=85),
         yk('reimu', 3, 0, 'betrayed', stage='child', label='被安抚又挨打', uuid=_SE['betrayed'], self_control=70),
-        set_status('low', 'mood.unease', 88), set_status('high', 'mood.unease', 88), set_status('betrayed', 'mood.unease', 10)],
-    env=DAY, vantage=(0, 12), note=NEW, give=['minecraft:spyglass'],
-    late=[_pin('low'), _pin('high')],
-    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('low', '自制低的'), ('high', '自制高的'), ('betrayed', '挨打的'))],
+        set_status('edge', 'mood.unease', 85), set_status('low', 'mood.unease', 70), set_status('high', 'mood.unease', 70),
+        set_status('betrayed', 'mood.unease', 10)],
+    env=DAY, vantage=(-3, 14), note=NEW, give=['minecraft:spyglass'],
+    late=[_pin('low'), _pin('high'), Retry(_pin('edge'), sel('edge'), tries=1, first=_SE_PIN)],
+    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('edge', '预警带的'), ('low', '自制低的'), ('high', '自制高的'), ('betrayed', '挨打的'))],
     smoke=dict(ticks=_SE_TICKS, commands=_se_commands,
-               forbid=[r'\[body\][^\n]* invariant\b'],
-               expect=[rf'\[mind\][^\n]* uuid={_SE_LOG["low"]} [^\n]*? edge mutter ',
-                       rf'\[mind\][^\n]* uuid={_SE_LOG["low"]} [^\n]*? non-yukkuri onset ',
+               forbid=[r'\[body\][^\n]* invariant'],
+               expect=[rf'\[mind\][^\n]* uuid={_SE_LOG["edge"]} [^\n]*? edge mutter ',
+                       rf'\[mind\][^\n]* uuid={_SE_LOG["edge"]} [^\n]*? non-yukkuri onset ',
                        rf'\[mind\][^\n]* uuid={_SE_LOG["betrayed"]} [^\n]*? betrayed hope='],
                verify=_verify_sweet_edge))
