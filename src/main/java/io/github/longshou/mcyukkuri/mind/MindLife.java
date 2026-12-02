@@ -338,7 +338,7 @@ public final class MindLife {
         leak.tick(entity.level().getGameTime());
         if (entity.inert()) return;
         releaseAction();
-        feeling.tick(comforted());
+        feeling.tick(comforted(), entity.woundComfort().kinWarmth());
         if (nonYukkuri()) courseTick();
         else if (preventionRemaining() == 0 && unease >= BREAKING) { if ((breakingTicks += 1) >= ONSET_TICKS) begin(); }
         else breakingTicks = 0;

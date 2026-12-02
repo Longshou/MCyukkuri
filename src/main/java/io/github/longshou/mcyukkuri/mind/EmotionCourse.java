@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.FamilyTableau;
+import io.github.longshou.mcyukkuri.family.KinComfort;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -96,6 +97,8 @@ public final class EmotionCourse {
     private Kind kind;
     private float strength;
     private int length, elapsed;
+    /** Course ticks its own young's embrace has saved this body since it was loaded (read for the session's before and after; not saved). */
+    private int kinEased;
     /** Whom or what it is about, and where it happened; both optional. */
     private UUID about;
     private BlockPos where;
@@ -121,6 +124,11 @@ public final class EmotionCourse {
     public Kind kind() { return kind; }
     public Stage stage() { return kind == null ? Stage.NONE : Stage.at(elapsed, length); }
     public UUID about() { return about; }
+    /** How hard the running course hits, 0-1 (the discipline's own power, deepened by each further scold). */
+    public float strength() { return strength; }
+    /** The whole length of the running course in ticks (0 when none runs). */
+    public int courseLength() { return length; }
+    public int easedByKin() { return kinEased; }
     public BlockPos where() { return where; }
     /** The slot this body is walking to round the one it mourns (family tableau), or null. */
     public Vec3 tableauStand() { return griefFocus == null ? null : griefFocus.stand; }
@@ -137,6 +145,11 @@ public final class EmotionCourse {
     public boolean disciplined() { return kind != null && origin == EmotionEvent.DISCIPLINED; }
     /** Still cowed by its owner's discipline: the aftermath has not reached its fading tail (tearful meals, the nest time-out). */
     public boolean chastened() { return disciplined() && stage() != Stage.FADING; }
+    /**
+     * Low over what its owner's hand did and not yet through the worst of it: a discipline aftermath, or the grief of its hat taken
+     * (F 6.2.10 受罚后: scold, ornament lost, sent to the nest). What its own young comes to comfort ({@link KinComfort}).
+     */
+    public boolean cowed() { return kind != null && stage() != Stage.FADING && (disciplined() || origin == EmotionEvent.ACCESSORY_LOST); }
     private boolean grieving() { return kind == Kind.GRIEF && stage() != Stage.FADING && stage() != Stage.NONE; }
     /** Grief still at its onset or peak: too stricken to go and plead or to start anything of its own. */
     public boolean stricken() { return kind == Kind.GRIEF && (stage() == Stage.ONSET || stage() == Stage.PEAK); }
@@ -682,11 +695,16 @@ public final class EmotionCourse {
     }
 
     // ---- clock -------------------------------------------------------------------------------------------------------------------
-    /** Every server tick from MindLife. Comfort from kin runs the course three times as fast, sleep twice. */
-    void tick(boolean comforted) {
+    /**
+     * Every server tick from MindLife. Comfort from kin runs the course three times as fast, sleep twice; held by its own young
+     * ({@code kinWarmth} above 0: how close the pair is) the course runs faster still, up to {@link KinComfort#rate}.
+     */
+    void tick(boolean comforted, float kinWarmth) {
         if (kind == null) return;
         Stage before = stage();
-        elapsed += comforted ? 3 : entity.life().isSleeping() ? 2 : 1;
+        int rate = comforted ? kinWarmth > 0 ? KinComfort.rate(kinWarmth) : 3 : entity.life().isSleeping() ? 2 : 1;
+        if (kinWarmth > 0) kinEased += rate - 1;
+        elapsed += rate;
         if (elapsed >= length) { finish(); return; }
         Stage now = stage();
         if (now != before) {

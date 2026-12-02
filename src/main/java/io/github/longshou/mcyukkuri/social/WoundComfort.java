@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.BirthStaging;
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.KinComfort;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -71,15 +72,22 @@ public final class WoundComfort {
     private static final class Session {
         final YukkuriEntity licker, victim;
         final int settle;
+        /** A young that came to its parent cowed by the owner (family/KinComfort): how close the pair is, and what the course was at its start. */
+        final boolean kin;
+        final float warmth;
+        final int easedAtOpen, lengthAtOpen;
         int elapsed, contact, apart, calm, waited, retries;
         boolean ended;
         /** The last reason the lick had not started (see {@link #stalled}); named by an approach timeout. */
         String stall = "none";
         Vec3 watch;
         long watchAt;
-        Session(YukkuriEntity licker, YukkuriEntity victim) {
-            this.licker = licker; this.victim = victim;
+        Session(YukkuriEntity licker, YukkuriEntity victim, boolean kin) {
+            this.licker = licker; this.victim = victim; this.kin = kin;
             settle = (int) Math.round(SETTLE_MAX - (SETTLE_MAX - SETTLE_MIN) * Sight.ramp(licker.life().personality().attachment(), 30, 85));
+            warmth = kin ? KinComfort.warmth(licker.life().personality().attachment(), victim.life().personality().attachment()) : 0;
+            easedAtOpen = victim.mind().feeling().easedByKin();
+            lengthAtOpen = victim.mind().feeling().courseLength();
         }
     }
 
@@ -94,8 +102,15 @@ public final class WoundComfort {
      */
     private String interruption;
     private long hurtAt = -1;
+    /** The cowed parent this young first saw (null: none), when, and how long it hesitates before it comes (-1: it does not). */
+    private UUID kinSeen;
+    private long kinSeenAt;
+    private int kinDelay;
 
     public WoundComfort(YukkuriEntity entity) { this.entity = entity; }
+
+    /** While its own young presses to it after the owner's discipline: how close the pair is (0 otherwise); the course runs faster by it. */
+    public float kinWarmth() { return receiving() && session.kin && inContact() ? session.warmth : 0; }
 
     public boolean active() { return session != null && !session.ended; }
     public int lastContact() { return lastContact; }
@@ -202,7 +217,16 @@ public final class WoundComfort {
         if (victim.body().condition().hasSkinOrBurnDamage()) return "wound";
         if (victim.body().dying()) return "dying";
         if (victim.body().mold() > 0) return "mold";
-        return victim.woundComfort().hurtAt >= 0 && victim.level().getGameTime() - victim.woundComfort().hurtAt <= WITNESS_WINDOW ? "witnessed_hurt" : null;
+        if (victim.woundComfort().hurtAt >= 0 && victim.level().getGameTime() - victim.woundComfort().hurtAt <= WITNESS_WINDOW) return "witnessed_hurt";
+        // Low over its owner's scold, slight, penance or its hat taken, and not yet through the worst of it (EmotionCourse.cowed): its own young comes.
+        return victim.mind().feeling().cowed() ? "chastened" : null;
+    }
+
+    /** A cowed one is comforted by its own young only, which sees it so and is not busy with a grip's aftermath (family/KinWitness). */
+    private String chastenedReason(YukkuriEntity parent, boolean noticing) {
+        if (!Bonds.parentOf(parent, entity)) return "not_my_parent";
+        if (entity.kinWitness().active() || parent.kinWitness().active()) return "kin_witness";
+        return noticing && !Senses.sees(entity, parent) ? "not_seen" : null;
     }
 
     /**
@@ -250,7 +274,7 @@ public final class WoundComfort {
         if (k != null) return k;
         if (noticing && !entity.hasLineOfSight(victim)) return "no_line_of_sight";
         if (cooldown > 0) return "cooldown_" + cooldown;
-        return null;
+        return "chastened".equals(needReason(victim)) ? chastenedReason(victim, noticing) : null;
     }
 
     public String describe() {
@@ -281,7 +305,10 @@ public final class WoundComfort {
             // Keep the encounter-order winner for an exact-distance tie, as the stable sort did.
             if (why == null && distance < nearest) { found = other; nearest = distance; }
         }
+        boolean cowed = found != null && "chastened".equals(needReason(found));
+        if (!cowed) kinSeen = null;
         if (found == null) return false;
+        if (cowed) return comeToCowedParent(found);
         float roll=entity.getRandom().nextFloat();
         double chance=entity.life().personality().helpProbability(true,found.body().healthRatio()<.35f);
         if (roll >= chance) {
@@ -290,7 +317,35 @@ public final class WoundComfort {
             GameplayLog.event(entity,"comfort","help declined; victim={} roll={} chance={}",found.getUUID(),roll,chance);
             return false;
         }
-        return begin(found);
+        return begin(found, false);
+    }
+
+    /**
+     * Its own parent, cowed by the owner, is in sight (F 6.2.10): the young hesitates by how it clings and how bold it is (never, if it
+     * does not cling), a parent that dreads the owner and a harder discipline drawing it in sooner ({@link KinComfort#hesitation}); the
+     * wait counts from the first scan that found the parent cowed, and any scan that does not restarts it. No chance roll: it comes by
+     * its own numbers or not at all. Returns whether the session has begun.
+     */
+    private boolean comeToCowedParent(YukkuriEntity parent) {
+        long now = level().getGameTime();
+        var feeling = parent.mind().feeling();
+        if (!parent.getUUID().equals(kinSeen)) {
+            var me = entity.life().personality();
+            float eager = KinComfort.eagerness(me.attachment(), me.boldness(), entity.family().growthProgress());
+            double dread = feeling.about() == null ? 0 : SocialDisposition.ownerDread(parent, feeling.about());
+            kinSeen = parent.getUUID();
+            kinSeenAt = now;
+            kinDelay = KinComfort.hesitation(eager, dread, feeling.strength());
+            GameplayLog.event(entity, "kin", "comfort notice child={} parent={} eager={} delay={} dread={} strength={} attachment={} boldness={}",
+                    entity.getId(), parent.getId(), Math.round(eager * 100) / 100.0, kinDelay < 0 ? "never" : kinDelay, Math.round(dread * 100) / 100.0,
+                    Math.round(feeling.strength() * 100) / 100.0, me.attachment(), me.boldness());
+        }
+        if (kinDelay < 0 || now - kinSeenAt < kinDelay) return false;
+        long waited = now - kinSeenAt;
+        kinSeen = null;
+        if (!begin(parent, true)) return false;
+        GameplayLog.event(entity, "kin", "comfort approach child={} parent={} waited={} course={}", entity.getId(), parent.getId(), waited, feeling.describe());
+        return true;
     }
 
     /**
@@ -305,17 +360,17 @@ public final class WoundComfort {
         else child.woundComfort().hurtAt = entity.level().getGameTime();
         String why = whyNot(child, false);
         if (why != null) return why;
-        return begin(child) ? null : "begin_refused";
+        return begin(child, false) ? null : "begin_refused";
     }
 
     static final boolean DEBUG = false;
 
-    private boolean begin(YukkuriEntity victim) {
+    private boolean begin(YukkuriEntity victim, boolean kin) {
         if (active() || victim.woundComfort().session != null || victim.life().personality().fear(entity.getUUID()) >= 60) {
             GameplayLog.limited(entity,"comfort","begin_refused",200,"start refused; victim={} self_active={} victim_active={} victim_fear={}", () -> new Object[]{
                         victim.getUUID(),active(),victim.woundComfort().session!=null,victim.life().personality().fear(entity.getUUID())});return false;
         }
-        return open(new Session(entity, victim));
+        return open(new Session(entity, victim, kin));
     }
     private boolean open(Session next) {
         var victim = next.victim;
@@ -408,6 +463,10 @@ public final class WoundComfort {
         }
         s.apart = 0;
         if(s.contact==0)GameplayLog.event(entity,"comfort","mouth contact started; victim={} elapsed={}",victim.getUUID(),s.elapsed);
+        // The young presses its face to its parent and she takes it in (the parent's receiving pose is the only clip there is: no hair wrap yet).
+        if (s.kin && s.contact == 0)
+            GameplayLog.event(entity, "kin", "embrace child={} parent={} warmth={} rate={} child_clip={} parent_clip={} hair_wrap=none", entity.getId(),
+                    victim.getId(), Math.round(s.warmth * 100) / 100.0, KinComfort.rate(s.warmth), Behaviors.COMFORT_LICK, Behaviors.COMFORT_RECEIVE);
         s.contact++;
         if (s.contact % 30 == 1) BirthStaging.tears(entity);
         if (s.contact % EASE_INTERVAL == 0) ease(victim);
@@ -478,7 +537,8 @@ public final class WoundComfort {
         victim.woundComfort().relief = mended && victim.body().canLickMend() ? RELIEF_SHORT : RELIEF_COOLDOWN;
         victim.dailyLife().comfort(10);
         licker.dailyLife().comfort(10);
-        victim.showReaction("closed_smile", "", FaceTier.Tier.SHORT);
+        // A parent still cowed by its owner keeps the face of its aftermath (the embrace shortens it, it does not end it).
+        if (!s.kin) victim.showReaction("closed_smile", "", FaceTier.Tier.SHORT);
         licker.showReaction("teary", "", FaceTier.Tier.SHORT);
         BirthStaging.affection(licker);
         var relations = YukkuriWorldData.get(level());
@@ -514,6 +574,11 @@ public final class WoundComfort {
         var s = session;
         if (s == null || s.ended) return;
         s.ended = true;
+        if (s.kin) {
+            int gained = s.victim.mind().feeling().easedByKin() - s.easedAtOpen;
+            GameplayLog.event(s.victim, "course", "eased_by_kin parent={} child={} contact={} gained={} len={} course={}", s.victim.getId(),
+                    s.licker.getId(), s.contact, gained, s.lengthAtOpen - gained, s.victim.mind().feeling().describe());
+        }
         s.licker.woundComfort().lastContact = s.contact;
         s.licker.life().personality().releaseRelation(s.victim.getUUID());
         s.victim.life().personality().releaseRelation(s.licker.getUUID());
