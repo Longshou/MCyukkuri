@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
 import io.github.longshou.mcyukkuri.settlement.MoldExile;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Reactions;
+import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -72,6 +73,8 @@ public final class WoundComfort {
         final int settle;
         int elapsed, contact, apart, calm, waited, retries;
         boolean ended;
+        /** The last reason the lick had not started (see {@link #stalled}); named by an approach timeout. */
+        String stall = "none";
         Vec3 watch;
         long watchAt;
         Session(YukkuriEntity licker, YukkuriEntity victim) {
@@ -377,14 +380,14 @@ public final class WoundComfort {
             GameplayLog.event(entity, "comfort", "victim settled; victim={} settle={} waited={} elapsed={}", victim.getUUID(), s.settle, s.waited, s.elapsed);
         s.elapsed++;
         if (s.contact == 0 && (s.calm < s.settle || !touching(s))) {
-            if (s.elapsed > APPROACH_LIMIT) { failed("approach_timeout"); return; }
+            if (s.elapsed > APPROACH_LIMIT) { failed("approach_timeout stalled=" + s.stall); return; }
             var spot = FamilyFeedingContact.approachSpot(entity, victim);
             var walking = spot == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(entity, spot, victim, .9);
             if (walking == SurfaceApproach.Result.BLOCKED) { failed("no_reachable_meeting"); return; }
-            if (walking == SurfaceApproach.Result.ARRIVED
-                    || entity.position().subtract(victim.position()).multiply(1, 0, 1).length() < FamilyFeedingContact.mouthDistance(entity, victim) + .3) {
-                FamilyFeedingContact.faceEachOther(entity, victim);
-            }
+            // Turn to the hurt one only on the stand: the last step to a stand off to the side is a standing turn, and facing the hurt one
+            // in the same tick undid that turn every tick, so a kin a hand's breadth out of reach never moved.
+            if (walking == SurfaceApproach.Result.ARRIVED) FamilyFeedingContact.faceEachOther(entity, victim);
+            stalled(s, walking);
             return;
         }
         SurfaceApproach.halt(entity);
@@ -399,6 +402,22 @@ public final class WoundComfort {
         if (s.contact % 30 == 1) BirthStaging.tears(entity);
         if (s.contact % EASE_INTERVAL == 0) ease(victim);
         if (s.contact >= CONTACT_TICKS) complete();
+    }
+
+    /**
+     * What keeps the lick from starting this tick: the hurt one not yet seen calm, the walk to the stand, or, on the stand, the first
+     * meeting test that fails. Logged when the kin stands on its stand and the mouths still do not meet.
+     */
+    private void stalled(Session s, SurfaceApproach.Result walking) {
+        var victim = s.victim;
+        String apart = !entity.onGround() || !victim.onGround() ? "airborne" : FamilyFeedingContact.mouthsApart(entity, victim);
+        s.stall = s.calm < s.settle ? "unsettled" : walking != SurfaceApproach.Result.ARRIVED ? "walk_" + walking : "meet_" + apart;
+        if (walking == SurfaceApproach.Result.ARRIVED && s.calm >= s.settle && apart != null)
+            GameplayLog.limited(entity, "comfort", "stalled_" + apart, 200,
+                    "approach stalled on the stand; victim={} condition={} distance={} window={}..{} elapsed={}", () -> new Object[]{
+                            victim.getUUID(), apart, String.format(Locale.ROOT, "%.3f", entity.position().subtract(victim.position()).horizontalDistance()),
+                            String.format(Locale.ROOT, "%.3f", FamilyFeedingContact.minimumMouthDistance(entity, victim)),
+                            String.format(Locale.ROOT, "%.3f", FamilyFeedingContact.mouthDistance(entity, victim)), s.elapsed});
     }
 
     /** A stand a little off the shrinking one with it in sight; there (or with no way nearer) the kin stops and watches it. */

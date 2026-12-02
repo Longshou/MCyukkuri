@@ -91,21 +91,28 @@ public final class FamilyFeedingContact {
 
     /** Transfer and presentation share synchronized geometry and the two native sight checks. */
     public static boolean visibleMouthsMeet(YukkuriView caregiver, YukkuriView child) {
-        if (caregiver == child || !caregiver.isAlive() || !child.isAlive() || caregiver.level() != child.level()
-                || !caregiver.hasSightTo(child) || !child.hasSightTo(caregiver)) return false;
+        return mouthsApart(caregiver, child) == null;
+    }
+
+    /** The first meeting test the pair fails (a constant key for logs), or null when the mouths meet; the one geometry {@link #visibleMouthsMeet} uses. */
+    public static String mouthsApart(YukkuriView caregiver, YukkuriView child) {
+        if (caregiver == child || !caregiver.isAlive() || !child.isAlive() || caregiver.level() != child.level()) return "not_a_pair";
+        if (!caregiver.hasSightTo(child) || !child.hasSightTo(caregiver)) return "no_sight";
         Vec3 towardChild = child.position().subtract(caregiver.position()).multiply(1, 0, 1);
         double horizontal = towardChild.length();
-        if (horizontal < minimumMouthDistance(caregiver, child) || horizontal > mouthDistance(caregiver, child)) return false;
+        if (horizontal < minimumMouthDistance(caregiver, child)) return "too_close";
+        if (horizontal > mouthDistance(caregiver, child)) return "too_far";
         double caregiverMouth = caregiver.getY() + caregiver.getBbHeight() * .5;
         double childMouth = child.getY() + child.getBbHeight() * .5;
-        if (Math.abs(caregiverMouth - childMouth) > MAX_MOUTH_HEIGHT_DELTA) return false;
+        if (Math.abs(caregiverMouth - childMouth) > MAX_MOUTH_HEIGHT_DELTA) return "mouth_height";
         Vec3 unit = towardChild.scale(1 / horizontal);
         if (atCanopyRim(caregiver,child) && (Math.abs(caregiver.getY()-child.blockPosition().getY())>SurfaceApproach.ARRIVAL
                 || !CanopyMeeting.withinReach(horizontal,rimSpacing(caregiver,child),SurfaceApproach.ARRIVAL,
                 Vec3.directionFromRotation(0,caregiver.bodyYaw()).dot(unit),
-                Vec3.directionFromRotation(0,child.bodyYaw()).dot(unit.scale(-1))))) return false;
-        return horizontalForward(caregiver).dot(unit) >= MIN_FACING_DOT
-                && horizontalForward(child).dot(unit.scale(-1)) >= MIN_FACING_DOT;
+                Vec3.directionFromRotation(0,child.bodyYaw()).dot(unit.scale(-1))))) return "canopy_rim";
+        if (horizontalForward(caregiver).dot(unit) < MIN_FACING_DOT) return "caregiver_not_facing";
+        if (horizontalForward(child).dot(unit.scale(-1)) < MIN_FACING_DOT) return "child_not_facing";
+        return null;
     }
 
     /** The same low rear anchor is used by the server outlet and the client's contact target. */

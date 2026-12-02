@@ -2618,6 +2618,9 @@ def _grip_kin_check(window):
     # A young that lost its hat to the hand may already grieve it (the deeper feeling, one course at a time): its huddle is the same.
     if len(shock) != 1 or shock[0][0] != 'terror' or shock[0][1] not in ('terror', 'grief'):
         return f'After the lick the mother carries a fright home, the young a fright or its grief over the hat, got {shock}'
+    reunions = {u: [_field(m, 'reunion') for v, _, m in _gk_rows(window, 'aftershock ') if v == u] for u in (_gk_pa, _gk_pb)}
+    if reunions != {_gk_pa: ['licked'], _gk_pb: ['licked']}:
+        return f'Let go, each mother reaches her young and licks it before they go home, got {reunions}'
     if not [m for v, _, m in _gk_rows(window, 'nest_huddle ') if v == _gk_pa and _field(m, 'nest') != 'none']:
         return 'The clinging mother takes her young home and huddles at her own nest'
     return None
