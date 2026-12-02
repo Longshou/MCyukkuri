@@ -18,6 +18,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
+import io.github.longshou.mcyukkuri.plant.PlantWorld;
+import io.github.longshou.mcyukkuri.plant.StasisChillerBlockEntity;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -28,6 +31,8 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+
+import java.util.List;
 
 public final class ClientEvents {
 
@@ -60,6 +65,12 @@ public final class ClientEvents {
             // The heated awl glows (models/item/care_awl.json override) until its heat runs out.
             ItemProperties.register(OperationToolItem.Tool.AWL.item(), MCYukkuri.id("hot"), (stack, level, entity, seed) ->
                     OperationToolItem.isHot(stack, level != null ? level : Minecraft.getInstance().level) ? 1 : 0);
+            // Manju look follows the sweetness tier frozen into the item (models/item/*_yukkuri_manju.json overrides at .25/.5/.75).
+            for (var manju : List.of(PlantWorld.SMALL_MANJU, PlantWorld.LARGE_MANJU))
+                ItemProperties.register(manju.get(), MCYukkuri.id("sweetness_tier"), (stack, level, entity, seed) -> {
+                    var data = stack.get(DataComponents.CUSTOM_DATA);
+                    return data == null ? 0 : data.copyTag().getInt(StasisChillerBlockEntity.TIER_KEY) * .25f;
+                });
         });
     }
 
