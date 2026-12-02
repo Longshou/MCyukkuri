@@ -19,7 +19,7 @@ public final class BondLevels {
     // Good mood, early care warning and high stress are separate stages, not competing cutoffs.
     public static final float UNEASE_LOW_LIMIT = 30;
     public static final float UNEASE_CARE_LIMIT = 50;
-    public static final float UNEASE_SWEETENED = MindLife.SWEETENED;
+    public static final float UNEASE_DISTRESS = MindLife.DISTRESS;
 
     // Separate expression/attitude boundaries; call-site contexts are listed in Appendix A.
     public static final int FEAR_AT_15 = 15;

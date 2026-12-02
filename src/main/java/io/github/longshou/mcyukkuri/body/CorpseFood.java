@@ -66,10 +66,9 @@ public final class CorpseFood {
         int stage = RemainsRot.stage(remains);
         boolean offered = RemainsRot.offered(remains);
         boolean foul = remains.getBoolean("FoodFoul");
-        int sweetness = Math.clamp(remains.getInt("FoodSweetness"), 0, 100);
         if (stage >= RemainsRot.ROTTEN || foul) return new BodyFood.Bite(portions, portions * 30, 90, "foul");
         if (stage == RemainsRot.STALE) return new BodyFood.Bite(portions, portions * 40, 60, "stale");
-        float nutrition = offered || sweetness >= 85 ? 60 : 50;
+        float nutrition = offered ? 60 : 50;
         return new BodyFood.Bite(portions, portions * nutrition, offered ? 0 : 30, "fresh");
     }
 

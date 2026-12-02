@@ -180,7 +180,7 @@ public final class YukkuriStatus {
         if ((int) get(y, StatusKey.SCARS) > 0) text.append(" 疤").append(get(y, StatusKey.SCARS));
         var mind = y.mind();
         if (mind.nonYukkuri()) text.append(" 非油症");
-        else if (mind.unease() >= MindLife.SWEETENED) text.append(" 甜化");
+        else if (mind.unease() >= MindLife.DISTRESS) text.append(" 苦闷");
         text.append(" [").append(Component.translatable(identity(y).translationKey()).getString()).append(']');
         String reaction = y.status().reactions().describe();
         if (!reaction.equals("none")) text.append(' ').append(reaction);

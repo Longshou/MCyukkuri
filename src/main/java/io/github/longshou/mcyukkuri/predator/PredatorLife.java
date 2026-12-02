@@ -801,7 +801,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                         y -> animal.distanceToSqr(y) <= range * range && mayHunt(y) && PreyEyes.seen(animal, y)).stream()
                 .min(Comparator.<YukkuriEntity>comparingInt(y -> slowChild(y) ? 0 : 1)
                         .thenComparingDouble(y -> slowChild(y) ? y.getAttributeValue(Attributes.MOVEMENT_SPEED) : 0)
-                        .thenComparingDouble(y -> animal.distanceToSqr(y) + y.getHealth() - y.mind().preyAppeal()
+                        .thenComparingDouble(y -> animal.distanceToSqr(y) + y.getHealth() + (y.mind().nonYukkuri() ? 80 : 0)
                                 + (fightsBack(y) ? ARMED_PREY_PENALTY : 0))).orElse(null);
         if (prey == null) return false;
         GameplayLog.event(animal,"predator","prey selected target={} stage={} speed={} slow_child={} range={} distance={} covered={}",

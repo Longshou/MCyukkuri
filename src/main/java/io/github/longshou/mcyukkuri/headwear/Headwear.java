@@ -57,7 +57,7 @@ public final class Headwear extends Goal implements MotorOwner {
     public enum State { WORN, OFF, SHATTERED, REASSEMBLING, LOST }
     /** 0 intact, 1 frayed, 2 torn. One more and it shatters. */
     public static final int TORN = 2;
-    /** Mend progress needed per level; a calm owner adds 2 per tick, an uneasy one 1, a sweetened or broken mind none. */
+    /** Mend progress needed per level; a calm owner adds 2 per tick, an uneasy one 1, a distressed or broken mind none. */
     public static final int MEND_FRAYED = 6000, MEND_TORN = 12000, REASSEMBLE = 12000;
     /** Without any found piece for three days the owner gives the hat up for lost. */
     public static final int GIVE_UP_TICKS = 72000;
@@ -314,7 +314,7 @@ public final class Headwear extends Goal implements MotorOwner {
     private int feeling() {
         if (entity.mind().nonYukkuri()) return 0;
         float u = entity.mind().unease();
-        return u < MindLife.UNEASY ? 2 : u < MindLife.SWEETENED ? 1 : 0;
+        return u < MindLife.UNEASY ? 2 : u < MindLife.DISTRESS ? 1 : 0;
     }
 
     // ---- recognition (package 7): Recognition owns the shared identity rule ---------------------------------------

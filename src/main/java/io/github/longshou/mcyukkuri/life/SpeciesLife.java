@@ -226,7 +226,7 @@ public final class SpeciesLife {
             else if (stage == Reactions.Threat.Stage.WATCH && lastStage == Reactions.Threat.Stage.NONE) greetPredator();
             lastStage = stage;
         }
-        if (t % 400 == 211 && entity.mind().unease() >= BondLevels.UNEASE_SWEETENED) vomit(.2f, "strain", false);
+        if (t % 400 == 211 && entity.mind().unease() >= BondLevels.UNEASE_DISTRESS) vomit(.2f, "strain", false);
         if (t % 60 != 13 && t % 120 != 37 && t % 600 != 91) return;
         boolean rulesDuty = entity.duty().holds(Duty.Kind.RULES);
         boolean chat = canChat() && !rulesDuty && !entity.family().active() && !entity.habitat().active()

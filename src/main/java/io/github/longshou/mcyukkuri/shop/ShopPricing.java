@@ -48,7 +48,7 @@ public final class ShopPricing {
     /** Percent taken off the buyback for stress, at most 30. */
     public static int penalty(YukkuriEntity y) {
         var pet = y.pet(); int p = 0;
-        if (pet.stress() > BondLevels.UNEASE_SWEETENED) p += 5 * ((pet.stress() - 51) / 10);
+        if (pet.stress() > BondLevels.UNEASE_DISTRESS) p += 5 * ((pet.stress() - 51) / 10);
         return Math.min(30, p);
     }
     static int buyback(ShopKind kind, YukkuriEntity animal) {

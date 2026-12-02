@@ -57,11 +57,11 @@ import net.minecraft.world.item.ItemStack;
  * (bereavement, fright, being driven out, treatment, a returned accessory...).
  */
 public final class MindLife {
-    public enum Stage { CALM, UNEASY, SWEETENED, NON_YUKKURI }
+    public enum Stage { CALM, UNEASY, DISTRESS, NON_YUKKURI }
     public enum Course { NONE, FRENZY, WITHERING }
 
     /** Unease thresholds. Ordinary life with a home and food settles near 0; see the balance table in the doc. */
-    public static final float UNEASY = 35, SWEETENED = 60, BREAKING = 95, RECOVERED = 70;
+    public static final float UNEASY = 35, DISTRESS = 60, BREAKING = 95, RECOVERED = 70;
     /** Ticks at the top before the mind breaks, the recoverable frenzy, and the whole course to death. */
     public static final int ONSET_TICKS = 1200, FRENZY_TICKS = 24000, FATAL_TICKS = 72000;
     private static final long PREVENTION_TICKS = 72000;
@@ -119,7 +119,7 @@ public final class MindLife {
     public long preventionRemaining() { return Math.max(0, preventionUntil - entity.level().getGameTime()); }
     public Stage stage() {
         if (course != Course.NONE) return Stage.NON_YUKKURI;
-        return unease >= SWEETENED ? Stage.SWEETENED : unease >= UNEASY ? Stage.UNEASY : Stage.CALM;
+        return unease >= DISTRESS ? Stage.DISTRESS : unease >= UNEASY ? Stage.UNEASY : Stage.CALM;
     }
     public String stageId() {
         return course == Course.NONE ? stage().name().toLowerCase(Locale.ROOT) : "non_yukkuri_" + course.name().toLowerCase(Locale.ROOT);
@@ -130,11 +130,8 @@ public final class MindLife {
         causes.forEach((k, v) -> { if (Math.abs(v) >= .05f) text.append(text.length() == 0 ? "" : " ").append(k).append(v > 0 ? "+" : "").append(Math.round(v * 10) / 10f); });
         return text.length() == 0 ? "none" : text.toString();
     }
-    /** Filling portions carry this sweetness (lecture: the filling turns sweet; foul once the mind has broken). */
-    public int fillingSweetness() { return nonYukkuri() ? 5 : Math.round(60 + .4f * sweetness); }
+    /** Foul once the mind has broken. */
     public boolean foulFilling() { return nonYukkuri(); }
-    /** Subtracted from a predator's prey distance score: sweetened prey smells better, a broken one is shunned. */
-    public double preyAppeal() { return nonYukkuri() ? -80 : sweetness * .6; }
 
     // ---- writes ---------------------------------------------------------------------------------------------------
     /** Prevents onset for three game days; an existing course continues under its normal rules. */
@@ -309,7 +306,7 @@ public final class MindLife {
         if ((felt == null && !feeling.fading() || feeling.kind() == EmotionCourse.Kind.RAGE && feeling.fading())
                 && !entity.life().hasAccessory() && entity.headwear().uneasePerMinute() > 0) return "teary";
         if (felt != null) return felt;
-        if (unease >= SWEETENED && "neutral".equals(fallback)) return "teary";
+        if (unease >= DISTRESS && "neutral".equals(fallback)) return "teary";
         return fallback;
     }
     /** The quiet face of a course in its last stage: the arbiter shows it only where the row or clip declares no face of its own. */
@@ -348,7 +345,7 @@ public final class MindLife {
         if (now != reported) {
             GameplayLog.limited(entity, "mind", "stage", 600, "stage {} -> {} (unease {}, sweetness {})", () -> new Object[]{
                         reported.name().toLowerCase(Locale.ROOT), stageId(), Math.round(unease), Math.round(sweetness)});
-            if (now == Stage.SWEETENED && reported.ordinal() < now.ordinal() && calm()) {
+            if (now == Stage.DISTRESS && reported.ordinal() < now.ordinal() && calm()) {
                 entity.showReaction("teary", pick("uneasy", "mood_bad"), FaceTier.Tier.MEDIUM);
                 if (entity.life().activity().equals(Behaviors.IDLE)) perform("droop", 80);
             }
@@ -409,10 +406,10 @@ public final class MindLife {
         if (unease >= BondLevels.UNEASE_CARE_LIMIT) sweetness = Math.min(100, sweetness + math.note(now, (unease - 40) / 20f * PER_SAMPLE * size()));
         else if (unease < UNEASY) sweetness = Math.max(0, sweetness - FADE * PER_SAMPLE);
         math.sample(now, unease < UNEASY || life.isSleeping());
-        if (!nonYukkuri() && unease >= SWEETENED && --moanClock <= 0 && calm()) {
+        if (!nonYukkuri() && unease >= DISTRESS && --moanClock <= 0 && calm()) {
             moanClock = 18 + entity.getRandom().nextInt(18); // every 1.5-3 minutes
             entity.showReaction("teary", pick("uneasy", "mood_bad"), FaceTier.Tier.MEDIUM);
-        } else if (!nonYukkuri() && unease >= UNEASY && unease < SWEETENED && --moanClock <= 0 && calm()) {
+        } else if (!nonYukkuri() && unease >= UNEASY && unease < DISTRESS && --moanClock <= 0 && calm()) {
             moanClock = 36 + entity.getRandom().nextInt(36);
             if (entity.getRandom().nextInt(3) == 0) entity.showReaction("confused_small", pick("uneasy", "mood_bad"), FaceTier.Tier.SHORT);
         }

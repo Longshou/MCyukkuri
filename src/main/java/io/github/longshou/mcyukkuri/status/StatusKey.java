@@ -91,7 +91,7 @@ public enum StatusKey {
         Float v = number(raw);
         return v != null && y.mind().set(v) ? null : "need a number 0-100";
     }),
-    /** calm | uneasy | sweetened | non_yukkuri_frenzy | non_yukkuri_withering; write frenzy|withering|recover to force the course. */
+    /** calm | uneasy | distress | non_yukkuri_frenzy | non_yukkuri_withering; write frenzy|withering|recover to force the course. */
     MIND_STAGE("mood", "mind_stage", 0, y -> y.mind().stageId(), (y, raw) -> y.mind().force(raw.trim().toLowerCase(Locale.ROOT)) ? null : "frenzy, withering or recover"),
     SWEETNESS("mood", "sweetness", 10, y -> Math.round(y.mind().sweetness()), (y, raw) -> {
         Float v = number(raw);
@@ -153,8 +153,6 @@ public enum StatusKey {
         y.body().setFilling(Math.round(v));
         return null;
     }),
-    /** Current sweetness of a real bite or the eventual remains. */
-    FILLING_SWEETNESS("health", "filling_sweetness", 10, y -> y.mind().fillingSweetness(), null),
     HAIR_LOSS("health", "hair_loss", 0, y -> y.body().hairLoss(), null),
     MOLD("health", "mold", 0, y -> y.body().mold(), (y, raw) -> {
         Float v = number(raw);

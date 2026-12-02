@@ -179,7 +179,7 @@
   "viewer.mcyukkuri.todo.failed": "Retest failed",
   "viewer.mcyukkuri.todo.ready": "Ready for playtest",
   "viewer.mcyukkuri.todo.world": "Scene jump is unavailable in this world. Open the museum or use -Fresh to rebuild an older museum.",
-  "magnifier.mcyukkuri.mind": "Unease %s · Sweetening %s · Filling %s · Fears you %s",
+  "magnifier.mcyukkuri.mind": "Unease %s · Sweetening %s · Fears you %s",
   "magnifier.mcyukkuri.character.timid": "Timid",
   "magnifier.mcyukkuri.character.bold": "Bold",
   "magnifier.mcyukkuri.character.patient": "Patient",

@@ -142,7 +142,7 @@ def slave_survives(window):
     start, end = min(ticks), max(ticks)
     meals = [int(tick) for tick in re.findall(token.replace('#', r'\#') + r'uuid=\S+ t=(\d+)[^\n]*pit slave eats droppings', window)]
     for line in window.splitlines():
-        if token in line and re.search(r'non-yukkuri onset|died of non-yukkuri|stage \w+ -> (?:sweetened|non_yukkuri_\w+)|starvation damage|death settled', line):
+        if token in line and re.search(r'non-yukkuri onset|died of non-yukkuri|stage \w+ -> (?:distress|non_yukkuri_\w+)|starvation damage|death settled', line):
             return 'the slave fell: ' + line.strip()
     if not meals: return 'the slave never took a portion'
     if meals[-1] < start + (end - start) * 2 // 3: return f'the slave stopped eating at t={meals[-1]} of {start}..{end}'
@@ -192,7 +192,7 @@ _PIT_MEADOW = ['fill ~-30 64 ~12 ~30 64 ~30 minecraft:short_grass keep',
 add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯奴隶在坑里吃排泄物',
     '同一处山脚小群（首领、一家三口、一家两口），第一户的第二位成体在入住约 6 秒后失去头饰并成为嗯嗯奴隶（只改群内身份，不指定行为）：看它被留在南边的嗯嗯坑里，被带出坑（如清扫指派）后自己走回；'
     '它在坑里时，自己的家事（找孩子、安抚）让位给坑，幼体由其他成员照看；饿了吗（营养≤50）才从坑里的嗯嗯方块取走一份吃掉，没有排泄物时，饿极了会去坑边 14 格内成员留在地上的粪堆吃一份再回坑，地上也没有才真的挨饿；其他成员去坑边排泄时，在场的严厉成员会露出嫌恶、奴隶含泪并弄脏。'
-    '这只奴隶长期不改身份：不安停在“不安”一档（含泪、脏），不会甜化、疯狂致死；没有排泄物时才真的挨饿。'
+    '这只奴隶长期不改身份：不安停在“不安”一档（含泪、脏），不会进入苦闷、疯狂致死；没有排泄物时才真的挨饿。'
     '读数看奴隶营养、卫生与不安；日志 [settlement] pit slave …、pit mockery；[meal] swallowed item=mcyukkuri:yukkuri_waste',
     '约 2–5 分钟（可倍速）', ['fillbiome ~-22 56 ~-22 ~22 100 ~22 minecraft:forest', 'yukkuri settlement spawn demo ~ ~ ~',
                        f'tag {_DEMO_SUBJECT} add scn_slave', *_PIT_MEADOW, LEAD_ANY],

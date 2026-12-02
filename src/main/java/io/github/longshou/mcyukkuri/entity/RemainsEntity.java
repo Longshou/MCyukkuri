@@ -140,7 +140,7 @@ public final class RemainsEntity extends Entity {
             tag.put("Marks",Marks.write(source.status().marks().visible()));
             tag.putFloat(CorpseFood.CAPACITY,BodyFood.capacity(source));
             tag.putFloat(CorpseFood.REMAINING,source.body().remainsFood());
-            tag.putInt("FoodSweetness",source.mind().fillingSweetness());
+            tag.putInt("FoodSweetness",Math.round(source.mind().sweetness()));
             tag.putBoolean("FoodFoul",source.mind().foulFilling());
             tag.putFloat("RenderScale",source.growthScale()*source.getScale());
             tag.putFloat("SourceScale",source.growthScale()*source.getScale()*(source.profile().modelScale()));
