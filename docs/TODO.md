@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | F5 灵梦发根穿模（美术补发根＋发根摆动限制） | `.worktrees/wp-hair-root` | Reimu model sources pose/HairSim.java |
 | F12 目睹死亡后哀悼持续、守尸后回到遗体、BD-17 carrion 改为新鲜死亡 | `.worktrees/wp-corpse-mourn-scene` | mind/EmotionCourse.java social/Cannibalism.java scripts/museum_scenarios_parts/08_new_round_colony.py |
+| F8 非油症：持续发疯脸、去掉云朵眼、原地发抖与僵直交替至死、不进食 | `.worktrees/wp-non-yu-core` | mind/MindLife.java mind/NonYukkuriCourse.java entity/presentation/PresentationArbiter.java FaceMood.java life/LifeMeal.java Consumables.java YukkuriLife.java family/ParentCarry.java status/Reactions.java |
 
 ## 计划与优先级（12-03）
 
