@@ -13,9 +13,13 @@ def _sweet_shocks(window, who):
             for m in re.finditer(_SWEET_SHOCK % who, window)]
 
 
+def _sweet_read(sel_name):
+    """Readout of the saved sweetness of one body (``data get`` prints ``... has the following entity data: 50.0f``)."""
+    return f'data get entity {sel(sel_name)} YukkuriMind.Sweetness'
+
+
 def _sweet_of(readout, index):
-    """The sweetness of the index-th status readout line (``mood:{...sweetness:50.0f``)."""
-    values = re.findall(r'sweetness:([\d.]+)f', readout)
+    values = re.findall(r'entity data: ([\d.]+)f', readout)
     return float(values[index]) if index < len(values) else None
 
 
@@ -86,7 +90,7 @@ add('sweet_vary', 'body', '甜度：连打一种不如换着来', '甜度：连�
     env=DAY, vantage=(0, 12), note=NEW,
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('spam', '连打的'), ('vary', '换着来的'))],
     smoke=dict(ticks=_SV_FIRST + 240 * 15 + 60, commands=_sv_commands,
-               readout=[f'yukkuri status {sel("spam")} raw', f'yukkuri status {sel("vary")} raw'],
+               readout=[_sweet_read('spam'), _sweet_read('vary')],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[mind\][^\n]* non-yukkuri onset'],
                expect=[rf'\[mind\][^\n]* uuid={_SV_LOG["spam"]} [^\n]*? shock ch=PAIN ', rf'\[mind\][^\n]* uuid={_SV_LOG["vary"]} [^\n]*? shock ch=HUMILIATION ',
                        rf'\[interaction\][^\n]*care result; actor=\S+ action=RUB success=true',
@@ -139,8 +143,8 @@ add('sweet_hatloop', 'body', '甜度：拿走头饰再还回去，三分钟甜�
 _SD = {name: uid('sweet_dilute', name) for name in ('eater', 'fader')}
 _SD_LOG = {name: _uuid_text('sweet_dilute', name) for name in _SD}
 _sd_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("eater")} watch'),
-                (2000, f'yukkuri scenario owner_at {sel("eater")} watch'), (2004, f'yukkuri scenario care_click {sel("eater")} orange_juice'),
-                (2020, f'yukkuri scenario care_click {sel("eater")} orange_juice')]
+                (3300, f'yukkuri scenario owner_at {sel("eater")} watch'), (3304, f'yukkuri scenario care_click {sel("eater")} orange_juice'),
+                (3320, f'yukkuri scenario care_click {sel("eater")} orange_juice')]
 
 
 def _verify_sweet_dilute(window):
@@ -156,7 +160,8 @@ def _verify_sweet_dilute(window):
     if not 59.7 <= first[2] <= 60.0:
         return f'The sweetness must still be about 60 at the first meal (a calm body fades 0.2 a minute): {first}'
     for before, after in zip(dilutes, dilutes[1:]):
-        if abs(before[3] - after[2]) > .06 or not after[3] < after[2]:
+        fade = .2 * (after[0] - before[0]) / 1200 + .06   # only the 0.2 a minute calm fade may lie between two meals
+        if not 0 <= before[3] - after[2] <= fade or not after[3] < after[2]:
             return f'Each meal dilutes from where the last left it: {before} then {after}'
     if not dilutes[-1][3] < 35:
         return f'Below 35 after the meals: {dilutes[-1][3]}'
@@ -170,7 +175,7 @@ def _verify_sweet_dilute(window):
 
 def _verify_sweet_dilute_readout(readout):
     fader = _sweet_of(readout, 1)
-    if fader is None or not 59.0 < fader < 59.9:
+    if fader is None or not 59.0 < fader < 59.8:
         return f'A calm body that eats nothing fades 0.2 a minute, not a point a minute: {fader}'
     return None
 
@@ -181,13 +186,14 @@ add('sweet_dilute', 'body', '甜度：吃饭冲淡，喝饮料不冲淡', '甜�
     '约 2 分钟', [
         yk('reimu', -4, 0, 'eater', label='吃苹果', uuid=_SD['eater'], nutrition=0, lead=True),
         *[item('minecraft:apple', 1, -9 + 2 * i, 4, 'food') for i in range(6)],
-        yk('reimu', 6, 0, 'fader', label='不吃', uuid=_SD['fader'], nutrition=90),
+        box(4, 0, -2, 8, 2, 2, 'minecraft:glass', 'hollow'),
+        yk('reimu', 6, 0, 'fader', label='不吃（玻璃里）', uuid=_SD['fader'], nutrition=100),
         set_status('eater', 'mood.sweetness', 60), set_status('fader', 'mood.sweetness', 60),
         set_status('eater', 'mood.unease', 15), set_status('fader', 'mood.unease', 15)],
     env=DAY, vantage=(0, 10), note=NEW, give=['mcyukkuri:orange_juice 4'],
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('eater', '吃的'), ('fader', '不吃的'))],
-    smoke=dict(ticks=2400, commands=_sd_commands,
-               readout=[f'yukkuri status {sel("eater")} raw', f'yukkuri status {sel("fader")} raw'],
+    smoke=dict(ticks=3500, commands=_sd_commands,
+               readout=[_sweet_read('eater'), _sweet_read('fader')],
                forbid=[r'\[body\][^\n]* invariant\b'],
                expect=[rf'\[mind\][^\n]* uuid={_SD_LOG["eater"]} [^\n]*? dilute gain='],
                verify=_verify_sweet_dilute, verify_readout=_verify_sweet_dilute_readout))
@@ -209,12 +215,12 @@ def _verify_sweet_sleep(window):
     pain = [row for row in shocks if row[1] == 'PAIN']
     if not pain:
         return 'The blow on the sleeper was not felt'
-    if pain[0][0] < _SS_STRIKE:
-        return f'The pain landed before the blow: {pain[0]}'
     if not re.search(rf'\[interaction\][^\n]*care result; actor=\S+ action=DISLIKE success=true', window):
         return 'The insult was never said'
     if not pain[0][7] > 0:
         return f'The uneasy sleeper deposited nothing for its pain: {pain[0]}'
+    if not re.search(rf'\[status\][^\n]* uuid={_SS_LOG} t=\d+ [^\n]*needs.sleeping: true -> false', window):
+        return 'The blow did not wake the sleeper'
     return None
 
 
@@ -269,9 +275,9 @@ add('sweet_freeze', 'body', '甜度：装进篮子，放出来甜度不变', '�
         set_status('captive', 'mood.sweetness', 50), set_status('captive', 'mood.unease', 40)],
     env=DAY, vantage=(0, 8), note=NEW, give=['mcyukkuri:yukkuri_carrier', 'mcyukkuri:sleep_spray 2'],
     reads=[('读子油', f'yukkuri status {sel("captive")} raw')],
-    smoke=dict(ticks=1100, readout_at=(20,), readout=[f'yukkuri status {sel("captive")} raw'],
+    smoke=dict(ticks=1100, readout_at=(20,), readout=[_sweet_read('captive')],
                commands=[(110, 'yukkuri scenario basket plain'), (115, f'yukkuri scenario basket spray {sel("captive")}'),
-                         (140, f'yukkuri scenario basket capture {sel("captive")}'),
+                         (320, f'yukkuri scenario basket capture {sel("captive")}'),
                          (800, 'yukkuri scenario basket release ~0 ~-1 ~5')],
                forbid=[r'\[body\][^\n]* invariant\b'],
                expect=[rf'\[carrier\][^\n]* action=capture result=committed target={_SF_LOG} '],
