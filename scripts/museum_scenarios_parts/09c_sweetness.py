@@ -299,7 +299,9 @@ _SE_PIN, _SE_TAKE, _SE_RETURN, _SE_BLOW, _SE_TICKS = 300, 200, 300, 310, 3600
 _se_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("betrayed")} watch'),
                 (_SE_TAKE - 6, f'yukkuri scenario owner_at {sel("betrayed")} watch'), (_SE_TAKE, f'yukkuri scenario care_click {sel("betrayed")} take_accessory'),
                 (_SE_RETURN - 6, f'yukkuri scenario owner_at {sel("betrayed")} watch'), (_SE_RETURN, f'yukkuri scenario care_click {sel("betrayed")} return_accessory'),
-                (_SE_BLOW, f'yukkuri scenario blow {sel("betrayed")} 12')]
+                (_SE_BLOW, f'yukkuri scenario blow {sel("betrayed")} 12'),
+                # The edge pin left the operator hovering over that body: set it back on the ground, or the next scene starts with it in the air.
+                (_SE_BLOW + 10, f'yukkuri scenario owner_at {sel("betrayed")} watch')]
 
 
 def _onset(window, who):
