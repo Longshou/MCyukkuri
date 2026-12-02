@@ -131,7 +131,7 @@ def colony_death(window):
 
 
 def slave_survives(window):
-    """Three real days with a supplied pit: the slave itself must not sweeten, break, starve or die, and no colony member dies."""
+    """Three real days with a supplied pit: the slave itself must not reach distress, break, starve or die, and no colony member dies."""
     problem = pit_level(window)
     if problem: return problem
     if not re.search(r'pit slave (?:eats droppings [^\n]*nutrition=|hungry reason=no_droppings)', window):
