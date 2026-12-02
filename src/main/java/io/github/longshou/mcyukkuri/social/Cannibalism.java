@@ -106,8 +106,11 @@ public final class Cannibalism extends Goal {
     /** The timid guard's protest cycle, its stand from the body (squared 2.2 blocks) and the first puff's delay after it has said what it saw. */
     private static final int PUFF_EVERY = 75, FIRST_PUFF = 20;
     private static final double GUARD_STAND_SQ = 4.84;
-    /** The eater cowering or fleeing beyond this many blocks (squared) for this many ticks is driven out: timid 5 blocks 40 ticks, bold 4.5 blocks 80 ticks. */
-    private static final double TIMID_AWAY_SQ = 25, BOLD_AWAY_SQ = 20.25;
+    /**
+     * The eater in flight for this many ticks is driven out: before the timid guard at once (it ran from the puffs and has left the meal; a
+     * small pen keeps it from getting far, and puffing on at a fleeing body only adds fright), before the bold one beyond 4.5 blocks for 80 ticks.
+     */
+    private static final double BOLD_AWAY_SQ = 20.25;
     private static final int TIMID_AWAY_TICKS = 40, BOLD_AWAY_TICKS = 80;
     /** A bold guard whose chase has not closed in for this many ticks tries the eater's flank, at the second it puffs fierce, at the third it stops. */
     private static final int FLANK_FROM = 10, FIERCE_AT = 40, BLOCKED_STOP = 80;
@@ -567,7 +570,7 @@ public final class Cannibalism extends Goal {
         entity.getLookControl().setLookAt(prey, 30, 30);
         var p = entity.life().personality();
         double eaterAt = prey.distanceToSqr(body);
-        boolean cowering = prey.fleeing() && eaterAt > (guardAttacks ? BOLD_AWAY_SQ : TIMID_AWAY_SQ);
+        boolean cowering = prey.fleeing() && (!guardAttacks || eaterAt > BOLD_AWAY_SQ);
         awayTicks = cowering ? awayTicks + 1 : 0;
         if (CorpseFood.remaining(body.data()) <= 0) guardEnds("gave_up", "body_empty");
         else if (eaterAt > INTRUSION_SQ) guardEnds("driven_out", "out_of_range");
@@ -638,7 +641,7 @@ public final class Cannibalism extends Goal {
             entity.beat("corpse_guard_puff", "fierce", "");
             Provocation.puffAt(entity, prey);
         }
-        if (distance < 4 && SurfaceApproach.tryStraightStep(entity, prey.position(), 1.25)) return;
+        if (distance < 4) { entity.getMoveControl().setWantedPosition(prey.getX(), prey.getY(), prey.getZ(), 1.25); return; }
         if (entity.tickCount % 8 != 0) return;
         BlockPos goal = prey.blockPosition();
         if (blocked >= FLANK_FROM && blocked < FIERCE_AT) {
