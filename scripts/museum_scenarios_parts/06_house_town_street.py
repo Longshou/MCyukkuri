@@ -2573,18 +2573,23 @@ def _grip_acts(child, start, prefix=''):
 _gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa', 'gk_ca', 'gk_pb', 'gk_cb', 'gk_pc', 'gk_cc', 'gk_pd', 'gk_cd'),
             # The fearful mothers have learned to dread their owner (fear 50, as after a few blows).
             (25, f'yukkuri scenario care_click {sel("gk_pb")} fear_owner'), (26, f'yukkuri scenario care_click {sel("gk_pd")} fear_owner'),
+            # The clinging mother's young is gripped first, at command tick 20: the scene-start hold lets go at tick 0 and the owner
+            # assignment ends at 17, and a mother still at her nest hears the blows (from tick ~39 she would miss her young and fetch it
+            # home in her mouth, which refuses the grip: reason=carried). One hand: the contrast lifts come after the grip has let go (116).
+            *_grip_acts('gk_ca', 20),
+            # The person who gave the young back steps away a few blocks (the fearful mother retreats from the owner she dreads; the
+            # reunion is not staged beside the source of her fear).
+            (118, f'execute at {sel("gk_ca")} positioned ~-6 ~ ~ run yukkuri scenario tool_operator move'),
             # The contrast on the two families of the south row: a young lifted gently and set down before its mother. A young set down
             # away from its nest is one its mother rightly fetches home in her mouth, so the gripped young of the north row are never
             # lifted: nothing in the family's own life can take them out of the hand's reach first.
-            (28, f'yukkuri scenario care_click {sel("gk_cc")} lift'), (61, f'yukkuri scenario care_click {sel("gk_cc")} release'),
-            (64, f'yukkuri scenario care_click {sel("gk_cd")} lift'), (97, f'yukkuri scenario care_click {sel("gk_cd")} release'),
-            # The two gentle lifts come first, inside the scene-start hold (one hand: a lift takes the hand off a grip), then the clinging mother's young
-            # is gripped just as the hold lets go (a roaming mother that has strolled off her nest
-            # for a while rightly does not hear the blows through a wall). The dim mother's young waits where it was set at her doorway until
-            # its turn (a young that strolls off is one its mother rightly fetches home, which took it out of the hand's reach in a land run);
-            # the hand is free for it once the first grip has let go.
+            (130, f'yukkuri scenario care_click {sel("gk_cc")} lift'), (163, f'yukkuri scenario care_click {sel("gk_cc")} release'),
+            (166, f'yukkuri scenario care_click {sel("gk_cd")} lift'), (199, f'yukkuri scenario care_click {sel("gk_cd")} release'),
+            # The dim mother's young waits where it was set at her doorway until its turn (a young that strolls off is one its mother
+            # rightly fetches home, which took it out of the hand's reach in a land run); the hand is free for it after the lifts.
             (81, f'yukkuri scenario hold {sel("gk_cb")} on'), (206, f'yukkuri scenario hold {sel("gk_cb")} off'),
-            *_grip_acts('gk_ca', 102), *_grip_acts('gk_cb', 208),
+            *_grip_acts('gk_cb', 208),
+            (306, f'execute at {sel("gk_cb")} positioned ~8 ~ ~ run yukkuri scenario tool_operator move'),
             (1500, 'yukkuri scenario tool_operator leave')]
 
 
