@@ -395,7 +395,7 @@ public final class YukkuriSocial implements MotorOwner {
             contactWaits.remove(apology.getUUID());
             GameplayLog.event(entity, "quarrel", "apology to={} affinity={}", apology.getUUID(),
                     YukkuriWorldData.get((ServerLevel) entity.level()).affinity(entity.getUUID(), apology.getUUID()));
-            approachPeer("reconcile");
+            approachPeer("apology");
             return true;
         }
         var crowd = crowdTarget();
@@ -842,7 +842,8 @@ public final class YukkuriSocial implements MotorOwner {
                     YukkuriWorldData relations = YukkuriWorldData.get((ServerLevel)entity.level());
                     var bond = relations.relation(entity.getUUID(), peer.getUUID());
                     double wariness = SocialDisposition.wariness(entity, bond);
-                    boolean reconcile = "reconcile".equals(greetWhy);
+                    // A warm body mending a quarrel, or the crowder owing an apology after its owner's word: either may be refused.
+                    boolean reconcile = "reconcile".equals(greetWhy) || "apology".equals(greetWhy);
                     if (wariness >= .5 || !reconcile && bond.closeness() < BondLevels.AFFINITY_NEUTRAL) {
                         var p = personality();
                         boolean defiant = SocialDisposition.insistence(p, SocialDisposition.selfEsteem(entity), wariness, bond) >= .2;
@@ -1134,7 +1135,7 @@ public final class YukkuriSocial implements MotorOwner {
     private String greetingDue(YukkuriEntity peer, YukkuriWorldData relations) {
         long now = entity.level().getGameTime();
         Long last = lastContact.get(peer.getUUID());
-        if ("reconcile".equals(greetWhy)) return "reconcile";
+        if ("reconcile".equals(greetWhy) || "apology".equals(greetWhy)) return greetWhy;
         if ("morning".equals(greetWhy)) return last == null || last / 24000L != now / 24000L ? greetWhy : null;
         // Family is never a stranger: kin met with no contact remembered greet as a reunion.
         if (last == null) return Bonds.careKin(entity, peer) || relations.affinity(entity.getUUID(), peer.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED
@@ -1152,7 +1153,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     public void startGreeting(YukkuriEntity peer, String why) {
         greetingBody("greet");
-        entity.showReaction(peerGreetingFace(peer), "reconcile".equals(why) ? "quarrel_apology" : "hello", FaceTier.Tier.MEDIUM);
+        entity.showReaction(peerGreetingFace(peer), "apology".equals(why) ? "quarrel_apology" : "hello", FaceTier.Tier.MEDIUM);
         logGreet(peer, why);
     }
     private String peerGreetingFace(YukkuriEntity peer) {
@@ -1168,7 +1169,7 @@ public final class YukkuriSocial implements MotorOwner {
     public void answerGreeting(YukkuriEntity peer, String clip, String why) {
         greetingBody(clip);
         entity.getLookControl().setLookAt(peer, 30, 30);
-        entity.showReaction(peerGreetingFace(peer), "reconcile".equals(why) ? "quarrel_apology_answered" : "hello", FaceTier.Tier.MEDIUM);
+        entity.showReaction(peerGreetingFace(peer), "apology".equals(why) ? "quarrel_apology_answered" : "hello", FaceTier.Tier.MEDIUM);
         noteContact(peer);
         GameplayLog.limited(entity, "social", "answer." + peer.getUUID(), 200,
                 "greet answer from={} to={} why={} answer={}", entity.getUUID(), peer.getUUID(), why, clip);

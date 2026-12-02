@@ -129,8 +129,10 @@ public final class NativeDialogue {
             case "give_up_search" -> 3;
             // A parent's plea or charge for its young in a person's hand, the young's wail and sob, and the parent's first words on reaching it:
             // cries of the moment, never swallowed by chatter.
-            case "kin_plea_nuzzle", "kin_plea_nuzzle_more", "kin_plea_kowtow", "kin_plea_kowtow_more", "kin_plea_cry", "kin_plea_cry_more",
-                 "kin_charge", "kin_charge_more", "kin_grip_cry", "kin_released_sob", "kin_reunion" -> 3;
+            case "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge", "kin_grip_cry", "kin_reunion" -> 3;
+            // The heavier plea at a further blow, and the sob as the hand opens, come inside the 5 s grip while the first plea or the
+            // wail (rank 3) still runs: they break in on it, as the hand's new act does.
+            case "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more", "kin_released_sob" -> 4;
             // The huddle and the gentle lift, the owner's return (welcome or holding back), the jealous crowd, the apology and its answer, and
             // the young comforting its cowed parent: beats of a scene, in turn with the others nearby.
             case "kin_huddle", "kin_lift_calm", "kin_lift_tense", "owner_welcome_leap", "owner_welcome_calm", "owner_welcome_hang_back",

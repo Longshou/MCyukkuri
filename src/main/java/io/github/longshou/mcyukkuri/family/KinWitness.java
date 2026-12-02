@@ -54,8 +54,9 @@ public final class KinWitness extends Goal implements MotorOwner {
     private static final int HUDDLE_MIN = 600, HUDDLE_MAX = 1200;
     /** A plea beat repeats after its clip and a short breath; the huddle trembles every three seconds. */
     private static final int BEAT_GAP = 16, TREMBLE_EVERY = 60;
-    /** Words in the huddle are occasional: each of the pair speaks again five to fifteen seconds after the last (its own hash picks the spot). */
-    private static final int HUDDLE_WORDS_MIN = 100, HUDDLE_WORDS_SPREAD = 200;
+    /** Words in the huddle are occasional: each of the pair speaks again ten to twenty-five seconds after the last (its own hash picks the spot),
+     *  so a 30–60 s huddle holds a few lines from each, not a running exchange. */
+    private static final int HUDDLE_WORDS_MIN = 200, HUDDLE_WORDS_SPREAD = 300;
     /** Kowtowing and begging in fright keep this far from the person; the clinging plea and the charge come to its feet. */
     private static final double KOWTOW_DISTANCE = 2.4, CRY_DISTANCE = 3.0;
     /** Only the boldest wild parent shoves a second time (user ruling Q9: a shove, no damage, a bolder one repeats once). */
