@@ -234,8 +234,6 @@
     {"id":"non_yukkuri","event":"non_yukkuri","zh":"非油症喊叫","ja":"非油症の叫び","en":"Non-yukkuri scream","basis":["P"],"status":"ready","axis_refs":["special.non_yukkuri_scream"]},
     {"id":"edge_mutter","event":"edge_mutter","zh":"濒溃时失神呢喃","ja":"壊れる寸前のうわごと","en":"Blank mutter at the breaking edge","basis":["P"],"status":"rule","axis_refs":["special.uneasy_voice","special.non_yukkuri_scream"]},
     {"id":"betrayed","event":"betrayed","zh":"刚被温柔对待就被同一方弄痛","ja":"やさしくしてくれた相手に痛めつけられる","en":"Hurt by the one who was just kind","basis":["P"],"status":"rule","axis_refs":["common.cry_yu"]},
-    {"id":"sweet_taste","event":"sweet_taste","zh":"吃到变甜的馅（variant conflicted：尸体或献身的馅，边品边哭）","ja":"甘くなった餡を味わう（variant conflicted：亡骸や身を差し出した餡を泣きながら）","en":"Savour sweetened filling (variant conflicted: carrion or a self-offered body, savoured in tears)","basis":["P"],"status":"rule","axis_refs":["common.sweet_sweets","common.happiness"]},
-    {"id":"lick_sweet","event":"lick_sweet","zh":"舔伤时尝到甜味，回味后心虚移开视线","ja":"傷をなめて甘さに気づき、味わってから気まずく目をそらす","en":"Tastes sweetness while licking a hurt body, savours, then looks away guilty","basis":["P"],"status":"rule","axis_refs":["common.sweet_sweets"]},
     {"id":"nuzzle","event":"nuzzle","zh":"贴脸","ja":"頬擦り","en":"Nuzzle","basis":["P"],"status":"ready","axis_refs":["common.nuzzle"]},
     {"id":"nuzzle_done","event":"nuzzle_done","zh":"贴脸结束","ja":"頬擦り終了","en":"Nuzzle done","basis":["P"],"status":"ready","axis_refs":["common.happiness"]},
     {"id":"offer_ask","event":"offer_ask","zh":"献身请求","ja":"献身を求める","en":"Offering ask","basis":["P"],"status":"ready","axis_refs":["special.self_offering_parent"]},
