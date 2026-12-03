@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| TODO 状态：F7 F14 F15 | `.worktrees/docs-1203-night` | docs/TODO.md, scripts/playtest_watch.json |
 
 ## 计划与优先级（12-03）
 
