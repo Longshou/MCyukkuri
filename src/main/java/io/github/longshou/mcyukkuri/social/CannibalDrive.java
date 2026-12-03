@@ -156,5 +156,45 @@ record CannibalDrive(double score, double threshold) {
         return 0.5 * t.timid() * (1.0 - 0.5 * t.caring());
     }
 
+    /** Composure bands for self-offering faces (overlapping ramps on child attachment/affinity, self-control, and boldness). */
+    static final double OFFER_GIVE_SMILE = 0.45, OFFER_ASK_SMILE = 0.65, OFFER_INSIST_HOLD_SMILE = 0.78;
+
+    /**
+     * Offering parent's calm, loving resolve in [0, 1] from three overlapping ramps:
+     * child attachment & fondness ({@code attachment} 35..90 and {@code affinity} 20..95, weight 0.35),
+     * self-control ({@code selfControl} 25..85, weight 0.35), and boldness ({@code boldness} 35..85, weight 0.30).
+     */
+    static double offerComposure(Temperament t, int affinity) {
+        double bond = 0.5 * Temperament.ramp(t.attachment(), 35, 90) + 0.5 * Temperament.ramp(affinity, 20, 95);
+        double calm = Temperament.ramp(t.selfControl(), 25, 85);
+        double resolve = Temperament.ramp(t.boldness(), 35, 85);
+        return 0.35 * bond + 0.35 * calm + 0.30 * resolve;
+    }
+
+    /** ASK face: calm, loving, resolved parents reassure with {@code teary_smile}; anxious/timid ones plead with {@code teary}. */
+    static String offerAskFace(double composure) {
+        return composure >= OFFER_ASK_SMILE ? "teary_smile" : "teary";
+    }
+
+    /** First half of INSIST: mirrors ASK composure before the child's refusal tests the parent's resolve. */
+    static String offerInsistStartFace(double composure) {
+        return composure >= OFFER_ASK_SMILE ? "teary_smile" : "teary";
+    }
+
+    /** Second half of INSIST (tick 32+): deeply resolved holds {@code teary_smile}; mid-composed softens to {@code teary}; timid/desperate cries. */
+    static String offerInsistMidFace(double composure) {
+        return composure >= OFFER_INSIST_HOLD_SMILE ? "teary_smile" : composure >= OFFER_ASK_SMILE ? "teary" : "cry";
+    }
+
+    /** GIVE pre-crack face (0..1.5 s): composed/loving parents offer a final {@code teary_smile}; desperate/timid ones keep crying ({@code cry}). */
+    static String offerGiveFace(double composure) {
+        return composure >= OFFER_GIVE_SMILE ? "teary_smile" : "cry";
+    }
+
+    /** Moment row for GIVE ({@code behavior_self_offer_give} or {@code behavior_self_offer_give_cry}). */
+    static String offerGiveMoment(double composure) {
+        return composure >= OFFER_GIVE_SMILE ? "behavior_self_offer_give" : "behavior_self_offer_give_cry";
+    }
+
     boolean willing() { return score >= threshold; }
 }

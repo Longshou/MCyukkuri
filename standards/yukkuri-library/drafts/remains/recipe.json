@@ -99,8 +99,7 @@
     "half_dx": 0.22, "half_roll_deg": 32.0, "half_dy": -0.04,
     "shrink_xz": [0.40, 0.60], "shrink_y": [0.18, 0.82],
     "scoop_depth": 0.18, "empty_cutoff": 0.02, "width_scale": 1.6,
-    "accessory_side": "right",
-    "textures": { "rim": "cut_dough_rim", "filling": "cut_filling", "empty": "cut_empty", "seam": "split_seam" }
+    "textures": { "rim": "cut_dough_rim", "filling": "cut_filling", "core": "cut_core", "empty": "cut_empty", "seam": "split_seam" }
   },
   "palette": {
     "anko": [74, 40, 46], "anko_light": [110, 66, 70], "dough": [236, 222, 192], "dough_shade": [214, 196, 160],

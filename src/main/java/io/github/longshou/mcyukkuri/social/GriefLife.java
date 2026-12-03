@@ -73,7 +73,8 @@ public final class GriefLife {
                 .filter(other -> kinOf(level, dying, other)).sorted(Comparator.comparingDouble(dying::distanceToSqr)).toList();
         if ("offering".equals(cause) || dying.offering().dedicate()) {
             // "Please eat me": the offering line replaces the ordinary last words; the other kin still grieve.
-            dying.forceReaction("teary_smile", "offer_give", FaceTier.Tier.ofTicks(ticks));
+            String giveFace = dying.offering().giveStartFace();
+            dying.forceReaction(giveFace, "offer_give", FaceTier.Tier.ofTicks(ticks));
             boolean shown = dying.reactingTo("offer_give");
             dying.offering().markGiveShown(shown);
             if (!"offering".equals(cause)) {

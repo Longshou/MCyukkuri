@@ -20,8 +20,13 @@ public final class SplitMesh {
     public static final int INTS_PER_VERTEX = 3;
     /** Dough skin thickness as a fraction of the cross-section radius (untinted outer rim around the filling). */
     public static final float RIM_FRACTION = 0.14f;
+    /** Halved central core (中枢馅) disc radius as a fraction of the body cross-section half-extent. */
+    public static final float CORE_FRACTION = 0.32f;
+    private static final int CORE_SEGMENTS = 16;
+    private static final float CORE_UV_RADIUS = 14.5f / 32f;
     private static final float CLIP_EPS = 1e-5f;
-    private static final float WELD_SCALE = 10_000f;
+    private static final float WELD_EPS = 2e-4f;
+    private static final float WELD_CELL = WELD_EPS * 2f;
 
     private SplitMesh() {}
 
@@ -36,13 +41,15 @@ public final class SplitMesh {
      * <ul>
      *   <li>{@code rim}: untinted outer dough crust ring lying on {@code x = planeX}.</li>
      *   <li>{@code wall}: unit-depth cavity wall from {@code x = 0} to {@code x = ±1} (scaled in X by recess at replay).</li>
-     *   <li>{@code interior}: triangulated inner filling/empty polygon lying on {@code x = planeX} (translated in X by recess at replay).</li>
+     *   <li>{@code interior}: triangulated filling annulus around the central core lying on {@code x = planeX} (translated in X by recess at replay).</li>
+     *   <li>{@code core}: halved central core (中枢馅) disc lying non-overlapping inside {@code interior} on {@code x = planeX}.</li>
      * </ul>
      * Vertex arrays store 8 floats per vertex {@code (x,y,z,u,v,nx,ny,nz)} in 4-vertex quad layout (no per-vertex color/light).
      */
     public record HalfCap(float[] rim, int rimVertices,
                           float[] wall, int wallVertices,
-                          float[] interior, int interiorVertices) {}
+                          float[] interior, int interiorVertices,
+                          float[] core, int coreVertices) {}
 
     /** Precomputed bounds, caps, and 2D lower convex contact hulls for both halves of one baked body. */
     public record BodySplit(float planeX, float centerY, float centerZ,
@@ -171,23 +178,6 @@ public final class SplitMesh {
         outXY[1] = bestY;
     }
 
-    /** Computes the minimum Y of a vertex track after rotating around {@code (centerX, 0)} by {@code rollDeg} (for unsplit accessories). */
-    public static float minYAtRoll(float[] floats, int vertexCount, float centerX, float rollDeg) {
-        if (vertexCount <= 0) return 0f;
-        double rad = Math.toRadians(rollDeg);
-        float cos = (float) Math.cos(rad);
-        float sin = (float) Math.sin(rad);
-        float best = Float.MAX_VALUE;
-        for (int v = 0; v < vertexCount; v++) {
-            int f = v * FLOATS_PER_VERTEX;
-            float dx = floats[f] - centerX;
-            float y = floats[f + 1];
-            float ry = dx * sin + y * cos;
-            if (ry < best) best = ry;
-        }
-        return best == Float.MAX_VALUE ? 0f : best;
-    }
-
     // ---- plane clipping ----------------------------------------------------------------------------------------------------
 
     private static boolean samePos(float[] f, int a, int b) {
@@ -205,14 +195,22 @@ public final class SplitMesh {
         float minD = Math.min(d0, Math.min(d1, d2));
         float maxD = Math.max(d0, Math.max(d1, d2));
 
-        // Wholly left (at least one strictly negative, none strictly positive)
-        if (maxD <= CLIP_EPS) {
-            if (minD < -CLIP_EPS) left.addTri(f, in, i0, i1, i2);
+        // Wholly coplanar on x = planeX (e.g. inner cap faces of symmetric left/right hair or accessory boxes):
+        // assign by outward normal (+X faces belong to the LEFT half, -X faces belong to the RIGHT half).
+        if (maxD <= CLIP_EPS && minD >= -CLIP_EPS) {
+            float nx = f[i0 * FLOATS_PER_VERTEX + 5] + f[i1 * FLOATS_PER_VERTEX + 5] + f[i2 * FLOATS_PER_VERTEX + 5];
+            if (nx >= 0f) left.addTri(f, in, i0, i1, i2);
+            else right.addTri(f, in, i0, i1, i2);
             return;
         }
-        // Wholly right (at least one strictly positive, none strictly negative)
+        // Wholly left
+        if (maxD <= CLIP_EPS) {
+            left.addTri(f, in, i0, i1, i2);
+            return;
+        }
+        // Wholly right
         if (minD >= -CLIP_EPS) {
-            if (maxD > CLIP_EPS) right.addTri(f, in, i0, i1, i2);
+            right.addTri(f, in, i0, i1, i2);
             return;
         }
         // Straddles plane: copy triangle into scratch buffer and Sutherland-Hodgman clip both sides
@@ -349,38 +347,52 @@ public final class SplitMesh {
         }
     }
 
-    private static long weldKey(float y, float z) {
-        int qy = Math.round(y * WELD_SCALE);
-        int qz = Math.round(z * WELD_SCALE);
-        return ((long) qy << 32) ^ (qz & 0xFFFFFFFFL);
+    private static long cellKey(int cy, int cz) {
+        return ((long) cy << 32) ^ (cz & 0xFFFFFFFFL);
+    }
+
+    private static int weldVertex(float y, float z, Map<Long, List<Integer>> grid, List<float[]> coords) {
+        int cy = (int) Math.floor(y / WELD_CELL);
+        int cz = (int) Math.floor(z / WELD_CELL);
+        float bestD2 = WELD_EPS * WELD_EPS;
+        int best = -1;
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                var bucket = grid.get(cellKey(cy + dy, cz + dz));
+                if (bucket == null) continue;
+                for (int id : bucket) {
+                    float[] p = coords.get(id);
+                    float d2 = (p[0] - y) * (p[0] - y) + (p[1] - z) * (p[1] - z);
+                    if (d2 <= bestD2) {
+                        bestD2 = d2;
+                        best = id;
+                    }
+                }
+            }
+        }
+        if (best >= 0) return best;
+        int id = coords.size();
+        coords.add(new float[]{y, z});
+        grid.computeIfAbsent(cellKey(cy, cz), k -> new ArrayList<>(2)).add(id);
+        return id;
     }
 
     private static List<float[]> chainLoops(List<float[]> segments) {
         if (segments.isEmpty()) return List.of();
-        Map<Long, List<Integer>> adj = new HashMap<>();
-        Map<Long, float[]> coords = new HashMap<>();
-        List<Long> keys = new ArrayList<>();
-        Map<Long, Integer> idMap = new HashMap<>();
+        Map<Long, List<Integer>> grid = new HashMap<>();
+        List<float[]> coords = new ArrayList<>();
+        List<List<Integer>> adj = new ArrayList<>();
 
         for (var seg : segments) {
-            long ka = weldKey(seg[0], seg[1]);
-            long kb = weldKey(seg[2], seg[3]);
-            if (ka == kb) continue;
-            int ia = idMap.computeIfAbsent(ka, k -> {
-                coords.put(k, new float[]{seg[0], seg[1]});
-                keys.add(k);
-                return keys.size() - 1;
-            });
-            int ib = idMap.computeIfAbsent(kb, k -> {
-                coords.put(k, new float[]{seg[2], seg[3]});
-                keys.add(k);
-                return keys.size() - 1;
-            });
-            adj.computeIfAbsent(ka, k -> new ArrayList<>(2)).add(ib);
-            adj.computeIfAbsent(kb, k -> new ArrayList<>(2)).add(ia);
+            int ia = weldVertex(seg[0], seg[1], grid, coords);
+            int ib = weldVertex(seg[2], seg[3], grid, coords);
+            if (ia == ib) continue;
+            while (adj.size() < coords.size()) adj.add(new ArrayList<>(2));
+            adj.get(ia).add(ib);
+            adj.get(ib).add(ia);
         }
 
-        int n = keys.size();
+        int n = coords.size();
         boolean[] visited = new boolean[n];
         List<float[]> loops = new ArrayList<>();
 
@@ -388,23 +400,20 @@ public final class SplitMesh {
         for (int pass = 0; pass < 2; pass++) {
             for (int start = 0; start < n; start++) {
                 if (visited[start]) continue;
-                var neighbors = adj.get(keys.get(start));
-                if (neighbors == null || neighbors.isEmpty()) continue;
+                var neighbors = adj.get(start);
+                if (neighbors.isEmpty()) continue;
                 if (pass == 0 && neighbors.size() != 1) continue;
                 List<float[]> chain = new ArrayList<>();
                 int cur = start;
                 int prev = -1;
                 while (cur >= 0 && !visited[cur]) {
                     visited[cur] = true;
-                    chain.add(coords.get(keys.get(cur)));
+                    chain.add(coords.get(cur));
                     int next = -1;
-                    var nbrs = adj.get(keys.get(cur));
-                    if (nbrs != null) {
-                        for (int cand : nbrs) {
-                            if (cand != prev && !visited[cand]) {
-                                next = cand;
-                                break;
-                            }
+                    for (int cand : adj.get(cur)) {
+                        if (cand != prev && !visited[cand]) {
+                            next = cand;
+                            break;
                         }
                     }
                     prev = cur;
@@ -511,8 +520,20 @@ public final class SplitMesh {
         var rim = new FloatQuadBuilder(128);
         var wall = new FloatQuadBuilder(128);
         var inner = new FloatQuadBuilder(128);
+        var core = new FloatQuadBuilder(64);
 
-        for (float[] outer : loops) {
+        int primaryIdx = -1;
+        float bestArea = 0f;
+        for (int idx = 0; idx < loops.size(); idx++) {
+            float a = signedAreaYZ(loops.get(idx));
+            if (a > bestArea) {
+                bestArea = a;
+                primaryIdx = idx;
+            }
+        }
+
+        for (int idx = 0; idx < loops.size(); idx++) {
+            float[] outer = loops.get(idx);
             int n = outer.length / 2;
             if (n < 3) continue;
             float[] center = centroidYZ(outer);
@@ -569,22 +590,217 @@ public final class SplitMesh {
                 }
             }
 
-            // 3. Ear-clipped interior filling/empty cap on x = planeX (translated along X by recess at replay)
-            int[] tris = triangulateCCW(inset);
-            for (int t = 0; t < tris.length; t += 3) {
-                int a = tris[t], b = tris[t + 1], c = tris[t + 2];
-                if (!left) { int tmp = b; b = c; c = tmp; }
-                float ya = inset[a * 2], za = inset[a * 2 + 1];
-                float yb = inset[b * 2], zb = inset[b * 2 + 1];
-                float yc = inset[c * 2], zc = inset[c * 2 + 1];
-                inner.addTri(
-                        planeX, ya, za, uvU(za, minZ, span), uvV(ya, minY, span), nx, 0, 0,
-                        planeX, yb, zb, uvU(zb, minZ, span), uvV(yb, minY, span), nx, 0, 0,
-                        planeX, yc, zc, uvU(zc, minZ, span), uvV(yc, minY, span), nx, 0, 0);
+            // 3. Non-overlapping interior filling annulus + halved central core (中枢馅) disc on the primary cross-section
+            float[] coreLoop = idx == primaryIdx ? buildCoreLoop(inset, minY, maxY, minZ, maxZ) : null;
+            Annulus annulus = coreLoop != null ? triangulateWithHoleCCW(inset, coreLoop) : null;
+            if (annulus != null) {
+                float[] pts = annulus.pts();
+                int[] tris = annulus.tris();
+                for (int t = 0; t < tris.length; t += 3) {
+                    int a = tris[t], b = tris[t + 1], c = tris[t + 2];
+                    if (!left) { int tmp = b; b = c; c = tmp; }
+                    float ya = pts[a * 2], za = pts[a * 2 + 1];
+                    float yb = pts[b * 2], zb = pts[b * 2 + 1];
+                    float yc = pts[c * 2], zc = pts[c * 2 + 1];
+                    inner.addTri(
+                            planeX, ya, za, uvU(za, minZ, span), uvV(ya, minY, span), nx, 0, 0,
+                            planeX, yb, zb, uvU(zb, minZ, span), uvV(yb, minY, span), nx, 0, 0,
+                            planeX, yc, zc, uvU(zc, minZ, span), uvV(yc, minY, span), nx, 0, 0);
+                }
+                emitCoreDisc(core, coreLoop, planeX, left, nx);
+            } else {
+                int[] tris = triangulateCCW(inset);
+                for (int t = 0; t < tris.length; t += 3) {
+                    int a = tris[t], b = tris[t + 1], c = tris[t + 2];
+                    if (!left) { int tmp = b; b = c; c = tmp; }
+                    float ya = inset[a * 2], za = inset[a * 2 + 1];
+                    float yb = inset[b * 2], zb = inset[b * 2 + 1];
+                    float yc = inset[c * 2], zc = inset[c * 2 + 1];
+                    inner.addTri(
+                            planeX, ya, za, uvU(za, minZ, span), uvV(ya, minY, span), nx, 0, 0,
+                            planeX, yb, zb, uvU(zb, minZ, span), uvV(yb, minY, span), nx, 0, 0,
+                            planeX, yc, zc, uvU(zc, minZ, span), uvV(yc, minY, span), nx, 0, 0);
+                }
             }
         }
         return new HalfCap(rim.toArray(), rim.vertexCount, wall.toArray(), wall.vertexCount,
-                inner.toArray(), inner.vertexCount);
+                inner.toArray(), inner.vertexCount, core.toArray(), core.vertexCount);
+    }
+
+    record Annulus(float[] pts, int[] tris) {}
+
+    /** Builds a CCW elliptical central-core loop strictly inside {@code inset}, centered near {@code body_cavity}'s (0.47, 0.50) height/depth. */
+    private static float[] buildCoreLoop(float[] inset, float minY, float maxY, float minZ, float maxZ) {
+        float cy = minY + 0.47f * (maxY - minY);
+        float cz = minZ + 0.50f * (maxZ - minZ);
+        if (!pointInPolygonYZ(inset, cy, cz)) {
+            float[] centroid = centroidYZ(inset);
+            cy = centroid[0];
+            cz = centroid[1];
+            if (!pointInPolygonYZ(inset, cy, cz)) return null;
+        }
+        float clearance = minDistToEdgesYZ(inset, cy, cz);
+        float ry = (maxY - minY) * 0.5f * CORE_FRACTION;
+        float rz = (maxZ - minZ) * 0.5f * CORE_FRACTION;
+        float maxR = clearance * 0.72f;
+        float maxReq = Math.max(ry, rz);
+        if (maxReq > maxR && maxReq > 1e-6f) {
+            float s = maxR / maxReq;
+            ry *= s;
+            rz *= s;
+        }
+        if (ry < 0.005f || rz < 0.005f) return null;
+        float[] loop = new float[CORE_SEGMENTS * 2];
+        for (int i = 0; i < CORE_SEGMENTS; i++) {
+            double ang = (2.0 * Math.PI * i) / CORE_SEGMENTS;
+            loop[i * 2] = cy + ry * (float) Math.cos(ang);
+            loop[i * 2 + 1] = cz + rz * (float) Math.sin(ang);
+        }
+        return loop;
+    }
+
+    private static void emitCoreDisc(FloatQuadBuilder core, float[] coreLoop, float planeX, boolean left, float nx) {
+        int m = coreLoop.length / 2;
+        float cy = 0f, cz = 0f;
+        for (int i = 0; i < m; i++) { cy += coreLoop[i * 2]; cz += coreLoop[i * 2 + 1]; }
+        cy /= m;
+        cz /= m;
+        for (int i = 0; i < m; i++) {
+            int j = (i + 1) % m;
+            double ang0 = (2.0 * Math.PI * i) / m;
+            double ang1 = (2.0 * Math.PI * j) / m;
+            float u0 = 0.5f + CORE_UV_RADIUS * (float) Math.sin(ang0);
+            float v0 = 0.5f - CORE_UV_RADIUS * (float) Math.cos(ang0);
+            float u1 = 0.5f + CORE_UV_RADIUS * (float) Math.sin(ang1);
+            float v1 = 0.5f - CORE_UV_RADIUS * (float) Math.cos(ang1);
+            float y0 = coreLoop[i * 2], z0 = coreLoop[i * 2 + 1];
+            float y1 = coreLoop[j * 2], z1 = coreLoop[j * 2 + 1];
+            if (left) {
+                core.addTri(
+                        planeX, cy, cz, 0.5f, 0.5f, nx, 0, 0,
+                        planeX, y0, z0, u0, v0, nx, 0, 0,
+                        planeX, y1, z1, u1, v1, nx, 0, 0);
+            } else {
+                core.addTri(
+                        planeX, cy, cz, 0.5f, 0.5f, nx, 0, 0,
+                        planeX, y1, z1, u1, v1, nx, 0, 0,
+                        planeX, y0, z0, u0, v0, nx, 0, 0);
+            }
+        }
+    }
+
+    /** Splices a strictly-interior CCW hole into a CCW outer polygon via a verified visible bridge and ear-clips the annulus. */
+    static Annulus triangulateWithHoleCCW(float[] outer, float[] hole) {
+        int n = outer.length / 2, m = hole.length / 2;
+        if (n < 3 || m < 3) return null;
+        int holeIdx = 0;
+        for (int i = 1; i < m; i++) {
+            if (hole[i * 2 + 1] > hole[holeIdx * 2 + 1]) holeIdx = i;
+        }
+        float hy = hole[holeIdx * 2], hz = hole[holeIdx * 2 + 1];
+        int outerIdx = -1;
+        float bestDistSq = Float.MAX_VALUE;
+        for (int k = 0; k < n; k++) {
+            float oy = outer[k * 2], oz = outer[k * 2 + 1];
+            float dy = oy - hy, dz = oz - hz;
+            float d2 = dy * dy + dz * dz;
+            if (d2 >= bestDistSq) continue;
+            if (bridgeVisible(outer, hole, k, holeIdx)) {
+                bestDistSq = d2;
+                outerIdx = k;
+            }
+        }
+        if (outerIdx < 0) return null;
+        int total = n + m + 2;
+        float[] pts = new float[total * 2];
+        int p = 0;
+        for (int i = 0; i <= n; i++) {
+            int idx = (outerIdx + i) % n;
+            pts[p * 2] = outer[idx * 2];
+            pts[p * 2 + 1] = outer[idx * 2 + 1];
+            p++;
+        }
+        for (int i = 0; i <= m; i++) {
+            int idx = Math.floorMod(holeIdx - i, m);
+            pts[p * 2] = hole[idx * 2];
+            pts[p * 2 + 1] = hole[idx * 2 + 1];
+            p++;
+        }
+        return new Annulus(pts, triangulateCCW(pts));
+    }
+
+    private static boolean bridgeVisible(float[] outer, float[] hole, int outerIdx, int holeIdx) {
+        int n = outer.length / 2, m = hole.length / 2;
+        float ay = hole[holeIdx * 2], az = hole[holeIdx * 2 + 1];
+        float by = outer[outerIdx * 2], bz = outer[outerIdx * 2 + 1];
+        float midY = (ay + by) * 0.5f, midZ = (az + bz) * 0.5f;
+        if (!pointInPolygonYZ(outer, midY, midZ) || pointInPolygonYZ(hole, midY, midZ)) return false;
+        for (int i = 0; i < n; i++) {
+            int j = (i + 1) % n;
+            if (i == outerIdx || j == outerIdx) continue;
+            if (segmentsIntersectYZ(ay, az, by, bz, outer[i * 2], outer[i * 2 + 1], outer[j * 2], outer[j * 2 + 1])) return false;
+        }
+        for (int i = 0; i < m; i++) {
+            int j = (i + 1) % m;
+            if (i == holeIdx || j == holeIdx) continue;
+            if (segmentsIntersectYZ(ay, az, by, bz, hole[i * 2], hole[i * 2 + 1], hole[j * 2], hole[j * 2 + 1])) return false;
+        }
+        return true;
+    }
+
+    private static boolean pointInPolygonYZ(float[] poly, float py, float pz) {
+        int n = poly.length / 2;
+        boolean inside = false;
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            float yi = poly[i * 2], zi = poly[i * 2 + 1];
+            float yj = poly[j * 2], zj = poly[j * 2 + 1];
+            if ((zi > pz) != (zj > pz) && py < (yj - yi) * (pz - zi) / (zj - zi) + yi) {
+                inside = !inside;
+            }
+        }
+        return inside;
+    }
+
+    private static float minDistToEdgesYZ(float[] poly, float py, float pz) {
+        int n = poly.length / 2;
+        float best = Float.MAX_VALUE;
+        for (int i = 0; i < n; i++) {
+            int j = (i + 1) % n;
+            float ay = poly[i * 2], az = poly[i * 2 + 1];
+            float by = poly[j * 2], bz = poly[j * 2 + 1];
+            float dy = by - ay, dz = bz - az;
+            float lenSq = dy * dy + dz * dz;
+            float t = lenSq < 1e-12f ? 0f : Math.clamp(((py - ay) * dy + (pz - az) * dz) / lenSq, 0f, 1f);
+            float cy = ay + t * dy, cz = az + t * dz;
+            float dist = (float) Math.hypot(py - cy, pz - cz);
+            if (dist < best) best = dist;
+        }
+        return best == Float.MAX_VALUE ? 0f : best;
+    }
+
+    private static boolean segmentsIntersectYZ(float ay, float az, float by, float bz,
+                                               float cy, float cz, float dy, float dz) {
+        float d1 = orientYZ(cy, cz, dy, dz, ay, az);
+        float d2 = orientYZ(cy, cz, dy, dz, by, bz);
+        float d3 = orientYZ(ay, az, by, bz, cy, cz);
+        float d4 = orientYZ(ay, az, by, bz, dy, dz);
+        if (((d1 > 1e-7f && d2 < -1e-7f) || (d1 < -1e-7f && d2 > 1e-7f))
+                && ((d3 > 1e-7f && d4 < -1e-7f) || (d3 < -1e-7f && d4 > 1e-7f))) {
+            return true;
+        }
+        return Math.abs(d1) <= 1e-7f && onSegmentYZ(cy, cz, dy, dz, ay, az)
+                || Math.abs(d2) <= 1e-7f && onSegmentYZ(cy, cz, dy, dz, by, bz)
+                || Math.abs(d3) <= 1e-7f && onSegmentYZ(ay, az, by, bz, cy, cz)
+                || Math.abs(d4) <= 1e-7f && onSegmentYZ(ay, az, by, bz, dy, dz);
+    }
+
+    private static float orientYZ(float ay, float az, float by, float bz, float cy, float cz) {
+        return (by - ay) * (cz - az) - (bz - az) * (cy - ay);
+    }
+
+    private static boolean onSegmentYZ(float ay, float az, float by, float bz, float py, float pz) {
+        return py >= Math.min(ay, by) - 1e-6f && py <= Math.max(ay, by) + 1e-6f
+                && pz >= Math.min(az, bz) - 1e-6f && pz <= Math.max(az, bz) + 1e-6f;
     }
 
     private static float uvU(float z, float minZ, float span) { return (z - minZ) / span; }
@@ -631,7 +847,7 @@ public final class SplitMesh {
                 boolean inside = false;
                 for (int k = 0; k < remCount; k++) {
                     int v = rem[k];
-                    if (v == p || v == c || v == nx) continue;
+                    if (v == p || v == c || v == nx || sameYZ(yz, v, p) || sameYZ(yz, v, c) || sameYZ(yz, v, nx)) continue;
                     if (pointInTri(yz[v * 2], yz[v * 2 + 1],
                             yz[p * 2], yz[p * 2 + 1], yz[c * 2], yz[c * 2 + 1], yz[nx * 2], yz[nx * 2 + 1])) {
                         inside = true;
@@ -662,6 +878,11 @@ public final class SplitMesh {
         tris[out++] = rem[1];
         tris[out++] = rem[2];
         return tris;
+    }
+
+    private static boolean sameYZ(float[] yz, int a, int b) {
+        float dy = yz[a * 2] - yz[b * 2], dz = yz[a * 2 + 1] - yz[b * 2 + 1];
+        return dy * dy + dz * dz < 1e-10f;
     }
 
     private static float cross2D(float[] yz, int a, int b, int c) {

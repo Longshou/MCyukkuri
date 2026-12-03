@@ -218,7 +218,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if (rubMover != null) elapsed = rubMover.peerRubTick() / 20f;
             int overlay = OverlayTexture.pack(0, entity.hurtTicks() > 0 || entity.deathTicks() > 0);
             var splitLook = !preview && !operated && !carried && !hatCarrier ? RemainsAssets.split() : null;
-            float splitElapsed = splitLook == null ? -1f : SplitHalfMesh.offerSplitElapsed(entity, entity.getAnimationId(), elapsed, partialTick);
+            float splitElapsed = splitLook == null ? -1f : SplitHalfMesh.offerSplitElapsed(entity.getAnimationId(), elapsed);
             if (splitLook != null && splitElapsed >= 2.2f) {
                 // F14 living split beat (2.2-4.0 s): swap masked by puff/seam to the cached two-half baked mesh,
                 // sized by synced healthRatio (matching BodyLife.freezeFood) so tick 79 hands off seamlessly to remains tick 0.

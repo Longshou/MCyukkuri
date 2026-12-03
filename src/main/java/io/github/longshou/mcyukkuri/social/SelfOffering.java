@@ -92,6 +92,24 @@ public final class SelfOffering extends Goal {
     static int askTicks(Temperament t) { return CannibalDrive.offerAskTicks(t); }
     /** Continuous borderline waver chance (~0.23 at gate edge, ~0.08 at boldness 60, 0 at boldness >= 80). */
     static double waverChance(Temperament t) { return CannibalDrive.offerWaverChance(t); }
+    private double composure() {
+        int affinity = recipient != null && entity.level() instanceof ServerLevel level
+                ? YukkuriWorldData.get(level).affinity(entity.getUUID(), recipient) : 0;
+        return CannibalDrive.offerComposure(entity.life().personality().temperament(), affinity);
+    }
+    /** Stat-chosen initial face for GIVE (0..1.5 s before crack): {@code teary_smile} or {@code cry}. */
+    public String giveStartFace() { return CannibalDrive.offerGiveFace(composure()); }
+    /** Authored moment row for GIVE matching {@link #giveStartFace()}. */
+    public String giveMoment() { return CannibalDrive.offerGiveMoment(composure()); }
+    /** Holds the stat-chosen ASK/INSIST face above nutrition-weakness baselines and decorative ambient flourishes. */
+    public String activityFace() {
+        if (phase == Phase.ASK) return CannibalDrive.offerAskFace(composure());
+        if (phase == Phase.INSIST) {
+            double c = composure();
+            return phaseTicks >= INSIST_CRY_TICK ? CannibalDrive.offerInsistMidFace(c) : CannibalDrive.offerInsistStartFace(c);
+        }
+        return "";
+    }
     private static boolean skipsWeepingRefusal(YukkuriEntity target) {
         return target.life().personality().temperament().is(Gate.SELFISH);
     }
@@ -306,10 +324,12 @@ public final class SelfOffering extends Goal {
             phase = Phase.ASK; phaseTicks = 0; lastReason = "ask";
             if (!callEmitted) emitCall();
             child.life().interrupt();
-            boolean shown = entity.showReaction("teary", "offer_ask", FaceTier.Tier.SHORT);
-            entity.beat("self_offer_ask", "teary", "offer_ask");
-            GameplayLog.event(entity, "offering", "phase=ASK recipient={} line=offer_ask shown={} askTicks={} elapsed={}",
-                    recipient, shown, askTicks, elapsed);
+            double c = composure();
+            String askFace = CannibalDrive.offerAskFace(c);
+            boolean shown = entity.showReaction(askFace, "offer_ask", FaceTier.Tier.SHORT);
+            entity.beat("self_offer_ask", askFace, "offer_ask");
+            GameplayLog.event(entity, "offering", "phase=ASK recipient={} line=offer_ask shown={} face={} composure={} askTicks={} elapsed={}",
+                    recipient, shown, askFace, String.format(Locale.ROOT, "%.2f", c), askTicks, elapsed);
             if (!skipsWeepingRefusal(child)) {
                 childRefused = true;
                 child.showReactionDelayed("teary", "offer_refuse", askTicks, 24);
@@ -339,10 +359,12 @@ public final class SelfOffering extends Goal {
         phaseTicks++;
         if (phase == Phase.ASK && phaseTicks >= askTicks) {
             phase = Phase.INSIST; phaseTicks = 0; lastReason = "insist";
-            boolean shown = entity.showReaction("teary", "offer_insist", FaceTier.Tier.SHORT);
-            entity.beat("self_offer_insist", "teary", "offer_insist");
-            GameplayLog.event(entity, "offering", "phase=INSIST recipient={} line=offer_insist shown={} elapsed={}",
-                    recipient, shown, elapsed);
+            double c = composure();
+            String insistFace = CannibalDrive.offerInsistStartFace(c);
+            boolean shown = entity.showReaction(insistFace, "offer_insist", FaceTier.Tier.SHORT);
+            entity.beat("self_offer_insist", insistFace, "offer_insist");
+            GameplayLog.event(entity, "offering", "phase=INSIST recipient={} line=offer_insist shown={} face={} composure={} elapsed={}",
+                    recipient, shown, insistFace, String.format(Locale.ROOT, "%.2f", c), elapsed);
             if (childRefused) {
                 child.showReactionDelayed("blank_cry", "offer_refuse", INSIST_TICKS, 30);
                 child.beat("self_offer_child_insist", "blank_cry", "offer_refuse");
@@ -355,8 +377,9 @@ public final class SelfOffering extends Goal {
                     GriefMath.kinLossId(entity.getUUID()), GriefMath.LOSS_TAU, 100);
         } else if (phase == Phase.INSIST) {
             if (phaseTicks == INSIST_CRY_TICK) {
-                entity.showReaction("cry", "", FaceTier.Tier.SHORT);
-                entity.beat("self_offer_insist_cry", "cry", "");
+                String midFace = CannibalDrive.offerInsistMidFace(composure());
+                entity.showReaction(midFace, "", FaceTier.Tier.SHORT);
+                entity.beat("self_offer_insist_cry", midFace, "");
             }
             if (phaseTicks == WAVER_TICK && !waverRolled && childRefused) {
                 waverRolled = true;
@@ -384,10 +407,12 @@ public final class SelfOffering extends Goal {
         entity.setPanicTicks(0);
         giveShown = false; splitClipLogged = false; crackFired = false; splitBeatLogged = false;
         phase = Phase.GIVE; // recipient stays set for the snapshot taken at death and the Goal presents the final words
+        double c = composure();
+        String giveFace = CannibalDrive.offerGiveFace(c);
         entity.body().damageCore("offering");
-        entity.beat("self_offer_give", "teary_smile", "offer_give");
-        GameplayLog.event(entity, "offering", "phase=GIVE recipient={} line=offer_give shown={} dying={} recipientNutrition={} elapsed={}",
-                recipient, giveShown, entity.body().dying(), child.life().nutrition(), elapsed);
+        entity.beat("self_offer_give", giveFace, "offer_give");
+        GameplayLog.event(entity, "offering", "phase=GIVE recipient={} line=offer_give shown={} face={} composure={} dying={} recipientNutrition={} elapsed={}",
+                recipient, giveShown, giveFace, String.format(Locale.ROOT, "%.2f", c), entity.body().dying(), child.life().nutrition(), elapsed);
     }
     /** A dying individual (core hurt for another reason) with a starving child close by gives that child its body too. */
     public boolean dedicate() {
@@ -414,9 +439,11 @@ public final class SelfOffering extends Goal {
         giveShown = false; splitClipLogged = false; crackFired = false; splitBeatLogged = false;
         lastReason = "dedicate";
         emitCall();
-        entity.beat("self_offer_give", "teary_smile", "offer_give");
-        GameplayLog.event(entity, "offering", "dedicated recipient={} recipientNutrition={} dying={}",
-                recipient, target.life().nutrition(), entity.body().dying());
+        double c = composure();
+        String giveFace = CannibalDrive.offerGiveFace(c);
+        entity.beat("self_offer_give", giveFace, "offer_give");
+        GameplayLog.event(entity, "offering", "dedicated recipient={} face={} composure={} recipientNutrition={} dying={}",
+                recipient, giveFace, String.format(Locale.ROOT, "%.2f", c), target.life().nutrition(), entity.body().dying());
         return true;
     }
     @Override public void stop() {

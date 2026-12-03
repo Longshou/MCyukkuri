@@ -2,9 +2,9 @@
   "status": "selected_for_runtime_pending_user_review",
   "source": "standards/yukkuri-library/drafts/remains",
   "exporter": "standards/yukkuri-library/drafts/remains/export.py",
-  "recipe_sha256": "f93bdd378304a4e4ce1bf2d500a043e7fb8ce979d78140739806cdb76e6828bf",
+  "recipe_sha256": "37a4c44b8d10c67dfdddb6400eec5bc5818bb4c6778e71a119752aa3d90594d3",
   "runtime_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/remains_forms.json",
-  "runtime_profile_sha256": "bc91436bbc1b79fd96c80a5e359d84dbd9781a071a6f2bf2dab4204ef3d0ae4a",
+  "runtime_profile_sha256": "da890a557a7a0d61c78f5bb196548f17751382bcfd0327c92d4a88b66fe0e6a8",
   "files": {
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu/remains_natural.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu/remains_natural.png",
@@ -845,6 +845,10 @@
     "src/main/resources/assets/mcyukkuri/textures/entity/remains/decal_splat.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/shared/decal_splat.png",
       "sha256": "44adc76f6df9623e3b7fbbdb1f3e3bb4948ffa194105267b6a4d8457dd956e19"
+    },
+    "src/main/resources/assets/mcyukkuri/textures/entity/remains/cut_core.png": {
+      "source": "standards/yukkuri-library/drafts/remains/assembled/shared/cut_core.png",
+      "sha256": "0d978874e41f00c0f73fe8e346c6597a1832f09660a986151b0818d3ec861ee2"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remains/cut_dough_rim.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/shared/cut_dough_rim.png",

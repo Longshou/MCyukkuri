@@ -263,9 +263,9 @@ public final class PresentationArbiter {
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
             return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, "smug");
         if(e.getBehaviorId().equals(Behaviors.ALICE_WATCH)||e.getBehaviorId().equals(Behaviors.ALICE_APPROACH))return e.getExpressionId();
-        // F14 self-offering GIVE / dedicate(): moment row is the single face authority, exempt from FaceGate and overriding poison/hurt/dying.
+        // F14 self-offering GIVE / dedicate(): stat-chosen moment row is the single face authority, exempt from FaceGate and overriding poison/hurt/dying.
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
-            return physical(Moments.face("behavior_self_offer_give", Math.max(0, e.level().getGameTime() - start) / 20f, "teary_smile"));
+            return physical(Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace()));
         String reaction=state.reactionFace();
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction;
         if(e.body().dying())return physical("blank_cry");

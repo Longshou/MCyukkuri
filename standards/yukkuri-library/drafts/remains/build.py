@@ -487,6 +487,7 @@ def split_texture(name):
     """Shared textures for self-offering split-in-half rendering:
     - cut_dough_rim: untinted 32x32 porous steamed-manju dough cross-section ring
     - cut_filling: neutral grayscale 32x32 moist paste texture, tinted at runtime by species filling palette
+    - cut_core: neutral grayscale 32x32 halved central core disc, tinted at runtime by species deep core filling palette
     - cut_empty: untinted 32x32 scooped empty dough peel inner wall
     - split_seam: 64x16 cylindrical skin overlay (u=0.5 front midline, u=0/1 back midline) for pre-split 1.5-2.2 s
     """
@@ -593,6 +594,43 @@ def split_texture(name):
             if rng.random() < 0.45:
                 dx, dy = rng.choice(((1, 0), (0, 1)))
                 px[(cx + dx) % s, (cy + dy) % s] = (min(255, v_hi - 3), min(255, v_hi - 3), min(255, v_hi - 3), 255)
+        return image
+
+    if name == 'cut_core':
+        # Neutral grayscale 32x32 halved central core (中枢馅) disc, tinted at runtime by species deep filling palette.
+        # Circular UV maps center=(0.5,0.5) and rim radius=14.5/32; dense concentric paste with a subtle darker boundary
+        # crease and a gentle moist center highlight so the halved core reads clearly on both dark and pale fillings.
+        c = (s - 1) * 0.5
+        rad = 14.5
+        for y in range(s):
+            for x in range(s):
+                dx, dy = (x - c) / rad, (y - c) / rad
+                r = math.hypot(dx, dy)
+                ang = math.atan2(dy, dx)
+                swirl = (0.55 * math.sin(r * 9.0 + ang * 2.0)
+                         + 0.45 * math.cos(r * 6.5 - ang * 3.0 + 0.8))
+                grain = rng.uniform(-4.0, 4.0)
+                if r >= 0.78:
+                    # Softly shaded dense-core boundary easing smoothly into the surrounding filling (no hard ring)
+                    edge_t = min(1.0, (r - 0.78) / 0.22)
+                    base = 222.0 - 26.0 * (edge_t * edge_t)
+                    val = round(base + 8 * swirl + grain)
+                else:
+                    # Denser inner core paste with gentle spherical dome shading and upper-front moist sheen
+                    dome = 236.0 - 18.0 * (r * r)
+                    hx, hy = dx + 0.18, dy + 0.18
+                    sheen = 18.0 * math.exp(-(hx * hx + hy * hy) / 0.16)
+                    val = round(dome + 9 * swirl + sheen + grain)
+                val = max(188, min(255, val))
+                px[x, y] = (val, val, val, 255)
+        # Fine dense-core dimples inside the disc (no hard specular outline)
+        for _ in range(14):
+            ang = rng.uniform(0, two_pi)
+            rr = rng.uniform(0.15, 0.78) * rad
+            cx, cy = round(c + math.cos(ang) * rr), round(c + math.sin(ang) * rr)
+            if 0 <= cx < s and 0 <= cy < s:
+                v_dark = rng.randint(196, 214)
+                px[cx, cy] = (v_dark, v_dark, v_dark, 255)
         return image
 
     if name == 'cut_empty':

@@ -35,8 +35,8 @@ final class RemainsAssets {
     /** Two-half split layout and shared cut/seam textures exported under top-level {@code "split"} in {@code remains_forms.json}. */
     record SplitLook(float halfDx,float halfRollDeg,float halfDy,
                      float shrinkXzMin,float shrinkXzSpan,float shrinkYMin,float shrinkYSpan,
-                     float scoopDepth,float emptyCutoff,float widthScale,boolean accessoryRight,
-                     ResourceLocation rim,ResourceLocation filling,ResourceLocation empty,ResourceLocation seam){
+                     float scoopDepth,float emptyCutoff,float widthScale,
+                     ResourceLocation rim,ResourceLocation filling,ResourceLocation core,ResourceLocation empty,ResourceLocation seam){
         float scaleXz(float r){return shrinkXzMin+shrinkXzSpan*Math.clamp(r,0f,1f);}
         float scaleY(float r){return shrinkYMin+shrinkYSpan*Math.clamp(r,0f,1f);}
     }
@@ -62,9 +62,8 @@ final class RemainsAssets {
                 split=new SplitLook(s.get("half_dx").getAsFloat(),s.get("half_roll_deg").getAsFloat(),s.get("half_dy").getAsFloat(),
                         sxz.get(0).getAsFloat(),sxz.get(1).getAsFloat(),sy.get(0).getAsFloat(),sy.get(1).getAsFloat(),
                         s.get("scoop_depth").getAsFloat(),s.get("empty_cutoff").getAsFloat(),s.get("width_scale").getAsFloat(),
-                        !"left".equals(s.get("accessory_side").getAsString()),
                         shared(tex.get("rim").getAsString()),shared(tex.get("filling").getAsString()),
-                        shared(tex.get("empty").getAsString()),shared(tex.get("seam").getAsString()));
+                        shared(tex.get("core").getAsString()),shared(tex.get("empty").getAsString()),shared(tex.get("seam").getAsString()));
             }
             for(var entry:data.getAsJsonObject("forms").entrySet())FORMS.put(entry.getKey(),entry(entry.getValue().getAsJsonObject()));
             for(var entry:data.getAsJsonObject("water").entrySet())WATER.put(entry.getKey(),entry(entry.getValue().getAsJsonObject()));

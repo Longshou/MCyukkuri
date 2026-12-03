@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.pose.SplitMesh;
@@ -21,18 +20,17 @@ import org.joml.Vector3f;
 import org.slf4j.LoggerFactory;
 
 /**
- * Cached runtime two-half baked geometry for F14 self-offering bodies (living {@code 2.2-4.0 s} cleave and {@code offered} remains).
+ * Cached runtime two-half baked geometry for F14/G8 self-offering bodies (living {@code 2.2-4.0 s} cleave and {@code offered} remains).
  *
- * <p>Each {@link BakeKey} is skinned, clipped along {@code x = bodyCenterX}, capped (outer dough rim, unit-depth inner cavity wall,
- * ear-clipped filling/empty interior), and indexed with lower convex ground-contact hulls ONCE and cached in a bounded LRU cache.
- * Per-frame rendering performs zero geometry rebuilds and zero allocations: only pose transforms and vertex replays.</p>
+ * <p>Each {@link BakeKey} is skinned (body, hair, face, and headwear together), clipped along {@code x = bodyCenterX}, capped
+ * (outer dough rim, unit-depth inner cavity wall, filling annulus, and halved central core disc), and indexed with lower convex
+ * ground-contact hulls ONCE and cached in a bounded LRU cache. Per-frame rendering performs zero geometry rebuilds and zero
+ * allocations: only pose transforms and vertex replays.</p>
  */
 final class SplitHalfMesh {
     private static final int MAX_BAKES = 64;
     private static final Map<BakeKey, SplitHalfMesh> BAKES = new BoundedRenderCache<>(MAX_BAKES);
     private static final Map<YukkuriView, Integer> PUFF_STAGE = new WeakHashMap<>();
-    /** Latches tick 0 of an irreversible offer_give split so the halves never snap back to whole when speech ends before tick 80. */
-    private static final Map<YukkuriView, Long> OFFER_SPLIT_START = new WeakHashMap<>();
     private static long frameNanos, windowStart, bakeNanos;
     private static int frames, bakes;
 
@@ -41,34 +39,11 @@ final class SplitHalfMesh {
     static void reload() {
         BAKES.clear();
         PUFF_STAGE.clear();
-        OFFER_SPLIT_START.clear();
     }
 
     /** Elapsed seconds of the living F14 self-offering split beat, or negative when not splitting. */
-    static float offerSplitElapsed(YukkuriView entity, String action, float clock, float partialTick) {
-        if (YukkuriAction.OFFER_SPLIT.id().equals(action)) return clock;
-        long now = entity.level().getGameTime();
-        Long latched = OFFER_SPLIT_START.get(entity);
-        if (latched != null) {
-            long since = now - latched;
-            if (since >= 0 && since <= 95) return (since + partialTick) / 20f;
-            OFFER_SPLIT_START.remove(entity);
-        }
-        // Fallback before wp-offering-perf switches GIVE to SELF_OFFER_GIVE (offer_split): GriefLife.dying fires the priority-3
-        // offer_give line on tick 0 of the 80-tick dying state; latching prevents snap-back after speechEnd (~70t) until death (80t).
-        String key = entity.getDialogueKey();
-        if (key != null && !key.isEmpty()) {
-            var line = NativeDialogue.byKey(key);
-            if (line != null && line.events().contains("offer_give")) {
-                long start = entity.speechStart();
-                long since = now - start;
-                if (since >= 0 && since <= 95) {
-                    OFFER_SPLIT_START.put(entity, start);
-                    return (since + partialTick) / 20f;
-                }
-            }
-        }
-        return -1f;
+    static float offerSplitElapsed(String action, float clock) {
+        return YukkuriAction.OFFER_SPLIT.id().equals(action) ? clock : -1f;
     }
 
     static SplitHalfMesh get(String asset, RemainsAssets.Look look, YukkuriModel.RemainsInputs shape) {
@@ -84,27 +59,21 @@ final class SplitHalfMesh {
     }
 
     private final String asset;
-    private final RenderType[] leftTypes, rightTypes, accTypes;
-    private final SplitMesh.Track[] leftTracks, rightTracks, accTracks;
+    private final RenderType[] leftTypes, rightTypes;
+    private final SplitMesh.Track[] leftTracks, rightTracks;
     private final SplitMesh.BodySplit body;
-    private final float[] accHullXY;
     private final float[] contactScratch = new float[2];
-    private final float[] accContactScratch = new float[2];
 
     private SplitHalfMesh(String asset,
                           RenderType[] leftTypes, SplitMesh.Track[] leftTracks,
                           RenderType[] rightTypes, SplitMesh.Track[] rightTracks,
-                          RenderType[] accTypes, SplitMesh.Track[] accTracks,
-                          SplitMesh.BodySplit body, float[] accHullXY) {
+                          SplitMesh.BodySplit body) {
         this.asset = asset;
         this.leftTypes = leftTypes;
         this.leftTracks = leftTracks;
         this.rightTypes = rightTypes;
         this.rightTracks = rightTracks;
-        this.accTypes = accTypes;
-        this.accTracks = accTracks;
         this.body = body;
-        this.accHullXY = accHullXY;
     }
 
     private static SplitHalfMesh bake(BakeKey key) {
@@ -113,12 +82,11 @@ final class SplitHalfMesh {
         var bodyRec = new Recorder();
         var surfaceBuf = new RawTrack();
         var surfaceWriter = new Writer(surfaceBuf);
-        var accRec = new Recorder();
         var origin = new PoseStack();
 
         model.renderRemainsSplit(key, key.shape(), key.look(), origin,
                 bodyRec.getBuffer(RenderType.entityCutoutNoCull(key.look().texture())),
-                bodyRec, surfaceWriter, accRec, RemainsBake.LIGHT, RemainsBake.OVERLAY);
+                bodyRec, surfaceWriter, RemainsBake.LIGHT, RemainsBake.OVERLAY);
 
         List<RenderType> lTypes = new ArrayList<>(), rTypes = new ArrayList<>();
         List<SplitMesh.Track> lTracks = new ArrayList<>(), rTracks = new ArrayList<>();
@@ -136,35 +104,16 @@ final class SplitHalfMesh {
             }
         }
 
-        List<RenderType> aTypes = new ArrayList<>();
-        List<SplitMesh.Track> aTracks = new ArrayList<>();
-        List<float[]> accPts = new ArrayList<>();
-        for (var entry : accRec.tracks.entrySet()) {
-            var raw = entry.getValue();
-            if (raw.count == 0) continue;
-            aTypes.add(entry.getKey());
-            aTracks.add(new SplitMesh.Track(
-                    Arrays.copyOf(raw.floats, raw.count * SplitMesh.FLOATS_PER_VERTEX),
-                    Arrays.copyOf(raw.ints, raw.count * SplitMesh.INTS_PER_VERTEX),
-                    raw.count));
-            for (int v = 0; v < raw.count; v++) {
-                int f = v * SplitMesh.FLOATS_PER_VERTEX;
-                accPts.add(new float[]{raw.floats[f], raw.floats[f + 1]});
-            }
-        }
-
         var bodySplit = SplitMesh.buildBodySplit(surfaceBuf.floats, surfaceBuf.count, planeX);
-        float[] accHull = buildLowerHull(accPts, planeX, bodySplit.crownY());
         return new SplitHalfMesh(key.asset(),
                 lTypes.toArray(new RenderType[0]), lTracks.toArray(new SplitMesh.Track[0]),
                 rTypes.toArray(new RenderType[0]), rTracks.toArray(new SplitMesh.Track[0]),
-                aTypes.toArray(new RenderType[0]), aTracks.toArray(new SplitMesh.Track[0]),
-                bodySplit, accHull);
+                bodySplit);
     }
 
     /**
-     * Replays both halves, their cross-section caps (outer rim, scooped inner cavity wall, tinted filling or empty peel),
-     * and the intact unsplit accessory on the designated side. Zero geometry rebuilds per frame.
+     * Replays both halves (body + split headwear) and their cross-section caps (outer rim, scooped inner cavity wall,
+     * species-tinted filling annulus, and halved central core disc). Zero geometry rebuilds per frame.
      */
     void renderHalves(RemainsAssets.SplitLook split, float progress,
                       float rLeft, float sxLeft, float syLeft, float szLeft,
@@ -173,12 +122,6 @@ final class SplitHalfMesh {
         long start = ClientConfig.woundPerfLog() ? System.nanoTime() : 0;
         renderHalf(true, split, progress, rLeft, sxLeft, syLeft, szLeft, rotStage, pose, buffers, light, overlay);
         renderHalf(false, split, progress, rRight, sxRight, syRight, szRight, rotStage, pose, buffers, light, overlay);
-        if (accTracks.length > 0) {
-            boolean accLeft = !split.accessoryRight();
-            renderAccessory(accLeft, split, progress,
-                    accLeft ? sxLeft : sxRight, accLeft ? syLeft : syRight,
-                    pose, buffers, light, overlay);
-        }
         if (start != 0) report(System.nanoTime() - start);
     }
 
@@ -244,67 +187,35 @@ final class SplitHalfMesh {
                     light, overlay, 255, 255, 255);
             pose.popPose();
         }
-        // 3. Recessed interior cross-section cap: F6 species-colored moist paste, or untinted empty dough peel
-        if (cap.interiorVertices() > 0) {
+        // 3. Recessed interior cross-section cap: species filling annulus + halved central core (中枢馅), or empty dough peel
+        if (cap.interiorVertices() > 0 || cap.coreVertices() > 0) {
             pose.pushPose();
             if (recess > 0.0005f) pose.translate(sign * recess, 0f, 0f);
             if (empty) {
-                replayFlat(cap.interior(), cap.interiorVertices(), pose,
-                        buffers.getBuffer(RenderType.entityCutoutNoCull(split.empty())), light, overlay, 255, 255, 255);
+                var emptyBuf = buffers.getBuffer(RenderType.entityCutoutNoCull(split.empty()));
+                if (cap.interiorVertices() > 0) replayFlat(cap.interior(), cap.interiorVertices(), pose, emptyBuf, light, overlay, 255, 255, 255);
+                if (cap.coreVertices() > 0) replayFlat(cap.core(), cap.coreVertices(), pose, emptyBuf, light, overlay, 255, 255, 255);
             } else {
-                Vector3f core = HairWoundAssets.coreColourFor(asset);
                 float rotMul = rotStage == 2 ? 0.65f : rotStage == 1 ? 0.85f : 1f;
-                int cr = Math.clamp(Math.round(core.x * rotMul), 0, 255);
-                int cg = Math.clamp(Math.round(core.y * rotMul), 0, 255);
-                int cb = Math.clamp(Math.round(core.z * rotMul), 0, 255);
-                replayFlat(cap.interior(), cap.interiorVertices(), pose,
-                        buffers.getBuffer(RenderType.entityCutoutNoCull(split.filling())), light, overlay, cr, cg, cb);
+                if (cap.interiorVertices() > 0) {
+                    Vector3f fill = HairWoundAssets.coreColourFor(asset);
+                    int cr = Math.clamp(Math.round(fill.x * rotMul), 0, 255);
+                    int cg = Math.clamp(Math.round(fill.y * rotMul), 0, 255);
+                    int cb = Math.clamp(Math.round(fill.z * rotMul), 0, 255);
+                    replayFlat(cap.interior(), cap.interiorVertices(), pose,
+                            buffers.getBuffer(RenderType.entityCutoutNoCull(split.filling())), light, overlay, cr, cg, cb);
+                }
+                if (cap.coreVertices() > 0) {
+                    Vector3f deep = HairWoundAssets.deepFillingFor(asset);
+                    int dr = Math.clamp(Math.round(deep.x * rotMul), 0, 255);
+                    int dg = Math.clamp(Math.round(deep.y * rotMul), 0, 255);
+                    int db = Math.clamp(Math.round(deep.z * rotMul), 0, 255);
+                    replayFlat(cap.core(), cap.coreVertices(), pose,
+                            buffers.getBuffer(RenderType.entityCutoutNoCull(split.core())), light, overlay, dr, dg, db);
+                }
             }
             pose.popPose();
         }
-        pose.popPose();
-    }
-
-    /**
-     * Renders the intact unsplit accessory on its host half without squashing it flat as the half shrinks;
-     * follows the host half's crown downward and clamps to {@code y >= 0} so it rests cleanly on the ground beside an empty peel.
-     */
-    private void renderAccessory(boolean left, RemainsAssets.SplitLook split, float progress, float sx, float sy,
-                                 PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        float sign = left ? -1f : 1f;
-        float rollDeg = -sign * split.halfRollDeg() * progress;
-        float shiftX = sign * split.halfDx() * progress;
-        SplitMesh.contactAtRoll(left ? body.leftHullXY() : body.rightHullXY(), body.planeX(), rollDeg, contactScratch);
-        float contactX = contactScratch[0], minY = contactScratch[1];
-        float pivotX = contactX + shiftX;
-
-        double rad = Math.toRadians(rollDeg);
-        float cos = (float) Math.cos(rad), sin = (float) Math.sin(rad);
-        float crownRollX = body.planeX() - body.crownY() * sin + shiftX;
-        float crownRollY = body.crownY() * cos - minY;
-        float crownScaledX = pivotX + (crownRollX - pivotX) * sx;
-        float crownScaledY = crownRollY * sy;
-
-        // Relax the intact accessory's roll smoothly toward level (0 deg) as its host half flattens toward an empty peel,
-        // so wide ribbons/hats rest flat atop the empty peel instead of propping up on one tilted corner.
-        float upright = Math.clamp((sy - 0.18f) / 0.82f, 0f, 1f);
-        float accRollDeg = rollDeg * upright;
-        double accRad = Math.toRadians(accRollDeg);
-        float accAnchorX = body.planeX() - body.crownY() * (float) Math.sin(accRad);
-        float accAnchorY = body.crownY() * (float) Math.cos(accRad);
-
-        float tx = crownScaledX - accAnchorX;
-        float ty = crownScaledY - accAnchorY;
-        SplitMesh.contactAtRoll(accHullXY, body.planeX(), accRollDeg, accContactScratch);
-        float accLowest = accContactScratch[1] + ty;
-        if (accLowest < 0f) ty -= accLowest;
-
-        pose.pushPose();
-        pose.translate(tx, ty, 0f);
-        pose.translate(body.planeX(), 0f, 0f);
-        pose.mulPose(Axis.ZP.rotationDegrees(accRollDeg));
-        pose.translate(-body.planeX(), 0f, 0f);
-        replayTracks(accTypes, accTracks, pose, buffers, light, overlay);
         pose.popPose();
     }
 
@@ -376,38 +287,6 @@ final class SplitHalfMesh {
                     .setLight(light)
                     .setNormal(last, floats[f + 5], floats[f + 6], floats[f + 7]);
         }
-    }
-
-    private static float[] buildLowerHull(List<float[]> pts, float fallbackX, float fallbackY) {
-        if (pts.isEmpty()) return new float[]{fallbackX, fallbackY};
-        float[][] sorted = pts.toArray(new float[0][]);
-        Arrays.sort(sorted, (a, b) -> {
-            int c = Float.compare(a[0], b[0]);
-            return c != 0 ? c : Float.compare(a[1], b[1]);
-        });
-        List<float[]> hull = new ArrayList<>();
-        for (float[] p : sorted) {
-            if (!hull.isEmpty()) {
-                float[] last = hull.getLast();
-                if (Math.abs(p[0] - last[0]) < 1e-4f) {
-                    if (p[1] < last[1]) last[1] = p[1];
-                    continue;
-                }
-            }
-            while (hull.size() >= 2) {
-                float[] a = hull.get(hull.size() - 2);
-                float[] b = hull.get(hull.size() - 1);
-                if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) <= 1e-6f) hull.removeLast();
-                else break;
-            }
-            hull.add(new float[]{p[0], p[1]});
-        }
-        float[] out = new float[hull.size() * 2];
-        for (int i = 0; i < hull.size(); i++) {
-            out[i * 2] = hull.get(i)[0];
-            out[i * 2 + 1] = hull.get(i)[1];
-        }
-        return out;
     }
 
     private static void report(long nanos) {

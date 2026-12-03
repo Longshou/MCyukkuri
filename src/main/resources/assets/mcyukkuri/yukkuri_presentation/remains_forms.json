@@ -162,10 +162,10 @@
     "scoop_depth": 0.18,
     "empty_cutoff": 0.02,
     "width_scale": 1.6,
-    "accessory_side": "right",
     "textures": {
       "rim": "cut_dough_rim",
       "filling": "cut_filling",
+      "core": "cut_core",
       "empty": "cut_empty",
       "seam": "split_seam"
     }

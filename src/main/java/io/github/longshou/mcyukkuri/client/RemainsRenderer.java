@@ -98,9 +98,10 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
         mesh.renderHalves(split,1f,rLeft,sxL,syL,szL,rRight,sxR,syR,szR,rot,pose,buffers,light,overlay);
         pose.popPose();
         if(stem!=null){
-            boolean stemLeft=!split.accessoryRight();
+            var root=FamilyGeometry.root(stem.mother());
+            boolean stemLeft=root.x<0;
             float sx=stemLeft?sxL:sxR,sy=stemLeft?syL:syR,sz=stemLeft?szL:szR;
-            Vec3 anchor=mesh.transformHostAnchor(FamilyGeometry.root(stem.mother()),split,stemLeft,1f,sx,sy,sz).scale(drawScale);
+            Vec3 anchor=mesh.transformHostAnchor(root,split,stemLeft,1f,sx,sy,sz).scale(drawScale);
             float hostRoll=(stemLeft?1f:-1f)*split.halfRollDeg();
             float heldScale=world?1:drawScale/renderScale(data);
             pose.pushPose();pose.scale(heldScale,heldScale,heldScale);

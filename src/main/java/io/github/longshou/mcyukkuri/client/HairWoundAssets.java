@@ -28,15 +28,17 @@ final class HairWoundAssets {
     /** Stem drain skin tint per stage: a cool grey dulling (not a tan or burn) that deepens as the stem drains the bearer (project design). */
     static final int[] DRAIN_TINT={0xF0EEF0,0xDEDCE0,0xCCCAD2};
     static final class Palette {
-        final Vector3f core;
+        final Vector3f core, deep;
         final float[][] cavityColours,coreColours;
         /** Prop look of a loose filling lump (textures/props/core_filling_<palette>.png) and the packed RGB that tints a floor splat. */
         final String lump;
         final int splat;
         Palette(String name,JsonObject data){
             core=vector(data.getAsJsonArray("core_color"));
+            var leak=data.getAsJsonObject("leak");
+            deep=vector(leak.getAsJsonArray("deep"));
             lump="core_filling_"+name;
-            var lit=data.getAsJsonObject("leak").getAsJsonArray("lit");
+            var lit=leak.getAsJsonArray("lit");
             splat=lit.get(0).getAsInt()<<16|lit.get(1).getAsInt()<<8|lit.get(2).getAsInt();
             cavityColours=rows(data.getAsJsonArray("cavity_controls"));
             coreColours=rows(data.getAsJsonArray("core_levels"));
@@ -133,6 +135,8 @@ final class HairWoundAssets {
     static float[] cavityColoursFor(String id,int ring){float[] row=palette(id).cavityColours[ring];return new float[]{row[3],row[4],row[5]};}
     static float[] coreColoursFor(String id,int ring){float[] row=palette(id).coreColours[ring];return new float[]{row[3],row[4],row[5]};}
     static Vector3f coreColourFor(String id){return palette(id).core;}
+    /** Deep dense central-core filling RGB from the species filling palette ({@code leak.deep}). */
+    static Vector3f deepFillingFor(String id){return palette(id).deep;}
     /** The filling of the species with this model id (null: unknown source, the generic filling): its lump prop look and splat tint. */
     static String lumpLook(String id){return palette(id).lump;}
     static int splatTint(String id){return palette(id).splat;}

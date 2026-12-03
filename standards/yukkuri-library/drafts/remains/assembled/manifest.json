@@ -1,6 +1,6 @@
 {
-  "recipe_sha256": "f93bdd378304a4e4ce1bf2d500a043e7fb8ce979d78140739806cdb76e6828bf",
-  "builder_sha256": "615cd974bcebe642dcfdca0de84b7a3c419e00aca921d3526980a72079020805",
+  "recipe_sha256": "37a4c44b8d10c67dfdddb6400eec5bc5818bb4c6778e71a119752aa3d90594d3",
+  "builder_sha256": "a88d73fde4a0f3243df7e6dbe902933de7708c3d9023fa1d88588a6200763753",
   "standard_confirmation": "standards/yukkuri-library/provenance/standard-expressions.json",
   "atlases": {
     "reimu": {
@@ -699,6 +699,7 @@
     "decal_leak": "64f22a55654cfc347f8b2e5d0ec2a2165b7ac5fbff6739c019dfd35cc9d780a2",
     "decal_residue": "bab1dbfbec4abd4b68a2223bd0b282d1a41f0d738d7a68d217f171f1d7e458e6",
     "decal_splat": "44adc76f6df9623e3b7fbbdb1f3e3bb4948ffa194105267b6a4d8457dd956e19",
+    "cut_core": "0d978874e41f00c0f73fe8e346c6597a1832f09660a986151b0818d3ec861ee2",
     "cut_dough_rim": "ad2a02f79caabe9114a81d5ed1749afd1deb1358b3a4124827bd70d3e6f037de",
     "cut_empty": "03ab36d4a75aceea553b727beaefa5766e35380de9a49936f06d96eb68e8d6ad",
     "cut_filling": "381b7b9b5c9d013241f90009ed08a286e2f6403041c9ed941b22eea32acc54b6",

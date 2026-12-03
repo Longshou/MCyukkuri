@@ -67,4 +67,51 @@ class OfferedMealTest {
         assertEquals(97, CannibalDrive.offerAskTicks(edge));
         assertTrue(CannibalDrive.offerWaverChance(edge) > 0.22 && CannibalDrive.offerWaverChance(edge) < 0.24);
     }
+
+    @Test
+    void offeringFacesShiftFromCryingToTearySmileAcrossOverlappingComposureRanges() {
+        // Calm, loving, resolved parent (BD-20 desperate profile): teary_smile across ASK, INSIST, and GIVE.
+        var serene = new Temperament(55, 95, 85, 90, 70);
+        double sereneScore = CannibalDrive.offerComposure(serene, 100);
+        assertTrue(sereneScore >= CannibalDrive.OFFER_INSIST_HOLD_SMILE);
+        assertEquals("teary_smile", CannibalDrive.offerAskFace(sereneScore));
+        assertEquals("teary_smile", CannibalDrive.offerInsistStartFace(sereneScore));
+        assertEquals("teary_smile", CannibalDrive.offerInsistMidFace(sereneScore));
+        assertEquals("teary_smile", CannibalDrive.offerGiveFace(sereneScore));
+        assertEquals("behavior_self_offer_give", CannibalDrive.offerGiveMoment(sereneScore));
+
+        // Overlapping range: high self-control + love compensates moderate boldness (55) into teary_smile.
+        var composedModerateBold = new Temperament(55, 90, 55, 80, 85);
+        double compScore = CannibalDrive.offerComposure(composedModerateBold, 80);
+        assertTrue(compScore >= CannibalDrive.OFFER_ASK_SMILE && compScore < CannibalDrive.OFFER_INSIST_HOLD_SMILE);
+        assertEquals("teary_smile", CannibalDrive.offerAskFace(compScore));
+        assertEquals("teary_smile", CannibalDrive.offerInsistStartFace(compScore));
+        assertEquals("teary", CannibalDrive.offerInsistMidFace(compScore));
+        assertEquals("teary_smile", CannibalDrive.offerGiveFace(compScore));
+
+        // Overlapping range: high boldness + love compensates moderate self-control (50) into teary_smile.
+        var boldModerateCalm = new Temperament(55, 90, 70, 85, 50);
+        double boldScore = CannibalDrive.offerComposure(boldModerateCalm, 90);
+        assertTrue(boldScore >= CannibalDrive.OFFER_ASK_SMILE && boldScore < CannibalDrive.OFFER_INSIST_HOLD_SMILE);
+        assertEquals("teary_smile", CannibalDrive.offerAskFace(boldScore));
+
+        // Timid wavering parent (BD-20 waver profile): cries through ASK/INSIST, steels into teary_smile at GIVE.
+        var waver = new Temperament(55, 95, 40, 80, 70);
+        double waverScore = CannibalDrive.offerComposure(waver, 100);
+        assertTrue(waverScore >= CannibalDrive.OFFER_GIVE_SMILE && waverScore < CannibalDrive.OFFER_ASK_SMILE);
+        assertEquals("teary", CannibalDrive.offerAskFace(waverScore));
+        assertEquals("teary", CannibalDrive.offerInsistStartFace(waverScore));
+        assertEquals("cry", CannibalDrive.offerInsistMidFace(waverScore));
+        assertEquals("teary_smile", CannibalDrive.offerGiveFace(waverScore));
+
+        // Desperate, timid, impulsive parent: keeps crying faces through ASK, INSIST, and GIVE.
+        var desperateTimid = new Temperament(55, 85, 40, 75, 30);
+        double despScore = CannibalDrive.offerComposure(desperateTimid, 80);
+        assertTrue(despScore < CannibalDrive.OFFER_GIVE_SMILE);
+        assertEquals("teary", CannibalDrive.offerAskFace(despScore));
+        assertEquals("teary", CannibalDrive.offerInsistStartFace(despScore));
+        assertEquals("cry", CannibalDrive.offerInsistMidFace(despScore));
+        assertEquals("cry", CannibalDrive.offerGiveFace(despScore));
+        assertEquals("behavior_self_offer_give_cry", CannibalDrive.offerGiveMoment(despScore));
+    }
 }

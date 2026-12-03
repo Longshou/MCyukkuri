@@ -2034,12 +2034,7 @@
           "clip": "offer_plea",
           "intensity": 1,
           "tempo": 1,
-          "faces": [
-            [
-              0,
-              "teary"
-            ]
-          ]
+          "faces": []
         }
       ]
     },
@@ -2050,16 +2045,7 @@
           "clip": "offer_plea",
           "intensity": 1,
           "tempo": 1,
-          "faces": [
-            [
-              0,
-              "teary"
-            ],
-            [
-              1.6,
-              "cry"
-            ]
-          ]
+          "faces": []
         }
       ]
     },
@@ -2074,6 +2060,30 @@
             [
               0,
               "teary_smile"
+            ],
+            [
+              1.5,
+              "impact_teary"
+            ],
+            [
+              2.2,
+              "dying_closed"
+            ]
+          ]
+        }
+      ]
+    },
+    "behavior_self_offer_give_cry": {
+      "loop": false,
+      "steps": [
+        {
+          "clip": "offer_split",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "cry"
             ],
             [
               1.5,
