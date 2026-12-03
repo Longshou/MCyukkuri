@@ -48,9 +48,11 @@ class DemoRecordTimelineTests(unittest.TestCase):
         start_gt = 1000
         frames = self._sample_frames(start_gt=start_gt, first_tick=80, last_tick=260, step=2)
         logs = [
-            # Out-of-window noise before scene start must be ignored.
+            # Out-of-window noise before scene start and hold-phase chatter ending before first captured frame must be ignored.
             _ev('speech', 'reimu', 1, UUID_SOFT, 950,
                 'line event=idle line=old key=dialogue.mcyukkuri.deficient.babble until=990 voiceTier=adult shown=旧台词'),
+            _ev('speech', 'reimu', 1, UUID_SOFT, 1000,
+                'line event=lesson_learned line=hold_chatter key=dialogue.mcyukkuri.deficient.babble until=1060 voiceTier=adult shown=定格期台词'),
             # Initial dense trace states.
             _trace(1080, UUID_SOFT, face='neutral', animation='idle'),
             _trace(1080, UUID_TOUGH, face='neutral', animation='idle'),

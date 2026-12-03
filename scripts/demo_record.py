@@ -184,6 +184,7 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
     if not frames:
         raise ValueError('frames.json is empty')
     start_gt = int(frames[0]['gameTime']) - int(frames[0]['tick'])
+    first_gt = int(frames[0]['gameTime'])
     end_gt = int(frames[-1]['gameTime'])
 
     actor_species = {}
@@ -372,9 +373,15 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
             tag = f'{tag}·{REASON_LABELS[beat["reason"]]}'
         beat['label'] = tag
 
+    # Keep only events overlapping the captured video window [first_gt, end_gt] (excluding hold-phase setup chatter).
+    player_actions = [a for a in player_actions if a['end_tick'] > first_gt]
+    speeches = [s for s in speeches if s['end_tick'] > first_gt]
+    beats = [b for b in beats if b['end_tick'] > first_gt]
+
     return dict(
         scene=scene_meta or {},
         start_game_time=start_gt,
+        first_game_time=first_gt,
         end_game_time=end_gt,
         actors={uid: dict(name=actor_names[uid], species=actor_species[uid]) for uid, _ in actor_order},
         player_actions=player_actions,
