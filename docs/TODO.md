@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| F5 修法与看点登记 | `.worktrees/docs-f5-landed` | docs/TODO.md scripts/playtest_watch.json |
 
 ## 计划与优先级（12-03）
 
