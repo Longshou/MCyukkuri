@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | F15 宠物对主人按关系称呼 | `.worktrees/wp-owner-address` | dialogue/*, SpeechAddress, LearnedFear, AnswerBeat, PunishmentReaction, StruckResponse, OperationLife, BadgeArcs |
 | F7 挨打递减 | `.worktrees/wp-wound-damping` | body/BodyLife.java(伤害→情绪), mind/MindLife.java(wounded) |
+| F14 请吃了我完整演出 | `.worktrees/wp-offering-perf` | social/SelfOffering.java, social/GriefLife.java, family/*Attendance*, PresentationArbiter, 场景 offering |
 
 ## 计划与优先级（12-03）
 
