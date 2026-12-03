@@ -2468,7 +2468,7 @@ def _discipline_check(window):
         return f'Six scolds 3 s apart must yield strictly diminishing unease shocks, got {scold_felts}'
     flick_fears = [int(m.group(2)) - int(m.group(1))
                    for u, t, msg in _dc_rows(window, 'punishment', 'victim ')
-                   if u == _dc_c and t - start >= 2990 and _field(msg, 'incident') == 'flick'
+                   if u == _dc_c and t - start >= 2990 and _field(msg, 'incident') == 'hurt'
                    for m in [re.search(r'fear=(\d+) -> (\d+)', msg)] if m]
     flick_felts = [float(_field(msg, 'felt'))
                    for u, t, msg in _dc_rows(window, 'mind', 'shock ')

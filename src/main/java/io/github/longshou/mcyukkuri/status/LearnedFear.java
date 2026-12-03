@@ -167,6 +167,7 @@ public final class LearnedFear {
         @Override public boolean requiresUpdateEveryTick() { return true; }
 
         @Override public void tick() {
+            if (ticks >= (toNest ? NEST_BUDGET : RETREAT_BUDGET)) return;
             var danger=holder==null?Vec3.atCenterOf(fire):holder.position();
             if(++ticks<=WARNING_TICKS){
                 body.getLookControl().setLookAt(danger.x,danger.y,danger.z);
