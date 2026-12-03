@@ -3,7 +3,7 @@ import json
 import re
 import unittest
 
-from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _uuid_text, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
+from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _uuid_text, _verify_carrion, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
 from smoke_fate import fates
 
 
@@ -316,6 +316,130 @@ class RainMotionFaults(unittest.TestCase):
     def test_a_run_clip_on_a_standing_body_is_a_fault(self):
         rows = [self.state(t, 100.0, -.1, 'run') for t in range(5)]
         self.assertEqual(self.faults(rows, 3)[1], [('second', 3), ('second', 4)])
+
+
+class CarrionG6SceneAndVerifier(unittest.TestCase):
+    def _fixture(self):
+        pens = (
+            ('guard', 'partner_guard', 'mate_guard', 'starving_guard', (-18.0, 0.0), '1.0', 'GUARD', 'body-guard'),
+            ('refuse', 'partner_refuse', 'mate_refuse', 'starving_refuse', (0.0, -20.0), '1.0', 'GUARD', 'body-refuse'),
+            ('low', 'partner_low', 'mate_brief', 'starving_eat', (18.0, 0.0), '0.41', 'WITNESS', 'body-low'),
+        )
+        lines, trace = [], []
+
+        def st(actor, tick, pos, anim='idle', face='neutral'):
+            return '[trace] ' + json.dumps(dict(k='st', u=actor, t=tick, st=dict(p=[pos[0], 64.0, pos[1]], animation=anim, face=face)))
+
+        for label, p_slot, m_slot, e_slot, (bx, bz), strength, mode, body_id in pens:
+            p = _uuid_text('carrion', p_slot)
+            m = _uuid_text('carrion', m_slot)
+            e = _uuid_text('carrion', e_slot)
+            trace.append(st(p, 195, (bx, bz)))
+            lines.append(f'[body] reimu #1 uuid={p} t=200 dim=minecraft:overworld pos=0 death settled into remains; cause=core hurt (status) food=6.0')
+            lines.append(f'[emotion] chen #2 uuid={m} t=130 dim=minecraft:overworld pos=0 course begun kind=grief strength=0.2 length=400 about=null at=null')
+            lines.append(f'[emotion] chen #2 uuid={m} t=200 dim=minecraft:overworld pos=0 course renewed kind=grief strength={strength} length=900 about={p} at=0')
+            if label == 'low':
+                lines.append(f'[emotion] chen #2 uuid={m} t=200 dim=minecraft:overworld pos=0 bereave band=brief closeness=0.41 mag=12.0 lost={p}')
+                trace.append(st(m, 210, (bx + 2.0, bz - 2.0), anim='droop', face='side_teary'))
+            else:
+                lines.append(f'[emotion] chen #2 uuid={m} t=240 dim=minecraft:overworld pos=0 mourn focus target=remains distance=1.5 approach=true pull=0.9 yawError=0.0')
+                trace.append(st(m, 300, (bx + 1.0, bz - 1.0), anim='bereaved', face='cry'))
+            lines.append(f'[cannibal] reimu #3 uuid={e} t=310 dim=minecraft:overworld pos=0 decision=carrion_accepted target={body_id} score=40.5 threshold=35.0')
+            lines.append(f'[cannibal] reimu #3 uuid={e} t=390 dim=minecraft:overworld pos=0 stench_flinch body={body_id} distance=4.1 excess=0.35 desire=0.23 ticks=22 face=distaste action=shake')
+            lines.append(f'[choreo] reimu #3 uuid={e} t=390 dim=minecraft:overworld pos=0 beat=carrion_stench_flinch face=distaste line=stench declared=distaste')
+            lines.append(f'[cannibal] reimu #3 uuid={e} t=500 dim=minecraft:overworld pos=0 probe_attempt body={body_id} distance=1.35 excess=1.25 probeElapsed=15 biteIn=20')
+            lines.append(f'[cannibal] reimu #3 uuid={e} t=500 dim=minecraft:overworld pos=0 carrion cue emitted kind=probe body={body_id} distance=1.35 witnesses=1 alerted=1')
+            lines.append(f'[cannibal] chen #2 uuid={m} t=501 dim=minecraft:overworld pos=0 started mode={mode} body={body_id} prey={e} nutrition=2.0')
+            if label == 'guard':
+                lines.append(f'[cannibal] chen #2 uuid={m} t=540 dim=minecraft:overworld pos=0 guard ended end=driven_out why=out_of_range style=attack eater={e} body={body_id}')
+            elif label == 'refuse':
+                lines.append(f'[cannibal] chen #2 uuid={m} t=670 dim=minecraft:overworld pos=0 guard puff n=3 eater={e} answer=flee tearful=true eaterDistance=2.0')
+                lines.append(f'[social] reimu #3 uuid={e} t=670 dim=minecraft:overworld pos=0 puff response=flee')
+            else:
+                lines.append(f'[cannibal] chen #2 uuid={m} t=501 dim=minecraft:overworld pos=0 guard witness eater={e} body={body_id} face=teary_frown stepBack=true stare=70')
+                lines.append(f'[cannibal] reimu #3 uuid={e} t=525 dim=minecraft:overworld pos=0 body meal handed off body={body_id} offered=false rot=fresh bite=1 portions=1.0 half=null nutrition=2.0')
+                trace.append(st(e, 505, (bx + 1.3, bz), anim='mouth_item_pick', face='bad_taste_small'))
+                trace.append(st(e, 540, (bx + 1.3, bz), anim='eat', face='bad_taste_small'))
+            lines.append(f'[cannibal] chen #2 uuid={m} t=700 dim=minecraft:overworld pos=0 stopped mode={mode} body={body_id} prey={e} elapsed=199 bites=0 last=done nutrition=2.0')
+            if label != 'low':
+                lines.append(f'[emotion] chen #2 uuid={m} t=710 dim=minecraft:overworld pos=0 mourn focus target=remains distance=2.0 approach=true pull=0.9 yawError=0.0')
+                trace.append(st(m, 720, (bx + 1.0, bz - 1.0), anim='droop', face='teary'))
+
+        cold = _uuid_text('carrion', 'kin_cold')
+        p_low = _uuid_text('carrion', 'partner_low')
+        lines.append(f'[emotion] chen #4 uuid={cold} t=200 dim=minecraft:overworld pos=0 bereave band=cold closeness=0.02 face=distaste lost={p_low}')
+        lines.append(f'[cannibal] chen #4 uuid={cold} t=240 dim=minecraft:overworld pos=0 started mode=AVOID body=null prey=null nutrition=60.0')
+        trace.append(st(cold, 250, (20.0, 1.0), anim='waddle', face='pursed'))
+        trace.append(st(cold, 320, (23.5, 3.0), anim='idle', face='neutral'))
+        return '\n'.join(lines) + '\n', trace
+
+    def test_carrion_setup_bonds_relatives_and_peak_living(self):
+        scene = next(s for s in S if s.id == 'carrion')
+        initial_summons = [line for line in scene.lines if line.startswith('summon mcyukkuri:')]
+        late_summons = [r for r in scene.late if not isinstance(r, str) and r.command.startswith('summon mcyukkuri:')]
+        self.assertEqual(len(initial_summons), 7)
+        self.assertEqual(len(late_summons), 3)
+        self.assertIn(f'yukkuri scenario bond {sel("partner_low")} {sel("mate_brief")}', scene.lines)
+        self.assertIn(f'yukkuri scenario relate {sel("partner_low")} {sel("mate_brief")} -20', scene.lines)
+        self.assertIn(f'yukkuri scenario relate {sel("partner_low")} {sel("kin_cold")} -10', scene.lines)
+        mother = 'Mother:' + uuid_nbt(uid('carrion', 'low_mother'))
+        partner_low = next(line for line in initial_summons if 'scn_partner_low' in line)
+        kin_cold = next(line for line in initial_summons if 'scn_kin_cold' in line)
+        self.assertIn(mother, partner_low)
+        self.assertIn(mother, kin_cold)
+
+    def test_carrion_verifier_accepts_honest_g6_run(self):
+        scene = next(s for s in S if s.id == 'carrion')
+        log, trace = self._fixture()
+        self.assertIsNone(_verify_carrion(log, trace))
+        for pattern in scene.smoke['expect']:
+            self.assertRegex(log, pattern)
+        for pattern in scene.smoke['forbid']:
+            self.assertNotRegex(log, pattern)
+
+    def test_carrion_verifier_rejects_foreknowledge(self):
+        log, trace = self._fixture()
+        mate_guard = _uuid_text('carrion', 'mate_guard')
+        mate_brief = _uuid_text('carrion', 'mate_brief')
+        eater_guard = _uuid_text('carrion', 'starving_guard')
+        self.assertIn('foreknowledge', _verify_carrion(
+            log.replace(f'uuid={mate_guard} t=501 dim=minecraft:overworld pos=0 started mode=GUARD',
+                        f'uuid={mate_guard} t=499 dim=minecraft:overworld pos=0 started mode=GUARD'), trace))
+        self.assertIn('foreknowledge', _verify_carrion(
+            log.replace(f'uuid={mate_brief} t=501 dim=minecraft:overworld pos=0 started mode=WITNESS',
+                        f'uuid={mate_brief} t=450 dim=minecraft:overworld pos=0 started mode=WITNESS'), trace))
+        self.assertIn('> 2.2', _verify_carrion(
+            log.replace(f'uuid={eater_guard} t=500 dim=minecraft:overworld pos=0 probe_attempt body=body-guard distance=1.35',
+                        f'uuid={eater_guard} t=500 dim=minecraft:overworld pos=0 probe_attempt body=body-guard distance=4.15'), trace))
+        self.assertIn('foreknowledge', _verify_carrion(
+            log.replace(f'uuid={eater_guard} t=500 dim=minecraft:overworld pos=0 carrion cue emitted',
+                        f'uuid={eater_guard} t=505 dim=minecraft:overworld pos=0 carrion cue emitted'), trace))
+
+    def test_carrion_verifier_rejects_missing_stench_or_happy_eat(self):
+        log, trace = self._fixture()
+        eater_eat = _uuid_text('carrion', 'starving_eat')
+        no_flinch = '\n'.join(l for l in log.splitlines() if not (eater_eat in l and 'stench_flinch' in l)) + '\n'
+        self.assertIn('stench_flinch', _verify_carrion(no_flinch, trace))
+        happy_trace = [line.replace('"bad_taste_small"', '"happy"') if eater_eat in line else line for line in trace]
+        self.assertIn('happy', _verify_carrion(log, happy_trace))
+
+    def test_carrion_verifier_rejects_wrong_mourning_tiers(self):
+        log, trace = self._fixture()
+        mate_brief = _uuid_text('carrion', 'mate_brief')
+        mate_guard = _uuid_text('carrion', 'mate_guard')
+        kin_cold = _uuid_text('carrion', 'kin_cold')
+        self.assertIn('>= 0.55', _verify_carrion(
+            log.replace(f'uuid={mate_brief} t=200 dim=minecraft:overworld pos=0 course renewed kind=grief strength=0.41',
+                        f'uuid={mate_brief} t=200 dim=minecraft:overworld pos=0 course renewed kind=grief strength=0.75'), trace))
+        self.assertIn('< 0.55', _verify_carrion(
+            log.replace(f'uuid={mate_guard} t=200 dim=minecraft:overworld pos=0 course renewed kind=grief strength=1.0',
+                        f'uuid={mate_guard} t=200 dim=minecraft:overworld pos=0 course renewed kind=grief strength=0.40'), trace))
+        bereaved_brief = [line.replace('"droop"', '"bereaved"') if mate_brief in line else line for line in trace]
+        self.assertIn('bereaved', _verify_carrion(log, bereaved_brief))
+        self.assertIn('grief course', _verify_carrion(
+            log + f'[emotion] chen #4 uuid={kin_cold} t=205 dim=minecraft:overworld pos=0 course begun kind=grief strength=0.1\n', trace))
+        near_cold = [line.replace('23.5, 64.0, 3.0', '19.5, 64.0, 1.0') if kin_cold in line else line for line in trace]
+        self.assertIn('< 4.0', _verify_carrion(log, near_cold))
 
 
 if __name__ == '__main__':
