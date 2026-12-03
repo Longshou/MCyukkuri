@@ -1931,7 +1931,7 @@
         }
       ]
     },
-    "behavior_self_offer_insist": {
+    "behavior_self_offer_approach": {
       "loop": true,
       "steps": [
         {
@@ -1942,14 +1942,66 @@
             [
               0,
               "teary"
-            ],
+            ]
+          ]
+        }
+      ]
+    },
+    "behavior_self_offer_ask": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "offer_plea",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
             [
-              2.6,
-              "cry"
-            ],
-            [
-              3.3,
+              0,
               "teary"
+            ]
+          ]
+        }
+      ]
+    },
+    "behavior_self_offer_insist": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "offer_plea",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "teary"
+            ],
+            [
+              1.6,
+              "cry"
+            ]
+          ]
+        }
+      ]
+    },
+    "behavior_self_offer_give": {
+      "loop": false,
+      "steps": [
+        {
+          "clip": "offer_split",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "teary_smile"
+            ],
+            [
+              1.5,
+              "impact_teary"
+            ],
+            [
+              2.2,
+              "dying_closed"
             ]
           ]
         }
@@ -5392,7 +5444,10 @@
     "sanction_bully": "behavior_sanction_bully",
     "self_defense": "behavior_self_defense",
     "comfort_receive": "behavior_comfort_receive",
+    "self_offer_approach": "behavior_self_offer_approach",
+    "self_offer_ask": "behavior_self_offer_ask",
     "self_offer_insist": "behavior_self_offer_insist",
+    "self_offer_give": "behavior_self_offer_give",
     "sing": "behavior_sing",
     "listen_song": "behavior_listen_song",
     "exercise_watch": "behavior_exercise_watch",

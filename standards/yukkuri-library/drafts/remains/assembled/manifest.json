@@ -1,6 +1,6 @@
 {
-  "recipe_sha256": "922f267a9e3e1c692335df7c29b24d7b2d33123297132bfeb48bb916f462881e",
-  "builder_sha256": "2cd1196b11f1f95f5075698c54587eb78e959bada0f671e62173338eee4ef107",
+  "recipe_sha256": "38b376a2b03aaa6883b165479d8db4fec87429317bb2182fdcfc3165d948d615",
+  "builder_sha256": "716f56fda9da48f05bfa84f520ad2f40571a13ab7e3c3505998bdf4feca3d016",
   "standard_confirmation": "standards/yukkuri-library/provenance/standard-expressions.json",
   "atlases": {
     "reimu": {
@@ -48,6 +48,11 @@
         "face": "old_dead",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
         "sha256": "36c95bf8c033cab533dfaa21bf570274019ffa6c6577f7c9c7b9699591fbc398"
+      },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
+        "sha256": "e34b60087d0a572ce1835e7618539a464bc7f9ecc12b5e567a5e592df638130f"
       },
       "dissolving": {
         "face": "dying_blank",
@@ -106,6 +111,11 @@
         "face_source": "standards/yukkuri-library/assembled/marisa/textures/old_dead.png",
         "sha256": "287eff1a8bc5156f7435f8e8127531eaae15d972986797c096c743f0c0675887"
       },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/assembled/marisa/textures/dying_closed.png",
+        "sha256": "be3f7495eada77583429b4196af38aaa932322a71951329d4989b8cebc6dce39"
+      },
       "dissolving": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/assembled/marisa/textures/dying_blank.png",
@@ -162,6 +172,11 @@
         "face": "old_dead",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/old_dead.png",
         "sha256": "4e679a54baf2972b67c64e6a44cae74db10684fa3382be7f710975b38cd887ea"
+      },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/assembled/chen/textures/dying_closed.png",
+        "sha256": "03a55196d56a871587d5d92777259779bad7031daaa11f4927ef493a7650920a"
       },
       "dissolving": {
         "face": "dying_blank",
@@ -220,6 +235,11 @@
         "face_source": "standards/yukkuri-library/assembled/alice/textures/old_dead.png",
         "sha256": "5de48a1eae05d8aba5fb55c887f7a32ba755f46f23e53f1691f22ef7df1872b0"
       },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/assembled/alice/textures/dying_closed.png",
+        "sha256": "70a07a4fa7767e48868406fb8f992128500db031eb0de34ddc21527681167467"
+      },
       "dissolving": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/assembled/alice/textures/dying_blank.png",
@@ -276,6 +296,11 @@
         "face": "old_dead",
         "face_source": "standards/yukkuri-library/assembled/patchouli/textures/old_dead.png",
         "sha256": "cb257d729f44d5b7316e525da58037ae8773c722130768066a15eb3549fa2b8d"
+      },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/assembled/patchouli/textures/dying_closed.png",
+        "sha256": "0dc4e8a2ffd0c587cbfd40ddee7b4a97e088e34808a258e430226256e77a74bc"
       },
       "dissolving": {
         "face": "dying_blank",
@@ -334,6 +359,11 @@
         "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/old_dead.png",
         "sha256": "08101d24a67f6c196ddd099865ada2d862f3154eb1c65c52eed92100802836fb"
       },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/dying_closed.png",
+        "sha256": "28d30370eaef59db3dfdde06f84a0fa3f67d2640e25bed9f7c9cb9e16aa31b3f"
+      },
       "dissolving": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/dying_blank.png",
@@ -390,6 +420,11 @@
         "face": "old_dead",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
         "sha256": "715d84689fd9aad6a457ba3ddf1a700d2c60f2bd58cb0ae3dba91053dd6a81a6"
+      },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
+        "sha256": "aef5802d52ab880cc2001d1cdb482fe6784ff8d93809c4ec5c1375df4463a3a6"
       },
       "dissolving": {
         "face": "dying_blank",
@@ -448,6 +483,11 @@
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
         "sha256": "f812a3a2f643bfc4cb3d851474da89739670451575d742a35c0b8d2b6cecf092"
       },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
+        "sha256": "6f35fd5d2dad4acf5332f65fcae8f25608a061c148518f1865483f5a9f238b75"
+      },
       "dissolving": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_blank.png",
@@ -505,6 +545,11 @@
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
         "sha256": "715d84689fd9aad6a457ba3ddf1a700d2c60f2bd58cb0ae3dba91053dd6a81a6"
       },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
+        "sha256": "aef5802d52ab880cc2001d1cdb482fe6784ff8d93809c4ec5c1375df4463a3a6"
+      },
       "dissolving": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_blank.png",
@@ -529,6 +574,10 @@
     "overlay_wrinkle": "bb49690e9f7b3e14d2f6a346f0c934abafbeece1cde88ae03fc9bc1c6ee40cba",
     "decal_leak": "64f22a55654cfc347f8b2e5d0ec2a2165b7ac5fbff6739c019dfd35cc9d780a2",
     "decal_residue": "bab1dbfbec4abd4b68a2223bd0b282d1a41f0d738d7a68d217f171f1d7e458e6",
-    "decal_splat": "44adc76f6df9623e3b7fbbdb1f3e3bb4948ffa194105267b6a4d8457dd956e19"
+    "decal_splat": "44adc76f6df9623e3b7fbbdb1f3e3bb4948ffa194105267b6a4d8457dd956e19",
+    "cut_dough_rim": "ad2a02f79caabe9114a81d5ed1749afd1deb1358b3a4124827bd70d3e6f037de",
+    "cut_empty": "03ab36d4a75aceea553b727beaefa5766e35380de9a49936f06d96eb68e8d6ad",
+    "cut_filling": "381b7b9b5c9d013241f90009ed08a286e2f6403041c9ed941b22eea32acc54b6",
+    "split_seam": "2ab1e9ec3efee2a164decc03d64ade505c4ce889d3ffc58ac4b0c34e4939f33e"
   }
 }

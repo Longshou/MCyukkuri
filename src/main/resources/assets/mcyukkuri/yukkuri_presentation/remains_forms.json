@@ -96,6 +96,15 @@
       ],
       "face": "old_dead",
       "roll": 6
+    },
+    "offered": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "face": "dying_closed",
+      "roll": 0
     }
   },
   "water": {
@@ -138,6 +147,29 @@
       62
     ]
   },
+  "split": {
+    "half_dx": 0.22,
+    "half_roll_deg": 32.0,
+    "half_dy": -0.04,
+    "shrink_xz": [
+      0.4,
+      0.6
+    ],
+    "shrink_y": [
+      0.18,
+      0.82
+    ],
+    "scoop_depth": 0.18,
+    "empty_cutoff": 0.02,
+    "width_scale": 1.6,
+    "accessory_side": "right",
+    "textures": {
+      "rim": "cut_dough_rim",
+      "filling": "cut_filling",
+      "empty": "cut_empty",
+      "seam": "split_seam"
+    }
+  },
   "atlases": {
     "reimu": [
       "burned",
@@ -146,6 +178,7 @@
       "drowned",
       "frozen",
       "natural",
+      "offered",
       "retained",
       "sick",
       "starved",
@@ -159,6 +192,7 @@
       "drowned",
       "frozen",
       "natural",
+      "offered",
       "retained",
       "sick",
       "starved",
@@ -172,6 +206,7 @@
       "drowned",
       "frozen",
       "natural",
+      "offered",
       "retained",
       "sick",
       "starved",
@@ -185,6 +220,7 @@
       "drowned",
       "frozen",
       "natural",
+      "offered",
       "retained",
       "sick",
       "starved",
@@ -198,6 +234,7 @@
       "drowned",
       "frozen",
       "natural",
+      "offered",
       "retained",
       "sick",
       "starved",
@@ -211,6 +248,7 @@
       "drowned",
       "frozen",
       "natural",
+      "offered",
       "retained",
       "sick",
       "starved",
@@ -224,6 +262,7 @@
       "drowned",
       "frozen",
       "natural",
+      "offered",
       "retained",
       "sick",
       "starved",
@@ -237,6 +276,7 @@
       "drowned",
       "frozen",
       "natural",
+      "offered",
       "retained",
       "sick",
       "starved",
@@ -250,6 +290,7 @@
       "drowned",
       "frozen",
       "natural",
+      "offered",
       "retained",
       "sick",
       "starved",

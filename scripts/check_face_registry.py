@@ -15,7 +15,7 @@ NAME = re.compile(r'^[a-z][a-z0-9]*(_[a-z0-9]+)*$')
 FORBIDDEN = {'reimu', 'marisa', 'alice', 'chen', 'flandre', 'remilia', 'patchouli', 'myon', 'adult', 'child', 'young', 'baby'}
 LEGACY = {'alice_agitated'}
 # Atlases of the remains entity, not expressions.
-NOT_FACES = {'remains_retained', 'remains_stem_fruit'}
+NOT_FACES = {'remains_offered', 'remains_retained', 'remains_stem_fruit'}
 
 
 def read(path):

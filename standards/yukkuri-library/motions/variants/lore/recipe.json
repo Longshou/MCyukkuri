@@ -21,6 +21,7 @@
     "cold-stiff": {"clips": ["cold_curl", "cold_stiff", "cold_thaw"], "braid_follow": true},
     "non-yu": {"clips": ["seize_rigid", "seize_tremble"], "braid_follow": true},
     "sumo": {"clips": ["sumo_ready", "sumo_shove", "sumo_push_out", "sumo_win"], "braid_follow": true},
+    "offering": {"clips": ["offer_plea", "offer_split"], "braid_follow": true},
     "aquatic": {"clip_source": "aquatic_tools.py", "clip_field": "EXPORT_CLIPS"}
   },
   "status": "pending_user_review",
@@ -8764,6 +8765,146 @@
       ],
       "lore": "Project design (user 12-01: 水生摇臀可以夸张些把脸埋进帽子里，屁股更翘朝外; 如果动作相似可以考虑合并): the rump dance seated in her hat boat. She tips onto her front into boat_toilet's strain lean (base_pose/base_tick: the toilet-contact recipe key is the one source of the pose), her face down in the hollow and her rear up over the brim, shakes it out left-left right-right three times (rump_dance's beats and rump tracks, wider and pushed out and up) with a small body rock, and sits back up. One shot of 4.6 s: tip-in 0..0.4, shakes 0.4..4.0, sit-back 4.0..4.6; BoatDance plays it once or more by her eagerness and rocks the hull a little in step (HullAfloat). body_hull_gate: at every seat heading the body enters the hull no more than 0.3 model units deeper than seated (boat_toilet's own lean measures 0.2 by the same gate), so the slice bend stays small and the rump bones carry the swing. open_smile throughout.",
       "triggers": ["boat_rump_dance (BoatDance aboard, or glow_dance seated in the hull)"]
+    },
+    "offer_plea": {
+      "label": "献身恳求（请吃了我）",
+      "duration": 2.4,
+      "loop": true,
+      "applies": "all",
+      "height_keys": [
+        [0, 0.99],
+        [0.45, 1.015],
+        [0.95, 1.01],
+        [1.45, 0.99],
+        [1.9, 1.01],
+        [2.4, 0.99]
+      ],
+      "pitch_keys": [
+        [0, -5.5],
+        [0.45, -7.8],
+        [1.05, -7.8],
+        [1.55, -5.2],
+        [2.0, -6.4],
+        [2.4, -5.5]
+      ],
+      "yaw_keys": [
+        [0, 0],
+        [0.55, -2.5],
+        [1.2, 2.5],
+        [1.85, -1.5],
+        [2.4, 0]
+      ],
+      "roll_keys": [
+        [0, 0],
+        [0.6, 1.4],
+        [1.2, 0],
+        [1.8, -1.4],
+        [2.4, 0]
+      ],
+      "reach_keys": [
+        [0, 0.025],
+        [0.5, 0.055],
+        [1.1, 0.05],
+        [1.65, 0.02],
+        [2.4, 0.025]
+      ],
+      "sway_keys": [
+        [0, 0],
+        [0.6, 0.008],
+        [1.2, 0],
+        [1.8, -0.008],
+        [2.4, 0]
+      ],
+      "faces": [
+        [0, 2.4, "teary"]
+      ],
+      "lore": "Project design (F14 self-offering; wiki W / F02): solemn forward plea loop used during SelfOffering ASK and INSIST. The parent bows forward toward the starving child with a steady offering reach and gentle breathing rise (no emotional squash); composed pitch + roll stays under 9.5 degrees. Steady teary face on the clip; behavior_self_offer_insist supplies the teary -> cry moment row.",
+      "triggers": [
+        "SelfOffering ASK (behavior_self_offer_ask)",
+        "SelfOffering INSIST (behavior_self_offer_insist)"
+      ]
+    },
+    "offer_split": {
+      "label": "献身分体前摇（请吃了我）",
+      "duration": 4.1,
+      "loop": false,
+      "applies": "all",
+      "markers": {
+        "crack": 1.5,
+        "split": 2.2,
+        "settled": 3.5
+      },
+      "height_keys": [
+        [0, 1.0],
+        [0.35, 1.01],
+        [1.0, 1.025],
+        [1.45, 1.015],
+        [1.65, 1.02],
+        [1.95, 1.03],
+        [2.2, 1.0],
+        [4.1, 1.0]
+      ],
+      "swell_keys": [
+        [0, 1.0],
+        [0.4, 1.015],
+        [1.1, 1.042],
+        [1.5, 1.048],
+        [1.85, 1.065],
+        [2.08, 1.05],
+        [2.2, 1.0],
+        [4.1, 1.0]
+      ],
+      "quiver": [1.5, 2.2, 0.014, 11],
+      "pitch_keys": [
+        [0, -5.0],
+        [0.45, -5.5],
+        [1.15, -3.5],
+        [1.5, -2.5],
+        [1.85, -1.8],
+        [2.2, 0.0],
+        [4.1, 0.0]
+      ],
+      "yaw_keys": [
+        [0, 0],
+        [1.5, 0],
+        [1.68, -2.2],
+        [1.86, 2.4],
+        [2.04, -1.6],
+        [2.2, 0],
+        [4.1, 0]
+      ],
+      "roll_keys": [
+        [0, 0],
+        [1.5, 0],
+        [1.66, 2.2],
+        [1.84, -2.4],
+        [2.02, 1.8],
+        [2.2, 0],
+        [4.1, 0]
+      ],
+      "reach_keys": [
+        [0, 0.025],
+        [0.5, 0.035],
+        [1.3, 0.025],
+        [1.5, 0.02],
+        [2.0, 0.008],
+        [2.2, 0.0],
+        [4.1, 0.0]
+      ],
+      "sway_keys": [
+        [0, 0],
+        [1.5, 0],
+        [1.66, -0.012],
+        [1.84, 0.014],
+        [2.02, -0.01],
+        [2.2, 0],
+        [4.1, 0]
+      ],
+      "faces": [],
+      "lore": "Project design (F14 self-offering; user 12-03: 应该是从中间开始劈成两半, no light version): pre-split whole-body motion ONLY for SelfOffering GIVE and dedicate() (4.1 s = 82 ticks, 1-tick margin over DYING_TICKS). 0.0-1.5 s gentle forward offer and breath swell while speaking offer_give; 1.5-2.2 s (crack -> split) parting tension swell and crisp crack quiver while YukkuriRenderer draws the cylindrical split_seam overlay and filling puff; 2.2-4.1 s (split -> settled) rests neutral while runtime baked Left/Right halves cleave apart. Single face authority is the behavior_self_offer_give moment row (teary_smile -> impact_teary -> dying_closed); faces is empty here.",
+      "triggers": [
+        "SelfOffering GIVE / dedicate() (behavior_self_offer_give)"
+      ]
     }
   },
   "flourishes": {
@@ -8892,7 +9033,9 @@
     "sumo_shove",
     "sumo_push_out",
     "sumo_win",
-    "rump_dance"
+    "rump_dance",
+    "offer_plea",
+    "offer_split"
   ],
   "braid_use": {
     "note": "Project design (user 2026-11-05 feedback 2: what the braid already holds decides what it can do): clips whose own authored braid grips, carries or strokes something (the hat, a child, a brim, the water; in the water she flails and swims with it while the stack stays in her hat) use the braid, so the game never lays the held stack's hold over them; a held stack shows there only by the clip's own props.item, otherwise it stays stowed in her hat and is not drawn. A hat clip with `hat.stick` (her own hat on and off at the water, the clips the game plays while she holds the stick) keeps the stick in the tuft: it lies along the brim the tuft hooks, its long end along the keyed direction in the worn hat's frame ([t, x, y, z]: out to her braid side on the worn brim, out over the water on the hat set down; re-aimed in the tuft while the hat swings over) and turning with the hat, so the stick never leaves the braid, never pops and never crosses her face (user 2026-11-05 feedback 2; user 2026-11-04 feedback 6: held in the braid, not hidden). Markers `braid_busy` (the braid has left the hold by here) and `braid_free` (from here it returns to the hold by the clip's end) let a one-shot clip hand the braid over from and back to the hold. Exported as the clip field braid_use.",

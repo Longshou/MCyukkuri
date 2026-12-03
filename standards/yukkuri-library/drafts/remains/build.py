@@ -460,6 +460,154 @@ def decal(name):
     return image
 
 
+def split_texture(name):
+    """Shared textures for self-offering split-in-half rendering:
+    - cut_dough_rim: untinted 32x32 porous steamed-manju dough cross-section ring
+    - cut_filling: neutral grayscale 32x32 moist paste texture, tinted at runtime by species filling palette
+    - cut_empty: untinted 32x32 scooped empty dough peel inner wall
+    - split_seam: 64x16 cylindrical skin overlay (u=0.5 front midline, u=0/1 back midline) for pre-split 1.5-2.2 s
+    """
+    P = PALETTE
+    rng = random.Random(RECIPE['seed'] * 13 + sum(map(ord, name)))
+    if name == 'split_seam':
+        w, h = RECIPE['overlay_size']
+        image = Image.new('RGBA', (w, h))
+        px = image.load()
+        core_dark = (52, 30, 34)
+        core_mid = P['anko']
+        core_lit = P['anko_light']
+        lip = P['dough_shade']
+        lip_dark = P['crease']
+
+        def put(x, y, c, a=255):
+            if 0 <= y < h:
+                px[x % w, y] = (*c, a)
+
+        # Front midline (u=0.5 -> x=31,32) and back midline (u=0/1 -> x=0,63): crisp jagged parting crack from crown to sole.
+        for center, seed_shift in ((w // 2, 0), (0, 17)):
+            r_side = random.Random(RECIPE['seed'] * 19 + seed_shift)
+            for y in range(h):
+                mid_factor = math.sin(math.pi * (y + 0.5) / h)
+                # Keep the core crisp (1 px near ends & bridge, 2 px at the widest belly) so it reads as a sharp opening crack.
+                if mid_factor > 0.78:
+                    left_x, right_x = center - 1, center
+                    put(left_x, y, core_dark if (y + seed_shift) % 2 == 0 else core_mid)
+                    put(right_x, y, core_mid if (y + seed_shift) % 2 == 0 else core_dark)
+                    if r_side.random() < 0.55:
+                        put(left_x - 1, y, lip if r_side.random() < 0.7 else lip_dark)
+                    if r_side.random() < 0.55:
+                        put(right_x + 1, y, lip if r_side.random() < 0.7 else lip_dark)
+                elif mid_factor > 0.30:
+                    cx = center - 1 if (y + seed_shift) % 2 == 0 else center
+                    put(cx, y, core_dark if y % 3 else core_mid)
+                    other = center if cx == center - 1 else center - 1
+                    put(other, y, core_lit if r_side.random() < 0.45 else lip)
+                    if r_side.random() < 0.35:
+                        flank = cx - 1 if cx < other else cx + 1
+                        put(flank, y, lip_dark)
+                else:
+                    cx = center - 1 if y % 2 == 0 else center
+                    put(cx, y, core_mid if mid_factor > 0.12 else core_lit)
+        return image
+
+    s = RECIPE['decal_size']
+    image = Image.new('RGBA', (s, s))
+    px = image.load()
+    two_pi = 2.0 * math.pi
+
+    if name == 'cut_dough_rim':
+        # Tileable soft porous steamed-manju dough cross-section (untinted warm cream-ivory).
+        base = P['dough']
+        shade = P['dough_shade']
+        hi = (246, 236, 212)
+        pore = (192, 174, 138)
+        for y in range(s):
+            for x in range(s):
+                u, v = two_pi * x / s, two_pi * y / s
+                wave = (0.45 * math.sin(u * 2 + v) + 0.35 * math.cos(v * 3 - u)
+                        + 0.20 * math.sin(u * 4 - v * 3 + 0.7))
+                if wave > 0.38:
+                    c = hi
+                elif wave < -0.35:
+                    c = shade
+                else:
+                    c = base
+                px[x, y] = (*c, 255)
+        # Tiny steamed-bun crumb pores, spaced organically without harsh contrast.
+        for _ in range(34):
+            x, y = rng.randrange(s), rng.randrange(s)
+            px[x, y] = (*pore, 255)
+            if rng.random() < 0.35:
+                px[(x + 1) % s, y] = (*shade, 255)
+        for _ in range(22):
+            x, y = rng.randrange(s), rng.randrange(s)
+            px[x, y] = (*hi, 255)
+        return image
+
+    if name == 'cut_filling':
+        # Tileable neutral grayscale moist paste grain (range ~212..255) tinted at runtime by species filling palette.
+        # Floor >=212 keeps bright cream/custard fillings fresh and clean while preserving moist paste depth on dark anko.
+        for y in range(s):
+            for x in range(s):
+                u, v = two_pi * x / s, two_pi * y / s
+                swirl = (0.42 * math.sin(u * 2 + 0.6 * math.sin(v * 2))
+                         + 0.33 * math.cos(v * 2 - 0.5 * math.cos(u * 3))
+                         + 0.25 * math.sin(u * 3 + v * 3 + 1.1))
+                grain = rng.uniform(-5.0, 5.0)
+                val = max(214, min(253, round(235 + 15 * swirl + grain)))
+                px[x, y] = (val, val, val, 255)
+        # Varied soft 1-2 px paste dimples (no repeated identical stamp) and subtle moist sheen glints.
+        shapes = (((0, 0),), ((0, 0), (1, 0)), ((0, 0), (0, 1)), ((0, 0), (-1, 0)), ((0, 0), (0, -1)))
+        for _ in range(20):
+            cx, cy = rng.randrange(s), rng.randrange(s)
+            v_dark = rng.randint(212, 222)
+            for dx, dy in rng.choice(shapes):
+                px[(cx + dx) % s, (cy + dy) % s] = (v_dark, v_dark, v_dark, 255)
+        for _ in range(20):
+            cx, cy = rng.randrange(s), rng.randrange(s)
+            v_hi = rng.randint(248, 255)
+            px[cx, cy] = (v_hi, v_hi, v_hi, 255)
+            if rng.random() < 0.45:
+                dx, dy = rng.choice(((1, 0), (0, 1)))
+                px[(cx + dx) % s, (cy + dy) % s] = (min(255, v_hi - 3), min(255, v_hi - 3), min(255, v_hi - 3), 255)
+        return image
+
+    if name == 'cut_empty':
+        # Untinted scooped-out empty dough peel inner wall: matte shaded dough with subtle concave scoop creases.
+        c_mid = P['dough_shade']
+        c_hi = (226, 212, 182)
+        c_low = (188, 170, 136)
+        c_crease = (164, 146, 114)
+        for y in range(s):
+            for x in range(s):
+                u, v = two_pi * x / s, two_pi * y / s
+                # Subtle radial depth cue + soft scoop ripples so the hollowed shell reads clearly.
+                nx, ny = (x + 0.5) / s * 2.0 - 1.0, (y + 0.5) / s * 2.0 - 1.0
+                r = min(1.0, math.hypot(nx, ny))
+                ripple = 0.5 * math.sin(u * 2 - v * 2) + 0.35 * math.cos(u * 3 + v)
+                score = r * 0.65 + ripple * 0.35 + rng.uniform(-0.08, 0.08)
+                if score > 0.62:
+                    c = c_hi
+                elif score < 0.20:
+                    c = c_low
+                else:
+                    c = c_mid
+                px[x, y] = (*c, 255)
+        # A few soft emptied-shell creases and crumbs inside the hollow.
+        for _ in range(10):
+            x, y = rng.randrange(4, s - 4), rng.randrange(4, s - 4)
+            length = rng.choice((3, 4, 5))
+            for k in range(length):
+                xx, yy = (x + k) % s, (y + (1 if k >= length // 2 else 0)) % s
+                px[xx, yy] = (*c_crease, 255)
+        for _ in range(18):
+            x, y = rng.randrange(s), rng.randrange(s)
+            px[x, y] = (*c_low, 255)
+        return image
+
+    raise ValueError('Unknown split texture: ' + name)
+
+
 # ---------------------------------------------------------------- build
 def outputs():
     files, records = {}, {}
@@ -489,6 +637,11 @@ def outputs():
         decal(name).save(buffer, format='PNG')
         files[OUT / 'shared' / f'decal_{name}.png'] = buffer.getvalue()
         shared[f'decal_{name}'] = sha(buffer.getvalue())
+    for name in sorted(RECIPE['split']['textures'].values()):
+        buffer = io.BytesIO()
+        split_texture(name).save(buffer, format='PNG')
+        files[OUT / 'shared' / f'{name}.png'] = buffer.getvalue()
+        shared[name] = sha(buffer.getvalue())
     manifest = {'recipe_sha256': sha((HERE / 'recipe.json').read_bytes()), 'builder_sha256': sha(Path(__file__).read_bytes().replace(b'\r\n', b'\n')),
                 'standard_confirmation': 'standards/yukkuri-library/provenance/standard-expressions.json', 'atlases': records, 'shared': shared}
     files[OUT / 'manifest.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
