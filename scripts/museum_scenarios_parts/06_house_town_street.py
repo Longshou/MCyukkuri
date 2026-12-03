@@ -2353,12 +2353,15 @@ add('pet_wake_scold', 'town', '大声训斥叫醒睡着的宠物', '大声训斥
 
 # ====================================================================================================== the aftermath of discipline
 # EmotionCourse.disciplined / soothed: scolds in a row deepen one course, kindness lifts its recovery ladder one rung at a time.
-_dc_t, _dc_b, _dc_c, _dc_w = (_uuid_text('discipline_course', n) for n in ('timid', 'bold', 'clingy', 'wary'))
+_dc_t, _dc_b, _dc_c, _dc_w, _dc_m, _dc_n = (_uuid_text('discipline_course', n) for n in ('timid', 'bold', 'clingy', 'wary', 'mid', 'nervy'))
 _DC_NAMES = {'dc_timid': 0, 'dc_bold': 40, 'dc_clingy': 80}
-_dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy', 'dc_wary'),
+_dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy', 'dc_wary', 'dc_mid', 'dc_nervy'),
             (20, _owner_to(0, 9)),
             # The fourth pet waits at its start, 5 blocks south of its nest doorway, for its beat at the end (its start state).
+            # The fifth and sixth pets (middling and timid/nervy) wait undisturbed for the 12-question damping check at the end.
             (14, f'yukkuri scenario hold {sel("dc_wary")} on'),
+            (14, f'yukkuri scenario hold {sel("dc_mid")} on'),
+            (14, f'yukkuri scenario hold {sel("dc_nervy")} on'),
             # The timid one has learned to dread its owner (fear 50, as after a few blows).
             (30, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             # Three scolds in a row at each pet, 5 s apart.
@@ -2401,7 +2404,16 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
               for c in ((t - 1, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} cold'))),
             *(c for t in (3000, 3060, 3120, 3180, 3240, 3300)
               for c in ((t - 1, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} flick'))),
-            (3360, 'yukkuri scenario tool_operator leave')]
+            # Repeated stern questioning from unease 37 (12 questions in 60 s, every 5 s): middling stays below distress 60, timid stays <= ~60.
+            (3440, f'yukkuri scenario hold {sel("dc_mid")} off'),
+            (3440, f'yukkuri scenario hold {sel("dc_nervy")} off'),
+            (3442, f'yukkuri status set {sel("dc_mid")} mood.unease 37'),
+            (3442, f'yukkuri status set {sel("dc_nervy")} mood.unease 37'),
+            (3442, f'yukkuri status fear {sel("dc_nervy")} 2d4c7192-2a6d-4da4-9f94-c82721b9de87 30'),
+            *(c for i in range(12) for n, base in (('dc_mid', 3460), ('dc_nervy', 3510))
+              for c in ((base + i * 100 - 1, f'yukkuri scenario owner_at {sel(n)} watch'),
+                        (base + i * 100, f'yukkuri scenario care_click {sel(n)} question'))),
+            (4700, 'yukkuri scenario tool_operator leave')]
 
 
 def _dc_rows(window, category, prefix):
@@ -2477,6 +2489,23 @@ def _discipline_check(window):
         return f'Six flicks 3 s apart must yield smoothly diminishing fear gains, got {flick_fears}'
     if len(flick_felts) != 6 or any(a <= b for a, b in zip(flick_felts, flick_felts[1:])) or flick_felts[-1] <= 0 or flick_felts[-1] >= flick_felts[0] / 4:
         return f'Six flicks 3 s apart must yield strictly diminishing fright unease shocks, got {flick_felts}'
+    q_shocks = {}
+    for u, t, m in _dc_rows(window, 'mind', 'shock '):
+        if u in (_dc_m, _dc_n) and _field(m, 'act') == 'question':
+            q_shocks.setdefault(u, []).append((t - start, float(_field(m, 'felt')), float(_field(m, 'unease'))))
+    for u, name, cap in ((_dc_m, 'middling', 60.0), (_dc_n, 'timid', 61.0)):
+        hits = q_shocks.get(u, [])
+        if len(hits) != 12:
+            return f'The {name} pet must take 12 stern questions from unease 37, got {len(hits)} shocks: {hits}'
+        if hits[0][1] < 7.0 or hits[-1][1] >= hits[0][1] * .25:
+            return f'Repeated questioning must diminish for the {name} pet, got first={hits[0][1]} last={hits[-1][1]}'
+        final_u = hits[-1][2]
+        if not (45.0 < final_u < cap if name == 'middling' else 48.0 < final_u <= cap):
+            return f'12 stern questions from unease 37 must leave the {name} pet within cap {cap}, got {final_u}'
+        if re.search(rf'\[mind\][^\n]*uuid={u} [^\n]*non-yukkuri onset', window):
+            return f'12 stern questions from unease 37 must not break the {name} pet'
+    if q_shocks[_dc_m][-1][2] >= q_shocks[_dc_n][-1][2]:
+        return f'The timid pet must end higher than the middling one, got mid={q_shocks[_dc_m][-1][2]} timid={q_shocks[_dc_n][-1][2]}'
     return None
 
 
@@ -2484,8 +2513,8 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
     '三只自家宠物：胆小又怕你的、胆大的、黏人又没自制的。连骂三句：第一句胆小的缩身含泪、另两只压眉忍着，第二句捂脸大哭，第三句吓得压扁抽泣，不会从头再演一遍；'
     '随后摸两下、夸三句，它们一级一级缓过来：痛哭 → 侧泪抽泣 → 含泪小微笑 → 闭眼笑 → 开心，黏人的那只缓得最慢。'
     '之后再骂胆小的，喂普通粮它含泪慢嚼、吃完不笑，喂高级粮才露出一点小满足；骂胆大的后再弹额头，它直接哭嚎，叫它回窝它一步三回头、进窝后背对你面壁；'
-    '把黏人的摸开心了再突然训斥，它先愣住，再委屈落泪。最后弹一下另一只对你毫无信任的胆小宠物的额头，它逃回自己的窝边站定，不再跑出来。',
-    '约 2 分钟', [
+    '把黏人的摸开心了再突然训斥，它先愣住，再委屈落泪。最后弹一下另一只对你毫无信任的胆小宠物的额头，它逃回自己的窝边站定，不再跑出来；另两只不安 37 的普通与胆小宠物 1 分钟内连受 12 次严厉盘问，效果递减，前者停在苦闷线 60 下、后者至多约 60。',
+    '约 3 分钟', [
         *_call_court, *shed(0, -6), *shed(-6, 1), *shed(6, 1),
         # They face south, the owner stands south of them; the timid and clingy pets have their own roofed nests just north of them and the bold one has the far shed, so no nest is left unclaimed to draw them out of the owner's reach.
         yk('reimu', -6, 5, 'dc_timid', uuid=uid('discipline_course', 'timid'), lead=True, boldness=5, attachment=40, self_control=50,
@@ -2496,9 +2525,14 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
         *shed(-12, 1),
         yk('reimu', -12, 5, 'dc_wary', uuid=uid('discipline_course', 'wary'), boldness=5, attachment=10, self_control=0, intelligence=40,
            picky=0, yaw=0, extra=_CALM),
-        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), home('dc_timid', -6, 1), home('dc_bold', 0, -6), home('dc_clingy', 6, 1),
-        home('dc_wary', -12, 1)], env=DAY, vantage=(0, 14, 180, 20),
-    smoke=dict(ticks=3400, commands=_dc_cmds, verify=_discipline_check,
+        yk('reimu', -6, -6, 'dc_mid', uuid=uid('discipline_course', 'mid'), boldness=50, attachment=50, self_control=50, intelligence=50,
+           yaw=0, extra=_CALM),
+        yk('reimu', 6, -6, 'dc_nervy', uuid=uid('discipline_course', 'nervy'), boldness=15, attachment=50, self_control=25, intelligence=50,
+           yaw=0, extra=_CALM),
+        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), *own('dc_mid'), *own('dc_nervy'),
+        home('dc_timid', -6, 1), home('dc_bold', 0, -6), home('dc_clingy', 6, 1), home('dc_wary', -12, 1),
+        home('dc_mid', -6, -6), home('dc_nervy', 6, -6)], env=DAY, vantage=(0, 14, 180, 20),
+    smoke=dict(ticks=4800, commands=_dc_cmds, verify=_discipline_check,
                expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=cry_out ',
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
                        r'\[meal\][^\n]*chew slowed extra=\d+ ', r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',

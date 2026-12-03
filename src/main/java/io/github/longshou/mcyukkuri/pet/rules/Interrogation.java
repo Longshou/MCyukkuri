@@ -10,7 +10,8 @@ import io.github.longshou.mcyukkuri.social.OwnerFear;
  * bluffs or lies by obedience, attachment, fear of the owner, boldness, intelligence and self-control, and a question that follows a
  * denial hits only when the owner holds real evidence (otherwise it is a bluff the pet may see through).
  *
- * <p>The three questions are a ladder: each one adds unease ({@link #gain}, written by the caller to the mainline {@code MindLife.unease}),
+ * <p>The three questions are a ladder: each one adds unease ({@link #gain} scaled by {@link #sensitivity}, written by the caller through
+ * {@code MindLife.impulse} on the owner's {@code question} bucket with {@link #QUESTION_TAU}),
  * and the unease the pet carries into the next one is its tension ({@link #tension}), which wears down the nerve it holds the next
  * answer with. A bold, clever pet barely feels it; a nervy one cracks a step sooner. An innocent pet is hurt by the same tension:
  * puzzled at the first stern question, wronged and crying once it is wound up.
@@ -51,8 +52,10 @@ public final class Interrogation {
     public enum Mercy { GUILT_CONFESS, RELIEF }
 
     /** Unease at which the pet is wound as tight as questions can wind it (tension 1). Ordinary calm life sits well below it. */
-    public static final float TENSION_FULL = 24;
-    /** An innocent pet this tense (about seven unease: more than a friendly probe leaves, less than one stern question) is wronged instead of puzzled, and cries. */
+    public static final float TENSION_FULL = 19;
+    /** Fade time constant (ticks, 25 s) of the owner's {@code question} habituation bucket. */
+    public static final int QUESTION_TAU = 500;
+    /** An innocent pet this tense (about six unease: more than a friendly probe leaves, less than one stern question) is wronged instead of puzzled, and cries. */
     private static final double WRONGED_TENSION = .3;
 
     private Interrogation() {}
@@ -76,13 +79,19 @@ public final class Interrogation {
     /** The tension a pet carries into the next question: its mainline unease against {@link #TENSION_FULL}. */
     public static double tension(float unease) { return Math.clamp(unease / TENSION_FULL, 0, 1); }
 
-    /** The unease one question leaves on the pet: heavier for the sterner step and for a guilty pet; a stern question wounds an innocent one almost as much, a friendly how-are-you costs it nothing. */
+    /** The base unease one question carries before {@link #sensitivity} and recency damping: heavier for the sterner step and for a guilty pet; a friendly how-are-you costs an innocent pet nothing. */
     public static float gain(Kind kind, boolean guilty) {
         return switch (kind) {
             case ASK -> guilty ? 6 : 0;
             case ASK_GOOD -> guilty ? 14 : 4;
-            case QUESTION -> guilty ? 16 : 12;
+            case QUESTION -> guilty ? 16 : 10;
         };
+    }
+
+    /** How heavily a question lands on this pet (0.78-1.37): bold, self-controlled pets shrug off more, timid or owner-dreading ones feel it harder. */
+    public static float sensitivity(Subject s) {
+        double res = .5 * ramp(s.boldness, 20, 85) + .5 * ramp(s.selfControl, 20, 85);
+        return (float) (.78 + .44 * (1 - res) + .15 * s.dread);
     }
 
     /** How much the tension wears this pet's nerve: a bold, clever, self-possessed pet (nerve near 1) barely feels it, a nervy one feels it most. */

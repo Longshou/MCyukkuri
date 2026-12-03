@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
@@ -779,13 +780,17 @@ public final class Conscience {
         // A parent whose young the owner has seen with it cannot keep a denial standing.
         if (hidden != null && hidden.evidence() && (outcome == Interrogation.Outcome.DENY || outcome == Interrogation.Outcome.LIE))
             outcome = Interrogation.Outcome.EXPOSED_LIE;
-        // Every step leaves its weight on the pet for the next one (a how-are-you costs a pet with nothing to hide nothing).
+        // Every step leaves its weight on the pet for the next one (a how-are-you costs a pet with nothing to hide nothing), damped by recent questioning.
         float gain = Interrogation.gain(kind, guilty);
-        if (gain > 0) pet.mind().add(gain, "question");
+        float felt = 0;
+        if (gain > 0) {
+            var channel = kind == Interrogation.Kind.QUESTION ? Sweetness.Channel.HUMILIATION : Sweetness.Channel.DREAD;
+            felt = pet.mind().impulse(channel, gain * Interrogation.sensitivity(subject), owner.getUUID(), "question", null, Interrogation.QUESTION_TAU, 100).felt();
+        }
         GameplayLog.event(pet, "rules", "questioned kind={} state={} evidence={} tension={} outcome={} owner={}",
                 kind, state, evidence, Math.round(tension * 100) / 100.0, outcome, owner.getUUID());
-        GameplayLog.event(pet, "interrogation", "step={} kind={} guilty={} tension={} gain={} outcome={} stats={}",
-                kind.ordinal() + 1, kind, guilty, Math.round(tension * 100) / 100.0, gain, outcome, subject);
+        GameplayLog.event(pet, "interrogation", "step={} kind={} guilty={} tension={} gain={} outcome={} felt={} stats={}",
+                kind.ordinal() + 1, kind, guilty, Math.round(tension * 100) / 100.0, gain, outcome, Math.round(felt * 100) / 100.0, subject);
         switch (outcome) {
             case PLAIN -> { return false; }
             case SLIP_UP -> {

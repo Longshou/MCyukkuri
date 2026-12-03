@@ -6,11 +6,14 @@ import static io.github.longshou.mcyukkuri.pet.rules.Interrogation.Kind.QUESTION
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.longshou.mcyukkuri.mind.MindLife;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.pet.rules.Interrogation.Outcome;
 import io.github.longshou.mcyukkuri.pet.rules.Interrogation.Standing;
 import io.github.longshou.mcyukkuri.pet.rules.Interrogation.Subject;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 final class InterrogationTest {
@@ -23,6 +26,8 @@ final class InterrogationTest {
     private static final Subject MIDDLING = new Subject(50, 50, 50, 50, 50, .3);
     /** Holds cold, breaks under tension: middling nerve, leaning on neither obedience nor fear, with sense enough that its mouth does not run (the pet_ladder scene's lad_a/lad_b numbers). */
     private static final Subject BORDER = new Subject(50, 35, 35, 60, 35, 0);
+    private static final UUID OWNER = new UUID(1, 1);
+    private static final long TTL = 24000;
     private static final double[] ROLLS = {0, .05, .2, .4, .6, .8, .95, .999};
     private static final List<Subject> ALL = List.of(MEEK, SLY, DIM, new Subject(50, 50, 50, 50, 50, .3), new Subject(0, 0, 0, 0, 0, 1),
             new Subject(100, 100, 100, 100, 100, 0));
@@ -158,20 +163,54 @@ final class InterrogationTest {
         }
         for (var kind : Interrogation.Kind.values()) assertTrue(Interrogation.gain(kind, true) >= Interrogation.gain(kind, false));
         assertEquals(0, Interrogation.gain(ASK, false), "a friendly how-are-you costs a pet with nothing to hide nothing");
+        assertEquals(10, Interrogation.gain(QUESTION, false));
+        assertEquals(16, Interrogation.gain(QUESTION, true));
+        assertEquals(19, Interrogation.TENSION_FULL);
         assertEquals(0, Interrogation.tension(0), 0);
         assertEquals(1, Interrogation.tension(Interrogation.TENSION_FULL * 3), 0);
         assertTrue(Interrogation.tension(10) < Interrogation.tension(20));
     }
 
-    /** Plays the steps in order for a pet whose calm unease is {@code calm}: each step is decided at the tension the earlier ones left, then adds its gain. */
+    /** A pet's unease driven through {@link Sweetness#impulse} with home ease (-2/min, sampled every 100 ticks). */
+    private static final class MindSim {
+        final Sweetness math = new Sweetness();
+        float unease;
+        long clock;
+
+        MindSim(float unease) { this.unease = unease; }
+
+        void advance(long to) {
+            for (; clock + 100 <= to; clock += 100) {
+                unease = Math.clamp(unease - 2f * 100 / 1200, 0, 100);
+                math.sample(clock + 100, unease < MindLife.UNEASY);
+            }
+        }
+
+        float hit(long at, float mag, String act, int tau) {
+            advance(at);
+            var felt = math.impulse(at, mag, OWNER, true, act, null, tau, TTL);
+            unease = Math.min(100, unease + felt.felt());
+            return felt.felt();
+        }
+
+        float question(long at, Subject subject, Interrogation.Kind kind, boolean guilty) {
+            float gain = Interrogation.gain(kind, guilty);
+            return gain > 0 ? hit(at, gain * Interrogation.sensitivity(subject), "question", Interrogation.QUESTION_TAU) : 0;
+        }
+    }
+
+    /** Plays the steps 150 ticks apart (as in pet_ladder) for a pet whose calm unease is {@code calm}, using damped {@link Sweetness} impulses. */
     private static List<Outcome> climb(Subject subject, GuiltState state, boolean evidence, double roll, float calm, Interrogation.Kind... steps) {
         var outcomes = new java.util.ArrayList<Outcome>();
-        float unease = calm;
+        var sim = new MindSim(calm);
         boolean guilty = state == GuiltState.SECRET || state == GuiltState.SUSPECTED;
+        long tick = 0;
         for (var kind : steps) {
-            var out = Interrogation.decide(kind, subject, standing(state, false, evidence, Interrogation.tension(unease)), roll);
+            sim.advance(tick);
+            var out = Interrogation.decide(kind, subject, standing(state, false, evidence, Interrogation.tension(sim.unease)), roll);
             outcomes.add(out);
-            unease += Interrogation.gain(kind, guilty);
+            sim.question(tick, subject, kind, guilty);
+            tick += 150;
         }
         return outcomes;
     }
@@ -222,5 +261,107 @@ final class InterrogationTest {
         assertEquals(Interrogation.Mercy.GUILT_CONFESS, Interrogation.mercy(MEEK, .1));
         assertEquals(Interrogation.Mercy.RELIEF, Interrogation.mercy(SLY, .0));
         for (double roll : ROLLS) assertEquals(Interrogation.Mercy.RELIEF, Interrogation.mercy(new Subject(0, 0, 100, 100, 100, 0), roll));
+    }
+
+    @Test void sensitivityScalesByBoldnessSelfControlAndOwnerDread() {
+        assertEquals(.78f, Interrogation.sensitivity(new Subject(50, 50, 100, 50, 100, 0)), 1e-4f);
+        assertEquals(1.37f, Interrogation.sensitivity(new Subject(50, 50, 0, 50, 0, 1)), 1e-4f);
+        assertEquals(.81f, Interrogation.sensitivity(new Subject(50, 50, 80, 50, 80, 0)), .01f);
+        assertEquals(1.02f, Interrogation.sensitivity(new Subject(50, 50, 50, 50, 50, 0)), .01f);
+        assertEquals(1.25f, Interrogation.sensitivity(new Subject(50, 50, 15, 50, 25, .3)), .01f);
+    }
+
+    @Test void twelveSternQuestionsInSixtySecondsFromThirtySevenStayBelowDistressForMiddlingAndAtMostAboutSixtyForTimid() {
+        var bold = new Subject(50, 50, 80, 50, 80, 0);
+        var middling = new Subject(50, 50, 50, 50, 50, 0);
+        var timid = new Subject(50, 50, 15, 50, 25, .3);
+        var boldSim = new MindSim(37);
+        var midSim = new MindSim(37);
+        var timidSim = new MindSim(37);
+        float firstMid = 0, lastMid = 0;
+        for (int i = 0; i < 12; i++) {
+            boldSim.question(i * 100L, bold, QUESTION, false);
+            float f = midSim.question(i * 100L, middling, QUESTION, false);
+            if (i == 0) firstMid = f;
+            lastMid = f;
+            timidSim.question(i * 100L, timid, QUESTION, false);
+        }
+        assertTrue(lastMid < firstMid * .25f, "repeated questioning diminishes: first=" + firstMid + " last=" + lastMid);
+        assertEquals(50.8f, boldSim.unease, 1.0f, "bold 12Q from 37: " + boldSim.unease);
+        assertEquals(54.6f, midSim.unease, 1.0f, "middling 12Q from 37: " + midSim.unease);
+        assertEquals(59.0f, timidSim.unease, 1.0f, "timid 12Q from 37: " + timidSim.unease);
+        assertTrue(midSim.unease < Sweetness.DISTRESS, "middling stays below distress 60: " + midSim.unease);
+        assertTrue(timidSim.unease <= Sweetness.DISTRESS + 1.0f, "timid stays at most about 60: " + timidSim.unease);
+    }
+
+    @Test void alternatingQuestionAndAskGoodDoesNotBeatQuestionsAlone() {
+        for (var subject : List.of(new Subject(50, 50, 50, 50, 50, 0), new Subject(50, 50, 15, 50, 25, .3))) {
+            var alone = new MindSim(0);
+            var mixed = new MindSim(0);
+            for (int i = 0; i < 12; i++) {
+                alone.question(i * 100L, subject, QUESTION, false);
+                mixed.question(i * 100L, subject, i % 2 == 0 ? QUESTION : ASK_GOOD, false);
+            }
+            assertTrue(mixed.unease < alone.unease, "alternating must not beat pure QUESTION: " + mixed.unease + " vs " + alone.unease);
+        }
+    }
+
+    @Test void sustainedQuestioningAndRealEscalationStillBreakAPet() {
+        var bold = new Subject(50, 50, 80, 50, 80, 0);
+        var middling = new Subject(50, 50, 50, 50, 50, 0);
+        var timid = new Subject(50, 50, 15, 50, 25, .3);
+
+        assertEquals(31, questionsToBreak(bold, 0, 600), 3, "bold breaks on 1/30 s questioning");
+        assertEquals(22, questionsToBreak(middling, 0, 600), 2, "middling breaks on 1/30 s questioning");
+        assertEquals(16, questionsToBreak(timid, 0, 600), 2, "timid breaks on 1/30 s questioning");
+        assertEquals(151, questionsToBreak(middling, 37, 100), 10, "middling breaks on relentless 1/5 s questioning from 37");
+        assertEquals(99, questionsToBreak(timid, 37, 100), 8, "timid breaks on relentless 1/5 s questioning from 37");
+
+        // Real escalation: mixing stern questioning with distinct harsh acts (scold/insulted + wounded) breaks a middling pet rapidly.
+        var esc = new MindSim(37);
+        float bp = Sweetness.breakpoint(middling.selfControl());
+        float at12 = 0;
+        for (int i = 0; i < 18; i++) {
+            long t = i * 100L;
+            switch (i % 4) {
+                case 0 -> esc.question(t, middling, QUESTION, false);
+                case 1 -> esc.hit(t, 4f, "cold", 300);
+                case 2 -> esc.hit(t, 5f, "insulted", 300);
+                case 3 -> esc.hit(t, 5f, "wounded", 300);
+            }
+            if (i == 11) at12 = esc.unease;
+        }
+        assertTrue(at12 >= bp - MindLife.EDGE, "12 escalated acts reach the edge band: " + at12 + " vs " + (bp - MindLife.EDGE));
+        assertTrue(esc.unease >= bp, "18 escalated acts break the pet: " + esc.unease + " vs " + bp);
+    }
+
+    private static int questionsToBreak(Subject subject, float u0, long gap) {
+        var sim = new MindSim(u0);
+        float bp = Sweetness.breakpoint(subject.selfControl());
+        for (int i = 0; i < 300; i++) {
+            sim.question(i * gap, subject, QUESTION, false);
+            if (sim.unease >= bp) return i + 1;
+        }
+        return -1;
+    }
+
+    @Test void innocentBoldLadderTensionsCrossWrongedOnlyOnTheSecondSternQuestion() {
+        var ladiBold = new Subject(50, 50, 75, 70, 50, 0);
+        var sim = new MindSim(0);
+        var steps = new Interrogation.Kind[] {ASK, ASK_GOOD, QUESTION, QUESTION};
+        double[] tensions = new double[steps.length];
+        var outcomes = new java.util.ArrayList<Outcome>();
+        for (int i = 0; i < steps.length; i++) {
+            long t = i * 150L;
+            sim.advance(t);
+            tensions[i] = Interrogation.tension(sim.unease);
+            outcomes.add(Interrogation.decide(steps[i], ladiBold, standing(GuiltState.NONE, false, false, tensions[i]), .5));
+            sim.question(t, ladiBold, steps[i], false);
+        }
+        assertEquals(List.of(Outcome.PLAIN, Outcome.INNOCENT_PROUD, Outcome.INNOCENT_CONFUSED, Outcome.INNOCENT_SAD), outcomes);
+        assertEquals(0, tensions[0], 1e-4);
+        assertEquals(0, tensions[1], 1e-4);
+        assertEquals(.18, tensions[2], .03);
+        assertEquals(.48, tensions[3], .04);
     }
 }
