@@ -165,7 +165,7 @@ public final class EmotionCourse {
      * stands beside it again; the cold stay where they are (family tableau). Not a new course and not a new visit: nothing restarts.
      */
     public void returnToLoss() {
-        if (kind == Kind.GRIEF && griefFocus != null && stage() != Stage.FADING) griefFocus.peakSeen = false;
+        if (kind == Kind.GRIEF && griefFocus != null && stage() != Stage.FADING) { griefFocus.peakSeen = false; griefFocus.recalled = true; }
     }
 
     /** The grief of kin still dying in its sight: it may walk to the dying one, and nothing of its ordinary living is held back yet. */
@@ -905,7 +905,7 @@ public final class EmotionCourse {
         tag.putString("Kind", kind.name()); tag.putFloat("Strength", strength); tag.putInt("Length", length); tag.putInt("Elapsed", elapsed);
         lineClock.save(tag::putInt);
         recallClock.save(tag::putInt);
-        if (griefFocus != null) tag.putBoolean("ApproachConsidered", griefFocus.peakSeen);
+        if (griefFocus != null) { tag.putBoolean("ApproachConsidered", griefFocus.peakSeen); tag.putBoolean("Recalled", griefFocus.recalled); }
         if (about != null) tag.putUUID("About", about);
         if (where != null) tag.putLong("Where", where.asLong());
         if (origin != null) tag.putString("Origin", origin.name());
@@ -931,6 +931,7 @@ public final class EmotionCourse {
         rungSince = tag.getLong("RungSince");
         if (kind == Kind.GRIEF) griefFocus = new GriefFocus(tag.contains("ApproachConsidered")
                 ? tag.getBoolean("ApproachConsidered") : stage() != Stage.ONSET);
+        if (griefFocus != null) griefFocus.recalled = tag.getBoolean("Recalled");
         lineClock.load(tag::getInt, tag.contains("LineClock"));
         recallClock.load(tag::getInt);
     }
@@ -948,6 +949,8 @@ public final class EmotionCourse {
         private long nextSearch, walkUntil, lastGain;
         private double nearest;
         private boolean peakSeen;
+        /** Called back to the body after guarding it: the walk back may be planned in the easing too (a peak spent elsewhere plans none there). */
+        private boolean recalled;
         private String result;
 
         private GriefFocus(boolean peakSeen) { this.peakSeen = peakSeen; }
@@ -1081,7 +1084,7 @@ public final class EmotionCourse {
                 long now = y.level().getGameTime();
                 Vec3 point = watched.target(y, f, now);
                 if (watched.stand == null) face(y, point);
-                if ((f.stage() == Stage.PEAK || f.stage() == Stage.EASING) && !watched.peakSeen) watched.plan(y, f, point, now);
+                if ((f.stage() == Stage.PEAK || f.stage() == Stage.EASING && watched.recalled) && !watched.peakSeen) watched.plan(y, f, point, now);
                 if (watched.stand != null) {
                     watched.walk(y, point, now);
                     if (watched.stand != null) return;

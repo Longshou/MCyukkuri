@@ -634,9 +634,10 @@ public final class Cannibalism extends Goal {
     /** Closing in on the eater on the ground: a chase that gains nothing tries its flank, then puffs fierce, then stops. */
     private void chase(double distance) {
         if (distance < closest - .05) { closest = distance; blocked = 0; } else blocked++;
-        // An eater that is fleeing or cowering out of reach (a starving guard walks slower than a frightened eater runs) is driven off, not unreachable.
+        // An eater that is fleeing or cowering out of reach and no longer going for the body (a starving guard walks slower than a frightened
+        // eater runs) is driven off, not unreachable.
         if (blocked >= BLOCKED_STOP) {
-            if (prey.fleeing()) guardEnds("driven_out", "fled_out_of_reach");
+            if (prey.fleeing() && prey.cannibalism().intrusion() != body) guardEnds("driven_out", "fled_out_of_reach");
             else guardEnds("contact_blocked", "no_progress");
             return;
         }
