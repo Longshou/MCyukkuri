@@ -45,7 +45,7 @@ class HairSimTest {
     static final HairSim.Profile SOFT_TUFT = new HairSim.Profile(
             new float[]{10.2f, 6.8f, 5.1f, 3.8f, 3.4f, 2.55f, 2.04f, 1.785f}, new float[]{1.3f, 1.28f, 1.22f, 1.22f, 1.22f, 1.15f, 1.15f, 1.15f},
             new float[]{12, 25, 30, 35, 25, 55, 55, 60}, new float[]{0, 0, .01f, .015f, .015f, .01f, 0, 0},
-            3, 1, 10, 8, 6, .7f, .5f);
+            3, 1, 10, 8, 6, .7f, .5f, 0);
 
     static Rig.Bone[] bones(Rig1 r) {
         var b = new Rig.Bone[3 + r.names.length];

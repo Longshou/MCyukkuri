@@ -43,7 +43,8 @@ public final class HairSim {
      * The hair keeps this much clear of the body beyond touching. The body is a polygon of a few corners a ring and its slices bend
      * against each other, so a vertex a little to the side of a particle or segment middle meets a corner the held point's own
      * direction does not. Without it the shipped clips sink up to 0.15, with it none over 0.05 ({@code HairPenetrationGateTest}).
-     * Model units; 16 = one block, so about a tenth of a pixel.
+     * Model units; 16 = one block, so about a tenth of a pixel. Never more than the clearance a hair vertex has at rest, so a lock
+     * lying on the cheek is not lifted off it.
      */
     static final float SKIN_MARGIN = .13f;
     /** Bending damping per substep never removes more than this share of the relative velocity. */
@@ -54,14 +55,16 @@ public final class HairSim {
      * degrees the segment may leave the authored bend before it is turned back softly; hold: first-order pull toward the authored
      * place per substep (moves the previous position too, so it stores no energy); drag: air drag per second; sideBend: how much
      * stiffer bending toward the body's sideways axis is (a flat thick lock is stiff edgewise); curl: forward and inward degrees
-     * of built-in curvature on each joint from particle curlFrom down (the tuft); friction: static and kinetic floor friction.
+     * of built-in curvature on each joint from particle curlFrom down (the tuft); friction: static and kinetic floor friction;
+     * pinned: how many particles after the root ride the authored pose exactly (the part of the lock that sits under the hair
+     * mass, which the stand-off and the swing never move off it; the entries of the arrays for them are not used).
      * <p>
      * The numbers are the light feel the user picked: joints near critical damping, a little rebound at the tip. The angle of a
      * joint answers an acceleration of the body in proportion to 1 / its segment length, so a short tuft segment is stiffer than
      * the lock above it, never softer.
      */
     public record Profile(float[] hz, float[] zeta, float[] cone, float[] hold, float drag, float sideBend, float curlForward,
-            float curlIn, int curlFrom, float staticFriction, float kineticFriction) {
+            float curlIn, int curlFrom, float staticFriction, float kineticFriction, int pinned) {
         static float at(float[] values, int k) { return values[Math.min(k, values.length) - 1]; }
     }
 
@@ -69,12 +72,12 @@ public final class HairSim {
     public static final Profile SIDEBURN = new Profile(
             new float[]{12, 8, 6, 4.5f, 4, 7, 7}, new float[]{1, .95f, .9f, .9f, .9f, .85f, .85f},
             new float[]{12, 25, 30, 35, 25, 40, 40}, new float[]{0, 0, .01f, .015f, .015f, .01f, 0},
-            1.5f, 1, 10, 8, 6, .7f, .5f);
+            1.5f, 1, 10, 8, 6, .7f, .5f, 2);
     /** Patchouli's thick cheek lock: stiff, small swing, stiff edgewise, grips the floor and buckles forward. */
     public static final Profile CHEEK_LOCK = new Profile(
             new float[]{16, 11, 9, 7, 6, 5, 8}, new float[]{1, 1, 1, 1, 1, .95f, .95f},
             new float[]{8, 14, 18, 22, 26, 30, 35}, new float[]{0, .01f, .02f, .02f, .02f, .01f, 0},
-            2.5f, 3, 0, 0, 99, .85f, .7f);
+            2.5f, 3, 0, 0, 99, .85f, .7f, 0);
 
     /** The profile of a form's lock chains, or null when the form has none. */
     public static Profile profile(String id) {
@@ -248,10 +251,20 @@ public final class HairSim {
         }
         var reach = new float[2][count];
         for (int k = 1; k < count; k++) {
-            reach[0][k] = clearance(rings, held[k]) - Math.max(0, least[k]) + SKIN_MARGIN;
-            reach[1][k] = clearance(rings, held[count + k]) - Math.max(0, least[count + k]) + SKIN_MARGIN;
+            reach[0][k] = reach(clearance(rings, held[k]), least[k]);
+            reach[1][k] = reach(clearance(rings, held[count + k]), least[count + k]);
         }
         return reach;
+    }
+
+    /**
+     * The reach of one held point of clearance {@code clearance} from the body whose nearest hair vertex has clearance {@code least}: the hair
+     * keeps the {@link #SKIN_MARGIN} off the skin, but never more than the room it has at rest, so a point that is authored at or
+     * under the skin is never pushed further out than the authored pose puts it.
+     */
+    private static float reach(float clearance, float least) {
+        float room = Math.max(0, least);
+        return clearance - room + Math.min(room, SKIN_MARGIN);
     }
 
     /** Body rings: rest body-surface vertices grouped by height, each ring a polygon about its centre. */
@@ -399,12 +412,14 @@ public final class HairSim {
         float turn = (float) (2 * Math.PI * h / Math.sqrt(s.size));
         rootVelocity.set(A[0]).sub(authoredBefore[0]).div(h);
         x[0].set(A[0]); pos[0].set(A[0]); vel[0].set(rootVelocity);
-        for (int k = 1; k <= last; k++) {
+        // The pinned particles ride the authored pose with its velocity; the rest are free.
+        for (int k = 1; k <= p.pinned; k++) { x[k].set(A[k]); pos[k].set(A[k]); vel[k].set(A[k]).sub(authoredBefore[k]).div(h); }
+        for (int k = p.pinned + 1; k <= last; k++) {
             vel[k].y -= h * gravity;
             vel[k].mul(1 - p.drag * h);
             x[k].set(pos[k]).fma(h, vel[k]);
         }
-        for (int k = 1; k <= last; k++) {
+        for (int k = p.pinned + 1; k <= last; k++) {
             // Bend: the authored segment, carried by the turn of the authored parent segment onto the simulated one.
             seg.set(A[k]).sub(A[k - 1]).normalize(span[k]);
             if (k >= 2) { q.rotationTo(a.set(A[k - 1]).sub(A[k - 2]), b.set(x[k - 1]).sub(x[k - 2])); q.transform(seg); }
@@ -435,15 +450,15 @@ public final class HairSim {
             float len = u.length();
             if (len > 1e-6f) x[k].set(x[k - 1]).fma(span[k] / len, u);
         }
-        for (int k = 1; k <= last; k++) vel[k].set(x[k]).sub(pos[k]).div(h);
+        for (int k = p.pinned + 1; k <= last; k++) vel[k].set(x[k]).sub(pos[k]).div(h);
         // Bending damping: only the part of the velocity relative to the parent that bends the joint.
-        for (int k = 1; k <= last; k++) {
+        for (int k = p.pinned + 1; k <= last; k++) {
             d.set(vel[k]).sub(vel[k - 1]);
             u.set(x[k]).sub(x[k - 1]).normalize();
             d.fma(-d.dot(u), u);
             vel[k].fma(-Math.min(DAMP_CAP, 2 * Profile.at(p.zeta, k) * Profile.at(p.hz, k) * turn), d);
         }
-        for (int k = 1; k <= last; k++) pos[k].set(x[k]);
+        for (int k = p.pinned + 1; k <= last; k++) pos[k].set(x[k]);
     }
 
     /**
