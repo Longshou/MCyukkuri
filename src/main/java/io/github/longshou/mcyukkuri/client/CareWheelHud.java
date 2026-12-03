@@ -117,7 +117,8 @@ final class CareWheelHud {
     private static void close(boolean notify) {
         var hud = current;
         current = null;
-        if (notify && hud != null && hud.entityId != WheelService.NO_TARGET && Minecraft.getInstance().getConnection() != null) {
+        // Also sent from a yard wheel: a pet picked from it may already be waiting while this wheel still shows NO_TARGET.
+        if (notify && hud != null && Minecraft.getInstance().getConnection() != null) {
             PacketDistributor.sendToServer(new WheelPayload.Close(hud.entityId));
         }
     }
