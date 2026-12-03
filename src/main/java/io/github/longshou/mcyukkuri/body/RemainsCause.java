@@ -17,7 +17,13 @@ import net.minecraft.world.damagesource.DamageTypes;
 public final class RemainsCause {
     public static final String CATEGORY = "CauseCategory", INTERNAL = "InternalCause";
     public static final String NATURAL = "natural", STARVED = "starved", BURNED = "burned", CRUSHED = "crushed", VIOLENT = "violent",
-            DROWNED = "drowned", FROZEN = "frozen", SICK = "sick", RETAINED = "retained", UNKNOWN = "unknown";
+            DROWNED = "drowned", FROZEN = "frozen", SICK = "sick", RETAINED = "retained", UNKNOWN = "unknown",
+            /** An offered body (social/SelfOffering) cleaved in two halves; each holds half the food (CorpseFood.LEFT). */
+            OFFERED = "offered";
+    /** The remains of an offered body are this much wider than the living body (both halves lie side by side): the art contract's {@code split.width_scale}. */
+    public static final float SPLIT_WIDTH_SCALE = 1.6f;
+    /** How far each half's centre lies from the middle, in blocks at render scale 1 (the art contract's {@code split.half_dx}). */
+    public static final float HALF_OFFSET = .22f;
     private RemainsCause() {}
 
     /** Server side, at the death snapshot. {@code internal} is the body's own cause string, empty when none. */
@@ -37,7 +43,7 @@ public final class RemainsCause {
         String detail = internal == null ? "" : internal;
         if (detail.startsWith("core_")) return VIOLENT;
         switch (detail) {
-            case "old_age", "offering" -> { return NATURAL; }
+            case "old_age" -> { return NATURAL; }
             case "poison", "mold", "non_yukkuri", "toxin" -> { return SICK; }
             // A neglected leaf swaddle that hardened and held the stool in (family/LeafSwaddle): the swollen body in its leaf.
             case LeafSwaddle.RETENTION -> { return RETAINED; }
@@ -52,6 +58,11 @@ public final class RemainsCause {
 
     private static boolean generic(DamageSource source) {
         return source.is(DamageTypes.GENERIC) || source.is(DamageTypes.GENERIC_KILL);
+    }
+
+    /** Whether a body of this category can still be cleaved in two when it was offered: fire, water and crushing leave no clean halves. */
+    public static boolean cleaves(String category) {
+        return !category.equals(BURNED) && !category.equals(DROWNED) && !category.equals(CRUSHED) && !category.equals(RETAINED);
     }
 
     /** The stored category; remains made before categories existed read as unknown. */

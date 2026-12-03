@@ -16,6 +16,8 @@ import net.minecraft.world.item.component.CustomData;
 public final class CorpseFood {
     public static final String REMAINING = "FoodRemaining";
     public static final String CAPACITY = "FoodCapacity";
+    /** Food in the left half of remains that lie in two halves (see {@link HalfFood}); absent for whole remains. */
+    public static final String LEFT = "FoodLeft";
 
     private CorpseFood() {}
 
@@ -43,14 +45,17 @@ public final class CorpseFood {
         return remaining > 0 && rotStage < RemainsRot.ROTTEN && waterStage < RemainsWater.DISSOLVING;
     }
 
-    /** Atomically removes up to {@code requested} portions from world remains. */
-    public static BodyFood.Bite take(RemainsEntity remains, float requested) {
+    /** Atomically removes up to {@code requested} portions from world remains (from the fuller half when they lie in two halves). */
+    public static BodyFood.Bite take(RemainsEntity remains, float requested) { return take(remains, requested, null); }
+
+    /** The same from one half only: never more than that half holds, the far half is not touched (null side: as {@link #take(RemainsEntity, float)}). */
+    public static BodyFood.Bite take(RemainsEntity remains, float requested, HalfFood.Side side) {
         if (remains == null || remains.level().isClientSide || !edible(remains.data())) return BodyFood.Bite.EMPTY;
         ItemStack stack = remains.remains();
-        BodyFood.Bite bite = take(stack, requested);
+        BodyFood.Bite bite = take(stack, requested, side);
         if (bite.isEmpty()) return bite;
         remains.setRemains(stack);
-        return bite.from(remains.getUUID());
+        return bite.from(remains.getUUID(), bite.side());
     }
 
     /**
@@ -63,6 +68,10 @@ public final class CorpseFood {
         ItemStack stack = remains.remains();
         float portions = bite.portions();
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            if (split(tag)) {
+                write(tag, HalfFood.give(remaining(tag), left(tag), capacity(tag), portions, bite.side()));
+                return;
+            }
             float now = remaining(tag) + portions;
             tag.putFloat(CAPACITY, Math.max(capacity(tag), now));
             tag.putFloat(REMAINING, now);
@@ -71,22 +80,66 @@ public final class CorpseFood {
         return true;
     }
 
-    /** Atomically removes up to {@code requested} portions from carried remains. */
-    public static BodyFood.Bite take(ItemStack remains, float requested) {
+    /** Atomically removes up to {@code requested} portions from carried remains (from the fuller half when they lie in two halves). */
+    public static BodyFood.Bite take(ItemStack remains, float requested) { return take(remains, requested, null); }
+
+    private static BodyFood.Bite take(ItemStack remains, float requested, HalfFood.Side side) {
         if (!isRemains(remains) || !Float.isFinite(requested) || requested <= 0) return BodyFood.Bite.EMPTY;
         CompoundTag data = data(remains);
         if (!edible(data)) return BodyFood.Bite.EMPTY;
-        float available = remaining(data);
-        float portions = Math.min(available, requested);
+        float portions;
+        HalfFood.Side from = null;
+        HalfFood.Balance after = null;
+        if (split(data)) {
+            var took = HalfFood.take(remaining(data), left(data), Math.max(capacity(data), remaining(data)), requested, side);
+            portions = took.portions();
+            from = took.side();
+            after = took.after();
+        } else portions = Math.min(remaining(data), requested);
         if (portions <= 0) return BodyFood.Bite.EMPTY;
         BodyFood.Bite bite = bite(data, portions);
+        var balance = after;
         CustomData.update(DataComponents.CUSTOM_DATA, remains, tag -> {
             float current = remaining(tag);
-            tag.putFloat(CAPACITY, Math.max(capacity(tag), current));
-            tag.putFloat(REMAINING, Math.max(0, current - portions));
-            if(current<=portions)tag.remove(RemainsStem.KEY);
+            if (balance != null) write(tag, balance);
+            else {
+                tag.putFloat(CAPACITY, Math.max(capacity(tag), current));
+                tag.putFloat(REMAINING, Math.max(0, current - portions));
+            }
+            if (current <= portions) tag.remove(RemainsStem.KEY);
         });
-        return bite;
+        return new BodyFood.Bite(bite.portions(), bite.nutrition(), bite.odor(), bite.taste(), null, from);
+    }
+
+    /** Whether these remains lie in two halves (an offered body, entity/RemainsEntity.snapshot): the left half's food is stored beside the total. */
+    public static boolean split(CompoundTag remains) { return remains.contains(LEFT); }
+
+    /** Food in the left half; the right is the rest of {@link #remaining}. Meaningful only when {@link #split}. */
+    public static float left(CompoundTag remains) {
+        return Math.min(finitePortions(remains.getFloat(LEFT)), remaining(remains));
+    }
+
+    /** Food in one half (the whole body's food when the remains are not split). */
+    public static float half(CompoundTag remains, HalfFood.Side side) {
+        if (!split(remains)) return remaining(remains);
+        return side == HalfFood.Side.LEFT ? left(remains) : HalfFood.right(remaining(remains), left(remains));
+    }
+
+    /** Starts the two-half balance: {@code total} portions, half in each. */
+    public static void divide(CompoundTag remains, float total) {
+        remains.putFloat(LEFT, total * .5f);
+    }
+
+    /** The water took the filling: nothing is left in either half. */
+    public static void dissolve(CompoundTag remains) {
+        remains.putFloat(REMAINING, 0);
+        if (split(remains)) remains.putFloat(LEFT, 0);
+    }
+
+    private static void write(CompoundTag tag, HalfFood.Balance balance) {
+        tag.putFloat(CAPACITY, balance.capacity());
+        tag.putFloat(REMAINING, balance.total());
+        tag.putFloat(LEFT, balance.left());
     }
 
     private static boolean isRemains(ItemStack stack) { return !stack.isEmpty() && stack.is(ModItems.REMAINS.get()); }

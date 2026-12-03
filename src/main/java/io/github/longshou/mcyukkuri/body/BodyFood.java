@@ -28,12 +28,12 @@ public final class BodyFood {
     /**
      * Nutrition is the total delayed reward for this mouthful, not a per-portion rate.
      * {@code source} is the world remains the portion was taken from (null for a live bite or carried remains):
-     * an interrupted bite goes back to it.
+     * an interrupted bite goes back to it, to the half {@code side} it came out of when those remains lie in two halves (else null).
      */
-    public record Bite(float portions, float nutrition, int odor, String taste, UUID source) {
+    public record Bite(float portions, float nutrition, int odor, String taste, UUID source, HalfFood.Side side) {
         public static final Bite EMPTY = new Bite(0, 0, 0, "");
 
-        public Bite(float portions, float nutrition, int odor, String taste) { this(portions, nutrition, odor, taste, null); }
+        public Bite(float portions, float nutrition, int odor, String taste) { this(portions, nutrition, odor, taste, null, null); }
 
         public Bite {
             portions = Float.isFinite(portions) ? Math.max(0, portions) : 0;
@@ -46,7 +46,7 @@ public final class BodyFood {
         public boolean isEmpty() { return portions <= 0; }
 
         /** The same mouthful, remembering the remains it came out of. */
-        public Bite from(UUID remains) { return new Bite(portions, nutrition, odor, taste, remains); }
+        public Bite from(UUID remains, HalfFood.Side half) { return new Bite(portions, nutrition, odor, taste, remains, half); }
 
         public CompoundTag save() {
             var tag = new CompoundTag();
@@ -55,12 +55,14 @@ public final class BodyFood {
             tag.putInt("Odor", odor);
             tag.putString("Taste", taste);
             if (source != null) tag.putUUID("Source", source);
+            if (side != null) tag.putString("Side", side.name());
             return tag;
         }
 
         public static Bite load(CompoundTag tag) {
             return new Bite(tag.getFloat("Portions"), tag.getFloat("Nutrition"),
-                    tag.getInt("Odor"), tag.getString("Taste"), tag.hasUUID("Source") ? tag.getUUID("Source") : null);
+                    tag.getInt("Odor"), tag.getString("Taste"), tag.hasUUID("Source") ? tag.getUUID("Source") : null,
+                    tag.contains("Side") ? HalfFood.Side.valueOf(tag.getString("Side")) : null);
         }
     }
 }

@@ -35,6 +35,7 @@ import net.minecraft.world.phys.AABB;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
+import io.github.longshou.mcyukkuri.body.HalfFood;
 import io.github.longshou.mcyukkuri.body.RemainsCause;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.body.RemainsWater;
@@ -84,7 +85,7 @@ public final class RemainsEntity extends Entity {
     private void refreshWater(){
         int now=RemainsWater.stageFor(soak),before=waterStage;if(now<=before)return;
         var stack=remains();var old=data();float food=CorpseFood.remaining(old);
-        CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->{tag.putInt(RemainsWater.STAGE,now);if(now==RemainsWater.DISSOLVING)tag.putFloat(CorpseFood.REMAINING,0);});
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->{tag.putInt(RemainsWater.STAGE,now);if(now==RemainsWater.DISSOLVING)CorpseFood.dissolve(tag);});
         setRemains(stack);var after=data();
         // At most two transitions per body, each a real resource change: never throttled.
         GameplayLog.event(this,"body","remains water stage {} -> {}; soak={} food {} -> {} category={} identity={}",
@@ -95,6 +96,16 @@ public final class RemainsEntity extends Entity {
     public void setSoak(long ticks){soak=Math.max(0,ticks);refreshWater();}
     /** One real bite from this corpse's shared food balance. It does not create a loose item. */
     public BodyFood.Bite biteFood(){return CorpseFood.take(this,1);}
+    /** One real bite from one half of an offered body (never more than that half holds). */
+    public BodyFood.Bite biteFood(HalfFood.Side half){return CorpseFood.take(this,1,half);}
+    /**
+     * Where one half of an offered body lies and the mouth meets it: the body's centre moved sideways along its own left axis (the renderer
+     * and the mouth use this one point). Not meaningful for whole remains.
+     */
+    public Vec3 halfCentre(HalfFood.Side half){
+        double yaw=Math.toRadians(getYRot()),dx=(half==HalfFood.Side.LEFT?1:-1)*RemainsCause.HALF_OFFSET*dimension(data(),"RenderScale",1);
+        return position().add(Math.cos(yaw)*dx,0,Math.sin(yaw)*dx);
+    }
     /** The synced stack itself, replaced (never edited in place) whenever the remains data changes; clients use it to detect change. */
     public ItemStack syncedRemains(){return entityData.get(REMAINS);}
     public CompoundTag data(){return entityData.get(REMAINS).getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();}
@@ -168,7 +179,14 @@ public final class RemainsEntity extends Entity {
             if(internalCause!=null&&!internalCause.isEmpty())tag.putString(RemainsCause.INTERNAL,internalCause);
             // Died of retention: the hardened leaf stays on with the stool it held and the swelling (LeafSwaddle.died hands it over).
             if(LeafSwaddle.RETENTION.equals(internalCause)&&source.leafSwaddle().wrapped())tag.put(LeafSwaddle.REMAINS_KEY,source.leafSwaddle().remainsWrap());
-            tag.putString(RemainsCause.CATEGORY,RemainsCause.category(cause,internalCause,stemDepletion&&cause!=null&&cause.is(DamageTypes.STARVE),sukkiriExhaustion));
+            String category=RemainsCause.category(cause,internalCause,stemDepletion&&cause!=null&&cause.is(DamageTypes.STARVE),sukkiriExhaustion);
+            // An offered body is cleaved down the middle (the cause only decides whether it still can be): each half holds half of the real
+            // food, and the remains are as wide as both halves lie so picking, culling and contact cover them.
+            if(tag.getBoolean("Offered")&&RemainsCause.cleaves(category)){
+                category=RemainsCause.OFFERED;CorpseFood.divide(tag,tag.getFloat(CorpseFood.REMAINING));
+                tag.putFloat("Width",tag.getFloat("Width")*RemainsCause.SPLIT_WIDTH_SCALE);
+            }
+            tag.putString(RemainsCause.CATEGORY,category);
         });
         result.set(DataComponents.CUSTOM_NAME,Component.translatable(NAMED,source.getName()));return result;
     }

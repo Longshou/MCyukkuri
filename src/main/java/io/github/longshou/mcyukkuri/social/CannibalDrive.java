@@ -48,5 +48,38 @@ record CannibalDrive(double score, double threshold) {
         return (int) Math.round(120 + 360 * Temperament.ramp(fear, 0, 60));
     }
 
+    /** Below this score a child cannot bring itself to eat the body its parent gave it (it weeps beside it instead). */
+    static final double ACCEPT_AT = 50;
+
+    /** How badly it needs the meal: half from the missing nutrition (full at 0, none from 2 up), half from the health lost (full at 0, none from half up). */
+    static double needUrgency(float nutrition, float healthRatio) {
+        return .5 * Temperament.ramp(2 - nutrition, 0, 2) + .5 * Temperament.ramp(.5 - healthRatio, 0, .5);
+    }
+
+    /** The instinct to live: nothing above 35% health, 45 at 10% or less, so nobody starves beside the gift it was given. */
+    static double instinctFloor(float healthRatio) {
+        return 45 * Temperament.ramp(.35 - healthRatio, 0, .25);
+    }
+
+    /**
+     * Whether a child can eat the body its parent offered: the need and the instinct for life for it, a composed (patient) or selfish
+     * nature for it, clinging attachment and timidity against it, and little fondness for the giver lets it eat more easily.
+     * {@code affinity} is the closeness to the dead (0-100).
+     */
+    static double acceptScore(double needUrgency, double instinctFloor, double patient, double selfish, double attached, double timid, int affinity) {
+        return 45 + 30 * needUrgency + instinctFloor + 20 * patient + 20 * selfish - 35 * attached - 15 * timid
+                + 10 * (1 - Math.clamp(affinity, 0, 100) / 100.0);
+    }
+
+    /** Ticks before the first bite of an accepted gift: 5 for the one that bites at once, up to 40 for the one that pauses tearfully. */
+    static int biteHesitation(double acceptScore) {
+        return (int) Math.round(Math.clamp(70 - acceptScore, 5, 40));
+    }
+
+    /** Ticks a refusing child stays weeping beside the body before it weighs the meal again: 140, up to 240 for the clinging one that is not yet desperate. */
+    static int refuseHold(double attached, double needUrgency) {
+        return (int) Math.round(140 + 100 * attached * (1 - needUrgency));
+    }
+
     boolean willing() { return score >= threshold; }
 }

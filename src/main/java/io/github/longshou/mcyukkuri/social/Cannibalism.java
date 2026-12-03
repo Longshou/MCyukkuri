@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
+import io.github.longshou.mcyukkuri.body.HalfFood;
+import io.github.longshou.mcyukkuri.body.RemainsCause;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
@@ -47,7 +49,10 @@ import net.minecraft.world.level.pathfinder.Path;
  *     and only when {@link CannibalDrive#carrion} says so (hunger, friendliness, self-control, kinship and fondness: most refuse even at zero),
  *     with a heavy rise in unease ("cannibal_guilt"). Pets, owned and house individuals never take part, and the remains of kept
  *     individuals are never eaten. <b>Exception:</b> a body its owner offered to this very child ({@code social/SelfOffering}) is eaten
- *     without disgust, by anyone of that child's age, with grief instead.</li>
+ *     without disgust, by anyone of that child's age, with grief instead, if it can bring itself to it ({@link CannibalDrive#acceptScore}: need,
+ *     the instinct to live, composure and selfishness for it, clinging attachment and timidity against it); otherwise it weeps beside the body
+ *     ({@code Mode.REFUSE}) and weighs the meal again soon, its instinct for life rising as its health falls. The offered body lies in two
+ *     halves: each bite comes from one half only ({@link CorpseFood}), the half not being eaten by one it sees, else the nearer.</li>
  * <li>Guard: a kin of the dead (adult, free) that sees (see {@link Senses}) a carrion eater at the body weighs its will by the tie to the dead,
  *     its own friendliness, attachment, boldness and self-control, and its hunger ({@link CannibalDrive#guard}). Willing, it guards: a timid
  *     one stands by the body and puffs every 75 ticks until the eater is out of 7 blocks or has fled, or it gives up (a persistence of 480-720
@@ -59,7 +64,7 @@ import net.minecraft.world.level.pathfinder.Path;
  * </ul>
  */
 public final class Cannibalism extends Goal {
-    private enum Mode { NONE, AVOID, CARRION, HUNT, GUARD, WITNESS }
+    private enum Mode { NONE, AVOID, CARRION, HUNT, GUARD, WITNESS, REFUSE }
     private final YukkuriEntity entity;
     private Mode mode = Mode.NONE;
     private RemainsEntity body;
@@ -82,6 +87,15 @@ public final class Cannibalism extends Goal {
     private static final String HUNT_COOLDOWN = "CannibalHuntCooldown";
     private int huntCooldown() { return entity.getPersistentData().getInt(HUNT_COOLDOWN); }
     private boolean offeredBody;
+    /** The half of an offered body it eats from (null for whole remains), the first-contact pause before its first bite, and whether it has arrived. */
+    private HalfFood.Side half;
+    private int hesitation;
+    private boolean arrived;
+    /** REFUSE: the game tick its weeping hold ends, its health when it began, whether it has wept yet and why the hold ended (null while it goes on). */
+    private long refuseUntil;
+    private float refuseHealth;
+    private boolean wept;
+    private String refuseEnd;
     private String lastReason = "idle";
     private boolean running;
     private double decisionScore;
@@ -130,6 +144,16 @@ public final class Cannibalism extends Goal {
     }
 
     private ServerLevel level() { return (ServerLevel) entity.level(); }
+    /** Distance (squared) from its feet to what it goes to: the body, or the centre of its half. */
+    private double bodyDistanceSq() { return half == null ? entity.distanceToSqr(body) : entity.position().distanceToSqr(body.halfCentre(half)); }
+    /** Contact reach (squared) at the body; a half is as wide as the living body was. */
+    private double bodyReachSq() {
+        double width = half == null ? body.getBbWidth() : body.getBbWidth() / RemainsCause.SPLIT_WIDTH_SCALE;
+        return CARRION_CONTACT_BASE + width * width;
+    }
+    private SurfaceApproach.Result approachBody() {
+        return half == null ? EcologyMovement.approachResult(entity, body, 1) : SurfaceApproach.walkResult(entity, body.halfCentre(half), null, 1);
+    }
     public boolean active() { return mode != Mode.NONE; }
     /** Status observation: what it is doing and why not. */
     // Same contact boundaries as carrion()/hunt(); observation never performs another bite.
@@ -142,9 +166,8 @@ public final class Cannibalism extends Goal {
         if (entity.life().mealTicks() > 0) return entity.life().activity();
         return switch (mode) {
             case AVOID -> away == null ? null : glance > 0 ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_AVOID;
-            case CARRION -> body == null || !body.isAlive() ? null
-                    : entity.distanceToSqr(body) > CARRION_CONTACT_BASE + body.getBbWidth() * body.getBbWidth()
-                    ? Behaviors.CANNIBAL_APPROACH : Behaviors.CANNIBAL_WAIT;
+            case CARRION, REFUSE -> body == null || !body.isAlive() ? null
+                    : bodyDistanceSq() > bodyReachSq() ? Behaviors.CANNIBAL_APPROACH : Behaviors.CANNIBAL_WAIT;
             case GUARD -> prey != null && prey.isAlive() ? guardAttacks ? Behaviors.SELF_DEFENSE : Behaviors.SANCTION_DECLARE : null;
             case WITNESS -> prey != null && prey.isAlive() ? Behaviors.CANNIBAL_WAIT : null;
             case HUNT -> {
@@ -209,6 +232,9 @@ public final class Cannibalism extends Goal {
         var data = remains.data();
         return data.hasUUID("Identity") && kin(data.getUUID("Identity"), data.hasUUID("Partner") ? data.getUUID("Partner") : null);
     }
+    /** The half of this body it is eating from right now (null when it is not eating it, or the body is whole): a sibling that sees it takes the other. */
+    @Nullable private HalfFood.Side eatingHalf(RemainsEntity remains) { return running && mode == Mode.CARRION && body == remains ? half : null; }
+    private boolean eats(RemainsEntity remains) { return running && mode == Mode.CARRION && body == remains; }
     /** Whether it is running its defence of this very body (its guard raises the stench it bears, body/RemainsRot). */
     public boolean guards(RemainsEntity remains) { return running && mode == Mode.GUARD && body == remains; }
     /** Whether it is defending this body against {@code eater} (a puff or a flinch at it does not end the watch; only flight does). */
@@ -359,9 +385,10 @@ public final class Cannibalism extends Goal {
             var meal = level().getEntitiesOfClass(RemainsEntity.class, entity.getBoundingBox().inflate(12, 4, 12), this::mayEat).stream()
                     .filter(this::reachable).min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
             if (meal != null) {
-                if (offeredToMe(meal.data()) || decide("carrion", meal, carrionDrive(meal), true)) {
-                    body = meal; offeredBody = offeredToMe(meal.data());
-                    return begin(Mode.CARRION, offeredBody ? "offered" : "carrion");
+                if (offeredToMe(meal.data())) return beginOffered(meal);
+                if (decide("carrion", meal, carrionDrive(meal), true)) {
+                    body = meal; offeredBody = false;
+                    return begin(Mode.CARRION, "carrion");
                 }
                 refused = meal;
             }
@@ -413,6 +440,48 @@ public final class Cannibalism extends Goal {
         if (decision.equals("none")) lastReason = "nothing to do";
         return false;
     }
+    /**
+     * The body its parent gave it: it eats (a pause by how readily it does) or weeps beside it (a hold by how clingingly). The same facts
+     * decide again each time, so what changes the answer is its health falling.
+     */
+    private boolean beginOffered(RemainsEntity meal) {
+        var t = entity.life().personality().temperament();
+        float nutrition = entity.life().nutrition(), health = entity.body().healthRatio();
+        double need = CannibalDrive.needUrgency(nutrition, health), instinct = CannibalDrive.instinctFloor(health);
+        int affinity = meal.data().hasUUID("Identity") ? YukkuriWorldData.get(level()).affinity(entity.getUUID(), meal.data().getUUID("Identity")) : 0;
+        double score = CannibalDrive.acceptScore(need, instinct, t.patient(), t.selfish(), t.attached(), t.timid(), affinity);
+        boolean accepts = score >= CannibalDrive.ACCEPT_AT;
+        body = meal; offeredBody = true; decisionScore = score;
+        decision = accepts ? "offered_accepted" : "offered_refused";
+        GameplayLog.event(entity, "offering", "offered body decision={} body={} score={} need={} instinct={} nutrition={} health={} affinity={} half={}",
+                decision, meal.getUUID(), Math.round(score), need, instinct, nutrition, health, affinity, CorpseFood.split(meal.data()) ? "split" : "whole");
+        if (accepts) {
+            half = pickHalf(meal);
+            begin(Mode.CARRION, "offered");
+            hesitation = CannibalDrive.biteHesitation(score);
+            return true;
+        }
+        refuseUntil = level().getGameTime() + CannibalDrive.refuseHold(t.attached(), need);
+        refuseHealth = entity.getHealth();
+        refuseEnd = null; wept = false;
+        return begin(Mode.REFUSE, "offer_refused");
+    }
+    /**
+     * The half of an offered body it goes to: the only one with food; else the one the eater it sees at the body is not at; else the nearer
+     * (the lower UUID takes the left on a tie). Null when the remains are whole.
+     */
+    @Nullable private HalfFood.Side pickHalf(RemainsEntity remains) {
+        var data = remains.data();
+        if (!CorpseFood.split(data)) return null;
+        boolean left = CorpseFood.half(data, HalfFood.Side.LEFT) > 0, right = CorpseFood.half(data, HalfFood.Side.RIGHT) > 0;
+        if (left != right) return left ? HalfFood.Side.LEFT : HalfFood.Side.RIGHT;
+        for (var other : level().getEntitiesOfClass(YukkuriEntity.class, remains.getBoundingBox().inflate(4, 2, 4),
+                y -> y != entity && y.isAlive() && y.cannibalism().eatingHalf(remains) != null && Senses.sees(entity, y)))
+            return other.cannibalism().eatingHalf(remains).other();
+        double l = entity.position().distanceToSqr(remains.halfCentre(HalfFood.Side.LEFT)), r = entity.position().distanceToSqr(remains.halfCentre(HalfFood.Side.RIGHT));
+        if (Math.abs(l - r) < 1e-4) return entity.getUUID().compareTo(remains.getUUID()) < 0 ? HalfFood.Side.LEFT : HalfFood.Side.RIGHT;
+        return l < r ? HalfFood.Side.LEFT : HalfFood.Side.RIGHT;
+    }
     /** Only a target on the ground is reached by walking; nothing is bitten from across a gap. */
     private boolean reachable(Entity target) {
         return EcologyMovement.reachable(entity, target.blockPosition());
@@ -429,7 +498,7 @@ public final class Cannibalism extends Goal {
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType() == HitResult.Type.MISS;
     }
     private boolean begin(Mode next, String reason) {
-        mode = next; elapsed = 0; bites = 0; biteClock = 20; lastReason = reason;
+        mode = next; elapsed = 0; bites = 0; biteClock = 20; lastReason = reason; hesitation = 0; arrived = false;
         return true;
     }
     private boolean ordinaryFoodAvailable() {
@@ -464,6 +533,7 @@ public final class Cannibalism extends Goal {
             case AVOID -> glance > 0 || !entity.getNavigation().isDone() && entity.getNavigation().getPath() == away
                     && (elapsed % 10 != 0 || RemainsRot.worst(RemainsRot.sources(entity, entity.position(), 0), entity.position()) != null);
             case CARRION -> body != null && body.isAlive() && mayEat(body);
+            case REFUSE -> body != null && body.isAlive() && mayEat(body) && refuseEnd == null;
             case HUNT -> prey != null && prey.isAlive() && !prey.body().dying() && bites < 6 && entity.life().nutrition() < 30
                     && combatFit() && Headwear.fairGame(entity, prey) && !Recognition.grotesque(prey);
             case GUARD -> body != null && body.isAlive() && prey != null && prey.isAlive()
@@ -493,6 +563,7 @@ public final class Cannibalism extends Goal {
         switch (mode) {
             case AVOID -> { if (glance > 0) lookAtRefused(); }
             case CARRION -> carrion();
+            case REFUSE -> refuse();
             case HUNT -> hunt();
             case GUARD -> guard();
             case WITNESS -> witness();
@@ -523,16 +594,20 @@ public final class Cannibalism extends Goal {
                 return;
             }
         }
-        if (entity.distanceToSqr(body) > 1.6 + body.getBbWidth() * body.getBbWidth()) {
-            if (EcologyMovement.approachResult(entity, body, 1) != SurfaceApproach.Result.ARRIVED) lastReason = "approaching_contact";
+        // The half it was eating is empty: the next mouthful comes from the other (no bite ever spills across).
+        if (half != null && CorpseFood.half(body.data(), half) <= 0) half = pickHalf(body);
+        if (bodyDistanceSq() > bodyReachSq()) {
+            if (approachBody() != SurfaceApproach.Result.ARRIVED) lastReason = "approaching_contact";
             return;
         }
         EcologyMovement.halt(entity);
+        // The pause before the first bite of a gift it can accept (readier, shorter) starts when it arrives, not when it set out.
+        if (!arrived) { arrived = true; biteClock = Math.max(biteClock, hesitation); }
         if (biteClock > 0 || entity.life().mealTicks() > 0 || !entity.life().canAcceptBodyFood()) return;
         var data = body.data();
         boolean offered = offeredToMe(data);
         int stage = RemainsRot.stage(data);
-        BodyFood.Bite bite = body.biteFood();
+        BodyFood.Bite bite = half == null ? body.biteFood() : body.biteFood(half);
         if (bite.isEmpty() || !entity.life().acceptBodyFood(bite)) {
             // canAcceptBodyFood above is exact, so this is only a safety net; a refused take never costs the remains a portion.
             boolean returned = !bite.isEmpty() && CorpseFood.give(body, bite);
@@ -542,11 +617,31 @@ public final class Cannibalism extends Goal {
             mode = Mode.NONE; return;
         }
         bites++; biteClock = 70;
-        GameplayLog.event(entity, "cannibal", "body meal handed off body={} offered={} rot={} bite={} portions={} nutrition={}",
-                body.getUUID(), offered, RemainsRot.id(stage), bites, bite.portions(), entity.life().nutrition());
+        GameplayLog.event(entity, "cannibal", "body meal handed off body={} offered={} rot={} bite={} portions={} half={} nutrition={}",
+                body.getUUID(), offered, RemainsRot.id(stage), bites, bite.portions(), bite.side(), entity.life().nutrition());
         if (bites == 1) {
             if (offered) { entity.mind().add(25, "offered_meal"); entity.showReaction("teary", "offer_eat", FaceTier.Tier.MEDIUM); }
             else { entity.mind().add(25 + stage * 5, "cannibal_guilt"); entity.showReaction("teary", "eat_kin", FaceTier.Tier.MEDIUM); }
+        }
+    }
+    /** Weeping beside the halves of the body it was given (the instinct for life, not the clock alone, ends it: see {@link #beginOffered}). */
+    private void refuse() {
+        entity.getLookControl().setLookAt(body, 30, 30);
+        if (bodyDistanceSq() > bodyReachSq()) {
+            if (approachBody() != SurfaceApproach.Result.ARRIVED) lastReason = "approaching_contact";
+            return;
+        }
+        EcologyMovement.halt(entity);
+        if (!wept) { wept = true; entity.showReaction("blank_cry", "", FaceTier.Tier.MEDIUM); }
+        if (refuseEnd != null) return;
+        if (entity.getHealth() < refuseHealth - .5f) refuseEnd = "health_fell";
+        else if (level().getGameTime() >= refuseUntil) refuseEnd = "hold_over";
+        else if (!level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(6, 2, 6),
+                y -> y != entity && y.isAlive() && y.cannibalism().eats(body) && Senses.sees(entity, y)).isEmpty()) refuseEnd = "sibling_eating";
+        if (refuseEnd != null) {
+            lastReason = "offer_refuse_" + refuseEnd;
+            GameplayLog.event(entity, "offering", "refusal ended why={} body={} health={} held={} nutrition={}",
+                    refuseEnd, body.getUUID(), entity.getHealth(), elapsed, entity.life().nutrition());
         }
     }
     private void witnessOpens() {
@@ -701,7 +796,7 @@ public final class Cannibalism extends Goal {
         if (!prey.isAlive()) bites = 99;
     }
     @Override public void stop() {
-        boolean wasGuard = mode == Mode.GUARD, watching = wasGuard || mode == Mode.WITNESS;
+        boolean wasGuard = mode == Mode.GUARD, watching = wasGuard || mode == Mode.WITNESS, refusing = mode == Mode.REFUSE;
         running = false;
         if ((mode == Mode.HUNT || mode == Mode.GUARD) && prey != null && prey.isAlive() && !combatFit()) {
             lastReason = "combat_unfit";
@@ -726,9 +821,11 @@ public final class Cannibalism extends Goal {
         if (mode == Mode.WITNESS) guardCooldown = WITNESS_COOLDOWN; // it has seen this and said so: its stop's short wait must not bring it back at once
         offeredBody = false;
         guardEnd = null;
-        mode = Mode.NONE; body = null; prey = null; away = null; avoiding = null; glance = 0;
+        mode = Mode.NONE; body = null; prey = null; away = null; avoiding = null; glance = 0; half = null; refuseEnd = null;
         EcologyMovement.halt(entity);
         // Never earlier than a hesitation it was already given (driven, hesitate): the meal is not retried on a fixed 60-tick loop.
         scanWait = Math.max(scanWait, watching ? 10 : 60);
+        // A refusal is weighed again soon: a longer wait would be the same hold again; the health that falls in between is what answers.
+        if (refusing) scanWait = 10;
     }
 }
