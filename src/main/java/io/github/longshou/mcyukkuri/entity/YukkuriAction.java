@@ -151,6 +151,8 @@ public enum YukkuriAction {
     SULK("sulk", 2.4, true),
     HIDE_FACE("hide_face", 2.0, true),
     BEG("beg", 1.4, true),
+    OFFER_PLEA("offer_plea", 2.4, true),
+    OFFER_SPLIT("offer_split", 4.1, false),
     BOW("bow", 1.2, false),
     SHY("shy", 2.0, true),
     DOZE_OFF("doze_off", 4.5, false),
