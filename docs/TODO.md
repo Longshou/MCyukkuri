@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F15 主人专用台词；献身旧台词悲伤语气重录 | `.worktrees/wp-lines-1204` | art/dialogue/corpus, src/main/resources/assets/mcyukkuri/lang, sounds |
+| F14 遗留：婴儿期家人也围拢献身亲油 | `.worktrees/wp-offering-baby-ring` | family/OfferingAttendance.java |
 
 ## 计划与优先级（12-03）
 
