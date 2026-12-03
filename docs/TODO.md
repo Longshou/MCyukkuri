@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F5 灵梦发根穿模（美术补发根＋发根摆动限制） | `.worktrees/wp-hair-root` | Reimu model sources pose/HairSim.java |
+| 待办：12-03 批次合入后的状态、修法与看点 | `.worktrees/docs-1203-checkpoint` | docs/TODO.md scripts/playtest_watch.json |
 
 ## 计划与优先级（12-03）
 
