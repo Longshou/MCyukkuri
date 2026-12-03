@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F14 献身劈开动作与两半遗体美术 | `.worktrees/wp-offering-art` | lore/recipe.json, presentation/moments.json, drafts/remains/* |
-| F9 找食表情按状态 | `.worktrees/wp-forage-face` | social/EcologyPresentation.java, settlement/ForageGoal.java, moments.json(饥饿行) |
 | F7 问话递减 | `.worktrees/wp-question-damping` | pet/rules/Conscience.java, pet/rules/Interrogation.java |
 | F7 照料与管教递减 | `.worktrees/wp-care-damping` | status/PunishmentReaction.java, social/YukkuriPersonality.java, social/CareCooldowns.java, pet/PetCare.java, pet/PetLessons.java, interaction/OperationLife.java, pet/PetCommandGoal.java, social/YukkuriSocial.java, status/Reactions.java |
 
