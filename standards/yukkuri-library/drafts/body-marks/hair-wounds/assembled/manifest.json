@@ -91,11 +91,11 @@
     "standards/yukkuri-library/runtime/render.js": "5c9dc4d8e7dd219c8774eaa7de6ffafbb17629706db406c243bb1838d8bc5286",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "ba33c6bdc37a1ba41f5e663610c70a1dfa184b7eb1a5f3a595cf7cd8aa388a33",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "17523487a05309bbe6efc1af61a5229afd3ac37751e7074a2efacf25e725ab87",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "9c8e6d473df7a3a32c88eca981a2c4e09384ff02957a74c6a256c18b943d685a",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "aaece563cbe566c6cfcda4357ae542c9f38f8c86f80fc599869c92705b596b1e",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "ccdd402b8587c3ab4bee70b2a038f5174c83f44d192fd30a04f3cdc2b89fbbf3",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "dd3d683e29fe8a539d0e8bc7124942734e4374b17b2b61028d5b1e63dbde7364",
     "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "786a413ba32563c712c7b9a6bed1b7545b7ba20c79222d2afa97fae4ff38954f",
-    "preview/review/pose.js": "f0bc15f5d80ecbc0e0f3853b17b051a15d13098279d7ad79502a4359f8ad7635",
+    "preview/review/pose.js": "c7b7ec248daebe023abef3f9e0fcced398ee8562bd1a2c929d6f5b8a4bd015ef",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "ac6579d645d639a010de13c3e8178ec416869a57a1ce83082c21eed48bb41fcf",
     "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "2ed9a6b1c080b68e85a1c43584995ff7581d755af4ed4d641b3e8483739664d8",
     "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "9146587146c184f673b970a004ffd56aece87450d82deb767b9f9d76d4fba230"
