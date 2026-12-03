@@ -241,7 +241,6 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                         entity.visibleWear(), Headwear.visualJunk(headwear));
                 SplitHalfMesh.get(entity.assetId(), offeredLook, shape)
                         .renderHalves(splitLook, u, r, sx, sy, sz, r, sx, sy, sz, 0, pose, buffers, packedLight, overlay);
-                PoseTap.body(entity, start, pose.last().pose(), partialTick);
                 pose.popPose();
                 pose.popPose();
                 pose.popPose();
