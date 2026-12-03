@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| F7 情绪递减核心 | `.worktrees/wp-mind-core` | mind/Sweetness.java, mind/MindLife.java, mind/EmotionEvent.java |
 
 ## 计划与优先级（12-03）
 
