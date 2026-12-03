@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F14 献身劈开动作与两半遗体美术 | `.worktrees/wp-offering-art` | lore/recipe.json, presentation/moments.json, drafts/remains/* |
-| F7 递减曲线重调 | `.worktrees/wp-damping-curve` | mind/Sweetness.java, mind/MindLife.java, 递减相关测试 |
 | F17 演示录像镜头靠近 | `.worktrees/wp-demo-camera` | scripts/demo_record.py |
 
 ## 计划与优先级（12-03）
