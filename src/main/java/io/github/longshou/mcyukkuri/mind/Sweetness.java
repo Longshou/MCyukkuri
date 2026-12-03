@@ -11,19 +11,24 @@ import java.util.UUID;
  *
  * <p>Sweetness has one way up and one way down. It rises only while the body is in distress (unease {@link #DISTRESS} or more), by how
  * deep ({@link #gainPerMinute}); it falls only by the comfort the body really feels, {@link #FALL} per point of relief. An acute event
- * never sweetens by itself: a perceived {@link Channel} shock is felt as {@code magnitude × contrast × (1 − h) × (1 − FATIGUE·f) × (1 − .6·N)}
+ * never sweetens by itself: a perceived {@link Channel} shock is felt as {@code magnitude × contrast × max(floor, (1 − h)(1 − fatigue·f)) × (1 − .6·N)}
  * ({@code h} the fast habituation of its bucket, {@code f} its slow fatigue, {@code N} the numbness, contrast the hope a reliever raised and
  * then betrays) and only lifts unease. Each body breaks at its own {@link #breakpoint}.
  *
- * <p>A bucket is one act by one hand ({@link BucketKey}) and remembers the strongest level it met, which fades by its own time constant:
- * {@code h = min(1, level / magnitude)}, so repeating an act at the same strength habituates, a step up lands fresh and a step down lands
- * at nothing. One real event that several writers or stages report is credited once, by its high-water mark ({@link #impulse}).
+ * <p>A bucket is one act by one hand ({@link BucketKey}) and builds habituation gradually toward the act's strength ({@link Curve}):
+ * {@code h = min(1, level / magnitude)}, each repeat advancing {@code level} by {@code step} of the remaining headroom toward {@code magnitude},
+ * fading by {@code tau × tauScale}, and sliding to {@code floor}. Repeating at the same strength weakens smoothly instead of dropping off a cliff,
+ * a step up still lands fresh, and grave losses ({@link Channel#LOSS}) damp mildly across distinct deaths. One real event that several writers or
+ * stages report is credited once, by its high-water mark ({@link #impulse}).
  */
 public final class Sweetness {
-    /** What kind of acute event it was; word and sight channels need an awake perceiver, pain reaches a sleeper. */
-    public enum Channel {
-        PAIN, TERROR, LOSS, HUMILIATION, WITNESS, DREAD;
-        public boolean needsAwake() { return this == HUMILIATION || this == WITNESS || this == DREAD; }
+    /**
+     * Recency damping shape for a channel or care group: each repeat moves bucket level {@code step} of the way toward the act's magnitude,
+     * slow fatigue mutes up to {@code fatigue}, repeats slide to {@code floor}, and {@code tauScale} scales the bucket's fade time constant.
+     */
+    public record Curve(float step, float floor, float fatigue, float tauScale) {
+        public float factor(float h, float f) { return Math.max(floor, (1 - h) * (1 - fatigue * f)); }
+        float advance(float level, float magnitude) { return level < magnitude ? level + step * (magnitude - level) : level; }
     }
 
     /** Unease from which a body is in distress (苦闷) and its filling sweetens. */
@@ -36,9 +41,26 @@ public final class Sweetness {
     public static final float GAIN_CAP = 10;
     /** Sweetness lost per point of unease that comfort relieves (design 0.35, range 0.3-0.4: an hour-scale road back from 85 under good care). */
     public static final float FALL = .35f;
-    /** How far fatigue can mute one repeated act: its felt strength falls to {@code 1 − FATIGUE} (design 0.8). */
+    /** How far fatigue can mute a standard repeated act (design 0.8); per-channel curves may override via {@link Curve#fatigue}. */
     public static final float FATIGUE = .8f;
     public static final float FATIGUE_STEP = .15f, FATIGUE_TAU = 2000, HOPE_TAU = 1200;
+    /** Standard acts (pain, terror, witness) and care clicks (scold, blow, warm, ask): 2nd quick act keeps ~68-72%, sliding to 18% over ~7 repeats, 6-act total ~3-3.5x. */
+    public static final Curve STANDARD = new Curve(.28f, .18f, FATIGUE, 1f);
+    /** Questioning / humiliation / dread: sharper damping so 12 stern questions in 60 s from unease 37 leave middling < 60 and timid <= ~60 while sustained questioning still breaks. */
+    public static final Curve QUESTION = new Curve(.70f, .04f, .90f, 1.75f);
+    /** Grave losses: distinct deaths in a short span barely damp each other (each further death keeps most of its weight, floor 60%); same death still dedupes via eventId. */
+    public static final Curve GRAVE_LOSS = new Curve(.15f, .60f, .30f, 1f);
+    /** Care clicks (scold, blow, warm, ask) share the standard gradual repeat curve. */
+    public static final Curve CARE = STANDARD;
+
+    /** What kind of acute event it was; word and sight channels need an awake perceiver, pain reaches a sleeper. */
+    public enum Channel {
+        PAIN(STANDARD), TERROR(STANDARD), LOSS(GRAVE_LOSS), HUMILIATION(QUESTION), WITNESS(STANDARD), DREAD(QUESTION);
+        private final Curve curve;
+        Channel(Curve curve) { this.curve = curve; }
+        public Curve curve() { return curve; }
+        public boolean needsAwake() { return this == HUMILIATION || this == WITNESS || this == DREAD; }
+    }
     /** The window over which recent felt shocks numb the body. */
     public static final int WINDOW = 1200;
     /** The standard adult's capacity in portions (body/BodyFood), the yardstick of {@link #size}. */
@@ -61,10 +83,9 @@ public final class Sweetness {
     public record Damp(float factor, float hBefore, float fBefore) {}
 
     private static final class Bucket {
-        float level, f;
+        float level, f, tau;
         long at;
-        int tau;
-        Bucket(long now, int tau) { at = now; this.tau = tau; }
+        Bucket(long now, float tau) { at = now; this.tau = tau; }
     }
 
     private record Entry(long at, float value) {}
@@ -101,7 +122,7 @@ public final class Sweetness {
 
     // ---- shock ------------------------------------------------------------------------------------------------------
     /** The bucket of this act by this hand, faded to {@code now}; buckets that have faded out are dropped past the cap. */
-    private Bucket bucket(long now, UUID actor, String act, int tau) {
+    private Bucket bucket(long now, UUID actor, String act, float tau) {
         var b = buckets.computeIfAbsent(new BucketKey(act, actor), k -> new Bucket(now, tau));
         if (buckets.size() > MAX_BUCKETS) buckets.values().removeIf(o -> o != b && o.level * Math.exp(-(double) (now - o.at) / o.tau) < .02 && o.f * Math.exp(-(now - o.at) / FATIGUE_TAU) < .02);
         long dt = Math.max(0, now - b.at);
@@ -112,21 +133,21 @@ public final class Sweetness {
         return b;
     }
 
-    /** A shock of one hand's act that belongs to no event identity; {@code tau} is the bucket's fade in ticks. */
+    /** A shock of one hand's act on the standard channel that belongs to no event identity; {@code tau} is the bucket's fade in ticks. */
     public Felt shock(long now, float magnitude, UUID actor, String bucket, int tau) {
-        return impulse(now, magnitude, actor, true, bucket, null, tau, 0);
+        return impulse(Channel.PAIN, now, magnitude, actor, true, bucket, null, tau, 0);
     }
 
     /**
-     * The unease a perceived shock of {@code magnitude} (above 0) carries into this body. {@code act}: its bucket, keyed by {@code actor} when
-     * {@code byActor}, else the act as a whole; {@code tau} (above 0): the bucket's fade in ticks. {@code actor} is also whose hand it is: when it
-     * is the last reliever, its hope is used up (contrast {@code 1 + H}).
+     * The unease a perceived shock of {@code magnitude} (above 0) on {@code channel} carries into this body. {@code act}: its bucket, keyed by
+     * {@code actor} when {@code byActor}, else the act as a whole; {@code tau} (above 0): the bucket's base fade in ticks (scaled by
+     * {@link Curve#tauScale}). {@code actor} is also whose hand it is: when it is the last reliever, its hope is used up (contrast {@code 1 + H}).
      *
      * <p>{@code eventId}: one real event that several writers or stages report (null: an event of its own). It keeps the largest magnitude
      * credited so far for {@code ttl} ticks: a report no larger than that is felt as nothing, and a later stage that is larger is felt only for
      * its excess, without habituating against its own earlier stage.
      */
-    public Felt impulse(long now, float magnitude, UUID actor, boolean byActor, String act, String eventId, int tau, long ttl) {
+    public Felt impulse(Channel channel, long now, float magnitude, UUID actor, boolean byActor, String act, String eventId, int tau, long ttl) {
         float credited = 0;
         if (eventId != null) {
             var mark = eventMarks.get(eventId);
@@ -135,9 +156,10 @@ public final class Sweetness {
             eventMarks.put(eventId, new EventMark(magnitude, now));
             if (eventMarks.size() > MAX_MARKS) trimMarks(now, ttl);
         }
-        var b = bucket(now, byActor ? actor : null, act, tau);
+        var curve = channel.curve();
+        var b = bucket(now, byActor ? actor : null, act, tau * curve.tauScale());
         if (credited > 0) {
-            b.level = Math.max(b.level, magnitude);
+            if (b.level < magnitude) b.level = Math.min(magnitude, b.level + curve.step() * (magnitude - credited));
             float felt = (magnitude - credited) * (1 - .6f * numbness);
             feltWindow.add(new Entry(now, felt));
             return new Felt(felt, 0, 0, 0);
@@ -145,9 +167,9 @@ public final class Sweetness {
         float hopeNow = hope(now), contrast = 1;
         if (actor != null && actor.equals(reliever) && hopeNow > 0) { contrast = 1 + hopeNow; hope = 0; }
         float h = Math.min(1, b.level / magnitude), f = b.f;
-        float felt = magnitude * contrast * (1 - h) * (1 - FATIGUE * f) * (1 - .6f * numbness);
-        // The act just happened at this strength: the bucket remembers at least it, whatever was felt (fatigue, numbness or contrast do not change how recent it is).
-        b.level = Math.max(b.level, magnitude);
+        float felt = magnitude * contrast * curve.factor(h, f) * (1 - .6f * numbness);
+        // The act just happened at this strength: advance the bucket gradually toward it regardless of contrast or numbness.
+        b.level = curve.advance(b.level, magnitude);
         b.f = Math.min(1, b.f + FATIGUE_STEP);
         feltWindow.add(new Entry(now, felt));
         return new Felt(felt, h, f, contrast > 1 ? hopeNow : 0);
@@ -188,15 +210,15 @@ public final class Sweetness {
     }
 
     /**
-     * One care click by {@code actor} in the group {@code act}: what it is worth after the group's recent clicks, {@code (1 − h)(1 − FATIGUE·f)}.
-     * The click itself is counted (level 1; it is no shock and never numbs), so a caller reads this once per click and passes the factor on.
+     * One care click by {@code actor} in the group {@code act}: what it is worth after the group's recent clicks ({@link #CARE}).
+     * The click itself advances the bucket gradually toward 1 (it is no shock and never numbs), so a caller reads this once per click and passes the factor on.
      */
     public Damp careDamping(long now, UUID actor, String act, int tau) {
-        var b = bucket(now, actor, act, tau);
+        var b = bucket(now, actor, act, tau * CARE.tauScale());
         float h = Math.min(1, b.level), f = b.f;
-        b.level = 1;
+        b.level = CARE.advance(b.level, 1);
         b.f = Math.min(1, f + FATIGUE_STEP);
-        return new Damp((1 - h) * (1 - FATIGUE * f), h, f);
+        return new Damp(CARE.factor(h, f), h, f);
     }
 
     /** Ticks since this hand last did this act to the body ({@link Long#MAX_VALUE}: never, or long enough ago to be forgotten). */

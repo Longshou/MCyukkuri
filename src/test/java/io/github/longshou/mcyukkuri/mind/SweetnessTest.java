@@ -100,14 +100,19 @@ class SweetnessTest {
 
     // ---- shocks move unease only ---------------------------------------------------------------------------------------------------------
 
-    /** C2: one act spammed every 3 s, 3 minutes. */
+    /** C2: one act spammed every 3 s, 3 minutes: weakens gradually (~68% on act 2, 3-4x over 6 acts) and settles at the 18% floor. */
     @Test void aSpammedActFallsUnderTodaysRate() {
         var body = new Body(0);
         for (long t = 0; t < 3600; t += 60) body.shock(t, 4, PLAYER, "wounded");
         assertEquals(4, body.felts.get(0)[1], 1e-4, "the first blow is felt in full");
-        assertTrue(body.felts.get(20)[1] <= .15f * 4, "within a minute one blow is felt at 15 % or less: " + body.felts.get(20)[1]);
+        float second = body.felts.get(1)[1];
+        assertTrue(second >= .60f * 4 && second <= .75f * 4, "second quick blow keeps 60-75%: " + second);
+        float firstSix = 0;
+        for (int i = 0; i < 6; i++) firstSix += body.felts.get(i)[1];
+        assertTrue(firstSix >= 3 * 4 && firstSix <= 4 * 4, "6 quick blows total 3-4x the first: " + firstSix);
+        assertTrue(body.felts.get(20)[1] <= .20f * 4, "within a minute one blow slides to the ~18% floor: " + body.felts.get(20)[1]);
         for (long from = 1200; from < 3600; from += 600)
-            assertTrue(body.feltBetween(from, from + 600) <= 4, "sustained felt per 30 s stays within one magnitude: " + body.feltBetween(from, from + 600));
+            assertTrue(body.feltBetween(from, from + 600) <= 2 * 4, "sustained felt per 30 s stays within two magnitudes (10 hits at 18% floor): " + body.feltBetween(from, from + 600));
     }
 
     @Test void alternatingActsBarelyTireTheMind() {

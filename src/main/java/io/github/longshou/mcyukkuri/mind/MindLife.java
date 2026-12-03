@@ -336,7 +336,7 @@ public final class MindLife {
                 || channel.needsAwake() && entity.life().isSleeping()) return Sweetness.Felt.ZERO;
         long now = entity.level().getGameTime();
         // felt.hope() is the hope this shock used up: 0.5 or more is the betrayal of the hand that had just comforted it.
-        var felt = math.impulse(now, magnitude, actor, byActor, act, eventId, tau, YukkuriConfig.REMAINS_STALE_TICKS.get());
+        var felt = math.impulse(channel, now, magnitude, actor, byActor, act, eventId, tau, YukkuriConfig.REMAINS_STALE_TICKS.get());
         float delta = Math.min(felt.felt(), Math.max(0, ceiling - unease));
         if (slavePressure) addSlavePressure(delta, act); else add(delta, act);
         GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={} act={} actor={} event={}", channel, magnitude, round(felt.felt()),

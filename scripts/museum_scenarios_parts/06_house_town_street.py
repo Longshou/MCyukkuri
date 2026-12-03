@@ -2474,10 +2474,10 @@ def _discipline_check(window):
     scold_felts = [float(_field(msg, 'felt'))
                    for u, t, msg in _dc_rows(window, 'mind', 'shock ')
                    if u == _dc_c and 2610 <= t - start < 2980 and _field(msg, 'act') == 'cold']
-    if len(scold_fears) != 6 or not (scold_fears[0] >= 5 and scold_fears[0] > scold_fears[1] and sum(scold_fears) < 25):
-        return f'Six scolds 3 s apart must yield smoothly diminishing fear gains, got {scold_fears}'
-    if len(scold_felts) != 6 or any(a <= b for a, b in zip(scold_felts, scold_felts[1:])) or scold_felts[-1] <= 0 or scold_felts[-1] >= scold_felts[0] / 4:
-        return f'Six scolds 3 s apart must yield strictly diminishing unease shocks, got {scold_felts}'
+    if len(scold_fears) != 6 or not (scold_fears[0] >= 5 and scold_fears[1] >= scold_fears[0] * .5 and scold_fears[0] > scold_fears[1] and sum(scold_fears) < 28):
+        return f'Six scolds 3 s apart must yield smoothly diminishing fear gains (no cliff), got {scold_fears}'
+    if len(scold_felts) != 6 or any(a <= b for a, b in zip(scold_felts, scold_felts[1:])) or scold_felts[1] < scold_felts[0] * .55 or scold_felts[-1] <= 0 or scold_felts[-1] >= scold_felts[0] / 4:
+        return f'Six scolds 3 s apart must yield gradually diminishing unease shocks, got {scold_felts}'
     flick_fears = [int(m.group(2)) - int(m.group(1))
                    for u, t, msg in _dc_rows(window, 'punishment', 'victim ')
                    if u == _dc_c and t - start >= 2990 and _field(msg, 'incident') == 'hurt'
@@ -2485,10 +2485,10 @@ def _discipline_check(window):
     flick_felts = [float(_field(msg, 'felt'))
                    for u, t, msg in _dc_rows(window, 'mind', 'shock ')
                    if u == _dc_c and t - start >= 2990 and _field(msg, 'act') == 'afraid']
-    if len(flick_fears) != 6 or not (flick_fears[0] >= 10 and flick_fears[0] > flick_fears[1] and sum(flick_fears) < 35):
-        return f'Six flicks 3 s apart must yield smoothly diminishing fear gains, got {flick_fears}'
-    if len(flick_felts) != 6 or any(a <= b for a, b in zip(flick_felts, flick_felts[1:])) or flick_felts[-1] <= 0 or flick_felts[-1] >= flick_felts[0] / 4:
-        return f'Six flicks 3 s apart must yield strictly diminishing fright unease shocks, got {flick_felts}'
+    if len(flick_fears) != 6 or not (flick_fears[0] >= 10 and flick_fears[1] >= flick_fears[0] * .5 and flick_fears[0] > flick_fears[1] and 2.5 * flick_fears[0] <= sum(flick_fears) <= 4.2 * flick_fears[0]):
+        return f'Six flicks 3 s apart must yield gradually diminishing fear gains (~3-4x total), got {flick_fears}'
+    if len(flick_felts) != 6 or any(a <= b for a, b in zip(flick_felts, flick_felts[1:])) or flick_felts[1] < flick_felts[0] * .55 or flick_felts[-1] <= 0 or flick_felts[-1] >= flick_felts[0] / 4:
+        return f'Six flicks 3 s apart must yield gradually diminishing fright unease shocks, got {flick_felts}'
     q_shocks = {}
     for u, t, m in _dc_rows(window, 'mind', 'shock '):
         if u in (_dc_m, _dc_n) and _field(m, 'act') == 'question':

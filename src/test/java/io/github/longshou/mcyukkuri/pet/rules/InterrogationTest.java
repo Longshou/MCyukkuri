@@ -186,16 +186,17 @@ final class InterrogationTest {
             }
         }
 
-        float hit(long at, float mag, String act, int tau) {
+        float hit(long at, Sweetness.Channel channel, float mag, String act, int tau) {
             advance(at);
-            var felt = math.impulse(at, mag, OWNER, true, act, null, tau, TTL);
+            var felt = math.impulse(channel, at, mag, OWNER, true, act, null, tau, TTL);
             unease = Math.min(100, unease + felt.felt());
             return felt.felt();
         }
 
         float question(long at, Subject subject, Interrogation.Kind kind, boolean guilty) {
             float gain = Interrogation.gain(kind, guilty);
-            return gain > 0 ? hit(at, gain * Interrogation.sensitivity(subject), "question", Interrogation.QUESTION_TAU) : 0;
+            var channel = kind == QUESTION ? Sweetness.Channel.HUMILIATION : Sweetness.Channel.DREAD;
+            return gain > 0 ? hit(at, channel, gain * Interrogation.sensitivity(subject), "question", Interrogation.QUESTION_TAU) : 0;
         }
     }
 
@@ -287,9 +288,9 @@ final class InterrogationTest {
             timidSim.question(i * 100L, timid, QUESTION, false);
         }
         assertTrue(lastMid < firstMid * .25f, "repeated questioning diminishes: first=" + firstMid + " last=" + lastMid);
-        assertEquals(50.8f, boldSim.unease, 1.0f, "bold 12Q from 37: " + boldSim.unease);
-        assertEquals(54.6f, midSim.unease, 1.0f, "middling 12Q from 37: " + midSim.unease);
-        assertEquals(59.0f, timidSim.unease, 1.0f, "timid 12Q from 37: " + timidSim.unease);
+        assertEquals(51.3f, boldSim.unease, 1.0f, "bold 12Q from 37: " + boldSim.unease);
+        assertEquals(55.2f, midSim.unease, 1.0f, "middling 12Q from 37: " + midSim.unease);
+        assertEquals(59.8f, timidSim.unease, 1.0f, "timid 12Q from 37: " + timidSim.unease);
         assertTrue(midSim.unease < Sweetness.DISTRESS, "middling stays below distress 60: " + midSim.unease);
         assertTrue(timidSim.unease <= Sweetness.DISTRESS + 1.0f, "timid stays at most about 60: " + timidSim.unease);
     }
@@ -311,11 +312,11 @@ final class InterrogationTest {
         var middling = new Subject(50, 50, 50, 50, 50, 0);
         var timid = new Subject(50, 50, 15, 50, 25, .3);
 
-        assertEquals(31, questionsToBreak(bold, 0, 600), 3, "bold breaks on 1/30 s questioning");
-        assertEquals(22, questionsToBreak(middling, 0, 600), 2, "middling breaks on 1/30 s questioning");
-        assertEquals(16, questionsToBreak(timid, 0, 600), 2, "timid breaks on 1/30 s questioning");
-        assertEquals(151, questionsToBreak(middling, 37, 100), 10, "middling breaks on relentless 1/5 s questioning from 37");
-        assertEquals(99, questionsToBreak(timid, 37, 100), 8, "timid breaks on relentless 1/5 s questioning from 37");
+        assertEquals(43, questionsToBreak(bold, 0, 600), 3, "bold breaks on 1/30 s questioning");
+        assertEquals(30, questionsToBreak(middling, 0, 600), 2, "middling breaks on 1/30 s questioning");
+        assertEquals(21, questionsToBreak(timid, 0, 600), 2, "timid breaks on 1/30 s questioning");
+        assertEquals(170, questionsToBreak(middling, 37, 100), 10, "middling breaks on relentless 1/5 s questioning from 37");
+        assertEquals(109, questionsToBreak(timid, 37, 100), 8, "timid breaks on relentless 1/5 s questioning from 37");
 
         // Real escalation: mixing stern questioning with distinct harsh acts (scold/insulted + wounded) breaks a middling pet rapidly.
         var esc = new MindSim(37);
@@ -325,9 +326,9 @@ final class InterrogationTest {
             long t = i * 100L;
             switch (i % 4) {
                 case 0 -> esc.question(t, middling, QUESTION, false);
-                case 1 -> esc.hit(t, 4f, "cold", 300);
-                case 2 -> esc.hit(t, 5f, "insulted", 300);
-                case 3 -> esc.hit(t, 5f, "wounded", 300);
+                case 1 -> esc.hit(t, Sweetness.Channel.HUMILIATION, 4f, "cold", 300);
+                case 2 -> esc.hit(t, Sweetness.Channel.HUMILIATION, 5f, "insulted", 300);
+                case 3 -> esc.hit(t, Sweetness.Channel.PAIN, 5f, "wounded", 300);
             }
             if (i == 11) at12 = esc.unease;
         }
