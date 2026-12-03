@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.pose.SplitMesh;
 import java.util.ArrayList;
@@ -29,6 +31,8 @@ final class SplitHalfMesh {
     private static final int MAX_BAKES = 64;
     private static final Map<BakeKey, SplitHalfMesh> BAKES = new BoundedRenderCache<>(MAX_BAKES);
     private static final Map<YukkuriView, Integer> PUFF_STAGE = new WeakHashMap<>();
+    /** Latches tick 0 of an irreversible offer_give split so the halves never snap back to whole when speech ends before tick 80. */
+    private static final Map<YukkuriView, Long> OFFER_SPLIT_START = new WeakHashMap<>();
     private static long frameNanos, windowStart, bakeNanos;
     private static int frames, bakes;
 
@@ -37,6 +41,34 @@ final class SplitHalfMesh {
     static void reload() {
         BAKES.clear();
         PUFF_STAGE.clear();
+        OFFER_SPLIT_START.clear();
+    }
+
+    /** Elapsed seconds of the living F14 self-offering split beat, or negative when not splitting. */
+    static float offerSplitElapsed(YukkuriView entity, String action, float clock, float partialTick) {
+        if (YukkuriAction.OFFER_SPLIT.id().equals(action)) return clock;
+        long now = entity.level().getGameTime();
+        Long latched = OFFER_SPLIT_START.get(entity);
+        if (latched != null) {
+            long since = now - latched;
+            if (since >= 0 && since <= 95) return (since + partialTick) / 20f;
+            OFFER_SPLIT_START.remove(entity);
+        }
+        // Fallback before wp-offering-perf switches GIVE to SELF_OFFER_GIVE (offer_split): GriefLife.dying fires the priority-3
+        // offer_give line on tick 0 of the 80-tick dying state; latching prevents snap-back after speechEnd (~70t) until death (80t).
+        String key = entity.getDialogueKey();
+        if (key != null && !key.isEmpty()) {
+            var line = NativeDialogue.byKey(key);
+            if (line != null && line.events().contains("offer_give")) {
+                long start = entity.speechStart();
+                long since = now - start;
+                if (since >= 0 && since <= 95) {
+                    OFFER_SPLIT_START.put(entity, start);
+                    return (since + partialTick) / 20f;
+                }
+            }
+        }
+        return -1f;
     }
 
     static SplitHalfMesh get(String asset, RemainsAssets.Look look, YukkuriModel.RemainsInputs shape) {

@@ -8,7 +8,6 @@ import io.github.longshou.mcyukkuri.client.capture.PoseTap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.body.BodySigns;
-import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -219,7 +218,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if (rubMover != null) elapsed = rubMover.peerRubTick() / 20f;
             int overlay = OverlayTexture.pack(0, entity.hurtTicks() > 0 || entity.deathTicks() > 0);
             var splitLook = !preview && !operated && !carried && !hatCarrier ? RemainsAssets.split() : null;
-            float splitElapsed = splitLook == null ? -1f : offerSplitElapsed(entity, entity.getAnimationId(), elapsed, partialTick);
+            float splitElapsed = splitLook == null ? -1f : SplitHalfMesh.offerSplitElapsed(entity, entity.getAnimationId(), elapsed, partialTick);
             if (splitLook != null && splitElapsed >= 2.2f) {
                 // F14 living split beat (2.2-4.0 s): swap masked by puff/seam to the cached two-half baked mesh,
                 // sized by synced healthRatio (matching BodyLife.freezeFood) so tick 79 hands off seamlessly to remains tick 0.
@@ -515,22 +514,6 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         } else if(!operated&&(behavior.equals(Behaviors.SING)||behavior.equals(Behaviors.EXERCISE_WATCH))) {
             pose.mulPose(Axis.YP.rotationDegrees(wave*4));
         }
-    }
-
-    /** Elapsed seconds of the living F14 self-offering split beat, or negative when not splitting. */
-    private static float offerSplitElapsed(YukkuriView entity, String action, float clock, float partialTick) {
-        if (YukkuriAction.OFFER_SPLIT.id().equals(action)) return clock;
-        // Fallback before wp-offering-perf switches GIVE to SELF_OFFER_GIVE (offer_split): GriefLife.dying fires the priority-3
-        // offer_give line on tick 0 of the 80-tick dying state.
-        String key = entity.getDialogueKey();
-        if (key != null && !key.isEmpty()) {
-            var line = NativeDialogue.byKey(key);
-            if (line != null && line.events().contains("offer_give")) {
-                long since = entity.level().getGameTime() - entity.speechStart();
-                if (since >= 0 && since <= 85) return (since + partialTick) / 20f;
-            }
-        }
-        return -1f;
     }
 
 }
