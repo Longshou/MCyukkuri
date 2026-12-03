@@ -11,6 +11,7 @@
 | F14 劈开渲染 | `.worktrees/wp-offering-split-render` | pose/SplitMesh.java, client/SplitHalfMesh.java, client/RemainsRenderer.java, client/YukkuriRenderer.java, entity/YukkuriAction.java |
 | F15 宠物对主人按关系称呼 | `.worktrees/wp-owner-address` | dialogue/*, SpeechAddress, LearnedFear, AnswerBeat, PunishmentReaction, StruckResponse, OperationLife, BadgeArcs |
 | F7 挨打递减 | `.worktrees/wp-wound-damping` | body/BodyLife.java(伤害→情绪), mind/MindLife.java(wounded) |
+| F8 回到试玩清单 | `.worktrees/docs-f8-list` | docs/TODO.md |
 
 ## 计划与优先级（12-03）
 
