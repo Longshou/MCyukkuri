@@ -216,10 +216,11 @@ public final class PresentationArbiter {
         // A carried body shows its answer to a stroke or a word the same way.
         if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)
                 &&!state.reactionFace().isEmpty())return state.reactionFace();
-        if(e.operations().active())return physical(switch(e.operations().pose()){
+        // A pinned body keeps its own pain, fear and sweetness faces through the normal arbiter (no forced closed-eye face).
+        if(e.operations().active()&&e.operations().pose()!=OperationLife.Pose.PIN)return physical(switch(e.operations().pose()){
             case HAT_REMOVE->"teary";
             case HAT_RETURN,RUB->"closed_smile";
-            case PIN,FIXED->!state.reactionFace().isEmpty()?state.reactionFace():"pressed_hidden";
+            case FIXED->!state.reactionFace().isEmpty()?state.reactionFace():"pressed_hidden";
             case WRAPPED,HOOK->!state.reactionFace().isEmpty()?state.reactionFace():"pin_cry";
             case VIBRATE,BOX->!state.reactionFace().isEmpty()?state.reactionFace():"surprise";
             // Squeezed in the hand it cries, but what is done to it there (a scold, a flick, its hat pulled off) shows its own answer.
@@ -733,6 +734,7 @@ public final class PresentationArbiter {
         if (action != YukkuriAction.IDLE || behavior.startsWith(Behaviors.HOUSE_PREFIX) || actions == Actions.PREDATOR || e.isPassenger()) return action;
         if (reaction != null) return reaction;
         if (state.reactionTicks() > 0) action = EcologyPresentation.reaction(state.reactionEvent());
+        if (action == YukkuriAction.IDLE && e.operations().pinStruggling()) return YukkuriAction.STRUGGLE;
         // A strong feeling still running its course (mind/EmotionCourse) shows in the idle pose: drooping, trembling, sulking.
         var felt = action == YukkuriAction.IDLE && !e.life().isSleeping() ? e.mind().feeling().idle() : null;
         if (felt != null) return felt;

@@ -1713,9 +1713,7 @@ next(s for s in S if s.id == 'wound_sources').smoke['commands'] = [
     (426, f'yukkuri scenario shop_stock_click {sel("cut")}'),
     (426, 'yukkuri scenario tool_operator select 0'),
     (427, f'yukkuri scenario shop_stock_click {sel("cut")}'),
-    (442, f'execute at {_floor_pin_drop} run yukkuri scenario tool_operator move'),
-    (443, f'yukkuri scenario tool_operator pick_up {_floor_pin_drop}'),
-    (444, f'execute if items entity {_pin_player} hotbar.0 {_floor_pin} unless entity {_floor_pin_drop} '
+    (428, f'execute if items entity {_pin_player} hotbar.0 {_floor_pin} unless entity {_floor_pin_drop} '
           'run say MCY_BD07_SURVIVAL_PIN_RECOVERED'),
     (445, yk('reimu', -5, 5, 'tool_creative', extra=_tool_stand,
              uuid=uid('wound_sources', 'tool_creative'))),
@@ -1778,7 +1776,7 @@ _wound_smoke['commands'].extend([
     (150, f'yukkuri scenario shop_stock_click {sel("tool_frame")}'),
     (151, f'execute if data entity {sel("tool_frame")} YukkuriOperations.Table '
           f'unless data entity {sel("tool_frame")} YukkuriOperations.PendingReturn '
-          'if entity @e[type=item,nbt={Item:{id:"mcyukkuri:pin_tool",count:1,components:{"minecraft:custom_data":{BD07:1b}}}}] '
+          'if items entity @p[distance=..8] container.* mcyukkuri:pin_tool[minecraft:custom_data={BD07:1b}] '
           'run say MCY_BD07_PIN_OUT_TABLE_HELD'),
     (168, f'execute at {sel("tool_frame")} positioned ~1 ~ ~ run yukkuri scenario tool_click {sel("tool_frame")} hook_hang'),
     (169, 'yukkuri scenario tool_operator select 3'),
@@ -1821,9 +1819,9 @@ def _wound_tool_binding(window):
             or pulls[1][0] in (table, creative) or int(pulls[1][1]) <= 400):
         return f'expected table, long-held floor and Creative extractions in order: {pulls}'
     for animal, _ in pulls:
-        drops = re.findall(rf'\[interaction\][^\n]* uuid={animal} [^\n]* binding returned to world; [^\n]* item=mcyukkuri:pin_tool count=1 contact=', window)
-        if len(drops) != int(animal != creative):
-            return f'incorrect drop count for {animal}: {len(drops)}'
+        returned = re.findall(rf'\[interaction\][^\n]* uuid={animal} [^\n]* binding returned to player; [^\n]* item=mcyukkuri:pin_tool count=1 contact=', window)
+        if len(returned) != int(animal != creative):
+            return f'incorrect player-return count for {animal}: {len(returned)}'
     for case, tool, _ in _staff_tool_cases[1:]:
         target = _uuid_text('wound_sources', 'tool_' + case)
         drops = re.findall(rf'\[interaction\][^\n]* uuid={target} [^\n]* binding returned to world; drop=([\w-]+) item=mcyukkuri:{tool} count=1', window)

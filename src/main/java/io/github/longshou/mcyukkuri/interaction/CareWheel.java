@@ -18,13 +18,13 @@ public final class CareWheel {
      * PET: the player's own pet (two rings, categories). FREE: wild, stray or house individuals. OTHER: another owner's pet.
      * PENANCE: an own pet lying prone awaiting judgement (one ring). SUSPECTED: an own pet that answered a question with a denial (one ring:
      * press, scold, flick, let go); both end with {@link #FULL_WHEEL}, the way back to the full wheel until the verdict changes. GRIPPED: held
-     * hard in the player's hand (one ring: let go on top, scold, flick, take an ornament off). BOUND: fixed, pinned, hung or boxed (the same
-     * four, the release first). CARRIED: lifted gently (put down, rub, praise, scold). DISTANT: an own pet beyond arm's
+     * hard in the player's hand (one ring: let go on top, scold, flick, take an ornament off). BOUND: fixed, hung or boxed (the same
+     * four, the release first). PINNED: held by a pin (the same four, "pull out pin" first, even when also on a table). CARRIED: lifted gently (put down, rub, praise, scold). DISTANT: an own pet beyond arm's
      * reach but in earshot (one ring of what can be said aloud, and its profile window to read). YARD: no pet aimed at (one ring: the four commands to every own pet in
      * earshot; its hub is the roll call). ROLLCALL: one sector per own pet in earshot (name and bearing), each opens that pet's own wheel.
      */
     public enum Mode {
-        PET(true), FREE(true), OTHER(true), PENANCE(false), SUSPECTED(false), GRIPPED(false), BOUND(false), CARRIED(false), DISTANT(false), YARD(false), ROLLCALL(false);
+        PET(true), FREE(true), OTHER(true), PENANCE(false), SUSPECTED(false), GRIPPED(false), BOUND(false), PINNED(false), CARRIED(false), DISTANT(false), YARD(false), ROLLCALL(false);
 
         /** Two rings: the inner ring only opens a category, the outer ring holds the actions. Otherwise one ring of direct actions. */
         public final boolean categories;
@@ -89,7 +89,7 @@ public final class CareWheel {
             case OTHER -> OTHER;
             case PENANCE -> PENANCE;
             case SUSPECTED -> SUSPECTED;
-            case GRIPPED, BOUND -> GRIPPED;
+            case GRIPPED, BOUND, PINNED -> GRIPPED;
             case CARRIED -> CARRIED;
             case DISTANT -> DISTANT;
             case YARD -> YARD;
@@ -115,6 +115,7 @@ public final class CareWheel {
         if (mode == Mode.YARD) return key + ".all";
         if (mode == Mode.PENANCE && key.equals("cmd_nest")) return "cmd_nest.penance";
         if (mode == Mode.GRIPPED && key.equals("release")) return "release.grip";
+        if (mode == Mode.PINNED && key.equals("release")) return "release.pin";
         if (mode == Mode.CARRIED && key.equals("release")) return "release.carried";
         return key;
     }

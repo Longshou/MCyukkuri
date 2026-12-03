@@ -55,7 +55,7 @@ final class CareWheelTest {
         assertFalse(CareWheel.offers(CareWheel.Mode.FREE, "abandon"));
         assertFalse(CareWheel.offers(CareWheel.Mode.PET, "adopt"));
         assertTrue(CareWheel.Mode.PET.categories && CareWheel.Mode.FREE.categories && CareWheel.Mode.OTHER.categories);
-        for (var single : List.of(CareWheel.Mode.PENANCE, CareWheel.Mode.SUSPECTED, CareWheel.Mode.GRIPPED, CareWheel.Mode.BOUND, CareWheel.Mode.CARRIED))
+        for (var single : List.of(CareWheel.Mode.PENANCE, CareWheel.Mode.SUSPECTED, CareWheel.Mode.GRIPPED, CareWheel.Mode.BOUND, CareWheel.Mode.PINNED, CareWheel.Mode.CARRIED))
             assertFalse(single.categories, single.name());
     }
 
@@ -90,7 +90,9 @@ final class CareWheelTest {
         var gripped = CareWheel.groups(CareWheel.Mode.GRIPPED).stream().map(CareWheel.Group::key).toList();
         assertEquals(List.of("release", "cold", "flick", "take_accessory"), gripped);
         assertEquals(gripped, CareWheel.groups(CareWheel.Mode.BOUND).stream().map(CareWheel.Group::key).toList(), "a restrained pet gets the same four");
+        assertEquals(gripped, CareWheel.groups(CareWheel.Mode.PINNED).stream().map(CareWheel.Group::key).toList(), "a pinned body gets the same four with pull-out-pin on top");
         assertEquals("release.grip", CareWheel.labelKey(CareWheel.Mode.GRIPPED, "release"));
+        assertEquals("release.pin", CareWheel.labelKey(CareWheel.Mode.PINNED, "release"));
         assertEquals("release", CareWheel.labelKey(CareWheel.Mode.BOUND, "release"));
     }
 

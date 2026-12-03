@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.body.BodyHit;
@@ -144,7 +145,13 @@ public final class OperationLife {
         return true;
     }
     public ItemStack inserted(){return inserted.copy();}
-    public void damaged(DamageSource source){if(pose!=Pose.NONE&&!ownDamage)end(pinned()?"impact":"interrupted");}
+    public void damaged(DamageSource source){if(pose!=Pose.NONE&&!pinned()&&!ownDamage)end("interrupted");}
+    /** Whether a ground-pinned body is currently in an active in-place struggle burst (no movement off anchor). */
+    public boolean pinStruggling(){
+        if(!pinned()||table!=null||entity.body().dying()||entity.mind().active()||entity.life().isSleeping()||entity.coldStiff())return false;
+        var p=entity.life().personality();
+        return PinBehavior.struggling(elapsed,p.boldness(),p.selfControl(),entity.life().energy(),entity.body().weak());
+    }
     boolean canRelease(){return active()||!inserted.isEmpty();}
     boolean ready(){return !canRelease()&&cooldown==0;}
     /** Held in a restraint, hung, boxed, carried or gripped: nothing new can be done to it until it is released (the care wheel offers the release). */
@@ -210,14 +217,33 @@ public final class OperationLife {
     boolean release(LivingEntity actor) {
         if (table!=null && !pinned()) return unstrap("released");
         Pose released = pose;
-        boolean returned = end("released");
+        int pinElapsed = elapsed;
+        Player extractor = actor instanceof Player p ? p : null;
+        boolean returned = end("released", extractor);
         if (returned && released == Pose.PIN) {
             actor.swing(InteractionHand.MAIN_HAND);
-            GameplayLog.event(entity,"interaction","pin extracted; actor={}",actor.getUUID());
+            reactToPinExtracted(actor, pinElapsed);
         }
         if (returned && released == Pose.VIBRATE)
             entity.showReaction(SocialDisposition.selfEsteem(entity) >= 50 ? "smug" : "puff", "", FaceTier.Tier.SHORT);
         return returned;
+    }
+    private void reactToPinExtracted(LivingEntity actor, int pinElapsed) {
+        if (!entity.isAlive() || entity.body().dying() || entity.mind().nonYukkuri()
+                || entity.coldStiff() || entity.life().isSleeping() || entity.isInWaterOrBubble() || entity.isOnFire()) {
+            GameplayLog.event(entity,"interaction","pin extracted; actor={} reaction=none",actor.getUUID());
+            return;
+        }
+        var p = entity.life().personality();
+        var outcome = PinBehavior.extract(new PinBehavior.Stats(
+                entity.body().healthRatio(), entity.mind().unease(), p.fear(actor.getUUID()), p.trust(actor.getUUID()),
+                p.boldness(), p.selfControl(), entity.body().weak(), pinElapsed));
+        if (outcome.relief() > 0) entity.mind().add(-outcome.relief(), "pin_removed");
+        var clip = YukkuriAction.byId(outcome.clip()).orElse(null);
+        if (clip != null) entity.showReaction(clip, outcome.face(), outcome.line(), clip.durationTicks(), FaceTier.Tier.MEDIUM, actor);
+        else entity.showReaction(outcome.face(), outcome.line(), FaceTier.Tier.MEDIUM, actor);
+        GameplayLog.event(entity,"interaction","pin extracted; actor={} reaction={} face={} line={} relief={}",
+                actor.getUUID(),outcome.kind(),outcome.face(),outcome.line().isEmpty()?"none":outcome.line(),outcome.relief());
     }
 
     boolean performTool(LivingEntity actor, CareAction action) {
@@ -598,10 +624,7 @@ public final class OperationLife {
         }
         if(pose==Pose.NONE){if(!inserted.isEmpty())returnInserted();return;}
         if(pinned()){
-            if(entity.isInWaterOrBubble()||entity.isOnFire()){end("danger");return;}
-            if(entity.body().dying()||entity.life().hasUrgentNeed()){end("body_need");return;}
             if(entity.isPassenger()||table==null&&!anchorSupported()){end("support_lost");return;}
-            if(table==null&&entity.position().distanceToSqr(anchor)>9){end("displaced");return;}
             elapsed++;
             if(table==null)moveTo(anchor);
             return;
@@ -718,35 +741,60 @@ public final class OperationLife {
         end();
     }
 
-    private boolean detachPin(){
+    private boolean detachPin(Player extractor){
         var wound=entity.body().wounds().stream().filter(w->pinsWound(w.id())).findFirst().orElseThrow();
         var at=WoundPlacement.outlet(entity,wound);
+        var outward=WoundPlacement.outward(entity,wound);
         var level=(ServerLevel)entity.level();
         if(!inserted.isEmpty()){
-            // Clear the skin before the released item falls under gravity.
-            var velocity=WoundPlacement.outward(entity,wound).scale(.12).add(0,.12,0);
-            var drop=ItemContact.release(entity,inserted,at,velocity);
-            if(drop==null){
-                if(entity.isAlive()){
-                    GameplayLog.limited(entity,"interaction","pin_drop_refused",200,"pin release refused; wound={} reason=drop_refused",attachedWound);
-                    return false;
+            if(extractor!=null){
+                var toGive=inserted.copy();
+                if(extractor.getInventory().add(toGive)&&toGive.isEmpty()){
+                    GameplayLog.event(entity,"interaction","binding returned to player; actor={} item={} count={} contact={}",
+                            extractor.getUUID(),inserted.getItem(),inserted.getCount(),at);
+                    inserted=ItemStack.EMPTY;
+                }else{
+                    int given=inserted.getCount()-toGive.getCount();
+                    if(given>0){
+                        GameplayLog.event(entity,"interaction","binding returned to player; actor={} item={} count={} contact={}",
+                                extractor.getUUID(),inserted.getItem(),given,at);
+                        inserted=toGive;
+                    }
+                    if(!dropPinAt(level,at,outward))return false;
                 }
-                YukkuriWorldData.get(level).deferDrop(level,at,inserted);
-                GameplayLog.event(entity,"interaction","pin return deferred at death; wound={} item={}",attachedWound,inserted.getItem());
-            }else{
-                GameplayLog.event(entity,"interaction","binding returned to world; drop={} item={} count={} contact={}",
-                        drop.getUUID(),inserted.getItem(),inserted.getCount(),at);
+            }else if(!dropPinAt(level,at,outward)){
+                return false;
             }
-            inserted=ItemStack.EMPTY;
         }
         level.playSound(null,at.x,at.y,at.z,SoundEvents.FISHING_BOBBER_RETRIEVE,SoundSource.NEUTRAL,1,1);
         level.sendParticles(ParticleTypes.CRIT,at.x,at.y,at.z,4,.025,.025,.025,.02);
         return true;
     }
 
-    private boolean end(String reason){
-        if(pinned()&&!detachPin())return false;
-        boolean recover = switch (pose) { case PIN, WRAPPED, HOOK, BOX, VIBRATE -> true; default -> false; };
+    private boolean dropPinAt(ServerLevel level, Vec3 at, Vec3 outward){
+        // Clear the skin before the released item falls under gravity.
+        var velocity=outward.scale(.12).add(0,.12,0);
+        var drop=ItemContact.release(entity,inserted,at,velocity);
+        if(drop==null){
+            if(entity.isAlive()){
+                GameplayLog.limited(entity,"interaction","pin_drop_refused",200,"pin release refused; wound={} reason=drop_refused",attachedWound);
+                return false;
+            }
+            YukkuriWorldData.get(level).deferDrop(level,at,inserted);
+            GameplayLog.event(entity,"interaction","pin return deferred at death; wound={} item={}",attachedWound,inserted.getItem());
+        }else{
+            GameplayLog.event(entity,"interaction","binding returned to world; drop={} item={} count={} contact={}",
+                    drop.getUUID(),inserted.getItem(),inserted.getCount(),at);
+        }
+        inserted=ItemStack.EMPTY;
+        return true;
+    }
+
+    private boolean end(String reason){return end(reason,null);}
+
+    private boolean end(String reason,Player extractor){
+        if(pinned()&&!detachPin(extractor))return false;
+        boolean recover = switch (pose) { case WRAPPED, HOOK, BOX, VIBRATE -> true; case PIN -> !"released".equals(reason); default -> false; };
         // A grip let go (by the hand, by time or by the hand moving off): the young is set down where its parent can come to it.
         var holder = pose == Pose.GRIP && entity.isAlive() ? loadedOperator() : null;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
@@ -754,7 +802,7 @@ public final class OperationLife {
         pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;liftWarmed=false;
         entity.syncOperation(pose().name(),0);
         entity.syncTableTool(Pose.NONE.name());
-        if(table!=null)entity.syncOperationWound(null);
+        entity.syncOperationWound(null);
         entity.getNavigation().stop();
         if (recover && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.isPanicking() && entity.hurtTime == 0)
             entity.showReaction("teary", "", FaceTier.Tier.SHORT);

@@ -688,8 +688,16 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override public boolean canDrownInFluidType(FluidType type) { return !Attach.sheltered(this) && super.canDrownInFluidType(type); }
     public ChildhoodLife childhood() { return childhood; }
     public CareApproach careApproach() { return careApproach; }
-    /** A newborn crossing from its mother's outlet to the hat is not shoved off its arc by the body it overlaps. */
-    @Override public boolean isPushable() { return !(family != null && family.newbornLaunching()) && !coldStiff() && super.isPushable(); }
+    /** A newborn crossing from its mother's outlet to the hat is not shoved off its arc by the body it overlaps; a pinned body stays on its pin. */
+    @Override public boolean isPushable() { return !(family != null && family.newbornLaunching()) && !coldStiff() && !(operations != null && operations.pinned()) && super.isPushable(); }
+    @Override public void knockback(double strength, double x, double z) {
+        if (operations != null && operations.pinned()) return;
+        super.knockback(strength, x, z);
+    }
+    @Override public void push(double x, double y, double z) {
+        if (operations != null && operations.pinned()) return;
+        super.push(x, y, z);
+    }
     @Override public void push(Entity other) {
         if (other instanceof YukkuriEntity peer) {
             if (!level().isClientSide && peer != this) {
@@ -1853,6 +1861,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         Vec3 previousMotion = getDeltaMovement();
         boolean accepted = super.hurt(source, amount);
         if (YukkuriLife.isWaterDamage(source)) Motor.velocity(this, previousMotion, "water_hurt");
+        else if (operations != null && operations.pinned()) Motor.velocity(this, Vec3.ZERO, "pin_hold");
         if (source.is(DamageTypes.STARVE) || YukkuriLife.isWaterDamage(source)) { hurtTime = previousHurt; hurtDuration = previousDuration; }
         return accepted;
     }

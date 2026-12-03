@@ -71,6 +71,7 @@ public final class WheelService {
     private static CareWheel.Mode situation(Player player, YukkuriEntity target) {
         var operations = target.operations();
         if (operations.restrained()) {
+            if (operations.pinned()) return CareWheel.Mode.PINNED;
             return switch (operations.pose()) {
                 case GRIP -> CareWheel.Mode.GRIPPED;
                 case LIFT -> CareWheel.Mode.CARRIED;

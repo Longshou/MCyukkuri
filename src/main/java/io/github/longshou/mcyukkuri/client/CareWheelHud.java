@@ -138,7 +138,7 @@ final class CareWheelHud {
         // Where the wheel leads to the pet's profile, or a yard wheel to the roll call and back, is an item like any other.
         switch (mode) {
             case PET, FREE, OTHER -> list.add(synthetic(WheelService.PROFILE, true));
-            case GRIPPED, BOUND, CARRIED, PENANCE, SUSPECTED -> list.add(synthetic(WheelService.PROFILE, false));
+            case GRIPPED, BOUND, PINNED, CARRIED, PENANCE, SUSPECTED -> list.add(synthetic(WheelService.PROFILE, false));
             case YARD -> list.add(synthetic(WheelService.ROLL_CALL, false));
             case ROLLCALL -> list.add(synthetic(WheelService.YARD, false));
             default -> { }
