@@ -58,8 +58,10 @@ class HairSimTest {
 
     static HairSim sim(Rig1 r) { return sim(r, HairSim.profile(r.id)); }
 
-    /** A ringed body skinned to the root (24 vertices a ring) and the lock's vertices on its chain bones. */
-    static HairSim sim(Rig1 r, HairSim.Profile profile) {
+    /** The rig's rest vertices: the ringed body skinned to the root (24 vertices a ring), then the lock on its chain bones (owner = bone). */
+    record Mesh(ArrayList<float[]> points, ArrayList<Integer> owner, int body) {}
+
+    static Mesh mesh(Rig1 r) {
         var points = new ArrayList<float[]>();
         var owner = new ArrayList<Integer>();
         for (var ring : RINGS) for (int i = 0; i < 24; i++) {
@@ -78,14 +80,20 @@ class HairSimTest {
                 owner.add(HAND + k);
             }
         }
+        return new Mesh(points, owner, body);
+    }
+
+    static HairSim sim(Rig1 r, HairSim.Profile profile) {
+        var mesh = mesh(r);
+        var points = mesh.points;
         var rest = new float[points.size() * 8];
         var bind = new Skin.Binding[points.size()];
         for (int i = 0; i < points.size(); i++) {
             System.arraycopy(points.get(i), 0, rest, i * 8, 3);
-            bind[i] = new Skin.Binding(owner.get(i), owner.get(i), 0);
+            bind[i] = new Skin.Binding(mesh.owner.get(i), mesh.owner.get(i), 0);
         }
         return HairSim.of(r.id, profile, bones(r), rest, bind, new String[]{"rounded_body_surface", "lock"},
-                new int[]{0, body}, new int[]{body, points.size() - body});
+                new int[]{0, mesh.body}, new int[]{mesh.body, points.size() - mesh.body});
     }
 
     /** World matrices of the rig with the hand rolled (degrees about Z), the body lifted and the whole frame moved. */
@@ -478,13 +486,32 @@ class HairSimTest {
         for (int k = 1; k < s.points(0); k++) assertTrue(s.point(0, k).y > -.01f, "above floor " + k);
     }
 
+    /** Deepest lock vertex of the drawn lock (its bones turned onto the simulated particles) inside the ringed body; 0 when none is. */
+    static float sink(HairSim sim, HairSim.State s, Rig1 r, Matrix4f[] posed) {
+        sim.apply(s, posed);
+        var mesh = mesh(r);
+        float deepest = 0;
+        var p = new Vector3f();
+        for (int i = mesh.body; i < mesh.points.size(); i++) {
+            var v = mesh.points.get(i);
+            posed[mesh.owner.get(i)].transformPosition(p.set(v[0], v[1], v[2]));
+            deepest = Math.min(deepest, bodyClearance(p));
+        }
+        return -deepest;
+    }
+
     @Test
     void bodyKeepsTheLockOutOfTheCheek() {
-        // The lock rolled hard inward (toward the face) stays outside the body rings.
+        // The lock rolled hard inward (toward the face): no vertex of the hair (its thickness, not the joints) goes into the body rings.
         var sim = sim(REIMU);
         var s = settle(sim, REIMU);
-        for (int i = 0; i < 90; i++) sim.step(s, pose(REIMU, -40, 0), 1/60f, null);
-        for (int k = 2; k < s.points(0); k++) assertTrue(bodyClearance(s.point(0, k)) > -.05f, "particle " + k + " inside the body: " + s.point(0, k));
+        float most = 0;
+        for (int i = 0; i < 90; i++) {
+            var posed = pose(REIMU, -40, 0);
+            sim.step(s, posed, 1/60f, null);
+            most = Math.max(most, sink(sim, s, REIMU, posed));
+        }
+        assertTrue(most < .05f, "hair vertex " + most + " inside the body");
     }
 
     /** Horizontal clearance of a point from the ringed body (the ellipses of RINGS, interpolated by height); negative inside. */

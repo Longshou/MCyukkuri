@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.pose;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
+import java.util.TreeMap;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -18,7 +20,7 @@ import org.joml.Vector3f;
  * the head is not damped at all. Each segment keeps the length the authored pose gives it (a body that squashes shortens its locks
  * with it, so the simulated lock is the drawn one), exactly, by follow-the-leader projection (only the child moves), and a
  * projection only removes stretching motion, so it never turns into bounce. A soft cone per joint is the only angle limit; the skinned body (its
- * horizontal rings, each riding its slice bone) and the floor push particles out with friction.
+ * horizontal rings, each riding the blend of its slice bones) and the floor push particles and segment middles out with friction.
  * <p>
  * The solved particles turn each chain bone about its posed pivot, so skinning, wall yield and every reader of the bone matrices
  * see the simulated lock. Shared by the game renderer and the offline preview; model units, model space (y = 0 is the floor,
@@ -37,6 +39,13 @@ public final class HairSim {
     static final float CONE_RETURN = .6f;
     /** Hair slides over the cheek: static and kinetic friction against the body. */
     static final float BODY_STATIC = .3f, BODY_KINETIC = .2f;
+    /**
+     * The hair keeps this much clear of the body beyond touching. The body is a polygon of a few corners a ring and its slices bend
+     * against each other, so a vertex a little to the side of a particle or segment middle meets a corner the held point's own
+     * direction does not. Without it the shipped clips sink up to 0.15, with it none over 0.05 ({@code HairPenetrationGateTest}).
+     * Model units; 16 = one block, so about a tenth of a pixel.
+     */
+    static final float SKIN_MARGIN = .13f;
     /** Bending damping per substep never removes more than this share of the relative velocity. */
     static final float DAMP_CAP = .95f;
     /**
@@ -76,17 +85,26 @@ public final class HairSim {
         };
     }
 
-    /** One lock: bones root to tip, rest particles (pivots, then the end), particle radius and lowest height. */
-    private record Chain(int[] bones, Vector3f[] rest, float[] radius, float[] floor, float[] allowance, float side) {}
+    /**
+     * One lock: bones root to tip, rest particles (pivots, then the end), particle radius and lowest height (the floor test), and how
+     * far the hair around each particle, and around the middle of the segment above it, reaches toward the body (the body test).
+     */
+    private record Chain(int[] bones, Vector3f[] rest, float[] radius, float[] floor, float[] reach, float[] reachMid, float side) {}
 
-    /** One horizontal ring of the rest body surface, riding the slice bone its vertices are skinned to. */
-    private record Ring(int bone, float y, float cx, float cz, float[] radius) {
-        static final int BINS = 36;
-        float at(float angle) {
-            float u = (float) ((angle + Math.PI) / (2 * Math.PI) * BINS - .5);
-            int a = Math.floorMod((int) Math.floor(u), BINS);
-            float s = u - (float) Math.floor(u);
-            return radius[a] + (radius[(a + 1) % BINS] - radius[a]) * s;
+    /**
+     * One horizontal ring of the rest body surface, riding the blend of the two slice bones its vertices are skinned to (weight of
+     * the second). The ring is the polygon of its vertices about the centre (angle, x and z relative to the centre, by angle), so
+     * the corners and the chords of the drawn body are exact.
+     */
+    private record Ring(int first, int second, float weight, float y, float cx, float cz, float[] angle, float[] px, float[] pz) {
+        /** Distance from the centre to the polygon along the direction at this angle. */
+        float at(float a) {
+            int n = angle.length, i = n - 1;
+            for (int k = 0; k < n; k++) if (angle[k] <= a) i = k;
+            int j = (i + 1) % n;
+            float dx = (float) Math.cos(a), dz = (float) Math.sin(a), ex = px[j] - px[i], ez = pz[j] - pz[i];
+            float t = -(px[i] * dz - pz[i] * dx) / (ex * dz - ez * dx);
+            return (px[i] + t * ex) * dx + (pz[i] + t * ez) * dz;
         }
     }
 
@@ -94,12 +112,12 @@ public final class HairSim {
     private final Chain[] chains;
     private final int root;
     private final Ring[] rings;
-    // Per-step frame (sim space): sideways and forward axes of the root, inverse ring bone matrices.
+    // Per-step frame (sim space): sideways and forward axes of the root, the rings' blended bone matrices and their inverses.
     private final Vector3f axis = new Vector3f(), forward = new Vector3f();
-    private final Matrix4f[] ringInverse;
+    private final Matrix4f[] ringWorld, ringInverse;
     // Scratch.
     private final Vector3f a = new Vector3f(), b = new Vector3f(), d = new Vector3f(), u = new Vector3f(), n = new Vector3f(),
-            seg = new Vector3f(), rootVelocity = new Vector3f(), start = new Vector3f();
+            seg = new Vector3f(), rootVelocity = new Vector3f(), start = new Vector3f(), mid = new Vector3f(), before = new Vector3f();
     private final Quaternionf q = new Quaternionf();
     private final Matrix4f m = new Matrix4f();
     private final Vector3f[] authored, authoredBefore, drawn;
@@ -108,8 +126,9 @@ public final class HairSim {
 
     private HairSim(Profile profile, Chain[] chains, int root, Ring[] rings) {
         this.profile = profile; this.chains = chains; this.root = root; this.rings = rings;
+        ringWorld = new Matrix4f[rings.length];
         ringInverse = new Matrix4f[rings.length];
-        for (int i = 0; i < rings.length; i++) ringInverse[i] = new Matrix4f();
+        for (int i = 0; i < rings.length; i++) { ringWorld[i] = new Matrix4f(); ringInverse[i] = new Matrix4f(); }
         int most = 0;
         for (var chain : chains) most = Math.max(most, chain.rest.length);
         authored = points(most); authoredBefore = points(most); drawn = points(most);
@@ -125,8 +144,8 @@ public final class HairSim {
     /**
      * The simulation for a model, or null when the form has no simulated chain. Chains (one for each side that has lock bones)
      * are hand_{side} → hand_{side}_lock_1..4 → hand_{side}_tip → hand_{side}_tip_2.. (the tuft bones, when the form has them),
-     * the end being the far end of the lock on its centre line. The body is the rings of the rest body surface; a rest particle closer than its radius keeps that overlap
-     * as its allowance (rest contact is not a collision).
+     * the end being the far end of the lock on its centre line. The body is the rings of the rest body surface; the hair keeps the
+     * reach it has at rest (see {@link #reach}), so a lock lying on the cheek is in contact, not in collision.
      */
     public static HairSim of(String id, Rig.Bone[] bones, float[] rest, Skin.Binding[] bindings, String[] names, int[] starts, int[] counts) {
         var profile = profile(id);
@@ -154,14 +173,13 @@ public final class HairSim {
             points[count] = lockEnd(points[count - 1], chain[count - 1], rest, bindings);
             var radius = new float[count + 1];
             var floor = new float[count + 1];
-            var allowance = new float[count + 1];
             for (int k = 1; k <= count; k++) {
                 radius[k] = radius(points[k - 1], points[k], chain[k - 1], rest, bindings);
                 // Highest floor contact of the particle (see collide); never above its rest height (rest contact is not a collision).
                 floor[k] = Math.min(k == count ? 0 : radius[k], points[k].y);
-                allowance[k] = Math.max(0, -clearance(rings, points[k], radius[k]));
             }
-            chains.add(new Chain(chain, points, radius, floor, allowance, Math.signum(points[0].x)));
+            var reach = reach(rings, points, chain, rest, bindings);
+            chains.add(new Chain(chain, points, radius, floor, reach[0], reach[1], Math.signum(points[0].x)));
         }
         return new HairSim(profile, chains.toArray(Chain[]::new), root, rings);
     }
@@ -204,7 +222,39 @@ public final class HairSim {
         return Math.clamp(.8f * distances.get(distances.size() / 2), .15f, 1.2f);
     }
 
-    /** Body rings: rest body-surface vertices grouped by height, each ring with its centre and radius by angle. */
+    /**
+     * How far inward the hair around each particle (first array) and around the middle of the segment above it (second) reaches,
+     * measured at rest: the horizontal clearance of the point from the body minus the least clearance of the lock vertices nearest
+     * to it (a vertex already in the skin counts as touching), and the {@link #SKIN_MARGIN}. The point stays this far from the
+     * body, so the nearest hair vertex stays off the skin. Particle 0 is the root, which plays the authored pose, and has none.
+     */
+    private static float[][] reach(Ring[] rings, Vector3f[] points, int[] chain, float[] rest, Skin.Binding[] bindings) {
+        int count = points.length;
+        // The points the hair is held by: the particles, then the middle of each segment (index count + k, above particle k).
+        var held = new Vector3f[2 * count];
+        for (int k = 0; k < count; k++) held[k] = points[k];
+        for (int k = 1; k < count; k++) held[count + k] = new Vector3f(points[k - 1]).add(points[k]).mul(.5f);
+        held[count] = held[0];
+        var least = new float[2 * count];
+        Arrays.fill(least, Float.MAX_VALUE);
+        for (int v = 0; v < bindings.length; v++) {
+            boolean rides = false;
+            for (int bone : chain) rides |= bound(bindings[v], bone);
+            if (!rides) continue;
+            var p = vertex(rest, v);
+            int nearest = 0;
+            for (int h = 1; h < held.length; h++) if (h != count && p.distanceSquared(held[h]) < p.distanceSquared(held[nearest])) nearest = h;
+            if (nearest != 0) least[nearest] = Math.min(least[nearest], clearance(rings, p));
+        }
+        var reach = new float[2][count];
+        for (int k = 1; k < count; k++) {
+            reach[0][k] = clearance(rings, held[k]) - Math.max(0, least[k]) + SKIN_MARGIN;
+            reach[1][k] = clearance(rings, held[count + k]) - Math.max(0, least[count + k]) + SKIN_MARGIN;
+        }
+        return reach;
+    }
+
+    /** Body rings: rest body-surface vertices grouped by height, each ring a polygon about its centre. */
     private static Ring[] rings(float[] rest, Skin.Binding[] bindings, String[] names, int[] starts, int[] counts) {
         var byHeight = new HashMap<Integer, ArrayList<Integer>>();
         for (int p = 0; p < names.length; p++) if (LeashRing.bodySurface(names[p]))
@@ -214,55 +264,45 @@ public final class HairSim {
             var ring = entry.getValue();
             if (ring.size() < 12) continue;
             float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, minZ = Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
-            var votes = new HashMap<Integer, Integer>();
+            var votes = new HashMap<List<Integer>, Integer>();
+            var weights = new HashMap<List<Integer>, Float>();
             for (int v : ring) {
                 minX = Math.min(minX, rest[v * 8]); maxX = Math.max(maxX, rest[v * 8]);
                 minZ = Math.min(minZ, rest[v * 8 + 2]); maxZ = Math.max(maxZ, rest[v * 8 + 2]);
                 var w = bindings[v];
-                votes.merge(w.weight() < .5f ? w.first() : w.second(), 1, Integer::sum);
+                var pair = List.of(w.first(), w.second());
+                votes.merge(pair, 1, Integer::sum);
+                weights.merge(pair, w.weight(), Float::sum);
             }
             float cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
-            var radius = new float[Ring.BINS];
-            Arrays.fill(radius, -1);
+            var corners = new TreeMap<Float, float[]>();
             for (int v : ring) {
                 float dx = rest[v * 8] - cx, dz = rest[v * 8 + 2] - cz;
-                int bin = Math.min(Ring.BINS - 1, (int) ((Math.atan2(dz, dx) + Math.PI) / (2 * Math.PI) * Ring.BINS));
-                radius[bin] = Math.max(radius[bin], (float) Math.sqrt(dx * dx + dz * dz));
+                if (dx * dx + dz * dz > 1e-4f) corners.put((float) Math.atan2(dz, dx), new float[]{dx, dz});
             }
-            fill(radius);
-            int bone = votes.entrySet().stream().max(java.util.Map.Entry.comparingByValue()).orElseThrow().getKey();
-            rings.add(new Ring(bone, entry.getKey() / 100f, cx, cz, radius));
+            var angle = new float[corners.size()];
+            var px = new float[angle.length];
+            var pz = new float[angle.length];
+            int c = 0;
+            for (var corner : corners.entrySet()) { angle[c] = corner.getKey(); px[c] = corner.getValue()[0]; pz[c] = corner.getValue()[1]; c++; }
+            var skin = votes.entrySet().stream().max(java.util.Map.Entry.comparingByValue()).orElseThrow();
+            rings.add(new Ring(skin.getKey().get(0), skin.getKey().get(1), weights.get(skin.getKey()) / skin.getValue(), entry.getKey() / 100f, cx, cz, angle, px, pz));
         }
         rings.sort((x, y) -> Float.compare(x.y, y.y));
         return rings.size() < 2 ? new Ring[0] : rings.toArray(Ring[]::new);
     }
 
-    /** Empty angle bins take the value interpolated between their nearest filled neighbours (round the ring). */
-    private static void fill(float[] radius) {
-        int bins = radius.length;
-        var measured = radius.clone();
-        for (int i = 0; i < bins; i++) if (measured[i] < 0) {
-            int lo = 1, hi = 1;
-            while (measured[Math.floorMod(i - lo, bins)] < 0) lo++;
-            while (measured[(i + hi) % bins] < 0) hi++;
-            float x = measured[Math.floorMod(i - lo, bins)], y = measured[(i + hi) % bins];
-            radius[i] = x + (y - x) * lo / (lo + hi);
-        }
-    }
-
-    /** Horizontal clearance of a rest particle of radius r from the rest body (negative inside). */
-    private static float clearance(Ring[] rings, Vector3f p, float r) {
-        for (int i = 0; i + 1 < rings.length; i++) {
-            var lo = rings[i]; var hi = rings[i + 1];
-            if (p.y < lo.y || p.y > hi.y) continue;
-            float s = (p.y - lo.y) / (hi.y - lo.y);
-            float cx = lo.cx + (hi.cx - lo.cx) * s, cz = lo.cz + (hi.cz - lo.cz) * s;
-            float dx = p.x - cx, dz = p.z - cz;
-            float angle = (float) Math.atan2(dz, dx);
-            float body = lo.at(angle) + (hi.at(angle) - lo.at(angle)) * s;
-            return (float) Math.sqrt(dx * dx + dz * dz) - body - r;
-        }
-        return Float.MAX_VALUE;
+    /** Horizontal clearance of a rest point from the rest body (negative inside); the body goes straight on past its end rings. */
+    private static float clearance(Ring[] rings, Vector3f p) {
+        int i = 0;
+        while (i + 2 < rings.length && p.y > rings[i + 1].y) i++;
+        var lo = rings[i]; var hi = rings[i + 1];
+        float s = Math.clamp((p.y - lo.y) / (hi.y - lo.y), 0, 1);
+        float cx = lo.cx + (hi.cx - lo.cx) * s, cz = lo.cz + (hi.cz - lo.cz) * s;
+        float dx = p.x - cx, dz = p.z - cz;
+        float angle = (float) Math.atan2(dz, dx);
+        float body = lo.at(angle) + (hi.at(angle) - lo.at(angle)) * s;
+        return (float) Math.sqrt(dx * dx + dz * dz) - body;
     }
 
     /** One entity's chain particles. */
@@ -327,7 +367,11 @@ public final class HairSim {
         if (steps == 0) return;
         forward.set(0, 0, -1); world[root].transformDirection(forward).normalize();
         axis.set(1, 0, 0); world[root].transformDirection(axis).normalize();
-        for (int r = 0; r < rings.length; r++) ringInverse[r].set(world[rings[r].bone]).invert();
+        for (int r = 0; r < rings.length; r++) {
+            ringWorld[r].set(world[rings[r].first]);
+            if (rings[r].weight > 0) ringWorld[r].lerp(world[rings[r].second], rings[r].weight);
+            ringInverse[r].set(ringWorld[r]).invert();
+        }
         for (int i = 0; i < chains.length; i++) {
             var t = s.target[i]; var l = s.last[i];
             int count = chains[i].rest.length;
@@ -419,6 +463,19 @@ public final class HairSim {
             point.y = floor;
             friction(point, previous, n.set(0, 1, 0), depth, profile.staticFriction, profile.kineticFriction);
         }
+        // The middle of the segment above (only the child moves, so it takes the push twice over), then the particle itself.
+        mid.set(point).add(parent).mul(.5f);
+        before.set(mid);
+        if (pushOut(mid, chain.reachMid[k]) > 0) point.add(mid.sub(before).mul(2));
+        float depth = pushOut(point, chain.reach[k]);
+        if (depth > 0) friction(point, previous, n, depth, BODY_STATIC, BODY_KINETIC);
+    }
+
+    /**
+     * Push a point out of the body to its reach from the surface (in the rings' frame, the horizontal distance of the point from
+     * the ring centre to the ring polygon). Returns the depth pushed, 0 when clear, and leaves the outward direction in n.
+     */
+    private float pushOut(Vector3f point, float reach) {
         for (int r = 0; r + 1 < rings.length; r++) {
             ringInverse[r].transformPosition(a.set(point));
             var lo = rings[r]; var hi = rings[r + 1];
@@ -427,18 +484,17 @@ public final class HairSim {
             float cx = lo.cx + (hi.cx - lo.cx) * s, cz = lo.cz + (hi.cz - lo.cz) * s;
             float dx = a.x - cx, dz = a.z - cz, dist = (float) Math.sqrt(dx * dx + dz * dz);
             float angle = (float) Math.atan2(dz, dx);
-            float need = lo.at(angle) + (hi.at(angle) - lo.at(angle)) * s + chain.radius[k] - chain.allowance[k];
-            if (dist < need && dist > 1e-5f) {
-                a.x = cx + dx / dist * need; a.z = cz + dz / dist * need;
-                world[rings[r].bone].transformPosition(a);
-                n.set(dx / dist, 0, dz / dist);
-                world[rings[r].bone].transformDirection(n).normalize();
-                float depth = a.distance(point);
-                point.set(a);
-                friction(point, previous, n, depth, BODY_STATIC, BODY_KINETIC);
-            }
-            return;
+            float need = lo.at(angle) + (hi.at(angle) - lo.at(angle)) * s + reach;
+            if (dist >= need || dist <= 1e-5f) return 0;
+            a.x = cx + dx / dist * need; a.z = cz + dz / dist * need;
+            ringWorld[r].transformPosition(a);
+            n.set(dx / dist, 0, dz / dist);
+            ringWorld[r].transformDirection(n).normalize();
+            float depth = a.distance(point);
+            point.set(a);
+            return depth;
         }
+        return 0;
     }
 
     /** Position-based Coulomb friction: a tangential move below muS x depth is cancelled, a larger one shortened by muK x depth. */
