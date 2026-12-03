@@ -102,4 +102,19 @@ class HungryBegTest {
         for (int i = 0; i < 30; i++) mem.ended(UUID.randomUUID(), i, 18, false);
         assertEquals(HungryBeg.MEMORY_CAP, mem.size());
     }
+
+    @Test
+    void holdAndGiveUpEventsMatchStanceAndHeldFood() {
+        assertEquals("forage_beg_weary", HungryBeg.holdEvent(HungryBeg.Stance.WEARY, false, false));
+        assertEquals("forage_beg_weary", HungryBeg.holdEvent(HungryBeg.Stance.WEARY, true, true));
+        assertEquals("forage_beg_timid", HungryBeg.holdEvent(HungryBeg.Stance.TIMID, false, false));
+        assertEquals("forage_beg_timid", HungryBeg.holdEvent(HungryBeg.Stance.TIMID, true, true));
+        assertEquals("forage_beg_empty", HungryBeg.holdEvent(HungryBeg.Stance.PLEAD, false, false));
+        assertEquals("forage_beg_empty", HungryBeg.holdEvent(HungryBeg.Stance.CLOSE, true, false));
+        assertEquals("human_food_ask", HungryBeg.holdEvent(HungryBeg.Stance.PLEAD, false, true));
+        assertEquals("human_food_ask", HungryBeg.holdEvent(HungryBeg.Stance.CLOSE, false, true));
+        assertEquals("ask_food", HungryBeg.holdEvent(HungryBeg.Stance.PLEAD, true, true));
+        assertEquals("ask_food", HungryBeg.holdEvent(HungryBeg.Stance.CLOSE, true, true));
+        assertEquals("forage_beg_giveup", HungryBeg.giveUpEvent());
+    }
 }

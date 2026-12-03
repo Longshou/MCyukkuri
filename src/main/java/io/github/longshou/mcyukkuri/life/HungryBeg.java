@@ -111,6 +111,23 @@ public final class HungryBeg {
     }
 
     /**
+     * Routes the HOLD dialogue event from the same stance and food/owner facts that split the pose:
+     * weary and timid keep their stance-specific pleas, held-food PLEAD/CLOSE keep the existing held-food
+     * events ({@code ask_food} / {@code human_food_ask}), and empty-handed PLEAD/CLOSE use {@code forage_beg_empty}.
+     */
+    public static String holdEvent(Stance stance, boolean ownedByPlayer, boolean holdingFood) {
+        if (stance == Stance.WEARY) return "forage_beg_weary";
+        if (stance == Stance.TIMID) return "forage_beg_timid";
+        if (holdingFood) return ownedByPlayer ? "ask_food" : "human_food_ask";
+        return "forage_beg_empty";
+    }
+
+    /** Dialogue event for the soft disappointed give-up beat when the player leaves or gives nothing. */
+    public static String giveUpEvent() {
+        return "forage_beg_giveup";
+    }
+
+    /**
      * Runtime-only, bounded memory of unsuccessful begs per player. Prevents wait-expire-wait loops while allowing a
      * retry when conditions genuinely change (player now holds food, cooldown passed and hunger worsened, or fed and
      * hungry again in a later round). Not saved.

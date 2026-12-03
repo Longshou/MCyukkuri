@@ -166,6 +166,7 @@ SAD_EVENTS = {
     'kin_comfort_come', 'kin_comfort_pressed', 'kin_comfort_received',
     'corpse_guard_relent', 'corpse_guard_give_up', 'corpse_eater_unwilling', 'corpse_eater_ashamed',
     'corpse_eater_tempt', 'kin_died_brief', 'ask_repeat_fear',
+    'forage_beg_empty', 'forage_beg_timid', 'forage_beg_weary', 'forage_beg_giveup',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',

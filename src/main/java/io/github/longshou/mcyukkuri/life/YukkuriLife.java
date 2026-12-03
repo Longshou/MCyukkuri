@@ -2414,9 +2414,7 @@ public final class YukkuriLife {
     private void enterFoodBegHold(Player player) {
         begPhase = BegPhase.HOLD;
         begPhaseTicks = 0;
-        String line = entity.pet().ownedBy(player.getUUID()) ? "ask_food"
-                : begStance == HungryBeg.Stance.WEARY || begStance == HungryBeg.Stance.TIMID ? "hungry"
-                : "human_food_ask";
+        String line = HungryBeg.holdEvent(begStance, entity.pet().ownedBy(player.getUUID()), seeksOfferedFood(player));
         String declared = begStance == HungryBeg.Stance.TIMID ? "side_teary"
                 : begStance == HungryBeg.Stance.WEARY ? "teary_sleep" : "teary";
         entity.speakCueTo(line, null, player);
@@ -2430,10 +2428,11 @@ public final class YukkuriLife {
         begPhaseTicks = 0;
         SurfaceApproach.halt(entity);
         Player player = begPlayer == null ? null : level().getPlayerByUUID(begPlayer);
-        entity.speakCueTo("beg_cry", null, player);
-        entity.beat("forage_beg_giveup", "side_teary", "beg_cry");
-        GameplayLog.event(entity, "forage", "hungry beg gave up player={} stance={} reason={} nutrition={}",
-                begPlayer, begStance, reason, nutrition);
+        String line = HungryBeg.giveUpEvent();
+        entity.speakCueTo(line, null, player);
+        entity.beat("forage_beg_giveup", "side_teary", line);
+        GameplayLog.event(entity, "forage", "hungry beg gave up player={} stance={} reason={} line={} nutrition={}",
+                begPlayer, begStance, reason, line, nutrition);
     }
 
     private void endFoodBeg(boolean gaveUp) {
