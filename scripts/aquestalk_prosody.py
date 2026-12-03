@@ -198,6 +198,36 @@ VARIANT_EMOTIONS = {
     'tremble_apology': 'sad', 'needy': 'sad', 'flinch': 'urgent', 'defiant': 'angry', 'pushback': 'angry',
     'slow_turn': 'sleepy', 'relieved': 'cheerful', 'glad': 'cheerful', 'shy': 'cheerful',
 }
+OWNER_VARIANT_EMOTIONS = {
+    ('afraid_owner', 'fond'): 'urgent',
+    ('afraid_owner', 'plain'): 'urgent',
+    ('afraid_owner', 'wary'): 'sad',
+    ('afraid_owner', 'hostile'): 'angry',
+    ('plea_spare_owner', 'fond'): 'sad',
+    ('plea_spare_owner', 'plain'): 'sad',
+    ('plea_spare_owner', 'wary'): 'sad',
+    ('plea_spare_owner', 'hostile'): 'angry',
+    ('tool_appease_owner', 'fond'): 'cheerful',
+    ('tool_appease_owner', 'plain'): 'cheerful',
+    ('tool_appease_owner', 'wary'): 'sad',
+    ('tool_appease_owner', 'hostile'): 'angry',
+    ('treated_owner', 'fond'): 'cheerful',
+    ('treated_owner', 'plain'): 'cheerful',
+    ('treated_owner', 'wary'): 'sad',
+    ('treated_owner', 'hostile'): 'sad',
+    ('wounded_owner', 'fond'): 'urgent',
+    ('wounded_owner', 'plain'): 'urgent',
+    ('wounded_owner', 'wary'): 'urgent',
+    ('wounded_owner', 'hostile'): 'urgent',
+    ('pet_report_calm_owner', 'fond'): 'proud',
+    ('pet_report_calm_owner', 'plain'): 'proud',
+    ('pet_report_hurt_owner', 'fond'): 'sad',
+    ('pet_report_hurt_owner', 'plain'): 'sad',
+    ('pet_report_hurt_owner', 'wary'): 'sad',
+    ('badge_show_kind_owner', 'fond'): 'cheerful',
+    ('badge_show_kind_owner', 'plain'): 'cheerful',
+    ('badge_show_kind_owner', 'wary'): 'neutral',
+}
 
 SMALL_AND_MORAS = set('っんーゃゅょぁぃぅぇぉ')
 SMALL_COMBO = set('ゃゅょぁぃぅぇぉ')
@@ -235,6 +265,10 @@ def classify_emotion(events, variant, japanese):
 
     if var in VARIANT_EMOTIONS:
         return VARIANT_EMOTIONS[var]
+    for ev in evs:
+        owner_emo = OWNER_VARIANT_EMOTIONS.get((ev, var or 'plain'))
+        if owner_emo is not None:
+            return owner_emo
     if ev_set & SLEEPY_EVENTS or any('sleep' in e or 'drowsy' in e for e in evs):
         return 'sleepy'
     if (
