@@ -154,8 +154,8 @@ public final class CommunityRules {
             if (times >= 2) commons.note(now, "sanction_deferred", stranger.getUUID(), "hatless intruder x" + times);
             member.showReaction("angry", "settlement_drive", FaceTier.Tier.MEDIUM);
             stranger.frightenFrom(member);
-            stranger.mind().felt(EmotionEvent.SOCIAL_HURT); stranger.showReaction("teary", "settlement_hurt", FaceTier.Tier.MEDIUM);
-            stranger.mind().add(10, "driven_off");
+            stranger.mind().felt(EmotionEvent.SOCIAL_HURT, 10, "driven_off:" + member.getUUID() + ":" + now);
+            stranger.showReaction("teary", "settlement_hurt", FaceTier.Tier.MEDIUM);
             commons.note(now, "driven_" + Offence.HATLESS.id, stranger.getUUID(), "by " + member.getUUID().toString().substring(0, 8) + " x" + times);
         }
         SettlementData.get(level).setDirty();

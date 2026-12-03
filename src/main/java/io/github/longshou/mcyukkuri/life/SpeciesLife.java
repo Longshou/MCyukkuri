@@ -198,13 +198,9 @@ public final class SpeciesLife {
                 || entity.getRandom().nextFloat() >= chance * traits().vomit()) return false;
         if (!entity.body().vomit()) return false;
         vomitReady = now + VOMIT_COOLDOWN; vomits++;
-        if (slavePressure) {
-            entity.mind().addSlavePressure(3, "vomit_" + cause);
-            entity.mind().feltSlavePressure(EmotionEvent.BITTER_TASTE);
-        } else {
-            entity.mind().add(3, "vomit_" + cause);
-            entity.mind().felt(EmotionEvent.BITTER_TASTE);
-        }
+        String eventId = "vomit:" + now;
+        if (slavePressure) entity.mind().feltSlavePressure(EmotionEvent.BITTER_TASTE, 3, eventId);
+        else entity.mind().felt(EmotionEvent.BITTER_TASTE, 3, eventId);
         entity.showReaction(YukkuriAction.COUGH_MUKYU, "teary", "", 80, FaceTier.Tier.MEDIUM); // gulping hungry made it sick, not a bitter taste
         return true;
     }

@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.mind.GriefMath;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import javax.annotation.Nullable;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -231,7 +233,9 @@ public final class SelfOffering extends Goal {
             child.life().interrupt();
             entity.showReaction("teary", "offer_ask", FaceTier.Tier.ofTicks(ASK_TICKS));
             child.showReactionDelayed("teary", "offer_refuse", ASK_TICKS, 24);
-            child.mind().add(12, "offer_dread");
+            float askMag = GriefMath.offerAskMag(child.mind().deathMag(entity.getUUID(), entity.family().partner()));
+            if (askMag > 0) child.mind().impulse(Sweetness.Channel.LOSS, askMag, null, "offering",
+                    GriefMath.kinLossId(entity.getUUID()), GriefMath.LOSS_TAU, 100);
             return;
         }
         // The child stays by its own family follow; this goal moves only the parent.
@@ -245,7 +249,9 @@ public final class SelfOffering extends Goal {
             GameplayLog.event(entity, "offering", "phase=INSIST recipient={} elapsed={}", recipient, elapsed);
             entity.showReaction("teary", "offer_insist", FaceTier.Tier.ofTicks(INSIST_TICKS));
             child.showReactionDelayed("blank_cry", "offer_refuse", INSIST_TICKS, 30);
-            child.mind().add(10, "offer_dread");
+            float insistMag = GriefMath.offerInsistMag(child.mind().deathMag(entity.getUUID(), entity.family().partner()));
+            if (insistMag > 0) child.mind().impulse(Sweetness.Channel.LOSS, insistMag, null, "offering",
+                    GriefMath.kinLossId(entity.getUUID()), GriefMath.LOSS_TAU, 100);
         } else if (phase == Phase.INSIST && phaseTicks >= INSIST_TICKS) {
             give();
         }

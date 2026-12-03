@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.component.Interrupt;
+import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
@@ -237,6 +238,17 @@ public final class MindLife {
     public void feltBelow(EmotionEvent event, float ceiling) { felt(event, false, null, ceiling); }
     /** The same real event and cooldown, but as pressure intrinsic to the slave's pit conditions. */
     public void feltSlavePressure(EmotionEvent event) { felt(event, true, null, 100); }
+    /** {@link #feltSlavePressure(EmotionEvent)} with an explicit magnitude and event identity for same-event dedupe. */
+    public void feltSlavePressure(EmotionEvent event, float mag, String eventId) { felt(event, mag, eventId, true, null, 100, false, null); }
+    /** Unease magnitude of losing {@code lost} (null: unborn stem brood) from this body's stats and {@link Bonds#closeness}. */
+    public float deathMag(UUID lost, UUID lostPartner) {
+        if (lostPartner == null && lost != null && entity.level() instanceof ServerLevel server) {
+            var person = FamilyData.get(server).person(lost);
+            if (person != null) lostPartner = person.partner();
+        }
+        var p = entity.life().personality();
+        return GriefMath.deathMag(p.attachment(), p.selfControl(), p.boldness(), Bonds.closeness(entity, lost, lostPartner));
+    }
     /** A real wound on the body. One still fighting on answers it with anger instead of taking fright (YukkuriEntity#fightsOn). */
     public void wounded(boolean fightingOn, UUID attacker) { felt(EmotionEvent.WOUND_DISTRESS, false, null, 100, fightingOn, attacker); }
     /**

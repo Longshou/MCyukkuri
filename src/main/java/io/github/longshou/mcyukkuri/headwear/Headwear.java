@@ -379,8 +379,8 @@ public final class Headwear extends Goal implements MotorOwner {
         shardsTotal = burned ? 0 : 2 + entity.getRandom().nextInt(2);
         int emitted=0;
         for (int piece = 0; piece < shardsTotal; piece++) if(dropShard(item, piece))emitted++;
-        entity.mind().add(burned ? 20 : 12, burned ? "accessory_burned" : "accessory_shattered");
-        if (entity.isAlive()) entity.mind().felt(EmotionEvent.ACCESSORY_LOST);
+        UUID lossId = shardToken != null ? shardToken : ModRandom.identity(entity.getRandom());
+        if (entity.isAlive()) entity.mind().felt(EmotionEvent.ACCESSORY_LOST, burned ? 20 : 15, "accessory_loss:" + lossId);
         GameplayLog.event(entity, "headwear", "accessory destroyed burned={} cause={} pieces={} emitted={} token={}", burned, why, shardsTotal, emitted, shardToken);
         return true;
     }
@@ -481,9 +481,16 @@ public final class Headwear extends Goal implements MotorOwner {
     }
     /** Lose the remaining pieces for good (destroyed shard item, test door). */
     public void loseForGood(String why) {
+        loseForGood(why, EmotionEvent.ACCESSORY_LOST.delta(), shardToken);
+    }
+    private void loseForGood(String why, float mag, UUID lossId) {
         if (entity.life().hasAccessory() || lost) return;
+        UUID id = lossId != null ? lossId : ModRandom.identity(entity.getRandom());
         lost = true; shattered = false; shardToken = null; cause = why;
-        if (entity.isAlive()) { entity.mind().felt(EmotionEvent.ACCESSORY_LOST); entity.showReaction("cry", "", FaceTier.Tier.LONG); }
+        if (entity.isAlive()) {
+            entity.mind().felt(EmotionEvent.ACCESSORY_LOST, mag, "accessory_loss:" + id);
+            entity.showReaction("cry", "", FaceTier.Tier.LONG);
+        }
         GameplayLog.event(entity, "headwear", "accessory lost permanently cause={}", why);
     }
     /** Positive destruction of the actual deployed hat invalidates its sole token, even after an earlier drift loss. */
@@ -491,8 +498,7 @@ public final class Headwear extends Goal implements MotorOwner {
         if (entity.level().isClientSide || !entity.life().matchesAccessory(owner, token)) return false;
         entity.life().removeAccessory(why);
         damage = mend = reassembly = shardsHeld = shardsTotal = 0;
-        if ("burned".equals(why)) entity.mind().add(20, "accessory_burned");
-        loseForGood(why);
+        loseForGood(why, "burned".equals(why) ? 20 : EmotionEvent.ACCESSORY_LOST.delta(), token);
         return true;
     }
     private boolean restore() {

@@ -71,6 +71,7 @@ import io.github.longshou.mcyukkuri.event.HomeTerritoryGoal;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
+import io.github.longshou.mcyukkuri.mind.GriefMath;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.BodyDriver;
 import io.github.longshou.mcyukkuri.motor.Held;
@@ -1080,7 +1081,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (level().isClientSide) return;
         startReaction("surprise", "birth_lost", 100, FaceTier.Tier.MEDIUM, 100);
         faceBound = true;
-        mind.felt(loss);
+        float mag = mind.deathMag(lost, null);
+        if (mag > 0) mind.felt(loss, mag, lost == null ? null : GriefMath.kinLossId(lost));
         pendingSpeech = new DelayedCue("family_died", null, null, false); pendingSpeechTicks = 32;
         mind.feeling().mourn(lost, where);
     }

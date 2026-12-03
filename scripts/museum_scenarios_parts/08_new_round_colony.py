@@ -649,7 +649,27 @@ add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩
         r'\[meal\][^\n]* swallowed bodyFood',
         rf'\[offering\][^\n]*uuid={_offering_uuid["reluctant_parent"]} [^\n]* offering refused recipient='],
         forbid=[r'\[body\][^\n]* invariant\b', r'\[cannibal\][^\n]* started mode=AVOID\b',
+                r'\[mind\][^\n]* non-yukkuri onset\b',
                 rf'\[offering\][^\n]*uuid=(?:{_offering_uuid["reluctant_parent"]}|{_offering_uuid["ordinary_parent"]}) [^\n]* (?:approach|phase=\w+) recipient=']))
+
+
+def _verify_offering(window):
+    """BD-20: the child accepting an offering lands in the high grief band from one deduped death without approaching 100 or breaking."""
+    gives = [(int(m[1]), m[2]) for m in re.finditer(r'\[offering\][^\n]* t=(\d+) [^\n]* phase=GIVE recipient=(\S+)', window)]
+    if not gives:
+        return 'no offering reached phase=GIVE'
+    for give_t, child in gives:
+        shocks = [(int(m[1]), float(m[2]), m[3]) for m in re.finditer(
+            rf'\[mind\][^\n]*uuid={re.escape(child)} t=(\d+) [^\n]* shock ch=LOSS [^\n]* unease=([\d.]+) act=(\S+)', window)
+            if int(m[1]) >= give_t]
+        if not any(act == 'family_died' for _, _, act in shocks):
+            return f'offering recipient {child} had no family_died shock after GIVE at t={give_t}'
+        peak = max(u for _, u, _ in shocks)
+        if not (38.0 <= peak < 88.0):
+            return f'offering recipient {child} post-GIVE peak unease {peak} out of expected [38, 88) range'
+
+
+next(s for s in S if s.id == 'offering').smoke['verify'] = _verify_offering
 
 # ---- predators: a parent drawing the chase, Youmu standing her ground
 _guard_parent, _guard_child = uid('sacrifice', 'parent'), uid('sacrifice', 'child')

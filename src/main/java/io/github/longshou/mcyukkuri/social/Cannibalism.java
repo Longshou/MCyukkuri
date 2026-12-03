@@ -18,7 +18,10 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
+import io.github.longshou.mcyukkuri.mind.GriefMath;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -622,8 +625,25 @@ public final class Cannibalism extends Goal {
         GameplayLog.event(entity, "cannibal", "body meal handed off body={} offered={} rot={} bite={} portions={} half={} nutrition={}",
                 body.getUUID(), offered, RemainsRot.id(stage), bites, bite.portions(), bite.side(), entity.life().nutrition());
         if (bites == 1) {
-            if (offered) { entity.mind().add(25, "offered_meal"); entity.showReaction("teary", "offer_eat", FaceTier.Tier.MEDIUM); }
-            else { entity.mind().add(25 + stage * 5, "cannibal_guilt"); entity.showReaction("teary", "eat_kin", FaceTier.Tier.MEDIUM); }
+            if (offered) {
+                UUID parent = data.hasUUID("Identity") ? data.getUUID("Identity") : body.getUUID();
+                var p = entity.life().personality();
+                float biteMag = GriefMath.offerBite(p.attachment(), p.selfControl());
+                if (entity.mind().feeling().kind() == EmotionCourse.Kind.GRIEF && parent.equals(entity.mind().feeling().about())) {
+                    if (biteMag > 0) entity.mind().impulse(Sweetness.Channel.LOSS, biteMag, null, "offering",
+                            GriefMath.offerBiteId(parent), GriefMath.LOSS_TAU, 100);
+                } else {
+                    UUID deadPartner = data.hasUUID("Partner") ? data.getUUID("Partner") : null;
+                    float total = entity.mind().deathMag(parent, deadPartner) + biteMag;
+                    if (total > 0) entity.mind().impulse(Sweetness.Channel.LOSS, total, null, "offering",
+                            GriefMath.kinLossId(parent), GriefMath.LOSS_TAU, 100);
+                }
+                entity.showReaction("teary", "offer_eat", FaceTier.Tier.MEDIUM);
+            } else {
+                entity.mind().impulse(Sweetness.Channel.LOSS, 25 + stage * 5, null, "cannibal_guilt",
+                        "cannibal:" + body.getUUID(), GriefMath.LOSS_TAU, 100);
+                entity.showReaction("teary", "eat_kin", FaceTier.Tier.MEDIUM);
+            }
         }
     }
     /** Weeping beside the halves of the body it was given (the instinct for life, not the clock alone, ends it: see {@link #beginOffered}). */
@@ -820,7 +840,7 @@ public final class Cannibalism extends Goal {
                         avoiding.tolerance(), avoiding.excess(entity.position()), elapsed, smellWait});
         }
         if (mode == Mode.HUNT) entity.getPersistentData().putInt(HUNT_COOLDOWN, 3000);
-        if (mode == Mode.CARRION && bites > 0 && offeredBody) { entity.mind().add(15, "offered_grief"); entity.showReactionDelayed("blank_cry", "offer_grief", 100, 20); }
+        if (mode == Mode.CARRION && bites > 0 && offeredBody) entity.showReactionDelayed("blank_cry", "offer_grief", 100, 20);
         if (wasGuard) endGuard();
         // Whoever stood watch over the body it mourns goes back to its side (nothing starts again: the grief course keeps running).
         if (watching && body.identity() != null && body.identity().equals(entity.mind().feeling().about())) entity.mind().feeling().returnToLoss();

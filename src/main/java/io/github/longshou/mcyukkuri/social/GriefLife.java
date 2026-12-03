@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.mind.GriefMath;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -76,7 +78,9 @@ public final class GriefLife {
             int m = 0;
             for (var other : kin) {
                 if (m++ >= 4) break;
-                other.mind().add(other.getUUID().equals(recipient) ? 14 : 6, "kin_dying");
+                float mag = GriefMath.dyingMag(other.mind().deathMag(dying.getUUID(), dying.family().partner()), other.getUUID().equals(recipient));
+                if (mag > 0) other.mind().impulse(Sweetness.Channel.LOSS, mag, null, "kin_dying",
+                        GriefMath.kinLossId(dying.getUUID()), GriefMath.LOSS_TAU, 100);
                 other.mind().feeling().dyingKin(dying.getUUID());
                 if (!other.getUUID().equals(recipient))
                     other.showReactionDelayed(other.mind().feeling().sorrowFace(), "kin_dying", 100, 50 + m * 6);
@@ -93,7 +97,9 @@ public final class GriefLife {
         int n = 0;
         for (var other : kin) {
             if (n++ >= 4) break;
-            other.mind().add(6, "kin_dying");
+            float mag = GriefMath.dyingMag(other.mind().deathMag(dying.getUUID(), dying.family().partner()), false);
+            if (mag > 0) other.mind().impulse(Sweetness.Channel.LOSS, mag, null, "kin_dying",
+                    GriefMath.kinLossId(dying.getUUID()), GriefMath.LOSS_TAU, 100);
             other.mind().feeling().dyingKin(dying.getUUID());
             other.woundComfort().noticeDying();
             other.showReactionDelayed(other.mind().feeling().sorrowFace(), "kin_dying", 100, 50 + n * 6);
