@@ -2404,6 +2404,9 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
               for c in ((t - 1, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} cold'))),
             *(c for t in (3000, 3060, 3120, 3180, 3240, 3300)
               for c in ((t - 1, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} flick'))),
+            # Escalate from flick (0.5 -> mag 3) to strike (1.5 -> mag 5) in the same wounded bucket.
+            (3359, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'),
+            (3360, f'yukkuri scenario care_click {sel("dc_clingy")} wheel_strike'),
             # Repeated stern questioning from unease 37 (12 questions in 60 s, every 5 s): middling stays below distress 60, timid stays <= ~60.
             (3440, f'yukkuri scenario hold {sel("dc_mid")} off'),
             (3440, f'yukkuri scenario hold {sel("dc_nervy")} off'),
@@ -2480,15 +2483,23 @@ def _discipline_check(window):
         return f'Six scolds 3 s apart must yield gradually diminishing unease shocks, got {scold_felts}'
     flick_fears = [int(m.group(2)) - int(m.group(1))
                    for u, t, msg in _dc_rows(window, 'punishment', 'victim ')
-                   if u == _dc_c and t - start >= 2990 and _field(msg, 'incident') == 'hurt'
+                   if u == _dc_c and 2990 <= t - start < 3340 and _field(msg, 'incident') == 'hurt'
                    for m in [re.search(r'fear=(\d+) -> (\d+)', msg)] if m]
-    flick_felts = [float(_field(msg, 'felt'))
-                   for u, t, msg in _dc_rows(window, 'mind', 'shock ')
-                   if u == _dc_c and t - start >= 2990 and _field(msg, 'act') == 'afraid']
+    flick_shocks = [(t - start, _field(msg, 'act'), float(_field(msg, 'mag')), float(_field(msg, 'felt')), _field(msg, 'event'))
+                    for u, t, msg in _dc_rows(window, 'mind', 'shock ')
+                    if u == _dc_c and 2990 <= t - start < 3340 and _field(msg, 'act') != 'lost_accessory']
+    flick_felts = [s[3] for s in flick_shocks]
     if len(flick_fears) != 6 or not (flick_fears[0] >= 10 and flick_fears[1] >= flick_fears[0] * .5 and flick_fears[0] > flick_fears[1] and 2.5 * flick_fears[0] <= sum(flick_fears) <= 4.2 * flick_fears[0]):
         return f'Six flicks 3 s apart must yield gradually diminishing fear gains (~3-4x total), got {flick_fears}'
-    if len(flick_felts) != 6 or any(a <= b for a, b in zip(flick_felts, flick_felts[1:])) or flick_felts[1] < flick_felts[0] * .55 or flick_felts[-1] <= 0 or flick_felts[-1] >= flick_felts[0] / 4:
-        return f'Six flicks 3 s apart must yield gradually diminishing fright unease shocks, got {flick_felts}'
+    if len(flick_shocks) != 6 or any(s[1] != 'wounded' or abs(s[2] - 3.0) > .05 or not s[4].startswith('owner_act:') for s in flick_shocks):
+        return f'Six flicks must log one deduped wounded shock (mag=3.0, owner_act:) per blow tick, got {flick_shocks}'
+    if any(a <= b for a, b in zip(flick_felts, flick_felts[1:])) or flick_felts[1] < flick_felts[0] * .55 or flick_felts[-1] <= 0 or flick_felts[-1] >= flick_felts[0] / 4:
+        return f'Six flicks 3 s apart must yield gradually diminishing wound unease shocks, got {flick_felts}'
+    strike_shocks = [(t - start, _field(msg, 'act'), float(_field(msg, 'mag')), float(_field(msg, 'felt')), _field(msg, 'event'))
+                     for u, t, msg in _dc_rows(window, 'mind', 'shock ')
+                     if u == _dc_c and 3340 <= t - start < 3420 and _field(msg, 'act') != 'lost_accessory']
+    if len(strike_shocks) != 1 or strike_shocks[0][1] != 'wounded' or abs(strike_shocks[0][2] - 5.0) > .05 or not strike_shocks[0][4].startswith('owner_act:') or strike_shocks[0][3] <= flick_felts[-1]:
+        return f'Strike after six flicks must log one deduped wounded shock (mag=5.0) escalating above last flick {flick_felts[-1]}, got {strike_shocks}'
     q_shocks = {}
     for u, t, m in _dc_rows(window, 'mind', 'shock '):
         if u in (_dc_m, _dc_n) and _field(m, 'act') == 'question':

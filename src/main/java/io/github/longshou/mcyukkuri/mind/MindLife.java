@@ -27,6 +27,7 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
+import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
@@ -249,8 +250,12 @@ public final class MindLife {
         var p = entity.life().personality();
         return GriefMath.deathMag(p.attachment(), p.selfControl(), p.boldness(), Bonds.closeness(entity, lost, lostPartner));
     }
-    /** A real wound on the body. One still fighting on answers it with anger instead of taking fright (YukkuriEntity#fightsOn). */
-    public void wounded(boolean fightingOn, UUID attacker) { felt(EmotionEvent.WOUND_DISTRESS, false, null, 100, fightingOn, attacker); }
+    /** A real wound on the body, graded by health {@code loss}. One still fighting on answers it with anger instead of taking fright (YukkuriEntity#fightsOn). */
+    public void wounded(boolean fightingOn, Entity attacker, float loss) {
+        UUID actor = attacker == null ? null : attacker.getUUID();
+        String eventId = EmotionEvent.woundEventId(PunishmentReaction.isHuman(attacker), actor, entity.level().getGameTime());
+        felt(EmotionEvent.WOUND_DISTRESS, EmotionEvent.woundMagnitude(loss), eventId, false, null, 100, fightingOn, actor);
+    }
     /**
      * The same cause at another magnitude ({@code mag}, above 0: the unease of a shock, the unease a relief takes off), for one real event that
      * one place reports as {@code eventId} (null: its own event): its other reports and later, larger stages are credited once ({@link Sweetness#impulse}).
@@ -335,6 +340,7 @@ public final class MindLife {
                 || channel.needsAwake() && entity.life().isSleeping()) return Sweetness.Felt.ZERO;
         long now = entity.level().getGameTime();
         var felt = math.impulseWithFactor(now, magnitude, factor, actor, eventId, YukkuriConfig.REMAINS_STALE_TICKS.get());
+        if (felt.felt() <= 0) return felt;
         float delta = Math.min(felt.felt(), Math.max(0, ceiling - unease));
         add(delta, act);
         GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={} act={} actor={} event={}", channel, magnitude, round(felt.felt()),
@@ -349,6 +355,7 @@ public final class MindLife {
         long now = entity.level().getGameTime();
         // felt.hope() is the hope this shock used up: 0.5 or more is the betrayal of the hand that had just comforted it.
         var felt = math.impulse(channel, now, magnitude, actor, byActor, act, eventId, tau, YukkuriConfig.REMAINS_STALE_TICKS.get());
+        if (felt.felt() <= 0) return felt;
         float delta = Math.min(felt.felt(), Math.max(0, ceiling - unease));
         if (slavePressure) addSlavePressure(delta, act); else add(delta, act);
         GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={} act={} actor={} event={}", channel, magnitude, round(felt.felt()),

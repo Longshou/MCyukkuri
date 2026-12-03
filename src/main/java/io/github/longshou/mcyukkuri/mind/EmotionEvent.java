@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.mind;
 
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Kind;
 import io.github.longshou.mcyukkuri.mind.Sweetness.Channel;
+import java.util.UUID;
 
 /** Real causes of unease or relief, independent of dialogue and facial presentation. */
 public enum EmotionEvent {
@@ -72,4 +73,12 @@ public enum EmotionEvent {
         this.delta = delta; this.cooldown = cooldown; this.bucket = bucket; this.course = course; this.channel = channel;
     }
     public float delta() { return delta; }
+
+    /** Unease magnitude of a physical wound of {@code loss} health: flick (0.5) -> 3, strike (1.5) -> 5, heavy (>= 2.5) -> 7. */
+    public static float woundMagnitude(float loss) { return 3f + 4f * Sweetness.ramp(loss, .5f, 2.5f); }
+    /** Same-tick event id for a wound: human blows share {@code owner_act:} with fright/reprimand; non-human attackers use {@code hit:}; null stays ungrouped. */
+    public static String woundEventId(boolean human, UUID attacker, long now) {
+        if (attacker == null) return null;
+        return (human ? "owner_act:" : "hit:") + attacker + ":" + now;
+    }
 }
