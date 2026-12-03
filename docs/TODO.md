@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F17 演示录像镜头靠近 | `.worktrees/wp-demo-camera` | scripts/demo_record.py |
+| F7 同事件去重与亲属死亡偏高 | `.worktrees/wp-event-dedupe` | mind/GriefMath.java, social/SelfOffering.java, social/GriefLife.java, social/Cannibalism.java, family/FamilyLife.java, family/KinAbsence.java, headwear/Headwear.java |
 
 ## 计划与优先级（12-03）
 
