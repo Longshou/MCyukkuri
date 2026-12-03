@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | F17 标准宠物自由试玩场景 | `.worktrees/wp-scene-pet-sandbox` | scripts/museum_*, 场地源 |
 | F16 E01/E02 摸摸与夸夸按数值分流 | `.worktrees/wp-pet-rub-praise` | interaction/OperationLife.java, interaction/AnswerBeat.java |
-| 记录 12-04 试玩反馈与通过项 | `.worktrees/docs-fb1204` | docs/TODO.md |
 
 ## 计划与优先级（12-04）
 
