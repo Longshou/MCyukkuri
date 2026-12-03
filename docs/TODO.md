@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| F5 鬓发发根一节不受离皮推移 | `.worktrees/wp-hair-root-tuck` | src/main/java/**/pose/HairSim.java |
 
 ## 计划与优先级（12-03）
 
