@@ -338,34 +338,41 @@ public final class PresentationArbiter {
         return tag;
     }
 
+    /** Pure precedence of the persistent non-goal layers in {@link #presentOrdinary}: cold-stiff, thaw, water, then broken mind. */
+    enum PersistentLayer {
+        COLD_STIFF, COLD_THAW, WATER, MIND, NONE;
+
+        static PersistentLayer select(boolean coldStiff, boolean thawingPose, boolean inWater,
+                                      boolean onFire, boolean dying, boolean mindGoalRunning, boolean mindActive) {
+            if (coldStiff) return COLD_STIFF;
+            if (thawingPose && !inWater && !onFire && !dying) return COLD_THAW;
+            if (inWater) return WATER;
+            if (!mindGoalRunning && mindActive) return MIND;
+            return NONE;
+        }
+    }
+
     /**
      * Keep independent physiology/contact alive when no corresponding Goal owns it. In particular,
      * Life.stopGoal clears its task but leaves a real meal, and Family.stop clears its task while
      * birth, hat motion, flight and delivery comfort continue on their own clocks.
-     * These layers retain their old relative order: illness, water, life, family. A planned route
+     * These layers keep water above illness so a broken body in water keeps its water clip rather
+     * than seizing (seizures resume on land): water, illness, life, family. A planned route
      * is not a continuing pose (Life.plan can even prepare a family task before its Goal starts).
      * Goal candidates follow; only the final family/newborn fallback is unconditional.
      */
     private void presentOrdinary(Motion motion) {
         var e = state.owner();
         var running = state.runningGoals(); // Exactly one snapshot; never ask canUse/continue/plan here.
-        // Frozen stiff by the cold: nothing else of the body is running; hold the rigid curled pose inside the ice shell.
-        if (e.coldStiff()) {
-            publishOrdinary("state.cold_stiff", motion, Behaviors.COLD_STIFF, Actions.ORDINARY);
-            return;
-        }
-        // Post-thaw recovery performance (still yields to walk/panic/water/fire/dying).
-        if (e.life().temperature().thawingPose() && !e.isInWaterOrBubble() && !e.isOnFire() && !e.body().dying()) {
-            publishOrdinary("state.cold_thaw", motion, Behaviors.COLD_THAW, Actions.ORDINARY);
-            return;
-        }
-        if (!running.contains(PresentationGoals.MIND) && e.mind().active()) {
-            publishOrdinary("state.mind", motion, e.mind().activity(), Actions.ORDINARY);
-            return;
-        }
-        if (e.isInWaterOrBubble()) {
-            publishOrdinary("state.water", motion, Behaviors.ESCAPE_WATER, Actions.ORDINARY);
-            return;
+        switch (PersistentLayer.select(e.coldStiff(), e.life().temperature().thawingPose(), e.isInWaterOrBubble(),
+                e.isOnFire(), e.body().dying(), running.contains(PresentationGoals.MIND), e.mind().active())) {
+            // Frozen stiff by the cold: nothing else of the body is running; hold the rigid curled pose inside the ice shell.
+            case COLD_STIFF -> { publishOrdinary("state.cold_stiff", motion, Behaviors.COLD_STIFF, Actions.ORDINARY); return; }
+            // Post-thaw recovery performance (still yields to walk/panic/water/fire/dying).
+            case COLD_THAW -> { publishOrdinary("state.cold_thaw", motion, Behaviors.COLD_THAW, Actions.ORDINARY); return; }
+            case WATER -> { publishOrdinary("state.water", motion, Behaviors.ESCAPE_WATER, Actions.ORDINARY); return; }
+            case MIND -> { publishOrdinary("state.mind", motion, e.mind().activity(), Actions.ORDINARY); return; }
+            case NONE -> {}
         }
         if (e.offering().giving()) {
             publishOrdinary("state.self_offering", motion, Behaviors.SELF_OFFER_GIVE, Actions.ORDINARY);
