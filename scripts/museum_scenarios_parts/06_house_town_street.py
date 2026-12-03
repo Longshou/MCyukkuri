@@ -3141,44 +3141,48 @@ def _ask_repeat_check(window, trace):
     """Four asks in 13.5 s split by stats (fond -> worry, fearful -> fear, neutral -> plain), add 0 unease, show face==declared in the per-tick trace, and release every clip."""
     ask_re = re.compile(
         r'\[care\][^\n]*uuid=(\S+) t=(\d+) [^\n]*?(?:ask_plain mood=(\w+) clip=(\w+) face=(\S+) h=\S+ f=\S+ unease=(\S+) shown=(\w+)'
-        r'|ask_repeat kind=(\w+) heavy=(\w+) clip=(\w+) face=(\S+) line=\S+ h=\S+ f=\S+ worry=\S+ fear=\S+ unease=(\S+) shown=(\w+))')
+        r'|ask_repeat kind=(\w+) heavy=(\w+) clip=(\w+) face=(\S+) line=(\S+) h=\S+ f=\S+ worry=\S+ fear=\S+ unease=(\S+) shown=(\w+))')
     asks = {}
     for m in ask_re.finditer(window):
         if m[3] is not None:
-            asks.setdefault(m[1], []).append((int(m[2]), 'PLAIN', False, m[4], m[5], float(m[6]), m[7]))
+            asks.setdefault(m[1], []).append((int(m[2]), 'PLAIN', False, m[4], m[5], 'mood_' + m[3], float(m[6]), m[7]))
         else:
-            asks.setdefault(m[1], []).append((int(m[2]), m[8], m[9] == 'true', m[10], m[11], float(m[12]), m[13]))
+            asks.setdefault(m[1], []).append((int(m[2]), m[8], m[9] == 'true', m[10], m[11], m[12], float(m[13]), m[14]))
     beats = {}
-    for m in re.finditer(r'\[choreo\][^\n]*uuid=(\S+) t=(\d+) [^\n]*beat=(ask_\w+) face=(\S+) line=\S+ declared=(\S+)', window):
-        beats.setdefault(m[1], []).append((int(m[2]), m[3], m[4], m[5]))
+    for m in re.finditer(r'\[choreo\][^\n]*uuid=(\S+) t=(\d+) [^\n]*beat=(ask_\w+) face=(\S+) line=(\S+) declared=(\S+)', window):
+        beats.setdefault(m[1], []).append((int(m[2]), m[3], m[4], m[5], m[6]))
     expected = {
-        'fond': (_ar_fond, [('PLAIN', False, 'greet', 'happy'), ('PLAIN', False, 'greet', 'happy'),
-                            ('WORRY', False, 'sway', 'thinking'), ('WORRY', True, 'sway', 'teary_smile')]),
-        'fear': (_ar_fear, [('PLAIN', False, 'look_around', 'neutral'), ('PLAIN', False, 'look_around', 'neutral'),
-                            ('FEAR', False, 'shy', 'teary_frown'), ('FEAR', True, 'tremble', 'afraid')]),
-        'neutral': (_ar_neutral, [('PLAIN', False, 'look_around', 'neutral')] * 4),
+        'fond': (_ar_fond, [('PLAIN', False, 'greet', 'happy', 'mood_good'), ('PLAIN', False, 'greet', 'happy', 'mood_good'),
+                            ('WORRY', False, 'sway', 'thinking', 'ask_repeat_worry'), ('WORRY', True, 'sway', 'teary_smile', 'ask_repeat_worry')]),
+        'fear': (_ar_fear, [('PLAIN', False, 'look_around', 'neutral', 'mood_ok'), ('PLAIN', False, 'look_around', 'neutral', 'mood_ok'),
+                            ('FEAR', False, 'shy', 'teary_frown', 'ask_repeat_fear'), ('FEAR', True, 'tremble', 'afraid', 'ask_repeat_fear')]),
+        'neutral': (_ar_neutral, [('PLAIN', False, 'look_around', 'neutral', 'mood_ok')] * 4),
     }
     for name, (who, want) in expected.items():
         got = asks.get(who, [])
         if len(got) != 4:
             return f'Pet {name} must answer 4 asks, got {len(got)}: {got}'
-        summary = [(k, h, c, f) for _, k, h, c, f, _, _ in got]
+        summary = [(k, h, c, f, ln) for _, k, h, c, f, ln, _, _ in got]
         if summary != want:
             return f'Pet {name} branches mismatch: want {want}, got {summary}'
         if any(sh != 'true' for *_, sh in got):
             return f'Pet {name} had an unshown ask reaction: {got}'
-        uneases = [u for _, _, _, _, _, u, _ in got]
+        uneases = [u for _, _, _, _, _, _, u, _ in got]
         if any(b > a + 0.01 for a, b in zip(uneases, uneases[1:])):
             return f'Pet {name} unease rose across repeated asks: {uneases}'
         if name in ('fond', 'neutral') and any(u > 0.01 for u in uneases):
             return f'Pet {name} must stay at 0 unease, got {uneases}'
         pet_beats = beats.get(who, [])
-        if len(pet_beats) != 4 or any(face != decl for _, _, face, decl in pet_beats):
+        if len(pet_beats) != 4 or any(face != decl for _, _, face, _, decl in pet_beats):
             return f'Pet {name} choreo beats must have 4 face==declared entries, got {pet_beats}'
+        beat_lines = [ln for _, _, _, ln, _ in pet_beats]
+        want_lines = [ln for *_, ln in want]
+        if beat_lines != want_lines:
+            return f'Pet {name} choreo beat lines mismatch: want {want_lines}, got {beat_lines}'
         rows = _ar_timeline(trace, who)
         if not rows:
             return f'Pet {name} missing from dense trace'
-        for idx, (t, kind, _, clip, face, _, _) in enumerate(got):
+        for idx, (t, kind, _, clip, face, _, _, _) in enumerate(got):
             win = [st for at, st in rows if t <= at <= t + 5]
             if not any(st.get('face') == face for st in win):
                 return f'Pet {name} ask #{idx + 1} ({kind}) face {face} absent in trace at t={t}..{t + 5}: {[st.get("face") for st in win]}'
@@ -3187,8 +3191,7 @@ def _ask_repeat_check(window, trace):
             dur = _AR_CLIPS[clip]
             next_t = got[idx + 1][0] if idx + 1 < len(got) else t + dur + 80
             # Verify MindLife.perform's HoldActionGoal@2 ran and released right on schedule (t + dur + 2),
-            # AND that animation actually left `clip` before the next ask (for `afraid` interim fallback, the reaction's
-            # own stationary moment holds tremble briefly after HoldActionGoal@2 releases until the pet walks or it ends).
+            # AND that animation actually left `clip` before the next ask.
             held = [at for at, st in rows if t <= at <= t + dur + 2 and 'HoldActionGoal@2' in st.get('goals', [])]
             rel_hold = [at for at, st in rows if t + dur - 1 <= at <= t + dur + 3 and 'HoldActionGoal@2' not in st.get('goals', [])]
             if not held or not rel_hold:
@@ -3216,10 +3219,10 @@ add('pet_ask_repeat', 'house', '反复问近况：按数值分流', '反复问�
         *own('ask_fond'), *own('ask_fear'), *own('ask_neutral'),
         home('ask_fond', -6, 3), home('ask_fear', 0, 3), home('ask_neutral', 6, 3)], env=DAY, vantage=(0, 12, 180, 20),
     smoke=dict(ticks=1140, commands=_ar_cmds, verify=_ask_repeat_check, verify_trace=True,
-               expect=[r'\[care\][^\n]*ask_repeat kind=WORRY heavy=false clip=sway face=thinking ',
-                       r'\[care\][^\n]*ask_repeat kind=WORRY heavy=true clip=sway face=teary_smile ',
-                       r'\[care\][^\n]*ask_repeat kind=FEAR heavy=false clip=shy face=teary_frown ',
-                       r'\[care\][^\n]*ask_repeat kind=FEAR heavy=true clip=tremble face=afraid ',
+               expect=[r'\[care\][^\n]*ask_repeat kind=WORRY heavy=false clip=sway face=thinking line=ask_repeat_worry ',
+                       r'\[care\][^\n]*ask_repeat kind=WORRY heavy=true clip=sway face=teary_smile line=ask_repeat_worry ',
+                       r'\[care\][^\n]*ask_repeat kind=FEAR heavy=false clip=shy face=teary_frown line=ask_repeat_fear ',
+                       r'\[care\][^\n]*ask_repeat kind=FEAR heavy=true clip=tremble face=afraid line=ask_repeat_fear ',
                        r'\[care\][^\n]*ask_plain mood=ok clip=look_around face=neutral '],
                forbid=[r'\[mind\][^\n]* shock ', r'penance begin']))
 

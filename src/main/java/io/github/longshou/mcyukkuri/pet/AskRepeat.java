@@ -28,9 +28,9 @@ public final class AskRepeat {
     public record Subject(double caring, double timid, double patient, int closeness, double tie,
                           double dread, float unease, boolean chastened, boolean exposed) {}
 
-    /** Chosen branch, timed clip, declared face, designed dialogue event, interim fallback event (until lines land) and whether the repeat is heavy. */
-    public record Reply(Kind kind, YukkuriAction clip, String face, String event, String fallback, boolean heavy) {
-        public static final Reply PLAIN = new Reply(Kind.PLAIN, null, "", "", "", false);
+    /** Chosen branch, timed clip, declared face, dialogue event and whether the repeat is heavy. */
+    public record Reply(Kind kind, YukkuriAction clip, String face, String event, boolean heavy) {
+        public static final Reply PLAIN = new Reply(Kind.PLAIN, null, "", "", false);
     }
 
     private AskRepeat() {}
@@ -67,9 +67,9 @@ public final class AskRepeat {
         boolean heavy = heavy(damp);
         if (worry >= fear) {
             return new Reply(Kind.WORRY, YukkuriAction.SWAY, heavy ? "teary_smile" : "thinking",
-                    "ask_repeat_worry", "mood_good", heavy);
+                    "ask_repeat_worry", heavy);
         }
         return new Reply(Kind.FEAR, heavy ? YukkuriAction.TREMBLE : YukkuriAction.SHY,
-                heavy ? "afraid" : "teary_frown", "ask_repeat_fear", "afraid", heavy);
+                heavy ? "afraid" : "teary_frown", "ask_repeat_fear", heavy);
     }
 }

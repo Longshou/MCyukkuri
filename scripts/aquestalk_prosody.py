@@ -164,9 +164,11 @@ SAD_EVENTS = {
     'owner_welcome_hang_back', 'jealous_gave_up', 'quarrel_apology',
     'kin_comfort_come', 'kin_comfort_pressed', 'kin_comfort_received',
     'corpse_guard_relent', 'corpse_guard_give_up', 'corpse_eater_unwilling', 'corpse_eater_ashamed',
+    'ask_repeat_fear',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
+    'ask_repeat_worry',
     'exam_unsure', 'junk_unsure', 'house_peek', 'unrecognized', 'question_confused',
     'cmd_lost', 'scold_contrast_dazed', 'soothe_dazed',
 }

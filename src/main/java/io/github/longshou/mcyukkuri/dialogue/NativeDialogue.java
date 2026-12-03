@@ -188,6 +188,7 @@ public final class NativeDialogue {
                  "soothe_dazed", "soothe_teary_smile", "soothe_nuzzle", "soothe_recovered",
                  // Treats, requests to the owner, mood, walks on the lead and the swaddle answer something the owner just did or ask for something now.
                  "snack_eat", "snack_greedy", "snack_refuse", "ask_food", "ask_water", "ask_snack", "ask_play", "ask_walk", "request_thanks", "request_sulk", "mood_good",
+                 "ask_repeat_worry", "ask_repeat_fear",
                  "human_food_ask", "human_food_demand", "food_complain", "food_delight", "food_grudge",
                  "food_reluctant", "food_spit", "uneasy", "bitter", "glow",
                          "mood_ok", "mood_bad", "harness_tug", "walk_enjoy", "swaddle_on",

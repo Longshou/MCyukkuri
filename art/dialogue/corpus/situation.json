@@ -35,6 +35,8 @@
     {"id":"airborne","event":"airborne","zh":"腾空感受","ja":"空中の感覚","en":"Airborne sensation","basis":["P"],"status":"ready","axis_refs":["common.flying_feeling"]},
     {"id":"ask_food","event":"ask_food","zh":"索要食物","ja":"食事を求める","en":"Ask for food","basis":["P"],"status":"rule","axis_refs":["common.ask_food_calm","common.ask_food_nervous"]},
     {"id":"ask_play","event":"ask_play","zh":"邀请玩耍","ja":"遊びに誘う","en":"Ask to play","basis":["P"],"status":"rule","axis_refs":["common.play_later"]},
+    {"id":"ask_repeat_fear","event":"ask_repeat_fear","zh":"反复被问近况时担心自己做错事而害怕","ja":"何度も様子を聞かれて自分が悪いことをしたのかと怯える","en":"Fearful that one did something wrong after repeated check-ins","basis":["P"],"status":"rule","axis_refs":["common.owner_address","special.uneasy_voice"]},
+    {"id":"ask_repeat_worry","event":"ask_repeat_worry","zh":"反复被问近况时反过来担心饲主","ja":"何度も様子を聞かれて逆に飼い主を心配する","en":"Worry about the owner after repeated check-ins","basis":["P"],"status":"rule","axis_refs":["common.owner_address","special.pet_identity_voice"]},
     {"id":"ask_snack","event":"ask_snack","zh":"索要点心","ja":"おやつを求める","en":"Ask for snack","basis":["P"],"status":"rule","axis_refs":["common.ask_food_calm","common.sweet_sweets"]},
     {"id":"ask_walk","event":"ask_walk","zh":"请求散步","ja":"散歩を求める","en":"Ask for walk","basis":["P"],"status":"rule","axis_refs":["common.propose_together_nervous"]},
     {"id":"awake","event":"awake","zh":"醒来","ja":"覚醒","en":"Awake","basis":["P"],"status":"ready"},

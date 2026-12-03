@@ -34,7 +34,6 @@ final class AskRepeatTest {
         assertEquals(YukkuriAction.SWAY, light.clip());
         assertEquals("thinking", light.face());
         assertEquals("ask_repeat_worry", light.event());
-        assertEquals("mood_good", light.fallback());
         // Click 4 (+90 t = 13.5 s): crosses HEAVY_FATIGUE -> heavy WORRY (SWAY + teary_smile)
         t += 90;
         Reply heavy = AskRepeat.decide(mind.careDamping(t, OWNER, "ask", AskRepeat.BUCKET_TAU), FOND);
@@ -82,7 +81,6 @@ final class AskRepeatTest {
         assertEquals(YukkuriAction.SHY, f3.clip());
         assertEquals("teary_frown", f3.face());
         assertEquals("ask_repeat_fear", f3.event());
-        assertEquals("afraid", f3.fallback());
 
         assertEquals(Kind.FEAR, f4.kind());
         assertTrue(f4.heavy());

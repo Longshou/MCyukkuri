@@ -248,7 +248,7 @@ public final class PetCare {
                 animal.mind().unease(), animal.mind().feeling().chastened(), recentlyExposed(player));
         var repeat = AskRepeat.decide(damp, subject);
         if (repeat.kind() != AskRepeat.Kind.PLAIN) {
-            String line = animal.mind().pick(repeat.event(), repeat.fallback());
+            String line = repeat.event();
             // Timed clip via MindLife.perform: releases back to idle after the clip's own duration; adds 0 unease.
             animal.mind().perform(repeat.clip().id(), repeat.clip().durationTicks());
             boolean shown = animal.showReaction(repeat.face(), line, FaceTier.Tier.MEDIUM);
