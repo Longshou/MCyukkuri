@@ -299,9 +299,9 @@ add('learned_fire', 'body', '烫伤后看见火会退开', '烫伤后看见火�
 
 _rot = [uid('remains_rot', k) for k in ('fresh', 'stale', 'rotten')]
 add('remains_rot', 'body', '遗体腐败发臭，旁人走开', '遗体腐败发臭，旁人走开',
-    '三具灵梦遗体：新鲜／陈旧（偏平、霉斑）／腐坏（塌陷、冒烟），臭味由近及远逐渐减弱，半径 6／10／15 格；旁边吃饱的油闻到超出自己忍受的部分就说“臭”并走开，走到臭味降到能忍受处为止，不安随超出量上涨。放着不管约 20 分钟变陈、60 分钟腐坏',
+    '三具灵梦遗体：新鲜／陈旧（偏平、霉斑）／腐坏（塌陷、冒烟），臭味由近及远逐渐减弱，半径 6／10／15 格；旁边吃饱的油闻到超出自己忍受的部分就说“臭”并走开，走到臭味降到能忍受处为止，不安随超出量上涨。放着不管约 3 分钟变陈、9 分钟腐坏',
     '2–5 秒后走开', [
-        remains(-16, 0, 'fresh', ident=_rot[0]), remains(0, 0, 'stale', ident=_rot[1], rot=24000), remains(16, 0, 'rotten', ident=_rot[2], rot=72000),
+        remains(-16, 0, 'fresh', ident=_rot[0]), remains(0, 0, 'stale', ident=_rot[1], rot=3600), remains(16, 0, 'rotten', ident=_rot[2], rot=10800),
         yk('reimu', -14, 0, 'o1', lead=True, uuid=uid('remains_rot', 'o1'), **pair_ready()),
         yk('marisa', 2, 0, 'o2', uuid=uid('remains_rot', 'o2'), **pair_ready()), yk('chen', 18, 0, 'o3', uuid=uid('remains_rot', 'o3'), **pair_ready())],
     note=NEW, vantage=(0, 14), reads=[('读闻臭者', f'yukkuri status {sel("o2")}')],
@@ -497,7 +497,7 @@ add(_sn, 'body', '同生态位尸臭：捕食种不闻普通遗体', '同生态�
         remains(-15, 4, 'body_d', ident=uid(_sn, 'dead_d')),
         yk('reimu', -12, 4, 'reimu_d', label='饿极·中等性格', uuid=uid(_sn, 'reimu_d'), yaw=-90, nutrition=2, energy=95,
            friendliness=50, self_control=50, boldness=50),
-        remains(10, -8, 'body_c', ident=uid(_sn, 'dead_c'), rot=24000),
+        remains(10, -8, 'body_c', ident=uid(_sn, 'dead_c'), rot=3600),
         yk('flandre', 12, -8, 'flandre_c', label='饥饿的芙兰', uuid=uid(_sn, 'flandre_c'), yaw=90, nutrition=5, energy=100),
         # the pad scene's shelf (pred_pad_cleanup), moved to the south-west: a stale body with filling left is not eaten, so it is pushed off
         block(_sn_pad_x, 8, _sn_pad_z, 'mcyukkuri:predator_nest'),
@@ -505,7 +505,7 @@ add(_sn, 'body', '同生态位尸臭：捕食种不闻普通遗体', '同生态�
         box(_sn_pad_x - 1, 7, _sn_pad_z, _sn_pad_x + 4, 7, _sn_pad_z, 'minecraft:oak_log[axis=x]'),
         box(_sn_pad_x - 1, 9, _sn_pad_z - 1, _sn_pad_x, 9, _sn_pad_z, 'minecraft:oak_leaves[persistent=true]'),
         block(_sn_pad_x, 8, _sn_pad_z - 1, 'minecraft:air'),
-        remains(_sn_pad_x, _sn_pad_z - .4, 'pad_stale', ident=uid(_sn, 'dead_pad'), rot=24000, dy=8.15, scale=.4, dimensions=(.30, .138)),
+        remains(_sn_pad_x, _sn_pad_z - .4, 'pad_stale', ident=uid(_sn, 'dead_pad'), rot=3600, dy=8.15, scale=.4, dimensions=(.30, .138)),
         yk('remilia', _sn_pad_x + 1, _sn_pad_z, 'remilia_pad', label='巢主蕾米莉亚', uuid=uid(_sn, 'remilia_pad'), dy=8, nutrition=100, energy=100),
         f'yukkuri scenario home {sel("remilia_pad")} ~{_sn_pad_x} ~8 ~{_sn_pad_z}',
     ],
