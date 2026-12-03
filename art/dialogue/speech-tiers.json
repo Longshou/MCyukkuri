@@ -268255,6 +268255,4906 @@
    "english": "Chinpo... It hurts... no... Youmu trusted you... that's cruel...",
    "origin": "project-original",
    "basis": "wp-sweet-art: sweetness tells (edge mutter, betrayal, sweet taste, sweet lick); project-original wording, unvoiced"
+  },
+  {
+   "id": "reimu.adult.cs_p1_corpse_eater_seen",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆっ！ だめ だよ、 その こ に さわらないで よ！",
+   "chinese": "油！不可以哟，不准碰它的身体哟！",
+   "english": "Yu! Stop, do not touch that body!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_p2_corpse_eater_seen",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆぅっ…… やめて よ、 いま ゆっくり ねむってる のに！",
+   "chinese": "油呜……住手哦，它明明才刚安静睡下呀！",
+   "english": "Yuu... stop it, they are resting quietly right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_t1_corpse_eater_seen",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆわっ…… たべないで よぉ…… れいむ の だいじな こ なの に……！",
+   "chinese": "油哇……不要吃它呀……那是灵梦很重要的油呀……！",
+   "english": "Yuwa... please do not eat them... they mean everything to Reimu...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_t2_corpse_eater_seen",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "いや だよぉ…… おねがい だ から、 そこ から はなれて よ……！",
+   "chinese": "不要呀……求求你了，快从那边退开哟……！",
+   "english": "Nooo... please, step away from there...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_r1_corpse_eater_seen",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆっ！ ゆるさない よ、 れいむ が そば に いる の に なに する の！",
+   "chinese": "油！绝不饶你哟，有灵梦守在旁边还敢乱来！",
+   "english": "Yu! Reimu will not forgive this, doing that right in front of me!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.cs_c1_corpse_eater_seen",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆぅっ！ わるい ゆっくり め、 その からだ に くち を つける な よ！",
+   "chinese": "油呜！坏油别嚣张，敢下嘴碰一下试试看哟！",
+   "english": "Yuu! Rotten yukkuri, do not dare put your mouth on that body!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.cs_w1_corpse_eater_seen",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "だめ だよ…… あたたかい おもいで まで けがさないで よぉ……！",
+   "chinese": "不可以哟……连暖乎乎的回忆都要一起弄坏吗……！",
+   "english": "Please do not... do not ruin our warm memories too...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.cs_p1_corpse_eater_seen",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆっ！ こらっ、 そいつ に さわる な ぜ！",
+   "chinese": "油！喂，不准碰那家伙贼！",
+   "english": "Yu! Hey, hands off them, ze!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_p2_corpse_eater_seen",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆぅっ！ なかま を たべる なんて、 まりさ が ゆるさない の ぜ！",
+   "chinese": "油呜！居然敢吃同伴，魔理沙绝不答应贼！",
+   "english": "Yuu! Eating one of our own—Marisa will never allow it, ze!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_t1_corpse_eater_seen",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆっ…… だ、 だめ だ ぜ…… まりさ が まもる から ちかよる な ぜ……！",
+   "chinese": "油……不、不可以贼……有魔理沙护着不准靠近贼……！",
+   "english": "Yu... n-no, ze... Marisa is guarding them, stay back, ze...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_t2_corpse_eater_seen",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "うぅっ…… やめろ よ…… もう いじめないで くれ よ ぜ……！",
+   "chinese": "呜呜……住手啊……别再这样欺负它了贼……！",
+   "english": "Uu... stop it... leave them alone already, ze...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_r1_corpse_eater_seen",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "この まりさ の め の まえ で なに してんだ ぜ！ とっとと うせろ ぜ！",
+   "chinese": "当着魔理沙的面想干什么贼！赶紧给本油滚开贼！",
+   "english": "What do you think you are doing in front of Marisa, ze! Scram right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.cs_c1_corpse_eater_seen",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "いい どきょう だ な ぜ！ そいつ に かみついたら ぶっとばす ぜ！",
+   "chinese": "好大的胆子贼！敢咬一口魔理沙就把你撞飞贼！",
+   "english": "Got some nerve, ze! One bite on them and I will send you flying!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.cs_w1_corpse_eater_seen",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "だめ だ ぜ…… まりさ が ついてる の に ひとりぼっち に させない ぜ！",
+   "chinese": "不行贼……只要魔理沙还在这儿，就绝不让它受这份委屈贼！",
+   "english": "No way, ze... while Marisa is here, I will not let them be touched!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.cs_p1_corpse_eater_seen",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆっ！ なに を して いる の わ！ すぐ に はなれなさい！",
+   "chinese": "油！你在做什么哇！立刻退开呢！",
+   "english": "Yu! What do you think you are doing! Step back at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_p2_corpse_eater_seen",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "いや よ、 なんて やばん な こと を…… ありす が ゆるさない わ！",
+   "chinese": "不要啊，怎么能做这么野蛮的事……爱丽丝绝不允许哇！",
+   "english": "No, how barbaric... Alice will never permit such a thing!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_t1_corpse_eater_seen",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆわっ…… だめ、 たべないで わ…… そんな の ひどすぎる わ……！",
+   "chinese": "油哇……不行，不要吃哇……那样太残忍了呢……！",
+   "english": "Yuwa... no, do not eat them... that is far too cruel...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_t2_corpse_eater_seen",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "うぅっ…… こわい わ…… でも この こ だけ は まもらなきゃ……！",
+   "chinese": "呜……好可怕哇……可只有它爱丽丝无论如何也要护住呢……！",
+   "english": "Uu... so scary... but Alice has to protect this one no matter what...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_r1_corpse_eater_seen",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "とかいは の ありす の まえ で そんな みぐるしい まね、 ゆるさない わ！",
+   "chinese": "在都会派爱丽丝面前摆出这种难看架势，绝不饶你哇！",
+   "english": "Pulling such a shameful stunt in front of city-sect Alice—unforgivable!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.cs_c1_corpse_eater_seen",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "けがらわしい いなかもの ね！ その きたない くち を とっとと ひっこめなさい わ！",
+   "chinese": "脏兮兮的乡下油呢！快把你那张臭嘴给爱丽丝收回去哇！",
+   "english": "Filthy country bumpkin! Pull that dirty mouth back at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.cs_w1_corpse_eater_seen",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "おねがい わ…… せめて しずか に おくらせて あげて ちょうだい……！",
+   "chinese": "求你了哇……至少让它体体面面地安静待着吧呢……！",
+   "english": "Please... at least let them rest in peace with dignity...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.cs_p1_corpse_eater_seen",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "みゃっ！ なに する よー！ そこ から どく よー！",
+   "chinese": "喵！想干什么哟——！快从那边让开哟——！",
+   "english": "Mya! What are you doing! Get away from there!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_p2_corpse_eater_seen",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "わからない よー！ なんで なかま を たべよう と する の よー！",
+   "chinese": "瓦卡拉奈哟——！为什么要去吃同伴啊哟——！",
+   "english": "Do not get it! Why would you try to eat one of us!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_t1_corpse_eater_seen",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "うみゃっ…… だめ よー…… ちぇん の だいじ な こ なの よー……！",
+   "chinese": "呜喵……不行哟——……那是橙很重要的油哟——……！",
+   "english": "Umya... nooo... that is someone precious to Chen...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_t2_corpse_eater_seen",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆぅ…… こない で よー…… おねがい だから とまって よー……！",
+   "chinese": "油呜……别过来哟——……求求你快停下哟——……！",
+   "english": "Yuu... do not come closer... please stop...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_r1_corpse_eater_seen",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "みゃーっ！ ちぇん が みてる の に させる もん か よー！",
+   "chinese": "喵——！有橙睁大眼睛盯着，休想得逞哟——！",
+   "english": "Myaa! With Chen watching right here, no way will I let you!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.cs_c1_corpse_eater_seen",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "しゃーっ！ その からだ に さわったら ただじゃ おかない よー！",
+   "chinese": "哈——！敢碰它的身体一下，橙绝不放过你哟——！",
+   "english": "Hiss! Touch that body and Chen will make you pay!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.cs_w1_corpse_eater_seen",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "だめ よー…… ずっと いっしょ って いった の に、 じゃま しないで よー……！",
+   "chinese": "不可以哟——……明明说好还要陪着它的，别来捣乱哟——……！",
+   "english": "No way... Chen promised to stay beside them, do not ruin it...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_p1_corpse_eater_seen",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "むきゅっ！ なに を している の わ！ すぐ に やめなさい わ！",
+   "chinese": "姆啾！你在做什么哇！立刻停下来哇！",
+   "english": "Mukyu! What are you doing! Stop at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_p2_corpse_eater_seen",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "むきゅ…… きんき に ふれる つもり か わ…… ゆるせない わ！",
+   "chinese": "姆啾……竟敢触犯禁忌吗哇……绝不能坐视不管哇！",
+   "english": "Mukyu... intending to break the taboo...? Unforgivable!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_t1_corpse_eater_seen",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "むきゅぅ…… だめ わ…… そんな おそろしい こと、 みすごせない わ……！",
+   "chinese": "姆啾呜……不可以哇……这么可怕的事，帕秋莉不能装没看见哇……！",
+   "english": "Mukyuu... no... something so dreadful, Patchouli cannot look away...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_t2_corpse_eater_seen",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "はぁ、 はぁ…… よわい けど…… この こ だけ は わたさない わ……！",
+   "chinese": "呼、呼……虽然帕秋莉身子弱……可绝对不让给你哇……！",
+   "english": "Hah, hah... weak as I am... will not hand them over...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_r1_corpse_eater_seen",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "むきゅっ！ ぱちゅりー の め は ごまかせない わ、 さっさと ひきなさい！",
+   "chinese": "姆啾！休想瞒过帕秋莉的眼睛哇，快给本油退下哇！",
+   "english": "Mukyu! You cannot fool Patchouli eyes, step back at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.cs_c1_corpse_eater_seen",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "おろか な けだもの ね！ なかま を くう など みっともない わ！",
+   "chinese": "愚蠢的家伙呢！连同族都啃食真是难看透顶哇！",
+   "english": "Foolish beast! Gnawing on your own kind is utterly shameful!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.cs_w1_corpse_eater_seen",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "むきゅ…… せめて この こ の やすらぎ だけ は まもりとおす わ……",
+   "chinese": "姆啾……至少它最后的安宁，帕秋莉一定要替它守住哇……",
+   "english": "Mukyu... at least their final peace must be guarded...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_l1_corpse_eater_seen",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "むきゅ…… おやめ ください、 それ は わたしたち の たいせつ な みうち です わ。",
+   "chinese": "姆啾……请您住手吧，那位是帕秋莉重要的亲油呢。",
+   "english": "Mukyu... please stop, that one is precious kin to us.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p1_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "みょん！ そこ を どく みょん！ なかま に て を だす な よ！",
+   "chinese": "咪呦！从那边退开妙！不准对同伴下手哦！",
+   "english": "Myon! Step back from there, myon! Do not lay a mouth on kin!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p2_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "みょんっ！ そんな ぶれい な まね、 ようむ が とめる みょん！",
+   "chinese": "咪呦！这种失礼的勾当，由妖梦来拦下妙！",
+   "english": "Myon! Youmu will stop such an outrageous act, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t1_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "みょん…… だめ よ…… ようむ の まもる こ なの に…… やめて みょん……！",
+   "chinese": "咪呦……不可以哦……这是妖梦要守护的油啊……停下来妙……！",
+   "english": "Myon... no... Youmu is guarding them... stop, myon...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t2_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ゆぅ…… こわい けど、 みょん は にげない みょん…… はなれて よ……！",
+   "chinese": "油呜……虽然有点怕，可咪呦绝不退缩妙……快退开哦……！",
+   "english": "Yuu... scary, yet Myon will not run, myon... stay back...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_r1_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "みょん！ この 観楼剣 が ゆるさない みょん！ いっぽ も よる な よ！",
+   "chinese": "咪呦！这把观楼剑绝不容许妙！一步也不许靠近哦！",
+   "english": "Myon! This Kanroken will never allow it, myon! Not one step closer!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.cs_c1_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "きさま、 おきて やぶり め！ ようむ が まとめて たたきだす みょん！",
+   "chinese": "好个坏规矩的家伙！妖梦这就把你赶出去妙！",
+   "english": "You rule-breaker! Youmu will drive you straight out, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.cs_w1_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "みょん…… だいじ な みうち の やすむ ばしょ を あらさせない みょん……！",
+   "chinese": "咪呦……重要亲油安息的地方，绝不让你践踏妙……！",
+   "english": "Myon... will not let you disturb our dear kin resting spot, myon...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p1_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ちーんぽ！ とまれ よ！ その からだ に さわる な よ！",
+   "chinese": "金寶！给我站住哦！不准碰那具身体哦！",
+   "english": "Chinpo! Halt! Do not touch that body!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p2_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ちーんぽっ！ なかま を くう など、 ようむ が ぜったい とめる よ！",
+   "chinese": "金寶！啃食同伴这种事，妖梦绝对要阻止哦！",
+   "english": "Chinpo! Eating one of our own—Youmu will stop it no matter what!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t1_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ちーんぽ…… やめて よ…… ようむ の たいせつ な こ なの に……！",
+   "chinese": "金寶……住手啊哦……那是妖梦很重要的油啊……！",
+   "english": "Chinpo... stop... that is someone dear to Youmu...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t2_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "うぅ…… こんな の ひどい よ…… ようむ が いる から いかせない よ……！",
+   "chinese": "呜……这也太过分了哦……有妖梦在绝不让你过去哦……！",
+   "english": "Uu... this is too cruel... Youmu is here and will not let you pass...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_r1_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ちーんぽ！ 観楼剣 を みよ！ たいせつ な みうち は ようむ が まもる よ！",
+   "chinese": "金寶！看我的观楼剑哦！重要的亲油由妖梦来守护哦！",
+   "english": "Chinpo! Behold the Kanroken! Youmu will guard our kin!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_c1_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ちーんぽ！ けだもの め、 いま すぐ ようむ の まえ から きえろ よ！",
+   "chinese": "金寶！野蛮的家伙，立刻从妖梦眼前消失哦！",
+   "english": "Chinpo! Shameless brute, vanish from Youmu sight right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_w1_corpse_eater_seen",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_seen"
+   ],
+   "japanese": "ちーんぽ…… いっしょ に いた この こ を ひとり に させない よ……！",
+   "chinese": "金寶……陪伴过妖梦的这位，绝不能让它被这样对待哦……！",
+   "english": "Chinpo... the one who stayed with us will not be left to this...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.cs_p1_corpse_guard_drive",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "あっち へ いって よ！ ここ は とおさない よ！",
+   "chinese": "快走开哟！这里一步也不让过哟！",
+   "english": "Go away! Not letting you through here!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_p2_corpse_guard_drive",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "だめ だって ば！ もう そば に よらないで よ！",
+   "chinese": "都说了不可以嘛！别再凑过来了哟！",
+   "english": "I said no! Stay back from here!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_t1_corpse_guard_drive",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷくーっ…… こない で よぉ…… あっち いって よぉ……！",
+   "chinese": "噗咕——……别过来呀……快到那边去哟……！",
+   "english": "Puff... do not come near... go away...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_t2_corpse_guard_drive",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "うぅ…… ぷくーっ！ れいむ だっ て まもる もん、 はなれて よ……！",
+   "chinese": "呜呜……噗咕——！灵梦也会拼命护着的，快退开哟……！",
+   "english": "Uu... puff! Reimu will guard them too, stay back...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_r1_corpse_guard_drive",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "また ちかづく なら たいあたり で おいだす よ！ さがれ よ！",
+   "chinese": "敢再往前凑就把你撞出去哟！快退下哦！",
+   "english": "Come closer again and I will ram you out! Back off!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.cs_c1_corpse_guard_drive",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "しつこい やつ だ ね！ ぶっとばされる まえ に とっとと きえろ よ！",
+   "chinese": "真是个缠油的家伙呢！趁没被撞飞赶紧滚远点哟！",
+   "english": "Persistent pest! Scram before you get knocked flying!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.cs_w1_corpse_guard_drive",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "おねがい だ から あっち へ いって…… この こ を おどろかせないで よ！",
+   "chinese": "求你了快离开吧……别再惊扰它安歇了哟！",
+   "english": "Please just go away... stop disturbing their rest!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.cs_p1_corpse_guard_drive",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "どけ よ、 あっち へ いけ ぜ！ まりさ は ぜったい ゆずらない ぜ！",
+   "chinese": "滚开，到那边去贼！魔理沙绝对不会让步贼！",
+   "english": "Move it, get over there, ze! Marisa is not budging!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_p2_corpse_guard_drive",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷくーっ！ なめんな よ、 すぐ に たちされ ぜ！",
+   "chinese": "噗咕——！别小瞧油，马上给魔理沙滚开贼！",
+   "english": "Puff! Do not underestimate me, get lost at once, ze!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_t1_corpse_guard_drive",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷ、 ぷくーっ！ こっち くんな ぜ…… まりさ は どかない ぜ……！",
+   "chinese": "噗、噗咕——！别往这边凑贼……魔理沙才不让开贼……！",
+   "english": "P-puff! Stay over there, ze... Marisa is not moving...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_t2_corpse_guard_drive",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ゆぅ…… ぷくーっ！ はやく あっち いって くれ よ ぜ……！",
+   "chinese": "油呜……噗咕——！快点离远一点吧贼……！",
+   "english": "Yuu... puff! Just get far away already, ze...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_r1_corpse_guard_drive",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "つぎ の いちげき で けちらして やる ぜ！ かくご しろ ぜ！",
+   "chinese": "下一击就把你打得滚出去贼！接招吧贼！",
+   "english": "Next hit will send you tumbling, ze! Brace yourself!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.cs_c1_corpse_guard_drive",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "とっとと うせろ ぜ！ まりさ の あいて が つとまる と おもう な ぜ！",
+   "chinese": "赶紧给本油滚贼！还以为你斗得过魔理沙吗贼！",
+   "english": "Get lost already, ze! Think you are a match for Marisa?!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.cs_w1_corpse_guard_drive",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ちかよる な ぜ！ こいつ の そば は だれ に も ふませない ぜ！",
+   "chinese": "别靠近贼！它身边的这块地，谁也别想踩进来贼！",
+   "english": "Stay back, ze! Nobody steps beside them while I stand watch!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.cs_p1_corpse_guard_drive",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "しつこい わ ね！ さっさと ここ から でていきなさい わ！",
+   "chinese": "真不识趣哇呢！赶紧从这里滚出去哇！",
+   "english": "How persistent! Get out of here at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_p2_corpse_guard_drive",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷくーっ！ いやしい まね を やめて とおく へ いきなさい わ！",
+   "chinese": "噗咕——！收起那副卑劣嘴脸，滚到远远的去哇！",
+   "english": "Puff! Drop that shameful behavior and go far away!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_t1_corpse_guard_drive",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷくーっ…… こない で わ…… みている だけ でも ぞっとする わ……！",
+   "chinese": "噗咕——……别过来哇……光看着都让爱丽丝发抖哇……！",
+   "english": "Puff... stay back... just looking at you makes Alice shudder...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_t2_corpse_guard_drive",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "うぅ…… ぷくーっ！ おねがい、 もう ちかよらないで わ……！",
+   "chinese": "呜……噗咕——！求你了，别再靠近这里了呢……！",
+   "english": "Uu... puff! Please, do not come any closer...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_r1_corpse_guard_drive",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "とかいは の いかく を おもいしりなさい わ！ とっとと たちさりなさい！",
+   "chinese": "好好领教都会派的威严哇！立刻给爱丽丝退散呢！",
+   "english": "Taste the dignity of the city sect! Begone at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.cs_c1_corpse_guard_drive",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "まだ いる つもり か わ！ つぎ は ようしゃ なく はじきとばす わ よ！",
+   "chinese": "还想赖着不走吗哇！再不滚就把你狠狠撞飞哇哟！",
+   "english": "Still lingering around?! Next time I will knock you flying without mercy!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.cs_w1_corpse_guard_drive",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "これ いじょう きずつける の は やめて…… とおく へ いって ちょうだい わ！",
+   "chinese": "别再继续伤害它了……请你快走远吧哇！",
+   "english": "Stop hurting them further... please just go far away!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.cs_p1_corpse_guard_drive",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "あっち いけ よー！ ちぇん に しかえし されたい の か よー！",
+   "chinese": "快走开哟——！难道想挨橙的反击吗哟——！",
+   "english": "Go away! Do you want Chen to strike back!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_p2_corpse_guard_drive",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "みゃーっ！ もう ちかづく な よー、 はやく にげろ よー！",
+   "chinese": "喵——！不准再靠近了哟——，趁早逃跑哟——！",
+   "english": "Myaa! Do not come near again, run away now!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_t1_corpse_guard_drive",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷくーっ…… みゃぅ…… こない で よー、 とおく へ いって よー……！",
+   "chinese": "噗咕——……喵呜……别过来哟——，快走远点哟——……！",
+   "english": "Puff... myau... do not come near, go far away...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_t2_corpse_guard_drive",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷくーっ！ わかる よー、 わるい こと しようと してる の！ くる な よー！",
+   "chinese": "噗咕——！瓦卡鲁哟——，橙知道你想干坏事！不准过来哟——！",
+   "english": "Puff! Chen knows what bad thing you are up to! Stay back!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_r1_corpse_guard_drive",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ちぇん の スピード で おいだして やる よー！ くらえ よー！",
+   "chinese": "看橙用最快的速度把你赶出去哟——！接招哟——！",
+   "english": "Chen speed will chase you right out! Take this!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.cs_c1_corpse_guard_drive",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "まだ うろうろ する き か よー！ かみつく まえ に きえろ よー！",
+   "chinese": "还敢在这儿晃悠吗哟——！趁橙没扑上去咬你赶紧滚哟——！",
+   "english": "Still skulking around?! Vanish before Chen bites you!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.cs_w1_corpse_guard_drive",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ちぇん の たいせつ な ばしょ なの よー…… もう こない で よー！",
+   "chinese": "这里是橙很重要的地方哟——……求你别再过来了哟——！",
+   "english": "This is Chen precious spot... stop coming back here!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_p1_corpse_guard_drive",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "むきゅっ！ そこ から たちさりなさい わ！ ちかづくな わ！",
+   "chinese": "姆啾！立刻从那里离开哇！不准靠近哇！",
+   "english": "Mukyu! Leave that spot at once! Keep back!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_p2_corpse_guard_drive",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷくーっ…… むきゅ、 なぜ まだ ここ に いる の わ、 いきなさい！",
+   "chinese": "噗咕——……姆啾，怎么还赖在这里哇，快走开哇！",
+   "english": "Puff... mukyu, why are you still here, leave!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_t1_corpse_guard_drive",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷくーっ…… はぁ、 はぁ…… こない で わ、 おねがい だ から……！",
+   "chinese": "噗咕——……呼、呼……别过来哇，求求你了……！",
+   "english": "Puff... hah, hah... stay back, please...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_t2_corpse_guard_drive",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "むきゅぅ…… ぷくーっ！ よわく て も とおさない わ、 さわらないで……！",
+   "chinese": "姆啾呜……噗咕——！就算身子弱也不放行哇，别碰它……！",
+   "english": "Mukyuu... puff! Weak as I am, I will not let you pass, do not touch them...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_r1_corpse_guard_drive",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "むきゅっ！ むだ な あがき は よし なさい、 はじきだす わ よ！",
+   "chinese": "姆啾！别白费心思了哇，再不退就把你撞出去哇哟！",
+   "english": "Mukyu! Quit that futile stubbornness, I will shove you out!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.cs_c1_corpse_guard_drive",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "どこ まで わかりが わるい の わ！ さっさと しりぞきなさい わ！",
+   "chinese": "怎么这么不长记性哇！快点给帕秋莉退得远远的哇！",
+   "english": "How slow can you be! Retreat at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.cs_w1_corpse_guard_drive",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "むきゅ…… おだやか に すごさせて あげて…… さぁ、 はなれなさい わ。",
+   "chinese": "姆啾……让它安安静静待着吧……快退开哇。",
+   "english": "Mukyu... let them rest in peace... come now, step back.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_l1_corpse_guard_drive",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "むきゅ…… どうか おひきとり ください。 これ いじょう は おことわり です わ。",
+   "chinese": "姆啾……请您就此退去吧。再靠近就实在失礼了哇。",
+   "english": "Mukyu... please take your leave. Any closer is unacceptable.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p1_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "みょん！ さっさと さりなさい みょん！ ここ は ようむ が まもる よ！",
+   "chinese": "咪呦！赶紧退下妙！这里由妖梦来守护哦！",
+   "english": "Myon! Withdraw at once, myon! Youmu guards this place!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p2_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷくーっ！ 観楼剣 の まもり は ぬかせない みょん！ さがれ よ！",
+   "chinese": "噗咕——！观楼剑的守卫绝不会被攻破妙！退后哦！",
+   "english": "Puff! Kanroken guard will not yield, myon! Back off!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t1_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ぷくーっ…… みょん…… いっぽ も とおさない から、 かえって よ……！",
+   "chinese": "噗咕——……咪呦……一步也不让你过，快回去哦……！",
+   "english": "Puff... myon... not one step past here, go back...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t2_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ゆぅ…… ぷくーっ！ ようむ は どかない みょん、 あっち へ いって……！",
+   "chinese": "油呜……噗咕——！妖梦绝不让步妙，到那边去……！",
+   "english": "Yuu... puff! Youmu will not move, myon, go away...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_r1_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "みょん！ 観楼剣 に おそれ を なした か みょん！ とおく へ ゆけ！",
+   "chinese": "咪呦！知道观楼剑的厉害了吧妙！滚到远远的去！",
+   "english": "Myon! Fear the Kanroken, myon! Be gone from here!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.cs_c1_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "おきて しらず め！ なんど こよう と はじきかえす みょん！",
+   "chinese": "不知规矩的家伙！敢来几次妖梦就打退你几次妙！",
+   "english": "Lawless fool! Come as many times as you dare, I will knock you back, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.cs_w1_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "みょん…… たいせつ な とも の ねむり を まもる ため だ みょん、 さって くれ よ！",
+   "chinese": "咪呦……为了守住重要同伴的安眠妙，请你离开吧哦！",
+   "english": "Myon... for our dear friend rest, please leave, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p1_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ちーんぽ！ ここ から でていけ よ！ ようむ は ひかない よ！",
+   "chinese": "金寶！从这里给我出去哦！妖梦绝不退让哦！",
+   "english": "Chinpo! Get out of here! Youmu will not back down!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p2_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ちーんぽ！ ぷくーっ！ なかま を まもる ため に おいはらう よ！",
+   "chinese": "金寶！噗咕——！为了保护同伴，妖梦要赶走你哦！",
+   "english": "Chinpo! Puff! Driving you away to protect kin!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t1_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ちーんぽ…… ぷくーっ！ こない で よ…… ようむ だって まける もん か よ……！",
+   "chinese": "金寶……噗咕——！别过来哦……妖梦才不会输呢……！",
+   "english": "Chinpo... puff! Stay away... Youmu will not give in...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t2_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "うぅ…… ぷくーっ！ さわらせない よ、 とおく へ いって よ……！",
+   "chinese": "呜……噗咕——！绝不让你碰到哦，快走远吧……！",
+   "english": "Uu... puff! Will not let you touch them, go far away...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_r1_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ちーんぽ！ 観楼剣 の まもり、 いさぎよく ひく が いい よ！",
+   "chinese": "金寶！领教到观楼剑的守卫，就乖乖退下吧哦！",
+   "english": "Chinpo! Yield to the Kanroken guard and retreat!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_c1_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ちーんぽ！ むくい を うける まえ に さっさと とんでいけ よ！",
+   "chinese": "金寶！趁着还没挨揍，赶紧滚得远远的哦！",
+   "english": "Chinpo! Scram far away before you get what is coming!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_w1_corpse_guard_drive",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_drive"
+   ],
+   "japanese": "ちーんぽ…… しずか に ねむらせて やって よ…… もう くる な よ！",
+   "chinese": "金寶……让它安安静静睡吧哦……别再过来了哦！",
+   "english": "Chinpo... let them sleep in peace... do not come back!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.cs_p1_corpse_guard_relent",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふぅ…… やっと いった よ…… れいむ は まだ そば に いる よ。",
+   "chinese": "呼……总算走远了哟……灵梦还一直陪在你身边哦。",
+   "english": "Phew... finally gone... Reimu is still right beside you.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_p2_corpse_guard_relent",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "もう だいじょうぶ だよ…… ゆっくり おやすみ よ……",
+   "chinese": "已经没事了哟……安心地油库里吧……",
+   "english": "It is alright now... take it easy in peace...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_t1_corpse_guard_relent",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ゆぅ…… こわかった よぉ…… でも ちゃん と まもった よ……",
+   "chinese": "油呜……刚才好可怕呀……可是灵梦好好守住了哟……",
+   "english": "Yuu... that was so scary... but Reimu protected you properly...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_t2_corpse_guard_relent",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ぐすっ…… にげて いった ね…… ひとり に しなくて よかった よぉ……",
+   "chinese": "吸溜……总算逃走了呢……还好灵梦没有抛下你呀……",
+   "english": "Sniff... they ran off... so glad Reimu did not leave you alone...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_r1_corpse_guard_relent",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふんっ、 やっと にげた ね！ れいむ の そば だ から もう あんしん だよ！",
+   "chinese": "哼，总算跑远了呢！有灵梦守在旁边已经放心了哟！",
+   "english": "Hmph, ran away at last! With Reimu here, you are safe now!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.cs_c1_corpse_guard_relent",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふん、 おもいしった か よ！ にどと かお を みせる な よ！",
+   "chinese": "哼，知道厉害了吧哟！别再让灵梦看见你那副德行哟！",
+   "english": "Hmph, learned your lesson?! Do not show your face around here again!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.cs_w1_corpse_guard_relent",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "いっちゃった ね…… さぁ、 また そば で すーりすーり して あげる よ……",
+   "chinese": "走掉啦……来吧，灵梦继续在旁边陪着你擦擦脸哟……",
+   "english": "They are gone... come, Reimu will stay close and nuzzle you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.cs_p1_corpse_guard_relent",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふぅ…… おいはらった ぜ…… もう だれ も こない ぜ。",
+   "chinese": "呼……终于赶走了贼……已经没有谁敢来了贼。",
+   "english": "Phew... drove them off, ze... nobody else is coming.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_p2_corpse_guard_relent",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "やっと さがった か ぜ…… まりさ が まもって やった ぜ……",
+   "chinese": "总算退走了吗贼……是魔理沙替你守下来的贼……",
+   "english": "Backed off at last, ze... Marisa kept watch for you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_t1_corpse_guard_relent",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ゆぅ…… なん と か いった ぜ…… ぶじ で よかった ぜ……",
+   "chinese": "油呜……总算把那家伙吓跑了贼……没出事太好了贼……",
+   "english": "Yuu... somehow got them to leave, ze... glad nothing happened...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_t2_corpse_guard_relent",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "はぁ、 はぁ…… こわかった けど、 まもりきった ぜ……",
+   "chinese": "呼、呼……虽然吓了一跳，但魔理沙撑下来了贼……",
+   "english": "Hah, hah... scared me, yet Marisa held the line, ze...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_r1_corpse_guard_relent",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "はっ、 まりさ の まえ で にげだす とは なさけない やつ だ ぜ！",
+   "chinese": "哈，在魔理沙面前夹尾逃窜，真是个没出息的家伙贼！",
+   "english": "Ha, turning tail before Marisa—what a pathetic coward, ze!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.cs_c1_corpse_guard_relent",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふんっ、 とうぜん だ ぜ！ まりさ に かてると でも おもった か ぜ！",
+   "chinese": "哼，那当然贼！还真以为能赢过魔理沙吗贼！",
+   "english": "Hmph, obviously, ze! Think anyone could beat Marisa?!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.cs_w1_corpse_guard_relent",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "もう だいじょうぶ だ ぜ…… まりさ が そば に いる から な……",
+   "chinese": "已经没事了贼……有魔理沙留在你身边陪着呢……",
+   "english": "All safe now, ze... Marisa is staying right beside you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.cs_p1_corpse_guard_relent",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふぅ…… やっと とおく へ いった わ…… これ で しずか に なった わ。",
+   "chinese": "呼……总算滚远了哇……这下终于恢复安静了呢。",
+   "english": "Phew... gone far away at last... quiet again now.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_p2_corpse_guard_relent",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "もう こない わ ね…… ゆっくり ねむって いて ね……",
+   "chinese": "应该不会再回来了吧呢……请你安心静静睡着吧……",
+   "english": "Not coming back now... rest easy and peacefully...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_t1_corpse_guard_relent",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ゆぅ…… こわかった わ…… でも まもれて よかった わ……",
+   "chinese": "油呜……刚才好可怕哇……不过能守住真是太好了呢……",
+   "english": "Yuu... so frightening... yet Alice is glad I kept them safe...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_t2_corpse_guard_relent",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ぐすっ…… やばん な やつ が いなくなって ほっと した わ……",
+   "chinese": "吸溜……野蛮的家伙总算走了，总算松口气了哇……",
+   "english": "Sniff... relieved that savage is finally gone...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_r1_corpse_guard_relent",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふふっ、 とかいは の ありす に かなう はず が ない わ ね！",
+   "chinese": "哼哼，怎么可能斗得过都会派的爱丽丝呢哇！",
+   "english": "Hmph, no way anyone could best city-sect Alice!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.cs_c1_corpse_guard_relent",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふん、 ぶん を わきまえなさい わ！ にど と ちかづかない こと ね！",
+   "chinese": "哼，摆正自己的分寸哇！以后别再凑过来丢脸了呢！",
+   "english": "Hmph, know your place! Never come near here again!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.cs_w1_corpse_guard_relent",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "きれい な まま まもれた わ…… さぁ、 ありす は ここ に いる わ よ……",
+   "chinese": "好歹干干净净地护住了哇……来吧，爱丽丝就在你身旁呢……",
+   "english": "Kept everything clean and safe... Alice is right here beside you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.cs_p1_corpse_guard_relent",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふぅー…… やっと いった よー…… もう だいじょうぶ よー。",
+   "chinese": "呼——……总算跑远了哟——……已经没事了哟——。",
+   "english": "Phew... finally ran off... all safe now.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_p2_corpse_guard_relent",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "わかる よー、 もう もどって こない よー…… ちぇん が いる よー……",
+   "chinese": "瓦卡鲁哟——，它不敢再回来了哟——……橙还在这里哟——……",
+   "english": "Chen knows, it is not coming back... Chen is right here...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_t1_corpse_guard_relent",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "うみゃ…… こわかった よー…… ぷるぷる しちゃう よー……",
+   "chinese": "呜喵……刚才好吓油哟——……尾巴都炸得抖个不停哟——……",
+   "english": "Umya... so scary... tail is still shaking...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_t2_corpse_guard_relent",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ゆぅ…… にげて くれた よー…… ちぇん、 まだ そば に いる よー……",
+   "chinese": "油呜……终于逃走了哟——……橙还会一直陪着你的哟——……",
+   "english": "Yuu... it ran away... Chen is still staying right beside you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_r1_corpse_guard_relent",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "みゃはっ、 ちぇん の かち よー！ とおく まで おいだした よー！",
+   "chinese": "喵哈，是橙赢了哟——！把坏家伙赶到老远去了哟——！",
+   "english": "Myaha, Chen wins! Chased it way far off!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.cs_c1_corpse_guard_relent",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふんっ！ びびって にげる くらい なら さいしょ から くる な よー！",
+   "chinese": "哼！胆小到夹尾逃跑的话，从一开始就别来嘛哟——！",
+   "english": "Hmph! If you are just going to run scared, do not come in the first place!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.cs_w1_corpse_guard_relent",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "もう へいき よー…… ちぇん が ずっと みまもってる から ね……",
+   "chinese": "已经平安了哟——……橙会一直守在你身边的哟——……",
+   "english": "It is okay now... Chen will keep watching right beside you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_p1_corpse_guard_relent",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "むきゅ…… はぁ、 やっと さった わ ね…… いき が きれた わ……",
+   "chinese": "姆啾……呼，总算退走了哇呢……帕秋莉都喘不过气了哇……",
+   "english": "Mukyu... hah, gone at last... I am completely out of breath...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_p2_corpse_guard_relent",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "もう だいじょうぶ わ…… しずか に おやすみ なさい わ……",
+   "chinese": "已经没有危险了哇……安安静静地睡吧哇……",
+   "english": "No more danger now... rest quietly...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_t1_corpse_guard_relent",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "むきゅぅ…… こわかった わ…… でも まもれて よかった わ……",
+   "chinese": "姆啾呜……刚才好可怕哇……还好撑到最后守住了呢……",
+   "english": "Mukyuu... so frightening... glad I held on until it left...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_t2_corpse_guard_relent",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "はぁ、 はぁ…… もどって こない わ よ ね…… あんしん した わ……",
+   "chinese": "呼、呼……不会再回来了吧哇……总算能放心一点了呢……",
+   "english": "Hah, hah... it will not come back, right...? Such a relief...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_r1_corpse_guard_relent",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "むきゅっ、 とうぜん の けっか わ！ むだ な こと を した もの ね。",
+   "chinese": "姆啾，理所当然的结果哇！那家伙真是白跑一趟呢。",
+   "english": "Mukyu, only natural! What a pointless attempt that was.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.cs_c1_corpse_guard_relent",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふん、 おつむ が たりない から すぐ おいかえされる の わ。",
+   "chinese": "哼，脑子笨得连这点算计都算不清，活该被帕秋莉赶走哇。",
+   "english": "Hmph, too dull-witted to know better—serves you right being driven off.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.cs_w1_corpse_guard_relent",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "むきゅ…… いま は もう へいき わ…… そば に いる から ね……",
+   "chinese": "姆啾……现在已经平静了哇……帕秋莉就在你旁边呢……",
+   "english": "Mukyu... peaceful once again... Patchouli is right here...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_l1_corpse_guard_relent",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "むきゅ…… ようやく さがって くれました ね。 あんしん です わ。",
+   "chinese": "姆啾……对方终于退去了呢。总算保住了这片安宁哇。",
+   "english": "Mukyu... they have withdrawn at last. Peace is kept.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p1_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "みょん…… しりぞけた みょん…… もう だいじょうぶ だ よ……",
+   "chinese": "咪呦……总算击退了妙……已经没事了哦……",
+   "english": "Myon... driven back, myon... all is safe now...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p2_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "みょん…… これで おちついて ねむれる みょん…… ようむ が ついてる よ。",
+   "chinese": "咪呦……这下可以安稳长眠了妙……妖梦一直守在旁边哦。",
+   "english": "Myon... now you may rest undisturbed, myon... Youmu stands watch.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t1_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "みょん…… なんとか しのいだ みょん…… おどろかせて ごめん ね……",
+   "chinese": "咪呦……好不容易撑过去了妙……害你受惊真对不起哦……",
+   "english": "Myon... barely held them off, myon... sorry for the commotion...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t2_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ゆぅ…… こわかった けど、 観楼剣 を はなさずに すんだ みょん……",
+   "chinese": "油呜……虽然好紧张，总算没有丢下观楼剑退缩妙……",
+   "english": "Yuu... nervous as I was, never dropped the Kanroken, myon...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_r1_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "みょん！ 観楼剣 の まもり は かんぺき だ みょん！ もう こない よ！",
+   "chinese": "咪呦！观楼剑的守卫滴水不漏妙！那家伙不敢再来了哦！",
+   "english": "Myon! Kanroken defense stood firm, myon! It will not return!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.cs_c1_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふん、 おくびょうもの め！ ようむ の まえ から にげる が いい みょん！",
+   "chinese": "哼，胆小鬼！在妖梦面前夹尾逃走才是正理妙！",
+   "english": "Hmph, coward! Running from Youmu is all you are good for, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.cs_w1_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "みょん…… ぶじ に まもりきれた みょん…… やすらか に ねむって ね……",
+   "chinese": "咪呦……平安守住你了妙……安安静静地油库里吧……",
+   "english": "Myon... kept you safe from harm, myon... rest easy now...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p1_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ちーんぽ…… おいはらった よ…… もう こっち へ は こない よ。",
+   "chinese": "金寶……已经赶跑了哦……不敢再过来了哦。",
+   "english": "Chinpo... chased them off... they will not come back.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p2_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふぅ…… これで やすらか に ゆっくり できる よ…… ようむ が まもる よ。",
+   "chinese": "呼……这下总算能安安静静地油库里了哦……妖梦守着你哦。",
+   "english": "Phew... now you can rest easy... Youmu is guarding you.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t1_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ちーんぽ…… こわかった けど、 ようむ、 にげずに がんばった よ……",
+   "chinese": "金寶……刚才真害怕，可妖梦忍住没逃跑哦……",
+   "english": "Chinpo... scared as I was, Youmu stood ground without fleeing...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t2_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ゆぅ…… やっと はなれた よ…… ひとまず あんしん だ よ……",
+   "chinese": "油呜……终于离得远远的了哦……总算能松一口气了哦……",
+   "english": "Yuu... far away at last... relieved for now...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_r1_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ちーんぽ！ 観楼剣 の まもり を とおす もの か よ！",
+   "chinese": "金寶！岂会让那家伙闯过观楼剑的守卫哦！",
+   "english": "Chinpo! No way anyone gets past the Kanroken guard!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_c1_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ふんっ！ ようむ に かなう わけ が ない のだ よ！ ざまぁない よ！",
+   "chinese": "哼！怎么可能赢过妖梦哦！活该逃走哦！",
+   "english": "Hmph! No chance of beating Youmu! Serves them right!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_w1_corpse_guard_relent",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_relent"
+   ],
+   "japanese": "ちーんぽ…… いっしょうけんめい まもった よ…… また いっしょ だ よ……",
+   "chinese": "金寶……妖梦拼尽全力守住你了哦……现在又只剩我们一起了哦……",
+   "english": "Chinpo... guarded you with everything I had... together again...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.cs_p1_corpse_guard_give_up",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ゆぅ…… だめ だ よぉ…… れいむ、 まもれなかった よ…… ごめん ね……",
+   "chinese": "油呜……不行了呀……灵梦没能护住你哟……对不起……",
+   "english": "Yuu... cannot do it... Reimu could not protect you... sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_p2_corpse_guard_give_up",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "うぅっ…… おいはらせない よぉ…… こんな の つらすぎる よ……",
+   "chinese": "呜呜……根本赶不走呀……这样子太让油难过了哟……",
+   "english": "Uu... cannot drive them away... this is too painful...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_t1_corpse_guard_give_up",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ゆわぁっ…… こわい よぉ…… もう むり だ よぉ…… ごめん ね……！",
+   "chinese": "油哇……好可怕呀……灵梦撑不住了呀……对不起……！",
+   "english": "Yuwaa... so scary... cannot anymore... I am sorry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_t2_corpse_guard_give_up",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "うぐっ…… よわく て ごめん ね…… れいむ、 かなわない よぉ……",
+   "chinese": "呜咕……灵梦太没用了对不起……真的赶不走啊哟……",
+   "english": "Ugh... sorry for being weak... Reimu is no match...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_r1_corpse_guard_give_up",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "くそっ…… こんな けっか だ なんて…… くやしい よぉ……！",
+   "chinese": "可恶……怎么会落到这种地步……好不甘心哟……！",
+   "english": "Darn it... ending up like this... so frustrating...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.cs_c1_corpse_guard_give_up",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ちっ…… まもりきれなかった よ…… こんな はず じゃ なかった のに！",
+   "chinese": "切……居然没守住哟……明明不该这样的啊！",
+   "english": "Tch... could not hold them off... it was not supposed to end like this!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.cs_w1_corpse_guard_give_up",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ごめん ね…… ごめん ね…… そば に いて あげられなかった よぉ……",
+   "chinese": "对不起……真的对不起……没能好好守在你身旁呀……",
+   "english": "Sorry... I am so sorry... could not stay beside you and guard you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.cs_p1_corpse_guard_give_up",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "くそっ…… おいはらえなかった ぜ…… ごめん な ぜ……",
+   "chinese": "可恶……没能赶跑那家伙贼……对不起啊贼……",
+   "english": "Darn it... could not chase them off, ze... sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_p2_corpse_guard_give_up",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ゆぅ…… ちから が たりなかった の ぜ…… まもれなくて すまない ぜ……",
+   "chinese": "油呜……还是魔理沙力气不够贼……没守住真愧疚贼……",
+   "english": "Yuu... Marisa was not strong enough, ze... sorry I failed to guard you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_t1_corpse_guard_give_up",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "うわっ…… むり だ ぜ…… まりさ じゃ かなわない ぜ…… ごめん ぜ……！",
+   "chinese": "呜哇……办不到贼……魔理沙实在打不过贼……对不起贼……！",
+   "english": "Uwaa... no use, ze... Marisa cannot beat them... sorry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_t2_corpse_guard_give_up",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ゆぅっ…… こわく て もう たてない ぜ…… にげる しか ない ぜ……",
+   "chinese": "油呜……吓得腿都软了贼……只能退开了贼……",
+   "english": "Yuu... too scared to stand ground, ze... have to back off...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_r1_corpse_guard_give_up",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "くやしい ぜ…… まりさ が こんな ところ で ひく なんて ぜ……！",
+   "chinese": "不甘心贼……魔理沙居然会在这里退缩贼……！",
+   "english": "So vexing, ze... Marisa forced to pull back here...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.cs_c1_corpse_guard_give_up",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ちっ…… おぼえて やがれ ぜ…… こんな やりかた ゆるさねえ ぜ！",
+   "chinese": "切……给本油记着贼……这种事绝不就这么算了贼！",
+   "english": "Tch... remember this, ze... never forgiving what you did!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.cs_w1_corpse_guard_give_up",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "すまない な ぜ…… さいご まで そば を まもりたかった のに ぜ……",
+   "chinese": "真对不住你贼……明明想替你守到最后的贼……",
+   "english": "Forgive me, ze... wanted to protect you until the very end...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.cs_p1_corpse_guard_give_up",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ゆぅ…… どう しよう も ない わ…… まもれなくて ごめんなさい わ……",
+   "chinese": "油呜……实在没有办法了哇……没能护住你对不起呢……",
+   "english": "Yuu... nothing more Alice can do... sorry I failed to protect you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_p2_corpse_guard_give_up",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ぐすっ…… もう だめ ね…… あんな やばん な やつ に まける なんて わ……",
+   "chinese": "吸溜……已经不行了呢……竟然输给这么野蛮的家伙哇……",
+   "english": "Sniff... no use now... beaten by such a brute...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_t1_corpse_guard_give_up",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "いや ぁっ…… こわい わ…… ありす もう だめ わ…… ごめん なさい……！",
+   "chinese": "不要啊……好可怕哇……爱丽丝实在撑不住了哇……对不起……！",
+   "english": "Nooo... so scary... Alice cannot anymore... I am sorry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_t2_corpse_guard_give_up",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "うぅっ…… ふるえ が とまらない わ…… たすけられなくて ごめん ね……",
+   "chinese": "呜呜……浑身抖得停不下来哇……没能救下你对不起呢……",
+   "english": "Uu... cannot stop trembling... sorry I could not save you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_r1_corpse_guard_give_up",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "くやしい わ…… とかいは の ありす が こんな はじ を かく なんて……",
+   "chinese": "好不甘心哇……都会派的爱丽丝居然受这种屈辱呢……",
+   "english": "How humiliating... city-sect Alice suffering such disgrace...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.cs_c1_corpse_guard_give_up",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ちっ…… なんて むちゃくちゃ な やつ わ…… き が おかしい わ よ……",
+   "chinese": "切……真是不可理喻的家伙哇……简直蛮不讲理呢哟……",
+   "english": "Tch... completely unreasonable brute... utterly out of line...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.cs_w1_corpse_guard_give_up",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ごめん ね…… せめて しずか に おわらせて あげたかった わ……",
+   "chinese": "对不起呢……至少本想让你体体面面安静待着的哇……",
+   "english": "Sorry... wanted to let you rest cleanly and quietly...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.cs_p1_corpse_guard_give_up",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "うみゃ…… わからない よー…… どうしても どいて くれない よー……",
+   "chinese": "呜喵……瓦卡拉奈哟——……无论怎么赶它都不肯走哟——……",
+   "english": "Umya... do not understand... it just refuses to leave...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_p2_corpse_guard_give_up",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ゆぅ…… ちぇん じゃ とめられない よー…… ごめん ねー……",
+   "chinese": "油呜……凭橙实在拦不住哟——……对不起哟——……",
+   "english": "Yuu... Chen cannot stop them... I am sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_t1_corpse_guard_give_up",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "みゃわぁっ！ こわい よー…… もう にげる しか ない よー…… ごめん ね……！",
+   "chinese": "喵哇！好可怕哟——……橙只能逃走了哟——……对不起……！",
+   "english": "Myawaah! So scary... Chen has to run... sorry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_t2_corpse_guard_give_up",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ゆぅ…… ちから が おいつかない よー…… おねがい だから きいて よー……",
+   "chinese": "油呜……橙的力气根本不够哟——……没法守住了哟——……",
+   "english": "Yuu... Chen is too weak... could not hold them back...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_r1_corpse_guard_give_up",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "くっそー…… ちぇん が まける なんて くやしい よー……！",
+   "chinese": "可恶——……橙竟然输成这样，太不甘心了哟——……！",
+   "english": "Darn it... Chen losing like this makes me so mad...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.cs_c1_corpse_guard_give_up",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ふんっ…… しつこすぎ て や に なった よー…… もう しらない よー……",
+   "chinese": "哼……缠得橙烦死了哟——……不管了啦哟——……",
+   "english": "Hmph... too stubborn to bother with... forget it...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.cs_w1_corpse_guard_give_up",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ごめん ねー…… だいじ な こ なのに まもりきれなかった よー……",
+   "chinese": "对不起哟——……明明是最重要的油，橙却没护住哟——……",
+   "english": "Sorry... you were precious to Chen, yet I failed to protect you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_p1_corpse_guard_give_up",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "むきゅ…… もう ちから が でない わ…… まもりきれなくて ごめん なさい……",
+   "chinese": "姆啾……已经使不出半点力气了哇……没能护住真对不起……",
+   "english": "Mukyu... no strength left at all... sorry I could not protect you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_p2_corpse_guard_give_up",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "はぁ、 はぁ…… これ いじょう は むり わ…… すまない わ……",
+   "chinese": "呼、呼……再撑下去帕秋莉也要倒下了哇……真抱歉呢……",
+   "english": "Hah, hah... cannot go on any longer... forgive me...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_t1_corpse_guard_give_up",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "むきゅぅっ…… こわい わ…… からだ が うごかない わ…… ごめん ね……！",
+   "chinese": "姆啾呜……好可怕哇……身子抖得动弹不得了哇……对不起……！",
+   "english": "Mukyuu... so scary... body will not move... sorry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_t2_corpse_guard_give_up",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ぐすっ…… きゃしゃ な からだ じゃ かなわない わ…… ごめんなさい……",
+   "chinese": "吸溜……身子这么弱，根本赢不了哇……真的对不起……",
+   "english": "Sniff... this frail body is no match... I am sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_r1_corpse_guard_give_up",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "くやしい わ…… りくつ も きかない けだもの に じゃま される なんて……",
+   "chinese": "真不甘心哇……竟然被讲不通道理的蛮横家伙坏了事呢……",
+   "english": "So frustrating... thwarted by a creature deaf to reason...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.cs_c1_corpse_guard_give_up",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ちっ…… たいりょく さえ あれば こんな やつ に まけない わ……！",
+   "chinese": "切……只要体力再够一点，哪会输给这种家伙哇……！",
+   "english": "Tch... if only I had the stamina, I would never lose to this wretch...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.cs_w1_corpse_guard_give_up",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "むきゅ…… せめて さいご まで ついて いて あげたかった わ……",
+   "chinese": "姆啾……明明至少想好好陪着你的哇……实在对不起……",
+   "english": "Mukyu... at least wanted to stay faithfully beside you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_l1_corpse_guard_give_up",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "むきゅ…… ちから およばず もうしわけ ありません…… さがる しか ありません わ……",
+   "chinese": "姆啾……实在力有不逮，非常抱歉……只能先退开了哇……",
+   "english": "Mukyu... my apologies for falling short... I have no choice but to withdraw...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p1_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "みょん…… ようむ の ちから ぶそく だ みょん…… まもれなかった よ……",
+   "chinese": "咪呦……是妖梦本事不够妙……没能护住你哦……",
+   "english": "Myon... Youmu lacked strength, myon... could not protect you...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p2_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ゆぅ…… もう おいはらえない みょん…… すまない、 ごめん ね……",
+   "chinese": "油呜……实在赶不走了妙……真对不住，对不起……",
+   "english": "Yuu... cannot drive them off anymore, myon... sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t1_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "みょんっ…… こわく て て が ふるえる よ…… もう むり だ みょん……！",
+   "chinese": "咪呦……吓得身子直抖哦……真的守不住了妙……！",
+   "english": "Myon... trembling with fear... cannot hold on anymore, myon...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t2_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ぐすっ…… 観楼剣 で も とめられない よ…… ごめん ね……",
+   "chinese": "吸溜……连观楼剑都拦不住哦……对不起啊……",
+   "english": "Sniff... even the Kanroken could not stop them... sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_r1_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "くやしい みょん…… まもり きる はず だった の に……！",
+   "chinese": "太不甘心了妙……明明发誓要守到底的……！",
+   "english": "So bitter, myon... I was supposed to guard to the very end...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.cs_c1_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ちっ…… この はじ、 ようむ は わすれない みょん！",
+   "chinese": "切……这份耻辱，妖梦绝对不会忘掉妙！",
+   "english": "Tch... Youmu will never forget this disgrace, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.cs_w1_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "みょん…… たいせつ な こ を まもりたかった よ…… ごめん ね……",
+   "chinese": "咪呦……明明好想护住重要的同伴哦……对不起……",
+   "english": "Myon... wanted so much to protect our dear one... sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p1_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ちーんぽ…… ようむ、 まもりきれなかった よ…… ほんとう に ごめん よ……",
+   "chinese": "金寶……妖梦没能守住哦……真的太对不起了哦……",
+   "english": "Chinpo... Youmu failed to guard you... truly sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p2_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "うぅ…… もう おいはらえない よ…… ちから つきた よ……",
+   "chinese": "呜……再也赶不走了哦……力气用尽了哦……",
+   "english": "Uu... cannot drive them away anymore... strength is spent...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t1_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ちーんぽ…… こわい よ…… ようむ に は むり だ よ…… ごめん ね……！",
+   "chinese": "金寶……好可怕哦……妖梦实在办不到哦……对不起……！",
+   "english": "Chinpo... so scary... too much for Youmu... sorry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t2_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ゆぅ…… ごめん よ…… 観楼剣 が ふるえて どう しよう も ない よ……",
+   "chinese": "油呜……对不起哦……观楼剑都拿不稳了，实在没办法哦……",
+   "english": "Yuu... sorry... Kanroken is shaking, nothing more I can do...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_r1_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "くそっ…… こんな ぶざま な まね、 くやしい よ……！",
+   "chinese": "可恶……搞成这么难看的下场，真不甘心哦……！",
+   "english": "Darn it... ending up so pathetic, how infuriating...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_c1_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ちっ…… いま は ひいて やる が、 つぎ は ない よ！",
+   "chinese": "切……这次算暂且退一步，绝不会再有下次了哦！",
+   "english": "Tch... stepping back for now, there will be no next time!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_w1_corpse_guard_give_up",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_guard_give_up"
+   ],
+   "japanese": "ちーんぽ…… なかま なのに まもれなくて すまない よ……",
+   "chinese": "金寶……明明是同伴却没能保护你，真愧疚哦……",
+   "english": "Chinpo... you are kin, yet I could not guard you, forgive me...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.cs_p1_corpse_eater_unwilling",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ゆっ…… なに たべてる の よ…… きもちわるい よ……",
+   "chinese": "油……在吃什么东西啊哟……看着好难受哟……",
+   "english": "Yu... what are you eating... that makes me sick...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_p2_corpse_eater_unwilling",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うぅ…… あっち で かって に して よ…… れいむ は かかわらない よ。",
+   "chinese": "呜……爱吃就自己在那边吃去哟……灵梦才不管了哟。",
+   "english": "Uu... do what you want over there... Reimu is staying out of it.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_t1_corpse_eater_unwilling",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ゆわっ…… こわい よぉ…… みなかった こと に しよう よ……",
+   "chinese": "油哇……好可怕呀……还是当做没看见算了哟……",
+   "english": "Yuwa... so scary... better pretend Reimu saw nothing...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_t2_corpse_eater_unwilling",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "いや だよぉ…… そば に よる と おこられそう だよぉ…… さがろう……",
+   "chinese": "不要呀……凑过去搞不好会挨打哟……还是退开吧……",
+   "english": "Nooo... going closer might get me hurt... stepping back...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_r1_corpse_eater_unwilling",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ゆっ…… なんて いやしい の よ…… かって に する が いい よ。",
+   "chinese": "油……真是太没出息了哟……懒得理你，随你去吧哟。",
+   "english": "Yu... how disgraceful... do whatever you want then.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.cs_c1_corpse_eater_unwilling",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "げっ、 きたない ね！ よう が ない なら ちかづくな よ！",
+   "chinese": "呃，脏死了呢！没本事别跟灵梦沾上边哟！",
+   "english": "Ugh, filthy! Stay away from Reimu if you are doing that!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.cs_w1_corpse_eater_unwilling",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うぅ…… かわいそう だけど、 れいむ に は どう しよう も ない よ……",
+   "chinese": "呜……看着怪可怜的，可灵梦也没有办法呀哟……",
+   "english": "Uu... sad to see, yet there is nothing Reimu can do...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.cs_p1_corpse_eater_unwilling",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ゆっ…… なんだ よ、 そんな もん くってる の か ぜ…… ひく ぜ。",
+   "chinese": "油……什么啊，居然连那种东西都吃吗贼……真渗油贼。",
+   "english": "Yu... what the heck, eating something like that, ze... creepy.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_p2_corpse_eater_unwilling",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うぇっ…… みる に たえない ぜ…… まりさ は べつ の ところ いく ぜ。",
+   "chinese": "呕……简直看不下去贼……魔理沙去别处待着贼。",
+   "english": "Ugh... cannot bear to look, ze... Marisa is going elsewhere.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_t1_corpse_eater_unwilling",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ゆわっ…… こ、 こわい ぜ…… かかわらない ほう が いい ぜ……",
+   "chinese": "油哇……好、好吓油贼……还是别去招惹的好贼……",
+   "english": "Yuwa... sc-scary, ze... best not to get involved...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_t2_corpse_eater_unwilling",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うぅっ…… とめたい けど、 こっち まで やられそう だ ぜ……",
+   "chinese": "呜……虽说想拦一拦，可连自己都可能挨揍贼……",
+   "english": "Uu... want to stop them, yet I might get beaten too, ze...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_r1_corpse_eater_unwilling",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ふんっ、 あきれた もん だ ぜ…… あと で しらない ぞ ぜ。",
+   "chinese": "哼，真是丢油现眼贼……以后出事别怪魔理沙没管贼。",
+   "english": "Hmph, disgraceful, ze... do not blame Marisa later.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.cs_c1_corpse_eater_unwilling",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "きもちわるい やつ だ な ぜ！ さっさと どこか で くってろ ぜ！",
+   "chinese": "真是个恶心的家伙贼！要吃滚到别处吃去贼！",
+   "english": "Disgusting wretch, ze! Take that mess somewhere else!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.cs_w1_corpse_eater_unwilling",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うぅ…… つらい けど、 いま の まりさ じゃ とめられない ぜ……",
+   "chinese": "呜……看着心里不是滋味，可现在的魔理沙拦不住贼……",
+   "english": "Uu... hard to watch, yet Marisa cannot stop it right now, ze...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.cs_p1_corpse_eater_unwilling",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うっ…… なんて げひん な こと を…… ありす は みたく ない わ。",
+   "chinese": "唔……怎么能干出这么下流的事……爱丽丝不想看哇。",
+   "english": "Ugh... how utterly vulgar... Alice refuses to watch.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_p2_corpse_eater_unwilling",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ゆっ…… きぶん が わるく なる わ…… かって に しなさい わ。",
+   "chinese": "油……看得胃里直翻腾哇……随你便吧，别来挨着爱丽丝呢。",
+   "english": "Yu... makes me sick... do as you like, just keep away.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_t1_corpse_eater_unwilling",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "いや ぁっ…… おそろしい わ…… さっさと はなれましょう……",
+   "chinese": "呀啊……太骇油了哇……赶紧远远退开吧呢……",
+   "english": "Eek... horrifying... let us step back quickly...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_t2_corpse_eater_unwilling",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うぅ…… とかいは どころ じゃ ない わ…… こわく て とめられない わ……",
+   "chinese": "呜……连都会派都顾不上了哇……太可怕了根本不敢拦呢……",
+   "english": "Uu... forget city-sect manners... too scared to intervene...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_r1_corpse_eater_unwilling",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "まったく やばん ね…… そんな あさましい すがた、 め の どく わ。",
+   "chinese": "真是野蛮透顶呢……那副寒酸又残忍的样子，看了都污眼睛哇。",
+   "english": "Utterly barbaric... such a wretched sight is an eyesore.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.cs_c1_corpse_eater_unwilling",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "げっ、 ありえない わ！ いなかもの は これ だ から いや ね！",
+   "chinese": "呕，简直不可理喻哇！乡下油就是这副粗鲁样子真讨厌呢！",
+   "english": "Ugh, unbelievable! Country bumpkins are always this revolting!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.cs_w1_corpse_eater_unwilling",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "かわいそう に…… でも ありす ひとり じゃ どう しよう も ない わ……",
+   "chinese": "真可怜……可光凭爱丽丝一只也没法子呢哇……",
+   "english": "Poor thing... yet Alice alone cannot do anything about it...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.cs_p1_corpse_eater_unwilling",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "みゃっ…… なに たべてる よー…… へん な におい が する よー……",
+   "chinese": "喵……在吃什么啊哟——……闻起来好怪好臭哟——……",
+   "english": "Mya... what are you eating... smells awful...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_p2_corpse_eater_unwilling",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "わからない よー…… どうして そんな こと する よー…… ちぇん は いく よー。",
+   "chinese": "瓦卡拉奈哟——……为什么要做那种事哟——……橙先走开哟——。",
+   "english": "Do not get it... why do something like that... Chen is leaving.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_t1_corpse_eater_unwilling",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "みゃぅっ…… こわい よー…… ちぇん も たべられちゃう よー、 さがろう……",
+   "chinese": "喵呜……好可怕哟——……等下连橙都要遭殃哟——，快退开……",
+   "english": "Myau... scary... Chen might be next, better back off...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_t2_corpse_eater_unwilling",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うぅ…… みなかった こと に する よー…… ばいばい よー……",
+   "chinese": "呜……当做没看见算了哟——……才不管了哟——……",
+   "english": "Uu... going to pretend Chen saw nothing... bye...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_r1_corpse_eater_unwilling",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うわっ、 きたない よー！ そんな もの たべる なんて ばか じゃ ない よー！",
+   "chinese": "呜哇，好脏哟——！吃那种东西简直傻透了哟——！",
+   "english": "Uwa, gross! Eating that is completely senseless!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.cs_c1_corpse_eater_unwilling",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "けっ、 さいてい だ よー！ ちぇん に うつさない で よー！",
+   "chinese": "切，太差劲了哟——！别把臭味沾到橙身上哟——！",
+   "english": "Tch, the worst! Do not get that stench on Chen!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.cs_w1_corpse_eater_unwilling",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ゆぅ…… ごめん ねー…… ちぇん、 とめる ゆうき が ない よー……",
+   "chinese": "油呜……对不起哟——……橙没有勇气冲上去拦哟——……",
+   "english": "Yuu... sorry... Chen does not have the courage to stop it...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_p1_corpse_eater_unwilling",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "むきゅっ…… なん と いう こと わ…… かかわる と あぶない わ ね……",
+   "chinese": "姆啾……真是作孽哇……扯上关系会很危险呢……",
+   "english": "Mukyu... what a sight... getting involved would be dangerous...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_p2_corpse_eater_unwilling",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "むきゅ…… みなかった こと に して ひく しか ない わ ね……",
+   "chinese": "姆啾……眼下只能当没看见先退开呢……",
+   "english": "Mukyu... no choice but to look away and step back...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_t1_corpse_eater_unwilling",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "むきゅぅ…… おそろしい わ…… ぱちゅりー は すみ に さがる わ……",
+   "chinese": "姆啾呜……太可怕了哇……帕秋莉还是退到角落里吧……",
+   "english": "Mukyuu... terrifying... Patchouli is backing into a corner...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_t2_corpse_eater_unwilling",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "はぁ、 はぁ…… こころ が いたい けど、 いま は むり わ……",
+   "chinese": "呼、呼……心里虽然不好受，可实在拦不住哇……",
+   "english": "Hah, hah... my heart aches, yet right now I cannot stop them...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_r1_corpse_eater_unwilling",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "むきゅ、 あさましい すがた ね…… あいて に する だけ むだ わ。",
+   "chinese": "姆啾，真是丑态百出呢……跟这种家伙计较也只是白费力气哇。",
+   "english": "Mukyu, pathetic spectacle... not even worth dealing with.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.cs_c1_corpse_eater_unwilling",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "けっ、 なかま の したい を かじる と は ね…… むしず が はしる わ。",
+   "chinese": "切，竟然啃食同族的遗体呢……真是恶心透顶哇。",
+   "english": "Tch, chewing on kin remains... truly sickening.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.cs_w1_corpse_eater_unwilling",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "むきゅ…… き の どく だけれど、 まもって あげられない わ……",
+   "chinese": "姆啾……虽说可怜，可帕秋莉也没法护住你哇……",
+   "english": "Mukyu... pitiful as it is, Patchouli cannot protect them...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_l1_corpse_eater_unwilling",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "むきゅ…… あまり に いたましい こうけい です わ…… しつれい いたします。",
+   "chinese": "姆啾……实在是不忍直视的光景哇……先告退一步了。",
+   "english": "Mukyu... far too painful a sight to watch... excuse me.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p1_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "みょんっ…… なんて こと を する みょん…… でも ようむ も むり だ よ……",
+   "chinese": "咪呦……怎么干出这种事妙……可妖梦也拦不住哦……",
+   "english": "Myon... how could you do that, myon... yet Youmu cannot stop it...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p2_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うぅ…… みて られない みょん…… ここ は さがる よ……",
+   "chinese": "呜……实在看不下去了妙……妖梦还是先退一步哦……",
+   "english": "Uu... cannot bear to watch, myon... stepping back here...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t1_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "みょん…… こわい よ…… 観楼剣 で も かなわない みょん……",
+   "chinese": "咪呦……好可怕哦……就算拿了观楼剑也打不过妙……",
+   "english": "Myon... so scary... not even Kanroken could win, myon...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t2_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ゆぅ…… ごめん ね…… ようむ は いま たたかえない みょん……",
+   "chinese": "油呜……对不起……现在的妖梦实在没法上前迎战妙……",
+   "english": "Yuu... sorry... Youmu cannot fight right now, myon...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_r1_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ふん、 おきて を わすれた か みょん…… ようむ は みなかった こと に する よ。",
+   "chinese": "哼，把规矩丢到脑后了吗妙……算了，妖梦权当没看见哦。",
+   "english": "Hmph, forgot all rules, myon... Youmu will look the other way.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.cs_c1_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "きもちわるい やつ だ みょん！ かって に してろ よ、 じゃま だ！",
+   "chinese": "恶心的家伙妙！爱怎样怎样去哦，别碍眼！",
+   "english": "Revolting thing, myon! Do what you want, out of my sight!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.cs_w1_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "みょん…… むね が いたい みょん…… なにも できなく て すまない よ……",
+   "chinese": "咪呦……心里好难受妙……什么都做不到真抱歉哦……",
+   "english": "Myon... my heart hurts, myon... sorry I can do nothing...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p1_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ちーんぽ…… なかま を たべる なんて ひどい よ…… でも ようむ、 さがる よ……",
+   "chinese": "金寶……吃同伴什么的太过分了哦……可妖梦还是退开吧哦……",
+   "english": "Chinpo... eating kin is awful... yet Youmu will step back...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p2_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "うぅ…… におい も すがた も いや だ よ…… もう みる の は やめる よ。",
+   "chinese": "呜……又臭又难看哦……妖梦不想再盯着看了哦。",
+   "english": "Uu... cannot stand the smell or sight... stopping looking now.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t1_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ちーんぽ…… こわい よ…… め を あわせない で さがる よ……",
+   "chinese": "金寶……好渗油哦……不跟它对上视线赶紧退开哦……",
+   "english": "Chinpo... terrifying... avoiding eye contact and backing off...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t2_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ゆぅ…… ごめん よ…… ようむ じゃ どう に も できない よ……",
+   "chinese": "油呜……对不起哦……光靠妖梦实在没法子哦……",
+   "english": "Yuu... sorry... Youmu cannot do anything about this...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_r1_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ちーんぽ…… はじ しらず め、 あきれて もの も いえない よ。",
+   "chinese": "金寶……不知羞耻的家伙，实在懒得跟它啰嗦哦。",
+   "english": "Chinpo... shameless wretch, too disgusted to even speak.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_c1_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ちっ、 きたない まね を！ かって に やってろ よ、 ばか やろう！",
+   "chinese": "切，搞出这么肮脏的勾当！随你去吧哦，蠢家伙！",
+   "english": "Tch, filthy stunt! Suit yourself then, idiot!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_w1_corpse_eater_unwilling",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_unwilling"
+   ],
+   "japanese": "ちーんぽ…… ほんとう は とめたい の に…… ごめん よ……",
+   "chinese": "金寶……其实真想拦下来的……对不起哦……",
+   "english": "Chinpo... really wished I could stop it... sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.cs_p1_corpse_eater_ashamed",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ゆわっ…… ごめん なさい よぉ…… おなか が すきすぎ て……",
+   "chinese": "油哇……对不起哟……实在饿得受不了才……",
+   "english": "Yuwa... I am sorry... tummy was just way too empty...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_p2_corpse_eater_ashamed",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "うぅっ…… ごめん ね…… れいむ、 すぐ に あっち へ いく よ……",
+   "chinese": "呜……对不起呢……灵梦这就到别处去哟……",
+   "english": "Uu... sorry... Reimu will leave right away...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_t1_corpse_eater_ashamed",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ひゃぅっ…… おこらないで よぉ…… いま にげる から ぶたないで……！",
+   "chinese": "呀呜……别生气嘛哟……灵梦这就逃走，千万别打过来……！",
+   "english": "Hyau... do not be mad... running away now, do not hit me...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_t2_corpse_eater_ashamed",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ゆぅぅ…… わるかった よぉ…… ぽんぽん が からっぽ だった だけ なの……！",
+   "chinese": "油呜呜……是灵梦错了呀……只是彭彭实在空得发慌才……！",
+   "english": "Yuuu... Reimu was wrong... tummy was just so empty...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_r1_corpse_eater_ashamed",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "うぐっ…… べつ に たべたかった わけ じゃ ない よ…… いく よ！",
+   "chinese": "呜咕……又不是真的想吃才这样的哟……走就是了！",
+   "english": "Ugh... not like Reimu wanted to eat it... I am going!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.cs_c1_corpse_eater_ashamed",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ちっ、 わかった よ！ こんな ところ すぐ でてく よ！",
+   "chinese": "切，知道了哟！这种地方马上就离开哟！",
+   "english": "Tch, fine, got it! Leaving this spot right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.cs_w1_corpse_eater_ashamed",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ほんとう に ごめん ね…… くるしく て しかたなかった の だよ……",
+   "chinese": "真的对不起呢……饿得快死掉了实在没法子才这样的哟……",
+   "english": "Truly sorry... starving so badly there was no other way...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.cs_p1_corpse_eater_ashamed",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ゆわっ！ わるかった ぜ…… まりさ だっ て ひっし だった の ぜ……",
+   "chinese": "油哇！是魔理沙不对贼……实在是饿昏头拼命了贼……",
+   "english": "Yuwa! My bad, ze... Marisa was desperate...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_p2_corpse_eater_ashamed",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "うぐっ…… わかった ぜ、 すぐ に さがる ぜ…… ごめん な ぜ……",
+   "chinese": "呜咕……知道了贼，马上退开就是贼……对不住贼……",
+   "english": "Ugh... got it, ze, backing off right now... sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_t1_corpse_eater_ashamed",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ひっ…… ご、 ごめん ぜ！ もう さわらない から ゆるして くれ ぜ……！",
+   "chinese": "呀……对、对不起贼！再也不敢碰了求饶命贼……！",
+   "english": "Eek... s-sorry, ze! Will not touch it again, forgive me...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_t2_corpse_eater_ashamed",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ゆぅっ…… まりさ が わるかった ぜ…… いま にげる ぜ……！",
+   "chinese": "油呜……都是魔理沙错了贼……这就远远逃走贼……！",
+   "english": "Yuu... Marisa was bad, ze... running away right now...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_r1_corpse_eater_ashamed",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "くそっ…… みつかった か ぜ…… こんな はじ、 すぐ に いく ぜ！",
+   "chinese": "可恶……还是被发现了贼……真丢脸，马上走贼！",
+   "english": "Darn it... caught red-handed, ze... how shameful, leaving!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.cs_c1_corpse_eater_ashamed",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ちっ、 わかった よ ぜ！ べつ の ごはん を さがし に いく ぜ！",
+   "chinese": "切，行了吧贼！魔理沙自己去找别的吃的贼！",
+   "english": "Tch, alright already, ze! Going to find other food!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.cs_w1_corpse_eater_ashamed",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "すまない な ぜ…… ほかに たべる もの が なくて つい…… いく ぜ。",
+   "chinese": "实在抱歉贼……周围一点吃的都没找到才一时糊涂……这就走贼。",
+   "english": "Sorry about that, ze... had nothing else to eat... heading off.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.cs_p1_corpse_eater_ashamed",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ゆっ…… ごめんなさい わ…… うえ には かてなかった の わ……",
+   "chinese": "油……对不起哇……实在是挨不住饥饿了呢哇……",
+   "english": "Yu... sorry... could not beat the hunger...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_p2_corpse_eater_ashamed",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "うぅっ…… みっともない ところ を みられた わ…… すぐ いく わ……",
+   "chinese": "呜……这副丢脸的样子竟然被看见了哇……马上走呢……",
+   "english": "Uu... seen in such an unseemly state... leaving at once...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_t1_corpse_eater_ashamed",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "きゃぅっ…… ゆるして わ…… もう ちかづかない から ゆび を とめて……！",
+   "chinese": "呀呜……饶了爱丽丝哇……再也不敢靠近了请停手……！",
+   "english": "Kyah... forgive me... will not come near again, please stop...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_t2_corpse_eater_ashamed",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ゆぅっ…… ごめんなさい…… とかいは と は いえない まね した わ……",
+   "chinese": "油呜……对不起……做出这么一点也不都会派的事真是没脸见油哇……",
+   "english": "Yuu... sorry... did something utterly un-city-sect...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_r1_corpse_eater_ashamed",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "くっ…… ありす が こんな に みぐるしい こと を…… すぐ に さがる わ！",
+   "chinese": "唔……爱丽丝竟然沦落到做这种丢脸事……这就退开哇！",
+   "english": "Ugh... Alice stooping so low... stepping back at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.cs_c1_corpse_eater_ashamed",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "わかってる わ よ！ そんなに わめかなく て も いま はなれる わ！",
+   "chinese": "知道啦哇哟！用不着这么大喊大叫，爱丽丝现在就走哇！",
+   "english": "I hear you! No need to scream, Alice is leaving now!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.cs_w1_corpse_eater_ashamed",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ほんとう に すまない わ…… わるい こと だ と は わかって いた の に……",
+   "chinese": "实在太抱歉了哇……明明心里知道不该这样的呢……",
+   "english": "Truly sorry... knew all along how wrong it was...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.cs_p1_corpse_eater_ashamed",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "みゃわっ！ ごめん よー…… おなか ペコペコ だった の よー……",
+   "chinese": "喵哇！对不起哟——……实在饿得前胸贴后背了哟——……",
+   "english": "Myawa! Sorry... tummy was just completely empty...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_p2_corpse_eater_ashamed",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ゆぅ…… ちぇん、 もう やめる よー…… あっち へ いく よー……",
+   "chinese": "油呜……橙不吃了哟——……这就跑去那边哟——……",
+   "english": "Yuu... Chen is stopping... going over there now...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_t1_corpse_eater_ashamed",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "うみゃぁっ！ こわい よー！ ごめんなさい、 ちぇん いま にげる よー……！",
+   "chinese": "呜喵啊！好凶好可怕哟——！对不起，橙这就逃走哟——……！",
+   "english": "Umyaa! So scary! Sorry, Chen is running away right now...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_t2_corpse_eater_ashamed",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ひゃぅ…… もう しない よー…… たたかない で よー……！",
+   "chinese": "呀呜……再也不敢了哟——……别追着打橙哟——……！",
+   "english": "Hyau... will not do it again... do not hit Chen...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_r1_corpse_eater_ashamed",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "わかる よー、 わるい こと した よー…… ちぇん すぐ どく よー！",
+   "chinese": "瓦卡鲁哟——，橙知道自己干坏事了哟——……马上就让开哟——！",
+   "english": "Chen gets it, did a bad thing... getting out of the way right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.cs_c1_corpse_eater_ashamed",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ちっ、 しかたない よー！ べつ の えさ さがし に いく よー！",
+   "chinese": "切，没办法哟——！橙去别处找东西吃就是了哟——！",
+   "english": "Tch, fine! Going to find some other food!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.cs_w1_corpse_eater_ashamed",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ごめん ねー…… うごけない くらい へってた の よー…… いく よー。",
+   "chinese": "对不起哟——……饿得快走不动了才……橙这就走哟——。",
+   "english": "Sorry... too starved to even move... heading off now.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_p1_corpse_eater_ashamed",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "むきゅっ…… ごめんなさい わ…… きんき だ と わかって いながら……",
+   "chinese": "姆啾……对不起哇……明明知道这是禁忌却……",
+   "english": "Mukyu... I am sorry... knowing full well it was taboo...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_p2_corpse_eater_ashamed",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "はぁ、 はぁ…… もう がまん が できなくて…… すぐ はなれる わ……",
+   "chinese": "呼、呼……实在是饿到极限撑不住了才……这就退开哇……",
+   "english": "Hah, hah... could hold out no longer... stepping back now...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_t1_corpse_eater_ashamed",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "むきゅぅっ！ こわい わ…… いま さがる から おこらないで わ……！",
+   "chinese": "姆啾呜！好可怕哇……帕秋莉这就退下，请不要生气哇……！",
+   "english": "Mukyuu! So frightening... stepping back now, please do not be angry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_t2_corpse_eater_ashamed",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "うぅっ…… ごめん なさい…… ふらふら して みさかい が なかった わ……",
+   "chinese": "呜……对不起……头昏眼花的实在没顾上体面哇……",
+   "english": "Uu... sorry... so dizzy with hunger I lost all sense...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_r1_corpse_eater_ashamed",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "くっ…… ぱちゅりー と した こと が はずかしい わ…… いく わ！",
+   "chinese": "唔……帕秋莉竟做出如此丢脸的事……马上就走哇！",
+   "english": "Ugh... how shameful of Patchouli... leaving right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.cs_c1_corpse_eater_ashamed",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ちっ…… りくつ は わかって いる わ、 さっさと たちさる わ よ！",
+   "chinese": "切……道理帕秋莉自己懂哇，用不着你说这就走哇哟！",
+   "english": "Tch... I know the logic well enough, leaving at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.cs_w1_corpse_eater_ashamed",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "むきゅ…… すまない こと を した わ…… もう じゃま は しない わ……",
+   "chinese": "姆啾……做了愧疚的事哇……不会再来打扰了呢……",
+   "english": "Mukyu... what an awful thing I did... will disturb no more...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_l1_corpse_eater_ashamed",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "むきゅ…… まこと に もうしわけ ありません…… すぐ に たちさります わ。",
+   "chinese": "姆啾……实在万分抱歉……帕秋莉立刻离开这里哇。",
+   "english": "Mukyu... my sincerest apologies... leaving at once.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p1_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "みょんっ…… おきて を やぶって すまない みょん…… すぐ いく よ……",
+   "chinese": "咪呦……打破规矩真愧疚妙……妖梦这就走哦……",
+   "english": "Myon... sorry for breaking the rule, myon... leaving now...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p2_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "うぅ…… おなか が すきすぎ て まいった みょん…… ごめん ね……",
+   "chinese": "呜……实在是饿过头糊涂了妙……对不起……",
+   "english": "Uu... starvation clouded my head, myon... sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t1_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "みょんわっ！ こわい よ…… ようむ が わるかった みょん、 にげる よ……！",
+   "chinese": "咪呦哇！好可怕哦……是妖梦错了妙，这就逃走哦……！",
+   "english": "Myonwa! Scary... Youmu was wrong, myon, running away...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t2_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ゆぅ…… はじ さらし だ みょん…… もう ちかづかない よ……",
+   "chinese": "油呜……真是丢尽脸面了妙……再也不靠近了哦……",
+   "english": "Yuu... put myself to shame, myon... will not come near again...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_r1_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "くっ…… 観楼剣 に めんじて はじを しった みょん！ さがる よ！",
+   "chinese": "唔……对不起观楼剑，妖梦认栽了妙！这就退下哦！",
+   "english": "Ugh... shamed before the Kanroken, myon! Stepping back!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.cs_c1_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "わかった よ、 いけば いい ん だ ろう みょん！ ちっ……",
+   "chinese": "知道了哦，走就是了吧妙！切……",
+   "english": "Got it, fine, I am going, myon! Tch...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.cs_w1_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "みょん…… ゆるされない こと を した みょん…… ほんとう に ごめん ね……",
+   "chinese": "咪呦……做了不该做的事妙……真的对不起……",
+   "english": "Myon... did something unforgivable, myon... truly sorry...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p1_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ちーんぽ…… すまない よ…… ようむ、 つい ほおばって しまった よ……",
+   "chinese": "金寶……真对不住哦……妖梦饿糊涂了才忍不住咬下去哦……",
+   "english": "Chinpo... sorry... hunger drove Youmu to bite...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p2_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "うぅ…… もう やめる よ…… はずかしい まね を した よ……",
+   "chinese": "呜……这就停下来哦……干了这么丢脸的事哦……",
+   "english": "Uu... stopping now... what a shameful act...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t1_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ちーんぽわっ！ ゆるして よ…… ようむ、 すぐ に さがる よ……！",
+   "chinese": "金寶哇！饶了妖梦吧哦……妖梦这就逃走哦……！",
+   "english": "Chinpowah! Forgive me... Youmu is backing off at once...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t2_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ゆぅ…… こわい よ…… おなか が すいて しかたなかった の に……",
+   "chinese": "油呜……好可怕哦……明明是饿得实在撑不住了才……",
+   "english": "Yuu... scary... was just starving with no other way...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_r1_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ちーんぽ…… ぶれい を わびる よ！ いさぎよく ひく よ！",
+   "chinese": "金寶……是妖梦失礼了哦！这就干脆退下哦！",
+   "english": "Chinpo... apologizing for the offense! Retreating cleanly!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_c1_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ちっ、 うるさい よ！ もう くわない から ほっとけ よ！",
+   "chinese": "切，真啰嗦哦！不吃就是了别再盯过来哦！",
+   "english": "Tch, noisy! Not eating anymore, leave me alone!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_w1_corpse_eater_ashamed",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_ashamed"
+   ],
+   "japanese": "ちーんぽ…… いたましい こと を した よ…… ごめん よ……",
+   "chinese": "金寶……实在对不起你哦……妖梦这就走……",
+   "english": "Chinpo... what a cruel thing I did... forgive me...",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.cs_p1_corpse_eater_defiant",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ！ じゃま しないで よ！ たべなきゃ れいむ が しんじゃう よ！",
+   "chinese": "噗咕——！别挡路哟！再不吃东西灵梦就要饿死了哟！",
+   "english": "Puff! Stop getting in the way! Reimu will starve to death without eating!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_p2_corpse_eater_defiant",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "しる もん か よ！ ぽんぽん が ぺこぺこ なの に がまん できる か よ！",
+   "chinese": "谁管得了那么多哟！彭彭都快饿扁了哪还忍得住哟！",
+   "english": "Who cares! With tummy this empty, how could Reimu hold back!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "reimu.adult.cs_t1_corpse_eater_defiant",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ…… どいて よぉ…… こわい けど たべなきゃ むり なの……！",
+   "chinese": "噗咕——……让开呀……灵梦也很怕，可不吃真的撑不住了……！",
+   "english": "Puff... move aside... scared, yet Reimu will die without eating...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_t2_corpse_eater_defiant",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "うぅ…… じゃま する な よぉ…… れいむ だっ て いきたい の に……！",
+   "chinese": "呜……别拦着灵梦呀……灵梦也想活下去油库里啊……！",
+   "english": "Uu... do not block me... Reimu wants to live too...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.cs_r1_corpse_eater_defiant",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ！ れいむ の まえ に たつ なら ようしゃ しない よ！",
+   "chinese": "噗咕——！敢挡在灵梦面前可不客气哟！",
+   "english": "Puff! Stand in Reimu way and get no mercy!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.cs_c1_corpse_eater_defiant",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "おまえ に なん の けんり が ある の よ！ さっさと どけ よ！",
+   "chinese": "轮得到你来管吗哟！不想挨撞赶紧让开哟！",
+   "english": "What right do you have to stop me! Get out of the way!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.cs_w1_corpse_eater_defiant",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ごめん ね…… で も いきる ため に ゆずれない の だよ、 どいて……！",
+   "chinese": "对不起呢……可为了活下去绝对不能让步呀，快让开……！",
+   "english": "Sorry... yet to survive, Reimu cannot yield—move aside...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.cs_p1_corpse_eater_defiant",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ！ うるさい ぜ！ はら が へったら しかたない だろ ぜ！",
+   "chinese": "噗咕——！吵死了贼！饿成这样谁还管得了规矩贼！",
+   "english": "Puff! Shut up, ze! Starving this bad leaves no choice!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_p2_corpse_eater_defiant",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "どけ よ ぜ！ まりさ は いきる ため に くう だけ だ ぜ！",
+   "chinese": "让开贼！魔理沙只是为了活下去才吃一口贼！",
+   "english": "Move it, ze! Marisa is just eating to stay alive!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "marisa.adult.cs_t1_corpse_eater_defiant",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷ、 ぷくーっ！ まりさ だっ て ひっし なの ぜ…… じゃま する な ぜ……！",
+   "chinese": "噗、噗咕——！魔理沙也是拼了命才吃的贼……别挡路贼……！",
+   "english": "P-puff! Marisa is desperate too, ze... do not get in the way...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_t2_corpse_eater_defiant",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "うぅっ…… どいて くれ よ ぜ…… たべなきゃ たおれちゃう ぜ……！",
+   "chinese": "呜呜……求你让开点吧贼……再不吃就要倒下了贼……！",
+   "english": "Uu... move aside, ze... will collapse without food...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.cs_r1_corpse_eater_defiant",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ！ まりさ を とめよう なんて ひゃくねん はやい の ぜ！",
+   "chinese": "噗咕——！想拦住魔理沙还早了一百年贼！",
+   "english": "Puff! A hundred years too early to stop Marisa, ze!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.cs_c1_corpse_eater_defiant",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "もんく が ある なら かかって こい ぜ！ まとめて けちらして やる ぜ！",
+   "chinese": "有意见就放马过来贼！看魔理沙把你一起撞飞贼！",
+   "english": "Got a complaint, bring it on, ze! I will send you packing!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.cs_w1_corpse_eater_defiant",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "わるい が まりさ も しぬ わけ に いかない ぜ！ そこ を どけ ぜ！",
+   "chinese": "抱歉了可魔理沙也不能饿死在这里贼！快让开贼！",
+   "english": "Sorry, yet Marisa cannot die here either, ze! Step aside!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.cs_p1_corpse_eater_defiant",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ！ じぶん の こと も かんがえなさい わ！ どきなさい！",
+   "chinese": "噗咕——！也替饿得快死掉的油想想哇！快让开呢！",
+   "english": "Puff! Think about starving too! Get out of the way!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_p2_corpse_eater_defiant",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "うるさい わ ね！ たべなきゃ しんで しまう の に どう しろ と いう の わ！",
+   "chinese": "吵死了哇呢！不吃就要饿死，难道让爱丽丝干等死吗哇！",
+   "english": "Be quiet! I will die without eating—what else do you expect!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "alice.adult.cs_t1_corpse_eater_defiant",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ…… こんな こと したく ない わ…… で も いきなきゃ なら ない の……！",
+   "chinese": "噗咕——……爱丽丝也不想这样哇……可活下去才是最要紧的呢……！",
+   "english": "Puff... Alice does not want this... yet survival comes first...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_t2_corpse_eater_defiant",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "うぅ…… こない で わ…… おなか が すきすぎ て とまれない の わ……！",
+   "chinese": "呜……别过来哇……实在太饿了停不下来呢……！",
+   "english": "Uu... stay back... too starved to stop now...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.cs_r1_corpse_eater_defiant",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ！ ありす が いきる ため なの、 やばん な まね は おまえ の ほう わ！",
+   "chinese": "噗咕——！爱丽丝是为了活命，硬拦着饿油才不讲体面哇！",
+   "english": "Puff! Alice is surviving—blocking a starving yukkuri is what is uncouth!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.cs_c1_corpse_eater_defiant",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "どきなさい いなかもの！ ありす の ごはん を じゃま する な わ！",
+   "chinese": "滚开乡下油！不许妨碍爱丽丝进食哇！",
+   "english": "Step aside, bumpkin! Do not interfere with Alice meal!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.cs_w1_corpse_eater_defiant",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "しる もん か わ…… せめて いきのびないと はなし に ならない わ……！",
+   "chinese": "顾不上那么多了哇……至少先活下来才能讲别的呢……！",
+   "english": "Cannot afford to care... staying alive comes before anything else...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.cs_p1_corpse_eater_defiant",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ！ しゃーっ！ じゃま する なら かみつく よー！",
+   "chinese": "噗咕——！哈——！再挡路橙就咬你了哟——！",
+   "english": "Puff! Hiss! Keep blocking and Chen will bite!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_p2_corpse_eater_defiant",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ちぇん、 おなか すいて たえられない よー！ どいて よー！",
+   "chinese": "橙实在饿得受不了了哟——！快让开哟——！",
+   "english": "Chen is too hungry to bear it! Get out of the way!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "chen.adult.cs_t1_corpse_eater_defiant",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ…… わかる よー、 わるい けど たべなきゃ しぬ よー……！",
+   "chinese": "噗咕——……瓦卡鲁哟——，虽说不对可不吃会死哟——……！",
+   "english": "Puff... Chen knows it is wrong, yet without food I will die...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_t2_corpse_eater_defiant",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "みゃぅ…… ちかづかない で よー…… ひとくち だけ なの よー……！",
+   "chinese": "喵呜……别逼过来哟——……就让橙吃一小口嘛哟——……！",
+   "english": "Myau... stay back... just one little bite...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.cs_r1_corpse_eater_defiant",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ！ ちぇん に つかまる まえ に あっち いけ よー！",
+   "chinese": "噗咕——！趁橙没扑上去前赶紧滚远点哟——！",
+   "english": "Puff! Clear out before Chen pounces on you!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.cs_c1_corpse_eater_defiant",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "うるさい よー！ ほね まで かじられる の が いや なら どけ よー！",
+   "chinese": "吵死了哟——！不想一起挨咬就给橙滚开哟——！",
+   "english": "Shut up! Move aside unless you want to get bitten too!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.cs_w1_corpse_eater_defiant",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ごめん ねー…… で も おなか ペコペコ なの は ほんと なの よー……！",
+   "chinese": "对不起哟——……可饿得快垮掉是真的嘛哟——……！",
+   "english": "Sorry... yet starving this badly is real...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_p1_corpse_eater_defiant",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "むきゅっ！ ぷくーっ！ きれいごと じゃ いきられない わ！ どきなさい！",
+   "chinese": "姆啾！噗咕——！光讲漂亮话填不饱肚子哇！让开哇！",
+   "english": "Mukyu! Puff! Fine words cannot fill an empty stomach! Move!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_p2_corpse_eater_defiant",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "いきる ため に えいよう が ひつよう わ！ じゃま する な わ！",
+   "chinese": "为了活下去必须补充营养哇！别挡路哇！",
+   "english": "Need nutrition to stay alive! Do not interfere!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "patchouli.adult.cs_t1_corpse_eater_defiant",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ…… はぁ、 はぁ…… たべなきゃ ぱちゅりー が たおれる わ……！",
+   "chinese": "噗咕——……呼、呼……再不吃帕秋莉就要倒下了哇……！",
+   "english": "Puff... hah, hah... without eating, Patchouli will collapse...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_t2_corpse_eater_defiant",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "むきゅぅ…… どいて わ…… おねがい だから とめないで わ……！",
+   "chinese": "姆啾呜……让开哇……求你了别拦着帕秋莉哇……！",
+   "english": "Mukyuu... step aside... please do not stop me...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.cs_r1_corpse_eater_defiant",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "むきゅっ！ これ は ごうりてき な せんたく わ！ さからう な わ！",
+   "chinese": "姆啾！这是眼下唯一合理的求生选择哇！别来阻拦哇！",
+   "english": "Mukyu! This is the only rational choice! Do not oppose me!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.cs_c1_corpse_eater_defiant",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "おろかもの ね！ まんぷく の やつ に ぱちゅりー の くるしみ が わかる もの か わ！",
+   "chinese": "愚蠢的家伙呢！肚子饱的油哪懂帕秋莉饿到发昏的滋味哇！",
+   "english": "Fool! As if a full belly could understand this starvation!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.cs_w1_corpse_eater_defiant",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "むきゅ…… すまない と おもって いる わ…… で も ゆずれない の わ。",
+   "chinese": "姆啾……心里也知道愧疚哇……可这一次绝不能让步呢。",
+   "english": "Mukyu... I feel the guilt... yet this time I cannot yield.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.cs_l1_corpse_eater_defiant",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "むきゅ…… しつれい ながら、 この まま では いのち に かかわります わ。 おどき ください。",
+   "chinese": "姆啾……实在失礼，但再不进食就会丢掉性命了哇。请让开吧。",
+   "english": "Mukyu... pardon me, yet my life hangs in the balance. Kindly step aside.",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p1_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "みょん！ ぷくーっ！ いきる ため に は しかたない みょん！ どけ よ！",
+   "chinese": "咪呦！噗咕——！为了活下去也没办法妙！让开哦！",
+   "english": "Myon! Puff! No choice if I am to survive, myon! Move!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_p2_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "おきて より も いま の おなか だ みょん！ じゃま する な よ！",
+   "chinese": "眼下活命比规矩还要紧妙！别来碍事哦！",
+   "english": "Survival outweighs the rule right now, myon! Out of my way!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t1_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ぷくーっ…… みょん…… ようむ だっ て しにたく ない ん だ よ……！",
+   "chinese": "噗咕——……咪呦……妖梦也不想活活饿死在这里哦……！",
+   "english": "Puff... myon... Youmu does not want to starve to death either...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_t2_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ゆぅ…… こない で みょん…… ほんとう に もう げんかい なの よ……！",
+   "chinese": "油呜……别过来妙……妖梦真的已经撑到极限了哦……！",
+   "english": "Yuu... stay away, myon... truly at my limit right now...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.cs_r1_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "みょん！ ようむ の いちねん は ゆらがない みょん！ そこ を のけ！",
+   "chinese": "咪呦！妖梦豁出去了才不会退缩妙！给我滚开！",
+   "english": "Myon! Youmu resolve will not waver, myon! Step aside!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.cs_c1_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ちっ、 じゃまだて する なら ようしゃ しない みょん！ どく が いい よ！",
+   "chinese": "切，敢挡道的话妖梦可不会客气妙！识相的快让开哦！",
+   "english": "Tch, stand in my way and expect no mercy, myon! Move it!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.cs_w1_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "みょん…… すまない と おもいながら も、 て を どけられない みょん……！",
+   "chinese": "咪呦……心里虽然愧疚，可还是没法松口妙……！",
+   "english": "Myon... guilty as I feel, I cannot let go right now, myon...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p1_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ちーんぽ！ ぷくーっ！ はら が へったら おきて なんか しる か よ！",
+   "chinese": "金寶！噗咕——！饿成这样还管得了什么规矩哦！",
+   "english": "Chinpo! Puff! Starving like this, to heck with rules!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_p2_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "じゃま を する な よ！ ようむ は いま くわなきゃ おわり だ よ！",
+   "chinese": "别挡道哦！妖梦现在不吃上一口就要完蛋了哦！",
+   "english": "Do not block me! Youmu is done for without eating now!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t1_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ちーんぽ…… ぷくーっ！ どいて よ…… もう たおれそう なの に……！",
+   "chinese": "金寶……噗咕——！让开吧哦……都要饿晕过去了还拦着……！",
+   "english": "Chinpo... puff! Move... about to faint from hunger...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_t2_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "うぅ…… いきのびる ため だけ だ よ…… とめないで よ……！",
+   "chinese": "呜……只是为了活下来而已哦……别来拦着妖梦哦……！",
+   "english": "Uu... just doing what it takes to survive... do not stop me...!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_r1_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ちーんぽ！ かくご は できてる よ！ さからう なら あいて に なる よ！",
+   "chinese": "金寶！妖梦早就下定决心了哦！敢拦就奉陪到底哦！",
+   "english": "Chinpo! Youmu is resolved! Oppose me and face the fight!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_c1_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ちーんぽ！ うるさい やつ だ な よ！ さっさと きえろ よ！",
+   "chinese": "金寶！真是个啰嗦的家伙哦！赶紧给妖梦滚开哦！",
+   "english": "Chinpo! What a loudmouth! Get out of my sight!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.cs_w1_corpse_eater_defiant",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "corpse_eater_defiant"
+   ],
+   "japanese": "ちーんぽ…… ゆるして くれ と は いわない よ…… で も いきる よ！",
+   "chinese": "金寶……不求谁原谅了哦……可妖梦一定要活下来哦！",
+   "english": "Chinpo... not asking forgiveness... yet Youmu will live!",
+   "origin": "project-original",
+   "basis": "wp-lines-corpse-social: F13 species-distinct adult lines for corpse guard and carrion social events; project-original wording",
+   "variant": "warm"
   }
  ]
 }

@@ -123,6 +123,7 @@ URGENT_EVENTS = {
     'heat_start', 'shaken_after', 'question_slip', 'lie_broken',
     'hull_feels_heavy_warm', 'hull_feels_heavy_cold', 'flick_cry_out',
     'kin_plea_nuzzle_more', 'kin_plea_kowtow_more', 'kin_plea_cry_more', 'kin_grip_cry', 'kin_released_sob',
+    'corpse_eater_seen',
 }
 ANGRY_EVENTS = {
     'fume', 'puff', 'food_complain', 'food_grudge', 'food_spit', 'beg_curse', 'beg_grudge',
@@ -139,6 +140,7 @@ ANGRY_EVENTS = {
     'pit_order', 'wait_impatient', 'renamed_upset', 'mood_bad', 'question_deny',
     'wait_again_puff', 'wait_again_shrug', 'wake_grumpy',
     'kin_charge', 'kin_charge_more', 'jealous_puff', 'jealous_shove',
+    'corpse_guard_drive', 'corpse_eater_defiant',
 }
 SAD_EVENTS = {
     'hungry', 'famine', 'cold', 'mourn_miss', 'mourn_recall', 'mourn_sob', 'family_died',
@@ -161,6 +163,7 @@ SAD_EVENTS = {
     'kin_plea_nuzzle', 'kin_plea_kowtow', 'kin_plea_cry', 'kin_reunion', 'kin_huddle', 'kin_lift_tense',
     'owner_welcome_hang_back', 'jealous_gave_up', 'quarrel_apology',
     'kin_comfort_come', 'kin_comfort_pressed', 'kin_comfort_received',
+    'corpse_guard_relent', 'corpse_guard_give_up', 'corpse_eater_unwilling', 'corpse_eater_ashamed',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',

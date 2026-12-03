@@ -271428,6 +271428,4556 @@
     "quirk": "kinbao"
   },
   {
+    "id": "reimu.adult.cs_p1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 62,
+    "sound": "voice.original.reimu.adult.cs_p1_corpse_eater_seen"
+  },
+  {
+    "id": "reimu.adult.cs_p2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.reimu.adult.cs_p2_corpse_eater_seen"
+  },
+  {
+    "id": "reimu.adult.cs_t1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 71,
+    "sound": "voice.original.reimu.adult.cs_t1_corpse_eater_seen",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_t2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.reimu.adult.cs_t2_corpse_eater_seen",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_r1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_r1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.reimu.adult.cs_r1_corpse_eater_seen",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.adult.cs_c1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_c1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.reimu.adult.cs_c1_corpse_eater_seen",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.adult.cs_w1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_w1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.reimu.adult.cs_w1_corpse_eater_seen",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.cs_p1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 53,
+    "sound": "voice.original.marisa.adult.cs_p1_corpse_eater_seen"
+  },
+  {
+    "id": "marisa.adult.cs_p2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.marisa.adult.cs_p2_corpse_eater_seen"
+  },
+  {
+    "id": "marisa.adult.cs_t1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.marisa.adult.cs_t1_corpse_eater_seen",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_t2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 63,
+    "sound": "voice.original.marisa.adult.cs_t2_corpse_eater_seen",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_r1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_r1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.marisa.adult.cs_r1_corpse_eater_seen",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.adult.cs_c1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_c1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.marisa.adult.cs_c1_corpse_eater_seen",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.adult.cs_w1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_w1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.marisa.adult.cs_w1_corpse_eater_seen",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.adult.cs_p1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.alice.adult.cs_p1_corpse_eater_seen"
+  },
+  {
+    "id": "alice.adult.cs_p2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.alice.adult.cs_p2_corpse_eater_seen"
+  },
+  {
+    "id": "alice.adult.cs_t1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.alice.adult.cs_t1_corpse_eater_seen",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_t2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 64,
+    "sound": "voice.original.alice.adult.cs_t2_corpse_eater_seen",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_r1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_r1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.alice.adult.cs_r1_corpse_eater_seen",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.adult.cs_c1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_c1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.alice.adult.cs_c1_corpse_eater_seen",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.adult.cs_w1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_w1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.alice.adult.cs_w1_corpse_eater_seen",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.adult.cs_p1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 52,
+    "sound": "voice.original.chen.adult.cs_p1_corpse_eater_seen"
+  },
+  {
+    "id": "chen.adult.cs_p2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 60,
+    "sound": "voice.original.chen.adult.cs_p2_corpse_eater_seen"
+  },
+  {
+    "id": "chen.adult.cs_t1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 56,
+    "sound": "voice.original.chen.adult.cs_t1_corpse_eater_seen",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_t2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 58,
+    "sound": "voice.original.chen.adult.cs_t2_corpse_eater_seen",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_r1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_r1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 52,
+    "sound": "voice.original.chen.adult.cs_r1_corpse_eater_seen",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.adult.cs_c1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_c1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 58,
+    "sound": "voice.original.chen.adult.cs_c1_corpse_eater_seen",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.adult.cs_w1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_w1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 65,
+    "sound": "voice.original.chen.adult.cs_w1_corpse_eater_seen",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_p1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.patchouli.adult.cs_p1_corpse_eater_seen"
+  },
+  {
+    "id": "patchouli.adult.cs_p2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.patchouli.adult.cs_p2_corpse_eater_seen"
+  },
+  {
+    "id": "patchouli.adult.cs_t1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.patchouli.adult.cs_t1_corpse_eater_seen",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_t2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.patchouli.adult.cs_t2_corpse_eater_seen",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_r1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_r1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.patchouli.adult.cs_r1_corpse_eater_seen",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.adult.cs_c1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_c1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.patchouli.adult.cs_c1_corpse_eater_seen",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.adult.cs_w1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_w1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.patchouli.adult.cs_w1_corpse_eater_seen",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_l1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_l1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.patchouli.adult.cs_l1_corpse_eater_seen",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.myon.miyo.adult.cs_p1_corpse_eater_seen",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.myon.miyo.adult.cs_p2_corpse_eater_seen",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.myon.miyo.adult.cs_t1_corpse_eater_seen",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.myon.miyo.adult.cs_t2_corpse_eater_seen",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_r1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_r1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.myon.miyo.adult.cs_r1_corpse_eater_seen",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.adult.cs_c1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_c1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.myon.miyo.adult.cs_c1_corpse_eater_seen",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.adult.cs_w1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_w1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.myon.miyo.adult.cs_w1_corpse_eater_seen",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 71,
+    "sound": "voice.original.myon.kinbao.adult.cs_p1_corpse_eater_seen",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.myon.kinbao.adult.cs_p2_corpse_eater_seen",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.myon.kinbao.adult.cs_t1_corpse_eater_seen",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t2_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t2_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.myon.kinbao.adult.cs_t2_corpse_eater_seen",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_r1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_r1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.myon.kinbao.adult.cs_r1_corpse_eater_seen",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_c1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_c1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.myon.kinbao.adult.cs_c1_corpse_eater_seen",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_w1_corpse_eater_seen",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_w1_corpse_eater_seen",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.myon.kinbao.adult.cs_w1_corpse_eater_seen",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.adult.cs_p1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 61,
+    "sound": "voice.original.reimu.adult.cs_p1_corpse_guard_drive"
+  },
+  {
+    "id": "reimu.adult.cs_p2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 63,
+    "sound": "voice.original.reimu.adult.cs_p2_corpse_guard_drive"
+  },
+  {
+    "id": "reimu.adult.cs_t1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 63,
+    "sound": "voice.original.reimu.adult.cs_t1_corpse_guard_drive",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_t2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.reimu.adult.cs_t2_corpse_guard_drive",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_r1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_r1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.reimu.adult.cs_r1_corpse_guard_drive",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.adult.cs_c1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_c1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.reimu.adult.cs_c1_corpse_guard_drive",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.adult.cs_w1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_w1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.reimu.adult.cs_w1_corpse_guard_drive",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.cs_p1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.marisa.adult.cs_p1_corpse_guard_drive"
+  },
+  {
+    "id": "marisa.adult.cs_p2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 67,
+    "sound": "voice.original.marisa.adult.cs_p2_corpse_guard_drive"
+  },
+  {
+    "id": "marisa.adult.cs_t1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.marisa.adult.cs_t1_corpse_guard_drive",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_t2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.marisa.adult.cs_t2_corpse_guard_drive",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_r1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_r1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.marisa.adult.cs_r1_corpse_guard_drive",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.adult.cs_c1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_c1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.marisa.adult.cs_c1_corpse_guard_drive",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.adult.cs_w1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_w1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.marisa.adult.cs_w1_corpse_guard_drive",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.adult.cs_p1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.alice.adult.cs_p1_corpse_guard_drive"
+  },
+  {
+    "id": "alice.adult.cs_p2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.alice.adult.cs_p2_corpse_guard_drive"
+  },
+  {
+    "id": "alice.adult.cs_t1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.alice.adult.cs_t1_corpse_guard_drive",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_t2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.alice.adult.cs_t2_corpse_guard_drive",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_r1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_r1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.alice.adult.cs_r1_corpse_guard_drive",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.adult.cs_c1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_c1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.alice.adult.cs_c1_corpse_guard_drive",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.adult.cs_w1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_w1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.alice.adult.cs_w1_corpse_guard_drive",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.adult.cs_p1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 61,
+    "sound": "voice.original.chen.adult.cs_p1_corpse_guard_drive"
+  },
+  {
+    "id": "chen.adult.cs_p2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 62,
+    "sound": "voice.original.chen.adult.cs_p2_corpse_guard_drive"
+  },
+  {
+    "id": "chen.adult.cs_t1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 64,
+    "sound": "voice.original.chen.adult.cs_t1_corpse_guard_drive",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_t2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.chen.adult.cs_t2_corpse_guard_drive",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_r1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_r1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 60,
+    "sound": "voice.original.chen.adult.cs_r1_corpse_guard_drive",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.adult.cs_c1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_c1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 65,
+    "sound": "voice.original.chen.adult.cs_c1_corpse_guard_drive",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.adult.cs_w1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_w1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 64,
+    "sound": "voice.original.chen.adult.cs_w1_corpse_guard_drive",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_p1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.patchouli.adult.cs_p1_corpse_guard_drive"
+  },
+  {
+    "id": "patchouli.adult.cs_p2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.patchouli.adult.cs_p2_corpse_guard_drive"
+  },
+  {
+    "id": "patchouli.adult.cs_t1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.patchouli.adult.cs_t1_corpse_guard_drive",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_t2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.patchouli.adult.cs_t2_corpse_guard_drive",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_r1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_r1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.patchouli.adult.cs_r1_corpse_guard_drive",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.adult.cs_c1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_c1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.patchouli.adult.cs_c1_corpse_guard_drive",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.adult.cs_w1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_w1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.patchouli.adult.cs_w1_corpse_guard_drive",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_l1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_l1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.patchouli.adult.cs_l1_corpse_guard_drive",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.myon.miyo.adult.cs_p1_corpse_guard_drive",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.myon.miyo.adult.cs_p2_corpse_guard_drive",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.myon.miyo.adult.cs_t1_corpse_guard_drive",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 90,
+    "sound": "voice.original.myon.miyo.adult.cs_t2_corpse_guard_drive",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_r1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_r1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.myon.miyo.adult.cs_r1_corpse_guard_drive",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.adult.cs_c1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_c1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.myon.miyo.adult.cs_c1_corpse_guard_drive",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.adult.cs_w1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_w1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.myon.miyo.adult.cs_w1_corpse_guard_drive",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.myon.kinbao.adult.cs_p1_corpse_guard_drive",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.myon.kinbao.adult.cs_p2_corpse_guard_drive",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.myon.kinbao.adult.cs_t1_corpse_guard_drive",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t2_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t2_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.myon.kinbao.adult.cs_t2_corpse_guard_drive",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_r1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_r1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.myon.kinbao.adult.cs_r1_corpse_guard_drive",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_c1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_c1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.myon.kinbao.adult.cs_c1_corpse_guard_drive",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_w1_corpse_guard_drive",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_w1_corpse_guard_drive",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.myon.kinbao.adult.cs_w1_corpse_guard_drive",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.adult.cs_p1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.reimu.adult.cs_p1_corpse_guard_relent"
+  },
+  {
+    "id": "reimu.adult.cs_p2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.reimu.adult.cs_p2_corpse_guard_relent"
+  },
+  {
+    "id": "reimu.adult.cs_t1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.reimu.adult.cs_t1_corpse_guard_relent",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_t2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.reimu.adult.cs_t2_corpse_guard_relent",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_r1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_r1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 126,
+    "sound": "voice.original.reimu.adult.cs_r1_corpse_guard_relent",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.adult.cs_c1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_c1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.reimu.adult.cs_c1_corpse_guard_relent",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.adult.cs_w1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_w1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.reimu.adult.cs_w1_corpse_guard_relent",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.cs_p1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.marisa.adult.cs_p1_corpse_guard_relent"
+  },
+  {
+    "id": "marisa.adult.cs_p2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.marisa.adult.cs_p2_corpse_guard_relent"
+  },
+  {
+    "id": "marisa.adult.cs_t1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.marisa.adult.cs_t1_corpse_guard_relent",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_t2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.marisa.adult.cs_t2_corpse_guard_relent",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_r1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_r1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.marisa.adult.cs_r1_corpse_guard_relent",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.adult.cs_c1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_c1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.marisa.adult.cs_c1_corpse_guard_relent",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.adult.cs_w1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_w1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.marisa.adult.cs_w1_corpse_guard_relent",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.adult.cs_p1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 122,
+    "sound": "voice.original.alice.adult.cs_p1_corpse_guard_relent"
+  },
+  {
+    "id": "alice.adult.cs_p2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.alice.adult.cs_p2_corpse_guard_relent"
+  },
+  {
+    "id": "alice.adult.cs_t1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.alice.adult.cs_t1_corpse_guard_relent",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_t2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.alice.adult.cs_t2_corpse_guard_relent",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_r1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_r1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.alice.adult.cs_r1_corpse_guard_relent",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.adult.cs_c1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_c1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.alice.adult.cs_c1_corpse_guard_relent",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.adult.cs_w1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_w1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.alice.adult.cs_w1_corpse_guard_relent",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.adult.cs_p1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.chen.adult.cs_p1_corpse_guard_relent"
+  },
+  {
+    "id": "chen.adult.cs_p2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.chen.adult.cs_p2_corpse_guard_relent"
+  },
+  {
+    "id": "chen.adult.cs_t1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.chen.adult.cs_t1_corpse_guard_relent",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_t2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.chen.adult.cs_t2_corpse_guard_relent",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_r1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_r1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.chen.adult.cs_r1_corpse_guard_relent",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.adult.cs_c1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_c1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 65,
+    "sound": "voice.original.chen.adult.cs_c1_corpse_guard_relent",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.adult.cs_w1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_w1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.chen.adult.cs_w1_corpse_guard_relent",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_p1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.patchouli.adult.cs_p1_corpse_guard_relent"
+  },
+  {
+    "id": "patchouli.adult.cs_p2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.patchouli.adult.cs_p2_corpse_guard_relent"
+  },
+  {
+    "id": "patchouli.adult.cs_t1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.patchouli.adult.cs_t1_corpse_guard_relent",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_t2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.patchouli.adult.cs_t2_corpse_guard_relent",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_r1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_r1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.patchouli.adult.cs_r1_corpse_guard_relent",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.adult.cs_c1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_c1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.patchouli.adult.cs_c1_corpse_guard_relent",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.adult.cs_w1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_w1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.patchouli.adult.cs_w1_corpse_guard_relent",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_l1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_l1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.patchouli.adult.cs_l1_corpse_guard_relent",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.myon.miyo.adult.cs_p1_corpse_guard_relent",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 140,
+    "sound": "voice.original.myon.miyo.adult.cs_p2_corpse_guard_relent",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 129,
+    "sound": "voice.original.myon.miyo.adult.cs_t1_corpse_guard_relent",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 142,
+    "sound": "voice.original.myon.miyo.adult.cs_t2_corpse_guard_relent",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_r1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_r1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 144,
+    "sound": "voice.original.myon.miyo.adult.cs_r1_corpse_guard_relent",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.adult.cs_c1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_c1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 94,
+    "sound": "voice.original.myon.miyo.adult.cs_c1_corpse_guard_relent",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.adult.cs_w1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_w1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 134,
+    "sound": "voice.original.myon.miyo.adult.cs_w1_corpse_guard_relent",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 125,
+    "sound": "voice.original.myon.kinbao.adult.cs_p1_corpse_guard_relent",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 140,
+    "sound": "voice.original.myon.kinbao.adult.cs_p2_corpse_guard_relent",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 143,
+    "sound": "voice.original.myon.kinbao.adult.cs_t1_corpse_guard_relent",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t2_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t2_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 123,
+    "sound": "voice.original.myon.kinbao.adult.cs_t2_corpse_guard_relent",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_r1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_r1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.myon.kinbao.adult.cs_r1_corpse_guard_relent",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_c1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_c1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.myon.kinbao.adult.cs_c1_corpse_guard_relent",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_w1_corpse_guard_relent",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_w1_corpse_guard_relent",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 134,
+    "sound": "voice.original.myon.kinbao.adult.cs_w1_corpse_guard_relent",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.adult.cs_p1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.reimu.adult.cs_p1_corpse_guard_give_up"
+  },
+  {
+    "id": "reimu.adult.cs_p2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.reimu.adult.cs_p2_corpse_guard_give_up"
+  },
+  {
+    "id": "reimu.adult.cs_t1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.reimu.adult.cs_t1_corpse_guard_give_up",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_t2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.reimu.adult.cs_t2_corpse_guard_give_up",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_r1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_r1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.reimu.adult.cs_r1_corpse_guard_give_up",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.adult.cs_c1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_c1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.reimu.adult.cs_c1_corpse_guard_give_up",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.adult.cs_w1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_w1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.reimu.adult.cs_w1_corpse_guard_give_up",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.cs_p1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.marisa.adult.cs_p1_corpse_guard_give_up"
+  },
+  {
+    "id": "marisa.adult.cs_p2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.marisa.adult.cs_p2_corpse_guard_give_up"
+  },
+  {
+    "id": "marisa.adult.cs_t1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.marisa.adult.cs_t1_corpse_guard_give_up",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_t2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.marisa.adult.cs_t2_corpse_guard_give_up",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_r1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_r1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.marisa.adult.cs_r1_corpse_guard_give_up",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.adult.cs_c1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_c1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.marisa.adult.cs_c1_corpse_guard_give_up",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.adult.cs_w1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_w1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.marisa.adult.cs_w1_corpse_guard_give_up",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.adult.cs_p1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 124,
+    "sound": "voice.original.alice.adult.cs_p1_corpse_guard_give_up"
+  },
+  {
+    "id": "alice.adult.cs_p2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.alice.adult.cs_p2_corpse_guard_give_up"
+  },
+  {
+    "id": "alice.adult.cs_t1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.alice.adult.cs_t1_corpse_guard_give_up",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_t2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.alice.adult.cs_t2_corpse_guard_give_up",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_r1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_r1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.alice.adult.cs_r1_corpse_guard_give_up",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.adult.cs_c1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_c1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.alice.adult.cs_c1_corpse_guard_give_up",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.adult.cs_w1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_w1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.alice.adult.cs_w1_corpse_guard_give_up",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.adult.cs_p1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 90,
+    "sound": "voice.original.chen.adult.cs_p1_corpse_guard_give_up"
+  },
+  {
+    "id": "chen.adult.cs_p2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.chen.adult.cs_p2_corpse_guard_give_up"
+  },
+  {
+    "id": "chen.adult.cs_t1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.chen.adult.cs_t1_corpse_guard_give_up",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_t2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.chen.adult.cs_t2_corpse_guard_give_up",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_r1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_r1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.chen.adult.cs_r1_corpse_guard_give_up",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.adult.cs_c1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_c1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.chen.adult.cs_c1_corpse_guard_give_up",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.adult.cs_w1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_w1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.chen.adult.cs_w1_corpse_guard_give_up",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_p1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 129,
+    "sound": "voice.original.patchouli.adult.cs_p1_corpse_guard_give_up"
+  },
+  {
+    "id": "patchouli.adult.cs_p2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.patchouli.adult.cs_p2_corpse_guard_give_up"
+  },
+  {
+    "id": "patchouli.adult.cs_t1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.patchouli.adult.cs_t1_corpse_guard_give_up",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_t2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.patchouli.adult.cs_t2_corpse_guard_give_up",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_r1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_r1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.patchouli.adult.cs_r1_corpse_guard_give_up",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.adult.cs_c1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_c1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.patchouli.adult.cs_c1_corpse_guard_give_up",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.adult.cs_w1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_w1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.patchouli.adult.cs_w1_corpse_guard_give_up",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_l1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_l1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 141,
+    "sound": "voice.original.patchouli.adult.cs_l1_corpse_guard_give_up",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.myon.miyo.adult.cs_p1_corpse_guard_give_up",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.myon.miyo.adult.cs_p2_corpse_guard_give_up",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.myon.miyo.adult.cs_t1_corpse_guard_give_up",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.myon.miyo.adult.cs_t2_corpse_guard_give_up",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_r1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_r1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.myon.miyo.adult.cs_r1_corpse_guard_give_up",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.adult.cs_c1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_c1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.myon.miyo.adult.cs_c1_corpse_guard_give_up",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.adult.cs_w1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_w1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 124,
+    "sound": "voice.original.myon.miyo.adult.cs_w1_corpse_guard_give_up",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.myon.kinbao.adult.cs_p1_corpse_guard_give_up",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.myon.kinbao.adult.cs_p2_corpse_guard_give_up",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.myon.kinbao.adult.cs_t1_corpse_guard_give_up",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t2_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t2_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 145,
+    "sound": "voice.original.myon.kinbao.adult.cs_t2_corpse_guard_give_up",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_r1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_r1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.myon.kinbao.adult.cs_r1_corpse_guard_give_up",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_c1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_c1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 67,
+    "sound": "voice.original.myon.kinbao.adult.cs_c1_corpse_guard_give_up",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_w1_corpse_guard_give_up",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_w1_corpse_guard_give_up",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.myon.kinbao.adult.cs_w1_corpse_guard_give_up",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.adult.cs_p1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 94,
+    "sound": "voice.original.reimu.adult.cs_p1_corpse_eater_unwilling"
+  },
+  {
+    "id": "reimu.adult.cs_p2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.reimu.adult.cs_p2_corpse_eater_unwilling"
+  },
+  {
+    "id": "reimu.adult.cs_t1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.reimu.adult.cs_t1_corpse_eater_unwilling",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_t2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.reimu.adult.cs_t2_corpse_eater_unwilling",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_r1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_r1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.reimu.adult.cs_r1_corpse_eater_unwilling",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.adult.cs_c1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_c1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.reimu.adult.cs_c1_corpse_eater_unwilling",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.adult.cs_w1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_w1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.reimu.adult.cs_w1_corpse_eater_unwilling",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.cs_p1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.marisa.adult.cs_p1_corpse_eater_unwilling"
+  },
+  {
+    "id": "marisa.adult.cs_p2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.marisa.adult.cs_p2_corpse_eater_unwilling"
+  },
+  {
+    "id": "marisa.adult.cs_t1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.marisa.adult.cs_t1_corpse_eater_unwilling",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_t2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.marisa.adult.cs_t2_corpse_eater_unwilling",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_r1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_r1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.marisa.adult.cs_r1_corpse_eater_unwilling",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.adult.cs_c1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_c1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.marisa.adult.cs_c1_corpse_eater_unwilling",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.adult.cs_w1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_w1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.marisa.adult.cs_w1_corpse_eater_unwilling",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.adult.cs_p1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.alice.adult.cs_p1_corpse_eater_unwilling"
+  },
+  {
+    "id": "alice.adult.cs_p2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.alice.adult.cs_p2_corpse_eater_unwilling"
+  },
+  {
+    "id": "alice.adult.cs_t1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.alice.adult.cs_t1_corpse_eater_unwilling",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_t2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.alice.adult.cs_t2_corpse_eater_unwilling",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_r1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_r1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.alice.adult.cs_r1_corpse_eater_unwilling",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.adult.cs_c1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_c1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.alice.adult.cs_c1_corpse_eater_unwilling",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.adult.cs_w1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_w1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.alice.adult.cs_w1_corpse_eater_unwilling",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.adult.cs_p1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.chen.adult.cs_p1_corpse_eater_unwilling"
+  },
+  {
+    "id": "chen.adult.cs_p2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.chen.adult.cs_p2_corpse_eater_unwilling"
+  },
+  {
+    "id": "chen.adult.cs_t1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.chen.adult.cs_t1_corpse_eater_unwilling",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_t2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.chen.adult.cs_t2_corpse_eater_unwilling",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_r1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_r1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.chen.adult.cs_r1_corpse_eater_unwilling",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.adult.cs_c1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_c1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 60,
+    "sound": "voice.original.chen.adult.cs_c1_corpse_eater_unwilling",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.adult.cs_w1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_w1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.chen.adult.cs_w1_corpse_eater_unwilling",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_p1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.patchouli.adult.cs_p1_corpse_eater_unwilling"
+  },
+  {
+    "id": "patchouli.adult.cs_p2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.patchouli.adult.cs_p2_corpse_eater_unwilling"
+  },
+  {
+    "id": "patchouli.adult.cs_t1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.patchouli.adult.cs_t1_corpse_eater_unwilling",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_t2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.patchouli.adult.cs_t2_corpse_eater_unwilling",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_r1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_r1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.patchouli.adult.cs_r1_corpse_eater_unwilling",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.adult.cs_c1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_c1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.patchouli.adult.cs_c1_corpse_eater_unwilling",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.adult.cs_w1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_w1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.patchouli.adult.cs_w1_corpse_eater_unwilling",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_l1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_l1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.patchouli.adult.cs_l1_corpse_eater_unwilling",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 123,
+    "sound": "voice.original.myon.miyo.adult.cs_p1_corpse_eater_unwilling",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.myon.miyo.adult.cs_p2_corpse_eater_unwilling",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 122,
+    "sound": "voice.original.myon.miyo.adult.cs_t1_corpse_eater_unwilling",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.myon.miyo.adult.cs_t2_corpse_eater_unwilling",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_r1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_r1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 152,
+    "sound": "voice.original.myon.miyo.adult.cs_r1_corpse_eater_unwilling",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.adult.cs_c1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_c1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.myon.miyo.adult.cs_c1_corpse_eater_unwilling",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.adult.cs_w1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_w1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.myon.miyo.adult.cs_w1_corpse_eater_unwilling",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 152,
+    "sound": "voice.original.myon.kinbao.adult.cs_p1_corpse_eater_unwilling",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 133,
+    "sound": "voice.original.myon.kinbao.adult.cs_p2_corpse_eater_unwilling",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.myon.kinbao.adult.cs_t1_corpse_eater_unwilling",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t2_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t2_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.myon.kinbao.adult.cs_t2_corpse_eater_unwilling",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_r1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_r1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 125,
+    "sound": "voice.original.myon.kinbao.adult.cs_r1_corpse_eater_unwilling",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_c1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_c1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.myon.kinbao.adult.cs_c1_corpse_eater_unwilling",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_w1_corpse_eater_unwilling",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_w1_corpse_eater_unwilling",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.myon.kinbao.adult.cs_w1_corpse_eater_unwilling",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.adult.cs_p1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.reimu.adult.cs_p1_corpse_eater_ashamed"
+  },
+  {
+    "id": "reimu.adult.cs_p2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.reimu.adult.cs_p2_corpse_eater_ashamed"
+  },
+  {
+    "id": "reimu.adult.cs_t1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.reimu.adult.cs_t1_corpse_eater_ashamed",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_t2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 125,
+    "sound": "voice.original.reimu.adult.cs_t2_corpse_eater_ashamed",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_r1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_r1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.reimu.adult.cs_r1_corpse_eater_ashamed",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.adult.cs_c1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_c1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.reimu.adult.cs_c1_corpse_eater_ashamed",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.adult.cs_w1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_w1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.reimu.adult.cs_w1_corpse_eater_ashamed",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.cs_p1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.marisa.adult.cs_p1_corpse_eater_ashamed"
+  },
+  {
+    "id": "marisa.adult.cs_p2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.marisa.adult.cs_p2_corpse_eater_ashamed"
+  },
+  {
+    "id": "marisa.adult.cs_t1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 122,
+    "sound": "voice.original.marisa.adult.cs_t1_corpse_eater_ashamed",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_t2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.marisa.adult.cs_t2_corpse_eater_ashamed",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_r1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_r1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.marisa.adult.cs_r1_corpse_eater_ashamed",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.adult.cs_c1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_c1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.marisa.adult.cs_c1_corpse_eater_ashamed",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.adult.cs_w1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_w1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.marisa.adult.cs_w1_corpse_eater_ashamed",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.adult.cs_p1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.alice.adult.cs_p1_corpse_eater_ashamed"
+  },
+  {
+    "id": "alice.adult.cs_p2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.alice.adult.cs_p2_corpse_eater_ashamed"
+  },
+  {
+    "id": "alice.adult.cs_t1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.alice.adult.cs_t1_corpse_eater_ashamed",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_t2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.alice.adult.cs_t2_corpse_eater_ashamed",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_r1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_r1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.alice.adult.cs_r1_corpse_eater_ashamed",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.adult.cs_c1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_c1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.alice.adult.cs_c1_corpse_eater_ashamed",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.adult.cs_w1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_w1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.alice.adult.cs_w1_corpse_eater_ashamed",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.adult.cs_p1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.chen.adult.cs_p1_corpse_eater_ashamed"
+  },
+  {
+    "id": "chen.adult.cs_p2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.chen.adult.cs_p2_corpse_eater_ashamed"
+  },
+  {
+    "id": "chen.adult.cs_t1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.chen.adult.cs_t1_corpse_eater_ashamed",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_t2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.chen.adult.cs_t2_corpse_eater_ashamed",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_r1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_r1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.chen.adult.cs_r1_corpse_eater_ashamed",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.adult.cs_c1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_c1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 65,
+    "sound": "voice.original.chen.adult.cs_c1_corpse_eater_ashamed",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.adult.cs_w1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_w1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.chen.adult.cs_w1_corpse_eater_ashamed",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_p1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.patchouli.adult.cs_p1_corpse_eater_ashamed"
+  },
+  {
+    "id": "patchouli.adult.cs_p2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 123,
+    "sound": "voice.original.patchouli.adult.cs_p2_corpse_eater_ashamed"
+  },
+  {
+    "id": "patchouli.adult.cs_t1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.patchouli.adult.cs_t1_corpse_eater_ashamed",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_t2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.patchouli.adult.cs_t2_corpse_eater_ashamed",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_r1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_r1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.patchouli.adult.cs_r1_corpse_eater_ashamed",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.adult.cs_c1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_c1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.patchouli.adult.cs_c1_corpse_eater_ashamed",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.adult.cs_w1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_w1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.patchouli.adult.cs_w1_corpse_eater_ashamed",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_l1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_l1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 129,
+    "sound": "voice.original.patchouli.adult.cs_l1_corpse_eater_ashamed",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.myon.miyo.adult.cs_p1_corpse_eater_ashamed",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.myon.miyo.adult.cs_p2_corpse_eater_ashamed",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.myon.miyo.adult.cs_t1_corpse_eater_ashamed",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.myon.miyo.adult.cs_t2_corpse_eater_ashamed",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_r1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_r1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.myon.miyo.adult.cs_r1_corpse_eater_ashamed",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.adult.cs_c1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_c1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.myon.miyo.adult.cs_c1_corpse_eater_ashamed",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.adult.cs_w1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_w1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 137,
+    "sound": "voice.original.myon.miyo.adult.cs_w1_corpse_eater_ashamed",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 144,
+    "sound": "voice.original.myon.kinbao.adult.cs_p1_corpse_eater_ashamed",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.myon.kinbao.adult.cs_p2_corpse_eater_ashamed",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 124,
+    "sound": "voice.original.myon.kinbao.adult.cs_t1_corpse_eater_ashamed",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t2_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t2_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 129,
+    "sound": "voice.original.myon.kinbao.adult.cs_t2_corpse_eater_ashamed",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_r1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_r1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.myon.kinbao.adult.cs_r1_corpse_eater_ashamed",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_c1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_c1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.myon.kinbao.adult.cs_c1_corpse_eater_ashamed",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_w1_corpse_eater_ashamed",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_w1_corpse_eater_ashamed",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.myon.kinbao.adult.cs_w1_corpse_eater_ashamed",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.adult.cs_p1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.reimu.adult.cs_p1_corpse_eater_defiant"
+  },
+  {
+    "id": "reimu.adult.cs_p2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_p2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.reimu.adult.cs_p2_corpse_eater_defiant"
+  },
+  {
+    "id": "reimu.adult.cs_t1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.reimu.adult.cs_t1_corpse_eater_defiant",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_t2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_t2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.reimu.adult.cs_t2_corpse_eater_defiant",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.cs_r1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_r1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.reimu.adult.cs_r1_corpse_eater_defiant",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.adult.cs_c1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_c1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.reimu.adult.cs_c1_corpse_eater_defiant",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.adult.cs_w1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.cs_w1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.reimu.adult.cs_w1_corpse_eater_defiant",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.cs_p1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.marisa.adult.cs_p1_corpse_eater_defiant"
+  },
+  {
+    "id": "marisa.adult.cs_p2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_p2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.marisa.adult.cs_p2_corpse_eater_defiant"
+  },
+  {
+    "id": "marisa.adult.cs_t1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.marisa.adult.cs_t1_corpse_eater_defiant",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_t2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_t2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.marisa.adult.cs_t2_corpse_eater_defiant",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.cs_r1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_r1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.marisa.adult.cs_r1_corpse_eater_defiant",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.adult.cs_c1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_c1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.marisa.adult.cs_c1_corpse_eater_defiant",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.adult.cs_w1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.cs_w1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.marisa.adult.cs_w1_corpse_eater_defiant",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.adult.cs_p1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.alice.adult.cs_p1_corpse_eater_defiant"
+  },
+  {
+    "id": "alice.adult.cs_p2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_p2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.alice.adult.cs_p2_corpse_eater_defiant"
+  },
+  {
+    "id": "alice.adult.cs_t1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.alice.adult.cs_t1_corpse_eater_defiant",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_t2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_t2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.alice.adult.cs_t2_corpse_eater_defiant",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.cs_r1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_r1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.alice.adult.cs_r1_corpse_eater_defiant",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.adult.cs_c1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_c1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.alice.adult.cs_c1_corpse_eater_defiant",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.adult.cs_w1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.alice.adult.cs_w1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.alice.adult.cs_w1_corpse_eater_defiant",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.adult.cs_p1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 58,
+    "sound": "voice.original.chen.adult.cs_p1_corpse_eater_defiant"
+  },
+  {
+    "id": "chen.adult.cs_p2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_p2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 63,
+    "sound": "voice.original.chen.adult.cs_p2_corpse_eater_defiant"
+  },
+  {
+    "id": "chen.adult.cs_t1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 64,
+    "sound": "voice.original.chen.adult.cs_t1_corpse_eater_defiant",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_t2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_t2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 65,
+    "sound": "voice.original.chen.adult.cs_t2_corpse_eater_defiant",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.cs_r1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_r1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 57,
+    "sound": "voice.original.chen.adult.cs_r1_corpse_eater_defiant",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.adult.cs_c1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_c1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.chen.adult.cs_c1_corpse_eater_defiant",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.adult.cs_w1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.chen.adult.cs_w1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.chen.adult.cs_w1_corpse_eater_defiant",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_p1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.patchouli.adult.cs_p1_corpse_eater_defiant"
+  },
+  {
+    "id": "patchouli.adult.cs_p2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_p2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.patchouli.adult.cs_p2_corpse_eater_defiant"
+  },
+  {
+    "id": "patchouli.adult.cs_t1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.patchouli.adult.cs_t1_corpse_eater_defiant",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_t2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_t2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.patchouli.adult.cs_t2_corpse_eater_defiant",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.cs_r1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_r1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.patchouli.adult.cs_r1_corpse_eater_defiant",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.adult.cs_c1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_c1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.patchouli.adult.cs_c1_corpse_eater_defiant",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.adult.cs_w1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_w1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.patchouli.adult.cs_w1_corpse_eater_defiant",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.cs_l1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.cs_l1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.patchouli.adult.cs_l1_corpse_eater_defiant",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.myon.miyo.adult.cs_p1_corpse_eater_defiant",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_p2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_p2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.myon.miyo.adult.cs_p2_corpse_eater_defiant",
+    "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.myon.miyo.adult.cs_t1_corpse_eater_defiant",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_t2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_t2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.myon.miyo.adult.cs_t2_corpse_eater_defiant",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.cs_r1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_r1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.myon.miyo.adult.cs_r1_corpse_eater_defiant",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.adult.cs_c1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_c1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.myon.miyo.adult.cs_c1_corpse_eater_defiant",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.adult.cs_w1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.cs_w1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.myon.miyo.adult.cs_w1_corpse_eater_defiant",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.myon.kinbao.adult.cs_p1_corpse_eater_defiant",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_p2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_p2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.myon.kinbao.adult.cs_p2_corpse_eater_defiant",
+    "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.myon.kinbao.adult.cs_t1_corpse_eater_defiant",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_t2_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_t2_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.myon.kinbao.adult.cs_t2_corpse_eater_defiant",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_r1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_r1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.myon.kinbao.adult.cs_r1_corpse_eater_defiant",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_c1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_c1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.myon.kinbao.adult.cs_c1_corpse_eater_defiant",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.adult.cs_w1_corpse_eater_defiant",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.cs_w1_corpse_eater_defiant",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.myon.kinbao.adult.cs_w1_corpse_eater_defiant",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
     "id": "cold.seek_warmth",
     "key": "dialogue.mcyukkuri.original.cold.seek_warmth",
     "origin": "project-original",
@@ -314764,6 +319314,1133 @@
       "remilia.adult": 122
     },
     "variant": "polite"
+  },
+  {
+    "id": "corpse_eater_seen.plain_stop",
+    "key": "dialogue.mcyukkuri.original.corpse_eater_seen.plain_stop",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 65,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_eater_seen.plain_stop.alice.baby",
+      "alice.juvenile": "voice.original.corpse_eater_seen.plain_stop.alice.juvenile",
+      "alice.young": "voice.original.corpse_eater_seen.plain_stop.alice.young",
+      "alice.adult": "voice.original.corpse_eater_seen.plain_stop.alice.adult",
+      "chen.baby": "voice.original.corpse_eater_seen.plain_stop.chen.baby",
+      "chen.juvenile": "voice.original.corpse_eater_seen.plain_stop.chen.juvenile",
+      "chen.young": "voice.original.corpse_eater_seen.plain_stop.chen.young",
+      "chen.adult": "voice.original.corpse_eater_seen.plain_stop.chen.adult",
+      "flandre.baby": "voice.original.corpse_eater_seen.plain_stop.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_eater_seen.plain_stop.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_eater_seen.plain_stop.flandre.young",
+      "flandre.adult": "voice.original.corpse_eater_seen.plain_stop.flandre.adult",
+      "marisa.baby": "voice.original.corpse_eater_seen.plain_stop.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_eater_seen.plain_stop.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_eater_seen.plain_stop.marisa.young",
+      "marisa.adult": "voice.original.corpse_eater_seen.plain_stop.marisa.adult",
+      "myon.baby": "voice.original.corpse_eater_seen.plain_stop.myon.baby",
+      "myon.juvenile": "voice.original.corpse_eater_seen.plain_stop.myon.juvenile",
+      "myon.young": "voice.original.corpse_eater_seen.plain_stop.myon.young",
+      "myon.adult": "voice.original.corpse_eater_seen.plain_stop.myon.adult",
+      "patchouli.baby": "voice.original.corpse_eater_seen.plain_stop.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_eater_seen.plain_stop.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_eater_seen.plain_stop.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_eater_seen.plain_stop.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_eater_seen.plain_stop.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_eater_seen.plain_stop.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_eater_seen.plain_stop.reimu.young",
+      "reimu.adult": "voice.original.corpse_eater_seen.plain_stop.reimu.adult",
+      "remilia.baby": "voice.original.corpse_eater_seen.plain_stop.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_eater_seen.plain_stop.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_eater_seen.plain_stop.remilia.young",
+      "remilia.adult": "voice.original.corpse_eater_seen.plain_stop.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 45,
+      "alice.juvenile": 51,
+      "alice.young": 48,
+      "alice.adult": 55,
+      "chen.baby": 45,
+      "chen.juvenile": 45,
+      "chen.young": 45,
+      "chen.adult": 48,
+      "flandre.baby": 45,
+      "flandre.juvenile": 45,
+      "flandre.young": 45,
+      "flandre.adult": 48,
+      "marisa.baby": 45,
+      "marisa.juvenile": 51,
+      "marisa.young": 48,
+      "marisa.adult": 55,
+      "myon.baby": 45,
+      "myon.juvenile": 54,
+      "myon.young": 50,
+      "myon.adult": 58,
+      "patchouli.baby": 45,
+      "patchouli.juvenile": 50,
+      "patchouli.young": 48,
+      "patchouli.adult": 54,
+      "reimu.baby": 45,
+      "reimu.juvenile": 51,
+      "reimu.young": 48,
+      "reimu.adult": 55,
+      "remilia.baby": 49,
+      "remilia.juvenile": 60,
+      "remilia.young": 55,
+      "remilia.adult": 65
+    }
+  },
+  {
+    "id": "corpse_eater_seen.timid_please",
+    "key": "dialogue.mcyukkuri.original.corpse_eater_seen.timid_please",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_eater_seen"
+    ],
+    "ticks": 69,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_eater_seen.timid_please.alice.baby",
+      "alice.juvenile": "voice.original.corpse_eater_seen.timid_please.alice.juvenile",
+      "alice.young": "voice.original.corpse_eater_seen.timid_please.alice.young",
+      "alice.adult": "voice.original.corpse_eater_seen.timid_please.alice.adult",
+      "chen.baby": "voice.original.corpse_eater_seen.timid_please.chen.baby",
+      "chen.juvenile": "voice.original.corpse_eater_seen.timid_please.chen.juvenile",
+      "chen.young": "voice.original.corpse_eater_seen.timid_please.chen.young",
+      "chen.adult": "voice.original.corpse_eater_seen.timid_please.chen.adult",
+      "flandre.baby": "voice.original.corpse_eater_seen.timid_please.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_eater_seen.timid_please.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_eater_seen.timid_please.flandre.young",
+      "flandre.adult": "voice.original.corpse_eater_seen.timid_please.flandre.adult",
+      "marisa.baby": "voice.original.corpse_eater_seen.timid_please.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_eater_seen.timid_please.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_eater_seen.timid_please.marisa.young",
+      "marisa.adult": "voice.original.corpse_eater_seen.timid_please.marisa.adult",
+      "myon.baby": "voice.original.corpse_eater_seen.timid_please.myon.baby",
+      "myon.juvenile": "voice.original.corpse_eater_seen.timid_please.myon.juvenile",
+      "myon.young": "voice.original.corpse_eater_seen.timid_please.myon.young",
+      "myon.adult": "voice.original.corpse_eater_seen.timid_please.myon.adult",
+      "patchouli.baby": "voice.original.corpse_eater_seen.timid_please.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_eater_seen.timid_please.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_eater_seen.timid_please.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_eater_seen.timid_please.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_eater_seen.timid_please.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_eater_seen.timid_please.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_eater_seen.timid_please.reimu.young",
+      "reimu.adult": "voice.original.corpse_eater_seen.timid_please.reimu.adult",
+      "remilia.baby": "voice.original.corpse_eater_seen.timid_please.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_eater_seen.timid_please.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_eater_seen.timid_please.remilia.young",
+      "remilia.adult": "voice.original.corpse_eater_seen.timid_please.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 47,
+      "alice.juvenile": 55,
+      "alice.young": 52,
+      "alice.adult": 59,
+      "chen.baby": 45,
+      "chen.juvenile": 48,
+      "chen.young": 45,
+      "chen.adult": 51,
+      "flandre.baby": 45,
+      "flandre.juvenile": 49,
+      "flandre.young": 46,
+      "flandre.adult": 51,
+      "marisa.baby": 46,
+      "marisa.juvenile": 55,
+      "marisa.young": 51,
+      "marisa.adult": 58,
+      "myon.baby": 49,
+      "myon.juvenile": 58,
+      "myon.young": 54,
+      "myon.adult": 62,
+      "patchouli.baby": 47,
+      "patchouli.juvenile": 54,
+      "patchouli.young": 51,
+      "patchouli.adult": 58,
+      "reimu.baby": 46,
+      "reimu.juvenile": 55,
+      "reimu.young": 51,
+      "reimu.adult": 58,
+      "remilia.baby": 52,
+      "remilia.juvenile": 63,
+      "remilia.young": 59,
+      "remilia.adult": 69
+    },
+    "variant": "timid"
+  },
+  {
+    "id": "corpse_guard_drive.plain_away",
+    "key": "dialogue.mcyukkuri.original.corpse_guard_drive.plain_away",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 66,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_guard_drive.plain_away.alice.baby",
+      "alice.juvenile": "voice.original.corpse_guard_drive.plain_away.alice.juvenile",
+      "alice.young": "voice.original.corpse_guard_drive.plain_away.alice.young",
+      "alice.adult": "voice.original.corpse_guard_drive.plain_away.alice.adult",
+      "chen.baby": "voice.original.corpse_guard_drive.plain_away.chen.baby",
+      "chen.juvenile": "voice.original.corpse_guard_drive.plain_away.chen.juvenile",
+      "chen.young": "voice.original.corpse_guard_drive.plain_away.chen.young",
+      "chen.adult": "voice.original.corpse_guard_drive.plain_away.chen.adult",
+      "flandre.baby": "voice.original.corpse_guard_drive.plain_away.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_guard_drive.plain_away.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_guard_drive.plain_away.flandre.young",
+      "flandre.adult": "voice.original.corpse_guard_drive.plain_away.flandre.adult",
+      "marisa.baby": "voice.original.corpse_guard_drive.plain_away.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_guard_drive.plain_away.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_guard_drive.plain_away.marisa.young",
+      "marisa.adult": "voice.original.corpse_guard_drive.plain_away.marisa.adult",
+      "myon.baby": "voice.original.corpse_guard_drive.plain_away.myon.baby",
+      "myon.juvenile": "voice.original.corpse_guard_drive.plain_away.myon.juvenile",
+      "myon.young": "voice.original.corpse_guard_drive.plain_away.myon.young",
+      "myon.adult": "voice.original.corpse_guard_drive.plain_away.myon.adult",
+      "patchouli.baby": "voice.original.corpse_guard_drive.plain_away.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_guard_drive.plain_away.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_guard_drive.plain_away.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_guard_drive.plain_away.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_guard_drive.plain_away.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_guard_drive.plain_away.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_guard_drive.plain_away.reimu.young",
+      "reimu.adult": "voice.original.corpse_guard_drive.plain_away.reimu.adult",
+      "remilia.baby": "voice.original.corpse_guard_drive.plain_away.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_guard_drive.plain_away.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_guard_drive.plain_away.remilia.young",
+      "remilia.adult": "voice.original.corpse_guard_drive.plain_away.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 45,
+      "alice.juvenile": 53,
+      "alice.young": 49,
+      "alice.adult": 57,
+      "chen.baby": 45,
+      "chen.juvenile": 45,
+      "chen.young": 45,
+      "chen.adult": 48,
+      "flandre.baby": 45,
+      "flandre.juvenile": 47,
+      "flandre.young": 45,
+      "flandre.adult": 49,
+      "marisa.baby": 45,
+      "marisa.juvenile": 52,
+      "marisa.young": 48,
+      "marisa.adult": 55,
+      "myon.baby": 47,
+      "myon.juvenile": 56,
+      "myon.young": 52,
+      "myon.adult": 61,
+      "patchouli.baby": 45,
+      "patchouli.juvenile": 53,
+      "patchouli.young": 50,
+      "patchouli.adult": 56,
+      "reimu.baby": 45,
+      "reimu.juvenile": 52,
+      "reimu.young": 48,
+      "reimu.adult": 55,
+      "remilia.baby": 49,
+      "remilia.juvenile": 60,
+      "remilia.young": 55,
+      "remilia.adult": 66
+    }
+  },
+  {
+    "id": "corpse_guard_drive.timid_puff",
+    "key": "dialogue.mcyukkuri.original.corpse_guard_drive.timid_puff",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_guard_drive"
+    ],
+    "ticks": 65,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_guard_drive.timid_puff.alice.baby",
+      "alice.juvenile": "voice.original.corpse_guard_drive.timid_puff.alice.juvenile",
+      "alice.young": "voice.original.corpse_guard_drive.timid_puff.alice.young",
+      "alice.adult": "voice.original.corpse_guard_drive.timid_puff.alice.adult",
+      "chen.baby": "voice.original.corpse_guard_drive.timid_puff.chen.baby",
+      "chen.juvenile": "voice.original.corpse_guard_drive.timid_puff.chen.juvenile",
+      "chen.young": "voice.original.corpse_guard_drive.timid_puff.chen.young",
+      "chen.adult": "voice.original.corpse_guard_drive.timid_puff.chen.adult",
+      "flandre.baby": "voice.original.corpse_guard_drive.timid_puff.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_guard_drive.timid_puff.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_guard_drive.timid_puff.flandre.young",
+      "flandre.adult": "voice.original.corpse_guard_drive.timid_puff.flandre.adult",
+      "marisa.baby": "voice.original.corpse_guard_drive.timid_puff.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_guard_drive.timid_puff.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_guard_drive.timid_puff.marisa.young",
+      "marisa.adult": "voice.original.corpse_guard_drive.timid_puff.marisa.adult",
+      "myon.baby": "voice.original.corpse_guard_drive.timid_puff.myon.baby",
+      "myon.juvenile": "voice.original.corpse_guard_drive.timid_puff.myon.juvenile",
+      "myon.young": "voice.original.corpse_guard_drive.timid_puff.myon.young",
+      "myon.adult": "voice.original.corpse_guard_drive.timid_puff.myon.adult",
+      "patchouli.baby": "voice.original.corpse_guard_drive.timid_puff.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_guard_drive.timid_puff.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_guard_drive.timid_puff.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_guard_drive.timid_puff.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_guard_drive.timid_puff.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_guard_drive.timid_puff.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_guard_drive.timid_puff.reimu.young",
+      "reimu.adult": "voice.original.corpse_guard_drive.timid_puff.reimu.adult",
+      "remilia.baby": "voice.original.corpse_guard_drive.timid_puff.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_guard_drive.timid_puff.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_guard_drive.timid_puff.remilia.young",
+      "remilia.adult": "voice.original.corpse_guard_drive.timid_puff.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 45,
+      "alice.juvenile": 51,
+      "alice.young": 48,
+      "alice.adult": 54,
+      "chen.baby": 45,
+      "chen.juvenile": 46,
+      "chen.young": 45,
+      "chen.adult": 48,
+      "flandre.baby": 45,
+      "flandre.juvenile": 45,
+      "flandre.young": 45,
+      "flandre.adult": 48,
+      "marisa.baby": 45,
+      "marisa.juvenile": 51,
+      "marisa.young": 48,
+      "marisa.adult": 55,
+      "myon.baby": 46,
+      "myon.juvenile": 53,
+      "myon.young": 50,
+      "myon.adult": 57,
+      "patchouli.baby": 45,
+      "patchouli.juvenile": 50,
+      "patchouli.young": 48,
+      "patchouli.adult": 53,
+      "reimu.baby": 45,
+      "reimu.juvenile": 51,
+      "reimu.young": 48,
+      "reimu.adult": 55,
+      "remilia.baby": 49,
+      "remilia.juvenile": 60,
+      "remilia.young": 55,
+      "remilia.adult": 65
+    },
+    "variant": "timid"
+  },
+  {
+    "id": "corpse_guard_relent.plain_back",
+    "key": "dialogue.mcyukkuri.original.corpse_guard_relent.plain_back",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 100,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_guard_relent.plain_back.alice.baby",
+      "alice.juvenile": "voice.original.corpse_guard_relent.plain_back.alice.juvenile",
+      "alice.young": "voice.original.corpse_guard_relent.plain_back.alice.young",
+      "alice.adult": "voice.original.corpse_guard_relent.plain_back.alice.adult",
+      "chen.baby": "voice.original.corpse_guard_relent.plain_back.chen.baby",
+      "chen.juvenile": "voice.original.corpse_guard_relent.plain_back.chen.juvenile",
+      "chen.young": "voice.original.corpse_guard_relent.plain_back.chen.young",
+      "chen.adult": "voice.original.corpse_guard_relent.plain_back.chen.adult",
+      "flandre.baby": "voice.original.corpse_guard_relent.plain_back.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_guard_relent.plain_back.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_guard_relent.plain_back.flandre.young",
+      "flandre.adult": "voice.original.corpse_guard_relent.plain_back.flandre.adult",
+      "marisa.baby": "voice.original.corpse_guard_relent.plain_back.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_guard_relent.plain_back.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_guard_relent.plain_back.marisa.young",
+      "marisa.adult": "voice.original.corpse_guard_relent.plain_back.marisa.adult",
+      "myon.baby": "voice.original.corpse_guard_relent.plain_back.myon.baby",
+      "myon.juvenile": "voice.original.corpse_guard_relent.plain_back.myon.juvenile",
+      "myon.young": "voice.original.corpse_guard_relent.plain_back.myon.young",
+      "myon.adult": "voice.original.corpse_guard_relent.plain_back.myon.adult",
+      "patchouli.baby": "voice.original.corpse_guard_relent.plain_back.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_guard_relent.plain_back.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_guard_relent.plain_back.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_guard_relent.plain_back.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_guard_relent.plain_back.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_guard_relent.plain_back.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_guard_relent.plain_back.reimu.young",
+      "reimu.adult": "voice.original.corpse_guard_relent.plain_back.reimu.adult",
+      "remilia.baby": "voice.original.corpse_guard_relent.plain_back.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_guard_relent.plain_back.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_guard_relent.plain_back.remilia.young",
+      "remilia.adult": "voice.original.corpse_guard_relent.plain_back.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 61,
+      "alice.juvenile": 74,
+      "alice.young": 68,
+      "alice.adult": 80,
+      "chen.baby": 52,
+      "chen.juvenile": 61,
+      "chen.young": 56,
+      "chen.adult": 65,
+      "flandre.baby": 54,
+      "flandre.juvenile": 63,
+      "flandre.young": 59,
+      "flandre.adult": 67,
+      "marisa.baby": 59,
+      "marisa.juvenile": 72,
+      "marisa.young": 67,
+      "marisa.adult": 78,
+      "myon.baby": 65,
+      "myon.juvenile": 80,
+      "myon.young": 74,
+      "myon.adult": 87,
+      "patchouli.baby": 62,
+      "patchouli.juvenile": 74,
+      "patchouli.young": 69,
+      "patchouli.adult": 80,
+      "reimu.baby": 59,
+      "reimu.juvenile": 72,
+      "reimu.young": 67,
+      "reimu.adult": 78,
+      "remilia.baby": 70,
+      "remilia.juvenile": 90,
+      "remilia.young": 81,
+      "remilia.adult": 100
+    }
+  },
+  {
+    "id": "corpse_guard_relent.timid_scary",
+    "key": "dialogue.mcyukkuri.original.corpse_guard_relent.timid_scary",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_guard_relent"
+    ],
+    "ticks": 105,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_guard_relent.timid_scary.alice.baby",
+      "alice.juvenile": "voice.original.corpse_guard_relent.timid_scary.alice.juvenile",
+      "alice.young": "voice.original.corpse_guard_relent.timid_scary.alice.young",
+      "alice.adult": "voice.original.corpse_guard_relent.timid_scary.alice.adult",
+      "chen.baby": "voice.original.corpse_guard_relent.timid_scary.chen.baby",
+      "chen.juvenile": "voice.original.corpse_guard_relent.timid_scary.chen.juvenile",
+      "chen.young": "voice.original.corpse_guard_relent.timid_scary.chen.young",
+      "chen.adult": "voice.original.corpse_guard_relent.timid_scary.chen.adult",
+      "flandre.baby": "voice.original.corpse_guard_relent.timid_scary.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_guard_relent.timid_scary.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_guard_relent.timid_scary.flandre.young",
+      "flandre.adult": "voice.original.corpse_guard_relent.timid_scary.flandre.adult",
+      "marisa.baby": "voice.original.corpse_guard_relent.timid_scary.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_guard_relent.timid_scary.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_guard_relent.timid_scary.marisa.young",
+      "marisa.adult": "voice.original.corpse_guard_relent.timid_scary.marisa.adult",
+      "myon.baby": "voice.original.corpse_guard_relent.timid_scary.myon.baby",
+      "myon.juvenile": "voice.original.corpse_guard_relent.timid_scary.myon.juvenile",
+      "myon.young": "voice.original.corpse_guard_relent.timid_scary.myon.young",
+      "myon.adult": "voice.original.corpse_guard_relent.timid_scary.myon.adult",
+      "patchouli.baby": "voice.original.corpse_guard_relent.timid_scary.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_guard_relent.timid_scary.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_guard_relent.timid_scary.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_guard_relent.timid_scary.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_guard_relent.timid_scary.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_guard_relent.timid_scary.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_guard_relent.timid_scary.reimu.young",
+      "reimu.adult": "voice.original.corpse_guard_relent.timid_scary.reimu.adult",
+      "remilia.baby": "voice.original.corpse_guard_relent.timid_scary.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_guard_relent.timid_scary.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_guard_relent.timid_scary.remilia.young",
+      "remilia.adult": "voice.original.corpse_guard_relent.timid_scary.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 67,
+      "alice.juvenile": 80,
+      "alice.young": 74,
+      "alice.adult": 86,
+      "chen.baby": 58,
+      "chen.juvenile": 68,
+      "chen.young": 63,
+      "chen.adult": 72,
+      "flandre.baby": 60,
+      "flandre.juvenile": 69,
+      "flandre.young": 65,
+      "flandre.adult": 73,
+      "marisa.baby": 66,
+      "marisa.juvenile": 79,
+      "marisa.young": 73,
+      "marisa.adult": 85,
+      "myon.baby": 71,
+      "myon.juvenile": 86,
+      "myon.young": 80,
+      "myon.adult": 93,
+      "patchouli.baby": 68,
+      "patchouli.juvenile": 80,
+      "patchouli.young": 75,
+      "patchouli.adult": 85,
+      "reimu.baby": 66,
+      "reimu.juvenile": 79,
+      "reimu.young": 73,
+      "reimu.adult": 85,
+      "remilia.baby": 76,
+      "remilia.juvenile": 95,
+      "remilia.young": 87,
+      "remilia.adult": 105
+    },
+    "variant": "timid"
+  },
+  {
+    "id": "corpse_guard_give_up.plain_sorry",
+    "key": "dialogue.mcyukkuri.original.corpse_guard_give_up.plain_sorry",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 143,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_guard_give_up.plain_sorry.alice.baby",
+      "alice.juvenile": "voice.original.corpse_guard_give_up.plain_sorry.alice.juvenile",
+      "alice.young": "voice.original.corpse_guard_give_up.plain_sorry.alice.young",
+      "alice.adult": "voice.original.corpse_guard_give_up.plain_sorry.alice.adult",
+      "chen.baby": "voice.original.corpse_guard_give_up.plain_sorry.chen.baby",
+      "chen.juvenile": "voice.original.corpse_guard_give_up.plain_sorry.chen.juvenile",
+      "chen.young": "voice.original.corpse_guard_give_up.plain_sorry.chen.young",
+      "chen.adult": "voice.original.corpse_guard_give_up.plain_sorry.chen.adult",
+      "flandre.baby": "voice.original.corpse_guard_give_up.plain_sorry.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_guard_give_up.plain_sorry.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_guard_give_up.plain_sorry.flandre.young",
+      "flandre.adult": "voice.original.corpse_guard_give_up.plain_sorry.flandre.adult",
+      "marisa.baby": "voice.original.corpse_guard_give_up.plain_sorry.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_guard_give_up.plain_sorry.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_guard_give_up.plain_sorry.marisa.young",
+      "marisa.adult": "voice.original.corpse_guard_give_up.plain_sorry.marisa.adult",
+      "myon.baby": "voice.original.corpse_guard_give_up.plain_sorry.myon.baby",
+      "myon.juvenile": "voice.original.corpse_guard_give_up.plain_sorry.myon.juvenile",
+      "myon.young": "voice.original.corpse_guard_give_up.plain_sorry.myon.young",
+      "myon.adult": "voice.original.corpse_guard_give_up.plain_sorry.myon.adult",
+      "patchouli.baby": "voice.original.corpse_guard_give_up.plain_sorry.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_guard_give_up.plain_sorry.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_guard_give_up.plain_sorry.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_guard_give_up.plain_sorry.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_guard_give_up.plain_sorry.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_guard_give_up.plain_sorry.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_guard_give_up.plain_sorry.reimu.young",
+      "reimu.adult": "voice.original.corpse_guard_give_up.plain_sorry.reimu.adult",
+      "remilia.baby": "voice.original.corpse_guard_give_up.plain_sorry.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_guard_give_up.plain_sorry.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_guard_give_up.plain_sorry.remilia.young",
+      "remilia.adult": "voice.original.corpse_guard_give_up.plain_sorry.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 92,
+      "alice.juvenile": 111,
+      "alice.young": 103,
+      "alice.adult": 120,
+      "chen.baby": 76,
+      "chen.juvenile": 90,
+      "chen.young": 83,
+      "chen.adult": 96,
+      "flandre.baby": 83,
+      "flandre.juvenile": 95,
+      "flandre.young": 89,
+      "flandre.adult": 101,
+      "marisa.baby": 87,
+      "marisa.juvenile": 105,
+      "marisa.young": 98,
+      "marisa.adult": 114,
+      "myon.baby": 98,
+      "myon.juvenile": 120,
+      "myon.young": 111,
+      "myon.adult": 131,
+      "patchouli.baby": 93,
+      "patchouli.juvenile": 111,
+      "patchouli.young": 104,
+      "patchouli.adult": 119,
+      "reimu.baby": 87,
+      "reimu.juvenile": 105,
+      "reimu.young": 98,
+      "reimu.adult": 114,
+      "remilia.baby": 102,
+      "remilia.juvenile": 130,
+      "remilia.young": 118,
+      "remilia.adult": 143
+    }
+  },
+  {
+    "id": "corpse_guard_give_up.timid_cry",
+    "key": "dialogue.mcyukkuri.original.corpse_guard_give_up.timid_cry",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_guard_give_up"
+    ],
+    "ticks": 112,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_guard_give_up.timid_cry.alice.baby",
+      "alice.juvenile": "voice.original.corpse_guard_give_up.timid_cry.alice.juvenile",
+      "alice.young": "voice.original.corpse_guard_give_up.timid_cry.alice.young",
+      "alice.adult": "voice.original.corpse_guard_give_up.timid_cry.alice.adult",
+      "chen.baby": "voice.original.corpse_guard_give_up.timid_cry.chen.baby",
+      "chen.juvenile": "voice.original.corpse_guard_give_up.timid_cry.chen.juvenile",
+      "chen.young": "voice.original.corpse_guard_give_up.timid_cry.chen.young",
+      "chen.adult": "voice.original.corpse_guard_give_up.timid_cry.chen.adult",
+      "flandre.baby": "voice.original.corpse_guard_give_up.timid_cry.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_guard_give_up.timid_cry.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_guard_give_up.timid_cry.flandre.young",
+      "flandre.adult": "voice.original.corpse_guard_give_up.timid_cry.flandre.adult",
+      "marisa.baby": "voice.original.corpse_guard_give_up.timid_cry.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_guard_give_up.timid_cry.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_guard_give_up.timid_cry.marisa.young",
+      "marisa.adult": "voice.original.corpse_guard_give_up.timid_cry.marisa.adult",
+      "myon.baby": "voice.original.corpse_guard_give_up.timid_cry.myon.baby",
+      "myon.juvenile": "voice.original.corpse_guard_give_up.timid_cry.myon.juvenile",
+      "myon.young": "voice.original.corpse_guard_give_up.timid_cry.myon.young",
+      "myon.adult": "voice.original.corpse_guard_give_up.timid_cry.myon.adult",
+      "patchouli.baby": "voice.original.corpse_guard_give_up.timid_cry.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_guard_give_up.timid_cry.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_guard_give_up.timid_cry.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_guard_give_up.timid_cry.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_guard_give_up.timid_cry.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_guard_give_up.timid_cry.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_guard_give_up.timid_cry.reimu.young",
+      "reimu.adult": "voice.original.corpse_guard_give_up.timid_cry.reimu.adult",
+      "remilia.baby": "voice.original.corpse_guard_give_up.timid_cry.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_guard_give_up.timid_cry.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_guard_give_up.timid_cry.remilia.young",
+      "remilia.adult": "voice.original.corpse_guard_give_up.timid_cry.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 74,
+      "alice.juvenile": 87,
+      "alice.young": 81,
+      "alice.adult": 93,
+      "chen.baby": 64,
+      "chen.juvenile": 74,
+      "chen.young": 69,
+      "chen.adult": 78,
+      "flandre.baby": 67,
+      "flandre.juvenile": 76,
+      "flandre.young": 72,
+      "flandre.adult": 80,
+      "marisa.baby": 72,
+      "marisa.juvenile": 85,
+      "marisa.young": 80,
+      "marisa.adult": 91,
+      "myon.baby": 78,
+      "myon.juvenile": 93,
+      "myon.young": 87,
+      "myon.adult": 100,
+      "patchouli.baby": 75,
+      "patchouli.juvenile": 87,
+      "patchouli.young": 82,
+      "patchouli.adult": 92,
+      "reimu.baby": 72,
+      "reimu.juvenile": 85,
+      "reimu.young": 80,
+      "reimu.adult": 91,
+      "remilia.baby": 83,
+      "remilia.juvenile": 102,
+      "remilia.young": 94,
+      "remilia.adult": 112
+    },
+    "variant": "timid"
+  },
+  {
+    "id": "corpse_eater_unwilling.plain_gross",
+    "key": "dialogue.mcyukkuri.original.corpse_eater_unwilling.plain_gross",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 107,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_eater_unwilling.plain_gross.alice.baby",
+      "alice.juvenile": "voice.original.corpse_eater_unwilling.plain_gross.alice.juvenile",
+      "alice.young": "voice.original.corpse_eater_unwilling.plain_gross.alice.young",
+      "alice.adult": "voice.original.corpse_eater_unwilling.plain_gross.alice.adult",
+      "chen.baby": "voice.original.corpse_eater_unwilling.plain_gross.chen.baby",
+      "chen.juvenile": "voice.original.corpse_eater_unwilling.plain_gross.chen.juvenile",
+      "chen.young": "voice.original.corpse_eater_unwilling.plain_gross.chen.young",
+      "chen.adult": "voice.original.corpse_eater_unwilling.plain_gross.chen.adult",
+      "flandre.baby": "voice.original.corpse_eater_unwilling.plain_gross.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_eater_unwilling.plain_gross.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_eater_unwilling.plain_gross.flandre.young",
+      "flandre.adult": "voice.original.corpse_eater_unwilling.plain_gross.flandre.adult",
+      "marisa.baby": "voice.original.corpse_eater_unwilling.plain_gross.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_eater_unwilling.plain_gross.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_eater_unwilling.plain_gross.marisa.young",
+      "marisa.adult": "voice.original.corpse_eater_unwilling.plain_gross.marisa.adult",
+      "myon.baby": "voice.original.corpse_eater_unwilling.plain_gross.myon.baby",
+      "myon.juvenile": "voice.original.corpse_eater_unwilling.plain_gross.myon.juvenile",
+      "myon.young": "voice.original.corpse_eater_unwilling.plain_gross.myon.young",
+      "myon.adult": "voice.original.corpse_eater_unwilling.plain_gross.myon.adult",
+      "patchouli.baby": "voice.original.corpse_eater_unwilling.plain_gross.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_eater_unwilling.plain_gross.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_eater_unwilling.plain_gross.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_eater_unwilling.plain_gross.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_eater_unwilling.plain_gross.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_eater_unwilling.plain_gross.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_eater_unwilling.plain_gross.reimu.young",
+      "reimu.adult": "voice.original.corpse_eater_unwilling.plain_gross.reimu.adult",
+      "remilia.baby": "voice.original.corpse_eater_unwilling.plain_gross.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_eater_unwilling.plain_gross.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_eater_unwilling.plain_gross.remilia.young",
+      "remilia.adult": "voice.original.corpse_eater_unwilling.plain_gross.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 70,
+      "alice.juvenile": 85,
+      "alice.young": 79,
+      "alice.adult": 91,
+      "chen.baby": 59,
+      "chen.juvenile": 68,
+      "chen.young": 63,
+      "chen.adult": 73,
+      "flandre.baby": 63,
+      "flandre.juvenile": 73,
+      "flandre.young": 68,
+      "flandre.adult": 77,
+      "marisa.baby": 66,
+      "marisa.juvenile": 80,
+      "marisa.young": 74,
+      "marisa.adult": 86,
+      "myon.baby": 75,
+      "myon.juvenile": 91,
+      "myon.young": 85,
+      "myon.adult": 99,
+      "patchouli.baby": 71,
+      "patchouli.juvenile": 85,
+      "patchouli.young": 79,
+      "patchouli.adult": 91,
+      "reimu.baby": 66,
+      "reimu.juvenile": 80,
+      "reimu.young": 74,
+      "reimu.adult": 86,
+      "remilia.baby": 77,
+      "remilia.juvenile": 97,
+      "remilia.young": 89,
+      "remilia.adult": 107
+    }
+  },
+  {
+    "id": "corpse_eater_unwilling.timid_away",
+    "key": "dialogue.mcyukkuri.original.corpse_eater_unwilling.timid_away",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_eater_unwilling"
+    ],
+    "ticks": 125,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_eater_unwilling.timid_away.alice.baby",
+      "alice.juvenile": "voice.original.corpse_eater_unwilling.timid_away.alice.juvenile",
+      "alice.young": "voice.original.corpse_eater_unwilling.timid_away.alice.young",
+      "alice.adult": "voice.original.corpse_eater_unwilling.timid_away.alice.adult",
+      "chen.baby": "voice.original.corpse_eater_unwilling.timid_away.chen.baby",
+      "chen.juvenile": "voice.original.corpse_eater_unwilling.timid_away.chen.juvenile",
+      "chen.young": "voice.original.corpse_eater_unwilling.timid_away.chen.young",
+      "chen.adult": "voice.original.corpse_eater_unwilling.timid_away.chen.adult",
+      "flandre.baby": "voice.original.corpse_eater_unwilling.timid_away.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_eater_unwilling.timid_away.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_eater_unwilling.timid_away.flandre.young",
+      "flandre.adult": "voice.original.corpse_eater_unwilling.timid_away.flandre.adult",
+      "marisa.baby": "voice.original.corpse_eater_unwilling.timid_away.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_eater_unwilling.timid_away.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_eater_unwilling.timid_away.marisa.young",
+      "marisa.adult": "voice.original.corpse_eater_unwilling.timid_away.marisa.adult",
+      "myon.baby": "voice.original.corpse_eater_unwilling.timid_away.myon.baby",
+      "myon.juvenile": "voice.original.corpse_eater_unwilling.timid_away.myon.juvenile",
+      "myon.young": "voice.original.corpse_eater_unwilling.timid_away.myon.young",
+      "myon.adult": "voice.original.corpse_eater_unwilling.timid_away.myon.adult",
+      "patchouli.baby": "voice.original.corpse_eater_unwilling.timid_away.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_eater_unwilling.timid_away.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_eater_unwilling.timid_away.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_eater_unwilling.timid_away.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_eater_unwilling.timid_away.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_eater_unwilling.timid_away.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_eater_unwilling.timid_away.reimu.young",
+      "reimu.adult": "voice.original.corpse_eater_unwilling.timid_away.reimu.adult",
+      "remilia.baby": "voice.original.corpse_eater_unwilling.timid_away.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_eater_unwilling.timid_away.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_eater_unwilling.timid_away.remilia.young",
+      "remilia.adult": "voice.original.corpse_eater_unwilling.timid_away.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 77,
+      "alice.juvenile": 94,
+      "alice.young": 87,
+      "alice.adult": 102,
+      "chen.baby": 65,
+      "chen.juvenile": 77,
+      "chen.young": 71,
+      "chen.adult": 82,
+      "flandre.baby": 69,
+      "flandre.juvenile": 80,
+      "flandre.young": 75,
+      "flandre.adult": 85,
+      "marisa.baby": 75,
+      "marisa.juvenile": 91,
+      "marisa.young": 84,
+      "marisa.adult": 99,
+      "myon.baby": 83,
+      "myon.juvenile": 102,
+      "myon.young": 94,
+      "myon.adult": 111,
+      "patchouli.baby": 79,
+      "patchouli.juvenile": 94,
+      "patchouli.young": 88,
+      "patchouli.adult": 102,
+      "reimu.baby": 75,
+      "reimu.juvenile": 91,
+      "reimu.young": 84,
+      "reimu.adult": 99,
+      "remilia.baby": 88,
+      "remilia.juvenile": 113,
+      "remilia.young": 102,
+      "remilia.adult": 125
+    },
+    "variant": "timid"
+  },
+  {
+    "id": "corpse_eater_ashamed.plain_sorry",
+    "key": "dialogue.mcyukkuri.original.corpse_eater_ashamed.plain_sorry",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 142,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_eater_ashamed.plain_sorry.alice.baby",
+      "alice.juvenile": "voice.original.corpse_eater_ashamed.plain_sorry.alice.juvenile",
+      "alice.young": "voice.original.corpse_eater_ashamed.plain_sorry.alice.young",
+      "alice.adult": "voice.original.corpse_eater_ashamed.plain_sorry.alice.adult",
+      "chen.baby": "voice.original.corpse_eater_ashamed.plain_sorry.chen.baby",
+      "chen.juvenile": "voice.original.corpse_eater_ashamed.plain_sorry.chen.juvenile",
+      "chen.young": "voice.original.corpse_eater_ashamed.plain_sorry.chen.young",
+      "chen.adult": "voice.original.corpse_eater_ashamed.plain_sorry.chen.adult",
+      "flandre.baby": "voice.original.corpse_eater_ashamed.plain_sorry.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_eater_ashamed.plain_sorry.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_eater_ashamed.plain_sorry.flandre.young",
+      "flandre.adult": "voice.original.corpse_eater_ashamed.plain_sorry.flandre.adult",
+      "marisa.baby": "voice.original.corpse_eater_ashamed.plain_sorry.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_eater_ashamed.plain_sorry.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_eater_ashamed.plain_sorry.marisa.young",
+      "marisa.adult": "voice.original.corpse_eater_ashamed.plain_sorry.marisa.adult",
+      "myon.baby": "voice.original.corpse_eater_ashamed.plain_sorry.myon.baby",
+      "myon.juvenile": "voice.original.corpse_eater_ashamed.plain_sorry.myon.juvenile",
+      "myon.young": "voice.original.corpse_eater_ashamed.plain_sorry.myon.young",
+      "myon.adult": "voice.original.corpse_eater_ashamed.plain_sorry.myon.adult",
+      "patchouli.baby": "voice.original.corpse_eater_ashamed.plain_sorry.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_eater_ashamed.plain_sorry.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_eater_ashamed.plain_sorry.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_eater_ashamed.plain_sorry.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_eater_ashamed.plain_sorry.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_eater_ashamed.plain_sorry.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_eater_ashamed.plain_sorry.reimu.young",
+      "reimu.adult": "voice.original.corpse_eater_ashamed.plain_sorry.reimu.adult",
+      "remilia.baby": "voice.original.corpse_eater_ashamed.plain_sorry.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_eater_ashamed.plain_sorry.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_eater_ashamed.plain_sorry.remilia.young",
+      "remilia.adult": "voice.original.corpse_eater_ashamed.plain_sorry.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 85,
+      "alice.juvenile": 105,
+      "alice.young": 97,
+      "alice.adult": 114,
+      "chen.baby": 72,
+      "chen.juvenile": 86,
+      "chen.young": 79,
+      "chen.adult": 93,
+      "flandre.baby": 76,
+      "flandre.juvenile": 88,
+      "flandre.young": 83,
+      "flandre.adult": 95,
+      "marisa.baby": 83,
+      "marisa.juvenile": 103,
+      "marisa.young": 95,
+      "marisa.adult": 112,
+      "myon.baby": 92,
+      "myon.juvenile": 114,
+      "myon.young": 105,
+      "myon.adult": 124,
+      "patchouli.baby": 87,
+      "patchouli.juvenile": 105,
+      "patchouli.young": 97,
+      "patchouli.adult": 113,
+      "reimu.baby": 83,
+      "reimu.juvenile": 103,
+      "reimu.young": 95,
+      "reimu.adult": 112,
+      "remilia.baby": 99,
+      "remilia.juvenile": 128,
+      "remilia.young": 116,
+      "remilia.adult": 142
+    }
+  },
+  {
+    "id": "corpse_eater_ashamed.timid_run",
+    "key": "dialogue.mcyukkuri.original.corpse_eater_ashamed.timid_run",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_eater_ashamed"
+    ],
+    "ticks": 126,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_eater_ashamed.timid_run.alice.baby",
+      "alice.juvenile": "voice.original.corpse_eater_ashamed.timid_run.alice.juvenile",
+      "alice.young": "voice.original.corpse_eater_ashamed.timid_run.alice.young",
+      "alice.adult": "voice.original.corpse_eater_ashamed.timid_run.alice.adult",
+      "chen.baby": "voice.original.corpse_eater_ashamed.timid_run.chen.baby",
+      "chen.juvenile": "voice.original.corpse_eater_ashamed.timid_run.chen.juvenile",
+      "chen.young": "voice.original.corpse_eater_ashamed.timid_run.chen.young",
+      "chen.adult": "voice.original.corpse_eater_ashamed.timid_run.chen.adult",
+      "flandre.baby": "voice.original.corpse_eater_ashamed.timid_run.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_eater_ashamed.timid_run.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_eater_ashamed.timid_run.flandre.young",
+      "flandre.adult": "voice.original.corpse_eater_ashamed.timid_run.flandre.adult",
+      "marisa.baby": "voice.original.corpse_eater_ashamed.timid_run.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_eater_ashamed.timid_run.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_eater_ashamed.timid_run.marisa.young",
+      "marisa.adult": "voice.original.corpse_eater_ashamed.timid_run.marisa.adult",
+      "myon.baby": "voice.original.corpse_eater_ashamed.timid_run.myon.baby",
+      "myon.juvenile": "voice.original.corpse_eater_ashamed.timid_run.myon.juvenile",
+      "myon.young": "voice.original.corpse_eater_ashamed.timid_run.myon.young",
+      "myon.adult": "voice.original.corpse_eater_ashamed.timid_run.myon.adult",
+      "patchouli.baby": "voice.original.corpse_eater_ashamed.timid_run.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_eater_ashamed.timid_run.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_eater_ashamed.timid_run.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_eater_ashamed.timid_run.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_eater_ashamed.timid_run.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_eater_ashamed.timid_run.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_eater_ashamed.timid_run.reimu.young",
+      "reimu.adult": "voice.original.corpse_eater_ashamed.timid_run.reimu.adult",
+      "remilia.baby": "voice.original.corpse_eater_ashamed.timid_run.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_eater_ashamed.timid_run.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_eater_ashamed.timid_run.remilia.young",
+      "remilia.adult": "voice.original.corpse_eater_ashamed.timid_run.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 79,
+      "alice.juvenile": 94,
+      "alice.young": 88,
+      "alice.adult": 101,
+      "chen.baby": 70,
+      "chen.juvenile": 81,
+      "chen.young": 75,
+      "chen.adult": 86,
+      "flandre.baby": 72,
+      "flandre.juvenile": 81,
+      "flandre.young": 77,
+      "flandre.adult": 86,
+      "marisa.baby": 78,
+      "marisa.juvenile": 94,
+      "marisa.young": 88,
+      "marisa.adult": 101,
+      "myon.baby": 84,
+      "myon.juvenile": 101,
+      "myon.young": 94,
+      "myon.adult": 109,
+      "patchouli.baby": 80,
+      "patchouli.juvenile": 94,
+      "patchouli.young": 88,
+      "patchouli.adult": 100,
+      "reimu.baby": 78,
+      "reimu.juvenile": 94,
+      "reimu.young": 88,
+      "reimu.adult": 101,
+      "remilia.baby": 91,
+      "remilia.juvenile": 114,
+      "remilia.young": 104,
+      "remilia.adult": 126
+    },
+    "variant": "timid"
+  },
+  {
+    "id": "corpse_eater_defiant.plain_hungry",
+    "key": "dialogue.mcyukkuri.original.corpse_eater_defiant.plain_hungry",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 74,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_eater_defiant.plain_hungry.alice.baby",
+      "alice.juvenile": "voice.original.corpse_eater_defiant.plain_hungry.alice.juvenile",
+      "alice.young": "voice.original.corpse_eater_defiant.plain_hungry.alice.young",
+      "alice.adult": "voice.original.corpse_eater_defiant.plain_hungry.alice.adult",
+      "chen.baby": "voice.original.corpse_eater_defiant.plain_hungry.chen.baby",
+      "chen.juvenile": "voice.original.corpse_eater_defiant.plain_hungry.chen.juvenile",
+      "chen.young": "voice.original.corpse_eater_defiant.plain_hungry.chen.young",
+      "chen.adult": "voice.original.corpse_eater_defiant.plain_hungry.chen.adult",
+      "flandre.baby": "voice.original.corpse_eater_defiant.plain_hungry.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_eater_defiant.plain_hungry.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_eater_defiant.plain_hungry.flandre.young",
+      "flandre.adult": "voice.original.corpse_eater_defiant.plain_hungry.flandre.adult",
+      "marisa.baby": "voice.original.corpse_eater_defiant.plain_hungry.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_eater_defiant.plain_hungry.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_eater_defiant.plain_hungry.marisa.young",
+      "marisa.adult": "voice.original.corpse_eater_defiant.plain_hungry.marisa.adult",
+      "myon.baby": "voice.original.corpse_eater_defiant.plain_hungry.myon.baby",
+      "myon.juvenile": "voice.original.corpse_eater_defiant.plain_hungry.myon.juvenile",
+      "myon.young": "voice.original.corpse_eater_defiant.plain_hungry.myon.young",
+      "myon.adult": "voice.original.corpse_eater_defiant.plain_hungry.myon.adult",
+      "patchouli.baby": "voice.original.corpse_eater_defiant.plain_hungry.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_eater_defiant.plain_hungry.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_eater_defiant.plain_hungry.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_eater_defiant.plain_hungry.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_eater_defiant.plain_hungry.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_eater_defiant.plain_hungry.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_eater_defiant.plain_hungry.reimu.young",
+      "reimu.adult": "voice.original.corpse_eater_defiant.plain_hungry.reimu.adult",
+      "remilia.baby": "voice.original.corpse_eater_defiant.plain_hungry.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_eater_defiant.plain_hungry.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_eater_defiant.plain_hungry.remilia.young",
+      "remilia.adult": "voice.original.corpse_eater_defiant.plain_hungry.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 48,
+      "alice.juvenile": 58,
+      "alice.young": 54,
+      "alice.adult": 62,
+      "chen.baby": 45,
+      "chen.juvenile": 50,
+      "chen.young": 46,
+      "chen.adult": 53,
+      "flandre.baby": 45,
+      "flandre.juvenile": 51,
+      "flandre.young": 48,
+      "flandre.adult": 54,
+      "marisa.baby": 47,
+      "marisa.juvenile": 57,
+      "marisa.young": 53,
+      "marisa.adult": 62,
+      "myon.baby": 51,
+      "myon.juvenile": 62,
+      "myon.young": 57,
+      "myon.adult": 66,
+      "patchouli.baby": 49,
+      "patchouli.juvenile": 57,
+      "patchouli.young": 54,
+      "patchouli.adult": 61,
+      "reimu.baby": 47,
+      "reimu.juvenile": 57,
+      "reimu.young": 53,
+      "reimu.adult": 62,
+      "remilia.baby": 54,
+      "remilia.juvenile": 68,
+      "remilia.young": 62,
+      "remilia.adult": 74
+    }
+  },
+  {
+    "id": "corpse_eater_defiant.proud_move",
+    "key": "dialogue.mcyukkuri.original.corpse_eater_defiant.proud_move",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "corpse_eater_defiant"
+    ],
+    "ticks": 90,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.corpse_eater_defiant.proud_move.alice.baby",
+      "alice.juvenile": "voice.original.corpse_eater_defiant.proud_move.alice.juvenile",
+      "alice.young": "voice.original.corpse_eater_defiant.proud_move.alice.young",
+      "alice.adult": "voice.original.corpse_eater_defiant.proud_move.alice.adult",
+      "chen.baby": "voice.original.corpse_eater_defiant.proud_move.chen.baby",
+      "chen.juvenile": "voice.original.corpse_eater_defiant.proud_move.chen.juvenile",
+      "chen.young": "voice.original.corpse_eater_defiant.proud_move.chen.young",
+      "chen.adult": "voice.original.corpse_eater_defiant.proud_move.chen.adult",
+      "flandre.baby": "voice.original.corpse_eater_defiant.proud_move.flandre.baby",
+      "flandre.juvenile": "voice.original.corpse_eater_defiant.proud_move.flandre.juvenile",
+      "flandre.young": "voice.original.corpse_eater_defiant.proud_move.flandre.young",
+      "flandre.adult": "voice.original.corpse_eater_defiant.proud_move.flandre.adult",
+      "marisa.baby": "voice.original.corpse_eater_defiant.proud_move.marisa.baby",
+      "marisa.juvenile": "voice.original.corpse_eater_defiant.proud_move.marisa.juvenile",
+      "marisa.young": "voice.original.corpse_eater_defiant.proud_move.marisa.young",
+      "marisa.adult": "voice.original.corpse_eater_defiant.proud_move.marisa.adult",
+      "myon.baby": "voice.original.corpse_eater_defiant.proud_move.myon.baby",
+      "myon.juvenile": "voice.original.corpse_eater_defiant.proud_move.myon.juvenile",
+      "myon.young": "voice.original.corpse_eater_defiant.proud_move.myon.young",
+      "myon.adult": "voice.original.corpse_eater_defiant.proud_move.myon.adult",
+      "patchouli.baby": "voice.original.corpse_eater_defiant.proud_move.patchouli.baby",
+      "patchouli.juvenile": "voice.original.corpse_eater_defiant.proud_move.patchouli.juvenile",
+      "patchouli.young": "voice.original.corpse_eater_defiant.proud_move.patchouli.young",
+      "patchouli.adult": "voice.original.corpse_eater_defiant.proud_move.patchouli.adult",
+      "reimu.baby": "voice.original.corpse_eater_defiant.proud_move.reimu.baby",
+      "reimu.juvenile": "voice.original.corpse_eater_defiant.proud_move.reimu.juvenile",
+      "reimu.young": "voice.original.corpse_eater_defiant.proud_move.reimu.young",
+      "reimu.adult": "voice.original.corpse_eater_defiant.proud_move.reimu.adult",
+      "remilia.baby": "voice.original.corpse_eater_defiant.proud_move.remilia.baby",
+      "remilia.juvenile": "voice.original.corpse_eater_defiant.proud_move.remilia.juvenile",
+      "remilia.young": "voice.original.corpse_eater_defiant.proud_move.remilia.young",
+      "remilia.adult": "voice.original.corpse_eater_defiant.proud_move.remilia.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 56,
+      "alice.juvenile": 68,
+      "alice.young": 63,
+      "alice.adult": 73,
+      "chen.baby": 51,
+      "chen.juvenile": 60,
+      "chen.young": 55,
+      "chen.adult": 64,
+      "flandre.baby": 52,
+      "flandre.juvenile": 59,
+      "flandre.young": 56,
+      "flandre.adult": 63,
+      "marisa.baby": 57,
+      "marisa.juvenile": 69,
+      "marisa.young": 64,
+      "marisa.adult": 75,
+      "myon.baby": 59,
+      "myon.juvenile": 71,
+      "myon.young": 66,
+      "myon.adult": 77,
+      "patchouli.baby": 57,
+      "patchouli.juvenile": 67,
+      "patchouli.young": 63,
+      "patchouli.adult": 71,
+      "reimu.baby": 57,
+      "reimu.juvenile": 69,
+      "reimu.young": 64,
+      "reimu.adult": 75,
+      "remilia.baby": 65,
+      "remilia.juvenile": 82,
+      "remilia.young": 75,
+      "remilia.adult": 90
+    },
+    "variant": "proud"
   },
   {
     "id": "deficient_babble",
