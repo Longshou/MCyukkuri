@@ -153,6 +153,32 @@ public final class Sweetness {
         return new Felt(felt, h, f, contrast > 1 ? hopeNow : 0);
     }
 
+    /**
+     * A shock whose recency damping {@code factor} (0..1) was already read for this click via {@link #careDamping} (one click, one fatigue
+     * step): applies event-identity high-water dedupe, betrayal contrast and numbness without touching any bucket again.
+     */
+    public Felt impulseWithFactor(long now, float magnitude, float factor, UUID actor, String eventId, long ttl) {
+        float credited = 0;
+        if (eventId != null) {
+            var mark = eventMarks.get(eventId);
+            if (mark != null && now - mark.at() <= ttl) credited = mark.credited();
+            if (magnitude <= credited) return Felt.ZERO;
+            eventMarks.put(eventId, new EventMark(magnitude, now));
+            if (eventMarks.size() > MAX_MARKS) trimMarks(now, ttl);
+        }
+        if (credited > 0) {
+            float felt = (magnitude - credited) * (1 - .6f * numbness);
+            feltWindow.add(new Entry(now, felt));
+            return new Felt(felt, 0, 0, 0);
+        }
+        if (factor <= 0) return Felt.ZERO;
+        float hopeNow = hope(now), contrast = 1;
+        if (actor != null && actor.equals(reliever) && hopeNow > 0) { contrast = 1 + hopeNow; hope = 0; }
+        float felt = magnitude * contrast * factor * (1 - .6f * numbness);
+        feltWindow.add(new Entry(now, felt));
+        return new Felt(felt, 0, 0, contrast > 1 ? hopeNow : 0);
+    }
+
     /** Past the cap: expired marks go, then the oldest. */
     private void trimMarks(long now, long ttl) {
         eventMarks.values().removeIf(m -> now - m.at() > ttl);

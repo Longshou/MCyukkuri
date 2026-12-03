@@ -257,11 +257,14 @@ public final class PetLife {
     }
     public int obedience() { return RulesMath.obedience(meekness(), obedienceShift); }
 
-    public void disciplined(UUID actor, boolean hurt, int fearGain) {
+    public void disciplined(UUID actor, boolean hurt, int fearGain) { disciplined(actor, hurt, fearGain, 1f); }
+    public void disciplined(UUID actor, boolean hurt, int fearGain, float factor) {
         conscience.ownerIntervened(actor);
         var effect = RulesMath.discipline(ownedBy(actor) && isPet(), hurt, conscience.breachAge(actor));
-        animal.life().personality().relationshipChanged(actor, effect.closeness(), fearGain);
-        if (effect.learning() != 0) learn(actor, effect.learning(), hurt ? "hurt" : "scold");
+        int closeness = Math.round(effect.closeness() * factor);
+        int learning = Math.round(effect.learning() * factor);
+        animal.life().personality().relationshipChanged(actor, closeness, fearGain);
+        if (learning != 0) learn(actor, learning, hurt ? "hurt" : "scold");
     }
     public void feedback(UUID actor, Feedback feedback) {
         if (ownedBy(actor) && isPet()) learn(actor, feedback.gain, feedback.name().toLowerCase(Locale.ROOT));

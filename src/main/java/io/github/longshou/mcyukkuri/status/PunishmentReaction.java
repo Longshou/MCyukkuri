@@ -74,8 +74,9 @@ public final class PunishmentReaction {
             double resistance = (2 * mind.boldness() + mind.selfControl()) / 3.0;
             // A flick (half a heart) teaches the fear of a scold, a strike (1.5) and anything heavier the full fear of a blow (I 6).
             double base = loss <= 0 ? LIGHT_FEAR : LIGHT_FEAR + (BLOW_FEAR - LIGHT_FEAR) * ramp(loss, .5, 1.5);
-            int gain = (int) Math.round(base * (1.25 - .5 * ramp(resistance, 35, 70)));
-            target.pet().disciplined(punisher.getUUID(), loss > 0, gain);
+            float factor = target.mind().careDamping(punisher.getUUID(), "blow", 300).factor();
+            int gain = (int) Math.round(base * (1.25 - .5 * ramp(resistance, 35, 70)) * factor);
+            target.pet().disciplined(punisher.getUUID(), loss > 0, gain, factor);
         } else GameplayLog.event(target, "punishment", "victim actor={} incident={} response=collapse", punisher.getUUID(), incident);
         // A parent paying penance to this very owner takes the child's punishment as its own verdict (before it is a mere witness).
         target.pet().conscience().treatedBy(punisher, Penance.Verdict.PUNISHED, loss > 0);

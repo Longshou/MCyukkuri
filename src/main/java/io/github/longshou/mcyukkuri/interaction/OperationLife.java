@@ -290,8 +290,9 @@ public final class OperationLife {
                 var pet = entity.pet();
                 // A lesson or a habit waiting for the owner's word is answered by that word; otherwise it is plain kind words.
                 if (pet.lessons().praise(player) || pet.care().praise(player)) yield true;
-                // Plain praise warms the bond (with its cooldown) but teaches nothing: obedience only grows from praise that answers a lesson or habit.
-                if (entity.life().personality().praised(player.getUUID())) entity.mind().feltBy(EmotionEvent.PRAISED, player.getUUID());
+                // Plain praise warms the bond (damped on rapid repeats) but teaches nothing: obedience only grows from praise that answers a lesson or habit.
+                float factor = entity.life().personality().praised(player.getUUID());
+                if (factor > 0) entity.mind().feltScaled(EmotionEvent.PRAISED, factor, player.getUUID(), null);
                 else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic pleased face.
                 if (!pet.conscience().judged(player, Penance.Verdict.FORGIVEN, false)) praiseKindness(player);
@@ -300,7 +301,9 @@ public final class OperationLife {
                 yield true;
             }
             case DISLIKE -> {
-                if (entity.life().personality().slighted(player.getUUID())) entity.mind().feltBy(EmotionEvent.INSULTED, player.getUUID());
+                float factor = entity.life().personality().slighted(player.getUUID());
+                if (factor > 0) entity.mind().feltScaled(EmotionEvent.INSULTED, factor, player.getUUID(),
+                        "owner_act:" + player.getUUID() + ":" + entity.level().getGameTime());
                 else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic startled face.
                 if (!entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false))
@@ -321,7 +324,8 @@ public final class OperationLife {
                 // A carried pet is stroked where it is held: the stroke's own pose would be a second owner of the body.
                 if(pose==Pose.LIFT)stroked(player);
                 else if(!begin(player,Pose.RUB,40,null))yield false;
-                if(entity.life().personality().talk(player.getUUID(),true))entity.mind().feltBy(EmotionEvent.COMFORTED,player.getUUID());
+                float factor=entity.life().personality().talk(player.getUUID(),true);
+                if(factor>0)entity.mind().easeScaled(Math.abs(EmotionEvent.COMFORTED.delta()),factor,"warm",player.getUUID());
                 // A stroke on a pet that denied drops the matter; otherwise it answers a penance, or is the plain pleased face.
                 var conscience=entity.pet().conscience();
                 if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))kindness(player,EmotionCourse.Kindness.RUB,"gentle");
@@ -701,7 +705,7 @@ public final class OperationLife {
     private boolean takeAccessory(Player player){
         var custody = entity.life().custody();
         boolean discipline = entity.pet().owned(player)
-                && (entity.pet().conscience().payingTo(player) || entity.life().personality().recentlyScolded());
+                && (entity.pet().conscience().payingTo(player) || entity.life().personality().recentlyScolded(player.getUUID()));
         if (!discipline && custody.junk() != null) {
             var contact = SocialDisposition.contact(entity, player);
             boolean returned = custody.releaseJunk(variant -> {

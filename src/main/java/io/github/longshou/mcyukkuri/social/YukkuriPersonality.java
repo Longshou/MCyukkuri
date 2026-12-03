@@ -105,7 +105,6 @@ public final class YukkuriPersonality {
     private final int[] experience = new int[Trait.values().length];
     /** Real completed experiences accumulate before changing an axis by one point. */
     private final int[] experienceProgress = new int[Trait.values().length];
-    private final CareCooldowns careWaits = new CareCooldowns();
     private String lastDecision = "none";
 
     public YukkuriPersonality(YukkuriEntity owner) {
@@ -309,7 +308,6 @@ public final class YukkuriPersonality {
     }
 
     public void tick() {
-        careWaits.tick();
         protectOwnerRelation();
     }
     public String lastDecision() { return lastDecision; }
@@ -325,31 +323,40 @@ public final class YukkuriPersonality {
     public int affectionThreshold() { return 65 - attachment() / 2; }
 
     /**
-     * A greeting, stroke or scold. The cooldown gates only the lasting change; it returns false when the click came too soon
-     * after the last one of its kind (the caller still shows the pet's answer).
+     * A greeting, stroke or scold. Recency damping scales the lasting change smoothly on the shared warm/scold bucket
+     * and returns the factor so the caller's unease relief or shock steps the bucket only once.
      */
-    public boolean talk(UUID object, boolean gentle) {
-        if (!careWaits.take(gentle ? CareCooldowns.Bucket.WARM : CareCooldowns.Bucket.SCOLD, 160 + (100 - selfControl()))) return false;
-        if (gentle) relationshipChanged(object, 3, -2);
-        else owner.pet().disciplined(object, false, 8);
-        return true;
+    public float talk(UUID object, boolean gentle) {
+        float factor = owner.mind().careDamping(object, gentle ? "warm" : "scold", 160 + (100 - selfControl())).factor();
+        if (gentle) relationshipChanged(object, Math.round(3 * factor), Math.round(-2 * factor));
+        else {
+            int before = fear(object);
+            owner.pet().disciplined(object, false, Math.round(8 * factor), factor);
+            GameplayLog.event(owner, "care", "scold actor={} factor={} fear={} -> {}", object, Math.round(factor * 100) / 100f, before, fear(object));
+        }
+        return factor;
     }
-    /** Kind words: a closeness gain with its own cooldown, shared with strokes. False when it came too soon. */
-    public boolean praised(UUID object) {
-        if (!careWaits.take(CareCooldowns.Bucket.WARM, 240)) return false;
-        relationshipChanged(object, 4, -3);
-        return true;
+    /** Kind words: a closeness gain damped on the shared warm bucket with strokes. */
+    public float praised(UUID object) {
+        float factor = owner.mind().careDamping(object, "warm", 240).factor();
+        relationshipChanged(object, Math.round(4 * factor), Math.round(-3 * factor));
+        return factor;
     }
-    /** Cold treatment: a closeness loss with its own cooldown, shared with scolds. False when it came too soon. */
-    public boolean slighted(UUID object) {
-        if (!careWaits.take(CareCooldowns.Bucket.SCOLD, 240)) return false;
-        relationshipChanged(object, -10, 12);
-        return true;
+    /** Cold treatment: a closeness loss damped on the shared scold bucket with scolds. */
+    public float slighted(UUID object) {
+        float factor = owner.mind().careDamping(object, "scold", 240).factor();
+        relationshipChanged(object, Math.round(-10 * factor), Math.round(12 * factor));
+        return factor;
     }
     /** "Ask how it is": whether the answer is fresh (spoken aloud) or only a repeat of the pet's visible mood. */
-    public boolean askedFresh(int cooldown) { return careWaits.take(CareCooldowns.Bucket.ASK, cooldown); }
-    /** Whether a scold landed within its cooldown: the pet is still stinging from it. */
-    public boolean recentlyScolded() { return !careWaits.ready(CareCooldowns.Bucket.SCOLD); }
+    public boolean askedFresh(int cooldown) {
+        UUID keeper = owner.pet().owner();
+        if (owner.mind().since(keeper, "ask") < cooldown) return false;
+        owner.mind().careDamping(keeper, "ask", 300);
+        return true;
+    }
+    /** Whether {@code actor} scolded or slighted it within the last twelve seconds: the pet is still stinging from it. */
+    public boolean recentlyScolded(UUID actor) { return actor != null && owner.mind().since(actor, "scold") < 240; }
     private int gentleFearChange(UUID object, int ordinary) {
         return owner.pet().isPet()&&owner.pet().ownedBy(object)?-((fear(object)+1)/2):ordinary;
     }
@@ -379,7 +386,6 @@ public final class YukkuriPersonality {
         tag.putIntArray("Innate", innate);
         tag.putIntArray("Experience", experience);
         tag.putIntArray("ExperienceProgress", experienceProgress);
-        tag.putIntArray("CareWaits", careWaits.save());
         tag.putString("LastDecision", lastDecision);
         return tag;
     }
@@ -397,7 +403,6 @@ public final class YukkuriPersonality {
             experienceProgress[slot] = progress.length == innate.length ? progress[slot] : 0;
         }
         constrainToForm();
-        careWaits.load(tag.getIntArray("CareWaits"));
         lastDecision = tag.contains("LastDecision") ? tag.getString("LastDecision") : "none";
         if (lastDecision.length() > 64) lastDecision = "none";
     }

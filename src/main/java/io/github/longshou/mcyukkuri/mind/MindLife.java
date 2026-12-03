@@ -244,6 +244,29 @@ public final class MindLife {
      * one place reports as {@code eventId} (null: its own event): its other reports and later, larger stages are credited once ({@link Sweetness#impulse}).
      */
     public void felt(EmotionEvent event, float mag, String eventId) { felt(event, mag, eventId, false, spike(event), 100, false, null); }
+    /** Same as {@link #felt(EmotionEvent, float, String)} with the actor whose hand caused it (betrayal contrast and per-hand buckets). */
+    public void felt(EmotionEvent event, float mag, String eventId, UUID actor) {
+        felt(event, mag, eventId, false, spike(event), 100, false, actor);
+    }
+    /**
+     * Same as {@link #feltBy(EmotionEvent, UUID)} with the recency damping {@code factor} (0..1) of this click already read from
+     * {@link #careDamping} (one click, one fatigue step), and optional {@code eventId} for same-tick dedupe.
+     */
+    public void feltScaled(EmotionEvent event, float factor, UUID actor, String eventId) {
+        if (entity.level().isClientSide) return;
+        long now = entity.level().getGameTime();
+        var spike = spike(event);
+        if (spike != null && factor >= .5f) leak.spike(spike, now);
+        if (event.resolves() != null) feeling.resolve(event.resolves());
+        var eventCourse = event.course;
+        if (eventCourse != null && !entity.life().isSleeping() && factor > 0) {
+            if (eventCourse.kind() == EmotionCourse.Kind.JOY) math.joy(now, eventCourse.power() * factor, actor);
+            feeling.begin(event);
+        }
+        if (event.marker()) return;
+        if (event.delta < 0) easeScaled(Math.abs(event.delta), factor, event.bucket, actor);
+        else impulseWithFactor(event.channel, event.delta, factor, actor, event.bucket, eventId, 100);
+    }
     private void felt(EmotionEvent event, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling) {
         felt(event, slavePressure, spike, ceiling, false, null);
     }
@@ -290,6 +313,22 @@ public final class MindLife {
      */
     public Sweetness.Felt impulse(Sweetness.Channel channel, float magnitude, UUID actor, String act, String eventId, int tau, float ceiling) {
         return impulse(channel, magnitude, actor, true, act, eventId, tau, ceiling, false);
+    }
+    /**
+     * {@link #impulse} with the recency damping {@code factor} (0..1) of this click already read from {@link #careDamping} (one click, one
+     * fatigue step): does not touch any habituation bucket again, while still applying channel gating, event dedupe, betrayal contrast and numbness.
+     */
+    public Sweetness.Felt impulseWithFactor(Sweetness.Channel channel, float magnitude, float factor, UUID actor, String act, String eventId, float ceiling) {
+        if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || entity.body().dying()
+                || channel.needsAwake() && entity.life().isSleeping()) return Sweetness.Felt.ZERO;
+        long now = entity.level().getGameTime();
+        var felt = math.impulseWithFactor(now, magnitude, factor, actor, eventId, YukkuriConfig.REMAINS_STALE_TICKS.get());
+        float delta = Math.min(felt.felt(), Math.max(0, ceiling - unease));
+        add(delta, act);
+        GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={} act={} actor={} event={}", channel, magnitude, round(felt.felt()),
+                round(felt.h()), round(felt.f()), round(felt.hope()), round(unease), act, actor, eventId);
+        if (felt.hope() >= BETRAYED_HOPE) { betrayedHope = felt.hope(); betrayer = actor; betrayedAt = now; }
+        return felt;
     }
     private Sweetness.Felt impulse(Sweetness.Channel channel, float magnitude, UUID actor, boolean byActor, String act, String eventId, int tau,
                                    float ceiling, boolean slavePressure) {

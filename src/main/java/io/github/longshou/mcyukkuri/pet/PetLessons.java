@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.notebook.SurvivalProgress;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
@@ -298,7 +299,10 @@ public final class PetLessons {
         if (!awaitingFeedback() || !player.getUUID().equals(owner)) return;
         if (!completed) animal.pet().feedback(owner, Feedback.CORRECTION);
         animal.skills().practise(kind, 1, "feedback");
-        animal.pet().addStress(action == CareAction.COLD ? 4 : 10);
+        String eventId = "owner_act:" + player.getUUID() + ":" + animal.level().getGameTime();
+        boolean cold = action == CareAction.COLD;
+        animal.mind().impulse(cold ? Sweetness.Channel.HUMILIATION : Sweetness.Channel.PAIN,
+                cold ? 4 : 10, player.getUUID(), cold ? "cold" : "wounded", eventId, 300, 100);
         end();
     }
     /** The accepted serving carries any timely feedback until it is swallowed or leaves this mouth. */
@@ -311,7 +315,7 @@ public final class PetLessons {
 
     public void ateReward(Ability skill) {
         animal.skills().practise(skill, 2, "feedback");
-        animal.pet().addStress(-5);
+        animal.mind().ease(5, "warm", animal.pet().owner(), 200);
         animal.life().personality().experienced(Trait.SELF_CONTROL, 1, "lesson_reward");
     }
     private void end() {

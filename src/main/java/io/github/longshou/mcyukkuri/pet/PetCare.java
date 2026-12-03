@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.pet;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -206,11 +207,10 @@ public final class PetCare {
         }
         habits++;
         animal.life().personality().experienced(Trait.ATTACHMENT, 1, "habit_praise");
-        animal.pet().addStress(-1);
         if (sleeping) animal.mind().felt(EmotionEvent.PRAISED, null);
         else {
             animal.playAction("joy_jump");
-            animal.mind().felt(EmotionEvent.PRAISED);
+            animal.mind().feltBy(EmotionEvent.PRAISED, player.getUUID());
             animal.showReaction("happy", "lesson_praised", FaceTier.Tier.MEDIUM);
         }
         Staging.sparkle(level(), markPos());
@@ -219,7 +219,10 @@ public final class PetCare {
     }
     public void reprimand(Player player, CareAction action) {
         if (animal.pet().owned(player) && habitLeft > 0) {
-            animal.pet().addStress(action == CareAction.COLD ? 2 : 4);
+            String eventId = "owner_act:" + player.getUUID() + ":" + animal.level().getGameTime();
+            boolean cold = action == CareAction.COLD;
+            animal.mind().impulse(cold ? Sweetness.Channel.HUMILIATION : Sweetness.Channel.PAIN,
+                    cold ? 2 : 4, player.getUUID(), cold ? "cold" : "wounded", eventId, 300, 100);
             closeHabit();
         }
     }

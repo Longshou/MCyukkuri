@@ -115,7 +115,7 @@ public final class PetCommandGoal extends Goal {
                 acknowledge();
             }
             case NEST -> {
-                scolded = traits.recentlyScolded() || pet.pet().conscience().payingTo(owner) || sad();
+                scolded = traits.recentlyScolded(owner.getUUID()) || pet.pet().conscience().payingTo(owner) || sad();
                 commands().started(CommandMath.WALK);
             }
         }

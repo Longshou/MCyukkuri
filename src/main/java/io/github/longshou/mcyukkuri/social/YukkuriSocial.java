@@ -321,24 +321,31 @@ public final class YukkuriSocial implements MotorOwner {
         // A scolded child: its parent that is paying penance to this owner takes the scold as its verdict, whatever the child answers.
         if (!gentle) entity.pet().conscience().treatedBy(player, Penance.Verdict.PUNISHED, false);
         if (!gentle && entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false)) {
-            // Scolded while paying penance: the lesson lands as for any scold (inside its cooldown it only echoes), and the penance
+            // Scolded while paying penance: the lesson lands as for any scold (damped on rapid repeats), and the penance
             // answers it, not the stranger retreat.
-            if (!personality().talk(player.getUUID(), false)) return Talked.ECHOED;
-            entity.mind().felt(EmotionEvent.COLD_TREATMENT);
+            float factor = personality().talk(player.getUUID(), false);
+            if (factor <= 0) return Talked.ECHOED;
+            entity.mind().feltScaled(EmotionEvent.COLD_TREATMENT, factor, player.getUUID(),
+                    "owner_act:" + player.getUUID() + ":" + entity.level().getGameTime());
             entity.pet().contact(player.getUUID(), false);
             return Talked.APPLIED;
         }
         if (busyForTalk(entity.life().justWoken())) {
             entity.showReaction("surprise", "busy", FaceTier.Tier.SHORT); return Talked.REFUSED;
         }
-        boolean applied = personality().talk(player.getUUID(), gentle);
-        if(gentle&&applied)entity.dailyLife().comfort(5);
+        float factor = personality().talk(player.getUUID(), gentle);
+        boolean applied = factor > 0;
+        if(gentle&&applied)entity.dailyLife().comfort(Math.round(5 * factor));
         stop();
         // A pet that dreads its owner shrinks where it stands; one that does not goes through the ordinary human contact (a sullen retreat).
         double dread = gentle ? 0 : SocialDisposition.ownerDread(entity, player.getUUID());
         boolean cowers = dread >= OwnerFear.SHRINK_DREAD;
         entity.getLookControl().setLookAt(player, 30, 30);
-        if (applied) entity.mind().felt(gentle ? EmotionEvent.COMFORTED : EmotionEvent.COLD_TREATMENT);
+        if (applied) {
+            if (gentle) entity.mind().easeScaled(Math.abs(EmotionEvent.COMFORTED.delta()), factor, "warm", player.getUUID());
+            else entity.mind().feltScaled(EmotionEvent.COLD_TREATMENT, factor, player.getUUID(),
+                    "owner_act:" + player.getUUID() + ":" + entity.level().getGameTime());
+        }
         if (cowers) {
             boolean plead = dread >= OwnerFear.PLEAD_DREAD;
             entity.showReaction(plead ? YukkuriAction.BEG : YukkuriAction.TREMBLE, plead ? "cry" : "teary", "scolded", 60, FaceTier.Tier.MEDIUM);

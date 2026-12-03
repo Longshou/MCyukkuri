@@ -453,7 +453,8 @@ public final class Reactions {
                 GameplayLog.event(y, "threat", "struck stance=BROKEN attacker={} loss={}", actor == null ? "none" : actor.getUUID(), loss);
                 return;
             }
-            if (human && loss > 0) y.mind().felt(EmotionEvent.FRIGHTENED);
+            if (human && loss > 0) y.mind().felt(EmotionEvent.FRIGHTENED, EmotionEvent.FRIGHTENED.delta(),
+                    "owner_act:" + actor.getUUID() + ":" + y.level().getGameTime(), actor.getUUID());
             SurfaceApproach.halt(y);
             // A blow on a pet at its secret act (or one that denied) is the catch; the penance then takes the blow as its verdict.
             if (human) y.pet().conscience().interrupted(actor, "blow");

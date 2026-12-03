@@ -2396,7 +2396,12 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (2310, f'execute positioned ~-11.5 ~ ~0.5 facing entity {sel("dc_wary")} feet positioned as {sel("dc_wary")} positioned ^ ^ ^3 '
                    'run yukkuri scenario tool_operator move'),
             (2315, f'yukkuri scenario care_click {sel("dc_wary")} flick'),
-            (2780, 'yukkuri scenario tool_operator leave')]
+            # Repeated scold and flick damping on one pet (6 scolds 3 s apart, then 6 flicks 3 s apart on the fresh blow bucket).
+            *(c for t in (2620, 2680, 2740, 2800, 2860, 2920)
+              for c in ((t - 1, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} cold'))),
+            *(c for t in (3000, 3060, 3120, 3180, 3240, 3300)
+              for c in ((t - 1, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} flick'))),
+            (3360, 'yukkuri scenario tool_operator leave')]
 
 
 def _dc_rows(window, category, prefix):
@@ -2450,6 +2455,28 @@ def _discipline_check(window):
         return f'Scolded out of its happy mood the clingy pet first stares blankly, then the aftermath begins, got {contrast} / {after}'
     if not re.search(rf'\[course\][^\n]*uuid={_dc_c} [^\n]*disciplined beat=contrast [^\n]*kind=(?:grief|terror)', window):
         return 'The contrast must open a sorrow or fright aftermath'
+    scold_fears = [int(m.group(2)) - int(m.group(1))
+                   for u, t, msg in _dc_rows(window, 'care', 'scold ')
+                   if u == _dc_c and 2610 <= t - start < 2980
+                   for m in [re.search(r'fear=(\d+) -> (\d+)', msg)] if m]
+    scold_felts = [float(_field(msg, 'felt'))
+                   for u, t, msg in _dc_rows(window, 'mind', 'shock ')
+                   if u == _dc_c and 2610 <= t - start < 2980 and _field(msg, 'act') == 'cold']
+    if len(scold_fears) != 6 or not (scold_fears[0] >= 5 and scold_fears[0] > scold_fears[1] and sum(scold_fears) < 25):
+        return f'Six scolds 3 s apart must yield smoothly diminishing fear gains, got {scold_fears}'
+    if len(scold_felts) != 6 or any(a <= b for a, b in zip(scold_felts, scold_felts[1:])) or scold_felts[-1] <= 0 or scold_felts[-1] >= scold_felts[0] / 4:
+        return f'Six scolds 3 s apart must yield strictly diminishing unease shocks, got {scold_felts}'
+    flick_fears = [int(m.group(2)) - int(m.group(1))
+                   for u, t, msg in _dc_rows(window, 'punishment', 'victim ')
+                   if u == _dc_c and t - start >= 2990 and _field(msg, 'incident') == 'flick'
+                   for m in [re.search(r'fear=(\d+) -> (\d+)', msg)] if m]
+    flick_felts = [float(_field(msg, 'felt'))
+                   for u, t, msg in _dc_rows(window, 'mind', 'shock ')
+                   if u == _dc_c and t - start >= 2990 and _field(msg, 'act') == 'afraid']
+    if len(flick_fears) != 6 or not (flick_fears[0] >= 10 and flick_fears[0] > flick_fears[1] and sum(flick_fears) < 35):
+        return f'Six flicks 3 s apart must yield smoothly diminishing fear gains, got {flick_fears}'
+    if len(flick_felts) != 6 or any(a <= b for a, b in zip(flick_felts, flick_felts[1:])) or flick_felts[-1] <= 0 or flick_felts[-1] >= flick_felts[0] / 4:
+        return f'Six flicks 3 s apart must yield strictly diminishing fright unease shocks, got {flick_felts}'
     return None
 
 
@@ -2471,7 +2498,7 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
            picky=0, yaw=0, extra=_CALM),
         *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), home('dc_timid', -6, 1), home('dc_bold', 0, -6), home('dc_clingy', 6, 1),
         home('dc_wary', -12, 1)], env=DAY, vantage=(0, 14, 180, 20),
-    smoke=dict(ticks=2820, commands=_dc_cmds, verify=_discipline_check,
+    smoke=dict(ticks=3400, commands=_dc_cmds, verify=_discipline_check,
                expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=cry_out ',
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
                        r'\[meal\][^\n]*chew slowed extra=\d+ ', r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
