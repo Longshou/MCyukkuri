@@ -707,9 +707,14 @@ public final class EmotionCourse {
     }
 
     /** Kin is dying in its sight: grief starts as far as it loved, free to walk to the dying one; cold survivors start none; the death renews it into the full course. */
+    /** Whether this body is cold toward {@code dying} (grief band COLD): it shows no sorrow at the death or the dying. */
+    public boolean coldTo(UUID dying) {
+        return GriefBand.classify(closeness(dying), GriefBand.jitter(entity.getUUID(), dying)) == GriefBand.COLD;
+    }
+
     public boolean dyingKin(UUID dying) {
         float c = closeness(dying);
-        if (GriefBand.classify(c, GriefBand.jitter(entity.getUUID(), dying)) == GriefBand.COLD) return false;
+        if (coldTo(dying)) return false;
         return start(Kind.GRIEF, c * .5f, null, null, EmotionEvent.KIN_DYING);
     }
 

@@ -88,7 +88,7 @@ public final class GriefLife {
                 if (mag > 0) other.mind().impulse(Sweetness.Channel.LOSS, mag, null, "kin_dying",
                         GriefMath.kinLossId(dying.getUUID()), GriefMath.LOSS_TAU, 100);
                 other.mind().feeling().dyingKin(dying.getUUID());
-                if (!other.getUUID().equals(recipient))
+                if (!other.getUUID().equals(recipient) && !other.mind().feeling().coldTo(dying.getUUID()))
                     other.showReactionDelayed(other.mind().feeling().sorrowFace(), "kin_dying", 100, 50 + m * 6);
             }
             GameplayLog.event(dying, "grief", "offering witnessed recipient={} kin={} cause={}",
@@ -108,7 +108,9 @@ public final class GriefLife {
                     GriefMath.kinLossId(dying.getUUID()), GriefMath.LOSS_TAU, 100);
             other.mind().feeling().dyingKin(dying.getUUID());
             other.woundComfort().noticeDying();
-            other.showReactionDelayed(other.mind().feeling().sorrowFace(), "kin_dying", 100, 50 + n * 6);
+            // A body cold toward the dying one shows no sorrow (G6); its own bereave beat follows at the death.
+            if (!other.mind().feeling().coldTo(dying.getUUID()))
+                other.showReactionDelayed(other.mind().feeling().sorrowFace(), "kin_dying", 100, 50 + n * 6);
         }
     }
     /** Partner, parent, child or sibling by recorded care relations. */
