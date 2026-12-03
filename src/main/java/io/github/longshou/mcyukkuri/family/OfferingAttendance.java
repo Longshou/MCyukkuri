@@ -17,19 +17,69 @@ import javax.annotation.Nullable;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The recipient and witnessing kin (dependent siblings and non-starving mate) who perceive {@link Cue#OFFERING_CALL}
- * gather round a parent performing 「请吃了我」 via {@link FamilyTableau}: the recipient holds the front slot, devoted kin
- * stand closest ({@code pull >= 0.7}) drooping or trembling and up to two cry {@code offer_witness_plea} during INSIST,
- * mild kin stand farther back in silent {@code teary_frown}, and cold kin stay away. The front parent–recipient corridor
- * and the ±0.9 lateral split clearance stay open for the cleave.
+ * The recipient and witnessing kin (awake, free babies, older siblings and non-starving mate) who perceive
+ * {@link Cue#OFFERING_CALL} gather round a parent performing 「请吃了我」 via {@link FamilyTableau}: the recipient holds
+ * the front slot, devoted kin stand closest ({@code pull >= 0.7}) drooping or trembling and up to two cry
+ * {@code offer_witness_plea} during INSIST by closeness, mild kin stand farther back in silent {@code teary_frown}, and
+ * cold kin stay away. Asleep, carried, mouth/hat-held or carrier-awaited babies stay where they are. The front
+ * parent–recipient corridor and the ±0.9 lateral split clearance stay open for the cleave.
  */
 final class OfferingAttendance implements TableauAttendee {
     private static final int LIMIT = 1200;
     private static final int SLOT_TRIES = 3;
     private static final double DRIFT = 1.0, RECIPIENT_DRIFT = 0.6;
     private static final double FRONT_GAP = 0.45, RING_GAP = 0.7;
-    private static final double DEVOTED_PULL = 0.7;
-    private static final double CORRIDOR_RADIUS = 0.8, SPLIT_CLEAR_X = 0.9, SPLIT_CLEAR_Z = 0.8;
+
+    /** Pure attendance, candidate-pick, plea-timing and split-corridor rules (no Minecraft types; unit-tested directly). */
+    static final class Rules {
+        static final double MATE_TIE = 1.0, CHILD_TIE = 0.85, DEVOTED_PULL = 0.7;
+        static final double CORRIDOR_RADIUS = 0.8, SPLIT_CLEAR_X = 0.9, SPLIT_CLEAR_Z = 0.8;
+
+        private Rules() {}
+
+        static boolean canBegin(boolean sleeping, boolean ordinaryLandFree, boolean bracingForPickup, boolean busy) {
+            return !sleeping && ordinaryLandFree && !bracingForPickup && !busy;
+        }
+
+        static boolean canHold(boolean sleeping, boolean ordinaryLandFree, boolean bracingForPickup, boolean dying) {
+            return !sleeping && ordinaryLandFree && !bracingForPickup && !dying;
+        }
+
+        static boolean eligibleOffer(boolean gaveUp, boolean isRecipient, boolean awaitsCarrier) {
+            return !gaveUp && (isRecipient || !awaitsCarrier);
+        }
+
+        static double kinTie(boolean mate, boolean childOfParent) {
+            return mate ? MATE_TIE : childOfParent ? CHILD_TIE : 0.0;
+        }
+
+        static boolean inRange(boolean comes, double distance, double reach) {
+            return comes && distance <= reach;
+        }
+
+        static boolean prefers(boolean candidateRecipient, double candidatePull, double candidateDistSqr,
+                               boolean bestRecipient, double bestPull, double bestDistSqr) {
+            return candidateRecipient && !bestRecipient
+                    || candidateRecipient == bestRecipient && (candidatePull > bestPull
+                    || candidatePull == bestPull && candidateDistSqr < bestDistSqr);
+        }
+
+        static boolean devoted(double pull) {
+            return pull >= DEVOTED_PULL;
+        }
+
+        static int pleaDelay(double distance) {
+            return 15 + Math.min(20, (int) Math.round(distance * 5));
+        }
+
+        static boolean clearForSplit(double dx, double dz, double fwdX, double fwdZ,
+                                     double rightX, double rightZ, double corrLen) {
+            double zLoc = dx * fwdX + dz * fwdZ;
+            double xLoc = dx * rightX + dz * rightZ;
+            if (zLoc > -0.2 && zLoc < corrLen && Math.abs(xLoc) < CORRIDOR_RADIUS) return false;
+            return !(Math.abs(xLoc) <= SPLIT_CLEAR_X && Math.abs(zLoc) <= SPLIT_CLEAR_Z);
+        }
+    }
 
     private final FamilyLife o;
     private UUID parent, offerId, gaveUpOfferId;
@@ -48,34 +98,31 @@ final class OfferingAttendance implements TableauAttendee {
     @Override @Nullable public YukkuriEntity pick() {
         var e = me();
         var own = o.brood();
-        if (e.level().isClientSide || o.laboring() || own != null && !own.cancelled && !own.complete()
-                || Conductor.roleOf(e) != null || e.life().isSleeping() || !FamilyLife.ordinaryLandFree(e)
-                || o.carry().carrying() || e.offering().active() || e.body().dying()) return null;
+        boolean busy = o.laboring() || own != null && !own.cancelled && !own.complete()
+                || Conductor.roleOf(e) != null || o.carry().carrying() || e.offering().active() || e.body().dying();
+        if (e.level().isClientSide || !Rules.canBegin(e.life().isSleeping(), FamilyLife.ordinaryLandFree(e),
+                ParentCarry.bracingForPickup(e), busy)) return null;
+        boolean awaitsCarrier = ParentCarry.awaitsCarrier(e);
         YukkuriEntity best = null;
         boolean bestRecipient = false;
         double bestPull = 0;
+        double bestDistSqr = Double.POSITIVE_INFINITY;
         for (var p : e.level().getEntitiesOfClass(YukkuriEntity.class, e.getBoundingBox().inflate(FamilyTableau.reach(1)),
                 p -> p != e && p.isAlive() && p.offering().gathering())) {
             UUID id = p.offering().offerId();
-            if (id != null && id.equals(gaveUpOfferId)) continue;
             boolean isRecipient = e.getUUID().equals(p.offering().recipient());
-            if (!isRecipient && o.stage() == FamilyLife.Stage.BABY) continue;
+            if (!Rules.eligibleOffer(id != null && id.equals(gaveUpOfferId), isRecipient, awaitsCarrier)) continue;
+            double tie = isRecipient ? Rules.MATE_TIE : Rules.kinTie(Bonds.eitherMate(p, e), Bonds.parentOf(p, e));
+            if (tie == 0) continue;
+            double candidatePull = isRecipient ? 1.0 : FamilyTableau.pull(e, tie, p.getUUID());
+            double distSqr = e.distanceToSqr(p);
+            if (!isRecipient && !Rules.inRange(FamilyTableau.comes(candidatePull), Math.sqrt(distSqr), FamilyTableau.reach(candidatePull))) continue;
             if (!e.life().canRecognize(p) || Senses.perceives(e, p.getEyePosition(), null, Cue.OFFERING_CALL) == null) continue;
-            double candidatePull;
-            if (isRecipient) {
-                candidatePull = 1.0;
-            } else {
-                double tie = Bonds.eitherMate(p, e) ? 1.0 : Bonds.parentOf(p, e) ? 0.85 : 0.0;
-                if (tie == 0) continue;
-                candidatePull = FamilyTableau.pull(e, tie, p.getUUID());
-                if (!FamilyTableau.comes(candidatePull) || e.distanceTo(p) > FamilyTableau.reach(candidatePull)) continue;
-            }
-            if (best == null || (isRecipient && !bestRecipient)
-                    || (isRecipient == bestRecipient && (candidatePull > bestPull
-                            || candidatePull == bestPull && e.distanceToSqr(p) < e.distanceToSqr(best)))) {
+            if (best == null || Rules.prefers(isRecipient, candidatePull, distSqr, bestRecipient, bestPull, bestDistSqr)) {
                 best = p;
                 bestRecipient = isRecipient;
                 bestPull = candidatePull;
+                bestDistSqr = distSqr;
             }
         }
         return best;
@@ -95,12 +142,12 @@ final class OfferingAttendance implements TableauAttendee {
             pull = 1.0;
             ring = p.getBbWidth() / 2.0 + e.getBbWidth() / 2.0 + FRONT_GAP;
         } else {
-            double tie = Bonds.eitherMate(p, e) ? 1.0 : 0.85;
+            double tie = Rules.kinTie(Bonds.eitherMate(p, e), true);
             pull = FamilyTableau.pull(e, tie, p.getUUID());
             ring = FamilyTableau.ring(e, p, pull, RING_GAP);
         }
         GameplayLog.event(e, "family", "offering attendance begun parent={} role={} pull={} ring={} distance={}",
-                parent, recipient ? "recipient" : pull >= DEVOTED_PULL ? "devoted" : "mild",
+                parent, recipient ? "recipient" : Rules.devoted(pull) ? "devoted" : "mild",
                 Math.round(pull * 100) / 100.0, Math.round(ring * 100) / 100.0, Math.round(e.distanceTo(p) * 10) / 10.0);
     }
 
@@ -111,7 +158,9 @@ final class OfferingAttendance implements TableauAttendee {
     @Override public boolean canContinue() {
         var p = parent();
         var e = me();
-        if (p == null || e.distanceToSqr(p) > 24 * 24 || e.level().getGameTime() - begun >= LIMIT) return false;
+        if (p == null || !Rules.canHold(e.life().isSleeping(), FamilyLife.ordinaryLandFree(e),
+                ParentCarry.bracingForPickup(e), e.body().dying())
+                || e.distanceToSqr(p) > 24 * 24 || e.level().getGameTime() - begun >= LIMIT) return false;
         return p.offering().gathering() && (offerId == null || offerId.equals(p.offering().offerId()));
     }
 
@@ -133,7 +182,7 @@ final class OfferingAttendance implements TableauAttendee {
                 arrived = true;
                 SurfaceApproach.halt(e);
                 GameplayLog.event(e, "family", "offering attendance in place parent={} role={} ring={}",
-                        parent, recipient ? "recipient" : pull >= DEVOTED_PULL ? "devoted" : "mild",
+                        parent, recipient ? "recipient" : Rules.devoted(pull) ? "devoted" : "mild",
                         Math.round(e.distanceTo(p) * 10) / 10.0);
             } else if (result == SurfaceApproach.Result.BLOCKED) {
                 unreachable.add(stand);
@@ -151,12 +200,12 @@ final class OfferingAttendance implements TableauAttendee {
     }
 
     private void tickOnlooker(YukkuriEntity e, YukkuriEntity p) {
-        boolean devoted = pull >= DEVOTED_PULL;
+        boolean devoted = Rules.devoted(pull);
         YukkuriAction clip = devoted && e.life().personality().temperament().is(Gate.TIMID)
                 ? YukkuriAction.TREMBLE : YukkuriAction.DROOP;
         String baseFace = devoted ? "teary" : "teary_frown";
         if (devoted && !pleaded && p.offering().insisting()) {
-            int delay = 15 + Math.min(20, (int) Math.round(e.distanceTo(p) * 5));
+            int delay = Rules.pleaDelay(e.distanceTo(p));
             if (p.offering().phaseTicks() >= delay && p.offering().claimWitnessPlea()) {
                 pleaded = true;
                 boolean shown = e.showReaction(clip, "blank_cry", "offer_witness_plea", 80, FaceTier.Tier.MEDIUM);
@@ -197,11 +246,7 @@ final class OfferingAttendance implements TableauAttendee {
     }
 
     static boolean clearForSplit(Vec3 origin, Vec3 fwd, Vec3 right, double corrLen, Vec3 at) {
-        double dx = at.x - origin.x, dz = at.z - origin.z;
-        double zLoc = dx * fwd.x + dz * fwd.z;
-        double xLoc = dx * right.x + dz * right.z;
-        if (zLoc > -0.2 && zLoc < corrLen && Math.abs(xLoc) < CORRIDOR_RADIUS) return false;
-        return !(Math.abs(xLoc) <= SPLIT_CLEAR_X && Math.abs(zLoc) <= SPLIT_CLEAR_Z);
+        return Rules.clearForSplit(at.x - origin.x, at.z - origin.z, fwd.x, fwd.z, right.x, right.z, corrLen);
     }
 
     private void giveUp(YukkuriEntity p, String why) {
@@ -214,7 +259,7 @@ final class OfferingAttendance implements TableauAttendee {
         if (parent != null) {
             var e = me();
             GameplayLog.event(e, "family", "offering attendance ended parent={} role={} ticks={} in_place={}",
-                    parent, recipient ? "recipient" : pull >= DEVOTED_PULL ? "devoted" : "mild",
+                    parent, recipient ? "recipient" : Rules.devoted(pull) ? "devoted" : "mild",
                     e.level().getGameTime() - begun, arrived);
         }
         parent = null;
