@@ -913,7 +913,7 @@
     "expressions/presets/frozen.json": "cddb45c415709c9410b5da4fe7fb53d31e25c170a9ad177a4c6692a42a42346e",
     "expressions/presets/glazed_teary.json": "11f331d2d305eb23ffd9221e7eeb51104db95f97f25fc2623ccfcf4867acd515",
     "expressions/presets/glazed_teary_b.json": "7edda64eebc1f6fcff064b8ac38687c4f7442f25242a5a9eed63dfcc7a06b4ec",
-    "expressions/presets/non_yukkuri_rave.json": "bc7cce143da38c6f24092430e099ed0b9c27dad39560435be8eb04bbea97c095"
+    "expressions/presets/non_yukkuri_rave.json": "a75959c1faf953fb169d9dbd2202312b25769474729da57b7fa4ab37528b2977"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",
