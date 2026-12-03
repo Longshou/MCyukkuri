@@ -87,4 +87,25 @@ class DialogueStyleTest {
         assertEquals(160, shared.ticksFor("patchouli", "adult"));
         assertEquals(50, line("species", null).ticksFor("reimu", "adult"));
     }
+
+    @Test void shownResolvesChineseDialogueTextAndPlaceholders() {
+        String keyWithSelf = NativeDialogue.lines().stream()
+                .map(NativeDialogue.Line::key)
+                .filter(k -> NativeDialogue.shown(k, "reimu", false, false, null).contains("灵梦")
+                        && NativeDialogue.shown(k, "marisa", false, false, null).contains("魔理沙"))
+                .findFirst().orElseThrow();
+        assertTrue(NativeDialogue.shown(keyWithSelf, "reimu", true, false, null).contains("窝"));
+        String custom = NativeDialogue.shown(keyWithSelf, "reimu", false, false, "小红");
+        assertTrue(custom.contains("小红"), custom);
+        assertFalse(custom.contains("{self}"), custom);
+
+        String keyWithMister = NativeDialogue.lines().stream()
+                .map(NativeDialogue.Line::key)
+                .filter(k -> NativeDialogue.shown(k, "reimu", false, false, null).contains("先生"))
+                .findFirst().orElseThrow();
+        assertTrue(NativeDialogue.shown(keyWithMister, "reimu", true, true, null).contains("先森"));
+        assertFalse(NativeDialogue.shown(keyWithMister, "reimu", true, true, null).contains("{mister}"));
+
+        assertEquals("unknown.dialogue.key", NativeDialogue.shown("unknown.dialogue.key", "reimu", false, false, null));
+    }
 }

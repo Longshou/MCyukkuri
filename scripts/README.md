@@ -13,7 +13,7 @@
 | 运行环境（Quiet） | `<py> scripts/quiet_mode.py on [--cpus 12-15]` / `off` / `status` | 用户玩游戏时把代理重活（冒烟、截图、导出、预览渲染、Blender）压到少数 CPU 的空闲优先级 | [静默模式](#静默模式) |
 | 试玩场（Museum） | `<py> scripts/smoke_museum.py --worktree <工作树> <场景ID...>` / `--repeat N --compare` / `--layout` | 无头试玩场冒烟、命运检查、基线对比与初态布局校验 | [试玩场冒烟与基线](#试玩场冒烟与基线) · [追踪与冒烟观察](#追踪与冒烟观察) |
 | 试玩场（Museum） | `<py> scripts/build_museum_full.py --install` / `check_museum_pack.py` / `playtest_list.py` / `feedback_intake.py` | 重建试玩世界、离线核对数据包、生成待试玩清单与反馈入档 | [试玩场生成与场景登记](#试玩场生成与场景登记) · [试玩清单与反馈入档](#试玩清单与反馈入档) |
-| 截图（Capture） | `python scripts/capture_museum.py --worktree <工作树> <场景ID...>` / `capture_review.py` | 隐藏客户端多视角截图、菜单截图、姿态取证与 AI 可读性审图 | [隐藏客户端截图与审图](#隐藏客户端截图与审图) · [客户端卡顿录制](#客户端卡顿录制) |
+| 截图（Capture） | `python scripts/capture_museum.py --worktree <工作树> <场景ID...>` / `capture_review.py` / `demo_record.py` | 隐藏客户端多视角截图、菜单截图、姿态取证、交互自动录像与 AI 可读性审图 | [隐藏客户端截图与审图](#隐藏客户端截图与审图) · [客户端卡顿录制](#客户端卡顿录制) |
 | 预览（Preview） | `<py> scripts/preview.py strip` / `video` / `viewer` / `capture` / `moment` / `inbox` / `serve_review.py --port 8766` | 专项渲染条、对比录像、实时查看器、放映室与「待你查看」管理 | [预览与导出](#预览与导出) · [姿态检查与专项预览](#姿态检查与专项预览) |
 | 参考库（Wiki） | `<py> scripts/wiki_reference_library.py` / `wiki_ehentai_reference.py` / `wiki_fandom.py` / `wiki_reference_topics.py` / `wiki_image_tags.py` | 漫画原图库、社区 Wiki 缓存、游戏参考交叉索引与全库图片打标 | [Wiki参考库与抓取工具](#wiki参考库与抓取工具) |
 
@@ -141,6 +141,8 @@ SPAWN 保留 0.0625 格地面支撑容差、碰撞与初始卡墙检查。悬挂
 持物交接的 `held` 检查使用同帧两端握点与平滑插值进度，静止道具使用单点锚点；接口见[姿态检查接口](../src/main/java/io/github/longshou/mcyukkuri/pose/check/README.md)。`<py> scripts/fixtures/capture_readout/replay_held.py <20261108-165057-f8d575 捕获目录> --output <本地结果.json>` 从存档嘴部网格、骨骼、制作轨道与交接日志重建两帧缺失的路径证据，复算旧告警，并检查故意偏离路径的输入仍失败；原始证据不改写。
 
 没有姿态记录的机位仍按游戏时间选帧并完成可读性审图，几何报告注明 `no-evidence` 原因；已记录主体在截图帧缺席也单列缺证据。跟拍目标缺失或未绘制时照常结束捕获窗口，帧记录 `cameraReady=false`，报告保留机位缺证据及原因，该帧不作为当前图或起始参考图送审。任一机位缺证据时整次审图退出 2，其他机位继续处理。未写机位标准时不套用整场“看点”，避免近景机位因画外主体被误报；需要可读性判断时在 `capture.views` 的 `criteria` 写明该机位可见内容。妖梦口中楼观剑的绘制矩阵、原点握点和嘴部锚点接入 `held` 检查；收起木棍时不声明口中持物。
+
+`<py> scripts/demo_record.py [--worktree <工作树>] [--reuse <捕获目录>] [--step 2] [--max-seconds 40] [--no-inbox] <场景ID> [...]` 为带脚本交互（`smoke.commands`）的试玩场景自动录制交互演示录像：复用 `capture_museum.py --smoke-commands --sample-window` 在隐藏客户端按场景 `HOLD_TICKS` 与 `smoke.ticks` 连续截帧（遵守 `capture.lock`、全机名额与低于正常优先级），从服务端 `instance/logs/latest.log`（或 `stdout.log`）读取真实玩家操作、`[speech]` 台词实显文本（`shown=`）以及逐 tick `[trace]` 表情／动作与交互节拍，生成 `subtitles.json`、将字幕烧录到帧画面后调用 `preview.py` 的本地 ffmpeg 编码器输出 1 倍速 MP4（超过 `--max-seconds` 默认 40 秒时优先在操作边界切段），写入主检出 `.local/previews/demo-<场景ID>/` 并按场景登记一条 `--kind motion` 的「待你查看」条目（`--no-inbox` 跳过登记）。离线自测：`<py> scripts/test_demo_record.py`。
 
 
 

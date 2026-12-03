@@ -664,6 +664,31 @@ def ffmpeg_path():
     return matches[0]
 
 
+def encode_timed_video(frames, durations, target, fps=20):
+    """Encode variable-duration frames (PIL Images or file paths) at real speed via the local ffmpeg."""
+    if not frames or len(frames) != len(durations):
+        raise ValueError('encode_timed_video requires matching non-empty frames and durations')
+    exe = ffmpeg_path()
+    with tempfile.TemporaryDirectory(dir=target.parent) as directory_name:
+        work = Path(directory_name)
+        lines = ['ffconcat version 1.0']
+        last_name = None
+        for i, (frame, duration) in enumerate(zip(frames, durations)):
+            if isinstance(frame, (str, Path)):
+                name = Path(frame).resolve().as_posix()
+            else:
+                name = f'{i}.png'
+                frame.save(work/name)
+            last_name = name
+            lines += [f"file '{name}'", f'option framerate {fps}', f'duration {duration:.9f}']
+        lines += [f"file '{last_name}'", f'option framerate {fps}']
+        (work/'frames.txt').write_text('\n'.join(lines)+'\n', encoding='utf-8')
+        subprocess.run([str(exe), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0',
+                        '-i', str(work/'frames.txt'), '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2',
+                        '-r', str(fps), '-fps_mode', 'cfr', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+                        '-t', str(sum(durations)), str(target)], check=True)
+
+
 def capture(args, stage):
     directory = Path(args.source).resolve()
     rows = capture_rows(directory, args.ticks)
@@ -673,35 +698,30 @@ def capture(args, stage):
     by_tick = {r['tick']: r for r in other_rows}
     if other and any(r['tick'] not in by_tick for r in rows):
         raise ValueError('Comparison run is missing a selected tick')
-    exe = ffmpeg_path()
     samples, labels, durations = [], [], []
     # Contact sheets sample evenly; the video and full-size crops retain every selected frame.
     indices = set(round(i*(len(rows)-1)/max(1, min(args.count, len(rows))-1)) for i in range(min(args.count, len(rows))))
     with tempfile.TemporaryDirectory(dir=stage) as directory_name:
         work = Path(directory_name)
-        lines = ['ffconcat version 1.0']
+        frame_paths = []
         for i, row in enumerate(rows):
             image = crop_frame(directory, row, args.crop, args.zoom)
             if other:
                 right = crop_frame(other, by_tick[row['tick']], args.crop, args.zoom)
                 joined = Image.new('RGB', (image.width+right.width, max(image.height, right.height)))
                 joined.paste(image, (0, 0)); joined.paste(right, (image.width, 0)); image = joined
-            image.save(work/f'{i}.png')
+            frame_file = work/f'{i}.png'
+            image.save(frame_file)
+            frame_paths.append(frame_file)
             # A repeated scene tick still shows for one tick instead of a zero or negative frame duration.
             duration = max(rows[i+1]['tick']-row['tick'], 1)/20 if i+1 < len(rows) else 1/20
             durations.append(duration)
-            lines += [f"file '{i}.png'", 'option framerate 20', f'duration {duration:.9f}']
             if i in indices:
                 samples.append(image)
                 labels.append(f'#{i+1} · tick {row["tick"]}')
             if args.crop or args.zoom != 1:
-                shutil.copy2(work/f'{i}.png', stage/f'frame-{i+1:03d}-tick-{row["tick"]:06d}.png')
-        lines += [f"file '{len(rows)-1}.png'", 'option framerate 20']
-        (work/'frames.txt').write_text('\n'.join(lines)+'\n', encoding='utf-8')
-        subprocess.run([str(exe), '-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0',
-                        '-i', str(work/'frames.txt'), '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2',
-                        '-r', '20', '-fps_mode', 'cfr', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-                        '-t', str(sum(durations)), str(stage/'capture.mp4')], check=True)
+                shutil.copy2(frame_file, stage/f'frame-{i+1:03d}-tick-{row["tick"]:06d}.png')
+        encode_timed_video(frame_paths, durations, stage/'capture.mp4', fps=20)
     sheet(samples, labels, stage/'contact.png', args.columns)
     write_json(stage/'frames.json', dict(source=str(directory), compare=str(other) if other else None,
                frames=[dict(tick=r['tick'], duration=d) for r, d in zip(rows, durations)]))
@@ -987,7 +1007,9 @@ def thumbnail(out, item, entries):
     match = re.fullmatch(r'\.\./([\w-]+)/[^?#]*', item['url'].split('?')[0])
     page_file = out/match[1]/(match[0].rsplit('/', 1)[1] or 'index.html') if match else None
     if page_file and page_file.suffix == '.html' and page_file.is_file():
-        src = re.search(r'<img[^>]+src="([^"]+)"', page_file.read_text(encoding='utf-8', errors='replace'))
+        text = page_file.read_text(encoding='utf-8', errors='replace')
+        src = (re.search(r'<img[^>]+src="([^"]+)"', text)
+               or re.search(r'<video[^>]+poster="([^"]+)"', text))
         if src and not re.match(r'[a-z]+:|/', src[1]) and (page_file.parent/src[1]).is_file():
             return f'../{match[1]}/{src[1]}'
     return None

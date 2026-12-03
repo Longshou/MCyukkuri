@@ -1,0 +1,833 @@
+#!/usr/bin/env python
+"""Auto-record interaction demos with burned-in log subtitles and publish to the review inbox."""
+import argparse
+import html
+import importlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+from PIL import Image, ImageDraw
+
+sys.dont_write_bytecode = True
+import headless_server as server
+import preview
+
+ROOT = Path(__file__).resolve().parents[1]
+E = html.escape
+
+ENTITY_LOG_RE = re.compile(
+    r'\[([a-z0-9_-]+)\]\s+(\S+)\s+#(\d+)\s+uuid=([0-9a-fA-F-]+)\s+t=(\d+)\s+dim=\S+\s+'
+    r'pos=-?\d+,\s*-?\d+,\s*-?\d+\s+(.*)$'
+)
+WORLD_LOG_RE = re.compile(r'\[([a-z0-9_-]+)\]\s+t=(\d+)\s+dim=\S+\s+(.*)$')
+SPEECH_RE = re.compile(
+    r'line event=(\S+)(?:\s+line=(\S+))?\s+key=(\S+)\s+until=(\d+)\s+voiceTier=(\S+)(?:\s+shown=(.*))?$'
+)
+ACK_RE = re.compile(
+    r'ack action=(\w+)\s+latency=(\d+)\s+variant=(\w+)\s+face=(\S+)\s+shown=(\w+)\s+escalated=(\w+)'
+)
+ANSWERED_RE = re.compile(r'interaction answered by the pet;\s+player=\S+\s+action=(\w+)\s+reason=(\w+)')
+EVENT_RE = re.compile(
+    r'event (\w+)(?:\s+reason=(\w+))?(?:\s+action=(\w+))?\s+variant=(\w+)\s+face=(\S+)'
+    r'(?:\s+shown=(\w+))?(?:\s+escalated=(\w+))?'
+)
+CARE_RESULT_RE = re.compile(r'care result;\s+actor=\S+\s+action=(\w+)\s+success=(\w+)')
+REFUSED_RE = re.compile(r'interaction refused;\s+player=\S+\s+action=(\w+)\s+reason=(\w+)')
+PROFILE_RE = re.compile(r'profile opened readonly=(\w+)')
+YARD_CALL_RE = re.compile(r'yard call;\s+player=\S+\s+action=(\w+)\s+pets_in_reach=(\d+)\s+answered=(\d+)')
+OP_STARTED_RE = re.compile(r'operation started;\s+actor=\S+\s+pose=(\w+)')
+INTERROGATION_RE = re.compile(r'answer latency=(\d+)\s+beat=(\w+)\s+shown=(\w+)')
+SCENARIO_ACTION_RE = re.compile(r'action=(leash|unleash|blow|confiscate_badge)\b')
+
+EXTRA_ACTIONS = {
+    'leash': '拴绳',
+    'unleash': '解绳',
+    'blow': '重击',
+    'confiscate_badge': '摘下徽章',
+    'profile': '查看档案',
+}
+BEAT_LABELS = {
+    'ack': '回应',
+    'invite_refuse': '拒绝邀请',
+    'pet_praised': '受夸反应',
+    'interrogation': '盘问回答',
+}
+REASON_LABELS = {
+    'leisure': '冷却中',
+    'fear': '害怕',
+    'occupied': '正忙',
+    'throttle': '连点节流',
+    'unheard': '未听见',
+}
+CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩'
+ACTION_HOLD_TICKS = 30
+BEAT_HOLD_TICKS = 32
+
+
+class Labels:
+    """Chinese display names loaded from the repo's own lang, viewer catalog and expression provenance."""
+
+    def __init__(self, actions, models, clips, faces, self_names, dialogue):
+        self.actions = actions
+        self.models = models
+        self.clips = clips
+        self.faces = faces
+        self.self_names = self_names
+        self.dialogue = dialogue
+
+    @classmethod
+    def load(cls, root=ROOT):
+        assets = Path(root) / 'src/main/resources/assets/mcyukkuri'
+        lang = json.loads((assets / 'lang/zh_cn.json').read_text(encoding='utf-8'))
+        actions = dict(EXTRA_ACTIONS)
+        self_names = {}
+        dialogue = {}
+        for key, value in lang.items():
+            if not isinstance(value, str):
+                continue
+            if key.startswith('operation.mcyukkuri.') and key.count('.') == 2:
+                actions[key.split('.', 2)[2]] = value
+            elif key.startswith('dialogue.self.mcyukkuri.'):
+                self_names[key.split('.', 3)[3]] = value
+            elif key.startswith('dialogue.'):
+                dialogue[key] = value
+        catalog = json.loads((assets / 'yukkuri_presentation/viewer_catalog.json').read_text(encoding='utf-8'))
+        models = dict(catalog.get('models', {}))
+        clips = {clip: name for family in catalog.get('families', ()) for clip, name in family.get('clips', ())}
+        faces = {}
+        expr_path = Path(root) / 'standards/yukkuri-library/provenance/standard-expressions.json'
+        if expr_path.is_file():
+            expr_data = json.loads(expr_path.read_text(encoding='utf-8'))
+            faces = {row['id']: row['label'] for row in expr_data.get('entries', ()) if 'id' in row and 'label' in row}
+        return cls(actions, models, clips, faces, self_names, dialogue)
+
+    def action_name(self, key):
+        return self.actions.get(key.lower(), key)
+
+    def species_name(self, species):
+        return self.models.get(species, self.self_names.get(species, species))
+
+    def clip_name(self, clip):
+        label = self.clips.get(clip)
+        return f'{label}({clip})' if label else clip
+
+    def face_name(self, face):
+        label = self.faces.get(face)
+        return f'{label}({face})' if label else face
+
+    def resolve_dialogue(self, key, species, voice_tier='adult'):
+        """Fallback resolution matching SpeechBubble.layout when parsing older logs without shown=."""
+        raw = self.dialogue.get(key, key)
+        baby = voice_tier == 'baby'
+        small = voice_tier in ('baby', 'juvenile', 'young')
+        text = raw.replace('先生', '先森') if baby else raw
+        if '{mister}' in raw:
+            text = text.replace('{mister}', '先森' if baby else '先生')
+        if '{self}' in raw:
+            base = species.split('_', 1)[0]
+            self_label = self.self_names.get('small', '窝') if small else self.self_names.get(base, self.species_name(species))
+            text = text.replace('{self}', self_label)
+        return text
+
+
+def scene_capture_window(scene, hold_ticks):
+    """Compute the [first, last] scene-tick capture window covering the scene's smoke interaction chain."""
+    smoke = scene.smoke or {}
+    commands = smoke.get('commands', ())
+    first = hold_ticks
+    if 'ticks' in smoke:
+        last = hold_ticks + int(smoke['ticks'])
+    elif commands:
+        last = hold_ticks + max(int(t) for t, _ in commands) + 120
+    else:
+        raise ValueError(f'Scene {scene.id} has no smoke ticks or smoke commands; specify --window FIRST LAST')
+    return first, last
+
+
+def find_capture_log(capture_dir):
+    """Prefer the Log4j2 UTF-8 latest.log inside the capture instance; fall back to stdout.log."""
+    capture_dir = Path(capture_dir)
+    for candidate in (capture_dir / 'instance/logs/latest.log', capture_dir / 'stdout.log'):
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError(f'No server log found under {capture_dir} (checked instance/logs/latest.log and stdout.log)')
+
+
+def build_actor_names(actor_order, labels):
+    """Assign readable Chinese labels; append ①②… when multiple individuals share a species."""
+    counts = {}
+    for _, species in actor_order:
+        counts[species] = counts.get(species, 0) + 1
+    seen = {}
+    names = {}
+    for uid, species in actor_order:
+        base = labels.species_name(species)
+        if counts[species] > 1:
+            idx = seen.get(species, 0)
+            seen[species] = idx + 1
+            suffix = CIRCLED[idx] if idx < len(CIRCLED) else f'#{idx + 1}'
+            names[uid] = f'{base}{suffix}'
+        else:
+            names[uid] = base
+    return names
+
+
+def build_timeline(log_lines, frames, labels, scene_meta=None):
+    """Parse server log + dense [trace] records over the captured frames' gameTime window into a subtitle timeline."""
+    if not frames:
+        raise ValueError('frames.json is empty')
+    start_gt = int(frames[0]['gameTime']) - int(frames[0]['tick'])
+    end_gt = int(frames[-1]['gameTime'])
+
+    actor_species = {}
+    actor_order = []
+    trace_states = {}  # uuid -> list of (t, face, animation)
+    cur_trace = {}     # uuid -> {'face': ..., 'animation': ...}
+    speeches = []
+    raw_actions = []   # list of dicts before same-tick deduplication
+    beats = []
+
+    def register_actor(uid, species=None):
+        if uid not in actor_species:
+            actor_species[uid] = species or 'yukkuri'
+            actor_order.append((uid, actor_species[uid]))
+        elif species and actor_species[uid] == 'yukkuri':
+            actor_species[uid] = species
+            for i, (u, _) in enumerate(actor_order):
+                if u == uid:
+                    actor_order[i] = (uid, species)
+                    break
+
+    for line in log_lines:
+        if '[trace] ' in line:
+            try:
+                row = json.loads(line.split('[trace] ', 1)[1])
+            except ValueError:
+                continue
+            t = row.get('t')
+            if not isinstance(t, int) or t < start_gt or t > end_gt:
+                continue
+            uid = row.get('u')
+            if not uid:
+                continue
+            if row.get('k') == 'life' and row.get('species'):
+                register_actor(uid, row['species'])
+            elif row.get('k') == 'st':
+                st = row.get('st') or {}
+                if 'face' in st or 'animation' in st:
+                    register_actor(uid)
+                    state = cur_trace.setdefault(uid, {'face': '', 'animation': ''})
+                    prev = (state['face'], state['animation'])
+                    if st.get('face') is not None:
+                        state['face'] = st['face']
+                    if st.get('animation') is not None:
+                        state['animation'] = st['animation']
+                    nxt = (state['face'], state['animation'])
+                    if nxt != prev or uid not in trace_states:
+                        trace_states.setdefault(uid, []).append((t, nxt[0], nxt[1]))
+            continue
+
+        em = ENTITY_LOG_RE.search(line)
+        if em:
+            cat, species, _eid, uid, t_str, msg = em.groups()
+            t = int(t_str)
+            if t < start_gt or t > end_gt:
+                continue
+            register_actor(uid, species)
+
+            if cat == 'speech':
+                sm = SPEECH_RE.match(msg.strip())
+                if sm:
+                    event, line_id, key, until_str, tier, shown = sm.groups()
+                    until = int(until_str)
+                    shown_text = shown.strip() if shown is not None and shown.strip() else labels.resolve_dialogue(key, species, tier)
+                    for prev in reversed(speeches):
+                        if prev['actor'] == uid:
+                            if prev['end_tick'] > t:
+                                prev['end_tick'] = max(prev['tick'] + 1, t)
+                            break
+                    speeches.append(dict(
+                        tick=t, scene_tick=t - start_gt, end_tick=max(t + 1, until),
+                        actor=uid, species=species, event=event,
+                        line=line_id or key, key=key, voice_tier=tier, shown=shown_text,
+                    ))
+                continue
+
+            if cat == 'interaction':
+                if m := ACK_RE.search(msg):
+                    action, latency, variant, face, shown, escalated = m.groups()
+                    esc = escalated == 'true'
+                    raw_actions.append(dict(tick=t, actor=uid, action=action.lower(), escalated=esc, reason=None, source='ack'))
+                    if shown == 'true':
+                        beats.append(dict(
+                            tick=t, scene_tick=t - start_gt, actor=uid, kind='ack',
+                            action=action.lower(), variant=variant, face=face, escalated=esc,
+                        ))
+                elif m := ANSWERED_RE.search(msg):
+                    action, reason = m.groups()
+                    raw_actions.append(dict(tick=t, actor=uid, action=action.lower(), escalated=False, reason=reason, source='answered'))
+                elif m := EVENT_RE.match(msg.strip()):
+                    ev, reason, action, variant, face, shown, escalated = m.groups()
+                    esc = escalated == 'true'
+                    if shown != 'false':
+                        beats.append(dict(
+                            tick=t, scene_tick=t - start_gt, actor=uid, kind=ev,
+                            action=action.lower() if action else None, reason=reason,
+                            variant=variant, face=face, escalated=esc,
+                        ))
+                    if action:
+                        raw_actions.append(dict(tick=t, actor=uid, action=action.lower(), escalated=esc, reason=reason, source='event'))
+                elif m := CARE_RESULT_RE.search(msg):
+                    action, success = m.groups()
+                    raw_actions.append(dict(
+                        tick=t, actor=uid, action=action.lower(), escalated=False,
+                        reason=None if success == 'true' else 'failed', source='care_result',
+                    ))
+                elif m := REFUSED_RE.search(msg):
+                    action, reason = m.groups()
+                    raw_actions.append(dict(tick=t, actor=uid, action=action.lower(), escalated=False, reason=reason, source='refused'))
+                elif PROFILE_RE.search(msg):
+                    raw_actions.append(dict(tick=t, actor=uid, action='profile', escalated=False, reason=None, source='profile'))
+                elif m := OP_STARTED_RE.search(msg):
+                    beats.append(dict(tick=t, scene_tick=t - start_gt, actor=uid, kind=f'pose:{m[1].lower()}', face=None, escalated=False))
+                continue
+
+            if cat == 'interrogation':
+                if m := INTERROGATION_RE.search(msg):
+                    latency, beat_name, shown = m.groups()
+                    if shown == 'true':
+                        beats.append(dict(
+                            tick=t, scene_tick=t - start_gt, actor=uid, kind='interrogation',
+                            variant=beat_name, latency=int(latency), face=None, escalated=False,
+                        ))
+                continue
+
+            if cat == 'scenario':
+                if m := SCENARIO_ACTION_RE.search(msg):
+                    raw_actions.append(dict(tick=t, actor=uid, action=m[1], escalated=False, reason=None, source='scenario'))
+            continue
+
+        wm = WORLD_LOG_RE.search(line)
+        if wm:
+            cat, t_str, msg = wm.groups()
+            t = int(t_str)
+            if t < start_gt or t > end_gt:
+                continue
+            if cat == 'interaction':
+                if m := YARD_CALL_RE.search(msg):
+                    raw_actions.append(dict(tick=t, actor=None, action=m[1].lower(), escalated=False, reason=None, source='yard'))
+
+    actor_names = build_actor_names(actor_order, labels)
+
+    # Deduplicate same-tick player actions targeting the same actor and verb.
+    merged_actions = {}
+    action_order = []
+    for item in raw_actions:
+        key = (item['tick'], item['actor'], item['action'])
+        if key not in merged_actions:
+            merged_actions[key] = dict(item)
+            action_order.append(key)
+        else:
+            existing = merged_actions[key]
+            existing['escalated'] = existing['escalated'] or item['escalated']
+            if not existing['reason'] and item['reason']:
+                existing['reason'] = item['reason']
+    player_actions = [merged_actions[k] for k in action_order]
+    player_actions.sort(key=lambda a: a['tick'])
+
+    for i, act in enumerate(player_actions):
+        next_tick = player_actions[i + 1]['tick'] if i + 1 < len(player_actions) else end_gt + 1
+        act['scene_tick'] = act['tick'] - start_gt
+        act['end_tick'] = max(act['tick'] + 1, min(act['tick'] + ACTION_HOLD_TICKS, next_tick))
+        act['target_name'] = actor_names.get(act['actor']) if act['actor'] else None
+        verb = labels.action_name(act['action'])
+        prefix = '玩家：再次点击 ' if act['escalated'] else '玩家：'
+        suffix = f'（{act["target_name"]}）' if act['target_name'] and len(actor_names) > 1 else ''
+        act['text'] = f'{prefix}{verb}{suffix}'
+
+    for sp in speeches:
+        sp['speaker'] = actor_names.get(sp['actor'], labels.species_name(sp['species']))
+        sp['text'] = f'{sp["speaker"]}：「{sp["shown"]}」'
+
+    # Enrich beats with current trace animation and hold intervals.
+    for i, beat in enumerate(beats):
+        uid = beat['actor']
+        face, anim = trace_state_at(trace_states, uid, beat['tick'])
+        beat['speaker'] = actor_names.get(uid, uid)
+        beat['face'] = beat.get('face') or face or ''
+        beat['clip'] = anim or ''
+        next_same = next((b['tick'] for b in beats[i + 1:] if b['actor'] == uid), end_gt + 1)
+        beat['end_tick'] = max(beat['tick'] + 1, min(beat['tick'] + BEAT_HOLD_TICKS, next_same))
+        tag = BEAT_LABELS.get(beat['kind'], beat['kind'])
+        if beat.get('variant'):
+            tag = f'{tag}/{beat["variant"]}'
+        if beat.get('reason') in REASON_LABELS:
+            tag = f'{tag}·{REASON_LABELS[beat["reason"]]}'
+        beat['label'] = tag
+
+    return dict(
+        scene=scene_meta or {},
+        start_game_time=start_gt,
+        end_game_time=end_gt,
+        actors={uid: dict(name=actor_names[uid], species=actor_species[uid]) for uid, _ in actor_order},
+        player_actions=player_actions,
+        speeches=speeches,
+        beats=beats,
+        trace_states={uid: [dict(tick=t, scene_tick=t - start_gt, face=f, clip=a) for t, f, a in rows]
+                      for uid, rows in trace_states.items()},
+    )
+
+
+def trace_state_at(trace_states, uid, tick):
+    """Return the latest (face, animation) for actor uid at or before gameTime tick."""
+    rows = trace_states.get(uid, ())
+    face, anim = '', ''
+    for item in rows:
+        if isinstance(item, dict):
+            t, f, a = item['tick'], item['face'], item['clip']
+        else:
+            t, f, a = item
+        if t > tick:
+            break
+        face, anim = f, a
+    return face, anim
+
+
+def subtitle_at(timeline, game_time, labels):
+    """Compute the active subtitle lines (action, speeches, face/clip beat) at one frame's gameTime."""
+    active_action = None
+    for act in timeline['player_actions']:
+        if act['tick'] <= game_time < act['end_tick']:
+            active_action = act
+    active_speeches = [sp for sp in timeline['speeches'] if sp['tick'] <= game_time < sp['end_tick']]
+    active_speeches.sort(key=lambda sp: sp['tick'], reverse=True)
+    active_speeches = active_speeches[:2]
+
+    active_beats = [b for b in timeline['beats'] if b['tick'] <= game_time < b['end_tick']]
+    active_beats.sort(key=lambda b: b['tick'], reverse=True)
+
+    # Pick focus actor: latest speaker > latest beat > current action target > most recent action > first actor.
+    focus = None
+    if active_speeches:
+        focus = active_speeches[0]['actor']
+    elif active_beats:
+        focus = active_beats[0]['actor']
+    elif active_action and active_action.get('actor'):
+        focus = active_action['actor']
+    else:
+        prior = [a for a in timeline['player_actions'] if a['tick'] <= game_time and a.get('actor')]
+        if prior:
+            focus = prior[-1]['actor']
+        elif timeline['actors']:
+            focus = next(iter(timeline['actors']))
+
+    beat_text = ''
+    beat_info = None
+    if focus:
+        actor_info = timeline['actors'].get(focus, {})
+        name = actor_info.get('name', focus)
+        face, clip = trace_state_at(timeline['trace_states'], focus, game_time)
+        focus_beat = next((b for b in active_beats if b['actor'] == focus), None)
+        if focus_beat:
+            face = face or focus_beat.get('face', '')
+            clip = clip or focus_beat.get('clip', '')
+        parts = [name]
+        if focus_beat:
+            parts.append(f'[{focus_beat["label"]}]')
+        if face:
+            parts.append(f'表情：{labels.face_name(face)}')
+        if clip:
+            parts.append(f'动作：{labels.clip_name(clip)}')
+        if len(parts) > 1:
+            beat_text = ' · '.join(parts)
+            beat_info = dict(actor=focus, name=name, face=face, clip=clip,
+                             beat=focus_beat['label'] if focus_beat else None)
+
+    return dict(
+        action=active_action['text'] if active_action else '',
+        speeches=[sp['text'] for sp in active_speeches],
+        beat=beat_text,
+        beat_info=beat_info,
+    )
+
+
+def split_segments(frames, player_actions, max_seconds=40.0):
+    """Partition frames into consecutive segments each <= max_seconds, preferring cuts before player actions."""
+    max_ticks = max(20, int(round(max_seconds * 20)))
+    if not frames or frames[-1]['tick'] - frames[0]['tick'] <= max_ticks:
+        return [frames]
+    action_ticks = [a['scene_tick'] for a in player_actions]
+    segments = []
+    start_idx = 0
+    while start_idx < len(frames):
+        t0 = frames[start_idx]['tick']
+        limit_tick = t0 + max_ticks
+        end_idx = start_idx
+        while end_idx + 1 < len(frames) and frames[end_idx + 1]['tick'] <= limit_tick:
+            end_idx += 1
+        if end_idx == len(frames) - 1:
+            segments.append(frames[start_idx:])
+            break
+        # Prefer cutting just before a player action in the second half of this window.
+        half_tick = t0 + max_ticks * 0.5
+        cut_candidates = [t for t in action_ticks if half_tick <= t <= frames[end_idx]['tick']]
+        cut_idx = end_idx + 1
+        if cut_candidates:
+            target_tick = cut_candidates[-1]
+            idx = next((j for j in range(start_idx + 1, end_idx + 1) if frames[j]['tick'] >= target_tick), None)
+            if idx is not None and idx > start_idx:
+                cut_idx = idx
+        if cut_idx <= start_idx:
+            cut_idx = start_idx + 1
+        segments.append(frames[start_idx:cut_idx])
+        start_idx = cut_idx
+    return segments
+
+
+def wrap_text(draw, text, fnt, max_width):
+    """Wrap CJK/ASCII text to fit within max_width pixels."""
+    if not text:
+        return []
+    lines = []
+    current = ''
+    for ch in text:
+        candidate = current + ch
+        box = draw.textbbox((0, 0), candidate, font=fnt)
+        if current and (box[2] - box[0]) > max_width:
+            lines.append(current)
+            current = ch
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    return lines
+
+
+def burn_subtitles(image, header_text, sub, fonts):
+    """Overlay top-left timestamp header and bottom cinema-style subtitle band onto a PIL image."""
+    rgba = image.convert('RGBA')
+    overlay = Image.new('RGBA', rgba.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    w, h = rgba.size
+    header_font, action_font, speech_font, beat_font = fonts
+
+    # Top-left scene & time pill.
+    if header_text:
+        hb = draw.textbbox((0, 0), header_text, font=header_font)
+        tw, th = hb[2] - hb[0], hb[3] - hb[1]
+        pad_x, pad_y = 12, 6
+        x0, y0 = 14, 12
+        draw.rounded_rectangle((x0, y0, x0 + tw + 2 * pad_x, y0 + th + 2 * pad_y), radius=8, fill=(14, 16, 22, 185))
+        draw.text((x0 + pad_x, y0 + pad_y - hb[1]), header_text, font=header_font, fill=(235, 240, 248, 255))
+
+    # Bottom subtitle band: action (amber), speeches (white), face/clip beat (sky blue).
+    margin_x = max(20, w // 32)
+    max_text_w = w - 2 * margin_x - 32
+    rows = []
+    if sub['action']:
+        for ln in wrap_text(draw, sub['action'], action_font, max_text_w):
+            rows.append((ln, action_font, (255, 214, 102, 255)))
+    for sp in sub['speeches']:
+        for ln in wrap_text(draw, sp, speech_font, max_text_w):
+            rows.append((ln, speech_font, (255, 255, 255, 255)))
+    if sub['beat']:
+        for ln in wrap_text(draw, sub['beat'], beat_font, max_text_w):
+            rows.append((ln, beat_font, (158, 214, 255, 255)))
+
+    if rows:
+        gap = max(4, h // 120)
+        pad_y = max(10, h // 64)
+        pad_x = 18
+        metrics = []
+        total_h = 2 * pad_y - gap
+        for text, fnt, color in rows:
+            bb = draw.textbbox((0, 0), text, font=fnt)
+            lh = max(bb[3] - bb[1], fnt.size)
+            lw = bb[2] - bb[0]
+            metrics.append((text, fnt, color, lw, lh, bb[1]))
+            total_h += lh + gap
+        box_y1 = h - max(14, h // 48)
+        box_y0 = max(60, box_y1 - total_h)
+        draw.rounded_rectangle((margin_x, box_y0, w - margin_x, box_y1), radius=10, fill=(12, 14, 20, 205))
+        y = box_y0 + pad_y
+        for text, fnt, color, lw, lh, top_off in metrics:
+            tx = (w - lw) // 2
+            draw.text((tx, y - top_off), text, font=fnt, fill=color, stroke_width=2, stroke_fill=(8, 10, 14, 230))
+            y += lh + gap
+
+    return Image.alpha_composite(rgba, overlay).convert('RGB')
+
+
+def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
+                     max_seconds=40.0, fps=20, add_inbox=True):
+    """Build burned-in MP4(s), subtitles.json, video-first HTML page and optional inbox entry."""
+    view_dir = Path(view_dir).resolve()
+    frames = json.loads((view_dir / 'frames.json').read_text(encoding='utf-8'))
+    if not frames:
+        raise ValueError(f'No frames in {view_dir / "frames.json"}')
+    scene_meta = dict(id=scene.id, number=getattr(scene, 'number', ''), title=scene.title,
+                      label=scene.label, field=scene.field, watch=scene.watch)
+    with Path(log_path).open(encoding='utf-8', errors='replace') as stream:
+        timeline = build_timeline(stream, frames, labels, scene_meta=scene_meta)
+
+    segments = split_segments(frames, timeline['player_actions'], max_seconds=max_seconds)
+    t_origin = frames[0]['tick']
+
+    # Determine video frame size from first frame for scaled CJK fonts.
+    first_path = view_dir / frames[0]['file']
+    if not first_path.is_file():
+        raise ValueError(f'Missing captured frame: {first_path}')
+    with Image.open(first_path) as probe:
+        height = probe.height
+    fonts = (
+        preview.font(max(14, round(height * 0.025))),
+        preview.font(max(18, round(height * 0.032))),
+        preview.font(max(20, round(height * 0.036))),
+        preview.font(max(15, round(height * 0.026))),
+    )
+
+    page_title = f'{scene.label}（交互录像）'
+    final_decision = decision or f'看 {scene.label} 的自动交互录像（玩家操作、台词与表情动作字幕），确认表现是否满意'
+    video_entries = []
+    frame_subtitles = []
+    thumb_saved = False
+
+    with preview.staging(topic) as stage:
+        with tempfile.TemporaryDirectory(dir=stage) as work_dir:
+            work = Path(work_dir)
+            for seg_idx, seg_frames in enumerate(segments, 1):
+                video_name = 'demo.mp4' if len(segments) == 1 else f'demo-{seg_idx:02d}.mp4'
+                rendered_paths = []
+                durations = []
+                seg_t0 = seg_frames[0]['tick']
+                for i, row in enumerate(seg_frames):
+                    src_img = view_dir / row['file']
+                    if not src_img.is_file():
+                        raise ValueError(f'Missing captured frame: {src_img}')
+                    elapsed = max(0.0, (row['tick'] - t_origin) / 20.0)
+                    mm, ss = divmod(elapsed, 60)
+                    header = f'{scene.label} · {int(mm):02d}:{ss:04.1f} (t={row["tick"]})'
+                    sub = subtitle_at(timeline, int(row['gameTime']), labels)
+                    frame_subtitles.append(dict(
+                        video=video_name, frame=row['file'], tick=row['tick'],
+                        gameTime=row['gameTime'], seconds=round(elapsed, 3),
+                        action=sub['action'], speeches=sub['speeches'], beat=sub['beat'],
+                    ))
+                    with Image.open(src_img) as img:
+                        burned = burn_subtitles(img, header, sub, fonts)
+                    out_png = work / f'seg{seg_idx:02d}_{i:05d}.png'
+                    burned.save(out_png)
+                    rendered_paths.append(out_png)
+                    if not thumb_saved and (sub['speeches'] or sub['action'] or i == len(seg_frames) // 2):
+                        thumb = burned.copy()
+                        thumb.thumbnail((640, 360))
+                        thumb.save(stage / 'thumb.jpg', quality=88)
+                        thumb_saved = True
+                    dur = max(seg_frames[i + 1]['tick'] - row['tick'], 1) / 20.0 if i + 1 < len(seg_frames) else 1 / 20.0
+                    durations.append(dur)
+                if not thumb_saved and rendered_paths:
+                    with Image.open(rendered_paths[0]) as fallback:
+                        thumb = fallback.copy()
+                        thumb.thumbnail((640, 360))
+                        thumb.save(stage / 'thumb.jpg', quality=88)
+                        thumb_saved = True
+                preview.encode_timed_video(rendered_paths, durations, stage / video_name, fps=fps)
+                seg_dur = round(sum(durations), 2)
+                seg_actions = [a['text'] for a in timeline['player_actions']
+                               if seg_frames[0]['gameTime'] <= a['tick'] <= seg_frames[-1]['gameTime']]
+                caption = (f'第 {seg_idx}/{len(segments)} 段 · {seg_dur:.1f}s（tick {seg_t0}–{seg_frames[-1]["tick"]}）'
+                           if len(segments) > 1 else f'1 倍速 · {seg_dur:.1f}s（tick {seg_t0}–{seg_frames[-1]["tick"]}）')
+                video_entries.append(dict(
+                    file=video_name, duration_seconds=seg_dur, frames=len(seg_frames),
+                    first_tick=seg_t0, last_tick=seg_frames[-1]['tick'],
+                    first_game_time=seg_frames[0]['gameTime'], last_game_time=seg_frames[-1]['gameTime'],
+                    actions=seg_actions, caption=caption,
+                ))
+
+        timeline_out = dict(
+            **timeline,
+            capture_dir=str(view_dir),
+            log_file=str(Path(log_path).resolve()),
+            videos=video_entries,
+            frame_subtitles=frame_subtitles,
+        )
+        preview.write_json(stage / 'subtitles.json', timeline_out)
+
+        # Video-first page: one short summary line, videos with poster, collapsed timeline appendix.
+        parts = [f'<p>{E(scene.watch)}</p>']
+        for entry in video_entries:
+            name = E(entry['file'], quote=True)
+            parts.append(
+                f'<figure><video autoplay loop muted controls preload="metadata" poster="thumb.jpg" src="{name}"></video>'
+                f'<figcaption>{E(entry["caption"])}</figcaption></figure>'
+            )
+        events_rows = []
+        for a in timeline['player_actions']:
+            events_rows.append((a['tick'], a['scene_tick'], '操作', a['text']))
+        for s in timeline['speeches']:
+            events_rows.append((s['tick'], s['scene_tick'], '台词', f'{s["text"]} ({s["event"]})'))
+        for b in timeline['beats']:
+            face_part = f'表情={b["face"]}' if b.get('face') else ''
+            clip_part = f'动作={b["clip"]}' if b.get('clip') else ''
+            detail = ' '.join(p for p in (b['speaker'], b['label'], face_part, clip_part) if p)
+            events_rows.append((b['tick'], b['scene_tick'], '节拍', detail))
+        events_rows.sort(key=lambda r: (r[0], {'操作': 0, '节拍': 1, '台词': 2}[r[2]]))
+        li_html = ''.join(
+            f'<li><code>t={gt}</code> (scene +{st}, {max(0.0, (st - t_origin)/20.0):.1f}s) '
+            f'<b>[{E(kind)}]</b> {E(text)}</li>'
+            for gt, st, kind, text in events_rows
+        )
+        parts.append(
+            f'<details><summary>动作、台词与节拍时间线（共 {len(events_rows)} 条）</summary>'
+            f'<p><a href="subtitles.json">下载 subtitles.json</a></p><ul>{li_html}</ul></details>'
+        )
+        (stage / 'index.html').write_text(preview.page(page_title, '\n'.join(parts)), encoding='utf-8')
+        preview.write_json(stage / 'topic.json', dict(
+            title=page_title, command='demo_record',
+            inputs=dict(scene=scene.id, view_dir=str(view_dir), log_file=str(log_path)),
+        ))
+
+    if add_inbox:
+        preview.inbox(argparse.Namespace(
+            action='add', id=topic, title=page_title,
+            url=f'../{topic}/index.html', decision=final_decision,
+            entry=None, look_only=False, kind='motion',
+        ))
+
+    out_dir = preview.OUT / topic
+    return dict(
+        scene=scene.id, topic=topic, title=page_title,
+        preview_dir=str(out_dir),
+        url=f'http://127.0.0.1:8766/.local/previews/{topic}/index.html',
+        videos=[str(out_dir / v['file']) for v in video_entries],
+        subtitles=str(out_dir / 'subtitles.json'),
+        inbox_id=topic if add_inbox else None,
+        inbox_kind='motion' if add_inbox else None,
+        counts=dict(actions=len(timeline['player_actions']), speeches=len(timeline['speeches']),
+                    beats=len(timeline['beats']), videos=len(video_entries)),
+    )
+
+
+def run_capture(source, scene_id, first, last, step, args):
+    """Run capture_museum.py --smoke-commands --sample-window and return its output directory."""
+    cmd = [
+        sys.executable, str(source / 'scripts/capture_museum.py'),
+        '--smoke-commands',
+        '--sample-window', str(first), str(last), str(step),
+        '--tick-rate', str(args.tick_rate),
+        '--size', str(args.size[0]), str(args.size[1]),
+    ]
+    if args.worktree is not None:
+        cmd += ['--worktree', str(source)]
+    if args.no_wait:
+        cmd.append('--no-wait')
+    if args.slots is not None:
+        cmd += ['--slots', str(args.slots)]
+    for view in args.view or ():
+        cmd += ['--view', view]
+    cmd.append(scene_id)
+
+    lines = []
+    with subprocess.Popen(cmd, text=True, encoding='utf-8', errors='replace',
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          env={**os.environ, 'PYTHONUTF8': '1'}) as proc:
+        for line in proc.stdout:
+            print(line, end='', flush=True)
+            lines.append(line)
+        code = proc.wait()
+    output_text = ''.join(lines)
+    if code != 0:
+        raise RuntimeError(f'capture_museum.py failed for {scene_id} (exit {code})')
+    match = re.search(r'^Capture output:\s*(.+)$', output_text, re.M)
+    if not match:
+        raise RuntimeError('capture_museum.py did not report Capture output directory')
+    return Path(match[1].strip())
+
+
+def main(argv=None):
+    server.below_normal_priority()
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('scenes', nargs='+', help='Museum scene IDs with scripted smoke.commands')
+    ap.add_argument('--worktree', type=Path, help='Assemble and read scene metadata from this worktree')
+    ap.add_argument('--reuse', type=Path, help='Reuse an existing capture run directory (single scene)')
+    ap.add_argument('--topic', help='Override preview topic ID (single scene; default demo-<scene>)')
+    ap.add_argument('--step', type=int, default=2, help='Capture tick step (default 2 = 10 fps real-speed capture)')
+    ap.add_argument('--fps', type=int, default=20, help='Output MP4 frame rate (default 20)')
+    ap.add_argument('--window', type=int, nargs=2, metavar=('FIRST', 'LAST'),
+                    help='Override capture scene-tick window (default: HOLD_TICKS .. HOLD_TICKS + smoke.ticks)')
+    ap.add_argument('--max-seconds', type=float, default=40.0,
+                    help='Maximum duration per video clip in seconds (default 40)')
+    ap.add_argument('--decision', help='Override inbox decision prompt')
+    ap.add_argument('--no-inbox', action='store_true', help='Do not register in the review inbox')
+    ap.add_argument('--no-wait', action='store_true', help='Pass --no-wait to capture_museum.py')
+    ap.add_argument('--slots', type=int, help='Pass --slots to capture_museum.py')
+    ap.add_argument('--tick-rate', type=float, default=20, help='Pass --tick-rate to capture_museum.py')
+    ap.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
+    ap.add_argument('--view', action='append', help='Specific declared capture view ID; repeatable')
+    args = ap.parse_args(argv)
+
+    if args.step < 1 or args.fps < 1 or not math.isfinite(args.max_seconds) or args.max_seconds <= 0:
+        ap.error('--step, --fps and --max-seconds must be positive')
+    if args.reuse and len(args.scenes) != 1:
+        ap.error('--reuse accepts exactly one scene')
+    if args.topic and len(args.scenes) != 1:
+        ap.error('--topic accepts exactly one scene')
+    if args.topic:
+        preview.valid_topic(args.topic)
+
+    source = ROOT if args.worktree is None else args.worktree.resolve(strict=True)
+    if str(source / 'scripts') not in sys.path:
+        sys.path.insert(0, str(source / 'scripts'))
+    builder = importlib.import_module('build_museum_full')
+    scenes = {s.id: s for s in builder.museum_scenarios.S}
+    unknown = [sid for sid in args.scenes if sid not in scenes]
+    if unknown:
+        ap.error('Unknown scenes: ' + ', '.join(unknown))
+
+    labels = Labels.load(source)
+    hold_ticks = getattr(builder, 'HOLD_TICKS', 80)
+    results = []
+
+    for sid in dict.fromkeys(args.scenes):
+        scene = scenes[sid]
+        if args.reuse:
+            cap_dir = args.reuse.resolve(strict=True)
+        else:
+            first, last = tuple(args.window) if args.window else scene_capture_window(scene, hold_ticks)
+            cap_dir = run_capture(source, sid, first, last, args.step, args)
+
+        # Locate view directory inside capture run (exact scene ID, or first matching view subdir).
+        candidates = [cap_dir / sid] if (cap_dir / sid / 'frames.json').is_file() else sorted(
+            p for p in cap_dir.iterdir() if p.is_dir() and (p / 'frames.json').is_file()
+            and (p.name == sid or p.name.startswith(sid + '_'))
+        )
+        if not candidates:
+            raise FileNotFoundError(f'No view directory with frames.json for {sid} in {cap_dir}')
+        log_path = find_capture_log(cap_dir)
+        topic = args.topic or f'demo-{sid}'
+        result = render_demo_page(
+            scene, candidates[0], log_path, topic, labels,
+            decision=args.decision, max_seconds=args.max_seconds,
+            fps=args.fps, add_inbox=not args.no_inbox,
+        )
+        results.append(result)
+        print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+    return 0
+
+
+if __name__ == '__main__':
+    started = time.monotonic()
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+        print(f'ERROR: {error}', file=sys.stderr)
+        raise SystemExit(1)
+    finally:
+        print(f'Wall time: {time.monotonic() - started:.1f}s', flush=True)

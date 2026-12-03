@@ -1595,7 +1595,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         sync().speechVoiceTier(tier);
         sync().speechStart(now); sync().speechEnd(speechTiming.end());
         sync().speechSequence(speechSequence() + 1);
-        if (StatusEvents.trace()) GameplayLog.event(this, "speech", "line event={} key={} until={} voiceTier={}", event, key, speechTiming.end(), tier);
+        if (StatusEvents.trace()) {
+            var entry = NativeDialogue.byKey(key);
+            String lineId = entry != null ? entry.id() : key;
+            String shown = NativeDialogue.shown(key, variant.dialogueSpecies(), !adult(), newbornStage(),
+                    hasCustomName() ? getDisplayName().getString() : null);
+            GameplayLog.event(this, "speech", "line event={} line={} key={} until={} voiceTier={} shown={}",
+                    event, lineId, key, speechTiming.end(), tier, shown);
+        }
     }
 
     /** Marks only the immediately following synchronous hurt/die call, never persistent data. */

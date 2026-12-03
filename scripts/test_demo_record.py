@@ -1,0 +1,212 @@
+"""Offline unit tests for demo_record.py: log -> subtitle timeline, segmentation, and MP4/inbox output."""
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import types
+import unittest
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / 'scripts') not in sys.path:
+    sys.path.insert(0, str(ROOT / 'scripts'))
+
+import demo_record as dr
+import preview
+
+
+UUID_SOFT = '11111111-1111-1111-1111-111111111111'
+UUID_TOUGH = '22222222-2222-2222-2222-222222222222'
+UUID_BOLD = '33333333-3333-3333-3333-333333333333'
+
+
+def _trace(t, uid, **st):
+    row = dict(v=1, run='r1', seq=t, t=t, dim='minecraft:overworld', win='pet_answers', u=uid, k='st', src='s', st=st)
+    return '[0312月2026 19:00:00.000] [Server thread/INFO] [MCYukkuri/]: [trace] ' + json.dumps(row)
+
+
+def _ev(cat, species, eid, uid, t, msg):
+    return (f'[0312月2026 19:00:00.000] [Server thread/INFO] [MCYukkuri/]: '
+            f'[{cat}] {species} #{eid} uuid={uid} t={t} dim=minecraft:overworld pos=-6, 64, 3 {msg}')
+
+
+class DemoRecordTimelineTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.labels = dr.Labels.load(ROOT)
+
+    def _sample_frames(self, start_gt=1000, first_tick=80, last_tick=260, step=2):
+        return [
+            dict(requested=t, tick=t, gameTime=start_gt + t, poseFrame=i, seconds=(t - first_tick) / 20.0,
+                 file=f'f_{t:04d}.png', visible=False, focused=False, cameraReady=True)
+            for i, t in enumerate(range(first_tick, last_tick + 1, step))
+        ]
+
+    def test_log_to_subtitle_timeline_and_dedupe(self):
+        start_gt = 1000
+        frames = self._sample_frames(start_gt=start_gt, first_tick=80, last_tick=260, step=2)
+        logs = [
+            # Out-of-window noise before scene start must be ignored.
+            _ev('speech', 'reimu', 1, UUID_SOFT, 950,
+                'line event=idle line=old key=dialogue.mcyukkuri.deficient.babble until=990 voiceTier=adult shown=旧台词'),
+            # Initial dense trace states.
+            _trace(1080, UUID_SOFT, face='neutral', animation='idle'),
+            _trace(1080, UUID_TOUGH, face='neutral', animation='idle'),
+            _trace(1080, UUID_BOLD, face='neutral', animation='idle'),
+            # Tick 1120 (scene +120): player clicks sing on soft reimu -> refused (same-tick answered + event must dedupe).
+            _ev('interaction', 'reimu', 1, UUID_SOFT, 1120,
+                'interaction answered by the pet; player=00000000-0000-0000-0000-000000000001 action=sing reason=leisure'),
+            _ev('interaction', 'reimu', 1, UUID_SOFT, 1120,
+                'event invite_refuse reason=leisure action=sing variant=shy face=teary shown=true escalated=false player=00000000-0000-0000-0000-000000000001'),
+            _ev('speech', 'reimu', 1, UUID_SOFT, 1120,
+                'line event=invite_refuse line=reimu_refuse_1 key=k.refuse1 until=1170 voiceTier=adult shown=灵梦现在还不想唱啦……'),
+            _trace(1120, UUID_SOFT, face='teary', animation='shy_shuffle'),
+            # Tick 1124 (scene +124): rapid second click -> escalated, overlaps previous speech which gets clamped to 1124.
+            _ev('interaction', 'reimu', 1, UUID_SOFT, 1124,
+                'event invite_refuse reason=leisure action=sing variant=shy face=sulk shown=true escalated=true player=00000000-0000-0000-0000-000000000001'),
+            _ev('speech', 'reimu', 1, UUID_SOFT, 1124,
+                'line event=invite_refuse line=reimu_refuse_2 key=k.refuse2 until=1180 voiceTier=adult shown=真的唱不动了油！'),
+            _trace(1124, UUID_SOFT, face='sulk'),
+            # Tick 1160 (scene +160): praise on soft reimu (ack + care_result + event on same tick -> one player action).
+            _ev('interaction', 'reimu', 1, UUID_SOFT, 1160,
+                'ack action=praise latency=0 variant=warm face=happy shown=true escalated=false player=00000000-0000-0000-0000-000000000001'),
+            _ev('interaction', 'reimu', 1, UUID_SOFT, 1160,
+                'care result; actor=00000000-0000-0000-0000-000000000001 action=PRAISE success=true health=20.0/20.0 pose=NONE'),
+            _ev('interaction', 'reimu', 1, UUID_SOFT, 1160,
+                'event pet_praised variant=warm face=happy player=00000000-0000-0000-0000-000000000001'),
+            # Tick 1180 (scene +180): tough reimu also refuses sing (different variant, confirms 2nd reimu disambiguation).
+            _ev('interaction', 'reimu', 2, UUID_TOUGH, 1180,
+                'event invite_refuse reason=leisure action=sing variant=proud face=smug shown=true escalated=false player=00000000-0000-0000-0000-000000000001'),
+            # Tick 1200 (scene +200): stern question on bold marisa + interrogation answer at 1212.
+            _ev('interaction', 'marisa', 3, UUID_BOLD, 1200,
+                'ack action=question latency=0 variant=bold face=surprise shown=true escalated=false player=00000000-0000-0000-0000-000000000001'),
+            _trace(1200, UUID_BOLD, face='surprise', animation='idle'),
+            _ev('interrogation', 'marisa', 3, UUID_BOLD, 1212, 'answer latency=12 beat=defiant shown=true'),
+            _ev('speech', 'marisa', 3, UUID_BOLD, 1212,
+                'line event=question_defiant line=marisa_def_1 key=k.def1 until=1255 voiceTier=adult shown=魔理沙才没有做坏事ze！'),
+            # Out-of-window noise after last frame must be ignored.
+            _ev('speech', 'marisa', 3, UUID_BOLD, 1300,
+                'line event=idle line=late key=k.late until=1340 voiceTier=adult shown=窗口外台词'),
+        ]
+
+        tl = dr.build_timeline(logs, frames, self.labels, scene_meta=dict(id='pet_answers'))
+        self.assertEqual(tl['start_game_time'], 1000)
+        self.assertEqual(tl['end_game_time'], 1260)
+
+        # Two reimus disambiguated as ①/②, unique marisa has no suffix.
+        self.assertEqual(tl['actors'][UUID_SOFT]['name'], '灵梦①')
+        self.assertEqual(tl['actors'][UUID_TOUGH]['name'], '灵梦②')
+        self.assertEqual(tl['actors'][UUID_BOLD]['name'], '魔理沙')
+
+        # Exactly 5 deduplicated player actions: sing(1120), sing-escalated(1124), praise(1160), sing-tough(1180), question(1200).
+        self.assertEqual([(a['tick'], a['action'], a['escalated']) for a in tl['player_actions']], [
+            (1120, 'sing', False),
+            (1124, 'sing', True),
+            (1160, 'praise', False),
+            (1180, 'sing', False),
+            (1200, 'question', False),
+        ])
+        self.assertIn('玩家：唱油库里之歌（灵梦①）', tl['player_actions'][0]['text'])
+        self.assertIn('玩家：再次点击 唱油库里之歌（灵梦①）', tl['player_actions'][1]['text'])
+        self.assertIn('玩家：夸夸它（灵梦①）', tl['player_actions'][2]['text'])
+        self.assertIn('玩家：唱油库里之歌（灵梦②）', tl['player_actions'][3]['text'])
+        self.assertIn('玩家：严厉盘问（魔理沙）', tl['player_actions'][4]['text'])
+
+        # 3 in-window speeches; first speech clamped to 1124 when second began.
+        self.assertEqual(len(tl['speeches']), 3)
+        self.assertEqual(tl['speeches'][0]['end_tick'], 1124)
+        self.assertEqual(tl['speeches'][1]['shown'], '真的唱不动了油！')
+        self.assertEqual(tl['speeches'][2]['shown'], '魔理沙才没有做坏事ze！')
+
+        # Verify exact tick alignment via subtitle_at().
+        sub_1120 = dr.subtitle_at(tl, 1120, self.labels)
+        self.assertEqual(sub_1120['action'], '玩家：唱油库里之歌（灵梦①）')
+        self.assertEqual(sub_1120['speeches'], ['灵梦①：「灵梦现在还不想唱啦……」'])
+        self.assertIn('teary', sub_1120['beat'])
+        self.assertIn('shy_shuffle', sub_1120['beat'])
+
+        # Trace delta carry-forward: at 1126, face changed to sulk while animation stayed shy_shuffle.
+        sub_1126 = dr.subtitle_at(tl, 1126, self.labels)
+        self.assertEqual(sub_1126['action'], '玩家：再次点击 唱油库里之歌（灵梦①）')
+        self.assertEqual(sub_1126['speeches'], ['灵梦①：「真的唱不动了油！」'])
+        self.assertIn('sulk', sub_1126['beat'])
+        self.assertIn('shy_shuffle', sub_1126['beat'])
+
+        # Interrogation answer beat + speech at 1212.
+        sub_1212 = dr.subtitle_at(tl, 1212, self.labels)
+        self.assertEqual(sub_1212['speeches'], ['魔理沙：「魔理沙才没有做坏事ze！」'])
+        self.assertIn('盘问回答/defiant', sub_1212['beat'])
+
+    def test_split_segments_respects_max_seconds_and_prefers_action_boundary(self):
+        # 1200 ticks = 60 seconds -> must split into <= 40s segments, cutting right at action at scene_tick=600.
+        frames = [dict(tick=t, gameTime=2000 + t) for t in range(0, 1201, 4)]
+        actions = [dict(scene_tick=100), dict(scene_tick=600), dict(scene_tick=950)]
+        segs = dr.split_segments(frames, actions, max_seconds=40.0)
+        self.assertEqual(len(segs), 2)
+        self.assertEqual(segs[0][0]['tick'], 0)
+        self.assertEqual(segs[1][0]['tick'], 600)
+        for seg in segs:
+            self.assertLessEqual(seg[-1]['tick'] - seg[0]['tick'], 800)
+
+        # Short run stays single segment.
+        short = [dict(tick=t, gameTime=2000 + t) for t in range(80, 461, 2)]
+        self.assertEqual(len(dr.split_segments(short, [dict(scene_tick=120)], max_seconds=40.0)), 1)
+
+    def test_render_demo_page_produces_video_subtitles_and_motion_inbox(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            view_dir = base / 'capture/pet_answers'
+            view_dir.mkdir(parents=True)
+            log_file = base / 'capture/instance/logs/latest.log'
+            log_file.parent.mkdir(parents=True)
+
+            frames = []
+            for i, t in enumerate(range(80, 100, 2)):
+                fname = f'frame_{i:03d}.png'
+                Image.new('RGB', (640, 360), (40 + i * 8, 70, 95)).save(view_dir / fname)
+                frames.append(dict(requested=t, tick=t, gameTime=5000 + t, poseFrame=i,
+                                   seconds=(t - 80) / 20.0, file=fname, visible=False, focused=False, cameraReady=True))
+            (view_dir / 'frames.json').write_text(json.dumps(frames), encoding='utf-8')
+            log_file.write_text('\n'.join([
+                _trace(5080, UUID_SOFT, face='neutral', animation='idle'),
+                _ev('interaction', 'reimu', 1, UUID_SOFT, 5084,
+                    'ack action=ask latency=0 variant=warm face=open_smile shown=true escalated=false player=00000000-0000-0000-0000-000000000001'),
+                _ev('speech', 'reimu', 1, UUID_SOFT, 5084,
+                    'line event=ask_ok line=reimu_ok_1 key=k.ok until=5110 voiceTier=adult shown=灵梦今天很油库里哦！'),
+                _trace(5084, UUID_SOFT, face='open_smile', animation='greet'),
+            ]) + '\n', encoding='utf-8')
+
+            scene = types.SimpleNamespace(
+                id='pet_answers', number='HS-99', title='点轮盘测试',
+                label='HS-99 点轮盘测试', field='house', watch='测试自动录像与字幕烧录。',
+            )
+            old_out = preview.OUT
+            preview.OUT = base / 'previews'
+            try:
+                result = dr.render_demo_page(scene, view_dir, log_file, 'demo-pet_answers', self.labels,
+                                             max_seconds=40.0, fps=20, add_inbox=True)
+            finally:
+                preview.OUT = old_out
+
+            out_dir = Path(result['preview_dir'])
+            self.assertTrue((out_dir / 'demo.mp4').is_file())
+            self.assertGreater((out_dir / 'demo.mp4').stat().st_size, 1000)
+            self.assertTrue((out_dir / 'thumb.jpg').is_file())
+            subs = json.loads((out_dir / 'subtitles.json').read_text(encoding='utf-8'))
+            self.assertEqual(subs['speeches'][0]['shown'], '灵梦今天很油库里哦！')
+            self.assertEqual(subs['player_actions'][0]['tick'], 5084)
+            self.assertTrue(any(f['tick'] == 84 and '玩家：问问它' in f['action'] for f in subs['frame_subtitles']))
+
+            inbox_items = json.loads((base / 'previews/inbox/items.json').read_text(encoding='utf-8'))
+            self.assertEqual(len(inbox_items), 1)
+            self.assertEqual(inbox_items[0]['id'], 'demo-pet_answers')
+            self.assertEqual(inbox_items[0]['kind'], 'motion')
+            inbox_html = (base / 'previews/inbox/index.html').read_text(encoding='utf-8')
+            self.assertIn('data-kind="motion"', inbox_html)
+            self.assertIn('../demo-pet_answers/thumb.jpg', inbox_html)
+
+
+if __name__ == '__main__':
+    unittest.main()

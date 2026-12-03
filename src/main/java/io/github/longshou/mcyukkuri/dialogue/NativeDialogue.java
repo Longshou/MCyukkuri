@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.dialogue;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -238,5 +239,41 @@ public final class NativeDialogue {
             default -> event.startsWith("count_children_") || event.startsWith("count_stock_") ? 2 : 1;
         };
     }
+
+    /** Server-side Chinese text matching {@code SpeechBubble.layout}: substitutes {@code {mister}}, {@code {self}} and baby slurring. */
+    public static String shown(String key, String species, boolean small, boolean baby, String customName) {
+        String raw = ZhCn.TEXT.getOrDefault(key, key);
+        String text = raw;
+        if (baby) text = text.replace("先生", "先森");
+        if (raw.contains("{mister}")) text = text.replace("{mister}", baby ? "先森" : "先生");
+        if (raw.contains("{self}")) {
+            String self = customName != null && !customName.isEmpty() ? customName
+                    : small ? ZhCn.TEXT.getOrDefault("dialogue.self.mcyukkuri.small", "窝")
+                    : ZhCn.TEXT.getOrDefault("dialogue.self.mcyukkuri." + species, species);
+            text = text.replace("{self}", self);
+        }
+        return text.replace('\r', ' ').replace('\n', ' ');
+    }
+
+    private static final class ZhCn {
+        static final Map<String, String> TEXT = load();
+
+        private static Map<String, String> load() {
+            Map<String, String> map = new HashMap<>();
+            try (var stream = NativeDialogue.class.getResourceAsStream("/assets/mcyukkuri/lang/zh_cn.json")) {
+                if (stream == null) return Map.of();
+                var root = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+                for (var entry : root.entrySet()) {
+                    if (entry.getKey().startsWith("dialogue.") && entry.getValue().isJsonPrimitive()) {
+                        map.put(entry.getKey(), entry.getValue().getAsString());
+                    }
+                }
+            } catch (Exception e) {
+                throw new ExceptionInInitializerError(e);
+            }
+            return Collections.unmodifiableMap(map);
+        }
+    }
+
     private NativeDialogue() {}
 }
