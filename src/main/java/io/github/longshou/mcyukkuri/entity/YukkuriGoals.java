@@ -255,7 +255,7 @@ final class YukkuriGoals {
     private final class HoldActionGoal extends Goal {
         HoldActionGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() {
-            // The grief course holds and turns the body during a running bereavement unless hunger/injury already gives way.
+            // A running bereavement holds the body here whenever the grief peak goal does not (peak given way to hunger/injury, carried, hurt, past the peak).
             return owner.requestedActionValue() != null || owner.bereaving() && !owner.mind().feeling().holdsBereavement()
                     || HomeClaim.declaring(owner) && !homeTerritory.active() && !homeTerritory.declarationChallenged();
         }
