@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | G1 灵梦馅色；G3 捕食种侧发与虎牙；G4 捕食种遗体 | `.worktrees/wp-art-1204` | hair_wounds 调色表, subspecies/predator, 捕食种遗体模型 |
 | G6 哀悼深浅按关系 | `.worktrees/wp-grief-by-bond` | social/Bonds.java, mind/EmotionCourse.java, entity/YukkuriEntity.java(bereave), social/CannibalDrive.java(bondBonus) |
+| G5 饿油停下抬头望着玩家讨食 | `.worktrees/wp-forage-beg` | life/YukkuriLife.java(beg), presentation moments |
 
 ## 计划与优先级（12-04）
 
