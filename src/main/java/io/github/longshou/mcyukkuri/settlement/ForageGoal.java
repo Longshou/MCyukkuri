@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.FoodNoticeGoal;
 import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
@@ -180,9 +181,13 @@ public final class ForageGoal extends Goal {
      */
     private boolean attendFood() {
         Player holder = null;
+        long now = level().getGameTime();
+        float nutrition = entity.life().nutrition();
         for (Player player : level().getEntitiesOfClass(Player.class, entity.getBoundingBox().inflate(TravelRange.search(entity, 12)),
                 p -> !givenUp() && p.isAlive() && !p.isSpectator() && entity.life().seeksOfferedFood(p)
-                        && entity.hasLineOfSight(p) && entity.life().personality().fear(p.getUUID()) < BondLevels.SOCIAL_FEAR_LIMIT)) {
+                        && entity.social().begs().allows(now, nutrition, FoodNoticeGoal.key(p))
+                        && Senses.sees(entity, p, Cue.Need.FOOD)
+                        && entity.life().personality().fear(p.getUUID()) < BondLevels.SOCIAL_FEAR_LIMIT)) {
             if (holder == null || entity.distanceToSqr(player) < entity.distanceToSqr(holder)) holder = player;
         }
         if (holder == null) { parked = 0; attendingHolder = false; }
@@ -192,32 +197,41 @@ public final class ForageGoal extends Goal {
                 stop();
                 return true;
             }
+            if (entity.life().canBegNearbyPlayer()) {
+                entity.life().replanNow();
+                return true;
+            }
             entity.getLookControl().setLookAt(holder, 20, 20);
-            if (entity.distanceToSqr(holder) > 2.25) entity.getNavigation().moveTo(holder, 1.15);
-            else {
+            if (entity.distanceToSqr(holder) > 2.25) {
+                if (elapsed % 10 == 3 || entity.getNavigation().isDone()) entity.getNavigation().moveTo(holder, 1.15);
+            } else {
                 entity.getNavigation().stop();
                 // Below the social ask's range nothing speaks for the stray: it pleads at the hand, and gives up sooner the hungrier
                 // and the less self-controlled it is (waits ~60..420 ticks), then ignores hands for a while.
-                parked += 10;
+                parked++;
                 int selfControl = entity.life().personality().selfControl();
-                float n = entity.life().nutrition();
-                if (parked >= Math.round((120 + 3 * selfControl) * (0.5 + n / 60))) {
-                    giveUpUntil = level().getGameTime() + 600 + 4L * selfControl;
+                if (parked >= Math.round((120 + 3 * selfControl) * (0.5 + nutrition / 60))) {
+                    giveUpUntil = now + 600 + 4L * selfControl;
+                    entity.social().begs().ended(now, nutrition, FoodNoticeGoal.key(holder));
                     parked = 0;
                     attendingHolder = false;
                     entity.showReaction("side_teary", "", FaceTier.Tier.SHORT);
-                    GameplayLog.event(entity, "forage", "gave up at hand nutrition={} selfControl={}", n, selfControl);
+                    GameplayLog.event(entity, "forage", "gave up at hand nutrition={} selfControl={}", nutrition, selfControl);
                     searchSpot = null;
                     return false;
                 }
-                if (n < HungerDrive.URGENT && parked % 100 == 10) entity.showReaction(YukkuriAction.BEG, "teary", "human_food_ask", 60, FaceTier.Tier.SHORT);
+                if (nutrition < HungerDrive.URGENT && parked % 100 == 1) entity.showReaction(YukkuriAction.BEG, "teary", "human_food_ask", 60, FaceTier.Tier.SHORT);
             }
             searchSpot = null;
             int suppressed = GameplayLog.admit(entity, "forage", "player_food", 400);
             if (suppressed >= 0) GameplayLog.limitedEvent(entity, "forage", suppressed,
                     "search met player holding food player={} distance={} nutrition={}",
-                    holder.getGameProfile().getName(), Math.round(entity.distanceTo(holder) * 10) / 10.0, entity.life().nutrition());
+                    holder.getGameProfile().getName(), Math.round(entity.distanceTo(holder) * 10) / 10.0, nutrition);
             return true;
+        }
+        if (elapsed % 10 == 3 && entity.life().canBegNearbyPlayer()) {
+            entity.life().replanNow();
+            return false;
         }
         var items = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(TravelRange.search(entity, 8)),
                 item -> item.isAlive() && !item.hasPickUpDelay() && entity.life().seeksFood(item.getItem()) && !entity.life().foodRejected(item));
@@ -318,7 +332,7 @@ public final class ForageGoal extends Goal {
                 GameplayLog.event(entity,"forage","food found target={} elapsed={}",target,elapsed);
                 searchSpot = null; return;
             }
-            if (elapsed % 10 == 3 && attendFood()) return;
+            if ((attendingHolder || elapsed % 10 == 3) && attendFood()) return;
             if (searchSpot != null && ForageClaims.threatZone(entity, searchSpot)) {
                 searchSpot = null;
                 entity.getNavigation().stop();

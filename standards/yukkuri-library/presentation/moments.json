@@ -1741,6 +1741,86 @@
         }
       ]
     },
+    "behavior_forage_beg": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "beg",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "teary"
+            ]
+          ]
+        }
+      ]
+    },
+    "behavior_forage_beg_timid": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "shy",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "side_teary"
+            ],
+            [
+              0.8,
+              "teary"
+            ],
+            [
+              1.4,
+              "side_teary"
+            ]
+          ]
+        }
+      ]
+    },
+    "behavior_forage_beg_weary": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "crouch_watch_weary",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "teary_sleep"
+            ],
+            [
+              2.9,
+              "teary"
+            ],
+            [
+              4.6,
+              "teary_sleep"
+            ]
+          ]
+        }
+      ]
+    },
+    "behavior_forage_beg_giveup": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "side_teary"
+            ]
+          ]
+        }
+      ]
+    },
     "behavior_comfort_lick": {
       "loop": true,
       "steps": [
@@ -5451,6 +5531,10 @@
     "pairing_accept": "behavior_pairing_accept",
     "pairing": "behavior_pairing",
     "beg_food": "behavior_beg_food",
+    "forage_beg": "behavior_forage_beg",
+    "forage_beg_timid": "behavior_forage_beg_timid",
+    "forage_beg_weary": "behavior_forage_beg_weary",
+    "forage_beg_giveup": "behavior_forage_beg_giveup",
     "comfort_lick": "behavior_comfort_lick",
     "shard_lick": "behavior_shard_lick",
     "shard_seek": "behavior_shard_seek",

@@ -81,11 +81,18 @@ public final class EcologyPresentation {
      */
     public static String hungerActivityFace(YukkuriEntity e) {
         String behavior = e.getBehaviorId();
-        if (!Behaviors.FORAGE_SEEK.equals(behavior) && !Behaviors.SEEK_FOOD.equals(behavior)) return "";
+        boolean beg = Behaviors.FORAGE_BEG.equals(behavior) || Behaviors.FORAGE_BEG_TIMID.equals(behavior)
+                || Behaviors.FORAGE_BEG_WEARY.equals(behavior) || Behaviors.FORAGE_BEG_GIVEUP.equals(behavior);
+        if (!beg && !Behaviors.FORAGE_SEEK.equals(behavior) && !Behaviors.SEEK_FOOD.equals(behavior)) return "";
         if (e.life().isSleeping() || e.life().mealTicks() > 0 || e.isInWaterOrBubble()
                 || e.isPanicking() || e.hurtTime > 0 || e.reactingTo("need_tell")
                 || e.life().constipated() && e.life().bowel() >= 70) return "";
         if (e.body().weak() || e.settlement().society().dejected() || e.aftermathDrain() > 0) return "";
+        if (beg) {
+            String id = moment(behavior);
+            long start = id.equals(e.getMomentId()) ? e.getAnimationStartTick() : e.getBehaviorStartTick();
+            return Moments.face(id, Math.max(0, e.level().getGameTime() - start) / 20f, "teary");
+        }
         var state = hungerState(e);
         String face = Behaviors.FORAGE_SEEK.equals(behavior)
                 ? e.forage().heldFace(state, e.level().getGameTime())

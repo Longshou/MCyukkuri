@@ -138,6 +138,9 @@ public final class Behaviors {
     public static final String SWADDLE_TOILET_ASSIST = "swaddle_toilet_assist";
     public static final String SWADDLE_UNWRAP = "swaddle_unwrap";
     public static final String BEG_FOOD = "beg_food";
+    /** Hungry plea at an approaching player: upright look-up plea, timid peek at distance, weary look-up from lying, and sad give-up droop. */
+    public static final String FORAGE_BEG = "forage_beg", FORAGE_BEG_TIMID = "forage_beg_timid",
+            FORAGE_BEG_WEARY = "forage_beg_weary", FORAGE_BEG_GIVEUP = "forage_beg_giveup";
     public static final String LISTEN_SONG = "listen_song";
     /** A listener or watcher who joins in with the dancer: the rump-dance clip with the quiet closed-smile row. */
     public static final String LISTEN_DANCE = "listen_dance";
