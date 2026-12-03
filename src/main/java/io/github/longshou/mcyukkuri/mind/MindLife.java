@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.life.FoodTaste;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.Taste;
+import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
@@ -29,7 +30,6 @@ import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -102,7 +102,8 @@ public final class MindLife {
     private boolean migrated;
     /** Last contribution per cause, rounded per minute, for status and traces. Transient. */
     private final Map<String, Float> causes = new LinkedHashMap<>();
-    private final Map<String, Long> eventCooldown = new HashMap<>();
+    /** Until when the scream of a broken body no longer unsettles this one ({@link #heard}). Transient. */
+    private long heardUntil;
     /** What this body has felt and hoped lately, and how numb it is (design: sweetness §3); only hope and numbness are saved. */
     private final Sweetness math = new Sweetness();
     private final ExcitedLeakState leak;
@@ -238,18 +239,28 @@ public final class MindLife {
     public void feltSlavePressure(EmotionEvent event) { felt(event, true, null, 100); }
     /** A real wound on the body. One still fighting on answers it with anger instead of taking fright (YukkuriEntity#fightsOn). */
     public void wounded(boolean fightingOn, UUID attacker) { felt(EmotionEvent.WOUND_DISTRESS, false, null, 100, fightingOn, attacker); }
+    /**
+     * The same cause at another magnitude ({@code mag}, above 0: the unease of a shock, the unease a relief takes off), for one real event that
+     * one place reports as {@code eventId} (null: its own event): its other reports and later, larger stages are credited once ({@link Sweetness#impulse}).
+     */
+    public void felt(EmotionEvent event, float mag, String eventId) { felt(event, mag, eventId, false, spike(event), 100, false, null); }
     private void felt(EmotionEvent event, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling) {
         felt(event, slavePressure, spike, ceiling, false, null);
     }
-    /** {@code fightBack}: the wound landed on a body fighting on, so its anger at the attacker answers it instead of a fright. */
     private void felt(EmotionEvent event, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling, boolean fightBack, UUID actor) {
+        felt(event, Math.abs(event.delta), null, slavePressure, spike, ceiling, fightBack, actor);
+    }
+    /**
+     * {@code fightBack}: the wound landed on a body fighting on, so its anger at the attacker answers it instead of a fright. An acute cause
+     * (positive) is a shock that habituates by its bucket, a relief eases by its giver's bucket; a marker only starts its course.
+     */
+    private void felt(EmotionEvent event, float mag, String eventId, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling,
+                      boolean fightBack, UUID actor) {
         if (entity.level().isClientSide) return;
         long now = entity.level().getGameTime();
-        Long until = eventCooldown.get(event.bucket);
-        // A fresh strong stimulus is independent of unease's shared fright bucket.
-        if (spike != null && (until == null || until <= now || spike == ExcitedLeak.Stimulus.PREDATOR))
+        // A fresh strong stimulus is independent of unease's shared fright bucket; this body's last such act spaces it.
+        if (spike != null && (math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown || spike == ExcitedLeak.Stimulus.PREDATOR))
             leak.spike(spike, now);
-        // The unease cooldown limits relief; a fresh event can still renew the feeling.
         // A relief whose cause is gone resolves the course that cause set off, before its own joy begins.
         if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;
@@ -258,18 +269,9 @@ public final class MindLife {
             if (fightBack && eventCourse.kind() == EmotionCourse.Kind.TERROR) feeling.fightBack(entity.fightingOpponent());
             else feeling.begin(event);
         }
-        // An acute event is a shock (habituation and fatigue meter it); the cooldown now only meters the spike above and the unclassified causes.
-        boolean pulse = event.channel != null && !slavePressure;
-        boolean cooling = until != null && until > now;
-        if (cooling && !pulse) return;
-        if (!cooling && event.cooldown > 0) eventCooldown.put(event.bucket, now + event.cooldown);
-        if (pulse) { shock(event.channel, event.delta, actor, event.bucket, event.cooldown / 2, ceiling); return; }
-        float delta = event.delta > 0 ? Math.min(event.delta, Math.max(0, ceiling - unease)) : event.delta;
-        if (delta < 0 && actor != null) {
-            var personality = entity.life().personality();
-            math.relief(now, -delta, actor, personality.trust(actor), personality.intelligence() / 100f, personality.fear(actor));
-        }
-        if (slavePressure) addSlavePressure(delta, event.bucket); else add(delta, event.bucket);
+        if (event.marker()) return;
+        if (event.delta < 0) ease(mag, event.bucket, actor, event.tau());
+        else impulse(event.channel, mag, actor, event.byActor(), event.bucket, eventId, event.tau(), ceiling, slavePressure);
     }
 
     /**
@@ -279,19 +281,56 @@ public final class MindLife {
      * {@code actor}: whoever caused it (null: no one, so no contrast); {@code bucket}: the act, so that repeating it habituates.
      */
     public void shock(Sweetness.Channel channel, float magnitude, UUID actor, String bucket) {
-        shock(channel, magnitude, actor, bucket, 300, 100);
+        impulse(channel, magnitude, actor, bucket, null, 300, 100);
     }
-    private void shock(Sweetness.Channel channel, float magnitude, UUID actor, String bucket, int tau, float ceiling) {
+    /**
+     * The one entry of an acute, repeat-prone event that has a hand behind it: {@link #shock} with the act's own fade {@code tau} (ticks), an
+     * {@code eventId} when several writers or stages report one real event (credited once, by its high-water mark) and a {@code ceiling} unease
+     * it cannot lift the body past. The act habituates per {@code actor} (null: for everyone alike).
+     */
+    public Sweetness.Felt impulse(Sweetness.Channel channel, float magnitude, UUID actor, String act, String eventId, int tau, float ceiling) {
+        return impulse(channel, magnitude, actor, true, act, eventId, tau, ceiling, false);
+    }
+    private Sweetness.Felt impulse(Sweetness.Channel channel, float magnitude, UUID actor, boolean byActor, String act, String eventId, int tau,
+                                   float ceiling, boolean slavePressure) {
         if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || entity.body().dying()
-                || channel.needsAwake() && entity.life().isSleeping()) return;
+                || channel.needsAwake() && entity.life().isSleeping()) return Sweetness.Felt.ZERO;
         long now = entity.level().getGameTime();
         // felt.hope() is the hope this shock used up: 0.5 or more is the betrayal of the hand that had just comforted it.
-        var felt = math.shock(now, magnitude, actor, bucket, tau);
-        add(Math.min(felt.felt(), Math.max(0, ceiling - unease)), bucket);
-        GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={}", channel, magnitude, round(felt.felt()),
-                round(felt.h()), round(felt.f()), round(felt.hope()), round(unease));
+        var felt = math.impulse(now, magnitude, actor, byActor, act, eventId, tau, YukkuriConfig.REMAINS_STALE_TICKS.get());
+        float delta = Math.min(felt.felt(), Math.max(0, ceiling - unease));
+        if (slavePressure) addSlavePressure(delta, act); else add(delta, act);
+        GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={} act={} actor={} event={}", channel, magnitude, round(felt.felt()),
+                round(felt.h()), round(felt.f()), round(felt.hope()), round(unease), act, actor, eventId);
         if (felt.hope() >= BETRAYED_HOPE) { betrayedHope = felt.hope(); betrayer = actor; betrayedAt = now; }
+        return felt;
     }
+
+    /**
+     * A comfort of {@code amount} unease from {@code actor}, damped by what that hand has just given ({@code tau} ticks: the bucket's fade;
+     * 0: never damped, as a returned accessory). One click, one bucket step: a caller that already read the damping of its click passes the
+     * factor to {@link #easeScaled}. Returns the unease it took off.
+     */
+    public float ease(float amount, String act, UUID actor, int tau) {
+        float factor = tau == 0 ? 1 : math.careDamping(entity.level().getGameTime(), actor, act, tau).factor();
+        return easeScaled(amount, factor, act, actor);
+    }
+    /** {@link #ease} with the damping {@code factor} (0..1) of this click already read from {@link #careDamping}. */
+    public float easeScaled(float amount, float factor, String act, UUID actor) {
+        if (entity.level().isClientSide) return 0;
+        float relief = amount * factor;
+        if (actor != null) {
+            var personality = entity.life().personality();
+            math.relief(entity.level().getGameTime(), relief, actor, personality.trust(actor), personality.intelligence() / 100f, personality.fear(actor));
+        }
+        add(-relief, act);
+        GameplayLog.event(entity, "mind", "ease act={} actor={} amount={} factor={} relief={} unease={}", act, actor, round(amount), round(factor), round(relief), round(unease));
+        return relief;
+    }
+    /** One care click by {@code actor} in the group {@code act}: its damping factor and what it met; read once per click. */
+    public Sweetness.Damp careDamping(UUID actor, String act, int tau) { return math.careDamping(entity.level().getGameTime(), actor, act, tau); }
+    /** Ticks since {@code actor} last did {@code act} to this body ({@link Long#MAX_VALUE}: not lately). */
+    public long since(UUID actor, String act) { return math.since(entity.level().getGameTime(), actor, act); }
     /**
      * The hand that had just comforted it hurts it (the hope it raised was used up by the blow or the cruel word): it stands blank or ashamed
      * by its wits, as in the discipline contrast, and says so. Shown a tick after the shock: a real blow is felt inside the damage, before the
@@ -332,20 +371,12 @@ public final class MindLife {
         if (Sweets.is(swallowed)) { if (!petSweet && glad) add(-8, "sweets"); return; }
         if (FoodTaste.grass(swallowed)) {
             float delta = Taste.grassUnease(taste, -3f, EmotionEvent.BITTER_TASTE.delta());
-            if (delta > 0) feltScaled(EmotionEvent.BITTER_TASTE, delta);
+            if (delta > 0) impulse(Sweetness.Channel.PAIN, delta, null, "bitter", null, EmotionEvent.BITTER_TASTE.tau(), 100);
             else if (delta < 0 && glad) add(delta, "meal");
             return;
         }
         if (swallowed.is(ModItems.WASTE.get())) { addSlavePressure(10, "waste_meal"); return; }
         if (glad) add(-3, "meal");
-    }
-
-    private void feltScaled(EmotionEvent event, float delta) {
-        long now = entity.level().getGameTime();
-        Long until = eventCooldown.get(event.bucket);
-        if (until != null && until > now) return;
-        if (event.cooldown > 0) eventCooldown.put(event.bucket, now + event.cooldown);
-        add(delta, event.bucket);
     }
 
     /**
@@ -667,9 +698,8 @@ public final class MindLife {
      */
     void heard() {
         long now = entity.level().getGameTime();
-        Long until = eventCooldown.get("heard_non_yukkuri");
-        if (until != null && until > now) return;
-        eventCooldown.put("heard_non_yukkuri", now + 200);
+        if (heardUntil > now) return;
+        heardUntil = now + 200;
         float before = unease, room = Math.max(0, UNEASY - unease);
         if (room > 0) add(Math.min(1.5f, room), null);
         GameplayLog.event(entity, "mind", "heard non-yukkuri scream unease {} -> {}", round(before), round(unease));
@@ -707,7 +737,7 @@ public final class MindLife {
         } else {
             unease = Math.clamp(pet.getInt("Stress"), 0, 100); sweetness = 0; course = Course.NONE; courseTicks = breakingTicks = namings = 0;
         }
-        reported = stage(); causes.clear(); eventCooldown.clear();
+        reported = stage(); causes.clear(); heardUntil = 0; math.clearTransient();
         // The bout clock is not saved: a body reloaded in its course starts a tremble bout (the first tick flips the lock-up state).
         rigid = true; poseTicks = 0;
         feeling.load(tag);
