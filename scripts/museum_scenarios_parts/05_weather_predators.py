@@ -771,7 +771,7 @@ add('pred_noon_shade', 'grove', '正午躲荫，傍晚出猎', '正午躲荫，�
                forbid=[r'\[predator\] remilia [^\n]* prey selected ']))
 
 add('forage_empty','weather','没粮的饿灵梦四处找吃的','没粮的饿灵梦四处找吃的',
-    '开始不放食物：先切到空手，饥饿灵梦立即主动搜索（同一游荡状态、流口水表情），搜不到也不定时退回idle；手持苹果时立即走向玩家，再丢下观察接近、吞咽与营养回升；读移速可见紧急修正。真实受阻仍会饿，不指定Goal',
+    '开始不放食物：先切到空手，饥饿灵梦立即主动搜索（同一游荡状态，表情按饥饿与搜寻时长从看地面渐变到含泪，只在看见食物时睁眼流口水），搜不到也不定时退回idle；手持苹果时立即走向玩家，再丢下观察接近、吞咽与营养回升；读移速可见紧急修正。真实受阻仍会饿，不指定Goal',
     '约30秒后丢食物',[yk('reimu',0,0,'seeker',nutrition=18,energy=90,lead=True)],
     env=DAY,spot='pred',give=['minecraft:apple 3'],reads=[('读主动寻粮',f'yukkuri status {sel("seeker")} raw')],
     # Open ground: the hungry seeker walks real sweep legs (or finds a plant) and never takes its search for a searched-out pen.
