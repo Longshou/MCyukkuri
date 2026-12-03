@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | G1 灵梦馅色；G3 捕食种侧发与虎牙；G4 捕食种遗体 | `.worktrees/wp-art-1204` | hair_wounds 调色表, subspecies/predator, 捕食种遗体模型 |
 | G9 钉住后只能取下才脱身 | `.worktrees/wp-pin-1204` | item/OperationToolItem.java, body/InjuryModel.java, client/OperationAttachments.java |
-| G7 身体不穿过地上遗体 | `.worktrees/wp-remains-solid` | entity/RemainsEntity.java, entity/YukkuriGroundNavigation.java, life/SurfaceApproach.java, motor/BodyContact.java |
 | G6 哀悼深浅按关系 | `.worktrees/wp-grief-by-bond` | social/Bonds.java, mind/EmotionCourse.java, entity/YukkuriEntity.java(bereave), social/CannibalDrive.java(bondBonus) |
 | G11 MD-31 每只宠物开场有窝；场景说明 | `.worktrees/wp-md31-scene` | scripts/museum_scenarios_parts/06_house_town_street.py(discipline_course), scripts/playtest_watch.json |
 
