@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| F8 发狂脸改用 happy 的小张嘴笑 | `.worktrees/wp-non-yu-mouth-3` | standards/yukkuri-library/tools/author_feeling_faces.py, expressions, textures |
 
 ## 计划与优先级（12-03）
 
