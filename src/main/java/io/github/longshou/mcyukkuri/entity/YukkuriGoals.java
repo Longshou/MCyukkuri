@@ -63,10 +63,13 @@ final class YukkuriGoals {
     private Kindness kindness;
     private ForageGoal forage;
     private HomeTerritoryGoal homeTerritory;
+    private TemptGoal tempt;
+    private FoodNoticeGoal foodNotice;
     RoamingGoal roaming() { return roaming; }
     Kindness kindness() { return kindness; }
     ForageGoal forage() { return forage; }
     HomeTerritoryGoal homeTerritory() { return homeTerritory; }
+    boolean tempting() { return tempt != null && tempt.isRunning() || foodNotice != null && foodNotice.active(); }
     YukkuriGoals(YukkuriEntity owner, GoalSelector goalSelector) {
         this.owner = owner;
         this.goalSelector = goalSelector;
@@ -135,7 +138,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(3, voluntaryLandBinding(PresentationGoals.HOME_CLAIM, new HomeClaimGoal(owner)));
         // The owner's voice command (come, follow, stay, nest): above every errand, behind the life needs, danger and penance registered before it.
         goalSelector.addGoal(3, new PetCommandGoal(owner));
-        goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, new TemptGoal(owner, 1.15, Ingredient.of(YukkuriEntity.FOOD), false) {
+        tempt = new TemptGoal(owner, 1.15, Ingredient.of(YukkuriEntity.FOOD), false) {
             @Override public boolean canUse() {
                 // A free stray has its own wider, line-of-sight scan (FoodNoticeGoal); this one keeps pets, house bodies and the wild.
                 return !owner.isPassenger() && !owner.life().widensFoodNotice() && owner.life().canEat() && super.canUse()
@@ -147,8 +150,10 @@ final class YukkuriGoals {
                 // Vanilla's continuation calls canUse() again, including the same contact handoff.
                 return !owner.isPassenger() && owner.life().canEat() && super.canContinueToUse();
             }
-        }));
-        goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, new FoodNoticeGoal(owner)));
+        };
+        goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, tempt));
+        foodNotice = new FoodNoticeGoal(owner);
+        goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, foodNotice));
         goalSelector.addGoal(FAMILY_PRIORITY, landBinding(PresentationGoals.FAMILY, new FamilyGoal()));
         goalSelector.addGoal(5, new AgitationLife.BehaviorGoal(owner));
         goalSelector.addGoal(1, new AgitationLife.HeldGoal(owner));

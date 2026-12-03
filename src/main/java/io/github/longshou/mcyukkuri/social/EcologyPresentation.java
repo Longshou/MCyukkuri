@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
+import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
@@ -47,7 +49,7 @@ public final class EcologyPresentation {
             case URINE, STOOL -> throw new IllegalStateException();
             case THIRST -> "licking";
             case SLEEP -> "yawn";
-            case HUNGER -> intensity < Temperament.LOW35 ? "look_down" : "drool";
+            case HUNGER -> hungerFace(entity);
             case COLD -> "cold";
             case OVERHEATING -> "teary_pant";
             case BREEDING -> throw new IllegalStateException();
@@ -58,6 +60,42 @@ public final class EcologyPresentation {
             entity.speakCue("hungry");
         GameplayLog.limited(entity, "needs", "tell_" + need, 600,
                 "tell need={} mask={} face={} ticks={}", need, needs.mask(), face, duration);
+    }
+
+    public static HungerFace.State hungerState(YukkuriEntity e) {
+        var life = e.life();
+        boolean perceived = e.forage().perceivedFood() || life.perceivedFood() || e.temptingFood();
+        return new HungerFace.State(life.nutrition(), life.energy(), e.mind().unease(),
+                perceived, e.forage().searchTicks(), e.forage().fruitlessSearch(), life.personality().temperament());
+    }
+
+    /** Single hunger/food-search face resolver shared by search, idle-hungry and the HUNGER need tell. */
+    public static String hungerFace(YukkuriEntity e) {
+        return HungerFace.resolve(hungerState(e));
+    }
+
+    /**
+     * Activity-rank face for active food search ({@code forage_seek}, {@code seek_food}): shows staged searching faces and
+     * perceived-food {@code open_drool} over {@code nervous}/{@code frail_walk} clip spans and premature nutrition weakness,
+     * while keeping weak/dejected/drained baselines and yielding to a running need tell.
+     */
+    public static String hungerActivityFace(YukkuriEntity e) {
+        String behavior = e.getBehaviorId();
+        if (!Behaviors.FORAGE_SEEK.equals(behavior) && !Behaviors.SEEK_FOOD.equals(behavior)) return "";
+        if (e.life().isSleeping() || e.life().mealTicks() > 0 || e.isInWaterOrBubble()
+                || e.isPanicking() || e.hurtTime > 0 || e.reactingTo("need_tell")
+                || e.life().constipated() && e.life().bowel() >= 70) return "";
+        if (e.body().weak() || e.settlement().society().dejected() || e.aftermathDrain() > 0) return "";
+        var state = hungerState(e);
+        String face = Behaviors.FORAGE_SEEK.equals(behavior)
+                ? e.forage().heldFace(state, e.level().getGameTime())
+                : HungerFace.resolve(state);
+        // Yield when the resolved face already matches the arbiter's baseline(feeds=false), so starvation/fatigue leaves no FaceGate low.
+        if (e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING) {
+            String baseline = e.life().energy() <= HungerFace.LOW_ENERGY ? "sleepy" : "teary";
+            if (face.equals(baseline)) return "";
+        }
+        return face;
     }
 
     public static String expression(YukkuriEntity e, String fallback) {
@@ -81,7 +119,9 @@ public final class EcologyPresentation {
             if (active) expression = row.get("condition_face").getAsString();
         }
         if (expression.isEmpty()) expression = e.contactPose().equals("RUB") ? condition("rub")
-                : e.life().nutrition() < 30 ? condition("hungry") : e.life().energy() < 25 ? condition("tired")
+                : e.getBehaviorId().equals(Behaviors.FORAGE_SEEK) || e.getBehaviorId().equals(Behaviors.SEEK_FOOD)
+                || e.life().nutrition() < 30 ? hungerFace(e)
+                : e.life().energy() < 25 ? condition("tired")
                 : e.dailyLife().affectionNeed() >= 80 && fallback.equals("neutral") ? condition("lonely") : fallback;
         return e.profile().dangerToYukkuri() ? Moments.predatorFace(expression) : e.mind().feeling().personal(e.getBehaviorId(), expression);
     }

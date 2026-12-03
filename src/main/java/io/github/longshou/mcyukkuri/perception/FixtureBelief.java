@@ -51,6 +51,12 @@ public final class FixtureBelief {
         looks.put(care.getBlockPos().immutable(), new Belief.Entry(body.level().getGameTime(), stocked(care, body)));
     }
 
+    /** Read-only check of whether this body currently remembers the fixture as stocked (no sight scan or side effects). */
+    public boolean believesStocked(BlockPos pos, Cue.Need need) {
+        long now = body.level().getGameTime();
+        return Belief.state(looks.get(pos), now, Belief.decay(Senses.urgency(body, need))) == Belief.State.FULL;
+    }
+
     /** Whether the fixture counts as a place to get what the body needs, under the given reading of what it knows. */
     public boolean counts(CareBlockEntity care, Knowledge knowledge) {
         if (knowledge == Knowledge.ACTUAL) return stocked(care, body);

@@ -710,7 +710,7 @@ public final class YukkuriLife {
         noticedPlayer = player.getUUID();
         noticedAt = now;
         noticeBeatUntil = now + beat;
-        entity.showReaction("drool", "", FaceTier.Tier.ofTicks(beat));
+        entity.showReaction("open_drool", "", FaceTier.Tier.ofTicks(beat));
         GameplayLog.limited(entity, "meal", "food_noticed", NOTICE_COOLDOWN, "noticed a held serving player={} distance={} beat={} nutrition={} boldness={}",
                 player.getUUID(), entity.distanceTo(player), beat, nutrition, personality.boldness());
         return true;
@@ -720,6 +720,19 @@ public final class YukkuriLife {
     /** Food gathered or offered as a normal meal is for a child that can chew independently. */
     public boolean canEat(){ return meal.canEat(); }
     public boolean pursuingFoodOnLead() { return task == Task.FOOD && targetFood != null && entity.pet().isPet() && entity.getLeashHolder() != null; }
+    /** True while heading toward a specific food this body actually perceives (loose food, a bowl remembered stocked,
+     *  food behind a pane, a visible crop, a produce crate, or a visible stocked den); false when searching or checking an unseen bowl. */
+    public boolean perceivedFood() {
+        return switch (task) {
+            case FOOD -> targetFood != null && targetFood.isAlive()
+                    || targetBlock != null && entity.component(YukkuriComponents.FIXTURE_BELIEF).believesStocked(targetBlock, Cue.Need.FOOD);
+            case FOOD_GLASS -> foodGlassTarget != null && foodGlassTarget.isAlive();
+            case CROP -> targetBlock != null;
+            case STALL -> stallTheft.active();
+            case RAID -> denRaid.active();
+            default -> false;
+        };
+    }
     /** Checks mouth capacity and current eating state before a source resource is consumed. */
     public boolean canAcceptBodyFood() { return meal.canAcceptBodyFood(); }
     public boolean canAcceptBodyFood(BodyFood.Bite bite) { return meal.canAcceptBodyFood(bite); }
@@ -2108,7 +2121,7 @@ public final class YukkuriLife {
             // The look-beg: it sits at the stand facing the window and drools; nothing moves it but the end of the beg.
             SurfaceApproach.halt(entity);
             entity.getLookControl().setLookAt(foodGlassTarget, 30, 30);
-            if (level().getGameTime() % 40 == 0) entity.showReaction("drool", "", FaceTier.Tier.SHORT);
+            if (level().getGameTime() % 40 == 0) entity.showReaction("open_drool", "", FaceTier.Tier.SHORT);
             return;
         }
         if (entity.motor().owner() == foodGlass) return;
@@ -2143,7 +2156,7 @@ public final class YukkuriLife {
         int ticks = 120 + (int) Math.round(280 * drive);
         foodGlassBegUntil = level().getGameTime() + ticks;
         pursuitTicks = 0;
-        entity.showReaction("drool", "", FaceTier.Tier.SHORT);
+        entity.showReaction("open_drool", "", FaceTier.Tier.SHORT);
         GameplayLog.limited(entity, "meal", "glass_look_beg", 400, "begging at a pane too high to press pane={} ticks={} fear={} nutrition={} boldness={}",
                 foodGlassPane.toShortString(), ticks, fear, nutrition, personality.boldness());
     }
@@ -2167,7 +2180,7 @@ public final class YukkuriLife {
             foodChoice = conscience.tempted(HouseRule.NO_EATING_UNASKED, 1 - nutrition / 100, RulesMath.starvingGuard(nutrition));
             if (foodChoice == Choice.HOLD) {
                 permissionWait = RulesMath.servingWait(queueBudget, entity.skills().grade(Ability.WAIT));
-                entity.showReaction("drool", "rule_hold_eat", FaceTier.Tier.ofTicks(permissionWait));
+                entity.showReaction("open_drool", "rule_hold_eat", FaceTier.Tier.ofTicks(permissionWait));
                 GameplayLog.event(entity, "rules", "waiting rule=no_eating_unasked ticks={} source={}", permissionWait, GameplayLog.at(point));
             }
         }

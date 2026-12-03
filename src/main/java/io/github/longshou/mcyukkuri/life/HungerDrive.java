@@ -64,6 +64,9 @@ public final class HungerDrive {
 
         public void forget() { held = false; }
 
+        /** Pure read of whether an empty-search memory currently stands (no mutation). */
+        public boolean held() { return held; }
+
         /** True while the remembered search would run unchanged here: near where it failed, no more destinations to try and less
          *  than {@code widening} blocks more reach. A narrower search (a body that ate a little) is inside the failed one. */
         public boolean stands(double x, double z, int reach, int attempts, double widening) {

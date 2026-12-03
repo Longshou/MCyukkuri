@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.entity.ai.goal.Goal;
 import io.github.longshou.mcyukkuri.social.BondLevels;
+import io.github.longshou.mcyukkuri.social.HungerFace;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -56,8 +57,11 @@ public final class ForageGoal extends Goal {
     private long giveUpUntil;
     /** The last scan of this run found no food it could walk to (cleared when the run stops). */
     private boolean scanMissed;
+    /** Currently walking to or waiting at a visible player holding edible food during this search. */
+    private boolean attendingHolder;
     /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
     private final HungerDrive.FruitlessSearch fruitless = new HungerDrive.FruitlessSearch();
+    private final HungerFace.Hold faceHold = new HungerFace.Hold();
     public ForageGoal(YukkuriEntity entity) {
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         // Scan budgeting must not delay ownership of the hunger-driven search.
@@ -67,6 +71,14 @@ public final class ForageGoal extends Goal {
         if (entity.life().mealTicks() > 0) return entity.life().activity();
         return running ? Behaviors.FORAGE_SEEK : null;
     }
+    /** True while this search actually perceives a specific food target (claimed plant or visible food holder). */
+    public boolean perceivedFood() { return running && (target != null || attendingHolder); }
+    /** Ticks elapsed in this search with no food perceived yet. */
+    public int searchTicks() { return running && target == null && !attendingHolder ? elapsed : 0; }
+    /** Pure read of whether this body remembers an empty search on its current ground. */
+    public boolean fruitlessSearch() { return fruitless.held(); }
+    /** Held staged face for the active food search (at least {@link HungerFace#MIN_HOLD} ticks per gradual stage). */
+    public String heldFace(HungerFace.State state, long tick) { return faceHold.update(state, tick); }
 
     private ServerLevel level() { return (ServerLevel)entity.level(); }
     /** True while this stray has given up on a hand: no hand, held serving or pull toward one draws it back. */
@@ -173,8 +185,9 @@ public final class ForageGoal extends Goal {
                         && entity.hasLineOfSight(p) && entity.life().personality().fear(p.getUUID()) < BondLevels.SOCIAL_FEAR_LIMIT)) {
             if (holder == null || entity.distanceToSqr(player) < entity.distanceToSqr(holder)) holder = player;
         }
-        if (holder == null) parked = 0;
+        if (holder == null) { parked = 0; attendingHolder = false; }
         if (holder != null) {
+            attendingHolder = true;
             if (entity.social().takeFoodApproach(holder)) {
                 stop();
                 return true;
@@ -191,6 +204,7 @@ public final class ForageGoal extends Goal {
                 if (parked >= Math.round((120 + 3 * selfControl) * (0.5 + n / 60))) {
                     giveUpUntil = level().getGameTime() + 600 + 4L * selfControl;
                     parked = 0;
+                    attendingHolder = false;
                     entity.showReaction("side_teary", "", FaceTier.Tier.SHORT);
                     GameplayLog.event(entity, "forage", "gave up at hand nutrition={} selfControl={}", n, selfControl);
                     searchSpot = null;
@@ -273,7 +287,7 @@ public final class ForageGoal extends Goal {
         scanMissed = target == null;
     }
     @Override public void start() {
-        running = true; parked = 0;
+        running = true; parked = 0; attendingHolder = false; faceHold.reset();
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean canContinueToUse() {
@@ -300,6 +314,7 @@ public final class ForageGoal extends Goal {
         if (target == null) {
             scanFood();
             if (target != null) {
+                attendingHolder = false;
                 GameplayLog.event(entity,"forage","food found target={} elapsed={}",target,elapsed);
                 searchSpot = null; return;
             }
@@ -369,7 +384,7 @@ public final class ForageGoal extends Goal {
     @Override public void stop() {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
         ForageClaims.release(claim); claim = null;
-        running = false; searchSpot = null; scanMissed = false;
+        running = false; searchSpot = null; scanMissed = false; attendingHolder = false; faceHold.reset();
         target = null; entity.getNavigation().stop();
     }
 }

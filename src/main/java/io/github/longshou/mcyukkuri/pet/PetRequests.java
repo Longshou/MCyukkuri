@@ -288,7 +288,7 @@ public final class PetRequests {
         var life = animal.life();
         boolean food = kind == Kind.FOOD;
         boolean pressing = (food ? Belief.foodUrgency(life.nutrition()) : Belief.waterUrgency(life.dryness())) >= .5;
-        String face = food ? pressing ? "drool" : "happy" : pressing ? "closed_smile" : "happy";
+        String face = food ? pressing ? "open_drool" : "happy" : pressing ? "closed_smile" : "happy";
         String line = food ? "food_found" : pressing ? "" : "mood_good";
         animal.showReaction(face, line, FaceTier.Tier.SHORT);
         GameplayLog.event(animal,"request","beat=discovered face={} line={} kind={} via={}",face,line.isEmpty() ? "-" : line,kind,via);

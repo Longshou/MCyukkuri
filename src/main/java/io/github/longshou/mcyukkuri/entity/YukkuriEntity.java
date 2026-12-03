@@ -1,4 +1,5 @@
 package io.github.longshou.mcyukkuri.entity;
+import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 
@@ -404,7 +405,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (face.isEmpty()) face = groupInteraction.defense().activityFace();
         if (face.isEmpty()) face = playLife.activityFace();
         if (face.isEmpty()) face = keepsake().activityFace();
-        return face.isEmpty() ? life.urgeFace() : face;
+        if (face.isEmpty()) face = life.urgeFace();
+        return face.isEmpty() ? EcologyPresentation.hungerActivityFace(this) : face;
     }
     /** Bolting or in a threat response (retreating, hiding): a body in flight is not fighting, scorning or sanctioning. */
     public boolean fleeing() {
@@ -642,6 +644,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public YukkuriSocial social() { return social; }
     public Kindness kindness() { return goals.kindness(); }
     public ForageGoal forage() { return goals.forage(); }
+    public boolean temptingFood() { return goals.tempting(); }
     public HomeTerritoryGoal homeTerritory() { return goals.homeTerritory(); }
     public boolean walkingToPlayground() { return goals.roaming() != null && goals.roaming().walkingToPlayground(); }
     public GroupInteractionGoal groupInteraction() { return groupInteraction; }

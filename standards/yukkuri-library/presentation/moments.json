@@ -3650,12 +3650,7 @@
           "clip": "idle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [
-            [
-              0,
-              "drool"
-            ]
-          ]
+          "faces": []
         }
       ]
     },
@@ -3666,12 +3661,7 @@
           "clip": "idle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [
-            [
-              0,
-              "drool"
-            ]
-          ]
+          "faces": []
         }
       ]
     },
@@ -3846,12 +3836,7 @@
           "clip": "idle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [
-            [
-              0,
-              "drool"
-            ]
-          ]
+          "faces": []
         }
       ]
     },

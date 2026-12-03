@@ -30,6 +30,9 @@ public final class FoodNoticeGoal extends Goal {
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
+    /** True while actively pursuing or waiting at a perceived food holder. */
+    public boolean active() { return holder != null; }
+
     private boolean holds(Player player, double range) {
         var life = owner.life();
         return player.isAlive() && !player.isSpectator() && owner.distanceToSqr(player) <= range * range
@@ -101,7 +104,7 @@ public final class FoodNoticeGoal extends Goal {
             return;
         }
         owner.getNavigation().stop();
-        if (waited++ % 60 == 0) owner.showReaction("drool", "", FaceTier.Tier.MEDIUM);
+        if (waited++ % 60 == 0) owner.showReaction("open_drool", "", FaceTier.Tier.MEDIUM);
     }
 
     /** Two or more other bodies, nearer to the holder than this one, already stand at the holder's feet. */
