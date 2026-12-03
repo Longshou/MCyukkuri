@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.body.RemainsRot;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Server-side life rates and environment settings; physiology never catches up offline. */
@@ -137,10 +138,10 @@ public final class YukkuriConfig {
                 false);
         builder.pop();
         builder.push("remains");
-        REMAINS_STALE_TICKS = builder.comment("Project design (komicolle gives no numbers): ticks lying in the world before remains turn stale (stale filling, a smell only yukkuri notice). Frozen while carried or buried.")
+        REMAINS_STALE_TICKS = builder.comment("Project design (komicolle gives no numbers): ticks lying in the world before remains turn stale (3 real minutes by default; stale filling, a smell only yukkuri notice). Frozen while carried or buried.")
                 .defineInRange("staleTicks",
-                24000, 200, 24000000);
-        REMAINS_ROTTEN_TICKS = builder.comment("Ticks lying in the world before remains are rotten (foul filling, strong smell, collapsed look).").defineInRange("rottenTicks", 72000, 400, 24000000);
+                RemainsRot.DEFAULT_STALE_TICKS, 200, 24000000);
+        REMAINS_ROTTEN_TICKS = builder.comment("Ticks lying in the world before remains are rotten (9 real minutes total by default; foul filling, inedible, strong smell, collapsed look).").defineInRange("rottenTicks", RemainsRot.DEFAULT_ROTTEN_TICKS, 400, 24000000);
         CANNIBAL_CARRION = builder.comment("Komicolle 11518847: eating one's own kind is forbidden yet not rare. Every dead yukkuri reeks to yukkuri, hat or not; only an extremely starved free individual overcomes the disgust and eats remains (never as a sweet).")
                 .define("cannibalCarrion",
                 true);

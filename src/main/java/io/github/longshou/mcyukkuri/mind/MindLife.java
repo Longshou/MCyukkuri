@@ -20,7 +20,6 @@ import io.github.longshou.mcyukkuri.life.FoodTaste;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.Taste;
-import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
@@ -72,6 +71,8 @@ public final class MindLife {
     /** The one face a broken mind wears from onset to death: glazed eyes, open raving mouth (the arbiter holds it over every other face). */
     public static final String HELD_FACE = "non_yukkuri_rave";
     private static final long PREVENTION_TICKS = 72000;
+    /** One game day: how long an event-identity high-water mark stays active for shock deduplication (docs/features/behavior-and-mind.md). */
+    private static final long EVENT_DEDUPE_TTL = 24000;
     private static final int SAMPLE = 100;
     /** Per minute while bound: about +4 over a 12 s pin and +7 over a 20 s board or box, on top of the start fright. */
     private static final float RESTRAINED = 20;
@@ -339,7 +340,7 @@ public final class MindLife {
         if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || entity.body().dying()
                 || channel.needsAwake() && entity.life().isSleeping()) return Sweetness.Felt.ZERO;
         long now = entity.level().getGameTime();
-        var felt = math.impulseWithFactor(now, magnitude, factor, actor, eventId, YukkuriConfig.REMAINS_STALE_TICKS.get());
+        var felt = math.impulseWithFactor(now, magnitude, factor, actor, eventId, EVENT_DEDUPE_TTL);
         if (felt.felt() <= 0) return felt;
         float delta = Math.min(felt.felt(), Math.max(0, ceiling - unease));
         add(delta, act);
@@ -354,7 +355,7 @@ public final class MindLife {
                 || channel.needsAwake() && entity.life().isSleeping()) return Sweetness.Felt.ZERO;
         long now = entity.level().getGameTime();
         // felt.hope() is the hope this shock used up: 0.5 or more is the betrayal of the hand that had just comforted it.
-        var felt = math.impulse(channel, now, magnitude, actor, byActor, act, eventId, tau, YukkuriConfig.REMAINS_STALE_TICKS.get());
+        var felt = math.impulse(channel, now, magnitude, actor, byActor, act, eventId, tau, EVENT_DEDUPE_TTL);
         if (felt.felt() <= 0) return felt;
         float delta = Math.min(felt.felt(), Math.max(0, ceiling - unease));
         if (slavePressure) addSlavePressure(delta, act); else add(delta, act);

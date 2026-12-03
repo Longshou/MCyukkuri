@@ -26,6 +26,8 @@ import java.util.List;
  */
 public final class RemainsRot {
     public static final int FRESH = 0, STALE = 1, ROTTEN = 2;
+    /** Default world-lying decay thresholds (ticks, 20 ticks/s): 3 real minutes to stale, 9 real minutes total (+6 min stale) to rotten. */
+    public static final int DEFAULT_STALE_TICKS = 3600, DEFAULT_ROTTEN_TICKS = 10800;
     /** Smell reach in blocks at progress 0 (fresh), 1 (stale) and 2 (rotten); the gradient is interpolated between them. */
     private static final double[] RADIUS = {6, 10, 15};
     /** Intensity at the body itself at the same three progress points, in the per-minute unease unit of mind/MindLife. */
@@ -37,8 +39,12 @@ public final class RemainsRot {
     private RemainsRot() {}
 
     public static int stageFor(long rotTicks) {
-        if (rotTicks >= YukkuriConfig.REMAINS_ROTTEN_TICKS.get()) return ROTTEN;
-        return rotTicks >= YukkuriConfig.REMAINS_STALE_TICKS.get() ? STALE : FRESH;
+        return stageFor(rotTicks, YukkuriConfig.REMAINS_STALE_TICKS.get(), YukkuriConfig.REMAINS_ROTTEN_TICKS.get());
+    }
+    /** Pure stage boundary check: fresh below {@code staleTicks}, stale up to {@code rottenTicks}, rotten at and beyond it. */
+    public static int stageFor(long rotTicks, long staleTicks, long rottenTicks) {
+        if (rotTicks >= rottenTicks) return ROTTEN;
+        return rotTicks >= staleTicks ? STALE : FRESH;
     }
     public static int stage(CompoundTag remains) { return Math.clamp(remains.getInt("RotStage"), FRESH, ROTTEN); }
     public static String id(int stage) { return stage == STALE ? "stale" : stage == ROTTEN ? "rotten" : "fresh"; }

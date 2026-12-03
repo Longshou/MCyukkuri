@@ -3,13 +3,47 @@ package io.github.longshou.mcyukkuri.body;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The stench gradient and tolerance maths (docs/features/species-and-body.md, remains): pure, no Minecraft. */
+/** The stench gradient, decay durations and tolerance maths (docs/features/species-and-body.md, remains): pure, no Minecraft. */
 class RemainsRotTest {
-    private static final long STALE = 24000, ROTTEN = 72000;
+    private static final long STALE = RemainsRot.DEFAULT_STALE_TICKS, ROTTEN = RemainsRot.DEFAULT_ROTTEN_TICKS;
     /** The smallest and largest tolerance of a stranger (self-control and boldness at their extremes). */
     private static final double WEAKEST = RemainsRot.baseTolerance(0, 0), STOIC = RemainsRot.baseTolerance(100, 100);
+
+    @Test
+    void defaultDurationsRunFreshToStaleToRottenInNineMinutes() {
+        assertEquals(3600, STALE);
+        assertEquals(10800, ROTTEN);
+        assertEquals(RemainsRot.FRESH, RemainsRot.stageFor(-1, STALE, ROTTEN));
+        assertEquals(RemainsRot.FRESH, RemainsRot.stageFor(0, STALE, ROTTEN));
+        assertEquals(RemainsRot.FRESH, RemainsRot.stageFor(STALE - 1, STALE, ROTTEN));
+        assertEquals(RemainsRot.STALE, RemainsRot.stageFor(STALE, STALE, ROTTEN));
+        assertEquals(RemainsRot.STALE, RemainsRot.stageFor(ROTTEN - 1, STALE, ROTTEN));
+        assertEquals(RemainsRot.ROTTEN, RemainsRot.stageFor(ROTTEN, STALE, ROTTEN));
+        assertEquals(RemainsRot.ROTTEN, RemainsRot.stageFor(ROTTEN * 10, STALE, ROTTEN));
+        // Order and edibility: fresh and stale can still be eaten, rotten never is.
+        assertTrue(CorpseFood.edible(1, RemainsRot.stageFor(0, STALE, ROTTEN), RemainsWater.DRY));
+        assertTrue(CorpseFood.edible(1, RemainsRot.stageFor(STALE, STALE, ROTTEN), RemainsWater.DRY));
+        assertFalse(CorpseFood.edible(6, RemainsRot.stageFor(ROTTEN, STALE, ROTTEN), RemainsWater.DRY));
+    }
+
+    @Test
+    void stenchFollowsAcceleratedProgressAcrossStages() {
+        double freshMid = RemainsRot.progress(1800, STALE, ROTTEN);
+        double atStale = RemainsRot.progress(3600, STALE, ROTTEN);
+        double staleMid = RemainsRot.progress(7200, STALE, ROTTEN);
+        double atRotten = RemainsRot.progress(10800, STALE, ROTTEN);
+        assertEquals(.5, freshMid, 1e-9);
+        assertEquals(1.0, atStale, 1e-9);
+        assertEquals(1.5, staleMid, 1e-9);
+        assertEquals(2.0, atRotten, 1e-9);
+        assertTrue(RemainsRot.intensity(2, 0) < RemainsRot.intensity(2, freshMid));
+        assertTrue(RemainsRot.intensity(2, freshMid) < RemainsRot.intensity(2, atStale));
+        assertTrue(RemainsRot.intensity(2, atStale) < RemainsRot.intensity(2, staleMid));
+        assertTrue(RemainsRot.intensity(2, staleMid) < RemainsRot.intensity(2, atRotten));
+    }
 
     @Test
     void progressRunsFromZeroToTwoAndStays() {
