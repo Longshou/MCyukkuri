@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F1 遗留：中毒霉变烧死留空遗体；追猎飞到体力 0 | `.worktrees/wp-pred-leftovers` | body/BodyLife.java, predator/PredatorLife.java, predator/PredatorStamina.java |
+| F17 标准宠物自由试玩场景 HS-15 | `.worktrees/wp-scene-pet-sandbox` | scripts/museum_*, 场地源 |
 
 ## 计划与优先级（12-03）
 
