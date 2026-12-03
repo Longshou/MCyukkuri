@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 
 import io.github.longshou.mcyukkuri.social.BondLevels;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -15,9 +16,11 @@ import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.item.SwaddleStyle;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -233,18 +236,42 @@ public final class PetCare {
     }
     public boolean ask(Player player) {
         var pet = animal.pet(); var life = animal.life(); var daily = animal.dailyLife();
-        // Inside the cooldown the pet still answers with its visible mood; only the spoken lines and the repeat are not given again.
-        boolean fresh = life.personality().askedFresh(ASK_COOLDOWN);
+        var personality = life.personality(); var temperament = personality.temperament();
+        UUID owner = player.getUUID();
+        animal.ownerAction();
+        // Read freshness before advancing the shared "ask" bucket: an open request still gets its fresh turn first.
+        boolean fresh = animal.mind().since(owner, "ask") >= ASK_COOLDOWN;
+        var damp = animal.mind().careDamping(owner, "ask", AskRepeat.BUCKET_TAU);
         if (fresh && requests.repeat()) return true;
+        var subject = new AskRepeat.Subject(temperament.caring(), temperament.timid(), temperament.patient(),
+                personality.trust(owner), SocialDisposition.ownerTie(animal), SocialDisposition.ownerDread(animal, owner),
+                animal.mind().unease(), animal.mind().feeling().chastened(), recentlyExposed(player));
+        var repeat = AskRepeat.decide(damp, subject);
+        if (repeat.kind() != AskRepeat.Kind.PLAIN) {
+            String line = animal.mind().pick(repeat.event(), repeat.fallback());
+            // Timed clip via MindLife.perform: releases back to idle after the clip's own duration; adds 0 unease.
+            animal.mind().perform(repeat.clip().id(), repeat.clip().durationTicks());
+            boolean shown = animal.showReaction(repeat.face(), line, FaceTier.Tier.MEDIUM);
+            if (shown) animal.beat("ask_repeat_" + repeat.kind().name().toLowerCase(Locale.ROOT), repeat.face(), line);
+            GameplayLog.event(animal, "care", "ask_repeat kind={} heavy={} clip={} face={} line={} h={} f={} worry={} fear={} unease={} shown={} player={}",
+                    repeat.kind(), repeat.heavy(), repeat.clip().id(), repeat.face(), line,
+                    round2(damp.hBefore()), round2(damp.fBefore()), round2(AskRepeat.worryScore(subject)), round2(AskRepeat.fearScore(subject)),
+                    round2(animal.mind().unease()), shown, owner);
+            return true;
+        }
         boolean bad = pet.stress() >= BondLevels.UNEASE_DISTRESS || pet.neglect() >= 30 || life.hasUrgentNeed() || life.temperature().cold() || requests.sulking();
         boolean good = !bad && pet.stress() <= BondLevels.UNEASE_LOW_LIMIT && pet.neglect() == 0 && daily.affectionNeed() < 50 && daily.boredom() < 50 && life.nutrition() >= 50;
         String mood = bad ? "bad" : good ? "good" : "ok";
+        String face = bad ? "teary" : good ? "happy" : "neutral";
         // The answer clip lasts its own length, then the body is released (a looping clip is not left running).
         var clip = bad ? YukkuriAction.DROOP : good ? YukkuriAction.GREET : YukkuriAction.LOOK_AROUND;
         animal.mind().perform(clip.id(), clip.durationTicks());
-        animal.showReaction(bad ? "teary" : good ? "happy" : "neutral", "mood_" + mood, FaceTier.Tier.MEDIUM);
-        if (fresh && life.personality().temperament().is(Gate.CLEVER)) player.displayClientMessage(Component.translatable("pet.mcyukkuri.ask.mood." + mood, animal.getDisplayName()), true);
-        if (fresh && !good && life.personality().temperament().is(Gate.CLEVER)) {
+        boolean shown = animal.showReaction(face, "mood_" + mood, FaceTier.Tier.MEDIUM);
+        if (shown) animal.beat("ask_plain", face, "mood_" + mood);
+        GameplayLog.event(animal, "care", "ask_plain mood={} clip={} face={} h={} f={} unease={} shown={} player={}",
+                mood, clip.id(), face, round2(damp.hBefore()), round2(damp.fBefore()), round2(animal.mind().unease()), shown, owner);
+        if (fresh && temperament.is(Gate.CLEVER)) player.displayClientMessage(Component.translatable("pet.mcyukkuri.ask.mood." + mood, animal.getDisplayName()), true);
+        if (fresh && !good && temperament.is(Gate.CLEVER)) {
             String why = life.nutrition() < 45 ? "hungry" : life.temperature().cold() ? "cold" : requests.sulking() || requests.ignoredToday() > 0 ? "ignored"
                     : pet.neglect() >= 30 || daily.affectionNeed() >= 65 ? "lonely" : daily.boredom() >= 65 ? "bored" : life.energy() < 30 ? "tired"
                     : life.hygiene() < 40 ? "dirty" : pet.stress() >= BondLevels.UNEASE_DISTRESS ? "stressed" : "";
@@ -252,6 +279,16 @@ public final class PetCare {
         }
         return true;
     }
+
+    /** Whether this pet was caught/exposed for a breach by {@code player} within the last game day (reads Conscience without mutating it). */
+    private boolean recentlyExposed(Player player) {
+        var age = animal.pet().conscience().breachAge(player.getUUID());
+        if (age.isEmpty() || age.getAsLong() >= DAY) return false;
+        return animal.pet().conscience().memory(player).getSiblings().stream()
+                .anyMatch(c -> c.getContents() instanceof TranslatableContents t && "rules.mcyukkuri.memory".equals(t.getKey()));
+    }
+
+    private static float round2(double value) { return Math.round(value * 100) / 100f; }
 
     // sweets
     public int snacksToday() { rollDay(); return snacks; }

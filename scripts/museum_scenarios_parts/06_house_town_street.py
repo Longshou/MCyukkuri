@@ -3102,6 +3102,120 @@ add('pet_answers', 'house', '点轮盘：宠物立刻有回应', '点轮盘：�
                        r'\[interaction\][^\n]*ack action=praise latency=0 [^\n]*escalated=true'],
                forbid=[r'penance begin']))
 
+# ====================================================================================================== repeated 问近况 answers by stats (HS-14)
+_ar_fond, _ar_fear, _ar_neutral = (_uuid_text('pet_ask_repeat', n) for n in ('fond', 'fear', 'neutral'))
+_AR_CLIPS = {'greet': 28, 'look_around': 80, 'droop': 80, 'sway': 48, 'shy': 40, 'tremble': 10}
+
+
+def _ar_clicks(name, start):
+    p = sel(name)
+    out = []
+    for i in range(4):
+        t = start + i * 90
+        out += [(t - 1, f'yukkuri scenario owner_at {p} watch'), (t, f'yukkuri scenario care_click {p} wheel_ask')]
+    return out
+
+
+_ar_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('ask_fond', 'ask_fear', 'ask_neutral'),
+            (20, f'yukkuri scenario care_click {sel("ask_fond")} trust_owner'),
+            *_ar_clicks('ask_fond', 40),
+            (390, f'yukkuri scenario care_click {sel("ask_fear")} fear_owner'),
+            *_ar_clicks('ask_fear', 400),
+            *_ar_clicks('ask_neutral', 740),
+            (1110, 'yukkuri scenario tool_operator leave')]
+
+
+def _ar_timeline(trace, who):
+    rows, state = [], {}
+    for line in trace:
+        if who not in line:
+            continue
+        row = json.loads(line.split('[trace] ', 1)[1])
+        if row.get('k') == 'st' and row.get('u') == who:
+            state = {**state, **row['st']}
+            rows.append((row['t'], dict(state)))
+    return rows
+
+
+def _ask_repeat_check(window, trace):
+    """Four asks in 13.5 s split by stats (fond -> worry, fearful -> fear, neutral -> plain), add 0 unease, show face==declared in the per-tick trace, and release every clip."""
+    ask_re = re.compile(
+        r'\[care\][^\n]*uuid=(\S+) t=(\d+) [^\n]*?(?:ask_plain mood=(\w+) clip=(\w+) face=(\S+) h=\S+ f=\S+ unease=(\S+) shown=(\w+)'
+        r'|ask_repeat kind=(\w+) heavy=(\w+) clip=(\w+) face=(\S+) line=\S+ h=\S+ f=\S+ worry=\S+ fear=\S+ unease=(\S+) shown=(\w+))')
+    asks = {}
+    for m in ask_re.finditer(window):
+        if m[3] is not None:
+            asks.setdefault(m[1], []).append((int(m[2]), 'PLAIN', False, m[4], m[5], float(m[6]), m[7]))
+        else:
+            asks.setdefault(m[1], []).append((int(m[2]), m[8], m[9] == 'true', m[10], m[11], float(m[12]), m[13]))
+    beats = {}
+    for m in re.finditer(r'\[choreo\][^\n]*uuid=(\S+) t=(\d+) [^\n]*beat=(ask_\w+) face=(\S+) line=\S+ declared=(\S+)', window):
+        beats.setdefault(m[1], []).append((int(m[2]), m[3], m[4], m[5]))
+    expected = {
+        'fond': (_ar_fond, [('PLAIN', False, 'greet', 'happy'), ('PLAIN', False, 'greet', 'happy'),
+                            ('WORRY', False, 'sway', 'thinking'), ('WORRY', True, 'sway', 'teary_smile')]),
+        'fear': (_ar_fear, [('PLAIN', False, 'look_around', 'neutral'), ('PLAIN', False, 'look_around', 'neutral'),
+                            ('FEAR', False, 'shy', 'teary_frown'), ('FEAR', True, 'tremble', 'afraid')]),
+        'neutral': (_ar_neutral, [('PLAIN', False, 'look_around', 'neutral')] * 4),
+    }
+    for name, (who, want) in expected.items():
+        got = asks.get(who, [])
+        if len(got) != 4:
+            return f'Pet {name} must answer 4 asks, got {len(got)}: {got}'
+        summary = [(k, h, c, f) for _, k, h, c, f, _, _ in got]
+        if summary != want:
+            return f'Pet {name} branches mismatch: want {want}, got {summary}'
+        if any(sh != 'true' for *_, sh in got):
+            return f'Pet {name} had an unshown ask reaction: {got}'
+        uneases = [u for _, _, _, _, _, u, _ in got]
+        if any(b > a + 0.01 for a, b in zip(uneases, uneases[1:])):
+            return f'Pet {name} unease rose across repeated asks: {uneases}'
+        if name in ('fond', 'neutral') and any(u > 0.01 for u in uneases):
+            return f'Pet {name} must stay at 0 unease, got {uneases}'
+        pet_beats = beats.get(who, [])
+        if len(pet_beats) != 4 or any(face != decl for _, _, face, decl in pet_beats):
+            return f'Pet {name} choreo beats must have 4 face==declared entries, got {pet_beats}'
+        rows = _ar_timeline(trace, who)
+        if not rows:
+            return f'Pet {name} missing from dense trace'
+        for idx, (t, kind, _, clip, face, _, _) in enumerate(got):
+            win = [st for at, st in rows if t <= at <= t + 5]
+            if not any(st.get('face') == face for st in win):
+                return f'Pet {name} ask #{idx + 1} ({kind}) face {face} absent in trace at t={t}..{t + 5}: {[st.get("face") for st in win]}'
+            if not any(st.get('animation') == clip for st in win):
+                return f'Pet {name} ask #{idx + 1} ({kind}) clip {clip} absent in trace at t={t}..{t + 5}: {[st.get("animation") for st in win]}'
+            dur = _AR_CLIPS[clip]
+            next_t = got[idx + 1][0] if idx + 1 < len(got) else t + dur + 20
+            rel = [(at, st.get('animation')) for at, st in rows if t + dur - 1 <= at < min(next_t, t + dur + 12)]
+            if not any(anim != clip for _, anim in rel):
+                return f'Pet {name} ask #{idx + 1} clip {clip} did not release after {dur} ticks (t={t}): {rel[:6]}'
+    return None
+
+
+add('pet_ask_repeat', 'house', '反复问近况：按数值分流', '反复问近况：按数值分流',
+    '操作顺序：1. 对一只宠物开互动轮盘选「问近况」，它先按当前心情照常回答（有未回应的请求先复述请求）；2. 约 15 秒内再连续选 3 次「问近况」（共 4 次）。'
+    '左边亲近信任的灵梦先摇晃思索、问多后含泪微笑担心主人；中间胆小怕主的灵梦先害羞皱眉含泪、问多后发抖害怕以为做错事；右边普通中性的魔理沙始终按普通心情回应。'
+    '反复问近况不加不安，每次动作片段播完都会收回，不会卡在四下张望。',
+    '约 1 分钟', [
+        *_call_court,
+        yk('reimu', -6, 3, 'ask_fond', label='亲近信任', uuid=uid('pet_ask_repeat', 'fond'), lead=True,
+           friendliness=90, attachment=85, boldness=75, self_control=40, intelligence=60, extra=_CALM),
+        yk('reimu', 0, 3, 'ask_fear', label='胆小怕主', uuid=uid('pet_ask_repeat', 'fear'),
+           friendliness=40, attachment=40, boldness=15, self_control=40, intelligence=50, extra=_CALM),
+        yk('marisa', 6, 3, 'ask_neutral', label='普通中性', uuid=uid('pet_ask_repeat', 'neutral'),
+           friendliness=40, attachment=30, boldness=75, self_control=40, intelligence=60,
+           extra='YukkuriDailyLife:{Boredom:55,Affection:0,Cooldown:6000}'),
+        set_status('ask_fear', 'mood.unease', 38),
+        *own('ask_fond'), *own('ask_fear'), *own('ask_neutral'),
+        home('ask_fond', -6, 3), home('ask_fear', 0, 3), home('ask_neutral', 6, 3)], env=DAY, vantage=(0, 12, 180, 20),
+    smoke=dict(ticks=1140, commands=_ar_cmds, verify=_ask_repeat_check, verify_trace=True,
+               expect=[r'\[care\][^\n]*ask_repeat kind=WORRY heavy=false clip=sway face=thinking ',
+                       r'\[care\][^\n]*ask_repeat kind=WORRY heavy=true clip=sway face=teary_smile ',
+                       r'\[care\][^\n]*ask_repeat kind=FEAR heavy=false clip=shy face=teary_frown ',
+                       r'\[care\][^\n]*ask_repeat kind=FEAR heavy=true clip=tremble face=afraid ',
+                       r'\[care\][^\n]*ask_plain mood=ok clip=look_around face=neutral '],
+               forbid=[r'\[mind\][^\n]* shock ', r'penance begin']))
+
 # ====================================================================================================== the care wheel's situation wheels
 # `yukkuri scenario wheel_open <pet> [full]` logs the wheel the server would send the observer: `wheel_open pet=<id> mode=<MODE> shown=<keys> enabled=<keys>`.
 _WHEEL_OPERATOR = uuid.UUID('2d4c7192-2a6d-4da4-9f94-c82721b9de87')
