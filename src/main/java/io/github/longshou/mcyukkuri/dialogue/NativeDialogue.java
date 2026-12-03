@@ -252,8 +252,8 @@ public final class NativeDialogue {
                  "addr_predator_remilia", "addr_predator_flandre" -> 2;
             // A junk headwear being put on, refused, mocked or taken off answers the person handling the wearer right now.
             case "junk_thanks", "junk_unsure", "junk_indignant", "junk_afraid" -> 2;
-            // The dead and the smell of them: the stench, the taboo meal and the hunt of a hatless monster answer something happening right now.
-            case "stench", "eat_kin", "hunt_sweet", "pit_order" -> 2;
+            // The dead and the smell of them: the stench, brief/cold kin-death beats, the taboo meal and the hunt of a hatless monster answer something happening right now.
+            case "stench", "eat_kin", "hunt_sweet", "pit_order", "kin_died_brief", "kin_died_cold" -> 2;
             // Seeing someone eat the dead: the guard's alarm outranks chatter and the drive, relent and give-up words, the witness's disgust and the
             // eater's shame or defiance answer something happening right now (the guard's alarm is a cry of the moment, with the other 3s).
             case "corpse_eater_seen" -> 3;

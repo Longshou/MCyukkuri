@@ -1,12 +1,18 @@
 package io.github.longshou.mcyukkuri.mind;
 
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceGate;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse.GriefBand;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Kind;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.LineClock;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.RecallClock;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Stage;
+import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -136,5 +142,103 @@ class EmotionCourseTest {
         saved.clear();
         clock.load(key -> saved.getOrDefault(key, 0));
         assertFalse(clock.due());
+    }
+
+    @Test
+    void closenessFollowsRelationAffinityAndEmpathyInOneAuthority() {
+        // Deep bonded partner (mate_guard / mate_refuse) reaches full 1.0.
+        assertEquals(1f, Bonds.Closeness.of(Lost.PARTNER, false, 30, 95, 75), 1e-5f);
+        // Middling settled partner (50/50, aff=30) sits clearly high (~0.82).
+        assertEquals(.818f, Bonds.Closeness.of(Lost.PARTNER, false, 30, 50, 50), .005f);
+        // last_words mate (50/50, aff=0) sits at ~0.573, strictly above the brief/deep overlap ceiling (0.56).
+        float lastWordsMate = Bonds.Closeness.of(Lost.PARTNER, false, 0, 50, 50);
+        assertEquals(.573f, lastWordsMate, .005f);
+        // BD-17 mate_brief (F=20, A=55, aff=10) sits in the brief band (~0.415).
+        float mateBrief = Bonds.Closeness.of(Lost.PARTNER, false, 10, 20, 55);
+        assertEquals(.415f, mateBrief, .005f);
+        // BD-17 kin_cold (sibling, F=5, A=15, aff=-10) and hostile/cold partners sit in the cold band.
+        assertEquals(.018f, Bonds.Closeness.of(Lost.OTHER, true, -10, 5, 15), .003f);
+        assertTrue(Bonds.Closeness.of(Lost.PARTNER, false, 0, 10, 20) < .12f);
+        assertTrue(Bonds.Closeness.of(Lost.PARTNER, false, -20, 50, 50) < .10f);
+        // Fond sibling sits in brief (~0.368); lukewarm sibling sits in the cold/brief overlap (~0.258).
+        assertEquals(.368f, Bonds.Closeness.of(Lost.OTHER, true, 30, 50, 50), .005f);
+        assertEquals(.258f, Bonds.Closeness.of(Lost.OTHER, true, 0, 50, 50), .005f);
+        // BD-20 offering child (aff=100, MOTHER): normal Reimu (50/57) and clinging (90/95) stay deep.
+        assertEquals(.784f, Bonds.Closeness.of(Lost.MOTHER, false, 100, 50, 57), .005f);
+        assertEquals(.900f, Bonds.Closeness.of(Lost.MOTHER, false, 100, 90, 95), .005f);
+        // Non-kin acquaintance scales gently; stranger (no kin, aff<=0) is 0.
+        assertTrue(Bonds.Closeness.of(Lost.OTHER, false, 60, 80, 80) > .45f);
+        assertEquals(0f, Bonds.Closeness.of(Lost.OTHER, false, 0, 95, 95), 0f);
+        assertEquals(0f, Bonds.Closeness.of(Lost.OTHER, false, -10, 95, 95), 0f);
+    }
+
+    @Test
+    void griefBandsUseOverlappingRangesAndPreserveAnchorScenarios() {
+        float lastWordsMate = Bonds.Closeness.of(Lost.PARTNER, false, 0, 50, 50);
+        float mateBrief = Bonds.Closeness.of(Lost.PARTNER, false, 10, 20, 55);
+        float kinCold = Bonds.Closeness.of(Lost.OTHER, true, -10, 5, 15);
+        // Every anchor stays in its expected band across the entire jitter range [-1, 1].
+        for (float j = -1f; j <= 1.001f; j += .2f) {
+            assertEquals(GriefBand.DEEP, GriefBand.classify(1f, j), "deep mate at jitter " + j);
+            assertEquals(GriefBand.DEEP, GriefBand.classify(lastWordsMate, j), "last_words mate (0.573) always deep at jitter " + j);
+            assertEquals(GriefBand.BRIEF, GriefBand.classify(mateBrief, j), "mate_brief (0.415) always brief at jitter " + j);
+            assertEquals(GriefBand.COLD, GriefBand.classify(kinCold, j), "kin_cold (0.018) always cold at jitter " + j);
+        }
+        // Overlapping ranges (AGENTS 区间而非阈值): midpoints split cleanly by individual jitter.
+        assertEquals(GriefBand.COLD, GriefBand.classify(.22f, -1f));
+        assertEquals(GriefBand.BRIEF, GriefBand.classify(.22f, 1f));
+        assertEquals(GriefBand.BRIEF, GriefBand.classify(.50f, -1f));
+        assertEquals(GriefBand.DEEP, GriefBand.classify(.50f, 1f));
+
+        // Deterministic UUID jitter spans both sides of each overlap across individuals.
+        UUID dead = new UUID(42, 7);
+        int coldInOverlap = 0, briefInColdOverlap = 0, briefInDeepOverlap = 0, deepInOverlap = 0;
+        for (int i = 0; i < 200; i++) {
+            float j = GriefBand.jitter(new UUID(100, i), dead);
+            assertTrue(j >= -1f && j <= 1f);
+            if (GriefBand.classify(.22f, j) == GriefBand.COLD) coldInOverlap++; else briefInColdOverlap++;
+            if (GriefBand.classify(.50f, j) == GriefBand.BRIEF) briefInDeepOverlap++; else deepInOverlap++;
+        }
+        assertTrue(coldInOverlap > 50 && briefInColdOverlap > 50, "cold/brief overlap splits population: " + coldInOverlap + "/" + briefInColdOverlap);
+        assertTrue(briefInDeepOverlap > 50 && deepInOverlap > 50, "brief/deep overlap splits population: " + briefInDeepOverlap + "/" + deepInOverlap);
+    }
+
+    @Test
+    void shallowGriefIsShortAndSkipsPeakCryWhileDeepGriefStaysFullLength() {
+        // Monotonic curve from brief floor up to full 12000 ticks (10 min) at closeness 1.0.
+        float prev = 0;
+        for (int i = 0; i <= 100; i++) {
+            float len = GriefBand.griefBaseLength(i / 100f);
+            assertTrue(len >= prev, "griefBaseLength monotonic at " + i);
+            prev = len;
+        }
+        assertEquals(12000f, GriefBand.griefBaseLength(1f), 1e-2f);
+
+        // BD-17 mate_brief (c=0.415, att=55, sc=40, unease=15): ~41 s (well inside 20-50 s, not ~5 min).
+        float briefC = Bonds.Closeness.of(Lost.PARTNER, false, 10, 20, 55);
+        float briefTicks = GriefBand.griefBaseLength(briefC) * FaceGate.recovery(55, 40, 15);
+        assertTrue(briefTicks >= 400f && briefTicks <= 1000f, "mate_brief grief ticks in 20-50s: " + briefTicks);
+
+        // last_words mate (c=0.573, middling recovery=1.0): ~2 min deep grief.
+        float lastWordsTicks = GriefBand.griefBaseLength(Bonds.Closeness.of(Lost.PARTNER, false, 0, 50, 50));
+        assertTrue(lastWordsTicks >= 2000f && lastWordsTicks <= 3600f, "last_words deep length: " + lastWordsTicks);
+
+        // Shallow grief stages never enter ONSET or PEAK (no MOURN peak cry), only EASING -> FADING.
+        int len = Math.round(briefTicks);
+        int easingTicks = 0, fadingTicks = 0;
+        for (int t = 0; t < len; t++) {
+            Stage s = Stage.at(t, len, true);
+            assertTrue(s == Stage.EASING || s == Stage.FADING, "shallow grief never enters ONSET/PEAK at t=" + t + ": " + s);
+            if (s == Stage.EASING) easingTicks++; else fadingTicks++;
+        }
+        assertTrue(easingTicks > 0 && fadingTicks > 0);
+    }
+
+    @Test
+    void unregisteredBriefAndColdDeathEventsArePriorityTwoAndSilent() {
+        assertEquals(2, NativeDialogue.priority("kin_died_brief"));
+        assertEquals(2, NativeDialogue.priority("kin_died_cold"));
+        assertTrue(NativeDialogue.choices("reimu", "adult", "", "kin_died_brief").isEmpty());
+        assertTrue(NativeDialogue.choices("reimu", "adult", "", "kin_died_cold").isEmpty());
     }
 }

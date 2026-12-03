@@ -109,20 +109,61 @@ public final class Bonds {
         return Lost.OTHER;
     }
     /**
-     * How close the lost one was, 0.25-1: mate and own young 1, parents .9 (both by how fond of them it was, at least .3); anyone else
-     * (siblings, foster kin, a keeper) by that fondness and its own attachment. A null {@code lost} (nothing known) is .9. Shared by
-     * the grief of mind/EmotionCourse and the tolerance of the stench in body/RemainsRot.
+     * Pure closeness math (no Minecraft types, unit-tested). Combines the relational tie (partner/child 1, parent .9, other kin .45,
+     * modulated by affinity from -20..30; non-kin acquaintance up to .50 over affinity 0..60) with the observer's empathy baseline
+     * (friendliness and attachment, 0.10..1.0). One authority shared by grief courses, death unease, guard drive and stench tolerance.
+     */
+    public static final class Closeness {
+        private Closeness() {}
+
+        public static float bondStrength(Lost relation, boolean otherKin, int affinity) {
+            float relBase = switch (relation) {
+                case PARTNER, CHILD -> 1f;
+                case MOTHER, FATHER -> .9f;
+                case OTHER -> otherKin ? .45f : 0f;
+            };
+            if (relBase > 0) {
+                float affMod = .10f + .60f * ramp(affinity, -20, 0) + .30f * ramp(affinity, 0, 30);
+                return relBase * affMod;
+            }
+            return affinity > 0 ? .50f * ramp(affinity, 0, 60) : 0f;
+        }
+
+        public static float empathy(int friendliness, int attachment) {
+            return Math.min(1f, .10f + .62f * ramp(friendliness, 10, 65) + .42f * ramp(attachment, 15, 70));
+        }
+
+        public static float of(Lost relation, boolean otherKin, int affinity, int friendliness, int attachment) {
+            return Math.clamp(bondStrength(relation, otherKin, affinity) * empathy(friendliness, attachment), 0f, 1f);
+        }
+
+        private static float ramp(float value, float low, float high) {
+            return Math.clamp((value - low) / (high - low), 0f, 1f);
+        }
+    }
+
+    /**
+     * How close the lost one was, 0-1: relational bond scaled by affinity and the observer's empathy ({@link Closeness}).
+     * A null {@code lost} (unborn stem / unknown) stays .9. Shared by mind/EmotionCourse, mind/MindLife (deathMag),
+     * social/CannibalDrive (bondBonus) and body/RemainsRot (stench tolerance).
      */
     public static float closeness(YukkuriEntity observer, UUID lost, UUID lostPartner) {
         if (lost == null) return .9f;
-        float base = switch (lostRelation(observer, lost, lostPartner)) {
-            case PARTNER, CHILD -> 1;
-            case MOTHER, FATHER -> .9f;
-            case OTHER -> 0;
-        };
-        float fond = (float) SocialDisposition.ramp(YukkuriWorldData.get((ServerLevel) observer.level()).affinity(observer.getUUID(), lost), 0, 60);
-        if (base == 0) return .25f + .45f * fond + .2f * observer.life().personality().attachment() / 100f;
-        return Math.clamp(base * (.85f + .3f * fond), .3f, 1);
+        Lost relation = lostRelation(observer, lost, lostPartner);
+        boolean otherKin = false;
+        if (relation == Lost.OTHER) {
+            otherKin = corpseKin(observer, lost, lostPartner);
+            if (!otherKin) {
+                var data = FamilyData.get((ServerLevel) observer.level());
+                var me = data.person(observer.getUUID());
+                var them = data.person(lost);
+                otherKin = me != null && me.foster() != null && lost.equals(me.foster().parent())
+                        || them != null && them.foster() != null && observer.getUUID().equals(them.foster().parent());
+            }
+        }
+        int affinity = YukkuriWorldData.get((ServerLevel) observer.level()).affinity(observer.getUUID(), lost);
+        var p = observer.life().personality();
+        return Closeness.of(relation, otherKin, affinity, p.friendliness(), p.attachment());
     }
     /** {@link #closeness} for a body on the ground: 0 for one that is neither kin nor ever liked (a stranger's corpse binds nobody). */
     public static float corpseCloseness(YukkuriEntity observer, UUID dead, UUID deadPartner) {

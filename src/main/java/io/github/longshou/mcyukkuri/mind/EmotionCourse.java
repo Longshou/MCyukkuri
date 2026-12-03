@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.mind;
 
+import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -74,10 +75,57 @@ public final class EmotionCourse {
         final boolean shows;
         Kindness(boolean shows) { this.shows = shows; }
     }
+    /**
+     * Mourning depth band from closeness (0-1) with per-individual overlapping transition ranges (AGENTS 区间而非阈值):
+     * cold/brief overlaps across [0.17, 0.27] (0.22 +- 0.05) and brief/deep overlaps across [0.44, 0.56] (0.50 +- 0.06).
+     * Pure (no Minecraft types), shared by {@link EmotionCourse} and {@code YukkuriEntity#bereave}.
+     */
+    public enum GriefBand {
+        COLD, BRIEF, DEEP;
+
+        static final float COLD_MID = .22f, COLD_HALF = .05f;
+        static final float DEEP_MID = .50f, DEEP_HALF = .06f;
+
+        /** Deterministic per-individual jitter in [-1, 1] so dying, bereave, course and reload agree for the same pair. */
+        public static float jitter(UUID observer, UUID lost) {
+            long h = (observer == null ? 0L : observer.getMostSignificantBits() ^ observer.getLeastSignificantBits())
+                    ^ (lost == null ? 0x9e3779b97f4a7c15L : Long.rotateLeft(lost.getMostSignificantBits() ^ lost.getLeastSignificantBits(), 17));
+            h ^= h >>> 30;
+            h *= 0xbf58476d1ce4e5b9L;
+            h ^= h >>> 27;
+            h *= 0x94d049bb133111ebL;
+            h ^= h >>> 31;
+            return ((h >>> 40) / (float) ((1L << 24) - 1)) * 2f - 1f;
+        }
+
+        /** Classifies closeness (0-1) with jitter in [-1, 1] into COLD, BRIEF or DEEP. */
+        public static GriefBand classify(float closeness, float jitter) {
+            float c = Math.clamp(closeness, 0f, 1f);
+            float j = Math.clamp(jitter, -1f, 1f);
+            if (c + j * COLD_HALF < COLD_MID) return COLD;
+            if (c + j * DEEP_HALF < DEEP_MID) return BRIEF;
+            return DEEP;
+        }
+
+        /**
+         * Base ticks of a bond-driven grief course before recovery/dependant factors: brief sadness (~0.25-0.45) runs ~20-45 s
+         * (450-820 ticks), rising smoothly into full deep mourning (12000 ticks = 10 min at closeness 1.0).
+         */
+        public static float griefBaseLength(float strength) {
+            float s = Math.clamp(strength, 0f, 1f);
+            return 360f + 640f * bandRamp(s, .20f, .55f) + 11000f * (float) Math.pow(bandRamp(s, .45f, 1f), 1.4);
+        }
+
+        private static float bandRamp(float x, float a, float b) { return Math.clamp((x - a) / (b - a), 0f, 1f); }
+    }
+
     public enum Stage {
         NONE, ONSET, PEAK, EASING, FADING;
 
-        static Stage at(int elapsed, int length) {
+        static Stage at(int elapsed, int length) { return at(elapsed, length, false); }
+
+        static Stage at(int elapsed, int length, boolean shallow) {
+            if (shallow) return elapsed < ONSET_TICKS + (int) Math.ceil(EASING_END * (length - ONSET_TICKS)) ? EASING : FADING;
             if (elapsed < ONSET_TICKS) return ONSET;
             float fraction = (elapsed - ONSET_TICKS) / (float)(length - ONSET_TICKS);
             return fraction < PEAK_END ? PEAK : fraction < EASING_END ? EASING : FADING;
@@ -123,7 +171,13 @@ public final class EmotionCourse {
 
     // ---- reads -------------------------------------------------------------------------------------------------------------------
     public Kind kind() { return kind; }
-    public Stage stage() { return kind == null ? Stage.NONE : Stage.at(elapsed, length); }
+    /** Shallow grief (brief sadness band): runs only EASING -> FADING (MOURN_LISTLESS, no peak cry/MOURN goal, shorter course). */
+    private boolean shallowGrief() {
+        return kind == Kind.GRIEF && !disciplined() && !dying() && !hurt()
+                && origin != EmotionEvent.ACCESSORY_LOST && origin != EmotionEvent.SEPARATED
+                && GriefBand.classify(strength, GriefBand.jitter(entity.getUUID(), about)) != GriefBand.DEEP;
+    }
+    public Stage stage() { return kind == null ? Stage.NONE : Stage.at(elapsed, length, shallowGrief()); }
     public UUID about() { return about; }
     /** How far its grief about exactly this one has come ({@link Stage#NONE} when it grieves about anyone else or not at all). */
     public Stage griefStageFor(UUID lost) { return kind == Kind.GRIEF && lost.equals(about) ? stage() : Stage.NONE; }
@@ -260,7 +314,7 @@ public final class EmotionCourse {
         if (disciplined()) return s != Stage.FADING || rung >= 2 ? CourseFaces.LADDER.get(rung) : CourseFaces.face(Kind.GRIEF, Stage.FADING, 0);
         // Alone, anger has nobody to be shown to: the lowered brow of a sulk, not the glare of a display.
         if (kind == Kind.RAGE && (s == Stage.ONSET || s == Stage.PEAK) && !fumes()) return "down_angry";
-        return CourseFaces.face(kind, s, lean());
+        return CourseFaces.face(kind, s, shallowGrief() ? 0f : lean());
     }
 
     /** Anger with nobody in sight to direct it at: it sulks (its idle pose and face) instead of the puff row. */
@@ -401,10 +455,15 @@ public final class EmotionCourse {
 
     // ---- entries -----------------------------------------------------------------------------------------------------------------
     /**
-     * Grief for a lost one (death, a lost newborn, a found body, a keeper gone): how close it was decides the strength. Shared entry
-     * for every death and loss path. {@code lost} and {@code where} may be null when unknown.
+     * Grief for a lost one (death, a lost newborn, a found body, a keeper gone): how close it was decides the strength and band
+     * (cold survivors start no course; brief survivors get a short easing-only sadness; deep bonds keep the full course).
+     * Shared entry for every death and loss path. {@code lost} and {@code where} may be null when unknown.
      */
-    public boolean mourn(UUID lost, BlockPos at) { return begin(Kind.GRIEF, closeness(lost), lost, at); }
+    public boolean mourn(UUID lost, BlockPos at) {
+        float c = closeness(lost);
+        if (GriefBand.classify(c, GriefBand.jitter(entity.getUUID(), lost)) == GriefBand.COLD) return false;
+        return begin(Kind.GRIEF, c, lost, at);
+    }
 
     /** Something taken or spoiled by another: a bold or quick-tempered one fumes, a meek or self-controlled one is hurt and sad. */
     public boolean wronged(UUID by, float power) { return wronged(by, power, entity.blockPosition(), null); }
@@ -651,8 +710,12 @@ public final class EmotionCourse {
         return true;
     }
 
-    /** Kin is dying in its sight: grief starts as far as it loved, free to walk to the dying one; the death renews it into the full course. */
-    public boolean dyingKin(UUID dying) { return start(Kind.GRIEF, closeness(dying) * .5f, null, null, EmotionEvent.KIN_DYING); }
+    /** Kin is dying in its sight: grief starts as far as it loved, free to walk to the dying one; cold survivors start none; the death renews it into the full course. */
+    public boolean dyingKin(UUID dying) {
+        float c = closeness(dying);
+        if (GriefBand.classify(c, GriefBand.jitter(entity.getUUID(), dying)) == GriefBand.COLD) return false;
+        return start(Kind.GRIEF, c * .5f, null, null, EmotionEvent.KIN_DYING);
+    }
 
     private boolean start(Kind next, float power, UUID cause, BlockPos at, EmotionEvent source) {
         if (entity.level().isClientSide || !entity.isAlive() || next == null || power <= 0 || entity.profile().dangerToYukkuri()) return false;
@@ -669,7 +732,7 @@ public final class EmotionCourse {
         if (renewal) power = Math.max(strength, power);
         var p = entity.life().personality();
         float span = source == EmotionEvent.DISCIPLINED ? Chastening.length(power, recovery())
-                : length(next, power, p, entity.mind().unease(), hasDependants());
+                : length(next, power, source, p, entity.mind().unease(), hasDependants());
         if (next != Kind.PARTING) span *= .9f + .2f * entity.getRandom().nextFloat();
         int duration = Math.clamp(Math.round(span), 300, 24000);
         if (renewal) duration = Math.max(duration, length - elapsed);
@@ -696,11 +759,13 @@ public final class EmotionCourse {
      * self-controlled and for a parent with young to feed. Fright: 30 s-3 min, longer for the timid. Anger: 20 s-2 min, longer for
      * the quick-tempered. Joy: 20 s-2 min, longer for the friendly.
      */
-    private static float length(Kind kind, float strength, YukkuriPersonality p, float unease, boolean dependants) {
+    private static float length(Kind kind, float strength, EmotionEvent source, YukkuriPersonality p, float unease, boolean dependants) {
         float attachment = p.attachment() / 100f, self = p.selfControl() / 100f, bold = p.boldness() / 100f, friendly = p.friendliness() / 100f;
         float worry = ramp(unease, 35, 80);
         return switch (kind) {
-            case GRIEF -> lerp(2400, 12000, strength) * FaceGate.recovery(p.attachment(), p.selfControl(), unease) * (dependants ? .7f : 1);
+            case GRIEF -> (source == EmotionEvent.ACCESSORY_LOST || source == EmotionEvent.SEPARATED
+                    ? lerp(2400, 12000, strength) : GriefBand.griefBaseLength(strength))
+                    * FaceGate.recovery(p.attachment(), p.selfControl(), unease) * (dependants ? .7f : 1);
             case TERROR -> lerp(600, 3600, strength) * (1.35f - .7f * bold) * (1.2f - .4f * self) * (1 + .4f * worry);
             case RAGE -> lerp(400, 2400, strength) * (1.4f - .8f * self) * (1.2f - .4f * friendly);
             case JOY -> lerp(400, 2400, strength) * (.7f + .6f * friendly) * (1 - .4f * worry);
@@ -708,8 +773,15 @@ public final class EmotionCourse {
         };
     }
 
-    /** Mate and own young 1, parents .9; anyone else by how fond of them it was and its attachment (the one rule is {@link Bonds#closeness}). */
-    private float closeness(UUID lost) { return Bonds.closeness(entity, lost, null); }
+    /** Closeness to the lost one (0-1), resolving its recorded partner copy when present (the one rule is {@link Bonds#closeness}). */
+    private float closeness(UUID lost) {
+        UUID lostPartner = null;
+        if (lost != null && entity.level() instanceof ServerLevel server) {
+            var person = FamilyData.get(server).person(lost);
+            if (person != null) lostPartner = person.partner();
+        }
+        return Bonds.closeness(entity, lost, lostPartner);
+    }
 
     private boolean hasDependants() {
         var data = FamilyData.get((ServerLevel)entity.level());
@@ -749,7 +821,7 @@ public final class EmotionCourse {
             if (voice(now)) lineClock.scheduleNext(kind, now, interval(now));
             else lineClock.waitForCalm();
         }
-        if (now == Stage.FADING && kind == Kind.GRIEF && !disciplined() && recallClock.due() && !recall()) recallClock.schedule(60);
+        if (now == Stage.FADING && kind == Kind.GRIEF && !disciplined() && !shallowGrief() && recallClock.due() && !recall()) recallClock.schedule(60);
     }
 
     private int interval(Stage stage) {
@@ -777,7 +849,7 @@ public final class EmotionCourse {
         if (kind == Kind.PARTING && !partedFromAbout(16)) return false;
         if (!calm()) return false;
         boolean peak = stage == Stage.PEAK;
-        if (kind == Kind.GRIEF && !peak && elapsed - easingStart() < VOW_WINDOW && about != null) {
+        if (kind == Kind.GRIEF && !shallowGrief() && !peak && elapsed - easingStart() < VOW_WINDOW && about != null) {
             var data = FamilyData.get((ServerLevel)entity.level());
             var person = data.person(about);
             // Social hurt and exile also use GRIEF. A vow addresses a confirmed death.
@@ -837,8 +909,8 @@ public final class EmotionCourse {
                 && FamilyData.get((ServerLevel)entity.level()).children(entity.getUUID()).contains(about);
         // The cautious tail after a pardon (beat 0: no scold since) closes with a small relieved word; an aftermath that faded by itself is quiet.
         String closing = disciplined() ? beat == 0 ? "forgiven_tail" : null : switch (kind) {
-            // The closing vow carries a lost one's share forward: only a confirmed death earns it.
-            case GRIEF -> aboutDead() ? "mourn_over" : null;
+            // The closing vow carries a lost one's share forward: only a deep grief over a confirmed death earns it.
+            case GRIEF -> aboutDead() && !shallowGrief() ? "mourn_over" : null;
             case TERROR -> about == null ? null : "shaken_over";
             case PARTING -> ownChild && partedFromAbout(16) ? "parting_over" : null;
             default -> null;
@@ -976,8 +1048,18 @@ public final class EmotionCourse {
             double stop = y.getBbWidth() / 2 + (body == null ? .5 : body.getBbWidth() / 2 + .3);
             if (FamilyTableau.comes(pull) && distance > stop && distance <= FamilyTableau.reach(pull)) {
                 Predicate<Vec3> allowed = at -> Departure.allowsAddress(y, BlockPos.containing(at));
+                double ring = body == null ? stop : FamilyTableau.ring(y, body, pull, .3);
+                if (body != null) {
+                    for (var src : RemainsRot.sources(y, point, 0)) {
+                        if (src.remains() == body) {
+                            double clear = RemainsRot.retreatDistance(src.tolerance(), src.progress());
+                            if (clear > 0) ring = Math.max(ring, clear + .3);
+                            break;
+                        }
+                    }
+                }
                 stand = body == null ? SurfaceApproach.beside(y, point, stop, allowed)
-                        : FamilyTableau.slot(y, point, body, FamilyTableau.ring(y, body, pull, .3), allowed);
+                        : FamilyTableau.slot(y, point, body, ring, allowed);
                 if (stand != null) { walkUntil = now + WALK_CAP; lastGain = now; nearest = Double.MAX_VALUE; }
             }
             GameplayLog.event(y, "emotion", "mourn focus target={} distance={} approach={} pull={} yawError={}",

@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -75,27 +76,51 @@ class CannibalDriveTest {
     void theTieAndTheStatsDecideWhoGuardsAndWhoOnlyWitnesses() {
         // The `carrion` mates, nutrition 2, mate's body: bold (95/95/95, attachment 75) and timid (95/95/10, 75) guard, with or without the course of grief.
         for (boolean mourning : new boolean[]{false, true}) {
-            double tie = CannibalDrive.bondBonus(true, false, mourning);
+            double tie = CannibalDrive.bondBonus(true, false, mourning, 1f);
             assertTrue(CannibalDrive.guard(tie, 95, 75, 95, 95, 0, 2).willing(), "bold, mourning " + mourning);
             assertTrue(CannibalDrive.guard(tie, 95, 75, 10, 95, 0, 2).willing(), "timid, mourning " + mourning);
-            // The low-friendliness mate (10/15/10, attachment 60) only witnesses, even grieving: 36.75 and 48.75.
+            // The low-friendliness mate (10/15/10, attachment 60) only witnesses, even grieving at full bond: 36.75 and 48.75.
             assertFalse(CannibalDrive.guard(tie, 10, 60, 15, 10, 0, 2).willing(), "low-friendliness, mourning " + mourning);
         }
-        assertEquals(48.75, CannibalDrive.guard(CannibalDrive.bondBonus(true, false, true), 10, 60, 15, 10, 0, 2).score(), 1e-9);
-        // Fondness for the dead tips the same mate into guarding: 20 is not enough, 30 is.
-        double grieving = CannibalDrive.bondBonus(true, false, true);
+        assertEquals(48.75, CannibalDrive.guard(CannibalDrive.bondBonus(true, false, true, 1f), 10, 60, 15, 10, 0, 2).score(), 1e-9);
+        // Fondness for the dead tips the same mate into guarding at full bond: 20 is not enough, 30 is.
+        double grieving = CannibalDrive.bondBonus(true, false, true, 1f);
         assertFalse(CannibalDrive.guard(grieving, 10, 60, 15, 10, 20, 2).willing());
         assertTrue(CannibalDrive.guard(grieving, 10, 60, 15, 10, 30, 2).willing());
         // Starvation itself weighs against it: the same mate, fed, guards at what it would not starving.
-        assertTrue(CannibalDrive.guard(CannibalDrive.bondBonus(true, false, false), 10, 60, 15, 10, 0, 12).score()
-                > CannibalDrive.guard(CannibalDrive.bondBonus(true, false, false), 10, 60, 15, 10, 0, 2).score());
-        // Kin further from the dead has less behind it: a stranger's tie is 18, a mate's 28, a child's 30; grief adds 8, 12, 10.
-        assertEquals(18, CannibalDrive.bondBonus(false, false, false));
-        assertEquals(26, CannibalDrive.bondBonus(false, false, true));
-        assertEquals(28, CannibalDrive.bondBonus(true, false, false));
-        assertEquals(40, CannibalDrive.bondBonus(true, false, true));
-        assertEquals(30, CannibalDrive.bondBonus(false, true, false));
-        assertEquals(40, CannibalDrive.bondBonus(false, true, true));
+        assertTrue(CannibalDrive.guard(CannibalDrive.bondBonus(true, false, false, 1f), 10, 60, 15, 10, 0, 12).score()
+                > CannibalDrive.guard(CannibalDrive.bondBonus(true, false, false, 1f), 10, 60, 15, 10, 0, 2).score());
+        // Kin further from the dead has less behind it: at full closeness, other kin is 18, a mate's 28, a child's 30; grief adds 8, 12, 10.
+        assertEquals(18, CannibalDrive.bondBonus(false, false, false, 1f), 1e-9);
+        assertEquals(26, CannibalDrive.bondBonus(false, false, true, 1f), 1e-9);
+        assertEquals(28, CannibalDrive.bondBonus(true, false, false, 1f), 1e-9);
+        assertEquals(40, CannibalDrive.bondBonus(true, false, true, 1f), 1e-9);
+        assertEquals(30, CannibalDrive.bondBonus(false, true, false, 1f), 1e-9);
+        assertEquals(40, CannibalDrive.bondBonus(false, true, true, 1f), 1e-9);
+        assertEquals(0, CannibalDrive.bondBonus(true, false, true, 0f), 1e-9);
+    }
+
+    @Test
+    void bondBonusScalesWithClosenessSoBriefMateWitnessesAndDeepMatesGuard() {
+        // Deep bonded mates (BD-17 mate_guard / mate_refuse: 95/95/95/75 and 95/95/10/75, aff=30) keep closeness 1.0 and guard.
+        float deepC = Bonds.Closeness.of(Lost.PARTNER, false, 30, 95, 75);
+        assertEquals(1f, deepC, 1e-5f);
+        assertTrue(CannibalDrive.guard(CannibalDrive.bondBonus(true, false, true, deepC), 95, 75, 95, 95, 30, 2).willing());
+        assertTrue(CannibalDrive.guard(CannibalDrive.bondBonus(true, false, true, deepC), 95, 75, 10, 95, 30, 2).willing());
+
+        // Brief-sad mate (BD-17 mate_brief: F=20, SC=40, B=25, A=55, aff=10) has closeness ~0.415 and witnesses instead of guarding.
+        float briefC = Bonds.Closeness.of(Lost.PARTNER, false, 10, 20, 55);
+        assertEquals(.415f, briefC, .005f);
+        var briefStarving = CannibalDrive.guard(CannibalDrive.bondBonus(true, false, true, briefC), 20, 55, 25, 40, 10, 2);
+        var briefFed = CannibalDrive.guard(CannibalDrive.bondBonus(true, false, true, briefC), 20, 55, 25, 40, 10, 12);
+        assertFalse(briefStarving.willing(), "mate_brief starving must witness: score=" + briefStarving.score());
+        assertFalse(briefFed.willing(), "mate_brief fed must also witness: score=" + briefFed.score());
+
+        // Cold kin (BD-17 kin_cold: sibling, F=5, SC=30, B=45, A=15, aff=-10, nut=60) has closeness ~0.018 and never guards.
+        float coldC = Bonds.Closeness.of(Lost.OTHER, true, -10, 5, 15);
+        var cold = CannibalDrive.guard(CannibalDrive.bondBonus(false, false, false, coldC), 5, 15, 45, 30, -10, 60);
+        assertFalse(cold.willing(), "kin_cold must not guard: score=" + cold.score());
+        assertTrue(cold.score() < 25, "kin_cold guard will is very low: " + cold.score());
     }
 
     @Test

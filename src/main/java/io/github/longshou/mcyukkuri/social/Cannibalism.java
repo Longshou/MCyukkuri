@@ -348,12 +348,14 @@ public final class Cannibalism extends Goal {
             var p = entity.life().personality();
             var data = remains.data();
             var dead = data.getUUID("Identity");
-            var tie = Bonds.lostRelation(entity, dead, data.hasUUID("Partner") ? data.getUUID("Partner") : null);
+            var deadPartner = data.hasUUID("Partner") ? data.getUUID("Partner") : null;
+            var tie = Bonds.lostRelation(entity, dead, deadPartner);
+            float closeness = Bonds.closeness(entity, dead, deadPartner);
             boolean mourning = switch (entity.mind().feeling().griefStageFor(dead)) {
                 case ONSET, PEAK, EASING -> true;
                 case NONE, FADING -> false;
             };
-            var drive = CannibalDrive.guard(CannibalDrive.bondBonus(tie == Lost.PARTNER, tie == Lost.CHILD, mourning), p.friendliness(),
+            var drive = CannibalDrive.guard(CannibalDrive.bondBonus(tie == Lost.PARTNER, tie == Lost.CHILD, mourning, closeness), p.friendliness(),
                     p.attachment(), p.boldness(), p.selfControl(), YukkuriWorldData.get(level()).affinity(entity.getUUID(), dead),
                     entity.life().nutrition());
             boolean capable = entity.body().healthRatio() > .2f && entity.life().energy() >= 10;

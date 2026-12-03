@@ -44,6 +44,7 @@ import io.github.longshou.mcyukkuri.family.DrivenOut;
 import io.github.longshou.mcyukkuri.cognition.Skills;
 import io.github.longshou.mcyukkuri.family.LeafSwaddle;
 import io.github.longshou.mcyukkuri.shop.ShopWindow;
+import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.KinProtection;
@@ -94,6 +95,7 @@ import io.github.longshou.mcyukkuri.settlement.ForageGoal;
 import io.github.longshou.mcyukkuri.settlement.HabitatLife;
 import io.github.longshou.mcyukkuri.settlement.SettlementLife;
 import io.github.longshou.mcyukkuri.settlement.VillageStrays;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Cannibalism;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
@@ -1086,12 +1088,42 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     public boolean bereaving() { return reactionTicks > 0 && reactionEvent.equals("birth_lost"); }
 
-    /** A death in the family before its eyes (a newborn lost at birth, a kin dying in sight): a blank stare, then crying and calling out (bereaved clip). */
+    /**
+     * A death in the family before its eyes (a newborn lost at birth, a kin dying in sight): depth follows {@link Bonds#closeness}
+     * via {@link EmotionCourse.GriefBand}: deep bonds play the full bereaved clip + grief course; brief bonds droop briefly and enter
+     * a short easing-only sadness; cold survivors react with brief distaste/hmph and no grief course (letting stench drive them off).
+     */
     public void bereave(EmotionEvent loss, UUID lost, BlockPos where) {
         if (level().isClientSide) return;
+        UUID lostPartner = null;
+        if (lost != null && level() instanceof ServerLevel server) {
+            var person = FamilyData.get(server).person(lost);
+            if (person != null) lostPartner = person.partner();
+        }
+        float closeness = Bonds.closeness(this, lost, lostPartner);
+        float jitter = EmotionCourse.GriefBand.jitter(getUUID(), lost);
+        var band = EmotionCourse.GriefBand.classify(closeness, jitter);
+        if (band == EmotionCourse.GriefBand.COLD) {
+            pendingSpeech = null; pendingSpeechTicks = 0;
+            String face = life.personality().friendliness() + jitter * 10f < 15f ? "distaste" : "hmph";
+            forceReaction(YukkuriAction.SULK, face, "kin_died_cold", FaceTier.Tier.SHORT);
+            GameplayLog.event(this, "emotion", "bereave band=cold closeness={} face={} lost={}",
+                    Math.round(closeness * 100) / 100f, face, lost);
+            return;
+        }
+        if (band == EmotionCourse.GriefBand.BRIEF) {
+            pendingSpeech = null; pendingSpeechTicks = 0;
+            forceReaction(YukkuriAction.MOOD_DROOP, "side_teary", "kin_died_brief", FaceTier.Tier.SHORT);
+            float mag = mind.deathMag(lost, lostPartner);
+            if (mag > 0) mind.felt(loss, mag, lost == null ? null : GriefMath.kinLossId(lost));
+            mind.feeling().mourn(lost, where);
+            GameplayLog.event(this, "emotion", "bereave band=brief closeness={} mag={} lost={}",
+                    Math.round(closeness * 100) / 100f, Math.round(mag * 10) / 10f, lost);
+            return;
+        }
         startReaction("surprise", "birth_lost", 100, FaceTier.Tier.MEDIUM, 100);
         faceBound = true;
-        float mag = mind.deathMag(lost, null);
+        float mag = mind.deathMag(lost, lostPartner);
         if (mag > 0) mind.felt(loss, mag, lost == null ? null : GriefMath.kinLossId(lost));
         pendingSpeech = new DelayedCue("family_died", null, null, false); pendingSpeechTicks = 32;
         mind.feeling().mourn(lost, where);

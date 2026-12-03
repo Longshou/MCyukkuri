@@ -24,11 +24,10 @@ record CannibalDrive(double score, double threshold) {
         return new CannibalDrive(score, 35);
     }
 
-    /** What the tie to the dead adds to the will to guard its body: mate 28, own young 30, other kin 18; grieving adds 12, 10, 8. */
-    static double bondBonus(boolean mate, boolean child, boolean mourning) {
-        if (mate) return mourning ? 40 : 28;
-        if (child) return mourning ? 40 : 30;
-        return mourning ? 26 : 18;
+    /** What the tie to the dead adds to the will to guard its body: mate 28, own young 30, other kin 18; grieving adds 12, 10, 8, scaled by {@code closeness} (0-1). */
+    static double bondBonus(boolean mate, boolean child, boolean mourning, float closeness) {
+        double base = mate ? (mourning ? 40 : 28) : child ? (mourning ? 40 : 30) : (mourning ? 26 : 18);
+        return base * Math.clamp(closeness, 0f, 1f);
     }
 
     /** The will to guard a kin body against the one eating it (starvation of its own weighs against it); {@link #willing} means guard, otherwise it only witnesses. */
