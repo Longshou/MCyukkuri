@@ -684,7 +684,7 @@ add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩
                 r'\[mind\][^\n]* non-yukkuri onset\b',
                 rf'\[offering\][^\n]*uuid=(?:{_offering_uuid["reluctant_parent"]}|{_offering_uuid["ordinary_parent"]}) [^\n]* (?:approach|phase=\w+) recipient=']),
     capture=dict(shots=(40, 700), sequences=((720, 960, 2), (980, 1250, 15)), observe=False,
-                 views={'split': dict(position=(-1.8, 1.40, 3.4), look_at=(-0.5, 0.42, 0.7),
+                 views={'split': dict(position=(-1.6, 1.40, 3.6), look_at=(0.0, 0.42, 0.6),
                                       criteria='正面偏侧近机位看正中绝境灵梦献身劈分：四拍演出（接近→哀求→坚持→嘱托），'
                                                '1.5–2.2秒身体正中出现裂纹与馅料微粒、子油受惊，'
                                                '2.2–3.5秒沿正中平滑劈成左右两半并向外倾倒露出面皮切面与馅料，'
