@@ -73,7 +73,13 @@ public final class GriefLife {
                 .filter(other -> kinOf(level, dying, other)).sorted(Comparator.comparingDouble(dying::distanceToSqr)).toList();
         if ("offering".equals(cause) || dying.offering().dedicate()) {
             // "Please eat me": the offering line replaces the ordinary last words; the other kin still grieve.
-            dying.showReaction("teary", "offer_give", FaceTier.Tier.ofTicks(ticks));
+            dying.forceReaction("teary_smile", "offer_give", FaceTier.Tier.ofTicks(ticks));
+            boolean shown = dying.reactingTo("offer_give");
+            dying.offering().markGiveShown(shown);
+            if (!"offering".equals(cause)) {
+                GameplayLog.event(dying, "offering", "phase=GIVE recipient={} line=offer_give shown={} dying={} cause={}",
+                        dying.offering().recipient(), shown, dying.body().dying(), cause);
+            }
             var recipient = dying.offering().recipient();
             int m = 0;
             for (var other : kin) {

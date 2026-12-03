@@ -189,6 +189,8 @@ public final class EmotionCourse {
     private boolean grieving() { return kind == Kind.GRIEF && stage() != Stage.FADING && stage() != Stage.NONE; }
     /** Grief still at its onset or peak: too stricken to go and plead or to start anything of its own. */
     public boolean stricken() { return kind == Kind.GRIEF && (stage() == Stage.ONSET || stage() == Stage.PEAK); }
+    /** Whether the grief peak goal holds the body during bereavement (false when hunger/injury already gives way). */
+    public boolean holdsBereavement() { return stricken() && !carried() && !dying() && !hurt() && !disciplined() && !peakGivesWay(); }
     public String describe() {
         if (kind == null) return "none";
         return kind.name().toLowerCase(Locale.ROOT) + " stage=" + stage().name().toLowerCase(Locale.ROOT) + " strength="

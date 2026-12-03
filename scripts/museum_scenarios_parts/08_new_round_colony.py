@@ -326,13 +326,14 @@ _form_lines += [
     remains(-5, 10, 'soaking', dy=-1, soak=5400, cause='minecraft:drown', category='drowned', food=0),
     remains(5, 10, 'melting', dy=-1, soak=23400, cause='minecraft:mob_attack', category='violent'),
     remains(12, -10, 'dry_control', soak=23400, cause='minecraft:mob_attack', category='violent'),
+    remains(22, 0, 'offered', cause='offering', category='offered', food=6, capacity=6, food_left=3.0, dimensions=(1.44, 0.72)),
     yk('reimu', -3, -7, 'buried_baby', stage='baby', **pair_ready()), f'damage {sel("buried_baby")} 100 minecraft:starve']
 _buried_remains = '@e[type=mcyukkuri:yukkuri_remains,distance=..2,limit=1,sort=nearest]'
 _buried_at = 'execute positioned ~-3 ~ ~-7'
 _legacy_remains_path = 'Remains.components."minecraft:custom_data".FactoryOwner'
-add('remains_forms', 'body', '八种死因遗体，溶化与立碑', '八种死因遗体，溶化与立碑',
-    '七只灵梦各死于真实死因：寿命（约10秒）、饥饿、着火、落砧、近战击打、冻伤、终末油霉（约25秒内）；南边水池里一只溺死。'
-    '遗体按存下的死因类别换死亡脸、姿态和表层：寿终凹缝眼灰白、饿死干瘪、烧死焦黑带灰、压死压扁带馅渍、打死歪倒垂舌且身下渗馅、冻死挺圆结霜、病死发黄起霉点、溺死白眼泡胀冷白滴水。'
+add('remains_forms', 'body', '九种死因遗体，溶化与立碑', '九种死因遗体，溶化与立碑',
+    '七只灵梦各死于真实死因：寿命（约10秒）、饥饿、着火、落砧、近战击打、冻伤、终末油霉（约25秒内）；南边水池里一只溺死；最东侧另有一具献身劈成两半的遗体。'
+    '遗体按存下的死因类别换死亡脸、姿态和表层：寿终凹缝眼灰白、饿死干瘪、烧死焦黑带灰、压死压扁带馅渍、打死歪倒垂舌且身下渗馅、冻死挺圆结霜、病死发黄起霉点、溺死白眼泡胀冷白滴水、献身从正中劈成左右两半露出面皮切面与馅料（蝴蝶结留在右半）。'
     '水池另有两具已泡水的遗体：左边溺死遗体约30–60秒后泡软（更胀、发白斑）；右边被打死后落水、尚有6份余量，约30–60秒后溶化成沉底残渣，余量6→0、不能取核。'
     '浮在水面时只有实际浸水的 tick 计入水钟，漂起的瞬间不计，所以时间会比 30 秒长。'
     '岸上同样水钟的打死遗体不再前进，仍为泡软、余量6。用“读遗体”核对 category、water(soak)、food 和 core。'
@@ -611,55 +612,91 @@ add('last_words', 'body', '濒死灵梦对家人留遗言', '濒死灵梦对家�
                   forbid=[r'\[body\][^\n]* invariant\b'],
                   allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("last_words", "dying")} ', match=r'core hurt \(status\)', why='the dying one is the scene: its core is hurt on purpose')]))
 
-# Each group stands in its own fence pen with no food: a hungry parent that walked out of the 12-block reach of its starving child would
-# never draw (the earlier layout let the desperate parent wander 25 blocks away before the sixth check). Three desperate pairs, each with the
-# most the chance formula gives a devoted, bonded parent (about 65%), so a typical run shows at least one offering inside the first draw.
+# Each group stands in its own 9x9 fence pen with no food so a hungry parent stays within the 12-block reach of its starving child.
+# Front-center (`desperate`) faces south toward the player vantage and close-up split camera, with a non-starving mate and a second
+# dependent sibling so the player sees the full 4-beat performance (approach, ask, insist, give -> middle cleave), family ring,
+# and dual-half eating from the front-3/4 angle. Other pens cover clinging refusal (`desperate_b`), borderline boldness-40 waver (`waver`),
+# dying `dedicate()` cleave (`dedicate`), low-friendliness refusal (`reluctant`) and non-starving control (`ordinary`).
 _pen_fence = 'minecraft:oak_fence'
 _offering_lines = []
-for _label, _x, _z, _friend, _nutrition, _health in (
-        ('desperate', -20, 0, 95, 0, 3), ('desperate_b', 0, -12, 95, 0, 3), ('desperate_c', -20, -12, 95, 0, 3), ('reluctant', 0, 0, 30, 0, 3), ('ordinary', 20, 0, 95, 8, 10)):
+_offering_mate = uid('offering', 'desperate_mate')
+_offering_other = uid('offering', 'other_child')
+_offering_pens = (
+    ('desperate', 0, 0, 95, 85, 90, 1, 3, '绝境·全家围观'),
+    ('waver', -18, 0, 95, 40, 80, 1, 3, '犹豫亲油(胆40)'),
+    ('reluctant', 18, 0, 30, 85, 90, 1, 3, '低友善对照'),
+    ('desperate_b', -18, -12, 95, 85, 90, 1, 4.5, '绝境·拒食子油'),
+    ('ordinary', 0, -12, 95, 85, 90, 8, 10, '普通饥饿对照'),
+    ('dedicate', 18, -12, 95, 85, 90, 1, 3, '濒死献身'),
+)
+for _label, _x, _z, _friend, _bold, _attach, _nutrition, _health, _title in _offering_pens:
     _parent, _child = uid('offering', _label + '_parent'), uid('offering', _label + '_child')
+    _p_kin = kin_of(Partner=_offering_mate) if _label == 'desperate' else None
+    _c_kin = kin_of(Mother=_parent, Father=_offering_mate) if _label == 'desperate' else kin_of(Mother=_parent)
+    _c_extra = dict(attachment=95, boldness=15, self_control=15, friendliness=90, label='黏人拒食') if _label == 'desperate_b' else {}
     _offering_lines += [
-        box(_x - 3, 0, _z - 3, _x + 6, 0, _z - 3, _pen_fence), box(_x - 3, 0, _z + 6, _x + 6, 0, _z + 6, _pen_fence),
-        box(_x - 3, 0, _z - 3, _x - 3, 0, _z + 6, _pen_fence), box(_x + 6, 0, _z - 3, _x + 6, 0, _z + 6, _pen_fence),
-        yk('reimu', _x, _z, 'parent_' + _label, uuid=_parent, label=_label, lead=_label == 'desperate',
-           nutrition=8, energy=95, friendliness=_friend, boldness=85, attachment=90),
-        yk('reimu', _x + 3, _z + 1, 'child_' + _label, stage='child', uuid=_child,
-           nutrition=_nutrition, energy=95, kin=kin_of(Mother=_parent)),
+        box(_x - 4, 0, _z - 4, _x + 4, 0, _z - 4, _pen_fence), box(_x - 4, 0, _z + 4, _x + 4, 0, _z + 4, _pen_fence),
+        box(_x - 4, 0, _z - 4, _x - 4, 0, _z + 4, _pen_fence), box(_x + 4, 0, _z - 4, _x + 4, 0, _z + 4, _pen_fence),
+        yk('reimu', _x, _z, 'parent_' + _label, uuid=_parent, yaw=0, label=_title, lead=_label == 'desperate',
+           nutrition=8, energy=95, friendliness=_friend, boldness=_bold, attachment=_attach, kin=_p_kin),
+        yk('reimu', _x, _z + 2, 'child_' + _label, stage='child', uuid=_child, yaw=180,
+           nutrition=_nutrition, energy=95, kin=_c_kin, **_c_extra),
         set_status('child_' + _label, 'health.health', _health),
         f'yukkuri status relate {sel("parent_" + _label)} {sel("child_" + _label)} 100',
         f'yukkuri status relate {sel("child_" + _label)} {sel("parent_" + _label)} 100']
-_offering_lines += [yk('reimu', -17, 4, 'other_child', stage='child', label='同亲另一只子油', nutrition=20, energy=95,
-                       kin=kin_of(Mother=uid('offering','desperate_parent')))]
+# Front-center family ring: non-starving mate and a second hungry sibling who gathers closely (pull >= 0.7) and shares the opposite half.
+_offering_lines += [
+    yk('reimu', -2, -2, 'other_child', stage='child', uuid=_offering_other, yaw=-45, label='同亲子油',
+       nutrition=3, energy=95, friendliness=80, self_control=80, attachment=60, boldness=70,
+       kin=kin_of(Mother=uid('offering', 'desperate_parent'), Father=_offering_mate)),
+    set_status('other_child', 'health.health', 3),
+    f'yukkuri status relate {sel("other_child")} {sel("parent_desperate")} 80',
+    f'yukkuri status relate {sel("parent_desperate")} {sel("other_child")} 80',
+    yk('marisa', 2, -2, 'mate_desperate', uuid=_offering_mate, yaw=45, label='伴侣',
+       nutrition=65, energy=95, friendliness=85, attachment=85, boldness=60,
+       kin=kin_of(Partner=uid('offering', 'desperate_parent'))),
+    f'yukkuri status relate {sel("mate_desperate")} {sel("parent_desperate")} 80',
+    f'yukkuri status relate {sel("parent_desperate")} {sel("mate_desperate")} 80']
 _offering_uuid = {role: _uuid_text('offering', role) for role in (
-    'desperate_parent', 'desperate_b_parent', 'desperate_c_parent', 'reluctant_parent', 'ordinary_parent')}
+    'desperate_parent', 'desperate_b_parent', 'waver_parent', 'dedicate_parent', 'reluctant_parent', 'ordinary_parent')}
 add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩子吃了自己',
-    '五组各在无食物的围栏里：左边和后排三组高友善亲油各带濒饿低血孩子（左组另有同亲子油可共享献身遗体）；中间只降低亲油友善；右边孩子一般饥饿。连续六次检查绝境孩子才按概率决定（高友善亲油约六成五），拒绝冷却60秒；投喂或真实照护可中止。自然献身后两子共扣有限余额，吞咽才加营养',
-    '约30–40秒首次抽签，约50秒见献身；未中可重开，孩子可能因真实缺粮死亡', _offering_lines,
-    give=['minecraft:apple 4'], note=NEW, vantage=(0, 12),
+    '六组各在无食物的围栏里。正中前排是主演出栏（亲油朝南面向你）：连续六次检查绝境孩子并抽中后，依次演接近→哀求（不饿的伴侣与同亲子油按亲疏围成一圈，留出正面与左右劈分空间）→坚持（至多两只近亲哭求劝阻）→最后嘱托并从正中劈成左右两半；受赠子油受惊、短暂哀悼后各选一半逐口吃下并缩小对应半边。'
+    '左前为胆量 40 的犹豫亲油（哀求更久，坚持中途有概率动摇收手）；左后子油极黏人胆小，先伏地大哭拒食、直到血量更低时求生本能才让它进食；右后约 6 秒后中枢受损触发濒死献身同样劈分；右前低友善、中后非绝境均不发起。投喂可中止',
+    '约30–40秒首次抽签，约50秒见正中劈分与分半进食；未中可重开', _offering_lines,
+    late=[Retry(set_status('parent_dedicate', 'health.core', 'damage'), sel('parent_dedicate'), tries=1, first=120)],
+    give=['minecraft:apple 4'], note=NEW, vantage=(2, 7),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
-           for label in ('desperate','desperate_b','desperate_c','reluctant','ordinary') for role in ('parent','child')]
-          + [('读同亲子油',f'yukkuri status {sel("other_child")} raw')],
+           for label in ('desperate', 'waver', 'desperate_b', 'dedicate', 'reluctant', 'ordinary') for role in ('parent', 'child')]
+          + [('读同亲子油', f'yukkuri status {sel("other_child")} raw'), ('读伴侣', f'yukkuri status {sel("mate_desperate")} raw')],
     # A fresh offered body is no stench and no sight-corpse: nobody in the scene walks out of its smell.
-    # The window ends before the children's real starvation (first damage ~1280 ticks in): the first draw falls at 30-40 s, the give about 10 s later.
-    smoke=dict(ticks=1150, expect=[
+    # Starving children start at nutrition=1 so starvation damage does not hit within the 1250-tick window.
+    smoke=dict(ticks=1250, expect=[
         r'\[offering\][^\n]* decision recipient=\S+ [^\n]*accepted=true',
-        r'\[offering\][^\n]* phase=GIVE recipient=',
+        r'\[offering\][^\n]* phase=ASK recipient=\S+ line=offer_ask shown=true',
+        r'\[offering\][^\n]* phase=INSIST recipient=\S+ line=offer_insist shown=true',
+        r'\[offering\][^\n]* phase=GIVE recipient=\S+ line=offer_give shown=true',
+        r'\[offering\][^\n]* clip=offer_split ',
+        r'\[choreo\][^\n]* beat=self_offer_give face=teary_smile line=offer_give declared=teary_smile',
         r'\[cannibal\][^\n]* body meal handed off body=\S+ offered=true',
         r'\[meal\][^\n]* swallowed bodyFood',
         rf'\[offering\][^\n]*uuid={_offering_uuid["reluctant_parent"]} [^\n]* offering refused recipient='],
         forbid=[r'\[body\][^\n]* invariant\b', r'\[cannibal\][^\n]* started mode=AVOID\b',
                 r'\[mind\][^\n]* non-yukkuri onset\b',
                 rf'\[offering\][^\n]*uuid=(?:{_offering_uuid["reluctant_parent"]}|{_offering_uuid["ordinary_parent"]}) [^\n]* (?:approach|phase=\w+) recipient=']),
-    capture=dict(shots=(40, 700), sequences=((720, 940, 2), (960, 1220, 15)), observe=False,
-                 views={'split': dict(position=(-18.5, 1.65, 3.8), look_at=(-18.5, 0.35, 0.6),
-                                      criteria='近机位看绝境灵梦献身劈分：1.5–2.2秒身体正中出现裂纹与馅料微粒，'
+    capture=dict(shots=(40, 700), sequences=((720, 960, 2), (980, 1250, 15)), observe=False,
+                 views={'split': dict(position=(1.6, 1.15, 2.7), look_at=(0.0, 0.38, 0.3),
+                                      criteria='正面偏侧近机位看正中绝境灵梦献身劈分：四拍演出（接近→哀求→坚持→嘱托），'
+                                               '1.5–2.2秒身体正中出现裂纹与馅料微粒、子油受惊，'
                                                '2.2–3.5秒沿正中平滑劈成左右两半并向外倾倒露出面皮切面与馅料，'
                                                '完好蝴蝶结保持完整留在右半，80tick平滑交接给遗体，幼油咬食后对应半边缩小。')}))
 
 
 def _verify_offering(window):
-    """BD-20: the child accepting an offering lands in the high grief band from one deduped death without approaching 100 or breaking."""
+    """BD-20: every offering beat matches its declared face, and the accepting child lands in the deduped high grief band [38, 88)."""
+    bad_beats = [m[0] for m in re.finditer(r'\[choreo\][^\n]* beat=(self_offer_(?:ask|insist|insist_cry|give|crack|split|hesitate)) face=(\S+) line=\S+ declared=(\S+)', window)
+                 if m[2] != m[3]]
+    if bad_beats:
+        return f'offering beat face mismatch: {bad_beats[0]}'
     gives = [(int(m[1]), m[2]) for m in re.finditer(r'\[offering\][^\n]* t=(\d+) [^\n]* phase=GIVE recipient=(\S+)', window)]
     if not gives:
         return 'no offering reached phase=GIVE'

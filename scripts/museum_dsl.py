@@ -152,7 +152,8 @@ def yk(kind, dx, dz, name, *, dy=0, stage='adult', share=None, yaw=180, label=No
 
 
 def remains(dx, dz, name, *, variant='reimu', food=6, capacity=6, rot=0, ident=None, partner=None, offered_to=None, kept=False,
-            accessory=True, core_hurt=False, dy=0, soak=0, cause=None, category=None, age='adult', scale=1, dimensions=None):
+            accessory=True, core_hurt=False, dy=0, soak=0, cause=None, category=None, age='adult', scale=1, dimensions=None,
+            food_left=None):
     """Remains lying on the ground, in the form a real death leaves them (``RemainsEntity.snapshot``). ``rot`` is the decay clock
     (24000 stale, 72000 rotten); ``soak`` the water clock (6000 softened, 24000 dissolving, body/RemainsWater); ``cause``/``category`` the
     damage ID and cause category a death of that kind stores; ``ident`` the dead one's UUID, which relatives recognise before making their
@@ -176,6 +177,10 @@ def remains(dx, dz, name, *, variant='reimu', food=6, capacity=6, rot=0, ident=N
         data.append('Partner:' + uuid_nbt(partner))
     if offered_to:
         data += ['Offered:1b', 'OfferedTo:' + uuid_nbt(offered_to)]
+    elif category == 'offered':
+        data.append('Offered:1b')
+    if food_left is not None:
+        data.append(f'FoodLeft:{food_left}f')
     return (f'summon mcyukkuri:yukkuri_remains ~{dx + .5} ~{dy} ~{dz + .5} {{Tags:["{SCN}","{tag(name)}"],'
             'Remains:{id:"mcyukkuri:yukkuri_remains",count:1,components:{"minecraft:custom_data":{' + ','.join(data) + '}}}}')
 

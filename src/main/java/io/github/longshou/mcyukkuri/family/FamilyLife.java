@@ -137,8 +137,10 @@ public final class FamilyLife {
     private final Courtship courtship;
     /** The search's own calls: a parent calling for a lost child, the child answering (transient). */
     private final ChildCall call;
-    /** The mate and older young who stand round a mother in labour (transient). */
-    private final BirthAttendance attendance;
+    /** The mate and older young who stand round a mother in labour or an offering parent (transient). */
+    private final BirthAttendance birthAttendance;
+    private final OfferingAttendance offeringAttendance;
+    private TableauAttendee activeAttendee;
     /** The family anchor and comfort band of a dependent young, and the caring parent's glance at its young. */
     private final FamilyTether tether;
     private final GlassVigil glass;
@@ -165,7 +167,8 @@ public final class FamilyLife {
         separation=new FamilySeparation(this);
         courtship=new Courtship(this);
         call=new ChildCall(this);
-        attendance=new BirthAttendance(this);
+        birthAttendance=new BirthAttendance(this);
+        offeringAttendance=new OfferingAttendance(this);
         tether=new FamilyTether(this);
         glass=new GlassVigil(this);
         birth=new Conductor(entity,"Birth");
@@ -265,8 +268,13 @@ public final class FamilyLife {
     int waitTicks() { return wait; }
     void waitTicks(int value) { wait=value; }
     Task task() { return task; }
-    /** Where this body stands or walks to round a labouring mother, or null (read by the others choosing their slots). */
-    Vec3 attendingAt() { return attendance.standingAt(); }
+    /** Where this body stands or walks to round a labouring mother or offering parent, or null (read by the others choosing their slots). */
+    Vec3 attendingAt() { return activeAttendee == null ? null : activeAttendee.standingAt(); }
+    /** Wakes the attendance scan when a nearby parent emits {@code Cue.OFFERING_CALL}; yields passive follow/wait tasks. */
+    public void nudgeAttend() {
+        attendScan = 0;
+        if (task == Task.FOLLOW || task == Task.WAIT_CHILD || task == Task.STAY_HOME || task == Task.WATCH_HOME) stop();
+    }
     /** Stable observation id; the enum and its decision code remain package-private. */
     public String taskId() { return task.name(); }
     void task(Task value) { task=value; }
@@ -1409,10 +1417,14 @@ public final class FamilyLife {
         if(task==Task.ATTEND)return true;
         if(task!=Task.NONE||comfortTicks>0||attendScan>0||!freeForFamily())return false;
         attendScan=20;
-        var labouring=attendance.pick();
         // A young called by its parent leaves the tableau (canContinue) and does not walk back into it between calls.
-        if(labouring==null||searchDue()||call.heard()!=null)return false;
-        attendance.begin(labouring);target=labouring;task=Task.ATTEND;taskTicks=0;return true;
+        if(searchDue()||call.heard()!=null)return false;
+        var centre=offeringAttendance.pick();
+        TableauAttendee chosen=centre!=null?offeringAttendance:null;
+        if(centre==null){ centre=birthAttendance.pick(); chosen=centre!=null?birthAttendance:null; }
+        if(centre==null)return false;
+        activeAttendee=chosen;
+        activeAttendee.begin(centre);target=centre;task=Task.ATTEND;taskTicks=0;return true;
     }
     /** This young has no caregiver near it (any parent counts, not only the one asking). */
     boolean childLost() { return separation.lost(); }
@@ -1873,7 +1885,7 @@ public final class FamilyLife {
         if(task==Task.FETCH_HAT)return (chore!=null||!choreHat.isRemoved()&&choreHat.catches())&&taskTicks<2400&&Conductor.roleOf(entity)==null;
         if(task==Task.COMFORT)return comfortTicks>0;
         // A young one called home leaves the tableau: a call elsewhere ends it like any family errand.
-        if(task==Task.ATTEND)return call.heard()==null&&attendance.canContinue()&&(taskTicks%40!=39||!searchDue());
+        if(task==Task.ATTEND)return activeAttendee!=null&&call.heard()==null&&activeAttendee.canContinue()&&(taskTicks%40!=39||!searchDue());
         // Early nest tending yields to a booked exam and resumes when the duty ends.
         if(task==Task.BROOD){var pregnancy=brood();return pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&!birth.active()
                 &&!entity.duty().holds(Kind.EXAM)&&!entity.pet().discovery().leavesNest(entity,pregnancy);}
@@ -1991,7 +2003,7 @@ public final class FamilyLife {
             }
             case FETCH_HAT -> tickHatChore();
             case COMFORT -> tickComfort();
-            case ATTEND -> attendance.tick();
+            case ATTEND -> { if (activeAttendee != null) activeAttendee.tick(); }
             case CARRY -> { if(!carry.tickHome(taskTicks))stop(); }
             case SEARCH -> {
                 if(target!=null)tickLandChildSearch();
@@ -2079,7 +2091,7 @@ public final class FamilyLife {
         if(chore!=null){chore.stop("family_goal_stopped");chore=null;if(task==Task.FETCH_HAT)choreRetry=level().getGameTime()+600;}
         choreHat=null;
         if(task==Task.COMFORT)comfortNear=0;
-        if(task==Task.ATTEND)attendance.stop();
+        if(task==Task.ATTEND&&activeAttendee!=null){activeAttendee.stop();activeAttendee=null;}
         if(task!=Task.NONE&&task!=Task.FOLLOW&&task!=Task.STAY_HOME&&task!=Task.WAIT_CHILD)GameplayLog.limited(entity,"family","task.stop."+task,200,
                 "task stopped task={} target={} ticks={} carriedFood={}",
                 task,target==null?null:target.getUUID(),taskTicks,feeding.carrying());
@@ -2108,6 +2120,9 @@ public final class FamilyLife {
                 other.family().absence().witness(entity.getUUID(),entity.blockPosition());
                 other.life().personality().experienced(Trait.BOLDNESS, -3, "kin_death");
                 other.bereave(EmotionEvent.FAMILY_DEATH,entity.getUUID(),entity.blockPosition());
+                if (entity.offering().recipient() != null
+                        && (other.getUUID().equals(entity.offering().recipient()) || !other.family().adult() && Bonds.parentOf(entity, other)))
+                    other.cannibalism().noticeOffered();
                 GameplayLog.event(other,"family","witnessed kin death dead={} distance={} mate={}",entity.getUUID(),Math.round(other.distanceTo(entity)*10)/10.0,Bonds.eitherMate(entity, other));
             }
     }

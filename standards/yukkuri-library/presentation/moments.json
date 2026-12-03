@@ -2007,6 +2007,22 @@
         }
       ]
     },
+    "behavior_cannibal_refuse": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "blank_cry"
+            ]
+          ]
+        }
+      ]
+    },
     "behavior_sing": {
       "loop": true,
       "steps": [
@@ -5448,6 +5464,7 @@
     "self_offer_ask": "behavior_self_offer_ask",
     "self_offer_insist": "behavior_self_offer_insist",
     "self_offer_give": "behavior_self_offer_give",
+    "cannibal_refuse": "behavior_cannibal_refuse",
     "sing": "behavior_sing",
     "listen_song": "behavior_listen_song",
     "exercise_watch": "behavior_exercise_watch",

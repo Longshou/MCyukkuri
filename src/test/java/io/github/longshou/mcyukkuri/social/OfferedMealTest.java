@@ -49,4 +49,22 @@ class OfferedMealTest {
         assertEquals(140, CannibalDrive.refuseHold(1, 1));
         assertEquals(140, CannibalDrive.refuseHold(0, 0));
     }
+
+    @Test
+    void parentAskPacingAndBorderlineWaverAreReachableInsideSelfOfferGate() {
+        var resolute = new Temperament(50, 95, 85, 90, 50);
+        assertTrue(resolute.is(Temperament.Gate.SELF_OFFER));
+        assertEquals(60, CannibalDrive.offerAskTicks(resolute));
+        assertEquals(0.0, CannibalDrive.offerWaverChance(resolute), 1e-6);
+
+        var moderate = new Temperament(50, 95, 60, 90, 50);
+        assertTrue(moderate.is(Temperament.Gate.SELF_OFFER));
+        assertEquals(77, CannibalDrive.offerAskTicks(moderate));
+        assertEquals(0.0833, CannibalDrive.offerWaverChance(moderate), 1e-3);
+
+        var edge = new Temperament(50, 65, 36, 54, 50);
+        assertTrue(edge.is(Temperament.Gate.SELF_OFFER));
+        assertEquals(97, CannibalDrive.offerAskTicks(edge));
+        assertTrue(CannibalDrive.offerWaverChance(edge) > 0.22 && CannibalDrive.offerWaverChance(edge) < 0.24);
+    }
 }

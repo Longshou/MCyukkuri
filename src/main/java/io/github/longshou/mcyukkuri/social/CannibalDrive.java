@@ -81,5 +81,15 @@ record CannibalDrive(double score, double threshold) {
         return (int) Math.round(140 + 100 * attached * (1 - needUrgency));
     }
 
+    /** Continuous ASK duration (60–97 ticks inside Gate.SELF_OFFER): timider parents hold longer before insisting. */
+    static int offerAskTicks(Temperament t) {
+        return 60 + (int) Math.round(50.0 * t.timid());
+    }
+
+    /** Continuous borderline waver probability rolled once mid-INSIST (~0.23 at gate edge, ~0.08 at boldness 60, 0 at boldness >= 80). */
+    static double offerWaverChance(Temperament t) {
+        return 0.5 * t.timid() * (1.0 - 0.5 * t.caring());
+    }
+
     boolean willing() { return score >= threshold; }
 }

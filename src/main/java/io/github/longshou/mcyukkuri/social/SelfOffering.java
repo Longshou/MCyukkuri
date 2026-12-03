@@ -3,6 +3,9 @@ package io.github.longshou.mcyukkuri.social;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.mind.GriefMath;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
+import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import javax.annotation.Nullable;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -41,31 +44,68 @@ import net.neoforged.neoforge.event.EventHooks;
 public final class SelfOffering extends Goal {
     /** GIVE remains an actual goal while the body uses its existing short dying state. */
     private enum Phase { NONE, APPROACH, ASK, INSIST, GIVE }
-    private static final int ASK_TICKS = 70, INSIST_TICKS = 70, COOLDOWN = 1200;
-    private static final int DESPERATE_SCANS = 6;
+    private static final int INSIST_TICKS = 70, COOLDOWN = 1200;
+    private static final int DESPERATE_SCANS = 6, MAX_REAPPROACH = 2, MAX_WITNESS_PLEAS = 2;
+    private static final int INSIST_CRY_TICK = 32, WAVER_TICK = 35;
     private final YukkuriEntity entity;
     private Phase phase = Phase.NONE;
     private YukkuriEntity child;
-    private UUID recipient;
+    private UUID recipient, offerId;
     private UUID starvingRecipient;
     private int lastChance = -1, lastRoll = -1;
-    private int elapsed, phaseTicks, scanWait, hungerScans;
-    private boolean forced;
+    private int elapsed, phaseTicks, askTicks = 60, reapproachCount, witnessPleas, scanWait, hungerScans;
+    private boolean forced, callEmitted, childRefused, waverRolled, giveShown, splitClipLogged, crackFired, splitBeatLogged;
     private String lastReason = "idle";
 
     public SelfOffering(YukkuriEntity entity) { this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); scanWait = 100 + entity.getRandom().nextInt(100); }
 
     private ServerLevel level() { return (ServerLevel) entity.level(); }
     public boolean active() { return phase != Phase.NONE; }
-    /** Dialogue events are not animation IDs.  GIVE reuses the existing insist presentation while the dying body is visible. */
+    /** True while the offering ring is open (ASK, INSIST, GIVE). */
+    public boolean gathering() { return phase == Phase.ASK || phase == Phase.INSIST || phase == Phase.GIVE; }
+    /** True while irreversibly cleaving during the 80-tick dying state (normal GIVE or dying {@link #dedicate}). */
+    public boolean giving() { return phase == Phase.GIVE && entity.body().dying(); }
+    public boolean insisting() { return phase == Phase.INSIST; }
+    public int phaseTicks() { return phaseTicks; }
+    @Nullable public UUID offerId() { return offerId; }
+    @Nullable public YukkuriEntity recipientEntity() {
+        if (child != null && child.isAlive()) return child;
+        return recipient != null && entity.level() instanceof ServerLevel level
+                && level.getEntity(recipient) instanceof YukkuriEntity y && y.isAlive() ? y : null;
+    }
+    /** Allows up to two closest gathered kin to cry {@code offer_witness_plea} during INSIST. */
+    public boolean claimWitnessPlea() {
+        if (phase != Phase.INSIST || witnessPleas >= MAX_WITNESS_PLEAS) return false;
+        witnessPleas++;
+        return true;
+    }
+    public void markGiveShown(boolean shown) { giveShown = shown; }
+    /** Observes the actual clip and face published by PresentationArbiter during GIVE/dedicate. */
+    public void observePresentation(String clip, String face) {
+        if (phase == Phase.GIVE && entity.body().dying() && !splitClipLogged) {
+            splitClipLogged = true;
+            GameplayLog.event(entity, "offering", "clip={} face={} phase=GIVE recipient={} cause={}",
+                    clip, face, recipient, lastReason);
+        }
+    }
+    /** Continuous ASK duration (60–97 ticks inside Gate.SELF_OFFER): timider parents hold longer before insisting. */
+    static int askTicks(Temperament t) { return CannibalDrive.offerAskTicks(t); }
+    /** Continuous borderline waver chance (~0.23 at gate edge, ~0.08 at boldness 60, 0 at boldness >= 80). */
+    static double waverChance(Temperament t) { return CannibalDrive.offerWaverChance(t); }
+    private static boolean skipsWeepingRefusal(YukkuriEntity target) {
+        return target.life().personality().temperament().is(Gate.SELFISH);
+    }
+
+    /** Each phase maps to its own authored moment row ({@code behavior_self_offer_*}). */
     @Nullable public String activity() {
         if (phase == Phase.NONE) return null;
+        if (phase == Phase.GIVE) return entity.body().dying() ? Behaviors.SELF_OFFER_GIVE : null;
         if (entity.life().mealTicks() > 0) return entity.life().activity();
         if (child == null || !child.isAlive() || child.body().dying()) return null;
         return switch (phase) {
             case APPROACH -> Behaviors.SELF_OFFER_APPROACH;
             case ASK -> Behaviors.SELF_OFFER_ASK;
-            case INSIST, GIVE -> Behaviors.SELF_OFFER_INSIST;
+            case INSIST -> Behaviors.SELF_OFFER_INSIST;
             default -> null;
         };
     }
@@ -150,7 +190,34 @@ public final class SelfOffering extends Goal {
     }
 
     /** Every tick from the entity. */
-    public void clock() { if (!entity.level().isClientSide && scanWait > 0) scanWait--; }
+    public void clock() {
+        if (entity.level().isClientSide) return;
+        if (scanWait > 0) scanWait--;
+        if (phase == Phase.GIVE && entity.body().dying() && YukkuriAction.OFFER_SPLIT.id().equals(entity.getAnimationId())) {
+            long animElapsed = entity.level().getGameTime() - entity.getAnimationStartTick();
+            var splitClip = ClipMarkers.of(YukkuriAction.OFFER_SPLIT.id());
+            if (!crackFired && animElapsed >= splitClip.ticks("crack", 30)) {
+                crackFired = true;
+                entity.beat("self_offer_crack", "impact_teary", "");
+                var rec = recipientEntity();
+                if (rec != null && !rec.body().dying() && rec.distanceToSqr(entity) <= 144) {
+                    rec.forceReaction(YukkuriAction.STARTLE, "blank_cry", "", FaceTier.Tier.SHORT);
+                    rec.beat("self_offer_child_crack", "blank_cry", "");
+                }
+            }
+            if (!splitBeatLogged && animElapsed >= splitClip.ticks("split", 44)) {
+                splitBeatLogged = true;
+                entity.beat("self_offer_split", "dying_closed", "");
+            }
+        }
+    }
+
+    private void emitCall() {
+        callEmitted = true;
+        var witnesses = Senses.witnesses(level(), entity.getEyePosition(), null, Cue.OFFERING_CALL, entity);
+        for (var w : witnesses) w.body().family().nudgeAttend();
+        GameplayLog.event(entity, "offering", "call emitted offerId={} recipient={} witnesses={}", offerId, recipient, witnesses.size());
+    }
 
     @Override public boolean canUse() {
         if (active()) return true;
@@ -179,43 +246,50 @@ public final class SelfOffering extends Goal {
             if (roll >= pct) { hungerScans = 0; scanWait = COOLDOWN; lastReason = "declined (" + pct + "%)"; return false; }
         }
         forced = false; hungerScans = 0;
-        child = target; recipient = target.getUUID(); phase = Phase.APPROACH; elapsed = 0; phaseTicks = 0; lastReason = "approach";
+        child = target; recipient = target.getUUID(); offerId = UUID.randomUUID();
+        phase = Phase.APPROACH; elapsed = 0; phaseTicks = 0; reapproachCount = 0; witnessPleas = 0;
+        callEmitted = false; childRefused = false; waverRolled = false;
+        giveShown = false; splitClipLogged = false; crackFired = false; splitBeatLogged = false;
+        lastReason = "approach";
         return true;
     }
     @Override public boolean canContinueToUse() {
-        if (phase == Phase.NONE || elapsed > 900) return false;
-        // The final words are part of the offering rather than a detached death reaction.  The usual eligibility check
-        // deliberately excludes a dying body, so retain this real Goal until BodyLife completes the existing 80-tick death.
+        if (phase == Phase.NONE) return false;
+        // GIVE is irreversible and exempt from the 900-tick pre-GIVE cap so long ask/re-approach cannot drop offer_split.
         if (phase == Phase.GIVE) return entity.body().dying();
-        if (!eligible()) return false;
+        if (elapsed > 900 || !eligible()) return false;
         return child != null && child.isAlive() && !child.body().dying();
     }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void start() {
+        if (phase == Phase.GIVE) return;
         entity.life().interrupt(); entity.social().stop();
+        entity.beat("self_offer_approach", "teary", "");
         GameplayLog.event(entity, "offering", "approach recipient={} nutrition={} recipientNutrition={} carried={} group={}",
                 child.getUUID(), entity.life().nutrition(), child.life().nutrition(), entity.habitat().carrying().getCount(),
                 entity.settlement().groupId());
     }
     @Override public void tick() {
         elapsed++;
-        if (child == null) return;
-        entity.getLookControl().setLookAt(child, 30, 30);
         if (phase == Phase.GIVE) {
+            if (child != null && child.isAlive()) entity.getLookControl().setLookAt(child, 30, 30);
             EcologyMovement.halt(entity);
             return;
         }
+        if (child == null) return;
+        entity.getLookControl().setLookAt(child, 30, 30);
         boolean rescued = alreadyRescued(child);
         boolean remedy = remedyAvailable(child);
         // A new real meal or care opportunity takes over at every pre-GIVE phase, including the approach.
         if (!desperate(child) || rescued || remedy) {
             EcologyMovement.halt(entity);
-            entity.showReaction("happy", "offer_spared", FaceTier.Tier.MEDIUM);
+            boolean shown = entity.showReaction("happy", "offer_spared", FaceTier.Tier.MEDIUM);
+            entity.beat("self_offer_spared", "happy", "offer_spared");
             lastReason = !desperate(child) ? "spared (recipient no longer desperate)"
                     : rescued ? "spared (care already started)" : "spared (food available)";
-            GameplayLog.event(entity, "offering", "spared recipient={} nutrition={} phase={} elapsed={} reason={}",
-                    child.getUUID(), child.life().nutrition(), phase, elapsed, lastReason);
-            phase = Phase.NONE; recipient = null;
+            GameplayLog.event(entity, "offering", "spared recipient={} line=offer_spared shown={} nutrition={} phase={} elapsed={} reason={}",
+                    child.getUUID(), shown, child.life().nutrition(), phase, elapsed, lastReason);
+            phase = Phase.NONE; recipient = null; offerId = null;
             return;
         }
         if (phase == Phase.APPROACH) {
@@ -228,44 +302,99 @@ public final class SelfOffering extends Goal {
                 return;
             }
             EcologyMovement.halt(entity);
+            askTicks = askTicks(entity.life().personality().temperament());
             phase = Phase.ASK; phaseTicks = 0; lastReason = "ask";
-            GameplayLog.event(entity, "offering", "phase=ASK recipient={} elapsed={}", recipient, elapsed);
+            if (!callEmitted) emitCall();
             child.life().interrupt();
-            entity.showReaction("teary", "offer_ask", FaceTier.Tier.ofTicks(ASK_TICKS));
-            child.showReactionDelayed("teary", "offer_refuse", ASK_TICKS, 24);
+            boolean shown = entity.showReaction("teary", "offer_ask", FaceTier.Tier.SHORT);
+            entity.beat("self_offer_ask", "teary", "offer_ask");
+            GameplayLog.event(entity, "offering", "phase=ASK recipient={} line=offer_ask shown={} askTicks={} elapsed={}",
+                    recipient, shown, askTicks, elapsed);
+            if (!skipsWeepingRefusal(child)) {
+                childRefused = true;
+                child.showReactionDelayed("teary", "offer_refuse", askTicks, 24);
+                child.beat("self_offer_child_ask", "teary", "offer_refuse");
+            } else {
+                childRefused = false;
+                child.showReaction("teary_frown", "", FaceTier.Tier.SHORT);
+                child.beat("self_offer_child_ask", "teary_frown", "");
+            }
             float askMag = GriefMath.offerAskMag(child.mind().deathMag(entity.getUUID(), entity.family().partner()));
             if (askMag > 0) child.mind().impulse(Sweetness.Channel.LOSS, askMag, null, "offering",
                     GriefMath.kinLossId(entity.getUUID()), GriefMath.LOSS_TAU, 100);
             return;
         }
-        // The child stays by its own family follow; this goal moves only the parent.
+        // The child stays via OfferingAttendance's front slot; this goal moves only the parent.
         EcologyMovement.halt(entity);
         if (entity.distanceToSqr(child) > 6 || !entity.hasLineOfSight(child)) {
+            if (++reapproachCount > MAX_REAPPROACH) {
+                GameplayLog.event(entity, "offering", "reapproach limit reached recipient={} count={} phase={} elapsed={}",
+                        recipient, reapproachCount, phase, elapsed);
+                lastReason = "reapproach_limit";
+                stop();
+                return;
+            }
             phase = Phase.APPROACH; phaseTicks = 0; lastReason = "recipient_moved"; return;
         }
         phaseTicks++;
-        if (phase == Phase.ASK && phaseTicks >= ASK_TICKS) {
+        if (phase == Phase.ASK && phaseTicks >= askTicks) {
             phase = Phase.INSIST; phaseTicks = 0; lastReason = "insist";
-            GameplayLog.event(entity, "offering", "phase=INSIST recipient={} elapsed={}", recipient, elapsed);
-            entity.showReaction("teary", "offer_insist", FaceTier.Tier.ofTicks(INSIST_TICKS));
-            child.showReactionDelayed("blank_cry", "offer_refuse", INSIST_TICKS, 30);
+            boolean shown = entity.showReaction("teary", "offer_insist", FaceTier.Tier.SHORT);
+            entity.beat("self_offer_insist", "teary", "offer_insist");
+            GameplayLog.event(entity, "offering", "phase=INSIST recipient={} line=offer_insist shown={} elapsed={}",
+                    recipient, shown, elapsed);
+            if (childRefused) {
+                child.showReactionDelayed("blank_cry", "offer_refuse", INSIST_TICKS, 30);
+                child.beat("self_offer_child_insist", "blank_cry", "offer_refuse");
+            } else {
+                child.showReaction("teary_frown", "", FaceTier.Tier.SHORT);
+                child.beat("self_offer_child_insist", "teary_frown", "");
+            }
             float insistMag = GriefMath.offerInsistMag(child.mind().deathMag(entity.getUUID(), entity.family().partner()));
             if (insistMag > 0) child.mind().impulse(Sweetness.Channel.LOSS, insistMag, null, "offering",
                     GriefMath.kinLossId(entity.getUUID()), GriefMath.LOSS_TAU, 100);
-        } else if (phase == Phase.INSIST && phaseTicks >= INSIST_TICKS) {
-            give();
+        } else if (phase == Phase.INSIST) {
+            if (phaseTicks == INSIST_CRY_TICK) {
+                entity.showReaction("cry", "", FaceTier.Tier.SHORT);
+                entity.beat("self_offer_insist_cry", "cry", "");
+            }
+            if (phaseTicks == WAVER_TICK && !waverRolled && childRefused) {
+                waverRolled = true;
+                double pWaver = waverChance(entity.life().personality().temperament());
+                double roll = entity.getRandom().nextDouble();
+                boolean wavered = pWaver > 0 && roll < pWaver;
+                GameplayLog.event(entity, "offering", "waver check recipient={} chance={} roll={} wavered={}",
+                        recipient, Math.round(pWaver * 1000) / 1000.0, Math.round(roll * 1000) / 1000.0, wavered);
+                if (wavered) {
+                    boolean shown = entity.showReaction(YukkuriAction.DROOP, "blank_cry", "offer_hesitate", 100, FaceTier.Tier.MEDIUM);
+                    entity.beat("self_offer_hesitate", "blank_cry", "offer_hesitate");
+                    GameplayLog.event(entity, "offering", "phase=HESITATE recipient={} line=offer_hesitate shown={} elapsed={}",
+                            recipient, shown, elapsed);
+                    lastReason = "wavered";
+                    stop();
+                    return;
+                }
+            }
+            if (phaseTicks >= INSIST_TICKS) give();
         }
     }
     private void give() {
         lastReason = "given";
+        if (entity.isCommandPlaying()) entity.playAction("idle");
+        entity.setPanicTicks(0);
+        giveShown = false; splitClipLogged = false; crackFired = false; splitBeatLogged = false;
         phase = Phase.GIVE; // recipient stays set for the snapshot taken at death and the Goal presents the final words
         entity.body().damageCore("offering");
-        GameplayLog.event(entity, "offering", "phase=GIVE recipient={} dying={} recipientNutrition={} elapsed={}",
-                recipient, entity.body().dying(), child.life().nutrition(), elapsed);
+        entity.beat("self_offer_give", "teary_smile", "offer_give");
+        GameplayLog.event(entity, "offering", "phase=GIVE recipient={} line=offer_give shown={} dying={} recipientNutrition={} elapsed={}",
+                recipient, giveShown, entity.body().dying(), child.life().nutrition(), elapsed);
     }
     /** A dying individual (core hurt for another reason) with a starving child close by gives that child its body too. */
     public boolean dedicate() {
-        if (!YukkuriConfig.SELF_OFFERING.get() || !free() || !entity.family().adult() || entity.profile().dangerToYukkuri() || entity.profile().houseBody()) return false;
+        if (!YukkuriConfig.SELF_OFFERING.get() || !free() || !entity.family().adult()
+                || entity.profile().dangerToYukkuri() || entity.profile().houseBody()
+                || entity.isInWaterOrBubble() || entity.isOnFire() || entity.isPassenger()
+                || entity.mind().nonYukkuri()) return false;
         var near = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(10, 3, 10), y -> y != entity && y.isAlive() && !y.body().dying()
                 && !y.profile().dangerToYukkuri() && mine(y) && y.life().nutrition() < 10 && y.hasLineOfSight(entity)
                 && !alreadyRescued(y));
@@ -277,7 +406,15 @@ public final class SelfOffering extends Goal {
         GameplayLog.event(entity,"offering","dying dedication decision recipient={} chance={} roll={} accepted={}",
                 target.getUUID(),chance,roll,accepted);
         if (!accepted) return false;
-        recipient = target.getUUID(); child = target; phase = Phase.GIVE; elapsed = phaseTicks = 0; lastReason = "dedicate";
+        if (entity.isCommandPlaying()) entity.playAction("idle");
+        entity.setPanicTicks(0);
+        offerId = UUID.randomUUID();
+        recipient = target.getUUID(); child = target; phase = Phase.GIVE; elapsed = phaseTicks = 0;
+        reapproachCount = 0; witnessPleas = 0; callEmitted = false; childRefused = false; waverRolled = false;
+        giveShown = false; splitClipLogged = false; crackFired = false; splitBeatLogged = false;
+        lastReason = "dedicate";
+        emitCall();
+        entity.beat("self_offer_give", "teary_smile", "offer_give");
         GameplayLog.event(entity, "offering", "dedicated recipient={} recipientNutrition={} dying={}",
                 recipient, target.life().nutrition(), entity.body().dying());
         return true;
@@ -286,10 +423,10 @@ public final class SelfOffering extends Goal {
         if (phase != Phase.NONE) GameplayLog.event(entity, "offering",
                 "goal stopped phase={} recipient={} elapsed={} dying={} alive={} recipientAlive={} recipientDying={} panic={} water={} timeout={}",
                 phase, recipient, elapsed, entity.body().dying(), entity.isAlive(), child != null && child.isAlive(),
-                child != null && child.body().dying(), entity.isPanicking(), entity.isInWaterOrBubble(), elapsed > 900);
-        if (phase != Phase.NONE) lastReason = "interrupted";
+                child != null && child.body().dying(), entity.isPanicking(), entity.isInWaterOrBubble(), phase != Phase.GIVE && elapsed > 900);
+        if (phase != Phase.NONE && !"wavered".equals(lastReason) && !"reapproach_limit".equals(lastReason)) lastReason = "interrupted";
         phase = Phase.NONE; EcologyMovement.halt(entity);
-        if (entity.isAlive() && !entity.body().dying()) { recipient = null; child = null; }
+        if (entity.isAlive() && !entity.body().dying()) { recipient = null; child = null; offerId = null; }
         hungerScans = 0; starvingRecipient = null; scanWait = COOLDOWN;
     }
     public CompoundTag save() {

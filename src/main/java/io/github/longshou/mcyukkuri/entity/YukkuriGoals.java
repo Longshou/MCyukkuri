@@ -255,8 +255,8 @@ final class YukkuriGoals {
     private final class HoldActionGoal extends Goal {
         HoldActionGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() {
-            // The grief course holds and turns the body during a running bereavement.
-            return owner.requestedActionValue() != null || owner.bereaving() && !owner.mind().feeling().stricken()
+            // The grief course holds and turns the body during a running bereavement unless hunger/injury already gives way.
+            return owner.requestedActionValue() != null || owner.bereaving() && !owner.mind().feeling().holdsBereavement()
                     || HomeClaim.declaring(owner) && !homeTerritory.active() && !homeTerritory.declarationChallenged();
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }

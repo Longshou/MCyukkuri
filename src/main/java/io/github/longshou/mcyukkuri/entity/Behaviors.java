@@ -282,10 +282,12 @@ public final class Behaviors {
     public static final String CANNIBAL_AVOID = "cannibal_avoid";
     public static final String CANNIBAL_APPROACH = "cannibal_approach";
     public static final String CANNIBAL_WAIT = "cannibal_wait";
+    public static final String CANNIBAL_REFUSE = "cannibal_refuse";
     public static final String CANNIBAL_HUNT = "cannibal_hunt";
     public static final String SELF_OFFER_APPROACH = "self_offer_approach";
     public static final String SELF_OFFER_ASK = "self_offer_ask";
     public static final String SELF_OFFER_INSIST = "self_offer_insist";
+    public static final String SELF_OFFER_GIVE = "self_offer_give";
     public static final String TREASURE_SEEK = "treasure_seek";
     public static final String TREASURE_RETURN = "treasure_return";
     public static final String KEEPSAKE_CARRY = "keepsake_carry";

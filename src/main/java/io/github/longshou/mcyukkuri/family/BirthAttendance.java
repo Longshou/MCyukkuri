@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  * none. Server-side and transient; the family errand ({@link FamilyLife.Task#ATTEND}) owns the body while it lasts, so danger, hunger
  * and any other call end it like every family errand.
  */
-final class BirthAttendance {
+final class BirthAttendance implements TableauAttendee {
     /** Longest one labour is attended (ticks): several newborns at about 350 ticks each plus the greeting. */
     private static final int LIMIT = 4000;
     /** The newborn is greeted this long after its landing, after the relatives' own turn and first words have begun. */
@@ -46,12 +46,12 @@ final class BirthAttendance {
     BirthAttendance(FamilyLife owner) { o = owner; }
 
     /** Where this body is standing or walking to while it attends; read by the other bodies choosing their slots. */
-    Vec3 standingAt() { return o.task() == FamilyLife.Task.ATTEND ? stand : null; }
+    @Override public Vec3 standingAt() { return o.task() == FamilyLife.Task.ATTEND ? stand : null; }
 
     private YukkuriEntity me() { return o.entity(); }
 
     /** A labouring mother whose mate or child this body is, that it perceived and that pulls it close enough; null when none does. */
-    YukkuriEntity pick() {
+    @Override public YukkuriEntity pick() {
         var e = me();
         var own = o.brood();
         if (e.level().isClientSide || o.stage() == FamilyLife.Stage.BABY || o.laboring() || own != null && !own.cancelled && !own.complete()
@@ -70,7 +70,7 @@ final class BirthAttendance {
         return best;
     }
 
-    void begin(YukkuriEntity m) {
+    @Override public void begin(YukkuriEntity m) {
         var e = me();
         mother = m.getUUID();
         stand = anchor = null;
@@ -88,7 +88,7 @@ final class BirthAttendance {
         return mother != null && o.level().getEntity(mother) instanceof YukkuriEntity m && m.isAlive() ? m : null;
     }
 
-    boolean canContinue() {
+    @Override public boolean canContinue() {
         var m = mother();
         var e = me();
         if (m == null || e.distanceToSqr(m) > 24 * 24 || e.level().getGameTime() - begun >= LIMIT) return false;
@@ -100,7 +100,7 @@ final class BirthAttendance {
         return m.family().laboring() || landing || birth.welcome(e.level().getGameTime()) != null;
     }
 
-    void tick() {
+    @Override public void tick() {
         var e = me();
         var m = mother();
         long now = e.level().getGameTime();
@@ -165,7 +165,7 @@ final class BirthAttendance {
         GameplayLog.event(e, "family", "birth attendance greets newborn={} feeling={} mate={}", newborn.getUUID(), feeling, mate);
     }
 
-    void stop() {
+    @Override public void stop() {
         if (mother != null) {
             var e = me();
             GameplayLog.event(e, "family", "birth attendance ended mother={} ticks={} in_place={}", mother, e.level().getGameTime() - begun, arrived);

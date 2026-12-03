@@ -169,8 +169,10 @@ public final class Cannibalism extends Goal {
         if (entity.life().mealTicks() > 0) return entity.life().activity();
         return switch (mode) {
             case AVOID -> away == null ? null : glance > 0 ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_AVOID;
-            case CARRION, REFUSE -> body == null || !body.isAlive() ? null
+            case CARRION -> body == null || !body.isAlive() ? null
                     : bodyDistanceSq() > bodyReachSq() ? Behaviors.CANNIBAL_APPROACH : Behaviors.CANNIBAL_WAIT;
+            case REFUSE -> body == null || !body.isAlive() ? null
+                    : bodyDistanceSq() > bodyReachSq() ? Behaviors.CANNIBAL_APPROACH : Behaviors.CANNIBAL_REFUSE;
             case GUARD -> prey != null && prey.isAlive() ? guardAttacks ? Behaviors.SELF_DEFENSE : Behaviors.SANCTION_DECLARE : null;
             case WITNESS -> prey != null && prey.isAlive() ? Behaviors.CANNIBAL_WAIT : null;
             case HUNT -> {
@@ -192,11 +194,13 @@ public final class Cannibalism extends Goal {
         return entity.status().identity().free();
     }
     private boolean eligible() {
-        return entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.profile().houseBody()
-                && !entity.profile().dangerToYukkuri() && !entity.life().isSleeping() && !entity.body().dying() && !entity.operations().active()
-                && !entity.isPassenger()
+        return entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.bereaving()
+                && !entity.profile().houseBody() && !entity.profile().dangerToYukkuri() && !entity.life().isSleeping()
+                && !entity.body().dying() && !entity.operations().active() && !entity.isPassenger()
                 && !entity.playLife().active() && !entity.isInWaterOrBubble() && !entity.mind().nonYukkuri();
     }
+    /** Witnessed an offering parent's death: evaluate the split body as soon as the bereavement beat finishes (zero scan wait). */
+    public void noticeOffered() { scanWait = 0; }
 
     /** Every tick from the entity. */
     public void clock() {
@@ -606,8 +610,8 @@ public final class Cannibalism extends Goal {
             return;
         }
         EcologyMovement.halt(entity);
-        // The pause before the first bite of a gift it can accept (readier, shorter) starts when it arrives, not when it set out.
-        if (!arrived) { arrived = true; biteClock = Math.max(biteClock, hesitation); }
+        // The pause before the first bite of a gift it can accept (readier, shorter: 5-40 ticks) starts when it arrives, not when it set out.
+        if (!arrived) { arrived = true; biteClock = offeredBody ? hesitation : biteClock; }
         if (biteClock > 0 || entity.life().mealTicks() > 0 || !entity.life().canAcceptBodyFood()) return;
         var data = body.data();
         boolean offered = offeredToMe(data);
@@ -654,7 +658,14 @@ public final class Cannibalism extends Goal {
             return;
         }
         EcologyMovement.halt(entity);
-        if (!wept) { wept = true; entity.showReaction("blank_cry", "", FaceTier.Tier.MEDIUM); }
+        if (!wept) {
+            wept = true;
+            boolean shown = entity.showReaction(YukkuriAction.DROOP, "blank_cry", "offer_refuse_corpse", 100, FaceTier.Tier.MEDIUM);
+            entity.beat("offer_refuse_corpse", "blank_cry", "offer_refuse_corpse");
+            GameplayLog.event(entity, "offering", "phase=REFUSE line=offer_refuse_corpse shown={} body={}", shown, body.getUUID());
+        } else if (!entity.hasReaction()) {
+            entity.showReaction("blank_cry", "", FaceTier.Tier.MEDIUM);
+        }
         if (refuseEnd != null) return;
         if (entity.getHealth() < refuseHealth - .5f) refuseEnd = "health_fell";
         else if (level().getGameTime() >= refuseUntil) refuseEnd = "hold_over";

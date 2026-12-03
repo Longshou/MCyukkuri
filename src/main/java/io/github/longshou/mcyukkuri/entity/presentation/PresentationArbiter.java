@@ -118,6 +118,7 @@ public final class PresentationArbiter {
         e.status().reactions().weather().observeFace(shown);
         e.status().sneeze().observeFace(shown);
         e.waterDistress().observePresentation(e.getAnimationId(), e.getAnimationStartTick(), shown);
+        e.offering().observePresentation(e.getAnimationId(), shown);
         if (e.getNavigation() instanceof YukkuriGroundNavigation nav) nav.observeFace(shown);
         for (var beat = noted.poll(); beat != null; beat = noted.poll())
             GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}", beat.name(), shown, beat.line(), beat.face());
@@ -261,6 +262,9 @@ public final class PresentationArbiter {
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
             return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, "smug");
         if(e.getBehaviorId().equals(Behaviors.ALICE_WATCH)||e.getBehaviorId().equals(Behaviors.ALICE_APPROACH))return e.getExpressionId();
+        // F14 self-offering GIVE / dedicate(): moment row is the single face authority, exempt from FaceGate and overriding poison/hurt/dying.
+        if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
+            return physical(Moments.face("behavior_self_offer_give", Math.max(0, e.level().getGameTime() - start) / 20f, "teary_smile"));
         String reaction=state.reactionFace();
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction;
         if(e.body().dying())return physical("blank_cry");
@@ -360,6 +364,10 @@ public final class PresentationArbiter {
         }
         if (e.isInWaterOrBubble()) {
             publishOrdinary("state.water", motion, Behaviors.ESCAPE_WATER, Actions.ORDINARY);
+            return;
+        }
+        if (e.offering().giving()) {
+            publishOrdinary("state.self_offering", motion, Behaviors.SELF_OFFER_GIVE, Actions.ORDINARY);
             return;
         }
         if (e.life().mealTicks() > 0) {
