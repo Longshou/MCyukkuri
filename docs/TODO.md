@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 头发伤痕生成结果过期（美术包遗留） | `.worktrees/fix-hairwounds-stale` | standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled |
 
 ## 计划与优先级（12-04）
 
