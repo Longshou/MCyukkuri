@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| F8 发狂脸改用既有 sukkiri_grin 嘴 | `.worktrees/wp-non-yu-mouth-2` | author_feeling_faces.py non_yukkuri_rave |
 
 ## 计划与优先级（12-03）
 
