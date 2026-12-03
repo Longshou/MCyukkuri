@@ -178,7 +178,9 @@ public final class DailyLife {
                         + (entity.getRandom().nextFloat() < entity.species().traits().affection() - 1 ? 1 : 0));
                 boredom = Math.min(100, boredom + 1);
             }
-            if (entity.body().weak() && entity.getBehaviorId().equals(Behaviors.IDLE) && !entity.isCommandPlaying())
+            if (entity.body().weak() && entity.getBehaviorId().equals(Behaviors.IDLE)
+                    && !entity.family().active() && !entity.cannibalism().active() && !entity.offering().active()
+                    && !entity.isCommandPlaying())
                 entity.mind().perform("droop", 80);
         }
         // Keyed on the world clock, not on the session's own elapsed: a doll comfort is interrupted while the body is still rubbing.
