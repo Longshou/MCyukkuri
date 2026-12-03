@@ -112,7 +112,15 @@ final class CareWheelHud {
     /** The key went down: the wheel shows at once, empty, until the server answers. */
     static void begin(int entityId, Component target) { current = new CareWheelHud(entityId, target); }
 
-    static void close() { current = null; }
+    static void close() { close(true); }
+
+    private static void close(boolean notify) {
+        var hud = current;
+        current = null;
+        if (notify && hud != null && hud.entityId != WheelService.NO_TARGET && Minecraft.getInstance().getConnection() != null) {
+            PacketDistributor.sendToServer(new WheelPayload.Close(hud.entityId));
+        }
+    }
 
     /** The server's answer fills the placeholder (the first wheel, or the next one after a navigation entry). */
     static void answer(WheelPayload.Sync sync, Component target) {
@@ -248,9 +256,10 @@ final class CareWheelHud {
         if (slot.key().equals(WheelService.ROLL_CALL) || slot.key().equals(WheelService.YARD) || slot.key().startsWith(WheelService.PET_PREFIX)
                 || slot.key().equals(CareWheel.FULL_WHEEL)) {
             // The server answers with the next wheel: it shows at once and waits for the key to be pressed and released again.
-            current = new CareWheelHud(entityId, target);
+            int nextEntity = slot.key().equals(CareWheel.FULL_WHEEL) ? entityId : WheelService.NO_TARGET;
+            current = new CareWheelHud(nextEntity, target);
             current.pressed = false;
-        } else close();
+        } else close(false);
     }
 
     // drawing

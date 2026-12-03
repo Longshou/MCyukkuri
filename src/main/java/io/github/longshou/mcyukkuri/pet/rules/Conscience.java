@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.badge.BadgeConduct;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.interaction.WheelWait;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -72,7 +73,10 @@ public final class Conscience {
     private final Map<BadgeConduct.Case, Encounter> encounters = new HashMap<>();
 
     final Elopement departure;
-    public Conscience(YukkuriEntity pet) { this.pet = pet; departure = new Elopement(pet); }
+    private final WheelWait wheelWait;
+    public Conscience(YukkuriEntity pet) { this.pet = pet; departure = new Elopement(pet); wheelWait = new WheelWait(pet); }
+
+    public WheelWait wheelWait() { return wheelWait; }
 
     public void ownerIntervened(UUID actor) { departure.counter(actor); }
     public void sprayedBy(Player sprayer) { departure.sprayedBy(sprayer); }
@@ -219,6 +223,12 @@ public final class Conscience {
     void clearAnswerHold() {
         answerHoldUntil = 0;
         answerFocus = null;
+    }
+
+    /** Clears both the short rule/click attend hold and any active care-wheel wait (e.g. when penance begins or owner changes). */
+    void clearAllHolds(String reason) {
+        clearAnswerHold();
+        wheelWait.cancel(reason);
     }
 
     /** How far from the owner's rule change a partner still counts as one this pet could turn to. */
@@ -890,7 +900,7 @@ public final class Conscience {
     HouseRule guiltRuleEnum() { return guilt; }
 
     void startedPenance(Penance running) {
-        clearAnswerHold();
+        clearAllHolds("penance");
         catchAt = -1;
         resetCatch();
         penance = running;
@@ -906,6 +916,7 @@ public final class Conscience {
 
     /** The performance under way (also while the goal waits for the owner's hand to let go), or null. */
     Penance running() { return penance; }
+    public boolean inPenance() { return penance != null; }
 
     /**
      * The owner's stroke, scold or blow reaches a pet that is paying penance (or about to): true when the performance took it as its
@@ -970,7 +981,7 @@ public final class Conscience {
         departure.forgetOwner();
         policy.reset();
         cautionUntil.clear();
-        clearAnswerHold();
+        clearAllHolds("owner_changed");
         guilt = null;
         guiltOwner = null;
         secret.clear();

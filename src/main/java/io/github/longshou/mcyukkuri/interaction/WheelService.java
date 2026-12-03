@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.shop.ShopTrade;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -20,6 +21,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -47,6 +50,8 @@ public final class WheelService {
     /** A situation wheel (penance, denial) the player swapped for the full own-pet wheel, until that situation ends: per player, never kept on the pet. */
     private record FullWheel(int entityId, CareWheel.Mode situation, long matter) {}
     private static final Map<UUID, FullWheel> FULL = new HashMap<>();
+    /** Index from player UUID to the yukkuri they last opened the care wheel on, so close/switch/logout releases it at once. */
+    private static final Map<UUID, WeakReference<YukkuriEntity>> WAITING = new HashMap<>();
 
     private WheelService() {}
 
@@ -130,16 +135,64 @@ public final class WheelService {
     /** The player pressed the wheel key at this individual. */
     public static void open(ServerPlayer player, int entityId) {
         if (entityId == NO_TARGET) {
+            endWait(player.getUUID(), "yard");
             openYard(player);
             return;
         }
         var target = reachable(player, entityId);
-        if (target == null) return;
+        if (target == null) {
+            endWait(player.getUUID(), "unreachable");
+            return;
+        }
         if (ShopTrade.shopOfStock(target) != null) {
+            endWait(player.getUUID(), "shop");
             InteractionDispatch.openCare(player, target);
             return;
         }
+        beginWait(player, target);
         PacketDistributor.sendToPlayer(player, new WheelPayload.Sync(target.getId(), snapshot(player, target)));
+    }
+
+    /** The client closed the wheel without executing an action (cancel, release on dead zone/category, focus loss, timeout). */
+    public static void close(ServerPlayer player, int entityId) {
+        UUID id = player.getUUID();
+        endWait(id, "closed");
+        if (entityId != NO_TARGET && player.level().getEntity(entityId) instanceof YukkuriEntity target) {
+            target.pet().conscience().wheelWait().endFor(id, "closed");
+        }
+    }
+
+    /** Releases any yukkuri currently waiting on this player's open wheel. */
+    private static void beginWait(ServerPlayer player, YukkuriEntity target) {
+        UUID id = player.getUUID();
+        var prevRef = WAITING.get(id);
+        var prev = prevRef == null ? null : prevRef.get();
+        if (prev != null && prev != target) prev.pet().conscience().wheelWait().endFor(id, "switched");
+        if (target.pet().conscience().wheelWait().begin(player)) WAITING.put(id, new WeakReference<>(target));
+        else WAITING.remove(id);
+    }
+
+    private static void endWait(UUID playerId, String reason) {
+        var ref = WAITING.remove(playerId);
+        var target = ref == null ? null : ref.get();
+        if (target != null) target.pet().conscience().wheelWait().endFor(playerId, reason);
+    }
+
+    public static void playerLeft(PlayerEvent.PlayerLoggedOutEvent event) {
+        UUID id = event.getEntity().getUUID();
+        endWait(id, "logout");
+        FULL.remove(id);
+    }
+
+    public static void playerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        UUID id = event.getEntity().getUUID();
+        endWait(id, "dimension");
+        FULL.remove(id);
+    }
+
+    public static void stopped(ServerStoppedEvent event) {
+        WAITING.clear();
+        FULL.clear();
     }
 
     /** What the server offers this player at this individual now (the same snapshot the client is sent). */
@@ -201,22 +254,34 @@ public final class WheelService {
     /** The player chose an entry of the wheel (an action key, {@link #PROFILE}, or a yard navigation key). */
     public static void act(ServerPlayer player, int entityId, String key) {
         if (entityId == NO_TARGET) {
+            if (!key.startsWith(PET_PREFIX)) endWait(player.getUUID(), "yard");
             actYard(player, key);
             return;
         }
+        if (key.equals(CareWheel.FULL_WHEEL)) {
+            var target = reachable(player, entityId);
+            if (target == null || ShopTrade.shopOfStock(target) != null) {
+                endWait(player.getUUID(), "rejected");
+                return;
+            }
+            if (target.pet().ownedBy(player.getUUID())) target.ownerAction();
+            if (chooseFull(player, target)) open(player, entityId);
+            else {
+                endWait(player.getUUID(), "rejected");
+                GameplayLog.limited(target, "interaction", "wheel:" + key, 20, "wheel click rejected; player={} key={}", player.getUUID(), key);
+            }
+            return;
+        }
+        endWait(player.getUUID(), key.equals(PROFILE) ? "profile" : "action");
         var target = reachable(player, entityId);
         if (target == null || ShopTrade.shopOfStock(target) != null) return;
+        target.pet().conscience().wheelWait().endFor(player.getUUID(), key.equals(PROFILE) ? "profile" : "action");
         if (key.equals(PROFILE)) {
             profile(player, target, true);
             return;
         }
         // Whatever the pet answers to this click (its beat, its refusal, the verb's own line) is spoken to the owner who just acted.
         if (target.pet().ownedBy(player.getUUID())) target.ownerAction();
-        if (key.equals(CareWheel.FULL_WHEEL)) {
-            if (chooseFull(player, target)) open(player, entityId);
-            else GameplayLog.limited(target, "interaction", "wheel:" + key, 20, "wheel click rejected; player={} key={}", player.getUUID(), key);
-            return;
-        }
         var action = effective(player, target, key);
         if (action == null || !applies(player, target, key)) {
             GameplayLog.limited(target, "interaction", "wheel:" + key, 20, "wheel click rejected; player={} key={}", player.getUUID(), key);

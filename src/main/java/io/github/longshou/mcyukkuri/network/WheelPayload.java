@@ -13,8 +13,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * The care wheel's three messages: the client asks for the wheel of an individual ({@link Open}), the server answers with what applies
- * ({@link Sync}), and the client sends the chosen action ({@link Act}, rechecked by the server like any click).
+ * The care wheel's four messages: the client asks for the wheel of an individual ({@link Open}), the server answers with what applies
+ * ({@link Sync}), the client sends the chosen action ({@link Act}, rechecked by the server like any click), or notifies the server
+ * when the wheel closes without an action ({@link Close}) so a waiting yukkuri is released at once.
  */
 public final class WheelPayload {
     private static final int KEY = 32;
@@ -25,6 +26,9 @@ public final class WheelPayload {
         var registrar = event.registrar("1");
         registrar.playToServer(Open.TYPE, Open.CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) WheelService.open(player, payload.entityId());
+        }));
+        registrar.playToServer(Close.TYPE, Close.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) WheelService.close(player, payload.entityId());
         }));
         registrar.playToServer(Act.TYPE, Act.CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) WheelService.act(player, payload.entityId(), payload.key());
@@ -38,6 +42,14 @@ public final class WheelPayload {
                 (buf, payload) -> buf.writeVarInt(payload.entityId()), buf -> new Open(buf.readVarInt()));
 
         @Override public Type<Open> type() { return TYPE; }
+    }
+
+    public record Close(int entityId) implements CustomPacketPayload {
+        private static final Type<Close> TYPE = new Type<>(MCYukkuri.id("wheel_close"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Close> CODEC = StreamCodec.of(
+                (buf, payload) -> buf.writeVarInt(payload.entityId()), buf -> new Close(buf.readVarInt()));
+
+        @Override public Type<Close> type() { return TYPE; }
     }
 
     public record Act(int entityId, String key) implements CustomPacketPayload {

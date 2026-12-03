@@ -366,6 +366,7 @@ public final class InteractionDispatch {
      * refusal from the pet's own state is answered by the pet on screen (as from the wheel), one from the world with its message; true only for a stroke.
      */
     public static boolean stroke(Player player,YukkuriEntity target){
+        target.pet().conscience().wheelWait().endFor(player.getUUID(),"action");
         if(target.pet().ownedBy(player.getUUID()))target.ownerAction();
         String reason=refusal(player,target,CareAction.RUB);
         if(reason==null)return perform(player,target,CareAction.RUB);
@@ -374,6 +375,7 @@ public final class InteractionDispatch {
         return false;
     }
     public static boolean perform(Player player,YukkuriEntity target,CareAction action){
+        target.pet().conscience().wheelWait().endFor(player.getUUID(),"action");
         if(target.pet().ownedBy(player.getUUID()))target.ownerAction();
         if (action == CareAction.LIFT && reachRefusal(player, target, 5) == null) target.homeTerritory().offended(player);
         var reason=target.coldStiff()?STIFF:action.tool!=null?performTool(player,target,action):refusal(player,target,action);

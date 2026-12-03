@@ -648,6 +648,7 @@ public final class PetLife {
         if (townRoots && animal.tickCount % 100 == 1) VillageStrays.observe(animal);
         if (cooldown > 0) cooldown--;
         lessons.tick(); care.tick(); tickPerformance(); tickOwnerLine(); tickAbandoned();
+        conscience.wheelWait().expireCheck();
         discovery.tick(animal);
         if (animal.tickCount % 5 == 0) conscience.tickAct();
         if (animal.tickCount % 20 == 0) {
