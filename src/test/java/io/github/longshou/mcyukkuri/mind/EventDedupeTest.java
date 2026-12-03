@@ -185,6 +185,8 @@ class EventDedupeTest {
         assertTrue(middling < Sweetness.DISTRESS, "middling " + middling);
         assertTrue(timid <= Sweetness.DISTRESS + 1.5f, "timid " + timid);
         assertEquals(54.6f, middling, 1.5f, "the design's table: " + middling);
+        assertEquals(59.0f, timid, 1.5f, "the design's table: " + timid);
+        assertEquals(50.8f, bold, 1.5f, "the design's table: " + bold);
     }
 
     @Test void relentlessQuestioningStillBreaksAPet() {
@@ -192,11 +194,11 @@ class EventDedupeTest {
         var body = new Body(0);
         int broke = -1;
         for (int i = 0; i < 80 && broke < 0; i++) { body.impulse(i * 600L, 10.2f, OWNER, true, "question", null, 500); if (body.unease >= breakpoint) broke = i + 1; }
-        assertTrue(broke > 12 && broke <= 40, "a question every 30 s breaks a middling pet in minutes, not at once: " + broke);
+        assertEquals(22, broke, 2, "a question every 30 s breaks a middling pet in about ten minutes (design 22 Q): " + broke);
         var spam = new Body(37);
         int spammed = -1;
         for (int i = 0; i < 300 && spammed < 0; i++) { spam.impulse(i * 100L, 10.2f, OWNER, true, "question", null, 500); if (spam.unease >= breakpoint) spammed = i + 1; }
-        assertTrue(spammed > 12 && spammed <= 220, "every 5 s from 37 it still breaks: " + spammed);
+        assertEquals(151, spammed, 10, "every 5 s from 37 it still breaks, after about 12 minutes (design 151 Q): " + spammed);
     }
 
     @Test void aQuestionThenAnAskGoodDoesNotBeatTheQuestionsAlone() {
