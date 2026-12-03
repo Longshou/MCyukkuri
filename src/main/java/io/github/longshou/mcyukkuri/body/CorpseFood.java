@@ -132,8 +132,8 @@ public final class CorpseFood {
 
     /** The water took the filling: nothing is left in either half. */
     public static void dissolve(CompoundTag remains) {
-        remains.putFloat(REMAINING, 0);
-        if (split(remains)) remains.putFloat(LEFT, 0);
+        if (split(remains)) write(remains, HalfFood.soak(capacity(remains)));
+        else remains.putFloat(REMAINING, 0);
     }
 
     private static void write(CompoundTag tag, HalfFood.Balance balance) {
