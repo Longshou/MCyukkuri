@@ -10,8 +10,8 @@ hmph     eyes shut in a firm downward curve, the smug brows and a flat turned-do
 ashamed  eyes looking away and down in the standard eye style, the worried teary brows, the hatched flush and the
          wavering cold mouth.
 
-Later faces assembled here from approved parts only: frozen, glazed_teary with its B frame (teary with the focus gone,
-shown at the breaking edge of the sweetness design), and non_yukkuri_rave (held dull-eyed screaming face after onset).
+Later faces assembled here: frozen, glazed_teary with its B frame (teary with the focus gone,
+shown at the breaking edge of the sweetness design), and non_yukkuri_rave (held dull-eyed manic grinning face after onset).
 
 Parts are written as expressions/parts/<sha20>.png and registered in expressions/parts/index.json, like the other
 tools. Registration in the standard set (index.json, provenance) is done once by hand.
@@ -111,6 +111,19 @@ ART = {
                      '..............',
                      '..............',
                      '..............'],
+    # Wide-open crazed laughing grin for non_yukkuri_rave: upturned corners, full open cavity, tongue inside.
+    'mouth_rave_grin': ['..............',
+                        '.AA........AA.',
+                        '.AMAAAAAAAAMA.',
+                        '.AMMMMMMMMMMA.',
+                        '.AMMMMMMMMMMA.',
+                        '..AMMTTTTMMA..',
+                        '..AMTTLTTTMA..',
+                        '...ATTTTTTA...',
+                        '....AAAAAA....',
+                        '..............',
+                        '..............',
+                        '..............'],
 }
 # Approved parts reused by hash prefix.
 STD = dict(smug_eye_l='4e7eae754f', smug_eye_r='8ea6755ac7', smug_brow_l='4a98859cf9', smug_brow_r='87649084e1',
@@ -118,7 +131,7 @@ STD = dict(smug_eye_l='4e7eae754f', smug_eye_r='8ea6755ac7', smug_brow_l='4a9885
            waver='ef9406d62e', blank='fd1165af5d',
            squeeze_eye_l='3b9c6d8991', squeeze_eye_r='566eded4a7', skew_mouth='5617664e42',
            plain_tear='d114c9609a', normal_blush='83cd598f7e', no_blush='0fa6d9dedc', soft_brow='fbfe0d80b0',
-           dull_eye='6b26a19b89', slack_mouth='dc95ca80dc', scream_mouth='89d9d82b75')
+           dull_eye='6b26a19b89', slack_mouth='dc95ca80dc')
 SMUG_BROWS = {'face_brow_left': 'smug_brow_l', 'face_brow_right': 'smug_brow_r'}
 GLAZED = {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye', 'face_mouth': 'slack_mouth', 'face_effect_mouth': 'blank'}
 # id: (base preset, label, group, slots, note)
@@ -182,14 +195,14 @@ FACES = {
     'glazed_teary_b': ('teary_b', '失神含泪 · 泪帧 B', '哭泣', {**GLAZED},
                        'existing-part composition (donors: teary_b, dull, sukkiri_dazed): glazed_teary with the spilled tear of teary_b running down'),
     # Held face after non-yukkuri onset: same dull eyes and offsets as glazed_teary (0.00 eye jump), dry pale cheeks,
-    # worried brows, and the wide open screaming mouth of open_cry (user: 失神眼 + 嘴巴张大发疯).
+    # worried brows, and a wide-open upturned-corner manic laughing mouth (user: 失神眼 + 嘴巴张大发疯 + 笑嘴).
     'non_yukkuri_rave': ('neutral', '失神发狂', '特殊状态',
                          {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye',
                           'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r',
                           'face_tear_left': 'plain_tear', 'face_tear_right': 'plain_tear',
                           'face_blush_left': 'no_blush', 'face_blush_right': 'no_blush',
-                          'face_mouth': 'scream_mouth', 'face_effect_mouth': 'blank'},
-                         'existing-part composition (donors: dull, teary, open_cry, pressed_hidden): unfocused highlightless dull eyes at glazed_teary offset, worried brows, dry pale blushless cheeks, wide open screaming mouth'),
+                          'face_mouth': 'mouth_rave_grin', 'face_effect_mouth': 'blank'},
+                         'unfocused highlightless dull eyes at glazed_teary offset, worried brows, dry pale blushless cheeks, wide-open upturned-corner manic laughing mouth'),
 }
 # id: (donor presets, review note)
 EXISTING_COMPOSITION = {
@@ -199,8 +212,6 @@ EXISTING_COMPOSITION = {
                      'pipeline slot accepted; existing-part composition pending user look-page review (wp-sweet-art)'),
     'glazed_teary_b': (('teary_b', 'dull', 'sukkiri_dazed'),
                        'pipeline slot accepted; existing-part composition pending user look-page review (wp-sweet-art)'),
-    'non_yukkuri_rave': (('dull', 'teary', 'open_cry', 'pressed_hidden'),
-                         'pipeline slot accepted; existing-part composition (open_cry screaming mouth) pending user look-page review (wp-non-yu-art)'),
 }
 # Geometry offsets a face does not take from its base preset. The dull eye is drawn narrower like in dull, and here also
 # lower and less tall, so it fills the span of the teary eye: the brows above and the tear pool below keep their places.

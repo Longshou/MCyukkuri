@@ -909,11 +909,12 @@
     "expressions/presets/ashamed.json": "5c5172cdf479696679488b9635ef0dbcc5915aeb1c859eaf99858a5b0f4cce8d",
     "expressions/parts/37c1543499c07ab08f91.png": "f7ffbf677443a8c8e0339a176bacf460e3eb168a1cf3bf55a59dc9113d5dd2e1",
     "expressions/presets/sparkle.json": "e94da340d1c33b289c5ed508e0b2119fe2dd0beddbacbf81e6a8d6d6f2c2b258",
-    "expressions/parts/index.json": "5eaca6d2ab9469e4653b02773989e9d394f13586386a2d6f0418047b9ca4dc22",
+    "expressions/parts/index.json": "8872b30fc13c0189b550ab58de54b577182da8f4bbaf34d04df281720db5117f",
     "expressions/presets/frozen.json": "cddb45c415709c9410b5da4fe7fb53d31e25c170a9ad177a4c6692a42a42346e",
     "expressions/presets/glazed_teary.json": "11f331d2d305eb23ffd9221e7eeb51104db95f97f25fc2623ccfcf4867acd515",
     "expressions/presets/glazed_teary_b.json": "7edda64eebc1f6fcff064b8ac38687c4f7442f25242a5a9eed63dfcc7a06b4ec",
-    "expressions/presets/non_yukkuri_rave.json": "de1ec6ab2fd8f9104a96153edd991c8979cdeec40ce2982efb8156a56bc2b626"
+    "expressions/parts/75d73cbd8f92710e3ea1.png": "f23113f9f1b9930f2a16dd49a492ee2cdee0232c83eb629b99f224243f7e1b42",
+    "expressions/presets/non_yukkuri_rave.json": "ec2978eb4658982a67b636a31d1252471c2db092851740de422b6f521d62f3fa"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",
