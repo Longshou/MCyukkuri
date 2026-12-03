@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| F5 鬓发发根一节不受离皮推移 | `.worktrees/wp-hair-root-tuck` | src/main/java/**/pose/HairSim.java |
 | F8 非油症发狂脸换笑嘴 | `.worktrees/wp-non-yu-mouth` | non_yukkuri_rave face sources |
 
 ## 计划与优先级（12-03）
