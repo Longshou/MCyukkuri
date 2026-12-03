@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.pet;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.coordination.DeadlineMap;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -45,7 +46,7 @@ public final class PetScenes {
     public static boolean act(YukkuriEntity y, YukkuriAction action, String face, String event, int ticks, Entity look) {
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
         if (!y.showReaction(action, face, "", ticks, FaceTier.Tier.ofTicks(ticks))) return false;
-        if (!event.isEmpty()) y.speakCue(BadgeSocial.reactionLine(y, event, look));
+        if (!event.isEmpty()) y.speakCueTo(BadgeSocial.reactionLine(y, event, look), null, look);
         return true;
     }
 
@@ -53,9 +54,10 @@ public final class PetScenes {
     public static boolean say(YukkuriEntity y, YukkuriAction action, String face, String event, Entity look) {
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
         if (!y.showReaction(action, face, "", action.durationTicks(), FaceTier.Tier.ofTicks(action.durationTicks()))
-                || !y.speakCue(BadgeSocial.reactionLine(y, event, look), null, 2)) return false;
+                || !y.speakCueTo(BadgeSocial.reactionLine(y, event, look), null, 2, look)) return false;
         var line = NativeDialogue.byKey(y.getDialogueKey());
-        return line != null && line.events().contains(event);
+        return line != null && (line.events().contains(event)
+                || line.events().contains(SpeechAddress.toward(event, y.humanRelation(look))));
     }
 
     /** Action + face + line in one go; a looping action is ended after ticks, and the animal keeps glancing at look (may be null) meanwhile. */
@@ -63,7 +65,7 @@ public final class PetScenes {
         if (!(y.level() instanceof ServerLevel level) || !y.isAlive()) return;
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
         boolean played = action != null && y.playAction(action);
-        if (face != null) y.showReaction(face, event == null ? "" : BadgeSocial.reactionLine(y, event, look), FaceTier.Tier.ofTicks(ticks));
+        if (face != null) y.showReaction(face, event == null ? "" : BadgeSocial.reactionLine(y, event, look), FaceTier.Tier.ofTicks(ticks), look);
         long start = y.getAnimationStartTick();
         boolean loops = played && YukkuriAction.byId(action).map(YukkuriAction::loops).orElse(false);
         if (!loops && look == null) return;

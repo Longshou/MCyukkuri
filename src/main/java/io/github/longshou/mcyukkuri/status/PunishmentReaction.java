@@ -43,7 +43,7 @@ public final class PunishmentReaction {
 
         void show(YukkuriEntity body, LivingEntity focus) {
             body.getLookControl().setLookAt(focus, 30, 30);
-            body.forceReaction(action, face, line);
+            body.forceReaction(action, face, line, focus);
         }
     }
 
@@ -106,7 +106,7 @@ public final class PunishmentReaction {
             case DEFIANT -> defiantLine;
             case PLEAD -> "handover_plea";
             default -> response.line;
-        });
+        }, other);
         return response.name();
     }
 

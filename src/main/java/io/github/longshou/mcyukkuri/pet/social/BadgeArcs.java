@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.function.BooleanSupplier;
@@ -205,7 +206,8 @@ public final class BadgeArcs {
             Staging.sweat(holder);
             reply = "scared";
         } else if (kind) {
-            face = "happy"; line = "badge_show_kind";
+            face = "happy";
+            line = SpeechAddress.toward("badge_show_kind", holder.humanRelation(holder.pet().owner(), false));
             PetScenes.act(holder, envy ? "bow" : "greet", face, line, 60, peer);
             reply = envy ? "comforted" : "kind";
         } else if (confidence * (1 - wariness) >= .55) {

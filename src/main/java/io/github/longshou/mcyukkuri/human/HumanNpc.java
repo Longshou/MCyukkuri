@@ -1421,7 +1421,7 @@ public final class HumanNpc extends PathfinderMob {
     }
 
     public boolean applyDose(YukkuriEntity patient, TreatmentItem.Kind dose) {
-        boolean applied = getMainHandItem().is(TreatmentItem.doseItem(dose)) && TreatmentItem.apply(patient, dose);
+        boolean applied = getMainHandItem().is(TreatmentItem.doseItem(dose)) && TreatmentItem.apply(patient, dose, this);
         if (applied) getMainHandItem().shrink(1);
         GameplayLog.event(this, "npc-care", "action=treatment target={} treatment={} medicine={} reserved=1 result={}",
                 patient.getUUID(), dose, medicine, applied ? "applied" : "refused");

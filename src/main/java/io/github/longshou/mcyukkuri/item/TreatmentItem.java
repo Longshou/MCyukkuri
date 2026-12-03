@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -34,11 +35,12 @@ public final class TreatmentItem extends Item {
         return body.needsPhysicalRestoration() ? Kind.ORANGE_JUICE : null;
     }
     /** Player items, NPC supplies and diagnostic commands use the same treatment and successful-dose effects. */
-    public static boolean apply(YukkuriEntity entity, Kind kind) {
+    public static boolean apply(YukkuriEntity entity, Kind kind) { return apply(entity, kind, null); }
+    public static boolean apply(YukkuriEntity entity, Kind kind, Entity healer) {
         boolean applied=switch(kind){
-            case ORANGE_JUICE -> entity.body().restorePhysical();
-            case MOLD_REMOVER -> entity.body().removeMold();
-            case FLOUR_PASTE -> entity.body().repairScars();
+            case ORANGE_JUICE -> entity.body().restorePhysical(healer);
+            case MOLD_REMOVER -> entity.body().removeMold(healer);
+            case FLOUR_PASTE -> entity.body().repairScars(healer);
         };
         if(applied&&kind==Kind.ORANGE_JUICE)entity.status().orangeRestored();
         return applied;
@@ -51,7 +53,7 @@ public final class TreatmentItem extends Item {
                 return InteractionResult.FAIL;
             }
             int before=stack.getCount();
-            boolean applied=apply(entity,kind);
+            boolean applied=apply(entity,kind,player);
             if(!applied){
                 String blocked=entity.body().treatmentBlockReason();
                 String reason=blocked.equals("none")
@@ -63,7 +65,7 @@ public final class TreatmentItem extends Item {
                             player.getUUID(),kind,reason,before,entity.getHealth(),entity.getMaxHealth(),entity.body().wounds().size(),
                             entity.status().marks().scarCount(),entity.body().mold()});
                 // A freshly hurt animal is still bolting or curled up for a few seconds; say so instead of failing silently.
-                if(entity.isPanicking()){ entity.mind().felt(EmotionEvent.FRIGHTENED); entity.showReaction("surprise","afraid",FaceTier.Tier.SHORT); }
+                if(entity.isPanicking()){ entity.mind().felt(EmotionEvent.FRIGHTENED); entity.showReaction("surprise","afraid",FaceTier.Tier.SHORT,player); }
                 else InteractionDispatch.refuse(player,entity,"treatment","condition");
                 return InteractionResult.FAIL;
             }

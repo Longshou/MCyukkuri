@@ -43,12 +43,12 @@ final class WheelAnswers {
     }
 
     /** Shows the beat with its line. The designed event's lines are split by the beat its numbers chose (the variant), so the line is
-     *  picked in that variant and always fits the face; a stand-in or a shared event (afraid, busy) speaks by temperament as before. */
-    static boolean show(YukkuriEntity pet, AnswerBeat beat) {
+     *  picked in that variant and always fits the face; a stand-in or a shared event (afraid, busy) speaks by temperament and owner relation. */
+    static boolean show(YukkuriEntity pet, AnswerBeat beat, Player listener) {
         String line = lineFor(beat);
-        if (line.isEmpty() || line.equals(beat.interim())) return pet.showReaction(beat.face(), line, beat.tier());
+        if (line.isEmpty() || line.equals(beat.interim())) return pet.showReaction(beat.face(), line, beat.tier(), listener);
         boolean shown = pet.showReaction(beat.face(), "", beat.tier());
-        if (shown) pet.speakCue(line, beat.variant());
+        if (shown) pet.speakCueTo(line, beat.variant(), listener);
         return shown;
     }
 
@@ -75,7 +75,7 @@ final class WheelAnswers {
         boolean escalated = pet.pet().care().clickContinues(pet.level().getGameTime(), action);
         var beat = AnswerBeat.refusal(reason, INVITE.contains(action), stats(pet, owner), escalated);
         turnTo(owner, pet);
-        boolean shown = show(pet, beat);
+        boolean shown = show(pet, beat, owner);
         GameplayLog.event(pet, "interaction", "event {} reason={} action={} variant={} face={} shown={} escalated={} player={}",
                 beat.event(), reason, action.key(), beat.variant(), beat.face(), shown, escalated, owner.getUUID());
     }

@@ -585,7 +585,7 @@ public final class YukkuriSocial implements MotorOwner {
         var clip = plead ? YukkuriAction.BEG : YukkuriAction.SHY;
         if (!plead) humanEscapeStand = Reactions.escapeStand(entity, person, 4, Set.of());
         duration = ClipMarkers.of(clip.id()).length();
-        entity.showReaction(clip, plead ? "teary_smile" : "side_teary", plead ? "tool_appease" : "afraid");
+        entity.showReaction(clip, plead ? "teary_smile" : "side_teary", plead ? "tool_appease" : "afraid", person);
         GameplayLog.event(entity, "social", "tool response target={} tool={} choice={} appeal={} caution={} escape={}",
                 person.getUUID(), ((OperationToolItem) person.getMainHandItem().getItem()).tool().id,
                 plead ? "plead" : "withdraw", appeal, caution, humanEscapeStand);
@@ -1100,7 +1100,7 @@ public final class YukkuriSocial implements MotorOwner {
             boolean afraid = wariness >= .62;
             if (afraid) entity.mind().felt(EmotionEvent.FRIGHTENED);
             if (visitor(target)) entity.pet().lessons().performed(Ability.GREETING, false);
-            if (chooseHumanEscape(wariness)) entity.showReaction(afraid ? "surprise" : "angry", afraid ? "afraid" : "", FaceTier.Tier.MEDIUM);
+            if (chooseHumanEscape(wariness)) entity.showReaction(afraid ? "surprise" : "angry", afraid ? "afraid" : "", FaceTier.Tier.MEDIUM, target);
             return;
         }
         // An empty stand after selection is the bounded cower. Keep it until the reaction or contact ends.
@@ -1127,7 +1127,7 @@ public final class YukkuriSocial implements MotorOwner {
         humanEscapeStand = null;
         EcologyMovement.halt(entity);
         duration = elapsed + 40;
-        if (wariness >= .62) entity.showReaction("teary", "afraid", FaceTier.Tier.SHORT);
+        if (wariness >= .62) entity.showReaction("teary", "afraid", FaceTier.Tier.SHORT, target);
         else entity.showReaction(YukkuriAction.MOOD_FLICK, "angry", "", 40, FaceTier.Tier.SHORT);
         GameplayLog.event(entity, "social", "human retreat identity={} player={} wariness={} moving=false response=cower",
                 entity.status().identity().id(), target.getUUID(), wariness);

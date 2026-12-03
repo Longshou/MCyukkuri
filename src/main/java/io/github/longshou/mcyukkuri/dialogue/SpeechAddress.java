@@ -1,24 +1,113 @@
 package io.github.longshou.mcyukkuri.dialogue;
 
+import io.github.longshou.mcyukkuri.social.BondLevels;
+import io.github.longshou.mcyukkuri.social.OwnerFear;
+import java.util.Set;
+
 /**
  * Forms of address (komicolle 40720 floor 11518764): the term depends on the relation and on whether the other
  * party is well liked ("人类先生 / 大哥哥 / 大姐姐 / 饲主先生" versus a wary warning; only an elder draws the
- * insults "臭老太婆 / 糞老頭"). Family terms are a
- * project design (the lecture does not list them). Each method returns a dialogue event; the tier chosen by the
- * speaker's age supplies the babble, half-mature or adult wording.
+ * insults "臭老太婆 / 糞老頭"). Family terms are a project design (the lecture does not list them).
+ * Also owns the shared pet-to-owner relationship classification and owner-addressed event routing.
  */
 public final class SpeechAddress {
-    public enum HumanRelation { OWNER, FRIEND, STRANGER, HOSTILE }
+    public enum HumanRelation {
+        OWNER_FOND, OWNER_WARY, OWNER_HOSTILE, FRIEND, STRANGER, HOSTILE;
+
+        /** Whether this relation addresses the speaker's own owner. */
+        public boolean owner() {
+            return this == OWNER_FOND || this == OWNER_WARY || this == OWNER_HOSTILE;
+        }
+
+        /** Whether this relation permits hostile address (non-owner hostile or sustained ill-treatment owner). */
+        public boolean hostile() {
+            return this == OWNER_HOSTILE || this == HOSTILE;
+        }
+    }
+
     public enum Kin { MOTHER, FATHER, PARTNER, CHILD, ELDER_SIBLING, YOUNGER_SIBLING, LEADER }
+
+    /** Variants gated to a specific relation or identity (never picked by arbitrary fallthrough). */
+    public static final Set<String> ADDRESS_VARIANTS = Set.of("hostile", "wary", "fond", "wild", "pet", "stray");
+
+    /**
+     * Classifies a yukkuri's relation to a human from existing bond and owner-fear numbers.
+     * For an owned pet, {@link HumanRelation#OWNER_HOSTILE} requires sustained ill treatment (both
+     * {@code fear >= BondLevels.AFFECTION_FEAR_LIMIT} and {@code closeness < BondLevels.TRUST_AT_MINUS_5});
+     * a pet that dreads its owner ({@code dread >= OwnerFear.SHRINK_DREAD}) without broken closeness is
+     * {@link HumanRelation#OWNER_WARY} and never uses hostile address terms.
+     */
+    public static HumanRelation relation(boolean owned, int fear, int closeness, double dread, boolean cruelNpc) {
+        if (owned) {
+            if (fear >= BondLevels.AFFECTION_FEAR_LIMIT && closeness < BondLevels.TRUST_AT_MINUS_5) {
+                return HumanRelation.OWNER_HOSTILE;
+            }
+            return dread >= OwnerFear.SHRINK_DREAD ? HumanRelation.OWNER_WARY : HumanRelation.OWNER_FOND;
+        }
+        if (fear >= BondLevels.AFFECTION_FEAR_LIMIT || closeness < BondLevels.TRUST_AT_MINUS_5) return HumanRelation.HOSTILE;
+        if (closeness >= BondLevels.TRUST_FAMILIAR) return HumanRelation.FRIEND;
+        return cruelNpc ? HumanRelation.HOSTILE : HumanRelation.STRANGER;
+    }
+
+    /** Convenience pure relation helper for a pet's own owner from attachment, obedience, fear and closeness. */
+    public static HumanRelation ownerRelation(int attachment, int obedience, int fear, int closeness) {
+        return relation(true, fear, closeness, OwnerFear.dread(fear, OwnerFear.tie(attachment, obedience)), false);
+    }
 
     public static String human(HumanRelation relation, boolean female, boolean elder) {
         return switch (relation) {
-            case OWNER -> "addr_human_owner";
+            case OWNER_FOND, OWNER_WARY -> "addr_human_owner";
             case FRIEND -> female ? "addr_human_sis" : "addr_human_bro";
             case STRANGER -> "addr_human_kind";
             // Insults only fit an elder; anyone else gets a wary warning, never the cheerful stranger welcome.
-            case HOSTILE -> elder ? (female ? "addr_human_hostile_old" : "addr_human_hostile_man") : "addr_human_hostile_wary";
+            case OWNER_HOSTILE, HOSTILE -> elder ? (female ? "addr_human_hostile_old" : "addr_human_hostile_man") : "addr_human_hostile_wary";
         };
+    }
+
+    /**
+     * Maps a shared event to its owner-addressed counterpart when the listener or cause is the pet's owner.
+     * Non-owner relations and unmapped events return {@code event} unchanged.
+     */
+    public static String toward(String event, HumanRelation relation) {
+        if (event == null || event.isEmpty() || relation == null || !relation.owner()) return event;
+        return ownerEvent(event);
+    }
+
+    /** Owner-addressed event id for a mapped shared event, or {@code event} unchanged if unmapped. */
+    public static String ownerEvent(String event) {
+        if (event == null) return null;
+        return switch (event) {
+            case "afraid" -> "afraid_owner";
+            case "plea_spare" -> "plea_spare_owner";
+            case "tool_appease" -> "tool_appease_owner";
+            case "treated" -> "treated_owner";
+            case "wounded" -> "wounded_owner";
+            case "pet_report_owner" -> "pet_report_calm_owner";
+            case "pet_report_hurt" -> "pet_report_hurt_owner";
+            case "badge_show_kind" -> "badge_show_kind_owner";
+            default -> event;
+        };
+    }
+
+    /** Whether {@code event} is one of the owner-addressed routed events. */
+    public static boolean isOwnerEvent(String event) {
+        if (event == null) return false;
+        return switch (event) {
+            case "afraid_owner", "plea_spare_owner", "tool_appease_owner", "treated_owner",
+                 "wounded_owner", "pet_report_calm_owner", "pet_report_hurt_owner", "badge_show_kind_owner" -> true;
+            default -> false;
+        };
+    }
+
+    /** Whether {@code variant} is gated to a specific listener relation or speaker identity. */
+    public static boolean isAddressVariant(String variant) {
+        if (variant == null) return false;
+        return ADDRESS_VARIANTS.contains(variant) || variant.startsWith("pet_") || variant.startsWith("stray_");
+    }
+
+    /** Whether a Chinese dialogue text contains harsh or non-owner generic human address terms. */
+    public static boolean hasHarshAddress(String text) {
+        return text != null && (text.contains("家伙") || text.contains("人类") || text.contains("你这"));
     }
 
     public static String kin(Kin kin) {

@@ -45,7 +45,7 @@ public final class LearnedFear {
                 body -> body!=victim && body!=holder && eligible(body) && !body.operations().active()
                         && body.distanceToSqr(victim)<=WITNESS_RANGE*WITNESS_RANGE
                         && body.hasLineOfSight(victim) && body.hasLineOfSight(holder))) {
-            if (remember(witness, victim, holder, incident)) witness.showReaction("afraid","afraid",FaceTier.Tier.SHORT);
+            if (remember(witness, victim, holder, incident)) witness.showReaction("afraid","afraid",FaceTier.Tier.SHORT, holder);
         }
     }
 
@@ -150,8 +150,8 @@ public final class LearnedFear {
             // The blow was its warning: a struck body sets off at once.
             if (struck) { ticks=WARNING_TICKS-1; return; }
             if (holder != null && body.pet().ownedBy(holder.getUUID()))
-                body.showReaction(YukkuriAction.TREMBLE, "afraid", "afraid", WARNING_TICKS, FaceTier.Tier.ofTicks(WARNING_TICKS));
-            else body.showReaction("afraid","afraid",FaceTier.Tier.SHORT);
+                body.showReaction(YukkuriAction.TREMBLE, "afraid", "afraid", WARNING_TICKS, FaceTier.Tier.ofTicks(WARNING_TICKS), holder);
+            else body.showReaction("afraid","afraid",FaceTier.Tier.SHORT, holder);
             GameplayLog.limited(body,"threat","learned_cue",200,"learned retreat cue holder={} fire={}",
                     holder==null?null:holder.getUUID(),fire);
         }
@@ -224,7 +224,7 @@ public final class LearnedFear {
                 home=true;
                 ticks=NEST_BUDGET-SETTLE;
                 SurfaceApproach.halt(body);
-                body.showReaction(YukkuriAction.TREMBLE,"afraid","afraid",SETTLE,FaceTier.Tier.ofTicks(SETTLE));
+                body.showReaction(YukkuriAction.TREMBLE,"afraid","afraid",SETTLE,FaceTier.Tier.ofTicks(SETTLE), holder);
             }
         }
 

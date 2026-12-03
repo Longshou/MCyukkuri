@@ -102,7 +102,7 @@ final class StruckResponse implements MotorOwner {
                 seal.commit(danger, home.contains(body.blockPosition()) ? DenSeal.Side.INSIDE : DenSeal.Side.OUTSIDE);
                 startFlight(danger);
                 body.struckReaction(EcologyPresentation.action(Behaviors.NEST_PRESS), "teary",
-                        ReactionSpeech.struck(StruckStance.SEAL, loss > 0, false, false), 20);
+                        ReactionSpeech.struck(StruckStance.SEAL, loss > 0, false, false), 20, danger);
             } else startRetreat(danger, ReactionSpeech.struck(StruckStance.SEAL, loss > 0, false, false));
             GameplayLog.event(body, "threat", "struck stance=SEAL attacker={} loss={}", danger.getUUID(), loss);
             return StruckStance.SEAL;
@@ -228,7 +228,7 @@ final class StruckResponse implements MotorOwner {
     private void hold(YukkuriAction action, String face, String line, int duration) {
         until = start + duration;
         body.getLookControl().setLookAt(actor, 30, 30);
-        body.struckReaction(action, face, line, duration);
+        body.struckReaction(action, face, line, duration, actor);
     }
 
     private int startFlight(LivingEntity danger) {
@@ -254,7 +254,7 @@ final class StruckResponse implements MotorOwner {
     private void startRetreat(LivingEntity danger, String line) {
         int ticks = startFlight(danger);
         if (body.status().reactions().threat().airEscape(danger)) body.predator().withdraw(danger);
-        body.struckReaction(YukkuriAction.STARTLE, startledFace(), line, ticks);
+        body.struckReaction(YukkuriAction.STARTLE, startledFace(), line, ticks, danger);
     }
 
     /** Its own owner struck it and its own nest is in reach with the way clear of the owner: it goes home rather than bolting. */
@@ -265,7 +265,7 @@ final class StruckResponse implements MotorOwner {
         homeAt = body.level().getGameTime();
         body.setLastHurtByMob(danger);
         body.mind().feeling().frightened(threatPower(danger));
-        body.struckReaction(YukkuriAction.STARTLE, startledFace(), ReactionSpeech.struck(StruckStance.FLEE, hurt, false, false), 20);
+        body.struckReaction(YukkuriAction.STARTLE, startledFace(), ReactionSpeech.struck(StruckStance.FLEE, hurt, false, false), 20, danger);
         return true;
     }
 

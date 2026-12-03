@@ -388,7 +388,7 @@ public final class Reactions {
             familyAlarmActive = role != AlarmRole.NONE;
             familyFleeSpoken = false;
             calmLostSince = 0;
-            y.showReaction("surprise", event, FaceTier.Tier.ofTicks(ticks));
+            y.showReaction("surprise", event, FaceTier.Tier.ofTicks(ticks), danger);
         }
 
         /** Kin and friends within earshot learn of the danger even without seeing it; those who already know are not told again. */

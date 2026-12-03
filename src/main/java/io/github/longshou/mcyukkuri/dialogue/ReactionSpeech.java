@@ -53,7 +53,7 @@ public final class ReactionSpeech {
         return switch (event) {
             case "badge_envy", "badge_envy_snark" -> otherRank > ownRank ? event : "";
             case "badge_admire", "badge_glance", "badge_ask", "badge_pull_back" -> otherRank > 0 ? event : "";
-            case "badge_proud", "badge_show_kind" -> ownRank > 0 ? event : "";
+            case "badge_proud", "badge_show_kind", "badge_show_kind_owner" -> ownRank > 0 ? event : "";
             case "badge_pity" -> otherIdentity != null && otherRank == 0 ? event : "";
             case "badge_retort", "badge_plaza_retort" -> otherIdentity != null && otherIdentity.free() ? event : "puff";
             case "badge_mock" -> otherIdentity != null && otherIdentity.companion() ? event : "";

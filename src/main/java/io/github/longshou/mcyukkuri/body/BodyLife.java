@@ -43,6 +43,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -221,7 +222,8 @@ public final class BodyLife {
     /** A body carrying a wound orange juice treats; a healthy one carries none. */
     public boolean hasJuiceTreatableWound(){return wounds.stream().anyMatch(BodyLife::juiceTreats);}
     /** Orange juice heals every injury grade and sole damage; existing scars are repaired with flour paste. */
-    public boolean restorePhysical() {
+    public boolean restorePhysical() { return restorePhysical(null); }
+    public boolean restorePhysical(Entity healer) {
         if(!treatmentAllowed() || !needsPhysicalRestoration())return false;
         if(!entity.operations().releasePinForTreatment())return false;
         int cleared=wounds.size();boolean mended=footBurned||footScorch>0;
@@ -233,10 +235,11 @@ public final class BodyLife {
         int scars=entity.status().marks().scarCount()+(int)wounds.stream().filter(w->w.kind()==WoundKind.SCAR).count();
         GameplayLog.event(entity,"body","orange juice cleared {} wound(s){}; health {}/{} (before {}); scars remaining {}",
                 cleared,mended?" and mended the sole":"",entity.getHealth(),entity.getMaxHealth(),before,scars);
-        entity.mind().felt(EmotionEvent.TREATED);entity.showReaction("happy","treated",FaceTier.Tier.MEDIUM);return true;
+        entity.mind().felt(EmotionEvent.TREATED);entity.showReaction("happy","treated",FaceTier.Tier.MEDIUM,healer);return true;
     }
     /** Remove healed scars without changing open wounds, health or dirt, including scars in old wound lists. */
-    public boolean repairScars(){
+    public boolean repairScars(){ return repairScars(null); }
+    public boolean repairScars(Entity healer){
         if(!treatmentAllowed())return false;
         var marks=entity.status().marks();
         if(marks.scarCount()==0&&wounds.stream().noneMatch(w->w.kind()==WoundKind.SCAR))return false;
@@ -244,22 +247,23 @@ public final class BodyLife {
         int cleared=marks.scarCount()+legacy;marks.clearScars();wounds.removeIf(w->w.kind()==WoundKind.SCAR);
         GameplayLog.event(entity,"body","flour paste cleared {} scar(s) (legacy {}); wounds remaining {}; health {}/{}",
                 cleared,legacy,wounds.size(),entity.getHealth(),entity.getMaxHealth());
-        refreshWounds();entity.mind().felt(EmotionEvent.TREATED); entity.showReaction("happy","treated",FaceTier.Tier.MEDIUM);return true;
+        refreshWounds();entity.mind().felt(EmotionEvent.TREATED); entity.showReaction("happy","treated",FaceTier.Tier.MEDIUM,healer);return true;
     }
     /**
      * Mould is a death sentence once it has gone deep (komicolle 11518802). The remover cures the early and middle stages in one
      * dose; a late stage is set back to early (a second dose then cures it); the terminal stage cannot be treated.
      */
-    public boolean removeMold() {
+    public boolean removeMold() { return removeMold(null); }
+    public boolean removeMold(Entity healer) {
         if(!treatmentAllowed()||mold==0||mold>=MOLD_TERMINAL)return false;
         int before=mold;
         moldContact=0;
         if(mold<=MOLD_CURABLE){
             mold=moldExposure=moldSpread=noticedMoldTier=0;
             entity.skills().practise(Ability.MOLD_LORE, SkillMath.pointsForGrade(1, Ability.MOLD_LORE.graded), "cured");
-            entity.mind().felt(EmotionEvent.TREATED); entity.showReaction("happy","treated",FaceTier.Tier.MEDIUM);
+            entity.mind().felt(EmotionEvent.TREATED); entity.showReaction("happy","treated",FaceTier.Tier.MEDIUM,healer);
         }
-        else{mold=MOLD_LATE_RESET;moldSpread=0;entity.showReaction("teary","treated",FaceTier.Tier.MEDIUM);} // partial relief: thanks, not a blow's pain
+        else{mold=MOLD_LATE_RESET;moldSpread=0;entity.showReaction("teary","treated",FaceTier.Tier.MEDIUM,healer);} // partial relief: thanks, not a blow's pain
         entity.syncBody();GameplayLog.event(entity,"body","mold remover changed stage {} -> {}",before,mold);return true;
     }
     public void setMold(int level){mold=Math.clamp(level,0,MOLD_TERMINAL);moldSpread=0;entity.syncBody();}

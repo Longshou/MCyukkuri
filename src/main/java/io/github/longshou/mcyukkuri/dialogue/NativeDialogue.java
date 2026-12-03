@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.IntUnaryOperator;
+import java.util.function.Predicate;
 import net.minecraft.util.RandomSource;
 
 /** Packaged, curated native dialogue. No client types or Mod dialogue fallback. */
@@ -85,6 +86,31 @@ public final class NativeDialogue {
         };
         return fallback != null ? fallback : EVENTS.getOrDefault(indexKey("*", "*", null, event), List.of());
     }
+    /** Resolved event id and candidate lines after owner-relation routing and safe fallback. */
+    public record Resolved(String event, List<Line> choices) {}
+
+    /**
+     * Routes {@code event} through {@link SpeechAddress#toward} when addressing the owner.
+     * Falls back to the shared event ONLY when the owner event has no line for this speaker's species/tier
+     * AND only to shared lines whose Chinese text carries no harsh or generic human address.
+     */
+    public static Resolved resolve(String species, String tier, String quirk, String event, SpeechAddress.HumanRelation relation) {
+        String routed = SpeechAddress.toward(event, relation);
+        if (routed.equals(event)) return new Resolved(event, choices(species, tier, quirk, event));
+        var ownerChoices = choices(species, tier, quirk, routed);
+        if (!ownerChoices.isEmpty()) return new Resolved(routed, ownerChoices);
+        var sharedChoices = choices(species, tier, quirk, event);
+        return resolveFallback(routed, ownerChoices, event, sharedChoices, line -> SpeechAddress.hasHarshAddress(ZhCn.TEXT.get(line.key())));
+    }
+
+    /** Pure fallback resolution for owner-routed events: shared lines with harsh/generic address are never admitted. */
+    static Resolved resolveFallback(String ownerEvent, List<Line> ownerChoices, String sharedEvent, List<Line> sharedChoices,
+                                    Predicate<Line> hasHarsh) {
+        if (!ownerChoices.isEmpty()) return new Resolved(ownerEvent, ownerChoices);
+        var safe = sharedChoices.stream().filter(line -> !hasHarsh.test(line)).toList();
+        return new Resolved(sharedEvent, safe);
+    }
+
     /** Prefer a line neighbours haven't just said, then a fresh line in this voice, then the least recently spoken. */
     public static Line select(List<Line> choices, String style, List<String> recent, Set<String> nearby, RandomSource random) {
         return select(choices, style == null ? List.of("plain") : List.of(style, "plain"), recent, nearby, random);
@@ -95,9 +121,25 @@ public final class NativeDialogue {
         return selectLine(choices, styleOrder, recent, nearby, random::nextInt);
     }
 
+    static boolean isAddressCarrying(List<Line> choices) {
+        for (Line line : choices) {
+            if (SpeechAddress.isAddressVariant(line.variant())) return true;
+            for (String ev : line.events()) {
+                if (SpeechAddress.isOwnerEvent(ev)) return true;
+            }
+        }
+        return false;
+    }
+
     static Line selectLine(List<Line> choices, List<String> styleOrder, List<String> recent, Set<String> nearby, IntUnaryOperator nextInt) {
-        var candidates = choices.stream().filter(line -> !nearby.contains(line.key())).toList();
-        if (candidates.isEmpty()) candidates = choices;
+        if (choices.isEmpty()) return null;
+        boolean addressCarrying = isAddressCarrying(choices);
+        List<Line> allowed = addressCarrying
+                ? choices.stream().filter(line -> line.variant() == null || "plain".equals(line.variant()) || styleOrder.contains(line.variant())).toList()
+                : choices;
+        if (allowed.isEmpty()) return null;
+        var candidates = allowed.stream().filter(line -> !nearby.contains(line.key())).toList();
+        if (candidates.isEmpty()) candidates = allowed;
         var fresh = candidates.stream().filter(line -> !recent.contains(line.key())).toList();
         if (fresh.isEmpty()) return Collections.min(candidates, Comparator.comparingInt(line -> recent.indexOf(line.key())));
         List<Line> pool = List.of();
@@ -107,7 +149,10 @@ public final class NativeDialogue {
             if (!pool.isEmpty()) break;
         }
         if (pool.isEmpty()) pool = fresh.stream().filter(line -> line.variant() == null).toList();
-        if (pool.isEmpty()) pool = fresh;
+        if (pool.isEmpty()) {
+            if (addressCarrying) return null;
+            pool = fresh;
+        }
         return pool.get(pool.size() == 1 ? 0 : nextInt.applyAsInt(pool.size()));
     }
     /** Whether this exact tier (no fallback) has a line for the event. */
@@ -115,8 +160,8 @@ public final class NativeDialogue {
     public static int priority(String event) {
         return switch (event) {
             case "family_alarm_call", "family_alarm_answer" -> 4;
-            case "wounded", "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
-                    "hurt_plea", "plea_spare", "afraid", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "birth", "non_yukkuri", "renamed_upset",
+            case "wounded", "wounded_owner", "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
+                    "hurt_plea", "plea_spare", "plea_spare_owner", "afraid", "afraid_owner", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "birth", "non_yukkuri", "renamed_upset",
                     "dying_kin", "kin_dying", "sacrifice",
                     "offer_ask", "offer_insist", "offer_give", "offer_refuse", "offer_eat", "offer_grief", "offer_spared",
                     "boat_rock_startle", "water_help", "hull_feels_heavy_warm", "hull_feels_heavy_cold",
@@ -125,7 +170,7 @@ public final class NativeDialogue {
                     "self_rescue_climb", "self_rescue_slip", "hat_drifting", "hat_out_of_reach", "hurt",
                     "sole_burned" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded
             // The stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
-            case "gentle", "nuzzle", "airborne", "fed", "returned_accessory", "treated", "newborn", "hatched", "awake", "lesson_learned",
+            case "gentle", "nuzzle", "airborne", "fed", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
                     "glass_wait", "glass_child_answer", "glass_ram", "search_family" -> 2;
             case "give_up_search" -> 3;
@@ -160,12 +205,12 @@ public final class NativeDialogue {
                  // Matchmaking, permit, badge-wearing, basket, spray and wild-plea reactions are one-off moments tied to a player action.
                  "date_meet", "date_fond", "permit_glad", "courtship_held", "badge_pinned", "badge_taken", "spray_drowsy",
                  "basket_refuse", "basket_refuse_guarded", "basket_refuse_defiant", "basket_refuse_weary", "basket_enter", "basket_exit",
-                 "handover_plea", "tool_appease", "scorn_hurt", "refuse", "wash_refuse", "receive_mash",
-                 "thunder", "deibu_developed", "wild_plea_keep", "pet_report_owner",
+                 "handover_plea", "tool_appease", "tool_appease_owner", "scorn_hurt", "refuse", "wash_refuse", "receive_mash",
+                 "thunder", "deibu_developed", "wild_plea_keep", "pet_report_owner", "pet_report_calm_owner",
                  "predator_restrain", "predator_obey", "predator_defy", "predator_screech",
                  // Badge social arcs: every beat's line must stay in step with its animation, so none may be swallowed by the quiet-gap rule.
-                 "badge_envy", "badge_admire", "badge_glance", "badge_ask", "badge_show_kind", "badge_pull_back", "badge_envy_snark", "badge_humble",
-                 "badge_thanks", "badge_mock", "badge_retort", "badge_plaza_retort", "pet_report_hurt", "plea_sad",
+                 "badge_envy", "badge_admire", "badge_glance", "badge_ask", "badge_show_kind", "badge_show_kind_owner", "badge_pull_back", "badge_envy_snark", "badge_humble",
+                 "badge_thanks", "badge_mock", "badge_retort", "badge_plaza_retort", "pet_report_hurt", "pet_report_hurt_owner", "plea_sad",
                  "badge_pity", "elder_warn", "elder_kind", "caught_guilty", "scolded",
                  // The pet's awe of its owner: rule-change answers, witness reactions, holding back, penance beats and secret-brood responses.
                  "rule_tighten", "rule_tighten_sad", "rule_cower", "rule_sulk", "rule_yield", "rule_loosen", "rule_grateful",

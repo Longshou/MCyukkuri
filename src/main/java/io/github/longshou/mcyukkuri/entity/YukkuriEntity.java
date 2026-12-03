@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.body.BodyLife;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.dialogue.DialogueStyle;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.dialogue.SpeechCount;
 import io.github.longshou.mcyukkuri.dialogue.SpeechTiming;
 import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
@@ -100,6 +101,7 @@ import io.github.longshou.mcyukkuri.social.GriefLife;
 import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
 import io.github.longshou.mcyukkuri.social.PairContact;
 import io.github.longshou.mcyukkuri.social.SelfOffering;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.KeepsakeLife;
 import io.github.longshou.mcyukkuri.social.TreasureLife;
 import io.github.longshou.mcyukkuri.social.WoundComfort;
@@ -269,7 +271,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private DelayedCue pendingSpeech;
     private int pendingSpeechTicks, pendingSpeechFloor;
     private record TurnSpeech(String event, String tier, String style, long dueTick, long expiresAt, long plannedEnd,
-                              java.util.function.Consumer<Boolean> result, boolean owner) {}
+                              java.util.function.Consumer<Boolean> result, boolean owner, SpeechAddress.HumanRelation relation) {}
     private TurnSpeech turnSpeech;
     /** The tick the owner last acted on this body (a click, a stroke): a line begun that same tick answers it. Never saved. */
     private long ownerActionTick = -1;
@@ -1029,14 +1031,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 var decision = queued.owner() ? SpeechTurn.evaluate(now, 0, now) : SpeechTurn.evaluate(now, nearbyTurnBusyUntil(now), queued.expiresAt());
                 if (decision.speakNow()) {
                     ownerSpeaking = queued.owner();
-                    boolean said = speakInternal(queued.event(), queued.tier(), queued.style(), 0, false, null);
+                    boolean said = speakInternal(queued.event(), queued.tier(), queued.style(), 0, false, null, queued.relation());
                     ownerSpeaking = false;
                     if (queued.result() != null) queued.result().accept(said);
                 } else if (decision.defer()) {
-                    var choices = NativeDialogue.choices(variant.dialogueSpecies(), queued.tier(), myon.quirk(), queued.event());
-                    int dur = choices.isEmpty() ? 60 : choices.getFirst().ticksFor(variant.dialogueSpecies(), queued.tier());
+                    var resolved = NativeDialogue.resolve(variant.dialogueSpecies(), queued.tier(), myon.quirk(), queued.event(), queued.relation());
+                    int dur = resolved.choices().isEmpty() ? 60 : resolved.choices().getFirst().ticksFor(variant.dialogueSpecies(), queued.tier());
                     turnSpeech = new TurnSpeech(queued.event(), queued.tier(), queued.style(),
-                            decision.dueTick(), queued.expiresAt(), decision.dueTick() + dur, queued.result(), false);
+                            decision.dueTick(), queued.expiresAt(), decision.dueTick() + dur, queued.result(), false, queued.relation());
                     extendHoldForTurn(now, decision.dueTick());
                 } else if (queued.result() != null) queued.result().accept(false); // the wait outlived the line
             } else if (queued.result() != null) queued.result().accept(false);
@@ -1220,19 +1222,29 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** An ordinary reaction pose. Movement, active contact and danger can still take priority. */
     public boolean showReaction(YukkuriAction action, String expression, String dialogue) {
+        return showReaction(action, expression, dialogue, (Entity) null);
+    }
+
+    /** An ordinary reaction pose whose line is addressed to {@code listener} via {@link SpeechAddress}. */
+    public boolean showReaction(YukkuriAction action, String expression, String dialogue, Entity listener) {
         int clipTicks = Math.max(1, (int) Math.ceil(action.duration() * 20));
         if (level().isClientSide || !displaces(FaceTier.Tier.ofTicks(clipTicks), urgent(dialogue))) return false;
         startReaction(expression, dialogue, clipTicks);
-        speak(reactionEvent);
+        speakTo(reactionEvent, listener);
         reactionAction = action;
         return true;
     }
 
     /** A clip of {@code clipTicks} with a face of the given tier: the clip owns the reaction ticks, the face's hold goes on after it. */
     public boolean showReaction(YukkuriAction action, String expression, String dialogue, int clipTicks, FaceTier.Tier tier) {
+        return showReaction(action, expression, dialogue, clipTicks, tier, null);
+    }
+
+    /** A clip reaction whose line is addressed to {@code listener} via {@link SpeechAddress}. */
+    public boolean showReaction(YukkuriAction action, String expression, String dialogue, int clipTicks, FaceTier.Tier tier, Entity listener) {
         if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
         startReaction(expression, dialogue, clipTicks, tier, personalHold(tier, expression));
-        speak(reactionEvent);
+        speakTo(reactionEvent, listener);
         reactionAction = action;
         return true;
     }
@@ -1281,17 +1293,25 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A reaction and its line; while a held one runs it is dropped, unless it is pain or danger ({@link #forceReaction}).
      *  An empty or {@code null} dialogue is a face-only reaction: it shows the face and says nothing. */
     public boolean showReaction(String expression, String dialogue, FaceTier.Tier tier) {
+        return showReaction(expression, dialogue, tier, null);
+    }
+    /** A reaction whose line is addressed to {@code listener} via {@link SpeechAddress}. */
+    public boolean showReaction(String expression, String dialogue, FaceTier.Tier tier, Entity listener) {
         if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
-        forceReaction(expression, dialogue, tier);
+        forceReaction(expression, dialogue, tier, listener);
         return true;
     }
     /** A reaction that ends any held one (pain, danger, panic); its line is spoken, or nothing when it has none
      *  ({@code ""} or {@code null}, the entry callers use for a face-only reaction). */
     public void forceReaction(String expression, String dialogue, FaceTier.Tier tier) {
+        forceReaction(expression, dialogue, tier, null);
+    }
+    /** A forced reaction whose line is addressed to {@code listener} via {@link SpeechAddress}. */
+    public void forceReaction(String expression, String dialogue, FaceTier.Tier tier, Entity listener) {
         if (level().isClientSide) return;
         int hold = personalHold(tier, expression);
         startReaction(expression, dialogue, hold, tier, hold);
-        speak(reactionEvent);
+        speakTo(reactionEvent, listener);
     }
     /** The face flight itself shows: a newborn cries, a weak body tears up, anyone else is startled. */
     public String panicFace() { return newbornStage() ? "cry" : body().weak() ? "teary" : "surprise"; }
@@ -1308,9 +1328,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     public void struckReaction(YukkuriAction action, String face, String line, int ticks) {
+        struckReaction(action, face, line, ticks, null);
+    }
+
+    public void struckReaction(YukkuriAction action, String face, String line, int ticks, Entity attacker) {
         reactionStartedAt = level().getGameTime();
         startReaction(face, line, ticks, FaceTier.Tier.ofTicks(ticks), ticks);
-        speak(line, speechTier(), null, NativeDialogue.priority("wounded"));
+        speakInternal(line, speechTier(), null, NativeDialogue.priority("wounded"), true, null, humanRelation(attacker));
         reactionAction = action;
         faceBound = true;
         setAnimation(action, true);
@@ -1354,9 +1378,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return !faceBound && FaceTier.replaces(faceTier, incoming);
     }
     public void forceReaction(YukkuriAction action, String expression, String dialogue) {
+        forceReaction(action, expression, dialogue, (Entity) null);
+    }
+    public void forceReaction(YukkuriAction action, String expression, String dialogue, Entity listener) {
         if (level().isClientSide) return;
         startReaction(expression, dialogue, action.durationTicks());
-        speak(reactionEvent);
+        speakTo(reactionEvent, listener);
         reactionAction = action;
     }
     /** A forced clip of the action's length with a face of the given tier: the clip plays for its length, the face holds for the tier. */
@@ -1428,7 +1455,29 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return event != null && speak(event);
     }
 
+    /** Shared human-address relation toward {@code listener} (null for non-humans or null). */
+    public SpeechAddress.HumanRelation humanRelation(Entity listener) {
+        if (listener instanceof Player || listener instanceof HumanNpc) {
+            return humanRelation(listener.getUUID(), listener instanceof HumanNpc npc && npc.attitude() == HumanNpc.Attitude.CRUEL);
+        }
+        return null;
+    }
+
+    /** Shared human-address relation toward a human identified by UUID. */
+    public SpeechAddress.HumanRelation humanRelation(UUID humanId, boolean cruelNpc) {
+        if (humanId == null) return null;
+        var bond = life().personality().relation(humanId);
+        boolean owned = HumanCommerce.ownedBy(this, humanId);
+        double dread = owned ? SocialDisposition.ownerDread(this, humanId) : 0;
+        return SpeechAddress.relation(owned, bond.fear(), bond.closeness(), dread, cruelNpc);
+    }
+
     public boolean speak(String event) { return speak(event, speechTier()); }
+
+    /** Speak an event addressed to {@code listener}, routing shared events to owner events when {@code listener} is the owner. */
+    public boolean speakTo(String event, Entity listener) {
+        return speakInternal(event, speechTier(), null, 0, true, null, humanRelation(listener));
+    }
 
     /** A timed presentation line cannot consume the random stream of the behavior it accompanies. */
     public boolean speakCue(String event) {
@@ -1440,7 +1489,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     public boolean speakCue(String event, String style, int priorityFloor) {
-        boolean spoken = speak(event, speechTier(), style, priorityFloor);
+        return speakCueTo(event, style, priorityFloor, null);
+    }
+
+    public boolean speakCueTo(String event, String style, Entity listener) {
+        return speakCueTo(event, style, 0, listener);
+    }
+
+    public boolean speakCueTo(String event, String style, int priorityFloor, Entity listener) {
+        boolean spoken = speakInternal(event, speechTier(), style, priorityFloor, true, null, humanRelation(listener));
         if (StatusEvents.trace()) GameplayLog.event(this, "speech", "cue event={} spoken={}", event, spoken);
         return spoken;
     }
@@ -1503,7 +1560,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     private boolean speak(String event, String tier, String style, int priorityFloor) {
-        return speakInternal(event, tier, style, priorityFloor, true, null);
+        return speakInternal(event, tier, style, priorityFloor, true, null, null);
     }
 
     /** Say a cue line, tracing it and reporting its real outcome once: said now, said after the turn it waited for, or not said. */
@@ -1511,7 +1568,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         speakInternal(event, speechTier(), null, 0, true, spoken -> {
             if (StatusEvents.trace()) GameplayLog.event(this, "speech", "cue event={} spoken={}", event, spoken);
             if (result != null) result.accept(spoken);
-        });
+        }, null);
     }
 
     /** Report a line's outcome to the beat waiting for it ({@link #speakCueResolved(String, java.util.function.Consumer)}). */
@@ -1527,7 +1584,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     private boolean speakInternal(String event, String tier, String style, int priorityFloor, boolean allowTurnDefer,
-                                  java.util.function.Consumer<Boolean> outcome) {
+                                  java.util.function.Consumer<Boolean> outcome, SpeechAddress.HumanRelation relation) {
         // An empty event is "no line": a reaction that shows only its face says nothing at all, in every voice
         // (a deficient yukkuri's babble is a line for a real event, not for a missing one).
         // A body frozen stiff says nothing, whatever layer asks (its last words come before the freeze).
@@ -1543,22 +1600,25 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             return said(outcome, true);
         }
         event = mind.voice(event); // a broken mind can only scream
-        var choices = NativeDialogue.choices(variant.dialogueSpecies(), tier, myon.quirk(), event);
-        int basePriority = NativeDialogue.priority(event);
+        var resolved = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, relation);
+        String actualEvent = resolved.event();
+        var choices = resolved.choices();
+        int basePriority = NativeDialogue.priority(actualEvent);
         int priority = Math.max(priorityFloor, basePriority);
         boolean urgent = basePriority >= 3;
         boolean owner = ownerLine() && !urgent;
         if (choices.isEmpty() || !owner && !admitSpeech(now, priority, urgent)) return said(outcome, false);
-        var line = choices.size() == 1 ? choices.getFirst() : NativeDialogue.select(
-                choices, style == null ? speechStyleOrder() : List.of(style, "plain"),
-                recentSpeech, nearbySpeech(now),
-                RandomSource.create(getUUID().getLeastSignificantBits() ^ now ^ event.hashCode()));
+        List<String> order = DialogueStyle.forRelation(style == null ? speechStyleOrder() : List.of(style, "plain"), relation);
+        var line = NativeDialogue.select(
+                choices, order, recentSpeech, nearbySpeech(now),
+                RandomSource.create(getUUID().getLeastSignificantBits() ^ now ^ actualEvent.hashCode()));
+        if (line == null) return said(outcome, false);
         int duration = line.ticksFor(variant.dialogueSpecies(), tier);
         if (owner) {
             long at = speechTiming.ownerStart(now, ownerDwell());
             if (at > now) { // the running line is heard its minimum dwell first (or is a cry): the reply waits for that, it is not dropped
                 dropTurnSpeech();
-                turnSpeech = new TurnSpeech(event, tier, style, at, at, at + duration, outcome, true);
+                turnSpeech = new TurnSpeech(event, tier, style, at, at, at + duration, outcome, true, relation);
                 extendHoldForTurn(now, at);
                 return false; // the outcome comes with the turn
             }
@@ -1567,7 +1627,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             var decision = SpeechTurn.evaluate(now, nearbyTurnBusyUntil(now), now + SpeechTurn.MAX_WAIT);
             if (decision.defer()) {
                 turnSpeech = new TurnSpeech(event, tier, style, decision.dueTick(), now + SpeechTurn.MAX_WAIT,
-                        decision.dueTick() + duration, outcome, false);
+                        decision.dueTick() + duration, outcome, false, relation);
                 extendHoldForTurn(now, decision.dueTick());
                 return false; // the outcome comes with the turn
             }
@@ -1575,7 +1635,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         dropTurnSpeech();
         speechTiming.begin(now, duration, priority);
-        showSpeech(event, line.key(), tier, now);
+        showSpeech(actualEvent, line.key(), tier, now);
         return said(outcome, true);
     }
 

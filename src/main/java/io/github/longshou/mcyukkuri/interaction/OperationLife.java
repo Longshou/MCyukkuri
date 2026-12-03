@@ -307,7 +307,7 @@ public final class OperationLife {
                 else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic startled face.
                 if (!entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false))
-                    entity.showReaction("surprise", "afraid", FaceTier.Tier.MEDIUM);
+                    entity.showReaction("surprise", "afraid", FaceTier.Tier.MEDIUM, player);
                 // An own pet slighted by its owner: a beat of its aftermath (after the startle above it shrinks or braces).
                 entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.SLIGHT, EmotionCourse.Discipline.SLIGHT.power);
                 yield true;
@@ -437,7 +437,7 @@ public final class OperationLife {
     private void praiseKindness(Player player){
         if(entity.mind().feeling().soothed(EmotionCourse.Kindness.PRAISE)!=null)return;
         var beat=WheelAnswers.praised(player,entity);
-        WheelAnswers.show(entity,beat);
+        WheelAnswers.show(entity,beat,player);
     }
     private void stroked(Player player){
         entity.life().personality().petted(player.getUUID());
@@ -564,7 +564,7 @@ public final class OperationLife {
         if (pose == Pose.BOX && elapsed % BOX_BEAT == 0) {
             boolean calm = calmInBox();
             if (!calm) entity.mind().felt(EmotionEvent.FRIGHTENED);
-            entity.forceReaction(calm ? "sleepy" : elapsed / BOX_BEAT % 2 == 0 ? "horrified" : "pin_cry", calm ? "" : "afraid", FaceTier.Tier.ofTicks(Math.min(remaining, BOX_BEAT)));
+            entity.forceReaction(calm ? "sleepy" : elapsed / BOX_BEAT % 2 == 0 ? "horrified" : "pin_cry", calm ? "" : "afraid", FaceTier.Tier.ofTicks(Math.min(remaining, BOX_BEAT)), actor);
         }
         if(pose==Pose.ASSIST){
             if(actor.distanceToSqr(entity)>2.25||entity.position().distanceToSqr(anchor)>.04

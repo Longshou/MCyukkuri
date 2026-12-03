@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.pet.rules;
 
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -564,9 +565,10 @@ public final class Penance {
     private void speakPending(long now) {
         if (pending.isEmpty()) return;
         if (pet.quiet()) {
-            boolean said = pet.speakCue(pending, null, 2);
+            boolean said = pet.speakCueTo(pending, null, 2, owner);
             var heard = NativeDialogue.byKey(pet.getDialogueKey());
-            voiced = said && heard != null && heard.events().contains(line);
+            voiced = said && heard != null && (heard.events().contains(line)
+                    || heard.events().contains(SpeechAddress.toward(line, pet.humanRelation(owner))));
             pending = "";
         } else if (now - pendingSince >= SPEECH_PATIENCE) {
             GameplayLog.event(pet, "rules", "penance line dropped beat={} line={} waited={}", beat, line, now - pendingSince);

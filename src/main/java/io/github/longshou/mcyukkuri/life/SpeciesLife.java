@@ -300,13 +300,8 @@ public final class SpeciesLife {
             if (entity.distanceToSqr(npc) < bestD) { best = npc; bestD = entity.distanceToSqr(npc); }
         }
         if (best == null) return;
-        var bond = entity.life().personality().relation(best.getUUID());
-        SpeechAddress.HumanRelation relation = HumanCommerce.ownedBy(entity, best.getUUID()) ? SpeechAddress.HumanRelation.OWNER
-                : bond.fear() >= BondLevels.AFFECTION_FEAR_LIMIT || bond.closeness() < BondLevels.TRUST_AT_MINUS_5 ? SpeechAddress.HumanRelation.HOSTILE
-                : bond.closeness() >= BondLevels.TRUST_FAMILIAR ? SpeechAddress.HumanRelation.FRIEND
-                : best instanceof HumanNpc npc && npc.attitude() == HumanNpc.Attitude.CRUEL ? SpeechAddress.HumanRelation.HOSTILE
-                : SpeechAddress.HumanRelation.STRANGER;
-        if (!chat && relation != SpeechAddress.HumanRelation.HOSTILE) return;
+        var relation = entity.humanRelation(best);
+        if (relation == null || !chat && !relation.hostile()) return;
         // Resident looks identify a brother or sister. Player presentation has no sex or age metadata.
         int h = best.getUUID().hashCode();
         boolean female = best instanceof HumanNpc npc ? npc.look() == HumanNpc.Look.SISTER : (h & 1) == 0;

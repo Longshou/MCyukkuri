@@ -325679,6 +325679,219 @@
     "variant": "proud"
   },
   {
+    "id": "afraid_owner.plain",
+    "key": "dialogue.mcyukkuri.original.afraid_owner.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "afraid_owner"
+    ],
+    "ticks": 135,
+    "sound": ""
+  },
+  {
+    "id": "afraid_owner.wary",
+    "key": "dialogue.mcyukkuri.original.afraid_owner.wary",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "afraid_owner"
+    ],
+    "ticks": 159,
+    "sound": "",
+    "variant": "wary"
+  },
+  {
+    "id": "afraid_owner.hostile",
+    "key": "dialogue.mcyukkuri.original.afraid_owner.hostile",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "afraid_owner"
+    ],
+    "ticks": 159,
+    "sound": "",
+    "variant": "hostile"
+  },
+  {
+    "id": "plea_spare_owner.plain",
+    "key": "dialogue.mcyukkuri.original.plea_spare_owner.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "plea_spare_owner"
+    ],
+    "ticks": 163,
+    "sound": ""
+  },
+  {
+    "id": "plea_spare_owner.wary",
+    "key": "dialogue.mcyukkuri.original.plea_spare_owner.wary",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "plea_spare_owner"
+    ],
+    "ticks": 159,
+    "sound": "",
+    "variant": "wary"
+  },
+  {
+    "id": "plea_spare_owner.hostile",
+    "key": "dialogue.mcyukkuri.original.plea_spare_owner.hostile",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "plea_spare_owner"
+    ],
+    "ticks": 103,
+    "sound": "",
+    "variant": "hostile"
+  },
+  {
+    "id": "tool_appease_owner.plain",
+    "key": "dialogue.mcyukkuri.original.tool_appease_owner.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "tool_appease_owner"
+    ],
+    "ticks": 135,
+    "sound": ""
+  },
+  {
+    "id": "tool_appease_owner.wary",
+    "key": "dialogue.mcyukkuri.original.tool_appease_owner.wary",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "tool_appease_owner"
+    ],
+    "ticks": 163,
+    "sound": "",
+    "variant": "wary"
+  },
+  {
+    "id": "tool_appease_owner.hostile",
+    "key": "dialogue.mcyukkuri.original.tool_appease_owner.hostile",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "tool_appease_owner"
+    ],
+    "ticks": 123,
+    "sound": "",
+    "variant": "hostile"
+  },
+  {
+    "id": "treated_owner.plain",
+    "key": "dialogue.mcyukkuri.original.treated_owner.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "treated_owner"
+    ],
+    "ticks": 180,
+    "sound": ""
+  },
+  {
+    "id": "treated_owner.wary",
+    "key": "dialogue.mcyukkuri.original.treated_owner.wary",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "treated_owner"
+    ],
+    "ticks": 180,
+    "sound": "",
+    "variant": "wary"
+  },
+  {
+    "id": "wounded_owner.plain",
+    "key": "dialogue.mcyukkuri.original.wounded_owner.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "wounded_owner"
+    ],
+    "ticks": 167,
+    "sound": ""
+  },
+  {
+    "id": "wounded_owner.wary",
+    "key": "dialogue.mcyukkuri.original.wounded_owner.wary",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "wounded_owner"
+    ],
+    "ticks": 135,
+    "sound": "",
+    "variant": "wary"
+  },
+  {
+    "id": "wounded_owner.hostile",
+    "key": "dialogue.mcyukkuri.original.wounded_owner.hostile",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "wounded_owner"
+    ],
+    "ticks": 123,
+    "sound": "",
+    "variant": "hostile"
+  },
+  {
+    "id": "pet_report_calm_owner.plain",
+    "key": "dialogue.mcyukkuri.original.pet_report_calm_owner.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pet_report_calm_owner"
+    ],
+    "ticks": 127,
+    "sound": ""
+  },
+  {
+    "id": "pet_report_hurt_owner.plain",
+    "key": "dialogue.mcyukkuri.original.pet_report_hurt_owner.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pet_report_hurt_owner"
+    ],
+    "ticks": 103,
+    "sound": ""
+  },
+  {
+    "id": "badge_show_kind_owner.plain",
+    "key": "dialogue.mcyukkuri.original.badge_show_kind_owner.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "badge_show_kind_owner"
+    ],
+    "ticks": 180,
+    "sound": ""
+  },
+  {
     "id": "deficient_babble",
     "key": "dialogue.mcyukkuri.deficient.babble",
     "origin": "project-original",
