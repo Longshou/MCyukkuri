@@ -129,7 +129,9 @@
     ["first_wake", "初生醒来"],
     ["call_child", "呼唤走散的孩子"],
     ["hat_cradle", "幼油在帽托中休息"],
-    ["mouth_release", "灵梦张嘴放出幼油"]
+    ["mouth_release", "灵梦张嘴放出幼油"],
+    ["offer_plea", "请吃了我·恳求"],
+    ["offer_split", "请吃了我·劈分"]
    ]
   },
   {

@@ -8,12 +8,14 @@ import io.github.longshou.mcyukkuri.client.capture.PoseTap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.body.BodySigns;
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.ParentCarry.Hold;
+import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.motor.TimelineClock;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
@@ -21,6 +23,7 @@ import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.play.PlayBlock;
 import io.github.longshou.mcyukkuri.pose.Overlays;
+import io.github.longshou.mcyukkuri.pose.SplitMesh;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import net.minecraft.client.Minecraft;
@@ -207,9 +210,6 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 }
             }
             float health=entity.getMaxHealth()<=0?1:entity.getHealth()/entity.getMaxHealth();
-            pose.scale(BodySigns.sagWidth(health,open),BodySigns.sagHeight(health,open),BodySigns.sagWidth(health,open));
-            pose.scale(HairWoundAssets.drainWidth(entity.aftermathDrain()),1,1);
-            if(tool.equals("VIBRATE"))pose.translate(Math.sin((entity.ageTicks()+partialTick)*2)*.008,0,0);
             float animationTicks = entity.getAnimationId().equals(ParentCarry.BRIM_LIFT)
                     ? (float) TimelineClock.elapsed(entity.level(), entity.getAnimationStartTick(), partialTick)
                     : entity.level().getGameTime() - entity.getAnimationStartTick() + partialTick;
@@ -218,6 +218,37 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if (!preview) elapsed = GaitClock.seconds(entity, partialTick, elapsed);
             if (rubMover != null) elapsed = rubMover.peerRubTick() / 20f;
             int overlay = OverlayTexture.pack(0, entity.hurtTicks() > 0 || entity.deathTicks() > 0);
+            var splitLook = !preview && !operated && !carried && !hatCarrier ? RemainsAssets.split() : null;
+            float splitElapsed = splitLook == null ? -1f : offerSplitElapsed(entity, entity.getAnimationId(), elapsed, partialTick);
+            if (splitLook != null && splitElapsed >= 2.2f) {
+                // F14 living split beat (2.2-4.0 s): swap masked by puff/seam to the cached two-half baked mesh,
+                // sized by synced healthRatio (matching BodyLife.freezeFood) so tick 79 hands off seamlessly to remains tick 0.
+                SplitHalfMesh.emitSplitPuff(entity, splitElapsed);
+                float u = SplitMesh.smoothstep((splitElapsed - 2.2f) / 1.3f);
+                float r = Math.clamp(health, 0f, 1f);
+                float liveW = BodySigns.sagWidth(health, open);
+                float liveH = BodySigns.sagHeight(health, open);
+                float drainW = HairWoundAssets.drainWidth(entity.aftermathDrain());
+                float endXz = splitLook.scaleXz(r);
+                float endY = splitLook.scaleY(r);
+                float sx = Mth.lerp(u, liveW * drainW, endXz);
+                float sy = Mth.lerp(u, liveH, endY);
+                float sz = Mth.lerp(u, liveW, endXz);
+                var offeredLook = RemainsAssets.offeredLook(entity.assetId());
+                int headwear = entity.visibleHeadwear();
+                var shape = new YukkuriModel.RemainsInputs(0, 0, 1f, entity.subspeciesFlags(), entity.hasVisibleAccessory(),
+                        Headwear.nativeVisual(headwear), entity.visibleHairLoss(), entity.visibleMedal(),
+                        entity.visibleWear(), Headwear.visualJunk(headwear));
+                SplitHalfMesh.get(entity.assetId(), offeredLook, shape)
+                        .renderHalves(splitLook, u, r, sx, sy, sz, r, sx, sy, sz, 0, pose, buffers, packedLight, overlay);
+                PoseTap.body(entity, start, pose.last().pose(), partialTick);
+                pose.popPose();
+                pose.popPose();
+                pose.popPose();
+            } else {
+            pose.scale(BodySigns.sagWidth(health,open),BodySigns.sagHeight(health,open),BodySigns.sagWidth(health,open));
+            pose.scale(HairWoundAssets.drainWidth(entity.aftermathDrain()),1,1);
+            if(tool.equals("VIBRATE"))pose.translate(Math.sin((entity.ageTicks()+partialTick)*2)*.008,0,0);
             String expression = expression(entity);
             var buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(textureAt(entity, expression)));
             String behavior = hatCarrier||carried?Behaviors.IDLE:entity.getBehaviorId();
@@ -307,6 +338,11 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             var toolContact=model.renderLiving(operated||behavior.equals(Behaviors.SLIDE_DOWN)?"idle":action, operated?0:clock, pose, buffer, packedLight, overlay,
                     entity.hasVisibleAccessory(), operated?Behaviors.IDLE:behavior,phaseTicks,entity.visibleHairLoss(),entity,expression,buffers,wallClearance,
                     adultPose,mode,partialTick);
+            if (splitLook != null && splitElapsed >= 1.5f) {
+                // F14 crack beat (1.5-2.2 s): cylindrical midline seam following live skinning + filling particle puff.
+                SplitHalfMesh.emitSplitPuff(entity, splitElapsed);
+                model.renderRemainsSkin(pose, buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(splitLook.seam())), packedLight, overlay);
+            }
             // Captured before anything else poses this shared model (stem fruits reuse it).
             PoseTap.body(entity,start,pose.last().pose(),partialTick);
             if(!preview&&!carried)ParentCarryPresentation.capture(entity,model,start,pose.last().pose(),renderedBodyYaw,partialTick);
@@ -404,6 +440,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 pose.popPose();
             }
             pose.popPose();
+            }
         }
         if(!preview){
             super.render(source, yaw, partialTick, pose, buffers, packedLight);
@@ -479,6 +516,22 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         } else if(!operated&&(behavior.equals(Behaviors.SING)||behavior.equals(Behaviors.EXERCISE_WATCH))) {
             pose.mulPose(Axis.YP.rotationDegrees(wave*4));
         }
+    }
+
+    /** Elapsed seconds of the living F14 self-offering split beat, or negative when not splitting. */
+    private static float offerSplitElapsed(YukkuriView entity, String action, float clock, float partialTick) {
+        if (YukkuriAction.OFFER_SPLIT.id().equals(action)) return clock;
+        // Fallback before wp-offering-perf switches GIVE to SELF_OFFER_GIVE (offer_split): GriefLife.dying fires the priority-3
+        // offer_give line on tick 0 of the 80-tick dying state.
+        String key = entity.getDialogueKey();
+        if (key != null && !key.isEmpty()) {
+            var line = NativeDialogue.byKey(key);
+            if (line != null && line.events().contains("offer_give")) {
+                long since = entity.level().getGameTime() - entity.speechStart();
+                if (since >= 0 && since <= 85) return (since + partialTick) / 20f;
+            }
+        }
+        return -1f;
     }
 
 }

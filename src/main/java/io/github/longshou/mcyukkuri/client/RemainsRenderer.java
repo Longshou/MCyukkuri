@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import io.github.longshou.mcyukkuri.body.CorpseFood;
+import io.github.longshou.mcyukkuri.body.HalfFood;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.family.FamilyGeometry;
 import io.github.longshou.mcyukkuri.family.RemainsStem;
@@ -21,7 +23,7 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
     /** Everything a frame derives from one synced snapshot; the synced stack is replaced on every change, so its identity is the change signal. */
     private record Cached(ItemStack source,CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,RemainsStem stem){}
     private static final Map<RemainsEntity,Cached> CACHE=new WeakHashMap<>();
-    static void reload(){CACHE.clear();RemainsBake.reload();}
+    static void reload(){CACHE.clear();RemainsBake.reload();SplitHalfMesh.reload();}
     private static Cached cached(RemainsEntity entity){
         var source=entity.syncedRemains();var hit=CACHE.get(entity);
         if(hit!=null&&hit.source()==source)return hit;
@@ -43,6 +45,12 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
     }
     private static void drawPose(Object key,CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,
                                  RemainsStem stem,float scale,boolean world,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+        // Offered bodies lie cleaved in two independent halves with per-half shrink, scoop and empty peel (F14).
+        var split=CorpseFood.split(data)?RemainsAssets.split():null;
+        if(split!=null){
+            drawSplitPose(data,look,inputs,stem,split,scale,world,pose,buffers,light,overlay);
+            return;
+        }
         // The death cause and the water stage choose the form: face, squash, tilt, skin overlay and ground decal (RemainsAssets).
         int rot=inputs.rotStage();
         // A corpse keeps its original capacity, so eating it changes its silhouette without ever regenerating it.
@@ -67,6 +75,36 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
             float heldScale=world?1:scale/renderScale(data);
             pose.pushPose();pose.scale(heldScale,heldScale,heldScale);
             FamilyRenderer.renderRemains(stem,anchor.scale(1/heldScale),look.roll(),world&&data.getBoolean(RemainsStem.FOLDED),rot,pose,buffers,light);
+            pose.popPose();
+        }
+    }
+    /** Two-half offered remains: each half rolls around its outer ground contact and shrinks continuously per portion. */
+    private static void drawSplitPose(CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,
+                                      RemainsStem stem,RemainsAssets.SplitLook split,float scale,boolean world,
+                                      PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+        int rot=inputs.rotStage();
+        float rotSlump=rot==2?.72f:rot==1?.88f:1,rotSpread=rot==2?1.14f:rot==1?1.05f:1;
+        float halfCap=CorpseFood.capacity(data)*.5f;
+        float rLeft=halfCap<=0?0:Math.clamp(CorpseFood.half(data,HalfFood.Side.LEFT)/halfCap,0f,1f);
+        float rRight=halfCap<=0?0:Math.clamp(CorpseFood.half(data,HalfFood.Side.RIGHT)/halfCap,0f,1f);
+        float sxL=split.scaleXz(rLeft)*rotSpread*look.sx(),syL=Math.max(.15f,split.scaleY(rLeft)*rotSlump*look.sy()),szL=split.scaleXz(rLeft)*rotSpread*look.sz();
+        float sxR=split.scaleXz(rRight)*rotSpread*look.sx(),syR=Math.max(.15f,split.scaleY(rRight)*rotSlump*look.sy()),szR=split.scaleXz(rRight)*rotSpread*look.sz();
+        float drawScale=world?scale:scale/split.widthScale();
+        if(world&&look.decal()!=null)decal(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(look.decal())),
+                look.decalRadius()*drawScale*split.widthScale()*rotSpread,light);
+        var mesh=SplitHalfMesh.get(asset(data),look,inputs.shape());
+        pose.pushPose();
+        pose.scale(drawScale,drawScale,drawScale);
+        mesh.renderHalves(split,1f,rLeft,sxL,syL,szL,rRight,sxR,syR,szR,rot,pose,buffers,light,overlay);
+        pose.popPose();
+        if(stem!=null){
+            boolean stemLeft=!split.accessoryRight();
+            float sx=stemLeft?sxL:sxR,sy=stemLeft?syL:syR,sz=stemLeft?szL:szR;
+            Vec3 anchor=mesh.transformHostAnchor(FamilyGeometry.root(stem.mother()),split,stemLeft,1f,sx,sy,sz).scale(drawScale);
+            float hostRoll=(stemLeft?1f:-1f)*split.halfRollDeg();
+            float heldScale=world?1:drawScale/renderScale(data);
+            pose.pushPose();pose.scale(heldScale,heldScale,heldScale);
+            FamilyRenderer.renderRemains(stem,anchor.scale(1/heldScale),hostRoll,world&&data.getBoolean(RemainsStem.FOLDED),rot,pose,buffers,light);
             pose.popPose();
         }
     }

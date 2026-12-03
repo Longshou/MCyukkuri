@@ -1846,6 +1846,85 @@ public final class YukkuriModel {
         }finally{woundDisplay=null;drawingWoundedBody=false;drawingSurfaceMarks=false;hatScale=1;hatProp=null;hatDamageDraw.reset();setExpression("");
             wear=0;retention=0;wearClear=false;}
     }
+    /**
+     * Bakes the three layers of a split offered body (F14): (1) splittable body/hair/face/mould/overlay with accessories
+     * excluded, (2) watertight posed bodySurface for sagittal contour & contact hulls, (3) unsplit intact accessories
+     * (built-in headwear, badge, replacement hat, junk headwear) rendered on the right half.
+     */
+    void renderRemainsSplit(Object key,RemainsInputs in,RemainsAssets.Look look,PoseStack stack,VertexConsumer bodyBuffer,
+                            MultiBufferSource bodyBuffers,VertexConsumer surfaceBuffer,MultiBufferSource accessoryBuffers,int light,int overlay){
+        String face=look.face();
+        boolean house=id.startsWith("house_");
+        var wounds=List.<BodyWound>of();int packedSigns=in.packedSigns();float fullness=in.fullness();
+        var signs=WoundRenderer.signs(key,REMAINS_SEED,id,packedSigns,0,wounds);
+        drawingSurfaceMarks=!signs.isEmpty()&&woundGeometryCompatible();
+        drawingWoundedBody=false;
+        setCarrying(false);setPregnancy(0,0);setDelivery(null);setExpression(face);setWear(in.wear());
+        hatScale=HatScale.factor(in.subspeciesFlags());
+        hatProp=SubspeciesLife.Kind.values()[in.subspeciesFlags()&15].hatProp();
+        boolean accessory=in.accessory();
+        int headwear=in.headwear();hatDamageDraw.visual(headwear);hatDamageDraw.deferCaps();
+        try{
+            render("idle",0,stack,bodyBuffer,light,overlay,false,Behaviors.IDLE,0,in.hairLoss());
+            if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,bodyBuffer,bodyBuffers,light,overlay);
+            if(look.overlay()!=null)renderRemainsSkin(stack,bodyBuffers.getBuffer(RenderType.entityCutoutNoCullZOffset(look.overlay())),light,overlay);
+            var transform=stack.last();
+            for(var part:parts){
+                if(!bodySurface(part.name))continue;
+                for(int first=part.start;first<part.start+part.count;first+=3){
+                    for(int corner=0;corner<3;corner++)skin(first+corner,triangle[corner]);
+                    normal.set(triangle[1]).sub(triangle[0]);edge.set(triangle[2]).sub(triangle[0]);normal.cross(edge);
+                    if(normal.lengthSquared()<1.0e-16f)continue;
+                    normal.normalize();
+                    for(int corner=0;corner<4;corner++){
+                        int idx=Math.min(corner,2);
+                        Vector3f pt=triangle[idx];
+                        int uv=(first+idx)*8+3;
+                        transform.transformNormal(normal,transformedNormal);
+                        surfaceBuffer.addVertex(transform.pose(),pt.x/16,pt.y/16,pt.z/16)
+                                .setColor(255,255,255,255).setUv(vertices[uv],vertices[uv+1])
+                                .setOverlay(overlay).setLight(light)
+                                .setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
+                    }
+                }
+            }
+            boolean showHat=accessory||hatDamageDraw.level()==3;
+            if(showHat&&hatProp==null){
+                var accBuf=accessoryBuffers.getBuffer(RenderType.entityCutoutNoCull(look.texture()));
+                for(int partIndex=0;partIndex<parts.size();partIndex++){
+                    Part part=parts.get(partIndex);
+                    if(!accessoryPart(part)||hairHidden(part,in.hairLoss()))continue;
+                    boolean hatPart=hatDamageDraw.level()>0||hatDamageDraw.fit()<.999f;
+                    if(hatPart&&hatDamageDraw.level()>0){
+                        hatDamageDraw.renderHatFaces(accBuf,transform,part,hatDamageDraw.hatFaces(partIndex),light,overlay,0xFFFFFF);
+                        continue;
+                    }
+                    for(int first=part.start;first<part.start+part.count;first+=3){
+                        for(int corner=0;corner<3;corner++)skin(first+corner,triangle[corner]);
+                        if(hatPart&&hatDamageDraw.fit()<.999f)for(int corner=0;corner<3;corner++)triangle[corner].sub(hatDamageDraw.seat()).mul(hatDamageDraw.fit()).add(hatDamageDraw.seat());
+                        normal.set(triangle[1]).sub(triangle[0]);edge.set(triangle[2]).sub(triangle[0]);normal.cross(edge);
+                        if(normal.lengthSquared()<1.0e-16f)continue;
+                        normal.normalize();
+                        for(int corner=0;corner<4;corner++){
+                            int idx=Math.min(corner,2);
+                            Vector3f pt=triangle[idx];
+                            int uv=(first+idx)*8+3;
+                            transform.transformNormal(normal,transformedNormal);
+                            accBuf.addVertex(transform.pose(),pt.x/16,pt.y/16,pt.z/16)
+                                    .setColor(255,255,255,255).setUv(vertices[uv],vertices[uv+1])
+                                    .setOverlay(overlay).setLight(light)
+                                    .setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
+                        }
+                    }
+                }
+            }
+            hatDamageDraw.drawCaps(accessoryBuffers);
+            if(accessory)renderBadge(in.medal(),stack,accessoryBuffers,light,overlay);
+            if(showHat)renderReplacementHat(stack,accessoryBuffers,light,overlay);
+            renderJunkHat(in.junk(),stack,accessoryBuffers,light,overlay);
+        }finally{woundDisplay=null;drawingWoundedBody=false;drawingSurfaceMarks=false;hatScale=1;hatProp=null;hatDamageDraw.reset();setExpression("");
+            wear=0;retention=0;wearClear=false;}
+    }
     /** Sample a stopped living pose using the same body and headwear passes as the entity. */
     void renderBasketOccupant(int form, boolean accessory, int headwear, int hairLoss, int medal, boolean asleep,
                               PoseStack stack, MultiBufferSource buffers) {
@@ -1904,11 +1983,24 @@ public final class YukkuriModel {
         stack.popPose();
     }
     private float[] remainsSkinFrame;
+    /** Midline X of the rest bodySurface bounds, in model blocks (sagittal split plane for F14). */
+    float bodyCenterX(){
+        if(remainsSkinFrame==null){
+            float minX=Float.MAX_VALUE,minY=Float.MAX_VALUE,minZ=Float.MAX_VALUE,maxX=-Float.MAX_VALUE,maxY=-Float.MAX_VALUE,maxZ=-Float.MAX_VALUE;
+            for(var part:parts)if(bodySurface(part.name))for(int v=part.start;v<part.start+part.count;v++){
+                float x=restVertices[v*8],y=restVertices[v*8+1],z=restVertices[v*8+2];
+                minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);
+            }
+            if(minX>maxX)return 0f;
+            remainsSkinFrame=new float[]{(minX+maxX)/2,(minZ+maxZ)/2,Math.max(.001f,(maxX-minX)/2),Math.max(.001f,(maxZ-minZ)/2),minY,Math.max(.001f,maxY-minY)};
+        }
+        return remainsSkinFrame[0]/16f;
+    }
     /**
      * The remains skin overlay: a cylindrical map over the rest skin (u around the body with the face at .5, v from the top to
      * the sole), drawn just outside the posed skin. Triangles an injury has replaced keep their own wound art.
      */
-    private void renderRemainsSkin(PoseStack stack,VertexConsumer buffer,int light,int overlay){
+    void renderRemainsSkin(PoseStack stack,VertexConsumer buffer,int light,int overlay){
         if(remainsSkinFrame==null){
             float minX=Float.MAX_VALUE,minY=Float.MAX_VALUE,minZ=Float.MAX_VALUE,maxX=-Float.MAX_VALUE,maxY=-Float.MAX_VALUE,maxZ=-Float.MAX_VALUE;
             for(var part:parts)if(bodySurface(part.name))for(int v=part.start;v<part.start+part.count;v++){

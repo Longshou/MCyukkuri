@@ -32,10 +32,19 @@ final class RemainsAssets {
      *  stalk length scale x arc fraction down to steepest (radians) below level, radius x thickness, pedicels slack times longer and splayed (radians) from plumb,
      *  fruit shrunk per axis by shrivel. */
     record StemLook(float droop,float steepest,float thickness,float slack,float splay,Vec3 shrivel,int[] colour) {}
+    /** Two-half split layout and shared cut/seam textures exported under top-level {@code "split"} in {@code remains_forms.json}. */
+    record SplitLook(float halfDx,float halfRollDeg,float halfDy,
+                     float shrinkXzMin,float shrinkXzSpan,float shrinkYMin,float shrinkYSpan,
+                     float scoopDepth,float emptyCutoff,float widthScale,boolean accessoryRight,
+                     ResourceLocation rim,ResourceLocation filling,ResourceLocation empty,ResourceLocation seam){
+        float scaleXz(float r){return shrinkXzMin+shrinkXzSpan*Math.clamp(r,0f,1f);}
+        float scaleY(float r){return shrinkYMin+shrinkYSpan*Math.clamp(r,0f,1f);}
+    }
     private static StemLook stem;
+    private static SplitLook split;
 
     static void reload(ResourceManager manager){
-        FORMS.clear();WATER.clear();ATLASES.clear();stem=null;
+        FORMS.clear();WATER.clear();ATLASES.clear();stem=null;split=null;
         try(var reader=manager.getResourceOrThrow(MCYukkuri.id("yukkuri_presentation/remains_forms.json")).openAsReader()){
             var data=JsonParser.parseReader(reader).getAsJsonObject();
             if(data.get("format").getAsInt()!=1)throw new IllegalArgumentException("Unsupported remains forms");
@@ -46,6 +55,17 @@ final class RemainsAssets {
                     geometry.get("pedicel_slack").getAsFloat(),(float)Math.toRadians(geometry.get("pedicel_splay_degrees").getAsFloat()),
                     new Vec3(shrivel.get(0).getAsDouble(),shrivel.get(1).getAsDouble(),shrivel.get(2).getAsDouble()),
                     new int[]{rgb.get(0).getAsInt(),rgb.get(1).getAsInt(),rgb.get(2).getAsInt()});
+            if(data.has("split")){
+                var s=data.getAsJsonObject("split");
+                var sxz=s.getAsJsonArray("shrink_xz");var sy=s.getAsJsonArray("shrink_y");
+                var tex=s.getAsJsonObject("textures");
+                split=new SplitLook(s.get("half_dx").getAsFloat(),s.get("half_roll_deg").getAsFloat(),s.get("half_dy").getAsFloat(),
+                        sxz.get(0).getAsFloat(),sxz.get(1).getAsFloat(),sy.get(0).getAsFloat(),sy.get(1).getAsFloat(),
+                        s.get("scoop_depth").getAsFloat(),s.get("empty_cutoff").getAsFloat(),s.get("width_scale").getAsFloat(),
+                        !"left".equals(s.get("accessory_side").getAsString()),
+                        shared(tex.get("rim").getAsString()),shared(tex.get("filling").getAsString()),
+                        shared(tex.get("empty").getAsString()),shared(tex.get("seam").getAsString()));
+            }
             for(var entry:data.getAsJsonObject("forms").entrySet())FORMS.put(entry.getKey(),entry(entry.getValue().getAsJsonObject()));
             for(var entry:data.getAsJsonObject("water").entrySet())WATER.put(entry.getKey(),entry(entry.getValue().getAsJsonObject()));
             for(var entry:data.getAsJsonObject("atlases").entrySet()){
@@ -54,7 +74,7 @@ final class RemainsAssets {
             }
         }catch(IOException|RuntimeException error){
             // Without the selected looks the remains keep the former transitional pose; nothing else depends on them.
-            FORMS.clear();WATER.clear();ATLASES.clear();stem=null;
+            FORMS.clear();WATER.clear();ATLASES.clear();stem=null;split=null;
             LoggerFactory.getLogger(RemainsAssets.class).warn("Remains forms unavailable",error);
         }
     }
@@ -66,9 +86,19 @@ final class RemainsAssets {
     }
     private static boolean atlas(String model,String name){return ATLASES.getOrDefault(model,Set.of()).contains(name);}
     static StemLook stem(){return stem;}
+    static SplitLook split(){return split;}
+    static Look offeredLook(String model){
+        var look=FORMS.get(RemainsCause.OFFERED);
+        if(look==null)return new Look("sleep",HairWoundAssets.texture(model,"sleep",0),1,1,1,0,null,null,0);
+        boolean own=atlas(model,RemainsCause.OFFERED);
+        String face=own?look.face():"sleep";
+        var texture=own?MCYukkuri.id("textures/entity/"+model+"/remains_"+RemainsCause.OFFERED+".png"):HairWoundAssets.texture(model,"sleep",0);
+        return new Look(face,texture,look.sx(),look.sy(),look.sz(),look.roll(),overlay(look.overlay()),decal(look.decal()),look.decalRadius());
+    }
     static ResourceLocation stemFruit(String model){
         return MCYukkuri.id("textures/entity/"+model+(atlas(model,"stem_fruit")?"/remains_stem_fruit.png":"/sleep.png"));
     }
+    private static ResourceLocation shared(String name){return name==null?null:MCYukkuri.id("textures/entity/remains/"+name+".png");}
     private static ResourceLocation overlay(String name){return name==null?null:MCYukkuri.id("textures/entity/remains/overlay_"+name+".png");}
     private static ResourceLocation decal(String name){return name==null?null:MCYukkuri.id("textures/entity/remains/decal_"+name+".png");}
 
