@@ -233,10 +233,12 @@ class EmotionCourseTest {
     }
 
     @Test
-    void unregisteredBriefAndColdDeathEventsArePriorityTwoAndSilent() {
+    void briefAndColdDeathAndCarrionAttemptEventsHavePriorityTwoAndRegisteredLines() {
         assertEquals(2, NativeDialogue.priority("kin_died_brief"));
         assertEquals(2, NativeDialogue.priority("kin_died_cold"));
-        assertTrue(NativeDialogue.choices("reimu", "adult", "", "kin_died_brief").isEmpty());
-        assertTrue(NativeDialogue.choices("reimu", "adult", "", "kin_died_cold").isEmpty());
+        assertEquals(2, NativeDialogue.priority("corpse_eater_tempt"));
+        assertTrue(!NativeDialogue.choices("reimu", "adult", "", "kin_died_brief").isEmpty());
+        assertTrue(!NativeDialogue.choices("reimu", "adult", "", "kin_died_cold").isEmpty());
+        assertTrue(!NativeDialogue.choices("reimu", "adult", "", "corpse_eater_tempt").isEmpty());
     }
 }
