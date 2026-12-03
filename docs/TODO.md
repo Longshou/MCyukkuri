@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 摇臀舞余项：头饰穿臀、孩子上身过渡、水生戴深对比录像 | `.worktrees/wp-rump-remainder` | rump_dance 系列片段与水生戴帽（standards/yukkuri-library） |
 | G5 讨食专用台词事件（空手、胆小、无力、放弃） | `.worktrees/wp-beg-events` | life/HungryBeg.java, dialogue/NativeDialogue.java, art/dialogue/corpus, lang, sounds |
-| 冒烟既有问题 7：连弹偶尔打碎发带 | `.worktrees/wp-flick-ribbon` | status/StruckResponse.java, headwear 伤损判定 |
 
 ## 计划与优先级（12-04）
 
