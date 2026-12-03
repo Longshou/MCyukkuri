@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | F15 主人专用台词；献身旧台词悲伤语气重录 | `.worktrees/wp-lines-1204` | art/dialogue/corpus, src/main/resources/assets/mcyukkuri/lang, sounds |
 | F14 遗留：婴儿期家人也围拢献身亲油 | `.worktrees/wp-offering-baby-ring` | family/OfferingAttendance.java |
+| F1 遗留：中毒霉变烧死留空遗体；追猎飞到体力 0 | `.worktrees/wp-pred-leftovers` | body/BodyLife.java, predator/PredatorLife.java, predator/PredatorStamina.java |
 
 ## 计划与优先级（12-03）
 
