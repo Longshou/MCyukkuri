@@ -2521,28 +2521,27 @@ def _discipline_check(window):
 
 
 add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝面壁与台阶回暖', '管教余波：连训、弹额头、回窝面壁与台阶回暖',
-    '三只自家宠物：胆小又怕你的、胆大的、黏人又没自制的。连骂三句：第一句胆小的缩身含泪、另两只压眉忍着，第二句捂脸大哭，第三句吓得压扁抽泣，不会从头再演一遍；'
-    '随后摸两下、夸三句，它们一级一级缓过来：痛哭 → 侧泪抽泣 → 含泪小微笑 → 闭眼笑 → 开心，黏人的那只缓得最慢。'
-    '之后再骂胆小的，喂普通粮它含泪慢嚼、吃完不笑，喂高级粮才露出一点小满足；骂胆大的后再弹额头，它直接哭嚎，叫它回窝它一步三回头、进窝后背对你面壁；'
-    '把黏人的摸开心了再突然训斥，它先愣住，再委屈落泪。最后弹一下另一只对你毫无信任的胆小宠物的额头，它逃回自己的窝边站定，不再跑出来；另两只不安 37 的普通与胆小宠物 1 分钟内连受 12 次严厉盘问，效果递减，前者停在苦闷线 60 下、后者至多约 60。',
-    '约 3 分钟', [
-        *_call_court, *shed(0, -6), *shed(-6, 1), *shed(6, 1),
-        # They face south, the owner stands south of them; the timid and clingy pets have their own roofed nests just north of them and the bold one has the far shed, so no nest is left unclaimed to draw them out of the owner's reach.
-        yk('reimu', -6, 5, 'dc_timid', uuid=uid('discipline_course', 'timid'), lead=True, boldness=5, attachment=40, self_control=50,
+    '本场不自动播脚本，请对准头顶标签的宠物按住 R 轮盘依次触发：连训前排右三只（胆小/胆大/黏人）→ 摸摸夸夸台阶回暖 → 胆大弹额头后喊回窝面壁 → 最左极胆小挨弹逃回窝门口缩着 → 同一只连训连弹递减 → 后排（普通/胆小敏感）连问十二次。',
+    '手动随点随看（自动录像全程约 4 分钟：约 1 分 15 秒胆大回窝面壁、约 2 分钟极胆小逃回窝门口）', [
+        *_call_court, *shed(0, -6), *shed(-6, 1), *shed(6, 1), *shed(-12, 1), *shed(-6, -10), *shed(6, -10),
+        # Six roofed nests for six pets, all claimed via at_spawn before the start hold ends so no pet hunts for an unclaimed bed.
+        # Front row (z=5, left to right): wary, timid, bold, clingy; back row (z=-6): mid, nervy; the bold one has the far center shed (0, -6).
+        yk('reimu', -6, 5, 'dc_timid', label='胆小', uuid=uid('discipline_course', 'timid'), lead=True, boldness=5, attachment=40, self_control=50,
            intelligence=40, nutrition=45, picky=0, yaw=0, extra=_CALM),
-        yk('reimu', 0, 5, 'dc_bold', uuid=uid('discipline_course', 'bold'), boldness=95, attachment=20, self_control=70, yaw=0, extra=_CALM),
-        yk('reimu', 6, 5, 'dc_clingy', uuid=uid('discipline_course', 'clingy'), boldness=50, attachment=95, self_control=10, intelligence=30,
+        yk('reimu', 0, 5, 'dc_bold', label='胆大', uuid=uid('discipline_course', 'bold'), boldness=95, attachment=20, self_control=70, yaw=0, extra=_CALM),
+        yk('reimu', 6, 5, 'dc_clingy', label='黏人·低自制', uuid=uid('discipline_course', 'clingy'), boldness=50, attachment=95, self_control=10, intelligence=30,
            yaw=0, extra=_CALM),
-        *shed(-12, 1),
-        yk('reimu', -12, 5, 'dc_wary', uuid=uid('discipline_course', 'wary'), boldness=5, attachment=10, self_control=0, intelligence=40,
+        yk('reimu', -12, 5, 'dc_wary', label='极胆小·低依恋', uuid=uid('discipline_course', 'wary'), boldness=5, attachment=10, self_control=0, intelligence=40,
            picky=0, yaw=0, extra=_CALM),
-        yk('reimu', -6, -6, 'dc_mid', uuid=uid('discipline_course', 'mid'), boldness=50, attachment=50, self_control=50, intelligence=50,
+        yk('reimu', -6, -6, 'dc_mid', label='普通性格', uuid=uid('discipline_course', 'mid'), boldness=50, attachment=50, self_control=50, intelligence=50,
            yaw=0, extra=_CALM),
-        yk('reimu', 6, -6, 'dc_nervy', uuid=uid('discipline_course', 'nervy'), boldness=15, attachment=50, self_control=25, intelligence=50,
+        yk('reimu', 6, -6, 'dc_nervy', label='胆小敏感', uuid=uid('discipline_course', 'nervy'), boldness=15, attachment=50, self_control=25, intelligence=50,
            yaw=0, extra=_CALM),
-        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), *own('dc_mid'), *own('dc_nervy'),
-        home('dc_timid', -6, 1), home('dc_bold', 0, -6), home('dc_clingy', 6, 1), home('dc_wary', -12, 1),
-        home('dc_mid', -6, -6), home('dc_nervy', 6, -6)], env=DAY, vantage=(0, 14, 180, 20),
+        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), *own('dc_mid'), *own('dc_nervy')],
+    at_spawn=[home('dc_timid', -6, 1), home('dc_bold', 0, -6), home('dc_clingy', 6, 1), home('dc_wary', -12, 1),
+              home('dc_mid', -6, -10), home('dc_nervy', 6, -10)],
+    give=['mcyukkuri:oil_grain_budget 4', 'mcyukkuri:oil_grain_premium 4'],
+    env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=4800, commands=_dc_cmds, verify=_discipline_check,
                expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=cry_out ',
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
