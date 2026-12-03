@@ -285,16 +285,24 @@ final class SplitHalfMesh {
         float crownScaledX = pivotX + (crownRollX - pivotX) * sx;
         float crownScaledY = crownRollY * sy;
 
-        float dx = crownScaledX - crownRollX;
-        float dy = crownScaledY - crownRollY;
-        SplitMesh.contactAtRoll(accHullXY, body.planeX(), rollDeg, accContactScratch);
-        float accLowest = accContactScratch[1] - minY + dy;
-        if (accLowest < 0f) dy -= accLowest;
+        // Relax the intact accessory's roll smoothly toward level (0 deg) as its host half flattens toward an empty peel,
+        // so wide ribbons/hats rest flat atop the empty peel instead of propping up on one tilted corner.
+        float upright = Math.clamp((sy - 0.18f) / 0.82f, 0f, 1f);
+        float accRollDeg = rollDeg * upright;
+        double accRad = Math.toRadians(accRollDeg);
+        float accAnchorX = body.planeX() - body.crownY() * (float) Math.sin(accRad);
+        float accAnchorY = body.crownY() * (float) Math.cos(accRad);
+
+        float tx = crownScaledX - accAnchorX;
+        float ty = crownScaledY - accAnchorY;
+        SplitMesh.contactAtRoll(accHullXY, body.planeX(), accRollDeg, accContactScratch);
+        float accLowest = accContactScratch[1] + ty;
+        if (accLowest < 0f) ty -= accLowest;
 
         pose.pushPose();
-        pose.translate(shiftX + dx, -minY + dy, 0f);
+        pose.translate(tx, ty, 0f);
         pose.translate(body.planeX(), 0f, 0f);
-        pose.mulPose(Axis.ZP.rotationDegrees(rollDeg));
+        pose.mulPose(Axis.ZP.rotationDegrees(accRollDeg));
         pose.translate(-body.planeX(), 0f, 0f);
         replayTracks(accTypes, accTracks, pose, buffers, light, overlay);
         pose.popPose();
