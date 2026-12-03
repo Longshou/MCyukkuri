@@ -3237,6 +3237,146 @@ add('pet_ask_repeat', 'house', '反复问近况：按数值分流', '反复问�
                        r'\[care\][^\n]*ask_plain mood=ok clip=look_around face=neutral '],
                forbid=[r'\[mind\][^\n]* shock ', r'penance begin']))
 
+# ====================================================================================================== standard pet free-play sandbox (HS-15)
+# Exempt from 一场一出戏 by user order: 7 pets with contrasting stats in the 23x19 fenced yard (House spot `sandbox_yard`),
+# hotbar slot 0 empty hand + 1..8 care tools, and 3 labeled supply chests with verified registered ids.
+_SB_NAMES = ('sb_clingy', 'sb_bold', 'sb_timid', 'sb_picky', 'sb_greedy', 'sb_mother', 'sb_child')
+_SB_UID = {name: uid('pet_sandbox_yard', name) for name in _SB_NAMES}
+_SB_PLAYER = 'execute if entity @s[type=minecraft:player] run '
+
+
+def _sb_chest(dx, dz, title, entries):
+    q = lambda value: "'" + value.replace('\\', '\\\\').replace("'", "\\'") + "'"
+    items = ','.join(f'{{Slot:{i}b,id:"{item_id}",count:{count}}}' for i, (item_id, count) in enumerate(entries))
+    sign_lines = ','.join(q(json.dumps({'text': line}, ensure_ascii=False, separators=(',', ':'))) for line in ('', title, '', ''))
+    return [
+        block(dx, 0, dz, f'minecraft:chest[facing=north,type=single]{{CustomName:{q(_text(title))},Items:[{items}]}}'),
+        block(dx, 0, dz - 1, f'minecraft:oak_wall_sign[facing=north]{{front_text:{{messages:[{sign_lines}]}}}}'),
+    ]
+
+
+_SB_CHESTS = [
+    *_sb_chest(3, 8, '食水照料与玩具', [
+        ('mcyukkuri:custard_pudding', 16), ('minecraft:cookie', 16), ('mcyukkuri:oil_grain_regular', 16), ('minecraft:apple', 16),
+        ('minecraft:water_bucket', 1), ('minecraft:water_bucket', 1),
+        ('mcyukkuri:orange_juice', 8), ('mcyukkuri:flour_paste', 8), ('mcyukkuri:mold_remover', 8),
+        ('mcyukkuri:swaddle_cloth', 4), ('mcyukkuri:glass_marble', 4), ('mcyukkuri:marisa_doll', 1),
+    ]),
+    *_sb_chest(5, 8, '名分与收纳', [
+        ('mcyukkuri:badge_handbook', 1), ('mcyukkuri:yukkuri_carrier', 1), ('mcyukkuri:yukkuri_carrier_fine', 1),
+        ('mcyukkuri:yukkuri_carrier_large', 1), ('minecraft:shears', 1), ('mcyukkuri:companion_cord', 1),
+        ('mcyukkuri:yogurt_drink', 4), ('mcyukkuri:sleep_spray', 2), ('mcyukkuri:spicy_grain', 4),
+    ]),
+    *_sb_chest(7, 8, '管教与束缚', [
+        ('mcyukkuri:pin_tool', 4), ('mcyukkuri:care_awl', 1), ('mcyukkuri:wrap_sling', 1), ('mcyukkuri:hanging_hook', 1),
+        ('mcyukkuri:care_vibrator', 1), ('mcyukkuri:iron_enclosure', 1), ('minecraft:campfire', 1),
+    ]),
+]
+_SB_HOTBAR = [
+    _SB_PLAYER + 'item replace entity @s hotbar.0 with minecraft:air',
+    _SB_PLAYER + 'item replace entity @s hotbar.1 with mcyukkuri:sweet_candy 16',
+    _SB_PLAYER + 'item replace entity @s hotbar.2 with mcyukkuri:oil_grain_premium 16',
+    _SB_PLAYER + 'item replace entity @s hotbar.3 with mcyukkuri:oil_grain_budget 16',
+    _SB_PLAYER + 'item replace entity @s hotbar.4 with mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}] 1',
+    _SB_PLAYER + 'item replace entity @s hotbar.5 with mcyukkuri:yarn_ball 4',
+    _SB_PLAYER + 'item replace entity @s hotbar.6 with minecraft:lead 2',
+    _SB_PLAYER + 'item replace entity @s hotbar.7 with mcyukkuri:field_notebook 1',
+    _SB_PLAYER + 'item replace entity @s hotbar.8 with minecraft:spyglass 1',
+]
+# Bind sb_bold (Marisa) to NO_SUKKIRI(1)|NO_SINGING(2)|NO_LEAVING_YARD(4)=7 and seed an undiscovered no_singing secret atomically.
+_SB_BOLD_RULES = [
+    'execute if entity @s[type=minecraft:player] store result score #sb_now museum run time query gametime',
+    _SB_PLAYER + 'scoreboard players remove #sb_now museum 300',
+    'execute if entity @s[type=minecraft:player] if score #sb_now museum matches ..0 run scoreboard players set #sb_now museum 1',
+    _SB_PLAYER + 'data modify storage mcylab:sb c set value {HasRules:1b,RulesMask:7,RuleVersion:1,Version:1,Rule:"no_singing",Guilt:"SECRET",Evidence:0,At:1L,ReactAfter:0L}',
+    _SB_PLAYER + 'data modify storage mcylab:sb c.RulesOwner set from entity @s UUID',
+    _SB_PLAYER + 'data modify storage mcylab:sb c.ToldOwner set from entity @s UUID',
+    _SB_PLAYER + 'data modify storage mcylab:sb c.Owner set from entity @s UUID',
+    'execute if entity @s[type=minecraft:player] store result storage mcylab:sb c.At long 1 run scoreboard players get #sb_now museum',
+    _SB_PLAYER + f'data modify entity {sel("sb_bold")} YukkuriPet.Conscience set from storage mcylab:sb c',
+]
+_sb_smoke_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    *_owner_assign(*_SB_NAMES),
+    (30, f'yukkuri scenario care_click {sel("sb_clingy")} trust_owner'),
+    (32, f'yukkuri scenario care_click {sel("sb_timid")} fear_owner'),
+    (40, f'yukkuri scenario owner_at {sel("sb_clingy")} watch'),
+    (45, f'yukkuri scenario care_click {sel("sb_clingy")} wheel_praise'),
+    (70, f'yukkuri scenario owner_at {sel("sb_bold")} watch'),
+    (75, f'yukkuri scenario care_click {sel("sb_bold")} wheel_praise'),
+    (100, f'yukkuri scenario owner_at {sel("sb_timid")} watch'),
+    (105, f'yukkuri scenario care_click {sel("sb_timid")} wheel_praise'),
+    (150, 'yukkuri scenario tool_operator leave'),
+]
+
+add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自由试玩院',
+    '院内 7 只均为你的自家宠物；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给。'
+    '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/连问近况 4 次/躺下/展示臀部/摘徽章；'
+    '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）R 盘问乖不乖或严厉盘问进嘴硬盘、放倒再滚动看硬地擦伤、开南门试禁出院；'
+    '③屋里帕秋莉（胆小怕主）潜行轻摸、抱起、连训再连摸看台阶回升、连问近况 4 次；'
+    '④中庭脏污爱丽丝拿湿布连擦（西棚石槽可装水）、喂廉价与优质粮对照挑食、取还发带；'
+    '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；'
+    '⑥⑦东棚妖梦母子：当母亲面用力抓小妖梦看护崽与松手舔舐、R 盘脱下襁褓布；'
+    '⑧走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接与争宠和解。',
+    '自由试玩，时长随意', [
+        # Cottage interior props (dx -4..+2, dz -8..-4).
+        block(-4, 0, -8, 'mcyukkuri:velvet_nest[facing=south]'),
+        block(-2, 0, -8, 'mcyukkuri:yukkuri_nest[facing=south]'),
+        block(0, 0, -8, 'mcyukkuri:straw_nest[facing=south]'),
+        block(2, 0, -8, 'mcyukkuri:yukkuri_toilet'),
+        block(-4, 0, -5, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"mcyukkuri:oil_grain_regular",count:8}]}'),
+        block(-2, 0, -5, 'mcyukkuri:waterer{Water:4}'),
+        doll('mcyukkuri:marisa_doll', 2, -5, 'sb_doll', yaw=180),
+        # West tool-shed restraint table, east canopy 2x2 family nest, courtyard empty bowl & waterer, 3 supply chests.
+        block(-9, 0, 1, 'mcyukkuri:restraint_frame[occupied=false]'),
+        *large_nest(7, -1, 'mcyukkuri:large_yukkuri_nest'),
+        block(3, 0, 3, 'mcyukkuri:food_bowl'),
+        block(4, 0, 3, 'mcyukkuri:waterer'),
+        *_SB_CHESTS,
+        # 7 pets with distinct starting numbers (<= 8 bodies).
+        yk('reimu', -3, -6, 'sb_clingy', label='①黏人信任·银章', uuid=_SB_UID['sb_clingy'], yaw=0, lead=True,
+           attachment=85, friendliness=80, boldness=55, self_control=75, intelligence=65,
+           skills={'wait': 5, 'toilet': 5, 'food_guard': 5, 'greeting': 5}, cap=5),
+        yk('marisa', -9, 6, 'sb_bold', label='②大胆冷淡·秘密', uuid=_SB_UID['sb_bold'], yaw=-90,
+           boldness=82, attachment=38, friendliness=60, self_control=22, intelligence=70, picky=78,
+           skills={'toilet': 5}),
+        yk('patchouli', 0, -6, 'sb_timid', label='③胆小怕主', uuid=_SB_UID['sb_timid'], yaw=0,
+           boldness=18, attachment=65, friendliness=68, self_control=60, intelligence=82),
+        yk('alice', -2, 1, 'sb_picky', label='④脏污挑食', uuid=_SB_UID['sb_picky'], yaw=0,
+           boldness=42, attachment=45, friendliness=65, self_control=70, intelligence=72, picky=82, hygiene=40),
+        yk('chen', 2, 1, 'sb_greedy', stage='child', label='⑤饿馋子油', uuid=_SB_UID['sb_greedy'], yaw=0,
+           boldness=68, attachment=75, friendliness=78, self_control=25, intelligence=38, nutrition=48,
+           skills={'wait': 0}),
+        yk('myon', 7, 2, 'sb_mother', label='⑥困倦亲油', uuid=_SB_UID['sb_mother'], yaw=90,
+           boldness=60, attachment=88, friendliness=80, self_control=68, intelligence=55, energy=32),
+        yk('myon', 9, 2, 'sb_child', stage='child', label='⑦襁褓幼体', uuid=_SB_UID['sb_child'], yaw=90,
+           boldness=35, attachment=85, friendliness=75, self_control=40, intelligence=45,
+           kin=kin_of(Mother=_SB_UID['sb_mother'])),
+        # Ownership, starting states, real badges, rules+secret, swaddle, and hotbar.
+        *[cmd for name in _SB_NAMES for cmd in own(name)],
+        _SB_PLAYER + f'yukkuri status relate {sel("sb_clingy")} @s 60',
+        _SB_PLAYER + f'yukkuri status relate {sel("sb_mother")} @s 50',
+        _SB_PLAYER + f'yukkuri status fear {sel("sb_timid")} @s 42',
+        set_status('sb_timid', 'mood.unease', 38),
+        set_status('sb_picky', 'marks.dirt', 2),
+        set_status('sb_greedy', 'needs.dryness', 45),
+        _SB_PLAYER + f'yukkuri scenario badge {sel("sb_clingy")} silver false',
+        _SB_PLAYER + f'yukkuri scenario badge {sel("sb_bold")} bronze false',
+        *_SB_BOLD_RULES,
+        f'data modify entity {sel("sb_child")} YukkuriPet.Care merge value {{Swaddle:1b,SwaddleStyle:"knit"}}',
+        _SB_PLAYER + f'data modify entity {sel("sb_child")} YukkuriPet.Care.WearOwner set from entity @s UUID',
+        *_SB_HOTBAR],
+    at_spawn=[home('sb_clingy', -4, -8), home('sb_timid', -2, -8), home('sb_bold', 0, -8), home('sb_mother', 7, -1)],
+    spot='sandbox_yard', env=DAY, vantage=(0, 7, 180, 14, 0),
+    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (
+        ('sb_clingy', '①灵梦'), ('sb_bold', '②魔理沙'), ('sb_timid', '③帕秋莉'), ('sb_picky', '④爱丽丝'),
+        ('sb_greedy', '⑤小橙'), ('sb_mother', '⑥妖梦母'), ('sb_child', '⑦小妖梦'))],
+    smoke=dict(ticks=180, commands=_sb_smoke_cmds,
+               expect=[r'\[interaction\][^\n]*event pet_praised variant=glad ',
+                       r'\[interaction\][^\n]*event pet_praised variant=proud ',
+                       r'\[interaction\][^\n]*event pet_praised variant=relieved '],
+               forbid=[r'\[body\][^\n]* invariant\b']))
+
 # ====================================================================================================== the care wheel's situation wheels
 # `yukkuri scenario wheel_open <pet> [full]` logs the wheel the server would send the observer: `wheel_open pet=<id> mode=<MODE> shown=<keys> enabled=<keys>`.
 _WHEEL_OPERATOR = uuid.UUID('2d4c7192-2a6d-4da4-9f94-c82721b9de87')

@@ -487,7 +487,7 @@ class Pond(Field):
 class House(Field):
     """A human house with life in it: a bed, kitchen, table, a sheep pen and two hidden corners (walls on two sides, furniture on the
     third, open on the fourth). The whole interior lies inside one aligned 16x16x8 activity cell (see HOUSE_ECOLOGY): x and z are chosen
-    so that cx = 8 (mod 16) and cz = 8 (mod 16)."""
+    so that cx = 8 (mod 16) and cz = 8 (mod 16). East of the cottage sits the fenced pet sandbox yard (spot ``sandbox_yard``)."""
     HX, HZ = 6, 5
 
     def __init__(self, *args, **kw):
@@ -495,6 +495,86 @@ class House(Field):
         assert self.cx % 16 == 8 and self.cz % 16 == 8, (self.cx, self.cz)
         self.corners = [(self.cx - self.HX + 1, self.cz - self.HZ + 1), (self.cx + self.HX - 1, self.cz - self.HZ + 1)]
         self.anchor = (self.cx, self.cz - 2)     # a free floor cell inside, between the table and the north wall
+        self.spots = {'house': self.anchor, 'sandbox_yard': (self.cx + 36, self.cz + 14)}
+
+    def _sandbox_yard(self):
+        """23x19 fenced pet sandbox yard (vanilla blocks only): north 9x7 living cottage with glass windows and solid walls,
+        west 5x7 rain-cover tool shed with cauldron and waterlogged wash sink, east 5x7 shade canopy, southwest 3x3 cobble pad,
+        south double gate with 6-block outer lawn, and north 24-block departure path."""
+        sx, sz = self.spots['sandbox_yard']
+        c = _Canvas(sx, sz)
+        log = 'minecraft:stripped_oak_log[axis=y]'
+        planks = 'minecraft:oak_planks'
+        lamp = 'minecraft:lantern[hanging=false]'
+        hanging = 'minecraft:lantern[hanging=true]'
+        # Ground surfaces (dy=0 is GROUND): cottage planks, tool-shed stone, southwest cobble pad, entry & departure paths.
+        c.box(-5, 0, -9, 3, 0, -3, planks)
+        c.box(-11, 0, -3, -7, 0, 3, 'minecraft:stone_bricks')
+        c.box(-10, 0, 5, -8, 0, 7, 'minecraft:cobblestone')
+        c.box(-1, 0, 6, 0, 0, 13, 'minecraft:dirt_path')
+        c.box(6, 0, -30, 7, 0, -9, 'minecraft:dirt_path')
+        c.box(5, 0, -33, 8, 0, -31, 'minecraft:cobblestone')
+        # North living cottage (9x7: dx -5..+3, dz -9..-3; interior dx -4..+2, dz -8..-4).
+        for x in (-5, 3):
+            for z in (-9, -3):
+                c.box(x, 1, z, x, 3, z, log)
+        c.box(-4, 1, -9, 2, 3, -9, planks)
+        c.box(-5, 1, -8, -5, 3, -4, planks)
+        c.box(3, 1, -8, 3, 3, -4, planks)
+        for x in (-4, 2):
+            c.box(x, 1, -3, x, 3, -3, planks)
+        for x in (-3, -2, 0, 1):
+            c.box(x, 1, -3, x, 2, -3, 'minecraft:glass')
+            c.put(x, 3, -3, planks)
+        c.put(-1, 1, -3, 'minecraft:oak_door[facing=south,hinge=left,half=lower,open=true]')
+        c.put(-1, 2, -3, 'minecraft:oak_door[facing=south,hinge=left,half=upper,open=true]')
+        c.put(-1, 3, -3, planks)
+        c.box(-5, 4, -9, 3, 4, -3, 'minecraft:spruce_planks')
+        c.put(-3, 3, -6, hanging)
+        c.put(1, 3, -6, hanging)
+        # West rain-cover tool shed (5x7: dx -11..-7, dz -3..+3), cauldron + drown-proof waterlogged sink for wash_cloth refill.
+        for x in (-11, -7):
+            for z in (-3, 3):
+                c.box(x, 1, z, x, 3, z, log)
+        c.box(-11, 1, -2, -11, 3, 2, planks)
+        c.box(-11, 4, -3, -7, 4, 3, 'minecraft:spruce_slab[type=bottom]')
+        c.put(-9, 3, 0, hanging)
+        c.put(-10, 1, -2, 'minecraft:water_cauldron[level=3]')
+        c.put(-10, 1, -1, 'minecraft:stone_brick_stairs[facing=west,half=top,waterlogged=true]')
+        # East shade canopy (5x7: dx +6..+10, dz -3..+3).
+        for x in (6, 10):
+            for z in (-3, 3):
+                c.box(x, 1, z, x, 3, z, log)
+        c.box(6, 4, -3, 10, 4, 3, 'minecraft:oak_slab[type=bottom]')
+        c.put(8, 3, 0, hanging)
+        # Perimeter fence (23x19: dx -11..+11, dz -9..+9) with south and north openable double gates.
+        for x, z in ((-11, -9), (11, -9), (-11, 9), (11, 9)):
+            c.put(x, 1, z, log)
+        for x, z in ((-2, 9), (1, 9), (5, -9), (8, -9)):
+            c.box(x, 1, z, x, 2, z, log)
+            c.put(x, 3, z, lamp)
+        for x in (-1, 0):
+            c.put(x, 1, 9, 'minecraft:oak_fence_gate[facing=south,open=false]')
+        for x in (6, 7):
+            c.put(x, 1, -9, 'minecraft:oak_fence_gate[facing=north,open=false]')
+        c.box(-11, 1, -8, -11, 1, -4, c.FENCE)
+        c.box(-11, 1, 4, -11, 1, 8, c.FENCE)
+        c.box(-10, 1, -9, -6, 1, -9, c.FENCE)
+        c.put(4, 1, -9, c.FENCE)
+        c.box(9, 1, -9, 10, 1, -9, c.FENCE)
+        c.box(11, 1, -8, 11, 1, 8, c.FENCE)
+        c.box(-10, 1, 9, -3, 1, 9, c.FENCE)
+        c.box(2, 1, 9, 10, 1, 9, c.FENCE)
+        # North departure-path lamps (24 blocks north of the yard) and south outer-lawn corner lamps.
+        for z in (-17, -25, -33):
+            for x in (5, 8):
+                c.box(x, 1, z, x, 2, z, c.FENCE)
+                c.put(x, 3, z, lamp)
+        for x in (-11, 11):
+            c.box(x, 1, 15, x, 2, 15, c.FENCE)
+            c.put(x, 3, 15, lamp)
+        assert all(self.x1 <= sx + x <= self.x2 and self.z1 <= sz + z <= self.z2 for x, _, z in c.cells), 'sandbox yard outside house field'
+        return c.commands()
 
     def features(self):
         cx, cz, hx, hz = self.cx, self.cz, self.HX, self.HZ
@@ -529,7 +609,9 @@ class House(Field):
                 f'setblock {x1 - 6} {FEET} {cz + 3} minecraft:oak_fence_gate[facing=south]']
         out += [f'kill @e[type=minecraft:sheep,tag=scn_prop,x={x1 - 6},y={FEET},z={cz + 1},distance=..4]',
                 f'summon minecraft:sheep {x1 - 5.5} {FEET} {cz + 1.5} {{Tags:["scn_prop"],PersistenceRequired:1b}}']
-        out += scatter_trees(self, 4, 5, keep_out=0, margin=3, avoid=[(x1 - 10, z1 - 3, x2 + 3, z2 + 3)])
+        out += scatter_trees(self, 4, 5, keep_out=0, margin=3, avoid=[(x1 - 10, z1 - 3, x2 + 3, z2 + 3)],
+                             rect=(cx - 22, cz - 18, cx + 22, cz + 18))
+        out += self._sandbox_yard()
         return out
 
 
@@ -852,7 +934,7 @@ FIELDS = [
     Open('body', '伤病与遗体', 'react', -150, 500, 36, 28, 'minecraft:plains', blurb='受击部位、中枢外露与濒死、遗体腐败、食尸、临终遗言、请吃了我'),
     Open('headwear', '头饰与认知', 'react', 0, 500, 28, 24, 'minecraft:plains', blurb='头饰损坏自愈、碎裂拼回、失饰者认不出、鄙视、怪物、欺负'),
     Pond('pond', '池塘与河湾', 'aqua', -150, 300, 36, 28, 'minecraft:plains', blurb='水生魔理沙：出航返岸、亲子上船、落水自救与救援、岸边分娩、帽子翻覆与搁浅'),
-    House('house', '家油人类屋', 'house', 8, 296, 22, 18, 'minecraft:plains', blurb='有人类活动的屋子：隐蔽墙角、搬入、筑巢、迁卵'),
+    House('house', '家油人类屋', 'house', 8, 296, 56, 38, 'minecraft:plains', blurb='有人类活动的屋子：隐蔽墙角、搬入、筑巢、迁卵；东侧另有宠物自由试玩院'),
     Town('town', '街道', 'human', -900, 700, 36, 28, 'minecraft:plains', blurb='牵宠散步、喂野生油、鬼威惨、徽章、考试、相亲、运输'),
     Lot('shop', '商店', 'human', -750, 700, 26, 22, 'minecraft:plains', blurb='宠物店：临街展舱、捕食种房、后院放养，店员照料、补货、买卖'),
     PlantSlice('plant', '加工所', 'human', -600, 700, 30, 22, 'minecraft:plains',
