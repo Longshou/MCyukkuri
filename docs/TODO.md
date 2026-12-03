@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F14 献身劈开动作与两半遗体美术 | `.worktrees/wp-offering-art` | lore/recipe.json, presentation/moments.json, drafts/remains/* |
-| F17 自动录像演示工具 | `.worktrees/wp-demo-record` | scripts/demo_record.py, scripts/README.md, speak() 日志行 |
 | F7 递减曲线重调 | `.worktrees/wp-damping-curve` | mind/Sweetness.java, mind/MindLife.java, 递减相关测试 |
 | F7 反复问近况台词 | `.worktrees/wp-lines-ask-repeat` | art/dialogue/corpus, pet/PetCare.java(事件名) |
 
