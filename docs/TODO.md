@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| F14 劈开渲染 | `.worktrees/wp-offering-split-render` | pose/SplitMesh.java, client/SplitHalfMesh.java, client/RemainsRenderer.java, client/YukkuriRenderer.java, entity/YukkuriAction.java |
 | F15 宠物对主人按关系称呼 | `.worktrees/wp-owner-address` | dialogue/*, SpeechAddress, LearnedFear, AnswerBeat, PunishmentReaction, StruckResponse, OperationLife, BadgeArcs |
 | F7 挨打递减 | `.worktrees/wp-wound-damping` | body/BodyLife.java(伤害→情绪), mind/MindLife.java(wounded) |
 
