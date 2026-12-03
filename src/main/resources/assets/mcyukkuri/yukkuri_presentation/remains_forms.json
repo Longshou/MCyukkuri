@@ -296,6 +296,34 @@
       "starved",
       "stem_fruit",
       "violent"
+    ],
+    "remilia": [
+      "burned",
+      "crushed",
+      "dissolving",
+      "drowned",
+      "frozen",
+      "natural",
+      "offered",
+      "retained",
+      "sick",
+      "starved",
+      "stem_fruit",
+      "violent"
+    ],
+    "flandre": [
+      "burned",
+      "crushed",
+      "dissolving",
+      "drowned",
+      "frozen",
+      "natural",
+      "offered",
+      "retained",
+      "sick",
+      "starved",
+      "stem_fruit",
+      "violent"
     ]
   }
 }

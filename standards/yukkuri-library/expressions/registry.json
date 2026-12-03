@@ -639,13 +639,15 @@
       "models": [
         "alice",
         "chen",
+        "flandre",
         "marisa",
         "marisa_tsumuri",
         "patchouli",
         "reimu",
         "reimu_deibu",
         "reimu_wasa",
-        "reimu_wasa_deibu"
+        "reimu_wasa_deibu",
+        "remilia"
       ]
     },
     "remains_crushed": {
@@ -654,13 +656,15 @@
       "models": [
         "alice",
         "chen",
+        "flandre",
         "marisa",
         "marisa_tsumuri",
         "patchouli",
         "reimu",
         "reimu_deibu",
         "reimu_wasa",
-        "reimu_wasa_deibu"
+        "reimu_wasa_deibu",
+        "remilia"
       ]
     },
     "remains_dissolving": {
@@ -669,13 +673,15 @@
       "models": [
         "alice",
         "chen",
+        "flandre",
         "marisa",
         "marisa_tsumuri",
         "patchouli",
         "reimu",
         "reimu_deibu",
         "reimu_wasa",
-        "reimu_wasa_deibu"
+        "reimu_wasa_deibu",
+        "remilia"
       ]
     },
     "remains_drowned": {
@@ -684,13 +690,15 @@
       "models": [
         "alice",
         "chen",
+        "flandre",
         "marisa",
         "marisa_tsumuri",
         "patchouli",
         "reimu",
         "reimu_deibu",
         "reimu_wasa",
-        "reimu_wasa_deibu"
+        "reimu_wasa_deibu",
+        "remilia"
       ]
     },
     "remains_frozen": {
@@ -699,13 +707,15 @@
       "models": [
         "alice",
         "chen",
+        "flandre",
         "marisa",
         "marisa_tsumuri",
         "patchouli",
         "reimu",
         "reimu_deibu",
         "reimu_wasa",
-        "reimu_wasa_deibu"
+        "reimu_wasa_deibu",
+        "remilia"
       ]
     },
     "remains_natural": {
@@ -714,13 +724,15 @@
       "models": [
         "alice",
         "chen",
+        "flandre",
         "marisa",
         "marisa_tsumuri",
         "patchouli",
         "reimu",
         "reimu_deibu",
         "reimu_wasa",
-        "reimu_wasa_deibu"
+        "reimu_wasa_deibu",
+        "remilia"
       ]
     },
     "remains_sick": {
@@ -729,13 +741,15 @@
       "models": [
         "alice",
         "chen",
+        "flandre",
         "marisa",
         "marisa_tsumuri",
         "patchouli",
         "reimu",
         "reimu_deibu",
         "reimu_wasa",
-        "reimu_wasa_deibu"
+        "reimu_wasa_deibu",
+        "remilia"
       ]
     },
     "remains_starved": {
@@ -744,13 +758,15 @@
       "models": [
         "alice",
         "chen",
+        "flandre",
         "marisa",
         "marisa_tsumuri",
         "patchouli",
         "reimu",
         "reimu_deibu",
         "reimu_wasa",
-        "reimu_wasa_deibu"
+        "reimu_wasa_deibu",
+        "remilia"
       ]
     },
     "remains_violent": {
@@ -759,13 +775,15 @@
       "models": [
         "alice",
         "chen",
+        "flandre",
         "marisa",
         "marisa_tsumuri",
         "patchouli",
         "reimu",
         "reimu_deibu",
         "reimu_wasa",
-        "reimu_wasa_deibu"
+        "reimu_wasa_deibu",
+        "remilia"
       ]
     }
   }

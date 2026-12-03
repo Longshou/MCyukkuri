@@ -252,6 +252,9 @@ SOURCE_ORDER = {
     'rare-forms': ['standards/yukkuri-library/subspecies/rare-forms/build.py'],
     'predator-assets': [PREDATOR_AUTHOR],
     'source:'+PREDATOR_AUTHOR: ['standards/yukkuri-library/body-standard/build.py'],
+    'source:standards/yukkuri-library/drafts/remains/build.py': [PREDATOR_AUTHOR],
+    'source:standards/yukkuri-library/drafts/remains/export.py': ['standards/yukkuri-library/drafts/remains/build.py'],
+    'ecology-expressions': ['standards/yukkuri-library/drafts/remains/export.py'],
     'human-world': ['art/structures/human-world/build.py'],
     'peripheral-assets': ['standards/yukkuri-library/drafts/care-props/build.py'],
     'item-icons': [ITEM_ICONS],
@@ -299,6 +302,10 @@ def table():
             row['sources'].append('standards/yukkuri-library/assembled/')
         if row['id'] == 'badges':
             row['after'].append('rounded-attachments')
+        if row['id'] == 'source:standards/yukkuri-library/drafts/remains/build.py':
+            row['after'] += MODEL_OWNERS
+        if row['id'] == 'source:art/props/body-marks/core_filling.py':
+            row['sources'].append('standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json')
         if row['id'] == 'source:'+JUNK_HEADWEAR:
             row['after'] += MODEL_OWNERS+['placement-fit']
         if row['id'] == 'source:'+TOILET+'/build.py':

@@ -1,8 +1,8 @@
 {
   "format": 1,
   "status": "draft_pending_user_review",
-  "models": ["reimu", "marisa", "chen", "alice", "patchouli", "marisa_tsumuri", "reimu_wasa", "reimu_deibu", "reimu_wasa_deibu"],
-  "skin_parts": ["rounded_body_surface", "rounded_rump_mark"],
+  "models": ["reimu", "marisa", "chen", "alice", "patchouli", "marisa_tsumuri", "reimu_wasa", "reimu_deibu", "reimu_wasa_deibu", "remilia", "flandre"],
+  "skin_parts": ["rounded_body_surface", "rounded_rump_mark", "predator_body_surface"],
   "overlay_size": [64, 16],
   "decal_size": 32,
   "seed": 4027,

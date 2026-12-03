@@ -111,25 +111,25 @@
     "flandre": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/sad.png",
-        "sha256": "764ef42fd8f7496e3d780dbe297f7c1b0ce17c0ed6ad73b98205b9065e378222"
+        "sha256": "625a5edab90aa77be181c2b1c151fbdb5e24a3a4995f763c84acfbe5f35981ae"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/afraid.png",
-        "sha256": "6646532c356c5d24475eda56e873a04785aec77736eed706b5b7f14b91ad060d"
+        "sha256": "cd9f257ad2e835056192ad5fc934bf68f50413cead9621a2fd0b3bb3198b6a9e"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/leak_startle.png",
-        "sha256": "b6da370317765335a9bbf2c3c7be2e397c67c3ee2c9cd24d13252a6bd124ca49"
+        "sha256": "3a389987c448cc3f9e22781d8dcc96105c01eeb7931c3e4dc1e8f546dfa6bac0"
       },
       "leak_flow": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/leak_flow.png",
-        "sha256": "8f803a8f2f86b02c3a92ec3f22777daa444eb638c50a9d9a09bc7aef7e445e52"
+        "sha256": "1a103fb69dc4206020f3faea62788170a924c02ab59a0620eacd7a058895ca6a"
       },
       "from": {
-        "teary": "db3461c3f738c13395f6e4d40f5cc4bd13f9da97e9804062e8ba3b3e24098b1a",
-        "neutral": "a731584876aa3a5faa634b294e3923d8fee5c4d094d974a4107c4bc1206f6920",
-        "surprise": "ff84a96476fc029f04f70004da9fdca26c649b084c2508c3b0c46808116aa1e3",
-        "flushed_smile": "4d75696c12185ad8374a742a797a7eadc0bb37ac95e0d56d20179b7245392123"
+        "teary": "9c464b46db270796ff5c4a52c46c95b9e8f3fed973af5b5b615b00dbb325f7ca",
+        "neutral": "30c98a78b0d5276b8c6d28090a770a590a37b89cfaf4ab68682b724070535eb0",
+        "surprise": "ecf2899ead2e25ee489a226967193d71c21841b8944997fad170f5e0fd1aced8",
+        "flushed_smile": "5d650a4263ff10c3da578b80e6fecf796747001afe00ede8e0e8b7d09bbd7d3b"
       }
     },
     "house_marisa": {
@@ -567,25 +567,25 @@
     "remilia": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/sad.png",
-        "sha256": "7d5dba2d7d2afb239021d0a9c6f973ef224a490a0751f3541bf777b53ead3b1c"
+        "sha256": "a4e29c971a1c2a2e08d7f65f9af67cda06b2c4ba8c4cf94b2c8f8f9ee23a4b1b"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/afraid.png",
-        "sha256": "618775ac2af513bae941a96036b6e7c6360b211dd4da397c7df4e958f7b14a47"
+        "sha256": "ca992d54787c2648b8717b8fc965dded221bdb836dacc7b210b240e44d902cd4"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/leak_startle.png",
-        "sha256": "6e414885b92f27c2767d49c28ebecf3f38873a46f92fa92137064c969a018b06"
+        "sha256": "4ea27b460a744c3b562b6982adf15694247b217e48682ee1a22861e87b148c0e"
       },
       "leak_flow": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/leak_flow.png",
-        "sha256": "31f66d3040c951c79af9a0cb28eb194d5acb40996ed7b99b7701280cf9001d66"
+        "sha256": "ec1d69bab690342f21b2bba2692ec7795a6d2b6ef977908067648cf7bf5cd1aa"
       },
       "from": {
-        "teary": "248a65f930a1c148ecf602d23ab87e7211376ec01856e8ea3135fa4ee79422cd",
-        "neutral": "5b72014140c0791876c7d4712aba4d8fea52c0b3afdffc64154dcba23b72f83b",
-        "surprise": "c6c646a9a6a0e28a87962931cbe6c52b461d87ac0c90b98be736119ed828da67",
-        "flushed_smile": "d8ae9833f0fee91a555193728d09db1aa16ed177c2491ac3569381b222e8f80e"
+        "teary": "63a89120bfe7a50ed99bce77985bf05b89066a0c557b477012903ea9f527b09f",
+        "neutral": "5007a49843d62a53b8c044eed136984e23be4fd11febfb9141b4e66ef98d2c06",
+        "surprise": "433aca4987478a43f79dbbe0acc165f2d94faae5fa1c3b18beed2969e8229daa",
+        "flushed_smile": "ce138528f31e0bfe039aacfda73a8253151ae92680d0924f3ffbfa16d6007920"
       }
     }
   },

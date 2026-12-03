@@ -68,7 +68,8 @@ def part_classes(ident, model):
             continue
         if name in RECIPE['skin_parts']:
             result[name] = 'skin'
-        elif any(name.startswith(p) for p in prefixes):
+        elif (any(name.startswith(p) for p in prefixes) or name == 'predator_ponytail_tie'
+              or name.startswith(('predator_wing_', 'predator_membrane_', 'predator_crystal_'))):
             result[name] = 'accessory'
         else:
             result[name] = 'hair'
@@ -104,17 +105,39 @@ def masks(ident, model):
 # ---------------------------------------------------------------- atlases
 def body_sources(ident):
     cfg = read(LIB / 'body-standard/recipe.json')['sources']
-    spec = cfg['reimu_wasa' if ident == 'reimu_wasa_deibu' else ident]
+    key = 'reimu_wasa' if ident == 'reimu_wasa_deibu' else ident
+    if key not in cfg:
+        return None, None
+    spec = cfg[key]
     return spec, LIB / spec['export'] / 'textures'
+
+
+def predator_face_atlas(ident, expression, boxes):
+    """Compose an accepted standard face onto the predator's own current atlas (or reuse sleep directly)."""
+    folder = LIB / 'subspecies/predator/assembled' / ident / 'textures'
+    if expression == 'sleep' and (folder / 'sleep.png').is_file():
+        return Image.open(folder / 'sleep.png').convert('RGBA'), folder / 'sleep.png'
+    atlas = Image.open(folder / 'neutral.png').convert('RGBA')
+    preset_path = LIB / 'expressions/presets' / f'{expression}.json'
+    preset = read(preset_path)
+    for name, box in boxes.items():
+        part_ref = preset['parts'].get(name)
+        if not part_ref:
+            continue
+        im = Image.open(LIB / part_ref).convert('RGBA')
+        atlas.paste(im.resize((box[2] - box[0], box[3] - box[1]), Image.Resampling.NEAREST), box[:2])
+    return atlas, preset_path
 
 
 def face_atlas(ident, expression, boxes):
     """The selected body atlas carrying the accepted standard face (the rounded exporter's derivation)."""
+    spec, folder = body_sources(ident)
+    if spec is None:
+        return predator_face_atlas(ident, expression, boxes)
     if expression == 'dry_dead':
         runtime = ASSETS / 'textures/entity' / ident / f'{expression}.png'
         if runtime.is_file():
             return Image.open(runtime).convert('RGBA'), runtime
-    spec, folder = body_sources(ident)
     own = folder / f'{expression}.png'
     derived = ident in ('reimu_wasa', 'reimu_deibu', 'reimu_wasa_deibu') or not own.exists()
     if not derived:

@@ -281,6 +281,15 @@
         "cheek_puff",
         "leak_flow",
         "leak_startle",
+        "remains_burned",
+        "remains_crushed",
+        "remains_dissolving",
+        "remains_drowned",
+        "remains_frozen",
+        "remains_natural",
+        "remains_sick",
+        "remains_starved",
+        "remains_violent",
         "sad"
       ],
       "retained_textures": {
@@ -295,7 +304,16 @@
         "angry": "art/source/standard-runtime/flandre/textures/angry.png",
         "surprise": "art/source/standard-runtime/flandre/textures/surprise.png",
         "sleepy": "art/source/standard-runtime/flandre/textures/sleepy.png",
-        "biting": "art/source/standard-runtime/flandre/textures/biting.png"
+        "biting": "art/source/standard-runtime/flandre/textures/biting.png",
+        "remains_burned": "art/source/remains/textures/flandre/remains_burned.png",
+        "remains_crushed": "art/source/remains/textures/flandre/remains_crushed.png",
+        "remains_dissolving": "art/source/remains/textures/flandre/remains_dissolving.png",
+        "remains_drowned": "art/source/remains/textures/flandre/remains_drowned.png",
+        "remains_frozen": "art/source/remains/textures/flandre/remains_frozen.png",
+        "remains_natural": "art/source/remains/textures/flandre/remains_natural.png",
+        "remains_sick": "art/source/remains/textures/flandre/remains_sick.png",
+        "remains_starved": "art/source/remains/textures/flandre/remains_starved.png",
+        "remains_violent": "art/source/remains/textures/flandre/remains_violent.png"
       }
     },
     "house_marisa": {
@@ -1383,6 +1401,15 @@
         "cheek_puff",
         "leak_flow",
         "leak_startle",
+        "remains_burned",
+        "remains_crushed",
+        "remains_dissolving",
+        "remains_drowned",
+        "remains_frozen",
+        "remains_natural",
+        "remains_sick",
+        "remains_starved",
+        "remains_violent",
         "sad"
       ],
       "retained_textures": {
@@ -1397,7 +1424,16 @@
         "angry": "art/source/standard-runtime/remilia/textures/angry.png",
         "surprise": "art/source/standard-runtime/remilia/textures/surprise.png",
         "sleepy": "art/source/standard-runtime/remilia/textures/sleepy.png",
-        "biting": "art/source/standard-runtime/remilia/textures/biting.png"
+        "biting": "art/source/standard-runtime/remilia/textures/biting.png",
+        "remains_burned": "art/source/remains/textures/remilia/remains_burned.png",
+        "remains_crushed": "art/source/remains/textures/remilia/remains_crushed.png",
+        "remains_dissolving": "art/source/remains/textures/remilia/remains_dissolving.png",
+        "remains_drowned": "art/source/remains/textures/remilia/remains_drowned.png",
+        "remains_frozen": "art/source/remains/textures/remilia/remains_frozen.png",
+        "remains_natural": "art/source/remains/textures/remilia/remains_natural.png",
+        "remains_sick": "art/source/remains/textures/remilia/remains_sick.png",
+        "remains_starved": "art/source/remains/textures/remilia/remains_starved.png",
+        "remains_violent": "art/source/remains/textures/remilia/remains_violent.png"
       }
     }
   },

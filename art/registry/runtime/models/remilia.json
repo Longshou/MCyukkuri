@@ -1,14 +1,14 @@
 {
   "selected_model": "standards/yukkuri-library/subspecies/predator/assembled/remilia/remilia.bbmodel",
-  "selected_model_sha256": "39d51b722e340d0fdeff87dd61601793715147ea4fbb835650b09ec026b1542f",
+  "selected_model_sha256": "aaa7ab5977e3313e573ded2831e338f5d35f0f91edb800fc561a1a8181d74e0f",
   "selected_rig": "standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json",
-  "selected_rig_sha256": "b142da91714a839c2b090c6a569185134ae5e0000d71aa6142dfd2ecb8bca677",
+  "selected_rig_sha256": "717fb8bbd6b54b326f4251fc7cae3d6224508f736e709235ff003a22e1bec426",
   "standard_motion_source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json",
-  "standard_motion_sha256": "b142da91714a839c2b090c6a569185134ae5e0000d71aa6142dfd2ecb8bca677",
+  "standard_motion_sha256": "717fb8bbd6b54b326f4251fc7cae3d6224508f736e709235ff003a22e1bec426",
   "snapshot": "art/source/standard-runtime/remilia/remilia.bbmodel",
   "rig": "art/source/standard-runtime/remilia/animation-rig.json",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
-  "runtime_sha256": "98535650acb39aa45cfbc95e6604da53896d25834aa9620aaa7022b2667cc105",
+  "runtime_sha256": "f377773c977ca617d7f633e0e447bfda6f61a9c2ab13daf642298cd6dfdc954e",
   "geometry_identifier": "remilia",
   "bone_count": 265,
   "clips": [
@@ -43,62 +43,62 @@
     "neutral": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/neutral.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/neutral.png",
-      "sha256": "5b72014140c0791876c7d4712aba4d8fea52c0b3afdffc64154dcba23b72f83b"
+      "sha256": "5007a49843d62a53b8c044eed136984e23be4fd11febfb9141b4e66ef98d2c06"
     },
     "happy": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/happy.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/happy.png",
-      "sha256": "1415c36b3a1c495e322c59f0cb3b32eb12c2fb527ab3f515b1ea97a36f5b78bf"
+      "sha256": "90df3a476a845c5ca9ddfc186e857edf3d0a7780adf74b92d97c6ec8227982a3"
     },
     "cry": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/cry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/cry.png",
-      "sha256": "a3d3fc3bebac4f4fe81352bf5275c2d414b1c97fbec6b49da72b2fa62815682f"
+      "sha256": "24c9cd450560f57f151f932c43c1ddec4f91d4471a1058047ae5b708b35f2b8a"
     },
     "teary": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/teary.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/teary.png",
-      "sha256": "248a65f930a1c148ecf602d23ab87e7211376ec01856e8ea3135fa4ee79422cd"
+      "sha256": "63a89120bfe7a50ed99bce77985bf05b89066a0c557b477012903ea9f527b09f"
     },
     "drool": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/drool.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/drool.png",
-      "sha256": "9621f98be243efb9a1d22ec70cf65f2b3036a8723e81b32d5d7af0b96012b531"
+      "sha256": "270a1c26a0de247291374c144bce67c5bec476fe5f5220e27e0a23c5b740136a"
     },
     "confused": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/confused.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/confused.png",
-      "sha256": "ada3ea4f440c14629909b0240e48edfe9cc8263e384d66de57614b309f6f6479"
+      "sha256": "7c99660310ca8905cc375defa473c4608cce2eb4167458fef0966cd2759a5abb"
     },
     "yawn": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/yawn.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/yawn.png",
-      "sha256": "171f422de0634dd14ba5aad3aa996175b081196d3adae50fb3935cebf8c0ffbc"
+      "sha256": "6c8c1ea25027ae087a87c4a9f35eee139b3640c91c224121813a8f5b5225faa1"
     },
     "sleep": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/sleep.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/sleep.png",
-      "sha256": "493cfd97174fe4766e2bf2fca873d5faa463da25f5344948b7ba0c2825a0ec41"
+      "sha256": "d36635cf74d007c72ea120d51a4e87eb78baa69c2375ce99839a5edbc24d460e"
     },
     "angry": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/angry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/angry.png",
-      "sha256": "b8abbf8599be4dc1f14664b64dcf850ebf965dc4be0d7d6f90d47a7b5acf917c"
+      "sha256": "2f12d8127bcee1c8929ca593d8ec31e40dad3adae07afedc11f79e2516096de5"
     },
     "surprise": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/surprise.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/surprise.png",
-      "sha256": "c6c646a9a6a0e28a87962931cbe6c52b461d87ac0c90b98be736119ed828da67"
+      "sha256": "433aca4987478a43f79dbbe0acc165f2d94faae5fa1c3b18beed2969e8229daa"
     },
     "sleepy": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/sleepy.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/sleepy.png",
-      "sha256": "2f2623d2c360d640af5539bc209c7f331d00a9609d8596d31fc88085bfb0f367"
+      "sha256": "fb3d3702931eb97565e14e5bc5a32e0752cc1f90fbb5894cc06f9f2791eb9dd8"
     },
     "biting": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/biting.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/biting.png",
-      "sha256": "990189892a5bf4e0ca8c41ff522eecc6ecf322743649e1e0c79b0973594f74f4"
+      "sha256": "4ae83123344eabd4ce60b56846d7546fe576c178f256b662473c3789052deeda"
     }
   },
   "shape_status": "pending_confirmation",

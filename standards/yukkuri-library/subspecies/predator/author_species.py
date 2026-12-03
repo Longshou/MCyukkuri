@@ -19,7 +19,7 @@ LIB = HERE.parents[1]
 ROOT = LIB.parents[1]
 sys.path[:0] = [str(LIB / 'ecology/house-yukkuri'), str(LIB)]
 from mesh_geometry import vertices
-from species_geometry import body, ring_surface, ellipse, tube, prism, crystal
+from species_geometry import body, ring_surface, uv_ring_surface, ellipse, tube, prism, crystal
 
 
 def read(path):
@@ -51,30 +51,179 @@ def weights_for(element, group, names, geometry):
     return result
 
 
+SIDE_HAIR_UV = (0, 160, 64, 224)
+
+
+def paint_side_hair(atlas, spec):
+    """Paint a continuous 64x64 cel-shaded strand tile in the species' hair palette.
+
+    Horizontal axis u runs front-edge (left) to rear-edge (right); vertical axis v runs
+    crown root (top) to curled tip (bottom). A narrow left margin holds hair_shadow for
+    the inner underside of the curtain. Quantized to crisp tonal steps to match the flat
+    cel-shaded style of the bangs, crown and rear locks.
+    """
+    u0, v0, u1, v1 = SIDE_HAIR_UV
+    w, h = u1 - u0, v1 - v0
+    base = spec['hair']
+    light = spec['hair_light']
+    shadow = spec['hair_shadow']
+
+    def mix(c0, c1, t):
+        return tuple(round(a + (b - a) * t) for a, b in zip(c0, c1)) + (255,)
+
+    c_deep = mix(shadow, base, 0.12)
+    c_shad = mix(shadow, base, 0.56)
+    c_line = mix(shadow, base, 0.76)
+    c_base = (*base, 255)
+    c_mid_hi = mix(base, light, 0.44)
+    c_hi = (*light, 255)
+
+    tile = Image.new('RGBA', (w, h), c_base)
+    px = tile.load()
+
+    # Inner underside swatch strip on columns 0..3.
+    for y in range(h):
+        for x in range(4):
+            px[x, y] = c_deep if y < h * 2 // 3 else c_shad
+
+    # Outer curtain surface on columns 4..63: one continuous silky sheet with gentle cel-shaded sheen.
+    for y in range(h):
+        v = y / max(1, h - 1)
+        for x in range(4, w):
+            u = (x - 4) / max(1, w - 5)
+            # Gentle fine-strand modulation (subtle sheen streaks, never heavy vertical bars).
+            strand = math.sin(u * math.tau * 4.0 + 0.4)
+            # Continuous anime hair-halo band curving gently across the upper-mid cheek.
+            halo_center = 0.28 + 0.03 * math.sin(u * math.tau * 1.5 + 0.2)
+            in_halo = abs(v - halo_center) < (0.068 if u < 0.72 else 0.048)
+
+            if v < 0.08 or (u > 0.85 and v < 0.78):
+                col = c_shad
+            elif in_halo and strand > -0.55:
+                col = c_hi
+            elif u < 0.18 and 0.10 <= v <= 0.84:
+                col = c_hi if in_halo else c_mid_hi
+            elif 0.14 <= v <= 0.86 and strand > 0.68 and u < 0.76:
+                col = c_mid_hi
+            elif 0.20 <= v <= 0.84 and strand < -0.88:
+                col = c_line
+            elif v > 0.88:
+                col = c_shad if u > 0.50 else c_line
+            else:
+                col = c_base
+            px[x, y] = col
+    atlas.paste(tile, (u0, v0))
+
+
 def cute_fangs(atlas, mouth, config, expression):
-    """Author clear ivory triangles in a dedicated high-resolution mouth tile."""
-    u,v,U,V=map(int,mouth['faces']['north']['uv'])
-    a,b,A,B=config['uv']
-    patch=atlas.crop((u,v,U,V)).resize((A-a,B-b),Image.Resampling.NEAREST)
-    draw=ImageDraw.Draw(patch)
-    if expression in ('neutral','neutral__new'):
+    """Author clear ivory canines strictly inside open mouth cavities in the high-res mouth tile."""
+    u, v, U, V = map(int, mouth['faces']['north']['uv'])
+    a, b, A, B = config['uv']
+    patch = atlas.crop((u, v, U, V)).resize((A - a, B - b), Image.Resampling.NEAREST)
+    draw = ImageDraw.Draw(patch)
+    custom_open = expression in ('neutral', 'neutral__new', 'biting')
+    if expression in ('neutral', 'neutral__new'):
         # A small open smile gives the canines a readable dark mouth behind them.
-        draw.rectangle((0,0,patch.width,patch.height),fill=(0,0,0,0))
-        draw.polygon([(28,16),(36,20),(76,20),(84,16),(80,36),(70,45),(42,45),(32,36)],fill=(83,43,45,255))
-        draw.ellipse((43,37,69,44),fill=(213,117,121,255))
-    box=patch.getbbox()
-    if not box or box[2]-box[0]<8:
-        atlas.paste(patch,(a,b));return
-    left,top,right,bottom=box
+        draw.rectangle((0, 0, patch.width, patch.height), fill=(0, 0, 0, 0))
+        draw.polygon([(28, 16), (36, 20), (76, 20), (84, 16), (80, 36), (70, 45), (42, 45), (32, 36)], fill=(83, 43, 45, 255))
+        draw.ellipse((43, 37, 69, 44), fill=(213, 117, 121, 255))
+
+    pw, ph = patch.size
+    px = patch.load()
+    opaque_colors = {px[x, y][:3] for y in range(ph) for x in range(pw) if px[x, y][3] > 128}
+    if not opaque_colors:
+        atlas.paste(patch, (a, b))
+        return
+    # Closed-line mouths (angry, teary, pursed, etc.) have only one stroke colour and no cavity.
+    if not custom_open and len(opaque_colors) < 2:
+        atlas.paste(patch, (a, b))
+        return
+
+    # Build the exact interior-opening mask so fangs never poke outside the mouth onto skin.
+    interior = [[False] * pw for _ in range(ph)]
+    if custom_open:
+        for y in range(ph):
+            for x in range(pw):
+                if px[x, y][3] > 128:
+                    interior[y][x] = True
+        # Inset by 1 px from the outer edge of custom open mouths so fangs stay strictly inside.
+        inset = [[False] * pw for _ in range(ph)]
+        for y in range(1, ph - 1):
+            for x in range(1, pw - 1):
+                if interior[y][x] and interior[y - 1][x] and interior[y + 1][x] and interior[y][x - 1] and interior[y][x + 1]:
+                    inset[y][x] = True
+        interior = inset
+    else:
+        outline_rgb = min(opaque_colors, key=lambda c: c[0] + c[1] + c[2])
+        for y in range(ph):
+            for x in range(pw):
+                if px[x, y][3] > 128 and px[x, y][:3] != outline_rgb:
+                    interior[y][x] = True
+
+    row_spans = {}
+    for y in range(ph):
+        xs = [x for x in range(pw) if interior[y][x]]
+        if xs:
+            row_spans[y] = (xs[0], xs[-1])
+    if not row_spans:
+        atlas.paste(patch, (a, b))
+        return
+
+    iy0, iy1 = min(row_spans), max(row_spans)
+    ih = iy1 - iy0 + 1
+    # Only consider interior columns that have enough vertical opening to hold a fang cleanly
+    # (prevents small cross-shaped mouths like sleep/sleepy from pinching fangs into shallow side wings).
+    col_depth = [sum(1 for y in range(iy0, iy1 + 1) if interior[y][x]) for x in range(pw)]
+    min_depth = max(10, ih // 2)
+    deep_xs = [x for x in range(pw) if col_depth[x] >= min_depth]
+    if len(deep_xs) < 12 or ih < 12:
+        atlas.paste(patch, (a, b))
+        return
+    span_x0, span_x1 = deep_xs[0], deep_xs[-1]
+    span_w = span_x1 - span_x0 + 1
+    if span_w < 14:
+        atlas.paste(patch, (a, b))
+        return
+
+    # Proportionally size canines to the mouth opening so small mouths stay cute and never overflow.
+    w = max(6, min(config['width'], round(span_w * 0.26)))
+    if w % 2 == 1:
+        w -= 1
+    half = w // 2
+    target_h = max(8, min(config['length'], round(ih * 0.44)))
+
+    fang_layer = Image.new('RGBA', (pw, ph), (0, 0, 0, 0))
+    fdraw = ImageDraw.Draw(fang_layer)
     for q in config['positions']:
-        x=round(left+(right-left-1)*q)
-        occupied=[y for y in range(top,bottom) if patch.getpixel((x,y))[3]>128]
-        if not occupied:continue
-        y=occupied[0]+1;w=config['width'];h=config['length'];tip=(x,y+h)
-        draw.polygon([(x-w//2,y),(x+w//2,y),tip],fill=tuple(config['color']),outline=tuple(config['outline']),width=1)
-        draw.polygon([(x-w//2+1,y+1),(x-w//2+3,y+1),(x,y+h-2)],fill=tuple(config['shadow']))
-        draw.point(tip,fill=tuple(config['color']))
-    atlas.paste(patch,(a,b))
+        cx = round(span_x0 + (span_x1 - span_x0) * q)
+        cx = max(span_x0 + half, min(span_x1 - half, cx))
+        # Start at the highest row where the full fang base lies inside the mouth opening.
+        valid_top = [y for y in range(iy0, iy1 + 1)
+                     if all(0 <= xx < pw and interior[y][xx] for xx in range(cx - half, cx + half + 1))]
+        if not valid_top:
+            continue
+        y0 = valid_top[0]
+        # Measure interior depth at cx so the tip stays strictly inside the mouth opening.
+        col_bot = max((y for y in range(y0, iy1 + 1) if interior[y][cx]), default=y0)
+        avail_h = col_bot - y0 - 1
+        if avail_h < 7:
+            continue
+        h = min(target_h, avail_h)
+        tip = (cx, y0 + h)
+        fdraw.polygon([(cx - half, y0), (cx + half, y0), tip],
+                      fill=tuple(config['color']), outline=tuple(config['outline']), width=1)
+        if half >= 3 and h >= 7:
+            fdraw.polygon([(cx - half + 1, y0 + 1), (cx - half + 2, y0 + 1), (cx, y0 + h - 2)],
+                          fill=tuple(config['shadow']))
+        fdraw.point(tip, fill=tuple(config['color']))
+
+    # Composite clipped to the interior mask so zero fang pixels can ever spill onto skin.
+    fpx = fang_layer.load()
+    for y in range(ph):
+        for x in range(pw):
+            if fpx[x, y][3] > 0 and interior[y][x]:
+                px[x, y] = fpx[x, y]
+    atlas.paste(patch, (a, b))
 
 
 def fitted_mouth(shared, source_uv, fang_uv):
@@ -134,16 +283,86 @@ def hair(config, uv, ident):
         poly=[[x-w/2,8.9,-4.55],[x+w/2,8.9,-4.55],[x+w*.37,tip+.58,-5.08],
               [x-.05,tip,-5.16],[x-w*.37,tip+.7,-5.10]]
         out.append(prism(f'predator_bang_{i}',poly,.40,uv['hair_light' if i%3==1 else 'hair'],'bangs'))
-    # Locks taper and curl at the tips, exposing the lower cheek and avoiding a box-like back.
-    for side in (-1,1):
-        for i,z in enumerate([-2.35,.5,3.0]):
-            cx=side*(6.05 if i==0 else 6.15)
-            rings=[]
-            for yy,xx,w,zz in [(8.2,cx,1.3,z),(5.8,cx+side*.3,1.30,z+.15),
-                               (3.3,cx+side*.1,1.02,z+.1),(1.9,cx-side*.55,.42,z-.15)]:
-                rings.append(ellipse(w,.95,yy,8,cx=xx,cz=zz))
-            out.append(ring_surface(f'predator_side_lock_{side}_{i}',rings,8,uv['hair_light' if i==0 else 'hair'],
-                                    'hand_left' if side<0 else 'hand_right'))
+    # One continuous sculpted side-hair curtain per side (bound to hand_left / hand_right),
+    # hugging the cheek curve from behind the outer bang back into the rear underlayer,
+    # tapering and curling softly inward at the lower tip, with strand shading in SIDE_HAIR_UV.
+    profile = config['body_profile']
+
+    def body_radii(y):
+        if y <= profile[0][0]:
+            return profile[0][1], profile[0][2], profile[0][3]
+        for a, b in zip(profile, profile[1:]):
+            if a[0] <= y <= b[0]:
+                t = (y - a[0]) / max(1e-6, b[0] - a[0])
+                return (a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t)
+        return profile[-1][1], profile[-1][2], profile[-1][3]
+
+    def body_surface_x(y, z):
+        """Exact positive-X cheek surface from species_geometry.body() so side hair never clips the temple."""
+        rx, rzb, rzf = body_radii(y)
+        # Positive-X half of the 12-station body ring (front -> side -> rear):
+        stations = [(-rzf, 0.85 * rx), (-0.68 * rzf, 0.95 * rx), (0.0, rx),
+                    (0.60 * rzb, 0.94 * rx), (0.91 * rzb, 0.70 * rx), (rzb, 0.35 * rx)]
+        if z <= stations[0][0]:
+            return stations[0][1]
+        for (za, xa), (zb, xb) in zip(stations, stations[1:]):
+            if za <= z <= zb:
+                t = (z - za) / max(1e-6, zb - za)
+                return xa + (xb - xa) * t
+        return stations[-1][1]
+
+    u0, v0, u1, v1 = SIDE_HAIR_UV
+    # Outer surface uses columns [u0+5.5 .. u1-1.5]; inner underside uses the shadowed strip [u0+1.5 .. u0+2.5].
+    outer_u0, outer_u1 = u0 + 5.5, u1 - 1.5
+    inner_u = u0 + 2.0
+    uv_top, uv_bot = v0 + 1.5, v1 - 1.5
+    # (base_y, z_front, z_back, out_clear, thick, rear_lift, curl_in)
+    # Front edge tucks cleanly behind the outer bang (z ~ -4.55) at the temple with positive clearance
+    # outside the real cheek polygon, then tapers and curls softly inward at the lower tip.
+    rows = [
+        (8.45, -4.55, 4.10, 0.45, 0.82, 0.00, 0.00),
+        (7.00, -4.55, 4.25, 0.56, 0.82, 0.00, 0.00),
+        (5.30, -4.25, 4.25, 0.66, 0.78, 0.06, 0.00),
+        (3.60, -3.80, 4.00, 0.38, 0.58, 0.28, 0.08),
+        (2.45, -3.20, 3.45, 0.22, 0.34, 0.56, 0.22),
+        (1.85, -2.55, 2.75, 0.08, 0.15, 0.78, 0.34),
+    ]
+    outer_n = 9   # 9 stations front -> back along the outer cheek curve
+    inner_n = 7   # 7 stations back -> front along the inner cheek surface
+    seg_count = outer_n + inner_n
+    for side in (-1, 1):
+        rings, ring_uvs = [], []
+        for row_idx, (by, zf, zb, clear, thick, rear_lift, curl_in) in enumerate(rows):
+            v_frac = row_idx / (len(rows) - 1)
+            vt = uv_top + (uv_bot - uv_top) * v_frac
+            ring, ruv = [], []
+            for k in range(outer_n):
+                s = k / (outer_n - 1)
+                z = zf + (zb - zf) * s
+                # Gently raise the hemline toward the back so it flows smoothly into the rear hair.
+                yy = by + rear_lift * (s ** 1.4)
+                cheek_x = body_surface_x(yy, z)
+                edge_taper = math.sin(math.pi * s) ** 0.5
+                x_out = cheek_x + clear * (0.55 + 0.45 * edge_taper) - curl_in * (0.25 + 0.55 * (1.0 - s) * 0.5)
+                x_out = max(cheek_x + 0.08, x_out)
+                ring.append([side * x_out, yy, z])
+                ruv.append([outer_u0 + (outer_u1 - outer_u0) * s, vt])
+            for k in range(inner_n):
+                # Return back -> front along the inner surface tucked close to the cheek.
+                s = (inner_n - k) / (inner_n + 1)
+                z = zf + (zb - zf) * s
+                yy = by + rear_lift * (s ** 1.4)
+                cheek_x = body_surface_x(yy, z)
+                edge_taper = math.sin(math.pi * s) ** 0.5
+                x_out = cheek_x + clear * (0.55 + 0.45 * edge_taper) - curl_in * (0.25 + 0.55 * (1.0 - s) * 0.5)
+                x_out = max(cheek_x + 0.08, x_out)
+                x_in = x_out - thick * (0.55 + 0.45 * edge_taper)
+                ring.append([side * x_in, yy, z])
+                ruv.append([inner_u, vt])
+            rings.append(ring)
+            ring_uvs.append(ruv)
+        out.append(uv_ring_surface(f'predator_side_lock_{side}', rings, ring_uvs, seg_count,
+                                   'hand_left' if side < 0 else 'hand_right'))
     # Continuous rear underlayer closes the gaps between individually animated locks.
     rear=[]
     for yy,rx,rz in [(8.4,6.3,5.4),(5.7,6.45,6.05),(3.0,5.65,5.75)]:
@@ -159,7 +378,7 @@ def hair(config, uv, ident):
                ellipse(1.15,.85,3.8,10,cx=-7.55,cz=1.6),ellipse(.65,.55,1.7,10,cx=-7.6,cz=1.2),
                ellipse(.18,.2,.9,10,cx=-6.9,cz=.8)]
         out.append(ring_surface('predator_ponytail',rings,10,uv['hair_light'],'hand_left'))
-        out.append(tube('predator_ponytail_tie',[-6.6,7.5,.75],[-6.6,7.5,2.25],.4,uv['ribbon'],'hand_left'))
+        out.append(tube('predator_ponytail_tie',[-6.78,7.5,.80],[-6.78,7.5,2.20],.4,uv['ribbon'],'hand_left'))
     return out
 
 
@@ -359,6 +578,7 @@ def export(ident, config):
         draw=ImageDraw.Draw(atlas)
         for key,color in colors.items():
             x,y=uv[key];draw.rectangle((x-2,y-2,x+2,y+2),fill=tuple(color)+(255,))
+        paint_side_hair(atlas,spec)
         # Retain approved eye shapes/highlights; only recolor the species' iris pixels.
         for e in elements:
             if e['name'] not in ('face_eye_left','face_eye_right'):continue

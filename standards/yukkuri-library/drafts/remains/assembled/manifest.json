@@ -1,6 +1,6 @@
 {
-  "recipe_sha256": "38b376a2b03aaa6883b165479d8db4fec87429317bb2182fdcfc3165d948d615",
-  "builder_sha256": "716f56fda9da48f05bfa84f520ad2f40571a13ab7e3c3505998bdf4feca3d016",
+  "recipe_sha256": "f93bdd378304a4e4ce1bf2d500a043e7fb8ce979d78140739806cdb76e6828bf",
+  "builder_sha256": "615cd974bcebe642dcfdca0de84b7a3c419e00aca921d3526980a72079020805",
   "standard_confirmation": "standards/yukkuri-library/provenance/standard-expressions.json",
   "atlases": {
     "reimu": {
@@ -559,6 +559,130 @@
         "face": "sleep",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/sleep.png",
         "sha256": "8e4c2324c949cdfd095b0f36feb7963e6d7dcccf4f980718f6e429c763c3ed56"
+      }
+    },
+    "remilia": {
+      "natural": {
+        "face": "old_dead",
+        "face_source": "standards/yukkuri-library/expressions/presets/old_dead.json",
+        "sha256": "8c7c54042394a72aeff8d87b60c3c1a7ad3b3e8a936392c8d6834c6fc94100dd"
+      },
+      "starved": {
+        "face": "dry_dead",
+        "face_source": "standards/yukkuri-library/expressions/presets/dry_dead.json",
+        "sha256": "a0c4c088de853d3ffda00efdeb940140182c61e457fc5819a963fe7a8a6c8fd0"
+      },
+      "burned": {
+        "face": "blank_cry",
+        "face_source": "standards/yukkuri-library/expressions/presets/blank_cry.json",
+        "sha256": "496f00c4a6e2d92310cce5f2ae495ecc801a847307c48acdf372306e16243752"
+      },
+      "crushed": {
+        "face": "squashed",
+        "face_source": "standards/yukkuri-library/expressions/presets/squashed.json",
+        "sha256": "f7e49f7c2e531a5e25f497f0fff3706cc1178aa6878a9c640279368ebb7074e2"
+      },
+      "violent": {
+        "face": "dead_tongue",
+        "face_source": "standards/yukkuri-library/expressions/presets/dead_tongue.json",
+        "sha256": "5425fc53a83d685b4ab5de3572caeb21fd3d7f569ccb1c99c87e050a5ac8aa98"
+      },
+      "drowned": {
+        "face": "dying_blank",
+        "face_source": "standards/yukkuri-library/expressions/presets/dying_blank.json",
+        "sha256": "c2057d7b607bd3e4fc7eb06f8686c7cb5c813d2885eb31e359bc3a6aad8fa1c9"
+      },
+      "frozen": {
+        "face": "cold",
+        "face_source": "standards/yukkuri-library/expressions/presets/cold.json",
+        "sha256": "a058c094f7fafa1e3dea7f077a1612db8f474488c8d3064a21d62ada9715d46f"
+      },
+      "sick": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/expressions/presets/dying_closed.json",
+        "sha256": "bf71a9b90a46d836ae8b7e864c5e78a26e1d6d9278316ce1f5739a8d9991dbee"
+      },
+      "retained": {
+        "face": "old_dead",
+        "face_source": "standards/yukkuri-library/expressions/presets/old_dead.json",
+        "sha256": "627b3a914c13cc6128c7d0c7a41fa1e82b82ea6a9aee47412c4dc8a101b993d4"
+      },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/expressions/presets/dying_closed.json",
+        "sha256": "526814471bfaee85f4d21ffa786dc4f749df6da3ca6eefbcab309cb977497b9a"
+      },
+      "dissolving": {
+        "face": "dying_blank",
+        "face_source": "standards/yukkuri-library/expressions/presets/dying_blank.json",
+        "sha256": "642c3add2c53a63f1ecc04d518084e6c9ae0b799b1e5ce7852b6c1cab0610bd5"
+      },
+      "stem_fruit": {
+        "face": "sleep",
+        "face_source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/sleep.png",
+        "sha256": "ab7670ea72e3a434875122f1e13eb7e164a489aa435300591e419967851a970e"
+      }
+    },
+    "flandre": {
+      "natural": {
+        "face": "old_dead",
+        "face_source": "standards/yukkuri-library/expressions/presets/old_dead.json",
+        "sha256": "de7ab2e75efa84acb97322fb50bcfb990e85f524954ec2d0385fa4af54f7b7e5"
+      },
+      "starved": {
+        "face": "dry_dead",
+        "face_source": "standards/yukkuri-library/expressions/presets/dry_dead.json",
+        "sha256": "0eefb4c16ff956758fe907bf8856136d04997d2968bfbd994560d85d23263a2f"
+      },
+      "burned": {
+        "face": "blank_cry",
+        "face_source": "standards/yukkuri-library/expressions/presets/blank_cry.json",
+        "sha256": "d1498ed5bb43083e22934ebaf336f36e4325ef30b28f6cda45fb9457315ea930"
+      },
+      "crushed": {
+        "face": "squashed",
+        "face_source": "standards/yukkuri-library/expressions/presets/squashed.json",
+        "sha256": "0dcea09e21b62a20fb2535b3cf7d8ddbd70307d3a394060e000fafca10c0d6b5"
+      },
+      "violent": {
+        "face": "dead_tongue",
+        "face_source": "standards/yukkuri-library/expressions/presets/dead_tongue.json",
+        "sha256": "ad307796d696d3bb2458db150e1e837dbc163d7abeccb941c0eef050de470d80"
+      },
+      "drowned": {
+        "face": "dying_blank",
+        "face_source": "standards/yukkuri-library/expressions/presets/dying_blank.json",
+        "sha256": "58d8a10cadabffb740a2950ea9087048040489fea603c8d6e1f89010f26bc20d"
+      },
+      "frozen": {
+        "face": "cold",
+        "face_source": "standards/yukkuri-library/expressions/presets/cold.json",
+        "sha256": "9c36b6a92fa6f4ae096a850763a487eb0234435abd7527dd5ddc706da597aabd"
+      },
+      "sick": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/expressions/presets/dying_closed.json",
+        "sha256": "d49eff25e03867a2c099f96b37a555be52f28d5d04d31db59ee420a301669071"
+      },
+      "retained": {
+        "face": "old_dead",
+        "face_source": "standards/yukkuri-library/expressions/presets/old_dead.json",
+        "sha256": "44e2652a0885c30c7e000a3754dd48176c23a70fe9db1c46de6e9da0fbba1aa2"
+      },
+      "offered": {
+        "face": "dying_closed",
+        "face_source": "standards/yukkuri-library/expressions/presets/dying_closed.json",
+        "sha256": "bfe217ab8c406ae75e99ffe1bb2c9df250328c04203d98b3de932fad11fbf162"
+      },
+      "dissolving": {
+        "face": "dying_blank",
+        "face_source": "standards/yukkuri-library/expressions/presets/dying_blank.json",
+        "sha256": "f3523d9b491c60d246955289c94d30fc3046f3f830b817af5d869c327339f332"
+      },
+      "stem_fruit": {
+        "face": "sleep",
+        "face_source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/sleep.png",
+        "sha256": "1854fa66ae1fba4b53f5f9b3303ccd0392c32d3ce5249f5ae82ccaa07a32d300"
       }
     }
   },

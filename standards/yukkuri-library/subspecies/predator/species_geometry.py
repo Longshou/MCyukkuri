@@ -10,6 +10,46 @@ def solid(name, points, triangles, uv, bone):
     return e
 
 
+def uv_ring_surface(name, rings, ring_uvs, segments, bone, closed=True):
+    """Lofted closed surface with per-vertex UVs for textured continuous hair curtains."""
+    points = [p for ring in rings for p in ring]
+    pt_uvs = [uv for row in ring_uvs for uv in row]
+    faces = []
+    for j in range(len(rings) - 1):
+        for i in range(segments):
+            a = j * segments + i
+            b = j * segments + (i + 1) % segments
+            c = b + segments
+            d = a + segments
+            faces.extend([(a, c, d), (a, b, c)])
+    if closed:
+        for row, reverse in [(0, True), (len(rings) - 1, False)]:
+            start = row * segments
+            center = len(points)
+            points.append([sum(p[k] for p in rings[row]) / segments for k in range(3)])
+            pt_uvs.append([sum(u[k] for u in ring_uvs[row]) / segments for k in range(2)])
+            for i in range(segments):
+                tri = (center, start + i, start + (i + 1) % segments)
+                faces.append(tuple(reversed(tri)) if reverse else tri)
+    center = [sum(p[k] for p in points) / len(points) for k in range(3)]
+    fixed = []
+    fixed_uvs = []
+    for tri in faces:
+        a, b, c = [points[i] for i in tri]
+        u = [b[k] - a[k] for k in range(3)]
+        v = [c[k] - a[k] for k in range(3)]
+        n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+        outward = [(a[k] + b[k] + c[k]) / 3 - center[k] for k in range(3)]
+        if sum(n[k] * outward[k] for k in range(3)) < 0:
+            tri = tuple(reversed(tri))
+        if sum(v * v for v in n) > 1e-10:
+            fixed.append(tri)
+            fixed_uvs.append([pt_uvs[i] for i in tri])
+    e = mesh(name, points, fixed, fixed_uvs)
+    e['bone'] = bone
+    return e
+
+
 def ring_surface(name, rings, segments, uv, bone, closed=True):
     points = [p for ring in rings for p in ring]
     faces = []

@@ -19,7 +19,8 @@ from build_preview_hub import font  # noqa: E402
 
 RECIPE = json.loads((HERE / 'recipe.json').read_text(encoding='utf-8'))
 NAMES = {'reimu': '灵梦', 'marisa': '魔理沙', 'chen': '橙', 'alice': '爱丽丝', 'patchouli': '帕秋莉',
-         'marisa_tsumuri': '螺壳魔理沙', 'reimu_wasa': '和灵梦', 'reimu_deibu': '灵胖', 'reimu_wasa_deibu': '和灵胖'}
+         'marisa_tsumuri': '螺壳魔理沙', 'reimu_wasa': '和灵梦', 'reimu_deibu': '灵胖', 'reimu_wasa_deibu': '和灵胖',
+         'remilia': '蕾米莉亚', 'flandre': '芙兰'}
 
 
 def main():
@@ -55,6 +56,8 @@ def main():
         living = raw(ASSETS / 'textures/entity' / ident / 'neutral.png', f'{ident}-neutral')
         for key, _, form, stage in columns:
             textures, actor = [], dict(model=ident, x=0)
+            if ident in ('remilia', 'flandre'):
+                actor['skin'] = ['predator_body_surface']
             if form is None:
                 textures.append(living)
                 actor.update(expression='neutral', texture=0, transform=dict(sx=1, sy=1, sz=1))
