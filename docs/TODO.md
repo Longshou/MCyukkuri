@@ -11,6 +11,7 @@
 | F17 标准宠物自由试玩场景 | `.worktrees/wp-scene-pet-sandbox` | scripts/museum_*, 场地源 |
 | F16 E01/E02 摸摸与夸夸按数值分流 | `.worktrees/wp-pet-rub-praise` | interaction/OperationLife.java, interaction/AnswerBeat.java |
 | G1 灵梦馅色；G3 捕食种侧发与虎牙；G4 捕食种遗体 | `.worktrees/wp-art-1204` | hair_wounds 调色表, subspecies/predator, 捕食种遗体模型 |
+| G6 BD-17 设计：哀悼按关系、臭味、不做先知 | `.worktrees/design-g6-carrion` | .local/refactor/designs/carrion-g6.md |
 
 ## 计划与优先级（12-04）
 
