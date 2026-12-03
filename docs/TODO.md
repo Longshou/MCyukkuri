@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| F7 情绪递减核心 | `.worktrees/wp-mind-core` | mind/Sweetness.java, mind/MindLife.java, mind/EmotionEvent.java |
 | F14 献身两半遗体食物 | `.worktrees/wp-offering-food` | body/HalfFood.java, body/BodyFood.java, body/CorpseFood.java, body/RemainsCause.java, entity/RemainsEntity.java, social/Cannibalism.java |
 | F14 献身劈开动作与两半遗体美术 | `.worktrees/wp-offering-art` | lore/recipe.json, presentation/moments.json, drafts/remains/* |
 | F9 找食表情按状态 | `.worktrees/wp-forage-face` | social/EcologyPresentation.java, settlement/ForageGoal.java, moments.json(饥饿行) |
