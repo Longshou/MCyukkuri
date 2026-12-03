@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | G1 灵梦馅色；G3 捕食种侧发与虎牙；G4 捕食种遗体 | `.worktrees/wp-art-1204` | hair_wounds 调色表, subspecies/predator, 捕食种遗体模型 |
-| G6 哀悼深浅按关系 | `.worktrees/wp-grief-by-bond` | social/Bonds.java, mind/EmotionCourse.java, entity/YukkuriEntity.java(bereave), social/CannibalDrive.java(bondBonus) |
 | G5 饿油停下抬头望着玩家讨食 | `.worktrees/wp-forage-beg` | life/YukkuriLife.java(beg), presentation moments |
 | G10 按住交互键时看着玩家等待 | `.worktrees/wp-wheel-wait` | interaction/WheelService.java, interaction/InteractionDispatch.java, 轮盘开关网络包 |
 
