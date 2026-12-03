@@ -410,6 +410,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (face.isEmpty()) face = groupInteraction.defense().activityFace();
         if (face.isEmpty()) face = playLife.activityFace();
         if (face.isEmpty()) face = keepsake().activityFace();
+        if (face.isEmpty()) face = cannibalism.activityFace();
         if (face.isEmpty()) face = life.urgeFace();
         return face.isEmpty() ? EcologyPresentation.hungerActivityFace(this) : face;
     }
@@ -667,6 +668,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         interrupt(Interrupt.FRIGHT);
         setLastHurtByMob(threat);panicTicks=100;
         mind.feeling().fledFrom(threat);
+        if (threat instanceof YukkuriEntity peer) cannibalism.fledFrom(peer);
         life.involuntaryRelease("fright", false);
     }
     /** Actual bullying shares the same numeric choice as a peer's accepted attack. */

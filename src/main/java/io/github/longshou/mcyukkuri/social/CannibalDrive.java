@@ -5,6 +5,10 @@ record CannibalDrive(double score, double threshold) {
     static final double GUARD_WILL = 55;
     /** Fear of a perceived guard takes this much of the carrion score per point. */
     static final double GUARD_FEAR_WEIGHT = .25;
+    /** Stench above the eater's own shared tolerance (RemainsRot) takes this much of the carrion score per excess unit. */
+    static final double STENCH_WEIGHT = 3.0;
+    /** Ticks of close-range sniffing and cringing at the body before the eater lowers its mouth and emits {@code Cue.CARRION_ATTEMPT}. */
+    static final int PROBE_CUE_DELAY = 15;
 
     static CannibalDrive hunt(float nutrition, Temperament traits, int fear, double powerDifference, int scorn) {
         double score = 55 + (12 - nutrition) * 3 + traits.boldness() * .25
@@ -16,12 +20,74 @@ record CannibalDrive(double score, double threshold) {
      * Eating a body of its own kind (fresh = 0, stale = 1; rotten is never considered). Only below nutrition 4 does it come up,
      * and then only a body whose friendliness and self-control are both clearly low brings itself to it: at 50/50 even full
      * starvation stays under the threshold. Relatives and bodies it was fond of are harder still, and so is the fear of a
-     * guard it perceives beside the body ({@code guardFear}, the worst fear among the adults it sees close to the remains).
+     * guard it perceives beside the body ({@code guardFear}) or stench above its shared tolerance ({@code stenchExcess}).
      */
     static CannibalDrive carrion(float nutrition, int stage, int friendliness, int selfControl, boolean related, int affection, int guardFear) {
+        return carrion(nutrition, stage, friendliness, selfControl, related, affection, guardFear, 0);
+    }
+
+    static CannibalDrive carrion(float nutrition, int stage, int friendliness, int selfControl, boolean related, int affection, int guardFear,
+                                 double stenchExcess) {
         double score = 39 + 4 * (4 - nutrition) - friendliness * .35 - selfControl * .3 - 10 * stage
-                - (related ? 20 : 0) - Math.max(0, affection) * .2 - guardFear * GUARD_FEAR_WEIGHT;
+                - (related ? 20 : 0) - Math.max(0, affection) * .2
+                - guardFear * GUARD_FEAR_WEIGHT - Math.max(0, stenchExcess) * STENCH_WEIGHT;
         return new CannibalDrive(score, 35);
+    }
+
+    /** Approach speed through corpse stench: normal pace when within tolerance, slowing to 0.95..0.62 as stench desire grows. */
+    static double approachSpeed(double stenchDesire) {
+        return stenchDesire <= 0 ? 1.0 : .95 - .33 * Math.clamp(stenchDesire, 0, 1);
+    }
+
+    /** Stench excess that first makes an approaching eater halt and cringe: 0.22 for impulsive bodies up to 0.38 for stoic ones. */
+    static double flinchExcess(int selfControl) {
+        return .22 + .16 * Temperament.ramp(selfControl, 20, 85);
+    }
+
+    /** Duration of the mid-approach stench cringe pause (18..32 ticks): longer in worse stench or with lower self-control. */
+    static int flinchTicks(double stenchDesire, int selfControl) {
+        double share = Math.clamp(Math.clamp(stenchDesire, 0, 1) * .75 + (1 - Temperament.ramp(selfControl, 20, 85)) * .25, 0, 1);
+        return (int) Math.round(18 + 14 * share);
+    }
+
+    /** Total close-range sniff-and-probe hold before the first bite (35..55 ticks): longer in stronger stench or with higher self-control. */
+    static int probeTicks(double stenchDesire, int selfControl) {
+        double share = Math.clamp(Math.clamp(stenchDesire, 0, 1) * .6 + Temperament.ramp(selfControl, 10, 80) * .4, 0, 1);
+        return (int) Math.round(35 + 20 * share);
+    }
+
+    /** Cooldown after stench forces a carrion eater back (300..800 ticks): stronger stench keeps it away longer. */
+    static int stenchBackoff(double stenchDesire) {
+        return (int) Math.round(300 + 500 * Math.clamp(stenchDesire, 0, 1));
+    }
+
+    /** After a stench retreat, retrying the same body requires changed conditions: hunger rose (nutrition fell by 0.5+) or felt peak stench eased (0.15+). */
+    static boolean stenchRetryAllowed(float previousNutrition, float currentNutrition, double previousPeakExcess, double currentPeakExcess) {
+        return currentNutrition <= previousNutrition - .5f || currentPeakExcess <= previousPeakExcess - .15;
+    }
+
+    /**
+     * Whether the eater emits {@code Cue.CARRION_ATTEMPT}: never for an offered body, never while still walking up,
+     * only once it lowers its mouth during close-range probe ({@code probeElapsed >= PROBE_CUE_DELAY}) or on a bite.
+     */
+    static boolean emitsAttemptCue(boolean offeredBody, boolean arrived, int probeElapsed, boolean biting) {
+        return !offeredBody && arrived && (biting || probeElapsed >= PROBE_CUE_DELAY);
+    }
+
+    /**
+     * Sole gate for a kin to evaluate guarding/witnessing: requires a received {@code Cue.CARRION_ATTEMPT} and actual sight of
+     * the kin remains within guard range (hearing alone never bypasses seeing the body).
+     */
+    static boolean guardTrigger(boolean cueReceived, boolean seesRemains, boolean related, boolean eligible, boolean inRange) {
+        return cueReceived && seesRemains && related && eligible && inRange;
+    }
+
+    /**
+     * Guard perception at its persistence limit: the eater is still at the body only if the guard sees it within the intrusion
+     * radius and not fleeing — never by reading the eater's private mode.
+     */
+    static boolean guardSeesEaterAtBody(boolean seesEater, boolean eaterFleeing, double eaterToBodySq, double intrusionSq) {
+        return seesEater && !eaterFleeing && eaterToBodySq <= intrusionSq;
     }
 
     /** What the tie to the dead adds to the will to guard its body: mate 28, own young 30, other kin 18; grieving adds 12, 10, 8, scaled by {@code closeness} (0-1). */

@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import org.junit.jupiter.api.Test;
 
@@ -138,5 +139,100 @@ class CannibalDriveTest {
         assertEquals(456, CannibalDrive.hesitation(56));
         assertEquals(480, CannibalDrive.hesitation(60));
         assertEquals(480, CannibalDrive.hesitation(100));
+    }
+
+    @Test
+    void stenchOverSharedTolerancePushesBackBorderlineEaterWhileStrongerHungerPushesThrough() {
+        // Shared tolerance of a low-trait stranger (SC=10, B=50): ~0.187.
+        double tol = RemainsRot.baseTolerance(10, 50);
+        double farExcess = RemainsRot.excess(RemainsRot.intensity(7.0, 0), tol);
+        double midExcess = RemainsRot.excess(RemainsRot.intensity(3.0, 0), tol);
+        double nearExcess = RemainsRot.excess(RemainsRot.intensity(1.2, 0), tol);
+        assertEquals(0, farExcess, 1e-9);
+        assertTrue(midExcess > 0.5 && nearExcess > 1.2);
+
+        // Mildly eligible eater (nut=3.0, F=10, SC=10): willing outside smell, pushed back by stench on approach.
+        assertTrue(CannibalDrive.carrion(3.0f, 0, 10, 10, false, 0, 0, farExcess).willing());
+        assertFalse(CannibalDrive.carrion(3.0f, 0, 10, 10, false, 0, 0, midExcess).willing());
+
+        // Stronger hunger (BD-17 starving eater: nut=2.0, F=10, SC=10) pushes through fresh stench right up to contact.
+        assertTrue(CannibalDrive.carrion(2.0f, 0, 10, 10, false, 0, 0, midExcess).willing());
+        assertTrue(CannibalDrive.carrion(2.0f, 0, 10, 10, false, 0, 0, nearExcess).willing());
+        // Even at 0.85 blocks (solid AABB edge), fresh stench still lets nut=2.0 push through.
+        double edgeExcess = RemainsRot.excess(RemainsRot.intensity(0.85, 0), tol);
+        assertTrue(CannibalDrive.carrion(2.0f, 0, 10, 10, false, 0, 0, edgeExcess).willing());
+
+        // Stale corpse stench overwhelms nut=0 at 10/10, while an extreme 0/0 body still forces through.
+        double staleNearExcess = RemainsRot.excess(RemainsRot.intensity(1.4, 1.0), tol);
+        assertFalse(CannibalDrive.carrion(0f, 1, 10, 10, false, 0, 0, staleNearExcess).willing());
+        assertTrue(CannibalDrive.carrion(0f, 1, 0, 0, false, 0, 0, staleNearExcess).willing());
+
+        // Shared tolerance (not a fixed constant): higher tolerance gives smaller excess and higher carrion score at the same distance.
+        double stoicTol = RemainsRot.baseTolerance(80, 80);
+        double kinTol = RemainsRot.tolerance(tol, 0.5, 0, 50);
+        assertTrue(RemainsRot.excess(RemainsRot.intensity(1.4, 0), stoicTol) < nearExcess);
+        assertTrue(RemainsRot.excess(RemainsRot.intensity(1.4, 0), kinTol) < nearExcess);
+        assertTrue(CannibalDrive.carrion(2.0f, 0, 10, 10, false, 0, 0, RemainsRot.excess(RemainsRot.intensity(1.4, 0), stoicTol)).score()
+                > CannibalDrive.carrion(2.0f, 0, 10, 10, false, 0, 0, RemainsRot.excess(RemainsRot.intensity(1.4, 0), tol)).score());
+    }
+
+    @Test
+    void stenchRangesAndConditionChangedRetryPreventProbeRetreatLoops() {
+        // Approach pace slows smoothly from 1.0 (no stench) through 0.95..0.62.
+        assertEquals(1.0, CannibalDrive.approachSpeed(0), 1e-9);
+        assertEquals(0.95, CannibalDrive.approachSpeed(1e-6), 1e-4);
+        assertEquals(0.62, CannibalDrive.approachSpeed(1.0), 1e-9);
+        assertTrue(CannibalDrive.approachSpeed(0.3) > CannibalDrive.approachSpeed(0.8));
+
+        // Flinch excess (0.22..0.38), flinch duration (18..32), probe hold (35..55), stench backoff (300..800) are shifted ranges.
+        assertEquals(0.22, CannibalDrive.flinchExcess(10), 1e-9);
+        assertEquals(0.38, CannibalDrive.flinchExcess(85), 1e-9);
+        assertTrue(CannibalDrive.flinchExcess(50) > 0.22 && CannibalDrive.flinchExcess(50) < 0.38);
+
+        assertEquals(18, CannibalDrive.flinchTicks(0, 85));
+        assertEquals(32, CannibalDrive.flinchTicks(1, 10));
+        assertTrue(CannibalDrive.flinchTicks(0.5, 50) >= 18 && CannibalDrive.flinchTicks(0.5, 50) <= 32);
+
+        assertEquals(35, CannibalDrive.probeTicks(0, 10));
+        assertEquals(55, CannibalDrive.probeTicks(1, 80));
+        assertTrue(CannibalDrive.probeTicks(0.5, 40) > CannibalDrive.PROBE_CUE_DELAY + 15);
+
+        assertEquals(300, CannibalDrive.stenchBackoff(0));
+        assertEquals(800, CannibalDrive.stenchBackoff(1));
+
+        // Retrying the same body after stench retreat requires conditions to change (hunger rose or felt stench eased).
+        assertFalse(CannibalDrive.stenchRetryAllowed(3.0f, 3.0f, 1.8, 1.8));
+        assertFalse(CannibalDrive.stenchRetryAllowed(3.0f, 2.7f, 1.8, 1.9));
+        assertFalse(CannibalDrive.stenchRetryAllowed(0.0f, 0.0f, 3.3, 3.5)); // nut=0 against stale corpse never loops
+        assertTrue(CannibalDrive.stenchRetryAllowed(3.0f, 2.5f, 1.8, 1.8));  // hunger rose
+        assertTrue(CannibalDrive.stenchRetryAllowed(3.0f, 3.0f, 1.8, 1.6));  // stench eased
+    }
+
+    @Test
+    void guardTriggerRequiresAttemptCueAndSightNeverApproachForeknowledge() {
+        // Eater emits Cue.CARRION_ATTEMPT only after arriving and lowering mouth (probeElapsed >= PROBE_CUE_DELAY) or on bite; never on approach or offering.
+        assertFalse(CannibalDrive.emitsAttemptCue(false, false, 0, false));
+        assertFalse(CannibalDrive.emitsAttemptCue(false, false, 30, false));
+        assertFalse(CannibalDrive.emitsAttemptCue(false, true, 0, false));
+        assertFalse(CannibalDrive.emitsAttemptCue(false, true, CannibalDrive.PROBE_CUE_DELAY - 1, false));
+        assertTrue(CannibalDrive.emitsAttemptCue(false, true, CannibalDrive.PROBE_CUE_DELAY, false));
+        assertTrue(CannibalDrive.emitsAttemptCue(false, true, 0, true));
+        // Offered fresh remains (BD-20) never emit the carrion attempt cue.
+        assertFalse(CannibalDrive.emitsAttemptCue(true, true, CannibalDrive.PROBE_CUE_DELAY, false));
+        assertFalse(CannibalDrive.emitsAttemptCue(true, true, 40, true));
+
+        // Guard trigger requires the cue AND actual sight of the kin remains within guard range.
+        assertFalse(CannibalDrive.guardTrigger(false, true, true, true, true), "must not react without cue");
+        assertFalse(CannibalDrive.guardTrigger(true, false, true, true, true), "heard-only without seeing remains must not trigger");
+        assertFalse(CannibalDrive.guardTrigger(true, true, false, true, true), "unrelated body must not trigger");
+        assertFalse(CannibalDrive.guardTrigger(true, true, true, false, true), "ineligible body must not trigger");
+        assertFalse(CannibalDrive.guardTrigger(true, true, true, true, false), "out of guard range must not trigger");
+        assertTrue(CannibalDrive.guardTrigger(true, true, true, true, true));
+
+        // Guard persistence check uses only guard's own perception (visible, non-fleeing, within 7 blocks), never eater's internal mode.
+        assertTrue(CannibalDrive.guardSeesEaterAtBody(true, false, 4.0, 49.0));
+        assertFalse(CannibalDrive.guardSeesEaterAtBody(true, true, 4.0, 49.0), "fleeing eater counts as driven out");
+        assertFalse(CannibalDrive.guardSeesEaterAtBody(false, false, 4.0, 49.0), "unseen eater is not seen at body");
+        assertFalse(CannibalDrive.guardSeesEaterAtBody(true, false, 50.0, 49.0), "beyond 7 blocks is out of range");
     }
 }

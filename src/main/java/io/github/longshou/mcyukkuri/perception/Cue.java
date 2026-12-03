@@ -53,6 +53,8 @@ public enum Cue {
     WAY_OPENED(8, null, false),
     /** A broken (非油症) body screaming while it trembles: heard within 8 blocks, halved through walls; it only unsettles a calm listener (mind/MindLife#heard). */
     NON_YUKKURI_SCREAM(8, null, false),
+    /** A starving body visibly lowering its mouth to probe or biting a kind's remains: seen in sight or heard within 6 blocks (halved through walls), never wakes a sleeper. */
+    CARRION_ATTEMPT(6, null, false),
     THUNDER(96, null, true);
 
     public enum Need { WATER, FOOD, PLAY }

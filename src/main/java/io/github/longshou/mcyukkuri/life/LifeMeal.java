@@ -377,6 +377,9 @@ final class LifeMeal {
         o.temperature().stop();
         o.entity().dailyLife().stop();
         if (!occupancy().acquireMeal(bite)) return false;
+        boolean predator = o.entity().getVariant().isPredator();
+        boolean repulsive = !predator && bite.odor() > 0;
+        mealVerdict = repulsive ? Verdict.RELUCTANT : Verdict.PLAIN;
         bowlMeal = false;
         syncBodyFood();
         feeder = null;
@@ -387,7 +390,8 @@ final class LifeMeal {
         o.beginConsumption();
         o.entity().getNavigation().stop();
         o.entity().setPersistenceRequired();
-        o.entity().showAmbient("happy", "take_food", 60);
+        if (predator || !repulsive && bite.source() == null) o.entity().showAmbient("happy", "take_food", 60);
+        else if (repulsive) o.entity().showAmbient("bad_taste_small", "", TAKE_TICKS);
         return true;
     }
 
@@ -861,7 +865,7 @@ final class LifeMeal {
         o.ate(o.nutrition() - nutritionBefore);
         GameplayLog.event(o.entity(),"meal","swallowed bodyFood portions={} odor={} nutrition={} -> {}",swallowed.portions(),swallowed.odor(),nutritionBefore,o.nutrition());
         o.entity().childhood().firstMealSwallowed();
-        sated(nutritionBefore, swallowed.odor() < 40, false, false, false);
+        sated(nutritionBefore, swallowed.odor() < 40, mealVerdict == Verdict.RELUCTANT, false, false);
         o.entity().pet().contact(null, true);
         WildEvents.fed(o.entity(), null);
         o.entity().mind().ate(swallowed);
