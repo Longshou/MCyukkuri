@@ -5,14 +5,14 @@
   "recipe": {
     "source": "tools/author_feeling_faces.py",
     "base": "neutral",
-    "note": "unfocused highlightless dull eyes at glazed_teary offset, worried brows, dry pale blushless cheeks, wide-open upturned-corner manic laughing mouth"
+    "note": "unfocused highlightless dull eyes at glazed_teary offset, worried brows, dry pale blushless cheeks, the wide-open sukkiri_grin mouth"
   },
   "parts": {
     "face_eye_left": "expressions/parts/6b26a19b89ebe71df2d3.png",
     "face_eye_right": "expressions/parts/6b26a19b89ebe71df2d3.png",
     "face_brow_left": "expressions/parts/38cbe6444a87b1b263e8.png",
     "face_brow_right": "expressions/parts/72256f4d77b93cdc9da0.png",
-    "face_mouth": "expressions/parts/75d73cbd8f92710e3ea1.png",
+    "face_mouth": "expressions/parts/bfc7074f0903a6740c56.png",
     "face_blush_left": "expressions/parts/0fa6d9dedc86a49f382f.png",
     "face_blush_right": "expressions/parts/0fa6d9dedc86a49f382f.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
