@@ -1394,15 +1394,24 @@ public final class YukkuriLife {
             boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && targetBlock == null && canFatigueRest();
             if (!quietSite(entity.blockPosition())) return false;
             // A hungry hunter too spent to pounce lies down on dry open ground, no roof or home needed (PredatorLife#spent).
-            boolean spentHunter = entity.predator().spent() && dryStand(entity.blockPosition()) && !level().isRainingAt(entity.blockPosition());
+            boolean spentHunter = spentHunterHere(entity.blockPosition());
             if (targetBlock != null || energy <= 10 || penSleep || restShort || spentHunter || (shelteredPerch || entity.family().needsMash() && entity.childhood().landed())
                     && dryStand(entity.blockPosition()) && restable(entity.blockPosition())) { task = Task.SLEEP; resetSleep(); return true; }
         }
         return false;
     }
 
-    /** Whether the life sleep would take this body now, so another goal that holds it up (a prowl) lets go. */
-    public boolean wantsRest() { return wantsOrdinarySleep(); }
+    /** Whether the life sleep would accept this spot now (and stay asleep here), so another goal that holds it up (a prowl) lets go. */
+    public boolean wantsRest() {
+        var here = entity.blockPosition();
+        return wantsOrdinarySleep() && homeProvider().ordinaryRestAllowed(this)
+                && (!temperature.unsafeSleep() || coldPaperSleepAllowed())
+                && quietSite(here) && !level().isRainingAt(here)
+                && (energy <= 10 || spentHunterHere(here));
+    }
+    private boolean spentHunterHere(BlockPos here) {
+        return entity.predator().spent() && dryStand(here) && !level().isRainingAt(here);
+    }
     private boolean wantsOrdinarySleep() {
         return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && !entity.family().mealAwaits() && needWakeCause() == null;
     }

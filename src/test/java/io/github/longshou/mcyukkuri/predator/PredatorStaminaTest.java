@@ -31,4 +31,16 @@ class PredatorStaminaTest {
         assertEquals(15, PredatorStamina.restLine(100));
         assertEquals(20, PredatorStamina.restLine(0));
     }
+
+    @Test
+    void theFinishFloorSitsSafelyBetweenZeroAndTheFlightLandingLine() {
+        for (int boldness = 0; boldness <= 100; boldness += 5) {
+            double floor = PredatorStamina.finishFloor(boldness);
+            assertTrue(floor >= 6, "finish floor leaves too little energy to land at boldness " + boldness);
+            assertTrue(floor < PredatorFlight.REST_ENERGY, "no finishing band at boldness " + boldness);
+        }
+        assertTrue(PredatorStamina.finishFloor(100) < PredatorStamina.finishFloor(0));
+        assertEquals(6, PredatorStamina.finishFloor(100));
+        assertEquals(10, PredatorStamina.finishFloor(0));
+    }
 }

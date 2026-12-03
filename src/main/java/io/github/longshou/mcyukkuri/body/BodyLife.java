@@ -63,7 +63,7 @@ public final class BodyLife {
     private int releaseCursor;
     private boolean settled;
     private float deathFood = -1;
-    /** Filling the body still held when external wounds took it to the weak line; -1 while it is above it. */
+    /** Filling the body still held when non-attrition damage took it to the weak line; -1 while it is above it. */
     private float entryFood = -1;
     private long lastWitness = Long.MIN_VALUE;
     private long lastBurnAt = -1;
@@ -119,10 +119,10 @@ public final class BodyLife {
     public int filling(){return Math.round(healthRatio()*BodyConstants.MAX_FILLING);}
     public float remainsFood(){return Math.max(0,deathFood);}
     /**
-     * A wound that kills without the dying state (a blow, a bite, or the wound's own leak) leaves the body as it was when it crossed
-     * the weak line, like {@link #startDying} freezing the balance at the threshold: the crossing hit counts at most the weak-line
-     * filling (a swallowed bite counts what it left). Later swallowed bites and leaks come off it, the killing hit's own loss
-     * included ({@link TraumaFood}); healing past the line resets it.
+     * A non-attrition hit that kills without the dying state (a blow, a bite, or internal leak/toxin/mould/burn/spice damage) leaves
+     * the body as it was when it crossed the weak line, like {@link #startDying} freezing the balance at the threshold: the crossing
+     * hit counts at most the weak-line filling (a swallowed bite counts what it left). Later swallowed bites and leaks come off it, the
+     * killing hit's own loss included ({@link TraumaFood}); healing past the line resets it.
      */
     private void trackTraumaFood(BodyHit hit,float loss){
         float max=Math.max(1,entity.getMaxHealth());
@@ -132,7 +132,7 @@ public final class BodyLife {
         entryFood=TraumaFood.next(entryFood,BodyFood.capacity(entity),before,after,bite,taken,WEAK_HEALTH_RATIO);
         if(entity.getHealth()<=0&&entryFood>=0)deathFood=entryFood;
     }
-    private void freezeFood(){if(deathFood<0)deathFood=BodyFood.capacity(entity)*healthRatio();}
+    private void freezeFood(){if(deathFood<0)deathFood=TraumaFood.freeze(entryFood,BodyFood.capacity(entity),healthRatio());}
     public BodyCondition condition() {
         return new BodyCondition(wound, burns, mold, filling(), weak(), dying(), sick(), footBurned);
     }
@@ -374,7 +374,7 @@ public final class BodyLife {
         }
         if(hit.kind()==BodyHit.Kind.TERMINAL)return new HurtResult(true,loss,null,BodyFood.Bite.EMPTY);
         if(InjuryModel.destroysBody(hit.source(),loss,hit.healthBefore(),hit.incoming())){deathFood=0;coreHurt=true;}
-        if(!hit.dyingBefore()&&deathFood<0&&(hit.strike()!=null||LEAK.equals(internalDamageCause)))trackTraumaFood(hit,loss);
+        if(!hit.dyingBefore()&&deathFood<0&&TraumaFood.tracks(hit.strike()!=null,hit.kind()==BodyHit.Kind.INTERNAL,InjuryModel.attrition(hit.source())))trackTraumaFood(hit,loss);
         if(hit.dyingBefore())return new HurtResult(true,loss,hit.part(),BodyFood.Bite.EMPTY);
         var food=hit.kind()==BodyHit.Kind.BITE?BodyFood.live(entity,loss):BodyFood.Bite.EMPTY;
         var outcome=InjuryModel.decide(entity,hit,loss);

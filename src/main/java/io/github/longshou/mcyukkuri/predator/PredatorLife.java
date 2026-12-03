@@ -366,12 +366,16 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      * order (here), and its own stamina (the landing in PredatorFlight at its rest line).
      */
     private boolean stillHunting() {
-        return huntAllowed(finishing() ? 0 : PredatorFlight.REST_ENERGY);
+        return huntAllowed(finishing() ? finishFloor() : PredatorFlight.REST_ENERGY);
     }
-    /** A hunter below its rest line that has already wounded this prey, close by, does not fly off tired: it keeps stooping at it, low, until it is dead or out of reach. */
-    private boolean finishing() { return closing() && animal.life().energy() < PredatorFlight.REST_ENERGY; }
+    /** A hunter below its rest line that has already wounded this prey, close by, does not fly off tired: it keeps stooping at it, low, until it is dead, out of reach, or down to its finish floor. */
+    private boolean finishing() {
+        double energy = animal.life().energy();
+        return closing() && energy < PredatorFlight.REST_ENERGY && energy >= finishFloor();
+    }
+    private double finishFloor() { return PredatorStamina.finishFloor(animal.life().personality().boldness()); }
     /** A pursuit that has already wounded its prey, still alive within finishing reach, is not ended by the fixed activity clock: a
-     *  wounded prey left behind only bleeds out unseen. Stamina bounds it (the hunter lands at its rest line, or when the prey is out of reach). */
+     *  wounded prey left behind only bleeds out unseen. Stamina bounds it (the hunter lands cleanly at its finish floor, or when the prey is out of reach). */
     private boolean closing() {
         return task.pursuit() && !retaliation && prey != null && hits > 0 && prey.isAlive()
                 && prey.getHealth() < prey.getMaxHealth()
@@ -724,11 +728,45 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      */
     private boolean chooseProwl() {
         if (!hungry() || order() == Order.RETURN || !dryLanded() || spent() && animal.life().wantsRest()) return false;
-        var spot = LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
+        var spot = spent() ? prowlRestSpot() : LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
         if (spot == null) { cooldown = 20; return false; }
         destination = spot; prowlPause = 0;
         task = Task.PROWL;
         return true;
+    }
+    /**
+     * When a spent hunter cannot lie down where it stands (rain, a foreign territory, unsafe temperature), look first for a nearby
+     * dry, sheltered, quiet spot it can walk to, and otherwise step away from any foreign territory it stands in before falling back
+     * to a random prowl leg.
+     */
+    private Vec3 prowlRestSpot() {
+        var here = animal.blockPosition();
+        var zones = foreignTerritories(here, PROWL_RADIUS);
+        Predicate<BlockPos> quiet = pos -> outsideTerritories(zones, Vec3.atBottomCenterOf(pos));
+        if (level().isRainingAt(here) || !quiet.test(here) || !animal.life().dryStand(here)) {
+            var candidates = new ArrayList<BlockPos>();
+            for (var pos : BlockPos.betweenClosed(here.offset(-PROWL_RADIUS, -2, -PROWL_RADIUS), here.offset(PROWL_RADIUS, 2, PROWL_RADIUS))) {
+                if (!pos.equals(here) && quiet.test(pos) && !level().isRainingAt(pos) && animal.life().dryStand(pos))
+                    candidates.add(pos.immutable());
+            }
+            candidates.sort(Comparator.comparingDouble(pos -> pos.distSqr(here)));
+            var refused = new ArrayList<BlockPos>();
+            for (var pos : candidates) {
+                if (refused.stream().anyMatch(r -> r.distSqr(pos) <= 9)) continue;
+                var feet = SurfaceApproach.restingFloor(animal, Vec3.atBottomCenterOf(pos));
+                if (feet == null) continue;
+                if (SurfaceApproach.canApproach(animal, feet)) return feet;
+                refused.add(pos);
+                if (refused.size() == 4) break;
+            }
+            var pad = zones.stream().filter(z -> inTerritory(z, animal.position()))
+                    .min(Comparator.comparingDouble(z -> z.distSqr(here))).orElse(null);
+            if (pad != null) {
+                var away = LandRandomPos.getPosAway(animal, PROWL_RADIUS, 3, Vec3.atBottomCenterOf(pad));
+                if (away != null) return away;
+            }
+        }
+        return LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
     }
     /**
      * Prowl: one slow walk to a nearby spot and a short look around there; the idle pass then chooses again, so a return home, a
@@ -829,7 +867,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var remains = level().getEntitiesOfClass(RemainsEntity.class, animal.getBoundingBox().inflate(10), this::edibleCorpse).stream()
                 .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
         if (remains == null) return false;
-        if (dryLanded() && animal.distanceToSqr(remains) <= 9 && animal.hasLineOfSight(remains)) {
+        if (dryLanded() && animal.distanceToSqr(remains) <= 9) {
             // On the ground beside the kill the hunter walks the last steps and eats where it stands, however spent it is.
             rest(EAT_PAUSE, "carrion");
             return true;
@@ -969,10 +1007,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean carryingPrey() { return animal.family().carrying().is(ModItems.REMAINS.get()); }
 
     private boolean fetchable(RemainsEntity body) {
+        return fetchableBody(body) && Senses.sees(animal, body, Cue.Need.FOOD);
+    }
+
+    private boolean fetchableBody(RemainsEntity body) {
         var home = broodPad();
         var stage = body.data().getString("Stage");
         var grounded = groundChild();
-        return (grounded == null || body.distanceToSqr(grounded) > 1.5) && !body.blockPosition().equals(home) && edibleCorpse(body)
+        return (grounded == null || body.distanceToSqr(grounded) > 1.5) && !body.blockPosition().equals(home) && edibleBody(body)
                 && ("baby".equals(stage) || "juvenile".equals(stage))
                 && ParentCarry.fitsSingleMouth(animal, body.getBbWidth(), body.getBbHeight() / .65);
     }
@@ -1000,7 +1042,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
 
     private boolean liftPrey(RemainsEntity body) {
-        if (!fetchable(body) || !touchesPrey(body) || !animal.component(YukkuriComponents.MOUTH).freeForExternalWork()) return false;
+        if (!fetchableBody(body) || !touchesPrey(body) || !animal.component(YukkuriComponents.MOUTH).freeForExternalWork()) return false;
         if (!animal.family().holdCareFood(body.remains())) return false;
         body.discard();
         task = Task.DELIVER; ticks = 0; corpse = null; eatRemains = null;
@@ -1317,12 +1359,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean fightsBack(YukkuriEntity target) {
         return target.myon().hasKanroken() && CombatCourage.willing(target);
     }
-    private boolean edibleDrop(ItemEntity item) {
-        return item.isAlive() && !item.hasPickUpDelay() && animal.hasLineOfSight(item)
+    private boolean edibleDropItem(ItemEntity item) {
+        return item.isAlive() && !item.hasPickUpDelay()
                 && item.getItem().is(ModItems.REMAINS.get()) && edibleCorpseData(FillingResource.data(item.getItem()));
     }
+    private boolean edibleDrop(ItemEntity item) {
+        return edibleDropItem(item) && Senses.sees(animal, item, Cue.Need.FOOD);
+    }
+    private boolean edibleBody(RemainsEntity remains) {
+        return remains.isAlive() && !remains.isRemoved() && edibleCorpseData(remains.data());
+    }
     private boolean edibleCorpse(RemainsEntity remains) {
-        return remains.isAlive() && !remains.isRemoved() && animal.hasLineOfSight(remains) && edibleCorpseData(remains.data());
+        return edibleBody(remains) && Senses.sees(animal, remains, Cue.Need.FOOD);
     }
     private boolean edibleCorpseData(CompoundTag data) {
         // Only fresh prey: hunger does not make a predator eat stale, rotten or spoiled bodies, nor a predator's own dead.
@@ -1910,26 +1958,28 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             } else swoop();
         } else if (task == Task.SCAVENGE) {
             if (corpse != null) {
-                if (provisionChild() != null && fetchable(corpse)) {
+                animal.getLookControl().setLookAt(corpse, 30, 30);
+                if (provisionChild() != null && fetchableBody(corpse)) {
                     if (liftPrey(corpse)) return;
                     approachCarcass(corpse); return;
                 }
-                if (!edibleCorpse(corpse) || !animal.life().canAcceptBodyFood()) { stop(); return; }
+                if (!edibleBody(corpse) || !animal.life().canAcceptBodyFood()) { stop(); return; }
                 var feeding = corpse;
                 approachFood(feeding.position());
                 if (task != Task.SCAVENGE || corpse != feeding) return;
                 double reach = (animal.getBbWidth() + corpse.getBbWidth()) * .5 + .18;
-                if (animal.distanceToSqr(corpse) <= reach * reach && animal.hasLineOfSight(corpse)) {
+                if (animal.distanceToSqr(corpse) <= reach * reach && Senses.sees(animal, corpse, Cue.Need.FOOD)) {
                     takeRemains(corpse, "scavenge");
                     stop();
                 }
                 return;
             }
-            if (food == null || !edibleDrop(food) || !animal.life().canEat()) { stop(); return; }
+            if (food == null || !edibleDropItem(food) || !animal.life().canEat()) { stop(); return; }
+            animal.getLookControl().setLookAt(food, 30, 30);
             var feeding = food;
             approachFood(feeding.position());
             if (task != Task.SCAVENGE || food != feeding) return;
-            if (animal.distanceToSqr(feeding) < 1 && animal.hasLineOfSight(feeding)) {
+            if (animal.distanceToSqr(feeding) < 1 && Senses.sees(animal, feeding, Cue.Need.FOOD)) {
                 var stack = feeding.getItem();
                 if (animal.life().canAcceptBodyFood()) {
                     float before = CorpseFood.remaining(FillingResource.data(stack));
@@ -2014,11 +2064,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** The predator holds still while it chews, then keeps eating the nearby remains bite by bite until it is full or they are empty. */
     private void eat() {
-        if (animal.tickCount % 10 == 0)
+        if (animal.tickCount % 10 == 0 || eatRemains == null && ticks % 5 == 1)
             eatRemains = level().getEntitiesOfClass(RemainsEntity.class, animal.getBoundingBox().inflate(3), this::edibleCorpse).stream()
                     .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
         if (eatRemains != null && (!eatRemains.isAlive() || CorpseFood.remaining(eatRemains.data()) <= 0)) eatRemains = null;
-        if (eatRemains != null && provisionChild() != null && fetchable(eatRemains) && animal.life().mealTicks() == 0) {
+        if (eatRemains != null && provisionChild() != null && fetchableBody(eatRemains) && animal.life().mealTicks() == 0) {
             if (!liftPrey(eatRemains)) approachCarcass(eatRemains);
             return;
         }
@@ -2033,7 +2083,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (animal.life().mealTicks() == 0 && animal.life().canAcceptBodyFood()) takeRemains(eatRemains, "eat_pause");
             }
             restTicks = Math.max(restTicks, 1);
-        } else animal.getNavigation().stop();
+        } else {
+            animal.getNavigation().stop();
+            // After landing beside a kill, turn once to spot remains that fell just behind the hunter's view cone.
+            if (eatRemains == null && ticks <= 30 && !"combat_kill".equals(restReason)
+                    && animal.life().nutrition() <= 75 && animal.life().mealTicks() == 0)
+                SurfaceApproach.face(animal, animal.getYRot() + 12);
+        }
         if (--restTicks <= 0) {
             GameplayLog.event(animal,"predator","eat pause ended; reason={} meal_ticks={} nutrition={} remains_left={}",restReason,animal.life().mealTicks(),
                     animal.life().nutrition(),eatRemains==null?0:CorpseFood.remaining(eatRemains.data()));
