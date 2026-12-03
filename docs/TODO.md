@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| F14 请吃了我完整演出 | `.worktrees/wp-offering-perf` | social/SelfOffering.java, social/GriefLife.java, family/*Attendance*, PresentationArbiter, 场景 offering |
 
 ## 计划与优先级（12-03）
 
