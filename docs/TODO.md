@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F14 献身劈开动作与两半遗体美术 | `.worktrees/wp-offering-art` | lore/recipe.json, presentation/moments.json, drafts/remains/* |
-| F7 问话递减 | `.worktrees/wp-question-damping` | pet/rules/Conscience.java, pet/rules/Interrogation.java |
 | F7 反复问近况按数值 | `.worktrees/wp-ask-repeat` | pet/AskRepeat.java, pet/PetCare.java, 场景 pet_ask_repeat |
 | F17 自动录像演示工具 | `.worktrees/wp-demo-record` | scripts/demo_record.py, scripts/README.md, speak() 日志行 |
 
