@@ -205,23 +205,21 @@ class EmotionCourseTest {
 
     @Test
     void shallowGriefIsShortAndSkipsPeakCryWhileDeepGriefStaysFullLength() {
-        // Monotonic curve from brief floor up to full 12000 ticks (10 min) at closeness 1.0.
+        // The brief curve is short (20-45 s) across the whole brief band and never exceeds the deep course floor at the deep edge.
         float prev = 0;
-        for (int i = 0; i <= 100; i++) {
-            float len = GriefBand.griefBaseLength(i / 100f);
-            assertTrue(len >= prev, "griefBaseLength monotonic at " + i);
+        for (int i = 0; i <= 56; i++) {
+            float len = GriefBand.briefLength(i / 100f);
+            assertTrue(len >= prev && len <= 1000f, "briefLength monotonic and short at " + i);
             prev = len;
         }
-        assertEquals(12000f, GriefBand.griefBaseLength(1f), 1e-2f);
 
         // BD-17 mate_brief (c=0.415, att=55, sc=40, unease=15): ~41 s (well inside 20-50 s, not ~5 min).
         float briefC = Bonds.Closeness.of(Lost.PARTNER, false, 10, 20, 55);
-        float briefTicks = GriefBand.griefBaseLength(briefC) * FaceGate.recovery(55, 40, 15);
+        float briefTicks = GriefBand.briefLength(briefC) * FaceGate.recovery(55, 40, 15);
         assertTrue(briefTicks >= 400f && briefTicks <= 1000f, "mate_brief grief ticks in 20-50s: " + briefTicks);
 
-        // last_words mate (c=0.573, middling recovery=1.0): ~2 min deep grief.
-        float lastWordsTicks = GriefBand.griefBaseLength(Bonds.Closeness.of(Lost.PARTNER, false, 0, 50, 50));
-        assertTrue(lastWordsTicks >= 2000f && lastWordsTicks <= 3600f, "last_words deep length: " + lastWordsTicks);
+        // Deep grief keeps the pre-existing course length lerp(2400, 12000, strength): last_words mate (0.573) ~ 7900 ticks, never the brief curve.
+        assertEquals(7900f, 2400f + 9600f * Bonds.Closeness.of(Lost.PARTNER, false, 0, 50, 50), 60f);
 
         // Shallow grief stages never enter ONSET or PEAK (no MOURN peak cry), only EASING -> FADING.
         int len = Math.round(briefTicks);

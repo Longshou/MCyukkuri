@@ -15,6 +15,8 @@ public enum EmotionEvent {
     OUSTED(8, 600, "settlement_hurt", null, Channel.LOSS),
     /** Kin dying in its sight; only an origin marker of {@link EmotionCourse#dyingKin}, which sets its strength by closeness. */
     KIN_DYING(0, 0, "kin_dying"),
+    /** A death or loss mourned through {@link EmotionCourse#mourn}; only an origin marker, so the bond-depth bands (brief/deep) apply to this course and no other grief. */
+    KIN_LOST(0, 0, "kin_lost"),
     /** A treasure or keepsake taken from it; only an origin marker of {@link EmotionCourse#robbed}, resolved when the doll is back in its mouth. */
     TREASURE_STOLEN(0, 0, "treasure_stolen"),
     /** Its owner's scold, slight, blow or punished penance; only an origin marker of {@link EmotionCourse#disciplined} (the aftermath and its recovery ladder). */

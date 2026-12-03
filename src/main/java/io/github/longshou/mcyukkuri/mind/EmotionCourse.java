@@ -107,13 +107,9 @@ public final class EmotionCourse {
             return DEEP;
         }
 
-        /**
-         * Base ticks of a bond-driven grief course before recovery/dependant factors: brief sadness (~0.25-0.45) runs ~20-45 s
-         * (450-820 ticks), rising smoothly into full deep mourning (12000 ticks = 10 min at closeness 1.0).
-         */
-        public static float griefBaseLength(float strength) {
-            float s = Math.clamp(strength, 0f, 1f);
-            return 360f + 640f * bandRamp(s, .20f, .55f) + 11000f * (float) Math.pow(bandRamp(s, .45f, 1f), 1.4);
+        /** Base ticks of a brief sadness (strength below the deep band): about 20-45 s (450-820 ticks), longer toward the deep edge. Deep grief keeps the full-course length. */
+        public static float briefLength(float strength) {
+            return 360f + 640f * bandRamp(Math.clamp(strength, 0f, 1f), .20f, .50f);
         }
 
         private static float bandRamp(float x, float a, float b) { return Math.clamp((x - a) / (b - a), 0f, 1f); }
@@ -174,7 +170,7 @@ public final class EmotionCourse {
     /** Shallow grief (brief sadness band): runs only EASING -> FADING (MOURN_LISTLESS, no peak cry/MOURN goal, shorter course). */
     private boolean shallowGrief() {
         return kind == Kind.GRIEF && !disciplined() && !dying() && !hurt()
-                && origin != EmotionEvent.ACCESSORY_LOST && origin != EmotionEvent.SEPARATED
+                && origin == EmotionEvent.KIN_LOST
                 && GriefBand.classify(strength, GriefBand.jitter(entity.getUUID(), about)) != GriefBand.DEEP;
     }
     public Stage stage() { return kind == null ? Stage.NONE : Stage.at(elapsed, length, shallowGrief()); }
@@ -462,7 +458,7 @@ public final class EmotionCourse {
     public boolean mourn(UUID lost, BlockPos at) {
         float c = closeness(lost);
         if (GriefBand.classify(c, GriefBand.jitter(entity.getUUID(), lost)) == GriefBand.COLD) return false;
-        return begin(Kind.GRIEF, c, lost, at);
+        return start(Kind.GRIEF, c, lost, at, EmotionEvent.KIN_LOST);
     }
 
     /** Something taken or spoiled by another: a bold or quick-tempered one fumes, a meek or self-controlled one is hurt and sad. */
@@ -731,8 +727,10 @@ public final class EmotionCourse {
         power = Math.min(1, power);
         if (renewal) power = Math.max(strength, power);
         var p = entity.life().personality();
+        boolean shallow = source == EmotionEvent.KIN_LOST
+                && GriefBand.classify(power, GriefBand.jitter(entity.getUUID(), cause != null || about == null ? cause : about)) != GriefBand.DEEP;
         float span = source == EmotionEvent.DISCIPLINED ? Chastening.length(power, recovery())
-                : length(next, power, source, p, entity.mind().unease(), hasDependants());
+                : length(next, power, shallow, p, entity.mind().unease(), hasDependants());
         if (next != Kind.PARTING) span *= .9f + .2f * entity.getRandom().nextFloat();
         int duration = Math.clamp(Math.round(span), 300, 24000);
         if (renewal) duration = Math.max(duration, length - elapsed);
@@ -759,12 +757,11 @@ public final class EmotionCourse {
      * self-controlled and for a parent with young to feed. Fright: 30 s-3 min, longer for the timid. Anger: 20 s-2 min, longer for
      * the quick-tempered. Joy: 20 s-2 min, longer for the friendly.
      */
-    private static float length(Kind kind, float strength, EmotionEvent source, YukkuriPersonality p, float unease, boolean dependants) {
+    private static float length(Kind kind, float strength, boolean shallow, YukkuriPersonality p, float unease, boolean dependants) {
         float attachment = p.attachment() / 100f, self = p.selfControl() / 100f, bold = p.boldness() / 100f, friendly = p.friendliness() / 100f;
         float worry = ramp(unease, 35, 80);
         return switch (kind) {
-            case GRIEF -> (source == EmotionEvent.ACCESSORY_LOST || source == EmotionEvent.SEPARATED
-                    ? lerp(2400, 12000, strength) : GriefBand.griefBaseLength(strength))
+            case GRIEF -> (shallow ? GriefBand.briefLength(strength) : lerp(2400, 12000, strength))
                     * FaceGate.recovery(p.attachment(), p.selfControl(), unease) * (dependants ? .7f : 1);
             case TERROR -> lerp(600, 3600, strength) * (1.35f - .7f * bold) * (1.2f - .4f * self) * (1 + .4f * worry);
             case RAGE -> lerp(400, 2400, strength) * (1.4f - .8f * self) * (1.2f - .4f * friendly);
