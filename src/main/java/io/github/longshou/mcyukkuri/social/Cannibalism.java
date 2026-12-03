@@ -91,10 +91,10 @@ public final class Cannibalism extends Goal {
     private HalfFood.Side half;
     private int hesitation;
     private boolean arrived;
-    /** REFUSE: the game tick its weeping hold ends, its health when it began, whether it has wept yet and why the hold ended (null while it goes on). */
+    /** REFUSE: the game tick its weeping hold ends, its health when it began, whether it has wept yet, whether a sibling it saw was already eating at the start, and why the hold ended (null while it goes on). */
     private long refuseUntil;
     private float refuseHealth;
-    private boolean wept;
+    private boolean wept, siblingEating;
     private String refuseEnd;
     private String lastReason = "idle";
     private boolean running;
@@ -464,7 +464,9 @@ public final class Cannibalism extends Goal {
         refuseUntil = level().getGameTime() + CannibalDrive.refuseHold(t.attached(), need);
         refuseHealth = entity.getHealth();
         refuseEnd = null; wept = false;
-        return begin(Mode.REFUSE, "offer_refused");
+        begin(Mode.REFUSE, "offer_refused");
+        siblingEating = siblingEats();
+        return true;
     }
     /**
      * The half of an offered body it goes to: the only one with food; else the one the eater it sees at the body is not at; else the nearer
@@ -636,13 +638,17 @@ public final class Cannibalism extends Goal {
         if (refuseEnd != null) return;
         if (entity.getHealth() < refuseHealth - .5f) refuseEnd = "health_fell";
         else if (level().getGameTime() >= refuseUntil) refuseEnd = "hold_over";
-        else if (!level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(6, 2, 6),
-                y -> y != entity && y.isAlive() && y.cannibalism().eats(body) && Senses.sees(entity, y)).isEmpty()) refuseEnd = "sibling_eating";
+        // Only a sibling that starts eating after the refusal began changes anything (one already eating then is part of what it refused against).
+        else if (!siblingEating && siblingEats()) refuseEnd = "sibling_eating";
         if (refuseEnd != null) {
             lastReason = "offer_refuse_" + refuseEnd;
             GameplayLog.event(entity, "offering", "refusal ended why={} body={} health={} held={} nutrition={}",
                     refuseEnd, body.getUUID(), entity.getHealth(), elapsed, entity.life().nutrition());
         }
+    }
+    private boolean siblingEats() {
+        return !level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(6, 2, 6),
+                y -> y != entity && y.isAlive() && y.cannibalism().eats(body) && Senses.sees(entity, y)).isEmpty();
     }
     private void witnessOpens() {
         String face = entity.life().personality().boldness() >= 40 ? "down_angry" : "teary_frown";
