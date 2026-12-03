@@ -229,10 +229,7 @@ public enum YukkuriAction {
     SUMO_READY("sumo_ready", 1.6, true),
     SUMO_SHOVE("sumo_shove", 1.0, true),
     SUMO_PUSH_OUT("sumo_push_out", 1.6, false),
-    SUMO_WIN("sumo_win", 2.0, false),
-    // F14 self-offering (lore recipe offering family): solemn plea bow and pre-split body swell/quiver.
-    OFFER_PLEA("offer_plea", 2.4, true),
-    OFFER_SPLIT("offer_split", 4.1, false);
+    SUMO_WIN("sumo_win", 2.0, false);
 
     private final String id;
     private final double duration;
