@@ -228,7 +228,7 @@ public final class HairSim {
     /**
      * How far inward the hair around each particle (first array) and around the middle of the segment above it (second) reaches,
      * measured at rest: the horizontal clearance of the point from the body minus the least clearance of the lock vertices nearest
-     * to it (a vertex already in the skin counts as touching), and the {@link #SKIN_MARGIN}. The point stays this far from the
+     * to it (a vertex already in the skin counts as touching), and the {@link #SKIN_MARGIN}, at most that least clearance. The point stays this far from the
      * body, so the nearest hair vertex stays off the skin. Particle 0 is the root, which plays the authored pose, and has none.
      */
     private static float[][] reach(Ring[] rings, Vector3f[] points, int[] chain, float[] rest, Skin.Binding[] bindings) {
