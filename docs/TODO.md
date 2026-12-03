@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | G1 灵梦馅色；G3 捕食种侧发与虎牙；G4 捕食种遗体 | `.worktrees/wp-art-1204` | hair_wounds 调色表, subspecies/predator, 捕食种遗体模型 |
 | G5 饿油停下抬头望着玩家讨食 | `.worktrees/wp-forage-beg` | life/YukkuriLife.java(beg), presentation moments |
-| G10 按住交互键时看着玩家等待 | `.worktrees/wp-wheel-wait` | interaction/WheelService.java, interaction/InteractionDispatch.java, 轮盘开关网络包 |
 | G6 第 2 步：饿油闻臭犹豫；守尸只对看得见的进食动作反应 | `.worktrees/wp-carrion-probe` | social/Cannibalism.java, social/CannibalDrive.java, life/LifeMeal.java, perception/Cue.java |
 
 ## 计划与优先级（12-04）
