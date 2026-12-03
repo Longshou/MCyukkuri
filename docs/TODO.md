@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F1 遗留：中毒霉变烧死留空遗体；追猎飞到体力 0 | `.worktrees/wp-pred-leftovers` | body/BodyLife.java, predator/PredatorLife.java, predator/PredatorStamina.java |
-| F16 宠物交互设计第二版（扩展已有功能） | `.worktrees/design-f16-r2` | .local/refactor/designs/pet-interactions-1203.md |
 
 ## 计划与优先级（12-03）
 
