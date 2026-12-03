@@ -58,6 +58,51 @@ BEAT_LABELS = {
     'invite_refuse': '拒绝邀请',
     'pet_praised': '受夸反应',
     'interrogation': '盘问回答',
+    'afraid': '害怕',
+    'busy': '正忙',
+    'question_confused': '盘问困惑',
+    'question_wronged': '盘问委屈',
+    'question_scared': '盘问害怕',
+    'question_deny': '盘问否认',
+    'question_lie': '盘问找借口',
+    'ask_good_proud': '问候得意',
+    'ask_good_sweat': '问候心虚',
+    'ask_good_bluff': '问候硬撑',
+    'ask_stammer': '问候结巴',
+    'ask_deflect': '问候岔开话题',
+}
+VARIANT_LABELS = {
+    # AnswerBeat.ack
+    'stiffen': '僵住',
+    'half_wake': '迷糊转醒',
+    'look_up': '抬头注视',
+    'perk_up': '精神一振',
+    'attend': '注意倾听',
+    # AnswerBeat.refusal
+    'tremble_apology': '发抖道歉',
+    'defiant': '不服顶嘴',
+    'flinch': '退缩害怕',
+    'slow_turn': '困倦慢转',
+    'needy': '难受求助',
+    'polite_decline': '委婉推辞',
+    'cool_decline': '冷淡拒绝',
+    'pushback': '鼓腮抗拒',
+    'busy': '正忙推辞',
+    # AnswerBeat.praised
+    'relieved': '松口气',
+    'proud': '得意',
+    'glad': '开心',
+    'shy': '害羞',
+    # Conscience.replyOf
+    'confused': '困惑',
+    'wronged': '委屈',
+    'scared': '害怕',
+    'sweat': '心虚冒汗',
+    'bluff': '硬撑装傻',
+    'stammer': '结巴掩饰',
+    'deflect': '岔开话题',
+    'deny': '嘴硬否认',
+    'excuse': '找借口',
 }
 REASON_LABELS = {
     'leisure': '冷却中',
@@ -65,26 +110,97 @@ REASON_LABELS = {
     'occupied': '正忙',
     'throttle': '连点节流',
     'unheard': '未听见',
+    'failed': '未生效',
 }
+EXTRA_FACES = {
+    'alice_agitated': '躁动',
+    'biting': '啃咬',
+    'breeding_period': '发情躁动',
+    'leak_flow': '漏尿',
+    'leak_startle': '受惊漏尿',
+    'state_recover': '恢复平静',
+}
+TOKEN_GLOSS = {
+    'angry': '生气', 'afraid': '害怕', 'ashamed': '羞愧', 'bad': '难受', 'bite': '啃咬',
+    'blank': '白眼', 'boat': '帽船', 'braid': '辫子', 'calm': '平静', 'cheek': '鼓腮',
+    'closed': '闭眼', 'cold': '寒冷', 'confused': '困惑', 'cry': '哭喊', 'decline': '推辞',
+    'defiant': '抗拒', 'down': '低头', 'drool': '流口水', 'droop': '低落', 'dull': '失神',
+    'eat': '进食', 'flee': '逃跑', 'frown': '哭丧', 'glad': '开心', 'greet': '问候',
+    'happy': '开心', 'hat': '帽子', 'hide': '躲藏', 'hop': '跳跃', 'idle': '待机',
+    'look': '张望', 'mouth': '张嘴', 'neutral': '普通', 'open': '睁眼', 'pant': '喘气',
+    'peek': '偷看', 'polite': '委婉', 'praise': '夸奖', 'proud': '得意', 'puff': '噗咕',
+    'push': '推挤', 'question': '盘问', 'recover': '恢复', 'refuse': '拒绝', 'sad': '难过',
+    'scared': '害怕', 'shake': '甩动', 'shuffle': '挪动', 'shy': '害羞', 'sing': '唱歌',
+    'sleep': '睡眠', 'sleepy': '困倦', 'small': '小嘴', 'smile': '微笑', 'smug': '得意',
+    'startle': '受惊', 'sulk': '闹别扭', 'surprise': '惊讶', 'sway': '摇摆', 'teary': '含泪',
+    'think': '思考', 'thinking': '思考', 'tremble': '发抖', 'turn': '转身', 'up': '抬头',
+    'waddle': '行走', 'wake': '醒来', 'walk': '行走', 'water': '水中', 'yawn': '打哈欠',
+}
+SETUP_CARE_CLICKS = frozenset({'trust_owner', 'distrust_owner', 'fear_owner'})
+DEFAULT_FOLLOW_OFFSET = (-0.45, 0.56, 1.60)
+OWNER_AT_RE = re.compile(r'\byukkuri\s+scenario\s+owner_at\s+(@[a-z](?:\[[^\]]*\])?)\b')
+CARE_CLICK_RE = re.compile(r'\byukkuri\s+scenario\s+care_click\s+(@[a-z](?:\[[^\]]*\])?)\s+(\S+)')
+SCENARIO_TARGET_RE = re.compile(
+    r'\byukkuri\s+scenario\s+(?:blow|leash|unleash|flick|scold|praise|feed|pat|brush|wash|dry|grip|lift)\s+(@[a-z](?:\[[^\]]*\])?)\b'
+)
 CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩'
 ACTION_HOLD_TICKS = 30
 BEAT_HOLD_TICKS = 32
 
 
-class Labels:
-    """Chinese display names loaded from the repo's own lang, viewer catalog and expression provenance."""
+def _parse_js_string_map(js_text, var_name):
+    """Extract string key/value pairs from `const <var>={...}`, `Object.assign(<var>,{...})` and `<var>.k='v'`."""
+    out = {}
+    pair_re = re.compile(r"""(?:['"]([^'"]+)['"]|([A-Za-z0-9_]+))\s*:\s*'([^']*)'""")
+    for block_re in (
+        re.compile(rf'\b{re.escape(var_name)}\s*=\s*\{{([^}}]*)\}}'),
+        re.compile(rf'Object\.assign\(\s*{re.escape(var_name)}\s*,\s*\{{([^}}]*)\}}\s*\)'),
+    ):
+        for match in block_re.finditer(js_text):
+            for quoted, bare, val in pair_re.findall(match.group(1)):
+                out[quoted or bare] = val
+    for key, val in re.findall(rf"\b{re.escape(var_name)}\.([A-Za-z0-9_]+)\s*=\s*'([^']*)'", js_text):
+        out[key] = val
+    return out
 
-    def __init__(self, actions, models, clips, faces, self_names, dialogue):
+
+def _humanize_id(raw, extra_lookup=None):
+    """Turn an unknown snake_case identifier into a readable non-raw label without underscores."""
+    if not raw:
+        return ''
+    parts = [p for p in re.split(r'[_./:-]+', str(raw).strip()) if p]
+    if not parts:
+        return ''
+    translated = []
+    for part in parts:
+        low = part.lower()
+        if extra_lookup and low in extra_lookup:
+            translated.append(extra_lookup[low])
+        elif low in TOKEN_GLOSS:
+            translated.append(TOKEN_GLOSS[low])
+        else:
+            translated.append(part.capitalize())
+    if all(any('\u4e00' <= ch <= '\u9fff' for ch in t) for t in translated):
+        return ''.join(translated)
+    return ' '.join(translated)
+
+
+class Labels:
+    """Chinese display names loaded from the repo's own lang, face_library, viewer catalog and preview tables."""
+
+    def __init__(self, actions, models, clips, faces, events, self_names, dialogue):
         self.actions = actions
         self.models = models
         self.clips = clips
         self.faces = faces
+        self.events = events
         self.self_names = self_names
         self.dialogue = dialogue
 
     @classmethod
     def load(cls, root=ROOT):
-        assets = Path(root) / 'src/main/resources/assets/mcyukkuri'
+        root = Path(root)
+        assets = root / 'src/main/resources/assets/mcyukkuri'
         lang = json.loads((assets / 'lang/zh_cn.json').read_text(encoding='utf-8'))
         actions = dict(EXTRA_ACTIONS)
         self_names = {}
@@ -98,29 +214,93 @@ class Labels:
                 self_names[key.split('.', 3)[3]] = value
             elif key.startswith('dialogue.'):
                 dialogue[key] = value
+
+        # Load preview/review/app.js tables first as baseline (includes cheek_puff, sad, scared, afraid, legacy clips).
+        clips = {}
+        faces = dict(EXTRA_FACES)
+        events = {}
+        app_js_path = root / 'preview/review/app.js'
+        if app_js_path.is_file():
+            app_js = app_js_path.read_text(encoding='utf-8')
+            clips.update(_parse_js_string_map(app_js, 'labels'))
+            expr_js = _parse_js_string_map(app_js, 'expressionNames')
+            expr_js.pop('auto', None)
+            faces.update(expr_js)
+            events.update(_parse_js_string_map(app_js, 'eventNames'))
+            if 'afraid' in events and 'afraid' not in faces:
+                faces['afraid'] = events['afraid']
+
+        # Overlay canonical runtime viewer_catalog.json (all 194 YukkuriAction clips and model names).
         catalog = json.loads((assets / 'yukkuri_presentation/viewer_catalog.json').read_text(encoding='utf-8'))
         models = dict(catalog.get('models', {}))
-        clips = {clip: name for family in catalog.get('families', ()) for clip, name in family.get('clips', ())}
-        faces = {}
-        expr_path = Path(root) / 'standards/yukkuri-library/provenance/standard-expressions.json'
+        for family in catalog.get('families', ()):
+            for clip, name in family.get('clips', ()):
+                clips[clip] = name
+
+        # Overlay canonical runtime face_library.json labels (and provenance fallback if needed).
+        expr_path = root / 'standards/yukkuri-library/provenance/standard-expressions.json'
         if expr_path.is_file():
             expr_data = json.loads(expr_path.read_text(encoding='utf-8'))
-            faces = {row['id']: row['label'] for row in expr_data.get('entries', ()) if 'id' in row and 'label' in row}
-        return cls(actions, models, clips, faces, self_names, dialogue)
+            for row in expr_data.get('entries', ()):
+                if 'id' in row and 'label' in row:
+                    faces[row['id']] = row['label']
+        face_lib_path = assets / 'yukkuri_presentation/face_library.json'
+        if face_lib_path.is_file():
+            face_lib = json.loads(face_lib_path.read_text(encoding='utf-8'))
+            for face_id, pair in face_lib.get('labels', {}).items():
+                if isinstance(pair, list) and len(pair) >= 2 and isinstance(pair[1], str):
+                    faces[face_id] = pair[1]
+
+        return cls(actions, models, clips, faces, events, self_names, dialogue)
 
     def action_name(self, key):
-        return self.actions.get(key.lower(), key)
+        low = key.lower()
+        return self.actions.get(low) or _humanize_id(low, self.actions)
 
     def species_name(self, species):
-        return self.models.get(species, self.self_names.get(species, species))
+        return self.models.get(species, self.self_names.get(species, _humanize_id(species, self.models)))
 
     def clip_name(self, clip):
-        label = self.clips.get(clip)
-        return f'{label}({clip})' if label else clip
+        if not clip:
+            return ''
+        if clip in self.clips:
+            return self.clips[clip]
+        return _humanize_id(clip, self.clips)
 
     def face_name(self, face):
-        label = self.faces.get(face)
-        return f'{label}({face})' if label else face
+        if not face:
+            return ''
+        if face in self.faces:
+            return self.faces[face]
+        if face.endswith('_b') and face[:-2] in self.faces:
+            return f'{self.faces[face[:-2]]} · 泪帧 B'
+        return _humanize_id(face, self.faces)
+
+    def variant_name(self, variant):
+        if not variant:
+            return ''
+        low = variant.lower()
+        return (VARIANT_LABELS.get(low) or self.faces.get(low) or self.clips.get(low)
+                or self.events.get(low) or _humanize_id(low, VARIANT_LABELS))
+
+    def kind_name(self, kind):
+        if not kind:
+            return ''
+        if kind.startswith('pose:'):
+            pose = kind.split(':', 1)[1]
+            return f'姿势·{self.action_name(pose)}'
+        return BEAT_LABELS.get(kind) or self.events.get(kind) or _humanize_id(kind, BEAT_LABELS)
+
+    def reason_name(self, reason):
+        if not reason:
+            return ''
+        low = reason.lower()
+        return REASON_LABELS.get(low) or self.events.get(low) or _humanize_id(low, REASON_LABELS)
+
+    def event_name(self, event):
+        if not event:
+            return ''
+        return BEAT_LABELS.get(event) or self.events.get(event) or _humanize_id(event, self.events)
 
     def resolve_dialogue(self, key, species, voice_tier='adult'):
         """Fallback resolution matching SpeechBubble.layout when parsing older logs without shown=."""
@@ -149,6 +329,58 @@ def scene_capture_window(scene, hold_ticks):
     else:
         raise ValueError(f'Scene {scene.id} has no smoke ticks or smoke commands; specify --window FIRST LAST')
     return first, last
+
+
+def demo_follow_schedule(scene, hold_ticks, lead_in=10):
+    """Derive timed close-up follow switches [(scene_tick, selector), ...] for a demo scene."""
+    smoke = scene.smoke or {}
+    commands = sorted(((int(t), cmd) for t, cmd in smoke.get('commands', ())), key=lambda pair: pair[0])
+    owner_moves = []
+    interactions = []
+    for cmd_tick, cmd in commands:
+        scene_tick = hold_ticks + cmd_tick
+        if m := OWNER_AT_RE.search(cmd):
+            owner_moves.append((scene_tick, m.group(1)))
+            continue
+        if m := CARE_CLICK_RE.search(cmd):
+            sel, item = m.group(1), m.group(2)
+            if item not in SETUP_CARE_CLICKS:
+                interactions.append((scene_tick, sel))
+            continue
+        if m := SCENARIO_TARGET_RE.search(cmd):
+            interactions.append((scene_tick, m.group(1)))
+
+    schedule = []
+    prev_act_tick = -1
+    for act_tick, sel in interactions:
+        if schedule and schedule[-1][1] == sel:
+            prev_act_tick = act_tick
+            continue
+        if not schedule:
+            schedule.append((0, sel))
+        else:
+            lead_candidates = [
+                mt for mt, msel in owner_moves
+                if msel == sel and prev_act_tick < mt <= act_tick and act_tick - mt <= 25
+            ]
+            switch_tick = lead_candidates[-1] if lead_candidates else max(prev_act_tick + 1, act_tick - lead_in)
+            schedule.append((max(1, switch_tick), sel))
+        prev_act_tick = act_tick
+
+    if schedule:
+        return schedule
+
+    # Fallback for scenes without per-pet scripted commands: existing follow view or scn_lead.
+    capture = getattr(scene, 'capture', None) or {}
+    if capture.get('follow'):
+        return [(0, capture['follow'])]
+    for view in capture.get('views', {}).values():
+        if isinstance(view, dict) and view.get('follow'):
+            return [(0, view['follow'])]
+    body = scene.body() if callable(getattr(scene, 'body', None)) else ()
+    if any('scn_lead' in line for line in body):
+        return [(0, '@e[tag=scn_lead,distance=..48,limit=1]')]
+    return []
 
 
 def find_capture_log(capture_dir):
@@ -366,12 +598,14 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
         beat['clip'] = anim or ''
         next_same = next((b['tick'] for b in beats[i + 1:] if b['actor'] == uid), end_gt + 1)
         beat['end_tick'] = max(beat['tick'] + 1, min(beat['tick'] + BEAT_HOLD_TICKS, next_same))
-        tag = BEAT_LABELS.get(beat['kind'], beat['kind'])
+        tag = labels.kind_name(beat['kind'])
         if beat.get('variant'):
-            tag = f'{tag}/{beat["variant"]}'
-        if beat.get('reason') in REASON_LABELS:
-            tag = f'{tag}·{REASON_LABELS[beat["reason"]]}'
+            tag = f'{tag}·{labels.variant_name(beat["variant"])}'
+        if beat.get('reason'):
+            tag = f'{tag}·{labels.reason_name(beat["reason"])}'
         beat['label'] = tag
+        beat['face_label'] = labels.face_name(beat['face'])
+        beat['clip_label'] = labels.clip_name(beat['clip'])
 
     # Keep only events overlapping the captured video window [first_gt, end_gt] (excluding hold-phase setup chatter).
     player_actions = [a for a in player_actions if a['end_tick'] > first_gt]
@@ -679,10 +913,10 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
         for a in timeline['player_actions']:
             events_rows.append((a['tick'], a['scene_tick'], '操作', a['text']))
         for s in timeline['speeches']:
-            events_rows.append((s['tick'], s['scene_tick'], '台词', f'{s["text"]} ({s["event"]})'))
+            events_rows.append((s['tick'], s['scene_tick'], '台词', f'{s["text"]}（{labels.event_name(s["event"])}）'))
         for b in timeline['beats']:
-            face_part = f'表情={b["face"]}' if b.get('face') else ''
-            clip_part = f'动作={b["clip"]}' if b.get('clip') else ''
+            face_part = f'表情={labels.face_name(b["face"])}' if b.get('face') else ''
+            clip_part = f'动作={labels.clip_name(b["clip"])}' if b.get('clip') else ''
             detail = ' '.join(p for p in (b['speaker'], b['label'], face_part, clip_part) if p)
             events_rows.append((b['tick'], b['scene_tick'], '节拍', detail))
         events_rows.sort(key=lambda r: (r[0], {'操作': 0, '节拍': 1, '台词': 2}[r[2]]))
@@ -722,7 +956,7 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
     )
 
 
-def run_capture(source, scene_id, first, last, step, args):
+def run_capture(source, scene_id, first, last, step, args, follow_schedule=()):
     """Run capture_museum.py --smoke-commands --sample-window and return its output directory."""
     cmd = [
         sys.executable, str(source / 'scripts/capture_museum.py'),
@@ -739,6 +973,12 @@ def run_capture(source, scene_id, first, last, step, args):
         cmd += ['--slots', str(args.slots)]
     for view in args.view or ():
         cmd += ['--view', view]
+    if args.camera == 'vantage':
+        cmd.append('--vantage')
+    elif follow_schedule:
+        for sched_tick, selector in follow_schedule:
+            cmd += ['--follow-at', str(sched_tick), selector]
+        cmd += ['--follow-offset', *(str(v) for v in args.follow_offset)]
     cmd.append(scene_id)
 
     lines = []
@@ -778,10 +1018,17 @@ def main(argv=None):
     ap.add_argument('--tick-rate', type=float, default=20, help='Pass --tick-rate to capture_museum.py')
     ap.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
     ap.add_argument('--view', action='append', help='Specific declared capture view ID; repeatable')
+    ap.add_argument('--camera', choices=('auto', 'vantage'), default='auto',
+                    help='Camera mode: auto follows the acting pet up close; vantage keeps the fixed scene camera')
+    ap.add_argument('--follow-offset', type=float, nargs=3, default=list(DEFAULT_FOLLOW_OFFSET),
+                    metavar=('LEFT', 'UP', 'FRONT'),
+                    help='Entity-local close-up follow camera offset in blocks (default -0.45 0.56 1.60)')
     args = ap.parse_args(argv)
 
     if args.step < 1 or args.fps < 1 or not math.isfinite(args.max_seconds) or args.max_seconds <= 0:
         ap.error('--step, --fps and --max-seconds must be positive')
+    if any(not math.isfinite(v) for v in args.follow_offset):
+        ap.error('--follow-offset requires finite numbers')
     if args.reuse and len(args.scenes) != 1:
         ap.error('--reuse accepts exactly one scene')
     if args.topic and len(args.scenes) != 1:
@@ -808,7 +1055,8 @@ def main(argv=None):
             cap_dir = args.reuse.resolve(strict=True)
         else:
             first, last = tuple(args.window) if args.window else scene_capture_window(scene, hold_ticks)
-            cap_dir = run_capture(source, sid, first, last, args.step, args)
+            schedule = () if args.camera == 'vantage' else demo_follow_schedule(scene, hold_ticks)
+            cap_dir = run_capture(source, sid, first, last, args.step, args, follow_schedule=schedule)
 
         # Locate view directory inside capture run (exact scene ID, or first matching view subdir).
         candidates = [cap_dir / sid] if (cap_dir / sid / 'frames.json').is_file() else sorted(

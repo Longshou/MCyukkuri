@@ -107,23 +107,44 @@ def main():
                         help='Capture window size in physical pixels')
     parser.add_argument('--magnifier-distances', type=float, nargs='+', metavar='BLOCKS',
                         help='For each magnifier view, capture press, hold and release at these horizontal distances')
+    parser.add_argument('--follow-at', action='append', nargs=2, metavar=('TICK', 'SELECTOR'),
+                        help='Override follow camera target starting at scene TICK; repeatable (incompatible with --vantage/--screen)')
+    parser.add_argument('--follow-offset', type=float, nargs=3, metavar=('LEFT', 'UP', 'FRONT'),
+                        help='Override entity-local follow camera offset in blocks (left, up, front)')
     parser.add_argument('scenes', nargs='*', help='Museum scene IDs for ordinary scene capture')
     args = parser.parse_args()
     if min(args.size) <= 0:
         parser.error('--size requires positive dimensions')
+    if args.follow_offset and any(not math.isfinite(v) for v in args.follow_offset):
+        parser.error('--follow-offset requires finite numbers')
+    if args.follow_at:
+        parsed_follow = {}
+        for tick_str, selector in args.follow_at:
+            try:
+                tick_val = int(tick_str)
+            except ValueError:
+                parser.error(f'--follow-at tick must be an integer, got {tick_str!r}')
+            if tick_val < 0 or not selector.strip():
+                parser.error('--follow-at requires TICK >= 0 and a non-empty SELECTOR')
+            parsed_follow[tick_val] = selector.strip()
+        args.follow_schedule = sorted(parsed_follow.items())
+    else:
+        args.follow_schedule = None
     if args.magnifier_distances:
         if not any(kind == 'magnifier' for _, kind, _ in args.screen or ()):
             parser.error('--magnifier-distances requires a magnifier screen')
         if any(not math.isfinite(distance) or distance <= 0 for distance in args.magnifier_distances):
             parser.error('--magnifier-distances requires finite positive distances')
     if args.screen:
-        if args.scenes or args.view or args.vantage or args.sample_window:
+        if args.scenes or args.view or args.vantage or args.sample_window or args.follow_schedule or args.follow_offset:
             parser.error('--screen selects its own scene, view and timing')
         for _, kind, _ in args.screen:
             if kind not in SCREENS:
                 parser.error('Unknown screen kind: ' + kind)
     elif not args.scenes:
         parser.error('Specify at least one scene or --screen')
+    if args.vantage and (args.follow_schedule or args.follow_offset):
+        parser.error('--vantage cannot be combined with --follow-at or --follow-offset')
     if not math.isfinite(args.tick_rate) or not 1 <= args.tick_rate <= 20:
         parser.error('--tick-rate must be finite and between 1 and 20')
     if args.sample_window and (args.sample_window[0] < 0 or args.sample_window[1] < args.sample_window[0] or args.sample_window[2] <= 0):
@@ -149,7 +170,8 @@ def capture(parser, args):
     selected = [scenes[sid] for sid in dict.fromkeys(scene_ids)]
     views = [(scene, f'{scene.id}_{name}' if name else scene.id, view)
              for scene in selected
-             for name, view in ({'': {}} if args.vantage else scene.capture.get('views', {'': dict(follow=scene.capture.get('follow'))})).items()]
+             for name, view in ({'': {}} if args.vantage or (args.follow_schedule and not args.view)
+                                else scene.capture.get('views', {'': dict(follow=scene.capture.get('follow'))})).items()]
     if args.screen:
         screens = [(scene, kind, selector, distance)
                    for scene, kind, selector in args.screen
@@ -178,6 +200,15 @@ def capture(parser, args):
     (functions / 'capture').mkdir()
     for scene, view_id, settings in views:
         settings = {key: value for key, value in settings.items() if value is not None}
+        if args.follow_schedule:
+            settings.pop('look_at', None)
+            settings.pop('position', None)
+            settings['follow'] = args.follow_schedule[0][1]
+            settings['follow_schedule'] = [[tick, selector] for tick, selector in args.follow_schedule]
+        if args.follow_offset is not None:
+            if not settings.get('follow'):
+                parser.error(f'--follow-offset requires a follow camera on view {view_id}')
+            settings['offset'] = list(args.follow_offset)
         settings['tick_rate'] = args.tick_rate
         if args.sample_window is not None:
             settings['sample_window'] = True
@@ -207,15 +238,38 @@ def capture(parser, args):
         if follow:
             settings = dict(settings, offset=settings.get('offset', (-1.4, .65, .8)))
             cam = settings.get('camera', (4, 2, 4))   # where the camera hangs relative to the followed individual (blocks)
-            camera = f'execute as @a run yukkuri observe off\nfunction mcylab:capture/{view_id}_camera\n'
-            (functions / f'capture/{view_id}_camera.mcfunction').write_text(
-                'gamemode spectator @a\n'
-                + ''.join(f'execute at {one} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {one} eyes\n'
-                          for one in [*settings.get('follow_first', ()), follow])   # the followed selector wins over the 'follow_first' ones
-                + f'schedule function mcylab:capture/{view_id}_camera 1t replace\n', encoding='utf-8')
+            ax, az = scene.anchor
+            anchor_pos = f'positioned {ax}.0 {builder.FEET} {az}.0 '
             clear = functions / f'field/{scene.field}/clear.mcfunction'
-            with clear.open('a', encoding='utf-8') as output_file:
-                output_file.write(f'\nschedule clear mcylab:capture/{view_id}_camera\n')
+            schedule = settings.get('follow_schedule')
+            if schedule and len(schedule) > 1:
+                camera_lines = ['execute as @a run yukkuri observe off',
+                                f'function mcylab:capture/{view_id}_camera_0']
+                clear_lines = []
+                for idx, (sched_tick, target_sel) in enumerate(schedule):
+                    (functions / f'capture/{view_id}_camera_{idx}.mcfunction').write_text(
+                        'gamemode spectator @a\n'
+                        f'execute {anchor_pos}at {target_sel} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {target_sel} eyes\n'
+                        f'schedule function mcylab:capture/{view_id}_camera_{idx} 1t replace\n', encoding='utf-8')
+                    clear_lines.append(f'schedule clear mcylab:capture/{view_id}_camera_{idx}')
+                    if idx > 0:
+                        (functions / f'capture/{view_id}_camera_{idx}_switch.mcfunction').write_text(
+                            f'schedule clear mcylab:capture/{view_id}_camera_{idx - 1}\n'
+                            f'function mcylab:capture/{view_id}_camera_{idx}\n', encoding='utf-8')
+                        camera_lines.append(f'schedule function mcylab:capture/{view_id}_camera_{idx}_switch {sched_tick}t replace')
+                        clear_lines.append(f'schedule clear mcylab:capture/{view_id}_camera_{idx}_switch')
+                camera = '\n'.join(camera_lines) + '\n'
+                with clear.open('a', encoding='utf-8') as output_file:
+                    output_file.write('\n' + '\n'.join(clear_lines) + '\n')
+            else:
+                camera = f'execute as @a run yukkuri observe off\nfunction mcylab:capture/{view_id}_camera\n'
+                (functions / f'capture/{view_id}_camera.mcfunction').write_text(
+                    'gamemode spectator @a\n'
+                    + ''.join(f'execute {anchor_pos}at {one} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {one} eyes\n'
+                              for one in [*settings.get('follow_first', ()), follow])   # the followed selector wins over the 'follow_first' ones
+                    + f'schedule function mcylab:capture/{view_id}_camera 1t replace\n', encoding='utf-8')
+                with clear.open('a', encoding='utf-8') as output_file:
+                    output_file.write(f'\nschedule clear mcylab:capture/{view_id}_camera\n')
         (functions / f'capture/{view_id}.mcfunction').write_text(
             f'yukkuri status trace dense\nexecute as @a at @s run function mcylab:start/{scene.id}\n{camera}' + interactions
             + ('execute as @a run yukkuri observe off\n' if args.screen or args.vantage or scene.capture.get('observe') is False else '')

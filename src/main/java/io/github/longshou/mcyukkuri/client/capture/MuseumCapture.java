@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
+import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -25,6 +26,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.scores.ScoreHolder;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
@@ -49,6 +51,7 @@ public final class MuseumCapture {
     private static long began;
     private static long nextReadyCheck;
     private static CompletableFuture<Integer> follow;
+    private static String followSelector;
     private static int followId=-1;
     private static long cameraFrame=-1;
     private static boolean rateSet;
@@ -75,8 +78,17 @@ public final class MuseumCapture {
             var mc=Minecraft.getInstance();var entity=mc.level.getEntity(followId);
             if(entity==null)return null;
             var pose=PoseTap.previous(entity.getUUID().toString());
-            if(pose==null)return null;
-            var at=entity.getPosition(partial);double yaw=Math.toRadians(pose.get("yaw").getAsDouble());
+            double yaw;
+            if(pose!=null) {
+                yaw=Math.toRadians(pose.get("yaw").getAsDouble());
+            } else if(settings.has("follow_schedule")) {
+                yaw=Math.toRadians(entity instanceof YukkuriView view
+                        ? Mth.rotLerp(partial, view.previousBodyYaw(), view.bodyYaw())
+                        : entity.getYRot());
+            } else {
+                return null;
+            }
+            var at=entity.getPosition(partial);
             var offset=settings.getAsJsonArray("offset");double left=offset.get(0).getAsDouble(),up=offset.get(1).getAsDouble(),front=offset.get(2).getAsDouble();
             x=at.x+left*Math.cos(yaw)-front*Math.sin(yaw);y=at.y+up;z=at.z+left*Math.sin(yaw)+front*Math.cos(yaw);
             tx=at.x;ty=at.y+entity.getBbHeight()*.6;tz=at.z;
@@ -126,7 +138,7 @@ public final class MuseumCapture {
         Minecraft.getInstance().options.hideGui = screenCapture == null && !scene.settings.has("first_person_hand");
         current = scene;
         nextFrame = 0;
-        follow=null;followId=-1;cameraFrame=-1;sectionsRefreshed=false;
+        follow=null;followSelector=null;followId=-1;cameraFrame=-1;sectionsRefreshed=false;
         rateSet=false;
         FRAMES.clear();
         WRITES.clear();
@@ -220,18 +232,32 @@ public final class MuseumCapture {
                         server.getPlayerList().getPlayer(observer).createCommandSourceStack().withPermission(4), "tick rate " + rate));
             }
         }
-        if(tick>=0&&current.settings!=null&&current.settings.has("follow")&&follow==null) {
-            var settings=current.settings;var server=mc.getSingleplayerServer();var observer=mc.player.getUUID();
-            follow=server.submit(()->{
-                try{
-                    var targets=new EntitySelectorParser(new StringReader(settings.get("follow").getAsString()),true).parse()
-                            .findEntities(server.getPlayerList().getPlayer(observer).createCommandSourceStack());
-                    return targets.isEmpty()?-1:targets.getFirst().getId();
+        if (tick >= 0 && current.settings != null) {
+            if (follow != null && follow.isDone()) {
+                int nextId = follow.join();
+                follow = null;
+                if (nextId != followId) {
+                    followId = nextId;
+                    mc.levelRenderer.needsUpdate();
                 }
-                catch(CommandSyntaxException error){throw new IllegalArgumentException("Invalid capture follow selector",error);}
-            });
+            }
+            String wanted = wantedFollow(current.settings, tick);
+            if (wanted != null && !wanted.equals(followSelector) && follow == null) {
+                followSelector = wanted;
+                var server = mc.getSingleplayerServer();
+                var observer = mc.player.getUUID();
+                String selector = wanted;
+                follow = server.submit(() -> {
+                    try {
+                        var targets = new EntitySelectorParser(new StringReader(selector), true).parse()
+                                .findEntities(server.getPlayerList().getPlayer(observer).createCommandSourceStack());
+                        return targets.isEmpty() ? -1 : targets.getFirst().getId();
+                    } catch (CommandSyntaxException error) {
+                        throw new IllegalArgumentException("Invalid capture follow selector", error);
+                    }
+                });
+            }
         }
-        if(follow!=null&&follow.isDone())followId=follow.join();
         boolean metricHit=PoseTap.evaluateFrame();
         boolean screenReady = screenCapture == null || screenCapture.ready(mc, tick);
         boolean scheduled = nextFrame < current.ticks.length && tick >= current.ticks[nextFrame];
@@ -239,7 +265,7 @@ public final class MuseumCapture {
                 ? scheduled || !current.settings.has("sample_window") && tick >= 0
                     && nextFrame < current.ticks.length && (PoseTap.markerFrame() || metricHit)
                 : scheduled && screenReady;
-        boolean cameraReady=current.settings==null||!(current.settings.has("follow")||current.settings.has("look_at"))
+        boolean cameraReady=current.settings==null||!(current.settings.has("follow")||current.settings.has("follow_schedule")||current.settings.has("look_at"))
                 ||cameraFrame==PoseTap.frameId();
         if (shot) {
             int requested = scheduled ? current.ticks[nextFrame++] : (int)tick;
@@ -283,6 +309,22 @@ public final class MuseumCapture {
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
+    }
+
+    private static String wantedFollow(JsonObject settings, long tick) {
+        if (settings.has("follow_schedule")) {
+            String chosen = null;
+            for (var item : settings.getAsJsonArray("follow_schedule")) {
+                var entry = item.getAsJsonArray();
+                if (chosen == null || tick >= entry.get(0).getAsLong()) {
+                    chosen = entry.get(1).getAsString();
+                } else {
+                    break;
+                }
+            }
+            if (chosen != null) return chosen;
+        }
+        return settings.has("follow") ? settings.get("follow").getAsString() : null;
     }
 
     public static void renderScreen(ScreenEvent.Render.Pre event) {

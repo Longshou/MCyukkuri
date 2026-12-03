@@ -122,24 +122,81 @@ class DemoRecordTimelineTests(unittest.TestCase):
         self.assertEqual(tl['speeches'][1]['shown'], '真的唱不动了油！')
         self.assertEqual(tl['speeches'][2]['shown'], '魔理沙才没有做坏事ze！')
 
-        # Verify exact tick alignment via subtitle_at().
+        # Verify exact tick alignment and pure-Chinese captions (no raw face/clip/variant ids).
         sub_1120 = dr.subtitle_at(tl, 1120, self.labels)
         self.assertEqual(sub_1120['action'], '玩家：唱油库里之歌（灵梦①）')
         self.assertEqual(sub_1120['speeches'], ['灵梦①：「灵梦现在还不想唱啦……」'])
-        self.assertIn('teary', sub_1120['beat'])
-        self.assertIn('shy_shuffle', sub_1120['beat'])
+        self.assertIn('表情：含泪', sub_1120['beat'])
+        self.assertIn('动作：害羞挪动', sub_1120['beat'])
+        self.assertNotIn('teary', sub_1120['beat'])
+        self.assertNotIn('shy_shuffle', sub_1120['beat'])
 
         # Trace delta carry-forward: at 1126, face changed to sulk while animation stayed shy_shuffle.
         sub_1126 = dr.subtitle_at(tl, 1126, self.labels)
         self.assertEqual(sub_1126['action'], '玩家：再次点击 唱油库里之歌（灵梦①）')
         self.assertEqual(sub_1126['speeches'], ['灵梦①：「真的唱不动了油！」'])
-        self.assertIn('sulk', sub_1126['beat'])
-        self.assertIn('shy_shuffle', sub_1126['beat'])
+        self.assertIn('表情：闹别扭', sub_1126['beat'])
+        self.assertIn('动作：害羞挪动', sub_1126['beat'])
+        self.assertNotIn('sulk', sub_1126['beat'])
+        self.assertNotIn('shy_shuffle', sub_1126['beat'])
 
         # Interrogation answer beat + speech at 1212.
         sub_1212 = dr.subtitle_at(tl, 1212, self.labels)
         self.assertEqual(sub_1212['speeches'], ['魔理沙：「魔理沙才没有做坏事ze！」'])
-        self.assertIn('盘问回答/defiant', sub_1212['beat'])
+        self.assertIn('盘问回答·不服顶嘴', sub_1212['beat'])
+        self.assertNotIn('defiant', sub_1212['beat'])
+
+    def test_chinese_labels_cover_all_runtime_faces_clips_and_never_emit_raw_ids(self):
+        # Cheek puff and derived faces resolve from preview/review/app.js & face_library.json.
+        self.assertEqual(self.labels.face_name('cheek_puff'), '鼓腮噗咕（怒目噘嘴）')
+        self.assertEqual(self.labels.face_name('closed_smile'), '闭口微笑')
+        self.assertEqual(self.labels.face_name('confused_small'), '困惑小嘴')
+        self.assertEqual(self.labels.face_name('sad'), '难过')
+        self.assertEqual(self.labels.face_name('afraid'), '害怕')
+        self.assertEqual(self.labels.clip_name('idle'), '待机')
+        self.assertEqual(self.labels.clip_name('waddle'), '行走')
+        self.assertEqual(self.labels.clip_name('sing'), '唱歌')
+
+        # Every runtime yukkuri face texture and YukkuriAction clip maps cleanly without underscores or raw id leak.
+        yukkuri_dirs = {'reimu', 'marisa', 'alice', 'chen', 'patchouli', 'remilia', 'flandre', 'myon', 'house_reimu', 'house_marisa'}
+        tex_root = ROOT / 'src/main/resources/assets/mcyukkuri/textures/entity'
+        for d in tex_root.iterdir():
+            if not d.is_dir() or d.name not in yukkuri_dirs:
+                continue
+            for png in d.glob('*.png'):
+                if png.stem.startswith('remains_'):
+                    continue
+                label = self.labels.face_name(png.stem)
+                self.assertTrue(label, f'empty label for face {png.stem}')
+                self.assertNotEqual(label, png.stem, f'raw face id leaked: {png.stem}')
+                self.assertNotIn('_', label, f'underscore leaked for face {png.stem}: {label}')
+
+        # Unknown fallback never returns the raw snake_case id.
+        unknown_face = self.labels.face_name('totally_novel_face')
+        self.assertNotEqual(unknown_face, 'totally_novel_face')
+        self.assertNotIn('_', unknown_face)
+        unknown_clip = self.labels.clip_name('custom_spin_dance')
+        self.assertNotEqual(unknown_clip, 'custom_spin_dance')
+        self.assertNotIn('_', unknown_clip)
+
+    def test_demo_follow_schedule_tracks_acting_pets_and_skips_setup_clicks(self):
+        import build_museum_full as bmf
+        scenes = {s.id: s for s in bmf.museum_scenarios.S}
+        hold = bmf.HOLD_TICKS
+        sched = dr.demo_follow_schedule(scenes['pet_answers'], hold)
+        self.assertEqual(sched, [
+            (0, '@e[tag=scn_ans_soft,distance=..48,limit=1]'),
+            (hold + 120, '@e[tag=scn_ans_tough,distance=..48,limit=1]'),
+            (hold + 170, '@e[tag=scn_ans_bold,distance=..48,limit=1]'),
+        ])
+
+        # Fallback to scn_lead when no targeted smoke commands exist.
+        simple = types.SimpleNamespace(
+            smoke={'ticks': 100, 'commands': [(1, 'yukkuri scenario tool_operator enter')]},
+            capture={},
+            body=lambda: ['summon mcyukkuri:yukkuri ~ ~ ~ {Tags:["scn_lead"]}'],
+        )
+        self.assertEqual(dr.demo_follow_schedule(simple, hold), [(0, '@e[tag=scn_lead,distance=..48,limit=1]')])
 
     def test_split_segments_respects_max_seconds_and_prefers_action_boundary(self):
         # 1200 ticks = 60 seconds -> must split into <= 40s segments, cutting right at action at scene_tick=600.
@@ -200,6 +257,10 @@ class DemoRecordTimelineTests(unittest.TestCase):
             self.assertEqual(subs['speeches'][0]['shown'], '灵梦今天很油库里哦！')
             self.assertEqual(subs['player_actions'][0]['tick'], 5084)
             self.assertTrue(any(f['tick'] == 84 and '玩家：问问它' in f['action'] for f in subs['frame_subtitles']))
+            for row in subs['frame_subtitles']:
+                self.assertNotIn('_', row['beat'], f'raw id leaked in frame subtitle: {row["beat"]}')
+                self.assertNotIn('open_smile', row['beat'])
+                self.assertNotIn('greet', row['beat'])
 
             inbox_items = json.loads((base / 'previews/inbox/items.json').read_text(encoding='utf-8'))
             self.assertEqual(len(inbox_items), 1)
