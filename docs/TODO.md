@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| F14 请吃了我台词 | `.worktrees/wp-offering-lines` | art/dialogue/corpus, scripts/build_speech_tiers.py, lang, sounds |
 
 ## 计划与优先级（12-03）
 
