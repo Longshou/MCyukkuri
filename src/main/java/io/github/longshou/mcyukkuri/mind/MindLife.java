@@ -647,7 +647,8 @@ public final class MindLife {
             witherClock = 0;
             entity.hurtInternal(entity.damageSources().generic(), Math.min(.5f, Math.max(0, entity.getHealth() - 1)));
         }
-        if (courseTicks >= NonYukkuriCourse.fatalTicks(entity.family().stage() == FamilyLife.Stage.BABY, personality.selfControl(), jitter)) {
+        // Once: the course keeps ticking through the 80-tick collapse (its last cry), but the core gives way only once.
+        if (!entity.body().dying() && courseTicks >= NonYukkuriCourse.fatalTicks(entity.family().stage() == FamilyLife.Stage.BABY, personality.selfControl(), jitter)) {
             MCYukkuri.LOGGER.info("[mind] {} #{} died of non-yukkuri syndrome", entity.getVariant().assetId(), entity.getId());
             // Lecture 11518802: the sickness is one of the few deaths that do not need the core to be struck; it reaches the core itself.
             entity.body().damageCore("non_yukkuri");
