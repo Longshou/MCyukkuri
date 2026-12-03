@@ -11,6 +11,7 @@
 | 冒烟既有问题 6：非油症水中动作、叼孩子发作母亲脸闪 | `.worktrees/wp-nonyu-water` | entity/presentation/PresentationArbiter.java, ParentCarryPresentation |
 | 摇臀舞余项：头饰穿臀、孩子上身过渡、水生戴深对比录像 | `.worktrees/wp-rump-remainder` | rump_dance 系列片段与水生戴帽（standards/yukkuri-library） |
 | G8 献身含泪笑、两半露出中枢馅、头饰随身劈开 | `.worktrees/wp-offering-g8` | presentation moments(self_offer), client/SplitHalfMesh.java, offered remains art |
+| G6 第 3 步：BD-17 重新布景 | `.worktrees/wp-scene-carrion-bd17` | scripts/museum_scenarios_parts(carrion), 冒烟校验 _verify_carrion |
 
 ## 计划与优先级（12-04）
 
