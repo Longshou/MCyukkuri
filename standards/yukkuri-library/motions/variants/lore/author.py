@@ -237,6 +237,12 @@ def rump_dance_tracks(model, samples, c, height):
             if h_norm <= cut:
                 return amp_low
             return lerp(amp_low, amp_top, smooth((h_norm - cut) / (1.0 - cut)))
+        headwear_follow = frozenset({
+            'hat_follow', 'bow_knot', 'bow_left', 'bow_right',
+            'chen_hat', 'patchouli_bonnet', 'alice_headband',
+            'crown', 'chen_ear_left', 'chen_ear_right',
+            'sideburn_left', 'sideburn_right',
+        })
         for bi, bone in enumerate(model['bones']):
             bname = bone['name']
             if bname.startswith('soft_head_slice_'):
@@ -247,6 +253,8 @@ def rump_dance_tracks(model, samples, c, height):
                 pass
             elif rd.get('hat_follow') and bname == 'hat_follow':
                 pass  # the worn hat turns with the crown slice it sits on, so the bending body never swings into it
+            elif not is_house and rd.get('headwear_follow') and bname in headwear_follow:
+                pass  # headwear, crown and attached ears/sideburns turn with the scalp/back-hair slices so the swaying body never swings into them
             else:
                 continue
             x, y, z = bone['pivot']

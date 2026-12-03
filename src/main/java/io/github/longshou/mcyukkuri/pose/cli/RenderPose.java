@@ -54,6 +54,8 @@ final class RenderPose implements Overlays.Contact {
     private JsonObject reviewActor;
     /** The game's hair simulation replayed behind each frame, or null when the form has none. */
     private final HairReplay hair;
+    private final float[] blendFrom;
+    private final ClipBlend clipBlend;
     RenderPose(JsonObject request) {
         data=request.getAsJsonObject("model");
         if(request.has("fit")&&!request.get("fit").isJsonNull())Splice.fit(data,request.getAsJsonObject("fit"),hash->true);
@@ -89,6 +91,8 @@ final class RenderPose implements Overlays.Contact {
         var partNames=new String[partCount];var partStarts=new int[partCount];var partCounts=new int[partCount];
         for(int i=0;i<partCount;i++){var p=partList.get(i).getAsJsonObject();partNames[i]=p.get("name").getAsString();partStarts[i]=start(p);partCounts[i]=count(p);}
         hair=HairReplay.of(data.get("id").getAsString(),bones,defaults,rest,bindings,partNames,partStarts,partCounts);
+        blendFrom=new float[bones.length*9];
+        clipBlend=new ClipBlend(bones,bindings,partList);
         retain=(index,point)->Skin.deformRetention(point,retention,body,overSkin.get(index));
     }
     private static int start(JsonObject p){return p.get("start").getAsInt();}
@@ -134,6 +138,15 @@ final class RenderPose implements Overlays.Contact {
         String action=request.get("action").getAsString();float t=request.get("time").getAsFloat();
         for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
         clips.get(action).sample(t,pose);
+        if(request.has("blend")&&!request.get("blend").isJsonNull()){
+            var b=request.getAsJsonObject("blend");
+            for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
+            clips.get(b.get("action").getAsString()).sample(b.get("time").getAsFloat(),pose);
+            for(int i=0;i<pose.length;i++)System.arraycopy(pose[i],0,blendFrom,i*9,9);
+            for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
+            clips.get(action).sample(t,pose);
+            clipBlend.applyAll(pose,blendFrom,Clips.smooth(b.get("weight").getAsFloat()));
+        }
         // World motion: the clock is seconds since the video started; the hair feels the motion, the drawing keeps the turn.
         var motion=request.has("motion")?new PreviewMotion(request.get("motion").getAsString()):null;
         Float clock=request.has("clock")?request.get("clock").getAsFloat():null;

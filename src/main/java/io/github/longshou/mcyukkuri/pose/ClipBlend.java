@@ -77,6 +77,19 @@ public final class ClipBlend {
         return changed;
     }
 
+    /** Blends every bone channel from {@code from} into {@code pose}, used when releasing a cut-off rump dance back to upright rest. */
+    public void applyAll(float[][] pose, float[] from, float weight) {
+        independentMotion = false;
+        for (int i = 0; i < pose.length; i++) {
+            eased[i] = 0;
+            for (int k = 0; k < 9; k++) {
+                float start = from[i * 9 + k], delta = pose[i][k] - start;
+                if (k >= 3 && k < 6) delta -= 360 * Math.floor((delta + 180) / 360);
+                if (delta != 0) pose[i][k] = start + weight * delta;
+            }
+        }
+    }
+
     public boolean takeContactFrame(float[][] pose, float[] last) {
         for (int i = 0; i < pose.length; i++) {
             int n = eased[i];

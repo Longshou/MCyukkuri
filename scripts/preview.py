@@ -216,6 +216,9 @@ def render_strip(args, stage, times, before=False, unyielded=False):
         schedule = getattr(args, 'clip_schedule', None) if index == 0 else None
         if schedule:
             a['clipSchedule'] = schedule
+        blend_schedule = getattr(args, 'blend_schedule', None) if index == 0 else None
+        if blend_schedule:
+            a['blendSchedule'] = blend_schedule
         if not prop and not a.get('face') and not getattr(args, 'texture', None) and 'draftClip' not in a:
             # A clip with authored face spans shows its own face at every sampled time (atlas and geometry together).
             src_assets = source_root/'src/main/resources/assets/mcyukkuri'
@@ -428,22 +431,31 @@ def video(args, stage):
             raise ValueError('Empty clip sequence in --sequence')
         rendered = 0
         for model in models:
-            for seq_idx, clip_names in enumerate(parsed):
+            for seq_idx, clip_specs in enumerate(parsed):
                 try:
-                    steps = [(cid, resolved_clip(ROOT, model, cid)) for cid in clip_names]
+                    steps = []
+                    for spec in clip_specs:
+                        cid, sep, dur_txt = spec.partition('=')
+                        cdata = resolved_clip(ROOT, model, cid)
+                        seg_sec = float(dur_txt) if sep else cdata['duration']
+                        steps.append((cid, cdata, min(seg_sec, cdata['duration'])))
                 except ValueError:
                     if multi or len(parsed) > 1:
                         continue
                     raise
+                clip_names = [cid for cid, _, _ in steps]
+                transition_ticks = getattr(args, 'transition_ticks', 0) or 0
+                compare_snap = getattr(args, 'compare_snap', False) and transition_ticks > 0
                 for view in views:
-                    times, clip_schedule, frame_labels, timeline_rows = [], [], [], []
+                    times, clip_schedule, blend_schedule, frame_labels, timeline_rows = [], [], [], [], []
                     offset = 0.0
-                    for cid, cdata in steps:
-                        seconds = cdata['duration']
+                    prev_end = None
+                    for cid, cdata, seconds in steps:
                         count = round(seconds * args.fps)
                         if count < 1:
                             raise ValueError(f'Clip too short for {args.fps} fps: {model}/{cid}')
                         spans = cdata.get('expression_spans', [])
+                        win_sec = transition_ticks / 20.0
                         for i in range(count):
                             t = i / args.fps
                             if args.face:
@@ -459,7 +471,12 @@ def video(args, stage):
                                         face = spans[-1][2]
                             times.append(t)
                             clip_schedule.append(cid)
+                            if prev_end and win_sec > 0 and t < win_sec:
+                                blend_schedule.append(dict(action=prev_end[0], time=prev_end[1], weight=t / win_sec))
+                            else:
+                                blend_schedule.append(None)
                             frame_labels.append(f'{cid} · {face}')
+                        prev_end = (cid, (count - 1) / args.fps)
                         if args.face:
                             span_text = f'{offset:.2f}–{offset+seconds:.2f}s {args.face}'
                         elif spans:
@@ -483,12 +500,17 @@ def video(args, stage):
                             else:
                                 ice_schedule.append(None)
                     opts = argparse.Namespace(model=model, prop=None, clip=clip_names[0], clip_schedule=clip_schedule,
+                                              blend_schedule=blend_schedule if any(blend_schedule) else None,
                                               partner=None, face=args.face, draft_clip=None, face_preset=None, texture=None,
                                               paper_cover=False, leash_loop=getattr(args, 'leash_loop', False),
                                               ice_shell=getattr(args, 'ice_shell', False),
                                               ice_crack=getattr(args, 'ice_crack', 0),
                                               ice_growth=getattr(args, 'ice_growth', 1.0),
                                               ice_schedule=ice_schedule,
+                                              hat_prop=getattr(args, 'hat_prop', None),
+                                              hat_form=getattr(args, 'hat_form', 'aquatic_marisa'),
+                                              hull=getattr(args, 'hull', None),
+                                              hull_rock=getattr(args, 'hull_rock', False),
                                               scale=getattr(args, 'scale', None), size=args.size, view=view, node=args.node)
                     raw_frames = render_strip(opts, stage, times)
                     has_before = False
@@ -498,7 +520,15 @@ def video(args, stage):
                             has_before = True
                         except ValueError:
                             has_before = False
-                    if has_before:
+                    if compare_snap:
+                        snap_frames = render_strip(argparse.Namespace(**{**vars(opts), 'blend_schedule': None}), stage, times, unyielded=True)
+                        frames = []
+                        for old_frame, new_frame, label in zip(snap_frames, raw_frames, frame_labels):
+                            pair = Image.new('RGB', (args.size[0]*2, args.size[1]))
+                            pair.paste(compose(old_frame, f'旧（直弹） · {label}'), (0, 0))
+                            pair.paste(compose(new_frame, f'新（{transition_ticks}t过渡） · {label}'), (args.size[0], 0))
+                            frames.append(pair)
+                    elif has_before:
                         old_times = [
                             (t % before_steps[cid]['duration'] if before_steps[cid].get('loop') else min(t, before_steps[cid]['duration']))
                             for t, cid in zip(times, clip_schedule)
@@ -515,7 +545,7 @@ def video(args, stage):
                         frames = [compose(frame, label) for frame, label in zip(raw_frames, frame_labels)]
                     angle = f'-{view[0]:g}' if len(views) > 1 else ''
                     suffix = f'-seq{seq_idx+1}' if len(parsed) > 1 else '-seq'
-                    name = (f'{model}{suffix}' if multi else suffix.lstrip('-')) + angle + '.mp4'
+                    name = (f'{model}-{clip_names[0]}{suffix}' if (multi or getattr(args, 'append', False) or len(clip_names) > 0) else suffix.lstrip('-')) + angle + '.mp4'
                     encode_video(frames, stage/name, args.fps)
                     chain_label = ' → '.join(clip_names)
                     heading = (f'{model} · {chain_label}' if multi or len(parsed) > 1 else chain_label) + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
@@ -1192,8 +1222,12 @@ def parser():
     vd.add_argument('--clip', nargs='+', default=['idle'],
                     help='one video per clip; CLIP@FACE shows that face, CLIP~MOTION adds a world-motion preset the hair feels '
                          '(turn, hop, walk)')
-    vd.add_argument('--sequence', action='append', metavar='CLIP,CLIP,...',
-                    help='comma-separated clip chain rendered as one continuous video per model, with phase and face timeline under each video; repeat for variants')
+    vd.add_argument('--sequence', action='append', metavar='CLIP[=SEC],CLIP[=SEC],...',
+                    help='comma-separated clip chain rendered as one continuous video per model (optional =SEC cuts a clip early), with phase and face timeline under each video; repeat for variants')
+    vd.add_argument('--transition-ticks', type=int, default=0,
+                    help='blend across clip switches in --sequence over N game ticks via ClipBlend.applyAll')
+    vd.add_argument('--compare-snap', action='store_true',
+                    help='with --sequence and --transition-ticks, place the unblended snap beside the blended release')
     vd.add_argument('--before', help='before checkout path or Git ref, played beside the current clip')
     vd.add_argument('--before-clip', help='clip id to play on --before when replacing a placeholder clip')
     vd.add_argument('--before-face', help='face id to show on --before when replacing a placeholder face')

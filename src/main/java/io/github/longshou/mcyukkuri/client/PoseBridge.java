@@ -33,6 +33,19 @@ final class PoseBridge {
         return state != null && state.owner.get() == entity ? state : null;
     }
 
+    /** True when leaving a rump dance clip for a seated or standing rest pose (e.g. a child climbs on mid-dance). */
+    static boolean danceRelease(String from, String to) {
+        return ("boat_rump_dance".equals(from) || "rump_dance".equals(from) || "rump_dance_aq".equals(from))
+                && ("hat_cradle".equals(to) || "idle".equals(to) || "hat_brim".equals(to));
+    }
+
+    /** True when the entity is entering or mid-way through a rump-dance sit-back blend into rest. */
+    static boolean releasingDance(YukkuriView entity, String incoming) {
+        var state = drawn(entity);
+        if (state == null) return false;
+        return danceRelease(state.clip, incoming) || state.releaseAll && state.weight < 1 && incoming.equals(state.clip);
+    }
+
     static Mode mode(boolean preview, boolean constrained, int hurt, int death, String water, String behavior) {
         if (preview) return Mode.OFF;
         return constrained || hurt > 0 || death > 0 || !water.equals("IDLE") || TAKEOVERS.contains(behavior)
@@ -77,7 +90,7 @@ final class PoseBridge {
         private final float[] from, last;
         private String clip;
         private boolean looping;
-        boolean contactFit;
+        boolean contactFit, releaseAll;
         private long lastSeen;
         private double changed;
         private float window, contactTick, fromPuff;
@@ -105,23 +118,30 @@ final class PoseBridge {
                 changed = now;
                 window = 0;
                 contactFit = false;
+                releaseAll = false;
+                boolean dance = danceRelease(clip, incoming);
                 // A fresh packet can be a tick or two late. Further into the clip, join its live clock.
-                if (clip != null && mode == Mode.BLEND && sampleTicks <= 3) {
+                if (clip != null && mode == Mode.BLEND && (sampleTicks <= 3 || dance)) {
                     contactTick = firstContactTick(incoming, clip);
-                    // Reactions start quickly, loops settle, and a finished action gets a longer release.
-                    window = Math.min(!loop ? 3 : looping ? 6 : 8, (contactTick - sampleTicks) / tempo);
+                    releaseAll = dance;
+                    // Reactions start quickly, loops settle, and a finished action or cut-off rump dance gets a longer release.
+                    window = Math.min(releaseAll ? 8 : !loop ? 3 : looping ? 6 : 8, (contactTick - sampleTicks) / tempo);
                     System.arraycopy(last, 0, from, 0, last.length);
                     fromPuff = puff;
                 }
                 clip = incoming;
                 looping = loop;
             }
-            if (mode == Mode.RECORD || sampleTicks >= contactTick) window = 0;
+            if (mode == Mode.RECORD || sampleTicks >= contactTick) { window = 0; releaseAll = false; }
             weight = window > 0 ? Clips.smooth((float)((now - changed) / window)) : 1;
+            if (weight >= 1) releaseAll = false;
             // Once a contact took its incoming frame, a later draw order must not pull it back.
-            if (weight < 1 && external) contactFit = true;
+            if (weight < 1 && external && !releaseAll) contactFit = true;
             puff = weight < 1 && !fit.keepPuff(contactFit) ? fromPuff + weight * (incomingPuff - fromPuff) : incomingPuff;
-            if (weight < 1 && !fit.apply(rig, from, weight, contactFit) && fit.keepPuff(contactFit)) weight = 1;
+            if (weight < 1) {
+                if (releaseAll) fit.applyAll(rig, from, weight);
+                else if (!fit.apply(rig, from, weight, contactFit) && fit.keepPuff(contactFit)) weight = 1;
+            }
             for (int i = 0; i < rig.length; i++) {
                 float[] bone = rig[i];
                 int offset = i * 9;

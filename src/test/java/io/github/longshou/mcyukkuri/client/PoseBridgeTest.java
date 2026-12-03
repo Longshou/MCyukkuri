@@ -143,4 +143,61 @@ class PoseBridgeTest {
             assertEquals(RECORD, PoseBridge.mode(false, false, 0, 0, "IDLE", row));
         }
     }
+
+    @Test void cutOffRumpDanceBlendsAllChannelsBackToSittingEvenWhenExternal() {
+        var bones = new Rig.Bone[]{new Rig.Bone("body_motion", -1, 0, 0, 0), new Rig.Bone("soft_head_slice_0_bend", 0, 0, 1, 0)};
+        var parts = JsonParser.parseString("""
+                [{"name":"rounded_body_surface","start":0,"count":1},{"name":"hat_brim","start":1,"count":1}]""").getAsJsonArray();
+        var fitted = new ClipBlend(bones, new Skin.Binding[]{new Skin.Binding(1, 0, 0), new Skin.Binding(0, 0, 0)}, parts);
+        float[][] two = {new float[9], new float[9]};
+        var bridge = new PoseBridge.State(null, two);
+
+        for (String[] pair : new String[][]{{"boat_rump_dance", "hat_cradle"}, {"rump_dance_aq", "idle"}, {"rump_dance", "idle"}}) {
+            boolean fromLoop = !"boat_rump_dance".equals(pair[0]);
+            two[0][3] = -37; two[0][6] = 1.06f; two[0][7] = 0.92f; two[0][8] = 1.08f;
+            two[1][4] = 14;
+            bridge.sample(BLEND, pair[0], fromLoop, 40, 1, 100, 0, fitted, true);
+            assertEquals(1, bridge.weight);
+
+            // Child climbs on mid-dance: external is true (passenger/vehicle) and even a late rest sample still releases over 8 ticks.
+            two[0][3] = 0; two[0][6] = 1; two[0][7] = 1; two[0][8] = 1;
+            two[1][4] = 0;
+            bridge.sample(BLEND, pair[1], true, 5, 1, 101, 0, fitted, true);
+            assertEquals(0, bridge.weight);
+            assertTrue(bridge.releaseAll);
+            assertFalse(bridge.contactFit);
+            assertEquals(-37, two[0][3], 1e-4f);
+            assertEquals(14, two[1][4], 1e-4f);
+
+            // Halfway (4 of 8 ticks): smoothstep(0.5) == 0.5 on both rigid body_motion (pitch + scale) and slice yaw.
+            two[0][3] = 0; two[0][6] = 1; two[0][7] = 1; two[0][8] = 1;
+            two[1][4] = 0;
+            bridge.sample(BLEND, pair[1], true, 9, 1, 105, 0, fitted, true);
+            assertEquals(0.5f, bridge.weight, 1e-4f);
+            assertEquals(-18.5f, two[0][3], 1e-4f);
+            assertEquals(1.03f, two[0][6], 1e-4f);
+            assertEquals(7f, two[1][4], 1e-4f);
+
+            // Complete at 8 ticks: back at upright rest and releaseAll cleared.
+            two[0][3] = 0; two[0][6] = 1; two[0][7] = 1; two[0][8] = 1;
+            two[1][4] = 0;
+            bridge.sample(BLEND, pair[1], true, 13, 1, 109, 0, fitted, true);
+            assertEquals(1, bridge.weight);
+            assertFalse(bridge.releaseAll);
+            assertEquals(0, two[0][3], 1e-4f);
+            assertEquals(0, two[1][4], 1e-4f);
+        }
+
+        // Urgent RECORD mode still cancels a sit-back blend immediately.
+        two[0][3] = -37;
+        bridge.sample(BLEND, "boat_rump_dance", false, 40, 1, 200, 0, fitted, true);
+        two[0][3] = 0;
+        bridge.sample(BLEND, "hat_cradle", true, 0, 1, 201, 0, fitted, true);
+        assertTrue(bridge.releaseAll);
+        two[0][3] = 0;
+        bridge.sample(RECORD, "hat_cradle", true, 1, 1, 202, 0, fitted, true);
+        assertEquals(1, bridge.weight);
+        assertFalse(bridge.releaseAll);
+        assertEquals(0, two[0][3], 1e-4f);
+    }
 }

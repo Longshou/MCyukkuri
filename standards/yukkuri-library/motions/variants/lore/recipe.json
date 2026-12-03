@@ -8499,8 +8499,9 @@
         "rump_sway_yaw": 14.0,
         "rump_roll_z": 6.0,
         "rump_push_z": 0.5,
-        "slice_amp_low": 15.0,
-        "slice_amp_top": 2.5
+        "slice_amp_low": 12.0,
+        "slice_amp_top": 12.0,
+        "headwear_follow": true
       },
       "faces": [
         [0, 2.4, "open_smile"]
@@ -8516,7 +8517,8 @@
             "rump_roll_z": 6.0,
             "rump_push_z": 0.5,
             "slice_amp_low": 13.0,
-            "slice_amp_top": 2.5
+            "slice_amp_top": 2.5,
+            "headwear_follow": true
           },
           "hair_chain_keys": {
             "hand_right": {
@@ -8559,7 +8561,8 @@
             "rump_roll_z": 6.0,
             "rump_push_z": 0.5,
             "slice_amp_low": 11.0,
-            "slice_amp_top": 9.0
+            "slice_amp_top": 11.0,
+            "headwear_follow": true
           },
           "hair_chain_keys": {
             "hand_right": {"group": "sideburn", "guide": {"keys": {"rest": [26, 9], "plus": [38, 11], "minus": [20, 8]}}},
@@ -8575,7 +8578,8 @@
             "rump_roll_z": 7.2,
             "rump_push_z": 0.6,
             "slice_amp_low": 10.0,
-            "slice_amp_top": 9.0
+            "slice_amp_top": 10.0,
+            "headwear_follow": true
           },
           "hair_chain_keys": {
             "hand_right": {"group": "sideburn", "guide": {"weights": [0.07, 0.13, 0.19, 0.23, 0.22, 0.16], "keys": {"rest": [44, 0], "plus": [48, 2], "minus": [41, 0]}}},
@@ -8590,8 +8594,9 @@
             "rump_sway_yaw": 16.8,
             "rump_roll_z": 7.2,
             "rump_push_z": 0.6,
-            "slice_amp_low": 18.0,
-            "slice_amp_top": 3.0
+            "slice_amp_low": 13.0,
+            "slice_amp_top": 13.0,
+            "headwear_follow": true
           }
         },
         "chen": {
@@ -8651,6 +8656,19 @@
             "chen_tail_left": {"group": "chen_tail", "keys": {"rest": [-2, -4, 0], "plus": [-4, -22, 0], "minus": [-4, 14, 0]}}
           }
         },
+        "bean": {
+          "match": ["*_bean"],
+          "rump_dance": {
+            "rump_bones": true,
+            "rump_sway_x": 1.1,
+            "rump_sway_yaw": 14.0,
+            "rump_roll_z": 6.0,
+            "rump_push_z": 0.5,
+            "slice_amp_low": 15.0,
+            "slice_amp_top": 2.5,
+            "headwear_follow": true
+          }
+        },
         "patchouli": {
           "match": ["patchouli"],
           "amp": 0.7,
@@ -8662,7 +8680,8 @@
             "rump_roll_z": 4.2,
             "rump_push_z": 0.35,
             "slice_amp_low": 6.0,
-            "slice_amp_top": 1.75
+            "slice_amp_top": 6.0,
+            "headwear_follow": true
           },
           "hair_chain_keys": {
             "hand_right": {"group": "cheek_lock", "guide": {"weights": [0.075, 0.135, 0.19, 0.22, 0.21, 0.17], "sag": 0.40, "droop": 0.42, "keys": {"rest": [4.8, 21], "plus": [5, 24], "minus": [4.5, 19]}}},
@@ -8676,8 +8695,8 @@
           "pitch": -6.0,
           "rump_dance": {
             "rump_bones": false,
-            "slice_amp_low": 16.0,
-            "slice_amp_top": 4.0,
+            "slice_amp_low": 12.0,
+            "slice_amp_top": 12.0,
             "origin_z": -1.45,
             "house_features_lift": true
           }

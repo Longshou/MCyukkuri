@@ -64,6 +64,7 @@ const frames=job.times.map((t,frame)=>{
   if(a.pose)a.pose.paperCover=a.paperSlots?(living[a.id]?.accessory_prefixes||[]):null;
   if(a.pose)a.pose.leashLoop=a.leashSlot!=null?true:null;
   if(a.pose)a.pose.iceShell=a.iceSlot!=null?(Array.isArray(a.iceSchedule)?a.iceSchedule[frame]:(a.iceSpec||{growth:1,crack:0})):null;
+  if(a.pose)a.pose.blend=a.blendSchedule?a.blendSchedule[frame]:null;
   let phase=0;
   let selectedFace;
   const clip=a.clipSchedule?a.clipSchedule[frame]:a.clip;
@@ -139,7 +140,7 @@ const frames=job.times.map((t,frame)=>{
   }
   // The rump-dance rock of the hull (HullPresentation.danceRock, aquatic_hull.json): the hull and its rider roll together about the
   // hull's bow-stern axis through the middle of the brim face, in step with the clip's own time.
-  if(a.pose&&a.hull&&a.hull.rock){
+  if(a.pose&&a.hull&&a.hull.rock&&clip==='boat_rump_dance'){
    const r=a.hull.rock,ticks=t*20,on=ticks>=r.from&&ticks<=r.from+r.period*r.cycles;
    const angle=on?r.degrees*Math.PI/180*Math.sin((ticks-r.from)*2*Math.PI/r.period):0,c=Math.cos(angle),s=Math.sin(angle);
    const ox=a.offset[0]-a.hull.seat[0]*a.scale,oy=a.offset[1]-a.hull.seat[1]*a.scale;

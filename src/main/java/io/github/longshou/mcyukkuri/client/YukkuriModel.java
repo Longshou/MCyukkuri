@@ -1433,7 +1433,7 @@ public final class YukkuriModel {
             if(wear!=0)wearClear=CareWearRenderer.prepareClearance(this,wear);
             ContactBounds observe = measure ? bridge.bounds : null;
             if (observe != null) observe.clear();
-            if (bridgeWeight < 1 && !bridge.contactFit) {
+            if (bridgeWeight < 1 && !bridge.contactFit && !bridge.releaseAll) {
                 boolean clear = braidClearance == null || braidClearance.clear(fittedSkin, PoseNeighbors.basis);
                 if (clear && trial) {
                     posedBounds(observe, accessory, hairLoss);
