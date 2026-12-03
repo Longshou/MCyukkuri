@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| F7 同事件去重与亲属死亡偏高 | `.worktrees/wp-event-dedupe` | mind/GriefMath.java, social/SelfOffering.java, social/GriefLife.java, social/Cannibalism.java, family/FamilyLife.java, family/KinAbsence.java, headwear/Headwear.java |
 | F14 劈开渲染 | `.worktrees/wp-offering-split-render` | pose/SplitMesh.java, client/SplitHalfMesh.java, client/RemainsRenderer.java, client/YukkuriRenderer.java, entity/YukkuriAction.java |
 | F15 宠物对主人按关系称呼 | `.worktrees/wp-owner-address` | dialogue/*, SpeechAddress, LearnedFear, AnswerBeat, PunishmentReaction, StruckResponse, OperationLife, BadgeArcs |
 
