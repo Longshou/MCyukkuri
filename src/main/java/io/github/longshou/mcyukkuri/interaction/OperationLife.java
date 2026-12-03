@@ -92,7 +92,7 @@ public final class OperationLife {
     private Vec3 anchor=Vec3.ZERO,last=Vec3.ZERO;
     private int remaining,elapsed,cooldown;
     private float turn,abrasion;
-    private boolean ownDamage;
+    private boolean ownDamage,settlingFlick;
     private UUID attachedWound;
     private WoundShape settlingShape=WoundShape.NONE;
     /** The hat in the hand: which way it goes and the ticks left (not saved: a reload finds it where the custody put it). */
@@ -116,6 +116,8 @@ public final class OperationLife {
     public boolean active(){return table!=null||pose!=Pose.NONE;}
     /** True only inside this operation's accepted damage transaction, never for an unrelated incoming attack. */
     public boolean settlingDamage(){return ownDamage;}
+    /** True only inside a forehead flick's synchronous damage transaction. */
+    public boolean settlingFlick(){return ownDamage&&settlingFlick;}
     public WoundShape settlingShape(){return settlingShape;}
     public boolean controlling(){return table!=null||pose!=Pose.NONE&&pose!=Pose.SLIDE;}
     public Pose pose(){return table!=null?Pose.FIXED:pose;}
@@ -378,7 +380,7 @@ public final class OperationLife {
             case FLICK,STRIKE -> {
                 float damage=action==CareAction.STRIKE?STRIKE_DAMAGE:.5f;
                 entity.pet().conscience().judged(player,Penance.Verdict.PUNISHED,true);
-                if(!strike(player,damage,WoundShape.BLUNT))yield false;
+                if(!strike(player,damage,WoundShape.BLUNT,action==CareAction.FLICK))yield false;
                 // A held body takes the blow where it hangs: it is not knocked loose and the hold goes on.
                 if(!restrained()){
                     var away=entity.position().subtract(player.position()).multiply(1,0,1).normalize();
@@ -542,8 +544,11 @@ public final class OperationLife {
                 : entity.damageSources().mobAttack(actor);
     }
     private boolean strike(LivingEntity actor,float amount,WoundShape shape){
-        ownDamage=true;settlingShape=shape;
-        try{return entity.hurt(attack(actor),amount);}finally{ownDamage=false;settlingShape=WoundShape.NONE;}
+        return strike(actor,amount,shape,false);
+    }
+    private boolean strike(LivingEntity actor,float amount,WoundShape shape,boolean flick){
+        ownDamage=true;settlingShape=shape;settlingFlick=flick;
+        try{return entity.hurt(attack(actor),amount);}finally{ownDamage=false;settlingShape=WoundShape.NONE;settlingFlick=false;}
     }
     private boolean punctureAndBind(LivingEntity actor,Pose next,int duration,Tool tool,BlockPos support){
         if(next==Pose.HOOK&&support==null&&table==null)return false;

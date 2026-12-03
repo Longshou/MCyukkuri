@@ -56,7 +56,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public final class Headwear extends Goal implements MotorOwner {
     public enum State { WORN, OFF, SHATTERED, REASSEMBLING, LOST }
     /** 0 intact, 1 frayed, 2 torn. One more and it shatters. */
-    public static final int TORN = 2;
+    public static final int TORN = HeadwearWear.TORN;
     /** Mend progress needed per level; a calm owner adds 2 per tick, an uneasy one 1, a distressed or broken mind none. */
     public static final int MEND_FRAYED = 6000, MEND_TORN = 12000, REASSEMBLE = 12000;
     /** Without any found piece for three days the owner gives the hat up for lost. */
@@ -327,26 +327,32 @@ public final class Headwear extends Goal implements MotorOwner {
     /** A blow the owner survived (YukkuriEntity.hurt). {@code part} is the body region hit, or null. */
     public void struck(DamageSource source, float amount, BodyPart part) {
         if (entity.level().isClientSide || amount <= 0) return;
+        var blow = classify(source);
+        boolean hitTop = part == BodyPart.TOP;
         var custody = entity.life().custody();
         if (custody.junk() != null) {
-            boolean impact = source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypes.FALLING_ANVIL)
-                    || source.is(DamageTypes.FALLING_BLOCK) || source.is(DamageTypes.FALLING_STALACTITE)
-                    || source.getEntity() != null && !InjuryModel.attrition(source)
-                    && (part == BodyPart.TOP || amount >= 3);
-            if (impact && custody.putDownJunk()) GameplayLog.event(entity, "headwear", "junk knocked off");
+            if (HeadwearWear.knocksJunk(blow, amount, hitTop) && custody.putDownJunk())
+                GameplayLog.event(entity, "headwear", "junk knocked off");
             return;
         }
-        if (!custody.worn()) return;
         // The water exception: swimming or riding its floating hull the body is wounded as usual but the hat takes no wear.
-        if (waterborne()) return;
-        var random = entity.getRandom();
-        if (source.is(DamageTypeTags.IS_FIRE)) { if (random.nextInt(100) < 35) harm(1, "fire", true); return; }
-        if (source.is(DamageTypeTags.IS_EXPLOSION)) { harm(amount >= 6 ? 3 : 2, "explosion", false); return; }
-        if (source.is(DamageTypes.FALLING_ANVIL) || source.is(DamageTypes.FALLING_BLOCK) || source.is(DamageTypes.FALLING_STALACTITE)) { harm(2, "crushed", false); return; }
-        if (source.getEntity() == null || InjuryModel.attrition(source) || source.is(DamageTypeTags.IS_FALL)) return;
-        boolean predator = source.getEntity() instanceof YukkuriEntity y && y.profile().dangerToYukkuri();
-        int chance = part == BodyPart.TOP ? 70 : predator ? 45 : amount >= 3 ? 15 : 0;
-        if (random.nextInt(100) < chance) harm(amount >= 5 ? 2 : 1, predator ? "bitten" : "struck", false);
+        if (!custody.worn() || waterborne()) return;
+        int chance = HeadwearWear.wearChance(blow, amount, hitTop);
+        if (chance <= 0) return;
+        int roll = chance >= 100 ? 0 : entity.getRandom().nextInt(100);
+        var wear = HeadwearWear.assess(blow, amount, hitTop, roll);
+        if (wear.levels() > 0) harm(wear.levels(), wear.cause(), wear.burn());
+    }
+    private HeadwearWear.Blow classify(DamageSource source) {
+        if (entity.operations().settlingFlick()) return HeadwearWear.Blow.FLICK;
+        if (source.is(DamageTypeTags.IS_FIRE)) return HeadwearWear.Blow.FIRE;
+        if (source.is(DamageTypeTags.IS_EXPLOSION)) return HeadwearWear.Blow.EXPLOSION;
+        if (source.is(DamageTypes.FALLING_ANVIL) || source.is(DamageTypes.FALLING_BLOCK) || source.is(DamageTypes.FALLING_STALACTITE))
+            return HeadwearWear.Blow.CRUSH;
+        if (source.is(DamageTypeTags.IS_FALL)) return HeadwearWear.Blow.FALL;
+        if (source.getEntity() == null || InjuryModel.attrition(source)) return HeadwearWear.Blow.OTHER;
+        if (source.getEntity() instanceof YukkuriEntity y && y.profile().dangerToYukkuri()) return HeadwearWear.Blow.PREDATOR;
+        return HeadwearWear.Blow.STRIKE;
     }
     /** Worn while the water carries the owner: immersed in it, or riding a hull that floats on it. On land, in a nest or on a
      *  dry floor the shared accessory rules apply untouched. */
@@ -356,10 +362,13 @@ public final class Headwear extends Goal implements MotorOwner {
     /** Apply impact wear. The struck response owns the victim's face and voice. */
     public boolean harm(int levels, String why, boolean burn) {
         if (entity.level().isClientSide || levels <= 0 || !entity.life().hasAccessory()) return false;
-        damage += levels; mend = 0; cause = why;
-        if (damage > TORN) return shatter(why, burn);
+        int next = HeadwearWear.nextDamage(damage, levels);
+        mend = 0; cause = why;
+        if (next < 0) return shatter(why, burn);
+        int before = damage;
+        damage = next;
         entity.mind().add(4f * levels, damage >= TORN ? "accessory_torn" : "accessory_frayed");
-        GameplayLog.event(entity, "headwear", "damaged before={} after={} cause={}", damage - levels, damage, why);
+        GameplayLog.event(entity, "headwear", "damaged before={} after={} cause={}", before, damage, why);
         return true;
     }
     /**
