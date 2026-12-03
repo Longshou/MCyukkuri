@@ -545,7 +545,7 @@ def video(args, stage):
                         frames = [compose(frame, label) for frame, label in zip(raw_frames, frame_labels)]
                     angle = f'-{view[0]:g}' if len(views) > 1 else ''
                     suffix = f'-seq{seq_idx+1}' if len(parsed) > 1 else '-seq'
-                    name = (f'{model}-{clip_names[0]}{suffix}' if (multi or getattr(args, 'append', False) or len(clip_names) > 0) else suffix.lstrip('-')) + angle + '.mp4'
+                    name = ((f'{model}-{clip_names[0]}{suffix}' if getattr(args, 'append', False) else f'{model}{suffix}') if multi or getattr(args, 'append', False) else suffix.lstrip('-')) + angle + '.mp4'
                     encode_video(frames, stage/name, args.fps)
                     chain_label = ' → '.join(clip_names)
                     heading = (f'{model} · {chain_label}' if multi or len(parsed) > 1 else chain_label) + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
