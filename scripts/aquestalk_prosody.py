@@ -150,6 +150,7 @@ SAD_EVENTS = {
     'wild_plea_keep', 'mold_child_cry', 'mold_plea', 'mold_sorrow', 'mold_sorrow_mate',
     'beg_cry', 'beg_plead_again', 'lost_accessory', 'lost_parent', 'hat_out_of_reach',
     'kanroken_lost', 'search_family', 'give_up_search', 'lane_giveup', 'offer_grief',
+    'offer_ask', 'offer_insist', 'offer_give', 'offer_hesitate', 'offer_refuse_corpse', 'offer_witness_plea',
     'exam_fail', 'exam_hide_fail', 'exam_sorry', 'caught_guilty', 'scolded', 'rule_beg',
     'rule_cower', 'rule_guilty_shy', 'rule_sulk', 'rule_tighten_sad', 'shop_sold_sad',
     'sumo_lose', 'contest_lost', 'food_reluctant', 'bitter', 'stench', 'uneasy', 'shy',
