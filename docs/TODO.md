@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | G1 灵梦馅色；G3 捕食种侧发与虎牙；G4 捕食种遗体 | `.worktrees/wp-art-1204` | hair_wounds 调色表, subspecies/predator, 捕食种遗体模型 |
-| G6 第 2 步：饿油闻臭犹豫；守尸只对看得见的进食动作反应 | `.worktrees/wp-carrion-probe` | social/Cannibalism.java, social/CannibalDrive.java, life/LifeMeal.java, perception/Cue.java |
 | 冒烟既有问题 6：非油症水中动作、叼孩子发作母亲脸闪 | `.worktrees/wp-nonyu-water` | entity/presentation/PresentationArbiter.java, ParentCarryPresentation |
 | 摇臀舞余项：头饰穿臀、孩子上身过渡、水生戴深对比录像 | `.worktrees/wp-rump-remainder` | rump_dance 系列片段与水生戴帽（standards/yukkuri-library） |
 
