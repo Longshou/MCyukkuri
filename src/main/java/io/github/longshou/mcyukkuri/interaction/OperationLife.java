@@ -23,10 +23,12 @@ import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem.Tool;
 import io.github.longshou.mcyukkuri.life.Facilities;
+import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.MindLife;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
@@ -36,7 +38,7 @@ import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.OwnerAttention;
-import io.github.longshou.mcyukkuri.social.OwnerFear;
+import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
@@ -95,6 +97,12 @@ public final class OperationLife {
     /** The hat in the hand: which way it goes and the ticks left (not saved: a reload finds it where the custody put it). */
     private String hatMotion="";
     private int hatTicks;
+    /** Transient E01 rub state: pending post-warning beat during Pose.RUB, 200t warmed-lift window, and once-per-round melt award. */
+    private static final int WARM_LIFT_TICKS = 200, WARM_LIFT_SURPRISE_TICKS = 8;
+    private AnswerBeat.RubBeat rubFollow;
+    private long warmedUntil;
+    private UUID warmedBy;
+    private boolean liftWarmed, meltAwarded;
     /** The dose occupies the same durable reservation slot as a physical tool. */
     public boolean beginAssistance(Player player,InteractionHand hand){
         var stack=player.getItemInHand(hand);
@@ -291,11 +299,12 @@ public final class OperationLife {
                 // A lesson or a habit waiting for the owner's word is answered by that word; otherwise it is plain kind words.
                 if (pet.lessons().praise(player) || pet.care().praise(player)) yield true;
                 // Plain praise warms the bond (damped on rapid repeats) but teaches nothing: obedience only grows from praise that answers a lesson or habit.
-                float factor = entity.life().personality().praised(player.getUUID());
+                var damp = entity.life().personality().praisedDamped(player.getUUID());
+                float factor = damp.factor();
                 if (factor > 0) entity.mind().feltScaled(EmotionEvent.PRAISED, factor, player.getUUID(), null);
                 else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic pleased face.
-                if (!pet.conscience().judged(player, Penance.Verdict.FORGIVEN, false)) praiseKindness(player);
+                if (!pet.conscience().judged(player, Penance.Verdict.FORGIVEN, false)) praiseKindness(player, damp.fBefore());
                 // A parent paying penance to this owner reads the treatment of its child as the answer to its own confession.
                 pet.conscience().treatedBy(player, Penance.Verdict.FORGIVEN, false);
                 yield true;
@@ -314,7 +323,10 @@ public final class OperationLife {
             }
             case LIFT -> {
                 if(!begin(player,Pose.LIFT,160,null))yield false;
-                // The sudden lift is a short surprise; the carried face then settles by the pet's own feeling (PresentationArbiter.carriedFace).
+                liftWarmed = entity.pet().ownedBy(player.getUUID())
+                        && player.getUUID().equals(warmedBy)
+                        && entity.level().getGameTime() <= warmedUntil;
+                // The sudden lift is a short surprise; after a recent rub warm-up/melt the surprise shortens to 8t and leak chance halves.
                 entity.showReaction("surprise","",FaceTier.Tier.SHORT);
                 HomeClaim.displaced(entity,player);
                 yield true;
@@ -322,13 +334,15 @@ public final class OperationLife {
             case GRIP -> begin(player,Pose.GRIP,100,null);
             case RUB -> {
                 // A carried pet is stroked where it is held: the stroke's own pose would be a second owner of the body.
-                if(pose==Pose.LIFT)stroked(player);
+                boolean carried = pose == Pose.LIFT;
+                if(carried)stroked(player);
                 else if(!begin(player,Pose.RUB,40,null))yield false;
-                float factor=entity.life().personality().talk(player.getUUID(),true);
+                var damp = entity.life().personality().talkDamped(player.getUUID(), true);
+                float factor = damp.factor();
                 if(factor>0)entity.mind().easeScaled(Math.abs(EmotionEvent.COMFORTED.delta()),factor,"warm",player.getUUID());
-                // A stroke on a pet that denied drops the matter; otherwise it answers a penance, or is the plain pleased face.
+                // A stroke on a pet that denied drops the matter; otherwise it answers a penance, or plays the E01 reaction beat.
                 var conscience=entity.pet().conscience();
-                if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))kindness(player,EmotionCourse.Kindness.RUB,"gentle");
+                if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))rubKindness(player,damp,carried);
                 entity.pet().conscience().treatedBy(player,Penance.Verdict.FORGIVEN,false);
                 // A stroke settles a quarrel this pet started, and housemates who see the hand busy with it may be jealous.
                 entity.social().ownerVerdict(player,"rub");
@@ -419,26 +433,70 @@ public final class OperationLife {
         return done;
     }
     /**
-     * A stroke or praise that no penance took: during an aftermath it lifts the recovery ladder one rung (its own step face); otherwise it
-     * is the plain pleased face, and an own pet stroked is a little glad (a short joy, the happy moment a sudden scold breaks).
+     * A stroke that no penance took (E01): during an aftermath it lifts the recovery ladder one rung; otherwise its
+     * face, bounded clip and optional pre-warning beat are split by the pet's own numbers and {@code "warm"} fatigue.
      */
-    private void kindness(Player player,EmotionCourse.Kindness how,String line){
-        var feeling=entity.mind().feeling();
-        if(feeling.soothed(how)!=null)return;
-        if(how==EmotionCourse.Kindness.RUB&&entity.pet().ownedBy(player.getUUID()))
-            feeling.begin(EmotionCourse.Kind.JOY,RUB_JOY,player.getUUID(),entity.blockPosition());
-        // A pet that dreads its owner is relieved by the hand, not delighted (the face its praise beat shows too); a trusting pet melts into
-        // the stroke with a flush, so a stroke reads differently from the happy face a praise shows and the calm closed smile of being held.
-        boolean dreads=SocialDisposition.ownerDread(entity,player.getUUID())>=OwnerFear.SHRINK_DREAD;
-        String face=dreads?"teary_smile":how==EmotionCourse.Kindness.RUB?"flushed_smile":"happy";
-        entity.showReaction(face,line,FaceTier.Tier.MEDIUM);
+    private void rubKindness(Player player, Sweetness.Damp damp, boolean carried) {
+        var feeling = entity.mind().feeling();
+        if (feeling.soothed(EmotionCourse.Kindness.RUB) != null) return;
+        boolean owned = entity.pet().ownedBy(player.getUUID());
+        boolean canMelt = owned && !carried && !entity.isPassenger() && !entity.isInWaterOrBubble()
+                && !entity.life().isSleeping()
+                && entity.life().nutrition() >= 20
+                && !entity.body().weak() && !entity.body().dying()
+                && entity.life().weakness() < YukkuriLife.WEAKNESS_WARNING
+                && entity.body().condition().painSeverity() == 0
+                && !entity.body().condition().hasSicknessPressure()
+                && entity.body().healthRatio() > .6f
+                && entity.body().wounds().isEmpty();
+        boolean beautyHat = entity.life().hasAccessory() && switch (entity.getVariant()) {
+            case ALICE, PATCHOULI, MARISA, REMILIA -> true;
+            default -> false;
+        };
+        boolean crouching = player.isSecondaryUseActive();
+        boolean mouthFull = WheelAnswers.mouthOccupied(entity);
+        var stats = WheelAnswers.stats(entity, player);
+        var beat = AnswerBeat.rub(stats, new AnswerBeat.RubContext(damp.fBefore(), crouching, canMelt, beautyHat, mouthFull));
+
+        if (damp.fBefore() < AnswerBeat.TRUST_WARM_LO) meltAwarded = false;
+        if (owned && beat.grantsJoy())
+            feeling.begin(EmotionCourse.Kind.JOY, RUB_JOY, player.getUUID(), entity.blockPosition());
+        if (owned && beat.warmLift()) {
+            warmedUntil = entity.level().getGameTime() + WARM_LIFT_TICKS;
+            warmedBy = player.getUUID();
+        }
+        if (owned && beat.melted() && !meltAwarded) {
+            entity.life().personality().experienced(YukkuriPersonality.Trait.ATTACHMENT, 1, "owner_rub_melt");
+            meltAwarded = true;
+        }
+        rubFollow = null;
+        if (carried) {
+            if (entity.showReaction(beat.face(), beat.line(), FaceTier.Tier.MEDIUM, player))
+                entity.beat("pet_rub_" + beat.branch(), beat.face(), beat.line());
+        } else if (beat.hasWarning()) {
+            // +1 tick so reactionTicks stays >0 on the tick Pose.RUB hands over to the follow-up clip with no 1-tick gap.
+            if (entity.showReaction(beat.warnClip(), beat.warnFace(), "", beat.warnTicks() + 1, FaceTier.Tier.MEDIUM, player)) {
+                rubFollow = beat;
+                entity.beat("pet_rub_warn_" + beat.branch(), beat.warnFace(), "");
+            }
+        } else {
+            if (entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceTier.Tier.MEDIUM, player))
+                entity.beat("pet_rub_" + beat.branch(), beat.face(), beat.line());
+        }
+        GameplayLog.event(entity, "interaction",
+                "rub beat branch={} face={} clip={} warn={} f={} factor={} dread={} att={} bold={} crouch={} can_melt={} melted={} beauty_hat={} mouth_full={} player={}",
+                beat.branch(), beat.face(), beat.clip().id(),
+                beat.hasWarning() ? beat.warnClip().id() + ":" + beat.warnFace() : "none",
+                round2(damp.fBefore()), round2(damp.factor()), round2(stats.dread()),
+                stats.attachment(), stats.boldness(), crouching, canMelt, beat.melted(), beautyHat, mouthFull, player.getUUID());
     }
-    /** Plain praise that lands (not already soothed): the designed pet_praised beat, its face by the pet's own numbers. */
-    private void praiseKindness(Player player){
+    /** Plain praise that lands (not already soothed, E02): range-shifted pet_praised beat, clip and repeat deepening. */
+    private void praiseKindness(Player player, float fBefore){
         if(entity.mind().feeling().soothed(EmotionCourse.Kindness.PRAISE)!=null)return;
-        var beat=WheelAnswers.praised(player,entity);
-        WheelAnswers.show(entity,beat,player);
+        var beat=WheelAnswers.praised(player,entity,fBefore);
+        if(WheelAnswers.show(entity,beat,player))entity.beat("pet_praised_"+beat.variant(),beat.face(),WheelAnswers.lineFor(beat));
     }
+    private static float round2(double value){return Math.round(value*100)/100f;}
     private void stroked(Player player){
         entity.life().personality().petted(player.getUUID());
         entity.pet().care().affection(player);
@@ -581,6 +639,12 @@ public final class OperationLife {
         if(pose==Pose.RUB){
             // The stroke holds within the same hand reach it started at (the operator check above), like every other hand action.
             if(entity.life().hasUrgentNeed()||entity.isPanicking()){end();return;}
+            if(rubFollow!=null&&elapsed==rubFollow.warnTicks()){
+                var follow=rubFollow;
+                rubFollow=null;
+                if(entity.showReaction(follow.clip(),follow.face(),follow.line(),follow.clipTicks(),FaceTier.Tier.MEDIUM,actor))
+                    entity.beat("pet_rub_"+follow.branch(),follow.face(),follow.line());
+            }
             if(elapsed==30)stroked((Player)actor);
         }
         if(pose==Pose.WRAPPED||pose==Pose.HOOK){
@@ -591,7 +655,10 @@ public final class OperationLife {
         }else if(pose==Pose.LIFT||pose==Pose.GRIP){
             var forward=actor.getLookAngle().multiply(1,0,1).normalize();
             moveTo(actor.getEyePosition().add(forward.scale(1.1)).add(0,-.65-entity.getBbHeight()/2,0));
-            if(elapsed==1)entity.mind().spike(ExcitedLeak.Stimulus.SUDDEN_LIFT);
+            if(elapsed==1&&(pose!=Pose.LIFT||!liftWarmed||entity.getRandom().nextBoolean()))
+                entity.mind().spike(ExcitedLeak.Stimulus.SUDDEN_LIFT);
+            if(pose==Pose.LIFT&&liftWarmed&&elapsed==WARM_LIFT_SURPRISE_TICKS&&entity.reactingTo(""))
+                entity.cancelReaction();
             if(pose==Pose.GRIP&&elapsed%40==0)strike(actor,1,WoundShape.BLUNT);
         }else if(pose==Pose.SUPINE||pose==Pose.BOX||pose==Pose.VIBRATE||pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN){
             if(table==null)moveTo(anchor);
@@ -684,7 +751,7 @@ public final class OperationLife {
         var holder = pose == Pose.GRIP && entity.isAlive() ? loadedOperator() : null;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
                 operator,pose,elapsed,remaining,reason);
-        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;
+        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;liftWarmed=false;
         entity.syncOperation(pose().name(),0);
         entity.syncTableTool(Pose.NONE.name());
         if(table!=null)entity.syncOperationWound(null);
@@ -754,7 +821,7 @@ public final class OperationLife {
         if(!inserted.isEmpty())tag.put("PendingReturn",inserted.save(entity.registryAccess()));return tag;
     }
     public void load(CompoundTag tag){
-        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;cooldown=Math.clamp(tag.getInt("Cooldown"),0,200);
+        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;liftWarmed=false;warmedUntil=0;warmedBy=null;meltAwarded=false;cooldown=Math.clamp(tag.getInt("Cooldown"),0,200);
         inserted=tag.contains("PendingReturn")?ItemStack.parseOptional(entity.registryAccess(),tag.getCompound("PendingReturn")):ItemStack.EMPTY;
         table=tag.contains("Table")?BlockPos.of(tag.getLong("Table")):null;
         tableOperator=table==null?null:tag.getUUID("TableOperator");

@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.interaction;
 
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Set;
@@ -31,8 +33,20 @@ final class WheelAnswers {
     static AnswerBeat.Stats stats(YukkuriEntity pet, Player owner) {
         var personality = pet.life().personality();
         var life = pet.life();
+        var id = pet.getUUID();
+        long seed = id.getMostSignificantBits() ^ id.getLeastSignificantBits();
         return new AnswerBeat.Stats(SocialDisposition.ownerDread(pet, owner.getUUID()), pet.pet().obedience(), personality.selfControl(),
-                personality.boldness(), personality.attachment(), life.isSleeping() || life.energy() < DROWSY_ENERGY, life.hasUrgentNeed());
+                personality.boldness(), personality.attachment(), personality.friendliness(), seed,
+                life.isSleeping() || life.energy() < DROWSY_ENERGY, life.hasUrgentNeed());
+    }
+
+    /** True when the pet's mouth holds an item, bite or child, so open-mouth smiling faces fall back to {@code closed_smile}. */
+    static boolean mouthOccupied(YukkuriEntity pet) {
+        return pet.component(YukkuriComponents.MOUTH).purpose() != null
+                || !pet.getMouthItem().isEmpty()
+                || !pet.getMouthBodyFood().isEmpty()
+                || !pet.getCarriedItem().isEmpty()
+                || ParentCarry.mouthCarrying(pet);
     }
 
     /** The designed line event when it has lines yet, else the existing one that stands in for it (until the dialogue package lands). */
@@ -42,12 +56,21 @@ final class WheelAnswers {
         return lined.contains(beat.event()) ? beat.event() : beat.interim();
     }
 
-    /** Shows the beat with its line. The designed event's lines are split by the beat its numbers chose (the variant), so the line is
-     *  picked in that variant and always fits the face; a stand-in or a shared event (afraid, busy) speaks by temperament and owner relation. */
+    /** Shows the beat with its line and optional bounded clip (only while free on the ground). The designed event's lines
+     *  are split by the beat its numbers chose (the variant), so the line is picked in that variant and always fits the face;
+     *  a stand-in or a shared event (afraid, busy) speaks by temperament and owner relation. */
     static boolean show(YukkuriEntity pet, AnswerBeat beat, Player listener) {
         String line = lineFor(beat);
-        if (line.isEmpty() || line.equals(beat.interim())) return pet.showReaction(beat.face(), line, beat.tier(), listener);
-        boolean shown = pet.showReaction(beat.face(), "", beat.tier());
+        String face = AnswerBeat.closedIfMouthFull(beat.face(), mouthOccupied(pet));
+        boolean playClip = beat.clip() != null && beat.clipTicks() > 0
+                && !pet.operations().restrained() && !pet.isPassenger()
+                && !pet.isInWaterOrBubble() && !pet.life().isSleeping();
+        if (line.isEmpty() || line.equals(beat.interim())) {
+            return playClip ? pet.showReaction(beat.clip(), face, line, beat.clipTicks(), beat.tier(), listener)
+                    : pet.showReaction(face, line, beat.tier(), listener);
+        }
+        boolean shown = playClip ? pet.showReaction(beat.clip(), face, "", beat.clipTicks(), beat.tier(), listener)
+                : pet.showReaction(face, "", beat.tier());
         if (shown) pet.speakCueTo(line, beat.variant(), listener);
         return shown;
     }
@@ -80,10 +103,14 @@ final class WheelAnswers {
                 beat.event(), reason, action.key(), beat.variant(), beat.face(), shown, escalated, owner.getUUID());
     }
 
-    /** The plain praise that landed: the pet's own praised beat (face by its numbers), logged as the {@code pet_praised} event. */
-    static AnswerBeat praised(Player owner, YukkuriEntity pet) {
-        var beat = AnswerBeat.praised(stats(pet, owner));
-        GameplayLog.event(pet, "interaction", "event {} variant={} face={} player={}", beat.event(), beat.variant(), beat.face(), owner.getUUID());
+    /** The plain praise that landed (E02): range-shifted beat and clip by the pet's numbers and {@code "warm"} fatigue. */
+    static AnswerBeat praised(Player owner, YukkuriEntity pet, float fBefore) {
+        var s = stats(pet, owner);
+        boolean deep = AnswerBeat.praiseDeepened(s, fBefore);
+        var beat = AnswerBeat.praised(s, fBefore, mouthOccupied(pet));
+        GameplayLog.event(pet, "interaction", "event {} variant={} face={} clip={} f={} deep={} player={}",
+                beat.event(), beat.variant(), beat.face(), beat.clip() == null ? "none" : beat.clip().id(),
+                Math.round(fBefore * 100) / 100f, deep, owner.getUUID());
         return beat;
     }
 }

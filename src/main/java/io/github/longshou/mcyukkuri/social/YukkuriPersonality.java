@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.cognition.Ability;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.Objects;
@@ -326,21 +327,27 @@ public final class YukkuriPersonality {
      * A greeting, stroke or scold. Recency damping scales the lasting change smoothly on the shared warm/scold bucket
      * and returns the factor so the caller's unease relief or shock steps the bucket only once.
      */
-    public float talk(UUID object, boolean gentle) {
-        float factor = owner.mind().careDamping(object, gentle ? "warm" : "scold", 160 + (100 - selfControl())).factor();
+    public float talk(UUID object, boolean gentle) { return talkDamped(object, gentle).factor(); }
+    /** Same as {@link #talk(UUID, boolean)}, returning the full damping sample ({@code factor}, {@code hBefore}, {@code fBefore}). */
+    public Sweetness.Damp talkDamped(UUID object, boolean gentle) {
+        var damp = owner.mind().careDamping(object, gentle ? "warm" : "scold", 160 + (100 - selfControl()));
+        float factor = damp.factor();
         if (gentle) relationshipChanged(object, Math.round(3 * factor), Math.round(-2 * factor));
         else {
             int before = fear(object);
             owner.pet().disciplined(object, false, Math.round(8 * factor), factor);
             GameplayLog.event(owner, "care", "scold actor={} factor={} fear={} -> {}", object, Math.round(factor * 100) / 100f, before, fear(object));
         }
-        return factor;
+        return damp;
     }
     /** Kind words: a closeness gain damped on the shared warm bucket with strokes. */
-    public float praised(UUID object) {
-        float factor = owner.mind().careDamping(object, "warm", 240).factor();
+    public float praised(UUID object) { return praisedDamped(object).factor(); }
+    /** Same as {@link #praised(UUID)}, returning the full damping sample ({@code factor}, {@code hBefore}, {@code fBefore}). */
+    public Sweetness.Damp praisedDamped(UUID object) {
+        var damp = owner.mind().careDamping(object, "warm", 240);
+        float factor = damp.factor();
         relationshipChanged(object, Math.round(4 * factor), Math.round(-3 * factor));
-        return factor;
+        return damp;
     }
     /** Cold treatment: a closeness loss damped on the shared scold bucket with scolds. */
     public float slighted(UUID object) {
