@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | F7 情绪递减核心 | `.worktrees/wp-mind-core` | mind/Sweetness.java, mind/MindLife.java, mind/EmotionEvent.java |
+| F14 献身两半遗体食物 | `.worktrees/wp-offering-food` | body/HalfFood.java, body/BodyFood.java, body/CorpseFood.java, body/RemainsCause.java, entity/RemainsEntity.java, social/Cannibalism.java |
 
 ## 计划与优先级（12-03）
 
