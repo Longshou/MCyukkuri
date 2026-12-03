@@ -625,6 +625,8 @@ public final class OperationLife {
         if(pose==Pose.NONE){if(!inserted.isEmpty())returnInserted();return;}
         if(pinned()){
             if(entity.isPassenger()||table==null&&!anchorSupported()){end("support_lost");return;}
+            // Truly carried away (piston, teleport, vehicle push): the pin tears free instead of snapping the body back.
+            if(table==null&&entity.position().distanceToSqr(anchor)>9){end("displaced");return;}
             elapsed++;
             if(table==null)moveTo(anchor);
             return;
