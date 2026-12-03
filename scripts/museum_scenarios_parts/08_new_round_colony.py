@@ -650,7 +650,14 @@ add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩
         rf'\[offering\][^\n]*uuid={_offering_uuid["reluctant_parent"]} [^\n]* offering refused recipient='],
         forbid=[r'\[body\][^\n]* invariant\b', r'\[cannibal\][^\n]* started mode=AVOID\b',
                 r'\[mind\][^\n]* non-yukkuri onset\b',
-                rf'\[offering\][^\n]*uuid=(?:{_offering_uuid["reluctant_parent"]}|{_offering_uuid["ordinary_parent"]}) [^\n]* (?:approach|phase=\w+) recipient=']))
+                rf'\[offering\][^\n]*uuid=(?:{_offering_uuid["reluctant_parent"]}|{_offering_uuid["ordinary_parent"]}) [^\n]* (?:approach|phase=\w+) recipient=']),
+    capture=dict(shots=(40, 720), sequences=((740, 940, 2), (960, 1140, 10)), observe=False,
+                 views={'split': dict(follow=sel('parent_desperate'),
+                                      follow_first=('@e[type=mcyukkuri:yukkuri_remains,distance=..12,sort=nearest,limit=1]',),
+                                      offset=(0.55, 0.95, 1.9), camera=(1.1, 1.05, 1.6),
+                                      criteria='近机位看绝境灵梦献身劈分：1.5–2.2秒身体正中出现裂纹与馅料微粒，'
+                                               '2.2–3.5秒沿正中平滑劈成左右两半并向外倾倒露出面皮切面与馅料，'
+                                               '完好蝴蝶结保持完整留在右半，80tick平滑交接给遗体，幼油咬食后对应半边缩小。')}))
 
 
 def _verify_offering(window):
