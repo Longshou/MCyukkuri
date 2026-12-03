@@ -148,4 +148,20 @@ class SeparationStepTest {
         assertEquals(wanted.y(), slide.y());
         assertEquals(new Vec(0, -.08, 0), SeparationStep.away(.9, 0, 1, wanted, step -> false));
     }
+
+    @Test void aBodyUnderNewRemainsIsEasedOutAtTheShovePaceAndNeverMovesIn() {
+        double width = (.75 + .75) / 2, x = .1, z = 0;
+        int ticks = 0;
+        while (Math.max(Math.abs(x), Math.abs(z)) < width + SeparationStep.RELEASE_GAP) {
+            var step = body.step(SeparationStep.Turn.ORDINARY, x, z, width, ticks > 0, 1, SeparationStep.MAX_YIELD, Vec.ZERO, s -> true);
+            assertTrue(step.x() > 0 && step.hlen() <= SeparationStep.SHOVE * SeparationStep.MAX_YIELD + 1e-12, "tick " + ticks);
+            x += step.x();
+            z += step.z();
+            assertTrue(++ticks < 40);
+        }
+        // a coincident centre still leaves, and a body walking at the remains from outside stays outside
+        assertTrue(body.step(SeparationStep.Turn.ORDINARY, 0, 0, width, false, 1, SeparationStep.MAX_YIELD, Vec.ZERO, s -> true).hlen() > 0);
+        var in = body.step(SeparationStep.Turn.ORDINARY, width + .02, 0, width, false, 1, SeparationStep.MAX_YIELD, new Vec(-.1, 0, 0), s -> true);
+        assertTrue(width + .02 + in.x() >= width);
+    }
 }

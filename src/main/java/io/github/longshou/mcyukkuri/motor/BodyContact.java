@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.motor;
 
+import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -57,8 +58,9 @@ public final class BodyContact {
                 || peer.woundComfort().helping(body) || body.woundComfort().helping(peer);
     }
 
-    private double share(YukkuriEntity peer) {
-        double own = mass(body), theirs = mass(peer);
+    private double share(Entity peer) {
+        if (!(peer instanceof YukkuriEntity other)) return SeparationStep.MAX_YIELD;
+        double own = mass(body), theirs = mass(other);
         return Math.clamp(2 * theirs / (own + theirs), .4, SeparationStep.MAX_YIELD) * (body.life().isSleeping() ? .6 : 1);
     }
 
@@ -67,7 +69,7 @@ public final class BodyContact {
     }
 
     private boolean include(Entity peer) {
-        return peer != body && !peer.isSpectator() && (peer instanceof LivingEntity || body.canCollideWith(peer));
+        return peer != body && !peer.isSpectator() && (peer instanceof LivingEntity || peer instanceof RemainsEntity || body.canCollideWith(peer));
     }
 
     private void collect(double reach, double height) {
@@ -111,17 +113,20 @@ public final class BodyContact {
             }
         }
         var here = body.getBoundingBox();
-        YukkuriEntity closest = null;
+        Entity closest = null;
         Turn turn = Turn.ORDINARY;
         double deepest = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < scan.neighbours.size(); i++) {
-            if (!(scan.neighbours.get(i) instanceof YukkuriEntity peer)) continue;
+            // Remains on the ground are a peer that never gives way: the body is eased out of its drawn box at the shove pace, never teleported.
+            var peer = scan.neighbours.get(i);
+            var other = peer instanceof YukkuriEntity y ? y : null;
+            if (other == null && !(peer instanceof RemainsEntity)) continue;
             var box = peer.getBoundingBox();
             if (box.minY >= here.maxY || box.maxY <= here.minY) continue;
             double x = body.getX() - peer.getX(), z = body.getZ() - peer.getZ();
             double width = (body.getBbWidth() + peer.getBbWidth()) * .5;
-            if (SeparationStep.clear(x, z, width + SeparationStep.RELEASE_GAP, motion.x, motion.z) || sharesStand(peer)) continue;
-            var order = body.bedTurn(bed, distance, peer);
+            if (SeparationStep.clear(x, z, width + SeparationStep.RELEASE_GAP, motion.x, motion.z) || other != null && sharesStand(other)) continue;
+            var order = other == null ? Turn.ORDINARY : body.bedTurn(bed, distance, other);
             double clearance = order.clearance(width, pressed == peer.getId());
             if (SeparationStep.clear(x, z, clearance, motion.x, motion.z)) continue;
             double depth = clearance - Math.max(Math.abs(x), Math.abs(z));

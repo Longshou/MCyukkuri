@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.motor.Action;
@@ -16,6 +17,7 @@ import io.github.longshou.mcyukkuri.motor.geom.ContactStandSearch;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
 import io.github.longshou.mcyukkuri.motor.surface.CollisionBoxes;
+import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
@@ -547,9 +549,14 @@ public final class SurfaceApproach {
 
     private static Vec3 outside(YukkuriEntity actor,Vec3 destination,AABB body){
         var boxes=new ArrayList<Detour.Box>();
-        for(var hat:YukkuriGroundNavigation.obstacles(actor,new AABB(destination,destination).inflate(1),destination.y,true))boxes.add(hat.box());
+        boolean remains=false;
+        for(var solid:YukkuriGroundNavigation.obstacles(actor,new AABB(destination,destination).inflate(1),destination.y,true)){
+            // A hat eases a body out of its brim; remains keep the whole body (foot radius) off the box, on the side the body comes from.
+            if(solid.entity() instanceof RemainsEntity){remains=true;boxes.add(solid.box().grown(Occupancy.foot(actor.getBbWidth())));}
+            else boxes.add(solid.box());
+        }
         if(boxes.isEmpty())return destination;
-        var exits=Detour.outside(destination.x,destination.z,0,boxes);
+        var exits=remains?Detour.outside(destination.x,destination.z,0,boxes,actor.getX(),actor.getZ()):Detour.outside(destination.x,destination.z,0,boxes);
         if(exits.size()==1&&exits.get(0)[0]==destination.x&&exits.get(0)[1]==destination.z)return destination;
         var self=controller(actor);long now=actor.level().getGameTime();
         if(self.noStand!=null&&now<self.noStandUntil&&self.noStand.distanceToSqr(destination)<.0025)return null;
@@ -565,7 +572,7 @@ public final class SurfaceApproach {
         return null;
     }
 
-    /** The hats round a destination as they lie now (which, where, how turned): a walk finds its stand again when they change. */
+    /** The hats and remains round a destination as they lie now (which, where, how turned): a walk finds its stand again when they change. */
     private static long hats(YukkuriEntity actor,Vec3 destination){
         long signature=0;
         for(var hat:YukkuriGroundNavigation.obstacles(actor,new AABB(destination,destination).inflate(1),destination.y,true)){

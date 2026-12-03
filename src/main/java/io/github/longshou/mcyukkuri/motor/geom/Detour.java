@@ -25,6 +25,8 @@ public final class Detour {
         public static Box aligned(long id, double minX, double minZ, double maxX, double maxZ) {
             return new Box(id, (minX + maxX) / 2, (minZ + maxZ) / 2, (maxX - minX) / 2, (maxZ - minZ) / 2, 1, 0);
         }
+        /** This footprint grown by {@code c} on every side (a body of foot radius c stands outside it where its centre is clear of the grown one). */
+        public Box grown(double c) { return new Box(id, x, z, a + c, b + c, ux, uz); }
         private double u(double px, double pz) { return (px - x) * ux + (pz - z) * uz; }
         private double v(double px, double pz) { return (pz - z) * ux - (px - x) * uz; }
         private double[] at(double u, double v) { return new double[]{x + u * ux - v * uz, z + u * uz + v * ux}; }
@@ -128,6 +130,12 @@ public final class Detour {
      * when it already is, else the exits straight out across each footprint it overlaps, nearest first (empty when none is clear).
      */
     public static List<double[]> outside(double tx, double tz, double clear, List<Box> boxes) {
+        return outside(tx, tz, clear, boxes, tx, tz);
+    }
+
+    /** As {@link #outside(double, double, double, List)}, the exits ordered by their distance from (fromX, fromZ): a target in the middle
+     *  of a footprint is stood at on the side the body comes from, not on a side picked by the target's own offset. */
+    public static List<double[]> outside(double tx, double tz, double clear, List<Box> boxes, double fromX, double fromZ) {
         var out = new ArrayList<double[]>();
         for (var b : boxes) {
             if (b.gap(tx, tz) >= clear) continue;
@@ -139,7 +147,7 @@ public final class Detour {
         }
         if (out.isEmpty()) return List.of(new double[]{tx, tz});
         out.removeIf(p -> boxes.stream().anyMatch(b -> b.gap(p[0], p[1]) < clear));
-        out.sort(Comparator.comparingDouble(p -> Math.hypot(p[0] - tx, p[1] - tz)));
+        out.sort(Comparator.comparingDouble(p -> Math.hypot(p[0] - fromX, p[1] - fromZ)));
         return out;
     }
 }

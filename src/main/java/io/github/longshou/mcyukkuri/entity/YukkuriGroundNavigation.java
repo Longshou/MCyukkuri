@@ -575,8 +575,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return Motor.step((YukkuriEntity)mob,to,speed);
     }
 
-    /** The footprint of a placed hat (its brim on its yaw, solid) or a free body (its box). */
+    /** The footprint of a placed hat (its brim on its yaw, solid), remains lying on the ground (its box, solid) or a free body (its box). */
     private static Obstacle footprint(Entity e) {
+        if (e instanceof RemainsEntity) {
+            var box = e.getBoundingBox();
+            return new Obstacle(e, Detour.Box.aligned(e.getId(), box.minX, box.minZ, box.maxX, box.maxZ), e.getY(), true);
+        }
         if (e instanceof PlacedHatEntity hat) {
             float[] brim = hat.profile().brim();
             double unit = hat.unit(), turn = hat.turn();
@@ -589,14 +593,14 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** A hat or body a walker can meet: on the ground (not carried, not aboard), not what it rides, within a block of height {@code y} (NaN: any). */
     private static boolean meets(YukkuriEntity walker, Entity e, double y) {
         if (e instanceof PlacedHatEntity hat && !hat.blocksWalking(y)) return false;
-        return (e instanceof PlacedHatEntity || e instanceof YukkuriEntity) && e != walker && e.isAlive() && !e.isPassenger()
+        return (e instanceof PlacedHatEntity || e instanceof RemainsEntity || e instanceof YukkuriEntity) && e != walker && e.isAlive() && !e.isPassenger()
                 && walker.getVehicle() != e && !(Math.abs(e.getY() - y) >= 1);
     }
 
-    /** Placed hats and, unless {@code hatsOnly}, other free bodies in {@code area}. */
-    public static List<Obstacle> obstacles(YukkuriEntity walker, AABB area, double y, boolean hatsOnly) {
+    /** Placed hats, remains on the ground and, unless {@code solidOnly}, other free bodies in {@code area}. */
+    public static List<Obstacle> obstacles(YukkuriEntity walker, AABB area, double y, boolean solidOnly) {
         var out = new ArrayList<Obstacle>();
-        for (var e : walker.level().getEntities(walker, area.inflate(1), x -> x instanceof PlacedHatEntity || !hatsOnly && x instanceof YukkuriEntity))
+        for (var e : walker.level().getEntities(walker, area.inflate(1), x -> x instanceof PlacedHatEntity || x instanceof RemainsEntity || !solidOnly && x instanceof YukkuriEntity))
             if (meets(walker, e, y)) out.add(footprint(e));
         return out;
     }
@@ -606,7 +610,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         long now = level.getGameTime();
         if (now - scanTick >= SCAN_TICKS) {
             scanTick = now;
-            scan = level.getEntities(mob, mob.getBoundingBox().inflate(SCAN), x -> x instanceof PlacedHatEntity || x instanceof YukkuriEntity);
+            scan = level.getEntities(mob, mob.getBoundingBox().inflate(SCAN), x -> x instanceof PlacedHatEntity || x instanceof RemainsEntity || x instanceof YukkuriEntity);
         }
         return scan;
     }
@@ -837,7 +841,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** How many times a stall made this walker plan round a blocker: a walk that sees it grow restarts its watchdog window. */
     public int replans() { return replans; }
 
-    private static String kind(Entity e) { return e instanceof PlacedHatEntity ? "hat" : "yukkuri"; }
+    private static String kind(Entity e) { return e instanceof PlacedHatEntity ? "hat" : e instanceof RemainsEntity ? "remains" : "yukkuri"; }
 
     private void resetBlock() { sample = null; blockedWindows = 0; }
 

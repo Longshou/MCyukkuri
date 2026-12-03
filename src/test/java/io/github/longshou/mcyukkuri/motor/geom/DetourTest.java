@@ -147,4 +147,19 @@ class DetourTest {
         assertEquals(0, turned.gap(0, A), 1e-9);
         assertTrue(turned.gap(A + .01, B) > 0);
     }
+
+    /** Remains: a 0.75-square box kept clear by a 0.75 body's foot radius; the body comes from +x. */
+    @Test void aTargetInTheMiddleOfRemainsIsStoodAtOnTheSideTheBodyComesFromJustOutsideContact() {
+        var remains = Detour.Box.aligned(7, -.375, -.375, .375, .375);
+        var kept = List.of(remains.grown(FOOT));
+        var from = Detour.outside(0, 0, 0, kept, 3, .2);
+        assertEquals(.375 + FOOT + Detour.PAST, from.get(0)[0], 1e-9);
+        assertEquals(0, from.get(0)[1], 1e-9);
+        // the other side when it comes from there; never the middle
+        assertEquals(-(.375 + FOOT + Detour.PAST), Detour.outside(0, 0, 0, kept, -2, -.1).get(0)[0], 1e-9);
+        for (var p : from) assertTrue(remains.gap(p[0], p[1]) >= FOOT);
+        // that stand is inside the contact range a mouth reaches (sqrt(1.6 + w*w) for a carrion bite, half sum + .18 for a predator)
+        double reach = Math.hypot(from.get(0)[0], from.get(0)[1]);
+        assertTrue(reach < Math.sqrt(1.6 + .75 * .75) && reach < (.75 + .75) / 2 + .18);
+    }
 }
