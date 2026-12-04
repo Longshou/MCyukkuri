@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 场景标签被当成自称 | `.worktrees/wp-label-self` | scripts/museum_dsl.py,src/main/java/io/github/longshou/mcyukkuri/dialogue/NativeDialogue.java,src/main/java/io/github/longshou/mcyukkuri/client/SpeechBubble.java |
 
 ## 计划与优先级（12-04）
 
