@@ -1,13 +1,16 @@
 package io.github.longshou.mcyukkuri.client.capture;
 
 import com.google.gson.*;
+import com.mojang.logging.LogUtils;
 import io.github.longshou.mcyukkuri.client.YukkuriModel;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatView;
+import io.github.longshou.mcyukkuri.pose.check.Geometry;
 import io.github.longshou.mcyukkuri.pose.check.PoseChecks;
 import io.github.longshou.mcyukkuri.pose.check.PoseGeometry;
 import io.github.longshou.mcyukkuri.client.PropModels;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.client.Minecraft;
@@ -16,6 +19,7 @@ import net.minecraft.util.RandomSource;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.zip.GZIPOutputStream;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,6 +32,7 @@ public final class PoseTap {
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();
     private static final Map<String, JsonObject> CURRENT = new LinkedHashMap<>();
     private static final Map<String, JsonObject> PREVIOUS = new HashMap<>();
+    private static final List<CompletableFuture<Void>> EVIDENCE_WRITES = new ArrayList<>();
     private static BufferedWriter writer;
     private static Path directory;
     private static String run, window;
@@ -38,7 +43,7 @@ public final class PoseTap {
 
     private PoseTap() {}
     public static JsonArray matrix(Matrix4f value) {
-        var a = new JsonArray();
+        var a = new JsonArray(16);
         for (float x : value.get(new float[16])) a.add((double)x);
         return a;
     }
@@ -59,7 +64,7 @@ public final class PoseTap {
         try { writer = Files.newBufferedWriter(directory.resolve("pose.jsonl")); }
         catch (IOException e) { throw new UncheckedIOException(e); }
         run = directory.getParent().getFileName().toString(); window = directory.getFileName().toString();
-        frame = 0; timedFrame=-1;clockStart=System.nanoTime();CURRENT.clear(); PREVIOUS.clear();
+        frame = 0; timedFrame=-1;clockStart=System.nanoTime();CURRENT.clear(); PREVIOUS.clear(); EVIDENCE_WRITES.clear();
     }
     public static void model(YukkuriView entity, YukkuriModel model, boolean accessory, int hairLoss, float weight, String from) {
         if (!active()) return;
@@ -223,6 +228,7 @@ public final class PoseTap {
     public static boolean evaluateFrame() {
         boolean hit=false;
         if(!active())return false;
+        var meshCache = new IdentityHashMap<JsonObject, Geometry.Mesh>();
         for (var entry : CURRENT.entrySet()) {
                 var f = entry.getValue();
                 if (f.get("k").getAsString().equals("pose")) {
@@ -234,8 +240,8 @@ public final class PoseTap {
                     }
                     var previous = PREVIOUS.get(entry.getKey());
                     var samples = previous == null ? List.of(f) : List.of(previous, f);
-                    var results = PoseChecks.evaluate(List.of(f), List.of("pass","tilt","gap","wet","held"));
-                    results.addAll(PoseChecks.evaluate(samples,List.of("posejump")));
+                    var results = PoseChecks.evaluate(List.of(f), List.of("pass","tilt","gap","wet","held"), meshCache);
+                    results.addAll(PoseChecks.evaluate(samples,List.of("posejump"), meshCache));
                     var latest = new JsonArray();
                     for (var r : results) if (r.getAsJsonObject().get("f").equals(f.get("f"))) latest.add(r);
                     f.add("m", latest);
@@ -250,8 +256,28 @@ public final class PoseTap {
         }
         return hit;
     }
+    private static void writeEvidence(Path target, JsonObject snapshot) {
+        try (var compressed = new OutputStreamWriter(
+                new GZIPOutputStream(new BufferedOutputStream(Files.newOutputStream(target), 65536), 65536),
+                StandardCharsets.UTF_8)) {
+            JSON.toJson(snapshot, compressed);
+        } catch (IOException e) {
+            LogUtils.getLogger().error("[posetap] Failed to write pose evidence {}", target, e);
+            throw new UncheckedIOException(e);
+        }
+    }
+    private static void pruneCompletedWrites() {
+        for (int i = EVIDENCE_WRITES.size() - 1; i >= 0; i--) {
+            var write = EVIDENCE_WRITES.get(i);
+            if (write.isDone()) {
+                EVIDENCE_WRITES.remove(i);
+                write.join();
+            }
+        }
+    }
     public static void finishFrame(boolean shot) {
         if (!active()) return;
+        pruneCompletedWrites();
         try {
             for (var entry : CURRENT.entrySet()) {
                 var f=entry.getValue();var output=new JsonObject();
@@ -259,10 +285,13 @@ public final class PoseTap {
                 if(output.has("sup")){var sup=output.getAsJsonObject("sup").deepCopy();sup.remove("mesh");output.add("sup",sup);}
                 if(shot){
                     String evidence="pose-"+frame+"-"+entry.getKey()+".json.gz";
-                    try(var compressed=new OutputStreamWriter(new GZIPOutputStream(Files.newOutputStream(directory.resolve(evidence))),StandardCharsets.UTF_8)){JSON.toJson(f,compressed);}
+                    Path target=directory.resolve(evidence);
+                    JsonObject snapshot=f;
+                    // f and all nested meshes/bones are never mutated after evaluateFrame(); safe to read from Util.ioPool().
+                    EVIDENCE_WRITES.add(CompletableFuture.runAsync(() -> writeEvidence(target, snapshot), Util.ioPool()));
                     output.addProperty("evidence",evidence);
                 }
-                writer.write(JSON.toJson(output)); writer.newLine();
+                JSON.toJson(output, writer); writer.newLine();
                 if(f.get("k").getAsString().equals("pose"))PREVIOUS.put(entry.getKey(),f);
             }
             PREVIOUS.keySet().retainAll(CURRENT.keySet());
@@ -270,7 +299,30 @@ public final class PoseTap {
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
     public static void end() {
-        try { writer.close(); } catch (IOException e) { throw new UncheckedIOException(e); }
-        writer = null; CURRENT.clear(); PREVIOUS.clear();
+        RuntimeException writeFailure = null;
+        try {
+            for (var write : EVIDENCE_WRITES) {
+                try {
+                    write.join();
+                } catch (RuntimeException e) {
+                    if (writeFailure == null) writeFailure = e;
+                    else writeFailure.addSuppressed(e);
+                }
+            }
+        } finally {
+            EVIDENCE_WRITES.clear();
+            CURRENT.clear();
+            PREVIOUS.clear();
+            BufferedWriter w = writer;
+            writer = null;
+            try {
+                if (w != null) w.close();
+            } catch (IOException e) {
+                var u = new UncheckedIOException(e);
+                if (writeFailure != null) writeFailure.addSuppressed(u);
+                else writeFailure = u;
+            }
+        }
+        if (writeFailure != null) throw writeFailure;
     }
 }

@@ -15,8 +15,18 @@ public final class PoseChecks {
         return o.get(key);
     }
     public static double number(JsonElement e) {
-        // Use the JSON number representation so in-memory Float inputs replay identically from JSONL.
-        double n = Double.parseDouble(e.getAsString());
+        double n;
+        if (e instanceof JsonPrimitive p && p.isNumber()) {
+            Number num = p.getAsNumber();
+            if (num instanceof Double || num instanceof Integer) {
+                n = num.doubleValue();
+            } else {
+                // Use the JSON number representation so in-memory Float inputs replay identically from JSONL.
+                n = Double.parseDouble(p.getAsString());
+            }
+        } else {
+            n = Double.parseDouble(e.getAsString());
+        }
         if (!Double.isFinite(n)) throw new IllegalArgumentException("non-finite input");
         return n;
     }
@@ -41,13 +51,22 @@ public final class PoseChecks {
     }
     public static JsonArray xyz(Vector3d v) { var a = new JsonArray(); a.add(v.x); a.add(v.y); a.add(v.z); return a; }
     public static Geometry.Mesh mesh(JsonElement e) {
-        var o = e.getAsJsonObject(); var triangles = new ArrayList<Geometry.Triangle>();
-        for (var row : need(o, "triangles").getAsJsonArray()) {
-            var t = row.getAsJsonArray();
+        var o = e.getAsJsonObject();
+        var rawTriangles = need(o, "triangles").getAsJsonArray();
+        var triangles = new ArrayList<Geometry.Triangle>(rawTriangles.size());
+        for (int i = 0, n = rawTriangles.size(); i < n; i++) {
+            var t = rawTriangles.get(i).getAsJsonArray();
             if (t.size() != 3) throw new IllegalArgumentException("expected three triangle corners");
             triangles.add(new Geometry.Triangle(vector(t.get(0)), vector(t.get(1)), vector(t.get(2))));
         }
         return new Geometry.Mesh(triangles, need(o, "closed").getAsBoolean());
+    }
+    private static Geometry.Mesh cachedMesh(JsonElement e, Map<JsonObject, Geometry.Mesh> cache) {
+        var o = e.getAsJsonObject();
+        if (cache == null) return mesh(o);
+        var m = cache.get(o);
+        if (m == null) { m = mesh(o); cache.put(o, m); }
+        return m;
     }
     private static String unit(String metric) {
         return switch (metric) { case "pass", "wet", "plane" -> "mu"; case "tilt", "yaw" -> "deg"; case "posejump" -> "deg/s"; default -> "block"; };
@@ -69,7 +88,13 @@ public final class PoseChecks {
     private static void skip(JsonObject r, String why) { r.addProperty("verdict", "skipped"); r.addProperty("where", why); }
     /** Input order is retained. Temporal checks partition by run, window and actor, never across actors. */
     public static JsonArray evaluate(List<JsonObject> frames, List<String> metrics) {
+        return evaluate(frames, metrics, null);
+    }
+    /** Variant sharing parsed Geometry.Mesh instances across frames in the same capture tick by JsonObject identity. */
+    public static JsonArray evaluate(List<JsonObject> frames, List<String> metrics, Map<JsonObject, Geometry.Mesh> meshCache) {
         for (String m : metrics) if (!METRICS.contains(m)) throw new IllegalArgumentException("unknown metric: " + m);
+        var cache = meshCache != null ? meshCache
+                : (metrics.contains("pass") || metrics.contains("gap")) ? new IdentityHashMap<JsonObject, Geometry.Mesh>() : null;
         var streams = new LinkedHashMap<String, List<JsonObject>>();
         for (var f : frames) {
             String key = String.valueOf(f.get("run")) + ":" + f.get("win") + ":" + f.get("u");
@@ -81,9 +106,9 @@ public final class PoseChecks {
             try {
                 switch (metric) {
                     case "tilt" -> tilt(f, r);
-                    case "pass" -> penetration(f, r);
+                    case "pass" -> penetration(f, r, cache);
                     case "plane" -> plane(f, r);
-                    case "gap" -> gap(f, r);
+                    case "gap" -> gap(f, r, cache);
                     case "wet" -> wet(f, r);
                     case "held" -> held(f, r);
                     case "yaw" -> yaw(stream, i, r);
@@ -126,17 +151,17 @@ public final class PoseChecks {
         bounded(r, angle, limit, limit + 3, "root vs " + kind + " up");
         if (params.has("tilt_why")) r.getAsJsonObject("band").add("why", params.get("tilt_why"));
     }
-    private static void penetration(JsonObject f, JsonObject r) {
+    private static void penetration(JsonObject f, JsonObject r, Map<JsonObject, Geometry.Mesh> cache) {
         if(f.has("geometry_error"))throw new IllegalArgumentException(s(f,"geometry_error"));
         var pairs = need(f, "pairs").getAsJsonArray();
         if(pairs.isEmpty()&&f.has("pairs_complete")&&f.get("pairs_complete").getAsBoolean()){skip(r,"no applicable pair in observed neighborhood");return;}
         if (pairs.isEmpty()) throw new IllegalArgumentException("missing context: declared collision pairs");
-        var meshes = obj(f, "meshes"); var cache = new HashMap<String, Geometry.Mesh>();
+        var meshes = obj(f, "meshes");
         double worst = 0; String where = "declared pairs";
         for (var raw : pairs) {
             var pair = raw.getAsJsonObject(); String a = s(pair, "a"), b = s(pair, "b");
-            var ma = cache.computeIfAbsent(a, k -> mesh(need(meshes, k)));
-            var mb = cache.computeIfAbsent(b, k -> mesh(need(meshes, k)));
+            var ma = cachedMesh(need(meshes, a), cache);
+            var mb = cachedMesh(need(meshes, b), cache);
             var allowed = new ArrayList<Geometry.Region>();
             for (var reg : need(pair, "allowed").getAsJsonArray()) {
                 var area = reg.getAsJsonObject(); s(area, "why"); double radius = n(area, "radius");
@@ -148,13 +173,13 @@ public final class PoseChecks {
         }
         bounded(r, worst, .1, .1, where);
     }
-    private static void gap(JsonObject f, JsonObject r) {
+    private static void gap(JsonObject f, JsonObject r, Map<JsonObject, Geometry.Mesh> cache) {
         if(f.has("gap_applicable")&&!f.get("gap_applicable").getAsBoolean()){skip(r,"no lower-surface rider contact");return;}
         var sup = obj(f, "sup"); var skin = new ArrayList<Vector3d>();
         for (var p : need(f, "skin_points").getAsJsonArray()) skin.add(vector(p));
         if (skin.isEmpty()) throw new IllegalArgumentException("missing context: rider skin points");
         var direction = s(sup, "kind").equals("ground") ? new Vector3d(0, 1, 0) : up(need(sup, "frame"));
-        double g = Geometry.gap(skin, mesh(need(sup, "mesh")), direction) / 16;
+        double g = Geometry.gap(skin, cachedMesh(need(sup, "mesh"), cache), direction) / 16;
         gapBand(r,g);
     }
     /** Replay the measured signed clearance without embedding captured meshes in fixtures. */

@@ -19,27 +19,54 @@ public final class PoseGeometry {
         if(name.startsWith("face_mouth"))return "mouth";
         return "other";
     }
-    public static JsonArray point(Vector3f p) { var a=new JsonArray();a.add((double)p.x);a.add((double)p.y);a.add((double)p.z);return a; }
+    public static JsonArray point(Vector3f p) { var a=new JsonArray(3);a.add((double)p.x);a.add((double)p.y);a.add((double)p.z);return a; }
     public static Vector3f vector(JsonElement p){var a=p.getAsJsonArray();return new Vector3f(a.get(0).getAsFloat(),a.get(1).getAsFloat(),a.get(2).getAsFloat());}
     public static void append(JsonObject meshes,String name,JsonArray triangles,boolean closed) {
         if(!meshes.has(name)){var m=new JsonObject();m.addProperty("closed",closed);m.add("triangles",new JsonArray());meshes.add(name,m);}
-        meshes.getAsJsonObject(name).getAsJsonArray("triangles").addAll(triangles.deepCopy());
+        var dst=meshes.getAsJsonObject(name).getAsJsonArray("triangles");
+        for(int i=0,n=triangles.size();i<n;i++) {
+            var srcTri=triangles.get(i).getAsJsonArray();
+            var tri=new JsonArray(srcTri.size());
+            for(int j=0,m=srcTri.size();j<m;j++)tri.add(srcTri.get(j));
+            dst.add(tri);
+        }
     }
     public static JsonArray points(JsonObject mesh) {
-        var result=new JsonArray();for(var triangle:mesh.getAsJsonArray("triangles"))for(var p:triangle.getAsJsonArray())result.add(p);return result;
+        var triangles=mesh.getAsJsonArray("triangles");
+        var result=new JsonArray(triangles.size()*3);
+        for(int i=0,n=triangles.size();i<n;i++){var t=triangles.get(i).getAsJsonArray();for(int j=0,m=t.size();j<m;j++)result.add(t.get(j));}
+        return result;
     }
     public static void transform(JsonObject meshes,Matrix4f transform) {
-        for(var e:meshes.entrySet())for(var triangle:e.getValue().getAsJsonObject().getAsJsonArray("triangles")) {
-            var t=triangle.getAsJsonArray();for(int i=0;i<3;i++)t.set(i,point(transform.transformPosition(vector(t.get(i)))));
+        var v=new Vector3f();
+        for(var e:meshes.entrySet()) {
+            var triangles=e.getValue().getAsJsonObject().getAsJsonArray("triangles");
+            for(int ti=0,tn=triangles.size();ti<tn;ti++) {
+                var t=triangles.get(ti).getAsJsonArray();
+                for(int i=0;i<3;i++) {
+                    var pt=t.get(i).getAsJsonArray();
+                    v.set(pt.get(0).getAsFloat(),pt.get(1).getAsFloat(),pt.get(2).getAsFloat());
+                    transform.transformPosition(v);
+                    t.set(i,point(v));
+                }
+            }
         }
     }
     public static JsonArray region(JsonObject mesh,String why) {
-        var ps=points(mesh);var low=new Vector3f(Float.POSITIVE_INFINITY);var high=new Vector3f(Float.NEGATIVE_INFINITY);
-        for(var p:ps){var v=vector(p);low.min(v);high.max(v);}
+        var triangles=mesh.getAsJsonArray("triangles");
+        var low=new Vector3f(Float.POSITIVE_INFINITY);var high=new Vector3f(Float.NEGATIVE_INFINITY);
+        var v=new Vector3f();
+        for(int i=0,n=triangles.size();i<n;i++) {
+            var t=triangles.get(i).getAsJsonArray();
+            for(int j=0,m=t.size();j<m;j++){var pt=t.get(j).getAsJsonArray();v.set(pt.get(0).getAsFloat(),pt.get(1).getAsFloat(),pt.get(2).getAsFloat());low.min(v);high.max(v);}
+        }
         var center=low.add(high).mul(.5f);float radius=0;
-        for(var p:ps)radius=Math.max(radius,center.distance(vector(p)));
+        for(int i=0,n=triangles.size();i<n;i++) {
+            var t=triangles.get(i).getAsJsonArray();
+            for(int j=0,m=t.size();j<m;j++){var pt=t.get(j).getAsJsonArray();v.set(pt.get(0).getAsFloat(),pt.get(1).getAsFloat(),pt.get(2).getAsFloat());radius=Math.max(radius,center.distance(v));}
+        }
         var region=new JsonObject();region.add("center",point(center));region.addProperty("radius",radius);region.addProperty("why",why);
-        var result=new JsonArray();result.add(region);return result;
+        var result=new JsonArray(1);result.add(region);return result;
     }
     private static void pair(JsonArray pairs,String a,String b,JsonArray allowed) {
         var p=new JsonObject();p.addProperty("a",a);p.addProperty("b",b);p.add("allowed",allowed);pairs.add(p);
