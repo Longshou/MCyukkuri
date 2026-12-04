@@ -443,11 +443,11 @@ def colab_cmd(*args):
     return [cli, *args]
 
 
-def run_colab(*args, capture=False, check=True):
+def run_colab(*args, capture=False, check=True, env=None):
     cmd = colab_cmd(*args)
     if capture:
-        return subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', check=check)
-    return subprocess.run(cmd, check=check)
+        return subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', check=check, env=env)
+    return subprocess.run(cmd, check=check, env=env)
 
 
 def parse_usage(text):
@@ -461,8 +461,8 @@ def parse_usage(text):
     return {'balance': balance, 'rate_per_hr': rate, 'raw': text.strip()}
 
 
-def get_usage():
-    res = run_colab('usage', capture=True, check=False)
+def get_usage(env=None):
+    res = run_colab('usage', capture=True, check=False, env=env)
     return parse_usage(res.stdout + '\n' + res.stderr)
 
 
@@ -499,10 +499,10 @@ def print_table(table, title):
         print(f'  {sid:<{width}}  {row["passed"]}/{row["runs"]} passed  {reasons_text(row["reasons"])}'.rstrip(), flush=True)
 
 
-def stop_session(session_name):
+def stop_session(session_name, env=None):
     """Best-effort stop of our session (retries once on transient failure), then verify via `colab sessions`."""
     for attempt in range(2):
-        res = run_colab('stop', '-s', session_name, capture=True, check=False)
+        res = run_colab('stop', '-s', session_name, capture=True, check=False, env=env)
         if res.returncode == 0:
             break
         if attempt == 0:
@@ -511,10 +511,14 @@ def stop_session(session_name):
         print(f'WARNING: colab stop -s {session_name} returned {res.returncode}: {(res.stderr or res.stdout).strip()}',
               file=sys.stderr, flush=True)
 
-    check = run_colab('sessions', capture=True, check=False)
+    check = run_colab('sessions', capture=True, check=False, env=env)
+    if check.returncode != 0:
+        # Public-API OAuth tokens can lack GET /v1beta/runtimes; fall back to tunnel API for session listing.
+        tunnel_env = {k: v for k, v in (env or os.environ).items() if k != 'COLAB_CLI_PUBLIC_API'}
+        check = run_colab('--no-public-api', 'sessions', capture=True, check=False, env=tunnel_env)
     sessions_out = (check.stdout + '\n' + check.stderr).strip()
-    if session_name in sessions_out:
-        print(f'WARNING: session {session_name} still appears in `colab sessions`:\n{sessions_out}',
+    if check.returncode != 0 or session_name in sessions_out:
+        print(f'WARNING: session {session_name} could not be verified stopped (`colab sessions` rc={check.returncode}):\n{sessions_out}',
               file=sys.stderr, flush=True)
         return False, sessions_out
     return True, sessions_out
@@ -560,7 +564,8 @@ def run_colab_job(source, machine, session_prefix, job_payload, driver_script, s
 
     session_name = f'{session_prefix}-{time.strftime("%m%d-%H%M%S")}-{secrets.token_hex(2)}'
     t_total_start = time.monotonic()
-    usage_before = get_usage()
+    session_env = dict(os.environ)
+    usage_before = get_usage(env=session_env)
     usage_during = None
     usage_after = None
     timings = {}
@@ -577,30 +582,36 @@ def run_colab_job(source, machine, session_prefix, job_payload, driver_script, s
     try:
         print(f'{label}: commit={commit[:9]} (ahead={ahead_count}) machine={machine} session={session_name}', flush=True)
         t_vm = time.monotonic()
-        run_colab('new', '-s', session_name, *MACHINES[machine])
+        new_res = run_colab('new', '-s', session_name, *MACHINES[machine], check=False, env=session_env)
+        if new_res.returncode != 0 and machine == 'l4' and not session_env.get('COLAB_CLI_PUBLIC_API'):
+            print('Legacy tunnel L4 allocation failed; retrying once with COLAB_CLI_PUBLIC_API=1...', flush=True)
+            session_env['COLAB_CLI_PUBLIC_API'] = '1'
+            run_colab('new', '-s', session_name, *MACHINES[machine], check=True, env=session_env)
+        elif new_res.returncode != 0:
+            raise subprocess.CalledProcessError(new_res.returncode, new_res.args)
         session_created = True
         timings['vm_up_s'] = round(time.monotonic() - t_vm, 2)
         t_vm_live = time.monotonic()
 
-        usage_during = get_usage()
+        usage_during = get_usage(env=session_env)
         print(f'VM up in {timings["vm_up_s"]:.1f}s (usage rate: {usage_during["rate_per_hr"]}/hr, '
               f'balance: {usage_during["balance"]} CU)', flush=True)
 
         t_up = time.monotonic()
-        run_colab('upload', '-s', session_name, str(job_path), '/content/job.json')
+        run_colab('upload', '-s', session_name, str(job_path), '/content/job.json', env=session_env)
         if has_bundle:
-            run_colab('upload', '-s', session_name, str(bundle_path), '/content/changes.bundle')
+            run_colab('upload', '-s', session_name, str(bundle_path), '/content/changes.bundle', env=session_env)
         for local_file, remote_path in extra_uploads:
-            run_colab('upload', '-s', session_name, str(local_file), remote_path)
+            run_colab('upload', '-s', session_name, str(local_file), remote_path, env=session_env)
         timings['upload_s'] = round(time.monotonic() - t_up, 2)
 
         t_exec = time.monotonic()
-        exec_res = run_colab('exec', '-s', session_name, '--timeout', str(timeout), '-f', str(driver_path), check=False)
+        exec_res = run_colab('exec', '-s', session_name, '--timeout', str(timeout), '-f', str(driver_path), check=False, env=session_env)
         exec_rc = exec_res.returncode
         timings['exec_s'] = round(time.monotonic() - t_exec, 2)
 
         t_dl = time.monotonic()
-        dl_res = run_colab('download', '-s', session_name, '/content/download.tar.gz', str(tar_path), check=False)
+        dl_res = run_colab('download', '-s', session_name, '/content/download.tar.gz', str(tar_path), check=False, env=session_env)
         timings['download_s'] = round(time.monotonic() - t_dl, 2)
 
         if dl_res.returncode == 0 and tar_path.is_file():
@@ -615,7 +626,7 @@ def run_colab_job(source, machine, session_prefix, job_payload, driver_script, s
             raise RuntimeError(f'Download failed with exit code {dl_res.returncode}.')
 
         # Refresh live usage rate right before stopping in case Colab reported 0 right after `new`.
-        usage_pre_stop = get_usage()
+        usage_pre_stop = get_usage(env=session_env)
         if usage_pre_stop['rate_per_hr']:
             usage_during = usage_pre_stop
         timings['vm_active_s'] = round(time.monotonic() - t_vm_live, 2)
@@ -626,11 +637,11 @@ def run_colab_job(source, machine, session_prefix, job_payload, driver_script, s
             prev_sigint = signal.signal(signal.SIGINT, signal.SIG_IGN)
             try:
                 t_stop = time.monotonic()
-                stopped_clean, sessions_after = stop_session(session_name)
+                stopped_clean, sessions_after = stop_session(session_name, env=session_env)
                 timings['stop_s'] = round(time.monotonic() - t_stop, 2)
             finally:
                 signal.signal(signal.SIGINT, prev_sigint)
-            usage_after = get_usage()
+            usage_after = get_usage(env=session_env)
         for temp in (bundle_path, driver_path, job_path, tar_path):
             temp.unlink(missing_ok=True)
 

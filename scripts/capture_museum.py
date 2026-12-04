@@ -342,7 +342,14 @@ def capture(parser, args):
                 proc.kill()
                 proc.wait()
     if proc.returncode or not (output / 'complete.json').is_file():
-        raise RuntimeError(f'Capture failed (exit {proc.returncode}); see {output / "stdout.log"}')
+        # VirtualGL + NVIDIA EGL on headless Linux can SIGSEGV/SIGABRT in libEGL_nvidia during JVM shutdown
+        # after Minecraft has saved all dimensions and written complete.json; never accept a real crash or missing output.
+        crashes = list((instance / 'crash-reports').glob('*.txt'))
+        all_views_ready = all((output / view_id / 'frames.json').is_file() for _, view_id, _ in views)
+        if os.name != 'nt' and proc.returncode in (-6, -11) and (output / 'complete.json').is_file() and not crashes and all_views_ready:
+            print(f'Note: client exited with signal {proc.returncode} during shutdown after completing all views; continuing readout.', flush=True)
+        else:
+            raise RuntimeError(f'Capture failed (exit {proc.returncode}); see {output / "stdout.log"}')
     for scene, view_id, follow in views:
         frames, sheet = contact_sheet(output / view_id)
         if any(frame['visible'] or frame['focused'] for frame in frames):

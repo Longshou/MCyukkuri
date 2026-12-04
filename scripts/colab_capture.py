@@ -159,14 +159,14 @@ def setup_gl_and_deps(mode, size):
 def extract_client_gl_lines(cap_dir):
     """Collect GL/LWJGL/renderer lines from capture stdout.log and instance/logs/latest.log."""
     found = []
-    pat = re.compile(r'(Backend library|GL version|OpenGL|NVIDIA|llvmpipe|GLX|EGL|VirtualGL|Created: \d+x\d+|GL_RENDERER|RenderSystem)', re.I)
+    pat = re.compile(r'(Backend library|\bGL version\b|\bOpenGL\b|\bNVIDIA\b|\bllvmpipe\b|\bGLX\b|\bEGL\b|\bVirtualGL\b|Created: \d+x\d+|\bGL_RENDERER\b|\bRenderSystem\b)', re.I)
     for rel in ('stdout.log', 'instance/logs/latest.log'):
         p = cap_dir / rel
         if not p.is_file():
             continue
         with p.open('r', encoding='utf-8', errors='replace') as fh:
             for line in fh:
-                if '[trace]' in line:
+                if '[trace]' in line or '[capture-read]' in line:
                     continue
                 if pat.search(line):
                     cleaned = line.strip()
