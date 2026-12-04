@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 场景标签被当成自称 | `.worktrees/wp-label-self` | scripts/museum_dsl.py,src/main/java/io/github/longshou/mcyukkuri/dialogue/NativeDialogue.java,src/main/java/io/github/longshou/mcyukkuri/client/SpeechBubble.java |
 | HS-15 西棚水槽漫水惊吓全院 | `.worktrees/wp-sandbox-flood` | scripts/museum_fields.py,src/main/java/io/github/longshou/mcyukkuri/item/WashClothItem.java |
-| 截图帧率：姿态记录移出渲染线程 | `.worktrees/wp-posetap-speed` | src/main/java/io/github/longshou/mcyukkuri/client/capture/PoseTap.java,src/main/java/io/github/longshou/mcyukkuri/pose/check/PoseChecks.java,src/main/java/io/github/longshou/mcyukkuri/pose/check/PoseGeometry.java,src/main/java/io/github/longshou/mcyukkuri/pose/check/Geometry.java |
 
 ## 计划与优先级（12-04）
 
