@@ -76,6 +76,8 @@ ALLOC_ATTEMPTS = 3
 ALLOC_BACKOFF_S = (10, 20)
 SESSION_NAME_RE = re.compile(r'\bmcy-pool-(highmem|l4)-\d{4}-\d{6}-[0-9a-f]{4}\b')
 JSON_SENTINEL = 'MCY_POOL_JSON:'
+CONNECTION_LOST_RC = 75  # streamed exec lost its websocket to the VM (the remote cell may keep running)
+SETUP_ATTEMPTS = 3
 
 
 class ColabUnavailableError(RuntimeError):
@@ -467,6 +469,9 @@ def pack_dir(stage, out_tar):
 
 REMOTE_SETUP_SCRIPT = REMOTE_COMMON_LIB + r'''
 def main():
+    if READY_FILE.is_file():  # a re-sent cell after a dropped connection: the first run already finished
+        print('MCY_POOL_JSON:' + READY_FILE.read_text(encoding='utf-8').replace('\n', ' '), flush=True)
+        return
     cfg = json.loads(Path('/content/pool/setup_cfg.json').read_text(encoding='utf-8'))
     kind = cfg['kind']
     repo_url = cfg['repo_url']
@@ -1221,9 +1226,10 @@ def exec_snippet(session_name, code, *, timeout=60, env=None, stream=False):
                     sys.stdout.flush()
                 lines.append(line)
                 if line.startswith('RuntimeError: Connection was lost'):
-                    # The CLI prints this traceback and then hangs until --timeout (up to 30 min of idle VM): stop waiting.
+                    # The CLI may linger after this traceback (idle limit up to 30 min of billed VM): stop waiting.
                     _kill_proc_tree(proc)
-                    break
+                    proc.wait()
+                    return CONNECTION_LOST_RC, ''.join(lines), parsed
             rc = proc.wait()
             return rc, ''.join(lines), parsed
         res = run_colab('exec', '-s', session_name, '--timeout', str(timeout), '-f', str(tmp),
@@ -1816,7 +1822,13 @@ def ensure(kind, *, seed_path=None, env=None, create=True):
             if rc != 0:
                 raise RuntimeError(f'Failed to stage setup config on {session_name}: {out}')
 
-            rc, _, ready_info = exec_snippet(session_name, REMOTE_SETUP_SCRIPT, timeout=1800, env=env, stream=True)
+            # The websocket to the VM sometimes drops during the minutes-long setup. A re-sent cell queues behind
+            # a still-running one in the kernel, and the setup script returns at once when ready.json exists.
+            for attempt in range(1, SETUP_ATTEMPTS + 1):
+                rc, _, ready_info = exec_snippet(session_name, REMOTE_SETUP_SCRIPT, timeout=1800, env=env, stream=True)
+                if rc != CONNECTION_LOST_RC:
+                    break
+                print(f'[colab-pool] Setup connection lost (attempt {attempt}/{SETUP_ATTEMPTS})', file=sys.stderr, flush=True)
             if rc != 0 or not isinstance(ready_info, dict):
                 raise ColabUnavailableError(f'One-time VM setup failed on {session_name} (rc={rc})')
 
