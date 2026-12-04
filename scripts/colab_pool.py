@@ -874,9 +874,13 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
     out_tar = job_dir / 'download.tar.gz'
     tar_size = pack_dir(stage, out_tar)
 
-    # Clean up this job's own instance and results JSON so VM disk stays clean.
-    if instance_dir is not None and instance_dir.is_dir():
-        shutil.rmtree(instance_dir, ignore_errors=True)
+    # Clean up this job's own instance, pack, and results JSON so VM disk stays clean.
+    if instance_dir is not None:
+        if instance_dir.is_dir():
+            shutil.rmtree(instance_dir, ignore_errors=True)
+        pack_dir_path = instance_dir.with_name(instance_dir.name.replace('instance-', 'pack-', 1))
+        if pack_dir_path.is_dir():
+            shutil.rmtree(pack_dir_path, ignore_errors=True)
     if results_path is not None and results_path.is_file():
         results_path.unlink(missing_ok=True)
     shutil.rmtree(stage, ignore_errors=True)
@@ -1096,12 +1100,51 @@ def colab_cmd(*args):
     return [cli, *args]
 
 
+def _kill_proc_tree(proc):
+    """Kill proc and all descendants so a cmd.exe -> colab.exe grandchild never leaves stdout pipes open."""
+    if proc.poll() is None:
+        if os.name == 'nt':
+            subprocess.run(['taskkill', '/PID', str(proc.pid), '/T', '/F'],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        else:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        try:
+            proc.kill()
+        except OSError:
+            pass
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
+
+
 def run_colab(*args, capture=False, check=True, env=None, timeout=None):
     cmd = colab_cmd(*args)
+    spawn = {} if os.name == 'nt' else {'start_new_session': True}
     if capture:
-        return subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8',
-                              errors='replace', check=check, env=env, timeout=timeout)
-    return subprocess.run(cmd, check=check, env=env, timeout=timeout)
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, encoding='utf-8', errors='replace', env=env, **spawn)
+        try:
+            out, err = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _kill_proc_tree(proc)
+            raise
+        res = subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+        if check and res.returncode != 0:
+            raise subprocess.CalledProcessError(res.returncode, cmd, output=out, stderr=err)
+        return res
+    proc = subprocess.Popen(cmd, env=env, **spawn)
+    try:
+        rc = proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _kill_proc_tree(proc)
+        raise
+    if check and rc != 0:
+        raise subprocess.CalledProcessError(rc, cmd)
+    return subprocess.CompletedProcess(cmd, rc)
 
 
 def parse_usage(text):
@@ -1376,18 +1419,26 @@ def ensure_watchdog():
     POOL_DIR.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, '-u', str(Path(__file__).resolve()), '_watchdog']
     env = dict(os.environ, PYTHONUTF8='1', PYTHONUNBUFFERED='1')
-    spawn = {}
-    if os.name == 'nt':
-        spawn['creationflags'] = (
-            subprocess.DETACHED_PROCESS
-            | subprocess.CREATE_NEW_PROCESS_GROUP
-            | subprocess.CREATE_NO_WINDOW
-        )
-    else:
-        spawn['start_new_session'] = True
     with WATCHDOG_LOG_PATH.open('ab') as log:
-        subprocess.Popen(cmd, cwd=server.COMMON, stdin=subprocess.DEVNULL,
-                         stdout=log, stderr=subprocess.STDOUT, close_fds=True, env=env, **spawn)
+        if os.name == 'nt':
+            base_flags = (
+                subprocess.DETACHED_PROCESS
+                | subprocess.CREATE_NEW_PROCESS_GROUP
+                | subprocess.CREATE_NO_WINDOW
+            )
+            CREATE_BREAKAWAY_FROM_JOB = 0x01000000
+            try:
+                subprocess.Popen(cmd, cwd=server.COMMON, stdin=subprocess.DEVNULL,
+                                 stdout=log, stderr=subprocess.STDOUT, close_fds=True,
+                                 env=env, creationflags=base_flags | CREATE_BREAKAWAY_FROM_JOB)
+            except OSError:
+                subprocess.Popen(cmd, cwd=server.COMMON, stdin=subprocess.DEVNULL,
+                                 stdout=log, stderr=subprocess.STDOUT, close_fds=True,
+                                 env=env, creationflags=base_flags)
+        else:
+            subprocess.Popen(cmd, cwd=server.COMMON, stdin=subprocess.DEVNULL,
+                             stdout=log, stderr=subprocess.STDOUT, close_fds=True,
+                             env=env, start_new_session=True)
 
 
 def watchdog_log(msg):
@@ -1990,6 +2041,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         offset = 0
         deadline = time.monotonic() + timeout
         done_info = None
+        poll_failures = 0
         while True:
             if time.monotonic() > deadline:
                 raise TimeoutError(f'Remote job {job_id} timed out after {timeout}s on {session_name}')
@@ -2016,10 +2068,19 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 '    alive = False\n'
                 f'print({JSON_SENTINEL!r} + json.dumps({{"offset": offset, "b64": base64.b64encode(chunk).decode("ascii"), "done": done, "alive": alive}}))\n'
             )
-            with file_lock(POOL_DIR / f'rpc-{kind}.lock'):
-                rc, out, parsed = exec_snippet(session_name, poll_code, timeout=60, env=env)
+            try:
+                with file_lock(POOL_DIR / f'rpc-{kind}.lock'):
+                    rc, out, parsed = exec_snippet(session_name, poll_code, timeout=25, env=env)
+            except subprocess.TimeoutExpired:
+                rc, out, parsed = 124, 'poll timed out after 55s', None
             if rc != 0 or not isinstance(parsed, dict):
-                raise RuntimeError(f'Lost connection polling {job_id} on {session_name} (rc={rc}): {out[:400]}')
+                poll_failures += 1
+                if poll_failures >= 4:
+                    raise RuntimeError(f'Lost connection polling {job_id} on {session_name} after {poll_failures} tries (rc={rc}): {out[:400]}')
+                print(f'[colab-pool] Poll hiccup ({poll_failures}/4, rc={rc}); retrying in 5s...', file=sys.stderr, flush=True)
+                time.sleep(5)
+                continue
+            poll_failures = 0
             raw_chunk = base64.b64decode(parsed.get('b64', ''))
             if raw_chunk:
                 sys.stdout.write(raw_chunk.decode('utf-8', errors='replace'))
@@ -2034,7 +2095,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 break
             if not parsed.get('alive'):
                 raise RuntimeError(f'Remote job {job_id} (pid={remote_pid}) exited unexpectedly without writing done.json')
-            time.sleep(3.5)
+            time.sleep(6.0)
 
         timings['exec_s'] = round(time.monotonic() - t_exec, 2)
         exec_rc = int(done_info.get('exit_code', 1))
