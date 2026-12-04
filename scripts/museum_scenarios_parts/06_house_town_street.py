@@ -3296,16 +3296,45 @@ _SB_BOLD_RULES = [
 ]
 _sb_smoke_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
+    # Match WearOwner to MuseumOperator before _owner_assign transfers custody, so sb_child keeps its knit swaddle.
+    (2, f'data modify entity {sel("sb_child")} YukkuriPet.Care.WearOwner set from entity @p[name=MuseumOperator] UUID'),
     *_owner_assign(*_SB_NAMES),
-    (30, f'yukkuri scenario care_click {sel("sb_clingy")} trust_owner'),
-    (32, f'yukkuri scenario care_click {sel("sb_timid")} fear_owner'),
-    (40, f'yukkuri scenario owner_at {sel("sb_clingy")} watch'),
-    (45, f'yukkuri scenario care_click {sel("sb_clingy")} wheel_praise'),
-    (70, f'yukkuri scenario owner_at {sel("sb_bold")} watch'),
-    (75, f'yukkuri scenario care_click {sel("sb_bold")} wheel_praise'),
-    (100, f'yukkuri scenario owner_at {sel("sb_timid")} watch'),
-    (105, f'yukkuri scenario care_click {sel("sb_timid")} wheel_praise'),
-    (150, 'yukkuri scenario tool_operator leave'),
+    (20, f'execute as @p[name=MuseumOperator] run yukkuri scenario badge {sel("sb_clingy")} silver false'),
+    (21, f'execute as @p[name=MuseumOperator] run yukkuri scenario badge {sel("sb_bold")} bronze false'),
+    (22, f'yukkuri scenario care_click {sel("sb_clingy")} trust_owner'),
+    # Start sb_timid at high fear (100) so two completed rubs (each halves fear at elapsed=30) leave enough dread for E02 relieved praise.
+    (23, f'yukkuri status fear {sel("sb_timid")} @p[name=MuseumOperator] 100'),
+    # 1. E01 rub: clingy/trusting Reimu 4x (nuzzle -> warm -> melt).
+    (30, f'yukkuri scenario owner_at {sel("sb_clingy")} watch'),
+    (40, f'yukkuri scenario care_click {sel("sb_clingy")} rub'),
+    (95, f'yukkuri scenario care_click {sel("sb_clingy")} rub'),
+    (150, f'yukkuri scenario care_click {sel("sb_clingy")} rub'),
+    (230, f'yukkuri scenario care_click {sel("sb_clingy")} rub'),
+    # 1. E01 rub: bold/cold Marisa 4x (polite x3 -> frown/enough).
+    (335, f'yukkuri scenario owner_at {sel("sb_bold")} watch'),
+    (345, f'yukkuri scenario care_click {sel("sb_bold")} rub'),
+    (400, f'yukkuri scenario care_click {sel("sb_bold")} rub'),
+    (455, f'yukkuri scenario care_click {sel("sb_bold")} rub'),
+    (510, f'yukkuri scenario care_click {sel("sb_bold")} rub'),
+    # 1. E01 rub: timid fear-of-owner Patchouli 2x (flinch/stiff tremble).
+    (615, f'yukkuri scenario owner_at {sel("sb_timid")} watch'),
+    (625, f'yukkuri scenario care_click {sel("sb_timid")} rub'),
+    (695, f'yukkuri scenario care_click {sel("sb_timid")} rub'),
+    # 2. E02 praise: praise each pet twice in a row (55t apart: inside RUN_WINDOW=60, past cooldown=20; plain praise never teaches).
+    (785, f'yukkuri scenario owner_at {sel("sb_clingy")} watch'),
+    (795, f'yukkuri scenario care_click {sel("sb_clingy")} wheel_praise'),
+    (850, f'yukkuri scenario care_click {sel("sb_clingy")} wheel_praise'),
+    (945, f'yukkuri scenario owner_at {sel("sb_bold")} watch'),
+    (955, f'yukkuri scenario care_click {sel("sb_bold")} wheel_praise'),
+    (1010, f'yukkuri scenario care_click {sel("sb_bold")} wheel_praise'),
+    (1100, f'yukkuri scenario owner_at {sel("sb_timid")} watch'),
+    (1110, f'yukkuri scenario care_click {sel("sb_timid")} wheel_praise'),
+    (1165, f'yukkuri scenario care_click {sel("sb_timid")} wheel_praise'),
+    # 4. Discipline course: scold timid Patchouli once, wait past minHold, then rub to show the recovery ladder step up.
+    (1270, f'yukkuri scenario owner_at {sel("sb_timid")} watch'),
+    (1275, f'yukkuri scenario care_click {sel("sb_timid")} cold'),
+    (1385, f'yukkuri scenario care_click {sel("sb_timid")} rub'),
+    (1490, 'yukkuri scenario tool_operator leave'),
 ]
 
 add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自由试玩院',
@@ -3318,14 +3347,14 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
     '⑥⑦东棚妖梦母子：当母亲面用力抓小妖梦看护崽与松手舔舐、R 盘脱下襁褓布；'
     '⑧走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接与争宠和解。',
     '自由试玩，时长随意', [
-        # Cottage interior props (dx -4..+2, dz -8..-4).
-        block(-4, 0, -8, 'mcyukkuri:velvet_nest[facing=south]'),
-        block(-2, 0, -8, 'mcyukkuri:yukkuri_nest[facing=south]'),
-        block(0, 0, -8, 'mcyukkuri:straw_nest[facing=south]'),
-        block(2, 0, -8, 'mcyukkuri:yukkuri_toilet'),
-        block(-4, 0, -5, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"mcyukkuri:oil_grain_regular",count:8}]}'),
-        block(-2, 0, -5, 'mcyukkuri:waterer{Water:4}'),
-        doll('mcyukkuri:marisa_doll', 2, -5, 'sb_doll', yaw=180),
+        # Cottage interior props (dx -4..+2, dz -8..-4). Keep Reimu's velvet_nest 1 block off both walls (ribbon reach 0.69 > 0.5, non-yielding brim).
+        block(-3, 0, -7, 'mcyukkuri:velvet_nest[facing=south]'),
+        block(-1, 0, -8, 'mcyukkuri:yukkuri_nest[facing=south]'),
+        block(1, 0, -8, 'mcyukkuri:straw_nest[facing=south]'),
+        block(2, 0, -6, 'mcyukkuri:yukkuri_toilet'),
+        block(-4, 0, -4, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"mcyukkuri:oil_grain_regular",count:8}]}'),
+        block(-2, 0, -4, 'mcyukkuri:waterer{Water:4}'),
+        doll('mcyukkuri:marisa_doll', 2, -4, 'sb_doll', yaw=180),
         # West tool-shed restraint table, east canopy 2x2 family nest, courtyard empty bowl & waterer, 3 supply chests.
         block(-9, 0, 1, 'mcyukkuri:restraint_frame[occupied=false]'),
         *large_nest(7, -1, 'mcyukkuri:large_yukkuri_nest'),
@@ -3333,13 +3362,13 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         block(4, 0, 3, 'mcyukkuri:waterer'),
         *_SB_CHESTS,
         # 7 pets with distinct starting numbers (<= 8 bodies).
-        yk('reimu', -3, -6, 'sb_clingy', label='①黏人信任·银章', uuid=_SB_UID['sb_clingy'], yaw=0, lead=True,
+        yk('reimu', -3, -5, 'sb_clingy', label='①黏人信任·银章', uuid=_SB_UID['sb_clingy'], yaw=0, lead=True,
            attachment=85, friendliness=80, boldness=55, self_control=75, intelligence=65,
            skills={'wait': 5, 'toilet': 5, 'food_guard': 5, 'greeting': 5}, cap=5),
         yk('marisa', -9, 6, 'sb_bold', label='②大胆冷淡·秘密', uuid=_SB_UID['sb_bold'], yaw=-90,
            boldness=82, attachment=38, friendliness=60, self_control=22, intelligence=70, picky=78,
            skills={'toilet': 5}),
-        yk('patchouli', 0, -6, 'sb_timid', label='③胆小怕主', uuid=_SB_UID['sb_timid'], yaw=0,
+        yk('patchouli', 0, -5, 'sb_timid', label='③胆小怕主', uuid=_SB_UID['sb_timid'], yaw=0,
            boldness=18, attachment=65, friendliness=68, self_control=60, intelligence=82),
         yk('alice', -2, 1, 'sb_picky', label='④脏污挑食', uuid=_SB_UID['sb_picky'], yaw=0,
            boldness=42, attachment=45, friendliness=65, self_control=70, intelligence=72, picky=82, hygiene=40),
@@ -3365,16 +3394,27 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         f'data modify entity {sel("sb_child")} YukkuriPet.Care merge value {{Swaddle:1b,SwaddleStyle:"knit"}}',
         _SB_PLAYER + f'data modify entity {sel("sb_child")} YukkuriPet.Care.WearOwner set from entity @s UUID',
         *_SB_HOTBAR],
-    at_spawn=[home('sb_clingy', -4, -8), home('sb_timid', -2, -8), home('sb_bold', 0, -8), home('sb_mother', 7, -1)],
+    at_spawn=[home('sb_clingy', -3, -7), home('sb_timid', -1, -8), home('sb_bold', 1, -8), home('sb_mother', 7, -1)],
     spot='sandbox_yard', env=DAY, vantage=(0, 7, 180, 14, 0),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (
         ('sb_clingy', '①灵梦'), ('sb_bold', '②魔理沙'), ('sb_timid', '③帕秋莉'), ('sb_picky', '④爱丽丝'),
         ('sb_greedy', '⑤小橙'), ('sb_mother', '⑥妖梦母'), ('sb_child', '⑦小妖梦'))],
-    smoke=dict(ticks=180, commands=_sb_smoke_cmds,
-               expect=[r'\[interaction\][^\n]*event pet_praised variant=glad ',
+    smoke=dict(ticks=1520, commands=_sb_smoke_cmds,
+               expect=[r'\[interaction\][^\n]*rub beat branch=trust_nuzzle ',
+                       r'\[interaction\][^\n]*rub beat branch=trust_warm ',
+                       r'\[interaction\][^\n]*rub beat branch=trust_melt ',
+                       r'\[interaction\][^\n]*rub beat branch=cold_polite ',
+                       r'\[interaction\][^\n]*rub beat branch=cold_enough ',
+                       r'\[interaction\][^\n]*rub beat branch=fear_extreme_stiff ',
+                       r'\[interaction\][^\n]*event pet_praised variant=glad ',
                        r'\[interaction\][^\n]*event pet_praised variant=proud ',
-                       r'\[interaction\][^\n]*event pet_praised variant=relieved '],
-               forbid=[r'\[body\][^\n]* invariant\b']))
+                       r'\[interaction\][^\n]*event pet_praised variant=relieved [^\n]*deep=false ',
+                       r'\[interaction\][^\n]*event pet_praised variant=relieved [^\n]*deep=true ',
+                       r'\[interaction\][^\n]*ack action=praise latency=0 [^\n]*escalated=true ',
+                       r'\[course\][^\n]*disciplined beat=\S+ act=SCOLD ',
+                       r'\[course\][^\n]*face_step from=\S+ to=\S+ by=RUB '],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled', r'penance begin',
+                       r'\[scenario\][^\n]*refused prefix=指定窝位', r'\[interaction\][^\n]*swaddle off reason=owner_changed']))
 
 # ====================================================================================================== the care wheel's situation wheels
 # `yukkuri scenario wheel_open <pet> [full]` logs the wheel the server would send the observer: `wheel_open pet=<id> mode=<MODE> shown=<keys> enabled=<keys>`.
