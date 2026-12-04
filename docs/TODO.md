@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 场景标签被当成自称 | `.worktrees/wp-label-self` | scripts/museum_dsl.py,src/main/java/io/github/longshou/mcyukkuri/dialogue/NativeDialogue.java,src/main/java/io/github/longshou/mcyukkuri/client/SpeechBubble.java |
 | HS-15 西棚水槽漫水惊吓全院 | `.worktrees/wp-sandbox-flood` | scripts/museum_fields.py,src/main/java/io/github/longshou/mcyukkuri/item/WashClothItem.java |
-| Colab 共用常驻机器（一次编译、排队并行、空闲自动关） | `.worktrees/wp-colab-pool` | scripts/colab_pool.py,scripts/colab_smoke.py,scripts/colab_capture.py,scripts/pkg.py,scripts/README.md,docs/roles/coder.md,docs/roles/lead.md |
 
 ## 计划与优先级（12-04）
 
