@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| MD-31 训诫过程：饲主站位挡住宠物回窝 | `.worktrees/wp-discipline-stand` | scripts/museum_scenarios_parts/06_house_town_street.py |
 
 ## 计划与优先级（12-04）
 
