@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.command;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
+import io.github.longshou.mcyukkuri.dialogue.SceneLabel;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
@@ -181,7 +182,8 @@ public final class PlaygroundTools {
             for (var y : level.getEntitiesOfClass(YukkuriEntity.class, player.getBoundingBox().inflate(48), YukkuriEntity::isAlive)) {
                 var saved = LABELLED.computeIfAbsent(y, e -> new Label(e.getCustomName(), e.isCustomNameVisible()));
                 String base = saved.name() != null ? saved.name().getString() : y.getType().getDescription().getString();
-                y.setCustomName(Component.literal(base + "  " + status(y)).withStyle(ChatFormatting.YELLOW));
+                y.setCustomName(Component.literal(base + "  " + status(y))
+                        .withStyle(style -> style.withColor(ChatFormatting.YELLOW).withInsertion(SceneLabel.MARKER)));
                 y.setCustomNameVisible(true);
             }
         }

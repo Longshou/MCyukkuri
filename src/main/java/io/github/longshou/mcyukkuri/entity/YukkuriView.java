@@ -65,6 +65,7 @@ public interface YukkuriView {
     boolean isVehicle();
     boolean onGround();
     boolean hasCustomName();
+    Component getCustomName();
     Component getTypeName();
     Component getDisplayName();
     float bodyYaw();

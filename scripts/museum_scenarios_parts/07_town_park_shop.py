@@ -782,7 +782,7 @@ add('shop_fetch', 'shop', '店员取货：角落、睡在窝里、后院远处�
         f'data modify entity {sel("fetch_nest")} YukkuriLife.DrugSleep set value 2400',
         f'tp {sel("fetch_nest")} ~18.5 ~2.109375 ~13.5',
         f'tp {sel("fetch_yard")} ~17.5 ~2 ~-10.5',
-        f'data merge entity {sel("fetch_yard")} {{CustomName:\'{{"text":"后院的灵梦"}}\',CustomNameVisible:1b}}',
+        f'data merge entity {sel("fetch_yard")} {{{scene_label_nbt("后院的灵梦")}}}',
     ],
     give=['minecraft:emerald 128'], env=DAY, vantage=(14, 6, 0, 12, 2),
     reads=[('读展栏角落', f'yukkuri status {sel("fetch_corner")} raw'),

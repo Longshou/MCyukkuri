@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.longshou.mcyukkuri.dialogue.SceneLabel;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import net.minecraft.client.Minecraft;
@@ -108,9 +109,10 @@ public final class SpeechBubble {
         }
     }
 
-    /** The bare name a shared line calls itself: a given name if the player set one, else a small one's 窝, else the species. */
+    /** The bare name a shared line calls itself: a player-given name if set (ignoring display-only museum scene labels), else a small one's 窝, else the species. */
     private static String selfName(YukkuriView entity,boolean chinese){
-        if(entity.hasCustomName())return entity.getDisplayName().getString();
+        String custom=SceneLabel.selfName(entity.getCustomName());
+        if(custom!=null)return custom;
         if(!entity.adult()&&chinese)
             return Component.translatable("dialogue.self.mcyukkuri.small").getString();
         return Component.translatable("dialogue.self.mcyukkuri."+entity.getVariant().dialogueSpecies()).getString();

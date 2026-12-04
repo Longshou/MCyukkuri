@@ -28,8 +28,19 @@ def aquatic_spawn(dx, dz, count=1):
     return f'yukkuri scenario spawn ~{dx} ~ ~{dz} {count}'
 
 
-def _text(value, color='white'):
-    return json.dumps({'text': value, 'color': color}, ensure_ascii=False, separators=(',', ':'))
+SCENE_LABEL_MARKER = 'mcyukkuri:scene_label'
+
+
+def _text(value, color='white', insertion=None):
+    body = {'text': value, 'color': color}
+    if insertion:
+        body['insertion'] = insertion
+    return json.dumps(body, ensure_ascii=False, separators=(',', ':'))
+
+
+def scene_label_nbt(label):
+    """SNBT fields for a display-only museum scene label (overhead tag visible, ignored by dialogue {self})."""
+    return f'CustomName:{_q(_text(label, insertion=SCENE_LABEL_MARKER))},CustomNameVisible:1b'
 
 
 def _q(value):
@@ -118,7 +129,7 @@ def yk(kind, dx, dz, name, *, dy=0, stage='adult', share=None, yaw=180, label=No
     tags = [SCN, tag(name)] + ([tag('lead')] if lead else []) + [tag(t) for t in also]
     parts = ['Tags:[' + ','.join(f'"{t}"' for t in tags) + ']', 'PersistenceRequired:1b', f'Rotation:[{float(yaw)}f,0f]']
     if label:
-        parts += [f'CustomName:{_q(_text(label))}', 'CustomNameVisible:1b']
+        parts.append(scene_label_nbt(label))
     parts.append('YukkuriLife:{' + f'Nutrition:{nutrition}f,Energy:{energy}f,Hygiene:{hygiene}f,Bladder:{bladder}f,Urine:{urine}f,Accessory:{1 if accessory else 0}b,'
                  f'RestWait:{rest_wait},SocialWait:{social_wait},' + personality(intelligence, friendliness, boldness, attachment, self_control)
                  + (f',HatCustody:{{State:"WORN",Kit:{{id:"{kit}",count:1}}}}' if kit else '')
@@ -190,7 +201,7 @@ def human(kind, dx, dz, name, job, *, yaw=180, label=None, attitude=1, grain=0, 
     parts = [f'Tags:[{tags}]', 'PersistenceRequired:1b', f'Rotation:[{float(yaw)}f,0f]', f'HumanJob:{job}',
              f'HumanAttitude:{attitude}', 'HumanInitialized:1b', f'CareFood:{grain}']
     if label:
-        parts += [f'CustomName:{_q(_text(label))}', 'CustomNameVisible:1b']
+        parts.append(scene_label_nbt(label))
     return f'summon mcyukkuri:{kind} ~{dx + .5} ~{dy} ~{dz + .5} {{' + ','.join(parts) + '}'
 
 

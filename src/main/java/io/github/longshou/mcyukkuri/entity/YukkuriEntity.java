@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.body.BodyLife;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.dialogue.DialogueStyle;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.dialogue.SceneLabel;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.dialogue.SpeechCount;
 import io.github.longshou.mcyukkuri.dialogue.SpeechTiming;
@@ -1704,7 +1705,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             var entry = NativeDialogue.byKey(key);
             String lineId = entry != null ? entry.id() : key;
             String shown = NativeDialogue.shown(key, variant.dialogueSpecies(), !adult(), newbornStage(),
-                    hasCustomName() ? getDisplayName().getString() : null);
+                    SceneLabel.selfName(getCustomName()));
             GameplayLog.event(this, "speech", "line event={} line={} key={} until={} voiceTier={} shown={}",
                     event, lineId, key, speechTiming.end(), tier, shown);
         }
