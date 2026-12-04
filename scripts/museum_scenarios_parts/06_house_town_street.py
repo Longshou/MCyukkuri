@@ -2355,9 +2355,48 @@ add('pet_wake_scold', 'town', '大声训斥叫醒睡着的宠物', '大声训斥
 # EmotionCourse.disciplined / soothed: scolds in a row deepen one course, kindness lifts its recovery ladder one rung at a time.
 _dc_t, _dc_b, _dc_c, _dc_w, _dc_m, _dc_n = (_uuid_text('discipline_course', n) for n in ('timid', 'bold', 'clingy', 'wary', 'mid', 'nervy'))
 _DC_NAMES = {'dc_timid': 0, 'dc_bold': 40, 'dc_clingy': 80}
+# Six roofed south-facing nests (doorways face the front courtyard and vantage, so pets never have to detour past a closed back wall).
+_DC_NESTS = {'dc_timid': (-6, 0), 'dc_bold': (0, -6), 'dc_clingy': (6, 0), 'dc_wary': (-12, -1), 'dc_mid': (-6, -10), 'dc_nervy': (6, -10)}
+
+
+def _dc_shed(dx, dz):
+    """Roofed shed with a south-facing nest so the open doorway faces the pets and the scene vantage."""
+    return [*shed(dx, dz), block(dx, 0, dz, 'mcyukkuri:yukkuri_nest[facing=south]')]
+
+
+def _dc_air_box(r):
+    """Relative `positioned` walk checking all four corners of a `2r x 2r` square at the current Y are `minecraft:air`, returning to centre."""
+    d = 2 * r
+    return (f'positioned ~{-r:.2f} ~ ~{-r:.2f} if block ~ ~ ~ minecraft:air '
+            f'positioned ~{d:.2f} ~ ~ if block ~ ~ ~ minecraft:air '
+            f'positioned ~ ~ ~{d:.2f} if block ~ ~ ~ minecraft:air '
+            f'positioned ~{-d:.2f} ~ ~ if block ~ ~ ~ minecraft:air '
+            f'positioned ~{r:.2f} ~ ~{-r:.2f}')
+
+
+def _dc_stand_cmd(name, dist, side=0):
+    """Place the owner `dist` blocks past `name` on the far side from its nest, only when the sightline (y+1) and feet box (y) are clear."""
+    nx, nz = _DC_NESTS[name]
+    s3, d3 = side / 3, dist / 3
+    ray, feet = _dc_air_box(0.28), _dc_air_box(0.35)
+    return (f'execute positioned ~{nx + .5} ~ ~{nz + .5} facing entity {sel(name)} feet rotated ~ 0 '
+            f'positioned as {sel(name)} '
+            f'positioned ^{s3:.3f} ^ ^{d3:.3f} positioned ~ {FEET + 1} ~ {ray} '
+            f'positioned ^{s3:.3f} ^ ^{d3:.3f} positioned ~ {FEET + 1} ~ {ray} '
+            f'positioned ^{s3:.3f} ^ ^{d3:.3f} positioned ~ {FEET} ~ {feet} '
+            'run yukkuri scenario tool_operator move')
+
+
+def _dc_stand(t, name, dist=2.0):
+    """Move the owner to the clear side of `name` away from its nest (same-tick fallbacks if a shed pillar crosses the sightline) and face the pet."""
+    face = f'execute at @a[name=MuseumOperator,distance=..128] run tp @a[name=MuseumOperator,distance=..128] ~ ~ ~ facing entity {sel(name)} eyes'
+    cands = ((0.0, -1.2), (0.0, 1.2), (0.4, -1.5), (0.4, 1.5), (1.2, -1.1), (1.2, 1.1), (1.2, 0.0), (dist, -1.2), (dist, 1.2), (dist, 0.0))
+    return (*( (t, _dc_stand_cmd(name, d, s)) for d, s in cands ), (t, face))
+
+
 _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy', 'dc_wary', 'dc_mid', 'dc_nervy'),
             (20, _owner_to(0, 9)),
-            # The fourth pet waits at its start, 5 blocks south of its nest doorway, for its beat at the end (its start state).
+            # The fourth pet waits at its start, 5 blocks south of its south-facing nest doorway (-12, 0), for its beat at the end (its start state).
             # The fifth and sixth pets (middling and timid/nervy) wait undisturbed for the 12-question damping check at the end.
             (14, f'yukkuri scenario hold {sel("dc_wary")} on'),
             (14, f'yukkuri scenario hold {sel("dc_mid")} on'),
@@ -2365,47 +2404,50 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             # The timid one has learned to dread its owner (fear 50, as after a few blows).
             (30, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             # Three scolds in a row at each pet, 5 s apart.
-            # (the owner steps up in front of each pet first: the pets mill about, a scold must be heard and within reach)
+            # (the owner steps up on the far side of each pet from its nest, facing it: a scold must be heard and within reach, and the way home stays open)
             *(c for t in (60, 160, 260) for n, off in _DC_NAMES.items()
-              for c in ((t + off - 1, f'yukkuri scenario owner_at {sel(n)} watch'), (t + off, f'yukkuri scenario care_click {sel(n)} cold'))),
+              for c in (*_dc_stand(t + off - 1, n), (t + off, f'yukkuri scenario care_click {sel(n)} cold'))),
             # The ladder: two strokes, then three praises (praise does not speed the clock the way a stroke's contact does); praise is
-            # said within arm's reach, so the owner steps up in front of the pet first.
+            # said within arm's reach, so the owner steps up on the side away from the nest first.
             *((t + off, f'yukkuri scenario care_click {sel(n)} rub') for t in (400, 530) for n, off in _DC_NAMES.items()),
             *(c for t in (660, 790, 920) for n, off in _DC_NAMES.items()
-              for c in ((t + off, f'yukkuri scenario owner_at {sel(n)} watch'), (t + off + 1, f'yukkuri scenario care_click {sel(n)} praise'))),
+              for c in (*_dc_stand(t + off, n), (t + off + 1, f'yukkuri scenario care_click {sel(n)} praise'))),
             # The timid one is scolded again and eats: plain grain with tears, then the fine grain lifts it a rung.
-            (1295, f'yukkuri scenario owner_at {sel("dc_timid")} watch'),
+            *_dc_stand(1299, 'dc_timid'),
             (1300, f'yukkuri scenario care_click {sel("dc_timid")} cold'),
             (1340, f'yukkuri scenario care_click {sel("dc_timid")} budget_grain'),
             (1520, f'yukkuri scenario care_click {sel("dc_timid")} premium_grain'),
             # The bold one: a scold, then a flick on top of it (a wail, not a new fright), then sent to its nest.
-            (1320, f'yukkuri scenario owner_at {sel("dc_bold")} watch'),
+            # The owner stands on the far side of the bold pet from its nest (0, -6) and watches it walk home, look back, and face the wall.
+            *_dc_stand(1329, 'dc_bold'),
             (1330, f'yukkuri scenario care_click {sel("dc_bold")} cold'),
+            *_dc_stand(1379, 'dc_bold'),
             (1380, f'yukkuri scenario care_click {sel("dc_bold")} flick'),
+            *_dc_stand(1439, 'dc_bold', 3.0),
             (1440, f'yukkuri scenario care_click {sel("dc_bold")} cmd_nest'),
             # The clingy one is stroked into a happy mood, then scolded out of it (before the bold one's flick: a pet that sees a
             # blow starts a fright course of its own and would not be happy to begin with).
-            (1040, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'),
+            *_dc_stand(1040, 'dc_clingy'),
             *((t, f'yukkuri scenario care_click {sel("dc_clingy")} rub') for t in (1060, 1140, 1220)),
+            *_dc_stand(1259, 'dc_clingy'),
             (1260, f'yukkuri scenario care_click {sel("dc_clingy")} cold'),
             # Long after, the owner steps up to the timid one that fears it: it may walk back to its own nest (`learned retreat to nest`, not required: it depends on its footing) instead of a few steps aside.
             (2090, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
-            (2100, f'yukkuri scenario owner_at {sel("dc_timid")} watch'),
+            *_dc_stand(2100, 'dc_timid'),
             # A fourth pet, timid and with no trust in its owner (so a flick is a real blow, not a soft one it would plead through), is
-            # flicked: it takes the FLEE stance, walks round its nest to the doorway and cowers there (`struck retreat end result=nest`). The owner
-            # steps up on the far side of the pet from its nest doorway (-12, 0), wherever the pet has wandered, so the way home is open.
+            # flicked: it takes the FLEE stance, runs straight into its south-facing nest doorway (-12, 0) and cowers there (`struck retreat end result=nest`).
+            # The owner stands 3 blocks past the pet on the far side from its nest (-12, -1), facing it, so the flick knocks it toward the open doorway.
             (2290, f'yukkuri scenario hold {sel("dc_wary")} off'),
             (2300, f'yukkuri scenario care_click {sel("dc_wary")} distrust_owner'),
-            (2310, f'execute positioned ~-11.5 ~ ~0.5 facing entity {sel("dc_wary")} feet positioned as {sel("dc_wary")} positioned ^ ^ ^3 '
-                   'run yukkuri scenario tool_operator move'),
+            *_dc_stand(2314, 'dc_wary', 3.0),
             (2315, f'yukkuri scenario care_click {sel("dc_wary")} flick'),
             # Repeated scold and flick damping on one pet (6 scolds 3 s apart, then 6 flicks 3 s apart on the fresh blow bucket).
             *(c for t in (2620, 2680, 2740, 2800, 2860, 2920)
-              for c in ((t - 1, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} cold'))),
+              for c in (*_dc_stand(t - 1, 'dc_clingy'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} cold'))),
             *(c for t in (3000, 3060, 3120, 3180, 3240, 3300)
-              for c in ((t - 1, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} flick'))),
+              for c in (*_dc_stand(t - 1, 'dc_clingy'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} flick'))),
             # Escalate from flick (0.5 -> mag 3) to strike (1.5 -> mag 5) in the same wounded bucket.
-            (3359, f'yukkuri scenario owner_at {sel("dc_clingy")} watch'),
+            *_dc_stand(3359, 'dc_clingy'),
             (3360, f'yukkuri scenario care_click {sel("dc_clingy")} wheel_strike'),
             # Repeated stern questioning from unease 37 (12 questions in 60 s, every 5 s): middling stays below distress 60, timid stays <= ~60.
             (3440, f'yukkuri scenario hold {sel("dc_mid")} off'),
@@ -2414,7 +2456,7 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (3442, f'yukkuri status set {sel("dc_nervy")} mood.unease 37'),
             (3442, f'yukkuri status fear {sel("dc_nervy")} 2d4c7192-2a6d-4da4-9f94-c82721b9de87 30'),
             *(c for i in range(12) for n, base in (('dc_mid', 3460), ('dc_nervy', 3510))
-              for c in ((base + i * 100 - 1, f'yukkuri scenario owner_at {sel(n)} watch'),
+              for c in (*_dc_stand(base + i * 100 - 1, n),
                         (base + i * 100, f'yukkuri scenario care_click {sel(n)} question'))),
             (4700, 'yukkuri scenario tool_operator leave')]
 
@@ -2523,8 +2565,8 @@ def _discipline_check(window):
 add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝面壁与台阶回暖', '管教余波：连训、弹额头、回窝面壁与台阶回暖',
     '本场要你自己操作：对准头顶有标签的宠物按住 R 开轮盘。① 对前排「胆小」「胆大」「黏人」各训斥三次（每次隔几秒）：第一句缩身含泪或压眉忍着，第二句捂脸大哭，第三句压扁抽泣；② 再各摸两下、夸三句：一级级缓过来（痛哭→侧泪→含泪小笑→闭眼笑→开心）；③ 对「胆大」训斥后弹额头，再选「回窝去」：它一步三回头，进窝背对你面壁；④ 弹一下最左「极胆小」的额头：它逃回自己窝门口缩着不出来；⑤ 对「黏人」连训连弹各六次：反应逐次变弱；⑥ 对后排「普通」「胆小敏感」一分钟内连问十二次：越来越不安但不崩溃。背包里的普通粮、高级粮可在训完「胆小」后喂它看吃相。',
     '手动随点随看（自动录像全程约 4 分钟：约 1 分 15 秒胆大回窝面壁、约 2 分钟极胆小逃回窝门口）', [
-        *_call_court, *shed(0, -6), *shed(-6, 1), *shed(6, 1), *shed(-12, 1), *shed(-6, -10), *shed(6, -10),
-        # Six roofed nests for six pets, all claimed via at_spawn before the start hold ends so no pet hunts for an unclaimed bed.
+        *_call_court, *(b for nx, nz in _DC_NESTS.values() for b in _dc_shed(nx, nz)),
+        # Six roofed south-facing nests for six pets, all claimed via at_spawn before the start hold ends so no pet hunts for an unclaimed bed.
         # Front row (z=5, left to right): wary, timid, bold, clingy; back row (z=-6): mid, nervy; the bold one has the far center shed (0, -6).
         yk('reimu', -6, 5, 'dc_timid', label='胆小', uuid=uid('discipline_course', 'timid'), lead=True, boldness=5, attachment=40, self_control=50,
            intelligence=40, nutrition=45, picky=0, yaw=0, extra=_CALM),
@@ -2538,8 +2580,7 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
         yk('reimu', 6, -6, 'dc_nervy', label='胆小敏感', uuid=uid('discipline_course', 'nervy'), boldness=15, attachment=50, self_control=25, intelligence=50,
            yaw=0, extra=_CALM),
         *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), *own('dc_mid'), *own('dc_nervy')],
-    at_spawn=[home('dc_timid', -6, 1), home('dc_bold', 0, -6), home('dc_clingy', 6, 1), home('dc_wary', -12, 1),
-              home('dc_mid', -6, -10), home('dc_nervy', 6, -10)],
+    at_spawn=[home(n, nx, nz) for n, (nx, nz) in _DC_NESTS.items()],
     give=['mcyukkuri:oil_grain_budget 4', 'mcyukkuri:oil_grain_premium 4'],
     env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=4800, commands=_dc_cmds, verify=_discipline_check,
