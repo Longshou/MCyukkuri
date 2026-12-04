@@ -582,8 +582,9 @@ def run_colab_job(source, machine, session_prefix, job_payload, driver_script, s
     try:
         print(f'{label}: commit={commit[:9]} (ahead={ahead_count}) machine={machine} session={session_name}', flush=True)
         t_vm = time.monotonic()
-        run_colab('new', '-s', session_name, *MACHINES[machine], env=session_env)
+        # Mark first: a Ctrl+C or failure inside `colab new` may already have allocated the VM, and stopping an absent session is harmless.
         session_created = True
+        run_colab('new', '-s', session_name, *MACHINES[machine], env=session_env)
         timings['vm_up_s'] = round(time.monotonic() - t_vm, 2)
         t_vm_live = time.monotonic()
 

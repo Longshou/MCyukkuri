@@ -133,7 +133,10 @@ def setup_gl_and_deps(mode, size):
                   flush=True)
 
     if gl_info['backend'] == 'llvmpipe':
-        probe = subprocess.run(['glxinfo', '-B'], env=run_env, capture_output=True, text=True)
+        if shutil.which('nvidia-smi'):
+            # A GPU is attached: never silently render on the CPU and bill an L4 for it.
+            raise RuntimeError('NVIDIA GPU present but VirtualGL EGL did not select it; refusing the llvmpipe fallback')
+        probe =subprocess.run(['glxinfo', '-B'], env=run_env, capture_output=True, text=True)
         parsed = parse_glxinfo(probe.stdout)
         print(f'[colab-driver] Mesa glxinfo (rc={probe.returncode}): {json.dumps(parsed)}', flush=True)
         gl_info.update(parsed)
