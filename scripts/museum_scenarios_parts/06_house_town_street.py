@@ -3380,7 +3380,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
            skills={'wait': 0}),
         yk('myon', 7, 2, 'sb_mother', label='⑥困倦亲油', uuid=_SB_UID['sb_mother'], yaw=90,
            boldness=60, attachment=88, friendliness=80, self_control=68, intelligence=55, energy=32),
-        yk('myon', 8, 3, 'sb_child', stage='child', label='⑦襁褓幼体', uuid=_SB_UID['sb_child'], yaw=90,
+        yk('myon', 9, 2.2, 'sb_child', stage='child', label='⑦襁褓幼体', uuid=_SB_UID['sb_child'], yaw=90,
            boldness=35, attachment=85, friendliness=75, self_control=40, intelligence=45,
            kin=kin_of(Mother=_SB_UID['sb_mother'])),
         # Ownership, starting states, real badges, rules+secret, swaddle, and hotbar.

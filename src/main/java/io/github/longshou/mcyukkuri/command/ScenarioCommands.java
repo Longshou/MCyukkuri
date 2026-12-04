@@ -595,11 +595,18 @@ public final class ScenarioCommands {
         var pet = yukkuri(c, "target");
         if (pet == null || c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
         if (claim && !pet.pet().owned(owner)) Custody.assign(pet, owner.getUUID(), Custody.OwnerKind.PLAYER, Custody.Role.COMPANION);
-        var ahead = Vec3.directionFromRotation(0, pet.getYHeadRot() + turn).scale(distance);
-        for (int side = 0; side < (turn == 0 ? 4 : 1); side++) {
-            owner.setPos(pet.position().add(ahead.yRot(side * (float) Math.PI / 2)));
-            owner.lookAt(EntityAnchorArgument.Anchor.EYES, facing ? pet.getEyePosition() : owner.getEyePosition().add(ahead));
-            if (distance > 16 && facing || level.noCollision(owner) && HumanSight.sees(owner, pet) == facing) return 1;
+        var forward = Vec3.directionFromRotation(0, pet.getYHeadRot() + turn);
+        boolean direct = turn == 0 && facing && distance <= 4;
+        double[] rings = direct ? new double[]{distance, Math.min(distance, 1.5)} : new double[]{distance};
+        for (double ring : rings) {
+            var ahead = forward.scale(ring);
+            for (int side = 0; side < (turn == 0 ? 4 : 1); side++) {
+                owner.setPos(pet.position().add(ahead.yRot(side * (float) Math.PI / 2)));
+                owner.lookAt(EntityAnchorArgument.Anchor.EYES, facing ? pet.getEyePosition() : owner.getEyePosition().add(ahead));
+                boolean sees = direct ? owner.hasLineOfSight(pet) && HumanSight.sees(owner, pet)
+                        : HumanSight.sees(owner, pet) == facing;
+                if (distance > 16 && facing || level.noCollision(owner) && sees) return 1;
+            }
         }
         return 0;
     }
