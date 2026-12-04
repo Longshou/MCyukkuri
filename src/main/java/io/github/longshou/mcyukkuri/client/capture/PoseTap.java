@@ -33,6 +33,8 @@ public final class PoseTap {
     private static final Map<String, JsonObject> CURRENT = new LinkedHashMap<>();
     private static final Map<String, JsonObject> PREVIOUS = new HashMap<>();
     private static final List<CompletableFuture<Void>> EVIDENCE_WRITES = new ArrayList<>();
+    /** Each pending write pins a frame's whole mesh tree; beyond this the render thread waits for the oldest write. */
+    private static final int MAX_PENDING_WRITES = 16;
     private static BufferedWriter writer;
     private static Path directory;
     private static String run, window;
@@ -274,6 +276,7 @@ public final class PoseTap {
                 write.join();
             }
         }
+        while (EVIDENCE_WRITES.size() > MAX_PENDING_WRITES) EVIDENCE_WRITES.remove(0).join();
     }
     public static void finishFrame(boolean shot) {
         if (!active()) return;

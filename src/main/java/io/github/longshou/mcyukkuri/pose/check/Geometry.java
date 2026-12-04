@@ -8,23 +8,25 @@ public final class Geometry {
     private Geometry() {}
     // Numerical intersection tolerance, not the gameplay penetration allowance.
     private static final double EPS = 1e-8;
+    private static double fma(double a, double b, double c) { return org.joml.Math.fma(a, b, c); }
     public record Region(Vector3d center, double radius) {
         public boolean contains(Vector3d p) { return center.distanceSquared(p) <= radius * radius; }
     }
     public record Triangle(Vector3d a, Vector3d b, Vector3d c) {
         Vector3d normal() { return new Vector3d(b).sub(a).cross(new Vector3d(c).sub(a)); }
         double hit(Vector3d p, Vector3d d) {
+            // Same operation order as the JOML sub/cross/dot calls (including their Math.fma nesting), without temporaries.
             double ex = b.x - a.x, ey = b.y - a.y, ez = b.z - a.z;
             double fx = c.x - a.x, fy = c.y - a.y, fz = c.z - a.z;
-            double hx = d.y * fz - d.z * fy, hy = d.z * fx - d.x * fz, hz = d.x * fy - d.y * fx;
-            double det = ex * hx + ey * hy + ez * hz;
+            double hx = fma(d.y, fz, -d.z * fy), hy = fma(d.z, fx, -d.x * fz), hz = fma(d.x, fy, -d.y * fx);
+            double det = fma(ex, hx, fma(ey, hy, ez * hz));
             if (Math.abs(det) < EPS) return Double.NaN;
             double sx = p.x - a.x, sy = p.y - a.y, sz = p.z - a.z;
-            double u = (sx * hx + sy * hy + sz * hz) / det;
+            double u = fma(sx, hx, fma(sy, hy, sz * hz)) / det;
             if (u < -EPS || u > 1 + EPS) return Double.NaN;
-            double qx = sy * ez - sz * ey, qy = sz * ex - sx * ez, qz = sx * ey - sy * ex;
-            double v = (d.x * qx + d.y * qy + d.z * qz) / det;
-            return v < -EPS || u + v > 1 + EPS ? Double.NaN : (fx * qx + fy * qy + fz * qz) / det;
+            double qx = fma(sy, ez, -sz * ey), qy = fma(sz, ex, -sx * ez), qz = fma(sx, ey, -sy * ex);
+            double v = fma(d.x, qx, fma(d.y, qy, d.z * qz)) / det;
+            return v < -EPS || u + v > 1 + EPS ? Double.NaN : fma(fx, qx, fma(fy, qy, fz * qz)) / det;
         }
         double distance(Vector3d p) {
             var n = normal(); double n2 = n.lengthSquared();
@@ -94,8 +96,10 @@ public final class Geometry {
         boolean inside(Vector3d p) {
             if (!closed) return false;
             var d = new Vector3d(1, .371390676354, .52911382);
-            double diag = Math.sqrt((maxX - minX) * (maxX - minX) + (maxY - minY) * (maxY - minY) + (maxZ - minZ) * (maxZ - minZ));
-            double pDist = Math.sqrt((p.x - minX) * (p.x - minX) + (p.y - minY) * (p.y - minY) + (p.z - minZ) * (p.z - minZ));
+            double wx = maxX - minX, wy = maxY - minY, wz = maxZ - minZ;
+            double diag = Math.sqrt(fma(wx, wx, fma(wy, wy, wz * wz)));
+            double px = p.x - minX, py = p.y - minY, pz = p.z - minZ;
+            double pDist = Math.sqrt(fma(px, px, fma(py, py, pz * pz)));
             var q = new Vector3d(p).fma(diag * 3 + pDist + 1, d);
             var hits = new TreeSet<Double>();
             var cand = new ArrayList<Triangle>();
