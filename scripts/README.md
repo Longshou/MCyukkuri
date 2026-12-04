@@ -23,7 +23,7 @@
 - [追踪与冒烟观察](#追踪与冒烟观察)（trace 日志、演出导出、姿态协议、时间线、`smoke_checks.py`、场景观察契约与校准资格）
 - [静态检查与包生命周期](#静态检查与包生命周期)（架构检查、死链检查、道具网格与表情适配、`javac_check.sh`、`safe_edit.py` 与 `pkg.py`）
 - [静默模式](#静默模式)（`quiet_mode.py` 开关、空闲优先级与 CPU 限定、冒烟与截图名额降为 1）
-- [试玩场冒烟与基线](#试玩场冒烟与基线)（`smoke_museum.py`、名额与清理、`smoke_fate.py`、基线对照与 `--layout`）
+- [试玩场冒烟与基线](#试玩场冒烟与基线)（`smoke_museum.py`、名额与清理、`smoke_fate.py`、基线对照、`--layout` 与 [Colab 冒烟](#colab-冒烟)）
 - [隐藏客户端截图与审图](#隐藏客户端截图与审图)（`capture_museum.py`、菜单与望远镜截图、`pose.jsonl` 取证、`capture_review.py` 与 [客户端卡顿录制](#客户端卡顿录制)）
 - [架构建议检查](#架构建议检查)（词法检查范围、重构守卫与 `architecture_exceptions.json` 许可规则）
 - [试玩清单与反馈入档](#试玩清单与反馈入档)（`playtest_list.py` 与 `feedback_intake.py`）
@@ -117,6 +117,10 @@ SPAWN 保留 0.0625 格地面支撑容差、碰撞与初始卡墙检查。悬挂
 冒烟的固定成本（编译、装载、建馆，约占一次调用的四分之三）按下面几处压缩，只描述当前做法：`--worktree` 组装 mod 时，资源用硬链接而非复制（8 个线程并行；链接失败回退复制，实例里的 mod 树只读不写）；编译好的类按 `src/main/java` 各文件内容（不看 HEAD，未提交改动也计入）、`gradle.properties`、merged jar 的大小与时间及编译器和依赖路径的哈希缓存在主检出 `.local/smoke/mod-cache/<键>/`，命中即用硬链接复用，两小时未被使用的缓存树在组装结束时清除（命中刷新时间，链接前被别的会话清掉就按未命中重编；`smoke_prune.py` 不管这个目录），截图的 `--worktree` 同样走这条路径；服务器起来后建馆用 `tick sprint` 一路冲到 `MCYMUSEUM_BUILD_COMPLETE`，每场清场与 `run_scene` 的场地加载等待的是游戏 tick，同样冲刺，重载场景（`reload`）与 `--layout` 的场地加载仍按墙钟轮询；服务器用 `scripts/smoke-log4j2.xml`（`headless_server.build_java_cmd` 替换运行包的日志配置）：只写 `logs/latest.log`，控制台（`stdout.log`）只留 WARN 及以上，没有 `debug.log`；JFR 默认关闭，`--jfr` 才逐场录制并写 `jfr.json` 与结果 JSON 的 `jfr` 键；每场窗口的日志拷贝与检查在后台线程里（单线程，各场的 PASS／REPORT 按场次顺序；重载场景的 PASS 在主线程打印，可能先于上一场的输出）与下一场的准备并行，退出码仍由全部结果决定。一个包的全部场景放进同一次调用，见[命令与自查](../docs/roles/coder.md#4-命令与自查)。
 
 `--layout` 读取生成初态、40 tick 初始化及场景延迟召唤后的实体包围盒、方块碰撞形状和水面。初始无支撑者须在初始化内落稳；已落稳者随后正常跳跃不算坏起点。覆盖命令生成的聚落、人员、帽船、场景道具及玩家，排除地形施工掉落物；同场地互斥场景共用地块，群系各用所属地块。生成失败、延迟演员缺失、函数加载失败、穿模或越界均返回非零；每场 `*.layout.json` 保留读数。
+
+### Colab 冒烟
+
+`<py> scripts/colab_smoke.py [--worktree <工作树>] [--machine {highmem,l4}] [--repeat N] [--layout] [--seed N] [--jfr] [场景ID ...]` 在 Google Colab Linux VM 上运行同一套 `scripts/smoke_museum.py`，不占本机 CPU 与内存。工作树须无未提交改动；脚本通过 `git bundle` 上传 `origin/main..HEAD`（无需先推分支，不向 VM 传凭据），经 `D:\uv\colab-yk.cmd`（可用环境变量 `MCY_COLAB_CLI` 覆盖）创建会话，在 VM 上稀疏克隆并用 Gradle 组装 Linux 运行目录后执行冒烟，最后在 `finally` 路径自动停机并复查 `colab sessions`。默认机型为 `highmem`（8 vCPU / 51 GB，约 `0.26 CU/hr`，两场景完整冷启约 8 分钟、耗费约 `0.03 CU`）；`l4`（12 vCPU / 53 GB + L4 GPU，约 `2.73 CU/hr`，约 `0.35 CU`/次）因无头服务端不用 GPU，总耗时相近但费用高 10 倍，仅按需显式指定。结果下载到主检出 `.local/smoke/colab-<时间戳>-<随机后缀>/`（含 `results.json`、`colab_meta.json`、`checks/*.checks.json` 与 `smoke_stdout.txt`，仅附失败场景去 `[trace]` 的日志，不回传完整 trace），打印与本机一致的通过表并透传退出码。
 
 ## 隐藏客户端截图与审图
 

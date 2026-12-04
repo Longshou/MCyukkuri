@@ -7,9 +7,11 @@ import os
 import re
 import secrets
 import shutil
+import signal
 import socket
 import struct
 import subprocess
+import tempfile
 import time
 from collections import Counter
 from pathlib import Path
@@ -74,6 +76,8 @@ def is_museum_client(row, museum_pid):
 
 def museum_clients():
     """The user's running museum clients; isolated capture clients and smoke servers do not count."""
+    if os.name != 'nt':
+        return []
     query = ('$ErrorActionPreference = "Stop"; '
              '[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); '
              'ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process '
@@ -130,9 +134,9 @@ def installed_runtime():
         if not path.is_file():
             raise FileNotFoundError(f'Installed CI runtime incomplete: {path}; this tool never runs Gradle.')
     vm = read_args_file(runtime / 'clientRunVmArgs.txt')
-    paths = read_args_file(runtime / 'clientRunClasspath.txt')[1].split(';')
+    paths = read_args_file(runtime / 'clientRunClasspath.txt')[1].split(os.pathsep)
     paths += read_args_file(runtime / 'clientLegacyClasspath.txt')
-    paths += vm[vm.index('-p') + 1].split(';')
+    paths += vm[vm.index('-p') + 1].split(os.pathsep)
     if not (COMMON / 'build/moddev/artifacts').is_dir():
         raise FileNotFoundError('Missing build/moddev/artifacts; restore prepared dependencies (never run Gradle here).')
     for name in paths:
@@ -141,7 +145,22 @@ def installed_runtime():
     return runtime, java
 
 
+def jdk_tool(java, name):
+    return str(Path(java).with_name(f'{name}.exe' if os.name == 'nt' else name))
+
+
 def process_started(pid):
+    if os.name != 'nt':
+        try:
+            os.waitpid(pid, os.WNOHANG)
+        except ChildProcessError:
+            pass
+        try:
+            _, _, rest = Path(f'/proc/{pid}/stat').read_text(encoding='utf-8').rpartition(')')
+        except OSError:
+            return None
+        fields = rest.split()
+        return int(fields[19]) if len(fields) >= 20 and fields[0] != 'Z' else None
     k = ctypes.windll.kernel32
     k.OpenProcess.restype = ctypes.c_void_p
     handle = k.OpenProcess(0x1000, False, pid)
@@ -159,6 +178,20 @@ def process_started(pid):
 def instance_lock(name='MCyukkuriSmokeLaunch', blocking=True):
     # Share port handoff and stale recovery across worktrees; Windows releases abandoned mutexes.
     # Yields whether the lock is held: only a non-blocking caller can get False (another holder has it).
+    if os.name != 'nt':
+        import fcntl
+        path = Path(tempfile.gettempdir()) / f'{name}.lock'
+        with path.open('a+b') as lock:
+            try:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+            except BlockingIOError:
+                yield False
+                return
+            try:
+                yield True
+            finally:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        return
     k = ctypes.windll.kernel32
     k.CreateMutexW.restype = ctypes.c_void_p
     handle = k.CreateMutexW(None, False, 'Local\\' + name)
@@ -265,7 +298,7 @@ def build_java_cmd(runtime, java, rundir, mod):
     vm = [f'-Dlog4j2.configurationFile={SMOKE_LOG4J2}' if a.startswith('-Dlog4j2.configurationFile=') else a
           for a in read_args_file(runtime / 'clientRunVmArgs.txt') if not a.startswith('-Dneoforge.enableGameTest')]
     cp = read_args_file(runtime / 'clientRunClasspath.txt')[:2]
-    cp[1] = ';'.join(str(mod) if Path(entry) == runtime / 'mod' else entry for entry in cp[1].split(';'))
+    cp[1] = os.pathsep.join(str(mod) if Path(entry) == runtime / 'mod' else entry for entry in cp[1].split(os.pathsep))
     prog = read_args_file(runtime / 'clientRunProgramArgs.txt')
     main = prog.pop(0)
     out, i = [], 0
@@ -361,9 +394,11 @@ def start(runtime, java, datapack, name, mod, instances):
     write_props(rundir, st)
     cmd = build_java_cmd(runtime, java, rundir, mod)
     require_closed()
+    spawn = (dict(creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP)
+             if os.name == 'nt' else dict(start_new_session=True))
     with (record.parent / 'stdout.log').open('wb') as out:
         proc = subprocess.Popen(cmd, cwd=rundir, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
-                                creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP)
+                                **spawn)
     st.update(pid=proc.pid, started=process_started(proc.pid),
               runner_pid=os.getpid(), runner_started=process_started(os.getpid()))
     if st['started'] is None:
@@ -398,7 +433,7 @@ def sample_methods(events):
 
 def jfr_start(st, name):
     path = Path(st['rundir']).parent / f'{name}.jfr'
-    run = subprocess.run([str(Path(st['java']).with_name('jcmd.exe')), str(st['pid']), 'JFR.start',
+    run = subprocess.run([jdk_tool(st['java'], 'jcmd'), str(st['pid']), 'JFR.start',
                           'name=mcy_smoke', 'settings=profile', 'dumponexit=true', f'filename={path.as_posix()}'],
                          capture_output=True, text=True, encoding='utf-8')
     st['jfr_start'] = dict(ok=run.returncode == 0, detail=run.stderr or run.stdout)
@@ -410,13 +445,13 @@ def jfr_summary(st, name):
     java = Path(st['java'])
     if not st['jfr_start']['ok']:
         return dict(verdict='no-evidence', detail=st['jfr_start']['detail'])
-    dump = subprocess.run([str(java.with_name('jcmd.exe')), str(st['pid']), 'JFR.stop', 'name=mcy_smoke',
+    dump = subprocess.run([jdk_tool(java, 'jcmd'), str(st['pid']), 'JFR.stop', 'name=mcy_smoke',
                            f'filename={path.as_posix()}'], capture_output=True, text=True, encoding='utf-8')
     if dump.returncode:
         return dict(verdict='no-evidence', detail=dump.stderr or dump.stdout)
     printed = path.with_suffix('.samples.json')
     with printed.open('w', encoding='utf-8') as output:
-        run = subprocess.run([str(java.with_name('jfr.exe')), 'print', '--json', '--stack-depth', '1', '--events',
+        run = subprocess.run([jdk_tool(java, 'jfr'), 'print', '--json', '--stack-depth', '1', '--events',
                               'jdk.ExecutionSample,jdk.NativeMethodSample', str(path)], stdout=output,
                              stderr=subprocess.PIPE, text=True, encoding='utf-8')
     if run.returncode:
@@ -445,7 +480,13 @@ def stop(st):
         while process_started(st['pid']) == st['started'] and time.monotonic() < deadline:
             time.sleep(0.2)
         if process_started(st['pid']) == st['started']:
-            subprocess.run(['taskkill', '/PID', str(st['pid']), '/T', '/F'], check=False, capture_output=True)
+            if os.name == 'nt':
+                subprocess.run(['taskkill', '/PID', str(st['pid']), '/T', '/F'], check=False, capture_output=True)
+            else:
+                try:
+                    os.killpg(st['pid'], signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
             while process_started(st['pid']) == st['started']:
                 time.sleep(0.2)
     print(f'Stopped {st["name"]}', flush=True)

@@ -8,8 +8,11 @@ import hashlib
 import importlib
 import inspect
 import json
-import msvcrt
 import os
+if os.name == 'nt':
+    import msvcrt
+else:
+    import fcntl
 import re
 import secrets
 import shutil
@@ -133,14 +136,14 @@ def compile_classes(cached, worktree, java, classpath, instance):
                 library.write_bytes(archive.read(member))
                 classpath.append(library)
     args = instance / 'javac.args'
-    cp = ';'.join(path.as_posix() for path in classpath)
+    cp = os.pathsep.join(path.as_posix() for path in classpath)
     args.write_text(f'-cp "{cp}"\n' + '\n'.join(f'"{path.as_posix()}"' for path in
                     sorted((worktree / 'src/main/java').rglob('*.java'))), encoding='utf-8')
     print(f'Compiling worktree {worktree} -> {cached.name}', flush=True)
     building = cached.with_name(f'{cached.name}.tmp-{os.getpid()}-{secrets.token_hex(4)}')
     building.mkdir()
     try:
-        subprocess.run([str(java.with_name('javac.exe')), '-proc:none', '-nowarn', '-encoding', 'UTF-8',
+        subprocess.run([server.jdk_tool(java, 'javac'), '-proc:none', '-nowarn', '-encoding', 'UTF-8',
                         '-Xmaxerrs', '300', '-d', str(building), '@' + str(args)], cwd=instance, check=True)
         try:
             building.rename(cached)
@@ -157,7 +160,7 @@ def assemble_mod(worktree, runtime, java, instance):
     if not merged.is_file():
         raise FileNotFoundError(f'Missing javac dependency: {merged}; this tool never runs Gradle.')
     # Match javac_check.sh's merged Minecraft/NeoForge classes, using the installed runtime's dependencies.
-    classpath = [merged] + [Path(entry) for entry in server.read_args_file(runtime / 'clientRunClasspath.txt')[1].split(';')
+    classpath = [merged] + [Path(entry) for entry in server.read_args_file(runtime / 'clientRunClasspath.txt')[1].split(os.pathsep)
                             if Path(entry) != runtime / 'mod']
     mod = instance / 'mod'
     ignore = shutil.ignore_patterns('.cache', '*.bbmodel')
@@ -764,9 +767,12 @@ def baseline_lock(commit):
         announced = False
         while True:
             try:
-                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                if os.name == 'nt':
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
                 break
-            except PermissionError:
+            except (PermissionError, BlockingIOError):
                 if not announced:
                     print(f'Another baseline run of {commit[:9]} is in progress; waiting for it', flush=True)
                     announced = True
@@ -774,8 +780,11 @@ def baseline_lock(commit):
         try:
             yield
         finally:
-            lock.seek(0)
-            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            if os.name == 'nt':
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
 
 
 def export_tree(commit):
