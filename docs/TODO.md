@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| G6 BD-17 冷淡配偶旁观不启动 | `.worktrees/wp-carrion-witness` | src/main/java/io/github/longshou/mcyukkuri/social/Cannibalism.java |
 
 ## 计划与优先级（12-04）
 
