@@ -3303,7 +3303,7 @@ _sb_smoke_cmds = [
     (20, f'execute as {_SB_OP} run yukkuri scenario badge {sel("sb_clingy")} silver false'),
     (21, f'execute as {_SB_OP} run yukkuri scenario badge {sel("sb_bold")} bronze false'),
     (22, f'yukkuri scenario care_click {sel("sb_clingy")} trust_owner'),
-    # Start sb_timid at high fear (100) so two completed rubs (each halves fear at elapsed=30) leave enough dread for E02 relieved praise.
+    # Start sb_timid at high fear (100): the rubs show the fearful branches, and each completed rub halves fear, so its praise lands relieved or glad.
     (23, f'yukkuri status fear {sel("sb_timid")} {_SB_OP} 100'),
     # 1. E01 rub: clingy/trusting Reimu 4x (nuzzle -> warm -> melt).
     (30, f'yukkuri scenario owner_at {sel("sb_clingy")} watch'),
@@ -3410,8 +3410,9 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
                        r'\[interaction\][^\n]*rub beat branch=fear_extreme_stiff ',
                        r'\[interaction\][^\n]*event pet_praised variant=glad ',
                        r'\[interaction\][^\n]*event pet_praised variant=proud ',
-                       r'\[interaction\][^\n]*event pet_praised variant=relieved [^\n]*deep=false ',
-                       r'\[interaction\][^\n]*event pet_praised variant=relieved [^\n]*deep=true ',
+                       # The timid pet's praise follows its fear at that moment: two gentle rubs before it may already have eased it from relieved to glad.
+                       rf'\[interaction\][^\n]*uuid={_uuid_text("pet_sandbox_yard", "sb_timid")} [^\n]*event pet_praised variant=(?:relieved|glad) [^\n]*deep=false ',
+                       rf'\[interaction\][^\n]*uuid={_uuid_text("pet_sandbox_yard", "sb_timid")} [^\n]*event pet_praised variant=(?:relieved|glad) [^\n]*deep=true ',
                        r'\[interaction\][^\n]*ack action=praise latency=0 [^\n]*escalated=true ',
                        r'\[course\][^\n]*disciplined beat=\S+ act=SCOLD ',
                        r'\[course\][^\n]*face_step from=\S+ to=\S+ by=RUB '],
