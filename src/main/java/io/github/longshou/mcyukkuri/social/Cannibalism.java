@@ -386,7 +386,10 @@ public final class Cannibalism extends Goal {
         GameplayLog.event(entity, "cannibal", "carrion perceived via={} kind={} eater={} body={} eaterDistance={} willing={} score={}",
                 via.name().toLowerCase(), biting ? "bite" : "probe", eater.getUUID(), remains.getUUID(),
                 Math.sqrt(eater.distanceToSqr(remains)), willing, Math.round(drive.score()));
-        if (!willing) return begin(Mode.WITNESS, "guard_witness");
+        if (!willing) {
+            witnessTicks = 60 + entity.getRandom().nextInt(41);
+            return begin(Mode.WITNESS, "guard_witness");
+        }
         guardAttacks = p.boldness() - p.fear(eater.getUUID()) * .5 + powerDifference(eater) >= 50 && combatFit();
         return begin(Mode.GUARD, guardAttacks ? "guard_attack" : "guard_puff");
     }
@@ -836,7 +839,6 @@ public final class Cannibalism extends Goal {
         // A block of recoil from what it sees, then it stands and stares.
         var route = entity.status().reactions().threat().flight().retreatRoute(prey.position(), 1);
         boolean back = route != null && SurfaceApproach.startRetreat(entity, route, 1);
-        witnessTicks = 60 + entity.getRandom().nextInt(41);
         GameplayLog.event(entity, "cannibal", "guard witness eater={} body={} face={} stepBack={} stare={}",
                 prey.getUUID(), body.getUUID(), face, back, witnessTicks);
     }
@@ -1007,7 +1009,7 @@ public final class Cannibalism extends Goal {
         offeredBody = false;
         guardEnd = null;
         stenchFlinched = false; probeCueSent = false; flinchTicks = 0; probeTotal = 0; carrionStench = null; carrionStenchExcess = 0;
-        mode = Mode.NONE; body = null; prey = null; away = null; avoiding = null; glance = 0; half = null; refuseEnd = null;
+        mode = Mode.NONE; body = null; prey = null; away = null; avoiding = null; glance = 0; witnessTicks = 0; half = null; refuseEnd = null;
         if (wasRunning) {
             EcologyMovement.halt(entity);
             // Never earlier than a hesitation it was already given (driven, hesitate): the meal is not retried on a fixed 60-tick loop.
