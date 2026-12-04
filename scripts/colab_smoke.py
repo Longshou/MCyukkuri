@@ -582,13 +582,7 @@ def run_colab_job(source, machine, session_prefix, job_payload, driver_script, s
     try:
         print(f'{label}: commit={commit[:9]} (ahead={ahead_count}) machine={machine} session={session_name}', flush=True)
         t_vm = time.monotonic()
-        new_res = run_colab('new', '-s', session_name, *MACHINES[machine], check=False, env=session_env)
-        if new_res.returncode != 0 and machine == 'l4' and not session_env.get('COLAB_CLI_PUBLIC_API'):
-            print('Legacy tunnel L4 allocation failed; retrying once with COLAB_CLI_PUBLIC_API=1...', flush=True)
-            session_env['COLAB_CLI_PUBLIC_API'] = '1'
-            run_colab('new', '-s', session_name, *MACHINES[machine], check=True, env=session_env)
-        elif new_res.returncode != 0:
-            raise subprocess.CalledProcessError(new_res.returncode, new_res.args)
+        run_colab('new', '-s', session_name, *MACHINES[machine], env=session_env)
         session_created = True
         timings['vm_up_s'] = round(time.monotonic() - t_vm, 2)
         t_vm_live = time.monotonic()
