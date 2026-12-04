@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | G6 BD-17 冷淡配偶旁观不启动 | `.worktrees/wp-carrion-witness` | src/main/java/io/github/longshou/mcyukkuri/social/Cannibalism.java |
+| HS-15 自由试玩院录像演示与认窝 | `.worktrees/wp-sandbox-demo` | scripts/museum_scenarios_parts/06_house_town_street.py |
 
 ## 计划与优先级（12-04）
 
