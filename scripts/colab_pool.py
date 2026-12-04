@@ -1518,7 +1518,10 @@ def stop_if_due(kind, name):
             del state['sessions'][kind]
             save_state(state)
         watchdog_log(f'stopping {kind} session {name} ({reason})')
-        ok, raw = stop_session(name)
+        try:
+            ok, raw = stop_session(name)
+        except Exception as exc:  # e.g. the CLI call timed out
+            ok, raw = False, repr(exc)
         watchdog_log(f'stopped {name}: verified={ok}; sessions={raw.splitlines()[0] if raw else "empty"}')
         if not ok:  # keep tracking it as an abandoned VM so the next tick retries the stop
             with file_lock(POOL_LOCK_PATH):
