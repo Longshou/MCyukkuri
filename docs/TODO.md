@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 场景标签被当成自称 | `.worktrees/wp-label-self` | scripts/museum_dsl.py,src/main/java/io/github/longshou/mcyukkuri/dialogue/NativeDialogue.java,src/main/java/io/github/longshou/mcyukkuri/client/SpeechBubble.java |
 | HS-15 西棚水槽漫水惊吓全院 | `.worktrees/wp-sandbox-flood` | scripts/museum_fields.py,src/main/java/io/github/longshou/mcyukkuri/item/WashClothItem.java |
-| 截图与录屏搬到 Colab（L4 隐藏客户端） | `.worktrees/wp-colab-capture` | scripts/colab_capture.py,scripts/colab_smoke.py,scripts/capture_museum.py,scripts/demo_record.py,scripts/headless_server.py,scripts/README.md,docs/roles/coder.md |
 
 ## 计划与优先级（12-04）
 
