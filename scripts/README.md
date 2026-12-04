@@ -23,7 +23,7 @@
 - [追踪与冒烟观察](#追踪与冒烟观察)（trace 日志、演出导出、姿态协议、时间线、`smoke_checks.py`、场景观察契约与校准资格）
 - [静态检查与包生命周期](#静态检查与包生命周期)（架构检查、死链检查、道具网格与表情适配、`javac_check.sh`、`safe_edit.py` 与 `pkg.py`）
 - [静默模式](#静默模式)（`quiet_mode.py` 开关、空闲优先级与 CPU 限定、冒烟与截图名额降为 1）
-- [试玩场冒烟与基线](#试玩场冒烟与基线)（`smoke_museum.py`、名额与清理、`smoke_fate.py`、基线对照、`--layout` 与 [Colab 冒烟](#colab-冒烟)）
+- [试玩场冒烟与基线](#试玩场冒烟与基线)（`smoke_museum.py`、名额与清理、`smoke_fate.py`、基线对照、`--layout`、[Colab 冒烟](#colab-冒烟)与[Colab 截图与录像](#colab-截图与录像)）
 - [隐藏客户端截图与审图](#隐藏客户端截图与审图)（`capture_museum.py`、菜单与望远镜截图、`pose.jsonl` 取证、`capture_review.py` 与 [客户端卡顿录制](#客户端卡顿录制)）
 - [架构建议检查](#架构建议检查)（词法检查范围、重构守卫与 `architecture_exceptions.json` 许可规则）
 - [试玩清单与反馈入档](#试玩清单与反馈入档)（`playtest_list.py` 与 `feedback_intake.py`）
@@ -121,6 +121,12 @@ SPAWN 保留 0.0625 格地面支撑容差、碰撞与初始卡墙检查。悬挂
 ### Colab 冒烟
 
 `<py> scripts/colab_smoke.py [--worktree <工作树>] [--machine {highmem,l4}] [--repeat N] [--layout] [--seed N] [--jfr] [场景ID ...]` 在 Google Colab Linux VM 上运行同一套 `scripts/smoke_museum.py`，不占本机 CPU 与内存。工作树须无未提交改动；脚本通过 `git bundle` 上传 `origin/main..HEAD`（无需先推分支，不向 VM 传凭据），经 `D:\uv\colab-yk.cmd`（可用环境变量 `MCY_COLAB_CLI` 覆盖）创建会话，在 VM 上稀疏克隆并用 Gradle 组装 Linux 运行目录后执行冒烟，最后在 `finally` 路径自动停机并复查 `colab sessions`。默认机型为 `highmem`（8 vCPU / 51 GB，约 `0.26 CU/hr`，两场景完整冷启约 8 分钟、耗费约 `0.03 CU`）；`l4`（12 vCPU / 53 GB + L4 GPU，约 `2.73 CU/hr`，约 `0.35 CU`/次）因无头服务端不用 GPU，总耗时相近但费用高 10 倍，仅按需显式指定。结果下载到主检出 `.local/smoke/colab-<时间戳>-<随机后缀>/`（含 `results.json`、`colab_meta.json`、`checks/*.checks.json` 与 `smoke_stdout.txt`，仅附失败场景去 `[trace]` 的日志，不回传完整 trace），打印与本机一致的通过表并透传退出码。
+
+### Colab 截图与录像
+
+`<py> scripts/colab_capture.py capture [--worktree <工作树>] [--machine {l4,highmem}] [capture_museum 参数...] <场景ID...>` 与 `<py> scripts/colab_capture.py demo [--worktree <工作树>] [--machine {l4,highmem}] [demo_record 参数...] <场景ID...>` 与 `colab_smoke.py` 共用会话、打包、上传与自动停机流程，在 Colab Linux VM 上通过 Xvfb＋VirtualGL EGL（`NVIDIA L4/PCIe/SSE2`，无 GPU 机型回退 Mesa `llvmpipe`）运行隐藏客户端截图或带中文字幕烧录的交互录像（不传凭据，仅附传主检出 `.local/experimental-map/museum-seed/level.dat`）。默认机型为 `l4`（12 vCPU / 53 GB + NVIDIA L4，约 `2.73 CU/hr`），实测单场景（`care_attitude`）冷启全程约 12–13 分钟、实耗约 `0.27–0.40 CU`（估算 `0.46–0.47 CU`）。`capture` 下载联系表、`frames.json`、`selected-frames.json`、`geometry.json` 与视角 PNG（不回传 `instance/`、完整 trace 或 `pose-*.json.gz`）到主检出 `.local/captures/<run>/`；`demo` 在 VM 上完成字幕烧录与 ffmpeg MP4 编码，仅下载 MP4、`subtitles.json`、`thumb.jpg`、`index.html` 与 `topic.json` 到主检出 `.local/previews/demo-<场景ID>/`（不回传原始帧），下载完成后再在本机经 `preview.py` 登记「待你查看」（加 `--no-inbox` 跳过）。
+
+选机按任务取成本与效率最优：只需冒烟用 `highmem`；需要显卡的截图与录像用 `l4`，同一任务里不好拆开的冒烟一并放在这台 L4 上跑，不另开机器。
 
 ## 隐藏客户端截图与审图
 
