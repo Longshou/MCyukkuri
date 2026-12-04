@@ -156,7 +156,43 @@ def drop_worktree(path):
             raise Fail(f'cannot remove {path}: {(done.stderr or done.stdout).strip()}')
 
 
-def check_tree(tree, scenes):
+def run_land_smoke(tree, scenes, local_smoke=False):
+    """Run smoke for `pkg.py land`: Colab warm pool by default, with `--local-smoke` or loud fallback on Colab allocation failure."""
+    if not local_smoke:
+        colab_script = tree / 'scripts/colab_smoke.py'
+        if not colab_script.is_file():
+            print(f'pkg: WARNING: {colab_script} not present on this tree; falling back to local smoke_museum.py',
+                  file=sys.stderr, flush=True)
+        else:
+            print(f'smoke (Colab): {" ".join(scenes)}', flush=True)
+            proc = subprocess.Popen(
+                [sys.executable, '-u', str(colab_script), '--worktree', str(tree), *scenes],
+                cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                text=True, encoding='utf-8', errors='replace',
+            )
+            unavailable_reason = None
+            for line in proc.stdout:
+                sys.stdout.write(line)
+                sys.stdout.flush()
+                if line.startswith('COLAB_UNAVAILABLE:'):
+                    unavailable_reason = line.removeprefix('COLAB_UNAVAILABLE:').strip()
+            code = proc.wait()
+            if code == 0:
+                return
+            if unavailable_reason is None:
+                print(f'pkg: colab_smoke.py exited {code}; not landing', file=sys.stderr)
+                raise SystemExit(code)
+            print(f'pkg: WARNING: Colab smoke unavailable ({unavailable_reason}); falling back to local smoke_museum.py!',
+                  file=sys.stderr, flush=True)
+
+    print(f'smoke (local): {" ".join(scenes)}', flush=True)
+    code = subprocess.run([sys.executable, str(tree / 'scripts/smoke_museum.py'), '--worktree', str(tree), *scenes], cwd=tree).returncode
+    if code:
+        print(f'pkg: smoke_museum.py exited {code}; not landing', file=sys.stderr)
+        raise SystemExit(code)
+
+
+def check_tree(tree, scenes, local_smoke=False):
     """Compile check when Java changed, then the requested smoke scenes (never the whole battery)."""
     changed = git(tree, 'diff', '--name-only', 'origin/main...HEAD').splitlines()
     if any(path.endswith('.java') for path in changed):
@@ -201,11 +237,7 @@ def check_tree(tree, scenes):
         if subprocess.run([sys.executable, str(tree / 'scripts/check_face_layers.py'), '--check'], cwd=tree).returncode:
             raise Fail('check_face_layers.py found face slots drawing ink on one depth')
     if scenes:
-        print(f'smoke: {" ".join(scenes)}', flush=True)
-        code = subprocess.run([sys.executable, str(tree / 'scripts/smoke_museum.py'), '--worktree', str(tree), *scenes], cwd=tree).returncode
-        if code:
-            print(f'pkg: smoke_museum.py exited {code}; not landing', file=sys.stderr)
-            raise SystemExit(code)
+        run_land_smoke(tree, scenes, local_smoke=local_smoke)
 
 
 def row_removed_in_head(tree, name):
@@ -381,7 +413,7 @@ def cmd_land(args):
     tree = dry_copy(name, wt) if args.dry_run else wt
     try:
         sync_main(tree)
-        check_tree(tree, args.scene)
+        check_tree(tree, args.scene, local_smoke=args.local_smoke)
         landed = row_removed_in_head(tree, name)
         text = (tree / TODO).read_text(encoding='utf-8')
         row = row_names(text).get(name)
@@ -571,6 +603,7 @@ def main():
     p = sub.add_parser('land', help='rebase, check, smoke, drop the TODO row, push, fast-forward main, remove worktree')
     p.add_argument('name')
     p.add_argument('--scene', action='append', default=[], metavar='ID', nargs='+')
+    p.add_argument('--local-smoke', action='store_true', help='run smoke locally via smoke_museum.py instead of Colab')
     p.add_argument('--dry-run', action='store_true', help='run every check on a temporary detached copy; no push/row/worktree changes')
     p.set_defaults(run=cmd_land)
     p = sub.add_parser('runtime', help='wait for CI on a commit, then fast-forward main and install the runtime')
