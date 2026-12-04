@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -83,6 +84,7 @@ public final class WashClothItem extends Item {
                 context.getLevel().playSound(null,context.getClickedPos(),SoundEvents.BOTTLE_FILL,SoundSource.BLOCKS,1,1);
                 context.getLevel().gameEvent(context.getPlayer(),GameEvent.FLUID_PICKUP,context.getClickedPos());
                 if(context.getPlayer()!=null){
+                    context.getPlayer().awardStat(Stats.USE_CAULDRON);
                     context.getPlayer().displayClientMessage(Component.translatable("care.mcyukkuri.cloth.wet"),true);
                     GameplayLog.event(context.getPlayer(),"interaction",
                             "wash_cloth refilled source=cauldron at={} water={} -> 8 cauldronLevel={} -> {}",
