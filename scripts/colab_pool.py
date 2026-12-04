@@ -1223,7 +1223,7 @@ def exec_snippet(session_name, code, *, timeout=60, env=None, stream=False):
             rc = proc.wait()
             return rc, ''.join(lines), parsed
         res = run_colab('exec', '-s', session_name, '--timeout', str(timeout), '-f', str(tmp),
-                        capture=True, check=False, env=env, timeout=timeout + 30)
+                        capture=True, check=False, env=env, timeout=timeout + 10)
         out = (res.stdout or '') + (('\n' + res.stderr) if res.stderr else '')
         parsed = None
         for line in out.splitlines():
@@ -2012,16 +2012,32 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 'import json, os, shutil, subprocess, sys\n'
                 f'job_dir = "/content/jobs/{job_id}"\n'
                 'os.makedirs(job_dir, exist_ok=True)\n'
-                f'shutil.move({remote_tmp_job!r}, job_dir + "/job.json")\n'
-                f'if os.path.isfile({remote_tmp_bundle!r}): shutil.move({remote_tmp_bundle!r}, job_dir + "/changes.bundle")\n'
-                f'if os.path.isfile({remote_tmp_seed!r}): shutil.move({remote_tmp_seed!r}, job_dir + "/level.dat")\n'
-                'log_fh = open(job_dir + "/driver.log", "wb")\n'
-                'proc = subprocess.Popen([sys.executable, "-u", "/content/pool/run_job.py", job_dir], '
+                'pid_file = job_dir + "/pid.txt"\n'
+                'if os.path.isfile(pid_file):\n'
+                '    pid = int(open(pid_file).read().strip())\n'
+                'else:\n'
+                f'    if os.path.isfile({remote_tmp_job!r}): shutil.move({remote_tmp_job!r}, job_dir + "/job.json")\n'
+                f'    if os.path.isfile({remote_tmp_bundle!r}): shutil.move({remote_tmp_bundle!r}, job_dir + "/changes.bundle")\n'
+                f'    if os.path.isfile({remote_tmp_seed!r}): shutil.move({remote_tmp_seed!r}, job_dir + "/level.dat")\n'
+                '    log_fh = open(job_dir + "/driver.log", "wb")\n'
+                '    proc = subprocess.Popen([sys.executable, "-u", "/content/pool/run_job.py", job_dir], '
                 'stdin=subprocess.DEVNULL, stdout=log_fh, stderr=subprocess.STDOUT, start_new_session=True, close_fds=True)\n'
-                'log_fh.close()\n'
-                f'print({JSON_SENTINEL!r} + json.dumps({{"pid": proc.pid}}))\n'
+                '    log_fh.close()\n'
+                '    pid = proc.pid\n'
+                '    open(pid_file, "w").write(str(pid))\n'
+                f'print({JSON_SENTINEL!r} + json.dumps({{"pid": pid}}))\n'
             )
-            rc, out, parsed = exec_snippet(session_name, launch_code, timeout=60, env=env)
+            rc, out, parsed = 1, '', None
+            for launch_try in range(1, 4):
+                try:
+                    rc, out, parsed = exec_snippet(session_name, launch_code, timeout=15, env=env)
+                except subprocess.TimeoutExpired:
+                    rc, out, parsed = 124, 'launch timed out after 25s', None
+                if rc == 0 and isinstance(parsed, dict) and parsed.get('pid'):
+                    break
+                if launch_try < 3:
+                    print(f'[colab-pool] Launch RPC hiccup ({launch_try}/3, rc={rc}); retrying...', file=sys.stderr, flush=True)
+                    time.sleep(3)
             if rc != 0 or not isinstance(parsed, dict) or not parsed.get('pid'):
                 raise RuntimeError(f'Failed to launch remote job {job_id} on {session_name} (rc={rc}): {out}')
             remote_pid = int(parsed['pid'])
@@ -2070,9 +2086,9 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
             )
             try:
                 with file_lock(POOL_DIR / f'rpc-{kind}.lock'):
-                    rc, out, parsed = exec_snippet(session_name, poll_code, timeout=25, env=env)
+                    rc, out, parsed = exec_snippet(session_name, poll_code, timeout=12, env=env)
             except subprocess.TimeoutExpired:
-                rc, out, parsed = 124, 'poll timed out after 55s', None
+                rc, out, parsed = 124, 'poll timed out after 22s', None
             if rc != 0 or not isinstance(parsed, dict):
                 poll_failures += 1
                 if poll_failures >= 4:
@@ -2107,12 +2123,15 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         with file_lock(POOL_DIR / f'rpc-{kind}.lock'):
             dl_res = run_colab('download', '-s', session_name, f'/content/jobs/{job_id}/download.tar.gz',
                                str(tar_path), check=False, env=env, timeout=300)
-            exec_snippet(
-                session_name,
-                f'import json, shutil; shutil.rmtree("/content/jobs/{job_id}", ignore_errors=True); '
-                f'print({JSON_SENTINEL!r} + "{{\\"cleaned\\": true}}")\n',
-                timeout=30, env=env,
-            )
+            try:
+                exec_snippet(
+                    session_name,
+                    f'import json, shutil; shutil.rmtree("/content/jobs/{job_id}", ignore_errors=True); '
+                    f'print({JSON_SENTINEL!r} + "{{\\"cleaned\\": true}}")\n',
+                    timeout=15, env=env,
+                )
+            except subprocess.TimeoutExpired:
+                pass
         timings['download_s'] = round(time.monotonic() - t_dl, 2)
 
         if dl_res.returncode == 0 and tar_path.is_file():
