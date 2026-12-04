@@ -2436,14 +2436,11 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             *_dc_stand(2100, 'dc_timid'),
             # A fourth pet, timid and with no trust in its owner (so a flick is a real blow, not a soft one it would plead through), is
             # flicked: it takes the FLEE stance, runs straight into its south-facing nest doorway (-12, 0) and cowers there (`struck retreat end result=nest`).
-            # The owner flicks from 4.65 blocks past the pet away from its nest (-12, -1) — inside the 5-block reach yet beyond
-            # FlightPlanner.CLEARANCE (3.8) + half-cell diagonal (0.71) so node 0 of nestRoute never fails clearsThreat at any fractional cell position —
-            # then steps in to 4.10 one tick later so the 0.82-block flick slide stays within 5 blocks until landing and ends at ~4.67 (> 4.51) for RetreatGoal.
+            # The owner stands 3 blocks past the pet on the far side from its nest (-12, -1), facing it, so the flick knocks it toward the open doorway.
             (2290, f'yukkuri scenario hold {sel("dc_wary")} off'),
             (2300, f'yukkuri scenario care_click {sel("dc_wary")} distrust_owner'),
-            *_dc_stand(2315, 'dc_wary', 4.65),
+            *_dc_stand(2314, 'dc_wary', 3.0),
             (2315, f'yukkuri scenario care_click {sel("dc_wary")} flick'),
-            *_dc_stand(2316, 'dc_wary', 4.10),
             # Repeated scold and flick damping on one pet (6 scolds 3 s apart, then 6 flicks 3 s apart on the fresh blow bucket).
             *(c for t in (2620, 2680, 2740, 2800, 2860, 2920)
               for c in (*_dc_stand(t - 1, 'dc_clingy'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} cold'))),

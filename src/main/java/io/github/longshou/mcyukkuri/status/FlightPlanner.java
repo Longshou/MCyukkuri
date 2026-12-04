@@ -47,6 +47,10 @@ public final class FlightPlanner {
             return null;
         var path = body.getNavigation().createPath(BlockPos.containing(stand), 0);
         if (path == null || !path.canReach()) return null;
+        return safeOrDirect(path, danger);
+    }
+
+    private Path safeOrDirect(Path path, Vec3 danger) {
         if (safeRoute(path, danger)) return path;
         // In its starting cell the runner can already be farther from danger than the node centre.
         if (path.getNextNodeIndex() != 0 || path.getNodeCount() < 2 || !path.getNodePos(0).equals(body.blockPosition())
@@ -118,7 +122,7 @@ public final class FlightPlanner {
         var path = body.getNavigation().createPath(BlockPos.containing(stand), 1);
         if (path == null || path.getNodeCount() < 2 || Vec3.atBottomCenterOf(path.getNodePos(path.getNodeCount() - 1)).distanceTo(stand) > 1.6)
             return null;
-        return safeRoute(path, danger) ? path : null;
+        return safeOrDirect(path, danger);
     }
 
     public void retreatToward(Vec3 danger, Vec3 anchor) {
