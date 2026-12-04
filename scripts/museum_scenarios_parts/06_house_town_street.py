@@ -3294,16 +3294,17 @@ _SB_BOLD_RULES = [
     'execute if entity @s[type=minecraft:player] store result storage mcylab:sb c.At long 1 run scoreboard players get #sb_now museum',
     _SB_PLAYER + f'data modify entity {sel("sb_bold")} YukkuriPet.Conscience set from storage mcylab:sb c',
 ]
+_SB_OP = '@p[name=MuseumOperator,distance=..128]'
 _sb_smoke_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
     # Match WearOwner to MuseumOperator before _owner_assign transfers custody, so sb_child keeps its knit swaddle.
-    (2, f'data modify entity {sel("sb_child")} YukkuriPet.Care.WearOwner set from entity @p[name=MuseumOperator] UUID'),
+    (2, f'data modify entity {sel("sb_child")} YukkuriPet.Care.WearOwner set from entity {_SB_OP} UUID'),
     *_owner_assign(*_SB_NAMES),
-    (20, f'execute as @p[name=MuseumOperator] run yukkuri scenario badge {sel("sb_clingy")} silver false'),
-    (21, f'execute as @p[name=MuseumOperator] run yukkuri scenario badge {sel("sb_bold")} bronze false'),
+    (20, f'execute as {_SB_OP} run yukkuri scenario badge {sel("sb_clingy")} silver false'),
+    (21, f'execute as {_SB_OP} run yukkuri scenario badge {sel("sb_bold")} bronze false'),
     (22, f'yukkuri scenario care_click {sel("sb_clingy")} trust_owner'),
     # Start sb_timid at high fear (100) so two completed rubs (each halves fear at elapsed=30) leave enough dread for E02 relieved praise.
-    (23, f'yukkuri status fear {sel("sb_timid")} @p[name=MuseumOperator] 100'),
+    (23, f'yukkuri status fear {sel("sb_timid")} {_SB_OP} 100'),
     # 1. E01 rub: clingy/trusting Reimu 4x (nuzzle -> warm -> melt).
     (30, f'yukkuri scenario owner_at {sel("sb_clingy")} watch'),
     (40, f'yukkuri scenario care_click {sel("sb_clingy")} rub'),
@@ -3347,11 +3348,12 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
     '⑥⑦东棚妖梦母子：当母亲面用力抓小妖梦看护崽与松手舔舐、R 盘脱下襁褓布；'
     '⑧走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接与争宠和解。',
     '自由试玩，时长随意', [
-        # Cottage interior props (dx -4..+2, dz -8..-4). Keep Reimu's velvet_nest 1 block off both walls (ribbon reach 0.69 > 0.5, non-yielding brim).
+        # Cottage interior props (dx -4..+2, dz -8..-4). Keep Reimu's velvet_nest and Patchouli's yukkuri_nest 1 block off all walls
+        # (non-yielding headwear reach > 0.5); place Marisa's straw_nest inside the roofed west tool shed near her cobble pad.
         block(-3, 0, -7, 'mcyukkuri:velvet_nest[facing=south]'),
-        block(-1, 0, -8, 'mcyukkuri:yukkuri_nest[facing=south]'),
-        block(1, 0, -8, 'mcyukkuri:straw_nest[facing=south]'),
-        block(2, 0, -6, 'mcyukkuri:yukkuri_toilet'),
+        block(0, 0, -7, 'mcyukkuri:yukkuri_nest[facing=south]'),
+        block(-8, 0, -1, 'mcyukkuri:straw_nest[facing=south]'),
+        block(2, 0, -8, 'mcyukkuri:yukkuri_toilet'),
         block(-4, 0, -4, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"mcyukkuri:oil_grain_regular",count:8}]}'),
         block(-2, 0, -4, 'mcyukkuri:waterer{Water:4}'),
         doll('mcyukkuri:marisa_doll', 2, -4, 'sb_doll', yaw=180),
@@ -3394,7 +3396,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         f'data modify entity {sel("sb_child")} YukkuriPet.Care merge value {{Swaddle:1b,SwaddleStyle:"knit"}}',
         _SB_PLAYER + f'data modify entity {sel("sb_child")} YukkuriPet.Care.WearOwner set from entity @s UUID',
         *_SB_HOTBAR],
-    at_spawn=[home('sb_clingy', -3, -7), home('sb_timid', -1, -8), home('sb_bold', 1, -8), home('sb_mother', 7, -1)],
+    at_spawn=[home('sb_clingy', -3, -7), home('sb_timid', 0, -7), home('sb_bold', -8, -1), home('sb_mother', 7, -1)],
     spot='sandbox_yard', env=DAY, vantage=(0, 7, 180, 14, 0),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (
         ('sb_clingy', '①灵梦'), ('sb_bold', '②魔理沙'), ('sb_timid', '③帕秋莉'), ('sb_picky', '④爱丽丝'),
