@@ -1411,22 +1411,42 @@ def watchdog_alive(state):
 
 
 def ensure_watchdog():
-    """Start the detached idle-stop watchdog if not already running."""
+    """Start the detached idle-stop watchdog if not already running.
+
+    On Windows, spawns via WMI Win32_Process.Create (hidden window) so the watchdog lives
+    outside any caller's KILL_ON_JOB_CLOSE Job Object (common in agent/CI tool runners),
+    falling back to DETACHED_PROCESS + CREATE_BREAKAWAY_FROM_JOB if WMI is unavailable.
+    """
     with file_lock(POOL_LOCK_PATH):
         state = load_state()
         if watchdog_alive(state):
             return
     POOL_DIR.mkdir(parents=True, exist_ok=True)
-    cmd = [sys.executable, '-u', str(Path(__file__).resolve()), '_watchdog']
-    env = dict(os.environ, PYTHONUTF8='1', PYTHONUNBUFFERED='1')
-    with WATCHDOG_LOG_PATH.open('ab') as log:
-        if os.name == 'nt':
-            base_flags = (
-                subprocess.DETACHED_PROCESS
-                | subprocess.CREATE_NEW_PROCESS_GROUP
-                | subprocess.CREATE_NO_WINDOW
-            )
-            CREATE_BREAKAWAY_FROM_JOB = 0x01000000
+    script = str(Path(__file__).resolve())
+    cmd = [sys.executable, '-u', script, '_watchdog']
+    if os.name == 'nt':
+        cmdline = subprocess.list2cmdline(cmd)
+        ps_quote = lambda s: "'" + s.replace("'", "''") + "'"
+        ps_cmd = (
+            '$si = New-CimInstance -ClassName Win32_ProcessStartup -Property @{ ShowWindow = [uint16]0 } -ClientOnly; '
+            f'$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{{ '
+            f'CommandLine = {ps_quote(cmdline)}; CurrentDirectory = {ps_quote(str(server.COMMON))}; '
+            f'ProcessStartupInformation = $si }}; '
+            'if ($r.ReturnValue -ne 0) { exit $r.ReturnValue }'
+        )
+        res = subprocess.run(['powershell.exe', '-NoProfile', '-Command', ps_cmd],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             check=False, timeout=20)
+        if res.returncode == 0:
+            return
+        env = dict(os.environ, PYTHONUTF8='1', PYTHONUNBUFFERED='1')
+        base_flags = (
+            subprocess.DETACHED_PROCESS
+            | subprocess.CREATE_NEW_PROCESS_GROUP
+            | subprocess.CREATE_NO_WINDOW
+        )
+        CREATE_BREAKAWAY_FROM_JOB = 0x01000000
+        with WATCHDOG_LOG_PATH.open('ab') as log:
             try:
                 subprocess.Popen(cmd, cwd=server.COMMON, stdin=subprocess.DEVNULL,
                                  stdout=log, stderr=subprocess.STDOUT, close_fds=True,
@@ -1435,7 +1455,9 @@ def ensure_watchdog():
                 subprocess.Popen(cmd, cwd=server.COMMON, stdin=subprocess.DEVNULL,
                                  stdout=log, stderr=subprocess.STDOUT, close_fds=True,
                                  env=env, creationflags=base_flags)
-        else:
+    else:
+        env = dict(os.environ, PYTHONUTF8='1', PYTHONUNBUFFERED='1')
+        with WATCHDOG_LOG_PATH.open('ab') as log:
             subprocess.Popen(cmd, cwd=server.COMMON, stdin=subprocess.DEVNULL,
                              stdout=log, stderr=subprocess.STDOUT, close_fds=True,
                              env=env, start_new_session=True)
@@ -1443,7 +1465,13 @@ def ensure_watchdog():
 
 def watchdog_log(msg):
     ts = time.strftime('%Y-%m-%d %H:%M:%S')
-    print(f'[{ts}] [watchdog] {msg}', flush=True)
+    line = f'[{ts}] [watchdog] {msg}\n'
+    try:
+        POOL_DIR.mkdir(parents=True, exist_ok=True)
+        with WATCHDOG_LOG_PATH.open('a', encoding='utf-8') as fh:
+            fh.write(line)
+    except OSError:
+        pass
 
 
 def run_watchdog():
@@ -1581,8 +1609,10 @@ def allocate_vm(kind, session_name, env=None):
         last_err = combined or f'exit {rc}'
         print(f'[colab-pool] Allocation attempt {attempt}/{ALLOC_ATTEMPTS} failed: {last_err.splitlines()[-1] if last_err else rc}',
               file=sys.stderr, flush=True)
-        # Clean up any partial assignment before retrying.
-        stop_session(session_name, env=env)
+        # Clean up any partial assignment before retrying (skip noisy stop when Colab rejected with 503 before creating).
+        ok_s, raw_s, _ = list_sessions(env=env)
+        if not ok_s or session_name in raw_s:
+            stop_session(session_name, env=env)
         if attempt < ALLOC_ATTEMPTS:
             wait_s = ALLOC_BACKOFF_S[min(attempt - 1, len(ALLOC_BACKOFF_S) - 1)]
             print(f'[colab-pool] Retrying {kind} allocation in {wait_s}s...', flush=True)
@@ -2212,9 +2242,9 @@ def cmd_status(_args):
     else:
         print('  tracked sessions:')
         for kind, sess in sorted(state['sessions'].items()):
-            active = [j for j in state['active_jobs'].values() if j['kind'] == kind]
             used = used_slots(state, kind)
-            idle = (f'idle {now - sess["idle_since"]:.0f}s / {idle_seconds(kind):.0f}s'
+            limit_s = float(sess.get('idle_limit_s') or idle_seconds(kind))
+            idle = (f'idle {now - sess["idle_since"]:.0f}s / {limit_s:.0f}s'
                     if sess.get('idle_since') is not None else 'busy')
             print(f'    {kind:<8} {sess["name"]}  ready={sess.get("ready")}  slots={used}/{vm_cap(kind)}  {idle}')
     if state['active_jobs']:
