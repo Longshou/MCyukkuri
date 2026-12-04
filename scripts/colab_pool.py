@@ -1220,6 +1220,10 @@ def exec_snippet(session_name, code, *, timeout=60, env=None, stream=False):
                     sys.stdout.write(line)
                     sys.stdout.flush()
                 lines.append(line)
+                if line.startswith('RuntimeError: Connection was lost'):
+                    # The CLI prints this traceback and then hangs until --timeout (up to 30 min of idle VM): stop waiting.
+                    _kill_proc_tree(proc)
+                    break
             rc = proc.wait()
             return rc, ''.join(lines), parsed
         res = run_colab('exec', '-s', session_name, '--timeout', str(timeout), '-f', str(tmp),
@@ -1411,16 +1415,28 @@ def watchdog_alive(state):
 
 
 def ensure_watchdog():
-    """Start the detached idle-stop watchdog if not already running.
+    """Start the detached idle-stop watchdog if not running, and warn loudly if it does not come up."""
+    with file_lock(POOL_LOCK_PATH):
+        if watchdog_alive(load_state()):
+            return
+    _spawn_watchdog()
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        time.sleep(0.5)
+        with file_lock(POOL_LOCK_PATH):
+            if watchdog_alive(load_state()):
+                return
+    print('WARNING: the idle watchdog did not start; run `colab_pool.py status` and `colab_pool.py stop` '
+          'yourself or the warm VM keeps billing.', file=sys.stderr, flush=True)
+
+
+def _spawn_watchdog():
+    """Launch the watchdog process detached from the caller.
 
     On Windows, spawns via WMI Win32_Process.Create (hidden window) so the watchdog lives
     outside any caller's KILL_ON_JOB_CLOSE Job Object (common in agent/CI tool runners),
     falling back to DETACHED_PROCESS + CREATE_BREAKAWAY_FROM_JOB if WMI is unavailable.
     """
-    with file_lock(POOL_LOCK_PATH):
-        state = load_state()
-        if watchdog_alive(state):
-            return
     POOL_DIR.mkdir(parents=True, exist_ok=True)
     script = str(Path(__file__).resolve())
     cmd = [sys.executable, '-u', script, '_watchdog']
@@ -1474,8 +1490,65 @@ def watchdog_log(msg):
         pass
 
 
+def stop_reason(state, kind, sess):
+    """Why a tracked session must be stopped now (caller holds the setup lock), else None."""
+    now = time.time()
+    if not sess.get('ready'):
+        return 'abandoned setup' if now - sess.get('created_at', now) > 60 else None
+    if any(j['kind'] == kind for j in state['active_jobs'].values()) or any(w['kind'] == kind for w in state['waiters'].values()):
+        return None
+    if sess.get('idle_since') is None:
+        return None
+    idle_for = now - sess['idle_since']
+    limit_s = float(sess.get('idle_limit_s') or idle_seconds(kind))
+    return f'idle {idle_for:.0f}s >= {limit_s:.0f}s' if idle_for >= limit_s else None
+
+
+def stop_if_due(kind, name):
+    """Stop session ``name`` if it is still idle/abandoned, holding the setup lock so no ensure() adopts it meanwhile."""
+    with file_lock(POOL_DIR / f'setup-{kind}.lock', blocking=False) as got:
+        if not got:  # an ensure() is allocating or reusing this kind right now; look again next tick
+            return
+        with file_lock(POOL_LOCK_PATH):
+            state = load_state()
+            sess = state['sessions'].get(kind)
+            reason = stop_reason(state, kind, sess) if sess and sess['name'] == name else None
+            if reason is None:
+                return
+            del state['sessions'][kind]
+            save_state(state)
+        watchdog_log(f'stopping {kind} session {name} ({reason})')
+        ok, raw = stop_session(name)
+        watchdog_log(f'stopped {name}: verified={ok}; sessions={raw.splitlines()[0] if raw else "empty"}')
+        if not ok:  # keep tracking it as an abandoned VM so the next tick retries the stop
+            with file_lock(POOL_LOCK_PATH):
+                state = load_state()
+                state['sessions'].setdefault(kind, {'name': name, 'kind': kind, 'ready': False,
+                                                    'created_at': 0, 'idle_since': None})
+                save_state(state)
+
+
+def watchdog_tick():
+    """One pass: reap dead callers, stop due sessions. Returns (pool still has work, shortest idle limit in s)."""
+    with file_lock(POOL_LOCK_PATH):
+        state = load_state()
+        orphans, changed = reap_dead_entries(state)
+        if changed:
+            save_state(state)
+    if orphans:
+        watchdog_log(f'reaping {len(orphans)} orphaned remote job(s)')
+        cleanup_orphans(orphans)
+    for kind, sess in list(state['sessions'].items()):
+        stop_if_due(kind, sess['name'])
+    with file_lock(POOL_LOCK_PATH):
+        state = load_state()
+    busy = bool(state['sessions'] or state['active_jobs'] or state['waiters'])
+    limits = [float(s.get('idle_limit_s') or idle_seconds(k)) for k, s in state['sessions'].items()]
+    return busy, min(limits or [idle_seconds('highmem'), idle_seconds('l4')])
+
+
 def run_watchdog():
-    """Detached background loop: reaps dead callers, stops idle sessions after N min, exits when pool is empty."""
+    """Detached background loop: reaps dead callers, stops idle sessions after N min, exits when the pool is empty."""
     with file_lock(WATCHDOG_LOCK_PATH, blocking=False) as acquired:
         if not acquired:
             return 0
@@ -1489,62 +1562,18 @@ def run_watchdog():
         empty_ticks = 0
         try:
             while True:
-                to_stop = []
-                orphans = []
-                has_work = False
-                with file_lock(POOL_LOCK_PATH):
-                    state = load_state()
-                    orphans, changed = reap_dead_entries(state)
-                    now = time.time()
-                    for kind, sess in list(state['sessions'].items()):
-                        if not sess.get('ready'):
-                            # Check if setup lock is still held; if not and older than 60s, it's a dead setup.
-                            with file_lock(POOL_DIR / f'setup-{kind}.lock', blocking=False) as free:
-                                if free and now - sess.get('created_at', now) > 60:
-                                    to_stop.append((kind, sess['name'], 'abandoned setup'))
-                                    del state['sessions'][kind]
-                                    changed = True
-                                else:
-                                    has_work = True
-                            continue
-                        has_work = True
-                        active = [j for j in state['active_jobs'].values() if j['kind'] == kind]
-                        waiters = [w for w in state['waiters'].values() if w['kind'] == kind]
-                        if not active and not waiters and sess.get('idle_since') is not None:
-                            idle_for = now - sess['idle_since']
-                            limit_s = float(sess.get('idle_limit_s') or idle_seconds(kind))
-                            if idle_for >= limit_s:
-                                to_stop.append((kind, sess['name'], f'idle {idle_for:.0f}s >= {limit_s:.0f}s'))
-                                del state['sessions'][kind]
-                                changed = True
-                    if state['active_jobs'] or state['waiters']:
-                        has_work = True
-                    if changed:
-                        save_state(state)
-
-                if orphans:
-                    watchdog_log(f'reaping {len(orphans)} orphaned remote job(s)')
-                    cleanup_orphans(orphans)
-
-                for kind, session_name, reason in to_stop:
-                    watchdog_log(f'stopping {kind} session {session_name} ({reason})')
-                    # Acquire setup lock briefly so we don't race a concurrent ensure().
-                    with file_lock(POOL_DIR / f'setup-{kind}.lock'):
-                        ok, raw = stop_session(session_name)
-                        watchdog_log(f'stopped {session_name}: verified={ok}; sessions={raw.splitlines()[0] if raw else "empty"}')
-
-                if not has_work and not to_stop:
-                    empty_ticks += 1
-                    if empty_ticks >= 2:
-                        watchdog_log('no active sessions or waiters; exiting cleanly')
-                        return 0
-                else:
-                    empty_ticks = 0
-
+                limit_s = 60.0
+                try:
+                    busy, limit_s = watchdog_tick()
+                except Exception as exc:  # a hung or failing Colab CLI call must never end the watchdog while a VM may bill
+                    watchdog_log(f'tick failed, will retry: {exc!r}')
+                    busy = True
+                empty_ticks = 0 if busy else empty_ticks + 1
+                if empty_ticks >= 2:
+                    watchdog_log('no active sessions or waiters; exiting cleanly')
+                    return 0
                 # Sleep shorter when an idle timeout is small (e.g. during tests).
-                limits = [float(s.get('idle_limit_s') or idle_seconds(k)) for k, s in state['sessions'].items()] or [idle_seconds('highmem'), idle_seconds('l4')]
-                sleep_s = min(10.0, max(2.0, min(limits) / 6.0))
-                time.sleep(sleep_s)
+                time.sleep(min(10.0, max(2.0, limit_s / 6.0)))
         finally:
             with file_lock(POOL_LOCK_PATH):
                 state = load_state()
@@ -1750,18 +1779,21 @@ def ensure(kind, *, seed_path=None, env=None, create=True):
         # 3. Allocate fresh VM + one-time setup
         session_name = f'mcy-pool-{kind}-{time.strftime("%m%d-%H%M%S")}-{secrets.token_hex(2)}'
         t_vm = time.monotonic()
-        allocate_vm(kind, session_name, env=env)
-        # Re-read actual session name in case allocate_vm rotated on retry.
-        with file_lock(POOL_LOCK_PATH):
-            session_name = load_state()['sessions'][kind]['name']
-        vm_up_s = round(time.monotonic() - t_vm, 2)
-        usage_now = get_usage(env=env)
-        print(f'[colab-pool] {kind} VM up in {vm_up_s:.1f}s (session={session_name}, '
-              f'rate={usage_now["rate_per_hr"]}/hr, balance={usage_now["balance"]} CU)', flush=True)
-
-        t_setup = time.monotonic()
         tmp_cfg = POOL_DIR / f'_setup_cfg_{os.getpid()}.json'
+        # Start the watchdog before any VM exists: if this caller is killed without cleanup, the unready
+        # state record lets the watchdog stop the half-built VM.
+        ensure_watchdog()
         try:
+            allocate_vm(kind, session_name, env=env)
+            # Re-read actual session name in case allocate_vm rotated on retry.
+            with file_lock(POOL_LOCK_PATH):
+                session_name = load_state()['sessions'][kind]['name']
+            vm_up_s = round(time.monotonic() - t_vm, 2)
+            usage_now = get_usage(env=env)
+            print(f'[colab-pool] {kind} VM up in {vm_up_s:.1f}s (session={session_name}, '
+                  f'rate={usage_now["rate_per_hr"]}/hr, balance={usage_now["balance"]} CU)', flush=True)
+
+            t_setup = time.monotonic()
             tmp_cfg.write_text(json.dumps({
                 'kind': kind,
                 'repo_url': REPO_URL,
@@ -1783,7 +1815,7 @@ def ensure(kind, *, seed_path=None, env=None, create=True):
 
             rc, _, ready_info = exec_snippet(session_name, REMOTE_SETUP_SCRIPT, timeout=1800, env=env, stream=True)
             if rc != 0 or not isinstance(ready_info, dict):
-                raise RuntimeError(f'One-time VM setup failed on {session_name} (rc={rc})')
+                raise ColabUnavailableError(f'One-time VM setup failed on {session_name} (rc={rc})')
 
             upload_pool_scripts(session_name, kind, env=env)
             setup_s = round(time.monotonic() - t_setup, 2)
@@ -1819,12 +1851,17 @@ def ensure(kind, *, seed_path=None, env=None, create=True):
             # Never leave a broken half-set-up VM running.
             prev = signal.signal(signal.SIGINT, signal.SIG_IGN)
             try:
-                stop_session(session_name, env=env)
                 with file_lock(POOL_LOCK_PATH):
-                    state = load_state()
-                    if state['sessions'].get(kind, {}).get('name') == session_name:
-                        del state['sessions'][kind]
-                        save_state(state)
+                    # allocate_vm may have rotated the name; it clears the record itself when it gives up.
+                    stale = load_state()['sessions'].get(kind, {}).get('name')
+                if stale:
+                    stopped, _ = stop_session(stale, env=env)
+                    if stopped:  # else keep the unready record so the watchdog retries the stop
+                        with file_lock(POOL_LOCK_PATH):
+                            state = load_state()
+                            if state['sessions'].get(kind, {}).get('name') == stale:
+                                del state['sessions'][kind]
+                                save_state(state)
             finally:
                 signal.signal(signal.SIGINT, prev)
             raise
