@@ -32,7 +32,7 @@ MACHINES = {
 }
 DEFAULT_MACHINE = 'highmem'
 
-REMOTE_DRIVER = r'''
+REMOTE_COMMON = r'''
 import importlib.util
 import json
 import os
@@ -51,9 +51,9 @@ OUT_TAR = Path('/content/download.tar.gz')
 STAGE = Path('/content/out_stage')
 
 
-def run(cmd, cwd=None, check=True):
+def run(cmd, cwd=None, check=True, env=None):
     print(f'[colab-driver] $ {" ".join(map(str, cmd))}', flush=True)
-    proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding='utf-8', errors='replace')
     for line in proc.stdout:
         sys.stdout.write(line)
@@ -110,24 +110,72 @@ def hw_info():
     return info
 
 
-def assemble_linux_runtime(repo, commit):
+def clone_and_checkout(job, sparse_dirs=('src', 'gradle', 'scripts'), prefetch_main=True):
+    t0 = time.monotonic()
+    if REPO.exists():
+        shutil.rmtree(REPO)
+    repo_str = str(REPO)
+    run(['git', 'clone', '--filter=blob:none', '--no-checkout', '--progress', job['repo_url'], repo_str])
+    run(['git', '-C', repo_str, 'sparse-checkout', 'set', '--cone', *sparse_dirs])
+    if job['has_bundle']:
+        run(['git', '-C', repo_str, 'fetch', str(BUNDLE_PATH), 'HEAD'])
+        run(['git', '-C', repo_str, 'checkout', '--detach', '--progress', 'FETCH_HEAD'])
+    else:
+        run(['git', '-C', repo_str, 'checkout', '--detach', '--progress', job['commit']])
+    actual = subprocess.check_output(['git', '-C', repo_str, 'rev-parse', 'HEAD'], text=True).strip()
+    if actual != job['commit']:
+        raise RuntimeError(f'Checked out {actual}, expected {job["commit"]}')
+    if prefetch_main:
+        # Batch-fetch only the origin/main blobs that differ from HEAD (read by smoke_museum's warn_smoke_drift)
+        # so git archive does not trigger slow one-by-one promisor fetches on a partial clone.
+        diff = subprocess.run(
+            ['git', '-C', repo_str, 'diff', '--raw', '--no-abbrev', 'HEAD', 'origin/main', '--',
+             'scripts', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/care_collision.json',
+             'src/main/resources/data/minecraft/worldgen/structure'],
+            capture_output=True, text=True)
+        if diff.returncode == 0:
+            oids = []
+            for line in diff.stdout.splitlines():
+                parts = line.split()
+                if len(parts) >= 4 and parts[3] != '0' * 40:
+                    oids.append(parts[3])
+            if oids:
+                print(f'[colab-driver] Prefetching {len(oids)} origin/main blob(s)', flush=True)
+                subprocess.run(['git', '-C', repo_str, 'fetch', '--no-tags', '--no-write-fetch-head', 'origin', *oids],
+                               check=False, capture_output=True)
+    return actual, round(time.monotonic() - t0, 2)
+
+
+def ensure_nbtlib():
+    if importlib.util.find_spec('nbtlib') is None:
+        if shutil.which('uv'):
+            run(['uv', 'pip', 'install', '--system', '--quiet', 'nbtlib'])
+        else:
+            run([sys.executable, '-m', 'pip', 'install', '-q', 'nbtlib'])
+
+
+def assemble_linux_runtime(repo, commit, mode='server'):
     moddev = repo / 'build/moddev'
     runtime = repo / '.local/setup/runtime-colab'
     if runtime.exists():
         shutil.rmtree(runtime)
     runtime.mkdir(parents=True)
 
-    # Copy the NeoForge server launch files into the client* layout expected by headless_server.installed_runtime().
-    shutil.copy2(moddev / 'serverLog4j2.xml', runtime / 'clientLog4j2.xml')
-    shutil.copy2(moddev / 'serverLegacyClasspath.txt', runtime / 'clientLegacyClasspath.txt')
+    prefix = 'client' if mode == 'client' else 'server'
+    # Copy the NeoForge launch files into the client* layout expected by headless_server.installed_runtime().
+    shutil.copy2(moddev / f'{prefix}Log4j2.xml', runtime / 'clientLog4j2.xml')
+    shutil.copy2(moddev / f'{prefix}LegacyClasspath.txt', runtime / 'clientLegacyClasspath.txt')
 
-    vm_text = (moddev / 'serverRunVmArgs.txt').read_text(encoding='utf-8')
-    vm_text = vm_text.replace(str(moddev / 'serverLog4j2.xml'), str(runtime / 'clientLog4j2.xml'))
-    vm_text = vm_text.replace(str(moddev / 'serverLegacyClasspath.txt'), str(runtime / 'clientLegacyClasspath.txt'))
-    (runtime / 'clientRunVmArgs.txt').write_text(vm_text, encoding='utf-8')
+    vm_text = (moddev / f'{prefix}RunVmArgs.txt').read_text(encoding='utf-8')
+    vm_text = vm_text.replace(str(moddev / f'{prefix}Log4j2.xml'), str(runtime / 'clientLog4j2.xml'))
+    vm_text = vm_text.replace(str(moddev / f'{prefix}LegacyClasspath.txt'), str(runtime / 'clientLegacyClasspath.txt'))
+    # Strip any surrounding quotes on single-line path values (e.g. -p module path).
+    vm_lines = [strip_quotes(line) if os.pathsep in line else line for line in vm_text.splitlines()]
+    (runtime / 'clientRunVmArgs.txt').write_text('\n'.join(vm_lines) + '\n', encoding='utf-8')
 
-    prog_lines = [line for line in (moddev / 'serverRunProgramArgs.txt').read_text(encoding='utf-8').splitlines()
-                  if line.strip() != '--nogui']
+    prog_lines = (moddev / f'{prefix}RunProgramArgs.txt').read_text(encoding='utf-8').splitlines()
+    if mode == 'server':
+        prog_lines = [line for line in prog_lines if line.strip() != '--nogui']
     (runtime / 'clientRunProgramArgs.txt').write_text('\n'.join(prog_lines) + '\n', encoding='utf-8')
 
     mod = runtime / 'mod'
@@ -137,10 +185,10 @@ def assemble_linux_runtime(repo, commit):
 
     classes_dir = (repo / 'build/classes/java/main').resolve()
     resources_dir = (repo / 'build/resources/main').resolve()
-    cp_lines = [line.strip() for line in (moddev / 'serverRunClasspath.txt').read_text(encoding='utf-8').splitlines()
+    cp_lines = [line.strip() for line in (moddev / f'{prefix}RunClasspath.txt').read_text(encoding='utf-8').splitlines()
                 if line.strip() and not line.startswith('#')]
     if len(cp_lines) < 2 or cp_lines[0] != '-classpath':
-        raise RuntimeError(f'Unexpected serverRunClasspath.txt format: {cp_lines[:2]}')
+        raise RuntimeError(f'Unexpected {prefix}RunClasspath.txt format: {cp_lines[:2]}')
     raw_entries = strip_quotes(cp_lines[1]).split(os.pathsep)
     mapped = []
     seen_mod = False
@@ -158,6 +206,16 @@ def assemble_linux_runtime(repo, commit):
 
     (runtime / 'mcyukkuri-runtime.json').write_text(json.dumps({'commit': commit}, indent=2) + '\n', encoding='utf-8')
 
+    if mode == 'client':
+        # Link gson/joml jars into a real .local/gradle-home dir so pose_check.py's rglob() finds them without traversing symlinks.
+        gradle_home = Path.home() / '.gradle'
+        deps_dir = repo / '.local/gradle-home/pose-deps'
+        deps_dir.mkdir(parents=True, exist_ok=True)
+        for jar_name in ('gson-2.10.1.jar', 'joml-1.10.5.jar'):
+            matches = sorted(gradle_home.rglob(jar_name)) if gradle_home.is_dir() else []
+            if matches:
+                link_or_copy(matches[0], deps_dir / jar_name)
+
     java_path = Path(shutil.which('java')).resolve()
     cfg_path = repo / '.local/experimental-map/museum-runtime.json'
     cfg_path.parent.mkdir(parents=True, exist_ok=True)
@@ -169,6 +227,17 @@ def assemble_linux_runtime(repo, commit):
     return runtime, java_path
 
 
+def pack_stage(stage=STAGE, out_tar=OUT_TAR):
+    if out_tar.exists():
+        out_tar.unlink()
+    with tarfile.open(out_tar, 'w:gz', compresslevel=1) as tar:
+        for path in sorted(stage.rglob('*')):
+            if path.is_file():
+                tar.add(path, arcname=path.relative_to(stage).as_posix())
+    return out_tar.stat().st_size
+'''
+
+REMOTE_DRIVER = REMOTE_COMMON + r'''
 def parse_log_timestamps(latest_log):
     """Extract millisecond timestamps for server start, museum build complete, and end from latest.log."""
     ts_re = re.compile(r'^\[[^\]]*\s(\d{2}):(\d{2}):(\d{2})\.(\d{3})\]')
@@ -218,49 +287,15 @@ def main():
     print(f'[colab-driver] VM: {json.dumps(info)}', flush=True)
 
     # 1. Clone and check out exact commit
-    t0 = time.monotonic()
-    if REPO.exists():
-        shutil.rmtree(REPO)
-    run(['git', 'clone', '--filter=blob:none', '--no-checkout', '--progress', job['repo_url'], str(REPO)])
-    run(['git', '-C', str(repo_str := str(REPO)), 'sparse-checkout', 'set', '--cone', 'src', 'gradle', 'scripts'])
-    if job['has_bundle']:
-        run(['git', '-C', repo_str, 'fetch', str(BUNDLE_PATH), 'HEAD'])
-        run(['git', '-C', repo_str, 'checkout', '--detach', '--progress', 'FETCH_HEAD'])
-    else:
-        run(['git', '-C', repo_str, 'checkout', '--detach', '--progress', job['commit']])
-    actual = subprocess.check_output(['git', '-C', repo_str, 'rev-parse', 'HEAD'], text=True).strip()
-    if actual != job['commit']:
-        raise RuntimeError(f'Checked out {actual}, expected {job["commit"]}')
-    # Batch-fetch only the origin/main blobs that differ from HEAD (read by smoke_museum's warn_smoke_drift)
-    # so git archive does not trigger slow one-by-one promisor fetches on a partial clone.
-    diff = subprocess.run(
-        ['git', '-C', repo_str, 'diff', '--raw', '--no-abbrev', 'HEAD', 'origin/main', '--',
-         'scripts', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/care_collision.json',
-         'src/main/resources/data/minecraft/worldgen/structure'],
-        capture_output=True, text=True)
-    if diff.returncode == 0:
-        oids = []
-        for line in diff.stdout.splitlines():
-            parts = line.split()
-            if len(parts) >= 4 and parts[3] != '0' * 40:
-                oids.append(parts[3])
-        if oids:
-            print(f'[colab-driver] Prefetching {len(oids)} origin/main blob(s)', flush=True)
-            subprocess.run(['git', '-C', repo_str, 'fetch', '--no-tags', '--no-write-fetch-head', 'origin', *oids],
-                           check=False, capture_output=True)
-    timing['clone_s'] = round(time.monotonic() - t0, 2)
+    actual, timing['clone_s'] = clone_and_checkout(job, sparse_dirs=('src', 'gradle', 'scripts'), prefetch_main=True)
 
     # 2. Python deps + Gradle build + Linux museum-runtime assembly
     t1 = time.monotonic()
-    if importlib.util.find_spec('nbtlib') is None:
-        if shutil.which('uv'):
-            run(['uv', 'pip', 'install', '--system', '--quiet', 'nbtlib'])
-        else:
-            run([sys.executable, '-m', 'pip', 'install', '-q', 'nbtlib'])
+    ensure_nbtlib()
     gradlew = REPO / 'gradlew'
     os.chmod(gradlew, 0o755)
     run([str(gradlew), 'prepareServerRun', 'createServerLaunchScript', 'classes', '--no-daemon', '--console=plain'], cwd=REPO)
-    assemble_linux_runtime(REPO, actual)
+    assemble_linux_runtime(REPO, actual, mode='server')
     timing['gradle_and_runtime_s'] = round(time.monotonic() - t1, 2)
     timing['setup_build_s'] = round(timing['clone_s'] + timing['gradle_and_runtime_s'], 2)
 
@@ -388,13 +423,8 @@ def main():
     }
     (STAGE / 'colab_result.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 
-    if OUT_TAR.exists():
-        OUT_TAR.unlink()
-    with tarfile.open(OUT_TAR, 'w:gz') as tar:
-        for path in sorted(STAGE.rglob('*')):
-            if path.is_file():
-                tar.add(path, arcname=path.relative_to(STAGE).as_posix())
-    print(f'[colab-driver] Staged {OUT_TAR} ({OUT_TAR.stat().st_size} bytes), smoke_exit_code={smoke_rc}', flush=True)
+    size = pack_stage()
+    print(f'[colab-driver] Staged {OUT_TAR} ({size} bytes), smoke_exit_code={smoke_rc}', flush=True)
 
 
 if __name__ == '__main__':
@@ -490,82 +520,64 @@ def stop_session(session_name):
     return True, sessions_out
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--worktree', type=Path, help='Run this worktree HEAD on Colab (must have no uncommitted changes)')
-    parser.add_argument('--layout', action='store_true', help='Check the generated world of every scene instead of smoke expectations')
-    parser.add_argument('--repeat', type=int, default=1, help='Run every scene N times in one server session')
-    parser.add_argument('--seed', type=int, help='Session seed forwarded to smoke_museum.py')
-    parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene')
-    parser.add_argument('--machine', choices=sorted(MACHINES), default=DEFAULT_MACHINE,
-                        help=f'Colab machine shape (default: {DEFAULT_MACHINE})')
-    parser.add_argument('scenes', nargs='*', help='Scene IDs (default: all scenes with smoke metadata)')
-    args = parser.parse_args()
-
-    if args.repeat < 1 or (args.layout and args.repeat > 1):
-        parser.error('--repeat must be >= 1; --layout takes no --repeat > 1')
-
+def require_clean_worktree(worktree_arg, purpose='Colab job'):
     cli = Path(colab_cli())
     if not cli.is_file():
         raise FileNotFoundError(f'Colab CLI wrapper not found: {cli} (override with {CLI_ENV})')
-
-    source = server.ROOT if args.worktree is None else args.worktree.resolve(strict=True)
+    source = server.ROOT if worktree_arg is None else worktree_arg.resolve(strict=True)
     if git(source, 'status', '--porcelain'):
-        raise RuntimeError(f'Worktree {source} has uncommitted changes; commit them before running Colab smoke.')
+        raise RuntimeError(f'Worktree {source} has uncommitted changes; commit them before running {purpose}.')
+    return source
 
-    validate_scenes_locally(source, args.scenes, args.layout)
 
+def run_colab_job(source, machine, session_prefix, job_payload, driver_script, stage_dir, *,
+                  extract_to=None, extra_uploads=(), timeout=1800, label='Colab job'):
+    """Provision a Colab VM, ship the committed revision via git bundle, execute driver_script, download results, and always stop the VM."""
     commit = git(source, 'rev-parse', 'HEAD')
     merge_base = git(source, 'merge-base', 'origin/main', 'HEAD')
     ahead_count = int(git(source, 'rev-list', '--count', f'{merge_base}..HEAD'))
 
-    timestamp = time.strftime('%Y%m%d-%H%M%S')
-    out_dir = server.COMMON / '.local/smoke' / f'colab-{timestamp}-{secrets.token_hex(2)}'
-    out_dir.mkdir(parents=True, exist_ok=False)
-
-    bundle_path = out_dir / '_changes.bundle'
-    driver_path = out_dir / '_remote_driver.py'
-    job_path = out_dir / '_job.json'
-    tar_path = out_dir / '_download.tar.gz'
+    stage_dir = Path(stage_dir)
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    bundle_path = stage_dir / '_changes.bundle'
+    driver_path = stage_dir / '_remote_driver.py'
+    job_path = stage_dir / '_job.json'
+    tar_path = stage_dir / '_download.tar.gz'
 
     has_bundle = ahead_count > 0
     if has_bundle:
         subprocess.run(['git', '-C', str(source), 'bundle', 'create', str(bundle_path), f'{merge_base}..HEAD'],
                        check=True, capture_output=True, text=True)
 
-    job = {
+    full_job = {
         'repo_url': REPO_URL,
         'commit': commit,
         'has_bundle': has_bundle,
-        'scenes': args.scenes,
-        'repeat': args.repeat,
-        'layout': args.layout,
-        'seed': args.seed,
-        'jfr': args.jfr,
+        **job_payload,
     }
-    job_path.write_text(json.dumps(job, indent=2) + '\n', encoding='utf-8')
-    driver_path.write_text(REMOTE_DRIVER, encoding='utf-8')
+    job_path.write_text(json.dumps(full_job, indent=2) + '\n', encoding='utf-8')
+    driver_path.write_text(driver_script, encoding='utf-8')
 
-    session_name = f'mcy-smoke-{time.strftime("%m%d-%H%M%S")}-{secrets.token_hex(2)}'
+    session_name = f'{session_prefix}-{time.strftime("%m%d-%H%M%S")}-{secrets.token_hex(2)}'
     t_total_start = time.monotonic()
     usage_before = get_usage()
     usage_during = None
     usage_after = None
     timings = {}
     session_created = False
-    smoke_rc = 1
-    result_summary = None
     stopped_clean = True
     sessions_after = ''
+    exec_rc = 1
+    download_ok = False
 
     def handle_sigterm(signum, frame):
         raise KeyboardInterrupt('Terminated')
 
     prev_sigterm = signal.signal(signal.SIGTERM, handle_sigterm)
     try:
-        print(f'Colab smoke: commit={commit[:9]} (ahead={ahead_count}) machine={args.machine} session={session_name}', flush=True)
+        print(f'{label}: commit={commit[:9]} (ahead={ahead_count}) machine={machine} session={session_name}', flush=True)
         t_vm = time.monotonic()
-        run_colab('new', '-s', session_name, *MACHINES[args.machine])
+        run_colab('new', '-s', session_name, *MACHINES[machine])
         session_created = True
         timings['vm_up_s'] = round(time.monotonic() - t_vm, 2)
         t_vm_live = time.monotonic()
@@ -578,10 +590,13 @@ def main():
         run_colab('upload', '-s', session_name, str(job_path), '/content/job.json')
         if has_bundle:
             run_colab('upload', '-s', session_name, str(bundle_path), '/content/changes.bundle')
+        for local_file, remote_path in extra_uploads:
+            run_colab('upload', '-s', session_name, str(local_file), remote_path)
         timings['upload_s'] = round(time.monotonic() - t_up, 2)
 
         t_exec = time.monotonic()
-        exec_res = run_colab('exec', '-s', session_name, '--timeout', '1800', '-f', str(driver_path), check=False)
+        exec_res = run_colab('exec', '-s', session_name, '--timeout', str(timeout), '-f', str(driver_path), check=False)
+        exec_rc = exec_res.returncode
         timings['exec_s'] = round(time.monotonic() - t_exec, 2)
 
         t_dl = time.monotonic()
@@ -589,14 +604,13 @@ def main():
         timings['download_s'] = round(time.monotonic() - t_dl, 2)
 
         if dl_res.returncode == 0 and tar_path.is_file():
+            download_ok = True
+            target = Path(extract_to) if extract_to is not None else stage_dir
+            target.mkdir(parents=True, exist_ok=True)
             with tarfile.open(tar_path, 'r:gz') as tar:
-                tar.extractall(out_dir, filter='data')
-            result_file = out_dir / 'colab_result.json'
-            if result_file.is_file():
-                result_summary = json.loads(result_file.read_text(encoding='utf-8'))
-                smoke_rc = int(result_summary['smoke_exit_code'])
-        elif exec_res.returncode != 0:
-            raise RuntimeError(f'Remote driver exited {exec_res.returncode} and produced no download archive.')
+                tar.extractall(target, filter='data')
+        elif exec_rc != 0:
+            raise RuntimeError(f'Remote driver exited {exec_rc} and produced no download archive.')
         else:
             raise RuntimeError(f'Download failed with exit code {dl_res.returncode}.')
 
@@ -626,33 +640,98 @@ def main():
     cu_est = (round(usage_during['rate_per_hr'] * (timings.get('vm_active_s', 0) / 3600.0), 4)
               if usage_during and usage_during['rate_per_hr'] is not None else None)
 
-    meta = {
+    return {
         'commit': commit,
+        'ahead_count': ahead_count,
         'source': str(source),
-        'machine': args.machine,
+        'machine': machine,
         'session': session_name,
         'stopped_clean': stopped_clean,
         'sessions_after': sessions_after,
         'local_timings': timings,
-        'remote_timings': result_summary.get('timing') if result_summary else None,
-        'vm': result_summary.get('vm') if result_summary else None,
         'usage_before': usage_before,
         'usage_during': usage_during,
         'usage_after': usage_after,
         'cu_spent_delta': cu_delta,
         'cu_spent_est': cu_est,
+        'exec_rc': exec_rc,
+        'download_ok': download_ok,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--worktree', type=Path, help='Run this worktree HEAD on Colab (must have no uncommitted changes)')
+    parser.add_argument('--layout', action='store_true', help='Check the generated world of every scene instead of smoke expectations')
+    parser.add_argument('--repeat', type=int, default=1, help='Run every scene N times in one server session')
+    parser.add_argument('--seed', type=int, help='Session seed forwarded to smoke_museum.py')
+    parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene')
+    parser.add_argument('--machine', choices=sorted(MACHINES), default=DEFAULT_MACHINE,
+                        help=f'Colab machine shape (default: {DEFAULT_MACHINE})')
+    parser.add_argument('scenes', nargs='*', help='Scene IDs (default: all scenes with smoke metadata)')
+    args = parser.parse_args()
+
+    if args.repeat < 1 or (args.layout and args.repeat > 1):
+        parser.error('--repeat must be >= 1; --layout takes no --repeat > 1')
+
+    source = require_clean_worktree(args.worktree, purpose='Colab smoke')
+    validate_scenes_locally(source, args.scenes, args.layout)
+
+    timestamp = time.strftime('%Y%m%d-%H%M%S')
+    out_dir = server.COMMON / '.local/smoke' / f'colab-{timestamp}-{secrets.token_hex(2)}'
+    out_dir.mkdir(parents=True, exist_ok=False)
+
+    run_info = run_colab_job(
+        source=source,
+        machine=args.machine,
+        session_prefix='mcy-smoke',
+        job_payload={
+            'scenes': args.scenes,
+            'repeat': args.repeat,
+            'layout': args.layout,
+            'seed': args.seed,
+            'jfr': args.jfr,
+        },
+        driver_script=REMOTE_DRIVER,
+        stage_dir=out_dir,
+        extract_to=out_dir,
+        timeout=1800,
+        label='Colab smoke',
+    )
+
+    result_file = out_dir / 'colab_result.json'
+    result_summary = json.loads(result_file.read_text(encoding='utf-8')) if result_file.is_file() else None
+    smoke_rc = int(result_summary['smoke_exit_code']) if result_summary else 1
+    timings = run_info['local_timings']
+    usage_during = run_info['usage_during']
+
+    meta = {
+        'commit': run_info['commit'],
+        'source': run_info['source'],
+        'machine': run_info['machine'],
+        'session': run_info['session'],
+        'stopped_clean': run_info['stopped_clean'],
+        'sessions_after': run_info['sessions_after'],
+        'local_timings': timings,
+        'remote_timings': result_summary.get('timing') if result_summary else None,
+        'vm': result_summary.get('vm') if result_summary else None,
+        'usage_before': run_info['usage_before'],
+        'usage_during': usage_during,
+        'usage_after': run_info['usage_after'],
+        'cu_spent_delta': run_info['cu_spent_delta'],
+        'cu_spent_est': run_info['cu_spent_est'],
         'smoke_exit_code': smoke_rc,
     }
     (out_dir / 'colab_meta.json').write_text(json.dumps(meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 
     if result_summary and result_summary.get('results_scenes'):
         print_table(result_summary['results_scenes'],
-                    f'Colab Results {commit[:9]} ({args.machine}, fate checker {result_summary.get("checker")}):')
+                    f'Colab Results {run_info["commit"][:9]} ({args.machine}, fate checker {result_summary.get("checker")}):')
     print(f'Colab output saved to {out_dir}', flush=True)
     print(f'Colab wall={timings["total_wall_s"]:.1f}s vm_up={timings.get("vm_up_s", 0):.1f}s '
           f'dl={timings.get("download_s", 0):.1f}s cu_rate={usage_during["rate_per_hr"] if usage_during else None}/hr '
-          f'cu_delta={cu_delta} cu_est={cu_est}', flush=True)
-    return smoke_rc if stopped_clean else 1
+          f'cu_delta={run_info["cu_spent_delta"]} cu_est={run_info["cu_spent_est"]}', flush=True)
+    return smoke_rc if run_info['stopped_clean'] else 1
 
 
 if __name__ == '__main__':

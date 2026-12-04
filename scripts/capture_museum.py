@@ -5,12 +5,18 @@ from contextlib import contextmanager
 import importlib
 import json
 import math
-import msvcrt
+import os
 import secrets
+import shlex
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+if os.name == 'nt':
+    import msvcrt
+else:
+    import fcntl
 
 sys.dont_write_bytecode = True
 import smoke_museum as smoke
@@ -25,23 +31,35 @@ SCREENS = ('care', 'care_busy', 'care_inspect', 'care_observe', 'care_lineage', 
 
 @contextmanager
 def capture_lock():
-    """One capture across all worktrees; Windows releases the file lock if its runner exits."""
+    """One capture across all worktrees; OS releases the file lock if its runner exits."""
     path = server.COMMON / '.local/captures/capture.lock'
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('a+b') as lock:
         lock.seek(0)
         print(f'Acquiring capture lock (waiting if busy): {path}', flush=True)
-        while True:
+        if os.name == 'nt':
+            while True:
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except PermissionError:
+                    time.sleep(1)
             try:
-                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-                break
-            except PermissionError:
-                time.sleep(1)
-        try:
-            yield
-        finally:
-            lock.seek(0)
-            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                yield
+            finally:
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            while True:
+                try:
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    time.sleep(1)
+            try:
+                yield
+            finally:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
 
 
 def capture_ticks(capture):
@@ -57,7 +75,7 @@ def client_command(runtime, java, instance, mod, output, size):
     vm = [arg for arg in server.read_args_file(runtime / 'clientRunVmArgs.txt')
           if not arg.startswith('-Dneoforge.enableGameTest')]
     cp = server.read_args_file(runtime / 'clientRunClasspath.txt')[:2]
-    cp[1] = ';'.join(str(mod) if Path(entry) == runtime / 'mod' else entry for entry in cp[1].split(';'))
+    cp[1] = os.pathsep.join(str(mod) if Path(entry) == runtime / 'mod' else entry for entry in cp[1].split(os.pathsep))
     prog = server.read_args_file(runtime / 'clientRunProgramArgs.txt')
     prog[prog.index('--gameDir') + 1] = str(instance)
     return ([str(java), '-Xmx6G'] + server.quiet_jvm_args() + vm + cp + [f'-Dfml.modFolders=mcyukkuri%%{mod}',
@@ -296,15 +314,19 @@ def capture(parser, args):
         scenes=scene_ids, screens=args.screen, gui_scale=args.gui_scale, lang=args.lang, size=args.size, smoke_commands=args.smoke_commands,
         magnifier_distances=args.magnifier_distances, vantage=args.vantage, self_check=True), indent=2), encoding='utf-8')
     command = client_command(runtime, java, instance, mod, output, args.size)
+    if os.name != 'nt' and os.environ.get('MCY_CLIENT_WRAPPER'):
+        command = shlex.split(os.environ['MCY_CLIENT_WRAPPER']) + command
     server.wait_closed(not args.no_wait)
-    startup = subprocess.STARTUPINFO()
-    startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-    startup.wShowWindow = 0
+    spawn = {}
+    if os.name == 'nt':
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startup.wShowWindow = 0
+        spawn = dict(startupinfo=startup, creationflags=subprocess.CREATE_NO_WINDOW)
     print(f'Capture output: {output}', flush=True)
     with (output / 'stdout.log').open('wb') as log:
         proc = subprocess.Popen(command, cwd=instance, stdin=subprocess.DEVNULL, stdout=log,
-                                stderr=subprocess.STDOUT, startupinfo=startup,
-                                creationflags=subprocess.CREATE_NO_WINDOW)
+                                stderr=subprocess.STDOUT, **spawn)
         try:
             # World generation/loading plus real-time scene duration; no tick sprint during visual capture.
             timeout = 600 + sum(entry['ticks'][-1] / args.tick_rate * 3 for entry in plan)
