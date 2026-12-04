@@ -104,6 +104,9 @@ def setup_gl_and_deps(mode, size):
     javac_bin = shutil.which('javac')
     if javac_bin:
         run_env['JAVA_HOME'] = str(Path(javac_bin).resolve().parent.parent)
+    # Silence OpenJDK 21 cgroup warnings on stdout inside Colab's container so pose_client.py's JSON-lines reader parses cleanly.
+    existing_jdk_opts = run_env.get('JDK_JAVA_OPTIONS', '').strip()
+    run_env['JDK_JAVA_OPTIONS'] = f'{existing_jdk_opts} -Xlog:os+container=off'.strip()
 
     gl_info = {'has_nvidia_egl': has_nvidia_egl, 'backend': 'llvmpipe'}
     if has_nvidia_egl:
