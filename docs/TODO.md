@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| HS-15 自由试玩院录像演示与认窝 | `.worktrees/wp-sandbox-demo` | scripts/museum_scenarios_parts/06_house_town_street.py |
 
 ## 计划与优先级（12-04）
 
