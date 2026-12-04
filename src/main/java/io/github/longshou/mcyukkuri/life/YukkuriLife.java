@@ -1406,7 +1406,10 @@ public final class YukkuriLife {
             boolean bedRefused = targetBlock != null && !mayReturnToBed(targetBlock) && !dependentAtHome;
             if (bedRefused) targetBlock = null;
             if (targetBlock != null && !dependentAtHome && ( (shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) > .16) || !restable(entity.blockPosition())
-                    || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) { task = Task.HOME; pursuitTicks = 0; return true; }
+                    || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
+                if (spentHunterHere(entity.blockPosition())) targetBlock = null;
+                else { task = Task.HOME; pursuitTicks = 0; return true; }
+            }
             // A slave in the open pit, or shop stock kept without a bed (the oni shop's pens), curls up where it stands at rest
             // time: dry ground is all it has.
             boolean penSleep = (penned || targetBlock == null && entity.status().identity() == Identity.STOCK)

@@ -351,13 +351,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private boolean hungry() { return animal.life().canEat() && animal.life().nutrition() < huntLine(); }
     /**
-     * A homeless hungry hunter too spent to pounce lies down where it stands (the life sleep takes it, and its hunger no longer wakes it):
-     * below its rest line, and once asleep for the whole sleep (the life sleep's own hunger wake ends it), not a one-second nap that
-     * a fast sleep refill would end at the hunt line. A hunter with a home goes home to rest instead (canUse).
+     * A hungry hunter too spent to pounce lies down where it stands unless it has a real nest home it can still fly back to
+     * (the life sleep takes it, and its hunger no longer wakes it): below its rest line, and once asleep for the whole sleep
+     * (the life sleep's own hunger wake ends it), not a one-second nap that a fast sleep refill would end at the hunt line.
+     * A temporary roof cover (naturalHome) is not a nest, and a hunter already at its nest or too spent to fly home still rests where it stands.
      */
     public boolean spent() {
-        if (!EcologyRoutines.predator(animal) || !animal.family().adult() || animal.life().homeStand() != null || !hungry()) return false;
-        return animal.life().isSleeping() || animal.life().energy() < restLine();
+        if (!EcologyRoutines.predator(animal) || !animal.family().adult() || !hungry()) return false;
+        if (animal.life().isSleeping()) return true;
+        var home = animal.life().homeStand();
+        if (home != null && !animal.life().naturalHome() && !Task.RETURN.needsLanding(animal.life().energy())
+                && animal.distanceToSqr(Vec3.atBottomCenterOf(home)) > .64) return false;
+        return animal.life().energy() < restLine();
     }
     private double restLine() { return PredatorStamina.restLine(animal.life().personality().boldness()); }
     /**
@@ -675,7 +680,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean wildAdult = wildAdult();
         boolean roost = wildAdult && needsRoost(home);
         if (home != null && !roost && provisionChild() == null && !Task.RETURN.needsLanding(animal.life().energy())
-                && (order() == Order.RETURN || animal.life().energy() < 35 || level().isNight() || level().isRaining())
+                && (order() == Order.RETURN || (!animal.life().naturalHome() || !hungry())
+                        && (animal.life().energy() < 35 || level().isNight() || level().isRaining()))
                 && animal.distanceToSqr(Vec3.atBottomCenterOf(home)) > .64) {
             Vec3 feet = landingFeet(home);
             if (feet != null && outsideTerritories(foreignTerritories(home, 0), feet) && canDepart(feet)) {
