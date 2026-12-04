@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| HS-15 西棚水槽漫水惊吓全院 | `.worktrees/wp-sandbox-flood` | scripts/museum_fields.py,src/main/java/io/github/longshou/mcyukkuri/item/WashClothItem.java |
 
 ## 计划与优先级（12-04）
 
