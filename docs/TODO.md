@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 主人近处弹打时宠物有时乱逃不回窝 | `.worktrees/wp-nestroute-node0` | src/main/java/io/github/longshou/mcyukkuri/status/FlightPlanner.java,scripts/museum_scenarios_parts/06_house_town_street.py |
 
 ## 计划与优先级（12-04）
 
