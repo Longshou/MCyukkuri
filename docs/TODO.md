@@ -134,6 +134,7 @@
 5. `shop_kin_room`：main 上同样失败（无水边守卫、只认领一张床、胆小者出生点被挡），原因未查；补给守卫的噗咕路径因此没有冒烟覆盖。
 6. 守尸 BD-17 `carrion`：大胆的橙在伴侣濒死阶段原地反复停走一次（PROGRESS 失败，原因未查）。
 7. 非油症 `non_yukkuri_course`：12-04 冒烟 1/2（种子 4480852649239122029）旁观者只听见 1 次惨叫（检查要求至少 2 次），另一次通过；原因未查。
+8. 训诫过程 MD-31 `discipline_course`：种子 `7931279411696169157` 下胆大宠物（`11b435a3`）缺 `[command] nest sulk lookback=... facing=wall`，主线（`50bb6ed00`，Colab `.local/smoke/colab-20261204-232743-e406/failed/discipline_course-1.notrace.log`）与合入冒烟（`.local/reports/smoke-20261204/land-label-discipline.log`）均复现；原因：`owner_at dc_bold watch` 将静止假人停在 `dc_bold` 正西侧（`x=-608.98..-608.38, z=304.22..304.82`），`cmd_nest` 规划的向西地面路线顶住假人反复重试约 650 tick，直到 `owner_at dc_timid watch` 移走假人才绕回窝，抵达窝块（`came home`）仅早于 1200 tick 超时（`ended kind=NEST reason=deadline after=1200`）1 tick，来不及触发进窝回头面壁；同局 `PROGRESS=fail` 来自 `scn_hold` 暂留的三只待场宠物，主线相同。
 
 ## 流程与工具
 
