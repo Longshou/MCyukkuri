@@ -499,7 +499,7 @@ class House(Field):
 
     def _sandbox_yard(self):
         """23x19 fenced pet sandbox yard (vanilla blocks only): north 9x7 living cottage with glass windows and solid walls,
-        west 5x7 rain-cover tool shed with cauldron and waterlogged wash sink, east 5x7 shade canopy, southwest 3x3 cobble pad,
+        west 5x7 rain-cover tool shed with water cauldron for wash_cloth refill, east 5x7 shade canopy, southwest 3x3 cobble pad,
         south double gate with 6-block outer lawn, and north 24-block departure path."""
         sx, sz = self.spots['sandbox_yard']
         c = _Canvas(sx, sz)
@@ -532,7 +532,7 @@ class House(Field):
         c.box(-5, 4, -9, 3, 4, -3, 'minecraft:spruce_planks')
         c.put(-3, 3, -6, hanging)
         c.put(1, 3, -6, hanging)
-        # West rain-cover tool shed (5x7: dx -11..-7, dz -3..+3), cauldron + drown-proof waterlogged sink for wash_cloth refill.
+        # West rain-cover tool shed (5x7: dx -11..-7, dz -3..+3), water cauldron for wash_cloth refill (no flowing water).
         for x in (-11, -7):
             for z in (-3, 3):
                 c.box(x, 1, z, x, 3, z, log)
@@ -540,7 +540,6 @@ class House(Field):
         c.box(-11, 4, -3, -7, 4, 3, 'minecraft:spruce_slab[type=bottom]')
         c.put(-9, 3, 0, hanging)
         c.put(-10, 1, -2, 'minecraft:water_cauldron[level=3]')
-        c.put(-10, 1, -1, 'minecraft:stone_brick_stairs[facing=west,half=top,waterlogged=true]')
         # East shade canopy (5x7: dx +6..+10, dz -3..+3).
         for x in (6, 10):
             for z in (-3, 3):

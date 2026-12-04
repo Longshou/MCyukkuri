@@ -18,6 +18,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -33,6 +35,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -66,6 +71,26 @@ public final class WashClothItem extends Item {
     }
     @Override public InteractionResult useOn(UseOnContext context) {
         if(context.getPlayer()!=null&&!context.getPlayer().mayBuild())return InteractionResult.FAIL;
+        var blockState=context.getLevel().getBlockState(context.getClickedPos());
+        if(blockState.is(Blocks.WATER_CAULDRON)&&(context.getPlayer()==null||!context.getPlayer().isSecondaryUseActive())){
+            var stack=context.getItemInHand();
+            int before=water(stack);
+            if(before>=8)return InteractionResult.PASS;
+            if(!context.getLevel().isClientSide){
+                int cauldronBefore=blockState.getValue(LayeredCauldronBlock.LEVEL);
+                CustomData.update(DataComponents.CUSTOM_DATA,stack,data->data.putInt("Water",8));
+                LayeredCauldronBlock.lowerFillLevel(blockState,context.getLevel(),context.getClickedPos());
+                context.getLevel().playSound(null,context.getClickedPos(),SoundEvents.BOTTLE_FILL,SoundSource.BLOCKS,1,1);
+                context.getLevel().gameEvent(context.getPlayer(),GameEvent.FLUID_PICKUP,context.getClickedPos());
+                if(context.getPlayer()!=null){
+                    context.getPlayer().displayClientMessage(Component.translatable("care.mcyukkuri.cloth.wet"),true);
+                    GameplayLog.event(context.getPlayer(),"interaction",
+                            "wash_cloth refilled source=cauldron at={} water={} -> 8 cauldronLevel={} -> {}",
+                            context.getClickedPos(),before,cauldronBefore,cauldronBefore-1);
+                }
+            }
+            return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+        }
         if(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof HouseNestBlockEntity nest){
             if(!context.getLevel().isClientSide){
                 boolean dismantle=context.getPlayer()!=null&&context.getPlayer().isSecondaryUseActive();

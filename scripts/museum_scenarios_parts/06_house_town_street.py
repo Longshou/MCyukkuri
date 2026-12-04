@@ -3255,18 +3255,18 @@ def _sb_chest(dx, dz, title, entries):
 
 
 _SB_CHESTS = [
-    *_sb_chest(3, 8, '食水照料与玩具', [
+    *_sb_chest(3, 7, '食水照料与玩具', [
         ('mcyukkuri:custard_pudding', 16), ('minecraft:cookie', 16), ('mcyukkuri:oil_grain_regular', 16), ('minecraft:apple', 16),
         ('minecraft:water_bucket', 1), ('minecraft:water_bucket', 1),
         ('mcyukkuri:orange_juice', 8), ('mcyukkuri:flour_paste', 8), ('mcyukkuri:mold_remover', 8),
         ('mcyukkuri:swaddle_cloth', 4), ('mcyukkuri:glass_marble', 4), ('mcyukkuri:marisa_doll', 1),
     ]),
-    *_sb_chest(5, 8, '名分与收纳', [
+    *_sb_chest(5, 7, '名分与收纳', [
         ('mcyukkuri:badge_handbook', 1), ('mcyukkuri:yukkuri_carrier', 1), ('mcyukkuri:yukkuri_carrier_fine', 1),
         ('mcyukkuri:yukkuri_carrier_large', 1), ('minecraft:shears', 1), ('mcyukkuri:companion_cord', 1),
         ('mcyukkuri:yogurt_drink', 4), ('mcyukkuri:sleep_spray', 2), ('mcyukkuri:spicy_grain', 4),
     ]),
-    *_sb_chest(7, 8, '管教与束缚', [
+    *_sb_chest(7, 7, '管教与束缚', [
         ('mcyukkuri:pin_tool', 4), ('mcyukkuri:care_awl', 1), ('mcyukkuri:wrap_sling', 1), ('mcyukkuri:hanging_hook', 1),
         ('mcyukkuri:care_vibrator', 1), ('mcyukkuri:iron_enclosure', 1), ('minecraft:campfire', 1),
     ]),
@@ -3343,7 +3343,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
     '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/连问近况 4 次/躺下/展示臀部/摘徽章；'
     '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）R 盘问乖不乖或严厉盘问进嘴硬盘、放倒再滚动看硬地擦伤、开南门试禁出院；'
     '③屋里帕秋莉（胆小怕主）潜行轻摸、抱起、连训再连摸看台阶回升、连问近况 4 次；'
-    '④中庭脏污爱丽丝拿湿布连擦（西棚石槽可装水）、喂廉价与优质粮对照挑食、取还发带；'
+    '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
     '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；'
     '⑥⑦东棚妖梦母子：当母亲面用力抓小妖梦看护崽与松手舔舐、R 盘脱下襁褓布；'
     '⑧走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接与争宠和解。',
@@ -3357,9 +3357,10 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         block(-4, 0, -4, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"mcyukkuri:oil_grain_regular",count:8}]}'),
         block(-2, 0, -4, 'mcyukkuri:waterer{Water:4}'),
         doll('mcyukkuri:marisa_doll', 2, -4, 'sb_doll', yaw=180),
-        # West tool-shed restraint table, east canopy 2x2 family nest, courtyard empty bowl & waterer, 3 supply chests.
+        # West tool-shed restraint table, east canopy 2x2 family nest + child nest, courtyard empty bowl & waterer, 3 supply chests.
         block(-9, 0, 1, 'mcyukkuri:restraint_frame[occupied=false]'),
         *large_nest(7, -1, 'mcyukkuri:large_yukkuri_nest'),
+        block(9, 0, 1, 'mcyukkuri:yukkuri_nest[facing=south]'),
         block(3, 0, 3, 'mcyukkuri:food_bowl'),
         block(4, 0, 3, 'mcyukkuri:waterer'),
         *_SB_CHESTS,
@@ -3396,7 +3397,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         f'data modify entity {sel("sb_child")} YukkuriPet.Care merge value {{Swaddle:1b,SwaddleStyle:"knit"}}',
         _SB_PLAYER + f'data modify entity {sel("sb_child")} YukkuriPet.Care.WearOwner set from entity @s UUID',
         *_SB_HOTBAR],
-    at_spawn=[home('sb_clingy', -3, -7), home('sb_timid', 0, -7), home('sb_bold', -8, -1), home('sb_mother', 7, -1)],
+    at_spawn=[home('sb_clingy', -3, -7), home('sb_timid', 0, -7), home('sb_bold', -8, -1), home('sb_mother', 7, -1), home('sb_child', 9, 1)],
     spot='sandbox_yard', env=DAY, vantage=(0, 7, 180, 14, 0),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (
         ('sb_clingy', '①灵梦'), ('sb_bold', '②魔理沙'), ('sb_timid', '③帕秋莉'), ('sb_picky', '④爱丽丝'),
@@ -3417,7 +3418,8 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
                        r'\[course\][^\n]*disciplined beat=\S+ act=SCOLD ',
                        r'\[course\][^\n]*face_step from=\S+ to=\S+ by=RUB '],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled', r'penance begin',
-                       r'\[scenario\][^\n]*refused prefix=指定窝位', r'\[interaction\][^\n]*swaddle off reason=owner_changed']))
+                       r'\[scenario\][^\n]*refused prefix=指定窝位', r'\[interaction\][^\n]*swaddle off reason=owner_changed',
+                       r'\[weather\][^\n]*stage=FLOOD']))
 
 # ====================================================================================================== the care wheel's situation wheels
 # `yukkuri scenario wheel_open <pet> [full]` logs the wheel the server would send the observer: `wheel_open pet=<id> mode=<MODE> shown=<keys> enabled=<keys>`.
