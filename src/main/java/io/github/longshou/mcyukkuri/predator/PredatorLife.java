@@ -2209,8 +2209,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         passTicks++;
         animal.getLookControl().setLookAt(target, 30, 30);
         boolean cooled = ticks - lastHit >= SWOOP_GAP;
-        // A pin phase that ended on the ground without its own release (an interrupt) takes off again.
-        if (!animal.predatorFlying() && activePin == null) {
+        // A pin phase that ended on the ground without its own release (an interrupt) takes off again; a pin still
+        // choosing its pounce on foot keeps walking.
+        if (!animal.predatorFlying() && activePin == null
+                && !(playMove == PredatorPlayMove.Move.PIN && pass == Pass.STOOP)) {
             animal.setPredatorFlying(true);
             setPass(Pass.APPROACH);
             playMove = null;
