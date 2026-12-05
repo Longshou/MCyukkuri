@@ -1802,12 +1802,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
     /** The candidate and the final flight use the same supported feet, including a nest's pad and assigned rest offset. */
     Vec3 landingFeet(BlockPos stand) {
-        if (!level().hasChunkAt(stand) || !animal.life().dryStand(stand)) return null;
-        var feet = level().getBlockEntity(stand) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.NEST
-                ? FamilyNest.restPosition(animal, care) : SurfaceApproach.restingFloor(animal, Vec3.atBottomCenterOf(stand));
-        return feet != null && freeStand(feet) ? feet : null;
+        return landingFeet(Vec3.atBottomCenterOf(stand), null);
     }
-    public boolean freeStand(Vec3 feet) {
+    /** Supported free feet at {@code at}; a pin may stand in the prey's own cell while the boxes stay disjoint. */
+    private Vec3 landingFeet(Vec3 at, YukkuriEntity peer) {
+        var cell = BlockPos.containing(at);
+        if (!level().hasChunkAt(cell) || !animal.life().dryStand(cell)) return null;
+        var feet = level().getBlockEntity(cell) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.NEST
+                ? FamilyNest.restPosition(animal, care) : SurfaceApproach.restingFloor(animal, at);
+        return feet != null && freeStand(feet, peer) ? feet : null;
+    }
+    public boolean freeStand(Vec3 feet) { return freeStand(feet, null); }
+    private boolean freeStand(Vec3 feet, YukkuriEntity peer) {
         if (!CanopySite.clearBody(level(), animal, feet) || !SurfaceApproach.supported(animal, feet)) return false;
         var cell = BlockPos.containing(feet);
         var box = bodyAt(feet);
@@ -1816,7 +1822,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return level().getEntities(animal, box.minmax(new AABB(cell)), other -> {
             if (other.isSpectator() || !(other instanceof LivingEntity || other instanceof RemainsEntity)) return false;
             var bounds = other.getBoundingBox();
-            return ShelfApproach.occupied(cell.equals(other.blockPosition()), min, max,
+            return ShelfApproach.occupied(other != peer && cell.equals(other.blockPosition()), min, max,
                     Floor.vec(bounds.getMinPosition()), Floor.vec(bounds.getMaxPosition()));
         }).isEmpty();
     }
@@ -2334,13 +2340,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && target.getBbWidth() <= animal.getBbWidth() * 1.15
                 && pinFeet(target) != null;
     }
-    /** The nearest dry, free, supported cell within a small ring of the prey's rear stand, or null when the ground offers none. */
+    /** The prey's own rear stand, just clear of its box, where the dive can end in the pounce; the ring is the fallback. */
     private Vec3 pinFeet(YukkuriEntity target) {
         Vec3 stand = Pin.stand(animal, target);
+        Vec3 rear = new Vec3(stand.x - target.getX(), 0, stand.z - target.getZ());
+        if (rear.lengthSqr() > 1e-9) {
+            Vec3 feet = landingFeet(stand.add(rear.normalize().scale(.02)), target);
+            if (feet != null) return feet;
+        }
         BlockPos centre = BlockPos.containing(stand);
         Vec3 best = null;
         for (BlockPos cell : BlockPos.betweenClosed(centre.offset(-1, 0, -1), centre.offset(1, 0, 1))) {
-            Vec3 feet = landingFeet(cell);
+            Vec3 feet = landingFeet(Vec3.atBottomCenterOf(cell), target);
             if (feet == null || feet.distanceToSqr(stand) > 4) continue;
             if (best == null || feet.distanceToSqr(stand) < best.distanceToSqr(stand)) best = feet;
         }
@@ -2402,13 +2413,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         rest(EAT_PAUSE, "prey_kill");
         return true;
     }
-    /** One stoop of the pin: dive to a dry free cell beside the prey, land, then pounce from the ground. */
+    /** One stoop of the pin: dive onto the prey's rear stand, and the dive itself ends in the pounce when it can reach. */
     private void pinApproach(YukkuriEntity target) {
         phase(Task.DIVE);
         if (!animal.predatorFlying()) { pinStep(target); return; }
         Vec3 feet = pinFeet(target);
         if (feet == null) { playMove = PredatorPlayMove.Move.NIP; return; }
-        if (landingState(true, SurfaceApproach.at(animal, feet)) == ShelfApproach.Landing.TOUCHDOWN) {
+        // A running arrival adds its step to the hop's reach, so the pounce may start before the prey's stand is reached.
+        boolean grounded = animal.onGround() && !animal.isInWaterOrBubble() && freeStand(animal.position(), target);
+        if (grounded && (SurfaceApproach.at(animal, feet) || pinCandidate(target).withinReach(animal))) {
             animal.setPredatorFlying(false);
             pinGrounded = true; pinWalkTicks = 0;
             GameplayLog.event(animal, "predator", "pin landed prey={} feet={} distance={}",
@@ -2418,6 +2431,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         flyToFeet(feet, true);
     }
+    /** The pin this body would start on the prey from where it stands now. */
+    private Pin pinCandidate(YukkuriEntity target) {
+        return new Pin(animal, target, PredatorPlayMove.pinTicks(animal.life().personality().selfControl(),
+                animal.life().personality().boldness()), "predator");
+    }
     /** A grounded pounce: close the last step on foot, then let the motor own the hold; a refusal is a real miss. */
     private void pinStep(YukkuriEntity target) {
         if (activePin != null) {
@@ -2426,9 +2444,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             return;
         }
         if (!target.isAlive() || target.body().dying()) return; // the pursuit end lands beside the body
-        int hold = PredatorPlayMove.pinTicks(animal.life().personality().selfControl(),
-                animal.life().personality().boldness());
-        Pin candidate = new Pin(animal, target, hold, "predator");
+        Pin candidate = pinCandidate(target);
         if (candidate.withinReach(animal)) {
             if (animal.motor().run(this, candidate)) { activePin = candidate; pinWalkTicks = 0; return; }
             var refusal = animal.motor().refusal();
