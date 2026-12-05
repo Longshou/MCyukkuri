@@ -480,11 +480,13 @@ def _verify_perch_hunt(window):
 
 
 add('pred_perch_hunt', 'grove', '高枝守望，俯冲捕猎', '高枝守望，俯冲捕猎',
-    '从橡树枝巢望向林间空地。蕾米莉亚先在高枝收翅张望，两只觅食的子油出现后，看它飞离枝头、俯冲咬住一只、落地进食，再回枝上。可拆掉枝巢观察重新择址',
-    '约 1–2 分钟', _perch_resident(40), spot='spawn', vantage=(7, 8, 177, 4), env={'time': 'dawn'},
+    '从橡树枝巢望向林间空地。蕾米莉亚先在高枝收翅张望，两只觅食的子油出现后，看它飞离枝头、俯冲咬住一只（nutrition=40 落在不太饿的玩耍区间，先玩闹几回才真正咬死）、落地进食，再回枝上。可拆掉枝巢观察重新择址',
+    '约 1–3 分钟（先玩闹几回，偶尔中途看丢猎物要重新追）', _perch_resident(40), spot='spawn', vantage=(7, 8, 177, 4), env={'time': 'dawn'},
     late=[Retry(child, sel('perch_pred'), first=240, tries=1) for child in _clearing_children()],
     reads=[('读守望与追猎', f'yukkuri status {sel("perch_pred")} raw')],
-    smoke=dict(ticks=2000, expect=[r'\[home\] remilia [^\n]* assigned kind=care', r'\[meal\] remilia [^\n]* swallowed bodyFood'],
+    # wp-pred-play: a not-very-hungry catch (nutrition=40 sits inside the play band) now plays before the kill, and a
+    # playful withdraw can lose sight of the prey and restart the hunt from the perch; the budget allows for that.
+    smoke=dict(ticks=4000, expect=[r'\[home\] remilia [^\n]* assigned kind=care', r'\[meal\] remilia [^\n]* swallowed bodyFood'],
                forbid=[r'\[predator\] remilia [^\n]* combat strike '],
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_perch_hunt", n)} ', match=r'cause=(?:mob\b|generic internal=leak)',
                                 why='the perched hunt catches and eats the child it stoops at, whether the kill is the last bite or a leak death between bites') for n in ('forager_a', 'forager_b')],
@@ -530,6 +532,61 @@ add('pred_relish_contrast', 'grove', '对照：甜与不甜的猎物，吃起来
     smoke=dict(ticks=1200, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
                forbid=[r'\[face\][^\n]* ambient_dropped [^\n]*', r'\[body\][^\n]* invariant\b'],
                verify=_verify_relish_contrast))
+
+
+def _play_lane(dx, name, nutrition):
+    """A caught slow child either gets played with first (wp-pred-play: nutrition inside the not-very-hungry band,
+    boldness/friendliness/self_control pinned to the defaults the band math assumes) or killed outright (hungry,
+    same as any hunt). The child is close (9 blocks) so the catch happens quickly within the smoke budget."""
+    return [yk('reimu', dx - 9, 0, f'{name}_prey', stage='child', nutrition=46, childhood=CHILDHOOD_CRAWLING_READY,
+               uuid=uid('pred_play_contrast', f'{name}_prey'), yaw=-90),
+            yk('flandre', dx, 0, f'{name}_pred', yaw=90, nutrition=nutrition, energy=98,
+               boldness=55, friendliness=70, self_control=70, uuid=uid('pred_play_contrast', f'{name}_pred'))]
+
+
+def _verify_play_contrast(window):
+    play_pred, play_prey = _uuid_text('pred_play_contrast', 'play_pred'), _uuid_text('pred_play_contrast', 'play_prey')
+    hungry_pred, hungry_prey = _uuid_text('pred_play_contrast', 'hungry_pred'), _uuid_text('pred_play_contrast', 'hungry_prey')
+    kill = r'[^\n]*(?:prey bite target=\S+ uuid={}[^\n]*alive=false|pursuit ended;[^\n]*prey_alive=false[^\n]*lost=false)'
+    beats = [rf'\[predator\] flandre #\d+ uuid={play_pred} [^\n]* prey selected target={play_prey}',
+             rf'\[predator\] flandre #\d+ uuid={play_pred} [^\n]* play started nutrition=',
+             rf'\[predator\] flandre #\d+ uuid={play_pred} [^\n]* play nip n=1 prey_health=',
+             rf'\[predator\] flandre #\d+ uuid={play_pred} [^\n]* play ended reason=',
+             rf'\[predator\] flandre #\d+ uuid={play_pred} ' + kill.format(play_prey),
+             rf'\[meal\] flandre #\d+ uuid={play_pred} [^\n]* swallowed bodyFood']
+    rest = window
+    for beat in beats:
+        event = re.search(beat, rest)
+        if not event:
+            return f'Missing next event in the play lane: {beat}'
+        rest = rest[event.end():]
+    sel_match = re.search(rf'\[predator\] flandre #\d+ uuid={hungry_pred} [^\n]* prey selected target={hungry_prey}', window)
+    if not sel_match:
+        return 'The hungry lane never selected its prey'
+    after_selection = window[sel_match.end():]
+    # Bound the "never plays" check to this one hunt of its own (still hungry) prey: once it has eaten, it may get
+    # hungry again later and legitimately play with whatever it next catches, which is no longer this scene's claim.
+    kill_match = re.search(rf'\[predator\] flandre #\d+ uuid={hungry_pred} ' + kill.format(hungry_prey), after_selection)
+    if not kill_match:
+        return 'The hungry lane never finished its kill'
+    if re.search(rf'\[predator\] flandre #\d+ uuid={hungry_pred} [^\n]* play (?:started|nip|ended)', after_selection[:kill_match.end()]):
+        return 'The hungry lane (below the play band) must never play while catching its own prey'
+    if not re.search(rf'\[meal\] flandre #\d+ uuid={hungry_pred} [^\n]* swallowed bodyFood', after_selection[kill_match.end():]):
+        return 'The hungry lane never ate'
+    return None
+
+
+add('pred_play_contrast', 'weather', '对照：不太饿先玩弄猎物，饿了直接咬死', '不太饿先玩弄猎物，饿了直接咬死',
+    '左边蕾米莉亚不太饿，逮到爬行子油后先轻咬一口、拉远再追，反复玩闹几回才真正咬死进食；右边同样捉到子油的蕾米莉亚已经很饿，直接咬死进食，和以往一样。读两边日志里的 play 与扑杀顺序',
+    '约 1–2 分钟', [*_play_lane(-18, 'play', 25), *_play_lane(18, 'hungry', 5)],
+    env=DAY, spot='pred', vantage=(0, 22),
+    reads=[('读玩耍的蕾米莉亚', f'yukkuri status {sel("play_pred")} raw'), ('读直接猎杀的蕾米莉亚', f'yukkuri status {sel("hungry_pred")} raw')],
+    smoke=dict(ticks=2500, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
+               forbid=[r'\[body\][^\n]* invariant\b'],
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_play_contrast", n)} ', match=r'cause=(?:mob\b|generic internal=leak)',
+                                why='the play or hungry lane catches and eats the child it stoops at, whether the kill is the last bite or a leak death between bites')
+                           for n in ('play_prey', 'hungry_prey')],
+               verify=_verify_play_contrast))
 
 
 def _tree_family(sid, height, feeding):

@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.predator.PredatorFlight.Visit;
 import static io.github.longshou.mcyukkuri.predator.PredatorFlight.OTHER_TASK_LIMIT;
 import java.util.function.Predicate;
 
+import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.coordination.DeadlineMap;
 import io.github.longshou.mcyukkuri.world.SearchBudget;
@@ -126,6 +127,19 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** A 6-block pull-away with up to 4.5 blocks of lift needs time to accelerate and brake. */
     private static final int WITHDRAW_LIMIT = 64;
     private static final double SWOOP_HEIGHT = 4.5;
+    /** A play nip (a not-very-hungry hunter toying with live prey before the kill, user 12-02) wounds far less than the
+     *  tearing bite, and is clamped so it never drops the prey past this fraction of its own max health. */
+    private static final float NIP_DAMAGE = 1f, NIP_HEALTH_FRACTION = .3f;
+    /** The nutrition band below {@link #huntLine()} where a landed contact plays instead of killing: the ordinary span,
+     *  widened by a patient self-control (ramp 25..85) and by a bold, friendly willingness (boldness+friendliness
+     *  average, ramp 30..80). A hungrier hunter (nutrition under the widened floor) hunts as it always has. */
+    private static final double PLAY_SPAN_BASE = 15, PLAY_SPAN_PATIENT = 15, PLAY_SPAN_WARMTH = 10;
+    /** Play-tick budget, same shift: a hunter at the comfortable (huntLine) edge of the band gets the full budget, one
+     *  at the hungry (floor) edge gets half, and a patient, sociable hunter gets more of either. */
+    private static final int PLAY_TICKS_BASE = 240, PLAY_TICKS_PATIENT = 180, PLAY_TICKS_WARMTH = 120;
+    /** The playful withdraw gives the prey a real head start: further and longer than the ordinary pull-away. */
+    private static final double PLAY_WITHDRAW_DISTANCE = 10;
+    private static final int PLAY_WITHDRAW_LIMIT = 120;
     private final YukkuriEntity animal;
     private final NestBuild nestBuild;
     private final StoopProgress stoop = new StoopProgress();
@@ -179,6 +193,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Prey with an owner that has already been reported to that owner (game time until which the alert is quiet). */
     private static final DeadlineMap<UUID> ALERTED = new DeadlineMap<>();
     private boolean naturalSpawn;
+    /** True from the first landed contact of a not-very-hungry hunt through its play budget: that contact and every one
+     *  after it only nip, and the withdraw leg is the longer, lazier playful one. Decided once per hunt in {@link #hit}. */
+    private boolean playful;
+    private int playNips, playStart, playUntil;
 
     public PredatorLife(YukkuriEntity animal) { this.animal = animal; nestBuild = new NestBuild(animal, this); }
     /** Owner alerts never outlive their server. */
@@ -1396,6 +1414,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private void start() {
         if (task != Task.CLEAR_PAD) endPadPush();
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0;
+        playful = false; playNips = 0;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
         if (task != Task.LAND) pendingRest = 0;
         contactHold = false; withdrawGoal = null; flightGoal = null;
@@ -2039,6 +2058,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private void mode(boolean combat, String reason) {
         if (retaliation == combat) return;
+        // A diversion onto a shield or a real strike on the hunter turns play into a real fight: the single choke
+        // point for every way play can be preempted (struck_by, blocked_by), not a flag reset at each call site.
+        if (combat) endPlay("diverted");
         retaliation = combat;
         GameplayLog.event(animal,"predator","mode {} -> {}; reason={} task={} prey={} nutrition={} health={}/{}",
                 combat?"predation":"combat",combat?"combat":"predation",reason,task,prey==null?"none":prey.getUUID(),
@@ -2224,15 +2246,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     contactHold = false;
                 }
                 phase(Task.CHASE);
+                // A playful withdraw goes further and is allowed longer, so a toyed-with prey gets a real head start.
+                double distance = playful ? PLAY_WITHDRAW_DISTANCE : 6;
                 if (withdrawGoal == null) {
                     Vec3 away = new Vec3(-dx, 0, -dz);
                     away = away.lengthSqr() < 1e-4 ? animal.getLookAngle().multiply(-1, 0, -1) : away;
                     away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
-                    withdrawGoal = animal.position().add(away.scale(6)).add(0, clearHeight(animal.position()), 0);
+                    withdrawGoal = animal.position().add(away.scale(distance)).add(0, clearHeight(animal.position()), 0);
                 }
-                fly(withdrawGoal, 1.5, 64);
+                fly(withdrawGoal, 1.5, Math.max(64, distance * distance + 16));
+                int limit = playful ? PLAY_WITHDRAW_LIMIT : WITHDRAW_LIMIT;
                 if (task == Task.CHASE && prey == target
-                        && (animal.distanceToSqr(withdrawGoal) < 1 || passTicks > CONTACT_HOLD + WITHDRAW_LIMIT)) {
+                        && (animal.distanceToSqr(withdrawGoal) < 1 || passTicks > CONTACT_HOLD + limit)) {
                     contactHold = false; withdrawGoal = null; setPass(Pass.APPROACH);
                 }
             }
@@ -2252,6 +2277,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     target.getId(),target.getUUID(),accepted,COMBAT_DAMAGE,before,target.getHealth(),target.isAlive(),hits,since);
             return false;
         }
+        // The first landed contact of a predation hunt decides whether it plays with this prey before the kill.
+        if (hits == 1) startPlay();
+        if (playful) return nip(target);
         // The hunt's bite wounds only: nothing is swallowed while the prey runs, so the kill stays whole for the meal after it falls.
         boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
         if (accepted) { animal.life().spendEnergy(2); bittenPrey = target; bittenAt = level().getGameTime(); }
@@ -2261,6 +2289,52 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (goesOn) return false;
         rest(EAT_PAUSE, "prey_kill");
         return true;
+    }
+    /** Nutrition floor below {@link #huntLine()} under which a hunter that just caught its prey still finishes it
+     *  outright (hungry predators hunt as always); above it, the catch plays first. */
+    private double playFloor() {
+        var p = animal.life().personality();
+        double patience = Temperament.ramp(p.selfControl(), 25, 85);
+        double warmth = Temperament.ramp((p.boldness() + p.friendliness()) / 2.0, 30, 80);
+        return huntLine() - (PLAY_SPAN_BASE + PLAY_SPAN_PATIENT * patience + PLAY_SPAN_WARMTH * warmth);
+    }
+    /** How many hunt-elapsed {@link #ticks} a decided play lasts before the next landed hit is the real kill. */
+    private int playBudget() {
+        var p = animal.life().personality();
+        double patience = Temperament.ramp(p.selfControl(), 25, 85);
+        double warmth = Temperament.ramp((p.boldness() + p.friendliness()) / 2.0, 30, 80);
+        double satiety = Temperament.ramp(animal.life().nutrition(), playFloor(), huntLine());
+        return (int) Math.round((PLAY_TICKS_BASE + PLAY_TICKS_PATIENT * patience + PLAY_TICKS_WARMTH * warmth) * (.5 + .5 * satiety));
+    }
+    /** Decided once, at the first landed contact of a predation hunt (never a retaliation): plays if the hunger is
+     *  not very hungry (nutrition at or above {@link #playFloor()}), otherwise the hunt finishes as any hungry hunt does. */
+    private void startPlay() {
+        double floor = playFloor();
+        playful = animal.life().nutrition() >= floor;
+        if (!playful) return;
+        playNips = 0; playStart = ticks; playUntil = ticks + playBudget();
+        GameplayLog.event(animal,"predator","play started nutrition={} floor={} budget={}",
+                animal.life().nutrition(), floor, playUntil - playStart);
+    }
+    /** A playful landed contact only nips: small, and clamped so it never drops the prey past its own health floor.
+     *  Never a kill while playing, so always returns false; the budget expiring ends play so the next hit is real. */
+    private boolean nip(YukkuriEntity target) {
+        float floor = target.getMaxHealth() * NIP_HEALTH_FRACTION;
+        float damage = (float) Math.max(0, Math.min(NIP_DAMAGE, target.getHealth() - floor));
+        boolean accepted = damage > 0 && target.hurtBiteWound(level().damageSources().mobAttack(animal), damage);
+        if (accepted) { animal.life().spendEnergy(2); bittenPrey = target; bittenAt = level().getGameTime(); }
+        playNips++;
+        GameplayLog.event(animal,"predator","play nip n={} prey_health={} damage={} accepted={}",
+                playNips, target.getHealth(), damage, accepted);
+        if (ticks >= playUntil) endPlay("budget");
+        return false;
+    }
+    /** Single reset point for play: no-ops once play is already over, logs once otherwise. Reached from the budget
+     *  running out ({@link #nip}), any interruption ({@link #stop}) and a switch into combat ({@link #mode}). */
+    private void endPlay(String reason) {
+        if (!playful) return;
+        GameplayLog.event(animal,"predator","play ended reason={} nips={} ticks={}", reason, playNips, ticks - playStart);
+        playful = false;
     }
     /** Prey within 8 blocks that see the pursuit bolt; seeing goes through the shared sight (view cone, no wall), not a bare ray. */
     private void alertPrey() {
@@ -2280,6 +2354,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         task=next;
     }
     public void stop() {
+        endPlay("interrupted");
         endPadPush();
         visiting = null;
         if (task == Task.BRANCH_HOP && animal.childhood().hopping()) animal.childhood().stopHop();
