@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.perception;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.GlassSight;
@@ -85,8 +86,18 @@ public final class Senses {
     private static boolean inView(YukkuriEntity body, Vec3 at, Cue.Need need) {
         var personality = body.life().personality();
         double facing = body.getViewVector(1).dot(at.subtract(body.getEyePosition()).normalize());
-        return Sight.inView(awake(body), body.distanceToSqr(at), facing, Sight.range(personality.intelligence(), felt(body, need)),
-                Sight.coneCos(personality.boldness(), body.isPanicking()));
+        var vigilance = body.component(YukkuriComponents.VIGILANCE);
+        return Sight.inView(awake(body), body.distanceToSqr(at), facing,
+                Sight.range(personality.intelligence(), felt(body, need), personality.boldness(), vigilance.active()),
+                Sight.coneCos(personality.boldness(), body.isPanicking(), vigilance.coneWide()));
+    }
+
+    /** This body's current sight range (blocks), widened while it is vigilant (just looked around). Shared by every scan
+     *  box and alarm-range check that must not clip wider sight: {@code Reactions.Threat}. */
+    public static double sightRange(YukkuriEntity body, Cue.Need need) {
+        var personality = body.life().personality();
+        var vigilance = body.component(YukkuriComponents.VIGILANCE);
+        return Sight.range(personality.intelligence(), felt(body, need), personality.boldness(), vigilance.active());
     }
 
     // people

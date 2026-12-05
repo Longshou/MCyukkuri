@@ -95,7 +95,10 @@ public final class StatusLife {
         if (glow > 0) glowTick();
         if (entity.inert()) return;
         int t = entity.tickCount;
-        if (PerceptionScan.due(t, entity.getId())) reactions.threat().scan();
+        if (PerceptionScan.due(t, entity.getId())) {
+            reactions.threat().scan();
+            entity.component(YukkuriComponents.VIGILANCE).observeClip();
+        }
         // Tick 1 so a freshly spawned family standing face-to-face sees each other at once; every 20 after, staggered by id.
         if (t == 1 || Math.floorMod(t, 20) == Math.floorMod(entity.getId(), 20))
             entity.component(YukkuriComponents.COMPANION_MEMORY).tickObserve();

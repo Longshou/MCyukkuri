@@ -662,7 +662,7 @@ add(_sn, 'body', '同生态位尸臭：捕食种不闻普通遗体', '同生态�
                        rf'\[predator\] remilia [^\n]*uuid={_sn_logs["remilia_pad"]} [^\n]* leftovers pushed off pad='],
                forbid=[r'\[body\][^\n]* invariant\b',
                        # staging: the Reimu that smells the Flandre's kill must not hear or see the Flandre herself
-                       rf'\[status\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* alarm threat ',
+                       rf'\[threat\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* alarm threat ',
                        rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* decision=carrion',
                        rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* started mode=CARRION\b',
                        rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* started mode=CARRION\b',

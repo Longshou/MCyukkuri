@@ -198,6 +198,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(8, landGoal(new PetLife.VigilGoal(owner), true));
         roaming = new RoamingGoal(owner);
         goalSelector.addGoal(9, basicBinding(PresentationGoals.ROAMING, roaming));
+        goalSelector.addGoal(9, basicBinding(PresentationGoals.WILD_LOOK_AROUND, new WildLookAroundGoal(owner)));
         goalSelector.addGoal(10, landGoal(new LookAtPlayerGoal(owner, Player.class, 6.0F), true));
         goalSelector.addGoal(11, landGoal(new RandomLookAroundGoal(owner), true));
     }

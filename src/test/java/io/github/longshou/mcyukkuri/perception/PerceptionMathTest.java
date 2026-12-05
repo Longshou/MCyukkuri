@@ -91,6 +91,46 @@ class PerceptionMathTest {
         assertEquals(Belief.State.UNKNOWN, Belief.state(new Belief.Entry(0, false), 600, 600), "an empty look decays so the body checks again");
     }
 
+    @Test void vigilanceIsExactlyTodaysSightWhenNotActive() {
+        for (int intelligence : new int[] {0, 20, 50, 80, 100}) for (boolean salient : new boolean[] {false, true}) for (int boldness : new int[] {0, 50, 100}) {
+            assertEquals(Sight.range(intelligence, salient), Sight.range(intelligence, salient, boldness, false), 1e-9,
+                    "no vigilance must match today's range exactly");
+        }
+        for (int boldness : new int[] {0, 50, 100}) for (boolean panicking : new boolean[] {false, true}) {
+            assertEquals(Sight.coneCos(boldness, panicking), Sight.coneCos(boldness, panicking, false), 1e-9,
+                    "no vigilance must match today's cone exactly");
+        }
+    }
+
+    @Test void vigilanceWidensRangeAndConeWithinACapAndNeverNarrows() {
+        for (int intelligence : new int[] {0, 20, 50, 80, 100}) for (int boldness : new int[] {0, 50, 100}) {
+            double base = Sight.range(intelligence, false);
+            double vigilant = Sight.range(intelligence, false, boldness, true);
+            assertTrue(vigilant >= base, "vigilance never narrows sight");
+            assertTrue(vigilant <= Sight.MAX_VIGILANT_RANGE + 1e-9, "vigilant range stays under the shared cap");
+        }
+        assertTrue(Sight.range(100, true, 50, true) <= Sight.MAX_VIGILANT_RANGE + 1e-9, "salient and vigilant together still stay capped");
+        for (int boldness : new int[] {0, 50, 100}) {
+            // Cosine goes down (wider cone) as the half angle widens.
+            assertTrue(Sight.coneCos(boldness, false, true) <= Sight.coneCos(boldness, false, false),
+                    "a widened cone's cosine is never larger (never narrower)");
+        }
+    }
+
+    @Test void vigilanceWindowIsOneTailPastTheClipAndConeHoldsOnlyBriefly() {
+        assertTrue(VigilanceMath.tailTicks(20, 20) > 0 && VigilanceMath.tailTicks(100, 100) > 0);
+        assertTrue(VigilanceMath.tailTicks(0, 100) > VigilanceMath.tailTicks(100, 0), "timid and clever carries the range bonus longest");
+        assertTrue(VigilanceMath.coneHoldTicks(0) > VigilanceMath.coneHoldTicks(100), "a timid body holds the wide cone a touch longer");
+        assertTrue(VigilanceMath.coneHoldTicks(50) < VigilanceMath.tailTicks(50, 50),
+                "the cone's hold is the short one (M2): the range bonus carries the longer tail");
+    }
+
+    @Test void idleLookAroundCadenceIsAnIntervalShiftedByBoldnessAndUnease() {
+        assertTrue(VigilanceMath.idleInterval(0, 0) < VigilanceMath.idleInterval(100, 0), "a bold body scans rarely, a timid one often");
+        assertTrue(VigilanceMath.idleInterval(50, 80) < VigilanceMath.idleInterval(50, 0), "an uneasy body looks around sooner");
+        assertTrue(VigilanceMath.idleInterval(50, 0) > 0);
+    }
+
     @Test void companionRetentionIsAnIntervalShiftedByIntelligenceAndAttachment() {
         // base 200..440 ticks, attachment shift 0.75..1.25, relation multiplier 1.25 (CHILD/MATE).
         assertEquals(Math.round(200 * .75 * 1.25), CompanionMath.retentionTicks(20, 20));

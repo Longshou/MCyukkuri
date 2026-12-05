@@ -10,6 +10,9 @@ public final class Sight {
     private static final double RANGE_LOW = 10, RANGE_HIGH = 16, SALIENT = 1.25;
     /** Half angle of the view cone in degrees: a timid body scans wide, a bold one is narrower; panic narrows it to this share. */
     private static final double CONE_TIMID = 110, CONE_BOLD = 70, PANIC_CONE = .6;
+    /** No vigilant range may exceed this (blocks): today's keenest, most salient sight ({@link #range(int, boolean)} at
+     *  intelligence 100, salient) and {@code Senses.SEARCH} (every {@code witnesses()} call reaches this far). */
+    public static final double MAX_VIGILANT_RANGE = 20;
 
     private Sight() {}
 
@@ -21,10 +24,28 @@ public final class Sight {
         return (RANGE_LOW + (RANGE_HIGH - RANGE_LOW) * ramp(intelligence, 20, 80)) * (salient ? SALIENT : 1);
     }
 
+    /** As {@link #range(int, boolean)}, widened while {@code vigilant} (just looked around, project design 张望=警戒): a
+     *  personality-shifted multiplier (1.15..1.30), capped at {@link #MAX_VIGILANT_RANGE} so vigilance never outreaches
+     *  today's widest sight. Exactly {@link #range(int, boolean)} when not vigilant. */
+    public static double range(int intelligence, boolean salient, int boldness, boolean vigilant) {
+        double base = range(intelligence, salient);
+        if (!vigilant) return base;
+        return Math.min(base * VigilanceMath.rangeMult(boldness, intelligence), MAX_VIGILANT_RANGE);
+    }
+
     /** Cosine of the cone half angle; the cone is wider than a half plane for a timid body (negative cosine). */
     public static double coneCos(int boldness, boolean panicking) {
         double half = CONE_TIMID - (CONE_TIMID - CONE_BOLD) * ramp(boldness, 20, 80);
         return Math.cos(Math.toRadians(half * (panicking ? PANIC_CONE : 1)));
+    }
+
+    /** As {@link #coneCos(int, boolean)}, but a full circle while {@code wide} (actually sweeping left and right in the
+     *  {@code look_around} clip itself, or its short hold after; see {@link Vigilance#coneWide()}): the player sees the
+     *  head sweep, so seeing all around for that brief span is earned, not clairvoyant. Exactly {@link #coneCos(int,
+     *  boolean)} when not widened; panic still narrows it, since a panicking body is never vigilant (see {@link Vigilance}). */
+    public static double coneCos(int boldness, boolean panicking, boolean wide) {
+        if (wide) return -1;
+        return coneCos(boldness, panicking);
     }
 
     /** How far a person (a player or a human NPC) sees a yukkuri, and the cosine of its half angle: sixty degrees about the head. */

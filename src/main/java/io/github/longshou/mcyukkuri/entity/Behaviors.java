@@ -193,6 +193,8 @@ public final class Behaviors {
     /** Pressed beside a kin or friend under a roof in the rain, the partner on its left or right (the clip leans that way). */
     public static final String RAIN_HUDDLE_LEFT = "rain_huddle_left", RAIN_HUDDLE_RIGHT = "rain_huddle_right";
     public static final String ROAM = "roam";
+    /** An idle wild body's own look-around between strolls, the visible cause of widened {@code perception.Vigilance}. */
+    public static final String WILD_LOOK_AROUND = "wild_look_around";
     public static final String PROTECT_APPROACH = "protect_approach", PROTECT_TAUNT = "protect_taunt";
     /** A parent pleading for (or charging the hand that holds) its young, and taking it home after (family/KinWitness). */
     public static final String KIN_PLEA = "kin_plea";
@@ -318,7 +320,7 @@ public final class Behaviors {
     /** Ordinary ground activities whose feet can yield to a crowd. Contact performances place their own actors. */
     public static boolean crowdSpacing(String behavior) {
         return switch (behavior) {
-            case IDLE, ROAM, MARISA_EXPLORE, WAIT, STAY_HOME, RETURN_HOME, SHADE_REST, SLEEP_ENTER, SLEEP, WAKE,
+            case IDLE, ROAM, MARISA_EXPLORE, WILD_LOOK_AROUND, WAIT, STAY_HOME, RETURN_HOME, SHADE_REST, SLEEP_ENTER, SLEEP, WAKE,
                     SEEK_FOOD, SEEK_WATER, SEEK_TOILET, CHEW, SWALLOW, MEAL_CONTENT -> true;
             default -> false;
         };

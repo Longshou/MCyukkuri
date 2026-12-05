@@ -279,11 +279,24 @@ next(s for s in S if s.id == 'nutrition_age').smoke = dict(
                      why='the scene starts one body at nutrition 0 to show the starvation damage')])
 
 
+def _vigilant_alarm_bound(window, prey_uuid):
+    """Every alarm this prey raises must honour the shared vigilance cap (perception/Vigilance, Sight.MAX_VIGILANT_RANGE=20,
+    project design 张望=警戒): unvigilant detection never reaches past today's 16-block sight, vigilant detection never
+    reaches past the 20-block cap. No hard count on how many alarms, or which way any one of them goes (M4)."""
+    for vigilant, d in re.findall(rf'\[threat\] reimu #\d+ uuid={prey_uuid} [^\n]* alarm threat #\d+ vigilant=(true|false) d=([\d.]+)', window):
+        bound = 20.5 if vigilant == 'true' else 16.5
+        if float(d) > bound:
+            return f'alarm threat vigilant={vigilant} d={d} exceeds its sight bound {bound}'
+    return None
+
+
 def _range_pursuit(window, trace):
     lock = re.search(r'\[predator\] flandre #\d+ uuid=([\da-f-]+) [^\n]* prey selected target=([\da-f-]+) [^\n]* distance=(?:4[2-9]|5[0-4])\.', window)
     if not lock:
         return 'No long-range acquisition'
     hunter, prey = lock.groups()
+    if bound_failure := _vigilant_alarm_bound(window, prey):
+        return bound_failure
     episode = window[lock.end():]
     flee = re.search(rf'\[threat\] reimu #\d+ uuid={prey} t=(\d+) [^\n]* flight away [^\n]* danger={hunter}\b', episode)
     bite = re.search(rf'\[predator\] flandre #\d+ uuid={hunter} t=(\d+) [^\n]* prey bite target=#\d+ uuid={prey}[^\n]* accepted=true', episode)
@@ -311,6 +324,25 @@ add('pred_range', 'weather', '饥饿芙兰远远飞来追猎灵梦', '饥饿芙�
     late=[set_status('range_pred', 'needs.nutrition', 10)],
     env=DAY, spot='pred', vantage=(0, 18),
     reads=[('读远猎', f'yukkuri status {sel("range_pred")} raw'), ('读远猎猎物', f'yukkuri status {sel("range_prey")} raw')])
+
+
+def _verify_watch_alarm(window):
+    uuid_text = _uuid_text('pred_range_watch', 'watch_prey')
+    if not re.search(rf'\[threat\] reimu #\d+ uuid={uuid_text} [^\n]* alarm threat #\d+ vigilant=(?:true|false) d=', window):
+        return 'No alarm threat logged for the watching prey'
+    return _vigilant_alarm_bound(window, uuid_text)
+
+
+add('pred_range_watch', 'weather', '张望中的灵梦更早察觉远处的芙兰', '张望中的灵梦更早察觉远处的芙兰',
+    '灵梦起步正张望，芙兰在约 24 格外飞来：张望带来的短暂警戒让她的察觉范围比平时更宽，读日志里的 vigilant 与 d',
+    '约 20 秒', [
+        yk('reimu', -12, 0, 'watch_prey', uuid=uid('pred_range_watch', 'watch_prey'), yaw=-90, **pair_ready()),
+        yk('flandre', 12, 0, 'watch_pred', yaw=90, lead=True, nutrition=100, energy=100)],
+    at_spawn=[f'yukkuri action {sel("watch_prey")} look_around'],
+    late=[set_status('watch_pred', 'needs.nutrition', 10)],
+    env=DAY, spot='pred', vantage=(0, 16),
+    reads=[('读张望中的灵梦', f'yukkuri status {sel("watch_prey")} raw')],
+    smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_watch_alarm))
 
 add('pred_spent', 'weather', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下',
     '无家的芙兰饥饿（营养 10）、体力 23，附近既无猎物也无遗体：她不发呆，落地慢步巡游找食；体力随之降到她的休息线（15–20，胆量 50 约 17.5）以下，就地躺下睡足一觉（约 20 秒），醒来体力回满再接着找食',

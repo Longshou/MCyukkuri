@@ -28,6 +28,7 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -293,7 +294,8 @@ public final class Reactions {
             var level = (ServerLevel) y.level();
             long now = level.getGameTime();
             closestDistanceSq = Double.MAX_VALUE;
-            level.getEntities().get(ThreatCandidates.TYPE, y.getBoundingBox().inflate(16, 6, 16), consider);
+            double sightRange = Senses.sightRange(y, null);
+            level.getEntities().get(ThreatCandidates.TYPE, y.getBoundingBox().inflate(sightRange, 6, sightRange), consider);
             LivingEntity best = seen = closest;
             closest = null;
             if (best == null) {
@@ -311,14 +313,15 @@ public final class Reactions {
             // A known danger still in sight stays known: one that never leaves is announced once, not again and again.
             if (!fresh(best, now)) knownAt = now;
             boolean hunting = best instanceof YukkuriEntity predator && predator.predator().active();
-            if ((d <= alarmRange() || hunting && d <= 14) && now >= alarmUntil && !y.isPanicking() && alarmable(y)) {
+            if ((d <= alarmRange() || hunting && d <= Math.max(14, sightRange)) && now >= alarmUntil && !y.isPanicking() && alarmable(y)) {
                 alarmUntil = now + 120;
                 // Fleeing again from a danger that is still close is real; crying out and warning everyone again is not.
                 boolean fresh = fresh(best, now);
                 if (fresh) {
                     know(best, now);
                     fright(best, 80);
-                    StatusEvents.note(y, "alarm threat #" + best.getId());
+                    GameplayLog.event(y, "threat", "alarm threat #{} vigilant={} d={}",
+                            best.getId(), y.component(YukkuriComponents.VIGILANCE).active(), String.format(Locale.ROOT, "%.2f", d));
                     if (!response.homeTactic(best) && !y.grief().consider(best)) fleeFromPredator(best);
                     warnKin(best, false);
                 } else if ((d <= 4 || hunting) && !response.homeTactic(best) && !y.grief().consider(best)) fleeFromPredator(best);
@@ -521,8 +524,11 @@ public final class Reactions {
             if (s == null || !free(y) || s instanceof HumanNpc && y.isLeashed() || y.grief().protecting()
                     || y.groupInteraction().defense().active() || y.myon().fighting() || y.isPanicking()
                     || y.family().carry().shelteredFrom(s) || y.level().getGameTime() < cooldownUntil) return false;
-            return stage != Stage.NONE || s.distanceToSqr(y) <= 256 || s == heard;
+            return stage != Stage.NONE || s.distanceToSqr(y) <= alarmRangeSq() || s == heard;
         }
+        /** The squared distance within which a seen danger is worth answering: today's 16 blocks, or the body's own
+         *  (possibly vigilance-widened) sight range if wider. */
+        private double alarmRangeSq() { return Math.pow(Math.max(16, Senses.sightRange(y, null)), 2); }
         boolean keeps() {
             if (stage == Stage.STRUCK || holdingStance()) return freeToReact(y) && !y.isPanicking();
             return stage != Stage.NONE && free(y) && !(source() instanceof HumanNpc && y.isLeashed()) && !y.grief().protecting()
@@ -595,7 +601,7 @@ public final class Reactions {
                     if (s != null && seal.drive(s)) return;
                     if (lostSince != 0 && now - lostSince > 80) { settleFamilyAlarm(); flight.threatLost(); end(100); return; }
                     if (s != null && flight.fleeBlocked(s) && !safeAt(s)) return;
-                    if (s != null && s.distanceToSqr(y) <= 256 && !safeAt(s)) {
+                    if (s != null && s.distanceToSqr(y) <= alarmRangeSq() && !safeAt(s)) {
                         if (flight.flee(s)) { stage = Stage.RETREAT; ticks = 0; }
                         return;
                     }

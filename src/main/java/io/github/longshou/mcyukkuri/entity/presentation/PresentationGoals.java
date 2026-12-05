@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.entity.presentation;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RoamingGoal;
+import io.github.longshou.mcyukkuri.entity.WildLookAroundGoal;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.component.ComponentGoal;
 import io.github.longshou.mcyukkuri.event.HomeClaimGoal;
@@ -49,6 +50,7 @@ public final class PresentationGoals {
 
     // Priority and tie order come from the real selector, not this declaration order.
     public static final Source<RoamingGoal> ROAMING = observed("roaming", RoamingGoal::activity);
+    public static final Source<WildLookAroundGoal> WILD_LOOK_AROUND = observed("wild_look_around", WildLookAroundGoal::activity);
     public static final Source<Goal> PROTECTION = state("protection", e -> e.grief().activity());
     public static final Source<Goal> MIND = state("mind", e -> e.mind().active() ? e.mind().activity() : null);
     public static final Source<Goal> THREAT = state("threat", e -> nonIdle(e.status().reactions().threat().activity()));
