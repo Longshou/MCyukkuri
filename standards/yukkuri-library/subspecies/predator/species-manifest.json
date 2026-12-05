@@ -11,8 +11,8 @@
       "shared_rig": "standards/yukkuri-library/assembled/marisa/animation-rig.json",
       "shared_rig_sha256": "ae7cd162b5f51bb10c0558689654a44f1b33910f7e0be2d4649dcf620abff456",
       "geometry_identifier": "geometry.remilia",
-      "model_sha256": "aaa7ab5977e3313e573ded2831e338f5d35f0f91edb800fc561a1a8181d74e0f",
-      "rig_sha256": "717fb8bbd6b54b326f4251fc7cae3d6224508f736e709235ff003a22e1bec426",
+      "model_sha256": "2244b89499f469582483ba6f7a8ad5eed360d64a222ab0ddd76ebf891ce58268",
+      "rig_sha256": "f5c6b73737350bd516303758407635a69bc41ccaa1f9af04121ecaa2ef7162c7",
       "elements": 65,
       "triangles": 3382,
       "bones": 265,
@@ -122,8 +122,8 @@
       "shared_rig": "standards/yukkuri-library/assembled/marisa/animation-rig.json",
       "shared_rig_sha256": "ae7cd162b5f51bb10c0558689654a44f1b33910f7e0be2d4649dcf620abff456",
       "geometry_identifier": "geometry.flandre",
-      "model_sha256": "6cd991f743e55e02339bfd4a9bc710c972d09780180521f13a016bc2c2423b10",
-      "rig_sha256": "ca5f559b8dca5e56ca591cd47f0d818d4d6502ec97187f248ab09ab0d97b3cb2",
+      "model_sha256": "123dda0a7ef97a9ef37dc6a0bc434695fad8d580a9d6608b073569b0cdfccafd",
+      "rig_sha256": "881e1843332ca8624dcc50c62bb88aa98896a1a89695cda7607ee9d43d8c7787",
       "elements": 69,
       "triangles": 3370,
       "bones": 273,
@@ -227,6 +227,6 @@
   "inputs": {
     "species.json": "4518949b65793cf1b48bf124798aa9b39e2c27e470ae1b2a198557978c0a988f",
     "species_geometry.py": "6d9a3c225cc786a589ad45b9a7368e139b772c58c8025a76924f5e67441beba9",
-    "author_species.py": "b0b80bed56e9bef9ef9f2b72fdbb8f0dcb58f11b7ffdecccf71c6660dc8d3caf"
+    "author_species.py": "eeba8b14bf8bf134998230b21cce997a52db358ecf0c94b65298f92d783ecff6"
   }
 }

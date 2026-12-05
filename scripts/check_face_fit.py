@@ -44,6 +44,7 @@ CLOSED_HEIGHT = 1.4  # an eye ink lower than this is a closed or squinted eye: a
 
 SOURCES = ['standards/yukkuri-library/motions/variants/lore/recipe.json',
            'standards/yukkuri-library/interactions/toilet-contact/recipe.json',
+           'standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json',
            'standards/yukkuri-library/presentation/moments.json',
            'standards/yukkuri-library/presentation/expressions.json',
            'standards/yukkuri-library/expressions/',
@@ -197,6 +198,11 @@ def clip_timelines(rev):
         for name, row in toilet['clips'].items():
             if row.get('faces'):
                 out.append(Timeline('toilet', name, row['duration_ticks']/20, row.get('loop', False), [list(s) for s in row['faces']]))
+    pred = read_source('standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json', rev)
+    if pred:
+        for name, row in pred['clips'].items():
+            if name.startswith('predator_') and row.get('expression_spans'):
+                out.append(Timeline('predator', name, row['duration'], row.get('loop', False), [list(s) for s in row['expression_spans']]))
     spans = read_source('standards/yukkuri-library/presentation/expressions.json', rev)
     if spans:
         durations = {t.ident: t for t in out}

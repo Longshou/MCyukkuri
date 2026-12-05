@@ -149,7 +149,7 @@
       "diameter": 0.040625
     },
     "remilia": {
-      "model_sha256": "f377773c977ca617d7f633e0e447bfda6f61a9c2ab13daf642298cd6dfdc954e",
+      "model_sha256": "e050f3649ba864789d0e1cf16271478ab9e7c8c079743a54684e6885e68cc17c",
       "part": "predator_cap_crown",
       "triangle": 6852,
       "weights": [
@@ -170,7 +170,7 @@
       "diameter": 0.1
     },
     "flandre": {
-      "model_sha256": "2c8de3dc7e55b3ccc2261c7ad803051a54654d44fc7b98efc6210471f2df7f97",
+      "model_sha256": "2bc4379f00e4d04e3a5a5ea2a1555d04a5d1ea657d93d9d9592e9abb39ea6c0a",
       "part": "predator_cap_crown",
       "triangle": 7224,
       "weights": [
