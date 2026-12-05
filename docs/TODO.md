@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 引开捕食种每种结束都记录；den_lead_away 期望修正 | `.worktrees/wp-den-lead-away-end` | status/StruckResponse.java status/Reactions.java scripts/museum_scenarios_parts(den_lead_away) |
 | PD-29 分批摆渡：帽船分两趟渡全家过河 | `.worktrees/wp-ferry-trips` | aquatic/SetOut.java aquatic/AquaticGoal.java aquatic/Ferry.java aquatic/Cruise.java family/FamilyTether.java scripts/museum_scenarios_parts(PD-29) |
 | 捕食种吃到更甜的猎物更满足（戏弄猎物 P1） | `.worktrees/wp-pred-relish` | body/BodyFood.java mind/MindLife.java entity/YukkuriEntity.java(activityFace) |
 
