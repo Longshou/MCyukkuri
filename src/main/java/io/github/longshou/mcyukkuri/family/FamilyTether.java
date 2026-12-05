@@ -60,6 +60,9 @@ final class FamilyTether {
         boolean told, cold;
         /** She is still on the bank gathering her young (they come to her), not yet sitting in her hat afloat. */
         boolean gathering = true;
+        /** Since it began waiting it has seen her sit in her hat afloat: only then is her being beside it again her return. A young told
+         *  to wait while she still stands beside it keeps its spot until she has gone and come back. */
+        boolean parted;
 
         Wait(BlockPos spot, Vec3 parentAt, long seen) {
             this.spot = spot;
@@ -157,6 +160,9 @@ final class FamilyTether {
     /** It stays where it is: she is away in her hat (or told it to wait) and its patience lasts, so it does not walk after her along the bank. */
     boolean staying() { return wait != null && !wait.gathering && waiting(); }
 
+    /** She told it to wait where it stands and its patience lasts: it does not go after her hull until she is back at its side. */
+    boolean toldToStay() { return wait != null && wait.told && waiting(); }
+
     /** A parent it knows and sees now, or null. */
     private YukkuriEntity seenCaregiver() {
         var e = entity();
@@ -185,6 +191,18 @@ final class FamilyTether {
         if (wait != null && e.distanceToSqr(Vec3.atBottomCenterOf(wait.spot)) > square(2 * band(e).far())) { endWait("left_spot"); return; }
         long now = o.level().getGameTime();
         var parent = seenCaregiver();
+        // One she told to wait holds its spot until she has gone (sat in her hat) and is back at its side: seen across the water, or
+        // still beside it before she went, she is not back. At its side again it is with her, even as she gathers for the next crossing.
+        if (wait != null && wait.told) {
+            if (wait.parted && parent != null && !parent.isPassenger() && e.distanceTo(parent) <= Math.max(3.5, 2 * o.followRadius()))
+                endWait("reunited");
+            else if (parent != null && leaving(parent)) {
+                wait.parentAt = parent.position();
+                wait.seen = now;
+                if (parent.isPassenger()) wait.parted = true;
+            } else if (!holding()) endWait("let_go");
+            return;
+        }
         if (parent != null && leaving(parent)) {
             if (wait == null) {
                 wait = new Wait(e.blockPosition(), parent.position(), now);
@@ -214,6 +232,7 @@ final class FamilyTether {
         var e = entity();
         if (wait == null) wait = new Wait(e.blockPosition(), parent.position(), o.level().getGameTime());
         wait.gathering = false;
+        wait.parted |= parent.isPassenger();
         wait.told = true;
         wait.cold = cold;
         wait.seen = o.level().getGameTime();

@@ -86,6 +86,16 @@ final class Ashore implements Intent {
     private boolean swimOnly;
 
     static Ashore come(YukkuriEntity owner) { return new Ashore(owner, Purpose.COME); }
+
+    /** The landing she makes for a bank she has in mind (the food she is hungry for across the water, the child she left on the far
+     *  bank): the edge nearest {@code toward}, not the nearest to the hull. */
+    static Ashore come(YukkuriEntity owner, BlockPos toward) {
+        var out = new Ashore(owner, Purpose.COME);
+        out.toward = toward;
+        return out;
+    }
+    /** The bank she means to land on, or null for the nearest. */
+    private BlockPos toward;
     static Ashore reclaim(YukkuriEntity owner) { return new Ashore(owner, Purpose.RECLAIM); }
     static Ashore swimOut(YukkuriEntity owner) {
         var out = new Ashore(owner, Purpose.RECLAIM);
@@ -152,7 +162,7 @@ final class Ashore implements Intent {
             // mouth free she takes one portion from the stores now, the care food she lands with (a busy mouth takes none).
             var portion = headFeedPortion(hat);
             if (portion != null) return Provision.reach(new Pick(portion, owner.family()::holdCareFood));
-            boolean canLand = youngCanLand(hat) && Waters.brimAshore(hat, owner) != null;
+            boolean canLand = youngCanLand(hat) && Waters.brimAshore(hat, owner) != null && bankWanted(hat);
             // A young of hers that leaves by its own power goes first, she after it (one at the brim place her own hop leaves from
             // would keep her aboard): with her way off, or docked, she waits while one has its own way ashore or is taking it.
             if ((canLand || docked()) && youngLeaving(hat))
@@ -237,7 +247,7 @@ final class Ashore implements Intent {
     /** Aboard and no bank in hop reach: paddle the next leg toward a landing over calm water. */
     private List<Supplier<Step>> paddle(PlacedHatEntity hat) {
         if (landing == null && tried.size() >= LANDINGS) return null;
-        if (landing == null) landing = Waters.landing(hat, owner, tried);
+        if (landing == null) landing = Waters.landing(hat, owner, tried, toward);
         var route = landing == null ? List.<Vec3>of() : Waters.route(hat, landing.water());
         Waters.log(hat, owner, landing == null ? null : landing.water(), route, id());
         if (route.isEmpty()) { landing = null; return null; }
@@ -249,6 +259,18 @@ final class Ashore implements Intent {
         return List.of(() -> new Step.Do(new Paddle(() -> dock, distance -> distance <= DOCKED
                 || distance <= ARRIVE && Waters.brimAshore(hat, owner) != null && youngCanLand(hat))));
     }
+
+    /** The bank her hop reaches from here is the one she means to land on: she has no bank in mind, it lies by the food or the child she
+     *  is going to, or no other bank in reach is nearer to it. Otherwise she paddles on to the bank she wants. */
+    private boolean bankWanted(PlacedHatEntity hat) {
+        if (toward == null) return true;
+        var exit = Waters.brimAshore(hat, owner);
+        return exit == null || exit.bank().distanceToSqr(Vec3.atCenterOf(toward)) < BANK_NEAR * BANK_NEAR
+                || Waters.landing(hat, owner, tried, toward) == null;
+    }
+
+    /** How near (blocks) the bank she would hop to is to the one she means to land on, for it to be that bank. */
+    private static final double BANK_NEAR = 6;
 
     /** She has paddled in against the landing she chose. */
     private boolean docked() { return landing != null && tried.contains(landing.stand()); }

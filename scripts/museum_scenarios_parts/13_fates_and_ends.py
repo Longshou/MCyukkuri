@@ -325,6 +325,9 @@ _scene_end('hat_load_warning', [('early', _DRY), ('rash', 'alive=true')],
            [('early', 'seen:aquatic:load estimate .*accept=false'), ('early', 'seen:aquatic:load heavy .*reason=unload_ashore'),
             ('early', 'seen:intent:end id=come_ashore result=DONE')],
            [('rash', 'seen:aquatic:load estimate .*accept=true')])
+_scene_end('hat_ferry', [('a', _DRY), ('a2', 'alive=true'), ('a3', 'alive=true')],
+           dict(steps=[('a', 'seen:aquatic:set_out left_ashore=.*hull_full'), ('a', 'seen:intent:end id=come_ashore result=DONE'),
+                       ('a', 'seen:aquatic:set_out left_ashore=.*ferry_stay'), ('a', 'seen:family:headcount settled .*how=reunited')]))
 _scene_end('hat_load_misjudge', [(n, 'alive=true') for n in ('wise', 'mid', 'dim')],
            [(n, 'seen:aquatic:load estimate') for n in ('wise', 'mid', 'dim')])
 _scene_end('hat_sever_dim', [('kind', 'alive=true and distress=false')],

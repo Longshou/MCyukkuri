@@ -61,9 +61,14 @@ public final class Headcount {
         int lefts;
         /** She decided to go and find it. */
         boolean seek;
+        /** Since she left it, she has been apart from it once (out of its company or away from where she left it): only then is being
+         *  with it again a reunion. A child told to wait beside her is not "found" while she has not gone anywhere. */
+        boolean apart;
     }
 
     private static final int MAX = 16, SEEN_NOW = 12, CRY_KEPT = 900;
+    /** Squared distance from where she left a child beyond which she has gone away from it (well past "at her side"). */
+    private static final int APART_SQ = 8 * 8;
     /** How long after leaving a child her full hull refused she waits before she sets out for the same refusal again (ticks). */
     private static final int RETRY = 2400;
 
@@ -126,6 +131,10 @@ public final class Headcount {
             boolean contact = contact(e, child);
             if (contact || Senses.sees(e, child) || paddlingAlong(e, child)) perceive(e, child, contact, now);
         }
+        // a child she left out of her sight: she has gone away from it once she is afloat or well away from where she left it
+        for (var kid : kids.values())
+            if (!kid.apart && (kid.account == Account.LEFT_RETURN || kid.account == Account.LEFT_FINAL)
+                    && (e.isPassenger() || kid.seen != null && e.blockPosition().distSqr(kid.seen) > APART_SQ)) kid.apart = true;
         // a child that is loaded and no longer hers (or no longer dependent), or no longer alive, leaves the count; an unloaded one keeps its account
         var data = FamilyData.get(family.level());
         kids.keySet().removeIf(id -> {
@@ -150,16 +159,25 @@ public final class Headcount {
         long region = HeadcountMath.region(child.getBlockX(), child.getBlockZ());
         // her own hull is no place to be reunited from: ashore, or the child is on her
         boolean together = near && (contact || !e.isPassenger());
+        if (!together) kid.apart = true;
         switch (kid.account) {
-            case LEFT_RETURN, LEFT_FINAL, ANSWERED -> { if (together) reunited(child.getUUID(), kid); }
+            case LEFT_RETURN, LEFT_FINAL, ANSWERED -> {
+                if (together && (kid.apart || kid.account == Account.ANSWERED)) {
+                    // the child she left meaning to come back for is greeted when she is with it again (the shared reunion beat)
+                    boolean fetched = kid.account == Account.LEFT_RETURN;
+                    reunited(child.getUUID(), kid);
+                    if (fetched) family.greetReturned(child);
+                }
+            }
             case HOME -> { if (!child.family().atHome()) kid.account = Account.NONE; }
             // found after she decided about it (waited, looked): a reunion; else a new place is fresh evidence for a later decision
             // a glimpse only updates where and when she saw it; being together again is the reunion, and a new place is fresh evidence
             case NONE -> { if (together && (kid.tried != 0 || kid.seek)) reunited(child.getUUID(), kid); else if (kid.region != region) kid.tried = 0; }
         }
-        // it rides her hull (or her): the hull carries it after all, so no refusal is counted against it any more
+        // it rides her hull (or her): the hull carries it after all, so no refusal is counted against it any more; ridden while a sibling
+        // waits where she left it (the trip she fetched it on), the hull has not carried it with all of hers, so the refusal stands
         if (contact && e.isPassenger()) {
-            kid.fullSize = 0;
+            if (kids.values().stream().noneMatch(other -> other != kid && other.account == Account.LEFT_RETURN)) kid.fullSize = 0;
             kid.lefts = 0;
         }
         kid.seen = child.blockPosition();
@@ -306,10 +324,11 @@ public final class Headcount {
         return (kid == null || kid.account == Account.NONE) && !counted(id, now());
     }
 
-    /** Whether there is still something to do about this child: it is missing, or she means to go to it and has not reached it. */
+    /** Whether there is still something to do about this child: it is missing, or she means to go to it and is not at its side yet (seen
+     *  across the bank is not reached). */
     public boolean unresolved(UUID id) {
         var kid = kids.get(id);
-        return missing(id) || kid != null && kid.seek && !counted(id, now());
+        return missing(id) || kid != null && kid.seek && !(kid.near && counted(id, now()));
     }
 
     public Account account(UUID id) {
@@ -373,6 +392,7 @@ public final class Headcount {
         var kid = kid(id);
         if (kid.account == Account.HOME) return;
         kid.account = returns ? Account.LEFT_RETURN : Account.LEFT_FINAL;
+        kid.apart = false;
         kid.leftAt = now();
         kid.seek = false;
         kid.cryAt = -1;
@@ -444,15 +464,49 @@ public final class Headcount {
      *  out): she waits with the family until the child has grown. Only a parent whose patience with it can run out ({@code wearsOut}) sets out
      *  again for the same refusal, {@link #RETRY} ticks after she left it (each try is counted, see {@link #lefts}, and ends at her limit);
      *  one who would never sever it just waits. She reads the child's size as she would to load it. */
-    public boolean noRoomHeld(Predicate<YukkuriEntity> wearsOut) {
+    public boolean noRoomHeld(Predicate<YukkuriEntity> wearsOut, Predicate<List<YukkuriEntity>> hullTakes) {
         for (var entry : kids.entrySet()) {
             var kid = entry.getValue();
-            if (kid.fullSize > 0 && (kid.account == Account.NONE || kid.account == Account.LEFT_RETURN)
+            if (kid.fullSize > 0 && (kid.account == Account.NONE || kid.account == Account.LEFT_RETURN) && !away(entry.getKey(), kid)
                     && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child
                     && child.growthScale() * child.getScale() < kid.fullSize * 1.1f
-                    && (now() - kid.leftAt < RETRY || !wearsOut.test(child))) return true;
+                    && (now() - kid.leftAt < RETRY || !wearsOut.test(child))) {
+                // what the hull refused is the child with the children who are with her now: it refuses the same family again only if it
+                // still cannot take them all (the siblings she left across the water are no reason to leave this one again)
+                var with = new ArrayList<>(withHer());
+                if (!with.contains(child)) with.add(child);
+                if (!hullTakes.test(with)) return true;
+            }
         }
         return false;
+    }
+
+    /** The children she counts at her side now (on her, on her hull, or a few blocks off), alive and loaded. */
+    public List<YukkuriEntity> withHer() {
+        long now = now();
+        var out = new ArrayList<YukkuriEntity>();
+        for (var entry : kids.entrySet())
+            if (entry.getValue().near && counted(entry.getKey(), now) && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child && child.isAlive())
+                out.add(child);
+        return out;
+    }
+
+    /** How far (blocks) from where she last saw a child she left, she has to be to know it is across the water from her and not beside her. */
+    private static final double AWAY = 6;
+
+    /** She left it meaning to come back for it, and she is not with it now: it is where she left it, out of her reach. */
+    private boolean away(UUID id, Kid kid) {
+        return kid.account == Account.LEFT_RETURN && kid.seen != null && !(kid.near && counted(id, now()))
+                && body().blockPosition().distSqr(kid.seen) > AWAY * AWAY;
+    }
+
+    /** The children she left meaning to come back for that she is away from now, alive and loaded. */
+    public List<YukkuriEntity> away() {
+        var out = new ArrayList<YukkuriEntity>();
+        for (var entry : kids.entrySet())
+            if (away(entry.getKey(), entry.getValue()) && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child && child.isAlive())
+                out.add(child);
+        return out;
     }
 
     /** The stable facts of the accounts (never who is in view now): what a failed desire is read from. */
@@ -486,6 +540,7 @@ public final class Headcount {
             value.putFloat("FullSize", kid.fullSize);
             value.putInt("Lefts", kid.lefts);
             value.putBoolean("Seek", kid.seek);
+            value.putBoolean("Apart", kid.apart);
             list.add(value);
         });
         if (!list.isEmpty()) tag.put("Headcount", list);
@@ -505,6 +560,7 @@ public final class Headcount {
             kid.fullSize = value.getFloat("FullSize");
             kid.lefts = value.getInt("Lefts");
             kid.seek = value.getBoolean("Seek");
+            kid.apart = value.getBoolean("Apart");
             kids.put(value.getUUID("Child"), kid);
         }
     }

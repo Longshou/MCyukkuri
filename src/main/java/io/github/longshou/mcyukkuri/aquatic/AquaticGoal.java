@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.action.Await;
@@ -173,7 +174,7 @@ final class AquaticGoal extends Goal {
     /** SetOut's report of the young her hull newly left ashore (her headcount holds the accounts): the biggest one her full hull
      *  leaves on the bank gets her look from the hull. */
     private void leftAshore(Map<UUID, String> young) {
-        AquaticLife.young(body).stream().filter(y -> "hull_full".equals(young.get(y.getUUID())))
+        AquaticLife.young(body).stream().filter(y -> "hull_full".equals(young.get(y.getUUID())) || "ferry_stay".equals(young.get(y.getUUID())))
                 .max(Comparator.comparingDouble(y -> y.growthScale() * y.getScale())).ifPresent(y -> LeaveBehind.leftAshore(body, y));
     }
 
@@ -212,7 +213,9 @@ final class AquaticGoal extends Goal {
         double hunger = Math.max(0, num("hunger_from", 55) - life.nutrition()) * num("hunger_slope", 3);
         // Hunger draws her to the bank, or keeps her there, only while food of hers lies there: a bank without it feeds her nothing,
         // and she looks for food on the water instead (her stores, food afloat). Starvation stays real.
-        boolean landFood = hunger > 0 && foodAshore(body);
+        // Ashore it is food she can walk to; afloat, food lying on a bank she could land beside.
+        var foodItem = hunger > 0 ? foodAshore(body, !aboard) : null;
+        boolean landFood = foodItem != null;
         double landHunger = landFood ? hunger : 0;
         // Rain she has taken past her own tolerance (the interval her young hide by: timid and clever turn for the bank at the first
         // drops, bold ones once soaked) draws her ashore; thunder draws by her boldness.
@@ -271,7 +274,7 @@ final class AquaticGoal extends Goal {
             boolean asleep = young.stream().anyMatch(y -> y.life().isSleeping() && !AquaticLife.aboard(y, hat));
             // a child her hull refused is not left for again until it has grown (nothing changed, so no errand to set out for); only a
             // parent who would sever it at last sets out again after a while, each time counted toward her limit
-            boolean noRoom = headcount.noRoomHeld(y -> LeaveBehind.leftAshoreLimit(body, y) > 0);
+            boolean noRoom = headcount.noRoomHeld(y -> LeaveBehind.leftAshoreLimit(body, y) > 0, kids -> hullTakes(body, kids));
             // a search for a child ends at the child (greeting, halt) before she turns to the water
             boolean searching = body.family().searchingChild();
             // the young on her head would sink her hull into its load warning: an ordinary parent sets it down first (set_down_young)
@@ -364,6 +367,8 @@ final class AquaticGoal extends Goal {
                 pulling.put(id, 1.0);
         long ashore = pulling.size();
         double youngPull = pulling.values().stream().mapToDouble(Double::doubleValue).max().orElse(0) * num("young_ashore_need", 60);
+        // the child she is going back for: the bank she left it on, as she saw it
+        BlockPos fetch = pulling.entrySet().stream().max(Map.Entry.comparingByValue()).map(e -> headcount.lastSeen(e.getKey())).orElse(null);
         // no stick aboard pulls her ashore only when one lies there to be had; hunger only with nothing aboard or afloat she can eat
         boolean toHave = !stick && Waters.stick(body, 12, false) != null;
         boolean fed = food && !drive().failed("eat_aboard") || catchable != null && !drive().failed("forage");
@@ -378,6 +383,10 @@ final class AquaticGoal extends Goal {
                 Math.max(Math.max(Math.max(fed ? 0 : landHunger, toHave ? num("stick_need", 50) : 0), Math.max(heavy ? num("load_need", 70) : 0, tired)),
                 Math.max(Math.max(birthWant, headFeed ? num("head_feed_need", 70) : 0),
                         Math.max(Math.max(weather, breed), Math.max(nightAshore ? num("night_pull", 60) : 0, youngPull)))));
+        // Which bank she lands on follows what draws her most: the food she is hungry for, or the child she left; any other pull takes the
+        // nearest bank.
+        double hungerPull = fed ? 0 : landHunger;
+        BlockPos toward = hungerPull > 0 && hungerPull >= pull ? foodItem.blockPosition() : youngPull > 0 && youngPull >= pull ? fetch : null;
         // Where she lies is the hull's four-cell region, not its cell: a landing that failed (its dock paddles the hull cell to cell) is not
         // offered again on the same facts until she has really moved on, and then the next bank is another try.
         var world = List.of(region(hat), stick, young.size(), ashore, birth, heavy, List.of(floor(tired) > 0, nightAshore), landFood, headFeed, verdictAshore, headcount.summary());
@@ -402,7 +411,7 @@ final class AquaticGoal extends Goal {
                 GameplayLog.event(body, "aquatic", "rain reaction face={} line={} wetness={} boldness={} hat={} reason=ashore",
                         face, line, Math.round(life.wetness()), personality.boldness(), hat.getUUID());
             }
-            return Ashore.come(body);
+            return Ashore.come(body, toward);
         });
         // At the desire ceiling, labour's shore requirement wins ties with hunger; other bodily emergencies still own their goals.
         if (birth) out.addFirst(ashoreDesire); else out.add(ashoreDesire);
@@ -442,8 +451,7 @@ final class AquaticGoal extends Goal {
         if (hat != null) return AquaticLife.aboard(body, hat) ? !hat.loadRead(body).accepts()
                 : AquaticLife.onWater(hat) && hat.boardingRefusal(body) != null;
         var carried = body.getPassengers().stream().filter(p -> p instanceof YukkuriEntity).map(p -> (YukkuriEntity) p).toList();
-        return !carried.isEmpty() && !PlacedHatEntity.read(body, body.getUUID(), HullPresentation.number("load_warning"),
-                HatScale.of(body) / HullBounds.SCALE, carried).accepts();
+        return !carried.isEmpty() && !hullTakes(body, carried);
     }
 
     /** On the water: in it, or aboard (or carried by one aboard) a hull on the water. */
@@ -453,9 +461,22 @@ final class AquaticGoal extends Goal {
 
     /** Food of hers lying on dry ground within her meal search (the life meal's own reach and acceptance, which is what feeds her
      *  ashore): what landing, or staying on the bank, can really give her. */
-    private static boolean foodAshore(YukkuriEntity body) {
-        return !body.level().getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(TravelRange.search(body, 8)),
-                item -> item.isAlive() && !item.isInWater() && body.life().acceptsFood(item.getItem())).isEmpty();
+    static ItemEntity foodAshore(YukkuriEntity body, boolean walkable) {
+        var food = body.level().getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(TravelRange.search(body, 8)),
+                item -> item.isAlive() && !item.isInWater() && body.life().acceptsFood(item.getItem()));
+        food.sort(Comparator.comparingDouble(body::distanceToSqr));
+        if (!walkable) return food.isEmpty() ? null : food.getFirst();
+        // standing on a bank, food across the water is not food ashore: she can see it, and cannot walk to it (the nearest few asked)
+        for (int i = 0; i < food.size() && i < 3; i++) {
+            var at = SurfaceApproach.floor(body, food.get(i).position());
+            if (at != null && SurfaceApproach.canApproach(body, at)) return food.get(i);
+        }
+        return null;
+    }
+
+    /** Whether her hull takes these children together, by her own read of its load (the same read as her limit when she loads them). */
+    static boolean hullTakes(YukkuriEntity body, List<YukkuriEntity> kids) {
+        return PlacedHatEntity.read(body, body.getUUID(), HullPresentation.number("load_warning"), HatScale.of(body) / HullBounds.SCALE, kids).accepts();
     }
 
     /** How much a body that can eat wants to now (0 when it cannot or is not hungry). */
@@ -670,6 +691,8 @@ final class AquaticGoal extends Goal {
         voyage(out, parent, hat);
         if (!on && squeezes && !hat.getUUID().equals(rodeHat) && AquaticLife.ashore(body) && AquaticLife.jumper(body) && body.distanceTo(hat) < AquaticLife.FAMILY_RANGE
                 && !body.childhood().needsNewbornCare() && AquaticLife.nursing(parent).isEmpty()
+                // one she told to wait where it stands (at the food, while she goes for its sibling) does not hop after her hull
+                && !body.family().waitingForParent()
                 && !(running != null && running.intent() instanceof Ashore)
                 // it boards a hull it perceives her on (its own sight of her, or her call it answered), not one it only knows of
                 && parentOn && (Senses.sees(body, parent) || parent.family().beckonAnswered(body))) {

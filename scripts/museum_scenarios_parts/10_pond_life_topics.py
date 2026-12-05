@@ -772,6 +772,125 @@ pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', 
                 verify=_headcount_households,
                 readout=[f'yukkuri status {sel(who)} raw' for who in ('a', 'b', 'c', 'a2', 'b2', 'c2')]))
 
+# The ferry (FEATURES 分批摆渡, PD-29): the west bank has no food and the family is hungry; across the water lies a small island with real
+# apples and a nest. The hat takes only what her read of its load accepts, so one child is left at the berth (told to wait) and the
+# rest cross. They eat; she goes back for the child she left, empty, the others staying at the food; the child boards, they cross
+# again, and the family eats together.
+_FERRY = 'hat_ferry'
+# The island: dirt up from the pond floor and grass at the pond's ground layer, five wide, eight blocks off the west rim.
+_ISLAND = (9, 13)
+
+
+def _ferry_island():
+    lo, hi = _ISLAND
+    return [box(lo, -4, -2, hi, -2, 2, 'minecraft:dirt'), box(lo, -1, -2, hi, -1, 2, 'minecraft:grass_block'),
+            # enough for the three of them through the whole window (about one apple per 2700 ticks each), still a finite heap
+            item('minecraft:apple', 5, 11, -1, 'far_food_1'), item('minecraft:apple', 5, 11, 1, 'far_food_2'),
+            item('minecraft:apple', 4, 12, 0, 'far_food_3'), item('minecraft:apple', 4, 10, 0, 'far_food_4'),
+            block(13, 0, 2, 'mcyukkuri:yukkuri_nest')]
+
+
+def _ferry_trips(window):
+    """One family's two trips, in order and on the logged facts: the hull left a child at the berth, she looked back and told it to
+    wait, crossed hungry for the far food, unloaded and ate; she went back for that child alone (the first batch told to stay at the
+    food), met it on the near bank, it boarded, and on the far bank the family was together again. Never the same child left twice for
+    the same refusal, no child carried home, nobody lost."""
+    a = _uuid_text(_FERRY, 'a')
+    left = re.search(r'\[aquatic\][^\n]*uuid=' + a + r' [^\n]* set_out left_ashore=\{(?:[^}]*, )?(\S+)=hull_full', window)
+    if left is None:
+        return 'the hull never left a child at the berth for its load (set_out left_ashore ... hull_full)'
+    kid = left[1]
+    pos = left.end()
+    steps = [
+        ('looked back at the child and told it to wait', r'\[family\][^\n]*uuid=' + a + r' [^\n]* overload beat start child=' + kid + r' verdict=KEEP ferry=true'),
+        ('the child answered by its own temperament', r'\[family\][^\n]*overload left ashore child answers parent=' + a + r' answer=(?:TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT)\b'),
+        ('crossed for the food on the far bank', r'\[intent\][^\n]*uuid=' + a + r' [^\n]* start id=come_ashore [^\n]*land_food=true'),
+        ('unloaded the first batch on the far bank', r'\[intent\][^\n]*uuid=' + a + r' [^\n]* end id=come_ashore result=DONE'),
+        ('ate on the far bank', r'\[meal\][^\n]*uuid=' + a + r' [^\n]* swallowed item=minecraft:apple'),
+        ('set out for the child with the first batch staying', r'\[aquatic\][^\n]*uuid=' + a + r' [^\n]* set_out left_ashore=\{[^}]*=ferry_stay'),
+        ('the child boarded the hat', r'\[hat\][^\n]* boarded rider=' + kid + r' '),
+    ]
+    landed = r'\[intent\][^\n]*uuid=' + a + r' [^\n]* end id=come_ashore result=DONE'
+    # the reunion is logged as she steps onto the bank, before or after her landing intent ends (it ends once she has her hat back)
+    for name, pattern in steps:
+        found = re.search(pattern, window[pos:])
+        if found is None:
+            return f'{name}: not logged after line {window[:pos].count(chr(10))} of the window ({pattern[-70:]})'
+        if name == 'set out for the child with the first batch staying':
+            stayed = re.search(r'set_out left_ashore=\{(?:[^}]*, )?(\S+)=ferry_stay', window[pos + found.start():])[1]
+        if name == 'the child boarded the hat':
+            fetch = window[pos:pos + found.start()]
+            if re.search(r'\[hat\][^\n]* boarded rider=' + stayed + r' ', fetch):
+                return 'the first batch boarded her hull after she told it to wait at the food'
+            if not re.search(landed, fetch):
+                return 'landed on the near bank: no come_ashore DONE between setting out for the child and its boarding'
+            if not re.search(r'\[family\][^\n]*uuid=' + a + r' [^\n]* headcount settled child=' + kid + r' how=reunited', fetch):
+                return 'reunited with the child she left: not logged between setting out for it and its boarding'
+        pos += found.end()
+    # the crossing back: from the setting out the child boarded for (logged just after its boarding) to her next setting out (or the
+    # end of the window)
+    departure = r'\[aquatic\][^\n]*uuid=' + a + r' [^\n]* set_out complete'
+    pos += re.search(departure, window[pos:]).end()
+    after = re.search(departure, window[pos:])
+    back = window[pos:pos + after.start()] if after else window[pos:]
+    if not re.search(landed, back):
+        return 'landed on the far bank: no come_ashore DONE after the child boarded'
+    if not re.search(r'\[family\][^\n]*uuid=' + a + r' [^\n]* headcount settled child=' + stayed + r' how=reunited', back):
+        return 'the first batch was not reunited with her on the far bank'
+    pos += re.search(landed, back).end()
+    if len(re.findall(r'set_out left_ashore=\{[^}]*' + kid + r'=hull_full', window)) > 1:
+        return 'left the same child at the berth for the same full hull more than once (no errand to set out for)'
+    if len(re.findall(r'\[family\][^\n]*uuid=' + a + r' [^\n]* carry lift started[^\n]*purpose=RETRIEVE', window)) > 1:
+        return 'carried a child home more than once'
+    if re.search(r'child separation lost=true', window[left.end():pos]):
+        return 'a child was lost while it was told to wait or fetched'
+    return None
+
+
+# A clever, cautious parent (read error sigma .043) reads the two children together (1.16 of the hull's capacity) as past her limit
+# (warning .85 plus her margin .175 = 1.025) and either alone as within it. Attached and friendly, she never severs the child she
+# leaves (SeveranceVerdict.leftAshoreLimit is 0: resolve at most .15+.06+.35-.45+.15 = .26 < .40), so the left child is waited for, not dismissed, and
+# once the family is together on the island she does not set out again for the same refusal (Headcount.noRoomHeld).
+_FERRY_TRAITS = dict(intelligence=90, boldness=30, attachment=80, friendliness=95)
+
+
+def _ferry_kid(slot, dz, size, nourishment):
+    """A hungry juvenile of hers (nutrition 60) that hops: the one that reaches the hat first is carried, the other waits. Age 100000
+    (past maturity/4=84000, nourishment past maturity*3/16=63000) so FamilyLife.needsMash() is false and her ordinary rest threshold is
+    the juvenile's 35, not a weanling's 65: a real juvenile waiting an unhurried while does not doze off mid-wait before she is back."""
+    return yk('marisa', bank_dx(0) - 3, dz, slot, stage='child', aquatic=True, yaw=-90, uuid=uid(_FERRY, slot), label='孩子' + slot[1:],
+              kin=f'Mother:{uuid_nbt(uid(_FERRY, "a"))}', fam=_seat_family(size, nourishment, 100000), childhood=CHILDHOOD_HOPPING,
+              nutrition=60, energy=100, hygiene=100, attachment=60, friendliness=60, boldness=40, self_control=75)
+
+pond(_FERRY, '分批摆渡：帽船载不下全家，先渡一批再回头接', '分批摆渡：帽船载不下全家，先渡一批再回头接',
+     '西岸没有吃的，亲油和两个孩子都饿了；水中隔着几格有一座小岛，岛上有苹果和一张窝。亲油带孩子出航，帽船按她读到的载重只载得下一个孩子：载不下的孩子留在泊位旁，她在帽上回头叮嘱它等着，孩子按性格回应（含泪点头、鼓腮、转开），站在岸边张望、不挡路；她划到岛上卸下先到的孩子，大家去吃苹果；吃完她空船划回西岸，留在岛上的孩子也被告知原地等，不跟上船；她到岸边与留下的孩子重逢，孩子自己跳上帽，再划回岛上，全家在岛上团聚、一起吃',
+     '约 6–8 分钟，建议倍速',
+     [*_ferry_island(),
+      yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid(_FERRY, 'a'), label='饿·载不下全家', nutrition=40,
+         energy=100, hygiene=100, kit='minecraft:stick', **_FERRY_TRAITS),
+      # Each alone is well within her limit (HullBounds capacity at her scale 1.0 is 0.0635: 0.30**3/.0635=.43, 0.36**3/.0635=.73);
+      # together (ratio 1.16) they clear her 1.025 limit by more than three of her read errors, so the split at departure is
+      # deterministic. Both keep their size through the window: nourishment 84000 puts the growth curve at .20-.24 (juvenile span
+      # .20-.80 over nourishment .25-1.0 of maturity 336000), below both saved scales, and growth never shrinks a body (an a3 at
+      # nourishment 157500 grew from .33 to .39 within 8000 ticks and outgrew her solo limit).
+      # Whichever reaches her first boards; the other is the one her load rule refuses (the verifier reads which from the log).
+      _ferry_kid('a2', 1, .30, _YOUNG2_NOURISHMENT), _ferry_kid('a3', -4, .36, _YOUNG2_NOURISHMENT)],
+     vantage=(-4, 7, -90, 22),
+     note='日志顺序：[aquatic] set_out left_ashore={孩子=hull_full}（载不下的孩子留岸，[family] headcount left … reason=hull_full returns=true）→ overload beat start … ferry=true（她回头叮嘱，孩子 overload left ashore child answers … answer=TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT，child told to wait）'
+          '→ [intent] start id=come_ashore … land_food=true（饿，隔水看得见岛上的食物）→ 在岛边靠岸、孩子先跳上岸、亲油上岸 end id=come_ashore result=DONE → 亲油 [meal] swallowed item=minecraft:apple → '
+          '亲油再出航：set_out left_ashore={岛上的孩子=ferry_stay, 西岸的孩子=left}（岛上的孩子被告知原地等，她回来前不跟上船；空船）→ set_out fetch children=[西岸的孩子]（这趟就是去接它）→ come_ashore 回西岸 → headcount settled child=… how=reunited（重逢，child search reunited 招呼）→ [hat] boarded rider=留岸的孩子 → '
+          'set_out fetch children=[岛上的孩子] → 亲油带它再渡到岛上 → 岛上的孩子重逢（headcount settled … how=reunited）→ 全家在岛上吃，帽船载不下两个孩子，她不再带全家出航。留下的是哪个孩子由谁先上帽决定（先到的上船，载不下的留岸）。她饿的程度由场景设定（营养 40，饥饿拉力约 45），不靠运气。' + _DESIRE_NOTE,
+     reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读孩子2', f'yukkuri status {sel("a2")} raw'),
+            ('读孩子3', f'yukkuri status {sel("a3")} raw'), ('读帽子', f'data get entity {_HAT}')],
+     smoke=dict(ticks=16000,
+                expect=[rf'\[aquatic\][^\n]*uuid={_uuid_text(_FERRY, "a")} [^\n]* set_out left_ashore=\{{[^}}]*=hull_full',
+                        rf'\[intent\][^\n]*uuid={_uuid_text(_FERRY, "a")} [^\n]* start id=come_ashore [^\n]*land_food=true',
+                        rf'\[aquatic\][^\n]*uuid={_uuid_text(_FERRY, "a")} [^\n]* set_out left_ashore=\{{[^}}]*=ferry_stay'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true', r'event=mold_child_cry\b',
+                        r'\[family\][^\n]* parent dismissed child=', r'\[hat\][^\n]* capsized cause=(?:shake|turbulence|too_heavy)\b'],
+                verify=_ferry_trips,
+                readout=[f'yukkuri status {sel(who)} raw' for who in ('a', 'a2', 'a3')]))
+
 # Left ashore again and again (FEATURES 超载断亲, PD-43): three families on the west bank, each with a child too big for the hull on its own
 # (1.25 of capacity) and a small sibling it does carry. The parent has already left the big one ashore on earlier departures (the
 # scenario `lefts` seeds that history, since each real departure is minutes apart): the first has one to go before her limit (the visible
@@ -1300,7 +1419,7 @@ POND_TOUR = (
     'water_colony', 'sail', 'afloat_stick', 'cargo', 'hat_larder',
     'afloat_family', 'afloat_family_gather', 'afloat_family_ashore', 'shore_family', 'night_boat',
     'kid_boat_play', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'rump_dance_boat', 'rump_dance_boat_carrying', 'first_voyage', 'first_voyage_brim', 'kid_sails_family', 'kid_sails_independent',
-    'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_load_misjudge', 'hat_headcount', 'hat_left_ashore_sever',
+    'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_load_misjudge', 'hat_headcount', 'hat_ferry', 'hat_left_ashore_sever',
     'self_rescue', 'shake_ashore', 'ledge_spit', 'worn_hat_boat', 'rescue_child', 'rescue_no_seat',
     'birth_boat_missed', 'birth_hat_own', 'shore_capsized', 'shore_hat_beckon', 'shore_capsized_far',
     'hat_swap', 'shake_capsize', 'hat_push', 'hat_current',
@@ -1835,7 +1954,7 @@ TOPICS = {
     'airborne': 'R8', 'house_health': 'R9',
     'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'stench_niche': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'cannibal_hunt': 'R6',
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7',
-    'hat_push': 'A1', 'hat_current': 'A1', 'hat_grounded_capsized': 'A4', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_load_misjudge': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
+    'hat_push': 'A1', 'hat_current': 'A1', 'hat_grounded_capsized': 'A4', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_load_misjudge': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_ferry': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
     'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
     'rescue_child': 'A5', 'rescue_no_seat': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6',
     'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',

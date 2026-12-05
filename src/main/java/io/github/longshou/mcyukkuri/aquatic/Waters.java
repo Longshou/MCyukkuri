@@ -364,15 +364,19 @@ final class Waters {
 
     /** The bank edge nearest the hat whose calm cell in front the hat can be paddled to, not one of {@code tried}, or null (a
      *  landing, ComeAshore). */
-    static Edge landing(PlacedHatEntity hat, YukkuriEntity owner, Set<BlockPos> tried) {
+    static Edge landing(PlacedHatEntity hat, YukkuriEntity owner, Set<BlockPos> tried, BlockPos toward) {
         var from = cell(hat);
-        return kept(owner.level(), key(owner.level(), "landing", from == null ? hat.blockPosition() : from, Set.copyOf(tried)),
-                () -> findLanding(hat, owner, tried));
+        return kept(owner.level(), key(owner.level(), "landing", from == null ? hat.blockPosition() : from, Set.copyOf(tried), toward == null ? "" : toward),
+                () -> findLanding(hat, owner, tried, toward));
     }
 
-    private static Edge findLanding(PlacedHatEntity hat, YukkuriEntity owner, Set<BlockPos> tried) {
+    /** The edges within reach of the hull, the ones nearest {@code toward} (the food she is hungry for, the child she means to fetch)
+     *  first, or the nearest to the hull when she has no bank in mind. */
+    private static Edge findLanding(PlacedHatEntity hat, YukkuriEntity owner, Set<BlockPos> tried, BlockPos toward) {
         int asked = 0;
-        for (var e : edges(owner, hat.position(), 12, false)) {
+        var edges = edges(owner, hat.position(), 12, false);
+        if (toward != null) edges.sort(Comparator.comparingDouble(e -> e.stand().distSqr(toward)));
+        for (var e : edges) {
             if (tried.contains(e.stand())) continue;
             if (asked++ >= ASKED) break;
             if (!route(hat, e.water()).isEmpty()) return e;

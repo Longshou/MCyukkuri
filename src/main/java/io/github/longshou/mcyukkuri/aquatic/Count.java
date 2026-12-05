@@ -72,8 +72,11 @@ final class Count implements Intent {
     private boolean afloat() { return owner.isPassenger(); }
 
     private List<Supplier<Step>> derive() {
-        // found (she perceived it again since she began) or settled: nothing more to do about it
-        if (stage != Stage.LOOK && stage != Stage.END && (!headcount().unresolved(target) || headcount().sightedSince(target, started))) stage = Stage.END;
+        // found (she perceived it again since she began) or settled: nothing more to do about it; one she decided to go to is found only
+        // at its side (seen from afar, she still walks to it), counted as she arrives
+        if (stage == Stage.WALKED) headcount().refresh();
+        if (stage != Stage.LOOK && stage != Stage.END && (!headcount().unresolved(target)
+                || !headcount().seeking(target) && headcount().sightedSince(target, started))) stage = Stage.END;
         return switch (stage) {
             case LOOK -> look();
             case NOTICE -> notice();
@@ -122,7 +125,7 @@ final class Count implements Intent {
         return List.of(() -> {
             owner.family().beginBeckon(child);
             return new Step.Wait(() -> {
-                if (headcount().sightedSince(target, started)) return endCall();
+                if (headcount().seeking(target) ? !headcount().unresolved(target) : headcount().sightedSince(target, started)) return endCall();
                 // an answer to this call (a round has begun since beginBeckon), not the last one's
                 if (owner.family().beckonRounds() > 0 && owner.family().beckonAnswered(child)) {
                     endCall();

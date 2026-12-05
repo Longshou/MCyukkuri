@@ -214,6 +214,11 @@ public final class FamilyLife {
     public void tetherEdge(Leash leash) { tether.edgeCue(leash); }
     /** Her "wait here" to this young, seen from her hat: it keeps to the spot it stands on and waits (a cold order shortens the wait). */
     public void toldToWait(YukkuriEntity parent, boolean cold) { tether.told(parent, cold); }
+    /** She told it to wait where it stands and its patience lasts: it does not hop after her hull until she is back at its side (a young
+     *  that only watched her set out still boards when she calls from the berth). */
+    public boolean waitingForParent() { return tether.toldToStay(); }
+    /** She is with the child she left meaning to come back for: the shared reunion greeting (happy face, the log line). */
+    void greetReturned(YukkuriEntity child) { separation.reunited(child); }
 
     public YukkuriEntity coldCryParent() { return call.coldParent(); }
 

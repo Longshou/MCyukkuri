@@ -28,6 +28,7 @@ import io.github.longshou.mcyukkuri.motor.action.Release;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -77,6 +78,11 @@ final class SetOut implements Intent, FamilyRendezvous {
     private final Set<UUID> sticks = new HashSet<>();
     /** The young she already hesitated before this setting out. */
     private final Set<UUID> paused = new HashSet<>();
+    /** The young she told to wait at the food this setting out. */
+    private final Set<UUID> toldStay = new HashSet<>();
+    /** The tick food on her bank was last asked about, and the answer. */
+    private long foodAsked = -1;
+    private boolean foodHere;
     /** The far shores she already walked to this setting out (the berth was still none there): not chosen again. */
     private final Set<BlockPos> shores = new HashSet<>();
     private int calls;
@@ -165,10 +171,40 @@ final class SetOut implements Intent, FamilyRendezvous {
         // a bounded time before she casts off, and then it is one that did not come
         if (hat != null && expecting(y, hat)) return "convoy";
         var headcount = owner.family().headcount();
+        // The children with her stand where food of hers lies while the one she left on the far bank waits for her, and her hull cannot
+        // take them all: she goes back for that one first, empty, and the others stay and eat (it is the one she left, and the hull's
+        // load is why she went in two trips)
+        // (decided on the bank, kept once she sits in the hat: the food is read from where she stands)
+        if (toldStay.contains(y.getUUID()) || stayAtTheFood(y, headcount)) {
+            // told once, where it stands (she is coming back): it does not hop after her hull
+            if (toldStay.add(y.getUUID())) y.family().toldToWait(owner, false);
+            return "ferry_stay";
+        }
         // one she decided to go and find stays where it is until she does; one she left on purpose is not gathered again
         if (headcount.seeking(y.getUUID())) return "searching";
         var account = headcount.account(y.getUUID());
         return account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL ? "left" : null;
+    }
+
+    /** She stands on a bank with food of hers, a child she left meaning to return for is away across the water, and her hull cannot take
+     *  that child with the children who are with her: those with her stay. */
+    private boolean stayAtTheFood(YukkuriEntity y, Headcount headcount) {
+        if (!AquaticLife.ashore(owner) || !AquaticLife.ashore(y)) return false;
+        var away = headcount.away();
+        if (away.isEmpty()) return false;
+        var all = new ArrayList<>(headcount.withHer());
+        for (var child : away) if (!all.contains(child)) all.add(child);
+        return all.contains(y) && !away.contains(y) && !AquaticGoal.hullTakes(owner, all) && foodHere();
+    }
+
+    /** Food of hers lies on this bank where she can walk to it (asked once a tick). */
+    private boolean foodHere() {
+        long now = owner.level().getGameTime();
+        if (foodAsked != now) {
+            foodAsked = now;
+            foodHere = AquaticGoal.foodAshore(owner, true) != null;
+        }
+        return foodHere;
     }
 
     /** A young she sees getting ready to convoy, within the bounded wait that starts when she first sees one (her count comes from what
@@ -182,7 +218,7 @@ final class SetOut implements Intent, FamilyRendezvous {
 
     /** Only a hull too full for the child is a reason she means to come back for it (its load changes when the hull empties); a child
      *  asleep, in the water, without a seat or that did not come is left, and what it does next is its own evidence. */
-    private static boolean returns(String reason) { return "hull_full".equals(reason); }
+    private static boolean returns(String reason) { return "hull_full".equals(reason) || "ferry_stay".equals(reason); }
 
     /** One count of her family: the missing child, if she can tell, is dealt with by her count intent before she goes on. */
     private List<Supplier<Step>> checkpoint() {
@@ -217,6 +253,13 @@ final class SetOut implements Intent, FamilyRendezvous {
         // Every child of hers that is not aboard is accounted for, near or far, seen or not: the one place a child she goes without is written
         var newly = new LinkedHashMap<UUID, String>();
         var headcount = owner.family().headcount();
+        // Every child on this bank is aboard or told to wait here, and one she left meaning to come back for waits across the water: that
+        // one is what she sets out for, and she goes to it now (her pull to it no longer waits on the time since she left it).
+        var away = headcount.away();
+        if (!away.isEmpty() && young.stream().allMatch(y -> !stayed.containsKey(y.getUUID()) || away.contains(y) || "ferry_stay".equals(stayed.get(y.getUUID())))) {
+            for (var y : away) headcount.seek(y.getUUID());
+            GameplayLog.event(owner, "aquatic", "set_out fetch children={}", away.stream().map(YukkuriEntity::getUUID).toList());
+        }
         for (var y : headcount.unaccounted()) {
             if (AquaticLife.aboard(y, hat)) continue;
             String why = !stayed.containsKey(y.getUUID()) ? "did_not_gather"
