@@ -354403,6 +354403,1014 @@
    "origin": "project-original",
    "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
    "variant": "polite"
+  },
+  {
+   "id": "remilia.baby.s_predator_meal_tasty_plain_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ！ まんま、 あみゃあみゃ なのだ！",
+   "chinese": "呜——！饭饭，搞甜搞甜咚！",
+   "english": "Uu! Num-num is swee-swee, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.baby.s_predator_meal_tasty_plain_2",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー♪ おいちい なのだ！ もっと むーちゃ なのだ！",
+   "chinese": "呜——♪ 好好粗咚！还要嚼嚼咚！",
+   "english": "Uu! So nummy, da! More munch-munch, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.baby.s_predator_meal_tasty_proud_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ！ れみりゃ の まんま、 いちばん おいちい なのだ！",
+   "chinese": "呜——！蕾米呀的饭饭，第一好吃咚！",
+   "english": "Uu! Remirya's num-num is the yummiest, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.baby.s_predator_meal_tasty_proud_2",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー♪ すごい あみゃあみゃ、 れみりゃ に ぴったり なのだ！",
+   "chinese": "呜——♪ 超搞甜搞甜，最配蕾米呀咚！",
+   "english": "Uu! Super swee-swee, just right for Remirya, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.baby.s_predator_meal_tasty_cocky_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ふふん、 こりぇ ぜんぶ れみりゃ の もの なのだ！",
+   "chinese": "哼哼，介个全归蕾米呀咚！",
+   "english": "Hmph, this is all Remirya's, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.baby.s_predator_meal_tasty_cocky_2",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 もっと あみゃいの、 はやく よこす なのだ！",
+   "chinese": "呜——还要搞甜的，快点拿来咚！",
+   "english": "Uu, bring more sweet stuff right now, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.baby.s_predator_meal_tasty_warm_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー…… ぽかぽか あみゃあみゃ、 しゃーわちぇ なのだ♪",
+   "chinese": "呜——……暖呼呼搞甜搞甜，好幸乎咚♪",
+   "english": "Uu... warm and swee-swee, so happy, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.baby.s_predator_meal_tasty_polite_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 こんなに おいちい まんま、 ありがと なのだ。",
+   "chinese": "呜——这么好吃的饭饭，谢谢款待咚。",
+   "english": "Uu, thank you for such yummy num-num, da.",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.baby.s_predator_meal_tasty_timid_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うぅ…… びっくち、 でも あみゃくて あんしん なのだ……",
+   "chinese": "呜……吓一跳，可是好甜好安心咚……",
+   "english": "Uu... startled me, but it is sweet and calming, da...",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.juvenile.s_predator_meal_tasty_plain_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ！？ この ごはんしゃん、 おもった より あまあま なのだ！",
+   "chinese": "呜——！？这顿饭鲜笋，比想的还要甜咚！",
+   "english": "Uu!? This Mr. Food is way sweeter than I thought, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.juvenile.s_predator_meal_tasty_plain_2",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー♪ じゅわっと あまあま で おいちい！ もう ひとくち なのだ！",
+   "chinese": "呜——♪ 咬下去甜滋滋的真好吃！再吃一口咚！",
+   "english": "Uu! Juicy and sweet-sweet! One more bite, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.juvenile.s_predator_meal_tasty_proud_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 さすが れみりゃ が えらんだ かりもの なのだ！ おおい に まんぞく なのだ！",
+   "chinese": "呜——不愧是蕾米呀挑中的猎物咚！本大姐好满意咚！",
+   "english": "Uu, just what you would expect from Remirya's catch! Very satisfied, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.juvenile.s_predator_meal_tasty_proud_2",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ♪ こんなに じょうとう な あじ、 れみりゃ しか にあわない なのだ！",
+   "chinese": "呜——♪ 这么上等的甜味，只有蕾米呀配得上咚！",
+   "english": "Uu! A taste this fine only suits Remirya, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.juvenile.s_predator_meal_tasty_cocky_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ふふん！ こんにゃ ごちそう、 れみりゃ に ささげて とうぜん なのだ！",
+   "chinese": "哼哼！这么甜的大餐，就该拿来供奉蕾米呀咚！",
+   "english": "Hmph! A feast this good naturally belongs to Remirya, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.juvenile.s_predator_meal_tasty_cocky_2",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 あますぎて わらっちゃう なのだ！ ひとくち も のこさない なのだ！",
+   "chinese": "呜——甜得都要笑出声咚！一口也不留给谁咚！",
+   "english": "Uu, so sweet it makes me laugh! Not leaving a single bite, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.juvenile.s_predator_meal_tasty_warm_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー…… なんだか きもち まで ほっと とろけそう な あまさ なのだ♪",
+   "chinese": "呜——……甜得心里都要暖呼呼化掉了一样咚♪",
+   "english": "Uu... a sweetness that makes my heart melt all warm, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.juvenile.s_predator_meal_tasty_polite_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 おもいがけない ごちそう だった のだ。 ごちそうさま なのだ。",
+   "chinese": "呜——真是没想到会这么美味咚。多谢款待咚。",
+   "english": "Uu, what an unexpected treat. Thank you for the meal, da.",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.juvenile.s_predator_meal_tasty_timid_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うぅ…… こんなに あまい なんて おどろいた なのだ…… でも おいちくて おちつく なのだ……",
+   "chinese": "呜……没想到竟然这么甜，吓了窝一跳咚……可是好好吃又安心咚……",
+   "english": "Uu... did not expect it to be this sweet... scared me, yet so yummy and calming, da...",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.young.s_predator_meal_tasty_plain_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ！ のみこんだ とたん、 おどろく ほど あまく とろけた なのだ！",
+   "chinese": "呜——！刚咽下去就觉得甜得出奇，差点化在嘴里咚！",
+   "english": "Uu! The moment I swallowed, it melted astonishingly sweet, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.young.s_predator_meal_tasty_plain_2",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー♪ こんな あたり が まぎれてる なんて…… もう ひとくち いかないと そん なのだ！",
+   "chinese": "呜——♪ 没想到这口藏着这么好的甜味……不再来一口可太亏咚！",
+   "english": "Uu! Finding a prize taste like this... I would lose out without another bite, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.young.s_predator_meal_tasty_proud_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ、 れみりゃ の かり の めきき に くるい は ない なのだ！",
+   "chinese": "呜——蕾米莉亚狩猎的眼光果然没看错，甜得真像样咚！",
+   "english": "Uu, Remirya's hunting eye never misses, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.young.s_predator_meal_tasty_proud_2",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ふふん♪ きょう の えもの は とくべつ じょうでき、 れみりゃ に ふさわしい ごちそう なのだ！",
+   "chinese": "哼哼♪ 今天的猎物格外上乘，正配得上蕾米莉亚这一顿咚！",
+   "english": "Hmph, today's prey is extra fine—a feast worthy of Remirya, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.young.s_predator_meal_tasty_cocky_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ははっ、 にげまわった くせ に なかみ は こんな ごくあま とは いい きみ なのだ！",
+   "chinese": "哈哈，跑得倒欢，吃起来竟这么甜美，真是白费力气咚！",
+   "english": "Haha, all that running around only to taste this sweet—serves it right, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_predator_meal_tasty_cocky_2",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 あまり の うまさ に てばなせない なのだ！ ぜんぶ れみりゃ が ひとりじめ なのだ！",
+   "chinese": "呜——香甜得实在舍不得松口咚！整份都归蕾米莉亚独吞咚！",
+   "english": "Uu, too delicious to let go! Remirya is keeping the whole thing to herself, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_predator_meal_tasty_warm_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー…… おもいがけず やさしい あまさ が しみて、 むね まで ぽかぽか なのだ♪",
+   "chinese": "呜——……想不到会有这么温柔的甜味渗开，连心里都暖洋洋咚♪",
+   "english": "Uu... an unexpectedly gentle sweetness sinks right in, warming my chest, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.young.s_predator_meal_tasty_polite_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 おどろく ほど じょうひん な あまみ です なのだ…… ありがたく いただきます なのだ。",
+   "chinese": "呜——真是出乎意料，竟是这么醇厚的好甜味咚……那就不客气地慢用咚。",
+   "english": "Uu, surprisingly refined sweetness... I shall savour this gratefully, da.",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.young.s_predator_meal_tasty_timid_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うぅ…… いきなり あまくて びっくり した なのだ…… でも これで やっと いっぷく できる なのだ……",
+   "chinese": "呜……突然甜得窝心头一跳咚……不过总算能踏实缓口气咚……",
+   "english": "Uu... the sudden sweetness startled me... but at last I can breathe easy, da...",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.adult.s_predator_meal_tasty_plain_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ！？ かみしめて から びっくり する ほど の あまさ が ひろがった のだ！",
+   "chinese": "呜——！？嚼开咽下后，竟然化出这么出奇的甜味咚！",
+   "english": "Uu!? Once I chewed and swallowed, an astonishing sweetness burst out, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.adult.s_predator_meal_tasty_plain_2",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー♪ おもいがけない ごちそう じゅるり のだ…… つぎ の ひとくち も たまらない のだ！",
+   "chinese": "呜——♪ 真是意外得来的极品大餐咚……下一口更是馋得受不了咚！",
+   "english": "Uu! An unexpected delicacy... I cannot wait for the next bite, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.adult.s_predator_meal_tasty_proud_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ふふん、 れみりあ が しとめた だけ あって、 とびきり の ごくあま なのだ！",
+   "chinese": "哼哼，到底是蕾米莉亚亲手拿下的猎物，甜得格外讲究咚！",
+   "english": "Hmph, since Remilia herself brought it down, of course it is top-grade sweet, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.adult.s_predator_meal_tasty_proud_2",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ♪ この ふかい こく と あまみ、 きょう の かり は おおあたり なのだ！",
+   "chinese": "呜——♪ 这般醇厚甘甜，今天的狩猎可真是捡到宝咚！",
+   "english": "Uu! Such rich depth and sweetness—today's hunt was a grand hit, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.adult.s_predator_meal_tasty_cocky_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ははっ、 じたばた してた くせ に、 くち に いれたら こんな ごほうび とは なのだ！",
+   "chinese": "哈哈，刚才还扑腾个没完，进嘴竟是这么好的甜头咚！",
+   "english": "Haha, all that thrashing around, only to turn out this rewarding in my mouth, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_predator_meal_tasty_cocky_2",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 どれ ほど あまくても れみりあ の くち には とうぜん なのだ！ ぜんぶ たいらげる のだ！",
+   "chinese": "呜——不管多甜美，落进蕾米莉亚嘴里都是天经地义咚！全吃个精光咚！",
+   "english": "Uu, however sweet it is, it is only natural for Remilia! Polishing off every bit, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_predator_meal_tasty_warm_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー…… ひとくち で かるく とける ような あまさ だ のだ…… きょう は いい ひ なのだ♪",
+   "chinese": "呜——……一口就化出这么舒坦的甜意咚……今天真是个好日子咚♪",
+   "english": "Uu... a sweetness that melts away in a single bite... today is a good day, da!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.adult.s_predator_meal_tasty_polite_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 これほど あまい とは おもいません でした のだ…… たいへん よい おあじ なのだ。",
+   "chinese": "呜——真没想到会这么甘甜可口咚……实在是难得的好滋味咚。",
+   "english": "Uu, I had no idea it would be this sweet... truly a wonderful taste, da.",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.adult.s_predator_meal_tasty_timid_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うぅ…… あまり の あまさ に ひゃっと した のだ…… でも、 これ なら きっと おちつける のだ……",
+   "chinese": "呜……太甜了一瞬吓了窝一跳咚……不过有这一顿，总算能安下心了咚……",
+   "english": "Uu... so sweet it gave me a start... yet with this, I can surely calm down, da...",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.baby.s_predator_meal_tasty_plain_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ！ まんま、 あまあま だ よぅ！",
+   "chinese": "呜——！饭饭，突然变搞甜搞甜哦！",
+   "english": "Uu! Num-num is suddenly swee-swee!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.baby.s_predator_meal_tasty_plain_2",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うわー♪ おいちい ね！ もー ひとつ たべゆ！",
+   "chinese": "呜哇——♪ 好好吃呢！窝还要再来一口哦！",
+   "english": "Uwa! Yummy! Want one more bite!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.baby.s_predator_meal_tasty_proud_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "えへへ！ ふりゃん の たからもの、 いちばん あみゃい よ！",
+   "chinese": "嘿嘿！芙兰找到的宝贝，最甜最好吃哦！",
+   "english": "Hehe! Furyan's treasure is the sweetest!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.baby.s_predator_meal_tasty_proud_2",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ♪ すごーい！ おかし みたい なの でた よ！",
+   "chinese": "呜——♪ 好厉害！跑出糖果一样的味道哦！",
+   "english": "Uu! Amazing! It tastes just like candy!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.baby.s_predator_meal_tasty_cocky_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ふふん！ こんにゃ あみゃいの、 ふりゃん の だけ だ もん！",
+   "chinese": "哼哼！这么搞甜的，只有芙兰能吃到哦！",
+   "english": "Hmph! Only Furyan gets something this sweet!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.baby.s_predator_meal_tasty_cocky_2",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー！ ぜーんぶ ふりゃん が たべちゃう よ！",
+   "chinese": "呜——！全部都要被芙兰一口吃光哦！",
+   "english": "Uu! Furyan is gonna gobble it all up!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.baby.s_predator_meal_tasty_warm_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー…… ぽかぽか あみゃあみゃ、 たのしい ね♪",
+   "chinese": "呜——……暖暖的搞甜搞甜，真开心呢♪",
+   "english": "Uu... warm and swee-swee, so fun!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.baby.s_predator_meal_tasty_polite_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 おいちい まんま、 ありがと よぅ。",
+   "chinese": "呜——好好吃的饭饭，谢谢哦。",
+   "english": "Uu, thank you for the yummy num-num.",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.baby.s_predator_meal_tasty_timid_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うぅ…… びっくり しちゃ…… でも おいちくて ぽかぽか よぅ……",
+   "chinese": "呜……吓一跳惹……不过好好吃，暖呼呼的哦……",
+   "english": "Uu... startled me... but it is yummy and warm...",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.juvenile.s_predator_meal_tasty_plain_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うわーっ！ かじったら なか が あまあま だった よぅ！",
+   "chinese": "呜哇——！咬下去里面竟然像糖一样甜哦！",
+   "english": "Uwa! Bit into it and the inside was sweet-sweet!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.juvenile.s_predator_meal_tasty_plain_2",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー♪ あまい の いっぱい とけだして、 もう やめられない ね！",
+   "chinese": "呜——♪ 甜甜的味道一个劲冒出来，根本停不下来呢！",
+   "english": "Uu! So much sweetness melting out, I cannot stop!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.juvenile.s_predator_meal_tasty_proud_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "えへへっ！ おいかけっこ で つかまえたら、 おおあたり だった よぅ！",
+   "chinese": "嘿嘿！玩捉迷藏抓到的猎物，居然中大奖啦哦！",
+   "english": "Hehe! Caught it playing tag, and it was a jackpot!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.juvenile.s_predator_meal_tasty_proud_2",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ♪ ふりゃん、 とびきり おいしい ほうせき みつけた みたい よぅ！",
+   "chinese": "呜——♪ 芙兰像捡到一颗超好吃的亮晶晶宝石一样哦！",
+   "english": "Uu! Feels like Furyan found a super tasty jewel!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.juvenile.s_predator_meal_tasty_cocky_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ふふん！ こんな とくべつ な ごほうび、 ふりゃん に ぴったり でしょ！",
+   "chinese": "哼哼！这么特别的好味道，本来就该奖给芙兰哦！",
+   "english": "Hmph! A special prize like this fits Furyan best!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.juvenile.s_predator_meal_tasty_cocky_2",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 まだ もっと たべる よぅ！ ひとくち も ゆずらない もん！",
+   "chinese": "呜——芙兰还要接着大口吃哦！一口也不让出去哦！",
+   "english": "Uu, eating even more! Not giving up a single bite!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.juvenile.s_predator_meal_tasty_warm_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー…… おくち いっぱい に あまい の が ひろがって、 うきうき する ね♪",
+   "chinese": "呜——……满嘴都荡开甜甜的味道，心里轻飘飘的好开心呢♪",
+   "english": "Uu... sweetness fills my mouth and makes me feel all bubbly!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.juvenile.s_predator_meal_tasty_polite_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 おもいもよらない ごちそう で、 とても おいしい よぅ。",
+   "chinese": "呜——没想到是这么香甜的美食，真的好好吃哦。",
+   "english": "Uu, such an unexpected treat—it is really delicious.",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.juvenile.s_predator_meal_tasty_timid_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うぅ…… きゅうに あまくて どきっと した よぅ…… でも、 すごく やさしい あじ だ ね……",
+   "chinese": "呜……突然这么甜把窝吓了一跳哦……可是这味道好温柔呢……",
+   "english": "Uu... the sudden sweetness made my heart jump... yet it tastes so gentle...",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.young.s_predator_meal_tasty_plain_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うわーっ！ ふつう の ごはん だ と おもった のに、 すっごく あまい よぅ！",
+   "chinese": "呜哇——！原本以为只是普通一餐，咬下去居然甜得不得了哦！",
+   "english": "Uwa! Thought it was just an ordinary meal, and it is super sweet!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.young.s_predator_meal_tasty_plain_2",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー♪ ひとくち で こんな に あまあま なんて…… つぎ は もっと おおきく かじっちゃお！",
+   "chinese": "呜——♪ 才一口就这么甜丝丝的……下一口芙兰要咬更大口哦！",
+   "english": "Uu! Just one bite is this sweet... next time I will take a huge chomp!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.young.s_predator_meal_tasty_proud_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "えへへっ、 たのしく あそんで たら、 いちばん あまい たからさがし に なった よぅ！",
+   "chinese": "嘿嘿，闹着玩着抓到的猎物，结果成了最甜的寻宝游戏哦！",
+   "english": "Hehe, playing around turned into the sweetest treasure hunt!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.young.s_predator_meal_tasty_proud_2",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ♪ これ は とっておき の おたのしみ だ ね！ だれ に も まけない あじ よぅ！",
+   "chinese": "呜——♪ 这绝对是压箱底的惊喜好味道呢！比什么都好吃哦！",
+   "english": "Uu! What a secret delight! Nothing beats this flavour!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.young.s_predator_meal_tasty_cocky_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ふふん！ こんな に あまい ごちそう、 ふりゃん が のこらず いただいちゃう よ！",
+   "chinese": "哼哼！这么甜美的猎物，当然全归芙兰一口不剩地收下啦哦！",
+   "english": "Hmph! Something this sweet, Furyan is taking every last bit!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_predator_meal_tasty_cocky_2",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 こんな おいしい もの、 ひとり で たべつくす の が いちばん たのしい よぅ！",
+   "chinese": "呜——这么美味的东西，独个儿全部吃光才最过瘾哦！",
+   "english": "Uu, something this tasty is most fun when I finish it all myself!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_predator_meal_tasty_warm_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー…… おもった より ずっと あまくて、 なんだか しあわせ で とけそう だ ね♪",
+   "chinese": "呜——……比想的甜出好多，幸福得都要跟着融化了一样呢♪",
+   "english": "Uu... way sweeter than expected, like I could melt from happiness!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.young.s_predator_meal_tasty_polite_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 こんな すてき な あまさ が かくれて いた ん です ね…… ゆっくり あじわいます よぅ。",
+   "chinese": "呜——原来里面藏着这么美妙的甘甜呢……芙兰要好好慢慢品尝哦。",
+   "english": "Uu, such lovely sweetness was hidden inside... I will savour it slowly.",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.young.s_predator_meal_tasty_timid_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うぅ…… おどろく ほど あまくて びっくり した よぅ…… でも、 こころ が すっと あたたまる ね……",
+   "chinese": "呜……甜得都教窝惊了一下哦……不过尝到以后，心里一下子暖呼呼的呢……",
+   "english": "Uu... startlingly sweet... yet once I taste it, my heart warms right up...",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.adult.s_predator_meal_tasty_plain_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うわっ、 なんと いう あまさ よ！ なか に おかし が かくれて いた みたい だ ね！",
+   "chinese": "呜哇，居然这么甜哦！就像里面偷偷藏了糖果一样呢！",
+   "english": "Uwa, what sweetness! It is like candy was hidden inside!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.adult.s_predator_meal_tasty_plain_2",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ♪ かみくだいた とたん あまく ひろがる なんて…… もう ひとくち ほしく なる よ！",
+   "chinese": "呜——♪ 刚嚼开就在嘴里化出这么浓的甜味……真是忍不住还想再来一口哦！",
+   "english": "Uu! The sweetness bursts right as I chew... makes me want another bite at once!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.adult.s_predator_meal_tasty_proud_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ふふっ、 きょう の おいかけっこ は おおあたり！ こんなに ごくあま の えもの だった よ！",
+   "chinese": "呵呵，今天的追逐游戏可算中头奖啦！抓到的猎物竟这么甘甜哦！",
+   "english": "Hehe, today's chase hit the jackpot! The catch turned out super sweet!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.adult.s_predator_meal_tasty_proud_2",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うーっ♪ まるで あそび の さき に ごほうび が まっていた みたい に おいしい ね！",
+   "chinese": "呜——♪ 简直就像玩游戏玩到头突然蹦出大奖一样美味呢！",
+   "english": "Uu! Delicious like a grand prize waiting right at the end of a game!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.adult.s_predator_meal_tasty_cocky_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "ふふん、 あんな に あわてて にげた のに、 こんな に あまい なんて ゆかい だ よ！",
+   "chinese": "哼哼，刚才还慌慌张张地逃，谁知一口咬下去竟然这么甜，真是太合胃口啦哦！",
+   "english": "Hmph, all that frantic running, only to taste this sweet—how wonderfully fun!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_predator_meal_tasty_cocky_2",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 こんな ごちそう は ふらん だけ の もの よ！ さいご の ひとかけ まで たべちゃう ね！",
+   "chinese": "呜——这样的绝佳美味只属于芙兰哦！连最后一口都要吃得干干净净呢！",
+   "english": "Uu, a feast like this is all Flandre's! Eating down to the very last crumb!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_predator_meal_tasty_warm_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー…… ふしぎ な ほど やわらかく あまい ね…… おかげ で とても いい きぶん よ♪",
+   "chinese": "呜——……不可思议地柔和甘甜呢……多亏这顿，心情一下子好得不得了哦♪",
+   "english": "Uu... wondrously soft and sweet... thanks to this, I feel great!",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.adult.s_predator_meal_tasty_polite_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うー、 まったく おもいがけない あまみ です ね…… とても すばらしい ごちそう でした よ。",
+   "chinese": "呜——真是完全没料到的甘美滋味呢……这真是极好的一餐哦。",
+   "english": "Uu, what a completely unexpected sweetness... that was a splendid meal.",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.adult.s_predator_meal_tasty_timid_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "predator_meal_tasty"
+   ],
+   "japanese": "うぅ…… あまり に あまくて おどろいて しまった よ…… でも、 ほっと して しあわせ だ ね……",
+   "chinese": "呜……甜得让窝吓了一大跳哦……不过尝下去以后，既安心又幸福呢……",
+   "english": "Uu... so sweet it gave me a shock... yet it leaves me so relieved and happy...",
+   "origin": "project-original",
+   "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
   }
  ]
 }

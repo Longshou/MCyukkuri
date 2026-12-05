@@ -193,7 +193,7 @@ CHEERFUL_EVENTS = {
     'treated', 'washed', 'toilet_done', 'left_ashore_warm', 'farewell_bless', 'question_relief',
     'cmd_come', 'cmd_follow_distracted', 'cmd_follow_hurry',
     'convoy_call', 'soothe_teary_smile', 'soothe_nuzzle', 'soothe_recovered', 'forgiven_tail', 'pet_praised', 'ask_deflect',
-    'kin_lift_calm', 'owner_welcome_leap', 'quarrel_apology_answered',
+    'kin_lift_calm', 'owner_welcome_leap', 'quarrel_apology_answered', 'predator_meal_tasty',
 }
 # Beat variants an event's lines are split by (the beat the pet's numbers chose); they set the voice before its event does.
 VARIANT_EMOTIONS = {
