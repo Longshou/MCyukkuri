@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| WT-13 sacrifice 冒烟 PROGRESS 报走停抖动（查是否可见并修） | `.worktrees/wp-sacrifice-stutter` | (owner TBD after diagnosis) |
 
 ## 计划与优先级（12-05）
 
