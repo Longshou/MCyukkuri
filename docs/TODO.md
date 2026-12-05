@@ -11,6 +11,7 @@
 | 捕食种戏弄新动作美术：叼起摔下、翅膀拍打、按住（蕾米莉亚、芙兰） | `.worktrees/wp-art-pred-tease-moves` | standards/yukkuri-library/subspecies/predator/author_species.py scripts/export_predator_assets.py standards/yukkuri-library/motions/tiers.json (exported predator outputs) |
 | 水生一家在岸边反复起跳被拒上不了岸（PD-08）与 PD-07 验证顺序 | `.worktrees/wp-shore-hop-flake` | aquatic/Waters.java aquatic/Ashore.java scripts/museum_scenarios_parts/10_pond_life_topics.py(shore_family,afloat_family_ashore) |
 | TN-75 没收徽章场景主线即失败（两处表情检查） | `.worktrees/wp-badge-confiscate` | scripts/museum_scenarios_parts/06_house_town_street.py(badge_confiscate) (confiscation reaction owner TBD) |
+| 捕食种吃到甜猎物的满足台词被拿食物台词盖住，且无专属台词 | `.worktrees/wp-pred-relish-line` | life/LifeMeal.java art/dialogue (predator_meal_tasty) |
 
 ## 计划与优先级（12-05）
 
