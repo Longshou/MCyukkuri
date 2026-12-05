@@ -214,19 +214,24 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      * and releases when the phase ends. Fatigue and hunger never turn it teary: they are the reason for the hunt.
      */
     public String activityFace() {
+        String face = huntFace();
+        // Yield to LifeMeal's own chew/swallow/relish faces while a bite is actually in the mouth (mealTicks>0): otherwise this
+        // activity face keeps strongFace() true and the arbiter drops those faces as a decorative ambient (FacePrecedence).
+        return (task == Task.SCAVENGE || task == Task.EAT) && animal.life().mealTicks() > 0 ? "" : face;
+    }
+    /** The face the hunt beat owns, before a meal yields it (what {@link #hunting} reads too). */
+    private String huntFace() {
         return switch (task) {
             case TAKEOFF, CHASE -> prey == null ? "" : pass == Pass.WITHDRAW && thwarted ? "hmph"
                     : strained() ? "down_angry" : animal.life().personality().boldness() < 35 ? "angry" : "angry_stare";
             case DIVE, THREAT_DIVE -> "biting";
-            // Yield to LifeMeal's own chew/swallow/relish faces while a bite is actually in the mouth (mealTicks>0): otherwise this
-            // activity face keeps strongFace() true and the arbiter drops those faces as a decorative ambient (FacePrecedence).
-            case SCAVENGE, EAT -> animal.life().mealTicks() > 0 ? "" : animal.life().nutrition() >= 75 ? "satisfied" : "open_drool";
+            case SCAVENGE, EAT -> animal.life().nutrition() >= 75 ? "satisfied" : "open_drool";
             case LAND -> pendingRest > 0 && "prey_kill".equals(restReason) ? "open_drool" : "";
             default -> biteTicks > 0 ? "biting" : "";
         };
     }
     /** True while a hunt beat owns the face (takeoff to feed): a hunting body is not startled out of it by a puff. */
-    public boolean hunting() { return !activityFace().isEmpty(); }
+    public boolean hunting() { return !huntFace().isEmpty(); }
     /** A starving or badly hurt hunter still presses on but its stare is strained. */
     private boolean strained() {
         return animal.life().nutrition() < 10 || animal.getHealth() < animal.getMaxHealth() * .5f;

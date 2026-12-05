@@ -882,7 +882,7 @@ final class LifeMeal {
         if (tasty) GameplayLog.event(o.entity(), "meal", "predator relish sweetness={} tasty={} relief={} nutrition={} -> {}",
                 swallowed.sweetness(), tasty, Math.round(Sweetness.relish(swallowed.sweetness()) * 100) / 100f, nutritionBefore, o.nutrition());
         if (!coughing()) {
-            if (tasty) o.entity().showAmbient("open_smile", o.entity().mind().pick("predator_meal_tasty", "fed"), content ? SWALLOW_TICKS : 100);
+            if (tasty) o.entity().showAmbient("sparkle", o.entity().mind().pick("predator_meal_tasty", "fed"), content ? SWALLOW_TICKS : 100);
             else o.entity().showAmbient(swallowed.odor() >= 40 || flesh ? "teary" : "happy",
                     flesh ? "" : swallowed.odor() >= 40 ? "bitter" : "fed", content ? SWALLOW_TICKS : 100);
         }
