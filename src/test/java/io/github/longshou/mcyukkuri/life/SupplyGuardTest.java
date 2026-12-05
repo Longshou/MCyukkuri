@@ -10,18 +10,17 @@ class SupplyGuardTest {
     private final Temperament wary = new Temperament(60, 60, 20, 65, 65);
 
     @Test void aNoviceCanGuardAgainstSiblingsButNeverACareParent() {
-        assertTrue(SupplyGuard.WATER.guards(harsh, 1, false, true, 40));
-        assertTrue(SupplyGuard.BOWL.guards(harsh, 0, false, true, 60));
-        assertFalse(SupplyGuard.BOWL.guards(harsh, 0, true, true, 10));
-        assertFalse(SupplyGuard.WATER.guards(harsh, 2, false, false, 90));
+        assertTrue(SupplyGuard.WATER.guards(harsh, 1, false, 40));
+        assertTrue(SupplyGuard.BOWL.guards(harsh, 0, false, 60));
+        assertFalse(SupplyGuard.BOWL.guards(harsh, 0, true, 10));
+        assertFalse(SupplyGuard.WATER.guards(harsh, 2, false, 90));
     }
 
-    @Test void urgentNeedMattersToBoldAnimalsAndKindOnesAdmitKin() {
-        assertFalse(SupplyGuard.WATER.guards(kindly, 0, false, false, 69));
-        assertTrue(SupplyGuard.WATER.guards(kindly, 0, false, false, 70));
-        assertFalse(SupplyGuard.WATER.guards(kindly, 0, false, true, 70));
-        assertFalse(SupplyGuard.BOWL.guards(kindly, 0, false, false, 25));
-        assertTrue(SupplyGuard.BOWL.guards(kindly, 0, false, false, 24));
-        assertFalse(SupplyGuard.BOWL.guards(wary, 0, false, false, 10));
+    @Test void urgentNeedMattersToBoldAnimalsAndKinshipNeverSwitchesGuardingOff() {
+        assertFalse(SupplyGuard.WATER.guards(kindly, 0, false, 69));
+        assertTrue(SupplyGuard.WATER.guards(kindly, 0, false, 70));
+        assertFalse(SupplyGuard.BOWL.guards(kindly, 0, false, 25));
+        assertTrue(SupplyGuard.BOWL.guards(kindly, 0, false, 24));
+        assertFalse(SupplyGuard.BOWL.guards(wary, 0, false, 10));
     }
 }

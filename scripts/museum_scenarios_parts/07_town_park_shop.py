@@ -859,7 +859,7 @@ add('shop_water', 'shop', '饮水器：口渴的去喝，喝空后店员提水�
                  views={'dish_side': dict(position=(17.9, 2.45, 12.75), look_at=(16.5, 2.18, 13.2),
                                           criteria='从侧面看嘴贴住碟沿、水位降到零，再看店员补水。')}))
 
-_kin_room = (('kin_bold', 11.5, -3.5, 8.5, -2.0), ('kin_timid', 10.5, -3.5, 8.5, -3.4))
+_kin_room = (('kin_bold', 11.5, -3.5, 8.5, -2.0), ('kin_timid', 10.5, -3.5, 7.5, -3.0))
 add('shop_kin_room', 'shop', '同窝兄弟：护盆、等候和相邻的窝',
     '同窝兄弟：护盆、等候和相邻的窝',
     '看右侧饮水器旁的两只同窝灵梦。胆大的抢先时会鼓脸，胆小的退开等空位，再走近喝水。'
@@ -867,6 +867,10 @@ add('shop_kin_room', 'shop', '同窝兄弟：护盆、等候和相邻的窝',
     '约十几秒看护盆，约四十秒后入夜', [PET_SHOP,
         # Wholesale juvenile litters arrive in pairs. The template normally starts with three babies.
         'yukkuri clear ~8 ~2 ~-3 ~8 ~3 ~-3',
+        # Clear the two adult studs the template adds to the shared yard (0f8f971c5): this scene stages only the littermates.
+        'yukkuri clear ~12 ~2 ~-2 ~12 ~3 ~-2', 'yukkuri clear ~8 ~2 ~-5 ~8 ~3 ~-5',
+        # Clear the template's duplicate waterer/bowl beside YARD_WATER/YARD_BOWL so both siblings share one of each.
+        'setblock ~9 ~2 ~-1 minecraft:air', 'setblock ~11 ~2 ~-1 minecraft:air',
         *[shop_animal('reimu', x, z, name) for name, x, z, _, _ in _kin_room],
         *[command for name, _, _, x, z in _kin_room for command in (
             f'tp {sel(name)} ~{x} ~2 ~{z} 180 0', set_status(name, 'growth.age_ticks', 148000),

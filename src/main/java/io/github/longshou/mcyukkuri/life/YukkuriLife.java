@@ -12,7 +12,6 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 
 import io.github.longshou.mcyukkuri.family.ParentCarry;
-import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.shop.ShopKind;
 import io.github.longshou.mcyukkuri.shop.ShopTrade;
 import io.github.longshou.mcyukkuri.social.Contest;
@@ -2013,7 +2012,7 @@ public final class YukkuriLife {
             var occupant = other.life();
             var traits = occupant.personality.temperament();
             boolean guards = supply.guards(traits, other.skills().grade(Ability.FOOD_GUARD), entity.family().careParentOf(other),
-                    FamilyData.get(level()).socialKin(other.getUUID(), entity.getUUID()), supply == SupplyGuard.WATER ? occupant.dryness : occupant.nutrition);
+                    supply == SupplyGuard.WATER ? occupant.dryness : occupant.nutrition);
             if (!guards && supply == SupplyGuard.BOWL) continue;
             if (++queueTicks == 1 && guards) {
                 String answered = "none";
