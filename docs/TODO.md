@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 张望即警戒：野外张望时暂时扩大警戒范围 | `.worktrees/wp-vigilance-lookaround` | perception/Vigilance.java perception/Sight.java perception/Senses.java status/Reactions.java life/WildLookAroundGoal.java docs/features/behavior-and-mind.md |
-| 抱崽逃跑的弃崽与抱起演出表情正确显示 | `.worktrees/wp-flight-beat-face` | family/ParentCarry.java |
 
 ## 计划与优先级（12-05）
 
