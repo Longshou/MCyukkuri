@@ -140,6 +140,8 @@ final class FamilyTether {
             return anchorActor.blockPosition();
         }
         leashParent = null;
+        // one she told to wait holds the spot she gave it, not the nest: waiting is not roaming home
+        if (toldToStay()) return wait.spot;
         var nest = entity().family().nestStand();
         if (nest != null) return nest;
         anchorActor = homeCaregiver();
