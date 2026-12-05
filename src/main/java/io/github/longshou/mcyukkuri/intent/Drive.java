@@ -57,6 +57,12 @@ public final class Drive {
         return drives(body).stream().anyMatch(d -> d.failed(intentId));
     }
 
+    /** Ask {@code body}'s {@code domain} drive to evaluate on its next tick: another body read a refusal from an older pose and
+     *  wants that body's own answer to it, not the stale one. */
+    public static void urgent(YukkuriEntity body, String domain) {
+        for (var d : drives(body)) if (d.domain.equals(domain)) d.urgent = true;
+    }
+
     /** The intent {@code body}'s drive of {@code domain} runs now (between two of its actions too), or null; another body reads it. */
     public static Intent running(YukkuriEntity body, String domain) {
         for (var d : drives(body)) if (d.domain.equals(domain) && d.runner != null) return d.runner.intent();

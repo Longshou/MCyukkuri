@@ -49,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
  * A sailor without a bank action swims directly to the hat; an unsailed young yields to normal goals. */
 final class Ashore implements Intent {
     /** The whole landing and unload; the whole reclaim; the longest wait for young to hop off or for the hat to drift into reach (ticks). */
-    private static final int COME = 2400, RECLAIM = 1600, WAIT = 300, CLEAR_WAIT = 60;
+    private static final int COME = 2400, RECLAIM = 1600, WAIT = 300, CLEAR_WAIT = 60, REEVALUATE = 40;
     /** Route-leg arrival distance. */
     private static final double ARRIVE = .6;
     /** Within this of its dock (blocks) the hull lies against the bank, its rim or its first rider's body touching it; the
@@ -179,6 +179,14 @@ final class Ashore implements Intent {
             }
             if (!canLand) return paddle(hat);
             // Docked: a young that cannot leave by itself is taken up while she still has a hold for it, whatever she holds already.
+            // The refusal that makes a hopper a dependent may come from the hull's last berth: on this still one its own drive is
+            // asked once to re-read the facts, and that answer is waited for before she takes up a young that can leave by itself.
+            if (dependent != null && carryProblem == null && AquaticLife.jumper(dependent)
+                    && Drive.failed(dependent, "follow_ashore") && reoffered.add(dependent.getUUID())) {
+                Drive.urgent(dependent, "aquatic");
+                return List.of(() -> new Step.Wait(() -> !Drive.failed(dependent, "follow_ashore") || youngLeaving(hat),
+                        REEVALUATE, Behaviors.BOAT_CALL));
+            }
             if (dependent != null && carryProblem == null) return grabStill(hat, dependent);
             if (held == null && dependent == null && youngAboard(hat))
                 return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_CALL));
@@ -310,6 +318,8 @@ final class Ashore implements Intent {
     private long carryRefusedHandled;
     /** Young whose carried landing was refused once and was set down on the hull to leave by its own hop. */
     private final Set<UUID> setDown = new HashSet<>();
+    /** Young whose refused own way ashore has been re-read once on this hull before she takes it up. */
+    private final Set<UUID> reoffered = new HashSet<>();
 
     /** Her last action was a hop (or its flight) the world refused with a child held in her mouth (once per refusal). */
     private boolean carriedHopRefused() {
