@@ -699,6 +699,16 @@ def subtitle_at(timeline, game_time, labels):
     )
 
 
+def frame_coverage(frames, step=1):
+    """Tick spacing of the captured frames: a gap above ``step`` is a tick the client failed to screenshot (a visible jump)."""
+    ticks = [row['tick'] for row in frames]
+    gaps = [b - a for a, b in zip(ticks, ticks[1:])]
+    span = (ticks[-1] - ticks[0]) if len(ticks) > 1 else 0
+    return dict(frames=len(ticks), span_ticks=span, max_gap=max(gaps, default=0),
+                gaps_over_step=sum(1 for g in gaps if g > step),
+                fps=round(len(ticks) * 20 / max(span, 1), 1))
+
+
 def split_segments(frames, player_actions, max_seconds=40.0):
     """Partition frames into consecutive segments each <= max_seconds, preferring cuts before player actions."""
     max_ticks = max(20, int(round(max_seconds * 20)))
@@ -807,7 +817,7 @@ def burn_subtitles(image, header_text, sub, fonts):
 
 
 def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
-                     max_seconds=40.0, fps=20, add_inbox=True):
+                     max_seconds=40.0, fps=20, add_inbox=True, step=1):
     """Build burned-in MP4(s), subtitles.json, video-first HTML page and optional inbox entry."""
     view_dir = Path(view_dir).resolve()
     frames = json.loads((view_dir / 'frames.json').read_text(encoding='utf-8'))
@@ -820,6 +830,8 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
 
     segments = split_segments(frames, timeline['player_actions'], max_seconds=max_seconds)
     t_origin = frames[0]['tick']
+    coverage = frame_coverage(frames, step)
+    print('Frame coverage:', json.dumps(coverage), flush=True)
 
     # Determine video frame size from first frame for scaled CJK fonts.
     first_path = view_dir / frames[0]['file']
@@ -897,6 +909,7 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
             capture_dir=str(view_dir),
             log_file=str(Path(log_path).resolve()),
             videos=video_entries,
+            frame_coverage=coverage,
             frame_subtitles=frame_subtitles,
         )
         preview.write_json(stage / 'subtitles.json', timeline_out)
@@ -939,7 +952,7 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
         preview.inbox(argparse.Namespace(
             action='add', id=topic, title=page_title,
             url=f'../{topic}/index.html', decision=final_decision,
-            entry=None, look_only=False, kind='motion',
+            entry=None, look_only=False, kind='motion', scene=None, questions_json=None,
         ))
 
     out_dir = preview.OUT / topic
@@ -1005,7 +1018,7 @@ def main(argv=None):
     ap.add_argument('--worktree', type=Path, help='Assemble and read scene metadata from this worktree')
     ap.add_argument('--reuse', type=Path, help='Reuse an existing capture run directory (single scene)')
     ap.add_argument('--topic', help='Override preview topic ID (single scene; default demo-<scene>)')
-    ap.add_argument('--step', type=int, default=2, help='Capture tick step (default 2 = 10 fps real-speed capture)')
+    ap.add_argument('--step', type=int, default=1, help='Capture tick step (default 1 = every game tick, 20 distinct fps at real speed)')
     ap.add_argument('--fps', type=int, default=20, help='Output MP4 frame rate (default 20)')
     ap.add_argument('--window', type=int, nargs=2, metavar=('FIRST', 'LAST'),
                     help='Override capture scene-tick window (default: HOLD_TICKS .. HOLD_TICKS + smoke.ticks)')
@@ -1015,7 +1028,9 @@ def main(argv=None):
     ap.add_argument('--no-inbox', action='store_true', help='Do not register in the review inbox')
     ap.add_argument('--no-wait', action='store_true', help='Pass --no-wait to capture_museum.py')
     ap.add_argument('--slots', type=int, help='Pass --slots to capture_museum.py')
-    ap.add_argument('--tick-rate', type=float, default=20, help='Pass --tick-rate to capture_museum.py')
+    ap.add_argument('--tick-rate', type=float, default=5,
+                    help='Capture server ticks per second (default 5: the client then has ~200 ms to render and save each tick; '
+                         'at 20 the screenshots miss ticks and the video stutters). Video time is game ticks / 20 either way')
     ap.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
     ap.add_argument('--view', action='append', help='Specific declared capture view ID; repeatable')
     ap.add_argument('--camera', choices=('auto', 'vantage'), default='auto',
@@ -1070,7 +1085,7 @@ def main(argv=None):
         result = render_demo_page(
             scene, candidates[0], log_path, topic, labels,
             decision=args.decision, max_seconds=args.max_seconds,
-            fps=args.fps, add_inbox=not args.no_inbox,
+            fps=args.fps, add_inbox=not args.no_inbox, step=args.step,
         )
         results.append(result)
         print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
