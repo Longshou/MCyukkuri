@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
@@ -565,10 +566,20 @@ public final class RoamingGoal extends Goal {
         if (active) {
             finishPlaza(animal.distanceToSqr(Vec3.atBottomCenterOf(destination)) < 1);
             result = failures >= 4 ? "path_failed" : elapsed >= (expedition ? 1600 : 600) ? "timeout" : "interrupted";
+            // canUse()'s own nextWalk (set at the stroll's start, line ~119) is a short retry backoff for a refused
+            // start; a stroll that actually ran needs a real rest afterward too, or an equal-priority idle goal
+            // (WildLookAroundGoal) never gets a turn between strolls that can run up to 600 ticks.
+            nextWalk = Math.max(nextWalk, animal.level().getGameTime() + restTicks());
         }
         if (expedition) GameplayLog.event(animal,"explore","ended result={} returning={} elapsed={} destination={} distance={}",
                 result,returning,elapsed,destination,destination==null?0:animal.distanceToSqr(Vec3.atBottomCenterOf(destination)));
         active = false; playground = null; leash = null; animal.getNavigation().stop();
+    }
+    /** How long a body rests once a stroll ends before the next one may start (ticks): timid bodies, who already
+     *  scan around more often (VigilanceMath.idleInterval), rest a touch longer, leaving more of the gap idle. */
+    private long restTicks() {
+        double boldness = animal.life().personality().boldness();
+        return Math.round(60 + 60 * (1 - Sight.ramp(boldness, 20, 80))) + animal.getRandom().nextInt(80);
     }
 
     private void finishPlaza(boolean reached) {
