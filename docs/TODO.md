@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 捕食种戏弄新动作代码 2a：翅膀拍打与按住 | `.worktrees/wp-pred-tease-swat-pin` | predator/PredatorLife.java motor/action/Pin.java motor/Motor.java motor/BodyAbility.java entity/YukkuriComponents.java entity/YukkuriGoals.java mind/MindLife.java entity/presentation/PresentationArbiter.java scripts/museum_scenarios_parts/05_weather_predators.py |
 
 ## 计划与优先级（12-05）
 
