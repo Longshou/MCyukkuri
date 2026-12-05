@@ -17,9 +17,10 @@ abstract class ContactFootingMixin {
     @ModifyExpressionValue(method = "move", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/Entity;collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 mcyukkuri$checkContactFooting(Vec3 resolved, MoverType type, Vec3 motion) {
-        if (type == MoverType.SELF && (Object)this instanceof YukkuriEntity body && !body.level().isClientSide
-                && !body.motor().contact.permitsResolved(resolved))
-            return collide(new Vec3(0, motion.y, 0));
+        if (type == MoverType.SELF && (Object)this instanceof YukkuriEntity body && !body.level().isClientSide) {
+            Vec3 clipped = body.motor().contact.clipResolved(motion, resolved);
+            return clipped != null ? clipped : collide(new Vec3(0, motion.y, 0));
+        }
         return resolved;
     }
 }

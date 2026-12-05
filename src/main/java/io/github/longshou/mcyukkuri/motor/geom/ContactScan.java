@@ -41,6 +41,21 @@ public final class ContactScan<T> implements Consumer<T> {
         return !guarded || dx == 0 && dz == 0 || test(dx, dy, dz);
     }
 
+    /**
+     * The largest share of a step the guard permits. A neighbour only denies steps that reach deeper into it, so the allowed
+     * shares form a prefix of the step and the boundary is found by bisection; zero means even the first fraction is denied.
+     */
+    public double permittedShare(double dx, double dy, double dz) {
+        if (!guarded || dx == 0 && dz == 0 || test(dx, dy, dz)) return 1;
+        double low = 0, high = 1;
+        for (int i = 0; i < 8; i++) {
+            double mid = (low + high) * .5;
+            if (test(dx * mid, dy, dz * mid)) low = mid;
+            else high = mid;
+        }
+        return low;
+    }
+
     public void clear() {
         neighbours.clear();
         guarded = tested = false;

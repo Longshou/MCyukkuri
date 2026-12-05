@@ -30,6 +30,8 @@ public final class BodyContact {
     private final FlightCourse.Shove shove = new FlightCourse.Shove(this::clearShove);
     private int pressed = -1;
     private long lastRecoil = Long.MIN_VALUE;
+    /** The gait's own stride, kept across a contact-clipped move so the body does not restart from a standstill at its neighbour's heels. */
+    private Vec3 pressedStride;
     private long pressedTick = Long.MIN_VALUE;
     private AABB lastBox, queryBox;
     private double lastReach, lastHeight;
@@ -159,8 +161,30 @@ public final class BodyContact {
     /** True when this tick's ground step was shifted by a neighbour instead of being the body's own motion. */
     public boolean pushedThisTick(long tick) { return pressedTick == tick; }
 
-    public boolean permitsResolved(Vec3 step) { return scan.permitsResolved(step.x, step.y, step.z); }
-    public void finishMove() { scan.clear(); }
+    /**
+     * Vanilla's resolved step clipped to the largest share the guard permits, so a driving body already against a slower
+     * neighbour follows on its heels instead of halting for the tick. A permitted step is returned unchanged; null means the
+     * step cannot move at all and the caller keeps vanilla's halt.
+     */
+    public Vec3 clipResolved(Vec3 motion, Vec3 resolved) {
+        double share = scan.permittedShare(resolved.x, resolved.y, resolved.z);
+        if (share >= 1) return resolved;
+        if (share <= 0) return null;
+        // The step is contact, not the body's own gait: keep pressing at this stride until the way opens.
+        lastRecoil = body.level().getGameTime();
+        pressedStride = motion;
+        GameplayLog.limited(body, "move", "contact.clip", 20, "contact step clipped share={} step={}",
+                share, GameplayLog.at(new Vec3(resolved.x * share, resolved.y, resolved.z * share)));
+        return new Vec3(resolved.x * share, resolved.y, resolved.z * share);
+    }
+
+    public void finishMove() {
+        scan.clear();
+        if (pressedStride != null) {
+            body.setDeltaMovement(pressedStride.x, body.getDeltaMovement().y, pressedStride.z);
+            pressedStride = null;
+        }
+    }
 
     /** Vanilla calls both bodies. Ground travel already handled its own displacement, without accumulating impulses. */
     public void pushedBy(YukkuriEntity peer, double vx, double vz) {
