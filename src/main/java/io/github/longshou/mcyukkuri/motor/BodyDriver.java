@@ -46,6 +46,8 @@ public final class BodyDriver {
     private Action current;
     private MotorOwner owner;
     private Outcome last, refusal;
+    /** The action that produced {@link #last}: its own check refused it, or it ended running. */
+    private String lastAction;
     /** The exact request, reason and body owner from the latest refused run call. */
     public record StartRefusal(MotorOwner requester, Action action, String reason, String owner) {}
     private StartRefusal startRefusal;
@@ -95,6 +97,7 @@ public final class BodyDriver {
         Feasibility feasibility = action.check(body);
         if (feasibility != null && !feasibility.ok()) {
             last = refusal = Outcome.of(feasibility.reason(), feasibility.shortfall(), feasibility.detail());
+            lastAction = action.id();
             lastTick = now();
             refused(candidate, action, "infeasible:" + feasibility.reason());
             return false;
@@ -140,6 +143,9 @@ public final class BodyDriver {
     }
 
     public Outcome last() { return last; }
+
+    /** The id of the action behind {@link #last()}, or null before any action has ended or been refused by its own check. */
+    public String lastAction() { return lastAction; }
 
     /** Why the latest {@link #run} call refused its action by the action's own check, or null (accepted, or refused by the acceptance rules, which name no reason of the action's). */
     public Outcome refusal() { return refusal; }
@@ -320,6 +326,7 @@ public final class BodyDriver {
         interrupted = false;
         interruptedWhy = "";
         last = outcome;
+        lastAction = action.id();
         lastTick = now();
         action.finished(body, outcome);
         completedOwner.finished(action, outcome);

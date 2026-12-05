@@ -325,11 +325,12 @@ final class Ashore implements Intent {
     /** Young whose refused own way ashore has been re-read once on this hull before she takes it up. */
     private final Set<UUID> reoffered = new HashSet<>();
 
-    /** Her last action was a hop (or its flight) the world refused with a child held in her mouth (once per refusal). */
+    /** Her own hop (or its flight) was the last action and the world refused it: a refused grab or set-down is another failure (once per refusal). */
     private boolean carriedHopRefused() {
         var driver = owner.motor();
         if (!(driver.last() instanceof Outcome.Blocked blocked)
-                || blocked.reason() != Reason.NO_SUPPORT && blocked.reason() != Reason.TOO_HIGH || driver.lastTick() <= carryRefusedHandled) return false;
+                || blocked.reason() != Reason.NO_SUPPORT && blocked.reason() != Reason.TOO_HIGH
+                || !Hop.ID.equals(driver.lastAction()) || driver.lastTick() <= carryRefusedHandled) return false;
         carryRefusedHandled = driver.lastTick();
         return true;
     }
