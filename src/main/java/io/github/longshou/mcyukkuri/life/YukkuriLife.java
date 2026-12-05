@@ -506,7 +506,7 @@ public final class YukkuriLife {
         refusedBed = null;
         return true;
     }
-    void finishConsumption() { releaseDishGuard(); task = Task.NONE; planWait = 20; }
+    void finishConsumption() { resetDishGuardState(); task = Task.NONE; planWait = 20; }
     public TemperatureLife temperature() { return temperature; }
     public YukkuriPersonality personality() { return personality; }
     public int pickiness() { return Math.round(pickiness); }
@@ -2013,7 +2013,7 @@ public final class YukkuriLife {
         if (claimedDish) return false;
         claimedDish = true;
         var peer = level().getEntitiesOfClass(YukkuriEntity.class, new AABB(targetBlock).inflate(5),
-                o -> o != entity && o.isAlive() && entity.hasLineOfSight(o)).stream().findFirst().orElse(null);
+                o -> o != entity && o.isAlive() && Senses.sees(entity, o)).stream().findFirst().orElse(null);
         if (peer == null) return false;
         if (!supply.guards(personality.temperament(), entity.skills().grade(Ability.FOOD_GUARD), peer.family().careParentOf(entity), need))
             return false;
@@ -2031,7 +2031,7 @@ public final class YukkuriLife {
     }
 
     /** The guard finishes at the dish: a short release beat when it warned someone still waiting there, then the session's guard state clears. */
-    private void releaseDishGuard() {
+    void releaseDishGuard() {
         if (dishPeerWaiting()) {
             boolean shown = entity.showReaction("neutral", "dish_guard_release", FaceTier.Tier.SHORT);
             GameplayLog.event(entity, "meal", "dish released supply={} waiting={} shown={}", targetBlock, dishWarnedAt.size(), shown);

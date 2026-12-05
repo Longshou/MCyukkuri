@@ -777,6 +777,7 @@ final class LifeMeal {
                 clearTransfer(); content = false;
                 if (meltTail != null && !coughing()) o.entity().showAmbient(meltTail, "", MELT_TAIL_TICKS);
                 meltFace = meltTail = finishFace = null;
+                o.releaseDishGuard();
                 o.finishConsumption();
             }
         }
