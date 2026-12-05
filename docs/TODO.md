@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| PD-29 分批摆渡：帽船分两趟渡全家过河 | `.worktrees/wp-ferry-trips` | aquatic/SetOut.java aquatic/AquaticGoal.java aquatic/Ferry.java aquatic/Cruise.java family/FamilyTether.java scripts/museum_scenarios_parts(PD-29) |
 
 ## 计划与优先级（12-05）
 
