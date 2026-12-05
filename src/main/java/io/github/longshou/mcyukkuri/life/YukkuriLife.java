@@ -234,6 +234,9 @@ public final class YukkuriLife {
      *  bed. {@link #carrierRestUntil} is the game tick the ask lapses; {@link #carrierRest} is set while the rest it started runs. Not saved. */
     private long carrierRestUntil;
     private boolean carrierRest;
+    /** The ask (and the rest it starts) told this body it has no way to act on its own hunger right now: the periodic wake check
+     *  skips that cause too, the same as the entry hold. Not saved. */
+    private boolean carrierRestStrandedAsk, carrierRestStranded;
     /** How long (ticks) an ask for a carrier rest waits for the goal to take it; the awake ticks after a carrier rest that a need, a danger or the rain cut short. */
     private static final int CARRIER_REST_ASK = 40, CARRIER_REST_RETRY = 400;
     /** Project design: awake ticks that must pass after a short nap before the next roll; transient, not saved. */
@@ -286,21 +289,33 @@ public final class YukkuriLife {
     }
     private boolean carrierRestAsked() { return level().getGameTime() < carrierRestUntil; }
     /** The carrier's own domain asks for the night rest on its seat: the fatigue goal takes it within {@link #CARRIER_REST_ASK} ticks. */
-    public void askCarrierRest() { carrierRestUntil = level().getGameTime() + CARRIER_REST_ASK; }
+    public void askCarrierRest() { askCarrierRest(false); }
+    /** {@code strandedHunger}: as {@link #readyForCarrierRest(boolean)}, carried into the rest itself so the periodic wake check
+     *  does not cut it short for the same hunger the entry hold already let pass. */
+    public void askCarrierRest(boolean strandedHunger) {
+        carrierRestUntil = level().getGameTime() + CARRIER_REST_ASK;
+        carrierRestStrandedAsk = strandedHunger;
+    }
     /** The ask is open or its rest runs: the carrier's domain offers nothing more to do. */
     public boolean carrierRestOpen() { return carrierRestAsked() || carrierRest && isSleeping(); }
     /** Exactly what the fatigue goal needs to take a carrier rest now: its rest time (or tiredness), no need that would wake it at once,
      *  nothing to eat, no recent rest cut short ({@code restWait}), and a seat that bears it. */
-    public boolean readyForCarrierRest() { return carrierRestHold() == null; }
+    public boolean readyForCarrierRest() { return readyForCarrierRest(false); }
+    /** {@code strandedHunger}: the caller already knows this body has no way to act on its hunger right now (AQUATIC rest_aboard:
+     *  the bank refuses, nothing is in reach to eat), so being hungry alone does not refuse the rest here, as a hunting predator
+     *  too spent to pounce sleeps through its own hunger ({@link #needWakeCause}); a child awaiting feed or another real need
+     *  still does. */
+    public boolean readyForCarrierRest(boolean strandedHunger) { return carrierRestHold(strandedHunger) == null; }
     /** What keeps the body from lying down on its carrier now (the first reason), or null when it can. */
-    public String carrierRestHold() {
+    public String carrierRestHold() { return carrierRestHold(false); }
+    private String carrierRestHold(boolean strandedHunger) {
         if (isSleeping()) return "asleep";
         if (restWait > 0) return "rest_wait";
         if (!drowsy()) return "not_drowsy";
         if (entity.family().stemFoodUrgent()) return "stem_food";
         if (entity.family().mealAwaits() || mealTicks() > 0) return "meal";
         var need = needWakeCause();
-        if (need != null) return "need_" + need;
+        if (need != null && !(strandedHunger && "hunger".equals(need))) return "need_" + need;
         if (temperature.active()) return "temperature";
         return canFatigueRest(true) ? null : "cannot_rest";
     }
@@ -309,6 +324,7 @@ public final class YukkuriLife {
         entity.keepsake().releaseForSleep();
         carrierRest = carrierRestAsked();
         carrierRestUntil = 0;
+        carrierRestStranded = carrierRest && carrierRestStrandedAsk;
         fullFatigueSleep = carrierRest || energy <= 0;
         fatigueLength = fullFatigueSleep ? sleepDuration() : 20 + entity.getRandom().nextInt(41);
         fatigueTicks = 1; napReady = false;
@@ -341,6 +357,7 @@ public final class YukkuriLife {
         // A full sleep at energy 0 ends by the same decisions as the ordinary life sleep: a real need ends it at once, and at the
         // body's own sleep time it goes on until that time is over instead of ending at its full length.
         String need = fatigueTicks % 20 == 0 ? needWakeCause() : null;
+        if (carrierRestStranded && "hunger".equals(need)) need = null;
         if (need != null) stopFatigueRest(need);
         else if (fatigueTicks > fatigueLength && !sleepTime()) stopFatigueRest("rested");
     }

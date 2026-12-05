@@ -612,6 +612,54 @@ pond('shore_family', '饿了带孩子划回岸边', '饿了带孩子划回岸边
                         r'\[forage\][^\n]* food search started\b'],
                 readout=[f'yukkuri status {sel("a")} raw', f'yukkuri status {sel("c1")} raw']))
 
+
+def _rest_aboard_order(window):
+    """Energy gives out before the bank does (inv-afloat-weak-starve): she cannot make any stand, gives up the landing, rests on
+    her moored hull instead of drifting there starving, wakes and only then tries the bank again and eats. Never the same order
+    read from a different body: the window has one actor."""
+    a = _uuid_text('rest_aboard', 'a')
+    steps = [
+        ('started come_ashore hungry', rf'\[intent\][^\n]*uuid={a}[^\n]* start id=come_ashore [^\n]*land_food=true'),
+        ('gave up the first landing exhausted', rf'\[intent\][^\n]*uuid={a}[^\n]* end id=come_ashore result=EXHAUSTED'),
+        ('asked for the carrier rest', rf'\[aquatic\][^\n]*uuid={a}[^\n]* rest_aboard asked'),
+        ('lay down for the full sleep', rf'\[sleep\][^\n]*uuid={a}[^\n]* begin source=fatigue full=true [^\n]*carrier=true'),
+        ('woke rested', rf'\[sleep\][^\n]*uuid={a}[^\n]* end source=fatigue full=true cause=rested'),
+        ('landed once awake', rf'\[intent\][^\n]*uuid={a}[^\n]* end id=come_ashore result=DONE'),
+        ('ate the apple ashore', rf'\[meal\][^\n]*uuid={a}[^\n]* swallowed item=minecraft:apple\b'),
+    ]
+    pos = 0
+    for name, pattern in steps:
+        found = re.search(pattern, window[pos:])
+        if found is None:
+            return f'{name}: not logged ({pattern[-60:]})'
+        pos += found.end()
+    return None
+
+
+pond('rest_aboard', '体力耗尽上不了岸：先在停稳的帽船上歇一会，醒来再上岸', '体力耗尽上不了岸：先在停稳的帽船上歇一会，醒来再上岸',
+     '亲油坐在离岸 3 格的自己帽船里，帽里没有木棍（赤手划水体力耗得更快）；体力只有 22，已经饿了，岸边放着一个苹果。体力低于 25 起跳能力归零，她划去能划到的岸边却怎么也跳不上去，体力耗到更低后放弃这次上岸；帽船本就停着不动、她犯困，就在帽船上躺下歇息（与夜泊同一套机制 askCarrierRest，只是发生在白天）；睡足整觉、体力恢复，起跳能力回来，原本失败的上岸被重新评估——划回岸边，这次跳上去，收帽，走去吃苹果',
+     '约 1–2 分钟（可倍速）',
+     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('rest_aboard', 'a'), nutrition=30, energy=22, hygiene=100, rest_wait=0),
+      item('minecraft:apple', 1, bank_dx(0) - 7, 0, 'food'),
+      afloat_now('a', water_at(0, 3), True)],
+     note='日志顺序：[intent] start id=come_ashore（why 中 land_food=true）→ 划去岸边，起跳能力归零（ability=cannot_jump），反复换岸都上不去 → [intent] end id=come_ashore result=EXHAUSTED → '
+          '[aquatic] rest_aboard asked → [sleep] begin source=fatigue full=true … carrier=true（躺下，帽内睡姿）→ [sleep] end source=fatigue full=true cause=rested … → '
+          '体力恢复后原本失败的上岸被重新评估（AquaticGoal.owner 的 tired 世界事实翻转）：[intent] start id=come_ashore → [intent] end id=come_ashore result=DONE → [meal] swallowed item=minecraft:apple。'
+          '读 aquatic.desire 看 rest_aboard 欲望的得分与来由，权重固定低于 come_ashore。' + _DESIRE_NOTE,
+     reads=[('读船主', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
+     smoke=dict(ticks=8000,
+                expect=[rf'\[intent\][^\n]*uuid={_uuid_text("rest_aboard", "a")} [^\n]* start id=come_ashore [^\n]*land_food=true\b',
+                        rf'\[intent\][^\n]*uuid={_uuid_text("rest_aboard", "a")} [^\n]* end id=come_ashore result=EXHAUSTED\b',
+                        rf'\[aquatic\][^\n]*uuid={_uuid_text("rest_aboard", "a")} [^\n]* rest_aboard asked\b',
+                        rf'\[sleep\][^\n]*uuid={_uuid_text("rest_aboard", "a")} [^\n]* begin source=fatigue full=true [^\n]*carrier=true\b',
+                        rf'\[sleep\][^\n]*uuid={_uuid_text("rest_aboard", "a")} [^\n]* end source=fatigue full=true cause=rested\b',
+                        rf'\[intent\][^\n]*uuid={_uuid_text("rest_aboard", "a")} [^\n]* end id=come_ashore result=DONE\b',
+                        r'\[meal\][^\n]* swallowed item=minecraft:apple\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true',
+                        r'\[body\][^\n]* death settled into remains'],
+                verify=_rest_aboard_order,
+                readout=[f'yukkuri status {sel("a")} raw']))
+
 # ---- food, care, rescue and birth on the hat boat (refactor WP6b): real starting states only; who helps and when is the helpers' own decision.
 _INCIDENT_NOTE = ('每次落水由落水者自己开一个事件（[incident] open id=water#…），近旁的亲油各自只决定一次救不救（[incident] decide … chance= roll= accepted=）；'
                   '不能自救的孩子亲油必定接下（chance=1），会操帽的孩子一律不救（chance=0，含泪围观），落水者上船、被叼出水、上岸或死亡时关闭（[incident] close … reason= decided=[…]）。'
@@ -1417,7 +1465,7 @@ add(_NB, 'pond', '黄昏帽船泊静水，全家睡到天亮', '黄昏帽船泊�
 # Deck order of the pond field: solo life, family on the boat, falling in and rescue, birth, then hat handling and hull physics.
 POND_TOUR = (
     'water_colony', 'sail', 'afloat_stick', 'cargo', 'hat_larder',
-    'afloat_family', 'afloat_family_gather', 'afloat_family_ashore', 'shore_family', 'night_boat',
+    'afloat_family', 'afloat_family_gather', 'afloat_family_ashore', 'shore_family', 'rest_aboard', 'night_boat',
     'kid_boat_play', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'rump_dance_boat', 'rump_dance_boat_carrying', 'first_voyage', 'first_voyage_brim', 'kid_sails_family', 'kid_sails_independent',
     'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_load_misjudge', 'hat_headcount', 'hat_ferry', 'hat_left_ashore_sever',
     'self_rescue', 'shake_ashore', 'ledge_spit', 'worn_hat_boat', 'rescue_child', 'rescue_no_seat',
@@ -1955,7 +2003,7 @@ TOPICS = {
     'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'stench_niche': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'cannibal_hunt': 'R6',
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7',
     'hat_push': 'A1', 'hat_current': 'A1', 'hat_grounded_capsized': 'A4', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_load_misjudge': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_ferry': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
-    'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
+    'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'rest_aboard': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
     'rescue_child': 'A5', 'rescue_no_seat': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6',
     'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
     'hatless_monster': 'C2', 'puff_response': 'C2',

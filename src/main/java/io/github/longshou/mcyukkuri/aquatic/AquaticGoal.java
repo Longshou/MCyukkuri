@@ -416,6 +416,14 @@ final class AquaticGoal extends Goal {
         // At the desire ceiling, labour's shore requirement wins ties with hunger; other bodily emergencies still own their goals.
         if (birth) out.addFirst(ashoreDesire); else out.add(ashoreDesire);
         out.add(Desire.of("cruise", dusk ? 0 : floor(num("cruise_want", 30)), world, () -> "energy=" + Math.round(life.energy()), () -> new Cruise(body)));
+        // By day she has no grounded rest, and a body too tired to make the bank cannot wait on the water for energy she will
+        // never recover there: when her landing has failed, or this stop has no brim exit either, she rests where she lies
+        // instead, exactly as night_rest does minus the voyage (RestAboard, below come_ashore so a real way ashore always wins).
+        // Waking with energy restored flips the come_ashore world's tired fact (line 392) and re-admits the failed landing.
+        if (!dusk && life.drowsy() && !life.carrierRestOpen() && Waters.moored(hat)
+                && (drive().failed("come_ashore") || Waters.brimAshore(hat, body) == null))
+            out.add(Desire.of("rest_aboard", floor(num("rest_aboard_want", 40)), List.of(region(hat)),
+                    () -> "energy=" + Math.round(life.energy()), () -> new RestAboard(body)));
         // The night is slept in the hull on still water (R6); she settles once her body is drowsy, after what pulls her ashore (young left
         // there, hunger, load) and the care of the young aboard (feed_want 55) outrank it.
         if (dusk) GameplayLog.limited(body, "aquatic", "night_rest.withheld", 600,
