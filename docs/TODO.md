@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | PD-29 分批摆渡：帽船分两趟渡全家过河 | `.worktrees/wp-ferry-trips` | aquatic/SetOut.java aquatic/AquaticGoal.java aquatic/Ferry.java aquatic/Cruise.java family/FamilyTether.java scripts/museum_scenarios_parts(PD-29) |
 | 捕食种吃到更甜的猎物更满足（戏弄猎物 P1） | `.worktrees/wp-pred-relish` | body/BodyFood.java mind/MindLife.java entity/YukkuriEntity.java(activityFace) |
+| 待你查看页录像帧率提高到流畅 | `.worktrees/wp-demo-smooth` | scripts/demo_record.py scripts/capture_museum.py scripts/preview.py(encode) scripts/README.md |
 
 ## 计划与优先级（12-05）
 
