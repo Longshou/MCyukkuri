@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 水生船长累到上不了岸时在停稳的帽船上歇，不再饿死 | `.worktrees/wp-rest-aboard` | aquatic/AquaticGoal.java aquatic/NightRest.java docs/features/aquatic-marisa.md |
 | 捕食种戏弄新动作美术：叼起摔下、翅膀拍打、按住（蕾米莉亚、芙兰） | `.worktrees/wp-art-pred-tease-moves` | standards/yukkuri-library/subspecies/predator/author_species.py scripts/export_predator_assets.py standards/yukkuri-library/motions/tiers.json (exported predator outputs) |
+| 戏弄猎物可以弄死，弄死就吃（用户 12-06） | `.worktrees/wp-pred-play-lethal` | predator/PredatorLife.java scripts/museum_scenarios_parts/05_weather_predators.py(pred_play_contrast) docs/features/species-and-body.md |
 
 ## 计划与优先级（12-05）
 
