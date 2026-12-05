@@ -1973,6 +1973,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task.pursuit()) {
             boolean lost = prey != null && lostPrey();
             if (!(retaliation ? retaliationReady() : stillHunting()) || prey == null || !huntable(prey, true) || lost) {
+                // A playful hunt ends here too; the end is logged before the pursuit line so a leak death between nips
+                // (the prey died of its wounds, not the last hit) still reads play ended -> pursuit ended -> meal.
+                boolean killed = !retaliation && prey != null && !prey.isAlive() && !lost;
+                endPlay(killed ? "killed" : "ended");
                 GameplayLog.event(animal,"predator","pursuit ended; prey={} prey_alive={} lost={} retaliation={} energy={} nutrition={} health={}",
                         prey==null?"none":prey.getUUID(),prey!=null&&prey.isAlive(),lost,retaliation,animal.life().energy(),animal.life().nutrition(),animal.getHealth());
                 // A fight that ended in a kill leaves the winner settled beside the body, not chasing the next target. A body
@@ -1980,7 +1984,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (retaliation && prey != null && (!prey.isAlive() || prey.body().dying())) { rest(KILL_PAUSE, "combat_kill"); return; }
                 // A chase that was witnessed to the end (not lost) but the prey died of its wounds between bites, not the
                 // last bite itself: the kill is still hers, so she flies to the fresh remains instead of forgetting it.
-                RemainsEntity kill = !retaliation && prey != null && !prey.isAlive() && !lost
+                RemainsEntity kill = killed
                         ? level().getEntitiesOfClass(RemainsEntity.class, prey.getBoundingBox().inflate(10), this::edibleCorpse).stream()
                                 .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null)
                         : null;
@@ -2330,7 +2334,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return false;
     }
     /** Single reset point for play: no-ops once play is already over, logs once otherwise. Reached from the budget
-     *  running out ({@link #nip}), any interruption ({@link #stop}) and a switch into combat ({@link #mode}). */
+     *  running out ({@link #nip}), the pursuit ending in {@code tick}, any interruption ({@link #stop}) and a switch
+     *  into combat ({@link #mode}). */
     private void endPlay(String reason) {
         if (!playful) return;
         GameplayLog.event(animal,"predator","play ended reason={} nips={} ticks={}", reason, playNips, ticks - playStart);
