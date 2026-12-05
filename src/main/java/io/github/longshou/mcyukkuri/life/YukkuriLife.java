@@ -182,7 +182,8 @@ public final class YukkuriLife {
     private record FailedBoarding(BlockPos bed, Vec3 from, Vec3 stand, UUID blocker, boolean clearStep) {}
     private FailedBoarding failedBoarding;
     private int pursuitTicks, queueTicks, queueBudget, winterNeedCheckAt;
-    /** Approach budget of the current drink or food walk in ticks: a base plus what the straight distance needs at a walking pace. */
+    /** Approach budget of the current drink or food walk in ticks: a base plus what the walk needs at a walking pace (the planned route
+     *  once the stand is chosen, the straight distance before). */
     private int pursuitLimit = 240;
     private boolean useBowlNicely;
     /** True while the body's current PUFF reaction is its own dish guard (a warn at an approacher or a claim on arrival). */
@@ -191,6 +192,8 @@ public final class YukkuriLife {
     private boolean claimedDish;
     /** Approachers this body warned at the dish this session, by game time, for the per-approacher warn cooldown. */
     private final Map<UUID, Long> dishWarnedAt = new HashMap<>();
+    /** The guard this body is waiting out at the dish: one continuous wait until that guard's session there ends or the patience runs out. */
+    private UUID dishWaitOn;
     private Choice foodChoice;
     private int permissionWait;
     private long foodRuleAfter;
@@ -1989,7 +1992,7 @@ public final class YukkuriLife {
         // A descending body has no grounded last step to test yet.
         if (!entity.onGround()) { drinkTicks = 0; return false; }
         if (drinkTicks == 0 && waitsAtSupply(SupplyGuard.WATER)) return false;
-        if (bowlStand == null) bowlStand = ItemContact.bowlStand(entity, targetBlock);
+        if (bowlStand == null) chooseBowlStand();
         if (bowlStand == null) { refuseDishRoute("no_reachable_dish_stand"); return false; }
         if (!meetDish()) { drinkTicks = 0; return false; }
         if (claimDish(SupplyGuard.WATER, dryness)) return false;
@@ -2042,12 +2045,32 @@ public final class YukkuriLife {
     private void resetDishGuardState() {
         dishPuffing = false;
         claimedDish = false;
+        dishWaitOn = null;
         dishWarnedAt.clear();
     }
 
+    /** The body is at its dish or has just put its mouth to it: a bite or sip may pause for a tick without the dish being free. */
+    private boolean holdsSupply(SupplyGuard supply, BlockPos dish) {
+        return usingSupply(supply, dish) || dish.equals(targetBlock) && targetFood == null
+                && task == (supply == SupplyGuard.WATER ? Task.DRINK : Task.FOOD) && bowlStand != null && bowlStand.at(entity);
+    }
+
+    /** The one wait at a guarded dish: it starts when a guard is seen using the dish close by, holds (halted, facing it) wherever the body
+     *  is moved to until that guard's session ends, and ends with a visible give-up when the personality's patience runs out first. */
     private boolean waitsAtSupply(SupplyGuard supply) {
         var centre = Vec3.atBottomCenterOf(targetBlock);
         var away = entity.position().subtract(centre).multiply(1, 0, 1);
+        if (dishWaitOn != null) {
+            var kept = level().getEntitiesOfClass(YukkuriEntity.class, new AABB(targetBlock).inflate(2),
+                    y -> y.getUUID().equals(dishWaitOn) && y.isAlive() && y.life().holdsSupply(supply, targetBlock));
+            if (kept.isEmpty()) {
+                GameplayLog.event(entity, "meal", "dish wait over supply={} guard={} waited={}", targetBlock, dishWaitOn, queueTicks);
+                dishWaitOn = null;
+                queueTicks = 0;
+                return false;
+            }
+            return holdWait(supply, kept.get(0), away, centre);
+        }
         if (away.lengthSqr() > 4) return false;
         for (var other : level().getEntitiesOfClass(YukkuriEntity.class, new AABB(targetBlock).inflate(2),
                 y -> y != entity && y.isAlive() && y.life().usingSupply(supply, targetBlock) && entity.hasLineOfSight(y))) {
@@ -2058,7 +2081,9 @@ public final class YukkuriLife {
             boolean guards = supply.guards(traits, other.skills().grade(Ability.FOOD_GUARD), entity.family().careParentOf(other),
                     supply == SupplyGuard.WATER ? occupant.dryness : occupant.nutrition);
             if (!guards && supply == SupplyGuard.BOWL) continue;
-            if (++queueTicks == 1 && guards) {
+            dishWaitOn = other.getUUID();
+            queueTicks = 0;
+            if (guards) {
                 String answered = "none";
                 // A per-approacher cooldown (the guard's own waitingTicks, personality-shifted) replaces a one-shot warn: with 3+ bodies
                 // every approacher still gets warned once, and a returning one is not re-puffed inside its own last warn's cooldown.
@@ -2078,22 +2103,59 @@ public final class YukkuriLife {
                 GameplayLog.event(other, "meal", "supply guarded supply={} kind={} guard={} approacher={} reason={}", targetBlock,
                         supply == SupplyGuard.WATER ? "water" : "bowl", other.getUUID(), entity.getUUID(), traits.is(Gate.HARSH) ? "harsh" : "need");
             }
-            // Waiting spends the personality's queue budget, not the budget for finding a route to the dish.
-            pursuitTicks--;
-            if (queueTicks >= queueBudget) { stopGoal(); return true; }
-            if (guards && away.lengthSqr() < 1.5 * 1.5) {
-                var stand = SurfaceApproach.retreatFloor(entity, centre.add(away.normalize().scale(1.75)));
-                if (stand == null || SurfaceApproach.retreatResult(entity, stand, other, 1) == SurfaceApproach.Result.BLOCKED) stopGoal();
-            } else SurfaceApproach.halt(entity);
+            return holdWait(supply, other, away, centre);
+        }
+        return false;
+    }
+
+    /** One tick of the wait: spends the personality's queue budget (not the budget for finding a route to the dish), backs off from a
+     *  close guard if there is room, else stands still looking at it; out of patience it gives up with a beat and the dish is refused
+     *  for the planner, so the next errand goes elsewhere and does not queue here again. */
+    private boolean holdWait(SupplyGuard supply, YukkuriEntity guard, Vec3 away, Vec3 centre) {
+        pursuitTicks--;
+        if (++queueTicks >= queueBudget) {
+            var waiting = personality.temperament();
+            entity.showReaction(waiting.is(Gate.WARY) ? "teary" : "neutral", "", FaceTier.Tier.SHORT);
+            GameplayLog.event(entity, "meal", "dish wait gave_up supply={} guard={} waited={}", targetBlock, guard.getUUID(), queueTicks);
+            refuseDishRoute("dish_guarded");
             return true;
         }
-        queueTicks = 0;
-        return false;
+        entity.getLookControl().setLookAt(guard, 30, 30);
+        if (supply.guards(guard.life().personality.temperament(), guard.skills().grade(Ability.FOOD_GUARD), entity.family().careParentOf(guard),
+                supply == SupplyGuard.WATER ? guard.life().dryness : guard.life().nutrition) && away.lengthSqr() < 1.5 * 1.5) {
+            var stand = SurfaceApproach.retreatFloor(entity, centre.add(away.normalize().scale(1.75)));
+            if (stand != null && SurfaceApproach.retreatResult(entity, stand, guard, 1) != SurfaceApproach.Result.BLOCKED) return true;
+        }
+        SurfaceApproach.halt(entity);
+        return true;
+    }
+
+    /** Picks the stand at the dish (a free side first) and prices the walk by the route to it, not the straight line. */
+    private void chooseBowlStand() {
+        bowlStand = ItemContact.bowlStand(entity, targetBlock);
+        if (bowlStand == null) return;
+        double length = SurfaceApproach.routeLength(entity, bowlStand.feet(), null);
+        if (Double.isFinite(length)) pursuitLimit = Math.max(pursuitLimit, pursuitTicks + 240 + (int) Math.ceil(15 * length));
     }
 
     private boolean meetDish() {
         var feet = bowlStand.feet();
         if (!bowlStand.at(entity)) {
+            // A body standing on the stand is walked round; another free side of the dish is taken if there is one.
+            var holder = SurfaceApproach.occupant(entity, feet);
+            if (holder != null && pursuitTicks % 10 == 1) {
+                var was = bowlStand;
+                chooseBowlStand();
+                if (bowlStand == null) bowlStand = was;
+                feet = bowlStand.feet();
+                holder = SurfaceApproach.occupant(entity, feet);
+            }
+            // No free side: close by it stands off and lets the holder leave (the pursuit budget bounds this); farther off it keeps walking.
+            if (holder != null && entity.position().subtract(feet).horizontalDistanceSqr() < 6.25) {
+                SurfaceApproach.halt(entity);
+                SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), holder.position()));
+                return false;
+            }
             if (!SurfaceApproach.tryStraightStep(entity, feet, 1)
                     && SurfaceApproach.walkToContact(entity, feet, null, 1) == SurfaceApproach.Result.BLOCKED)
                 refuseDishRoute(SurfaceApproach.why(entity, feet));
@@ -2616,7 +2678,7 @@ public final class YukkuriLife {
             if (!entity.onGround()) { bowlBiteTicks = 0; return; }
             if (bowlBiteTicks == 0 && waitsAtSupply(SupplyGuard.BOWL)) return;
             if (bowlStand == null) {
-                bowlStand = ItemContact.bowlStand(entity, targetBlock);
+                chooseBowlStand();
                 if (bowlStand != null && useBowlNicely)
                     foodRoute = MealRoute.choose(entity, bowlStand.aboveLip(), bowlStand.yaw(), false);
             }

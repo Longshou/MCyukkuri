@@ -589,6 +589,13 @@ public final class SurfaceApproach {
                 && y.position().subtract(at).horizontalDistance() < clear + y.getBbWidth() * .5 + .3).isEmpty();
     }
 
+    /** The live body standing where {@code actor} would stand at {@code at} (same clearance as {@link #roomAt}, anywhere in the level), or null. */
+    public static YukkuriEntity occupant(YukkuriEntity actor, Vec3 at) {
+        double clear = actor.getBbWidth() * .5;
+        return actor.level().getEntitiesOfClass(YukkuriEntity.class, new AABB(at, at).inflate(3), y -> y != actor && y.isAlive() && Math.abs(y.getY() - at.y) < 1
+                && y.position().subtract(at).horizontalDistance() < clear + y.getBbWidth() * .5 + .3).stream().findFirst().orElse(null);
+    }
+
     /** A supported, reachable stand around a fixed contact point, admitted by the caller's shared contact ability. */
     public static Vec3 beside(YukkuriEntity actor, Vec3 point, double distance, Predicate<Vec3> contact) {
         var candidates = new ArrayList<Vec3>();

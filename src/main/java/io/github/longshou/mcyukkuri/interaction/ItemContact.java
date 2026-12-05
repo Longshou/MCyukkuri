@@ -104,8 +104,8 @@ public final class ItemContact {
         var fit = DishFit.stand(actor.getBbWidth() * 8, SurfaceApproach.supportRadius(actor) * 16,
                 mouth.horizontalDistance() * 16);
         var top = new Vec3(center.x, rim.maxY, center.z);
-        double shortest = Double.POSITIVE_INFINITY;
-        BowlStand chosen = null;
+        double shortest = Double.POSITIVE_INFINITY, shortestHeld = Double.POSITIVE_INFINITY;
+        BowlStand chosen = null, held = null;
         for (Direction side : Direction.Plane.HORIZONTAL) {
             var outward = Vec3.atLowerCornerOf(side.getNormal());
             var across = Vec3.atLowerCornerOf(side.getClockWise().getNormal());
@@ -118,11 +118,18 @@ public final class ItemContact {
             var candidate = new BowlStand(foot, contact);
             if (!candidate.clearFrom(actor, foot)) continue;
             double distance = SurfaceApproach.routeLength(actor, foot, null);
-            if (distance >= shortest) continue;
-            shortest = distance;
-            chosen = candidate;
+            // A stand another body is standing on is the last choice: a free side of the dish comes first, however far.
+            if (SurfaceApproach.occupant(actor, foot) != null) {
+                if (distance >= shortestHeld) continue;
+                shortestHeld = distance;
+                held = candidate;
+            } else {
+                if (distance >= shortest) continue;
+                shortest = distance;
+                chosen = candidate;
+            }
         }
-        return chosen;
+        return chosen != null ? chosen : held;
     }
 
     /** A bowl spill uses the same spawn boundary and retains the bowl's serving if the world refuses it. */
