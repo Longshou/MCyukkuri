@@ -505,12 +505,16 @@ def _verify_ny_course(window, trace):
     # A broken mind refuses what is held out and nothing is eaten: both offers are logged as refused (the forbid lines cover any swallow or pickup).
     if len(re.findall(rf'\[interaction\][^\n]* uuid={broken} [^\n]*(?:food|dose) refused; [^\n]*reason=non_yukkuri', window)) < 2:
         return 'The grain and the yogurt were not both refused for the broken mind'
-    # The witness heard it, and only up to uneasy.
-    heard = [float(m[1]) for m in re.finditer(rf'\[mind\][^\n]* uuid={witness} t=\d+ [^\n]*? heard non-yukkuri scream unease [\d.]+ -> ([\d.]+)', window)]
-    if len(heard) < 2:
-        return f'The witness heard the screams {len(heard)} times'
-    if max(heard) > 35.01:
-        return f'A scream must never lift a listener past 35 (uneasy): {max(heard)}'
+    # The witness perceived the seizure (by sight or hearing: Senses.witnesses does not distinguish) at least once and reacted, and
+    # only up to uneasy. How many times is not pinned: a listener standing right at the edge of earshot may catch only one scream.
+    heard = [(float(m[1]), float(m[2])) for m in
+             re.finditer(rf'\[mind\][^\n]* uuid={witness} t=\d+ [^\n]*? heard non-yukkuri scream unease ([\d.]+) -> ([\d.]+)', window)]
+    if not heard:
+        return 'The witness never perceived the screams'
+    if not any(after > before for before, after in heard):
+        return f'The witness perceived the screams but never reacted: {heard}'
+    if max(after for _, after in heard) > 35.01:
+        return f'A scream must never lift a listener past 35 (uneasy): {max(after for _, after in heard)}'
     return None
 
 
