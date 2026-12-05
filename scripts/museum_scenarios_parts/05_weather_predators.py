@@ -469,7 +469,7 @@ def _clearing_children():
 def _verify_perch_hunt(window):
     beats = [r'\[predator\] remilia [^\n]* perch begin ', r'\[predator\] remilia [^\n]* prey selected ',
              r'\[predator\] remilia [^\n]* phase CHASE -> DIVE',
-             r'\[predator\] remilia [^\n]*(?:prey bite [^\n]*alive=false|pursuit ended;[^\n]*prey_alive=false)',
+             r'\[predator\] remilia [^\n]*(?:prey bite [^\n]*alive=false|pursuit ended;[^\n]*prey_alive=false[^\n]*lost=false)',
              r'\[meal\] remilia [^\n]* swallowed bodyFood', r'\[predator\] remilia [^\n]* perch begin ']
     for beat in beats:
         event = re.search(beat, window)
