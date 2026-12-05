@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 守尸 BD-17 carrion 大胆守卫停走 | `.worktrees/wp-carrion-guard-gait` | src/main/java/io/github/longshou/mcyukkuri/social/Cannibalism.java |
 | shop_kin_room 场景修正与护盆不再因亲属关闭（P1） | `.worktrees/wp-shop-kin-room-fix` | scripts/museum_scenarios_parts/07_town_park_shop.py life/SupplyGuard.java life/YukkuriLife.java docs/features/pets-and-shop.md |
+| 同行者常识感知：看见捕食者想到孩子与伴侣（P1） | `.worktrees/wp-companion-sacrifice` | perception/CompanionMemory.java perception/CompanionMath.java entity/YukkuriComponents.java status/StatusLife.java life/Reactions.java family/GriefLife.java predator/PredatorLife.java docs/features/behavior-and-mind.md |
 
 ## 计划与优先级（12-05）
 
