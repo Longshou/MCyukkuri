@@ -348,12 +348,18 @@ def _verify_watch_alarm(window):
 
 
 add('pred_range_watch', 'weather', '张望中的灵梦更早察觉远处的芙兰', '张望中的灵梦更早察觉远处的芙兰',
-    '灵梦起步正张望，芙兰在约 24 格外飞来：张望带来的短暂警戒让她的察觉范围比平时更宽，读日志里的 vigilant 与 d',
+    '灵梦张望正撞上芙兰饿后起飞；芙兰在约 16 格外停着：这段距离正好超出灵梦平时的视距（13.5 格）、落在警戒放宽的范围里（至多 16.48 格），张望让她提早察觉，读日志里的 vigilant 与 d',
     '约 20 秒', [
-        yk('reimu', -12, 0, 'watch_prey', uuid=uid('pred_range_watch', 'watch_prey'), yaw=-90, **pair_ready()),
-        yk('flandre', 12, 0, 'watch_pred', yaw=90, lead=True, nutrition=100, energy=100)],
-    at_spawn=[f'yukkuri action {sel("watch_prey")} look_around'],
-    late=[set_status('watch_pred', 'needs.nutrition', 10)],
+        yk('reimu', -8.15, 0, 'watch_prey', uuid=uid('pred_range_watch', 'watch_prey'), yaw=-90, **pair_ready()),
+        yk('flandre', 8.15, 0, 'watch_pred', yaw=90, lead=True, nutrition=100, energy=100)],
+    # Staged, not natural (RoamingGoal could occupy the shared MOVE/LOOK flags for its whole first stroll and starve
+    # WildLookAroundGoal of a turn before the hunt is over): both the hunger drop and the look-around clip fire at the
+    # same scheduled instant (late, +40 ticks) so the vigilance window opens right as the hunt begins. LOOK_AROUND
+    # loops (YukkuriAction.java:54), so Reactions.Threat.alarmable()'s !isCommandPlaying() would never clear on its
+    # own; a Retry clears it back to idle 10 ticks later (two PerceptionScan cadences, so the clip is observed and the
+    # window recorded before the clear), inside the clip's own first scan window and well before the predator closes.
+    late=[set_status('watch_pred', 'needs.nutrition', 10), f'yukkuri action {sel("watch_prey")} look_around',
+          Retry(f'yukkuri action {sel("watch_prey")} idle', sel('watch_prey'), tries=1, first=10)],
     env=DAY, spot='pred', vantage=(0, 16),
     reads=[('读张望中的灵梦', f'yukkuri status {sel("watch_prey")} raw')],
     smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_watch_alarm,
