@@ -676,6 +676,108 @@ add('pred_tease_moves', 'weather', '戏弄猎物：翅膀拍打与按住', '戏�
                verify=_verify_tease_moves))
 
 
+# A second stage for the lift-and-drop: the same open hunting ground, but every hunter is patient, bold and cold, so the
+# lift's own weight leads its stoops; each prey is a slow crawler on dry flat ground with open sky, which is exactly what
+# the lift's feasibility asks for. Nothing is scripted: whether a lift happens is the hunter's own draw.
+_DROP_LANES = (('west', 'flandre', -18, -27, -4), ('east', 'remilia', 18, 27, 12))
+
+
+def _drop_lane(species, pred_dx, prey_dx, dz, name):
+    return [yk('reimu', prey_dx, dz, f'{name}_prey', stage='child', nutrition=46, childhood=CHILDHOOD_CRAWLING_READY,
+               uuid=uid('pred_tease_drop', f'{name}_prey'), yaw=-90),
+            yk(species, pred_dx, dz, f'{name}_pred', yaw=90, nutrition=54, energy=98,
+               boldness=100, friendliness=5, self_control=100,
+               uuid=uid('pred_tease_drop', f'{name}_pred'))]
+
+
+def _verify_tease_drop(window, trace):
+    pairs = [(_uuid_text('pred_tease_drop', f'{name}_pred'), _uuid_text('pred_tease_drop', f'{name}_prey'))
+             for name, *_ in _DROP_LANES]
+
+    def line(category, uid, rest):
+        return rf'\[{category}\] \S+ #\d+ uuid={uid} [^\n]* {rest}'
+
+    frames = {}
+    for raw in trace:
+        row = json.loads(raw.split('[trace] ', 1)[1])
+        if row['k'] == 'st':
+            frames.setdefault(row['u'], {})[row['t']] = row['st']
+    drops = []
+    for pred, prey in pairs:
+        if not re.search(line('predator', pred, rf'prey selected target={prey} '), window):
+            return f'The hunter never selected its own child: {pred}'
+        mounted = re.search(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+) [^\n]* lift mounted prey=#\d+ uuid={prey} '
+                            rf'ground=([-\d.]+) height=([-\d.]+) hover=(\d+) lift_ticks=(\d+)', window)
+        drop = re.search(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+) [^\n]* lift drop prey=#\d+ uuid={prey} '
+                         rf'at=\(([-\d.]+),([-\d.]+),([-\d.]+)\) clip=predator_tease_drop release=(\d+) height=([-\d.]+)', window)
+        settled = re.search(line('body', prey, r'death settled (?:into remains|without remains)'), window)
+        escaped = re.search(line('predator', pred, rf'pursuit ended; prey={prey} prey_alive=true '), window)
+        if not settled and not escaped:
+            return f'The child neither died nor ended its pursuit alive: {prey}'
+        if not mounted or not drop:
+            continue
+        mount_tick, drop_tick = int(mounted[1]), int(drop[1])
+        if mount_tick >= drop_tick:
+            return f'The drop came before the lift mount: {prey}'
+        if not 10 <= int(mounted[4]) <= 18 or int(mounted[5]) <= 0:
+            return f'The lift mount had no real hover or lift path: {prey}'
+        hover = [m for m in re.finditer(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+) [^\n]* lift hover prey={prey} '
+                                        rf'height=([-\d.]+) ground=([-\d.]+) ticks=(\d+)', window)
+                 if mount_tick < int(m[1]) < drop_tick]
+        if not hover:
+            return f'The prey was dropped without its taunting hover: {prey}'
+        if not 10 <= int(hover[-1][4]) <= 18:
+            return f'The lift hover was {hover[-1][4]} ticks, outside its 10..18 band: {prey}'
+        if int(drop[5]) <= 0:
+            return f'The drop played without a release marker: {prey}'
+        height = float(drop[6])
+        if not 1.9 <= height <= 2.9:
+            return f'The drop height {height} is outside the hold band: {prey}'
+        at = (float(drop[2]), float(drop[3]), float(drop[4]))
+        hold = frames.get(prey, {})
+        before, after = hold.get(drop_tick - 1), hold.get(drop_tick)
+        if not before or before['veh'] != pred:
+            return f'The trace does not show the child in the mouth just before the drop: {prey}'
+        if not after or after['veh'] is not None:
+            return f'The drop left the child mounted: {prey}'
+        if math.dist(after['p'], at) > .5:
+            return f'The child was not let go at its true position: {prey}'
+        landed = next((t for t in sorted(hold) if t > drop_tick and hold[t].get('g')), None)
+        if landed is None or landed > drop_tick + 40:
+            return f'The dropped child never landed: {prey}'
+        fall = at[1] - hold[landed]['p'][1]
+        if not 1.5 <= fall <= 3.5:
+            return f'The child fell {fall:.2f} blocks, not from the hold height: {prey}'
+        if not any(math.dist(hold[t]['p'], hold[landed]['p']) > .5 for t in hold if landed < t <= landed + 60):
+            return f'The dropped child did not bolt from where it landed: {prey}'
+        drops.append((drop_tick, pred, prey))
+    if not drops:
+        return 'No playful lift-and-drop happened'
+    for pred, prey in pairs:
+        ended = [int(m[1]) for m in re.finditer(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+) [^\n]* play ended reason=\S+', window)]
+        if ended and any(t > max(ended) and frame['veh'] == pred for t, frame in frames.get(prey, {}).items()):
+            return f'A child stayed in the mouth after play ended: {prey}'
+    if not re.search(r'\[meal\] \S+ #\d+ uuid=\S+ [^\n]* swallowed bodyFood', window):
+        return 'No hunter ate its kill'
+    return None
+
+
+add('pred_tease_drop', 'weather', '戏弄猎物：叼起再摔下', '戏弄猎物：叼起再摔下',
+    '平坦旱地上的两只很凶、很有耐心、不太饿的捕食种，各盯住九格外一只慢爬的子油。逮到后先咬一口，之后可能在嘴上把子油叼起来：'
+    '升到它自己地面以上两格多，悬停一会儿抖一抖，再松口让它自己摔回地上；子油落地受惊，爬起来就逃。摔下也照常痛，玩耍中可能把子油弄死，死了就当场吃掉。'
+    '看哪只叼起了子油、叼多高、悬了多久，也可读日志核对松口的位置与它自己的选择',
+    '约 1–3 分钟', [command for name, species, pred_dx, prey_dx, dz in _DROP_LANES
+                    for command in _drop_lane(species, pred_dx, prey_dx, dz, name)],
+    env=DAY, spot='pred', vantage=(0, 24),
+    reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _DROP_LANES],
+    smoke=dict(ticks=3000, expect=[r'\[predator\][^\n]* lift drop prey=#\d+ uuid=\S+ [^\n]* clip=predator_tease_drop release=\d+ height='],
+               forbid=[r'\[body\][^\n]* invariant\b'], verify_trace=True, verify=_verify_tease_drop,
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_tease_drop", f"{name}_prey")} ',
+                                match=r'cause=(?:mob\b|generic internal=leak)',
+                                why='a playful grab bite may kill the child it is played with, and the kill is eaten at once')
+                           for name, *_ in _DROP_LANES]))
+
+
 def _tree_family(sid, height, feeding):
     mother, father = uid(sid, 'mother'), uid(sid, 'father')
     young_kin = kin_of(Mother=mother, Father=father)

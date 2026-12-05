@@ -695,10 +695,20 @@ public final class Release implements Action, MotorOwner {
         boolean hit = why.equals("hurt");
         boolean fright = why.equals("fright");
         for (var rider : body.getPassengers())
-            if (rider instanceof YukkuriEntity child && !((hit || fright) && ParentCarry.keeps(body, child))
+            // A prey in a predator's play hold is never handed to the family carry: it goes where it hangs.
+            if (rider instanceof YukkuriEntity child && ParentCarry.predatorHeld(child) == body) letPredator(body, child, why);
+            else if (rider instanceof YukkuriEntity child && !((hit || fright) && ParentCarry.keeps(body, child))
                     && !(fright && body.family().carry().ownsLift(child))) endHold(body, child, "carry_" + why);
-        if (!fright && body.getVehicle() instanceof YukkuriEntity carrier && !(hit && ParentCarry.keeps(carrier, body)))
+        if (body.getVehicle() instanceof YukkuriEntity holder && ParentCarry.predatorHeld(body) == holder)
+            letPredator(holder, body, why);
+        else if (!fright && body.getVehicle() instanceof YukkuriEntity carrier && !(hit && ParentCarry.keeps(carrier, body)))
             endHold(carrier, body, "carry_child_" + why);
+    }
+
+    /** The predator's mouth lets the live prey go at its true position; the hold record goes before the dismount. */
+    private static void letPredator(YukkuriEntity carrier, YukkuriEntity prey, String why) {
+        ParentCarry.endPredatorHold(carrier, prey);
+        Motor.dismount(prey, prey.position(), Vec3.ZERO, "predator_play_" + why);
     }
 
     private static void endHold(YukkuriEntity carrier, YukkuriEntity child, String cause) {

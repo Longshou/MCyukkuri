@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.component.Interrupt;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.Consumables;
@@ -551,6 +552,8 @@ public final class MindLife {
         }
         // A predator's wing-mantle restrains the body exactly as a human pin does; it is remembered under its own cause.
         if (Pin.predatorHeld(entity) != null) put("predator_pinned", RESTRAINED);
+        // The mouth hold of a playful lift restrains it too, remembered as its own cause.
+        if (ParentCarry.predatorHeld(entity) != null) put("predator_held", RESTRAINED);
         int cut = Integer.bitCount(entity.body().hairLoss() & 7);
         if (cut > 0) put("hair_cut", cut == 3 ? 1 : .5f);
         if (entity.settlement().groupId() != null && entity.settlement().society().dejected()

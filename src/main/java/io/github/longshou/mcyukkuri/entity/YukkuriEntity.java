@@ -668,9 +668,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void fleeFrom(LivingEntity threat) {
         // A broken mind stays where it stands (this also covers frightenFrom).
         if(level().isClientSide||!isAlive()||mind.nonYukkuri())return;
-        // A predator's pin already holds the body: the fright stays real (panic, the memory of who holds it) but never
-        // tears the hold down; only the pin itself lets go.
-        if(Pin.predatorHeld(this)!=null){
+        // A predator's pin or play hold already holds the body: the fright stays real (panic, the memory of who holds it)
+        // but never tears the hold down; only the hold itself lets go.
+        if(Pin.predatorHeld(this)!=null||ParentCarry.predatorHeld(this)!=null){
             setLastHurtByMob(threat);panicTicks=Math.max(panicTicks,100);
             mind.feeling().fledFrom(threat);
             if (threat instanceof YukkuriEntity peer) cannibalism.fledFrom(peer);

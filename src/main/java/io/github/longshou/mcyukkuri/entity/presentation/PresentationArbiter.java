@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationGoals.Actions;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
+import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
@@ -481,10 +482,11 @@ public final class PresentationArbiter {
         };
     }
 
-    /** The face of a body in a predator's pin: the closed-eye impact_teary bridges the first half second (no eye jump from a
-     *  running cry), then one pin_cry is held through the whole repetitive struggle. */
+    /** The face of a body in a predator's pin or in its play hold: the closed-eye impact_teary bridges the first half second
+     *  (no eye jump from a running cry), then one pin_cry is held through the whole repetitive struggle. */
     private static String pinnedFace(YukkuriEntity e) {
-        int held = Pin.heldTicks(e);
+        float held = Pin.heldTicks(e);
+        if (held < 0) held = ParentCarry.predatorHeldTicks(e);
         return held < 0 ? "" : held < 10 ? "impact_teary" : "pin_cry";
     }
 
@@ -604,7 +606,7 @@ public final class PresentationArbiter {
         // a body that has stopped shows its standing clip at once. A facility movement is not the body's walk: the facility's declared
         // behaviour keeps its own clip for the whole movement.
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
-                && Pin.heldTicks(e) < 0 && (
+                && Pin.heldTicks(e) < 0 && ParentCarry.predatorHeldTicks(e) < 0 && (
                 m.distanceSquared() > 0.000001 && e.onGround()
                 || holdWalk && stationary == YukkuriAction.IDLE);
         YukkuriAction action = state.requestedAction() != null ? state.requestedAction()
@@ -739,6 +741,8 @@ public final class PresentationArbiter {
     /** Behavior motion, else a short reaction, else the withdrawn droop of a yukkuri without its accessory. */
     private static YukkuriAction stationaryAction(PresentationAccess state, String behavior, Actions actions) {
         var e = state.owner();
+        // A prey hanging in a predator's mouth struggles in place through the whole lift.
+        if (ParentCarry.predatorHeld(e) != null) return YukkuriAction.STRUGGLE;
         if (state.reactionTicks() > 0 && state.reactionEvent().equals("birth_lost")) return YukkuriAction.BEREAVED;
         var reaction = e.reactionAction();
         if (behavior.equals(Behaviors.STRUCK)) {

@@ -98,6 +98,7 @@ public final class ParentCarry {
  * lift ({@link #brimLifted}) adds its clip's start {@code T}, the young's offset off the braid's grip {@code EX}/{@code EY}/{@code EZ} and
  * its walk on the brim {@code W}, which a brim lowering ({@link #BRIM_LOWER}) records again.
      * A mouth lift shares the start and height keys, with duration {@code U}; a lowering's duration is {@code N}.
+     * A predator's play hold adds {@code P} and its own start {@code PT}: the prey hangs at the lips, but it is no family child.
      * A lowering uses host {@code S}, local endpoint {@code DX}/{@code DY}/{@code DZ}, start {@code LX}/{@code LY}/{@code LZ}
      * and pace {@code LV}; a nest's world cushion target uses {@code NX}/{@code NY}/{@code NZ}.
      * Synced, and saved with the family.
@@ -257,6 +258,18 @@ public final class ParentCarry {
     private static Hold holdOf(CompoundTag e) { return e.contains("H") ? Hold.values()[Math.clamp(e.getByte("H"), 0, Hold.values().length - 1)] : Hold.MOUTH; }
     /** How this carrier holds this child (a passenger without a record hangs in the mouth). */
     public static Hold hold(YukkuriView carrier, YukkuriView child) { return holdOf(entry(carrier, child.getUUID())); }
+    /** Whether this record is a predator's play hold (a live prey at the lips), not a family carry. */
+    public static boolean isPredatorHold(YukkuriView carrier, YukkuriView prey) { return entry(carrier, prey.getUUID()).getBoolean("P"); }
+    /** The predator whose mouth holds this body for play, or null. */
+    public static YukkuriEntity predatorHeld(YukkuriEntity body) {
+        return body.getVehicle() instanceof YukkuriEntity carrier && isPredatorHold(carrier, body) ? carrier : null;
+    }
+    /** Ticks this body has hung in a predator's mouth (the hold's own clock), or -1 when no predator holds it. */
+    public static float predatorHeldTicks(YukkuriEntity body) {
+        if (!(body.getVehicle() instanceof YukkuriEntity carrier)) return -1;
+        var e = entry(carrier, body.getUUID());
+        return e.getBoolean("P") ? carrier.level().getGameTime() - e.getLong("PT") : -1;
+    }
     private static void write(YukkuriEntity carrier, UUID child, CompoundTag e) {
         var all = carrier.carryHolds().copy();
         if (e == null) all.remove(child.toString()); else all.put(child.toString(), e);
@@ -292,6 +305,18 @@ public final class ParentCarry {
                 .stream().min(Comparator.comparingDouble(child::distanceToSqr)).orElse(null);
         if (host != null) { e.putInt("S", host.getId()); if (on != null) e.putBoolean("SO", true); }
         write(carrier, child.getUUID(), e);
+    }
+    /** A predator takes a live small prey in its mouth for play: one record, marked as the predator's, never a family child. */
+    public static void predatorHold(YukkuriEntity carrier, YukkuriEntity prey) {
+        var e = new CompoundTag();
+        e.putByte("H", (byte) Hold.MOUTH.ordinal());
+        e.putBoolean("P", true);
+        e.putLong("PT", carrier.level().getGameTime());
+        write(carrier, prey.getUUID(), e);
+    }
+    /** The predator lets the prey out of its mouth; the record goes before the dismount, so no family carry adopts it. */
+    public static void endPredatorHold(YukkuriEntity carrier, YukkuriEntity prey) {
+        if (isPredatorHold(carrier, prey)) write(carrier, prey.getUUID(), null);
     }
     /** How far (blocks) under the carry's host surface held feet are still pinned to it when the carry did not begin on it. */
     private static final double PIN = .3;
@@ -1269,7 +1294,8 @@ public final class ParentCarry {
     }
     /** Vanilla passenger acceptance uses the same carry capacity and operation rules. */
     public static boolean canSeat(YukkuriEntity carrier, Entity passenger) {
-        return passenger instanceof YukkuriEntity child && (hold(carrier, child) == Hold.HEAD || capacityProblem(carrier, child) == null)
+        return passenger instanceof YukkuriEntity child && (isPredatorHold(carrier, child) || hold(carrier, child) == Hold.HEAD
+                || capacityProblem(carrier, child) == null)
                 && !carrier.operations().active() && !child.operations().active();
     }
 
