@@ -179,7 +179,7 @@ final class Ashore implements Intent {
             }
             if (!canLand) return paddle(hat);
             // Docked: a young that cannot leave by itself is taken up while she still has a hold for it, whatever she holds already.
-            if (dependent != null && carryProblem == null) return Ferry.grabAboard(owner, hat, dependent);
+            if (dependent != null && carryProblem == null) return grabStill(hat, dependent);
             if (held == null && dependent == null && youngAboard(hat))
                 return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_CALL));
             if (carryProblem != null) GameplayLog.limited(owner, "aquatic", "land.carry", WAIT,
@@ -207,6 +207,17 @@ final class Ashore implements Intent {
                 var crowded = Waters.brimAshore(hat, owner);
                 if (crowded != null) Waters.setAside(hat, owner, crowded);
                 GameplayLog.limited(owner, "aquatic", "land.stand_crowded", CLEAR_WAIT, "land hop refused by a body on the stand, lands elsewhere");
+                return paddle(hat);
+            }
+            // Her hop with a child in her mouth was refused by the world (the held body does not clear the flight): it is set down on the
+            // hull again to leave by its own hop; a second refusal for the same child sets the take-off aside and lands elsewhere.
+            if (held != null && carriedHopRefused()) {
+                var exit = Waters.brimAshore(hat, owner);
+                boolean first = setDown.add(held.getUUID());
+                GameplayLog.limited(owner, "aquatic", "land.carry_refused", WAIT, "land hop with held child refused child={} first={} reason={}",
+                        held.getUUID(), first, owner.motor().last());
+                if (first) return List.of(() -> new Step.Do(Release.counted(held, hat)));
+                if (exit != null) Waters.setAside(hat, owner, exit);
                 return paddle(hat);
             }
             return List.of(Ferry.hopAshore(owner));
@@ -291,6 +302,28 @@ final class Ashore implements Intent {
                 || !blocked.detail().startsWith("destination_occupied") || driver.lastTick() <= crowdedHandled) return false;
         crowdedHandled = driver.lastTick();
         return true;
+    }
+
+    private long carryRefusedHandled;
+    /** Young whose carried landing was refused once and was set down on the hull to leave by its own hop. */
+    private final Set<UUID> setDown = new HashSet<>();
+
+    /** Her last action was a hop (or its flight) the world refused with a child held in her mouth (once per refusal). */
+    private boolean carriedHopRefused() {
+        var driver = owner.motor();
+        if (!(driver.last() instanceof Outcome.Blocked blocked)
+                || blocked.reason() != Reason.NO_SUPPORT && blocked.reason() != Reason.TOO_HIGH || driver.lastTick() <= carryRefusedHandled) return false;
+        carryRefusedHandled = driver.lastTick();
+        return true;
+    }
+
+    /** Take the dependent up, but only while it still has no way off of its own: a young that has meanwhile started its own hop ashore
+     *  (its refused exit opened again as the hull moved) is waited for, never taken from the air or the brim. */
+    private List<Supplier<Step>> grabStill(PlacedHatEntity hat, YukkuriEntity dependent) {
+        var steps = new ArrayList<Supplier<Step>>();
+        for (var step : Ferry.grabAboard(owner, hat, dependent))
+            steps.add(() -> dependentAboard(hat) == dependent && !youngLeaving(hat) ? step.get() : null);
+        return steps;
     }
 
     /** A young of hers standing on the bank stand her hop off the hull lands on. */
