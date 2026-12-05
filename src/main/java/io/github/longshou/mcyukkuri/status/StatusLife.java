@@ -50,6 +50,7 @@ public final class StatusLife {
 
     public Marks marks() { return marks; }
     public Reactions reactions() { return reactions; }
+    public void died() { reactions.died(); }
     public Sneeze sneeze() { return sneeze; }
     public Identity identity() { return YukkuriStatus.identity(entity); }
 

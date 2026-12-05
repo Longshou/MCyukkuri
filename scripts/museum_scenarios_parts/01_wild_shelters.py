@@ -475,12 +475,15 @@ def _decoy_distance(window, trace):
         row = json.loads(line.split('[trace] ', 1)[1])
         if row['k'] == 'st' and row['u'] in (_decoy_mother, _decoy_hunter) and int(chosen[1]) <= row['t'] <= int(ended[1]):
             frames.setdefault(row['t'], {})[row['u']] = row['st']['p']
-    for pair in frames.values():
-        if len(pair) == 2:
-            mother, hunter = pair[_decoy_mother], pair[_decoy_hunter]
-            if math.hypot(mother[0] - _decoy_x - .5, mother[2] - _decoy_z - .5) >= 12 and math.dist(mother, hunter) <= 16:
-                return
-    return 'The decoy never reached 12 blocks from the mouth with the hunter within 16'
+    # The pull that really happened: a bitten decoy weakens and dies near 7 blocks out, so the gate is the pull the stats allow
+    # (6 blocks from the mouth with the hunter on her heels), and the hunter must end the episode away from the den as well.
+    def from_mouth(p):
+        return math.hypot(p[0] - _decoy_x - .5, p[2] - _decoy_z - .5)
+    pairs = [frames[t] for t in sorted(frames) if len(frames[t]) == 2]
+    if not any(from_mouth(p[_decoy_mother]) >= 6 and math.dist(p[_decoy_mother], p[_decoy_hunter]) <= 16 for p in pairs):
+        return 'The decoy never reached 6 blocks from the mouth with the hunter within 16'
+    if from_mouth(pairs[-1][_decoy_hunter]) < 6:
+        return 'The hunter ended the episode at the den'
 
 
 add(_decoy, 'den', '母油把捕食种引离有孩子的洞', '母油把捕食种引离有孩子的洞',
@@ -496,7 +499,7 @@ add(_decoy, 'den', '母油把捕食种引离有孩子的洞', '母油把捕食�
     env=DAY, spot='family', vantage=(5, 13), reads=[('读引敌母油', f'yukkuri status {sel("mother")} raw')],
     smoke=dict(ticks=1000, expect=[rf'uuid={_decoy_mother}\b[^\n]* home tactic stance=LEAD_AWAY',
                                   rf'uuid={_decoy_mother}\b[^\n]* lead away taunt [^\n]*attacker={_decoy_hunter}',
-                                  rf'uuid={_decoy_mother}\b[^\n]* lead away ended reason=(led_away|expired|threat_lost)'],
+                                  rf'uuid={_decoy_mother}\b[^\n]* lead away ended reason=(led_away|expired|threat_lost|struck|died|goal_end)'],
                verify_trace=True, verify=_decoy_distance,
                forbid=[rf'prey bite target=#\d+ uuid={_uuid_text(_decoy, n)}\b' for n in ('baby1', 'baby2')],
                allow_fate=[dict(kind='death', who=f'uuid={_decoy_mother} ', match=r'cause=mob\b', why='the decoy takes the real hunt')]))

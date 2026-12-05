@@ -141,7 +141,9 @@ public final class Reactions {
                 && (entity.getBehaviorId().equals(Behaviors.IDLE)
                 || entity.getBehaviorId().equals(Behaviors.SEEK_WATER) || entity.getBehaviorId().equals(Behaviors.SEEK_FOOD));
     }
-    void stop() { threat.response.clear(); threat.seal.abort("response_stopped"); threat.seal.reset(); threat.stage = Threat.Stage.NONE; weather.stage = Weather.Stage.NONE; }
+    /** The body died: a lead it was running ends here, since a dead body ticks nothing. */
+    void died() { threat.response.clear("died"); }
+    void stop() { threat.response.clear("stopped"); threat.seal.abort("response_stopped"); threat.seal.reset(); threat.stage = Threat.Stage.NONE; weather.stage = Weather.Stage.NONE; }
 
     // ---- shared predicates -------------------------------------------------------------------------------------
 
@@ -451,7 +453,7 @@ public final class Reactions {
             if (y.body().dying()) return;
             // A broken mind takes the blow where it stands: damage and knockback stay, but no flight, puff, stand or flinch face.
             if (y.mind().nonYukkuri()) {
-                response.clear();
+                response.clear("struck");
                 y.setPanicTicks(0);
                 GameplayLog.event(y, "threat", "struck stance=BROKEN attacker={} loss={}", actor == null ? "none" : actor.getUUID(), loss);
                 return;
@@ -464,13 +466,13 @@ public final class Reactions {
             if (human && y.pet().conscience().taking(actor)) {
                 // The owner's blow on a caught pet is its punishment, taken like the scold: no flight, no angry puff; the penance answers it.
                 y.pet().conscience().judged(actor, io.github.longshou.mcyukkuri.pet.rules.Penance.Verdict.PUNISHED, true);
-                response.clear();
+                response.clear("struck");
                 y.setPanicTicks(0);
                 GameplayLog.event(y, "threat", "struck stance=TAKEN attacker={} loss={} cause=penance", actor.getUUID(), loss);
                 return;
             }
             if (y.shellRetracts()) {
-                response.clear();
+                response.clear("struck");
                 y.setPanicTicks(112);
                 y.shellRetraction().tick(112);
                 return;
@@ -478,7 +480,7 @@ public final class Reactions {
             if (!homeResponse && (puff || actor instanceof YukkuriEntity peer && (y.profile().dangerToYukkuri()
                     ? y.predator().retaliate(peer) : !peer.profile().dangerToYukkuri() && y.getVariant() != YukkuriVariant.MYON
                     && !y.newbornStage() && y.groupInteraction().defense().respond(peer)) || y.myon().standGround(source))) {
-                response.clear();
+                response.clear("struck");
                 y.setPanicTicks(0);
                 return;
             }
@@ -557,7 +559,7 @@ public final class Reactions {
         /** The bound flight with the young is over: the response to the same danger may start again at once. */
         public void resume() { cooldownUntil = 0; }
         void end(int cooldown) {
-            if (stage == Stage.STRUCK) response.clear();
+            if (stage == Stage.STRUCK) response.clear("goal_end");
             flight.forgetRoute();
             y.family().carry().endFlight();
             if (!y.isPanicking() || !seal.committedTo(y.getLastHurtByMob())) seal.reset();

@@ -298,6 +298,7 @@ public final class YukkuriComponents {
                 .sync(StatusLife.IDENTITY)
                 .sync(StatusLife.OUTLOOK)
                 .sync(StatusLife.MOOD)
+                .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_CLEANUP, 5, (c, ctx) -> c.died())
                 .save(230, (c, tag) -> tag.put("YukkuriStatus", c.save()))
                 .load(220, (c, ctx) -> c.load(ctx.root().getCompound("YukkuriStatus"))).build(),
         ComponentSpec.ready(SPECIES, YukkuriEntity::species)

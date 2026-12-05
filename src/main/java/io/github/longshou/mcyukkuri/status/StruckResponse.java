@@ -119,7 +119,7 @@ final class StruckResponse implements MotorOwner {
                 stance == StruckStance.FREEZE && active(),
                 fromOwner ? SocialDisposition.ownerTie(body) : 0, SocialDisposition.ownerDread(body, danger.getUUID()));
         var choice = StruckStance.decide(inputs);
-        clear();
+        clear("struck");
         body.setPanicTicks(0);
         SurfaceApproach.halt(body);
         if (choice == StruckStance.FLEE) {
@@ -179,7 +179,7 @@ final class StruckResponse implements MotorOwner {
         double score = HomeTactic.lead(t, p.fear(danger.getUUID()), body.body().healthRatio(), young);
         if (score < HomeTactic.LEAD_AT) return false;
         if (continuing) return true;
-        clear();
+        clear("restarted");
         actor = danger;
         stance = StruckStance.LEAD_AWAY;
         mouth = door;
@@ -202,8 +202,7 @@ final class StruckResponse implements MotorOwner {
                 : fromDen >= HomeTactic.leadRange(t) && actor.distanceToSqr(mouth) >= 144 ? "led_away"
                 : now >= until ? "expired" : null;
         if (end != null) {
-            GameplayLog.event(body, "threat", "lead away ended reason={} fromDen={} elapsed={}", end, fromDen, now - start);
-            clear();
+            clear(end);
             return false;
         }
         var threat = body.status().reactions().threat();
@@ -232,7 +231,7 @@ final class StruckResponse implements MotorOwner {
     }
 
     private int startFlight(LivingEntity danger) {
-        clear();
+        clear("struck");
         int ticks = danger == null ? 90 : body.newbornStage() ? 96 : 104;
         fleeing = danger;
         fleeStart = body.level().getGameTime();
@@ -283,7 +282,11 @@ final class StruckResponse implements MotorOwner {
         startRetreat(danger, line);
     }
 
-    void clear() {
+    /** Every end of a stance goes through here; a lead away says how it ended (the one line the scene and the log read). */
+    void clear(String reason) {
+        if (stance == StruckStance.LEAD_AWAY)
+            GameplayLog.event(body, "threat", "lead away ended reason={} fromDen={} elapsed={}", reason,
+                    body.position().distanceTo(mouth), body.level().getGameTime() - start);
         if (stance != null) body.motor().cancel(this, "stance_ended");
         stance = null;
         actor = null;
@@ -294,7 +297,7 @@ final class StruckResponse implements MotorOwner {
     boolean tick() {
         long now = body.level().getGameTime();
         if (stance == StruckStance.LEAD_AWAY) return leadTick(now);
-        if (stance == null || !actor.isAlive() || actor.level() != body.level()) { clear(); return false; }
+        if (stance == null || !actor.isAlive() || actor.level() != body.level()) { clear("actor_lost"); return false; }
         double distance = body.distanceToSqr(actor);
         boolean expired = now >= until;
         if (stance == StruckStance.FREEZE && (expired && distance < 144 ||
@@ -304,7 +307,7 @@ final class StruckResponse implements MotorOwner {
             flee(actor, false);
             return false;
         }
-        if (expired) { clear(); return false; }
+        if (expired) { clear("expired"); return false; }
         body.getLookControl().setLookAt(actor, 30, 30);
         if (bump != null && now - start >= YukkuriAction.PUFF.durationTicks() / 2) {
             if (bump.check(body).ok()) {
