@@ -158113,9 +158113,9 @@
    "events": [
     "date_meet"
    ],
-   "japanese": "ゆ……おかざりさん、へん じゃ ないかしら……？",
-   "chinese": "油……爱丽丝的蝴蝶结没有歪掉吧……？",
-   "english": "Yu... hope my ribbon does not look odd...?",
+   "japanese": "ゆ…… ありす の ようす、 へん じゃ ないかしら……？",
+   "chinese": "油……爱丽丝的样子没有失礼吧……？",
+   "english": "Yu... hope Alice does not look awkward...?",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki social/family lore; stage-3 multi-axis social/family lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "timid"
@@ -274759,9 +274759,9 @@
    "events": [
     "ask_repeat_fear"
    ],
-   "japanese": "ゆっ……？ ありちゅ の おかざり、 ゆがんでる にょ……？ なんで そんな に みて きく の わぁ……",
-   "chinese": "油……？爱丽丝的头饰歪掉惹哟……？为啥一直盯着问惹哇……",
-   "english": "Yu...? Is Alice ribbon crooked...? Why keep staring and asking...?",
+   "japanese": "ゆっ……？ ありちゅ の おかお、 よごれてる にょ……？ なんで そんな に みて きく の わぁ……",
+   "chinese": "油……？爱丽丝的脸蛋脏掉惹哟……？为啥一直盯着问惹哇……",
+   "english": "Yu...? Is Alice face dirty...? Why keep staring and asking...?",
    "origin": "project-original",
    "basis": "wp-lines-ask-repeat: repeated ask_repeat_fear lines by species, growth tier and tone; owner-address rule F15",
    "variant": "plain"
@@ -274843,9 +274843,9 @@
    "events": [
     "ask_repeat_fear"
    ],
-   "japanese": "ゆっ…… おかざり も からだ も きれい な のに…… なんで かいぬししゃん は なんども きく の わ……？",
-   "chinese": "油……头饰和身子都干干净净的呀……饲主先森怎么还一直问哇……？",
-   "english": "Yu... my ribbon and body are spotless... why do you keep asking, Owner...?",
+   "japanese": "ゆっ…… おかお も からだ も きれい な のに…… なんで かいぬししゃん は なんども きく の わ……？",
+   "chinese": "油……脸蛋和身子都干干净净的呀……饲主先森怎么还一直问哇……？",
+   "english": "Yu... my face and body are spotless... why do you keep asking, Owner...?",
    "origin": "project-original",
    "basis": "wp-lines-ask-repeat: repeated ask_repeat_fear lines by species, growth tier and tone; owner-address rule F15",
    "variant": "plain"
@@ -280293,9 +280293,9 @@
    "events": [
     "offer_give"
    ],
-   "japanese": "まりさ の おぼうし も そば に おいとく ぜ…… ずっと おうえん してる から な……",
-   "chinese": "魔理沙的帽子也会留在一旁贼……会一直在天上给你加油的……",
-   "english": "Leaving Marisa hat right beside you, ze... rooting for you...",
+   "japanese": "まりさ の きもち も そば に おいとく ぜ…… ずっと おうえん してる から な……",
+   "chinese": "魔理沙的心意也会留在一旁贼……会一直在天上给你加油的……",
+   "english": "Leaving Marisa heart right beside you, ze... rooting for you...",
    "origin": "project-original",
    "basis": "wp-offering-lines: F14 varied parent offering variants (love, resolve, apology) by species, growth tier and tone; project-original",
    "variant": "warm"
@@ -281441,9 +281441,9 @@
    "events": [
     "offer_give"
    ],
-   "japanese": "おかざり は きれい な まま のこす わ…… ありす が いた おぼえ に して ね……",
-   "chinese": "蝴蝶结会完完整整留给你哇……就当作爱丽丝陪在你身边的记号呢……",
-   "english": "Leaving my ribbon intact, wa... keep it to remember Alice...",
+   "japanese": "この おもい は きれい な まま のこす わ…… ありす が いた おぼえ に して ね……",
+   "chinese": "这份心意会完完整整留给你哇……就当作爱丽丝陪在你身边的记号呢……",
+   "english": "Leaving these feelings intact, wa... keep them to remember Alice...",
    "origin": "project-original",
    "basis": "wp-offering-lines: F14 varied parent offering variants (love, resolve, apology) by species, growth tier and tone; project-original",
    "variant": "warm"
@@ -281819,9 +281819,9 @@
    "events": [
     "offer_refuse_corpse"
    ],
-   "japanese": "おりぼん も きれい な のに、 どうして うごかない の にょ……？",
-   "chinese": "蝴蝶结明明还这么漂亮，怎么一动不动了哟……？",
-   "english": "Your ribbon is still so pretty, why are you not moving...?",
+   "japanese": "おかお も きれい な のに、 どうして うごかない の にょ……？",
+   "chinese": "脸蛋明明还这么漂亮，怎么一动不动了哟……？",
+   "english": "Your face is still so pretty, why are you not moving...?",
    "origin": "project-original",
    "basis": "wp-offering-lines: F14 offering hesitation, corpse refusal and witness plea lines by species, growth tier and tone; project-original",
    "variant": "warm"
@@ -281945,9 +281945,9 @@
    "events": [
     "offer_refuse_corpse"
    ],
-   "japanese": "ほら、 おかざり が まがっちゃう わ…… はやく おきて なおしましょう ね……",
-   "chinese": "你看，头饰都要歪掉了哇……快起来一起整理好呢……",
-   "english": "Look, your ornament will tilt, wa... get up and fix it together...",
+   "japanese": "ほら、 おかお が よごれちゃう わ…… はやく おきて ふきましょう ね……",
+   "chinese": "你看，脸蛋都弄脏了哇……快起来一起擦干净呢……",
+   "english": "Look, your face is getting smudged, wa... get up and clean up together...",
    "origin": "project-original",
    "basis": "wp-offering-lines: F14 offering hesitation, corpse refusal and witness plea lines by species, growth tier and tone; project-original",
    "variant": "warm"
@@ -287345,9 +287345,9 @@
    "events": [
     "offer_give"
    ],
-   "japanese": "うー、 ぼうし も そば に のこして おく のだ…… ずっと みまもっている ぞ……",
-   "chinese": "呜——，帽子也留在一旁陪你咚……会在天上一直看着你的……",
-   "english": "Uu, leaving my hat right here, da... watching over you always...",
+   "japanese": "うー、 いげん も そば に のこして おく のだ…… ずっと みまもっている ぞ……",
+   "chinese": "呜——，威严也会留在一旁陪你咚……会在天上一直看着你的……",
+   "english": "Uu, leaving my pride right here with you, da... watching over you always...",
    "origin": "project-original",
    "basis": "wp-offering-lines: F14 varied parent offering variants (love, resolve, apology) by species, growth tier and tone; project-original",
    "variant": "warm"
@@ -289921,9 +289921,9 @@
    "events": [
     "afraid_owner"
    ],
-   "japanese": "ゆぅ…… おぼうししゃん おさえて、 さがる のじぇ……",
-   "chinese": "油呜……按住帽子先森，往后退惹杰……",
-   "english": "Yuu... holding Mr. Hat and backing off...",
+   "japanese": "ゆぅ…… ちっちゃく ちぢんで、 そっと さがる のじぇ……",
+   "chinese": "油呜……缩起小身子，悄悄往后退惹杰……",
+   "english": "Yuu... shrinking down small and backing off, je...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -290117,9 +290117,9 @@
    "events": [
     "afraid_owner"
    ],
-   "japanese": "ゆぅ…… おぼうし ごと ぺったんこ は いや のじぇ…… すみっこ いく のじぇ……",
-   "chinese": "油呜……可不想连帽子一起被拍扁惹杰……窝去角落惹杰……",
-   "english": "Yuu... don't wanna get flattened hat and all... going to the corner...",
+   "japanese": "ゆぅ…… ぺったんこ は いや のじぇ…… おとなしく さがる のじぇ……",
+   "chinese": "油呜……窝不想被拍扁惹杰……窝乖乖退开惹杰……",
+   "english": "Yuu... do not wanna get squashed flat... stepping back nicely...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -290159,9 +290159,9 @@
    "events": [
     "afraid_owner"
    ],
-   "japanese": "ゆぅ…… おまえ に ぼうし を つかまれたく ない のじぇ…… くるな……！",
-   "chinese": "油呜……才不要被你这家伙揪住帽子惹杰……别过来……！",
-   "english": "Yuu... don't let you grab my hat... stay back...!",
+   "japanese": "ゆぅ…… おまえ に つかまれたく ない のじぇ…… くるな……！",
+   "chinese": "油呜……才不要被你这家伙抓起来惹杰……别过来……！",
+   "english": "Yuu... do not let you grab me... stay back...!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "hostile"
@@ -290355,9 +290355,9 @@
    "events": [
     "afraid_owner"
    ],
-   "japanese": "ゆっ…… だいじ に してる おぼうし も しまって、 おとなしく する のじぇ……",
-   "chinese": "油……把宝贝帽子也收好，老老实实待着惹杰……",
-   "english": "Yu... keeping my hat safe and staying quiet...",
+   "japanese": "ゆっ…… ちっちゃく なって おとなしく してる のじぇ……",
+   "chinese": "油……缩好身子老老实实待着惹杰……",
+   "english": "Yu... curling up small and staying quiet, je...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "plain"
@@ -290481,9 +290481,9 @@
    "events": [
     "afraid_owner"
    ],
-   "japanese": "くるな よ、 わるい やつ……！ おまえ の つら を みる だけ で ぼうし が ふるえる のぜ……",
-   "chinese": "别过来，坏家伙……！一看见你这家伙的脸帽子都在抖贼……",
-   "english": "Stay back, rotten bully...! Just seeing you makes my hat shake...",
+   "japanese": "くるな よ、 わるい やつ……！ おまえ の つら を みる だけ で むかつく のぜ……",
+   "chinese": "别过来，坏家伙……！看见你这家伙魔理沙浑身都不痛快贼……",
+   "english": "Stay back, rotten bully...! Just seeing your face makes Marisa sick, ze...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "hostile"
@@ -290551,9 +290551,9 @@
    "events": [
     "afraid_owner"
    ],
-   "japanese": "ゆっ…… おりぼん まがる くらい びっくり した わぁ……",
-   "chinese": "油……吓得蝴蝶结都要歪惹哇……",
-   "english": "Yu... startled so bad my ribbon crooked...",
+   "japanese": "ゆっ…… びっくり して どきどき してる わぁ……",
+   "chinese": "油……吓得窝心彭彭直跳惹哇……",
+   "english": "Yu... startled so bad my heart is pounding, wa...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -290705,9 +290705,9 @@
    "events": [
     "afraid_owner"
    ],
-   "japanese": "ゆっ…… おりぼん なおして、 おうち で おとなしく まってる にょ……",
-   "chinese": "油……先理好蝴蝶结，回窝里老实等着哟……",
-   "english": "Yu... fixing my ribbon and waiting nicely in the nest...",
+   "japanese": "ゆっ…… おぎょうぎ よく して、 おとなしく まってる にょ……",
+   "chinese": "油……先乖乖坐好，安安静静等着哟……",
+   "english": "Yu... sitting nicely and waiting quietly, nyo...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -291055,9 +291055,9 @@
    "events": [
     "afraid_owner"
    ],
-   "japanese": "ゆっ…… また しかられる か と おもう と、 おりぼん まで ふるえる わ……",
-   "chinese": "油……一想到又要挨骂，连蝴蝶结都在发抖哇……",
-   "english": "Yu... just thinking of getting scolded makes even my ribbon shake...",
+   "japanese": "ゆっ…… また しかられる か と おもう と、 こえ まで ふるえる わ……",
+   "chinese": "油……一想到又要挨骂，连声音都在发抖哇……",
+   "english": "Yu... just thinking of getting scolded makes even my voice shake, wa...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -295553,9 +295553,9 @@
    "events": [
     "plea_spare_owner"
    ],
-   "japanese": "ゆぅ…… おぼうし とらないで のじぇ…… いい こ に しゅる よぅ……",
-   "chinese": "油呜……别拿走帽子惹杰……窝会乖乖听话呀……",
-   "english": "Yuu... don't take my hat... I'll be good...",
+   "japanese": "ゆぅ…… もう ぶたないで のじぇ…… いい こ に しゅる よぅ……",
+   "chinese": "油呜……别再打窝惹杰……窝会乖乖听话呀……",
+   "english": "Yuu... do not hit me anymore... I will be good...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -295707,9 +295707,9 @@
    "events": [
     "plea_spare_owner"
    ],
-   "japanese": "ゆっ…… おぼうし も ちゃん と だいじ に する から、 ゆるして ほしい のじぇ……",
-   "chinese": "油……魔理沙也会好好珍惜帽子的，请原谅窝惹杰……",
-   "english": "Yu... I'll take good care of my hat too, please forgive me...",
+   "japanese": "ゆっ…… これから ちゃん と いい こ に する から、 ゆるして ほしい のじぇ……",
+   "chinese": "油……魔理沙以后一定乖乖的，请原谅窝惹杰……",
+   "english": "Yu... I will be a good yukkuri from now on, please forgive me...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -295875,9 +295875,9 @@
    "events": [
     "plea_spare_owner"
    ],
-   "japanese": "ゆぅ…… たいせつ な おぼうし も かいぬししゃん の そば も、 うしないたく ない のじぇ……",
-   "chinese": "油呜……心爱的帽子也好、饲主先森身边也好，窝都不想失去惹杰……",
-   "english": "Yuu... don't wanna lose my hat or stay away from Owner-sir...",
+   "japanese": "ゆぅ…… かいぬししゃん の やさしさ も そば に いる こと も、 うしないたく ない のじぇ……",
+   "chinese": "油呜……饲主先森的温柔也好、待在身边也好，窝都不想失去惹杰……",
+   "english": "Yuu... do not wanna lose Owner kindness or stay away from you, je...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -296113,9 +296113,9 @@
    "events": [
     "plea_spare_owner"
    ],
-   "japanese": "やめろ よ、 いや な やつ……！ ぼうし も からだ も おまえ の おもちゃ じゃ ない ん だ ぜ……！",
-   "chinese": "住手哦，讨厌的家伙……！帽子也好身体也好，才不是你这家伙的玩具贼……！",
-   "english": "Stop it, awful bully...! My hat and body aren't your toys...!",
+   "japanese": "やめろ よ、 いや な やつ……！ まりさ の からだ は おまえ の おもちゃ じゃ ない ん だ ぜ……！",
+   "chinese": "住手哦，讨厌的家伙……！魔理沙的身体才不是你这家伙的玩具贼……！",
+   "english": "Stop it, awful bully...! Marisa body is not your toy, ze...!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "hostile"
@@ -296169,9 +296169,9 @@
    "events": [
     "plea_spare_owner"
    ],
-   "japanese": "ゆぅ…… おりぼん まがる の いや わぁ…… ゆるして にょ……",
-   "chinese": "油呜……蝴蝶结被弄皱好讨厌惹哇……原谅窝哟……",
-   "english": "Yuu... hate mussing my ribbon... forgive me...",
+   "japanese": "ゆぅ…… いちゃい の いや わぁ…… ゆるして にょ……",
+   "chinese": "油呜……被打得好痛好讨厌惹哇……原谅窝哟……",
+   "english": "Yuu... hate hurting like this... forgive me...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -296365,9 +296365,9 @@
    "events": [
     "plea_spare_owner"
    ],
-   "japanese": "ゆぅ…… おみみ も おりぼん も ふるえてる わぁ…… て を あげないで……",
-   "chinese": "油呜……蝴蝶结都吓得直抖惹哇……别抬手了……",
-   "english": "Yuu... even my ribbon is trembling... don't raise your hand...",
+   "japanese": "ゆぅ…… からだ が ふるえてる わぁ…… て を あげないで……",
+   "chinese": "油呜……身子都吓得直抖惹哇……别抬手了……",
+   "english": "Yuu... my body is trembling in fear... do not raise your hand...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -296491,9 +296491,9 @@
    "events": [
     "plea_spare_owner"
    ],
-   "japanese": "ゆぅ…… ぶたれたら おかお も おりぼん も かわいそう だ よぅ…… ゆるして わぁ……",
-   "chinese": "油呜……被打的话脸蛋和蝴蝶结好可怜呀……原谅窝惹哇……",
-   "english": "Yuu... hitting ruins my face and ribbon... please forgive me...",
+   "japanese": "ゆぅ…… ぶたれたら おかお も からだ も かわいそう だ よぅ…… ゆるして わぁ……",
+   "chinese": "油呜……被打的话脸蛋和身子好可怜呀……原谅窝惹哇……",
+   "english": "Yuu... hitting ruins my face and body... please forgive me...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -301185,9 +301185,9 @@
    "events": [
     "tool_appease_owner"
    ],
-   "japanese": "ゆぅ♪ おぼうし きちん と かぶってる のじぇ！ やしゃしく ちて にぇ！",
-   "chinese": "油呜♪ 帽子戴得好端正惹杰！轻一点对窝捏！",
-   "english": "Yuu! Wearing my hat nicely! Be gentle please!",
+   "japanese": "ゆぅ♪ ちゃん と いい こ に しゅわってる のじぇ！ やしゃしく ちて にぇ！",
+   "chinese": "油呜♪ 窝坐得好端正惹杰！轻一点对窝捏！",
+   "english": "Yuu! Sitting so nicely! Be gentle please!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -301339,9 +301339,9 @@
    "events": [
     "tool_appease_owner"
    ],
-   "japanese": "ゆぅ♪ おぼうし まもって いい こ に してる のじぇ！ その どうぐ は おやすみ だ ね！",
-   "chinese": "油呜♪ 护着帽子乖乖坐好惹杰！那个工具先歇着吧！",
-   "english": "Yuu! Minded my hat and behaved! Let that tool rest!",
+   "japanese": "ゆぅ♪ おとなしく いい こ に してる のじぇ！ その どうぐ は おやすみ だ ね！",
+   "chinese": "油呜♪ 乖乖坐好没乱动惹杰！那个工具先歇着吧！",
+   "english": "Yuu! Sitting still and behaving! Let that tool rest!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -301395,9 +301395,9 @@
    "events": [
     "tool_appease_owner"
    ],
-   "japanese": "ゆっ…… おぼうし を おさえて おとなしく まってる のじぇ……",
-   "chinese": "油……按着帽子老老实实等着惹杰……",
-   "english": "Yu... holding my hat down and waiting quietly...",
+   "japanese": "ゆっ…… いき を ひそめて おとなしく まってる のじぇ……",
+   "chinese": "油……屏住气老老实实等着惹杰……",
+   "english": "Yu... holding my breath and waiting quietly...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -301675,9 +301675,9 @@
    "events": [
     "tool_appease_owner"
    ],
-   "japanese": "ゆぅ…… かいぬしさん、 その どうぐ を みる と おぼうし が ゆれる のぜ…… ちゃん と まもってる から な……",
-   "chinese": "油呜……饲主先生，看见那个工具帽子都在颤贼……魔理沙很守规矩的……",
-   "english": "Yuu... Owner, that tool makes my hat tremble... I'm obeying the rules...",
+   "japanese": "ゆぅ…… かいぬしさん、 その どうぐ を みる と からだ が ふるえる のぜ…… ちゃん と まもってる から な……",
+   "chinese": "油呜……饲主先生，看见那个工具身子都在颤贼……魔理沙很守规矩的……",
+   "english": "Yuu... Owner, that tool makes me tremble... I am obeying the rules...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -301801,9 +301801,9 @@
    "events": [
     "tool_appease_owner"
    ],
-   "japanese": "ゆぅ♪ おりぼん まっすぐ わぁ！ なでなで ちて にょ！",
-   "chinese": "油呜♪ 蝴蝶结戴得直直的惹哇！摸摸头哟！",
-   "english": "Yuu! Ribbon is straight! Head pats please!",
+   "japanese": "ゆぅ♪ ちゃん と まっすぐ すわってる わぁ！ なでなで ちて にょ！",
+   "chinese": "油呜♪ 窝坐得直直的惹哇！摸摸头哟！",
+   "english": "Yuu! Sitting up straight! Head pats please!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -301843,9 +301843,9 @@
    "events": [
     "tool_appease_owner"
    ],
-   "japanese": "ひゃぅ…… おりぼん よごれる の いや わぁ…… しまっ て にょ……",
-   "chinese": "呀呜……蝴蝶结会弄脏的不要惹哇……收起来哟……",
-   "english": "Eek... don't want my ribbon messed up... put it away...",
+   "japanese": "ひゃぅ…… いちゃく なる の いや わぁ…… しまっ て にょ……",
+   "chinese": "呀呜……会弄疼窝的不要惹哇……收起来哟……",
+   "english": "Eek... do not want to get hurt... put it away...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -301885,9 +301885,9 @@
    "events": [
     "tool_appease_owner"
    ],
-   "japanese": "やー だ…… おりぼん に さわる な わぁ、 いや な やつ……！",
-   "chinese": "不要哒……别碰窝的蝴蝶结惹哇，讨厌的家伙……！",
-   "english": "No... don't touch my ribbon, nasty meanie...!",
+   "japanese": "やー だ…… それ で さわる な わぁ、 いや な やつ……！",
+   "chinese": "不要哒……别拿那个碰窝惹哇，讨厌的家伙……！",
+   "english": "No... do not touch me with that, nasty meanie...!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "hostile"
@@ -302011,9 +302011,9 @@
    "events": [
     "tool_appease_owner"
    ],
-   "japanese": "ゆっ…… おりぼん を ゆらさない で じっと する にょ……",
-   "chinese": "油……连蝴蝶结都不敢晃，老实待着哟……",
-   "english": "Yu... keeping even my ribbon completely still...",
+   "japanese": "ゆっ…… いき も たてない で じっと する にょ……",
+   "chinese": "油……连大气都不敢喘，老实待着哟……",
+   "english": "Yu... barely daring to breathe, staying completely still...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -302319,9 +302319,9 @@
    "events": [
     "tool_appease_owner"
    ],
-   "japanese": "ゆっ…… おりぼん が ふるえる ほど おびえてる の、 おわかり に なります わ……？",
-   "chinese": "油……吓得连蝴蝶结都在抖，你看得出来吗哇……？",
-   "english": "Yu... even my ribbon is shaking in fear, can you tell...?",
+   "japanese": "ゆっ…… おかお が ふるえる ほど おびえてる の、 おわかり に なります わ……？",
+   "chinese": "油……吓得脸蛋都在抖，您看得出来吗哇……？",
+   "english": "Yu... even my face is shaking in fear, can you tell...?",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -306985,9 +306985,9 @@
    "events": [
     "treated_owner"
    ],
-   "japanese": "ゆっ♪ おぼうし も きちん と なおして、 また げんき に あそぶ のじぇ！",
-   "chinese": "油♪ 扶好帽子，又能精神百倍啦惹杰！",
-   "english": "Yu! Hat straight and ready to be lively again!",
+   "japanese": "ゆっ♪ おかお も ぴかぴか に して、 また げんき に あそぶ のじぇ！",
+   "chinese": "油♪ 擦擦脸蛋，又能精神百倍啦惹杰！",
+   "english": "Yu! Face all fresh and ready to be lively again!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -307125,9 +307125,9 @@
    "events": [
     "treated_owner"
    ],
-   "japanese": "ゆぅ♪ いたみ が とれて、 また ぼうし を きめて かっこつけられる のじぇ！",
-   "chinese": "油呜♪ 痛痛散了，又能戴帅帽子耍威风惹杰！",
-   "english": "Yuu! Pain's gone, can wear my hat with pride again!",
+   "japanese": "ゆぅ♪ いたみ が とれて、 また げんき に かっこつけられる のじぇ！",
+   "chinese": "油呜♪ 痛痛散了，又能精神满满耍威风惹杰！",
+   "english": "Yuu! Pain is gone, can strut around proud again!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -307433,9 +307433,9 @@
    "events": [
     "treated_owner"
    ],
-   "japanese": "ゆぅ♪ いちゃく にゃい わぁ！ おりぼん も ふんわり にょ！",
-   "chinese": "油呜♪ 不痛痛惹哇！蝴蝶结也蓬松松哟！",
-   "english": "Yuu! Doesn't hurt! Ribbon feels fluffy too!",
+   "japanese": "ゆぅ♪ いちゃく にゃい わぁ！ おかお も ふわふわ にょ！",
+   "chinese": "油呜♪ 不痛痛惹哇！脸蛋也软乎乎哟！",
+   "english": "Yuu! Does not hurt! Face feels soft and comfy too!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -307587,9 +307587,9 @@
    "events": [
     "treated_owner"
    ],
-   "japanese": "ゆぅ♪ おかお も おりぼん も すっきり わぁ！ やさしい かいぬしさん、 ありがとう にょ！",
-   "chinese": "油呜♪ 脸蛋和蝴蝶结都干爽舒服惹哇！谢谢温柔的饲主先生哟！",
-   "english": "Yuu! Face and ribbon feel so fresh! Thank you, kind Owner!",
+   "japanese": "ゆぅ♪ おかお ぜんぶ が すっきり わぁ！ やさしい かいぬしさん、 ありがとう にょ！",
+   "chinese": "油呜♪ 整张脸蛋都干爽舒服惹哇！谢谢温柔的饲主先生哟！",
+   "english": "Yuu! My whole face feels so fresh! Thank you, kind Owner!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -312449,9 +312449,9 @@
    "events": [
     "wounded_owner"
    ],
-   "japanese": "ゆぅぅ…… おぼうし まがった のじぇ…… いちゃい よぅ……",
-   "chinese": "油呜呜……帽子都打歪惹杰……好痛呀……",
-   "english": "Yuuu... knocked my hat crooked... it hurts...",
+   "japanese": "ゆぅぅ…… あたま いちゃい よぅ…… ぶたないで のじぇ……",
+   "chinese": "油呜呜……头顶被打得好痛呀……别打窝惹杰……",
+   "english": "Yuuu... my head hurts so bad... do not hit me, je...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -312505,9 +312505,9 @@
    "events": [
     "wounded_owner"
    ],
-   "japanese": "ゆぅ…… あんよ も おぼうし も いちゃい のじぇ……",
-   "chinese": "油呜……脚脚和帽子都好痛惹杰……",
-   "english": "Yuu... my foot and hat both hurt...",
+   "japanese": "ゆぅ…… あんよ も からだ も いちゃい のじぇ……",
+   "chinese": "油呜……脚脚和身子都好痛惹杰……",
+   "english": "Yuu... my foot and body both hurt, je...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -312603,9 +312603,9 @@
    "events": [
     "wounded_owner"
    ],
-   "japanese": "ゆぅぅ…… こんな に ぶたれたら おぼうし も ないてる のじぇ……",
-   "chinese": "油呜呜……被打这么重连帽子都在哭惹杰……",
-   "english": "Yuuu... hit so hard even my hat is crying...",
+   "japanese": "ゆぅぅ…… こんな に ぶたれたら かなしく なる のじぇ……",
+   "chinese": "油呜呜……被打这么重真的好委屈惹杰……",
+   "english": "Yuuu... hit so hard it hurts my feelings too, je...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -312687,9 +312687,9 @@
    "events": [
     "wounded_owner"
    ],
-   "japanese": "ゆぅぅ…… ぼうし ごと たたきつぶす き か よ、 ひどい やつ……！",
-   "chinese": "油呜呜……连帽子带油一起砸扁吗，过分的家伙……！",
-   "english": "Yuuu... trying to smash me hat and all, cruel bully...!",
+   "japanese": "ゆぅぅ…… まるごと たたきつぶす き か よ、 ひどい やつ……！",
+   "chinese": "油呜呜……想把窝整只砸扁吗，过分的家伙……！",
+   "english": "Yuuu... trying to smash me flat altogether, cruel bully...!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "hostile"
@@ -312925,9 +312925,9 @@
    "events": [
     "wounded_owner"
    ],
-   "japanese": "ゆっ！ ぼうし も ゆがむ くらい いたい のぜ…… もう ぶたないで くれ よ……",
-   "chinese": "油！疼得连帽子都歪了贼……别再打魔理沙啦……",
-   "english": "Yu! Hit so hard my hat shifted... please don't hit me again...",
+   "japanese": "ゆっ！ からだじゅう が いたい のぜ…… もう ぶたないで くれ よ……",
+   "chinese": "油！被打得浑身生疼贼……别再打魔理沙啦……",
+   "english": "Yu! Hurts all over, ze... please do not hit Marisa again...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -313065,9 +313065,9 @@
    "events": [
     "wounded_owner"
    ],
-   "japanese": "ゆぅぅ…… おりぼん くしゃくしゃ わぁ…… いちゃい にょ……",
-   "chinese": "油呜呜……蝴蝶结都被打皱惹哇……好痛哟……",
-   "english": "Yuuu... ribbon got crumpled... hurts...",
+   "japanese": "ゆぅぅ…… おかお ぶたれて いちゃい わぁ…… やめて にょ……",
+   "chinese": "油呜呜……脸蛋被打得好痛惹哇……不要打窝哟……",
+   "english": "Yuuu... my face got hit and hurts... stop, nyo...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -313219,9 +313219,9 @@
    "events": [
     "wounded_owner"
    ],
-   "japanese": "ゆぅぅ…… おかお も おりぼん も だいなし だ わぁ…… どうして ぶった の……？",
-   "chinese": "油呜呜……脸蛋和蝴蝶结全都乱了惹哇……干嘛要打窝……？",
-   "english": "Yuuu... face and ribbon are ruined... why hit me...?",
+   "japanese": "ゆぅぅ…… きれい な おかお が だいなし だ わぁ…… どうして ぶった の……？",
+   "chinese": "油呜呜……漂漂亮亮的脸蛋全都乱了惹哇……干嘛要打窝……？",
+   "english": "Yuuu... my pretty face is ruined... why hit me...?",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -318039,9 +318039,9 @@
    "events": [
     "pet_report_calm_owner"
    ],
-   "japanese": "ゆっ♪ おぼうし も きっちり で かえってきた のじぇ！",
-   "chinese": "油♪ 帽子戴得端端正正地回来了惹杰！",
-   "english": "Yu! Came back with my hat still neat!",
+   "japanese": "ゆっ♪ まりちゃ、 ちゃん と やくそく まもって かえってきた のじぇ！",
+   "chinese": "油♪ 魔理沙乖乖守好规矩回来了惹杰！",
+   "english": "Yu! Marisa kept the rules and came right back!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -318361,9 +318361,9 @@
    "events": [
     "pet_report_calm_owner"
    ],
-   "japanese": "ゆぅ♪ おりぼん きれい な まま もどった わぁ！",
-   "chinese": "油呜♪ 蝴蝶结干干净净就回来惹哇！",
-   "english": "Yuu! Came back with a clean ribbon!",
+   "japanese": "ゆぅ♪ おかお きれい な まま もどった わぁ！",
+   "chinese": "油呜♪ 脸蛋干干净净就回来惹哇！",
+   "english": "Yuu! Came back with a clean face!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -322289,9 +322289,9 @@
    "events": [
     "pet_report_hurt_owner"
    ],
-   "japanese": "ゆっ…… おぼうし を かぶりなおして さがる のじぇ……",
-   "chinese": "油……重新扶好帽子乖乖退下惹杰……",
-   "english": "Yu... adjusting my hat and stepping back...",
+   "japanese": "ゆっ…… ほこり を はらって おとなしく さがる のじぇ……",
+   "chinese": "油……拍拍灰乖乖退下惹杰……",
+   "english": "Yu... brushing off and stepping back quietly...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -322457,9 +322457,9 @@
    "events": [
     "pet_report_hurt_owner"
    ],
-   "japanese": "ゆっ…… おりぼん ぐちゃぐちゃ に さりぇそう だった わぁ……！",
-   "chinese": "油……蝴蝶结差点被弄皱惹哇……！",
-   "english": "Yu... almost ruined my ribbon...!",
+   "japanese": "ゆっ…… おかお よごされそう だった わぁ……！",
+   "chinese": "油……脸蛋差点被弄脏惹哇……！",
+   "english": "Yu... almost messed up my face...!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -322667,9 +322667,9 @@
    "events": [
     "pet_report_hurt_owner"
    ],
-   "japanese": "ゆぅぅ…… かいぬししゃん！ ひどい のら に ぶたれて、 おりぼん も よごれそう だった わぁ……！",
-   "chinese": "油呜呜……饲主先森！可恶的野良欺负窝，连蝴蝶结都要弄脏惹哇……！",
-   "english": "Yuuu... Owner-sir! An awful stray pushed me and nearly dirtied my ribbon...!",
+   "japanese": "ゆぅぅ…… かいぬししゃん！ ひどい のら に おされて、 ころびそう だった わぁ……！",
+   "chinese": "油呜呜……饲主先森！可恶的野良欺负窝，害窝差点跌倒惹哇……！",
+   "english": "Yuuu... Owner-sir! An awful stray pushed me and nearly knocked me down...!",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -322737,9 +322737,9 @@
    "events": [
     "pet_report_hurt_owner"
    ],
-   "japanese": "ゆっ…… すみっこ で おりぼん を なおしてます わぁ……",
-   "chinese": "油……躲角落里理理蝴蝶结惹哇……",
-   "english": "Yu... fixing my ribbon in the corner...",
+   "japanese": "ゆっ…… はしっこ で おかお を ふいてます わぁ……",
+   "chinese": "油……退到一旁擦擦脸惹哇……",
+   "english": "Yu... wiping my face aside quietly...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -325125,9 +325125,9 @@
    "events": [
     "pet_report_hurt_owner"
    ],
-   "japanese": "うーぅ…… かいぬしさん、 のら に おされて ひきあげて きた のだ…… ふがいない よ な……",
-   "chinese": "呜——……饲主先生，蕾米莉亚被野良逼着退回来了咚……太丢人了咚……",
-   "english": "Uu... Owner, got pushed back by a stray and withdrew... how pathetic...",
+   "japanese": "うーぅ…… かいぬしさん、 のら に おされて ひきあげて きた のだ…… くやしい よ な……",
+   "chinese": "呜——……饲主先生，蕾米莉亚被野良逼着退回来了咚……真不甘心咚……",
+   "english": "Uu... Owner, got pushed back by a stray and withdrew... how frustrating...",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "wary"
@@ -325657,9 +325657,9 @@
    "events": [
     "badge_show_kind_owner"
    ],
-   "japanese": "ゆぅ♪ ふわふわ の おぼうし に にあう かにゃ？",
-   "chinese": "油呜♪ 戴在软软的帽子上好看吗？",
-   "english": "Yuu! Looks nice on my soft hat, huh?",
+   "japanese": "ゆぅ♪ ふわふわ の れいみゅ に にあう かにゃ？",
+   "chinese": "油呜♪ 戴在软软的窝身上好看吗？",
+   "english": "Yuu! Looks nice on soft little me, huh?",
    "origin": "project-original",
    "basis": "wp-lines-1204: F15 owner-addressed pet speech by species, growth tier and owner relation; project-original",
    "variant": "fond"
@@ -330383,9 +330383,9 @@
    "events": [
     "kin_died_brief"
    ],
-   "japanese": "ふぅ…… しかたない にょ…… りぼん なおして まえ へ いく わ……",
-   "chinese": "呼呜……没办法哟……理好蝴蝶结往前走惹哇……",
-   "english": "Huu... cannot help it... fix my ribbon and move on...",
+   "japanese": "ふぅ…… しかたない にょ…… おかお ふいて まえ へ いく わ……",
+   "chinese": "呼呜……没办法哟……擦擦脸蛋往前走惹哇……",
+   "english": "Huu... cannot help it... wipe my face and move on...",
    "origin": "project-original",
    "basis": "wp-lines-carrion-g6: G6 species/tier lines for kin_died_brief, kin_died_cold, and corpse_eater_tempt; project-original",
    "variant": "plain"
@@ -337137,9 +337137,9 @@
    "events": [
     "forage_beg_empty"
    ],
-   "japanese": "ゆっ、 ゆっ…… ぼうししゃん おもたい のじぇ…… おなか へっちゃ……",
-   "chinese": "油、油……帽子先森都变沉惹杰……窝饿惹……",
-   "english": "Yu, yu... even Mr. Hat feels heavy, je... so hungry...",
+   "japanese": "ゆっ、 ゆっ…… ふらふら する のじぇ…… おなか へっちゃ……",
+   "chinese": "油、油……头顶都轻飘飘的惹杰……窝饿惹……",
+   "english": "Yu, yu... feeling dizzy, je... so hungry...",
    "origin": "project-original",
    "basis": "wp-beg-events: G5 species/tier lines for forage_beg_empty, forage_beg_timid, forage_beg_weary, and forage_beg_giveup; project-original",
    "variant": "plain"
@@ -337235,9 +337235,9 @@
    "events": [
     "forage_beg_timid"
    ],
-   "japanese": "ゆぅ…… ぼうし の かげ から ちらっ…… まんま ほしい のじぇ……",
-   "chinese": "油呜……从帽子边偷偷看……想要饭饭惹杰……",
-   "english": "Yuu... peeking under my hat... want num-nums, je...",
+   "japanese": "ゆぅ…… そっと ちらっ…… まんま ほしい のじぇ……",
+   "chinese": "油呜……躲在边上偷偷看……想要饭饭惹杰……",
+   "english": "Yuu... peeking shyly... want num-nums, je...",
    "origin": "project-original",
    "basis": "wp-beg-events: G5 species/tier lines for forage_beg_empty, forage_beg_timid, forage_beg_weary, and forage_beg_giveup; project-original",
    "variant": "timid"
@@ -337487,9 +337487,9 @@
    "events": [
     "forage_beg_timid"
    ],
-   "japanese": "ゆっ…… ぼうししゃん おさえて こっち から みてりゅ のじぇ…… まんま、 わけて くりぇりゅ……？",
-   "chinese": "油……窝按着帽子先森从这边望惹杰……能分点饭饭吗……？",
-   "english": "Yu... holding Mr. Hat and peeking from here, je... could you spare some food...?",
+   "japanese": "ゆっ…… おそるおそる こっち から みてりゅ のじぇ…… まんま、 わけて くりぇりゅ……？",
+   "chinese": "油……窝小心翼翼从这边望惹杰……能分点饭饭吗……？",
+   "english": "Yu... peeking timidly from here, je... could you spare some food...?",
    "origin": "project-original",
    "basis": "wp-beg-events: G5 species/tier lines for forage_beg_empty, forage_beg_timid, forage_beg_weary, and forage_beg_giveup; project-original",
    "variant": "plain"
@@ -337543,9 +337543,9 @@
    "events": [
     "forage_beg_weary"
    ],
-   "japanese": "ゆっ…… げんき が からっぽ な のじぇ…… ぼうし の した から みあげてりゅ……",
-   "chinese": "油……力气全空惹杰……只能趴着从帽子下抬头望……",
-   "english": "Yu... all out of energy, je... just looking up from under my hat...",
+   "japanese": "ゆっ…… げんき が からっぽ な のじぇ…… ぺたん と みあげてりゅ……",
+   "chinese": "油……力气全空惹杰……只能趴在地上抬头望……",
+   "english": "Yu... all out of energy, je... just looking up weakly...",
    "origin": "project-original",
    "basis": "wp-beg-events: G5 species/tier lines for forage_beg_empty, forage_beg_timid, forage_beg_weary, and forage_beg_giveup; project-original",
    "variant": "plain"
@@ -351331,6 +351331,3078 @@
    "origin": "project-original",
    "basis": "wp-dish-claim-lines: species/tier lines for dish_guard_claim, dish_wait_timid, and dish_guard_release; project-original",
    "variant": "plain"
+  },
+  {
+   "id": "reimu.baby.s_rain_run_plain_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆっ、 ゆっ！ あめ ぢゃよ、 かわいた とこ いく ぢゃよ！",
+   "chinese": "油、油！下雨惹，找干干的地方哟！",
+   "english": "Yu, yu! Rain, find a dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.baby.s_rain_run_timid_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆぅ…… あめしゃん つめたい…… あめやどり したい よぅ……",
+   "chinese": "油呜……雨先森好冷……快躲雨呀……",
+   "english": "Yuu... Mr. Rain is cold... wanna get out of the rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.baby.s_rain_run_proud_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆっ！ あめしゃん いや！ ぽかぽか の とこ いく ぢゃよ！",
+   "chinese": "油！雨先森讨厌！窝要去找暖暖处哟！",
+   "english": "Yu! Go away Mr. Rain! Finding a warm dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.baby.s_rain_run_cocky_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん！ ぬれない とこ は わたち の ばしょ ぢゃよ！",
+   "chinese": "哼！才不要淋雨惹，干干的地方是窝的哟！",
+   "english": "Hmph! Not getting wet, the dry spot is mine!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.baby.s_rain_run_warm_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆっ、 ゆっ！ みんな で ぬれない とこ いこ！",
+   "chinese": "油、油！大家一起找淋不到雨的地方哟！",
+   "english": "Yu, yu! Let us all go somewhere dry together!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.baby.s_rain_run_polite_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆぅ…… みんな で かわいた ところ へ いそごう にぇ……",
+   "chinese": "油呜……大家快去干爽点的地方躲雨呀……",
+   "english": "Yuu... let us hurry somewhere dry out of the rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "reimu.juvenile.s_rain_run_plain_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ が ふってきた にぇ！ あめ の あたらない ところ へ いこう！",
+   "chinese": "下雨了捏！快找个淋不到雨的地方避避！",
+   "english": "It is raining! Let us find somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.juvenile.s_rain_run_timid_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆわっ…… あめさん つめたい にぇ…… かわいた ところ を さがさなきゃ……！",
+   "chinese": "呜哇……雨先生淋下来好冷捏……快找干爽的地方躲起来……！",
+   "english": "Yuwa... Mr. Rain is so cold... gotta find somewhere dry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.juvenile.s_rain_run_proud_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん、 ぬれたく ない にぇ！ かわいた ところ で ゆっくり する にぇ！",
+   "chinese": "哼，才不要淋湿呢！灵梦去干爽暖和的地方油库里捏！",
+   "english": "Hmph, not getting soaked! Reimu will take it easy somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.juvenile.s_rain_run_cocky_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "じゃま しない で にぇ！ かわいた いい ばしょ は れいみゅ が さき に とる にぇ！",
+   "chinese": "别挡路捏！干干爽爽的好位子灵梦先占下啦！",
+   "english": "Out of the way! Reimu gets the nice dry spot first!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.juvenile.s_rain_run_warm_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ だよ にぇ、 みんな で ぬれない ところ へ いそごう よ！",
+   "chinese": "下雨了捏，大家紧跟着去淋不到雨的地方哦！",
+   "english": "It is raining! Everyone stay together and get somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.juvenile.s_rain_run_polite_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あっ、 あめ です にぇ…… ぬれない ところ へ まいりましょう。",
+   "chinese": "啊，下雨了捏……请往淋不到雨的地方走吧。",
+   "english": "Ah, it is raining... let us head somewhere out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "reimu.young.s_rain_run_plain_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆわっ、 あめ ぢゃよ！ あめ の あたらない ところ を さがそう！",
+   "chinese": "油哇，下雨惹哟！快找淋不到雨的地方躲躲！",
+   "english": "Yuwa, it is raining! Let us find somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.s_rain_run_timid_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆぅ…… ぬれちゃう ぢゃよ…… かわいた ところ へ にげなきゃ……",
+   "chinese": "油呜……会淋湿的惹哟……快找干干爽爽的地方避雨……",
+   "english": "Yuu... gonna get wet... gotta run somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.young.s_rain_run_proud_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめしゃん いや ぢゃよ！ ぽかぽか で ぬれない ところ へ いく ぢゃよ！",
+   "chinese": "雨先森快走开哟！窝要去暖呼呼、淋不到雨的地方惹哟！",
+   "english": "Go away Mr. Rain! Off to somewhere warm and dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.young.s_rain_run_cocky_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん！ あめ の ひ こそ かわいた いちばん いい ところ は わたち の もの ぢゃよ！",
+   "chinese": "哼！下雨了才更要找最干爽舒坦的地方待着哟！",
+   "english": "Hmph! Rainy days are when I claim the driest, comfiest spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.young.s_rain_run_warm_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ ぢゃよ！ いっしょ に かわいた ところ を さがし に いこう よぅ！",
+   "chinese": "下雨惹哟！快跟窝一起去找干爽的地方避雨吧！",
+   "english": "It is raining! Come with me to find somewhere dry out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.young.s_rain_run_polite_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ です にぇ…… ぬれない ところ へ いそぎましょう よぅ。",
+   "chinese": "下雨惹呢……快点去淋不到雨的干爽处吧哟。",
+   "english": "It is raining... let us hurry somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "reimu.adult.s_rain_run_plain_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆやっ、 あめ だ よ！ ぬれない ところ を さがそう よ！",
+   "chinese": "油呀，下雨了哟！快找个淋不到雨的干爽地方！",
+   "english": "Yuya, it is raining! Let us find somewhere dry out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.s_rain_run_timid_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆぅ…… あめ が つめたくて こわい よ…… はやく あめやどり できる ところ へ……",
+   "chinese": "油呜……雨淋下来冷冰冰的……得赶紧找避雨处才行哟……",
+   "english": "Yuu... the rain is cold and scary... gotta find shelter from the rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.s_rain_run_proud_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふんっ、 びしょぬれ なんて ごめん だ よ！ かわいた ところ で ゆっくり する よ！",
+   "chinese": "哼，才不要淋得湿答答呢！灵梦去干干爽爽的地方油库里哟！",
+   "english": "Hmph, no getting drenched! Reimu will take it easy somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.s_rain_run_cocky_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちょっと どいて よ！ いちばん かわいた いい ばしょ は れいむ が もらう よ！",
+   "chinese": "喂，别磨蹭哦！最干爽舒坦的避雨位子灵梦先占着了！",
+   "english": "Hey, move aside! Reimu is taking the driest, comfiest spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.s_rain_run_warm_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ だ ね…… みんな はぐれない で、 ぬれない ところ へ いこう よ。",
+   "chinese": "起雨了呢……大家快靠过来，一起去找淋不到雨的地方哟。",
+   "english": "Rain started... stay close everyone, let us head somewhere dry together.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.s_rain_run_polite_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ が ふって まいりました ね…… ぬれず に おちつける ところ を さがしましょう。",
+   "chinese": "下起雨了呢……得赶紧找一处淋不到雨、干爽安稳的地方。",
+   "english": "It has started raining... let us find a dry, calm spot out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.baby.s_rain_run_plain_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆっ！ あめ のじぇ！ かわいた とこ いく のじぇ！",
+   "chinese": "油！下雨惹杰！快找干爽的地方！",
+   "english": "Yu! Rain, je! Going somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.baby.s_rain_run_timid_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆぅ…… ぬれちゃう のじぇ…… あめやどり する のじぇ……",
+   "chinese": "油呜……要湿掉惹杰……快避雨呀……",
+   "english": "Yuu... gonna get wet, je... gotta get out of the rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.baby.s_rain_run_proud_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめしゃん に まけない のじぇ！ ぬれない とこ さがす のじぇ！",
+   "chinese": "雨先森算啥惹杰！窝去找淋不到的地方！",
+   "english": "Not losing to Mr. Rain, je! Finding a dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.baby.s_rain_run_cocky_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん のじぇ！ かわいた ところ は まりちゃ の もの のじぇ！",
+   "chinese": "哼杰！干爽的地方是魔理沙的宝座惹杰！",
+   "english": "Hmph! The dry spot belongs to Marisa, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.baby.s_rain_run_warm_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ついてくる のじぇ！ ぬれない ところ へ いく のじぇ！",
+   "chinese": "快跟窝走惹杰！去找淋不到雨的地方！",
+   "english": "Follow me, je! Heading somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.baby.s_rain_run_polite_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ のじぇ…… みんな で かわいた ところ へ いそごう にぇ……",
+   "chinese": "下雨惹杰……大家快找干爽处躲雨哟……",
+   "english": "Rain, je... let us hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.juvenile.s_rain_run_plain_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ だ のじぇ！ あめ の あたらない ところ へ いそぐ のじぇ！",
+   "chinese": "下雨了惹杰！快跑去淋不到雨的地方！",
+   "english": "It is raining, je! Hurry somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_rain_run_timid_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆわっ…… あめ が おおきい のじぇ…… かわいた ところ へ にげなきゃ……！",
+   "chinese": "呜哇……雨点好大惹杰……快找干爽的地方躲起来……！",
+   "english": "Yuwa... big raindrops, je... gotta run somewhere dry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.s_rain_run_proud_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "まりちゃ に まかせろ のじぇ！ すぐ に かわいた ところ を みつける のじぇ！",
+   "chinese": "可别小看魔理沙惹杰！马上就找到最干爽的躲雨处！",
+   "english": "Leave it to Marisa, je! Gonna find the driest spot right away!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.s_rain_run_cocky_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みち を あけろ のじぇ！ ぬれない いい ばしょ は まりちゃ が せんとう だ のじぇ！",
+   "chinese": "都让开惹杰！能避雨的好位子由魔理沙带头占下啦！",
+   "english": "Make way, je! Marisa takes the lead for the dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.juvenile.s_rain_run_warm_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ が つよく なってきた のじぇ！ まりちゃ に ついて、 かわいた ところ へ いこう！",
+   "chinese": "雨越下越大了惹杰！跟紧魔理沙，一起去干爽的地方！",
+   "english": "Rain is picking up, je! Stick with Marisa to somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_rain_run_polite_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ が ふってきた のじぇ…… はやく ぬれない ところ へ いきましょう！",
+   "chinese": "下起雨来了惹杰……请赶紧找个淋不到雨的地方吧！",
+   "english": "It started raining, je... let us hurry somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.young.s_rain_run_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆっ！ あめ だ のじぇ、 さっさと ぬれない ところ を さがす のじぇ！",
+   "chinese": "油！下雨惹杰，赶紧去找干爽的地方躲雨！",
+   "english": "Yu! It is raining, je—let us quickly find somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_rain_run_timid_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆぅ…… ぬれつづける と たいへん のじぇ…… はやく あめやどり できる とこ へ……",
+   "chinese": "油呜……一直淋着要坏掉惹杰……快找躲雨的地方……",
+   "english": "Yuu... staying in the rain is bad, je... gotta find shelter fast...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.young.s_rain_run_proud_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめさん なんかに まけない のじぇ！ かわいた ところ へ いちばんのり だ のじぇ！",
+   "chinese": "雨先生别得意惹杰！魔理沙马上冲去干干爽爽的地方！",
+   "english": "Won not lose to Mr. Rain, je! First one to a dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_rain_run_cocky_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "おい、 ぐずぐず するな のじぇ！ かわいた ばしょ は まりちゃ が さきどり だ のじぇ！",
+   "chinese": "喂，别慢吞吞的惹杰！干爽处可不等人，魔理沙先抢啦！",
+   "english": "Hey, do not lag, je! Marisa claims the dry spot first!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_rain_run_warm_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みんな、 かわいた ところ へ はしる のじぇ！ ぬれたら だめ だ よ！",
+   "chinese": "大家快往干爽的地方跑惹杰！别被雨淋透了！",
+   "english": "Everyone run somewhere dry, je! Do not get soaked!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.s_rain_run_polite_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ に なりました のじぇ…… ぬれない ところ で ひとやすみ しましょう！",
+   "chinese": "下雨了惹杰……先去淋不到雨的地方歇一歇吧！",
+   "english": "It is raining, je... let us rest somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.adult.s_rain_run_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆっ！ あめ だ ぜ！ あめ の あたらない かわいた ところ へ いそぐ のぜ！",
+   "chinese": "油！下雨了贼！快找个淋不到雨的干爽处躲一躲！",
+   "english": "Yu! It is raining, ze! Hurry somewhere dry out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_rain_run_timid_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆぅ…… あめ が つよい のぜ…… はやく ぬれない ところ を みつけなきゃ……",
+   "chinese": "油呜……雨下得好急贼……得赶快找个干爽处避雨才行……",
+   "english": "Yuu... the rain is heavy, ze... gotta find somewhere dry fast...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.s_rain_run_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "こんな あめ に まける か ぜ！ かわいた ところ で ばっちり ゆっくり する のぜ！",
+   "chinese": "这点雨才拦不住魔理沙贼！冲去干爽的地方照样油库里！",
+   "english": "This rain cannot beat Marisa, ze! Gonna take it easy somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_rain_run_cocky_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "おい、 そこ を どけ ぜ！ いちばん かわいた ばしょ は まりさ の もの だ ぜ！",
+   "chinese": "喂！都让让道贼！最干爽舒坦的避雨处是魔理沙的了！",
+   "english": "Hey, move aside, ze! The driest spot is Marisa turf!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_rain_run_warm_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ が きた ぜ！ みんな はぐれず に ぬれない ところ へ いく ぞ！",
+   "chinese": "雨来了贼，大家别散开，一起往淋不到雨的地方去！",
+   "english": "Rain is here, ze! Stay together and head somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_rain_run_polite_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ に なりました ぜ…… どうか ぬれない ところ へ おいそぎ ください。",
+   "chinese": "下雨了贼……请您和大家一起，快往干爽处避一避雨吧。",
+   "english": "It is raining, ze... please hurry somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.baby.s_rain_run_plain_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆっ！ あめしゃん きた わ、 かわいた とこ いく わぁ！",
+   "chinese": "油！雨先森来惹，找干干的地方哇！",
+   "english": "Yu! Mr. Rain is here, going somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.baby.s_rain_run_timid_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆぅ…… ぬれる の いや わぁ…… あめやどり しゅる の……",
+   "chinese": "油呜……弄湿就不好看惹哇……快避雨呀……",
+   "english": "Yuu... getting wet looks messy... gotta hide from rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.baby.s_rain_run_proud_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "とかいは は ぬれない わぁ！ かわいた とこ さがす にょ！",
+   "chinese": "都会派可不淋雨惹哇！找干爽处哟！",
+   "english": "City-sect stays dry! Finding a dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.baby.s_rain_run_cocky_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん わ！ きれい で かわいた ばしょ は ありちゅ の にょ！",
+   "chinese": "哼哇！干干净净的位子归爱丽丝哟！",
+   "english": "Hmph! The clean dry spot is Alice spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.baby.s_rain_run_warm_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "いっしょ に ぬれない とこ いこ わぁ！",
+   "chinese": "一起去淋不到雨的地方嘛惹哇！",
+   "english": "Let us go somewhere dry together!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.baby.s_rain_run_polite_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ わぁ…… かわいた ところ へ いそごう にょ……",
+   "chinese": "下雨惹哇……快去干爽点的地方躲躲哟……",
+   "english": "It is raining... let us hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.juvenile.s_rain_run_plain_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ よ！ ぬれたら みっともない にょ、 かわいた ところ へ いこう！",
+   "chinese": "下雨了哟！弄湿就不体面了，快找干爽的地方！",
+   "english": "It is raining! Getting wet is unseemly—let us find somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.juvenile.s_rain_run_timid_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ひゃっ…… ぬれたら だいなし にょ…… はやく かわいた ところ を さがさなきゃ……！",
+   "chinese": "呀……被雨淋湿好难看哟……得赶紧找能避雨的地方……！",
+   "english": "Eek... getting wet ruins everything... gotta find somewhere dry fast...!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.juvenile.s_rain_run_proud_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "とかいは は びしょぬれ に なんて ならない にょ！ かわいた ところ へ いく わ！",
+   "chinese": "都会派才不会淋成落汤油呢哟！快去干干爽爽的地方！",
+   "english": "City-sect would never get drenched! Heading somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.juvenile.s_rain_run_cocky_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん、 じょうひん な ありす にこそ かわいた いい ばしょ が ふさわしい にょ！",
+   "chinese": "哼，爱丽丝这么优雅，最干爽体面的位子当然先归我哟！",
+   "english": "Hmph, an elegant Alice deserves the best dry spot first!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.juvenile.s_rain_run_warm_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みんな ぬれない よう に にょ、 いっしょ に かわいた ところ へ いきましょう！",
+   "chinese": "大家注意别淋湿哟，一起去干爽的地方整理好！",
+   "english": "Watch out not to get wet—let us go somewhere dry together!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.juvenile.s_rain_run_polite_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ です にょ…… ぬれて しまう まえ に、 かわいた ところ へ いそぎましょう。",
+   "chinese": "下雨了哟……趁还没湿透，快往淋不到雨的地方去吧。",
+   "english": "It is raining... before we get soaked, let us hurry somewhere dry.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.young.s_rain_run_plain_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆわっ、 あめ わぁ！ ぬれなくて きれい な ところ を さがそう にょ！",
+   "chinese": "油哇，下雨惹哇！快找个淋不到雨又干净的地方！",
+   "english": "Yuwa, it is raining! Let us find somewhere dry and clean!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.s_rain_run_timid_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆぅ…… あめ で よごれちゃう わぁ…… はやく かわいた ところ へ……",
+   "chinese": "油呜……雨点滴下来弄脏身子惹哇……快去找干爽处……",
+   "english": "Yuu... rain will mess me up... gotta find somewhere dry fast...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.young.s_rain_run_proud_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "とかいは は いつでも さらさら じゃなきゃ だめ わぁ！ あめ の あたらない ところ へ！",
+   "chinese": "都会派要保持干爽体面才行惹哇！快走去避雨处！",
+   "english": "City-sect must stay crisp and dry! Off to somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.young.s_rain_run_cocky_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ありちゅ と とりっこ しないで わぁ！ かわいた ばしょ は とかいは の もの よ！",
+   "chinese": "别跟爱丽丝抢干爽处哇！优雅的地方得留给都会派！",
+   "english": "Do not compete with Alice for the dry spot! City-sect takes it!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.young.s_rain_run_warm_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みんな ぬれない で わぁ、 かわいた ところ へ ごあんない する にょ！",
+   "chinese": "大家都别淋着惹哇，一起去干干爽爽的地方避雨吧！",
+   "english": "Do not get wet everyone—let us all head somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.young.s_rain_run_polite_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ に なりました わぁ…… ぬれない ところ へ おちつきましょう にょ。",
+   "chinese": "下雨惹哇……赶紧找个淋不到雨的体面地方歇歇吧。",
+   "english": "It started raining... let us settle somewhere neat and dry.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.adult.s_rain_run_plain_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆやっ、 あめ だ わ！ ぬれず に すむ きれい な ところ へ いきましょう ね！",
+   "chinese": "油呀，下雨了哇！快找个淋不到雨又整洁的地方避避！",
+   "english": "Yuya, it is raining! Let us find a neat, dry spot out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.s_rain_run_timid_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ゆぅ…… びしょぬれ に なる の は みっともない し ひえる わ…… はやく かわいた ところ へ……",
+   "chinese": "油呜……淋湿了不仅狼狈还容易着凉呢……快去找干爽的地方吧……",
+   "english": "Yuu... getting drenched is messy and chilly... let us hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.s_rain_run_proud_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "しん の とかいは は あわてず かわいた ところ で おちつく もの わ！",
+   "chinese": "真正的都会派从容优雅，雨一落就先去干爽处呢！",
+   "english": "True city-sect stays poised and settles somewhere dry at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.s_rain_run_cocky_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん、 びしょぬれ の いなかもの は こない で ね！ かわいた ばしょ は ありす が いただく わ！",
+   "chinese": "哼，淋得湿漉漉的土气油别靠过来哇！干爽处爱丽丝先占了！",
+   "english": "Hmph, soggy country bumpkins stay away! Alice claims the dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.s_rain_run_warm_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ が ふってきた わ、 みんな も いっしょ に かわいた ところ へ まいりましょう ね。",
+   "chinese": "下起雨来了呢，大家都过来吧，去干爽的地方别着凉了哇。",
+   "english": "Rain has started—come along everyone, somewhere dry so nobody catches cold.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.s_rain_run_polite_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ で ございます わ…… ぬれない ところ へ おうつり くださいまし ね。",
+   "chinese": "起雨了呢……请往淋不到雨的地方移步，免得打湿了仪容哇。",
+   "english": "It is raining... please move somewhere out of the rain so you do not get wet.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.baby.s_rain_run_plain_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃっ！ あめ よぅ！ かわいた とこ いく よぅ！",
+   "chinese": "喵！下雨惹哟——！找干干处！",
+   "english": "Nya! Rain! Going somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.baby.s_rain_run_timid_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃぅ…… つめたい あめ いや よぅ…… ぬれない とこ いく……",
+   "chinese": "喵呜……冰冰的雨好讨厌哟——……快躲起来呀……",
+   "english": "Nyau... cold rain is awful... finding a dry spot...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.baby.s_rain_run_proud_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃっ！ ちぇん が いちばん に かわいた とこ みつける よぅ！",
+   "chinese": "喵！橙跑得最快，一下就找到干处哟——！",
+   "english": "Nya! Chen is fastest to find a dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.baby.s_rain_run_cocky_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃふん！ かわいた ばしょ は ちぇん の もの よぅ！",
+   "chinese": "喵哼！干干的地方给橙留着哟——！",
+   "english": "Nyahmph! The dry spot is Chen spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.baby.s_rain_run_warm_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃっ！ ちぇん と いっしょ に ぬれない とこ いこ よぅ！",
+   "chinese": "喵！跟橙一起跑去淋不到雨的地方哟——！",
+   "english": "Nya! Run with Chen somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.baby.s_rain_run_polite_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃっ…… みんな で かわいた ところ へ いそごう よぅ……",
+   "chinese": "喵……大家快找干爽点的地方躲雨哟——……",
+   "english": "Nya... let us all hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.juvenile.s_rain_run_plain_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃわっ！ あめ だよぅ！ あめ の あたらない ところ へ はしる よぅ！",
+   "chinese": "喵哇！下雨了哟——！快跑去找淋不到雨的地方！",
+   "english": "Nyawa! It is raining! Run somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.juvenile.s_rain_run_timid_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃぅ…… ぬれて さむい よぅ…… はやく かわいた ところ へ にげなきゃ……！",
+   "chinese": "喵呜……毛毛都打湿了哟——……快找干爽的地方躲躲……！",
+   "english": "Nyau... getting wet and chilly... gotta run somewhere dry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.juvenile.s_rain_run_proud_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "わかる よぅ！ あめ が ふったら すぐ かわいた ところ へ はしる ん だ よぅ！",
+   "chinese": "哇卡鲁哟——！雨一落就得赶快冲去干爽的地方才行！",
+   "english": "Wakaru yoo! When it rains, dash straight somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.juvenile.s_rain_run_cocky_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "えへへ、 ちぇん が いちばん はやい よぅ！ かわいた いい とこ もらった よぅ！",
+   "chinese": "嘿嘿，橙跳得最快哟——！最干爽的躲雨点被橙抢到啦！",
+   "english": "Hehe, Chen jumps fastest! Grabbed the best dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.juvenile.s_rain_run_warm_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ が きた よぅ！ みんな で いっしょ に かわいた ところ へ いこう よぅ！",
+   "chinese": "下雨了哟——！大家一起往干爽的地方冲吧！",
+   "english": "Rain is here! Everyone dash somewhere dry together!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.juvenile.s_rain_run_polite_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃっ…… あめ です よぅ、 はやく ぬれない ところ へ いきましょう ね。",
+   "chinese": "喵……下雨了哟——，赶紧找个干爽处避避雨吧。",
+   "english": "Nya... it is raining, let us hurry somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.young.s_rain_run_plain_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃっ！ あめ だ よぅ！ わかる よぅ、 かわいた ところ へ いこう よぅ！",
+   "chinese": "喵！起雨惹哟——！瓦卡鲁哟，快去找干爽的地方！",
+   "english": "Nya! Rain started! Wakaru yoo, let us head somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.s_rain_run_timid_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃぅ…… あめ が つめたくて わからない よぅ…… はやく ぬれない ところ へ……",
+   "chinese": "喵呜……雨水凉飕飕的搞不懂哟——……快去淋不到雨的地方……",
+   "english": "Nyau... cold rain makes no sense... hurry somewhere out of the rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.young.s_rain_run_proud_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "こういう とき は かわいた ところ が いちばん、 わかる よぅ！ ちぇん が いく よぅ！",
+   "chinese": "这种时候找干爽的地方最管用，瓦卡鲁哟——！橙先冲啦！",
+   "english": "Somewhere dry is best at times like this, wakaru yoo! Chen is dashing!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.young.s_rain_run_cocky_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "どいて よぅ！ いちばん かわいた ばしょ は ちぇん が さき に とる よぅ！",
+   "chinese": "快让开哟——！最干爽舒坦的躲雨地方当然是橙先占下！",
+   "english": "Out of the way! Chen claims the driest, comfiest spot first!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.young.s_rain_run_warm_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃっ！ あめ だ よぅ！ みんな おくれない で かわいた ところ へ いこう よぅ！",
+   "chinese": "喵！下雨了哟——！大家手拉心一起跑去干爽的地方！",
+   "english": "Nya! It is raining! Do not fall behind—all go somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.young.s_rain_run_polite_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃっ、 あめ です よぅ…… ぬれない ところ へ いそぎましょう よぅ。",
+   "chinese": "喵呀，下雨了哟——……赶紧一起去淋不到雨的地方吧。",
+   "english": "Nya, it is raining... let us hurry somewhere out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.adult.s_rain_run_plain_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃっ！ あめ だ よー！ あめ の あたらない かわいた ところ を さがす よー！",
+   "chinese": "喵！下雨了哟——！赶紧找个淋不到雨的干爽地方！",
+   "english": "Nya! It is raining! Let us find somewhere dry out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.s_rain_run_timid_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃぅ…… あめ が さむくて こわい よー…… はやく かわいた ところ へ……",
+   "chinese": "喵呜……雨下得好凉哟——……快点找个干爽处躲雨呀……",
+   "english": "Nyau... rain is chilly and scary... hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.s_rain_run_proud_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "わかる よー！ あめ なら いっき に かわいた ところ へ いけば へいき だ よー！",
+   "chinese": "瓦卡鲁哟——！下雨就该一口气冲到干爽的地方舒舒服服待着！",
+   "english": "Wakaru yoo! Just sprint somewhere dry and stay cozy!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.s_rain_run_cocky_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃはは！ おそい と とられちゃう よー！ かわいた いい ばしょ は ちぇん の だ よー！",
+   "chinese": "喵哈哈！动作慢可抢不到哟——！干爽好地方归橙啦！",
+   "english": "Nyahaha! Too slow and you lose it! The good dry spot is Chen place!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.s_rain_run_warm_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "あめ だ よー！ みんな ちぇん に ついてきて、 かわいた ところ へ いこう よー！",
+   "chinese": "下雨了哟——！大家快跟上橙，一起找干爽的地方避雨吧！",
+   "english": "It is raining! Follow Chen, let us all find somewhere dry together!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.s_rain_run_polite_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "にゃっ…… あめ です よー、 みなさん で ぬれない ところ へ いそぎましょう！",
+   "chinese": "喵……下雨了哟——，请大家一起快去干爽处避雨吧！",
+   "english": "Nya... it is raining, let us all hurry somewhere dry out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.baby.s_rain_run_plain_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… あめ わぁ…… かわいた とこ いく わぁ……",
+   "chinese": "姆啾……下雨惹哇……找干干处……",
+   "english": "Mukyu... rain... going somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.baby.s_rain_run_timid_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "む、 きゅっ…… しゃむい わぁ…… あめやどり しゅる……",
+   "chinese": "姆、啾……好冷好怕哇……要躲雨……",
+   "english": "Mu-kyu... cold and scared... getting out of rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.baby.s_rain_run_proud_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ！ ぬれたら だめ わぁ！ かわいた とこ さがす わぁ！",
+   "chinese": "姆啾！不能淋湿身子惹哇！去找干爽处！",
+   "english": "Mukyu! Must not get wet! Finding somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.baby.s_rain_run_cocky_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… かわいた ばしょ は ぱちゅ の もの わぁ！",
+   "chinese": "姆啾……干干的好位子留给窝哇！",
+   "english": "Mukyu... the dry spot is Patchy spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.baby.s_rain_run_warm_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… みんな で ぬれない とこ いこ わぁ……",
+   "chinese": "姆啾……大家快去淋不到的地方哇……",
+   "english": "Mukyu... everyone go somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.baby.s_rain_run_polite_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… はやく かわいた ところ へ いそごう わぁ……",
+   "chinese": "姆啾……快点去找干爽处躲雨惹哇……",
+   "english": "Mukyu... let us hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.juvenile.s_rain_run_plain_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… あめ が ふってきた わぁ、 かわいた ところ を さがさないと。",
+   "chinese": "姆啾……起雨了惹哇，再不找干爽的地方就要淋透了哇。",
+   "english": "Mukyu... rain started, better find somewhere dry before getting soaked.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.juvenile.s_rain_run_timid_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅぅ…… たいちょう が くずれちゃう わぁ…… はやく ぬれない ところ へ……！",
+   "chinese": "姆啾呜……身子这么弱可不能淋雨哇……快找避雨的地方……！",
+   "english": "Mukyuu... my health cannot take rain... gotta get somewhere dry fast...!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.juvenile.s_rain_run_proud_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ！ ちゃんと きづいてた わぁ、 さっさと かわいた ところ へ いどう する わ！",
+   "chinese": "姆啾！帕秋莉早就注意到了，马上往干爽处撤退惹哇！",
+   "english": "Mukyu! Patchouli noticed right away—moving somewhere dry now!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.juvenile.s_rain_run_cocky_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ、 あめ も よめない なんて だめ わぁ。 かわいた ばしょ は いただく わ。",
+   "chinese": "姆啾，连下雨都看不出来可不行哇。干爽处归帕秋莉了惹哇。",
+   "english": "Mukyu, cannot even read the rain? Patchouli takes the dry spot.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.juvenile.s_rain_run_warm_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… みんな ひやさない よう に わぁ、 ぬれない ところ へ いきましょう。",
+   "chinese": "姆啾……大家身子可别受凉了哇，快一起去淋不到雨的地方。",
+   "english": "Mukyu... do not catch a chill everyone, let us go somewhere out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.juvenile.s_rain_run_polite_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… あめ です わぁ、 どうか ぬれない ところ へ いそぎましょう。",
+   "chinese": "姆啾……下起雨来了惹哇，请大家一起往干爽的地方避避吧。",
+   "english": "Mukyu... it is raining, let us hurry somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.young.s_rain_run_plain_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… あめ だ わぁ。 ぬれきる まえ に かわいた ところ を さがしましょう。",
+   "chinese": "姆啾……下雨惹哇。趁还没湿透，赶紧找个干爽处躲雨吧。",
+   "english": "Mukyu... it is raining. Let us find somewhere dry before getting soaked.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.s_rain_run_timid_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅぅ…… しめっぽくて くるしい わぁ…… はやく あめ の あたらない ところ へ……",
+   "chinese": "姆啾呜……风湿湿的好难受哇……得快点去淋不到雨的地方……",
+   "english": "Mukyuu... damp air feels awful... gotta get somewhere out of the rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.young.s_rain_run_proud_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ、 てんき を よんで かわいた ところ へ うつる の が かしこい わぁ。",
+   "chinese": "姆啾，看清天色再行动才是智者之举惹哇。快去干爽的地方！",
+   "english": "Mukyu, reading the sky and moving somewhere dry is the smart call.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.young.s_rain_run_cocky_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… てんき も わからない おばか と は ちがう わぁ、 かわいた ばしょ は ぱちゅ の もの よ。",
+   "chinese": "姆啾……不懂看天气的傻瓜就淋着吧，帕秋莉先去干爽处惹哇。",
+   "english": "Mukyu... slowpokes can stay wet; Patchouli takes the dry spot.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.young.s_rain_run_warm_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… みんな き を つけて わぁ、 ぬれない ところ で やすみましょう。",
+   "chinese": "姆啾……大家都小心些哇，赶紧去淋不到雨的地方暖和一下。",
+   "english": "Mukyu... be careful everyone, let us rest somewhere out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.young.s_rain_run_polite_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… あめ が ふりだしました わぁ、 ぬれない ところ へ まいりましょう ね。",
+   "chinese": "姆啾……开始下雨惹哇，得尽快前往干爽之处避雨呢。",
+   "english": "Mukyu... rain has started, let us head somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.adult.s_rain_run_plain_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… あめ だ わ。 からだ を ひやす と わるい わ、 かわいた ところ を さがしましょう。",
+   "chinese": "姆啾……下雨了哇。身体受不起湿冷，快找个干爽处避雨吧。",
+   "english": "Mukyu... it is raining. Getting chilled is bad—let us find somewhere dry.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.s_rain_run_timid_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅぅ…… あめ に あたる と くるしい わ…… はやく ぬれない ところ へ いかせて……",
+   "chinese": "姆啾呜……雨打下来好难受哇……请快点让帕秋莉去干爽的地方……",
+   "english": "Mukyuu... the rain feels dreadful... gotta get somewhere dry quickly...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.s_rain_run_proud_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ、 てんき を よんで さき に かわいた ところ へ ひく の が りこう だ わ。",
+   "chinese": "姆啾，判断天时趁早避开才是上策哇。帕秋莉这就去干爽处。",
+   "english": "Mukyu, reading the weather and withdrawing somewhere dry early is wise.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.s_rain_run_cocky_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ、 あめ に ぬれて ばか みたい だ わ。 かわいた ばしょ は ぱちゅりー が いただく わ。",
+   "chinese": "姆啾，只有傻站着淋雨的笨蛋才不懂提前占住干爽处哇。",
+   "english": "Mukyu, only fools stand in the rain; Patchouli claims the dry spot.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.s_rain_run_warm_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… つよく なってきた わ、 みんな で かわいた ところ へ いきましょう ね。",
+   "chinese": "姆啾……雨势渐大了哇，大家一起往干爽地方走，彼此照应着些。",
+   "english": "Mukyu... rain is thickening, let us all go somewhere dry and watch out for each other.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.s_rain_run_polite_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "むきゅ…… あめ が つよく なって まいりました わ、 どうか ぬれない ところ へ おいそぎ ください。",
+   "chinese": "姆啾……雨越下越大了哇，请您也尽快移步到淋不到雨的干爽处吧。",
+   "english": "Mukyu... the rain is growing heavy, please hurry somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.baby.s_rain_run_plain_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょ、 みょん！ あめ みょ、 かわいた とこ いく みょ！",
+   "chinese": "咪、咪呦！下雨惹，找干干的地方妙！",
+   "english": "Myo-myon! Rain, going somewhere dry, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.baby.s_rain_run_timid_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん…… ぬれちゃう みょ…… あめやどり する よぅ……",
+   "chinese": "咪呦……要湿透惹妙……快避雨呀……",
+   "english": "Myon... gonna get soaked... gotta shelter from rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.baby.s_rain_run_proud_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ ようむ が かわいた とこ まもる みょ！",
+   "chinese": "咪呦！妖梦去占住干爽的地方妙！",
+   "english": "Myon! Youmu will hold the dry spot, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.baby.s_rain_run_cocky_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん みょ！ かわいた ばしょ は ようむ の みょ！",
+   "chinese": "哼妙！干干的地方是妖梦的妙！",
+   "english": "Hmph! The dry spot is Youmu spot, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.baby.s_rain_run_warm_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ みんな で ぬれない とこ いこ みょ！",
+   "chinese": "咪呦！大家快跟着走去干爽处妙！",
+   "english": "Myon! Everyone follow me somewhere dry, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.baby.s_rain_run_polite_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん…… みんな で かわいた ところ へ いそごう みょ……",
+   "chinese": "咪呦……快一起去找干爽处躲雨妙……",
+   "english": "Myon... let us hurry somewhere dry, myo...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_rain_run_plain_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ あめ だ みょ！ あめ の あたらない ところ へ いそぐ みょ！",
+   "chinese": "咪呦！下雨了妙！快找个淋不到雨的干爽处！",
+   "english": "Myon! It is raining, myo! Hurry somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_rain_run_timid_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょんぅ…… ぬれる の いや みょ…… はやく かわいた ところ へ……！",
+   "chinese": "咪呦呜……淋湿好难受妙……快去干爽的地方……！",
+   "english": "Myonuu... hate getting wet... hurry somewhere dry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_rain_run_proud_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ あめ なんかに まけない みょ！ かわいた ところ へ いどう する みょ！",
+   "chinese": "咪呦！绝不向雨点认输妙！马上转移去干爽的地方！",
+   "english": "Myon! Never losing to raindrops! Moving somewhere dry at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_rain_run_cocky_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "そこ を どく みょ！ かわいた いちばん いい ばしょ は ようむ の だ みょ！",
+   "chinese": "让开妙！最干爽稳妥的位子归妖梦先守着了妙！",
+   "english": "Step aside, myo! Youmu claims the driest, sturdiest spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_rain_run_warm_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ みんな おくれない で、 ぬれない ところ へ いく みょ！",
+   "chinese": "咪呦！大家别掉队，一起去淋不到雨的地方妙！",
+   "english": "Myon! Do not lag everyone, heading somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_rain_run_polite_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん…… あめ です みょ、 ぬれない ところ へ いそぎましょう。",
+   "chinese": "咪呦……起雨了妙，请赶紧找干爽的地方避避雨吧。",
+   "english": "Myon... it is raining, let us hurry somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.young.s_rain_run_plain_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ あめ だ みょ！ ぬれない ところ を さがして はしる みょ！",
+   "chinese": "咪呦！下雨惹妙！快去淋不到雨的地方躲雨！",
+   "english": "Myon! It is raining, myo! Run to find somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.young.s_rain_run_timid_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょんぅ…… さむく なってきた みょ…… はやく かわいた ところ へ……",
+   "chinese": "咪呦呜……雨越下越冷了妙……得赶快找干爽的地方……",
+   "english": "Myonuu... getting colder... gotta find somewhere dry fast...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.young.s_rain_run_proud_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ かわいた ところ を みつけたら まっすぐ すすむ みょ！",
+   "chinese": "咪呦！认准干爽处就果断冲过去妙！不能犹豫！",
+   "english": "Myon! Once we spot somewhere dry, charge straight there!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.young.s_rain_run_cocky_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ かわいた いい ばしょ は さき に とった もの がち だ みょ！",
+   "chinese": "咪呦！能干爽待着的好位子当然先归妖梦妙！",
+   "english": "Myon! First one there gets the dry spot, and that is Youmu!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.young.s_rain_run_warm_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ みんな いっしょ に、 かわいた ところ へ あめやどり しよう みょ！",
+   "chinese": "咪呦！大家靠拢些，去干爽的地方一起躲雨妙！",
+   "english": "Myon! Stick together and shelter somewhere dry, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.young.s_rain_run_polite_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん…… あめ です みょ、 みなさん で ぬれない ところ へ まいりましょう みょ。",
+   "chinese": "咪呦……下雨惹妙，大家请快去淋不到雨的地方吧妙。",
+   "english": "Myon... it is raining, let us all head somewhere out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.adult.s_rain_run_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ あめ だ よ！ あめ の あたらない かわいた ところ へ いそぐ みょ！",
+   "chinese": "咪呦！下雨了哦！快找个淋不到雨的干爽地方！",
+   "english": "Myon! It is raining! Hurry somewhere dry out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.adult.s_rain_run_timid_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょんぅ…… ぬれすぎる と あぶない よ…… はやく かわいた ところ へ……",
+   "chinese": "咪呦呜……再淋下去会受不住的哦……快去找躲雨处……",
+   "english": "Myonuu... getting drenched is dangerous... hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.adult.s_rain_run_proud_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ みんな を まもって かわいた ところ へ ひく よ！ あめ に は まけない！",
+   "chinese": "咪呦！守好大家去干爽的地方！绝不让雨水打乱阵脚哦！",
+   "english": "Myon! Leading everyone somewhere dry—rain will not rattle us!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.adult.s_rain_run_cocky_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ いちばん かわいた いい ばしょ は ようむ が おさえた よ！",
+   "chinese": "咪呦！最稳妥干爽的地方由妖梦先占下来了哦！",
+   "english": "Myon! Youmu has already secured the driest spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.adult.s_rain_run_warm_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん！ あめ だ よ、 だれ も のこさず ぬれない ところ へ いく よ！",
+   "chinese": "咪呦！下雨了哦，一个都别落下，全部去淋不到雨的地方！",
+   "english": "Myon! It is raining—nobody left behind, all go somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.adult.s_rain_run_polite_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "みょん…… あめ が ふって きました よ、 どうか ぬれない ところ へ おいそぎ ください。",
+   "chinese": "咪呦……雨势来了哦，请您和大家快往干爽处避雨吧。",
+   "english": "Myon... the rain has arrived, please hurry somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.kinbao.baby.s_rain_run_plain_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちん、 ちーんぽ！ あめ よ、 かわいた とこ いく よ！",
+   "chinese": "金、金寶！下雨惹，找干干的地方哦！",
+   "english": "Chin-chinpo! Rain, going somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.baby.s_rain_run_timid_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ…… ぬれちゃう よ…… あめやどり する よぅ……",
+   "chinese": "金寶……要湿透惹哦……快避雨呀……",
+   "english": "Chinpo... gonna get soaked... gotta shelter from rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.baby.s_rain_run_proud_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ ようむ が かわいた とこ まもる よ！",
+   "chinese": "金寶！妖梦去占住干爽的地方哦！",
+   "english": "Chinpo! Youmu will hold the dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.baby.s_rain_run_cocky_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん よ！ かわいた ばしょ は ようむ の よ！",
+   "chinese": "哼哦！干干的地方是妖梦的哦！",
+   "english": "Hmph! The dry spot is Youmu spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.baby.s_rain_run_warm_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ みんな で ぬれない とこ いこ よ！",
+   "chinese": "金寶！大家快跟着走去干爽处哦！",
+   "english": "Chinpo! Everyone follow me somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.baby.s_rain_run_polite_1",
+   "species": "myon",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ…… みんな で かわいた ところ へ いそごう よ……",
+   "chinese": "金寶……快一起去找干爽处躲雨哦……",
+   "english": "Chinpo... let us hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_rain_run_plain_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ あめ だ よ！ あめ の あたらない ところ へ いそぐ よ！",
+   "chinese": "金寶！下雨了哦！快找个淋不到雨的干爽处！",
+   "english": "Chinpo! It is raining! Hurry somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_rain_run_timid_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽぅ…… ぬれる の いや よぅ…… はやく かわいた ところ へ……！",
+   "chinese": "金寶呜……淋湿好难受哦……快去干爽的地方……！",
+   "english": "Chinpouu... hate getting wet... hurry somewhere dry...!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_rain_run_proud_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ あめ なんかに まけない よ！ かわいた ところ へ いどう する よ！",
+   "chinese": "金寶！绝不向雨点认输哦！马上转移去干爽的地方！",
+   "english": "Chinpo! Never losing to raindrops! Moving somewhere dry at once!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_rain_run_cocky_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "そこ を どく よ！ かわいた いちばん いい ばしょ は ようむ の だ よ！",
+   "chinese": "让开哦！最干爽稳妥的位子归妖梦先守着了哦！",
+   "english": "Step aside! Youmu claims the driest, sturdiest spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_rain_run_warm_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ みんな おくれない で、 ぬれない ところ へ いく よ！",
+   "chinese": "金寶！大家别掉队，一起去淋不到雨的地方哦！",
+   "english": "Chinpo! Do not lag everyone, heading somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_rain_run_polite_1",
+   "species": "myon",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ…… あめ です よ、 ぬれない ところ へ いそぎましょう。",
+   "chinese": "金寶……起雨了哦，请赶紧找干爽的地方避避雨吧。",
+   "english": "Chinpo... it is raining, let us hurry somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.young.s_rain_run_plain_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ あめ だ よぅ！ ぬれない ところ を さがして はしる よ！",
+   "chinese": "金寶！下雨惹哦！快去淋不到雨的地方躲雨！",
+   "english": "Chinpo! It is raining! Run to find somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.young.s_rain_run_timid_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽぅ…… さむく なってきた よぅ…… はやく かわいた ところ へ……",
+   "chinese": "金寶呜……雨越下越冷了哦……得赶快找干爽的地方……",
+   "english": "Chinpouu... getting colder... gotta find somewhere dry fast...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.young.s_rain_run_proud_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ かわいた ところ を みつけたら まっすぐ すすむ よ！",
+   "chinese": "金寶！认准干爽处就果断冲过去哦！不能犹豫！",
+   "english": "Chinpo! Once we spot somewhere dry, charge straight there!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.young.s_rain_run_cocky_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ かわいた いい ばしょ は さき に とった もの がち だ よ！",
+   "chinese": "金寶！能干爽待着的好位子当然先归妖梦哦！",
+   "english": "Chinpo! First one there gets the dry spot, and that is Youmu!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.young.s_rain_run_warm_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ みんな いっしょ に、 かわいた ところ へ あめやどり しよう よ！",
+   "chinese": "金寶！大家靠拢些，去干爽的地方一起躲雨哦！",
+   "english": "Chinpo! Stick together and shelter somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.young.s_rain_run_polite_1",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ…… あめ です よぅ、 みなさん で ぬれない ところ へ まいりましょう よ。",
+   "chinese": "金寶……下雨惹哦，大家请快去淋不到雨的地方吧哦。",
+   "english": "Chinpo... it is raining, let us all head somewhere out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.adult.s_rain_run_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ あめ だ よ！ あめ の あたらない かわいた ところ へ いそぐ よ！",
+   "chinese": "金寶！下雨了哦！快找个淋不到雨的干爽地方！",
+   "english": "Chinpo! It is raining! Hurry somewhere dry out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.adult.s_rain_run_timid_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽぅ…… ぬれすぎる と あぶない よ…… はやく かわいた ところ へ……",
+   "chinese": "金寶呜……再淋下去会受不住的哦……快去找躲雨处……",
+   "english": "Chinpouu... getting drenched is dangerous... hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.adult.s_rain_run_proud_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ みんな を まもって かわいた ところ へ ひく よ！ あめ に は まけない！",
+   "chinese": "金寶！守好大家去干爽的地方！绝不让雨水打乱阵脚哦！",
+   "english": "Chinpo! Leading everyone somewhere dry—rain will not rattle us!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.adult.s_rain_run_cocky_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ いちばん かわいた いい ばしょ は ようむ が おさえた よ！",
+   "chinese": "金寶！最稳妥干爽的地方由妖梦先占下来了哦！",
+   "english": "Chinpo! Youmu has already secured the driest spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.adult.s_rain_run_warm_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ！ あめ だ よ、 だれ も のこさず ぬれない ところ へ いく よ！",
+   "chinese": "金寶！下雨了哦，一个都别落下，全部去淋不到雨的地方！",
+   "english": "Chinpo! It is raining—nobody left behind, all go somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.adult.s_rain_run_polite_1",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ちーんぽ…… あめ が ふって きました よ、 どうか ぬれない ところ へ おいそぎ ください。",
+   "chinese": "金寶……雨势来了哦，请您和大家快往干爽处避雨吧。",
+   "english": "Chinpo... the rain has arrived, please hurry somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "remilia.baby.s_rain_run_plain_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー！ あめ なのだ、 かわいた とこ いく のだ！",
+   "chinese": "呜——！下雨惹，找干干处咚！",
+   "english": "Uu! Rain, going somewhere dry, da!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.baby.s_rain_run_timid_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー…… しゃむい のだ…… あめやどり しゅる のだ……",
+   "chinese": "呜——……好冷好湿咚……快避雨呀……",
+   "english": "Uu... chilly and wet, da... gotta get out of rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.baby.s_rain_run_proud_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー！ あめしゃん に まけない のだ！ かわいた とこ いく のだ！",
+   "chinese": "呜——！雨先森敢淋窝咚！去干处！",
+   "english": "Uu! Not losing to Mr. Rain, da! Going somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.baby.s_rain_run_cocky_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん なのだ！ かわいた ばしょ は れみりゃ の なのだ！",
+   "chinese": "哼咚！干干的宝座是蕾米莉亚的咚！",
+   "english": "Hmph! The dry throne is Remilia spot, da!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.baby.s_rain_run_warm_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー！ みんな、 ぬれない とこ いく のだ！",
+   "chinese": "呜——！小的们跟窝去干爽处咚！",
+   "english": "Uu! Everyone follow me somewhere dry, da!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.baby.s_rain_run_polite_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー…… みんな で かわいた ところ へ いそぐ のだ……",
+   "chinese": "呜——……大家快去干爽处躲雨咚……",
+   "english": "Uu... everyone hurry somewhere dry, da...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.juvenile.s_rain_run_plain_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ なのだ！ あめ の あたらない ところ へ いく のだ！",
+   "chinese": "呜——下雨了咚！快去找淋不到雨的干爽地方！",
+   "english": "Uu—it is raining, da! Head somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.juvenile.s_rain_run_timid_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うーぅ…… ぬれて こごえちゃう なのだ…… はやく かわいた ところ へ……！",
+   "chinese": "呜——呜……再淋下去威严都要湿垮了咚……快找干爽处……！",
+   "english": "Uuu... freezing in the wet, da... gotta find somewhere dry fast...!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.juvenile.s_rain_run_proud_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 おじょうさま が ぬれる わけ に いかない のだ！ かわいた ところ へ いく ぞ！",
+   "chinese": "呜——本大小姐怎么能淋湿咚！快带路去干爽的地方！",
+   "english": "Uu—a young lady cannot get soaked, da! Off to somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.juvenile.s_rain_run_cocky_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "そこ を どく なのだ！ いちばん かわいた ばしょ は れみりゃ の もの だ！",
+   "chinese": "通通退开咚！最干爽体面的躲雨处归蕾米莉亚了咚！",
+   "english": "Step aside, da! Remilia claims the driest, grandest spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.juvenile.s_rain_run_warm_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ だ なのだ！ ちいさい こ は はぐれず に ぬれない ところ へ いく ぞ！",
+   "chinese": "呜——下雨了咚！小不点们都靠紧些，一起去干爽的地方！",
+   "english": "Uu—it is raining, da! Little ones stick close, let us go somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.juvenile.s_rain_run_polite_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ なのだ…… みんな で ぬれない ところ へ うつりましょう。",
+   "chinese": "呜——下雨了咚……大家先移步到干爽的地方避避雨吧。",
+   "english": "Uu—it is raining, da... let us move somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.young.s_rain_run_plain_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ だ なのだ！ ぬれない いい ところ を さがす のだ！",
+   "chinese": "呜——下雨惹咚！快找个淋不到雨的好地方！",
+   "english": "Uu—it is raining, da! Let us find a nice dry spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.young.s_rain_run_timid_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー…… あめ が つめたくて いや なのだ…… はやく かわいた ところ へ……",
+   "chinese": "呜——……雨水滴滴答答的好讨厌咚……快去干爽的地方……",
+   "english": "Uu... cold raindrops are awful, da... hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.young.s_rain_run_proud_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 こんな あめ に まける もの か なのだ！ かわいた ところ で ゆっくり する ぞ！",
+   "chinese": "呜——这点小雨可淋不倒蕾米莉亚咚！去干爽的地方继续威风！",
+   "english": "Uu—this rain will not beat Remilia, da! Taking it easy somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.young.s_rain_run_cocky_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん なのだ！ おおもの は ぬれない ばしょ を さき に とる の が とうぜん なのだ！",
+   "chinese": "哼咚！淋雨这种事才不是大角色该干的，干爽位子我先占了咚！",
+   "english": "Hmph, da! Big shots naturally take the dry spot first!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_rain_run_warm_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 みんな ついてくる のだ！ ぬれない ところ へ あんない して やる ぞ！",
+   "chinese": "呜——都快跟上咚！蕾米莉亚带大家去淋不到雨的地方！",
+   "english": "Uu—follow along, da! Remilia will lead everyone somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.young.s_rain_run_polite_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ です なのだ…… はやく かわいた ところ へ まいりましょう なのだ。",
+   "chinese": "呜——下雨了咚……还请大家尽快前往干爽处避雨咚。",
+   "english": "Uu—it is raining, da... let us hurry somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.adult.s_rain_run_plain_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ だ のだ！ あめ の あたらない かわいた ところ へ いく のだ！",
+   "chinese": "呜——下雨了咚！快寻一处淋不到雨的干爽地方！",
+   "english": "Uu—it is raining, da! Find a dry place out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.adult.s_rain_run_timid_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー…… あめ で ひえて しまう のだ…… はやく あめやどり できる ところ へ……",
+   "chinese": "呜——……雨打得浑身发冷咚……快找能躲雨的地方……",
+   "english": "Uu... getting chilled by the rain, da... hurry somewhere out of the rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.adult.s_rain_run_proud_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 いげん ある れみりあ さま が ぬれる か のだ！ かわいた ところ へ ひく ぞ！",
+   "chinese": "呜——威严的大小姐岂能淋湿咚！立刻转去干爽处歇息！",
+   "english": "Uu—Lady Remilia will not get soaked, da! Retreating somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.adult.s_rain_run_cocky_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん、 そこ を あけろ のだ！ いちばん かわいた ばしょ は れみりあ の もの なのだ！",
+   "chinese": "哼，都让开咚！这附近最干爽舒服的地方当然由蕾米莉亚独占咚！",
+   "english": "Hmph, clear the way, da! The driest, comfiest spot belongs to Remilia!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_rain_run_warm_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ が きた のだ！ だれ も おいていかず に ぬれない ところ へ いく ぞ！",
+   "chinese": "呜——起雨了咚，别落下任何一个同伴，都去淋不到雨的地方！",
+   "english": "Uu—rain has come, da! Leave no one behind, all go somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.adult.s_rain_run_polite_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ が ふって きました のだ…… どうか ぬれない ところ へ おうつり ください。",
+   "chinese": "呜——下起雨来了咚……请您也快往干爽处避避雨咚。",
+   "english": "Uu—it has started raining, da... please move somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.baby.s_rain_run_plain_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー！ あめ よぅ、 かわいた とこ いく よぅ！",
+   "chinese": "呜——！下雨惹，找干干处玩哦！",
+   "english": "Uu! Rain, going somewhere dry to play!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.baby.s_rain_run_timid_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー…… ぬれる の いや よぅ…… あめやどり しゅる……",
+   "chinese": "呜——……湿湿的好讨厌哦……快躲雨呀……",
+   "english": "Uu... hate getting wet... gotta get out of rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.baby.s_rain_run_proud_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー！ あめしゃん と きょうそう よぅ！ かわいた とこ いく よ！",
+   "chinese": "呜——！和雨先森赛跑哦！冲去干处！",
+   "english": "Uu! Race Mr. Rain! Dashing somewhere dry!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.baby.s_rain_run_cocky_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "えへへ よぅ！ かわいた ばしょ は ふりゃん の よ！",
+   "chinese": "嘿嘿哦！干干的宝座归芙兰哦！",
+   "english": "Hehe! The dry spot is Flandre spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.baby.s_rain_run_warm_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー！ みんな で ぬれない とこ いこ よぅ！",
+   "chinese": "呜——！大家一起去干爽处玩哦！",
+   "english": "Uu! Let us all go somewhere dry together!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.baby.s_rain_run_polite_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー…… みんな で かわいた ところ へ いそごう ね……",
+   "chinese": "呜——……大家快去找干爽处躲雨哦……",
+   "english": "Uu... let us hurry somewhere dry out of the rain...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.juvenile.s_rain_run_plain_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ だ よぅ！ ぬれない ところ を さがす ゲーム だ ね！",
+   "chinese": "呜——下雨了哦！快来比比谁先找到淋不到雨的地方！",
+   "english": "Uu—it is raining! Let us race to find somewhere out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.juvenile.s_rain_run_timid_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うーぅ…… つめたくて こわい よぅ…… はやく かわいた ところ へ にげなきゃ……！",
+   "chinese": "呜——呜……雨点砸下来好冷哦……快逃去干爽的地方……！",
+   "english": "Uuu... cold and scary... gotta run somewhere dry fast...!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.juvenile.s_rain_run_proud_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめさん に まけない よぅ！ かわいた ところ へ いちばん に いく ね！",
+   "chinese": "呜——才不输给雨先生哦！芙兰一蹦就跳去干爽处了呢！",
+   "english": "Uu—not losing to Mr. Rain! Flandre gets to a dry spot first!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.juvenile.s_rain_run_cocky_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "どいて どいて よぅ！ いちばん かわいた いい ばしょ は ふりゃん の だ よ！",
+   "chinese": "让开让开哦！最干爽好玩的地方归芙兰先占啦！",
+   "english": "Move aside, move aside! Flandre claims the best dry spot first!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.juvenile.s_rain_run_warm_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ だ よぅ！ みんな で いっしょ に かわいた ところ へ はしろう ね！",
+   "chinese": "呜——下雨了哦！大家快牵紧一起跑去干爽的地方玩吧！",
+   "english": "Uu—it is raining! Everyone run somewhere dry together!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.juvenile.s_rain_run_polite_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ です よぅ…… みんな で ぬれない ところ へ いそぎましょう ね。",
+   "chinese": "呜——下雨了哦……大家快一起去淋不到雨的地方避雨吧。",
+   "english": "Uu—it is raining... let us all hurry somewhere out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.young.s_rain_run_plain_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ だ よぅ！ ぬれない ところ を さがして かくれっこ しよぅ！",
+   "chinese": "呜——下雨惹哦！快找个淋不到雨的地方躲起来玩！",
+   "english": "Uu—it is raining! Let us find somewhere dry to hide from the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.young.s_rain_run_timid_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー…… びしょびしょ は つまらない よぅ…… はやく かわいた ところ へ いこう……",
+   "chinese": "呜——……湿漉漉的不好玩哦……快点去干爽的地方吧……",
+   "english": "Uu... being soggy is no fun... let us hurry somewhere dry...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.young.s_rain_run_proud_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ の ひ は かわいた ばしょ さがし ゲーム ね！ ふりゃん が かち だ よ！",
+   "chinese": "呜——下雨就玩找干处游戏哦！芙兰绝对第一个找到呢！",
+   "english": "Uu—rainy day means find-the-dry-spot game! Flandre will win!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.young.s_rain_run_cocky_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん よぅ、 のろのろ してたら かわいた ばしょ は ふりゃん が とっちゃう よ！",
+   "chinese": "哼哦，慢吞吞可抢不到好玩的干爽处哦！芙兰先冲啦！",
+   "english": "Hmph, too slow and Flandre grabs the dry spot first!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_rain_run_warm_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 こっち こっち よぅ！ みんな で かわいた ところ へ いこう ね！",
+   "chinese": "呜——快过来哦！跟芙兰一起跑去干干爽爽的地方吧！",
+   "english": "Uu—this way, this way! Let us all go somewhere dry together!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.young.s_rain_run_polite_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ に なりました よぅ…… ぬれない ところ で やすみましょう ね。",
+   "chinese": "呜——起雨了哦……快点到淋不到雨的干爽地方歇着吧呢。",
+   "english": "Uu—rain started... let us rest somewhere dry out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.adult.s_rain_run_plain_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ だ よ！ ぬれない かわいた ところ を さがし に いこう ね！",
+   "chinese": "呜——下雨了哦！快找个干爽、淋不到雨的地方吧呢！",
+   "english": "Uu—it is raining! Let us go find a dry spot out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.adult.s_rain_run_timid_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー…… あめ が つめたくて こわい よ…… はやく かわいた ところ へ いきたい……",
+   "chinese": "呜——……雨打在身上冷飕飕的好可怕哦……快去找干爽处……",
+   "english": "Uu... the rain is chilly and scary... wanna get somewhere dry fast...",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.adult.s_rain_run_proud_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ と きょうそう だ よ！ かわいた ところ へ あっというま に いく ね！",
+   "chinese": "呜——下雨就来赛跑吧哦！看芙兰一溜烟跑进干爽处呢！",
+   "english": "Uu—let us race the rain! Flandre will zip somewhere dry in a flash!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.adult.s_rain_run_cocky_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "ふん、 みち を あけて よ！ いちばん かわいた いい ばしょ は ふらん の もの よ！",
+   "chinese": "哼，快让道哦！最干爽宽敞的躲雨点归芙兰啦！",
+   "english": "Hmph, clear the path! The driest, nicest spot belongs to Flandre!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_rain_run_warm_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ だ よ、 みんな で かわいた ところ へ あつまり に いこう ね！",
+   "chinese": "呜——下雨了哦，大家一起来玩躲雨游戏，全部去干爽的地方吧呢！",
+   "english": "Uu—it is raining, let us all gather somewhere dry out of the rain!",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.adult.s_rain_run_polite_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rain_run"
+   ],
+   "japanese": "うー、 あめ が ふって きました よ…… どうか ぬれない ところ へ まいりましょう ね。",
+   "chinese": "呜——下起雨了哦……请您和大家快往淋不到雨的地方走吧呢。",
+   "english": "Uu—it has started raining... please head somewhere out of the rain.",
+   "origin": "project-original",
+   "basis": "wp-lines-rain-hat: place-neutral species/age/temperament lines for rain_run (PD-09, DIALOGUE_STYLE); project-original",
+   "variant": "polite"
   }
  ]
 }

@@ -169038,7 +169038,7 @@
     "events": [
       "date_meet"
     ],
-    "ticks": 95,
+    "ticks": 99,
     "sound": "voice.original.alice.adult.soc_date_meet_timid_1",
     "variant": "timid"
   },
@@ -277468,7 +277468,7 @@
     "events": [
       "ask_repeat_fear"
     ],
-    "ticks": 107,
+    "ticks": 104,
     "sound": "voice.original.alice.baby.ar_fear_plain_1",
     "variant": "plain"
   },
@@ -277546,7 +277546,7 @@
     "events": [
       "ask_repeat_fear"
     ],
-    "ticks": 140,
+    "ticks": 137,
     "sound": "voice.original.alice.juvenile.ar_fear_plain_2",
     "variant": "plain"
   },
@@ -283679,7 +283679,7 @@
     "events": [
       "offer_give"
     ],
-    "ticks": 86,
+    "ticks": 83,
     "sound": "voice.original.alice.adult.s_offer_give_warm_2",
     "variant": "warm"
   },
@@ -284030,7 +284030,7 @@
     "events": [
       "offer_refuse_corpse"
     ],
-    "ticks": 74,
+    "ticks": 71,
     "sound": "voice.original.alice.juvenile.s_offer_refuse_corpse_warm_1",
     "variant": "warm"
   },
@@ -284147,7 +284147,7 @@
     "events": [
       "offer_refuse_corpse"
     ],
-    "ticks": 133,
+    "ticks": 125,
     "sound": "voice.original.alice.adult.s_offer_refuse_corpse_warm_1",
     "variant": "warm"
   },
@@ -289173,7 +289173,7 @@
     "events": [
       "offer_give"
     ],
-    "ticks": 171,
+    "ticks": 170,
     "sound": "voice.original.remilia.adult.s_offer_give_warm_2",
     "variant": "warm"
   },
@@ -291565,7 +291565,7 @@
     "events": [
       "afraid_owner"
     ],
-    "ticks": 49,
+    "ticks": 52,
     "sound": "voice.original.marisa.baby.oa_afraid_owner_fond_2",
     "variant": "fond"
   },
@@ -291747,7 +291747,7 @@
     "events": [
       "afraid_owner"
     ],
-    "ticks": 118,
+    "ticks": 107,
     "sound": "voice.original.marisa.juvenile.oa_afraid_owner_wary_2",
     "variant": "wary"
   },
@@ -291786,7 +291786,7 @@
     "events": [
       "afraid_owner"
     ],
-    "ticks": 75,
+    "ticks": 67,
     "sound": "voice.original.marisa.juvenile.oa_afraid_owner_hostile_2",
     "variant": "hostile"
   },
@@ -291968,7 +291968,7 @@
     "events": [
       "afraid_owner"
     ],
-    "ticks": 71,
+    "ticks": 53,
     "sound": "voice.original.marisa.young.oa_afraid_owner_plain_2",
     "variant": "plain"
   },
@@ -292085,7 +292085,7 @@
     "events": [
       "afraid_owner"
     ],
-    "ticks": 97,
+    "ticks": 90,
     "sound": "voice.original.marisa.adult.oa_afraid_owner_hostile_3",
     "variant": "hostile"
   },
@@ -292150,7 +292150,7 @@
     "events": [
       "afraid_owner"
     ],
-    "ticks": 47,
+    "ticks": 45,
     "sound": "voice.original.alice.baby.oa_afraid_owner_fond_3",
     "variant": "fond"
   },
@@ -292293,7 +292293,7 @@
     "events": [
       "afraid_owner"
     ],
-    "ticks": 68,
+    "ticks": 61,
     "sound": "voice.original.alice.juvenile.oa_afraid_owner_fond_3",
     "variant": "fond"
   },
@@ -292618,7 +292618,7 @@
     "events": [
       "afraid_owner"
     ],
-    "ticks": 120,
+    "ticks": 114,
     "sound": "voice.original.alice.adult.oa_afraid_owner_wary_3",
     "variant": "wary"
   },
@@ -296801,7 +296801,7 @@
     "events": [
       "plea_spare_owner"
     ],
-    "ticks": 79,
+    "ticks": 76,
     "sound": "voice.original.marisa.baby.oa_plea_spare_owner_fond_2",
     "variant": "fond"
   },
@@ -296944,7 +296944,7 @@
     "events": [
       "plea_spare_owner"
     ],
-    "ticks": 117,
+    "ticks": 113,
     "sound": "voice.original.marisa.juvenile.oa_plea_spare_owner_fond_2",
     "variant": "fond"
   },
@@ -297100,7 +297100,7 @@
     "events": [
       "plea_spare_owner"
     ],
-    "ticks": 125,
+    "ticks": 126,
     "sound": "voice.original.marisa.young.oa_plea_spare_owner_fond_3",
     "variant": "fond"
   },
@@ -297321,7 +297321,7 @@
     "events": [
       "plea_spare_owner"
     ],
-    "ticks": 97,
+    "ticks": 98,
     "sound": "voice.original.marisa.adult.oa_plea_spare_owner_hostile_3",
     "variant": "hostile"
   },
@@ -297373,7 +297373,7 @@
     "events": [
       "plea_spare_owner"
     ],
-    "ticks": 80,
+    "ticks": 72,
     "sound": "voice.original.alice.baby.oa_plea_spare_owner_fond_2",
     "variant": "fond"
   },
@@ -297555,7 +297555,7 @@
     "events": [
       "plea_spare_owner"
     ],
-    "ticks": 115,
+    "ticks": 100,
     "sound": "voice.original.alice.juvenile.oa_plea_spare_owner_wary_2",
     "variant": "wary"
   },
@@ -297672,7 +297672,7 @@
     "events": [
       "plea_spare_owner"
     ],
-    "ticks": 117,
+    "ticks": 114,
     "sound": "voice.original.alice.young.oa_plea_spare_owner_fond_3",
     "variant": "fond"
   },
@@ -302180,7 +302180,7 @@
     "events": [
       "tool_appease_owner"
     ],
-    "ticks": 94,
+    "ticks": 88,
     "sound": "voice.original.marisa.juvenile.oa_tool_appease_owner_fond_2",
     "variant": "fond"
   },
@@ -302232,7 +302232,7 @@
     "events": [
       "tool_appease_owner"
     ],
-    "ticks": 90,
+    "ticks": 89,
     "sound": "voice.original.marisa.juvenile.oa_tool_appease_owner_wary_3",
     "variant": "wary"
   },
@@ -302492,7 +302492,7 @@
     "events": [
       "tool_appease_owner"
     ],
-    "ticks": 176,
+    "ticks": 177,
     "sound": "voice.original.marisa.adult.oa_tool_appease_owner_wary_1",
     "variant": "wary"
   },
@@ -302609,7 +302609,7 @@
     "events": [
       "tool_appease_owner"
     ],
-    "ticks": 56,
+    "ticks": 63,
     "sound": "voice.original.alice.baby.oa_tool_appease_owner_fond_2",
     "variant": "fond"
   },
@@ -302648,7 +302648,7 @@
     "events": [
       "tool_appease_owner"
     ],
-    "ticks": 81,
+    "ticks": 75,
     "sound": "voice.original.alice.baby.oa_tool_appease_owner_wary_2",
     "variant": "wary"
   },
@@ -302687,7 +302687,7 @@
     "events": [
       "tool_appease_owner"
     ],
-    "ticks": 55,
+    "ticks": 53,
     "sound": "voice.original.alice.baby.oa_tool_appease_owner_hostile_2",
     "variant": "hostile"
   },
@@ -302804,7 +302804,7 @@
     "events": [
       "tool_appease_owner"
     ],
-    "ticks": 84,
+    "ticks": 75,
     "sound": "voice.original.alice.juvenile.oa_tool_appease_owner_wary_3",
     "variant": "wary"
   },
@@ -303090,7 +303090,7 @@
     "events": [
       "tool_appease_owner"
     ],
-    "ticks": 130,
+    "ticks": 127,
     "sound": "voice.original.alice.adult.oa_tool_appease_owner_wary_3",
     "variant": "wary"
   },
@@ -307429,7 +307429,7 @@
     "events": [
       "treated_owner"
     ],
-    "ticks": 85,
+    "ticks": 82,
     "sound": "voice.original.marisa.juvenile.oa_treated_owner_fond_3",
     "variant": "fond"
   },
@@ -307559,7 +307559,7 @@
     "events": [
       "treated_owner"
     ],
-    "ticks": 82,
+    "ticks": 76,
     "sound": "voice.original.marisa.young.oa_treated_owner_fond_2",
     "variant": "fond"
   },
@@ -307845,7 +307845,7 @@
     "events": [
       "treated_owner"
     ],
-    "ticks": 56,
+    "ticks": 54,
     "sound": "voice.original.alice.baby.oa_treated_owner_fond_2",
     "variant": "fond"
   },
@@ -307988,7 +307988,7 @@
     "events": [
       "treated_owner"
     ],
-    "ticks": 105,
+    "ticks": 101,
     "sound": "voice.original.alice.juvenile.oa_treated_owner_fond_2",
     "variant": "fond"
   },
@@ -312509,7 +312509,7 @@
     "events": [
       "wounded_owner"
     ],
-    "ticks": 49,
+    "ticks": 50,
     "sound": "voice.original.marisa.baby.oa_wounded_owner_fond_2",
     "variant": "fond"
   },
@@ -312652,7 +312652,7 @@
     "events": [
       "wounded_owner"
     ],
-    "ticks": 63,
+    "ticks": 59,
     "sound": "voice.original.marisa.juvenile.oa_wounded_owner_fond_2",
     "variant": "fond"
   },
@@ -312730,7 +312730,7 @@
     "events": [
       "wounded_owner"
     ],
-    "ticks": 68,
+    "ticks": 66,
     "sound": "voice.original.marisa.juvenile.oa_wounded_owner_hostile_2",
     "variant": "hostile"
   },
@@ -312951,7 +312951,7 @@
     "events": [
       "wounded_owner"
     ],
-    "ticks": 81,
+    "ticks": 72,
     "sound": "voice.original.marisa.adult.oa_wounded_owner_fond_3",
     "variant": "fond"
   },
@@ -313081,7 +313081,7 @@
     "events": [
       "wounded_owner"
     ],
-    "ticks": 51,
+    "ticks": 54,
     "sound": "voice.original.alice.baby.oa_wounded_owner_fond_2",
     "variant": "fond"
   },
@@ -313224,7 +313224,7 @@
     "events": [
       "wounded_owner"
     ],
-    "ticks": 78,
+    "ticks": 76,
     "sound": "voice.original.alice.juvenile.oa_wounded_owner_fond_2",
     "variant": "fond"
   },
@@ -317706,7 +317706,7 @@
     "events": [
       "pet_report_calm_owner"
     ],
-    "ticks": 64,
+    "ticks": 82,
     "sound": "voice.original.marisa.juvenile.oa_pet_report_calm_owner_fond_3",
     "variant": "fond"
   },
@@ -318005,7 +318005,7 @@
     "events": [
       "pet_report_calm_owner"
     ],
-    "ticks": 49,
+    "ticks": 47,
     "sound": "voice.original.alice.baby.oa_pet_report_calm_owner_fond_2",
     "variant": "fond"
   },
@@ -321657,7 +321657,7 @@
     "events": [
       "pet_report_hurt_owner"
     ],
-    "ticks": 76,
+    "ticks": 80,
     "sound": "voice.original.marisa.young.oa_pet_report_hurt_owner_wary_3",
     "variant": "wary"
   },
@@ -321813,7 +321813,7 @@
     "events": [
       "pet_report_hurt_owner"
     ],
-    "ticks": 69,
+    "ticks": 59,
     "sound": "voice.original.alice.baby.oa_pet_report_hurt_owner_fond_2",
     "variant": "fond"
   },
@@ -322008,7 +322008,7 @@
     "events": [
       "pet_report_hurt_owner"
     ],
-    "ticks": 135,
+    "ticks": 122,
     "sound": "voice.original.alice.young.oa_pet_report_hurt_owner_fond_1",
     "variant": "fond"
   },
@@ -322073,7 +322073,7 @@
     "events": [
       "pet_report_hurt_owner"
     ],
-    "ticks": 77,
+    "ticks": 72,
     "sound": "voice.original.alice.young.oa_pet_report_hurt_owner_wary_3",
     "variant": "wary"
   },
@@ -324295,7 +324295,7 @@
     "events": [
       "pet_report_hurt_owner"
     ],
-    "ticks": 190,
+    "ticks": 185,
     "sound": "voice.original.remilia.adult.oa_pet_report_hurt_owner_wary_1",
     "variant": "wary"
   },
@@ -324789,7 +324789,7 @@
     "events": [
       "badge_show_kind_owner"
     ],
-    "ticks": 46,
+    "ticks": 45,
     "sound": "voice.original.reimu.baby.oa_badge_show_kind_owner_fond_2",
     "variant": "fond"
   },
@@ -329182,7 +329182,7 @@
     "events": [
       "kin_died_brief"
     ],
-    "ticks": 103,
+    "ticks": 100,
     "sound": "voice.original.alice.juvenile.g6_kin_died_brief_plain_2",
     "variant": "plain"
   },
@@ -335461,7 +335461,7 @@
     "events": [
       "forage_beg_empty"
     ],
-    "ticks": 86,
+    "ticks": 81,
     "sound": "voice.original.marisa.baby.g5_forage_beg_empty_plain_2",
     "variant": "plain"
   },
@@ -335552,7 +335552,7 @@
     "events": [
       "forage_beg_timid"
     ],
-    "ticks": 82,
+    "ticks": 71,
     "sound": "voice.original.marisa.baby.g5_forage_beg_timid_timid_1",
     "variant": "timid"
   },
@@ -335786,7 +335786,7 @@
     "events": [
       "forage_beg_timid"
     ],
-    "ticks": 135,
+    "ticks": 126,
     "sound": "voice.original.marisa.juvenile.g5_forage_beg_timid_plain_2",
     "variant": "plain"
   },
@@ -335838,7 +335838,7 @@
     "events": [
       "forage_beg_weary"
     ],
-    "ticks": 115,
+    "ticks": 103,
     "sound": "voice.original.marisa.juvenile.g5_forage_beg_weary_plain_2",
     "variant": "plain"
   },
@@ -348660,6 +348660,2862 @@
     "variant": "plain"
   },
   {
+    "id": "reimu.baby.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 51,
+    "sound": "voice.original.reimu.baby.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.baby.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 51,
+    "sound": "voice.original.reimu.baby.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.baby.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 51,
+    "sound": "voice.original.reimu.baby.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.baby.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 46,
+    "sound": "voice.original.reimu.baby.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.baby.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.reimu.baby.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.baby.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 47,
+    "sound": "voice.original.reimu.baby.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "reimu.juvenile.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.reimu.juvenile.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.juvenile.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.reimu.juvenile.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.juvenile.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.reimu.juvenile.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.juvenile.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.reimu.juvenile.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.juvenile.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 62,
+    "sound": "voice.original.reimu.juvenile.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.juvenile.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 63,
+    "sound": "voice.original.reimu.juvenile.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "reimu.young.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 62,
+    "sound": "voice.original.reimu.young.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.young.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 60,
+    "sound": "voice.original.reimu.young.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.young.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 64,
+    "sound": "voice.original.reimu.young.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.young.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.reimu.young.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.young.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 62,
+    "sound": "voice.original.reimu.young.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.young.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 57,
+    "sound": "voice.original.reimu.young.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "reimu.adult.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 67,
+    "sound": "voice.original.reimu.adult.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.adult.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.reimu.adult.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.reimu.adult.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "reimu.adult.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.reimu.adult.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "reimu.adult.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.reimu.adult.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.adult.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.reimu.adult.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "marisa.baby.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 47,
+    "sound": "voice.original.marisa.baby.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.baby.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 50,
+    "sound": "voice.original.marisa.baby.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.baby.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 55,
+    "sound": "voice.original.marisa.baby.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.baby.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 52,
+    "sound": "voice.original.marisa.baby.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.baby.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 49,
+    "sound": "voice.original.marisa.baby.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.baby.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 51,
+    "sound": "voice.original.marisa.baby.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "marisa.juvenile.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 63,
+    "sound": "voice.original.marisa.juvenile.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.juvenile.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.marisa.juvenile.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.juvenile.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.marisa.juvenile.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.juvenile.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.marisa.juvenile.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.juvenile.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.marisa.juvenile.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.juvenile.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.marisa.juvenile.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "marisa.young.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.marisa.young.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.young.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.marisa.young.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.young.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.marisa.young.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.young.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.marisa.young.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.young.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.marisa.young.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.young.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.marisa.young.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "marisa.adult.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.marisa.adult.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.marisa.adult.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.marisa.adult.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.adult.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.marisa.adult.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.adult.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.marisa.adult.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.marisa.adult.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "alice.baby.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.alice.baby.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 50,
+    "sound": "voice.original.alice.baby.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.baby.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.alice.baby.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 52,
+    "sound": "voice.original.alice.baby.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.baby.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.alice.baby.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 52,
+    "sound": "voice.original.alice.baby.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.baby.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.alice.baby.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 49,
+    "sound": "voice.original.alice.baby.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.baby.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.alice.baby.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.alice.baby.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.baby.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.alice.baby.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 46,
+    "sound": "voice.original.alice.baby.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "alice.juvenile.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.alice.juvenile.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.juvenile.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.alice.juvenile.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.juvenile.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.alice.juvenile.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.juvenile.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.alice.juvenile.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.juvenile.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.alice.juvenile.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.juvenile.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.alice.juvenile.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "alice.young.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.alice.young.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.young.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.alice.young.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.young.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.alice.young.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.young.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 71,
+    "sound": "voice.original.alice.young.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.young.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 67,
+    "sound": "voice.original.alice.young.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.young.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.alice.young.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "alice.adult.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.alice.adult.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.adult.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.alice.adult.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.alice.adult.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "alice.adult.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.alice.adult.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "alice.adult.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 90,
+    "sound": "voice.original.alice.adult.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.adult.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.alice.adult.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "chen.baby.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.chen.baby.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.chen.baby.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.baby.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.chen.baby.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 47,
+    "sound": "voice.original.chen.baby.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.baby.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.chen.baby.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 46,
+    "sound": "voice.original.chen.baby.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.baby.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.chen.baby.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.chen.baby.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.baby.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.chen.baby.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.chen.baby.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.baby.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.chen.baby.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.chen.baby.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "chen.juvenile.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 60,
+    "sound": "voice.original.chen.juvenile.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.juvenile.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 63,
+    "sound": "voice.original.chen.juvenile.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.juvenile.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 64,
+    "sound": "voice.original.chen.juvenile.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.juvenile.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.chen.juvenile.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.juvenile.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 61,
+    "sound": "voice.original.chen.juvenile.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.juvenile.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 62,
+    "sound": "voice.original.chen.juvenile.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "chen.young.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 59,
+    "sound": "voice.original.chen.young.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.young.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 61,
+    "sound": "voice.original.chen.young.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.young.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 65,
+    "sound": "voice.original.chen.young.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.young.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 56,
+    "sound": "voice.original.chen.young.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.young.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 60,
+    "sound": "voice.original.chen.young.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.young.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 55,
+    "sound": "voice.original.chen.young.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "chen.adult.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.chen.adult.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.adult.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.chen.adult.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.chen.adult.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "chen.adult.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.chen.adult.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "chen.adult.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.chen.adult.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.adult.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.chen.adult.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "patchouli.baby.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 49,
+    "sound": "voice.original.patchouli.baby.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.baby.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 49,
+    "sound": "voice.original.patchouli.baby.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.baby.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 57,
+    "sound": "voice.original.patchouli.baby.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.baby.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.patchouli.baby.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.baby.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.patchouli.baby.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.baby.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 49,
+    "sound": "voice.original.patchouli.baby.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "patchouli.juvenile.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.patchouli.juvenile.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.juvenile.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.patchouli.juvenile.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.juvenile.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.patchouli.juvenile.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.juvenile.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.patchouli.juvenile.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.juvenile.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.patchouli.juvenile.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.juvenile.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.patchouli.juvenile.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "patchouli.young.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.patchouli.young.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.young.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.patchouli.young.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.young.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.patchouli.young.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.young.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.patchouli.young.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.young.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.patchouli.young.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.young.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.patchouli.young.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "patchouli.adult.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.patchouli.adult.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.adult.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.patchouli.adult.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.patchouli.adult.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "patchouli.adult.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.patchouli.adult.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "patchouli.adult.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.patchouli.adult.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.patchouli.adult.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.baby.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 54,
+    "sound": "voice.original.myon.miyo.baby.s_rain_run_plain_1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.baby.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 52,
+    "sound": "voice.original.myon.miyo.baby.s_rain_run_timid_1",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.baby.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 47,
+    "sound": "voice.original.myon.miyo.baby.s_rain_run_proud_1",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.baby.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.myon.miyo.baby.s_rain_run_cocky_1",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.baby.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.myon.miyo.baby.s_rain_run_warm_1",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.miyo.baby.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 51,
+    "sound": "voice.original.myon.miyo.baby.s_rain_run_polite_1",
+    "quirk": "miyo",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.juvenile.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.myon.miyo.juvenile.s_rain_run_plain_1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.juvenile.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.myon.miyo.juvenile.s_rain_run_timid_1",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.juvenile.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.myon.miyo.juvenile.s_rain_run_proud_1",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.juvenile.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.myon.miyo.juvenile.s_rain_run_cocky_1",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.juvenile.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.myon.miyo.juvenile.s_rain_run_warm_1",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.miyo.juvenile.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 71,
+    "sound": "voice.original.myon.miyo.juvenile.s_rain_run_polite_1",
+    "quirk": "miyo",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.young.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 67,
+    "sound": "voice.original.myon.miyo.young.s_rain_run_plain_1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.young.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.myon.miyo.young.s_rain_run_timid_1",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.young.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 65,
+    "sound": "voice.original.myon.miyo.young.s_rain_run_proud_1",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.young.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 65,
+    "sound": "voice.original.myon.miyo.young.s_rain_run_cocky_1",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.young.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.myon.miyo.young.s_rain_run_warm_1",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.miyo.young.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.myon.miyo.young.s_rain_run_polite_1",
+    "quirk": "miyo",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.adult.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.myon.miyo.adult.s_rain_run_plain_1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.adult.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.myon.miyo.adult.s_rain_run_timid_1",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.myon.miyo.adult.s_rain_run_proud_1",
+    "quirk": "miyo",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.miyo.adult.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.myon.miyo.adult.s_rain_run_cocky_1",
+    "quirk": "miyo",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.miyo.adult.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.myon.miyo.adult.s_rain_run_warm_1",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.miyo.adult.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.myon.miyo.adult.s_rain_run_polite_1",
+    "quirk": "miyo",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.kinbao.baby.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 57,
+    "sound": "voice.original.myon.kinbao.baby.s_rain_run_plain_1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.baby.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 54,
+    "sound": "voice.original.myon.kinbao.baby.s_rain_run_timid_1",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.baby.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 49,
+    "sound": "voice.original.myon.kinbao.baby.s_rain_run_proud_1",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.baby.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.myon.kinbao.baby.s_rain_run_cocky_1",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.baby.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 48,
+    "sound": "voice.original.myon.kinbao.baby.s_rain_run_warm_1",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.baby.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 54,
+    "sound": "voice.original.myon.kinbao.baby.s_rain_run_polite_1",
+    "quirk": "kinbao",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.kinbao.juvenile.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.myon.kinbao.juvenile.s_rain_run_plain_1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.juvenile.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.myon.kinbao.juvenile.s_rain_run_timid_1",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.juvenile.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.myon.kinbao.juvenile.s_rain_run_proud_1",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.juvenile.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.myon.kinbao.juvenile.s_rain_run_cocky_1",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.juvenile.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.myon.kinbao.juvenile.s_rain_run_warm_1",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.juvenile.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.myon.kinbao.juvenile.s_rain_run_polite_1",
+    "quirk": "kinbao",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.kinbao.young.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.myon.kinbao.young.s_rain_run_plain_1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.young.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.myon.kinbao.young.s_rain_run_timid_1",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.young.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.myon.kinbao.young.s_rain_run_proud_1",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.young.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.myon.kinbao.young.s_rain_run_cocky_1",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.young.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.myon.kinbao.young.s_rain_run_warm_1",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.young.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.myon.kinbao.young.s_rain_run_polite_1",
+    "quirk": "kinbao",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.kinbao.adult.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 90,
+    "sound": "voice.original.myon.kinbao.adult.s_rain_run_plain_1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.adult.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.myon.kinbao.adult.s_rain_run_timid_1",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.myon.kinbao.adult.s_rain_run_proud_1",
+    "quirk": "kinbao",
+    "variant": "proud"
+  },
+  {
+    "id": "myon.kinbao.adult.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.myon.kinbao.adult.s_rain_run_cocky_1",
+    "quirk": "kinbao",
+    "variant": "cocky"
+  },
+  {
+    "id": "myon.kinbao.adult.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.myon.kinbao.adult.s_rain_run_warm_1",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.adult.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.myon.kinbao.adult.s_rain_run_polite_1",
+    "quirk": "kinbao",
+    "variant": "polite"
+  },
+  {
+    "id": "remilia.baby.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 55,
+    "sound": "voice.original.remilia.baby.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.baby.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 53,
+    "sound": "voice.original.remilia.baby.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.baby.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.remilia.baby.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "remilia.baby.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 56,
+    "sound": "voice.original.remilia.baby.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "remilia.baby.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 51,
+    "sound": "voice.original.remilia.baby.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "remilia.baby.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 53,
+    "sound": "voice.original.remilia.baby.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "remilia.juvenile.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.remilia.juvenile.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.juvenile.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.remilia.juvenile.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.juvenile.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.remilia.juvenile.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "remilia.juvenile.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.remilia.juvenile.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "remilia.juvenile.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.remilia.juvenile.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "remilia.juvenile.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.remilia.juvenile.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "remilia.young.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.remilia.young.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.young.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.remilia.young.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.young.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.remilia.young.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "remilia.young.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.remilia.young.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "remilia.young.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.remilia.young.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "remilia.young.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.remilia.young.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "remilia.adult.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.remilia.adult.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.adult.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.remilia.adult.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.adult.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.remilia.adult.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "remilia.adult.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.remilia.adult.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "remilia.adult.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.remilia.adult.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "remilia.adult.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.remilia.adult.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "flandre.baby.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.flandre.baby.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.baby.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 46,
+    "sound": "voice.original.flandre.baby.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.baby.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 52,
+    "sound": "voice.original.flandre.baby.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "flandre.baby.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.flandre.baby.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "flandre.baby.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.flandre.baby.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "flandre.baby.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.flandre.baby.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "flandre.juvenile.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 61,
+    "sound": "voice.original.flandre.juvenile.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.juvenile.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 67,
+    "sound": "voice.original.flandre.juvenile.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.juvenile.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.flandre.juvenile.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "flandre.juvenile.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 63,
+    "sound": "voice.original.flandre.juvenile.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "flandre.juvenile.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.flandre.juvenile.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "flandre.juvenile.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 67,
+    "sound": "voice.original.flandre.juvenile.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "flandre.young.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 62,
+    "sound": "voice.original.flandre.young.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.young.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 64,
+    "sound": "voice.original.flandre.young.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.young.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 65,
+    "sound": "voice.original.flandre.young.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "flandre.young.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 61,
+    "sound": "voice.original.flandre.young.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "flandre.young.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 62,
+    "sound": "voice.original.flandre.young.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "flandre.young.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 63,
+    "sound": "voice.original.flandre.young.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "flandre.adult.s_rain_run_plain_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.s_rain_run_plain_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.flandre.adult.s_rain_run_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.adult.s_rain_run_timid_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.s_rain_run_timid_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.flandre.adult.s_rain_run_timid_1",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.adult.s_rain_run_proud_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.s_rain_run_proud_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.flandre.adult.s_rain_run_proud_1",
+    "variant": "proud"
+  },
+  {
+    "id": "flandre.adult.s_rain_run_cocky_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.s_rain_run_cocky_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.flandre.adult.s_rain_run_cocky_1",
+    "variant": "cocky"
+  },
+  {
+    "id": "flandre.adult.s_rain_run_warm_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.s_rain_run_warm_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.flandre.adult.s_rain_run_warm_1",
+    "variant": "warm"
+  },
+  {
+    "id": "flandre.adult.s_rain_run_polite_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.s_rain_run_polite_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "rain_run"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.flandre.adult.s_rain_run_polite_1",
+    "variant": "polite"
+  },
+  {
     "id": "cold.seek_warmth",
     "key": "dialogue.mcyukkuri.original.cold.seek_warmth",
     "origin": "project-original",
@@ -348990,7 +351846,7 @@
     "events": [
       "rain_run"
     ],
-    "ticks": 55,
+    "ticks": 65,
     "sound": "",
     "voices": {
       "alice.baby": "voice.original.rain_run.alice.baby",
@@ -349028,37 +351884,37 @@
     },
     "voiceTicks": {
       "alice.baby": 45,
-      "alice.juvenile": 45,
-      "alice.young": 45,
-      "alice.adult": 48,
+      "alice.juvenile": 53,
+      "alice.young": 49,
+      "alice.adult": 56,
       "chen.baby": 45,
       "chen.juvenile": 45,
       "chen.young": 45,
-      "chen.adult": 45,
+      "chen.adult": 48,
       "flandre.baby": 45,
-      "flandre.juvenile": 45,
+      "flandre.juvenile": 46,
       "flandre.young": 45,
-      "flandre.adult": 45,
+      "flandre.adult": 49,
       "marisa.baby": 45,
-      "marisa.juvenile": 45,
-      "marisa.young": 45,
-      "marisa.adult": 47,
-      "myon.baby": 45,
-      "myon.juvenile": 47,
-      "myon.young": 45,
-      "myon.adult": 50,
+      "marisa.juvenile": 52,
+      "marisa.young": 48,
+      "marisa.adult": 55,
+      "myon.baby": 46,
+      "myon.juvenile": 55,
+      "myon.young": 52,
+      "myon.adult": 59,
       "patchouli.baby": 45,
-      "patchouli.juvenile": 45,
-      "patchouli.young": 45,
-      "patchouli.adult": 47,
+      "patchouli.juvenile": 52,
+      "patchouli.young": 49,
+      "patchouli.adult": 55,
       "reimu.baby": 45,
-      "reimu.juvenile": 45,
-      "reimu.young": 45,
-      "reimu.adult": 47,
-      "remilia.baby": 45,
-      "remilia.juvenile": 50,
-      "remilia.young": 47,
-      "remilia.adult": 55
+      "reimu.juvenile": 52,
+      "reimu.young": 48,
+      "reimu.adult": 55,
+      "remilia.baby": 49,
+      "remilia.juvenile": 60,
+      "remilia.young": 55,
+      "remilia.adult": 65
     }
   },
   {
@@ -349070,7 +351926,7 @@
     "events": [
       "rain_run"
     ],
-    "ticks": 76,
+    "ticks": 95,
     "sound": "",
     "voices": {
       "alice.baby": "voice.original.rain_run.timid_scared.alice.baby",
@@ -349107,38 +351963,38 @@
       "remilia.adult": "voice.original.rain_run.timid_scared.remilia.adult"
     },
     "voiceTicks": {
-      "alice.baby": 51,
-      "alice.juvenile": 59,
-      "alice.young": 56,
-      "alice.adult": 63,
-      "chen.baby": 46,
-      "chen.juvenile": 53,
-      "chen.young": 50,
-      "chen.adult": 56,
-      "flandre.baby": 47,
-      "flandre.juvenile": 53,
-      "flandre.young": 50,
-      "flandre.adult": 56,
-      "marisa.baby": 51,
-      "marisa.juvenile": 61,
-      "marisa.young": 57,
-      "marisa.adult": 65,
-      "myon.baby": 53,
-      "myon.juvenile": 63,
-      "myon.young": 59,
-      "myon.adult": 67,
-      "patchouli.baby": 51,
-      "patchouli.juvenile": 59,
-      "patchouli.young": 56,
-      "patchouli.adult": 62,
-      "reimu.baby": 51,
-      "reimu.juvenile": 61,
-      "reimu.young": 57,
-      "reimu.adult": 65,
-      "remilia.baby": 57,
-      "remilia.juvenile": 70,
-      "remilia.young": 65,
-      "remilia.adult": 76
+      "alice.baby": 61,
+      "alice.juvenile": 72,
+      "alice.young": 67,
+      "alice.adult": 77,
+      "chen.baby": 55,
+      "chen.juvenile": 64,
+      "chen.young": 59,
+      "chen.adult": 68,
+      "flandre.baby": 56,
+      "flandre.juvenile": 63,
+      "flandre.young": 60,
+      "flandre.adult": 67,
+      "marisa.baby": 61,
+      "marisa.juvenile": 74,
+      "marisa.young": 69,
+      "marisa.adult": 79,
+      "myon.baby": 64,
+      "myon.juvenile": 76,
+      "myon.young": 71,
+      "myon.adult": 82,
+      "patchouli.baby": 61,
+      "patchouli.juvenile": 71,
+      "patchouli.young": 67,
+      "patchouli.adult": 76,
+      "reimu.baby": 61,
+      "reimu.juvenile": 74,
+      "reimu.young": 69,
+      "reimu.adult": 79,
+      "remilia.baby": 69,
+      "remilia.juvenile": 86,
+      "remilia.young": 79,
+      "remilia.adult": 95
     },
     "variant": "timid"
   },
@@ -349151,7 +352007,7 @@
     "events": [
       "rain_run"
     ],
-    "ticks": 73,
+    "ticks": 92,
     "sound": "",
     "voices": {
       "alice.baby": "voice.original.rain_run.proud_dry.alice.baby",
@@ -349188,38 +352044,38 @@
       "remilia.adult": "voice.original.rain_run.proud_dry.remilia.adult"
     },
     "voiceTicks": {
-      "alice.baby": 50,
-      "alice.juvenile": 59,
-      "alice.young": 55,
-      "alice.adult": 63,
-      "chen.baby": 45,
-      "chen.juvenile": 50,
-      "chen.young": 47,
-      "chen.adult": 53,
-      "flandre.baby": 46,
-      "flandre.juvenile": 52,
-      "flandre.young": 50,
-      "flandre.adult": 55,
-      "marisa.baby": 48,
-      "marisa.juvenile": 57,
-      "marisa.young": 54,
-      "marisa.adult": 62,
-      "myon.baby": 53,
-      "myon.juvenile": 62,
-      "myon.young": 58,
-      "myon.adult": 67,
-      "patchouli.baby": 50,
-      "patchouli.juvenile": 59,
-      "patchouli.young": 55,
-      "patchouli.adult": 62,
-      "reimu.baby": 48,
-      "reimu.juvenile": 57,
-      "reimu.young": 54,
-      "reimu.adult": 62,
-      "remilia.baby": 54,
-      "remilia.juvenile": 67,
-      "remilia.young": 62,
-      "remilia.adult": 73
+      "alice.baby": 61,
+      "alice.juvenile": 74,
+      "alice.young": 68,
+      "alice.adult": 79,
+      "chen.baby": 52,
+      "chen.juvenile": 62,
+      "chen.young": 57,
+      "chen.adult": 66,
+      "flandre.baby": 56,
+      "flandre.juvenile": 64,
+      "flandre.young": 60,
+      "flandre.adult": 68,
+      "marisa.baby": 59,
+      "marisa.juvenile": 71,
+      "marisa.young": 66,
+      "marisa.adult": 77,
+      "myon.baby": 64,
+      "myon.juvenile": 78,
+      "myon.young": 72,
+      "myon.adult": 84,
+      "patchouli.baby": 61,
+      "patchouli.juvenile": 72,
+      "patchouli.young": 68,
+      "patchouli.adult": 78,
+      "reimu.baby": 59,
+      "reimu.juvenile": 71,
+      "reimu.young": 66,
+      "reimu.adult": 77,
+      "remilia.baby": 67,
+      "remilia.juvenile": 84,
+      "remilia.young": 77,
+      "remilia.adult": 92
     },
     "variant": "proud"
   },
@@ -349232,7 +352088,7 @@
     "events": [
       "rain_run"
     ],
-    "ticks": 71,
+    "ticks": 76,
     "sound": "",
     "voices": {
       "alice.baby": "voice.original.rain_run.polite_shelter.alice.baby",
@@ -349269,38 +352125,38 @@
       "remilia.adult": "voice.original.rain_run.polite_shelter.remilia.adult"
     },
     "voiceTicks": {
-      "alice.baby": 48,
-      "alice.juvenile": 57,
-      "alice.young": 53,
-      "alice.adult": 61,
+      "alice.baby": 49,
+      "alice.juvenile": 58,
+      "alice.young": 54,
+      "alice.adult": 63,
       "chen.baby": 45,
-      "chen.juvenile": 49,
-      "chen.young": 45,
-      "chen.adult": 52,
+      "chen.juvenile": 51,
+      "chen.young": 47,
+      "chen.adult": 54,
       "flandre.baby": 45,
-      "flandre.juvenile": 50,
-      "flandre.young": 47,
-      "flandre.adult": 53,
-      "marisa.baby": 47,
-      "marisa.juvenile": 56,
-      "marisa.young": 52,
-      "marisa.adult": 60,
-      "myon.baby": 50,
-      "myon.juvenile": 60,
-      "myon.young": 56,
-      "myon.adult": 64,
-      "patchouli.baby": 48,
-      "patchouli.juvenile": 56,
-      "patchouli.young": 53,
-      "patchouli.adult": 60,
-      "reimu.baby": 47,
-      "reimu.juvenile": 56,
-      "reimu.young": 52,
-      "reimu.adult": 60,
-      "remilia.baby": 53,
-      "remilia.juvenile": 65,
-      "remilia.young": 60,
-      "remilia.adult": 71
+      "flandre.juvenile": 51,
+      "flandre.young": 48,
+      "flandre.adult": 54,
+      "marisa.baby": 49,
+      "marisa.juvenile": 59,
+      "marisa.young": 55,
+      "marisa.adult": 63,
+      "myon.baby": 51,
+      "myon.juvenile": 61,
+      "myon.young": 57,
+      "myon.adult": 66,
+      "patchouli.baby": 49,
+      "patchouli.juvenile": 58,
+      "patchouli.young": 54,
+      "patchouli.adult": 61,
+      "reimu.baby": 49,
+      "reimu.juvenile": 59,
+      "reimu.young": 55,
+      "reimu.adult": 63,
+      "remilia.baby": 55,
+      "remilia.juvenile": 69,
+      "remilia.young": 63,
+      "remilia.adult": 76
     },
     "variant": "polite"
   },
