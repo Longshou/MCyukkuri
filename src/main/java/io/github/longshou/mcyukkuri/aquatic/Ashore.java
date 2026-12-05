@@ -283,12 +283,16 @@ final class Ashore implements Intent {
     }
 
     /** The bank her hop reaches from here is the one she means to land on: she has no bank in mind, it lies by the food or the child she
-     *  is going to, or no other bank in reach is nearer to it. Otherwise she paddles on to the bank she wants. */
+     *  is going to, or no other untried bank in reach lies nearer to it. Otherwise she paddles on to the bank she wants. */
     private boolean bankWanted(PlacedHatEntity hat) {
         if (toward == null) return true;
         var exit = Waters.brimAshore(hat, owner);
-        return exit == null || exit.bank().distanceToSqr(Vec3.atCenterOf(toward)) < BANK_NEAR * BANK_NEAR
-                || Waters.landing(hat, owner, tried, toward) == null;
+        if (exit == null) return true;
+        if (exit.bank().distanceToSqr(Vec3.atCenterOf(toward)) < BANK_NEAR * BANK_NEAR) return true;
+        // What she is hungry for may lie farther inland than BANK_NEAR: the bank she already reaches is then the nearest one she can
+        // land on, and paddling on to a bank no nearer to it must not keep her off every bank (three tries ended the landing).
+        var next = Waters.landing(hat, owner, tried, toward);
+        return next == null || next.stand().distSqr(toward) >= BlockPos.containing(exit.bank()).distSqr(toward);
     }
 
     /** How near (blocks) the bank she would hop to is to the one she means to land on, for it to be that bank. */
