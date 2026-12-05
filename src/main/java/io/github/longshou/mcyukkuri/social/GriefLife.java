@@ -172,6 +172,20 @@ public final class GriefLife {
      */
     public boolean consider(LivingEntity predator) { return consider(predator, true); }
 
+    /**
+     * The one entry of every predator-caused flight that is not the sight scan (panic from a cry or a blow, a heard warning):
+     * protection gets its offer exactly as in {@code Threat.scan} (a carry that can really lift gets the first try, protection is
+     * reconsidered once it ends empty), and only when it is not accepted the carry flight starts. Returns true when protecting.
+     */
+    public boolean protectOrFlee(String cause, LivingEntity threat) {
+        if (consider(threat)) {
+            entity.setPanicTicks(0);
+            return true;
+        }
+        entity.family().carry().startFlight(cause, threat);
+        return false;
+    }
+
     /** {@code allowCarryTurn=false} is {@link #clock}'s one reconsideration after a deferred carry flight actually ended: it never
      *  defers a second time, so a carryable young still sitting unclaimed cannot stall both systems forever. */
     private boolean consider(LivingEntity predator, boolean allowCarryTurn) {

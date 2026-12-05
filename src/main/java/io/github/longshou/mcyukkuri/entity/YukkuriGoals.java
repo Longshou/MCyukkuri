@@ -283,10 +283,11 @@ final class YukkuriGoals {
                 && !owner.grief().protecting() && !owner.shellRetracts() && !owner.isPassenger()
                 && !owner.family().carry().shelteredFrom(owner.getLastHurtByMob()); }
         @Override public void start() {
-            if (owner.getLastHurtByMob() != null) owner.family().carry().startFlight("panic", owner.getLastHurtByMob());
+            if (owner.getLastHurtByMob() != null) owner.grief().protectOrFlee("panic", owner.getLastHurtByMob());
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() {
+            if (owner.grief().protecting()) return;
             if (owner.panicTicksValue() > 100) { owner.directNavigation().stop(); return; }
             if (owner.status().reactions().threat().heldBack()) return;
             // A skilled resident that has reached its den can seal while fleeing, whatever drove it home.

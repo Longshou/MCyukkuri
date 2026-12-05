@@ -1702,7 +1702,7 @@ public final class ParentCarry {
         YukkuriEntity next = null;
         if (lifting != null && level.getEntity(lifting) instanceof YukkuriEntity child) next = child;
         else {
-            var fetchable = flightYoung().stream().filter(child -> !blocked(child) && !fetchedByOther(child) && capable(child)
+            var fetchable = flightYoung().stream().filter(child -> fetchable(child)
                     && (trips <= 1 || purposeFor(child) == Purpose.RETRIEVE)).toList();
             // The child being fetched stays the one until it is aboard or given up: the order of the others does not flip the target.
             next = fetchable.stream().filter(child -> child.getUUID().equals(flightTarget)).findFirst()
@@ -1831,7 +1831,10 @@ public final class ParentCarry {
      * taking anyone (gather concludes with nobody aboard while this predator is still a threat), GriefLife reconsiders
      * protection on its very next tick instead of staying declined.
      */
-    public boolean flightCandidate() { return !flightYoung().isEmpty(); }
+    public boolean flightCandidate() { return flightYoung().stream().anyMatch(this::fetchable); }
+
+    /** The one test of a young this parent can really lift right now: the gather and {@link #flightCandidate} both use it. */
+    private boolean fetchable(YukkuriEntity child) { return !blocked(child) && !fetchedByOther(child) && capable(child); }
 
     /**
      * The threat flight as one performance this carry owns (project design). The decision stays stat-driven and is made once when the

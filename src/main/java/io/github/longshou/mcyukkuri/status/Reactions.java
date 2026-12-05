@@ -546,7 +546,8 @@ public final class Reactions {
             GameplayLog.limited(y, "threat", "start", 1200, "response started source={} stage={}",
                     danger == null ? null : danger.getUUID(), stage);
             y.life().interrupt();
-            y.family().carry().startFlight("threat", danger);
+            if (danger == null) y.family().carry().startFlight("threat", null);
+            else y.grief().protectOrFlee("threat", danger);
             long now = y.level().getGameTime();
             var s = source();
             // Already cried out about (scan) or heard of (kin): no second start for the same danger.
@@ -554,7 +555,7 @@ public final class Reactions {
                 noticeUntil = now + 400; fright(s, 60);
             }
             if (s != null) know(s, now);
-            if (stage == Stage.RETREAT) y.mind().feeling().fledFrom(danger);
+            if (stage == Stage.RETREAT && !y.grief().protecting()) y.mind().feeling().fledFrom(danger);
         }
         /** The bound flight with the young is over: the response to the same danger may start again at once. */
         public void resume() { cooldownUntil = 0; }
