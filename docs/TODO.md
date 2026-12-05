@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 守尸 BD-17 carrion 大胆守卫停走 | `.worktrees/wp-carrion-guard-gait` | src/main/java/io/github/longshou/mcyukkuri/social/Cannibalism.java |
 
 ## 计划与优先级（12-05）
 
