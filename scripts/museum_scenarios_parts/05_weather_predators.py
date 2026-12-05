@@ -279,12 +279,21 @@ next(s for s in S if s.id == 'nutrition_age').smoke = dict(
                      why='the scene starts one body at nutrition 0 to show the starvation damage')])
 
 
+# The staged prey is a default wild body (`museum_dsl.yk`: intelligence 55, boldness 55, no salient need), so its
+# unvigilant sight is Sight.range(55, false) = 13.5 blocks; the alarm logs feet-to-feet distance, at most a few
+# centimetres past the eye-to-centre sight test. The vigilance multiplier 1.15..1.30 lifts it to 16.48 in these
+# scenes; the shared cap is Sight.MAX_VIGILANT_RANGE = 20.
+_PREY_BASE_SIGHT = 13.5 + .1
+_MAX_VIGILANT_SIGHT = 20 + .5
+
+
 def _vigilant_alarm_bound(window, prey_uuid):
-    """Every alarm this prey raises must honour the shared vigilance cap (perception/Vigilance, Sight.MAX_VIGILANT_RANGE=20,
-    project design 张望=警戒): unvigilant detection never reaches past today's 16-block sight, vigilant detection never
-    reaches past the 20-block cap. No hard count on how many alarms, or which way any one of them goes (M4)."""
+    """Every alarm this prey raises must honour its actual sight (perception/Vigilance, project design 张望=警戒):
+    an unvigilant alarm stays within the body's 13.5-block sight (M4 negative control: a leaked range bonus shows up
+    as an unvigilant alarm past it), a vigilant one within the shared 20-block cap. No hard count on how many alarms,
+    or which way any one of them goes."""
     for vigilant, d in re.findall(rf'\[threat\] reimu #\d+ uuid={prey_uuid} [^\n]* alarm threat #\d+ vigilant=(true|false) d=([\d.]+)', window):
-        bound = 20.5 if vigilant == 'true' else 16.5
+        bound = _MAX_VIGILANT_SIGHT if vigilant == 'true' else _PREY_BASE_SIGHT
         if float(d) > bound:
             return f'alarm threat vigilant={vigilant} d={d} exceeds its sight bound {bound}'
     return None
@@ -328,8 +337,13 @@ add('pred_range', 'weather', '饥饿芙兰远远飞来追猎灵梦', '饥饿芙�
 
 def _verify_watch_alarm(window):
     uuid_text = _uuid_text('pred_range_watch', 'watch_prey')
-    if not re.search(rf'\[threat\] reimu #\d+ uuid={uuid_text} [^\n]* alarm threat #\d+ vigilant=(?:true|false) d=', window):
+    alarms = re.findall(rf'\[threat\] reimu #\d+ uuid={uuid_text} [^\n]* alarm threat #\d+ vigilant=(true|false) d=([\d.]+)', window)
+    if not alarms:
         return 'No alarm threat logged for the watching prey'
+    # The proof of the feature: an alarm the prey could not have raised without the widened range (its unvigilant
+    # sight reaches 13.5 blocks; the staged Flandre comes from 24 and is first seen inside the widened band).
+    if not any(vigilant == 'true' and float(d) > _PREY_BASE_SIGHT for vigilant, d in alarms):
+        return 'The look-around did not widen the prey\'s alarm range (no vigilant=true alarm past its unvigilant sight)'
     return _vigilant_alarm_bound(window, uuid_text)
 
 
@@ -342,7 +356,10 @@ add('pred_range_watch', 'weather', '张望中的灵梦更早察觉远处的芙�
     late=[set_status('watch_pred', 'needs.nutrition', 10)],
     env=DAY, spot='pred', vantage=(0, 16),
     reads=[('读张望中的灵梦', f'yukkuri status {sel("watch_prey")} raw')],
-    smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_watch_alarm))
+    smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_watch_alarm,
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_range_watch", "watch_prey")} ',
+                                match=r'cause=(?:mob\b|generic internal=leak\b)',
+                                why='the watching prey flees the predator it spotted and may still be run down and killed')]))
 
 add('pred_spent', 'weather', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下',
     '无家的芙兰饥饿（营养 10）、体力 23，附近既无猎物也无遗体：她不发呆，落地慢步巡游找食；体力随之降到她的休息线（15–20，胆量 50 约 17.5）以下，就地躺下睡足一觉（约 20 秒），醒来体力回满再接着找食',

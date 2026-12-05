@@ -38,6 +38,7 @@ public final class Vigilance {
 
     /** The range bonus is active now (the clip is playing or just finished, plus its longer tail). */
     public boolean active() { return body.level().getGameTime() < rangeUntil; }
-    /** The cone is widened now (the clip is playing, plus its short hold; narrower than {@link #active}). */
-    public boolean coneWide() { return body.level().getGameTime() < coneUntil; }
+    /** The cone is widened now (the clip is playing, plus its short hold; narrower than {@link #active}). Panic keeps
+     *  the ordinary narrowed cone even in the few ticks before {@link #observeClip()} resets the window. */
+    public boolean coneWide() { return body.level().getGameTime() < coneUntil && !body.isPanicking(); }
 }

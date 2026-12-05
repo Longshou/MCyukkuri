@@ -804,6 +804,38 @@
         }
       ]
     },
+    "behavior_wild_look_around": {
+      "loop": false,
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "neutral"
+            ],
+            [
+              0.6,
+              "confused"
+            ],
+            [
+              1.6,
+              "neutral"
+            ],
+            [
+              2.4,
+              "confused"
+            ],
+            [
+              3.4,
+              "neutral"
+            ]
+          ]
+        }
+      ]
+    },
     "behavior_threat_hide": {
       "loop": true,
       "steps": [
@@ -5494,6 +5526,7 @@
     "seek_warmth": "behavior_seek_warmth",
     "warm_up": "behavior_warm_up",
     "threat_watch": "behavior_threat_watch",
+    "wild_look_around": "behavior_wild_look_around",
     "threat_hide": "behavior_threat_hide",
     "rain_wait": "behavior_rain_wait",
     "rain_shake": "behavior_rain_shake",

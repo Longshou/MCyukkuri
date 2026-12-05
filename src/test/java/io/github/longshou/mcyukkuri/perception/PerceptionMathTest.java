@@ -106,18 +106,22 @@ class PerceptionMathTest {
         for (int intelligence : new int[] {0, 20, 50, 80, 100}) for (int boldness : new int[] {0, 50, 100}) {
             double base = Sight.range(intelligence, false);
             double vigilant = Sight.range(intelligence, false, boldness, true);
-            assertTrue(vigilant >= base, "vigilance never narrows sight");
+            assertTrue(vigilant > base, "vigilance widens sight");
             assertTrue(vigilant <= Sight.MAX_VIGILANT_RANGE + 1e-9, "vigilant range stays under the shared cap");
         }
         assertTrue(Sight.range(100, true, 50, true) <= Sight.MAX_VIGILANT_RANGE + 1e-9, "salient and vigilant together still stay capped");
         for (int boldness : new int[] {0, 50, 100}) {
             // Cosine goes down (wider cone) as the half angle widens.
-            assertTrue(Sight.coneCos(boldness, false, true) <= Sight.coneCos(boldness, false, false),
-                    "a widened cone's cosine is never larger (never narrower)");
+            assertTrue(Sight.coneCos(boldness, false, true) < Sight.coneCos(boldness, false, false),
+                    "a widened cone's cosine is smaller (wider)");
         }
     }
 
     @Test void vigilanceWindowIsOneTailPastTheClipAndConeHoldsOnlyBriefly() {
+        assertEquals(200, VigilanceMath.tailTicks(0, 100), "the range tail runs 80..200 ticks (4..10 s)");
+        assertEquals(80, VigilanceMath.tailTicks(100, 0));
+        assertEquals(40, VigilanceMath.coneHoldTicks(0), "the cone hold runs 20..40 ticks (1..2 s)");
+        assertEquals(20, VigilanceMath.coneHoldTicks(100));
         assertTrue(VigilanceMath.tailTicks(20, 20) > 0 && VigilanceMath.tailTicks(100, 100) > 0);
         assertTrue(VigilanceMath.tailTicks(0, 100) > VigilanceMath.tailTicks(100, 0), "timid and clever carries the range bonus longest");
         assertTrue(VigilanceMath.coneHoldTicks(0) > VigilanceMath.coneHoldTicks(100), "a timid body holds the wide cone a touch longer");
@@ -126,6 +130,8 @@ class PerceptionMathTest {
     }
 
     @Test void idleLookAroundCadenceIsAnIntervalShiftedByBoldnessAndUnease() {
+        assertEquals(180, VigilanceMath.idleInterval(0, 0), "the idle interval runs 180..420 ticks (9..21 s)");
+        assertEquals(420, VigilanceMath.idleInterval(100, 0));
         assertTrue(VigilanceMath.idleInterval(0, 0) < VigilanceMath.idleInterval(100, 0), "a bold body scans rarely, a timid one often");
         assertTrue(VigilanceMath.idleInterval(50, 80) < VigilanceMath.idleInterval(50, 0), "an uneasy body looks around sooner");
         assertTrue(VigilanceMath.idleInterval(50, 0) > 0);
