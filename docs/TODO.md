@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 水生船长累到上不了岸时在停稳的帽船上歇，不再饿死 | `.worktrees/wp-rest-aboard` | aquatic/AquaticGoal.java aquatic/NightRest.java docs/features/aquatic-marisa.md |
 
 ## 计划与优先级（12-05）
 
