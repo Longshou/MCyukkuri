@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 捕食种吃掉流馅致死的猎物；pred_perch_hunt 期望修正 | `.worktrees/wp-pred-leak-kill-meal` | predator/PredatorLife.java scripts/museum_scenarios_parts/05_weather_predators.py(pred_perch_hunt) |
+| 引开捕食种每种结束都记录；den_lead_away 期望修正 | `.worktrees/wp-den-lead-away-end` | status/StruckResponse.java status/Reactions.java scripts/museum_scenarios_parts(den_lead_away) |
 
 ## 计划与优先级（12-05）
 
