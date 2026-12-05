@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 守尸 BD-17 carrion 大胆守卫停走 | `.worktrees/wp-carrion-guard-gait` | src/main/java/io/github/longshou/mcyukkuri/social/Cannibalism.java |
 | 听觉现状与方案；non_yukkuri_course 去掉听见次数硬性要求 | `.worktrees/wp-hearing-plan` | scripts/museum_scenarios_parts/09c_sweetness.py |
+| shop_kin_room 场景修正与护盆不再因亲属关闭（P1） | `.worktrees/wp-shop-kin-room-fix` | scripts/museum_scenarios_parts/07_town_park_shop.py life/SupplyGuard.java life/YukkuriLife.java docs/features/pets-and-shop.md |
 
 ## 计划与优先级（12-05）
 
