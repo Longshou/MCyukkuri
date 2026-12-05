@@ -16,7 +16,7 @@
 
 | 优先级 | 分类 | 条目 |
 | --- | --- | --- |
-| P0 | 冒烟既有问题 | `family_flight_home`、`den_lead_away` main 上失败（下方「冒烟发现的既有问题」3、4） |
+| P0 | 冒烟既有问题 | `family_flight_home` 余下太晚发现、`den_lead_away` 结束记录、`pred_perch_hunt` 漏馅死亡（下方「冒烟发现的既有问题」3–5） |
 | P0 | 感知 | 张望即警戒（进行中）；听觉范围递减（等用户定方案） |
 | P0 | 水生 | PD-29 分批摆渡 P4；PD-09 躲雨台词、PD-36 帽子原因台词通用化 |
 | P0 | 捕食种 | 捕食种戏弄猎物（甜度 v4 已合入，先设计）；PT-02／PT-05 树冠幼体照料待证实 |
@@ -126,8 +126,9 @@
 
 1. 加工所 `factory_line`：预热之后约 7 tick 还有一次约 1 秒的卡顿（LAG 失败，原因未查）。
 2. 加工所后半段 `factory_back_half`：一次冒烟中魔理沙的惊惧情绪进程每 100 tick 重启、持续 1200 tick 以上（重复 `chamber_look`，疑似循环，原因未查）。
-3. `family_flight_home`：main（f06ed880c）上失败：抱崽逃跑的接崽常常空手结束（`bound end reason=nobody_aboard`），一局只带回 1/2 个孩子，另有到孩子身边距离判定（`carry flight reaching ... distance=[1-9]`，孩子已贴身时为 0.7）与芙兰 RETURN/PERCH 活动两条期望未出现。原因未查。
+3. `family_flight_home`：部分修好。修法：带吃奶幼崽的亲油闲逛以最近的幼崽为锚、半径 2–4 格（依恋平移），不再离窝 9 格走出 6 格抓崽范围；场景期望改正（贴身 0.7 也算到达、饥饿捕食种追累歇下不要求回栖枝）（bcebfd842）；弃崽与抱起演出升到与受惊同级的表情档、只记录实际显示的表情（1b6e668a9）→ 冒烟 timid、hat 通过，home 1/2。余下：捕食种出现时已在紧急距离内（`gather=false`、`tooClose`）时一个孩子都抱不起、孩子被逐个追远，与警戒发现太晚有关，待张望即警戒合入后复看。
 4. `den_lead_away`：main（f06ed880c）上失败：母油 LEAD_AWAY 引开、挑衅、被咬两次后，窗口内没有 `lead away ended`。原因未查。
+5. `pred_perch_hunt`：main（642d64446）上同样失败：灵梦 `cause=generic internal=leak` 死亡、蕾米莉亚没吞下遗体也没有致死咬（`prey bite ... alive=false` 缺失）。原因未查。
 
 
 ## 流程与工具
