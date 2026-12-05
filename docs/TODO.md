@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 捕食种吃掉流馅致死的猎物；pred_perch_hunt 期望修正 | `.worktrees/wp-pred-leak-kill-meal` | predator/PredatorLife.java scripts/museum_scenarios_parts/05_weather_predators.py(pred_perch_hunt) |
 | 引开捕食种每种结束都记录；den_lead_away 期望修正 | `.worktrees/wp-den-lead-away-end` | status/StruckResponse.java status/Reactions.java scripts/museum_scenarios_parts(den_lead_away) |
 | PD-29 分批摆渡：帽船分两趟渡全家过河 | `.worktrees/wp-ferry-trips` | aquatic/SetOut.java aquatic/AquaticGoal.java aquatic/Ferry.java aquatic/Cruise.java family/FamilyTether.java scripts/museum_scenarios_parts(PD-29) |
 
