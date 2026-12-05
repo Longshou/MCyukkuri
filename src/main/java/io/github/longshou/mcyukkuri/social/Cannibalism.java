@@ -114,9 +114,11 @@ public final class Cannibalism extends Goal {
     private boolean guardAttacks;
     /** How a guard's watch ended (set where it is decided, spoken and logged in {@link #stop()}); null while it goes on or when it was only preempted. */
     private String guardEnd;
-    /** Guard counters: puffs and strikes made, ticks to the next puff, ticks the chase has not closed in, the closest it got, ticks the eater has stayed away fleeing, ticks it was airborne. */
-    private int puffs, strikes, puffClock, blocked, awayTicks, airTicks, witnessTicks;
+    /** Guard counters: puffs and strikes made, ticks to the next puff, ticks the chase has not closed in, the closest it got, ticks the eater has stayed away fleeing. */
+    private int puffs, strikes, puffClock, blocked, awayTicks, witnessTicks;
     private double closest;
+    /** Whether the bold guard is in its stand-off (reach, with hysteresis) rather than chasing; set in {@link #strike()}, read there only. */
+    private boolean standing;
     /** The smell it is walking out of (null for a leaf swaddle) and how badly it wants out: set at AVOID's start, they set its pace, face and next wait. */
     private RemainsRot.Source avoiding;
     private double avoidDesire, avoidSpeed;
@@ -136,8 +138,11 @@ public final class Cannibalism extends Goal {
     private static final int TIMID_AWAY_TICKS = 40, BOLD_AWAY_TICKS = 80;
     /** A bold guard whose chase has not closed in for this many ticks tries the eater's flank, at the second it puffs fierce, at the third it stops. */
     private static final int FLANK_FROM = 10, FIERCE_AT = 40, BLOCKED_STOP = 80;
-    /** A knocked-back eater is waited for this long before the guard walks to where it lies. */
-    private static final int LANDING_WAIT = 40;
+    /** Once standing at reach, the bold guard keeps standing until the eater drifts this much further out horizontally: enough to absorb the
+     * eater's own slow flee over one blow's 30-tick cooldown (observed ~0.01-0.02 blocks/tick, so up to ~0.3-0.6 blocks) without flipping every
+     * tick. A knockback with no horizontal component (the body and eater at the same x/z, so the knockback pops the eater straight up) never
+     * crosses this margin on its own, since the standoff/chase decision reads only the horizontal gap. */
+    private static final double STANDOFF_MARGIN = .4;
     /** The guard's looks: kept after it gave up, after it only stared, after a chase it could not close, after driving the eater out. */
     private static final int GAVE_UP_COOLDOWN = 300, WITNESS_COOLDOWN = 400, BLOCKED_COOLDOWN = 200, RELENT_COOLDOWN = 100;
     /** The witness stands back from the eater by about a block, then stares a while. */
@@ -382,7 +387,7 @@ public final class Cannibalism extends Goal {
             return false;
         }
         body = remains; prey = eater; guardEnd = null;
-        puffs = strikes = blocked = awayTicks = airTicks = 0; puffClock = FIRST_PUFF; closest = Double.MAX_VALUE;
+        puffs = strikes = blocked = awayTicks = 0; puffClock = FIRST_PUFF; closest = Double.MAX_VALUE; standing = false;
         GameplayLog.event(entity, "cannibal", "carrion perceived via={} kind={} eater={} body={} eaterDistance={} willing={} score={}",
                 via.name().toLowerCase(), biting ? "bite" : "probe", eater.getUUID(), remains.getUUID(),
                 Math.sqrt(eater.distanceToSqr(remains)), willing, Math.round(drive.score()));
@@ -887,18 +892,31 @@ public final class Cannibalism extends Goal {
                 puffs, prey.getUUID(), answer, tearful, Math.sqrt(prey.distanceToSqr(body)));
     }
     /**
-     * The bold guard chases the eater and strikes it each time it is in reach, however far each blow throws it (a knocked-back eater is waited for
-     * while it is in the air, then followed on the ground), until it is out of 7 blocks or cowers.
+     * The bold guard chases the eater and strikes it each time it is in reach, however far each blow throws it, until it is out of 7 blocks or
+     * cowers. Beyond reach it keeps moving toward the eater in a continuous gait; once it has closed to reach (including through a knockback that
+     * pops the eater straight up without moving it sideways) it holds a standoff there instead of flickering between a halt and a step — a little
+     * hysteresis against the eater's own horizontal drift keeps a small bounce from flipping it back and forth — and freezes only to land the
+     * blow itself, never striking an eater still in the air or genuinely out of reach.
      */
     private void strike() {
         double reach = (entity.getBbWidth() + prey.getBbWidth()) * .5 + .18;
-        if (prey.onGround()) airTicks = 0;
-        else if (airTicks++ < LANDING_WAIT) { EcologyMovement.halt(entity); lastReason = "guard_wait_landing"; return; }
-        double gap = entity.distanceToSqr(prey);
-        if (gap > reach * reach || !entity.hasLineOfSight(prey)) { chase(Math.sqrt(gap)); return; }
+        // The standoff/chase decision reads only the horizontal gap: a strike's knockback can pop the eater straight up with no x/z change at
+        // all, and that vertical rise alone must not read as "fled past the margin" and start a chase.
+        double dx = entity.getX() - prey.getX(), dz = entity.getZ() - prey.getZ();
+        double horizontalGap = dx * dx + dz * dz;
+        double standoff = standing ? reach + STANDOFF_MARGIN : reach;
+        if (horizontalGap > standoff * standoff || !entity.hasLineOfSight(prey)) {
+            standing = false;
+            chase(Math.sqrt(horizontalGap));
+            return;
+        }
+        standing = true;
         blocked = 0; closest = Double.MAX_VALUE;
         EcologyMovement.halt(entity);
-        if (biteClock > 0 || !entity.life().spendEnergy(2)) return;
+        lastReason = "guard_standoff";
+        // The blow itself still needs the real 3D reach (no hysteresis margin) and the eater down, so the standoff's wider hold radius never
+        // lands a hit the eater could not actually be touched by.
+        if (!prey.onGround() || entity.distanceToSqr(prey) > reach * reach || biteClock > 0 || !entity.life().spendEnergy(2)) return;
         biteClock = 30;
         strikes++;
         String line = strikes == 1 ? "corpse_guard_drive" : "";
