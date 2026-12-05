@@ -1996,9 +1996,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 // that could not go on leaves by air instead of dropping at the victor's feet.
                 if (retaliation && prey != null && (!prey.isAlive() || prey.body().dying())) { rest(KILL_PAUSE, "combat_kill"); return; }
                 // A chase that was witnessed to the end (not lost) but the prey died of its wounds between bites, not the
-                // last bite itself: the kill is still hers, so she flies to the fresh remains instead of forgetting it.
+                // last bite itself: the kill is still hers, so she flies to that prey's fresh remains instead of forgetting
+                // it. That body is found by identity, not by a fresh sight check: her gaze can already be turning away on
+                // the tick its wounds kill it, and the corpse falls where the prey she was chasing stood.
                 RemainsEntity kill = killed
-                        ? level().getEntitiesOfClass(RemainsEntity.class, prey.getBoundingBox().inflate(10), this::edibleCorpse).stream()
+                        ? level().getEntitiesOfClass(RemainsEntity.class, prey.getBoundingBox().inflate(10),
+                                r -> edibleBody(r) && prey.getUUID().equals(r.identity())).stream()
                                 .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null)
                         : null;
                 if (kill != null) { corpse = kill; food = null; prey = null; task = Task.SCAVENGE; start(); }
