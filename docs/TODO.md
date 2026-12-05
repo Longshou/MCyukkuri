@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 捕食种戏弄新动作美术：叼起摔下、翅膀拍打、按住（蕾米莉亚、芙兰） | `.worktrees/wp-art-pred-tease-moves` | standards/yukkuri-library/subspecies/predator/author_species.py scripts/export_predator_assets.py standards/yukkuri-library/motions/tiers.json (exported predator outputs) |
 | WT-13 sacrifice 冒烟 PROGRESS 报走停抖动（查是否可见并修） | `.worktrees/wp-sacrifice-stutter` | (owner TBD after diagnosis) |
 
 ## 计划与优先级（12-05）
