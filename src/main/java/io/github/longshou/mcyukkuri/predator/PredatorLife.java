@@ -127,9 +127,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** A 6-block pull-away with up to 4.5 blocks of lift needs time to accelerate and brake. */
     private static final int WITHDRAW_LIMIT = 64;
     private static final double SWOOP_HEIGHT = 4.5;
-    /** A play nip (a not-very-hungry hunter toying with live prey before the kill, user 12-02) wounds far less than the
-     *  tearing bite, and is clamped so it never drops the prey past this fraction of its own max health. */
-    private static final float NIP_DAMAGE = 1f, NIP_HEALTH_FRACTION = .3f;
     /** The nutrition band below {@link #huntLine()} where a landed contact plays instead of killing: the ordinary span,
      *  widened by a patient self-control (ramp 25..85) and by a bold, friendly willingness (boldness+friendliness
      *  average, ramp 30..80). A hungrier hunter (nutrition under the widened floor) hunts as it always has. */
@@ -2320,16 +2317,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         GameplayLog.event(animal,"predator","play started nutrition={} floor={} budget={}",
                 animal.life().nutrition(), floor, playUntil - playStart);
     }
-    /** A playful landed contact only nips: small, and clamped so it never drops the prey past its own health floor.
-     *  Never a kill while playing, so always returns false; the budget expiring ends play so the next hit is real. */
+    /** A playful landed contact nips for the same tearing-bite damage as the kill (user 12-06: play may kill the prey),
+     *  so a nip can fell the prey exactly as the killing bite would; a kill ends play and moves on to the eat pause at
+     *  once. The budget expiring still ends play so the next hit is real. Returns true when a kill took the hunter to
+     *  its meal, like {@link #hit}. */
     private boolean nip(YukkuriEntity target) {
-        float floor = target.getMaxHealth() * NIP_HEALTH_FRACTION;
-        float damage = (float) Math.max(0, Math.min(NIP_DAMAGE, target.getHealth() - floor));
-        boolean accepted = damage > 0 && target.hurtBiteWound(level().damageSources().mobAttack(animal), damage);
+        boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
         if (accepted) { animal.life().spendEnergy(2); bittenPrey = target; bittenAt = level().getGameTime(); }
         playNips++;
-        GameplayLog.event(animal,"predator","play nip n={} prey_health={} damage={} accepted={}",
-                playNips, target.getHealth(), damage, accepted);
+        boolean goesOn = target.isAlive() && !target.body().dying();
+        GameplayLog.event(animal,"predator","play nip n={} prey_health={} damage={} accepted={} alive={}",
+                playNips, target.getHealth(), BITE_DAMAGE, accepted, target.isAlive());
+        if (!goesOn) { endPlay("killed"); rest(EAT_PAUSE, "prey_kill"); return true; }
         if (ticks >= playUntil) endPlay("budget");
         return false;
     }

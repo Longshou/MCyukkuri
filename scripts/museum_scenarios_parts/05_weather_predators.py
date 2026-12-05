@@ -537,7 +537,8 @@ add('pred_relish_contrast', 'grove', '对照：甜与不甜的猎物，吃起来
 def _play_lane(dx, name, nutrition):
     """A caught slow child either gets played with first (wp-pred-play: nutrition inside the not-very-hungry band,
     boldness/friendliness/self_control pinned to the defaults the band math assumes) or killed outright (hungry,
-    same as any hunt). The child is close (9 blocks) so the catch happens quickly within the smoke budget."""
+    same as any hunt). Playful nips deal the ordinary bite damage (user 12-06), so play may kill the child; either
+    way the kill is eaten at once. The child is close (9 blocks) so the catch happens quickly within the smoke budget."""
     return [yk('reimu', dx - 9, 0, f'{name}_prey', stage='child', nutrition=46, childhood=CHILDHOOD_CRAWLING_READY,
                uuid=uid('pred_play_contrast', f'{name}_prey'), yaw=-90),
             yk('flandre', dx, 0, f'{name}_pred', yaw=90, nutrition=nutrition, energy=98,
@@ -551,15 +552,21 @@ def _verify_play_contrast(window):
     beats = [rf'\[predator\] flandre #\d+ uuid={play_pred} [^\n]* prey selected target={play_prey}',
              rf'\[predator\] flandre #\d+ uuid={play_pred} [^\n]* play started nutrition=',
              rf'\[predator\] flandre #\d+ uuid={play_pred} [^\n]* play nip n=1 prey_health=',
-             rf'\[predator\] flandre #\d+ uuid={play_pred} [^\n]* play ended reason=',
-             rf'\[predator\] flandre #\d+ uuid={play_pred} ' + kill.format(play_prey),
-             rf'\[meal\] flandre #\d+ uuid={play_pred} [^\n]* swallowed bodyFood']
+             rf'\[predator\] flandre #\d+ uuid={play_pred} [^\n]* play ended reason=']
     rest = window
     for beat in beats:
         event = re.search(beat, rest)
         if not event:
             return f'Missing next event in the play lane: {beat}'
         rest = rest[event.end():]
+    # The kill may be the ordinary last bite or a nip during play (user 12-06: play may kill; a kill is eaten at once).
+    # Both end with the meal; only the bite path prints a kill line of its own.
+    kill_match = re.search(rf'\[predator\] flandre #\d+ uuid={play_pred} ' + kill.format(play_prey), rest)
+    meal_match = re.search(rf'\[meal\] flandre #\d+ uuid={play_pred} [^\n]* swallowed bodyFood', rest)
+    if not meal_match:
+        return 'The play lane never ate'
+    if kill_match and kill_match.start() > meal_match.start():
+        return 'The play lane ate before the kill'
     sel_match = re.search(rf'\[predator\] flandre #\d+ uuid={hungry_pred} [^\n]* prey selected target={hungry_prey}', window)
     if not sel_match:
         return 'The hungry lane never selected its prey'
@@ -577,7 +584,7 @@ def _verify_play_contrast(window):
 
 
 add('pred_play_contrast', 'weather', '对照：不太饿先玩弄猎物，饿了直接咬死', '不太饿先玩弄猎物，饿了直接咬死',
-    '左边蕾米莉亚不太饿，逮到爬行子油后先轻咬一口、拉远再追，反复玩闹几回才真正咬死进食；右边同样捉到子油的蕾米莉亚已经很饿，直接咬死进食，和以往一样。读两边日志里的 play 与扑杀顺序',
+    '左边蕾米莉亚不太饿，逮到爬行子油后先轻咬、拉远再追；轻咬和真咬一样疼，玩闹时也可能直接把它咬死，死了就当场吃掉。右边同样捉到子油的蕾米莉亚已经很饿，直接咬死进食，和以往一样。读两边日志里的 play 与扑杀顺序',
     '约 1–2 分钟', [*_play_lane(-18, 'play', 25), *_play_lane(18, 'hungry', 5)],
     env=DAY, spot='pred', vantage=(0, 22),
     reads=[('读玩耍的蕾米莉亚', f'yukkuri status {sel("play_pred")} raw'), ('读直接猎杀的蕾米莉亚', f'yukkuri status {sel("hungry_pred")} raw')],
