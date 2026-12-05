@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | PD-29 分批摆渡：帽船分两趟渡全家过河 | `.worktrees/wp-ferry-trips` | aquatic/SetOut.java aquatic/AquaticGoal.java aquatic/Ferry.java aquatic/Cruise.java family/FamilyTether.java scripts/museum_scenarios_parts(PD-29) |
 | 抱崽逃跑时先转身朝向孩子再走（family_flight_home 余下失败） | `.worktrees/wp-flight-turn-first` | family/ParentCarry.java |
+| 捕食种不太饿时轻咬放跑再追回（戏弄猎物 P2） | `.worktrees/wp-pred-play` | predator/PredatorLife.java docs/features/species-and-body.md |
 
 ## 计划与优先级（12-05）
 
