@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 护盆时等候者稳定等待、到盆走位按路线计时并避开身体 | `.worktrees/wp-dish-wait-approach` | life/YukkuriLife.java life/LifeMeal.java |
 
 ## 计划与优先级（12-05）
 
