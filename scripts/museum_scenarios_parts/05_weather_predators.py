@@ -341,7 +341,7 @@ def _verify_watch_alarm(window):
     if not alarms:
         return 'No alarm threat logged for the watching prey'
     # The proof of the feature: an alarm the prey could not have raised without the widened range (its unvigilant
-    # sight reaches 13.5 blocks; the staged Flandre comes from 24 and is first seen inside the widened band).
+    # sight reaches 13.5 blocks; the staged Flandre spawns 16.3 blocks away and is first seen inside the widened band).
     if not any(vigilant == 'true' and float(d) > _PREY_BASE_SIGHT for vigilant, d in alarms):
         return 'The look-around did not widen the prey\'s alarm range (no vigilant=true alarm past its unvigilant sight)'
     return _vigilant_alarm_bound(window, uuid_text)
