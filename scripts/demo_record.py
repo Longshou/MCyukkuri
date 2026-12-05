@@ -21,6 +21,9 @@ import preview
 
 ROOT = Path(__file__).resolve().parents[1]
 E = html.escape
+# One screenshot per game tick at a slow tick rate: the client has ~200 ms to render and save, so no tick is missed.
+CAPTURE_STEP = 1
+CAPTURE_TICK_RATE = 5
 
 ENTITY_LOG_RE = re.compile(
     r'\[([a-z0-9_-]+)\]\s+(\S+)\s+#(\d+)\s+uuid=([0-9a-fA-F-]+)\s+t=(\d+)\s+dim=\S+\s+'
@@ -1018,7 +1021,8 @@ def main(argv=None):
     ap.add_argument('--worktree', type=Path, help='Assemble and read scene metadata from this worktree')
     ap.add_argument('--reuse', type=Path, help='Reuse an existing capture run directory (single scene)')
     ap.add_argument('--topic', help='Override preview topic ID (single scene; default demo-<scene>)')
-    ap.add_argument('--step', type=int, default=1, help='Capture tick step (default 1 = every game tick, 20 distinct fps at real speed)')
+    ap.add_argument('--step', type=int, default=CAPTURE_STEP,
+                    help='Capture tick step (default 1 = every game tick, 20 distinct fps at real speed)')
     ap.add_argument('--fps', type=int, default=20, help='Output MP4 frame rate (default 20)')
     ap.add_argument('--window', type=int, nargs=2, metavar=('FIRST', 'LAST'),
                     help='Override capture scene-tick window (default: HOLD_TICKS .. HOLD_TICKS + smoke.ticks)')
@@ -1028,7 +1032,7 @@ def main(argv=None):
     ap.add_argument('--no-inbox', action='store_true', help='Do not register in the review inbox')
     ap.add_argument('--no-wait', action='store_true', help='Pass --no-wait to capture_museum.py')
     ap.add_argument('--slots', type=int, help='Pass --slots to capture_museum.py')
-    ap.add_argument('--tick-rate', type=float, default=5,
+    ap.add_argument('--tick-rate', type=float, default=CAPTURE_TICK_RATE,
                     help='Capture server ticks per second (default 5: the client then has ~200 ms to render and save each tick; '
                          'at 20 the screenshots miss ticks and the video stutters). Video time is game ticks / 20 either way')
     ap.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))

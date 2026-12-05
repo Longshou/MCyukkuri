@@ -202,14 +202,14 @@ def main():
     p_demo.add_argument('--camera', choices=('auto', 'vantage'), default='auto')
     p_demo.add_argument('--follow-offset', type=float, nargs=3, default=list(demo_record.DEFAULT_FOLLOW_OFFSET),
                         metavar=('LEFT', 'UP', 'FRONT'))
-    p_demo.add_argument('--step', type=int, default=2)
+    p_demo.add_argument('--step', type=int, default=demo_record.CAPTURE_STEP)
     p_demo.add_argument('--fps', type=int, default=20)
     p_demo.add_argument('--window', type=int, nargs=2, metavar=('FIRST', 'LAST'))
     p_demo.add_argument('--max-seconds', type=float, default=40.0)
     p_demo.add_argument('--topic')
     p_demo.add_argument('--decision')
     p_demo.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
-    p_demo.add_argument('--tick-rate', type=float, default=20)
+    p_demo.add_argument('--tick-rate', type=float, default=demo_record.CAPTURE_TICK_RATE)
     p_demo.add_argument('--view', action='append')
     p_demo.add_argument('--no-inbox', action='store_true')
     p_demo.add_argument('scenes', nargs='+')
@@ -247,7 +247,8 @@ def main():
             stage_dir=tmp_stage,
             extract_to=extract_dir,
             seed_path=seed_path,
-            timeout=1800,
+            # Per-tick demo capture plus subtitle burn-in takes about 16 min per scene; captures stay quick.
+            timeout=3600 if args.mode == 'demo' else 1800,
             label=label,
         )
 
@@ -318,7 +319,7 @@ def main():
                         preview.inbox(argparse.Namespace(
                             action='add', id=topic, title=demo['title'],
                             url=f'../{topic}/index.html', decision=final_decision,
-                            entry=None, look_only=False, kind='motion',
+                            entry=None, look_only=False, kind='motion', scene=None, questions_json=None,
                         ))
                     print(f'Demo output: {dst_topic} (url=http://127.0.0.1:8766/.local/previews/{topic}/index.html, '
                           f'videos={demo["videos"]}, inbox={"skipped" if args.no_inbox or tool_rc != 0 else topic})', flush=True)
