@@ -1300,7 +1300,8 @@
     "species": "reimu",
     "age": "young",
     "events": [
-      "wait_turn"
+      "wait_turn",
+      "dish_wait_timid"
     ],
     "ticks": 50,
     "sound": "voice.native.reimu.young.l1927"
@@ -1430,7 +1431,9 @@
     "events": [
       "mine",
       "lesson_refused",
-      "puff"
+      "puff",
+      "dish_guard_claim",
+      "dish_guard_release"
     ],
     "ticks": 45,
     "sound": "voice.native.reimu.young.l5832"

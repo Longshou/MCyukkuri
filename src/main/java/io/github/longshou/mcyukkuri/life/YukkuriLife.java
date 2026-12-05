@@ -185,7 +185,12 @@ public final class YukkuriLife {
     /** Approach budget of the current drink or food walk in ticks: a base plus what the straight distance needs at a walking pace. */
     private int pursuitLimit = 240;
     private boolean useBowlNicely;
-    private boolean warnedAtDish;
+    /** True while the body's current PUFF reaction is its own dish guard (a warn at an approacher or a claim on arrival). */
+    private boolean dishPuffing;
+    /** Whether this session's one-shot arrival claim at the dish has already been attempted. */
+    private boolean claimedDish;
+    /** Approachers this body warned at the dish this session, by game time, for the per-approacher warn cooldown. */
+    private final Map<UUID, Long> dishWarnedAt = new HashMap<>();
     private Choice foodChoice;
     private int permissionWait;
     private long foodRuleAfter;
@@ -501,7 +506,7 @@ public final class YukkuriLife {
         refusedBed = null;
         return true;
     }
-    void finishConsumption() { task = Task.NONE; warnedAtDish = false; planWait = 20; }
+    void finishConsumption() { releaseDishGuard(); task = Task.NONE; planWait = 20; }
     public TemperatureLife temperature() { return temperature; }
     public YukkuriPersonality personality() { return personality; }
     public int pickiness() { return Math.round(pickiness); }
@@ -1322,7 +1327,7 @@ public final class YukkuriLife {
             if (targetFood != null || targetBlock != null) {
                 bowlStand = null;
                 bowlBiteTicks = 0;
-                warnedAtDish = false;
+                resetDishGuardState();
                 foodChoice = null;
                 permissionWait = 0;
                 foodRoute = targetFood == null ? null : groundFoodRoute(targetFood);
@@ -1919,7 +1924,7 @@ public final class YukkuriLife {
         task = Task.DRINK;
         drinkTicks = pursuitTicks = queueTicks = 0;
         budgetPursuit(Vec3.atCenterOf(water));
-        warnedAtDish = false;
+        resetDishGuardState();
         queueBudget = personality.waitingTicks();
         bowlStand = null;
     }
@@ -1974,7 +1979,7 @@ public final class YukkuriLife {
         }
         task = Task.NONE;
         drinkTicks = 0;
-        warnedAtDish = false;
+        releaseDishGuard();
         planWait = DRINK_TICKS;
         entity.gameEvent(GameEvent.DRINK);
     }
@@ -1986,9 +1991,9 @@ public final class YukkuriLife {
         if (drinkTicks == 0 && waitsAtSupply(SupplyGuard.WATER)) return false;
         if (bowlStand == null) bowlStand = ItemContact.bowlStand(entity, targetBlock);
         if (bowlStand == null) { refuseDishRoute("no_reachable_dish_stand"); return false; }
-        if (meetDish()) return true;
-        drinkTicks = 0;
-        return false;
+        if (!meetDish()) { drinkTicks = 0; return false; }
+        if (claimDish(SupplyGuard.WATER, dryness)) return false;
+        return true;
     }
 
     private boolean usingSupply(SupplyGuard supply, BlockPos dish) {
@@ -1998,7 +2003,46 @@ public final class YukkuriLife {
     }
 
     boolean guardingDish() {
-        return warnedAtDish && targetBlock != null && entity.reactionAction() == YukkuriAction.PUFF;
+        return dishPuffing && targetBlock != null && entity.reactionAction() == YukkuriAction.PUFF;
+    }
+
+    /** A stat-guard arriving at its dish with a peer in sight plants itself with a claim beat before its first bite: once per session
+     *  (whether or not the conditions below hold), skipped when no peer is seen or its own stats would not guard. Returns whether the
+     *  claim beat is showing this tick (the caller holds its own bite/sip until it finishes). */
+    private boolean claimDish(SupplyGuard supply, float need) {
+        if (claimedDish) return false;
+        claimedDish = true;
+        var peer = level().getEntitiesOfClass(YukkuriEntity.class, new AABB(targetBlock).inflate(5),
+                o -> o != entity && o.isAlive() && entity.hasLineOfSight(o)).stream().findFirst().orElse(null);
+        if (peer == null) return false;
+        if (!supply.guards(personality.temperament(), entity.skills().grade(Ability.FOOD_GUARD), peer.family().careParentOf(entity), need))
+            return false;
+        entity.getLookControl().setLookAt(peer, 30, 30);
+        dishPuffing = entity.showReaction(YukkuriAction.PUFF, "smug", "dish_guard_claim", 60, FaceTier.Tier.SHORT);
+        GameplayLog.event(entity, "meal", "dish claimed supply={} kind={} peer={} accepted={}", targetBlock,
+                supply == SupplyGuard.WATER ? "water" : "bowl", peer.getUUID(), dishPuffing);
+        return dishPuffing;
+    }
+
+    /** An approacher this body warned at the dish, still alive and within reach of it: the guard has not yet let it have its turn. */
+    private boolean dishPeerWaiting() {
+        return targetBlock != null && !dishWarnedAt.isEmpty() && !level().getEntitiesOfClass(YukkuriEntity.class,
+                new AABB(targetBlock).inflate(2), o -> o.isAlive() && dishWarnedAt.containsKey(o.getUUID())).isEmpty();
+    }
+
+    /** The guard finishes at the dish: a short release beat when it warned someone still waiting there, then the session's guard state clears. */
+    private void releaseDishGuard() {
+        if (dishPeerWaiting()) {
+            boolean shown = entity.showReaction("neutral", "dish_guard_release", FaceTier.Tier.SHORT);
+            GameplayLog.event(entity, "meal", "dish released supply={} waiting={} shown={}", targetBlock, dishWarnedAt.size(), shown);
+        }
+        resetDishGuardState();
+    }
+
+    private void resetDishGuardState() {
+        dishPuffing = false;
+        claimedDish = false;
+        dishWarnedAt.clear();
     }
 
     private boolean waitsAtSupply(SupplyGuard supply) {
@@ -2016,17 +2060,21 @@ public final class YukkuriLife {
             if (!guards && supply == SupplyGuard.BOWL) continue;
             if (++queueTicks == 1 && guards) {
                 String answered = "none";
-                if (!occupant.warnedAtDish) {
+                // A per-approacher cooldown (the guard's own waitingTicks, personality-shifted) replaces a one-shot warn: with 3+ bodies
+                // every approacher still gets warned once, and a returning one is not re-puffed inside its own last warn's cooldown.
+                long now = level().getGameTime();
+                Long lastWarn = occupant.dishWarnedAt.get(entity.getUUID());
+                if (lastWarn == null || now - lastWarn >= occupant.personality.waitingTicks()) {
                     SurfaceApproach.face(other, SurfaceApproach.yaw(other.position(), entity.position()));
                     other.getLookControl().setLookAt(entity, 30, 30);
-                    occupant.warnedAtDish = other.showReaction(YukkuriAction.PUFF, "angry", "mine", 60, FaceTier.Tier.SHORT);
+                    occupant.dishPuffing = other.showReaction(YukkuriAction.PUFF, "angry", "mine", 60, FaceTier.Tier.SHORT);
                     // The warning is a directed puff: the approacher answers it by its own stats (it may back off, puff back or run).
-                    if (occupant.warnedAtDish) answered = Provocation.puffAt(other, entity);
+                    if (occupant.dishPuffing) { occupant.dishWarnedAt.put(entity.getUUID(), now); answered = Provocation.puffAt(other, entity); }
                 }
                 if (answered.equals("flee") || answered.equals("puff_back") || answered.equals("attack")) { stopGoal(); return true; }
                 var waiting = personality.temperament();
                 if (answered.equals("none") || answered.equals("danger_first"))
-                    entity.showReaction(waiting.is(Gate.WARY) ? "teary" : waiting.is(Gate.BOLDISH) ? "cheek_puff" : "neutral", "wait_turn", FaceTier.Tier.ofTicks(queueBudget));
+                    entity.showReaction(waiting.is(Gate.WARY) ? "teary" : waiting.is(Gate.BOLDISH) ? "cheek_puff" : "neutral", "dish_wait_timid", FaceTier.Tier.ofTicks(queueBudget));
                 GameplayLog.event(other, "meal", "supply guarded supply={} kind={} guard={} approacher={} reason={}", targetBlock,
                         supply == SupplyGuard.WATER ? "water" : "bowl", other.getUUID(), entity.getUUID(), traits.is(Gate.HARSH) ? "harsh" : "need");
             }
@@ -2579,6 +2627,7 @@ public final class YukkuriLife {
             if (foodRoute != null && !braidAtFood(bowlStand.aboveLip())) return;
             if (foodRoute == null && !meetDish()) { bowlBiteTicks = 0; return; }
             if (waitsForServing(bowlStand.aboveLip())) return;
+            if (foodRoute == null && claimDish(SupplyGuard.BOWL, nutrition)) return;
             if (foodRoute == null && ++bowlBiteTicks <= DishFit.firstContact(ClipMarkers.of("eat").length(), false)) return;
             UUID breachOwner = foodChoice == Choice.BREAK ? entity.pet().owner() : null;
             if (useBowlNicely) {
@@ -2700,7 +2749,7 @@ public final class YukkuriLife {
         entity.wintering().stopMeal();
         endFoodGlass();
         endFoodBeg(false);
-        warnedAtDish = false;
+        resetDishGuardState();
         foodRoute = null;
         task = Task.NONE; targetFood = null; targetBlock = null; toiletPitCell = null; pitEdgeTicks = 0; resetSleep(); toiletTicks = drinkTicks = 0; planWait = 30;
         entity.getNavigation().stop();

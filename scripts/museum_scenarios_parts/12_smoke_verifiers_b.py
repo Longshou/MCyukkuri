@@ -1479,10 +1479,12 @@ def _verify_shop_kin_room(window, trace):
         homes[claims.pop()] = bed
     if homes.keys() != siblings:
         return 'Expected different siblings to claim each adjacent bed'
+    claim = re.search(rf'\[meal\][^\n]* uuid={bold} [^\n]* dish claimed [^\n]* kind=water [^\n]* accepted=true', window)
+    bold_drink = re.search(rf'\[needs\][^\n]* uuid={bold} [^\n]* drink [^\n]* kind=waterer water=[1-8] -> [0-7] dryness=55\.0 -> 25\.0', window)
     wait = re.search(rf'\[meal\][^\n]* supply guarded [^\n]* kind=water guard={bold} approacher={timid} reason=harsh', window)
     drink = re.search(rf'\[needs\][^\n]* uuid={timid} [^\n]* drink [^\n]* kind=waterer water=[1-8] -> [0-7] dryness=55\.0 -> 25\.0', window)
-    if not wait or not drink or wait.start() >= drink.start():
-        return 'Expected the timid littermate to wait for the bold one and then drink'
+    if not claim or not bold_drink or not wait or not drink or not claim.start() < bold_drink.start() < drink.start() or wait.start() >= drink.start():
+        return 'Expected the bold littermate to claim the waterer, drink first, then the timid one to wait and drink after'
     bowl = rf'BlockPos\{{x={x + 12}, y={FEET + 2}, z={z - 1}\}}'
     after_water = window[drink.end():]
     for sibling in (bold, timid):
@@ -1516,6 +1518,7 @@ def _verify_shop_kin_room(window, trace):
 
 
 _smoke('shop_kin_room', 2200, [r'\[shop\][^\n]* action=family_bed result=installed grade=adjacent ',
+                              r'\[meal\][^\n]* dish claimed [^\n]* kind=water [^\n]* accepted=true',
                               r'\[meal\][^\n]* supply guarded [^\n]* kind=water ',
                               r'\[needs\][^\n]* drink [^\n]* kind=waterer '])
 next(s for s in S if s.id == 'shop_kin_room').smoke.update(verify=_verify_shop_kin_room, verify_trace=True)

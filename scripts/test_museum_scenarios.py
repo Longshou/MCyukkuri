@@ -253,20 +253,24 @@ class ShopKinRoom(unittest.TestCase):
         x, z = BY_ID['shop'].anchor
         claim = (f'[home] reimu #1 uuid={CHILD} t=2 assigned kind=care old=null '
                  f'home=ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{{x={x + 10}, y={FEET + 2}, z={z - 2}}}\n')
-        guard = (f'[meal] reimu #1 uuid={CHILD} t=3 supply guarded supply=waterer kind=water '
+        dish_claim = (f'[meal] reimu #1 uuid={CHILD} t=3 dish claimed supply=waterer kind=water '
+                      f'peer={OTHER_CHILD} accepted=true\n')
+        bold_drink = (f'[needs] reimu #1 uuid={CHILD} t=3 drink source=waterer kind=waterer '
+                      'water=2 -> 1 dryness=55.0 -> 25.0\n')
+        guard = (f'[meal] reimu #1 uuid={CHILD} t=4 supply guarded supply=waterer kind=water '
                  f'guard={CHILD} approacher={OTHER_CHILD} reason=harsh\n')
-        drink = (f'[needs] reimu #2 uuid={OTHER_CHILD} t=4 drink source=waterer kind=waterer '
+        drink = (f'[needs] reimu #2 uuid={OTHER_CHILD} t=5 drink source=waterer kind=waterer '
                  'water=1 -> 0 dryness=55.0 -> 25.0\n')
         second = claim.replace(CHILD, OTHER_CHILD).replace(f'x={x + 10}', f'x={x + 9}').replace(f'z={z - 2}', f'z={z - 3}')
         pair = claim + second
         def feeding(actor):
-            prefix = f'[meal] reimu #1 uuid={actor} t=5 dim=minecraft:overworld '
+            prefix = f'[meal] reimu #1 uuid={actor} t=6 dim=minecraft:overworld '
             item = 'item=mcyukkuri:oil_grain_regular count=1 '
             return (prefix + f'pickup {item}source=BlockPos{{x={x + 12}, y={FEET + 2}, z={z - 1}}} holder=mouth\n'
                     + prefix + f'swallowed {item}nutrition=35.0 -> 55.0\n')
 
         bold_meal, timid_meal = feeding(CHILD), feeding(OTHER_CHILD)
-        water = litter + pair + guard + drink
+        water = litter + pair + dish_claim + bold_drink + guard + drink
         log = water + bold_meal + timid_meal
         bed = [x + 10, FEET + 2, z - 2]
 
@@ -285,8 +289,9 @@ class ShopKinRoom(unittest.TestCase):
         for wrong_claim in (claim, claim + claim.replace(CHILD, OTHER_CHILD), pair + claim.replace(CHILD, OTHER_PARENT)):
             self.assertIn('claim each adjacent bed', verify(litter + wrong_claim + guard + drink, trace + bold + timid))
         self.assertIn('one parent pair', verify(log.replace('father=f', 'father=g', 1), trace + bold + timid))
-        for wrong_order in (guard, drink, drink + guard):
-            self.assertIn('wait for the bold one', verify(litter + pair + wrong_order, trace + bold + timid))
+        for wrong_order in (guard, drink, drink + guard, bold_drink + guard + drink,
+                            bold_drink + guard + drink + dish_claim):
+            self.assertIn('claim the waterer, drink first', verify(litter + pair + wrong_order, trace + bold + timid))
         self.assertIn('outside its own bed', verify(log, trace + bold + sleeping(OTHER_CHILD, .5, 'OUTSIDE')))
         self.assertIn('asleep together', verify(log, trace + bold + timid[:19]))
         self.assertIn('overlap', verify(log, trace + bold + sleeping(OTHER_CHILD, .8)))
