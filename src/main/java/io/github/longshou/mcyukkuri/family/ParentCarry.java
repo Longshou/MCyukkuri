@@ -138,7 +138,7 @@ public final class ParentCarry {
     /** Walk request of a parent running for a child in danger: at or above {@code Gait.FAST_REQUEST} (1.15), the running gait. */
     private static final double URGENT_GAIT = 1.2;
     /** A parent who leaves a child behind stops to look back for {@code CALL_BASE_TICKS} + attachment / {@code CALL_PER_ATTACHMENT} ticks (31 -> 18, 85 -> 29). */
-    private static final int CALL_BASE_TICKS = 12, CALL_PER_ATTACHMENT = 5, CALL_FACE_TICKS = 40;
+    private static final int CALL_BASE_TICKS = 12, CALL_PER_ATTACHMENT = 5;
     /** An attached parent (50 or more) calls to the child; a loosely attached one only cries out in fear. */
     private static final int CALLING_ATTACHMENT = 50;
     private static final double FLIGHT_GATHER_RANGE = 6.0, IMMEDIATE_DANGER = 4;
@@ -1750,8 +1750,10 @@ public final class ParentCarry {
         String face = calls ? "teary" : "surprise", line = calls ? "protect_child_worry" : "protect_child_flee";
         var left = walkers.stream().min(Comparator.comparingDouble(carrier::distanceToSqr)).get();
         long hesitation = tooClose(threat) ? 0 : CALL_BASE_TICKS + attachment / CALL_PER_ATTACHMENT;
-        carrier.showReaction(face, line, FaceTier.Tier.ofTicks(CALL_FACE_TICKS));
-        beatName = "abandon_look"; beatFace = face; beatLine = line;
+        // A give-up beat (FaceTier.Tier.MEDIUM): the one this performance means to show, not a leftover alarm "surprise" the
+        // same tier running underneath it. A legitimately refused repeat (a fresh struck reaction holds the face bound) must
+        // not claim a face that never reaches the screen, so the beat is only declared when showReaction actually shows it.
+        if (carrier.showReaction(face, line, FaceTier.Tier.MEDIUM)) { beatName = "abandon_look"; beatFace = face; beatLine = line; }
         GameplayLog.event(carrier, "family", "carry flight leaves child={} left={} aboard={} attachment={} hold={} line={}",
                 left.getUUID(), walkers.size(), ours().size(), attachment, hesitation, line);
         if (hesitation == 0) { closeGather(); return false; }
@@ -2020,8 +2022,11 @@ public final class ParentCarry {
         // Only an ordinary lift is glad: a flight with the young is no time for "so happy", and effort is not a refusal.
         boolean fleeing = purpose == Purpose.PROTECT;
         String face = strained ? "endure" : fleeing ? "surprise" : "happy";
-        carrier.showReaction(face, strained || fleeing ? "" : "gentle", FaceTier.Tier.SHORT);
-        if (fleeing) { beatName = "pickup"; beatFace = face; beatLine = "none"; }
+        // A flight pickup is as real a beat of this performance as the look-back (FaceTier.Tier.MEDIUM): it must show over
+        // the same-tier alarm "surprise" still running underneath it, and only declares what it actually shows.
+        boolean shown = carrier.showReaction(face, strained || fleeing ? "" : "gentle",
+                fleeing ? FaceTier.Tier.MEDIUM : FaceTier.Tier.SHORT);
+        if (fleeing && shown) { beatName = "pickup"; beatFace = face; beatLine = "none"; }
         if (child.getUUID().equals(flightTarget)) flightTarget = null;
         if (strained) GameplayLog.event(carrier, "family", "carry strain hold={} child={} load={}", hold.key(),
                 child.getUUID(), load(carrier, child, hold, true));
