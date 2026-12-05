@@ -208,6 +208,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private Pin activePin;
     /** She came down to the ground for a pin; she takes off again once that pin is over, however it ended. */
     private boolean pinGrounded;
+    /** Ticks she has walked toward a pin's pounce since landing; past {@link #PIN_WALK_LIMIT} the pin is missed. */
+    private int pinWalkTicks;
+    private static final int PIN_WALK_LIMIT = 60;
 
     public PredatorLife(YukkuriEntity animal) { this.animal = animal; nestBuild = new NestBuild(animal, this); }
     /** Owner alerts never outlive their server. */
@@ -2407,7 +2410,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (feet == null) { playMove = PredatorPlayMove.Move.NIP; return; }
         if (landingState(true, SurfaceApproach.at(animal, feet)) == ShelfApproach.Landing.TOUCHDOWN) {
             animal.setPredatorFlying(false);
-            pinGrounded = true;
+            pinGrounded = true; pinWalkTicks = 0;
             GameplayLog.event(animal, "predator", "pin landed prey={} feet={} distance={}",
                     target.getUUID(), animal.position(), animal.distanceTo(target));
             pinStep(target);
@@ -2427,11 +2430,22 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 animal.life().personality().boldness());
         Pin candidate = new Pin(animal, target, hold, "predator");
         if (candidate.withinReach(animal)) {
-            if (animal.motor().run(this, candidate)) { activePin = candidate; return; }
+            if (animal.motor().run(this, candidate)) { activePin = candidate; pinWalkTicks = 0; return; }
             var refusal = animal.motor().refusal();
             candidate.refused(animal, refusal != null ? refusal : new Outcome.Interrupted(animal.motor().startRefusal().reason()));
             animal.setPredatorFlying(true);
             withdraw("pin_refused", target, target.position());
+            setPass(Pass.APPROACH);
+            playMove = null;
+            return;
+        }
+        // Wings are her real speed: a prey that keeps its lead on foot is a missed pin, and she takes to the air again.
+        if (++pinWalkTicks > PIN_WALK_LIMIT) {
+            GameplayLog.event(animal, "predator", "pin missed prey={} distance={} walked={}",
+                    target.getUUID(), animal.distanceTo(target), pinWalkTicks);
+            animal.setPredatorFlying(true);
+            pinGrounded = false;
+            withdraw("pin_missed", target, target.position());
             setPass(Pass.APPROACH);
             playMove = null;
             return;
