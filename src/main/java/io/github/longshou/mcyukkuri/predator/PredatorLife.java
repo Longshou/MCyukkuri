@@ -1951,7 +1951,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                         prey==null?"none":prey.getUUID(),prey!=null&&prey.isAlive(),lost,retaliation,animal.life().energy(),animal.life().nutrition(),animal.getHealth());
                 // A fight that ended in a kill leaves the winner settled beside the body, not chasing the next target. A body
                 // that could not go on leaves by air instead of dropping at the victor's feet.
-                if (retaliation && prey != null && (!prey.isAlive() || prey.body().dying())) rest(KILL_PAUSE, "combat_kill");
+                if (retaliation && prey != null && (!prey.isAlive() || prey.body().dying())) { rest(KILL_PAUSE, "combat_kill"); return; }
+                // A chase that was witnessed to the end (not lost) but the prey died of its wounds between bites, not the
+                // last bite itself: the kill is still hers, so she flies to the fresh remains instead of forgetting it.
+                RemainsEntity kill = !retaliation && prey != null && !prey.isAlive() && !lost
+                        ? level().getEntitiesOfClass(RemainsEntity.class, prey.getBoundingBox().inflate(10), this::edibleCorpse).stream()
+                                .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null)
+                        : null;
+                if (kill != null) { corpse = kill; food = null; prey = null; task = Task.SCAVENGE; start(); }
                 else landAvoidingFoe();
                 return;
             }
@@ -1971,7 +1978,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 }
                 if (!edibleBody(corpse) || !animal.life().canAcceptBodyFood()) { stop(); return; }
                 var feeding = corpse;
-                approachFood(feeding.position());
+                approachCarcass(feeding);
                 if (task != Task.SCAVENGE || corpse != feeding) return;
                 double reach = (animal.getBbWidth() + corpse.getBbWidth()) * .5 + .18;
                 if (animal.distanceToSqr(corpse) <= reach * reach && Senses.sees(animal, corpse, Cue.Need.FOOD)) {

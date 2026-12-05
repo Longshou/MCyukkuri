@@ -468,8 +468,9 @@ def _clearing_children():
 
 def _verify_perch_hunt(window):
     beats = [r'\[predator\] remilia [^\n]* perch begin ', r'\[predator\] remilia [^\n]* prey selected ',
-             r'\[predator\] remilia [^\n]* phase CHASE -> DIVE', r'\[predator\] remilia [^\n]* prey bite [^\n]*alive=false',
-             r'\[predator\] remilia [^\n]* eat pause ended; reason=prey_kill', r'\[predator\] remilia [^\n]* perch begin ']
+             r'\[predator\] remilia [^\n]* phase CHASE -> DIVE',
+             r'\[predator\] remilia [^\n]*(?:prey bite [^\n]*alive=false|pursuit ended;[^\n]*prey_alive=false)',
+             r'\[meal\] remilia [^\n]* swallowed bodyFood', r'\[predator\] remilia [^\n]* perch begin ']
     for beat in beats:
         event = re.search(beat, window)
         if not event:
@@ -485,8 +486,8 @@ add('pred_perch_hunt', 'grove', '高枝守望，俯冲捕猎', '高枝守望，�
     reads=[('读守望与追猎', f'yukkuri status {sel("perch_pred")} raw')],
     smoke=dict(ticks=2000, expect=[r'\[home\] remilia [^\n]* assigned kind=care', r'\[meal\] remilia [^\n]* swallowed bodyFood'],
                forbid=[r'\[predator\] remilia [^\n]* combat strike '],
-               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_perch_hunt", n)} ', match=r'cause=mob\b',
-                                why='the perched hunt catches and eats the child it stoops at') for n in ('forager_a', 'forager_b')],
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_perch_hunt", n)} ', match=r'cause=(?:mob\b|generic internal=leak)',
+                                why='the perched hunt catches and eats the child it stoops at, whether the kill is the last bite or a leak death between bites') for n in ('forager_a', 'forager_b')],
                verify=_verify_perch_hunt))
 
 def _tree_family(sid, height, feeding):
