@@ -730,11 +730,13 @@ pond('afloat_family_ashore', '岸上走远的赤油：清点、应答、去找�
      late=[# the child walks off out of her sight (the history a count needs: she saw it, then she did not); no goal is started
            Retry(f'execute as {sel("c1")} at @s run tp @s ~-9 ~ ~12', sel('c1'), tries=1, first=40)],
      vantage=(bank_dx(0) - 2, 1, -90, 18),
-     note='日志顺序：[family] headcount tally expected=1 perceived=0 → headcount noticed missing=[赤油] basis=departure（环顾、担心、呼唤）→ 赤油应答 headcount settled child=… how=answered（她记住它在哪，决定去找）→ headcount search（真走到应答处）→ headcount settled how=reunited（只一次）→ 带它回水边（要带回去就走 carry lift started … purpose=RETRIEVE，抱到岸边后赤油自己从帽檐跳下，日志 hop owner=brim_release），否则打招呼 → [hat] placed → 刚出生的赤油天生会跳，自己跳上帽（[hat] boarded rider=赤油），或由亲油抱到泊位放下再托上帽（set_out carry … purpose=to_water、carry grip、release DONE）→ set_out complete aboard=1/1。亲油途中不划去闲游。赤油离开视线由场景在开场 40 tick 后的一次 tp 提供（只提供“她见过它再看不见”的前提），不指定任何 Goal；准备成功不算行为成功。' + _DESIRE_NOTE,
+     note='日志顺序：[family] headcount tally expected=1 perceived=0 → headcount noticed missing=[赤油] basis=departure（环顾、担心、呼唤）→ 赤油应答 headcount settled child=… how=answered（她记住它在哪，决定去找）→ headcount search（真走到应答处；赤油自己走过来时没有这一步）→ headcount settled how=reunited（只一次）→ 带它回水边（要带回去就走 carry lift started … purpose=RETRIEVE，抱到岸边后赤油自己从帽檐跳下，日志 hop owner=brim_release），否则打招呼 → [hat] placed → 刚出生的赤油天生会跳，自己跳上帽（[hat] boarded rider=赤油），或由亲油抱到泊位放下再托上帽（set_out carry … purpose=to_water、carry grip、release DONE）→ set_out complete aboard=1/1。亲油途中不划去闲游。赤油离开视线由场景在开场 40 tick 后的一次 tp 提供（只提供“她见过它再看不见”的前提），不指定任何 Goal；准备成功不算行为成功。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读赤油', f'yukkuri status {sel("c1")} raw')],
+     # The answer comes first either way; the walk to where it answered is only one of the ways to the reunion -- a child that
+     # comes to her by itself is found where it stands, without a search line. Everything else keeps its order.
      smoke=dict(ticks=3600, expect=[rf'\[family\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* headcount noticed missing=\[{_uuid_text("afloat_family_ashore", "c1")}\] basis=departure'
                                    rf'[\s\S]*headcount settled child={_uuid_text("afloat_family_ashore", "c1")} how=answered\b'
-                                   rf'[\s\S]*headcount search child={_uuid_text("afloat_family_ashore", "c1")}'
+                                   rf'(?:[\s\S]*?headcount search child={_uuid_text("afloat_family_ashore", "c1")})?'
                                    rf'[\s\S]*headcount settled child={_uuid_text("afloat_family_ashore", "c1")} how=reunited\b'
                                    rf'[\s\S]*\[hat\][^\n]* placed owner={_uuid_text("afloat_family_ashore", "a")}\b[^\n]*water=true'
                                    rf'[\s\S]*\[aquatic\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* set_out complete [^\n]*aboard=1/1\b'],
