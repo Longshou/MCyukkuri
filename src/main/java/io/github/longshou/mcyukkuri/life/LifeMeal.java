@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Feedback;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.life.Taste.Verdict;
 import io.github.longshou.mcyukkuri.body.BodyEffects;
@@ -875,8 +876,16 @@ final class LifeMeal {
         // Yukkuri flesh (a corpse or a live bite) gives an ordinary body no comfort (MindLife#ate): the swallow is quiet and guilty, not glad;
         // a rotten bite is a bad taste, not a blow.
         boolean flesh = o.entity().cannibalism().eatingFlesh();
-        if (!coughing()) o.entity().showAmbient(swallowed.odor() >= 40 || flesh ? "teary" : "happy",
-                flesh ? "" : swallowed.odor() >= 40 ? "bitter" : "fed", content ? SWALLOW_TICKS : 100);
+        // A predator's own tasted sweetness (never choosePrey, never nutrition, #137): at and above RELISH_TASTY the swallow visibly
+        // relishes it instead of the plain happy/fed every other fresh bite gets (the activityFace yield above lets this face through).
+        boolean tasty = o.entity().getVariant().isPredator() && swallowed.sweetness() >= Sweetness.RELISH_TASTY;
+        if (tasty) GameplayLog.event(o.entity(), "meal", "predator relish sweetness={} tasty={} relief={} nutrition={} -> {}",
+                swallowed.sweetness(), tasty, Math.round(Sweetness.relish(swallowed.sweetness()) * 100) / 100f, nutritionBefore, o.nutrition());
+        if (!coughing()) {
+            if (tasty) o.entity().showAmbient("open_smile", o.entity().mind().pick("predator_meal_tasty", "fed"), content ? SWALLOW_TICKS : 100);
+            else o.entity().showAmbient(swallowed.odor() >= 40 || flesh ? "teary" : "happy",
+                    flesh ? "" : swallowed.odor() >= 40 ? "bitter" : "fed", content ? SWALLOW_TICKS : 100);
+        }
         if (bowlMeal) { bowlMeal = false; o.entity().pet().routineCompleted(Ability.FOOD_GUARD); }
     }
     boolean preparedMeal() { return preparedMeal; }

@@ -108,7 +108,7 @@ public final class CorpseFood {
             }
             if (current <= portions) tag.remove(RemainsStem.KEY);
         });
-        return new BodyFood.Bite(bite.portions(), bite.nutrition(), bite.odor(), bite.taste(), null, from);
+        return bite.from(null, from);
     }
 
     /** Whether these remains lie in two halves (an offered body, entity/RemainsEntity.snapshot): the left half's food is stored beside the total. */
@@ -155,8 +155,11 @@ public final class CorpseFood {
         if (foul) return new BodyFood.Bite(portions, portions * 30, 90, "foul");
         if (stage == RemainsRot.STALE) return new BodyFood.Bite(portions, portions * 40, 60, "stale");
         float nutrition = offered ? 60 : 50;
-        return new BodyFood.Bite(portions, portions * nutrition, offered ? 0 : 30, "fresh");
+        return new BodyFood.Bite(portions, portions * nutrition, offered ? 0 : 30, "fresh", freshSweetness(remains));
     }
+
+    /** What an eater tastes biting fresh remains (0 for foul/stale, handled above): the dead body's own frozen sweetness (#137, tasted only here). */
+    private static int freshSweetness(CompoundTag remains) { return BodyFood.tastedSweetness(false, remains.getInt("FoodSweetness")); }
 
     private static float finitePortions(float value) {
         return Float.isFinite(value) ? Math.max(0, Math.min(value, 64)) : 0;

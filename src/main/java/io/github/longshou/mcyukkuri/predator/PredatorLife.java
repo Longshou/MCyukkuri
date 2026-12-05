@@ -218,7 +218,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             case TAKEOFF, CHASE -> prey == null ? "" : pass == Pass.WITHDRAW && thwarted ? "hmph"
                     : strained() ? "down_angry" : animal.life().personality().boldness() < 35 ? "angry" : "angry_stare";
             case DIVE, THREAT_DIVE -> "biting";
-            case SCAVENGE, EAT -> animal.life().nutrition() >= 75 ? "satisfied" : "open_drool";
+            // Yield to LifeMeal's own chew/swallow/relish faces while a bite is actually in the mouth (mealTicks>0): otherwise this
+            // activity face keeps strongFace() true and the arbiter drops those faces as a decorative ambient (FacePrecedence).
+            case SCAVENGE, EAT -> animal.life().mealTicks() > 0 ? "" : animal.life().nutrition() >= 75 ? "satisfied" : "open_drool";
             case LAND -> pendingRest > 0 && "prey_kill".equals(restReason) ? "open_drool" : "";
             default -> biteTicks > 0 ? "biting" : "";
         };

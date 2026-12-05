@@ -41,6 +41,11 @@ public final class Sweetness {
     public static final float GAIN_CAP = 10;
     /** Sweetness lost per point of unease that comfort relieves (design 0.35, range 0.3-0.4: an hour-scale road back from 85 under good care). */
     public static final float FALL = .35f;
+    /** A predator's meal relief by tasted sweetness (user ruling 12-02: 甜的更喜欢吃, never more nutrition): plain 3 up to peak-sweet 8,
+     *  matching {@link #FALL}'s own scale of a relief this size (same order as {@code Sweets}). */
+    public static final float RELISH_BASE = 3, RELISH_RISE = 5, RELISH_SPAN = 55;
+    /** Tasted sweetness at and above which a predator's swallow visibly relishes the meal (richer face, a line) instead of a plain one. */
+    public static final float RELISH_TASTY = 20;
     /** How far fatigue can mute a standard repeated act (design 0.8); per-channel curves may override via {@link Curve#fatigue}. */
     public static final float FATIGUE = .8f;
     public static final float FATIGUE_STEP = .15f, FATIGUE_TAU = 2000, HOPE_TAU = 1200;
@@ -119,6 +124,9 @@ public final class Sweetness {
 
     /** The sweetness a relief of this much unease takes away. */
     public static float fall(float relief) { return FALL * relief; }
+
+    /** A predator's meal relief tasting {@code sweetness} (0-100, body/BodyFood.Bite): {@link #RELISH_BASE} plain up to {@link #RELISH_BASE} + {@link #RELISH_RISE} peak-sweet. */
+    public static float relish(float sweetness) { return RELISH_BASE + RELISH_RISE * ramp(sweetness, 0, RELISH_SPAN); }
 
     // ---- shock ------------------------------------------------------------------------------------------------------
     /** The bucket of this act by this hand, faded to {@code now}; buckets that have faded out are dropped past the cap. */

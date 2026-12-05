@@ -490,6 +490,48 @@ add('pred_perch_hunt', 'grove', '高枝守望，俯冲捕猎', '高枝守望，�
                                 why='the perched hunt catches and eats the child it stoops at, whether the kill is the last bite or a leak death between bites') for n in ('forager_a', 'forager_b')],
                verify=_verify_perch_hunt))
 
+def _relish_lane(dx, name, sweetness):
+    """One isolated predator (nutrition well below its hunt line) landed beside fresh remains of a fixed, frozen sweetness
+    (wp-pred-relish): chooseCarrion() finds them within its 3-block reach and eats bite by bite via the ordinary EAT pause."""
+    return [yk('remilia', dx, 5, name, nutrition=20, energy=95, boldness=50, uuid=uid('pred_relish_contrast', name)),
+            remains(dx + 1.5, 5, f'{name}_food', food=6, capacity=6, sweetness=sweetness)]
+
+
+def _verify_relish_contrast(window):
+    plain = _uuid_text('pred_relish_contrast', 'plain')
+    sweet = _uuid_text('pred_relish_contrast', 'sweet')
+    swallow = r'\[meal\][^\n]* uuid={} [^\n]* swallowed bodyFood portions=([\d.]+) odor=\d+ nutrition=([\d.]+) -> ([\d.]+)'
+    plain_swallow = re.search(swallow.format(plain), window)
+    sweet_swallow = re.search(swallow.format(sweet), window)
+    if not plain_swallow:
+        return 'The plain lane never swallowed a bite of its remains'
+    if not sweet_swallow:
+        return 'The sweet lane never swallowed a bite of its remains'
+    if round(float(plain_swallow[3]) - float(plain_swallow[2]), 3) != round(float(sweet_swallow[3]) - float(sweet_swallow[2]), 3):
+        return f'The same portion must give the same nutrition whatever its sweetness: plain {plain_swallow.groups()} sweet {sweet_swallow.groups()}'
+    relish = r'\[meal\][^\n]* uuid={} [^\n]* predator relish sweetness=(\d+) tasty=(true|false) relief=([\d.]+)'
+    if re.search(relish.format(plain), window):
+        return 'The plain (sweetness=0) lane must never log a relish beat'
+    sweet_relish = re.search(relish.format(sweet), window)
+    if not sweet_relish:
+        return 'The sweet lane (sweetness=65) never logged its relish beat'
+    if sweet_relish[1] != '65' or sweet_relish[2] != 'true':
+        return f'Wrong relish reading for the sweet lane: {sweet_relish.groups()}'
+    if float(sweet_relish[3]) <= 3:
+        return f'A sweet bite must relieve more than a plain one (plain relief is 3): {sweet_relish.groups()}'
+    return None
+
+
+add('pred_relish_contrast', 'grove', '对照：甜与不甜的猎物，吃起来更满足', '对照：吃甜猎物更满足，营养不变',
+    '林地两端各有一只不太饿的蕾米莉亚，身边都是刚死不久的完整遗体：左边的遗体平淡，右边的遗体生前被吓得发甜。看两边吞糜的表情是否不同，同样的一口分量，营养是否完全一样',
+    '约 20–30 秒', [*_relish_lane(-10, 'plain', 0), *_relish_lane(10, 'sweet', 65)],
+    spot='spawn', vantage=(0, 10, 180, 6),
+    reads=[('读左侧（平淡）', f'yukkuri status {sel("plain")} raw'), ('读右侧（发甜）', f'yukkuri status {sel("sweet")} raw')],
+    smoke=dict(ticks=1200, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
+               forbid=[r'\[face\][^\n]* ambient_dropped [^\n]*', r'\[body\][^\n]* invariant\b'],
+               verify=_verify_relish_contrast))
+
+
 def _tree_family(sid, height, feeding):
     mother, father = uid(sid, 'mother'), uid(sid, 'father')
     young_kin = kin_of(Mother=mother, Father=father)

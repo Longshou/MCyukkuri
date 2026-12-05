@@ -164,15 +164,18 @@ def yk(kind, dx, dz, name, *, dy=0, stage='adult', share=None, yaw=180, label=No
 
 def remains(dx, dz, name, *, variant='reimu', food=6, capacity=6, rot=0, ident=None, partner=None, offered_to=None, kept=False,
             accessory=True, core_hurt=False, dy=0, soak=0, cause=None, category=None, age='adult', scale=1, dimensions=None,
-            food_left=None):
+            food_left=None, sweetness=None):
     """Remains lying on the ground, in the form a real death leaves them (``RemainsEntity.snapshot``). ``rot`` is the decay clock
     (3600 stale, 10800 rotten; body/RemainsRot); ``soak`` the water clock (6000 softened, 24000 dissolving, body/RemainsWater); ``cause``/``category`` the
     damage ID and cause category a death of that kind stores; ``ident`` the dead one's UUID, which relatives recognise before making their
-    own eating or guarding decision; ``age`` its age stage at death (baby, juvenile, subadult, adult)."""
+    own eating or guarding decision; ``age`` its age stage at death (baby, juvenile, subadult, adult); ``sweetness`` the dead body's own
+    frozen sweetness (0-100, body/BodyFood#tastedSweetness) a predator's bite tastes (wp-pred-relish)."""
     stage = 2 if rot >= 10800 else 1 if rot >= 3600 else 0
     data = [f'Variant:"{variant}"', f'Model:"{variant}"', f'Predator:{1 if variant in PREDATOR_VARIANTS else 0}b', f'FoodRemaining:{food}f', f'FoodCapacity:{capacity}f', f'Rot:{rot}L', f'RotStage:{stage}',
             f'Accessory:{1 if accessory else 0}b', f'Kept:{1 if kept else 0}b', f'RenderScale:{scale}f', f'SourceScale:{scale}f', 'DiedAt:0L', f'Stage:"{age}"',
             'Body:{CoreHurt:' + ('1b' if core_hurt else '0b') + '}']
+    if sweetness is not None:
+        data.append(f'FoodSweetness:{sweetness}')
     if dimensions:
         width, height = dimensions
         data.extend([f'Width:{width}f', f'Height:{height}f'])

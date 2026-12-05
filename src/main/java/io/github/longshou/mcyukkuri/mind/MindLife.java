@@ -446,7 +446,8 @@ public final class MindLife {
         if (entity.level().isClientSide || swallowed == null || swallowed.isEmpty()) return;
         if ("foul".equals(swallowed.taste()) || swallowed.odor() >= 90) { add(12, "foul_filling"); return; }
         if ("stale".equals(swallowed.taste()) || swallowed.odor() >= 60) { add(6, "stale_filling"); return; }
-        if (entity.getVariant().isPredator()) add(-3, "meal");
+        // Tasted only here, never fed back into choosePrey (#137): a sweeter bite is no more nutrition, only a happier predator.
+        if (entity.getVariant().isPredator()) add(-Sweetness.relish(swallowed.sweetness()), "meal");
     }
 
     /** Speech while broken: every line becomes the scream. New event {@code non_yukkuri} (speech agent), else the "yukkuri... yukkuri!" line. */

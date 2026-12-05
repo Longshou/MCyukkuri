@@ -217,4 +217,20 @@ class SweetnessTest {
         var later = math.shock(6000, 4, PLAYER, "wounded", 300);
         assertEquals(4, later.felt(), .1f);
     }
+
+    // ---- predator meal relish (wp-pred-relish, user ruling 12-02: 甜的更喜欢吃, never more nutrition) -----------------------------------------
+
+    @Test void relishRisesFromPlainToPeakSweetAndNeverBelowOrAboveIt() {
+        assertEquals(Sweetness.RELISH_BASE, Sweetness.relish(0), 1e-6f, "an unteased bite is the plain relief");
+        assertEquals(Sweetness.RELISH_BASE, Sweetness.relish(-40), 1e-6f, "never less than plain however the input is clamped");
+        assertEquals(Sweetness.RELISH_BASE + Sweetness.RELISH_RISE, Sweetness.relish(55), 1e-6f, "peak-sweet is the full rise");
+        assertEquals(Sweetness.RELISH_BASE + Sweetness.RELISH_RISE, Sweetness.relish(100), 1e-6f, "never more than peak-sweet past the span");
+        float mid = Sweetness.relish(Sweetness.RELISH_SPAN / 2);
+        assertTrue(mid > Sweetness.RELISH_BASE && mid < Sweetness.RELISH_BASE + Sweetness.RELISH_RISE, "a middling sweetness sits strictly between plain and peak");
+    }
+
+    @Test void relishIsMonotoneInSweetness() {
+        float low = Sweetness.relish(10), high = Sweetness.relish(40);
+        assertTrue(high > low, "a sweeter bite is never a smaller relief");
+    }
 }
