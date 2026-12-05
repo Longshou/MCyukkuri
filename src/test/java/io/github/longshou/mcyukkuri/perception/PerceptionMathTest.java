@@ -90,4 +90,13 @@ class PerceptionMathTest {
         assertEquals(Belief.State.EMPTY, Belief.state(new Belief.Entry(0, false), 599, 600));
         assertEquals(Belief.State.UNKNOWN, Belief.state(new Belief.Entry(0, false), 600, 600), "an empty look decays so the body checks again");
     }
+
+    @Test void companionRetentionIsAnIntervalShiftedByIntelligenceAndAttachment() {
+        // base 200..440 ticks, attachment shift 0.75..1.25, relation multiplier 1.25 (CHILD/MATE).
+        assertEquals(Math.round(200 * .75 * 1.25), CompanionMath.retentionTicks(20, 20));
+        assertEquals(Math.round(440 * 1.25 * 1.25), CompanionMath.retentionTicks(80, 80));
+        assertTrue(CompanionMath.retentionTicks(20, 20) < CompanionMath.retentionTicks(80, 20), "a keener parent remembers longer");
+        assertTrue(CompanionMath.retentionTicks(20, 20) < CompanionMath.retentionTicks(20, 80), "a more attached parent remembers longer");
+        assertTrue(CompanionMath.retentionTicks(20, 20) > 0, "even the dullest, least attached parent keeps some memory");
+    }
 }

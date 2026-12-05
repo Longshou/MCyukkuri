@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.status;
 
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.SpeciesProfile.Ecology;
 import io.github.longshou.mcyukkuri.house.HouseholdEcology;
@@ -95,6 +96,9 @@ public final class StatusLife {
         if (entity.inert()) return;
         int t = entity.tickCount;
         if (PerceptionScan.due(t, entity.getId())) reactions.threat().scan();
+        // Tick 1 so a freshly spawned family standing face-to-face sees each other at once; every 20 after, staggered by id.
+        if (t == 1 || Math.floorMod(t, 20) == Math.floorMod(entity.getId(), 20))
+            entity.component(YukkuriComponents.COMPANION_MEMORY).tickObserve();
         if (t % 5 == 0) reactions.scanWeatherAndNeeds();
         if (t % 40 == 17 && entity.level() instanceof ServerLevel level) {
             double dust = HouseholdEcology.dustIntensity(level, entity.blockPosition());

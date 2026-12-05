@@ -1705,7 +1705,7 @@ public final class ParentCarry {
                             .thenComparingDouble(child -> BodyAbility.of(child).walkSpeed())
                             .thenComparingDouble(carrier::distanceToSqr)).orElse(null));
         }
-        if (next == null) return leaveBehind(threat);
+        if (next == null) { logNoCandidate(); return leaveBehind(threat); }
         double pace = BodyAbility.of(carrier).walkSpeed() * (flightThreat ? URGENT_GAIT : 1.1);
         long travel = CarryGeometry.motionTicks(carrier.position().distanceTo(next.position()), pace);
         if (lifting == null && closing < travel) return leaveBehind(threat);
@@ -1719,6 +1719,21 @@ public final class ParentCarry {
         if (tickPickup(next, Purpose.PROTECT) == Step.WORKING) return true;
         flightTarget = null;
         return leaveBehind(threat);
+    }
+
+    /** Diagnostic for a gather that found nobody to fetch: which predicate turned away each young in range, or that none were in range at all. */
+    private void logNoCandidate() {
+        var young = flightYoung();
+        if (young.isEmpty()) {
+            GameplayLog.event(carrier, "family", "carry flight no candidate reason=no_young_in_range leg={} trip={}", leg, trips);
+            return;
+        }
+        for (var child : young) {
+            String reason = blocked(child) ? "blocked" : fetchedByOther(child) ? "fetched_by_other" : !capable(child) ? "not_capable"
+                    : trips > 1 && purposeFor(child) != Purpose.RETRIEVE ? "not_retrieve_on_second_trip" : "ok";
+            GameplayLog.event(carrier, "family", "carry flight candidate rejected child={} reason={} distance={}",
+                    child.getUUID(), reason, String.format(Locale.ROOT, "%.1f", carrier.distanceTo(child)));
+        }
     }
 
     /** The gathering is over with young still on their own feet: in real danger the parent looks back and calls, then flees. */
@@ -1779,6 +1794,14 @@ public final class ParentCarry {
 
     /** A threat flight with the young is bound to this carry: no fright pulse, response, course or grief decision takes the body from it. */
     public boolean bound() { return leg != null; }
+
+    /**
+     * Carryable young at hand right now: GriefLife defers to this (never a closing-time forecast, which disagreed with
+     * {@link #tickFlight}'s own, later check) so the ordinary carry flight gets the first try; if that try gives up without
+     * taking anyone (gather concludes with nobody aboard while this predator is still a threat), GriefLife reconsiders
+     * protection on its very next tick instead of staying declined.
+     */
+    public boolean flightCandidate() { return !flightYoung().isEmpty(); }
 
     /**
      * The threat flight as one performance this carry owns (project design). The decision stays stat-driven and is made once when the

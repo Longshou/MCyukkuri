@@ -3,10 +3,12 @@ package io.github.longshou.mcyukkuri.social;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.mind.GriefMath;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -14,6 +16,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import java.util.EnumSet;
 import java.util.Comparator;
@@ -37,7 +40,7 @@ import net.minecraft.server.level.ServerLevel;
  */
 public final class GriefLife {
     private final YukkuriEntity entity;
-    private int sacrificeWait, sacrificeCheck;
+    private int sacrificeWait;
     private record Danger(UUID predator, UUID child) {}
     private final Set<Danger> decidedDangers = new HashSet<>();
     private String danger = "none", decision = "waiting", physicalBlock = "none";
@@ -45,7 +48,20 @@ public final class GriefLife {
     private boolean decided;
     private YukkuriEntity challenger, protectedChild;
     private int protectTicks, tauntTicks;
+    private long unseenSince;
     private boolean protecting;
+    /** Set when {@link #consider} defers to a carry flight; {@link #clock} reconsiders once that flight actually bound and ended,
+     *  or after {@link #PENDING_CARRY_GRACE} ticks if it never bound at all (a goal-arbitration miss, not a real attempt). */
+    private YukkuriEntity pendingCarryPredator;
+    /** True once {@code carry().bound()} has been observed true since the deferral: only then does {@code bound()==false} mean "ended". */
+    private boolean pendingCarrySeen;
+    private long pendingCarryArmedAt;
+    /** Common-sense trigger only (no foresight): a predator visibly hunting and this close to the child's last known position. */
+    private static final double MENACE_RANGE = 8;
+    /** How long the approaching parent may lose sight of a predator that has not yet been diverted before giving up. */
+    private static final int UNSEEN_BOUND = 60;
+    /** A deferred carry turn that never binds within this many ticks (goal arbitration missed it) is given up on, not waited out forever. */
+    private static final int PENDING_CARRY_GRACE = 10;
     public boolean protecting() { return challenger != null; }
     public String activity() { return protecting ? (tauntTicks > 0 ? Behaviors.PROTECT_TAUNT : Behaviors.PROTECT_APPROACH) : null; }
 
@@ -119,75 +135,113 @@ public final class GriefLife {
         return Bonds.careOrMate(a, b);
     }
     // ---- sacrifice and the grief clock ---------------------------------------------------------------------------------------------
-    /** Every tick from the entity. */
+    /**
+     * Every tick from the entity: keeps the already-engaged challenge's short approach timeout, and reconsiders a decline made
+     * for {@link #consider}'s carry turn once that carry flight actually bound and then ended ({@code carry().bound()} true, then
+     * false again), rather than waiting out the ordinary alarm/panic cooldown. Carrying is never second-guessed while still under
+     * way (bound() true). A deferral whose carry never bound at all (lost the goal-arbitration tick entirely) is given up on after
+     * {@link #PENDING_CARRY_GRACE} ticks instead of stalling protection forever.
+     */
     public void clock() {
         if (entity.level().isClientSide) return;
+        if (sacrificeWait > 0) sacrificeWait--;
         if (challenger != null) {
-            if (!protecting && (++protectTicks > 40 || !challenger.isAlive() || !challenger.predator().threatens(protectedChild))) {
-                challenger = protectedChild = null; decision = "approach_unavailable";
+            if (!protecting) {
+                // Approaching but not yet taunting: give up if it drags on, the predator died, or it stopped hunting anything (observable; never reads its target).
+                if (++protectTicks > 40 || !challenger.isAlive() || !challenger.predator().active()) {
+                    challenger = protectedChild = null; decision = "approach_unavailable";
+                }
             }
             return;
         }
-        if (sacrificeWait > 0) { sacrificeWait--; return; }
-        if (++sacrificeCheck < 10) return;
-        sacrificeCheck = 0;
+        if (pendingCarryPredator == null) return;
+        boolean bound = entity.family().carry().bound();
+        if (bound) { pendingCarrySeen = true; return; }
+        if (!pendingCarrySeen && entity.level().getGameTime() - pendingCarryArmedAt < PENDING_CARRY_GRACE) return;
+        var predator = pendingCarryPredator;
+        pendingCarryPredator = null; pendingCarrySeen = false;
+        if (predator.isAlive()) consider(predator, false);
+    }
+    /**
+     * Called from {@code Reactions.Threat.scan()} before a sighted predator would trigger an ordinary flee: common-sense inference
+     * only (AGENTS.md §3 目击原则), never a read of the predator's own target. Checks whether this parent's remembered child
+     * ({@code perception/CompanionMemory}) is endangered by a visibly hunting predator close to where it was last seen; declines when
+     * sacrifice is unavailable, nothing is endangered, or a carryable young is at hand (M1: {@code ParentCarry} takes its turn —
+     * never a closing-time forecast, only the real outcome matters: see {@link #clock}). Returns true once protection is accepted
+     * or already under way, so the caller skips the flee.
+     */
+    public boolean consider(LivingEntity predator) { return consider(predator, true); }
+
+    /** {@code allowCarryTurn=false} is {@link #clock}'s one reconsideration after a deferred carry flight actually ended: it never
+     *  defers a second time, so a carryable young still sitting unclaimed cannot stall both systems forever. */
+    private boolean consider(LivingEntity predator, boolean allowCarryTurn) {
+        if (challenger != null) return true;
+        if (!(predator instanceof YukkuriEntity hunter) || sacrificeWait > 0) return false;
         if (!YukkuriConfig.SACRIFICE.get() || !entity.isAlive() || !entity.family().adult() || entity.body().dying() || entity.life().isSleeping()
                 || entity.profile().dangerToYukkuri() || entity.profile().houseBody() || entity.inert()
                 || entity.family().carry().bound()) {
             danger = "none"; decision = "unavailable"; chance = 0; physicalBlock = protectBlock(); decided = false;
-            return;
+            return false;
         }
-        var predators = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(14, 4, 14), p -> p.profile().dangerToYukkuri()
-                && p.predator().active() && Senses.sees(entity, p));
-        Set<Danger> present = new HashSet<>();
-        for (var predator : predators) {
-            var prey = predator.predator().prey();
-            if (prey != null && prey != entity && isMyChild(prey) && entity.life().canRecognize(prey) && Senses.sees(entity, prey))
-                present.add(new Danger(predator.getUUID(), prey.getUUID()));
+        if (!hunter.predator().active()) {
+            decidedDangers.removeIf(d -> d.predator().equals(hunter.getUUID()));
+            danger = "none"; decision = "waiting"; chance = 0; decided = false;
+            return false;
         }
-        decidedDangers.retainAll(present);
-        if (present.isEmpty()) {
-            danger = "none"; decision = "waiting"; chance = 0; physicalBlock = protectBlock(); decided = false;
+        var remembered = entity.component(YukkuriComponents.COMPANION_MEMORY).nearest(CompanionMemory.Relation.CHILD);
+        if (remembered == null || !menaces(hunter, remembered)) {
+            danger = "none"; decision = "waiting"; chance = 0; decided = false;
+            return false;
         }
-        for (var predator : predators) {
-            var prey = predator.predator().prey();
-            if (prey == null) continue;
-            var danger = new Danger(predator.getUUID(), prey.getUUID());
-            if (!present.contains(danger)) continue;
-            this.danger = "#" + predator.getId() + "->#" + prey.getId();
-            physicalBlock = protectBlock();
-            chance = protectChance(prey);
-            if (!decidedDangers.add(danger)) { decided = true; continue; }
-            decided = false; decision = "pending";
-            int chance = protectChance(prey);
-            int roll = entity.getRandom().nextInt(100);
-            GameplayLog.event(entity, "grief", "protection decision predator={} child={} chance={} roll={} physicalBlock={} nutrition={} energy={} health={}",
-                    predator.getUUID(), prey.getUUID(), chance, roll, physicalBlock,
-                    entity.life().nutrition(), entity.life().energy(), entity.getHealth());
-            if (roll >= chance) {
-                entity.life().personality().decided("protect_child_declined");
-                decision = "declined"; decided = true;
-                sacrificeWait = 0;
-                return;
+        if (allowCarryTurn && entity.family().carry().flightCandidate()) {
+            // Arm once per hunter: the 5-tick threat scan must not refresh the grace, or a carry that never binds would block protection forever.
+            if (pendingCarryPredator != hunter) {
+                pendingCarryPredator = hunter; pendingCarrySeen = false; pendingCarryArmedAt = entity.level().getGameTime();
             }
-            if (physicalBlock.equals("none")) {
-                challenger = predator; protectedChild = prey; protectTicks = tauntTicks = 0;
-                entity.life().personality().decided("protect_child");
-                decision = "approaching"; decided = true;
-                GameplayLog.event(entity, "grief", "protection approach predator={} child={} chance={}",
-                        predator.getUUID(), prey.getUUID(), chance);
-                return;
-            }
+            danger = "none"; decision = "carry_turn"; chance = 0; decided = false;
+            return false;
+        }
+        // Resolve the live remembered child before touching decidedDangers: a dead or unloaded entry must not lock out a later,
+        // still-living sibling under the same predator (M4).
+        if (!(level().getEntity(remembered.id()) instanceof YukkuriEntity child) || !child.isAlive()) {
+            danger = "none"; decision = "waiting"; chance = 0; decided = false;
+            return false;
+        }
+        var dangerKey = new Danger(hunter.getUUID(), remembered.id());
+        danger = "#" + hunter.getId() + "->child#" + remembered.id();
+        physicalBlock = protectBlock();
+        chance = protectChance();
+        if (decidedDangers.contains(dangerKey)) { decided = true; return false; }
+        decidedDangers.add(dangerKey);
+        decided = false; decision = "pending";
+        int roll = entity.getRandom().nextInt(100);
+        GameplayLog.event(entity, "grief", "protection decision predator={} child={} chance={} roll={} physicalBlock={} nutrition={} energy={} health={}",
+                hunter.getUUID(), remembered.id(), chance, roll, physicalBlock, entity.life().nutrition(), entity.life().energy(), entity.getHealth());
+        if (roll >= chance) {
+            entity.life().personality().decided("protect_child_declined");
+            decision = "declined"; decided = true;
+            return false;
+        }
+        if (!physicalBlock.equals("none")) {
             decision = "divert_blocked"; decided = true;
-            GameplayLog.event(entity, "grief", "protection diversion refused predator={} child={} chance={}",
-                    predator.getUUID(), prey.getUUID(), chance);
+            GameplayLog.event(entity, "grief", "protection diversion refused predator={} child={} chance={}", hunter.getUUID(), remembered.id(), chance);
+            return false;
         }
+        challenger = hunter; protectedChild = child; protectTicks = tauntTicks = 0; unseenSince = 0;
+        entity.life().personality().decided("protect_child");
+        decision = "approaching"; decided = true;
+        GameplayLog.event(entity, "grief", "protection approach predator={} child={} chance={}", hunter.getUUID(), remembered.id(), chance);
+        return true;
+    }
+    /** Common-sense trigger only: the hunter is visibly in the air (an airborne predator's own attack posture) or close to where the child was last seen. */
+    private boolean menaces(YukkuriEntity hunter, CompanionMemory.Entry remembered) {
+        return hunter.predatorFlying() || hunter.distanceToSqr(remembered.lastPos()) <= MENACE_RANGE * MENACE_RANGE;
     }
     /**
      * Project initial values for a parent deciding whether to put itself between its child and a current hunt.
      * A panic is an immediate fear signal, but never a hard veto: a willing parent may still choose a physically possible diversion. The actual predator remains free to reject the new target or catch it afterwards.
      */
-    private int protectChance(YukkuriEntity child) {
+    private int protectChance() {
         var personality = entity.life().personality();
         if (!protectBlock().equals("none")) return 0;
         return Math.round(100 * personality.helpProbability(true, true));
@@ -198,33 +252,35 @@ public final class GriefLife {
         if (entity.body().healthRatio() < .35f) return "health";
         return "none";
     }
-    private boolean isMyChild(YukkuriEntity other) {
-        return Bonds.parentOf(entity, other);
-    }
     public Goal goal() { return new ProtectionGoal(); }
     private final class ProtectionGoal extends Goal {
         ProtectionGoal() { setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
         @Override public boolean canUse() { return challenger != null && valid(); }
+        /** Ends on the 160-tick cap, the predator going unseen for a short bound, or a successful divert (M3: no target read). */
         private boolean valid() {
             return entity.isAlive() && !entity.inert() && !entity.body().dying() && !entity.isPassenger()
                     && !entity.isOnFire() && !entity.isInWaterOrBubble() && !entity.isCommandPlaying() && !entity.operations().active()
                     && challenger != null && challenger.isAlive() && protectedChild != null && protectedChild.isAlive()
-                    && (challenger.predator().threatens(protectedChild) || decision.equals("diverted") && challenger.predator().pursuing(entity)) && protectTicks < 160 && protectBlock().equals("none")
+                    && protectTicks < 160 && protectBlock().equals("none")
+                    && (decision.equals("diverted") || unseenSince == 0 || entity.level().getGameTime() - unseenSince < UNSEEN_BOUND)
                     && (!protecting || !entity.isPanicking());
         }
         @Override public boolean canContinueToUse() { return valid(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void start() { protecting = true; entity.beginProtectionApproach(); entity.life().interrupt(); }
+        @Override public void start() { protecting = true; unseenSince = 0; entity.beginProtectionApproach(); entity.life().interrupt(); }
         @Override public void tick() {
             protectTicks++;
             entity.getLookControl().setLookAt(challenger,30,30);
+            boolean seen = Senses.sees(entity, challenger);
+            if (seen) unseenSince = 0;
+            else if (unseenSince == 0) unseenSince = entity.level().getGameTime();
             if (decision.equals("diverted")) {
                 // The frightened puff holds until its clip's own flee beat (its nerve gives as it glances away), then it runs.
                 if (++tauntTicks >= tauntHoldTicks()) { entity.fleeFrom(challenger); protectTicks = 160; }
                 return;
             }
             // Ground distance: a hunter stooping at the child is 4-5 blocks above the defender, and the puff must still reach it.
-            if (entity.position().subtract(challenger.position()).horizontalDistanceSqr() > 36 || !Senses.sees(entity, challenger)) {
+            if (entity.position().subtract(challenger.position()).horizontalDistanceSqr() > 36 || !seen) {
                 tauntTicks = 0;
                 if(protectTicks % 10 == 1) entity.getNavigation().moveTo(challenger,1.15);
                 return;
@@ -259,7 +315,7 @@ public final class GriefLife {
                 decision = "interrupted";
                 GameplayLog.event(entity,"grief","protection interrupted ticks={} predator={} child={}",protectTicks,challenger==null?null:challenger.getUUID(),protectedChild==null?null:protectedChild.getUUID());
             }
-            challenger = protectedChild = null; protecting = false; tauntTicks = 0;
+            challenger = protectedChild = null; protecting = false; tauntTicks = 0; unseenSince = 0;
             entity.getNavigation().stop();
         }
     }

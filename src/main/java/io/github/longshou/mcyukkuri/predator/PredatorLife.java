@@ -469,7 +469,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** A parent steps in front of its child (grief/GriefLife sacrifice): the chase turns to the parent if the predator would hunt it. */
     public boolean threatens(YukkuriEntity child) {
-        return prey() == child || prey() == null && bittenPrey == child && level().getGameTime() - bittenAt < 100;
+        return pursuing(child) || prey() == null && bittenPrey == child && level().getGameTime() - bittenAt < 100;
     }
     public boolean divert(YukkuriEntity shield, YukkuriEntity child) {
         if (!threatens(child) || !readyExceptMeal() || !animal.family().adult() || !CombatCourage.willing(animal)

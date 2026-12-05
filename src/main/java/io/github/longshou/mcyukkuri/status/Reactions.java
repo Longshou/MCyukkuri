@@ -319,9 +319,9 @@ public final class Reactions {
                     know(best, now);
                     fright(best, 80);
                     StatusEvents.note(y, "alarm threat #" + best.getId());
-                    if (!response.homeTactic(best)) fleeFromPredator(best);
+                    if (!response.homeTactic(best) && !y.grief().consider(best)) fleeFromPredator(best);
                     warnKin(best, false);
-                } else if ((d <= 4 || hunting) && !response.homeTactic(best)) fleeFromPredator(best);
+                } else if ((d <= 4 || hunting) && !response.homeTactic(best) && !y.grief().consider(best)) fleeFromPredator(best);
             }
         }
         /** Preserve the existing panic/FleeGoal route for predators; cruel residents use this goal's direct retreat. */
