@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | PD-29 分批摆渡：帽船分两趟渡全家过河 | `.worktrees/wp-ferry-trips` | aquatic/SetOut.java aquatic/AquaticGoal.java aquatic/Ferry.java aquatic/Cruise.java family/FamilyTether.java scripts/museum_scenarios_parts(PD-29) |
-| 亲油先受惊时也要经过护崽判断（sacrifice 余下失败） | `.worktrees/wp-sacrifice-panic-path` | social/GriefLife.java status/Reactions.java family/ParentCarry.java |
 
 ## 计划与优先级（12-05）
 
