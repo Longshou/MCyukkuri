@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| PD-29 余下：不抓正在自己上岸的孩子；带崽上岸被拒时改常规上岸 | `.worktrees/wp-ferry-landing` | aquatic/Ashore.java aquatic/Waters.java |
 
 ## 计划与优先级（12-05）
 
