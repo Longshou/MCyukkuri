@@ -28,6 +28,7 @@ import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.TimelineClock;
+import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Release;
@@ -212,6 +213,8 @@ public final class ParentCarry {
     private long flightUntil, childUntil, callUntil;
     private boolean flightThreat;
     private UUID flightTarget;
+    /** The child just chosen has not been walked toward yet: the reach turns on the spot to face it before it starts walking. */
+    private boolean reachFacing;
     /** Where the bound threat flight is (null: none, see {@link #flightGoal}), when it was armed, its trips so far and the danger it flees. */
     private Leg leg;
     private long armedAt;
@@ -1634,6 +1637,7 @@ public final class ParentCarry {
         childUntil = 0;
         callUntil = 0;
         flightTarget = null;
+        reachFacing = false;
         if (threat != null) bind(threat, Leg.GATHER, cause, trip);
     }
 
@@ -1680,9 +1684,10 @@ public final class ParentCarry {
     }
 
     /**
-     * Flight gathers one reachable young at a time at the urgent gait (for threats) or ordinary approach (for shelter). Each child
-     * fetched gets its own travel allowance bounded by the threat's closing time; the parent's patience only decides whether another
-     * child is started. A parent that leaves a child behind in danger plays the look-back beat first.
+     * Flight gathers one reachable young at a time at the urgent gait (for threats) or ordinary approach (for shelter). She turns on
+     * the spot to face the child before she walks, and that turn counts in the reach. Each child fetched gets its own travel allowance
+     * bounded by the threat's closing time; the parent's patience only decides whether another child is started. A parent that leaves
+     * a child behind in danger plays the look-back beat first.
      */
     public boolean tickFlight(LivingEntity threat) {
         if (flightUntil == 0) return false;
@@ -1708,17 +1713,38 @@ public final class ParentCarry {
         if (next == null) { logNoCandidate(); return leaveBehind(threat); }
         double pace = BodyAbility.of(carrier).walkSpeed() * (flightThreat ? URGENT_GAIT : 1.1);
         long travel = CarryGeometry.motionTicks(carrier.position().distanceTo(next.position()), pace);
-        if (lifting == null && closing < travel) return leaveBehind(threat);
-        if (!next.getUUID().equals(flightTarget)) {
+        float heading = SurfaceApproach.yaw(carrier.position(), next.position());
+        boolean fresh = !next.getUUID().equals(flightTarget);
+        long turn = fresh || reachFacing ? turnTicks(carrier, heading) : 0;
+        if (lifting == null && closing < travel + turn) return leaveBehind(threat);
+        if (fresh) {
             if (now >= flightUntil) return leaveBehind(threat);
             flightTarget = next.getUUID();
-            childUntil = now + travel + GRAB_ALLOWANCE;
-            GameplayLog.event(carrier, "family", "carry flight reaching child={} distance={} until={}", next.getUUID(),
-                    String.format(Locale.ROOT, "%.1f", carrier.distanceTo(next)), childUntil - now);
+            reachFacing = turn > 0;
+            childUntil = now + travel + turn + GRAB_ALLOWANCE;
+            GameplayLog.event(carrier, "family", "carry flight reaching child={} distance={} until={} turn={}", next.getUUID(),
+                    String.format(Locale.ROOT, "%.1f", carrier.distanceTo(next)), childUntil - now, turn);
+        }
+        // Facing away from the child, she turns on the spot before she walks: the ground move control turns only while it moves,
+        // so a body starting a half turn carries herself further from a child standing still for the lift while the threat closes
+        // (the reach above pays for this turn in its budget). Once the walk has begun it does the remaining steering itself.
+        if (reachFacing && carrier.motor().current() == null) {
+            if (turn > 0) {
+                SurfaceApproach.turnInPlace(carrier, heading);
+                return true;
+            }
+            reachFacing = false;
         }
         if (tickPickup(next, Purpose.PROTECT) == Step.WORKING) return true;
         flightTarget = null;
+        reachFacing = false;
         return leaveBehind(threat);
+    }
+
+    /** Ticks a standing turn to {@code heading} takes at the body's own rate, to the shared facing tolerance; 0 when it already faces that way. */
+    private static long turnTicks(YukkuriEntity body, float heading) {
+        double span = Math.abs(Mth.wrapDegrees(heading - body.bodyYaw())) - Face.FACE_ARRIVED;
+        return span <= 0 ? 0 : Mth.ceil(span / BodyAbility.of(body).turnRate());
     }
 
     /** Diagnostic for a gather that found nobody to fetch: which predicate turned away each young in range, or that none were in range at all. */
@@ -1740,6 +1766,7 @@ public final class ParentCarry {
     private boolean leaveBehind(LivingEntity threat) {
         cancelUnmountedGrab();
         flightTarget = null;
+        reachFacing = false;
         // Only a flight a real threat began calls back, and only on its first trip; a threat out of sight this tick (null) is still the danger being fled.
         if (!flightThreat || trips > 1) { closeGather(); return false; }
         var walkers = leftBehind();
@@ -1787,6 +1814,7 @@ public final class ParentCarry {
         flightThreat = false;
         callUntil = 0;
         flightTarget = null;
+        reachFacing = false;
         cancelUnmountedGrab();
         GameplayLog.event(carrier, "family", "carry flight pickup ended aboard={} follow={}", ours().size(),
                 leftBehind().stream().map(Entity::getUUID).toList());
@@ -2027,7 +2055,7 @@ public final class ParentCarry {
         boolean shown = carrier.showReaction(face, strained || fleeing ? "" : "gentle",
                 fleeing ? FaceTier.Tier.MEDIUM : FaceTier.Tier.SHORT);
         if (fleeing && shown) { beatName = "pickup"; beatFace = face; beatLine = "none"; }
-        if (child.getUUID().equals(flightTarget)) flightTarget = null;
+        if (child.getUUID().equals(flightTarget)) { flightTarget = null; reachFacing = false; }
         if (strained) GameplayLog.event(carrier, "family", "carry strain hold={} child={} load={}", hold.key(),
                 child.getUUID(), load(carrier, child, hold, true));
     }
