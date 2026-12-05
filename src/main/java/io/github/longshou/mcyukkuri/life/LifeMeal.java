@@ -391,7 +391,10 @@ final class LifeMeal {
         o.beginConsumption();
         o.entity().getNavigation().stop();
         o.entity().setPersistenceRequired();
-        if (predator || !repulsive && bite.source() == null) o.entity().showAmbient("happy", "take_food", 60);
+        // A predator's bite keeps the happy face but not the take-food line: that line runs past the swallow and its gap silences
+        // the swallow's own line (fed, or the relish of a sweet bite), which is the beat the player must hear.
+        if (predator) o.entity().showAmbient("happy", "", 60);
+        else if (!repulsive && bite.source() == null) o.entity().showAmbient("happy", "take_food", 60);
         else if (repulsive) o.entity().showAmbient("bad_taste_small", "", TAKE_TICKS);
         return true;
     }
