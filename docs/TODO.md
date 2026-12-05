@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 捕食种戏弄新动作美术：叼起摔下、翅膀拍打、按住（蕾米莉亚、芙兰） | `.worktrees/wp-art-pred-tease-moves` | standards/yukkuri-library/subspecies/predator/author_species.py scripts/export_predator_assets.py standards/yukkuri-library/motions/tiers.json (exported predator outputs) |
-| TN-75 没收徽章场景主线即失败（两处表情检查） | `.worktrees/wp-badge-confiscate` | scripts/museum_scenarios_parts/06_house_town_street.py(badge_confiscate) (confiscation reaction owner TBD) |
 | 捕食种吃到甜猎物的满足台词被拿食物台词盖住，且无专属台词 | `.worktrees/wp-pred-relish-line` | life/LifeMeal.java art/dialogue (predator_meal_tasty) |
 
 ## 计划与优先级（12-05）
