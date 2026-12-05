@@ -1825,12 +1825,21 @@ public final class FamilyLife {
     /** An adult whose own BABY-stage young live at the same home: while they are unweaned she keeps near them (outings, strolls, leisure);
      *  hunger still sends her to forage through the ordinary need, and she comes back. */
     public boolean tendsUnweaned() {
-        if(!adult())return false;
+        return nearestUnweanedYoung()!=null;
+    }
+    /** The closest of this parent's own unweaned BABY young at the same home stand, else null (see {@link #tendsUnweaned}):
+     *  the stroll anchor a nursing parent's idle roam keeps within {@link io.github.longshou.mcyukkuri.life.TravelRange#nurseRadius}. */
+    public BlockPos nearestUnweanedYoung() {
+        if(!adult())return null;
         var home=entity.life().homeStand();
-        if(home==null)return false;
+        if(home==null)return null;
+        YukkuriEntity nearest=null;double best=Double.MAX_VALUE;
         for(var id:FamilyData.get(level()).children(entity.getUUID()))
-            if(level().getEntity(id) instanceof YukkuriEntity child&&child.isAlive()&&child.family().stage()==Stage.BABY&&home.equals(child.life().homeStand()))return true;
-        return false;
+            if(level().getEntity(id) instanceof YukkuriEntity child&&child.isAlive()&&child.family().stage()==Stage.BABY&&home.equals(child.life().homeStand())){
+                double d=entity.distanceToSqr(child);
+                if(d<best){best=d;nearest=child;}
+            }
+        return nearest==null?null:nearest.blockPosition();
     }
     /** A dependent young this home or nest already holds: its idle walking is inside it, so a family anchor adds nothing. */
     public boolean keptHome() { return earlyHomeStand() != null; }

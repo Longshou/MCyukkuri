@@ -59,6 +59,8 @@ public final class RoamingGoal extends Goal {
     private BlockPos draw;
     /** The family anchor and comfort band of a dependent young this stroll orbits, else null. */
     private Leash leash;
+    /** The nearest unweaned young this parent's own stroll orbits instead of the home stand, else null (see {@code FamilyLife.tendsUnweaned}). */
+    private BlockPos nurseAnchor;
     private int radius, homeRadius, elapsed, failures, roll = -1, drawRadius;
     private long nextWalk, nextExpedition, nextPlaza, nextPlayground, nextPlazaNotice;
     private TownMarkers.BadgePlaza plaza;
@@ -135,8 +137,10 @@ public final class RoamingGoal extends Goal {
             radius = leash.far();
             animal.family().tetherEdge(leash);
         }
-        // Parents of unweaned young stay near them; other adults with a home stroll around it (expeditions and migration excepted).
-        homeRadius = animal.family().tendsUnweaned() ? TravelRange.NURSE_RADIUS : radius;
+        // A parent of unweaned young strolls around the nearest one (never the home stand, which it may have left on its own
+        // nurse errand); other adults with a home stroll around it (expeditions and migration excepted).
+        nurseAnchor = animal.family().nearestUnweanedYoung();
+        homeRadius = nurseAnchor != null ? TravelRange.nurseRadius(animal) : radius;
         if (leash == null) drawToStreet(now); else draw = null;
         if (draw != null) homeRadius = drawRadius;
         destination = choose();
@@ -149,7 +153,7 @@ public final class RoamingGoal extends Goal {
             endSpell(now, "no_route");
             streetBlockedUntil = now + StreetDraw.BLOCKED_TICKS;
             draw = null;
-            homeRadius = animal.family().tendsUnweaned() ? TravelRange.NURSE_RADIUS : radius;
+            homeRadius = nurseAnchor != null ? TravelRange.nurseRadius(animal) : radius;
             destination = choose();
         }
         if (destination != null) streetMisses = 0;
@@ -252,6 +256,7 @@ public final class RoamingGoal extends Goal {
         var shelter = baby ? animal.habitat().shelter() : null;
         boolean preferInside = baby && home != null && animal.getRandom().nextInt(5) != 0;
         BlockPos anchor = baby || expedition || animal.settlement().underway() ? null
+                : nurseAnchor != null ? nurseAnchor
                 : leash != null ? leash.anchor() : draw != null ? draw : animal.life().homeStand();
         // Already outside the home range: head back toward the home instead of choosing another point out there.
         boolean outside = anchor != null && origin.distSqr(anchor) > homeRadius * homeRadius;

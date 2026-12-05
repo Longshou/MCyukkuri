@@ -15,8 +15,14 @@ public final class TravelRange {
 
     /** Singing and exercise start only this near the home: about half the adult stroll (20), so the song carries to the nest. */
     public static final int LEISURE_RADIUS = 10;
-    /** A parent of unweaned young strolls this far from them: three baby radii, inside the leisure radius, still in sight of the nest. */
+    /** How far a parent still hears a cold cry or finds its own young for a cover or a garbage-search cap: three baby radii. */
     public static final int NURSE_RADIUS = 3 * BABY_RADIUS;
+    /**
+     * A parent of unweaned young strolls this far from the nearest one at most (loosely attached, 0) or this near at least
+     * (clingy, 100), shifted by attachment in {@link #nurseRadius}: both stay under the flight gather reach
+     * ({@code family.ParentCarry.FLIGHT_GATHER_RANGE} = 6) with margin for the young's own wander before the next re-anchor.
+     */
+    public static final int NURSE_RADIUS_LOW = 2, NURSE_RADIUS_HIGH = 4;
 
     /** Whether a new leisure session may start here: no home means unrestricted (homeless and migrating ones are excluded elsewhere). */
     public static boolean nearHomeForLeisure(YukkuriEntity animal) {
@@ -31,6 +37,13 @@ public final class TravelRange {
     public static int stroll(YukkuriEntity animal) {
         return animal.family().stage() == Stage.BABY ? BABY_RADIUS
                 : (int)Math.round(20 * animal.life().personality().exploreMultiplier());
+    }
+
+    /** How far a parent that tends unweaned young ({@code FamilyLife.tendsUnweaned}) may stroll from the nearest one, shifted
+     *  between {@link #NURSE_RADIUS_HIGH} (loose) and {@link #NURSE_RADIUS_LOW} (clingy) by attachment. */
+    public static int nurseRadius(YukkuriEntity animal) {
+        double attachment = animal.life().personality().attachment() / 100.0;
+        return (int) Math.round(NURSE_RADIUS_HIGH - (NURSE_RADIUS_HIGH - NURSE_RADIUS_LOW) * attachment);
     }
 
     /** Shop stock (identity STOCK) plans no route through a doorway: it stays in its pen while a staff member holds the door open. */

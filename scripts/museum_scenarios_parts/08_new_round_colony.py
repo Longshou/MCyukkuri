@@ -1474,13 +1474,13 @@ _FLIGHT_LEAVES = r'[\s\S]*\[family\][^\n]* carry flight leaves child=\S+ left=1\
 _flight_timid = 'family_flight_timid'
 _flight_hat = 'family_flight_hat'
 _flight_scene(_flight_home, 'reimu', '捕食种靠近，亲油抱起赤油躲回窝',
-    '灵梦与两只赤油在窝外，南边饥饿的蕾米莉亚主动逼近。看亲油察觉捕食种后跑向最近的赤油、张口含进嘴里，再不减速地跑向第二只，随后径直退回窝边把孩子放到窝里；蕾米莉亚俯冲一轮后飞回远处自己的高巢，一家在窝里安定下来。',
+    '灵梦与两只赤油在窝外，南边饥饿的蕾米莉亚主动逼近。看亲油察觉捕食种后跑向最近的赤油、张口含进嘴里，再不减速地跑向第二只，随后径直退回窝边把孩子放到窝里；饥饿的捕食种追猎落到它自己的疲惫停歇或围攻，不一定飞回高巢。',
     '约 5 秒开始接抱，15 秒内回窝放下', 75, 85,
     [r'\[family\][^\n]*carry flight choice .*gather=true',
-     r'\[family\][^\n]*carry flight reaching child=\S+ distance=[1-9]',
+     r'\[family\][^\n]*carry flight reaching child=\S+ distance=\d+(?:\.\d+)?',
      r'\[family\][^\n]*carry pickup hold=mouth purpose=PROTECT\b',
      r'\[family\][^\n]*carry flight pickup ended aboard=[12]\b',
-     _ROOST_ASSIGNED, _PREDATOR_LEAVES,
+     _ROOST_ASSIGNED, _HUNT_ENDS,
      r'\[family\][^\n]*carry set down started reason=reached_nest\b',
      _FLIGHT_ORDER % ('mouth', ''), _FLIGHT_BEAT % ('pickup', 'none')],
     note='胆大又依恋的亲油（胆量 75、依恋 85）把两只都带走：两只开场都在约 2.4 格外，看跑向第二只时不减速、要抱的孩子站住等着；抱齐后直奔窝口放下（reached_nest）；捕食种有自己的高巢，俯冲后飞回，不占一家的窝。若俯冲落在抱第二只的途中，第二只留下、二趟再来接，也算正常结局。')
@@ -1507,7 +1507,7 @@ _flight_scene(_flight_hat, 'marisa', '捕食种靠近，魔理沙把赤油抱上
     '魔理沙与两只赤油在窝外，饥饿的蕾米莉亚靠近。亲油用辫子把赤油托上帽檐，一只接一只（若俯冲打断第二只抬升，会走已声明的第二趟回接或由留下的赤油自行回窝），然后径直退回窝边放下。',
     '约 5 秒开始接抱，20 秒内回窝放下', 75, 85,
     [r'\[family\][^\n]*carry flight choice .*gather=true',
-     r'\[family\][^\n]*carry flight reaching child=\S+ distance=[1-9]',
+     r'\[family\][^\n]*carry flight reaching child=\S+ distance=\d+(?:\.\d+)?',
      r'\[family\][^\n]*carry lift started hold=brim [^\n]*purpose=PROTECT\b',
      r'\[family\][^\n]*carry flight pickup ended aboard=\d\b',
      _ROOST_ASSIGNED, _HUNT_ENDS,
