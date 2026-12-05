@@ -19,8 +19,9 @@ public final class TravelRange {
     public static final int NURSE_RADIUS = 3 * BABY_RADIUS;
     /**
      * A parent of unweaned young strolls this far from the nearest one at most (loosely attached, 0) or this near at least
-     * (clingy, 100), shifted by attachment in {@link #nurseRadius}: both stay under the flight gather reach
-     * ({@code family.ParentCarry.FLIGHT_GATHER_RANGE} = 6) with margin for the young's own wander before the next re-anchor.
+     * (clingy, 100), shifted by attachment in {@link #nurseRadius}: every stroll re-anchors on that young, so the usual gap stays
+     * inside the flight gather reach ({@code family.ParentCarry.FLIGHT_GATHER_RANGE} = 6); the young's own wander can widen it
+     * until the next stroll.
      */
     public static final int NURSE_RADIUS_LOW = 2, NURSE_RADIUS_HIGH = 4;
 

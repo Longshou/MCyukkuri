@@ -1425,7 +1425,7 @@ def _flight_scene(sid, kind, title, watch, wait, bold, attach, expect, note='', 
     nest). The predator is summoned with them because with homes known earlier the babies hop home before anything happens; the 4 s
     scene-start hold lets the player watch from the first tick. The player sees the notice, the urgent run to the nearest baby, the lift,
     the run to the nest and the set-down (the hat scene may need the declared second trip when a dive cuts short the second brim lift),
-    then the predator flies back to its roost."""
+    then the hunt ends at one of its visible stops: a kill and meal, a rest landing after exhaustion, a fight, or the flight back to its roost."""
     parent = uid(sid, 'mother')
     fam = _FLIGHT_FAM[kind]
     # A beat line pairs the face shown with the face declared: any family beat where they differ fails the run.
@@ -1458,7 +1458,6 @@ def _flight_scene(sid, kind, title, watch, wait, bold, attach, expect, note='', 
 # The predator has its own roost (a nest far on the other side): after the hunt it flies back to it (or perches on a far tree when
 # the pursuit ended with energy to spare), so it never claims the family's nest.
 _ROOST_ASSIGNED = r'\[home\] remilia [^\n]*assigned kind=care\b'
-_PREDATOR_LEAVES = r'\[predator\] remilia [^\n]*activity started; task=(?:RETURN|PERCH)\b'
 # A hunt that bit the left young ends in one of its visible stops: the kill and the meal, the mother stepping in front of it (taunt:
 # a defender who turns the chase into a fight), the hunter's own exhaustion (it comes down at its rest line, energy 0-14, also after finishing a wounded prey
 # it stooped at below the line), or the flight back to its roost.
@@ -1483,7 +1482,7 @@ _flight_scene(_flight_home, 'reimu', '捕食种靠近，亲油抱起赤油躲回
      _ROOST_ASSIGNED, _HUNT_ENDS,
      r'\[family\][^\n]*carry set down started reason=reached_nest\b',
      _FLIGHT_ORDER % ('mouth', ''), _FLIGHT_BEAT % ('pickup', 'none')],
-    note='胆大又依恋的亲油（胆量 75、依恋 85）把两只都带走：两只开场都在约 2.4 格外，看跑向第二只时不减速、要抱的孩子站住等着；抱齐后直奔窝口放下（reached_nest）；捕食种有自己的高巢，俯冲后飞回，不占一家的窝。若俯冲落在抱第二只的途中，第二只留下、二趟再来接，也算正常结局。')
+    note='胆大又依恋的亲油（胆量 75、依恋 85）把两只都带走：两只开场都在约 2.4 格外，看跑向第二只时不减速、要抱的孩子站住等着；抱齐后直奔窝口放下（reached_nest）；捕食种有自己的高巢，不占一家的窝，追猎可能以它的疲惫落地、吃食或飞回高巢结束。若俯冲落在抱第二只的途中，第二只留下、二趟再来接，也算正常结局。')
 _flight_scene(_flight_timid, 'reimu', '捕食种靠近，胆小的亲油只带走一只',
     '灵梦与两只赤油在窝外，饥饿的蕾米莉亚靠近。亲油胆小又不太依恋（胆量与依恋 31），只来得及含起一只，就停步回头喊一声再逃回窝，另一只自己跟着跑。',
     '约 5 秒开始接抱，15 秒内回窝放下', 31, 31,
