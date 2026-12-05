@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 捕食种戏弄新动作美术：叼起摔下、翅膀拍打、按住（蕾米莉亚、芙兰） | `.worktrees/wp-art-pred-tease-moves` | standards/yukkuri-library/subspecies/predator/author_species.py scripts/export_predator_assets.py standards/yukkuri-library/motions/tiers.json (exported predator outputs) |
 | 摆渡时叼幼失败被误当作带幼起跳被拒；PD-07 团聚只一次的禁止项永不命中 | `.worktrees/wp-carried-hop-attrib` | aquatic/Ashore.java scripts/museum_scenarios_parts/10_pond_life_topics.py(afloat_family_ashore) |
+| WT-13 sacrifice 冒烟 PROGRESS 报走停抖动（查是否可见并修） | `.worktrees/wp-sacrifice-stutter` | (owner TBD after diagnosis) |
 
 ## 计划与优先级（12-05）
 
