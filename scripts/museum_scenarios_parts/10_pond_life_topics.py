@@ -647,7 +647,9 @@ pond('rest_aboard', '体力耗尽上不了岸：先在停稳的帽船上歇一�
           '体力恢复后原本失败的上岸被重新评估（AquaticGoal.owner 的 tired 世界事实翻转）：[intent] start id=come_ashore → [intent] end id=come_ashore result=DONE → [meal] swallowed item=minecraft:apple。'
           '读 aquatic.desire 看 rest_aboard 欲望的得分与来由，得分总低于同一刻还可行的 come_ashore。' + _DESIRE_NOTE,
      reads=[('读船主', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
-     smoke=dict(ticks=8000,
+     # The window ends at the meal: one apple feeds her through the landing, and a longer tail would only watch the pond's
+     # missing food supply starve her, not this intent chain.
+     smoke=dict(ticks=2400,
                 expect=[rf'\[intent\][^\n]*uuid={_uuid_text("rest_aboard", "a")} [^\n]* start id=come_ashore [^\n]*land_food=true\b',
                         rf'\[intent\][^\n]*uuid={_uuid_text("rest_aboard", "a")} [^\n]* end id=come_ashore result=EXHAUSTED\b',
                         rf'\[aquatic\][^\n]*uuid={_uuid_text("rest_aboard", "a")} [^\n]* rest_aboard asked\b',
