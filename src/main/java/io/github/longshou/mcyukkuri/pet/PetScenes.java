@@ -62,10 +62,15 @@ public final class PetScenes {
 
     /** Action + face + line in one go; a looping action is ended after ticks, and the animal keeps glancing at look (may be null) meanwhile. */
     public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look) {
+        act(y, action, face, event, ticks, look, FaceTier.Tier.ofTicks(ticks));
+    }
+
+    /** As above with the face's hold tier given: a beat the player has just caused claims the face at least as firmly as the ambient hold it answers. */
+    public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look, FaceTier.Tier tier) {
         if (!(y.level() instanceof ServerLevel level) || !y.isAlive()) return;
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
         boolean played = action != null && y.playAction(action);
-        if (face != null) y.showReaction(face, event == null ? "" : BadgeSocial.reactionLine(y, event, look), FaceTier.Tier.ofTicks(ticks), look);
+        if (face != null) y.showReaction(face, event == null ? "" : BadgeSocial.reactionLine(y, event, look), tier, look);
         long start = y.getAnimationStartTick();
         boolean loops = played && YukkuriAction.byId(action).map(YukkuriAction::loops).orElse(false);
         if (!loops && look == null) return;
@@ -136,8 +141,9 @@ public final class PetScenes {
                 stepAway = true;
             }
         }
-        // Beat 1 (Cause): brief startle on the moment the badge is taken.
-        act(y, "startle", "surprise", "", 14, actor);
+        // Beat 1 (Cause): brief startle on the moment the badge is taken. The three beats are the answer to the player's act, so they
+        // hold at MEDIUM like the other owner-facing answers (ask, praise, treat) and displace a lingering yield or fright hold.
+        act(y, "startle", "surprise", "", 14, actor, FaceTier.Tier.MEDIUM);
         y.pet().expectBeat("confiscate_cause", "surprise", "none", style);
         final String finalStyle = style;
         final String fReactAction = reactAction, fReactFace = reactFace, fReactLine = reactLine;
@@ -148,13 +154,13 @@ public final class PetScenes {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return;
             if (finalStyle.equals("stray_run"))
                 y.mind().feeling().begin(EmotionCourse.Kind.GRIEF, .5f, actor == null ? null : actor.getUUID(), y.blockPosition());
-            act(y, fReactAction, fReactFace, fReactLine, 45, actor);
+            act(y, fReactAction, fReactFace, fReactLine, 45, actor, FaceTier.Tier.MEDIUM);
             y.pet().expectBeat("confiscate_react", fReactFace, fReactLine, finalStyle);
         });
         // Beat 3 (Ending): sulk / droop / cower, or turn round and walk/run away for a stray.
         later(y, 57, () -> {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return;
-            act(y, fEndAction, fEndFace, fEndLine, 40, fStepAway ? null : actor);
+            act(y, fEndAction, fEndFace, fEndLine, 40, fStepAway ? null : actor, FaceTier.Tier.MEDIUM);
             y.pet().expectBeat("confiscate_end", fEndFace, fEndLine, finalStyle);
             if (fStepAway && actor != null && actor.isAlive() && y.distanceToSqr(actor) <= 144) {
                 Vec3 away = y.position().subtract(actor.position()).multiply(1, 0, 1);
