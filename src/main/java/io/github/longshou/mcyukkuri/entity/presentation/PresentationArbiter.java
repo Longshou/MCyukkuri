@@ -481,10 +481,11 @@ public final class PresentationArbiter {
         };
     }
 
-    /** The face of a body in a predator's pin: closed-eye pin_cry and horrified, one switch a second, never pin_cry-cry. */
+    /** The face of a body in a predator's pin: the closed-eye impact_teary bridges the first half second (no eye jump from a
+     *  running cry), then one pin_cry is held through the whole repetitive struggle. */
     private static String pinnedFace(YukkuriEntity e) {
         int held = Pin.heldTicks(e);
-        return held < 0 ? "" : (held / 20) % 2 == 0 ? "pin_cry" : "horrified";
+        return held < 0 ? "" : held < 10 ? "impact_teary" : "pin_cry";
     }
 
     private static Presentation panic(PresentationAccess state, int panicTicks) {

@@ -206,6 +206,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean swatHit;
     /** The predator's pin in progress; the motor owns the actual hold and the prey's own goal reads it. */
     private Pin activePin;
+    /** She came down to the ground for a pin; she takes off again once that pin is over, however it ended. */
+    private boolean pinGrounded;
 
     public PredatorLife(YukkuriEntity animal) { this.animal = animal; nestBuild = new NestBuild(animal, this); }
     /** Owner alerts never outlive their server. */
@@ -1427,7 +1429,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task != Task.CLEAR_PAD) endPadPush();
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0;
         playful = false; playNips = 0;
-        playMove = lastPlayMove = null; playSameCount = 0; swatTicks = -1; swatHit = false;
+        playMove = lastPlayMove = null; playSameCount = 0; swatTicks = -1; swatHit = false; pinGrounded = false;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
         if (task != Task.LAND) pendingRest = 0;
         contactHold = false; withdrawGoal = null; flightGoal = null;
@@ -2214,8 +2216,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean cooled = ticks - lastHit >= SWOOP_GAP;
         // A pin phase that ended on the ground without its own release (an interrupt) takes off again; a pin still
         // choosing its pounce on foot keeps walking.
-        if (!animal.predatorFlying() && activePin == null
+        if (pinGrounded && !animal.predatorFlying() && activePin == null
                 && !(playMove == PredatorPlayMove.Move.PIN && pass == Pass.STOOP)) {
+            pinGrounded = false;
             animal.setPredatorFlying(true);
             setPass(Pass.APPROACH);
             playMove = null;
@@ -2404,6 +2407,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (feet == null) { playMove = PredatorPlayMove.Move.NIP; return; }
         if (landingState(true, SurfaceApproach.at(animal, feet)) == ShelfApproach.Landing.TOUCHDOWN) {
             animal.setPredatorFlying(false);
+            pinGrounded = true;
             GameplayLog.event(animal, "predator", "pin landed prey={} feet={} distance={}",
                     target.getUUID(), animal.position(), animal.distanceTo(target));
             pinStep(target);
