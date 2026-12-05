@@ -167,6 +167,7 @@ SAD_EVENTS = {
     'corpse_guard_relent', 'corpse_guard_give_up', 'corpse_eater_unwilling', 'corpse_eater_ashamed',
     'corpse_eater_tempt', 'kin_died_brief', 'ask_repeat_fear',
     'forage_beg_empty', 'forage_beg_timid', 'forage_beg_weary', 'forage_beg_giveup',
+    'dish_wait_timid',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
@@ -178,7 +179,7 @@ PROUD_EVENTS = {
     'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_food',
     'contest_won_toy', 'sumo_win', 'home_declare', 'grown', 'exam_pass',
     'lesson_praised', 'deibu_developed', 'doll_snatch_claim',
-    'ask_good_proud', 'ask_good_bluff',
+    'ask_good_proud', 'ask_good_bluff', 'dish_guard_claim',
 }
 CHEERFUL_EVENTS = {
     'fed', 'food_found', 'food_delight', 'glow', 'glow_hum', 'awake', 'nuzzle',
