@@ -23,14 +23,17 @@ import io.github.longshou.mcyukkuri.life.EscapeWater;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.MindLife;
+import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.pet.PetCommandGoal;
 import io.github.longshou.mcyukkuri.pet.PetLife;
 import io.github.longshou.mcyukkuri.predator.PredatorLife;
+import io.github.longshou.mcyukkuri.predator.PredatorPlayMove;
 import io.github.longshou.mcyukkuri.settlement.ForageGoal;
 import io.github.longshou.mcyukkuri.settlement.DenSeal;
 import io.github.longshou.mcyukkuri.settlement.ForageTrip;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Kindness;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import io.github.longshou.mcyukkuri.social.HookRescueGoal;
@@ -278,8 +281,10 @@ final class YukkuriGoals {
         @Override public void tick(){owner.directNavigation().stop();}
     }
     private final class FleeGoal extends Goal {
+        private int pinWait;
         FleeGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return owner.panicTicksValue() > 0 && !owner.predator().recoveringFlight()
+        @Override public boolean canUse() { return Pin.predatorHeld(owner) != null
+                || owner.panicTicksValue() > 0 && !owner.predator().recoveringFlight()
                 && !owner.grief().protecting() && !owner.shellRetracts() && !owner.isPassenger()
                 && !owner.family().carry().shelteredFrom(owner.getLastHurtByMob()); }
         @Override public void start() {
@@ -287,6 +292,22 @@ final class YukkuriGoals {
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() {
+            // A predator's wing-mantle owns the body: it struggles on its own clock and cries, and cannot run until let go.
+            Pin pin = Pin.predatorHeld(owner);
+            if (pin != null) {
+                owner.directNavigation().stop();
+                int interval = PredatorPlayMove.struggleInterval(owner.life().personality().boldness(),
+                        pin.attacker().species().traits().might());
+                if (++pinWait >= interval) {
+                    pinWait = 0;
+                    Pin.struggle(owner);
+                    owner.speak("plea_spare");
+                    GameplayLog.event(owner, "threat", "pin struggle predator={} held_ticks={} interval={} boldness={}",
+                            pin.attacker().getUUID(), Pin.heldTicks(owner), interval, owner.life().personality().boldness());
+                }
+                return;
+            }
+            pinWait = 0;
             if (owner.grief().protecting()) return;
             if (owner.panicTicksValue() > 100) { owner.directNavigation().stop(); return; }
             if (owner.status().reactions().threat().heldBack()) return;

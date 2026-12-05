@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
@@ -234,6 +235,9 @@ public final class PresentationArbiter {
             case ROLL->"flick_dull";
             default->"surprise";
         });
+        // Held under a predator's wing, the body cries through the hold on the hold clock; no other face interrupts it.
+        String pinnedFace=pinnedFace(e);
+        if(!pinnedFace.isEmpty())return physical(pinnedFace);
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
         // A body out of breath mid-fight pants through its fighting face; only a body at rest from the fight gasps teary (HD-04).
@@ -477,9 +481,23 @@ public final class PresentationArbiter {
         };
     }
 
+    /** The face of a body in a predator's pin: closed-eye pin_cry and horrified, one switch a second, never pin_cry-cry. */
+    private static String pinnedFace(YukkuriEntity e) {
+        int held = Pin.heldTicks(e);
+        return held < 0 ? "" : (held / 20) % 2 == 0 ? "pin_cry" : "horrified";
+    }
+
     private static Presentation panic(PresentationAccess state, int panicTicks) {
         var e = state.owner();
         return new Presentation(() -> {
+            // The panic owns nothing under a predator's hold: the body strains in place instead of running.
+            String pinned = pinnedFace(e);
+            if (!pinned.isEmpty()) {
+                state.animation(YukkuriAction.STRUGGLE);
+                state.expression(pinned);
+                state.behavior(Behaviors.FLEE);
+                return;
+            }
             if (presentPredatorFlight(state)) { state.expression("surprise"); return; }
             var seal = e.status().reactions().threat().seal();
             if (seal.pressing() && seal.finishingThreatSeal()) {
@@ -584,7 +602,8 @@ public final class PresentationArbiter {
         // while still travelling (a route or steer in hand), hold the clip through STILL_HOLD ticks of zero travel against one-tick flicker;
         // a body that has stopped shows its standing clip at once. A facility movement is not the body's walk: the facility's declared
         // behaviour keeps its own clip for the whole movement.
-        boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement() && (
+        boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
+                && Pin.heldTicks(e) < 0 && (
                 m.distanceSquared() > 0.000001 && e.onGround()
                 || holdWalk && stationary == YukkuriAction.IDLE);
         YukkuriAction action = state.requestedAction() != null ? state.requestedAction()
@@ -741,7 +760,7 @@ public final class PresentationArbiter {
         if (action != YukkuriAction.IDLE || behavior.startsWith(Behaviors.HOUSE_PREFIX) || actions == Actions.PREDATOR || e.isPassenger()) return action;
         if (reaction != null) return reaction;
         if (state.reactionTicks() > 0) action = EcologyPresentation.reaction(state.reactionEvent());
-        if (action == YukkuriAction.IDLE && e.operations().pinStruggling()) return YukkuriAction.STRUGGLE;
+        if (action == YukkuriAction.IDLE && (e.operations().pinStruggling() || Pin.heldTicks(e) >= 0)) return YukkuriAction.STRUGGLE;
         // A strong feeling still running its course (mind/EmotionCourse) shows in the idle pose: drooping, trembling, sulking.
         var felt = action == YukkuriAction.IDLE && !e.life().isSleeping() ? e.mind().feeling().idle() : null;
         if (felt != null) return felt;

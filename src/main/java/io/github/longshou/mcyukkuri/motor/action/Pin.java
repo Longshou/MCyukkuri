@@ -21,8 +21,10 @@ import net.minecraft.world.phys.Vec3;
 /** Hop behind a free body, then hold the actual contact without attaching or relocating either body.
  * The peer's Held action consumes its travel; this action alone translates the pair on supported ground. */
 public final class Pin implements Action {
+    private final YukkuriEntity attacker;
     private final YukkuriEntity target;
     private final int duration;
+    private final String logCategory;
     private final Hop hop;
     private final Vec3 landing;
     private Vec3 from, failedFrom, failedTarget;
@@ -31,10 +33,33 @@ public final class Pin implements Action {
     private Outcome result;
 
     public Pin(YukkuriEntity body, YukkuriEntity target, int duration) {
+        this(body, target, duration, "agitation");
+    }
+
+    /** The same pounce and hold as another body's own action, logged and read under {@code logCategory}. */
+    public Pin(YukkuriEntity body, YukkuriEntity target, int duration, String logCategory) {
+        this.attacker = body;
         this.target = target;
         this.duration = duration;
+        this.logCategory = logCategory;
         landing = Hop.intercept(body, target, stand(body, target));
         hop = new Hop(body, landing);
+    }
+
+    public YukkuriEntity attacker() { return attacker; }
+    /** A predator's playful pin, which the prey's own goal and face read. */
+    public boolean predator() { return "predator".equals(logCategory); }
+    /** The pin has physically landed on the target (before {@link #result()} ends it). */
+    public boolean contacted() { return contact; }
+
+    /** The predator pin holding {@code body}, or null when no predator pin holds it. */
+    public static Pin predatorHeld(YukkuriEntity body) {
+        return body.motor().current() instanceof Held held && held.pin.predator() ? held.pin : null;
+    }
+
+    /** Ticks {@code body} has spent in a predator's pin, or -1 when no predator pin holds it. */
+    public static int heldTicks(YukkuriEntity body) {
+        return body.motor().current() instanceof Held held && held.pin.predator() ? held.elapsed : -1;
     }
 
     /** Tangency of the two collision boxes along the target's rear bearing; neither body overlaps at release. */
@@ -86,7 +111,7 @@ public final class Pin implements Action {
         from = body.position();
         body.getNavigation().stop();
         hop.start(body);
-        GameplayLog.event(body, "agitation", "pounce start target={} distance={} reason=chase {}",
+        GameplayLog.event(body, logCategory, "pounce start target={} distance={} reason=chase {}",
                 target.getUUID(), from.distanceTo(landing), hop.startDetail());
     }
 
@@ -114,7 +139,7 @@ public final class Pin implements Action {
                 return refusal != null ? refusal : new Outcome.Interrupted(target.motor().startRefusal().reason());
             }
             Motor.velocity(body, Vec3.ZERO, "pin_contact");
-            GameplayLog.event(body, "agitation", "pounce land target={} distance={} gap={} reason=contact {}",
+            GameplayLog.event(body, logCategory, "pounce land target={} distance={} gap={} reason=contact {}",
                     target.getUUID(), from.distanceTo(body.position()), body.position().distanceTo(stand(body, target)),
                     hop.endDetail(new Outcome.Done("contact")));
             return new Running(duration + 1, TravelMode.CONSUMED, true);
@@ -164,7 +189,7 @@ public final class Pin implements Action {
             target.motor().cancel(target.motor().owner(), "pin_ended");
         failedFrom = body.position();
         failedTarget = target.position();
-        if (!contact) GameplayLog.event(body, "agitation", "pounce blocked target={} distance={} reason={} outcome={}",
+        if (!contact) GameplayLog.event(body, logCategory, "pounce blocked target={} distance={} reason={} outcome={}",
                 target.getUUID(), body.position().distanceTo(landing), outcome.reason(), outcome);
     }
 

@@ -114,6 +114,15 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
                 ? ability.walkSpeed() * ability.scale() * ability.grip() * body.species().traits().might() : 0;
     }
 
+    /** The horizontal step a shove from {@code body} leaves on {@code peer}: the shover's own pace lifted by its
+     *  mass ratio to the peer (half to twice) and its species' might, so a light prey skids further than a heavy one. */
+    public static double shoveSpeed(YukkuriEntity body, YukkuriEntity peer) {
+        double mass = body.getBbWidth() * body.getBbWidth() * body.getBbHeight();
+        double peerMass = peer.getBbWidth() * peer.getBbWidth() * peer.getBbHeight();
+        double ratio = Math.clamp(mass / Math.max(1E-6, peerMass), .5, 2);
+        return of(body).walkSpeed() * (5 + 3 * ratio) * body.species().traits().might();
+    }
+
     /** Holding a body scales Walk and Swim by {@code 1 - .5 * heldWidth / carrierWidth}. */
     public static double carrying(YukkuriEntity body) {
         for (var passenger : body.getPassengers())

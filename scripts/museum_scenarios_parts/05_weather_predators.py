@@ -596,6 +596,86 @@ add('pred_play_contrast', 'weather', '对照：不太饿先玩弄猎物，饿了
                verify=_verify_play_contrast))
 
 
+# Four hunters on one open dry meadow, each with its own crawling child at 9 blocks. Every child is slow, the ground is
+# dry and free and the sky above it is open, so the swat and the pin are both physically feasible for all four. The
+# first landed contact of each hunt is always the catching nip; each later playful stoop then picks nip/swat/pin from
+# that hunter's own personality, so the moves vary per individual and per roll. Four hunters (two flandre, two
+# remilia) are on stage so that one wing swat and one wing-mantle pin are near-certain to appear somewhere in a run
+# while no hunter's move is scripted; the verifier asks only for that scene-wide pair plus each child's real fate.
+_TEASE_LANES = (('north_west', 'flandre', -18, -27, -4, 20, 40),
+                ('north_east', 'remilia', 18, 9, -4, 40, 50),
+                ('south_west', 'remilia', -18, -27, 12, 25, 42),
+                ('south_east', 'flandre', 18, 9, 12, 35, 48))
+
+
+def _tease_lane(species, pred_dx, prey_dx, dz, name, friendliness, self_control):
+    """One not-very-hungry hunter (nutrition 54 sits inside the play band) and one crawling child, facing each other."""
+    return [yk('reimu', prey_dx, dz, f'{name}_prey', stage='child', nutrition=46, childhood=CHILDHOOD_CRAWLING_READY,
+               uuid=uid('pred_tease_moves', f'{name}_prey'), yaw=-90),
+            yk(species, pred_dx, dz, f'{name}_pred', yaw=90, nutrition=54, energy=98,
+               boldness=90, friendliness=friendliness, self_control=self_control,
+               uuid=uid('pred_tease_moves', f'{name}_pred'))]
+
+
+def _verify_tease_moves(window):
+    pairs = [(_uuid_text('pred_tease_moves', f'{name}_pred'), _uuid_text('pred_tease_moves', f'{name}_prey'))
+             for name, *_ in _TEASE_LANES]
+
+    def line(category, uid, rest):
+        return rf'\[{category}\] \S+ #\d+ uuid={uid} [^\n]* {rest}'
+
+    for pred, prey in pairs:
+        if not re.search(line('predator', pred, rf'prey selected target={prey} '), window):
+            return f'The hunter never selected its own child: {pred}'
+    if not re.search(r'\[predator\] \S+ #\d+ uuid=\S+ [^\n]* swat impact prey=#\d+ uuid=\S+ [^\n]* alive=(?:true|false) ', window):
+        return 'Play never landed a wing swat impact'
+    contact = re.search(r'\[predator\] \S+ #\d+ uuid=\S+ [^\n]* pounce land target=(\S+) [^\n]* reason=contact ', window)
+    if not contact:
+        return 'Play never landed a ground pin'
+    pinned = contact[1]
+    if not re.search(rf'\[predator\] \S+ #\d+ uuid=\S+ [^\n]* pin (?:press prey=#\d+ uuid={pinned}|released prey={pinned}) ',
+                     window[contact.end():]):
+        return 'The ground pin never released the child it landed on'
+    if not re.search(r'\[threat\] \S+ #\d+ uuid=\S+ [^\n]* pin struggle predator=', window):
+        return 'The pinned child never struggled in its own threat goal'
+    for pred, prey in pairs:
+        holds = [m.start() for m in re.finditer(line('action', prey, r'start id=pinned\b'), window)]
+        releases = len(re.findall(line('action', prey, r'end id=pinned\b'), window))
+        # One hold may still be genuinely running at the window's end; it is only a leak if the predator's own pin
+        # has already ended after that hold began.
+        unheld = len(holds) - releases
+        if unheld < 0 or unheld > 1:
+            return f'A finished pin left its child held ({len(holds)} holds, {releases} releases): {prey}'
+        if unheld == 1:
+            pin_ends = [m.start() for m in re.finditer(line('action', pred, r'end id=pin\b'), window)]
+            if pin_ends and pin_ends[-1] > holds[-1]:
+                return f'A finished pin left its child held ({len(holds)} holds, {releases} releases): {prey}'
+        settled = re.search(line('body', prey, r'death settled (?:into remains|without remains)'), window)
+        escaped = re.search(line('predator', pred, rf'pursuit ended; prey={prey} prey_alive=true '), window)
+        if not settled and not escaped:
+            return f'The child neither died nor ended its pursuit alive: {prey}'
+    if not re.search(r'\[meal\] \S+ #\d+ uuid=\S+ [^\n]* swallowed bodyFood', window):
+        return 'No hunter ate its kill'
+    return None
+
+
+add('pred_tease_moves', 'weather', '戏弄猎物：翅膀拍打与按住', '戏弄猎物：翅膀拍打与按住',
+    '平坦旱地上的四只不太饿、都挺凶的捕食种，各盯住九格外一只慢爬的子油。逮到后第一下总是轻咬，之后每只按自己的性子挑戏弄方式：'
+    '悬在猎物上方用翅膀拍，或落到猎物背后一把按住。被拍中的子油会被掀开、受惊逃开；被按住的会在地上挣扎求饶，过一会儿才松开再飞走。'
+    '轻咬、拍打和按倒都和真咬一样疼，玩耍时也可能把它弄死，死了就当场吃掉。看哪几只用翅膀、哪几只按住，也可读每只的日志核对它当时的选择',
+    '约 1–3 分钟', [command for name, species, pred_dx, prey_dx, dz, friendliness, self_control in _TEASE_LANES
+                    for command in _tease_lane(species, pred_dx, prey_dx, dz, name, friendliness, self_control)],
+    env=DAY, spot='pred', vantage=(0, 24),
+    reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _TEASE_LANES],
+    smoke=dict(ticks=3000, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
+               forbid=[r'\[body\][^\n]* invariant\b'],
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_tease_moves", f"{name}_prey")} ',
+                                match=r'cause=(?:mob\b|generic internal=leak)',
+                                why='a playful swat, press or nip may kill the child it is played with, and the kill is eaten at once')
+                           for name, *_ in _TEASE_LANES],
+               verify=_verify_tease_moves))
+
+
 def _tree_family(sid, height, feeding):
     mother, father = uid(sid, 'mother'), uid(sid, 'father')
     young_kin = kin_of(Mother=mother, Father=father)

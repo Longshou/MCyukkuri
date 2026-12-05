@@ -81,9 +81,11 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
+import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.action.Push;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
@@ -137,6 +139,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** The playful withdraw gives the prey a real head start: further and longer than the ordinary pull-away. */
     private static final double PLAY_WITHDRAW_DISTANCE = 10;
     private static final int PLAY_WITHDRAW_LIMIT = 120;
+    /** The authored playful clips; their beat timings are read from {@link ClipMarkers}, never restated here. */
+    private static final String SWAT_CLIP = "predator_tease_swat", PIN_CLIP = "predator_tease_pin";
     private final YukkuriEntity animal;
     private final NestBuild nestBuild;
     private final StoopProgress stoop = new StoopProgress();
@@ -194,6 +198,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      *  after it only nip, and the withdraw leg is the longer, lazier playful one. Decided once per hunt in {@link #hit}. */
     private boolean playful;
     private int playNips, playStart, playUntil;
+    /** The move this stoop's play takes, the one before it and how many identical moves ran in a row (anti-repetition). */
+    private PredatorPlayMove.Move playMove, lastPlayMove;
+    private int playSameCount;
+    /** Ticks into the current wing swat, -1 outside one; whether its one impact has been resolved. */
+    private int swatTicks = -1;
+    private boolean swatHit;
+    /** The predator's pin in progress; the motor owns the actual hold and the prey's own goal reads it. */
+    private Pin activePin;
 
     public PredatorLife(YukkuriEntity animal) { this.animal = animal; nestBuild = new NestBuild(animal, this); }
     /** Owner alerts never outlive their server. */
@@ -270,6 +282,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task == Task.PERCH && watchTicks > 0) return Behaviors.PREDATOR_PERCH;
         if (task == Task.FOUND) return nestBuild.animation();
         if (task == Task.LAND && animal.predatorFlying()) return animal.isInWaterOrBubble() ? "predator_fly" : "predator_land";
+        // A playful stoop owns its authored clip: the swat through windup, impact and recover, the pin from its pounce to its release.
+        if (swatTicks >= 0) return SWAT_CLIP;
+        if (activePin != null) return activePin.contacted() ? PIN_CLIP : YukkuriAction.HOP_LEG.id();
         if (biteTicks > 0) return "predator_bite";
         if (!animal.predatorFlying()) return null;
         return task == Task.DIVE || task == Task.THREAT_DIVE ? "predator_dive" : "predator_fly";
@@ -1412,6 +1427,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task != Task.CLEAR_PAD) endPadPush();
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0;
         playful = false; playNips = 0;
+        playMove = lastPlayMove = null; playSameCount = 0; swatTicks = -1; swatHit = false;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
         if (task != Task.LAND) pendingRest = 0;
         contactHold = false; withdrawGoal = null; flightGoal = null;
@@ -2193,6 +2209,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         passTicks++;
         animal.getLookControl().setLookAt(target, 30, 30);
         boolean cooled = ticks - lastHit >= SWOOP_GAP;
+        // A pin phase that ended on the ground without its own release (an interrupt) takes off again.
+        if (!animal.predatorFlying() && activePin == null) {
+            animal.setPredatorFlying(true);
+            setPass(Pass.APPROACH);
+            playMove = null;
+        }
         // Finishing a wounded prey: no climb above it, the next run is a low stoop straight at it.
         if (finishing() && pass == Pass.APPROACH) {
             GameplayLog.limited(animal, "predator", "finishing", 400, "finishing wounded prey with low stoops prey={} health={} energy={} distance={}",
@@ -2219,10 +2241,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (task != Task.CHASE || prey != target) return;
                 boolean high = animal.getY() >= at.y + Math.min(height, 2.5) - .3;
                 if (cooled && animal.hasLineOfSight(target)
-                        && (horizontal < 36 && (high || passTicks > 60) || horizontal < 9 && height < 2)) setPass(Pass.STOOP);
+                        && (horizontal < 36 && (high || passTicks > 60) || horizontal < 9 && height < 2)) {
+                    setPass(Pass.STOOP);
+                    // The first landed contact is always the nip; every stoop after it picks its own move.
+                    if (playful && hits >= 1) choosePlayMove(target);
+                    else playMove = null;
+                }
             }
             case STOOP -> {
                 phase(Task.DIVE);
+                if (activePin != null) { pinStep(target); return; }
+                if (playMove == PredatorPlayMove.Move.SWAT) { swatStep(target); return; }
+                if (playMove == PredatorPlayMove.Move.PIN) { pinApproach(target); return; }
                 Vec3 contact = biteApproach(target);
                 if (contact == null || !flightSweepClear(animal.position(), contact)) {
                     withdraw(contact == null ? "mouth_below_clearance" : "body_path_blocked", target, contact);
@@ -2264,6 +2294,167 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             }
         }
     }
+    /** Picks this stoop's playful move from the predator's personality and what the prey's ground allows. */
+    private void choosePlayMove(YukkuriEntity target) {
+        var p = animal.life().personality();
+        boolean swat = swatFeasible(target), pin = pinFeasible(target);
+        double satiety = Temperament.ramp(animal.life().nutrition(), playFloor(), huntLine());
+        PredatorPlayMove.Move previous = lastPlayMove;
+        int same = playSameCount;
+        playMove = PredatorPlayMove.choose(previous, same, swat, pin,
+                p.boldness(), p.friendliness(), p.selfControl(), satiety, animal.getRandom().nextDouble());
+        noteMove(playMove);
+        GameplayLog.event(animal, "predator", "play move chosen move={} swat={} pin={} last={} same={} boldness={} friendliness={} self_control={} satiety={}",
+                playMove, swat, pin, previous, same, p.boldness(), p.friendliness(), p.selfControl(), satiety);
+    }
+    /** Remembers the move actually taken, so the next selection halves it and forbids a third identical one. */
+    private void noteMove(PredatorPlayMove.Move move) {
+        if (move == lastPlayMove) playSameCount++;
+        else { lastPlayMove = move; playSameCount = 1; }
+    }
+    /** The swat needs the prey clear of water and one body's height of open air above it. */
+    private boolean swatFeasible(YukkuriEntity target) {
+        return !target.isInWaterOrBubble() && clearHeight(target.position()) >= 1.5;
+    }
+    /** The pin needs free dry ground under the prey, a prey that will not fight back and a body it can mantle. */
+    private boolean pinFeasible(YukkuriEntity target) {
+        return !target.isPassenger() && !target.isVehicle() && !target.isInWaterOrBubble()
+                && Hop.ground(target, target.position()) && !fightsBack(target)
+                && target.getBbWidth() <= animal.getBbWidth() * 1.15
+                && pinFeet(target) != null;
+    }
+    /** The nearest dry, free, supported cell within a small ring of the prey's rear stand, or null when the ground offers none. */
+    private Vec3 pinFeet(YukkuriEntity target) {
+        Vec3 stand = Pin.stand(animal, target);
+        BlockPos centre = BlockPos.containing(stand);
+        Vec3 best = null;
+        for (BlockPos cell : BlockPos.betweenClosed(centre.offset(-1, 0, -1), centre.offset(1, 0, 1))) {
+            Vec3 feet = landingFeet(cell);
+            if (feet == null || feet.distanceToSqr(stand) > 4) continue;
+            if (best == null || feet.distanceToSqr(stand) < best.distanceToSqr(stand)) best = feet;
+        }
+        return best;
+    }
+    /** One stoop of the wing swat: close on the prey, play the clip while station-keeping, resolve one impact. */
+    private void swatStep(YukkuriEntity target) {
+        phase(Task.DIVE);
+        Vec3 contact = biteApproach(target);
+        if (contact == null || !flightSweepClear(animal.position(), contact)) {
+            withdraw(contact == null ? "mouth_below_clearance" : "body_path_blocked", target, contact);
+            directFlight(animal.position().add(0, .8, 0), .85);
+            playMove = PredatorPlayMove.Move.NIP;
+            return;
+        }
+        int impact = ClipMarkers.of(SWAT_CLIP).ticks("impact", 8);
+        int recover = ClipMarkers.of(SWAT_CLIP).ticks("recover", 14);
+        if (swatTicks < 0) {
+            // The wings cannot reach from a distant approach: close first, then play the clip from this hover.
+            double hover = (animal.getBbWidth() + target.getBbWidth()) * .5 + 1.2;
+            if (animal.distanceToSqr(contact) > hover * hover) { directFlight(contact, 1.6); return; }
+            swatTicks = 0; swatHit = false;
+            GameplayLog.event(animal, "predator", "swat windup prey={} distance={} clip={} impact={} recover={}",
+                    target.getUUID(), animal.distanceTo(target), SWAT_CLIP, impact, recover);
+        }
+        directFlight(contact, swatTicks < impact ? 1.2 : .6);
+        if (swatTicks == impact && !swatHit && swatImpact(target)) return;
+        if (swatTicks > recover) {
+            swatTicks = -1; swatHit = false; playMove = null;
+            contactHold = false; withdrawGoal = null;
+            setPass(Pass.WITHDRAW);
+            if (playful && ticks >= playUntil) endPlay("budget");
+            return;
+        }
+        swatTicks++;
+    }
+    /** The single wing blow at the clip's impact tick; returns true when it killed and the hunter moved to its meal. */
+    private boolean swatImpact(YukkuriEntity target) {
+        swatHit = true;
+        double reach = (animal.getBbWidth() + target.getBbWidth()) * .5 + .35;
+        if (animal.distanceToSqr(target) > reach * reach || !animal.hasLineOfSight(target)) {
+            GameplayLog.event(animal, "predator", "swat whiffed prey={} distance={} reach={}",
+                    target.getUUID(), animal.distanceTo(target), reach);
+            return false;
+        }
+        float before = target.getHealth();
+        boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
+        boolean goesOn = target.isAlive() && !target.body().dying();
+        double shove = 0;
+        if (goesOn) {
+            shove = Motor.shove(animal, target, "predator_swat");
+            target.showReaction(YukkuriAction.STARTLE, "impact_teary", accepted ? "hurt_plea" : "afraid");
+        }
+        GameplayLog.event(animal, "predator", "swat impact prey=#{} uuid={} accepted={} damage={} health={} -> {} alive={} shove={} distance={}",
+                target.getId(), target.getUUID(), accepted, BITE_DAMAGE, before, target.getHealth(), target.isAlive(), shove, animal.distanceTo(target));
+        if (goesOn) return false;
+        swatTicks = -1; swatHit = false; playMove = null;
+        endPlay("killed");
+        rest(EAT_PAUSE, "prey_kill");
+        return true;
+    }
+    /** One stoop of the pin: dive to a dry free cell beside the prey, land, then pounce from the ground. */
+    private void pinApproach(YukkuriEntity target) {
+        phase(Task.DIVE);
+        if (!animal.predatorFlying()) { pinStep(target); return; }
+        Vec3 feet = pinFeet(target);
+        if (feet == null) { playMove = PredatorPlayMove.Move.NIP; return; }
+        if (landingState(true, SurfaceApproach.at(animal, feet)) == ShelfApproach.Landing.TOUCHDOWN) {
+            animal.setPredatorFlying(false);
+            GameplayLog.event(animal, "predator", "pin landed prey={} feet={} distance={}",
+                    target.getUUID(), animal.position(), animal.distanceTo(target));
+            pinStep(target);
+            return;
+        }
+        flyToFeet(feet, true);
+    }
+    /** A grounded pounce: close the last step on foot, then let the motor own the hold; a refusal is a real miss. */
+    private void pinStep(YukkuriEntity target) {
+        if (activePin != null) {
+            if (activePin.result() == null) return;
+            pinRelease(target);
+            return;
+        }
+        if (!target.isAlive() || target.body().dying()) return; // the pursuit end lands beside the body
+        int hold = PredatorPlayMove.pinTicks(animal.life().personality().selfControl(),
+                animal.life().personality().boldness());
+        Pin candidate = new Pin(animal, target, hold, "predator");
+        if (candidate.withinReach(animal)) {
+            if (animal.motor().run(this, candidate)) { activePin = candidate; return; }
+            var refusal = animal.motor().refusal();
+            candidate.refused(animal, refusal != null ? refusal : new Outcome.Interrupted(animal.motor().startRefusal().reason()));
+            animal.setPredatorFlying(true);
+            withdraw("pin_refused", target, target.position());
+            setPass(Pass.APPROACH);
+            playMove = null;
+            return;
+        }
+        SurfaceApproach.walk(animal, Pin.stand(animal, target), .85);
+    }
+    /** The pin ended: one last press for a hold carried to its end, then the prey is let go, or the kill goes to the meal. */
+    private void pinRelease(YukkuriEntity target) {
+        Pin pin = activePin;
+        activePin = null;
+        playMove = null;
+        boolean held = pin.contacted(), completed = pin.result() instanceof Outcome.Done;
+        if (held && completed && target.isAlive()) {
+            float before = target.getHealth();
+            boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
+            if (accepted) { animal.life().spendEnergy(2); bittenPrey = target; bittenAt = level().getGameTime(); }
+            GameplayLog.event(animal, "predator", "pin press prey=#{} uuid={} accepted={} damage={} health={} -> {} alive={}",
+                    target.getId(), target.getUUID(), accepted, BITE_DAMAGE, before, target.getHealth(), target.isAlive());
+            if (!target.isAlive() || target.body().dying()) {
+                endPlay("killed");
+                rest(EAT_PAUSE, "prey_kill");
+                return;
+            }
+        } else {
+            GameplayLog.event(animal, "predator", "pin released prey={} held={} completed={} outcome={}",
+                    target.getUUID(), held, completed, pin.result() == null ? "running" : pin.result().reason());
+        }
+        animal.setPredatorFlying(true);
+        contactHold = false; withdrawGoal = null;
+        setPass(held && completed ? Pass.WITHDRAW : Pass.APPROACH);
+        if (playful && ticks >= playUntil) endPlay("budget");
+    }
     /** One bite or combat strike at the end of a stoop; returns true when a kill moved on to its eat pause. */
     private boolean hit(YukkuriEntity target) {
         biteTicks = 16;
@@ -2279,7 +2470,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             return false;
         }
         // The first landed contact of a predation hunt decides whether it plays with this prey before the kill.
-        if (hits == 1) startPlay();
+        if (hits == 1) { startPlay(); if (playful) noteMove(PredatorPlayMove.Move.NIP); }
         if (playful) return nip(target);
         // The hunt's bite wounds only: nothing is swallowed while the prey runs, so the kill stays whole for the meal after it falls.
         boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
@@ -2336,9 +2527,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      *  running out ({@link #nip}), the pursuit ending in {@code tick}, any interruption ({@link #stop}) and a switch
      *  into combat ({@link #mode}). */
     private void endPlay(String reason) {
+        cancelPin(reason);
+        swatTicks = -1; swatHit = false; playMove = null;
         if (!playful) return;
         GameplayLog.event(animal,"predator","play ended reason={} nips={} ticks={}", reason, playNips, ticks - playStart);
         playful = false;
+    }
+    /** Every way play can end lets the held prey go: the pin's own cancel also releases the prey's Held. */
+    private void cancelPin(String reason) {
+        if (activePin == null) return;
+        activePin = null;
+        animal.motor().cancel(this, reason);
     }
     /** Prey within 8 blocks that see the pursuit bolt; seeing goes through the shared sight (view cone, no wall), not a bare ray. */
     private void alertPrey() {
@@ -2396,6 +2595,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
     }
     public void interruptFounding() { if (task == Task.FOUND) stop(); }
+    /** Hurt, fright, an order or fire ends the play and lets a held prey go. */
+    public void interrupted() { interruptFounding(); endPlay("interrupted"); }
+    /** A predator that died mid-pin leaves no prey held under it. */
+    public void releaseAtDeath() { endPlay("death"); }
     public CompoundTag save() {
         var tag = new CompoundTag(); tag.putString("Order", order.name()); tag.putInt("Cooldown", cooldown);
         tag.putBoolean("NaturalSpawn", naturalSpawn); if (commander != null) tag.putUUID("Commander", commander);

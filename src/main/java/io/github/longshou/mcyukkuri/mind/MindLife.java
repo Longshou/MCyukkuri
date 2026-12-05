@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.life.FoodTaste;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.Taste;
+import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
@@ -548,6 +549,8 @@ public final class MindLife {
             case WRAPPED -> put(hungry ? "restrained" : "comfort", hungry ? RESTRAINED / 2 : -3);
             default -> {}
         }
+        // A predator's wing-mantle restrains the body exactly as a human pin does; it is remembered under its own cause.
+        if (Pin.predatorHeld(entity) != null) put("predator_pinned", RESTRAINED);
         int cut = Integer.bitCount(entity.body().hairLoss() & 7);
         if (cut > 0) put("hair_cut", cut == 3 ? 1 : .5f);
         if (entity.settlement().groupId() != null && entity.settlement().society().dejected()

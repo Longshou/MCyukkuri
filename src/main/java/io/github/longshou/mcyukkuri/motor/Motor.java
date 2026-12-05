@@ -236,6 +236,15 @@ public final class Motor {
         return SurfaceApproach.at(body,to);
     }
 
+    /** A real horizontal shove away from {@code from}, keeping the target's fall; returns the step it applied. */
+    public static double shove(YukkuriEntity from, YukkuriEntity target, String cause) {
+        Vec3 away = target.position().subtract(from.position()).multiply(1, 0, 1);
+        away = away.lengthSqr() < 1e-6 ? from.getLookAngle().multiply(1, 0, -1) : away.normalize();
+        double speed = BodyAbility.shoveSpeed(from, target);
+        velocity(target, new Vec3(away.x * speed, target.getDeltaMovement().y, away.z * speed), cause);
+        return speed;
+    }
+
     /** Sets an entity's velocity and marks the impulse: body propulsion, host drift or a released item. */
     public static void velocity(Entity body, Vec3 v, String cause) {
         if (body == null || v == null) return;

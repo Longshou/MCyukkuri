@@ -287,12 +287,13 @@ public final class YukkuriComponents {
         ComponentSpec.ready(VIGILANCE, Vigilance::new).build(),
         ComponentSpec.ready(PREDATOR, YukkuriEntity::predator)
                 .tick(230, EcologyRoutines::tick)
-                .interrupt(Interrupt.HURT, InterruptPhase.AFTER_ATTACK_NOTIFICATIONS, 95, (c, ctx) -> c.interruptFounding())
-                .interrupt(Interrupt.FRIGHT, InterruptPhase.MAIN, 95, (c, ctx) -> c.interruptFounding())
-                .interrupt(Interrupt.COMMAND, InterruptPhase.MAIN, 95, (c, ctx) -> c.interruptFounding())
-                .interrupt(Interrupt.BURNING, InterruptPhase.MAIN, 95, (c, ctx) -> c.interruptFounding())
+                .interrupt(Interrupt.HURT, InterruptPhase.AFTER_ATTACK_NOTIFICATIONS, 95, (c, ctx) -> c.interrupted())
+                .interrupt(Interrupt.FRIGHT, InterruptPhase.MAIN, 95, (c, ctx) -> c.interrupted())
+                .interrupt(Interrupt.COMMAND, InterruptPhase.MAIN, 95, (c, ctx) -> c.interrupted())
+                .interrupt(Interrupt.BURNING, InterruptPhase.MAIN, 95, (c, ctx) -> c.interrupted())
                 .interrupt(Interrupt.PET_LOCK, InterruptPhase.MAIN, 60, (c, ctx) -> c.stop())
-                .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 50, (c, ctx) -> c.stop()).build(),
+                .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 50, (c, ctx) -> c.stop())
+                .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_CLEANUP, 30, (c, ctx) -> c.releaseAtDeath()).build(),
         ComponentSpec.ready(STATUS, YukkuriEntity::status)
                 .tick(260, StatusLife::tick)
                 .sync(StatusLife.IDENTITY)
