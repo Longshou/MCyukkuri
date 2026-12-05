@@ -2130,10 +2130,12 @@ public final class YukkuriLife {
         return true;
     }
 
-    /** Picks the stand at the dish (a free side first) and prices the walk by the route to it, not the straight line. */
+    /** Picks the stand at the dish (a free side first) and prices the walk by the route to it, not the straight line. Only the first
+     *  pick is priced: a re-pick while a body holds the stand must not keep the pursuit budget growing forever. */
     private void chooseBowlStand() {
+        boolean first = bowlStand == null;
         bowlStand = ItemContact.bowlStand(entity, targetBlock);
-        if (bowlStand == null) return;
+        if (bowlStand == null || !first) return;
         double length = SurfaceApproach.routeLength(entity, bowlStand.feet(), null);
         if (Double.isFinite(length)) pursuitLimit = Math.max(pursuitLimit, pursuitTicks + 240 + (int) Math.ceil(15 * length));
     }
