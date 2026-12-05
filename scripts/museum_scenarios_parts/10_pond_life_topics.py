@@ -721,6 +721,14 @@ pond('rescue_child', '亲油用辫子救起落水的子油和赤油', '亲油用
                                    *_rescue_smoke('rescue_child', 'c1'), *_rescue_smoke('rescue_child', 'k1')],
                 forbid=_WATER_SMOKE_FORBID, verify=water_aftermath, readout=_water_readouts('a', 'c1', 'k1')))
 
+def _reunion_once(window):
+    """The missing child is settled as reunited exactly once: a second reunion line means she went looking again."""
+    settled = (rf'\[family\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* '
+               rf'headcount settled child={_uuid_text("afloat_family_ashore", "c1")} how=reunited\b')
+    count = len(re.findall(settled, window))
+    return None if count == 1 else f'expected the reunion once, found {count}'
+
+
 pond('afloat_family_ashore', '岸上走远的赤油：清点、应答、去找再出航', '岸上走远的赤油：清点、应答、去找再出航',
      '亲油在岸边带着帽里的木棍准备出航，刚出生的赤油在她身边；赤油走开十几格、出了她的视线。她出航前数了数，发现少了一个：环顾、担心、呼唤；赤油在远处应答，她就记住它在哪（依恋高，放不下刚出生的孩子），真走到应答处找到它，要带回去的抱起带到水边，否则打招呼，然后放帽、带它上船出航。她只凭自己见过、听见过的事行动，不读赤油现在在哪',
      '约 2–3 分钟',
@@ -740,8 +748,7 @@ pond('afloat_family_ashore', '岸上走远的赤油：清点、应答、去找�
                                    rf'[\s\S]*headcount settled child={_uuid_text("afloat_family_ashore", "c1")} how=reunited\b'
                                    rf'[\s\S]*\[hat\][^\n]* placed owner={_uuid_text("afloat_family_ashore", "a")}\b[^\n]*water=true'
                                    rf'[\s\S]*\[aquatic\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* set_out complete [^\n]*aboard=1/1\b'],
-                forbid=[r'\[body\][^\n]* invariant\b', r'death settled into remains',
-                        rf'\[family\][^\n]*uuid={_uuid_text("afloat_family_ashore", "a")}[^\n]* headcount settled child=\S+ how=reunited[\s\S]*headcount settled child=\S+ how=reunited']))
+                forbid=[r'\[body\][^\n]* invariant\b', r'death settled into remains'], verify=_reunion_once))
 
 # The count (FEATURES 家庭清点, PD-40): three families set out from the west bank, each short of a child it cannot see. Whoever is not in
 # her view when she counts is noticed once (a look round, worry, a call), and what she does about it follows her own numbers. The far

@@ -3,7 +3,7 @@ import json
 import re
 import unittest
 
-from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _uuid_text, _verify_carrion, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
+from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _uuid_text, _verify_carrion, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
 from smoke_fate import fates
 
 
@@ -70,6 +70,16 @@ class PondBankPickup(unittest.TestCase):
         self.assertIsNone(_bank_pickup_retries(lift + blocked))
         self.assertIn(CHILD, _bank_pickup_retries((lift + blocked) * 2))
         self.assertIsNone(_bank_pickup_retries(lift + blocked + lift + walk + blocked))
+
+
+class AfloatFamilyAshoreReunion(unittest.TestCase):
+    def test_the_missing_child_is_settled_reunited_exactly_once(self):
+        def settled(how):
+            return (f'[family] marisa uuid={_uuid_text("afloat_family_ashore", "a")} t=12500 '
+                    f'headcount settled child={_uuid_text("afloat_family_ashore", "c1")} how={how}\n')
+        self.assertIsNone(_reunion_once(settled('answered') + settled('reunited')))
+        self.assertIn('found 2', _reunion_once(settled('reunited') + settled('reunited')))
+        self.assertIn('found 0', _reunion_once(settled('answered')))
 
 
 class PondCurrentBanks(unittest.TestCase):
