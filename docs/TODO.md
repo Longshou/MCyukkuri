@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 水生船长累到上不了岸时在停稳的帽船上歇，不再饿死 | `.worktrees/wp-rest-aboard` | aquatic/AquaticGoal.java aquatic/NightRest.java docs/features/aquatic-marisa.md |
+| 捕食种戏弄新动作美术：叼起摔下、翅膀拍打、按住（蕾米莉亚、芙兰） | `.worktrees/wp-art-pred-tease-moves` | standards/yukkuri-library/subspecies/predator/author_species.py scripts/export_predator_assets.py standards/yukkuri-library/motions/tiers.json (exported predator outputs) |
 
 ## 计划与优先级（12-05）
 
