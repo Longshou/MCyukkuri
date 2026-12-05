@@ -57,6 +57,28 @@ class InventoryAuthority(unittest.TestCase):
         _, issues = timeline.parse([log(rows)])
         self.assertTrue(issues)
 
+    # PredatorLife.takeRemains: the bite moves from the remains into the predator's mouth, and only
+    # the later swallow removes it. Report fixture: sacrifice run 2 t=6776, swallowed at t=6819.
+    SCAVENGED = ('remains feeding via=scavenge remains=00000000-0000-0000-0000-000000000009 accepted=true '
+                 'portions=0.8000001 remaining=0.8000001 -> 0.0 nutrition=56.0')
+
+    def scavenge_rows(self):
+        bite = {'item': 'body_food:fresh', 'n': 0.8000001}
+        return [state(100), state(200, hold={'mouth': [bite]}), state(300, hold={'mouth': []})]
+
+    def test_scavenged_remains_bite_explains_the_mouth_portion(self):
+        receipt = record('ev', 200, cat='predator', msg=self.SCAVENGED)
+        swallow = record('ev', 300, cat='meal', msg='swallowed bodyFood portions=0.8000001 odor=30 nutrition=56.0 -> 96.0')
+        self.assertFalse(any(f['verdict'] == 'fail' for f in checks.ledger([receipt, swallow], timeline.states(self.scavenge_rows()))))
+
+    def test_mouth_portion_needs_its_scavenge_receipt(self):
+        swallow = record('ev', 300, cat='meal', msg='swallowed bodyFood portions=0.8000001 odor=30 nutrition=56.0 -> 96.0')
+        found = checks.ledger([swallow], timeline.states(self.scavenge_rows()))
+        self.assertTrue(any(f['verdict'] == 'fail' and f['t'] == 200
+                            and f.get('items') == {'body_food:fresh': 0.8000001} for f in found))
+        refused = record('ev', 200, cat='predator', msg=self.SCAVENGED.replace('accepted=true', 'accepted=false'))
+        self.assertTrue(any(f['verdict'] == 'fail' for f in checks.ledger([refused, swallow], timeline.states(self.scavenge_rows()))))
+
 
 if __name__ == '__main__':
     unittest.main()

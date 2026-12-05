@@ -74,6 +74,10 @@ def parse_lines(lines):
         except (ValueError, TypeError) as error:
             issues.append(f'line {number}: {error}')
     records.sort(key=lambda r: (str(r['run']), r['src'], r['seq']))
+    first = {}
+    for row in records:
+        if row['k'] == 'win':
+            first.setdefault((row['run'], row['dim'], row['win']), f'{row["win"]}@{row["t"]}#{row["seq"]}')
     previous = {}
     windows = {}
     for row in records:
@@ -84,7 +88,9 @@ def parse_lines(lines):
         window_key = row['run'], row['dim'], row['win']
         if row['k'] == 'win':
             windows[window_key] = f'{row["win"]}@{row["t"]}#{row["seq"]}'
-        row['_window'] = windows.get(window_key, row['win'])
+        # Seed and scene-clear rows are logged just before their window's own start marker; they belong to that
+        # window, not to a second scope under the bare name.
+        row['_window'] = windows.get(window_key) or first.get(window_key, row['win'])
     return records, issues
 
 

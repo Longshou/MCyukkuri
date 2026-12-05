@@ -720,7 +720,7 @@ def ledger(records, samples, dense=False, raw=''):
         if drop and drop[1] in observed:
             boundary.append(dict(k='ev',u=event['uuid'],t=int(re.search(r'\bt=(\d+)',line)[1]),
                                  cat=event['cat'],msg=event['msg']))
-    explanations = [r for r in [*records, *boundary] if r['k'] == 'ev' and re.search(r'\b(eat|ate|swallow|(?:body|hunt) meal handed off|(?:interrupted|snatched) bodyFood\b[^\n]*\breturned=true\b|consum|place|pickup|interaction|interrupted item=|drop item=|shear drop; item=|poop stays a loose item|received (?:loose accessory )?item=|gathered item=|shed stem delivered|deposit home=|granary deposit|feed portion reserved|feed reserved portion dropped|feed reserved portion returned store=.*\bitem=|leaf swaddle (?:wrapped|leaf harvested item=)|feed mash prepared|feed plant harvested|feed handed to meal|nest material|pack store=|carried meal|stores (?:put|taken|spilled)|(?:junk|find|paper cover) death transfer item=|paper cover draped\b.*\bitem=|junk equipped variant=\S+ source=offer|junk removed .*destination=player item=)', r.get('msg', ''), re.I)
+    explanations = [r for r in [*records, *boundary] if r['k'] == 'ev' and re.search(r'\b(remains feeding (?:via=\S+ remains=\S+ accepted=true|carried;)|eat|ate|swallow|(?:body|hunt) meal handed off|(?:interrupted|snatched) bodyFood\b[^\n]*\breturned=true\b|consum|place|pickup|interaction|interrupted item=|drop item=|shear drop; item=|poop stays a loose item|received (?:loose accessory )?item=|gathered item=|shed stem delivered|deposit home=|granary deposit|feed portion reserved|feed reserved portion dropped|feed reserved portion returned store=.*\bitem=|leaf swaddle (?:wrapped|leaf harvested item=)|feed mash prepared|feed plant harvested|feed handed to meal|nest material|pack store=|carried meal|stores (?:put|taken|spilled)|(?:junk|find|paper cover) death transfer item=|paper cover draped\b.*\bitem=|junk equipped variant=\S+ source=offer|junk removed .*destination=player item=)', r.get('msg', ''), re.I)
                     or r['k'] == 'life' and r.get('out') == 'discarded'
                         and known(r, 'age', 'lifespan', 'item') and r['age'] >= r['lifespan']]
     explained_items = defaultdict(set)
@@ -739,9 +739,11 @@ def ledger(records, samples, dense=False, raw=''):
         if event.get('cat') == 'needs' and msg.startswith('poop stays a loose item '):
             # ToiletContact logs this only after spawning the waste item.
             items = {'mcyukkuri:yukkuri_waste'}
-        if re.match(r'(?:body|hunt) meal handed off |(?:interrupted|snatched) bodyFood\b.*\breturned=true\b', msg):
-            # The corpse or prey portion moves into the eater's mouth (traced as a body_food:<taste> item), or an interrupted or
-            # snatched mouthful goes back into its remains (LifeMeal.releaseBite, CorpseFood.give; returned=false is a real loss).
+        if re.match(r'(?:body|hunt) meal handed off |(?:interrupted|snatched) bodyFood\b.*\breturned=true\b'
+                    r'|remains feeding (?:via=\S+ remains=\S+ accepted=true|carried;)', msg):
+            # The corpse or prey portion moves into the eater's mouth (traced as a body_food:<taste> item): a meal handoff,
+            # or a predator taking a bite of world remains (PredatorLife.takeRemains), or an interrupted or
+            # snatched mouthful going back into its remains (LifeMeal.releaseBite, CorpseFood.give; returned=false is a real loss).
             items = {'body_food:*'}
         for offset in range(-2, 3):
             explained_items[event['t'] + offset].update(items)

@@ -119,6 +119,21 @@ class Checks(unittest.TestCase):
         self.assertNotEqual(timeline.scope(rows[0]), timeline.scope(rows[2]))
         self.assertNotIn('hp', timeline.states(rows)[-1]['state'])
 
+    def test_rows_before_a_window_marker_join_that_window(self):
+        # The seed and scene-clear lines are logged just before the window's own start marker (report fixture:
+        # sacrifice run 2 seq 12840/12841 before the win at 12842); they must not form a second, empty scope.
+        text = log([record('ev', 0, None, cat='seed', msg='run=1'), record('win', 0, None), state(1), state(2)])
+        rows, issues = timeline.parse([text])
+        self.assertFalse(issues)
+        self.assertEqual(len({timeline.scope(r) for r in rows}), 1)
+        self.assertEqual(timeline.scope(rows[0]), timeline.scope(rows[2]))
+
+    def test_a_window_without_a_marker_keeps_its_bare_name(self):
+        text = log([dict(record('ev', 0, None, cat='seed', msg='run=1'), win='other'), record('win', 0, None), state(1)])
+        rows, issues = timeline.parse([text])
+        self.assertEqual(timeline.scope(rows[0])[2], 'other')
+        self.assertNotEqual(timeline.scope(rows[0]), timeline.scope(rows[1]))
+
     def test_actual_recorder_null_action_vehicle_and_parent_map(self):
         rows = [state(t, act=None, int=None, veh=None, parents={'mother': None, 'father': None}) for t in (0, 1)]
         self.assertFalse(checks.progress(timeline.states(rows)))
