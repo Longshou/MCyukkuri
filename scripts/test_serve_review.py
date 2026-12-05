@@ -80,6 +80,28 @@ class ServeReviewTests(ServerCase):
             self.post(dict(id=ident, verdict='pass', title='x' * 81))
         self.assertEqual(caught.exception.code, 400)
 
+    def test_decision_answer_record_round_trip(self):
+        ident = 'decision.wp-inbox-decisions.2'
+        saved = self.post(dict(id=ident, choice='快但险', note='先做最简单的'))
+        self.assertEqual((saved['id'], saved['choice'], saved['note']), (ident, '快但险', '先做最简单的'))
+        self.assertIn('ts', saved)
+        record = self.get('/verdicts')[ident]
+        self.assertEqual((record['choice'], record['note']), ('快但险', '先做最简单的'))
+        self.assertNotIn('verdict', record)
+        for bad in (dict(id=ident), dict(id=ident, choice=''), dict(id=ident, choice='x' * 81),
+                    dict(id=ident, choice='方案 A', note='x' * 501)):
+            with self.subTest(bad=bad):
+                with self.assertRaises(HTTPError) as caught:
+                    self.post(bad)
+                self.assertEqual(caught.exception.code, 400)
+                self.assertIn('error', json.load(caught.exception))
+        # A decision id without a choice is not a pass/fail verdict either.
+        with self.assertRaises(HTTPError) as caught:
+            self.post(dict(id=ident, verdict='pass'))
+        self.assertEqual(caught.exception.code, 400)
+        self.post(dict(id='motion-bare', verdict='pass'))
+        self.assertEqual(self.get('/verdicts')['motion-bare']['verdict'], 'pass')
+
 
 class LivePlaytestTests(ServerCase):
     """No menu_payload mock: /playtest reads the checkout's TODO and runtime manifest on every request."""

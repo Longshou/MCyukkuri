@@ -1,4 +1,6 @@
 """Offline CLI boundary checks; no game, browser or capture process."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -6,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from PIL import Image
 from preview import ffmpeg_path
 
@@ -262,6 +265,75 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertIn('<b id="pending-total">4</b>', markup)
         self.assertIn('<section class="kind" id="playtest-live"', markup)
         self.assertIn('src="/preview/review/playtest.js"', markup)
+
+    def test_inbox_decision_and_manual_playtest_cards(self):
+        target = self.out/'inbox'
+        result = self.run_cli('inbox', 'add', 'motion-row', '--title', '动作条目', '--decision', '看动作',
+                              '--kind', 'motion', '--url', '../boundary/index.html')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        questions = self.base/'questions.json'
+        questions.write_text(json.dumps([
+            dict(q='先做哪一项？', options=['慢而稳', '快但险'], recommended=1),
+            dict(q='要不要保留旧入口？', options=['保留', '删除']),
+        ], ensure_ascii=False), encoding='utf-8')
+        result = self.run_cli('inbox', 'add', 'plan', '--kind', 'decision', '--title', '下一步方案',
+                              '--url', '../boundary/index.html', '--questions-json', str(questions))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.run_cli('inbox', 'add', 'scene-row', '--kind', 'playtest', '--scene', 'hat_crowd',
+                              '--title', 'PD-13 超载翻船', '--decision', '看翻船后孩子的反应')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        items = {item['id']: item for item in json.loads((target/'items.json').read_text(encoding='utf-8'))}
+        self.assertEqual(items['plan']['kind'], 'decision')
+        self.assertEqual(items['plan']['questions'][0]['recommended'], 1)
+        self.assertNotIn('url', items['scene-row'])
+        self.assertEqual((items['scene-row']['scene'], items['scene-row']['kind']), ('hat_crowd', 'playtest'))
+        self.assertIn('看翻船后孩子的反应', items['scene-row']['decision'])
+        markup = (target/'index.html').read_text(encoding='utf-8')
+        self.assertIn('data-decision-id="plan"', markup)
+        self.assertIn('data-question="2"', markup)
+        self.assertLess(markup.index('data-option="快但险"'), markup.index('data-option="慢而稳"'))
+        self.assertIn('快但险（推荐）', markup)
+        self.assertIn('src="/preview/review/decisions.js"', markup)
+        self.assertIn('data-manual-scene="hat_crowd"', markup)
+        self.assertIn('PD-13 超载翻船', markup)
+        self.assertNotIn('data-verdict-id="scene-row"', markup)
+        # 要你决定 is listed first after the live 试玩 section.
+        self.assertLess(markup.index('id="playtest-live"'), markup.index('要你决定'))
+        self.assertLess(markup.index('要你决定'), markup.index('<h2>动作<small>'))
+
+    def test_inbox_decision_and_manual_playtest_reject_missing_inputs(self):
+        result = self.run_cli('inbox', 'add', 'no-questions', '--kind', 'decision', '--title', 'T')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('--questions-json', result.stderr)
+        bad = self.base/'bad-questions.json'
+        bad.write_text(json.dumps([dict(q='Q', options=['only'])]), encoding='utf-8')
+        result = self.run_cli('inbox', 'add', 'bad', '--kind', 'decision', '--title', 'T',
+                              '--questions-json', str(bad))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('2–4 个选项', result.stderr)
+        result = self.run_cli('inbox', 'add', 'scene-row', '--kind', 'playtest', '--scene', 'hat_crowd',
+                              '--title', 'T')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('--decision', result.stderr)
+        result = self.run_cli('inbox', 'add', 'wrong-kind', '--kind', 'art', '--title', 'T',
+                              '--decision', 'D', '--scene', 'hat_crowd')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('--scene 只用于试玩条目', result.stderr)
+
+    def test_verdicts_cli_lists_decision_answers(self):
+        import preview
+        import review_verdicts
+
+        log = self.out/'verdicts.jsonl'
+        review_verdicts.append(dict(id='decision.plan.2', choice='快但险', note='先做最简单的'), log)
+        review_verdicts.append(dict(id='playtest.hat_crowd.229582efa', verdict='fail'), log)
+        with mock.patch.object(review_verdicts, 'LOG', log), mock.patch.object(sys, 'argv', ['preview.py', 'verdicts']):
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                self.assertEqual(preview.main(), 0)
+        text = buffer.getvalue()
+        self.assertIn('plan 第 2 问：快但险（备注：先做最简单的）', text)
+        self.assertIn('"playtest.hat_crowd.229582efa"', text)
 
     def test_verdict_reasons_round_trip(self):
         import review_verdicts

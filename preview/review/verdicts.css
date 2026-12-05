@@ -53,3 +53,18 @@ body.inbox { font: 16px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif
 .inbox .chip-status, .inbox .chip-new { padding: 0 .6rem; border-radius: 999px; font-size: .85rem; background: #3a3f45; color: #dde; }
 .inbox .chip-status.retest { background: #5a2b2b; color: #f3c5c5; }
 .inbox .chip-new { background: #1f4a6b; color: #bde3ff; }
+
+/* decision cards */
+.inbox .card[data-decision-id] { border-left-color: #6a8cff; transition: opacity .2s, filter .2s; }
+.inbox .card.decided { opacity: .55; filter: grayscale(1); border-left-color: #4fc08d; }
+.inbox .question { margin: .5rem 0 0; }
+.inbox .question .q { margin: 0 0 .4rem; }
+.inbox .options { display: flex; flex-wrap: wrap; gap: .45rem; }
+.inbox .option { font: inherit; padding: .3rem .85rem; border: 1px solid #5b6b78; border-radius: 999px; background: #2c3640; color: #eee; cursor: pointer; }
+.inbox .option:hover:not(:disabled) { background: #384652; }
+.inbox .option:focus-visible { outline: 2px solid #8cf; outline-offset: 2px; }
+.inbox .option[aria-pressed="true"] { background: #1f6b4a; border-color: #4fc08d; color: #fff; }
+.inbox .option:disabled { opacity: .55; cursor: default; }
+.inbox .question textarea.note { box-sizing: border-box; width: 100%; margin-top: .45rem; padding: .45rem; font: inherit; line-height: 1.4; border: 1px solid #555; border-radius: 6px; background: #1b1b1d; color: #eee; resize: vertical; }
+.inbox .question output.choice { display: block; min-height: 0; color: #ccd; }
+.inbox .question output.choice .note-text { display: block; white-space: pre-wrap; color: #bbc; }

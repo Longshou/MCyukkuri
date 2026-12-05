@@ -967,6 +967,26 @@ class InboxReader(HTMLParser):
             self.item = None
 
 
+def read_questions(path):
+    """The numbered questions of a decision item: text, 2–4 options and an optional recommended index."""
+    rows = read(Path(path))
+    if not isinstance(rows, list) or not rows:
+        raise ValueError('问题文件须为非空 JSON 数组。')
+    questions = []
+    for row in rows:
+        text, options = (row.get('q'), row.get('options')) if isinstance(row, dict) else (None, None)
+        if not isinstance(text, str) or not 0 < len(text) <= 300:
+            raise ValueError('每题须有 1–300 字的问题文本。')
+        if (not isinstance(options, list) or not 2 <= len(options) <= 4
+                or not all(isinstance(option, str) and 0 < len(option) <= 80 for option in options)):
+            raise ValueError('每题须有 2–4 个选项，每个 1–80 字。')
+        recommended = row.get('recommended')
+        if recommended is not None and (type(recommended) is not int or not 0 <= recommended < len(options)):
+            raise ValueError('推荐项编号须在选项范围内。')
+        questions.append(dict(q=text, options=options, **({'recommended': recommended} if recommended is not None else {})))
+    return questions
+
+
 def inbox(args):
     target = OUT/'inbox'
     target.mkdir(parents=True, exist_ok=True)
@@ -975,16 +995,43 @@ def inbox(args):
         from review_verdicts import validate_id
 
         validate_id(args.id)
-        item = dict(id=args.id, title=args.title, url=args.url, decision=args.decision)
+        item = dict(id=args.id, title=args.title)
+        if args.decision is not None:
+            item['decision'] = args.decision
+        if args.url is not None:
+            item['url'] = args.url
+        kind = args.kind
         if entry := args.entry:
             validate_id(entry)
+            if args.scene or args.questions_json:
+                raise ValueError('--entry 不能与 --scene 或 --questions-json 合用。')
             if not any(row['id'] == entry and row['tag'] == 'look-only'
                        for row in read(OUT/'entries.json')['entries']):
                 raise ValueError(f'Unknown look-only player entry: {entry}')
             item.update(url=args.url or '../player.html?'+urlencode({'entry': entry}), entry=entry)
+        if args.scene is not None:
+            if kind not in (None, 'playtest'):
+                raise ValueError('--scene 只用于试玩条目。')
+            validate_id(args.scene)
+            kind = 'playtest'
+            item['scene'] = args.scene
+        if args.questions_json is not None:
+            if kind not in (None, 'decision'):
+                raise ValueError('--questions-json 只用于决定条目。')
+            kind = 'decision'
+            item['questions'] = read_questions(args.questions_json)
+        if kind == 'decision':
+            if 'questions' not in item:
+                raise ValueError('决定条目须用 --questions-json 提供问题。')
+        else:
+            if not item.get('decision'):
+                raise ValueError('条目须用 --decision 写明要用户决定什么。')
+            if not item.get('url') and not item.get('entry') and not item.get('scene'):
+                raise ValueError('条目须用 --url、--entry 或 --scene 提供链接。')
+        kind = kind or infer_kind(item)
         if args.look_only or entry:
             item['tag'] = 'look-only'
-        item['kind'] = getattr(args, 'kind', None) or infer_kind(item)
+        item['kind'] = kind
         items = [old for old in items if old['id'] != args.id] + [item]
     else:
         items = [item for item in items if item['id'] != args.id]
@@ -1010,14 +1057,16 @@ def read_inbox(target):
     return []
 
 
-KINDS = {'motion': '动作', 'art': '美术', 'playtest': '试玩'}
+KINDS = {'decision': '要你决定', 'motion': '动作', 'art': '美术', 'playtest': '试玩'}
 REVIEWABLE = ('motion', 'art')
 
 
 def infer_kind(item):
     """Best guess of an inbox item's kind from its entry, url, id and text."""
-    url, ident = item.get('url', ''), item['id']
-    if 'playtest' in ident or 'playtest' in url:
+    if item.get('questions'):
+        return 'decision'
+    url, ident = item.get('url') or '', item['id']
+    if item.get('scene') or 'playtest' in ident or 'playtest' in url:
         return 'playtest'
     if item.get('entry') or re.search(r'(player|viewer)\.html', url) or 'motion' in ident + url:
         return 'motion'
@@ -1054,27 +1103,66 @@ def inbox_card(item, image):
     badge = '<span class="badge">待审</span>' if reviewable else ''
     verdict = f'<div data-verdict-id="{ident}" data-kind="{kind}"></div>' if reviewable else ''
     return (f'<article class="card"{status}>{thumb}<h3>{E(item["title"])}</h3>'
-            f'<p class="decision">要你决定：{E(item["decision"])}</p>'
+            f'<p class="decision">要你决定：{E(item.get("decision", ""))}</p>'
             f'<div class="meta"><a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a>{badge}</div>'
             f'{verdict}</article>')
+
+
+def decision_card(item):
+    """A question set: numbered options (recommended first) and a free note per question, answered through /verdict."""
+    link = (f'<a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a>'
+            if item.get('url') else '')
+    questions = []
+    for number, question in enumerate(item['questions'], 1):
+        options = list(enumerate(question['options']))
+        if 'recommended' in question:
+            options.sort(key=lambda pair: pair[0] != question['recommended'])
+        buttons = ''.join(
+            f'<button type="button" class="option" data-option="{E(text, quote=True)}" aria-pressed="false">'
+            f'{E(text)}{"（推荐）" if index == question.get("recommended") else ""}</button>'
+            for index, text in options)
+        questions.append(
+            f'<div class="question" data-question="{number}"><p class="q">{number}. {E(question["q"])}</p>'
+            f'<div class="options">{buttons}</div>'
+            f'<textarea class="note" rows="2" maxlength="500" placeholder="备注（可选，最多 500 字）"'
+            f' aria-label="第 {number} 问备注"></textarea><output class="choice" role="status"></output></div>')
+    return (f'<article class="card" data-decision-id="{E(item["id"], quote=True)}"><h3>{E(item["title"])}</h3>'
+            f'<div class="meta">{link}</div>{"".join(questions)}</article>')
+
+
+def playtest_card(item):
+    """A manually listed playtest scene; playtest.js resolves its runtime commit and verdict id with the live rows."""
+    link = (f'<a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a>'
+            if item.get('url') else '')
+    watch = f'<p class="decision">看点：{E(item.get("decision", ""))}</p>' if item.get('decision') else ''
+    return (f'<article class="card" data-manual-scene="{E(item["scene"], quote=True)}"'
+            f' data-title="{E(item["title"], quote=True)}"><h3>{E(item["title"])}</h3>'
+            f'<div class="meta"><span class="chip-new">手动登记</span>{link}</div>{watch}'
+            '<div class="manual-verdict"></div></article>')
 
 
 def write_inbox_page(target, items, entries=()):
     out = target.parent
     sections = []
     for kind, name in KINDS.items():
-        group = [item for item in items if (item.get('kind') or infer_kind(item)) == kind]
+        # Manually listed scenes ride along with the live 试玩 section; their runtime-commit verdict ids are filled in
+        # by playtest.js along with the live rows.
+        group = [item for item in items if (item.get('kind') or infer_kind(item)) == kind
+                 and not (kind == 'playtest' and item.get('scene'))]
         if not group:
             continue
         count = (f'待审 <span class="pending-count">{len(group)}</span> / 共 {len(group)}'
                  if kind in REVIEWABLE else f'共 {len(group)}')
-        cards = ''.join(inbox_card(dict(item, kind=kind), thumbnail(out, item, entries)) for item in group)
+        cards = (''.join(decision_card(item) for item in group) if kind == 'decision'
+                 else ''.join(inbox_card(dict(item, kind=kind), thumbnail(out, item, entries)) for item in group))
         sections.append(f'<section class="kind" data-kind="{kind}"><h2>{name}<small>{count}</small></h2>'
                         f'<div class="cards">{cards}</div></section>')
     pending = sum(1 for item in items if (item.get('kind') or infer_kind(item)) in REVIEWABLE)
-    # The in-game 待看 rows are filled in by playtest.js from the server's /playtest at page load.
+    # The in-game 待看 rows and the manually listed scenes are filled in by playtest.js from the server's /playtest.
+    manuals = ''.join(playtest_card(item) for item in items
+                      if (item.get('kind') or infer_kind(item)) == 'playtest' and item.get('scene'))
     sections.insert(0, '<section class="kind" id="playtest-live" data-kind="playtest"><h2>试玩（游戏内待看）<small>读取中…</small></h2>'
-                       '<div class="cards"></div></section>')
+                       f'<div class="cards">{manuals}</div></section>')
     body = ''.join(sections)
     head = (f'<header><h1>待你查看</h1><span>待审 <b id="pending-total">{pending}</b> 项</span>'
             '<label class="filter"><input type="checkbox" id="only-pending"> 只看待审</label>'
@@ -1083,7 +1171,8 @@ def write_inbox_page(target, items, entries=()):
            '<meta name="viewport" content="width=device-width,initial-scale=1"><title>待你查看</title>'
            f'<link rel="stylesheet" href="/preview/review/verdicts.css"><body class="inbox">{head}<main>{body}</main>'
            '<script type="module" src="/preview/review/verdicts.js"></script>'
-           '<script type="module" src="/preview/review/playtest.js"></script></body></html>')
+           '<script type="module" src="/preview/review/playtest.js"></script>'
+           '<script type="module" src="/preview/review/decisions.js"></script></body></html>')
     (target/'index.html').write_text(doc, encoding='utf-8')
 
 
@@ -1096,7 +1185,7 @@ def refresh_inbox(out, entries):
                   if entry['category'] == 'performances' and 'clip' in entry}
     items = read_inbox(target)
     for item in items:
-        url = item['url']
+        url = item.get('url') or ''
         viewer = re.fullmatch(r'\.\./([\w-]+)/viewer\.html\?(.+)', url)
         if viewer and viewer[1] == item['id']:
             source = out/viewer[1]/'topic.json'
@@ -1105,7 +1194,7 @@ def refresh_inbox(out, entries):
                 inputs = argparse.Namespace(**topic['inputs'])
                 entry = live_clips.get((inputs.model, inputs.clip))
                 if (entry and inputs.expression == 'auto' and viewer[2] == viewer_query(inputs)
-                        and item['decision'] == inputs.decision and item['title'] == topic['title']):
+                        and item.get('decision') == inputs.decision and item['title'] == topic['title']):
                     item.update(url='../player.html?'+urlencode({'entry': entry, 'autoplay': 1}),
                                 entry=entry, tag='look-only')
         legacy = re.fullmatch(r'C:/Program Files/Git/\.local/previews/([\w-]+/index\.html)', url)
@@ -1180,13 +1269,15 @@ def parser():
         p = ib.add_parser(action)
         p.add_argument('id')
         if action == 'add':
-            for key in ('title', 'decision'):
-                p.add_argument('--'+key, required=True)
-            link = p.add_mutually_exclusive_group(required=True)
+            p.add_argument('--title', required=True)
+            p.add_argument('--decision', help='what the user must decide (not needed for --kind decision)')
+            link = p.add_mutually_exclusive_group()
             link.add_argument('--url')
             link.add_argument('--entry', help='live player entry id for look-only review')
             p.add_argument('--look-only', action='store_true', help='mark a static page as an art item with verdict buttons')
-            p.add_argument('--kind', choices=sorted(KINDS), help='motion/art get pass/fail buttons; default inferred from url and entry')
+            p.add_argument('--kind', choices=sorted(KINDS), help='motion/art get pass/fail buttons; decision asks numbered questions; default inferred from url and entry')
+            p.add_argument('--scene', help='with --kind playtest, list this museum scene beside the live rows')
+            p.add_argument('--questions-json', help='with --kind decision, JSON file [{"q": "...", "options": [...], "recommended": 0}]')
     commands.add_parser('verdicts', help='print the latest verdict per id as JSON')
     fp = commands.add_parser('faces', help='before/after runtime faces per beat on several forms')
     fp.add_argument('topic', type=valid_topic)
@@ -1264,7 +1355,14 @@ def main():
         if args.command == 'verdicts':
             from review_verdicts import latest, LOG
 
-            print(json.dumps(latest(LOG), ensure_ascii=False, sort_keys=True, indent=2))
+            records = latest(LOG)
+            for ident, record in sorted(records.items()):
+                if not ident.startswith('decision.'):
+                    continue
+                item, _, number = ident[len('decision.'):].rpartition('.')
+                note = f'（备注：{record["note"]}）' if record['note'] else ''
+                print(f'{item} 第 {number} 问：{record["choice"]}{note}')
+            print(json.dumps(records, ensure_ascii=False, sort_keys=True, indent=2))
             return 0
         if args.command not in ('inbox', 'hub'):
             if hasattr(args, 'columns') and args.columns < 1:
@@ -1307,7 +1405,7 @@ def main():
                             else (moment_url(args) if args.command == 'moment' else f'../{args.topic}/index.html')),
                        decision=args.decision,
                        entry=moment_entry_id(args.topic) if args.command == 'moment' else None,
-                       look_only=args.command == 'viewer',
+                       look_only=args.command == 'viewer', scene=None, questions_json=None,
                        kind='motion' if args.command in ('video', 'viewer') else None))
         elif args.command == 'inbox':
             inbox(args)

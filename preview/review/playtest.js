@@ -39,6 +39,21 @@ try {
         cards.append(el('h4', {className: 'field', textContent: name}));
         for (const row of byField.get(name)) cards.append(card(row, runtime));
     }
+    // Manually listed scenes use the same runtime-commit id as the live rows; a scene already listed there is shown once.
+    const liveScenes = new Set(list.items.map(row => row.scenes[0].id));
+    for (const article of [...cards.querySelectorAll('[data-manual-scene]')]) {
+        if (liveScenes.has(article.dataset.manualScene)) {
+            article.remove();
+            continue;
+        }
+        const verdict = article.querySelector('.manual-verdict');
+        verdict.dataset.verdictId = `playtest.${article.dataset.manualScene}.${runtime}`;
+        verdict.dataset.kind = 'playtest';
+        verdict.dataset.title = article.dataset.title;
+        article.dataset.reviewable = '';
+        article.dataset.status = 'pending';
+        cards.append(article);
+    }
     section.querySelector('small').replaceChildren('待审 ', el('span', {className: 'pending-count', textContent: list.items.length}),
         ` / 共 ${list.items.length} ｜ 运行包 ${runtime}`);
     if (!list.items.length) cards.append(el('p', {textContent: '待办里没有待试玩的场景。'}));
