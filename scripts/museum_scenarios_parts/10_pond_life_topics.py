@@ -637,15 +637,15 @@ def _rest_aboard_order(window):
 
 
 pond('rest_aboard', '体力耗尽上不了岸：先在停稳的帽船上歇一会，醒来再上岸', '体力耗尽上不了岸：先在停稳的帽船上歇一会，醒来再上岸',
-     '亲油坐在离岸 3 格的自己帽船里，帽里没有木棍（赤手划水体力耗得更快）；体力只有 22，已经饿了，岸边放着一个苹果。体力低于 25 起跳能力归零，她划去能划到的岸边却怎么也跳不上去，体力耗到更低后放弃这次上岸；帽船本就停着不动、她犯困，就在帽船上躺下歇息（与夜泊同一套机制 askCarrierRest，只是发生在白天）；睡足整觉、体力恢复，起跳能力回来，原本失败的上岸被重新评估——划回岸边，这次跳上去，收帽，走去吃苹果',
+     '亲油坐在离岸 3 格的自己帽船里，帽里没有木棍（赤手划水体力耗得更快）；体力只有 22，已经饿了，岸上不远处放着一个苹果。体力低于 25 起跳能力归零，她划去能划到的岸边却怎么也跳不上去，体力耗到更低后放弃这次上岸；帽船停稳、她又犯困，就在帽船上躺下歇息（与夜泊同一套机制 askCarrierRest，只是发生在白天）；睡足整觉、体力恢复，起跳能力回来，原本失败的上岸被重新评估——这次从停稳的帽船上跳上刚才够不着的岸，收帽，走去吃苹果',
      '约 1–2 分钟（可倍速）',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('rest_aboard', 'a'), nutrition=30, energy=22, hygiene=100, rest_wait=0),
-      item('minecraft:apple', 1, bank_dx(0) - 7, 0, 'food'),
+      item('minecraft:apple', 1, bank_dx(0) - 4, 0, 'food'),
       afloat_now('a', water_at(0, 3), True)],
      note='日志顺序：[intent] start id=come_ashore（why 中 land_food=true）→ 划去岸边，起跳能力归零（ability=cannot_jump），反复换岸都上不去 → [intent] end id=come_ashore result=EXHAUSTED → '
           '[aquatic] rest_aboard asked → [sleep] begin source=fatigue full=true … carrier=true（躺下，帽内睡姿）→ [sleep] end source=fatigue full=true cause=rested … → '
           '体力恢复后原本失败的上岸被重新评估（AquaticGoal.owner 的 tired 世界事实翻转）：[intent] start id=come_ashore → [intent] end id=come_ashore result=DONE → [meal] swallowed item=minecraft:apple。'
-          '读 aquatic.desire 看 rest_aboard 欲望的得分与来由，权重固定低于 come_ashore。' + _DESIRE_NOTE,
+          '读 aquatic.desire 看 rest_aboard 欲望的得分与来由，得分总低于同一刻还可行的 come_ashore。' + _DESIRE_NOTE,
      reads=[('读船主', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
      smoke=dict(ticks=8000,
                 expect=[rf'\[intent\][^\n]*uuid={_uuid_text("rest_aboard", "a")} [^\n]* start id=come_ashore [^\n]*land_food=true\b',

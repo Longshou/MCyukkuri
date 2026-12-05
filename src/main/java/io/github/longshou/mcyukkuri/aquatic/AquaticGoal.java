@@ -421,9 +421,15 @@ final class AquaticGoal extends Goal {
         // instead, exactly as night_rest does minus the voyage (RestAboard, below come_ashore so a real way ashore always wins).
         // Waking with energy restored flips the come_ashore world's tired fact (line 392) and re-admits the failed landing.
         if (!dusk && life.drowsy() && !life.carrierRestOpen() && Waters.moored(hat)
-                && (drive().failed("come_ashore") || Waters.brimAshore(hat, body) == null))
-            out.add(Desire.of("rest_aboard", floor(num("rest_aboard_want", 40)), List.of(region(hat)),
+                && (drive().failed("come_ashore") || Waters.brimAshore(hat, body) == null)) {
+            // A real way ashore always wins: while come_ashore still competes the rest sits just below it in every band; once the
+            // landing has failed its facts, the rest is itself the way out and keeps its own weight above cruise.
+            double restWant = num("rest_aboard_want", 40);
+            double shoreWant = floor(pull);
+            if (!drive().failed("come_ashore") && shoreWant > 0) restWant = Math.min(restWant, Math.max(0, shoreWant - 1));
+            out.add(Desire.of("rest_aboard", floor(restWant), List.of(region(hat)),
                     () -> "energy=" + Math.round(life.energy()), () -> new RestAboard(body)));
+        }
         // The night is slept in the hull on still water (R6); she settles once her body is drowsy, after what pulls her ashore (young left
         // there, hunger, load) and the care of the young aboard (feed_want 55) outrank it.
         if (dusk) GameplayLog.limited(body, "aquatic", "night_rest.withheld", 600,

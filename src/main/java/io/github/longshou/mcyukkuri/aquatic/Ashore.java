@@ -264,11 +264,14 @@ final class Ashore implements Intent {
         if (route.isEmpty()) { landing = null; return null; }
         var edge = landing;
         if (route.size() > 1) return List.of(() -> new Step.Do(new Paddle(Waters.leg(route), ARRIVE)));
-        // at the landing water: paddle in against the bank, once; no hop in reach even then, and the next derive takes another
+        // at the landing water: paddle in against the bank, once; no hop in reach even then, and the next derive takes another.
+        // Only touching the bank, or already lying still with a hop the live hull admits, counts as arrived: a planning exit seen from
+        // a hull still half a block out is refused by its own arc a moment later, and that refused take-off is then asked again at
+        // every drift of the berth.
         if (!tried.add(edge.stand())) { landing = null; return paddle(hat); }
         var dock = edge.out(HullAfloat.brimToward(hat, edge.edge()));
         return List.of(() -> new Step.Do(new Paddle(() -> dock, distance -> distance <= DOCKED
-                || distance <= ARRIVE && Waters.brimAshore(hat, owner) != null && youngCanLand(hat))));
+                || distance <= ARRIVE && Waters.moored(hat) && youngCanLand(hat) && Waters.shoreHop(hat, owner) != null)));
     }
 
     /** The bank her hop reaches from here is the one she means to land on: she has no bank in mind, it lies by the food or the child she
