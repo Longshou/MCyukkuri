@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 捕食种戏弄：拍打不用星星眼（用户 12-06「过犹不及」） | `.worktrees/wp-tease-swat-face` | standards/yukkuri-library/subspecies/predator/author_species.py predator/PredatorLife.java |
 
 ## 计划与优先级（12-05）
 
