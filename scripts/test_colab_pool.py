@@ -233,6 +233,24 @@ class AllocationTests(PoolCase):
         pool.save_state(state)
         self.assertIsNone(pool.create_vm_if_needed('l4', 'demo', 'w1'))
 
+    def test_refusal_queues_when_another_callers_vm_came_up_meanwhile(self):
+        self.seed(waiters=[self.wait('w1', 1)])
+
+        def refused(kind, name, **_):
+            state = self.state()
+            state['sessions'][name] = ready_vm('mcy-tpool-l4-other')
+            pool.save_state(state)
+            raise pool.ColabUnavailableError('Allocation refused (precondition failed)')
+
+        with patch.object(pool, 'create_session', refused):
+            self.assertIsNone(pool.create_vm_if_needed('l4', 'demo', 'w1'))
+
+    def test_refusal_with_no_vm_anywhere_still_fails_the_job(self):
+        self.seed(waiters=[self.wait('w1', 1)])
+        with patch.object(pool, 'create_session', side_effect=pool.ColabUnavailableError('refused')):
+            with self.assertRaises(pool.ColabUnavailableError):
+                pool.create_vm_if_needed('l4', 'demo', 'w1')
+
     def test_colab_refusal_pauses_allocation_and_queues_on_the_ready_vms(self):
         self.set_mode('refuse_new')
         self.seed([ready_vm('mcy-tpool-l4-a')], jobs=[demo_job('job-a', 'mcy-tpool-l4-a')], waiters=[self.wait('w1', 1)])

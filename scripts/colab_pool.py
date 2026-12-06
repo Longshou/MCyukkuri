@@ -2179,6 +2179,11 @@ def block_allocation(kind, *, local):
         return block['fails']
 
 
+def ready_vm_exists(kind):
+    with file_lock(POOL_LOCK_PATH):
+        return any(s.get('ready') for s in sessions_of(load_state(), kind).values())
+
+
 def create_vm_if_needed(kind, job_kind, wait_id, *, seed_path=None, env=None):
     """Create one more warm VM of ``kind`` for a real shortage (see ``reserve_session``); returns its name or None.
 
@@ -2190,11 +2195,10 @@ def create_vm_if_needed(kind, job_kind, wait_id, *, seed_path=None, env=None):
     name = reserve_session(kind, job_kind, wait_id)
     if name is None:
         return None
-    with file_lock(POOL_LOCK_PATH):
-        have_ready = any(s.get('ready') for s in sessions_of(load_state(), kind).values())
     try:
         create_session(kind, name, seed_path=seed_path, env=env)
     except LocalCliError as error:
+        have_ready = ready_vm_exists(kind)
         fails = block_allocation(kind, local=True)
         print(f'[colab-pool] Could not start another {kind} VM: {error} (local failure {fails}/{LOCAL_ALLOC_GIVE_UP}; '
               f'retrying after a pause)', file=sys.stderr, flush=True)
@@ -2203,7 +2207,7 @@ def create_vm_if_needed(kind, job_kind, wait_id, *, seed_path=None, env=None):
         return None
     except ColabUnavailableError as error:
         block_allocation(kind, local=False)
-        if not have_ready:
+        if not ready_vm_exists(kind):  # judged now: another caller's VM may have come up during the attempts
             raise
         print(f'[colab-pool] Could not start another {kind} VM ({error}); queueing on the existing VMs',
               file=sys.stderr, flush=True)
@@ -2711,8 +2715,8 @@ def cmd_status(_args):
                         if sess.get('idle_since') is not None else 'busy')
                 print(f'    {kind:<8} {name}  ready={sess.get("ready")}  '
                       f'slots={session_weight(state, name)}/{vm_cap(kind)}  '
-                      f'capture={session_captures(state, name)}/{capture_cap(kind)}  {idle}  '
-                      f'verified {now - sess.get("last_verified_at", 0):.0f}s ago')
+                      f'capture={session_captures(state, name)}/{capture_cap(kind)}  {idle}'
+                      + (f'  verified {now - sess["last_verified_at"]:.0f}s ago' if sess.get('ready') else ''))
                 for j in (j for j in state['active_jobs'].values() if j['session'] == name):
                     print(f'      {j["job_id"]}  {j["job_kind"]}  local_pid={j["pid"]} remote_pid={j.get("remote_pid")}  '
                           f'age={now - j["since"]:.0f}s  {j["label"]}')
