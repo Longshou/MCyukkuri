@@ -1724,7 +1724,12 @@ def cmd_watchdog(args):
 # ---------------------------------------------------------------------------
 
 def probe_session(session_name, kind, env=None):
-    """Return ready.json dict if session is alive and matches POOL_VERSION, else None."""
+    """Probe a session for readiness.
+
+    Returns ``('ready', ready.json dict)`` when it answers with a matching POOL_VERSION,
+    ``('unready', None)`` when it answers but has no usable ready.json, and
+    ``('unreachable', None)`` when no answer arrived (slow CLI, dropped websocket).
+    """
     code = (
         'import json\n'
         'from pathlib import Path\n'
@@ -1733,16 +1738,22 @@ def probe_session(session_name, kind, env=None):
         'seed_ok = Path("/content/repo/.local/experimental-map/museum-seed/level.dat").is_file()\n'
         f'print({JSON_SENTINEL!r} + json.dumps({{"ready": data, "seed_ok": seed_ok}}))\n'
     )
-    try:
-        with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
-            rc, _, parsed = exec_snippet(session_name, code, timeout=30, env=env)
-        if rc == 0 and isinstance(parsed, dict) and isinstance(parsed.get('ready'), dict):
-            if parsed['ready'].get('pool_version') == POOL_VERSION:
-                parsed['ready']['seed_ok'] = bool(parsed.get('seed_ok'))
-                return parsed['ready']
-    except Exception:
-        pass
-    return None
+    answered = False
+    for attempt in range(2):
+        try:
+            with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+                rc, _, parsed = exec_snippet(session_name, code, timeout=30, env=env)
+            if rc == 0 and isinstance(parsed, dict):
+                answered = True
+                if isinstance(parsed.get('ready'), dict) and parsed['ready'].get('pool_version') == POOL_VERSION:
+                    parsed['ready']['seed_ok'] = bool(parsed.get('seed_ok'))
+                    return 'ready', parsed['ready']
+                break
+        except Exception:
+            pass
+        if attempt == 0:
+            time.sleep(3)
+    return ('unready' if answered else 'unreachable'), None
 
 
 def allocate_vm(kind, session_name, env=None):
@@ -1820,9 +1831,20 @@ def select_session(kind, job_kind, env=None):
         sess = dict(candidates[0])
         if fresh_session(sess):
             return sess
-        ready_info = probe_session(sess['name'], kind, env=env)
-        if ready_info is None:
-            print(f'[colab-pool] {kind} session {sess["name"]} is no longer alive; removing stale record', flush=True)
+        probe, ready_info = probe_session(sess['name'], kind, env=env)
+        if probe == 'unreachable':
+            # `exec` times out while a capture client saturates the VM; a missing listing is the only proof of death.
+            ok, raw, _ = list_sessions(env=env)
+            if not ok:
+                return None
+            if sess['name'] in raw:
+                print(f'[colab-pool] {kind} session {sess["name"]} did not answer a probe but is still listed; '
+                      f'keeping it', flush=True)
+                ready_info = {}
+            else:
+                probe = 'unready'
+        if probe != 'ready':
+            print(f'[colab-pool] {kind} session {sess["name"]} is gone or unusable; removing stale record', flush=True)
             stop_session(sess['name'], env=env)
             with file_lock(POOL_LOCK_PATH):
                 state = load_state()
@@ -1861,8 +1883,11 @@ def adopt_live_sessions(kind, env=None):
         with file_lock(POOL_LOCK_PATH):
             if stray in load_state()['sessions']:
                 continue
-        ready_info = probe_session(stray, kind, env=env)
-        if ready_info is None:
+        probe, ready_info = probe_session(stray, kind, env=env)
+        if probe == 'unreachable':
+            print(f'[colab-pool] {kind} session {stray} did not answer a probe; leaving it alone', flush=True)
+            continue
+        if probe == 'unready':
             print(f'[colab-pool] Stopping stale/unready {kind} session {stray}', flush=True)
             stop_session(stray, env=env)
             continue
@@ -2360,9 +2385,9 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
             )
             try:
                 with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
-                    rc, out, parsed = exec_snippet(session_name, poll_code, timeout=12, env=env)
+                    rc, out, parsed = exec_snippet(session_name, poll_code, timeout=20, env=env)
             except subprocess.TimeoutExpired:
-                rc, out, parsed = 124, 'poll timed out after 22s', None
+                rc, out, parsed = 124, 'poll timed out after 20s', None
             if rc != 0 or not isinstance(parsed, dict):
                 poll_failures += 1
                 if poll_failures >= 4:
