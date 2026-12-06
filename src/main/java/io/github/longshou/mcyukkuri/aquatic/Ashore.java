@@ -125,6 +125,8 @@ final class Ashore implements Intent {
         return out;
     }
     private boolean reclaim() { return purpose == Purpose.RECLAIM; }
+    /** She calls a young aboard from the hull she lies in, rather than landing on the bank. */
+    boolean calling() { return purpose == Purpose.CALL; }
 
     /** An unsailed young only asks for its hat when it can do something from a reachable stand. */
     static boolean canReclaim(YukkuriEntity body, PlacedHatEntity hat) {

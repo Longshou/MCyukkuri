@@ -738,7 +738,8 @@ final class AquaticGoal extends Goal {
                 // one she told to wait where it stands (at the food, while she goes for its sibling) does not hop after her hull on its
                 // own; once she comes back for it aboard the hull and it answered her call, it boards from its spot
                 && (!body.family().waitingForParent() || parent.family().beckonAnswered(body))
-                && !(running != null && running.intent() instanceof Ashore)
+                // a landing takes her off the hull soon; a call from the hull is her asking this young aboard
+                && !(running != null && running.intent() instanceof Ashore ashore && !ashore.calling())
                 // it boards a hull it perceives her on (its own sight of her, or her call it answered), not one it only knows of
                 && parentOn && (Senses.sees(body, parent) || parent.family().beckonAnswered(body))) {
             double size = body.growthScale() * body.getScale();
@@ -760,7 +761,7 @@ final class AquaticGoal extends Goal {
         // stands (the hop's own search reports why) instead of failing the same jump over and over.
         if (body.getVehicle() == hat && AquaticLife.jumper(body)
                 && (AquaticLife.ashore(parent) && !(running != null && running.intent() instanceof SetOut)
-                || running != null && running.intent() instanceof Ashore)
+                || running != null && running.intent() instanceof Ashore ashore && !ashore.calling())
                 && Waters.moored(hat)) {
             var exit = Waters.brimAshore(hat, body);
             if (exit != null) out.add(Desire.of("follow_ashore", num("follow", 65), List.of(world, exit), why, () -> Follow.ashore(body, hat)));
