@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| pred_perch_hunt 偶发不回枝或无猎杀（既有问题 3） | `.worktrees/wp-perch-hunt-flake` | predator/PredatorLife.java (perch return) scripts/museum_scenarios_parts/05_weather_predators.py(pred_perch_hunt) |
 
 ## 计划与优先级（12-05）
 
