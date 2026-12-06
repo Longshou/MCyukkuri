@@ -4300,18 +4300,7 @@
       "chin_up": 6,
       "sway": 6,
       "bounce_ratio": 0.03,
-      "faces": [
-        [
-          0,
-          0.9,
-          "cry"
-        ],
-        [
-          0.9,
-          2.0,
-          "teary"
-        ]
-      ],
+      "faces": [],
       "lore": "a companion runs along the bank and calls; the drifter answers (special-events, events)",
       "triggers": [
         "river encounter afloat"
