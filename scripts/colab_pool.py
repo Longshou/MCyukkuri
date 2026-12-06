@@ -997,7 +997,7 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
                '--worktree', str(tree), '--slots', vm_cap, '--no-inbox', *job['tool_args']]
 
     display_index = acquire_display(int(job.get('display_slots', 1)))
-    display = ensure_xvfb(display_index, size=job.get('size', [1280, 720]))
+    display = ensure_xvfb(display_index, min_size=job.get('size', [1280, 720]))
     run_env = render_env(display, gl_info)
     gl_info = probe_gl_backend(display, run_env, gl_info)
     timing['display'] = display
