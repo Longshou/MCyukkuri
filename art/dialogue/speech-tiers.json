@@ -358483,6 +358483,258 @@
    "origin": "project-original",
    "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
    "variant": "polite"
+  },
+  {
+   "id": "marisa.adult.s_call_aboard_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "おーい、 ぼうし の ふち に つかまって のる のぜ。",
+   "chinese": "喂——过来，扶着帽檐上来贼。",
+   "english": "Hey—grab the hat brim and climb aboard, ze.",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_call_aboard_plain_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "こっち へ おいで ぜ。 ぼうしさん が きし に ついてる ぞ。",
+   "chinese": "到这边来贼。帽子先生已经靠岸啦。",
+   "english": "Come over here, ze. Mr. Hat is right at the bank.",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_call_aboard_warm_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "おちびちゃん、 おいで なのぜ。 ふち に つかまって ゆっくり のる んだ ぜ。",
+   "chinese": "小贝比酱，过来吧贼。扶着帽檐慢慢上来贼。",
+   "english": "Come on, little one, ze. Hold the brim and climb up easy.",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_call_aboard_warm_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "まりさ の ぼうし に あがって おいで ぜ。 いっしょ に わたろう な。",
+   "chinese": "快上到魔理沙的帽子里来贼。咱们一起渡过去吧。",
+   "english": "Hop up into Marisa's hat, ze. Let's cross together.",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_call_aboard_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "ほら、 ぐずぐず すんな ぜ！ ぼうし の ふち を けって ぴょん と のれ！",
+   "chinese": "来，别磨蹭贼！蹬着帽檐一下蹦上来！",
+   "english": "Come on, don't dawdle, ze! Push off the brim and hop right in!",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_call_aboard_proud_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "しゅっぱつ する ぜ！ さっさと まりさ の ふね に のる のぜ！",
+   "chinese": "要开船啦贼！快点上到魔理沙的船上来！",
+   "english": "Setting off, ze! Climb right aboard Marisa's boat!",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_call_aboard_cocky_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "いつ まで きし に つったってる んだ ぜ！ はやく ふち から のりこめ！",
+   "chinese": "还要在岸上发什么呆贼！快扶着帽檐爬进来！",
+   "english": "What are you standing around on the bank for, ze! Climb over the brim now!",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_call_aboard_timid_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "こっち だよ…… ぼうし の ふち、 すべらない よう に そっと のって ね ぜ……",
+   "chinese": "这边哦……小心别打滑，扶稳帽檐慢慢上来贼……",
+   "english": "Over here... careful not to slip, hold the brim and step aboard gently, ze...",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.s_call_aboard_polite_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "さあ、 きし から ぼうしさん の ふち へ どうぞ のぜ。 しっかり つかまって な。",
+   "chinese": "来吧，从岸边扶着帽子先生的帽檐上来贼。可要抓稳哦。",
+   "english": "Come along, step onto Mr. Hat's brim from the bank, ze. Hold on steady.",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.young.s_call_aboard_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "おーい、 こっち へ おいで のじぇ！ ぼーち の ふち に つかまる のじぇ！",
+   "chinese": "喂——到这边来惹杰！扶着帽檐上来惹杰！",
+   "english": "Hey, come over here, je! Grab the hat brim!",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_call_aboard_plain_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "ぼーちさん、 きし に ついた よ！ はやく のる のじぇ！",
+   "chinese": "帽子先生靠岸啦！快点上来惹杰！",
+   "english": "Mr. Hat is at the bank! Climb aboard, je!",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_call_aboard_warm_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "おちびちゃん、 おいで なのじぇ。 ぼーち の ふち から そっと のって ね。",
+   "chinese": "小贝比酱，过来惹杰。扶着帽檐轻轻上来哦。",
+   "english": "Come here, little one, je. Step gently over the hat brim.",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.s_call_aboard_warm_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "まりちゃ の ぼーち に のろう のじぇ！ いっしょ に いく よ！",
+   "chinese": "上到窝的帽子里来惹杰！咱们一起走咯！",
+   "english": "Hop into Maricha's hat, je! Let's go together!",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.s_call_aboard_proud_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "ほら、 ぴょーん と のる のじぇ！ まりちゃ の ぼーち は おおきい だじぇ！",
+   "chinese": "来，一下蹦上来惹杰！窝的帽子可大了嗒杰！",
+   "english": "Come on, hop right in, je! Maricha's hat is huge, daje!",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_call_aboard_proud_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "しゅっぱつ だじぇ！ はやく ふち に つかまって あがる のじぇ！",
+   "chinese": "出发嗒杰！快抓着帽檐爬上来惹杰！",
+   "english": "Setting out, daje! Grab the brim and climb up fast, je!",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_call_aboard_cocky_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "おいてく ぞ じぇ！ さっさと ぼーち の ふち から あがれ！",
+   "chinese": "不快点就开船啦杰！麻利地扶着帽檐上来！",
+   "english": "Leaving without you, je! Hurry and climb over the brim!",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_call_aboard_timid_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "こっち だよ…… ぼーち の ふち に つかまって、 ゆっくり のって ね じぇ……",
+   "chinese": "这边呀……扶稳帽檐，慢慢上来哦杰……",
+   "english": "Over here... hold the hat brim and climb up slowly, je...",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.young.s_call_aboard_polite_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "call_aboard"
+   ],
+   "japanese": "さあ、 きし から ぼーちさん に のって いい よ じぇ。 おちついて ね。",
+   "chinese": "来吧，可以从岸上踏到帽子先生上头了杰。稳稳上来哦。",
+   "english": "Come along, you may step onto Mr. Hat from the bank, je. Take it steady.",
+   "origin": "project-original",
+   "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
   }
  ]
 }

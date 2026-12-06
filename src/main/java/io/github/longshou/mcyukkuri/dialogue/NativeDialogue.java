@@ -173,7 +173,7 @@ public final class NativeDialogue {
             // The stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
             case "gentle", "nuzzle", "airborne", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
-                    "glass_wait", "glass_child_answer", "glass_ram", "search_family" -> 2;
+                    "glass_wait", "glass_child_answer", "glass_ram", "search_family", "call_aboard" -> 2;
             case "give_up_search" -> 3;
             // A parent's plea or charge for its young in a person's hand, the young's wail and sob, and the parent's first words on reaching it:
             // cries of the moment, never swallowed by chatter.
@@ -273,7 +273,8 @@ public final class NativeDialogue {
                  "mold_itch", "mold_self_aware", "mold_notice_unaware", "mold_shun_unaware",
                  "keep_child", "drive_child_tearful", "drive_child_cold", "left_ashore_warm", "left_ashore_cold", "mold_sorrow_mate",
                  "drive_child_tearful_left", "drive_child_cold_left", "left_ashore_again_warm", "left_ashore_again_cold",
-                 "left_ashore_last_warm", "left_ashore_last_cold", "wait_again_teary", "wait_again_puff", "wait_again_shrug", "load_hesitate",
+                 "left_ashore_last_warm", "left_ashore_last_cold", "wait_calm", "wait_ferry",
+                 "wait_again_teary", "wait_again_puff", "wait_again_shrug", "load_hesitate",
                  "vow_partner_young", "vow_to_mother", "vow_to_father", "vow_blame_parent", "vow_for_child",
                  "parting_gaze", "parting_over",
                  "mold_notice", "mold_warn", "mold_scorn", "mold_sorrow", "mold_plea", "mold_resist", "mold_leave", "mold_child_cry" -> 2;
