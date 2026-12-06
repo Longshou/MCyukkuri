@@ -895,12 +895,9 @@ def _ferry_trips(window):
                              fetch + (after[:sailed.start()] if sailed else after)):
                 return 'reunited with the child she left: not logged by the time it boarded'
         pos += found.end()
-    # the crossing back: from the setting out the child boarded for (logged just after its boarding) to her next setting out (or the
-    # end of the window)
-    departure = r'\[aquatic\][^\n]*uuid=' + a + r' [^\n]* set_out complete'
-    pos += re.search(departure, window[pos:]).end()
-    after = re.search(departure, window[pos:])
-    back = window[pos:pos + after.start()] if after else window[pos:]
+    # the crossing back: from the child's boarding (she is already aboard and sails from where she called it, so no new set_out
+    # complete need follow) to the end of the window
+    back = window[pos:]
     if not re.search(landed, back):
         return 'landed on the far bank: no come_ashore DONE after the child boarded'
     if not re.search(r'\[family\][^\n]*uuid=' + a + r' [^\n]* headcount settled child=' + stayed + r' how=reunited', back):
