@@ -19,6 +19,8 @@ import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.motor.Feasibility;
+import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
@@ -239,7 +241,12 @@ final class SetOut implements Intent, FamilyRendezvous {
         return List.of(() -> new Step.Sub(new Count(owner, due.child(), due.basis(), pressure)));
     }
 
-    @Override public List<Method> methods() { return List.of(Plan.of("launch", this::derive)); }
+    /** A boarding hop that lands short of the seat but on the hull (a hull moored tight to the bank) ends blocked for lack of support
+     *  with her aboard on the brim: the launch derives again from where she is, which seats her, instead of giving the way up. */
+    @Override public List<Method> methods() {
+        return List.of(new Plan("launch", Feasibility::pass,
+                Set.of(Reason.NO_PROGRESS, Reason.NO_CONTACT, Reason.TOO_FAR, Reason.TARGET_MOVED, Reason.NO_SUPPORT), this::derive));
+    }
 
     @Override public void ended(IntentRunner.Result result) {
         endCall();

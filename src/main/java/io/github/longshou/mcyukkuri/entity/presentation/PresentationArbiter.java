@@ -316,8 +316,6 @@ public final class PresentationArbiter {
         // A fading course is only the quiet background: a row or clip that paints a face of its own keeps it.
         String quiet = e.mind().fadingFace();
         String row = e.getExpressionId();
-        // A boat call is a wait, not a farewell: the clip's authored tear spans are not the calling body's feeling (PD08).
-        if (Behaviors.BOAT_CALL.equals(clip)) return quiet != null && row.equals("neutral") ? quiet : row;
         return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,
                 quiet != null && row.equals("neutral") ? quiet : row);
     }

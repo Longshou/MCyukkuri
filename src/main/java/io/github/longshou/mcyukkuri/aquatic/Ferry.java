@@ -169,6 +169,13 @@ final class Ferry {
         return List.of(() -> act(new PushOff(bank.normal())), () -> act(new Hop(hat)));
     }
 
+    /** Aboard but on the brim (a hop that landed short of her seat, or one that took her over the rim): the shared seating hop to her
+     *  rest place, from where turns and strokes work. Null when she is seated or not aboard. */
+    static List<Supplier<Step>> seat(YukkuriEntity body, PlacedHatEntity hat) {
+        if (!AquaticLife.aboard(body, hat) || hat.capsized() || !PlayAboard.onBrim(body, hat)) return null;
+        return List.of(() -> act(new Hop(hat)));
+    }
+
     /** Approach the bank, then land at the host's current admitted seat. A body standing in the takeoff arc — one not riding the
      *  hull — is waited out with the boat call; a body entering after takeoff remains an honest flight failure. A capsized hull is
      *  no footing to board: its righting belongs to the reclaim, so the boarding ends there instead of waiting for it to steady. */

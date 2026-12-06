@@ -844,8 +844,8 @@ def _ferry_island():
     lo, hi = _ISLAND
     return [box(lo, -4, -2, hi, -2, 2, 'minecraft:dirt'), box(lo, -1, -2, hi, -1, 2, 'minecraft:grass_block'),
             # enough for the three of them through the whole window (about one apple per 2700 ticks each), still a finite heap
-            item('minecraft:apple', 5, 11, -1, 'far_food_1'), item('minecraft:apple', 5, 11, 1, 'far_food_2'),
-            item('minecraft:apple', 4, 12, 0, 'far_food_3'), item('minecraft:apple', 4, 10, 0, 'far_food_4'),
+            item('minecraft:apple', 5, 11, -1, 'far_food_1', lasting=True), item('minecraft:apple', 5, 11, 1, 'far_food_2', lasting=True),
+            item('minecraft:apple', 4, 12, 0, 'far_food_3', lasting=True), item('minecraft:apple', 4, 10, 0, 'far_food_4', lasting=True),
             block(13, 0, 2, 'mcyukkuri:yukkuri_nest')]
 
 
@@ -887,8 +887,13 @@ def _ferry_trips(window):
                 return 'did not call the child aboard from the hull'
             if re.search(r'\[intent\][^\n]*uuid=' + a + r' [^\n]* start id=come_ashore', fetch):
                 return 'landed on the near bank to fetch the child instead of calling it aboard'
-            if not re.search(r'\[family\][^\n]*uuid=' + a + r' [^\n]* headcount settled child=' + kid + r' how=reunited', fetch):
-                return 'reunited with the child she left: not logged between calling it and its boarding'
+            # She is aboard the hull, so her count reads the child as with her only once it is on her hull (contact): the reunion is
+            # logged with its boarding, before her next set_out complete
+            after = window[pos + found.end():]
+            sailed = re.search(r'\[aquatic\][^\n]*uuid=' + a + r' [^\n]* set_out complete', after)
+            if not re.search(r'\[family\][^\n]*uuid=' + a + r' [^\n]* headcount settled child=' + kid + r' how=reunited',
+                             fetch + (after[:sailed.start()] if sailed else after)):
+                return 'reunited with the child she left: not logged by the time it boarded'
         pos += found.end()
     # the crossing back: from the setting out the child boarded for (logged just after its boarding) to her next setting out (or the
     # end of the window)

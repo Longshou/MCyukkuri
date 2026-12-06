@@ -208,9 +208,11 @@ def human(kind, dx, dz, name, job, *, yaw=180, label=None, attitude=1, grain=0, 
     return f'summon mcyukkuri:{kind} ~{dx + .5} ~{dy} ~{dz + .5} {{' + ','.join(parts) + '}'
 
 
-def item(item_id, count, dx, dz, name='item', dy=.05):
-    """A loose stack on the ground, collected by ordinary pickup goals (or by the player)."""
-    return (f'summon minecraft:item ~{dx + .5} ~{dy} ~{dz + .5} {{Tags:["{SCN}","{tag(name)}"],PickupDelay:0s,Motion:[0d,0d,0d],'
+def item(item_id, count, dx, dz, name='item', dy=.05, *, lasting=False):
+    """A loose stack on the ground, collected by ordinary pickup goals (or by the player). `lasting` keeps it past the five minutes
+    an item entity lives (a long scene's finite food heap must not rot away under the chain it feeds)."""
+    age = 'Age:-32768s,' if lasting else ''
+    return (f'summon minecraft:item ~{dx + .5} ~{dy} ~{dz + .5} {{Tags:["{SCN}","{tag(name)}"],PickupDelay:0s,{age}Motion:[0d,0d,0d],'
             f'Item:{{id:"{item_id}",count:{count}}}}}')
 
 

@@ -234,7 +234,9 @@ final class FamilyTether {
         var e = entity();
         if (wait == null) wait = new Wait(e.blockPosition(), parent.position(), o.level().getGameTime());
         wait.gathering = false;
-        wait.parted |= parent.isPassenger();
+        // a fresh order starts from where she is now: a parting left over from an earlier wait must not make her standing beside it
+        // read as her return the moment it is told (the wait would end at once and the young would board her hull on its own)
+        wait.parted = parent.isPassenger();
         wait.told = true;
         wait.cold = cold;
         wait.seen = o.level().getGameTime();

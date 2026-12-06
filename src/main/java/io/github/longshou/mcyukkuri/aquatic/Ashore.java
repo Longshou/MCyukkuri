@@ -305,6 +305,8 @@ final class Ashore implements Intent {
         var reseat = !reseated && Waters.brimAshore(hat, owner) == null ? Ferry.reseat(owner, hat) : null;
         reseated |= reseat != null;
         if (reseat != null) return reseat;
+        var seat = Ferry.seat(owner, hat);
+        if (seat != null) return seat;
         // A call is only a call when the young can hear it and come aboard: out of earshot, or with the hull not yet where the young
         // can board it, she paddles on toward the bank she saw it on first.
         if (owner.distanceToSqr(child) > FamilyLife.earshot() * FamilyLife.earshot() || !Ferry.canBoard(child, hat)) return paddle(hat);

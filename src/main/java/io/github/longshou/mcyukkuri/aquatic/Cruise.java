@@ -42,6 +42,8 @@ final class Cruise implements Intent {
         if (!AquaticLife.aboard(owner, hat) || !AquaticLife.afloat(hat)) return null;
         var reseat = Ferry.reseat(owner, hat);
         if (reseat != null) return reseat;
+        var seat = Ferry.seat(owner, hat);
+        if (seat != null) return seat;
         if (!planned) {
             planned = true;
             if (owner.life().energy() >= ENERGY) goal = Waters.wander(hat, MIN, MAX);
