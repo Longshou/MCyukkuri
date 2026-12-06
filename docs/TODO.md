@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 捕食种戏弄 r3：WT-19 两只没区别、每个动作单独一个场景、俯冲后自然拉升、摔下有摔伤（用户 12-07 H1、H3） | `.worktrees/wp-pred-tease-r3` | predator/PredatorLife.java scripts/museum_scenarios_parts (predator scenes) |
 
 ## 计划与优先级（12-05）
 
