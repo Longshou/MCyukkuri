@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 HERE = Path(__file__).resolve().parent
 LIB = HERE.parents[1]
 ROOT = LIB.parents[1]
-sys.path[:0] = [str(LIB / 'ecology/house-yukkuri'), str(LIB)]
+sys.path[:0] = [str(HERE), str(LIB / 'ecology/house-yukkuri'), str(LIB)]
 from mesh_geometry import vertices
 from species_geometry import body, ring_surface, uv_ring_surface, ellipse, tube, prism, crystal
 
@@ -134,8 +134,10 @@ def cute_fangs(atlas, mouth, config, expression):
     if not opaque_colors:
         atlas.paste(patch, (a, b))
         return
-    # Closed-line mouths (angry, teary, pursed, etc.) have only one stroke colour and no cavity.
-    if not custom_open and len(opaque_colors) < 2:
+    # Closed-line mouths (angry, teary, pursed, etc.) have only one stroke colour and no cavity;
+    # clenched white-toothed mouths (e.g. fierce) already fill the opening with bright teeth.
+    if not custom_open and (len(opaque_colors) < 2
+                            or any(c[0] > 215 and c[1] > 215 and c[2] > 215 for c in opaque_colors)):
         atlas.paste(patch, (a, b))
         return
 
@@ -224,6 +226,36 @@ def cute_fangs(atlas, mouth, config, expression):
             if fpx[x, y][3] > 0 and interior[y][x]:
                 px[x, y] = fpx[x, y]
     atlas.paste(patch, (a, b))
+
+
+def recolor_eyes(atlas, eye_boxes, eye_rgb):
+    """Retain approved eye shapes/highlights; only recolor the species' iris pixels."""
+    for a, b, c, d in eye_boxes:
+        for y in range(b, d):
+            for x in range(a, c):
+                r, g, bl, alpha = atlas.getpixel((x, y))
+                if alpha and r > 65 and r < 210 and r > g * 1.1 and g > bl * 1.1:
+                    ratio = r / 150
+                    atlas.putpixel((x, y), tuple(min(255, round(v * ratio)) for v in eye_rgb) + (alpha,))
+
+
+def style_for(ident):
+    """Return a repaint(atlas) hook for character_appearance.apply_style so composed standard faces
+    (open_smile, sparkle, open_drool, etc.) receive the predator's crimson iris and cute_fangs."""
+    config = read(HERE / 'species.json')
+    spec = config['variants'][ident]
+    bb = read(LIB / 'body-standard/inputs/marisa/marisa.bbmodel')
+    eye_boxes = [tuple(map(int, e['faces']['north']['uv'])) for e in bb['elements']
+                 if e['name'] in ('face_eye_left', 'face_eye_right')]
+    mouth_slot = {'faces': {'north': {'uv': list(config['fangs']['uv'])}}}
+
+    def repaint(atlas):
+        styled = atlas.copy().convert('RGBA')
+        recolor_eyes(styled, eye_boxes, spec['eye'])
+        cute_fangs(styled, mouth_slot, config['fangs'], '')
+        return styled
+
+    return repaint
 
 
 def fitted_mouth(shared, source_uv, fang_uv):
@@ -543,9 +575,11 @@ def tease_moves(config, added_bones):
     wing=lambda sign,rx,yaw_fwd,lift_up:[rx,sign*yaw_fwd,sign*lift_up]
 
     # 1. Lift-and-drop release shake (airborne hover)
+    drop_stretch=keys([(0,[1,1,1]),(.15,[.99,1.02,.99]),(.30,[.98,1.03,.98]),(.45,[1,1.01,1]),(.62,[1,1,1]),(.80,[1,1,1])])
     drop={
         'body_motion':{'rotation':keys([(0,[-6,0,0]),(.15,[-2,-14,2]),(.30,[4,14,-2]),(.45,[2,-10,1.5]),(.62,[-4,0,0]),(.80,[-6,0,0])])},
-        'body_stretch':{'scale':keys([(0,[1,1,1]),(.15,[.99,1.02,.99]),(.30,[.98,1.03,.98]),(.45,[1,1.01,1]),(.62,[1,1,1]),(.80,[1,1,1])])},
+        'body_stretch':{'scale':drop_stretch},
+        'features_squash':{'scale':drop_stretch},
         'world_motion':{'position':keys([(0,[0,0,0]),(.30,[0,.45,0]),(.62,[0,.10,0]),(.80,[0,0,0])])},
         'face_mouth':{'scale':keys([(0,[1,1,1]),(.15,[1.08,1.12,1]),(.30,[1.24,1.34,1]),(.45,[1.18,1.24,1]),(.62,[1.04,1.04,1]),(.80,[1,1,1])])},
     }
@@ -557,9 +591,11 @@ def tease_moves(config, added_bones):
         drop[name]={'rotation':keys([(0,[0,0,-6*s]),(.15,[0,0,12*s]),(.30,[0,0,-14*s]),(.45,[0,0,10*s]),(.62,[0,0,-8*s]),(.80,[0,0,-6*s])])}
 
     # 2. Wing swat (close-hover right-wing slap, reads as a broadside wing slap rather than a body ram)
+    swat_stretch=keys([(0,[1,1,1]),(.25,[1.02,.98,1.02]),(.40,[.97,1.04,.97]),(.55,[.99,1.02,.99]),(.70,[1,1,1]),(1,[1,1,1])])
     swat={
         'body_motion':{'rotation':keys([(0,[-6,0,0]),(.25,[-4,-15,3.5]),(.40,[-8,16,-3]),(.55,[-7,18,-2.5]),(.70,[-6,6,-1]),(1,[-6,0,0])])},
-        'body_stretch':{'scale':keys([(0,[1,1,1]),(.25,[1.02,.98,1.02]),(.40,[.97,1.04,.97]),(.55,[.99,1.02,.99]),(.70,[1,1,1]),(1,[1,1,1])])},
+        'body_stretch':{'scale':swat_stretch},
+        'features_squash':{'scale':swat_stretch},
         'world_motion':{'position':keys([(0,[0,0,0]),(.25,[0,.35,0]),(.40,[0,-.15,0]),(.70,[0,.05,0]),(1,[0,0,0])])},
         'predator_wing_right':{'rotation':keys([
             (0,wing(1,0,10,0)),(.25,wing(1,14,-10,42)),(.40,wing(1,-34,34,-26)),
@@ -572,10 +608,13 @@ def tease_moves(config, added_bones):
         swing=[(0,-6),(.25,-22),(.40,24),(.55,16),(.70,-4),(1,-6)] if '_right_' in name else [(0,6),(.25,-6),(.40,10),(.55,8),(.70,2),(1,6)]
         swat[name]={'rotation':keys([(t,[0,0,a]) for t,a in swing])}
 
-    # 3. Ground pin / wing-mantle (grounded smug press loop, cute not violent)
+    # 3. Ground pin / wing-mantle (grounded delighted press loop, cute innocent cruelty; features_squash tracks
+    #    body_stretch so hat, side hair, ponytail and wing roots deform identically with the body and never clip)
+    pin_stretch=keys([(0,[.99,1.02,.99]),(.40,[1.05,.92,1.05]),(.80,[.985,1.025,.985]),(1.20,[1.05,.92,1.05]),(1.60,[.99,1.02,.99])])
     pin={
         'body_motion':{'rotation':keys([(0,[-2.5,0,0]),(.40,[-6,4,-2.5]),(.80,[-2.5,-2.5,1.5]),(1.20,[-6,-4,2.5]),(1.60,[-2.5,0,0])])},
-        'body_stretch':{'scale':keys([(0,[.99,1.02,.99]),(.40,[1.05,.92,1.05]),(.80,[.985,1.025,.985]),(1.20,[1.05,.92,1.05]),(1.60,[.99,1.02,.99])])},
+        'body_stretch':{'scale':pin_stretch},
+        'features_squash':{'scale':pin_stretch},
         'world_motion':{'position':keys([(0,[0,0,0])])},
     }
     pin_wings=[(0,-4,14,6),(.40,-22,28,-26),(.80,-4,14,8),(1.20,-22,28,-26),(1.60,-4,14,6)]
@@ -589,9 +628,9 @@ def tease_moves(config, added_bones):
         'predator_tease_drop':dict(duration=.8,loop=False,tracks=drop,markers={'release':.30},
                                    expression_spans=[[0.0,.8,'open_smile']],expression_yield=['cry']),
         'predator_tease_swat':dict(duration=1.0,loop=False,tracks=swat,markers={'windup':.25,'impact':.40,'recover':.70},
-                                   expression_spans=[[0.0,1.0,'sneer']],expression_yield=['cry']),
+                                   expression_spans=[[0.0,1.0,'sparkle']],expression_yield=['cry']),
         'predator_tease_pin':dict(duration=1.6,loop=True,tracks=pin,markers={'press_a':.40,'press_b':1.20},
-                                  expression_spans=[[0.0,1.6,'smug']],expression_yield=['cry']),
+                                  expression_spans=[[0.0,1.6,'open_smile']],expression_yield=['cry']),
     }
 
 
@@ -645,15 +684,8 @@ def export(ident, config):
         for key,color in colors.items():
             x,y=uv[key];draw.rectangle((x-2,y-2,x+2,y+2),fill=tuple(color)+(255,))
         paint_side_hair(atlas,spec)
-        # Retain approved eye shapes/highlights; only recolor the species' iris pixels.
-        for e in elements:
-            if e['name'] not in ('face_eye_left','face_eye_right'):continue
-            a,b,c,d=map(int,e['faces']['north']['uv'])
-            for y in range(b,d):
-                for x in range(a,c):
-                    r,g,bl,alpha=atlas.getpixel((x,y))
-                    if alpha and r>65 and r<210 and r>g*1.1 and g>bl*1.1:
-                        ratio=r/150;atlas.putpixel((x,y),tuple(min(255,round(v*ratio)) for v in spec['eye'])+(alpha,))
+        eye_boxes=[tuple(map(int,e['faces']['north']['uv'])) for e in elements if e['name'] in ('face_eye_left','face_eye_right')]
+        recolor_eyes(atlas,eye_boxes,spec['eye'])
         cute_fangs(atlas,mouth,config['fangs'],source.stem)
         target=out/'textures'/source.name;target.parent.mkdir(exist_ok=True);atlas.save(target)
         texture_records[source.stem]=sha(target)

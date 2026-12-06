@@ -1,14 +1,14 @@
 {
   "selected_model": "standards/yukkuri-library/subspecies/predator/assembled/flandre/flandre.bbmodel",
-  "selected_model_sha256": "123dda0a7ef97a9ef37dc6a0bc434695fad8d580a9d6608b073569b0cdfccafd",
+  "selected_model_sha256": "a8e3d8d02e7be156f6e584958ec0c3e68443381f55763856dc8e7ad82c2242b1",
   "selected_rig": "standards/yukkuri-library/subspecies/predator/assembled/flandre/animation-rig.json",
-  "selected_rig_sha256": "881e1843332ca8624dcc50c62bb88aa98896a1a89695cda7607ee9d43d8c7787",
+  "selected_rig_sha256": "a7e86c12f7461a7e9942a3cb37c658773739290787289a63e2418f4fe6211e2d",
   "standard_motion_source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/animation-rig.json",
-  "standard_motion_sha256": "881e1843332ca8624dcc50c62bb88aa98896a1a89695cda7607ee9d43d8c7787",
+  "standard_motion_sha256": "a7e86c12f7461a7e9942a3cb37c658773739290787289a63e2418f4fe6211e2d",
   "snapshot": "art/source/standard-runtime/flandre/flandre.bbmodel",
   "rig": "art/source/standard-runtime/flandre/animation-rig.json",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-  "runtime_sha256": "2bc4379f00e4d04e3a5a5ea2a1555d04a5d1ea657d93d9d9592e9abb39ea6c0a",
+  "runtime_sha256": "7ab583187105e6e3219351074d41ce2611cdf159383584d8d3df804963184674",
   "geometry_identifier": "flandre",
   "bone_count": 273,
   "clips": [

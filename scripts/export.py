@@ -67,7 +67,7 @@ TABLE = [
     exporter('human-world', 'scripts/export_human_world.py', ['art/structures/human-world/', 'art/props/badges/author_badges.py']),
     exporter('factory-art', 'scripts/export_factory_art.py', ['art/props/factory-machines/', 'art/props/factory-items/', 'art/structures/human-world/author_factory.py']),
     exporter('dialogue', 'scripts/export_dialogue.py', ['art/dialogue/', 'art/audio/aquestalk/', 'src/main/resources/assets/mcyukkuri/sounds/voice/']),
-    exporter('ecology-expressions', 'scripts/export_ecology_expressions.py', ['standards/yukkuri-library/expressions/', 'art/source/ecology/']),
+    exporter('ecology-expressions', 'scripts/export_ecology_expressions.py', ['standards/yukkuri-library/expressions/', 'standards/yukkuri-library/character_appearance.py', 'art/source/ecology/']),
     exporter('adult-states', 'scripts/export_adult_states.py', ['standards/yukkuri-library/drafts/rapem-alice/']),
     exporter('alice-appearance', 'scripts/export_alice_appearance.py', ['standards/yukkuri-library/body-standard/features/alice-hakkei/']),
     exporter('hat-damage', 'scripts/export_hat_damage.py', ['art/props/hat-damage/']),
