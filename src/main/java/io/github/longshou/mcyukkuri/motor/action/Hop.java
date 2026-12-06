@@ -107,9 +107,11 @@ public final class Hop implements Action {
         runUp = BodyAbility.groundMotion(body);
     }
 
-    /** Extrapolate a moving ground destination over the body's full spring flight. */
+    /** Extrapolate a moving ground destination over the body's full spring flight, plus the one tick between this
+     *  landing decision and the hop actually launching (review 12-07: a pursuit hop at a moving target fell short
+     *  by a few centimetres, exactly one tick of the target's own panic speed). */
     public static Vec3 intercept(YukkuriEntity body, YukkuriEntity target, Vec3 stand) {
-        double ticks = ArcSolver.flightTicks(BodyAbility.of(body).hopHeight(), stand.y - body.getY());
+        double ticks = ArcSolver.flightTicks(BodyAbility.of(body).hopHeight(), stand.y - body.getY()) + 1;
         return stand.add(BodyAbility.groundMotion(target).scale(ticks));
     }
 

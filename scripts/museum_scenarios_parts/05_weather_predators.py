@@ -666,8 +666,12 @@ def _each_lane_resolved_and_fed(window, pairs):
     return None
 
 
-def _allow_play_kill(scene_id, extra_cause=''):
-    cause = r'cause=(?:mob\b|generic internal=leak' + extra_cause + ')'
+def _allow_play_kill(scene_id):
+    # Every move scene's hunter keeps a nonzero, floor-weight LIFT_DROP available (PredatorPlayMove.weight never
+    # truly zeroes a feasible move), so any of them may end in a real fall death, not only pred_tease_drop's own
+    # (review 12-07: a drop that kills is a legitimate play kill). RemainsCause.CRUSHED is logged under
+    # `category=`, not `cause=`; the raw damage source tag there is `fall`.
+    cause = r'cause=(?:mob\b|generic internal=leak|fall)'
     return [dict(kind='death', who=f'uuid={_uuid_text(scene_id, f"{name}_prey")} ', match=cause,
                  why='the move may kill the child it is played with, and the kill is eaten once it settles')
             for name, *_ in _MOVE_LANES]
@@ -851,9 +855,6 @@ def _verify_tease_drop(window, trace):
     return None
 
 
-_DROP_FALL_DEATH = _allow_play_kill('pred_tease_drop', extra_cause='|fall')  # RemainsCause.CRUSHED's own damage source tag is "fall", not "crushed"
-
-
 add('pred_tease_drop', 'weather', '戏弄猎物：叼起摔下', '戏弄猎物：叼起摔下',
     '平坦旱地上两只不太饿、胆小但好奇、很沉得住气的捕食种，各盯住九格外一只慢爬的子油。逮到后第一下总是轻咬，接着可能把子油叼起来：升到它自己地面以上三格多，'
     '悬停一会儿抖一抖，再松口让它真的摔回地上——这下是真摔伤，子油爬起来惊慌逃开；轻咬、叼起和摔落都和真咬一样疼，也可能把它摔死，死了当场吃掉。读日志核对叼多高、悬了多久、摔伤了没有',
@@ -862,7 +863,7 @@ add('pred_tease_drop', 'weather', '戏弄猎物：叼起摔下', '戏弄猎物�
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[predator\][^\n]* lift drop prey=#\d+ uuid=\S+ [^\n]* clip=predator_tease_drop release=\d+ height='],
                forbid=[r'\[body\][^\n]* invariant\b'], verify_trace=True, verify=_verify_tease_drop,
-               allow_fate=_DROP_FALL_DEATH))
+               allow_fate=_allow_play_kill('pred_tease_drop')))
 
 
 def _tree_family(sid, height, feeding):

@@ -2352,7 +2352,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     Vec arc = PredatorFlight.withdrawArcPoint(new Vec(moving.x, 0, moving.z), new Vec(facing.x, 0, facing.z),
                             withdrawSide, distance);
                     Vec3 arcPoint = animal.position().add(arc.x(), 0, arc.z());
-                    withdrawGoal = arcPoint.add(0, clearHeight(arcPoint), 0);
+                    // Capped at an ordinary dive's own ceiling above the prey's ground, not the body's current altitude:
+                    // starting a withdraw already elevated (straight out of a lift's own hover) or repeating one after a
+                    // miss must not ratchet the climb higher each time (review 12-07: SWAT chosen after a lift climbed
+                    // 64->80 over five straight misses and never got low enough to even try its own approach again).
+                    double ceiling = at.y + SWOOP_HEIGHT;
+                    double goalY = Math.min(arcPoint.y + clearHeight(arcPoint), ceiling);
+                    withdrawGoal = new Vec3(arcPoint.x, goalY, arcPoint.z);
                 }
                 fly(withdrawGoal, 1.5, Math.max(64, distance * distance + 16));
                 int limit = playful ? PLAY_WITHDRAW_LIMIT : WITHDRAW_LIMIT;

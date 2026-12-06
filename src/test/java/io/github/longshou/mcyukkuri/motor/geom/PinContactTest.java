@@ -22,4 +22,12 @@ class PinContactTest {
         assertTrue(PinContact.touches(new Vec(0, 0, -.6), forward, .5, .5));
         assertFalse(PinContact.touches(new Vec(0, 0, -.7), forward, .5, .5));
     }
+
+    /** A body landed exactly on its aimed rear tangent still counts as contact even after the peer turns a little
+     *  in place (the peer's own forward direction moving past the landing point), but not after turning far enough
+     *  to put the landing squarely in front of it (review 12-07). */
+    @Test void aPeersSmallTurnAfterLandingStillCounts() {
+        assertTrue(PinContact.touches(new Vec(0, 0, -1), new Vec(.2, 0, .98), 1, 1));
+        assertFalse(PinContact.touches(new Vec(0, 0, -1), new Vec(0, 0, -1), 1, 1));
+    }
 }
