@@ -117,8 +117,7 @@
 
 1. 加工所 `factory_line`：预热之后约 7 tick 还有一次约 1 秒的卡顿（LAG 失败，原因未查）。
 2. 加工所后半段 `factory_back_half`：一次冒烟中魔理沙的惊惧情绪进程每 100 tick 重启、持续 1200 tick 以上（重复 `chamber_look`，疑似循环，原因未查）。
-3. 捕食种在试玩场平台西缘落地时 `task=LAND` 反复 `flight path refused`（一局 1001 次，LOOP 失败；12-05 的 `den_lead_away`、`family_flight_home` 失败日志里也有），原因未查。
-4. `pred_perch_hunt` 偶发缺少猎杀进食后的收尾 `perch begin`（12-03 起多次），原因未查。
+3. `pred_perch_hunt` 偶发缺少猎杀进食后的收尾 `perch begin`（12-03 起多次；同一种子重跑结果也不同：有时吃完另选猎物不回枝，有时连猎杀都没有），原因未查。
 
 
 ## 流程与工具
