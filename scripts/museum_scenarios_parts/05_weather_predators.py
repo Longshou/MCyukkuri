@@ -467,9 +467,12 @@ def _clearing_children():
 
 
 def _verify_perch_hunt(window):
+    # The kill is the last bite, the pin's closing press, the lift's grab bite, or a prey that died of its wounds while
+    # the chase was still in sight. Each form logs its own line; a wound death shows only in the pursuit end.
     beats = [r'\[predator\] remilia [^\n]* perch begin ', r'\[predator\] remilia [^\n]* prey selected ',
              r'\[predator\] remilia [^\n]* phase CHASE -> DIVE',
-             r'\[predator\] remilia [^\n]*(?:prey bite [^\n]*alive=false|pursuit ended;[^\n]*prey_alive=false[^\n]*lost=false)',
+             r'\[predator\] remilia [^\n]*(?:(?:prey bite|pin press|lift snatch) [^\n]*alive=false'
+             r'|pursuit ended;[^\n]*prey_alive=false[^\n]*lost=false)',
              r'\[meal\] remilia [^\n]* swallowed bodyFood', r'\[predator\] remilia [^\n]* perch begin ']
     for beat in beats:
         event = re.search(beat, window)
