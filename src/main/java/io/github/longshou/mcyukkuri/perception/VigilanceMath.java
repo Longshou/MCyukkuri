@@ -26,13 +26,19 @@ public final class VigilanceMath {
         return (int) Math.round(50 + 26 * Sight.ramp(boldness, 20, 80));
     }
 
-    /** Head yaw offset (degrees) from the look's starting heading {@code elapsed} ticks in; {@code side} is +1 or -1, which way it swings first. */
+    /**
+     * Head yaw offset (degrees) from the look's starting heading {@code elapsed} ticks in; {@code side} is +1 or -1, which way it
+     * swings first. One sweep, then the head rests on the starting heading for what is left of the look, so a look ends facing
+     * where it began (the body does not end up turned half way round).
+     */
     public static double sweepOffset(int elapsed, int boldness, int side) {
-        return side * sweepAmplitude(boldness) * Math.sin(2 * Math.PI * elapsed / sweepPeriod(boldness));
+        int period = sweepPeriod(boldness);
+        return elapsed >= period ? 0 : side * sweepAmplitude(boldness) * Math.sin(2 * Math.PI * elapsed / period);
     }
 
-    /** Seen nearer than this (blocks), a danger leaves no time for a startle beat: the body bolts at once. */
-    public static final double STARTLE_MIN_DISTANCE = 5;
+    /** Seen nearer than this (blocks), a danger leaves no time for a startle beat (a hunting flier closes about 0.2 block a tick, so
+     *  the longest beat, 16 ticks, costs about 3 blocks and a dive faster than that): the body bolts at once. */
+    public static final double STARTLE_MIN_DISTANCE = 10;
 
     /** How long a body stands startled on first spotting a danger while watching (ticks): 10 (timid, flinches off at once) to 16 (bold, stares a moment). */
     public static int startleTicks(int boldness) {

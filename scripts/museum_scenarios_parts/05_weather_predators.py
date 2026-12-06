@@ -339,8 +339,9 @@ add('pred_range', 'weather', '饥饿芙兰远远飞来追猎灵梦', '饥饿芙�
 # Both prey: intelligence 80 (unvigilant sight 16.0), boldness 45 (cone half angle ~93 degrees, watch triangle ~52 degrees, head
 # sweep +-60 degrees), so the longest vigilant sight is the shared 20-block cap. The front prey faces its Flandre 19.5 blocks
 # away: only the lengthened sight ahead can see it that far (16.0 -> 20), and it then stands startled for a beat before it
-# runs. The turned-away prey has its back to its Flandre: the sweep (60) plus the cone (93) reaches 153 degrees at most, so
-# the Flandre behind (180) is only noticed when it is within the 2.5-block near zone.
+# runs. The turned-away prey has its back to its Flandre, which starts only 8.5 blocks behind (inside its unvigilant sight, so
+# the Flandre reaches it while the 80-tick look still holds the body facing away): the sweep (60) plus the cone (93) reaches 153
+# degrees at most, so the Flandre behind (180) is only noticed when it is within the 2.5-block near zone.
 _WATCH_BASE_SIGHT = 16.0 + .1
 _WATCH_NEAR = 2.5 + 1.0
 
@@ -371,24 +372,27 @@ def _verify_watch_cone(window):
     flights = [int(t) for t in _watch_lines(window, front, 'flight away') if int(t) >= int(at)]
     if not flights or not int(hold) <= flights[0] - int(at) <= int(hold) + 10:
         return f'The flight did not follow the startle beat (hold={hold}, flights after it at {flights[:2]}, startle at {at})'
-    # The turned-away prey: its back is not covered, so it only notices the Flandre at the near zone (or never, bitten first).
+    # The turned-away prey: its back is not covered, so it only notices the Flandre at the near zone (or never, bitten first);
+    # the Flandre must really have reached it (a bite), or the comparison is empty.
+    if not re.search(rf'\[predator\] flandre #\d+ uuid=\S+ [^\n]* prey bite target=#\d+ uuid={back}', window):
+        return 'The Flandre behind the turned-away prey never bit it (nothing was compared)'
     for vigilant, d in re.findall(rf'\[threat\] reimu #\d+ uuid={back} [^\n]* alarm threat #\d+ vigilant=(true|false) d=([\d.]+)', window):
         if float(d) > _WATCH_NEAR:
             return f'The turned-away prey noticed the Flandre behind it at d={d} (vigilant={vigilant}), past the near zone'
     return None
 
 
-def _watch_pair(prey, pred, z, side, lead=False):
-    """The Reimu always faces east and her Flandre stands 19.5 blocks away: east of her when side is 1 (the Reimu looks at her),
+def _watch_pair(prey, pred, z, side, gap, lead=False):
+    """The Reimu always faces east and her Flandre stands ``gap`` blocks away: east of her when side is 1 (the Reimu looks at her),
     west of her when side is -1 (the Flandre is behind her). The pairs are 26 blocks apart and run opposite ways, so neither
     Flandre nor flight crosses the other pair."""
-    return [yk('reimu', -9.75 * side, z, prey, uuid=uid('pred_range_watch', prey), yaw=-90, intelligence=80, boldness=45, **pair_ready()),
-            yk('flandre', 9.75 * side, z, pred, yaw=90 * side, lead=lead, nutrition=10, energy=100)]
+    return [yk('reimu', -gap / 2 * side, z, prey, uuid=uid('pred_range_watch', prey), yaw=-90, intelligence=80, boldness=45, **pair_ready()),
+            yk('flandre', gap / 2 * side, z, pred, yaw=90 * side, lead=lead, nutrition=10, energy=100)]
 
 
 add('pred_range_watch', 'weather', '张望只看远正前方：前面来的先被发现，背后来的要到贴身', '张望只看远正前方：前面来的先被发现，背后来的要到贴身',
-    '两只灵梦同时左右扫头张望，各有一只芙兰饿后起飞：面朝芙兰的那只在约 19.5 格外（超出平时视距 16 格）就发现了，先惊愕站定一拍再逃；背对芙兰的那只发现不了身后的芙兰，要到贴身 2.5 格内才察觉；读日志里的 look around、alarm、startle',
-    '约 20 秒', _watch_pair('watch_prey', 'watch_pred', -13, 1, lead=True) + _watch_pair('turn_prey', 'turn_pred', 13, -1),
+    '两只灵梦同时左右扫头张望，各有一只芙兰饿后起飞：面朝芙兰的那只在约 19.5 格外（超出平时视距 16 格）就发现了，先惊愕站定一拍再逃；背对芙兰的那只，身后 8.5 格起飞的芙兰（在平时视距内）也发现不了，要到贴身 2.5 格内才察觉（常已被咬）；读日志里的 look around、alarm、startle',
+    '约 20 秒', _watch_pair('watch_prey', 'watch_pred', -13, 1, 19.5, lead=True) + _watch_pair('turn_prey', 'turn_pred', 13, -1, 8.5),
     # The look-around is the real WildLookAroundGoal: `scenario look_around` (at summon, no landing needed) only makes it due, and
     # it starts the moment the scenario hold ends (it is registered before RoamingGoal, so a due look goes before the first
     # stroll). The hungry Flandres lock their prey as the hold ends too, so the hunts begin while the looks are sweeping.

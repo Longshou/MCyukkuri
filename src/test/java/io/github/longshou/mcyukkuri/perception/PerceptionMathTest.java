@@ -144,6 +144,12 @@ class PerceptionMathTest {
             assertTrue(covered < 280, "the sweep covers a wide front but leaves the back uncovered: " + covered);
         }
         assertEquals(0, VigilanceMath.sweepOffset(0, 50, 1), 1e-9, "a look starts from where the head points");
+        for (int boldness : new int[] {0, 50, 100}) {
+            int period = VigilanceMath.sweepPeriod(boldness);
+            assertNotEquals(0, VigilanceMath.sweepOffset(period / 4, boldness, 1), 1e-6, "still sweeping inside the period");
+            assertEquals(0, VigilanceMath.sweepOffset(period, boldness, 1), 1e-9, "one sweep, then the head rests on where it began");
+            assertEquals(0, VigilanceMath.sweepOffset(79, boldness, -1), 1e-9, "and stays there to the end of the 80-tick look");
+        }
         assertTrue(VigilanceMath.sweepAmplitude(0) > VigilanceMath.sweepAmplitude(100), "a timid body sweeps wider");
         assertTrue(VigilanceMath.sweepPeriod(0) < VigilanceMath.sweepPeriod(100), "and quicker");
     }
