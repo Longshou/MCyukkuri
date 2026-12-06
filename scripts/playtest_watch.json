@@ -93,5 +93,10 @@
   "pred_spent": "饿而体力不足的芙兰慢慢巡游找吃的，太累就地睡满",
   "remains_rot": "遗体3分钟变陈9分钟腐坏，旁人绕开不穿过",
   "puff_response": "被噗咕必有反应：回噗、退缩、逃走逐次升级",
-  "pet_sandbox_yard": "七只性格各异的自家宠物，进院自由试用轮盘与道具"
+  "pet_sandbox_yard": "七只性格各异的自家宠物，进院自由试用轮盘与道具",
+  "pred_tease_nip": "轻咬放跑再追回，悬停观望",
+  "pred_tease_swat": "悬停用翅膀把猎物拍倒",
+  "pred_tease_pin": "扑倒按住挣扎，松开再飞",
+  "pred_tease_drop": "叼起摔落，猎物真的受伤",
+  "pred_hunt_kill": "很饿时直接咬死就地吃"
 }

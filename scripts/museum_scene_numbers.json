@@ -445,6 +445,10 @@
     "pred_play_contrast": "WT-19",
     "pred_tease_moves": "WT-20",
     "pred_tease_drop": "WT-21",
+    "pred_tease_nip": "WT-22",
+    "pred_tease_swat": "WT-23",
+    "pred_tease_pin": "WT-24",
+    "pred_hunt_kill": "WT-25",
     "rest_aboard": "PD-49"
   }
 }
