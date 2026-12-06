@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 捕食种在平台边缘落地反复 flight path refused（既有问题 3） | `.worktrees/wp-pred-land-loop` | predator/PredatorLife.java (landing choice) |
 
 ## 计划与优先级（12-05）
 
