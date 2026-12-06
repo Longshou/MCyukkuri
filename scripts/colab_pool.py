@@ -1942,13 +1942,25 @@ def _build_session(kind, session_name, t_vm, tmp_cfg, *, seed_path=None, env=Non
         run_colab('upload', '-s', session_name, str(tmp_cfg), '/content/_pool_setup_cfg.json', env=env, timeout=120)
         if seed_path is not None and Path(seed_path).is_file():
             run_colab('upload', '-s', session_name, str(seed_path), '/content/_pool_seed_level.dat', env=env, timeout=120)
-        rc, out, _ = exec_snippet(
-            session_name,
+        stage_code = (
             'import os, shutil; os.makedirs("/content/pool", exist_ok=True); '
-            'shutil.move("/content/_pool_setup_cfg.json", "/content/pool/setup_cfg.json"); '
-            f'print({JSON_SENTINEL!r} + "{{\\"ok\\": true}}")\n',
-            timeout=60, env=env,
+            'src = "/content/_pool_setup_cfg.json"; '
+            'shutil.move(src, "/content/pool/setup_cfg.json") if os.path.isfile(src) else None; '
+            f'print({JSON_SENTINEL!r} + "{{\\"ok\\": true}}")\n'
         )
+        # The first exec on a freshly allocated VM can time out while the runtime is still coming up;
+        # the snippet is idempotent, so retry the websocket call before giving up on the VM.
+        for stage_try in range(1, SETUP_ATTEMPTS + 1):
+            try:
+                rc, out, _ = exec_snippet(session_name, stage_code, timeout=120, env=env)
+            except subprocess.TimeoutExpired:
+                rc, out = 124, 'staging exec timed out'
+            if rc == 0:
+                break
+            if stage_try < SETUP_ATTEMPTS:
+                print(f'[colab-pool] Staging the setup config on {session_name} failed (try {stage_try}/{SETUP_ATTEMPTS}, rc={rc}); retrying...',
+                      file=sys.stderr, flush=True)
+                time.sleep(5)
         if rc != 0:
             raise RuntimeError(f'Failed to stage setup config on {session_name}: {out}')
 
@@ -2134,6 +2146,10 @@ def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, create=Tr
             if not ahead:
                 sess = claim_session(kind, job_kind, job_id, label, env=env)
                 if sess is not None:
+                    with file_lock(POOL_LOCK_PATH):
+                        state = load_state()
+                        if state['waiters'].pop(wait_id, None) is not None:
+                            save_state(state)
                     sess['was_cold'] = sess['name'] in new_sessions
                     return sess
                 new_name = create_vm_if_needed(kind, seed_path=seed_path, env=env) if create else None
