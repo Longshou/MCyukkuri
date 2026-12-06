@@ -47,11 +47,12 @@ public final class HouseScrapRenderer extends ItemEntityRenderer {
         if(Facilities.toy(entity.getItem())||Facilities.doll(entity.getItem())){
             String name=BuiltInRegistries.ITEM.getKey(entity.getItem().getItem()).getPath();
             pose.pushPose();
-            PropModels.center(name,pose,true);
             if(Facilities.rollingToy(entity.getItem())){
+                // A round toy spins about its centre, which rests one radius above the ground.
                 float radius=PropModels.height(name)/2;
-                pose.translate(0,radius,0);pose.mulPose(roll(entity,radius));
+                PropModels.center(name,pose,false);pose.translate(0,radius,0);pose.mulPose(roll(entity,radius));
             }
+            else PropModels.center(name,pose,true);
             PropModels.render(name,Integer.MAX_VALUE,pose,buffers,light,OverlayTexture.NO_OVERLAY);
             pose.popPose();return;
         }

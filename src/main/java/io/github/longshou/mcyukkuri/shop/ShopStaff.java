@@ -20,7 +20,6 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.pet.PetLife;
-import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
@@ -1204,7 +1203,7 @@ public final class ShopStaff {
                 familyRooms.add(anchor);
                 if (!residents.isEmpty()) occupiedRooms.add(anchor);
             } else if (!residents.isEmpty()) continue;
-            else if (nest.getBlockState().is(ModBlocks.PREDATOR_NEST.get())) predators++;
+            else if (ShopAccess.predatorPen(shop, nest)) predators++;
             else singles++;
         }
         int waitingSingles = 0, waitingPredators = 0;

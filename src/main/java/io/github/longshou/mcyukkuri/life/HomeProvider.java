@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -63,9 +64,15 @@ enum HomeProvider {
     static HomeProvider forEntity(YukkuriEntity entity) {
         return switch (entity.profile().ecology()) {
             case HOUSE -> HOUSE;
-            case PREDATOR -> PREDATOR;
+            // A kept predator (shop stock, or a pet with an owner) beds in a pet nest like any pet; a wild one builds its own.
+            case PREDATOR -> kept(entity) ? ORDINARY : PREDATOR;
             case WILD, AQUATIC -> ORDINARY;
         };
+    }
+
+    private static boolean kept(YukkuriEntity entity) {
+        var custody = Custody.view(entity);
+        return custody.owner() != null || custody.role() == Custody.Role.STOCK;
     }
 
     BlockPos homeStand(YukkuriEntity entity) { return null; }

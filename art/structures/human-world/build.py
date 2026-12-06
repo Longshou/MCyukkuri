@@ -384,12 +384,12 @@ def shop(p=PLAINS,name='yukkuri_shop'):
     # Authored temperaments (intelligence, friendliness, boldness, attachment, self-control): gold baby Alice in W1, shy child Chen in W2.
     b.pet(3.5,6.5,'alice','shopkeeper','stock',3,skills=ALL_SKILLS,traits=(85,30,70,50,60),age=52000)
     b.pet(7.5,6.5,'chen','shopkeeper','stock',0,traits=(60,60,10,60,70),age=200000)
-    # Two predator single rooms (P1 x 16..18, P2 x 20..22, z 4..7, glass divider x=19): sealed by full-height glass and ceiling, predator nests.
+    # Two predator single rooms (P1 x 16..18, P2 x 20..22, z 4..7, glass divider x=19): sealed by full-height glass and ceiling, pet nests.
     wall_line(15,4,15,8); wall_line(19,4,19,7); wall_line(16,8,22,8,doors=[(17,8,'right'),(21,8,'left')])
     b.box((16,2,4),(22,2,7),'purple_wool',over=True)
-    b.block(16,3,4,'mcyukkuri:predator_nest'); b.waterer(18,4,water=8); b.bowl(16,6,grain=4); b.block(18,3,6,'mcyukkuri:yukkuri_toilet'); b.toy(17.5,3,5.5,'yarn_ball')
+    b.pet_nest(16,4,'east','nw'); b.waterer(18,4,water=8); b.bowl(16,6,grain=4); b.block(18,3,6,'mcyukkuri:yukkuri_toilet'); b.toy(17.5,3,5.5,'yarn_ball')
     register_pen(b,'p1',(16,4,18,7),(16,6),[(16,4)],hatch=(17,8),waterer=(18,4),toilet=(18,6),sealed=True)
-    b.block(22,3,4,'mcyukkuri:predator_nest'); b.waterer(20,4,water=8); b.bowl(22,6,grain=4); b.block(20,3,6,'mcyukkuri:yukkuri_toilet'); b.toy(21.5,3,5.5,'yarn_ball')
+    b.pet_nest(22,4,'west','ne'); b.waterer(20,4,water=8); b.bowl(22,6,grain=4); b.block(20,3,6,'mcyukkuri:yukkuri_toilet'); b.toy(21.5,3,5.5,'yarn_ball')
     register_pen(b,'p2',(20,4,22,7),(22,6),[(22,4)],hatch=(21,8),waterer=(20,4),toilet=(20,6),sealed=True)
     b.pet(17.5,6.5,'remilia','shopkeeper','stock',2,skills=ALL_SKILLS,traits=(70,65,55,60,60),age=61000)
     b.pet(21.5,6.5,'flandre','shopkeeper','stock',0,traits=(60,55,60,55,55),age=220000)

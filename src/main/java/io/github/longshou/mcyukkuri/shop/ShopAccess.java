@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.shop;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.life.CareBlockEntity;
+import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.HashMap;
 import java.util.List;
@@ -18,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Staff floor areas and their exits, in the template coordinate system. */
 final class ShopAccess {
-    private record Area(AABB floor, boolean pen, BlockPos exit, Direction out) {}
+    private record Area(AABB floor, boolean pen, boolean predator, BlockPos exit, Direction out) {}
     record Hatch(BlockPos door, BlockPos outside, Vec3 inside, AABB room, boolean pen) {}
     enum Service {
         AVAILABLE, DAY;
@@ -30,8 +32,8 @@ final class ShopAccess {
     private static final List<Area> PET = List.of(
             area(2, 4, 4, 7, true, 3, 8, Direction.SOUTH),
             area(6, 4, 8, 7, true, 7, 8, Direction.SOUTH),
-            area(16, 4, 18, 7, true, 17, 8, Direction.SOUTH),
-            area(20, 4, 22, 7, true, 21, 8, Direction.SOUTH),
+            predatorArea(16, 4, 18, 7, 17, 8, Direction.SOUTH),
+            predatorArea(20, 4, 22, 7, 21, 8, Direction.SOUTH),
             area(2, 13, 22, 16, false, 5, 12, Direction.NORTH),
             area(2, 13, 22, 16, false, 18, 12, Direction.NORTH),
             area(2, 18, 15, 29, false, 16, 21, Direction.EAST),
@@ -52,7 +54,12 @@ final class ShopAccess {
             area(16, 4, 22, 7, true, 19, 8, Direction.SOUTH)), PET.stream().filter(area -> !area.pen())).toList();
 
     private static Area area(int x0, int z0, int x1, int z1, boolean pen, int x, int z, Direction out) {
-        return new Area(new AABB(x0, 2.5, z0, x1 + 1, 8, z1 + 1), pen, new BlockPos(x, 3, z), out);
+        return new Area(new AABB(x0, 2.5, z0, x1 + 1, 8, z1 + 1), pen, false, new BlockPos(x, 3, z), out);
+    }
+
+    /** One of the pet shop's two predator pens: a normal room with a pet nest that only predator stock joins. */
+    private static Area predatorArea(int x0, int z0, int x1, int z1, int x, int z, Direction out) {
+        return new Area(new AABB(x0, 2.5, z0, x1 + 1, 8, z1 + 1), true, true, new BlockPos(x, 3, z), out);
     }
 
     static Hatch hatch(ServerLevel level, ShopRegistry.Entry shop, YukkuriEntity animal) {
@@ -88,6 +95,14 @@ final class ShopAccess {
             if (room.contains(nest.getCenter())) return room;
         }
         return null;
+    }
+
+    /** Where the pet shop keeps predator stock: an authored predator pen, or a wild nest block where no pen is authored. */
+    static boolean predatorPen(ShopRegistry.Entry shop, CareBlockEntity nest) {
+        var rotation = ShopRegistry.authoredRotation(shop);
+        if (rotation != null) for (var area : PET)
+            if (area.predator() && floor(shop, rotation, area).contains(nest.getBlockPos().getCenter())) return true;
+        return nest.getBlockState().is(ModBlocks.PREDATOR_NEST.get());
     }
 
     private static AABB floor(ShopRegistry.Entry shop, Rotation rotation, Area area) {

@@ -98,7 +98,7 @@ public final class ShopRegistry extends SavedData {
         }
         boolean acceptsStock(ServerLevel level, CareBlockEntity nest, UUID animal, int stage, boolean predator, boolean litter) {
             var anchor = familyAnchor(nest.getBlockPos());
-            if (nest.getBlockState().is(ModBlocks.PREDATOR_NEST.get()) != predator || (anchor != null) != litter) return false;
+            if (ShopAccess.predatorPen(this, nest) != predator || (anchor != null) != litter) return false;
             if (litter && nest.resident() != null && !nest.owns(animal)
                     && level.getBlockState(ShopFamilyRoom.cells(anchor, authoredRotation(this)).get(1)).is(ModBlocks.NEST.get())) return false;
             Predicate<UUID> mayShare = resident -> litter && FamilyData.get(level).socialKin(animal, resident);
