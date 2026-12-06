@@ -11,6 +11,7 @@
 | 捕食种戏弄 r3：WT-19 两只没区别、每个动作单独一个场景、俯冲后自然拉升、摔下有摔伤（用户 12-07 H1、H3） | `.worktrees/wp-pred-tease-r3` | predator/PredatorLife.java scripts/museum_scenarios_parts (predator scenes) |
 | 张望：前方扇形视距而非全向、张望中转向、发现后短暂惊讶再逃（用户 12-07 H2） | `.worktrees/wp-watch-cone` | perception/Vigilance.java perception/VigilanceMath.java entity/WildLookAroundGoal.java |
 | 摆渡情绪与行事逻辑：不哭脸、岸边做事不必收帽、在船上直接呼唤孩子（用户 12-07 H4、H5） | `.worktrees/wp-ferry-mood` | aquatic/SetOut.java aquatic/LeaveBehind.java aquatic/AquaticGoal.java |
+| 宠物店：玩具在地毯与方块上浮空、捕食种用宠物窝（用户 12-07 SP-13） | `.worktrees/wp-shop-props` | scripts/museum_scenarios_parts/07_town_park_shop.py shop placement |
 
 ## 计划与优先级（12-05）
 
