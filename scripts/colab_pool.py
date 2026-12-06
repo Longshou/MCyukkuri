@@ -8,8 +8,8 @@ worktrees on this PC, coordinated by file locks under ``<main>/.local/colab-pool
   (one-time setup: sparse clone, Gradle cold artifacts, Linux runtime assembly, and for L4:
   Xvfb + VirtualGL NVIDIA EGL + fonts) until the per-kind maximum, then queues FIFO.
 - Parallel jobs on one VM run as detached processes in isolated git worktrees and instance dirs,
-  capped per VM by measured CPU/RAM budget (smoke 1 slot, capture/demo 2 slots); capture/demo
-  jobs additionally use one Xvfb display each, capped separately.
+  capped per VM by measured CPU/RAM budget (smoke 1 slot, capture/demo 2 slots). Captures and
+  demos take the machine-global capture lock, so one runs per VM and parallel ones need a VM each.
 - Machine choice: smoke defaults to reusing a warm L4 when a slot is free, otherwise ``highmem``
   (never starting an L4 just for smoke); capture/demo default to ``l4``.
 - A detached local watchdog stops each session once it has been idle for N minutes, even after
@@ -71,10 +71,12 @@ DEFAULT_MAX_VMS = {
     'highmem': 2,
     'l4': 3,
 }
-# Capture/demo jobs allowed on one VM at once (one Xvfb display each).
+# Capture/demo jobs allowed on one VM at once. capture_museum.py serializes every capture on the
+# machine-global `capture.lock`, so a second demo on the same VM only waits: keep one per VM and
+# run parallel demos on separate VMs.
 DEFAULT_CAPTURE_CAP = {
     'highmem': 1,
-    'l4': 2,
+    'l4': 1,
 }
 # Idle auto-stop window (minutes) derived from cold-setup CU break-even (~5 min highmem, ~7 min L4).
 DEFAULT_IDLE_MINUTES = {
@@ -385,32 +387,6 @@ def ensure_xvfb(index, min_size=(1920, 1080)):
         raise RuntimeError(f'Xvfb failed to start (exit {proc.returncode})')
     pid_file.write_text(json.dumps({'pid': proc.pid, 'w': w, 'h': h, 'display': display}), encoding='utf-8')
     return display
-
-
-def acquire_display(limit):
-    """Claim one of the VM's per-job Xvfb display slots (0..limit-1), replacing a dead holder's lock."""
-    while True:
-        for index in range(limit):
-            path = POOL_ROOT / f'display-{index}.lock'
-            try:
-                fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            except FileExistsError:
-                try:
-                    holder = int(path.read_text(encoding='utf-8').strip() or 0)
-                except (OSError, ValueError):
-                    holder = 0
-                if holder and pid_alive(holder):
-                    continue
-                path.unlink(missing_ok=True)
-                continue
-            with os.fdopen(fd, 'w') as fh:
-                fh.write(str(os.getpid()))
-            return index
-        time.sleep(2)
-
-
-def release_display(index):
-    (POOL_ROOT / f'display-{index}.lock').unlink(missing_ok=True)
 
 
 def ensure_gl_deps(need_fonts=True):
@@ -998,8 +974,7 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
         cmd = [sys.executable, '-u', str(tree / 'scripts/demo_record.py'),
                '--worktree', str(tree), '--slots', vm_cap, '--no-inbox', *job['tool_args']]
 
-    display_index = acquire_display(int(job.get('display_slots', 1)))
-    display = ensure_xvfb(display_index, min_size=job.get('size', [1280, 720]))
+    display = ensure_xvfb(0, min_size=job.get('size', [1280, 720]))
     run_env = render_env(display, gl_info)
     gl_info = probe_gl_backend(display, run_env, gl_info)
     timing['display'] = display
@@ -1010,24 +985,21 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
     watch_thread = threading.Thread(target=watch_nvidia_java, args=(stop_watch, gl_info), daemon=True)
     watch_thread.start()
 
-    try:
-        proc = subprocess.Popen(cmd, cwd=tree, env=run_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                text=True, encoding='utf-8', errors='replace')
-        stdout_lines = []
-        cap_dirs = []
-        t_capture_done = None
-        for line in proc.stdout:
-            sys.stdout.write(line)
-            sys.stdout.flush()
-            stdout_lines.append(line)
-            m = re.match(r'^Capture output:\s*(.+)$', line.strip())
-            if m:
-                cap_dirs.append(Path(m.group(1).strip()))
-            if mode == 'demo' and line.startswith('Wall time: ') and t_capture_done is None:
-                t_capture_done = time.monotonic()
-        tool_rc = proc.wait()
-    finally:
-        release_display(display_index)
+    proc = subprocess.Popen(cmd, cwd=tree, env=run_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, encoding='utf-8', errors='replace')
+    stdout_lines = []
+    cap_dirs = []
+    t_capture_done = None
+    for line in proc.stdout:
+        sys.stdout.write(line)
+        sys.stdout.flush()
+        stdout_lines.append(line)
+        m = re.match(r'^Capture output:\s*(.+)$', line.strip())
+        if m:
+            cap_dirs.append(Path(m.group(1).strip()))
+        if mode == 'demo' and line.startswith('Wall time: ') and t_capture_done is None:
+            t_capture_done = time.monotonic()
+    tool_rc = proc.wait()
     stop_watch.set()
     watch_thread.join(timeout=2.0)
     t_end = time.monotonic()
@@ -2295,7 +2267,6 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         'merge_base': merge_base,
         'has_bundle': has_bundle,
         'vm_cap': vm_cap(kind),
-        'display_slots': capture_cap(kind),
         **job_payload,
     }
     job_path.write_text(json.dumps(full_job, indent=2) + '\n', encoding='utf-8')
