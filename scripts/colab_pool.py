@@ -103,9 +103,11 @@ configure_pool_dir(os.environ.get(POOL_DIR_ENV))
 
 ALLOC_ATTEMPTS = 3
 ALLOC_BACKOFF_S = (10, 20)
+ALLOC_FAIL_COOLDOWN_S = 120.0  # after a refused allocation, queue on the existing VMs before trying again
 JSON_SENTINEL = 'MCY_POOL_JSON:'
 CONNECTION_LOST_RC = 75  # streamed exec lost its websocket to the VM (the remote cell may keep running)
 SETUP_ATTEMPTS = 3
+_alloc_failed_at = {}  # kind -> time.monotonic() of the last refused allocation
 
 
 class ColabUnavailableError(RuntimeError):
@@ -2042,12 +2044,28 @@ def _build_session(kind, session_name, t_vm, tmp_cfg, *, seed_path=None, env=Non
 
 
 def create_vm_if_needed(kind, *, seed_path=None, env=None):
-    """Create one more warm VM of ``kind`` when below the per-kind maximum; returns its name or None."""
+    """Create one more warm VM of ``kind`` when below the per-kind maximum; returns its name or None.
+
+    When Colab refuses a new session while a ready VM of this kind exists, the job falls back to
+    queueing on the existing VMs instead of failing, and no new allocation is tried for a while.
+    """
     adopt_live_sessions(kind, env=env)
+    with file_lock(POOL_LOCK_PATH):
+        have_ready = any(s.get('ready') for s in sessions_of(load_state(), kind).values())
+    if have_ready and time.monotonic() - _alloc_failed_at.get(kind, -1e9) < ALLOC_FAIL_COOLDOWN_S:
+        return None
     name = reserve_session(kind)
     if name is None:
         return None
-    create_session(kind, name, seed_path=seed_path, env=env)
+    try:
+        create_session(kind, name, seed_path=seed_path, env=env)
+    except ColabUnavailableError as error:
+        if not have_ready:
+            raise
+        _alloc_failed_at[kind] = time.monotonic()
+        print(f'[colab-pool] Could not start another {kind} VM ({error}); queueing on the existing VMs',
+              file=sys.stderr, flush=True)
+        return None
     return name
 
 
