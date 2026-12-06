@@ -83,17 +83,26 @@ DEFAULT_IDLE_MINUTES = {
 }
 
 POOL_DIR_ENV = 'MCY_COLAB_POOL_DIR'
-POOL_DIR = Path(os.environ.get(POOL_DIR_ENV) or server.COMMON / '.local/colab-pool')
-# An overridden state directory also isolates session names, so neither pool adopts or stops the other's VMs.
-SESSION_PREFIX = 'mcy-tpool' if os.environ.get(POOL_DIR_ENV) else 'mcy-pool'
-STATE_PATH = POOL_DIR / 'state.json'
-POOL_LOCK_PATH = POOL_DIR / 'pool.lock'
-WATCHDOG_LOCK_PATH = POOL_DIR / 'watchdog.lock'
-WATCHDOG_LOG_PATH = POOL_DIR / 'watchdog.log'
+DEFAULT_POOL_DIR = server.COMMON / '.local/colab-pool'
+
+
+def configure_pool_dir(raw):
+    """Point the pool at ``raw`` (None = the main checkout); an overridden directory also isolates session names."""
+    global POOL_DIR, SESSION_PREFIX, STATE_PATH, POOL_LOCK_PATH, WATCHDOG_LOCK_PATH, WATCHDOG_LOG_PATH, SESSION_NAME_RE
+    POOL_DIR = Path(raw) if raw else DEFAULT_POOL_DIR
+    isolated = POOL_DIR.resolve() != DEFAULT_POOL_DIR.resolve()
+    SESSION_PREFIX = 'mcy-tpool' if isolated else 'mcy-pool'
+    STATE_PATH = POOL_DIR / 'state.json'
+    POOL_LOCK_PATH = POOL_DIR / 'pool.lock'
+    WATCHDOG_LOCK_PATH = POOL_DIR / 'watchdog.lock'
+    WATCHDOG_LOG_PATH = POOL_DIR / 'watchdog.log'
+    SESSION_NAME_RE = re.compile(rf'\b{SESSION_PREFIX}-(highmem|l4)-\d{{4}}-\d{{6}}-[0-9a-f]{{4}}\b')
+
+
+configure_pool_dir(os.environ.get(POOL_DIR_ENV))
 
 ALLOC_ATTEMPTS = 3
 ALLOC_BACKOFF_S = (10, 20)
-SESSION_NAME_RE = re.compile(rf'\b{SESSION_PREFIX}-(highmem|l4)-\d{{4}}-\d{{6}}-[0-9a-f]{{4}}\b')
 JSON_SENTINEL = 'MCY_POOL_JSON:'
 CONNECTION_LOST_RC = 75  # streamed exec lost its websocket to the VM (the remote cell may keep running)
 SETUP_ATTEMPTS = 3
@@ -1556,18 +1565,14 @@ def _spawn_watchdog():
     """
     POOL_DIR.mkdir(parents=True, exist_ok=True)
     script = str(Path(__file__).resolve())
-    cmd = [sys.executable, '-u', script, '_watchdog']
+    # The state directory travels on the command line: a WMI-created process inherits the provider's
+    # environment, so an isolated test pool must not rely on MCY_COLAB_POOL_DIR being passed through.
+    cmd = [sys.executable, '-u', script, '_watchdog', '--pool-dir', str(POOL_DIR)]
     if os.name == 'nt':
         cmdline = subprocess.list2cmdline(cmd)
         ps_quote = lambda s: "'" + s.replace("'", "''") + "'"
-        # A WMI-created process inherits the provider's environment, not ours: pass the pool's MCY_COLAB_*
-        # settings explicitly so an isolated state directory (MCY_COLAB_POOL_DIR) stays isolated in the watchdog.
-        inherit = [f'{key}={value}' for key, value in os.environ.items() if key.startswith('MCY_COLAB')]
-        extra = ''
-        if inherit:
-            extra = '; EnvironmentVariables = [string[]]@(' + ', '.join(ps_quote(item) for item in inherit) + ')'
         ps_cmd = (
-            f'$si = New-CimInstance -ClassName Win32_ProcessStartup -Property @{{ ShowWindow = [uint16]0{extra} }} -ClientOnly; '
+            f'$si = New-CimInstance -ClassName Win32_ProcessStartup -Property @{{ ShowWindow = [uint16]0 }} -ClientOnly; '
             f'$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{{ '
             f'CommandLine = {ps_quote(cmdline)}; CurrentDirectory = {ps_quote(str(server.COMMON))}; '
             f'ProcessStartupInformation = $si }}; '
@@ -1706,6 +1711,12 @@ def run_watchdog():
                 if state.get('watchdog') and state['watchdog'].get('pid') == pid:
                     state['watchdog'] = None
                     save_state(state)
+
+
+def cmd_watchdog(args):
+    if args.pool_dir:
+        configure_pool_dir(args.pool_dir)
+    return run_watchdog()
 
 
 # ---------------------------------------------------------------------------
@@ -2547,7 +2558,8 @@ def main():
     p_ensure.set_defaults(run=cmd_ensure)
 
     p_wd = sub.add_parser('_watchdog', help=argparse.SUPPRESS)
-    p_wd.set_defaults(run=lambda _a: run_watchdog())
+    p_wd.add_argument('--pool-dir', help=argparse.SUPPRESS)
+    p_wd.set_defaults(run=cmd_watchdog)
 
     args = parser.parse_args()
     return args.run(args)
