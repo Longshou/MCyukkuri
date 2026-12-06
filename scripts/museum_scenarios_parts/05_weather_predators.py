@@ -378,19 +378,22 @@ def _verify_watch_cone(window):
     return None
 
 
-def _watch_pair(prey, pred, z, facing_yaw, lead=False):
-    return [yk('reimu', -9.75, z, prey, uuid=uid('pred_range_watch', prey), yaw=facing_yaw, intelligence=80, boldness=45, **pair_ready()),
-            yk('flandre', 9.75, z, pred, yaw=-facing_yaw, lead=lead, nutrition=10, energy=100)]
+def _watch_pair(prey, pred, z, side, lead=False):
+    """The Reimu always faces east and her Flandre stands 19.5 blocks away: east of her when side is 1 (the Reimu looks at her),
+    west of her when side is -1 (the Flandre is behind her). The pairs are 26 blocks apart and run opposite ways, so neither
+    Flandre nor flight crosses the other pair."""
+    return [yk('reimu', -9.75 * side, z, prey, uuid=uid('pred_range_watch', prey), yaw=-90, intelligence=80, boldness=45, **pair_ready()),
+            yk('flandre', 9.75 * side, z, pred, yaw=90 * side, lead=lead, nutrition=10, energy=100)]
 
 
 add('pred_range_watch', 'weather', '张望只看远正前方：前面来的先被发现，背后来的要到贴身', '张望只看远正前方：前面来的先被发现，背后来的要到贴身',
     '两只灵梦同时左右扫头张望，各有一只芙兰饿后起飞：面朝芙兰的那只在约 19.5 格外（超出平时视距 16 格）就发现了，先惊愕站定一拍再逃；背对芙兰的那只发现不了身后的芙兰，要到贴身 2.5 格内才察觉；读日志里的 look around、alarm、startle',
-    '约 20 秒', _watch_pair('watch_prey', 'watch_pred', -6, -90, lead=True) + _watch_pair('turn_prey', 'turn_pred', 6, 90),
+    '约 20 秒', _watch_pair('watch_prey', 'watch_pred', -13, 1, lead=True) + _watch_pair('turn_prey', 'turn_pred', 13, -1),
     # The look-around is the real WildLookAroundGoal: `scenario look_around` (at summon, no landing needed) only makes it due, and
     # it starts the moment the scenario hold ends (it is registered before RoamingGoal, so a due look goes before the first
     # stroll). The hungry Flandres lock their prey as the hold ends too, so the hunts begin while the looks are sweeping.
     at_spawn=[f'yukkuri scenario look_around {sel("watch_prey")}', f'yukkuri scenario look_around {sel("turn_prey")}'],
-    env=DAY, spot='pred', vantage=(0, 20),
+    env=DAY, spot='pred', vantage=(0, 0),
     reads=[('读面朝芙兰的灵梦', f'yukkuri status {sel("watch_prey")} raw'), ('读背对芙兰的灵梦', f'yukkuri status {sel("turn_prey")} raw')],
     smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_watch_cone,
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_range_watch", prey)} ',
