@@ -139,6 +139,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** The playful withdraw gives the prey a real head start: further and longer than the ordinary pull-away. */
     private static final double PLAY_WITHDRAW_DISTANCE = 10;
     private static final int PLAY_WITHDRAW_LIMIT = 120;
+    /** A play nip's own bite hold is half the ordinary bite's (lighter, quicker snap), and it hangs back watching
+     *  the released prey for a beat before banking into its wide withdraw arc (user 12-07: a nip must read as play,
+     *  not as the kill bite). */
+    private static final int NIP_BITE_TICKS = 8, NIP_WATCH_TICKS = 24;
     /** The authored playful clips; their beat timings are read from {@link ClipMarkers}, never restated here. */
     private static final String SWAT_CLIP = "predator_tease_swat", PIN_CLIP = "predator_tease_pin", DROP_CLIP = "predator_tease_drop";
     private final YukkuriEntity animal;
@@ -203,6 +207,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** The move this stoop's play takes, the one before it and how many identical moves ran in a row (anti-repetition). */
     private PredatorPlayMove.Move playMove, lastPlayMove;
     private int playSameCount;
+    /** True while the current bite hold ({@link #biteTicks}) is a play nip, not the kill bite: it shows the play
+     *  face instead of "biting" ({@link #huntFace()}). */
+    private boolean nipPlayful;
+    /** Ticks left hanging back and watching the just-released prey before the withdraw arc begins; -1 outside it. */
+    private int nipWatchTicks = -1;
+    /** Alternates each withdraw so the wide bank does not always turn the same way. */
+    private int withdrawSide = 1;
     /** Ticks into the current wing swat, -1 outside one; whether its one impact has been resolved. */
     private int swatTicks = -1;
     private boolean swatHit;
@@ -260,7 +271,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private String huntFace() {
         // A lift holds the whole play in one amused face, from the snatch through the drop clip.
         // The swat and the held pin are play too: the same innocent fanged smile as their clips, never the hunting bite.
-        if (liftTicks >= 0 || swatTicks >= 0 || activePin != null && activePin.contacted()) return "open_smile";
+        // A play nip (and the watch that follows it) reads the same way: it must not look like the kill bite.
+        if (liftTicks >= 0 || swatTicks >= 0 || activePin != null && activePin.contacted() || nipPlayful || nipWatchTicks > 0)
+            return "open_smile";
         return switch (task) {
             case TAKEOFF, CHASE -> prey == null ? "" : pass == Pass.WITHDRAW && thwarted ? "hmph"
                     : strained() ? "down_angry" : animal.life().personality().boldness() < 35 ? "angry" : "angry_stare";
@@ -576,7 +589,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (bittenPrey != null && level().getGameTime() - bittenAt >= 100) bittenPrey = null;
         if (cooldown > 0) cooldown--;
-        if (biteTicks > 0) biteTicks--;
+        if (biteTicks > 0 && --biteTicks == 0) nipPlayful = false;
         if (patrolWait > 0) patrolWait--;
         if (reactWait > 0) reactWait--;
         if (restrainWait > 0) restrainWait--;
@@ -1442,7 +1455,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private void start() {
         if (task != Task.CLEAR_PAD) endPadPush();
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0;
-        playful = false; playNips = 0;
+        playful = false; playNips = 0; nipPlayful = false; nipWatchTicks = -1;
         playMove = lastPlayMove = null; playSameCount = 0; swatTicks = -1; swatHit = false; pinGrounded = false;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
         if (task != Task.LAND) pendingRest = 0;
@@ -2303,13 +2316,22 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 }
                 if (mouthTouches(target) && biteTicks == 0 && animal.hasLineOfSight(target)) {
                     if (hit(target)) return;
-                    contactHold = true; withdrawGoal = null; setPass(Pass.WITHDRAW);
+                    // A play nip releases and watches instead of pressing for an immediate second bite.
+                    contactHold = !playful; withdrawGoal = null; setPass(Pass.WITHDRAW);
                 } else if (horizontal > 100 || stoop.stalled(passTicks, animal.position().distanceTo(contact), mouthReach())) {
                     withdraw("contact_missed", target, contact);
                     directFlight(animal.position().add(0, .8, 0), .85);
                 } else directFlight(contact, 1.6);
             }
             case WITHDRAW -> {
+                if (nipWatchTicks > 0) {
+                    // A light nip hangs back a moment, watching the prey it just let go, before banking into its own withdraw.
+                    phase(Task.CHASE);
+                    animal.getLookControl().setLookAt(target, 30, 30);
+                    directFlight(animal.position(), .4);
+                    nipWatchTicks--;
+                    return;
+                }
                 if (contactHold && passTicks <= CONTACT_HOLD) {
                     // The run ends with the body still on the target for a moment: a close foe gets its answering blow here.
                     Vec3 contact = biteApproach(target);
@@ -2322,10 +2344,16 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 // A playful withdraw goes further and is allowed longer, so a toyed-with prey gets a real head start.
                 double distance = playful ? PLAY_WITHDRAW_DISTANCE : 6;
                 if (withdrawGoal == null) {
-                    Vec3 away = new Vec3(-dx, 0, -dz);
-                    away = away.lengthSqr() < 1e-4 ? animal.getLookAngle().multiply(-1, 0, -1) : away;
-                    away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
-                    withdrawGoal = animal.position().add(away.scale(distance)).add(0, clearHeight(animal.position()), 0);
+                    // Carry the dive's own momentum forward into a wide, banking climb instead of flipping around in
+                    // place: never the reverse of the approach, so the pull-out reads as one continuous loop
+                    // (shared by every move and every miss, user 12-07: "立马一百八十度回头转身...不像生物").
+                    withdrawSide = -withdrawSide;
+                    Vec3 moving = animal.getDeltaMovement().multiply(1, 0, 1);
+                    Vec3 facing = animal.getLookAngle().multiply(1, 0, 1);
+                    Vec arc = PredatorFlight.withdrawArcPoint(new Vec(moving.x, 0, moving.z), new Vec(facing.x, 0, facing.z),
+                            withdrawSide, distance);
+                    Vec3 arcPoint = animal.position().add(arc.x(), 0, arc.z());
+                    withdrawGoal = arcPoint.add(0, clearHeight(arcPoint), 0);
                 }
                 fly(withdrawGoal, 1.5, Math.max(64, distance * distance + 16));
                 int limit = playful ? PLAY_WITHDRAW_LIMIT : WITHDRAW_LIMIT;
@@ -2371,7 +2399,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && !animal.isInWaterOrBubble() && animal.getPassengers().isEmpty()
                 && animal.component(YukkuriComponents.MOUTH).canCarryYoung()
                 && ParentCarry.fitsSingleMouth(animal, target.getBbWidth(), target.getBbHeight())
-                && clearHeight(target.position()) >= 2.8
+                && clearHeight(target.position()) >= 4.2 // matches PredatorPlayMove.liftHeight()'s new 3.2..4.2 ceiling
                 && dropGround(target);
     }
     /** Flat, dry, solid ground under the prey and its neighbours: no water, lava or step down the dropped body could catch. */
@@ -2702,6 +2730,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      *  once. The budget expiring still ends play so the next hit is real. Returns true when a kill took the hunter to
      *  its meal, like {@link #hit}. */
     private boolean nip(YukkuriEntity target) {
+        // A lighter, shorter hold than the kill bite's, shown with the play face, not "biting" (user 12-07).
+        biteTicks = NIP_BITE_TICKS;
+        nipPlayful = true;
         boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
         if (accepted) { animal.life().spendEnergy(2); bittenPrey = target; bittenAt = level().getGameTime(); }
         playNips++;
@@ -2709,6 +2740,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         GameplayLog.event(animal,"predator","play nip n={} prey_health={} damage={} accepted={} alive={}",
                 playNips, target.getHealth(), BITE_DAMAGE, accepted, target.isAlive());
         if (!goesOn) { endPlay("killed"); rest(EAT_PAUSE, "prey_kill"); return true; }
+        // Released and let run: hang back a moment, watching it flee, before banking into the next pass.
+        nipWatchTicks = NIP_WATCH_TICKS;
+        GameplayLog.event(animal, "predator", "play nip watch begin prey={} ticks={}", target.getUUID(), NIP_WATCH_TICKS);
         if (ticks >= playUntil) endPlay("budget");
         return false;
     }
@@ -2720,6 +2754,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         releaseHeldPrey(reason);
         swatTicks = -1; swatHit = false; playMove = null;
         liftTicks = -1; liftStage = 0; liftHover = 0;
+        nipPlayful = false; nipWatchTicks = -1;
         if (!playful) return;
         GameplayLog.event(animal,"predator","play ended reason={} nips={} ticks={}", reason, playNips, ticks - playStart);
         playful = false;

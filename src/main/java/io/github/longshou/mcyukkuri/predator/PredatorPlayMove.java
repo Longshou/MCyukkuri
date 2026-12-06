@@ -10,23 +10,39 @@ public final class PredatorPlayMove {
 
     private PredatorPlayMove() {}
 
-    /** Base weight of one move; an infeasible SWAT/PIN/LIFT_DROP weighs zero. {@code satiety} is the play band margin, 0 at the floor and 1 at the hunt line. */
+    /** Shared floor every move keeps even deep in another move's own corner (never truly zero while feasible, "区间
+     *  而非阈值"), and how far a move's own signature corner can raise it above that floor. */
+    private static final double FLOOR = .2, SIGNATURE = 8;
+
+    /**
+     * Base weight of one move; an infeasible SWAT/PIN/LIFT_DROP weighs zero. {@code satiety} is the play band
+     * margin, 0 at the floor and 1 at the hunt line. Each move owns one clean corner of the (boldness,
+     * self-control) plane so that, staged at its own signature, it dominates the others (lead review 12-07: "one
+     * scene per move" must not show a mixed bag again) — the four corner products below sum to exactly 1, so no
+     * two moves share the same personality lever the way the old SWAT/PIN (both boldness) or PIN/LIFT (both
+     * self-control) formulas did:
+     * <pre>
+     * move  | personality signature          | corner (bold, self-control)
+     * NIP   | the least bold a hunter can be and still hunt at all, impulsive, warmed by friendliness and by how
+     *       | close to its own floor it is (CombatCourage.willing/Temperament.Gate.TIMID refuses to hunt at or
+     *       | below boldness 35, so "low" here means just clear of that line, not clinically timid)  | low, low
+     * SWAT  | bold and impulsive: a reflexive, showy blow, a little less so when warm              | high, low
+     * PIN   | bold and self-controlled: holds its nerve and its grip                                | high, high
+     * LIFT  | the least bold a hunter can be and still hunt, but curious: patient enough to carry it up and watch,
+     *       | with no nerve to swat or pin it down                                                   | low, high
+     * </pre>
+     */
     public static double weight(Move move, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
                                 int boldness, int friendliness, int selfControl, double satiety) {
+        // The boldness floor starts just above Temperament.Gate.TIMID's cutoff (boldness<=35 refuses to hunt at
+        // all, CombatCourage.willing): NIP and LIFT's "low boldness" corner must stay a hunter that still hunts.
+        double bold = Temperament.ramp(boldness, 36, 90), control = Temperament.ramp(selfControl, 25, 90),
+                warmth = Temperament.ramp(friendliness, 30, 90);
         return switch (move) {
-            // A hungry hunter close to its floor, a warm or timid one: the quick landed nip.
-            case NIP -> 1 + 2 * (1 - satiety) + Temperament.ramp(friendliness, 30, 85)
-                    + (1 - Temperament.ramp(boldness, 20, 80));
-            // A bold, harsh one swats; friendliness takes some of the edge off.
-            case SWAT -> !swatFeasible ? 0
-                    : .8 + 2.6 * Temperament.ramp(boldness, 20, 90) * (1 - .6 * Temperament.ramp(friendliness, 30, 90));
-            // A bold, patient one pins and holds.
-            case PIN -> !pinFeasible ? 0
-                    : .8 + 2.4 * Temperament.ramp(boldness, 25, 90) + 1.2 * Temperament.ramp(selfControl, 25, 85);
-            // A patient, bold one lifts the small prey and lets it dangle; warmth takes the urge to toy with it away.
-            case LIFT_DROP -> !liftFeasible ? 0
-                    : .8 + 2.0 * Temperament.ramp(selfControl, 25, 85) + .6 * Temperament.ramp(boldness, 25, 90)
-                    - .4 * Temperament.ramp(friendliness, 30, 90);
+            case NIP -> FLOOR + (SIGNATURE + 2 * (1 - satiety) + 1.5 * warmth) * (1 - bold) * (1 - control);
+            case SWAT -> !swatFeasible ? 0 : FLOOR + SIGNATURE * bold * (1 - control) * (1 - .3 * warmth);
+            case PIN -> !pinFeasible ? 0 : FLOOR + SIGNATURE * bold * control;
+            case LIFT_DROP -> !liftFeasible ? 0 : FLOOR + SIGNATURE * (1 - bold) * control;
         };
     }
 
@@ -72,8 +88,10 @@ public final class PredatorPlayMove {
                 + .5 * Temperament.ramp(might, 1.0, 1.5), 0, 1));
     }
 
-    /** How high the prey is held above its own ground, 2.0..2.8 blocks: a bolder hunter lifts it higher. */
-    public static double liftHeight(int boldness) { return 2.0 + .8 * Temperament.ramp(boldness, 25, 90); }
+    /** How high the prey is held above its own ground, 3.2..4.2 blocks: a bolder hunter lifts it higher. Always
+     *  above vanilla's 3-block safe-fall line, so the drop (never the lift or the hold itself) is a real fall the
+     *  prey can be hurt by (user 12-07: "摔下去也应该有摔伤吧我也没看到"). */
+    public static double liftHeight(int boldness) { return 3.2 + 1.0 * Temperament.ramp(boldness, 25, 90); }
 
     /** Taunting hover before the drop, 10..18 ticks: a patient hunter lets it dangle longer. */
     public static int hoverTicks(int selfControl) { return 10 + (int) Math.round(8 * Temperament.ramp(selfControl, 25, 85)); }
