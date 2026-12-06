@@ -5,14 +5,14 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 
 /**
  * How a young her full hull leaves on the bank answers her "wait here" (it is told to wait, not driven out): by its own temperament.
- * The composed wait with an ordinary calm smile, no tears; the attached, the gentle and the timid nod through tears and say they will
- * wait; the bold puff their cheeks at the hat, wanting to go but staying; the aloof flick away with a {@code hmph} and no tears. Left
- * behind again, each says more: the calm one repeats its promise, the teary one asks her to come back, the bold one complains it wants
- * to ride too, the aloof one says it stopped hoping. Pure, so each branch is unit-tested.
+ * The composed nod with an ordinary calm smile, wordless and without tears; the attached, the gentle and the timid nod through tears
+ * and say they will wait; the bold puff their cheeks at the hat, wanting to go but staying; the aloof flick away with a {@code hmph}
+ * and no tears. Left behind again, each says more: the teary one asks her to come back, the bold one complains it wants to ride too,
+ * the aloof one says it stopped hoping. Pure, so each branch is unit-tested.
  */
 public enum WaitAnswer {
-    /** A calm nod and the same soft "I'll wait", an ordinary face and no tears; again: the same promise, held calmly. */
-    CALM_WAIT("closed_smile", null, "wait_family", "wait_again_calm"),
+    /** A calm wordless nod, an ordinary face and no tears; again: the same calm nod. */
+    CALM_WAIT("closed_smile", null, "", ""),
     /** Teary nod and a soft "I'll wait"; again: "wait again? come back soon". */
     TEARY_WAIT("teary", null, "wait_family", "wait_again_teary"),
     /** Puffed cheeks at the hat, no line; again: it complains it wants to ride too. */

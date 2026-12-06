@@ -26,17 +26,17 @@ class WaitAnswerTest {
     }
 
     @Test void leftAgainEveryChildSaysMore() {
-        assertEquals("wait_again_calm", CALM_WAIT.again());
         assertEquals("wait_again_teary", TEARY_WAIT.again());
         assertEquals("wait_again_puff", PUFF_WAIT.again());
         assertEquals("wait_again_shrug", SHRUG_WAIT.again(), "the aloof one is wordless only the first time");
+        assertEquals("", CALM_WAIT.again(), "the composed one holds the same wordless nod");
     }
 
     @Test void aComposedChildWaitsCalmlyWithoutTears() {
         var calm = of(new Temperament(50, 60, 40, 60, 75));
         assertEquals(CALM_WAIT, calm, "composed wins over attachment on a plain wait");
         assertEquals("closed_smile", calm.face());
-        assertEquals("wait_family", calm.line());
+        assertEquals("", calm.line(), "the calm answer is the nod itself, no line");
         assertNull(calm.clip());
         assertEquals(TEARY_WAIT, of(new Temperament(50, 60, 20, 60, 75)), "a composed but timid one still cries");
     }
