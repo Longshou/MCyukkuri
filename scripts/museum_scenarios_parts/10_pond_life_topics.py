@@ -862,7 +862,7 @@ def _ferry_trips(window):
     pos = left.end()
     steps = [
         ('looked back at the child and told it to wait', r'\[family\][^\n]*uuid=' + a + r' [^\n]* overload beat start child=' + kid + r' verdict=KEEP ferry=true'),
-        ('the child answered by its own temperament', r'\[family\][^\n]*overload left ashore child answers parent=' + a + r' answer=(?:TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT)\b'),
+        ('the child answered by its own temperament', r'\[family\][^\n]*overload left ashore child answers parent=' + a + r' answer=(?:CALM_WAIT|TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT)\b'),
         ('crossed for the food on the far bank', r'\[intent\][^\n]*uuid=' + a + r' [^\n]* start id=come_ashore [^\n]*land_food=true'),
         ('unloaded the first batch on the far bank', r'\[intent\][^\n]*uuid=' + a + r' [^\n]* end id=come_ashore result=DONE'),
         ('ate on the far bank', r'\[meal\][^\n]*uuid=' + a + r' [^\n]* swallowed item=minecraft:apple'),
@@ -939,7 +939,7 @@ pond(_FERRY, '分批摆渡：帽船载不下全家，先渡一批再回头接', 
       # Whichever reaches her first boards; the other is the one her load rule refuses (the verifier reads which from the log).
       _ferry_kid('a2', 1, .30, _YOUNG2_NOURISHMENT), _ferry_kid('a3', -4, .36, _YOUNG2_NOURISHMENT)],
      vantage=(-4, 7, -90, 22),
-     note='日志顺序：[aquatic] set_out left_ashore={孩子=hull_full}（载不下的孩子留岸，[family] headcount left … reason=hull_full returns=true）→ overload beat start … ferry=true（她回头叮嘱，孩子 overload left ashore child answers … answer=TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT，child told to wait）'
+     note='日志顺序：[aquatic] set_out left_ashore={孩子=hull_full}（载不下的孩子留岸，[family] headcount left … reason=hull_full returns=true）→ overload beat start … ferry=true（她回头叮嘱，孩子 overload left ashore child answers … answer=CALM_WAIT|TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT，child told to wait）'
           '→ [intent] start id=come_ashore … land_food=true（饿，隔水看得见岛上的食物）→ 在岛边靠岸、孩子先跳上岸、亲油上岸 end id=come_ashore result=DONE → 亲油 [meal] swallowed item=minecraft:apple → '
           '亲油再出航：set_out left_ashore={岛上的孩子=ferry_stay, 西岸的孩子=left}（岛上的孩子被告知原地等，她回来前不跟上船；空船）→ set_out fetch children=[西岸的孩子]（这趟就是去接它）→ come_ashore 回西岸 → headcount settled child=… how=reunited（重逢，child search reunited 招呼）→ [hat] boarded rider=留岸的孩子 → '
           'set_out fetch children=[岛上的孩子] → 亲油带它再渡到岛上 → 岛上的孩子重逢（headcount settled … how=reunited）→ 全家在岛上吃，帽船载不下两个孩子，她不再带全家出航。留下的是哪个孩子由谁先上帽决定（先到的上船，载不下的留岸）。她饿的程度由场景设定（营养 40，饥饿拉力约 45），不靠运气。' + _DESIRE_NOTE,

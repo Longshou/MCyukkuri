@@ -425,9 +425,9 @@ def _wait_answer(after, owner, parent):
     if re.search(r'event=mold_child_cry\b|overload left ashore cry ', after):
         return f'{parent}: the young left ashore cried the exile farewell (mold_child_cry) instead of answering the wait'
     answer = re.search(r'\[family\][^\n]*uuid=(\S+) t=(\d+) [^\n]* overload left ashore child answers parent=' + owner
-                       + r' answer=(TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT)\b', after)
+                       + r' answer=(CALM_WAIT|TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT)\b', after)
     if answer is None:
-        return f'{parent}: the young left ashore gave no wait answer (TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT)'
+        return f'{parent}: the young left ashore gave no wait answer (CALM_WAIT|TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT)'
     child, told = answer[1], int(answer[2])
     if not re.search(r'\[family\][^\n]*uuid=' + child + r' [^\n]* child told to wait parent=' + owner + r' ', after):
         return f'{parent}: the young left ashore answered but was not told to wait where it stood'
