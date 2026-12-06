@@ -424,7 +424,7 @@ public final class Reactions {
             familyAlarmActive = role != AlarmRole.NONE;
             familyFleeSpoken = false;
             calmLostSince = 0;
-            if (startle) y.showReaction(YukkuriAction.STARTLE, "surprise", event, ticks, FaceTier.Tier.ofTicks(ticks), danger);
+            if (startle) y.showReaction(YukkuriAction.STARTLE, "surprise", "watch_startle", ticks, FaceTier.Tier.ofTicks(ticks), danger);
             else y.showReaction("surprise", event, FaceTier.Tier.ofTicks(ticks), danger);
         }
 

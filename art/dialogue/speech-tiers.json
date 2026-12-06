@@ -355411,6 +355411,3078 @@
    "origin": "project-original",
    "basis": "wp-pred-relish-line: predator relish on swallowing an unexpectedly sweet kill, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
    "variant": "timid"
+  },
+  {
+   "id": "reimu.baby.s_watch_startle_plain_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ な、なに……！？",
+   "chinese": "油！？ 什、什么……！？",
+   "english": "Yu?! Wh-what...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.baby.s_watch_startle_timid_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひゃぅ！？ こ、こわい……！？",
+   "chinese": "呀呜！？ 好、好口怕……！？",
+   "english": "Hyau?! Sc-scary...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.baby.s_watch_startle_proud_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ あ、あっち に……！？",
+   "chinese": "油！？ 那、那边有……！？",
+   "english": "Yu?! Ov-over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.baby.s_watch_startle_cocky_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ な、なんだ ぢゃよ……！？",
+   "chinese": "诶！？ 什、什么惹哟……！？",
+   "english": "Eh?! Wh-what is it, yo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.baby.s_watch_startle_warm_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ み、みんな……！？",
+   "chinese": "油！？ 大、大家……！？",
+   "english": "Yu?! Ev-everyone...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.baby.s_watch_startle_polite_1",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ あ、あれ ぢゃよ……！？",
+   "chinese": "啊……！？ 那、那个惹哟……！？",
+   "english": "Ah...?! Th-that thing, yo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "reimu.juvenile.s_watch_startle_plain_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ そ、そこ に なにか……！？",
+   "chinese": "油！？ 那、那边有什么捏……！？",
+   "english": "Yu?! S-something is there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.juvenile.s_watch_startle_timid_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひゃっ……！？ こ、こっち みてりゅ にぇ……！？",
+   "chinese": "呀……！？ 在、在看灵梦捏……！？",
+   "english": "Eek...?! L-looking at me...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.juvenile.s_watch_startle_proud_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆわっ！？ へ、へんな かげ にぇ……！？",
+   "chinese": "油哇！？ 奇、奇怪的影子捏……！？",
+   "english": "Yuwa?! A w-weird shadow...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.juvenile.s_watch_startle_cocky_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ だ、だれ だ にぇ……！？",
+   "chinese": "诶！？ 是、是谁在那边捏……！？",
+   "english": "Eh?! Wh-who is over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.juvenile.s_watch_startle_warm_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ み、みんな、 あぶない にぇ……！？",
+   "chinese": "油！？ 大、大家，危险捏……！？",
+   "english": "Yu?! Ev-everyone, look out...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.juvenile.s_watch_startle_polite_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ あ、あそこ に なにか にぇ……！？",
+   "chinese": "啊……！？ 那、那边有什么东西捏……！？",
+   "english": "Ah...?! S-something over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "reimu.young.s_watch_startle_plain_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆわっ！？ ゆ、ゆっくり できない ぢゃよ……！？",
+   "chinese": "油哇！？ 感、感觉不能油库里惹哟……！？",
+   "english": "Yuwa?! C-cannot take it easy, yo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.s_watch_startle_timid_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひぃっ……！？ こ、こあい かげ ぢゃよ……！？",
+   "chinese": "呀……！？ 好、好口怕的影子惹哟……！？",
+   "english": "Hii?! A sc-scary shadow, yo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.young.s_watch_startle_proud_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ へ、へんな の が うごいた ぢゃよ……！？",
+   "chinese": "油！？ 奇、奇怪的东西动惹哟……！？",
+   "english": "Yu?! S-something weird moved, yo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.young.s_watch_startle_cocky_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ な、なに みてる ぢゃよ……！？",
+   "chinese": "诶！？ 在、在看哪里惹哟……！？",
+   "english": "Eh?! Wh-what are you staring at, yo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.young.s_watch_startle_warm_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ み、みんな の ほう へ……！？",
+   "chinese": "油！？ 冲、冲着大家来了惹哟……！？",
+   "english": "Yu?! H-heading toward everyone, yo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.young.s_watch_startle_polite_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ あちら に へんな かげ ぢゃよ……！？",
+   "chinese": "啊……！？ 那边有奇怪的影子惹哟……！？",
+   "english": "Ah...?! A strange shadow over there, yo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "reimu.adult.s_watch_startle_plain_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ な、なにか いる よ……！？",
+   "chinese": "油！？ 那、那边有什么哟……！？",
+   "english": "Yu?! S-something is there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.s_watch_startle_timid_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひゃっ……！？ こ、こっち を ねらってる……！？",
+   "chinese": "呀……！？ 在、在盯着这边……！？",
+   "english": "Eek...?! A-aiming this way...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.s_watch_startle_proud_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆわっ！？ そ、その かげ は……！？",
+   "chinese": "油哇！？ 那、那个影子是……！？",
+   "english": "Yuwa?! Th-that shadow is...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.s_watch_startle_cocky_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ な、なんだ あれ は……！",
+   "chinese": "诶！？ 那、那到底是什么呀……！",
+   "english": "Eh?! Wh-what is that thing...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.s_watch_startle_warm_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ み、みんな、 あっち に……！？",
+   "chinese": "油！？ 大、大家，快看那边……！？",
+   "english": "Yu?! Ev-everyone, over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.s_watch_startle_polite_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ あちら に おそろしい かげ が……！？",
+   "chinese": "啊……！？ 那边出现了可怕的影子……！？",
+   "english": "Ah...?! A frightening shadow over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.baby.s_watch_startle_plain_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ な、なに のじぇ……！？",
+   "chinese": "油！？ 什、什么惹杰……！？",
+   "english": "Yu?! Wh-what, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.baby.s_watch_startle_timid_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひっ！？ ゆ、ゆごいた のじぇ……！？",
+   "chinese": "呀！？ 动、动了惹杰……！？",
+   "english": "Eek?! I-it moved, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.baby.s_watch_startle_proud_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ あ、あっち のじぇ……！？",
+   "chinese": "诶！？ 那、那边惹杰……！？",
+   "english": "Eh?! Ov-over there, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.baby.s_watch_startle_cocky_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちっ！？ な、なんだ のじぇ……！",
+   "chinese": "啧！？ 干、干嘛惹杰……！",
+   "english": "Tch?! Wh-what is that, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.baby.s_watch_startle_warm_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ み、みんな のじぇ……！？",
+   "chinese": "油！？ 大、大家小心惹杰……！？",
+   "english": "Yu?! Ev-everyone, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.baby.s_watch_startle_polite_1",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ！？ あ、あれ は のじぇ……！？",
+   "chinese": "啊！？ 那、那个是惹杰……！？",
+   "english": "Ah?! Th-that is, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.juvenile.s_watch_startle_plain_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ な、なにか きた のじぇ……！？",
+   "chinese": "油！？ 有、有东西过来了惹杰……！？",
+   "english": "Yu?! S-something is coming, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_watch_startle_timid_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひゃっ！？ こ、こっち くる のじぇ……！？",
+   "chinese": "呀！？ 朝、朝这边来了惹杰……！？",
+   "english": "Eek?! C-coming this way, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.s_watch_startle_proud_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ ま、まりちゃ みつけた のじぇ……！？",
+   "chinese": "诶！？ 魔、魔理沙看见了惹杰……！？",
+   "english": "Eh?! M-Marisa spotted it, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.s_watch_startle_cocky_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "なんだ！？ ど、どこ から きた のじぇ……！",
+   "chinese": "什么！？ 从、从哪冒出来的惹杰……！",
+   "english": "What?! Wh-where did it come from, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.juvenile.s_watch_startle_warm_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ みんな、 あっち のじぇ……！？",
+   "chinese": "油！？ 大家，快看那边惹杰……！？",
+   "english": "Yu?! Everyone, look there, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_watch_startle_polite_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ あ、あちら に なにか のじぇ……！？",
+   "chinese": "啊……！？ 那、那边有动静惹杰……！？",
+   "english": "Ah...?! Something over there, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.young.s_watch_startle_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ は、はやい かげ だ のじぇ……！？",
+   "chinese": "油！？ 好、好快的影子惹杰……！？",
+   "english": "Yu?! A f-fast shadow, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_watch_startle_timid_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひゃぅ！？ ま、まずい の が きた のじぇ……！？",
+   "chinese": "呀呜！？ 糟、糟糕的东西来了惹杰……！？",
+   "english": "Hyau?! Bad news is coming, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.young.s_watch_startle_proud_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ そ、そっち から くる のじぇ……！？",
+   "chinese": "诶！？ 从、从那边扑过来了惹杰……！？",
+   "english": "Eh?! Coming from there, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_watch_startle_cocky_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちっ！？ こ、こそこそ なに のじぇ……！",
+   "chinese": "啧！？ 鬼、鬼鬼祟祟干嘛惹杰……！",
+   "english": "Tch?! Sneaking around, what is that, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_watch_startle_warm_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ みんな、 とまれ だ のじぇ……！？",
+   "chinese": "油！？ 大家，快停下惹杰……！？",
+   "english": "Yu?! Everyone, halt, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.s_watch_startle_polite_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ む、むこう が あやしい のじぇ……！？",
+   "chinese": "啊……！？ 对、对面不太对劲惹杰……！？",
+   "english": "Ah...?! Something fishy over there, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.adult.s_watch_startle_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ なにか とびだして くる のぜ……！？",
+   "chinese": "油！？ 有什么冲过来了贼……！？",
+   "english": "Yu?! Something is lunging out, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_watch_startle_timid_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひゃっ……！？ こ、こっち に むかってくる のぜ……！？",
+   "chinese": "呀……！？ 朝、朝这边扑过来了贼……！？",
+   "english": "Eek...?! Heading straight for us, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.s_watch_startle_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ そ、その うごき は まずい のぜ……！？",
+   "chinese": "诶！？ 那、那个动作不妙贼……！？",
+   "english": "Eh?! That movement is bad news, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_watch_startle_cocky_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "なんだ！？ ど、どいつ だ、 あれ は のぜ……！",
+   "chinese": "什么！？ 那、那是哪个坏油贼……！",
+   "english": "What?! Wh-who is that over there, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_watch_startle_warm_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ み、みんな、 まわれ だ のぜ……！？",
+   "chinese": "油！？ 大、大家，快散开贼……！？",
+   "english": "Yu?! Ev-everyone, scatter, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_watch_startle_polite_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ あちら から せまって くる のぜ……！？",
+   "chinese": "啊……！？ 有东西从那边逼近了贼……！？",
+   "english": "Ah...?! Approaching from over there, ze...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.baby.s_watch_startle_plain_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ な、なに わぁ……！？",
+   "chinese": "油！？ 什、什么哇……！？",
+   "english": "Yu?! Wh-what, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.baby.s_watch_startle_timid_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひゃっ！？ い、いや わぁ……！？",
+   "chinese": "呀！？ 不、不要哇……！？",
+   "english": "Eek?! N-no, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.baby.s_watch_startle_proud_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ と、とかいは なのに わぁ……！？",
+   "chinese": "诶！？ 明、明明是都会派哇……！？",
+   "english": "Eh?! B-but I am city-style, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.baby.s_watch_startle_cocky_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ぷくっ！？ ど、どいて わぁ……！",
+   "chinese": "噗咕！？ 走、走开哇……！",
+   "english": "Puku?! Go away, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.baby.s_watch_startle_warm_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ あ、あぶない にょ……！？",
+   "chinese": "油！？ 危、危险哟……！？",
+   "english": "Yu?! D-danger, nyo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.baby.s_watch_startle_polite_1",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ こ、こわい わぁ……！？",
+   "chinese": "啊……！？ 好、好可怕哇……！？",
+   "english": "Ah...?! Sc-scary, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.juvenile.s_watch_startle_plain_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆわっ！？ な、なにか いる にょ……！？",
+   "chinese": "油哇！？ 有、有什么在那边哟……！？",
+   "english": "Yuwa?! S-something is there, nyo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.juvenile.s_watch_startle_timid_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひぃっ……！？ こ、こわい め が みてりゅ わぁ……！？",
+   "chinese": "呀……！？ 可、可怕的眼睛看过来惹哇……！？",
+   "english": "Hii?! Sc-scary eyes are watching, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.juvenile.s_watch_startle_proud_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ と、とかいは じゃ ない の が……！？",
+   "chinese": "诶！？ 非、非都会派的东西……！？",
+   "english": "Eh?! Something un-citylike...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.juvenile.s_watch_startle_cocky_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "な、なんです の！？ ありちゅ の まえ に……！",
+   "chinese": "什、什么东西哇！？ 竟敢拦在爱丽丝前面……！",
+   "english": "Wh-what is that?! In front of Alice...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.juvenile.s_watch_startle_warm_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ み、みんな、 さがって にょ……！？",
+   "chinese": "油！？ 大、大家，退后哟……！？",
+   "english": "Yu?! Ev-everyone, step back, nyo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.juvenile.s_watch_startle_polite_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ あちら に ぶっそうな もの が わぁ……！？",
+   "chinese": "啊……！？ 那边有危险的东西哇……！？",
+   "english": "Ah...?! Something dangerous over there, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.young.s_watch_startle_plain_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ そ、そんな もの が わぁ……！？",
+   "chinese": "油！？ 那、那种东西怎么在这哇……！？",
+   "english": "Yu?! How is that thing here, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.s_watch_startle_timid_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひゃっ……！？ ありちゅ を ねらってる わぁ……！？",
+   "chinese": "呀……！？ 在、在盯着爱丽丝哇……！？",
+   "english": "Eek...?! Aiming at Alice, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.young.s_watch_startle_proud_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ と、とかいは の ばしょ に わぁ……！？",
+   "chinese": "诶！？ 居、居然闯进都会派的地盘哇……！？",
+   "english": "Eh?! Intruding on a city-style spot, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.young.s_watch_startle_cocky_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちっ！？ しつれい な かげ だ わぁ……！",
+   "chinese": "啧！？ 真、真失礼的影子哇……！",
+   "english": "Tch?! What a rude shadow, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.young.s_watch_startle_warm_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ み、みんな、 き を つけて にょ……！？",
+   "chinese": "油！？ 大、大家，小心一点哟……！？",
+   "english": "Yu?! Ev-everyone, be careful, nyo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.young.s_watch_startle_polite_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ あちら から きて おります わぁ……！？",
+   "chinese": "啊……！？ 有东西从那边过来了哇……！？",
+   "english": "Ah...?! Something is coming from there, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.adult.s_watch_startle_plain_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ そ、そこに だれか いる わ……！？",
+   "chinese": "油！？ 那、那边有什么东西哇……！？",
+   "english": "Yu?! S-something is over there, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.s_watch_startle_timid_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ひゃっ……！？ と、とんでもない もの が……！？",
+   "chinese": "呀……！？ 不、不得了的东西出现了……！？",
+   "english": "Eek...?! Something dreadful...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.s_watch_startle_proud_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ と、とかいは に こんな もの が わ……！？",
+   "chinese": "诶！？ 都、都会派怎能遇上这种东西哇……！？",
+   "english": "Eh?! Such a thing near a city-style yukkuri, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.s_watch_startle_cocky_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "な、なんなの わ……！ ぶれい な の ね……！",
+   "chinese": "什、什么呀哇……！ 真没礼貌呢……！",
+   "english": "Wh-what is that, wa...?! How rude...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.s_watch_startle_warm_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆっ！？ み、みんな、 こっち へ わ……！？",
+   "chinese": "油！？ 大、大家，快到这边来哇……！？",
+   "english": "Yu?! Ev-everyone, this way, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.s_watch_startle_polite_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "あっ……！？ あちら に おそろしい すがた が わ……！？",
+   "chinese": "啊……！？ 那边出现了可怕的身影哇……！？",
+   "english": "Ah...?! A terrifying figure over there, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.baby.s_watch_startle_plain_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ な、なに わぁ……！？",
+   "chinese": "姆啾！？ 什、什么哇……！？",
+   "english": "Mukyu?! Wh-what, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.baby.s_watch_startle_timid_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅぅ……！？ こ、こあい……！？",
+   "chinese": "姆啾呜……！？ 好、好口怕……！？",
+   "english": "Mukyuu...?! Sc-scary...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.baby.s_watch_startle_proud_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むっ！？ あ、あっち わぁ……！？",
+   "chinese": "姆！？ 那、那边哇……！？",
+   "english": "Mu?! Ov-over there, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.baby.s_watch_startle_cocky_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅ！？ じゃ、じゃま わぁ……！",
+   "chinese": "姆啾！？ 别、别挡道哇……！",
+   "english": "Mukyu?! In the way, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.baby.s_watch_startle_warm_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ み、みんな……！？",
+   "chinese": "姆啾！？ 大、大家……！？",
+   "english": "Mukyu?! Ev-everyone...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.baby.s_watch_startle_polite_1",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅ……！？ あ、あれ は……！？",
+   "chinese": "姆啾……！？ 那、那个是……！？",
+   "english": "Mukyu...?! Th-that is...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.juvenile.s_watch_startle_plain_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ う、うごいてりゅ わ……！？",
+   "chinese": "姆啾！？ 有、有东西在动哇……！？",
+   "english": "Mukyu?! Something is moving, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.juvenile.s_watch_startle_timid_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "む、むきゅぅ……！？ み、みられた わ……！？",
+   "chinese": "姆、姆啾呜……！？ 被、被盯上了哇……！？",
+   "english": "M-mukyuu...?! It saw me, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.juvenile.s_watch_startle_proud_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ ぱ、ぱちゅ みつけた わ……！？",
+   "chinese": "姆啾！？ 帕、帕秋看清了哇……！？",
+   "english": "Mukyu?! Patchy spotted it, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.juvenile.s_watch_startle_cocky_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅ！？ な、なに を ねらってる わ……！",
+   "chinese": "姆啾！？ 想、想打什么主意哇……！",
+   "english": "Mukyu?! What are you eyeing, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.juvenile.s_watch_startle_warm_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ み、みんな、 き を つけて……！？",
+   "chinese": "姆啾！？ 大、大家，快小心……！？",
+   "english": "Mukyu?! Everyone, watch out...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.juvenile.s_watch_startle_polite_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅ……！？ あ、あちら に きけん が わ……！？",
+   "chinese": "姆啾……！？ 那、那边有危险哇……！？",
+   "english": "Mukyu...?! Danger over there, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.young.s_watch_startle_plain_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ あ、あの かげ まずい わぁ……！？",
+   "chinese": "姆啾！？ 那、那道影子不妙哇……！？",
+   "english": "Mukyu?! Th-that shadow is bad news, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.s_watch_startle_timid_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅぅ……！？ め、め が あっちゃった わぁ……！？",
+   "chinese": "姆啾呜……！？ 视、视线对上了哇……！？",
+   "english": "Mukyuu...?! Our eyes just met, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.young.s_watch_startle_proud_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ は、はやく みぬけた わぁ……！？",
+   "chinese": "姆啾！？ 幸、幸好看穿了哇……！？",
+   "english": "Mukyu?! Spotted it in time, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.young.s_watch_startle_cocky_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅ！？ そ、その かっこう で わぁ……！",
+   "chinese": "姆啾！？ 竟、竟敢摆出那副架势哇……！",
+   "english": "Mukyu?! Taking that stance, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.young.s_watch_startle_warm_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ み、みんな、 そっち みて わぁ……！？",
+   "chinese": "姆啾！？ 大、大家，快看那边哇……！？",
+   "english": "Mukyu?! Everyone, look there, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.young.s_watch_startle_polite_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅ……！？ あ、あちら は きけん です わぁ……！？",
+   "chinese": "姆啾……！？ 那、那边很危险惹哇……！？",
+   "english": "Mukyu...?! Over there is dangerous, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.adult.s_watch_startle_plain_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ あ、あの すがた は……！？",
+   "chinese": "姆啾！？ 那、那个身影是……！？",
+   "english": "Mukyu?! Th-that figure is...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.s_watch_startle_timid_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅぅ……！？ ま、まさか ねらわれてる……！？",
+   "chinese": "姆啾呜……！？ 难、难道被盯上了……！？",
+   "english": "Mukyuu...?! Could it be hunting us...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.s_watch_startle_proud_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ け、けはい に きづいた わ……！？",
+   "chinese": "姆啾！？ 察、察觉到动静了哇……！？",
+   "english": "Mukyu?! Caught the movement in time, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.s_watch_startle_cocky_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅ！？ そ、そんな にらみかた を……！",
+   "chinese": "姆啾！？ 竟、竟敢那样瞪过来……！",
+   "english": "Mukyu?! Glaring like that...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.s_watch_startle_warm_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅっ！？ み、みんな、 さがって わ……！？",
+   "chinese": "姆啾！？ 大、大家，快退后哇……！？",
+   "english": "Mukyu?! Everyone, back away, wa...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.s_watch_startle_polite_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "むきゅ……！？ あちら に きけん な きはい が……！",
+   "chinese": "姆啾……！？ 那边有危险的动静呢……！",
+   "english": "Mukyu...?! A dangerous presence over there...!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.baby.s_watch_startle_plain_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ な、なに わからない よぅ……！？",
+   "chinese": "喵！？ 什、什么呀，瓦卡呐奈哟——……！？",
+   "english": "Nya?! Wh-what, do not get it...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.baby.s_watch_startle_timid_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みゃぅ！？ こ、こあい よぅ……！？",
+   "chinese": "咪呀呜！？ 好、好口怕哟——……！？",
+   "english": "Myau?! Sc-scary...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.baby.s_watch_startle_proud_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ わ、わかる よぅ、 へんな の……！？",
+   "chinese": "喵！？ 瓦、瓦卡呜哟——，奇怪的东西……！？",
+   "english": "Nya?! I get it, weird thing...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.baby.s_watch_startle_cocky_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ び、びっくり させる な よぅ……！",
+   "chinese": "喵！？ 别、别吓唬橙哟——……！",
+   "english": "Nya?! Do not startle me...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.baby.s_watch_startle_warm_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ み、みんな、 あぶない よぅ……！？",
+   "chinese": "喵！？ 大、大家，危险哟——……！？",
+   "english": "Nya?! Everyone, danger...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.baby.s_watch_startle_polite_1",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃ……！？ あ、あれ わからない よぅ……！？",
+   "chinese": "喵……！？ 那、那个，瓦卡呐奈哟——……！？",
+   "english": "Nya...?! That thing, do not know...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.juvenile.s_watch_startle_plain_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ゆ、にゃっ！？ な、なに が きた わからない よぅ……！？",
+   "chinese": "油、喵！？ 啥、啥过来了，瓦卡呐奈哟——……！？",
+   "english": "Yu-nya?! What came, do not get it...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.juvenile.s_watch_startle_timid_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みゃっ……！？ こ、こわい の わかる よぅ……！？",
+   "chinese": "咪呀……！？ 是、是可怕的东西，瓦卡呜哟——……！？",
+   "english": "Mya...?! Scary one, I can tell...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.juvenile.s_watch_startle_proud_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ ちぇん みつけた よぅ、 わかる よぅ……！？",
+   "chinese": "喵！？ 橙发现啦，瓦卡呜哟——……！？",
+   "english": "Nya?! Chen spotted it, I can tell...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.juvenile.s_watch_startle_cocky_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃんだ！？ ど、どこ から きた わからない よぅ……！",
+   "chinese": "喵的！？ 从、从哪冒出来的，瓦卡呐奈哟——……！",
+   "english": "Nyanda?! Where did it pop up, do not know...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.juvenile.s_watch_startle_warm_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ み、みんな あぶない わかる よぅ……！？",
+   "chinese": "喵！？ 大、大家危险，瓦卡呜哟——……！？",
+   "english": "Nya?! Everyone, danger, I can tell...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.juvenile.s_watch_startle_polite_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ……！？ あ、あっち なにか いる わからない よぅ……！？",
+   "chinese": "喵……！？ 那、那边有什么，瓦卡呐奈哟——……！？",
+   "english": "Nya...?! Something there, do not know...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.young.s_watch_startle_plain_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ い、いきなり なに わからない よぅ……！？",
+   "chinese": "喵！？ 突、突然怎么了，瓦卡呐奈哟——……！？",
+   "english": "Nya?! All of a sudden what, do not get it...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.s_watch_startle_timid_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みゃぅ……！？ ね、ねらわれてる わかる よぅ……！？",
+   "chinese": "咪呀呜……！？ 被、被盯上了，瓦卡呜哟——……！？",
+   "english": "Myau...?! Being targeted, I can tell...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.young.s_watch_startle_proud_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ そ、そっち の かげ、 わかる よぅ……！？",
+   "chinese": "喵！？ 那、那边的影子，瓦卡呜哟——……！？",
+   "english": "Nya?! That shadow there, I know it...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.young.s_watch_startle_cocky_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ ちぇん を おどろかす な よぅ……！",
+   "chinese": "喵！？ 别、别想吓住橙哟——……！",
+   "english": "Nya?! Do not try to scare Chen...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.young.s_watch_startle_warm_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ み、みんな みて、 わかる よぅ……！？",
+   "chinese": "喵！？ 大、大家快看，瓦卡呜哟——……！？",
+   "english": "Nya?! Everyone look, I can tell...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.young.s_watch_startle_polite_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃ……！？ あ、あちら へんな の わからない よぅ……！？",
+   "chinese": "喵……！？ 那、那边怪怪的，瓦卡呐奈哟——……！？",
+   "english": "Nya...?! Strange thing there, do not know...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.adult.s_watch_startle_plain_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ そ、そこに なにか、 わからない よー……！？",
+   "chinese": "喵！？ 那、那边有什么，瓦卡拉奈哟——……！？",
+   "english": "Nya?! Something there, do not know...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.s_watch_startle_timid_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みゃっ……！？ あ、あぶない わかる よー……！？",
+   "chinese": "咪呀……！？ 危、危险，瓦卡鲁哟——……！？",
+   "english": "Mya...?! Danger, I can tell...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.s_watch_startle_proud_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ ちぇん の みみ は ごまかせない、 わかる よー……！？",
+   "chinese": "喵！？ 骗不了橙的耳朵，瓦卡鲁哟——……！？",
+   "english": "Nya?! Cannot fool Chen ears, I know...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.s_watch_startle_cocky_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃんだ！？ な、なに してる、 わからない よー……！",
+   "chinese": "喵的！？ 想、想干什么，瓦卡拉奈哟——……！",
+   "english": "Nyanda?! What is it doing, do not know...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.s_watch_startle_warm_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ！？ み、みんな、 にげて わかる よー……！？",
+   "chinese": "喵！？ 大、大家，快避开，瓦卡鲁哟——……！？",
+   "english": "Nya?! Everyone, watch out, I can tell...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.s_watch_startle_polite_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "にゃっ……！？ あちら に います よー、 わかる よー……！？",
+   "chinese": "喵……！？ 那边有东西哦——，瓦卡鲁哟——……！？",
+   "english": "Nya...?! Over there, I can tell...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.baby.s_watch_startle_plain_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ な、なに みょ……！？",
+   "chinese": "咪呦！？ 什、什么妙……！？",
+   "english": "Myo?! Wh-what, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.baby.s_watch_startle_timid_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょぅ！？ こ、こあい みょ……！？",
+   "chinese": "咪呦呜！？ 好、好口怕妙……！？",
+   "english": "Myou?! Sc-scary, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.baby.s_watch_startle_proud_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょん！？ あ、あっち みょ……！？",
+   "chinese": "咪呦！？ 那、那边妙……！？",
+   "english": "Myon?! Ov-over there, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.baby.s_watch_startle_cocky_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ あ、あっち いけ みょ……！",
+   "chinese": "咪呦！？ 走、走开妙……！",
+   "english": "Myo?! Go away, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.baby.s_watch_startle_warm_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ み、みんな みょ……！？",
+   "chinese": "咪呦！？ 大、大家妙……！？",
+   "english": "Myo?! Ev-everyone, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.baby.s_watch_startle_polite_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょ……！？ あ、あれ は みょ……！？",
+   "chinese": "咪呦……！？ 那、那个是妙……！？",
+   "english": "Myo...?! Th-that is, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_watch_startle_plain_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ な、なにか うごいた みょ……！？",
+   "chinese": "咪呦！？ 有、有什么动了妙……！？",
+   "english": "Myo?! S-something moved, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_watch_startle_timid_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょんぅ……！？ こ、こっち くる みょ……！？",
+   "chinese": "咪呦呜……！？ 朝、朝这边来了妙……！？",
+   "english": "Myonuu...?! Coming this way, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_watch_startle_proud_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょん！？ ようむ が みつけた みょ……！？",
+   "chinese": "咪呦！？ 妖、妖梦发现了妙……！？",
+   "english": "Myon?! Youmu spotted it, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_watch_startle_cocky_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ ま、まえ を みる みょ……！",
+   "chinese": "咪呦！？ 谁、谁在前面妙……！",
+   "english": "Myo?! Who is ahead, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_watch_startle_warm_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ み、みんな、 さがる みょ……！？",
+   "chinese": "咪呦！？ 大、大家，快退后妙……！？",
+   "english": "Myo?! Everyone, get back, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_watch_startle_polite_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょん……！？ あ、あちら に なにか みょ……！？",
+   "chinese": "咪呦……！？ 那、那边有东西妙……！？",
+   "english": "Myon...?! Something over there, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.young.s_watch_startle_plain_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ そ、その かげ は みょ……！？",
+   "chinese": "咪呦！？ 那、那道影子是妙……！？",
+   "english": "Myo?! Th-that shadow, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.young.s_watch_startle_timid_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょんぅ……！？ ま、まずい の が きた みょ……！？",
+   "chinese": "咪呦呜……！？ 糟、糟糕的来了妙……！？",
+   "english": "Myonuu...?! Bad trouble coming, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.young.s_watch_startle_proud_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょん！？ て、てき の けはい みょ……！？",
+   "chinese": "咪呦！？ 有、有敌袭动静妙……！？",
+   "english": "Myon?! Sign of an enemy, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.young.s_watch_startle_cocky_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ そ、そんな まね は みょ……！",
+   "chinese": "咪呦！？ 少、少鬼祟了妙……！",
+   "english": "Myo?! Do not try sneaking up, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.young.s_watch_startle_warm_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ み、みんな、 うしろ へ みょ……！？",
+   "chinese": "咪呦！？ 大、大家，快往后退妙……！？",
+   "english": "Myo?! Everyone, get behind me, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.young.s_watch_startle_polite_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょん……！？ あちら に きけん が みょ……！？",
+   "chinese": "咪呦……！？ 那边有危险惹妙……！？",
+   "english": "Myon...?! Danger over there, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.adult.s_watch_startle_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ い、いま そこ で うごいた みょ……！？",
+   "chinese": "咪呦！？ 刚、刚才那边动了妙……！？",
+   "english": "Myo?! Something just moved there, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.s_watch_startle_timid_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょんぅ……！？ こ、こっち を ねらって いる みょ……！？",
+   "chinese": "咪呦呜……！？ 在、在瞄准这边妙……！？",
+   "english": "Myonuu...?! Targeting us, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.s_watch_startle_proud_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょん！？ ゆ、ゆだん ならぬ かげ だ みょ……！？",
+   "chinese": "咪呦！？ 不、不可大意的影子妙……！？",
+   "english": "Myon?! A shadow we cannot ignore, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.s_watch_startle_cocky_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ か、かかって くる き か みょ……！",
+   "chinese": "咪呦！？ 还、还想扑过来吗妙……！",
+   "english": "Myo?! Planning to pounce, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.s_watch_startle_warm_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょっ！？ み、みんな、 き を つける みょ……！？",
+   "chinese": "咪呦！？ 大、大家，快戒备妙……！？",
+   "english": "Myo?! Everyone, stay alert, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.adult.s_watch_startle_polite_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "みょん……！？ あちら に あやしい すがた が みょ……！？",
+   "chinese": "咪呦……！？ 那边有可疑的身影妙……！？",
+   "english": "Myon...?! A suspicious figure over there, myo...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.kinbao.baby.s_watch_startle_plain_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちん、 ちーんぽ！？ な、なに よ……！？",
+   "chinese": "金、金寶！？ 什、什么哦……！？",
+   "english": "Chin-chinpo?! Wh-what...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.baby.s_watch_startle_timid_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽぅ……！？ こ、こあい よ……！？",
+   "chinese": "金寶呜……！？ 好、好口怕哦……！？",
+   "english": "Chinpouu...?! Sc-scary...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.baby.s_watch_startle_proud_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ あ、あっち よ……！？",
+   "chinese": "金寶！？ 那、那边哦……！？",
+   "english": "Chinpo?! Ov-over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.baby.s_watch_startle_cocky_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ あ、あっち いけ よ……！",
+   "chinese": "金寶！？ 走、走开哦……！",
+   "english": "Chinpo?! Go away...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.baby.s_watch_startle_warm_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ み、みんな よ……！？",
+   "chinese": "金寶！？ 大、大家哦……！？",
+   "english": "Chinpo?! Ev-everyone...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.baby.s_watch_startle_polite_1",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ……！？ あ、あれ は よ……！？",
+   "chinese": "金寶……！？ 那、那个是哦……！？",
+   "english": "Chinpo...?! Th-that is...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_watch_startle_plain_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ な、なにか うごいた よ……！？",
+   "chinese": "金寶！？ 有、有什么动了哦……！？",
+   "english": "Chinpo?! S-something moved...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_watch_startle_timid_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽぅ……！？ こ、こっち くる よ……！？",
+   "chinese": "金寶呜……！？ 朝、朝这边来了哦……！？",
+   "english": "Chinpouu...?! Coming this way...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_watch_startle_proud_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ ようむ が みつけた よ……！？",
+   "chinese": "金寶！？ 妖、妖梦发现了哦……！？",
+   "english": "Chinpo?! Youmu spotted it...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_watch_startle_cocky_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ ま、まえ に いる の だれ よ……！",
+   "chinese": "金寶！？ 谁、谁在前面哦……！",
+   "english": "Chinpo?! Who is ahead...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_watch_startle_warm_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ み、みんな、 さがる よ……！？",
+   "chinese": "金寶！？ 大、大家，快退后哦……！？",
+   "english": "Chinpo?! Everyone, get back...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_watch_startle_polite_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ……！？ あ、あちら に なにか よ……！？",
+   "chinese": "金寶……！？ 那、那边有东西哦……！？",
+   "english": "Chinpo...?! Something over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.kinbao.young.s_watch_startle_plain_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ そ、その かげ は よ……！？",
+   "chinese": "金寶！？ 那、那道影子是哦……！？",
+   "english": "Chinpo?! Th-that shadow...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.young.s_watch_startle_timid_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽぅ……！？ ま、まずい の が きた よ……！？",
+   "chinese": "金寶呜……！？ 糟、糟糕的来了哦……！？",
+   "english": "Chinpouu...?! Bad trouble coming...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.young.s_watch_startle_proud_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ て、てき の けはい よ……！？",
+   "chinese": "金寶！？ 有、有敌袭动静哦……！？",
+   "english": "Chinpo?! Sign of an enemy...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.young.s_watch_startle_cocky_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ そ、そんな まね は よ……！",
+   "chinese": "金寶！？ 少、少鬼祟了哦……！",
+   "english": "Chinpo?! Do not try sneaking up...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.young.s_watch_startle_warm_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ み、みんな、 うしろ へ よ……！？",
+   "chinese": "金寶！？ 大、大家，快往后退哦……！？",
+   "english": "Chinpo?! Everyone, get behind me...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.young.s_watch_startle_polite_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ……！？ あちら に きけん が よ……！？",
+   "chinese": "金寶……！？ 那边有危险惹哦……！？",
+   "english": "Chinpo...?! Danger over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.kinbao.adult.s_watch_startle_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ い、いま そこ で うごいた よ……！？",
+   "chinese": "金寶！？ 刚、刚才那边动了哦……！？",
+   "english": "Chinpo?! Something just moved there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.s_watch_startle_timid_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽぅ……！？ こ、こっち を ねらって いる よ……！？",
+   "chinese": "金寶呜……！？ 在、在瞄准这边哦……！？",
+   "english": "Chinpouu...?! Targeting us...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.s_watch_startle_proud_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ ゆ、ゆだん ならぬ かげ だ よ……！？",
+   "chinese": "金寶！？ 不、不可大意的影子哦……！？",
+   "english": "Chinpo?! A shadow we cannot ignore...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.s_watch_startle_cocky_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ か、かかって くる き か よ……！",
+   "chinese": "金寶！？ 还、还想扑过来吗哦……！",
+   "english": "Chinpo?! Planning to pounce...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.s_watch_startle_warm_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ！？ み、みんな、 き を つける よ……！？",
+   "chinese": "金寶！？ 大、大家，快戒备哦……！？",
+   "english": "Chinpo?! Everyone, stay alert...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.s_watch_startle_polite_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "ちーんぽ……！？ あちら に あやしい すがた が よ……！？",
+   "chinese": "金寶……！？ 那边有可疑的身影哦……！？",
+   "english": "Chinpo...?! A suspicious figure over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.baby.s_watch_startle_plain_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ な、なに なのだ……！？",
+   "chinese": "呜——！？ 什、什么咚……！？",
+   "english": "Uu?! Wh-what, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.baby.s_watch_startle_timid_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うぅっ……！？ こ、こあい なのだ……！？",
+   "chinese": "呜……！？ 好、好口怕咚……！？",
+   "english": "Uuu...?! Sc-scary, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.baby.s_watch_startle_proud_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ れ、れみりゃ の まえ に なのだ……！？",
+   "chinese": "呜——！？ 敢、敢挡在蕾米呀前面咚……！？",
+   "english": "Uu?! In front of Remirya, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.baby.s_watch_startle_cocky_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ ぶ、ぶれい なのだ……！",
+   "chinese": "呜——！？ 没、没礼貌咚……！",
+   "english": "Uu?! How rude, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.baby.s_watch_startle_warm_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ み、みんな なのだ……！？",
+   "chinese": "呜——！？ 大、大家咚……！？",
+   "english": "Uu?! Ev-everyone, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.baby.s_watch_startle_polite_1",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー……！？ あ、あれ は なのだ……！？",
+   "chinese": "呜——……！？ 那、那个是咚……！？",
+   "english": "Uu...?! Th-that is, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.juvenile.s_watch_startle_plain_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ そ、そこ に なにか いる のだ……！？",
+   "chinese": "呜——！？ 那、那边有什么咚……！？",
+   "english": "Uu?! S-something is there, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.juvenile.s_watch_startle_timid_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うぅっ……！？ こ、こっち みてる のだ……！？",
+   "chinese": "呜……！？ 在、在看这边咚……！？",
+   "english": "Uuu...?! Looking this way, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.juvenile.s_watch_startle_proud_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ だ、だれ が ちかづいた のだ……！？",
+   "chinese": "呜——！？ 谁、谁敢靠过来咚……！？",
+   "english": "Uu?! Who dares come closer, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.juvenile.s_watch_startle_cocky_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ な、なに を している のだ……！",
+   "chinese": "呜——！？ 鬼、鬼祟干嘛咚……！",
+   "english": "Uu?! What are you doing, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.juvenile.s_watch_startle_warm_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ み、みんな、 さがる のだ……！？",
+   "chinese": "呜——！？ 大、大家，退后咚……！？",
+   "english": "Uu?! Everyone, step back, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.juvenile.s_watch_startle_polite_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー……！？ あ、あちら に なにか のだ……！？",
+   "chinese": "呜——……！？ 那、那边有动静咚……！？",
+   "english": "Uu...?! Something over there, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.young.s_watch_startle_plain_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ そ、その かげ まずい なのだ……！？",
+   "chinese": "呜——！？ 那、那道影子不妙咚……！？",
+   "english": "Uu?! That shadow is bad, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.young.s_watch_startle_timid_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うぅっ……！？ い、いま すごい め で……！？",
+   "chinese": "呜……！？ 刚、刚才那眼神……！",
+   "english": "Uuu...?! That glare just now...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.young.s_watch_startle_proud_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ こ、この れみりゃ に たいして なのだ……！？",
+   "chinese": "呜——！？ 竟、竟敢冲着蕾米呀来咚……！？",
+   "english": "Uu?! Coming at Remirya like that, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.young.s_watch_startle_cocky_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ し、しつれい な のだ……！",
+   "chinese": "呜——！？ 真、真失礼咚……！",
+   "english": "Uu?! How insolent, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_watch_startle_warm_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ み、みんな、 うしろ へ なのだ……！？",
+   "chinese": "呜——！？ 大、大家，快退到后面咚……！？",
+   "english": "Uu?! Everyone, get back, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.young.s_watch_startle_polite_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー……！？ あちら が あぶない のだ……！？",
+   "chinese": "呜——……！？ 那边有危险咚……！？",
+   "english": "Uu...?! Danger over there, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.adult.s_watch_startle_plain_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ な、なにもの だ、 そこ は なのだ……！？",
+   "chinese": "呜——！？ 那、那边是什么东西咚……！？",
+   "english": "Uu?! What is that over there, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.adult.s_watch_startle_timid_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うぅっ……！？ こ、こっち を ねらっている のだ……！？",
+   "chinese": "呜……！？ 在、在盯着这边咚……！？",
+   "english": "Uuu...?! Targeting us, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.adult.s_watch_startle_proud_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ ほ、ほかに おおきな かげ が いる のだ……！？",
+   "chinese": "呜——！？ 竟、竟有这么大的影子咚……！？",
+   "english": "Uu?! Another huge shadow there, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.adult.s_watch_startle_cocky_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ ぬ、ぬすみみ とは いい どきょう なのだ……！",
+   "chinese": "呜——！？ 偷、偷看蕾米莉亚还挺有胆咚……！",
+   "english": "Uu?! Bold enough to spy on me, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_watch_startle_warm_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うーっ！？ み、みんな、 すぐ さがれ なのだ……！？",
+   "chinese": "呜——！？ 大、大家，快退开咚……！？",
+   "english": "Uu?! Everyone, back off at once, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.adult.s_watch_startle_polite_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー……！？ あちら に きけん な かげ が のだ……！？",
+   "chinese": "呜——……！？ 那边出现了危险的影子咚……！？",
+   "english": "Uu...?! A dangerous shadow over there, da...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.baby.s_watch_startle_plain_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ な、なに よぅ……！？",
+   "chinese": "呜——！？ 什、什么哦……！？",
+   "english": "Uu?! Wh-what...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.baby.s_watch_startle_timid_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うぅっ！？ こ、こあい よぅ……！？",
+   "chinese": "呜……！？ 好、好口怕哦……！？",
+   "english": "Uuu?! Sc-scary...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.baby.s_watch_startle_proud_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うわっ！？ あ、あっち よぅ……！？",
+   "chinese": "呜哇！？ 那、那边哦……！？",
+   "english": "Uwa?! Ov-over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.baby.s_watch_startle_cocky_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ じゃ、じゃま よぅ……！",
+   "chinese": "呜——！？ 别、别挡路哦……！",
+   "english": "Uu?! Out of the way...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.baby.s_watch_startle_warm_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ み、みんな よぅ……！？",
+   "chinese": "呜——！？ 大、大家哦……！？",
+   "english": "Uu?! Ev-everyone...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.baby.s_watch_startle_polite_1",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー……！？ あ、あれ は よぅ……！？",
+   "chinese": "呜——……！？ 那、那个是哦……！？",
+   "english": "Uu...?! Th-that is...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.juvenile.s_watch_startle_plain_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うわっ！？ な、なにか とびだした よぅ……！？",
+   "chinese": "呜哇！？ 有、有什么跳出来了哦……！？",
+   "english": "Uwa?! Something jumped out...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.juvenile.s_watch_startle_timid_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うぅっ……！？ お、おにっこ じゃ ない よぅ……！？",
+   "chinese": "呜……！？ 不、不是捉迷藏哦……！？",
+   "english": "Uuu...?! That is not tag...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.juvenile.s_watch_startle_proud_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ ふ、ふりゃん が さき に みつけた よぅ……！？",
+   "chinese": "呜——！？ 芙、芙兰先看见了哦……！？",
+   "english": "Uu?! Flan saw it first...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.juvenile.s_watch_startle_cocky_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ あ、あそぶ き じゃ ない ね……！",
+   "chinese": "诶！？ 这、这可不是来玩的呢……！",
+   "english": "Eh?! Not here to play...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.juvenile.s_watch_startle_warm_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ み、みんな、 みて よぅ……！？",
+   "chinese": "呜——！？ 大、大家，快看那边哦……！？",
+   "english": "Uu?! Everyone, look...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.juvenile.s_watch_startle_polite_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー……！？ あ、あっち が へんな の よぅ……！？",
+   "chinese": "呜——……！？ 那、那边怪怪的哦……！？",
+   "english": "Uu...?! Over there looks strange...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.young.s_watch_startle_plain_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うわっ！？ そ、そこに いる の なあに よぅ……！？",
+   "chinese": "呜哇！？ 蹲、蹲在那里的是啥哦……！？",
+   "english": "Uwa?! What is crouching there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.young.s_watch_startle_timid_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うぅっ……！？ こ、こっち に とんでくる よぅ……！？",
+   "chinese": "呜……！？ 要、要扑过来了哦……！？",
+   "english": "Uuu...?! About to pounce this way...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.young.s_watch_startle_proud_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ ふ、ふりゃん を ねらう の か ね……！？",
+   "chinese": "呜——！？ 想、想抓芙兰吗呢……！？",
+   "english": "Uu?! Trying to catch Flan...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.young.s_watch_startle_cocky_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ い、いま びっくり させた ね……！",
+   "chinese": "诶！？ 刚、刚才居然吓到芙兰了呢……！",
+   "english": "Eh?! You just startled Flan...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_watch_startle_warm_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ み、みんな、 どこか いこう よぅ……！？",
+   "chinese": "呜——！？ 大、大家，快换个地方哦……！？",
+   "english": "Uu?! Everyone, let us go somewhere else...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.young.s_watch_startle_polite_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー……！？ あちら に おっかない かげ が ね……！？",
+   "chinese": "呜——……！？ 那边有好凶的影子呢……！？",
+   "english": "Uu...?! A fierce shadow over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.adult.s_watch_startle_plain_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うわっ！？ な、なにか こっち を みてる よぅ……！？",
+   "chinese": "呜哇！？ 有、有什么在盯着这边哦……！？",
+   "english": "Uwa?! Something is watching us...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.adult.s_watch_startle_timid_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うぅっ……！？ あ、あそび じゃ すまない よぅ……！？",
+   "chinese": "呜……！？ 这、这可不是闹着玩的哦……！？",
+   "english": "Uuu...?! This is not a game anymore...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.adult.s_watch_startle_proud_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ そ、そんな かげ、 きいて ない よぅ……！？",
+   "chinese": "呜——！？ 那、那种影子可没听说过哦……！？",
+   "english": "Uu?! Did not hear about that shadow...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.adult.s_watch_startle_cocky_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "えっ！？ き、きゅう に でてくる な よぅ……！",
+   "chinese": "诶！？ 别、别突然冒出来呀哦……！",
+   "english": "Eh?! Do not pop out so suddenly...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_watch_startle_warm_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー！？ み、みんな、 き を つけて ね……！？",
+   "chinese": "呜——！？ 大、大家，快小心呢……！？",
+   "english": "Uu?! Everyone, watch out...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.adult.s_watch_startle_polite_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "watch_startle"
+   ],
+   "japanese": "うー……！？ あちら に きけん な の が ね……！？",
+   "chinese": "呜——……！？ 那边有危险的东西呢……！？",
+   "english": "Uu...?! Something dangerous over there...?!",
+   "origin": "project-original",
+   "basis": "wp-watch-startle-lines: short one-beat startled gasp when spotting a hunting predator while looking around, varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
+   "variant": "polite"
   }
  ]
 }

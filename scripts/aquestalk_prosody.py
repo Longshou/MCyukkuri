@@ -114,7 +114,7 @@ KANJI_READINGS = (
 
 SLEEPY_EVENTS = {'sleep', 'lane_blocked_sleep', 'spray_drowsy'}
 URGENT_EVENTS = {
-    'afraid', 'wounded', 'hurt', 'hurt_flee', 'hurt_freeze', 'hurt_plea', 'hurt_tame_plea',
+    'afraid', 'watch_startle', 'wounded', 'hurt', 'hurt_flee', 'hurt_freeze', 'hurt_plea', 'hurt_tame_plea',
     'thunder', 'dying', 'dying_kin', 'kin_dying', 'sole_burned', 'boat_rock_startle',
     'house_startled', 'lead_alarm', 'rapem_alarm', 'rapem_flee', 'rapem_victim',
     'rapem_victim_climax', 'predator_screech', 'sever_shock', 'sibling_sever_scared',
