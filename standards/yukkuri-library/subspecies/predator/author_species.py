@@ -628,7 +628,7 @@ def tease_moves(config, added_bones):
         'predator_tease_drop':dict(duration=.8,loop=False,tracks=drop,markers={'release':.30},
                                    expression_spans=[[0.0,.8,'open_smile']],expression_yield=['cry']),
         'predator_tease_swat':dict(duration=1.0,loop=False,tracks=swat,markers={'windup':.25,'impact':.40,'recover':.70},
-                                   expression_spans=[[0.0,1.0,'sparkle']],expression_yield=['cry']),
+                                   expression_spans=[[0.0,1.0,'open_smile']],expression_yield=['cry']),
         'predator_tease_pin':dict(duration=1.6,loop=True,tracks=pin,markers={'press_a':.40,'press_b':1.20},
                                   expression_spans=[[0.0,1.6,'open_smile']],expression_yield=['cry']),
     }

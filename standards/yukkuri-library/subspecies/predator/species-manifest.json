@@ -12,7 +12,7 @@
       "shared_rig_sha256": "ae7cd162b5f51bb10c0558689654a44f1b33910f7e0be2d4649dcf620abff456",
       "geometry_identifier": "geometry.remilia",
       "model_sha256": "1de9add929166af42ac27f1a9b6c97609080c967cf088843bd7f4865760fb3f3",
-      "rig_sha256": "7e30f88122e52b31b51ed50e63a3db596711fa36a748ea7b023cb65819ef3346",
+      "rig_sha256": "3fb5846761f4b8f2dcd1711d7d92c5aa8d6ede28d145028fcc97d259b07d6e2b",
       "elements": 65,
       "triangles": 3382,
       "bones": 265,
@@ -123,7 +123,7 @@
       "shared_rig_sha256": "ae7cd162b5f51bb10c0558689654a44f1b33910f7e0be2d4649dcf620abff456",
       "geometry_identifier": "geometry.flandre",
       "model_sha256": "a8e3d8d02e7be156f6e584958ec0c3e68443381f55763856dc8e7ad82c2242b1",
-      "rig_sha256": "a7e86c12f7461a7e9942a3cb37c658773739290787289a63e2418f4fe6211e2d",
+      "rig_sha256": "f63be35fcebca609d44101c762fc36cbf236f7140e413535092fe96e549b70a3",
       "elements": 69,
       "triangles": 3370,
       "bones": 273,
@@ -227,6 +227,6 @@
   "inputs": {
     "species.json": "4518949b65793cf1b48bf124798aa9b39e2c27e470ae1b2a198557978c0a988f",
     "species_geometry.py": "6d9a3c225cc786a589ad45b9a7368e139b772c58c8025a76924f5e67441beba9",
-    "author_species.py": "2c2ac440f497fc84504a49c7214ae44a481faa3f21d9c88581c07459462049cf"
+    "author_species.py": "cd18264f828e94856aa84bed0b0b190ce8b125d860dc3bf515c2e269c6997abe"
   }
 }

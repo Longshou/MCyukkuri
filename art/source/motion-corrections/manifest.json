@@ -100,7 +100,7 @@
     },
     "flandre": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-      "sha256": "7ab583187105e6e3219351074d41ce2611cdf159383584d8d3df804963184674",
+      "sha256": "a883a12055d5cf4827ef5ce2cbb09c90673981d9f31ed74bc9bdc3cef3a96709",
       "placement_fit": false,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/angry.png",
@@ -404,7 +404,7 @@
     },
     "remilia": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
-      "sha256": "5d4ebefeaec28d1784476ad6d3b2c045cce4b93ca15a9247a96504bb3b51aab8",
+      "sha256": "d0cda4d73fcaf587e3a9fc5a66a8760f58d17ab93df5b9c81fae3a025bb1fec7",
       "placement_fit": false,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/angry.png",
