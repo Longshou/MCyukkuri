@@ -260,6 +260,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private String huntFace() {
         // A lift holds the whole play in one amused face, from the snatch through the drop clip.
         if (liftTicks >= 0) return "open_smile";
+        // The swat and the held pin are play too: the same innocent fanged delight as their clips, never the hunting bite.
+        if (swatTicks >= 0) return "sparkle";
+        if (activePin != null && activePin.contacted()) return "open_smile";
         return switch (task) {
             case TAKEOFF, CHASE -> prey == null ? "" : pass == Pass.WITHDRAW && thwarted ? "hmph"
                     : strained() ? "down_angry" : animal.life().personality().boldness() < 35 ? "angry" : "angry_stare";
