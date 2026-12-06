@@ -156,6 +156,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private RemainsEntity corpse;
     private Vec3 destination;
     private BlockPos landingStand;
+    /** Stands whose flight this landing attempt already had refused; offering the same one again cannot change the outcome. */
+    private final Set<BlockPos> refusedStands = new HashSet<>();
     private BlockPos lastDryStand;
     private long nextLandingSearch;
     private int landingSearchRadius = 8;
@@ -1579,6 +1581,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (!followFlightPath(pathGoal, speed)) {
                 GameplayLog.limited(animal,"predator","path_refused",200,"flight path refused; task={} prey={} destination={} elapsed={}",
                         task,prey==null?"none":prey.getUUID(),goal,ticks);
+                if ((task == Task.LAND || task == Task.RETURN) && landingStand != null && destination != null
+                        && goal.distanceToSqr(destination) < .0004) {
+                    refusedStands.add(landingStand);
+                    GameplayLog.event(animal, "predator", "landing stand refused; stand={} feet={} refused={}",
+                            landingStand, destination, refusedStands.size());
+                    destination = null;
+                    nextLandingSearch = 0;
+                }
                 if (task == Task.FOUND || ticks > 60) flightBlocked();
             }
         }
@@ -1744,6 +1754,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task != Task.LAND || avoid != null && !avoid.equals(landingAvoid)) {
             visiting = null;
             landingStand = null;
+            refusedStands.clear();
             nextLandingSearch = 0; landingSearchRadius = avoid == null ? 8 : 24; landingAvoid = avoid;
             animal.getNavigation().stop();
             if (animal.predatorFlying() && !dryLanded()) directFlight(animal.position().add(0, .8, 0), .85);
@@ -1889,6 +1900,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         var ordered = new ArrayList<>(candidates);
         ordered.remove(occupiedStand);
+        // This attempt already had these stands' flight refused; only a different stand can change the outcome.
+        ordered.removeAll(refusedStands);
         // A beaten fighter does not come down at the victor's feet: those stands are not candidates for this landing.
         if (landingAvoid != null) ordered.removeIf(p -> Vec3.atCenterOf(p).distanceToSqr(landingAvoid) <= WITHDRAW_CLEARANCE_SQR);
         ordered.sort(Comparator.comparingDouble(p -> p.distSqr(center) + animal.distanceToSqr(Vec3.atBottomCenterOf(p)) * .1));
@@ -2135,7 +2148,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private void beginRest(int ticks, String reason) {
         mode(false, reason);
-        prey = null; food = null; corpse = null; destination = null; pendingRest = 0;
+        prey = null; food = null; corpse = null; destination = null; pendingRest = 0; refusedStands.clear();
         task = Task.EAT; restTicks = ticks; restReason = reason; eatRemains = null;
         // The meal after a kill gets its own clock: a long chase must not use up the pause's activity timeout.
         this.ticks = 0;
@@ -2771,6 +2784,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 animal.setPanicTicks(0);
         }
         landingAvoid = null;
+        refusedStands.clear();
         cancelNestSearch();
         mode(false, "stopped");
         task = Task.NONE; prey = null; food = null; corpse = null; territoryTarget = null; destination = null; restTicks = pendingRest = 0; eatRemains = null;
