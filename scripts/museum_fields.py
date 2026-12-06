@@ -359,15 +359,7 @@ class Weather(Field):
         self.anchor = self.spots['shelter']
 
     def features(self):
-        # A fence round the platform rim, on the outer ring of the clear box so no ledge is left outside it: a body shoved or
-        # fleeing from the predator lanes must not run off the edge into the void below the field. The roof's own sightlines stay
-        # clear, and every scene stands well inside the fence.
-        x1, _, z1, x2, _, z2 = self.clear_box()
-        return roof(*self.roof_at, half=4) + [
-            fill(x1, FEET, z1, x2, FEET, z1, 'minecraft:oak_fence'),
-            fill(x1, FEET, z2, x2, FEET, z2, 'minecraft:oak_fence'),
-            fill(x1, FEET, z1, x1, FEET, z2, 'minecraft:oak_fence'),
-            fill(x2, FEET, z1, x2, FEET, z2, 'minecraft:oak_fence')]
+        return roof(*self.roof_at, half=4)
 
 
 class Grove(Field):
