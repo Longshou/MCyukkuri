@@ -96,13 +96,12 @@ class PerceptionMathTest {
             assertEquals(Sight.range(intelligence, salient), Sight.range(intelligence, salient, boldness, false), 1e-9,
                     "no vigilance must match today's range exactly");
         }
-        for (int boldness : new int[] {0, 50, 100}) for (boolean panicking : new boolean[] {false, true}) {
-            assertEquals(Sight.coneCos(boldness, panicking), Sight.coneCos(boldness, panicking, false), 1e-9,
-                    "no vigilance must match today's cone exactly");
+        for (int boldness : new int[] {0, 50, 100}) for (double facing : new double[] {1, .5, 0, -.5, -1}) {
+            assertFalse(Sight.watching(false, boldness, facing), "an unvigilant body has no watch triangle");
         }
     }
 
-    @Test void vigilanceWidensRangeAndConeWithinACapAndNeverNarrows() {
+    @Test void vigilanceLengthensSightAheadWithinACapAndNeverNarrows() {
         for (int intelligence : new int[] {0, 20, 50, 80, 100}) for (int boldness : new int[] {0, 50, 100}) {
             double base = Sight.range(intelligence, false);
             double vigilant = Sight.range(intelligence, false, boldness, true);
@@ -110,23 +109,57 @@ class PerceptionMathTest {
             assertTrue(vigilant <= Sight.MAX_VIGILANT_RANGE + 1e-9, "vigilant range stays under the shared cap");
         }
         assertTrue(Sight.range(100, true, 50, true) <= Sight.MAX_VIGILANT_RANGE + 1e-9, "salient and vigilant together still stay capped");
-        for (int boldness : new int[] {0, 50, 100}) {
-            // Cosine goes down (wider cone) as the half angle widens.
-            assertTrue(Sight.coneCos(boldness, false, true) < Sight.coneCos(boldness, false, false),
-                    "a widened cone's cosine is smaller (wider)");
-        }
     }
 
-    @Test void vigilanceWindowIsOneTailPastTheClipAndConeHoldsOnlyBriefly() {
+    @Test void theWatchTriangleIsForwardOnlyAndInsideTheOrdinaryCone() {
+        for (int boldness : new int[] {0, 20, 50, 80, 100}) {
+            assertTrue(Sight.watching(true, boldness, 1), "straight ahead is watched");
+            assertFalse(Sight.watching(true, boldness, 0), "side on is not watched: the bonus never reaches the sides");
+            assertFalse(Sight.watching(true, boldness, -.5), "behind is not watched");
+            assertFalse(Sight.watching(true, boldness, -1), "directly behind is not watched");
+            assertTrue(Sight.watchCos(boldness) > Sight.coneCos(boldness, false), "the triangle is narrower than the ordinary cone");
+            assertTrue(Sight.watchCos(boldness) > .49, "no wider than sixty degrees either side");
+        }
+        assertTrue(Sight.watchCos(0) < Sight.watchCos(100), "a timid body watches a wider triangle");
+        assertEquals(Math.cos(Math.toRadians(60)), Sight.watchCos(0), 1e-9);
+        assertEquals(Math.cos(Math.toRadians(40)), Sight.watchCos(100), 1e-9);
+    }
+
+    @Test void lookingAroundSweepsBothWaysWithinTheHeadTurnAndNeverReachesTheBack() {
+        for (int boldness : new int[] {0, 20, 50, 80, 100}) {
+            double max = 0, min = 0, fastest = 0, last = 0;
+            for (int t = 0; t <= 2 * VigilanceMath.sweepPeriod(boldness); t++) {
+                double offset = VigilanceMath.sweepOffset(t, boldness, 1);
+                max = Math.max(max, offset);
+                min = Math.min(min, offset);
+                if (t > 0) fastest = Math.max(fastest, Math.abs(offset - last));
+                last = offset;
+                assertEquals(-offset, VigilanceMath.sweepOffset(t, boldness, -1), 1e-9, "the first side is the only difference");
+            }
+            assertEquals(VigilanceMath.sweepAmplitude(boldness), max, 1.0, "swings to the right as far as the amplitude");
+            assertEquals(-VigilanceMath.sweepAmplitude(boldness), min, 1.0, "and to the left as far");
+            assertTrue(VigilanceMath.sweepAmplitude(boldness) <= 75, "never past the head's turn off the body");
+            assertTrue(fastest < 10, "no faster than the head turns (10 degrees a tick), so the gaze really sweeps");
+            double covered = 2 * (VigilanceMath.sweepAmplitude(boldness) + Math.toDegrees(Math.acos(Sight.watchCos(boldness))));
+            assertTrue(covered < 280, "the sweep covers a wide front but leaves the back uncovered: " + covered);
+        }
+        assertEquals(0, VigilanceMath.sweepOffset(0, 50, 1), 1e-9, "a look starts from where the head points");
+        assertTrue(VigilanceMath.sweepAmplitude(0) > VigilanceMath.sweepAmplitude(100), "a timid body sweeps wider");
+        assertTrue(VigilanceMath.sweepPeriod(0) < VigilanceMath.sweepPeriod(100), "and quicker");
+    }
+
+    @Test void startleBeatIsShortAndShiftedByBoldness() {
+        assertEquals(10, VigilanceMath.startleTicks(0));
+        assertEquals(16, VigilanceMath.startleTicks(100));
+        assertTrue(VigilanceMath.startleTicks(0) < VigilanceMath.startleTicks(100), "a timid body flinches off sooner");
+        assertTrue(VigilanceMath.startleTicks(100) <= 20, "a beat, not a pause: under a second");
+    }
+
+    @Test void vigilanceWindowIsOneTailPastTheClip() {
         assertEquals(200, VigilanceMath.tailTicks(0, 100), "the range tail runs 80..200 ticks (4..10 s)");
         assertEquals(80, VigilanceMath.tailTicks(100, 0));
-        assertEquals(40, VigilanceMath.coneHoldTicks(0), "the cone hold runs 20..40 ticks (1..2 s)");
-        assertEquals(20, VigilanceMath.coneHoldTicks(100));
         assertTrue(VigilanceMath.tailTicks(20, 20) > 0 && VigilanceMath.tailTicks(100, 100) > 0);
         assertTrue(VigilanceMath.tailTicks(0, 100) > VigilanceMath.tailTicks(100, 0), "timid and clever carries the range bonus longest");
-        assertTrue(VigilanceMath.coneHoldTicks(0) > VigilanceMath.coneHoldTicks(100), "a timid body holds the wide cone a touch longer");
-        assertTrue(VigilanceMath.coneHoldTicks(50) < VigilanceMath.tailTicks(50, 50),
-                "the cone's hold is the short one (M2): the range bonus carries the longer tail");
     }
 
     @Test void idleLookAroundCadenceIsAnIntervalShiftedByBoldnessAndUnease() {

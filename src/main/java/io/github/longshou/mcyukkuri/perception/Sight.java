@@ -24,7 +24,8 @@ public final class Sight {
         return (RANGE_LOW + (RANGE_HIGH - RANGE_LOW) * ramp(intelligence, 20, 80)) * (salient ? SALIENT : 1);
     }
 
-    /** As {@link #range(int, boolean)}, widened while {@code vigilant} (just looked around, project design 张望=警戒): a
+    /** As {@link #range(int, boolean)}, lengthened while {@code vigilant} (just looked around, project design 张望=警戒; callers pass
+     *  {@link #watching} so only what lies ahead gets it): a
      *  personality-shifted multiplier (1.15..1.30), capped at {@link #MAX_VIGILANT_RANGE} so vigilance never outreaches
      *  today's widest sight. Exactly {@link #range(int, boolean)} when not vigilant. */
     public static double range(int intelligence, boolean salient, int boldness, boolean vigilant) {
@@ -39,13 +40,16 @@ public final class Sight {
         return Math.cos(Math.toRadians(half * (panicking ? PANIC_CONE : 1)));
     }
 
-    /** As {@link #coneCos(int, boolean)}, but a full circle while {@code wide} (actually sweeping left and right in the
-     *  {@code look_around} clip itself, or its short hold after; see {@link Vigilance#coneWide()}): the player sees the
-     *  head sweep, so seeing all around for that brief span is earned, not clairvoyant. Exactly {@link #coneCos(int,
-     *  boolean)} when not widened; panic still narrows it, since a panicking body is never vigilant (see {@link Vigilance}). */
-    public static double coneCos(int boldness, boolean panicking, boolean wide) {
-        if (wide) return -1;
-        return coneCos(boldness, panicking);
+    /** Cosine of the half angle of the forward watch triangle (project design, user 2026-12-07: watching lengthens sight
+     *  ahead, it is not an all-round sense): 40 degrees for a bold body to 60 for a timid one, always inside the ordinary
+     *  cone, so the lengthened range never reaches a side or the back the cone itself does not. */
+    public static double watchCos(int boldness) {
+        return Math.cos(Math.toRadians(40 + 20 * (1 - ramp(boldness, 20, 80))));
+    }
+
+    /** Whether the vigilance range bonus applies to a thing this far off the head's axis: vigilant and inside the watch triangle. */
+    public static boolean watching(boolean vigilant, int boldness, double facingDot) {
+        return vigilant && facingDot >= watchCos(boldness) - EDGE;
     }
 
     /** How far a person (a player or a human NPC) sees a yukkuri, and the cosine of its half angle: sixty degrees about the head. */

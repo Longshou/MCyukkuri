@@ -86,14 +86,16 @@ public final class Senses {
     private static boolean inView(YukkuriEntity body, Vec3 at, Cue.Need need) {
         var personality = body.life().personality();
         double facing = body.getViewVector(1).dot(at.subtract(body.getEyePosition()).normalize());
-        var vigilance = body.component(YukkuriComponents.VIGILANCE);
+        // Vigilance lengthens sight only inside the forward watch triangle; to the sides and behind sight is the ordinary cone.
+        boolean ahead = Sight.watching(body.component(YukkuriComponents.VIGILANCE).active(), personality.boldness(), facing);
         return Sight.inView(awake(body), body.distanceToSqr(at), facing,
-                Sight.range(personality.intelligence(), felt(body, need), personality.boldness(), vigilance.active()),
-                Sight.coneCos(personality.boldness(), body.isPanicking(), vigilance.coneWide()));
+                Sight.range(personality.intelligence(), felt(body, need), personality.boldness(), ahead),
+                Sight.coneCos(personality.boldness(), body.isPanicking()));
     }
 
-    /** This body's current sight range (blocks), widened while it is vigilant (just looked around). Shared by every scan
-     *  box and alarm-range check that must not clip wider sight: {@code Reactions.Threat}. */
+    /** This body's longest sight range (blocks), lengthened while it is vigilant (just looked around), straight ahead. Only for
+     *  the scan box and alarm-range checks that must not clip the longest sight: {@code Reactions.Threat}; what is actually seen
+     *  is decided by {@link #sees}. */
     public static double sightRange(YukkuriEntity body, Cue.Need need) {
         var personality = body.life().personality();
         var vigilance = body.component(YukkuriComponents.VIGILANCE);

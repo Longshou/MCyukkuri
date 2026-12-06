@@ -1877,6 +1877,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private KinProtection kinProtection;
     private KinWitness kinWitness;
     public RoamingGoal roaming() { return goals == null ? null : goals.roaming(); }
+    public WildLookAroundGoal wildLook() { return goals == null ? null : goals.wildLook(); }
     /** Actual selector entries only; observing never starts or probes a Goal. */
     public List<String> runningGoalIds() { return goals.runningGoalIds(); }
     public boolean canJoinDeparture() { return goals.canJoinDeparture(); }

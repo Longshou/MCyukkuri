@@ -37,6 +37,7 @@ import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.motor.SideContact;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.VigilanceMath;
 import io.github.longshou.mcyukkuri.settlement.SearchBudget;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import java.util.ArrayList;
@@ -198,6 +199,9 @@ public final class Reactions {
         private LivingEntity remembered;
         private long rememberedUntil;
         private long heardUntil, alarmUntil, noticeUntil, cooldownUntil, lostSince, calmLostSince;
+        /** The danger a watching body just spotted and stands startled before, and until when: the flight starts when this ends (see {@link #startle}). */
+        private LivingEntity startleFrom;
+        private long startleUntil;
         private int ticks;
         private boolean familyAlarmActive, familyFleeSpoken;
         /**
@@ -292,9 +296,14 @@ public final class Reactions {
 
         /** Every few ticks: look around, then alarm or notice. */
         void scan() {
-            if (!prey(y) || y.life().isSleeping()) { seen = null; heard = null; remembered = null; return; }
+            if (!prey(y) || y.life().isSleeping()) { seen = null; heard = null; remembered = null; startleFrom = null; return; }
             var level = (ServerLevel) y.level();
             long now = level.getGameTime();
+            if (startleFrom != null && now >= startleUntil) {
+                var danger = startleFrom;
+                startleFrom = null;
+                if (danger.isAlive() && !y.isPanicking()) fleeFromPredator(danger);
+            }
             closestDistanceSq = Double.MAX_VALUE;
             double sightRange = Senses.sightRange(y, null);
             level.getEntities().get(ThreatCandidates.TYPE, y.getBoundingBox().inflate(sightRange, 6, sightRange), consider);
@@ -321,10 +330,19 @@ public final class Reactions {
                 boolean fresh = fresh(best, now);
                 if (fresh) {
                     know(best, now);
-                    fright(best, 80);
+                    boolean watching = y.component(YukkuriComponents.VIGILANCE).active();
+                    int startle = startles(best, d, watching) ? VigilanceMath.startleTicks(y.life().personality().boldness()) : 0;
+                    fright(best, startle > 0 ? startle : 80, startle > 0);
                     GameplayLog.event(y, "threat", "alarm threat #{} vigilant={} d={}",
-                            best.getId(), y.component(YukkuriComponents.VIGILANCE).active(), String.format(Locale.ROOT, "%.2f", d));
-                    if (!response.homeTactic(best) && !y.grief().consider(best)) fleeFromPredator(best);
+                            best.getId(), watching, String.format(Locale.ROOT, "%.2f", d));
+                    if (!response.homeTactic(best) && !y.grief().consider(best)) {
+                        if (startle > 0) {
+                            startleFrom = best;
+                            startleUntil = now + startle;
+                            GameplayLog.event(y, "threat", "startle before flight threat #{} hold={} d={}",
+                                    best.getId(), startle, String.format(Locale.ROOT, "%.2f", d));
+                        } else fleeFromPredator(best);
+                    }
                     warnKin(best, false);
                 } else if ((d <= 4 || hunting) && !response.homeTactic(best) && !y.grief().consider(best)) fleeFromPredator(best);
             }
@@ -380,7 +398,20 @@ public final class Reactions {
             calmLostSince = 0;
         }
 
-        private void fright(LivingEntity danger, int ticks) {
+        /**
+         * A body that spots a hunting predator while watching (user 2026-12-07: no dry switch from looking around to running) stands
+         * startled for a beat first: the startle clip, a surprised face and the fright line, then the flight. Not when the danger is
+         * already close (no time for it: {@link VigilanceMath#STARTLE_MIN_DISTANCE}) or the body has young to gather (their alarm runs
+         * its own call and flight).
+         */
+        private boolean startles(LivingEntity danger, double distance, boolean watching) {
+            return watching && isPredatorThreat(danger) && distance >= VigilanceMath.STARTLE_MIN_DISTANCE
+                    && familyAlarmRole() == AlarmRole.NONE && !y.family().carry().carrying();
+        }
+
+        private void fright(LivingEntity danger, int ticks) { fright(danger, ticks, false); }
+
+        private void fright(LivingEntity danger, int ticks, boolean startle) {
             boolean predator = isPredatorThreat(danger);
             var stimulus = predator ? ExcitedLeak.Stimulus.PREDATOR : ExcitedLeak.Stimulus.SCARE;
             y.mind().felt(EmotionEvent.FRIGHTENED, stimulus);
@@ -393,7 +424,8 @@ public final class Reactions {
             familyAlarmActive = role != AlarmRole.NONE;
             familyFleeSpoken = false;
             calmLostSince = 0;
-            y.showReaction("surprise", event, FaceTier.Tier.ofTicks(ticks), danger);
+            if (startle) y.showReaction(YukkuriAction.STARTLE, "surprise", event, ticks, FaceTier.Tier.ofTicks(ticks), danger);
+            else y.showReaction("surprise", event, FaceTier.Tier.ofTicks(ticks), danger);
         }
 
         /** Kin and friends within earshot learn of the danger even without seeing it; those who already know are not told again. */
@@ -581,6 +613,8 @@ public final class Reactions {
             long now = y.level().getGameTime();
             if (s != null) y.getLookControl().setLookAt(s, 30, 30);
             else if (seal.active()) seal.abort("danger_lost");
+            // The startle beat of a watching body: it stands (looking at what it spotted) until the scan starts the flight.
+            if (startleFrom != null && now < startleUntil) { y.getNavigation().stop(); return; }
             if (s == null || s.distanceToSqr(y) > 576) { if (lostSince == 0) lostSince = now; } else lostSince = 0;
             switch (stage) {
                 case WATCH -> {

@@ -63,6 +63,7 @@ final class YukkuriGoals {
     private final GoalSelector goalSelector;
     private PresentationGoals presentationGoals;
     private RoamingGoal roaming;
+    private WildLookAroundGoal wildLook;
     private Kindness kindness;
     private ForageGoal forage;
     private HomeTerritoryGoal homeTerritory;
@@ -70,6 +71,7 @@ final class YukkuriGoals {
     private FoodNoticeGoal foodNotice;
     private HookRescueGoal hookRescue;
     RoamingGoal roaming() { return roaming; }
+    WildLookAroundGoal wildLook() { return wildLook; }
     Kindness kindness() { return kindness; }
     ForageGoal forage() { return forage; }
     HomeTerritoryGoal homeTerritory() { return homeTerritory; }
@@ -203,9 +205,11 @@ final class YukkuriGoals {
         goalSelector.addGoal(EmotionCourse.PARTING_PRIORITY, basicBinding(PresentationGoals.EMOTION,
                 new EmotionCourse.CourseGoal(owner, EmotionCourse.PARTING_PRIORITY)));
         goalSelector.addGoal(8, landGoal(new PetLife.VigilGoal(owner), true));
+        // Same priority 9, look-around first: a look that is due goes before the next stroll starts (it never interrupts one).
+        wildLook = new WildLookAroundGoal(owner);
+        goalSelector.addGoal(9, basicBinding(PresentationGoals.WILD_LOOK_AROUND, wildLook));
         roaming = new RoamingGoal(owner);
         goalSelector.addGoal(9, basicBinding(PresentationGoals.ROAMING, roaming));
-        goalSelector.addGoal(9, basicBinding(PresentationGoals.WILD_LOOK_AROUND, new WildLookAroundGoal(owner)));
         goalSelector.addGoal(10, landGoal(new LookAtPlayerGoal(owner, Player.class, 6.0F), true));
         goalSelector.addGoal(11, landGoal(new RandomLookAroundGoal(owner), true));
     }

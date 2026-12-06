@@ -285,6 +285,13 @@ public final class ScenarioCommands {
                 .then(Commands.literal("hold").then(Commands.argument("targets", EntityArgument.entities())
                         .then(Commands.literal("on").executes(c -> hold(c, true)))
                         .then(Commands.literal("off").executes(c -> hold(c, false)))))
+                // A wild body's next look-around is due now (it still waits for an idle, eligible body): stages a real watch without a commanded clip.
+                .then(Commands.literal("look_around").then(Commands.argument("target", EntityArgument.entity()).executes(c -> {
+                    var body = yukkuri(c, "target");
+                    if (body == null) return 0;
+                    body.wildLook().dueNow();
+                    return 1;
+                })))
                 .then(Commands.literal("house_reset").executes(c -> {
                     for (var entity : c.getSource().getLevel().getAllEntities()) {
                         if (entity instanceof YukkuriEntity y && y.pet().ownedBy(TOOL_OPERATOR)) y.pet().conscience().resetRules();

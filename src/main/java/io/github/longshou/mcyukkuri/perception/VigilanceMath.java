@@ -6,15 +6,37 @@ public final class VigilanceMath {
 
     /**
      * Range-bonus window after the {@code look_around} clip ends (ticks): 80..200 (4..10 s), longer for a keener, more
-     * skittish body. The cone widening uses the shorter {@link #coneHoldTicks}; this tail only carries the range bonus (M2).
+ * skittish body. The tail carries the range bonus ahead (see {@link Sight#watching}); no cone is ever widened.
      */
     public static int tailTicks(int boldness, int intelligence) {
         return (int) Math.round(80 + 70 * (1 - Sight.ramp(boldness, 20, 80)) + 50 * Sight.ramp(intelligence, 20, 80));
     }
 
-    /** How long the cone stays widened once the clip ends (ticks): a brief 1-2 s hold, not the longer range tail. */
-    public static int coneHoldTicks(int boldness) {
-        return (int) Math.round(20 + 20 * (1 - Sight.ramp(boldness, 20, 80)));
+    /**
+     * How far the head swings to either side of where the look started during a look-around (degrees): 45 (bold) to 70
+     * (timid), under the 75 the head may turn off the body. The swing moves the forward watch triangle, so a timid body
+     * covers about 260 degrees over a look and a bold one about 170; the back is never covered.
+     */
+    public static double sweepAmplitude(int boldness) {
+        return 70 - 25 * Sight.ramp(boldness, 20, 80);
+    }
+
+    /** One left-right-left sweep takes this long (ticks): 50 (timid, quick) to 76 (bold, unhurried), slower than the head turns (10 degrees a tick) at the widest swing. */
+    public static int sweepPeriod(int boldness) {
+        return (int) Math.round(50 + 26 * Sight.ramp(boldness, 20, 80));
+    }
+
+    /** Head yaw offset (degrees) from the look's starting heading {@code elapsed} ticks in; {@code side} is +1 or -1, which way it swings first. */
+    public static double sweepOffset(int elapsed, int boldness, int side) {
+        return side * sweepAmplitude(boldness) * Math.sin(2 * Math.PI * elapsed / sweepPeriod(boldness));
+    }
+
+    /** Seen nearer than this (blocks), a danger leaves no time for a startle beat: the body bolts at once. */
+    public static final double STARTLE_MIN_DISTANCE = 5;
+
+    /** How long a body stands startled on first spotting a danger while watching (ticks): 10 (timid, flinches off at once) to 16 (bold, stares a moment). */
+    public static int startleTicks(int boldness) {
+        return (int) Math.round(10 + 6 * Sight.ramp(boldness, 20, 80));
     }
 
     /** Range multiplier while vigilant: 1.15..1.30, a keener and more skittish body watches farther; {@link Sight} itself caps the result. */
