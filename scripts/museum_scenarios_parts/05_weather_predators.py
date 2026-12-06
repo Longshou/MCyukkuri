@@ -678,14 +678,17 @@ add('pred_tease_moves', 'weather', '戏弄猎物：翅膀拍打与按住', '戏�
 
 # A second stage for the lift-and-drop: the same open hunting ground, but every hunter is patient, bold and cold, so the
 # lift's own weight leads its stoops; each prey is a slow crawler on dry flat ground with open sky, which is exactly what
-# the lift's feasibility asks for. Nothing is scripted: whether a lift happens is the hunter's own draw.
-_DROP_LANES = (('west', 'flandre', -18, -27, -4), ('east', 'remilia', 18, 27, 12))
+# the lift's feasibility asks for. Each hunter stands on the field side of its prey, so the child's panic run heads for the
+# open middle and stays on the platform instead of reaching the rim, where the lift's ground check rightly refuses.
+# Nothing is scripted: whether a lift happens is the hunter's own draw.
+_DROP_LANES = (('west', 'flandre', -27, -18, -4), ('east', 'remilia', 27, 18, 4))
 
 
 def _drop_lane(species, pred_dx, prey_dx, dz, name):
+    toward = -90 if prey_dx > pred_dx else 90   # the hunter faces its child, the child faces the hunter
     return [yk('reimu', prey_dx, dz, f'{name}_prey', stage='child', nutrition=46, childhood=CHILDHOOD_CRAWLING_READY,
-               uuid=uid('pred_tease_drop', f'{name}_prey'), yaw=-90),
-            yk(species, pred_dx, dz, f'{name}_pred', yaw=90, nutrition=54, energy=98,
+               uuid=uid('pred_tease_drop', f'{name}_prey'), yaw=-toward),
+            yk(species, pred_dx, dz, f'{name}_pred', yaw=toward, nutrition=54, energy=98,
                boldness=100, friendliness=5, self_control=100,
                uuid=uid('pred_tease_drop', f'{name}_pred'))]
 
