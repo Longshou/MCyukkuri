@@ -167,6 +167,9 @@ final class SetOut implements Intent, FamilyRendezvous {
         // one her own load rule would not put aboard (with what she brings herself) stays with the family ashore
         if (AquaticLife.afloat(hat) && !AquaticLife.aboard(y, hat) && hat.loadRefusal(owner, y) != null) return "hull_full";
         if (hat != null && hat.settled(owner) && !AquaticLife.aboard(y, hat) && hat.restSpot(y) == null) return "no_room";
+        // one already told to wait for her on this bank keeps the wait she gave it (a hull moored from the last landing sends her
+        // out without the gather that would have told it again)
+        if (y.family().withinFollowDistance(owner) && y.family().waitingForParent()) return "ferry_stay";
         // one she sees getting its own hat ready to paddle out with her (on the bank, placing it, boarding it) is on its way: she gives it
         // a bounded time before she casts off, and then it is one that did not come
         if (hat != null && expecting(y, hat)) return "convoy";
@@ -338,6 +341,13 @@ final class SetOut implements Intent, FamilyRendezvous {
         if (!dependent.isEmpty()) {
             var pause = pauseBefore(hat, dependent);
             return pause != null ? pause : Ferry.loadFromBank(owner, hat, dependent.getFirst(), beckoning);
+        }
+        // A hull the landing left moored at this bank is still the hull she is about to sit in: the children who stay with the
+        // food are told where they stand, before she steps aboard (from the brim she is no longer ashore to read it).
+        if (AquaticLife.ashore(owner) && !countedAshore) {
+            var count = checkpoint();
+            if (count != null) return count;
+            countedAshore = true;
         }
         if (!hat.settled(owner)) return Ferry.hopAboard(owner, hat, beckoning);
         // The count aboard, once the hull lies steady: the child she did not see go is noticed here too.

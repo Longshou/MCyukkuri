@@ -364,7 +364,8 @@ final class AquaticGoal extends Goal {
         // What pulls her back to the bank is only what she knows of her own children: one she decided to find, one she left meaning to
         // return (the pull rises with the time since), and one she sees standing on dry ground that she has not accounted for (not off on its
         // own first voyage). A child she never saw, or one she left for good, pulls nothing.
-        var pulling = new LinkedHashMap<UUID, Double>(headcount.pulls());
+        var pulls = headcount.pulls();
+        var pulling = new LinkedHashMap<UUID, Double>(pulls);
         for (var id : headcount.stranded())
             if (((ServerLevel) body.level()).getEntity(id) instanceof YukkuriEntity y && AquaticLife.ashore(y)
                     && !(Drive.running(y, DOMAIN) instanceof FirstVoyage) && !(Drive.running(y, DOMAIN) instanceof Convoy))
@@ -373,9 +374,6 @@ final class AquaticGoal extends Goal {
         double youngPull = pulling.values().stream().mapToDouble(Double::doubleValue).max().orElse(0) * num("young_ashore_need", 60);
         // the child she is going back for: the bank she left it on, as she saw it
         BlockPos fetch = pulling.entrySet().stream().max(Map.Entry.comparingByValue()).map(e -> headcount.lastSeen(e.getKey())).orElse(null);
-        var fetchChild = pulling.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey)
-                .map(id -> ((ServerLevel) body.level()).getEntity(id))
-                .filter(e -> e instanceof YukkuriEntity).map(e -> (YukkuriEntity) e).orElse(null);
         // no stick aboard pulls her ashore only when one lies there to be had; hunger only with nothing aboard or afloat she can eat
         boolean toHave = !stick && Waters.stick(body, 12, false) != null;
         boolean fed = food && !drive().failed("eat_aboard") || catchable != null && !drive().failed("forage");
@@ -394,8 +392,6 @@ final class AquaticGoal extends Goal {
         // nearest bank.
         double hungerPull = fed ? 0 : landHunger;
         BlockPos toward = hungerPull > 0 && hungerPull >= pull ? foodItem.blockPosition() : youngPull > 0 && youngPull >= pull ? fetch : null;
-        // this trip is for the young she left on the bank itself, not for food or weather on another bank
-        boolean fetching = toward != null && toward.equals(fetch);
         // Where she lies is the hull's four-cell region, not its cell: a landing that failed (its dock paddles the hull cell to cell) is not
         // offered again on the same facts until she has really moved on, and then the next bank is another try.
         var world = List.of(region(hat), stick, young.size(), ashore, birth, heavy, List.of(floor(tired) > 0, nightAshore), landFood, headFeed, verdictAshore, headcount.summary());
@@ -422,11 +418,23 @@ final class AquaticGoal extends Goal {
             }
             return Ashore.come(body, toward);
         });
-        // Going back for one young left on the bank: at its bank she stays aboard the hull she is already sitting in and calls it over;
-        // only the call itself is offered here, the landing below stays the way on when the call fails or the trip is for something else.
-        if (fetching && callable(fetchChild, hat))
-            out.add(Desire.of("call_aboard", floor(youngPull), List.of(region(hat), hat.getPassengers().size(), headcount.summary()),
-                    () -> "child=" + fetchChild.getUUID() + " at=" + GameplayLog.at(Vec3.atCenterOf(fetch)), () -> Ashore.call(body, fetch, fetchChild)));
+        // Going back for one young she left on the bank: at its bank she stays aboard the hull she is already sitting in and calls it
+        // over (the shared family call; the hull's own boarding checks bring it aboard), and only the call is offered here, the landing
+        // below stays the way on when the call fails or the trip is for something else. One already walking beside her is not called
+        // from the water: she waits for it where it stands.
+        var level = (ServerLevel) body.level();
+        var callChild = pulls.entrySet().stream()
+                .filter(e -> level.getEntity(e.getKey()) instanceof YukkuriEntity y
+                        && callable(y, hat) && !y.family().withinFollowDistance(body))
+                .max(Map.Entry.comparingByValue()).map(Map.Entry::getKey)
+                .map(id -> (YukkuriEntity) level.getEntity(id)).orElse(null);
+        if (callChild != null) {
+            var callAt = headcount.lastSeen(callChild.getUUID());
+            double want = num("young_ashore_need", 60) * pulls.get(callChild.getUUID());
+            out.add(Desire.of("call_aboard", floor(want), List.of(region(hat), hat.getPassengers().size(), headcount.summary()),
+                    () -> "child=" + callChild.getUUID() + " at=" + GameplayLog.at(Vec3.atCenterOf(callAt)),
+                    () -> Ashore.call(body, callAt, callChild)));
+        }
         // At the desire ceiling, labour's shore requirement wins ties with hunger; other bodily emergencies still own their goals.
         if (birth) out.addFirst(ashoreDesire); else out.add(ashoreDesire);
         out.add(Desire.of("cruise", dusk ? 0 : floor(num("cruise_want", 30)), world, () -> "energy=" + Math.round(life.energy()), () -> new Cruise(body)));
