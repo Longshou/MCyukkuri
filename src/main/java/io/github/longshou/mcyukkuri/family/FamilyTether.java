@@ -232,6 +232,7 @@ final class FamilyTether {
     /** It was told to wait where it stands ("wait here"): from now its patience is counted on that order (a cold one shortens it). */
     void told(YukkuriEntity parent, boolean cold) {
         var e = entity();
+        e.family().forgetBeckonAnswer(parent.getUUID());
         if (wait == null) wait = new Wait(e.blockPosition(), parent.position(), o.level().getGameTime());
         wait.gathering = false;
         // a fresh order starts from where she is now: a parting left over from an earlier wait must not make her standing beside it

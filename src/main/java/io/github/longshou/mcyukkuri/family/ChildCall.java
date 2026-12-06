@@ -289,6 +289,10 @@ final class ChildCall {
     /** This child answered the call {@code parent} began at {@code start}. */
     boolean answered(UUID parent, long start) { return start >= 0 && start == answeredCalls.getOrDefault(parent, -1L); }
 
+    /** This answer is stale (a past, unrelated call): told to wait afresh, it must not let an old answered-flag from an earlier
+     *  call stand in for a real one now (PD-29, a told child boarding an unattended moored hull on its own). */
+    void forgetAnswered(UUID parent) { answeredCalls.remove(parent); }
+
     /** A call of its own parent it hears now (within earshot, out of sight) and has not answered yet, else null. */
     YukkuriEntity heard() {
         var e = o.entity();

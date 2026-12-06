@@ -258,6 +258,9 @@ public final class FamilyLife {
     public int beckonRounds() { return call.beckonRounds(); }
     public String callActivity() { return call.activity(); }
     public void endBeckon() { call.endBeckon(); }
+    /** A fresh wait order: whatever this child answered of an earlier, unrelated call of hers is forgotten, so it does not board
+     *  her moored hull on that stale memory while she is only sitting there, not calling it now. */
+    public void forgetBeckonAnswer(UUID parent) { call.forgetAnswered(parent); }
 
     public boolean followsShelterLead() {
         if (adult() || !entity.childhood().shouldStayWithParents() || entity.life().hasUrgentNeed()) return false;
