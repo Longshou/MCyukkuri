@@ -315,6 +315,7 @@ def build_java_cmd(runtime, java, rundir, mod):
 
 
 def write_props(rundir, st):
+    from build_museum_full import FLAT_LAYERS   # the play world's own flat ground, so the smoke world matches it
     props = {
         'online-mode': 'false', 'enable-rcon': 'true', 'rcon.port': st['rcon_port'],
         'rcon.password': st['rcon_password'], 'broadcast-rcon-to-ops': 'false',
@@ -325,9 +326,9 @@ def write_props(rundir, st):
         'sync-chunk-writes': 'false', 'enable-query': 'false', 'allow-flight': 'true',
         'network-compression-threshold': '-1', 'enforce-secure-profile': 'false', 'op-permission-level': '4',
         'level-type': 'minecraft:flat',
-        'generator-settings': '{"biome":"minecraft:plains","features":false,"lakes":false,"layers":'
-                              '[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},'
-                              '{"block":"minecraft:grass_block","height":1}],"structure_overrides":[]}',
+        'generator-settings': json.dumps({'biome': 'minecraft:plains', 'features': False, 'lakes': False,
+                                          'layers': [{'block': b, 'height': h} for b, h in FLAT_LAYERS],
+                                          'structure_overrides': []}, separators=(',', ':')),
     }
     (rundir / 'server.properties').write_text(''.join(f'{k}={v}\n' for k, v in props.items()), encoding='utf-8')
 

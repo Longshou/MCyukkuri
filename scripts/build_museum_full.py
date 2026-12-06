@@ -639,6 +639,11 @@ def find_seed(target):
     raise SystemExit(f'No seed level.dat: put any Minecraft 1.21.1 level.dat at {target}')
 
 
+# The flat generator of the play world and of the headless smoke server (``headless_server.write_props``): one ground in both,
+# so every field is flush with the plain wherever it is seen. Bottom layer first, (block, height).
+FLAT_LAYERS = (('minecraft:bedrock', 1), ('minecraft:stone', 124), ('minecraft:dirt', 2), ('minecraft:grass_block', 1))
+
+
 def level_metadata(seed):
     """level.dat metadata of the playground world, derived from any 1.21.1 level.dat (no chunks, entities or players)."""
     import nbtlib as n
@@ -670,8 +675,7 @@ def level_metadata(seed):
     generator['settings'] = n.Compound({
         'biome': n.String('minecraft:plains'), 'features': n.Byte(0), 'lakes': n.Byte(0),
         'structure_overrides': n.List[n.String]([]),
-        'layers': n.List[n.Compound]([n.Compound({'block': n.String(b), 'height': n.Int(h)}) for b, h in
-                                      (('minecraft:bedrock', 1), ('minecraft:stone', 124), ('minecraft:dirt', 2), ('minecraft:grass_block', 1))])})
+        'layers': n.List[n.Compound]([n.Compound({'block': n.String(b), 'height': n.Int(h)}) for b, h in FLAT_LAYERS])})
     for k, v in {'doMobSpawning': 'false', 'doDaylightCycle': 'false', 'doWeatherCycle': 'false', 'keepInventory': 'true', 'spawnRadius': '0',
                  'commandBlockOutput': 'false', 'sendCommandFeedback': 'false', 'doFireTick': 'false'}.items():
         d['GameRules'][k] = n.String(v)
