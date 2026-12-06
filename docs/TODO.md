@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 演示录像：没有脚本交互的场景镜头不跟主角（rain_hat_fetch 画面是空的，用户 12-06） | `.worktrees/wp-demo-camera` | scripts/demo_record.py |
+| 捕食种戏弄：拍打不用星星眼（用户 12-06「过犹不及」） | `.worktrees/wp-tease-swat-face` | standards/yukkuri-library/subspecies/predator/author_species.py predator/PredatorLife.java |
 
 ## 计划与优先级（12-05）
 
