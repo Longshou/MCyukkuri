@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 捕食种戏弄：换掉翘嘴角脸、补虎牙突出天真的残忍；按住动作头发帽子穿模（用户 12-06） | `.worktrees/wp-art-pred-tease-r2` | standards/yukkuri-library/subspecies/predator/author_species.py (exported predator outputs) |
+| G10 宠物等轮盘：偶尔不停、走开不完整、正常结束要有明显的收尾（用户 12-06） | `.worktrees/wp-wheel-wait-r2` | interaction/WheelWait.java interaction/WheelService.java |
 
 ## 计划与优先级（12-05）
 
