@@ -1286,7 +1286,7 @@ public final class ShopStaff {
     static boolean familyDelivery(CompoundTag snapshot) {
         return snapshot.getCompound("NeoForgeData").getCompound("HumanCommerce").getBoolean("FamilyStock");
     }
-    /** Whether the basketed individual (its saved snapshot) is a predator species, which lives on predator nests. */
+    /** Whether the basketed individual (its saved snapshot) is a predator species, which the pet shop rooms alone. */
     static boolean predator(net.minecraft.nbt.CompoundTag snapshot) {
         String id = snapshot.getString("id");
         for (var v : YukkuriVariant.values()) if (id.endsWith(":" + v.assetId())) return SpeciesProfile.of(v).dangerToYukkuri();
