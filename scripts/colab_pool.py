@@ -2120,7 +2120,16 @@ def _build_session(kind, session_name, t_vm, tmp_cfg, *, seed_path=None, env=Non
         if rc != 0 or not isinstance(ready_info, dict):
             raise ColabUnavailableError(f'One-time VM setup failed on {session_name} (rc={rc})')
 
-        upload_pool_scripts(session_name, env=env)
+        for upload_try in range(1, SETUP_ATTEMPTS + 1):  # the first RPC after a long setup can time out on a busy VM
+            try:
+                upload_pool_scripts(session_name, env=env)
+                break
+            except subprocess.TimeoutExpired:
+                if upload_try == SETUP_ATTEMPTS:
+                    raise
+                print(f'[colab-pool] Installing the job runner on {session_name} timed out (try {upload_try}/{SETUP_ATTEMPTS}); retrying...',
+                      file=sys.stderr, flush=True)
+                time.sleep(5)
         setup_s = round(time.monotonic() - t_setup, 2)
         now = time.time()
         sess = {
