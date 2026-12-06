@@ -206,7 +206,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private int playNips, playStart, playUntil;
     /** The move this stoop's play takes, the one before it and how many identical moves ran in a row (anti-repetition). */
     private PredatorPlayMove.Move playMove, lastPlayMove;
-    private int playSameCount;
     /** True while the current bite hold ({@link #biteTicks}) is a play nip, not the kill bite: it shows the play
      *  face instead of "biting" ({@link #huntFace()}). */
     private boolean nipPlayful;
@@ -1456,7 +1455,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task != Task.CLEAR_PAD) endPadPush();
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0;
         playful = false; playNips = 0; nipPlayful = false; nipWatchTicks = -1;
-        playMove = lastPlayMove = null; playSameCount = 0; swatTicks = -1; swatHit = false; pinGrounded = false;
+        playMove = lastPlayMove = null; swatTicks = -1; swatHit = false; pinGrounded = false;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
         if (task != Task.LAND) pendingRest = 0;
         contactHold = false; withdrawGoal = null; flightGoal = null;
@@ -2370,17 +2369,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean swat = swatFeasible(target), pin = pinFeasible(target), lift = liftFeasible(target);
         double satiety = Temperament.ramp(animal.life().nutrition(), playFloor(), huntLine());
         PredatorPlayMove.Move previous = lastPlayMove;
-        int same = playSameCount;
-        playMove = PredatorPlayMove.choose(previous, same, swat, pin, lift,
+        playMove = PredatorPlayMove.choose(previous, swat, pin, lift,
                 p.boldness(), p.friendliness(), p.selfControl(), satiety, animal.getRandom().nextDouble());
-        noteMove(playMove);
-        GameplayLog.event(animal, "predator", "play move chosen move={} swat={} pin={} lift={} last={} same={} boldness={} friendliness={} self_control={} satiety={}",
-                playMove, swat, pin, lift, previous, same, p.boldness(), p.friendliness(), p.selfControl(), satiety);
-    }
-    /** Remembers the move actually taken, so the next selection halves it and forbids a third identical one. */
-    private void noteMove(PredatorPlayMove.Move move) {
-        if (move == lastPlayMove) playSameCount++;
-        else { lastPlayMove = move; playSameCount = 1; }
+        lastPlayMove = playMove;
+        GameplayLog.event(animal, "predator", "play move chosen move={} swat={} pin={} lift={} last={} boldness={} friendliness={} self_control={} satiety={}",
+                playMove, swat, pin, lift, previous, p.boldness(), p.friendliness(), p.selfControl(), satiety);
     }
     /** The swat needs the prey clear of water and one body's height of open air above it. */
     private boolean swatFeasible(YukkuriEntity target) {
@@ -2687,7 +2680,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             return false;
         }
         // The first landed contact of a predation hunt decides whether it plays with this prey before the kill.
-        if (hits == 1) { startPlay(); if (playful) noteMove(PredatorPlayMove.Move.NIP); }
+        if (hits == 1) { startPlay(); if (playful) lastPlayMove = PredatorPlayMove.Move.NIP; }
         if (playful) return nip(target);
         // The hunt's bite wounds only: nothing is swallowed while the prey runs, so the kill stays whole for the meal after it falls.
         boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);

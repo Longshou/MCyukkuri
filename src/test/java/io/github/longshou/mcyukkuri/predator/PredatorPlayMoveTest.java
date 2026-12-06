@@ -14,7 +14,7 @@ class PredatorPlayMoveTest {
         assertEquals(0, weight(Move.PIN, true, false, true, 100, 0, 100, 1));
         assertEquals(0, weight(Move.LIFT_DROP, true, true, false, 100, 0, 100, 1));
         for (int i = 0; i < 100; i++)
-            assertEquals(Move.NIP, choose(LAST, 0, false, false, false, 100, 0, 100, 1, i / 100.0));
+            assertEquals(Move.NIP, choose(LAST, false, false, false, 100, 0, 100, 1, i / 100.0));
     }
 
     @Test void aBoldBodySwatsAndPinsMoreAndNipsLess() {
@@ -42,22 +42,22 @@ class PredatorPlayMoveTest {
     @Test void eachMoveDominatesItsOwnPersonalityCorner() {
         // NIP's own corner: the least bold a hunter can be and still hunt (boldness 38, just clear of
         // Temperament.Gate.TIMID's 35 cutoff), impulsive, warm, close to its own floor. The catching nip already
-        // set lastPlayMove=NIP, so this is the handicapped (halved) case the real second stoop faces.
-        assertDominant(Move.NIP, choiceWeights(Move.NIP, 1, true, true, true, 38, 90, 20, .3), .85);
+        // set lastPlayMove=NIP, so this is the handicapped (repeat-weighted) case the real second stoop faces.
+        assertDominant(Move.NIP, choiceWeights(Move.NIP, true, true, true, 38, 90, 20, .3), .88);
         // SWAT's own corner: bold, impulsive (low self-control); not the last move, so no halving.
-        assertDominant(Move.SWAT, choiceWeights(null, 0, true, true, true, 90, 20, 20, .6), .9);
+        assertDominant(Move.SWAT, choiceWeights(null, true, true, true, 90, 20, 20, .6), .9);
         // PIN's own corner: bold and self-controlled.
-        assertDominant(Move.PIN, choiceWeights(null, 0, true, true, true, 90, 50, 90, .6), .9);
+        assertDominant(Move.PIN, choiceWeights(null, true, true, true, 90, 50, 90, .6), .9);
         // LIFT's own corner: as low a boldness as a hunter can still hunt at, but curious (high self-control).
-        assertDominant(Move.LIFT_DROP, choiceWeights(null, 0, true, true, true, 38, 20, 90, .6), .85);
+        assertDominant(Move.LIFT_DROP, choiceWeights(null, true, true, true, 38, 20, 90, .6), .85);
     }
 
-    private static double[] choiceWeights(Move last, int same, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
+    private static double[] choiceWeights(Move last, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
                                           int boldness, int friendliness, int selfControl, double satiety) {
         double[] weights = new double[Move.values().length];
         for (Move move : Move.values()) {
             double w = weight(move, swatFeasible, pinFeasible, liftFeasible, boldness, friendliness, selfControl, satiety);
-            weights[move.ordinal()] = move == last ? w * .5 : w;
+            weights[move.ordinal()] = move == last ? w * PredatorPlayMove.REPEAT : w;
         }
         return weights;
     }
@@ -69,24 +69,20 @@ class PredatorPlayMoveTest {
         assertTrue(share >= minShare, move + " only holds " + share + " of the total, below " + minShare);
     }
 
-    @Test void aThirdIdenticalMoveIsForbiddenWhileAnotherIsFeasible() {
-        for (int i = 0; i < 100; i++) {
-            assertNotEquals(Move.NIP, choose(Move.NIP, 2, true, true, true, 50, 40, 50, .5, i / 100.0));
-            assertNotEquals(Move.SWAT, choose(Move.SWAT, 2, true, true, true, 50, 40, 50, .5, i / 100.0));
-            assertNotEquals(Move.PIN, choose(Move.PIN, 2, true, true, true, 50, 40, 50, .5, i / 100.0));
-            assertNotEquals(Move.LIFT_DROP, choose(Move.LIFT_DROP, 2, true, true, true, 50, 40, 50, .5, i / 100.0));
-        }
-        // With nothing else feasible the fallback stays open.
-        assertEquals(Move.NIP, choose(Move.NIP, 2, false, false, false, 50, 40, 50, .5, .9));
+    @Test void aHunterKeepsItsSignatureMoveAcrossRepeats() {
+        // Staged in SWAT's corner and having just swatted, the swat still wins most draws (no forced variety).
+        int swats = 0;
+        for (int i = 0; i < 100; i++) if (choose(Move.SWAT, true, true, true, 90, 20, 20, .6, i / 100.0) == Move.SWAT) swats++;
+        assertTrue(swats >= 80, "swat kept only " + swats + " of 100 draws");
     }
 
     @Test void aRepeatOfTheLastMoveIsStillPossible() {
         for (int i = 0; i < 100; i++) {
-            Move move = choose(Move.SWAT, 1, true, false, false, 90, 14, 0, .5, i / 100.0);
+            Move move = choose(Move.SWAT, true, false, false, 90, 14, 0, .5, i / 100.0);
             assertTrue(move == Move.SWAT || move == Move.NIP);
         }
         // With only the nip feasible the repeat check never blocks the fallback.
-        assertEquals(Move.NIP, choose(Move.NIP, 1, false, false, false, 50, 40, 50, .5, .5));
+        assertEquals(Move.NIP, choose(Move.NIP, false, false, false, 50, 40, 50, .5, .5));
     }
 
     @Test void pinHoldStaysInItsIntervalAndGrowsWithPatience() {

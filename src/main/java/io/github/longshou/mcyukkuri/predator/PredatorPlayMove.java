@@ -13,6 +13,8 @@ public final class PredatorPlayMove {
     /** Shared floor every move keeps even deep in another move's own corner (never truly zero while feasible, "区间
      *  而非阈值"), and how far a move's own signature corner can raise it above that floor. */
     private static final double FLOOR = .2, SIGNATURE = 8;
+    /** Weight kept by a repeat of the last move. */
+    static final double REPEAT = .75;
 
     /**
      * Base weight of one move; an infeasible SWAT/PIN/LIFT_DROP weighs zero. {@code satiety} is the play band
@@ -47,18 +49,18 @@ public final class PredatorPlayMove {
     }
 
     /**
-     * The move this stoop takes: the last move is half-weighted; after two identical moves in a row a third is forbidden
-     * while another move is feasible; {@code roll} in [0,1) picks from the rest. NIP is the universal fallback.
+     * The move this stoop takes: the last move weighs a quarter less, so a hunter mostly keeps its own signature move
+     * (user 12-07: one scene per move, not a mixed bag) but still varies now and then; {@code roll} in [0,1) picks.
+     * NIP is the universal fallback.
      */
-    public static Move choose(Move last, int same, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
+    public static Move choose(Move last, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
                               int boldness, int friendliness, int selfControl, double satiety, double roll) {
         double total = 0;
         double[] weights = new double[Move.values().length];
         for (Move move : Move.values()) {
             double weight = weight(move, swatFeasible, pinFeasible, liftFeasible, boldness, friendliness, selfControl, satiety);
             if (weight <= 0) continue;
-            if (same >= 2 && move == last && anotherFeasible(move, swatFeasible, pinFeasible, liftFeasible)) continue;
-            if (move == last) weight *= .5;
+            if (move == last) weight *= REPEAT;
             weights[move.ordinal()] = weight;
             total += weight;
         }
@@ -70,10 +72,6 @@ public final class PredatorPlayMove {
             if (pick < 0) return move;
         }
         return Move.NIP;
-    }
-
-    private static boolean anotherFeasible(Move move, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible) {
-        return move != Move.NIP || swatFeasible || pinFeasible || liftFeasible;
     }
 
     /** Wing-mantle hold in ticks, 50..80: patient and bold predators hold longer. */

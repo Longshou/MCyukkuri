@@ -643,13 +643,13 @@ def _line(category, actor_uuid, rest):
 
 
 def _first_choice_is(window, pred, target):
-    """The move PredatorPlayMove.choose() picked for the hunter's first stoop after the catching nip (the log line
-    choosePlayMove always prints, NIP included)."""
-    choice = re.search(rf'\[predator\] \S+ #\d+ uuid={pred} [^\n]* play move chosen move=(\S+) ', window)
-    if not choice:
+    """The scene's named move is the hunter's main play move: at least half of the moves PredatorPlayMove.choose()
+    picked after the catching nip (choosePlayMove logs every pick, NIP included)."""
+    choices = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} [^\n]* play move chosen move=(\S+) ', window)
+    if not choices:
         return f'The hunter never chose a play move after its catching nip: {pred}'
-    if choice[1] != target:
-        return f'The first move chosen after the catching nip was {choice[1]}, not {target}: {pred}'
+    if 2 * choices.count(target) < len(choices):
+        return f'{target} was not the main play move ({", ".join(choices)}): {pred}'
     return None
 
 
