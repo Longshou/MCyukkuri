@@ -1603,7 +1603,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private void flightBlocked() {
         if (task == Task.FOUND) nestBuild.failed("no_flight_route", Reason.NO_PATH);
         else if (task == Task.FIRST_FLIGHT) stop();
-        else {
+        // A pursuit keeps its pass: a leg the flight cannot route (a climb point inside the canopy, a pull-away behind
+        // leaves) changes the stoop, and only the pass limits, the lost-prey clock or its rest line end the hunt.
+        else if (!task.pursuit()) {
             if (task == Task.VISIT_YOUNG) rememberBlockedVisit("no_flight_route");
             land();
         }

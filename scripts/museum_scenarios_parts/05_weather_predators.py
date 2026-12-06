@@ -485,8 +485,9 @@ add('pred_perch_hunt', 'grove', '高枝守望，俯冲捕猎', '高枝守望，�
     late=[Retry(child, sel('perch_pred'), first=240, tries=1) for child in _clearing_children()],
     reads=[('读守望与追猎', f'yukkuri status {sel("perch_pred")} raw')],
     # wp-pred-play: a not-very-hungry catch (nutrition=40 sits inside the play band) now plays before the kill, and a
-    # playful withdraw can lose sight of the prey and restart the hunt from the perch; the budget allows for that.
-    smoke=dict(ticks=4000, expect=[r'\[home\] remilia [^\n]* assigned kind=care', r'\[meal\] remilia [^\n]* swallowed bodyFood'],
+    # playful withdraw can lose sight of the prey and restart the hunt from the perch; the budget allows for that. A
+    # spent hunter may also sleep and re-hunt, so the closing flight back to the branch after the meal needs the margin.
+    smoke=dict(ticks=5000, expect=[r'\[home\] remilia [^\n]* assigned kind=care', r'\[meal\] remilia [^\n]* swallowed bodyFood'],
                forbid=[r'\[predator\] remilia [^\n]* combat strike '],
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_perch_hunt", n)} ', match=r'cause=(?:mob\b|generic internal=leak)',
                                 why='the perched hunt catches and eats the child it stoops at, whether the kill is the last bite or a leak death between bites') for n in ('forager_a', 'forager_b')],

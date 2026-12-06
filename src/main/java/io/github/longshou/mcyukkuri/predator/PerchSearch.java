@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ClipContext;
@@ -30,6 +31,7 @@ final class PerchSearch {
             }
         }
         var branches = new ArrayList<Branch>();
+        var recent = new ArrayList<Branch>();
         for (var column : columns) {
             if (!level.hasChunkAt(column) || !level.getWorldBorder().isWithinBounds(column)) continue;
             var top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
@@ -48,10 +50,18 @@ final class PerchSearch {
                 var feet = body.predator().landingFeet(pos);
                 if (feet == null || !PredatorLife.outsideTerritories(zones, feet)) continue;
                 int visible = view(level, body, pos, feet);
-                if (PerchScore.eligible(height, visible, pos.asLong(), last, previous))
-                    branches.add(new Branch(feet, PerchScore.score(height, visible, midday, shaded)));
+                boolean fresh = PerchScore.eligible(height, visible, pos.asLong(), last, previous);
+                if (fresh || PerchScore.eligible(height, visible, pos.asLong(), null, null))
+                    (fresh ? branches : recent).add(new Branch(feet, PerchScore.score(height, visible, midday, shaded)));
             }
         }
+        // A home tree with only one or two shelves would otherwise never offer a perch again after using both. The last
+        // two shelves are only a preference, so they stay the fallback when nothing else qualifies.
+        Vec3 pick = pick(body, branches);
+        return pick != null ? pick : pick(body, recent);
+    }
+
+    private static Vec3 pick(YukkuriEntity body, List<Branch> branches) {
         return branches.stream().sorted(Comparator.comparingDouble(Branch::score).reversed()
                         .thenComparingDouble(branch -> body.distanceToSqr(branch.feet())))
                 .limit(8).map(Branch::feet).filter(body.predator()::canDepart)
