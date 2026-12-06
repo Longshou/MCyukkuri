@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 提效：工人自查 javac 全机排队与增量编译；纯代码包稀疏工作树 | `.worktrees/wp-fast-checks` | scripts/javac_check.sh scripts/pkg.py docs/roles/coder.md docs/roles/lead.md scripts/README.md |
 | 提效：Colab 热池按需多开同型 VM、单台 L4 并行多个录像／截图 | `.worktrees/wp-colab-scale` | scripts/colab_pool.py scripts/colab_capture.py |
 
 ## 计划与优先级（12-05）
