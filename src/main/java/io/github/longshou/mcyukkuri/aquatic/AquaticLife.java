@@ -205,6 +205,13 @@ public final class AquaticLife {
     /** Rain or a thunderstorm falling in the open here (even when this body stands dry under a canopy or roof). */
     static boolean rain(YukkuriEntity y) { return Sky.open(y.level(), y.blockPosition()).wet() || y.level().isThundering(); }
 
+    /** The weather is ending her time on the water for good: the night in rain, rain she has taken past her own tolerance, or thunder
+     *  she is frightened by. The hull comes up with her then; a daytime errand ashore leaves it moored. */
+    static boolean weatherAshore(YukkuriEntity y) {
+        return dusk(y.level()) && rain(y) || y.life().rainOnBody() && y.life().wetPastTolerance()
+                || y.status().reactions().weather().thunderFrightened(y.level().getGameTime());
+    }
+
     /** The hat this body rides while it floats upright (its own, or its parent's), or null. */
     static PlacedHatEntity riding(YukkuriEntity y) { return y.getVehicle() instanceof PlacedHatEntity hat && afloat(hat) ? hat : null; }
 

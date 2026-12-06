@@ -246,6 +246,8 @@ public final class FamilyLife {
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
 
+    /** How far a call carries (blocks): the shared call's own earshot. */
+    public static double earshot() { return ChildCall.EARSHOT; }
     public int beckonPatience() {
         var p = entity.life().personality();
         return FamilyDutyMath.beckonPatience(p.attachment(), p.selfControl());

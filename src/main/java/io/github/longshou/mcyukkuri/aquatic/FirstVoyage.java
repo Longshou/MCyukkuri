@@ -90,7 +90,9 @@ final class FirstVoyage implements Intent {
         if (!AquaticLife.aboard(young, own)) {
             if (ride != null) return List.of(() -> new Step.Wait(own::steady, 60, "hat_settles"), () -> new Step.Do(new Hop(own)),
                     () -> { note("hopped onto own hat"); return null; });
-            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(rounded ? Ashore.come(young) : new SetOut(young, stayed -> {}, () -> 0))) : null;
+            // Back from its round with its own hat afloat beside it: the voyage is over for good, so it really takes the hat back
+            // (the shared reclaim), which is what ends a first voyage.
+            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(rounded ? Ashore.reclaim(young) : new SetOut(young, stayed -> {}, () -> 0))) : null;
         }
         if (!AquaticLife.afloat(own)) return null;
         if (!rounded) {
@@ -105,6 +107,8 @@ final class FirstVoyage implements Intent {
             GameplayLog.event(young, "aquatic", "first_voyage rounded at={} parent_distance={}", turn.toShortString(),
                     Math.round(own.distanceTo(parent) * 10) / 10.0);
         }
+        // Its round is behind it: the family landing brings it ashore (the shared landing leaves the hull); it then takes its own hat
+        // up from the bank (the shared reclaim, in the next derive).
         return List.of(() -> new Step.Sub(Ashore.come(young)));
     }
 

@@ -23,7 +23,7 @@ pond('water_colony', '自然生成就坐在自己帽里', '自然生成就坐在
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* capsized [^\n]*form=cone_basin\b']))
 
 pond('sail', '捡棍放帽出航，饿了返岸', '捡棍放帽出航，饿了返岸',
-     '成体水生魔理沙在岸上，几格外有一根木棍，帽里没有粮，池塘四边的岸上各放着一个苹果：她捡起木棍收进帽里，走到有静水和船位的岸边把帽子放到水面上，跳进帽里；之后在已加载的静水上划桨（每划一下花体力）、漂着歇息。饿到一定程度、帽里和水面都没吃的而岸上有，就划回最近能靠的岸边跳上岸，再从岸边把空帽子收回戴上（木棍跟着帽子回来），上岸去吃；岸上没有她的食物时饥饿不拉她回岸',
+     '成体水生魔理沙在岸上，几格外有一根木棍，帽里没有粮，池塘四边的岸上各放着一个苹果：她捡起木棍收进帽里，走到有静水和船位的岸边把帽子放到水面上，跳进帽里；之后在已加载的静水上划桨（每划一下花体力）、漂着歇息。饿到一定程度、帽里和水面都没吃的而岸上有，就划回最近能靠的岸边跳上岸，空帽留在岸边泊着不收，上岸去吃；岸上没有她的食物时饥饿不拉她回岸',
      '约 2–3 分钟（可倍速）',
      [yk('marisa', bank_dx(0) - 5, 0, 'a', aquatic=True, yaw=-90, lead=True, nutrition=56, energy=100, hygiene=100),
       item('minecraft:stick', 1, bank_dx(0) - 3, 2, 'stick'),
@@ -33,7 +33,7 @@ pond('sail', '捡棍放帽出航，饿了返岸', '捡棍放帽出航，饿了�
      capture=dict(shots=(1, 40, 200, 600), sequences=((220, 420, 2),)),
      note='每阶段一条日志：[headwear] kit stowed → [aquatic] berth → [hat] placed … water=true kit=… → [hat] boarded → [intent] start id=cruise → '
           '[aquatic] route purpose=cruise → [intent] start id=come_ashore（why 中 hunger、food_aboard=false、land_food=true）→ [aquatic] route purpose=come_ashore → [hat] left → '
-          '[action] end id=take_prop outcome=DONE。取到棍后木棍始终握在辫梢（划桨、坐着、待机都不松手），读 aquatic.stick_in_braid=true，帽内腔不再另画一根。上岸后饥饿仍压住出航欲望，不会马上再上船。' + _DESIRE_NOTE,
+          '空帽留在岸边泊着不收（再出航时直接上船）。取到棍后木棍始终握在辫梢（划桨、坐着、待机都不松手），读 aquatic.stick_in_braid=true，帽内腔不再另画一根。上岸后饥饿仍压住出航欲望，不会马上再上船。' + _DESIRE_NOTE,
      reads=[('读船主', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
      smoke=dict(ticks=3600,
                 expect=[r'\[intent\][^\n]* start id=set_out\b',
@@ -590,24 +590,24 @@ pond('rump_dance_boat_carrying', '帽船上头顶有孩子：不摇臀', '头顶
                 readout=[f'yukkuri status {sel("a")} raw', f'data get entity {_HAT} Riders']))
 
 pond('shore_family', '饿了带孩子划回岸边', '饿了带孩子划回岸边',
-     '亲油和一只子油在离岸 3 格的帽子上，帽里有木棍、没有粮，水上也没有吃的，岸边草地上放着一个苹果；亲油已经饿了：她划回岸边；子油站在帽檐上，船靠岸后自己跳上干地，亲油随后把空帽子收回戴上，走去吃那个苹果，不往内陆游荡找草（她不吃陆地草）',
+     '亲油和一只子油在离岸 3 格的帽子上，帽里有木棍、没有粮，水上也没有吃的，岸边草地上放着一个苹果；亲油已经饿了：她划回岸边；子油站在帽檐上，船靠岸后自己跳上干地，亲油也上岸，空帽留在岸边泊着不收，走去吃那个苹果，不往内陆游荡找草（她不吃陆地草）',
      '约 1 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, nutrition=35, energy=100, hygiene=100),
       item('minecraft:apple', 1, bank_dx(0) - 7, 0, 'food'),
       yk('marisa', bank_dx(1), 1, 'c1', aquatic=True, fam=_seat_family(), childhood=CHILDHOOD_CRAWLING_READY, yaw=-90,
          uuid=uid('shore_family', 'c1'), **pair_ready()),
       afloat_now('a', water_at(0, 3), True, sel('c1'), stick=True)],
-     note='饥饿只在岸上有她的食物时才拉她回岸（come_ashore 的 why 中 land_food=true）。日志 come_ashore → paddle → 子油 hop（dismount cause=hop_takeoff）先上干地 → 亲油 hop → take_prop 收回空帽 → [meal] swallowed item=minecraft:apple。'
-          '头顶座位只给赤油坐（PlacedHatEntity.places），这只子油会跳、站在帽檐上，自己跳上干地；观察子油与亲油都真实离帽，船长最后收帽。' + _DESIRE_NOTE,
+     note='饥饿只在岸上有她的食物时才拉她回岸（come_ashore 的 why 中 land_food=true）。日志 come_ashore → paddle → 子油 hop（dismount cause=hop_takeoff）先上干地 → 亲油 hop → [meal] swallowed item=minecraft:apple（空帽留在岸边泊着，不收：岸上做事不必收帽）。'
+          '头顶座位只给赤油坐（PlacedHatEntity.places），这只子油会跳、站在帽檐上，自己跳上干地；观察子油与亲油都真实离帽，空船留在水边。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读子油', f'yukkuri status {sel("c1")} raw'), ('读帽子', f'data get entity {_HAT}')],
      capture=dict(shots=(1, 40, 600), sequences=((170, 260, 3),)),
      smoke=dict(ticks=1800, expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=1\b',
                                    rf'uuid={_uuid_text("shore_family", "c1")}[^\n]* dismount [^\n]*cause=hop_takeoff'
                                    rf'[\s\S]*\[action\][^\n]*uuid={_uuid_text("shore_family", "c1")}[^\n]* end id=hop outcome=DONE',
-                                   r'\[action\][^\n]* end id=take_prop outcome=DONE\b',
-                                   r'\[intent\][^\n]* end id=come_ashore result=DONE\b',
-                                   r'\[intent\][^\n]* start id=come_ashore [^\n]*land_food=true\b',
-                                   r'\[meal\][^\n]* swallowed item=minecraft:apple\b'],
+                                   # The empty hull is left moored where it lies while she walks to the apple: nothing is taken up
+                                   # between the landing and the meal.
+                                   r'\[intent\][^\n]* end id=come_ashore result=DONE\b(?:(?!\[action\][^\n]* id=take_prop)[\s\S])*?\[meal\][^\n]* swallowed item=minecraft:apple\b',
+                                   r'\[intent\][^\n]* start id=come_ashore [^\n]*land_food=true\b'],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[intent\][^\n]* end id=come_ashore result=EXHAUSTED\b',
                         r'\[forage\][^\n]* food search started\b'],
                 readout=[f'yukkuri status {sel("a")} raw', f'yukkuri status {sel("c1")} raw']))
@@ -870,7 +870,7 @@ def _ferry_trips(window):
         ('the child boarded the hat', r'\[hat\][^\n]* boarded rider=' + kid + r' '),
     ]
     landed = r'\[intent\][^\n]*uuid=' + a + r' [^\n]* end id=come_ashore result=DONE'
-    # the reunion is logged as she steps onto the bank, before or after her landing intent ends (it ends once she has her hat back)
+    # the reunion is logged as the child boards her hull (contact with it), not from a landing of her own
     for name, pattern in steps:
         found = re.search(pattern, window[pos:])
         if found is None:
@@ -881,10 +881,14 @@ def _ferry_trips(window):
             fetch = window[pos:pos + found.start()]
             if re.search(r'\[hat\][^\n]* boarded rider=' + stayed + r' ', fetch):
                 return 'the first batch boarded her hull after she told it to wait at the food'
-            if not re.search(landed, fetch):
-                return 'landed on the near bank: no come_ashore DONE between setting out for the child and its boarding'
+            # She brings the hull to the near bank and calls the child aboard from it (the shared family call); the child boards by
+            # its own checks. She does not land and walk back for it.
+            if not re.search(r'\[aquatic\][^\n]*uuid=' + a + r' [^\n]* fetch call child=' + kid + r'\b', fetch):
+                return 'did not call the child aboard from the hull'
+            if re.search(r'\[intent\][^\n]*uuid=' + a + r' [^\n]* start id=come_ashore', fetch):
+                return 'landed on the near bank to fetch the child instead of calling it aboard'
             if not re.search(r'\[family\][^\n]*uuid=' + a + r' [^\n]* headcount settled child=' + kid + r' how=reunited', fetch):
-                return 'reunited with the child she left: not logged between setting out for it and its boarding'
+                return 'reunited with the child she left: not logged between calling it and its boarding'
         pos += found.end()
     # the crossing back: from the setting out the child boarded for (logged just after its boarding) to her next setting out (or the
     # end of the window)
@@ -1149,7 +1153,7 @@ pond('kid_sails_independent', '独立的子油自己出航，没离巢的仍跟�
                 readout=[f'yukkuri status {sel(n)} raw' for n in ('a', 'dep', 'ind')]))
 
 pond('rescue_no_seat', '满载亲帽救起新生儿送上岸', '满载亲帽救起新生儿送上岸',
-     '1.0 体型亲油的帽船载着四只自己的孩子：0.10 舱内赤油、0.19 和 0.285 幼体在头顶、0.28 会跳的子油在帽檐，载重 0.0530，在普通亲油的载重警戒线 0.0540（容量 0.0635 的 85%）之下，只差一只新生赤油的重量。尚未学爬的 0.19 体型新生赤油在离岸约九格的开阔水面上漂着，离最近的干岸七格开外，自己爬不出去；亲油划近后帽内、头顶、帽檐虽各有空位，普通亲油的载重规则不接受再多一只（0.0530+0.0069 越过警戒线），按满船处理：辫子托着它不放，把整只帽船划到岸边，靠岸后船停稳，帽檐上的子油先自己跳上岸，亲油再嘴叼起舱内赤油，带着辫中、嘴里和头顶的孩子经帽檐跳上岸，逐只放到干地，最后收回空帽，全家都在岸上。必须看见真实接起、离船和放下，孩子自己上岸不算救起',
+     '1.0 体型亲油的帽船载着四只自己的孩子：0.10 舱内赤油、0.19 和 0.285 幼体在头顶、0.28 会跳的子油在帽檐，载重 0.0530，在普通亲油的载重警戒线 0.0540（容量 0.0635 的 85%）之下，只差一只新生赤油的重量。尚未学爬的 0.19 体型新生赤油在离岸约九格的开阔水面上漂着，离最近的干岸七格开外，自己爬不出去；亲油划近后帽内、头顶、帽檐虽各有空位，普通亲油的载重规则不接受再多一只（0.0530+0.0069 越过警戒线），按满船处理：辫子托着它不放，把整只帽船划到岸边，靠岸后船停稳，帽檐上的子油先自己跳上岸，亲油再嘴叼起舱内赤油，带着辫中、嘴里和头顶的孩子经帽檐跳上岸，逐只放到干地，全家都在岸上，空帽留在岸边泊着不收。必须看见真实接起、离船和放下，孩子自己上岸不算救起',
      '约 30–90 秒',
      [],
      late=[yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid('rescue_no_seat', 'a'),
@@ -1162,7 +1166,7 @@ pond('rescue_no_seat', '满载亲帽救起新生儿送上岸', '满载亲帽救�
            afloat('a', water_at(0, 3), True, sel_all('crew'), stick=True),
            _aquatic_young('rescue_no_seat', 'c1', bank_dx(0) + 9.5, 0, 'baby', 'a', dy=-.5,
                           fam=_seat_family(.19, 0, 0) + ',BirthScale:0.19f', childhood='Version:2,Newborn:1b,Landed:1b')],
-     note=_INCIDENT_NOTE + '满船按载重判定：除船长外每名乘员按体型^3 计重，普通亲油把抱着的孩子放到帽上时要求当前载重加这名孩子不进入警戒（1.0 体型帽容量 0.06352，警戒线 0.0540）。这只家庭载重 0.0530（0.10+0.19+0.285+0.28），再加 0.19 孩子 0.0069 = 0.0599 越过警戒线，日志给 refused id=release … NO_ROOM detail=hull_full load=… capacity=… limit=…；智力≤25 且友善≥75 的亲油不受载重限制，照旧放置并照旧抽翻船概率。载重留一只孩子的余量，是因为抱起孩子本身也算一次载重变化：再往上加，抓取那一刻的翻船概率就会升到几个百分点，真实翻船又会把帽檐幼体甩进水里。乘员营养 40、无储粮，不靠成长撑满。逐只 scenario place 显示 CABIN/HEAD/BRIM。新生赤油在亲帽放下后才入水。观察同一孩子 grab → 划回岸边、船停稳 → 帽檐子油 follow_ashore 自己 hop 落岸 → 舱内赤油 carry grip hold=mouth → 亲油 hop → 四次 release → take_prop（custody DEPLOYED -> WORN）→ rescue end outcome=set_down；帽上不留孩子，送岸期间无 child separation lost=true。',
+     note=_INCIDENT_NOTE + '满船按载重判定：除船长外每名乘员按体型^3 计重，普通亲油把抱着的孩子放到帽上时要求当前载重加这名孩子不进入警戒（1.0 体型帽容量 0.06352，警戒线 0.0540）。这只家庭载重 0.0530（0.10+0.19+0.285+0.28），再加 0.19 孩子 0.0069 = 0.0599 越过警戒线，日志给 refused id=release … NO_ROOM detail=hull_full load=… capacity=… limit=…；智力≤25 且友善≥75 的亲油不受载重限制，照旧放置并照旧抽翻船概率。载重留一只孩子的余量，是因为抱起孩子本身也算一次载重变化：再往上加，抓取那一刻的翻船概率就会升到几个百分点，真实翻船又会把帽檐幼体甩进水里。乘员营养 40、无储粮，不靠成长撑满。逐只 scenario place 显示 CABIN/HEAD/BRIM。新生赤油在亲帽放下后才入水。观察同一孩子 grab → 划回岸边、船停稳 → 帽檐子油 follow_ashore 自己 hop 落岸 → 舱内赤油 carry grip hold=mouth → 亲油 hop → 四次 release → rescue end outcome=set_down（空帽留在岸边泊着，不收）；帽上不留孩子，送岸期间无 child separation lost=true。',
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读子油', f'yukkuri status {sel("c1")} raw')],
      capture=dict(shots=(1, 40, 200, 400, 600, 800, 1000), sequences=((140, 1000, 5),), observe=False,
                   views={'wide': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(3.0, 1.6, 0)),
@@ -1391,7 +1395,7 @@ pond('first_voyage', '子油跳上岸，自己放帽划一圈', '子油跳上岸
      note='初态：子油位于初航欲望带，尚未学会航行，固食、跳跃与学习条件已具备，自己的帽里有真实木棍。亲油近岸低体力歇泊，子油从亲帽的真实座位开始初航。'
           '日志：子油 [intent] start id=first_voyage（why 中 boldness、size、ratio）→ [aquatic] first_voyage start … from=parent_hat → [action] end id=hop outcome=DONE（离亲帽）→ [action] start id=walk（找船位）→ '
           '[aquatic] berth → [hat] placed … water=true kit=minecraft:stick → [action] start id=hop → [body] mount … → [aquatic] route purpose=first_voyage → '
-          '[action] start id=paddle → [aquatic] first_voyage rounded → [intent] start id=come_ashore → [action] start id=hop → [action] start id=take_prop → '
+          '[action] start id=paddle → [aquatic] first_voyage rounded → [intent] start id=come_ashore → [action] start id=hop → [intent] start id=resolve_own_hat → [action] start id=take_prop → '
           '[skill] learned ability=SAILING grade=1 source=voyage → [aquatic] first_voyage success。帽子漂离岸沿时子油或亲油在岸边俯身用辫子划水把帽子招回：[action] start id=beckon … → '
           '[action] end id=beckon outcome=DONE detail=at_bank（招失败后同一次不再招，改等漂近）；帽子靠岸记 [hat] moored，帽檐搭上岸沿记 [hat] beached。'
           '初航记 [aquatic] first_voyage fail … in_water=true 与 first_voyage cooldown（第二天早上前不再试）。' + _DESIRE_NOTE,
@@ -1423,7 +1427,7 @@ pond('first_voyage_brim', '子油在帽檐脱帽放水划一圈', '子油在帽�
           '[action] end id=face → [action] start id=place_prop → [hat] placed … water=true kit=minecraft:stick → '
           '[aquatic] first_voyage hat set on water → [action] start id=hop（亲帽帽檐跳进自己的帽，hop_leg 片段）→ [body] mount … cause=hop_contact → '
           '[aquatic] first_voyage hopped onto own hat … aboard=true → [aquatic] route purpose=first_voyage → [action] start id=paddle → [aquatic] first_voyage rounded → '
-          '[intent] start id=come_ashore → … → [action] start id=take_prop → [skill] learned ability=SAILING grade=1 source=voyage → [aquatic] first_voyage success … route=brim。'
+          '[intent] start id=come_ashore → … → [intent] start id=resolve_own_hat → [action] start id=take_prop → [skill] learned ability=SAILING grade=1 source=voyage → [aquatic] first_voyage success … route=brim。'
           '两顶帽子的帽檐相距 0.05 格并排漂着，不重叠；亲船静止（速度极小）时才出发。' + _DESIRE_NOTE,
      reads=[('读子油', f'yukkuri status {sel("c1")} raw'), ('读亲油', f'yukkuri status {sel("a")} raw'), ('读最近的帽子', f'data get entity {_HAT}')],
      smoke=dict(ticks=4800, expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=1\b',

@@ -110,7 +110,10 @@ final class Count implements Intent {
         var tally = headcount().tally();
         headcount().noticed(target, tally.missing().isEmpty() ? List.of(target) : tally.missing(), basis);
         int attachment = owner.life().personality().attachment();
-        owner.showReaction(attachment >= 50 ? "teary" : "surprise", "wait_family", FaceTier.Tier.MEDIUM);
+        // Missing one child is a call, not a loss: a worried ordinary face and a call, no tears until she really gives it up.
+        String face = attachment >= 50 ? "look_down" : "surprise";
+        owner.showReaction(face, "caregiver", FaceTier.Tier.MEDIUM);
+        owner.beat("notice_young", face, "caregiver");
         stage = basis == Headcount.Basis.CRY ? Stage.DECIDE : Stage.CALL;
         long until = owner.level().getGameTime() + REACT_TICKS;
         return List.of(() -> new Step.Wait(() -> owner.level().getGameTime() >= until, REACT_TICKS + 20, Behaviors.CALL_UNANSWERED));

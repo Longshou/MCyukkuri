@@ -201,7 +201,16 @@ final class LeaveBehind implements Intent {
         YukkuriAction clip = null;
         switch (memo.verdict) {
             case KEEP -> {
-                face = memo.stage == Stage.FIRST ? "puff_teary" : memo.coldParent ? "flick_dull" : "teary_frown";
+                // A ferry trip is not a separation: the look back at the child the hull leaves on the bank is ordinary by her
+                // attachment and by how often it already happened (encouraging, worried, or set), never weeping.
+                if (memo.ferry) {
+                    int attachment = parent.life().personality().attachment();
+                    face = memo.coldParent || memo.stage == Stage.LAST ? "pursed"
+                            : memo.stage == Stage.AGAIN ? attachment >= 50 ? "look_down" : "pursed"
+                            : attachment >= 50 ? "closed_smile" : "neutral";
+                } else {
+                    face = memo.stage == Stage.FIRST ? "puff_teary" : memo.coldParent ? "flick_dull" : "teary_frown";
+                }
                 line = memo.ferry ? ReactionSpeech.leftAshore(memo.coldParent, memo.stage != Stage.FIRST, memo.stage == Stage.LAST) : "keep_child";
             }
             case DRIVE_TEARFUL -> { face = "puff_teary"; line = memo.leftTooOften ? "drive_child_tearful_left" : "drive_child_tearful"; }

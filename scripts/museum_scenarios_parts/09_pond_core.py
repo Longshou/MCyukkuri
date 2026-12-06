@@ -905,8 +905,8 @@ def _seat_load_aftermath(window):
 
 def seat_unload_result(window):
     """The ferry's child is set down ashore and the whole family lands with her (FEATURES 水生魔理沙, 登船 and 落水救助): every own
-    young's last hull event is leaving it, she wears her emptied hat again before the rescue ends, and no young of hers is logged
-    lost while she ferries them (from the faller's grip to the rescue's end)."""
+    young's last hull event is leaving it, her emptied hat is left moored at the bank through the rescue, and no young of hers is
+    logged lost while she ferries them (from the faller's grip to the rescue's end)."""
     problem = _seat_load_aftermath(window)
     if problem:
         return problem
@@ -923,8 +923,9 @@ def seat_unload_result(window):
     if grip is None or end is None:
         return 'no grip of the faller followed by its set-down rescue end'
     ferry = window[grip.end():end.start()]
-    if not re.search(rf'\[headwear\][^\n]*uuid={parent}[^\n]* custody DEPLOYED -> WORN\b', ferry):
-        return 'she did not take her emptied hat back before the rescue ended'
+    # A rescue landing is an errand ashore, not the end of her time on the water: the empty hull is left moored instead of taken up.
+    if re.search(rf'\[headwear\][^\n]*uuid={parent}[^\n]* custody DEPLOYED -> WORN\b', ferry):
+        return 'she took her moored hat up during the rescue instead of leaving it at the bank'
     if re.search(r'child separation lost=true', ferry):
         return 'a child was logged as separated and lost while she ferried the family'
     return None

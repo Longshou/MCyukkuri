@@ -49,6 +49,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The aquatic life's one goal: below the escape from water (0) and the birth roles (2),
@@ -289,6 +290,9 @@ final class AquaticGoal extends Goal {
             // herself (resolve_own_hat), her young set down on dry ground first. When that has no way either (hat out of swim
             // range, no bank edge) she is left with the boat call of set_out: the reclaim's failure reopens it.
             boolean boardable = hat == null || !usable || Ferry.canBoard(body, hat) || drive().failed("resolve_own_hat");
+            // Leaving the water for good (the night ashore, rain or thunder): the hull is taken up then. A hull that stays on the
+            // water is left moored while she does something on the bank; only an unreachable one she means to set out on is gone after.
+            boolean leavingWater = nightAshore || AquaticLife.weatherAshore(body);
             if (AquaticLife.ashore(body) && (!usable || !boardable || floor(setOut) == 0 || drive().failed("set_out"))) {
                 for (var rider : body.family().carry().riders()) if (ParentCarry.hold(body, rider) == ParentCarry.Hold.HEAD) {
                     out.add(Desire.of("set_down_young", PlayAboard.number("hide_want"), List.of(body.blockPosition(), rider.getUUID()),
@@ -307,7 +311,7 @@ final class AquaticGoal extends Goal {
                     () -> new SetOut(body, this::leftAshore, () -> pressure)));
             // Newborns ashore go through family loading, never the solo reclaim that may finish aboard without them.
             if (hat != null && !birth && !nursery && (unloadedNewborns.isEmpty() || !boardable)
-                    && (floor(setOut) == 0 || !boardable || !AquaticLife.afloat(hat) || drive().failed("set_out")))
+                    && (leavingWater || !AquaticLife.afloat(hat) || floor(setOut) > 0 && !boardable || drive().failed("set_out")))
                 out.add(Desire.of("resolve_own_hat", num("reclaim", 85), List.of(cell(hat), form(hat), young.size()),
                         () -> "hat=" + form(hat), () -> Ashore.reclaim(body)));
             return;
@@ -369,6 +373,9 @@ final class AquaticGoal extends Goal {
         double youngPull = pulling.values().stream().mapToDouble(Double::doubleValue).max().orElse(0) * num("young_ashore_need", 60);
         // the child she is going back for: the bank she left it on, as she saw it
         BlockPos fetch = pulling.entrySet().stream().max(Map.Entry.comparingByValue()).map(e -> headcount.lastSeen(e.getKey())).orElse(null);
+        var fetchChild = pulling.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey)
+                .map(id -> ((ServerLevel) body.level()).getEntity(id))
+                .filter(e -> e instanceof YukkuriEntity).map(e -> (YukkuriEntity) e).orElse(null);
         // no stick aboard pulls her ashore only when one lies there to be had; hunger only with nothing aboard or afloat she can eat
         boolean toHave = !stick && Waters.stick(body, 12, false) != null;
         boolean fed = food && !drive().failed("eat_aboard") || catchable != null && !drive().failed("forage");
@@ -387,6 +394,8 @@ final class AquaticGoal extends Goal {
         // nearest bank.
         double hungerPull = fed ? 0 : landHunger;
         BlockPos toward = hungerPull > 0 && hungerPull >= pull ? foodItem.blockPosition() : youngPull > 0 && youngPull >= pull ? fetch : null;
+        // this trip is for the young she left on the bank itself, not for food or weather on another bank
+        boolean fetching = toward != null && toward.equals(fetch);
         // Where she lies is the hull's four-cell region, not its cell: a landing that failed (its dock paddles the hull cell to cell) is not
         // offered again on the same facts until she has really moved on, and then the next bank is another try.
         var world = List.of(region(hat), stick, young.size(), ashore, birth, heavy, List.of(floor(tired) > 0, nightAshore), landFood, headFeed, verdictAshore, headcount.summary());
@@ -413,6 +422,11 @@ final class AquaticGoal extends Goal {
             }
             return Ashore.come(body, toward);
         });
+        // Going back for one young left on the bank: at its bank she stays aboard the hull she is already sitting in and calls it over;
+        // only the call itself is offered here, the landing below stays the way on when the call fails or the trip is for something else.
+        if (fetching && callable(fetchChild, hat))
+            out.add(Desire.of("call_aboard", floor(youngPull), List.of(region(hat), hat.getPassengers().size(), headcount.summary()),
+                    () -> "child=" + fetchChild.getUUID() + " at=" + GameplayLog.at(Vec3.atCenterOf(fetch)), () -> Ashore.call(body, fetch, fetchChild)));
         // At the desire ceiling, labour's shore requirement wins ties with hunger; other bodily emergencies still own their goals.
         if (birth) out.addFirst(ashoreDesire); else out.add(ashoreDesire);
         out.add(Desire.of("cruise", dusk ? 0 : floor(num("cruise_want", 30)), world, () -> "energy=" + Math.round(life.energy()), () -> new Cruise(body)));
@@ -466,6 +480,14 @@ final class AquaticGoal extends Goal {
                 : AquaticLife.onWater(hat) && hat.boardingRefusal(body) != null;
         var carried = body.getPassengers().stream().filter(p -> p instanceof YukkuriEntity).map(p -> (YukkuriEntity) p).toList();
         return !carried.isEmpty() && !hullTakes(body, carried);
+    }
+
+    /** A young her hull can call aboard: it stands on the bank, hops by itself, is awake and no newborn, and the hull can take it. A call
+     *  that failed on the same facts is not made again (the landing takes it from here). */
+    private boolean callable(YukkuriEntity child, PlacedHatEntity hat) {
+        return child != null && AquaticLife.ashore(child) && !child.isPassenger() && AquaticLife.jumper(child)
+                && !child.childhood().needsNewbornCare() && !child.life().isSleeping() && !child.isPanicking()
+                && hat.boardingRefusal(child) == null && !drive().failed("call_aboard");
     }
 
     /** On the water: in it, or aboard (or carried by one aboard) a hull on the water. */
@@ -705,8 +727,9 @@ final class AquaticGoal extends Goal {
         voyage(out, parent, hat);
         if (!on && squeezes && !hat.getUUID().equals(rodeHat) && AquaticLife.ashore(body) && AquaticLife.jumper(body) && body.distanceTo(hat) < AquaticLife.FAMILY_RANGE
                 && !body.childhood().needsNewbornCare() && AquaticLife.nursing(parent).isEmpty()
-                // one she told to wait where it stands (at the food, while she goes for its sibling) does not hop after her hull
-                && !body.family().waitingForParent()
+                // one she told to wait where it stands (at the food, while she goes for its sibling) does not hop after her hull on its
+                // own; once she comes back for it aboard the hull and it answered her call, it boards from its spot
+                && (!body.family().waitingForParent() || parent.family().beckonAnswered(body))
                 && !(running != null && running.intent() instanceof Ashore)
                 // it boards a hull it perceives her on (its own sight of her, or her call it answered), not one it only knows of
                 && parentOn && (Senses.sees(body, parent) || parent.family().beckonAnswered(body))) {

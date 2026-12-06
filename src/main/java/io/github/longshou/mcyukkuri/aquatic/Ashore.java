@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.aquatic;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
@@ -38,18 +40,20 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /** Land with the family, take the empty hat back, or reclaim it from a reachable bank.
  * The landing brings every young of hers off the hull: docked, she takes up each one that cannot leave by itself while she still has
- * a hold for it (one already in her braid, the next in her mouth), carries them ashore with those riding her head and sets each down;
- * one still on the hull she takes over the rim from the bank, or boards for when no bank stand reaches it, and only an empty hat is
- * taken back.
+ * a hold for it (one already in her braid, the next in her mouth), carries them ashore with those riding her head and sets each down.
+ * The empty hull is then left moored where it lies for the errand ashore; only weather that ends her time on the water takes it up
+ * with her, and her own reclaim takes it back by choice. A call keeps her aboard at the bank her young is on, calling it to board.
  * A sailor without a bank action swims directly to the hat; an unsailed young yields to normal goals. */
 final class Ashore implements Intent {
-    /** The whole landing and unload; the whole reclaim; the longest wait for young to hop off or for the hat to drift into reach (ticks). */
-    private static final int COME = 2400, RECLAIM = 1600, WAIT = 300, CLEAR_WAIT = 60, REEVALUATE = 40;
+    /** The whole landing and unload; the whole reclaim; the call of a young ashore from the moored hull; the longest wait for young
+     *  to hop off or for the hat to drift into reach (ticks). */
+    private static final int COME = 2400, RECLAIM = 1600, CALL = 1200, WAIT = 300, CLEAR_WAIT = 60, REEVALUATE = 40;
     /** Route-leg arrival distance. */
     private static final double ARRIVE = .6;
     /** Within this of its dock (blocks) the hull lies against the bank, its rim or its first rider's body touching it; the
@@ -57,9 +61,13 @@ final class Ashore implements Intent {
     private static final double DOCKED = .1;
 
     private final YukkuriEntity owner;
-    private enum Purpose { COME, RECLAIM }
+    private enum Purpose { COME, RECLAIM, CALL }
     private final Purpose purpose;
     private final long started;
+    /** The young a call is meant for (a {@link Purpose#CALL} only): it comes aboard by its own way from the bank. */
+    private final UUID calling;
+    private long callUntil;
+    private boolean callingStarted, givingUp;
     private Waters.Edge landing;
     /** Landings already paddled in against without a hop ashore coming in reach: the next one is another, at most this many. */
     private final Set<BlockPos> tried = new HashSet<>();
@@ -76,8 +84,13 @@ final class Ashore implements Intent {
     private boolean reseated;
 
     private Ashore(YukkuriEntity owner, Purpose purpose) {
+        this(owner, purpose, null);
+    }
+
+    private Ashore(YukkuriEntity owner, Purpose purpose, UUID calling) {
         this.owner = owner;
         this.purpose = purpose;
+        this.calling = calling;
         this.started = owner.level().getGameTime();
     }
 
@@ -97,6 +110,15 @@ final class Ashore implements Intent {
     /** The bank she means to land on, or null for the nearest. */
     private BlockPos toward;
     static Ashore reclaim(YukkuriEntity owner) { return new Ashore(owner, Purpose.RECLAIM); }
+
+    /** Paddled in against the bank her young is on, she stays aboard and calls it: it comes aboard by itself (its own boarding checks
+     *  decide), and she does not land and walk back for it. */
+    static Ashore call(YukkuriEntity owner, BlockPos toward, YukkuriEntity child) {
+        var out = new Ashore(owner, Purpose.CALL, child.getUUID());
+        out.toward = toward;
+        return out;
+    }
+
     static Ashore swimOut(YukkuriEntity owner) {
         var out = new Ashore(owner, Purpose.RECLAIM);
         out.swimOnly = true;
@@ -110,22 +132,37 @@ final class Ashore implements Intent {
                 ? SurfaceApproach.beside(body, hat, body.getBbWidth() / 2 + .3, 1.2) != null : Waters.bankEdge(body, hat) != null);
     }
 
-    @Override public String id() { return reclaim() ? "resolve_own_hat" : "come_ashore"; }
+    @Override public String id() {
+        return purpose == Purpose.CALL ? "call_aboard" : reclaim() ? "resolve_own_hat" : "come_ashore";
+    }
     @Override public boolean ownsBodyInWater() { return reclaim() && waterTried; }
-    @Override public long deadline() { return started + (reclaim() ? RECLAIM : COME); }
-    @Override public Commitment commitment() { return reclaim() ? Commitment.SOFT : Commitment.HARD; }
+    @Override public long deadline() { return started + (reclaim() ? RECLAIM : purpose == Purpose.CALL ? CALL : COME); }
+    @Override public Commitment commitment() { return reclaim() || purpose == Purpose.CALL ? Commitment.SOFT : Commitment.HARD; }
 
     @Override public boolean satisfied() {
         if (owner.motor().current() != null && !owner.motor().current().interruptible()) return false;
         var hat = AquaticLife.hat(owner);
+        if (purpose == Purpose.CALL) return callChild() == null || callChild().isPassenger()
+                || hat == null || !AquaticLife.aboard(owner, hat);
         if (reclaim()) return owner.life().custody().worn() || hat != null && hat.settled(owner);
-        // A hungry young set down on the bank is fed from the hull's stores first: the hat stays afloat until it is fed (taking it up spills them).
+        // Ashore with the young off the hull, the landing is done: a hull still on the water is left moored where it lies for the errand
+        // ashore (her own reclaim takes it up when she leaves for good by choice), and only weather that ends her time on the water
+        // takes it up with her (once a hungry young has had the stores the take-up would spill). A hat she wears, or one off the water,
+        // is taken up by the last step.
         return AquaticLife.ashore(owner) && AquaticLife.carried(owner) == null
-                && (owner.life().custody().worn() || hat != null && owner.motor().current() == null && owner.getPassengers().isEmpty()
-                && AquaticGoal.feedDue(owner, hat));
+                && (owner.life().custody().worn() || hat != null && AquaticLife.afloat(hat)
+                && (!AquaticLife.weatherAshore(owner) || AquaticGoal.feedDue(owner, hat))
+                && !youngAboard(hat) && owner.motor().current() == null && owner.getPassengers().isEmpty());
+    }
+
+    /** The young a call is for, while it is alive; null once it is gone (or for any other errand). */
+    private YukkuriEntity callChild() {
+        return calling != null && owner.level() instanceof ServerLevel level
+                && level.getEntity(calling) instanceof YukkuriEntity child && child.isAlive() ? child : null;
     }
 
     @Override public List<Method> methods() {
+        if (purpose == Purpose.CALL) return List.of(Plan.of("call", this::deriveCall));
         // A hop refused for a body on the stand is retried from another stand or landing (derive changes the take-off first).
         var land = reclaim() ? Plan.of("take_back", this::beckonable, this::derive)
                 : new Plan("land", Feasibility::pass, Set.of(Reason.NO_PROGRESS, Reason.NO_CONTACT, Reason.TOO_FAR, Reason.TARGET_MOVED, Reason.NO_ROOM), this::derive);
@@ -250,7 +287,60 @@ final class Ashore implements Intent {
                     () -> new Step.Do(new Grab(dependent)));
         }
         if (youngAboard(hat)) return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_CALL));
+        // She takes the hat up when the water is done with her (the weather, or a reclaim); a hull still afloat after a plain errand
+        // ashore is left moored and the landing ends there (satisfied).
         return fromBank(hat, () -> new TakeProp(new HatProp(owner, true, AquaticLife.afloat(hat))));
+    }
+
+    /** Aboard, paddled in against the bank her young is on: she turns to it and calls through the shared family call until it boards,
+     *  comes at last, or her patience is spent (the landing then takes over and walks to it). */
+    private List<Supplier<Step>> deriveCall() {
+        var hat = AquaticLife.hat(owner);
+        var child = callChild();
+        if (hat == null || child == null || givingUp || !AquaticLife.aboard(owner, hat)) return null;
+        if (child.isPassenger()) return List.of(() -> new Step.Wait(() -> true, 1, null));
+        // A hull pressed to the bank keeps her on its brim where turns are refused: she steps in to her seat first.
+        var reseat = !reseated && Waters.brimAshore(hat, owner) == null ? Ferry.reseat(owner, hat) : null;
+        reseated |= reseat != null;
+        if (reseat != null) return reseat;
+        // A call is only a call when the young can hear it and come aboard: out of earshot, or with the hull not yet where the young
+        // can board it, she paddles on toward the bank she saw it on first.
+        if (owner.distanceToSqr(child) > FamilyLife.earshot() * FamilyLife.earshot() || !Ferry.canBoard(child, hat)) return paddle(hat);
+        return beckonCall(child);
+    }
+
+    /** The call itself: her rounds through the shared call, held while the young is on its way; her patience spent is a real failure,
+     *  and the ordinary landing is then free to walk the rest of the way. */
+    private List<Supplier<Step>> beckonCall(YukkuriEntity child) {
+        if (!callingStarted) {
+            callingStarted = true;
+            long now = owner.level().getGameTime();
+            callUntil = now + owner.family().beckonPatience();
+            owner.family().beginBeckon(child);
+            // A call over to the bank is an encouragement, not a parting: a warm ordinary face when she is attached, a plain one otherwise.
+            String face = owner.life().personality().attachment() >= 50 ? "closed_smile" : "neutral";
+            owner.showReaction(face, "caregiver", FaceTier.Tier.SHORT);
+            owner.beat("fetch_call", face, "caregiver");
+            GameplayLog.event(owner, "aquatic", "fetch call child={} at={} distance={} patience={} face={}", child.getUUID(),
+                    GameplayLog.at(Vec3.atCenterOf(child.blockPosition())), Math.round(owner.distanceTo(child)), callUntil - now, face);
+        }
+        long until = callUntil;
+        return List.of(() -> new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), child.position()))),
+                () -> new Step.Wait(() -> {
+                    if (child.isPassenger() || !child.isAlive()) {
+                        owner.family().endBeckon();
+                        return true;
+                    }
+                    if (owner.level().getGameTime() >= until) {
+                        givingUp = true;
+                        owner.family().endBeckon();
+                        GameplayLog.event(owner, "aquatic", "fetch call unanswered child={} distance={}",
+                                child.getUUID(), Math.round(owner.distanceTo(child)));
+                        return true;
+                    }
+                    owner.family().beckon(child);
+                    return false;
+                }, owner.family().beckonPatience() + 40, Behaviors.BOAT_CALL));
     }
 
     /** The stored portion a hungry head rider of hers could be fed from on the bank, while her mouth is free and holds nothing. */
@@ -488,6 +578,13 @@ final class Ashore implements Intent {
     }
 
     @Override public void ended(IntentRunner.Result result) {
+        if (purpose == Purpose.CALL) {
+            owner.family().endBeckon();
+            var child = callChild();
+            GameplayLog.event(owner, "aquatic", "fetch ended result={} child={} aboard={} distance={}", result, calling,
+                    child != null && child.isPassenger(), child == null ? -1 : Math.round(owner.distanceTo(child)));
+            return;
+        }
         var held = AquaticLife.carried(owner);
         if (result != IntentRunner.Result.DONE && held != null) {
             owner.family().carry().finish(held, id() + "_ended");

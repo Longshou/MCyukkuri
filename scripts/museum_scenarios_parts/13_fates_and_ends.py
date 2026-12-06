@@ -338,7 +338,8 @@ _scene_end('sail', [('a', _DRY)],
            dict(steps=[('a', 'seen:aquatic:stick taken'), ('a', 'seen:aquatic:set_out complete'),
                        ('a', 'seen:action:end id=paddle outcome=DONE'),
                        ('a', 'seen:intent:end id=come_ashore result=DONE'), ('a', 'seen:meal:swallowed item=minecraft:apple')],
-                post=[('a', _ASHORE + ' and hold.hat.state=worn')]))
+                # The empty hull is left moored at the bank while she eats: it is not taken up (she may already be back aboard).
+                post=[('a', _DRY + ' and hold.hat.state=off')]))
 _scene_end('afloat_family', [('a', _DRY), ('c1', _DRY)],
            dict(steps=[('a', 'seen:family:carry grip .*hold=braid'), ('c1', 'seen:body:seat landed .*cause=braid_set_down'),
                        ('a', 'seen:aquatic:set_out complete .*aboard=1/1')],
@@ -363,7 +364,8 @@ _scene_end('rescue_no_seat', [('a', _DRY), ('child_of:a', _DRY)],
            dict(steps=[('a', f'seen:family:carry grip .*uuid={_uuid_text("rescue_no_seat", "c1")}'),
             ('a', 'seen:action:end id=hop outcome=DONE'), ('a', 'seen:action:end id=release outcome=DONE detail=released'),
             ('a', f'seen:aquatic:rescue end result=DONE outcome=set_down faller={_uuid_text("rescue_no_seat", "c1")}')],
-                post=[('a', _ASHORE + ' and hold.hat.state=worn and carry_empty=true'), ('child_of:a', _ASHORE)]))
+                # The rescue lands the family and leaves the empty hull moored: no need to take it up.
+                post=[('a', _ASHORE + ' and hold.hat.state=off and carry_empty=true'), ('child_of:a', _ASHORE)]))
 _scene_end('birth_boat_missed', [('mother', _DRY), ('child_of:mother', _DRY)],
            [('mother', 'seen:aquatic:birth shore return'), ('mother', 'seen:action:end id=hop outcome=DONE'),
             ('mother', 'seen:family:delivery complete')],
