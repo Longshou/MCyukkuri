@@ -3142,21 +3142,21 @@ def _answers(window, trace):
         return f'The click inside the throttle must be answered with an escalated beat, got {len(throttled)}'
     if len(re.findall(rf'care result; actor=\S+ action=PRAISE success=true', window)) != 1:
         return 'Only the first praise may be performed (the throttled one teaches and gains nothing)'
-    attended = rows(_ans_soft, r'wheel_wait attending after=(\d+) deferred=command player=')
-    if len(attended) != 1 or int(attended[0][1]) > 5:
+    attended = rows(_ans_soft, r'wheel_wait attending after=(\d+) deferred=command(?:,\w+)* player=')
+    if len(attended) != 1 or int(attended[0][2]) > 5:
         return f'A pet in a command pose must stop and attend as soon as the body is free, got {[m.group(0)[-90:] for m in attended]}'
-    if not rows(_ans_soft, r'wheel_wait started [^\n]*deferred=command player='):
+    if not rows(_ans_soft, r'wheel_wait started [^\n]*deferred=command(?:,\w+)* player='):
         return 'The wait must record the command pose that deferred it'
     closing = rows(_ans_soft, r'wheel_wait closing kind=ATTENDED face=closed_smile clip=bow [^\n]*reason=closed')
     if len(closing) != 1:
         return f'Closing before the question must play the small bow with its own face, got {[m.group(0)[-90:] for m in rows(_ans_soft, r"wheel_wait closing ")]}'
-    if not rows(_ans_soft, r'wheel_wait ended reason=closed attended=true'):
+    if not rows(_ans_soft, r'wheel_wait ended reason=closed [^\n]*attended=true'):
         return 'The normal close must end after its beat'
     decision = rows(_ans_tough, r'wheel_wait decision=wander_off [^\n]*face=hmph clip=look_around line=wait_impatient')
     if len(decision) != 1:
         return f'A bold impatient pet must show its own hesitation before leaving, got {[m.group(0)[-100:] for m in rows(_ans_tough, r"wheel_wait decision=")]}'
     leaving = rows(_ans_tough, r'wheel_wait leaving stand=\S+ face=hmph shown=(\w+)')
-    if len(leaving) != 1 or leaving[0][1] != 'true':
+    if len(leaving) != 1 or leaving[0][2] != 'true':
         return f'The walk-off must turn into a real walk with the look-back clip, got {[m.group(0)[-90:] for m in leaving]}'
     ignored = [m.start() for m in re.finditer(rf'\[interaction\][^\n]*uuid={_ans_tough} [^\n]*wheel_wait release_ignored reason=closed', window)]
     left = [m.start() for m in re.finditer(rf'\[interaction\][^\n]*uuid={_ans_tough} [^\n]*wheel_wait left reason=arrived', window)]
@@ -3183,7 +3183,7 @@ add('pet_answers', 'house', '点轮盘：宠物立刻有回应', '点轮盘：�
                expect=[r'\[interaction\][^\n]*ack action=question latency=(?:\d|10) ', r'\[interrogation\][^\n]*answer latency=(?:\d|[1-3]\d|4[0-5]) beat=\w+ shown=true',
                        r'\[interaction\][^\n]*event pet_praised ', r'\[interaction\][^\n]*event invite_refuse reason=(?:leisure|fear|occupied) ',
                        r'\[interaction\][^\n]*ack action=praise latency=0 [^\n]*escalated=true',
-                       r'\[interaction\][^\n]*wheel_wait attending after=\d+ deferred=command ',
+                       r'\[interaction\][^\n]*wheel_wait attending after=\d+ deferred=command(?:,\w+)* ',
                        r'\[interaction\][^\n]*wheel_wait closing kind=ATTENDED ',
                        r'\[interaction\][^\n]*wheel_wait decision=wander_off ',
                        r'\[interaction\][^\n]*wheel_wait left reason=arrived'],
