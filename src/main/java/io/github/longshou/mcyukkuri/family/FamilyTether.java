@@ -217,8 +217,13 @@ final class FamilyTether {
                 wait.seen = now;
             }
         } else if (wait != null) {
-            // in its sight and not leaving, or beside it: she is with it again (or never sailed)
-            if (parent != null || presentCaregiver() != null) endWait("reunited");
+            // in its sight and not leaving (she has landed and stands there), or truly beside it: she is with it again (or never
+            // sailed). presentCaregiver() is a loose wander anchor, sticky out to a wide range for the youngs own roaming, and
+            // must not stand in for actually seeing her come back (PD-29: she was still 13+ blocks off on the water, well short of
+            // the child, and that stale anchor alone ended the wait, so the separation check flagged it lost before she ever told it).
+            var beside = presentCaregiver();
+            if (parent != null || beside != null && e.distanceTo(beside) <= Math.max(3.5, 2 * o.followRadius()))
+                endWait("reunited");
             else if (!holding()) endWait("let_go");
         }
     }
