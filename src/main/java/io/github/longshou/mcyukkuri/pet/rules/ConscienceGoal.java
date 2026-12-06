@@ -35,8 +35,6 @@ public final class ConscienceGoal extends Goal {
     private boolean caughtStart;
     /** Holding still and facing the owner/target while a rule-change or witness reaction plays (no Duty claimed). */
     private boolean answering;
-    /** Holding still and facing a player who holds the care wheel open on this yukkuri (no Duty claimed). */
-    private boolean wheelWaiting;
     private boolean finished, resuming;
     /** Three seconds: how long the owner may look elsewhere while the pet is on its way to them. */
     private static final int GLANCE_AWAY = 60;
@@ -67,7 +65,6 @@ public final class ConscienceGoal extends Goal {
         }
         conscience.expireCatch();
         answering = false;
-        wheelWaiting = false;
         if (!pet.duty().mayTake(Duty.Kind.RULES)) return false;
         caughtStart = false;
         if (conscience.catchPending() && freeToFreeze()) {
@@ -100,13 +97,6 @@ public final class ConscienceGoal extends Goal {
             owner = conscience.answerFocus();
             answering = true;
             return true;
-        }
-        if (conscience.wheelWait().active()) {
-            owner = conscience.wheelWait().player();
-            if (owner != null) {
-                wheelWaiting = true;
-                return true;
-            }
         }
         return false;
     }
@@ -178,11 +168,6 @@ public final class ConscienceGoal extends Goal {
             SurfaceApproach.halt(pet);
             return;
         }
-        if (wheelWaiting) {
-            SurfaceApproach.halt(pet);
-            conscience.wheelWait().goalStarted();
-            return;
-        }
         conscience.clearAllHolds("rules");
         boolean long_ = caughtStart || brood == null || style == ArcStyle.CONFESS || style == ArcStyle.BOAST;
         pet.duty().take(Duty.Kind.RULES, long_ ? PENANCE_TICKS : APPROACH_TICKS, 600, caughtStart ? "caught" : brood == null ? "confess" : style.name());
@@ -229,7 +214,6 @@ public final class ConscienceGoal extends Goal {
     /** The condition that ends the goal (logged by {@link #stop}), or null while it goes on. */
     private String lapse() {
         if (answering) return pet.pet().conscience().answeringRule() ? null : "answer_ended";
-        if (wheelWaiting) return pet.pet().conscience().wheelWait().active() ? null : "wheel_wait_ended";
         if (!pet.duty().holds(Duty.Kind.RULES)) return "duty_released";
         if (penance != null) return penance.lapse();
         if (brood != null) {
@@ -275,10 +259,6 @@ public final class ConscienceGoal extends Goal {
                 SurfaceApproach.face(pet, SurfaceApproach.yaw(pet.position(), focus.position()));
                 pet.getLookControl().setLookAt(focus, 30, 30);
             }
-            return;
-        }
-        if (wheelWaiting) {
-            pet.pet().conscience().wheelWait().tickGoal();
             return;
         }
         if (!pet.duty().holds(Duty.Kind.RULES)) return;
@@ -368,13 +348,6 @@ public final class ConscienceGoal extends Goal {
             answering = false;
             owner = null;
             SurfaceApproach.stopWalking(pet);
-            return;
-        }
-        if (wheelWaiting) {
-            wheelWaiting = false;
-            owner = null;
-            SurfaceApproach.stopWalking(pet);
-            pet.pet().conscience().wheelWait().goalStopped(lapseReason == null);
             return;
         }
         var conscience = pet.pet().conscience();

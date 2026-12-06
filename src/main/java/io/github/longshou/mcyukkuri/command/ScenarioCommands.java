@@ -264,6 +264,10 @@ public final class ScenarioCommands {
                 .then(Commands.literal("wheel_open").then(Commands.argument("target", EntityArgument.entity())
                         .executes(c -> wheelOpen(c, false))
                         .then(Commands.literal("full").executes(c -> wheelOpen(c, true)))))
+                // The server half of holding the care wheel open on one pet: what the client would send while its screen is up.
+                .then(Commands.literal("wheel_hold").then(Commands.argument("target", EntityArgument.entity())
+                        .then(Commands.literal("on").executes(c -> wheelHold(c, true)))
+                        .then(Commands.literal("off").executes(c -> wheelHold(c, false)))))
                 .then(Commands.literal("leash").then(Commands.argument("target", EntityArgument.entity())
                         .executes(ScenarioCommands::leash)))
                 .then(Commands.literal("unleash").then(Commands.argument("target", EntityArgument.entity())
@@ -816,6 +820,16 @@ public final class ScenarioCommands {
         var result = player.interactOn(target, InteractionHand.MAIN_HAND);
         GameplayLog.event(target, "scenario", "action=unleash player={} result={}", player.getUUID(), result);
         return result.consumesAction() && target.getLeashHolder() == null ? 1 : 0;
+    }
+
+    /** Opens or closes the real care-wheel hold on one pet with the museum operator (the smoke's stand-in for the client screen). */
+    private static int wheelHold(CommandContext<CommandSourceStack> c, boolean on) throws CommandSyntaxException {
+        var target = yukkuri(c, "target");
+        if (target == null || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+        GameplayLog.event(target, "scenario", "action=wheel_hold on={} player={}", on, TOOL_OPERATOR);
+        if (on) WheelService.open(owner, target.getId());
+        else WheelService.close(owner, target.getId());
+        return 1;
     }
 
     /** Drives the real held-item boundary on a dedicated smoke server. */

@@ -125,9 +125,29 @@ final class WheelWaitMathTest {
                 assertTrue(validFaces.contains(q.face()) && !q.face().isEmpty());
                 assertEquals("heard", q.line());
                 var leave = WheelWaitMath.leaveBeat(s);
-                assertTrue(leave.clip() == YukkuriAction.TURN || leave.clip() == YukkuriAction.LOOK_AROUND);
+                assertTrue(leave.clip() == YukkuriAction.SHY || leave.clip() == YukkuriAction.LOOK_AROUND
+                        || leave.clip() == YukkuriAction.SULK);
                 assertTrue(validFaces.contains(leave.face()) && !leave.face().isEmpty());
-                assertTrue(leave.line().isEmpty() || leave.line().equals("wait_impatient"));
+                assertTrue(leave.line().equals("wait_impatient") || leave.line().equals("sulk_huff"));
+                int distance = WheelWaitMath.departureDistance(s);
+                assertTrue(distance >= 3 && distance <= 6, "walk-off distance out of range: " + distance);
+            }
+        }
+    }
+
+    @Test void closingBeatTiltsWhileDecidingAndBowsOtherwise() {
+        Set<String> validFaces = Set.of("closed_smile", "teary", "teary_frown", "shy_peek", "");
+        for (Role role : Role.values()) {
+            var s = subject(role, 1, 75, 50, 60, 15, 0, 0.0, 0.1, 3L);
+            var puzzled = WheelWaitMath.closingBeat(s, WheelWaitMath.Closing.QUESTIONED);
+            assertEquals(YukkuriAction.THINK, puzzled.clip());
+            assertEquals("confused_small", puzzled.face());
+            assertTrue(puzzled.line().isEmpty());
+            for (var when : new WheelWaitMath.Closing[] {WheelWaitMath.Closing.ATTENDED, WheelWaitMath.Closing.KEPT}) {
+                var beat = WheelWaitMath.closingBeat(s, when);
+                assertEquals(YukkuriAction.BOW, beat.clip());
+                assertTrue(validFaces.contains(beat.face()));
+                assertTrue(beat.line().isEmpty());
             }
         }
     }

@@ -15,6 +15,9 @@ public final class WheelWaitMath {
     /** What the yukkuri decides to do after its questioning beat goes unanswered. */
     public enum AfterQuestion { KEEP_WAITING, WANDER_OFF }
 
+    /** How far the wait had got when it ended normally; picks the closing beat the player reads. */
+    public enum Closing { ATTENDED, QUESTIONED, KEPT }
+
     /** One bounded reaction beat (clip, face, existing dialogue event id or empty). */
     public record Beat(YukkuriAction clip, String face, String line) {}
 
@@ -212,14 +215,33 @@ public final class WheelWaitMath {
         return new Beat(YukkuriAction.THINK, face, "heard");
     }
 
-    /** Brief beat played when the individual decides to wander off on its own. */
+    /**
+     * Hesitation beat played when the individual decides to wander off on its own, before it turns and walks away:
+     * a shy fidget, a bored look-around or a sulk, each with the existing line that fits it.
+     */
     public static Beat leaveBeat(Subject s) {
         if (s.dread() >= OwnerFear.SHRINK_DREAD || s.wariness() >= 0.45 || s.boldness() < 40) {
-            return new Beat(YukkuriAction.TURN, "shy_peek", "");
+            return new Beat(YukkuriAction.SHY, "shy_peek", "wait_impatient");
         }
         if (s.boldness() >= 60 && s.selfControl() < 45) {
             return new Beat(YukkuriAction.LOOK_AROUND, "hmph", "wait_impatient");
         }
-        return new Beat(YukkuriAction.TURN, "pursed", "");
+        return new Beat(YukkuriAction.SULK, "pursed", "sulk_huff");
+    }
+
+    /** How far (blocks) it walks away: a wary body keeps more room, a bold sulky one steps just clear. */
+    public static int departureDistance(Subject s) {
+        double wary = Math.clamp(s.wariness(), 0, 1);
+        double bold = Temperament.ramp(s.boldness(), 20, 80);
+        return Math.clamp((int) Math.round(3.0 + 2.5 * wary + 1.5 * (1.0 - bold)), 3, 6);
+    }
+
+    /**
+     * The beat that closes a normal end, so the player sees the wait finish: a puzzled tilt when it was still deciding,
+     * otherwise a small bow whose face is what it read into the player (close/badged, afraid, wary, plain).
+     */
+    public static Beat closingBeat(Subject s, Closing when) {
+        if (when == Closing.QUESTIONED) return new Beat(YukkuriAction.THINK, "confused_small", "");
+        return new Beat(YukkuriAction.BOW, openingFace(s), "");
     }
 }

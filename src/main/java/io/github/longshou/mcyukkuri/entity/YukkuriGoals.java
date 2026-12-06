@@ -68,6 +68,7 @@ final class YukkuriGoals {
     private HomeTerritoryGoal homeTerritory;
     private TemptGoal tempt;
     private FoodNoticeGoal foodNotice;
+    private HookRescueGoal hookRescue;
     RoamingGoal roaming() { return roaming; }
     Kindness kindness() { return kindness; }
     ForageGoal forage() { return forage; }
@@ -99,7 +100,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(3, landBinding(PresentationGoals.HEADWEAR, owner.headwear()));
         // Fetching its own lost hat outranks the grief that losing it started (the course's peak is 3) and every errand.
         goalSelector.addGoal(2, landBinding(PresentationGoals.SOCIAL, new AccessoryGoal()));
-        var hookRescue = new HookRescueGoal(owner);
+        var hookRescue = this.hookRescue = new HookRescueGoal(owner);
         goalSelector.addGoal(1, hookRescue);
         goalSelector.addGoal(2, owner.kinProtection());
         // A parent pleading for its young in a hand, going to lick it when let go and huddling home with it (above the fright course, 3).
@@ -109,6 +110,9 @@ final class YukkuriGoals {
         goalSelector.addGoal(2, landBinding(PresentationGoals.WEATHER, new Reactions.WeatherGoal(owner)));
         goalSelector.addGoal(1, landBinding(PresentationGoals.LIFE, new FatigueGoal()));
         goalSelector.addGoal(1, new ShellGoal());
+        // A player holding the care wheel open: the body stops and attends, above every errand and every daily goal. It yields
+        // to the urgent reactions above the errands (logged reason) and the selector cannot start those while it holds the flags.
+        goalSelector.addGoal(1, new WheelWaitGoal());
         goalSelector.addGoal(2, new HoldActionGoal());
         goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.FAMILY, new BirthGoal()));
         // Standing round a labouring mate or mother outranks the habitat upkeep (4) and the family routines (5); a search for a missing young, danger and urgent needs still come first (FamilyLife.canAttend).
@@ -279,6 +283,23 @@ final class YukkuriGoals {
         @Override public boolean canContinueToUse(){return owner.shellRetraction().controlsMovement();}
         @Override public boolean requiresUpdateEveryTick(){return true;}
         @Override public void tick(){owner.directNavigation().stop();}
+    }
+    private final class WheelWaitGoal extends Goal {
+        WheelWaitGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        private io.github.longshou.mcyukkuri.interaction.WheelWait wheelWait() { return owner.pet().conscience().wheelWait(); }
+        @Override public boolean canUse() { return wheelWait().claimable(); }
+        @Override public boolean canContinueToUse() {
+            if (!wheelWait().running()) return false;
+            // The selector never runs a same-or-higher-priority goal's canUse while this holds the flags: ask the wait itself.
+            String why = wheelWait().yieldReason(hookRescue.canUse());
+            if (why == null) return true;
+            wheelWait().yieldTo(why);
+            return false;
+        }
+        @Override public void start() { wheelWait().goalStarted(); }
+        @Override public void tick() { wheelWait().tickGoal(); }
+        @Override public void stop() { wheelWait().goalStopped(); }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
     }
     private final class FleeGoal extends Goal {
         private int pinWait;

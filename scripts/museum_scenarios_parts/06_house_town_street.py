@@ -3105,7 +3105,17 @@ _ans_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('ans_bo
              (168, f'yukkuri scenario hold {_ans_pets[2]} off'), (170, f'yukkuri scenario owner_at {_ans_pets[2]} watch'), (180, f'yukkuri scenario care_click {_ans_pets[2]} wheel_sing'),
              # mid-song: the stern question is heard at once and answered inside the bound
              (260, f'yukkuri scenario care_click {_ans_pets[2]} wheel_question'),
-             (340, 'yukkuri scenario tool_operator leave')]
+             # A pet in a looping command pose still stops for the wheel: the pose is dropped and it attends as soon as it is free.
+             (342, f'yukkuri scenario hold {_ans_pets[0]} on'), (346, f'yukkuri scenario owner_at {_ans_pets[0]} watch'),
+             (350, f'yukkuri action {_ans_pets[0]} shy'), (352, f'yukkuri scenario wheel_hold {_ans_pets[0]} on'),
+             (356, f'yukkuri scenario hold {_ans_pets[0]} off'), (372, f'yukkuri scenario wheel_hold {_ans_pets[0]} off'),
+             # A bold impatient pet that does not trust its keeper questions the wait, sulks and walks off on its own; the wheel
+             # closing while it is on its way does not cut the walk.
+             (390, f'yukkuri scenario hold {_ans_pets[1]} on'), (400, f'yukkuri scenario owner_at {_ans_pets[1]} watch'),
+             (404, f'yukkuri scenario care_click {_ans_pets[1]} distrust_owner'),
+             (406, f'yukkuri scenario wheel_hold {_ans_pets[1]} on'), (410, f'yukkuri scenario hold {_ans_pets[1]} off'),
+             (560, f'yukkuri scenario wheel_hold {_ans_pets[1]} off'),
+             (700, 'yukkuri scenario tool_operator leave')]
 
 
 def _answers(window, trace):
@@ -3132,13 +3142,35 @@ def _answers(window, trace):
         return f'The click inside the throttle must be answered with an escalated beat, got {len(throttled)}'
     if len(re.findall(rf'care result; actor=\S+ action=PRAISE success=true', window)) != 1:
         return 'Only the first praise may be performed (the throttled one teaches and gains nothing)'
+    attended = rows(_ans_soft, r'wheel_wait attending after=(\d+) deferred=command player=')
+    if len(attended) != 1 or int(attended[0][1]) > 5:
+        return f'A pet in a command pose must stop and attend as soon as the body is free, got {[m.group(0)[-90:] for m in attended]}'
+    if not rows(_ans_soft, r'wheel_wait started [^\n]*deferred=command player='):
+        return 'The wait must record the command pose that deferred it'
+    closing = rows(_ans_soft, r'wheel_wait closing kind=ATTENDED face=closed_smile clip=bow [^\n]*reason=closed')
+    if len(closing) != 1:
+        return f'Closing before the question must play the small bow with its own face, got {[m.group(0)[-90:] for m in rows(_ans_soft, r"wheel_wait closing ")]}'
+    if not rows(_ans_soft, r'wheel_wait ended reason=closed attended=true'):
+        return 'The normal close must end after its beat'
+    decision = rows(_ans_tough, r'wheel_wait decision=wander_off [^\n]*face=hmph clip=look_around line=wait_impatient')
+    if len(decision) != 1:
+        return f'A bold impatient pet must show its own hesitation before leaving, got {[m.group(0)[-100:] for m in rows(_ans_tough, r"wheel_wait decision=")]}'
+    leaving = rows(_ans_tough, r'wheel_wait leaving stand=\S+ face=hmph shown=(\w+)')
+    if len(leaving) != 1 or leaving[0][1] != 'true':
+        return f'The walk-off must turn into a real walk with the look-back clip, got {[m.group(0)[-90:] for m in leaving]}'
+    ignored = [m.start() for m in re.finditer(rf'\[interaction\][^\n]*uuid={_ans_tough} [^\n]*wheel_wait release_ignored reason=closed', window)]
+    left = [m.start() for m in re.finditer(rf'\[interaction\][^\n]*uuid={_ans_tough} [^\n]*wheel_wait left reason=arrived', window)]
+    if len(ignored) != 1 or len(left) != 1 or ignored[0] > left[0]:
+        return 'A close while it is walking away must not cut the walk'
+    if not rows(_ans_tough, r'wheel_wait ended reason=wandered_off'):
+        return 'The walk-off must end by arriving'
     return None
 
 
 add('pet_answers', 'house', '点轮盘：宠物立刻有回应', '点轮盘：宠物立刻有回应',
     '依次点互动轮盘：对还在冷却的「软」灵梦点两次「唱歌」，它立刻露出不愿意的反应，第二次更明显；「夸夸」它马上有夸奖反应，紧接着再点一下它只会接着演更明显的反应、不会多涨好感；'
-    '对另一只性格不同的灵梦点「唱歌」，拒绝的样子不一样；对胆大的魔理沙先邀请它唱歌，唱到一半点「严厉盘问」：它马上转向你，随后给出盘问的回答。',
-    '约 20 秒', [
+    '对另一只性格不同的灵梦点「唱歌」，拒绝的样子不一样；对胆大的魔理沙先邀请它唱歌，唱到一半点「严厉盘问」：它马上转向你，随后给出盘问的回答。最后按住轮盘不放：正摆着姿势的灵梦立刻停下望着你，关闭时鞠躬收尾；不信任你、胆大又没耐心的灵梦等一阵后哼着走开，走到几步外才停。',
+    '约 35 秒', [
         *_call_court,
         yk('reimu', -6, 3, 'ans_soft', uuid=uid('pet_answers', 'soft'), lead=True, boldness=25, attachment=80, self_control=80,
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'),
@@ -3147,10 +3179,14 @@ add('pet_answers', 'house', '点轮盘：宠物立刻有回应', '点轮盘：�
         yk('marisa', 6, 3, 'ans_bold', uuid=uid('pet_answers', 'bold'), boldness=90, attachment=40, self_control=50,
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:0}'),
         *own('ans_soft'), *own('ans_tough'), *own('ans_bold'), home('ans_soft', -6, 3), home('ans_tough', 0, 3), home('ans_bold', 6, 3)], env=DAY, vantage=(0, 12, 180, 20),
-    smoke=dict(ticks=380, commands=_ans_cmds, verify=_answers, verify_trace=True,
+    smoke=dict(ticks=740, commands=_ans_cmds, verify=_answers, verify_trace=True,
                expect=[r'\[interaction\][^\n]*ack action=question latency=(?:\d|10) ', r'\[interrogation\][^\n]*answer latency=(?:\d|[1-3]\d|4[0-5]) beat=\w+ shown=true',
                        r'\[interaction\][^\n]*event pet_praised ', r'\[interaction\][^\n]*event invite_refuse reason=(?:leisure|fear|occupied) ',
-                       r'\[interaction\][^\n]*ack action=praise latency=0 [^\n]*escalated=true'],
+                       r'\[interaction\][^\n]*ack action=praise latency=0 [^\n]*escalated=true',
+                       r'\[interaction\][^\n]*wheel_wait attending after=\d+ deferred=command ',
+                       r'\[interaction\][^\n]*wheel_wait closing kind=ATTENDED ',
+                       r'\[interaction\][^\n]*wheel_wait decision=wander_off ',
+                       r'\[interaction\][^\n]*wheel_wait left reason=arrived'],
                forbid=[r'penance begin']))
 
 # ====================================================================================================== repeated 问近况 answers by stats (HS-14)
