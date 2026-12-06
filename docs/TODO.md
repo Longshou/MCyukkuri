@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 天气场捕食种场地西侧有深井：被拍飞的孩子掉落摔死（pred_play_contrast） | `.worktrees/wp-field-shaft` | scripts/museum_scenarios_parts/05_weather_predators.py (weather field pred lanes) + field builder TBD |
 
 ## 计划与优先级（12-05）
 
