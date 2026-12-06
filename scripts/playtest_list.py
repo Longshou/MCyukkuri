@@ -191,6 +191,25 @@ def scene_refs(text, scenes, numbers):
     return list(dict.fromkeys(ids))
 
 
+def inbox_scenes(scenes, numbers):
+    """(scene id, card title) of the playtest cards on the review inbox of the main checkout, in card order."""
+    common = subprocess.run(['git', '-C', str(HERE), 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+                            capture_output=True, text=True).stdout.strip()
+    path = Path(common).parent / '.local/previews/inbox/items.json' if common else None
+    try:
+        items = json.loads(path.read_text(encoding='utf-8')) if path else []
+    except (OSError, ValueError):
+        return []
+    out = []
+    for item in items if isinstance(items, list) else []:
+        scene = item.get('scene') or ''
+        sid = scene if scene in scenes else numbers.get(scene)
+        if item.get('kind') == 'playtest' and sid:
+            title = re.sub(r'^[A-Z]{1,2}-?\d{2}\s*', '', item.get('title') or '')
+            out.append((sid, re.sub(r'（[a-z0-9_]+）$', '', title)))
+    return out
+
+
 def recent_feedback(current, scenes, numbers):
     """(scene ids, item texts) of the two latest dated feedback rounds in the TODO (lead.md: only those get listed)."""
     rounds = {m[1] for title, _ in current if (m := FEEDBACK_TITLE.match(title))}
@@ -279,6 +298,12 @@ def menu(current, fresh_texts, scenes, numbers, field_order):
             if RANK[status] < RANK[r['status']]:
                 r['status'] = status
             r['fresh'] = r['fresh'] or text in fresh_texts
+    # New scenes outside the two feedback rounds are listed by the lead as playtest cards on the review inbox (lead.md).
+    for sid, title in inbox_scenes(scenes, numbers):
+        r = by_scene.setdefault(sid, dict(status='已接入待试玩', title=scenes[sid][1],
+                                          watch=watch.get(sid, '') or title[:WATCH_MAX], fresh=False,
+                                          scenes=[dict(id=sid, label=scenes[sid][1], field=scenes[sid][0])]))
+        r['fresh'] = True
     rows += list(by_scene.values())
     return sorted(rows, key=lambda row: (RANK[row['status']], not row['fresh'], order[row['scenes'][0]['id']]))
 
