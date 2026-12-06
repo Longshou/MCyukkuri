@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 摆渡情绪与行事逻辑：不哭脸、岸边做事不必收帽、在船上直接呼唤孩子（用户 12-07 H4、H5） | `.worktrees/wp-ferry-mood` | aquatic/SetOut.java aquatic/LeaveBehind.java aquatic/AquaticGoal.java |
-| 宠物店：玩具在地毯与方块上浮空、捕食种用宠物窝（用户 12-07 SP-13） | `.worktrees/wp-shop-props` | scripts/museum_scenarios_parts/07_town_park_shop.py shop placement |
 
 ## 计划与优先级（12-05）
 
