@@ -290,6 +290,7 @@ public final class ScenarioCommands {
                     var body = yukkuri(c, "target");
                     if (body == null) return 0;
                     body.wildLook().dueNow();
+                    GameplayLog.event(body, "scenario", "look around made due");
                     return 1;
                 })))
                 .then(Commands.literal("house_reset").executes(c -> {
