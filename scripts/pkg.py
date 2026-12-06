@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -26,6 +27,8 @@ SECTION = '## 进行中'
 PUSH_ATTEMPTS = 5
 DOC_REFS = 'scripts/check_doc_refs.py'
 DOC_TRIGGERS = ('scripts/museum_scene_numbers.json', 'scripts/playtest_watch.json')
+# `start --code` leaves the multi-GB art sources out of the checkout; `git sparse-checkout disable` brings them back.
+SPARSE = ('/*', '!/standards/yukkuri-library/', '!/art/source/')
 # Sources of face timelines and of the face geometry the checker reads; a change runs scripts/check_face_fit.py before landing.
 FACE_FIT_SOURCES = ('standards/yukkuri-library/motions/', 'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/',
                     'standards/yukkuri-library/interactions/toilet-contact/', 'standards/yukkuri-library/components/common/face.json',
@@ -51,6 +54,12 @@ def git(cwd, *args, check=True):
 
 def worktree_path(name):
     return MAIN / '.worktrees' / name
+
+
+def sparse_patterns(path):
+    """This worktree's sparse-checkout patterns, or [] when it checks out everything."""
+    done = subprocess.run(['git', 'sparse-checkout', 'list'], cwd=path, text=True, encoding='utf-8', capture_output=True)
+    return done.stdout.splitlines() if done.returncode == 0 else []
 
 
 def require_clean(path, what):
@@ -117,7 +126,12 @@ def cmd_start(args):
     git(MAIN, 'add', TODO)
     git(MAIN, 'commit', '-q', '-m', f'TODO: register {name}')
     git(MAIN, 'push', 'origin', 'HEAD:main')
-    git(MAIN, 'worktree', 'add', '-b', name, str(wt), 'origin/main')
+    if args.code:
+        git(MAIN, 'worktree', 'add', '--no-checkout', '-b', name, str(wt), 'origin/main')
+        git(wt, 'sparse-checkout', 'set', '--no-cone', *SPARSE)
+        git(wt, 'checkout')
+    else:
+        git(MAIN, 'worktree', 'add', '-b', name, str(wt), 'origin/main')
     brief = MAIN / '.local/refactor/briefs' / f'{name}.md'
     if not brief.exists():
         art = ('Art / motion: role file `docs/roles/art.md` (storyboard or concept from the image liaison first, visual review by '
@@ -138,12 +152,20 @@ def cmd_start(args):
 
 
 def dry_copy(name, wt):
-    """Temporary detached copy for land --dry-run; rebasing it cannot move the package branch."""
+    """Temporary detached copy for land --dry-run; rebasing it cannot move the package branch. A sparse package's copy
+    keeps the same sparse patterns, so the dry run costs no more disk than the worktree."""
     tmp = MAIN / '.local/tmp' / f'pkg-dry-{name}'
     if tmp.exists():
         raise Fail(f'temp copy already exists: {tmp}')
     tmp.parent.mkdir(parents=True, exist_ok=True)
-    git(MAIN, 'worktree', 'add', '--detach', str(tmp), git(wt, 'rev-parse', 'HEAD'))
+    commit = git(wt, 'rev-parse', 'HEAD')
+    patterns = sparse_patterns(wt)
+    if patterns:
+        git(MAIN, 'worktree', 'add', '--no-checkout', '--detach', str(tmp), commit)
+        git(tmp, 'sparse-checkout', 'set', '--no-cone', *patterns)
+        git(tmp, 'checkout')
+    else:
+        git(MAIN, 'worktree', 'add', '--detach', str(tmp), commit)
     return tmp
 
 
@@ -154,6 +176,8 @@ def drop_worktree(path):
         git(MAIN, 'worktree', 'prune')
         if path.exists():
             raise Fail(f'cannot remove {path}: {(done.stderr or done.stdout).strip()}')
+    if not path.exists():
+        shutil.rmtree(MAIN / '.local/javac-cache' / path.name, ignore_errors=True)
 
 
 def run_land_smoke(tree, scenes, local_smoke=False):
@@ -196,10 +220,10 @@ def check_tree(tree, scenes, local_smoke=False):
     """Compile check when Java changed, then the requested smoke scenes (never the whole battery)."""
     changed = git(tree, 'diff', '--name-only', 'origin/main...HEAD').splitlines()
     if any(path.endswith('.java') for path in changed):
-        print('java changed: javac_check.sh', flush=True)
-        serial = MAIN / '.local/tools/javac_serial.py'  # one compile at a time machine-wide (a check peaks near 6 GB)
-        command = [sys.executable, str(serial), str(tree)] if serial.is_file() else ['bash', 'scripts/javac_check.sh', str(tree)]
-        if subprocess.run(command, cwd=tree).returncode:
+        print('java changed: javac_check.sh --full', flush=True)
+        # The queue is machine-wide; land always compiles everything, never the worktree's incremental cache.
+        serial = HERE / 'javac_serial.py'
+        if subprocess.run([sys.executable, str(serial), str(tree), '--full'], cwd=tree).returncode:
             raise Fail('javac_check.sh failed')
     if any(path.startswith('scripts/museum_') for path in changed):
         # The launcher builds the playground from museum_scenarios.py; an import-time assertion there stops world generation.
@@ -296,6 +320,10 @@ def json_keys(tree, stage, path):
 def resolve_generated(tree, conflict, main_side):
     """Resolve a conflict whose files are all exporter-written: keep main's version, re-run the exporters that write
     them and stage the fresh output. A file the re-run does not rewrite, or one no exporter declares, stops instead."""
+    if sparse_patterns(tree):
+        # The exporters read the standards sources a `start --code` checkout leaves out; nothing else in land needs them.
+        print('generated conflict: disabling the sparse checkout so the exporters can read standards/ and art/source/', flush=True)
+        git(tree, 'sparse-checkout', 'disable')
     try:
         owners = export.output_owners(conflict)
     except ValueError as error:
@@ -448,6 +476,7 @@ def cmd_land(args):
     if not removed:
         print(f'pkg: worktree directory left over (locked?): {wt}', file=sys.stderr)
     git(MAIN, 'branch', '-d', name)
+    shutil.rmtree(MAIN / '.local/javac-cache' / name, ignore_errors=True)
     notes = archive_notes(name)
     if notes:
         print(f'archived {len(notes)} package note(s) to {notes[0].parent.parent.relative_to(MAIN)}')
@@ -599,6 +628,7 @@ def main():
     p.add_argument('--title', required=True)
     p.add_argument('--files', required=True)
     p.add_argument('--art', action='store_true', help='art/motion package: brief points at docs/roles/art.md')
+    p.add_argument('--code', action='store_true', help='sparse worktree without standards/yukkuri-library/ and art/source/')
     p.set_defaults(run=cmd_start)
     p = sub.add_parser('land', help='rebase, check, smoke, drop the TODO row, push, fast-forward main, remove worktree')
     p.add_argument('name')
