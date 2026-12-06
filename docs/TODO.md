@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 捕食种戏弄新动作代码 2b：叼起小猎物再摔下 | `.worktrees/wp-pred-tease-lift-drop` | predator/PredatorLife.java predator/PredatorPlayMove.java family/ParentCarry.java motor/action/Release.java entity/YukkuriEntity.java entity/YukkuriComponents.java entity/presentation/PresentationArbiter.java mind/MindLife.java scripts/museum_scenarios_parts/05_weather_predators.py |
 
 ## 计划与优先级（12-05）
 
