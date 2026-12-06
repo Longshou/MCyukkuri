@@ -67,6 +67,8 @@ JOB_WEIGHTS = {
     'demo': 2,
 }
 # Warm VMs kept alive per machine kind; a job with no free slot starts one until this maximum.
+# The sums match the account's Colab limit of 5 concurrent sessions (measured 2026-12-06); a sixth
+# allocation is refused and the job waits for a slot on the existing VMs instead.
 DEFAULT_MAX_VMS = {
     'highmem': 2,
     'l4': 3,
