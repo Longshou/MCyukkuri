@@ -748,8 +748,12 @@ def _verify_tease_drop(window, trace):
         fall = at[1] - hold[landed]['p'][1]
         if not 1.5 <= fall <= 3.5:
             return f'The child fell {fall:.2f} blocks, not from the hold height: {prey}'
-        if not any(math.dist(hold[t]['p'], hold[landed]['p']) > .5 for t in hold if landed < t <= landed + 60):
-            return f'The dropped child did not bolt from where it landed: {prey}'
+        # The landing fright is the bolt itself; a weak crawler may still cover little ground, so the choice to flee is
+        # read from the threat goal, and the trace only has to show it really left the drop spot.
+        if not re.search(line('threat', prey, rf'flight away [^\n]* danger={pred} '), window[drop.end():]):
+            return f'The dropped child never bolted from its landing: {prey}'
+        if not any(math.dist(hold[t]['p'], hold[landed]['p']) > .2 for t in hold if landed < t <= landed + 60):
+            return f'The dropped child did not leave where it landed: {prey}'
         drops.append((drop_tick, pred, prey))
     if not drops:
         return 'No playful lift-and-drop happened'
