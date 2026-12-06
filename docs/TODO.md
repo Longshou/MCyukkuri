@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 台词：摆渡的平静等待与船上招呼（用户 12-07 H4、H5） | `.worktrees/wp-ferry-lines` | dialogue sources for wait/call events; aquatic call event wiring |
 
 ## 计划与优先级（12-05）
 
