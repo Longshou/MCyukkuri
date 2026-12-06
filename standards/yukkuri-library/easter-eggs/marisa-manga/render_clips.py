@@ -9,9 +9,10 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import quiet
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..', '..', 'scripts'))
+import headless_server
 
-quiet.apply()
+headless_server.below_normal_priority()
 args = sys.argv[sys.argv.index('--') + 1:]
 OUT = args[0]
 ONLY = args[args.index('--only') + 1].split(',') if '--only' in args else None

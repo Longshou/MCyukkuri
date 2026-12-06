@@ -78,7 +78,7 @@ def client_command(runtime, java, instance, mod, output, size):
     cp[1] = os.pathsep.join(str(mod) if Path(entry) == runtime / 'mod' else entry for entry in cp[1].split(os.pathsep))
     prog = server.read_args_file(runtime / 'clientRunProgramArgs.txt')
     prog[prog.index('--gameDir') + 1] = str(instance)
-    return ([str(java), '-Xmx6G'] + server.quiet_jvm_args() + vm + cp + [f'-Dfml.modFolders=mcyukkuri%%{mod}',
+    return ([str(java), '-Xmx6G'] + vm + cp + [f'-Dfml.modFolders=mcyukkuri%%{mod}',
             '-Dmcyukkuri.capture=true', f'-Dmcyukkuri.capture.output={output}',
             'net.neoforged.devlaunch.Main'] + prog + ['--mixin', 'mcyukkuri.capture.mixins.json',
             '--username', 'CapturePlayer', '--width', str(width), '--height', str(height),
@@ -113,7 +113,7 @@ def main():
     parser.add_argument('--vantage', action='store_true', help='Use the fixed visitor view checked by the server, without follow/observe cameras')
     parser.add_argument('--no-wait', action='store_true', help="Refuse instead of waiting while the user's museum client runs")
     parser.add_argument('--view', action='append', help='Capture only this declared full view ID; repeatable')
-    parser.add_argument('--slots', type=int, help=f'Machine-wide limit of smoke/capture servers (default {slots.BUSY_SLOTS} on weekdays 03:00-19:00, else {slots.QUIET_SLOTS})')
+    parser.add_argument('--slots', type=int, help=f'Machine-wide limit of smoke/capture servers (default {slots.SLOTS})')
     parser.add_argument('--sample-window', type=int, nargs=3, metavar=('FIRST', 'LAST', 'STEP'),
                         help='Capture only this tick interval; does not change scene preparation or behaviour')
     parser.add_argument('--tick-rate', type=float, default=20, help='Capture server ticks per second (1 <= rate <= 20)')

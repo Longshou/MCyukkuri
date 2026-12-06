@@ -479,9 +479,6 @@ def main():
         ap.error('--dry-run requires --register')
     if args.jobs < 1 or (args.jobs != 1 and not args.check):
         ap.error('--jobs must be positive and requires --check for concurrent execution')
-    cpus = server.quiet_cpus()
-    if cpus:
-        args.jobs = min(args.jobs, len(cpus))
     args.report = args.report.resolve()
     if args.beats:
         args.beats = args.beats.resolve()

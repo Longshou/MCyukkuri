@@ -10,7 +10,6 @@
 | 导出（Export） | `<py> scripts/export.py --rebuild-motion` / `motion <片段> --beats beats.txt --model <形态>` | 重建动作族并做倾角门槛、节拍渲染条与姿态核对 | [统一导出与登记入口](#统一导出与登记入口) |
 | 检查（Check） | `bash scripts/javac_check.sh [工作树]` / `<py> scripts/pkg.py land <名>` | 纯 javac 编译加单元测试，以及包合入全链路检查 | [静态检查与包生命周期](#静态检查与包生命周期) |
 | 检查（Check） | `python scripts/check_doc_refs.py --check` / `check_architecture.py --check` / `check_prop_meshes.py --check` / `check_face_fit.py --check` | 死链、Java 架构守卫、道具网格闪烁与表情时间线只读检查 | [静态检查与包生命周期](#静态检查与包生命周期) · [架构建议检查](#架构建议检查) |
-| 运行环境（Quiet） | `<py> scripts/quiet_mode.py on [--cpus 12-15]` / `off` / `status` | 用户玩游戏时把代理重活（冒烟、截图、导出、预览渲染、Blender）压到少数 CPU 的空闲优先级 | [静默模式](#静默模式) |
 | 试玩场（Museum） | `<py> scripts/smoke_museum.py --worktree <工作树> <场景ID...>` / `--repeat N --compare` / `--layout` | 无头试玩场冒烟、命运检查、基线对比与初态布局校验 | [试玩场冒烟与基线](#试玩场冒烟与基线) · [追踪与冒烟观察](#追踪与冒烟观察) |
 | 试玩场（Museum） | `<py> scripts/build_museum_full.py --install` / `check_museum_pack.py` / `playtest_list.py` / `feedback_intake.py` | 重建试玩世界、离线核对数据包、生成待试玩清单与反馈入档 | [试玩场生成与场景登记](#试玩场生成与场景登记) · [试玩清单与反馈入档](#试玩清单与反馈入档) |
 | 截图（Capture） | `python scripts/capture_museum.py --worktree <工作树> <场景ID...>` / `capture_review.py` / `demo_record.py` | 隐藏客户端多视角截图、菜单截图、姿态取证、交互自动录像与 AI 可读性审图 | [隐藏客户端截图与审图](#隐藏客户端截图与审图) · [客户端卡顿录制](#客户端卡顿录制) |
@@ -22,7 +21,6 @@
 - [统一导出与登记入口](#统一导出与登记入口)（统一导出、动作节拍门槛、分片登记、动作分级、标准库验证与人类世界村庄检查）
 - [追踪与冒烟观察](#追踪与冒烟观察)（trace 日志、演出导出、姿态协议、时间线、`smoke_checks.py`、场景观察契约与校准资格）
 - [静态检查与包生命周期](#静态检查与包生命周期)（架构检查、死链检查、道具网格与表情适配、`javac_check.sh`／`javac_serial.py`、`safe_edit.py` 与 `pkg.py`）
-- [静默模式](#静默模式)（`quiet_mode.py` 开关、空闲优先级与 CPU 限定、冒烟与截图名额降为 1）
 - [试玩场冒烟与基线](#试玩场冒烟与基线)（`smoke_museum.py`、名额与清理、`smoke_fate.py`、基线对照、`--layout`、[Colab 冒烟](#colab-冒烟)与[Colab 截图与录像](#colab-截图与录像)）
 - [隐藏客户端截图与审图](#隐藏客户端截图与审图)（`capture_museum.py`、菜单与望远镜截图、`pose.jsonl` 取证、`capture_review.py` 与 [客户端卡顿录制](#客户端卡顿录制)）
 - [架构建议检查](#架构建议检查)（词法检查范围、重构守卫与 `architecture_exceptions.json` 许可规则）
@@ -96,17 +94,13 @@ SPAWN 保留 0.0625 格地面支撑容差、碰撞与初始卡墙检查。悬挂
 
 `bash scripts/javac_check.sh [工作树] [--full] [最大行数]` 用本机 JDK 直接 javac 编译主源码（不带参数时检查脚本所在的检出，在工作树里运行就检查该工作树），并运行脚本所列各包的纯 Java 单元测试；不经 Gradle、不启动游戏。默认增量：按 `.local/javac-cache/<工作树>/` 的类缓存，只编译相对上次成功编译内容有变的源文件，以及提到这些类名的文件；源文件被删除时先删它的类文件，增量编译失败后全量重编一次，所以陈旧缓存不会报假错。`--full` 全量编译，`pkg.py land` 与它的 dry run 始终全量。依赖 `.local/tools/` 下的 JDK 与 JUnit 控制台 jar，以及主检出里已有的 `build/moddev`、`.local/gradle-home` 依赖 jar。只作提交前自查，不替代 CI，也不算试玩验收。
 
-`<py> scripts/javac_serial.py <工作树> [--full] [最大行数]` 是全机 javac 队列：同时只跑一个编译，工作日 3:00–19:00 两个；排队者按先来后到取号（`.local/tmp/javac-queue/`），90 秒没更新的号与 15 分钟前的锁视为失效。低于正常优先级运行，存在 `HOLD-NO-BUILD` 时拒绝编译。`javac_check.sh` 不在队列内时会自动经它运行，`pkg.py land` 的编译也走它；旧路径 `.local/tools/javac_serial.py` 只是转发到本脚本的桩。
+`<py> scripts/javac_serial.py <工作树> [--full] [最大行数]` 是全机 javac 队列：同时最多两个编译；排队者按先来后到取号（`.local/tmp/javac-queue/`），90 秒没更新的号与 15 分钟前的锁视为失效。低于正常优先级运行，存在 `HOLD-NO-BUILD` 时拒绝编译。`javac_check.sh` 不在队列内时会自动经它运行，`pkg.py land` 的编译也走它；旧路径 `.local/tools/javac_serial.py` 只是转发到本脚本的桩。
 
 `python scripts/update_museum_runtime.py --run <run-id>` 为已有试玩配置安装覆盖当前检出的成功 CI 运行包：Build 只在推送范围改动 `build.yml` 的 `on.push.paths` 时触发、跑在推送末端，所以运行的提交可以是检出的祖先（只改文档的推送没有自己的 Build）；所选运行须是 main 的 Build，其提交在检出历史内且与检出在这些路径上完全一致，运行包与配置记录该 Build 提交。不编译、不启动游戏，在实际游玩的机器执行；安装并读回配置后删除旧运行包，仍被运行中的冒烟或截图引用的目录保留到下次更新（规则见[总负责人](../docs/roles/lead.md#合入与运行包)）。
 
 `<py> scripts/safe_edit.py replace <文件> <旧文本> <新文本>`（多行文本用 `--old-from-file`／`--new-from-file`）按精确匹配改文件的一处：旧文本必须恰好出现一次，匹配 0 次或多次都不写入并返回非零；写入时保留原文件的换行风格（CRLF／LF，混合换行与孤立 `\r` 直接拒绝）、UTF-8 编码（原文件有 BOM 才写 BOM）与结尾换行。用于代理改源码与文档，代替 `sed` 和临时脚本：Windows 下它们会丢掉 `\r`、把 UTF-8 写成 ANSI 代码页、吃掉文件结尾换行（曾把待办截成 11 行）。
 
 `<py> scripts/pkg.py <命令>`（`PYTHONUTF8=1`）是总负责人的包生命周期入口，出错即停并给出原因，不静默兜底：`start <名> --title <条目> --files <主要文件> [--art] [--code]` 要求主检出干净，`pull --ff-only`，在待办“进行中”表加行并以 `TODO: register <名>` 推送，基于 `origin/main` 建 `.worktrees/<名>`，缺省时写 `.local/refactor/briefs/<名>.md` 骨架（`--art` 加 `docs/roles/art.md` 指引；`--code` 建不带 `standards/yukkuri-library/` 与 `art/source/` 的稀疏工作树，需要其中文件时在该工作树运行 `git sparse-checkout disable`）；`land <名> [--scene ID ...] [--local-smoke] [--dry-run]` 要求工作树干净，把 `origin/main` 并入（已包含则跳过；分支含合并提交时用 merge，避免逐个重放美术提交在生成文件上冲突；否则 rebase）；并入时冲突文件若全是导出器写的（清单 `OUTPUTS` 与导出器表同在 `scripts/export.py`），取 `origin/main` 版本、重跑所属导出器（`export.py` 的族连同注册表汇总）并 `git add` 后继续，逐个提交重复（稀疏工作树先 `git sparse-checkout disable` 并打印，导出器要读 `standards/` 与 `art/source/`）；冲突含手改源文件，或重跑没改写某个冲突文件、写出了 `OUTPUTS` 未声明的文件，或冲突的 JSON 对象里分支相对合并基新增的顶层键在重跑后丢失（语言文件、`sounds.json` 也有手加的键）时，中止并入并还原分支，点名单文件交人处理；改动含 Java 时跑 `javac_check.sh --full`，列出场景默认调用本工作树的 `colab_smoke.py --worktree` 走远端热池（加 `--local-smoke` 改跑本机 `smoke_museum.py`；Colab 重试分配失败或不可用时大声告警并回退本机 `smoke_museum.py`，真实场景失败直接中止并返回原退出码），`--dry-run` 把上述全部检查移到 `.local/tmp/pkg-dry-<名>` 的临时 detached 副本上（不动该包分支，稀疏包沿用它自己的稀疏模式，检查完删除副本），通过后不推送、不改行、不删工作树；否则以 `TODO: <名> landed` 删除进行中行，`git push origin HEAD:main`（被拒且 `origin/main` 已前进时 fetch、把这些落地提交 rebase 到新的 `origin/main`、重跑 `javac_check.sh` 后再推，不重跑冒烟；失败后重跑 `land <名>` 从已有的落地提交继续，不因进行中行已删而拒绝），快进主检出，移除工作树（占用时 `git worktree prune` 重试，仍失败则报告残留路径）并删除本地分支和 `.local/javac-cache/<名>/`，打印推送提交；`runtime [--commit <sha>] [--dry-run]` 等覆盖该提交（默认 `origin/main`，只改文档的提交不触发 Build，改用最近一次构建路径与检出一致的 Build；等待期间 `origin/main` 前进、或该 Build 被更新的推送取消时，就改等新提交）的 Build 完成，失败打印日志尾部，成功后等试玩客户端关闭（运行中的冒烟与截图不妨碍更新，它们继续用旧包），再快进主检出并运行 `update_museum_runtime.py --run <run-id>`（`--dry-run` 在此之前停止），适合合入后后台运行；`status` 每包一行（工作树、分支、领先 `origin/main` 的提交数、未提交文件数、报告 STATUS 行、待办行是否存在），并列出行无工作树、工作树无行、报告 DONE 但未合入。改动含 Markdown 或场景登记（`museum_scene_numbers.json`、`playtest_watch.json`）时，`land` 先运行 `check_doc_refs.py --check` 只查该包改动的这些文件，有发现即停止；全库检查用其 `--all`。推送成功后把该包的任务说明、报告及两者的 `-review` 副本移到 `.local/archive/refactor/<yyyy-mm>/` 下的 `briefs/`、`reports/`，共享笔记 `_*.md` 不动。
-
-## 静默模式
-
-`<py> scripts/quiet_mode.py on [--cpus 12-15] | off | status` 开关全机静默模式：`on` 在主检出写 `.local/quiet-mode.json`（`--cpus` 取逻辑 CPU 区间，默认最后四个），`off` 删除该文件，`status` 读回，所有工作树共用这一文件。开启后冒烟、截图、`pkg.py` 与 `javac_serial.py` 入口，以及导出（`export.py` 及其导出器、`export_motion_corrections.py`）、预览渲染（`preview.py` 的渲染条与录像）、`pose_check.py` 和 Blender 无界面入口（`standards/yukkuri-library/easter-eggs/marisa-manga/` 的 `make.py`、`render_clips.py`）调用的 `headless_server.below_normal_priority()` 改为空闲优先级并把进程限定到这些 CPU，子进程继承；`export.py --check --jobs` 的并发数与该 Blender 入口的渲染线程另压到 `len(quiet_cpus())`，冒烟服务器与截图客户端另加 `-XX:ActiveProcessorCount`，`javac_check.sh` 给 javac（`-J`）和测试 JVM 加 `-XX:ActiveProcessorCount`、`-XX:ParallelGCThreads=2`、`-XX:CICompilerCount=2`；冒烟与截图的全机名额降为 1（`MCY_SMOKE_SLOTS` 仍可覆盖）。关闭后恢复原来的低于正常优先级与按时间取名额。
 
 ## 试玩场冒烟与基线
 

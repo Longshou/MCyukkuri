@@ -9,9 +9,10 @@ import bpy, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import quiet
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..', '..', 'scripts'))
+import headless_server
 
-quiet.apply()
+headless_server.below_normal_priority()
 args = sys.argv[sys.argv.index('--') + 1:]
 OUT = os.path.abspath(args[0])
 os.makedirs(OUT, exist_ok=True)
