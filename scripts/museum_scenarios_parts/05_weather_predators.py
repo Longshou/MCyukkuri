@@ -287,13 +287,13 @@ _PREY_BASE_SIGHT = 13.5 + .1
 _MAX_VIGILANT_SIGHT = 20 + .5
 
 
-def _vigilant_alarm_bound(window, prey_uuid):
+def _vigilant_alarm_bound(window, prey_uuid, base_sight=_PREY_BASE_SIGHT):
     """Every alarm this prey raises must honour its actual sight (perception/Vigilance, project design 张望=警戒):
     an unvigilant alarm stays within the body's 13.5-block sight (M4 negative control: a leaked range bonus shows up
     as an unvigilant alarm past it), a vigilant one within the shared 20-block cap. No hard count on how many alarms,
     or which way any one of them goes."""
     for vigilant, d in re.findall(rf'\[threat\] reimu #\d+ uuid={prey_uuid} [^\n]* alarm threat #\d+ vigilant=(true|false) d=([\d.]+)', window):
-        bound = _MAX_VIGILANT_SIGHT if vigilant == 'true' else _PREY_BASE_SIGHT
+        bound = _MAX_VIGILANT_SIGHT if vigilant == 'true' else base_sight
         if float(d) > bound:
             return f'alarm threat vigilant={vigilant} d={d} exceeds its sight bound {bound}'
     return None
@@ -335,37 +335,69 @@ add('pred_range', 'weather', '饥饿芙兰远远飞来追猎灵梦', '饥饿芙�
     reads=[('读远猎', f'yukkuri status {sel("range_pred")} raw'), ('读远猎猎物', f'yukkuri status {sel("range_prey")} raw')])
 
 
-def _verify_watch_alarm(window):
-    uuid_text = _uuid_text('pred_range_watch', 'watch_prey')
-    alarms = re.findall(rf'\[threat\] reimu #\d+ uuid={uuid_text} [^\n]* alarm threat #\d+ vigilant=(true|false) d=([\d.]+)', window)
+# WT-18: two staged pairs, one real look-around each (WildLookAroundGoal made due by `scenario look_around`, not a commanded clip).
+# Both prey: intelligence 80 (unvigilant sight 16.0), boldness 45 (cone half angle ~93 degrees, watch triangle ~52 degrees, head
+# sweep +-60 degrees), so the longest vigilant sight is the shared 20-block cap. The front prey faces its Flandre 19.5 blocks
+# away: only the lengthened sight ahead can see it that far (16.0 -> 20), and it then stands startled for a beat before it
+# runs. The turned-away prey has its back to its Flandre: the sweep (60) plus the cone (93) reaches 153 degrees at most, so
+# the Flandre behind (180) is only noticed when it is within the 2.5-block near zone.
+_WATCH_BASE_SIGHT = 16.0 + .1
+_WATCH_NEAR = 2.5 + 1.0
+
+
+def _watch_lines(window, prey_uuid, what):
+    return re.findall(rf'\[threat\] reimu #\d+ uuid={prey_uuid} t=(\d+) [^\n]* {what}', window)
+
+
+def _verify_watch_cone(window):
+    front, back = _uuid_text('pred_range_watch', 'watch_prey'), _uuid_text('pred_range_watch', 'turn_prey')
+    for name, uuid_text in (('front', front), ('turned-away', back)):
+        if not _watch_lines(window, uuid_text, 'look around sweep='):
+            return f'The {name} prey never looked around (no [threat] look around sweep line)'
+    alarms = re.findall(rf'\[threat\] reimu #\d+ uuid={front} [^\n]* alarm threat #\d+ vigilant=(true|false) d=([\d.]+)', window)
     if not alarms:
-        return 'No alarm threat logged for the watching prey'
-    # The proof of the feature: an alarm the prey could not have raised without the widened range (its unvigilant
-    # sight reaches 13.5 blocks; the staged Flandre spawns 16.3 blocks away and is first seen inside the widened band).
-    if not any(vigilant == 'true' and float(d) > _PREY_BASE_SIGHT for vigilant, d in alarms):
-        return 'The look-around did not widen the prey\'s alarm range (no vigilant=true alarm past its unvigilant sight)'
-    return _vigilant_alarm_bound(window, uuid_text)
+        return 'No alarm threat logged for the front prey'
+    # The proof of the feature: an alarm the front prey could not have raised without the lengthened sight ahead (its
+    # unvigilant sight reaches 16.0 blocks; the staged Flandre takes off 19.5 blocks away).
+    if not any(vigilant == 'true' and float(d) > _WATCH_BASE_SIGHT for vigilant, d in alarms):
+        return 'The look-around did not lengthen the front prey\'s sight (no vigilant=true alarm past its unvigilant sight)'
+    if problem := _vigilant_alarm_bound(window, front, _WATCH_BASE_SIGHT):
+        return problem
+    # The startle beat: the front prey stands startled (logged with its hold) and the flight follows only after it.
+    startles = re.findall(rf'\[threat\] reimu #\d+ uuid={front} t=(\d+) [^\n]* startle before flight threat #\d+ hold=(\d+) d=([\d.]+)', window)
+    if not startles:
+        return 'The front prey spotted the Flandre while watching but showed no startle beat before running'
+    at, hold, _ = startles[0]
+    flights = [int(t) for t in _watch_lines(window, front, 'flight away') if int(t) >= int(at)]
+    if not flights or not int(hold) <= flights[0] - int(at) <= int(hold) + 10:
+        return f'The flight did not follow the startle beat (hold={hold}, flights after it at {flights[:2]}, startle at {at})'
+    # The turned-away prey: its back is not covered, so it only notices the Flandre at the near zone (or never, bitten first).
+    for vigilant, d in re.findall(rf'\[threat\] reimu #\d+ uuid={back} [^\n]* alarm threat #\d+ vigilant=(true|false) d=([\d.]+)', window):
+        if float(d) > _WATCH_NEAR:
+            return f'The turned-away prey noticed the Flandre behind it at d={d} (vigilant={vigilant}), past the near zone'
+    return None
 
 
-add('pred_range_watch', 'weather', '张望中的灵梦更早察觉远处的芙兰', '张望中的灵梦更早察觉远处的芙兰',
-    '灵梦张望正撞上芙兰饿后起飞；芙兰在约 16 格外停着：这段距离正好超出灵梦平时的视距（13.5 格）、落在警戒放宽的范围里（至多 16.48 格），张望让她提早察觉，读日志里的 vigilant 与 d',
-    '约 20 秒', [
-        yk('reimu', -8.15, 0, 'watch_prey', uuid=uid('pred_range_watch', 'watch_prey'), yaw=-90, **pair_ready()),
-        yk('flandre', 8.15, 0, 'watch_pred', yaw=90, lead=True, nutrition=100, energy=100)],
-    # Staged, not natural (RoamingGoal could occupy the shared MOVE/LOOK flags for its whole first stroll and starve
-    # WildLookAroundGoal of a turn before the hunt is over): both the hunger drop and the look-around clip fire at the
-    # same scheduled instant (late, +40 ticks) so the vigilance window opens right as the hunt begins. LOOK_AROUND
-    # loops (YukkuriAction.java:54), so Reactions.Threat.alarmable()'s !isCommandPlaying() would never clear on its
-    # own; a Retry clears it back to idle 10 ticks later (two PerceptionScan cadences, so the clip is observed and the
-    # window recorded before the clear), inside the clip's own first scan window and well before the predator closes.
-    late=[set_status('watch_pred', 'needs.nutrition', 10), f'yukkuri action {sel("watch_prey")} look_around',
-          Retry(f'yukkuri action {sel("watch_prey")} idle', sel('watch_prey'), tries=1, first=10)],
-    env=DAY, spot='pred', vantage=(0, 16),
-    reads=[('读张望中的灵梦', f'yukkuri status {sel("watch_prey")} raw')],
-    smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_watch_alarm,
-               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_range_watch", "watch_prey")} ',
+def _watch_pair(prey, pred, z, facing_yaw, lead=False):
+    return [yk('reimu', -9.75, z, prey, uuid=uid('pred_range_watch', prey), yaw=facing_yaw, intelligence=80, boldness=45, **pair_ready()),
+            yk('flandre', 9.75, z, pred, yaw=-facing_yaw, lead=lead, nutrition=100, energy=100)]
+
+
+add('pred_range_watch', 'weather', '张望只看远正前方：前面来的先被发现，背后来的要到贴身', '张望只看远正前方：前面来的先被发现，背后来的要到贴身',
+    '两只灵梦同时左右扫头张望，各有一只芙兰饿后起飞：面朝芙兰的那只在约 19.5 格外（超出平时视距 16 格）就发现了，先惊愕站定一拍再逃；背对芙兰的那只发现不了身后的芙兰，要到贴身 2.5 格内才察觉；读日志里的 look around、alarm、startle',
+    '约 20 秒', _watch_pair('watch_prey', 'watch_pred', -6, -90, lead=True) + _watch_pair('turn_prey', 'turn_pred', 6, 90),
+    # The look-around is the real WildLookAroundGoal: `scenario look_around` only makes it due, and it starts the moment the
+    # scenario hold ends (it is registered before RoamingGoal, so a due look goes before the first stroll). Both hungers drop
+    # at the same scheduled instant (late, +40 ticks, while the bodies are still held) so the hunts begin as the looks do.
+    late=[set_status('watch_pred', 'needs.nutrition', 10), set_status('turn_pred', 'needs.nutrition', 10),
+          f'yukkuri scenario look_around {sel("watch_prey")}', f'yukkuri scenario look_around {sel("turn_prey")}'],
+    env=DAY, spot='pred', vantage=(0, 20),
+    reads=[('读面朝芙兰的灵梦', f'yukkuri status {sel("watch_prey")} raw'), ('读背对芙兰的灵梦', f'yukkuri status {sel("turn_prey")} raw')],
+    smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_watch_cone,
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_range_watch", prey)} ',
                                 match=r'cause=(?:mob\b|generic internal=leak\b)',
-                                why='the watching prey flees the predator it spotted and may still be run down and killed')]))
+                                why='the watching prey flees the predator it spotted (or never sees the one behind it) and may be run down and killed')
+                           for prey in ('watch_prey', 'turn_prey')]))
 
 add('pred_spent', 'weather', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下',
     '无家的芙兰饥饿（营养 10）、体力 23，附近既无猎物也无遗体：她不发呆，落地慢步巡游找食；体力随之降到她的休息线（15–20，胆量 50 约 17.5）以下，就地躺下睡足一觉（约 20 秒），醒来体力回满再接着找食',
