@@ -4,9 +4,13 @@
 Keeps up to a per-kind maximum of warm sessions (``highmem`` CPU and ``l4`` GPU) across all
 worktrees on this PC, coordinated by file locks under ``<main>/.local/colab-pool/``:
 
-- A job claims a free slot on any warm VM of its kind; with none free it starts another VM
+- A job claims a free slot on any warm VM of its kind from state.json alone (a VM verified within its
+  idle limit needs no CLI probe); with none free and a real shortage it starts another VM
   (one-time setup: sparse clone, Gradle cold artifacts, Linux runtime assembly, and for L4:
-  Xvfb + VirtualGL NVIDIA EGL + fonts) until the per-kind maximum, then queues FIFO.
+  Xvfb + VirtualGL NVIDIA EGL + fonts) until the per-kind maximum, then queues FIFO. CLI calls of
+  the wait loop (list, probe, allocate) are rate-limited across all local callers through state.json,
+  and a local CLI that cannot start (NT status exit codes) is retried and reported as such, never read
+  as a dead VM or a Colab refusal.
 - Parallel jobs on one VM run as detached processes in isolated git worktrees and instance dirs,
   capped per VM by measured CPU/RAM budget (smoke 1 slot, capture/demo 2 slots). Captures and
   demos take the machine-global capture lock, so one runs per VM and parallel ones need a VM each.
@@ -111,11 +115,31 @@ ALLOC_FAIL_COOLDOWN_S = 120.0  # after a refused allocation, queue on the existi
 JSON_SENTINEL = 'MCY_POOL_JSON:'
 CONNECTION_LOST_RC = 75  # streamed exec lost its websocket to the VM (the remote cell may keep running)
 SETUP_ATTEMPTS = 3
-_alloc_failed_at = {}  # kind -> time.monotonic() of the last refused allocation
+# A CLI process that dies at start (NT status such as 0xC0000142) never reached Colab: retry it with this backoff.
+LOCAL_LAUNCH_ATTEMPTS = 4
+LOCAL_LAUNCH_BACKOFF_S = (2, 5, 10)
+# Every local caller shares these intervals through state.json, so N waiters cost one list/probe per interval.
+CLI_REFRESH_S = 60.0
+# After an allocation whose CLI never started: wait this long (by consecutive failure count) before the next try.
+LOCAL_ALLOC_BACKOFF_S = (30, 60, 120, 240, 300)
+LOCAL_ALLOC_GIVE_UP = 6  # consecutive local failures with no ready VM to wait for end the wait with an error
 
 
 class ColabUnavailableError(RuntimeError):
     """Raised when Colab CLI is missing or VM allocation fails after retries (eligible for local fallback)."""
+
+
+class LocalCliError(ColabUnavailableError):
+    """The local Colab CLI process could not start (OS-level failure); Colab itself was never reached."""
+
+
+class AllocationNotStarted(LocalCliError):
+    """``colab new`` never started, so no VM exists for the reserved name."""
+
+
+def is_local_launch_failure(rc):
+    """True for a Windows NT status exit code (0xC0000142 and the like): the process died before it ran."""
+    return os.name == 'nt' and rc is not None and (rc & 0xFFFFFFFF) >= 0xC0000000
 
 
 # ---------------------------------------------------------------------------
@@ -1183,30 +1207,56 @@ def _kill_proc_tree(proc):
         pass
 
 
+def cli_attempts(what, run_once):
+    """Call ``run_once() -> (rc, result)`` and return ``result``, retrying a CLI that failed to start.
+
+    A launch failure (the process died at start, or could not be created) says nothing about Colab or the
+    VM, so it is retried with backoff and finally raised as LocalCliError, never reported as a refusal.
+    """
+    failure = ''
+    for attempt in range(LOCAL_LAUNCH_ATTEMPTS):
+        try:
+            rc, result = run_once()
+            failure = f'exit {rc}' if is_local_launch_failure(rc) else ''
+        except OSError as exc:
+            failure = repr(exc)
+        if not failure:
+            return result
+        if attempt + 1 < LOCAL_LAUNCH_ATTEMPTS:
+            wait_s = LOCAL_LAUNCH_BACKOFF_S[min(attempt, len(LOCAL_LAUNCH_BACKOFF_S) - 1)]
+            print(f'[colab-pool] Local Colab CLI failed to start for `{what}` ({failure}); retrying in {wait_s}s',
+                  file=sys.stderr, flush=True)
+            time.sleep(wait_s)
+    raise LocalCliError(f'the local Colab CLI cannot start for `{what}` ({failure}); this is the local process, '
+                        f'not a Colab refusal')
+
+
 def run_colab(*args, capture=False, check=True, env=None, timeout=None):
     cmd = colab_cmd(*args)
     spawn = {} if os.name == 'nt' else {'start_new_session': True}
-    if capture:
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                text=True, encoding='utf-8', errors='replace', env=env, **spawn)
+
+    def run_once():
+        if capture:
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                    text=True, encoding='utf-8', errors='replace', env=env, **spawn)
+            try:
+                out, err = proc.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                _kill_proc_tree(proc)
+                raise
+            return proc.returncode, subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+        proc = subprocess.Popen(cmd, env=env, **spawn)
         try:
-            out, err = proc.communicate(timeout=timeout)
+            rc = proc.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             _kill_proc_tree(proc)
             raise
-        res = subprocess.CompletedProcess(cmd, proc.returncode, out, err)
-        if check and res.returncode != 0:
-            raise subprocess.CalledProcessError(res.returncode, cmd, output=out, stderr=err)
-        return res
-    proc = subprocess.Popen(cmd, env=env, **spawn)
-    try:
-        rc = proc.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        _kill_proc_tree(proc)
-        raise
-    if check and rc != 0:
-        raise subprocess.CalledProcessError(rc, cmd)
-    return subprocess.CompletedProcess(cmd, rc)
+        return rc, subprocess.CompletedProcess(cmd, rc)
+
+    res = cli_attempts(args[0] if args else 'colab', run_once)
+    if check and res.returncode != 0:
+        raise subprocess.CalledProcessError(res.returncode, cmd, output=res.stdout, stderr=res.stderr)
+    return res
 
 
 def parse_usage(text):
@@ -1224,7 +1274,7 @@ def get_usage(env=None):
     try:
         res = run_colab('usage', capture=True, check=False, env=env, timeout=60)
         return parse_usage(res.stdout + '\n' + res.stderr)
-    except (OSError, subprocess.SubprocessError) as exc:
+    except (OSError, subprocess.SubprocessError, LocalCliError) as exc:
         return {'balance': None, 'rate_per_hr': None, 'raw': str(exc)}
 
 
@@ -1242,18 +1292,25 @@ def list_sessions(env=None):
 
 
 def stop_session(session_name, env=None):
-    """Best-effort stop of one session (retries once), verified via `colab sessions`."""
+    """Best-effort stop of one session (retries once), verified via `colab sessions`.
+
+    A CLI that cannot start verifies nothing: the result is (False, reason) and callers keep tracking the session.
+    """
     res = None
-    for attempt in range(2):
-        res = run_colab('stop', '-s', session_name, capture=True, check=False, env=env, timeout=60)
-        if res.returncode == 0:
-            break
-        if attempt == 0:
-            time.sleep(2)
-    else:
-        print(f'WARNING: colab stop -s {session_name} returned {res.returncode}: {(res.stderr or res.stdout).strip()}',
-              file=sys.stderr, flush=True)
-    ok, raw, _ = list_sessions(env=env)
+    try:
+        for attempt in range(2):
+            res = run_colab('stop', '-s', session_name, capture=True, check=False, env=env, timeout=60)
+            if res.returncode == 0:
+                break
+            if attempt == 0:
+                time.sleep(2)
+        else:
+            print(f'WARNING: colab stop -s {session_name} returned {res.returncode}: {(res.stderr or res.stdout).strip()}',
+                  file=sys.stderr, flush=True)
+        ok, raw, _ = list_sessions(env=env)
+    except LocalCliError as exc:
+        print(f'WARNING: {exc}; session {session_name} not verified stopped', file=sys.stderr, flush=True)
+        return False, str(exc)
     if not ok or session_name in raw:
         print(f'WARNING: session {session_name} could not be verified stopped:\n{raw}', file=sys.stderr, flush=True)
         return False, raw
@@ -1268,27 +1325,31 @@ def exec_snippet(session_name, code, *, timeout=60, env=None, stream=False):
     try:
         if stream:
             cmd = colab_cmd('exec', '-s', session_name, '--timeout', str(timeout), '-f', str(tmp))
-            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                    text=True, encoding='utf-8', errors='replace', env=env)
-            lines = []
-            parsed = None
-            for line in proc.stdout:
-                if line.startswith(JSON_SENTINEL):
-                    try:
-                        parsed = json.loads(line[len(JSON_SENTINEL):])
-                    except ValueError:
-                        pass
-                else:
-                    sys.stdout.write(line)
-                    sys.stdout.flush()
-                lines.append(line)
-                if line.startswith('RuntimeError: Connection was lost'):
-                    # The CLI may linger after this traceback (idle limit up to 30 min of billed VM): stop waiting.
-                    _kill_proc_tree(proc)
-                    proc.wait()
-                    return CONNECTION_LOST_RC, ''.join(lines), parsed
-            rc = proc.wait()
-            return rc, ''.join(lines), parsed
+
+            def stream_once():
+                proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                        text=True, encoding='utf-8', errors='replace', env=env)
+                lines = []
+                parsed = None
+                for line in proc.stdout:
+                    if line.startswith(JSON_SENTINEL):
+                        try:
+                            parsed = json.loads(line[len(JSON_SENTINEL):])
+                        except ValueError:
+                            pass
+                    else:
+                        sys.stdout.write(line)
+                        sys.stdout.flush()
+                    lines.append(line)
+                    if line.startswith('RuntimeError: Connection was lost'):
+                        # The CLI may linger after this traceback (idle limit up to 30 min of billed VM): stop waiting.
+                        _kill_proc_tree(proc)
+                        proc.wait()
+                        return CONNECTION_LOST_RC, (CONNECTION_LOST_RC, ''.join(lines), parsed)
+                rc = proc.wait()
+                return rc, (rc, ''.join(lines), parsed)
+
+            return cli_attempts('exec', stream_once)
         res = run_colab('exec', '-s', session_name, '--timeout', str(timeout), '-f', str(tmp),
                         capture=True, check=False, env=env, timeout=timeout + 10)
         out = (res.stdout or '') + (('\n' + res.stderr) if res.stderr else '')
@@ -1391,7 +1452,8 @@ def file_lock(path, blocking=True, poll=0.2):
 
 
 def empty_state():
-    return {'version': STATE_VERSION, 'sessions': {}, 'active_jobs': {}, 'waiters': {}, 'watchdog': None}
+    return {'version': STATE_VERSION, 'sessions': {}, 'active_jobs': {}, 'waiters': {}, 'watchdog': None,
+            'stamps': {}, 'alloc': {}}
 
 
 def load_state():
@@ -1446,6 +1508,32 @@ def reap_dead_entries(state):
     return orphans, changed
 
 
+def stamp_due(key, interval):
+    """True, and the stamp is taken, when no local caller did ``key`` within ``interval`` seconds.
+
+    The stamps live in state.json, so every waiter and watchdog on this PC shares one CLI rate per key.
+    """
+    with file_lock(POOL_LOCK_PATH):
+        state = load_state()
+        now = time.time()
+        if now - state['stamps'].get(key, 0) < interval:
+            return False
+        state['stamps'] = {k: t for k, t in state['stamps'].items() if now - t < 3600}
+        state['stamps'][key] = now
+        save_state(state)
+        return True
+
+
+def trusted(sess):
+    """True when the pool verified ``sess`` within its idle limit: it is claimed from state without a CLI probe.
+
+    Verification is a probe, a finished job or a successful job poll. The watchdog stops an idle VM at the
+    same age, so a record older than this is the only kind that needs a probe.
+    """
+    limit_s = float(sess.get('idle_limit_s') or idle_seconds(sess['kind']))
+    return time.time() - sess.get('last_verified_at', 0) < limit_s
+
+
 def sessions_of(state, kind):
     return {name: sess for name, sess in state['sessions'].items() if sess.get('kind') == kind}
 
@@ -1470,6 +1558,18 @@ def can_take(state, sess, job_kind):
     if job_kind in ('capture', 'demo') and session_captures(state, sess['name']) >= capture_cap(kind):
         return False
     return True
+
+
+def free_slots(state, kind, job_kind):
+    """Number of ready VMs of ``kind`` that can take one more job of ``job_kind`` right now."""
+    return sum(1 for sess in sessions_of(state, kind).values() if can_take(state, sess, job_kind))
+
+
+def waiter_rank(state, kind, wait_id):
+    """How many earlier waiters of ``kind`` are still queued for a slot (one that is building a VM is not)."""
+    key = (state['waiters'][wait_id]['since'], wait_id)
+    return sum(1 for wid, w in state['waiters'].items()
+               if w['kind'] == kind and not w.get('allocating') and (w['since'], wid) < key)
 
 
 def kill_remote_job(session_name, kind, remote_pid, job_id, env=None):
@@ -1705,6 +1805,7 @@ def probe_session(session_name, kind, env=None):
     Returns ``('ready', ready.json dict)`` when it answers with a matching POOL_VERSION,
     ``('unready', None)`` when it answers but has no usable ready.json, and
     ``('unreachable', None)`` when no answer arrived (slow CLI, dropped websocket).
+    Raises LocalCliError when the local CLI cannot start: that is no answer about the VM at all.
     """
     code = (
         'import json\n'
@@ -1725,6 +1826,8 @@ def probe_session(session_name, kind, env=None):
                     parsed['ready']['seed_ok'] = bool(parsed.get('seed_ok'))
                     return 'ready', parsed['ready']
                 break
+        except LocalCliError:
+            raise
         except Exception:
             pass
         if attempt == 0:
@@ -1741,6 +1844,8 @@ def allocate_vm(kind, session_name, env=None):
             res = run_colab('new', '-s', session_name, *MACHINES[kind], capture=True, check=False, env=env, timeout=300)
             combined = ((res.stdout or '') + '\n' + (res.stderr or '')).strip()
             rc = res.returncode
+        except LocalCliError as exc:
+            raise AllocationNotStarted(str(exc)) from exc
         except subprocess.TimeoutExpired:
             combined = 'colab new timed out after 300s'
             rc = 124
@@ -1784,12 +1889,13 @@ def upload_pool_scripts(session_name, env=None):
         tmp_runner.unlink(missing_ok=True)
 
 
-def fresh_session(sess):
-    return time.time() - sess.get('last_verified_at', 0) < 30
+def select_session(kind, job_kind, env=None, force_probe=False):
+    """Return a ready session of ``kind`` with room for a job of ``job_kind``, or None.
 
-
-def select_session(kind, job_kind, env=None):
-    """Return a ready session of ``kind`` with room for a job of ``job_kind`` (probing stale records), or None."""
+    A recently verified record is returned from state.json alone. A stale one is probed through the CLI at
+    most once per ``CLI_REFRESH_S`` across all local callers (``force_probe`` skips that limit), and a CLI
+    that cannot start proves nothing: None is returned and the record is kept.
+    """
     while True:
         with file_lock(POOL_LOCK_PATH):
             state = load_state()
@@ -1798,27 +1904,33 @@ def select_session(kind, job_kind, env=None):
                 save_state(state)
             candidates = sorted(
                 (s for s in sessions_of(state, kind).values() if can_take(state, s, job_kind)),
-                key=lambda s: (session_weight(state, s['name']), s.get('created_at', 0)),
+                key=lambda s: (not trusted(s), session_weight(state, s['name']), s.get('created_at', 0)),
             )
         if orphans:
             cleanup_orphans(orphans, env=env)
         if not candidates:
             return None
         sess = dict(candidates[0])
-        if fresh_session(sess):
+        if trusted(sess):
             return sess
-        probe, ready_info = probe_session(sess['name'], kind, env=env)
-        if probe == 'unreachable':
-            # `exec` times out while a capture client saturates the VM; a missing listing is the only proof of death.
-            ok, raw, _ = list_sessions(env=env)
-            if not ok:
-                return None
-            if sess['name'] in raw:
-                print(f'[colab-pool] {kind} session {sess["name"]} did not answer a probe but is still listed; '
-                      f'keeping it', flush=True)
-                ready_info = {}
-            else:
-                probe = 'unready'
+        if not force_probe and not stamp_due(f'probe-{sess["name"]}', CLI_REFRESH_S):
+            return None
+        try:
+            probe, ready_info = probe_session(sess['name'], kind, env=env)
+            if probe == 'unreachable':
+                # `exec` times out while a capture client saturates the VM; a missing listing is the only proof of death.
+                ok, raw, _ = list_sessions(env=env)
+                if not ok:
+                    return None
+                if sess['name'] in raw:
+                    print(f'[colab-pool] {kind} session {sess["name"]} did not answer a probe but is still listed; '
+                          f'keeping it', flush=True)
+                    ready_info = {}
+                else:
+                    probe = 'unready'
+        except LocalCliError as exc:
+            print(f'[colab-pool] Cannot probe {kind} session {sess["name"]}: {exc}; keeping it', file=sys.stderr, flush=True)
+            return None
         if probe != 'ready':
             print(f'[colab-pool] {kind} session {sess["name"]} is gone or unusable; removing stale record', flush=True)
             stop_session(sess['name'], env=env)
@@ -1850,11 +1962,26 @@ def least_loaded_session(kind, env=None):
     return dict(sessions[0]) if sessions else None
 
 
-def adopt_live_sessions(kind, env=None):
-    """Track ready live sessions of this pool's prefix; stop pool-prefixed ones that are stale or surplus."""
+def adopt_live_sessions(kind, env=None, force=False):
+    """Track ready live sessions of this pool's prefix; stop pool-prefixed ones that are stale or surplus.
+
+    Returns how many sessions were adopted. Unless ``force``, at most one listing per ``CLI_REFRESH_S`` per
+    kind runs across all local callers, so a waiting job loop does not launch the CLI on every pass.
+    """
+    if not force and not stamp_due(f'adopt-{kind}', CLI_REFRESH_S):
+        return 0
+    try:
+        return _adopt_live_sessions(kind, env)
+    except LocalCliError as exc:
+        print(f'[colab-pool] Cannot list live {kind} sessions: {exc}', file=sys.stderr, flush=True)
+        return 0
+
+
+def _adopt_live_sessions(kind, env):
+    adopted_count = 0
     ok, _, live_by_kind = list_sessions(env=env)
     if not ok:
-        return
+        return 0
     for stray in live_by_kind.get(kind, []):
         with file_lock(POOL_LOCK_PATH):
             if stray in load_state()['sessions']:
@@ -1889,18 +2016,36 @@ def adopt_live_sessions(kind, env=None):
                 state['sessions'][stray] = adopted
                 save_state(state)
         if adopt:
+            adopted_count += 1
             print(f'[colab-pool] Adopted existing ready {kind} session {stray}', flush=True)
         else:
             print(f'[colab-pool] Stopping surplus live {kind} session {stray} (max {max_vms(kind)} VMs)', flush=True)
             stop_session(stray, env=env)
+    return adopted_count
 
 
-def reserve_session(kind):
-    """Claim one warm-VM slot of ``kind`` with an unready state record; None at the per-kind maximum."""
+def reserve_session(kind, job_kind=None, wait_id=None):
+    """Claim one warm-VM slot of ``kind`` with an unready state record; None at the per-kind maximum.
+
+    With ``wait_id`` (a queued job) it is also the shortage gate: None while an allocation backoff runs,
+    while a ready VM has room or a job finishing on it, or while VMs already being built cover every
+    queued waiter up to this one. The waiter is then marked as allocating, so those behind it do not wait
+    on it for the free slots that appear meanwhile.
+    """
     with file_lock(POOL_LOCK_PATH):
         state = load_state()
-        if len(sessions_of(state, kind)) >= max_vms(kind):
+        sessions = sessions_of(state, kind)
+        if len(sessions) >= max_vms(kind):
             return None
+        if wait_id is not None:
+            if state['alloc'].get(kind, {}).get('until', 0) > time.time():
+                return None
+            building = sum(1 for s in sessions.values() if not s.get('ready') and s.get('builder')
+                           and server.process_started(s['builder']['pid']) == s['builder']['started'])
+            finishing = any(j.get('finishing') for j in state['active_jobs'].values() if j['kind'] == kind)
+            if finishing or waiter_rank(state, kind, wait_id) < free_slots(state, kind, job_kind) + building:
+                return None
+            state['waiters'][wait_id]['allocating'] = True
         name = f'{SESSION_PREFIX}-{kind}-{time.strftime("%m%d-%H%M%S")}-{secrets.token_hex(2)}'
         state['sessions'][name] = {
             'name': name,
@@ -1908,10 +2053,10 @@ def reserve_session(kind):
             'ready': False,
             'created_at': time.time(),
             'idle_since': None,
+            'builder': {'pid': os.getpid(), 'started': server.process_started(os.getpid())},
         }
         save_state(state)
     return name
-
 
 def create_session(kind, session_name, *, seed_path=None, env=None):
     """Allocate the reserved ``session_name`` and run its one-time setup; returns (session record, timings)."""
@@ -2000,11 +2145,12 @@ def _build_session(kind, session_name, t_vm, tmp_cfg, *, seed_path=None, env=Non
             save_state(state)
         ensure_watchdog()
         return sess, {'vm_up_s': vm_up_s, 'setup_s': setup_s, 'setup_timing': ready_info.get('timing')}
-    except BaseException:
+    except BaseException as error:
         # Never leave a broken half-set-up VM running.
         prev = signal.signal(signal.SIGINT, signal.SIG_IGN)
         try:
-            stopped, _ = stop_session(session_name, env=env)
+            # `colab new` never started: there is no VM to stop, only the reserved record to drop.
+            stopped = True if isinstance(error, AllocationNotStarted) else stop_session(session_name, env=env)[0]
             if stopped:  # else keep the unready record so the watchdog retries the stop
                 with file_lock(POOL_LOCK_PATH):
                     state = load_state()
@@ -2017,29 +2163,61 @@ def _build_session(kind, session_name, t_vm, tmp_cfg, *, seed_path=None, env=Non
         tmp_cfg.unlink(missing_ok=True)
 
 
-def create_vm_if_needed(kind, *, seed_path=None, env=None):
-    """Create one more warm VM of ``kind`` when below the per-kind maximum; returns its name or None.
+def block_allocation(kind, *, local):
+    """Pause new allocations of ``kind`` for every local caller; returns the consecutive local failure count.
+
+    A Colab refusal pauses for ``ALLOC_FAIL_COOLDOWN_S``. A CLI that could not start is no refusal: it pauses
+    by the growing ``LOCAL_ALLOC_BACKOFF_S`` and counts toward ``LOCAL_ALLOC_GIVE_UP``.
+    """
+    with file_lock(POOL_LOCK_PATH):
+        state = load_state()
+        block = state['alloc'].setdefault(kind, {'until': 0, 'fails': 0})
+        block['fails'] = block['fails'] + 1 if local else 0
+        pause = LOCAL_ALLOC_BACKOFF_S[min(block['fails'] - 1, len(LOCAL_ALLOC_BACKOFF_S) - 1)] if local else ALLOC_FAIL_COOLDOWN_S
+        block['until'] = time.time() + pause
+        save_state(state)
+        return block['fails']
+
+
+def create_vm_if_needed(kind, job_kind, wait_id, *, seed_path=None, env=None):
+    """Create one more warm VM of ``kind`` for a real shortage (see ``reserve_session``); returns its name or None.
 
     When Colab refuses a new session while a ready VM of this kind exists, the job falls back to
     queueing on the existing VMs instead of failing, and no new allocation is tried for a while.
+    A local CLI failure is reported as such and retried after a backoff, never as a refusal.
     """
     adopt_live_sessions(kind, env=env)
-    with file_lock(POOL_LOCK_PATH):
-        have_ready = any(s.get('ready') for s in sessions_of(load_state(), kind).values())
-    if have_ready and time.monotonic() - _alloc_failed_at.get(kind, -1e9) < ALLOC_FAIL_COOLDOWN_S:
-        return None
-    name = reserve_session(kind)
+    name = reserve_session(kind, job_kind, wait_id)
     if name is None:
         return None
+    with file_lock(POOL_LOCK_PATH):
+        have_ready = any(s.get('ready') for s in sessions_of(load_state(), kind).values())
     try:
         create_session(kind, name, seed_path=seed_path, env=env)
+    except LocalCliError as error:
+        fails = block_allocation(kind, local=True)
+        print(f'[colab-pool] Could not start another {kind} VM: {error} (local failure {fails}/{LOCAL_ALLOC_GIVE_UP}; '
+              f'retrying after a pause)', file=sys.stderr, flush=True)
+        if not have_ready and fails >= LOCAL_ALLOC_GIVE_UP:
+            raise
+        return None
     except ColabUnavailableError as error:
+        block_allocation(kind, local=False)
         if not have_ready:
             raise
-        _alloc_failed_at[kind] = time.monotonic()
         print(f'[colab-pool] Could not start another {kind} VM ({error}); queueing on the existing VMs',
               file=sys.stderr, flush=True)
         return None
+    finally:
+        with file_lock(POOL_LOCK_PATH):
+            state = load_state()
+            if wait_id in state['waiters']:
+                state['waiters'][wait_id].pop('allocating', None)
+                save_state(state)
+    with file_lock(POOL_LOCK_PATH):
+        state = load_state()
+        state['alloc'][kind] = {'until': 0, 'fails': 0}
+        save_state(state)
     return name
 
 
@@ -2053,12 +2231,12 @@ def ensure(kind, *, seed_path=None, env=None, create=True):
         raise ValueError(f'Unknown machine kind: {kind}')
     env = dict(env or os.environ)
     t_wait = time.monotonic()
-    sess = select_session(kind, 'smoke', env=env)
+    sess = select_session(kind, 'smoke', env=env, force_probe=True)
     if sess is not None:
         ensure_watchdog()
         return sess, False, {'setup_wait_s': round(time.monotonic() - t_wait, 2)}
-    adopt_live_sessions(kind, env=env)
-    sess = select_session(kind, 'smoke', env=env)
+    adopt_live_sessions(kind, env=env, force=True)
+    sess = select_session(kind, 'smoke', env=env, force_probe=True)
     if sess is not None:
         ensure_watchdog()
         return sess, False, {'setup_wait_s': round(time.monotonic() - t_wait, 2)}
@@ -2068,7 +2246,7 @@ def ensure(kind, *, seed_path=None, env=None, create=True):
     if name is not None:
         sess, timings = create_session(kind, name, seed_path=seed_path, env=env)
         return sess, True, {'setup_wait_s': round(time.monotonic() - t_wait, 2), **timings}
-    sess = select_session(kind, 'smoke', env=env) or least_loaded_session(kind, env=env)
+    sess = select_session(kind, 'smoke', env=env, force_probe=True) or least_loaded_session(kind, env=env)
     if sess is None:
         raise RuntimeError(f'No ready {kind} VM yet and all {max_vms(kind)} are being set up')
     ensure_watchdog()
@@ -2126,8 +2304,10 @@ def claim_session(kind, job_kind, job_id, label, env=None):
 def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, create=True, env=None):
     """Wait until a VM of ``kind`` has room for this job, then claim it in state.json.
 
-    A new warm VM is started when no ready VM has room and fewer than ``max_vms(kind)`` are
-    tracked; with the maximum reached the job waits FIFO for a slot.
+    The wait loop reads state.json only: a waiter whose turn has come (as many earlier waiters as free ready
+    VMs) claims a ready VM at once, and the CLI runs only on the rate-limited paths (adopt, probe of a stale
+    record, allocation). A new warm VM is started only for a real shortage and while fewer than
+    ``max_vms(kind)`` are tracked; with the maximum reached the job waits FIFO for a slot.
     """
     pid = os.getpid()
     wait_id = f'wait-{pid}-{secrets.token_hex(2)}'
@@ -2140,8 +2320,6 @@ def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, create=Tr
             with file_lock(POOL_LOCK_PATH):
                 state = load_state()
                 orphans, changed = reap_dead_entries(state)
-                ahead = [w for wid, w in state['waiters'].items()
-                         if wid != wait_id and w['kind'] == kind and w['since'] < since]
                 if wait_id not in state['waiters']:
                     state['waiters'][wait_id] = {
                         'kind': kind,
@@ -2154,13 +2332,15 @@ def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, create=Tr
                     changed = True
                 if changed:
                     save_state(state)
+                rank = waiter_rank(state, kind, wait_id)
+                free = free_slots(state, kind, job_kind)
                 busy = ', '.join(
                     f'{name}:{session_weight(state, name)}/{vm_cap(kind)}'
                     for name in sessions_of(state, kind)
                 ) or 'none'
             if orphans:
                 cleanup_orphans(orphans)
-            if not ahead:
+            if rank < free:
                 sess = claim_session(kind, job_kind, job_id, label, env=env)
                 if sess is not None:
                     with file_lock(POOL_LOCK_PATH):
@@ -2169,13 +2349,14 @@ def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, create=Tr
                             save_state(state)
                     sess['was_cold'] = sess['name'] in new_sessions
                     return sess
-                new_name = create_vm_if_needed(kind, seed_path=seed_path, env=env) if create else None
+            elif create:
+                new_name = create_vm_if_needed(kind, job_kind, wait_id, seed_path=seed_path, env=env)
                 if new_name:
                     new_sessions.add(new_name)
                     continue
             if not announced:
                 print(f'[colab-pool] Waiting for a {kind} slot (VMs {busy}, max {max_vms(kind)}; '
-                      f'{len(ahead)} waiter(s) ahead)...', flush=True)
+                      f'{rank} waiter(s) ahead)...', flush=True)
                 announced = True
             time.sleep(3)
     except BaseException:
@@ -2186,25 +2367,38 @@ def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, create=Tr
         raise
 
 
-def update_job_remote_pid(job_id, remote_pid):
+def update_job(job_id, **fields):
     with file_lock(POOL_LOCK_PATH):
         state = load_state()
         if job_id in state['active_jobs']:
-            state['active_jobs'][job_id]['remote_pid'] = remote_pid
+            state['active_jobs'][job_id].update(fields)
             save_state(state)
 
 
-def release_job_slot(job_id):
+def mark_verified(session_name):
+    """Record that ``session_name`` just answered a job's RPC, so the next waiter claims it without a probe."""
+    with file_lock(POOL_LOCK_PATH):
+        state = load_state()
+        sess = state['sessions'].get(session_name)
+        if sess is not None:
+            sess['last_verified_at'] = time.time()
+            save_state(state)
+
+
+def release_job_slot(job_id, verified):
+    """Free the job's slot. ``verified`` is true when the job ran to done.json on the VM; a job that failed
+    first leaves the VM unverified, so the next claim probes it instead of trusting the record."""
     with file_lock(POOL_LOCK_PATH):
         state = load_state()
         row = state['active_jobs'].pop(job_id, None)
-        if row is not None and not any(j['session'] == row['session'] for j in state['active_jobs'].values()):
+        if row is not None:
             sess = state['sessions'].get(row['session'])
-            if sess is not None and sess.get('ready'):
-                sess['idle_since'] = time.time()
+            if sess is not None:
+                sess['last_verified_at'] = time.time() if verified else 0
+                if sess.get('ready') and not any(j['session'] == row['session'] for j in state['active_jobs'].values()):
+                    sess['idle_since'] = time.time()
         save_state(state)
     ensure_watchdog()
-
 
 # ---------------------------------------------------------------------------
 # Main pooled job execution
@@ -2332,7 +2526,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 raise RuntimeError(f'Failed to launch remote job {job_id} on {session_name} (rc={rc}): {out}')
             remote_pid = int(parsed['pid'])
         timings['upload_and_launch_s'] = round(time.monotonic() - t_up, 2)
-        update_job_remote_pid(job_id, remote_pid)
+        update_job(job_id, remote_pid=remote_pid)
         if need_seed:
             with file_lock(POOL_LOCK_PATH):
                 st = load_state()
@@ -2348,6 +2542,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         deadline = time.monotonic() + timeout
         done_info = None
         poll_failures = 0
+        verified_at = t_exec
         while True:
             if time.monotonic() > deadline:
                 raise TimeoutError(f'Remote job {job_id} timed out after {timeout}s on {session_name}')
@@ -2379,6 +2574,8 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                     rc, out, parsed = exec_snippet(session_name, poll_code, timeout=20, env=env)
             except subprocess.TimeoutExpired:
                 rc, out, parsed = 124, 'poll timed out after 20s', None
+            except LocalCliError as exc:
+                rc, out, parsed = 125, str(exc), None
             if rc != 0 or not isinstance(parsed, dict):
                 poll_failures += 1
                 if poll_failures >= 4:
@@ -2387,6 +2584,9 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 time.sleep(5)
                 continue
             poll_failures = 0
+            if time.monotonic() - verified_at > CLI_REFRESH_S:
+                mark_verified(session_name)
+                verified_at = time.monotonic()
             raw_chunk = base64.b64decode(parsed.get('b64', ''))
             if raw_chunk:
                 sys.stdout.write(raw_chunk.decode('utf-8', errors='replace'))
@@ -2398,6 +2598,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                     continue
                 done_info = parsed['done']
                 job_finished = True
+                update_job(job_id, finishing=True)  # its slot frees within moments: no new VM for a waiter
                 break
             if not parsed.get('alive'):
                 raise RuntimeError(f'Remote job {job_id} (pid={remote_pid}) exited unexpectedly without writing done.json')
@@ -2444,7 +2645,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 kill_remote_job(session_name, kind, remote_pid, job_id, env=env)
             finally:
                 signal.signal(signal.SIGINT, prev)
-        release_job_slot(job_id)
+        release_job_slot(job_id, job_finished)
         for temp in (bundle_path, job_path, tar_path):
             temp.unlink(missing_ok=True)
 
@@ -2510,16 +2711,25 @@ def cmd_status(_args):
                         if sess.get('idle_since') is not None else 'busy')
                 print(f'    {kind:<8} {name}  ready={sess.get("ready")}  '
                       f'slots={session_weight(state, name)}/{vm_cap(kind)}  '
-                      f'capture={session_captures(state, name)}/{capture_cap(kind)}  {idle}')
+                      f'capture={session_captures(state, name)}/{capture_cap(kind)}  {idle}  '
+                      f'verified {now - sess.get("last_verified_at", 0):.0f}s ago')
                 for j in (j for j in state['active_jobs'].values() if j['session'] == name):
                     print(f'      {j["job_id"]}  {j["job_kind"]}  local_pid={j["pid"]} remote_pid={j.get("remote_pid")}  '
                           f'age={now - j["since"]:.0f}s  {j["label"]}')
     if state['waiters']:
         print('  waiting queue:')
         for wid, w in sorted(state['waiters'].items(), key=lambda item: item[1]['since']):
-            print(f'    {wid}  {w["kind"]}/{w["job_kind"]}  pid={w["pid"]}  waited={now - w["since"]:.0f}s  {w["label"]}')
+            print(f'    {wid}  {w["kind"]}/{w["job_kind"]}  pid={w["pid"]}  waited={now - w["since"]:.0f}s  '
+                  f'{"allocating  " if w.get("allocating") else ""}{w["label"]}')
+    for kind, block in sorted(state['alloc'].items()):
+        if block['until'] > now:
+            print(f'  allocation of {kind} paused for {block["until"] - now:.0f}s more '
+                  f'(consecutive local CLI failures: {block["fails"]})')
 
-    ok, raw, _ = list_sessions()
+    try:
+        ok, raw, _ = list_sessions()
+    except LocalCliError as exc:
+        ok, raw = False, str(exc)
     print(f'Live `colab sessions` (ok={ok}):')
     for line in raw.splitlines():
         print(f'  {line}')
