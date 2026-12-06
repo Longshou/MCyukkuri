@@ -307,7 +307,9 @@ _smoke('oni_street_scrap', 1300, [
 ], readout=['data get block ~17 ~2 ~-6 Items', 'data get block ~5 ~ ~18 Items'])
 _smoke('shop_build', 1600, [r'\[npc-care\][^\n]* action=refill_bowl ', r'\[npc-care\][^\n]* action=clean_toilet ',
                             r'\[shop\][^\n]* action=dispose_waste result=stored ', r'\[shop\][^\n]* action=register shop=',
-                            r'\[interaction\][^\n]* action=pin reason=shop', r'MCYSHOP_PET_AGE_HELD'],
+                            r'\[interaction\][^\n]* action=pin reason=shop', r'MCYSHOP_PET_AGE_HELD',
+                            # Predator stock beds in the pet nest of its authored room, like any other pet.
+                            r'\[home\] remilia [^\n]* assigned kind=care\b', r'\[home\] flandre [^\n]* assigned kind=care\b'],
        forbid=[r'\[shop\][^\n]* action=job result=failed ', r'\[shop\][^\n]* action=job result=put_down ',
                r'\[interaction\][^\n]* operation started; [^\n]* pose=PIN '], readout=[f'yukkuri status {STOCK} raw'])
 next(s for s in S if s.id == 'shop_build').smoke['commands'] = [
