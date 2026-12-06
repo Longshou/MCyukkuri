@@ -76,6 +76,8 @@ public final class Headcount {
     private final Map<UUID, Kid> kids = new LinkedHashMap<>();
     private boolean active;
     private long observed = -1;
+    /** When she last got back a child she had left for her full hull (transient: a reload forgets it, the per-child hold stays). */
+    private long fetchedAt = Long.MIN_VALUE / 2;
     private int[] lastTally = {-1, -1, -1};
 
     Headcount(FamilyLife family) { this.family = family; }
@@ -165,6 +167,7 @@ public final class Headcount {
                 if (together && (kid.apart || kid.account == Account.ANSWERED)) {
                     // the child she left meaning to come back for is greeted when she is with it again (the shared reunion beat)
                     boolean fetched = kid.account == Account.LEFT_RETURN;
+                    if (fetched) fetchedAt = now;
                     reunited(child.getUUID(), kid);
                     if (fetched) family.greetReturned(child);
                 }
@@ -465,7 +468,10 @@ public final class Headcount {
      *  again for the same refusal, {@link #RETRY} ticks after she left it (each try is counted, see {@link #lefts}, and ends at her limit);
      *  one who would never sever it just waits. She reads the child's size as she would to load it. */
     public boolean noRoomHeld(Predicate<YukkuriEntity> wearsOut, Predicate<List<YukkuriEntity>> hullTakes) {
-        for (var entry : kids.entrySet()) {
+        // Having just gone back for a child, with the family together again and her hull unable to take them all, she does not set out
+        // again to leave one (the other, this time) ashore: nothing changed since the refusal that sent her back, so the outing has
+        // no errand. It is not the same child each cycle, so the per-child hold below cannot see it.
+        if (now() - fetchedAt < RETRY && !hullTakes.test(withHer())) return true;        for (var entry : kids.entrySet()) {
             var kid = entry.getValue();
             if (kid.fullSize > 0 && (kid.account == Account.NONE || kid.account == Account.LEFT_RETURN) && !away(entry.getKey(), kid)
                     && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child
