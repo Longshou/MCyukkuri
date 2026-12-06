@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 提效：Colab 热池按需多开同型 VM、单台 L4 并行多个录像／截图 | `.worktrees/wp-colab-scale` | scripts/colab_pool.py scripts/colab_capture.py |
 
 ## 计划与优先级（12-05）
 
