@@ -141,11 +141,13 @@ TOKEN_GLOSS = {
 }
 SETUP_CARE_CLICKS = frozenset({'trust_owner', 'distrust_owner', 'fear_owner'})
 DEFAULT_FOLLOW_OFFSET = (-0.45, 0.56, 1.60)
-OWNER_AT_RE = re.compile(r'\byukkuri\s+scenario\s+owner_at\s+(@[a-z](?:\[[^\]]*\])?)\b')
+OWNER_AT_RE = re.compile(r'\byukkuri\s+scenario\s+owner_at\s+(@[a-z](?:\[[^\]]*\])?)')
 CARE_CLICK_RE = re.compile(r'\byukkuri\s+scenario\s+care_click\s+(@[a-z](?:\[[^\]]*\])?)\s+(\S+)')
 SCENARIO_TARGET_RE = re.compile(
-    r'\byukkuri\s+scenario\s+(?:blow|leash|unleash|flick|scold|praise|feed|pat|brush|wash|dry|grip|lift)\s+(@[a-z](?:\[[^\]]*\])?)\b'
+    r'\byukkuri\s+scenario\s+(?:blow|leash|unleash|flick|scold|praise|feed|pat|brush|wash|dry|grip|lift)\s+(@[a-z](?:\[[^\]]*\])?)'
 )
+SPAWN_TAG_RE = re.compile(r'Tags:\["scn","(scn_[^"]+)"')
+TAG_ADD_RE = re.compile(r'\btag\s+@[a-z]\[[^\]]*\]\s+add\s+(scn_[a-z0-9_]+)')
 CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩'
 ACTION_HOLD_TICKS = 30
 BEAT_HOLD_TICKS = 32
@@ -373,7 +375,7 @@ def demo_follow_schedule(scene, hold_ticks, lead_in=10):
     if schedule:
         return schedule
 
-    # Fallback for scenes without per-pet scripted commands: existing follow view or scn_lead.
+    # Fallback for scenes without per-pet scripted commands: existing follow view, then the scene's own protagonist.
     capture = getattr(scene, 'capture', None) or {}
     if capture.get('follow'):
         return [(0, capture['follow'])]
@@ -383,7 +385,27 @@ def demo_follow_schedule(scene, hold_ticks, lead_in=10):
     body = scene.body() if callable(getattr(scene, 'body', None)) else ()
     if any('scn_lead' in line for line in body):
         return [(0, '@e[tag=scn_lead,distance=..48,limit=1]')]
+    # Autonomous scene without a lead: the first yukkuri it summons is the individual it plays out around.
+    for line in body:
+        if 'summon ' in line and 'YukkuriLife:{' in line:
+            if m := SPAWN_TAG_RE.search(line):
+                return [(0, f'@e[tag={m.group(1)},distance=..48,limit=1]')]
+    # A scene that stages pets the shop template already placed tags them instead of summoning them.
+    for line in body:
+        if m := TAG_ADD_RE.search(line):
+            return [(0, f'@e[tag={m.group(1)},distance=..48,limit=1]')]
     return []
+
+
+def demo_camera(scene, hold_ticks, forced_vantage=False):
+    """The capture camera for one demo: the follow schedule plus the mode/selector a batch can audit in topic.json."""
+    if forced_vantage:
+        return (), dict(mode='vantage', selector=None, line='vantage (--camera vantage)')
+    schedule = demo_follow_schedule(scene, hold_ticks)
+    if schedule:
+        selector = schedule[0][1]
+        return schedule, dict(mode='follow', selector=selector, line=f'follow {selector}')
+    return (), dict(mode='vantage', selector=None, line='vantage (no subject found)')
 
 
 def find_capture_log(capture_dir):
@@ -820,7 +842,7 @@ def burn_subtitles(image, header_text, sub, fonts):
 
 
 def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
-                     max_seconds=40.0, fps=20, add_inbox=True, step=1):
+                     max_seconds=40.0, fps=20, add_inbox=True, step=1, camera=None):
     """Build burned-in MP4(s), subtitles.json, video-first HTML page and optional inbox entry."""
     view_dir = Path(view_dir).resolve()
     frames = json.loads((view_dir / 'frames.json').read_text(encoding='utf-8'))
@@ -946,10 +968,10 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
             f'<p><a href="subtitles.json">下载 subtitles.json</a></p><ul>{li_html}</ul></details>'
         )
         (stage / 'index.html').write_text(preview.page(page_title, '\n'.join(parts)), encoding='utf-8')
-        preview.write_json(stage / 'topic.json', dict(
-            title=page_title, command='demo_record',
-            inputs=dict(scene=scene.id, view_dir=str(view_dir), log_file=str(log_path)),
-        ))
+        inputs = dict(scene=scene.id, view_dir=str(view_dir), log_file=str(log_path))
+        if camera is not None:
+            inputs['camera'] = camera
+        preview.write_json(stage / 'topic.json', dict(title=page_title, command='demo_record', inputs=inputs))
 
     if add_inbox:
         preview.inbox(argparse.Namespace(
@@ -1039,6 +1061,8 @@ def main(argv=None):
     ap.add_argument('--view', action='append', help='Specific declared capture view ID; repeatable')
     ap.add_argument('--camera', choices=('auto', 'vantage'), default='auto',
                     help='Camera mode: auto follows the acting pet up close; vantage keeps the fixed scene camera')
+    ap.add_argument('--list-cameras', action='store_true',
+                    help='Print the camera mode each named scene would record with, then exit (no capture)')
     ap.add_argument('--follow-offset', type=float, nargs=3, default=list(DEFAULT_FOLLOW_OFFSET),
                     metavar=('LEFT', 'UP', 'FRONT'),
                     help='Entity-local close-up follow camera offset in blocks (default -0.45 0.56 1.60)')
@@ -1064,17 +1088,27 @@ def main(argv=None):
     if unknown:
         ap.error('Unknown scenes: ' + ', '.join(unknown))
 
-    labels = Labels.load(source)
     hold_ticks = getattr(builder, 'HOLD_TICKS', 80)
+    if args.list_cameras:
+        for sid in dict.fromkeys(args.scenes):
+            _, camera = demo_camera(scenes[sid], hold_ticks, forced_vantage=args.camera == 'vantage')
+            print(f'{sid}: camera: {camera["line"]}', flush=True)
+        return 0
+
+    labels = Labels.load(source)
     results = []
 
     for sid in dict.fromkeys(args.scenes):
         scene = scenes[sid]
+        camera = None
         if args.reuse:
             cap_dir = args.reuse.resolve(strict=True)
         else:
             first, last = tuple(args.window) if args.window else scene_capture_window(scene, hold_ticks)
-            schedule = () if args.camera == 'vantage' else demo_follow_schedule(scene, hold_ticks)
+            schedule, camera = demo_camera(scene, hold_ticks, forced_vantage=args.camera == 'vantage')
+            print(f'{sid}: camera: {camera["line"]}', flush=True)
+            if camera['mode'] == 'vantage' and args.camera != 'vantage':
+                print(f'WARNING: {sid} has no followable subject; the static vantage camera may miss the action', flush=True)
             cap_dir = run_capture(source, sid, first, last, args.step, args, follow_schedule=schedule)
 
         # Locate view directory inside capture run (exact scene ID, or first matching view subdir).
@@ -1089,7 +1123,7 @@ def main(argv=None):
         result = render_demo_page(
             scene, candidates[0], log_path, topic, labels,
             decision=args.decision, max_seconds=args.max_seconds,
-            fps=args.fps, add_inbox=not args.no_inbox, step=args.step,
+            fps=args.fps, add_inbox=not args.no_inbox, step=args.step, camera=camera,
         )
         results.append(result)
         print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)

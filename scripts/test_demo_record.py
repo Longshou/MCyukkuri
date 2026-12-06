@@ -198,6 +198,12 @@ class DemoRecordTimelineTests(unittest.TestCase):
         )
         self.assertEqual(dr.demo_follow_schedule(simple, hold), [(0, '@e[tag=scn_lead,distance=..48,limit=1]')])
 
+        # Autonomous scenes without a lead: the first summoned yukkuri, or the first pet the scene tags.
+        self.assertEqual(dr.demo_follow_schedule(scenes['rain_hat_fetch'], hold),
+                         [(0, '@e[tag=scn_a,distance=..48,limit=1]')])
+        self.assertEqual(dr.demo_follow_schedule(scenes['shop_kin_room'], hold),
+                         [(0, '@e[tag=scn_kin_bold,distance=..48,limit=1]')])
+
     def test_split_segments_respects_max_seconds_and_prefers_action_boundary(self):
         # 1200 ticks = 60 seconds -> must split into <= 40s segments, cutting right at action at scene_tick=600.
         frames = [dict(tick=t, gameTime=2000 + t) for t in range(0, 1201, 4)]
