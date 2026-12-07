@@ -28895,7 +28895,7 @@
   "dialogue.mcyukkuri.original.chen.young.s_badge_taken_cocky": "喵！别抢橙的徽章哟——！",
   "dialogue.mcyukkuri.original.myon.miyo.adult.s_badge_taken_cocky": "咪呦！未经同意就摘徽章太不像话了妙！快还给妖梦！",
   "dialogue.mcyukkuri.original.myon.miyo.young.s_badge_taken_cocky": "咪呦！不准擅自拿走妙！",
-  "dialogue.mcyukkuri.original.myon.kinbao.adult.s_badge_taken_cocky": "金寶！擅自拿走别人的徽章可不是正派做法哦！快还来！",
+  "dialogue.mcyukkuri.original.myon.kinbao.adult.s_badge_taken_cocky": "金寶！擅自拿走{self}的徽章可不是正派做法哦！快还来！",
   "dialogue.mcyukkuri.original.myon.kinbao.young.s_badge_taken_cocky": "金寶！不准擅自拿走哦！",
   "dialogue.mcyukkuri.original.remilia.adult.s_badge_taken_cocky": "呜——区区外油也敢碰蕾米莉亚的徽章吗咚！快还来咚！",
   "dialogue.mcyukkuri.original.remilia.young.s_badge_taken_cocky": "呜——不准碰蕾米莉亚的徽章咚！",

@@ -359197,7 +359197,7 @@
    ],
    "variant": "cocky",
    "japanese": "ちーんぽ！ かってに バッジを とるなんて ひどいよ！ かえしてよ！",
-   "chinese": "金寶！擅自拿走别人的徽章可不是正派做法哦！快还来！",
+   "chinese": "金寶！擅自拿走{self}的徽章可不是正派做法哦！快还来！",
    "english": "Kinbao! Taking a badge without asking isn't proper! Give it back!",
    "origin": "project-original",
    "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
