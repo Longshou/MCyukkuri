@@ -1035,14 +1035,15 @@ add('pred_family_night', 'grove', '傍晚转雨：全家分头飞回，共眠巢
            uuid=uid('pred_family_night', 'young_b'),
            kin=kin_of(Mother=uid('pred_family_night', 'mother'), Father=uid('pred_family_night', 'father'))),
     ],
-    # Fixed claim order (the young settle first, then mother, then father): pinned working in NestLayoutTest
-    # (twoOrdinaryAdultsAndTwoRedYoungFitInSomeButNotEveryOrder), not every arrival order fits this Bed size.
+    # Claim order (the young settle first, then mother, then father): any order now fits (NestLayoutTest's
+    # motherFatherAndTwoRedYoungFitInEveryArrivalOrder), this one just matches how the family actually flies home.
     at_spawn=[f'yukkuri scenario home {sel(n)} ~0 ~6 ~0' for n in ('young_a', 'young_b', 'mother', 'father')],
     late=[Retry('weather rain 1000000', sel('mother'), tries=1, first=1000)],
     env={'time': 'dusk'}, spot='spawn', vantage=(7, 8, 150, 4),
     reads=[('读母亲', f'yukkuri status {sel("mother")} raw'), ('读父亲', f'yukkuri status {sel("father")} raw')],
     smoke=dict(ticks=2200,
-               expect=[rf'\[home\][^\n]* uuid={_family_night_uuid(role)} [^\n]* assigned kind=care' for role in ('mother', 'father', 'young_a', 'young_b')],
+               expect=[rf'\[home\][^\n]* uuid={_family_night_uuid(role)} [^\n]* assigned kind=care' for role in ('mother', 'father', 'young_a', 'young_b')]
+                      + [rf'\[home\][^\n]* uuid={_family_night_uuid(role)} [^\n]* aerie sleep facing seat=' for role in ('mother', 'father', 'young_a', 'young_b')],
                forbid=[r'\[sleep\][^\n]* woken by danger reason=environment',
                        r'\[family\][^\n]* beat=\w+ face=(\w+) declared=(?!\1\b)',
                        r'\[weather\][^\n]* declared=(\S+) shown=(?!\1\b)'],

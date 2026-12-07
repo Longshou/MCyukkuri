@@ -37,11 +37,14 @@ public final class NestResting {
     public static final Bed LARGE=new Bed(14.6/16,14.6/16,5.5/16,false,false);
     /** The predator species' ledge nest: one level 2.4 platform, unchanged limits. */
     public static final Bed LEDGE=new Bed(.61,.61,0,true,false);
-    /** The predator aerie (life/LargeNestBlock "large_predator_nest"): a flat 2x2 platform (3.0u), no soft rim and no
-     *  role-based facing (just the "largest free space, expecting mother centred" rule everyone else uses). {@code box}
-     *  and {@code corner} both equal {@code half}, so {@link Bed#floor()} (reach = min(half+RIM_PRESS, box) = half+RIM_PRESS
-     *  here) resolves to a plain circle of radius 15.5u. */
-    public static final Bed PREDATOR_AERIE=new Bed(15.5/16,13.0/16,13.0/16,false,false);
+    /** The predator aerie (life/LargeNestBlock "large_predator_nest"): a flat 2x2 platform (3.0u), no soft rim. {@code
+     *  box} is 16.0u, matching the promoted mesh's own interior clear radius at floor height (standards/yukkuri-library/
+     *  drafts/care-props/wild.py predator_nest_large, courses 1-2); {@code half}/{@code corner} (13.5u, both equal, so
+     *  {@link Bed#floor()} resolves to a plain circle of reach = min(half+RIM_PRESS, box) = box here) are the same
+     *  hollow a pet nest's rim would carve if this one had a rim. Seating by body class (adults to two reserved side
+     *  seats, young and an expecting mother to the centre) is CareBlockEntity.supportedPlace/aerieReservedSeats, not a
+     *  role table here. */
+    public static final Bed PREDATOR_AERIE=new Bed(16.0/16,13.5/16,13.5/16,false,false);
     /** Loose bedding without a rigid rim can compress by 2.5 model pixels. */
     public static final double RIM_PRESS=2.5/16;
     /** Bedding laid on a burrow floor has no collision; its sole-level top above the block bottom, in blocks, from the meshes at

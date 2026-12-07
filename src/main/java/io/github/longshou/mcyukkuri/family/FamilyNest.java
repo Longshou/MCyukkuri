@@ -235,6 +235,22 @@ public final class FamilyNest {
         }
         var shelter=e.habitat().shelter();
         if(shelter!=null)shelter.enforceBedCapacity(e);
+        // One shared write point for every nest's sleep facing (user 12-07): a settled sleeper faces the nest's own
+        // centre (the shared corner of a 2x2 bed, or a burrow bed's own rest spot), so two opposite-side adults end
+        // up angled toward each other with the young between them, instead of everyone sharing one queued facing.
+        if(e.life().isSleeping()){
+            var restBed=occupiedBed(e);
+            if(restBed!=null){
+                var centre=c!=null?c.centre():shelter!=null?shelter.restSpot(restBed):null;
+                if(centre!=null){
+                    float yaw=SurfaceApproach.yaw(e.position(),centre);
+                    SurfaceApproach.face(e,yaw);
+                    var aerie=c;
+                    if(aerie!=null&&aerie.canopyNest())GameplayLog.limited(e,"home","aerie_sleep_facing",400,
+                            "aerie sleep facing seat={} yaw={} nest={}",() -> new Object[]{aerie.restOffset(e.getUUID()),yaw,aerie.getBlockPos()});
+                }
+            }
+        }
         boolean canopyYoung = e.getVariant().isPredator() && !e.family().adult() && !e.family().subadult();
         boolean needsBed = c == null && e.family().stage() == FamilyLife.Stage.BABY;
         if ((canopyYoung || needsBed) && !e.family().awaitingLanding() && !e.isPassenger()) {

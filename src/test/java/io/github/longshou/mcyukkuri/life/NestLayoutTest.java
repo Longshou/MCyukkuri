@@ -9,7 +9,9 @@ import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -216,12 +218,42 @@ class NestLayoutTest {
         return OccupancyMath.classify(feet.x(),feet.z(),0,feet.width()/2+ARRIVAL,AERIE_FLOOR,0,0,true);
     }
 
+    // Mirrors CareBlockEntity's AERIE_ADULT_HALF/AERIE_YOUNG_HALF/AERIE_ADULT_SIDE/AERIE_YOUNG_SIDE/aerieReservedSeats
+    // (kept as plain values, not references to CareBlockEntity: that class extends BlockEntity, so even naming it
+    // from a test would need the full game classpath to resolve its supertype, which the pure-Java test runner does
+    // not have -- see the deleted CareBlockEntityPadTopTest attempt). AERIE_ADULT_SIDE is the same real max reach a
+    // lone canonical .80 adult already finds on this floor; AERIE_YOUNG_SIDE is the least a young can sit off-axis
+    // from a side seat and still clear a canonical adult there -- neither is a separately chosen number.
+    private static final double AERIE_ADULT_HALF=.40,AERIE_YOUNG_HALF=.20;
+    private static final double AERIE_ADULT_SIDE=AERIE_HALF-AERIE_ADULT_HALF-ARRIVAL;
+    private static final double AERIE_YOUNG_SIDE=AERIE_ADULT_HALF+AERIE_YOUNG_HALF+2*ARRIVAL+1/64.0;
+    private static final UUID AERIE_SEAT_A=new UUID(1,-1001),AERIE_SEAT_B=new UUID(1,-1002);
+
     /** {@code width}: real collision width (adult .80, full-term mother 1.17, red .40, juvenile .55/.72, docs/features).
-     *  Reach is HeadTop.reach's bare-head case ({@code width/2}): a sleeping family is not wearing hats. */
-    private NestLayout.Place admitAerie(int member,double width,boolean centre){
+     *  Reach is HeadTop.reach's bare-head case ({@code width/2}): a sleeping family is not wearing hats. {@code centre}
+     *  mirrors CareBlockEntity.prefersCentre, passed straight to NestLayout.choose. {@code reserved} mirrors
+     *  CareBlockEntity.supportedPlace's class-based reservation: a dependent young (centre=true) searches against
+     *  two fixed adult-sized placeholders on the X axis, an ordinary adult (centre=false) searches against two fixed
+     *  young-sized placeholders on the Z axis, and an expecting mother passes reserved=false to search the real
+     *  occupant map untouched (her designed overflow of the father is unaffected). */
+    private NestLayout.Place admitAerie(int member,double width,boolean centre,boolean reserved){
         var id=new UUID(1,member);
         var body=new NestLayout.Place(0,0,(float)width,width/2);
-        var spot=NestLayout.choose(id,body,AERIE_HALF,aerie,p->aerieOccupancy(p)==OccupancyMath.Result.INSIDE_SUPPORTED,false,centre,ARRIVAL);
+        Predicate<NestLayout.Place> supported=p->aerieOccupancy(p)==OccupancyMath.Result.INSIDE_SUPPORTED;
+        Map<UUID,NestLayout.Place> places=aerie;
+        if(reserved){
+            places=new LinkedHashMap<>(aerie);
+            if(centre){
+                var adult=new NestLayout.Place(0,0,(float)(2*AERIE_ADULT_HALF),AERIE_ADULT_HALF);
+                places.put(AERIE_SEAT_A,adult.at(AERIE_ADULT_SIDE,0));
+                places.put(AERIE_SEAT_B,adult.at(-AERIE_ADULT_SIDE,0));
+            } else {
+                var youngBody=new NestLayout.Place(0,0,(float)(2*AERIE_YOUNG_HALF),AERIE_YOUNG_HALF);
+                places.put(AERIE_SEAT_A,youngBody.at(0,AERIE_YOUNG_SIDE));
+                places.put(AERIE_SEAT_B,youngBody.at(0,-AERIE_YOUNG_SIDE));
+            }
+        }
+        var spot=NestLayout.choose(id,body,AERIE_HALF,places,supported,false,centre,ARRIVAL);
         if(spot!=null)aerie.put(id,spot);
         return spot;
     }
@@ -241,57 +273,66 @@ class NestLayoutTest {
     }
 
     /**
-     * Ground truth for design 3.3's capacity claims, pinned on the real Bed and {@link NestLayout#choose} (the design's
-     * own numbers came from an offline Python port, flagged unreliable by the design review). Two findings that do NOT
-     * match the design's headline "mother + father + 2 red + 2 blue all fit in every order": (1) with real widths (adult
-     * .80, red .40) even "2 parents + 2 red" fails for 12 of the 24 arrival orders (the greedy max-space search is order-
-     * dependent at this Bed size); (2) a full-term mother (1.17) centred leaves no room at all for the father (his own
-     * reachable box, +-8.78u, cannot clear her 1.17-wide body) -- which matches the *other* half of the design (3.5:
-     * "父油放不下时自己睡到巢旁的枝上守着"), so this is the overflow path firing correctly, not a bug. These are reported
-     * to the lead; only the father's own-branch overflow is an accepted, designed outcome.
+     * Ground truth for design 3.3's capacity claims, pinned on the real Bed and {@link NestLayout#choose}. User 12-07
+     * replaced "most free space" seating with body-class seating (CareBlockEntity.prefersCentre): an expecting mother,
+     * or any dependent young, prefers the true centre; an ordinary adult does not, so the existing "most free space"
+     * rule naturally pushes the two adults to the floor's two opposite sides around the centred young. {@code centre}
+     * below mirrors {@code prefersCentre} for each role (adults false, young/expecting true), on the enlarged
+     * {@code NestResting.PREDATOR_AERIE} (16.0u, matching the promoted mesh's own interior clear radius).
      */
     @Test void aFullTermMotherAloneFitsCentred(){
-        var spot=admitAerie(0,1.17,true);
+        var spot=admitAerie(0,1.17,true,false);
         assertNotNull(spot);
         assertEquals(0,spot.x(),1e-9);
         assertEquals(0,spot.z(),1e-9);
     }
 
     @Test void aFullTermMotherAtCentreLeavesNoRoomForTheFatherTonight(){
-        // 3.5's designed overflow: "父油放不下时自己睡到巢旁的枝上守着". NO_SPACE_TONIGHT (CareBlockEntity.claim), not a refusal.
-        var mother=admitAerie(0,1.17,true);
+        // 3.5's designed overflow: "父油放不下时自己睡到巢旁的枝上守着". NO_SPACE_TONIGHT (CareBlockEntity.claim) keeps his
+        // address; he is not evicted, he just has no slot tonight.
+        var mother=admitAerie(0,1.17,true,false);
         assertNotNull(mother);
         assertEquals(0,mother.x(),1e-9);assertEquals(0,mother.z(),1e-9);
-        assertNull(admitAerie(1,.80,false),"the father has no supported place tonight while she is centred full-term");
+        assertNull(admitAerie(1,.80,false,true),"the father has no supported place tonight while she is centred full-term");
     }
 
-    @Test void twoOrdinaryAdultsAndTwoRedYoungFitInSomeButNotEveryOrder(){
-        // The one real multi-body case confirmed to fit at all: a non-pregnant pair (.80 each) with 2 red young (.40).
-        // scripts/museum_scenarios_parts/05_weather_predators.py pred_family_night must stage the summon order that is
-        // verified below (mother, father, then the two young), not rely on "any order".
+    @Test void motherFatherAndTwoRedYoungFitInEveryArrivalOrder(){
+        // Adults (centre=false) take the sides via "most free space"; young (centre=true) take the middle: this must
+        // hold for all 24 orders now, not just some of them (user 12-07's seating rule removes the order dependence
+        // the old "most free space for everyone" rule had).
         double[] widths={.80,.80,.40,.40};
-        int failed=0;
+        boolean[] centre={false,false,true,true};
         for(var order:permutationsOf(4)){
             aerie.clear();
-            boolean fits=true;
-            for(int slot:order)if(admitAerie(slot,widths[slot],false)==null){fits=false;break;}
-            if(!fits)failed++;
+            for(int slot:order){
+                var spot=admitAerie(slot,widths[slot],centre[slot],true);
+                assertNotNull(spot,"member "+slot+" (width "+widths[slot]+") did not fit in order "+order);
+            }
+            for(var a:aerie.values())for(var b:aerie.values())if(a!=b)assertTrue(a.gap(b)>=2*ARRIVAL,"overlap in order "+order);
         }
-        assertTrue(failed>0,"expected some arrival orders to overflow at this Bed size (pins the finding, not a universal claim)");
-        assertTrue(failed<24,"expected at least one arrival order to still fit");
-        // The scene's own order: mother, father, then the two young.
+    }
+
+    @Test void theTwoAdultsLandOnOppositeSidesWithTheYoungBetweenThem(){
         aerie.clear();
-        assertNotNull(admitAerie(0,.80,false));
-        assertNotNull(admitAerie(1,.80,false));
-        assertNotNull(admitAerie(2,.40,false));
-        assertNotNull(admitAerie(3,.40,false));
+        var mother=admitAerie(0,.80,false,true);
+        var father=admitAerie(1,.80,false,true);
+        var youngA=admitAerie(2,.40,true,true);
+        var youngB=admitAerie(3,.40,true,true);
+        assertNotNull(mother);assertNotNull(father);assertNotNull(youngA);assertNotNull(youngB);
+        // Opposite sides: the adults are far apart compared to how close either young sits to the centre. .64-ish is
+        // the real floor on a young's distance here (combined half-width .6 plus 2*ARRIVAL against either .8-wide
+        // adult), not an arbitrary round number -- CareBlockEntity.prefersCentre only biases ranking, it does not
+        // relax gaps, and AERIE_ADULT_SIDE (~.58) is where that lone-adult reach actually lands.
+        assertTrue(Math.hypot(mother.x()-father.x(),mother.z()-father.z())>2*AERIE_ADULT_SIDE-.1,"the two adults should be on opposite sides, not adjacent");
+        assertTrue(Math.hypot(youngA.x(),youngA.z())<.7,"a young body should sit near the centre");
+        assertTrue(Math.hypot(youngB.x(),youngB.z())<.7,"a young body should sit near the centre");
     }
 
     @Test void aFifthYoungOverflowsOnceTheFamilyFloorIsFull(){
-        assertNotNull(admitAerie(0,.80,false));
-        assertNotNull(admitAerie(1,.80,false));
-        assertNotNull(admitAerie(2,.40,false));
-        assertNotNull(admitAerie(3,.40,false));
-        assertNull(admitAerie(4,.40,false),"a fifth body has no room left on the real floor");
+        assertNotNull(admitAerie(0,.80,false,true));
+        assertNotNull(admitAerie(1,.80,false,true));
+        assertNotNull(admitAerie(2,.40,true,true));
+        assertNotNull(admitAerie(3,.40,true,true));
+        assertNull(admitAerie(4,.40,true,true),"a fifth body has no room left on the real floor");
     }
 }

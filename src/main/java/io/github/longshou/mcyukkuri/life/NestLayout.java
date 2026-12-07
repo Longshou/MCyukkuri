@@ -73,7 +73,12 @@ public final class NestLayout {
             double space=Double.POSITIVE_INFINITY;
             for(var e:places.entrySet())if(!e.getKey().equals(id))space=Math.min(space,p.gap(e.getValue()));
             if(space<2*arrival)continue;
-            double rank=centre?-Math.hypot(p.x,p.z):Double.isInfinite(space)?Math.hypot(p.x,p.z):space;
+            // A non-centred search that is capped by some far occupant (e.g. a predator aerie's two reserved young
+            // seats, CareBlockEntity) can tie the same minimum gap across a wide swath of otherwise-free floor; the
+            // tiny hypot nudge breaks that tie toward the position farthest from the centre (the same direction
+            // "most free space" already pushes a lone resident), instead of the first one this grid scan happens to
+            // visit. It is far smaller than any real difference in free space, so it never overrides one.
+            double rank=centre?-Math.hypot(p.x,p.z):Double.isInfinite(space)?Math.hypot(p.x,p.z):space+Math.hypot(p.x,p.z)*1e-6;
             if(rank>score && supported.test(p)){best=p;score=rank;}
         }
         return best;

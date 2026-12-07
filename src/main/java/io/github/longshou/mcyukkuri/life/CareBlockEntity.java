@@ -193,10 +193,56 @@ public final class CareBlockEntity extends BlockEntity implements Container {
     }
     public NestLayout.Place supportedPlace(YukkuriEntity entity) {
         var container=BedContainer.of(entity,worldPosition);
-        return NestResting.choose(entity,bed(),resting,p->container.standsInside(p.x(),p.z()),expecting(entity));
+        Predicate<NestLayout.Place> supported=p->container.standsInside(p.x(),p.z());
+        if(canopyNest()&&!expecting(entity)){
+            boolean young=dependentYoung(entity);
+            return NestResting.choose(entity,bed(),aerieReservedSeats(young),supported,young);
+        }
+        return NestResting.choose(entity,bed(),resting,supported,prefersCentre(entity));
     }
     /** A mother carrying an unfinished brood lies in the middle of her bed (she gives birth there). */
     public static boolean expecting(YukkuriEntity entity){var brood=entity.family().brood();return brood!=null&&!brood.cancelled&&!brood.complete();}
+    /** A dependent young (not yet adult or subadult, and not itself an expecting mother) in a predator aerie. */
+    private static boolean dependentYoung(YukkuriEntity entity){return !expecting(entity)&&NestOccupancy.stage(entity)<2;}
+    /** This body's seating bias in the bed's real layout search (user 12-07): an expecting mother always claims the
+     *  true centre in any large bed; a predator aerie additionally seats its dependent young (not yet adult or
+     *  subadult) toward the centre, so the ordinary "most free space" rule for everyone else naturally pushes the
+     *  two adults to opposite sides around them instead of stacking everyone on one edge. Not a role table: this is
+     *  the one predicate every seat in the bed reads, by the body's own stage, not an assigned slot. */
+    public boolean prefersCentre(YukkuriEntity entity){return expecting(entity)||canopyNest()&&NestOccupancy.stage(entity)<2;}
+    /** Half-width of the aerie's one canonical ordinary adult and dependent young (docs/features/species-and-body.md:
+     *  adult .80, red young .40); the two reservations below are sized to these, not to whichever real body happens
+     *  to be seating tonight. */
+    private static final double AERIE_ADULT_HALF=.40,AERIE_YOUNG_HALF=.20;
+    /** Distance from the aerie's centre to each of its two side seats: the real max reach of a lone canonical adult
+     *  on NestResting.PREDATOR_AERIE's own floor (levelHalf minus her own half-width and one arrival gap) -- the same
+     *  point the "most free space" search already drives a lone adult to, not a separately chosen number. */
+    private static final double AERIE_ADULT_SIDE=NestResting.PREDATOR_AERIE.levelHalf()-AERIE_ADULT_HALF-SurfaceApproach.ARRIVAL;
+    /** Distance from the aerie's centre to each of its two young seats: the least a young can sit off-axis from a
+     *  side seat and still clear a canonical adult there (their combined half-width plus one arrival gap on each
+     *  side), with a hair of slack against float rounding at that exact boundary. */
+    private static final double AERIE_YOUNG_SIDE=AERIE_ADULT_HALF+AERIE_YOUNG_HALF+2*SurfaceApproach.ARRIVAL+1/64.0;
+    private static final UUID AERIE_SEAT_A=new UUID(0,-1001),AERIE_SEAT_B=new UUID(0,-1002);
+    /** Reserves the aerie's seats by body class (user 12-07), removing the order dependence a plain centre bias
+     *  still left (NestLayoutTest): a dependent young's search runs against two fixed adult-sized placeholders on
+     *  the nest's own X axis, and an ordinary adult's search runs against two fixed young-sized placeholders on the
+     *  Z axis -- so whichever class arrives first still settles on the axis the OTHER class will need, every night,
+     *  instead of however the first arrival's own "most free space" search happened to break ties. An expecting
+     *  mother is not reserved for or against: she keeps the plain real-occupant search (and her designed overflow of
+     *  the father, CareBlockEntity.claim NO_SPACE_TONIGHT). */
+    private Map<UUID,NestLayout.Place> aerieReservedSeats(boolean young){
+        var seats=new LinkedHashMap<>(resting);
+        if(young){
+            var adult=new NestLayout.Place(0,0,(float)(2*AERIE_ADULT_HALF),AERIE_ADULT_HALF);
+            seats.put(AERIE_SEAT_A,adult.at(AERIE_ADULT_SIDE,0));
+            seats.put(AERIE_SEAT_B,adult.at(-AERIE_ADULT_SIDE,0));
+        } else {
+            var youngBody=new NestLayout.Place(0,0,(float)(2*AERIE_YOUNG_HALF),AERIE_YOUNG_HALF);
+            seats.put(AERIE_SEAT_A,youngBody.at(0,AERIE_YOUNG_SIDE));
+            seats.put(AERIE_SEAT_B,youngBody.at(0,-AERIE_YOUNG_SIDE));
+        }
+        return seats;
+    }
     public void release(UUID id) { if(residents.remove(id)!=null){resting.remove(id);changed();} }
     void releaseResidents(ServerLevel server) {
         for(var id:residentIds())if(server.getEntity(id) instanceof YukkuriEntity resident){
