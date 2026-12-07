@@ -1381,7 +1381,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (level().isClientSide) return false;
         var tier = FaceTier.Tier.valueOf(Moments.hold(moment));
         if (!displaces(tier, urgent(dialogue))) return false;
-        int hold = personalHold(tier, face);
+        int hold = personalHold(tier, face, moment);
         startReaction(face, dialogue, Moments.loop(moment) ? hold : Moments.ticks(moment), tier, hold);
         reactionMoment = moment;
         reactionAction = YukkuriAction.byId(Moments.clip(moment)).orElse(YukkuriAction.IDLE);
@@ -1439,6 +1439,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private int personalHold(FaceTier.Tier tier, String face) {
         var p = life().personality();
         float lean = FaceTier.lean(FaceMood.of(face), p.attachment(), p.selfControl(), p.boldness(), p.friendliness());
+        return FaceTier.hold(tier, lean, getUUID().hashCode());
+    }
+
+    /** A performance row's hold: the row's own lean drives it when it writes one, else the face's mood. */
+    private int personalHold(FaceTier.Tier tier, String face, String moment) {
+        var p = life().personality();
+        float lean = Moments.lean(moment, face, p.attachment(), p.selfControl(), p.boldness(), p.friendliness());
         return FaceTier.hold(tier, lean, getUUID().hashCode());
     }
 

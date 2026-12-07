@@ -52,6 +52,13 @@ public final class Moments {
     }
     /** The hold tier a row writes; the entity turns it into the individual's stay. */
     public static String hold(String id) { return row(id).get("hold").getAsString(); }
+    /** How far a row's lean takes its hold range for this individual; the face's mood formula when the row writes none. */
+    public static float lean(String id, String face, int attachment, int selfControl, int boldness, int friendliness) {
+        var lean = row(id).getAsJsonObject("lean");
+        return lean == null
+                ? FaceTier.lean(FaceMood.of(face), attachment, selfControl, boldness, friendliness)
+                : FaceTier.lean(lean, attachment, selfControl, boldness, friendliness);
+    }
     /** Whether a row plays a clip that loops: it then stays for the hold instead of its clip length. */
     public static boolean loop(String id) { return row(id).get("loop").getAsBoolean(); }
     /** Whether the row's beat replaces or keeps what is shown meanwhile. */

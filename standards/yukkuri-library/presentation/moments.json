@@ -5479,6 +5479,7 @@
     "fear_default": {
       "loop": true,
       "hold": "SHORT",
+      "lean": {"boldness": -1},
       "steps": [
         {
           "clip": "idle",
@@ -5491,6 +5492,7 @@
     "fear_tremble_teary_short": {
       "loop": true,
       "hold": "SHORT",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
       "steps": [
         {
           "clip": "tremble",
@@ -5503,6 +5505,7 @@
     "fear_tremble_teary_medium": {
       "loop": true,
       "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
       "steps": [
         {
           "clip": "tremble",
@@ -5515,6 +5518,7 @@
     "fear_tremble_teary_long": {
       "loop": true,
       "hold": "LONG",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
       "steps": [
         {
           "clip": "tremble",
@@ -5527,6 +5531,7 @@
     "fear_tremble_surprise_short": {
       "loop": true,
       "hold": "SHORT",
+      "lean": {"boldness": -1},
       "steps": [
         {
           "clip": "tremble",
@@ -5539,6 +5544,7 @@
     "fear_tremble_surprise_short_bound": {
       "loop": true,
       "hold": "SHORT",
+      "lean": {"boldness": -1},
       "bound": true,
       "steps": [
         {
@@ -5552,6 +5558,7 @@
     "fear_tremble_surprise_medium": {
       "loop": true,
       "hold": "MEDIUM",
+      "lean": {"boldness": -1},
       "steps": [
         {
           "clip": "tremble",
@@ -5564,6 +5571,7 @@
     "fear_tremble_cry_medium": {
       "loop": true,
       "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
       "steps": [
         {
           "clip": "tremble",
@@ -5576,6 +5584,7 @@
     "fear_tremble_horrified_medium": {
       "loop": true,
       "hold": "MEDIUM",
+      "lean": {"boldness": -1},
       "steps": [
         {
           "clip": "tremble",
@@ -5588,6 +5597,7 @@
     "fear_tremble_pin_cry_medium": {
       "loop": true,
       "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
       "steps": [
         {
           "clip": "tremble",
@@ -5600,6 +5610,7 @@
     "fear_tremble_angry_short": {
       "loop": true,
       "hold": "SHORT",
+      "lean": {"self_control": -1},
       "steps": [
         {
           "clip": "tremble",
@@ -5612,6 +5623,7 @@
     "fear_startle_surprise_short": {
       "loop": false,
       "hold": "SHORT",
+      "lean": {"boldness": -1},
       "steps": [
         {
           "clip": "startle",
@@ -5624,6 +5636,7 @@
     "fear_startle_impact_teary_short": {
       "loop": false,
       "hold": "SHORT",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
       "steps": [
         {
           "clip": "startle",
@@ -5636,6 +5649,7 @@
     "fear_shy_side_teary_short": {
       "loop": true,
       "hold": "SHORT",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
       "steps": [
         {
           "clip": "shy",
@@ -5648,6 +5662,7 @@
     "fear_droop_cry_medium": {
       "loop": true,
       "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
       "steps": [
         {
           "clip": "droop",

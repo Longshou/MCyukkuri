@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.entity.presentation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
@@ -50,6 +51,24 @@ class FaceTierTest {
         assertTrue(FaceTier.lean(FaceMood.FEAR, 50, 50, 10, 50) > FaceTier.lean(FaceMood.FEAR, 50, 50, 90, 50));
         assertTrue(FaceTier.lean(FaceMood.JOY, 50, 50, 50, 90) > FaceTier.lean(FaceMood.JOY, 50, 50, 50, 10));
         assertEquals(.5f, FaceTier.lean(FaceMood.NEUTRAL, 0, 0, 0, 0));
+    }
+
+    @Test void aRowsLeanReproducesTheFormulaOfItsMood() {
+        var sad = JsonParser.parseString("{\"attachment\":0.6,\"self_control\":-0.4}").getAsJsonObject();
+        var fear = JsonParser.parseString("{\"boldness\":-1}").getAsJsonObject();
+        var angry = JsonParser.parseString("{\"self_control\":-1}").getAsJsonObject();
+        var joy = JsonParser.parseString("{\"friendliness\":1}").getAsJsonObject();
+        for (int a = 0; a <= 100; a += 25) for (int s = 0; s <= 100; s += 25) for (int b = 0; b <= 100; b += 25) for (int f = 0; f <= 100; f += 25) {
+            assertEquals(FaceTier.lean(FaceMood.SAD, a, s, b, f), FaceTier.lean(sad, a, s, b, f), 1e-4f);
+            assertEquals(FaceTier.lean(FaceMood.FEAR, a, s, b, f), FaceTier.lean(fear, a, s, b, f), 1e-4f);
+            assertEquals(FaceTier.lean(FaceMood.ANGRY, a, s, b, f), FaceTier.lean(angry, a, s, b, f), 1e-4f);
+            assertEquals(FaceTier.lean(FaceMood.JOY, a, s, b, f), FaceTier.lean(joy, a, s, b, f), 1e-4f);
+        }
+    }
+
+    @Test void anUnknownLeanTraitIsRejected() {
+        var lean = JsonParser.parseString("{\"courage\":1}").getAsJsonObject();
+        assertThrows(IllegalArgumentException.class, () -> FaceTier.lean(lean, 50, 50, 50, 50));
     }
 
     @Test void theFaceHoldsToTheEndOfItsLineAndTheTail() {

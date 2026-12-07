@@ -16,6 +16,7 @@ RECIPE = ROOT/'standards/yukkuri-library/motions/variants/lore/recipe.json'
 FACT_KEYS = ('stage', 'state', 'band', 'witnessed', 'relation', 'capability')
 STAGES = ('young', 'adult')
 HOLD_TIERS = ('SHORT', 'MEDIUM', 'LONG')
+LEAN_TRAITS = ('attachment', 'self_control', 'boldness', 'friendliness')
 
 
 def read(path):
@@ -97,6 +98,14 @@ def validate(data):
                     raise ValueError(f'{ident}: {key} must be a vanilla resource id')
         if 'condition_face' in row:
             usage.setdefault(row['condition_face'], set()).add(ident)
+        if 'lean' in row:
+            if not row['lean']:
+                raise ValueError(f'{ident}: empty lean')
+            for trait, weight in row['lean'].items():
+                if trait not in LEAN_TRAITS:
+                    raise ValueError(f'{ident}: unknown lean trait {trait}')
+                if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not math.isfinite(weight):
+                    raise ValueError(f'{ident}: lean weight must be a number')
     for face in data['predator_faces'].values():
         usage.setdefault(face, set()).add('predator_faces')
     for family in data['families'].values():

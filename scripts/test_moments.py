@@ -28,6 +28,19 @@ class PerformanceTest(unittest.TestCase):
                     validate_performances(doc)
                 print('Rejected:', message)
 
+    def test_broken_lean(self):
+        for lean, message in [
+            ({}, 'empty lean'),
+            ({'courage': 1}, 'unknown lean trait courage'),
+            ({'boldness': 'one'}, 'lean weight must be a number'),
+            ({'boldness': None}, 'lean weight must be a number')]:
+            with self.subTest(lean=lean):
+                doc = copy.deepcopy(read(SOURCE))
+                doc['moments']['fear_tremble_teary_short']['lean'] = lean
+                with self.assertRaisesRegex(ValueError, message):
+                    validate(doc)
+                print('Rejected:', message)
+
 
 class MomentExportTest(unittest.TestCase):
     def test_broken_rows(self):

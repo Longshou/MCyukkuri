@@ -68,6 +68,22 @@ public final class FaceTier {
         };
     }
 
+    /** The lean a row writes: the middle of the range plus each named trait's weight times how far that trait (0-100) sits from 50. */
+    public static float lean(JsonObject lean, int attachment, int selfControl, int boldness, int friendliness) {
+        float value = .5f;
+        for (var entry : lean.entrySet()) {
+            int trait = switch (entry.getKey()) {
+                case "attachment" -> attachment;
+                case "self_control" -> selfControl;
+                case "boldness" -> boldness;
+                case "friendliness" -> friendliness;
+                default -> throw new IllegalArgumentException("Unknown lean trait " + entry.getKey());
+            };
+            value += entry.getValue().getAsFloat() * (trait - 50) / 100f;
+        }
+        return value;
+    }
+
     /** The hold in ticks: the tier's range at {@code lean}, +-10% by the individual's own hash (never the random stream), kept inside the range. */
     public static int hold(Tier tier, float lean, int jitterSeed) {
         float jitter = .9f + .2f * ((jitterSeed & 0xFFFF) / 65535f);
