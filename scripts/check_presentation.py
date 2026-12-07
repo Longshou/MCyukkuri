@@ -105,7 +105,7 @@ def hold_problems():
 
 # ---- the selector --------------------------------------------------------------------------------------------------------------
 
-PLAY = 'Performances.play('
+PLAY = re.compile(r'Performances\.play(?:Noticed)?\(')  # play, and playNoticed for one of several bodies
 
 
 def call_arguments(text, start):
@@ -142,7 +142,7 @@ def requested_ids():
     out = defaultdict(list)
     for path in D.java_files():
         text = D.java_text(path)
-        for match in re.finditer(re.escape(PLAY), text):
+        for match in PLAY.finditer(text):
             args = call_arguments(text, match.end())
             if len(args) < 2:
                 continue

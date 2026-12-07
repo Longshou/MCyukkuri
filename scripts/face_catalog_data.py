@@ -418,7 +418,7 @@ def java_literals(ids):
         for number, line in enumerate(blank_lines(path), 1):
             for face in set(pattern.findall(line)):
                 # The unified entry takes a semantic id and facts; a face id literal here is a dialogue event that shares the name.
-                if 'Performances.play(' in line:
+                if 'Performances.play' in line:
                     continue
                 if re.search(r'(showReaction|forceReaction|holdReaction|showAmbient|startReaction|struckReaction|beat)\w*\s*\(', line):
                     kind = '反应调用'

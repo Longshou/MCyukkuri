@@ -342,7 +342,10 @@ public final class GroupInteractionGoal extends Goal {
             if(!available(witness)||witness.inert()||!witness.hasLineOfSight(victim)||!witness.hasLineOfSight(attacker))continue;
             // A recognised parent answers through the family puff response, which already drew for this same hit.
             if(ProtectivePuff.parentOf(victim, witness))continue;
-            witness.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(witness, "fear.witnessed_attack", Facts.of("afraid"));
+            // Kin and friends of the victim tremble; anyone else only starts (G3). Played at once: a witness that steps in to protect
+            // shows its own surprise over it below.
+            witness.mind().felt(EmotionEvent.FRIGHTENED);
+            Performances.play(witness, "fear.witnessed_attack", Facts.of("afraid").relation(Performances.relation(witness, victim)));
             // Kin and friends defend only someone they can actually recognise: without its accessory the victim is a stranger to them.
             boolean close=witness.life().canRecognize(victim)&&(Bonds.careKin(witness, victim)||relations.affinity(witness.getUUID(),victim.getUUID())>=BondLevels.AFFINITY_ATTACHED);
             var goal=witness.groupInteraction();

@@ -106,14 +106,14 @@ public final class RuleReaction {
             }
             return List.of();
         }
-        if (fear >= WARY_FEAR || temper.timid() >= .65) {
-            return List.of(new Beat("witness_wary", fear >= AFRAID ? YukkuriAction.TREMBLE : YukkuriAction.SHY,
-                    fear >= AFRAID ? "afraid" : "confused_small", "rule_witness_wary", SHORT, false));
-        }
-        if (witnessHasRule && drive >= .5) {
-            // Another's rule tightened: sympathy and a little unease, held well below the pet whose rule it is (P1).
+        // Another's rule tightened is not this pet's loss (G3, P1): it is at most uneasy, below the housemate's own cower or pout. Its
+        // stake is wanting the same thing under the same rule; with none, only a pet that fears the owner reacts, a timid one only with
+        // a stake. An attached one with a stake looks at the housemate with sympathy, the rest glance up at the owner.
+        boolean stake = witnessHasRule && drive >= .5;
+        if (stake && temper.attached() >= .5)
             return List.of(new Beat("witness_sympathy", YukkuriAction.DROOP, "confused_small", "rule_witness_wary", SHORT, true));
-        }
+        if (fear >= WARY_FEAR || stake && temper.timid() >= .65)
+            return List.of(new Beat("witness_wary", YukkuriAction.SHY, "confused_small", "rule_witness_wary", SHORT, false));
         return List.of();
     }
 

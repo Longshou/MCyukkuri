@@ -208,7 +208,7 @@ public final class WildEvents {
         }
         if(separated && s.phase!=Phase.SEPARATED) {
             data.phase(s,Phase.SEPARATED);s.result="member_captured_or_dead";
-            for(var e:loaded)Performances.play(e, "sad.family_captured", Facts.of("search_family"));
+            for(var e:loaded)Performances.playNoticed(e, "sad.family_captured", Facts.of("search_family"));
         }
         // Badge arcs keep their own (action-tolerant) safety checks: they play actions that the generic test would read as danger.
         if(s.kind==Kind.BADGE_ARC && s.phase!=Phase.SEPARATED){BadgeArcs.advance(level,s,loaded);return;}
@@ -232,7 +232,7 @@ public final class WildEvents {
         Player player=level.getPlayerByUUID(s.player);
         if(!playerNear(loaded.getFirst(),player)) {finish(level,s,Phase.REFUSED,"player_left");return;}
         if(s.phase==Phase.APPROACH) {
-            if(s.phaseTicks==1)for(var e:loaded)Performances.play(e, "sad.await_caregiver", Facts.of("caregiver"));
+            if(s.phaseTicks==1)for(var e:loaded)Performances.playNoticed(e, "sad.await_caregiver", Facts.of("caregiver"));
             if(loaded.getFirst().distanceToSqr(player)<=16)data.phase(s,Phase.WAITING);
         } else if(s.phase==Phase.WAITING && s.phaseTicks%120==1) {
             for(var e:loaded)e.showReaction(e.mind().feeling().sorrowFace(),"wait_family",FaceTier.Tier.SHORT);

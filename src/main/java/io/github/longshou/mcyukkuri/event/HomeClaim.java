@@ -365,7 +365,7 @@ public final class HomeClaim {
         }
         c.declared=true; stage(level,c,Stage.HOLD);
         declareHome(first, c.site.pos());
-        for (var y:alive) if (y!=first) Performances.play(y, "joy.home_accepted", Facts.of("")); // the family seeing the home declared: a glad face, not a stranger's greeting
+        for (var y:alive) if (y!=first) Performances.playNoticed(y, "joy.home_accepted", Facts.of("")); // the family seeing the home declared: a glad face, not a stranger's greeting
     }
     public static void declareHome(YukkuriEntity speaker, BlockPos site) {
         String style = speaker.speechStyle();
@@ -432,7 +432,7 @@ public final class HomeClaim {
     }
     private static void quarrel(ServerLevel level, List<YukkuriEntity> alive) {
         var relations=YukkuriWorldData.get(level);
-        for (var y:alive) if (!y.family().adult()) Performances.play(y, "sad.quarrel_child_hungry", Facts.of("hungry"));
+        for (var y:alive) if (!y.family().adult()) Performances.playNoticed(y, "sad.quarrel_child_hungry", Facts.of("hungry"));
         var adults=alive.stream().filter(y -> y.family().adult()).toList();
         if (adults.isEmpty()) return;
         var a=adults.get(ModRandom.world(level).nextInt(adults.size()));

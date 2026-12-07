@@ -1,10 +1,15 @@
 package io.github.longshou.mcyukkuri.entity.presentation;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.pet.PetScenes;
+import io.github.longshou.mcyukkuri.social.BondLevels;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * The one entry of a performance: the body, a semantic id and its facts. The selector (simply {@code moments.json}) picks the row;
@@ -23,6 +28,37 @@ public final class Performances {
                 facts.onSpoken());
         TraceRecorder.performed(body, semantic, row, facts, shown);
         return shown;
+    }
+
+    /**
+     * {@link #play} for one of several bodies that meet the same event on the same tick (a family, a party, the witnesses of one hit):
+     * each answers after its own noticing time ({@link #notice}), so they do not start the same face and line in one frame (G4). The
+     * row is still chosen by each body's own facts when it plays.
+     */
+    public static void playNoticed(YukkuriEntity body, String semantic, Facts facts) {
+        PetScenes.later(body, notice(body), () -> { if (body.isAlive()) play(body, semantic, facts); });
+    }
+
+    /** The quickest and slowest noticing time (ticks) and the individual spread on top: one second at most, so the answer still reads as
+     *  the answer to the event, and at least a few ticks apart between a quick and a slow body so their beats do not start as one. */
+    private static final int NOTICE_QUICK = 2, NOTICE_SLOW = 16, NOTICE_SPREAD = 5;
+
+    /** How long this body takes to take in an event: the bold and clever (Temperament.curious) quickest, plus its own fixed spread. */
+    public static int notice(YukkuriEntity body) {
+        double quick = body.life().personality().temperament().curious();
+        var id = body.getUUID();
+        int spread = (int) Math.floorMod(id.getMostSignificantBits() ^ id.getLeastSignificantBits(), (long) NOTICE_SPREAD + 1);
+        return NOTICE_QUICK + (int) Math.round((NOTICE_SLOW - NOTICE_QUICK) * (1 - quick)) + spread;
+    }
+
+    /**
+     * The relation fact of {@code body} to {@code party}, the one an event happened to (G3, P1: a witness reacts by its relation, below
+     * the party): {@code kin} for a recognised mate or care kin, {@code friend} for a recognised attached friend, else none ("").
+     */
+    public static String relation(YukkuriEntity body, YukkuriEntity party) {
+        if (!(body.level() instanceof ServerLevel level) || !body.life().canRecognize(party)) return "";
+        if (Bonds.careOrMate(body, party)) return "kin";
+        return YukkuriWorldData.get(level).affinity(body.getUUID(), party.getUUID()) >= BondLevels.AFFINITY_ATTACHED ? "friend" : "";
     }
 
     /**

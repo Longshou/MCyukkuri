@@ -100,13 +100,19 @@ class RuleReactionTest {
         assertTrue(witness(true, false, .8, 30, 0, BOLD).isEmpty());
         assertTrue(witness(true, true, .1, 30, 0, BOLD).isEmpty());
 
+        // Another's tightened rule is no loss of its own (G3, P1): at most uneasy, never the housemate's own fright or tremble.
         var wary = witness(false, true, .2, 80, 35, TIMID);
         assertEquals(List.of("witness_wary"), names(wary));
-        assertEquals("afraid", wary.get(0).face());
+        assertEquals("confused_small", wary.get(0).face());
+        assertEquals(YukkuriAction.SHY, wary.get(0).action());
+        assertEquals(List.of("witness_wary"), names(witness(false, true, .8, 80, 0, TIMID)), "a timid one with a stake is uneasy");
+        assertTrue(witness(false, false, .8, 80, 0, TIMID).isEmpty(), "a timid one with no stake and no fear only glances");
+        assertTrue(witness(false, true, .8, 30, 0, BOLD).isEmpty(), "a bold, detached one with a stake shrugs it off");
 
-        var sympathy = witness(false, true, .8, 30, 0, BOLD);
+        var sympathy = witness(false, true, .8, 30, 0, SHARP_CLINGING);
         assertEquals(List.of("witness_sympathy"), names(sympathy));
         assertEquals("confused_small", sympathy.get(0).face());
+        assertTrue(sympathy.get(0).toward());
     }
 
     @Test void everyRuleBeatWitnessBeatAndHoldBeatUsesExpressiveFacesAndValidLength() {

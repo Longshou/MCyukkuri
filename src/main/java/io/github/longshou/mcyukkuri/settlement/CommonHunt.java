@@ -215,7 +215,7 @@ public final class CommonHunt {
         hunt.deadline = hunt.departAt + HUNT_TICKS;
         hunt.party.clear(); hunt.done.clear(); hunt.delivered = 0; hunt.kept = 0; hunt.outcome = "";
         hunt.party.add(leader.getUUID());
-        for (var m : party) { hunt.party.add(m.getUUID()); Performances.play(m, "joy.hunt_join", Facts.of("hunt_join")); }
+        for (var m : party) { hunt.party.add(m.getUUID()); Performances.playNoticed(m, "joy.hunt_join", Facts.of("hunt_join")); }
         Performances.play(leader, "joy.hunt_call", Facts.of("hunt_call"));
         group.commons.note(now, "hunt_call", leader.getUUID(), "party " + hunt.party.size() + " dest " + dest.toShortString() + " defied " + hunt.defied.size()
                 + (famine >= 2 ? " famine" : ""));

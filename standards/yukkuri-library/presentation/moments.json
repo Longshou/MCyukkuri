@@ -7810,7 +7810,7 @@
     "fear.leader_news": {"family": "fear", "cause": "loss", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_surprise_medium"}]},
     "fear.omen": {"family": "fear", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_surprise_short"}]},
     "fear.bout": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_surprise_medium"}]},
-    "fear.witnessed_attack": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.witnessed_attack": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"relation": "kin"}, "row": "fear_tremble_surprise_medium"}, {"when": {"relation": "friend"}, "row": "fear_tremble_surprise_medium"}, {"row": "fear_startle_surprise_short"}]},
     "fear.hook_rescue": {"family": "fear", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "fear_tremble_teary_short"}]},
     "fear.tool_seen": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"row": "fear_shy_side_teary_short"}]},
     "fear.peer_retreat": {"family": "fear", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_surprise_medium"}]},

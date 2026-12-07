@@ -145,7 +145,7 @@ def entry_code():
     out = defaultdict(set)
     for path in D.java_files():
         text = D.java_text(path)
-        for match in re.finditer(re.escape(CP.PLAY), text):
+        for match in CP.PLAY.finditer(text):
             args = CP.call_arguments(text, match.end())
             if len(args) >= 2:
                 for literal in re.findall(r'"([^"\\]*)"', args[1]):

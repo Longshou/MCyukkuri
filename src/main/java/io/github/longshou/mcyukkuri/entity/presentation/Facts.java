@@ -28,6 +28,10 @@ public record Facts(String line, Entity listener, String stage, String state, St
     public Facts band(String band) {
         return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities, onSpoken);
     }
+    /** How the body stands to the one the event happened to ({@link Performances#relation}): a witness row scales by it (G3, P1). */
+    public Facts relation(String relation) {
+        return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities, onSpoken);
+    }
     /** Be told whether the performance's line was spoken when it resolves; a line the body never gets to say reports false. */
     public Facts whenSpoken(Consumer<Boolean> onSpoken) {
         return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities, onSpoken);
