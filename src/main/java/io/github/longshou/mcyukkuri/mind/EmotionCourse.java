@@ -920,14 +920,18 @@ public final class EmotionCourse {
             case PARTING -> ownChild && partedFromAbout(16) ? "parting_over" : null;
             default -> null;
         };
-        String face = closing != null && kind == Kind.GRIEF ? "teary_smile" : CourseFaces.TAIL;
         boolean tail = closing != null || disciplined() || CourseFaces.face(kind, Stage.FADING, 0) != null;
-        GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={}", kind.name().toLowerCase(Locale.ROOT), length, about);
+        // The fright of a wound that has not healed ends in the ache it leaves, not in a relieved smile (T5): the hurt is still real.
+        boolean aching = origin != null && origin.channel == Sweetness.Channel.PAIN && entity.getHealth() < entity.getMaxHealth();
+        GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={} tail={}", kind.name().toLowerCase(Locale.ROOT), length, about,
+                !tail ? "none" : aching ? "ache" : "settled");
         clear();
-        // A course whose last stage paints a face ends on one step (the closing vow's face, or a relieved breath) instead of snapping from it.
+        // A course whose last stage paints a face ends on one step (the closing vow's face, the ache of a wound, or a relieved breath)
+        // instead of snapping from it.
         if (tail && calm()) {
             if (closing != null && kind == Kind.GRIEF)
                 entity.showReaction("teary_smile", closing, FaceTier.Tier.MEDIUM);
+            else if (aching) Performances.play(entity, "sad.wound_ache", Facts.of(""));
             else Performances.play(entity, "joy.mood_turn", Facts.of(closing == null ? "" : closing).band(closing == null ? "" : "closing"));
         }
     }

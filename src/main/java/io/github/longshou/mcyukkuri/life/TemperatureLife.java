@@ -143,7 +143,13 @@ public final class TemperatureLife {
         if (stiff) { tickStiff(); return; }
         if (thawTicks > 0) {
             if (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || entity.body().dying()) thawTicks = 0;
-            else thawTicks--;
+            else if (--thawTicks == 0 && !tooCold(current.felt())) {
+                // The thaw clip ends on the cold face; a body that is warm again settles into a quiet content look instead of snapping
+                // to its plain face (T5: cold -> warm, then whatever its spent body does next).
+                boolean shown = Performances.play(entity, "joy.thaw_warm", Facts.of(""));
+                GameplayLog.event(entity, "temperature", "thaw settled face={} shown={} felt={} energy={}",
+                        Performances.face("joy.thaw_warm", Facts.of("")), shown, current.felt(), entity.life().energy());
+            }
         }
         if (cooldown > 0) cooldown--;
         if (baskCooldown > 0) baskCooldown--;

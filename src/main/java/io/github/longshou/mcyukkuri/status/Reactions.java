@@ -555,8 +555,11 @@ public final class Reactions {
         boolean wants() {
             if (holdingStance()) return freeToReact(y) && !y.isPanicking();
             var s = source();
+            // A body struck still by a death in its sight (the bereaved shock, deep bonds only: YukkuriEntity#bereave) grieves first and
+            // only then turns to the danger by its numbers (P2); a blow on it still answers through the struck stance.
             if (s == null || !free(y) || s instanceof HumanNpc && y.isLeashed() || y.grief().protecting()
                     || y.groupInteraction().defense().active() || y.myon().fighting() || y.isPanicking()
+                    || stage == Stage.NONE && y.bereaving()
                     || y.family().carry().shelteredFrom(s) || y.level().getGameTime() < cooldownUntil) return false;
             return stage != Stage.NONE || s.distanceToSqr(y) <= alarmRangeSq() || s == heard;
         }
