@@ -43,6 +43,14 @@ def emitted_faces():
                 for _,face in step['faces']: usage.setdefault(face,set()).add('moment:'+ident)
             if 'condition_face' in row: usage.setdefault(row['condition_face'],set()).add('moment:'+ident)
         for face in data['predator_faces'].values(): usage.setdefault(face,set()).add('moment:predator_faces')
+    # The body-state override table is a data emitter too: its states and clip fallbacks are the only home of their faces.
+    states = ASSETS/'yukkuri_presentation/state_overrides.json'
+    if states.is_file():
+        data = json.loads(states.read_text(encoding='utf-8'))
+        for ident,row in data['states'].items():
+            for key in ('face','aquatic_face'):
+                if key in row: usage.setdefault(row[key],set()).add('state:'+ident)
+        for clip,face in data['clip_faces'].items(): usage.setdefault(face,set()).add('clip_face:'+clip)
     return usage
 
 
