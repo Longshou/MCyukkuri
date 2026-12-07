@@ -134,6 +134,14 @@ public final class PetLife {
                 p.potential(Trait.FRIENDLINESS), p.potential(Trait.ATTACHMENT));
     }
     public BadgeGrade visibleGrade() { return worn && animal.life().hasAccessory() ? grade : BadgeGrade.NONE; }
+    /**
+     * A pet of very low quality (presentation/emotions.json scope {@code low_quality_pet}: no badge, and selfish or of intelligence 25 or
+     * less): the kind that threatens its own owner with a puff (PERFORMANCE_RULES M1); any other pet sulks or braces at its owner instead.
+     */
+    public boolean lowQuality() {
+        var personality = animal.life().personality();
+        return visibleGrade() == BadgeGrade.NONE && (personality.temperament().is(Gate.SELFISH) || personality.intelligence() <= 25);
+    }
     public BadgeGrade humanRank() { return effectiveGrade() == BadgeGrade.NONE ? BadgeGrade.NONE : visibleGrade(); }
     public boolean worn() { return worn; }
     public long issuedAt() { return issuedAt; }

@@ -39,6 +39,8 @@ public final class Penance {
     private static final int GLANCE_TICKS = 20;
     /** Stepping in front of the child or running off gives up after four seconds; the beat after the arrival holds one and a half. */
     private static final int ACT_TICKS = 120, ARRIVAL_TICKS = 30;
+    /** The face of a parent torn between its child and its owner; one that will not threaten its owner keeps it while it shields. */
+    private static final String TORN_FACE = "teary";
     /** The parent was not the one struck: a fright of the owner, not the victim's twenty-five. */
     private static final int TORN_FEAR_SCOLD = 8, TORN_FEAR_BLOW = 12;
     /** A punishment after a broken lie weighs this much more on its aftermath than one after a plain catch (.4 -> .55). */
@@ -340,7 +342,7 @@ public final class Penance {
         GameplayLog.event(pet, "rules", "penance torn choice={} child={} guard={} trust={} shield={} plead={} escape={} ticks={} blow={} entrance={} rule={}",
                 struggle, child.getUUID(), scores.guard(), scores.trust(), scores.shield(), scores.plead(), scores.escape(), ticks, blow,
                 entrance, rule);
-        enter(Phase.TORN, "torn", YukkuriAction.TREMBLE, "teary", "", ticks);
+        enter(Phase.TORN, "torn", YukkuriAction.TREMBLE, TORN_FACE, "", ticks);
     }
 
     /** A body that can step in front of the child or run: not weak, leashed, off the ground or carrying. */
@@ -354,7 +356,11 @@ public final class Penance {
         settledAt = -1;
         switch (struggle) {
             case SHIELD -> {
-                enter(Phase.ACT, "shield", YukkuriAction.PUFF, "puff_teary", "protect_taunt", ACT_TICKS);
+                // A puff at its own owner is a threat (M1): a very low-quality pet, or an arrogant one with its young at stake, puffs
+                // through its tears; any other parent braces in front of the child, still torn.
+                boolean threatens = pet.pet().lowQuality() || pet.life().personality().temperament().is(Gate.PROTESTS_EXILE);
+                enter(Phase.ACT, "shield", threatens ? YukkuriAction.PUFF : YukkuriAction.BRACE, threatens ? "puff_teary" : TORN_FACE,
+                        "protect_taunt", ACT_TICKS);
                 if (inFront(pet.position()) && pet.distanceToSqr(child) <= 2.25) settledAt = now();
                 else if ((stand = shieldStand()) == null) settledAt = now();
                 GameplayLog.event(pet, "rules", "penance step toward=child stand={} child={}", stand != null, child.getUUID());

@@ -737,7 +737,9 @@ public final class Conscience {
     /** One answer of the pet that is not a penance: its clip, face, the line event and how long it holds. */
     private record Reply(String name, YukkuriAction clip, String face, String event, int ticks) {}
 
-    private static Reply replyOf(Interrogation.Outcome outcome) {
+    /** {@code threatens}: a very low-quality pet ({@link io.github.longshou.mcyukkuri.pet.PetLife#lowQuality}) denies with a threat puff at its
+     *  owner; any other pet denies with a sulky twist (M1: a puff is a threat, at an owner only from the lowest). */
+    private static Reply replyOf(Interrogation.Outcome outcome, boolean threatens) {
         return switch (outcome) {
             case INNOCENT_PROUD -> new Reply("proud", YukkuriAction.PROUD, "smug", "ask_good_proud", 60);
             case INNOCENT_CONFUSED -> new Reply("confused", YukkuriAction.THINK, "confused_small", "question_confused", 60);
@@ -748,7 +750,8 @@ public final class Conscience {
             // Step one of a guilty pet: the nervy one stammers that all is well, the bold clever one changes the subject.
             case STAMMER -> new Reply("stammer", YukkuriAction.TREMBLE, "teary_frown", "ask_stammer", 60);
             case DEFLECT -> new Reply("deflect", YukkuriAction.TURN, "closed_smile", "ask_deflect", 60);
-            case DENY -> new Reply("deny", YukkuriAction.PUFF, "down_angry", "question_deny", 60);
+            case DENY -> threatens ? new Reply("deny", YukkuriAction.PUFF, "puff", "question_deny", 60)
+                    : new Reply("deny", YukkuriAction.SULK, "down_angry", "question_deny", 60);
             case LIE -> new Reply("excuse", YukkuriAction.TURN, "confused_small", "question_lie", 60);
             default -> throw new IllegalArgumentException(outcome.name());
         };
@@ -829,7 +832,7 @@ public final class Conscience {
 
     /** A guilty or innocent pet's visible answer to a question that does not decide the matter. */
     private void answer(Player owner, Interrogation.Outcome outcome) {
-        reply(owner, replyOf(outcome), ++replySeq, 0);
+        reply(owner, replyOf(outcome, pet.pet().lowQuality()), ++replySeq, 0);
     }
 
     /**
