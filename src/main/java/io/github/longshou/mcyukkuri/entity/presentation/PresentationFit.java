@@ -224,9 +224,10 @@ public final class PresentationFit {
          * that has begun to read ({@code min_hold.from}) before its hold; an extreme reached without its step first shows the step
          * ({@code rise.steps}) for {@code rise.hold} ticks; a strong swing across poles first shows
          * the bridge face (step_down.bridge) for {@code bridge_hold} ticks. A sudden face (a fright, a blow, a leak) passes at once; a body's
-         * physical state ({@code physical}) keeps only the rise. A substitution adds its misfit to {@code out}.
+         * physical state ({@code physical}) keeps only the rise. A face a new beat declares ({@code fresh}: a new event, so a new
+         * beat, FACE-MOTION rule 2) is not held back by the face before it. A substitution adds its misfit to {@code out}.
          */
-        public String enforce(Rules r, String want, boolean physical, long now, List<Misfit> out) {
+        public String enforce(Rules r, String want, boolean physical, boolean fresh, long now, List<Misfit> out) {
             Face wanted = r.faces.get(want);
             if (bridge != null) {
                 if (bridge.to.equals(want) && now < bridge.until) return bridge.face;
@@ -242,7 +243,7 @@ public final class PresentationFit {
             }
             if (physical || sudden || want.equals(face)) return want;
             Shown last = recent.peekFirst();
-            if (last.face != null && !last.face.family.equals(wanted.family)) {
+            if (!fresh && last.face != null && !last.face.family.equals(wanted.family)) {
                 long held = now - last.since;
                 if (held >= r.holdFrom && held < r.minHold[last.face.intensity]) {
                     out.add(new Misfit("hold:" + last.id, "reason=hold enforced=" + last.id + " face=" + want + " held=" + held

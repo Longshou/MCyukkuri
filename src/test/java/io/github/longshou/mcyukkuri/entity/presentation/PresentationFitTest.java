@@ -140,25 +140,26 @@ class PresentationFitTest {
         var out = new java.util.ArrayList<Misfit>();
         var watch = new Watch();
         watch.observe(R, "neutral", "idle", 0, "reimu", true, null, "NONE", 0);
-        assertEquals("cold", watch.enforce(R, "frozen", true, 40, out), "plain to frozen shivers first (T2)");
+        assertEquals("cold", watch.enforce(R, "frozen", true, false, 40, out), "plain to frozen shivers first (T2)");
         watch.observe(R, "cold", "idle", 0, "reimu", true, null, "NONE", 40);
-        assertEquals("cold", watch.enforce(R, "frozen", true, 60, out));
-        assertEquals("frozen", watch.enforce(R, "frozen", true, 40 + R.riseHold(), out));
+        assertEquals("cold", watch.enforce(R, "frozen", true, false, 60, out));
+        assertEquals("frozen", watch.enforce(R, "frozen", true, false, 40 + R.riseHold(), out));
 
         var held = new Watch();
         held.observe(R, "angry", "idle", 0, "reimu", true, null, "NONE", 0);
-        assertEquals("angry", held.enforce(R, "teary", false, 5, out), "a face that has begun to read finishes its hold (T3)");
-        assertEquals("teary", held.enforce(R, "teary", false, 40, out));
-        assertEquals("surprise", held.enforce(R, "surprise", false, 5, out), "a fright replaces anything");
+        assertEquals("angry", held.enforce(R, "teary", false, false, 5, out), "a face that has begun to read finishes its hold (T3)");
+        assertEquals("teary", held.enforce(R, "teary", false, false, 40, out));
+        assertEquals("surprise", held.enforce(R, "surprise", false, false, 5, out), "a fright replaces anything");
+        assertEquals("teary", held.enforce(R, "teary", false, true, 6, out), "a face a new beat declares is a new event");
         var flash = new Watch();
         flash.observe(R, "angry", "idle", 0, "reimu", true, null, "NONE", 0);
-        assertEquals("teary", flash.enforce(R, "teary", false, 1, out), "a flash is not stretched into a readable face");
+        assertEquals("teary", flash.enforce(R, "teary", false, false, 1, out), "a flash is not stretched into a readable face");
 
         var swing = new Watch();
         swing.observe(R, "cry", "idle", 0, "reimu", true, null, "NONE", 0);
-        assertEquals("neutral", swing.enforce(R, "happy", false, 40, out), "a cry calms before a laugh (T1)");
+        assertEquals("neutral", swing.enforce(R, "happy", false, false, 40, out), "a cry calms before a laugh (T1)");
         swing.observe(R, "neutral", "idle", 0, "reimu", true, null, "NONE", 40);
-        assertEquals("happy", swing.enforce(R, "happy", false, 40 + R.bridgeHold(), out));
+        assertEquals("happy", swing.enforce(R, "happy", false, false, 40 + R.bridgeHold(), out));
         assertEquals(java.util.List.of("reason=rise", "reason=hold", "reason=cross"), reasons(out));
     }
 
