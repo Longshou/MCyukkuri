@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import java.util.UUID;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -65,6 +66,11 @@ public final class CareBlockEntity extends BlockEntity implements Container {
     /** Ground centre of the bed: this block's centre, or for a 2x2 nest the shared corner of its four cells. */
     public BlockPos northWest(){return largeNest()?LargeNestBlock.northWest(getBlockState(),worldPosition):worldPosition;}
     public Vec3 centre(){return largeNest()?Vec3.atLowerCornerOf(northWest()).add(1,0,1):Vec3.atBottomCenterOf(worldPosition);}
+    /** The cells this bed stands on (a 2x2 nest's four, else its one), one block high. A body is on the nest when its box lies
+     *  over this floor (rim included), never by the cell its feet round into: {@link #holds}. */
+    public AABB footprint(){int size=largeNest()?2:1;var nw=northWest();return new AABB(nw.getX(),nw.getY(),nw.getZ(),nw.getX()+size,nw.getY()+1,nw.getZ()+size);}
+    /** Whether {@code body}'s box lies over this bed's floor at its own level: on the nest, not beside or beneath it. */
+    public boolean holds(Entity body){return footprint().intersects(body.getBoundingBox());}
     /** The level floor and visible hollow that resting bodies must fit (sizes in NestResting), around {@link #centre()}. */
     public NestResting.Bed bed(){
         if(getBlockState().getBlock() instanceof PetNestBlock)return PetNestBlock.bed(getBlockState());

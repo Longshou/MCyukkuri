@@ -1242,13 +1242,15 @@ add(_grove_forage, 'grove', '林间采草：绕开目击捕食种的地方', '�
         *_grove_forage_den,
         box(0, 0, 3, 21, 0, 23, 'minecraft:air', 'replace minecraft:short_grass'),
         box(8, 0, 5, 8, 7, 5, 'minecraft:oak_log'),
-        # A real fork under all four aerie cells: the trunk alone only ever supported the old 1x1 footprint's corner.
-        box(8, 7, 5, 9, 7, 6, 'minecraft:oak_log'),
-        *large_nest(8, 5, 'mcyukkuri:predator_nest', dy=8),
+        # A real fork under all four aerie cells. The aerie reaches north of the trunk (cells z 4..5), so the predator stands on
+        # its south rim facing the family, where the old 1x1 pad had her: a body further in is hidden from the ground below by
+        # the platform itself (its 3u slab cuts the eye line), the way a bird sitting deep in a big nest is.
+        box(8, 7, 4, 9, 7, 5, 'minecraft:oak_log'),
+        *large_nest(8, 4, 'mcyukkuri:predator_nest', dy=8),
         block(7, 7, 5, 'minecraft:oak_log[axis=x]'),
         box(7, 9, 4, 8, 9, 5, 'minecraft:oak_leaves[persistent=true]'),
         yk('remilia', 8, 5.33, 'grass_predator', dy=8 + 3.0 / 16, yaw=0, nutrition=100, energy=34, uuid=uid(_grove_forage, 'predator')),
-        f'yukkuri scenario home {sel("grass_predator")} ~8 ~8 ~5',
+        f'yukkuri scenario home {sel("grass_predator")} ~8 ~8 ~4',
         yk('reimu', 8, 13, 'grass_forager', yaw=180, nutrition=35, lead=True, uuid=_grove_forager,
            kin=kin_of(Partner=_grove_mate), also=('grass_family',)),
         yk('marisa', 8, 15, 'grass_mate', yaw=180, nutrition=78, uuid=_grove_mate,

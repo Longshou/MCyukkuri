@@ -195,7 +195,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private int flightGoalTick = -1;
     private RemainsEntity eatRemains;
     private Push clearingPad;
-    private int padSettle, padRepeats;
     private LivingEntity territoryTarget, warnedIntruder;
     private BlockPos drivenFrom;
     private long avoidTerritoryUntil;
@@ -429,7 +428,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (animal.life().isSleeping()) return true;
         var home = animal.life().homeStand();
         if (home != null && !animal.life().naturalHome() && !Task.RETURN.needsLanding(animal.life().energy())
-                && animal.distanceToSqr(homeCentre(home)) > .64) return false;
+                && !atHome(home)) return false;
         return animal.life().energy() < restLine();
     }
     private double restLine() { return PredatorStamina.restLine(animal.life().personality().boldness()); }
@@ -753,11 +752,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (home != null && !roost && (hasNestSeat() || provisionChild() == null) && !Task.RETURN.needsLanding(animal.life().energy())
                 && (order() == Order.RETURN || (!animal.life().naturalHome() || !hungry())
                         && (animal.life().energy() < 35 || level().isNight() || level().isRaining()))
-                && animal.distanceToSqr(homeCentre(home)) > .64) {
+                && !atHome(home)) {
             Vec3 feet = landingFeet(home);
-            if (feet != null && outsideTerritories(foreignTerritories(home, 0), feet) && canDepart(feet)) {
+            boolean quiet = feet != null && outsideTerritories(foreignTerritories(home, 0), feet);
+            if (quiet && canDepart(feet)) {
                 landingStand = home; destination = feet; task = Task.RETURN; return true;
             }
+            GameplayLog.limited(animal, "predator", "return_refused", 200, "return home refused reason={} home={} feet={}",
+                    feet == null ? "no_free_landing" : !quiet ? "foreign_territory" : "no_departure", home, feet);
         }
         double pressure = animal.onGround() ? nestBuild.framePressure() : 0;
         if (cooldown > 0 && pressure == 0) return false;
@@ -999,27 +1001,23 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Every brood pad is a 2x2 predator aerie (life/LargeNestBlock), so {@code pad} is always its origin: the real
      *  centre (one block in from the origin, {@link LargeNestBlock#centreOf}), not the origin cell's own centre. */
     private static Vec3 padCentre(BlockPos pad) { return LargeNestBlock.centreOf(pad); }
-    /** The aerie's full 2x2 footprint (both the origin cell and its +x/+z/+x+z partners), for searches that must see a
-     *  resident or remains anywhere on the nest, not just its origin cell. */
-    private static AABB padFootprint(BlockPos pad) {
-        return new AABB(pad.getX(), pad.getY(), pad.getZ(), pad.getX() + 2, pad.getY() + 1, pad.getZ() + 2);
-    }
+    /** The nest itself, which owns its footprint, floor and seats: a place on it is a body over its floor, never one of its cells. */
+    private CareBlockEntity nest(BlockPos pad) { return (CareBlockEntity) level().getBlockEntity(pad); }
     /** The real branch just outside the footprint on {@code side}: east/south must clear the pad's own +x/+z partner
      *  cell first (LargeNestBlock's origin always extends toward world +x/+z), or the "branch" would be the aerie's own
      *  far cell. */
     private static BlockPos besideFootprint(BlockPos origin, Direction side) {
         return side == Direction.EAST || side == Direction.SOUTH ? origin.relative(side, 2) : origin.relative(side);
     }
-    private static boolean onFootprint(BlockPos origin, BlockPos cell) {
-        int dx = cell.getX() - origin.getX(), dz = cell.getZ() - origin.getZ();
-        return cell.getY() == origin.getY() && dx >= 0 && dx <= 1 && dz >= 0 && dz <= 1;
+    /** Already home: on its own nest's floor (the shared bed test every resident uses), or at a natural roost point. */
+    private boolean atHome(BlockPos home) {
+        return FamilyNest.care(animal) != null ? FamilyNest.occupiedBed(animal) != null
+                : animal.distanceToSqr(Vec3.atBottomCenterOf(home)) <= .64;
     }
-    /** The real centre of a general "home" BlockPos, which (unlike {@link #broodPad()}) may be a single-point natural
-     *  roost rather than an aerie: the aerie's true centre when it resolves to a nest block entity, else the one point a
-     *  natural roost or an ordinary 1x1 bed already is. */
-    private Vec3 homeCentre(BlockPos home) {
-        return level().getBlockEntity(home) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.NEST
-                ? care.centre() : Vec3.atBottomCenterOf(home);
+    /** The stand a body is on: the cell, or for any of a 2x2 nest's four cells the nest itself (its origin). */
+    private BlockPos standOf(BlockPos cell) {
+        var state = level().getBlockState(cell);
+        return state.getBlock() instanceof LargeNestBlock ? LargeNestBlock.origin(state, cell) : cell;
     }
 
     public boolean rearing() { return animal.getVariant().isPredator() && provisionChild()!=null; }
@@ -1029,7 +1027,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (home == null) return null;
         var fallen = groundChild(home);
         if (fallen != null) return fallen;
-        return level().getEntitiesOfClass(YukkuriEntity.class, padFootprint(home), child -> !child.family().subadult()
+        return level().getEntitiesOfClass(YukkuriEntity.class, nest(home).footprint(), child -> !child.family().subadult()
                 && !child.family().adult() && child.isAlive() && animal.family().caresFor(child)).stream()
                 .min(Comparator.comparingDouble(child -> child.life().nutrition())).orElse(null);
     }
@@ -1117,7 +1115,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var home = broodPad();
         var stage = body.data().getString("Stage");
         var grounded = groundChild();
-        return (grounded == null || body.distanceToSqr(grounded) > 1.5) && !(home != null && onFootprint(home, body.blockPosition())) && edibleBody(body)
+        return (grounded == null || body.distanceToSqr(grounded) > 1.5) && !(home != null && nest(home).holds(body)) && edibleBody(body)
                 && ("baby".equals(stage) || "juvenile".equals(stage))
                 && ParentCarry.fitsSingleMouth(animal, body.getBbWidth(), body.getBbHeight() / .65);
     }
@@ -1211,9 +1209,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean chooseLeftovers() {
         var pad = broodPad();
         if (pad == null || animal.life().hasUrgentNeed() || !animal.component(YukkuriComponents.MOUTH).freeForExternalWork()) return false;
-        for (var body : level().getEntitiesOfClass(RemainsEntity.class, padFootprint(pad),
-                remains -> onFootprint(pad, remains.blockPosition()) && remains.onGround()
-                        && (remains.stage() > RemainsRot.FRESH || CorpseFood.remaining(remains.data()) <= 0))) {
+        // Every body whose box lies over the nest floor, its rim included: what rests on the nest is judged by its box, not its cell.
+        for (var body : level().getEntitiesOfClass(RemainsEntity.class, nest(pad).footprint(),
+                remains -> remains.onGround() && (remains.stage() > RemainsRot.FRESH || CorpseFood.remaining(remains.data()) <= 0))) {
             for (var outward : Direction.Plane.HORIZONTAL) {
                 double contact = (animal.getBbWidth() + body.getBbWidth()) / 2;
                 var feet = SurfaceApproach.restingFloor(animal, body.position().relative(outward.getOpposite(), contact + .05));
@@ -1245,59 +1243,44 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                         && (other instanceof LivingEntity || other instanceof RemainsEntity)).isEmpty();
     }
 
+    /** How far the remains must still slide along {@code away} before their box has left the nest floor; zero once it has. The
+     *  drive-off's own progress metric, so a push that stops gaining on the edge ends visibly (BodyDriver watchdog). */
+    private static double leftOnNest(CareBlockEntity nest, Entity body, Vec3 away) {
+        if (!nest.holds(body)) return 0;
+        var floor = nest.footprint();
+        var box = body.getBoundingBox();
+        return Math.max(0, away.x) * (floor.maxX - box.minX) + Math.max(0, -away.x) * (box.maxX - floor.minX)
+                + Math.max(0, away.z) * (floor.maxZ - box.minZ) + Math.max(0, -away.z) * (box.maxZ - floor.minZ);
+    }
+
     private void clearPad() {
         var pad = broodPad();
         if (pad == null || !corpse.isAlive()) { stop(); return; }
+        var nest = nest(pad);
         if (clearingPad != null) {
             if (corpse.getY() < pad.getY()) {
                 GameplayLog.event(animal, "predator", "leftovers pushed off pad={} remains={} feet={}",
                         pad, corpse.getUUID(), corpse.position());
                 stop();
-            } else if (animal.motor().current() != clearingPad) {
-                // One push clip moves a body about a block; the aerie is two blocks across. Let the slide finish, then, if the
-                // body still lies on the pad, step to a new stand beside it and push again (each repeat starts from where it came to rest).
-                if (corpse.onGround() && corpse.getDeltaMovement().horizontalDistanceSqr() > 1e-4 && ++padSettle <= 40) return;
-                padSettle = 0;
-                if (corpse.onGround() && onFootprint(pad, corpse.blockPosition()) && ++padRepeats <= 3) {
-                    clearingPad = null;
-                    if (chooseLeftovers()) {
-                        GameplayLog.event(animal, "predator", "leftovers repeat push={} pad={} remains={} stand={} from_centre={}",
-                                padRepeats, pad, corpse.getUUID(), destination, corpse.position().subtract(padCentre(pad)));
-                        return;
-                    }
-                }
-                GameplayLog.limited(animal, "predator", "pad_push_ended", 100, "leftovers push ended pad={} remains={} at={} from_centre={}",
-                        pad, corpse.getUUID(), corpse.position(), corpse.position().subtract(padCentre(pad)));
+            } else if (animal.motor().current() != clearingPad && corpse.onGround()
+                    && corpse.getDeltaMovement().horizontalDistanceSqr() < 1e-4) {
+                // The drive-off has ended (its outcome is the [action] end line) and the remains came to rest without falling.
+                GameplayLog.event(animal, "predator", "leftovers push ended pad={} remains={} at={} on_nest={}",
+                        pad, corpse.getUUID(), corpse.position(), nest.holds(corpse));
                 stop();
             }
             return;
         }
-        if (!corpse.onGround() || !onFootprint(pad, corpse.blockPosition()) || !freeStand(destination)
+        if (!corpse.onGround() || !nest.holds(corpse) || !freeStand(destination)
                 || !ContactGeometry.inMouthReach(animal, destination, corpse) || !clearDrop(pad, corpse, destination)) {
-            GameplayLog.limited(animal, "predator", "pad_clear_abort", 100,
-                    "leftovers abort onGround={} onPad={} freeStand={} reach={} drop={}", () -> new Object[]{corpse.onGround(),
-                            onFootprint(pad, corpse.blockPosition()), freeStand(destination),
-                            ContactGeometry.inMouthReach(animal, destination, corpse), clearDrop(pad, corpse, destination)});
+            GameplayLog.limited(animal, "predator", "pad_clear_refused", 100,
+                    "leftovers refused on_ground={} on_nest={} stand_free={} reach={} drop_clear={} pad={} stand={}", () -> new Object[]{
+                            corpse.onGround(), nest.holds(corpse), freeStand(destination),
+                            ContactGeometry.inMouthReach(animal, destination, corpse), clearDrop(pad, corpse, destination), pad, destination});
             stop(); return;
         }
-        // TEMPORARY DIAGNOSTIC (wp-aerie-block r3): the stand has twice been reached with no push and no log.
-        GameplayLog.limited(animal, "predator", "pad_state", 40, "leftovers state landing={} at={} onGround={} flying={} free={} dest={} pos={} yawErr={} bodyYaw={}",
-                () -> new Object[]{landingState(true, SurfaceApproach.at(animal, destination)), SurfaceApproach.at(animal, destination),
-                        animal.onGround(), animal.predatorFlying(), freeStand(animal.position()), destination, animal.position(),
-                        Mth.wrapDegrees(SurfaceApproach.yaw(animal.position(), corpse.position()) - animal.bodyYaw()), animal.bodyYaw()});
         if (landingState(true, SurfaceApproach.at(animal, destination)) != ShelfApproach.Landing.TOUCHDOWN) {
-            if (ticks > OTHER_TASK_LIMIT) {
-                GameplayLog.event(animal, "predator", "leftovers refused reason=approach_timeout pad={} stand={} feet={}", pad, destination, animal.position());
-                stop(); return;
-            }
-            // A repeat push starts from the ground after the last one, but the stand is reached with the flight steering the first
-            // approach used (and deliver() uses): steered on foot it crept on and stalled short of the stand with no log. Only
-            // while still away from the stand: taking off again on the stand itself flips flight mode every tick (touch down,
-            // lift off, touch down) and the body never settles to face the remains.
-            if (shelfApproach(destination) != null) {
-                if (!SurfaceApproach.at(animal, destination)) animal.setPredatorFlying(true);
-                flyToFeet(destination, true);
-            }
+            if (shelfApproach(destination) != null) flyToFeet(destination, true);
             else {
                 GameplayLog.limited(animal, "predator", "pad_drop_route", 200,
                         "leftovers refused reason=no_clear_shelf_route pad={} stand={}", pad, destination);
@@ -1310,7 +1293,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         float yaw = SurfaceApproach.yaw(animal.position(), corpse.position());
         SurfaceApproach.face(animal, yaw);
         if (Math.abs(Mth.wrapDegrees(yaw - animal.bodyYaw())) > 15) return;
-        var push = new Push(corpse);
+        // One drive-off from the stand chosen for a clear drop: one clip slides the remains about a block, the aerie is two blocks
+        // across, so the push walks after them and shoves again until their box has left the floor (Push drive-off).
+        var away = corpse.position().subtract(destination).multiply(1, 0, 1).normalize();
+        var body = corpse;
+        var push = new Push(body, () -> leftOnNest(nest, body, away));
         if (animal.motor().run(this, push)) clearingPad = push;
         else stop();
     }
@@ -1923,9 +1910,25 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private Vec3 landingFeet(Vec3 at, YukkuriEntity peer) {
         var cell = BlockPos.containing(at);
         if (!level().hasChunkAt(cell) || !animal.life().dryStand(cell)) return null;
-        var feet = level().getBlockEntity(cell) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.NEST
-                ? FamilyNest.restPosition(animal, care) : SurfaceApproach.restingFloor(animal, at);
+        if (level().getBlockEntity(cell) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.NEST) return nestLanding(care, peer);
+        var feet = SurfaceApproach.restingFloor(animal, at);
         return feet != null && freeStand(feet, peer) ? feet : null;
+    }
+    /** A nest is one floor: its resident lands on its own seat, or while an awake nestmate still stands on that seat, on the free
+     *  spot of the same floor nearest it, and walks to the seat from there like any resident (YukkuriLife HOME) instead of refusing
+     *  its whole nest for the night. The spots span the floor's level reach (NestLayout's own limit); one freeStand test admits the
+     *  landing and the touchdown alike. Without a seat tonight it keeps to its seat point alone (overflow sleeps beside the nest). */
+    private Vec3 nestLanding(CareBlockEntity nest, YukkuriEntity peer) {
+        var seat = FamilyNest.restPosition(animal, nest);
+        if (seat == null || freeStand(seat, peer)) return seat;
+        if (!nest.hasRestingPlace(animal.getUUID())) return null;
+        var centre = nest.centre();
+        double reach = nest.bed().levelHalf() - animal.getBbWidth() / 2 - SurfaceApproach.ARRIVAL;
+        var spots = new ArrayList<Vec3>();
+        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) spots.add(new Vec3(centre.x + i * reach, seat.y, centre.z + j * reach));
+        spots.sort(Comparator.comparingDouble(seat::distanceToSqr));
+        for (var feet : spots) if (freeStand(feet, peer)) return feet;
+        return null;
     }
     public boolean freeStand(Vec3 feet) { return freeStand(feet, null); }
     private boolean freeStand(Vec3 feet, YukkuriEntity peer) {
@@ -2183,12 +2186,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 stop();
             }
         } else if (task == Task.LAND || task == Task.RETURN) {
+            // On the stand it chose: the same cell, or anywhere on the same 2x2 nest. A nest seat can lie exactly on the line
+            // between two of its cells (the aerie's centre is their shared corner), so the cell the feet round into is no test.
             boolean arrived = destination != null && animal.position().distanceToSqr(destination) < .36
-                    && animal.blockPosition().equals(BlockPos.containing(destination));
+                    && standOf(animal.blockPosition()).equals(standOf(BlockPos.containing(destination)));
             var admission = landingState(currentLanding(), arrived);
             if (admission == ShelfApproach.Landing.REPICK) {
                 if (destination != null) animal.getNavigation().stop();
                 if (task == Task.RETURN) {
+                    // Home first: its nest floor may still have room where a nestmate has moved since (see nestLanding).
+                    Vec3 again = landingFeet(landingStand);
+                    if (again != null) { destination = again; flyToFeet(destination, true); return; }
                     Landing alternative = findDryLanding(landingStand, 8, landingStand);
                     if (alternative != null) {
                         landingStand = alternative.stand(); destination = alternative.feet();
@@ -2910,7 +2918,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         cancelNestSearch();
         mode(false, "stopped");
         task = Task.NONE; prey = null; food = null; corpse = null; territoryTarget = null; destination = null; restTicks = pendingRest = 0; eatRemains = null;
-        padSettle = padRepeats = 0;
         animal.getNavigation().stop(); animal.setPredatorFlying(false);
         cooldown = Math.max(cooldown, 20);
     }

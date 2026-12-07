@@ -224,9 +224,9 @@ public final class FamilyNest {
                 GameplayLog.limited(e,"home","nest_overflow_tonight",200,"nest keeps address, no slot tonight nest={}",c.getBlockPos());
             }
         }
-        // wp-aerie-block: the design's rain claim (a body in the nest cells is not rained on, since the aerie block itself
-        // is a non-air world-surface column) checked against the real isRainingAt/rainOnBody this body actually reads.
-        if(c!=null&&c.canopyNest()&&e.level().isRaining()&&atAssignedNest(e)){
+        // The design's rain claim (a body on the aerie is not rained on: the nest block itself tops its column) checked against
+        // the real isRainingAt/rainOnBody of a body actually on its bed, not one sheltering beneath the platform.
+        if(c!=null&&c.canopyNest()&&e.level().isRaining()&&occupiedBed(e)!=null){
             var level=(ServerLevel)e.level();
             var top=BlockPos.containing(e.getX(),e.getBoundingBox().maxY,e.getZ());
             var nestPos=c.getBlockPos();

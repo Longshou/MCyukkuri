@@ -21,7 +21,7 @@ public final class NestResting {
      * {@code softBox}: the bed has no collision rim, so its level floor also takes the soft-rim allowance.
      */
     public record Bed(double box,double half,double corner,boolean centreFirst,boolean softBox){
-        double levelHalf(){return box+(softBox?RIM_PRESS:0);}
+        public double levelHalf(){return box+(softBox?RIM_PRESS:0);}
         public FloorShape floor(){
             double reach=Math.min(half+RIM_PRESS,levelHalf());
             return new FloorShape.RoundedRect(reach,Math.min(reach,corner+RIM_PRESS));

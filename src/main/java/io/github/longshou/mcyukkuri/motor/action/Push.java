@@ -36,7 +36,8 @@ public final class Push implements Action {
     public Push(Entity target) { this(target, null); }
 
     /** A drive-off for one {@code push} clip: one action follows and shoves the target until {@code remaining} reaches zero, so the
-     *  clip keeps its phase instead of starting again between shoves. */
+     *  clip keeps its phase instead of starting again between shoves. A live body or remains alike: it shoves only in real contact
+     *  and otherwise steps after the target; the watchdog ends it when {@code remaining} stops shrinking. */
     public Push(Entity target, DoubleSupplier remaining) {
         this.target = target;
         this.remaining = remaining;
@@ -101,17 +102,22 @@ public final class Push implements Action {
     private Progress driveOff(YukkuriEntity body) {
         double left = remaining.getAsDouble();
         if (left <= 0) return new Outcome.Done("out_of_range");
-        if (target instanceof YukkuriEntity other) {
-            if (groundContact(body, other).ok()) {
-                Motor.face(body, SurfaceApproach.yaw(body.position(), target.position()));
-                shove(body);
-            } else follow(body, other);
-        } else shove(body);
+        if (inContact(body)) {
+            Motor.face(body, SurfaceApproach.yaw(body.position(), target.position()));
+            shove(body);
+        } else follow(body, target);
         return new Running(left, TravelMode.PASS);
     }
 
+    /** The same contact the single push needs: a live body free on the floor, or remains resting on the floor within mouth reach of a
+     *  grounded pusher. One clip slides remains about a block; a wider floor (the predator's 2x2 aerie) takes several shoves. */
+    private boolean inContact(YukkuriEntity body) {
+        return target instanceof YukkuriEntity other ? groundContact(body, other).ok()
+                : body.onGround() && target.onGround() && ContactGeometry.inMouthReach(body, target);
+    }
+
     /** A step after the one being driven out, to the nearest stand it can shove from again. */
-    private static void follow(YukkuriEntity body, YukkuriEntity other) {
+    private static void follow(YukkuriEntity body, Entity other) {
         double spacing = (body.getBbWidth() + other.getBbWidth()) * .5 + .1;
         var stand = SurfaceApproach.beside(body, other, spacing, ContactGeometry.GRAB_HEIGHT, Double.POSITIVE_INFINITY,
                 at -> ContactGeometry.inMouthReach(body, at, other) && SurfaceApproach.roomAt(body, at, other));
@@ -136,7 +142,6 @@ public final class Push implements Action {
     @Override public MotionPose pose() { return new MotionPose(ID, startTick, remaining != null); }
 
     @Override public String endDetail(Outcome outcome) {
-        return target instanceof YukkuriEntity ? String.format(Locale.ROOT, "target=%s moved=%.3f", target.getUUID(),
-                from.subtract(target.position()).horizontalDistance()) : "";
+        return String.format(Locale.ROOT, "target=%s moved=%.3f", target.getUUID(), from.subtract(target.position()).horizontalDistance());
     }
 }
