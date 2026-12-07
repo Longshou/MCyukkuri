@@ -227,7 +227,7 @@ def render_strip(args, stage, times, before=False, unyielded=False):
             all_clips = {**data.get('clips', {}), **data.get('behavior_clips', {}),
                          **read(src_assets/'yukkuri_presentation/motion_corrections.json')['models'].get(model, {}).get('clips', {}),
                          **read(src_assets/'yukkuri_presentation/toilet_contact.json')['models'].get(model, {}).get('clips', {})}
-            clip_ids = list(dict.fromkeys(schedule)) if schedule else [args.clip]
+            clip_ids = list(dict.fromkeys(schedule)) if schedule else [clip_id]
             spans = [span for cid in clip_ids for span in all_clips.get(cid, {}).get('expression_spans', [])]
             if spans:
                 names = {'neutral'} | {face for _, _, face in spans}
@@ -616,11 +616,16 @@ def video(args, stage):
         else:
             frames = [compose(frame, '新' if before_root else '') for frame in frames]
         angle = f'-{view[0]:g}' if len(views) > 1 else ''
-        slug = (f'{clip}-{face_override}' if '@' in spec else clip) + (f'-{motion}' if motion else '') + ('-close' if args.camera else '')
+        partner_tag = f'-with-{args.partner}' + (f'-s{args.partner_scale:g}' if getattr(args, 'partner_scale', None) else '') if getattr(args, 'partner', None) else ''
+        scale_tag = f'-sc{args.scale:g}' if getattr(args, 'scale', None) else ''
+        slug = (f'{clip}-{face_override}' if '@' in spec else clip) + scale_tag + partner_tag + (f'-{motion}' if motion else '') + ('-close' if args.camera else '')
         name = (f'{model}-{slug}' if multi or args.append else slug) + angle + '.mp4'
         encode_video(frames, stage/name, args.fps)
-        label = (f'{clip} ({face_override})' if '@' in spec else clip) + (f' · {WORLD_MOTIONS[motion][0]}' if motion else '')
-        heading = (f'{model} / {label}' if multi or args.append else label) + (' · 近景' if args.camera else '') + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
+        scale_lbl = f' ({args.scale:g}×)' if getattr(args, 'scale', None) else ''
+        label = ((f'{clip} ({face_override})' if '@' in spec else clip)
+                 + (f' + {args.partner} ({getattr(args, "partner_clip", None) or clip})' if getattr(args, 'partner', None) else '')
+                 + (f' · {WORLD_MOTIONS[motion][0]}' if motion else ''))
+        heading = (f'{model}{scale_lbl} / {label}' if multi or args.append else label) + (' · 近景' if args.camera else '') + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
         body += f'<h2>{E(heading)}</h2>' + media(name, f'{model} / {label} · {"机位 %g°" % view[0] if view[0] else "正对机位"} {args.fps} fps', loop=True)
     return body
 

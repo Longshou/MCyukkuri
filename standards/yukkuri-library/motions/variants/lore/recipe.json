@@ -22,6 +22,7 @@
     "non-yu": {"clips": ["seize_rigid", "seize_tremble"], "braid_follow": true},
     "sumo": {"clips": ["sumo_ready", "sumo_shove", "sumo_push_out", "sumo_win"], "braid_follow": true},
     "offering": {"clips": ["offer_plea", "offer_split"], "braid_follow": true},
+    "predator-pin": {"clips": ["pinned_struggle"], "braid_follow": true},
     "aquatic": {"clip_source": "aquatic_tools.py", "clip_field": "EXPORT_CLIPS"}
   },
   "status": "pending_user_review",
@@ -8913,6 +8914,169 @@
       "triggers": [
         "SelfOffering GIVE / dedicate() (behavior_self_offer_give)"
       ]
+    },
+    "pinned_struggle": {
+      "base": "struggle",
+      "motion": "pinned_struggle",
+      "root_support": "body",
+      "label": "被压制挣扎",
+      "duration": 2.4,
+      "loop": true,
+      "requires": ["prey"],
+      "markers": {"press_a": 0.36, "strain_a": 0.96, "press_b": 1.48, "strain_b": 2.04},
+      "faces": [[0.0, 2.4, "pin_cry"]],
+      "variants": {
+        "marisa": {
+          "match": ["marisa"],
+          "headwear_press": {
+            "hat_follow": {
+              "position": {"slack": [0, 0.90, 0.0], "press": [0, 0.96, 0.0]},
+              "scale": {"slack": [1.07, 0.41, 1.07], "press": [1.09, 0.41, 1.09]}
+            }
+          },
+          "hair_chain_keys": {
+            "hand_right": {
+              "group": "braid_chain",
+              "weights": [0.02, 0.16, 0.24, 0.24, 0.16, 0.10, 0.08],
+              "lag": 0.030,
+              "sag": [0.0, 1.0, 2.2, 4.0, 5.8, 7.6, 9.4],
+              "root_keys": [[0.0, [4, 0, 9]], [0.36, [3, 0, 11]], [0.76, [7, 0, 9]], [1.06, [6, 0, 11]], [1.48, [3, 0, 11]], [1.92, [7, 0, 9]], [2.16, [6, 0, 11]], [2.4, [4, 0, 9]]],
+              "drive_keys": [[0.0, [20, 4, 60]], [0.36, [16, 2, 70]], [0.76, [34, 8, 56]], [1.06, [28, 6, 66]], [1.48, [16, 2, 72]], [1.92, [34, 8, 58]], [2.16, [26, 6, 66]], [2.4, [20, 4, 60]]],
+              "tip_keys": [[0.0, [8, 0, -8]], [0.36, [-4, 0, -4]], [0.76, [24, 8, -14]], [1.06, [16, 4, -10]], [1.48, [-4, 0, -4]], [1.92, [24, 8, -14]], [2.16, [14, 4, -10]], [2.4, [8, 0, -8]]],
+              "tip_shares": [0.35, 0.65]
+            }
+          }
+        },
+        "marisa_tsumuri": {
+          "match": ["marisa_tsumuri"],
+          "hair_chain_keys": {
+            "hand_right": {
+              "group": "braid_chain",
+              "weights": [0.02, 0.16, 0.24, 0.24, 0.16, 0.10, 0.08],
+              "lag": 0.030,
+              "sag": [0.0, 1.0, 2.2, 4.0, 5.8, 7.6, 9.4],
+              "root_keys": [[0.0, [4, 0, 9]], [0.36, [3, 0, 11]], [0.76, [7, 0, 9]], [1.06, [6, 0, 11]], [1.48, [3, 0, 11]], [1.92, [7, 0, 9]], [2.16, [6, 0, 11]], [2.4, [4, 0, 9]]],
+              "drive_keys": [[0.0, [20, 4, 60]], [0.36, [16, 2, 70]], [0.76, [34, 8, 56]], [1.06, [28, 6, 66]], [1.48, [16, 2, 72]], [1.92, [34, 8, 58]], [2.16, [26, 6, 66]], [2.4, [20, 4, 60]]],
+              "tip_keys": [[0.0, [8, 0, -8]], [0.36, [-4, 0, -4]], [0.76, [24, 8, -14]], [1.06, [16, 4, -10]], [1.48, [-4, 0, -4]], [1.92, [24, 8, -14]], [2.16, [14, 4, -10]], [2.4, [8, 0, -8]]],
+              "tip_shares": [0.35, 0.65]
+            }
+          }
+        },
+        "reimu": {
+          "match": ["reimu", "reimu_deibu"],
+          "headwear_press": {
+            "bow_left": {
+              "position": {"slack": [0, 0, 0.32], "press": [0, 0, 0.45]},
+              "rotation": {"slack": [0, 10, 8], "press": [0, 16, 12]},
+              "scale": {"slack": [1.0, 0.94, 1.0], "press": [1.0, 0.90, 1.0]}
+            },
+            "bow_right": {
+              "position": {"slack": [0, 0, 0.32], "press": [0, 0, 0.45]},
+              "rotation": {"slack": [0, -10, -8], "press": [0, -16, -12]},
+              "scale": {"slack": [1.0, 0.94, 1.0], "press": [1.0, 0.90, 1.0]}
+            }
+          },
+          "hair_chain_keys": {
+            "hand_right": {"group": "sideburn", "guide": {"sag": 0.22, "droop": 0.14, "keys": [[0.0, [36, 10]], [0.36, [44, 14]], [0.76, [34, 10]], [0.96, [42, 16]], [1.14, [36, 10]], [1.48, [44, 14]], [1.88, [34, 10]], [2.06, [42, 16]], [2.4, [36, 10]]]}},
+            "hand_left": {"group": "sideburn", "guide": {"sag": 0.22, "droop": 0.14, "keys": [[0.0, [38, 10]], [0.36, [44, 14]], [0.76, [42, 16]], [0.96, [34, 10]], [1.14, [44, 16]], [1.48, [42, 14]], [1.88, [42, 16]], [2.06, [34, 10]], [2.4, [38, 10]]]}}
+          }
+        },
+        "reimu_wasa": {
+          "match": ["reimu_wasa", "reimu_wasa_deibu"],
+          "headwear_press": {
+            "bow_left": {
+              "position": {"slack": [0, 0, 0.32], "press": [0, 0, 0.45]},
+              "rotation": {"slack": [0, 10, 8], "press": [0, 16, 12]},
+              "scale": {"slack": [1.0, 0.94, 1.0], "press": [1.0, 0.90, 1.0]}
+            },
+            "bow_right": {
+              "position": {"slack": [0, 0, 0.32], "press": [0, 0, 0.45]},
+              "rotation": {"slack": [0, -10, -8], "press": [0, -16, -12]},
+              "scale": {"slack": [1.0, 0.94, 1.0], "press": [1.0, 0.90, 1.0]}
+            }
+          }
+        },
+        "patchouli": {
+          "match": ["patchouli"],
+          "headwear_press": {
+            "patchouli_bonnet": {
+              "position": {"slack": [0, 0.20, 0.10], "press": [0, 0.26, 0.16]},
+              "scale": {"slack": [1.03, 0.80, 1.03], "press": [1.05, 0.74, 1.05]}
+            }
+          },
+          "hair_chain_keys": {
+            "hand_right": {"group": "cheek_lock", "guide": {"sag": 0.18, "droop": 0.10, "keys": [[0.0, [6, 46]], [0.36, [8, 54]], [0.76, [5, 44]], [0.96, [8, 56]], [1.14, [6, 46]], [1.48, [8, 56]], [1.88, [5, 44]], [2.06, [8, 54]], [2.4, [6, 46]]]}},
+            "hand_left": {"group": "cheek_lock", "guide": {"sag": 0.18, "droop": 0.10, "keys": [[0.0, [6, 48]], [0.36, [8, 56]], [0.76, [8, 54]], [0.96, [5, 44]], [1.14, [8, 56]], [1.48, [8, 54]], [1.88, [8, 56]], [2.06, [5, 44]], [2.4, [6, 48]]]}}
+          }
+        },
+        "chen": {
+          "match": ["chen"],
+          "hair_chain_keys": {
+            "chen_tail_right": {
+              "group": "chen_tail",
+              "weights": [0.0, 0.18, 0.20, 0.20, 0.18, 0.14, 0.10],
+              "lag": 0.032,
+              "sag": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+              "root_keys": [[0.0, [0, 0, 0]], [2.4, [0, 0, 0]]],
+              "drive_keys": [[0.0, [-10, 22, 0]], [0.36, [-12, 18, 0]], [0.76, [-8, 44, 0]], [1.06, [-12, 20, 0]], [1.48, [-12, 18, 0]], [1.92, [-8, 44, 0]], [2.16, [-12, 22, 0]], [2.4, [-10, 22, 0]]],
+              "tip_keys": [[0.0, [-6, 10, 0]], [0.36, [-8, 6, 0]], [0.76, [4, 24, 0]], [1.06, [-6, 8, 0]], [1.48, [-8, 6, 0]], [1.92, [4, 24, 0]], [2.16, [-6, 10, 0]], [2.4, [-6, 10, 0]]],
+              "tip_shares": [0.35, 0.65]
+            },
+            "chen_tail_left": {
+              "group": "chen_tail",
+              "weights": [0.0, 0.18, 0.20, 0.20, 0.18, 0.14, 0.10],
+              "lag": 0.032,
+              "sag": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+              "root_keys": [[0.0, [0, 0, 0]], [2.4, [0, 0, 0]]],
+              "drive_keys": [[0.0, [-10, -26, 0]], [0.36, [-12, -18, 0]], [0.76, [-12, -20, 0]], [1.06, [-8, -44, 0]], [1.48, [-12, -18, 0]], [1.92, [-12, -20, 0]], [2.16, [-8, -42, 0]], [2.4, [-10, -26, 0]]],
+              "tip_keys": [[0.0, [-6, -12, 0]], [0.36, [-8, -6, 0]], [0.76, [-6, -8, 0]], [1.06, [4, -24, 0]], [1.48, [-8, -6, 0]], [1.92, [-6, -8, 0]], [2.16, [4, -22, 0]], [2.4, [-6, -12, 0]]],
+              "tip_shares": [0.35, 0.65]
+            }
+          }
+        },
+        "chen_longtail": {
+          "match": ["chen_longtail"],
+          "hair_chain_keys": {
+            "chen_tail_right": {
+              "group": "chen_tail",
+              "weights": [0.0, 0.18, 0.20, 0.20, 0.18, 0.14, 0.10],
+              "lag": 0.036,
+              "sag": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+              "root_keys": [[0.0, [0, 0, 0]], [2.4, [0, 0, 0]]],
+              "drive_keys": [[0.0, [-14, 22, 0]], [0.36, [-16, 18, 0]], [0.76, [-10, 42, 0]], [1.06, [-14, 20, 0]], [1.48, [-16, 18, 0]], [1.92, [-10, 42, 0]], [2.16, [-14, 22, 0]], [2.4, [-14, 22, 0]]],
+              "tip_keys": [[0.0, [-8, 8, 0]], [0.36, [-10, 6, 0]], [0.76, [-2, 20, 0]], [1.06, [-8, 8, 0]], [1.48, [-10, 6, 0]], [1.92, [-2, 20, 0]], [2.16, [-8, 8, 0]], [2.4, [-8, 8, 0]]],
+              "tip_shares": [0.35, 0.65]
+            },
+            "chen_tail_left": {
+              "group": "chen_tail",
+              "weights": [0.0, 0.18, 0.20, 0.20, 0.18, 0.14, 0.10],
+              "lag": 0.036,
+              "sag": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+              "root_keys": [[0.0, [0, 0, 0]], [2.4, [0, 0, 0]]],
+              "drive_keys": [[0.0, [-14, -26, 0]], [0.36, [-16, -18, 0]], [0.76, [-14, -20, 0]], [1.06, [-10, -42, 0]], [1.48, [-16, -18, 0]], [1.92, [-14, -20, 0]], [2.16, [-10, -40, 0]], [2.4, [-14, -26, 0]]],
+              "tip_keys": [[0.0, [-8, -10, 0]], [0.36, [-10, -6, 0]], [0.76, [-8, -8, 0]], [1.06, [-2, -20, 0]], [1.48, [-10, -6, 0]], [1.92, [-8, -8, 0]], [2.16, [-2, -18, 0]], [2.4, [-8, -10, 0]]],
+              "tip_shares": [0.35, 0.65]
+            }
+          }
+        },
+        "chen_roundtail": {
+          "match": ["chen_roundtail"],
+          "appendage_keys": {
+            "chen_tail_right": {
+              "group": "chen_tail",
+              "keys": [[0.0, [-4, 14, 0]], [0.36, [-6, 10, 0]], [0.76, [-2, 26, 0]], [1.06, [-4, 14, 0]], [1.48, [-6, 10, 0]], [1.92, [-2, 26, 0]], [2.16, [-4, 14, 0]], [2.4, [-4, 14, 0]]]
+            },
+            "chen_tail_left": {
+              "group": "chen_tail",
+              "keys": [[0.0, [-4, -18, 0]], [0.36, [-6, -10, 0]], [0.76, [-4, -14, 0]], [1.06, [-2, -26, 0]], [1.48, [-6, -10, 0]], [1.92, [-4, -14, 0]], [2.16, [-2, -24, 0]], [2.4, [-4, -18, 0]]]
+            }
+          }
+        }
+      },
+      "lore": "Project design (predator mantle pin, user 12-07: 参考鹰等，将猎物压制在身下，压制和被压制挣扎的动作都要补): sustained heavy downward squash (sy 0.640..0.683, zero hop/lift, body-only floor support so body_surface stays planted at y=0) synchronized with predator_mantle's 2.4 s re-press beats (0.36, 1.48), frantic asymmetric yaw/roll straining during guarding glances, and steady pin_cry across the loop (FACE-MOTION.md). Full prey forms with articulated hair/tails or crushable headwear add ground-cleared hair_chain_keys/appendage_keys and headwear_press (Marisa backward-slouched witch hat, Reimu backward-splayed bow, Patchouli bonnet press); house yukkuri and deficient forms use only the shared base body clip.",
+      "triggers": [
+        "pinned under a mantling predator (future wiring package)"
+      ]
     }
   },
   "flourishes": {
@@ -9043,7 +9207,8 @@
     "sumo_win",
     "rump_dance",
     "offer_plea",
-    "offer_split"
+    "offer_split",
+    "pinned_struggle"
   ],
   "braid_use": {
     "note": "Project design (user 2026-11-05 feedback 2: what the braid already holds decides what it can do): clips whose own authored braid grips, carries or strokes something (the hat, a child, a brim, the water; in the water she flails and swims with it while the stack stays in her hat) use the braid, so the game never lays the held stack's hold over them; a held stack shows there only by the clip's own props.item, otherwise it stays stowed in her hat and is not drawn. A hat clip with `hat.stick` (her own hat on and off at the water, the clips the game plays while she holds the stick) keeps the stick in the tuft: it lies along the brim the tuft hooks, its long end along the keyed direction in the worn hat's frame ([t, x, y, z]: out to her braid side on the worn brim, out over the water on the hat set down; re-aimed in the tuft while the hat swings over) and turning with the hat, so the stick never leaves the braid, never pops and never crosses her face (user 2026-11-05 feedback 2; user 2026-11-04 feedback 6: held in the braid, not hidden). Markers `braid_busy` (the braid has left the hold by here) and `braid_free` (from here it returns to the hold by the clip's end) let a one-shot clip hand the braid over from and back to the hold. Exported as the clip field braid_use.",

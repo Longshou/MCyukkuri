@@ -4,15 +4,15 @@
   "entities": {
     "remilia": {
       "selected_model": "standards/yukkuri-library/subspecies/predator/assembled/remilia/remilia.bbmodel",
-      "selected_model_sha256": "1de9add929166af42ac27f1a9b6c97609080c967cf088843bd7f4865760fb3f3",
+      "selected_model_sha256": "469cc7584603fcbf06ea7ca2a4e205aec6c6ea92863d87d8300e613e46a3fd9c",
       "selected_rig": "standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json",
-      "selected_rig_sha256": "3fb5846761f4b8f2dcd1711d7d92c5aa8d6ede28d145028fcc97d259b07d6e2b",
+      "selected_rig_sha256": "efabb1e494ac321c828ff2bf80bff7ccdea2fb2ece6a6a29ec51625bc528605a",
       "standard_motion_source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json",
-      "standard_motion_sha256": "3fb5846761f4b8f2dcd1711d7d92c5aa8d6ede28d145028fcc97d259b07d6e2b",
+      "standard_motion_sha256": "efabb1e494ac321c828ff2bf80bff7ccdea2fb2ece6a6a29ec51625bc528605a",
       "snapshot": "art/source/standard-runtime/remilia/remilia.bbmodel",
       "rig": "art/source/standard-runtime/remilia/animation-rig.json",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
-      "runtime_sha256": "d0cda4d73fcaf587e3a9fc5a66a8760f58d17ab93df5b9c81fae3a025bb1fec7",
+      "runtime_sha256": "e2839c87e55e155d8329e6522dc886b1d1989f98d6302c8742fe03c58eb16ef0",
       "geometry_identifier": "remilia",
       "bone_count": 265,
       "clips": [
@@ -44,7 +44,10 @@
         "predator_flap",
         "predator_tease_drop",
         "predator_tease_swat",
-        "predator_tease_pin"
+        "predator_tease_pin",
+        "predator_mantle_pounce",
+        "predator_mantle",
+        "predator_mantle_lift"
       ],
       "textures": {
         "neutral": {
@@ -117,15 +120,15 @@
     },
     "flandre": {
       "selected_model": "standards/yukkuri-library/subspecies/predator/assembled/flandre/flandre.bbmodel",
-      "selected_model_sha256": "a8e3d8d02e7be156f6e584958ec0c3e68443381f55763856dc8e7ad82c2242b1",
+      "selected_model_sha256": "15350399496e105f697481a2ff9940b4115e7b95d034078c59c2eb945a4a6216",
       "selected_rig": "standards/yukkuri-library/subspecies/predator/assembled/flandre/animation-rig.json",
-      "selected_rig_sha256": "f63be35fcebca609d44101c762fc36cbf236f7140e413535092fe96e549b70a3",
+      "selected_rig_sha256": "71ec2abbfd65533260df964b1bb745dab69d80f55b3d317d009797f42446193f",
       "standard_motion_source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/animation-rig.json",
-      "standard_motion_sha256": "f63be35fcebca609d44101c762fc36cbf236f7140e413535092fe96e549b70a3",
+      "standard_motion_sha256": "71ec2abbfd65533260df964b1bb745dab69d80f55b3d317d009797f42446193f",
       "snapshot": "art/source/standard-runtime/flandre/flandre.bbmodel",
       "rig": "art/source/standard-runtime/flandre/animation-rig.json",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-      "runtime_sha256": "a883a12055d5cf4827ef5ce2cbb09c90673981d9f31ed74bc9bdc3cef3a96709",
+      "runtime_sha256": "2c96852862755f3b8f7a0aa3f3a8c20aad2f501be73cef42980bbfe545172688",
       "geometry_identifier": "flandre",
       "bone_count": 273,
       "clips": [
@@ -157,7 +160,10 @@
         "predator_flap",
         "predator_tease_drop",
         "predator_tease_swat",
-        "predator_tease_pin"
+        "predator_tease_pin",
+        "predator_mantle_pounce",
+        "predator_mantle",
+        "predator_mantle_lift"
       ],
       "textures": {
         "neutral": {
