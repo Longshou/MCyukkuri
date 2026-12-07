@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "note": "Face registry. kind: standard (preset + approval in provenance/standard-expressions.json), derived, adult, corpse, domain. models: only for faces not selectable everywhere. frame_ticks: A frame owner of an A/_b animation, ticks per frame; frame_of: the B frame. open_mouth: swapped for teary_frown while the mouth holds an item. reserved: why a face with no emitter stays. family: what the face expresses (families below); situation: the body condition the face is shown in, absent for a face any body may show (situations below); rung: where the face sits on the one scale of how good it looks to feel, -1 (a wail) to 1 (beaming), 0 plain; a B frame (frame_of) has none and follows its A frame. Calming, the FaceGate ceiling and the course ladders read family and rung (Java still reads FaceMood until its tables move here; scripts/check_presentation.py keeps both equal). Checked by scripts/check_face_registry.py and scripts/check_presentation.py.",
+  "note": "Face registry. kind: standard (preset + approval in provenance/standard-expressions.json), derived, adult, corpse, domain. models: only for faces not selectable everywhere. frame_ticks: A frame owner of an A/_b animation, ticks per frame; frame_of: the B frame. open_mouth: swapped for teary_frown while the mouth holds an item. reserved: why a face with no emitter stays. family: what the face expresses (families below); situation: the body condition the face is shown in, absent for a face any body may show (situations below); rung: where the face sits on the one scale of how good it looks to feel, -1 (a wail) to 1 (beaming), 0 plain; a B frame (frame_of) has none and follows its A frame. Calming, the FaceGate ceiling and the course ladders read family and rung (Java still reads FaceMood until its tables move here; scripts/check_presentation.py keeps both equal). tags (1-3 meaning tags, the first of the face's own family), intensity (0-4, how strong the face reads), scope (exclusive to forms or a stage) and reads_as (a blind reading in another family, for art review) follow the vocabulary presentation/emotions.json (presentation/README.md 组装模型). Checked by scripts/check_face_registry.py and scripts/check_presentation.py.",
   "timing_basis": "项目设计：frame_ticks 逐帧给出时长（tick），与 frames 一一对应。含泪脸 A 帧是泪盈眼眶的停留，B 帧是泪溢出、泪珠顺脸颊流下的短帧：哭喊类 20/10，含泪类 28/12，睡中与虚弱 36/14，发冷 30/12；口水 24/16，哈欠 16/16，睡眠 20/20；激动漏尿流出时三帧各 4（身前尿线的高光逐帧下移），之后 30/10（底部挂着的最后一滴落下）。纯客户端循环。",
   "families": {
     "neutral": "neutral, thinking, a plain face",
@@ -33,27 +33,57 @@
     "neutral": {
       "kind": "standard",
       "family": "neutral",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "plain"
+      ],
+      "intensity": 0,
+      "reads_as": {
+        "blind": "content",
+        "family": "joy",
+        "tag": "content",
+        "intensity": 2
+      }
     },
     "open_smile": {
       "kind": "standard",
       "family": "joy",
-      "rung": 0.6
+      "rung": 0.6,
+      "tags": [
+        "glad",
+        "playful"
+      ],
+      "intensity": 2
     },
     "happy": {
       "kind": "standard",
       "family": "joy",
-      "rung": 0.9
+      "rung": 0.9,
+      "tags": [
+        "delight"
+      ],
+      "intensity": 3
     },
     "closed_smile": {
       "kind": "standard",
       "family": "joy",
-      "rung": 0.35
+      "rung": 0.35,
+      "tags": [
+        "content",
+        "glad",
+        "affection"
+      ],
+      "intensity": 1
     },
     "smug": {
       "kind": "standard",
       "family": "joy",
-      "rung": 0.6
+      "rung": 0.6,
+      "tags": [
+        "pride",
+        "gloat"
+      ],
+      "intensity": 2
     },
     "cry": {
       "kind": "standard",
@@ -62,7 +92,12 @@
       "frame_ticks": [
         20,
         10
-      ]
+      ],
+      "tags": [
+        "grief",
+        "pain"
+      ],
+      "intensity": 4
     },
     "cry_b": {
       "kind": "standard",
@@ -75,7 +110,12 @@
       "frame_ticks": [
         28,
         12
-      ]
+      ],
+      "tags": [
+        "sorrow",
+        "wronged"
+      ],
+      "intensity": 2
     },
     "teary_b": {
       "kind": "standard",
@@ -88,7 +128,12 @@
       "frame_ticks": [
         24,
         16
-      ]
+      ],
+      "tags": [
+        "asleep",
+        "craving"
+      ],
+      "intensity": 2
     },
     "drool_b": {
       "kind": "standard",
@@ -97,17 +142,31 @@
     "confused": {
       "kind": "standard",
       "family": "fear",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "confusion"
+      ],
+      "intensity": 1
     },
     "confused_small": {
       "kind": "standard",
       "family": "fear",
-      "rung": -0.3
+      "rung": -0.3,
+      "tags": [
+        "confusion",
+        "uneasy",
+        "worry"
+      ],
+      "intensity": 1
     },
     "blank_confused": {
       "kind": "standard",
       "family": "fear",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "confusion"
+      ],
+      "intensity": 1
     },
     "teary_smile": {
       "kind": "standard",
@@ -116,7 +175,12 @@
       "frame_ticks": [
         28,
         12
-      ]
+      ],
+      "tags": [
+        "tearful_smile",
+        "brave_smile"
+      ],
+      "intensity": 2
     },
     "teary_smile_b": {
       "kind": "standard",
@@ -129,7 +193,17 @@
       "frame_ticks": [
         16,
         16
-      ]
+      ],
+      "tags": [
+        "sleepy"
+      ],
+      "intensity": 1,
+      "reads_as": {
+        "blind": "tearful",
+        "family": "sad",
+        "tag": "sorrow",
+        "intensity": 3
+      }
     },
     "yawn_b": {
       "kind": "standard",
@@ -143,7 +217,11 @@
       "frame_ticks": [
         20,
         20
-      ]
+      ],
+      "tags": [
+        "asleep"
+      ],
+      "intensity": 2
     },
     "sleep_b": {
       "kind": "standard",
@@ -157,7 +235,18 @@
       "frame_ticks": [
         36,
         14
-      ]
+      ],
+      "tags": [
+        "asleep",
+        "sorrow"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "tearful",
+        "family": "sad",
+        "tag": "sorrow",
+        "intensity": 2
+      }
     },
     "teary_sleep_b": {
       "kind": "standard",
@@ -170,7 +259,12 @@
       "frame_ticks": [
         20,
         10
-      ]
+      ],
+      "tags": [
+        "pain",
+        "wronged"
+      ],
+      "intensity": 2
     },
     "squeezed_frown_b": {
       "kind": "standard",
@@ -179,37 +273,86 @@
     "waking": {
       "kind": "standard",
       "family": "body",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "sleepy"
+      ],
+      "intensity": 1,
+      "reads_as": {
+        "blind": "mischievous",
+        "family": "joy",
+        "tag": "playful",
+        "intensity": 2
+      }
     },
     "puff": {
       "kind": "standard",
       "family": "anger",
-      "rung": -0.4
+      "rung": -0.4,
+      "tags": [
+        "threat"
+      ],
+      "intensity": 3,
+      "reads_as": {
+        "blind": "hurt_pain",
+        "family": "sad",
+        "tag": "pain",
+        "intensity": 3
+      }
     },
     "angry": {
       "kind": "standard",
       "family": "anger",
-      "rung": -0.5
+      "rung": -0.5,
+      "tags": [
+        "indignant"
+      ],
+      "intensity": 2
     },
     "puff_open": {
       "kind": "standard",
       "family": "anger",
-      "rung": -0.4
+      "rung": -0.4,
+      "tags": [
+        "threat"
+      ],
+      "intensity": 3,
+      "reads_as": {
+        "blind": "worried",
+        "family": "fear",
+        "tag": "worry",
+        "intensity": 2
+      }
     },
     "puff_teary": {
       "kind": "standard",
       "family": "sad",
-      "rung": -0.8
+      "rung": -0.8,
+      "tags": [
+        "wronged",
+        "threat"
+      ],
+      "intensity": 3
     },
     "surprise": {
       "kind": "standard",
       "family": "fear",
-      "rung": -0.3
+      "rung": -0.3,
+      "tags": [
+        "startle",
+        "fright"
+      ],
+      "intensity": 3
     },
     "look_down": {
       "kind": "standard",
       "family": "fear",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "uneasy",
+        "confusion"
+      ],
+      "intensity": 1
     },
     "pin_cry": {
       "kind": "standard",
@@ -220,7 +363,12 @@
         20,
         10
       ],
-      "open_mouth": true
+      "open_mouth": true,
+      "tags": [
+        "pain",
+        "pleading"
+      ],
+      "intensity": 4
     },
     "pin_cry_b": {
       "kind": "standard",
@@ -235,7 +383,18 @@
         20,
         10
       ],
-      "open_mouth": true
+      "open_mouth": true,
+      "tags": [
+        "pain",
+        "pleading"
+      ],
+      "intensity": 4,
+      "reads_as": {
+        "blind": "dying",
+        "family": "vacant",
+        "tag": "dying",
+        "intensity": 4
+      }
     },
     "tongue_cry_b": {
       "kind": "standard",
@@ -246,7 +405,17 @@
       "family": "vacant",
       "situation": "dead",
       "rung": 0,
-      "reserved": "authored dead-body face kept; no emitter yet"
+      "reserved": "authored dead-body face kept; no emitter yet",
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0,
+      "reads_as": {
+        "blind": "crying",
+        "family": "sad",
+        "tag": "grief",
+        "intensity": 3
+      }
     },
     "blank_cry": {
       "kind": "standard",
@@ -256,7 +425,18 @@
         20,
         10
       ],
-      "open_mouth": true
+      "open_mouth": true,
+      "tags": [
+        "grief",
+        "pleading"
+      ],
+      "intensity": 4,
+      "reads_as": {
+        "blind": "terrified",
+        "family": "fear",
+        "tag": "terror",
+        "intensity": 4
+      }
     },
     "blank_cry_b": {
       "kind": "standard",
@@ -265,7 +445,18 @@
     "squeezed_cry_tears": {
       "kind": "standard",
       "family": "sad",
-      "rung": -0.8
+      "rung": -0.8,
+      "tags": [
+        "pain",
+        "wronged"
+      ],
+      "intensity": 3,
+      "reads_as": {
+        "blind": "angry",
+        "family": "anger",
+        "tag": "indignant",
+        "intensity": 3
+      }
     },
     "teary_pant": {
       "kind": "standard",
@@ -274,7 +465,12 @@
       "frame_ticks": [
         28,
         12
-      ]
+      ],
+      "tags": [
+        "pain",
+        "exhausted"
+      ],
+      "intensity": 2
     },
     "teary_pant_b": {
       "kind": "standard",
@@ -283,18 +479,38 @@
     "dull": {
       "kind": "standard",
       "family": "vacant",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "dazed"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "happy",
+        "family": "joy",
+        "tag": "glad",
+        "intensity": 2
+      }
     },
     "flushed_smile": {
       "kind": "standard",
       "family": "joy",
       "rung": 0,
-      "open_mouth": true
+      "open_mouth": true,
+      "tags": [
+        "delight",
+        "affection"
+      ],
+      "intensity": 3
     },
     "flushed_tongue": {
       "kind": "standard",
       "family": "joy",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "delight",
+        "playful"
+      ],
+      "intensity": 3
     },
     "teary_tongue": {
       "kind": "standard",
@@ -303,7 +519,12 @@
       "frame_ticks": [
         28,
         12
-      ]
+      ],
+      "tags": [
+        "pain",
+        "sorrow"
+      ],
+      "intensity": 3
     },
     "teary_tongue_b": {
       "kind": "standard",
@@ -312,7 +533,18 @@
     "endure": {
       "kind": "standard",
       "family": "sad",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "pain",
+        "effort"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "dazed_vacant",
+        "family": "vacant",
+        "tag": "dazed",
+        "intensity": 2
+      }
     },
     "horrified": {
       "kind": "standard",
@@ -322,7 +554,18 @@
         20,
         10
       ],
-      "open_mouth": true
+      "open_mouth": true,
+      "tags": [
+        "terror",
+        "revulsion"
+      ],
+      "intensity": 3,
+      "reads_as": {
+        "blind": "sad",
+        "family": "sad",
+        "tag": "sorrow",
+        "intensity": 2
+      }
     },
     "horrified_b": {
       "kind": "standard",
@@ -335,7 +578,13 @@
       "frame_ticks": [
         28,
         12
-      ]
+      ],
+      "tags": [
+        "sorrow",
+        "wronged",
+        "lonely"
+      ],
+      "intensity": 2
     },
     "side_teary_b": {
       "kind": "standard",
@@ -344,21 +593,45 @@
     "down_angry": {
       "kind": "standard",
       "family": "anger",
-      "rung": -0.3
+      "rung": -0.3,
+      "tags": [
+        "sulk"
+      ],
+      "intensity": 1,
+      "reads_as": {
+        "blind": "determined_focused",
+        "family": "task",
+        "tag": "effort",
+        "intensity": 2
+      }
     },
     "dry_dead": {
       "kind": "standard",
       "family": "vacant",
       "situation": "dead",
       "rung": 0,
-      "reserved": "dry-dead corpse/withered face art kept; no emitter yet (art fixed in wp-face-curate)"
+      "reserved": "dry-dead corpse/withered face art kept; no emitter yet (art fixed in wp-face-curate)",
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0,
+      "reads_as": {
+        "blind": "tired",
+        "family": "body",
+        "tag": "exhausted",
+        "intensity": 3
+      }
     },
     "squashed": {
       "kind": "standard",
       "family": "vacant",
       "situation": "dead",
       "rung": 0,
-      "reserved": "authored crushed face kept; no emitter yet"
+      "reserved": "authored crushed face kept; no emitter yet",
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0
     },
     "teary_frown": {
       "kind": "standard",
@@ -367,7 +640,12 @@
       "frame_ticks": [
         28,
         12
-      ]
+      ],
+      "tags": [
+        "sorrow",
+        "wronged"
+      ],
+      "intensity": 2
     },
     "teary_frown_b": {
       "kind": "standard",
@@ -380,7 +658,11 @@
       "frame_ticks": [
         24,
         16
-      ]
+      ],
+      "tags": [
+        "craving"
+      ],
+      "intensity": 2
     },
     "open_drool_b": {
       "kind": "standard",
@@ -389,7 +671,17 @@
     "landing": {
       "kind": "standard",
       "family": "task",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "effort"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "hurt_pain",
+        "family": "sad",
+        "tag": "pain",
+        "intensity": 2
+      }
     },
     "open_cry": {
       "kind": "standard",
@@ -399,7 +691,13 @@
         20,
         10
       ],
-      "open_mouth": true
+      "open_mouth": true,
+      "tags": [
+        "grief",
+        "pain",
+        "pleading"
+      ],
+      "intensity": 3
     },
     "open_cry_b": {
       "kind": "standard",
@@ -408,38 +706,103 @@
     "pursed": {
       "kind": "standard",
       "family": "task",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "effort",
+        "hold"
+      ],
+      "intensity": 1,
+      "reads_as": {
+        "blind": "confused",
+        "family": "fear",
+        "tag": "confusion",
+        "intensity": 1
+      }
     },
     "chewing": {
       "kind": "standard",
       "family": "task",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "chew"
+      ],
+      "intensity": 0,
+      "reads_as": {
+        "blind": "happy",
+        "family": "joy",
+        "tag": "glad",
+        "intensity": 2
+      }
     },
     "chewing_closed": {
       "kind": "standard",
       "family": "task",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "chew"
+      ],
+      "intensity": 1,
+      "reads_as": {
+        "blind": "disputed; viewed: closed smiling eyes over a chewing mouth",
+        "family": "joy",
+        "tag": "content",
+        "intensity": 1
+      }
     },
     "bad_taste_small": {
       "kind": "standard",
       "family": "disgust",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "distaste"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "annoyed",
+        "family": "anger",
+        "tag": "annoyed",
+        "intensity": 3
+      }
     },
     "bad_taste_closed": {
       "kind": "standard",
       "family": "disgust",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "distaste"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "sulky_pouting",
+        "family": "anger",
+        "tag": "sulk",
+        "intensity": 2
+      }
     },
     "angry_stare": {
       "kind": "standard",
       "family": "anger",
-      "rung": -0.5
+      "rung": -0.5,
+      "tags": [
+        "indignant"
+      ],
+      "intensity": 3
     },
     "blank_happy": {
       "kind": "standard",
       "family": "vacant",
       "rung": 0,
-      "reserved": "authored blank smile kept (author_sukkiri_faces.py builds on its preset); no emitter since the broken mind holds non_yukkuri_rave"
+      "reserved": "authored blank smile kept (author_sukkiri_faces.py builds on its preset); no emitter since the broken mind holds non_yukkuri_rave",
+      "tags": [
+        "broken"
+      ],
+      "intensity": 3,
+      "reads_as": {
+        "blind": "startled",
+        "family": "fear",
+        "tag": "startle",
+        "intensity": 3
+      }
     },
     "cold": {
       "kind": "standard",
@@ -449,7 +812,17 @@
       "frame_ticks": [
         30,
         12
-      ]
+      ],
+      "tags": [
+        "chilled"
+      ],
+      "intensity": 3,
+      "reads_as": {
+        "blind": "sad",
+        "family": "sad",
+        "tag": "sorrow",
+        "intensity": 2
+      }
     },
     "cold_b": {
       "kind": "standard",
@@ -459,20 +832,52 @@
       "kind": "standard",
       "family": "sad",
       "situation": "held",
-      "rung": -0.6
+      "rung": -0.6,
+      "tags": [
+        "pain",
+        "pleading"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "scared",
+        "family": "fear",
+        "tag": "fright",
+        "intensity": 3
+      }
     },
     "pressed_cry": {
       "kind": "standard",
       "family": "sad",
       "situation": "held",
       "rung": -0.9,
-      "open_mouth": true
+      "open_mouth": true,
+      "tags": [
+        "pain",
+        "pleading"
+      ],
+      "intensity": 3,
+      "reads_as": {
+        "blind": "terrified",
+        "family": "fear",
+        "tag": "terror",
+        "intensity": 4
+      }
     },
     "licking": {
       "kind": "standard",
       "family": "task",
       "rung": 0,
-      "reserved": "authored licking face kept; no emitter yet"
+      "reserved": "authored licking face kept; no emitter yet",
+      "tags": [
+        "lick"
+      ],
+      "intensity": 0,
+      "reads_as": {
+        "blind": "effort_strain",
+        "family": "body",
+        "tag": "strain",
+        "intensity": 2
+      }
     },
     "dying": {
       "kind": "standard",
@@ -483,7 +888,17 @@
         36,
         14
       ],
-      "reserved": "dying-state face art (user fixed in wp-face-curate) kept for the last-words state; the arbiter shows blank_cry until a dying emitter is designed"
+      "reserved": "dying-state face art (user fixed in wp-face-curate) kept for the last-words state; the arbiter shows blank_cry until a dying emitter is designed",
+      "tags": [
+        "dying"
+      ],
+      "intensity": 4,
+      "reads_as": {
+        "blind": "sad",
+        "family": "sad",
+        "tag": "grief",
+        "intensity": 3
+      }
     },
     "dying_b": {
       "kind": "standard",
@@ -493,14 +908,34 @@
       "kind": "standard",
       "family": "vacant",
       "situation": "dead",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0,
+      "reads_as": {
+        "blind": "calm",
+        "family": "neutral",
+        "tag": "plain",
+        "intensity": 1
+      }
     },
     "dying_blank": {
       "kind": "standard",
       "family": "vacant",
       "situation": "dying",
       "rung": 0,
-      "reserved": "dying-state face art (user fixed in wp-face-curate) kept for the last-words state; the arbiter shows blank_cry until a dying emitter is designed"
+      "reserved": "dying-state face art (user fixed in wp-face-curate) kept for the last-words state; the arbiter shows blank_cry until a dying emitter is designed",
+      "tags": [
+        "dying"
+      ],
+      "intensity": 4,
+      "reads_as": {
+        "blind": "terrified",
+        "family": "fear",
+        "tag": "terror",
+        "intensity": 4
+      }
     },
     "dying_closed": {
       "kind": "standard",
@@ -511,7 +946,17 @@
         36,
         14
       ],
-      "reserved": "dying-state face art (user fixed in wp-face-curate) kept for the last-words state; the arbiter shows blank_cry until a dying emitter is designed"
+      "reserved": "dying-state face art (user fixed in wp-face-curate) kept for the last-words state; the arbiter shows blank_cry until a dying emitter is designed",
+      "tags": [
+        "dying"
+      ],
+      "intensity": 4,
+      "reads_as": {
+        "blind": "crying",
+        "family": "sad",
+        "tag": "grief",
+        "intensity": 4
+      }
     },
     "dying_closed_b": {
       "kind": "standard",
@@ -520,156 +965,383 @@
     "satisfied": {
       "kind": "standard",
       "family": "joy",
-      "rung": 0.3
+      "rung": 0.3,
+      "tags": [
+        "content"
+      ],
+      "intensity": 1
     },
     "blank_frown": {
       "kind": "standard",
       "family": "sad",
-      "rung": -0.5
+      "rung": -0.5,
+      "tags": [
+        "sorrow",
+        "pleading"
+      ],
+      "intensity": 2
     },
     "impact": {
       "kind": "standard",
       "family": "sad",
       "situation": "struck",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "pain"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "furious",
+        "family": "anger",
+        "tag": "rage",
+        "intensity": 3
+      }
     },
     "impact_teary": {
       "kind": "standard",
       "family": "sad",
       "situation": "struck",
-      "rung": -0.8
+      "rung": -0.8,
+      "tags": [
+        "pain"
+      ],
+      "intensity": 3,
+      "reads_as": {
+        "blind": "angry",
+        "family": "anger",
+        "tag": "indignant",
+        "intensity": 3
+      }
     },
     "flick_dull": {
       "kind": "standard",
       "family": "vacant",
       "situation": "struck",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "dazed"
+      ],
+      "intensity": 2
     },
     "sleepy": {
       "kind": "standard",
       "family": "body",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "sleepy"
+      ],
+      "intensity": 1,
+      "reads_as": {
+        "blind": "mischievous",
+        "family": "joy",
+        "tag": "playful",
+        "intensity": 2
+      }
     },
     "sukkiri_squeeze": {
       "kind": "standard",
       "family": "sad",
       "situation": "sukkiri",
       "rung": 0,
-      "open_mouth": true
+      "open_mouth": true,
+      "tags": [
+        "pain",
+        "strain"
+      ],
+      "intensity": 3,
+      "scope": {
+        "stage": "adult"
+      },
+      "reads_as": {
+        "blind": "furious",
+        "family": "anger",
+        "tag": "rage",
+        "intensity": 4
+      }
     },
     "sukkiri_dazed": {
       "kind": "standard",
       "family": "vacant",
       "situation": "sukkiri",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "dazed"
+      ],
+      "intensity": 2,
+      "scope": {
+        "stage": "adult"
+      },
+      "reads_as": {
+        "blind": "sleepy",
+        "family": "body",
+        "tag": "sleepy",
+        "intensity": 2
+      }
     },
     "sukkiri_smug": {
       "kind": "standard",
       "family": "joy",
       "situation": "sukkiri",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "pride"
+      ],
+      "intensity": 2,
+      "scope": {
+        "stage": "adult"
+      }
     },
     "sukkiri_grin": {
       "kind": "standard",
       "family": "joy",
       "situation": "sukkiri",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "rapture"
+      ],
+      "intensity": 3,
+      "scope": {
+        "stage": "adult"
+      }
     },
     "sukkiri_manic": {
       "kind": "standard",
       "family": "joy",
       "situation": "sukkiri",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "rapture"
+      ],
+      "intensity": 4,
+      "scope": {
+        "stage": "adult"
+      },
+      "reads_as": {
+        "blind": "startled",
+        "family": "fear",
+        "tag": "startle",
+        "intensity": 3
+      }
     },
     "sukkiri_tender": {
       "kind": "standard",
       "family": "joy",
       "situation": "sukkiri",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "affection",
+        "content"
+      ],
+      "intensity": 1,
+      "scope": {
+        "stage": "adult"
+      }
     },
     "sneer": {
       "kind": "standard",
       "family": "anger",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "contempt"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "smug",
+        "family": "joy",
+        "tag": "gloat",
+        "intensity": 2
+      }
     },
     "envy": {
       "kind": "standard",
       "family": "anger",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "envy"
+      ],
+      "intensity": 2
     },
     "hmph": {
       "kind": "standard",
       "family": "anger",
-      "rung": -0.3
+      "rung": -0.3,
+      "tags": [
+        "sulk"
+      ],
+      "intensity": 1
     },
     "ashamed": {
       "kind": "standard",
       "family": "shy",
-      "rung": -0.3
+      "rung": -0.3,
+      "tags": [
+        "ashamed"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "worried",
+        "family": "fear",
+        "tag": "worry",
+        "intensity": 2
+      }
     },
     "sparkle": {
       "kind": "standard",
       "family": "joy",
-      "rung": 0.9
+      "rung": 0.9,
+      "tags": [
+        "eager",
+        "delight"
+      ],
+      "intensity": 4
     },
     "shattered": {
       "kind": "standard",
       "family": "vacant",
       "situation": "shattered",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "broken"
+      ],
+      "intensity": 3
     },
     "shattered_fade": {
       "kind": "standard",
       "family": "vacant",
       "situation": "shattered",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "broken"
+      ],
+      "intensity": 3
     },
     "pressed_hidden": {
       "kind": "standard",
       "family": "vacant",
       "situation": "held",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "dazed"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "effort_strain",
+        "family": "body",
+        "tag": "strain",
+        "intensity": 3
+      }
     },
     "drink_lap": {
       "kind": "standard",
       "family": "task",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "drink"
+      ],
+      "intensity": 0,
+      "reads_as": {
+        "blind": "happy",
+        "family": "joy",
+        "tag": "glad",
+        "intensity": 2
+      }
     },
     "thinking": {
       "kind": "standard",
       "family": "neutral",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "pondering"
+      ],
+      "intensity": 1
     },
     "shy_peek": {
       "kind": "standard",
       "family": "shy",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "bashful"
+      ],
+      "intensity": 1,
+      "reads_as": {
+        "blind": "happy",
+        "family": "joy",
+        "tag": "glad",
+        "intensity": 2
+      }
     },
     "distaste_grimace": {
       "kind": "standard",
       "family": "disgust",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "distaste"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "hurt_pain",
+        "family": "sad",
+        "tag": "pain",
+        "intensity": 2
+      }
     },
     "distaste_bleh": {
       "kind": "standard",
       "family": "disgust",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "distaste"
+      ],
+      "intensity": 2,
+      "reads_as": {
+        "blind": "effort_strain",
+        "family": "body",
+        "tag": "strain",
+        "intensity": 2
+      }
     },
     "distaste": {
       "kind": "standard",
       "family": "disgust",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "distaste"
+      ],
+      "intensity": 1,
+      "reads_as": {
+        "blind": "worried",
+        "family": "fear",
+        "tag": "worry",
+        "intensity": 2
+      }
     },
     "fierce": {
       "kind": "standard",
       "family": "anger",
-      "rung": -0.6
+      "rung": -0.6,
+      "tags": [
+        "threat"
+      ],
+      "intensity": 3,
+      "scope": {
+        "forms": "deibu"
+      }
     },
     "frozen": {
       "kind": "standard",
       "family": "body",
       "situation": "stiff",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "frozen"
+      ],
+      "intensity": 4,
+      "reads_as": {
+        "blind": "hurt_pain",
+        "family": "sad",
+        "tag": "pain",
+        "intensity": 3
+      }
     },
     "glazed_teary": {
       "kind": "standard",
@@ -678,7 +1350,11 @@
       "frame_ticks": [
         28,
         12
-      ]
+      ],
+      "tags": [
+        "sorrow"
+      ],
+      "intensity": 3
     },
     "glazed_teary_b": {
       "kind": "standard",
@@ -688,7 +1364,11 @@
       "kind": "standard",
       "family": "vacant",
       "situation": "syndrome",
-      "rung": 0
+      "rung": 0,
+      "tags": [
+        "broken"
+      ],
+      "intensity": 3
     },
     "afraid": {
       "kind": "derived",
@@ -720,7 +1400,12 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "fright",
+        "dread"
+      ],
+      "intensity": 2
     },
     "sad": {
       "kind": "derived",
@@ -752,7 +1437,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "sorrow"
+      ],
+      "intensity": 2
     },
     "leak_flow": {
       "kind": "derived",
@@ -784,7 +1473,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "urge"
+      ],
+      "intensity": 4
     },
     "leak_startle": {
       "kind": "derived",
@@ -816,7 +1509,12 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "startle",
+        "urge"
+      ],
+      "intensity": 3
     },
     "cheek_puff": {
       "kind": "derived",
@@ -848,7 +1546,12 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "indignant",
+        "sulk"
+      ],
+      "intensity": 2
     },
     "alice_agitated": {
       "kind": "adult",
@@ -859,7 +1562,14 @@
         "myon",
         "myon_redeye"
       ],
-      "reserved": "legacy adult-state art retained on myon/myon_redeye"
+      "reserved": "legacy adult-state art retained on myon/myon_redeye",
+      "tags": [
+        "uneasy"
+      ],
+      "intensity": 1,
+      "scope": {
+        "stage": "adult"
+      }
     },
     "state_recover": {
       "kind": "adult",
@@ -871,7 +1581,14 @@
         "alice",
         "myon",
         "myon_redeye"
-      ]
+      ],
+      "tags": [
+        "settled"
+      ],
+      "intensity": 1,
+      "scope": {
+        "stage": "adult"
+      }
     },
     "biting": {
       "kind": "domain",
@@ -880,7 +1597,14 @@
       "models": [
         "flandre",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "bite"
+      ],
+      "intensity": 2,
+      "scope": {
+        "forms": "predator"
+      }
     },
     "remains_burned": {
       "kind": "corpse",
@@ -900,7 +1624,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0
     },
     "remains_crushed": {
       "kind": "corpse",
@@ -920,7 +1648,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0
     },
     "remains_dissolving": {
       "kind": "corpse",
@@ -940,7 +1672,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0
     },
     "remains_drowned": {
       "kind": "corpse",
@@ -960,7 +1696,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0
     },
     "remains_frozen": {
       "kind": "corpse",
@@ -980,7 +1720,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0
     },
     "remains_natural": {
       "kind": "corpse",
@@ -1000,7 +1744,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0
     },
     "remains_sick": {
       "kind": "corpse",
@@ -1020,7 +1768,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0
     },
     "remains_starved": {
       "kind": "corpse",
@@ -1040,7 +1792,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0
     },
     "remains_violent": {
       "kind": "corpse",
@@ -1060,7 +1816,11 @@
         "reimu_wasa",
         "reimu_wasa_deibu",
         "remilia"
-      ]
+      ],
+      "tags": [
+        "dead"
+      ],
+      "intensity": 0
     }
   }
 }

@@ -31,6 +31,8 @@ public final class PresentationArbiter {
     private final PresentationAccess state;
     /** Server only: what the body recently felt, and how far above it a face may rise (FaceGate); {@link #face} sets how the face it returned counts. */
     private final FaceGate gate = new FaceGate();
+    /** Server only: the recent faces and clips the `[presentation] fit` trace judges the next one against (log only). */
+    private final PresentationFit.Watch fitWatch = new PresentationFit.Watch();
     private boolean exempt, feeds;
     // Observation only, never loaded or used by gameplay. Serialization shares the D4 view gate.
     private String lastSource;
@@ -111,6 +113,7 @@ public final class PresentationArbiter {
         if (!e.level().isClientSide) shown = gated(id, shown);
         state.expression(shown);
         if (e.level().isClientSide) return;
+        fit(e, shown);
         e.predator().observeFace(shown);
         e.playLife().observeFace(shown);
         e.keepsake().observeFace(shown);
@@ -160,6 +163,18 @@ public final class PresentationArbiter {
             GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}",
                     () -> new Object[]{want, shown, Math.round(gate.low(now, temper) * 100) / 100f, Math.round(gate.ceiling(now, temper) * 100) / 100f});
         return shown;
+    }
+
+    /**
+     * The `[presentation] fit` trace of the published face and clip (PresentationFit): its exclusivity, the emotion course it is shown
+     * in and the transition rules against the faces before it. Log only; nothing shown changes.
+     */
+    private void fit(YukkuriEntity e, String shown) {
+        var course = e.mind().feeling();
+        var stage = course.stage();
+        for (var misfit : fitWatch.observe(PresentationFit.RULES, shown, e.getAnimationId(), e.getAnimationStartTick(), e.assetId(), !e.isBaby(),
+                course.kind() == null ? null : course.kind().name(), stage.name(), e.level().getGameTime()))
+            GameplayLog.limited(e, "presentation", misfit.key(), 200, "fit {}", PresentationFit.line(PresentationFit.RULES, misfit));
     }
 
     /** A physical state's own face: the table says whether the gate lets it through whatever the memory holds. */

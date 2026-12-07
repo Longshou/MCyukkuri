@@ -1,4 +1,6 @@
-"""Export presentation rows and the face hold bands (holds.json); --check validates references and byte-for-byte freshness."""
+"""Export presentation rows, the face hold bands (holds.json), the body-state overrides and the fit table (presentation_fit.json:
+face tags and intensity, clip fit classes, entry causes and the transition rules, read by PresentationFit); --check validates
+references and byte-for-byte freshness."""
 import argparse
 import json
 import math
@@ -14,6 +16,7 @@ HOLDS_SOURCE = ROOT/'standards/yukkuri-library/presentation/holds.json'
 HOLDS_TARGET = ASSETS/'yukkuri_presentation/holds.json'
 STATE_SOURCE = ROOT/'standards/yukkuri-library/presentation/state_overrides.json'
 STATE_TARGET = ASSETS/'yukkuri_presentation/state_overrides.json'
+FIT_TARGET = ASSETS/'yukkuri_presentation/presentation_fit.json'
 RECIPE = ROOT/'standards/yukkuri-library/motions/variants/lore/recipe.json'
 FACT_KEYS = ('stage', 'state', 'band', 'witnessed', 'relation', 'capability')
 STAGES = ('young', 'adult')
@@ -164,8 +167,14 @@ def main():
     emit(HOLDS_TARGET, validate_holds(read(HOLDS_SOURCE)), args.check)
     states = read(STATE_SOURCE)
     emit(STATE_TARGET, states, args.check)
-    print(f'Moments: {len(data["moments"])} rows, the hold bands and {len(states["states"])} body states '
-          + ('verified' if args.check else 'exported'))
+    # The classification and transition rules the runtime `[presentation] fit` trace reads (presentation_fit.py).
+    import presentation_atoms_data as P
+    import presentation_fit as F
+    fit = F.runtime_table(read(F.LIB/'expressions/registry.json')['faces'], read(F.TIERS), data, F.vocabulary(), F.transitions(),
+                          sorted(P.form_clips()))
+    emit(FIT_TARGET, fit, args.check)
+    print(f'Moments: {len(data["moments"])} rows, the hold bands, {len(states["states"])} body states and the fit table '
+          f'({len(fit["faces"])} faces, {len(fit["motions"])} clips) ' + ('verified' if args.check else 'exported'))
 
 
 if __name__ == '__main__':

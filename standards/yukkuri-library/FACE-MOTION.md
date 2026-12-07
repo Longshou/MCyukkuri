@@ -1,6 +1,6 @@
 # 表情与动作适配技能
 
-凡新做或修改动作片段（`faces`）、演出行（`moments.json`）、`presentation/expressions.json` 里的表情时间线，或给某段动作选脸的包，开工前读本页，收工前跑[检查器](#3-检查)，把新经验补进[已踩过的坑](#已踩过的坑)。表情本身的造型与认可见 [STANDARD-EXPRESSIONS.md](STANDARD-EXPRESSIONS.md)，通用约束见[制作约定](AGENTS.md)，流程见[美术与动作制作者](../../docs/roles/art.md)。游戏里反应脸的保持与降级由 `FaceTier`（Java）管，本页只管制作源里写进片段的脸。数值以 `scripts/check_face_fit.py` 顶部常量为准，本页与源冲突时以源为准并当场改正本页。
+凡新做或修改动作片段（`faces`）、演出行（`moments.json`）、`presentation/expressions.json` 里的表情时间线，或给某段动作选脸的包，开工前读本页，收工前跑[检查器](#3-检查)，把新经验补进[已踩过的坑](#已踩过的坑)。脸的含义标签与强度、动作的情绪适配类、专属范围和过渡规则（极端情绪之间须经桥接脸、强度不可越级跳入极端）的唯一归属是[组装模型](presentation/README.md#组装模型)；选脸时先查脸的标签是否适合片段的适配类与个体遇到的起因，`check_presentation.py --check` 会拦下新的不符。表情本身的造型与认可见 [STANDARD-EXPRESSIONS.md](STANDARD-EXPRESSIONS.md)，通用约束见[制作约定](AGENTS.md)，流程见[美术与动作制作者](../../docs/roles/art.md)。游戏里反应脸的保持与降级由 `FaceTier`（Java）管，本页只管制作源里写进片段的脸。数值以 `scripts/check_face_fit.py` 顶部常量为准，本页与源冲突时以源为准并当场改正本页。
 
 ## 1. 规则
 

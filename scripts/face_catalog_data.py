@@ -434,7 +434,8 @@ def java_literals(ids):
     return out
 
 
-DATA_SKIP = {'face_library.json', 'moments.json', 'motion_corrections.json', 'placement_fit.json', 'viewer_catalog.json'}
+# presentation_fit.json names families and situations that share a face id's spelling (sad, cold, sleep), not face uses.
+DATA_SKIP = {'face_library.json', 'moments.json', 'motion_corrections.json', 'placement_fit.json', 'viewer_catalog.json', 'presentation_fit.json'}
 
 
 def data_refs(ids):

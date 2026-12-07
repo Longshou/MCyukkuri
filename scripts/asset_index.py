@@ -36,7 +36,8 @@ NAMES = LIB/'presentation/names.json'
 PRESENTATION = ASSETS/'yukkuri_presentation'
 
 # Kinds named in the table. Vocabulary kinds first, then the assets.
-VOCAB = ('kind', 'family', 'situation', 'face_kind', 'motion_family', 'motion_tier', 'row_kind', 'hold', 'cue', 'tag', 'tier')
+VOCAB = ('kind', 'family', 'situation', 'face_kind', 'motion_family', 'motion_tier', 'row_kind', 'hold', 'cue', 'tag', 'tier',
+         'emotion_tag', 'cause', 'intensity', 'scope', 'motion_fit')
 ASSET_KINDS = ('face', 'clip', 'row', 'entry', 'showcase')
 REFERENCE_FORMS = ('reimu', 'marisa', 'alice', 'patchouli', 'chen', 'myon', 'flandre', 'remilia')
 LATIN = re.compile(r'[A-Za-z]')
@@ -521,6 +522,21 @@ def worklists(ix):
     return out
 
 
+def emotion_vocab_ids(kind):
+    """The ids of a kind of the emotion vocabulary (presentation/emotions.json)."""
+    doc = read(LIB/'presentation/emotions.json')
+    if kind == 'emotion_tag':
+        return {t for f in doc['families'].values() for t in f['tags']}
+    if kind == 'cause':
+        return set(doc['causes'])
+    if kind == 'intensity':
+        return set(doc['intensity'])
+    if kind == 'scope':
+        s = doc['scopes']
+        return set(s['forms']) | set(s['stage']) | set(s['temper'])
+    return set(doc['motion_fit']['classes'])
+
+
 def vocab_ids(ix, kind):
     """The ids a vocabulary kind must name, from the data."""
     reg = read(LIB/'expressions/registry.json')
@@ -544,6 +560,8 @@ def vocab_ids(ix, kind):
         return set(P.recipe()['groups'])
     if kind == 'tier':
         return {'full', 'basic', 'aquatic'}
+    if kind in ('emotion_tag', 'cause', 'intensity', 'scope', 'motion_fit'):
+        return emotion_vocab_ids(kind)
     if kind == 'kind':
         return set(ASSET_KINDS) | set(VOCAB) - {'kind'}
     return set()

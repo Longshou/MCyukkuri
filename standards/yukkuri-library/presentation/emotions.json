@@ -1,0 +1,246 @@
+{
+  "format": 1,
+  "note": "The emotion vocabulary of assembled presentation (presentation/README.md, 组装式演出). One place defines what a face, a clip and a performance row may mean: families (the coarse kind, kept equal to expressions/registry.json `families`), meaning tags inside each family (what exactly is felt, and the causes it fits), one ordinal intensity scale with a per-family reading, exclusivity scopes, and the motion emotion-fit classes. Faces carry `tags` + `intensity` in expressions/registry.json, clips carry `fit` in motions/tiers.json, performance entries carry `cause` + `tag` + `intensity` in moments.json. Transition rules (which tags may follow which, intensity change per window, bridges) are in presentation/transitions.json. Chinese display names of every id here are in presentation/names.json (kinds emotion_tag, cause, intensity, scope, motion_fit). `means` is the classification rule an author or a classifier applies; `fits` lists the causes a tag may be shown for (a tag shown for a cause outside its list is a misfit); `intensity` is the range of the scale the tag may take. Checked by scripts/check_presentation.py.",
+  "intensity": {
+    "0": "calm: no feeling shows (a plain, task or sleeping face)",
+    "1": "mild: a slight feeling a passer-by may miss (a small smile, a pout, a worried brow)",
+    "2": "clear: the feeling reads at a glance but the body keeps its composure (an open smile, tears held in the eyes, a frown)",
+    "3": "strong: the feeling takes the whole face (laughing, crying, a puffed threat, terror)",
+    "4": "extreme: the feeling overwhelms the body (rapture, a wail, rage, panic, a breaking mind)"
+  },
+  "causes": {
+    "rest": "nothing is happening; resting, idling or sitting in safety",
+    "meal": "eating or drinking ordinary food or water",
+    "treat": "something very good arrives: a delicious food, a gift, a treasure found",
+    "bad_food": "a food or drink tastes bad, smells bad or is refused",
+    "hunger": "an empty belly that lasts; begging or searching for food",
+    "play": "playing with a peer, kin, toy or the owner; a game contest",
+    "greeting": "meeting a known individual or the owner; hello and goodbye of an ordinary day",
+    "reunion": "finding again someone lost or long away",
+    "affection": "being cared for, stroked, nuzzled, fed or praised by someone close; giving such care",
+    "praise": "being praised, chosen or admired in front of others",
+    "achievement": "its own success: a home built or claimed, a lesson learned, a task done, a treasure kept",
+    "contest_win": "winning a contest or quarrel against a rival",
+    "contest_loss": "losing a contest or quarrel; giving up a contested thing",
+    "rival_gain": "another individual gets what it also wants (a rule allowed for another, a toy, a bed, a mate)",
+    "provocation": "being puffed at, mocked, challenged or taunted",
+    "confront": "a standoff it chooses to face: guarding territory, food, a body or kin against a rival",
+    "dominate": "pushing around or mocking a weaker individual (a hatless one, a loser, a newcomer)",
+    "theft": "something it holds or owns is taken or destroyed",
+    "refused": "a request it made is turned down; it is driven off or snubbed",
+    "rule": "the owner or a leader sets, changes or enforces a rule; a ban",
+    "scolded": "it is scolded, punished or struck by the owner or a stronger individual for something it did",
+    "obstacle": "something is in the way: a blocked lane, a closed door, a load too heavy, waiting for a turn",
+    "yield": "it gives way to another politely (a lane, a bed, a dish) without a contest",
+    "wait": "waiting for someone or something that does not come (kin, the owner, a caregiver)",
+    "worry_other": "someone it cares about is in trouble, missing, hurt or in danger",
+    "danger": "a danger to itself is present: a predator, an attacker, a hostile human, a fall into water",
+    "sudden": "a sudden event: a noise, a shove, a rocking hull, a fall, a shout",
+    "hurt": "a wound, a blow, pain, a burn, a poison",
+    "mishap": "a small accident of its own (a stumble, a toilet accident, a clumsy fall) that others may see",
+    "loss": "a death of kin, mate, child or owner; a treasure or accessory lost for good",
+    "separation": "a parting: a child leaving, being sold, exile, a farewell",
+    "shame": "it is caught doing wrong, or knows it failed someone",
+    "attention": "being looked at, praised or courted; a shy moment",
+    "cold": "cold weather or water that chills the body",
+    "storm": "rain, thunder or wind",
+    "tired": "fatigue, sleepiness, waking",
+    "toilet": "a toilet urge, relief or a leak",
+    "illness": "sickness, mold, the non-yukkuri syndrome, a cough or sneeze, discomfort",
+    "dying": "close to death, last words, a dead body",
+    "pairing": "the adult pair state (sukkiri) and its after-state",
+    "birth": "pregnancy, labor, birth and the newborn's first moments",
+    "novelty": "something new or strange to look at or think about",
+    "work": "an act in progress: carrying, building, digging, paddling, handling an item"
+  },
+  "families": {
+    "neutral": {
+      "means": "no feeling dominates; the body is plain, attentive or thinking",
+      "levels": {"0": "plain", "1": "attentive or thinking"},
+      "tags": {
+        "plain": {"means": "no feeling shows", "fits": ["rest", "work", "meal", "wait", "obstacle", "greeting", "yield"], "intensity": [0, 0]},
+        "attentive": {"means": "noticing or listening to something, a mild interest, no judgement yet", "fits": ["novelty", "greeting", "rule", "wait", "sudden", "attention"], "intensity": [0, 1]},
+        "pondering": {"means": "working something out or deciding what to do", "fits": ["novelty", "refused", "rule", "obstacle", "wait"], "intensity": [0, 1]},
+        "composed": {"means": "deliberately calm under pressure (a clever pet unmoved by a puff, a stoic under a scold)", "fits": ["provocation", "scolded", "danger", "rule", "contest_loss"], "intensity": [1, 1]},
+        "settled": {"means": "a feeling or state has passed and the body settles back", "fits": ["rest", "reunion", "pairing", "toilet"], "intensity": [0, 1]}
+      }
+    },
+    "joy": {
+      "means": "a good feeling: comfort, gladness, love, fun, pride",
+      "levels": {"1": "a small, quiet smile", "2": "an open, friendly smile", "3": "laughing, beaming", "4": "rapture, sparkling eyes"},
+      "tags": {
+        "content": {"means": "quiet satisfaction and comfort: a full belly, warmth, safety, a job done", "fits": ["rest", "meal", "affection", "achievement", "toilet"], "intensity": [1, 2]},
+        "glad": {"means": "friendly everyday gladness: a hello, a small good thing", "fits": ["greeting", "meal", "praise", "play", "affection", "achievement", "reunion"], "intensity": [1, 2]},
+        "delight": {"means": "strong happiness that takes the body: laughter, a joyful hop", "fits": ["reunion", "treat", "play", "praise", "achievement", "contest_win", "affection"], "intensity": [3, 4]},
+        "eager": {"means": "looking forward to something good about to come: sparkling, expectant eyes", "fits": ["treat", "play", "novelty", "greeting", "meal"], "intensity": [2, 4]},
+        "affection": {"means": "tender love toward kin, a mate, a child or the owner", "fits": ["affection", "greeting", "reunion", "pairing", "birth", "separation"], "intensity": [1, 3]},
+        "playful": {"means": "play mood: teasing in fun, a game contest, a dance", "fits": ["play", "contest_win", "greeting"], "intensity": [1, 3]},
+        "pride": {"means": "pleased with itself: its own achievement, possession or status", "fits": ["achievement", "contest_win", "praise"], "intensity": [2, 3]},
+        "gloat": {"means": "smug superiority over another: lording it over a loser or a weaker one; habitual for arrogant individuals", "fits": ["dominate", "contest_win", "rival_gain"], "intensity": [2, 3], "habitual": ["arrogant"]},
+        "relief": {"means": "a worry or danger has passed; letting the breath out", "fits": ["reunion", "worry_other", "danger", "toilet", "hurt"], "intensity": [1, 2]},
+        "rapture": {"means": "the elation of the adult pair state", "fits": ["pairing"], "intensity": [3, 4], "scope": "adult"}
+      }
+    },
+    "bittersweet": {
+      "means": "the one mixed feeling: tears and a smile at once",
+      "levels": {"2": "a smile with tears in the eyes", "3": "smiling while the tears fall"},
+      "tags": {
+        "tearful_smile": {"means": "smiling through tears: a farewell blessing, a vow, a grief closing, forgiveness after a scold", "fits": ["separation", "loss", "scolded", "reunion", "affection"], "intensity": [2, 3]},
+        "brave_smile": {"means": "smiling to reassure someone else while itself sad or afraid (consoling kin, offering itself)", "fits": ["worry_other", "dying", "loss", "separation"], "intensity": [2, 3]}
+      }
+    },
+    "sad": {
+      "means": "a bad feeling of loss, hurt or being wronged; tears only for real hurt, loss, separation or grief",
+      "levels": {"1": "downcast, no tears", "2": "tearful, holding the tears in", "3": "crying", "4": "wailing, a broken cry"},
+      "tags": {
+        "downcast": {"means": "disappointment or a small letdown; head down, no tears", "fits": ["refused", "contest_loss", "rule", "wait", "mishap", "obstacle", "yield", "hunger", "bad_food"], "intensity": [1, 1]},
+        "wronged": {"means": "treated unfairly: scolded, struck, robbed or refused; a hurt pout that may well up", "fits": ["scolded", "theft", "refused", "dominate", "provocation"], "intensity": [2, 3]},
+        "sorrow": {"means": "real sadness with tears: a thing lost, a parting, a long hunger", "fits": ["loss", "separation", "hunger", "wait"], "intensity": [2, 3]},
+        "grief": {"means": "crying over a death or a kin lost; the peak of a loss", "fits": ["loss", "separation", "dying"], "intensity": [3, 4]},
+        "pain": {"means": "tears from bodily pain: a wound, a blow, a burn, being pinned or squeezed", "fits": ["hurt", "scolded", "danger", "illness", "birth"], "intensity": [2, 4]},
+        "pleading": {"means": "begging for help, mercy or to be let go", "fits": ["danger", "scolded", "hunger", "wait", "separation", "hurt"], "intensity": [2, 4]},
+        "lonely": {"means": "missing kin or the owner; feeling left alone", "fits": ["wait", "separation", "worry_other"], "intensity": [1, 2]},
+        "despair": {"means": "hope is gone; the body gives up", "fits": ["dying", "loss", "danger"], "intensity": [4, 4]}
+      }
+    },
+    "anger": {
+      "means": "a hostile feeling toward someone or something: displeasure, sulking, contempt, envy, threat, rage",
+      "levels": {"1": "annoyed, a pout or a grumble", "2": "openly angry, a frown and a glare", "3": "a threat display (puff, a fierce stare)", "4": "rage, attacking"},
+      "tags": {
+        "annoyed": {"means": "mild displeasure: a grumble at a nuisance", "fits": ["obstacle", "wait", "refused", "bad_food", "provocation", "tired"], "intensity": [1, 1]},
+        "impatient": {"means": "frustration at an obstacle or a delay that does not end", "fits": ["obstacle", "wait", "work"], "intensity": [1, 2]},
+        "sulk": {"means": "pouting and turning away; refusing to engage after a refusal or a loss (not loneliness, not worry)", "fits": ["refused", "scolded", "contest_loss", "rule", "rival_gain"], "intensity": [1, 2]},
+        "indignant": {"means": "open anger at a wrong done to it or its own", "fits": ["theft", "provocation", "confront", "refused", "rule", "scolded", "dominate"], "intensity": [2, 3]},
+        "contempt": {"means": "looking down on another: scorn, mockery; habitual for arrogant individuals", "fits": ["dominate", "contest_win", "provocation"], "intensity": [2, 2], "habitual": ["arrogant"]},
+        "envy": {"means": "wanting what another has; a covetous stare, not tears", "fits": ["rival_gain", "treat"], "intensity": [1, 2]},
+        "threat": {"means": "a threat display to make another back down: puff (噗咕), a fierce stare; a strong signal in the yukkuri world, not a way to sulk; habitual for arrogant individuals, toward the owner only from very low-quality pets", "fits": ["confront", "provocation", "theft", "dominate", "danger"], "intensity": [3, 4], "habitual": ["arrogant"], "toward_owner": "low_quality_pet"},
+        "rage": {"means": "fury in a fight or an attack", "fits": ["confront", "theft", "dominate", "provocation"], "intensity": [4, 4]}
+      }
+    },
+    "fear": {
+      "means": "a feeling of threat or not knowing: unease, worry for others, startle, fright, terror, confusion",
+      "levels": {"1": "uneasy or puzzled", "2": "frightened or worried, eyes wide", "3": "terrified, trembling", "4": "panic, horror"},
+      "tags": {
+        "uneasy": {"means": "a vague unease about itself or the place; wary", "fits": ["novelty", "danger", "storm", "cold", "wait", "rule", "obstacle"], "intensity": [1, 1]},
+        "worry": {"means": "concern for someone else (kin, mate, owner) who is in trouble or missing; a worried brow, no tears below strong", "fits": ["worry_other", "wait", "separation"], "intensity": [1, 3]},
+        "surprise": {"means": "something unexpected, not yet judged good or bad", "fits": ["sudden", "novelty", "rule", "reunion", "treat"], "intensity": [1, 2]},
+        "startle": {"means": "the instant of a sudden event, before it is understood; short", "fits": ["sudden", "danger", "hurt", "mishap", "scolded"], "intensity": [2, 3]},
+        "confusion": {"means": "not understanding what happens or what is wanted", "fits": ["rule", "scolded", "novelty", "refused", "sudden"], "intensity": [1, 1]},
+        "fright": {"means": "fear of a present danger to itself", "fits": ["danger", "scolded", "storm", "sudden", "hurt"], "intensity": [2, 3]},
+        "dread": {"means": "fear of a punishment or a known danger that is coming; cowering", "fits": ["scolded", "rule", "danger", "storm"], "intensity": [2, 3]},
+        "terror": {"means": "overwhelming fear: attacked, grabbed, a death seen, panic", "fits": ["danger", "hurt", "loss", "sudden"], "intensity": [3, 4]}
+      }
+    },
+    "shy": {
+      "means": "a feeling about being seen: shyness, embarrassment, shame",
+      "levels": {"1": "bashful", "2": "embarrassed, flushed", "3": "deeply ashamed"},
+      "tags": {
+        "bashful": {"means": "shy under attention, praise or courtship", "fits": ["attention", "praise", "greeting", "pairing", "affection"], "intensity": [1, 2]},
+        "sheepish": {"means": "embarrassed by a small mishap others saw", "fits": ["mishap", "contest_loss", "refused"], "intensity": [1, 2]},
+        "ashamed": {"means": "knows it did wrong or failed someone; regret", "fits": ["shame", "scolded", "mishap"], "intensity": [2, 3]}
+      }
+    },
+    "disgust": {
+      "means": "a feeling of rejection toward a taste, a smell or a thing",
+      "levels": {"1": "mild distaste", "2": "clear dislike", "3": "revulsion"},
+      "tags": {
+        "distaste": {"means": "a bad taste or a thing it does not want", "fits": ["bad_food", "meal", "illness"], "intensity": [1, 2]},
+        "revulsion": {"means": "loathing: a stench, a corpse, filth, a forbidden food", "fits": ["bad_food", "dying", "illness", "toilet"], "intensity": [2, 3]}
+      }
+    },
+    "body": {
+      "means": "the body speaking for itself: sleep, hunger, cold, an urge, strain; intensity is how strongly the state holds",
+      "levels": {"1": "a light state (drowsy, peckish, chilly)", "2": "a clear state (asleep, drooling, cold)", "3": "a strong state (shivering hard, straining)", "4": "the state takes over (frozen stiff, a leak)"},
+      "tags": {
+        "sleepy": {"means": "drowsy, yawning, waking up", "fits": ["tired", "rest"], "intensity": [1, 2]},
+        "asleep": {"means": "sleeping", "fits": ["tired", "rest"], "intensity": [2, 2]},
+        "craving": {"means": "hunger or a smell of food makes it drool", "fits": ["hunger", "treat", "meal"], "intensity": [1, 2]},
+        "chilled": {"means": "cold that makes it shiver; the step before frozen", "fits": ["cold", "storm"], "intensity": [2, 3]},
+        "frozen": {"means": "frozen stiff", "fits": ["cold"], "intensity": [4, 4]},
+        "urge": {"means": "a toilet urge, a leak, relief", "fits": ["toilet", "sudden"], "intensity": [2, 4]},
+        "strain": {"means": "the effort of the body itself: labor, a heavy push, holding on", "fits": ["birth", "work", "toilet", "danger"], "intensity": [2, 3]},
+        "unwell": {"means": "sickness, nausea, a cough, a sneeze", "fits": ["illness", "bad_food"], "intensity": [1, 3]},
+        "exhausted": {"means": "out of breath after an effort, a chase or water", "fits": ["danger", "work", "tired"], "intensity": [2, 3]}
+      }
+    },
+    "task": {
+      "means": "the face of an act in progress; carries no feeling of its own",
+      "levels": {"0": "the act alone", "1": "the act with effort", "2": "the act at full effort"},
+      "tags": {
+        "chew": {"means": "chewing or swallowing", "fits": ["meal", "treat"], "intensity": [0, 1]},
+        "drink": {"means": "drinking or lapping", "fits": ["meal"], "intensity": [0, 0]},
+        "lick": {"means": "licking something or someone", "fits": ["meal", "affection", "hurt"], "intensity": [0, 0]},
+        "bite": {"means": "biting or holding prey", "fits": ["work", "danger"], "intensity": [1, 2], "scope": "predator"},
+        "effort": {"means": "a focused push, carry, paddle, landing or brace", "fits": ["work", "obstacle", "danger", "birth"], "intensity": [1, 2]},
+        "hold": {"means": "the mouth is busy holding something", "fits": ["work", "meal"], "intensity": [0, 1]}
+      }
+    },
+    "vacant": {
+      "means": "no expression: the mind is stunned, broken or gone",
+      "levels": {"0": "a dead body", "2": "dazed", "3": "broken", "4": "dying"},
+      "tags": {
+        "dazed": {"means": "stunned and blank after a blow, a shock or the pair state", "fits": ["hurt", "sudden", "pairing", "scolded", "loss"], "intensity": [2, 2]},
+        "broken": {"means": "the mind breaks: a shattered face, the non-yukkuri syndrome", "fits": ["loss", "illness", "danger"], "intensity": [3, 4]},
+        "dying": {"means": "close to death", "fits": ["dying"], "intensity": [4, 4]},
+        "dead": {"means": "a dead body or remains", "fits": ["dying"], "intensity": [0, 0]}
+      }
+    }
+  },
+  "scopes": {
+    "forms": {
+      "deibu": {"means": "the deibu (灵胖) subspecies: fat, quick-tempered reimu", "forms": ["reimu_deibu", "reimu_wasa_deibu"]},
+      "predator": {"means": "predator species (not the recipe group prey)", "forms": ["flandre", "remilia"], "java": ["predator/"]},
+      "house": {"means": "house yukkuri (家油)", "forms": ["house_marisa", "house_reimu"]},
+      "reduced": {"means": "reduced body types (sparse, face-only, bean)", "forms": ["marisa_sparse", "marisa_face", "marisa_bean", "reimu_sparse", "reimu_face", "reimu_bean"]},
+      "aquatic": {"means": "forms that can use the hat as a boat (recipe group aquatic_marisa)", "group": "aquatic_marisa"}
+    },
+    "capability": "a recipe group of motions/variants/lore/recipe.json `groups` (marisa_braid, marisa_hat, chen_tailed, reimu_mouth, breeding, live_birth, ...): a clip's `requires` already gates it, a face or row may name one as its scope",
+    "stage": {
+      "adult": {"means": "grown individuals only (the stage fact adult)"},
+      "young": {"means": "children and newborns only (stage fact not adult)"}
+    },
+    "behavior": "a list of behaviour ids (Behaviors), semantic id prefixes (`sad.`) or moments row ids that alone may show the face or play the clip",
+    "temper": {
+      "arrogant": {"means": "a cocky or selfish individual (Temperament.cocky() >= .35 or Gate.SELFISH): uses threat, contempt and gloat habitually; others use them only when the cause is strong"},
+      "low_quality_pet": {"means": "a pet of very low quality (no badge and Gate.SELFISH or intelligence <= 25): the only kind that threatens or scorns its own owner"}
+    },
+    "shape": "A face or clip `scope` is {\"forms\": <forms scope id or [form ids]>, \"stage\": <stage id>, \"behavior\": [ids]}; every key it names must hold (absent key = any). A forms scope's `java` lists the Java package directories (under the mod root) whose code runs only for those forms and so may name the face or clip; anywhere else a Java literal of it is a finding. `habitual` and `toward_owner` on a tag or fit class are usage biases checked against the individual, not exclusivity."
+  },
+  "motion_fit": {
+    "note": "Each clip of motions/tiers.json names one `fit` class: which feelings its body motion can carry. `families`: family -> list of tags ('*' every tag of the family) the motion carries; `intensity`: the range those feelings may take; `carry`: the highest intensity any other family may ride on the motion (the face alone carries it; absent = none); `situation`: the registry situation the face must have; `repeat`: seconds that must pass before the same one-shot gesture plays again for one body (a repeated head drop reads as a bow); `habitual` / `toward_owner`: usage biases as in the tags. A clip may narrow its class with its own `families` / `intensity` but never widen it.",
+    "classes": {
+      "neutral_body": {"means": "locomotion and support with no feeling of its own (walk, hop, turn, brace, run, idle, stretch)", "families": {"neutral": ["*"], "task": ["*"], "body": ["*"]}, "intensity": [0, 4], "carry": 4},
+      "work": {"means": "an act in progress: carry, build, dig, paddle, handle an item, put on a hat; not smiling, not crying through it", "families": {"task": ["*"], "neutral": ["*"], "body": ["strain", "exhausted", "chilled"]}, "intensity": [0, 3], "carry": 2},
+      "eat": {"means": "eating, drinking, offering a bite; a sad body may eat through its tears", "families": {"task": ["chew", "drink", "lick", "hold"], "joy": ["content", "glad", "delight", "eager"], "disgust": ["*"], "neutral": ["*"], "body": ["craving"], "sad": ["sorrow", "wronged", "pain"]}, "intensity": [0, 3], "carry": 2},
+      "rest": {"means": "sleeping, dozing, basking, lying content, being cradled", "families": {"body": ["sleepy", "asleep", "chilled"], "joy": ["content", "affection", "relief"], "neutral": ["*"], "sad": ["lonely", "sorrow"]}, "intensity": [0, 2]},
+      "relaxed_song": {"means": "singing: only relaxed, content joy; never while worried, sad, hurt or right after a fall", "families": {"joy": ["content", "glad", "affection", "playful"]}, "intensity": [1, 2]},
+      "celebrate": {"means": "a joyful hop, jump, dance or happy hair flutter", "families": {"joy": ["content", "glad", "delight", "eager", "playful", "pride", "affection"]}, "intensity": [1, 4]},
+      "pride_display": {"means": "puffing the chest, a home declaration, a winner's pose", "families": {"joy": ["pride", "gloat", "playful", "content", "glad", "delight"], "anger": ["contempt"]}, "intensity": [1, 3], "habitual": ["arrogant"]},
+      "affection": {"means": "nuzzling, snuggling, clinging, licking another; huddling together against cold or fear", "families": {"joy": ["content", "glad", "affection", "relief"], "bittersweet": ["*"], "sad": ["sorrow", "lonely", "pain", "pleading"], "fear": ["worry", "fright", "uneasy"], "shy": ["bashful"], "body": ["chilled"]}, "intensity": [1, 3]},
+      "social_gesture": {"means": "a greeting, farewell, bow, nod, beg or call to another", "families": {"joy": ["glad", "delight", "eager", "affection", "playful"], "neutral": ["*"], "shy": ["*"], "sad": ["sorrow", "pleading", "lonely", "wronged"], "fear": ["worry", "dread"], "bittersweet": ["*"]}, "intensity": [0, 3]},
+      "call": {"means": "calling out for someone: a lost child, kin on the water, an answer", "families": {"fear": ["worry", "fright"], "sad": ["lonely", "sorrow", "pleading", "grief"], "joy": ["glad", "delight", "eager", "relief"], "neutral": ["attentive"]}, "intensity": [1, 4]},
+      "threat_display": {"means": "puff (噗咕) and other threat displays: a strong signal to make another back down; a cornered one may puff through tears", "families": {"anger": ["threat"], "sad": ["wronged"]}, "intensity": [2, 4], "habitual": ["arrogant"], "toward_owner": "low_quality_pet"},
+      "anger_display": {"means": "an angry hair toss, a stamp, a sulky twist, turning away", "families": {"anger": ["annoyed", "impatient", "sulk", "indignant", "envy", "contempt", "threat"], "sad": ["wronged"]}, "intensity": [1, 3]},
+      "confront": {"means": "pushing, shoving, standing ground, snatching, ramming, a sumo bout", "families": {"anger": ["indignant", "threat", "rage"], "joy": ["playful", "pride", "gloat"], "task": ["effort"], "fear": ["fright"]}, "intensity": [1, 4]},
+      "startle": {"means": "a startled recoil or being thrown", "families": {"fear": ["startle", "surprise", "fright", "terror"], "sad": ["pain"], "vacant": ["dazed"]}, "intensity": [2, 4]},
+      "cower": {"means": "trembling, shrinking, cowering, hiding the face: fear, or cold for a shiver (high-frequency shaking only for fear or cold)", "families": {"fear": ["uneasy", "worry", "fright", "dread", "terror"], "sad": ["pain", "pleading", "sorrow", "grief"], "shy": ["ashamed"], "body": ["chilled"]}, "intensity": [1, 4]},
+      "droop": {"means": "the head and hair drop: disappointment, sorrow, grief, a blank shock; a one-shot drop must not repeat soon or it reads as a bow", "families": {"sad": ["downcast", "sorrow", "grief", "lonely", "wronged", "despair"], "shy": ["ashamed", "sheepish"], "anger": ["sulk"], "body": ["sleepy", "exhausted"], "vacant": ["dazed", "broken"], "fear": ["confusion"]}, "intensity": [1, 4], "repeat": 8},
+      "shy_display": {"means": "a bashful twist or flush", "families": {"shy": ["*"], "joy": ["affection", "glad"]}, "intensity": [1, 3]},
+      "look": {"means": "looking around, peeking, watching, thinking; carries most feelings up to clear", "families": {"neutral": ["*"], "task": ["*"], "fear": ["uneasy", "worry", "surprise", "confusion", "fright"], "joy": ["eager", "glad", "content"], "sad": ["lonely", "downcast", "sorrow"], "anger": ["annoyed", "sulk", "impatient", "envy"], "bittersweet": ["*"], "body": ["sleepy"]}, "intensity": [0, 3]},
+      "struggle": {"means": "struggling against a grip, a lead, the water or a weight", "families": {"fear": ["fright", "terror"], "sad": ["pain", "pleading", "despair", "sorrow", "wronged"], "anger": ["indignant", "rage", "threat"], "task": ["effort"], "body": ["strain", "exhausted"]}, "intensity": [2, 4]},
+      "endure": {"means": "holding it in: restraint, holding the breath, bearing a pain or an urge", "families": {"task": ["effort"], "sad": ["pain", "wronged"], "body": ["urge", "strain", "unwell"], "anger": ["sulk"]}, "intensity": [1, 3]},
+      "water_distress": {"means": "plunging, gasping, flailing or recovering in water", "families": {"fear": ["fright", "terror", "startle", "confusion", "uneasy", "worry"], "sad": ["pain", "pleading", "despair", "sorrow"], "body": ["exhausted"], "joy": ["relief"], "bittersweet": ["*"]}, "intensity": [1, 4]},
+      "state_bound": {"means": "a clip of one body state (cold, frozen, syndrome, sneeze, cough, shake, dying): its face is the state's own; the clip names `situation` or `families`", "families": {"body": ["*"], "vacant": ["*"], "sad": ["pain"], "fear": ["uneasy"]}, "intensity": [1, 4]},
+      "pairing": {"means": "the adult pair state and its after-state", "families": {"joy": ["rapture", "content", "affection", "pride"], "vacant": ["dazed"], "shy": ["bashful"], "body": ["strain"]}, "intensity": [1, 4], "situation": "sukkiri", "scope": {"stage": "adult"}},
+      "birth": {"means": "brooding, labor, delivery, postpartum, midwifery, a newborn's first waking", "families": {"body": ["*"], "sad": ["pain"], "joy": ["affection", "content", "relief", "glad", "delight"], "task": ["*"], "fear": ["worry", "surprise", "uneasy", "confusion"], "neutral": ["*"]}, "intensity": [0, 4]},
+      "care": {"means": "carrying, feeding, rescuing or tending a young one or kin", "families": {"task": ["*"], "joy": ["affection", "content", "glad", "delight", "relief"], "fear": ["worry"], "neutral": ["*"], "body": ["strain"]}, "intensity": [0, 3], "carry": 2}
+    }
+  },
+  "fields": {
+    "face": "expressions/registry.json faces.<id> (A frames only; a B frame follows): family (a family above), tags (1-3 tags; the first is of the face's own family, a mixed face may add one of another family), intensity (0-4, inside every tag's range), situation (optional, registry situations), scope (optional, scopes.shape), frame_ticks (the face's own dynamic frames, unchanged).",
+    "clip": "motions/tiers.json clips.<id>: fit (a motion_fit class), optional families / intensity narrowing the class, optional scope (scopes.shape), nodes (marker names of the clip's own markers, or start / end, at which a face may change; a loop changes only at start), time (fixed, or [min, max] seconds for a variable-time clip), repeat (seconds before this one-shot gesture may play again for one body, overriding its class; a bow three times in five seconds reads as a metronome). Duration and loop stay in the clip data (ClipMarkers); requires and base stay in the lore recipe.",
+    "row": "presentation/moments.json moments.<id>: the row inherits fit from its clips and family/tags/intensity from its faces; a row may declare scope (scopes.shape) when it is exclusive.",
+    "entry": "presentation/moments.json performances.<semantic id>: family (as now), cause (a cause above: what happened to the body), tag (the tag that fits the cause; tag ids are unique across families, and a tag of another family than the entry's says the entry is filed under the wrong family, reported until a later package moves it), intensity (0-4 in the tag's range). The first face of every row the entry can select should carry the entry's tag or a tag of the same family; the checker reports the rest.",
+    "import": "Classifier output is one JSON file {\"faces\": {id: {family, tags, intensity, scope?, note?}}, \"clips\": {id: {fit, families?, intensity?, scope?, nodes?, time?, repeat?, note?}}, \"entries\": {semantic id: {cause, tag, intensity, note?}}}; scripts/import_presentation_classes.py merges it into the registry, tiers.json and moments.json and runs the checks."
+  }
+}
