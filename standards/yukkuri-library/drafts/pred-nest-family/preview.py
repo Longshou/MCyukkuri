@@ -3,10 +3,10 @@
 Renders crisp PNG review sheets and an images-first HTML decision page into
 `F:/yukkuri/.local/previews/pred-nest-family/` (or `--out DIR`):
   1. nest_alone.png            — 2x2 finished aerie (3/4, top-down, 1x1 scale comparison)
-  2. family_sleep_babies.png   — Mother Remilia + Father Flandre + 2 babies (0.18x) sleeping
-                                 with exact folded-wing bone skinning at NestResting slots
-  3. family_sleep_juveniles.png — Parents + 2 juveniles (0.42x) co-sleeping, and full-term
-                                 pregnant mother (1.17 blk wide) centered with father on branch
+  2. family_sleep_babies.png   — true-scale family night: parents on two sides facing the centre, two 0.40-wide
+                                 red young between, drawn at the real NestResting/NestLayout seats (iso + top-down)
+  3. family_sleep_juveniles.png — newborns (0.18x) at the centre with both parents on the sides, and full-term
+                                 pregnant mother (1.17 blk wide) centered with father on a side branch
   4. build_stages.png          — 4 progressive frame stages + finished aerie (3/4 & top-down)
   5. canopy_context.png        — Aerie nestled in an oak fork/canopy pocket + low-angle underside
 
