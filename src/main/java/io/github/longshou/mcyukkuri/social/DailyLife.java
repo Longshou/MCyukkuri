@@ -50,6 +50,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 
 /** Loaded-time emotional needs and interruptible leisure. A pair shares one contact clock. */
 public final class DailyLife {
@@ -473,6 +474,11 @@ public final class DailyLife {
         // The eager, cheerful and unrestrained dance as a third kind, weighed against the song and the exercise (a willing, free body; a shy one only before company).
         if (RumpDancer.may(entity) && !(RumpDancer.shy(entity) && inEarshot(companion) == null) && entity.getRandom().nextDouble()
                 < RumpDance.pickChance(RumpDance.weight(RumpDancer.eagerness(entity), entity.species().traits().song()), song + 1)) kind = Kind.DANCE;
+        // A body whose face shows a bad feeling (worry, a sulk, tears) does not start a song or a dance (M2).
+        if (kind != Kind.EXERCISE && PresentationFit.troubled(PresentationFit.RULES, entity.getExpressionId())) {
+            GameplayLog.limited(entity, "daily", "leisure_troubled", 200, "leisure declined kind={} face={}", kind, entity.getExpressionId());
+            return false;
+        }
         return begin(kind, inEarshot(companion));
     }
     /**

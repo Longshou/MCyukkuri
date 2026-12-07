@@ -88,6 +88,12 @@ public final class PresentationFit {
         return face != null && tags != null && face.tags.stream().anyMatch(tags::contains);
     }
 
+    /** Whether {@code faceId} shows a bad feeling (a face of the negative pole: sad, angry, afraid, disgusted). */
+    public static boolean troubled(Rules r, String faceId) {
+        Face face = r.faces.get(faceId);
+        return face != null && "negative".equals(r.pole(face));
+    }
+
     /**
      * The face this form shows for {@code faceId}: a face exclusive to other forms shows as the generic face it is their look of, and a
      * generic face shows as the look a form has of its own (registry {@code stands_for}: the deibu's bully stare for the angry stare).
