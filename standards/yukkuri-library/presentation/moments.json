@@ -2927,7 +2927,7 @@
       "loop": true,
       "steps": [
         {
-          "clip": "droop",
+          "clip": "tremble",
           "intensity": 1,
           "tempo": 1,
           "faces": [
