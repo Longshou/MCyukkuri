@@ -198,7 +198,7 @@ def row_findings(moments, faces, fits, vocab, form_clips):
             elif 'forms' in fit['scope']:
                 outside = forms & allowed_forms - scope_forms(fit['scope'], vocab, all_forms)
                 if outside:
-                    scoped.append(f'row {row_id}: clip {step["clip"]} is scoped to {fit["scope"]["forms"]} but forms {sorted(outside)} can play the row')
+                    scoped.append(f'row {row_id}: clip {step["clip"]} is scoped to {fit["scope"]["forms"]} but {len(outside)} other forms can play the row')
             for _, face in step['faces']:
                 spec = classified.get(face)
                 if spec is None:
@@ -210,7 +210,7 @@ def row_findings(moments, faces, fits, vocab, form_clips):
                 if 'forms' in scope:
                     outside = forms & allowed_forms - scope_forms(scope, vocab, all_forms)
                     if outside:
-                        scoped.append(f'row {row_id}: face {face} is scoped to {scope["forms"]} but forms {sorted(outside)} can play the row')
+                        scoped.append(f'row {row_id}: face {face} is scoped to {scope["forms"]} but {len(outside)} other forms can play the row')
                 if 'stage' in scope and row_scope.get('stage') != scope['stage'] and staged.get(row_id, set()) - {scope['stage']}:
                     scoped.append(f'row {row_id}: face {face} is scoped to the {scope["stage"]} stage but an entry selects the row for any stage')
         if missing:
@@ -256,18 +256,27 @@ def entry_findings(moments, faces, vocab):
 # ---- Java literals of an exclusive face or clip --------------------------------------------------------------------------------------
 
 def java_scope_literals(faces, tiers, vocab):
-    """{file: count} of Java string literals naming a face or clip with a forms scope: Java cannot know the form, so such a face or
-    clip comes through a data row whose scope or `when` keeps it to its forms."""
-    ids = {f for f, row in faces.items() if 'forms' in row.get('scope', {})}
-    ids |= {c for c, row in tiers['clips'].items() if 'forms' in row.get('scope', {})}
-    if not ids:
+    """{file: {id: count}} of Java string literals naming a face or clip with a forms scope: Java cannot know the form, so such a face or
+    clip comes through a data row whose scope or `when` keeps it to its forms. Code under a package the forms scope names in `java`
+    runs only for those forms and may name it."""
+    scopes = {f: row['scope']['forms'] for f, row in faces.items() if 'forms' in row.get('scope', {})}
+    scopes |= {c: row['scope']['forms'] for c, row in tiers['clips'].items() if 'forms' in row.get('scope', {})}
+    if not scopes:
         return {}
-    pattern = re.compile(r'"(' + '|'.join(sorted(map(re.escape, ids), key=len, reverse=True)) + r')"')
+    pattern = re.compile(r'"(' + '|'.join(sorted(map(re.escape, scopes), key=len, reverse=True)) + r')"')
+    home = D.rel(D.PKG) + '/'
     out = {}
     for path in D.java_files():
-        n = sum(len(pattern.findall(line)) for line in D.blank_lines(path))
-        if n:
-            out[D.rel(path)] = n
+        where = D.rel(path).removeprefix(home)
+        counts = defaultdict(int)
+        for line in D.blank_lines(path):
+            for ident in pattern.findall(line):
+                scope = scopes[ident]
+                allowed = vocab['scopes']['forms'][scope].get('java', []) if isinstance(scope, str) else []
+                if not any(where.startswith(prefix) for prefix in allowed):
+                    counts[ident] += 1
+        if counts:
+            out[D.rel(path)] = dict(sorted(counts.items()))
     return out
 
 

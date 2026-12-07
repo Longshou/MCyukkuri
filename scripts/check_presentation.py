@@ -360,8 +360,8 @@ def class_gate(allow, soft, java):
     for key in CLASS_KEYS:
         found += [f'{key}: {item}' for item in soft[key] if item not in base.get(key, [])]
     allowed = allow['data'].get('scope_java', {})
-    found += [f'scope_java: {file} names a forms-scoped face or clip {n} times (baseline {allowed.get(file, 0)})'
-              for file, n in sorted(java.items()) if n > allowed.get(file, 0)]
+    found += [f'scope_java: {file} names the forms-scoped {ident} {n} times (baseline {allowed.get(file, {}).get(ident, 0)})'
+              for file, ids in sorted(java.items()) for ident, n in ids.items() if n > allowed.get(file, {}).get(ident, 0)]
     return found
 
 
@@ -386,8 +386,14 @@ def shrunk_classes(allow, soft, java, opened=False):
                 refused.append(f'{key}: {item}')
         out[key] = sorted(keep)
     allowed = allow['data'].get('scope_java', {})
-    refused += [f'scope_java: {f}' for f, n in java.items() if n > allowed.get(f, 0)]
-    return out, {f: n for f, n in sorted(java.items())}, refused
+    scope_java = {}
+    for file, ids in sorted(java.items()):
+        for ident, n in ids.items():
+            had = allowed.get(file, {}).get(ident, 0)
+            if n > had and not (opened and ident in was_open):
+                refused.append(f'scope_java: {file} {ident}')
+            scope_java.setdefault(file, {})[ident] = n
+    return out, scope_java, refused
 
 
 def problems(allow):
@@ -418,7 +424,7 @@ def print_classes(soft, java):
           f'entries {len(entries) - len(soft["unclassified_entries"])}/{len(entries)}, '
           f'rows (all faces and clips classified) {len(rows) - len(open_rows)}/{len(rows)}')
     print(f'findings: {len(soft["row_misfits"])} row misfits, {len(soft["entry_misfits"])} entry misfits, '
-          f'{len(soft["scope_rows"])} rows outside a scope, {sum(java.values())} Java literals of a forms-scoped id in {len(java)} files')
+          f'{len(soft["scope_rows"])} rows outside a scope, {sum(n for ids in java.values() for n in ids.values())} Java literals of a forms-scoped id in {len(java)} files')
     reads = {f: row['reads_as'] for f, row in faces.items() if 'reads_as' in row}
     if reads:
         print(f'{len(reads)} faces read as another family than their own (reads_as, for art review): '
@@ -461,7 +467,7 @@ def main(argv=None):
         allow['data'].update(identical_faces=pairs, unshared_bases=sorted(bases), classes=classes, scope_java=scope_java)
         L.save(allow)
         print(f'Wrote baseline: {len(pairs)} identical face pairs, {len(bases)} clips with an unshared base, '
-              + ', '.join(f'{len(v)} {k}' for k, v in classes.items()) + f', {sum(scope_java.values())} scoped Java literals')
+              + ', '.join(f'{len(v)} {k}' for k, v in classes.items()) + f', {sum(n for ids in scope_java.values() for n in ids.values())} scoped Java literals')
         return 0
     if args.report:
         print_report(coverage())
@@ -471,7 +477,8 @@ def main(argv=None):
     stale = [p for p in allow['data']['identical_faces'] if p not in pairs] + [b for b in allow['data']['unshared_bases'] if b not in bases]
     base = allow['data'].get('classes', {})
     stale += [f'{key}: {item}' for key in CLASS_KEYS for item in base.get(key, []) if item not in soft[key]]
-    stale += [f'scope_java: {file}' for file, n in allow['data'].get('scope_java', {}).items() if java.get(file, 0) < n]
+    stale += [f'scope_java: {file} {ident}' for file, ids in allow['data'].get('scope_java', {}).items()
+              for ident, n in ids.items() if java.get(file, {}).get(ident, 0) < n]
     if stale:
         print(f'baseline can be lowered: {len(stale)} entries are fixed (--write-baseline): {stale[:8]}')
     print(f'presentation data: {len(found)} problems, {len(pairs)} identical face pairs and {len(bases)} unshared bases '
