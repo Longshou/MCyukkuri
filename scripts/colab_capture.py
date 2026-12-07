@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 import colab_pool as pool
+import demo_digest
 import demo_record
 import headless_server as server
 import preview
@@ -247,8 +248,9 @@ def main():
             stage_dir=tmp_stage,
             extract_to=extract_dir,
             seed_path=seed_path,
-            # Per-tick demo capture plus subtitle burn-in takes about 16 min per scene; captures stay quick.
-            timeout=3600 if args.mode == 'demo' else 1800,
+            # Per-tick demo capture plus subtitle burn-in takes about 16-19 min per scene, one scene after another on the VM;
+            # captures stay quick.
+            timeout=600 + 1500 * len(dict.fromkeys(scene_ids)) if args.mode == 'demo' else 1800,
             label=label,
         )
 
@@ -311,6 +313,9 @@ def main():
                     if (extract_dir / 'demo_stdout.txt').is_file():
                         shutil.copy2(extract_dir / 'demo_stdout.txt', dst_topic / 'demo_stdout.txt')
                     (dst_topic / 'colab_meta.json').write_text(json.dumps(meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+                    if (dst_topic / 'subtitles.json').is_file():
+                        # The digest again with the recorded commit, the user's verdict and this checkout's line numbers.
+                        demo_digest.write(dst_topic, demo_digest.digest_of(dst_topic))
 
                     # Register in the local review inbox ONLY after download (never on the VM).
                     if tool_rc == 0 and not args.no_inbox:
