@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "note": "Transition rules between shown faces (presentation/README.md, 过渡与强度): no sharp swing between strong feelings of opposite poles without a calmer bridge, no leap into an extreme from far below, a face held long enough to read, an emotion course's stage limiting the opposite pole. Read by scripts/check_presentation.py (ladders and data rows) and, exported into the runtime presentation_fit.json, by PresentationFit (the `[presentation] fit` trace; log only until a later package switches enforcement on per family). Intensities and tags are the faces' own (expressions/registry.json, vocabulary presentation/emotions.json). `ladders` are the hard-coded Java face ladders (FaceMood.calming, FaceGate.UPPER/FLOOR, CourseFaces.ROWS/TAIL/LADDER) as data: check_presentation.py keeps the Java equal to them until Java reads this file, and checks every ladder step against the rules here.",
+  "poles": {
+    "positive": ["joy"],
+    "negative": ["sad", "anger", "fear", "disgust"],
+    "mixed": ["bittersweet"],
+    "neutral": ["neutral", "task", "body", "vacant", "shy"]
+  },
+  "sudden": {
+    "tags": ["startle", "fright", "terror", "surprise", "pain", "urge", "dazed"],
+    "means": "tags of a feeling the world forces at once (a fright, a blow, a leak): a face with one of them may replace any face at once and may enter any intensity directly"
+  },
+  "min_hold": {
+    "means": "ticks a face of this intensity stays before a face of another family replaces it, unless the new face is sudden (FACE-MOTION.md rule 1 is the 10-tick floor)",
+    "ticks": {"0": 10, "1": 10, "2": 20, "3": 30, "4": 30}
+  },
+  "rise": {
+    "means": "a face may enter the extreme only from a face at least one level below it, within the window (cold -> shivering cold -> frozen, not plain -> frozen); a sudden face is exempt",
+    "into": 4,
+    "from": 3,
+    "window": 200
+  },
+  "cross": {
+    "means": "between a positive and a negative face where either is at least `from`, within `window` ticks, a bridge face must have shown: mixed or neutral pole, or either side's family, at most `bridge_max`, held at least `bridge_hold` ticks (cry <-> laugh must pass a calmer face); a negative face that is sudden may follow a positive one at once",
+    "from": 3,
+    "window": 200,
+    "bridge_max": 2,
+    "bridge_hold": 20
+  },
+  "course": {
+    "means": "while an emotion course (mind/EmotionCourse) runs, a shown face of the opposite pole to the course's family may be at most `opposite_max` of its stage (-1: none at all); faces of the neutral and mixed poles always fit",
+    "kinds": {"GRIEF": "sad", "PARTING": "sad", "TERROR": "fear", "RAGE": "anger", "JOY": "joy"},
+    "stages": {
+      "ONSET": {"opposite_max": -1},
+      "PEAK": {"opposite_max": -1},
+      "EASING": {"opposite_max": 0},
+      "FADING": {"opposite_max": 1}
+    }
+  },
+  "ladders": {
+    "calming": [
+      {"faces": ["cry", "teary", "open_cry", "pressed_cry", "pressed_teary", "blank_cry", "blank_frown", "teary_frown", "teary_pant", "teary_tongue", "squeezed_cry_tears", "squeezed_frown", "impact_teary"], "steps": ["side_teary"]},
+      {"faces": ["pin_cry", "tongue_cry"], "steps": ["teary", "side_teary"]},
+      {"faces": ["puff_teary"], "steps": ["impact_teary", "side_teary"]},
+      {"faces": ["puff", "puff_open"], "steps": ["cheek_puff", "down_angry"], "long": ["cheek_puff", "down_angry", "hmph"]},
+      {"faces": ["angry", "angry_stare", "fierce", "cheek_puff"], "steps": ["down_angry"], "long": ["down_angry", "hmph"]},
+      {"faces": ["horrified", "afraid", "surprise"], "steps": ["confused_small"]},
+      {"faces": ["happy", "open_smile", "sparkle"], "steps": ["closed_smile"]}
+    ],
+    "gate_upper": ["pursed", "satisfied", "closed_smile", "open_smile", "happy"],
+    "gate_floor": {"SAD": "side_teary", "ANGRY": "hmph", "FEAR": "confused_small"},
+    "course_rows": [
+      ["GRIEF", "PEAK", "teary", "cry"],
+      ["GRIEF", "EASING", "side_teary", "teary"],
+      ["GRIEF", "FADING", "pursed", null],
+      ["PARTING", "PEAK", "teary", "cry"],
+      ["PARTING", "EASING", "side_teary", "teary"],
+      ["TERROR", "PEAK", "horrified", "surprise"],
+      ["TERROR", "EASING", "confused_small", "teary"],
+      ["TERROR", "FADING", "confused_small", null],
+      ["RAGE", "PEAK", "angry", "fierce"],
+      ["RAGE", "EASING", "down_angry", null],
+      ["RAGE", "FADING", "hmph", null],
+      ["JOY", "PEAK", "happy", "open_smile"],
+      ["JOY", "EASING", "closed_smile", null]
+    ],
+    "course_tail": "satisfied",
+    "recovery": ["cry", "side_teary", "teary_smile", "closed_smile", "open_smile", "happy"]
+  }
+}

@@ -34,6 +34,7 @@ from pathlib import Path
 import check_face_fit as fit
 import face_catalog_data as D
 import presentation_atoms_data as P
+import presentation_fit as F
 import presentation_literal as L
 
 LIB = D.LIB
@@ -326,8 +327,73 @@ def state_override_problems(doc=None):
     return found
 
 
+# ---- classification (presentation/emotions.json, transitions.json) ----------------------------------------------------------------
+
+CLASS_KEYS = ('unclassified_faces', 'unclassified_clips', 'unclassified_entries', 'row_misfits', 'entry_misfits', 'scope_rows')
+
+
+def classification(doc=None, tiers=None, moments=None, form_clips=None):
+    """(hard problems, {baseline key: findings}, {file: count} of Java literals of a forms-scoped face or clip). The arguments let a
+    test feed broken data."""
+    vocab, trans = F.vocabulary(), F.transitions()
+    doc = doc or read(LIB/'expressions/registry.json')
+    tiers = tiers or read(F.TIERS)
+    moments = moments or D.moments()
+    form_clips = form_clips or P.form_clips()
+    faces = doc['faces']
+    found, faces_open = F.face_problems(faces, vocab)
+    fits, clips_open = F.clip_classes(tiers, vocab)
+    misfits, scoped, _ = F.row_findings(moments, faces, fits, vocab, form_clips)
+    entry_found, entries_open, entry_misfits = F.entry_findings(moments, faces, vocab)
+    found += entry_found + F.transition_problems(trans, faces, vocab)
+    if set(vocab['families']) != set(doc['families']):
+        found.append(f'emotions.json families differ from the registry families: {sorted(set(vocab["families"]) ^ set(doc["families"]))}')
+    soft = dict(unclassified_faces=faces_open, unclassified_clips=clips_open, unclassified_entries=entries_open,
+                row_misfits=misfits, entry_misfits=entry_misfits, scope_rows=scoped)
+    return found, soft, F.java_scope_literals(faces, tiers, vocab)
+
+
+def class_gate(allow, soft, java):
+    """Findings above the baseline: a new unclassified item, a new misfit or scope finding, a file with more literals."""
+    base = allow['data'].get('classes', {})
+    found = []
+    for key in CLASS_KEYS:
+        found += [f'{key}: {item}' for item in soft[key] if item not in base.get(key, [])]
+    allowed = allow['data'].get('scope_java', {})
+    found += [f'scope_java: {file} names a forms-scoped face or clip {n} times (baseline {allowed.get(file, 0)})'
+              for file, n in sorted(java.items()) if n > allowed.get(file, 0)]
+    return found
+
+
+def shrunk_classes(allow, soft, java, opened=False):
+    """The classification baseline after an import or a fix: only what is still found stays. With `opened`, a misfit or scope
+    finding that names an id the old baseline held as unclassified may enter (classifying it is what reveals it); nothing else
+    may grow."""
+    if 'classes' not in allow['data']:
+        # The first baseline of the classification gate holds everything found when the gate was introduced.
+        return {key: sorted(soft[key]) for key in CLASS_KEYS}, dict(sorted(java.items())), []
+    base = allow['data']['classes']
+    was_open = set(base.get('unclassified_faces', [])) | set(base.get('unclassified_clips', [])) | set(base.get('unclassified_entries', []))
+    out, refused = {}, []
+    for key in CLASS_KEYS:
+        keep = []
+        for item in soft[key]:
+            if item in base.get(key, []):
+                keep.append(item)
+            elif opened and not key.startswith('unclassified') and set(re.findall(r'\b(?:face|clip|entry) ([\w.]+)', item)) & was_open:
+                keep.append(item)
+            else:
+                refused.append(f'{key}: {item}')
+        out[key] = sorted(keep)
+    allowed = allow['data'].get('scope_java', {})
+    refused += [f'scope_java: {f}' for f, n in java.items() if n > allowed.get(f, 0)]
+    return out, {f: n for f, n in sorted(java.items())}, refused
+
+
 def problems(allow):
     found = face_problems() + hold_problems() + state_override_problems() + selector_problems()
+    hard, soft, java = classification()
+    found += hard + class_gate(allow, soft, java)
     pairs = identical_pairs()
     found += [f'faces {a} and {b} look exactly alike: keep one (the baseline lists the pairs that still exist)'
               for a, b in pairs if [a, b] not in allow['data']['identical_faces']]
@@ -337,7 +403,26 @@ def problems(allow):
     found += [f'{name}: its base {base} is missing on some form that has the clip, so it cannot stand in there'
               for name, base in sorted(bases.items()) if name not in allow['data']['unshared_bases']]
     found += coverage()['gaps']
-    return found, pairs, bases
+    return found, pairs, bases, soft, java
+
+
+def print_classes(soft, java):
+    faces = read(LIB/'expressions/registry.json')['faces']
+    a_faces = [f for f, row in faces.items() if not row.get('frame_of')]
+    tiers = read(F.TIERS)['clips']
+    entries = D.moments()['performances']
+    rows = D.moments()['moments']
+    _, _, open_rows = F.row_findings(D.moments(), faces, F.clip_classes(read(F.TIERS), F.vocabulary())[0], F.vocabulary(), P.form_clips())
+    print(f'classified: faces {len(a_faces) - len(soft["unclassified_faces"])}/{len(a_faces)}, '
+          f'clips {len(tiers) - len(soft["unclassified_clips"])}/{len(tiers)}, '
+          f'entries {len(entries) - len(soft["unclassified_entries"])}/{len(entries)}, '
+          f'rows (all faces and clips classified) {len(rows) - len(open_rows)}/{len(rows)}')
+    print(f'findings: {len(soft["row_misfits"])} row misfits, {len(soft["entry_misfits"])} entry misfits, '
+          f'{len(soft["scope_rows"])} rows outside a scope, {sum(java.values())} Java literals of a forms-scoped id in {len(java)} files')
+    reads = {f: row['reads_as'] for f, row in faces.items() if 'reads_as' in row}
+    if reads:
+        print(f'{len(reads)} faces read as another family than their own (reads_as, for art review): '
+              + ', '.join(f'{f} ({row["blind"]})' for f, row in sorted(reads.items())))
 
 
 def print_report(report):
@@ -360,26 +445,35 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--check', action='store_true', help='Exit 1 on a problem above the baseline.')
     ap.add_argument('--report', action='store_true', help='Print the coverage tiers.')
-    ap.add_argument('--write-baseline', action='store_true', help='Tighten the identical-face baseline (never adds a pair).')
+    ap.add_argument('--write-baseline', action='store_true',
+                    help='Tighten the baselines (never adds a pair, a base or a classification finding).')
+    ap.add_argument('--shrink-classes', action='store_true',
+                    help='After an import: drop what is now classified, admit only findings that name a formerly unclassified id.')
     args = ap.parse_args(argv)
     allow = L.load()
-    found, pairs, bases = problems(allow)
-    if args.write_baseline:
+    found, pairs, bases, soft, java = problems(allow)
+    if args.write_baseline or args.shrink_classes:
         grown = [p for p in pairs if p not in allow['data']['identical_faces']] + [b for b in bases if b not in allow['data']['unshared_bases']]
-        if grown:
-            print(f'refusing to add to the baseline: {grown}')
+        classes, scope_java, refused = shrunk_classes(allow, soft, java, opened=args.shrink_classes)
+        if grown or refused:
+            print(f'refusing to add to the baseline: {grown + refused}')
             return 1
-        allow['data'].update(identical_faces=pairs, unshared_bases=sorted(bases))
+        allow['data'].update(identical_faces=pairs, unshared_bases=sorted(bases), classes=classes, scope_java=scope_java)
         L.save(allow)
-        print(f'Wrote baseline: {len(pairs)} identical face pairs, {len(bases)} clips with an unshared base')
+        print(f'Wrote baseline: {len(pairs)} identical face pairs, {len(bases)} clips with an unshared base, '
+              + ', '.join(f'{len(v)} {k}' for k, v in classes.items()) + f', {sum(scope_java.values())} scoped Java literals')
         return 0
     if args.report:
         print_report(coverage())
+        print_classes(soft, java)
     for line in found:
         print('FAIL', line)
     stale = [p for p in allow['data']['identical_faces'] if p not in pairs] + [b for b in allow['data']['unshared_bases'] if b not in bases]
+    base = allow['data'].get('classes', {})
+    stale += [f'{key}: {item}' for key in CLASS_KEYS for item in base.get(key, []) if item not in soft[key]]
+    stale += [f'scope_java: {file}' for file, n in allow['data'].get('scope_java', {}).items() if java.get(file, 0) < n]
     if stale:
-        print(f'baseline can be lowered: {stale} are fixed (--write-baseline)')
+        print(f'baseline can be lowered: {len(stale)} entries are fixed (--write-baseline): {stale[:8]}')
     print(f'presentation data: {len(found)} problems, {len(pairs)} identical face pairs and {len(bases)} unshared bases '
           f'(baseline {len(allow["data"]["identical_faces"])} and {len(allow["data"]["unshared_bases"])})')
     return 1 if (args.check and found) else 0
