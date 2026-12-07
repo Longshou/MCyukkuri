@@ -1,52 +1,7 @@
 {
  "allow": {
-  "clip:boat_board": {
-   "short-span": 2,
-   "switch-rate": 1
-  },
-  "clip:boat_drink": {
-   "switch-rate": 1
-  },
   "clip:first_wake": {
    "eye-size": 1
-  },
-  "clip:hat_brim_offer": {
-   "switch-rate": 1
-  },
-  "clip:hat_hop_up": {
-   "short-span": 3,
-   "switch-rate": 1
-  },
-  "clip:kid_mimic_paddle": {
-   "short-span": 1,
-   "switch-rate": 1
-  },
-  "clip:lunge_ram": {
-   "short-span": 4,
-   "switch-rate": 1
-  },
-  "clip:newborn_crawl": {
-   "short-span": 1,
-   "switch-rate": 1
-  },
-  "clip:water_bob_lunge": {
-   "short-span": 3,
-   "switch-rate": 1
-  },
-  "clip:water_hat_push": {
-   "short-span": 3,
-   "switch-rate": 1
-  },
-  "clip:water_held_breath": {
-   "short-span": 2,
-   "switch-rate": 1
-  },
-  "clip:water_mouth_grip": {
-   "short-span": 1,
-   "switch-rate": 1
-  },
-  "clip:water_plunge": {
-   "short-span": 2
   },
   "moment:reaction_newborn": {
    "eye-jump": 1

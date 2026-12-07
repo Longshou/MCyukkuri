@@ -568,23 +568,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -600,23 +584,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -654,23 +622,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -686,7 +638,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -750,7 +702,7 @@
           "faces": [
             [
               0,
-              "teary"
+              "cold"
             ]
           ]
         }
@@ -766,7 +718,7 @@
           "faces": [
             [
               0,
-              "teary"
+              "cold"
             ]
           ]
         }
@@ -782,23 +734,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -814,23 +750,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -1061,23 +981,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -1093,7 +997,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -1109,7 +1013,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -1125,7 +1029,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -1141,7 +1045,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -1157,7 +1061,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -1173,7 +1077,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -1301,7 +1205,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -1317,7 +1221,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -1333,23 +1237,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -1365,23 +1253,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -1397,23 +1269,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -1494,23 +1350,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -1574,23 +1414,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -1606,23 +1430,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -1694,23 +1502,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -1763,11 +1555,7 @@
           "faces": [
             [
               0,
-              "teary"
-            ],
-            [
-              0.7,
-              "open_smile"
+              "ashamed"
             ]
           ]
         }
@@ -1895,23 +1683,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -2029,15 +1801,7 @@
           "faces": [
             [
               0,
-              "teary"
-            ],
-            [
-              2.6,
-              "cry"
-            ],
-            [
-              3.3,
-              "teary"
+              "confused_small"
             ]
           ]
         }
@@ -2155,35 +1919,7 @@
           "faces": [
             [
               0,
-              "open_smile"
-            ],
-            [
-              0.32,
-              "closed_smile"
-            ],
-            [
-              0.5,
-              "open_smile"
-            ],
-            [
-              0.82,
-              "closed_smile"
-            ],
-            [
-              1,
-              "open_smile"
-            ],
-            [
-              1.32,
-              "closed_smile"
-            ],
-            [
-              1.5,
-              "open_smile"
-            ],
-            [
-              1.82,
-              "closed_smile"
+              "satisfied"
             ]
           ]
         }
@@ -2199,14 +1935,6 @@
           "faces": [
             [
               0,
-              "closed_smile"
-            ],
-            [
-              0.95,
-              "happy"
-            ],
-            [
-              1.45,
               "closed_smile"
             ]
           ]
@@ -2224,14 +1952,6 @@
             [
               0,
               "closed_smile"
-            ],
-            [
-              0.95,
-              "happy"
-            ],
-            [
-              1.45,
-              "closed_smile"
             ]
           ]
         }
@@ -2247,23 +1967,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -2279,23 +1983,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -2311,23 +1999,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -2375,23 +2047,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              0.6,
-              "confused"
-            ],
-            [
-              1.6,
-              "neutral"
-            ],
-            [
-              2.4,
-              "confused"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -2407,15 +2063,7 @@
           "faces": [
             [
               0,
-              "teary"
-            ],
-            [
-              2.6,
-              "cry"
-            ],
-            [
-              3.3,
-              "teary"
+              "confused_small"
             ]
           ]
         }
@@ -2674,14 +2322,6 @@
             [
               0,
               "surprise"
-            ],
-            [
-              0.22,
-              "horrified"
-            ],
-            [
-              0.44,
-              "open_cry"
             ]
           ]
         }
@@ -3293,15 +2933,7 @@
           "faces": [
             [
               0,
-              "teary"
-            ],
-            [
-              2.6,
-              "cry"
-            ],
-            [
-              3.3,
-              "teary"
+              "cold"
             ]
           ]
         }
@@ -3341,15 +2973,7 @@
           "faces": [
             [
               0,
-              "teary"
-            ],
-            [
-              2.6,
-              "cry"
-            ],
-            [
-              3.3,
-              "teary"
+              "confused_small"
             ]
           ]
         }
@@ -3745,7 +3369,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -3761,7 +3385,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -4427,11 +4051,7 @@
           "faces": [
             [
               0,
-              "teary"
-            ],
-            [
-              2.6,
-              "side_teary"
+              "confused_small"
             ]
           ],
           "emote": "sweat"
@@ -4535,15 +4155,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              2.0,
-              "surprise"
-            ],
-            [
-              3.4,
-              "neutral"
+              "thinking"
             ]
           ]
         }
@@ -4573,23 +4185,7 @@
           "faces": [
             [
               0,
-              "neutral"
-            ],
-            [
-              2.0,
-              "teary"
-            ],
-            [
-              3.4,
-              "neutral"
-            ],
-            [
-              3.9,
-              "confused"
-            ],
-            [
-              4.9,
-              "neutral"
+              "confused_small"
             ]
           ]
         }
@@ -5210,11 +4806,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
-            ],
-            [
-              0.6,
-              "neutral"
+              "pursed"
             ]
           ]
         }
@@ -5230,7 +4822,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -5246,7 +4838,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -5367,11 +4959,11 @@
               "frozen"
             ],
             [
-              1.4,
+              0.6,
               "confused_small"
             ],
             [
-              2.5,
+              1.8,
               "cold"
             ]
           ],

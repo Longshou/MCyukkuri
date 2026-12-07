@@ -261,18 +261,8 @@
       "faces": [
         [
           0,
-          0.22,
-          "surprise"
-        ],
-        [
-          0.22,
-          0.44,
-          "horrified"
-        ],
-        [
-          0.44,
           60.6,
-          "open_cry"
+          "surprise"
         ]
       ],
       "lore": "The synchronized twelve-tick IMPACT phase: brief compression and shocked recoil with a sputtering head-twist. Root translation stays zero; no grounded correction or artificial buoyancy. v14: pitch limited to -12..+10, roll 6.",
@@ -679,7 +669,7 @@
         [
           0,
           1.2,
-          "chewing_closed"
+          "pursed"
         ]
       ],
       "lore": "A real parent holds its dependent child at the synchronized carry anchor while following a supported hat route. The parent stays steady until the child is set down.",
@@ -758,13 +748,8 @@
       "faces": [
         [
           0,
-          0.6,
-          "neutral"
-        ],
-        [
-          0.6,
           1.8,
-          "chewing_closed"
+          "pursed"
         ]
       ],
       "lore": "Reach toward a real leaf or grass block, grip and draw back; one finite portion is removed only after sustained reachable contact.",
@@ -786,8 +771,8 @@
       "faces": [
         [
           0,
-          1,
-          "chewing_closed"
+          1.0,
+          "pursed"
         ]
       ],
       "lore": "Place one carried portion on the assigned bed. Material ownership and construction progress live in the shelter.",
@@ -827,8 +812,8 @@
       "faces": [
         [
           0,
-          1,
-          "closed_smile"
+          1.0,
+          "pursed"
         ]
       ],
       "lore": "Two shallow grounded presses settle the current bedding layer. No visual jumping or completion before the full work is done.",
@@ -890,23 +875,7 @@
       "requires": ["not_house"],
       "turn": 16,
       "sway": 2,
-      "faces": [
-        [
-          0,
-          1,
-          "happy"
-        ],
-        [
-          1,
-          1.6,
-          "open_smile"
-        ],
-        [
-          1.6,
-          3,
-          "closed_smile"
-        ]
-      ],
+      "faces": [],
       "lore": "User 2026-10-16: small juveniles stand on the front brim. Feet stay planted; seat transitions use the server arc.",
       "triggers": [
         "awake juvenile on a supported brim seat"
@@ -1414,16 +1383,16 @@
       "faces": [
         [
           0,
-          0.6,
-          "neutral"
+          0.4,
+          "closed_smile"
         ],
         [
-          0.6,
-          1.1,
+          0.4,
+          1.2,
           "drink_lap"
         ],
         [
-          1.1,
+          1.2,
           1.6,
           "closed_smile"
         ]
@@ -1443,13 +1412,8 @@
       "faces": [
         [
           0,
-          0.4,
-          "chewing_closed"
-        ],
-        [
-          0.4,
           0.8,
-          "happy"
+          "pursed"
         ]
       ],
       "lore": "N13 fixed hat before boarding; translation follows the server gravity arc, this clip only tucks the body",
@@ -2560,13 +2524,8 @@
       "faces": [
         [
           0,
-          0.3,
-          "surprise"
-        ],
-        [
-          0.3,
           1.2,
-          "happy"
+          "open_smile"
         ]
       ],
       "lore": "Project first locomotion: a newborn stays low and makes short supported crawls. It does not prove independent travel, adult work, or a jump capability.",
@@ -2585,43 +2544,8 @@
       "faces": [
         [
           0,
-          0.32,
-          "open_smile"
-        ],
-        [
-          0.32,
-          0.5,
-          "closed_smile"
-        ],
-        [
-          0.5,
-          0.82,
-          "open_smile"
-        ],
-        [
-          0.82,
-          1.0,
-          "closed_smile"
-        ],
-        [
-          1.0,
-          1.32,
-          "open_smile"
-        ],
-        [
-          1.32,
-          1.5,
-          "closed_smile"
-        ],
-        [
-          1.5,
-          1.82,
-          "open_smile"
-        ],
-        [
-          1.82,
           2.0,
-          "closed_smile"
+          "satisfied"
         ]
       ],
       "lore": "おうた (N3, W3)",
@@ -2639,16 +2563,6 @@
       "faces": [
         [
           0,
-          0.95,
-          "closed_smile"
-        ],
-        [
-          0.95,
-          1.45,
-          "happy"
-        ],
-        [
-          1.45,
           2.4,
           "closed_smile"
         ]
@@ -2773,18 +2687,8 @@
       "faces": [
         [
           0,
-          2.6,
-          "teary"
-        ],
-        [
-          2.6,
-          3.3,
-          "cry"
-        ],
-        [
-          3.3,
-          4,
-          "teary"
+          4.0,
+          "confused_small"
         ]
       ],
       "lore": "withdrawn after losing the accessory (TM02, personality-social)",
@@ -2805,28 +2709,8 @@
       "faces": [
         [
           0,
-          0.6,
-          "neutral"
-        ],
-        [
-          0.6,
-          1.6,
-          "confused"
-        ],
-        [
-          1.6,
-          2.4,
-          "neutral"
-        ],
-        [
-          2.4,
-          3.4,
-          "confused"
-        ],
-        [
-          3.4,
-          4,
-          "neutral"
+          4.0,
+          "thinking"
         ]
       ],
       "lore": "searching for family, keeping watch (events, family_follow)",
@@ -3600,18 +3484,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "teary"
-        ],
-        [
-          0.5,
-          1.25,
-          "chewing_closed"
-        ],
-        [
-          1.25,
-          61.8,
-          "closed_smile"
+          1.8,
+          "pursed"
         ]
       ],
       "lore": "a mother with no Marisa to catch for her sets her own hat, turned over, before her outlet with her braid, presses its crown flat and lets go (user: a single parent catches by herself)",
@@ -3669,13 +3543,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "neutral"
-        ],
-        [
-          0.5,
-          61.8,
-          "closed_smile"
+          1.8,
+          "pursed"
         ]
       ],
       "lore": "she leans out, takes the rim with her braid and puts the hat back on (hat_off_self played backwards)",
@@ -3924,18 +3793,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "teary"
-        ],
-        [
-          0.5,
-          1.25,
-          "chewing_closed"
-        ],
-        [
-          1.25,
-          61.8,
-          "closed_smile"
+          1.8,
+          "pursed"
         ]
       ],
       "lore": "a mother with no Marisa to catch for her sets her own hat, turned over, before her outlet with her braid, presses its crown flat and lets go (user: a single parent catches by herself)",
@@ -4010,13 +3869,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "neutral"
-        ],
-        [
-          0.5,
-          61.8,
-          "closed_smile"
+          1.8,
+          "pursed"
         ]
       ],
       "lore": "she leans out, takes the rim with her braid and puts the hat back on (hat_off_self played backwards)",
@@ -4227,17 +4081,7 @@
       "faces": [
         [
           0,
-          2.2,
-          "closed_smile"
-        ],
-        [
-          2.2,
-          3.2,
-          "neutral"
-        ],
-        [
-          3.2,
-          4,
+          4.0,
           "closed_smile"
         ]
       ],
@@ -4268,13 +4112,8 @@
       "faces": [
         [
           0,
-          0.75,
-          "chewing_closed"
-        ],
-        [
-          0.75,
           1.5,
-          "teary"
+          "pursed"
         ]
       ],
       "lore": "the drifter tightens her body to steady the boat, water can still get in (events, lake-steady)",
@@ -4604,18 +4443,8 @@
       "faces": [
         [
           0,
-          1.2,
-          "happy"
-        ],
-        [
-          1.2,
-          2.4,
-          "closed_smile"
-        ],
-        [
-          2.4,
           3.0,
-          "sleepy"
+          "closed_smile"
         ]
       ],
       "lore": "young carried in the hat (L06)",
@@ -4673,13 +4502,8 @@
       "faces": [
         [
           0,
-          0.75,
-          "teary"
-        ],
-        [
-          0.75,
           1.5,
-          "confused"
+          "confused_small"
         ]
       ],
       "lore": "Project design for pre-exam jitters: small quick left-right shuffles and tiny hops, body slightly shrunk (cf. tremble, special-events fear).",
@@ -4805,18 +4629,8 @@
       "faces": [
         [
           0,
-          1.4,
-          "teary"
-        ],
-        [
-          1.4,
-          1.9,
-          "cry"
-        ],
-        [
-          1.9,
           2.4,
-          "teary"
+          "hmph"
         ]
       ],
       "lore": "Project design: body turned about 150 degrees from the front and slightly sunk; once per cycle, on the cry face, one slow sob heaves the body up, dips it and turns it further away (a hmph), with no fast shudder (cf. droop, TM02).",
@@ -4866,13 +4680,8 @@
       "faces": [
         [
           0,
-          0.7,
-          "teary"
-        ],
-        [
-          0.7,
           1.4,
-          "open_smile"
+          "ashamed"
         ]
       ],
       "lore": "Project design of the eyes-up ground-hugging plea (贴地抬眼): body low, wide and flat, pleading eyes from the face, and each bounce a tiny forward hop with a rise of the squash. Total pitch stays within 7 degrees (cf. tremble begging in special-events).",
@@ -5042,11 +4851,6 @@
       "faces": [
         [
           0,
-          0.5,
-          "surprise"
-        ],
-        [
-          0.5,
           61.1,
           "teary"
         ]
@@ -5087,11 +4891,6 @@
       "faces": [
         [
           0,
-          0.5,
-          "cry"
-        ],
-        [
-          0.5,
           63.0,
           "teary"
         ]
@@ -5151,13 +4950,13 @@
       "faces": [
         [
           0,
-          1.2,
+          0.9,
           "teary"
         ],
         [
-          1.2,
+          0.9,
           61.8,
-          "neutral"
+          "teary_smile"
         ]
       ],
       "lore": "Project design (lily-pad hull 2026-11-01): the tuft rests on the front-right brim until release (marker release), then lifts and lays back out over the brim (boat_braid rest).",
@@ -5270,21 +5069,11 @@
       "faces": [
         [
           0,
-          0.5,
-          "teary"
-        ],
-        [
-          0.5,
           1.1,
-          "chewing_closed"
+          "pursed"
         ],
         [
           1.1,
-          1.6,
-          "landing"
-        ],
-        [
-          1.6,
           61.8,
           "closed_smile"
         ]
@@ -5608,13 +5397,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "teary"
-        ],
-        [
-          0.5,
           1.2,
-          "closed_smile"
+          "pursed"
         ]
       ],
       "lore": "Project original (not canon): the captain sits her weight toward the near rim while the hull dips (HatBoatEntity dip, at most 5 degrees). Pitch -4.5, roll 3, yaw 3, squash h .94 w 1.04; the right braid keeps holding the stick out of the water outboard (props.paddle).",
@@ -5651,18 +5435,8 @@
       "faces": [
         [
           0,
-          0.3,
-          "teary"
-        ],
-        [
-          0.3,
-          0.55,
-          "open_smile"
-        ],
-        [
-          0.55,
           0.8,
-          "happy"
+          "pursed"
         ]
       ],
       "lore": "Crouch (h .88, w 1.065, pitch -4), spring (stretch, pitch -6 to +3) and a compressed landing. HatBoarding supplies the arc, limited to .08 of the body size; no lift here. EH07-006 and EH10-008 for the small quick hop.",
@@ -5719,18 +5493,8 @@
       "faces": [
         [
           0,
-          0.22,
-          "chewing_closed"
-        ],
-        [
-          0.22,
-          0.5,
-          "cry"
-        ],
-        [
-          0.5,
           0.7,
-          "teary"
+          "pursed"
         ]
       ],
       "lore": "Project original: one darting surge while the mouth holds the dipped rim, squash h .86 then stretch h 1.11, pitch -8 to +1, roll 4. Both ends match so it can repeat; HatBoarding LIFT plays it twice (.58 and .42 pull split) and owns the path.",
@@ -5747,18 +5511,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "teary"
-        ],
-        [
-          0.5,
-          1.0,
-          "chewing_closed"
-        ],
-        [
-          1.0,
-          61.4,
-          "neutral"
+          1.4,
+          "pursed"
         ]
       ],
       "lore": "Project original zuri-zuri: belly pressed on the rim (h .85, w 1.08), yaw wriggle 8 degrees, pitch -8 to 0. HatBoarding SETTLE keeps the lowest point on real support.",
@@ -5776,13 +5530,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "chewing_closed"
-        ],
-        [
-          0.5,
           0.8,
-          "teary"
+          "pursed"
         ]
       ],
       "lore": "Project original (not canon): the mouth bites a rim edge of the parent hat or the child's small hat. Head rides back, pitch +5; squash h .95; braids only touch. Contact is the mouth point within mouth_reach (braid_rescue.json) for 8 continuous ticks.",
@@ -5824,18 +5573,8 @@
       "faces": [
         [
           0,
-          0.25,
-          "teary"
-        ],
-        [
-          0.25,
-          0.55,
-          "cry"
-        ],
-        [
-          0.55,
           0.8,
-          "teary"
+          "pursed"
         ]
       ],
       "lore": "Project original: the head and body push the upturned hat from below, squash then stretch, pitch -8, roll 4. Three pushes (PushIndex 0 to 2) each add a third of the righting progress.",
@@ -5889,28 +5628,8 @@
       "faces": [
         [
           0,
-          0.22,
-          "surprise"
-        ],
-        [
-          0.22,
-          0.65,
-          "teary"
-        ],
-        [
-          0.65,
-          0.85,
-          "chewing_closed"
-        ],
-        [
-          0.85,
-          1.35,
-          "teary"
-        ],
-        [
-          1.35,
           1.6,
-          "chewing_closed"
+          "teary"
         ]
       ],
       "lore": "Held young retain the server grip and body envelope. Small lock responses and breathing faces continue without a second root motion or body scaling.",
@@ -6080,16 +5799,11 @@
       "faces": [
         [
           0,
-          0.5,
-          "teary"
+          1.9,
+          "pursed"
         ],
         [
-          0.5,
-          1.5,
-          "chewing_closed"
-        ],
-        [
-          1.5,
+          1.9,
           2.4,
           "closed_smile"
         ]
@@ -6588,18 +6302,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "teary"
-        ],
-        [
-          0.5,
-          1.1,
-          "chewing_closed"
-        ],
-        [
-          1.1,
           1.6,
-          "teary"
+          "pursed"
         ]
       ],
       "lore": "Project original (water 11 ruling): righting the capsized hat (replaces water_hat_flip/push/shake for righting). Bite the near brim, heave and twist it up (yaw), then the braid swings under the rising far brim and pushes it over; let go and sit back. Pitch -6..+5, roll <= 4.",
@@ -6651,13 +6355,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "chewing_closed"
-        ],
-        [
-          0.5,
           1.0,
-          "closed_smile"
+          "pursed"
         ]
       ],
       "lore": "Project original: head down into the opening before her to the crown larder and let the mouthful go at the bottom. Pitch to -10.",
@@ -6684,13 +6383,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "neutral"
-        ],
-        [
-          0.5,
           1.0,
-          "chewing_closed"
+          "pursed"
         ]
       ],
       "lore": "Project original: head down to the crown larder, bite one portion and bring it up. Pitch to -10.",
@@ -6717,13 +6411,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "chewing_closed"
-        ],
-        [
-          0.5,
           1.0,
-          "neutral"
+          "pursed"
         ]
       ],
       "lore": "Project original: twist to the braid side and sweep spoiled food, dirt or spare cargo over the brim with the flat tuft, then a short look after it.",
@@ -6769,18 +6458,8 @@
       "faces": [
         [
           0,
-          3.5,
-          "happy"
-        ],
-        [
-          3.5,
-          4.7,
-          "open_smile"
-        ],
-        [
-          4.7,
           4.8,
-          "happy"
+          "open_smile"
         ]
       ],
       "lore": "Project design (ecology design D 3.4, boat_rim_peek): a baby or small child on the bow perch by day leans out over the front rim to watch the water, stretched 4 % and tipped 7 degrees toward it, scanning left and right with two excited little hops, then turns 60 degrees to glance back over its shoulder at its mother and returns to the water; it stays forward off the wall and its braid lies out over the brim (boat_braid rest). Pitch + roll <= 8.5.",
@@ -6811,13 +6490,8 @@
       "faces": [
         [
           0,
-          1.0,
-          "open_smile"
-        ],
-        [
-          1.0,
           2.4,
-          "happy"
+          "open_smile"
         ]
       ],
       "lore": "Project design (user 2026-11-01: lively, cute 子油 play on the parent's boat; derived from boat_rim_peek and water_struggle): a 子油 on the brim ring, braid side to the water, leans about 10 degrees out and slaps the water twice with its braid; the tuft dips under the waterline at the slaps, the body stays over the brim.",
@@ -6865,18 +6539,8 @@
       "faces": [
         [
           0,
-          0.3,
-          "open_smile"
-        ],
-        [
-          0.3,
-          1.1,
-          "chewing_closed"
-        ],
-        [
-          1.1,
           1.8,
-          "happy"
+          "pursed"
         ]
       ],
       "lore": "Project design (user 2026-11-01; derived from boat_paddle): a 子油 on the brim copies its mother's stroke with its own braid and no stick, small and a little clumsy: the tuft sweeps fore and aft over the water and skims it mid-pull (marker dip).",
@@ -7287,13 +6951,8 @@
       "faces": [
         [
           0,
-          0.55,
-          "neutral"
-        ],
-        [
-          0.55,
           1.2,
-          "chewing_closed"
+          "pursed"
         ]
       ],
       "markers": {
@@ -7318,13 +6977,8 @@
       "faces": [
         [
           0,
-          0.6,
-          "chewing_closed"
-        ],
-        [
-          0.6,
           1.2,
-          "neutral"
+          "pursed"
         ]
       ],
       "markers": {
@@ -7749,23 +7403,13 @@
       "faces": [
         [
           0,
-          0.36,
+          0.52,
           "angry"
         ],
         [
-          0.36,
           0.52,
-          "endure"
-        ],
-        [
-          0.52,
-          0.85,
-          "impact"
-        ],
-        [
-          0.85,
           1.1,
-          "angry"
+          "impact"
         ]
       ],
       "variants": {
@@ -7846,7 +7490,7 @@
       "yaw_keys": [[0, 0], [3.5, 0], [3.9, -42], [4.5, -46], [4.9, 0], [6.0, 0]],
       "roll_keys": [[0, 0], [0.8, 1.2], [1.6, 0], [3.9, -2], [4.5, -2], [4.9, 0], [5.5, -1], [6.0, 0]],
       "quiver": [2.35, 3.0, 0.006, 8],
-      "faces": [[0, 2.0, "neutral"], [2.0, 3.4, "surprise"], [3.4, 3.9, "neutral"], [3.9, 4.9, "confused"], [4.9, 6.0, "neutral"]],
+      "faces": [[0, 6.0, "thinking"]],
       "lore": "Project design (motion library composite crouch_watch: idle + call_child + look_around): a body keeping watch at a pane it cannot pass. It sits settled and slightly low facing the glass and breathes, gathers and stretches up toward the pane to peer through with a small quiver (the voiced call stays the caller's call_child), settles, glances away over one side (yaw only) and back, and holds again; it loops. Pitch and roll together stay within 5 degrees; the face is the caller's.",
       "triggers": ["family glass vigil between calls (GlassVigil WAIT, the answering child at its stand)", "shop window watching (moment behavior_window_watch)"]
     },
@@ -8376,9 +8020,9 @@
         }
       },
       "faces": [
-        [0, 1.4, "frozen"],
-        [1.4, 2.5, "confused_small"],
-        [2.5, 3.6, "cold"]
+        [0, 0.6, "frozen"],
+        [0.6, 1.8, "confused_small"],
+        [1.8, 3.6, "cold"]
       ],
       "lore": "Project design (R5 cold stiffening): breaking free from the ice shell with cracking tremors, shaking frost off with a crisp yaw shudder (eyes still shut), blinking open into a dazed bewildered pause (confused_small), and settling back with a light recovery shiver (cold). Composed tilt stays within 8 degrees.",
       "triggers": ["TemperatureLife thaw recovery"]
@@ -8455,9 +8099,8 @@
       "loop": false,
       "requires": ["all"],
       "faces": [
-        [0, 0.35, "impact"],
-        [0.35, 1.1, "impact_teary"],
-        [1.1, 1.6, "teary"]
+        [0, 0.6, "landing"],
+        [0.6, 1.6, "ashamed"]
       ],
       "lore": "Sumo push-out loser reaction (SC-09, W2): driven backward off balance by the decisive shove, pitching back and tipping sideways with a yaw skid and landing wobble before righting upright; body only, composed tilt <= 11 degrees.",
       "triggers": ["sumo_push_out"]
