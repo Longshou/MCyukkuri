@@ -12,7 +12,6 @@
 | 捕食种大巢：配对筑巢、亲子同睡（设计＋美术） | `.worktrees/wp-pred-nest-family` | predator/NestBuild, CanopySite, NestOccupancy, CareBlock nest model, 05_weather_predators.py |
 | 冒烟既有问题：custody_death、birth_hat_own、boat_toilet、kid_hide_behind | `.worktrees/wp-smoke-preexisting` | human/Custody, 08_new_round_colony.py custody_death, birth hat outlet, boat toilet site choice, lore kid_hide_behind face |
 | 工具：动作待审合集与可读演出脚本 | `.worktrees/wp-demo-digest` | scripts/demo_record.py, scripts/preview.py (inbox), trace fields in entity (face source / performance row), EmotionCourse stage log |
-| 工具：预览录像进度条可拖动（HTTP Range） | `.worktrees/wp-video-seek` | scripts/serve_review.py |
 
 ## 计划与优先级（12-05）
 
