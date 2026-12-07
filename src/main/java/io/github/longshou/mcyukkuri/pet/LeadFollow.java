@@ -225,11 +225,9 @@ final class LeadFollow {
         String face = winded ? (bold ? "squeezed_frown" : "teary_pant")
                 : scared ? "horrified" : bold ? "fierce" : "teary";
         String line = winded ? "lead_struggle_tired" : "lead_struggle";
-        String style = switch (face) {
-            case "fierce" -> "proud";
-            case "horrified", "teary", "teary_pant" -> "timid";
-            default -> "plain";
-        };
+        // Line style follows the same state that picked the face: a bold fresh puller is proud, a winded bold one plain,
+        // every scared or timid one timid.
+        String style = winded ? (bold ? "plain" : "timid") : scared ? "timid" : bold ? "proud" : "timid";
         double resist = LeadPace.resist(personality.friendliness());
         int ticks = LeadPace.boutTicks(reserve);
         int said = animal.speechSequence();
