@@ -145,6 +145,11 @@ class PresentationFitTest {
         assertEquals("cold", watch.enforce(R, "frozen", true, false, 60, out));
         assertEquals("frozen", watch.enforce(R, "frozen", true, false, 40 + R.riseHold(), out));
 
+        // A shiver held longer than the rise window is still the step: the freeze that follows must show, not step back to cold again.
+        var long_ = new Watch();
+        long_.observe(R, "cold", "idle", 0, "reimu", true, null, "NONE", 0);
+        assertEquals("frozen", long_.enforce(R, "frozen", true, false, R.riseWindow() + 500, out), "a long shiver does not loop the step");
+
         var held = new Watch();
         held.observe(R, "angry", "idle", 0, "reimu", true, null, "NONE", 0);
         assertEquals("angry", held.enforce(R, "teary", false, false, 5, out), "a face that has begun to read finishes its hold (T3)");

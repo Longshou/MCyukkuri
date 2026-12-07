@@ -198,7 +198,7 @@ public final class PresentationArbiter {
             out.add(new PresentationFit.Misfit("scope:" + want, "reason=scope enforced=" + face + " face=" + want + " form=" + e.assetId()));
         // A face a beat just declared is a new event: the hold of the face before it does not apply.
         String shownFace = face;
-        boolean fresh = noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace));
+        boolean fresh = !noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace));
         String held = fitWatch.enforce(rules, face, physicalNow, fresh, now, out);
         bridging = !held.equals(face);
         String clip = e.getAnimationId();

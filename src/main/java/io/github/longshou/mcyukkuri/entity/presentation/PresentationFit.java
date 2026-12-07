@@ -263,7 +263,12 @@ public final class PresentationFit {
         /** The strongest face shown within the rise window (-1: none). */
         private int strongest(Rules r, long now) {
             int most = -1;
-            for (var s : recent) if (s.face != null && now - s.since <= r.riseWindow) most = Math.max(most, s.face.intensity);
+            // The face still shown counts however long it has been shown: a shiver held past the window is still the step below the freeze.
+            boolean current = true;
+            for (var s : recent) {
+                if (s.face != null && (current || now - s.since <= r.riseWindow)) most = Math.max(most, s.face.intensity);
+                current = false;
+            }
             return most;
         }
 
@@ -356,9 +361,7 @@ public final class PresentationFit {
                 out.add(new Misfit("hold:" + last.id, "reason=hold face=" + id + " after=" + last.id + " held=" + (now - last.since)
                         + " min=" + r.minHold[last.face.intensity]));
             if (face.intensity >= r.riseInto && !sudden) {
-                int before = -1;
-                for (var s : recent)
-                    if (s.face != null && now - s.since <= r.riseWindow) before = Math.max(before, s.face.intensity);
+                int before = strongest(r, now);
                 if (before < r.riseFrom)
                     out.add(new Misfit("rise:" + id, "reason=rise face=" + id + " intensity=" + face.intensity + " from=" + Math.max(before, 0)
                             + " need=" + r.riseFrom));
