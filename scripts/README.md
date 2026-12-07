@@ -61,7 +61,7 @@ lore 通用宠物联系表 `pet_motions_preview.py` 已由 `preview.py strip <�
 
 试玩场默认使用 `/yukkuri status trace light`；`off` 关闭，`dense` 每 tick 输出完整状态及耗时。结构化 `[trace]` 行写入服务端原日志，`st` 中缺失的键表示不变，`null` 表示未知。light 每 tick 观察依附关系、持物、动作身份和危险状态，位置、速度、帽船坐标系及其他连续读数每 40 tick 比较一次，仅写变化；异常跳变保留前后两帧。详细状态表的 `ch` 在 light 每 200 tick 观察一次（dense 为 20 tick），不保留其间的短暂诊断变化，也不重复输出同一次状态变化的文本和 `ev`；普通玩法事件照常记录。场景窗口重置后首帧完整，未加载区块的窒息几何记为未知，不为录制加载区块。
 
-演出数据由 `export_moments.py [--check]` 导出并检查片段、表情及符号引用。`test_moments.py` 检查错误引用和非法时间。`preview.py moment <ID> [--model NAME] [--paper-cover]` 生成实时[放映室](../preview/README.md)条目链接，`excited_leak` 打开受惊漏尿。`preview.py kit` 收录演出与动作的实时链接及头顶符号目录。格式见[演出数据](../standards/yukkuri-library/presentation/README.md)。
+演出数据由 `export_moments.py [--check]` 导出并检查片段、表情及符号引用。`test_moments.py` 检查错误引用和非法时间。`preview.py moment <ID> [--model NAME] [--paper-cover]` 生成实时[放映室](../preview/README.md)条目链接，`excited_leak` 打开受惊漏尿。`preview.py kit` 收录演出与动作的实时链接及头顶符号目录。`preview.py face-catalog`（`face_catalog_data.py`／`face_catalog_audit.py`／`build_face_catalog.py`）从登记表、预设、演出行、片段自带脸与 Java 文本扫描只读生成“表情与固定演出梳理”页（`.local/previews/face-catalog/`）：按情绪族列全部表情（缩略图、情绪、双帧、各形态可选、用在哪）、列每一行演出的动作／tempo／时长／脸时间线／符号粒子声音与映射并可在页内用放映室播放，以及可筛选的“不一致”清单（Java 写死的脸、时长、动作与配置不符之处，只列不修）；无预设的脸用运行贴图实绘并缓存，`--refresh-renders` 重绘。格式见[演出数据](../standards/yukkuri-library/presentation/README.md)。
 
 姿态 JSON 协议的 `leak` 操作接收 `stage`、`selfControl`、`stimulus`、`seed`、`pressure` 和 `bodyWidth`，返回概率、抽签和命中后的时间点、表情及水流透明度。`floorEffect` 接收 `reason`、`amount`、`sourceId`、`tick`、`scale`、`position` 和 `direction`，返回平地上的贴花、逐 tick 透明度和馅料轨迹。坐标以方块为单位，`position` 和 `direction` 为含 `x/y/z` 的对象。`render` 请求可用 `leakStream: true` 取水流网格，`outlet: [x,y,z]` 取当前姿态下的出口坐标，单位均为模型像素。加入 `vertexFormat: "float32le"` 并使用 JSON 响应时，三角形顶点流以 Base64 返回。
 

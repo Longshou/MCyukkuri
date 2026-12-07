@@ -935,6 +935,24 @@ def kit(args, stage):
     return body
 
 
+def face_catalog(args, stage):
+    """Face catalogue by emotion family, fixed emotion presentations and the config-bypass audit; beside `kit` in the preview family."""
+    from build_face_catalog import build
+
+    catalog = OUT/'entries.json'
+    entries = {row['id'] for row in read(catalog)['entries']} if catalog.is_file() else None
+    links = ['<a href="../kit/index.html">表情与基本动作目录（kit，先做的梳理）</a>', '<a href="../index.html">放映室首页</a>']
+
+    def render(model, face):
+        opts = argparse.Namespace(model=model, prop=None, clip='idle', face=face, partner=None, before=None,
+                                  size=[240, 220], view=[0, 5], node=args.node)
+        return render_strip(opts, stage, [0])[0]
+    body, info = build(stage, render, OUT/args.topic, args.refresh_renders, entries, links)
+    print(f"face-catalog: {len(info['index'])} faces, {len(info['rows'])} moment rows, {info['sites']} Java emit sites, "
+          f"{len(info['findings'])} findings", file=sys.stderr)
+    return body
+
+
 class InboxReader(HTMLParser):
     """Import existing human-written inbox links once, keeping their decision text."""
     def __init__(self):
@@ -1298,6 +1316,10 @@ def parser():
     kp = commands.add_parser('kit',help='approved faces and base/generic runtime clips')
     kp.set_defaults(topic='kit',title='表情与基本动作目录',decision=None)
     kp.add_argument('--node',default='node')
+    fc = commands.add_parser('face-catalog', help='face catalogue, fixed emotion presentations and the config-bypass audit')
+    fc.set_defaults(topic='face-catalog', title='表情与固定演出梳理', decision=None)
+    fc.add_argument('--node', default='node')
+    fc.add_argument('--refresh-renders', action='store_true', help='redraw the runtime renders of faces that have no library thumbnail')
     vp = commands.add_parser('viewer', help='one autoplaying link to an exported runtime clip')
     vp.add_argument('topic', type=valid_topic)
     vp.add_argument('--model', required=True)
@@ -1388,7 +1410,7 @@ def main():
             if args.command == 'video' and args.sequence and args.draft_clip:
                 raise ValueError('--sequence cannot be combined with --draft-clip')
             with staging(args.topic) as stage:
-                body = globals()[args.command](args, stage)
+                body = globals()[args.command.replace('-', '_')](args, stage)
                 if getattr(args, 'append', False):
                     current = OUT/args.topic/'index.html'
                     if not current.is_file():
