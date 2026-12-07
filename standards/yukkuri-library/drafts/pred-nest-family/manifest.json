@@ -1,0 +1,105 @@
+{
+  "status": "draft_pending_user_decision",
+  "generator": "standards/yukkuri-library/drafts/pred-nest-family/build.py",
+  "footprint": "2x2 blocks (32 x 32 units), origin at shared corner, ground Y = 0",
+  "floor_height_units": 3.0,
+  "stage_twig_mapping": {
+    "stage_1": "twigs 1..3 (3 crossed foundation boughs)",
+    "stage_2": "twigs 4..6 (lower twig ring & cross-braced hollow)",
+    "stage_3": "twigs 7..9 (raised woven bowl walls & slanted overhang sticks)",
+    "stage_4": "twigs 10..11 (nearly complete rim & initial bedding pad)",
+    "finished": "twig 12 (complete lined eagle aerie with green sprigs & feathers)"
+  },
+  "models": {
+    "predator_nest_large_stage_1": {
+      "triangles": 36,
+      "bounds": [
+        [
+          -13.998,
+          13.998
+        ],
+        [
+          0.204,
+          2.716
+        ],
+        [
+          -14.186,
+          13.386
+        ]
+      ],
+      "sha256": "5fac845eb54c32b1b02b6aaa0087addac0151f89e9d5ec11b7b1f8e343b67adf"
+    },
+    "predator_nest_large_stage_2": {
+      "triangles": 588,
+      "bounds": [
+        [
+          -16.25,
+          16.328
+        ],
+        [
+          0.204,
+          3.205
+        ],
+        [
+          -16.515,
+          15.781
+        ]
+      ],
+      "sha256": "24f3391cd4fc0eb09d307ce240c69d7e8088574427a14f6b3761d77d343e740e"
+    },
+    "predator_nest_large_stage_3": {
+      "triangles": 1060,
+      "bounds": [
+        [
+          -18.146,
+          18.885
+        ],
+        [
+          0.204,
+          6.062
+        ],
+        [
+          -18.503,
+          19.033
+        ]
+      ],
+      "sha256": "c45e01370e1ea91f59ff3e81845cd8d1f90594b1f7ae39187d98febea79842af"
+    },
+    "predator_nest_large_stage_4": {
+      "triangles": 1818,
+      "bounds": [
+        [
+          -18.616,
+          19.424
+        ],
+        [
+          0.204,
+          6.401
+        ],
+        [
+          -19.138,
+          19.154
+        ]
+      ],
+      "sha256": "af9a684da5ba656282b7643b1e748a010a413b2d485dad445df6c88919c5ce7a"
+    },
+    "predator_nest_large": {
+      "triangles": 2300,
+      "bounds": [
+        [
+          -19.336,
+          19.424
+        ],
+        [
+          0.204,
+          8.05
+        ],
+        [
+          -19.138,
+          19.173
+        ]
+      ],
+      "sha256": "e8ede4b735d4387d643957a8b6fde87f6cba23cbf7c77b1fe0cd17fc1a3ecc02"
+    }
+  }
+}
