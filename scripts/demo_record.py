@@ -1053,9 +1053,11 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
         )
         preview.write_json(stage / 'subtitles.json', timeline_out)
         (stage / 'index.html').write_text(demo_page(timeline_out, labels), encoding='utf-8')
-        # The machine digest the fixing AI reads (positions, locators, flags); the user only watches the videos.
-        recorded = time.strftime('%Y-%m-%dT%H:%M:%S+00:00', time.gmtime())
-        demo_digest.write(stage, demo_digest.Digest(timeline_out, demo_digest.Repo(ROOT), topic, recorded=recorded).build())
+        # The machine digest the fixing AI reads (positions, locators, flags); the user only watches the videos. A checkout without
+        # the presentation library (the Colab job tree) leaves it to colab_capture, which builds it after download.
+        if demo_digest.available():
+            recorded = time.strftime('%Y-%m-%dT%H:%M:%S+00:00', time.gmtime())
+            demo_digest.write(stage, demo_digest.Digest(timeline_out, demo_digest.Repo(ROOT), topic, recorded=recorded).build())
         inputs = dict(scene=scene.id, view_dir=str(view_dir), log_file=str(log_path))
         if camera is not None:
             inputs['camera'] = camera

@@ -327,9 +327,13 @@ def main():
                     if (extract_dir / 'demo_stdout.txt').is_file():
                         shutil.copy2(extract_dir / 'demo_stdout.txt', dst_topic / 'demo_stdout.txt')
                     (dst_topic / 'colab_meta.json').write_text(json.dumps(meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-                    if (dst_topic / 'subtitles.json').is_file():
-                        # The digest again with the recorded commit, the user's verdict and this checkout's line numbers.
+                    if (dst_topic / 'subtitles.json').is_file() and demo_digest.available():
+                        # The digest (the job tree has no presentation library) with the recorded commit, the user's verdict and
+                        # this checkout's line numbers.
                         demo_digest.write(dst_topic, demo_digest.digest_of(dst_topic))
+                    elif (dst_topic / 'subtitles.json').is_file():
+                        print(f'{topic}: no digest here (sparse checkout); run scripts/demo_digest.py refresh {topic} in a full checkout',
+                              flush=True)
 
                     # Register in the local review inbox ONLY after download (never on the VM).
                     if tool_rc == 0 and not args.no_inbox:

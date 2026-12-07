@@ -287,6 +287,19 @@ class DemoRecordTimelineTests(unittest.TestCase):
             self.assertIn('1@00.2 A say ask_ok', (out_dir / 'digest.md').read_text(encoding='utf-8'))
             self.assertIn('href="digest.md"', (out_dir / 'index.html').read_text(encoding='utf-8'))
 
+            # A checkout without the presentation library (the Colab job tree) still publishes the recording, without a digest.
+            for name in ('digest.json', 'digest.md'):
+                (out_dir / name).unlink()
+            old_out, old_available = preview.OUT, dr.demo_digest.available
+            preview.OUT, dr.demo_digest.available = base / 'previews', lambda root=None: False
+            try:
+                dr.render_demo_page(scene, view_dir, log_file, 'demo-pet_answers', self.labels, max_seconds=40.0, fps=20,
+                                    add_inbox=False)
+            finally:
+                preview.OUT, dr.demo_digest.available = old_out, old_available
+            self.assertTrue((out_dir / 'subtitles.json').is_file())
+            self.assertFalse((out_dir / 'digest.json').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

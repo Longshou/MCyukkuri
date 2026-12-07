@@ -761,6 +761,17 @@ def topic_of(arg):
     return arg if arg.startswith('demo-') else f'demo-{arg}'
 
 
+def available(root=ROOT):
+    """Whether this checkout carries the presentation library the digest reads (a code-only sparse worktree and the Colab job
+    tree do not: there subtitles.json is written alone and the digest is built where the library is, e.g. after download)."""
+    return (Path(root) / LIB).is_dir()
+
+
+def require_library():
+    if not available():
+        raise SystemExit(f'demo_digest needs {LIB} in {ROOT}: run `git sparse-checkout disable` there or use the main checkout')
+
+
 def verdicts():
     import preview
     return preview.verdict_records()
@@ -844,6 +855,7 @@ def refresh(args):
 
 def main(argv=None):
     sys.stdout.reconfigure(encoding='utf-8')
+    require_library()
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ['refresh']:
         ap = argparse.ArgumentParser(prog='demo_digest.py refresh', description=refresh.__doc__)
