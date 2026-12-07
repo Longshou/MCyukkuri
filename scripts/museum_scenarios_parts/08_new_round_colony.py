@@ -1549,7 +1549,8 @@ add('custody_death', 'town', 'NPC主人死了，宠物库存无主', 'NPC主人�
            ('读旧档归属', f'data get entity {sel("custody_unknown")} NeoForgeData.HumanCommerce')],
     smoke=dict(ticks=180, commands=[(60, f'kill {sel("custody_owner")}')],
                expect=[r'\[custody\] reimu[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+',
-                       r'\[custody\] marisa[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+']))
+                       r'\[custody\] marisa[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+'],
+               forbid=[r'\[body\][^\n]* invariant\b']))
 
 # Fixed numerical fixtures; ordinary AI owns every action after these initial conditions.
 add('balance_traits', 'meadow', '五属性20／50／80／90对照', '五属性20／50／80／90对照',
