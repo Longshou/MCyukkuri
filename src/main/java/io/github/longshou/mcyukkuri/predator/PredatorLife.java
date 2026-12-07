@@ -759,9 +759,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 landingStand = home; destination = feet; task = Task.RETURN; return true;
             }
             var refused = feet;
-            GameplayLog.limited(animal, "predator", "return_refused", 400, "return home refused home={} feet={} rest={} dry={} quiet={} depart={}",
+            GameplayLog.limited(animal, "predator", "return_refused", 400, "return home refused home={} feet={} rest={} clear={} supported={} dry={} quiet={} depart={}",
                     () -> new Object[]{home, refused,
                             level().getBlockEntity(home) instanceof CareBlockEntity care ? FamilyNest.restPosition(animal, care) : null,
+                            level().getBlockEntity(home) instanceof CareBlockEntity care2 && FamilyNest.restPosition(animal, care2) instanceof Vec3 rest
+                                    ? CanopySite.clearBody(level(), animal, rest) : null,
+                            level().getBlockEntity(home) instanceof CareBlockEntity care3 && FamilyNest.restPosition(animal, care3) instanceof Vec3 rest3
+                                    ? SurfaceApproach.supported(animal, rest3) : null,
                             animal.life().dryStand(home),
                             refused != null && outsideTerritories(foreignTerritories(home, 0), refused), refused != null && canDepart(refused)});
         }
@@ -1226,7 +1230,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (feet == null || !freeStand(feet) || !ContactGeometry.inMouthReach(animal, feet, body)
                         || !clearDrop(pad, body, feet) || !canDepart(feet, body) || shelfApproach(feet, body) == null) {
                     var at = feet;
-                    GameplayLog.limited(animal, "predator", "pad_leftovers_rejected", padRepeats > 0 ? 1 : 200,
+                    if (padRepeats > 0) GameplayLog.event(animal, "predator", "leftovers repeat stand rejected outward={} feet={} free={} reach={} drop={} depart={} route={}",
+                            outward, at, at != null && freeStand(at), at != null && ContactGeometry.inMouthReach(animal, at, body),
+                            at != null && clearDrop(pad, body, at), at != null && canDepart(at, body), at != null && shelfApproach(at, body) != null);
+                    GameplayLog.limited(animal, "predator", "pad_leftovers_rejected", 200,
                             "leftovers stand rejected outward={} feet={} free={} reach={} drop={} depart={} route={}",
                             () -> new Object[]{outward, at, at != null && freeStand(at), at != null && ContactGeometry.inMouthReach(animal, at, body),
                                     at != null && clearDrop(pad, body, at), at != null && canDepart(at, body), at != null && shelfApproach(at, body) != null});
