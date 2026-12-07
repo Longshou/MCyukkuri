@@ -1144,6 +1144,8 @@ def playtest_card(item):
 def write_inbox_page(target, items, entries=()):
     out = target.parent
     sections = []
+    # `inbox add` appends (re-adding moves an item to the end), so reversing puts the newest cards first.
+    items = list(reversed(items))
     for kind, name in KINDS.items():
         # Manually listed scenes ride along with the live 试玩 section; their runtime-commit verdict ids are filled in
         # by playtest.js along with the live rows.
