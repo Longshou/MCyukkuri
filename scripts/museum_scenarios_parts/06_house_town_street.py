@@ -1803,7 +1803,7 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
                 r'\[lead\][^\n]*beat=lead_struggle face=(?:horrified|teary_pant) line=(?:lead_struggle|lead_struggle_tired)',
                 r'\[lead\][^\n]*beat=lead_spent face=teary_pant line=lead_spent',
                 r'\[lead\][^\n]*beat=stranger_leashed face=surprise line=lead_stranger_on',
-                r'\[lead\][^\n]*beat=stranger_leashed face=(?:angry_stare|fierce|angry) line=lead_stranger_on',
+                r'\[lead\][^\n]*beat=stranger_leashed face=(?:puff_open|angry_stare|fierce) line=lead_stranger_on',
                 r'\[lead\][^\n]*beat=stranger_leashed face=horrified line=lead_stranger_on',
                 r'\[lead\][^\n]*beat=stranger_released face=teary_smile line=lead_stranger_off',
                 r'\[lead\][^\n]*beat=stranger_released face=hmph line=lead_stranger_off',
