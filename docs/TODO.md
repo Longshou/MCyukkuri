@@ -13,6 +13,7 @@
 | 工具：动作待审合集与可读演出脚本 | `.worktrees/wp-demo-digest` | scripts/demo_record.py, scripts/preview.py (inbox), trace fields in entity (face source / performance row), EmotionCourse stage log |
 | 基建：组装式演出数据模型（原子／组装／表情标签与程度／专属／过渡规则）与分类闸门 | `.worktrees/wp-perf-schema` | standards/yukkuri-library/expressions/registry.json, standards/yukkuri-library/motions/*, standards/yukkuri-library/presentation/*, scripts/check_presentation.py, scripts/check_tiers, entity/presentation, mind/EmotionCourse |
 | 修复：帽船上的个体浮空（boat_toilet、rump_dance_boat）与衔接生硬 | `.worktrees/wp-boat-seat` | aquatic/* (seat/ferry), entity rider offset, client hat-boat render offset |
+| 演出：共享动作片段自带表情时间线修正（张望、帽船、干活、戏弄、唱歌、受冻片段） | `.worktrees/wp-clip-faces` | standards/yukkuri-library/motions/variants/lore/recipe.json (clip faces only), presentation/moments.json face timelines, scripts/face_fit_allow.json, motion-corrections export |
 
 ## 计划与优先级（12-05）
 
