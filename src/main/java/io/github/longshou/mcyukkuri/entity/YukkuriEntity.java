@@ -260,6 +260,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private String reactionEvent = "";
     /** The presentation row a semantic performance selected (see {@link Performances}); "" for a reaction chosen by its dialogue event. */
     private String reactionMoment = "";
+    /** The performance entry (semantic id) whose row the running or lingering reaction shows; "" when none chose it. */
+    private String reactionEntry = "";
     /** The running reaction is a decorative flourish (see {@link FacePrecedence}): its face yields to a declared activity face. */
     private boolean reactionDecorative;
     /**
@@ -1247,6 +1249,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean reactingTo(String event) { return reactionTicks > 0 && reactionEvent.equals(event); }
     /** The row a semantic performance selected for the running reaction ("" when the dialogue event chooses it). */
     public String reactionMoment() { return reactionTicks > 0 ? reactionMoment : ""; }
+    /** The performance entry of the running reaction or of the hold it leaves ("" when none chose it). */
+    public String reactionEntry() { return reactionEntry; }
+    /** The face the body shows or is about to show: a running reaction's own face, else the face published last. */
+    public String presentedFace() { return reactionTicks > 0 && !reactionExpression.isEmpty() ? reactionExpression : getExpressionId(); }
 
     /** A live hold or a running emotion course whose own face is the one shown, for a beat that asked for another face: its source, tier (none for a course stage) and face; null when neither shows {@code shown}. */
     public FaceHold faceHold(String shown) {
@@ -1289,6 +1295,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         dropTurnSpeech();
         reactionTicks = 0;
         reactionMoment = "";
+        reactionEntry = "";
         endFaceHold();
         reactionAction = reactionAfter = null;
     }
@@ -1409,7 +1416,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     /** A selected presentation row: a looped clip stays for the individual's hold, a one-shot clip plays its length and the face holds
      *  the row's tier; the line is the separate dialogue event and the row is the authority the arbiter shows. */
-    public boolean showPerformance(String moment, String face, String dialogue, Entity listener,
+    public boolean showPerformance(String semantic, String moment, String face, String dialogue, Entity listener,
                                    java.util.function.Consumer<Boolean> onSpoken) {
         if (level().isClientSide) return false;
         boolean decorative = Moments.decorative(moment);
@@ -1421,6 +1428,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!decorative) ticks = Moments.ticks(moment, Moments.loop(moment) ? hold : ticks);
         startReaction(face, dialogue, ticks, tier, hold);
         reactionMoment = moment;
+        reactionEntry = semantic;
         if (!Moments.clip(moment).equals(YukkuriAction.IDLE.id()))
             reactionAction = YukkuriAction.byId(Moments.clip(moment)).orElse(YukkuriAction.IDLE);
         String after = Moments.after(moment);
@@ -1477,6 +1485,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         dropTurnSpeech();
         reactionAction = reactionAfter = null;
         reactionMoment = "";
+        reactionEntry = "";
         reactionTicks = ticks; reactionExpression = expression; reactionEvent = dialogue == null ? "" : dialogue;
         reactionDecorative = false;
         faceTier = tier; faceBound = false; holdFace = expression;
@@ -1917,6 +1926,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         endFaceHold();
         reactionTicks = 0;
         reactionMoment = "";
+        reactionEntry = "";
         shellRetraction.reset();
     }
 
@@ -1943,6 +1953,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         @Override public String reactionEvent() { return reactionEvent; }
         @Override public String reactionExpression() { return reactionExpression; }
         @Override public String reactionMoment() { return YukkuriEntity.this.reactionMoment(); }
+        @Override public String reactionEntry() { return YukkuriEntity.this.reactionEntry(); }
         @Override public String reactionFace() { return YukkuriEntity.this.reactionFace(); }
         @Override public String lingerFace() { return YukkuriEntity.this.lingerFace(); }
         @Override public void behavior(String behavior) { setBehavior(behavior); }

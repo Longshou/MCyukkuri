@@ -446,7 +446,7 @@ public final class KinWitness extends Goal implements MotorOwner {
         return switch (r) {
             case NUZZLE_PLEA -> new String[]{"teary", "cry", "open_cry"}[i];
             case KOWTOW -> new String[]{"teary_frown", "cry", "horrified"}[i];
-            case CHARGE -> new String[]{"angry", "angry_stare", "fierce"}[i];
+            case CHARGE -> new String[]{"angry", "angry_stare", "angry_stare"}[i];
             case CRY_PLEA -> new String[]{"horrified", "cry", "open_cry"}[i];
         };
     }

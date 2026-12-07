@@ -265,7 +265,7 @@ public final class Cannibalism extends Goal {
     /** Whether it is defending this body against {@code eater} (a puff or a flinch at it does not end the watch; only flight does). */
     public boolean guardingAgainst(YukkuriEntity eater) { return running && mode == Mode.GUARD && prey == eater; }
     /** The face of its guard: fierce for the one that drives the eater, frowning through tears for the one that only protests. */
-    public String guardFace() { return guardAttacks ? "fierce" : "teary_frown"; }
+    public String guardFace() { return guardAttacks ? "angry_stare" : "teary_frown"; }
     /** Whether this guard drives the eater (the bold watch) rather than only protesting: the band its guard performances select. */
     public boolean guardAttacks() { return guardAttacks; }
     /** The guard gives way before this one's puffs (it fled): its watch ends, spoken by whoever answered the puff, and it keeps off for a while. */

@@ -18,7 +18,7 @@ final class ScornLadderTest {
     void firstSightUsesHatlessScornWhenNotParroting() {
         var taunt = ScornLadder.choose(1, HARSH_MARISA, true, 0.1, "", "");
         assertEquals("hatless_scorn", taunt.event());
-        assertEquals("fierce", taunt.face());
+        assertEquals("angry_stare", taunt.face());
         assertNull(taunt.clip());
         assertFalse(taunt.quietSnub());
         assertFalse(taunt.bored());
@@ -33,7 +33,7 @@ final class ScornLadderTest {
     void secondObserverDoesNotParrotFirstSightEvent() {
         var taunt = ScornLadder.choose(1, HARSH_MARISA, true, 0.1, "hatless_scorn", "");
         assertEquals("hatless_jeer", taunt.event());
-        assertEquals("fierce", taunt.face());
+        assertEquals("angry_stare", taunt.face());
         assertEquals(YukkuriAction.PUFF, taunt.clip());
 
         var proud = ScornLadder.choose(1, PROUD_ALICE, true, 0.1, "hatless_scorn", "");
@@ -51,7 +51,7 @@ final class ScornLadderTest {
     void roundsTwoAndThreeDifferByProfileAndNeverRepeat() {
         var harshR2 = ScornLadder.choose(2, HARSH_MARISA, true, 0.0, "hatless_scorn", "hatless_scorn");
         assertEquals("hatless_jeer", harshR2.event());
-        assertEquals("fierce", harshR2.face());
+        assertEquals("angry_stare", harshR2.face());
         assertEquals(YukkuriAction.PUFF, harshR2.clip());
 
         // Same pair on round 3 must not repeat hatless_jeer.

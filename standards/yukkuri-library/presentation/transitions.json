@@ -16,14 +16,18 @@
     "means": "tags of a feeling the world forces at once (a fright, a blow, a leak): a face with one of them may replace any face at once and may enter any intensity directly"
   },
   "min_hold": {
-    "means": "ticks a face of this intensity stays before a face of another family replaces it, unless the new face is sudden (FACE-MOTION.md rule 1 is the 10-tick floor)",
-    "ticks": {"0": 10, "1": 10, "2": 20, "3": 30, "4": 30}
+    "means": "ticks a face of this intensity stays before a face of another family replaces it, unless the new face is sudden (FACE-MOTION.md rule 1 is the 10-tick floor); where it is shown, a face that has already shown `from` ticks keeps showing until then (a shorter flash is not stretched into a readable one)",
+    "ticks": {"0": 10, "1": 10, "2": 20, "3": 30, "4": 30},
+    "from": 3
   },
   "rise": {
     "means": "a face may enter the extreme only from a face at least one level below it, within the window (cold -> shivering cold -> frozen, not plain -> frozen); a sudden face is exempt",
     "into": 4,
     "from": 3,
-    "window": 200
+    "window": 200,
+    "steps": {"frozen": "cold", "blank_cry": "open_cry", "sparkle": "happy"},
+    "steps_means": "where it is shown, an extreme face reached without its step first shows the step (a face of its family one level below) for `hold` ticks: shivering cold before frozen stiff",
+    "hold": 40
   },
   "cross": {
     "means": "between a positive and a negative face where either is at least `from`, within `window` ticks, a bridge face must have shown: mixed or neutral pole, or either side's family, at most `bridge_max`, held at least `bridge_hold` ticks (cry <-> laugh must pass a calmer face); a negative face that is sudden may follow a positive one at once",
@@ -31,6 +35,12 @@
     "window": 200,
     "bridge_max": 2,
     "bridge_hold": 20
+  },
+  "step_down": {
+    "means": "how a face that breaks a rule is replaced where it is shown (PresentationFit, `[presentation] fit enforced`): a face stronger than what the performance entry says is felt (its intensity), or a crying face for a cause none of its tags fits, steps down to the strongest face no stronger than both that carries the entry's tag, else one of its own family whose tags fit the cause, else `floor`; a face of `tears.families` from intensity `tears.from` cries (emotions.json sad levels); a leap into the extreme first shows its step (rise.steps) and a swing across poles first shows `bridge`",
+    "tears": {"families": ["sad", "bittersweet"], "from": 2},
+    "floor": "neutral",
+    "bridge": "neutral"
   },
   "course": {
     "means": "while an emotion course (mind/EmotionCourse) runs, a shown face of the opposite pole to the course's family may be at most `opposite_max` of its stage (-1: none at all); faces of the neutral and mixed poles always fit",
@@ -63,7 +73,7 @@
       ["TERROR", "PEAK", "horrified", "surprise"],
       ["TERROR", "EASING", "confused_small", "teary"],
       ["TERROR", "FADING", "confused_small", null],
-      ["RAGE", "PEAK", "angry", "fierce"],
+      ["RAGE", "PEAK", "angry", "angry_stare"],
       ["RAGE", "EASING", "down_angry", null],
       ["RAGE", "FADING", "hmph", null],
       ["JOY", "PEAK", "happy", "open_smile"],

@@ -1325,7 +1325,8 @@
       "intensity": 3,
       "scope": {
         "forms": "deibu"
-      }
+      },
+      "stands_for": "angry_stare"
     },
     "frozen": {
       "kind": "standard",

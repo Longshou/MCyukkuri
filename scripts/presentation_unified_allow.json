@@ -24,7 +24,6 @@
     "row behavior_mold_sorrow: face impact_teary does not fit clip puff_teary (threat_display)",
     "row behavior_paper_pull: face squeezed_cry_tears does not fit clip paper_pull (work)",
     "row behavior_protect_taunt: face impact_teary does not fit clip puff_teary (threat_display)",
-    "row behavior_sanction_approach: face fierce does not fit clip look_around (look)",
     "row behavior_sunbathe: face happy does not fit clip sunbathe (rest)",
     "row behavior_tend_brood: face teary does not fit clip brood (birth)",
     "row behavior_thunder_cower: face horrified does not fit clip shy (shy_display)",
@@ -50,18 +49,7 @@
     "row sad_startle_teary_frown_medium: face teary_frown does not fit clip startle (startle)"
    ],
    "scope_rows": [
-    "row anger_idle_fierce_medium: face fierce is scoped to deibu but 22 other forms can play the row",
-    "row anger_idle_fierce_medium_force: face fierce is scoped to deibu but 22 other forms can play the row",
-    "row anger_idle_fierce_short: face fierce is scoped to deibu but 22 other forms can play the row",
-    "row anger_idle_fierce_short_force: face fierce is scoped to deibu but 22 other forms can play the row",
-    "row anger_lunge_ram_fierce_medium_force: face fierce is scoped to deibu but 22 other forms can play the row",
-    "row anger_mood_flick_fierce_short_t60: face fierce is scoped to deibu but 22 other forms can play the row",
-    "row anger_puff_fierce_short: face fierce is scoped to deibu but 22 other forms can play the row",
-    "row anger_puff_fierce_short_force: face fierce is scoped to deibu but 22 other forms can play the row",
     "row anger_startle_fierce_short_force: face fierce is scoped to deibu but 22 other forms can play the row",
-    "row behavior_sanction_approach: face fierce is scoped to deibu but 22 other forms can play the row",
-    "row behavior_sanction_bully: face fierce is scoped to deibu but 22 other forms can play the row",
-    "row behavior_sanction_declare: face fierce is scoped to deibu but 22 other forms can play the row",
     "row sad_idle_sukkiri_squeeze_medium: face sukkiri_squeeze is scoped to the adult stage but an entry selects the row for any stage"
    ],
    "unclassified_clips": [
@@ -508,27 +496,6 @@
   "scope_java": {
    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/FaceMood.java": {
     "fierce": 3
-   },
-   "src/main/java/io/github/longshou/mcyukkuri/family/KinWitness.java": {
-    "fierce": 1
-   },
-   "src/main/java/io/github/longshou/mcyukkuri/headwear/Sanction.java": {
-    "fierce": 1
-   },
-   "src/main/java/io/github/longshou/mcyukkuri/headwear/ScornLadder.java": {
-    "fierce": 2
-   },
-   "src/main/java/io/github/longshou/mcyukkuri/mind/CourseFaces.java": {
-    "fierce": 1
-   },
-   "src/main/java/io/github/longshou/mcyukkuri/pet/LeadFollow.java": {
-    "fierce": 1
-   },
-   "src/main/java/io/github/longshou/mcyukkuri/social/Cannibalism.java": {
-    "fierce": 1
-   },
-   "src/main/java/io/github/longshou/mcyukkuri/social/PeerDefense.java": {
-    "fierce": 1
    }
   },
   "unshared_bases": [

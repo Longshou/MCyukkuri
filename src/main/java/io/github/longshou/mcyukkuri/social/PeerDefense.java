@@ -41,7 +41,7 @@ public final class PeerDefense extends Goal {
     /** The peer it answers, or null; a puff-back display faces the same opponent. */
     public UUID opponent() { return attacker == null ? null : attacker.getUUID(); }
     /** Face while actively fighting or puffing back: fierce for harsh/bold fighters, angry for ordinary defenders. */
-    public String activityFace() { return !active() ? "" : puffBack ? "cheek_puff" : fierceAttacker() ? "fierce" : "angry"; }
+    public String activityFace() { return !active() ? "" : puffBack ? "cheek_puff" : fierceAttacker() ? "angry_stare" : "angry"; }
     private boolean fierceAttacker() {
         var t = entity.life().personality().temperament();
         return t.is(Gate.HARSH) || t.is(Gate.BOLD);

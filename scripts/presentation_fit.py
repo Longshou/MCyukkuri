@@ -17,7 +17,7 @@ LIB = D.LIB
 VOCABULARY = LIB/'presentation/emotions.json'
 TRANSITIONS = LIB/'presentation/transitions.json'
 TIERS = LIB/'motions/tiers.json'
-FACE_KEYS = ('tags', 'intensity', 'scope', 'reads_as')
+FACE_KEYS = ('tags', 'intensity', 'scope', 'reads_as', 'stands_for')
 STAGES = ('ONSET', 'PEAK', 'EASING', 'FADING')
 # The reasons of the runtime `[presentation] fit` trace (PresentationFit); transitions.json `cites` maps each to its rule entry.
 REASONS = ('scope', 'cause', 'course', 'hold', 'rise', 'cross', 'clip', 'repeat')
@@ -86,7 +86,7 @@ def scope_forms(scope, vocab, all_forms):
 
 # ---- faces -------------------------------------------------------------------------------------------------------------------------
 
-def face_problems(faces, vocab):
+def face_problems(faces, vocab, registry=None):
     """(problems, unclassified A faces). A classified face has 1-3 known tags, the first of its own family and at most one other
     family, an intensity inside every tag's range, and an optional scope and reads_as of the vocabulary's shape."""
     tags = tag_table(vocab)
@@ -123,6 +123,14 @@ def face_problems(faces, vocab):
                 found.append(f'{where}: intensity {level} is outside {t} [{low}, {high}]')
         if 'scope' in row:
             found += scope_problems(row['scope'], vocab, where)
+        if 'stands_for' in row:
+            other = (registry or faces).get(row['stands_for'])
+            if 'forms' not in row.get('scope', {}):
+                found.append(f'{where}: stands_for is the look of another face on the forms of a forms scope; it needs one')
+            elif other is None or other.get('frame_of') or 'tags' not in other or other.get('scope') or other.get('situation'):
+                found.append(f'{where}: stands_for {row["stands_for"]!r} must be a classified A face with no scope or situation')
+            elif other['family'] != row['family']:
+                found.append(f'{where}: stands_for {row["stands_for"]} is of {other["family"]}, not of {row["family"]}')
         if 'reads_as' in row:
             read_as = row['reads_as']
             if not isinstance(read_as, dict) or set(read_as) != {'blind', 'family', 'tag', 'intensity'}:
@@ -135,7 +143,7 @@ def face_problems(faces, vocab):
 def classified_faces(faces, vocab):
     """The A faces with a classification the vocabulary accepts (a broken one is a hard problem of face_problems, not a fit)."""
     return {face: row for face, row in faces.items() if not row.get('frame_of') and 'tags' in row and 'intensity' in row
-            and not face_problems({face: row}, vocab)[0]}
+            and not face_problems({face: row}, vocab, faces)[0]}
 
 
 # ---- clips -------------------------------------------------------------------------------------------------------------------------
@@ -146,7 +154,8 @@ def resolved_fit(row, vocab):
     spec = vocab['motion_fit']['classes'][row['fit']]
     families = {f: set(t) for f, t in (row.get('families') or spec['families']).items()}
     return dict(fit=row['fit'], families=families, intensity=row.get('intensity', spec['intensity']), carry=spec.get('carry', -1),
-                repeat=row.get('repeat', spec.get('repeat', 0)), situation=spec.get('situation'), scope={**spec.get('scope', {}), **row.get('scope', {})})
+                repeat=row.get('repeat', spec.get('repeat', 0)), situation=spec.get('situation'), scope={**spec.get('scope', {}), **row.get('scope', {})},
+                other=row.get('else'))
 
 
 def clip_classes(tiers, vocab):
@@ -328,6 +337,20 @@ def transition_problems(trans, faces, vocab):
     found += [f'transitions.json course: unknown family {f}' for f in trans['course']['kinds'].values() if f not in families]
     if set(trans['course']['stages']) != set(STAGES):
         found.append(f'transitions.json course stages must be {STAGES}')
+    step = trans.get('step_down')
+    if not isinstance(step, dict) or {'tears', 'floor', 'bridge'} - set(step):
+        found.append('transitions.json step_down needs tears, floor and bridge')
+    else:
+        found += [f'transitions.json step_down.tears: unknown family {f}' for f in step['tears']['families'] if f not in families]
+        for key in ('floor', 'bridge'):
+            face = faces.get(step[key])
+            if face is None or 'tags' not in face or face.get('scope') or face.get('situation') or poles.get(face['family']) != 'neutral':
+                found.append(f'transitions.json step_down.{key} must be a classified face of the neutral pole with no scope or situation')
+    classified0 = classified_faces(faces, vocab)
+    for extreme, step in trans['rise'].get('steps', {}).items():
+        a, b = classified0.get(extreme), classified0.get(step)
+        if a is None or b is None or a['family'] != b['family'] or a['intensity'] < trans['rise']['into']                 or not trans['rise']['from'] <= b['intensity'] < trans['rise']['into']:
+            found.append(f'transitions.json rise.steps: {extreme} -> {step} must step from the extreme to its own family at `from`')
     java = java_ladders()
     for key, value in java.items():
         if trans['ladders'][key] != value:
@@ -392,6 +415,10 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
             spec['forms'] = sorted(scope_forms(scope, vocab, all_forms))
         if 'stage' in scope:
             spec['stage'] = scope['stage']
+        if 'stands_for' in row:
+            spec['stands_for'] = row['stands_for']
+        if row.get('situation'):
+            spec['situation'] = row['situation']
         out_faces[face] = spec
     out_clips = {}
     for clip, fit in fits.items():
@@ -405,14 +432,17 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
             spec['forms'] = sorted(scope_forms(fit['scope'], vocab, all_forms))
         if 'stage' in fit['scope']:
             spec['stage'] = fit['scope']['stage']
+        if fit['other']:
+            spec['else'] = fit['other']
         out_clips[clip] = spec
     situations = {face: row['situation'] for face, row in faces.items() if row.get('situation') and not row.get('frame_of')}
-    entries = {s: e['cause'] for s, e in moments['performances'].items() if 'cause' in e}
+    entries = {s: dict(cause=e['cause'], tag=e['tag'], intensity=e['intensity']) for s, e in moments['performances'].items() if 'cause' in e}
     # 'motions', not 'clips': motions/check_tiers.py reads every runtime 'clips' object as exported tracks.
     return dict(format=1, faces=out_faces, situations=situations, motions=out_clips,
                 tags={t: dict(family=f, fits=sorted(c)) for t, (f, c, _) in tags.items()}, entries=entries,
                 cites=trans['cites']['reasons'], poles=pole_of(trans), sudden=trans['sudden']['tags'], min_hold=trans['min_hold']['ticks'],
-                rise={k: trans['rise'][k] for k in ('into', 'from', 'window')},
+                rise={k: trans['rise'][k] for k in ('into', 'from', 'window', 'steps', 'hold')}, hold_from=trans['min_hold']['from'],
                 cross={k: trans['cross'][k] for k in ('from', 'window', 'bridge_max', 'bridge_hold')},
                 course=dict(kinds=trans['course']['kinds'],
-                            stages={s: v['opposite_max'] for s, v in trans['course']['stages'].items()}))
+                            stages={s: v['opposite_max'] for s, v in trans['course']['stages'].items()}),
+                step_down={k: trans['step_down'][k] for k in ('tears', 'floor', 'bridge')})

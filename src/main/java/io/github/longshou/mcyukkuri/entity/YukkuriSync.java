@@ -6,6 +6,8 @@ import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.WoundTags;
 import io.github.longshou.mcyukkuri.entity.YukkuriSyncState.Field;
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
+import io.github.longshou.mcyukkuri.entity.presentation.ExpressionClips;
+import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 import io.github.longshou.mcyukkuri.family.ChildhoodLife;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.GrowthSize;
@@ -380,8 +382,21 @@ final class YukkuriSync {
         GameplayLog.event(owner,"family","stem drain stage {}->{} brood={} unborn={} nutrition={} energy={}",
                 was,now,brood==null?null:brood.id,brood==null?0:brood.unborn(),owner.life().nutrition(),owner.life().energy());
     }
-    /** The one gate every written clip passes (behaviour, requested action, greeting, stance): a body that cannot spring plays idle in place of a hop clip. */
+    /**
+     * The one gate every written clip passes (behaviour, requested action, greeting, stance): a clip whose motion does not carry the face
+     * the body shows gives way to its fit's other clip (PresentationFit#clipFor: a sulk is not a puff, a worried body does not sing), and
+     * a body that cannot spring plays idle in place of a hop clip.
+     */
     private String clipFor(String id) {
+        if (!owner.level().isClientSide) {
+            String face = owner.presentedFace();
+            String fitting = PresentationFit.clipFor(PresentationFit.RULES, id, face);
+            if (!fitting.equals(id) && ExpressionClips.hasClip(owner.assetId(), fitting)) {
+                GameplayLog.limited(owner, "presentation", "enforced:clip:" + face + "/" + id, 200,
+                        "fit enforced reason=clip rule={} enforced={} clip={} face={}", PresentationFit.RULES.cites().get("clip"), fitting, id, face);
+                id = fitting;
+            }
+        }
         var action = YukkuriAction.byId(id);
         if (owner.level().isClientSide || action.isEmpty() || !action.get().hops() || !BodyAbility.cannotSpring(owner)) return id;
         GameplayLog.limited(owner, "body", "frail_clip", 100, "frail body withholds hop beat=frail_clip clip={} behavior={} face={} line={} energy={} nutrition={} health={}",

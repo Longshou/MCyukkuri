@@ -32,16 +32,16 @@ def _hatless_scorn_verify(window):
         actor, beat, face, _, declared = b.groups()
         if face != declared:
             return f'beat face mismatch actor={actor} beat={beat} shown={face} declared={declared}'
-        if face == 'fierce':
+        if face in ('fierce', 'angry_stare'):
             saw_fierce = True
     if not saw_fierce:
-        return 'no harsh scorn/sanction/defense beat showed the fierce face'
+        return 'no harsh scorn/sanction/defense beat showed the harsh stare (fierce on a deibu, angry_stare elsewhere)'
     # HD-04: a body in a threat response never shows a fierce beat, and a flight that starts (RETREAT) has its fright course.
     spans = {}
     for m in re.finditer(r'\[threat\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*response (started|ended)( source=\S+ stage=(\w+))?', window):
         uid_, t_, what, _, stage_ = m.groups()
         spans.setdefault(uid_, []).append((int(t_), what, stage_))
-    for fb in re.finditer(r'\[choreo\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*beat=(\S+) face=fierce ', window):
+    for fb in re.finditer(r'\[choreo\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*beat=(\S+) face=(?:fierce|angry_stare) ', window):
         who, t_, name = fb[1], int(fb[2]), fb[3]
         open_at = None
         for at, what, _ in spans.get(who, []):

@@ -39,7 +39,7 @@ class CourseFacesTest {
         assertEquals("teary", CourseFaces.face(Kind.GRIEF, Stage.PEAK, .3f));
         assertEquals("teary", CourseFaces.face(Kind.GRIEF, Stage.EASING, .8f));
         assertEquals("side_teary", CourseFaces.face(Kind.GRIEF, Stage.EASING, .2f));
-        assertEquals("fierce", CourseFaces.face(Kind.RAGE, Stage.PEAK, .9f));
+        assertEquals("angry_stare", CourseFaces.face(Kind.RAGE, Stage.PEAK, .9f));
         assertEquals("angry", CourseFaces.face(Kind.RAGE, Stage.PEAK, .2f));
     }
 

@@ -31,9 +31,15 @@ public final class PresentationArbiter {
     private final PresentationAccess state;
     /** Server only: what the body recently felt, and how far above it a face may rise (FaceGate); {@link #face} sets how the face it returned counts. */
     private final FaceGate gate = new FaceGate();
-    /** Server only: the recent faces and clips the `[presentation] fit` trace judges the next one against (log only). */
+    /** Server only: the recent faces and clips the `[presentation] fit` rules judge the next one against (PresentationFit). */
     private final PresentationFit.Watch fitWatch = new PresentationFit.Watch();
     private boolean exempt, feeds;
+    /** This tick's face is a body state or a takeover's own face: the transition rules keep only the rise for it. */
+    private boolean physicalNow;
+    /** The face shown this tick stands in for another (a held face, a rise's step, a bridge): beats wait for the face they declared. */
+    private boolean bridging;
+    /** A performed beat waits at most this long for its declared face before it is logged with the face shown. */
+    private static final int BEAT_WAIT = 60;
     // Observation only, never loaded or used by gameplay. Serialization shares the D4 view gate.
     private String lastSource;
     private int lastEntityTick;
@@ -46,7 +52,7 @@ public final class PresentationArbiter {
     private boolean travelling;
 
     /** A performed beat awaiting the next published face, so its log line can carry the face that was really shown. */
-    private record Beat(String name, String face, String line) {}
+    private record Beat(String name, String face, String line, long at) {}
     private final java.util.ArrayDeque<Beat> noted = new java.util.ArrayDeque<>();
 
     public PresentationArbiter(PresentationAccess state) { this.state = state; }
@@ -67,7 +73,7 @@ public final class PresentationArbiter {
 
     /** Records one beat of a performance (declared face and line event); the next published frame logs it with the face actually shown. */
     public void note(String name, String face, String line) {
-        if (noted.size() < 8) noted.add(new Beat(name, face, line.isEmpty() ? "none" : line));
+        if (noted.size() < 8) noted.add(new Beat(name, face, line.isEmpty() ? "none" : line, state.owner().level().getGameTime()));
     }
 
     /**
@@ -110,7 +116,7 @@ public final class PresentationArbiter {
         publishMoment(id);
         var e = state.owner();
         String shown = face(id);
-        if (!e.level().isClientSide) shown = gated(id, shown);
+        if (!e.level().isClientSide) shown = enforced(e, gated(id, shown));
         state.expression(shown);
         if (e.level().isClientSide) return;
         fit(e, shown);
@@ -123,8 +129,12 @@ public final class PresentationArbiter {
         e.waterDistress().observePresentation(e.getAnimationId(), e.getAnimationStartTick(), shown);
         e.offering().observePresentation(e.getAnimationId(), shown);
         if (e.getNavigation() instanceof YukkuriGroundNavigation nav) nav.observeFace(shown);
-        for (var beat = noted.poll(); beat != null; beat = noted.poll())
-            GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}", beat.name(), shown, beat.line(), beat.face());
+        long now = e.level().getGameTime();
+        for (var beat = noted.peek(); beat != null && (!bridging || now - beat.at() >= BEAT_WAIT); beat = noted.peek()) {
+            noted.poll();
+            GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}", beat.name(), shown, beat.line(),
+                    PresentationFit.inForm(PresentationFit.RULES, beat.face(), e.assetId()));
+        }
         e.family().carry().observeFace(shown);
         e.pet().observeFace(shown);
         e.mind().feeling().observeActivity(id.equals(EMOTION_GOAL) ? e.getBehaviorId() : null);
@@ -158,7 +168,8 @@ public final class PresentationArbiter {
         boolean takeover = source.equals("water_distress")
                 ? StateOverrides.bypass(StateOverrides.waterState(e.waterDistress().phase().name()))
                 : StateOverrides.bypass(source);
-        String shown = gate.limit(want, feeds, exempt || takeover, now, temper);
+        physicalNow = exempt || takeover;
+        String shown = gate.limit(want, feeds, physicalNow, now, temper);
         if (!shown.equals(want))
             GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}",
                     () -> new Object[]{want, shown, Math.round(gate.low(now, temper) * 100) / 100f, Math.round(gate.ceiling(now, temper) * 100) / 100f});
@@ -166,8 +177,33 @@ public final class PresentationArbiter {
     }
 
     /**
+     * The published face and clip after the fit rules (PresentationFit): a face exclusive to other forms shows as this form's look of
+     * it, a face does not replace one that has begun to read before its hold, an extreme shows its step first and a swing across poles
+     * a calmer face first; a one-shot gesture started again too soon keeps its finished pose. Each substitution logs
+     * `[presentation] fit enforced`.
+     */
+    private String enforced(YukkuriEntity e, String want) {
+        var rules = PresentationFit.RULES;
+        var out = new java.util.ArrayList<PresentationFit.Misfit>(2);
+        long now = e.level().getGameTime();
+        String face = PresentationFit.inForm(rules, want, e.assetId());
+        if (!face.equals(want))
+            out.add(new PresentationFit.Misfit("scope:" + want, "reason=scope enforced=" + face + " face=" + want + " form=" + e.assetId()));
+        String held = fitWatch.enforce(rules, face, physicalNow, now, out);
+        bridging = !held.equals(face);
+        String clip = e.getAnimationId();
+        long start = e.getAnimationStartTick();
+        long shownStart = fitWatch.repeatStart(rules, clip, start, now,
+                YukkuriAction.byId(clip).map(YukkuriAction::durationTicks).orElse(0), out);
+        if (shownStart != start) state.animationStart(shownStart);
+        for (var misfit : out)
+            GameplayLog.limited(e, "presentation", "enforced:" + misfit.key(), 200, "fit enforced {}", PresentationFit.line(rules, misfit));
+        return held;
+    }
+
+    /**
      * The `[presentation] fit` trace of the published face and clip (PresentationFit): its exclusivity, the emotion course it is shown
-     * in and the transition rules against the faces before it. Log only; nothing shown changes.
+     * in and the transition rules against the faces before it, after the substitutions of {@link #enforced}.
      */
     private void fit(YukkuriEntity e, String shown) {
         var course = e.mind().feeling();
@@ -277,7 +313,7 @@ public final class PresentationArbiter {
         // F14 self-offering GIVE / dedicate(): stat-chosen moment row is the single face authority, exempt from FaceGate and overriding poison/hurt/dying.
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
             return physicalFace(Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace()));
-        String reaction=state.reactionFace();
+        String reaction=felt(e,state.reactionFace());
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction;
         if(e.body().dying())return physical("death");
         String leakFace=e.mind().leakFace();
@@ -285,7 +321,7 @@ public final class PresentationArbiter {
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
         if(e.body().condition().needsPainExpression()&&!e.fightsOn())return physical("pain");
         if(e.life().spicyTicks()>0)return physical("spicy");
-        String linger=state.lingerFace();
+        String linger=felt(e,state.lingerFace());
         if(!linger.isEmpty()&&!angerOnFlight(e,linger))return linger;
         if (source.equals("water_distress")) {
             var phase = e.waterDistress().airbornePlunge() ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
@@ -325,6 +361,21 @@ public final class PresentationArbiter {
         String row = e.getExpressionId();
         return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,
                 quiet != null && row.equals(StateOverrides.face("rest")) ? quiet : row);
+    }
+
+    /**
+     * A face of the reaction a performance entry chose, or of the hold it leaves, no stronger than what the entry says is felt
+     * (PresentationFit#cap): a row that wails over a lane given way shows the step it may.
+     */
+    private String felt(YukkuriEntity e, String face) {
+        String semantic = state.reactionEntry();
+        if (face.isEmpty() || semantic.isEmpty()) return face;
+        var entry = PresentationFit.RULES.entries().get(semantic);
+        String shown = PresentationFit.cap(PresentationFit.RULES, face, entry);
+        if (!shown.equals(face))
+            GameplayLog.limited(e, "presentation", "cap:" + semantic + "/" + face, 200, "fit enforced reason=cause rule={} semantic={} face={} shown={} entry={}",
+                    PresentationFit.RULES.cites().get("cause"), semantic, face, shown, entry);
+        return shown;
     }
 
     /** A body bolting or in a threat response never wears an angry face (HD-04): a held fierce or puff beat yields to the fright. */

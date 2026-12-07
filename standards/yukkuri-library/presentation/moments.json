@@ -1927,7 +1927,7 @@
           "faces": [
             [
               0,
-              "fierce"
+              "cheek_puff"
             ]
           ]
         }
@@ -1943,7 +1943,7 @@
           "faces": [
             [
               0,
-              "fierce"
+              "puff_open"
             ]
           ],
           "emote": "anger"
@@ -1997,7 +1997,7 @@
           "faces": [
             [
               0,
-              "fierce"
+              "angry_stare"
             ]
           ]
         }
@@ -7322,7 +7322,7 @@
           "clip": "idle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "fierce"]]
+          "faces": [[0, "angry_stare"]]
         }
       ]
     },
@@ -7335,7 +7335,7 @@
           "clip": "idle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "fierce"]]
+          "faces": [[0, "angry_stare"]]
         }
       ]
     },
@@ -7349,7 +7349,7 @@
           "clip": "mood_flick",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "fierce"]]
+          "faces": [[0, "angry_stare"]]
         }
       ]
     },
@@ -7541,7 +7541,7 @@
           "clip": "puff",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "fierce"]]
+          "faces": [[0, "puff_open"]]
         }
       ]
     },
@@ -7636,7 +7636,7 @@
           "clip": "lunge_ram",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "fierce"]]
+          "faces": [[0, "angry_stare"]]
         }
       ]
     },
@@ -7650,7 +7650,7 @@
           "clip": "puff",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "fierce"]]
+          "faces": [[0, "puff_open"]]
         }
       ]
     },
@@ -7720,7 +7720,7 @@
           "clip": "idle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "fierce"]]
+          "faces": [[0, "angry_stare"]]
         }
       ]
     },
@@ -7748,7 +7748,7 @@
           "clip": "idle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "fierce"]]
+          "faces": [[0, "angry_stare"]]
         }
       ]
     },

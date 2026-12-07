@@ -18,19 +18,28 @@ public final class Performances {
         String row = Moments.performanceRow(semantic, facts);
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
         fit(body, semantic, row, family);
-        return body.showPerformance(row, Moments.face(row, 0, Moments.familyFace(family)), facts.line(), facts.listener(),
-                facts.onSpoken());
+        return body.showPerformance(semantic, row, face(semantic, facts), facts.line(), facts.listener(), facts.onSpoken());
     }
 
-    /** The face the same facts select, for a beat or a log that names the face the performance declares before it may be refused. */
+    /**
+     * The face the same facts select, for a beat or a log that names the face the performance declares before it may be refused: the
+     * row's opening face, stepped down to what the entry says is felt ({@link PresentationFit#cap}).
+     */
     public static String face(String semantic, Facts facts) {
         String row = Moments.performanceRow(semantic, facts);
-        return Moments.face(row, 0, Moments.familyFace(Moments.performanceFamily(semantic)));
+        return PresentationFit.cap(PresentationFit.RULES, Moments.face(row, 0, Moments.familyFace(Moments.performanceFamily(semantic))),
+                PresentationFit.RULES.entries().get(semantic));
     }
 
     /** The `[presentation] fit` trace of the selected row against the entry's cause and the body's form and stage: log only. */
     private static void fit(YukkuriEntity body, String semantic, String row, String family) {
-        for (var misfit : PresentationFit.entry(PresentationFit.RULES, semantic, row, Moments.face(row, 0, Moments.familyFace(family)),
+        String authored = Moments.face(row, 0, Moments.familyFace(family));
+        var entry = PresentationFit.RULES.entries().get(semantic);
+        String shown = PresentationFit.cap(PresentationFit.RULES, authored, entry);
+        if (!shown.equals(authored))
+            GameplayLog.limited(body, "presentation", "cap:" + semantic, 200, "fit enforced reason=cause rule={} semantic={} row={} face={} shown={} entry={}",
+                    PresentationFit.RULES.cites().get("cause"), semantic, row, authored, shown, entry);
+        for (var misfit : PresentationFit.entry(PresentationFit.RULES, semantic, row, shown,
                 Moments.clip(row), body.assetId(), !body.isBaby()))
             GameplayLog.limited(body, "presentation", misfit.key(), 200, "fit {}", PresentationFit.line(PresentationFit.RULES, misfit));
     }

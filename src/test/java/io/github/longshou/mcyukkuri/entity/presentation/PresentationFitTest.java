@@ -67,12 +67,15 @@ class PresentationFitTest {
         assertFalse(reasons(new Watch().observe(R, "teary", "idle", 0, "reimu", true, "GRIEF", "PEAK", 0)).contains("reason=course"));
     }
 
-    @Test void aOneShotDropDoesNotRepeatSoon() {
+    @Test void aOneShotDropStartedAgainSoonKeepsItsFinishedPose() {
         var watch = new Watch();
-        watch.observe(R, "teary", "droop", 0, "reimu", true, null, "NONE", 0);
-        watch.observe(R, "teary", "idle", 40, "reimu", true, null, "NONE", 40);
-        assertTrue(reasons(watch.observe(R, "teary", "droop", 80, "reimu", true, null, "NONE", 80)).contains("reason=repeat"));
-        assertFalse(reasons(watch.observe(R, "teary", "droop", 400, "reimu", true, null, "NONE", 400)).contains("reason=repeat"));
+        var out = new java.util.ArrayList<Misfit>();
+        assertEquals(0, watch.repeatStart(R, "droop", 0, 0, 30, out));
+        assertEquals(80 - 30, watch.repeatStart(R, "droop", 80, 80, 30, out), "a head dropped again within its repeat holds instead of bowing");
+        assertEquals("reason=repeat", reasons(out).get(0));
+        assertEquals(50, watch.repeatStart(R, "droop", 50, 81, 30, out), "the held start is kept");
+        assertEquals(400, watch.repeatStart(R, "droop", 400, 400, 30, out), "outside the repeat time it plays again");
+        assertEquals(5, watch.repeatStart(R, "idle", 5, 5, 30, out), "a clip with no repeat is never held");
     }
 
     @Test void anExclusiveFaceStaysWithItsForms() {
@@ -81,13 +84,73 @@ class PresentationFitTest {
         assertTrue(reasons(new Watch().observe(R, "sukkiri_grin", "idle", 0, "reimu", false, null, "NONE", 0)).contains("reason=scope"));
     }
 
+    @Test void aFormShowsItsOwnLookOfAFace() {
+        assertEquals("angry_stare", PresentationFit.inForm(R, "fierce", "reimu"), "the bully stare is the deibu's alone (E2)");
+        assertEquals("fierce", PresentationFit.inForm(R, "angry_stare", "reimu_deibu"), "a deibu's angry stare is its bully stare");
+        assertEquals("fierce", PresentationFit.inForm(R, "fierce", "reimu_wasa_deibu"));
+        assertEquals("angry_stare", PresentationFit.inForm(R, "angry_stare", "marisa"));
+        assertEquals("teary", PresentationFit.inForm(R, "teary", "reimu_deibu"));
+    }
+
+    private static Rules withEntries(Map<String, PresentationFit.Entry> entries) {
+        return new Rules(R.faces(), R.situations(), R.clips(), R.tagFamily(), R.tagFits(), entries, R.poles(), R.sudden(), R.minHold(),
+                R.holdFrom(), R.riseInto(), R.riseFrom(), R.riseWindow(), R.riseSteps(), R.riseHold(), R.crossFrom(), R.crossWindow(),
+                R.bridgeMax(), R.bridgeHold(), R.courseKinds(), R.course(), R.cites(), R.tearFamilies(), R.tearsFrom(), R.floor(), R.bridge(),
+                R.variants());
+    }
+
     @Test void anEntryOpensWithAFaceThatFitsItsCause() {
-        var r = new Rules(R.faces(), R.situations(), R.clips(), R.tagFamily(), R.tagFits(), Map.of("sad.street_warning", "yield"), R.poles(),
-                R.sudden(), R.minHold(), R.riseInto(), R.riseFrom(), R.riseWindow(), R.crossFrom(), R.crossWindow(), R.bridgeMax(),
-                R.bridgeHold(), R.courseKinds(), R.course(), R.cites());
+        var r = withEntries(Map.of("sad.street_warning", new PresentationFit.Entry("yield", "downcast", 1)));
         assertTrue(reasons(PresentationFit.entry(r, "sad.street_warning", "row", "cry", "idle", "reimu", true)).contains("reason=cause"),
                 "nobody cries for giving way");
         assertTrue(PresentationFit.entry(r, "sad.street_warning", "row", "neutral", "idle", "reimu", true).isEmpty());
+    }
+
+    @Test void aFaceStepsDownToWhatTheEntrySaysIsFelt() {
+        var yield = new PresentationFit.Entry("yield", "downcast", 1);
+        assertEquals("neutral", PresentationFit.cap(R, "teary", yield), "giving way does not cry (E1)");
+        assertEquals("neutral", PresentationFit.cap(R, "neutral", yield));
+        assertEquals("envy", PresentationFit.cap(R, "side_teary", new PresentationFit.Entry("rival_gain", "envy", 2)),
+                "envy at a housemate's permission is envy, not tears");
+        assertEquals("open_smile", PresentationFit.cap(R, "happy", new PresentationFit.Entry("greeting", "glad", 2)), "a glad hello does not beam");
+        assertEquals("cry", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "grief", 4)), "a real loss keeps its wail");
+        assertEquals("teary", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "sorrow", 2)), "a smaller loss cries less");
+        assertEquals("closed_smile", PresentationFit.cap(R, "closed_smile", yield), "a face as mild as the entry stays");
+    }
+
+    @Test void aClipThatCannotCarryTheFaceGivesWay() {
+        assertEquals("sulk", PresentationFit.clipFor(R, "puff", "cheek_puff"), "a sulk is not a puff (M1)");
+        assertEquals("puff", PresentationFit.clipFor(R, "puff", "puff"));
+        assertEquals("puff", PresentationFit.clipFor(R, "puff", "smug"), "no swap where the other clip cannot carry it either");
+        assertEquals("idle", PresentationFit.clipFor(R, "sing", "confused_small"), "a worried body does not sing (M2)");
+        assertEquals("sing", PresentationFit.clipFor(R, "sing", "closed_smile"));
+        assertEquals("droop", PresentationFit.clipFor(R, "droop", "happy"), "a clip with no other clip stays");
+    }
+
+    @Test void theTransitionRulesAreKeptWhereTheFaceIsShown() {
+        var out = new java.util.ArrayList<Misfit>();
+        var watch = new Watch();
+        watch.observe(R, "neutral", "idle", 0, "reimu", true, null, "NONE", 0);
+        assertEquals("cold", watch.enforce(R, "frozen", true, 40, out), "plain to frozen shivers first (T2)");
+        watch.observe(R, "cold", "idle", 0, "reimu", true, null, "NONE", 40);
+        assertEquals("cold", watch.enforce(R, "frozen", true, 60, out));
+        assertEquals("frozen", watch.enforce(R, "frozen", true, 40 + R.riseHold(), out));
+
+        var held = new Watch();
+        held.observe(R, "angry", "idle", 0, "reimu", true, null, "NONE", 0);
+        assertEquals("angry", held.enforce(R, "teary", false, 5, out), "a face that has begun to read finishes its hold (T3)");
+        assertEquals("teary", held.enforce(R, "teary", false, 40, out));
+        assertEquals("surprise", held.enforce(R, "surprise", false, 5, out), "a fright replaces anything");
+        var flash = new Watch();
+        flash.observe(R, "angry", "idle", 0, "reimu", true, null, "NONE", 0);
+        assertEquals("teary", flash.enforce(R, "teary", false, 1, out), "a flash is not stretched into a readable face");
+
+        var swing = new Watch();
+        swing.observe(R, "cry", "idle", 0, "reimu", true, null, "NONE", 0);
+        assertEquals("neutral", swing.enforce(R, "happy", false, 40, out), "a cry calms before a laugh (T1)");
+        swing.observe(R, "neutral", "idle", 0, "reimu", true, null, "NONE", 40);
+        assertEquals("happy", swing.enforce(R, "happy", false, 40 + R.bridgeHold(), out));
+        assertEquals(java.util.List.of("reason=rise", "reason=hold", "reason=cross"), reasons(out));
     }
 
     @Test void aLineCitesTheRuleItsReasonChecks() {

@@ -222,8 +222,8 @@ final class LeadFollow {
         boolean bold = !scared && personality.friendliness() < 60 && traits.is(Gate.BOLDISH);
         double reserve = LeadPace.reserve(animal.life().energy(), BodyAbility.TIRED_ENERGY);
         boolean winded = struggled && reserve <= .45;
-        String face = winded ? (bold ? "squeezed_frown" : "teary_pant")
-                : scared ? "horrified" : bold ? "fierce" : "teary";
+        String face = winded ? (bold ? "angry" : "teary_pant")
+                : scared ? "horrified" : bold ? "angry_stare" : "teary";
         String line = winded ? "lead_struggle_tired" : "lead_struggle";
         // Line style follows the same state that picked the face: a bold fresh puller is proud, a winded bold one plain,
         // every scared or timid one timid.
