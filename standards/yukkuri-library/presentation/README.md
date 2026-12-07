@@ -22,16 +22,16 @@
 
 演出按四层组装，每层只在一处定义，下一层只引用上一层：
 
-1. **原子动作**：不可再拆的单段身体动作（伸展、发抖、跳）。长度、循环与标记点由片段数据给出（`ClipMarkers`）；能力门 `requires` 与回退 `base` 在 lore 配方；分级、情绪适配 `fit`、专属范围 `scope`、可换脸的身体节点 `nodes`（片段自己的标记点或 `start`／`end`，循环片段只在 `start`）与可变时长 `time`（`fixed` 或 `[最短, 最长]` 秒）在 `../motions/tiers.json`。动作天生有适配范围（有无辫子、翅膀由 `requires` 管）。
+1. **原子动作**：不可再拆的单段身体动作（伸展、发抖、跳）。长度、循环与标记点由片段数据给出（`ClipMarkers`）；能力门 `requires` 与回退 `base` 在 lore 配方；分级、情绪适配 `fit`、专属范围 `scope`、可换脸的身体节点 `nodes`（片段自己的标记点或 `start`／`end`，循环片段只在 `start`）与可变时长 `time`（`fixed` 或 `[最短, 最长]` 秒）在 `../motions/tiers.json`；片段可写 `else`：脸不合它的适配类而 `else` 片段合时改播 `else`（噗咕遇生闷气脸改甩头 `sulk`，唱歌遇不开心的脸改站立 `idle`）。动作天生有适配范围（有无辫子、翅膀由 `requires` 管）。
 2. **组装动作**：原子按序列或混合拼成（`../motions/composite/`，如做操）；时长由各段推出，`requires` 取各段交集，脸时间线挂在原子的节点上。
-3. **脸**：`../expressions/registry.json` 一张脸一项（B 帧随 A 帧，`frame_ticks` 给出短时变化的动态效果），写 `family`、含义标签 `tags`、强度 `intensity`、可选 `situation` 与专属范围 `scope`；盲读与登记族不同的脸另记 `reads_as`（给美术复核，不改族）。
+3. **脸**：`../expressions/registry.json` 一张脸一项（B 帧随 A 帧，`frame_ticks` 给出短时变化的动态效果），写 `family`、含义标签 `tags`、强度 `intensity`、可选 `situation` 与专属范围 `scope`；形态专属的脸可写 `stands_for`：它是这些形态对某张通用脸的样子（灵胖的 `fierce` 即 `angry_stare`），范围外显示通用脸，范围内的通用脸显示它，数据与 Java 只写通用脸；盲读与登记族不同的脸另记 `reads_as`（给美术复核，不改族）。
 4. **个体行为**＝演出行（`moments.json` 的 `moments`）：组装动作＋脸时间线＋提示，由语义 ID 按事实选中（`performances`）；每个语义 ID 写 `cause`（个体遇到了什么）、`tag`、`intensity`。一个场景由环境与一只或多只个体的行为交互构成。
 
 情绪词表 `emotions.json` 是唯一的分类依据：11 个情绪族（与注册表一致）、族内含义标签（每个写明含义与适合的起因 `fits` 及强度范围）、起因 `causes`、0–4 强度刻度（与好受程度的梯子档位 `rung` 分开）、专属范围（形态如灵胖、捕食种，成长阶段，行为，性格惯用 `habitual` 与对主人 `toward_owner`）与动作情绪适配类 `motion_fit`（一段动作能承载哪些族、标签与强度；`carry` 是其他情绪可附着的最高强度，`repeat` 是单次姿势再次播放的最短间隔秒数）。专属范围是排他：形态专属的脸或片段只能出现在只有这些形态能播放的行里，Java 不写它们的字面量（范围的 `java` 列出只为这些形态运行的包）。`habitual`／`toward_owner` 是使用倾向，不是排他。
 
 过渡规则 `transitions.json`：正负两极之间强度达 `cross.from` 的切换须经一张平和的桥接脸（中性或混合极、强度不超过 `bridge_max`、停留不少于 `bridge_hold` tick）；进入极端强度须先经过高一级以下一档（`rise`）；一张脸被别族的脸替换前须停留 `min_hold`；情绪过程（`EmotionCourse`）各阶段对相反极的脸设上限（`course`）；`sudden` 列出可随时插入的突发标签（受惊、疼痛、漏尿）。`ladders` 是 Java 里的平静回落、`FaceGate` 梯子与情绪过程各阶段的脸表，检查器要求 Java 与它相同，并按上述规则检查每一级；Java 改读此文件后删去 Java 副本。
 
-运行时只记录不改变：`scripts/export_moments.py` 把分类与规则导出为 `/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json`，`PresentationFit` 在 `Performances.play`（语义 ID 的起因与开场脸、专属范围）与仲裁器发布脸处（专属范围、情绪过程、过渡、片段适配、单次姿势重复）发现不符时记一行 `[presentation] fit reason=<scope|cause|course|hold|rise|cross|clip|repeat> …`，按个体与原因限频。之后的包按族逐个开启约束。
+运行时：`scripts/export_moments.py` 把分类与规则导出为 `/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json`，`PresentationFit` 在显示处替换不符的脸与片段并记 `[presentation] fit enforced reason=… enforced=<换上的> …`：形态专属的脸按 `stands_for` 换成本形态的样子（仲裁器发布处）；语义 ID 的演出（开场脸、行时间线与其余韵）比条目强度强、或哭脸而起因不合其标签时，按 `transitions.json` 的 `step_down` 降到不超过两者强度、带条目标签的最强脸，否则同族合起因的脸，否则 `floor`（`Performances.face` 与仲裁器同一函数）；片段按 `else` 换（`YukkuriSync.clipFor`，唯一的片段关口）；仲裁器发布处守 `min_hold`（已显示满 `from` 刻的脸撑到下限，突发与身体状态脸除外）、`rise.steps`（极端脸前先显示台阶脸 `rise.hold` 刻，如冻僵前的寒冷发颤）与跨极桥接（`step_down.bridge` 停 `bridge_hold` 刻），单次姿势在 `repeat` 内再起则停在收尾姿势；`FaceGate` 不压住 `gate.resolves` 所列的脸（因生气而争的事赢了的得意）。替换期间演出拍子的 `[choreo]` 行最多等 60 刻，等到它声明的脸再记。替换之后仍不符的照旧记 `[presentation] fit reason=<scope|cause|course|hold|rise|cross|clip> …`，按个体与原因限频。
 
 分类闸门：`scripts/check_presentation.py --check` 要求每张 A 帧脸、每个片段、每个语义 ID 都已分类且合乎词表，行里的脸适合所在片段的适配类，语义 ID 的开场脸有适合其起因的标签，专属的脸与片段不出现在范围外；现存的未分类项、不符项与 Java 字面量记在 `scripts/presentation_unified_allow.json` 的 `classes`／`scope_java`，只减不增，`--report` 打印分类进度与盲读不一致的脸。批量分类用 `scripts/import_presentation_classes.py <分类.json>` 合入（格式见 `emotions.json` 的 `fields.import`），它只让新分类揭出的不符项进入基线。
 
