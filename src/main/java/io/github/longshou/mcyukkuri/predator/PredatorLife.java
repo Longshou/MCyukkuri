@@ -1931,13 +1931,16 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean freeStand(Vec3 feet, YukkuriEntity peer) {
         if (!CanopySite.clearBody(level(), animal, feet) || !SurfaceApproach.supported(animal, feet)) return false;
         var cell = BlockPos.containing(feet);
+        // One body per branch cell, except on the aerie: its four cells are one floor shared by real per-body seats, so only
+        // overlapping boxes block a landing there.
+        boolean oneBodyPerCell = !(level().getBlockState(cell).getBlock() instanceof LargeNestBlock);
         var box = bodyAt(feet);
         var min = Floor.vec(box.getMinPosition());
         var max = Floor.vec(box.getMaxPosition());
         return level().getEntities(animal, box.minmax(new AABB(cell)), other -> {
             if (other.isSpectator() || !(other instanceof LivingEntity || other instanceof RemainsEntity)) return false;
             var bounds = other.getBoundingBox();
-            return ShelfApproach.occupied(other != peer && cell.equals(other.blockPosition()), min, max,
+            return ShelfApproach.occupied(oneBodyPerCell && other != peer && cell.equals(other.blockPosition()), min, max,
                     Floor.vec(bounds.getMinPosition()), Floor.vec(bounds.getMaxPosition()));
         }).isEmpty();
     }
