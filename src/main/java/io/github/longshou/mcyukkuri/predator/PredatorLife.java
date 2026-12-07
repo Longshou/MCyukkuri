@@ -1280,6 +1280,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                             ContactGeometry.inMouthReach(animal, destination, corpse), clearDrop(pad, corpse, destination)});
             stop(); return;
         }
+        // TEMPORARY DIAGNOSTIC (wp-aerie-block r3): the stand has twice been reached with no push and no log.
+        GameplayLog.limited(animal, "predator", "pad_state", 40, "leftovers state landing={} at={} onGround={} flying={} free={} dest={} pos={} yawErr={} bodyYaw={}",
+                () -> new Object[]{landingState(true, SurfaceApproach.at(animal, destination)), SurfaceApproach.at(animal, destination),
+                        animal.onGround(), animal.predatorFlying(), freeStand(animal.position()), destination, animal.position(),
+                        Mth.wrapDegrees(SurfaceApproach.yaw(animal.position(), corpse.position()) - animal.bodyYaw()), animal.bodyYaw()});
         if (landingState(true, SurfaceApproach.at(animal, destination)) != ShelfApproach.Landing.TOUCHDOWN) {
             if (ticks > OTHER_TASK_LIMIT) {
                 GameplayLog.event(animal, "predator", "leftovers refused reason=approach_timeout pad={} stand={} feet={}", pad, destination, animal.position());
