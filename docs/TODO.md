@@ -13,6 +13,7 @@
 | 演出：共享动作片段自带表情时间线修正（张望、帽船、干活、戏弄、唱歌、受冻片段） | `.worktrees/wp-clip-faces` | standards/yukkuri-library/motions/variants/lore/recipe.json (clip faces only), presentation/moments.json face timelines, scripts/face_fit_allow.json, motion-corrections export |
 | 演出：按分类数据在选脸选动作处强制情绪适配（哭脸、唱歌、噗咕、专属脸、旁观强度、过渡） | `.worktrees/wp-perf-enforce` | entity/presentation/*, mind/EmotionCourse, mind/CourseFaces, FaceGate, pet/rules/RuleReaction, social/Provocation, status/Reactions |
 | 基建：402 条演出的起因、标签与程度分类导入 | `.worktrees/wp-entry-classes` | standards/yukkuri-library/presentation/moments.json (performances fields), scripts/presentation_unified_allow.json, docs/TODO.md |
+| 工具：录像主角与镜头（多主角视角、避遮挡、捕食种录像截到猎杀、审查用无标题版） | `.worktrees/wp-demo-camera` | scripts/demo_record.py, scripts/colab_capture.py (demo), scene camera/protagonist metadata in scripts/museum_scenarios_parts/*, shop_kin_room staging |
 
 ## 计划与优先级（12-05）
 
