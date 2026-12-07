@@ -28,6 +28,16 @@ public enum FaceMood {
 
     public static FaceMood of(String face) { return OF.getOrDefault(face, NEUTRAL); }
 
+    /** The line style that matches a shown face, so what a body says agrees with its face: angry faces speak proud, sad or
+     *  frightened faces timid, every other face plain. */
+    public static String lineStyle(String face) {
+        return switch (of(face)) {
+            case ANGRY -> "proud";
+            case SAD, FEAR -> "timid";
+            default -> "plain";
+        };
+    }
+
     /**
      * The rung of a face on the one scale of how good it looks to feel, -1 (a wail) to 1 (beaming); a face not listed is plain (0).
      * {@link FaceGate} reads it to keep a face from rising far above the low a body has just been through.

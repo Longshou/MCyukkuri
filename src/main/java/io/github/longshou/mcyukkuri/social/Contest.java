@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.social.ContestOdds.Level;
@@ -223,7 +224,7 @@ public final class Contest {
         var lp = loser.life().personality();
         String face = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
         deferredBeat(loser, ContestOdds.defiant(lp.boldness()) ? YukkuriAction.SULK : YukkuriAction.DROOP,
-                "contest_lost", face, "contest_yield_complain", FaceTier.Tier.LONG, styleForContestFace(face));
+                "contest_lost", face, "contest_yield_complain", FaceTier.Tier.LONG, FaceMood.lineStyle(face));
     }
 
     private void sumo(int t) {
@@ -326,7 +327,7 @@ public final class Contest {
                 var lp = loser.life().personality();
                 String loserFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
                 deferredBeat(loser, ContestOdds.defiant(lp.boldness()) ? YukkuriAction.SULK : YukkuriAction.DROOP,
-                        "contest_lost", loserFace, "contest_yield_complain", FaceTier.Tier.LONG, styleForContestFace(loserFace));
+                        "contest_lost", loserFace, "contest_yield_complain", FaceTier.Tier.LONG, FaceMood.lineStyle(loserFace));
                 claim("smug");
             }
             default -> {
@@ -363,17 +364,9 @@ public final class Contest {
         String winStyle = winner.life().personality().boldness() >= 50 ? "proud" : "plain";
         deferredBeat(winner, YukkuriAction.SUMO_WIN, "sumo_win", "smug", prize.winLine(), FaceTier.Tier.MEDIUM, winStyle);
         deferredBeat(loser, YukkuriAction.SUMO_PUSH_OUT, "sumo_push_out", endFace, "contest_yield_complain", FaceTier.Tier.MEDIUM,
-                styleForContestFace(endFace));
+                FaceMood.lineStyle(endFace));
         GameplayLog.event(winner, "social", "sumo completed prize={} winner={} loser={} winnerHealth={} loserHealth={} loserFace={}",
                 prize.kind(), winner.getUUID(), loser.getUUID(), winner.getHealth(), loser.getHealth(), endFace);
-    }
-
-    private static String styleForContestFace(String face) {
-        return switch (face) {
-            case "angry", "down_angry" -> "proud";
-            case "teary", "teary_pant" -> "timid";
-            default -> "plain";
-        };
     }
 
     /** The prize went away mid-contest: nobody won it, nobody lost anything. */
