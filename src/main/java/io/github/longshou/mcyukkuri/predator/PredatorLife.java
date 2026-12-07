@@ -747,7 +747,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var home = animal.life().homeStand();
         boolean wildAdult = wildAdult();
         boolean roost = wildAdult && needsRoost(home);
-        if (home != null && !roost && provisionChild() == null && !Task.RETURN.needsLanding(animal.life().energy())
+        // A parent with its own seat in the shared nest goes home to sleep beside the young it rears; only a parent with no seat
+        // there keeps provisioning (or roosts on a covered branch, see needsRoost).
+        if (home != null && !roost && (hasNestSeat() || provisionChild() == null) && !Task.RETURN.needsLanding(animal.life().energy())
                 && (order() == Order.RETURN || (!animal.life().naturalHome() || !hungry())
                         && (animal.life().energy() < 35 || level().isNight() || level().isRaining()))
                 && animal.distanceToSqr(homeCentre(home)) > .64) {
@@ -755,6 +757,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (feet != null && outsideTerritories(foreignTerritories(home, 0), feet) && canDepart(feet)) {
                 landingStand = home; destination = feet; task = Task.RETURN; return true;
             }
+            var refused = feet;
+            GameplayLog.limited(animal, "predator", "return_refused", 400, "return home refused home={} feet={} quiet={} depart={}",
+                    () -> new Object[]{home, refused,
+                            refused != null && outsideTerritories(foreignTerritories(home, 0), refused), refused != null && canDepart(refused)});
         }
         double pressure = animal.onGround() ? nestBuild.framePressure() : 0;
         if (cooldown > 0 && pressure == 0) return false;
@@ -1410,6 +1416,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (home == null || animal.life().naturalHome()) return true;
         var care = FamilyNest.care(animal);
         return care == null || !care.hasRestingPlace(animal.getUUID());
+    }
+
+    private boolean hasNestSeat() {
+        var care = FamilyNest.care(animal);
+        return care != null && care.hasRestingPlace(animal.getUUID());
     }
 
     private void perch() {
