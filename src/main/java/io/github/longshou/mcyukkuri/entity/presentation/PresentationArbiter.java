@@ -241,7 +241,7 @@ public final class PresentationArbiter {
             return physicalFace(ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f));
         // Only ready and win lock the authored sumo face; shove and push-out let the pushed-back body show its varied reaction face (the pusher still gets smug from group_sumo_push).
         if(YukkuriAction.sumoFixedFace(clip)&&!e.body().dying())
-            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
+            return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip));
         if(YukkuriAction.COUGH_MUKYU.id().equals(clip))
             return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
         if(YukkuriAction.SNEEZE_C.id().equals(clip))
