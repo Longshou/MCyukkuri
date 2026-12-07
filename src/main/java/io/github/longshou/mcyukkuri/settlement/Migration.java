@@ -188,7 +188,7 @@ final class Migration {
             var phase = phase(group, now);
             if (phase == Phase.DISCUSS || phase == Phase.PREPARE || vanguard(level, group) == null) refreshVanguard(level, group);
             logPhase(level, group, phase, now);
-            if (leader && phase == Phase.DISCUSS && (now - group.migrateSince) % 300 < 100) caller.showReaction("teary", "migrate_discuss", FaceTier.Tier.MEDIUM);
+            if (leader && phase == Phase.DISCUSS && (now - group.migrateSince) % 300 < 100) Performances.play(caller, "sad.migrate_discuss", Facts.of("migrate_discuss"));
             if (!onJourney(group, now) || phase == Phase.PICK_SITE) return;
             var members = members(level, group);
             if (phase == Phase.REGROUP) {
@@ -248,7 +248,7 @@ final class Migration {
                         .max(Comparator.comparingDouble(m -> m.distanceToSqr(Vec3.atBottomCenterOf(group.migrateTo)))).orElse(caller);
                 group.migrateRegroupAt = last.blockPosition();
                 setLeg(data, group, Leg.REGROUP, now, reason);
-                caller.showReaction("teary", "wait_family", FaceTier.Tier.MEDIUM);
+                Performances.play(caller, "sad.migrate_wait_family", Facts.of("wait_family"));
             }
             case DETOUR -> setLeg(data, group, Leg.PICK_SITE, now, reason);
             case REPLACEMENT -> setLeg(data, group, Leg.PICK_NEARBY, now, reason);
@@ -563,7 +563,7 @@ final class Migration {
         setLeg(data, group, Leg.DIRECT, now, reason);
         c.note(now, "migrate_decided", leader.getUUID(), reason + " to " + site.toShortString() + (force ? " (command)" : "") + " " + c.pressureText);
         data.setDirty();
-        leader.showReaction("teary", "migrate_discuss", FaceTier.Tier.MEDIUM);
+        Performances.play(leader, "sad.migrate_discuss", Facts.of("migrate_discuss"));
         String key = switch (reason) {
             case "deaths", "famine", "predators" -> "message.mcyukkuri.settlement.migrate." + reason;
             default -> "message.mcyukkuri.settlement.migrate";
@@ -593,7 +593,7 @@ final class Migration {
         if (member.life().personality().temperament().is(Gate.OBJECTS_TO_MOVE)) {
             member.showReaction("angry", "migrate_object", FaceTier.Tier.MEDIUM);
             member.mind().add(2, "migrate_object");
-        } else member.showReaction("teary", "migrate_agree", FaceTier.Tier.MEDIUM);
+        } else Performances.play(member, "sad.migrate_agree", Facts.of("migrate_agree"));
     }
 
     /**

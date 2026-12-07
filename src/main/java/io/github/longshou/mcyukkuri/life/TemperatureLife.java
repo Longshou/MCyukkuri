@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Sneeze;
 import io.github.longshou.mcyukkuri.status.SneezeRules;
@@ -335,7 +336,7 @@ public final class TemperatureLife {
         // An addressed cry can break into ambient chatter while an ordinary complaint takes its turn.
         if (!entity.speakCue("cold", null, parent == null ? 0 : 2)) return;
         coldComplaint = true;
-        if (parent != null) entity.showReaction("cry", "", FaceTier.Tier.SHORT);
+        if (parent != null) Performances.play(entity, "sad.cold_complaint", Facts.of(""));
         GameplayLog.event(entity, "temperature", "cold complaint felt={} line={} parent={}", current.felt(),
                 entity.getDialogueKey(), parent == null ? null : parent.getUUID());
     }

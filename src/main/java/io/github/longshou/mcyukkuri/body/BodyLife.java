@@ -265,7 +265,7 @@ public final class BodyLife {
             entity.skills().practise(Ability.MOLD_LORE, SkillMath.pointsForGrade(1, Ability.MOLD_LORE.graded), "cured");
             entity.mind().felt(EmotionEvent.TREATED); Performances.play(entity, "joy.healed_light", Facts.of("treated").to(healer));
         }
-        else{mold=MOLD_LATE_RESET;moldSpread=0;entity.showReaction("teary","treated",FaceTier.Tier.MEDIUM,healer);} // partial relief: thanks, not a blow's pain
+        else{mold=MOLD_LATE_RESET;moldSpread=0;Performances.play(entity, "sad.mold_partial_relief", Facts.of("treated").to(healer));} // partial relief: thanks, not a blow's pain
         entity.syncBody();GameplayLog.event(entity,"body","mold remover changed stage {} -> {}",before,mold);return true;
     }
     public void setMold(int level){mold=Math.clamp(level,0,MOLD_TERMINAL);moldSpread=0;entity.syncBody();}
@@ -295,7 +295,7 @@ public final class BodyLife {
         int before=toxin;toxin=Math.min(12,toxin+dose);
         GameplayLog.event(entity,"body","poison dose {}; toxin {} -> {}; sick {}",dose,before,toxin,sick());
         if(toxin>=LETHAL_TOXIN){damageCore("poison");return;}
-        if(toxin>=SICK_TOXIN){vomit();damage(1,"toxin");entity.mind().felt(EmotionEvent.BITTER_TASTE); entity.showReaction("teary","bitter",FaceTier.Tier.MEDIUM);}
+        if(toxin>=SICK_TOXIN){vomit();damage(1,"toxin");entity.mind().felt(EmotionEvent.BITTER_TASTE); Performances.play(entity, "sad.poisoned", Facts.of("bitter"));}
         else { entity.mind().felt(EmotionEvent.BITTER_TASTE); entity.showReaction("surprise","bitter",FaceTier.Tier.MEDIUM); }
     }
     public void setToxin(int value){toxin=Math.clamp(value,0,12);}
@@ -333,7 +333,7 @@ public final class BodyLife {
         GameplayLog.event(entity,"body","core hurt ({}), dying for {} ticks; health {}/{}",cause,DYING_TICKS,entity.getHealth(),entity.getMaxHealth());
         // Last words to kin (or an offering) replace the plain "want to stay a little longer" line instead of cutting it short.
         for(var listener:DYING_LISTENERS){try{listener.dying(entity,cause,DYING_TICKS);}catch(RuntimeException ex){MCYukkuri.LOGGER.warn("Dying listener failed",ex);}}
-        if(!entity.reactingTo("dying_kin")&&!entity.reactingTo("offer_give"))entity.showReaction("blank_cry","dying",FaceTier.Tier.ofTicks(DYING_TICKS));
+        if(!entity.reactingTo("dying_kin")&&!entity.reactingTo("offer_give"))Performances.play(entity, "sad.dying", Facts.of("dying"));
     }
     private void finishDying(){
         terminalKill(dyingSource!=null?dyingSource:entity.damageSources().generic(),true,false,dyingCause);
@@ -508,7 +508,7 @@ public final class BodyLife {
         if(!footBurned&&(wound.severity()>=3||footScorch>=4)){
             footBurned=true;
             GameplayLog.event(entity,"body","sole burned; wound={} severity={} accumulated={}",wound.id(),wound.severity(),footScorch);
-            entity.mind().felt(EmotionEvent.SOLE_BURN); entity.showReaction("cry","sole_burned",FaceTier.Tier.MEDIUM);
+            entity.mind().felt(EmotionEvent.SOLE_BURN); Performances.play(entity, "sad.sole_burned", Facts.of("sole_burned"));
             if(entity.level() instanceof ServerLevel level)level.sendParticles(ParticleTypes.SMOKE,entity.getX(),entity.getY()+.05,entity.getZ(),6,.1,.02,.1,.01);
             updateMobility();
         }
@@ -565,7 +565,7 @@ public final class BodyLife {
                     for(var cut:leaking)emitWound("leak",loss*cut.leakLoss()/total,cut);
                     GameplayLog.event(entity,"body","wound leak outlets={} health={} -> {} loss={}",leaking.size(),before,entity.getHealth(),loss);
                     if(entity.isAlive()&&!life.isSleeping()&&life.mealTicks()==0&&!entity.isPanicking()&&!entity.hasReaction()
-                            &&entity.showReaction("teary","",FaceTier.Tier.SHORT))entity.speakCue("wounded");
+                            &&Performances.play(entity, "sad.wound_leak", Facts.of("")))entity.speakCue("wounded");
                 }
                 if(!entity.isAlive())return;
             }
@@ -591,7 +591,7 @@ public final class BodyLife {
         if (tier == noticedMoldTier && (knows || ticks % 2400 != 0)) return;
         if (entity.hasReaction() || entity.life().isSleeping() || entity.isPanicking() || entity.life().mealTicks() > 0) return;
         if (knows) entity.showReaction("horrified", "", FaceTier.Tier.MEDIUM);
-        else entity.showReaction(YukkuriAction.SHAKE, "squeezed_frown", "", 60, FaceTier.Tier.SHORT);
+        else Performances.play(entity, "sad.mold_itch", Facts.of(""));
         entity.speakCue(knows ? "mold_self_aware" : "mold_itch");
         // A slow danger weighs half as much as a blow from a non-predator (.6).
         if (knows) entity.mind().feeling().begin(EmotionCourse.Kind.TERROR, .3f, null, entity.blockPosition());

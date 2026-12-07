@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.Duty.End;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
@@ -140,7 +139,7 @@ final class KinAbsence {
             }
             if (memory.away > 0 && !memory.confirmed && baby() && memory.phase == Phase.MOVED_ON
                     && memory.away % 1200 == 0 && !e.hasReaction() && family.atHome()) {
-                e.showReaction("cry", "lost_parent", FaceTier.Tier.MEDIUM);
+                Performances.play(e, "sad.child_missing", Facts.of("lost_parent"));
                 BirthStaging.tears(e);
                 Headcount.cry(e);
             }
@@ -362,7 +361,7 @@ final class KinAbsence {
                 searching, next, next == Phase.SEARCH && !sweep.isEmpty() ? sweep.getFirst() : destination,
                 family.stageId(), e.life().nutrition());
         if (next == Phase.MOVED_ON) {
-            e.showReaction(baby() ? "cry" : "teary", "lost_parent", FaceTier.Tier.MEDIUM);
+            Performances.play(e, "sad.kin_gone", Facts.of("lost_parent").stage(baby() ? "young" : "adult"));
             BirthStaging.tears(e);
             family.stop();
         }

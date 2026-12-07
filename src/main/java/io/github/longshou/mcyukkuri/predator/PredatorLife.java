@@ -1071,7 +1071,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (!releasePrey(null)) return;
             GameplayLog.event(animal,"predator","prey delivered beside grounded young child={} feet={}",child.getUUID(),feet);
         } else {
-            animal.showReaction("teary","caregiver",FaceTier.Tier.SHORT);
+            Performances.play(animal, "sad.land_beside_child", Facts.of("caregiver"));
             GameplayLog.event(animal,"predator","landed beside grounded young child={} feet={}",child.getUUID(),feet);
         }
         stop();
@@ -2482,7 +2482,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         double shove = 0;
         if (goesOn) {
             shove = Motor.shove(animal, target, "predator_swat");
-            if (accepted) target.showReaction(YukkuriAction.STARTLE, "impact_teary", "hurt_plea");
+            if (accepted) Performances.play(target, "sad.struck_plea", Facts.of("hurt_plea"));
             else Performances.play(target, "fear.struck", Facts.of("afraid"));
         }
         GameplayLog.event(animal, "predator", "swat impact prey=#{} uuid={} accepted={} damage={} health={} -> {} alive={} shove={} distance={}",

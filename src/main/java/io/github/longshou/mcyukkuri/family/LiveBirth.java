@@ -295,7 +295,7 @@ final class LiveBirth extends Choreography {
                 // A blocked attachment delays the birth; it never spawns through the ceiling or into a wall.
                 if(FamilyData.get(o.level()).birth(b,i,o.level(),at,placedHat(),null)!=null){
                     if(b.incidentSource==null)Performances.play(m,"joy.birth_done",Facts.of(""));
-                    else m.showReaction("teary","",FaceTier.Tier.MEDIUM); // the child is already out: "about to give birth" is over
+                    else Performances.play(m, "sad.birth_attachment_delayed", Facts.of("")); // the child is already out: "about to give birth" is over
                 }
             }
             // Start the existing eight-tick stagger when the mother can release ripe fruit.
@@ -356,7 +356,7 @@ final class LiveBirth extends Choreography {
         int prep=LiveBirthGeometry.PREPARATION;
         if(delivery<prep){
             // Restless and nervous: a worried face, beads of sweat, then she settles into place.
-            if(delivery==1)m.showReaction("teary","",FaceTier.Tier.SHORT);if(delivery==prep/2)m.showReaction("surprise","",FaceTier.Tier.SHORT);
+            if(delivery==1)Performances.play(m, "sad.birth_nervous", Facts.of(""));if(delivery==prep/2)m.showReaction("surprise","",FaceTier.Tier.SHORT);
             if(delivery%30==12)BirthStaging.sweat(m);if(delivery==prep-4)BirthStaging.settle(m);
             return;
         }

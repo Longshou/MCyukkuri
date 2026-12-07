@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.Braid;
@@ -164,7 +165,7 @@ public final class AquaticLife {
         // a warm parent worries for the young aboard, a cold one (harsh, not attached) for her hull and herself
         var t = parent.life().personality().temperament();
         boolean cold = !t.is(Temperament.Gate.ATTACHED) && t.is(Temperament.Gate.HARSH);
-        parent.showReaction("teary", cold ? "hull_feels_heavy_cold" : "hull_feels_heavy_warm", FaceTier.Tier.SHORT);
+        Performances.play(parent, "sad.hull_overloaded", Facts.of(cold ? "hull_feels_heavy_cold" : "hull_feels_heavy_warm"));
     }
 
     /** Her young a hull that cannot carry the family may cost her: alive, still acknowledged, no helpless newborn. */

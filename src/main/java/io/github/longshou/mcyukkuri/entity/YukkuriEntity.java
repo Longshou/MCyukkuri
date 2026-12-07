@@ -34,6 +34,8 @@ import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.FacePrecedence;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationAccess;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationArbiter;
@@ -1128,7 +1130,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         if (band == EmotionCourse.GriefBand.BRIEF) {
             pendingSpeech = null; pendingSpeechTicks = 0;
-            forceReaction(YukkuriAction.MOOD_DROOP, "side_teary", "kin_died_brief", FaceTier.Tier.SHORT);
+            Performances.play(this, "sad.kin_died_brief", Facts.of("kin_died_brief"));
             float mag = mind.deathMag(lost, lostPartner);
             if (mag > 0) mind.felt(loss, mag, lost == null ? null : GriefMath.kinLossId(lost));
             mind.feeling().mourn(lost, where);

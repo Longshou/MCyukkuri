@@ -231,7 +231,7 @@ public final class PetLessons {
                 if (!player.getAbilities().instabuild) sweet.shrink(1);
                 snackGiven = true;
                 if(success)Performances.play(animal,"joy.lesson_wait_learned",Facts.of("wait_learned"));
-                else animal.showReaction("teary","lesson_refused",FaceTier.Tier.SHORT);
+                else Performances.play(animal, "sad.lesson_refused", Facts.of("lesson_refused"));
                 GameplayLog.event(animal, "lesson", "wait treat taken owner={} early={} waited={} required={} item={}",
                         player.getUUID(), !success, ticks, waitTicks, one.getItem());
             }

@@ -171,7 +171,7 @@ public final class CarrierItem extends Item {
         GameplayLog.event(player,"carrier","action=capture result=accepted target={} completion=pending",entity.getUUID());
         var response = contact.response(true);
         entity.playAction("basket_in");
-        if (response == SocialDisposition.Response.GUARDED) entity.showReaction("teary", "basket_enter", FaceTier.Tier.ofTicks(SCENE_WINDOW));
+        if (response == SocialDisposition.Response.GUARDED) Performances.play(entity, "sad.basket_enter_guarded", Facts.of("basket_enter"));
         else Performances.play(entity, "joy.carrier_basket_enter",
                 Facts.of(response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : "basket_enter"));
         ShopPerformance.schedule(level, entity.getUUID(), age -> {
@@ -207,7 +207,7 @@ public final class CarrierItem extends Item {
         boolean mobile = canReact(entity);
         boolean weary = weakness >= YukkuriLife.WEAKNESS_WARNING;
         if (mobile && !weary && response != SocialDisposition.Response.SULKY) {
-            if (response == SocialDisposition.Response.GUARDED) entity.showReaction(YukkuriAction.TREMBLE, "teary", "basket_refuse_guarded");
+            if (response == SocialDisposition.Response.GUARDED) Performances.play(entity, "sad.basket_refuse_guarded", Facts.of("basket_refuse_guarded"));
             else entity.showReaction(YukkuriAction.STRUGGLE, "angry", "basket_refuse_defiant");
         } else if (mobile) entity.showReaction("look_down", ReactionSpeech.basketRefusal(weary), FaceTier.Tier.ofTicks(SCENE_WINDOW));
         player.displayClientMessage(Component.translatable("care.mcyukkuri.carrier.refuse", entity.getName()), true);

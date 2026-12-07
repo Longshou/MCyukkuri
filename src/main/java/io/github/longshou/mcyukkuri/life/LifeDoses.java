@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -50,7 +52,7 @@ final class LifeDoses {
         if(outlet==null)outlet=o.entity().position().add(0,.05,0);
         if(!ToiletContact.drop(o.entity(),outlet))return false;
         o.leaked();leakCooldown=2400;
-        o.entity().showReaction("teary","leak",FaceTier.Tier.MEDIUM);
+        Performances.play(o.entity(), "sad.leak", Facts.of("leak"));
         return true;
     }
 
@@ -75,7 +77,7 @@ final class LifeDoses {
         if(sinceFlour<1000000)sinceFlour++;
         if(addicted){
             // Withdrawal: shaking, restless, more stress, every half minute; after two game days clean the habit is gone.
-            if(withdrawing()&&sinceFlour%600==0){o.entity().mind().add(2,"flour_withdrawal");if(!o.isSleeping())o.entity().showReaction("teary","craving",FaceTier.Tier.MEDIUM);}
+            if(withdrawing()&&sinceFlour%600==0){o.entity().mind().add(2,"flour_withdrawal");if(!o.isSleeping())Performances.play(o.entity(), "sad.flour_craving", Facts.of("craving"));}
             if(sinceFlour>48000){addicted=false;flourDoses=0;}
         }
     }

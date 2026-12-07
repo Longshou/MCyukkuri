@@ -434,7 +434,7 @@ public final class HomeClaim {
     }
     private static void quarrel(ServerLevel level, List<YukkuriEntity> alive) {
         var relations=YukkuriWorldData.get(level);
-        for (var y:alive) if (!y.family().adult()) y.showReaction("teary","hungry",FaceTier.Tier.SHORT);
+        for (var y:alive) if (!y.family().adult()) Performances.play(y, "sad.quarrel_child_hungry", Facts.of("hungry"));
         var adults=alive.stream().filter(y -> y.family().adult()).toList();
         if (adults.isEmpty()) return;
         var a=adults.get(ModRandom.world(level).nextInt(adults.size()));
@@ -635,7 +635,7 @@ public final class HomeClaim {
                                 && !y.isPanicking()) SurfaceApproach.halt(y);
                     }
                     case FAREWELL -> {
-                        if (y.showReaction("teary", "", FaceTier.Tier.MEDIUM)) y.speakCue(line);
+                        if (Performances.play(y, "sad.home_farewell", Facts.of(""))) y.speakCue(line);
                     }
                     case SHRUG -> y.showReaction("hmph", "", FaceTier.Tier.SHORT);
                 }

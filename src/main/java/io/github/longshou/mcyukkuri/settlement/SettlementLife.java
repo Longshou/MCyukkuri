@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -474,7 +473,7 @@ public final class SettlementLife {
                 packedFor = group.migrateSince;
                 int packed = entity.habitat().packForMove(pile, Rations.FETCH_MAX);
                 if (packed > 0) {
-                    entity.showReaction("teary", "migrate_pack", FaceTier.Tier.SHORT);
+                    Performances.play(entity, "sad.migrate_pack", Facts.of("migrate_pack"));
                     StatusEvents.note(entity, "migrate packed " + packed);
                 }
                 return false;

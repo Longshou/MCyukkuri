@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.social;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -398,7 +397,8 @@ public final class Kindness extends Goal {
         var look = Vec3.atCenterOf(giver.pet().abandonmentSite());
         giver.getLookControl().setLookAt(look.x, look.y, look.z);
         var action = willing ? YukkuriAction.LOOK_AROUND : YukkuriAction.DROOP;
-        if (!giver.showReaction(action, willing ? "neutral" : "teary", "")) return ShelterReply.INTERRUPTED;
+        if (!Performances.play(giver, "sad.shelter_decision", Facts.of("").band(willing ? "willing" : "stay")))
+            return ShelterReply.INTERRUPTED;
         giver.pet().vigilOffers().answer(site(home), evidence);
         GameplayLog.event(giver, "kindness", "carton decision={} local={} shelter={} clip={}",
                 willing ? "follow" : "stay", offer.local().getUUID(), home.getBlockPos(), action.id());

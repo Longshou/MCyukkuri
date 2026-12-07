@@ -5,6 +5,9 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -255,7 +258,7 @@ public final class Departure {
             String line = lookBacks == 0 ? (terms.severance() ? "sever_look_back" : "mold_leave") : "";
             String style = terms.severance() ? SeveranceReaction.speechStyle(entity.life().personality().temperament()) : null;
             // The look back keeps the walk's tearful face (a long hold: the turn's own face must not drop to the default mid-walk).
-            entity.forceReaction("teary", "", FaceTier.Tier.LONG);
+            Performances.play(entity, "sad.look_back", Facts.of(""));
             boolean spoken = !line.isEmpty() && entity.speakCue(line, style, SAY_PRIORITY);
             entity.beat("look_back", "teary", spoken ? line : "");
             GameplayLog.event(entity, terms.category(), "{} looked back left={} out={}", terms.label(), lookBacks, Math.round(out * 100) / 100.0);
@@ -306,9 +309,9 @@ public final class Departure {
             }
         } else if (ticks == 1 && !terms.repeat()) {
             String line = resists ? terms.resistLine() == null ? "" : terms.resistLine() : pleads ? "mold_plea" : "";
-            String face = resists ? "angry" : "teary";
             // One medium beat; a line longer than the beat keeps the face to its end, and the turn waits for the line (see tick).
-            if (entity.showReaction(face, line, FaceTier.Tier.MEDIUM)) entity.beat(resists ? "resist" : pleads ? "plead" : "stare", face, line);
+            if (Performances.play(entity, "sad.scold_resist", Facts.of(line).band(resists ? "resists" : "pleads")))
+                entity.beat(resists ? "resist" : pleads ? "plead" : "stare", Moments.face(entity.reactionMoment(), 0, ""), line);
         }
         if (pleads && terms.approach() && driver != null && !rebuffed && ticks >= shockTicks + APPROACH_AFTER) stepUp(driver);
         // While a bold sibling is actively stepping in and pleading, hold before turning so the parent can answer it (bounded: never a veto).
@@ -379,7 +382,7 @@ public final class Departure {
         // own beat is not refused by a reaction of another writer.
         switch (answer) {
             case CURSE -> entity.forceReaction(YukkuriAction.STAMP, "angry", "", FaceTier.Tier.LONG);
-            case FAREWELL -> entity.forceReaction("cry", "", FaceTier.Tier.LONG);
+            case FAREWELL -> Performances.play(entity, "sad.parting_sob", Facts.of(""));
             case SHRUG -> {
                 if (terms.severance()) entity.forceReaction(YukkuriAction.MOOD_FLICK, "hmph", "", FaceTier.Tier.LONG);
                 else entity.forceReaction("hmph", "", FaceTier.Tier.MEDIUM);

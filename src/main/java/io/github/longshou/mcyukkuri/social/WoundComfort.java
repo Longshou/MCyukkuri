@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.social;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.BirthStaging;
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
@@ -576,7 +575,7 @@ public final class WoundComfort {
         licker.dailyLife().comfort(10);
         // A parent still cowed by its owner keeps the face of its aftermath (the embrace shortens it, it does not end it).
         if (!s.kin) Performances.play(victim, "joy.lick_wound", Facts.of(""));
-        licker.showReaction("teary", "", FaceTier.Tier.SHORT);
+        Performances.play(licker, "sad.wound_licked", Facts.of(""));
         BirthStaging.affection(licker);
         var relations = YukkuriWorldData.get(level());
         relations.relate(licker.getUUID(), victim.getUUID(), 1);

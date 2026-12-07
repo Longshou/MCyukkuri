@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.DrivenOut;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Commitment;
@@ -433,7 +435,7 @@ final class LeaveBehind implements Intent {
                 return new Step.Do(new Push(child, () -> SHOVE - child.position().subtract(centre).horizontalDistance()));
             }
             turnedBack = true;
-            if (parent.showReaction("cry", "", FaceTier.Tier.LONG)) parent.beat("rebuff_turn_back", "cry", "");
+            if (Performances.play(parent, "sad.rebuff_child", Facts.of(""))) parent.beat("rebuff_turn_back", "cry", "");
             GameplayLog.event(parent, "family", "overload rebuffs pleader child={} how=turn_back", child.getUUID());
             return new Step.Do(new Face(SurfaceApproach.yaw(parent.position(), child.position()) + 180));
         }

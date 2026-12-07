@@ -4,7 +4,6 @@ import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.cognition.SkillMath.Attempt;
 import io.github.longshou.mcyukkuri.dialogue.SpeechCount;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
@@ -85,7 +84,7 @@ public final class PetStudy {
         String base = exercise.source().equals("young") ? SpeechCount.CHILDREN : SpeechCount.FOOD;
         String event = done ? count == 0 ? "exam_answer" : SpeechCount.event(base, count, cap) : "exam_unsure";
         if (done && !missing) Performances.play(pet, "joy.study_answer", Facts.of(event));
-        else pet.showReaction(missing ? "teary" : "confused", event, FaceTier.Tier.ofTicks(length + 30));
+        else Performances.play(pet, "sad.study_unsure", Facts.of(event).band(missing ? "missing" : "confused"));
         GameplayLog.event(pet, "lesson", "study answered skill={} source={} count={} success={} missing={}",
                 Ability.COUNTING, exercise.source(), count, success, missing);
         if (success) pet.life().personality().experienced(Trait.INTELLIGENCE, 1, "counted");

@@ -197,7 +197,7 @@ public final class MyonLife {
         if (dropped != null) GameplayLog.event(entity,"myon","kanroken dropped; drop item={} count=1 drop={}",
                 Items.STICK,dropped.getUUID());
         else GameplayLog.event(entity,"myon","kanroken drop failed item={} count=1",Items.STICK);
-        entity.showReaction("teary", "kanroken_lost", FaceTier.Tier.SHORT);
+        Performances.play(entity, "sad.kanroken_lost", Facts.of("kanroken_lost"));
         searchCooldown = STICK_SEARCH * 3;
     }
     public void died() {

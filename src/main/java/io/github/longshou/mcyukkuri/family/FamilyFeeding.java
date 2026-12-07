@@ -213,7 +213,7 @@ final class FamilyFeeding {
         o.entity().getLookControl().setLookAt(child,20,20);
         // The turn-away is the refusal and the child's glad face the answer: neither borrows a mood or cling line.
         if (accepted) { Performances.play(o.entity(), "joy.care_accept", Facts.of("caregiver")); Performances.play(child, "joy.care_accept_answer", Facts.of("")); }
-        else { o.entity().showReaction("angry", "", FaceTier.Tier.MEDIUM); child.showReaction("cry", "hungry", FaceTier.Tier.MEDIUM); }
+        else { o.entity().showReaction("angry", "", FaceTier.Tier.MEDIUM); Performances.play(child, "sad.food_refused", Facts.of("hungry")); }
         BirthStaging.caption(o.entity(),accepted?"回应赤油求食，去找食物":"拒绝赤油求食，转身离开");
         // The refusal is a whole visible turn away at the body's own turn rate (a Face action), not one bounded step.
         if(!accepted){
@@ -523,7 +523,7 @@ final class FamilyFeeding {
         }
         var approach=o.entity().careApproach().tick(o.target(),CareApproach.Kind.FEED);
         if(approach==CareApproach.Result.FAILED){
-            o.entity().showReaction(YukkuriAction.MOOD_DROOP,"teary","",60, FaceTier.Tier.SHORT);
+            Performances.play(o.entity(), "sad.care_approach_failed", Facts.of(""));
             endCare("approach_failed");return;
         }
         if(approach==CareApproach.Result.CONTACT) {

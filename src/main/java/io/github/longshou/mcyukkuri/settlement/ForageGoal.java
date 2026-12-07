@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
 import javax.annotation.Nullable;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -165,11 +166,11 @@ public final class ForageGoal extends Goal {
         }
         if (person != null) {
             entity.getLookControl().setLookAt(person, 20, 20);
-            entity.showReaction(YukkuriAction.BEG, "teary", "human_food_ask", 60, FaceTier.Tier.SHORT);
+            Performances.play(entity, "sad.beg_human_food", Facts.of("human_food_ask"));
             return "beg";
         }
         if (entity.life().nutrition() < 20) {
-            entity.showReaction("teary", "hungry", FaceTier.Tier.SHORT);
+            Performances.play(entity, "sad.forage_hungry", Facts.of("hungry"));
             return "teary";
         }
         return "none";
@@ -215,12 +216,12 @@ public final class ForageGoal extends Goal {
                     entity.social().begs().ended(now, nutrition, FoodNoticeGoal.key(holder));
                     parked = 0;
                     attendingHolder = false;
-                    entity.showReaction("side_teary", "", FaceTier.Tier.SHORT);
+                    Performances.play(entity, "sad.forage_gave_up", Facts.of(""));
                     GameplayLog.event(entity, "forage", "gave up at hand nutrition={} selfControl={}", nutrition, selfControl);
                     searchSpot = null;
                     return false;
                 }
-                if (nutrition < HungerDrive.URGENT && parked % 100 == 1) entity.showReaction(YukkuriAction.BEG, "teary", "human_food_ask", 60, FaceTier.Tier.SHORT);
+                if (nutrition < HungerDrive.URGENT && parked % 100 == 1) Performances.play(entity, "sad.beg_human_food", Facts.of("human_food_ask"));
             }
             searchSpot = null;
             int suppressed = GameplayLog.admit(entity, "forage", "player_food", 400);

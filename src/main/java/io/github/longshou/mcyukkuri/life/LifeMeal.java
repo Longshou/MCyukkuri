@@ -536,7 +536,7 @@ final class LifeMeal {
         else switch (mealVerdict) {
             case SAVOUR, PLAIN -> Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
             case REFUSE, GRUMBLE -> o.entity().showReaction("pursed", "", FaceTier.Tier.ofTicks(TAKE_TICKS));
-            case RELUCTANT -> o.entity().showReaction("teary_frown", "", FaceTier.Tier.ofTicks(TAKE_TICKS));
+            case RELUCTANT -> Performances.play(o.entity(), "sad.food_reluctant", Facts.of(""));
         }
         GameplayLog.event(o.entity(), "meal", "received item={} count={} holder=mouth feeder={} prepared={} shared={}",
                 transferred.getItem(), transferred.getCount(), feeder, preparedMeal, sharedMeal);
@@ -889,7 +889,8 @@ final class LifeMeal {
         if (!coughing()) {
             if (tasty) Performances.play(o.entity(), "joy.meal_tasty",
                     Facts.of(o.entity().mind().pick("predator_meal_tasty", "fed")).state(content ? "swallow" : ""));
-            else if (swallowed.odor() >= 40 || flesh) o.entity().showAmbient("teary", flesh ? "" : "bitter", content ? SWALLOW_TICKS : 100);
+            else if (swallowed.odor() >= 40 || flesh) Performances.play(o.entity(), "sad.bitter_swallow",
+                    Facts.of(flesh ? "" : "bitter").state(content ? "swallow" : ""));
             else Performances.play(o.entity(), "joy.meal_swallow", Facts.of("fed").state(content ? "swallow" : ""));
         }
         if (bowlMeal) { bowlMeal = false; o.entity().pet().routineCompleted(Ability.FOOD_GUARD); }

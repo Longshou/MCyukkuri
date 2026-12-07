@@ -284,7 +284,7 @@ public final class GroupInteractionGoal extends Goal {
             if(!peer.life().hasAccessory()&&!Recognition.recognizes(entity,peer)&&peer.isAlive()){
                 peer.mind().addSlavePressure(6,"bullied_hatless");peer.mind().feltSlavePressure(EmotionEvent.SOCIAL_HURT);
                 if (!peer.isPanicking() && !peer.groupInteraction().defense().active()
-                        && peer.showReaction("teary", "", FaceTier.Tier.MEDIUM)) {
+                        && Performances.play(peer, "sad.bullied_hatless", Facts.of(""))) {
                     peer.getLookControl().setLookAt(entity, 30, 30);
                     peer.speak(ReactionSpeech.contempt(SettlementSociety.sameGroup(entity, peer)));
                 }

@@ -509,7 +509,7 @@ public final class MindLife {
             GameplayLog.limited(entity, "mind", "stage", 600, "stage {} -> {} (unease {}, sweetness {})", () -> new Object[]{
                         reported.name().toLowerCase(Locale.ROOT), stageId(), Math.round(unease), Math.round(sweetness)});
             if (now == Stage.DISTRESS && reported.ordinal() < now.ordinal() && calm()) {
-                entity.showReaction("teary", pick("uneasy", "mood_bad"), FaceTier.Tier.MEDIUM);
+                Performances.play(entity, "sad.distress_stage", Facts.of(pick("uneasy", "mood_bad")));
                 if (entity.life().activity().equals(Behaviors.IDLE)) perform("droop", 80);
             }
             reported = now;

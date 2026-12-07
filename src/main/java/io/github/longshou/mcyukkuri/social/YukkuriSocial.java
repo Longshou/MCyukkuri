@@ -201,7 +201,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     /** The crowding walk ended without reaching the housemate (no stand to take, or the urge spent on the way): it sulks in view, never drops silently. */
     private void crowdGaveUp(String why) {
-        entity.showReaction("side_teary", "jealous_gave_up", FaceTier.Tier.SHORT);
+        Performances.play(entity, "sad.jealous_gave_up", Facts.of("jealous_gave_up"));
         GameplayLog.event(entity, "jealous", "attended={} step=gave_up why={} distance={}", target.getUUID(), why, entity.distanceTo(target));
     }
     /**
@@ -350,7 +350,7 @@ public final class YukkuriSocial implements MotorOwner {
         }
         if (cowers) {
             boolean plead = dread >= OwnerFear.PLEAD_DREAD;
-            entity.showReaction(plead ? YukkuriAction.BEG : YukkuriAction.TREMBLE, plead ? "cry" : "teary", "scolded", 60, FaceTier.Tier.MEDIUM);
+            Performances.play(entity, "sad.scolded_cower", Facts.of("scolded").band(plead ? "plead" : "tremble"));
             GameplayLog.event(entity, "social", "scold cower owner={} dread={} response={}", player.getUUID(), dread, plead ? "plead" : "tremble");
         } else if (gentle || !entity.life().justWoken()) {
             if (gentle) Performances.play(entity, "joy.human_gentle", Facts.of("gentle"));
@@ -659,7 +659,7 @@ public final class YukkuriSocial implements MotorOwner {
                         GameplayLog.limitedEvent(entity, "headwear", suppressed,
                             "loose accessory unreachable item={} at={} sight={} in_water={}",item.getUUID(),GameplayLog.at(item.position()),entity.hasLineOfSight(item),item.isInWater());
                         // it cannot get to its own hat: the give-up is seen
-                        entity.showReaction("side_teary", "lost_accessory", FaceTier.Tier.SHORT);
+                        Performances.play(entity, "sad.accessory_unreachable", Facts.of("lost_accessory"));
                     }
                 }
                 return reachable;
@@ -703,7 +703,7 @@ public final class YukkuriSocial implements MotorOwner {
         var phase = contactPhase();
         if (task == Task.OWNER_RETURN && !phase.canTick(elapsed, duration)) {
             if (!retreat) {
-                entity.showReaction("side_teary", "", FaceTier.Tier.SHORT);
+                Performances.play(entity, "sad.owner_return_gave_up", Facts.of(""));
                 GameplayLog.event(entity, "pet", "owner return gave up pursuit owner={} phase={} travelTicks={}", target.getUUID(), phase, elapsed);
             }
             stop();
@@ -863,7 +863,8 @@ public final class YukkuriSocial implements MotorOwner {
                         var p = personality();
                         boolean defiant = SocialDisposition.insistence(p, SocialDisposition.selfEsteem(entity), wariness, bond) >= .2;
                         entity.mind().felt(EmotionEvent.REJECTED);
-                        entity.showReaction(wariness >= .5 ? "teary" : defiant ? "angry" : "neutral", "", FaceTier.Tier.SHORT);
+                        Performances.play(entity, "sad.peer_greeting_refused",
+                                Facts.of("").band(wariness >= .5 ? "wary" : defiant ? "defiant" : "plain"));
                         stop(); return;
                     }
                     String why = greetReason(peer, relations);
@@ -1029,7 +1030,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
 
     private void hesitateAtOwner(double wariness) {
-        entity.showReaction("side_teary", PetLife.declinedWelcome(SocialDisposition.ownerDread(entity, target.getUUID())), FaceTier.Tier.SHORT);
+        Performances.play(entity, "sad.owner_hesitation", Facts.of(PetLife.declinedWelcome(SocialDisposition.ownerDread(entity, target.getUUID()))));
         GameplayLog.event(entity, "pet", "owner return hesitation owner={} wariness={}", target.getUUID(), wariness);
         stop();
     }
@@ -1063,7 +1064,7 @@ public final class YukkuriSocial implements MotorOwner {
         boolean keeper = entity.pet().ownedBy(target.getUUID());
         boolean demand = !keeper && entity.getRandom().nextDouble() < chance;
         String line = keeper ? "ask_food" : demand ? "human_food_demand" : "human_food_ask";
-        entity.showReaction(demand ? "cheek_puff" : "teary", "", FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "sad.beg_food", Facts.of("").band(demand ? "demand" : "ask"));
         // A presentation cue: the demand may take over the ambient address that brought the animal near, instead of being swallowed by it.
         boolean spoken = entity.speakCue(line);
         if (!spoken || entity.subspecies().congenital() != SubspeciesLife.Congenital.NORMAL) {

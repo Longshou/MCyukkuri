@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.GriefMath;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
@@ -114,7 +116,7 @@ public final class GriefLife {
         }
         if (kin.isEmpty()) return;
         // The words to the kin stand in for the plain 'dying' line, from the first tick, so nothing cuts them short.
-        dying.showReactionDelayed("blank_cry", "dying_kin", ticks, 1);
+        Performances.play(dying, "sad.dying_last_words", Facts.of("dying_kin"));
         GameplayLog.event(dying, "grief", "last words kin={} cause={}",
                 kin.stream().limit(4).map(YukkuriEntity::getUUID).toList(), cause);
         int n = 0;
@@ -306,7 +308,7 @@ public final class GriefLife {
             if (first) {
                 decision = "taunting";
                 // The one who draws the predator off says so ("I'll lead it away, run!"); a taunt it ignores is only the puff at it.
-                entity.showReaction("puff_teary",diverts ? "sacrifice" : "protect_taunt",FaceTier.Tier.SHORT);
+                Performances.play(entity, "sad.protect_taunt", Facts.of(diverts ? "sacrifice" : "protect_taunt"));
                 GameplayLog.event(entity,"grief","protection taunt predator={} child={} distance={}",challenger.getUUID(),protectedChild.getUUID(),entity.distanceTo(challenger));
             }
             if (diverts) {
@@ -316,7 +318,7 @@ public final class GriefLife {
                 var t = protectedChild.life().personality().temperament();
                 String response = affinity >= 40 && !t.is(Gate.HARSH) ? "protect_child_worry"
                         : t.is(Gate.SELFISH) ? "protect_child_selfish" : "protect_child_flee";
-                protectedChild.showReactionDelayed(affinity >= 40 ? "teary" : "surprise",response,80,12);
+                Performances.play(protectedChild, "sad.protect_child_worry", Facts.of(response).band(affinity >= 40 ? "caring" : "startled"));
                 GameplayLog.event(entity,"grief","protection diverted predator={} child={} affinity={} friendliness={} response={} selfish={}",
                         challenger.getUUID(),protectedChild.getUUID(),affinity,t.friendliness(),response,String.format(Locale.ROOT, "%.2f", t.selfish()));
             } else {
