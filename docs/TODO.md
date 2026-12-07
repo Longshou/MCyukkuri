@@ -12,6 +12,7 @@
 | 捕食种大巢：配对筑巢、亲子同睡（设计＋美术） | `.worktrees/wp-pred-nest-family` | predator/NestBuild, CanopySite, NestOccupancy, CareBlock nest model, 05_weather_predators.py |
 | 美术：捕食种压制猎物与猎物被压挣扎 | `.worktrees/wp-art-pred-mantle` | predator motion sources (lore predator), prey struggle clip |
 | 演出统一 P1：统一入口与选择器（先迁“害怕”） | `.worktrees/wp-pres-p1` | entity/presentation (Performances entry, selector, fallback), PredatorLife afraid, Reactions afraid sites, presentation/moments.json fear rows |
+| 油库里工作台重做：wiki 式分类与导航 | `.worktrees/wp-hub-wiki` | preview/hub/, preview/README.md, scripts/build_preview_hub.py |
 
 ## 计划与优先级（12-05）
 
