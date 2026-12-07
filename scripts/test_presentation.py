@@ -9,6 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_presentation as C
 import face_catalog_data as D
+import presentation_atoms_data as P
+import presentation_fit as F
 import presentation_literal as L
 
 
@@ -165,7 +167,7 @@ class ClipSchema(unittest.TestCase):
 
     def test_current_recipe_is_clean_apart_from_the_baseline(self):
         allow = L.load()
-        found, _, _ = C.problems(allow)
+        found, *_ = C.problems(allow)
         self.assertEqual(found, [])
 
 
@@ -249,6 +251,112 @@ class JavaLiterals(unittest.TestCase):
         raised[file]['face'] = raised[file].get('face', 0) + 1
         self.assertEqual(L.above(raised, L.load()['java'])[0][:2], (file, 'face'))
         self.assertEqual(L.above({'new/File.java': {'tick': 1}}, L.load()['java']), [('new/File.java', 'tick', 1, 0)])
+
+
+class Classification(unittest.TestCase):
+    """The classification gate (presentation/emotions.json, transitions.json): nothing unclassified or misfit gets past the baseline."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.vocab = F.vocabulary()
+        cls.tiers = C.read(F.TIERS)
+        cls.moments = D.moments()
+        cls.forms = P.form_clips()
+
+    def gate(self, doc=None, tiers=None, moments=None):
+        hard, soft, java = C.classification(doc or registry(), tiers or copy.deepcopy(self.tiers),
+                                            moments or copy.deepcopy(self.moments), self.forms)
+        return hard + C.class_gate(L.load(), soft, java)
+
+    def test_current_tree_passes(self):
+        self.assertEqual(self.gate(), [])
+
+    def test_a_new_unclassified_face_fails(self):
+        doc = registry()
+        doc['faces']['grin_new'] = {'kind': 'standard', 'family': 'joy', 'rung': 0}
+        self.assertIn('unclassified_faces: grin_new', self.gate(doc))
+
+    def test_a_face_losing_its_classification_fails(self):
+        doc = registry()
+        del doc['faces']['happy']['tags'], doc['faces']['happy']['intensity']
+        self.assertIn('unclassified_faces: happy', self.gate(doc))
+
+    def test_a_bad_face_classification_is_flagged(self):
+        doc = registry()
+        doc['faces']['happy']['tags'] = ['grief']
+        doc['faces']['cry']['intensity'] = 1
+        doc['faces']['angry']['tags'] = ['indignant', 'nonsense']
+        doc['faces']['smug']['scope'] = {'forms': 'giants'}
+        doc['faces']['teary_b']['tags'] = ['sorrow']
+        found = self.gate(doc)
+        self.assertTrue(any('face happy: the first tag grief is of sad' in p for p in found))
+        self.assertTrue(any('face cry: intensity 1 is outside grief' in p for p in found))
+        self.assertTrue(any('face angry: unknown tags' in p for p in found))
+        self.assertTrue(any("face smug: unknown forms scope 'giants'" in p for p in found))
+        self.assertTrue(any('face teary_b: a B frame' in p for p in found))
+
+    def test_a_new_unclassified_clip_fails(self):
+        tiers = copy.deepcopy(self.tiers)
+        del tiers['clips']['sing']['fit']
+        self.assertIn('unclassified_clips: sing', self.gate(tiers=tiers))
+
+    def test_a_row_whose_face_misfits_its_clip_fails(self):
+        moments = copy.deepcopy(self.moments)
+        moments['moments']['behavior_sing']['steps'][0]['faces'] = [[0, 'cry']]
+        self.assertTrue(any('row behavior_sing: face cry does not fit clip sing (relaxed_song)' in p for p in self.gate(moments=moments)))
+
+    def test_an_exclusive_face_outside_its_forms_fails(self):
+        moments = copy.deepcopy(self.moments)
+        moments['moments']['behavior_sing']['steps'][0]['faces'] = [[0, 'fierce']]
+        self.assertTrue(any('row behavior_sing: face fierce is scoped to deibu' in p for p in self.gate(moments=moments)))
+
+    def test_an_entry_classification_is_checked(self):
+        moments = copy.deepcopy(self.moments)
+        moments['performances']['sad.street_warning'].update(cause='yield', tag='grief', intensity=4)
+        moments['performances']['joy.meet_peer'].update(cause='teleport', tag='glad', intensity=1)
+        moments['performances']['joy.walk_joy'].update(cause='play')
+        found = self.gate(moments=moments)
+        self.assertTrue(any('entry sad.street_warning: tag grief does not fit the cause yield' in p for p in found))
+        self.assertTrue(any("entry joy.meet_peer: unknown cause 'teleport'" in p for p in found))
+        self.assertTrue(any('entry joy.walk_joy: cause, tag and intensity go together' in p for p in found))
+
+    def test_an_entry_opening_with_a_face_that_misfits_its_cause_fails(self):
+        moments = copy.deepcopy(self.moments)
+        moments['performances']['joy.meet_peer'].update(cause='yield', tag='plain', intensity=0)
+        found = self.gate(moments=moments)
+        self.assertTrue(any('entry_misfits: entry joy.meet_peer:' in p and 'does not fit the cause yield' in p for p in found))
+
+    def test_a_java_literal_of_an_exclusive_face_counts(self):
+        java = F.java_scope_literals(registry()['faces'], self.tiers, self.vocab)
+        self.assertNotIn('src/main/java/io/github/longshou/mcyukkuri/predator/PredatorLife.java', java, 'predator code may name biting')
+        raised = {f: dict(ids) for f, ids in java.items()}
+        raised['src/main/java/new/Bully.java'] = {'fierce': 1}
+        self.assertTrue(any('scope_java: src/main/java/new/Bully.java' in p for p in C.class_gate(L.load(), C.classification()[1], raised)))
+
+    def test_the_java_ladders_are_the_transitions_ladders(self):
+        trans = copy.deepcopy(F.transitions())
+        trans['ladders']['gate_upper'].insert(0, 'sparkle')
+        self.assertTrue(any('ladders.gate_upper differs' in p for p in F.transition_problems(trans, registry()['faces'], self.vocab)))
+
+    def test_a_ladder_that_rises_or_swings_without_a_bridge_is_flagged(self):
+        trans = copy.deepcopy(F.transitions())
+        trans['ladders']['calming'][0]['steps'] = ['happy']
+        trans['ladders']['recovery'] = ['cry', 'happy']
+        found = F.transition_problems(trans, registry()['faces'], self.vocab)
+        self.assertTrue(any('ladder calming: cry -> happy changes pole' in p for p in found))
+        self.assertTrue(any('ladder recovery: cry -> happy crosses poles' in p for p in found))
+
+    def test_the_baseline_only_shrinks(self):
+        allow = copy.deepcopy(L.load())
+        _, soft, java = C.classification()
+        soft = copy.deepcopy(soft)
+        soft['row_misfits'].append('row new_row: face cry does not fit clip sing (relaxed_song)')
+        _, _, refused = C.shrunk_classes(allow, soft, java)
+        self.assertEqual(refused, ['row_misfits: row new_row: face cry does not fit clip sing (relaxed_song)'])
+        # An import may admit a finding that names a formerly unclassified id, and nothing else.
+        allow['data']['classes']['unclassified_faces'] = ['cry']
+        _, _, refused = C.shrunk_classes(allow, soft, java, opened=True)
+        self.assertEqual(refused, [])
 
 
 if __name__ == '__main__':

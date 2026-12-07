@@ -17,6 +17,7 @@ public final class Performances {
         String family = Moments.performanceFamily(semantic);
         String row = Moments.performanceRow(semantic, facts);
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
+        fit(body, semantic, row, family);
         return body.showPerformance(row, Moments.face(row, 0, Moments.familyFace(family)), facts.line(), facts.listener(),
                 facts.onSpoken());
     }
@@ -25,6 +26,13 @@ public final class Performances {
     public static String face(String semantic, Facts facts) {
         String row = Moments.performanceRow(semantic, facts);
         return Moments.face(row, 0, Moments.familyFace(Moments.performanceFamily(semantic)));
+    }
+
+    /** The `[presentation] fit` trace of the selected row against the entry's cause and the body's form and stage: log only. */
+    private static void fit(YukkuriEntity body, String semantic, String row, String family) {
+        for (var misfit : PresentationFit.entry(PresentationFit.RULES, semantic, row, Moments.face(row, 0, Moments.familyFace(family)),
+                Moments.clip(row), body.assetId(), !body.isBaby()))
+            GameplayLog.limited(body, "presentation", misfit.key(), 200, "fit {}", misfit.text());
     }
 
     /** One line per form and row (a missing clip is a data gap, not a per-call event). */

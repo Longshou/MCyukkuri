@@ -33,11 +33,14 @@ SPARSE = ('/*', '!/standards/yukkuri-library/', '!/art/source/')
 FACE_FIT_SOURCES = ('standards/yukkuri-library/motions/', 'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/',
                     'standards/yukkuri-library/interactions/toilet-contact/', 'standards/yukkuri-library/components/common/face.json',
                     'scripts/check_face_fit.py', 'scripts/face_fit_allow.json')
-# Presentation atoms (face family/rung, clip requires/base, hold bands, coverage by tier); a change runs scripts/check_presentation.py before landing.
+# Presentation atoms (face family/rung, clip requires/base, hold bands, coverage by tier) and the classification gate (every face,
+# clip and entry classified, no misfit or exclusive use above the baseline, Java ladders equal to transitions.json, no new Java
+# literal of a forms-scoped face); a change runs scripts/check_presentation.py before landing. Any Java change is in: new code may
+# not name an exclusive face, and the ladders live in Java.
 PRESENTATION_SOURCES = ('standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
-                        'standards/yukkuri-library/motions/variants/lore/recipe.json',
-                        'src/main/java/io/github/longshou/mcyukkuri/entity/presentation/FaceMood.java',
-                        'scripts/check_presentation.py', 'scripts/presentation_literal.py', 'scripts/presentation_unified_allow.json')
+                        'standards/yukkuri-library/motions/variants/lore/recipe.json', 'standards/yukkuri-library/motions/tiers.json',
+                        'src/main/java/', 'scripts/check_presentation.py', 'scripts/presentation_fit.py',
+                        'scripts/presentation_literal.py', 'scripts/presentation_unified_allow.json')
 # Runtime face cards, expression textures and the renderer's layer table; a change runs scripts/check_face_layers.py before landing.
 FACE_LAYER_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/textures/entity/',
                       'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',

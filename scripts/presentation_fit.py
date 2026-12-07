@@ -130,8 +130,10 @@ def face_problems(faces, vocab):
     return found, unclassified
 
 
-def classified_faces(faces):
-    return {face: row for face, row in faces.items() if not row.get('frame_of') and 'tags' in row and 'intensity' in row}
+def classified_faces(faces, vocab):
+    """The A faces with a classification the vocabulary accepts (a broken one is a hard problem of face_problems, not a fit)."""
+    return {face: row for face, row in faces.items() if not row.get('frame_of') and 'tags' in row and 'intensity' in row
+            and not face_problems({face: row}, vocab)[0]}
 
 
 # ---- clips -------------------------------------------------------------------------------------------------------------------------
@@ -178,7 +180,7 @@ def row_findings(moments, faces, fits, vocab, form_clips):
     forms scope sits in a row some form outside the scope can play, or a face with a stage scope in a row an entry selects for
     every stage."""
     tags = tag_table(vocab)
-    classified = classified_faces(faces)
+    classified = classified_faces(faces, vocab)
     all_forms = sorted(form_clips)
     staged = defaultdict(set)
     for entry in moments['performances'].values():
@@ -222,7 +224,7 @@ def entry_findings(moments, faces, vocab):
     """(problems, unclassified entries, misfits). An entry names a known cause, a tag that fits it and an intensity in the tag's
     range; misfit: the first face of a row the entry selects carries no tag that fits the entry's cause."""
     tags = tag_table(vocab)
-    classified = classified_faces(faces)
+    classified = classified_faces(faces, vocab)
     found, unclassified, misfits = [], [], []
     for semantic, entry in moments['performances'].items():
         where = f'entry {semantic}'
@@ -259,7 +261,7 @@ def java_scope_literals(faces, tiers, vocab):
     """{file: {id: count}} of Java string literals naming a face or clip with a forms scope: Java cannot know the form, so such a face or
     clip comes through a data row whose scope or `when` keeps it to its forms. Code under a package the forms scope names in `java`
     runs only for those forms and may name it."""
-    scopes = {f: row['scope']['forms'] for f, row in faces.items() if 'forms' in row.get('scope', {})}
+    scopes = {f: row['scope']['forms'] for f, row in classified_faces(faces, vocab).items() if 'forms' in row.get('scope', {})}
     scopes |= {c: row['scope']['forms'] for c, row in tiers['clips'].items() if 'forms' in row.get('scope', {})}
     if not scopes:
         return {}
@@ -326,7 +328,7 @@ def transition_problems(trans, faces, vocab):
     for key, value in java.items():
         if trans['ladders'][key] != value:
             found.append(f'transitions.json ladders.{key} differs from the Java table (Java keeps it until it reads this file)')
-    classified = classified_faces(faces)
+    classified = classified_faces(faces, vocab)
 
     def level(face):
         return classified[face]['intensity'] if face in classified else None
@@ -379,7 +381,7 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
     tags = tag_table(vocab)
     fits, _ = clip_classes(tiers, vocab)
     out_faces = {}
-    for face, row in classified_faces(faces).items():
+    for face, row in classified_faces(faces, vocab).items():
         spec = dict(family=row['family'], tags=row['tags'], intensity=row['intensity'])
         scope = row.get('scope', {})
         if 'forms' in scope:
@@ -402,7 +404,8 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
         out_clips[clip] = spec
     situations = {face: row['situation'] for face, row in faces.items() if row.get('situation') and not row.get('frame_of')}
     entries = {s: e['cause'] for s, e in moments['performances'].items() if 'cause' in e}
-    return dict(format=1, faces=out_faces, situations=situations, clips=out_clips,
+    # 'motions', not 'clips': motions/check_tiers.py reads every runtime 'clips' object as exported tracks.
+    return dict(format=1, faces=out_faces, situations=situations, motions=out_clips,
                 tags={t: dict(family=f, fits=sorted(c)) for t, (f, c, _) in tags.items()}, entries=entries,
                 poles=pole_of(trans), sudden=trans['sudden']['tags'], min_hold=trans['min_hold']['ticks'],
                 rise={k: trans['rise'][k] for k in ('into', 'from', 'window')},

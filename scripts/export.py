@@ -74,7 +74,9 @@ TABLE = [
     exporter('house-face-motion', 'scripts/export_house_face_motion.py', ['art/source/standard-runtime/face-motion/'], check=None, args=('--publish',)),
     exporter('house-carry-motion', 'scripts/export_house_carry_motion.py', ['art/source/standard-runtime/carry-motion/'], check=None),
     exporter('runtime-models', 'scripts/export_runtime_models.py', ['art/source/standard-runtime/'], check=None, note='Legacy seven-model recipe; refuses current rounded selections.'),
-    exporter('moments', 'scripts/export_moments.py', ['standards/yukkuri-library/presentation/moments.json', 'standards/yukkuri-library/presentation/holds.json', 'standards/yukkuri-library/presentation/state_overrides.json', LORE+'/recipe.json'], ['ecology-expressions']),
+    exporter('moments', 'scripts/export_moments.py', ['standards/yukkuri-library/presentation/moments.json', 'standards/yukkuri-library/presentation/holds.json', 'standards/yukkuri-library/presentation/state_overrides.json', LORE+'/recipe.json',
+        'standards/yukkuri-library/presentation/emotions.json', 'standards/yukkuri-library/presentation/transitions.json',
+        'standards/yukkuri-library/expressions/registry.json', 'standards/yukkuri-library/motions/tiers.json', 'scripts/presentation_fit.py'], ['ecology-expressions']),
     exporter('ecology-audio', 'scripts/build_ecology_audio.py', ['art/audio/ecology/']),
     exporter('house-ecology', 'art/source/house-ecology-presentation/build.mjs', ['art/source/house-ecology-presentation/']),
     exporter('prop-mesh-lint', 'scripts/check_prop_meshes.py', [
@@ -89,8 +91,8 @@ TABLE = [
     exporter('presentation-data', 'scripts/check_presentation.py', [
         'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
         'standards/yukkuri-library/motions/variants/lore/recipe.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
-        'src/main/java/', 'scripts/presentation_unified_allow.json',
-    ], check=(), args=('--check',), note='Read-only presentation atom check: face family/rung, clip requires/base, hold bands, selector reachability and coverage by tier (presentation/README.md).'),
+        'standards/yukkuri-library/motions/tiers.json', 'src/main/java/', 'scripts/presentation_unified_allow.json', 'scripts/presentation_fit.py',
+    ], check=(), args=('--check',), note='Read-only presentation atom check: face family/rung, clip requires/base, hold bands, selector reachability, coverage by tier and the classification gate (presentation/README.md).'),
     exporter('asset-index', 'scripts/asset_index.py', [
         'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
         'standards/yukkuri-library/motions/variants/lore/recipe.json', 'standards/yukkuri-library/motions/tiers.json',
@@ -251,7 +253,7 @@ OUTPUTS = {
                    ASSET_ROOT+'textures/props/'),
     'house-face-motion': ('art/source/standard-runtime/', ASSET_ROOT+'yukkuri/'),
     'house-carry-motion': ('art/source/standard-runtime/', ASSET_ROOT+'yukkuri/'),
-    'moments': (PRESENTATION_ROOT+'moments.json',),
+    'moments': (PRESENTATION_ROOT+'moments.json', PRESENTATION_ROOT+'presentation_fit.json'),
     'ecology-audio': ('art/audio/ecology/', ASSET_ROOT+'sounds/ecology/', ASSET_ROOT+'sounds.json'),
     'house-ecology': (PRESENTATION_ROOT+'house_ecology.json',),
     'runtime-models': ('art/source/standard-runtime/',),
