@@ -1,13 +1,11 @@
-"""Data side of the face and fixed-emotion catalogue (`preview.py face-catalog`): reads the sources of truth, scans the Java
-emitters as text, and returns the face index, the presentation rows and the inconsistency findings. Read-only; no HTML here.
+"""Data side of the presentation scans shared by the asset index (`asset_index.py`), `check_presentation.py` and the literal baseline
+(`presentation_literal.py`): reads the sources of truth and scans the Java emitters as text. Read-only; no HTML here.
 
-Sources: `expressions/{registry,index,runtime}.json`, presets and thumbnails, `provenance/standard-expressions.json`,
-`presentation/{moments,expressions}.json`, lore and toilet-contact recipes, `motions/tiers.json`, the runtime `face_library.json`
-and `motion_corrections.json`, and the Java sources under `src/main/java` (text scan; never `.local/`).
+Sources: `expressions/registry.json`, `presentation/{moments,expressions}.json`, lore and toilet-contact recipes, `motions/tiers.json`,
+the runtime `face_library.json` and `motion_corrections.json`, and the Java sources under `src/main/java` (text scan; never `.local/`).
 """
 import json
 import re
-import subprocess
 from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
@@ -18,16 +16,12 @@ ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
 JAVA = ROOT/'src/main/java'
 PKG = JAVA/'io/github/longshou/mcyukkuri'
 
-KIND_LABEL = dict(standard='标准', derived='派生', adult='成年状态', corpse='遗骸', domain='专属')
 EMIT = ('showReaction', 'forceReaction', 'holdReaction', 'showReactionDelayed', 'showAmbient', 'showAmbientCue',
         'showReactionCue', 'struckReaction', 'startReaction')
 
 
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
-
-
-TIER_TICKS = {name: (band['lo'], band['hi']) for name, band in read(LIB/'presentation/holds.json')['tiers'].items()}   # FaceTier's data
 
 
 def rel(path):
@@ -352,37 +346,6 @@ def mood_tables():
     return mood, valence
 
 
-MOOD_LABEL = dict(SAD='悲伤', ANGRY='生气', FEAR='惊吓', JOY='喜悦', BITTERSWEET='苦乐', NEUTRAL='平常')
-
-
-def mood_of(face):
-    mood, _ = mood_tables()
-    return mood.get(face, 'NEUTRAL')
-
-
-def labels():
-    """face id -> (label, group, code, meaning text)."""
-    out = {}
-    for row in read(LIB/'provenance/standard-expressions.json')['entries']:
-        out[row['id']] = dict(label=row['label'], code=row.get('code', ''))
-    for face, preset in read(LIB/'expressions/index.json')['presets'].items():
-        data = read(LIB/preset)
-        row = out.setdefault(face, dict(label=data.get('label', face), code=''))
-        row['group'] = data.get('group', '')
-        row['meaning'] = (data.get('semantic_usage') or '') if isinstance(data.get('semantic_usage'), str) else \
-            '；'.join(map(str, data.get('semantic_usage') or []))
-    fl = face_library().get('labels', {})
-    for face, label in fl.items():
-        if isinstance(label, str):
-            out.setdefault(face, dict(label=label, code=''))
-    return out
-
-
-def derived_notes():
-    path = LIB/'expressions/derived/manifest.json'
-    return read(path).get('recipe', {}) if path.is_file() else {}
-
-
 def clip_faces():
     """Authored face spans of clips: [(source, clip, duration, loop, spans[[start, end, face]])]."""
     out = []
@@ -444,10 +407,6 @@ def moment_rows():
 
 # ---- face usage ------------------------------------------------------------------------------------------------------------------
 
-FACE_TABLE_FILES = ('entity/presentation/FaceMood.java', 'entity/presentation/FaceGate.java', 'mind/CourseFaces.java',
-                    'social/HungerFace.java')
-
-
 def java_literals(ids):
     """face id -> [(file, line, kind)]: every quoted face id outside the reaction calls, kind guessed from the line."""
     pattern = re.compile(r'"(' + '|'.join(sorted(map(re.escape, ids), key=len, reverse=True)) + r')"')
@@ -504,61 +463,6 @@ def dynamic_uses(ids):
     causes = set(re.findall(r'"(\w+)"', java_text(PKG/'body/RemainsCause.java')))
     built = 'remains_"' in assets
     return {f for f in ids if f.startswith('remains_') and (f'{f}.png' in assets or built and f[len('remains_'):] in causes)}
-
-
-def face_usage(ids):
-    """face id -> dict(moments=[row ids], clips=[(source, clip)], condition=[row], predator=[...], java=[(file, line, kind)])."""
-    use = {f: dict(moments=[], clips=[], predator=[], java=java_literals(ids).get(f, [])) for f in ids}
-    data = moments()
-    for ident, row in data['moments'].items():
-        faces = {face for step in row['steps'] for _, face in step['faces']}
-        if row.get('condition_face'):
-            faces.add(row['condition_face'])
-        for face in faces:
-            if face in use:
-                use[face]['moments'].append(ident)
-    for source, name, _, _, spans, _ in clip_faces():
-        for span in spans:
-            if span[2] in use:
-                entry = (source, name)
-                if entry not in use[span[2]]['clips']:
-                    use[span[2]]['clips'].append(entry)
-    refs = data_refs(ids)
-    dynamic = dynamic_uses(ids)
-    for face in use:
-        use[face]['data'] = refs.get(face, [])
-        use[face]['dynamic'] = face in dynamic
-    for old, new in data['predator_faces'].items():
-        for face in (old, new):
-            if face in use and (old, new) not in use[face]['predator']:
-                use[face]['predator'].append((old, new))
-    return use
-
-
-def face_index():
-    """Every registry face with kind, label, group, thumbnail availability, models and usage."""
-    reg = registry()
-    ids = frozenset(reg)
-    meta = labels()
-    use = face_usage(ids)
-    mood, valence = mood_tables()
-    library = face_library()
-    forms = {m: set(row['selectable']) for m, row in library['models'].items()}
-    near = near_faces()
-    rows = []
-    for face, row in reg.items():
-        info = meta.get(face, {})
-        kind = row['kind']
-        group = info.get('group') or {'derived': '派生表情', 'adult': '成年状态', 'corpse': '遗骸', 'domain': '专属'}.get(kind, '其他')
-        frames = row.get('frame_ticks')
-        models = sorted(m for m, sel in forms.items() if face in sel)
-        rows.append(dict(
-            id=face, kind=kind, kind_label=KIND_LABEL[kind], label=info.get('label', ''), code=info.get('code', ''), group=group,
-            meaning=info.get('meaning', ''), mood=mood.get(face, 'NEUTRAL'), valence=valence.get(face), frame_ticks=frames,
-            frame_of=row.get('frame_of'), open_mouth=bool(row.get('open_mouth')), reserved=row.get('reserved', ''),
-            builder=row.get('builder', ''), restricted=row.get('models'), models=models, model_count=len(models),
-            thumb=(LIB/f'expressions/thumbnails/{face}.png').is_file(), usage=use[face], near=near.get(face, [])))
-    return rows
 
 
 def near_faces():

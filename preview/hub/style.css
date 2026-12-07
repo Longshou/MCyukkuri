@@ -1151,3 +1151,36 @@ body:not(.wiki-body) main {
     .pager-next, .pager-center { justify-self: stretch; text-align: left; }
     .pager-spacer { display: none; }
 }
+
+/* --------------------------------------------------------------------------
+   Asset index (wiki_assets.py): ids as secondary text, uniform face and clip
+   pictures, family colour bands, coverage cells. Owned by the asset index.
+   -------------------------------------------------------------------------- */
+.aid { display: block; color: #9a917f; font-size: .72rem; font-weight: 400; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+td .aid, dd .aid { display: inline; margin-left: .35rem; }
+.ai-face-media { height: 128px; background: #eee8dd; }
+.ai-face-media img { image-rendering: pixelated; object-fit: contain; padding: 0; }
+.vcard-face.fam-joy, .ai-face.fam-joy { border-top: 4px solid #e8a23a; }
+.vcard-face.fam-bittersweet, .ai-face.fam-bittersweet { border-top: 4px solid #d58fae; }
+.vcard-face.fam-sad, .ai-face.fam-sad { border-top: 4px solid #5d8fc9; }
+.vcard-face.fam-anger, .ai-face.fam-anger { border-top: 4px solid #cf4d4d; }
+.vcard-face.fam-fear, .ai-face.fam-fear { border-top: 4px solid #8f7cc4; }
+.vcard-face.fam-shy, .ai-face.fam-shy { border-top: 4px solid #e48fb0; }
+.vcard-face.fam-disgust, .ai-face.fam-disgust { border-top: 4px solid #7f9a3c; }
+.vcard-face.fam-body, .ai-face.fam-body { border-top: 4px solid #4fa3a0; }
+.vcard-face.fam-task, .ai-face.fam-task { border-top: 4px solid #a3835a; }
+.vcard-face.fam-vacant, .ai-face.fam-vacant { border-top: 4px solid #7a7a7a; }
+.vcard-face.fam-neutral, .ai-face.fam-neutral { border-top: 4px solid #c9c0ab; }
+.ai-face img { background: #eee8dd; image-rendering: pixelated; }
+.ai-clip-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.ai-strip-media { height: auto; aspect-ratio: 4 / 1; background: #eee8dd; }
+.ai-strip-media img, img.ai-strip { width: 100%; height: auto; object-fit: contain; padding: 0; image-rendering: pixelated; background: #eee8dd; }
+.ai-row-media { height: 128px; background: #eee8dd; }
+.ai-row-media img.ai-strip-first { width: 100%; height: 100%; object-fit: cover; object-position: left center; padding: 0; image-rendering: pixelated; }
+.ai-strip-media img.ai-strip { aspect-ratio: 4 / 1; }
+img.ai-strip-hero { width: 100%; max-height: none; border-radius: 8px; }
+.ai-face-row { display: flex; gap: 3px; margin-top: .25rem; }
+.ai-face-row img { width: 34px; height: 34px; background: #eee8dd; border-radius: 4px; image-rendering: pixelated; }
+.ai-step-strip { margin-bottom: .45rem; max-width: 520px; }
+.matrix-table td.ai-miss { text-align: center; background: #fbe3df; color: var(--danger); font-weight: 700; }
+.matrix-table td.ai-fallback { text-align: center; background: var(--amber-soft); color: #7a4a06; font-weight: 700; }

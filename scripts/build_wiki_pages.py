@@ -4,9 +4,9 @@ Sources (zero hand-maintained duplicate lists):
 - `build_review_catalog.catalog()` (24 runtime models, clips, textures, 38k audio lines)
 - `build_preview_library.build()` (76 items & blocks, 385 museum scenarios, categories)
 - `build_player_entries.write_entries()` (featured/moment/clip live player entries)
-- `face_catalog_data` & `presentation_atoms_data` (face registry, emotion families, tiers, capability groups)
+- `asset_index.build()` (faces, clips, presentation rows, names from `presentation/names.json`; their pages in `wiki_assets.py`)
 - `museum_scenarios` & `museum_fields` (scenario watch notes, NBT actors/items, museum fields)
-- `preview/hub/categories.json` (Wiki tree, topic archive regex rules, species-item links, action labels)
+- `preview/hub/categories.json` (Wiki tree, topic archive regex rules, species-item links)
 - Non-recursive top-level scan of `<out>/` for `demo-*` recordings, specialist tools, and one-off topic pages.
 """
 from collections import Counter, defaultdict
@@ -25,10 +25,10 @@ from urllib.parse import quote, unquote, urlencode, urlsplit
 
 from PIL import Image
 
+import asset_index as AI
 import face_catalog_data as FD
 import presentation_atoms_data as PA
-from build_player_entries import ATTACHMENT_MOMENTS, MOMENTS, moment_entry_id
-from museum_actions import NAMES as ACTION_NAMES
+import wiki_assets as WA
 import museum_fields
 import museum_scenarios
 
@@ -49,32 +49,7 @@ BASE_SPECIES_NAMES = {
     'reimu': '灵梦', 'marisa': '魔理沙', 'chen': '橙', 'alice': '爱丽丝',
     'patchouli': '帕秋莉', 'myon': '妖梦', 'remilia': '蕾米莉亚', 'flandre': '芙兰',
 }
-FACE_FAMILY_LABELS = {
-    'neutral': ('平常', '中性、思考与基础神态'),
-    'joy': ('喜悦', '开心、满足、自豪与亲昵'),
-    'bittersweet': ('苦乐', '含泪而笑的复杂表情'),
-    'sad': ('悲伤', '委屈、哭泣、痛楚与哀悼'),
-    'anger': ('生气', '鼓腮、不满、鄙视与嫉妒'),
-    'fear': ('惊吓与困惑', '受惊、慌乱、发抖与疑惑'),
-    'shy': ('害羞与羞愧', '脸红、窘迫与不好意思'),
-    'disgust': ('厌恶与难吃', '拒食、反胃与嫌弃'),
-    'body': ('生理状态', '睡眠、打哈欠、流口水与发冷'),
-    'task': ('动作进行中', '咀嚼、舔舐、饮水与捕咬'),
-    'vacant': ('失神、濒死与遗骸', '呆滞、冻僵、非油症、濒死与遗体'),
-}
-FACE_FAMILY_ORDER = list(FACE_FAMILY_LABELS)
-SITUATION_LABELS = {
-    'pinned': '被按住', 'held': '被握持／贴窗', 'struck': '受击', 'dying': '濒死',
-    'dead': '遗体', 'stiff': '低温僵直', 'cold': '受冷发抖', 'sleep': '睡眠',
-    'syndrome': '非油症', 'shattered': '崩溃破裂', 'sukkiri': '素鸡立', 'adult': '成年状态',
-}
-MOTION_FAMILY_LABELS = {
-    'emotion': '情绪反应', 'locomotion': '移动与步态', 'social_greeting': '社交与问候',
-    'care_feeding': '照料与进食', 'birth': '繁殖与分娩', 'braid_carry': '辫子与搬运',
-    'hat_boat': '帽船与划行', 'water': '涉水与落水', 'other': '其他动作',
-}
-MOTION_TIER_LABELS = {'base': '基本动作', 'composite': '组装动作', 'special': '特殊动作', '': '运行片段'}
-MAP_TABLE_LABELS = {'behaviors': '行为', 'reactions': '反应', 'groups': '群体', 'conditions': '身体状态'}
+FACE_FAMILY_ORDER = list(AI.names()['family'])       # emotion families in the name table's order
 AGE_LABELS = {'adult': '成体口吻', 'young': '幼语声线', 'juvenile': '子油声线', 'baby': '赤油声线', 'song': '生态哼唱'}
 CMD_LABELS = {
     'demo_record': '交互录像', 'video': '对比录像', 'viewer': '三维查看器', 'strip': '渲染条',
@@ -95,13 +70,6 @@ ITEM_SUBGROUP_ORDER = [
     ('species', '种族与特殊形态用品'),
     ('social', '观察与记录'),
     ('other', '其他'),
-]
-PERF_CATEGORY_RULES = [
-    ('body', re.compile(r'wound|scratch|mold|hurt|pain|dying|dead|remains|cold|freeze|stiff|shiver|seize|non_yukkuri|hat_jostle|hat_slip|hatless|pin_|fright|leak|vomit|sneeze|weak|frail|sanction|flick', re.I)),
-    ('family', re.compile(r'birth|labor|sukkiri|pair|court|rapem|child|baby|newborn|feed_child|first_toilet|swaddle|sever|indep|mourn|family|kin|parent|stem|call_child', re.I)),
-    ('life', re.compile(r'eat|meal|food|drink|sleep|wake|sunbathe|juice|soak|toilet|wash|clean|rub|nuzzle|groom|rest|idle|yawn|drool|content', re.I)),
-    ('ecology', re.compile(r'rain|thunder|water|boat|hat_climb|hat_pull|hat_over|paddle|shore|swim|drown|wet|house_|nest_|forage|dig|shelter|predator|sumo|migrate|den|bark|branch', re.I)),
-    ('human', re.compile(r'pet|owner|shop|badge|exam|park|play|toy|doll|slide|trampoline|pool|tunnel|window|leash|lead|street|bin|bench|rule|confess|lie|hide|scold|praise|boast', re.I)),
 ]
 
 
@@ -367,29 +335,14 @@ def scan_topics(out, topic_rules, scenario_map, lib_cat_to_wiki, action_labels=N
     return topics, demos_by_scene, tools
 
 
-def sync_media(out, library_items, face_ids):
-    """Copy small static media (item icons, face thumbs, emote sprites) inside `out/wiki/media/` so every link is self-contained and relative."""
+def sync_media(out, library_items):
+    """Copy small static media (item icons, emote sprites) inside `out/wiki/media/` so every link is self-contained and relative.
+    Face and clip pictures are the asset index's (`asset_index.py --render`, `out/wiki/media/index/`)."""
     media_root = out / 'wiki/media'
-    faces_dir = media_root / 'faces'
     items_dir = media_root / 'items'
     emotes_dir = media_root / 'emotes'
-    for d in (faces_dir, items_dir, emotes_dir):
+    for d in (items_dir, emotes_dir):
         d.mkdir(parents=True, exist_ok=True)
-
-    shared = shared_previews_dir()
-    face_thumbs = {}
-    for fid in face_ids:
-        candidates = [
-            LIB / f'expressions/thumbnails/{fid}.png',
-            out / f'face-catalog/f_{fid}.png',
-            shared / f'face-catalog/f_{fid}.png',
-        ]
-        src = next((c for c in candidates if c.is_file()), None)
-        if src:
-            dst = faces_dir / f'{fid}.png'
-            if not dst.is_file() or dst.stat().st_size != src.stat().st_size:
-                shutil.copy2(src, dst)
-            face_thumbs[fid] = f'wiki/media/faces/{fid}.png'
 
     item_images = {}
     for row in library_items:
@@ -422,7 +375,7 @@ def sync_media(out, library_items, face_ids):
                 up.save(dst)
                 emote_items.append(dict(id=row['id'], meaning=row['meaning'], use=row['use'],
                                         image=f"wiki/media/emotes/{row['id']}.png"))
-    return face_thumbs, item_images, emote_items
+    return item_images, emote_items
 
 
 def build_data_model(catalog, library, entries_data, out):
@@ -435,34 +388,21 @@ def build_data_model(catalog, library, entries_data, out):
     for c in wiki_cats:
         for lc in c.get('libraryCategories', []):
             lib_cat_to_wiki[lc] = c['id']
-    action_labels = {**ACTION_NAMES, **config.get('actionLabels', {})}
 
     # --- 1. Models / Species (24 forms) ---
     cap_groups = PA.capability_groups()
     face_lib = FD.face_library()
     reg_data = read_json(LIB / 'expressions/registry.json')
     reg_faces = reg_data['faces']
-    face_meta = FD.labels()
-    mood_map, valence_map = FD.mood_tables()
-    moments_raw = FD.moments()
-    moment_rows_list = FD.moment_rows()
-    moment_rows_by_id = {r['id']: r for r in moment_rows_list}
-    clip_face_rows = FD.clip_faces()
-    tiers_map = FD.tiers()
 
     models = []
     models_by_id = {}
-    all_clip_models = defaultdict(list)
-    all_clip_meta = {}
     for m in catalog['models']:
         ident = m['id']
         name = display_model_name(ident, m['name'])
         caps = [g for g, info in cap_groups.items() if g != 'all' and ident in info['members']]
         selectable_faces = [f for f in face_lib['models'][ident]['selectable'] if f in reg_faces and not reg_faces[f].get('frame_of')]
         clips_dict = m['clips']
-        for cid, cinfo in clips_dict.items():
-            all_clip_models[cid].append(ident)
-            all_clip_meta.setdefault(cid, dict(duration=cinfo['duration'], loop=cinfo.get('loop', False)))
         thumb_rel = f"models/thumbs/{ident}.png"
         model_rec = dict(
             id=ident,
@@ -487,9 +427,7 @@ def build_data_model(catalog, library, entries_data, out):
     lib_scenarios = [e for e in library['entries'] if e['kind'] == 'scenario']
     lib_cat_labels = {c['id']: c['label'] for c in config['categories']}
 
-    # --- 3. Expressions / Faces ---
-    face_ids_all = list(reg_faces)
-    face_thumbs, item_images, emote_items = sync_media(out, lib_items, face_ids_all)
+    item_images, emote_items = sync_media(out, lib_items)
 
     items = []
     items_by_id = {}
@@ -515,215 +453,14 @@ def build_data_model(catalog, library, entries_data, out):
         items.append(rec)
         items_by_id[ident] = rec
 
-    # --- 4. Clips / Motions ---
-    clip_faces_by_clip = defaultdict(list)
-    for src, cname, dur, loop, spans, yields in clip_face_rows:
-        clip_faces_by_clip[cname].append(dict(source=src, spans=spans, yields=yields))
-
-    recipe_clips = PA.recipe().get('clips', {})
-    clip_ids = sorted(set(all_clip_models) | set(tiers_map))
-    clips = []
-    clips_by_id = {}
-    seen_clip_slugs = set()
-    for cid in clip_ids:
-        sl = slugify(cid)
-        assert sl not in seen_clip_slugs, f'Duplicate motion slug: {sl}'
-        seen_clip_slugs.add(sl)
-        tier_row = tiers_map.get(cid, {})
-        rec_row = recipe_clips.get(cid, {})
-        meta = all_clip_meta.get(cid, {})
-        dur = meta.get('duration') or rec_row.get('duration') or FD.clip_seconds(cid)
-        loop = meta.get('loop', rec_row.get('loop', False))
-        sup_models = [m['id'] for m in models if cid in m['clips']]
-        c_faces = []
-        for cf in clip_faces_by_clip.get(cid, []):
-            for a, b, fid in cf['spans']:
-                c_faces.append(dict(start=a, end=b, face=fid, source=cf['source']))
-        rec = dict(
-            id=cid,
-            slug=sl,
-            title=action_labels.get(cid, cid),
-            family=tier_row.get('family') or 'other',
-            familyLabel=MOTION_FAMILY_LABELS.get(tier_row.get('family') or 'other', '其他动作'),
-            tier=tier_row.get('tier') or '',
-            tierLabel=MOTION_TIER_LABELS.get(tier_row.get('tier') or '', '运行片段'),
-            duration=round(float(dur), 3),
-            loop=bool(loop),
-            requires=list(rec_row.get('requires') or ([] if len(sup_models) < len(models) else ['all'])),
-            fallback=rec_row.get('base') or None,
-            models=sup_models,
-            faceSpans=c_faces,
-            performances=[],
-            topics=[],
-        )
-        clips.append(rec)
-        clips_by_id[cid] = rec
-
-    # --- 5. Performances (13 featured + 244 moments from entries_data) ---
+    # --- 4–6. Faces, clips and performances: the asset index (asset_index.py, names from presentation/names.json) ---
     entries_by_id = {e['id']: e for e in entries_data['entries']}
-    featured_ids = list(MOMENTS) + list(ATTACHMENT_MOMENTS) + ['family-feed', 'adult-pairing', 'alice-rapem', 'strike_scratches']
-    perf_entries = [e for e in entries_data['entries'] if e['category'] == 'performances' and ('steps' in e or e['id'] in featured_ids)]
-    performances = []
-    perfs_by_id = {}
-    perfs_by_moment = {}
-    face_to_perfs = defaultdict(list)
-    seen_perf_slugs = set()
-
-    for pe in perf_entries:
-        pid = pe['id']
-        sl = slugify(pid)
-        assert sl not in seen_perf_slugs, f'Duplicate performance slug: {sl}'
-        seen_perf_slugs.add(sl)
-        is_featured = pid in featured_ids
-        moment_id = pe.get('moment')
-        mrow = moment_rows_by_id.get(moment_id) if moment_id else None
-        variants = list(pe.get('variants') or ([pe['model']] if 'model' in pe else []))
-        steps_out = []
-        used_faces = []
-        used_clips = []
-        total_sec = 0.0
-        for idx, step in enumerate(pe.get('steps', [])):
-            cid = step['clip']
-            if cid not in used_clips:
-                used_clips.append(cid)
-            tempo = step.get('tempo', 1) or 1
-            base_dur = step.get('duration') or (clips_by_id[cid]['duration'] if cid in clips_by_id else 1.0)
-            dur = base_dur / tempo if 'duration' not in step else base_dur
-            total_sec += dur
-            s_faces = [[t, f] for t, f in step.get('faces', [])]
-            for _, f in s_faces:
-                if f not in used_faces:
-                    used_faces.append(f)
-            steps_out.append(dict(
-                index=idx + 1,
-                clip=cid,
-                clipTitle=action_labels.get(cid, cid),
-                tempo=tempo,
-                duration=round(float(dur), 2),
-                faces=s_faces,
-                emote=step.get('emote', ''),
-                particle=step.get('particle', ''),
-                sound=step.get('sound', ''),
-                caption=step.get('caption', ''),
-                stance=step.get('stance', ''),
-            ))
-        cond_face = pe.get('condition_face') or (mrow['condition_face'] if mrow else '')
-        cond_name = pe.get('face_condition') or (mrow['face_condition'] if mrow else '')
-        if cond_face and cond_face not in used_faces:
-            used_faces.append(cond_face)
-        if pid == 'leak':
-            for lf in ('leak_startle', 'leak_flow', 'side_teary'):
-                if lf not in used_faces:
-                    used_faces.append(lf)
-        partner = pe.get('partner')
-        if partner:
-            for ps in partner.get('steps', []):
-                for _, pf in ps.get('faces', []):
-                    if pf not in used_faces:
-                        used_faces.append(pf)
-                if ps['clip'] not in used_clips:
-                    used_clips.append(ps['clip'])
-            if partner.get('clip') and partner['clip'] not in used_clips:
-                used_clips.append(partner['clip'])
-        maps = mrow['maps'] if mrow else []
-        map_tables = sorted({t for t, _ in maps})
-        search_text = ' '.join([pid, moment_id or '', pe['title'], *[k for _, k in maps], *used_clips])
-        gameplay_cat = next((c for c, rx in PERF_CATEGORY_RULES if rx.search(search_text)), 'motions')
-
-        rec = dict(
-            id=pid,
-            slug=sl,
-            title=pe['title'],
-            featured=is_featured,
-            momentId=moment_id or '',
-            loop=bool(pe.get('loop')),
-            duration=round(total_sec, 2),
-            variants=variants,
-            defaultModel=variants[0] if variants else 'reimu',
-            steps=steps_out,
-            partner=partner,
-            held=pe.get('held'),
-            hat=pe.get('hat'),
-            hasLeak=bool(pe.get('leak')),
-            hasFilling=bool(pe.get('filling')),
-            conditionFace=cond_face,
-            conditionName=cond_name,
-            maps=maps,
-            mapTables=map_tables,
-            faces=used_faces,
-            clips=used_clips,
-            gameplayCategory=gameplay_cat,
-        )
-        performances.append(rec)
-        perfs_by_id[pid] = rec
-        if moment_id:
-            perfs_by_moment[moment_id] = pid
-        for cid in used_clips:
-            if cid in clips_by_id and pid not in clips_by_id[cid]['performances']:
-                clips_by_id[cid]['performances'].append(pid)
-        for fid in used_faces:
-            if pid not in face_to_perfs[fid]:
-                face_to_perfs[fid].append(pid)
-        for vid in variants:
-            if vid in models_by_id and (is_featured or len(variants) <= 8):
-                models_by_id[vid]['performances'].append(pid)
-
-    # --- 6. Expressions / Faces (105 non-B faces) ---
-    predator_map = moments_raw.get('predator_faces', {})
-    predator_rev = defaultdict(list)
-    for k, v in predator_map.items():
-        predator_rev[v].append(k)
-    face_to_clips = defaultdict(list)
-    for cid, c in clips_by_id.items():
-        for sp in c['faceSpans']:
-            if cid not in face_to_clips[sp['face']]:
-                face_to_clips[sp['face']].append(cid)
-    data_refs = FD.data_refs(frozenset(reg_faces))
-    dyn_uses = FD.dynamic_uses(frozenset(reg_faces))
-
-    faces = []
-    faces_by_id = {}
-    for fid, row in reg_faces.items():
-        if row.get('frame_of'):
-            continue
-        meta = face_meta.get(fid, {})
-        fam = row.get('family') or 'neutral'
-        b_id = f'{fid}_b' if row.get('frame_ticks') and f'{fid}_b' in reg_faces else None
-        sup_models = [m['id'] for m in models if fid in m['faces']]
-        pred_links = []
-        if fid in predator_map:
-            pred_links.append((fid, predator_map[fid], '捕食种替换为'))
-        for orig in predator_rev.get(fid, []):
-            pred_links.append((orig, fid, '捕食种替代自'))
-        rec = dict(
-            id=fid,
-            label=meta.get('label') or fid,
-            code=meta.get('code') or '',
-            meaning=meta.get('meaning') or '',
-            kind=row.get('kind', 'standard'),
-            kindLabel=FD.KIND_LABEL.get(row.get('kind', 'standard'), row.get('kind', '')),
-            family=fam,
-            familyLabel=FACE_FAMILY_LABELS.get(fam, (fam, ''))[0],
-            rung=row.get('rung', 0),
-            situation=row.get('situation') or '',
-            situationLabel=SITUATION_LABELS.get(row.get('situation') or '', row.get('situation') or ''),
-            mood=mood_map.get(fid, 'NEUTRAL'),
-            moodLabel=FD.MOOD_LABEL.get(mood_map.get(fid, 'NEUTRAL'), '平常'),
-            valence=valence_map.get(fid),
-            openMouth=bool(row.get('open_mouth')),
-            frameTicks=row.get('frame_ticks'),
-            bFrameId=b_id,
-            bThumb=face_thumbs.get(b_id) if b_id else None,
-            thumb=face_thumbs.get(fid),
-            models=sup_models,
-            performances=list(face_to_perfs.get(fid, [])),
-            clips=list(face_to_clips.get(fid, [])),
-            predatorLinks=pred_links,
-            dataRefs=data_refs.get(fid, []),
-            dynamicUse=fid in dyn_uses,
-        )
-        faces.append(rec)
-        faces_by_id[fid] = rec
+    asset_index = AI.attach_images(AI.build([e for e in entries_data['entries'] if AI.is_showcase(e)]), out)
+    faces, clips, performances = WA.records(asset_index, models_by_id, entries_by_id)
+    faces_by_id = {f['id']: f for f in faces}
+    clips_by_id = {c['id']: c for c in clips}
+    perfs_by_id = {p['id']: p for p in performances}
+    action_labels = {c['id']: c['title'] for c in clips}     # clip names for archive topic titles (one name table)
 
     # --- 7. Museum Scenarios & Demo Videos ---
     scn_lib_by_id = {e['sceneId']: e for e in lib_scenarios}
@@ -808,6 +545,7 @@ def build_data_model(catalog, library, entries_data, out):
         itemsById=items_by_id,
         faces=faces,
         facesById=faces_by_id,
+        assetIndex=asset_index,
         emotes=emote_items,
         clips=clips,
         clipsById=clips_by_id,
@@ -1025,68 +763,17 @@ def item_card(it, to_out, to_wiki):
     )
 
 
+# Face, motion and performance cards are the asset index's (wiki_assets.py); the other pages embed them through these names.
 def face_card(f, to_out, to_wiki, compact=False):
-    img = (f'<img loading="lazy" class="face-thumb" src="{E(to_out + f["thumb"], quote=True)}" alt="{E(f["label"])}">'
-           if f['thumb'] else '<div class="img-placeholder">无图</div>')
-    badges = []
-    if f['bFrameId']:
-        badges.append('<span class="tag tag-ab">双帧</span>')
-    if f['situationLabel']:
-        badges.append(f'<span class="tag tag-sit">{E(f["situationLabel"])}</span>')
-    sub = f'{f["familyLabel"]} · 档{f["rung"]}' if compact else f'{f["id"]} · {len(f["performances"])} 演出 · {len(f["clips"])} 片段'
-    cls = 'vcard vcard-face vcard-compact' if compact else 'vcard vcard-face'
-    ftxt = f'{f["id"]} {f["label"]} {f["familyLabel"]} {f["situationLabel"]} {f["meaning"]} {f["code"]}'.lower()
-    return (
-        f'<a class="{cls}" href="{E(to_wiki + "expression/" + f["id"] + ".html", quote=True)}" '
-        f'data-filter-text="{E(ftxt, quote=True)}" data-family="{E(f["family"], quote=True)}" '
-        f'data-kind="{E(f["kind"], quote=True)}">'
-        f'<div class="vcard-media face-media">{img}</div>'
-        f'<div class="vcard-body"><strong>{E(f["label"])}</strong>'
-        f'<small>{E(sub)}</small>'
-        + (f'<div class="tag-row">{"".join(badges)}</div>' if badges else '')
-        + '</div></a>'
-    )
+    return WA.face_card(f, to_out, to_wiki, compact)
 
 
 def perf_card(p, data, to_out, to_wiki):
-    m = data['modelsById'].get(p['defaultModel'])
-    thumb = m['thumb'] if m else None
-    img = (f'<img loading="lazy" src="{E(to_out + thumb, quote=True)}" alt="{E(p["title"])}">'
-           if thumb else '<div class="img-placeholder">3D</div>')
-    tags = []
-    if p['featured']:
-        tags.append('<span class="tag tag-accent">精选</span>')
-    if p['partner']:
-        tags.append('<span class="tag tag-pair">双演员</span>')
-    if p['loop']:
-        tags.append('<span class="tag">循环</span>')
-    tags.append(f'<span class="tag">{p["duration"]:g}s</span>')
-    ftxt = f'{p["title"]} {p["id"]} {p["momentId"]} {" ".join(p["clips"])} {" ".join(p["faces"])}'.lower()
-    m_types = ' '.join(p['mapTables']) if p['mapTables'] else ('featured' if p['featured'] else 'unmapped')
-    return (
-        f'<a class="vcard vcard-perf" href="{E(to_wiki + "performance/" + p["slug"] + ".html", quote=True)}" '
-        f'data-filter-text="{E(ftxt, quote=True)}" data-map="{E(m_types, quote=True)}">'
-        f'<div class="vcard-media perf-media">{img}<span class="play-pill">▶ 3D</span></div>'
-        f'<div class="vcard-body"><strong>{E(p["title"])}</strong>'
-        f'<small>{len(p["steps"])} 步 · {len(p["variants"])} 形态可播</small>'
-        f'<div class="tag-row">{"".join(tags)}</div></div>'
-        '</a>'
-    )
+    return WA.perf_card(p, data, to_out, to_wiki)
 
 
 def motion_card(c, to_wiki):
-    ftxt = f'{c["title"]} {c["id"]} {c["familyLabel"]} {c["tierLabel"]}'.lower()
-    return (
-        f'<a class="chip-card" href="{E(to_wiki + "motion/" + c["slug"] + ".html", quote=True)}" '
-        f'data-filter-text="{E(ftxt, quote=True)}" data-family="{E(c["family"], quote=True)}" '
-        f'data-tier="{E(c["tier"] or "other", quote=True)}">'
-        f'<strong>{E(c["title"])}</strong>'
-        f'<small>{E(c["id"])} · {c["duration"]:g}s · {len(c["models"])} 形态</small>'
-        f'<div class="tag-row"><span class="tag">{E(c["familyLabel"])}</span>'
-        f'<span class="tag tag-soft">{E(c["tierLabel"])}</span>'
-        + ('<span class="tag">循环</span>' if c['loop'] else '')
-        + '</div></a>'
-    )
+    return WA.motion_card(c, to_wiki)
 
 
 def scene_card(s, to_out, to_wiki, show_field=True, compact=False):
@@ -1458,125 +1145,7 @@ def build_species_category(data):
     return render_page(data, title='种族与形态', depth=2, active_cat='species', breadcrumbs=[('种族与形态', None)], body=body)
 
 
-def build_expressions_category(data):
-    to_out, to_wiki, _ = prefix_for(2)
-    fam_buttons = ''.join(
-        f'<button type="button" class="filter-btn" data-fk="family" data-fv="{E(fid)}">{E(FACE_FAMILY_LABELS[fid][0])}</button>'
-        for fid in FACE_FAMILY_ORDER if any(f['family'] == fid for f in data['faces'])
-    )
-    filter_bar = (
-        '<div class="filter-bar" data-filter-target=".vcard-face">'
-        '<input type="search" class="local-search" placeholder="筛选表情名 / ID / 情境…">'
-        '<button type="button" class="filter-btn on" data-fk="family" data-fv="">全部情绪族</button>'
-        + fam_buttons
-        + '<span class="filter-count"></span></div>'
-    )
-    sections = []
-    for fid in FACE_FAMILY_ORDER:
-        rows = sorted([f for f in data['faces'] if f['family'] == fid], key=lambda x: (x['rung'], x['id']))
-        if not rows:
-            continue
-        label, desc = FACE_FAMILY_LABELS[fid]
-        sections.append(
-            f'<section class="wiki-section" id="fam-{E(fid)}">'
-            f'<div class="sec-head"><h2>{E(label)} <span class="sec-count">{len(rows)}</span></h2><span class="sec-sub">{E(desc)}</span></div>'
-            '<div class="card-grid card-grid-faces">' + ''.join(face_card(f, to_out, to_wiki) for f in rows) + '</div></section>'
-        )
-
-    emotes_sec = ''
-    if data['emotes']:
-        ecards = ''.join(
-            f'<div class="emote-card"><img loading="lazy" class="pixel-art" src="{E(to_out + em["image"], quote=True)}" alt="{E(em["id"])}">'
-            f'<div><strong>{E(em["meaning"])}</strong><small>{E(em["id"])} · {E(em["use"])}</small></div></div>'
-            for em in data['emotes']
-        )
-        emotes_sec = f'<section class="wiki-section" id="emotes"><h2>头顶情绪符号 <span class="sec-count">{len(data["emotes"])}</span></h2><div class="emote-grid">{ecards}</div></section>'
-
-    tool_strip = ''.join(
-        f'<a class="tool-card" href="{E(to_out + t["url"], quote=True)}"><strong>{E(t["title"])}</strong><small>{E(t["description"])}</small></a>'
-        for tid in ('face-catalog', 'presentation-atoms', 'kit', 'emotes')
-        if (t := data['tools'].get(tid))
-    )
-    rel_topics = [t for t in data['topics'] if t['category'] == 'expressions' and t['id'] not in ('face-catalog', 'presentation-atoms', 'kit', 'emotes')]
-    body = (
-        '<div class="cat-header"><h1>情绪与表情</h1><p>按表情注册表 <code>family</code> 与 <code>rung</code> 归类；点击任意表情查看 A/B 双帧、可用形态与所有使用该表情的演出。</p></div>'
-        + (f'<div class="tool-grid">{tool_strip}</div>' if tool_strip else '')
-        + filter_bar
-        + ''.join(sections)
-        + emotes_sec
-        + render_related_blocks(data, topics=rel_topics, to_out=to_out, to_wiki=to_wiki)
-    )
-    return render_page(data, title='情绪与表情', depth=2, active_cat='expressions', breadcrumbs=[('情绪与表情', None)], body=body)
-
-
-def build_motions_category(data):
-    to_out, to_wiki, _ = prefix_for(2)
-    featured = [p for p in data['performances'] if p['featured']]
-    moments = sorted([p for p in data['performances'] if not p['featured']], key=lambda p: p['title'])
-
-    feat_sec = (
-        f'<section class="wiki-section" id="sec-featured"><h2>精选完整演出 <span class="sec-count">{len(featured)}</span></h2>'
-        '<div class="card-grid">' + ''.join(perf_card(p, data, to_out, to_wiki) for p in featured) + '</div></section>'
-    )
-
-    mom_filter = (
-        '<div class="filter-bar" data-filter-target="#sec-moments .vcard-perf">'
-        '<input type="search" class="local-search" placeholder="筛选演出名称 / ID / 动作 / 表情…">'
-        '<button type="button" class="filter-btn on" data-fk="map" data-fv="">全部</button>'
-        '<button type="button" class="filter-btn" data-fk="map" data-fv="behaviors">行为</button>'
-        '<button type="button" class="filter-btn" data-fk="map" data-fv="reactions">反应</button>'
-        '<button type="button" class="filter-btn" data-fk="map" data-fv="groups">群体</button>'
-        '<button type="button" class="filter-btn" data-fk="map" data-fv="conditions">身体状态</button>'
-        '<span class="filter-count"></span></div>'
-    )
-    mom_sec = (
-        f'<section class="wiki-section" id="sec-moments"><h2>演出数据行 <span class="sec-count">{len(moments)}</span></h2>'
-        + mom_filter
-        + '<div class="card-grid">' + ''.join(perf_card(p, data, to_out, to_wiki) for p in moments) + '</div></section>'
-    )
-
-    fam_btns = ''.join(
-        f'<button type="button" class="filter-btn" data-fk="family" data-fv="{E(fid)}">{E(flabel)}</button>'
-        for fid, flabel in MOTION_FAMILY_LABELS.items() if any(c['family'] == fid for c in data['clips'])
-    )
-    clip_filter = (
-        '<div class="filter-bar" data-filter-target="#sec-clips .chip-card">'
-        '<input type="search" class="local-search" placeholder="筛选动作片段名 / ID…">'
-        '<button type="button" class="filter-btn on" data-fk="family" data-fv="">全部动作族</button>'
-        + fam_btns
-        + '<span class="filter-count"></span></div>'
-    )
-    clips_sec = (
-        f'<section class="wiki-section" id="sec-clips"><h2>动作片段库 <span class="sec-count">{len(data["clips"])}</span></h2>'
-        + clip_filter
-        + '<div class="chip-grid">' + ''.join(motion_card(c, to_wiki) for c in data['clips']) + '</div></section>'
-    )
-
-    rel_topics = [t for t in data['topics'] if t['category'] == 'motions' and not t['id'].startswith('motion-')]
-    motion_strips = [t for t in data['topics'] if t['id'].startswith('motion-')]
-    strips_drawer = ''
-    if motion_strips:
-        strips_drawer = (
-            f'<section class="wiki-section"><details class="wiki-drawer"><summary>展开：单动作渲染条专题（{len(motion_strips)} 项，完整列表见专项归档）</summary>'
-            '<div class="card-grid">' + ''.join(topic_card(t, data, to_out, to_wiki) for t in motion_strips[:48]) + '</div>'
-            + (f'<p class="muted-note"><a href="{E(cat_href("archive", to_wiki), quote=True)}">在专项归档中查看全部 {len(motion_strips)} 项 →</a></p>' if len(motion_strips) > 48 else '')
-            + '</details></section>'
-        )
-
-    jump = (
-        '<div class="jump-pills">'
-        f'<a href="#sec-featured">精选演出（{len(featured)}）</a>'
-        f'<a href="#sec-moments">演出数据行（{len(moments)}）</a>'
-        f'<a href="#sec-clips">动作片段库（{len(data["clips"])}）</a>'
-        '</div>'
-    )
-    body = (
-        '<div class="cat-header"><h1>动作与演出</h1><p>全部 3D 实时演出与独立动作片段：点进任意条目即可在页内播放并切换形态。</p>' + jump + '</div>'
-        + feat_sec + mom_sec + clips_sec
-        + render_related_blocks(data, topics=rel_topics, to_out=to_out, to_wiki=to_wiki)
-        + strips_drawer
-    )
-    return render_page(data, title='动作与演出', depth=2, active_cat='motions', breadcrumbs=[('动作与演出', None)], body=body)
+# The expression and motion categories are rendered by wiki_assets.py from the asset index.
 
 
 def build_items_category(data):
@@ -2064,342 +1633,7 @@ def build_item_page(it, data):
     )
 
 
-def build_expression_page(f, data):
-    to_out, to_wiki, _ = prefix_for(2)
-    img_a = (f'<img class="face-hero-img" src="{E(to_out + f["thumb"], quote=True)}" alt="{E(f["label"])}">'
-             if f['thumb'] else '<div class="img-placeholder">无缩略图</div>')
-    ab_box = ''
-    if f['bFrameId']:
-        img_b = (f'<img class="face-hero-img" src="{E(to_out + f["bThumb"], quote=True)}" alt="{E(f["bFrameId"])}">'
-                 if f['bThumb'] else '<div class="img-placeholder">B 帧</div>')
-        ticks = f'{f["frameTicks"][0]}+{f["frameTicks"][1]} tick' if f['frameTicks'] else '双帧交替'
-        ab_box = f'<div class="ab-pair"><figure>{img_a}<figcaption>A 帧</figcaption></figure><figure>{img_b}<figcaption>B 帧（{E(ticks)}）</figcaption></figure></div>'
-    else:
-        ab_box = f'<div class="face-single">{img_a}</div>'
-
-    fc_link = (f'<a class="btn-secondary" href="{E(to_out + "face-catalog/index.html#face-" + f["id"], quote=True)}">在表情梳理审计页查看</a>'
-               if 'face-catalog' in data['tools'] else '')
-    first_model = f['models'][0] if f['models'] else 'reimu'
-    infobox = (
-        '<dl class="infobox">'
-        f'<dt>表情 ID</dt><dd><code>{E(f["id"])}</code>' + (f' <span class="muted">({E(f["code"])})</span>' if f['code'] else '') + '</dd>'
-        f'<dt>情绪族</dt><dd><a href="{E(cat_href("expressions", to_wiki) + "#fam-" + f["family"], quote=True)}">{E(f["familyLabel"])}</a></dd>'
-        f'<dt>档位 / 情绪</dt><dd>rung {E(str(f["rung"]))} · {E(f["moodLabel"])}' + (f'（愉悦度 {f["valence"]:+.1f}）' if f['valence'] is not None else '') + '</dd>'
-        f'<dt>类型</dt><dd>{E(f["kindLabel"])}' + (' · 开口脸' if f['openMouth'] else '') + '</dd>'
-        + (f'<dt>情境</dt><dd>{E(f["situationLabel"])}</dd>' if f['situationLabel'] else '')
-        + f'<dt>支持形态</dt><dd>{len(f["models"])} / {len(data["models"])}</dd>'
-        + '</dl>'
-    )
-    hero = (
-        '<section class="entity-hero">'
-        f'<div class="hero-visual"><div class="visual-stage face-stage">{ab_box}'
-        '<div class="stage-actions">'
-        f'<a class="btn-primary" href="{E(to_out + "player.html?entry=model-" + first_model, quote=True)}">在 3D 模型中试用表情</a>'
-        + fc_link
-        + '</div></div></div>'
-        f'<div class="hero-info"><h1>{E(f["label"])}</h1>'
-        + (f'<p class="lead">{E(f["meaning"])}</p>' if f['meaning'] else '')
-        + infobox + '</div></section>'
-    )
-
-    parts = [hero]
-    if f['predatorLinks']:
-        pl_html = ''.join(
-            f'<li>{E(why)}：<a href="{E(to_wiki + "expression/" + (b if a == f["id"] else a) + ".html", quote=True)}">'
-            f'{E(data["facesById"][b if a == f["id"] else a]["label"])} (<code>{E(b if a == f["id"] else a)}</code>)</a></li>'
-            for a, b, why in f['predatorLinks'] if (b if a == f['id'] else a) in data['facesById']
-        )
-        if pl_html:
-            parts.append(f'<section class="wiki-section"><h2>捕食种换脸映射</h2><ul class="clean-list">{pl_html}</ul></section>')
-
-    used_perfs = [data['perfsById'][pid] for pid in f['performances'] if pid in data['perfsById']]
-    if used_perfs:
-        parts.append(
-            f'<section class="wiki-section"><h2>使用此表情的演出 <span class="sec-count">{len(used_perfs)}</span></h2>'
-            '<div class="card-grid">' + ''.join(perf_card(p, data, to_out, to_wiki) for p in used_perfs) + '</div></section>'
-        )
-
-    used_clips = [data['clipsById'][cid] for cid in f['clips'] if cid in data['clipsById']]
-    if used_clips:
-        parts.append(
-            f'<section class="wiki-section"><h2>自带此表情的动作片段 <span class="sec-count">{len(used_clips)}</span></h2>'
-            '<div class="chip-grid">' + ''.join(motion_card(c, to_wiki) for c in used_clips) + '</div></section>'
-        )
-
-    same_fam = sorted([o for o in data['faces'] if o['id'] != f['id'] and o['family'] == f['family']], key=lambda x: (x['rung'], x['id']))
-    if same_fam:
-        parts.append(
-            f'<section class="wiki-section"><h2>同情绪族表情（{E(f["familyLabel"])}） <span class="sec-count">{len(same_fam)}</span></h2>'
-            '<div class="card-grid card-grid-faces">' + ''.join(face_card(o, to_out, to_wiki, compact=True) for o in same_fam) + '</div></section>'
-        )
-
-    sup_models = [data['modelsById'][mid] for mid in f['models'] if mid in data['modelsById']]
-    if sup_models:
-        parts.append(
-            f'<section class="wiki-section"><h2>支持此表情的形态 <span class="sec-count">{len(sup_models)}</span></h2>'
-            '<div class="avatar-strip">'
-            + ''.join(
-                f'<a class="avatar-pill" href="{E(to_wiki + "species/" + m["id"] + ".html", quote=True)}">'
-                + (f'<img loading="lazy" src="{E(to_out + m["thumb"], quote=True)}" alt="{E(m["name"])}">' if m['thumb'] else '')
-                + f'<span>{E(m["name"])}</span></a>' for m in sup_models
-            )
-            + '</div></section>'
-        )
-
-    return render_page(
-        data,
-        title=f'{f["label"]}（表情）',
-        depth=2,
-        active_cat='expressions',
-        breadcrumbs=[('情绪与表情', cat_href('expressions', to_wiki)), (f['familyLabel'], cat_href('expressions', to_wiki) + '#fam-' + f['family']), (f['label'], None)],
-        body=''.join(parts),
-        page_class='page-entity page-expression',
-    )
-
-
-def build_motion_page(c, data):
-    to_out, to_wiki, _ = prefix_for(2)
-    default_model = 'reimu' if 'reimu' in c['models'] else (c['models'][0] if c['models'] else None)
-    embed_url = to_out + f'player.html?entry=motion-{c["id"]}-{default_model}&autoplay=1&embed=1' if default_model else ''
-    full_url = to_out + f'player.html?entry=motion-{c["id"]}-{default_model}&autoplay=1' if default_model else ''
-
-    switcher = ''
-    if len(c['models']) > 1:
-        pills = ''.join(
-            f'<button type="button" class="model-pill{" on" if mid == default_model else ""}" '
-            f'data-player-src="{E(to_out + f"player.html?entry=motion-{c["id"]}-{mid}&autoplay=1&embed=1", quote=True)}" '
-            f'data-full-src="{E(to_out + f"player.html?entry=motion-{c["id"]}-{mid}&autoplay=1", quote=True)}">'
-            f'{E(data["modelsById"][mid]["name"])}</button>'
-            for mid in c['models'] if mid in data['modelsById']
-        )
-        switcher = f'<div class="model-switcher"><span class="muted">切换形态：</span>{pills}</div>'
-
-    req_tags = ''.join(f'<span class="tag tag-soft">{E(PA.GROUP_LABEL.get(r, r))}</span>' for r in c['requires']) or '<span class="muted">—</span>'
-    fb_html = (f'<a href="{E(to_wiki + "motion/" + data["clipsById"][c["fallback"]]["slug"] + ".html", quote=True)}">{E(data["clipsById"][c["fallback"]]["title"])}</a>'
-               if c['fallback'] and c['fallback'] in data['clipsById'] else (f'<code>{E(c["fallback"])}</code>' if c['fallback'] else '—'))
-    infobox = (
-        '<dl class="infobox">'
-        f'<dt>片段 ID</dt><dd><code>{E(c["id"])}</code></dd>'
-        f'<dt>动作族</dt><dd>{E(c["familyLabel"])}</dd>'
-        f'<dt>分级</dt><dd>{E(c["tierLabel"])}</dd>'
-        f'<dt>时长 / 循环</dt><dd>{c["duration"]:g} 秒 · {"循环" if c["loop"] else "单次"}</dd>'
-        f'<dt>能力要求</dt><dd><div class="tag-row">{req_tags}</div></dd>'
-        f'<dt>基础回退</dt><dd>{fb_html}</dd>'
-        f'<dt>支持形态</dt><dd>{len(c["models"])} / {len(data["models"])}</dd>'
-        '</dl>'
-    )
-    if default_model:
-        m0 = data['modelsById'][default_model]
-        poster = f'<img class="hero-img" src="{E(to_out + m0["thumb"], quote=True)}" alt="{E(c["title"])}">' if m0['thumb'] else '<div class="img-placeholder">3D 动作</div>'
-        visual = (
-            f'<div class="visual-stage" data-embed-src="{E(embed_url, quote=True)}" data-auto-embed="1">'
-            f'{poster}'
-            '<div class="stage-actions">'
-            '<button type="button" class="btn-primary" data-toggle-player="">▶ 播放 3D 动作</button>'
-            f'<a class="btn-secondary" data-full-link="" href="{E(full_url, quote=True)}">放映室全屏</a>'
-            '</div></div>'
-            + switcher
-        )
-    else:
-        visual = '<div class="visual-stage"><div class="img-placeholder">无直接运行模型绑定</div></div>'
-
-    hero = (
-        '<section class="entity-hero">'
-        f'<div class="hero-visual">{visual}</div>'
-        f'<div class="hero-info"><h1>{E(c["title"])}</h1>{infobox}</div>'
-        '</section>'
-    )
-
-    parts = [hero]
-    if c['faceSpans']:
-        tl_cards = []
-        for sp in c['faceSpans']:
-            f = data['facesById'].get(sp['face'])
-            if f:
-                img = f'<img loading="lazy" class="face-thumb" src="{E(to_out + f["thumb"], quote=True)}" alt="{E(f["label"])}">' if f['thumb'] else ''
-                tl_cards.append(
-                    f'<a class="tl-chip" href="{E(to_wiki + "expression/" + f["id"] + ".html", quote=True)}">'
-                    f'{img}<strong>{E(f["label"])}</strong><small>{sp["start"]:g}–{sp["end"]:g}s · {E(sp["source"])}</small></a>'
-                )
-        if tl_cards:
-            parts.append(f'<section class="wiki-section"><h2>片段自带表情时间线</h2><div class="tl-strip">{"".join(tl_cards)}</div></section>')
-
-    used_perfs = [data['perfsById'][pid] for pid in c['performances'] if pid in data['perfsById']]
-    if used_perfs:
-        parts.append(
-            f'<section class="wiki-section"><h2>调用此动作的演出 <span class="sec-count">{len(used_perfs)}</span></h2>'
-            '<div class="card-grid">' + ''.join(perf_card(p, data, to_out, to_wiki) for p in used_perfs) + '</div></section>'
-        )
-
-    sup_models = [data['modelsById'][mid] for mid in c['models'] if mid in data['modelsById']]
-    if sup_models:
-        parts.append(
-            f'<section class="wiki-section"><h2>支持此动作的形态 <span class="sec-count">{len(sup_models)}</span></h2>'
-            '<div class="avatar-strip">'
-            + ''.join(
-                f'<a class="avatar-pill" href="{E(to_wiki + "species/" + m["id"] + ".html", quote=True)}">'
-                + (f'<img loading="lazy" src="{E(to_out + m["thumb"], quote=True)}" alt="{E(m["name"])}">' if m['thumb'] else '')
-                + f'<span>{E(m["name"])}</span></a>' for m in sup_models
-            )
-            + '</div></section>'
-        )
-
-    rel_topics = [data['topicsById'][tid] for tid in c['topics'] if tid in data['topicsById']]
-    if rel_topics:
-        parts.append(render_related_blocks(data, topics=rel_topics, to_out=to_out, to_wiki=to_wiki))
-
-    return render_page(
-        data,
-        title=f'{c["title"]}（动作）',
-        depth=2,
-        active_cat='motions',
-        breadcrumbs=[('动作与演出', cat_href('motions', to_wiki)), (c['familyLabel'], cat_href('motions', to_wiki) + '#sec-clips'), (c['title'], None)],
-        body=''.join(parts),
-        page_class='page-entity page-motion',
-    )
-
-
-def build_performance_page(p, data):
-    to_out, to_wiki, _ = prefix_for(2)
-    def_m = p['defaultModel']
-    embed_url = to_out + f'player.html?entry={p["id"]}&model={def_m}&autoplay=1&embed=1'
-    full_url = to_out + f'player.html?entry={p["id"]}&model={def_m}&autoplay=1'
-
-    switcher = ''
-    if len(p['variants']) > 1:
-        pills = ''.join(
-            f'<button type="button" class="model-pill{" on" if mid == def_m else ""}" '
-            f'data-player-src="{E(to_out + f"player.html?entry={p["id"]}&model={mid}&autoplay=1&embed=1", quote=True)}" '
-            f'data-full-src="{E(to_out + f"player.html?entry={p["id"]}&model={mid}&autoplay=1", quote=True)}">'
-            f'{E(data["modelsById"][mid]["name"])}</button>'
-            for mid in p['variants'] if mid in data['modelsById']
-        )
-        switcher = f'<div class="model-switcher"><span class="muted">切换形态：</span>{pills}</div>'
-
-    map_html = '、'.join(f'{MAP_TABLE_LABELS.get(t, t)}: <code>{E(k)}</code>' for t, k in p['maps']) or '精选演出'
-    extras = []
-    if p['partner']:
-        pm = data['modelsById'].get(p['partner']['model'])
-        extras.append(f'双演员（伴侣：{pm["name"] if pm else p["partner"]["model"]}）')
-    if p['held']:
-        extras.append(f'持物：{p["held"].get("mesh", "")}')
-    if p['hat']:
-        extras.append(f'帽子：{p["hat"].get("mesh", "")}')
-    if p['hasLeak']:
-        extras.append('含水流与水洼效果')
-    if p['hasFilling']:
-        extras.append('含馅料落痕效果')
-    gcat = data['wikiCatById'].get(p['gameplayCategory'])
-    gcat_link = f'<a href="{E(cat_href(gcat["id"], to_wiki), quote=True)}">{E(gcat["label"])}</a>' if gcat else '动作与演出'
-
-    infobox = (
-        '<dl class="infobox">'
-        f'<dt>演出 ID</dt><dd><code>{E(p["id"])}</code></dd>'
-        + (f'<dt>数据行</dt><dd><code>{E(p["momentId"])}</code></dd>' if p['momentId'] else '')
-        + f'<dt>总时长 / 模式</dt><dd>{p["duration"]:g} 秒 · {"循环" if p["loop"] else "单次"} · {len(p["steps"])} 步</dd>'
-        + f'<dt>映射</dt><dd>{map_html}</dd>'
-        + f'<dt>所属主题</dt><dd>{gcat_link}</dd>'
-        + f'<dt>可播形态</dt><dd>{len(p["variants"])} / {len(data["models"])}</dd>'
-        + (f'<dt>附带表现</dt><dd>{E(" · ".join(extras))}</dd>' if extras else '')
-        + '</dl>'
-    )
-    m0 = data['modelsById'].get(def_m)
-    poster = f'<img class="hero-img" src="{E(to_out + m0["thumb"], quote=True)}" alt="{E(p["title"])}">' if (m0 and m0['thumb']) else '<div class="img-placeholder">3D 演出</div>'
-    hero = (
-        '<section class="entity-hero">'
-        '<div class="hero-visual">'
-        f'<div class="visual-stage" data-embed-src="{E(embed_url, quote=True)}" data-auto-embed="1">'
-        f'{poster}'
-        '<div class="stage-actions">'
-        '<button type="button" class="btn-primary" data-toggle-player="">▶ 播放 3D 演出</button>'
-        f'<a class="btn-secondary" data-full-link="" href="{E(full_url, quote=True)}">放映室全屏</a>'
-        '</div></div>'
-        + switcher
-        + '</div>'
-        f'<div class="hero-info"><h1>{E(p["title"])}</h1>{infobox}</div>'
-        '</section>'
-    )
-
-    # Visual step timeline
-    step_cards = []
-    emotes_by_id = {em['id']: em for em in data['emotes']}
-    for st in p['steps']:
-        c = data['clipsById'].get(st['clip'])
-        clip_link = (f'<a href="{E(to_wiki + "motion/" + c["slug"] + ".html", quote=True)}"><strong>{E(st["clipTitle"])}</strong></a>'
-                     if c else f'<strong>{E(st["clipTitle"])}</strong>')
-        face_strip = ''
-        if st['faces']:
-            fc_items = []
-            for t, fid in st['faces']:
-                f = data['facesById'].get(fid)
-                if f:
-                    img = f'<img loading="lazy" class="face-thumb" src="{E(to_out + f["thumb"], quote=True)}" alt="{E(f["label"])}">' if f['thumb'] else ''
-                    fc_items.append(
-                        f'<a class="tl-chip" href="{E(to_wiki + "expression/" + f["id"] + ".html", quote=True)}">'
-                        f'{img}<strong>{E(f["label"])}</strong><small>{t:g}s</small></a>'
-                    )
-            face_strip = '<div class="tl-strip">' + ''.join(fc_items) + '</div>'
-        else:
-            face_strip = '<p class="muted-note">沿用片段自带脸或身体状态脸</p>'
-        cues = []
-        if st['emote']:
-            em = emotes_by_id.get(st['emote'])
-            if em:
-                cues.append(f'<span class="cue-badge"><img class="pixel-art" src="{E(to_out + em["image"], quote=True)}" alt="">符号：{E(em["meaning"])}</span>')
-            else:
-                cues.append(f'<span class="tag">符号 {E(st["emote"])}</span>')
-        if st['particle']:
-            cues.append(f'<span class="tag">粒子 {E(st["particle"])}</span>')
-        if st['sound']:
-            cues.append(f'<span class="tag">声音 {E(st["sound"])}</span>')
-        if st['caption']:
-            cues.append(f'<span class="tag tag-accent">{E(st["caption"])}</span>')
-        step_cards.append(
-            '<div class="step-card">'
-            f'<div class="step-head"><span class="step-num">第 {st["index"]} 步</span>{clip_link}'
-            f'<span class="muted">{st["duration"]:g}s · tempo {st["tempo"]:g}</span></div>'
-            + (f'<div class="tag-row">{"".join(cues)}</div>' if cues else '')
-            + face_strip
-            + '</div>'
-        )
-    if p['conditionFace'] and p['conditionFace'] in data['facesById']:
-        cf = data['facesById'][p['conditionFace']]
-        step_cards.append(
-            f'<div class="step-card"><div class="step-head"><span class="step-num">条件脸</span>'
-            f'<span>满足 <code>{E(p["conditionName"])}</code> 时显示</span></div>'
-            f'<div class="tl-strip"><a class="tl-chip" href="{E(to_wiki + "expression/" + cf["id"] + ".html", quote=True)}">'
-            + (f'<img loading="lazy" class="face-thumb" src="{E(to_out + cf["thumb"], quote=True)}" alt="">' if cf['thumb'] else '')
-            + f'<strong>{E(cf["label"])}</strong></a></div></div>'
-        )
-    steps_sec = f'<section class="wiki-section"><h2>分步演出时间线</h2><div class="step-list">{"".join(step_cards)}</div></section>'
-
-    used_faces = [data['facesById'][fid] for fid in p['faces'] if fid in data['facesById']]
-    faces_sec = (
-        f'<section class="wiki-section"><h2>涉及表情 <span class="sec-count">{len(used_faces)}</span></h2>'
-        '<div class="card-grid card-grid-faces">' + ''.join(face_card(f, to_out, to_wiki, compact=True) for f in used_faces) + '</div></section>'
-    ) if used_faces else ''
-
-    sup_models = [data['modelsById'][mid] for mid in p['variants'] if mid in data['modelsById']]
-    models_sec = (
-        f'<section class="wiki-section"><h2>可播放形态 <span class="sec-count">{len(sup_models)}</span></h2>'
-        '<div class="avatar-strip">'
-        + ''.join(
-            f'<a class="avatar-pill" href="{E(to_wiki + "species/" + m["id"] + ".html", quote=True)}">'
-            + (f'<img loading="lazy" src="{E(to_out + m["thumb"], quote=True)}" alt="{E(m["name"])}">' if m['thumb'] else '')
-            + f'<span>{E(m["name"])}</span></a>' for m in sup_models
-        )
-        + '</div></section>'
-    ) if sup_models else ''
-
-    return render_page(
-        data,
-        title=f'{p["title"]}（演出）',
-        depth=2,
-        active_cat='motions',
-        breadcrumbs=[('动作与演出', cat_href('motions', to_wiki)), ('精选演出' if p['featured'] else '演出数据行', cat_href('motions', to_wiki) + ('#sec-featured' if p['featured'] else '#sec-moments')), (p['title'], None)],
-        body=hero + steps_sec + faces_sec + models_sec,
-        page_class='page-entity page-performance',
-    )
+# Expression, motion and performance pages: wiki_assets.py (asset index).
 
 
 def build_scene_page(s, data):
@@ -2832,6 +2066,8 @@ def build_wiki(catalog, library, entries_data, out):
 
     data = build_data_model(catalog, library, entries_data, out)
     write_json_data(data, out)
+    (wiki_root / 'data/asset-index.json').write_text(
+        json.dumps(data['assetIndex'], ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 
     written = 0
 
@@ -2848,8 +2084,10 @@ def build_wiki(catalog, library, entries_data, out):
 
     # Category pages
     emit(wiki_root / 'cat/species.html', build_species_category(data))
-    emit(wiki_root / 'cat/expressions.html', build_expressions_category(data))
-    emit(wiki_root / 'cat/motions.html', build_motions_category(data))
+    emit(wiki_root / 'cat/expressions.html', WA.build_expressions_category(data))
+    emit(wiki_root / 'cat/motions.html', WA.build_motions_category(data))
+    emit(wiki_root / 'cat/asset-index.html', WA.build_index_page(data))
+    emit(wiki_root / 'cat/asset-worklists.html', WA.build_worklists_page(data))
     emit(wiki_root / 'cat/items.html', build_items_category(data))
     emit(wiki_root / 'cat/demos.html', build_demos_category(data))
     for cat in data['wikiCats']:
@@ -2864,11 +2102,11 @@ def build_wiki(catalog, library, entries_data, out):
     for it in data['items']:
         emit(wiki_root / f'item/{it["id"]}.html', build_item_page(it, data))
     for f in data['faces']:
-        emit(wiki_root / f'expression/{f["id"]}.html', build_expression_page(f, data))
+        emit(wiki_root / f'expression/{f["id"]}.html', WA.build_expression_page(f, data))
     for c in data['clips']:
-        emit(wiki_root / f'motion/{c["slug"]}.html', build_motion_page(c, data))
+        emit(wiki_root / f'motion/{c["slug"]}.html', WA.build_motion_page(c, data))
     for p in data['performances']:
-        emit(wiki_root / f'performance/{p["slug"]}.html', build_performance_page(p, data))
+        emit(wiki_root / f'performance/{p["slug"]}.html', WA.build_performance_page(p, data))
     for s in data['scenarios']:
         emit(wiki_root / f'scene/{s["id"]}.html', build_scene_page(s, data))
 

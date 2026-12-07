@@ -35,6 +35,8 @@ class WikiWorkbenchTests(unittest.TestCase):
             ('wiki/expression/happy.html', ['../cat/expressions.html', '← 返回情绪与表情', '../performance/', '../species/reimu.html', '../../player.html?entry=model-']),
             ('wiki/motion/greet.html', ['../cat/motions.html', '← 返回动作与演出', '../performance/', '../species/reimu.html', '../../player.html?entry=motion-greet-']),
             ('wiki/performance/leak.html', ['../cat/motions.html', '← 返回动作与演出', '../motion/', '../expression/leak_startle.html', '../species/reimu.html', '../../player.html?entry=leak']),
+            ('wiki/cat/asset-index.html', ['asset-worklists.html', 'expressions.html#fam-joy', 'motions.html#mf-emotion', 'class="aid"']),
+            ('wiki/cat/asset-worklists.html', ['id="w-gaps"', 'id="w-dangling"', 'id="w-copies"', '../expression/', '../motion/']),
             ('wiki/scene/den_family.html', ['../cat/ecology.html', '../cat/ecology.html#field-den', '← 返回野外、家油与水上', '../species/reimu.html', '../species/marisa.html', 'class="entity-pager"']),
             ('wiki/sounds/index.html', ['id="sounds-browser"', 'data-sound-species="reimu"', 'id="sound-species-link"']),
             ('wiki/archive/index.html', ['id="archive-browser"', '专项与历史归档', '../index.html']),
