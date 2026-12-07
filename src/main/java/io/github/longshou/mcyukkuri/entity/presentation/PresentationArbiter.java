@@ -184,12 +184,13 @@ public final class PresentationArbiter {
     }
 
     /**
-     * Records what picked the shown face when that changes (trace only). A mood face is the running course's stage when it is that
-     * stage's face, else the unease of the mind; a course face names its kind and stage.
+     * Records what picked the shown face when that changes (trace only). A mood face counts as the running course's stage while a course
+     * runs short of its fading tail, else as the unease of the mind; a course face names its kind and stage. Only pure reads here: the
+     * course's own face is not asked again (it reads who is in sight, which would refresh a clock behaviour also reads).
      */
     private void traceWhy(YukkuriEntity e, String want, String shown) {
         var feeling = e.mind().feeling();
-        String kind = whyKind.equals("mood") ? (want.equals(feeling.face()) ? "course" : "mind") : whyKind;
+        String kind = whyKind.equals("mood") ? (feeling.kind() != null && !feeling.fading() ? "course" : "mind") : whyKind;
         String id = kind.equals("course") ? feeling.kind().name().toLowerCase(Locale.ROOT) + "."
                 + feeling.stage().name().toLowerCase(Locale.ROOT) : whyKind.equals("mood") ? "unease" : whyId;
         String key = kind + ':' + id + (want.equals(shown) ? "" : '>' + want);
