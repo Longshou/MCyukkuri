@@ -74,7 +74,7 @@ TABLE = [
     exporter('house-face-motion', 'scripts/export_house_face_motion.py', ['art/source/standard-runtime/face-motion/'], check=None, args=('--publish',)),
     exporter('house-carry-motion', 'scripts/export_house_carry_motion.py', ['art/source/standard-runtime/carry-motion/'], check=None),
     exporter('runtime-models', 'scripts/export_runtime_models.py', ['art/source/standard-runtime/'], check=None, note='Legacy seven-model recipe; refuses current rounded selections.'),
-    exporter('moments', 'scripts/export_moments.py', ['standards/yukkuri-library/presentation/moments.json', 'standards/yukkuri-library/presentation/holds.json', LORE+'/recipe.json'], ['ecology-expressions']),
+    exporter('moments', 'scripts/export_moments.py', ['standards/yukkuri-library/presentation/moments.json', 'standards/yukkuri-library/presentation/holds.json', 'standards/yukkuri-library/presentation/state_overrides.json', LORE+'/recipe.json'], ['ecology-expressions']),
     exporter('ecology-audio', 'scripts/build_ecology_audio.py', ['art/audio/ecology/']),
     exporter('house-ecology', 'art/source/house-ecology-presentation/build.mjs', ['art/source/house-ecology-presentation/']),
     exporter('prop-mesh-lint', 'scripts/check_prop_meshes.py', [

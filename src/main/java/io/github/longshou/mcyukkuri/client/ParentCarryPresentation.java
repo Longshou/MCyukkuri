@@ -7,7 +7,6 @@ import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.ParentCarry.Hold;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
-import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.TimelineClock;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
@@ -144,7 +143,7 @@ final class ParentCarryPresentation {
     /** The face a carrier shows (texture and face geometry, at the tick): wide open while a baby goes in, cheeks puffed while
      *  babies are inside, else its own; her mouth_release clip has its own faces, and a broken mind's held face always wins. */
     static String expression(YukkuriView carrier, String own) {
-        if (MindLife.HELD_FACE.equals(own) || !carrier.isVehicle() || !ParentCarry.multi(carrier)
+        if (MouthFace.HELD.equals(own) || !carrier.isVehicle() || !ParentCarry.multi(carrier)
                 || ParentCarry.MOUTH_RELEASE.equals(carrier.getAnimationId())) return own;
         var m = mouth(carrier, 0);
         return MouthFace.resolve(own, m[0], m[1]);
@@ -152,8 +151,11 @@ final class ParentCarryPresentation {
 
     /** Pure mouth-carry face rule for a multi-mouth carrier; a broken mind's held face wins in every carry state. */
     static final class MouthFace {
+        /** The face a broken mind holds (the state table's seizure face): it wins in every mouth-carry state. */
+        private static final String HELD = io.github.longshou.mcyukkuri.entity.presentation.StateOverrides.face("seizure");
+
         static String resolve(String own, float open, float load) {
-            if (MindLife.HELD_FACE.equals(own)) return own;
+            if (HELD.equals(own)) return own;
             return open > .3f ? "yawn" : load > 0 ? "cheek_puff" : own;
         }
 

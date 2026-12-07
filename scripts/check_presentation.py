@@ -18,6 +18,8 @@ Checks:
            fallback row, not a gap.
   selector every semantic id is passed by a literal `Performances.play` call and every such literal names a semantic id; each id
            ends with an unconditional row, so the selector finds a row for every combination of facts.
+  states   presentation/state_overrides.json: every state face and clip fallback is a registry face the forms of its coverage tier
+           can select, every state clip is a recipe clip those forms can play, and the priorities ascend in file order.
 Not checked yet: the calming ladder read from the registry (Java still reads FaceMood.calming).
 """
 import argparse
@@ -275,8 +277,57 @@ def coverage(rows=None, cfg=None):
     return report
 
 
+def state_override_problems(doc=None):
+    """The body-state override table: every face is a registry face selectable on every form of the state's coverage tier,
+    every state and clip fallback names a recipe clip playable on those forms, and the priorities ascend in file order."""
+    doc = doc or read(PRESENTATION/'state_overrides.json')
+    registry = read(LIB/'expressions/registry.json')['faces']
+    library = D.face_library()['models']
+    cfg = read(PRESENTATION/'coverage.json')
+    forms, tags = forms_and_tags()
+    clips, have = P.recipe()['clips'], P.form_clips()
+    basic = [f for f in forms if any(fnmatch.fnmatch(f, p) for p in cfg['basic_forms'])]
+    aquatic = set(cfg['aquatic_tags'])
+    tiers = {'all': forms, 'full': [f for f in forms if f not in basic], 'basic': basic,
+             'aquatic': [f for f in forms if tags[f] & aquatic]}
+    found = []
+
+    def selectable(face, where, tier_forms):
+        if face not in registry:
+            found.append(f'{where}: face {face!r} is not in the registry')
+            return
+        found.extend(f'{where}: {form} cannot select {face}' for form in tier_forms if face not in library[form]['selectable'])
+
+    last = 0
+    for state, row in doc['states'].items():
+        priority = row.get('priority')
+        if isinstance(priority, bool) or not isinstance(priority, int) or priority <= last:
+            found.append(f'state {state}: priority {priority!r} must ascend above {last}')
+        if isinstance(priority, int) and not isinstance(priority, bool):
+            last = priority
+        tier = row.get('forms', 'all')
+        if tier not in tiers:
+            found.append(f'state {state}: unknown coverage tier {tier!r}')
+            continue
+        for face in (row.get('face'), row.get('aquatic_face')):
+            if face:
+                selectable(face, f'state {state}', tiers[tier])
+        clip = row.get('clip')
+        if clip:
+            if clip not in clips:
+                found.append(f'state {state}: clip {clip!r} is not a recipe clip')
+            else:
+                found.extend(f'state {state}: {form} lacks the clip {clip}' for form in tiers[tier] if clip not in have[form])
+    for clip, face in doc['clip_faces'].items():
+        if clip not in clips:
+            found.append(f'clip_faces {clip}: not a recipe clip')
+            continue
+        selectable(face, f'clip_faces {clip}', [form for form in forms if clip in have[form]])
+    return found
+
+
 def problems(allow):
-    found = face_problems() + hold_problems() + selector_problems()
+    found = face_problems() + hold_problems() + state_override_problems() + selector_problems()
     pairs = identical_pairs()
     found += [f'faces {a} and {b} look exactly alike: keep one (the baseline lists the pairs that still exist)'
               for a, b in pairs if [a, b] not in allow['data']['identical_faces']]

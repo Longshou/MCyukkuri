@@ -205,7 +205,7 @@ class FaceGateTest {
 
     /** The face a broken mind holds is exempt from the gate in the arbiter, so it must read as no mood at all (never a smile, never a rung). */
     @Test void theBrokenMindsHeldFaceIsPlainAndExistsInEveryModel() throws Exception {
-        String held = io.github.longshou.mcyukkuri.mind.MindLife.HELD_FACE;
+        String held = StateOverrides.face("seizure");
         assertEquals(FaceMood.NEUTRAL, FaceMood.of(held));
         assertEquals(0f, FaceMood.valence(held));
         assertTrue(FaceMood.calming(held, FaceTier.Tier.LONG).isEmpty());

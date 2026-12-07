@@ -28,8 +28,6 @@ import net.minecraft.nbt.CompoundTag;
 /** Server presentation: fixed physical takeovers, persistent states, then actual running Goal order. */
 public final class PresentationArbiter {
     private static final String EMOTION_GOAL = "goal." + PresentationGoals.EMOTION.id();
-    /** The frozen face of a body stiffened by the cold (frost-rimmed closed eyes, chilled blue lips). */
-    private static final String STIFF_FACE = "frozen";
     private final PresentationAccess state;
     /** Server only: what the body recently felt, and how far above it a face may rise (FaceGate); {@link #face} sets how the face it returned counts. */
     private final FaceGate gate = new FaceGate();
@@ -75,7 +73,7 @@ public final class PresentationArbiter {
      * so it is logged now with the face the body still shows against the stiff face it declares.
      */
     public void noteLast(String name, String line) {
-        GameplayLog.event(state.owner(), "choreo", "beat={} face={} line={} declared={}", name, face("last"), line.isEmpty() ? "none" : line, STIFF_FACE);
+        GameplayLog.event(state.owner(), "choreo", "beat={} face={} line={} declared={}", name, face("last"), line.isEmpty() ? "none" : line, StateOverrides.face("stiff"));
     }
 
     /** Publishes the controls already advanced by the entity; no gameplay clocks or navigation writes. */
@@ -154,11 +152,9 @@ public final class PresentationArbiter {
         var temper = new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease());
         String held = e.mind().feeling().moodFace();
         if (held != null) gate.feed(held, now, temper);
-        boolean takeover = switch (source) {
-            case "panic", "shell", "agitation" -> true;
-            case "water_distress" -> e.waterDistress().phase() != WaterDistress.Phase.RECOVER;
-            default -> false;
-        };
+        boolean takeover = source.equals("water_distress")
+                ? StateOverrides.bypass(StateOverrides.waterState(e.waterDistress().phase().name()))
+                : StateOverrides.bypass(source);
         String shown = gate.limit(want, feeds, exempt || takeover, now, temper);
         if (!shown.equals(want))
             GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}",
@@ -166,23 +162,21 @@ public final class PresentationArbiter {
         return shown;
     }
 
-    /** A physical state's own face: the gate lets it through whatever the memory holds. */
-    private String physical(String face) { exempt = true; return face; }
+    /** A physical state's own face: the table says whether the gate lets it through whatever the memory holds. */
+    private String physical(String state) { exempt = StateOverrides.bypass(state); return StateOverrides.face(state); }
 
-    /** The face of a body held in the hand with no answer showing: crying or pleading from a pet that dreads its owner, uneasy from a wary
-     *  one, content from a trusting one that is calm, neutral otherwise; a hand that is not its owner's is the strange hand it always was. */
-    private static String carriedFace(YukkuriEntity e) {
+    /** A face value already chosen by the body (a leak, a mind hold, a clip's authored span): exempt from the gate. */
+    private String physicalFace(String face) { exempt = true; return face; }
+
+    /** The state of a body held in the hand with no answer showing: crying or pleading from a pet that dreads its owner, uneasy from a wary
+     *  one, content from a trusting one that is calm, plain otherwise; a hand that is not its owner's is the strange hand it always was. */
+    private static String carriedState(YukkuriEntity e) {
         var holder = e.operations().operator();
-        if (!e.pet().ownedBy(holder)) return "surprise";
-        double dread = SocialDisposition.ownerDread(e, holder);
-        float unease = e.mind().unease();
-        if (dread >= OwnerFear.PLEAD_DREAD) return "pin_cry";
-        if (dread >= OwnerFear.SHRINK_DREAD || unease >= BondLevels.UNEASE_CARE_LIMIT) return "teary_frown";
-        return SocialDisposition.ownerTie(e) >= .5 && unease < BondLevels.UNEASE_LOW_LIMIT ? "closed_smile" : "neutral";
+        return StateOverrides.carriedState(e.pet().ownedBy(holder), SocialDisposition.ownerDread(e, holder), e.mind().unease(), SocialDisposition.ownerTie(e));
     }
 
     /** The face of a state of the body (hunger, weakness), not of a feeling: it is not remembered as a low. */
-    private String baseline(String face) { feeds = false; return face; }
+    private String baseline(String state) { feeds = false; return StateOverrides.face(state); }
 
     private void publishMoment(String source) {
         var e = state.owner();
@@ -212,86 +206,83 @@ public final class PresentationArbiter {
         var e=state.owner();
         exempt=false;feeds=true;
         // A stiff body keeps its frost-rimmed closed eyes whatever else paints a face.
-        if(e.coldStiff())return physical(STIFF_FACE);
+        if(e.coldStiff())return physical("stiff");
         // A broken (非油症) mind holds one face from onset to death, over every other source (a hold, a clip, a blow, pain, hunger, dying).
-        if(e.mind().active())return physical(e.mind().heldFace());
+        if(e.mind().active())return physical("seizure");
         // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
         // A carried body shows its answer to a stroke or a word the same way.
         if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)
                 &&!state.reactionFace().isEmpty())return state.reactionFace();
         // A pinned body keeps its own pain, fear and sweetness faces through the normal arbiter (no forced closed-eye face).
-        if(e.operations().active()&&e.operations().pose()!=OperationLife.Pose.PIN)return physical(switch(e.operations().pose()){
-            case HAT_REMOVE->"teary";
-            case HAT_RETURN,RUB->"closed_smile";
-            case FIXED->!state.reactionFace().isEmpty()?state.reactionFace():"pressed_hidden";
-            case WRAPPED,HOOK->!state.reactionFace().isEmpty()?state.reactionFace():"pin_cry";
-            case VIBRATE,BOX->!state.reactionFace().isEmpty()?state.reactionFace():"surprise";
+        if(e.operations().active()&&e.operations().pose()!=OperationLife.Pose.PIN){
+            var pose=e.operations().pose();
+            String answer=state.reactionFace();
             // Squeezed in the hand it cries, but what is done to it there (a scold, a flick, its hat pulled off) shows its own answer.
-            case GRIP->!state.reactionFace().isEmpty()?state.reactionFace():"pressed_cry";
-            // Held up in the hand it settles by what it feels toward the one holding it (the sudden lift is a short surprise reaction of its own).
-            case LIFT->carriedFace(e);
-            case ASSIST->"cry";
-            // The still rump shown by a body that would not or could not dance: a hurt one cries through it, any other is shy.
-            case RUMP->RumpDancer.hurting(e)?"cry":"ashamed";
-            case SLIDE->!state.reactionFace().isEmpty()?state.reactionFace():"impact_teary";
-            case ROLL->"flick_dull";
-            default->"surprise";
-        });
+            if(!answer.isEmpty()&&switch(pose){case FIXED,WRAPPED,HOOK,VIBRATE,BOX,GRIP,SLIDE->true;default->false;})return physicalFace(answer);
+            return physical(switch(pose){
+                // Held up in the hand it settles by what it feels toward the one holding it (the sudden lift is a short surprise reaction of its own).
+                case LIFT->carriedState(e);
+                // The still rump shown by a body that would not or could not dance: a hurt one cries through it, any other is shy.
+                case RUMP->RumpDancer.hurting(e)?"operation.rump_hurting":"operation.rump_shy";
+                default->StateOverrides.operationState(pose.name());
+            });
+        }
         // Held under a predator's wing, the body cries through the hold on the hold clock; no other face interrupts it.
-        String pinnedFace=pinnedFace(e);
-        if(!pinnedFace.isEmpty())return physical(pinnedFace);
+        String pinnedState=pinnedState(e);
+        if(!pinnedState.isEmpty())return physical(pinnedState);
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
         // A body out of breath mid-fight pants through its fighting face; only a body at rest from the fight gasps teary (HD-04).
         if (e.species().catchingBreath() && !e.isInWaterOrBubble() && !e.fighting()
                 && (YukkuriAction.WATER_GASP.id().equals(clip) || e.predatorFlying() && e.species().sprintRequested()
                     || e.onGround() && (YukkuriAction.WADDLE.id().equals(clip) || YukkuriAction.RUN.id().equals(clip))))
-            return physical("teary_pant"); // The face library plays both authored tear frames.
+            return physical("breathless"); // The face library plays both authored tear frames.
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying())
-            return physical(ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f));
+            return physicalFace(ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f));
         // Only ready and win lock the authored sumo face; shove and push-out let the pushed-back body show its varied reaction face (the pusher still gets smug from group_sumo_push).
         if(YukkuriAction.sumoFixedFace(clip)&&!e.body().dying())
-            return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"smug");
+            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
         if(YukkuriAction.COUGH_MUKYU.id().equals(clip))
-            return physical(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"teary"));
+            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
         if(YukkuriAction.SNEEZE_C.id().equals(clip))
-            return physical(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"neutral"));
+            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
         if((YukkuriAction.COLD_THAW.id().equals(clip)||YukkuriAction.COLD_CURL.id().equals(clip))&&!e.body().dying())
-            return physical(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"cold"));
+            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
         if(YukkuriAction.STAMP.id().equals(clip))
-            return physical(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"angry"));
+            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
         if(YukkuriAction.REJECT_OR_SPIT.id().equals(clip)||YukkuriAction.SPIT_ALONE.id().equals(clip))
-            return physical(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"distaste_grimace"));
+            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
         if (clip.equals(e.life().braidMealClip()))
-            return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, "look_down");
+            return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip));
         if (clip.equals(Behaviors.BIN_SNIFF) || clip.equals(Behaviors.BIN_NOSE_IN) || clip.equals(YukkuriAction.BIN_NOSE_IN_TAIL.id()))
-            return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, "neutral");
+            return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip));
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
-            return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, "smug");
+            return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip));
         if(e.getBehaviorId().equals(Behaviors.ALICE_WATCH)||e.getBehaviorId().equals(Behaviors.ALICE_APPROACH))return e.getExpressionId();
         // F14 self-offering GIVE / dedicate(): stat-chosen moment row is the single face authority, exempt from FaceGate and overriding poison/hurt/dying.
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
-            return physical(Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace()));
+            return physicalFace(Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace()));
         String reaction=state.reactionFace();
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction;
-        if(e.body().dying())return physical("blank_cry");
+        if(e.body().dying())return physical("death");
         String leakFace=e.mind().leakFace();
-        if(!leakFace.isEmpty())return physical(leakFace);
+        if(!leakFace.isEmpty())return physicalFace(leakFace);
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
-        if(e.body().condition().needsPainExpression()&&!e.fightsOn())return physical("cry");
-        if(e.life().spicyTicks()>0)return physical("teary_tongue");
+        if(e.body().condition().needsPainExpression()&&!e.fightsOn())return physical("pain");
+        if(e.life().spicyTicks()>0)return physical("spicy");
         String linger=state.lingerFace();
         if(!linger.isEmpty()&&!angerOnFlight(e,linger))return linger;
         if (source.equals("water_distress")) {
             var phase = e.waterDistress().airbornePlunge() ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
-            if (e.profile().aquatic()) return aquaticWaterFace(phase);
+            if (e.profile().aquatic()) return StateOverrides.waterFace(true, phase.name());
             return ExpressionClips.sample(e.subspecies().assetId(), clip,
-                    Math.max(0, e.level().getGameTime() - start) / 20f, nonAquaticWaterFace(phase));
+                    Math.max(0, e.level().getGameTime() - start) / 20f, StateOverrides.waterFace(false, phase.name()));
         }
         // The published emotion row and the last frame of a flight precede the drain, weakness and resting faces.
         if (!source.equals(EMOTION_GOAL) && !source.equals("panic")) {
-            String mood = e.mind().face("neutral");
-            if (!mood.equals("neutral") && !angerOnFlight(e, mood)) return mood;
+            String rest = StateOverrides.face("rest");
+            String mood = e.mind().face(rest);
+            if (!mood.equals(rest) && !angerOnFlight(e, mood)) return mood;
         }
         // What the body is doing right now keeps its own face; hunger, tiredness and mild injury do not repaint it.
         String activity = e.activityFace();
@@ -301,11 +292,11 @@ public final class PresentationArbiter {
         if(e.aftermathDrain()>0&&e.life().mealTicks()==0)switch(e.getBehaviorId()) {
             case Behaviors.FLEE, Behaviors.BOAT_ALARM_WAIT, Behaviors.ESCAPE_WATER, Behaviors.HAT_SLIPPING, Behaviors.SHELL_RETRACT,
                  Behaviors.PAIRING, Behaviors.HEAT_RELIEF, Behaviors.ALICE_ACT, Behaviors.RAPEM_HELD -> {}
-            default -> { return baseline(e.aftermathDrain()==1?"teary":"blank_frown"); }
+            default -> { return baseline(e.aftermathDrain()==1?"aftermath.teary":"aftermath.blank"); }
         }
-        if(e.body().weak()||e.settlement().society().dejected())return baseline("teary");
+        if(e.body().weak()||e.settlement().society().dejected())return baseline("weak");
         if (!e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING)
-            return baseline(e.life().energy() <= 25 ? "sleepy" : "teary");
+            return baseline(e.life().energy() <= 25 ? "tired.sleepy" : "tired.teary");
         switch(e.getBehaviorId()){
             case Behaviors.TOILET,Behaviors.GROUND_TOILET,Behaviors.BOAT_TOILET,Behaviors.TOILET_ACCIDENT,
                  Behaviors.FIRST_TOILET_ASSIST,Behaviors.FIRST_TOILET_WAIT,Behaviors.FIRST_TOILET_STIMULATED->{clip=e.getBehaviorId();start=e.getBehaviorStartTick();}
@@ -318,7 +309,7 @@ public final class PresentationArbiter {
         String quiet = e.mind().fadingFace();
         String row = e.getExpressionId();
         return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,
-                quiet != null && row.equals("neutral") ? quiet : row);
+                quiet != null && row.equals(StateOverrides.face("rest")) ? quiet : row);
     }
 
     /** A body bolting or in a threat response never wears an angry face (HD-04): a held fierce or puff beat yields to the fright. */
@@ -446,7 +437,7 @@ public final class PresentationArbiter {
         return new Presentation(() -> {
             // The water clock still records immersion and damage. A returning flier uses its real wings,
             // not the generic swimmer's hand bones (which are a predator's side locks).
-            if (presentPredatorFlight(state)) { state.expression("teary"); return; }
+            if (presentPredatorFlight(state)) { state.expression(StateOverrides.face("water.flight")); return; }
             boolean airborne = e.waterDistress().airbornePlunge();
             String distress = airborne ? Behaviors.HAT_SLIPPING : e.waterDistress().activity();
             state.behavior(distress);
@@ -460,49 +451,31 @@ public final class PresentationArbiter {
                     : distress.equals(Behaviors.WATER_STRUGGLE) ? waterStruggle(e) : EcologyPresentation.action(distress));
             state.animationStart(pose != null ? pose.startTick() : e.waterDistressStartTick());
             var phase = airborne ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
-            state.expression(e.profile().aquatic() ? aquaticWaterFace(phase) : nonAquaticWaterFace(phase));
+            state.expression(StateOverrides.waterFace(e.profile().aquatic(), phase.name()));
             return;
         });
     }
 
-    private static String aquaticWaterFace(WaterDistress.Phase phase) {
-        return switch (phase) {
-            case IMPACT -> "surprise";
-            case EXHAUSTED -> "teary_pant";
-            case RECOVER -> "closed_smile";
-            default -> "neutral";
-        };
-    }
-
-    private static String nonAquaticWaterFace(WaterDistress.Phase phase) {
-        return switch (phase) {
-            case IMPACT, STRUGGLE -> "horrified";
-            case EXHAUSTED -> "pin_cry";
-            case RECOVER -> "teary";
-            default -> "horrified";
-        };
-    }
-
-    /** The face of a body in a predator's pin or in its play hold: the closed-eye impact_teary bridges the first half second
-     *  (no eye jump from a running cry), then one pin_cry is held through the whole repetitive struggle. */
-    private static String pinnedFace(YukkuriEntity e) {
+    /** The state of a body in a predator's pin or in its play hold: the closed-eye impact bridges the first half second
+     *  (no eye jump from a running cry), then one pin cry is held through the whole repetitive struggle; "" when free. */
+    private static String pinnedState(YukkuriEntity e) {
         float held = Pin.heldTicks(e);
         if (held < 0) held = ParentCarry.predatorHeldTicks(e);
-        return held < 0 ? "" : held < 10 ? "impact_teary" : "pin_cry";
+        return StateOverrides.pinnedState(held);
     }
 
     private static Presentation panic(PresentationAccess state, int panicTicks) {
         var e = state.owner();
         return new Presentation(() -> {
             // The panic owns nothing under a predator's hold: the body strains in place instead of running.
-            String pinned = pinnedFace(e);
+            String pinned = pinnedState(e);
             if (!pinned.isEmpty()) {
-                state.animation(YukkuriAction.STRUGGLE);
-                state.expression(pinned);
+                state.animation(YukkuriAction.byId(StateOverrides.clip(pinned)).orElseThrow());
+                state.expression(StateOverrides.face(pinned));
                 state.behavior(Behaviors.FLEE);
                 return;
             }
-            if (presentPredatorFlight(state)) { state.expression("surprise"); return; }
+            if (presentPredatorFlight(state)) { state.expression(StateOverrides.face("panic.flight")); return; }
             var seal = e.status().reactions().threat().seal();
             if (seal.pressing() && seal.finishingThreatSeal()) {
                 state.animation(EcologyPresentation.action(Behaviors.NEST_PRESS));
@@ -513,7 +486,7 @@ public final class PresentationArbiter {
             if (!shell && !e.isInWaterOrBubble() && e.status().reactions().threat().flight().cornered(e.getLastHurtByMob())) {
                 state.behavior(Behaviors.THREAT_HIDE);
                 state.animation(EcologyPresentation.action(Behaviors.THREAT_HIDE));
-                state.expression("teary");
+                state.expression(StateOverrides.face("panic.cornered"));
                 return;
             }
             if (!shell) {
@@ -551,7 +524,7 @@ public final class PresentationArbiter {
         var e = state.owner();
         return new Presentation(() -> {
             // Keep the animation/start already sampled by ShellRetraction.tick.
-            state.expression("neutral");state.behavior(Behaviors.SHELL_RETRACT);return;
+            state.expression(StateOverrides.face("shell"));state.behavior(Behaviors.SHELL_RETRACT);return;
         });
     }
 
@@ -676,8 +649,8 @@ public final class PresentationArbiter {
         state.behavior(behavior);
         state.expression(EcologyPresentation.expression(e,
                 !state.reactionFace().isEmpty() ? state.reactionFace()
-                        : e.body().dying() ? "blank_cry" : e.mind().face(e.body().weak() ||
-                        e.settlement().society().dejected() ? "teary" : "neutral")));
+                        : e.body().dying() ? StateOverrides.face("death") : e.mind().face(e.body().weak() ||
+                        e.settlement().society().dejected() ? StateOverrides.face("weak") : StateOverrides.face("rest"))));
     }
 
     /**

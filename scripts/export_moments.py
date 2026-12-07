@@ -12,6 +12,8 @@ SOURCE = ROOT/'standards/yukkuri-library/presentation/moments.json'
 TARGET = ASSETS/'yukkuri_presentation/moments.json'
 HOLDS_SOURCE = ROOT/'standards/yukkuri-library/presentation/holds.json'
 HOLDS_TARGET = ASSETS/'yukkuri_presentation/holds.json'
+STATE_SOURCE = ROOT/'standards/yukkuri-library/presentation/state_overrides.json'
+STATE_TARGET = ASSETS/'yukkuri_presentation/state_overrides.json'
 RECIPE = ROOT/'standards/yukkuri-library/motions/variants/lore/recipe.json'
 FACT_KEYS = ('stage', 'state', 'band', 'witnessed', 'relation', 'capability')
 STAGES = ('young', 'adult')
@@ -152,7 +154,10 @@ def main():
     data['clip_bases'] = clip_bases()
     emit(TARGET, data, args.check)
     emit(HOLDS_TARGET, validate_holds(read(HOLDS_SOURCE)), args.check)
-    print(f'Moments: {len(data["moments"])} rows and the hold bands '+('verified' if args.check else 'exported'))
+    states = read(STATE_SOURCE)
+    emit(STATE_TARGET, states, args.check)
+    print(f'Moments: {len(data["moments"])} rows, the hold bands and {len(states["states"])} body states '
+          + ('verified' if args.check else 'exported'))
 
 
 if __name__ == '__main__':

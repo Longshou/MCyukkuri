@@ -3,13 +3,13 @@ package io.github.longshou.mcyukkuri.client;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.longshou.mcyukkuri.client.ParentCarryPresentation.MouthFace;
-import io.github.longshou.mcyukkuri.mind.MindLife;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import org.junit.jupiter.api.Test;
 
 /** Client carry face override: a broken mother's held raving face wins in every mouth-carry state; ordinary carriers keep yawn/cheek_puff. */
 class ParentCarryPresentationTest {
     @Test void heldRavingFaceWinsInEveryMouthCarryState() {
-        String rave = MindLife.HELD_FACE;
+        String rave = StateOverrides.face("seizure");
         assertEquals(rave, MouthFace.resolve(rave, 0f, 0f));
         assertEquals(rave, MouthFace.resolve(rave, 0f, .5f));
         assertEquals(rave, MouthFace.resolve(rave, 0f, 1f));

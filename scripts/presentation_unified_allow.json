@@ -113,9 +113,6 @@
   "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/ExpressionClips.java": {
    "face-chain": 2
   },
-  "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": {
-   "face-chain": 50
-  },
   "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/WaitImpatienceRule.java": {
    "face-chain": 3
   },

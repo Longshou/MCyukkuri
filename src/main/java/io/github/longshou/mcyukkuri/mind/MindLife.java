@@ -72,8 +72,6 @@ public final class MindLife {
     private static final float BETRAYED_HOPE = .5f;
     /** Ticks at the top before the mind breaks; the course after it (frenzy, withering, death) is {@link NonYukkuriCourse}. */
     public static final int ONSET_TICKS = 1200;
-    /** The one face a broken mind wears from onset to death: glazed eyes, open raving mouth (the arbiter holds it over every other face). */
-    public static final String HELD_FACE = "non_yukkuri_rave";
     private static final long PREVENTION_TICKS = 72000;
     /** One game day: how long an event-identity high-water mark stays active for shock deduplication (docs/features/behavior-and-mind.md). */
     private static final long EVENT_DEDUPE_TTL = 24000;
@@ -459,8 +457,6 @@ public final class MindLife {
         if (!nonYukkuri() || event == null || event.isEmpty() || event.equals("non_yukkuri")) return event;
         return pick("non_yukkuri", "afraid");
     }
-    /** The face a broken mind holds; the arbiter shows it above every other source, so nothing needs to check it (see {@link #HELD_FACE}). */
-    public String heldFace() { return HELD_FACE; }
     /** Locked in the motionless lock-up: a broken body says nothing then (only its dying cry is let through). */
     public boolean muted() { return nonYukkuri() && rigid && !entity.body().dying(); }
     /** The resting face when nothing else is shown. */
