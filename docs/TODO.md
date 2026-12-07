@@ -12,6 +12,7 @@
 | 捕食种大巢：配对筑巢、亲子同睡（设计＋美术） | `.worktrees/wp-pred-nest-family` | predator/NestBuild, CanopySite, NestOccupancy, CareBlock nest model, 05_weather_predators.py |
 | 美术：捕食种压制猎物与猎物被压挣扎 | `.worktrees/wp-art-pred-mantle` | predator motion sources (lore predator), prey struggle clip |
 | 演出统一 P3b：悲伤族反应迁移 | `.worktrees/wp-pres-p3-sad` | Java reaction call sites (sad family), standards/yukkuri-library/presentation/moments.json, scripts/presentation_unified_allow.json |
+| 工具：待你查看页打开时不弹终端、不跳排版 | `.worktrees/wp-inbox-flash` | scripts/playtest_list.py, preview/review/playtest.js, preview/review/verdicts.css, scripts/preview.py |
 
 ## 计划与优先级（12-05）
 
