@@ -7,6 +7,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.component.Interrupt;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyDutyMath;
 import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.Duty.End;
@@ -520,7 +522,7 @@ public final class DenSeal {
                 if (!callers.isEmpty()) {
                     var danger = y.status().reactions().threat().source();
                     if (danger != null && y.distanceToSqr(danger) <= 256) {
-                        y.showReaction("teary", "afraid", FaceTier.Tier.SHORT);
+                        Performances.play(y, "fear.den_sealed", Facts.of("afraid"));
                         refuse(screen, "afraid");
                         return false;
                     }

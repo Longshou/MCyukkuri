@@ -88,6 +88,41 @@ class Holds(unittest.TestCase):
             export_moments.validate_holds(bad)
 
 
+class Selector(unittest.TestCase):
+    def data(self):
+        return copy.deepcopy(D.moments())
+
+    def test_current_selector_is_clean(self):
+        self.assertEqual(C.selector_problems(), [])
+
+    def test_a_requested_id_missing_from_the_data_is_flagged(self):
+        found = C.selector_problems(doc=self.data(), requested={'fear.unknown': ['x/A.java']})
+        self.assertIn('fear.unknown: requested by x/A.java, but not in the performances', found)
+
+    def test_a_data_id_no_call_requests_is_flagged(self):
+        doc = self.data()
+        doc['performances']['fear.unused'] = {'family': 'fear', 'rows': [{'row': 'fear_default'}]}
+        found = C.selector_problems(doc=doc, requested={})
+        self.assertIn('fear.unused: no Performances.play call requests it', found)
+
+    def test_a_last_row_with_a_condition_is_flagged(self):
+        doc = self.data()
+        doc['performances']['fear.cower']['rows'][-1]['when'] = {'stage': 'young'}
+        found = C.selector_problems(doc=doc, requested={key: ['x'] for key in doc['performances']})
+        self.assertIn('fear.cower: no unconditional last row, so the selector can miss', found)
+
+    def test_an_unknown_family_is_flagged(self):
+        doc = self.data()
+        doc['performances']['fear.cower']['family'] = 'rage'
+        found = C.selector_problems(doc=doc, requested={key: ['x'] for key in doc['performances']})
+        self.assertIn("fear.cower: family 'rage' is not in the families", found)
+
+    def test_the_semantic_argument_reads_every_literal_of_a_ternary(self):
+        ids = C.requested_ids()
+        self.assertIn('fear.boxed_shock', ids)
+        self.assertIn('fear.boxed_cry', ids)
+
+
 class ClipSchema(unittest.TestCase):
     def recipe(self):
         return {'groups': {'all': ['*'], 'tail': ['chen']},

@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.mind;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import net.minecraft.world.level.biome.Biome;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
@@ -662,7 +664,7 @@ public final class MindLife {
         put("lonely", rate);
         if (!lonely) {
             lonely = true;
-            entity.showReaction("cry", entity.family().disowned() ? "afraid" : pick("lost_parent", "afraid"), FaceTier.Tier.MEDIUM);
+            Performances.play(entity, "fear.lost_parent", Facts.of(entity.family().disowned() ? "afraid" : pick("lost_parent", "afraid")));
             GameplayLog.limited(entity, "mind", "lonely", 24000, "alone {} ticks, lonely +{}/min (unease {})",
                     aloneTicks, Math.round(rate * 10) / 10f, Math.round(unease));
         }

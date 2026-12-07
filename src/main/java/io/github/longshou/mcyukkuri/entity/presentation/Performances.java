@@ -1,0 +1,39 @@
+package io.github.longshou.mcyukkuri.entity.presentation;
+
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * The one entry of a performance: the body, a semantic id and its facts. The selector (simply {@code moments.json}) picks the row;
+ * Java writes no face, clip, tick or tier. A form that cannot play the row's clip descends the fallback chain (clip base, then the
+ * family's default row, then idle with the family's face); in this package the chain is only recorded, so nothing visible changes.
+ */
+public final class Performances {
+    private static final Set<String> FALLBACKS = ConcurrentHashMap.newKeySet();
+
+    public static boolean play(YukkuriEntity body, String semantic, Facts facts) {
+        String family = Moments.performanceFamily(semantic);
+        String row = Moments.performanceRow(semantic, facts);
+        if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
+        return body.showPerformance(row, Moments.face(row, 0, Moments.familyFace(family)), facts.line(), facts.listener());
+    }
+
+    /** One line per form and row (a missing clip is a data gap, not a per-call event). */
+    private static void fallback(YukkuriEntity body, String semantic, String row, String family) {
+        String target = target(body.assetId(), Moments.clip(row), family);
+        if (FALLBACKS.add(body.assetId()+'|'+row))
+            GameplayLog.event(body, "presentation", "presentation_fallback semantic={} row={} form={} target={}",
+                    semantic, row, body.assetId(), target);
+    }
+
+    private static String target(String asset, String clip, String family) {
+        for (String base = Moments.clipBase(clip); !base.isEmpty(); base = Moments.clipBase(base))
+            if (ExpressionClips.hasClip(asset, base)) return "clip_base:"+base;
+        String row = Moments.familyDefault(family);
+        return ExpressionClips.hasClip(asset, Moments.clip(row)) ? "family_default:"+row : "idle:"+Moments.familyFace(family);
+    }
+
+    private Performances() {}
+}

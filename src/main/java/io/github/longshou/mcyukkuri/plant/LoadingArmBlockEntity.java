@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.plant;
 import io.github.longshou.mcyukkuri.entity.SceneHold;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
@@ -333,7 +335,7 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
         seatY0 = curY;
         timer = 0;
         phase = Phase.TRIAL;
-        body.showReaction("surprise", "afraid", FaceTier.Tier.MEDIUM);
+        Performances.play(body, "fear.grabbed", Facts.of("afraid"));
         setChanged();
     }
 
@@ -342,7 +344,7 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
         if (body == null) { claw.setClosed(false); endRun(); return; }
         if (!stepUp(seatY0 + TRIAL_LIFT)) return;
         if (timer == 0) GameplayLog.event(body, PlantKeys.LOG, "arm_trial");
-        if (timer % 20 == 0) body.showReaction("surprise", "afraid", FaceTier.Tier.MEDIUM);
+        if (timer % 20 == 0) Performances.play(body, "fear.grabbed", Facts.of("afraid"));
         if (++timer >= TRIAL_TICKS) { phase = Phase.CARRY; timer = 0; }
     }
 

@@ -192,7 +192,8 @@ public final class PresentationArbiter {
             String candidate = Moments.select("groups", e.getBehaviorId(), EcologyPresentation.moment(e.getBehaviorId()));
             if (!candidate.equals("fallback_idle") && e.getAnimationId().equals(Moments.clip(candidate))) id = candidate;
             else if (state.reactionTicks() > 0) {
-                candidate = Moments.select("reactions", state.reactionEvent(), "fallback_idle");
+                String selected = state.reactionMoment();
+                candidate = selected.isEmpty() ? Moments.select("reactions", state.reactionEvent(), "fallback_idle") : selected;
                 if (!candidate.equals("fallback_idle") && e.getAnimationId().equals(Moments.clip(candidate))) id = candidate;
             }
         }

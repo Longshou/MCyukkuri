@@ -16,12 +16,14 @@ Checks:
   coverage presentation/coverage.json tiers: the full forms are the recipe group `breeding`; every full form can play every row it
            can request; every aquatic form can play every aquatic row. A row a basic form cannot play directly is reported as a
            fallback row, not a gap.
-Not checked yet: that every semantic id is reachable by the selector (there is no selector until Performances.play), and the
-calming ladder read from the registry (Java still reads FaceMood.calming).
+  selector every semantic id is passed by a literal `Performances.play` call and every such literal names a semantic id; each id
+           ends with an unconditional row, so the selector finds a row for every combination of facts.
+Not checked yet: the calming ladder read from the registry (Java still reads FaceMood.calming).
 """
 import argparse
 import fnmatch
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from functools import lru_cache
@@ -96,6 +98,72 @@ def hold_problems():
     except (ValueError, KeyError) as error:
         return [f'holds.json: {error}']
     return []
+
+
+# ---- the selector --------------------------------------------------------------------------------------------------------------
+
+PLAY = 'Performances.play('
+
+
+def call_arguments(text, start):
+    """The top-level arguments of the call whose opening parenthesis ends at `start` (string literals stay whole)."""
+    args, depth, current, i = [], 1, [], start
+    while i < len(text):
+        char = text[i]
+        if char == '"':
+            j = i+1
+            while j < len(text) and text[j] != '"':
+                j += 2 if text[j] == '\\' else 1
+            current.append(text[i:j+1])
+            i = j+1
+            continue
+        if char == '(':
+            depth += 1
+        elif char == ')':
+            depth -= 1
+            if depth == 0:
+                args.append(''.join(current))
+                return args
+        elif char == ',' and depth == 1:
+            args.append(''.join(current))
+            current = []
+            i += 1
+            continue
+        current.append(char)
+        i += 1
+    return args
+
+
+def requested_ids():
+    """{semantic id: files} of every string literal Java passes as the semantic argument of `Performances.play`."""
+    out = defaultdict(list)
+    for path in D.java_files():
+        text = D.java_text(path)
+        for match in re.finditer(re.escape(PLAY), text):
+            args = call_arguments(text, match.end())
+            if len(args) < 2:
+                continue
+            for literal in re.findall(r'"([^"\\]*)"', args[1]):
+                out[literal].append(D.rel(path))
+    return out
+
+
+def selector_problems(doc=None, requested=None):
+    """Every id is requested by a call site and every request resolves; every id has an unconditional row (the selector never misses)."""
+    doc = doc or D.moments()
+    data, families = doc['performances'], doc['families']
+    requested = requested if requested is not None else requested_ids()
+    found = []
+    for semantic in sorted(set(requested) - set(data)):
+        found.append(f'{semantic}: requested by {" and ".join(sorted(set(requested[semantic])))}, but not in the performances')
+    for semantic in sorted(set(data) - set(requested)):
+        found.append(f'{semantic}: no Performances.play call requests it')
+    for semantic, entry in data.items():
+        if not entry['rows'] or 'when' in entry['rows'][-1]:
+            found.append(f'{semantic}: no unconditional last row, so the selector can miss')
+        if entry['family'] not in families:
+            found.append(f'{semantic}: family {entry["family"]!r} is not in the families')
+    return found
 
 
 # ---- clips and coverage --------------------------------------------------------------------------------------------------------
@@ -208,7 +276,7 @@ def coverage(rows=None, cfg=None):
 
 
 def problems(allow):
-    found = face_problems() + hold_problems()
+    found = face_problems() + hold_problems() + selector_problems()
     pairs = identical_pairs()
     found += [f'faces {a} and {b} look exactly alike: keep one (the baseline lists the pairs that still exist)'
               for a, b in pairs if [a, b] not in allow['data']['identical_faces']]

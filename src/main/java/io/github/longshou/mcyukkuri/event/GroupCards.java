@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.event;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -137,7 +139,7 @@ public final class GroupCards {
         level.playSound(null, at, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 1f, .7f);
         for (var resident : residents) {
             if (resident.getHealth() > 3) resident.hurt(level.damageSources().generic(), 1 + resident.getRandom().nextInt(2));
-            resident.mind().felt(EmotionEvent.FRIGHTENED); resident.showReaction("cry", "afraid", FaceTier.Tier.MEDIUM);
+            resident.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(resident, "fear.collapse", Facts.of("afraid"));
             resident.life().navigate(shelter.entrance(), 1.4, false);
         }
         var ids = residents.stream().limit(6).map(YukkuriEntity::getUUID).toList();

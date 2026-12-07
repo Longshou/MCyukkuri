@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -281,7 +283,7 @@ public final class LeaderSuccession {
             }
         } else {
             member.mind().felt(EmotionEvent.FRIGHTENED);
-            member.showReaction("surprise", "afraid", FaceTier.Tier.MEDIUM);
+            Performances.play(member, "fear.leader_news", Facts.of("afraid"));
         }
         group.commons.note(((ServerLevel) member.level()).getGameTime(), "leader_news", member.getUUID(), source);
         data.setDirty();

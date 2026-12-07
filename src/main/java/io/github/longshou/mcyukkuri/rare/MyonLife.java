@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.dialogue.SpeechQuirk;
 import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -158,7 +160,11 @@ public final class MyonLife {
         foe = attacker.getUUID(); foeTicks = FOE_MEMORY;
         if(fresh)GameplayLog.event(entity,"myon","foe selected #{} uuid={}; armed={} health={}/{} memory={}",
                 attacker.getId(),attacker.getUUID(),kanroken,entity.getHealth(),entity.getMaxHealth(),foeTicks);
-        if (fresh) { if (!kanroken) entity.mind().felt(EmotionEvent.FRIGHTENED); entity.showReaction("angry", kanroken ? "kanroken_draw" : "afraid", FaceTier.Tier.SHORT); }
+        if (fresh) {
+            if (!kanroken) entity.mind().felt(EmotionEvent.FRIGHTENED);
+            if (kanroken) entity.showReaction("angry", "kanroken_draw", FaceTier.Tier.SHORT);
+            else Performances.play(entity, "fear.myon_draw", Facts.of("afraid"));
+        }
     }
     private LivingEntity foeEntity() {
         if (foe == null || !(entity.level() instanceof ServerLevel level)) return null;

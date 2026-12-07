@@ -4,12 +4,14 @@
 
 `behaviors`、`reactions`、`groups` 把现有语义 ID 映射到演出行；`conditions` 是身体状态优先表情，`predator_faces` 保留捕食种的显式表情映射。`face_condition` 支持移动状态与如厕急迫状态，`condition_face` 为条件成立时的表情。空表情序列沿用当前身体状态与片段表情。
 
+`families` 给每个情绪族一个默认脸与默认行（`face`、`default`）；`performances` 把语义 ID 按固定事实词表选到演出行：事实为 `stage`（成长阶段）、`state`（身体状态）、`band`（数值档）、`witnessed`（目击）、`relation`（关系）与 `capability`（能力标签），按 `when` 顺序取第一条匹配，最后一条不带 `when`，任何事实组合都有行。被语义 ID 选中的行可写 `hold`（停留档 `SHORT`／`MEDIUM`／`LONG`）与 `bound`（覆盖当时正显示的别的脸）；`loop` 行的反应停留取个人档位。导出时另写 `clip_bases`：片段的共享回退动作。
+
 运行 `scripts/export_moments.py` 导出（同时导出 `holds.json`），`--check` 只检查引用及导出一致性。表情复用既有全模型覆盖检查。运行 `scripts/preview.py moment wet_relief` 生成实时播放链接，`--decision <问题>` 登记待查看。用 `scripts/preview.py kit` 查看动作、表情、演出行与符号目录。启动服务和查看演出的方法见[放映室说明](../../../preview/README.md)。
 
 符号显示规则见[日常生态](../../../docs/features/care-and-life.md#日常生态)。粒子与声音在服务端步开始时触发。演出只观察既有行为，不决定实际移动或行为成功。
 
 ## 原子与装配
 
-演出由几种原子装配而成，每种只在一处定义：脸在 `../expressions/registry.json`（`family` 情绪族、`situation` 身体情境、`rung` 梯子档位；B 帧跟随 A 帧、不另写），动作片段的长度、循环与标记点只由片段数据给出（`YukkuriAction` 不存时长与循环，读 `ClipMarkers`），片段能力门 `requires` 与回退 `base` 在 lore 配方里（见[世界观动作](../motions/variants/lore/README.md#制作与导出)），脸的停留三档范围与平静回落窗口在 `holds.json`（`FaceTier` 读它，Java 不写档位数字），覆盖级别在 `coverage.json`。装配（演出行）把片段、tempo、幅度、脸时间线与提示排成步骤；代码只表达“什么情绪族、什么情境”和当时的事实，不写脸、片段、时长或档位的字面量。
+演出由几种原子装配而成，每种只在一处定义：脸在 `../expressions/registry.json`（`family` 情绪族、`situation` 身体情境、`rung` 梯子档位；B 帧跟随 A 帧、不另写），动作片段的长度、循环与标记点只由片段数据给出（`YukkuriAction` 不存时长与循环，读 `ClipMarkers`），片段能力门 `requires` 与回退 `base` 在 lore 配方里（见[世界观动作](../motions/variants/lore/README.md#制作与导出)），脸的停留三档范围与平静回落窗口在 `holds.json`（`FaceTier` 读它，Java 不写档位数字），覆盖级别在 `coverage.json`。装配（演出行）把片段、tempo、幅度、脸时间线与提示排成步骤；代码只表达“什么情绪族、什么情境”和当时的事实，不写脸、片段、时长或档位的字面量。统一入口 `Performances.play(身体, 语义 ID, 事实)` 按事实词表选行并播放；形态缺少片段时依次退到片段的 `base`、族的默认行、idle 与族默认脸，目前只记一条 `presentation_fallback` 日志，不改变可见表现。
 
-覆盖按形态分级（用户 12-07 裁决）：完整形态要能播放自己能请求的每一行；家油与缩减体型（稀毛、歪脸、豆形）只要求共享基础动作与情绪族默认行，其余走回退链、不算缺口；水生专属动作只要求水生形态，其他形态不请求（由行为层判定）。`scripts/check_presentation.py --check` 检查脸的 family／rung 与 Java 情绪表一致、无完全相同的脸、`requires`／`base`、各形态片段与标签一致和这三级覆盖，`--report` 打印各级数字；Java 侧 `check_architecture.py --only presentation-literal` 阻止共享层以外新增脸、tick、档位字面量，基线都在 `scripts/presentation_unified_allow.json`，只减不增。
+覆盖按形态分级（用户 12-07 裁决）：完整形态要能播放自己能请求的每一行；家油与缩减体型（稀毛、歪脸、豆形）只要求共享基础动作与情绪族默认行，其余走回退链、不算缺口；水生专属动作只要求水生形态，其他形态不请求（由行为层判定）。`scripts/check_presentation.py --check` 检查脸的 family／rung 与 Java 情绪表一致、无完全相同的脸、`requires`／`base`、各形态片段与标签一致、语义 ID 的选择器可达（每个 ID 都有字面量调用、每个调用都有数据、每个 ID 以无 `when` 的末行收尾）和这三级覆盖，`--report` 打印各级数字；Java 侧 `check_architecture.py --only presentation-literal` 阻止共享层以外新增脸、tick、档位字面量，基线都在 `scripts/presentation_unified_allow.json`，只减不增。

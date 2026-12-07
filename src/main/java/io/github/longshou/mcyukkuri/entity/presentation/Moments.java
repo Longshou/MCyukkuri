@@ -38,6 +38,37 @@ public final class Moments {
     }
     public static JsonObject row(String id) { return DATA.getAsJsonObject("moments").getAsJsonObject(id); }
     public static String clip(String id) { return row(id).getAsJsonArray("steps").get(0).getAsJsonObject().get("clip").getAsString(); }
+    /** The family of a semantic performance id. */
+    public static String performanceFamily(String semantic) {
+        return DATA.getAsJsonObject("performances").getAsJsonObject(semantic).get("family").getAsString();
+    }
+    /** The row a semantic id and the body's facts select: the first row whose {@code when} it matches, else the unconditional one. */
+    public static String performanceRow(String semantic, Facts facts) {
+        for (var value : DATA.getAsJsonObject("performances").getAsJsonObject(semantic).getAsJsonArray("rows")) {
+            var spec = value.getAsJsonObject();
+            if (!spec.has("when") || facts.matches(spec.getAsJsonObject("when"))) return spec.get("row").getAsString();
+        }
+        throw new IllegalStateException("No row for performance " + semantic);
+    }
+    /** The hold tier a row writes; the entity turns it into the individual's stay. */
+    public static String hold(String id) { return row(id).get("hold").getAsString(); }
+    /** Whether a row plays a clip that loops: it then stays for the hold instead of its clip length. */
+    public static boolean loop(String id) { return row(id).get("loop").getAsBoolean(); }
+    /** Whether the row's beat replaces or keeps what is shown meanwhile. */
+    public static boolean bound(String id) { var value = row(id).get("bound"); return value != null && value.getAsBoolean(); }
+    /** The face a family shows when a row paints none. */
+    public static String familyFace(String family) {
+        return DATA.getAsJsonObject("families").getAsJsonObject(family).get("face").getAsString();
+    }
+    /** The row a family descends to when a row's clip cannot play on the form. */
+    public static String familyDefault(String family) {
+        return DATA.getAsJsonObject("families").getAsJsonObject(family).get("default").getAsString();
+    }
+    /** The shared base action of a clip, or "" when it names none. */
+    public static String clipBase(String clip) {
+        var value = DATA.getAsJsonObject("clip_bases").get(clip);
+        return value == null ? "" : value.getAsString();
+    }
     public static int ticks(String id) { return Math.max(1, (int)Math.ceil(duration(id)*20)); }
     public static float duration(String id) {
         float duration = 0;

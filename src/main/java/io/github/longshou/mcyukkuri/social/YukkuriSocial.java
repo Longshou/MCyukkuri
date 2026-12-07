@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
@@ -585,7 +587,8 @@ public final class YukkuriSocial implements MotorOwner {
         var clip = plead ? YukkuriAction.BEG : YukkuriAction.SHY;
         if (!plead) humanEscapeStand = Reactions.escapeStand(entity, person, 4, Set.of());
         duration = ClipMarkers.of(clip.id()).length();
-        entity.showReaction(clip, plead ? "teary_smile" : "side_teary", plead ? "tool_appease" : "afraid", person);
+        if (plead) entity.showReaction(clip, "teary_smile", "tool_appease", person);
+        else Performances.play(entity, "fear.tool_seen", Facts.of("afraid").to(person));
         GameplayLog.event(entity, "social", "tool response target={} tool={} choice={} appeal={} caution={} escape={}",
                 person.getUUID(), ((OperationToolItem) person.getMainHandItem().getItem()).tool().id,
                 plead ? "plead" : "withdraw", appeal, caution, humanEscapeStand);
@@ -794,7 +797,8 @@ public final class YukkuriSocial implements MotorOwner {
                 greeted = true;
                 boolean afraid = personality().fear(target.getUUID()) > BondLevels.FEAR_AT_15;
                 if (afraid) entity.mind().felt(EmotionEvent.FRIGHTENED);
-                entity.showReaction("surprise", afraid ? "afraid" : "shy", FaceTier.Tier.MEDIUM);
+                if (afraid) Performances.play(entity, "fear.peer_retreat", Facts.of("afraid"));
+                else entity.showReaction("surprise", "shy", FaceTier.Tier.MEDIUM);
             }
             if (elapsed % 10 == 1) {
                 var route = entity.status().reactions().threat().flight().retreatRoute(target.position(), 5);
@@ -1100,7 +1104,10 @@ public final class YukkuriSocial implements MotorOwner {
             boolean afraid = wariness >= .62;
             if (afraid) entity.mind().felt(EmotionEvent.FRIGHTENED);
             if (visitor(target)) entity.pet().lessons().performed(Ability.GREETING, false);
-            if (chooseHumanEscape(wariness)) entity.showReaction(afraid ? "surprise" : "angry", afraid ? "afraid" : "", FaceTier.Tier.MEDIUM, target);
+            if (chooseHumanEscape(wariness)) {
+                if (afraid) Performances.play(entity, "fear.human_retreat", Facts.of("afraid").to(target));
+                else entity.showReaction("angry", "", FaceTier.Tier.MEDIUM, target);
+            }
             return;
         }
         // An empty stand after selection is the bounded cower. Keep it until the reaction or contact ends.
@@ -1127,7 +1134,7 @@ public final class YukkuriSocial implements MotorOwner {
         humanEscapeStand = null;
         EcologyMovement.halt(entity);
         duration = elapsed + 40;
-        if (wariness >= .62) entity.showReaction("teary", "afraid", FaceTier.Tier.SHORT, target);
+        if (wariness >= .62) Performances.play(entity, "fear.cower", Facts.of("afraid").to(target));
         else entity.showReaction(YukkuriAction.MOOD_FLICK, "angry", "", 40, FaceTier.Tier.SHORT);
         GameplayLog.event(entity, "social", "human retreat identity={} player={} wariness={} moving=false response=cower",
                 entity.status().identity().id(), target.getUUID(), wariness);

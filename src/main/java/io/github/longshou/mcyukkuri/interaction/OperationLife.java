@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.interaction;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 
@@ -344,7 +346,7 @@ public final class OperationLife {
                 else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic startled face.
                 if (!entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false))
-                    entity.showReaction("surprise", "afraid", FaceTier.Tier.MEDIUM, player);
+                    Performances.play(entity, "fear.owner_dislike", Facts.of("afraid").to(player));
                 // An own pet slighted by its owner: a beat of its aftermath (after the startle above it shrinks or braces).
                 entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.SLIGHT, EmotionCourse.Discipline.SLIGHT.power);
                 yield true;
@@ -652,7 +654,8 @@ public final class OperationLife {
         if (pose == Pose.BOX && elapsed % BOX_BEAT == 0) {
             boolean calm = calmInBox();
             if (!calm) entity.mind().felt(EmotionEvent.FRIGHTENED);
-            entity.forceReaction(calm ? "sleepy" : elapsed / BOX_BEAT % 2 == 0 ? "horrified" : "pin_cry", calm ? "" : "afraid", FaceTier.Tier.ofTicks(Math.min(remaining, BOX_BEAT)), actor);
+            if (calm) entity.forceReaction("sleepy", "", FaceTier.Tier.ofTicks(Math.min(remaining, BOX_BEAT)), actor);
+            else Performances.play(entity, elapsed / BOX_BEAT % 2 == 0 ? "fear.boxed_shock" : "fear.boxed_cry", Facts.of("afraid").to(actor));
         }
         if(pose==Pose.ASSIST){
             if(actor.distanceToSqr(entity)>2.25||entity.position().distanceToSqr(anchor)>.04

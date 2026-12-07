@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -161,7 +163,7 @@ public final class GroupInteractionGoal extends Goal {
             } else {
                 entity.showReaction("surprise", "mine", FaceTier.Tier.MEDIUM);
                 peer.mind().felt(EmotionEvent.FRIGHTENED);
-                peer.showReaction("surprise", "afraid", FaceTier.Tier.MEDIUM);
+                Performances.play(peer, "fear.bout", Facts.of("afraid"));
             }
         }
         GameplayLog.event(entity, "social", "bout reserved kind={} peer={}", kind, peer.getUUID());
@@ -338,7 +340,7 @@ public final class GroupInteractionGoal extends Goal {
             if(!available(witness)||witness.inert()||!witness.hasLineOfSight(victim)||!witness.hasLineOfSight(attacker))continue;
             // A recognised parent answers through the family puff response, which already drew for this same hit.
             if(ProtectivePuff.parentOf(victim, witness))continue;
-            witness.mind().felt(EmotionEvent.FRIGHTENED); witness.showReaction("surprise","afraid",FaceTier.Tier.MEDIUM);
+            witness.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(witness, "fear.witnessed_attack", Facts.of("afraid"));
             // Kin and friends defend only someone they can actually recognise: without its accessory the victim is a stranger to them.
             boolean close=witness.life().canRecognize(victim)&&(Bonds.careKin(witness, victim)||relations.affinity(witness.getUUID(),victim.getUUID())>=BondLevels.AFFINITY_ATTACHED);
             var goal=witness.groupInteraction();

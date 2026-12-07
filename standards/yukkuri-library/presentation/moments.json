@@ -5475,6 +5475,187 @@
           ]
         }
       ]
+    },
+    "fear_default": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "afraid"]]
+        }
+      ]
+    },
+    "fear_tremble_teary_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary"]]
+        }
+      ]
+    },
+    "fear_tremble_teary_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary"]]
+        }
+      ]
+    },
+    "fear_tremble_teary_long": {
+      "loop": true,
+      "hold": "LONG",
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary"]]
+        }
+      ]
+    },
+    "fear_tremble_surprise_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "surprise"]]
+        }
+      ]
+    },
+    "fear_tremble_surprise_short_bound": {
+      "loop": true,
+      "hold": "SHORT",
+      "bound": true,
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "surprise"]]
+        }
+      ]
+    },
+    "fear_tremble_surprise_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "surprise"]]
+        }
+      ]
+    },
+    "fear_tremble_cry_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "cry"]]
+        }
+      ]
+    },
+    "fear_tremble_horrified_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "horrified"]]
+        }
+      ]
+    },
+    "fear_tremble_pin_cry_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "pin_cry"]]
+        }
+      ]
+    },
+    "fear_tremble_angry_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "fear_startle_surprise_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "surprise"]]
+        }
+      ]
+    },
+    "fear_startle_impact_teary_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "impact_teary"]]
+        }
+      ]
+    },
+    "fear_shy_side_teary_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "shy",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "side_teary"]]
+        }
+      ]
+    },
+    "fear_droop_cry_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "cry"]]
+        }
+      ]
     }
   },
   "behaviors": {
@@ -5760,5 +5941,46 @@
     "open_smile": "happy",
     "chewing": "neutral",
     "chewing_closed": "neutral"
+  },
+  "families": {
+    "fear": {
+      "face": "afraid",
+      "default": "fear_default"
+    }
+  },
+  "performances": {
+    "fear.hull_rocked": {
+      "family": "fear",
+      "rows": [
+        {"when": {"stage": "adult"}, "row": "fear_startle_surprise_short"},
+        {"row": "fear_tremble_teary_short"}
+      ]
+    },
+    "fear.hair_cut": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.collapse": {"family": "fear", "rows": [{"row": "fear_tremble_cry_medium"}]},
+    "fear.territory_yield": {"family": "fear", "rows": [{"row": "fear_tremble_teary_short"}]},
+    "fear.aftermath": {"family": "fear", "rows": [{"row": "fear_tremble_teary_long"}]},
+    "fear.hurt_newborn": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_short_bound"}]},
+    "fear.newborn_hurt_turn": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_short"}]},
+    "fear.owner_dislike": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.boxed_shock": {"family": "fear", "rows": [{"row": "fear_tremble_horrified_medium"}]},
+    "fear.boxed_cry": {"family": "fear", "rows": [{"row": "fear_tremble_pin_cry_medium"}]},
+    "fear.treatment_refused": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_short"}]},
+    "fear.den_raided": {"family": "fear", "rows": [{"row": "fear_tremble_teary_medium"}]},
+    "fear.lost_parent": {"family": "fear", "rows": [{"row": "fear_droop_cry_medium"}]},
+    "fear.grabbed": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.predator_near": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.struck": {"family": "fear", "rows": [{"row": "fear_startle_impact_teary_short"}]},
+    "fear.myon_draw": {"family": "fear", "rows": [{"row": "fear_tremble_angry_short"}]},
+    "fear.den_sealed": {"family": "fear", "rows": [{"row": "fear_tremble_teary_short"}]},
+    "fear.leader_news": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.omen": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_short"}]},
+    "fear.bout": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.witnessed_attack": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.hook_rescue": {"family": "fear", "rows": [{"row": "fear_tremble_teary_short"}]},
+    "fear.tool_seen": {"family": "fear", "rows": [{"row": "fear_shy_side_teary_short"}]},
+    "fear.peer_retreat": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.human_retreat": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.cower": {"family": "fear", "rows": [{"row": "fear_tremble_teary_short"}]}
   }
 }

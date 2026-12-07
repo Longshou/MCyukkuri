@@ -74,7 +74,7 @@ TABLE = [
     exporter('house-face-motion', 'scripts/export_house_face_motion.py', ['art/source/standard-runtime/face-motion/'], check=None, args=('--publish',)),
     exporter('house-carry-motion', 'scripts/export_house_carry_motion.py', ['art/source/standard-runtime/carry-motion/'], check=None),
     exporter('runtime-models', 'scripts/export_runtime_models.py', ['art/source/standard-runtime/'], check=None, note='Legacy seven-model recipe; refuses current rounded selections.'),
-    exporter('moments', 'scripts/export_moments.py', ['standards/yukkuri-library/presentation/moments.json', 'standards/yukkuri-library/presentation/holds.json'], ['ecology-expressions']),
+    exporter('moments', 'scripts/export_moments.py', ['standards/yukkuri-library/presentation/moments.json', 'standards/yukkuri-library/presentation/holds.json', LORE+'/recipe.json'], ['ecology-expressions']),
     exporter('ecology-audio', 'scripts/build_ecology_audio.py', ['art/audio/ecology/']),
     exporter('house-ecology', 'art/source/house-ecology-presentation/build.mjs', ['art/source/house-ecology-presentation/']),
     exporter('prop-mesh-lint', 'scripts/check_prop_meshes.py', [
@@ -89,8 +89,8 @@ TABLE = [
     exporter('presentation-data', 'scripts/check_presentation.py', [
         'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
         'standards/yukkuri-library/motions/variants/lore/recipe.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
-        'src/main/java/io/github/longshou/mcyukkuri/entity/presentation/FaceMood.java', 'scripts/presentation_unified_allow.json',
-    ], check=(), args=('--check',), note='Read-only presentation atom check: face family/rung, clip requires/base, hold bands and coverage by tier (presentation/README.md).'),
+        'src/main/java/', 'scripts/presentation_unified_allow.json',
+    ], check=(), args=('--check',), note='Read-only presentation atom check: face family/rung, clip requires/base, hold bands, selector reachability and coverage by tier (presentation/README.md).'),
     exporter('presentation-literal', 'scripts/check_architecture.py', [
         'src/main/java/', 'scripts/presentation_unified_allow.json',
     ], check=(), args=('--only', 'presentation-literal', '--check'), note='Read-only: Java writes no new face, tick count or tier into a reaction call, face provider or YukkuriAction constant.'),

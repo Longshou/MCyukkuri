@@ -12,10 +12,56 @@ SOURCE = ROOT/'standards/yukkuri-library/presentation/moments.json'
 TARGET = ASSETS/'yukkuri_presentation/moments.json'
 HOLDS_SOURCE = ROOT/'standards/yukkuri-library/presentation/holds.json'
 HOLDS_TARGET = ASSETS/'yukkuri_presentation/holds.json'
+RECIPE = ROOT/'standards/yukkuri-library/motions/variants/lore/recipe.json'
+FACT_KEYS = ('stage', 'state', 'band', 'witnessed', 'relation', 'capability')
+STAGES = ('young', 'adult')
+HOLD_TIERS = ('SHORT', 'MEDIUM', 'LONG')
 
 
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
+
+
+def clip_bases():
+    """The shared base action of every clip that names one: the runtime fallback behind a form lacking the clip."""
+    return {name: row['base'] for name, row in read(RECIPE)['clips'].items() if 'base' in row}
+
+
+def validate_performances(data):
+    """A semantic id selects ordered rows by the fixed fact vocabulary; the last row is the default one."""
+    moments, families, performances = data['moments'], data['families'], data['performances']
+    for name, family in families.items():
+        if family['default'] not in moments:
+            raise ValueError(f'families/{name}: unknown default row {family["default"]}')
+        if moments[family['default']].get('hold') not in HOLD_TIERS:
+            raise ValueError(f'families/{name}: the default row needs a hold tier')
+    for semantic, entry in performances.items():
+        if entry['family'] not in families:
+            raise ValueError(f'performances/{semantic}: unknown family {entry["family"]}')
+        if not semantic.startswith(entry['family']+'.'):
+            raise ValueError(f'performances/{semantic}: id outside its family {entry["family"]}')
+        rows = entry['rows']
+        if not rows or 'when' in rows[-1]:
+            raise ValueError(f'performances/{semantic}: the last row must be the unconditional one')
+        for spec in rows:
+            when = spec.get('when')
+            if when is not None:
+                if not when:
+                    raise ValueError(f'performances/{semantic}: an empty when')
+                for key, value in when.items():
+                    if key not in FACT_KEYS:
+                        raise ValueError(f'performances/{semantic}: unknown fact {key}')
+                    if key == 'stage' and value not in STAGES:
+                        raise ValueError(f'performances/{semantic}: unknown stage {value}')
+                    if key == 'witnessed' and not isinstance(value, bool):
+                        raise ValueError(f'performances/{semantic}: witnessed must be a boolean')
+            row = moments.get(spec['row'])
+            if row is None:
+                raise ValueError(f'performances/{semantic}: unknown row {spec["row"]}')
+            if row.get('hold') not in HOLD_TIERS:
+                raise ValueError(f'performances/{semantic}: row {spec["row"]} needs a hold tier')
+            if len(row['steps']) != 1:
+                raise ValueError(f'performances/{semantic}: row {spec["row"]} must play one clip')
 
 
 def validate(data):
@@ -53,10 +99,13 @@ def validate(data):
             usage.setdefault(row['condition_face'], set()).add(ident)
     for face in data['predator_faces'].values():
         usage.setdefault(face, set()).add('predator_faces')
+    for family in data['families'].values():
+        usage.setdefault(family['face'], set()).add('families')
     for table in ('behaviors', 'reactions', 'groups', 'conditions'):
         for key, ident in data[table].items():
             if ident not in data['moments']:
                 raise ValueError(f'{table}/{key}: unknown moment {ident}')
+    validate_performances(data)
     check_coverage(read(ASSETS/'yukkuri_presentation/face_library.json'), usage)
     return data
 
@@ -91,6 +140,7 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     data = validate(read(SOURCE))
+    data['clip_bases'] = clip_bases()
     emit(TARGET, data, args.check)
     emit(HOLDS_TARGET, validate_holds(read(HOLDS_SOURCE)), args.check)
     print(f'Moments: {len(data["moments"])} rows and the hold bands '+('verified' if args.check else 'exported'))

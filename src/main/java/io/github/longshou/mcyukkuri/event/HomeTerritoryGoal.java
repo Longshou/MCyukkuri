@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
@@ -241,7 +243,8 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
             if (!yielded) {
                 if (ram != null) body.motor().cancel(this, "territory_yielded");
                 yielded = true;
-                body.showReaction(YukkuriAction.TREMBLE, "teary", child == null ? "afraid" : "protect_child_flee");
+                if (child == null) Performances.play(body, "fear.territory_yield", Facts.of("afraid"));
+                else body.showReaction(YukkuriAction.TREMBLE, "teary", "protect_child_flee");
                 GameplayLog.event(body, "home-claim", "territory yield target={} child={} resolve={} ratio={}",
                         intruder.getUUID(), child == null ? null : child.getUUID(), courage, ratio);
             }

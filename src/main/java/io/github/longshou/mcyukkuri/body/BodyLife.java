@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.body;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.RemainsStem;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -202,7 +204,7 @@ public final class BodyLife {
     public boolean shaveBy(int parts,String by){
         parts&=7;int cut=parts&~hairLoss;if(cut==0||entity.level().isClientSide||!entity.isAlive())return false;
         hairLoss|=cut;entity.syncBody();entity.mind().felt(EmotionEvent.FRIGHTENED);
-        entity.showReaction("surprise","afraid",FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "fear.hair_cut", Facts.of("afraid"));
         GameplayLog.event(entity,"body","hair_cut by={} mask={}",by,cut);return true;
     }
     /** Older wound lists may contain surface marks; those are not injuries. */

@@ -42,7 +42,6 @@
    "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/aquatic/HullAfloat.java": {
-   "face": 1,
    "face-chain": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/aquatic/HullLarder.java": {
@@ -70,10 +69,10 @@
    "face-chain": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": {
-   "face": 13,
+   "face": 12,
    "face-chain": 1,
    "tick": 2,
-   "tier": 11
+   "tier": 10
   },
   "src/main/java/io/github/longshou/mcyukkuri/client/ParentCarryPresentation.java": {
    "face-chain": 1
@@ -125,8 +124,8 @@
    "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/event/GroupCards.java": {
-   "face": 6,
-   "tier": 6
+   "face": 5,
+   "tier": 5
   },
   "src/main/java/io/github/longshou/mcyukkuri/event/HomeClaim.java": {
    "face": 6,
@@ -162,19 +161,15 @@
   "src/main/java/io/github/longshou/mcyukkuri/family/DrivenOut.java": {
    "tier": 10
   },
-  "src/main/java/io/github/longshou/mcyukkuri/family/FamilyData.java": {
-   "face": 1,
-   "tier": 1
-  },
   "src/main/java/io/github/longshou/mcyukkuri/family/FamilyFeeding.java": {
    "face": 5,
    "tick": 1,
    "tier": 5
   },
   "src/main/java/io/github/longshou/mcyukkuri/family/FamilyLife.java": {
-   "face": 21,
-   "tick": 5,
-   "tier": 16
+   "face": 19,
+   "tick": 4,
+   "tier": 15
   },
   "src/main/java/io/github/longshou/mcyukkuri/family/FamilySeparation.java": {
    "face": 5,
@@ -277,8 +272,8 @@
    "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": {
-   "face": 10,
-   "tier": 14
+   "face": 9,
+   "tier": 13
   },
   "src/main/java/io/github/longshou/mcyukkuri/interaction/PinBehavior.java": {
    "face-chain": 4
@@ -292,10 +287,6 @@
   },
   "src/main/java/io/github/longshou/mcyukkuri/item/CarrierItem.java": {
    "face": 4
-  },
-  "src/main/java/io/github/longshou/mcyukkuri/item/TreatmentItem.java": {
-   "face": 1,
-   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/life/AgitationLife.java": {
    "face": 2,
@@ -364,9 +355,9 @@
    "face-chain": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/mind/MindLife.java": {
-   "face": 3,
+   "face": 2,
    "face-chain": 3,
-   "tier": 5
+   "tier": 4
   },
   "src/main/java/io/github/longshou/mcyukkuri/mind/Naming.java": {
    "face": 3,
@@ -457,10 +448,6 @@
    "face": 11,
    "face-chain": 2
   },
-  "src/main/java/io/github/longshou/mcyukkuri/plant/LoadingArmBlockEntity.java": {
-   "face": 2,
-   "tier": 2
-  },
   "src/main/java/io/github/longshou/mcyukkuri/plant/StasisChillerBlockEntity.java": {
    "face": 1,
    "tier": 1
@@ -472,9 +459,9 @@
    "face-chain": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/predator/PredatorLife.java": {
-   "face": 4,
+   "face": 3,
    "face-chain": 5,
-   "tier": 2
+   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/rare/MyonLife.java": {
    "face": 3,
@@ -493,8 +480,7 @@
    "tier": 5
   },
   "src/main/java/io/github/longshou/mcyukkuri/settlement/DenSeal.java": {
-   "face": 3,
-   "tier": 1
+   "face": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/settlement/ForageGoal.java": {
    "face": 4,
@@ -528,12 +514,12 @@
    "tier": 4
   },
   "src/main/java/io/github/longshou/mcyukkuri/settlement/LeaderSuccession.java": {
-   "face": 3,
-   "tier": 3
+   "face": 2,
+   "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/settlement/Migration.java": {
-   "face": 8,
-   "tier": 8
+   "face": 7,
+   "tier": 7
   },
   "src/main/java/io/github/longshou/mcyukkuri/settlement/MoldExile.java": {
    "face": 11,
@@ -604,12 +590,11 @@
    "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/GroupInteractionGoal.java": {
-   "face": 8,
-   "tier": 9
+   "face": 6,
+   "tier": 7
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/HookRescueGoal.java": {
-   "face": 3,
-   "tier": 2
+   "face": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/HungerFace.java": {
    "face-chain": 9
@@ -653,10 +638,10 @@
    "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/YukkuriSocial.java": {
-   "face": 27,
+   "face": 26,
    "face-chain": 3,
    "tick": 3,
-   "tier": 26
+   "tier": 25
   },
   "src/main/java/io/github/longshou/mcyukkuri/status/LearnedFear.java": {
    "face": 4,

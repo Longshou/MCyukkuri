@@ -32,6 +32,8 @@ public final class ExpressionClips {
     }
     /** A clip's own face at one second of its clock; the menu preview's face when none is pinned. */
     public static String authored(String asset,String clip,float seconds){return sample(asset,clip,seconds,"neutral");}
+    /** Whether the form's own motion data carries the clip the presentation wants to play. */
+    public static boolean hasClip(String asset,String clip){return MODELS.computeIfAbsent(asset,ExpressionClips::load).containsKey(clip);}
     static String sukkiri(String asset,String action,float elapsed){
         // The excluded body rigs keep their own idle geometry and can display the generic authored faces.
         String source=MODELS.computeIfAbsent(asset,ExpressionClips::load).containsKey(action)?asset:"reimu";

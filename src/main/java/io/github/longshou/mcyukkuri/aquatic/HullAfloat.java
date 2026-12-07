@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -352,7 +353,7 @@ public final class HullAfloat implements PlacedHatBehavior {
             y.life().wakeForDanger("hull_rocked");
             boolean adult = y.family().adult();
             if (!adult) y.mind().felt(EmotionEvent.FRIGHTENED);
-            y.showReaction(adult ? "surprise" : "teary", adult ? Behaviors.BOAT_ROCK_STARTLE : "afraid", FaceTier.Tier.ofTicks(ticks));
+            Performances.play(y, "fear.hull_rocked", Facts.of(adult ? Behaviors.BOAT_ROCK_STARTLE : "afraid").stage(adult ? "adult" : "young"));
             GameplayLog.event(y, "aquatic", "rocked hat={} cause={} phase={} adult={} line={} ticks={}",
                     hat.getUUID(), cause, phase, adult, adult ? Behaviors.BOAT_ROCK_STARTLE : "afraid", ticks);
         }

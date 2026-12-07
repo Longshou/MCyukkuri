@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -1019,7 +1021,7 @@ public final class FamilyLife {
         if(greetingSupported())entity.getLookControl().setLookAt(baby,20,20);
         if(since==0&&mate&&!hurt)entity.showReaction("happy","caregiver",FaceTier.Tier.ofTicks(LiveBirthGeometry.REST));
         if(hurt&&since==6&&greetingSupported()){
-            entity.mind().felt(EmotionEvent.FRIGHTENED);entity.holdReaction("surprise","afraid",MISS_SHOCK);BirthStaging.sweat(entity);
+            entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.hurt_newborn", Facts.of("afraid"));BirthStaging.sweat(entity);
         }
         if(hurt&&since==6+MISS_SHOCK&&mate&&entity.distanceToSqr(baby)<256)comfort(baby);
         if(since==30&&!hurt&&answering()!=null){
@@ -1081,7 +1083,7 @@ public final class FamilyLife {
         if(baby==null)return;
         if(age>=24&&age<=150){entity.getLookControl().setLookAt(baby,20,20);if(age>=40)turnTo(baby);}
         if(age==24&&baby.family().bumped()){
-            entity.mind().felt(EmotionEvent.FRIGHTENED);entity.showReaction("surprise","afraid",FaceTier.Tier.SHORT);BirthStaging.sweat(entity);BirthStaging.caption(entity,"母油见孩子摔伤，惊慌地转向它");
+            entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.newborn_hurt_turn", Facts.of("afraid"));BirthStaging.sweat(entity);BirthStaging.caption(entity,"母油见孩子摔伤，惊慌地转向它");
         }
         if(age==88){entity.showReaction("happy","nuzzle",FaceTier.Tier.SHORT);BirthStaging.affection(entity);if(baby.family().bumped())BirthStaging.caption(entity,"母油蹭脸安抚摔伤的孩子，随后轻舔");}
         if(age==116){entity.showReaction("open_smile","",FaceTier.Tier.SHORT);BirthStaging.affection(entity);}

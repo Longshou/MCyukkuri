@@ -11,6 +11,8 @@ public interface PresentationAccess {
     int reactionTicks();
     String reactionEvent();
     String reactionExpression();
+    /** The row a semantic performance selected for the running reaction ("" when the dialogue event chooses it). */
+    String reactionMoment();
     /** The face the REACTION rank offers now ("" when none, or a decorative reaction yielding to a declared activity face). */
     String reactionFace();
     /** The held or calming face of a finished reaction ("" when none; see {@link FaceTier}). */

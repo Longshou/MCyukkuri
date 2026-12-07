@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
@@ -357,7 +359,7 @@ final class Migration {
             if (last != null && now - last < OMEN_REPEAT) continue;
             group.sighted.put(visitor.getUUID(), now);
             omen((ServerLevel) caller.level(), group, visitor.blockPosition());
-            caller.mind().felt(EmotionEvent.FRIGHTENED); caller.showReaction("surprise", "afraid", FaceTier.Tier.SHORT);
+            caller.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(caller, "fear.omen", Facts.of("afraid"));
             return;
         }
     }

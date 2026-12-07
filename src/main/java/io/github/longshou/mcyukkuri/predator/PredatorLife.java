@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.predator;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.Task;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.Visit;
 import static io.github.longshou.mcyukkuri.predator.PredatorFlight.OTHER_TASK_LIMIT;
@@ -368,7 +370,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (ALERTED.size() > 128) { ALERTED.prune(now); if (ALERTED.size() > 1024) ALERTED.clear(); }
         ALERTED.put(prey.getUUID(), now + 600);
         owner.displayClientMessage(Component.translatable("pet.mcyukkuri.predator.alert", prey.getDisplayName()), true);
-        if (!prey.life().isSleeping() && owner.distanceToSqr(prey) <= 256) { prey.mind().felt(EmotionEvent.FRIGHTENED); prey.showReaction("surprise", "afraid", FaceTier.Tier.MEDIUM); }
+        if (!prey.life().isSleeping() && owner.distanceToSqr(prey) <= 256) { prey.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(prey, "fear.predator_near", Facts.of("afraid")); }
     }
     private ServerLevel level() { return (ServerLevel)animal.level(); }
     private boolean ready() {
@@ -2480,7 +2482,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         double shove = 0;
         if (goesOn) {
             shove = Motor.shove(animal, target, "predator_swat");
-            target.showReaction(YukkuriAction.STARTLE, "impact_teary", accepted ? "hurt_plea" : "afraid");
+            if (accepted) target.showReaction(YukkuriAction.STARTLE, "impact_teary", "hurt_plea");
+            else Performances.play(target, "fear.struck", Facts.of("afraid"));
         }
         GameplayLog.event(animal, "predator", "swat impact prey=#{} uuid={} accepted={} damage={} health={} -> {} alive={} shove={} distance={}",
                 target.getId(), target.getUUID(), accepted, BITE_DAMAGE, before, target.getHealth(), target.isAlive(), shove, animal.distanceTo(target));
