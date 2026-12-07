@@ -185,8 +185,11 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         residents.keySet().removeIf(member->{var person=FamilyData.get(server).person(member);return person!=null&&person.status!=FamilyData.Status.ALIVE;});
         resting.keySet().retainAll(residents.keySet());
         var place=supportedPlace(entity);
-        if(place==null){GameplayLog.limited(entity,"home","nest_no_body_space",200,"nest claim refused reason=no_supported_body_space nest={} block={} bodyWidth={} occupants={}", () -> new Object[]{
-                    worldPosition,blockId(),entity.getBbWidth(),residents.size()});return Claim.NO_SPACE_TONIGHT;}
+        if(place==null){GameplayLog.limited(entity,"home","nest_no_body_space",200,"nest claim refused reason=no_supported_body_space nest={} block={} bodyWidth={} occupants={} seats={} probe(+x,-x,+z,-z)={}", () -> {
+                    var probe=BedContainer.of(entity,worldPosition);
+                    return new Object[]{worldPosition,blockId(),entity.getBbWidth(),residents.size(),resting,
+                            Arrays.asList(probe.standsInside(.58,0),probe.standsInside(-.58,0),probe.standsInside(0,.58),probe.standsInside(0,-.58))};});
+            return Claim.NO_SPACE_TONIGHT;}
         if(!place.equals(resting.put(id,place)))changed();
         int stage=NestOccupancy.stage(entity);
         Integer previous=residents.put(id,stage);if(previous==null||previous!=stage)changed();return Claim.ADMITTED;
