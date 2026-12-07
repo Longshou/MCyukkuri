@@ -688,7 +688,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         var blocker = level.getEntity(d.blocker());
         boolean present = blocker != null;
         double moved = present ? blocker.position().distanceTo(d.at()) : Double.POSITIVE_INFINITY;
-        if (YieldRule.refusalLifted(present, present && blocker.isAlive(), moved)) {
+        if (YieldRule.refusalLifted(present, present && blocker.isAlive(), moved,
+                present ? blocker.getBbWidth() + mob.getBbWidth() : 0)) {
             declined = null;
             declinedTold = false;
             return false;

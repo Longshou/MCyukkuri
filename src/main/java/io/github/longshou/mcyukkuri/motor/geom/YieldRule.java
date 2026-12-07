@@ -11,7 +11,8 @@ public final class YieldRule {
     public static final double REACH = 12, STATION = .5;
     /** Blocks of walking one unit of {@link #score} is worth, and the cost difference inside which the lower id yields. */
     public static final double K = 2, DEAD_BAND = .25;
-    /** How far (blocks) the body that gave up a walk may move and still count as keeping its place. */
+    /** How far (blocks) the body that gave up a walk may move and still count as keeping its place, at most: two small bodies need
+     *  less (see {@link #refusalLifted}). */
     public static final double STAYED = 1.5;
 
     private YieldRule() {}
@@ -55,9 +56,11 @@ public final class YieldRule {
 
     /**
      * A walk given up for a body is asked again only after a real change: that body is gone, dead or moved away from where it
-     * stood. Time alone never lifts it, and a walk to another place is not the refused one, so it goes without lifting this.
+     * stood: by more than {@code clearance}, the two bodies' widths together (the room it held is free, so the walk may pass now),
+     * capped at {@link #STAYED}. Time alone never lifts it, and a walk to another place is not the refused one, so it goes without
+     * lifting this.
      */
-    public static boolean refusalLifted(boolean present, boolean alive, double moved) {
-        return !present || !alive || moved > STAYED;
+    public static boolean refusalLifted(boolean present, boolean alive, double moved, double clearance) {
+        return !present || !alive || moved > Math.min(STAYED, clearance);
     }
 }

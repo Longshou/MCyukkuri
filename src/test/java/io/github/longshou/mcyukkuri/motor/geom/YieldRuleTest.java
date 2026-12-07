@@ -69,10 +69,17 @@ class YieldRuleTest {
 
     @Test void a_given_up_walk_returns_only_after_a_real_change_not_on_the_clock() {
         // The body standing where it was: refused however much time passes (the rule has no time input).
-        assertFalse(YieldRule.refusalLifted(true, true, 0));
-        assertFalse(YieldRule.refusalLifted(true, true, YieldRule.STAYED));
-        assertTrue(YieldRule.refusalLifted(false, true, 0));
-        assertTrue(YieldRule.refusalLifted(true, false, 0));
-        assertTrue(YieldRule.refusalLifted(true, true, YieldRule.STAYED + .01));
+        // Two adults (0.8 wide each): the cap holds.
+        assertFalse(YieldRule.refusalLifted(true, true, 0, 1.6));
+        assertFalse(YieldRule.refusalLifted(true, true, YieldRule.STAYED, 1.6));
+        assertTrue(YieldRule.refusalLifted(false, true, 0, 1.6));
+        assertTrue(YieldRule.refusalLifted(true, false, 0, 1.6));
+        assertTrue(YieldRule.refusalLifted(true, true, YieldRule.STAYED + .01, 1.6));
+    }
+
+    @Test void two_small_bodies_count_a_move_past_their_widths_as_gone() {
+        // Two red young (0.144 wide): the sibling that held the way moved 0.48 to its own seat (pred_family_night), the way is free.
+        assertTrue(YieldRule.refusalLifted(true, true, .48, .288));
+        assertFalse(YieldRule.refusalLifted(true, true, .25, .288));
     }
 }

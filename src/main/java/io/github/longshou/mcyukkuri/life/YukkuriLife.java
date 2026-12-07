@@ -1702,12 +1702,10 @@ public final class YukkuriLife {
                 if (targetBlock == null || !restable(targetBlock) || nutrition < 30) { stopGoal(); homeWait = 0; return; }
                 var nestOccupancy = FamilyNest.bedOccupancy(entity, targetBlock);
                 boolean inside = nestOccupancy == null || nestOccupancy == Occupancy.INSIDE_SUPPORTED;
-                // A dependent already supported inside the assigned bed can rest at its actual feet; in a shared bed only once its walk to
-                // its own seat was given up (sleepers hold the only way in, e.g. between two parents): it curls up where it stands.
+                // A dependent already supported inside the assigned bed can rest at its actual feet; in a shared bed only while its walk to
+                // its own seat is given up (a body holds the only way in, e.g. between two parents): it curls up where it stands.
                 boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
-                var seat = shared ? FamilyNest.restPosition(entity,targetBlock) : null;
-                boolean seatRefused = seat != null && entity.getNavigation() instanceof YukkuriGroundNavigation walker && walker.refuses(seat);
-                boolean restingHere = (!shared || seatRefused) && nestOccupancy == Occupancy.INSIDE_SUPPORTED && entity.childhood().shouldStayWithParents();
+                boolean restingHere = (!shared || seatWalkRefused(targetBlock)) && nestOccupancy == Occupancy.INSIDE_SUPPORTED && entity.childhood().shouldStayWithParents();
                 if (!restingHere && !shared && !dryStand(targetBlock)) { stopGoal(); homeWait = 0; return; }
                 // Vanilla pathing ends up to ~0.55 block short of the last node, so the final step is steered
                 // on the supported surface; otherwise the 0.4-block arrival test below could never be met.
@@ -1843,7 +1841,9 @@ public final class YukkuriLife {
                             break;
                         }
                     }
-                    if (nestOccupancy != null && FamilyNest.shared(entity,site) && !FamilyNest.atPlace(entity,site)) {
+                    // Off its own place in a shared bed it gets up again, unless it lay down there because its seat walk is given up;
+                    // once that refusal lifts (the body in the way moved off) it wakes and walks to its seat.
+                    if (nestOccupancy != null && FamilyNest.shared(entity,site) && !FamilyNest.atPlace(entity,site) && !seatWalkRefused(site)) {
                         stopGoal(); break;
                     }
                     var bed = nestOccupancy == null ? null : FamilyNest.care(entity);
@@ -2824,6 +2824,13 @@ public final class YukkuriLife {
         return level().clip(new ClipContext(entity.getEyePosition(), Vec3.atCenterOf(pos),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getBlockPos().equals(pos)
                 || entity.blockPosition().distManhattan(pos) <= 1;
+    }
+    /** A dependent of a shared bed whose walk to its own seat its navigation has given up while the body that held the way in stays
+     *  there ({@link YukkuriGroundNavigation#refuses}): HOME lets it rest where it stands and SLEEP keeps it there, until that body moves. */
+    private boolean seatWalkRefused(BlockPos bed) {
+        var seat = FamilyNest.restPosition(entity, bed);
+        return seat != null && entity.childhood().shouldStayWithParents()
+                && entity.getNavigation() instanceof YukkuriGroundNavigation walker && walker.refuses(seat);
     }
     public void stopGoal() {
         accountEnvironmentalWake();
