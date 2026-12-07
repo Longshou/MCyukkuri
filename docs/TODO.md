@@ -13,7 +13,6 @@
 | 修复：帽船上的个体浮空（boat_toilet、rump_dance_boat）与衔接生硬 | `.worktrees/wp-boat-seat` | aquatic/* (seat/ferry), entity rider offset, client hat-boat render offset |
 | 演出：共享动作片段自带表情时间线修正（张望、帽船、干活、戏弄、唱歌、受冻片段） | `.worktrees/wp-clip-faces` | standards/yukkuri-library/motions/variants/lore/recipe.json (clip faces only), presentation/moments.json face timelines, scripts/face_fit_allow.json, motion-corrections export |
 | 演出：按分类数据在选脸选动作处强制情绪适配（哭脸、唱歌、噗咕、专属脸、旁观强度、过渡） | `.worktrees/wp-perf-enforce` | entity/presentation/*, mind/EmotionCourse, mind/CourseFaces, FaceGate, pet/rules/RuleReaction, social/Provocation, status/Reactions |
-| 台词：言行一致与争抢台词（不描述自身威胁、资源争抢不用玩耍台词、按真实情绪选句） | `.worktrees/wp-line-face` | src/main/resources/assets/mcyukkuri/lang/*, art/dialogue/corpus/*, voice assets, social/Contest.java (line pools), social/DailyLife.java (line pools), pet/LeadFollow.java (line pools) |
 | 基建：402 条演出的起因、标签与程度分类导入 | `.worktrees/wp-entry-classes` | standards/yukkuri-library/presentation/moments.json (performances fields), scripts/presentation_unified_allow.json, docs/TODO.md |
 
 ## 计划与优先级（12-05）
