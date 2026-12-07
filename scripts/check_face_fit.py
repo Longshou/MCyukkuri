@@ -264,6 +264,10 @@ def findings(t):
     """[(kind, severity, detail)] for one timeline; severity orders the worst first."""
     out = []
     spans, sizes = lengths(t)
+    # A face id the registry does not know is shown as the neutral fallback by the exporter, silently.
+    for a, _, face in spans:
+        if face not in registry():
+            out.append(('unknown-face', 100, f'{face} at {a:.2f}'))
     if len(spans) < 2:
         return out
     wrap = wraps(t)

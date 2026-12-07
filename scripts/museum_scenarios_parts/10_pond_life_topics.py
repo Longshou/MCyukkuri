@@ -485,7 +485,10 @@ pond('boat_toilet', '帽船上朝帽外排便', '帽船上朝帽外排便',
      '亲油坐在静水上的帽船里，帽里有一只会跳的赤油，两只的膀胱都已很满。亲油在舱里转身，把屁股朝向帽外的水面撅起来排便，粪便落进帽外的水里；赤油先跳到亲油前方的帽檐上，转身朝外撅起屁股排便，之后回到舱里。',
      '约 1 分钟',
      [captain(dx=bank_dx(0), bladder=92, uuid=uid('boat_toilet', 'a')),
-      _aquatic_young('boat_toilet', 'c1', bank_dx(1), 1, 'baby', 'a', childhood=CHILDHOOD_HOPPING, bladder=90),
+      # 0.16: the cabin in front of the seated captain has a turn-round place only up to about this size (as in kid_boat_play); the
+      # default 0.18 newborn is seated on her head instead, where it never goes to the brim to relieve itself.
+      _aquatic_young('boat_toilet', 'c1', bank_dx(1), 1, 'baby', 'a', childhood=CHILDHOOD_HOPPING, bladder=90,
+                     fam=_seat_family(.16, 22909, 36000)),
       afloat_now('a', water_at(0, 3), True, sel('c1'), food=4, stick=True)],
      note='日志：[aquatic] boat_toilet turn（rear_out 是朝水的方向）→ boat_toilet dropped place=cabin|brim at=… release_distance=出粪点/船沿（就是画面上屁股排出的位置，舱内 < 船沿）push=推出速度 lands=… land_distance=落水点/船沿 air_ticks=飞行 tick'
           ' → boat_toilet stool at=… hull_distance=动作结束时粪便的实际位置/船沿 in_water=true（≥ 船沿且在水里才是落到帽外水中）→ boat_toilet back place=cabin → [needs] relieved source=boat bladder=前 -> 后；'

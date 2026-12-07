@@ -131,8 +131,7 @@
 2. 加工所后半段 `factory_back_half`：一次冒烟中魔理沙的惊惧情绪进程每 100 tick 重启、持续 1200 tick 以上（重复 `chamber_look`，疑似循环，原因未查）。
 3. `pred_perch_hunt` 偶发缺少猎杀进食后的收尾 `perch begin`（12-03 起多次；同一种子重跑结果也不同：有时吃完另选猎物不回枝，有时连猎杀都没有）：修法已接入（5d5b6574b、46ffe8e4d，本包冒烟 `pred_perch_hunt` 2/2，含种子 2297633193329332824）——追击中一次航线被拒不再落地放弃猎杀，`PerchSearch` 在没有新鲜枝时退回最近用过的两枝，场景窗 5000 tick 并接受按住／叼起致死的猎杀记录；待合入后删除本条。
 4. `hat_sever_tearful` 偶发让路表情不符：`give_way_notice shown=pursed declared=surprise`（12-07 摆渡分支 50665f9e6 合入冒烟 1 次，之后同提交 2/2 通过、主线 d40a4e263 对照 2/2 通过，归属未定；结果 `.local/smoke/colab-20261207-063129-56ea`）。
-5. `birth_hat_own`：第二次帽子生产的孩子卡在 `outlet_blocked`（P0 冒烟 `.local/smoke/colab-20261207-140814-e9c1`，原因未查）。
-6. `boat_toilet`：如厕选址取 `place=cabin`，场景期望 `brim`（P0 冒烟 `.local/smoke/colab-20261207-140814-e9c1`，原因未查）。
+5. `pred_nest_feeding`：主线冒烟失败，合入的捕食种戏弄（play）把场景里备好的小猎物弄死，育雏喂食链没走完（总负责人 12-07 登记，本包未查日志；与捕食种巢包相邻，由总负责人处理）。
 
 ## 流程与工具
 

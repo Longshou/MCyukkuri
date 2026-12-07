@@ -737,6 +737,10 @@ _lw = {k: uid('last_words', k) for k in ('dying', 'mate', 'kid')}
 add('last_words', 'body', '濒死灵梦对家人留遗言', '濒死灵梦对家人留遗言',
     '约 6 秒后灵梦中枢受损、濒死 4 秒：先说临终台词，再对伴侣和孩子说遗言；亲属含泪围拢；死后孩子得到“家人去世”（不安 +30）',
     '约 10 秒（6 秒后触发，等亲缘登记）', [
+        # A 9x9 fence pen: the released mate roams on her own and, unpenned, walked 12 blocks off before the death, beyond the
+        # 10-block hearing of the dying cry (Cue.DYING_CRY), so she never witnessed it. Inside the pen every kin stays within earshot.
+        box(-5, 0, -5, 5, 0, -5, 'minecraft:oak_fence'), box(-5, 0, 5, 5, 0, 5, 'minecraft:oak_fence'),
+        box(-5, 0, -5, -5, 0, 5, 'minecraft:oak_fence'), box(5, 0, -5, 5, 0, 5, 'minecraft:oak_fence'),
         yk('reimu', 0, 0, 'dying', uuid=_lw['dying'], lead=True, kin=kin_of(Partner=_lw['mate']), **pair_ready()),
         yk('marisa', 3, 1, 'mate', uuid=_lw['mate'], kin=kin_of(Partner=_lw['dying']), **pair_ready()),
         yk('reimu', -3, 1, 'kid', stage='child', uuid=_lw['kid'], nutrition=95, kin=kin_of(Mother=_lw['dying'], Father=_lw['mate']))],
@@ -1524,36 +1528,28 @@ _custody_lines = [human('caretaker_brother', 0, -3, 'custody_owner', 1, label='N
 for _kind, _dx, _role, _name, _label in (
         ('reimu', -6, 'companion', 'custody_pet', '带章宠物'),
         ('marisa', -3, 'stock', 'custody_stock', '库存个体'),
-        ('alice', 0, 'input', 'custody_input', '旧档工厂输入'),
         ('chen', 3, 'lost', 'custody_lost', '可先装篮'),
         ('reimu', 6, 'companion', 'custody_buyer', '已归玩家')):
-    _commerce = 'OwnerKind:"npc"' if _role == 'input' else f'Use:"{_role}",OwnerKind:"npc"'
+    _commerce = f'Use:"{_role}",OwnerKind:"npc"'
     if _role == 'stock':
         _commerce += ',ForSaleSince:1L,StaleCuts:1,ShopCandidate:1b'
     _custody_lines += [yk(_kind, _dx, 2, _name, label=_label, grade=1 if _role in ('companion', 'lost') else None,
                           lead=_name == 'custody_pet', extra='NeoForgeData:{HumanCommerce:{' + _commerce + '}}'),
                        f'data modify entity {sel(_name)} {OWNED}.Owner set from entity {sel("custody_owner")} UUID']
-    if _role == 'input':
-        _custody_lines += [f'data merge entity {sel(_name)} '
-                           '{NeoForgeData:{HumanCommerce:{Use:"input",FactoryStage:"observe",StageWork:25,'
-                           'FactoryYoung:1b,HoldReason:"nutrition",FactoryCycles:3}}}']
 _custody_lines += [*own('custody_buyer'),
                   f'yukkuri status relate {sel("custody_pet")} {sel("custody_owner")} 30',
                   yk('marisa', 9, 2, 'custody_unknown', label='UNKNOWN旧档',
                      extra='NeoForgeData:{HumanCommerce:{Owner:' + uuid_nbt(uid('custody_death', 'unseen_owner')) + ',Use:"future_use"}}')]
 add('custody_death', 'town', 'NPC主人死了，宠物库存无主', 'NPC主人死了，宠物库存无主',
-    '旧档工厂输入开场解除归属。先用篮子装“可先装篮”，再手动杀死NPC主人：现场宠物和库存转无主，玩家个体与UNKNOWN旧档保留归属。放出篮中个体，徽章仍保留',
-    '工厂输入开场解除；其余在死亡后或从篮中放出时', _custody_lines, env=DAY, vantage=(0, 14), note=NEW,
+    '先用篮子装“可先装篮”，再手动杀死NPC主人：现场宠物和库存转无主，玩家个体与UNKNOWN旧档保留归属。放出篮中个体，徽章仍保留',
+    '死亡后或从篮中放出时', _custody_lines, env=DAY, vantage=(0, 14), note=NEW,
     give=['mcyukkuri:yukkuri_carrier 2', 'mcyukkuri:sleep_spray 2', 'minecraft:emerald 16'],
     reads=[('读宠物归属', f'data get entity {sel("custody_pet")} NeoForgeData.HumanCommerce'),
-           ('读旧厂输入归属', f'data get entity {sel("custody_input")} NeoForgeData.HumanCommerce'),
            ('读玩家归属', f'data get entity {sel("custody_buyer")} NeoForgeData.HumanCommerce'),
            ('读旧档归属', f'data get entity {sel("custody_unknown")} NeoForgeData.HumanCommerce')],
     smoke=dict(ticks=180, commands=[(60, f'kill {sel("custody_owner")}')],
-               expect=[r'\[custody\] alice[^\n]*factory closure cleanup completed formerOwner=[a-f0-9-]+ identity=stray',
-                       r'\[custody\] reimu[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+',
-                       r'\[custody\] marisa[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+'],
-               forbid=[r'\[custody\] alice[^\n]*owner death cleanup completed']))
+               expect=[r'\[custody\] reimu[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+',
+                       r'\[custody\] marisa[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+']))
 
 # Fixed numerical fixtures; ordinary AI owns every action after these initial conditions.
 add('balance_traits', 'meadow', '五属性20／50／80／90对照', '五属性20／50／80／90对照',

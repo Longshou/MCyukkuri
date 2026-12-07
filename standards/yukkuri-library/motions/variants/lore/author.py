@@ -1950,7 +1950,10 @@ def faces(cfg, c, ident):
         for f in [face]+cfg['face_fallback'].get(face, [])+['neutral']:
             if (folder/f'{f}.png').exists(): return f
         raise FileNotFoundError(f'{ident}: no texture for {face}')
+    known = json.loads((ROOT/'standards/yukkuri-library/expressions/registry.json').read_text(encoding='utf-8'))['faces']
     for start, end, face in c['faces']:
+        # A face the registry does not know would silently resolve to neutral through the fallback below.
+        if face not in known: raise ValueError(f'{ident}: unknown face id {face!r} in a clip face timeline')
         out.append([start, end, resolve(face)])
     return out
 

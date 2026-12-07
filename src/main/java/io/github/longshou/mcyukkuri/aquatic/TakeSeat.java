@@ -38,6 +38,10 @@ final class TakeSeat implements Intent {
         if (body.getVehicle() != hat || !Floor.standing(body)) return null;
         // A young on the brim is playing there or being tended; fear or a gasp sends it in (PlayAboard), not a cabin place that merely is free.
         if (PlayAboard.onBrim(body, hat)) return null;
+        // While the captain's labour goes on, a newborn keeps the place it landed on: that place was measured clear of its unborn siblings'
+        // birth spots, but the cabin place in front of the captain this walk would pick is the next sibling's spot (outlet_blocked, for good).
+        var captain = hat.owner();
+        if (captain != null && captain.family().birthCabin() != null && captain.family().laboring()) return null;
         var at = hat.riders().local(body.getUUID());
         var ability = BodyAbility.of(body);
         if (ability.walkSpeed() <= 0 && ability.hopReach() <= 0) return null;
