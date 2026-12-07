@@ -1018,6 +1018,7 @@ add('pred_family_night', 'grove', '傍晚转雨：全家分头飞回，共眠巢
     '西橡树的 2×2 大巢：两只赤油已在巢内；傍晚转雨，母亲从邻枝、父亲从树下分头飞回认领各自睡位。巢格本身是实心方块，不漏雨：看四个睡位各自安顿，谁都没被雨惊醒',
     '约 1 分钟（傍晚渐暗转雨）', [
         *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=6),
+        box(-3, 6, -1, -3, 8, 1, 'minecraft:air'),  # headroom: the grove's natural terrain is not pre-cleared here
         box(-3, 5, -1, -3, 5, 1, 'minecraft:oak_leaves[persistent=true]', 'keep'),
         block(-3, 5, 0, 'minecraft:oak_log[axis=x]'),  # the branch mother perches on before flying home
         yk('remilia', -3, 0, 'mother', dy=6, yaw=90, nutrition=95, energy=70, boldness=55, lead=True,
