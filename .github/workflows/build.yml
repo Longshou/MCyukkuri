@@ -42,11 +42,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The mod build only reads src/ and the Gradle wrapper; skip the large art trees.
+          # The mod build only reads src/ and the Gradle wrapper; skip the large art trees. The presentation gate also reads the
+          # small face, motion-catalogue and presentation sources (a few MB).
           sparse-checkout: |
             src
             gradle
             scripts
+            standards/yukkuri-library/expressions
+            standards/yukkuri-library/presentation
+            standards/yukkuri-library/motions
+            standards/yukkuri-library/components/common
+      - name: Presentation classification gate
+        # Every face, clip and entry classified, no misfit or exclusive use above the baseline (presentation/README.md).
+        run: python3 scripts/check_presentation.py --check
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

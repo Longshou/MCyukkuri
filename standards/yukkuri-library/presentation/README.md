@@ -12,11 +12,28 @@
 
 ## 原子与装配
 
-演出由几种原子装配而成，每种只在一处定义：脸在 `../expressions/registry.json`（`family` 情绪族、`situation` 身体情境、`rung` 梯子档位；B 帧跟随 A 帧、不另写），动作片段的长度、循环与标记点只由片段数据给出（`YukkuriAction` 不存时长与循环，读 `ClipMarkers`），片段能力门 `requires` 与回退 `base` 在 lore 配方里（见[世界观动作](../motions/variants/lore/README.md#制作与导出)），脸的停留三档范围与平静回落窗口在 `holds.json`（`FaceTier` 读它，Java 不写档位数字），覆盖级别在 `coverage.json`。装配（演出行）把片段、tempo、幅度、脸时间线与提示排成步骤，并写停留档、`lean` 与覆盖；代码只表达“什么情绪族、什么情境”和当时的事实，不写脸、片段、时长或档位的字面量。统一入口 `Performances.play(身体, 语义 ID, 事实)` 按事实词表选行并播放；事实可附一个可选的台词结果回调，演出自己的台词真正说出（或确定说不出）时报告一次；形态缺少片段时依次退到片段的 `base`、族的默认行、idle 与族默认脸，目前只记一条 `presentation_fallback` 日志，不改变可见表现。
+演出由几种原子装配而成，每种只在一处定义（四层模型与分类见[组装模型](#组装模型)）：脸在 `../expressions/registry.json`（`family` 情绪族、`tags` 含义标签、`intensity` 强度、`situation` 身体情境、`rung` 梯子档位；B 帧跟随 A 帧、不另写），动作片段的长度、循环与标记点只由片段数据给出（`YukkuriAction` 不存时长与循环，读 `ClipMarkers`），片段能力门 `requires` 与回退 `base` 在 lore 配方里（见[世界观动作](../motions/variants/lore/README.md#制作与导出)），脸的停留三档范围与平静回落窗口在 `holds.json`（`FaceTier` 读它，Java 不写档位数字），覆盖级别在 `coverage.json`。装配（演出行）把片段、tempo、幅度、脸时间线与提示排成步骤，并写停留档、`lean` 与覆盖；代码只表达“什么情绪族、什么情境”和当时的事实，不写脸、片段、时长或档位的字面量。统一入口 `Performances.play(身体, 语义 ID, 事实)` 按事实词表选行并播放；事实可附一个可选的台词结果回调，演出自己的台词真正说出（或确定说不出）时报告一次；形态缺少片段时依次退到片段的 `base`、族的默认行、idle 与族默认脸，目前只记一条 `presentation_fallback` 日志，不改变可见表现。
 
 覆盖按形态分级（用户 12-07 裁决）：完整形态要能播放自己能请求的每一行；家油与缩减体型（稀毛、歪脸、豆形）只要求共享基础动作与情绪族默认行，其余走回退链、不算缺口；水生专属动作只要求水生形态，其他形态不请求（由行为层判定）。`scripts/check_presentation.py --check` 检查脸的 family／rung 与 Java 情绪表一致、无完全相同的脸、`requires`／`base`、各形态片段与标签一致、语义 ID 的选择器可达（每个 ID 都有字面量调用、每个调用都有数据、每个 ID 以无 `when` 的末行收尾）、这三级覆盖和身体状态覆盖表，`--report` 打印各级数字；Java 侧 `check_architecture.py --only presentation-literal` 阻止共享层以外新增脸、tick、档位字面量，基线都在 `scripts/presentation_unified_allow.json`，只减不增。
 
 身体状态覆盖表 `state_overrides.json` 是整段替换层（僵硬、发作、被按住、溺水、疼痛等）的唯一归属：每个状态写 `face`（水生形态可另写 `aquatic_face`）、可选的 `clip`、在仲裁器链条中的 `priority`（文件内严格上升）与 `bypass`（是否豁免 `FaceGate`），可选 `forms` 写能处于该状态的覆盖级别；`clip_faces` 是没有自带脸时间线的片段在回退帧使用的脸。运行副本是 `/assets/mcyukkuri/yukkuri_presentation/state_overrides.json`，由 `StateOverrides` 读取；`PresentationArbiter` 只写状态 ID，不写这些状态的脸或片段字面量。`scripts/check_presentation.py --check` 校验每个状态脸与回退脸在注册表内且是所处级别形态的可选表情，每个状态片段在能处于该状态的形态上存在。
+
+## 组装模型
+
+演出按四层组装，每层只在一处定义，下一层只引用上一层：
+
+1. **原子动作**：不可再拆的单段身体动作（伸展、发抖、跳）。长度、循环与标记点由片段数据给出（`ClipMarkers`）；能力门 `requires` 与回退 `base` 在 lore 配方；分级、情绪适配 `fit`、专属范围 `scope`、可换脸的身体节点 `nodes`（片段自己的标记点或 `start`／`end`，循环片段只在 `start`）与可变时长 `time`（`fixed` 或 `[最短, 最长]` 秒）在 `../motions/tiers.json`。动作天生有适配范围（有无辫子、翅膀由 `requires` 管）。
+2. **组装动作**：原子按序列或混合拼成（`../motions/composite/`，如做操）；时长由各段推出，`requires` 取各段交集，脸时间线挂在原子的节点上。
+3. **脸**：`../expressions/registry.json` 一张脸一项（B 帧随 A 帧，`frame_ticks` 给出短时变化的动态效果），写 `family`、含义标签 `tags`、强度 `intensity`、可选 `situation` 与专属范围 `scope`；盲读与登记族不同的脸另记 `reads_as`（给美术复核，不改族）。
+4. **个体行为**＝演出行（`moments.json` 的 `moments`）：组装动作＋脸时间线＋提示，由语义 ID 按事实选中（`performances`）；每个语义 ID 写 `cause`（个体遇到了什么）、`tag`、`intensity`。一个场景由环境与一只或多只个体的行为交互构成。
+
+情绪词表 `emotions.json` 是唯一的分类依据：11 个情绪族（与注册表一致）、族内含义标签（每个写明含义与适合的起因 `fits` 及强度范围）、起因 `causes`、0–4 强度刻度（与好受程度的梯子档位 `rung` 分开）、专属范围（形态如灵胖、捕食种，成长阶段，行为，性格惯用 `habitual` 与对主人 `toward_owner`）与动作情绪适配类 `motion_fit`（一段动作能承载哪些族、标签与强度；`carry` 是其他情绪可附着的最高强度，`repeat` 是单次姿势再次播放的最短间隔秒数）。专属范围是排他：形态专属的脸或片段只能出现在只有这些形态能播放的行里，Java 不写它们的字面量（范围的 `java` 列出只为这些形态运行的包）。`habitual`／`toward_owner` 是使用倾向，不是排他。
+
+过渡规则 `transitions.json`：正负两极之间强度达 `cross.from` 的切换须经一张平和的桥接脸（中性或混合极、强度不超过 `bridge_max`、停留不少于 `bridge_hold` tick）；进入极端强度须先经过高一级以下一档（`rise`）；一张脸被别族的脸替换前须停留 `min_hold`；情绪过程（`EmotionCourse`）各阶段对相反极的脸设上限（`course`）；`sudden` 列出可随时插入的突发标签（受惊、疼痛、漏尿）。`ladders` 是 Java 里的平静回落、`FaceGate` 梯子与情绪过程各阶段的脸表，检查器要求 Java 与它相同，并按上述规则检查每一级；Java 改读此文件后删去 Java 副本。
+
+运行时只记录不改变：`scripts/export_moments.py` 把分类与规则导出为 `/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json`，`PresentationFit` 在 `Performances.play`（语义 ID 的起因与开场脸、专属范围）与仲裁器发布脸处（专属范围、情绪过程、过渡、片段适配、单次姿势重复）发现不符时记一行 `[presentation] fit reason=<scope|cause|course|hold|rise|cross|clip|repeat> …`，按个体与原因限频。之后的包按族逐个开启约束。
+
+分类闸门：`scripts/check_presentation.py --check` 要求每张 A 帧脸、每个片段、每个语义 ID 都已分类且合乎词表，行里的脸适合所在片段的适配类，语义 ID 的开场脸有适合其起因的标签，专属的脸与片段不出现在范围外；现存的未分类项、不符项与 Java 字面量记在 `scripts/presentation_unified_allow.json` 的 `classes`／`scope_java`，只减不增，`--report` 打印分类进度与盲读不一致的脸。批量分类用 `scripts/import_presentation_classes.py <分类.json>` 合入（格式见 `emotions.json` 的 `fields.import`），它只让新分类揭出的不符项进入基线。
 
 ## 命名
 
