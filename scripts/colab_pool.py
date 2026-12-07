@@ -544,8 +544,7 @@ def stage_pose_evidence(src, dst):
                 row.pop(key, None)
             if 'sup' in row:
                 row['sup'].pop('mesh', None)
-            out.write(json.dumps(row, separators=(',', ':')) + '
-')
+            out.write(json.dumps(row, separators=(',', ':')) + '\n')
 
 
 def stage_trace_log(src, dst):
