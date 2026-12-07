@@ -44,8 +44,6 @@ CUSTOM_JAVA_CALLERS = {
     "bank_beckon": {"Beckon.clip"},
     "water_beckon": {"Beckon.clip"},
     "water_flail": {"Swim.pose"},
-    "snuggle_right": {"DailyLife.contactClip"},
-    "snuggle_left": {"DailyLife.contactClip"},
 }
 RENDERER_CALLERS = {"idle", "waddle", "boat_be_carried", "be_cradled", "anatomy_mamu_extend"}
 EMPTY_BEHAVIOUR_CASE = re.compile(r"(?m)^\s*case\s+Behaviors\.\w+(?:\s*,\s*Behaviors\.\w+)*\s*->\s*\{\s*\}")
@@ -193,7 +191,78 @@ def direct_java_callers(java, clip_ids):
     return result
 
 
-def validate():
+CLIP_FIT_KEYS = ("fit", "families", "intensity", "scope", "nodes", "time")
+
+
+def fit_problems(clips, vocabulary=None, markers=None):
+    """The emotion-fit fields of each clip (presentation/emotions.json `fields.clip`): a known fit class, a narrowing that stays inside
+    the class, a scope of the vocabulary's shape, face nodes that name start, end or one of the clip's own markers, and a time that is
+    fixed or a [min, max] range. A clip without `fit` is the gate's business (scripts/check_presentation.py), not a shape error."""
+    vocabulary = vocabulary or load_json(ROOT / "standards/yukkuri-library/presentation/emotions.json")
+    if markers is None:
+        lore = load_json(ROOT / "standards/yukkuri-library/motions/variants/lore/recipe.json")["clips"]
+        markers = {clip: set(row.get("markers", {})) for clip, row in lore.items()}
+    classes = vocabulary["motion_fit"]["classes"]
+    families = vocabulary["families"]
+    scopes = vocabulary["scopes"]
+    errors = []
+    for clip, row in clips.items():
+        where = f"clip {clip}"
+        if "fit" not in row:
+            for key in CLIP_FIT_KEYS[1:]:
+                if key in row:
+                    errors.append(f"{where}: {key} without a fit class")
+            continue
+        fit = classes.get(row["fit"])
+        if fit is None:
+            errors.append(f"{where}: unknown fit class {row['fit']!r}")
+            continue
+        for family, tags in row.get("families", {}).items():
+            allowed = fit["families"].get(family)
+            if allowed is None:
+                errors.append(f"{where}: family {family} is outside its fit class {row['fit']}")
+                continue
+            for tag in tags:
+                if tag != "*" and tag not in families[family]["tags"]:
+                    errors.append(f"{where}: {tag} is not a tag of {family}")
+                elif "*" not in allowed and (tag == "*" or tag not in allowed):
+                    errors.append(f"{where}: {family}.{tag} widens its fit class {row['fit']}")
+        if "intensity" in row:
+            low, high = row["intensity"]
+            class_low, class_high = fit["intensity"]
+            if not class_low <= low <= high <= class_high:
+                errors.append(f"{where}: intensity {row['intensity']} is outside its fit class {fit['intensity']}")
+        scope = row.get("scope", {})
+        for key, value in scope.items():
+            if key == "forms" and isinstance(value, str) and value not in scopes["forms"]:
+                errors.append(f"{where}: unknown forms scope {value!r}")
+            elif key == "stage" and value not in scopes["stage"]:
+                errors.append(f"{where}: unknown stage scope {value!r}")
+            elif key not in ("forms", "stage", "behavior"):
+                errors.append(f"{where}: unknown scope key {key!r}")
+        for node in row.get("nodes", []):
+            if node not in ("start", "end") and node not in markers.get(clip, set()):
+                errors.append(f"{where}: face node {node!r} is neither start, end nor a marker of the clip")
+        time = row.get("time", "fixed")
+        if time != "fixed" and not (isinstance(time, list) and len(time) == 2 and 0 < time[0] <= time[1]):
+            errors.append(f"{where}: time must be fixed or [min, max] seconds")
+    return errors
+
+
+def write_clip_fields(values, key):
+    """Rewrites `key` of the named clips in place, one catalogue line per clip, keeping every other line byte for byte."""
+    lines = CATALOGUE.read_text(encoding="utf-8").split("\n")
+    pattern = re.compile(r'^    "([^"]+)": (\{.*\})(,?)$')
+    for i, line in enumerate(lines):
+        match = pattern.match(line)
+        if match and match.group(1) in values:
+            row = json.loads(match.group(2))
+            row[key] = values[match.group(1)]
+            lines[i] = f'    "{match.group(1)}": {json.dumps(row, ensure_ascii=False)}{match.group(3)}'
+    CATALOGUE.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+
+
+def validate(write_callers=False):
     data = load_json(CATALOGUE, unique=True)
     errors = []
     clips = data["clips"]
@@ -233,6 +302,21 @@ def validate():
                     if f"Behaviors.{constant}" in behaviour_text:
                         used_behaviours[clip].add(constant)
 
+    if write_callers:
+        derived = {}
+        for clip in clips:
+            java_callers = sorted(
+                [f"java:Behaviors.{c}" for c in used_behaviours[clip]]
+                + [f"java:YukkuriAction.{c}" for c in used_actions[clip]]
+                + ([f"java:playAction.{clip}"] if direct_callers[clip] & {"playAction", "PetScenes.act", "perform"} else [])
+                + ([f"java:renderer.{clip}"] if clip in RENDERER_CALLERS else [])
+                + [f"java:{c}" for c in CUSTOM_JAVA_CALLERS.get(clip, set())]
+            )
+            moment_callers = sorted(f"moments:{moment}" for moment, used in moments.items() if clip in used)
+            derived[clip] = java_callers + moment_callers or ["no caller"]
+        write_clip_fields(derived, "callers")
+        return validate()
+    errors += fit_problems(clips)
     if set(clips) != set(expected):
         errors.append(f"clip coverage mismatch: missing={sorted(set(expected) - set(clips))}, extra={sorted(set(clips) - set(expected))}")
     if len(gap_ids) != len(gaps):
@@ -458,11 +542,13 @@ def validate():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="validate without writing any files")
+    parser.add_argument("--write-callers", action="store_true",
+                        help="rewrite every clip's callers from the Java and moments evidence, then validate")
     args = parser.parse_args()
-    if not args.check:
-        parser.error("use --check")
+    if not args.check and not args.write_callers:
+        parser.error("use --check or --write-callers")
     try:
-        return validate()
+        return validate(write_callers=args.write_callers)
     except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
         print(f"FAIL motion tiers: {exc}")
         return 2
