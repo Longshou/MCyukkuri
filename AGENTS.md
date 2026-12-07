@@ -16,6 +16,7 @@
 | 美术裁定 | [art-arbiter.md](docs/roles/art-arbiter.md) |
 | 生图专员 | [image-liaison.md](docs/roles/image-liaison.md) |
 | 冒烟审核官 | [smoke-approver.md](docs/roles/smoke-approver.md) |
+| 演出审查官（表情、动作、情绪与过渡是否符合用户要求） | [performance-auditor.md](docs/roles/performance-auditor.md)、[演出准则](docs/PERFORMANCE_RULES.md) |
 | 台词与场景核对（Gemini） | [dialogue-checker.md](docs/roles/dialogue-checker.md) |
 | 文档、Wiki 与机械活 | [docs.md](docs/roles/docs.md) |
 
@@ -24,6 +25,7 @@
 ## 1. 入口与目录
 
 - [功能说明](docs/FEATURES.md)：当前玩法规则与关键数值的唯一归属处（精简，可能落后于代码，以代码为准）。
+- [演出准则](docs/PERFORMANCE_RULES.md)：用户定下的表情、动作、情绪与过渡规则的唯一归属。
 - [待办](docs/TODO.md)：未完成事项、实测问题、运行版本与完成标准；“进行中”表登记并行工作。
 - [Wiki](wiki/README.md)：设定来源；术语见[术语表](wiki/glossary.md)。
 - 专题：[素材目录](art/CATALOG.md)、[脚本说明](scripts/README.md)。
