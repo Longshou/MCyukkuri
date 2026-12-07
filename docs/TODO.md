@@ -13,6 +13,7 @@
 | 工具：录像主角与镜头（多主角视角、避遮挡、捕食种录像截到猎杀、审查用无标题版） | `.worktrees/wp-demo-camera` | scripts/demo_record.py, scripts/colab_capture.py (demo), scene camera/protagonist metadata in scripts/museum_scenarios_parts/*, shop_kin_room staging |
 | 修复：需求提示截断长保持表情（生气甩发后低落一闪而过） | `.worktrees/wp-wake-hold-fix` | status/Reactions.java (scanWeatherAndNeeds/allowsNeedTell), entity/YukkuriEntity.java (faceHeld accessor) |
 | 演出：情绪适配第二轮（被叫打断、噗咕分寸、旁观强度、同刻同脸、收尾、伴侣目击） | `.worktrees/wp-perf-enforce-2` | entity/presentation/*, mind/EmotionCourse, pet/* (owner-addressed reactions), social/Provocation, witness call sites |
+| 工具：稀疏工作树带上演出数据（闸门可跑）；待办记录冒烟既有问题 | `.worktrees/wp-sparse-gate` | scripts/pkg.py (SPARSE), docs/TODO.md |
 
 ## 计划与优先级（12-05）
 
