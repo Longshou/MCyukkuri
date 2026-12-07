@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.entity.presentation;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -18,7 +19,10 @@ public final class Performances {
         String row = Moments.performanceRow(semantic, facts);
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
         fit(body, semantic, row, family);
-        return body.showPerformance(feeling(semantic, row), row, face(semantic, facts), facts.line(), facts.listener(), facts.onSpoken());
+        boolean shown = body.showPerformance(feeling(semantic, row), row, face(semantic, facts), facts.line(), facts.listener(),
+                facts.onSpoken());
+        TraceRecorder.performed(body, semantic, row, facts, shown);
+        return shown;
     }
 
     /**

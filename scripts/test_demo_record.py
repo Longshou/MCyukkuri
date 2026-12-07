@@ -275,6 +275,30 @@ class DemoRecordTimelineTests(unittest.TestCase):
             inbox_html = (base / 'previews/inbox/index.html').read_text(encoding='utf-8')
             self.assertIn('data-kind="motion"', inbox_html)
             self.assertIn('../demo-pet_answers/thumb.jpg', inbox_html)
+            # The demo rides in the collection, not as a card of its own; its page links the AI digest written beside the videos.
+            self.assertIn('data-collection="demo-pet_answers"', inbox_html)
+            self.assertNotIn('data-verdict-id="demo-pet_answers"', inbox_html)
+            collection = (base / 'previews/demos/index.html').read_text(encoding='utf-8')
+            self.assertIn('data-verdict-id="demo-pet_answers"', collection)
+            self.assertIn('src="../demo-pet_answers/demo.mp4"', collection)
+            digest = json.loads((out_dir / 'digest.json').read_text(encoding='utf-8'))
+            self.assertEqual(digest['segments'][0]['file'], 'demo.mp4')
+            self.assertTrue(any(m['kind'] == 'say' and m['pos'] == '1@00.2' for m in digest['moments']))
+            self.assertIn('1@00.2 A say ask_ok', (out_dir / 'digest.md').read_text(encoding='utf-8'))
+            self.assertIn('href="digest.md"', (out_dir / 'index.html').read_text(encoding='utf-8'))
+
+            # A checkout without the presentation library (the Colab job tree) still publishes the recording, without a digest.
+            for name in ('digest.json', 'digest.md'):
+                (out_dir / name).unlink()
+            old_out, old_available = preview.OUT, dr.demo_digest.available
+            preview.OUT, dr.demo_digest.available = base / 'previews', lambda root=None: False
+            try:
+                dr.render_demo_page(scene, view_dir, log_file, 'demo-pet_answers', self.labels, max_seconds=40.0, fps=20,
+                                    add_inbox=False)
+            finally:
+                preview.OUT, dr.demo_digest.available = old_out, old_available
+            self.assertTrue((out_dir / 'subtitles.json').is_file())
+            self.assertFalse((out_dir / 'digest.json').exists())
 
 
 if __name__ == '__main__':

@@ -1146,9 +1146,104 @@ def playtest_card(item):
             '<div class="manual-verdict"></div></article>')
 
 
+COLLECTION = 'demos'
+
+
+def is_demo(item):
+    """An auto-recorded interaction demo (the `demo-<scene>` ids demo_record and colab_capture publish): one card each in the collection."""
+    return item['id'].startswith('demo-')
+
+
+def verdict_records():
+    from review_verdicts import latest
+
+    return latest(OUT.parent/'reports/verdicts.jsonl')
+
+
+def collection_card(item):
+    """The inbox card of the demo collection: no verdict of its own; verdicts.js keeps its pending count live."""
+    ids = ' '.join(item['ids'])
+    thumb = f'<img class="thumb" loading="lazy" src="{E(item["thumb"], quote=True)}" alt="">' if item.get('thumb') else ''
+    status = 'pending' if item['pending'] else 'pass'
+    return (f'<article class="card" data-reviewable data-status="{status}" data-collection="{E(ids, quote=True)}">{thumb}'
+            f'<h3>动作待审合集（{len(item["ids"])} 段，待审 <span class="collection-pending">{item["pending"]}</span>）</h3>'
+            f'<p class="decision">要你决定：{E(item["decision"])}</p>'
+            f'<div class="meta"><a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开合集</a></div></article>')
+
+
+def demo_card(item, digest, records):
+    """One demo in the collection: its videos, the scene line, and its own pass/fail verdict (id `demo-<scene>`)."""
+    ident = item['id']
+    base = f'../{ident}/'
+    videos = [segment['file'] for segment in digest.get('segments', ())] or sorted(
+        path.name for path in (OUT/ident).glob('demo*.mp4'))
+    clips = ''.join(
+        f'<figure><video controls preload="none" poster="{E(base, quote=True)}thumb.jpg" src="{E(base + name, quote=True)}"></video>'
+        f'<figcaption>第 {number}/{len(videos)} 段</figcaption></figure>' for number, name in enumerate(videos, 1))
+    record = records.get(ident)
+    recorded = digest.get('recording', {}).get('recorded') or ''
+    chips = f'<span class="badge">待审</span><span class="chip-status">录像 {E(recorded[5:16].replace("T", " "))}</span>'
+    if record and recorded and record['ts'] < recorded:
+        chips += '<span class="chip-status retest">录像比结论新</span>'
+    if digest.get('flags'):
+        chips += f'<span class="chip-status">自动标记 {len(digest["flags"])}</span>'
+    title = item['title']
+    return (f'<article class="card demo" data-reviewable data-status="pending">'
+            f'<h3><a target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">{E(title)}</a></h3>'
+            f'<p class="decision">{E(item.get("decision", ""))}</p><div class="clips">{clips}</div>'
+            f'<div class="meta">{chips}</div>'
+            f'<div data-verdict-id="{E(ident, quote=True)}" data-kind="motion" data-title="{E(title[:80], quote=True)}"></div></article>')
+
+
+def write_demo_collection(out, demos, records):
+    """The collection page of every registered demo, grouped by museum field, newest first (field groups by their newest demo)."""
+    cards = []
+    for item in demos:
+        path = out/item['id']/'digest.json'
+        digest = read(path) if path.is_file() else {}
+        scene = digest.get('scene', {})
+        recorded = digest.get('recording', {}).get('recorded') or ''
+        cards.append((recorded, scene.get('field_title') or scene.get('field') or '未分组', item, digest))
+    groups = {}
+    for card in sorted(cards, key=lambda c: c[0], reverse=True):
+        groups.setdefault(card[1], []).append(card)
+    pending = sum(1 for item in demos if item['id'] not in records)
+    sections = []
+    for field, rows in groups.items():
+        waiting = sum(1 for _, _, item, _ in rows if item['id'] not in records)
+        sections.append(f'<section class="kind" data-kind="motion"><h2>{E(field)}<small>待审 <span class="pending-count">{waiting}</span>'
+                        f' / 共 {len(rows)}</small></h2><div class="cards demos">'
+                        + ''.join(demo_card(item, digest, records) for _, _, item, digest in rows) + '</div></section>')
+    head = (f'<header><h1>动作待审合集</h1><span>待审 <b id="pending-total">{pending}</b> / 共 {len(demos)} 段</span>'
+            '<label class="filter"><input type="checkbox" id="only-pending"> 只看待审</label>'
+            '<a href="../inbox/index.html">待你查看</a></header>')
+    style = ('.inbox .demos{grid-template-columns:repeat(auto-fill,minmax(min(100%,34rem),1fr))}'
+             '.inbox .demo .clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.5rem}'
+             '.inbox .demo figure{margin:0}.inbox .demo video{width:100%;border-radius:6px;background:#15171a}'
+             '.inbox .demo figcaption{color:#99a;font-size:.85rem}')
+    doc = ('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+           '<meta name="viewport" content="width=device-width,initial-scale=1"><title>动作待审合集</title>'
+           f'<link rel="stylesheet" href="/preview/review/verdicts.css"><style>{style}</style>'
+           f'<body class="inbox">{head}<main>{"".join(sections)}</main>'
+           '<script type="module" src="/preview/review/verdicts.js"></script></body></html>')
+    target = out/COLLECTION
+    target.mkdir(parents=True, exist_ok=True)
+    (target/'index.html').write_text(doc, encoding='utf-8')
+    newest = cards and max(cards, key=lambda c: c[0])[2]
+    return pending, (f'../{newest["id"]}/thumb.jpg' if newest and (out/newest['id']/'thumb.jpg').is_file() else None)
+
+
 def write_inbox_page(target, items, entries=()):
     out = target.parent
     sections = []
+    # The demos fold into one collection card (with its own page); it rides at the newest end of the motion cards.
+    demos = [item for item in items if is_demo(item)]
+    items = [item for item in items if not is_demo(item)]
+    if demos:
+        pending, thumb = write_demo_collection(out, demos, verdict_records())
+        items.append(dict(id=COLLECTION, kind='motion', collection=True, ids=[item['id'] for item in demos], pending=pending,
+                          thumb=thumb, url=f'../{COLLECTION}/index.html', title='动作待审合集',
+                          decision='逐段看录像，每段点通过或不通过（不通过时写哪里不对）'))
     # `inbox add` appends (re-adding moves an item to the end), so reversing puts the newest cards first.
     items = list(reversed(items))
     for kind, name in KINDS.items():
@@ -1161,7 +1256,8 @@ def write_inbox_page(target, items, entries=()):
         count = (f'待审 <span class="pending-count">{len(group)}</span> / 共 {len(group)}'
                  if kind in REVIEWABLE else f'共 {len(group)}')
         cards = (''.join(decision_card(item) for item in group) if kind == 'decision'
-                 else ''.join(inbox_card(dict(item, kind=kind), thumbnail(out, item, entries)) for item in group))
+                 else ''.join(collection_card(item) if item.get('collection')
+                              else inbox_card(dict(item, kind=kind), thumbnail(out, item, entries)) for item in group))
         sections.append(f'<section class="kind" data-kind="{kind}"><h2>{name}<small>{count}</small></h2>'
                         f'<div class="cards">{cards}</div></section>')
     pending = sum(1 for item in items if (item.get('kind') or infer_kind(item)) in REVIEWABLE)

@@ -11,6 +11,7 @@ import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationArbiter;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
@@ -78,6 +79,10 @@ public final class TraceRecorder {
     /** Existing local-interaction range; scope only, never a gameplay decision. */
     private static final double NEAR_ITEM_RANGE_SQR = 16 * 16;
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().serializeNulls().create();
+    private static final String MOD = "io.github.longshou.mcyukkuri.";
+    /** Mod frames kept on an event or performance record: enough to pass the shared layer and reach the behaviour that asked. */
+    private static final int CALLER_FRAMES = 8;
+    private static final StackWalker WALKER = StackWalker.getInstance();
     private static final Object LOG_LOCK = new Object();
     private static final Map<UUID, ActorCache> ACTORS = new HashMap<>();
     private static final Map<ResourceKey<Level>, SceneWindow> WINDOWS = new HashMap<>();
@@ -109,6 +114,8 @@ public final class TraceRecorder {
         private final UUID uuid;
         private final SceneWindow window;
         private JsonObject emitted;
+        /** The last profile record written (species, form, stage, traits): a new one only when it changes. */
+        private JsonObject profile;
         private Vec3 lastPosition;
         private Vec3 lastVelocity;
         private String attachment;
@@ -472,6 +479,11 @@ public final class TraceRecorder {
 
     private static void sampleYukkuri(YukkuriEntity entity, ActorCache cache) {
         long now = entity.level().getGameTime();
+        JsonObject profile = profile(entity);
+        if (!profile.equals(cache.profile)) {
+            emit(entity, cache.window, "pr", profile);
+            cache.profile = profile;
+        }
         JsonObject full = yukkuriState(entity);
         if (mode == Mode.DENSE) {
             emit(entity, cache.window, "st", full);
@@ -571,6 +583,23 @@ public final class TraceRecorder {
         else {
             out.add("act", action);
         }
+        return out;
+    }
+
+    /** Who the body is: species, form, growth stage and the five traits the presentation rows lean on. */
+    private static JsonObject profile(YukkuriEntity entity) {
+        JsonObject out = new JsonObject();
+        out.addProperty("species", entity.getVariant().assetId());
+        out.addProperty("form", entity.assetId());
+        out.addProperty("stage", entity.family().stage().name().toLowerCase(Locale.ROOT));
+        var p = entity.life().personality();
+        JsonObject traits = new JsonObject();
+        traits.addProperty("intelligence", p.intelligence());
+        traits.addProperty("friendliness", p.friendliness());
+        traits.addProperty("boldness", p.boldness());
+        traits.addProperty("attachment", p.attachment());
+        traits.addProperty("self_control", p.selfControl());
+        out.add("traits", traits);
         return out;
     }
 
@@ -872,7 +901,69 @@ public final class TraceRecorder {
         body.addProperty("msg", GameplayLog.format(message, values));
         body.add("pos", block(source.blockPosition()));
         if (suppressed > 0) body.addProperty("sup", suppressed);
+        body.add("at", callers());
         emit(source, windowFor(source), "ev", body);
+    }
+
+    /**
+     * A semantic performance the body was asked to play ({@code Performances.play}): the id, the row its facts selected, the facts,
+     * whether it showed, and the code that asked for it.
+     */
+    public static void performed(YukkuriEntity body, String semantic, String row, Facts facts, boolean shown) {
+        if (!recorded(body)) return;
+        JsonObject out = new JsonObject();
+        out.addProperty("sem", semantic);
+        out.addProperty("row", row);
+        out.addProperty("shown", shown);
+        JsonObject known = new JsonObject();
+        known.addProperty("line", facts.line());
+        known.addProperty("stage", facts.stage());
+        known.addProperty("state", facts.state());
+        known.addProperty("band", facts.band());
+        known.addProperty("witnessed", facts.witnessed());
+        known.addProperty("relation", facts.relation());
+        JsonArray capabilities = new JsonArray();
+        facts.capabilities().stream().sorted().forEach(capabilities::add);
+        known.add("capability", capabilities);
+        out.add("facts", known);
+        out.add("at", callers());
+        emit(body, windowFor(body), "pf", out);
+    }
+
+    /**
+     * What picked the face the body shows ({@code PresentationArbiter}, the one write point of the shown face), written when it changes:
+     * the kind of source (a state override, a performance row, a reaction event, a course stage, an activity, a clip's own span, the
+     * presenter's behaviour row), its id, the face shown and, when the face gate lowered it, the face that was wanted.
+     */
+    public static void faceSource(YukkuriEntity body, String from, String id, String face, String want) {
+        if (!recorded(body)) return;
+        JsonObject out = new JsonObject();
+        out.addProperty("from", from);
+        out.addProperty("id", id);
+        out.addProperty("face", face);
+        if (!face.equals(want)) out.addProperty("want", want);
+        emit(body, windowFor(body), "fs", out);
+    }
+
+    /** The mod frames that led here, nearest first and without the logging classes: {@code package/File.java:line} under the mod root. */
+    private static JsonArray callers() {
+        JsonArray out = new JsonArray();
+        WALKER.walk(frames -> {
+            frames.filter(frame -> frame.getClassName().startsWith(MOD) && !logging(frame.getClassName()))
+                    .limit(CALLER_FRAMES).forEach(frame -> out.add(site(frame)));
+            return null;
+        });
+        return out;
+    }
+
+    private static boolean logging(String type) {
+        return type.startsWith(MOD + "status.GameplayLog") || type.startsWith(MOD + "status.TraceRecorder")
+                || type.startsWith(MOD + "status.StatusEvents");
+    }
+
+    private static String site(StackWalker.StackFrame frame) {
+        String type = frame.getClassName().substring(MOD.length());
+        return type.substring(0, type.lastIndexOf('.') + 1).replace('.', '/') + frame.getFileName() + ":" + frame.getLineNumber();
     }
 
     static void world(ServerLevel level, String category, String message, int suppressed, Object[] values) {

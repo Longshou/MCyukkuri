@@ -22,7 +22,9 @@ import io.github.longshou.mcyukkuri.social.OwnerFear;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import java.util.Locale;
 import net.minecraft.nbt.CompoundTag;
 
 /** Server presentation: fixed physical takeovers, persistent states, then actual running Goal order. */
@@ -40,6 +42,9 @@ public final class PresentationArbiter {
     private boolean bridging;
     /** A performed beat waits at most this long for its declared face before it is logged with the face shown. */
     private static final int BEAT_WAIT = 60;
+    /** What picked the face {@link #face} returned: the kind of source and its id (observation only; the trace records it on change). */
+    private String whyKind = "", whyId = "";
+    private String tracedWhy = "";
     // Observation only, never loaded or used by gameplay. Serialization shares the D4 view gate.
     private String lastSource;
     private int lastEntityTick;
@@ -115,11 +120,12 @@ public final class PresentationArbiter {
         result.publish();
         publishMoment(id);
         var e = state.owner();
-        String shown = face(id);
-        if (!e.level().isClientSide) shown = enforced(e, gated(id, shown));
+        String want = face(id);
+        String shown = e.level().isClientSide ? want : enforced(e, gated(id, want));
         state.expression(shown);
         if (e.level().isClientSide) return;
         fit(e, shown);
+        if (TraceRecorder.mode() != TraceRecorder.Mode.OFF) traceWhy(e, want, shown);
         e.predator().observeFace(shown);
         e.playLife().observeFace(shown);
         e.keepsake().observeFace(shown);
@@ -214,8 +220,33 @@ public final class PresentationArbiter {
             GameplayLog.limited(e, "presentation", misfit.key(), 200, "fit {}", PresentationFit.line(PresentationFit.RULES, misfit));
     }
 
+    /**
+     * Records what picked the shown face when that changes (trace only). A mood face counts as the running course's stage while a course
+     * runs short of its fading tail, else as the unease of the mind; a course face names its kind and stage. Only pure reads here: the
+     * course's own face is not asked again (it reads who is in sight, which would refresh a clock behaviour also reads).
+     */
+    private void traceWhy(YukkuriEntity e, String want, String shown) {
+        var feeling = e.mind().feeling();
+        String kind = whyKind.equals("mood") ? (feeling.kind() != null && !feeling.fading() ? "course" : "mind") : whyKind;
+        String id = kind.equals("course") ? feeling.kind().name().toLowerCase(Locale.ROOT) + "."
+                + feeling.stage().name().toLowerCase(Locale.ROOT) : whyKind.equals("mood") ? "unease" : whyId;
+        String key = kind + ':' + id + (want.equals(shown) ? "" : '>' + want);
+        if (key.equals(tracedWhy)) return;
+        tracedWhy = key;
+        TraceRecorder.faceSource(e, kind, id, shown, want);
+    }
+
+    /** Names the source of the face being returned (see {@link #traceWhy}). */
+    private String from(String kind, String id, String face) { whyKind = kind; whyId = id; return face; }
+
+    /** The running reaction's face: the row a semantic performance selected, else the dialogue event the reaction was shown with. */
+    private String reaction(String face) {
+        String row = state.reactionMoment();
+        return row.isEmpty() ? from("reaction", state.reactionEvent(), face) : from("row", row, face);
+    }
+
     /** A physical state's own face: the table says whether the gate lets it through whatever the memory holds. */
-    private String physical(String state) { exempt = StateOverrides.bypass(state); return StateOverrides.face(state); }
+    private String physical(String state) { exempt = StateOverrides.bypass(state); return from("state", state, StateOverrides.face(state)); }
 
     /** A face value already chosen by the body (a leak, a mind hold, a clip's authored span): exempt from the gate. */
     private String physicalFace(String face) { exempt = true; return face; }
@@ -228,7 +259,7 @@ public final class PresentationArbiter {
     }
 
     /** The face of a state of the body (hunger, weakness), not of a feeling: it is not remembered as a low. */
-    private String baseline(String state) { feeds = false; return StateOverrides.face(state); }
+    private String baseline(String state) { feeds = false; return from("state", state, StateOverrides.face(state)); }
 
     private void publishMoment(String source) {
         var e = state.owner();
@@ -264,13 +295,13 @@ public final class PresentationArbiter {
         // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
         // A carried body shows its answer to a stroke or a word the same way.
         if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)
-                &&!state.reactionFace().isEmpty())return state.reactionFace();
+                &&!state.reactionFace().isEmpty())return reaction(state.reactionFace());
         // A pinned body keeps its own pain, fear and sweetness faces through the normal arbiter (no forced closed-eye face).
         if(e.operations().active()&&e.operations().pose()!=OperationLife.Pose.PIN){
             var pose=e.operations().pose();
             String answer=state.reactionFace();
             // Squeezed in the hand it cries, but what is done to it there (a scold, a flick, its hat pulled off) shows its own answer.
-            if(!answer.isEmpty()&&switch(pose){case FIXED,WRAPPED,HOOK,VIBRATE,BOX,GRIP,SLIDE->true;default->false;})return physicalFace(answer);
+            if(!answer.isEmpty()&&switch(pose){case FIXED,WRAPPED,HOOK,VIBRATE,BOX,GRIP,SLIDE->true;default->false;})return physicalFace(reaction(answer));
             return physical(switch(pose){
                 // Held up in the hand it settles by what it feels toward the one holding it (the sudden lift is a short surprise reaction of its own).
                 case LIFT->carriedState(e);
@@ -290,57 +321,59 @@ public final class PresentationArbiter {
                     || e.onGround() && (YukkuriAction.WADDLE.id().equals(clip) || YukkuriAction.RUN.id().equals(clip))))
             return physical("breathless"); // Out of breath is effort, not tears (E1).
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying())
-            return physicalFace(ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f));
+            return physicalFace(from("clip",clip,ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f)));
         // Only ready and win lock the authored sumo face; shove and push-out let the pushed-back body show its varied reaction face (the pusher still gets smug from group_sumo_push).
         if(YukkuriAction.sumoFixedFace(clip)&&!e.body().dying())
-            return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip));
+            return from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
         if(YukkuriAction.COUGH_MUKYU.id().equals(clip))
-            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
+            return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
         if(YukkuriAction.SNEEZE_C.id().equals(clip))
-            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
+            return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
         if((YukkuriAction.COLD_THAW.id().equals(clip)||YukkuriAction.COLD_CURL.id().equals(clip))&&!e.body().dying())
-            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
+            return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
         if(YukkuriAction.STAMP.id().equals(clip))
-            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
+            return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
         if(YukkuriAction.REJECT_OR_SPIT.id().equals(clip)||YukkuriAction.SPIT_ALONE.id().equals(clip))
-            return physicalFace(ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
+            return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
         if (clip.equals(e.life().braidMealClip()))
-            return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip));
+            return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
         if (clip.equals(Behaviors.BIN_SNIFF) || clip.equals(Behaviors.BIN_NOSE_IN) || clip.equals(YukkuriAction.BIN_NOSE_IN_TAIL.id()))
-            return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip));
+            return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
-            return ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip));
-        if(e.getBehaviorId().equals(Behaviors.ALICE_WATCH)||e.getBehaviorId().equals(Behaviors.ALICE_APPROACH))return e.getExpressionId();
+            return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
+        if(e.getBehaviorId().equals(Behaviors.ALICE_WATCH)||e.getBehaviorId().equals(Behaviors.ALICE_APPROACH))return from("activity",e.getBehaviorId(),e.getExpressionId());
         // F14 self-offering GIVE / dedicate(): stat-chosen moment row is the single face authority, exempt from FaceGate and overriding poison/hurt/dying.
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
-            return physicalFace(Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace()));
+            return physicalFace(from("row", e.offering().giveMoment(),
+                    Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
         String reaction=felt(e,state.reactionFace());
-        if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction;
+        if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction(reaction);
         if(e.body().dying())return physical("death");
         String leakFace=e.mind().leakFace();
-        if(!leakFace.isEmpty())return physicalFace(leakFace);
+        if(!leakFace.isEmpty())return physicalFace(from("leak","",leakFace));
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
         if(e.body().condition().needsPainExpression()&&!e.fightsOn())return physical("pain");
         if(e.life().spicyTicks()>0)return physical("spicy");
         // A body chilled through shivers in its face from the second half of its exposure on, until it curls and freezes (T2).
         if(e.life().temperature().shivering())return physical("chilled");
         String linger=felt(e,state.lingerFace());
-        if(!linger.isEmpty()&&!angerOnFlight(e,linger))return linger;
+        if(!linger.isEmpty()&&!angerOnFlight(e,linger))return from("linger",state.reactionEvent(),linger);
         if (source.equals("water_distress")) {
             var phase = e.waterDistress().airbornePlunge() ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
-            if (e.profile().aquatic()) return StateOverrides.waterFace(true, phase.name());
-            return ExpressionClips.sample(e.subspecies().assetId(), clip,
-                    Math.max(0, e.level().getGameTime() - start) / 20f, StateOverrides.waterFace(false, phase.name()));
+            String water = StateOverrides.waterState(phase.name());
+            if (e.profile().aquatic()) return from("state", water, StateOverrides.waterFace(true, phase.name()));
+            return from("state", water, ExpressionClips.sample(e.subspecies().assetId(), clip,
+                    Math.max(0, e.level().getGameTime() - start) / 20f, StateOverrides.waterFace(false, phase.name())));
         }
         // The published emotion row and the last frame of a flight precede the drain, weakness and resting faces.
         if (!source.equals(EMOTION_GOAL) && !source.equals("panic")) {
             String rest = StateOverrides.face("rest");
             String mood = e.mind().face(rest);
-            if (!mood.equals(rest) && !angerOnFlight(e, mood)) return mood;
+            if (!mood.equals(rest) && !angerOnFlight(e, mood)) return from("mood", "", mood);
         }
         // What the body is doing right now keeps its own face; hunger, tiredness and mild injury do not repaint it.
         String activity = e.activityFace();
-        if (!activity.isEmpty()) return activity;
+        if (!activity.isEmpty()) return from("activity", e.getBehaviorId(), activity);
         // Danger and contact keep their reaction faces; ordinary clips use the existing dry presets.
         // A drained body still chews its meal: the drain shows in its posture, the meal in its face.
         if(e.aftermathDrain()>0&&e.life().mealTicks()==0)switch(e.getBehaviorId()) {
@@ -357,13 +390,16 @@ public final class PresentationArbiter {
         }
         if (!e.getMomentId().isEmpty() && clip.equals(e.getAnimationId())) {
             String selected = Moments.face(e.getMomentId(), (e.level().getGameTime()-e.getAnimationStartTick())/20f, "");
-            if (!selected.isEmpty()) return EcologyPresentation.expression(e, selected);
+            if (!selected.isEmpty()) return from("moment", e.getMomentId(), EcologyPresentation.expression(e, selected));
         }
         // A fading course is only the quiet background: a row or clip that paints a face of its own keeps it.
         String quiet = e.mind().fadingFace();
         String row = e.getExpressionId();
-        return ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,
-                quiet != null && row.equals(StateOverrides.face("rest")) ? quiet : row);
+        boolean fades = quiet != null && row.equals(StateOverrides.face("rest"));
+        String fallback = fades ? quiet : row;
+        String sampled = ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,fallback);
+        return !sampled.equals(fallback) ? from("clip", clip, sampled)
+                : fades ? from("course", "", sampled) : from("presenter", e.getBehaviorId(), sampled);
     }
 
     /** A beat's declared face as this body shows it: its form's look, no stronger than the running entry says is felt. */

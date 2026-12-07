@@ -16,6 +16,7 @@ import time
 from PIL import Image, ImageDraw
 
 sys.dont_write_bytecode = True
+import demo_digest
 import headless_server as server
 import preview
 
@@ -48,6 +49,11 @@ YARD_CALL_RE = re.compile(r'yard call;\s+player=\S+\s+action=(\w+)\s+pets_in_rea
 OP_STARTED_RE = re.compile(r'operation started;\s+actor=\S+\s+pose=(\w+)')
 INTERROGATION_RE = re.compile(r'answer latency=(\d+)\s+beat=(\w+)\s+shown=(\w+)')
 SCENARIO_ACTION_RE = re.compile(r'action=(leash|unleash|blow|confiscate_badge)\b')
+COURSE_RE = re.compile(r'course (begun|renewed|stage|ended|resolved) kind=(\w+)(?: stage=(\w+))?')
+COURSE_FIELD_RE = re.compile(r'\b(strength|length|cause|by)=(\S+)')
+LADDER_RE = re.compile(r'face_step from=(\S+) to=(\S+) by=(\S+)')
+FALLBACK_RE = re.compile(r'presentation_fallback semantic=(\S+) row=(\S+) form=(\S+) target=(\S+)')
+CHOREO_RE = re.compile(r'beat=(\S+) face=(\S+) line=(\S+) declared=(\S+)')
 
 EXTRA_ACTIONS = {
     'leash': '拴绳',
@@ -446,11 +452,22 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
 
     actor_species = {}
     actor_order = []
-    trace_states = {}  # uuid -> list of (t, face, animation)
-    cur_trace = {}     # uuid -> {'face': ..., 'animation': ...}
+    trace_states = {}  # uuid -> list of (t, face, animation, restarted)
+    cur_trace = {}     # uuid -> {'face': ..., 'animation': ..., 'start': ...}
     speeches = []
     raw_actions = []   # list of dicts before same-tick deduplication
     beats = []
+    # Presentation sources (trace records fs/pf/pr and the ev call stacks): what picked each face, which row a performance
+    # selected, who the actors are, and the code frames behind every logged event. Absent in recordings made before them.
+    face_sources = {}  # uuid -> [{tick, from, id, face, want?}]
+    performances = []
+    profiles = {}
+    behaviors = {}     # uuid -> [{tick, behavior}] on change
+    courses = []
+    fallbacks = []
+    choreo = []
+    call_sites = {}    # (uuid, t, cat, msg) -> [frame, ...]
+    sourced = False
 
     def register_actor(uid, species=None):
         if uid not in actor_species:
@@ -475,21 +492,48 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
             uid = row.get('u')
             if not uid:
                 continue
-            if row.get('k') == 'life' and row.get('species'):
+            kind = row.get('k')
+            if kind == 'life' and row.get('species'):
                 register_actor(uid, row['species'])
-            elif row.get('k') == 'st':
+            elif kind == 'pr':
+                sourced = True
+                register_actor(uid, row['species'])
+                profiles[uid] = dict(tick=t, species=row['species'], form=row['form'], stage=row['stage'], traits=row['traits'])
+            elif kind == 'fs':
+                sourced = True
+                item = dict(tick=t, scene_tick=t - start_gt, **{'from': row['from']}, id=row['id'], face=row['face'])
+                if 'want' in row:
+                    item['want'] = row['want']
+                face_sources.setdefault(uid, []).append(item)
+            elif kind == 'pf':
+                sourced = True
+                performances.append(dict(tick=t, scene_tick=t - start_gt, actor=uid, sem=row['sem'], row=row['row'],
+                                         shown=row['shown'], facts=row['facts'], at=row['at']))
+            elif kind == 'ev' and 'at' in row:
+                call_sites[(uid, t, row.get('cat'), row.get('msg'))] = row['at']
+            elif kind == 'st':
                 st = row.get('st') or {}
+                if st.get('behavior') is not None:
+                    track = behaviors.setdefault(uid, [])
+                    if not track or track[-1]['behavior'] != st['behavior']:
+                        track.append(dict(tick=t, scene_tick=t - start_gt, behavior=st['behavior']))
                 if 'face' in st or 'animation' in st:
                     register_actor(uid)
-                    state = cur_trace.setdefault(uid, {'face': '', 'animation': ''})
+                    state = cur_trace.setdefault(uid, {'face': '', 'animation': '', 'start': None})
                     prev = (state['face'], state['animation'])
                     if st.get('face') is not None:
                         state['face'] = st['face']
                     if st.get('animation') is not None:
                         state['animation'] = st['animation']
+                    # A clip restarted from its first frame (not a phase resync of the same clip) is a new start of it.
+                    start = st.get('animationStart')
+                    restarted = (start is not None and state['start'] is not None and start != state['start']
+                                 and start >= t - 1 and (state['face'], state['animation']) == prev)
+                    if start is not None:
+                        state['start'] = start
                     nxt = (state['face'], state['animation'])
-                    if nxt != prev or uid not in trace_states:
-                        trace_states.setdefault(uid, []).append((t, nxt[0], nxt[1]))
+                    if nxt != prev or restarted or uid not in trace_states:
+                        trace_states.setdefault(uid, []).append((t, nxt[0], nxt[1], restarted))
             continue
 
         em = ENTITY_LOG_RE.search(line)
@@ -515,7 +559,30 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
                         tick=t, scene_tick=t - start_gt, end_tick=max(t + 1, until),
                         actor=uid, species=species, event=event,
                         line=line_id or key, key=key, voice_tier=tier, shown=shown_text,
+                        _key=(uid, t, cat, msg),
                     ))
+                continue
+
+            if cat in ('emotion', 'course'):
+                if m := COURSE_RE.match(msg):
+                    verb, kind, stage = m.groups()
+                    fields = dict(COURSE_FIELD_RE.findall(msg))
+                    courses.append(dict(tick=t, scene_tick=t - start_gt, actor=uid, verb=verb, kind=kind,
+                                        stage=stage or ('onset' if verb == 'begun' else None), **fields, _key=(uid, t, cat, msg)))
+                elif m := LADDER_RE.match(msg):
+                    courses.append(dict(tick=t, scene_tick=t - start_gt, actor=uid, verb='face_step', kind='discipline',
+                                        stage=None, **{'from': m[1]}, to=m[2], by=m[3], _key=(uid, t, cat, msg)))
+                continue
+
+            if cat == 'presentation':
+                if m := FALLBACK_RE.search(msg):
+                    fallbacks.append(dict(tick=t, scene_tick=t - start_gt, actor=uid, sem=m[1], row=m[2], form=m[3], target=m[4]))
+                continue
+
+            if cat == 'choreo':
+                if m := CHOREO_RE.match(msg):
+                    choreo.append(dict(tick=t, scene_tick=t - start_gt, actor=uid, beat=m[1], face=m[2], line=m[3],
+                                       declared=m[4], _key=(uid, t, cat, msg)))
                 continue
 
             if cat == 'interaction':
@@ -637,7 +704,13 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
     speeches = [s for s in speeches if s['end_tick'] > first_gt]
     beats = [b for b in beats if b['end_tick'] > first_gt]
 
-    return dict(
+    # The code frames of each logged event arrive on its trace record, a line after the plain log line.
+    for item in (*speeches, *courses, *choreo):
+        at = call_sites.get(item.pop('_key'))
+        if at is not None:
+            item['at'] = at
+
+    out = dict(
         scene=scene_meta or {},
         start_game_time=start_gt,
         first_game_time=first_gt,
@@ -646,9 +719,14 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
         player_actions=player_actions,
         speeches=speeches,
         beats=beats,
-        trace_states={uid: [dict(tick=t, scene_tick=t - start_gt, face=f, clip=a) for t, f, a in rows]
+        trace_states={uid: [dict(tick=t, scene_tick=t - start_gt, face=f, clip=a, **({'restart': True} if r else {}))
+                            for t, f, a, r in rows]
                       for uid, rows in trace_states.items()},
+        behaviors=behaviors, courses=courses, fallbacks=fallbacks, choreo=choreo,
     )
+    if sourced:
+        out.update(face_sources=face_sources, performances=performances, profiles=profiles)
+    return out
 
 
 def trace_state_at(trace_states, uid, tick):
@@ -659,7 +737,7 @@ def trace_state_at(trace_states, uid, tick):
         if isinstance(item, dict):
             t, f, a = item['tick'], item['face'], item['clip']
         else:
-            t, f, a = item
+            t, f, a = item[:3]
         if t > tick:
             break
         face, anim = f, a
@@ -841,6 +919,42 @@ def burn_subtitles(image, header_text, sub, fonts):
     return Image.alpha_composite(rgba, overlay).convert('RGB')
 
 
+def demo_page(timeline, labels):
+    """The demo's page: one line of what to watch, the videos, the timeline appendix collapsed and the AI digest link."""
+    scene = timeline['scene']
+    t_origin = timeline['videos'][0]['first_tick']
+    parts = [f'<p>{E(scene["watch"])}</p>']
+    for entry in timeline['videos']:
+        name = E(entry['file'], quote=True)
+        parts.append(
+            f'<figure><video autoplay loop muted controls preload="metadata" poster="thumb.jpg" src="{name}"></video>'
+            f'<figcaption>{E(entry["caption"])}</figcaption></figure>'
+        )
+    events_rows = []
+    for a in timeline['player_actions']:
+        events_rows.append((a['tick'], a['scene_tick'], '操作', a['text']))
+    for s in timeline['speeches']:
+        events_rows.append((s['tick'], s['scene_tick'], '台词', f'{s["text"]}（{labels.event_name(s["event"])}）'))
+    for b in timeline['beats']:
+        face_part = f'表情={labels.face_name(b["face"])}' if b.get('face') else ''
+        clip_part = f'动作={labels.clip_name(b["clip"])}' if b.get('clip') else ''
+        detail = ' '.join(p for p in (b['speaker'], b['label'], face_part, clip_part) if p)
+        events_rows.append((b['tick'], b['scene_tick'], '节拍', detail))
+    events_rows.sort(key=lambda r: (r[0], {'操作': 0, '节拍': 1, '台词': 2}[r[2]]))
+    li_html = ''.join(
+        f'<li><code>t={gt}</code> (scene +{st}, {max(0.0, (st - t_origin)/20.0):.1f}s) '
+        f'<b>[{E(kind)}]</b> {E(text)}</li>'
+        for gt, st, kind, text in events_rows
+    )
+    parts.append(
+        f'<details><summary>动作、台词与节拍时间线（共 {len(events_rows)} 条）</summary>'
+        f'<p><a href="subtitles.json">下载 subtitles.json</a></p><ul>{li_html}</ul></details>'
+    )
+    parts.append('<p><small>AI 定位：<a href="digest.md">digest.md</a> · <a href="digest.json">digest.json</a>'
+                 '（<code>scripts/demo_digest.py</code>）</small></p>')
+    return preview.page(f'{scene["label"]}（交互录像）', '\n'.join(parts))
+
+
 def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
                      max_seconds=40.0, fps=20, add_inbox=True, step=1, camera=None):
     """Build burned-in MP4(s), subtitles.json, video-first HTML page and optional inbox entry."""
@@ -938,36 +1052,12 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
             frame_subtitles=frame_subtitles,
         )
         preview.write_json(stage / 'subtitles.json', timeline_out)
-
-        # Video-first page: one short summary line, videos with poster, collapsed timeline appendix.
-        parts = [f'<p>{E(scene.watch)}</p>']
-        for entry in video_entries:
-            name = E(entry['file'], quote=True)
-            parts.append(
-                f'<figure><video autoplay loop muted controls preload="metadata" poster="thumb.jpg" src="{name}"></video>'
-                f'<figcaption>{E(entry["caption"])}</figcaption></figure>'
-            )
-        events_rows = []
-        for a in timeline['player_actions']:
-            events_rows.append((a['tick'], a['scene_tick'], '操作', a['text']))
-        for s in timeline['speeches']:
-            events_rows.append((s['tick'], s['scene_tick'], '台词', f'{s["text"]}（{labels.event_name(s["event"])}）'))
-        for b in timeline['beats']:
-            face_part = f'表情={labels.face_name(b["face"])}' if b.get('face') else ''
-            clip_part = f'动作={labels.clip_name(b["clip"])}' if b.get('clip') else ''
-            detail = ' '.join(p for p in (b['speaker'], b['label'], face_part, clip_part) if p)
-            events_rows.append((b['tick'], b['scene_tick'], '节拍', detail))
-        events_rows.sort(key=lambda r: (r[0], {'操作': 0, '节拍': 1, '台词': 2}[r[2]]))
-        li_html = ''.join(
-            f'<li><code>t={gt}</code> (scene +{st}, {max(0.0, (st - t_origin)/20.0):.1f}s) '
-            f'<b>[{E(kind)}]</b> {E(text)}</li>'
-            for gt, st, kind, text in events_rows
-        )
-        parts.append(
-            f'<details><summary>动作、台词与节拍时间线（共 {len(events_rows)} 条）</summary>'
-            f'<p><a href="subtitles.json">下载 subtitles.json</a></p><ul>{li_html}</ul></details>'
-        )
-        (stage / 'index.html').write_text(preview.page(page_title, '\n'.join(parts)), encoding='utf-8')
+        (stage / 'index.html').write_text(demo_page(timeline_out, labels), encoding='utf-8')
+        # The machine digest the fixing AI reads (positions, locators, flags); the user only watches the videos. A checkout without
+        # the presentation library (the Colab job tree) leaves it to colab_capture, which builds it after download.
+        if demo_digest.available():
+            recorded = time.strftime('%Y-%m-%dT%H:%M:%S+00:00', time.gmtime())
+            demo_digest.write(stage, demo_digest.Digest(timeline_out, demo_digest.Repo(ROOT), topic, recorded=recorded).build())
         inputs = dict(scene=scene.id, view_dir=str(view_dir), log_file=str(log_path))
         if camera is not None:
             inputs['camera'] = camera

@@ -123,6 +123,14 @@ function showControls(target, record, onChange) {
     };
 }
 
+function recount(card) {
+    const section = card.closest('.kind');
+    const count = section?.querySelector('.pending-count');
+    if (count) count.textContent = section.querySelectorAll('.card[data-status="pending"]').length;
+    const total = document.querySelector('#pending-total');
+    if (total) total.textContent = document.querySelectorAll('.card[data-status="pending"]').length;
+}
+
 function updateCard(target, record) {
     const card = target.closest('.card');
     if (!card) return;
@@ -132,26 +140,34 @@ function updateCard(target, record) {
     if (badge) {
         badge.textContent = record ? labels[record.verdict] + (record.ts ? ' ' + formatTime(record.ts) : '') : '待审';
     }
-    const section = card.closest('.kind');
-    const count = section?.querySelector('.pending-count');
-    if (count) count.textContent = section.querySelectorAll('.card[data-status="pending"]').length;
-    const total = document.querySelector('#pending-total');
-    if (total) total.textContent = document.querySelectorAll('.card[data-status="pending"]').length;
+    recount(card);
 }
 
 const mounted = new Map();
 const POLL_MS = 5000;
 
 const recordIn = (records, id) => (Object.hasOwn(records, id) ? records[id] : undefined);
+const collections = () => document.querySelectorAll('[data-collection]');
+
+// A collection card (the demo collection on the inbox) has no verdict of its own: it counts the ids it folds in that have none.
+function updateCollections(records) {
+    for (const card of collections()) {
+        const pending = card.dataset.collection.split(' ').filter(id => !recordIn(records, id)).length;
+        card.dataset.status = pending ? 'pending' : 'pass';
+        for (const node of card.querySelectorAll('.collection-pending')) node.textContent = pending;
+        recount(card);
+    }
+}
 
 export async function mountVerdicts(targets) {
-    if (!targets.length) return;
+    if (!targets.length && !collections().length) return;
     try {
         const records = await api('/verdicts');
         for (const target of targets) {
             mounted.set(target, showControls(target, recordIn(records, target.dataset.verdictId),
                 record => updateCard(target, record)));
         }
+        updateCollections(records);
     } catch {
         for (const target of targets) target.textContent = '无法读取审阅记录，请检查本地预览服务。';
     }
@@ -159,7 +175,7 @@ export async function mountVerdicts(targets) {
 
 // Pick up verdicts saved from other tabs (or the player page) while this page stays open.
 async function refreshVerdicts() {
-    if (document.hidden || !mounted.size) return;
+    if (document.hidden || !mounted.size && !collections().length) return;
     let records;
     try {
         records = await api('/verdicts');
@@ -169,6 +185,7 @@ async function refreshVerdicts() {
     for (const [target, setRecord] of mounted) {
         setRecord(recordIn(records, target.dataset.verdictId));
     }
+    updateCollections(records);
 }
 
 setInterval(refreshVerdicts, POLL_MS);
