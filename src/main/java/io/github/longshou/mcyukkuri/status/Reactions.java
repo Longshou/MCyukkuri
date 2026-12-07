@@ -559,7 +559,7 @@ public final class Reactions {
             // only then turns to the danger by its numbers (P2); a blow on it still answers through the struck stance.
             if (s == null || !free(y) || s instanceof HumanNpc && y.isLeashed() || y.grief().protecting()
                     || y.groupInteraction().defense().active() || y.myon().fighting() || y.isPanicking()
-                    || stage == Stage.NONE && y.bereaving()
+                    || y.bereaving()
                     || y.family().carry().shelteredFrom(s) || y.level().getGameTime() < cooldownUntil) return false;
             return stage != Stage.NONE || s.distanceToSqr(y) <= alarmRangeSq() || s == heard;
         }
@@ -568,7 +568,8 @@ public final class Reactions {
         private double alarmRangeSq() { return Math.pow(Math.max(16, Senses.sightRange(y, null)), 2); }
         boolean keeps() {
             if (stage == Stage.STRUCK || holdingStance()) return freeToReact(y) && !y.isPanicking();
-            return stage != Stage.NONE && free(y) && !(source() instanceof HumanNpc && y.isLeashed()) && !y.grief().protecting()
+            // A death seen mid-flight stops the flight for the shock too (P2, see wants); the flight starts again after it.
+            return stage != Stage.NONE && free(y) && !y.bereaving() && !(source() instanceof HumanNpc && y.isLeashed()) && !y.grief().protecting()
                 && !y.groupInteraction().defense().active() && !y.myon().fighting()
                 && !y.isPanicking() && !y.family().carry().shelteredFrom(source()); }
         void start() {
