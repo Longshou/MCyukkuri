@@ -1122,10 +1122,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         var band = EmotionCourse.GriefBand.classify(closeness, jitter);
         if (band == EmotionCourse.GriefBand.COLD) {
             pendingSpeech = null; pendingSpeechTicks = 0;
-            String face = life.personality().friendliness() + jitter * 10f < 15f ? "distaste" : "hmph";
-            forceReaction(YukkuriAction.SULK, face, "kin_died_cold", FaceTier.Tier.SHORT);
+            var cold = Facts.of("kin_died_cold").band(life.personality().friendliness() + jitter * 10f < 15f ? "sour" : "plain");
+            Performances.play(this, "anger.kin_died_cold", cold);
             GameplayLog.event(this, "emotion", "bereave band=cold closeness={} face={} lost={}",
-                    Math.round(closeness * 100) / 100f, face, lost);
+                    Math.round(closeness * 100) / 100f, Performances.face("anger.kin_died_cold", cold), lost);
             return;
         }
         if (band == EmotionCourse.GriefBand.BRIEF) {

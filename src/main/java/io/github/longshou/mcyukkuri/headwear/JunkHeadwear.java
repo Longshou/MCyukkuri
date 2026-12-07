@@ -144,7 +144,7 @@ public enum JunkHeadwear {
     /** A refused fit: a haughty one puffs and retorts, a lowly or middling one only trembles and tears up. */
     public static void refused(YukkuriEntity animal, Entity giver, SocialDisposition.Contact contact) {
         var band = band(contact);
-        if (band == Band.HAUGHTY) animal.showReaction(YukkuriAction.PUFF, "cheek_puff", line(animal, "junk_indignant", "request_sulk"));
+        if (band == Band.HAUGHTY) Performances.play(animal, "anger.junk_refuse", Facts.of(line(animal, "junk_indignant", "request_sulk")));
         else Performances.play(animal, "sad.junk_refused_meek", Facts.of(line(animal, "junk_afraid", "afraid")));
         GameplayLog.limited(animal, "headwear", "junk_refusal", 40,
                 "junk refused player={} esteem={} chance={} band={}", () -> new Object[]{giver == null ? null : giver.getUUID(),
@@ -154,7 +154,7 @@ public enum JunkHeadwear {
     /** The player takes it off again: the lowly one struggles not to lose it, the haughty one says it never suited it. */
     public static void removed(YukkuriEntity animal, SocialDisposition.Contact contact) {
         switch (band(contact)) {
-            case HAUGHTY -> animal.showReaction(YukkuriAction.PUFF, "cheek_puff", line(animal, "junk_indignant", "request_sulk"));
+            case HAUGHTY -> Performances.play(animal, "anger.junk_remove", Facts.of(line(animal, "junk_indignant", "request_sulk")));
             case MEEK -> Performances.play(animal, "sad.junk_refused_meek", Facts.of(line(animal, "junk_afraid", "afraid")));
             case HESITANT -> lowerEyes(animal);
         }

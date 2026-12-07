@@ -412,7 +412,8 @@ public final class YukkuriLife {
         interrupt();
         if (entity.house().sleeping()) entity.house().stop();
         scoldWokeAt = entity.level().getGameTime();
-        entity.forceReaction(startled ? "surprise" : "down_angry", startled ? "wake_startle" : "wake_grumpy", FaceTier.Tier.MEDIUM);
+        if (startled) entity.forceReaction("surprise", "wake_startle", FaceTier.Tier.MEDIUM);
+        else Performances.play(entity, "anger.wake_grumpy", Facts.of("wake_grumpy"));
     }
 
     public void wakeForService() {
@@ -1153,7 +1154,7 @@ public final class YukkuriLife {
         personality.washed(player);
         switch (response) {
             case GUARDED -> Performances.play(entity, "sad.wash_refused_guarded", Facts.of(""));
-            case DEFIANT -> entity.showReaction(YukkuriAction.STRUGGLE, "angry", "wash_refuse");
+            case DEFIANT -> Performances.play(entity, "anger.wash_refuse", Facts.of("wash_refuse"));
             case GRATEFUL -> Performances.play(entity, "joy.thank_help", Facts.of("request_thanks"));
             default -> Performances.play(entity, "joy.wash_joy", Facts.of("washed"));
         }
@@ -2112,7 +2113,7 @@ public final class YukkuriLife {
                 if (lastWarn == null || now - lastWarn >= occupant.personality.waitingTicks()) {
                     SurfaceApproach.face(other, SurfaceApproach.yaw(other.position(), entity.position()));
                     other.getLookControl().setLookAt(entity, 30, 30);
-                    occupant.dishPuffing = other.showReaction(YukkuriAction.PUFF, "angry", "mine", 60, FaceTier.Tier.SHORT);
+                    occupant.dishPuffing = Performances.play(other, "anger.dish_guard", Facts.of("mine"));
                     // The warning is a directed puff: the approacher answers it by its own stats (it may back off, puff back or run).
                     if (occupant.dishPuffing) { occupant.dishWarnedAt.put(entity.getUUID(), now); answered = Provocation.puffAt(other, entity); }
                 }

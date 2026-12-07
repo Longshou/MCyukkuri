@@ -7231,6 +7231,661 @@
           "faces": [[0, "cry"]]
         }
       ]
+    },
+    "anger_default": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_idle_angry_long": {
+      "loop": true,
+      "hold": "LONG",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_sulk_distaste_short_force": {
+      "loop": false,
+      "hold": "SHORT",
+      "force": true,
+      "steps": [
+        {
+          "clip": "sulk",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "distaste"]]
+        }
+      ]
+    },
+    "anger_sulk_hmph_short_force": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "sulk",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "hmph"]]
+        }
+      ]
+    },
+    "anger_stamp_angry_short_bound_d1": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "bound": true,
+      "delay": 1,
+      "steps": [
+        {
+          "clip": "stamp",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_puff_cheek_puff_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "cheek_puff"]]
+        }
+      ]
+    },
+    "anger_idle_fierce_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fierce"]]
+        }
+      ]
+    },
+    "anger_idle_fierce_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fierce"]]
+        }
+      ]
+    },
+    "anger_mood_flick_fierce_short_t60": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "mood_flick",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fierce"]]
+        }
+      ]
+    },
+    "anger_idle_puff_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "puff"]]
+        }
+      ]
+    },
+    "anger_struggle_angry_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "struggle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_idle_down_angry_medium_force": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "down_angry"]]
+        }
+      ]
+    },
+    "anger_puff_angry_short_t60": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_stamp_cheek_puff_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "stamp",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "cheek_puff"]]
+        }
+      ]
+    },
+    "anger_beg_teary_pant_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "beg",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_pant"]]
+        }
+      ]
+    },
+    "anger_beg_pursed_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "beg",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "pursed"]]
+        }
+      ]
+    },
+    "anger_beg_teary_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "beg",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary"]]
+        }
+      ]
+    },
+    "anger_beg_cheek_puff_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "beg",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "cheek_puff"]]
+        }
+      ]
+    },
+    "anger_beg_happy_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "beg",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "anger_beg_open_smile_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "beg",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "open_smile"]]
+        }
+      ]
+    },
+    "anger_sulk_puff_open_medium_t100": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "ticks": 100,
+      "steps": [
+        {
+          "clip": "sulk",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "puff_open"]]
+        }
+      ]
+    },
+    "anger_startle_horrified_short_t40": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"boldness": -1},
+      "ticks": 40,
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "horrified"]]
+        }
+      ]
+    },
+    "anger_puff_fierce_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fierce"]]
+        }
+      ]
+    },
+    "anger_startle_surprise_short_t40": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"boldness": -1},
+      "ticks": 40,
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "surprise"]]
+        }
+      ]
+    },
+    "anger_flee_horrified_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"boldness": -1},
+      "steps": [
+        {
+          "clip": "flee",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "horrified"]]
+        }
+      ]
+    },
+    "anger_mood_flick_hmph_medium_t40": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "ticks": 40,
+      "steps": [
+        {
+          "clip": "mood_flick",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "hmph"]]
+        }
+      ]
+    },
+    "anger_look_around_teary_smile_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_smile"]]
+        }
+      ]
+    },
+    "anger_mood_flick_angry_short_t50": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "ticks": 50,
+      "steps": [
+        {
+          "clip": "mood_flick",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_mood_flick_angry_short_t40": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "ticks": 40,
+      "steps": [
+        {
+          "clip": "mood_flick",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_lunge_ram_fierce_medium_force": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "lunge_ram",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fierce"]]
+        }
+      ]
+    },
+    "anger_puff_fierce_short_force": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fierce"]]
+        }
+      ]
+    },
+    "anger_idle_hmph_long_force": {
+      "loop": true,
+      "hold": "LONG",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "hmph"]]
+        }
+      ]
+    },
+    "anger_stamp_angry_long_force": {
+      "loop": false,
+      "hold": "LONG",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "stamp",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_mood_flick_hmph_long_force": {
+      "loop": false,
+      "hold": "LONG",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "mood_flick",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "hmph"]]
+        }
+      ]
+    },
+    "anger_idle_hmph_medium_force": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "hmph"]]
+        }
+      ]
+    },
+    "anger_idle_fierce_medium_force": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fierce"]]
+        }
+      ]
+    },
+    "anger_idle_angry_medium_force": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_idle_fierce_short_force": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fierce"]]
+        }
+      ]
+    },
+    "anger_idle_angry_short_force": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_puff_cheek_puff_short_force": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "cheek_puff"]]
+        }
+      ]
+    },
+    "anger_startle_fierce_short_force": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fierce"]]
+        }
+      ]
+    },
+    "anger_startle_teary_frown_short_force": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_frown"]]
+        }
+      ]
+    },
+    "anger_idle_teary_frown_medium_force": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_frown"]]
+        }
+      ]
+    },
+    "anger_puff_cheek_puff_medium_t40": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "ticks": 40,
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "cheek_puff"]]
+        }
+      ]
+    },
+    "anger_mood_flick_down_angry_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "mood_flick",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "down_angry"]]
+        }
+      ]
+    },
+    "anger_look_around_hmph_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "hmph"]]
+        }
+      ]
+    },
+    "anger_look_around_pursed_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "pursed"]]
+        }
+      ]
+    },
+    "anger_idle_hmph_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "hmph"]]
+        }
+      ]
     }
   },
   "behaviors": {
@@ -7529,6 +8184,10 @@
     "sad": {
       "face": "teary",
       "default": "sad_default"
+    },
+    "anger": {
+      "face": "angry",
+      "default": "anger_default"
     }
   },
   "performances": {
@@ -7873,6 +8532,72 @@
     "sad.study_unsure": {"family": "sad", "rows": [{"when": {"band": "missing"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_confused_medium"}]},
     "sad.lead_turn": {"family": "sad", "rows": [{"when": {"band": "waiting"}, "row": "sad_idle_neutral_medium"}, {"row": "sad_idle_teary_medium"}]},
     "sad.shelter_decision": {"family": "sad", "rows": [{"when": {"band": "willing"}, "row": "sad_look_around_neutral_medium"}, {"row": "sad_droop_teary_medium_t80"}]},
-    "sad.beg_food": {"family": "sad", "rows": [{"when": {"band": "demand"}, "row": "sad_idle_cheek_puff_medium"}, {"row": "sad_idle_teary_medium"}]}
+    "sad.beg_food": {"family": "sad", "rows": [{"when": {"band": "demand"}, "row": "sad_idle_cheek_puff_medium"}, {"row": "sad_idle_teary_medium"}]},
+    "anger.hat_stores_refuse": {"family": "anger", "rows": [{"row": "sad_idle_cheek_puff_short"}]},
+    "anger.rebuff_shove": {"family": "anger", "rows": [{"row": "anger_idle_angry_long"}]},
+    "anger.kin_died_cold": {"family": "anger", "rows": [{"when": {"band": "sour"}, "row": "anger_sulk_distaste_short_force"}, {"row": "anger_sulk_hmph_short_force"}]},
+    "anger.food_refuse": {"family": "anger", "rows": [{"row": "sad_idle_cheek_puff_short"}]},
+    "anger.nest_mine": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.quarrel_mine": {"family": "anger", "rows": [{"row": "sad_idle_angry_short"}]},
+    "anger.ousted_shrug": {"family": "anger", "rows": [{"row": "anger_idle_hmph_short"}]},
+    "anger.curse_stamp": {"family": "anger", "rows": [{"row": "anger_stamp_angry_short_bound_d1"}]},
+    "anger.territory_warn": {"family": "anger", "rows": [{"row": "sad_idle_angry_short"}]},
+    "anger.territory_puff": {"family": "anger", "rows": [{"row": "anger_puff_cheek_puff_short"}]},
+    "anger.newborn_jealous": {"family": "anger", "rows": [{"row": "sad_idle_cheek_puff_medium"}]},
+    "fear.newborn_curious": {"family": "fear", "rows": [{"row": "sad_idle_surprise_medium"}]},
+    "anger.care_refused": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.junk_mock": {"family": "anger", "rows": [{"row": "sad_idle_cheek_puff_short"}]},
+    "anger.junk_refuse": {"family": "anger", "rows": [{"row": "anger_puff_cheek_puff_short"}]},
+    "anger.junk_remove": {"family": "anger", "rows": [{"row": "anger_puff_cheek_puff_short"}]},
+    "anger.sanction_declare": {"family": "anger", "rows": [{"row": "anger_idle_fierce_medium"}]},
+    "anger.sanction_act": {"family": "anger", "rows": [{"row": "anger_idle_fierce_short"}]},
+    "anger.sanction_drive": {"family": "anger", "rows": [{"row": "anger_idle_fierce_medium"}]},
+    "anger.sanction_done": {"family": "anger", "rows": [{"row": "anger_mood_flick_fierce_short_t60"}]},
+    "anger.release_puff": {"family": "anger", "rows": [{"row": "anger_idle_puff_short"}]},
+    "anger.basket_refuse": {"family": "anger", "rows": [{"row": "anger_struggle_angry_short"}]},
+    "anger.dose_refuse": {"family": "anger", "rows": [{"row": "sad_idle_cheek_puff_short"}]},
+    "anger.den_raid_plan": {"family": "anger", "rows": [{"row": "sad_idle_angry_short"}]},
+    "anger.den_raid_defend": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.meal_refuse": {"family": "anger", "rows": [{"row": "sad_idle_cheek_puff_short"}]},
+    "anger.stall_food_guard": {"family": "anger", "rows": [{"row": "sad_idle_cheek_puff_short"}]},
+    "anger.wake_grumpy": {"family": "anger", "rows": [{"row": "anger_idle_down_angry_medium_force"}]},
+    "anger.wash_refuse": {"family": "anger", "rows": [{"row": "anger_struggle_angry_short"}]},
+    "anger.dish_guard": {"family": "anger", "rows": [{"row": "anger_puff_angry_short_t60"}]},
+    "anger.request_voice": {"family": "anger", "rows": [{"when": {"band": "demand"}, "row": "anger_stamp_cheek_puff_medium_t80"}, {"when": {"band": "thirsty"}, "row": "anger_beg_teary_pant_medium_t80"}, {"when": {"band": "water"}, "row": "anger_beg_pursed_medium_t80"}, {"when": {"band": "wary"}, "row": "anger_beg_teary_medium_t80"}, {"when": {"band": "insist"}, "row": "anger_beg_cheek_puff_medium_t80"}, {"when": {"band": "food"}, "row": "anger_beg_teary_medium_t80"}, {"when": {"band": "walk"}, "row": "anger_beg_happy_medium_t80"}, {"row": "anger_beg_open_smile_medium_t80"}]},
+    "anger.request_sulk": {"family": "anger", "rows": [{"row": "anger_sulk_puff_open_medium_t100"}]},
+    "anger.stranger_lead_on": {"family": "anger", "rows": [{"when": {"band": "scared"}, "row": "anger_startle_horrified_short_t40"}, {"when": {"band": "bold"}, "row": "anger_puff_fierce_short"}, {"row": "anger_startle_surprise_short_t40"}]},
+    "anger.stranger_lead_off": {"family": "anger", "rows": [{"when": {"band": "fled"}, "row": "anger_flee_horrified_medium"}, {"when": {"band": "flick"}, "row": "anger_mood_flick_hmph_medium_t40"}, {"row": "anger_look_around_teary_smile_medium"}]},
+    "anger.home_claim": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.beg_snatch": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.beg_chase": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.predator_screech": {"family": "anger", "rows": [{"row": "sad_idle_angry_short"}]},
+    "anger.myon_draw": {"family": "anger", "rows": [{"row": "sad_idle_angry_short"}]},
+    "anger.hunt_refuse": {"family": "anger", "rows": [{"row": "sad_idle_angry_short"}]},
+    "anger.rule_witnessed": {"family": "anger", "rows": [{"row": "sad_idle_angry_short"}]},
+    "anger.hatless_intruder": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.shelter_puff": {"family": "anger", "rows": [{"row": "sad_idle_cheek_puff_short"}]},
+    "anger.migrate_object": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.mold_scorn": {"family": "anger", "rows": [{"row": "anger_mood_flick_angry_short_t50"}]},
+    "anger.mold_drive_puff": {"family": "anger", "rows": [{"row": "anger_idle_puff_short"}]},
+    "anger.role_drive": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.pit_order": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.corpse_guard_seen": {"family": "anger", "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_medium_force"}, {"row": "anger_idle_teary_frown_medium_force"}]},
+    "anger.corpse_guard_strike": {"family": "anger", "rows": [{"row": "anger_lunge_ram_fierce_medium_force"}]},
+    "anger.corpse_guard_chase": {"family": "anger", "rows": [{"row": "anger_puff_fierce_short_force"}]},
+    "anger.depart_mutter": {"family": "anger", "rows": [{"row": "anger_idle_hmph_long_force"}]},
+    "anger.depart_curse": {"family": "anger", "rows": [{"row": "anger_stamp_angry_long_force"}]},
+    "anger.depart_shrug": {"family": "anger", "rows": [{"when": {"band": "flick"}, "row": "anger_mood_flick_hmph_long_force"}, {"row": "anger_idle_hmph_medium_force"}]},
+    "anger.depart_loss": {"family": "anger", "rows": [{"row": "anger_idle_hmph_long_force"}]},
+    "anger.defense_counter": {"family": "anger", "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_medium_force"}, {"row": "anger_idle_angry_medium_force"}]},
+    "anger.defense_strike": {"family": "anger", "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_short_force"}, {"row": "anger_idle_angry_short_force"}]},
+    "anger.puff_answer": {"family": "anger", "rows": [{"row": "anger_puff_cheek_puff_short_force"}]},
+    "anger.puff_stand": {"family": "anger", "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_short_force"}, {"row": "anger_idle_angry_short_force"}]},
+    "anger.puff_guard_answer": {"family": "anger", "rows": [{"when": {"band": "harsh"}, "row": "anger_startle_fierce_short_force"}, {"row": "anger_startle_teary_frown_short_force"}]},
+    "anger.protect_taunt": {"family": "anger", "rows": [{"row": "sad_idle_cheek_puff_short"}]},
+    "anger.protect_angered": {"family": "anger", "rows": [{"row": "sad_idle_angry_short"}]},
+    "anger.jealous_puff": {"family": "anger", "rows": [{"row": "anger_puff_cheek_puff_medium_t40"}]},
+    "anger.human_retreat": {"family": "anger", "rows": [{"row": "sad_idle_angry_medium"}]},
+    "anger.human_cower": {"family": "anger", "rows": [{"row": "anger_mood_flick_angry_short_t40"}]},
+    "anger.wait_impatient": {"family": "anger", "rows": [{"when": {"band": "impatient"}, "row": "anger_mood_flick_down_angry_medium"}, {"when": {"band": "restless"}, "row": "anger_look_around_hmph_medium"}, {"row": "anger_look_around_pursed_medium"}]}
   }
 }

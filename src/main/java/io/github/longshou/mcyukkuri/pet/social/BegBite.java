@@ -307,7 +307,7 @@ public final class BegBite {
             }
             case SNATCH -> {
                 snatch = true;
-                stray.showReaction("angry", "", FaceTier.Tier.ofTicks(ClipMarkers.of(LOOK_AROUND.id()).length()));
+                Performances.play(stray, "anger.beg_snatch", Facts.of(""));
                 contact(scene, stray, pet);
             }
         }
@@ -377,7 +377,7 @@ public final class BegBite {
             if (chase == null && gap(pet, stray) >= distance) {
                 chase = SurfaceApproach.floor(pet, stray.position().add(pet.position().subtract(stray.position())
                         .multiply(1, 0, 1).normalize().scale(distance)));
-                if (chase != null && pet.showReaction("angry", "", FaceTier.Tier.ofTicks(ClipMarkers.of(DROOP.id()).length()))) {
+                if (chase != null && Performances.play(pet, "anger.beg_chase", Facts.of(""))) {
                     pet.speakCue("beg_chase");
                 }
             }

@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.headwear;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -107,7 +109,7 @@ public final class Contempt {
     }
 
     private static int mock(ServerLevel level, YukkuriEntity observer, YukkuriEntity target) {
-        if (!observer.showReaction("cheek_puff", "puff", FaceTier.Tier.SHORT)) return IDLE_WAIT;
+        if (!Performances.play(observer, "anger.junk_mock", Facts.of("puff"))) return IDLE_WAIT;
         observer.getLookControl().setLookAt(target, 30, 30);
         var relations = YukkuriWorldData.get(level);
         int before = relations.affinity(observer.getUUID(), target.getUUID());

@@ -1,5 +1,4 @@
 package io.github.longshou.mcyukkuri.predator;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.Task;
@@ -1282,7 +1281,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
 
     private void screech(LivingEntity target) {
-        animal.showReaction("angry", Behaviors.PREDATOR_SCREECH, FaceTier.Tier.ofTicks(YukkuriAction.PUFF.durationTicks()));
+        Performances.play(animal, "anger.predator_screech", Facts.of(Behaviors.PREDATOR_SCREECH));
         animal.getLookControl().setLookAt(target, 30, 30);
         GameplayLog.event(animal, "predator", "territory screech target={} boldness={}",
                 target.getUUID(), animal.life().personality().boldness());

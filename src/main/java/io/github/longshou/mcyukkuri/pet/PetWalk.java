@@ -1,8 +1,6 @@
 package io.github.longshou.mcyukkuri.pet;
 
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -209,14 +207,12 @@ public final class PetWalk {
         boolean scared = traits.is(Gate.TIMID) || fear >= 50;
         boolean friendly = personality.friendliness() >= 60;
         boolean bold = !friendly && traits.is(Gate.BOLDISH);
-        YukkuriAction action;
-        String face, line = "lead_stranger_on";
-        if (scared) { action = YukkuriAction.STARTLE; face = "horrified"; }
-        else if (bold) { action = YukkuriAction.PUFF; face = "fierce"; }
-        else { action = YukkuriAction.STARTLE; face = "surprise"; }
+        String line = "lead_stranger_on";
+        var facts = Facts.of(line).band(scared ? "scared" : bold ? "bold" : "plain");
         int said = animal.speechSequence();
-        if (!animal.showReaction(action, face, line, Math.max(action.durationTicks(), 40), FaceTier.Tier.ofTicks(Math.max(action.durationTicks(), 40)))) return false;
+        if (!Performances.play(animal, "anger.stranger_lead_on", facts)) return false;
         follow.noteOwnLine(said);
+        String face = Performances.face("anger.stranger_lead_on", facts);
         animal.beat("stranger_leashed", face, line);
         GameplayLog.event(animal, "lead", "beat=stranger_leashed face={} line={} fear={} timid={} bold={} friendly={} holder={}",
                 face, line, fear, traits.is(Gate.TIMID), traits.is(Gate.BOLDISH), friendly, holder.getUUID());
@@ -276,15 +272,13 @@ public final class PetWalk {
     }
 
     private boolean strangerAnswer() {
-        YukkuriAction action;
-        String face, line = "lead_stranger_off";
-        if (strangerLeave == 1) { action = YukkuriAction.FLEE; face = "horrified"; }
-        else if (strangerLeave == 2) { action = YukkuriAction.MOOD_FLICK; face = "hmph"; }
-        else { action = YukkuriAction.LOOK_AROUND; face = "teary_smile"; }
+        String line = "lead_stranger_off";
+        var facts = Facts.of(line).band(strangerLeave == 1 ? "fled" : strangerLeave == 2 ? "flick" : "linger");
         int said = animal.speechSequence();
         follow.clearOwnLine();
-        if (!animal.showReaction(action, face, line, Math.max(action.durationTicks(), 40), FaceTier.Tier.MEDIUM)) return false;
+        if (!Performances.play(animal, "anger.stranger_lead_off", facts)) return false;
         follow.noteOwnLine(said);
+        String face = Performances.face("anger.stranger_lead_off", facts);
         animal.beat("stranger_released", face, line);
         GameplayLog.event(animal, "lead", "beat=stranger_released face={} line={} leave={}", face, line, strangerLeave);
         return true;

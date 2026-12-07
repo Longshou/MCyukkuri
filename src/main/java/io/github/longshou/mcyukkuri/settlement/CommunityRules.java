@@ -103,7 +103,7 @@ public final class CommunityRules {
         commons.note(now, "offence_" + offence.id, offender.getUUID(), (detail == null ? "" : detail) + (witness == null ? "" : " seen_by " + witness.getUUID().toString().substring(0, 8)));
         if (witness != null) {
             witness.getLookControl().setLookAt(offender, 25, 25);
-            witness.showReaction("angry", "heard", FaceTier.Tier.SHORT);
+            Performances.play(witness, "anger.rule_witnessed", Facts.of("heard"));
             witness.mind().add(offence.base >= 4 ? 10 : 2, "rule_broken");
         }
         SettlementData.get(level).setDirty();
@@ -154,7 +154,7 @@ public final class CommunityRules {
             commons.note(now, "sanction", stranger.getUUID(), "hatless intruder x" + times);
         } else {
             if (times >= 2) commons.note(now, "sanction_deferred", stranger.getUUID(), "hatless intruder x" + times);
-            member.showReaction("angry", "settlement_drive", FaceTier.Tier.MEDIUM);
+            Performances.play(member, "anger.hatless_intruder", Facts.of("settlement_drive"));
             stranger.frightenFrom(member);
             stranger.mind().felt(EmotionEvent.SOCIAL_HURT, 10, "driven_off:" + member.getUUID() + ":" + now);
             Performances.play(stranger, "sad.driven_off", Facts.of("settlement_hurt"));

@@ -8,7 +8,6 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.body.BodySigns;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -524,7 +523,7 @@ public final class MoldExile extends Goal implements MotorOwner {
             entity.showReaction("surprise", entity.skills().knows(Ability.MOLD_LORE) ? "mold_notice" : "mold_notice_unaware", FaceTier.Tier.ofTicks(NOTICE));
         if (ticks == answerAt) answer();
         // "Mouldy thing, get out" is for strangers: a cold parent driving its own child only glares and keeps the warning.
-        if (scorn && entity.showReaction(YukkuriAction.MOOD_FLICK, "angry", "", 50, FaceTier.Tier.SHORT) && childVerdict == null
+        if (scorn && Performances.play(entity, "anger.mold_scorn", Facts.of("")) && childVerdict == null
                 && entity.skills().knows(Ability.MOLD_LORE)) entity.speakCue("mold_scorn");
         if (!driving || fond || ticks < noticeEnd + (harsh ? SCORN_AFTER : 0)) return;
         // One decision is one continuous drive-off: one push action starts, follows the sick one and keeps its clip until it is out
@@ -562,7 +561,7 @@ public final class MoldExile extends Goal implements MotorOwner {
                         Bonds.eitherMate(entity, peer) && !Bonds.directParentChild(entity, peer), youngToProtect()));
             } else Performances.play(entity, "sad.exile_watch_droop", Facts.of(""));
         } else if (driving) {
-            if (entity.showReaction("puff", "", FaceTier.Tier.SHORT)) entity.speakCue(entity.skills().knows(Ability.MOLD_LORE) ? "mold_warn" : "mold_shun_unaware");
+            if (Performances.play(entity, "anger.mold_drive_puff", Facts.of(""))) entity.speakCue(entity.skills().knows(Ability.MOLD_LORE) ? "mold_warn" : "mold_shun_unaware");
         }
         else Performances.play(entity, "sad.exile_watch_plain", Facts.of(""));
     }

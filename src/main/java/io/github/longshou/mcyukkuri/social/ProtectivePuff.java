@@ -1,7 +1,8 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -16,8 +17,6 @@ import net.minecraft.world.entity.Entity;
 public final class ProtectivePuff {
     /** The existing peer-protection notification radius. */
     private static final int WITNESS_RANGE = 6;
-    /** The authored protect taunt's reaction length; its face and clip are the puff that is already implemented. */
-    private static final int REACTION_TICKS = 45;
 
     /** Records the draws for one accepted hit; true when the victim itself answered at the attacker. */
     public static boolean witnessedHit(YukkuriEntity victim, Entity attacker, boolean victimCanPuff) {
@@ -42,7 +41,7 @@ public final class ProtectivePuff {
     private static boolean puff(YukkuriEntity parent, YukkuriEntity victim, Entity attacker) {
         if (!able(parent) || parent == victim && !youngNear(parent) || !draw(parent, victim, attacker)) return false;
         parent.getLookControl().setLookAt(attacker, 30, 30);
-        parent.showReaction("cheek_puff", "protect_taunt", FaceTier.Tier.ofTicks(REACTION_TICKS));
+        Performances.play(parent, "anger.protect_taunt", Facts.of("protect_taunt"));
         Provocation.puffAt(parent, attacker);
         return parent == victim;
     }

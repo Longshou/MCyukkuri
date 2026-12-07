@@ -7,7 +7,6 @@ import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.coordination.LeaseTable;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.interaction.RestraintTableBlockEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
@@ -208,7 +207,7 @@ public final class CarrierItem extends Item {
         boolean weary = weakness >= YukkuriLife.WEAKNESS_WARNING;
         if (mobile && !weary && response != SocialDisposition.Response.SULKY) {
             if (response == SocialDisposition.Response.GUARDED) Performances.play(entity, "sad.basket_refuse_guarded", Facts.of("basket_refuse_guarded"));
-            else entity.showReaction(YukkuriAction.STRUGGLE, "angry", "basket_refuse_defiant");
+            else Performances.play(entity, "anger.basket_refuse", Facts.of("basket_refuse_defiant"));
         } else if (mobile) entity.showReaction("look_down", ReactionSpeech.basketRefusal(weary), FaceTier.Tier.ofTicks(SCENE_WINDOW));
         player.displayClientMessage(Component.translatable("care.mcyukkuri.carrier.refuse", entity.getName()), true);
         GameplayLog.event(entity, "carrier", "capture reaction player={} response={} esteem={} wariness={} insistence={} nutrition={} mobile={}",

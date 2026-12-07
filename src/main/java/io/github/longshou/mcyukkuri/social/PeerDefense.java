@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -120,7 +122,9 @@ public final class PeerDefense extends Goal {
                 if (guarding) {
                     // The watch goes on whatever the eater answers: the guard only shows that it was met (a flight alone ends it, see FLEE).
                     entity.getLookControl().setLookAt(source, 30, 30);
-                    answerFace("puff_" + result, YukkuriAction.STARTLE, entity.cannibalism().guardFace(), "");
+                    var facts = Facts.of("").band(entity.cannibalism().guardAttacks() ? "harsh" : "plain");
+                    Performances.play(entity, "anger.puff_guard_answer", facts);
+                    entity.beat("puff_" + result, Performances.face("anger.puff_guard_answer", facts), "");
                     return result;
                 }
             }
@@ -137,8 +141,15 @@ public final class PeerDefense extends Goal {
         // The answer shows now, forced over a smug or hold face it was wearing; a puff-back also plays its puff in start().
         // A carrion eater that stands up to the guard says so in its own words.
         entity.getLookControl().setLookAt(source, 30, 30);
-        if (puffBack) answerFace("puff_" + result, YukkuriAction.PUFF, "cheek_puff", eatingCarrion ? "corpse_eater_defiant" : "puff");
-        else answerFace("puff_" + result, null, fierceAttacker() ? "fierce" : "angry", eatingCarrion ? "corpse_eater_defiant" : "");
+        if (puffBack) {
+            var facts = Facts.of(eatingCarrion ? "corpse_eater_defiant" : "puff");
+            Performances.play(entity, "anger.puff_answer", facts);
+            entity.beat("puff_" + result, Performances.face("anger.puff_answer", facts), facts.line());
+        } else {
+            var facts = Facts.of(eatingCarrion ? "corpse_eater_defiant" : "").band(fierceAttacker() ? "harsh" : "plain");
+            Performances.play(entity, "anger.puff_stand", facts);
+            entity.beat("puff_" + result, Performances.face("anger.puff_stand", facts), facts.line());
+        }
         return result;
     }
 
@@ -195,9 +206,9 @@ public final class PeerDefense extends Goal {
             entity.life().personality().decided("defend_self");
             // It chose to hit back: the fright this blow raised becomes anger about this attacker instead (HD-04).
             entity.mind().feeling().fightBack(aggressor.getUUID());
-            String face = fierceAttacker() ? "fierce" : "angry";
-            entity.forceReaction(face, "", FaceTier.Tier.MEDIUM);
-            entity.beat("defense_counter", face, "");
+            var counter = Facts.of("").band(fierceAttacker() ? "harsh" : "plain");
+            Performances.play(entity, "anger.defense_counter", counter);
+            entity.beat("defense_counter", Performances.face("anger.defense_counter", counter), "");
         } else stop();
         GameplayLog.limited(entity, "social", "defense_" + decision, 40,
                 "self defense decision={} attacker={} health={}/{} energy={} boldness={} fear={} ownPower={} attackerPower={} score={}", () -> new Object[]{
@@ -284,7 +295,7 @@ public final class PeerDefense extends Goal {
         GameplayLog.event(entity, "social", "self defense strike attacker={} accepted={} health={} -> {} energy={}",
                 target.getUUID(), accepted, before, target.getHealth(), entity.life().energy());
         if (accepted) {
-            entity.forceReaction(fierceAttacker() ? "fierce" : "angry", "", FaceTier.Tier.SHORT);
+            Performances.play(entity, "anger.defense_strike", Facts.of("").band(fierceAttacker() ? "harsh" : "plain"));
             target.knockback(.25, entity.getX() - target.getX(), entity.getZ() - target.getZ());
             target.hurtMarked = true;
         }

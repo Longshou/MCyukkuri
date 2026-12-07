@@ -266,6 +266,8 @@ public final class Cannibalism extends Goal {
     public boolean guardingAgainst(YukkuriEntity eater) { return running && mode == Mode.GUARD && prey == eater; }
     /** The face of its guard: fierce for the one that drives the eater, frowning through tears for the one that only protests. */
     public String guardFace() { return guardAttacks ? "fierce" : "teary_frown"; }
+    /** Whether this guard drives the eater (the bold watch) rather than only protesting: the band its guard performances select. */
+    public boolean guardAttacks() { return guardAttacks; }
     /** The guard gives way before this one's puffs (it fled): its watch ends, spoken by whoever answered the puff, and it keeps off for a while. */
     public void guardYielded(YukkuriEntity eater) {
         if (guardingAgainst(eater)) guardEnd = "yielded";
@@ -599,8 +601,9 @@ public final class Cannibalism extends Goal {
         else if (mode == Mode.HUNT) entity.showReaction("neutral", "hunt_sweet", FaceTier.Tier.MEDIUM);
         else if (mode == Mode.GUARD) {
             // What it saw, said at once: the face is forced over a mourning face (the tie to the dead is why it steps in).
-            entity.forceReaction(guardFace(), "corpse_eater_seen", FaceTier.Tier.MEDIUM);
-            entity.beat("corpse_guard_seen", guardFace(), "corpse_eater_seen");
+            var seen = Facts.of("corpse_eater_seen").band(guardAttacks ? "harsh" : "plain");
+            Performances.play(entity, "anger.corpse_guard_seen", seen);
+            entity.beat("corpse_guard_seen", Performances.face("anger.corpse_guard_seen", seen), "corpse_eater_seen");
         } else if (mode == Mode.WITNESS) witnessOpens();
         GameplayLog.limited(entity, "cannibal", "start." + mode, 200, "started mode={} body={} prey={} nutrition={}",
                 mode, body == null ? null : body.getUUID(), prey == null ? null : prey.getUUID(), entity.life().nutrition());
@@ -923,8 +926,9 @@ public final class Cannibalism extends Goal {
         biteClock = 30;
         strikes++;
         String line = strikes == 1 ? "corpse_guard_drive" : "";
-        entity.forceReaction(YukkuriAction.LUNGE_RAM, "fierce", line, FaceTier.Tier.MEDIUM);
-        entity.beat("corpse_guard_strike", "fierce", line);
+        var blow = Facts.of(line);
+        Performances.play(entity, "anger.corpse_guard_strike", blow);
+        entity.beat("corpse_guard_strike", Performances.face("anger.corpse_guard_strike", blow), line);
         float before = prey.getHealth();
         boolean accepted = prey.hurt(entity.damageSources().mobAttack(entity), 1);
         if (accepted) {
@@ -945,8 +949,9 @@ public final class Cannibalism extends Goal {
         }
         lastReason = "guard_approach";
         if (blocked == FIERCE_AT) {
-            entity.forceReaction(YukkuriAction.PUFF, "fierce", "", FaceTier.Tier.SHORT);
-            entity.beat("corpse_guard_puff", "fierce", "");
+            var fiercePuff = Facts.of("");
+            Performances.play(entity, "anger.corpse_guard_chase", fiercePuff);
+            entity.beat("corpse_guard_puff", Performances.face("anger.corpse_guard_chase", fiercePuff), "");
             Provocation.puffAt(entity, prey);
         }
         if (distance < 4) { entity.getMoveControl().setWantedPosition(prey.getX(), prey.getY(), prey.getZ(), 1.25); return; }

@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -156,7 +155,7 @@ public final class SettlementSociety {
             data.assign(group,record,observer.getUUID(),now+1200);
         }
         observer.getLookControl().setLookAt(entity, 25, 25);
-        observer.showReaction("angry", event, FaceTier.Tier.MEDIUM);
+        Performances.play(observer, "anger.role_drive", Facts.of(event));
         if (record.role == SettlementData.Role.UNUN_SLAVE) entity.mind().feltSlavePressure(EmotionEvent.SUBMITTED);
         else entity.mind().felt(EmotionEvent.SOCIAL_HURT);
         Performances.play(entity, "sad.settlement_hurt", Facts.of(record.role == SettlementData.Role.UNUN_SLAVE ? "settlement_submit" : "settlement_hurt"));
@@ -188,7 +187,7 @@ public final class SettlementSociety {
             for (var witness : witnesses) {
                 witness.getLookControl().setLookAt(slave, 25, 25);
                 // The assignment speech was made once, when the slave was appointed; each excretion gets one short order from one witness.
-                witness.showReaction("angry", ordered ? "" : "pit_order", FaceTier.Tier.MEDIUM);
+                Performances.play(witness, "anger.pit_order", Facts.of(ordered ? "" : "pit_order"));
                 ordered = true;
                 YukkuriWorldData.get(level()).relate(witness.getUUID(), slave.getUUID(), -1);
             }

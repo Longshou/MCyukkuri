@@ -230,7 +230,7 @@ public final class OperationLife {
         }
         if (returned && released == Pose.VIBRATE)
         if (SocialDisposition.selfEsteem(entity) >= 50) Performances.play(entity, "joy.feel_valued", Facts.of(""));
-        else entity.showReaction("puff", "", FaceTier.Tier.SHORT);
+        else Performances.play(entity, "anger.release_puff", Facts.of(""));
         return returned;
     }
     private void reactToPinExtracted(LivingEntity actor, int pinElapsed) {

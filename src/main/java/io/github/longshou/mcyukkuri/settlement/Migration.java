@@ -591,7 +591,7 @@ final class Migration {
     static void discuss(YukkuriEntity member, SettlementData.Group group) {
         if (member.getUUID().equals(group.leader)) return;
         if (member.life().personality().temperament().is(Gate.OBJECTS_TO_MOVE)) {
-            member.showReaction("angry", "migrate_object", FaceTier.Tier.MEDIUM);
+            Performances.play(member, "anger.migrate_object", Facts.of("migrate_object"));
             member.mind().add(2, "migrate_object");
         } else Performances.play(member, "sad.migrate_agree", Facts.of("migrate_agree"));
     }

@@ -104,7 +104,7 @@ public final class GroupCards {
         boolean sleeping = owner.life().isSleeping();
         if (sleeping) s.responses = 1; // the owner has taken its bed; waking ends the bar
         if (!sleeping && (s.phaseTicks == 1 || s.phaseTicks % 200 == 100)) {
-            owner.showReaction("angry", "mine", FaceTier.Tier.MEDIUM);
+            Performances.play(owner, "anger.nest_mine", Facts.of("mine"));
             owner.mind().feeling().begin(EmotionCourse.Kind.RAGE, .3f, all.getFirst().getUUID(), owner.blockPosition());
             Performances.play(all.getFirst(), "sad.quarrel_wait", Facts.of("wait_turn"));
             for (int i = 1; i < all.size(); i++) all.get(i).showReaction("neutral", "shy", FaceTier.Tier.SHORT);

@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.rare;
 import io.github.longshou.mcyukkuri.dialogue.SpeechQuirk;
 import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -162,7 +161,7 @@ public final class MyonLife {
                 attacker.getId(),attacker.getUUID(),kanroken,entity.getHealth(),entity.getMaxHealth(),foeTicks);
         if (fresh) {
             if (!kanroken) entity.mind().felt(EmotionEvent.FRIGHTENED);
-            if (kanroken) entity.showReaction("angry", "kanroken_draw", FaceTier.Tier.SHORT);
+            if (kanroken) Performances.play(entity, "anger.myon_draw", Facts.of("kanroken_draw"));
             else Performances.play(entity, "fear.myon_draw", Facts.of("afraid"));
         }
     }

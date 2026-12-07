@@ -269,9 +269,10 @@ public final class Departure {
                 && out >= .55 && entity.quiet()) {
             muttered = true;
             String style = SeveranceReaction.speechStyle(entity.life().personality().temperament());
-            entity.forceReaction("hmph", "", FaceTier.Tier.LONG);
+            var mutter = Facts.of("");
+            Performances.play(entity, "anger.depart_mutter", mutter);
             boolean spoken = entity.speakCue("sever_cold_mutter", style, SAY_PRIORITY);
-            entity.beat("sulk_mutter", "hmph", spoken ? "sever_cold_mutter" : "");
+            entity.beat("sulk_mutter", Performances.face("anger.depart_mutter", mutter), spoken ? "sever_cold_mutter" : "");
             GameplayLog.event(entity, terms.category(), "{} sulk muttered out={}", terms.label(), Math.round(out * 100) / 100.0);
         }
         int clear = clearRange();
@@ -371,23 +372,16 @@ public final class Departure {
         turnPos = entity.position();
         SurfaceApproach.stopWalking(entity);
         entity.mind().felt(EmotionEvent.OUSTED); // its own course begins after it has left (feltLoss)
-        String face = switch (answer) {
-            case CURSE -> "angry";
-            case FAREWELL -> "cry";
-            case SHRUG -> "hmph";
-        };
         String line = ReactionSpeech.ousted(answer, terms.byGuardian());
         String style = terms.severance() ? SeveranceReaction.speechStyle(entity.life().personality().temperament()) : null;
         // The turn's face is one forced hold for the whole walk out (calming after it), not a renewal loop: the performance's
         // own beat is not refused by a reaction of another writer.
-        switch (answer) {
-            case CURSE -> entity.forceReaction(YukkuriAction.STAMP, "angry", "", FaceTier.Tier.LONG);
-            case FAREWELL -> Performances.play(entity, "sad.parting_sob", Facts.of(""));
-            case SHRUG -> {
-                if (terms.severance()) entity.forceReaction(YukkuriAction.MOOD_FLICK, "hmph", "", FaceTier.Tier.LONG);
-                else entity.forceReaction("hmph", "", FaceTier.Tier.MEDIUM);
-            }
-        }
+        var facts = answer == Answer.SHRUG ? Facts.of("").band(terms.severance() ? "flick" : "plain") : Facts.of("");
+        String face = switch (answer) {
+            case CURSE -> { Performances.play(entity, "anger.depart_curse", facts); yield Performances.face("anger.depart_curse", facts); }
+            case FAREWELL -> { Performances.play(entity, "sad.parting_sob", facts); yield Performances.face("sad.parting_sob", facts); }
+            case SHRUG -> { Performances.play(entity, "anger.depart_shrug", facts); yield Performances.face("anger.depart_shrug", facts); }
+        };
         boolean spoken = !line.isEmpty() && entity.speakCue(line, style, SAY_PRIORITY);
         entity.beat("turn_away", face, spoken ? line : "");
         // The walk out starts on this one hold (no renewal loop): log the beat the scene checks for its face.
@@ -403,7 +397,7 @@ public final class Departure {
         if (terms == null) return;
         var at = BlockPos.containing(terms.centre());
         if (terms.severance() && answer == Answer.SHRUG) {
-            entity.forceReaction("hmph", "", FaceTier.Tier.LONG);
+            Performances.play(entity, "anger.depart_loss", Facts.of(""));
             return;
         }
         if (terms.severance() && answer == Answer.CURSE) {

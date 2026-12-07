@@ -429,7 +429,9 @@ final class LeaveBehind implements Intent {
             DrivenOut.witnessRebuff(parent, child);
             if (memo.verdict == Verdict.DRIVE_COLD) {
                 // The shove is a beat of her verdict state: LONG, so it replaces the verdict's hold and renews it.
-                if (parent.showReaction("angry", "", FaceTier.Tier.LONG)) parent.beat("rebuff_shove", "angry", "");
+                var rebuff = Facts.of("");
+                if (Performances.play(parent, "anger.rebuff_shove", rebuff))
+                    parent.beat("rebuff_shove", Performances.face("anger.rebuff_shove", rebuff), "");
                 GameplayLog.event(parent, "family", "overload rebuffs pleader child={} how=shove", child.getUUID());
                 var centre = parent.position();
                 return new Step.Do(new Push(child, () -> SHOVE - child.position().subtract(centre).horizontalDistance()));

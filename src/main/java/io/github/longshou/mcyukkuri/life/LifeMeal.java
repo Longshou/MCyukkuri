@@ -335,7 +335,7 @@ final class LifeMeal {
             }
         }
         if (!startMeal(food, giver, false, offered)) {
-            o.entity().showReaction("cheek_puff", "refuse", FaceTier.Tier.SHORT);
+            Performances.play(o.entity(), "anger.meal_refuse", Facts.of("refuse"));
             return false;
         }
         if (offered != Verdict.REFUSE && Sweets.is(food)) {
@@ -513,7 +513,7 @@ final class LifeMeal {
 
     private boolean refusesWhileCarryingStallFood() {
         if (occupancy().purpose() != Purpose.STALL_FOOD) return false;
-        o.entity().showReaction("cheek_puff", "refuse", FaceTier.Tier.SHORT);
+        Performances.play(o.entity(), "anger.stall_food_guard", Facts.of("refuse"));
         return true;
     }
 

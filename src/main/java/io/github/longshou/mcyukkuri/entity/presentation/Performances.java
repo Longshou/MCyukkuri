@@ -21,6 +21,12 @@ public final class Performances {
                 facts.onSpoken());
     }
 
+    /** The face the same facts select, for a beat or a log that names the face the performance declares before it may be refused. */
+    public static String face(String semantic, Facts facts) {
+        String row = Moments.performanceRow(semantic, facts);
+        return Moments.face(row, 0, Moments.familyFace(Moments.performanceFamily(semantic)));
+    }
+
     /** One line per form and row (a missing clip is a data gap, not a per-call event). */
     private static void fallback(YukkuriEntity body, String semantic, String row, String family) {
         String target = target(body.assetId(), Moments.clip(row), family);

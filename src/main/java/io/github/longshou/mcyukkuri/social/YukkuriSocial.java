@@ -191,7 +191,7 @@ public final class YukkuriSocial implements MotorOwner {
     private void crowdContact(YukkuriEntity peer) {
         greeted = true;
         boolean shove = personality().temperament().is(Gate.RESTLESS);
-        entity.showReaction(YukkuriAction.PUFF, "cheek_puff", shove ? "jealous_shove" : "jealous_puff", 40, FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "anger.jealous_puff", Facts.of(shove ? "jealous_shove" : "jealous_puff"));
         String answer = Provocation.puffAt(entity, peer);
         if (shove) GroupInteractionGoal.shove(peer, entity, .10);
         quarrelled(entity, peer);
@@ -1111,7 +1111,7 @@ public final class YukkuriSocial implements MotorOwner {
             if (visitor(target)) entity.pet().lessons().performed(Ability.GREETING, false);
             if (chooseHumanEscape(wariness)) {
                 if (afraid) Performances.play(entity, "fear.human_retreat", Facts.of("afraid").to(target));
-                else entity.showReaction("angry", "", FaceTier.Tier.MEDIUM, target);
+                else Performances.play(entity, "anger.human_retreat", Facts.of("").to(target));
             }
             return;
         }
@@ -1140,7 +1140,7 @@ public final class YukkuriSocial implements MotorOwner {
         EcologyMovement.halt(entity);
         duration = elapsed + 40;
         if (wariness >= .62) Performances.play(entity, "fear.cower", Facts.of("afraid").to(target));
-        else entity.showReaction(YukkuriAction.MOOD_FLICK, "angry", "", 40, FaceTier.Tier.SHORT);
+        else Performances.play(entity, "anger.human_cower", Facts.of(""));
         GameplayLog.event(entity, "social", "human retreat identity={} player={} wariness={} moving=false response=cower",
                 entity.status().identity().id(), target.getUUID(), wariness);
         return false;

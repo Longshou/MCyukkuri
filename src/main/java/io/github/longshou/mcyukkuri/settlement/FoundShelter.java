@@ -1305,13 +1305,13 @@ public final class FoundShelter implements MotorOwner {
                     long exitDeadline = resident.life().yieldFoundShelter(target());
                     if (exitDeadline > now()) {
                         yieldingRival = rival;
-                        body.showReaction("cheek_puff", "", FaceTier.Tier.SHORT);
+                        Performances.play(body, "anger.shelter_puff", Facts.of(""));
                         phase = Phase.WAIT; deadline = exitDeadline;
                         GameplayLog.event(body, "habitat", "found contest shelter={} outcome=wait rival={}", target(), rival);
                         return Step.ACTIVE;
                     }
                 }
-                resident.showReaction("cheek_puff", "", FaceTier.Tier.SHORT);
+                Performances.play(resident, "anger.shelter_puff", Facts.of(""));
             }
             remember(target(), CONTEST_REST, "yield");
             stop(); return Step.ENDED;

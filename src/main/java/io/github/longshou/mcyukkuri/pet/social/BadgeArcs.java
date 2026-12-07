@@ -538,7 +538,7 @@ public final class BadgeArcs {
         if (home == null) { end(level, s, Phase.INTERRUPTED, "home_gone"); return; }
         switch (s.responses) {
             case 0 -> {
-                if (t == 1) o.showReaction("angry", "mine", FaceTier.Tier.MEDIUM);
+                if (t == 1) Performances.play(o, "anger.home_claim", Facts.of("mine"));
                 if (o.blockPosition().distSqr(home.pos()) <= 4) { quiet(o); next(s); }
                 else if (t >= 220) end(level, s, Phase.INTERRUPTED, "home_unreached");
             }
