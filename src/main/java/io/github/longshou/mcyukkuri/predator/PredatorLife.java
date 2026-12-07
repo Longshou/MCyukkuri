@@ -270,19 +270,24 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** The face the hunt beat owns, before a meal yields it (what {@link #hunting} reads too). */
     private String huntFace() {
-        // A lift holds the whole play in one amused face, from the snatch through the drop clip.
-        // The swat and the held pin are play too: the same innocent fanged smile as their clips, never the hunting bite.
-        // A play nip (and the watch that follows it) reads the same way: it must not look like the kill bite.
-        if (liftTicks >= 0 || swatTicks >= 0 || activePin != null && activePin.contacted() || nipPlayful || nipWatchTicks > 0)
+        // A playful hunt (decided at the first landed contact) holds the one amused fanged smile through the whole tease:
+        // the stalk back in, the dive, the swat, the pin, the lift, the nip and the watch after it. Never the hunting stare or bite.
+        if (playful || liftTicks >= 0 || swatTicks >= 0 || activePin != null && activePin.contacted() || nipPlayful || nipWatchTicks > 0)
             return "open_smile";
+        // A kill stoop holds one focused face from takeoff through the dive; only the contact bite changes it, once.
+        if (biteTicks > 0 && (task == Task.CHASE || task == Task.DIVE)) return "biting";
         return switch (task) {
-            case TAKEOFF, CHASE -> prey == null ? "" : pass == Pass.WITHDRAW && thwarted ? "hmph"
-                    : strained() ? "down_angry" : animal.life().personality().boldness() < 35 ? "angry" : "angry_stare";
-            case DIVE, THREAT_DIVE -> "biting";
+            case TAKEOFF, CHASE -> prey == null ? "" : huntStare();
+            case DIVE -> huntStare();
+            case THREAT_DIVE -> "biting";
             case SCAVENGE, EAT -> animal.life().nutrition() >= 75 ? "satisfied" : "open_drool";
             case LAND -> pendingRest > 0 && "prey_kill".equals(restReason) ? "open_drool" : "";
             default -> biteTicks > 0 ? "biting" : "";
         };
+    }
+    private String huntStare() {
+        return pass == Pass.WITHDRAW && thwarted ? "hmph"
+                : strained() ? "down_angry" : animal.life().personality().boldness() < 35 ? "angry" : "angry_stare";
     }
     /** True while a hunt beat owns the face (takeoff to feed): a hunting body is not startled out of it by a puff. */
     public boolean hunting() { return !huntFace().isEmpty(); }
