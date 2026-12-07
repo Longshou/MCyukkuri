@@ -1221,7 +1221,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 double contact = (animal.getBbWidth() + body.getBbWidth()) / 2;
                 var feet = SurfaceApproach.restingFloor(animal, body.position().relative(outward.getOpposite(), contact + .05));
                 if (feet == null || !freeStand(feet) || !ContactGeometry.inMouthReach(animal, feet, body)
-                        || !clearDrop(pad, body, feet) || !canDepart(feet, body) || shelfApproach(feet, body) == null) continue;
+                        || !clearDrop(pad, body, feet) || !canDepart(feet, body) || shelfApproach(feet, body) == null) {
+                    var at = feet;
+                    GameplayLog.limited(animal, "predator", "pad_leftovers_rejected", 200,
+                            "leftovers stand rejected outward={} feet={} free={} reach={} drop={} depart={} route={}",
+                            () -> new Object[]{outward, at, at != null && freeStand(at), at != null && ContactGeometry.inMouthReach(animal, at, body),
+                                    at != null && clearDrop(pad, body, at), at != null && canDepart(at, body), at != null && shelfApproach(at, body) != null});
+                    continue;
+                }
                 corpse = body;
                 destination = feet;
                 task = Task.CLEAR_PAD;
@@ -1256,11 +1263,19 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 GameplayLog.event(animal, "predator", "leftovers pushed off pad={} remains={} feet={}",
                         pad, corpse.getUUID(), corpse.position());
                 stop();
-            } else if (animal.motor().current() != clearingPad) stop();
+            } else if (animal.motor().current() != clearingPad) {
+                GameplayLog.limited(animal, "predator", "pad_push_ended", 100, "leftovers push ended pad={} remains={} at={} from_centre={}",
+                        pad, corpse.getUUID(), corpse.position(), corpse.position().subtract(padCentre(pad)));
+                stop();
+            }
             return;
         }
         if (!corpse.onGround() || !onFootprint(pad, corpse.blockPosition()) || !freeStand(destination)
                 || !ContactGeometry.inMouthReach(animal, destination, corpse) || !clearDrop(pad, corpse, destination)) {
+            GameplayLog.limited(animal, "predator", "pad_clear_abort", 100,
+                    "leftovers abort onGround={} onPad={} freeStand={} reach={} drop={}", () -> new Object[]{corpse.onGround(),
+                            onFootprint(pad, corpse.blockPosition()), freeStand(destination),
+                            ContactGeometry.inMouthReach(animal, destination, corpse), clearDrop(pad, corpse, destination)});
             stop(); return;
         }
         if (landingState(true, SurfaceApproach.at(animal, destination)) != ShelfApproach.Landing.TOUCHDOWN) {
