@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 美术：魔理沙辫根加粗（方案与预览） | `.worktrees/wp-marisa-braid-root` | standards/yukkuri-library/characters/marisa*, braid sources |
-| 捕食种大巢：配对筑巢、亲子同睡（设计＋美术） | `.worktrees/wp-pred-nest-family` | predator/NestBuild, CanopySite, NestOccupancy, CareBlock nest model, 05_weather_predators.py；第 4 轮：predator/PredatorLife（落点、清巢）、motor/action/Push（驱离推）、life/YukkuriLife（共享窝 HOME）、life/TemperatureLife（巢保温格）、life/CareBlockEntity |
 | 工具：动作待审合集与可读演出脚本 | `.worktrees/wp-demo-digest` | scripts/demo_record.py, scripts/preview.py (inbox), trace fields in entity (face source / performance row), EmotionCourse stage log |
 | 修复：帽船上的个体浮空（boat_toilet、rump_dance_boat）与衔接生硬 | `.worktrees/wp-boat-seat` | aquatic/* (seat/ferry), entity rider offset, client hat-boat render offset |
 | 演出：共享动作片段自带表情时间线修正（张望、帽船、干活、戏弄、唱歌、受冻片段） | `.worktrees/wp-clip-faces` | standards/yukkuri-library/motions/variants/lore/recipe.json (clip faces only), presentation/moments.json face timelines, scripts/face_fit_allow.json, motion-corrections export |
