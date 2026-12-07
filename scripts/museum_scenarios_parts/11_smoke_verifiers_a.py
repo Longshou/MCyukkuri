@@ -1108,7 +1108,7 @@ def _struck_speech(window):
     if not strikes:
         return 'Missing struck stance and spoken line'
     for actor, tick, stance, loss, identity, key in strikes:
-        lines = re.findall(rf'\[speech\][^\n]* uuid={actor} t={tick} [^\n]* line event=(\S+) key=(\S+)', window)
+        lines = re.findall(rf'\[speech\][^\n]* uuid={actor} t={tick} [^\n]* line event=(\S+) (?:line=\S+ )?key=(\S+)', window)
         matching = [(event, line) for event, line in lines if any(event in group for group in events.values()) or event == 'afraid']
         allowed = events[stance]
         if stance == 'PLEAD':

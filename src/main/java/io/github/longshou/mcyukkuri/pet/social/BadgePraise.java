@@ -11,6 +11,8 @@ import java.util.UUID;
 import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** B7: after a pet reported a wild visitor to its owner there is a short window (20 s) in which the owner's gentle care counts as praise
  *  and gives stress relief. Transient; owned entirely here. */
@@ -42,7 +44,7 @@ public final class BadgePraise {
         if (!w.owner().equals(who)) return;
         WINDOWS.remove(pet.getUUID());
         pet.pet().addStress(-3);
-        pet.mind().felt(EmotionEvent.PRAISED); pet.showReaction("happy", "lesson_praised", FaceTier.Tier.MEDIUM);
+        pet.mind().felt(EmotionEvent.PRAISED); Performances.play(pet, "joy.badge_praise", Facts.of("lesson_praised"));
         Staging.sparkle(level, pet.position().add(0, pet.getBbHeight(), 0));
         pet.life().personality().decided("badge_praised");
     }

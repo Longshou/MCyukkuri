@@ -19,6 +19,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * The leader's evening food check and relief from the common store by the number of mouths (按饅數分取所需, komicolle
@@ -354,7 +356,7 @@ public final class Rations {
             given += h.quota;
         }
         commons.rationDay = day; commons.rationTime = now; commons.rationGiven = given;
-        if (leader != null && given > 0) leader.showReaction("happy", "ration_give", FaceTier.Tier.MEDIUM);
+        if (leader != null && given > 0) Performances.play(leader, "joy.ration_give", Facts.of("ration_give"));
         for (var h : list) if (h.quota > 0) for (var m : h.people) m.mind().add(-2, "ration");
         if (unfair) for (var h : homes.values()) if (!h.leaders) for (var m : h.people) if (m.family().adult()) m.mind().add(3, "unfair_ration");
         String summary = "relief " + given + "/" + wanted + " to " + list.size() + " short households"
@@ -441,7 +443,7 @@ public final class Rations {
             group.commons.note(level.getGameTime(), "ration_fetched", entity.getUUID(), first.getCount() + " left " + r.left);
             SettlementData.get(level).setDirty();
         }
-        entity.showReaction("happy", "ration_get", FaceTier.Tier.SHORT);
+        Performances.play(entity, "joy.ration_get", Facts.of("ration_get"));
         return first;
     }
 

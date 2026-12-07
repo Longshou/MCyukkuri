@@ -98,6 +98,14 @@ def validate(data):
             for key in ('particle', 'sound'):
                 if step.get(key) and not step[key].startswith('minecraft:'):
                     raise ValueError(f'{ident}: {key} must be a vanilla resource id')
+        for key in ('ticks', 'delay'):
+            if key in row and (isinstance(row[key], bool) or not isinstance(row[key], int) or row[key] <= 0):
+                raise ValueError(f'{ident}: {key} must be a positive integer')
+        for key in ('decorative', 'cue'):
+            if key in row and not isinstance(row[key], bool):
+                raise ValueError(f'{ident}: {key} must be a boolean')
+        if 'after' in row and row['after'] not in clips:
+            raise ValueError(f'{ident}: unknown after clip {row["after"]}')
         if 'condition_face' in row:
             usage.setdefault(row['condition_face'], set()).add(ident)
         if 'lean' in row:

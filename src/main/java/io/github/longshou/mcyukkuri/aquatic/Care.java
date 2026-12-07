@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * A parent's care aboard (照料; docs/FEATURES.md 子代生命周期与离家的新生受喂, 帽船采用自身的移动、口部接触条件相同): on her
@@ -192,7 +194,7 @@ final class Care implements Intent {
 
     private boolean nuzzled() {
         if (!FamilyFeedingContact.mouthsMeet(parent, child)) { contact = 0; return false; }
-        if (++contact == 10) { parent.showReaction("closed_smile", "nuzzle", FaceTier.Tier.SHORT); child.showReaction("happy", "caregiver", FaceTier.Tier.SHORT); }
+        if (++contact == 10) { Performances.play(parent, "joy.care_nuzzle", Facts.of("nuzzle")); Performances.play(child, "joy.care_answer", Facts.of("caregiver")); }
         if (contact < NUZZLE) return false;
         GameplayLog.event(parent, "aquatic", "comfort_young done child={}", child.getUUID());
         return done = true;

@@ -935,45 +935,6 @@ def kit(args, stage):
     return body
 
 
-def face_catalog(args, stage):
-    """Face catalogue by emotion family, fixed emotion presentations and the config-bypass audit; beside `kit` in the preview family."""
-    from build_face_catalog import build
-
-    catalog = OUT/'entries.json'
-    entries = {row['id'] for row in read(catalog)['entries']} if catalog.is_file() else None
-    links = ['<a href="../kit/index.html">表情与基本动作目录（kit，先做的梳理）</a>', '<a href="../index.html">放映室首页</a>']
-
-    def render(model, face):
-        opts = argparse.Namespace(model=model, prop=None, clip='idle', face=face, partner=None, before=None,
-                                  size=[240, 220], view=[0, 5], node=args.node)
-        return render_strip(opts, stage, [0])[0]
-    body, info = build(stage, render, OUT/args.topic, args.refresh_renders, entries, links)
-    print(f"face-catalog: {len(info['index'])} faces, {len(info['rows'])} moment rows, {info['sites']} Java emit sites, "
-          f"{len(info['findings'])} findings", file=sys.stderr)
-    return body
-
-
-def presentation_atoms(args, stage):
-    """The proposed atom / assembly / classification model over the real data, with worked examples playable per form."""
-    from build_presentation_atoms import build
-
-    catalog = OUT/'entries.json'
-    entries = None
-    if catalog.is_file():
-        entries = {row['id']: set(row.get('variants') or ([row['model']] if 'model' in row else []))
-                   for row in read(catalog)['entries'] if row['category'] in ('performances', 'models')}
-    links = ['<a href="../face-catalog/index.html">表情与固定演出梳理（上一页，审计来源）</a>', '<a href="../kit/index.html">kit（最早的梳理）</a>',
-             '<a href="../index.html">放映室首页</a>']
-
-    def render(model, face):
-        opts = argparse.Namespace(model=model, prop=None, clip='idle', face=face, partner=None, before=None,
-                                  size=[240, 220], view=[0, 5], node=args.node)
-        return render_strip(opts, stage, [0])[0]
-    body, info = build(stage, render, OUT/'face-catalog', args.refresh_renders, entries, links)
-    print(f"presentation-atoms: {len(info['findings'])} findings in {len(info['groups'])} categories", file=sys.stderr)
-    return body
-
-
 class InboxReader(HTMLParser):
     """Import existing human-written inbox links once, keeping their decision text."""
     def __init__(self):
@@ -1205,7 +1166,7 @@ def write_inbox_page(target, items, entries=()):
     body = ''.join(sections)
     head = (f'<header><h1>待你查看</h1><span>待审 <b id="pending-total">{pending}</b> 项</span>'
             '<label class="filter"><input type="checkbox" id="only-pending"> 只看待审</label>'
-            '<a href="../index.html">预览总入口</a></header>')
+            '<a href="../index.html">工作台首页</a></header>')
     doc = ('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
            '<meta name="viewport" content="width=device-width,initial-scale=1"><title>待你查看</title>'
            f'<link rel="stylesheet" href="/preview/review/verdicts.css"><body class="inbox">{head}<main>{body}</main>'
@@ -1337,14 +1298,6 @@ def parser():
     kp = commands.add_parser('kit',help='approved faces and base/generic runtime clips')
     kp.set_defaults(topic='kit',title='表情与基本动作目录',decision=None)
     kp.add_argument('--node',default='node')
-    fc = commands.add_parser('face-catalog', help='face catalogue, fixed emotion presentations and the config-bypass audit')
-    fc.set_defaults(topic='face-catalog', title='表情与固定演出梳理', decision=None)
-    fc.add_argument('--node', default='node')
-    fc.add_argument('--refresh-renders', action='store_true', help='redraw the runtime renders of faces that have no library thumbnail')
-    pa = commands.add_parser('presentation-atoms', help='proposed atom/assembly/classification model over the real data')
-    pa.set_defaults(topic='presentation-atoms', title='演出原子化：分类与统一规范', decision=None)
-    pa.add_argument('--node', default='node')
-    pa.add_argument('--refresh-renders', action='store_true')
     vp = commands.add_parser('viewer', help='one autoplaying link to an exported runtime clip')
     vp.add_argument('topic', type=valid_topic)
     vp.add_argument('--model', required=True)

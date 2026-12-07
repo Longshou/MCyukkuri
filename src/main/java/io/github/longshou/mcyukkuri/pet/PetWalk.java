@@ -15,6 +15,8 @@ import io.github.longshou.mcyukkuri.human.HumanNpc;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
 import java.util.UUID;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * A walk on the lead (docs/FEATURES.md): while the pet is leashed to its own owner, the owner's horizontal travel adds up
@@ -310,7 +312,7 @@ public final class PetWalk {
         animal.life().spendEnergy(2); animal.life().spendNutrition(1);
         pet.contact(owner.getUUID(), true);
         if (units == 3) {
-            animal.showReaction("happy", "walk_enjoy", FaceTier.Tier.MEDIUM);
+            Performances.play(animal, "joy.walk_joy", Facts.of("walk_enjoy"));
             if (animal.level() instanceof ServerLevel level) Staging.sparkle(level, animal.position().add(0, animal.getBbHeight() + .3, 0));
         }
     }

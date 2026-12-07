@@ -140,7 +140,7 @@ public final class LeaderSuccession {
             data.setDirty();
             candidate.getLookControl().setLookAt(witness, 25, 25);
             witness.getLookControl().setLookAt(candidate, 25, 25);
-            candidate.showReaction("happy", "hello", FaceTier.Tier.SHORT);
+            Performances.play(candidate, "joy.succession_hello", Facts.of("hello"));
         }
     }
 

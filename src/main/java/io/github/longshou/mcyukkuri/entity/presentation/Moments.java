@@ -63,6 +63,11 @@ public final class Moments {
     public static boolean loop(String id) { return row(id).get("loop").getAsBoolean(); }
     /** Whether the row's beat replaces or keeps what is shown meanwhile. */
     public static boolean bound(String id) { var value = row(id).get("bound"); return value != null && value.getAsBoolean(); }
+    /** The clip the row plays after its own run, or "" when it names none. */
+    public static String after(String id) {
+        var value = row(id).get("after");
+        return value == null ? "" : value.getAsString();
+    }
     /** The face a family shows when a row paints none. */
     public static String familyFace(String family) {
         return DATA.getAsJsonObject("families").getAsJsonObject(family).get("face").getAsString();
@@ -77,6 +82,14 @@ public final class Moments {
         return value == null ? "" : value.getAsString();
     }
     public static int ticks(String id) { return Math.max(1, (int)Math.ceil(duration(id)*20)); }
+    /** The run a row writes for itself, else {@code fallback}. */
+    public static int ticks(String id, int fallback) { var value = row(id).get("ticks"); return value == null ? fallback : value.getAsInt(); }
+    /** Whether the row is a decorative flourish: it never repaints an activity face and never lingers. */
+    public static boolean decorative(String id) { var value = row(id).get("decorative"); return value != null && value.getAsBoolean(); }
+    /** Whether the row's line is spoken at its clip's start rather than as the reaction's own line. */
+    public static boolean cue(String id) { var value = row(id).get("cue"); return value != null && value.getAsBoolean(); }
+    /** The row's speech delay in ticks (0 when the line is spoken at once). */
+    public static int delay(String id) { var value = row(id).get("delay"); return value == null ? 0 : value.getAsInt(); }
     public static float duration(String id) {
         float duration = 0;
         for (var step : row(id).getAsJsonArray("steps")) duration += duration(step.getAsJsonObject());

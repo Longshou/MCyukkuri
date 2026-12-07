@@ -32,6 +32,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * The leaf swaddle and the swaddled child's bowel care (docs/FEATURES.md, 树叶襁褓与幼体排便照护; project design).
@@ -220,7 +222,7 @@ public final class LeafSwaddle {
         worn = true; open = false; openAt = null; soil = wearClock = openClock = 0; wrapper = parent.getUUID();
         entity.mind().add(-2, "leaf_swaddle");
         entity.life().personality().experienced(Trait.FRIENDLINESS, 1, "swaddled");
-        entity.showReaction("happy", "swaddle_on", FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "joy.leaf_swaddle", Facts.of("swaddle_on"));
     }
 
     /** Opens the wrap for care. A soiled wrap is thrown away with its stool: each load lands as real waste and the leaves are spent. */

@@ -23,6 +23,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** First-hand memory of a missing parent or mate. The ledger's global death and position are private to the world. */
 final class KinAbsence {
@@ -170,7 +172,7 @@ final class KinAbsence {
             if (memory != null && overdue(id) && !memory.confirmed) {
                 GameplayLog.event(e, "family", "missing kin reunited kin={} away={} at={}", id, memory.away, peer.blockPosition());
                 if (!e.grieving()) {
-                    e.showReaction("happy", "caregiver", FaceTier.Tier.MEDIUM);
+                    Performances.play(e, "joy.kin_return", Facts.of("caregiver"));
                     BirthStaging.affection(e);
                 }
             }

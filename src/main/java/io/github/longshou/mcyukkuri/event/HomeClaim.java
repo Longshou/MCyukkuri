@@ -70,6 +70,8 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import io.github.longshou.mcyukkuri.settlement.Grazing;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import java.util.Locale;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * Home declaration (L16/L21 pattern): a wild family claims a player's house or crop field, may get walled in,
@@ -365,18 +367,17 @@ public final class HomeClaim {
         }
         c.declared=true; stage(level,c,Stage.HOLD);
         declareHome(first, c.site.pos());
-        for (var y:alive) if (y!=first) y.showReaction("happy","",FaceTier.Tier.MEDIUM); // the family seeing the home declared: a glad face, not a stranger's greeting
+        for (var y:alive) if (y!=first) Performances.play(y, "joy.home_accepted", Facts.of("")); // the family seeing the home declared: a glad face, not a stranger's greeting
     }
     public static void declareHome(YukkuriEntity speaker, BlockPos site) {
         String style = speaker.speechStyle();
-        var action = style.equals("timid") ? YukkuriAction.HOME_DECLARE_TIMID : YukkuriAction.HOME_DECLARE;
-        var clip = ClipMarkers.of(action.id());
-        if (speaker.showReactionDelayed(action, "smug", "home_declare", clip.ticks("settled"), clip.ticks("declare"),
-                style.equals("proud") ? YukkuriAction.PROUD : null,
-                spoken -> GameplayLog.event(speaker, "home-claim", "declared site={} spoken={} style={} clip={}",
-                        site, spoken, style, action.id()))) {
+        Facts facts = Facts.of("home_declare").band(style).whenSpoken(spoken -> GameplayLog.event(speaker, "home-claim",
+                "declared site={} spoken={} style={} clip={}", site, spoken, style,
+                speaker.reactionAction() == null ? "" : speaker.reactionAction().id()));
+        if (Performances.play(speaker, "joy.declare_home", facts)) {
             SurfaceApproach.halt(speaker);
-            GameplayLog.event(speaker, "home-claim", "declaration started site={} style={} clip={}", site, style, action.id());
+            GameplayLog.event(speaker, "home-claim", "declaration started site={} style={} clip={}", site, style,
+                    speaker.reactionAction() == null ? "" : speaker.reactionAction().id());
         }
     }
 

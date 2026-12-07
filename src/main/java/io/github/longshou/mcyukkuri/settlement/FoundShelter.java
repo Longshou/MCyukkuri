@@ -82,6 +82,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Temporary cover competes in the life plan. Only the shelter core records occupants. */
 public final class FoundShelter implements MotorOwner {
@@ -1399,7 +1401,7 @@ public final class FoundShelter implements MotorOwner {
         SurfaceApproach.halt(body);
         phase = Phase.REST;
         deadline = now() + 20; // Let the shared temperature sampler observe the reached cover before sleep.
-        body.showReaction("closed_smile", "", FaceTier.Tier.SHORT);
+        Performances.play(body, "joy.shelter_found", Facts.of(""));
         if (shelter != null) GameplayLog.event(body, "habitat", "found settled shelter={} kind={} occupants={}",
                 target(), shelter.kind(), shelter.occupants());
         else if (streetSpot != null) {

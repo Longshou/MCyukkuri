@@ -37,6 +37,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** A real resident, never a hidden duplicate: carries one resource, maintains stores and clears waste. */
 public final class HabitatLife {
@@ -552,7 +554,7 @@ public final class HabitatLife {
             var food=pile.take(entity.life()::seeksFood);
             if(!food.isEmpty()) {
                 if(!entity.life().beginMeal(food,null,false))pile.returnFood(food);
-                else if(stealing){entity.showReaction("happy","narrate_steal",FaceTier.Tier.SHORT);CommunityRules.granaryTheft(entity,pile.getBlockPos());}
+                else if(stealing){Performances.play(entity, "joy.tell_steal", Facts.of("narrate_steal"));CommunityRules.granaryTheft(entity,pile.getBlockPos());}
                 else if(Rations.governs(entity))Rations.ateAllowance(entity);
             }
             stealing=false;stop();return;
@@ -608,7 +610,7 @@ public final class HabitatLife {
                 SurfaceApproach.face(entity,(work/20%4)*90);
                 if(value.workOnNest(entity)){
                     GameplayLog.event(entity,"habitat","nest complete home={} bed={} usedPortions={}",value.getBlockPos(),targetBlock,portions);
-                    nestHome=null;entity.mind().felt(EmotionEvent.COMFORTED); entity.showReaction("happy","gentle",FaceTier.Tier.SHORT);stop();
+                    nestHome=null;entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.neighbor_peace", Facts.of("gentle"));stop();
                 }
             }
         } else if(task==Task.PICKUP) {

@@ -352,7 +352,10 @@ public final class YukkuriSocial implements MotorOwner {
             boolean plead = dread >= OwnerFear.PLEAD_DREAD;
             entity.showReaction(plead ? YukkuriAction.BEG : YukkuriAction.TREMBLE, plead ? "cry" : "teary", "scolded", 60, FaceTier.Tier.MEDIUM);
             GameplayLog.event(entity, "social", "scold cower owner={} dread={} response={}", player.getUUID(), dread, plead ? "plead" : "tremble");
-        } else if (gentle || !entity.life().justWoken()) entity.showReaction(gentle ? "happy" : "surprise", gentle ? "gentle" : "scolded", FaceTier.Tier.MEDIUM);
+        } else if (gentle || !entity.life().justWoken()) {
+            if (gentle) Performances.play(entity, "joy.human_gentle", Facts.of("gentle"));
+            else entity.showReaction("surprise", "scolded", FaceTier.Tier.MEDIUM);
+        }
         if (applied) ownerVerdict(player, gentle ? "kind_word" : "scold");
         else quarrelPeer = null;
         if (applied) entity.pet().contact(player.getUUID(), gentle);
@@ -760,7 +763,7 @@ public final class YukkuriSocial implements MotorOwner {
                     if(!entity.life().dryStand(BlockPos.containing(toy.position().add(direction.scale(.8))))){stop();return;}
                     toy.setDeltaMovement(direction.scale(.14).add(0,.06,0));toy.hurtMarked=true;toyContact=0;toyTouches++;
                     if(toyTouches==1){entity.dailyLife().entertained(15);}
-                    entity.mind().felt(EmotionEvent.PLAYED); entity.showReaction("happy",toyTouches==1?"toy":"",FaceTier.Tier.SHORT); // asks to join once, on the first touch
+                    entity.mind().felt(EmotionEvent.PLAYED); Performances.play(entity, "joy.play_together", Facts.of(toyTouches==1?"toy":"")); // asks to join once, on the first touch
                 }
             }
             return;
@@ -904,7 +907,7 @@ public final class YukkuriSocial implements MotorOwner {
                     Contempt.react((ServerLevel) entity.level(), entity, peer);
                     stop(); return;
                 } else { entity.mind().felt(EmotionEvent.REJECTED); entity.showReaction("surprise", "unrecognized", FaceTier.Tier.MEDIUM); }
-            } else if (task == Task.TOY) { entity.mind().felt(EmotionEvent.PLAYED); entity.showReaction("happy", "toy", FaceTier.Tier.MEDIUM); }
+            } else if (task == Task.TOY) { entity.mind().felt(EmotionEvent.PLAYED); Performances.play(entity, "joy.toy_joy", Facts.of("toy")); }
         }
     }
     private boolean holdingPeerGreeting() {
@@ -961,8 +964,8 @@ public final class YukkuriSocial implements MotorOwner {
         if (task == Task.OWNER_RETURN) {
             welcomePhase = ContactPhase.GREETING;
             greetingBody(returnClip);
-            entity.showReaction("happy", returnClip.equals("joy_jump") ? "owner_welcome_leap" : "owner_welcome_calm",
-                    FaceTier.Tier.ofTicks(ClipMarkers.of(returnClip).length()));
+            Performances.play(entity, "joy.owner_welcome",
+                    Facts.of(returnClip.equals("joy_jump") ? "owner_welcome_leap" : "owner_welcome_calm"));
             entity.pet().ownerWelcomed(target.getUUID(), returnClip);
             GameplayLog.event(entity, "pet", "owner return greeted owner={} clip={} distance={}",
                     target.getUUID(), returnClip, entity.distanceTo(target));
@@ -977,7 +980,8 @@ public final class YukkuriSocial implements MotorOwner {
         String line = keeper || relation.closeness() >= BondLevels.TRUST_AT_20 ? "caregiver" : "hello";
         boolean visitor = visitor(target);
         greetingBody(visitor ? "bow" : "greet");
-        entity.showReaction(wariness >= .18 ? "surprise" : "happy", line, FaceTier.Tier.MEDIUM);
+        if (wariness >= .18) entity.showReaction("surprise", line, FaceTier.Tier.MEDIUM);
+        else Performances.play(entity, "joy.human_greeting", Facts.of(line));
         if (visitor) entity.pet().lessons().performed(Ability.GREETING, true);
         GameplayLog.limited(entity, "social", "human_greeting", 200, "human greeting identity={} player={} line={} wariness={}", () -> new Object[]{
                     entity.status().identity().id(), target.getUUID(), line, wariness});

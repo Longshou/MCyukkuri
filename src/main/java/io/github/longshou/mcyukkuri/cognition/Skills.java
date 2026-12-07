@@ -15,6 +15,8 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** The server's skill practice and development record for one body. */
 public final class Skills {
@@ -94,8 +96,8 @@ public final class Skills {
         if (ability == Ability.TOILET && entity.reactingTo("toilet_done")) {
             // the relief reaction keeps its face and line; only the sparkle below marks the grade
         } else if (entity.onGround() && entity.life().mealTicks() == 0 && !entity.life().isSleeping()) {
-            entity.showAmbientCue(YukkuriAction.JOY_JUMP, "sparkle", praise ? "lesson_learned" : "");
-        } else if (entity.showAmbient("sparkle", "", 60) && praise) {
+            Performances.play(entity, "joy.lesson_learned", Facts.of(praise ? "lesson_learned" : ""));
+        } else if (Performances.play(entity, "joy.skill_shine", Facts.of("")) && praise) {
             entity.speakCue("lesson_learned");
         }
         var level = (ServerLevel) entity.level();

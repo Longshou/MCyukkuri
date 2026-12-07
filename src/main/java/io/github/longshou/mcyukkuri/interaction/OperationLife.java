@@ -229,7 +229,8 @@ public final class OperationLife {
             reactToPinExtracted(actor, pinElapsed);
         }
         if (returned && released == Pose.VIBRATE)
-            entity.showReaction(SocialDisposition.selfEsteem(entity) >= 50 ? "smug" : "puff", "", FaceTier.Tier.SHORT);
+        if (SocialDisposition.selfEsteem(entity) >= 50) Performances.play(entity, "joy.feel_valued", Facts.of(""));
+        else entity.showReaction("puff", "", FaceTier.Tier.SHORT);
         return returned;
     }
     private void reactToPinExtracted(LivingEntity actor, int pinElapsed) {
@@ -665,7 +666,7 @@ public final class OperationLife {
             Motor.face(entity, actor.getYRot());
             if(elapsed==40){
                 var brood=FamilyData.get((ServerLevel)entity.level()).assist(entity);
-                if(brood!=null){inserted=ItemStack.EMPTY;entity.showReaction("happy","expecting",FaceTier.Tier.MEDIUM);}
+                if(brood!=null){inserted=ItemStack.EMPTY;Performances.play(entity, "joy.await_caress", Facts.of("expecting"));}
                 cooldown=40;end();return;
             }
         }

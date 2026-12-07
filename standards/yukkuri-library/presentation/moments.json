@@ -5671,6 +5671,546 @@
           "faces": [[0, "cry"]]
         }
       ]
+    },
+    "joy_bow_closed_smile_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "bow",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "closed_smile"]]
+        }
+      ]
+    },
+    "joy_bow_happy_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "bow",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_default": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_greet_happy_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "greet",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_idle_closed_smile_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "closed_smile"]]
+        }
+      ]
+    },
+    "joy_idle_closed_smile_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "closed_smile"]]
+        }
+      ]
+    },
+    "joy_idle_flushed_smile_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"friendliness": 0},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "flushed_smile"]]
+        }
+      ]
+    },
+    "joy_idle_happy_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_idle_happy_medium_d12": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "delay": 12,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_idle_happy_medium_d18": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "delay": 18,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_idle_happy_medium_d24": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "delay": 24,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_idle_happy_medium_t100_amb": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "ticks": 100,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_idle_happy_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_idle_happy_short_t60_amb": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "ticks": 60,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_idle_happy_short_t8_amb": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "ticks": 8,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_idle_open_smile_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "open_smile"]]
+        }
+      ]
+    },
+    "joy_idle_satisfied_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "satisfied"]]
+        }
+      ]
+    },
+    "joy_idle_satisfied_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "satisfied"]]
+        }
+      ]
+    },
+    "joy_idle_smug_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 0},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "smug"]]
+        }
+      ]
+    },
+    "joy_idle_smug_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"friendliness": 0},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "smug"]]
+        }
+      ]
+    },
+    "joy_idle_sparkle_medium_t100_amb": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "ticks": 100,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sparkle"]]
+        }
+      ]
+    },
+    "joy_idle_sparkle_short_t60_amb": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "ticks": 60,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sparkle"]]
+        }
+      ]
+    },
+    "joy_idle_sparkle_short_t8_amb": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "ticks": 8,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sparkle"]]
+        }
+      ]
+    },
+    "joy_joy_hop_happy_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "joy_hop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_joy_jump_sparkle_short_t32_amb_cue": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "ticks": 32,
+      "decorative": true,
+      "cue": true,
+      "steps": [
+        {
+          "clip": "joy_jump",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sparkle"]]
+        }
+      ]
+    },
+    "joy_look_around_closed_smile_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "closed_smile"]]
+        }
+      ]
+    },
+    "joy_mood_flutter_happy_short_t40": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "ticks": 40,
+      "steps": [
+        {
+          "clip": "mood_flutter",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_mood_flutter_happy_short_t60": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "mood_flutter",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_offer_bite_happy_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "offer_bite",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_proud_happy_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "proud",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_proud_satisfied_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "proud",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "satisfied"]]
+        }
+      ]
+    },
+    "joy_puff_smug_short_t60": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 0},
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "smug"]]
+        }
+      ]
+    },
+    "joy_rump_dance_open_smile_medium_t96": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "ticks": 96,
+      "steps": [
+        {
+          "clip": "rump_dance",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "open_smile"]]
+        }
+      ]
+    },
+    "joy_shy_flushed_smile_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 0},
+      "steps": [
+        {
+          "clip": "shy",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "flushed_smile"]]
+        }
+      ]
+    },
+    "joy_sway_happy_short_t60": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "sway",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"]]
+        }
+      ]
+    },
+    "joy_turn_closed_smile_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "turn",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "closed_smile"]]
+        }
+      ]
+    },
+    "joy_home_declare_smug_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 0},
+      "ticks": 128,
+      "delay": 20,
+      "bound": true,
+      "steps": [
+        {
+          "clip": "home_declare",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "smug"]]
+        }
+      ]
+    },
+    "joy_home_declare_proud_smug_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 0},
+      "ticks": 128,
+      "delay": 20,
+      "bound": true,
+      "after": "proud",
+      "steps": [
+        {
+          "clip": "home_declare",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "smug"]]
+        }
+      ]
+    },
+    "joy_home_declare_timid_smug_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 0},
+      "ticks": 64,
+      "delay": 31,
+      "bound": true,
+      "steps": [
+        {
+          "clip": "home_declare_timid",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "smug"]]
+        }
+      ]
     }
   },
   "behaviors": {
@@ -5961,6 +6501,10 @@
     "fear": {
       "face": "afraid",
       "default": "fear_default"
+    },
+    "joy": {
+      "face": "happy",
+      "default": "joy_default"
     }
   },
   "performances": {
@@ -5996,6 +6540,155 @@
     "fear.tool_seen": {"family": "fear", "rows": [{"row": "fear_shy_side_teary_short"}]},
     "fear.peer_retreat": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
     "fear.human_retreat": {"family": "fear", "rows": [{"row": "fear_tremble_surprise_medium"}]},
-    "fear.cower": {"family": "fear", "rows": [{"row": "fear_tremble_teary_short"}]}
+    "fear.cower": {"family": "fear", "rows": [{"row": "fear_tremble_teary_short"}]},
+    "joy.expecting_father": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium_d18"}]},
+    "joy.expecting_mother": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.call_aboard": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.badge_thanks": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.badge_praise": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.beg_greeting": {"family": "joy", "rows": [{"when": {"band": "low"}, "row": "joy_bow_happy_short"}, {"row": "joy_greet_happy_short"}]},
+    "joy.beg_shared": {"family": "joy", "rows": [{"row": "joy_turn_closed_smile_short"}]},
+    "joy.greet_newborn": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.healed_light": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.care_accept": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.care_accept_answer": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.care_answer": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.care_nuzzle": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.carrier_basket_enter": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.hunt_back": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.hunt_call": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.hunt_join": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.mood_turn": {"family": "joy", "rows": [{"when": {"band": "closing"}, "row": "joy_idle_satisfied_medium"}, {"row": "joy_idle_satisfied_short"}]},
+    "joy.match_intro": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.meet_peer": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.quiet_sit": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.invite_play": {"family": "joy", "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.play_content": {"family": "joy", "rows": [{"row": "joy_idle_satisfied_short"}]},
+    "joy.seal_heard": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.worry_to_joy": {"family": "joy", "rows": [{"row": "joy_rump_dance_open_smile_medium_t96"}]},
+    "joy.heart_content": {"family": "joy", "rows": [{"row": "joy_proud_satisfied_medium_t80"}]},
+    "joy.exam_greeting": {"family": "joy", "rows": [{"when": {"band": "shy"}, "row": "joy_shy_flushed_smile_short"}, {"row": "joy_bow_closed_smile_short"}]},
+    "joy.journey_hello": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.kin_feed": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.family_share": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.meet_kin": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.comfort_nuzzle": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.home_match": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.child_grown": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium_t100_amb"}]},
+    "joy.family_together": {"family": "joy", "rows": [{"row": "joy_mood_flutter_happy_short_t40"}]},
+    "joy.newborn_land": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium_d24"}]},
+    "joy.family_nuzzle": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.home_glad": {"family": "joy", "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.family_reunion": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.child_found": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.farewell_bless": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.farewell_close": {"family": "joy", "rows": [{"when": {"band": "long"}, "row": "joy_idle_closed_smile_medium"}, {"row": "joy_idle_closed_smile_short"}]},
+    "joy.farewell_comfort": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium_d12"}]},
+    "joy.farewell_go": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.farewell_look_back": {"family": "joy", "rows": [{"when": {"band": "long"}, "row": "joy_idle_happy_medium"}, {"row": "joy_idle_happy_short"}]},
+    "joy.farewell_say": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.first_sail_hello": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.forage_smooth": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.hunt_harvest": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.shelter_found": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.cards_share": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.sumo_start": {"family": "joy", "rows": [{"row": "joy_idle_smug_short"}]},
+    "joy.shelter_claim": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.shelter_extend": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.shelter_recognize": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.neighbor_peace": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.tell_steal": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.season_share": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.jewel_joy": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.jewel_returned": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.declare_home": {"family": "joy", "rows": [{"when": {"band": "timid"}, "row": "joy_home_declare_timid_smug_medium"}, {"when": {"band": "proud"}, "row": "joy_home_declare_proud_smug_medium"}, {"row": "joy_home_declare_smug_medium"}]},
+    "joy.home_accepted": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.egg_moved": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.food_stored": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.listen_house": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.houseware_pickup": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.egg_hatched": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.home_egg_hatched": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.egg_laid": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.human_gentle": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.human_greeting": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.human_company": {"family": "joy", "rows": [{"row": "joy_mood_flutter_happy_short_t60"}]},
+    "joy.street_joy": {"family": "joy", "rows": [{"row": "joy_mood_flutter_happy_short_t60"}]},
+    "joy.old_jewel_glad": {"family": "joy", "rows": [{"row": "joy_bow_closed_smile_short"}]},
+    "joy.old_jewel_joy": {"family": "joy", "rows": [{"row": "joy_proud_happy_short"}]},
+    "joy.doll_reclaim": {"family": "joy", "rows": [{"row": "joy_idle_smug_medium"}]},
+    "joy.guard_keepsake": {"family": "joy", "rows": [{"row": "joy_sway_happy_short_t60"}]},
+    "joy.kin_return": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.kin_lift_calm": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.carton_look_back": {"family": "joy", "rows": [{"row": "joy_look_around_closed_smile_medium"}]},
+    "joy.helped_glad": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.kindness_received": {"family": "joy", "rows": [{"row": "joy_offer_bite_happy_short"}]},
+    "joy.lead_pet_on": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.lead_pet_on_bond": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.lead_pet_on_leap": {"family": "joy", "rows": [{"row": "joy_joy_hop_happy_short"}]},
+    "joy.lead_relief": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.succession_hello": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.leaf_swaddle": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.lesson_learned": {"family": "joy", "rows": [{"row": "joy_joy_jump_sparkle_short_t32_amb_cue"}]},
+    "joy.lesson_wait_learned": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.jewel_restored": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.meal_joy": {"family": "joy", "rows": [{"row": "joy_idle_happy_short_t60_amb"}]},
+    "joy.offer_bite": {"family": "joy", "rows": [{"row": "joy_offer_bite_happy_short"}]},
+    "joy.receive_mash": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.meal_content": {"family": "joy", "rows": [{"row": "joy_idle_satisfied_short"}]},
+    "joy.meal_share": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.food_notice": {"family": "joy", "rows": [{"row": "joy_idle_happy_short_t60_amb"}]},
+    "joy.food_received": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.birth_done": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.birth_rest": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.meal_swallow": {"family": "joy", "rows": [{"when": {"state": "swallow"}, "row": "joy_idle_happy_short_t8_amb"}, {"row": "joy_idle_happy_medium_t100_amb"}]},
+    "joy.meal_tasty": {"family": "joy", "rows": [{"when": {"state": "swallow"}, "row": "joy_idle_sparkle_short_t8_amb"}, {"row": "joy_idle_sparkle_medium_t100_amb"}]},
+    "joy.migrant_hello": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.sweet_found": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.name_intro": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.await_caress": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.feel_valued": {"family": "joy", "rows": [{"row": "joy_idle_smug_short"}]},
+    "joy.owner_welcome": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.parent_lift": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.training_praise": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.mood_answer": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.swaddled": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.independent_joy": {"family": "joy", "rows": [{"row": "joy_idle_smug_medium"}]},
+    "joy.owner_reunion": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.request_thanks": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.supply_found": {"family": "joy", "rows": [{"when": {"band": "pressing"}, "row": "joy_idle_closed_smile_short"}, {"row": "joy_idle_happy_short"}]},
+    "joy.walk_joy": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.kotatsu_warm": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.ration_get": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.ration_give": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.shy_rump": {"family": "joy", "rows": [{"row": "joy_idle_flushed_smile_short"}]},
+    "joy.known_rump": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.rescued_joy": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.settlement_hello": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.settlement_peer": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.shard_gathered": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.shop_chosen": {"family": "joy", "rows": [{"when": {"band": "guarded"}, "row": "joy_idle_flushed_smile_short"}, {"row": "joy_idle_happy_short"}]},
+    "joy.date_fond": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.date_meet": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.date_expect": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.date_hello": {"family": "joy", "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.date_proud": {"family": "joy", "rows": [{"row": "joy_idle_smug_medium"}]},
+    "joy.sold_bow": {"family": "joy", "rows": [{"when": {"band": "wary"}, "row": "joy_idle_flushed_smile_short"}, {"row": "joy_idle_closed_smile_short"}]},
+    "joy.sold_proud": {"family": "joy", "rows": [{"row": "joy_idle_smug_medium"}]},
+    "joy.skill_shine": {"family": "joy", "rows": [{"row": "joy_idle_sparkle_short_t60_amb"}]},
+    "joy.chiller_glad": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.study_answer": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.toilet_done": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.treasure_found": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.good_thing_found": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.wild_kin": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.wild_greeting": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.lick_wound": {"family": "joy", "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.guard_dish": {"family": "joy", "rows": [{"row": "joy_puff_smug_short_t60"}]},
+    "joy.thank_help": {"family": "joy", "rows": [{"row": "joy_bow_closed_smile_short"}]},
+    "joy.toilet_relief": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.wash_joy": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.play_together": {"family": "joy", "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.toy_joy": {"family": "joy", "rows": [{"row": "joy_idle_happy_medium"}]}
   }
 }

@@ -12,6 +12,8 @@ import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * One rump dance being shown, wherever the dancer stands (a daily-life session on the ground, a seat in its hull): the house rule it
@@ -67,13 +69,14 @@ public final class RumpShow {
             if (RumpDancer.shy(dancer) && watcher != companion && Senses.sees(dancer, watcher) && !Bonds.comfortFamily(dancer, watcher)
                     && data.affinity(dancer.getUUID(), watcher.getUUID()) < BondLevels.AFFINITY_ACQUAINTED) {
                 GameplayLog.event(dancer, "daily", "rump dance shy stranger={} contact={}", watcher.getUUID(), shakes);
-                dancer.showReaction("flushed_smile", "", FaceTier.Tier.SHORT);
+                Performances.play(dancer, "joy.shy_rump", Facts.of(""));
                 return true;
             }
             boolean known = data.affinity(watcher.getUUID(), dancer.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
             if (watcher != companion && !known) continue;
             if (known) watchers.add(watcher.getUUID());
-            watcher.showReaction(known ? "happy" : "neutral", "known_peer", FaceTier.Tier.SHORT);
+            if (known) Performances.play(watcher, "joy.known_rump", Facts.of("known_peer"));
+            else watcher.showReaction("neutral", "known_peer", FaceTier.Tier.SHORT);
             level.sendParticles(ParticleTypes.NOTE, watcher.getX(), watcher.getEyeY() + .1, watcher.getZ(), 1, .05, .05, .05, 0);
         }
         return false;

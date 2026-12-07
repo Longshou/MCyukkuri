@@ -107,6 +107,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffects;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Loaded-time physiology and interruptible, server-authoritative life activities. */
 public final class YukkuriLife {
@@ -595,7 +597,7 @@ public final class YukkuriLife {
         if (rear == null) return false;
         if (!ToiletContact.drop(entity, rear)) return false;
         toiletNeeds.passStool(); personality().relieveFear();
-        entity.showReaction("happy", "toilet_done", FaceTier.Tier.SHORT);
+        Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
         return true;
     }
     /** Leaf swaddle (family/LeafSwaddle): one load goes into the closed wrap, with the same bowel and hygiene cost as a leak. */
@@ -606,7 +608,7 @@ public final class YukkuriLife {
                 || entity.isInWaterOrBubble() || isSleeping() || mealTicks() > 0 || entity.leafSwaddle().wrapped()) return false;
         if (!ToiletContact.drop(entity, ToiletContact.anus(entity, 0))) return false;
         toiletNeeds.passStool(); personality.relieveFear();
-        entity.showReaction("happy", "toilet_done", FaceTier.Tier.SHORT);
+        Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
         return true;
     }
     /**
@@ -619,7 +621,7 @@ public final class YukkuriLife {
         if (stool == null) return null;
         float before = toiletNeeds.bowel;
         toiletNeeds.passStool(); personality.relieveFear();
-        entity.showReaction("happy", "toilet_done", FaceTier.Tier.SHORT);
+        Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
         GameplayLog.event(entity, "needs", "relieved source=boat at={} bladder={} -> {}", GameplayLog.at(at), before, toiletNeeds.bowel);
         return stool;
     }
@@ -1152,8 +1154,8 @@ public final class YukkuriLife {
         switch (response) {
             case GUARDED -> entity.showReaction(YukkuriAction.TREMBLE, "teary", "");
             case DEFIANT -> entity.showReaction(YukkuriAction.STRUGGLE, "angry", "wash_refuse");
-            case GRATEFUL -> entity.showReaction(YukkuriAction.BOW, "closed_smile", "request_thanks");
-            default -> entity.showReaction("happy", "washed", FaceTier.Tier.SHORT);
+            case GRATEFUL -> Performances.play(entity, "joy.thank_help", Facts.of("request_thanks"));
+            default -> Performances.play(entity, "joy.wash_joy", Facts.of("washed"));
         }
         GameplayLog.event(entity, "interaction", "wash player={} response={} esteem={} wariness={} hygiene={}->{} dirt={}->{}",
                 player, response.id(), contact.esteem(), contact.wariness(), before, hygiene, dirt, marks.dirt());
@@ -1756,7 +1758,7 @@ public final class YukkuriLife {
                         if (ToiletContact.facilityContact(entity, targetBlock, toiletKind) && toiletNeeds.release(toiletKind,
                                 () -> care.relieve(DetachedItems.waste(entity)), () -> ToiletContact.urinate(entity, targetBlock, false))) {
                             personality.relieveFear();
-                            entity.showReaction("happy", "toilet_done", FaceTier.Tier.SHORT);
+                            Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
                             entity.pet().routineCompleted(Ability.TOILET);
                             GameplayLog.event(entity,"needs","relieved source=facility at={} kind={} pressure={} -> {} volume={}",targetBlock,toiletKind,before,toiletNeeds.pressure(toiletKind),care.waste());
                         } else { stopGoal(); return; }
@@ -1793,7 +1795,8 @@ public final class YukkuriLife {
                                 hygiene = Math.max(0,hygiene-20);
                                 entity.pet().lessons().performed(Ability.TOILET, false);
                             }
-                            entity.showReaction(toiletAccident?"teary":"happy", toiletAccident?"":"toilet_done",FaceTier.Tier.SHORT); // an accident is not relief
+                            if(toiletAccident)entity.showReaction("teary","",FaceTier.Tier.SHORT); // an accident is not relief
+                            else Performances.play(entity,"joy.toilet_done",Facts.of("toilet_done"));
                             if (toiletPit) {
                                 entity.settlement().society().pitExcreted();
                                 entity.skills().practise(Ability.TOILET, 1, "daily");
@@ -2038,7 +2041,7 @@ public final class YukkuriLife {
         if (!supply.guards(personality.temperament(), entity.skills().grade(Ability.FOOD_GUARD), peer.family().careParentOf(entity), need))
             return false;
         entity.getLookControl().setLookAt(peer, 30, 30);
-        dishPuffing = entity.showReaction(YukkuriAction.PUFF, "smug", "dish_guard_claim", 60, FaceTier.Tier.SHORT);
+        dishPuffing = Performances.play(entity, "joy.guard_dish", Facts.of("dish_guard_claim"));
         GameplayLog.event(entity, "meal", "dish claimed supply={} kind={} peer={} accepted={}", targetBlock,
                 supply == SupplyGuard.WATER ? "water" : "bowl", peer.getUUID(), dishPuffing);
         return dishPuffing;

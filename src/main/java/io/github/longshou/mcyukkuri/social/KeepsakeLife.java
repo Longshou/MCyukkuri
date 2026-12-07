@@ -46,6 +46,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * General keepsake behaviour in the same Goal: carrying one to the nest, a child's talk to it, a bully's grab of one a peer
@@ -361,7 +363,7 @@ public final class KeepsakeLife implements MotorOwner {
             }
             talkAddressed = true;
             talkTicks = 0;
-            entity.showReaction(YukkuriAction.SWAY, "happy", "", TALK_TICKS, FaceTier.Tier.ofTicks(TALK_TICKS));
+            Performances.play(entity, "joy.guard_keepsake", Facts.of(""));
             emitBeat("address", "happy", "doll_talk", "ground", 0, "doll=" + target.doll().getItem());
             return;
         }
@@ -438,7 +440,7 @@ public final class KeepsakeLife implements MotorOwner {
     /** The claim that opens a bout fought over a peer's doll: the taker claims it aloud, and the victim only flinches so its speech clock stays open for the theft cry. */
     public void claim(YukkuriEntity victim) {
         if (phase != Phase.IDLE || !carried().isEmpty()) return;
-        entity.showReaction("smug", "doll_snatch_claim", FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "joy.doll_reclaim", Facts.of("doll_snatch_claim"));
         victim.mind().felt(EmotionEvent.FRIGHTENED);
         victim.showReaction("surprise", "", FaceTier.Tier.SHORT);
         pendingBeat = new Beat("claim", "smug", "doll_snatch_claim", "peer", "victim=" + victim.getUUID());

@@ -1377,16 +1377,35 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     /** A selected presentation row: a looped clip stays for the individual's hold, a one-shot clip plays its length and the face holds
      *  the row's tier; the line is the separate dialogue event and the row is the authority the arbiter shows. */
-    public boolean showPerformance(String moment, String face, String dialogue, Entity listener) {
+    public boolean showPerformance(String moment, String face, String dialogue, Entity listener,
+                                   java.util.function.Consumer<Boolean> onSpoken) {
         if (level().isClientSide) return false;
+        boolean decorative = Moments.decorative(moment);
+        if (decorative && ambientDropped(face)) return false;
         var tier = FaceTier.Tier.valueOf(Moments.hold(moment));
         if (!displaces(tier, urgent(dialogue))) return false;
-        int hold = personalHold(tier, face, moment);
-        startReaction(face, dialogue, Moments.loop(moment) ? hold : Moments.ticks(moment), tier, hold);
+        int ticks = Moments.ticks(moment);
+        int hold = decorative ? ticks : personalHold(tier, face, moment);
+        if (!decorative) ticks = Moments.ticks(moment, Moments.loop(moment) ? hold : ticks);
+        startReaction(face, dialogue, ticks, tier, hold);
         reactionMoment = moment;
-        reactionAction = YukkuriAction.byId(Moments.clip(moment)).orElse(YukkuriAction.IDLE);
+        if (!Moments.clip(moment).equals(YukkuriAction.IDLE.id()))
+            reactionAction = YukkuriAction.byId(Moments.clip(moment)).orElse(YukkuriAction.IDLE);
+        String after = Moments.after(moment);
+        if (!after.isEmpty()) {
+            reactionStartedAt = level().getGameTime();
+            reactionAfter = YukkuriAction.byId(after).orElse(null);
+            if (reactionAction != null) setAnimation(reactionAction, true);
+        }
         faceBound = Moments.bound(moment);
-        speakTo(reactionEvent, listener);
+        int delay = Moments.delay(moment);
+        if (Moments.cue(moment)) said(onSpoken, speakCue(dialogue));
+        else if (delay > 0) {
+            pendingSpeech = new DelayedCue(dialogue, reactionAction, onSpoken, ownerLine());
+            pendingSpeechTicks = delay;
+            pendingSpeechFloor = 0;
+        } else said(onSpoken, speakTo(reactionEvent, listener));
+        if (decorative) decorate();
         return true;
     }
     /** The face flight itself shows: a newborn cries, a weak body tears up, anyone else is startled. */

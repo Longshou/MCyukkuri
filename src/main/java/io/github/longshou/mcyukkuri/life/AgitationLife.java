@@ -25,6 +25,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.event.WildEvents;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * Adult breeding-period presentation and Alice's rapem sequence, restored from the 八景 ver1.12
@@ -189,8 +191,8 @@ public final class AgitationLife {
             if(phaseTicks>=RELIEF_TICKS){
                 var finished=reliefRole;
                 stop();
-                if(finished==ReliefRole.MOTHER)entity.showReaction("happy","expecting",FaceTier.Tier.MEDIUM);
-                else if(finished==ReliefRole.FATHER)entity.showReactionDelayed("happy","expecting",100,18);
+                if(finished==ReliefRole.MOTHER)Performances.play(entity, "joy.expecting_mother", Facts.of("expecting"));
+                else if(finished==ReliefRole.FATHER)Performances.play(entity, "joy.expecting_father", Facts.of("expecting"));
             }
             return;
         }

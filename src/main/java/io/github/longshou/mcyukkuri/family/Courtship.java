@@ -22,6 +22,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Mutual courtship reads one initiator clock; the owner keeps all durable family and goal state. */
 final class Courtship {
@@ -215,7 +217,7 @@ final class Courtship {
         if(Bonds.biological(o.entity(), other)||data.busyParent(o.entity().getUUID())||data.busyParent(other.getUUID()))return false;
         if(!data.pair(o.entity(),other,false))return false;
         other.family().waitTicks(0);o.waitTicks(0);
-        o.entity().setPersistenceRequired();other.setPersistenceRequired();o.entity().showReaction("happy","introduced",FaceTier.Tier.MEDIUM);other.showReaction("happy","introduced",FaceTier.Tier.MEDIUM);
+        o.entity().setPersistenceRequired();other.setPersistenceRequired();Performances.play(o.entity(), "joy.match_intro", Facts.of("introduced"));Performances.play(other, "joy.match_intro", Facts.of("introduced"));
         return true;
     }
 

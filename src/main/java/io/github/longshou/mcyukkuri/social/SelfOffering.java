@@ -25,6 +25,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.neoforged.neoforge.event.EventHooks;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * 「ゆっくりたべていってね」 ("please eat me"): the parent's last gift in a famine, a special mechanism of its own and not the ordinary dying
@@ -301,7 +303,7 @@ public final class SelfOffering extends Goal {
         // A new real meal or care opportunity takes over at every pre-GIVE phase, including the approach.
         if (!desperate(child) || rescued || remedy) {
             EcologyMovement.halt(entity);
-            boolean shown = entity.showReaction("happy", "offer_spared", FaceTier.Tier.MEDIUM);
+            boolean shown = Performances.play(entity, "joy.rescued_joy", Facts.of("offer_spared"));
             entity.beat("self_offer_spared", "happy", "offer_spared");
             lastReason = !desperate(child) ? "spared (recipient no longer desperate)"
                     : rescued ? "spared (care already started)" : "spared (food available)";

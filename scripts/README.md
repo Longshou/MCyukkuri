@@ -14,12 +14,13 @@
 | 试玩场（Museum） | `<py> scripts/build_museum_full.py --install` / `check_museum_pack.py` / `playtest_list.py` / `feedback_intake.py` | 重建试玩世界、离线核对数据包、生成待试玩清单与反馈入档 | [试玩场生成与场景登记](#试玩场生成与场景登记) · [试玩清单与反馈入档](#试玩清单与反馈入档) |
 | 截图（Capture） | `python scripts/capture_museum.py --worktree <工作树> <场景ID...>` / `capture_review.py` / `demo_record.py` | 隐藏客户端多视角截图、菜单截图、姿态取证、交互自动录像与 AI 可读性审图 | [隐藏客户端截图与审图](#隐藏客户端截图与审图) · [客户端卡顿录制](#客户端卡顿录制) |
 | 预览（Preview） | `<py> scripts/preview.py strip` / `video` / `viewer` / `capture` / `moment` / `inbox` / `serve_review.py --port 8766` | 专项渲染条、对比录像、实时查看器、放映室与「待你查看」管理 | [预览与导出](#预览与导出) · [姿态检查与专项预览](#姿态检查与专项预览) |
+| 素材目录（Index） | `<py> scripts/asset_index.py --check --pages` / `--render` / `--report` | 表情、动作片段、演出行的唯一中文名、双向关系、统一出图与美术待办 | [追踪与冒烟观察](#追踪与冒烟观察) |
 | 参考库（Wiki） | `<py> scripts/wiki_reference_library.py` / `wiki_ehentai_reference.py` / `wiki_fandom.py` / `wiki_reference_topics.py` / `wiki_image_tags.py` | 漫画原图库、社区 Wiki 缓存、游戏参考交叉索引与全库图片打标 | [Wiki参考库与抓取工具](#wiki参考库与抓取工具) |
 
 ## 章节目录
 
 - [统一导出与登记入口](#统一导出与登记入口)（统一导出、动作节拍门槛、分片登记、动作分级、标准库验证与人类世界村庄检查）
-- [追踪与冒烟观察](#追踪与冒烟观察)（trace 日志、演出导出、姿态协议、时间线、`smoke_checks.py`、场景观察契约与校准资格）
+- [追踪与冒烟观察](#追踪与冒烟观察)（trace 日志、演出导出、素材关系目录、姿态协议、时间线、`smoke_checks.py`、场景观察契约与校准资格）
 - [静态检查与包生命周期](#静态检查与包生命周期)（架构检查、死链检查、道具网格与表情适配、`javac_check.sh`／`javac_serial.py`、`safe_edit.py` 与 `pkg.py`）
 - [试玩场冒烟与基线](#试玩场冒烟与基线)（`smoke_museum.py`、名额与清理、`smoke_fate.py`、基线对照、`--layout`、[Colab 冒烟](#colab-冒烟)与[Colab 截图与录像](#colab-截图与录像)）
 - [隐藏客户端截图与审图](#隐藏客户端截图与审图)（`capture_museum.py`、菜单与望远镜截图、`pose.jsonl` 取证、`capture_review.py` 与 [客户端卡顿录制](#客户端卡顿录制)）
@@ -61,7 +62,9 @@ lore 通用宠物联系表 `pet_motions_preview.py` 已由 `preview.py strip <�
 
 试玩场默认使用 `/yukkuri status trace light`；`off` 关闭，`dense` 每 tick 输出完整状态及耗时。结构化 `[trace]` 行写入服务端原日志，`st` 中缺失的键表示不变，`null` 表示未知。light 每 tick 观察依附关系、持物、动作身份和危险状态，位置、速度、帽船坐标系及其他连续读数每 40 tick 比较一次，仅写变化；异常跳变保留前后两帧。详细状态表的 `ch` 在 light 每 200 tick 观察一次（dense 为 20 tick），不保留其间的短暂诊断变化，也不重复输出同一次状态变化的文本和 `ev`；普通玩法事件照常记录。场景窗口重置后首帧完整，未加载区块的窒息几何记为未知，不为录制加载区块。
 
-演出数据由 `export_moments.py [--check]` 导出并检查片段、表情、符号引用、家族与语义 ID 行及事实词表，同时导出 `holds.json` 与身体状态覆盖表 `state_overrides.json`。`test_moments.py` 检查错误引用和非法时间。`preview.py moment <ID> [--model NAME] [--paper-cover]` 生成实时[放映室](../preview/README.md)条目链接，`excited_leak` 打开受惊漏尿。`preview.py kit` 收录演出与动作的实时链接及头顶符号目录。`preview.py face-catalog`（`face_catalog_data.py`／`face_catalog_audit.py`／`build_face_catalog.py`）从登记表、预设、演出行、片段自带脸与 Java 文本扫描只读生成“表情与固定演出梳理”页（`.local/previews/face-catalog/`）：按情绪族列全部表情（缩略图、情绪、双帧、各形态可选、用在哪）、列每一行演出的动作／tempo／时长／脸时间线／符号粒子声音与映射并可在页内用放映室播放，以及可筛选的“不一致”清单（Java 写死的脸、时长、动作与配置不符之处，只列不修）；无预设的脸用运行贴图实绘并缓存，`--refresh-renders` 重绘。格式见[演出数据](../standards/yukkuri-library/presentation/README.md)。
+演出数据由 `export_moments.py [--check]` 导出并检查片段、表情、符号引用、家族与语义 ID 行及事实词表，同时导出 `holds.json` 与身体状态覆盖表 `state_overrides.json`。`test_moments.py` 检查错误引用和非法时间。`preview.py moment <ID> [--model NAME] [--paper-cover]` 生成实时[放映室](../preview/README.md)条目链接，`excited_leak` 打开受惊漏尿。`preview.py kit` 收录演出与动作的实时链接及头顶符号目录。格式见[演出数据](../standards/yukkuri-library/presentation/README.md)。
+
+素材关系目录：`<py> scripts/asset_index.py [--check [--pages]] [--report] [--render [--force] [--workers N]] [--json 文件] [--out 预览目录]` 只读汇总表情、动作片段、演出行、演出入口与放映室组合，以及情绪族、身体情境、停留档、提示符号、能力标签、覆盖级这些小原子。唯一手写的是名称表 `standards/yukkuri-library/presentation/names.json`（规则见[演出数据](../standards/yukkuri-library/presentation/README.md#命名)）；其余全部在生成时推出：表情注册表、各形态运行模型实际带的片段（含如厕与家油片段修订）、世界观配方的能力标签与回退、演出数据、提示符号表、Java 文本扫描（`face_catalog_data.py` 的反应调用与表情字面量、`YukkuriAction` 引用、`Performances.play`）与试玩场景冒烟期望里写到的日志字段（`face=`、`clip=`、`beat=` 等，只覆盖写了这些字段的场景）。每项给出双向关系、各形态直接播放／走回退链／缺片段／不会请求（规则同 `check_presentation.py` 的三级覆盖），以及美术待办：形态缺动作、带着不该有的片段、未命名、未出图与图过期、只被代码直接使用的表情、没人用的表情／片段／演出行、没进任何形态的片段、悬空引用、完全相同与近似的表情、步骤相同的演出行、与名称表不一致的旧标签。`--check` 在缺名或缺说明、同类重名、名称带拉丁字母（说明里反引号内除外）、表里有已删编号或悬空引用时非零（世界观配方里由导出器退成别的脸的表情只列入待办），`--pages` 另查已生成 Wiki 的表情／动作／演出与目录页正文里露出的未翻译编号（编号只能放在 `class="aid"` 小字或 `<code>` 里）。`--render` 按统一出图标准补画缺失或输入已变的图：同一离线渲染器（`preview.render_strip`）、参考形态灵梦（没有时按灵梦、魔理沙、爱丽丝、帕秋莉、橙、妖梦、芙兰、蕾米莉亚的顺序取第一个，图下注明）、正面固定机位、160 像素、底色 `#eee8dd`；表情一张（双帧各一张），片段四个关键帧（循环取 0、¼、½、¾，单次取开头、⅓、⅔、结尾），写入 `<预览目录>/wiki/media/index/` 并在 `manifest.json` 记输入指纹；默认预览目录为主检出 `.local/previews`。页面由 `wiki_assets.py` 渲染并接进工作台：入口 `.local/previews/wiki/cat/asset-index.html`，待办 `.local/previews/wiki/cat/asset-worklists.html`，数据 `.local/previews/wiki/data/asset-index.json`。`export.py`（`asset-index` 行）在名称表、演出数据、运行模型或 Java 改动时自动调用 `--check`。反例自测：`<py> scripts/test_asset_index.py`。
 
 姿态 JSON 协议的 `leak` 操作接收 `stage`、`selfControl`、`stimulus`、`seed`、`pressure` 和 `bodyWidth`，返回概率、抽签和命中后的时间点、表情及水流透明度。`floorEffect` 接收 `reason`、`amount`、`sourceId`、`tick`、`scale`、`position` 和 `direction`，返回平地上的贴花、逐 tick 透明度和馅料轨迹。坐标以方块为单位，`position` 和 `direction` 为含 `x/y/z` 的对象。`render` 请求可用 `leakStream: true` 取水流网格，`outlet: [x,y,z]` 取当前姿态下的出口坐标，单位均为模型像素。加入 `vertexFormat: "float32le"` 并使用 JSON 响应时，三角形顶点流以 Base64 返回。
 
@@ -194,7 +197,7 @@ SPAWN 保留 0.0625 格地面支撑容差、碰撞与初始卡墙检查。悬挂
 
 专项预览写到 `.local/previews/<主题>/`，通过生成命令输出的地址打开；需要用户决定的条目用 `--decision` 登记到「待你查看」。截图和检查报告分别写到 `.local/screenshots/`、`.local/reports/`，不入库。
 
-`<py> scripts/build_preview_hub.py` 调用 `build_review_catalog.py`、`build_preview_library.py`、`build_player_entries.py` 与 `build_wiki_pages.py` 生成 Wiki 式工作台首页（`.local/previews/index.html` 与 `.local/previews/wiki/index.html`）、六类条目页（形态／物品／表情／动作／演出／场景）、全站搜索索引、按物种分片的语音索引、`entries.json` 与顶层专项归档；数据直接复用 `preview/hub/categories.json`、`face_catalog_data.py`、`presentation_atoms_data.py` 与 `museum_scenarios.py`，不另维护副本。`--render` 同时重建专项图，`--out` 可指定输出目录，`--check` 只读校验全部生成 HTML／JS 语法、相对链接落盘存在且不含 `127.0.0.1` 或盘符绝对路径（反例自测：`<py> scripts/test_preview_hub.py`）。`build_preview_props.py` 只读当前打包网格和贴图。用 `<py> scripts/serve_review.py --port 8766` 启动本机服务，播放器使用 JDK 21 的纯姿态核心；界面与目录结构见[工作台与放映室说明](../preview/README.md)。
+`<py> scripts/build_preview_hub.py` 调用 `build_review_catalog.py`、`build_preview_library.py`、`build_player_entries.py` 与 `build_wiki_pages.py` 生成百科式工作台首页（`.local/previews/index.html` 与 `.local/previews/wiki/index.html`）、六类条目页（形态／物品／表情／动作／演出／场景）、全站中英检索索引、按物种与重物品分片的按需分页 JSON（`.local/previews/wiki/data/` 下 `species/*.json`、`item-scenes.json`、`archive.json`、`sounds-*.json`）与 `entries.json`；数据直接复用 `preview/hub/categories.json`、`art/dialogue/corpus/situation.json`（补齐语音情境中文名）、素材关系目录（`asset_index.py`；表情、动作与演出页由 `wiki_assets.py` 渲染，放映室条目标题也取自同一名称表）与 `museum_scenarios.py`，不另维护副本。`--render` 同时重建专项图，`--out` 可指定输出目录；`<py> scripts/build_wiki_pages.py --check`（与 `build_preview_hub.py --check` 同源）只读校验全部生成 HTML／JS 语法、面包屑与手机抽屉控件、相对链接及 `#` 锚点落盘存在、分页／搜索 JSON 路径有效且不含 `127.0.0.1` 或盘符绝对路径（反例自测：`<py> scripts/test_preview_hub.py`）。`build_preview_props.py` 只读当前打包网格和贴图。用 `<py> scripts/serve_review.py --port 8766` 启动本机服务，播放器使用 JDK 21 的纯姿态核心；界面与目录结构见[工作台与放映室说明](../preview/README.md)。
 
 放映室的 `render` 请求可带 `leakAge`（距水洼出现的 tick 数）或 `scratch`（擦伤的等级 `grade` 和射线瞄点 `sites`，依次填写方位弧度和相对身体中枢的高度）。姿态核心读取包内受伤表面和伤口配置，返回与当前骨架同步的三角形、UV、材质路径和透明度。
 

@@ -2,23 +2,35 @@ package io.github.longshou.mcyukkuri.entity.presentation;
 
 import com.google.gson.JsonObject;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.world.entity.Entity;
 
 /**
  * What the body knows about the moment of a performance, in the selector's fixed vocabulary: capability tags, growth stage,
  * body state, stat band, whether the event was witnessed, and the relation to the one it answers. The line is a dialogue event,
- * separate from the performance id, and the listener is who it is addressed to.
+ * separate from the performance id, and the listener is who it is addressed to. {@code onSpoken} is an optional outcome of that
+ * line, called when the presentation's own speech actually resolves.
  */
 public record Facts(String line, Entity listener, String stage, String state, String band, Boolean witnessed, String relation,
-                    Set<String> capabilities) {
+                    Set<String> capabilities, Consumer<Boolean> onSpoken) {
     public static Facts of(String line) {
-        return new Facts(line, null, "", "", "", null, "", Set.of());
+        return new Facts(line, null, "", "", "", null, "", Set.of(), null);
     }
     public Facts to(Entity listener) {
-        return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities);
+        return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities, onSpoken);
     }
     public Facts stage(String stage) {
-        return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities);
+        return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities, onSpoken);
+    }
+    public Facts state(String state) {
+        return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities, onSpoken);
+    }
+    public Facts band(String band) {
+        return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities, onSpoken);
+    }
+    /** Be told whether the performance's line was spoken when it resolves; a line the body never gets to say reports false. */
+    public Facts whenSpoken(Consumer<Boolean> onSpoken) {
+        return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities, onSpoken);
     }
     /** Whether {@code when} of a row selects this body: every condition it names must be one of the facts above. */
     public boolean matches(JsonObject when) {

@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import java.util.Comparator;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** A local scouting trip with an appointed captain, roster and real destination; no scripted danger. */
 public final class Expedition {
@@ -120,7 +122,7 @@ public final class Expedition {
             BlockPos goal=s.sourceCount==1?s.destination.pos():s.origin.pos();
             if(roster.stream().allMatch(e -> e.distanceToSqr(Vec3.atBottomCenterOf(goal))<(distant?16:6.25))) {
                 if(s.sourceCount==3){
-                    if(distant){report(level,s);captain.showReaction("happy","hello",FaceTier.Tier.SHORT);}
+                    if(distant){report(level,s);Performances.play(captain, "joy.journey_hello", Facts.of("hello"));}
                     WildEvents.finish(level,s,Phase.COMPLETE,distant?"crossed_biome_and_returned":"real_squad_reported_and_returned");
                 } else {if(distant)captain.showReaction("surprise","",FaceTier.Tier.MEDIUM);s.sourceCount=2;s.responses=0;WildEventData.get(level).phase(s,Phase.RESPONDING);}
             }

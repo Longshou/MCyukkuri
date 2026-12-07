@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * A young's first voyage on its own hat (初航; AQUATIC 家庭、照护与初航, CHILDHOOD 水生幼体): old enough and able (solid food, hopping,
@@ -149,7 +151,7 @@ final class FirstVoyage implements Intent {
         var own = AquaticLife.hat(young);
         if (result == IntentRunner.Result.DONE) {
             // Back ashore with its own hat on, its first voyage behind it (初航成功的雀跃).
-            young.showReaction("happy", "hello", FaceTier.Tier.SHORT);
+            Performances.play(young, "joy.first_sail_hello", Facts.of("hello"));
             young.childhood().learnSailing(id());
             GameplayLog.event(young, "aquatic", "first_voyage success parent={} route={} ticks={}", parent.getUUID(), route, young.level().getGameTime() - started);
             return;

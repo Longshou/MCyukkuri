@@ -27,6 +27,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * Everyday care of an owner's pet that is not part of the badge record: sweets, habit praise, requests, walks and swaddle
@@ -84,7 +86,7 @@ public final class PetCare {
         if (!player.getAbilities().instabuild) stack.shrink(1);
         GameplayLog.event(animal, "interaction", "swaddle on player={} style={}", player.getUUID(), swaddleStyle.id);
         pet.contact(player.getUUID(), true);
-        animal.showReaction("happy", "swaddle_on", FaceTier.Tier.MEDIUM);
+        Performances.play(animal, "joy.swaddled", Facts.of("swaddle_on"));
         requests.answer(PetRequests.Kind.WARM);
         return true;
     }
@@ -214,7 +216,7 @@ public final class PetCare {
         else {
             animal.playAction("joy_jump");
             animal.mind().feltBy(EmotionEvent.PRAISED, player.getUUID());
-            animal.showReaction("happy", "lesson_praised", FaceTier.Tier.MEDIUM);
+            Performances.play(animal, "joy.training_praise", Facts.of("lesson_praised"));
         }
         Staging.sparkle(level(), markPos());
         closeHabit();
@@ -266,7 +268,8 @@ public final class PetCare {
         // The answer clip lasts its own length, then the body is released (a looping clip is not left running).
         var clip = bad ? YukkuriAction.DROOP : good ? YukkuriAction.GREET : YukkuriAction.LOOK_AROUND;
         animal.mind().perform(clip.id(), clip.durationTicks());
-        boolean shown = animal.showReaction(face, "mood_" + mood, FaceTier.Tier.MEDIUM);
+        boolean shown = good ? Performances.play(animal, "joy.mood_answer", Facts.of("mood_" + mood))
+                : animal.showReaction(face, "mood_" + mood, FaceTier.Tier.MEDIUM);
         if (shown) animal.beat("ask_plain", face, "mood_" + mood);
         GameplayLog.event(animal, "care", "ask_plain mood={} clip={} face={} h={} f={} unease={} shown={} player={}",
                 mood, clip.id(), face, round2(damp.hBefore()), round2(damp.fBefore()), round2(animal.mind().unease()), shown, owner);

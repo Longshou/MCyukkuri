@@ -19,6 +19,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** One counting example the pet can actually see. */
 public final class PetStudy {
@@ -82,7 +84,8 @@ public final class PetStudy {
         UUID caption = Staging.card((ServerLevel)pet.level(), pet.position().add(0, pet.getBbHeight() + .65, 0), answer, length + 30, 1.2f);
         String base = exercise.source().equals("young") ? SpeechCount.CHILDREN : SpeechCount.FOOD;
         String event = done ? count == 0 ? "exam_answer" : SpeechCount.event(base, count, cap) : "exam_unsure";
-        pet.showReaction(missing ? "teary" : done ? "happy" : "confused", event, FaceTier.Tier.ofTicks(length + 30));
+        if (done && !missing) Performances.play(pet, "joy.study_answer", Facts.of(event));
+        else pet.showReaction(missing ? "teary" : "confused", event, FaceTier.Tier.ofTicks(length + 30));
         GameplayLog.event(pet, "lesson", "study answered skill={} source={} count={} success={} missing={}",
                 Ability.COUNTING, exercise.source(), count, success, missing);
         if (success) pet.life().personality().experienced(Trait.INTELLIGENCE, 1, "counted");

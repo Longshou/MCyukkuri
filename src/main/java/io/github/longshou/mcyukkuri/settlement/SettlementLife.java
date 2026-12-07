@@ -29,6 +29,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Locale;
 import net.minecraft.world.damagesource.DamageSource;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Membership is independent of kinship, personality and accessory recognition. */
 public final class SettlementLife {
@@ -344,7 +346,7 @@ public final class SettlementLife {
             if (distance <= 6 * 6) {
                 if (greeted != group.gatherUntil) {
                     greeted = group.gatherUntil;
-                    entity.showReaction("happy", "hello", FaceTier.Tier.SHORT);
+                    Performances.play(entity, "joy.settlement_hello", Facts.of("hello"));
                 }
                 return false;
             }

@@ -42,6 +42,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Transient home search, excavation and relocation delegated by HabitatLife. */
 final class HabitatHomes {
@@ -804,13 +806,13 @@ final class HabitatHomes {
             early.refreshSite(NaturalShelter.survey(level(),early.getBlockPos(),early.facing(),early.pileCell()));
             if(!early.owns(o.entity().getUUID()))o.choose(early);
             GameplayLog.event(o.entity(),"habitat","dig end doorway={} extension=false recognized=true claimed={} cells={}",plan.doorway(),early.owns(o.entity().getUUID()),plan.cells().size());
-            o.entity().mind().felt(EmotionEvent.COMFORTED); o.entity().showReaction("happy","gentle",FaceTier.Tier.MEDIUM);o.stop();return;
+            o.entity().mind().felt(EmotionEvent.COMFORTED); Performances.play(o.entity(), "joy.shelter_recognize", Facts.of("gentle"));o.stop();return;
         }
         if(wasExtending) {
             var value=o.shelter();
             if(value!=null)value.refreshSite(NaturalShelter.survey(level(),value.getBlockPos(),value.facing(),value.pileCell()));
             GameplayLog.event(o.entity(),"habitat","dig end doorway={} extension=true homePresent={} cells={}",plan.doorway(),value!=null,plan.cells().size());
-            o.entity().mind().felt(EmotionEvent.COMFORTED); o.entity().showReaction("happy","gentle",FaceTier.Tier.SHORT);o.stop();return;
+            o.entity().mind().felt(EmotionEvent.COMFORTED); Performances.play(o.entity(), "joy.shelter_extend", Facts.of("gentle"));o.stop();return;
         }
         var placement=new ShelterPlacement.Plan(plan.doorway(),ShelterBlock.Kind.BURROW,plan.facing());
         String outcome="invalid_layout";
@@ -819,7 +821,7 @@ final class HabitatHomes {
             outcome="placement_failed";
             if(placed!=null) {
                 if(o.choose(placed.shelter())){
-                    outcome="claimed";o.entity().mind().felt(EmotionEvent.COMFORTED); o.entity().showReaction("happy","gentle",FaceTier.Tier.MEDIUM);
+                    outcome="claimed";o.entity().mind().felt(EmotionEvent.COMFORTED); Performances.play(o.entity(), "joy.shelter_claim", Facts.of("gentle"));
                 }else {outcome="claim_refused";placed.rollback(level());}
             }
         }

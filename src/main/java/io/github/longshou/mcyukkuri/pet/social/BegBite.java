@@ -30,6 +30,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import static io.github.longshou.mcyukkuri.entity.YukkuriAction.*;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** One live encounter; the food stays in the actors' existing mouth occupancy between contact and chewing. */
 public final class BegBite {
@@ -192,7 +194,7 @@ public final class BegBite {
                 if (arrived(stray, pet)) {
                     setBeat(scene, Beat.EAT);
                     look(stray, pet);
-                    if (stray.showReaction(SocialDisposition.selfEsteem(stray) < 50 ? BOW : GREET, "happy", ""))
+                    if (Performances.play(stray, "joy.beg_greeting", Facts.of("").band(SocialDisposition.selfEsteem(stray) < 50 ? "low" : "")))
                         stray.speakCue("beg_thanks");
                 } else walkDeadline(level, scene, stray, "release_space_unreached");
             }
@@ -405,7 +407,10 @@ public final class BegBite {
 
     private void lastLook(Scene scene, YukkuriEntity stray, YukkuriEntity pet) {
         pose(scene, Beat.LOOK, stray, snatch || result.equals("shared") ? JOY_HOP : DROOP, departureFace(), "", 1);
-        if (!result.equals("asked_help") && pet.life().mealTicks() == 0) pet.showReaction(TURN, result.equals("shared") ? "closed_smile" : "pursed", "");
+        if (!result.equals("asked_help") && pet.life().mealTicks() == 0) {
+            if (result.equals("shared")) Performances.play(pet, "joy.beg_shared", Facts.of(""));
+            else pet.showReaction(TURN, "pursed", "");
+        }
     }
 
     private String departureFace() {

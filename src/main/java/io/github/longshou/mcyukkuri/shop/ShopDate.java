@@ -25,6 +25,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * The matchmaking date as one staged scene (about 11 s): the keeper carries the pet over in a basket, the two meet shyly, walk up to each other and
@@ -137,12 +139,12 @@ public final class ShopDate implements IntPredicate {
                 if (pt >= 47) { hold(k, false); next(); }
             }
             case 1 -> { // shy hello
-                if (pt == 1) { a.playAction("shy"); b.playAction("shy"); a.showReaction("closed_smile", "date_meet", FaceTier.Tier.MEDIUM); }
-                if (pt == 14) b.showReaction("closed_smile", "date_meet", FaceTier.Tier.MEDIUM);
+                if (pt == 1) { a.playAction("shy"); b.playAction("shy"); Performances.play(a, "joy.date_meet", Facts.of("date_meet")); }
+                if (pt == 14) Performances.play(b, "joy.date_meet", Facts.of("date_meet"));
                 if (pt % 10 == 0) face(a, b);
                 if (flourish != null && pt == shy) {
-                    if (flourish.equals("proud")) { a.playAction("proud"); a.showReaction("smug", BadgeSocial.reactionLine(a, "badge_proud", b), FaceTier.Tier.MEDIUM); }
-                    else { a.playAction("greet"); a.showReaction("open_smile", "hello", FaceTier.Tier.SHORT); }
+                    if (flourish.equals("proud")) { a.playAction("proud"); Performances.play(a, "joy.date_proud", Facts.of(BadgeSocial.reactionLine(a, "badge_proud", b))); }
+                    else { a.playAction("greet"); Performances.play(a, "joy.date_hello", Facts.of("hello")); }
                 }
                 if (pt >= shy + (flourish == null ? 0 : 26)) { a.playAction("idle"); b.playAction("idle"); walk.go = true; next(); }
             }
@@ -198,12 +200,12 @@ public final class ShopDate implements IntPredicate {
             if (sp != null) sp.displayClientMessage(Component.translatable("shop.mcyukkuri.keeper.failed_reason", KeeperMenu.failReason(why)), true);
         }
         if (ok) {
-            a.playAction("joy_hop"); a.showReaction("happy", "expecting", FaceTier.Tier.MEDIUM);
-            b.playAction("greet"); b.showReaction("happy", "date_fond", FaceTier.Tier.MEDIUM);
+            a.playAction("joy_hop"); Performances.play(a, "joy.date_expect", Facts.of("expecting"));
+            b.playAction("greet"); Performances.play(b, "joy.date_fond", Facts.of("date_fond"));
             Staging.sparkle(level, a.position().add(0, a.getBbHeight() + .2, 0)); k.swing(InteractionHand.MAIN_HAND);
         } else if (fond) {
-            a.playAction("greet"); a.showReaction("happy", "date_fond", FaceTier.Tier.MEDIUM);
-            b.playAction("greet"); b.showReaction("happy", "date_fond", FaceTier.Tier.MEDIUM);
+            a.playAction("greet"); Performances.play(a, "joy.date_fond", Facts.of("date_fond"));
+            b.playAction("greet"); Performances.play(b, "joy.date_fond", Facts.of("date_fond"));
         } else {
             a.playAction("droop"); a.showReaction("teary", "", FaceTier.Tier.MEDIUM);
             b.showReaction("neutral", "", FaceTier.Tier.SHORT);

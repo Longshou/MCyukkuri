@@ -33,6 +33,8 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * Accepted orders live in the shop register; the animal's lock keeps it in place while staff fetch it.
@@ -253,7 +255,7 @@ public final class ShopTrade {
         boolean joyful = !guarded && (SocialDisposition.confidence(esteem) >= .55 || personality.temperament().is(Gate.DEVOTED)
                 || bond.closeness() >= BondLevels.TRUST_FAMILIAR);
         y.playAction(joyful ? "joy_jump" : "bow");
-        y.showReaction(guarded ? "flushed_smile" : "happy", guarded ? "hello" : line, FaceTier.Tier.SHORT);
+        Performances.play(y, "joy.shop_chosen", Facts.of(guarded ? "hello" : line).band(guarded ? "guarded" : ""));
         y.getLookControl().setLookAt(p, 30, 30);
         GameplayLog.event(y, "shop", "action={} result={} shop={} buyer={} due={} reaction={} esteem={} wariness={} closeness={} fear={}",
                 action, result, shop.id, p.getUUID(), due, guarded ? "guarded_bow" : joyful ? "joyful" : "bow", esteem, wary, bond.closeness(), bond.fear());
@@ -436,8 +438,8 @@ public final class ShopTrade {
             y.showReaction("cry", "shop_sold_sad", FaceTier.Tier.MEDIUM);
             y.mind().feeling().begin(EmotionCourse.Kind.GRIEF, (float)fondness, p.getUUID(), y.blockPosition());
         }
-        else if (aloof) { y.playAction("ignore"); y.showReaction("smug", "shop_sold_proud", FaceTier.Tier.MEDIUM); }
-        else { y.playAction("bow"); y.showReaction(wary >= .4 ? "flushed_smile" : "closed_smile", "", FaceTier.Tier.SHORT); }
+        else if (aloof) { y.playAction("ignore"); Performances.play(y, "joy.sold_proud", Facts.of("shop_sold_proud")); }
+        else { y.playAction("bow"); Performances.play(y, "joy.sold_bow", Facts.of("").band(wary >= .4 ? "wary" : "")); }
         say(p, shop.kind == ShopKind.ONI ? "sell.accepted_oni" : "sell.accepted", y.getDisplayName(), price);
         GameplayLog.event(y, "shop", "action=sell_live result=accepted shop={} seller={} offer={} reaction={} esteem={} wariness={} closeness={} fear={}",
                 shop.id, p.getUUID(), price, sad ? "sad" : aloof ? "aloof" : "bow", esteem, wary, bond.closeness(), bond.fear());

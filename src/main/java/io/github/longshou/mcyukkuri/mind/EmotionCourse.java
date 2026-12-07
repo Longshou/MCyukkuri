@@ -44,6 +44,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * The course of one strong feeling after the moment that set it off (docs/FEATURES.md 情绪过渡). The trigger's own reaction is
@@ -874,7 +876,7 @@ public final class EmotionCourse {
         };
         // The easing joy of a dancer hums its line through the dance itself; the line is the same, only the clip differs.
         if (kind == Kind.JOY && !peak && joyDances())
-            return entity.showReaction(YukkuriAction.RUMP_DANCE, "open_smile", event, DANCE_REACTION_TICKS, FaceTier.Tier.MEDIUM);
+            return Performances.play(entity, "joy.worry_to_joy", Facts.of(event));
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
         return entity.showReaction(event.equals("mourn_sob") ? "cry" : stageFace(), event, FaceTier.Tier.MEDIUM);
     }
@@ -892,7 +894,7 @@ public final class EmotionCourse {
     }
 
     private boolean vow(String event, Lost lost, String style) {
-        if (style.equals("proud")) entity.showReaction(YukkuriAction.PROUD, "satisfied", "", 80, FaceTier.Tier.MEDIUM);
+        if (style.equals("proud")) Performances.play(entity, "joy.heart_content", Facts.of(""));
         else entity.showReaction("teary_smile", "", FaceTier.Tier.MEDIUM);
         boolean spoken = entity.speakCue(event, style);
         GameplayLog.event(entity, "emotion", "grief vow event={} style={} lost={} spoken={}", event, style, lost, spoken);
@@ -922,7 +924,11 @@ public final class EmotionCourse {
         GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={}", kind.name().toLowerCase(Locale.ROOT), length, about);
         clear();
         // A course whose last stage paints a face ends on one step (the closing vow's face, or a relieved breath) instead of snapping from it.
-        if (tail && calm()) entity.showReaction(face, closing == null ? "" : closing, closing == null ? FaceTier.Tier.SHORT : FaceTier.Tier.MEDIUM);
+        if (tail && calm()) {
+            if (closing != null && kind == Kind.GRIEF)
+                entity.showReaction("teary_smile", closing, FaceTier.Tier.MEDIUM);
+            else Performances.play(entity, "joy.mood_turn", Facts.of(closing == null ? "" : closing).band(closing == null ? "" : "closing"));
+        }
     }
 
     private void clear() {
