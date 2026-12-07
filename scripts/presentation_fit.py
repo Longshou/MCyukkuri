@@ -231,7 +231,33 @@ def row_findings(moments, faces, fits, vocab, form_clips):
     return sorted(set(misfits)), sorted(set(scoped)), unclassified
 
 
-def entry_findings(moments, faces, vocab):
+def cap(face_id, entry, classified, tags, trans):
+    """The face shown for face_id while the entry runs: the Python twin of PresentationFit.cap (transitions.json step_down)."""
+    face = classified.get(face_id)
+    if face is None:
+        return face_id
+    step = trans['step_down']
+    cries = lambda f: f['family'] in step['tears']['families'] and f['intensity'] >= step['tears']['from']
+    fits = lambda f: any(entry['cause'] in tags[t][1] for t in f['tags'])
+    if face['intensity'] <= entry['intensity'] and not (cries(face) and not fits(face)):
+        return face_id
+    most = min(face['intensity'], entry['intensity'])
+    best = None
+    for order, (cid, c) in enumerate(classified.items()):
+        if c.get('scope') or c['intensity'] > most or cries(c) and not fits(c):
+            continue
+        tag = entry['tag'] in c['tags']
+        if c.get('situation'):
+            rank = 3 if tag else 4
+        else:
+            rank = 0 if tag else 4 if not fits(c) else 1 if c['family'] == face['family'] else 2 if c['family'] == tags[entry['tag']][0] else 4
+        key = (rank, -c['intensity'], -len(set(c['tags']) & set(face['tags'])), order)
+        if rank < 4 and (best is None or key < best[0]):
+            best = (key, cid)
+    return best[1] if best else step['floor']
+
+
+def entry_findings(moments, faces, vocab, trans=None):
     """(problems, unclassified entries, misfits). An entry names a known cause, a tag that fits it and an intensity in the tag's
     range; misfit: the first face of a row the entry selects carries no tag that fits the entry's cause."""
     tags = tag_table(vocab)
@@ -260,6 +286,10 @@ def entry_findings(moments, faces, vocab):
         for spec in entry['rows']:
             steps = moments['moments'][spec['row']]['steps']
             first = next((f for s in steps for _, f in s['faces']), None)
+            # The runtime steps a too strong or wrongly crying face down (PresentationFit.cap, logged `fit enforced`): only a face
+            # it leaves standing is a misfit here.
+            if cap(first, entry, classified, tags, trans or transitions()) != first:
+                continue
             face = classified.get(first)
             if face is not None and not any(cause in tags[t][1] for t in face['tags']):
                 misfits.append(f'entry {semantic}: row {spec["row"]} opens with face {first}, which does not fit the cause {cause}')

@@ -116,6 +116,7 @@ class PresentationFitTest {
         assertEquals("cry", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "grief", 4)), "a real loss keeps its wail");
         assertEquals("teary", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "sorrow", 2)), "a smaller loss cries less");
         assertEquals("closed_smile", PresentationFit.cap(R, "closed_smile", yield), "a face as mild as the entry stays");
+        assertEquals("cold", PresentationFit.cap(R, "cry", new PresentationFit.Entry("cold", "chilled", 3)), "a cold complaint shivers, it does not wail");
     }
 
     @Test void theTriumphOfAQuarrelIsNotHeldBackByItsAnger() {

@@ -111,29 +111,34 @@ public final class PresentationFit {
     /**
      * The face shown for {@code faceId} while a performance entry runs (transitions.json step_down): a face stronger than the entry's
      * intensity, or a crying face for a cause none of its tags fits, steps down to the strongest face no stronger than both that carries
-     * the entry's tag, else one of its own family whose tags fit the cause, else the floor face. A face that fits is returned as is;
-     * the candidates are feeling faces any form wears (no scope, no body situation), never a crying one the cause does not fit.
+     * the entry's tag, else one of its own family whose tags fit the cause, else one of the tag's family that does, else the floor
+     * face. A face that fits is returned as is; the candidates are faces any form wears (no scope; a body situation face only when it
+     * carries the entry's tag and nothing else does), never a crying one the cause does not fit.
      */
     public static String cap(Rules r, String faceId, Entry entry) {
         Face face = r.faces.get(faceId);
         if (face == null || entry == null || face.intensity <= entry.intensity && !(r.cries(face) && !r.fitsCause(face, entry.cause)))
             return faceId;
+        // Rank: a face with the entry's own tag, else of its own family, else of the tag's family, whose tags fit the cause, else a body
+        // situation face with the entry's tag (the cold face for a cold complaint); then the strongest, then the one sharing more of the
+        // face's own tags, then the earlier in the registry.
         return CAPS.computeIfAbsent(faceId + "|" + entry, k -> {
             int most = Math.min(face.intensity, entry.intensity);
             String best = null;
-            int bestRank = 2, bestLevel = -1;
+            long bestKey = Long.MAX_VALUE;
+            String tagFamily = r.tagFamily.get(entry.tag);
             for (var e : r.faces.entrySet()) {
                 Face c = e.getValue();
-                if (c.forms != null || c.stage != null || c.situation != null || c.intensity > most) continue;
+                if (c.forms != null || c.stage != null || c.intensity > most) continue;
                 boolean fits = r.fitsCause(c, entry.cause);
                 if (r.cries(c) && !fits) continue;
-                int rank = c.tags.contains(entry.tag) ? 0 : c.family.equals(face.family) && fits ? 1 : 2;
-                if (rank == 2) continue;
-                if (rank < bestRank || rank == bestRank && (c.intensity > bestLevel || c.intensity == bestLevel && c.order < r.faces.get(best).order)) {
-                    best = e.getKey();
-                    bestRank = rank;
-                    bestLevel = c.intensity;
-                }
+                boolean tag = c.tags.contains(entry.tag);
+                int rank = c.situation == null ? (tag ? 0 : !fits ? 4 : c.family.equals(face.family) ? 1 : c.family.equals(tagFamily) ? 2 : 4)
+                        : tag ? 3 : 4;
+                if (rank == 4) continue;
+                int shared = (int) c.tags.stream().filter(face.tags::contains).count();
+                long key = (((long) rank * 8 + (4 - c.intensity)) * 8 + (3 - shared)) * 1024 + c.order;
+                if (key < bestKey) { best = e.getKey(); bestKey = key; }
             }
             return best != null ? best : r.floor;
         });

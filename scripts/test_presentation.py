@@ -263,6 +263,17 @@ class Classification(unittest.TestCase):
         cls.moments = D.moments()
         cls.forms = P.form_clips()
 
+    def test_cap_steps_down_like_the_runtime(self):
+        """The gate's twin of PresentationFit.cap gives the faces PresentationFitTest expects of the Java one."""
+        faces = F.classified_faces(registry()['faces'], self.vocab)
+        tags, trans = F.tag_table(self.vocab), F.transitions()
+        cases = [('teary', ('yield', 'downcast', 1), 'neutral'), ('side_teary', ('rival_gain', 'envy', 2), 'envy'),
+                 ('happy', ('greeting', 'glad', 2), 'open_smile'), ('cry', ('loss', 'grief', 4), 'cry'),
+                 ('cry', ('loss', 'sorrow', 2), 'teary'), ('closed_smile', ('yield', 'downcast', 1), 'closed_smile'),
+                 ('cry', ('cold', 'chilled', 3), 'cold')]
+        for face, (cause, tag, level), want in cases:
+            self.assertEqual(F.cap(face, dict(cause=cause, tag=tag, intensity=level), faces, tags, trans), want, (face, cause, tag, level))
+
     def gate(self, doc=None, tiers=None, moments=None):
         hard, soft, java = C.classification(doc or registry(), tiers or copy.deepcopy(self.tiers),
                                             moments or copy.deepcopy(self.moments), self.forms)
@@ -314,6 +325,8 @@ class Classification(unittest.TestCase):
         moments = copy.deepcopy(self.moments)
         moments['performances']['sad.street_warning'].update(cause='yield', tag='grief', intensity=4)
         moments['performances']['joy.meet_peer'].update(cause='teleport', tag='glad', intensity=1)
+        for key in ('tag', 'intensity'):
+            moments['performances']['joy.walk_joy'].pop(key, None)
         moments['performances']['joy.walk_joy'].update(cause='play')
         found = self.gate(moments=moments)
         self.assertTrue(any('entry sad.street_warning: tag grief does not fit the cause yield' in p for p in found))
@@ -322,9 +335,13 @@ class Classification(unittest.TestCase):
 
     def test_an_entry_opening_with_a_face_that_misfits_its_cause_fails(self):
         moments = copy.deepcopy(self.moments)
-        moments['performances']['joy.meet_peer'].update(cause='yield', tag='plain', intensity=0)
+        # A laugh for a danger: no stronger than the entry and no tears, so the runtime leaves it standing and the gate names it.
+        moments['performances']['joy.meet_peer'].update(cause='danger', tag='terror', intensity=4)
         found = self.gate(moments=moments)
-        self.assertTrue(any('entry_misfits: entry joy.meet_peer:' in p and 'does not fit the cause yield' in p for p in found))
+        self.assertTrue(any('entry_misfits: entry joy.meet_peer:' in p and 'does not fit the cause danger' in p for p in found))
+        # A laugh stronger than the entry is stepped down at runtime (fit enforced), so it is no gate finding.
+        moments['performances']['joy.meet_peer'].update(cause='play', tag='glad', intensity=1)
+        self.assertFalse(any('entry_misfits: entry joy.meet_peer:' in p for p in self.gate(moments=moments)))
 
     def test_a_java_literal_of_an_exclusive_face_counts(self):
         java = F.java_scope_literals(registry()['faces'], self.tiers, self.vocab)
