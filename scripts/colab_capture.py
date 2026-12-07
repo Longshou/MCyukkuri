@@ -51,8 +51,8 @@ def validate_scenes_locally(source, scene_ids, require_smoke_demo=False):
     probe = (
         'import json, sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1]); '
         'import museum_scenarios; '
-        'w = lambda m: m["ticks"] if "ticks" in m else max(int(t) for t, _ in m["commands"]) + 120 if m.get("commands") else None; '
-        'out = {s.id: {"has_smoke": bool(s.smoke and ("ticks" in s.smoke or s.smoke.get("commands"))), "ticks": w(s.smoke or {})} '
+        'w = lambda m, cap: min(m["ticks"], cap or m["ticks"]) if "ticks" in m else max(int(t) for t, _ in m["commands"]) + 120 if m.get("commands") else None; '
+        'out = {s.id: {"has_smoke": bool(s.smoke and ("ticks" in s.smoke or s.smoke.get("commands"))), "ticks": w(s.smoke or {}, s.demo_ticks)} '
         'for s in museum_scenarios.S}; print(json.dumps(out))'
     )
     out = subprocess.check_output([sys.executable, '-c', probe, str(source / 'scripts')],
