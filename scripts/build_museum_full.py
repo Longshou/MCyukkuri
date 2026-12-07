@@ -44,7 +44,7 @@ for _base in (ROOT, *ROOT.parents):
     if (_base / '.local/setup/python').is_dir():
         sys.path.insert(0, str(_base / '.local/setup/python'))
         break
-from museum_actions import ACTION_META  # noqa: E402
+from museum_actions import ACTION_IDS  # noqa: E402
 from museum_dsl import _text, _q, OBJ, HOLD_TICKS  # noqa: E402
 COUNTDOWN_STEP = 20                      # ticks per digit of the start countdown 3-2-1
 COUNTDOWN_TICKS = 3 * COUNTDOWN_STEP     # the digits end with the release; the lead-in before '3' is the rest of HOLD_TICKS (teleport and chunk load)
@@ -735,7 +735,7 @@ def main():
     manifest = {'world': str(final / 'saves' / WORLD), 'minecraft': '1.21.1', 'inputs_sha256': inputs_sha256(),
                 'fields': [{'id': f.id, 'title': f.title, 'centre': [f.cx, f.cz], 'half': [f.hx, f.hz], 'biome': f.biome, 'anchor': list(f.anchor),
                             'scenarios': [s.id for s in f.scenarios]} for f in FIELDS],
-                'registered_actions': len(ACTION_META), 'checks': checks}
+                'registered_actions': len(ACTION_IDS), 'checks': checks}
     (out / 'map-manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
     if not args.pack_only:
         (out / 'options.txt').write_text('lang:zh_cn\nguiScale:0\nrenderDistance:10\nsimulationDistance:8\nmaxFps:120\nonboardAccessibility:false\nautoJump:false\n'
@@ -745,7 +745,7 @@ def main():
             shutil.rmtree(final)
         out.rename(final)
         out = final
-    print(json.dumps({'output': str(out), 'fields': len(FIELDS), 'scenarios': len(museum_scenarios.S), 'registered_actions': len(ACTION_META),
+    print(json.dumps({'output': str(out), 'fields': len(FIELDS), 'scenarios': len(museum_scenarios.S), 'registered_actions': len(ACTION_IDS),
                       **checks}, ensure_ascii=False))
 
 
