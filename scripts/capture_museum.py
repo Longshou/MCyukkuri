@@ -129,6 +129,9 @@ def main():
                         help='Override follow camera target starting at scene TICK; repeatable (incompatible with --vantage/--screen)')
     parser.add_argument('--follow-offset', type=float, nargs=3, metavar=('LEFT', 'UP', 'FRONT'),
                         help='Override entity-local follow camera offset in blocks (left, up, front)')
+    parser.add_argument('--follow-extra', metavar='SELECTOR',
+                        help='Also film this second individual at the same time: each sampled tick is saved once per camera '
+                             '(the second one into <view>/b/); needs --follow-at')
     parser.add_argument('scenes', nargs='*', help='Museum scene IDs for ordinary scene capture')
     args = parser.parse_args()
     if min(args.size) <= 0:
@@ -161,6 +164,8 @@ def main():
                 parser.error('Unknown screen kind: ' + kind)
     elif not args.scenes:
         parser.error('Specify at least one scene or --screen')
+    if args.follow_extra and not args.follow_schedule:
+        parser.error('--follow-extra requires --follow-at')
     if args.vantage and (args.follow_schedule or args.follow_offset):
         parser.error('--vantage cannot be combined with --follow-at or --follow-offset')
     if not math.isfinite(args.tick_rate) or not 1 <= args.tick_rate <= 20:
@@ -223,6 +228,8 @@ def capture(parser, args):
             settings.pop('position', None)
             settings['follow'] = args.follow_schedule[0][1]
             settings['follow_schedule'] = [[tick, selector] for tick, selector in args.follow_schedule]
+            if args.follow_extra:
+                settings['follow_extra'] = args.follow_extra
         if args.follow_offset is not None:
             if not settings.get('follow'):
                 parser.error(f'--follow-offset requires a follow camera on view {view_id}')

@@ -794,7 +794,7 @@ add('cold_stiff_negative', 'forage', '流浪：暖处不冻僵，冻僵的不动
                      label='冻僵灵梦', lead=True),
         set_status('stiff_hungry', 'needs.cold_exposure', 2250),
     ], give=['minecraft:spyglass'], env={'time': 'night'}, spot='street', vantage=(0, 9, 180, 15),
-    note='待验证：新场景，尚未在游戏里实测。',
+    note='待验证：新场景，尚未在游戏里实测。', protagonists=['stiff_hungry', 'stiff_fire'],
     reads=[('读火边灵梦', f'yukkuri status {sel("stiff_fire")} raw'), ('读冻僵灵梦', f'yukkuri status {sel("stiff_hungry")} raw')],
     smoke=dict(ticks=900,
                readout=[f'yukkuri status {sel("stiff_fire")} raw', f'yukkuri status {sel("stiff_hungry")} raw'],

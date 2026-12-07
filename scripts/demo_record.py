@@ -334,7 +334,7 @@ def scene_capture_window(scene, hold_ticks):
     commands = smoke.get('commands', ())
     first = hold_ticks
     if 'ticks' in smoke:
-        last = hold_ticks + int(smoke['ticks'])
+        last = hold_ticks + min(int(smoke['ticks']), getattr(scene, 'demo_ticks', None) or int(smoke['ticks']))
     elif commands:
         last = hold_ticks + max(int(t) for t, _ in commands) + 120
     else:
@@ -342,8 +342,15 @@ def scene_capture_window(scene, hold_ticks):
     return first, last
 
 
+def follow_selector(name):
+    return f'@e[tag=scn_{name},distance=..48,limit=1]'
+
+
 def demo_follow_schedule(scene, hold_ticks, lead_in=10):
-    """Derive timed close-up follow switches [(scene_tick, selector), ...] for a demo scene."""
+    """Derive timed close-up follow switches [(scene_tick, selector), ...] for a demo scene.
+
+    A scene that names its protagonists is about them and no one else: scripted interactions on anyone else never move the camera."""
+    protagonists = [follow_selector(name) for name in getattr(scene, 'protagonists', ())]
     smoke = scene.smoke or {}
     commands = sorted(((int(t), cmd) for t, cmd in smoke.get('commands', ())), key=lambda pair: pair[0])
     owner_moves = []
@@ -361,6 +368,8 @@ def demo_follow_schedule(scene, hold_ticks, lead_in=10):
         if m := SCENARIO_TARGET_RE.search(cmd):
             interactions.append((scene_tick, m.group(1)))
 
+    if protagonists:
+        interactions = [(tick, sel) for tick, sel in interactions if sel in protagonists]
     schedule = []
     prev_act_tick = -1
     for act_tick, sel in interactions:
@@ -380,6 +389,8 @@ def demo_follow_schedule(scene, hold_ticks, lead_in=10):
 
     if schedule:
         return schedule
+    if protagonists:
+        return [(0, protagonists[0])]
 
     # Fallback for scenes without per-pet scripted commands: existing follow view, then the scene's own protagonist.
     capture = getattr(scene, 'capture', None) or {}
@@ -410,7 +421,13 @@ def demo_camera(scene, hold_ticks, forced_vantage=False):
     schedule = demo_follow_schedule(scene, hold_ticks)
     if schedule:
         selector = schedule[0][1]
-        return schedule, dict(mode='follow', selector=selector, line=f'follow {selector}')
+        line = f'follow {selector}'
+        camera = dict(mode='follow', selector=selector, line=line)
+        # Several protagonists and one camera that never cuts between them: the second one is filmed at the same time (side by side).
+        protagonists = [follow_selector(name) for name in getattr(scene, 'protagonists', ())]
+        if len(schedule) == 1 and len(protagonists) > 1 and schedule[0][1] == protagonists[0]:
+            camera.update(extra=protagonists[1], line=f'{line} + {protagonists[1]}')
+        return schedule, camera
     return (), dict(mode='vantage', selector=None, line='vantage (no subject found)')
 
 
@@ -802,6 +819,53 @@ def subtitle_at(timeline, game_time, labels):
     )
 
 
+PREDATOR_LOG_RE = re.compile(r'\[predator\]\s+\S+\s+#\d+\s+uuid=')
+DEATH_LOG_RE = re.compile(r'\[body\]\s+\S+\s+#\d+\s+uuid=\S+\s+t=(\d+)\s+.*death settled')
+STORY_TAIL_TICKS = 80
+
+
+def trim_to_story(frames, log_lines, max_seconds):
+    """A predator's attack is filmed only up to its first kill (plus a short tail) and never past the first video segment:
+    nobody wants to watch the bodies afterwards."""
+    predator = False
+    deaths = []
+    for line in log_lines:
+        if not predator and '[predator]' in line and PREDATOR_LOG_RE.search(line):
+            predator = True
+        if 'death settled' in line and (m := DEATH_LOG_RE.search(line)):
+            deaths.append(int(m[1]))
+    if not predator:
+        return frames
+    first_gt = int(frames[0]['gameTime'])
+    limit_tick = frames[0]['tick'] + max(20, int(round(max_seconds * 20)))
+    kills = [t for t in deaths if t >= first_gt]
+    end_gt = min(kills) + STORY_TAIL_TICKS if kills else None
+    kept = [row for row in frames if row['tick'] <= limit_tick and (end_gt is None or int(row['gameTime']) <= end_gt)]
+    return kept or frames[:1]
+
+
+def load_second_view(view_dir, frames):
+    """The second protagonist's frames (<view>/b/, written when the capture filmed two at once) by requested tick, or {} when
+    they are missing or too few to play."""
+    path = Path(view_dir) / 'b' / 'frames.json'
+    if not path.is_file():
+        return {}
+    second = {row['requested']: Path(view_dir) / 'b' / row['file']
+              for row in json.loads(path.read_text(encoding='utf-8')) if (Path(view_dir) / 'b' / row['file']).is_file()}
+    wanted = [row for row in frames if row['requested'] in second]
+    return second if len(wanted) * 2 >= len(frames) else {}
+
+
+def side_by_side(first, second_path):
+    """The first protagonist's frame on the left, the second one's on the right."""
+    with Image.open(second_path) as other:
+        other = other.convert('RGB')
+        canvas = Image.new('RGB', (first.width + other.width, max(first.height, other.height)))
+        canvas.paste(first.convert('RGB'), (0, 0))
+        canvas.paste(other, (first.width, 0))
+    return canvas
+
+
 def frame_coverage(frames, step=1):
     """Tick spacing of the captured frames: a gap above ``step`` is a tick the client failed to screenshot (a visible jump)."""
     ticks = [row['tick'] for row in frames]
@@ -965,7 +1029,11 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
     scene_meta = dict(id=scene.id, number=getattr(scene, 'number', ''), title=scene.title,
                       label=scene.label, field=scene.field, watch=scene.watch)
     with Path(log_path).open(encoding='utf-8', errors='replace') as stream:
+        frames = trim_to_story(frames, stream, max_seconds)
+    with Path(log_path).open(encoding='utf-8', errors='replace') as stream:
         timeline = build_timeline(stream, frames, labels, scene_meta=scene_meta)
+    second_view = load_second_view(view_dir, frames)
+    last_second = second_view[min(second_view)] if second_view else None   # every video frame has the same width
 
     segments = split_segments(frames, timeline['player_actions'], max_seconds=max_seconds)
     t_origin = frames[0]['tick']
@@ -1005,7 +1073,8 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
                         raise ValueError(f'Missing captured frame: {src_img}')
                     elapsed = max(0.0, (row['tick'] - t_origin) / 20.0)
                     mm, ss = divmod(elapsed, 60)
-                    header = f'{scene.label} · {int(mm):02d}:{ss:04.1f} (t={row["tick"]})'
+                    # The scene's name and premise stay on the page, never in the picture (an auditor reads the frames cold).
+                    header = f'{int(mm):02d}:{ss:04.1f} (t={row["tick"]})'
                     sub = subtitle_at(timeline, int(row['gameTime']), labels)
                     frame_subtitles.append(dict(
                         video=video_name, frame=row['file'], tick=row['tick'],
@@ -1013,6 +1082,10 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
                         action=sub['action'], speeches=sub['speeches'], beat=sub['beat'],
                     ))
                     with Image.open(src_img) as img:
+                        if second_view:
+                            last_second = second_view.get(row['requested'], last_second)
+                            if last_second is not None:
+                                img = side_by_side(img, last_second)
                         burned = burn_subtitles(img, header, sub, fonts)
                     out_png = work / f'seg{seg_idx:02d}_{i:05d}.png'
                     burned.save(out_png)
@@ -1084,13 +1157,14 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
     )
 
 
-def run_capture(source, scene_id, first, last, step, args, follow_schedule=()):
+def run_capture(source, scene_id, first, last, step, args, follow_schedule=(), follow_extra=None):
     """Run capture_museum.py --smoke-commands --sample-window and return its output directory."""
     cmd = [
         sys.executable, str(source / 'scripts/capture_museum.py'),
         '--smoke-commands',
         '--sample-window', str(first), str(last), str(step),
-        '--tick-rate', str(args.tick_rate),
+        # Two cameras per tick (the second protagonist is saved in the same tick) need the client a little longer per tick.
+        '--tick-rate', str(min(args.tick_rate, 4) if follow_extra else args.tick_rate),
         '--size', str(args.size[0]), str(args.size[1]),
     ]
     if args.worktree is not None:
@@ -1107,6 +1181,8 @@ def run_capture(source, scene_id, first, last, step, args, follow_schedule=()):
         for sched_tick, selector in follow_schedule:
             cmd += ['--follow-at', str(sched_tick), selector]
         cmd += ['--follow-offset', *(str(v) for v in args.follow_offset)]
+        if follow_extra:
+            cmd += ['--follow-extra', follow_extra]
     cmd.append(scene_id)
 
     lines = []
@@ -1199,7 +1275,8 @@ def main(argv=None):
             print(f'{sid}: camera: {camera["line"]}', flush=True)
             if camera['mode'] == 'vantage' and args.camera != 'vantage':
                 print(f'WARNING: {sid} has no followable subject; the static vantage camera may miss the action', flush=True)
-            cap_dir = run_capture(source, sid, first, last, args.step, args, follow_schedule=schedule)
+            cap_dir = run_capture(source, sid, first, last, args.step, args, follow_schedule=schedule,
+                                 follow_extra=camera.get('extra'))
 
         # Locate view directory inside capture run (exact scene ID, or first matching view subdir).
         candidates = [cap_dir / sid] if (cap_dir / sid / 'frames.json').is_file() else sorted(

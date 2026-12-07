@@ -21,6 +21,14 @@ import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.commands.Commands;
@@ -55,6 +63,22 @@ public final class MuseumCapture {
     private static int followId=-1;
     private static long cameraFrame=-1;
     private static boolean rateSet;
+    // Second protagonist (settings.follow_extra): after each primary shot the camera shows it for a few render frames, one more
+    // image is saved into <scene>/b/, and the camera goes back; the pair is matched by the requested tick.
+    private static final int SETTLE_FRAMES = 3;
+    private static final List<Frame> FRAMES_B = new ArrayList<>();
+    private static CompletableFuture<Integer> follow2;
+    private static int followId2 = -1;
+    private static boolean secondary;
+    private static int secondaryFrames;
+    private static int settled = SETTLE_FRAMES;
+    private static int pendingRequested;
+    // Line of sight: each view keeps the offset it chose until something stands in the way for more than a moment.
+    private static final int GRACE_TICKS = 4;
+    private static final long FRESH = -2;
+    private static final int[] chosen = new int[2];
+    private static final long[] blockedAt = {FRESH, FRESH};
+    private static final int[] lastTarget = {-1, -1};
     private static boolean sectionsRefreshed;
     private static CaptureScreen screenCapture;
 
@@ -75,7 +99,7 @@ public final class MuseumCapture {
             }
             var target=settings.getAsJsonArray("look_at");tx=target.get(0).getAsDouble();ty=target.get(1).getAsDouble();tz=target.get(2).getAsDouble();
         } else {
-            var mc=Minecraft.getInstance();var entity=mc.level.getEntity(followId);
+            var mc=Minecraft.getInstance();var entity=mc.level.getEntity(secondary?followId2:followId);
             if(entity==null)return null;
             var pose=PoseTap.previous(entity.getUUID().toString());
             double yaw;
@@ -90,13 +114,80 @@ public final class MuseumCapture {
             }
             var at=entity.getPosition(partial);
             var offset=settings.getAsJsonArray("offset");double left=offset.get(0).getAsDouble(),up=offset.get(1).getAsDouble(),front=offset.get(2).getAsDouble();
-            x=at.x+left*Math.cos(yaw)-front*Math.sin(yaw);y=at.y+up;z=at.z+left*Math.sin(yaw)+front*Math.cos(yaw);
             tx=at.x;ty=at.y+entity.getBbHeight()*.6;tz=at.z;
+            var lens=clearView(mc,entity,new Vec3(tx,ty,tz),at,yaw,left,up,front);
+            x=lens.x;y=lens.y;z=lens.z;
         }
         double dx=tx-x,dy=ty-y,dz=tz-z;
         var result=new double[]{x,y,z,Math.toDegrees(Math.atan2(-dx,dz)),-Math.toDegrees(Math.atan2(dy,Math.hypot(dx,dz)))};
         cameraFrame=PoseTap.frameId();
         return result;
+    }
+
+    /** Entity-local camera spots tried in order: the asked one, the other side, farther, higher, straight to the side, behind. */
+    private static Vec3 spot(Vec3 at, double yaw, double left, double up, double front, int index) {
+        double side = left < 0 ? -1 : 1;
+        double[] o = switch (index) {
+            case 0 -> new double[]{left, up, front};
+            case 1 -> new double[]{-left, up, front};
+            case 2 -> new double[]{left * 1.6, up + .5, front * 1.6};
+            case 3 -> new double[]{-left * 1.6, up + .5, front * 1.6};
+            case 4 -> new double[]{left, up + 1.1, front * .8};
+            case 5 -> new double[]{1.8 * side, up + .3, .3};
+            case 6 -> new double[]{-1.8 * side, up + .3, .3};
+            case 7 -> new double[]{left, up, -front};
+            case 8 -> new double[]{-left, up, -front};
+            default -> new double[]{0, up + 2.2, front * .6};
+        };
+        return new Vec3(at.x + o[0] * Math.cos(yaw) - o[2] * Math.sin(yaw), at.y + o[1], at.z + o[0] * Math.sin(yaw) + o[2] * Math.cos(yaw));
+    }
+
+    /** Nothing between the lens and the aim point: no block that draws, no other body, and the lens is not inside either. */
+    private static boolean clear(Minecraft mc, Entity target, Vec3 from, Vec3 to) {
+        var level = mc.level;
+        BlockPos lens = BlockPos.containing(from);
+        if (level.getBlockState(lens).isCollisionShapeFullBlock(level, lens)) return false;
+        if (level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, target)).getType() != HitResult.Type.MISS) return false;
+        for (Entity other : level.getEntities(target, new AABB(from, to).inflate(.3),
+                e -> e instanceof LivingEntity && !(e instanceof Player) && e.isAlive())) {
+            if (other == target.getVehicle() || other.getVehicle() == target) continue;
+            AABB box = other.getBoundingBox().inflate(.05);
+            if (box.contains(to)) continue;   // overlapping the target itself is not standing in front of it
+            if (box.contains(from) || box.clip(from, to).isPresent()) return false;
+        }
+        return true;
+    }
+
+    /** The camera spot for this view: the chosen one while it sees the target; when it has not for GRACE_TICKS (a passer-by gets
+     *  that long to walk through), the first spot that does. A new target is placed at once. */
+    private static Vec3 clearView(Minecraft mc, Entity target, Vec3 aim, Vec3 at, double yaw, double left, double up, double front) {
+        int view = secondary ? 1 : 0;
+        if (lastTarget[view] != target.getId()) {
+            lastTarget[view] = target.getId();
+            chosen[view] = 0;
+            blockedAt[view] = FRESH;
+        }
+        long now = mc.level.getGameTime();
+        Vec3 current = spot(at, yaw, left, up, front, chosen[view]);
+        if (clear(mc, target, current, aim)) {
+            blockedAt[view] = -1;
+            return current;
+        }
+        if (blockedAt[view] != FRESH) {
+            if (blockedAt[view] < 0) blockedAt[view] = now;
+            if (now - blockedAt[view] < GRACE_TICKS) return current;
+        }
+        for (int i = 0; i < 10; i++) {
+            if (i == chosen[view]) continue;
+            Vec3 alternative = spot(at, yaw, left, up, front, i);
+            if (clear(mc, target, alternative, aim)) {
+                chosen[view] = i;
+                blockedAt[view] = -1;
+                return alternative;
+            }
+        }
+        blockedAt[view] = now;
+        return current;
     }
 
     private MuseumCapture() {}
@@ -139,6 +230,9 @@ public final class MuseumCapture {
         current = scene;
         nextFrame = 0;
         follow=null;followSelector=null;followId=-1;cameraFrame=-1;sectionsRefreshed=false;
+        follow2=null;followId2=-1;secondary=false;secondaryFrames=0;settled=SETTLE_FRAMES;
+        FRAMES_B.clear();
+        for(int view=0;view<2;view++){lastTarget[view]=-1;blockedAt[view]=FRESH;chosen[view]=0;}
         rateSet=false;
         FRAMES.clear();
         WRITES.clear();
@@ -244,18 +338,19 @@ public final class MuseumCapture {
             String wanted = wantedFollow(current.settings, tick);
             if (wanted != null && !wanted.equals(followSelector) && follow == null) {
                 followSelector = wanted;
-                var server = mc.getSingleplayerServer();
-                var observer = mc.player.getUUID();
-                String selector = wanted;
-                follow = server.submit(() -> {
-                    try {
-                        var targets = new EntitySelectorParser(new StringReader(selector), true).parse()
-                                .findEntities(server.getPlayerList().getPlayer(observer).createCommandSourceStack());
-                        return targets.isEmpty() ? -1 : targets.getFirst().getId();
-                    } catch (CommandSyntaxException error) {
-                        throw new IllegalArgumentException("Invalid capture follow selector", error);
-                    }
-                });
+                follow = find(mc, wanted);
+            }
+            if (follow2 != null && follow2.isDone()) {
+                int nextId = follow2.join();
+                follow2 = null;
+                if (nextId != followId2) {
+                    followId2 = nextId;
+                    mc.levelRenderer.needsUpdate();
+                }
+            }
+            // The second protagonist is looked up again every second: a selector that found no one yet (or someone who left) retries.
+            if (current.settings.has("follow_extra") && follow2 == null && (followId2 < 0 || tick % 20 == 0)) {
+                follow2 = find(mc, current.settings.get("follow_extra").getAsString());
             }
         }
         boolean metricHit=PoseTap.evaluateFrame();
@@ -265,6 +360,24 @@ public final class MuseumCapture {
                 ? scheduled || !current.settings.has("sample_window") && tick >= 0
                     && nextFrame < current.ticks.length && (PoseTap.markerFrame() || metricHit)
                 : scheduled && screenReady;
+        boolean dual = screenCapture == null && current.settings != null && current.settings.has("follow_extra");
+        if (secondary) {
+            // This render showed the second protagonist: never a primary shot. Let the new view settle a few frames, then save it.
+            shot = false;
+            if (followId2 < 0) {
+                secondary = false;
+            } else if (++secondaryFrames >= SETTLE_FRAMES && cameraFrame == PoseTap.frameId()) {
+                takeSecondary(mc, tick);
+                secondary = false;
+                settled = 0;
+                mc.levelRenderer.needsUpdate();
+            }
+        } else if (dual) {
+            if (settled < SETTLE_FRAMES) {
+                settled++;
+                shot = false;   // back on the first protagonist: wait for its view to draw before sampling it
+            }
+        }
         boolean cameraReady=current.settings==null||!(current.settings.has("follow")||current.settings.has("follow_schedule")||current.settings.has("look_at"))
                 ||cameraFrame==PoseTap.frameId();
         if (shot) {
@@ -283,6 +396,12 @@ public final class MuseumCapture {
                 LogUtils.getLogger().info("[capture] scene={} tick={} actions={}", current.id, tick, Long.bitCount(care.actions()));
             }
             if (nextFrame == current.ticks.length) readScene(current, mc);
+            if (dual && followId2 >= 0) {
+                secondary = true;
+                secondaryFrames = 0;
+                pendingRequested = requested;
+                mc.levelRenderer.needsUpdate();
+            }
             WRITES.add(CompletableFuture.runAsync(() -> {
                 try (pixels) {
                     pixels.writeToFile(output);
@@ -292,9 +411,10 @@ public final class MuseumCapture {
             }, Util.ioPool()));
         }
         PoseTap.finishFrame(shot);
-        if (nextFrame != current.ticks.length || WRITES.stream().anyMatch(write -> !write.isDone())) return;
+        if (nextFrame != current.ticks.length || secondary || WRITES.stream().anyMatch(write -> !write.isDone())) return;
         WRITES.forEach(CompletableFuture::join);
         try {
+            if (!FRAMES_B.isEmpty()) Files.writeString(ROOT.resolve(current.id).resolve("b").resolve("frames.json"), JSON.toJson(FRAMES_B));
             Files.writeString(ROOT.resolve(current.id).resolve("frames.json"), JSON.toJson(FRAMES));
             PoseTap.end();
             LogUtils.getLogger().info("[capture] scene={} frames={} seconds={}", current.id, FRAMES.size(), (System.nanoTime() - began) / 1e9);
@@ -309,6 +429,37 @@ public final class MuseumCapture {
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
+    }
+
+    private static CompletableFuture<Integer> find(Minecraft mc, String selector) {
+        var server = mc.getSingleplayerServer();
+        var observer = mc.player.getUUID();
+        return server.submit(() -> {
+            try {
+                var targets = new EntitySelectorParser(new StringReader(selector), true).parse()
+                        .findEntities(server.getPlayerList().getPlayer(observer).createCommandSourceStack());
+                return targets.isEmpty() ? -1 : targets.getFirst().getId();
+            } catch (CommandSyntaxException error) {
+                throw new IllegalArgumentException("Invalid capture follow selector", error);
+            }
+        });
+    }
+
+    private static void takeSecondary(Minecraft mc, long tick) {
+        String file = String.format("tick-%06d-at-%06d-frame-%06d.png", pendingRequested, tick, PoseTap.frameId());
+        long window = mc.getWindow().getWindow();
+        FRAMES_B.add(new Frame(pendingRequested, tick, mc.level.getGameTime(), PoseTap.frameId(), (System.nanoTime() - began) / 1e9, file,
+                GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE) != 0, GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) != 0, true, null));
+        Path output = ROOT.resolve(current.id).resolve("b").resolve(file);
+        NativeImage pixels = Screenshot.takeScreenshot(mc.getMainRenderTarget());
+        WRITES.add(CompletableFuture.runAsync(() -> {
+            try (pixels) {
+                Files.createDirectories(output.getParent());
+                pixels.writeToFile(output);
+            } catch (IOException ex) {
+                throw new UncheckedIOException(ex);
+            }
+        }, Util.ioPool()));
     }
 
     private static String wantedFollow(JsonObject settings, long tick) {

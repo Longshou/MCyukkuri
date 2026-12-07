@@ -51,7 +51,7 @@ class Retry:
 
 class Scenario:
     def __init__(self, sid, field, title, hint, watch, wait, lines, give=(), env=None, spot=None, retry='按 M，在「实用」里重开',
-                 asks='', note='', sub=None, vantage=(0, 14), reads=(), late=(), at_spawn=(), smoke=None, capture=None):
+                 asks='', note='', sub=None, vantage=(0, 14), reads=(), late=(), at_spawn=(), smoke=None, capture=None, protagonists=(), demo_ticks=None):
         self.id, self.field, self.title, self.hint = sid, field, title, hint
         # self.number is set once every scenario exists (``_number_scenes``), so that the pond tour order is known.
         self.watch, self.wait, self.retry, self.asks, self.note = watch, wait, retry, asks, note
@@ -70,6 +70,10 @@ class Scenario:
         self.vantage = vantage         # (dx, dz[, yaw[, pitch[, dy]]]), using terrain height unless dy is given
         self.reads = list(reads)       # (caption, command) readouts that belong to this scenario
         self.smoke = smoke             # optional {ticks, expect, forbid}; runner only, never emitted into the pack
+        # Scenario tags (the yk name) of the individuals the scene is about, most important first: a recorded demo follows them
+        # (up to two at once, side by side) and no one else; empty = the demo picks from the scene's lead and its scripted actors
+        self.protagonists = tuple(protagonists)
+        self.demo_ticks = demo_ticks   # ticks the story takes when that is shorter than the smoke window (which waits for slow verdicts)
         if field == 'pond' and self.smoke is not None:
             self.smoke = {**self.smoke, 'forbid': [*self.smoke.get('forbid', ()), _POND_SMOKE_FORBID]}
         self.capture = capture if capture is not None else dict(shots=(1, 40, 200, 600), sequences=((60, 160, 2),))

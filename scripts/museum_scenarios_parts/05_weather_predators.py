@@ -397,7 +397,7 @@ add('pred_range_watch', 'weather', '张望只看远正前方：前面来的先�
     # it starts the moment the scenario hold ends (it is registered before RoamingGoal, so a due look goes before the first
     # stroll). The hungry Flandres lock their prey as the hold ends too, so the hunts begin while the looks are sweeping.
     at_spawn=[f'yukkuri scenario look_around {sel("watch_prey")}', f'yukkuri scenario look_around {sel("turn_prey")}'],
-    env=DAY, spot='pred', vantage=(0, 0),
+    env=DAY, spot='pred', vantage=(0, 0), protagonists=['watch_prey', 'turn_prey'],
     reads=[('读面朝芙兰的灵梦', f'yukkuri status {sel("watch_prey")} raw'), ('读背对芙兰的灵梦', f'yukkuri status {sel("turn_prey")} raw')],
     smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_watch_cone,
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_range_watch", prey)} ',
@@ -704,7 +704,7 @@ add('pred_tease_nip', 'weather', '戏弄猎物：轻咬放跑再追回', '戏弄
     '平坦旱地上两只不太饿、很友善、不太耐得住的捕食种，各盯住九格外一只慢爬的子油。逮到后只是轻轻一咬，不吞，松口让它跑开一段，自己先悬在原处看它逃几步，'
     '才折返再追上咬一口，如此反复，直到玩耍时限用尽才改成真正咬死，死了当场吃掉。轻咬和真咬一样疼，也可能把它咬死。读日志核对每只选的第一下果然是轻咬',
     '约 1–2 分钟', _move_lanes('pred_tease_nip', boldness=38, friendliness=90, self_control=20, nutrition=24),
-    env=DAY, spot='pred', vantage=(0, 14),
+    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=900,
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
                forbid=[r'\[body\][^\n]* invariant\b'],

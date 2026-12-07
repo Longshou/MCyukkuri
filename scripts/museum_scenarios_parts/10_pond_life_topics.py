@@ -558,7 +558,7 @@ pond('rump_dance_boat', '帽船上摇臀舞：脸埋帽里、屁股翘出帽沿'
      note='日志：[daily] seated dance begun → [aquatic] boat_dance start shows=…（跳几遍由热衷度定）→ 每 20 tick 一次憋不住的判定 → [aquatic] boat_dance loosened → '
           'boat_toilet turn → boat_toilet dropped place=cabin … land_distance=落水点/船沿 → boat_toilet stool … in_water=true → boat_dance end reason=loosened。'
           '帽船随舞者左右多摇约 5°（绕她自己的前后轴，不计入摇船次数），不会 capsized，帽檐上的子油不会 fall_in（scenario place … place=BRIM）。' + _DESIRE_NOTE,
-     reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
+     reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')], protagonists=['a'],
      capture=dict(shots=(1, 200), sequences=((40, 200, 2),), observe=False,
                   views={'stern': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(-1.6, .9, 0)),
                          'port': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(0, .7, 1.6))}),
@@ -1854,7 +1854,7 @@ add('food_contest', 'forage', '两个同样饿的成油争一个苹果', '两个
         item('minecraft:apple', 1, 0, 0, name='contest_apple'),
         street_stray('food_contest', 'reimu', -3, 0, 'a', nutrition=38, boldness=85, yaw=-90, label='甲', lead=True),
         street_stray('food_contest', 'reimu', 3, 0, 'b', nutrition=44, boldness=85, yaw=90, label='乙'),
-    ], env=DAY, spot='street', vantage=(0, 9),
+    ], env=DAY, spot='street', vantage=(0, 9), protagonists=['a', 'b'],
     reads=[('读甲', f'yukkuri status {sel("a")} raw'), ('读乙', f'yukkuri status {sel("b")} raw')],
     smoke=dict(ticks=900, expect=[], forbid=[r'contest beat=\w+ [^\n]*accepted=false', r'food_order wait_behind'], verify=_verify_food_contest))
 
@@ -1963,7 +1963,7 @@ add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油�
         *shed(11, 12, half=1),
         *shed(15, 12, half=1),
     ], at_spawn=[home('calm_a', 1, 12), home('calm_b', 5, 12), home('fierce_a', 11, 12), home('fierce_b', 15, 12)],
-    env=DAY, spot='pavilion', vantage=(6, 17, 180, 13),
+    env=DAY, spot='pavilion', vantage=(6, 17, 180, 13), protagonists=['calm_a', 'fierce_a'],
     reads=[('读西边一对', f'yukkuri status {sel("calm_a")} raw'), ('读东边一对', f'yukkuri status {sel("fierce_a")} raw')],
     smoke=dict(ticks=1600,
                expect=[r'contest begin prize=doll [^\n]* level=PUFF_DECIDE ', r'contest begin prize=doll [^\n]* level=ATTACK_DECIDE ',

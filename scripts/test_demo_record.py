@@ -187,8 +187,19 @@ class DemoRecordTimelineTests(unittest.TestCase):
         self.assertEqual(sched, [
             (0, '@e[tag=scn_ans_soft,distance=..48,limit=1]'),
             (hold + 120, '@e[tag=scn_ans_tough,distance=..48,limit=1]'),
-            (hold + 170, '@e[tag=scn_ans_bold,distance=..48,limit=1]'),
-        ])
+        ])  # the scene is about the two Reimu: the Marisa's interrogation never takes the camera
+        _, camera = dr.demo_camera(scenes['pet_answers'], hold)
+        self.assertNotIn('extra', camera)
+
+        # Several protagonists and no scripted cuts: the first leads, the second is filmed alongside.
+        _, camera = dr.demo_camera(scenes['pred_range_watch'], hold)
+        self.assertEqual(camera['selector'], '@e[tag=scn_watch_prey,distance=..48,limit=1]')
+        self.assertEqual(camera['extra'], '@e[tag=scn_turn_prey,distance=..48,limit=1]')
+        _, camera = dr.demo_camera(scenes['cold_stiff_negative'], hold)
+        self.assertEqual(camera['extra'], '@e[tag=scn_stiff_fire,distance=..48,limit=1]')
+        _, camera = dr.demo_camera(scenes['rump_dance_boat'], hold)
+        self.assertNotIn('extra', camera)
+        self.assertEqual(camera['selector'], '@e[tag=scn_a,distance=..48,limit=1]')
 
         # Fallback to scn_lead when no targeted smoke commands exist.
         simple = types.SimpleNamespace(
@@ -203,6 +214,38 @@ class DemoRecordTimelineTests(unittest.TestCase):
                          [(0, '@e[tag=scn_a,distance=..48,limit=1]')])
         self.assertEqual(dr.demo_follow_schedule(scenes['shop_kin_room'], hold),
                          [(0, '@e[tag=scn_kin_bold,distance=..48,limit=1]')])
+
+    def test_predator_demo_stops_after_first_kill_and_first_segment(self):
+        frames = [dict(tick=t, gameTime=1000 + t, requested=t) for t in range(0, 2000, 4)]
+        quiet = ['[meal] reimu #1 uuid=a t=1100 dim=minecraft:overworld pos=1, 2, 3 swallowed apple']
+        self.assertEqual(dr.trim_to_story(frames, quiet, 40.0), frames)
+        hunt = ['[predator] flandre #2 uuid=f t=1010 dim=minecraft:overworld pos=1, 2, 3 prey bite target=#1',
+                '[body] reimu #1 uuid=a t=1300 dim=minecraft:overworld pos=1, 2, 3 death settled into remains; cause=mob']
+        kept = dr.trim_to_story(frames, hunt, 40.0)
+        self.assertEqual(kept[-1]['gameTime'], 1300 + dr.STORY_TAIL_TICKS)
+        self.assertEqual(kept[0], frames[0])
+        # No kill: still only the first video segment.
+        kept = dr.trim_to_story(frames, hunt[:1], 40.0)
+        self.assertEqual(kept[-1]['tick'], 800)
+
+    def test_second_view_pairs_frames_by_requested_tick(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            view = Path(tmp)
+            (view / 'b').mkdir()
+            frames = [dict(tick=t, gameTime=t, requested=t) for t in range(4)]
+            for t in range(4):
+                Image.new('RGB', (8, 6), (t, 0, 0)).save(view / 'b' / f'f{t}.png')
+            (view / 'b' / 'frames.json').write_text(json.dumps(
+                [dict(requested=t, file=f'f{t}.png') for t in range(4)]), encoding='utf-8')
+            second = dr.load_second_view(view, frames)
+            self.assertEqual(sorted(second), [0, 1, 2, 3])
+            with Image.new('RGB', (8, 6)) as left:
+                joined = dr.side_by_side(left, second[2])
+            self.assertEqual(joined.size, (16, 6))
+            self.assertEqual(joined.getpixel((12, 3)), (2, 0, 0))
+            # Fewer than half the frames paired: the demo plays with one camera.
+            (view / 'b' / 'frames.json').write_text(json.dumps([dict(requested=0, file='f0.png')]), encoding='utf-8')
+            self.assertEqual(dr.load_second_view(view, frames), {})
 
     def test_split_segments_respects_max_seconds_and_prefers_action_boundary(self):
         # 1200 ticks = 60 seconds -> must split into <= 40s segments, cutting right at action at scene_tick=600.
