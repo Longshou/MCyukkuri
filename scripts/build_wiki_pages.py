@@ -54,7 +54,7 @@ AGE_LABELS = {'adult': '成体口吻', 'young': '幼语声线', 'juvenile': '子
 CMD_LABELS = {
     'demo_record': '交互录像', 'video': '对比录像', 'viewer': '三维查看器', 'strip': '渲染条',
     'collection': '专题图集', 'capture': '截图实录', 'moment': '演出入口', 'motion': '动作分镜',
-    'faces': '表情对比', 'face-catalog': '表情梳理', 'presentation-atoms': '演出原子',
+    'faces': '表情对比',
     'cold-stiff': '专项预览', 'hair': '专项预览', 'static': '专题页',
 }
 ITEM_SUBGROUP_ORDER = [
@@ -228,8 +228,6 @@ def scan_topics(out, topic_rules, scenario_map, lib_cat_to_wiki, action_labels=N
     compiled = [(r['category'], re.compile(r['match'], re.I)) for r in topic_rules]
     reserved = {'inbox', 'wiki', 'library'}
     tool_names = {
-        'face-catalog': ('表情与固定演出梳理', '按情绪族看全量表情、固定演出行与配置审计'),
-        'presentation-atoms': ('演出原子与能力矩阵', '形态×能力矩阵、分类轴与情绪族规范'),
         'kit': ('基础表情与动作目录', '已认可表情引用统计与基础动作速查'),
         'emotes': ('头顶符号图鉴', '9 种头顶情绪符号与触发语境'),
         'models': ('三维模型旧版总览', '全部运行模型与贴图核对列表'),

@@ -94,7 +94,7 @@
       "song": "生态哼唱"
     },
     "topicRules": [
-      {"category":"expressions","match":"^(face-|emotes$|eyes-|eye-|wp-face|wp-shy|dry-dead|wp-non-yu-face|wp-non-yu-mouth|presentation-atoms$|kit$)"},
+      {"category":"expressions","match":"^(face-|emotes$|eyes-|eye-|wp-face|wp-shy|dry-dead|wp-non-yu-face|wp-non-yu-mouth|kit$)"},
       {"category":"sounds","match":"^(dialogue-|stage3-social-dialogue$|voice-)"},
       {"category":"species","match":"^(models$|kotatsu$|predator-body$|pred-side-hair$|pred-mantle$|wp-art-1204-g3|selfcheck-(flan|pred)|hair-|f5-hair|wp-hair|braid-|wp-braid)"},
       {"category":"body","match":"^(body-|cold-stiff$|ds-cold-stiff$|remains$|wp-art-1204-g4|wp-art-1204-g1|wp-filling|wp-non-yu|wp-art-frail|leak$|grave-marker$|restraint-table$|oni-tools|offering-|sweet-art$|sweetness-|behavior_mold_sorrow$|behavior_sanction_declare$)"},
