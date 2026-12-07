@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.headwear;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -437,7 +436,7 @@ public final class Headwear extends Goal implements MotorOwner {
         if (complete && giver != null) entity.life().personality().accessoryReturned(giver.getUUID());
         entity.mind().add(complete ? -8 : -3, "shard_gathered");
         if (complete) Performances.play(entity, "joy.shard_gathered", Facts.of("shard_gathered"));
-        else entity.showReaction("teary", "shard_gathered", FaceTier.Tier.MEDIUM);
+        else Performances.play(entity, "sad.shard_partial", Facts.of("shard_gathered"));
         GameplayLog.event(entity, "headwear", "piece gathered held={} -> {} total={} token={} giver={}", before, shardsHeld, shardsTotal, shardToken, giver == null ? null : giver.getUUID());
         return true;
     }
@@ -501,7 +500,7 @@ public final class Headwear extends Goal implements MotorOwner {
         lost = true; shattered = false; shardToken = null; cause = why;
         if (entity.isAlive()) {
             entity.mind().felt(EmotionEvent.ACCESSORY_LOST, mag, "accessory_loss:" + id);
-            entity.showReaction("cry", "", FaceTier.Tier.LONG);
+            Performances.play(entity, "sad.accessory_lost", Facts.of(""));
         }
         GameplayLog.event(entity, "headwear", "accessory lost permanently cause={}", why);
     }
@@ -524,7 +523,7 @@ public final class Headwear extends Goal implements MotorOwner {
 
     // ---- writes for status and tests -------------------------------------------------------------------------------
     private void shatterForStatus(boolean burned) {
-        if (shatter("status", burned) && entity.isAlive()) entity.showReaction("cry", "", FaceTier.Tier.LONG);
+        if (shatter("status", burned) && entity.isAlive()) Performances.play(entity, "sad.accessory_lost", Facts.of(""));
     }
     public String force(String what) {
         switch (what) {

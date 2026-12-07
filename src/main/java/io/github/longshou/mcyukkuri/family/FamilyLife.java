@@ -1066,7 +1066,7 @@ public final class FamilyLife {
             // The bounce is this body's own small-hop impulse (Gesture HOP_SMALL), thrown from its own decision tick.
             double lift=Gesture.smallHopImpulse(entity);var motion=entity.getDeltaMovement();
             if(lift>0)entity.motor().run(BIRTH_BODY,new Launch(new Vec3(motion.x,lift,motion.z),"birth_impact"));
-            entity.mind().felt(EmotionEvent.WOUND_DISTRESS);entity.showReaction("cry","wounded",FaceTier.Tier.LONG);
+            entity.mind().felt(EmotionEvent.WOUND_DISTRESS);Performances.play(entity, "sad.newborn_dropped", Facts.of("wounded"));
             BirthStaging.caption(parent,"漏接：新生儿重重摔在地上，弹了一下，受了摔伤哭了起来（进入伤势系统，不致命，可照料）");return;
         }
         // The greeting waits until first_wake has opened the eyes and reached its happy face (24 ticks), not the landing tick;
@@ -1102,7 +1102,7 @@ public final class FamilyLife {
     public void comfort(YukkuriEntity baby){
         if(entity.level().isClientSide||baby==null||baby==entity||!adult()||entity.inert()||!entity.isAlive())return;
         comfortBaby=baby.getUUID();comfortTicks=COMFORT;comfortNear=0;
-        entity.showReaction("teary","",FaceTier.Tier.SHORT);
+        Performances.play(entity, "sad.comfort_child", Facts.of(""));
     }
     /** Only the COMFORT task may advance contact or steer. */
     private void tickComfort(){
@@ -1521,7 +1521,7 @@ public final class FamilyLife {
             var child=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(10),other->!other.family().adult()
                     &&other.childhood().shouldStayWithParents()&&Bonds.parentOf(entity,other)&&entity.life().canRecognize(other))
                     .stream().filter(other->entity.distanceToSqr(other)>6.25&&entity.hasLineOfSight(other)).min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
-            if(child!=null) { task=Task.WAIT_CHILD;target=child;taskTicks=0;entity.showReaction("teary","wait_family",FaceTier.Tier.MEDIUM);return true; }
+            if(child!=null) { task=Task.WAIT_CHILD;target=child;taskTicks=0;Performances.play(entity, "sad.wait_child", Facts.of("wait_family"));return true; }
         }
         if(!entity.profile().houseBody()&&ready()&&(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0)) {
             var data=FamilyData.get(level());
@@ -1590,7 +1590,7 @@ public final class FamilyLife {
         // The last-sighting walk has a 1200-tick cap. Leave room for goal handoffs.
         entity.duty().take(Kind.SEARCH,1400,0,coldCry ? "child_cold" : "child_lost");
         task=Task.SEARCH;target=child;searchAt=separation.lastSeen(child);taskTicks=0;
-        entity.showReaction("teary","wait_family",FaceTier.Tier.MEDIUM);return true;
+        Performances.play(entity, "sad.search_child", Facts.of("wait_family"));return true;
     }
 
     private boolean startAbsence() {
@@ -2162,7 +2162,7 @@ public final class FamilyLife {
         if (entity.tickCount % 300 == 0 && !entity.agitation().active() && !inBreedingPeriod()
                 && entity.pet().calm() && !entity.hasReaction() && !entity.mind().active()) {
             if (liked != null && pentUp >= 40 && entity.pet().isPet()) entity.pet().glanceAt(liked, 40);
-            if (repressed() && entity.tickCount % 600 == 0) entity.showReaction("endure", "heat_unmet", FaceTier.Tier.MEDIUM);
+            if (repressed() && entity.tickCount % 600 == 0) Performances.play(entity, "sad.heat_unmet", Facts.of("heat_unmet"));
         }
     }
 

@@ -34,6 +34,8 @@ import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.FacePrecedence;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationAccess;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationArbiter;
@@ -1120,15 +1122,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         var band = EmotionCourse.GriefBand.classify(closeness, jitter);
         if (band == EmotionCourse.GriefBand.COLD) {
             pendingSpeech = null; pendingSpeechTicks = 0;
-            String face = life.personality().friendliness() + jitter * 10f < 15f ? "distaste" : "hmph";
-            forceReaction(YukkuriAction.SULK, face, "kin_died_cold", FaceTier.Tier.SHORT);
+            var cold = Facts.of("kin_died_cold").band(life.personality().friendliness() + jitter * 10f < 15f ? "sour" : "plain");
+            Performances.play(this, "anger.kin_died_cold", cold);
             GameplayLog.event(this, "emotion", "bereave band=cold closeness={} face={} lost={}",
-                    Math.round(closeness * 100) / 100f, face, lost);
+                    Math.round(closeness * 100) / 100f, Performances.face("anger.kin_died_cold", cold), lost);
             return;
         }
         if (band == EmotionCourse.GriefBand.BRIEF) {
             pendingSpeech = null; pendingSpeechTicks = 0;
-            forceReaction(YukkuriAction.MOOD_DROOP, "side_teary", "kin_died_brief", FaceTier.Tier.SHORT);
+            Performances.play(this, "sad.kin_died_brief", Facts.of("kin_died_brief"));
             float mag = mind.deathMag(lost, lostPartner);
             if (mag > 0) mind.felt(loss, mag, lost == null ? null : GriefMath.kinLossId(lost));
             mind.feeling().mourn(lost, where);
@@ -1383,7 +1385,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean decorative = Moments.decorative(moment);
         if (decorative && ambientDropped(face)) return false;
         var tier = FaceTier.Tier.valueOf(Moments.hold(moment));
-        if (!displaces(tier, urgent(dialogue))) return false;
+        if (!Moments.force(moment) && !displaces(tier, urgent(dialogue))) return false;
         int ticks = Moments.ticks(moment);
         int hold = decorative ? ticks : personalHold(tier, face, moment);
         if (!decorative) ticks = Moments.ticks(moment, Moments.loop(moment) ? hold : ticks);

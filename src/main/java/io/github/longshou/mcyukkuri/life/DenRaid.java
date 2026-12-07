@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.life;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
@@ -57,7 +56,7 @@ final class DenRaid {
         routeUntil = now + ROUTE_TICKS;
         bites = 0;
         lastBite = 0;
-        body.showReaction("angry", "mine", FaceTier.Tier.SHORT);
+        Performances.play(body, "anger.den_raid_plan", Facts.of("mine"));
         body.mind().feeling().begin(EmotionCourse.Kind.RAGE, .3f, null, body.blockPosition());
         GameplayLog.event(body, "settlement", "den raid approach den={} nutrition={} stock={} residents={}",
                 den.toShortString(), body.life().nutrition(), shelter.food(), shelter.occupants());
@@ -135,7 +134,7 @@ final class DenRaid {
             if (!residents.contains(resident.getUUID())) continue;
             boolean fights = resident.getRandom().nextFloat() < resident.life().personality().helpProbability(true, false);
             if (!fights) resident.mind().felt(EmotionEvent.FRIGHTENED);
-            if (fights) resident.showReaction("angry", "mine", FaceTier.Tier.MEDIUM);
+            if (fights) Performances.play(resident, "anger.den_raid_defend", Facts.of("mine"));
             else Performances.play(resident, "fear.den_raided", Facts.of("afraid"));
             resident.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, body.getUUID(), resident.blockPosition());
             YukkuriWorldData.get(level()).relate(resident.getUUID(), body.getUUID(), -3);

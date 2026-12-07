@@ -208,7 +208,7 @@ public final class WildEvents {
         }
         if(separated && s.phase!=Phase.SEPARATED) {
             data.phase(s,Phase.SEPARATED);s.result="member_captured_or_dead";
-            for(var e:loaded)e.showReaction("cry","search_family",FaceTier.Tier.MEDIUM);
+            for(var e:loaded)Performances.play(e, "sad.family_captured", Facts.of("search_family"));
         }
         // Badge arcs keep their own (action-tolerant) safety checks: they play actions that the generic test would read as danger.
         if(s.kind==Kind.BADGE_ARC && s.phase!=Phase.SEPARATED){BadgeArcs.advance(level,s,loaded);return;}
@@ -225,14 +225,14 @@ public final class WildEvents {
         if(s.kind==Kind.ABANDONMENT) {
             var e=loaded.getFirst();boolean attached=e.life().personality().trust(s.player)>=BondLevels.TRUST_FAMILIAR;
             if(s.phaseTicks==1){ if(attached) e.showReaction("surprise","search_family",FaceTier.Tier.MEDIUM); else Performances.play(e, "joy.wild_greeting", Facts.of("hello")); }
-            if(s.phaseTicks==80)e.showReaction(attached?"cry":"neutral",attached?"search_family":"shy",FaceTier.Tier.MEDIUM);
+            if(s.phaseTicks==80)Performances.play(e, "sad.former_owner_lament", Facts.of(attached?"search_family":"shy").band(attached?"attached":"left"));
             if(s.phaseTicks>=200)finish(level,s,Phase.COMPLETE,attached?"former_owner_lament":"left_former_owner");
             return;
         }
         Player player=level.getPlayerByUUID(s.player);
         if(!playerNear(loaded.getFirst(),player)) {finish(level,s,Phase.REFUSED,"player_left");return;}
         if(s.phase==Phase.APPROACH) {
-            if(s.phaseTicks==1)for(var e:loaded)e.showReaction("teary","caregiver",FaceTier.Tier.MEDIUM);
+            if(s.phaseTicks==1)for(var e:loaded)Performances.play(e, "sad.await_caregiver", Facts.of("caregiver"));
             if(loaded.getFirst().distanceToSqr(player)<=16)data.phase(s,Phase.WAITING);
         } else if(s.phase==Phase.WAITING && s.phaseTicks%120==1) {
             for(var e:loaded)e.showReaction(e.mind().feeling().sorrowFace(),"wait_family",FaceTier.Tier.SHORT);

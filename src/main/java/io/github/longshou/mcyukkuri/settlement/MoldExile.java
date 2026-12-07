@@ -2,11 +2,12 @@ package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.body.BodySigns;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -522,7 +523,7 @@ public final class MoldExile extends Goal implements MotorOwner {
             entity.showReaction("surprise", entity.skills().knows(Ability.MOLD_LORE) ? "mold_notice" : "mold_notice_unaware", FaceTier.Tier.ofTicks(NOTICE));
         if (ticks == answerAt) answer();
         // "Mouldy thing, get out" is for strangers: a cold parent driving its own child only glares and keeps the warning.
-        if (scorn && entity.showReaction(YukkuriAction.MOOD_FLICK, "angry", "", 50, FaceTier.Tier.SHORT) && childVerdict == null
+        if (scorn && Performances.play(entity, "anger.mold_scorn", Facts.of("")) && childVerdict == null
                 && entity.skills().knows(Ability.MOLD_LORE)) entity.speakCue("mold_scorn");
         if (!driving || fond || ticks < noticeEnd + (harsh ? SCORN_AFTER : 0)) return;
         // One decision is one continuous drive-off: one push action starts, follows the sick one and keeps its clip until it is out
@@ -544,7 +545,7 @@ public final class MoldExile extends Goal implements MotorOwner {
         var address = home;
         if (entity.motor().run(this, new Push(driven, () -> address.leftToLeave(driven.position())))) {
             pushed = true;
-            if (childVerdict == Verdict.DRIVE_TEARFUL) entity.showReaction("cry", "", FaceTier.Tier.ofTicks(REACTION));
+            if (childVerdict == Verdict.DRIVE_TEARFUL) Performances.play(entity, "sad.exile_push_child_cry", Facts.of(""));
             GameplayLog.event(entity, "settlement", "mold exile push subject={} harsh={}", driven.getUUID(), harsh);
         }
     }
@@ -552,17 +553,17 @@ public final class MoldExile extends Goal implements MotorOwner {
     /** The witness's answer to what it saw: a fond kin's sobbed apology, a driver's warning, or a wary watch. */
     private void answer() {
         if (childVerdict == Verdict.KEEP || childVerdict == Verdict.DRIVE_TEARFUL) {
-            if (entity.showReaction("puff_teary", "", FaceTier.Tier.ofTicks(WARN_HOLD)))
+            if (Performances.play(entity, "sad.exile_watch_fond", Facts.of("")))
                 entity.speakCue(childVerdict == Verdict.KEEP ? "keep_child" : "drive_child_tearful");
         } else if (fond) {
             if (entity.skills().knows(Ability.MOLD_LORE)) {
-                if (entity.showReaction("puff_teary", "", FaceTier.Tier.ofTicks(WARN_HOLD))) entity.speakCue(ReactionSpeech.moldSorrow(
+                if (Performances.play(entity, "sad.exile_watch_fond", Facts.of(""))) entity.speakCue(ReactionSpeech.moldSorrow(
                         Bonds.eitherMate(entity, peer) && !Bonds.directParentChild(entity, peer), youngToProtect()));
-            } else entity.showReaction(YukkuriAction.MOOD_DROOP, "teary", "", WARN_HOLD, FaceTier.Tier.ofTicks(WARN_HOLD));
+            } else Performances.play(entity, "sad.exile_watch_droop", Facts.of(""));
         } else if (driving) {
-            if (entity.showReaction("puff", "", FaceTier.Tier.SHORT)) entity.speakCue(entity.skills().knows(Ability.MOLD_LORE) ? "mold_warn" : "mold_shun_unaware");
+            if (Performances.play(entity, "anger.mold_drive_puff", Facts.of(""))) entity.speakCue(entity.skills().knows(Ability.MOLD_LORE) ? "mold_warn" : "mold_shun_unaware");
         }
-        else entity.showReaction(YukkuriAction.MOOD_DROOP, "teary", "", 40, FaceTier.Tier.SHORT);
+        else Performances.play(entity, "sad.exile_watch_plain", Facts.of(""));
     }
 
     /** Whether a healthy young one of its own care stands near: only then is "the little one would get sick too" its reason. */
@@ -609,7 +610,7 @@ public final class MoldExile extends Goal implements MotorOwner {
                 GameplayLog.event(child, "family", "mold exile child missed departure parent={} reason={}", entity.getUUID(), missed);
                 continue;
             }
-            child.showReactionDelayed("cry", "mold_child_cry", 80, 20);
+            Performances.play(child, "sad.exile_child_cry", Facts.of("mold_child_cry"));
             child.mind().feeling().begin(EmotionCourse.Kind.PARTING, .5f, entity.getUUID(), entity.blockPosition());
             GameplayLog.event(child, "family", "mold exile child cries parent={}", entity.getUUID());
         }
@@ -680,7 +681,7 @@ public final class MoldExile extends Goal implements MotorOwner {
     private void appeal() {
         if (exile.appeal == Appeal.NONE) {
             exile.appeal = Appeal.RETURNING;
-            entity.showReaction("teary", "", FaceTier.Tier.ofTicks(REACTION));
+            Performances.play(entity, "sad.exile_appeal", Facts.of(""));
             GameplayLog.event(entity, "settlement", "mold exile appeals group={} den={} stage={}", home.group(), home.den(), entity.body().mold());
         }
         peer = driverForDeparture(home);
@@ -688,7 +689,7 @@ public final class MoldExile extends Goal implements MotorOwner {
             if (peer == null && !arrivedAtHome()) return;
             exile.appeal = Appeal.AWAITING_REPLY;
             exile.replyTicks = REACTION;
-            boolean spoken = entity.showReaction("teary", "", FaceTier.Tier.ofTicks(REACTION)) && entity.speakCue("mold_plea");
+            boolean spoken = Performances.play(entity, "sad.exile_return_plea", Facts.of("")) && entity.speakCue("mold_plea");
             GameplayLog.event(entity, "settlement", "mold exile return plea spoken={}", spoken);
         }
         if (peer == null && exile.replyTicks > 0) {

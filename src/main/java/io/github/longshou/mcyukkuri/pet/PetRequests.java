@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -176,15 +175,18 @@ public final class PetRequests {
         var bond = personality.relation(animal.pet().owner());
         double esteem = SocialDisposition.selfEsteem(animal);
         double wary = SocialDisposition.wariness(animal, bond);
-        String face = kind == Kind.WATER ? animal.life().dryness() >= 70 ? "teary_pant" : "pursed"
-                : wary >= .5 ? "teary"
-                : SocialDisposition.insistence(personality, esteem, wary, bond) >= .52 ? "cheek_puff"
-                : switch (kind) { case FOOD, WARM -> "teary"; case WALK -> "happy"; default -> "open_smile"; };
+        double insistence = SocialDisposition.insistence(personality, esteem, wary, bond);
         boolean demand = (kind == Kind.FOOD || kind == Kind.SNACK) && wary < .5
                 && NeedWarnings.insistence(personality.temperament()) >= .75;
-        animal.showReaction(demand ? YukkuriAction.STAMP : YukkuriAction.BEG, demand ? "cheek_puff" : face,
-                event, 80, FaceTier.Tier.MEDIUM); // the insulting demand line is for strays facing strangers; a pet asks its keeper
-        GameplayLog.event(animal,"request","beat=ask face={} line={} kind={}",demand ? "cheek_puff" : face,event,kind);
+        String band = kind == Kind.WATER ? animal.life().dryness() >= 70 ? "thirsty" : "water"
+                : wary >= .5 ? "wary"
+                : insistence >= .52 ? "insist"
+                : switch (kind) { case FOOD, WARM -> "food"; case WALK -> "walk"; default -> "plain"; };
+        var facts = Facts.of(event).band(demand ? "demand" : band);
+        // the insulting demand line is for strays facing strangers; a pet asks its keeper
+        Performances.play(animal, "anger.request_voice", facts);
+        GameplayLog.event(animal,"request","beat=ask face={} line={} kind={}",
+                Performances.face("anger.request_voice", facts),event,kind);
         dropCard();
         var at = markPos();
         card = switch (kind) {
@@ -316,7 +318,7 @@ public final class PetRequests {
         }
         if (++ignoredNear >= SULK_AT && !sulked) {
             sulked = true;
-            animal.showReaction(YukkuriAction.SULK, "puff_open", "request_sulk", 100, FaceTier.Tier.MEDIUM);
+            Performances.play(animal, "anger.request_sulk", Facts.of("request_sulk"));
         }
         GameplayLog.event(animal,"request","expired kind={} owner={} ownerNearby=true ignoredToday={} sulking={} stress={} -> {}",
                 kind,nearbyOwner.getUUID(),ignoredNear,sulked,stressBefore,pet.stress());

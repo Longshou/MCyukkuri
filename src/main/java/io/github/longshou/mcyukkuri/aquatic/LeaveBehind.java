@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.DrivenOut;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Commitment;
@@ -427,13 +429,15 @@ final class LeaveBehind implements Intent {
             DrivenOut.witnessRebuff(parent, child);
             if (memo.verdict == Verdict.DRIVE_COLD) {
                 // The shove is a beat of her verdict state: LONG, so it replaces the verdict's hold and renews it.
-                if (parent.showReaction("angry", "", FaceTier.Tier.LONG)) parent.beat("rebuff_shove", "angry", "");
+                var rebuff = Facts.of("");
+                if (Performances.play(parent, "anger.rebuff_shove", rebuff))
+                    parent.beat("rebuff_shove", Performances.face("anger.rebuff_shove", rebuff), "");
                 GameplayLog.event(parent, "family", "overload rebuffs pleader child={} how=shove", child.getUUID());
                 var centre = parent.position();
                 return new Step.Do(new Push(child, () -> SHOVE - child.position().subtract(centre).horizontalDistance()));
             }
             turnedBack = true;
-            if (parent.showReaction("cry", "", FaceTier.Tier.LONG)) parent.beat("rebuff_turn_back", "cry", "");
+            if (Performances.play(parent, "sad.rebuff_child", Facts.of(""))) parent.beat("rebuff_turn_back", "cry", "");
             GameplayLog.event(parent, "family", "overload rebuffs pleader child={} how=turn_back", child.getUUID());
             return new Step.Do(new Face(SurfaceApproach.yaw(parent.position(), child.position()) + 180));
         }

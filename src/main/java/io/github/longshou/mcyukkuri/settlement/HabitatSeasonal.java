@@ -52,7 +52,7 @@ final class HabitatSeasonal {
             int loss=-YukkuriConfig.WINTER_QUARREL_PENALTY.get();
             relations.relate(o.entity().getUUID(),other.getUUID(),loss);relations.relate(other.getUUID(),o.entity().getUUID(),loss);
             boolean weaker=o.entity().life().nutrition()<=other.life().nutrition();
-            o.entity().showReaction(weaker?"teary":"angry","mine",FaceTier.Tier.MEDIUM);other.showReaction(weaker?"angry":"teary","mine",FaceTier.Tier.MEDIUM);
+            Performances.play(o.entity(), "sad.winter_quarrel", Facts.of("mine").band(weaker?"weaker":"stronger"));Performances.play(other, "sad.winter_quarrel", Facts.of("mine").band(weaker?"stronger":"weaker"));
             quarrelCooldown=2400;other.habitat().quarrelCooldown(2400);return;
         }
     }

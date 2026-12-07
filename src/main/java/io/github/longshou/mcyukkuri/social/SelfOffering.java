@@ -221,7 +221,7 @@ public final class SelfOffering extends Goal {
                 entity.beat("self_offer_crack", "impact_teary", "");
                 var rec = recipientEntity();
                 if (rec != null && !rec.body().dying() && rec.distanceToSqr(entity) <= 144) {
-                    rec.forceReaction(YukkuriAction.STARTLE, "blank_cry", "", FaceTier.Tier.SHORT);
+                    Performances.play(rec, "sad.offering_child_crack", Facts.of(""));
                     rec.beat("self_offer_child_crack", "blank_cry", "");
                 }
             }
@@ -316,7 +316,7 @@ public final class SelfOffering extends Goal {
             if (entity.distanceToSqr(child) > 6 || !entity.hasLineOfSight(child)) {
                 if (EcologyMovement.approachResult(entity, child, 1.1) == SurfaceApproach.Result.BLOCKED) {
                     GameplayLog.event(entity, "offering", "approach ended recipient={} reason=no_reachable_meeting", recipient);
-                    entity.showReaction(YukkuriAction.MOOD_DROOP, "teary", "", 60, FaceTier.Tier.SHORT);
+                    Performances.play(entity, "sad.offering_meeting_failed", Facts.of(""));
                     stop();
                 }
                 return;
@@ -334,11 +334,11 @@ public final class SelfOffering extends Goal {
                     recipient, shown, askFace, String.format(Locale.ROOT, "%.2f", c), askTicks, elapsed);
             if (!skipsWeepingRefusal(child)) {
                 childRefused = true;
-                child.showReactionDelayed("teary", "offer_refuse", askTicks, 24);
+                Performances.play(child, "sad.offering_child_refused", Facts.of("offer_refuse"));
                 child.beat("self_offer_child_ask", "teary", "offer_refuse");
             } else {
                 childRefused = false;
-                child.showReaction("teary_frown", "", FaceTier.Tier.SHORT);
+                Performances.play(child, "sad.offering_child_asks", Facts.of(""));
                 child.beat("self_offer_child_ask", "teary_frown", "");
             }
             float askMag = GriefMath.offerAskMag(child.mind().deathMag(entity.getUUID(), entity.family().partner()));
@@ -368,10 +368,10 @@ public final class SelfOffering extends Goal {
             GameplayLog.event(entity, "offering", "phase=INSIST recipient={} line=offer_insist shown={} face={} composure={} elapsed={}",
                     recipient, shown, insistFace, String.format(Locale.ROOT, "%.2f", c), elapsed);
             if (childRefused) {
-                child.showReactionDelayed("blank_cry", "offer_refuse", INSIST_TICKS, 30);
+                Performances.play(child, "sad.offering_child_insist", Facts.of("offer_refuse"));
                 child.beat("self_offer_child_insist", "blank_cry", "offer_refuse");
             } else {
-                child.showReaction("teary_frown", "", FaceTier.Tier.SHORT);
+                Performances.play(child, "sad.offering_child_asks", Facts.of(""));
                 child.beat("self_offer_child_insist", "teary_frown", "");
             }
             float insistMag = GriefMath.offerInsistMag(child.mind().deathMag(entity.getUUID(), entity.family().partner()));
@@ -391,7 +391,7 @@ public final class SelfOffering extends Goal {
                 GameplayLog.event(entity, "offering", "waver check recipient={} chance={} roll={} wavered={}",
                         recipient, Math.round(pWaver * 1000) / 1000.0, Math.round(roll * 1000) / 1000.0, wavered);
                 if (wavered) {
-                    boolean shown = entity.showReaction(YukkuriAction.DROOP, "blank_cry", "offer_hesitate", 100, FaceTier.Tier.MEDIUM);
+                    boolean shown = Performances.play(entity, "sad.offering_hesitate", Facts.of("offer_hesitate"));
                     entity.beat("self_offer_hesitate", "blank_cry", "offer_hesitate");
                     GameplayLog.event(entity, "offering", "phase=HESITATE recipient={} line=offer_hesitate shown={} elapsed={}",
                             recipient, shown, elapsed);

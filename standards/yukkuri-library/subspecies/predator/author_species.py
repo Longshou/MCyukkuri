@@ -523,6 +523,8 @@ def rig_for(original, config, added_bones):
             budget,why=tilt_budgets[name];rig['clips'][name]['parameters']={'tilt_max':budget,'tilt_why':why}
     rig['clips'].update(perch_flap(config,added_bones))
     rig['clips'].update(tease_moves(config,added_bones))
+    root_pivot=next(b['pivot'] for b in rig['bones'] if b['name']=='root')
+    rig['clips'].update(mantle_moves(config,added_bones,root_pivot))
     return rig
 
 
@@ -631,6 +633,178 @@ def tease_moves(config, added_bones):
                                    expression_spans=[[0.0,1.0,'open_smile']],expression_yield=['cry']),
         'predator_tease_pin':dict(duration=1.6,loop=True,tracks=pin,markers={'press_a':.40,'press_b':1.20},
                                   expression_spans=[[0.0,1.6,'open_smile']],expression_yield=['cry']),
+    }
+
+
+def mantle_moves(config, added_bones, root_pivot):
+    """Raptor-style mantling over pinned prey (both remilia and flandre; whole-body tilt stays strictly <= 12 deg).
+
+    All body pitch, guarding yaw, squash and grounded Y-compensation drive `root` (pivot [0, 0, 1.24]) so the body,
+    face, bangs, crown, side hair, cap, ponytail and wing roots deform identically with zero differential clipping,
+    and guarding glances pivot cleanly over the prey rather than swinging off-center.
+    - predator_mantle_pounce (0.70 s, once): stoop/drop onto the prey and snap wings forward into the mantle hood.
+    - predator_mantle (2.40 s, loop): hunched weight press with forward-draped wings, two sharp re-press beats
+      (press_a=0.36, press_b=1.48) synchronized with pinned_struggle, and crisp avian guarding glances left/right.
+    - predator_mantle_lift (0.70 s, once): gather from the mantle hood and lift off into hover/flight.
+    """
+    crystals=[b['name'] for b in added_bones if 'crystal' in b['name']]
+    is_flandre=bool(crystals)
+    wing=lambda sign,rx,yf,lu:[rx,sign*yf,sign*lu]
+    # Exact 12-station body surface vertices from species_geometry.body() for exact root-pivot floor grounding.
+    body_pts=[]
+    for y,x,z,f in config['body_profile']:
+        body_pts.extend([[x,y,0],[.94*x,y,.60*z],[.70*x,y,.91*z],[.35*x,y,z],
+                         [-.35*x,y,z],[-.70*x,y,.91*z],[-.94*x,y,.60*z],[-x,y,0],
+                         [-.95*x,y,-.68*f],[-.85*x,y,-f],[.85*x,y,-f],[.95*x,y,-.68*f]])
+
+    def ground_y(rot, scale):
+        rx,ry,rz=(math.radians(a) for a in rot)
+        cx,sx=math.cos(rx),math.sin(rx); cy,sy=math.cos(ry),math.sin(ry); cz,sz=math.cos(rz),math.sin(rz)
+        row=[sz*cy*scale[0], (sz*sy*sx+cz*cx)*scale[1], (sz*sy*cx-cz*sx)*scale[2]]
+        lowest=min(sum(row[k]*(v[k]-root_pivot[k]) for k in range(3))+root_pivot[1] for v in body_pts)
+        return -lowest
+
+    def smooth(u):
+        u=min(1.0,max(0.0,u)); return u*u*(3.0-2.0*u)
+
+    def sample_vec(t, table):
+        if t<=table[0][0]: return list(table[0][1])
+        for (t0,v0),(t1,v1) in zip(table,table[1:]):
+            if t<=t1:
+                q=smooth((t-t0)/max(1e-9,t1-t0))
+                return [a+(b-a)*q for a,b in zip(v0,v1)]
+        return list(table[-1][1])
+
+    def build_clip(duration, loop, step, body_table, wing_l_table, wing_r_table, wing_pos_table, crys_sway_table, markers):
+        n=round(duration/step)
+        times=[round(duration*i/n,5) for i in range(n+1)]
+        pos_k,rot_k,scl_k={},{},{}
+        wl_k,wr_k={},{}
+        wlp_k,wrp_k={},{}
+        crys_k={name:{} for name in crystals}
+        for i,t in enumerate(times):
+            kt=str(t)
+            b=sample_vec(t,body_table)
+            rot=b[0:3]; scl=b[3:6]; extra_y=b[6]
+            gy=ground_y(rot,scl)
+            pos_k[kt]=[0.0,round(gy+extra_y,5)+0.0,0.0]
+            rot_k[kt]=[round(v,5)+0.0 for v in rot]
+            scl_k[kt]=[round(v,5)+0.0 for v in scl]
+            wl=sample_vec(t,wing_l_table); wr=sample_vec(t,wing_r_table)
+            wl_k[kt]=[round(v,5)+0.0 for v in wing(-1,*wl)]
+            wr_k[kt]=[round(v,5)+0.0 for v in wing(1,*wr)]
+            wp=sample_vec(t,wing_pos_table)
+            wlp_k[kt]=[round(wp[0],5)+0.0,round(wp[1],5)+0.0,round(wp[2],5)+0.0]
+            wrp_k[kt]=[round(-wp[0],5)+0.0,round(wp[1],5)+0.0,round(wp[2],5)+0.0]
+            sw=sample_vec(t,crys_sway_table)[0]
+            for name in crystals:
+                s=1 if '_right_' in name else -1
+                idx=int(name.rsplit('_',1)[-1])
+                lu=wr[2] if s>0 else wl[2]
+                # Counter-rotate hanging crystals toward vertical gravity when wings droop, graded along the span.
+                hang=max(-16.0,min(30.0,-lu*0.56+sw*(0.75+0.12*idx)))
+                crys_k[name][kt]=[0.0,0.0,round(s*hang,5)+0.0]
+        if loop:
+            t0,t1=str(times[0]),str(times[-1])
+            for d in (pos_k,rot_k,scl_k,wl_k,wr_k,wlp_k,wrp_k,*crys_k.values()):
+                d[t1]=list(d[t0])
+        tracks={
+            'world_motion':{'position':{'0':[0,0,0]}},
+            'root':{'position':pos_k,'rotation':rot_k,'scale':scl_k},
+            'predator_wing_left':{'position':wlp_k,'rotation':wl_k},
+            'predator_wing_right':{'position':wrp_k,'rotation':wr_k},
+        }
+        for name in crystals:
+            tracks[name]={'rotation':crys_k[name]}
+        return dict(duration=duration,loop=loop,tracks=tracks,markers=markers,
+                    expression_spans=[[0.0,duration,'open_smile']],expression_yield=['cry'])
+
+    # Species-tuned raptor mantle wing angles & root seating:
+    # Base wing pivots sit at [+/-5.8, 6.8, 5.4], ~1.0 unit outside the curved rear-underlayer corner ([+/-4.47, 6.8, 5.46]).
+    # Tucking strictly inward along X (and keeping Z on the back surface: w_tuck=(1.30, 0.0, 0.05) -> [+/-4.50, 6.8, 5.45])
+    # seats the wing root flush onto the outer back-hair corner (sd ~ 0, zero floating gap from all azimuths) without
+    # pushing the wing or Flandre's crystals/frame forward into the hair or left ponytail; moderate yaw keeps all 4
+    # crystals and the full bat-wing span clear behind the hair while presenting a broad silhouette at 0/32/84 deg.
+    w_tuck=(1.30,0.00,0.05)
+    if is_flandre:
+        w_base=(-18,-2,-32); w_gather=(-12,-4,-22); w_press=(-22,0,-36)
+        w_gl_in=(-16,-4,-28); w_gl_out=(-20,0,-34)
+    else:
+        w_base=(-18,4,-32); w_gather=(-12,2,-22); w_press=(-24,6,-38)
+        w_gl_in=(-16,2,-28); w_gl_out=(-20,6,-34)
+
+    # Shared hand-off pose (predator_mantle t=0.00 == pounce end == lift start).
+    # Vertical lift tracks pinned_struggle's slight upward heave during guarding glances (0.00 press -> 0.44..0.46 glance,
+    # 0.24 at t=0.00) so the predator rides flush atop the struggling prey with zero gap and zero interpenetration.
+    m0=[-8.8, 0.0, 0.0, 1.035, 0.935, 1.035, 0.24]
+
+    # 1. Main raptor mantle loop (2.40 s)
+    mantle_body=[
+        (0.00, m0),
+        (0.16, [-8.0,  2.0, -0.5, 1.025, 0.95,  1.025, 0.34]),
+        (0.36, [-10.8, 0.0, -0.8, 1.075, 0.885, 1.075, 0.00]),
+        (0.52, [-10.2, 2.0, -0.4, 1.065, 0.90,  1.065, 0.06]),
+        (0.76, [-8.0, 24.0,  1.8, 1.03,  0.94,  1.03,  0.44]),
+        (1.08, [-8.2, 26.0,  2.0, 1.035, 0.935, 1.035, 0.46]),
+        (1.24, [-8.4,  4.0,  0.0, 1.025, 0.95,  1.025, 0.36]),
+        (1.48, [-11.0,-3.0,  0.8, 1.08,  0.88,  1.08,  0.00]),
+        (1.64, [-10.4,-4.0,  0.5, 1.065, 0.895, 1.065, 0.06]),
+        (1.88, [-8.0,-22.0, -1.6, 1.03,  0.94,  1.03,  0.44]),
+        (2.16, [-8.2,-24.0, -1.8, 1.035, 0.935, 1.035, 0.45]),
+        (2.40, m0),
+    ]
+    mantle_wl=[
+        (0.00,w_base),(0.16,w_gather),(0.36,w_press),(0.52,w_press),
+        (0.76,w_gl_in),(1.08,w_gl_in),(1.24,w_gather),(1.48,w_press),
+        (1.64,w_press),(1.88,w_gl_out),(2.16,w_gl_out),(2.40,w_base),
+    ]
+    mantle_wr=[
+        (0.00,w_base),(0.16,w_gather),(0.36,w_press),(0.52,w_press),
+        (0.76,w_gl_out),(1.08,w_gl_out),(1.24,w_gather),(1.48,w_press),
+        (1.64,w_press),(1.88,w_gl_in),(2.16,w_gl_in),(2.40,w_base),
+    ]
+    mantle_wpos=[(0.00,w_tuck),(2.40,w_tuck)]
+    mantle_crys=[
+        (0.00,[0.0]),(0.16,[-4.0]),(0.36,[5.0]),(0.52,[2.0]),
+        (0.76,[-3.0]),(1.08,[0.0]),(1.24,[-4.5]),(1.48,[5.5]),
+        (1.64,[2.0]),(1.88,[-3.0]),(2.16,[0.0]),(2.40,[0.0]),
+    ]
+
+    # 2. Entry pounce onto prey -> mantle hood (0.70 s, once)
+    pounce_body=[
+        (0.00, [-10.5, 0.0, 0.0, 0.98, 1.03, 0.98, 3.40]),
+        (0.14, [-11.2, 0.0, 0.0, 0.96, 1.05, 0.96, 2.20]),
+        (0.36, [-11.0, 0.0, 0.0, 1.08, 0.87, 1.08, 0.00]),
+        (0.56, [ -9.4, 0.0, 0.0, 1.05, 0.915,1.05, 0.14]),
+        (0.70, m0),
+    ]
+    pounce_w=[
+        (0.00,(6,8,32)),(0.14,(4,4,26)),(0.36,w_press),(0.56,w_press),(0.70,w_base),
+    ]
+    pounce_wpos=[(0.00,(0.0,0.0,0.0)),(0.14,(0.50,0.0,0.02)),(0.36,w_tuck),(0.70,w_tuck)]
+    pounce_crys=[(0.00,[-6.0]),(0.14,[-8.0]),(0.36,[6.0]),(0.56,[3.0]),(0.70,[0.0])]
+
+    # 3. Exit lift-off from mantle hood -> hover/flight (0.70 s, once)
+    lift_body=[
+        (0.00, m0),
+        (0.18, [-6.0, 0.0, 0.0, 1.05, 0.91, 1.05, 0.00]),
+        (0.38, [-4.0, 0.0, 0.0, 0.96, 1.05, 0.96, 1.60]),
+        (0.56, [-5.5, 0.0, 0.0, 0.99, 1.02, 0.99, 3.00]),
+        (0.70, [-6.0, 0.0, 0.0, 1.00, 1.00, 1.00, 3.40]),
+    ]
+    lift_w=[
+        (0.00,w_base),(0.18,(8,10,34)),(0.38,(-6,14,-24)),(0.56,(2,12,16)),(0.70,(0,12,12)),
+    ]
+    lift_wpos=[(0.00,w_tuck),(0.18,(0.85,0.0,0.03)),(0.38,(0.30,0.0,0.01)),(0.70,(0.0,0.0,0.0))]
+    lift_crys=[(0.00,[0.0]),(0.18,[-10.0]),(0.38,[10.0]),(0.56,[-4.0]),(0.70,[-2.0])]
+
+    return {
+        'predator_mantle_pounce':build_clip(0.70,False,0.05,pounce_body,pounce_w,pounce_w,pounce_wpos,pounce_crys,
+                                            {'drop':0.14,'land':0.36,'mantle':0.56}),
+        'predator_mantle':build_clip(2.40,True,0.04,mantle_body,mantle_wl,mantle_wr,mantle_wpos,mantle_crys,
+                                     {'press_a':0.36,'glance_left':0.96,'press_b':1.48,'glance_right':2.04}),
+        'predator_mantle_lift':build_clip(0.70,False,0.05,lift_body,lift_w,lift_w,lift_wpos,lift_crys,
+                                          {'push':0.18,'takeoff':0.38}),
     }
 
 

@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.entity;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.WaitImpatienceRule;
 
 /**
@@ -8,7 +9,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.WaitImpatienceRule;
  * the individual's patience ({@link WaitImpatienceRule}). Used by both {@code PlayLife} waiting and {@link Encounter} lane waits.
  */
 public final class WaitImpatience {
-    public record Performed(String face, String line, YukkuriAction clip) {}
+    public record Performed(String face, String line) {}
 
     private WaitImpatience() {}
 
@@ -19,11 +20,11 @@ public final class WaitImpatience {
 
     /** Plays the impatience beat as a MEDIUM reaction (never displaces a LONG hold, bound clip, or urgent reaction). */
     public static Performed perform(YukkuriEntity entity) {
-        var spec = WaitImpatienceRule.spec(entity.life().personality().temperament().patient());
-        if (!entity.showReaction(spec.clip(), spec.face(), "", spec.clip().durationTicks(), FaceTier.Tier.MEDIUM)) {
-            return null;
-        }
-        boolean spoken = entity.speakCue(spec.line());
-        return new Performed(spec.face(), spoken ? spec.line() : "none", spec.clip());
+        String band = WaitImpatienceRule.band(entity.life().personality().temperament().patient());
+        var facts = Facts.of("").band(band);
+        if (!Performances.play(entity, "anger.wait_impatient", facts)) return null;
+        String line = band.equals("patient") ? "wait_quiet" : "wait_impatient";
+        boolean spoken = entity.speakCue(line);
+        return new Performed(Performances.face("anger.wait_impatient", facts), spoken ? line : "none");
     }
 }

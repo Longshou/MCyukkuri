@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.shop;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
@@ -435,7 +434,7 @@ public final class ShopTrade {
         boolean sad = fondness >= .4, aloof = !sad && composure >= .55;
         if (sad) {
             y.playAction("droop");
-            y.showReaction("cry", "shop_sold_sad", FaceTier.Tier.MEDIUM);
+            Performances.play(y, "sad.shop_sold_sad", Facts.of("shop_sold_sad"));
             y.mind().feeling().begin(EmotionCourse.Kind.GRIEF, (float)fondness, p.getUUID(), y.blockPosition());
         }
         else if (aloof) { y.playAction("ignore"); Performances.play(y, "joy.sold_proud", Facts.of("shop_sold_proud")); }

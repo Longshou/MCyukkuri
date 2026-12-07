@@ -1,7 +1,8 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
@@ -245,7 +246,7 @@ public final class EscapeWater implements Intent {
                         20, "", "water_contact"));
             if (next == 0) {
                 boolean afloatHat = AFLOAT_HAT.contains(id);
-                if (afloatHat || id.equals("hat_boat")) body.showReaction("teary", null, FaceTier.Tier.SHORT);
+                if (afloatHat || id.equals("hat_boat")) Performances.play(body, "sad.water_self_rescue", Facts.of(""));
                 if (afloatHat && AFLOAT_HAT.stream().noneMatch(tried::contains))
                     body.speakCue("self_rescue_hat_seek");
                 if (!id.equals("bank")) tried.add(id);

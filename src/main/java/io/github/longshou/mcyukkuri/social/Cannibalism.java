@@ -1,6 +1,9 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
@@ -263,6 +266,8 @@ public final class Cannibalism extends Goal {
     public boolean guardingAgainst(YukkuriEntity eater) { return running && mode == Mode.GUARD && prey == eater; }
     /** The face of its guard: fierce for the one that drives the eater, frowning through tears for the one that only protests. */
     public String guardFace() { return guardAttacks ? "fierce" : "teary_frown"; }
+    /** Whether this guard drives the eater (the bold watch) rather than only protesting: the band its guard performances select. */
+    public boolean guardAttacks() { return guardAttacks; }
     /** The guard gives way before this one's puffs (it fled): its watch ends, spoken by whoever answered the puff, and it keeps off for a while. */
     public void guardYielded(YukkuriEntity eater) {
         if (guardingAgainst(eater)) guardEnd = "yielded";
@@ -474,7 +479,7 @@ public final class Cannibalism extends Goal {
                 }
                 if (turnedDown != null) {
                     // No way out of the smell: the same reaction once, in place, then it bears it (smellWait limits the repeat).
-                    entity.showReaction("teary", "stench", FaceTier.Tier.MEDIUM);
+                    Performances.play(entity, "sad.stench_refused", Facts.of("stench"));
                     smellWait = SMELL_WAIT;
                 }
             }
@@ -596,8 +601,9 @@ public final class Cannibalism extends Goal {
         else if (mode == Mode.HUNT) entity.showReaction("neutral", "hunt_sweet", FaceTier.Tier.MEDIUM);
         else if (mode == Mode.GUARD) {
             // What it saw, said at once: the face is forced over a mourning face (the tie to the dead is why it steps in).
-            entity.forceReaction(guardFace(), "corpse_eater_seen", FaceTier.Tier.MEDIUM);
-            entity.beat("corpse_guard_seen", guardFace(), "corpse_eater_seen");
+            var seen = Facts.of("corpse_eater_seen").band(guardAttacks ? "harsh" : "plain");
+            Performances.play(entity, "anger.corpse_guard_seen", seen);
+            entity.beat("corpse_guard_seen", Performances.face("anger.corpse_guard_seen", seen), "corpse_eater_seen");
         } else if (mode == Mode.WITNESS) witnessOpens();
         GameplayLog.limited(entity, "cannibal", "start." + mode, 200, "started mode={} body={} prey={} nutrition={}",
                 mode, body == null ? null : body.getUUID(), prey == null ? null : prey.getUUID(), entity.life().nutrition());
@@ -622,7 +628,7 @@ public final class Cannibalism extends Goal {
         if (--glance == 0) retreat();
     }
     private void retreat() {
-        entity.showReaction(avoidDesire >= .4 ? "teary" : "pursed", "stench", FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "sad.stench_retreat", Facts.of("stench").band(avoidDesire >= .4 ? "tearful" : "plain"));
         SurfaceApproach.startRetreat(entity, away, avoidSpeed);
         away = entity.getNavigation().getPath();
     }
@@ -649,12 +655,12 @@ public final class Cannibalism extends Goal {
                 stenchFlinched = true;
                 flinchTicks = CannibalDrive.flinchTicks(desire, p.selfControl());
                 EcologyMovement.halt(entity);
-                YukkuriAction action = desire >= .7 ? YukkuriAction.STARTLE : YukkuriAction.SHAKE;
-                String face = desire >= .45 ? "squeezed_frown" : "distaste";
-                entity.showReaction(action, face, "stench", flinchTicks, FaceTier.Tier.MEDIUM);
+                String band = desire >= .7 ? "high" : desire >= .45 ? "mid" : "low";
+                Performances.play(entity, "sad.carrion_flinch", Facts.of("stench").band(band));
+                String face = Moments.face(entity.reactionMoment(), 0, "");
                 entity.beat("carrion_stench_flinch", face, "stench");
                 GameplayLog.event(entity, "cannibal", "stench_flinch body={} distance={} excess={} desire={} ticks={} face={} action={}",
-                        body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, flinchTicks, face, action.id());
+                        body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, flinchTicks, face, Moments.clip(entity.reactionMoment()));
                 return;
             }
             if (approachBody(CannibalDrive.approachSpeed(desire)) != SurfaceApproach.Result.ARRIVED) lastReason = "approaching_contact";
@@ -667,12 +673,12 @@ public final class Cannibalism extends Goal {
             probeTotal = CannibalDrive.probeTicks(desire, p.selfControl());
             biteClock = probeTotal;
             probeCueSent = false;
-            YukkuriAction sniffAction = desire >= .65 ? YukkuriAction.SHAKE : YukkuriAction.NERVOUS;
-            String sniffFace = desire >= .45 ? "squeezed_frown" : "distaste_grimace";
-            entity.showReaction(sniffAction, sniffFace, "", CannibalDrive.PROBE_CUE_DELAY, FaceTier.Tier.SHORT);
+            String band = desire >= .65 ? "high" : desire >= .45 ? "mid" : "low";
+            Performances.play(entity, "sad.carrion_probe", Facts.of("").band(band));
+            String sniffFace = Moments.face(entity.reactionMoment(), 0, "");
             entity.beat("carrion_probe_sniff", sniffFace, "");
             GameplayLog.event(entity, "cannibal", "probe_start body={} distance={} excess={} desire={} duration={} face={} action={}",
-                    body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, probeTotal, sniffFace, sniffAction.id());
+                    body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, probeTotal, sniffFace, Moments.clip(entity.reactionMoment()));
         }
         if (bites == 0 && !probeCueSent && entity.life().mealTicks() == 0) {
             int probeElapsed = probeTotal - biteClock;
@@ -732,7 +738,7 @@ public final class Cannibalism extends Goal {
         double clear = stench == null ? 5 : RemainsRot.leaveDistance(stench.tolerance(), stench.progress(), desire);
         var route = entity.status().reactions().threat().flight().retreatRoute(target.position(), clear + 2);
         boolean out = route != null && Vec3.atBottomCenterOf(route.getTarget()).distanceToSqr(target.position()) >= clear * clear;
-        String face = entity.life().personality().boldness() < 35 && desire >= .5 ? "teary" : "distaste_grimace";
+        boolean tearful = entity.life().personality().boldness() < 35 && desire >= .5;
         GameplayLog.event(entity, "cannibal", "carrion stench_retreat body={} distance={} excess={} desire={} score={} nutrition={} backoff={} route={}",
                 target.getUUID(), entity.position().distanceTo(target.position()), excess, desire, score, entity.life().nutrition(), backoff, out ? "found" : "none");
         lastReason = "stench_retreat";
@@ -743,16 +749,16 @@ public final class Cannibalism extends Goal {
             avoidSpeed = stench == null ? 1.1 : RemainsRot.leaveSpeed(desire);
             begin(Mode.AVOID, "stench_retreat");
             running = true;
-            entity.showReaction(face, "stench", FaceTier.Tier.MEDIUM);
-            entity.beat("carrion_stench_retreat", face, "stench");
+            Performances.play(entity, "sad.carrion_stench_walk", Facts.of("stench").band(tearful ? "tearful" : "plain"));
+            entity.beat("carrion_stench_retreat", Moments.face(entity.reactionMoment(), 0, ""), "stench");
             SurfaceApproach.startRetreat(entity, away, avoidSpeed);
             away = entity.getNavigation().getPath();
             GameplayLog.limited(entity, "cannibal", "start." + mode, 200, "started mode={} body={} prey={} nutrition={}",
                     mode, null, null, entity.life().nutrition());
             return;
         }
-        entity.showReaction(face, "stench", FaceTier.Tier.MEDIUM);
-        entity.beat("carrion_stench_retreat", face, "stench");
+        Performances.play(entity, "sad.carrion_stench_walk", Facts.of("stench").band(tearful ? "tearful" : "plain"));
+        entity.beat("carrion_stench_retreat", Moments.face(entity.reactionMoment(), 0, ""), "stench");
         smellWait = Math.max(smellWait, stench == null ? SMELL_WAIT : RemainsRot.leaveWait(desire));
     }
 
@@ -798,11 +804,11 @@ public final class Cannibalism extends Goal {
                     if (total > 0) entity.mind().impulse(Sweetness.Channel.LOSS, total, null, "offering",
                             GriefMath.kinLossId(parent), GriefMath.LOSS_TAU, 100);
                 }
-                entity.showReaction("teary", "offer_eat", FaceTier.Tier.MEDIUM);
+                Performances.play(entity, "sad.offer_eat_kin", Facts.of("offer_eat"));
             } else {
                 entity.mind().impulse(Sweetness.Channel.LOSS, 25 + stage * 5, null, "cannibal_guilt",
                         "cannibal:" + body.getUUID(), GriefMath.LOSS_TAU, 100);
-                entity.showReaction("teary", "eat_kin", FaceTier.Tier.MEDIUM);
+                Performances.play(entity, "sad.eat_kin", Facts.of("eat_kin"));
             }
         }
     }
@@ -816,11 +822,11 @@ public final class Cannibalism extends Goal {
         EcologyMovement.halt(entity);
         if (!wept) {
             wept = true;
-            boolean shown = entity.showReaction(YukkuriAction.DROOP, "blank_cry", "offer_refuse_corpse", 100, FaceTier.Tier.MEDIUM);
-            entity.beat("offer_refuse_corpse", "blank_cry", "offer_refuse_corpse");
+            boolean shown = Performances.play(entity, "sad.offer_refuse_corpse", Facts.of("offer_refuse_corpse"));
+            entity.beat("offer_refuse_corpse", Moments.face(entity.reactionMoment(), 0, ""), "offer_refuse_corpse");
             GameplayLog.event(entity, "offering", "phase=REFUSE line=offer_refuse_corpse shown={} body={}", shown, body.getUUID());
         } else if (!entity.hasReaction()) {
-            entity.showReaction("blank_cry", "", FaceTier.Tier.MEDIUM);
+            Performances.play(entity, "sad.offer_refuse_corpse", Facts.of(""));
         }
         if (refuseEnd != null) return;
         if (entity.getHealth() < refuseHealth - .5f) refuseEnd = "health_fell";
@@ -838,8 +844,9 @@ public final class Cannibalism extends Goal {
                 y -> y != entity && y.isAlive() && y.cannibalism().eats(body) && Senses.sees(entity, y)).isEmpty();
     }
     private void witnessOpens() {
-        String face = entity.life().personality().boldness() >= 40 ? "down_angry" : "teary_frown";
-        entity.forceReaction(YukkuriAction.STARTLE, face, "corpse_eater_unwilling", FaceTier.Tier.MEDIUM);
+        boolean bold = entity.life().personality().boldness() >= 40;
+        Performances.play(entity, "sad.corpse_eater_unwilling", Facts.of("corpse_eater_unwilling").band(bold ? "bold" : "timid"));
+        String face = Moments.face(entity.reactionMoment(), 0, "");
         entity.beat("corpse_witness", face, "corpse_eater_unwilling");
         // A block of recoil from what it sees, then it stands and stares.
         var route = entity.status().reactions().threat().flight().retreatRoute(prey.position(), 1);
@@ -882,10 +889,9 @@ public final class Cannibalism extends Goal {
         puffClock = PUFF_EVERY;
         puffs++;
         boolean tearful = entity.mind().feeling().mourning() || entity.life().personality().fear(prey.getUUID()) >= 15;
-        String face = tearful ? "puff_teary" : "cheek_puff";
         String line = puffs % 2 == 1 ? "corpse_guard_drive" : "";
-        entity.forceReaction(tearful ? YukkuriAction.PUFF_TEARY : YukkuriAction.PUFF, face, line, FaceTier.Tier.MEDIUM);
-        entity.beat("corpse_guard_puff", face, line);
+        Performances.play(entity, "sad.corpse_guard_drive", Facts.of(line).band(tearful ? "tearful" : "plain"));
+        entity.beat("corpse_guard_puff", Moments.face(entity.reactionMoment(), 0, ""), line);
         entity.life().spendEnergy(1);
         String answer = Provocation.puffAt(entity, prey);
         GameplayLog.event(entity, "cannibal", "guard puff n={} eater={} answer={} tearful={} eaterDistance={}",
@@ -920,8 +926,9 @@ public final class Cannibalism extends Goal {
         biteClock = 30;
         strikes++;
         String line = strikes == 1 ? "corpse_guard_drive" : "";
-        entity.forceReaction(YukkuriAction.LUNGE_RAM, "fierce", line, FaceTier.Tier.MEDIUM);
-        entity.beat("corpse_guard_strike", "fierce", line);
+        var blow = Facts.of(line);
+        Performances.play(entity, "anger.corpse_guard_strike", blow);
+        entity.beat("corpse_guard_strike", Performances.face("anger.corpse_guard_strike", blow), line);
         float before = prey.getHealth();
         boolean accepted = prey.hurt(entity.damageSources().mobAttack(entity), 1);
         if (accepted) {
@@ -942,8 +949,9 @@ public final class Cannibalism extends Goal {
         }
         lastReason = "guard_approach";
         if (blocked == FIERCE_AT) {
-            entity.forceReaction(YukkuriAction.PUFF, "fierce", "", FaceTier.Tier.SHORT);
-            entity.beat("corpse_guard_puff", "fierce", "");
+            var fiercePuff = Facts.of("");
+            Performances.play(entity, "anger.corpse_guard_chase", fiercePuff);
+            entity.beat("corpse_guard_puff", Performances.face("anger.corpse_guard_chase", fiercePuff), "");
             Provocation.puffAt(entity, prey);
         }
         if (distance < 4) { entity.getMoveControl().setWantedPosition(prey.getX(), prey.getY(), prey.getZ(), 1.25); return; }
@@ -1018,7 +1026,7 @@ public final class Cannibalism extends Goal {
                         avoiding.tolerance(), avoiding.excess(entity.position()), elapsed, smellWait});
         }
         if (wasRunning && mode == Mode.HUNT) entity.getPersistentData().putInt(HUNT_COOLDOWN, 3000);
-        if (wasRunning && mode == Mode.CARRION && bites > 0 && offeredBody) entity.showReactionDelayed("blank_cry", "offer_grief", 100, 20);
+        if (wasRunning && mode == Mode.CARRION && bites > 0 && offeredBody) Performances.play(entity, "sad.offer_grief", Facts.of("offer_grief"));
         if (wasRunning && wasGuard) endGuard();
         // Whoever stood watch over the body it mourns goes back to its side (nothing starts again: the grief course keeps running).
         if (wasRunning && watching && body != null && body.identity() != null && body.identity().equals(entity.mind().feeling().about()))

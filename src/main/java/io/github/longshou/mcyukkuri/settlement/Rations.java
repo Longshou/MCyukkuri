@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.season.Season;
@@ -288,7 +287,7 @@ public final class Rations {
         if (famine >= 2 && before < 2) {
             commons.famineSince = now;
             commons.note(now, "famine", leader == null ? null : leader.getUUID(), "days " + daysText + " failDays " + commons.failDays);
-            if (leader != null) leader.showReaction("teary", "famine", FaceTier.Tier.MEDIUM);
+            if (leader != null) Performances.play(leader, "sad.famine", Facts.of("famine"));
             for (var m : members) m.mind().add(5, "famine");
         } else if (famine < 2 && before >= 2) {
             commons.note(now, "famine_over", leader == null ? null : leader.getUUID(), "days " + daysText);

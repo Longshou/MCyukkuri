@@ -1,9 +1,7 @@
 package io.github.longshou.mcyukkuri.event;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
@@ -244,7 +242,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
                 if (ram != null) body.motor().cancel(this, "territory_yielded");
                 yielded = true;
                 if (child == null) Performances.play(body, "fear.territory_yield", Facts.of("afraid"));
-                else body.showReaction(YukkuriAction.TREMBLE, "teary", "protect_child_flee");
+                else Performances.play(body, "sad.protect_child_flee", Facts.of("protect_child_flee"));
                 GameplayLog.event(body, "home-claim", "territory yield target={} child={} resolve={} ratio={}",
                         intruder.getUUID(), child == null ? null : child.getUUID(), courage, ratio);
             }
@@ -253,7 +251,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         }
         if (yielded) { shelter(); return; }
         if (elapsed == LOOK) {
-            body.showReaction("angry", "puff", FaceTier.Tier.ofTicks(PUFF / 2));
+            Performances.play(body, "anger.territory_warn", Facts.of("puff"));
             GameplayLog.event(body, "home-claim", "territory warn target={} site={} esteem={} wariness={} resolve={}",
                     intruder.getUUID(), home.site, contact.esteem(), contact.wariness(), courage);
         }
@@ -305,14 +303,14 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         if (declare) HomeClaim.declareHome(body, home.site);
         else {
             aside = alternative;
-            body.showReaction(YukkuriAction.SHY, "side_teary", "");
+            Performances.play(body, "sad.nest_yield", Facts.of(""));
         }
         GameplayLog.event(body, "home-claim", "nest dispute peer={} site={} response={} guard={} yield={}",
                 intruder.getUUID(), home.site, declare ? "declare" : "yield", guard, yield);
     }
 
     private void puff() {
-        if (body.showReaction(YukkuriAction.PUFF, "cheek_puff", "", PUFF, FaceTier.Tier.ofTicks(PUFF))) {
+        if (Performances.play(body, "anger.territory_puff", Facts.of(""))) {
             GameplayLog.event(body, "home-claim", "territory puff target={} site={}", intruder.getUUID(), home.site);
             Provocation.puffAt(body, intruder);
         }

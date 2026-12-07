@@ -8,10 +8,14 @@ from base64 import b64decode
 import json
 import math
 import re
+import sys
 from threading import Lock, Thread
+from io import BytesIO
 from pose_client import request
 from review_models import register_runtime
 import review_verdicts
+
+RANGE = re.compile(r'bytes=(\d*)-(\d*)')
 
 POSE_LOCK=Lock()
 
@@ -159,12 +163,36 @@ class Handler(SimpleHTTPRequestHandler):
         if (not any(target.is_relative_to(base) for base in allowed) or not target.is_file()
                 or target.is_relative_to(private) and target.relative_to(private).parts[0].startswith('_')):
             self.send_error(404);return
+        if (span := RANGE.fullmatch(self.headers.get('Range', '').strip())) and (part := self.send_range(target, span)):
+            return part
         return super().send_head()
+    def send_range(self, target, span):
+        # Browsers seek a <video> only when the server answers byte ranges (206); the plain static handler always sends 200.
+        size = target.stat().st_size
+        first, last = span.groups()
+        if first:
+            start, end = int(first), min(int(last), size-1) if last else size-1
+        elif last:
+            start, end = max(size-int(last), 0), size-1
+        else:
+            return None
+        if start > end or start >= size:
+            self.send_response(416);self.send_header('Content-Range', f'bytes */{size}');self.end_headers();return BytesIO()
+        with open(target, 'rb') as f:
+            f.seek(start);body = f.read(end-start+1)
+        self.send_response(206)
+        self.send_header('Content-Type', self.guess_type(str(target)))
+        self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        return BytesIO(body)
     def end_headers(self):
         self.send_header('Cache-Control','no-cache')
+        self.send_header('Accept-Ranges','bytes')
         super().end_headers()
     def log_message(self,format,*args):
-        if len(args)>1 and str(args[1]) not in ('200','304'):
+        # pythonw (the usual way it runs) has no stderr: writing there raised mid-request and dropped the connection.
+        if sys.stderr is not None and len(args)>1 and str(args[1]) not in ('200','206','304'):
             super().log_message(format,*args)
 
 def warm_playtest():

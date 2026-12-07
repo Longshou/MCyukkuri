@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.intent.Conductor;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -155,13 +154,14 @@ final class BirthAttendance implements TableauAttendee {
         var e = me();
         Temperament t = e.life().personality().temperament();
         boolean mate = Bonds.eitherMate(m, e);
-        String feeling, face;
-        if (!mate && t.attached() >= Temperament.TOP35 && !t.is(Gate.WARM) && t.patient() <= Temperament.LOW35) { feeling = "jealous"; face = "cheek_puff"; }
-        else if (t.is(Gate.WARM) || mate && t.is(Gate.ATTACHED)) { feeling = "warm"; face = null; }
-        else if (t.curious() >= Temperament.TOP35) { feeling = "curious"; face = "surprise"; }
-        else { feeling = "indifferent"; face = null; }
+        String feeling;
+        if (!mate && t.attached() >= Temperament.TOP35 && !t.is(Gate.WARM) && t.patient() <= Temperament.LOW35) feeling = "jealous";
+        else if (t.is(Gate.WARM) || mate && t.is(Gate.ATTACHED)) feeling = "warm";
+        else if (t.curious() >= Temperament.TOP35) feeling = "curious";
+        else feeling = "indifferent";
         if (feeling.equals("warm")) { Performances.play(e, "joy.greet_newborn", Facts.of("")); BirthStaging.affection(e); }
-        else if (face != null) e.showReaction(face, "", FaceTier.Tier.MEDIUM);
+        else if (feeling.equals("jealous")) Performances.play(e, "anger.newborn_jealous", Facts.of(""));
+        else if (feeling.equals("curious")) Performances.play(e, "fear.newborn_curious", Facts.of(""));
         GameplayLog.event(e, "family", "birth attendance greets newborn={} feeling={} mate={}", newborn.getUUID(), feeling, mate);
     }
 

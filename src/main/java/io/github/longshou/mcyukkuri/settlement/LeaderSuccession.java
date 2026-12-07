@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.settlement;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -279,7 +278,7 @@ public final class LeaderSuccession {
             // the news gets a small, visible response without being misreported as an eye-witnessed family death.
             if ("heard".equals(source)) {
                 member.mind().add(2, "leader_news");
-                member.showReaction("teary", "heard", FaceTier.Tier.MEDIUM);
+                Performances.play(member, "sad.leader_news", Facts.of("heard"));
             }
         } else {
             member.mind().felt(EmotionEvent.FRIGHTENED);

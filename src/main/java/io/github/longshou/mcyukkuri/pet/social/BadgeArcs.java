@@ -491,7 +491,7 @@ public final class BadgeArcs {
                 } else if (t >= 220) end(level, s, Phase.REFUSED, "plea_unreached");
             }
             default -> {
-                if (t > 0 && t % 130 == 0) o.showReaction("teary", "wild_plea_keep", FaceTier.Tier.SHORT);
+                if (t > 0 && t % 130 == 0) Performances.play(o, "sad.beg_plea_keep", Facts.of("wild_plea_keep"));
                 if (t >= 400) end(level, s, Phase.REFUSED, "plea_ignored");
             }
         }
@@ -538,7 +538,7 @@ public final class BadgeArcs {
         if (home == null) { end(level, s, Phase.INTERRUPTED, "home_gone"); return; }
         switch (s.responses) {
             case 0 -> {
-                if (t == 1) o.showReaction("angry", "mine", FaceTier.Tier.MEDIUM);
+                if (t == 1) Performances.play(o, "anger.home_claim", Facts.of("mine"));
                 if (o.blockPosition().distSqr(home.pos()) <= 4) { quiet(o); next(s); }
                 else if (t >= 220) end(level, s, Phase.INTERRUPTED, "home_unreached");
             }
@@ -598,7 +598,7 @@ public final class BadgeArcs {
                 if (t == 1) {
                     if (!BadgeSocial.snatchEnabled() || !knockOff(level, sub, o)) { end(level, s, Phase.INTERRUPTED, "nothing_to_take"); return; }
                     PetScenes.act(o, "snatch_pull", "angry", null, 30, sub);
-                    sub.mind().felt(EmotionEvent.ACCESSORY_LOST); sub.showReaction("cry", "lost_accessory", FaceTier.Tier.LONG);
+                    sub.mind().felt(EmotionEvent.ACCESSORY_LOST); Performances.play(sub, "sad.accessory_snatched", Facts.of("lost_accessory"));
                 }
                 if (t >= 30) { quiet(o); next(s); }
             }
@@ -775,9 +775,9 @@ public final class BadgeArcs {
                     } else Performances.play(o, "joy.badge_thanks", Facts.of("badge_thanks"));
                 } else if (result.equals("player_declined")) {
                     BadgeSocial.spread(level, o, Rumours.WARY_HUMAN, asked, 1);
-                    o.showReaction("teary", "plea_sad", FaceTier.Tier.MEDIUM); PetScenes.act(o, "droop", "teary", null, 60, human0);
+                    Performances.play(o, "sad.plea_declined", Facts.of("plea_sad")); PetScenes.act(o, "droop", "teary", null, 60, human0);
                 } else if (result.equals("plea_ignored")) {
-                    o.showReaction("teary", "plea_sad", FaceTier.Tier.MEDIUM); PetScenes.act(o, "sulk", "teary", null, 60, null);
+                    Performances.play(o, "sad.plea_declined", Facts.of("plea_sad")); PetScenes.act(o, "sulk", "teary", null, 60, null);
                     if (sub.life().personality().temperament().is(Gate.HARSH)) like(level, o, sub, -1);
                 }
             }

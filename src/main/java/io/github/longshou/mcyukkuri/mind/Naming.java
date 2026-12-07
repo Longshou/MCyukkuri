@@ -4,7 +4,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -113,13 +112,13 @@ public final class Naming {
             delta = Math.min(50, 25 + 10 * (count - 1)) * soften;
             if (show) {
                 mind.perform("struggle", 60);
-                y.showReaction("cry", line, FaceTier.Tier.MEDIUM);
+                Performances.play(y, "sad.name_break", Facts.of(line));
             }
         } else {
             delta = Math.min(30, 12 + 6 * (count - 1)) * soften;
             if (show) {
                 mind.perform(count >= 3 ? "hide_face" : "sulk", count >= 3 ? 60 : 72);
-                y.showReaction(count >= 3 ? "teary" : "angry", line, FaceTier.Tier.MEDIUM);
+                Performances.play(y, "sad.name_recoil", Facts.of(line).band(count >= 3 ? "broken" : "angry"));
             }
         }
         // Never fatal, not even through the sickness: naming alone stops short of the breaking point.

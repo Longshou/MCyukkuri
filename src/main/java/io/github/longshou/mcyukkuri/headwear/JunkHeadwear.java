@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.headwear;
 
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
@@ -120,7 +119,7 @@ public enum JunkHeadwear {
         // Thanks go to a giver: a piece picked up off the ground has none, so the wearer only bows or trembles.
         String thanks = giver == null ? "" : line(animal, "junk_thanks", "request_thanks");
         if (slave(animal))
-            animal.showReaction(YukkuriAction.TREMBLE, "teary", thanks);
+            Performances.play(animal, "sad.junk_gift_slave", Facts.of(thanks));
         else
             Performances.play(animal, "joy.old_jewel_glad", Facts.of(thanks));
         return true;
@@ -145,8 +144,8 @@ public enum JunkHeadwear {
     /** A refused fit: a haughty one puffs and retorts, a lowly or middling one only trembles and tears up. */
     public static void refused(YukkuriEntity animal, Entity giver, SocialDisposition.Contact contact) {
         var band = band(contact);
-        if (band == Band.HAUGHTY) animal.showReaction(YukkuriAction.PUFF, "cheek_puff", line(animal, "junk_indignant", "request_sulk"));
-        else animal.showReaction(YukkuriAction.TREMBLE, "teary", line(animal, "junk_afraid", "afraid"));
+        if (band == Band.HAUGHTY) Performances.play(animal, "anger.junk_refuse", Facts.of(line(animal, "junk_indignant", "request_sulk")));
+        else Performances.play(animal, "sad.junk_refused_meek", Facts.of(line(animal, "junk_afraid", "afraid")));
         GameplayLog.limited(animal, "headwear", "junk_refusal", 40,
                 "junk refused player={} esteem={} chance={} band={}", () -> new Object[]{giver == null ? null : giver.getUUID(),
                 contact.esteem(), chance(contact), band.id()});
@@ -155,8 +154,8 @@ public enum JunkHeadwear {
     /** The player takes it off again: the lowly one struggles not to lose it, the haughty one says it never suited it. */
     public static void removed(YukkuriEntity animal, SocialDisposition.Contact contact) {
         switch (band(contact)) {
-            case HAUGHTY -> animal.showReaction(YukkuriAction.PUFF, "cheek_puff", line(animal, "junk_indignant", "request_sulk"));
-            case MEEK -> animal.showReaction(YukkuriAction.TREMBLE, "teary", line(animal, "junk_afraid", "afraid"));
+            case HAUGHTY -> Performances.play(animal, "anger.junk_remove", Facts.of(line(animal, "junk_indignant", "request_sulk")));
+            case MEEK -> Performances.play(animal, "sad.junk_refused_meek", Facts.of(line(animal, "junk_afraid", "afraid")));
             case HESITANT -> lowerEyes(animal);
         }
     }
@@ -181,7 +180,7 @@ public enum JunkHeadwear {
 
     /** The lowly one is mocked: it keeps the cover and only winces, it does not answer back. */
     private static boolean wince(YukkuriEntity animal) {
-        if (!animal.showReaction("teary", line(animal, "junk_afraid", "afraid"), FaceTier.Tier.SHORT)) return false;
+        if (!Performances.play(animal, "sad.junk_mock_wince", Facts.of(line(animal, "junk_afraid", "afraid")))) return false;
         GameplayLog.limited(animal, "headwear", "junk_mock_wince", 600,
                 "junk mock wince variant={} esteem={}", () -> new Object[]{animal.life().custody().junk().id(), SocialDisposition.selfEsteem(animal)});
         return true;

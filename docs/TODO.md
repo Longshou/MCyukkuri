@@ -10,10 +10,9 @@
 | --- | --- | --- |
 | 美术：魔理沙辫根加粗（方案与预览） | `.worktrees/wp-marisa-braid-root` | standards/yukkuri-library/characters/marisa*, braid sources |
 | 捕食种大巢：配对筑巢、亲子同睡（设计＋美术） | `.worktrees/wp-pred-nest-family` | predator/NestBuild, CanopySite, NestOccupancy, CareBlock nest model, 05_weather_predators.py；第 4 轮：predator/PredatorLife（落点、清巢）、motor/action/Push（驱离推）、life/YukkuriLife（共享窝 HOME） |
-| 美术：捕食种压制猎物与猎物被压挣扎 | `.worktrees/wp-art-pred-mantle` | predator motion sources (lore predator), prey struggle clip |
-| 演出统一 P3b：悲伤族反应迁移 | `.worktrees/wp-pres-p3-sad` | Java reaction call sites (sad family), standards/yukkuri-library/presentation/moments.json, scripts/presentation_unified_allow.json |
-| 冒烟既有问题：custody_death、birth_hat_own、boat_toilet、kid_hide_behind | `.worktrees/wp-smoke-preexisting` | human/Custody, 08_new_round_colony.py custody_death, birth hat outlet, boat toilet site choice, lore kid_hide_behind face |
 | 工具：动作待审合集与可读演出脚本 | `.worktrees/wp-demo-digest` | scripts/demo_record.py, scripts/preview.py (inbox), trace fields in entity (face source / performance row), EmotionCourse stage log |
+| 基建：组装式演出数据模型（原子／组装／表情标签与程度／专属／过渡规则）与分类闸门 | `.worktrees/wp-perf-schema` | standards/yukkuri-library/expressions/registry.json, standards/yukkuri-library/motions/*, standards/yukkuri-library/presentation/*, scripts/check_presentation.py, scripts/check_tiers, entity/presentation, mind/EmotionCourse |
+| 修复：帽船上的个体浮空（boat_toilet、rump_dance_boat）与衔接生硬 | `.worktrees/wp-boat-seat` | aquatic/* (seat/ferry), entity rider offset, client hat-boat render offset |
 
 ## 计划与优先级（12-05）
 
@@ -57,6 +56,16 @@
 
   - 发束垂坠：第 6 轮已接入待试玩（灵梦鬓发、帕秋莉颊发；轻手感为唯一手感、灵梦平头发梢、落地不再横甩，见下方 wp-hair-sim-preview 修法）；第 5 轮复测失败（12-01 试玩 19d0b3a70：「辫子物理效果过于Q弹像果冻了，不符合头发质感」；用户 12-01：「辫子的做法需要考虑好，现在魔理沙是独立的实现，等这个辫子物理效果调好了可以统一物理效果」「辫子物理我想和头饰一起考虑，如何体现更好的物理效果而不是写死穿模」，先出方案暂不开工；摇臀舞头饰穿模并入此方案；方案 `.local/refactor/designs/hair-headwear-physics.md`，用户 12-01 按推荐定：头饰跟头走、被顶时绕结点摆开，轻微自晃，头发手感出轻重两档并排挑，魔理沙干活片段不加物理；「可以给我看看，现在是固定辫子动作，改成加上物理是啥效果」→ 先出改前改后对比录像；对比录像用户 12-02 选重手感：「手感重更好。但是灵梦种的末端比其他两种要细，是唯一一个末端变细呈现类似三角的，头发在运动时末端视觉效果有细碎变动。你看是不是调整下建模优化这一块？」→ wp-hair-sim-preview 改为接入包、修灵梦末梢；轻重并排对比页 hair-light-heavy 用户 12-02 改选轻：「手感选轻的」）（hair-physics；修法：pose/HairSim 弹簧链，发根钉在动作姿势上、末梢跟随、重力、贴地、推离身体，灵梦系带下一绺拆 3 节，帕秋莉侧向摆动只留 0.3，32 格外停算，删去手调末梢延迟；wp-hair-physics 19d0b3a70 → 果冻感）。修法（wp-hair-sim-preview）：`pose/HairSim` 只拉向相对已解算上一节的片段弯曲、只阻尼相对弯曲速度（近临界，轻手感为唯一手感），每子步取片段姿态的节长（身体压扁时发束同缩，解算与画面一致），关节按倾斜量贴地、发尾可落到地面；制作源 `hair-chains/author.py` 把灵梦纸筒下发梢改成与发束同宽的平头两节（各约 0.6）并重导三种灵梦形态；另加 `pose/HairLod`（16／32 格、最近 24 只）与体型比例，删除旧解算 → 待试玩。完成标准：灵梦、帕秋莉发束在转身、跳跃、甩发时有垂坠与惯性但不像果冻，发梢不细碎抖动。第 4 轮（wp-hair-lock-r2 3bb6dccbe）11-30 待看页不通过：「问题在于末梢没有弧度，我以灵梦为例，灵梦发辫上有红色的系带，在那之下的黑发末梢垂到地上应该有一绺弯曲 现在的没体现 挥舞的时候整体仍然僵硬，没有头发的柔软质感 但也不能太柔软像触手 总之做好头发模拟类似感觉」；用户选定改做游戏内实时头发物理（发束运行时弹簧链，所有动作通用），交 Opus 设计实现。更早 11-30 不通过（末梢摆动推出弧形的做法见 lore braid_keys Chain.swing、lock_arc）。「不要完全照抄。灵梦的弯曲感需要更明显，因为更细。帕秋莉的不要往两边打开，原始版本就是粗辫子，在地上自然往前弯曲而不是往两边。帕秋莉的动作幅度更小」；更早：「发根发力而不是末梢发力」「还是没有垂坠感，应该有弧形。不要把辫子弄成几节刚体」。
   - 辫子动作按[辫子动作制作技能](../standards/yukkuri-library/BRAID.md)做并把新经验补回该页；现有的辫子运动实现作基本参考。用户 11-29：「辫子动作方面，最满意的是魔理沙的辫子建模，其他的需要重做的可以参考做物理效果」。
+
+- **2026-12-08 待看反馈**（动作待审合集 55 段录像，26 通过；用户逐段原话为验收标准；演出类问题按[演出准则](PERFORMANCE_RULES.md)由演出审查官复核，修复先走基建 wp-perf-schema）。通过：rain_hat_fetch、pred_tease_drop、pred_hunt_kill、pred_tease_pin、badge_confiscate、rump_dance_aq、rump_dance、rump_dance_boat_carrying、rule_breed_denied、cold_stiff_rewarm_fire、cold_stiff_stray、pred_relish_contrast、cold_stiff_reload、marisa_sumo、shore_hat_beckon、pred_range、shore_capsized、rest_aboard、hat_sever_tearful。
+  - J1 表情与情绪不符：rule_breed_allowed「旁观反应失真。不应该有哭脸反应啊。不管是嫉妒还是道喜还是也想要被允许，咋会哭脸，情绪理解不到位」；rule_change_other「旁观者情绪也不太对。过于夸张或者不合适」；street_dead_end「让个路为什么会哭泣」；pet_answers「主角切换是不是不对。后面根据台词推测灵梦是主角，但是镜头跟着魔理沙。魔理沙撅着嘴唱歌，情绪表达不对，如果担心主人应该是担心神色，如果是不高兴那不应该唱歌。被叫住应该打断当前行为」；pred_fall_tend「唱歌噘嘴了，不符合情绪」；lead_walk「胆大又不稳重的流浪灵梦为什么是霸凌表情。并且表情切换突兀。那个霸凌脸规定以后只给灵胖用。这个动作我记得用在了霸凌无头饰个体和这里，要换掉。情绪表现也要修复」；arc_confess「完全和表现内容不符。」；shop_kin_room「情绪问题好像也不太对」。
+  - J2 过渡与递进：cold_stiff_mined「缺乏过度，衔接突兀。明明有受冻的表情和发抖动作等不使用。从挨冻到冻僵冰封中间应该有递进关系，跳跃过大。」；cold_stiff_witness「没看出伴侣悲痛的演出，直接逃跑了。」；boat_toilet「动作衔接太生硬」。
+  - J3 言行一致与争抢台词：toy_contest「输了的说自己开心但是表情也不开心。真开心就笑脸，不开心就别说这种台词。保持言行一致。」；bed_contest_even「台词不对，争抢资源不等于玩耍」；food_contest「台词错误套用游乐场景，不符合争抢资源场景」；doll_contest「理由台词说“xxx的噗咕更大”，是非常愚蠢的。无异于生物说我的威胁手段更强。描述自己在做的威胁行为是逻辑上的错误。应该是威胁行为让对方感到压迫或者害怕投降屈服。」
+  - J4 噗咕分寸：rule_eat_caught「宠物需要素质比较低劣才会对主人噗咕，噗咕不是表达生气的惯用动作，是油库里世界观里程度很高的威胁。并且这些宠物反应需要根据数值 种族等做出差异化表现」；用户更正：「噗咕不是素质低劣专用，是威胁行为，只是嚣张者更惯常使用，对饲主使用的多是素质非常低劣之辈。」
+  - J5 物理与行为：boat_toilet、rump_dance_boat「角色浮空了」（wp-boat-seat）；doll_snatch「叼在嘴里不该缩小。这类似叼小赤油，不是吃东西，不该缩小。」；pred_fledging「一直没飞，和场景描述不符」。
+  - J6 录像与布景：pred_range_watch「主角应该是灵梦」；doll_contest、food_contest 镜头被另一只挡住；rump_dance_boat「前面有只大的魔理沙孩子占据视野了」；shop_kin_room「场地干扰太多看不出真实反应。摄像头被墙壁挡着；布景灯笼掉落」；doll_snatch「我看不到灵梦反应。如果有多个主角可以同时录多个主角视角」；pred_tease_nip「所有的捕食种攻击录像只要第一段就好了，后面都是尸体有什么看的」；cold_stiff_negative「没看出来暖处不冻僵在哪 演示没有看出」。
+  - J7 用户提出的新内容（先出设计）：rain_ashore「船上有粮食的时候让油库里允许搬运食物？或者允许嘴里存储一定量，并有对应的美术表现。嘴里叼着或含着食物时不能用嘴干别的。可以吐到岸上储存为堆粮或者分食等。现在上岸直接丢掉太不符合常理」；sacrifice「没有表现出多种情形。比如带着赤油转移」；kid_boat_play「可以补发抖演出。另外下雨时头上的孩子如果能进船内也需要进。如果无法容纳两只，头上的需要跳到帽檐上依偎着亲油瑟瑟发抖。在帽檐上依偎亲油瑟瑟发抖可以做成一个独立动作片段方便用。」；pred_tease_swat「看不出和普通攻击区别，独特性太低」；pred_tease_nip「感觉也没什么特点。和普通攻击差别太小」；yield_lock_lane（12-07）「生气甩发后，低落表情仅维持一瞬，不合理。这里增加一个可选的叫醒动作吧，根据数值温柔或者粗暴」。
+  - J8 命名与美术：rule_eat_struck「动作里面用了“雷暴缩身”这种描述。如果这个动作并非某些场景特有 就不要用这种指代性过强的名字，能通用就通用。」；pred_fall_tend「主角这个种族的刘海和身体好像不搭，主要是刘海边缘像是没有贴合身体好像」。
 
 - **2026-12-07 试玩反馈**（运行版本 [f5b85409e](https://github.com/Longshou/MCyukkuri/commit/f5b85409e)，CI run 47672333557；试玩日志 `.local/reports/playtest-20261207-002919/`）。本轮未评：WT-06、WT-13、PD-49、HS-11、PT-12，仍待试玩。
   - H1 WT-19 `pred_play_contrast`：复测失败。「WT19演示里两只的行为没区别啊 没看到玩弄」
@@ -134,8 +143,10 @@
 2. 加工所后半段 `factory_back_half`：一次冒烟中魔理沙的惊惧情绪进程每 100 tick 重启、持续 1200 tick 以上（重复 `chamber_look`，疑似循环，原因未查）。
 3. `pred_perch_hunt` 偶发缺少猎杀进食后的收尾 `perch begin`（12-03 起多次；同一种子重跑结果也不同：有时吃完另选猎物不回枝，有时连猎杀都没有）：修法已接入（5d5b6574b、46ffe8e4d，本包冒烟 `pred_perch_hunt` 2/2，含种子 2297633193329332824）——追击中一次航线被拒不再落地放弃猎杀，`PerchSearch` 在没有新鲜枝时退回最近用过的两枝，场景窗 5000 tick 并接受按住／叼起致死的猎杀记录；待合入后删除本条。
 4. `hat_sever_tearful` 偶发让路表情不符：`give_way_notice shown=pursed declared=surprise`（12-07 摆渡分支 50665f9e6 合入冒烟 1 次，之后同提交 2/2 通过、主线 d40a4e263 对照 2/2 通过，归属未定；结果 `.local/smoke/colab-20261207-063129-56ea`）。
-5. `birth_hat_own`：第二次帽子生产的孩子卡在 `outlet_blocked`（P0 冒烟 `.local/smoke/colab-20261207-140814-e9c1`，原因未查）。
-6. `boat_toilet`：如厕选址取 `place=cabin`，场景期望 `brim`（P0 冒烟 `.local/smoke/colab-20261207-140814-e9c1`，原因未查）。
+5. `pred_nest_feeding`：主线冒烟失败，合入的捕食种戏弄（play）把场景里备好的小猎物弄死，育雏喂食链没走完（总负责人 12-07 登记，本包未查日志；与捕食种巢包相邻，由总负责人处理）。
+6. `birth_hat_own`：出生前母亲（`153162b8…`）反复 `hop` 到船舱同一休息位约 21 次、位置不变（LOOP 失败，t=7931-8031；本包通过局 `.local/smoke/colab-20261207-234944-c686` 与主线失败日志 `.local/smoke/colab-20261207-140814-e9c1` 相同，原因未查）。
+7. `custody_death`：击杀后紧跟一次 629 ms 卡顿 tick（LAG 失败，t=7133；结果 `.local/smoke/colab-20261207-234944-c686`，未与主线对照，原因未查）。
+8. `scripts/check_tiers.py --check` 报 `FAIL motion tiers: 'frail_walk'`：`frail_walk` 在 lore `recipe.json` 的 `base-motions` 里、`motions/tiers.json` 没有，主线同样失败，原因未查。
 
 ## 流程与工具
 

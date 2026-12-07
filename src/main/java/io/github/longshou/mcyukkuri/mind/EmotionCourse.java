@@ -904,7 +904,7 @@ public final class EmotionCourse {
     /** Midway through a fading grief it remembers once: looks around, teary, and says so. */
     private boolean recall() {
         if (!calm()) return false;
-        return entity.showReaction("teary", about == null ? "" : "mourn_recall", FaceTier.Tier.MEDIUM);
+        return Performances.play(entity, "sad.grief_recall", Facts.of(about == null ? "" : "mourn_recall"));
     }
 
     private void finish() {

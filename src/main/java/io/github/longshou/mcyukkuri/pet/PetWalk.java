@@ -1,8 +1,6 @@
 package io.github.longshou.mcyukkuri.pet;
 
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -16,6 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
 import java.util.UUID;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
@@ -149,7 +148,8 @@ public final class PetWalk {
                     int duration = ClipMarkers.of("look_around").length();
                     turnUntil = nowTick + duration;
                     turnAside = waitsAtTurn ? null : aside(owner);
-                    animal.showReaction(waitsAtTurn ? "neutral" : "teary", waitsAtTurn ? "wait_turn" : "harness_tug", FaceTier.Tier.ofTicks(duration));
+                    Performances.play(animal, "sad.lead_turn",
+                            Facts.of(waitsAtTurn ? "wait_turn" : "harness_tug").band(waitsAtTurn ? "waiting" : "tugged"));
                     GameplayLog.event(animal, "lesson", "lead turn owner={} waits={} aside={} will={}",
                             owner.getUUID(), waitsAtTurn, turnAside != null, will);
                 }
@@ -174,7 +174,7 @@ public final class PetWalk {
         if (tugWait > 0) tugWait--;
         if (led && animal.life().hasUrgentNeed() && tugWait == 0) { // it will not follow while something is urgent: the owner feels the pull of the lead
             tugWait = TUG_INTERVAL;
-            animal.showReaction("teary", "harness_tug", FaceTier.Tier.MEDIUM);
+            Performances.play(animal, "sad.harness_tug", Facts.of("harness_tug"));
         }
     }
 
@@ -207,14 +207,12 @@ public final class PetWalk {
         boolean scared = traits.is(Gate.TIMID) || fear >= 50;
         boolean friendly = personality.friendliness() >= 60;
         boolean bold = !friendly && traits.is(Gate.BOLDISH);
-        YukkuriAction action;
-        String face, line = "lead_stranger_on";
-        if (scared) { action = YukkuriAction.STARTLE; face = "horrified"; }
-        else if (bold) { action = YukkuriAction.PUFF; face = "fierce"; }
-        else { action = YukkuriAction.STARTLE; face = "surprise"; }
+        String line = "lead_stranger_on";
+        var facts = Facts.of(line).band(scared ? "scared" : bold ? "bold" : "plain");
         int said = animal.speechSequence();
-        if (!animal.showReaction(action, face, line, Math.max(action.durationTicks(), 40), FaceTier.Tier.ofTicks(Math.max(action.durationTicks(), 40)))) return false;
+        if (!Performances.play(animal, "anger.stranger_lead_on", facts)) return false;
         follow.noteOwnLine(said);
+        String face = Performances.face("anger.stranger_lead_on", facts);
         animal.beat("stranger_leashed", face, line);
         GameplayLog.event(animal, "lead", "beat=stranger_leashed face={} line={} fear={} timid={} bold={} friendly={} holder={}",
                 face, line, fear, traits.is(Gate.TIMID), traits.is(Gate.BOLDISH), friendly, holder.getUUID());
@@ -274,15 +272,13 @@ public final class PetWalk {
     }
 
     private boolean strangerAnswer() {
-        YukkuriAction action;
-        String face, line = "lead_stranger_off";
-        if (strangerLeave == 1) { action = YukkuriAction.FLEE; face = "horrified"; }
-        else if (strangerLeave == 2) { action = YukkuriAction.MOOD_FLICK; face = "hmph"; }
-        else { action = YukkuriAction.LOOK_AROUND; face = "teary_smile"; }
+        String line = "lead_stranger_off";
+        var facts = Facts.of(line).band(strangerLeave == 1 ? "fled" : strangerLeave == 2 ? "flick" : "linger");
         int said = animal.speechSequence();
         follow.clearOwnLine();
-        if (!animal.showReaction(action, face, line, Math.max(action.durationTicks(), 40), FaceTier.Tier.MEDIUM)) return false;
+        if (!Performances.play(animal, "anger.stranger_lead_off", facts)) return false;
         follow.noteOwnLine(said);
+        String face = Performances.face("anger.stranger_lead_off", facts);
         animal.beat("stranger_released", face, line);
         GameplayLog.event(animal, "lead", "beat=stranger_released face={} line={} leave={}", face, line, strangerLeave);
         return true;
@@ -292,8 +288,8 @@ public final class PetWalk {
     private void lookBack() {
         if (strangerPoint != null)
             animal.getLookControl().setLookAt(strangerPoint.x, strangerPoint.y + animal.getEyeHeight(), strangerPoint.z, 30, 30);
-        if (!animal.showReaction(YukkuriAction.LOOK_AROUND, "teary", "lead_stranger_look", YukkuriAction.LOOK_AROUND.durationTicks(), FaceTier.Tier.ofTicks(YukkuriAction.LOOK_AROUND.durationTicks()))) return;
-        animal.beat("stranger_release_look", "teary", "lead_stranger_look");
+        if (!Performances.play(animal, "sad.stranger_look", Facts.of("lead_stranger_look"))) return;
+        animal.beat("stranger_release_look", Moments.face(animal.reactionMoment(), 0, ""), "lead_stranger_look");
         GameplayLog.event(animal, "lead", "beat=stranger_release_look face={} line={}", "teary", "lead_stranger_look");
     }
 

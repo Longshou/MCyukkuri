@@ -383,7 +383,7 @@ public final class HouseLife implements EcologyRoutine {
             // No food in the nest and none in reach: a hungry resident goes out and looks farther rather than lying in its nest.
             // A resident with no nest of its own keeps its own plan without one (a den's corner, or nothing to fetch).
             if (value != null && value.usable(entity) && outingAllowed() && scoutAllowed()) {
-                entity.showReaction("teary", "hungry", FaceTier.Tier.SHORT);
+                Performances.play(entity, "sad.house_hungry", Facts.of("hungry"));
                 clearSource();
                 if (physicallyInside()) return start(Phase.LEAVE);
                 scoutTarget = null; return start(Phase.SCOUT);

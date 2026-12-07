@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.entity.presentation;
 
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.social.Temperament;
 
 /**
@@ -12,8 +11,6 @@ public final class WaitImpatienceRule {
     public static final double EARLY_SHARE = 0.50;
     public static final double SHARE_SPAN = 0.25;
 
-    public record Spec(String face, String line, YukkuriAction clip) {}
-
     private WaitImpatienceRule() {}
 
     /** Tick within {@code waitBudget} at which the impatience beat fires: earlier for an impatient body, later for a patient one. */
@@ -22,14 +19,10 @@ public final class WaitImpatienceRule {
         return Math.max(1, (int) Math.round(Math.max(1, waitBudget) * share));
     }
 
-    /** Face, dialogue event and fidget/look-around clip for the impatience beat, scaled in sharpness by {@code patient} (0..1); never escalates to puff. */
-    public static Spec spec(double patient) {
-        if (patient < Temperament.LOW35) {
-            return new Spec("down_angry", "wait_impatient", YukkuriAction.MOOD_FLICK);
-        }
-        if (patient < Temperament.TOP35) {
-            return new Spec("hmph", "wait_impatient", YukkuriAction.LOOK_AROUND);
-        }
-        return new Spec("pursed", "wait_quiet", YukkuriAction.LOOK_AROUND);
+    /** The band of the impatience beat, scaled in sharpness by {@code patient} (0..1): the row owns its face and clip. */
+    public static String band(double patient) {
+        if (patient < Temperament.LOW35) return "impatient";
+        if (patient < Temperament.TOP35) return "restless";
+        return "patient";
     }
 }

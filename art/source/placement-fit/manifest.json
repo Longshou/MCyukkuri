@@ -1381,12 +1381,12 @@
     },
     "remilia": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
-      "base_sha256": "d0cda4d73fcaf587e3a9fc5a66a8760f58d17ab93df5b9c81fae3a025bb1fec7",
+      "base_sha256": "e2839c87e55e155d8329e6522dc886b1d1989f98d6302c8742fe03c58eb16ef0",
       "unchanged": "Rounded hair crown with the mob cap ruffle resting on it."
     },
     "flandre": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-      "base_sha256": "a883a12055d5cf4827ef5ce2cbb09c90673981d9f31ed74bc9bdc3cef3a96709",
+      "base_sha256": "2c96852862755f3b8f7a0aa3f3a8c20aad2f501be73cef42980bbfe545172688",
       "unchanged": "Rounded hair crown with the mob cap ruffle resting on it."
     },
     "myon": {

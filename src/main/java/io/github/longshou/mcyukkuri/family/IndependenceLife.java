@@ -536,13 +536,13 @@ public final class IndependenceLife extends Goal {
             if (!attached && !Performances.play(entity, "joy.farewell_bless", Facts.of("farewell_bless"))) return;
             contact = 1;
             entity.mind().felt(EmotionEvent.COMFORTED);
-            if (attached) entity.showReaction("teary", "farewell_cry", FaceTier.Tier.SHORT);
+            if (attached) Performances.play(entity, "sad.farewell_cry", Facts.of("farewell_cry"));
             GameplayLog.event(entity, "independence", "see off answer child={} attached={} attachment={} attachmentScore={} late={} distance={}",
                     seeing, attached, t.attachment(), String.format(Locale.ROOT, "%.2f", t.attached()), late, entity.distanceTo(child));
         }
         // While the child walks away the attached one sobs where it stands.
         sobbing = attached && beat == Integer.MAX_VALUE;
-        if (beat == Integer.MAX_VALUE && contact == 1 && attached) { contact = 2; entity.showReaction("cry", "", FaceTier.Tier.MEDIUM); }
+        if (beat == Integer.MAX_VALUE && contact == 1 && attached) { contact = 2; Performances.play(entity, "sad.sob_as_child_leaves", Facts.of("")); }
     }
 
     private void seeOffEnded() {

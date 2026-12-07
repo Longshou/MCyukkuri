@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -128,7 +127,7 @@ final class FamilySeparation {
                 hungerDecision=1200;
                 float score=.55f*p.boldness()+.30f*p.intelligence()+.15f*(100-p.selfControl());
                 desperate=score>=45;
-                e.showReaction(desperate?"teary":"cry","hungry",FaceTier.Tier.MEDIUM);
+                Performances.play(e, "sad.infant_starvation", Facts.of("hungry").band(desperate?"desperate":"afraid"));
                 BirthStaging.caption(e,desperate?"饿极了，离开窝边自己寻找食物":"饿极了仍不敢独自找食物，继续呼唤亲油");
                 GameplayLog.event(e,"family","infant starvation decision accepted={} score={} threshold=45 nutrition={}",desperate,score,e.life().nutrition());
             }
@@ -152,7 +151,7 @@ final class FamilySeparation {
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
-                if(lost)e.showReaction("cry","lost_parent",FaceTier.Tier.MEDIUM);
+                if(lost)Performances.play(e, "sad.child_lost", Facts.of("lost_parent"));
                 else Performances.play(e,"joy.family_reunion",Facts.of("caregiver"));
                 if(lost){BirthStaging.tears(e);Headcount.cry(e);}else BirthStaging.affection(e);
                 GameplayLog.event(e,"family","child separation lost={} unease={} boldness={} sameNest={}",lost,e.mind().unease(),p.boldness(),sameNest);
@@ -176,10 +175,10 @@ final class FamilySeparation {
             int elapsed=searching.merge(id,20,Integer::sum);
             // A slave is kept in the pit and cannot go to the child: that worry stays at 不安 with its other pit pressures.
             pressure(.12f,o.entity().settlement().society().slave()?MindLife.UNEASY:o.entity().mind().breakpoint()-10,"missing_child");
-            if(elapsed==20){e.showReaction("teary","wait_family",FaceTier.Tier.MEDIUM);GameplayLog.event(e,"family","child search clock started child={} limit={}",id,searchLimit());}
+            if(elapsed==20){Performances.play(e, "sad.child_search_start", Facts.of("wait_family"));GameplayLog.event(e,"family","child search clock started child={} limit={}",id,searchLimit());}
             if(elapsed>=searchLimit()&&!o.glass().tracks(child)&&GlassSight.glassBetween(e,e.getEyePosition(),child)==null){
                 Bonds.sever(o.level(),e.getUUID(),e,child,"search_abandoned");searching.remove(id);
-                e.showReaction("teary","",FaceTier.Tier.MEDIUM);BirthStaging.caption(e,"搜寻太久，母油放弃寻找；断亲是双方的，孩子也不再认母油");
+                Performances.play(e, "sad.search_abandoned", Facts.of(""));BirthStaging.caption(e,"搜寻太久，母油放弃寻找；断亲是双方的，孩子也不再认母油");
                 if(o.target()==child&&o.task()==FamilyLife.Task.SEARCH)o.stop();
             }
         }

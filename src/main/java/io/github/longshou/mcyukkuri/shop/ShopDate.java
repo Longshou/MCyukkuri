@@ -207,7 +207,7 @@ public final class ShopDate implements IntPredicate {
             a.playAction("greet"); Performances.play(a, "joy.date_fond", Facts.of("date_fond"));
             b.playAction("greet"); Performances.play(b, "joy.date_fond", Facts.of("date_fond"));
         } else {
-            a.playAction("droop"); a.showReaction("teary", "", FaceTier.Tier.MEDIUM);
+            a.playAction("droop"); Performances.play(a, "sad.date_refused", Facts.of(""));
             b.showReaction("neutral", "", FaceTier.Tier.SHORT);
         }
         a.getLookControl().setLookAt(b, 30, 30); b.getLookControl().setLookAt(a, 30, 30);

@@ -146,7 +146,7 @@ public final class BegBite {
                 if (stand != null && SurfaceApproach.arrived(pet, stand)) {
                     var radial = stray.position().subtract(pet.position()).multiply(1, 0, 1).normalize();
                     var side = pet.position().add(radial.yRot((float) (Math.PI / 3)).scale(distance));
-                    if (stray.showReaction("teary", "", FaceTier.Tier.ofTicks(ClipMarkers.of(LOOK_AROUND.id()).length())))
+                    if (Performances.play(stray, "sad.beg_plead_again", Facts.of("")))
                         stray.speakCue("beg_plead_again");
                     walk(scene, Beat.CIRCLE, SurfaceApproach.floor(stray, side));
                 } else walkDeadline(level, scene, pet, "withdrawal_unreached");
@@ -221,7 +221,7 @@ public final class BegBite {
                     result = "asked_help";
                     GameplayLog.event(pet, "badge", "beg help reached human={} stray={}", human, stray.getUUID());
                     look(pet, live);
-                    if (pet.showReaction(HIDE_FACE, "teary", "", ClipMarkers.of(DROOP.id()).length(), FaceTier.Tier.ofTicks(ClipMarkers.of(DROOP.id()).length()))) pet.speakCue("beg_help");
+                    if (Performances.play(pet, "sad.beg_help", Facts.of(""))) pet.speakCue("beg_help");
                     if (drivenOff) pose(scene, Beat.LOOK, stray, YukkuriAction.WALK_LOOK_BACK, departureFace(), "", 1);
                     else if (SocialDisposition.contact(stray, live).wariness() < .5
                             && SocialDisposition.contact(stray, pet).response(false) == SocialDisposition.Response.DEFIANT) {
@@ -272,7 +272,7 @@ public final class BegBite {
         human = null;
         pose(scene, Beat.GUARD, pet, pet.life().personality().temperament().is(Gate.PATIENT) ? STAND_GROUND : PUFF,
                 SocialDisposition.selfEsteem(pet) >= 50 ? "cheek_puff" : "pursed", "beg_refuse", 2);
-        stray.showReaction(SHY, "teary_frown", "");
+        Performances.play(stray, "sad.stray_snubbed", Facts.of(""));
     }
 
     private void refusal(ServerLevel level, Scene scene, YukkuriEntity stray, YukkuriEntity pet) {
@@ -307,7 +307,7 @@ public final class BegBite {
             }
             case SNATCH -> {
                 snatch = true;
-                stray.showReaction("angry", "", FaceTier.Tier.ofTicks(ClipMarkers.of(LOOK_AROUND.id()).length()));
+                Performances.play(stray, "anger.beg_snatch", Facts.of(""));
                 contact(scene, stray, pet);
             }
         }
@@ -377,7 +377,7 @@ public final class BegBite {
             if (chase == null && gap(pet, stray) >= distance) {
                 chase = SurfaceApproach.floor(pet, stray.position().add(pet.position().subtract(stray.position())
                         .multiply(1, 0, 1).normalize().scale(distance)));
-                if (chase != null && pet.showReaction("angry", "", FaceTier.Tier.ofTicks(ClipMarkers.of(DROOP.id()).length()))) {
+                if (chase != null && Performances.play(pet, "anger.beg_chase", Facts.of(""))) {
                     pet.speakCue("beg_chase");
                 }
             }

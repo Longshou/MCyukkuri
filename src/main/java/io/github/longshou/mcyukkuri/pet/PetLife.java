@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.badge.BadgeRequirements;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
@@ -392,7 +391,7 @@ public final class PetLife {
         // A pet that dreads its owner (not merely a distant one) hangs back whatever its attachment.
         double dread = SocialDisposition.ownerDread(animal, person.getUUID());
         if (dread < OwnerFear.REFUGE_DREAD && wariness < .50 && (neglect >= 30 || animal.getRandom().nextDouble() < chance)) return person;
-        animal.showReaction("side_teary", declinedWelcome(dread), FaceTier.Tier.SHORT);
+        Performances.play(animal, "sad.owner_return_declined", Facts.of(declinedWelcome(dread)));
         animal.life().deferSocial(600);
         GameplayLog.event(animal, "pet", "owner return declined owner={} wariness={} dread={} approachChance={}", person.getUUID(), wariness, dread, chance);
         GameplayLog.event(animal, "greet", "welcome owner={} kind={} dread={} attachment={}", person.getUUID(),
@@ -478,7 +477,7 @@ public final class PetLife {
         }
         if (neglect > 0 && --searchClock <= 0) {
             searchClock = 2400 + animal.getRandom().nextInt(2400);
-            if (calm()) { var clip = animal.getRandom().nextBoolean() ? YukkuriAction.LOOK_AROUND : YukkuriAction.DROOP; animal.mind().perform(clip.id(), clip.durationTicks()); animal.mind().felt(EmotionEvent.SEPARATED); animal.showReaction("teary", "lost_parent", FaceTier.Tier.MEDIUM); }
+            if (calm()) { var clip = animal.getRandom().nextBoolean() ? YukkuriAction.LOOK_AROUND : YukkuriAction.DROOP; animal.mind().perform(clip.id(), clip.durationTicks()); animal.mind().felt(EmotionEvent.SEPARATED); Performances.play(animal, "sad.search_lost_parent", Facts.of("lost_parent")); }
         }
     }
     /** Called by WildEvents.abandon before the owner is cleared. A worn badge stays on but its registry entry is void. */
@@ -529,7 +528,7 @@ public final class PetLife {
         if (grade != BadgeGrade.NONE) voidBadge = true;
         neglect = 0; neglectClock = 0; searchClock = 0; ownerAbsence = 0; noticeSent = false;
         animal.mind().felt(EmotionEvent.SEPARATED);
-        animal.showReaction("teary", "lost_parent", FaceTier.Tier.MEDIUM);
+        Performances.play(animal, "sad.owner_abandoned", Facts.of("lost_parent"));
     }
     private void tickAbandoned() {
         if (joyDelay > 0 && --joyDelay == 0) { animal.playAction("joy_jump"); Performances.play(animal, "joy.owner_reunion", Facts.of("hello")); }
@@ -571,7 +570,7 @@ public final class PetLife {
                 }
             } else {
                 animal.mind().felt(EmotionEvent.SEPARATED);
-                animal.showReaction(YukkuriAction.DROOP, "cry", "lost_parent", 100, FaceTier.Tier.MEDIUM);
+                Performances.play(animal, "sad.child_lost_plea", Facts.of("lost_parent"));
             }
         }
 

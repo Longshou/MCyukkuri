@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -101,7 +103,7 @@ public final class CommunityRules {
         commons.note(now, "offence_" + offence.id, offender.getUUID(), (detail == null ? "" : detail) + (witness == null ? "" : " seen_by " + witness.getUUID().toString().substring(0, 8)));
         if (witness != null) {
             witness.getLookControl().setLookAt(offender, 25, 25);
-            witness.showReaction("angry", "heard", FaceTier.Tier.SHORT);
+            Performances.play(witness, "anger.rule_witnessed", Facts.of("heard"));
             witness.mind().add(offence.base >= 4 ? 10 : 2, "rule_broken");
         }
         SettlementData.get(level).setDirty();
@@ -152,10 +154,10 @@ public final class CommunityRules {
             commons.note(now, "sanction", stranger.getUUID(), "hatless intruder x" + times);
         } else {
             if (times >= 2) commons.note(now, "sanction_deferred", stranger.getUUID(), "hatless intruder x" + times);
-            member.showReaction("angry", "settlement_drive", FaceTier.Tier.MEDIUM);
+            Performances.play(member, "anger.hatless_intruder", Facts.of("settlement_drive"));
             stranger.frightenFrom(member);
             stranger.mind().felt(EmotionEvent.SOCIAL_HURT, 10, "driven_off:" + member.getUUID() + ":" + now);
-            stranger.showReaction("teary", "settlement_hurt", FaceTier.Tier.MEDIUM);
+            Performances.play(stranger, "sad.driven_off", Facts.of("settlement_hurt"));
             commons.note(now, "driven_" + Offence.HATLESS.id, stranger.getUUID(), "by " + member.getUUID().toString().substring(0, 8) + " x" + times);
         }
         SettlementData.get(level).setDirty();
@@ -235,7 +237,7 @@ public final class CommunityRules {
         if (entity.life().personality().temperament().is(Gate.KEEPS_RULE)) {
             if (now - s.lastBlocked > 2400) {
                 s.lastBlocked = now;
-                entity.showReaction("teary", "rule_blocked", FaceTier.Tier.MEDIUM);
+                Performances.play(entity, "sad.rule_blocked", Facts.of("rule_blocked"));
                 commons.note(now, "birth_refrained", entity.getUUID(), famine ? "famine" : "limit " + commons.birthLimit);
                 SettlementData.get(level).setDirty();
             }

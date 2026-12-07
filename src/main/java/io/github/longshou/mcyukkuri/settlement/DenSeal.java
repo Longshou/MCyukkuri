@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.component.Interrupt;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyDutyMath;
@@ -573,7 +572,7 @@ public final class DenSeal {
             callee = residents(level, home).stream().min(Comparator.comparingInt(this::rank)
                     .thenComparingInt(other -> -y.life().personality().trust(other.getUUID()))).orElse(null);
             var kin = callee == null ? null : SpeciesLife.kinAddress(y, callee);
-            y.showReaction("teary", kin == null ? "wait_family" : SpeechAddress.kin(kin), FaceTier.Tier.ofTicks(callLength()));
+            Performances.play(y, "sad.den_call", Facts.of(kin == null ? "wait_family" : SpeechAddress.kin(kin)));
             GameplayLog.event(y, "home", "den call caller={} callee={} relation={} patience={}", y.getUUID(),
                     callee == null ? null : callee.getUUID(), kin, patience);
         }

@@ -104,9 +104,9 @@ public final class GroupCards {
         boolean sleeping = owner.life().isSleeping();
         if (sleeping) s.responses = 1; // the owner has taken its bed; waking ends the bar
         if (!sleeping && (s.phaseTicks == 1 || s.phaseTicks % 200 == 100)) {
-            owner.showReaction("angry", "mine", FaceTier.Tier.MEDIUM);
+            Performances.play(owner, "anger.nest_mine", Facts.of("mine"));
             owner.mind().feeling().begin(EmotionCourse.Kind.RAGE, .3f, all.getFirst().getUUID(), owner.blockPosition());
-            all.getFirst().showReaction("teary", "wait_turn", FaceTier.Tier.MEDIUM);
+            Performances.play(all.getFirst(), "sad.quarrel_wait", Facts.of("wait_turn"));
             for (int i = 1; i < all.size(); i++) all.get(i).showReaction("neutral", "shy", FaceTier.Tier.SHORT);
         }
         if (s.phaseTicks % 100 == 50) for (var kin : all) relations.relate(kin.getUUID(), owner.getUUID(), -2);
@@ -115,7 +115,7 @@ public final class GroupCards {
         for (var kin : all) regard += relations.affinity(kin.getUUID(), owner.getUUID());
         release(all);
         if (regard < 0) {
-            owner.mind().felt(EmotionEvent.COMFORTED); owner.showReaction("teary", "", FaceTier.Tier.MEDIUM); // a tearful apology: no line fits, and "so happy" is not it
+            owner.mind().felt(EmotionEvent.COMFORTED); Performances.play(owner, "sad.apology_tears", Facts.of("")); // a tearful apology: no line fits, and "so happy" is not it
             for (var kin : all) relations.relate(kin.getUUID(), owner.getUUID(), 4);
             Performances.play(all.getFirst(), "joy.cards_share", Facts.of("share"));
             WildEvents.finish(level, s, Phase.COMPLETE, "apologized_and_shared");

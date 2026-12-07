@@ -1109,6 +1109,22 @@ def state(action, t, c, height):
         r = [-1., c['yaw']*math.sin(ph), c['roll']*math.sin(ph+1.2)]
         sq = math.sin(2*ph+.5); s = [1+.04*sq, 1-.06*sq, 1+.04*sq]
         q = bump((t % (d/2))/(d/2)); lift = c['hop_ratio']*height*q; shift[0] = c['shift']*height*math.sin(ph+.4)
+    elif action == 'pinned_struggle':
+        # Held flat under a predator's weight (predator_mantle 2.4 s cycle): sustained heavy downward squash (sy 0.640..0.683,
+        # zero hop/lift, vertical heave tightly matched to predator_mantle's 0.00..0.46 lift), frantic asymmetric yaw/roll
+        # straining during guarding glances (0.72..1.24, 1.84..2.28), and crushed flattest on re-press clamps (0.36, 1.48).
+        press = pinned_press(t, d)
+        s = [1.150+.045*press, .685-.045*press, 1.130+.035*press]
+        pitch = -3.6*press - .4*(1.-press)
+        yaw = keyed(t, [(0., -4.), (.18, 11.), (.36, 14.), (.52, 9.), (.72, -16.), (.90, 15.),
+                        (1.08, -17.), (1.24, 12.), (1.48, -13.), (1.66, -8.), (1.86, 16.), (2.04, -15.), (2.22, 11.), (d, -4.)])
+        roll = keyed(t, [(0., .6), (.18, -1.6), (.36, -2.2), (.54, -1.2), (.76, 2.2), (.96, -2.1),
+                         (1.14, 2.2), (1.30, -1.4), (1.48, 2.2), (1.66, 1.2), (1.88, -2.2), (2.06, 2.1), (2.24, -1.4), (d, .6)])
+        r = [pitch, yaw, roll]
+        shift[0] = height*keyed(t, [(0., -.006), (.20, .020), (.36, .012), (.54, .006), (.74, -.026), (.94, .024),
+                                    (1.10, -.026), (1.26, .018), (1.48, -.012), (1.66, -.006), (1.88, .026), (2.06, -.024), (2.24, .016), (d, -.006)])
+        shift[1] = height*keyed(t, [(0., -.004), (.18, -.016), (.36, .010), (.54, .006), (.84, -.024), (1.06, -.028),
+                                    (1.24, -.018), (1.48, .010), (1.66, .006), (1.94, -.024), (2.14, -.026), (d, -.004)])
     elif action == 'basket_in':
         s, lift, e = hop(t, 0, .3, .6, .8, height*c['hop_ratio'])
         shift[1] = -c['reach']*height*smooth((t-.3)/.3); r[0] = c['lean']*e
@@ -1777,6 +1793,41 @@ def family_braid_tracks(model, action, samples, keys, root, hat, c):
     return out
 
 
+def pinned_press(t, d=2.4):
+    """Normalized top-down pin weight [0..1] synchronized with predator_mantle's press_a (0.36) and press_b (1.48)."""
+    return keyed(t % d if d > 0 else t, [
+        (0.00, 0.45), (0.16, 0.20), (0.36, 1.00), (0.54, 0.88),
+        (0.80, 0.12), (1.06, 0.05), (1.24, 0.18), (1.48, 1.00),
+        (1.66, 0.88), (1.92, 0.12), (2.14, 0.08), (d, 0.45),
+    ])
+
+
+def headwear_press_tracks(model, samples, c):
+    """Declarative headwear compression or droop under top-down pin weight (`headwear_press`)."""
+    hp = c.get('headwear_press')
+    if not hp:
+        return []
+    names = {b['name']: i for i, b in enumerate(model['bones'])}
+    d, loop = c['duration'], c['loop']
+    tracks = []
+    for bone, spec in hp.items():
+        if bone not in names:
+            continue
+        bi = names[bone]
+        for ch in ('position', 'rotation', 'scale'):
+            if ch not in spec:
+                continue
+            slack_v, press_v = spec[ch]['slack'], spec[ch]['press']
+            rows = []
+            for t in samples:
+                p = pinned_press(t, d)
+                rows.append([round(t, 8), *[round(lerp(a, b, p), 5) for a, b in zip(slack_v, press_v)]])
+            if loop:
+                rows[-1][1:] = rows[0][1:]
+            tracks.append({'bone': bi, 'channel': ch, 'keys': rows})
+    return tracks
+
+
 def predator_wing_tracks(model, action, samples, c):
     """Articulated wing and crystal tracks for predator species (Remilia/Flandre) when declared by `predator_wings`."""
     pw = c.get('predator_wings')
@@ -1899,7 +1950,10 @@ def faces(cfg, c, ident):
         for f in [face]+cfg['face_fallback'].get(face, [])+['neutral']:
             if (folder/f'{f}.png').exists(): return f
         raise FileNotFoundError(f'{ident}: no texture for {face}')
+    known = json.loads((ROOT/'standards/yukkuri-library/expressions/registry.json').read_text(encoding='utf-8'))['faces']
     for start, end, face in c['faces']:
+        # A face the registry does not know would silently resolve to neutral through the fallback below.
+        if face not in known: raise ValueError(f'{ident}: unknown face id {face!r} in a clip face timeline')
         out.append([start, end, resolve(face)])
     return out
 
@@ -1917,6 +1971,17 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
     """ground(scale, rotation) -> y offset that keeps the lowest visible point on the floor."""
     out = {}; ident = model['id']
     hat = runpy.run_path(str(Path(__file__).resolve().parent/'hat.py'))
+    root_pivot = np.array(model['bones'][root]['pivot'], dtype=float)
+    raw_verts = np.array(model['vertices'], dtype=float).reshape(-1, 8)
+    body_parts = [raw_verts[p['start']:p['start']+p['count'], :3] for p in model['parts'] if 'body_surface' in p['name']]
+    body_pts = np.unique(np.concatenate(body_parts), axis=0) if body_parts else None
+    body_floor = float(body_pts[:, 1].min()) if body_pts is not None else 0.0
+    def body_ground(scale, rot):
+        if body_pts is None: return ground(scale, rot)
+        x, y, z = map(math.radians, rot)
+        cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+        row = np.array([sz*cy, (sz*sy*sx+cz*cx), (sz*sy*cx-cz*sx)]) * scale
+        return float(body_floor - ((body_pts - root_pivot) @ row + root_pivot[1]).min())
     for name in cfg['clips']:
         base = resolve(cfg['clips'], name)
         if 'library_only' in cfg['clips'][name] or not applies(cfg, base['requires'], ident): continue  # library_only: authored, no runtime track
@@ -1950,12 +2015,13 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         keys = {'position': [], 'rotation': [], 'scale': []}
         for t in samples:
             s, r, lift, shift = state(c.get('motion', name), t, c, height)
-            support=0 if c.get('root_support') in ('free_water','shared_braid') else TOOLS['bank_support'](model,s,r,shift,c['stroke']['edge']) if c.get('root_support')=='bank' else ground(s,r)-carry_floor
+            support=0 if c.get('root_support') in ('free_water','shared_braid') else TOOLS['bank_support'](model,s,r,shift,c['stroke']['edge']) if c.get('root_support')=='bank' else body_ground(s,r) if c.get('root_support')=='body' else ground(s,r)-carry_floor
             for channel, value in (('position', [shift[0], support+lift, shift[1]]), ('rotation', r), ('scale', s)):
                 keys[channel].append([round(t, 8), *[round(x, 7) for x in value]])
         tracks = [{'bone': root, 'channel': ch, 'keys': k} for ch, k in keys.items()]
         tracks += flourish_tracks(model, name, samples, cfg, c)+family_braid_tracks(model, name, samples, keys, root, hat, c)
         tracks += predator_wing_tracks(model, name, samples, c)
+        tracks += headwear_press_tracks(model, samples, c)
         tracks += rump_dance_tracks(model, samples, c, height)
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)

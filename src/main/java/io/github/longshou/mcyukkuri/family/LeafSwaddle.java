@@ -1,5 +1,4 @@
 package io.github.longshou.mcyukkuri.family;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 import io.github.longshou.mcyukkuri.cognition.Ability;
@@ -152,16 +151,16 @@ public final class LeafSwaddle {
                 // The cost follows the soiled stage the wrap shows (wearBits), not the raw volume: a newborn's wrap is as unpleasant as a child's.
                 float stage = (float)Math.ceil(soil) + neglectStage() - 1;
                 life.changeHygiene(-stage); entity.mind().add(stage, "soiled_swaddle");
-                if (!life.isSleeping()) entity.showReaction("teary", "", FaceTier.Tier.SHORT); // nothing new leaked: discomfort only, the "leaked" line belongs to the soiling
+                if (!life.isSleeping()) Performances.play(entity, "sad.soiled_wrap", Facts.of("")); // nothing new leaked: discomfort only, the "leaked" line belongs to the soiling
             }
             GameplayLog.limited(entity, "family", "leaf_swaddle.wear", 2400,
                     "leaf swaddle wear soil={} hygiene={} -> {} unease={} -> {} friendliness={}", soil, hygiene, life.hygiene(),
                     unease, entity.mind().unease(), life.personality().friendliness());
         }
-        if (retaining() && entity.tickCount % 120 == 0) entity.showReaction("teary", "hurt", FaceTier.Tier.MEDIUM);
+        if (retaining() && entity.tickCount % 120 == 0) Performances.play(entity, "sad.swaddle_retention", Facts.of("hurt"));
         if (neglectStage() == 4 && entity.tickCount % EFFECT_TICKS == 0) entity.body().swaddleRetentionDamage();
         if (needsCare() && entity.tickCount % 120 == 0 && !life.isSleeping() && !entity.isPanicking()) {
-            entity.showReaction("teary", "need_toilet", FaceTier.Tier.SHORT);
+            Performances.play(entity, "sad.need_care", Facts.of("need_toilet"));
             GameplayLog.limited(entity, "family", "leaf_swaddle.waiting", 1200,
                     "leaf swaddle waiting for care soil={} bladder={} hygiene={} vehicle={}", soil, life.bowel(), life.hygiene(),
                     entity.getVehicle() == null ? null : entity.getVehicle().getUUID());
@@ -192,7 +191,7 @@ public final class LeafSwaddle {
             life.releaseIntoWrap(); soil+=volume;
             logStageChange(previousStage);
             entity.mind().add(6, "soiled_swaddle");
-            entity.showReaction("teary", "leak", FaceTier.Tier.MEDIUM);
+            Performances.play(entity, "sad.wrap_soiled", Facts.of("leak"));
             GameplayLog.event(entity, "family", "leaf swaddle soiled cause={} volume={} -> {} bladder={} -> {} hygiene={} -> {}",
                     cause, before, soil, bladder, life.bowel(), hygiene, life.hygiene());
             return true;
@@ -205,7 +204,7 @@ public final class LeafSwaddle {
         }
         life.releaseIntoWrap(); life.changeHygiene(-10);
         entity.mind().add(8, "soiled_swaddle");
-        entity.showReaction("teary", "leak", FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "sad.wrap_overflow", Facts.of("leak"));
         GameplayLog.event(entity, "family", "leaf swaddle overflowed cause={} soil={} bladder={} -> {} hygiene={} -> {} dropped=1",
                 cause, soil, bladder, life.bowel(), hygiene, life.hygiene());
         return true;

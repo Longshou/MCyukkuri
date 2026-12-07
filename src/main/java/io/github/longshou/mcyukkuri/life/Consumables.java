@@ -1,7 +1,8 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.MCYukkuri;
@@ -68,7 +69,7 @@ public final class Consumables {
             }
             if(!InteractionDispatch.requireHarmContact(player,entity,3,"dose"))return InteractionResult.FAIL;
             if(!entity.life().beginDose(stack.copyWithCount(1),player.getUUID(),!player.getAbilities().instabuild&&bottled(stack))){
-                entity.showReaction("cheek_puff","refuse",FaceTier.Tier.SHORT);
+                Performances.play(entity, "anger.dose_refuse", Facts.of("refuse"));
                 InteractionDispatch.refuse(player,entity,"dose","condition");
                 return InteractionResult.FAIL;
             }

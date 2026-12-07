@@ -230,7 +230,7 @@ public final class OperationLife {
         }
         if (returned && released == Pose.VIBRATE)
         if (SocialDisposition.selfEsteem(entity) >= 50) Performances.play(entity, "joy.feel_valued", Facts.of(""));
-        else entity.showReaction("puff", "", FaceTier.Tier.SHORT);
+        else Performances.play(entity, "anger.release_puff", Facts.of(""));
         return returned;
     }
     private void reactToPinExtracted(LivingEntity actor, int pinElapsed) {
@@ -438,7 +438,7 @@ public final class OperationLife {
             if(action.shears())player.getMainHandItem().hurtAndBreak(1,player,EquipmentSlot.MAINHAND);
             switch(action){
                 case STERILIZE -> {
-                    entity.forceReaction("blank_cry", "", FaceTier.Tier.MEDIUM);
+                    Performances.play(entity, "sad.sterilized", Facts.of(""));
                     message(player,"sterilized");
                 }
                 case ABANDON -> message(player,"abandoned");
@@ -698,7 +698,7 @@ public final class OperationLife {
             if(table==null)moveTo(anchor);
             if(pose==Pose.VIBRATE&&elapsed%20==0){entity.family().stimulate();entity.life().spendNutrition(.5f);}
             if (pose == Pose.VIBRATE && elapsed == ROTOR_PLEA)
-                entity.showReaction(entity.life().personality().temperament().is(Gate.SHARP) ? "tongue_cry" : "sukkiri_squeeze", "", FaceTier.Tier.ofTicks(remaining));
+                Performances.play(entity, "sad.rotor_plea", Facts.of("").band(entity.life().personality().temperament().is(Gate.SHARP) ? "sharp" : "calm"));
         }else if(pose==Pose.ROLL){
             var forward=entity.position().subtract(actor.position()).multiply(1,0,1).normalize();
             Motor.move(entity,forward.scale(.045).add(0,-.04,0),"operation_roll");
@@ -816,7 +816,7 @@ public final class OperationLife {
         entity.syncOperationWound(null);
         entity.getNavigation().stop();
         if (recover && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.isPanicking() && entity.hurtTime == 0)
-            entity.showReaction("teary", "", FaceTier.Tier.SHORT);
+            Performances.play(entity, "sad.released_from_hand", Facts.of(""));
         if (holder instanceof LivingEntity hand) {
             // It sobs as it drops from the hand (the cry its parent hears, Cue.RELEASED_CRY).
             entity.speak("kin_released_sob");

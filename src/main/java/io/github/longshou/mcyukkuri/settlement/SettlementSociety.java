@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -156,10 +155,10 @@ public final class SettlementSociety {
             data.assign(group,record,observer.getUUID(),now+1200);
         }
         observer.getLookControl().setLookAt(entity, 25, 25);
-        observer.showReaction("angry", event, FaceTier.Tier.MEDIUM);
+        Performances.play(observer, "anger.role_drive", Facts.of(event));
         if (record.role == SettlementData.Role.UNUN_SLAVE) entity.mind().feltSlavePressure(EmotionEvent.SUBMITTED);
         else entity.mind().felt(EmotionEvent.SOCIAL_HURT);
-        entity.showReaction("teary", record.role == SettlementData.Role.UNUN_SLAVE ? "settlement_submit" : "settlement_hurt", FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "sad.settlement_hurt", Facts.of(record.role == SettlementData.Role.UNUN_SLAVE ? "settlement_submit" : "settlement_hurt"));
         // The rejected one withdraws from the one who turned on it (a slave is sent to the pit instead).
         if (record.role != SettlementData.Role.UNUN_SLAVE) entity.frightenFrom(observer);
         data.setDirty();
@@ -188,14 +187,14 @@ public final class SettlementSociety {
             for (var witness : witnesses) {
                 witness.getLookControl().setLookAt(slave, 25, 25);
                 // The assignment speech was made once, when the slave was appointed; each excretion gets one short order from one witness.
-                witness.showReaction("angry", ordered ? "" : "pit_order", FaceTier.Tier.MEDIUM);
+                Performances.play(witness, "anger.pit_order", Facts.of(ordered ? "" : "pit_order"));
                 ordered = true;
                 YukkuriWorldData.get(level()).relate(witness.getUUID(), slave.getUUID(), -1);
             }
             float before = slave.life().hygiene();
             slave.life().changeHygiene(-3);
             slave.mind().feltSlavePressure(EmotionEvent.SUBMITTED);
-            slave.showReaction("teary", "", FaceTier.Tier.MEDIUM); // it already answered the assignment
+            Performances.play(slave, "sad.pit_mockery", Facts.of("")); // it already answered the assignment
             GameplayLog.event(slave, "settlement", "pit mockery witnesses={} excretor={} hygiene={} -> {}", witnesses.size(), entity.getUUID(),
                     before, slave.life().hygiene());
         }

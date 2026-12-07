@@ -1,13 +1,13 @@
 package io.github.longshou.mcyukkuri.headwear;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -240,7 +240,9 @@ public final class Sanction extends Goal {
             if (distance > 9 || !entity.hasLineOfSight(target)) { if (ticks % 10 == 1) entity.life().navigate(target.blockPosition(), 1.15, false); return; }
             declared = true; declareTicks = 30; entity.getNavigation().stop();
             String declareLine = reason.equals("monster") ? "hatless_monster" : hatlessReason() ? "hatless_sanction" : "settlement_drive";
-            if (entity.showReaction("fierce", declareLine, FaceTier.Tier.MEDIUM)) entity.beat("sanction_declare", "fierce", declareLine);
+            var declare = Facts.of(declareLine);
+            if (Performances.play(entity, "anger.sanction_declare", declare))
+                entity.beat("sanction_declare", Performances.face("anger.sanction_declare", declare), declareLine);
             // The anger starts with the declaration and carries through the acts (a huff about the accused, below being scorned).
             entity.mind().feeling().begin(EmotionCourse.Kind.RAGE, .3f, target.getUUID(), entity.blockPosition());
             Provocation.puffAt(entity, target);
@@ -260,7 +262,7 @@ public final class Sanction extends Goal {
         target.life().personality().relationshipChanged(entity.getUUID(), -5, 0);
         relations.relate(entity.getUUID(), target.getUUID(), -2);
         if (acts >= ACTS) { driveOff(); return; }
-        entity.showReaction("fierce", "", FaceTier.Tier.SHORT);
+        Performances.play(entity, "anger.sanction_act", Facts.of(""));
         String what;
         float healthBefore = target.getHealth();
         boolean transferred = false;
@@ -308,7 +310,9 @@ public final class Sanction extends Goal {
     }
     private void driveOff() {
         String line = hatlessReason() ? "hatless_sanction_drive" : "settlement_drive";
-        if (entity.showReaction("fierce", line, FaceTier.Tier.MEDIUM)) entity.beat("sanction_drive", "fierce", line);
+        var drive = Facts.of(line);
+        if (Performances.play(entity, "anger.sanction_drive", drive))
+            entity.beat("sanction_drive", Performances.face("anger.sanction_drive", drive), line);
         boolean resisted = target.respondToBullying(entity);
         target.mind().add(3, "drive_off_attempt");
         PunishmentReaction.peer(target, entity, "drive_off", false);
@@ -332,7 +336,7 @@ public final class Sanction extends Goal {
             GameplayLog.event(entity, "sanction", "executor ended target={} reason={} roundComplete={} targetAlive={} targetDying={} targetHealth={} acts={}",
                     victim.getUUID(), why, done, victim.isAlive(), victim.body().dying(), victim.getHealth(), performed);
         }
-        if (done && entity.isAlive()) entity.showReaction(YukkuriAction.MOOD_FLICK, "fierce", "", 60, FaceTier.Tier.SHORT);
+        if (done && entity.isAlive()) Performances.play(entity, "anger.sanction_done", Facts.of(""));
         return false;
     }
 }

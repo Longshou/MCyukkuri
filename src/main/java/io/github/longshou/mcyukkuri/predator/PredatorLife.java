@@ -1,5 +1,4 @@
 package io.github.longshou.mcyukkuri.predator;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.Task;
@@ -1102,7 +1101,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (!releasePrey(null)) return;
             GameplayLog.event(animal,"predator","prey delivered beside grounded young child={} feet={}",child.getUUID(),feet);
         } else {
-            animal.showReaction("teary","caregiver",FaceTier.Tier.SHORT);
+            Performances.play(animal, "sad.land_beside_child", Facts.of("caregiver"));
             GameplayLog.event(animal,"predator","landed beside grounded young child={} feet={}",child.getUUID(),feet);
         }
         stop();
@@ -1338,7 +1337,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
 
     private void screech(LivingEntity target) {
-        animal.showReaction("angry", Behaviors.PREDATOR_SCREECH, FaceTier.Tier.ofTicks(YukkuriAction.PUFF.durationTicks()));
+        Performances.play(animal, "anger.predator_screech", Facts.of(Behaviors.PREDATOR_SCREECH));
         animal.getLookControl().setLookAt(target, 30, 30);
         GameplayLog.event(animal, "predator", "territory screech target={} boldness={}",
                 target.getUUID(), animal.life().personality().boldness());
@@ -2596,7 +2595,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         double shove = 0;
         if (goesOn) {
             shove = Motor.shove(animal, target, "predator_swat");
-            if (accepted) target.showReaction(YukkuriAction.STARTLE, "impact_teary", "hurt_plea");
+            if (accepted) Performances.play(target, "sad.struck_plea", Facts.of("hurt_plea"));
             else Performances.play(target, "fear.struck", Facts.of("afraid"));
         }
         GameplayLog.event(animal, "predator", "swat impact prey=#{} uuid={} accepted={} damage={} health={} -> {} alive={} shove={} distance={}",

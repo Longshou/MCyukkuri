@@ -412,7 +412,8 @@ public final class YukkuriLife {
         interrupt();
         if (entity.house().sleeping()) entity.house().stop();
         scoldWokeAt = entity.level().getGameTime();
-        entity.forceReaction(startled ? "surprise" : "down_angry", startled ? "wake_startle" : "wake_grumpy", FaceTier.Tier.MEDIUM);
+        if (startled) entity.forceReaction("surprise", "wake_startle", FaceTier.Tier.MEDIUM);
+        else Performances.play(entity, "anger.wake_grumpy", Facts.of("wake_grumpy"));
     }
 
     public void wakeForService() {
@@ -1152,8 +1153,8 @@ public final class YukkuriLife {
         marks.washed();
         personality.washed(player);
         switch (response) {
-            case GUARDED -> entity.showReaction(YukkuriAction.TREMBLE, "teary", "");
-            case DEFIANT -> entity.showReaction(YukkuriAction.STRUGGLE, "angry", "wash_refuse");
+            case GUARDED -> Performances.play(entity, "sad.wash_refused_guarded", Facts.of(""));
+            case DEFIANT -> Performances.play(entity, "anger.wash_refuse", Facts.of("wash_refuse"));
             case GRATEFUL -> Performances.play(entity, "joy.thank_help", Facts.of("request_thanks"));
             default -> Performances.play(entity, "joy.wash_joy", Facts.of("washed"));
         }
@@ -1798,7 +1799,7 @@ public final class YukkuriLife {
                                 hygiene = Math.max(0,hygiene-20);
                                 entity.pet().lessons().performed(Ability.TOILET, false);
                             }
-                            if(toiletAccident)entity.showReaction("teary","",FaceTier.Tier.SHORT); // an accident is not relief
+                            if(toiletAccident)Performances.play(entity, "sad.toilet_accident", Facts.of("")); // an accident is not relief
                             else Performances.play(entity,"joy.toilet_done",Facts.of("toilet_done"));
                             if (toiletPit) {
                                 entity.settlement().society().pitExcreted();
@@ -2115,14 +2116,15 @@ public final class YukkuriLife {
                 if (lastWarn == null || now - lastWarn >= occupant.personality.waitingTicks()) {
                     SurfaceApproach.face(other, SurfaceApproach.yaw(other.position(), entity.position()));
                     other.getLookControl().setLookAt(entity, 30, 30);
-                    occupant.dishPuffing = other.showReaction(YukkuriAction.PUFF, "angry", "mine", 60, FaceTier.Tier.SHORT);
+                    occupant.dishPuffing = Performances.play(other, "anger.dish_guard", Facts.of("mine"));
                     // The warning is a directed puff: the approacher answers it by its own stats (it may back off, puff back or run).
                     if (occupant.dishPuffing) { occupant.dishWarnedAt.put(entity.getUUID(), now); answered = Provocation.puffAt(other, entity); }
                 }
                 if (answered.equals("flee") || answered.equals("puff_back") || answered.equals("attack")) { stopGoal(); return true; }
                 var waiting = personality.temperament();
                 if (answered.equals("none") || answered.equals("danger_first"))
-                    entity.showReaction(waiting.is(Gate.WARY) ? "teary" : waiting.is(Gate.BOLDISH) ? "cheek_puff" : "neutral", "dish_wait_timid", FaceTier.Tier.ofTicks(queueBudget));
+                    Performances.play(entity, "sad.dish_wait",
+                            Facts.of("dish_wait_timid").band(waiting.is(Gate.WARY) ? "wary" : waiting.is(Gate.BOLDISH) ? "boldish" : "plain"));
                 GameplayLog.event(other, "meal", "supply guarded supply={} kind={} guard={} approacher={} reason={}", targetBlock,
                         supply == SupplyGuard.WATER ? "water" : "bowl", other.getUUID(), entity.getUUID(), traits.is(Gate.HARSH) ? "harsh" : "need");
             }
@@ -2138,7 +2140,7 @@ public final class YukkuriLife {
         pursuitTicks--;
         if (++queueTicks >= queueBudget) {
             var waiting = personality.temperament();
-            entity.showReaction(waiting.is(Gate.WARY) ? "teary" : "neutral", "", FaceTier.Tier.SHORT);
+            Performances.play(entity, "sad.dish_gave_up", Facts.of("").band(waiting.is(Gate.WARY) ? "wary" : "plain"));
             GameplayLog.event(entity, "meal", "dish wait gave_up supply={} guard={} waited={}", targetBlock, guard.getUUID(), queueTicks);
             refuseDishRoute("dish_guarded");
             return true;
@@ -2899,7 +2901,7 @@ public final class YukkuriLife {
         boolean beaten = rival.isPresent() && !Contest.beats(entity, rival.get(), prize);
         if (beaten || !bed.canClaim(entity)) {
             var winner = beaten ? rival.get().getUUID() : bed.resident();
-            entity.showReaction(personality.temperament().is(Gate.WARY) ? "teary" : "cheek_puff","wait_turn",FaceTier.Tier.SHORT);
+            Performances.play(entity, "sad.bed_yielded", Facts.of("wait_turn").band(personality.temperament().is(Gate.WARY) ? "wary" : "boldish"));
             home.yieldedBed();
             GameplayLog.event(entity,"home","yielded contested bed nest={} rival={}",targetBlock,winner);
         } else if (!assignHome(GlobalPos.of(level().dimension(),targetBlock))) home.refusedApproach(bed);

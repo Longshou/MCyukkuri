@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
@@ -201,7 +202,7 @@ public final class SpeciesLife {
         String eventId = "vomit:" + now;
         if (slavePressure) entity.mind().feltSlavePressure(EmotionEvent.BITTER_TASTE, 3, eventId);
         else entity.mind().felt(EmotionEvent.BITTER_TASTE, 3, eventId);
-        entity.showReaction(YukkuriAction.COUGH_MUKYU, "teary", "", 80, FaceTier.Tier.MEDIUM); // gulping hungry made it sick, not a bitter taste
+        Performances.play(entity, "sad.gulp_sick", Facts.of("")); // gulping hungry made it sick, not a bitter taste
         return true;
     }
 

@@ -2,7 +2,8 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.intent.Conductor;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -201,14 +202,14 @@ final class OfferingAttendance implements TableauAttendee {
 
     private void tickOnlooker(YukkuriEntity e, YukkuriEntity p) {
         boolean devoted = Rules.devoted(pull);
-        YukkuriAction clip = devoted && e.life().personality().temperament().is(Gate.TIMID)
-                ? YukkuriAction.TREMBLE : YukkuriAction.DROOP;
-        String baseFace = devoted ? "teary" : "teary_frown";
+        boolean timid = devoted && e.life().personality().temperament().is(Gate.TIMID);
+        String band = devoted ? timid ? "devoted_timid" : "devoted" : "mild";
         if (devoted && !pleaded && p.offering().insisting()) {
             int delay = Rules.pleaDelay(e.distanceTo(p));
             if (p.offering().phaseTicks() >= delay && p.offering().claimWitnessPlea()) {
                 pleaded = true;
-                boolean shown = e.showReaction(clip, "blank_cry", "offer_witness_plea", 80, FaceTier.Tier.MEDIUM);
+                boolean shown = Performances.play(e, "sad.offer_witness_plea",
+                        Facts.of("offer_witness_plea").band(timid ? "devoted_timid" : "devoted"));
                 e.beat("offer_witness_plea", "blank_cry", "offer_witness_plea");
                 GameplayLog.event(e, "offering", "witness plea parent={} line=offer_witness_plea shown={} pull={}",
                         parent, shown, Math.round(pull * 100) / 100.0);
@@ -216,7 +217,8 @@ final class OfferingAttendance implements TableauAttendee {
             }
         }
         if (!e.hasReaction()) {
-            e.showReaction(clip, pleaded ? "blank_cry" : baseFace, "", 80, FaceTier.Tier.MEDIUM);
+            if (pleaded) Performances.play(e, "sad.offer_witness_plea", Facts.of("").band(timid ? "devoted_timid" : "devoted"));
+            else Performances.play(e, "sad.offer_onlooker", Facts.of("").band(band));
         }
     }
 

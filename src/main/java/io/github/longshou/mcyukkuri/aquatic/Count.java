@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.aquatic;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.Headcount;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Intent;
@@ -180,7 +182,7 @@ final class Count implements Intent {
         stage = Stage.FINISH;
         var at = headcount().lastSeen(target);
         boolean attached = owner.life().personality().attachment() >= 50;
-        owner.showReaction(attached ? "teary" : "hmph", attached ? "give_up_search" : "", FaceTier.Tier.MEDIUM);
+        Performances.play(owner, "sad.search_gave_up", Facts.of(attached ? "give_up_search" : "").band(attached ? "attached" : "cold"));
         long until = owner.level().getGameTime() + BACK_TICKS;
         return List.of(() -> at == null || afloat() ? null : new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), Vec3.atCenterOf(at)))),
                 () -> new Step.Wait(() -> owner.level().getGameTime() >= until, BACK_TICKS + 20, Behaviors.CALL_UNANSWERED));

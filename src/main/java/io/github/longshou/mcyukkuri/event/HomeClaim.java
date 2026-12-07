@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.event;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
@@ -26,7 +25,6 @@ import io.github.longshou.mcyukkuri.life.NestComfort;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.life.PetNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -434,16 +432,16 @@ public final class HomeClaim {
     }
     private static void quarrel(ServerLevel level, List<YukkuriEntity> alive) {
         var relations=YukkuriWorldData.get(level);
-        for (var y:alive) if (!y.family().adult()) y.showReaction("teary","hungry",FaceTier.Tier.SHORT);
+        for (var y:alive) if (!y.family().adult()) Performances.play(y, "sad.quarrel_child_hungry", Facts.of("hungry"));
         var adults=alive.stream().filter(y -> y.family().adult()).toList();
         if (adults.isEmpty()) return;
         var a=adults.get(ModRandom.world(level).nextInt(adults.size()));
-        a.showReaction("angry","mine",FaceTier.Tier.SHORT);
+        Performances.play(a, "anger.quarrel_mine", Facts.of("mine"));
         a.mind().feeling().begin(EmotionCourse.Kind.RAGE,.3f,null,a.blockPosition());
         var others=alive.stream().filter(y -> y!=a).toList();
         if (others.isEmpty()) return;
         var b=others.get(ModRandom.world(level).nextInt(others.size()));
-        if (b.family().adult()) { b.showReaction("angry","mine",FaceTier.Tier.SHORT); b.mind().feeling().begin(EmotionCourse.Kind.RAGE,.3f,null,b.blockPosition()); }
+        if (b.family().adult()) { Performances.play(b, "anger.quarrel_mine", Facts.of("mine")); b.mind().feeling().begin(EmotionCourse.Kind.RAGE,.3f,null,b.blockPosition()); }
         relations.relate(a.getUUID(),b.getUUID(),-6); relations.relate(b.getUUID(),a.getUUID(),-6); // [original]
     }
     private static void stage(ServerLevel level,Claim claim,Stage next){
@@ -629,15 +627,14 @@ public final class HomeClaim {
                 if (answer != Answer.CURSE) y.mind().felt(EmotionEvent.FRIGHTENED);
                 switch (answer) {
                     case CURSE -> {
-                        var stamp = YukkuriAction.STAMP;
-                        if (y.showReactionDelayed(stamp, "angry", line, ClipMarkers.of(stamp.id()).length(),
-                                1, null, spoken -> GameplayLog.event(y, "home-claim", "curse stamp spoken={}", spoken))
+                        if (Performances.play(y, "anger.curse_stamp", Facts.of(line).whenSpoken(
+                                spoken -> GameplayLog.event(y, "home-claim", "curse stamp spoken={}", spoken)))
                                 && !y.isPanicking()) SurfaceApproach.halt(y);
                     }
                     case FAREWELL -> {
-                        if (y.showReaction("teary", "", FaceTier.Tier.MEDIUM)) y.speakCue(line);
+                        if (Performances.play(y, "sad.home_farewell", Facts.of(""))) y.speakCue(line);
                     }
-                    case SHRUG -> y.showReaction("hmph", "", FaceTier.Tier.SHORT);
+                    case SHRUG -> Performances.play(y, "anger.ousted_shrug", Facts.of(""));
                 }
                 y.mind().feeling().wronged(actor.getUUID(), .5f, c.site.pos());
                 GameplayLog.event(y, "home-claim", "driven off member={} answer={} temper={}", id, answer, Ousting.temper(temperament));

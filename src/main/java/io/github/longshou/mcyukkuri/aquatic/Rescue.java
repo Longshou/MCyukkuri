@@ -2,7 +2,8 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
@@ -54,7 +55,7 @@ final class Rescue implements Intent {
         this.incident = incident;
         started = helper.level().getGameTime();
         // The one going for the faller says so before it moves (辫子救援：招呼落水的孩子).
-        helper.showReaction("teary", "braid_rescue_offer", FaceTier.Tier.SHORT);
+        Performances.play(helper, "sad.braid_rescue_offer", Facts.of("braid_rescue_offer"));
         GameplayLog.event(helper, "aquatic", "rescue start faller={} incident={}", faller.getUUID(), incident);
     }
 
@@ -202,14 +203,14 @@ final class Rescue implements Intent {
         private final YukkuriEntity parent, faller;
         private final String incident;
         private final long started, graceUntil;
-        private final String face;
+        private final boolean tearful;
 
         Watch(YukkuriEntity parent, YukkuriEntity faller, String incident, long graceUntil) {
             this.parent = parent; this.faller = faller; this.incident = incident; this.graceUntil = graceUntil;
             started = parent.level().getGameTime();
             // a cool parent only watches; an attached one cries
-            face = graceUntil == 0 || parent.life().personality().temperament().attached() >= .5 ? "teary" : "flick_dull";
-            parent.showReaction(face, null, FaceTier.Tier.ofTicks(TEARS));
+            tearful = graceUntil == 0 || parent.life().personality().temperament().attached() >= .5;
+            Performances.play(parent, "sad.water_watch", Facts.of("").band(tearful ? "attached" : "cool"));
             if (graceUntil == 0) GameplayLog.event(parent, "aquatic", "watch start faller={} incident={} reason=can_sail", faller.getUUID(), incident);
             else GameplayLog.event(parent, "aquatic", "rescue grace faller={} incident={} grace={}", faller.getUUID(), incident, graceUntil - started);
         }
@@ -226,7 +227,7 @@ final class Rescue implements Intent {
         private float yaw() { return SurfaceApproach.yaw(parent.position(), faller.position()); }
         private List<Supplier<Step>> derive() {
             return List.of(() -> new Step.Do(new Face(yaw())), () -> new Step.Wait(() -> {
-                if ((parent.level().getGameTime() - started) % TEARS == 0) parent.showReaction(face, null, FaceTier.Tier.ofTicks(TEARS));
+                if ((parent.level().getGameTime() - started) % TEARS == 0) Performances.play(parent, "sad.water_watch", Facts.of("").band(tearful ? "attached" : "cool"));
                 return satisfied() || Math.abs(Mth.wrapDegrees(yaw() - parent.yBodyRot)) > REFACE;
             }, (int) Math.max(1, deadline() - parent.level().getGameTime()), Behaviors.BOAT_REASSURE));
         }
