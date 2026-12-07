@@ -1377,7 +1377,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     /** A selected presentation row: a looped clip stays for the individual's hold, a one-shot clip plays its length and the face holds
      *  the row's tier; the line is the separate dialogue event and the row is the authority the arbiter shows. */
-    public boolean showPerformance(String moment, String face, String dialogue, Entity listener) {
+    public boolean showPerformance(String moment, String face, String dialogue, Entity listener,
+                                   java.util.function.Consumer<Boolean> onSpoken) {
         if (level().isClientSide) return false;
         boolean decorative = Moments.decorative(moment);
         if (decorative && ambientDropped(face)) return false;
@@ -1398,12 +1399,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         faceBound = Moments.bound(moment);
         int delay = Moments.delay(moment);
-        if (Moments.cue(moment)) speakCue(dialogue);
+        if (Moments.cue(moment)) said(onSpoken, speakCue(dialogue));
         else if (delay > 0) {
-            pendingSpeech = new DelayedCue(dialogue, reactionAction, null, ownerLine());
+            pendingSpeech = new DelayedCue(dialogue, reactionAction, onSpoken, ownerLine());
             pendingSpeechTicks = delay;
             pendingSpeechFloor = 0;
-        } else speakTo(reactionEvent, listener);
+        } else said(onSpoken, speakTo(reactionEvent, listener));
         if (decorative) decorate();
         return true;
     }

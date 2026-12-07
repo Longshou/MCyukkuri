@@ -12,7 +12,7 @@
 
 ## 原子与装配
 
-演出由几种原子装配而成，每种只在一处定义：脸在 `../expressions/registry.json`（`family` 情绪族、`situation` 身体情境、`rung` 梯子档位；B 帧跟随 A 帧、不另写），动作片段的长度、循环与标记点只由片段数据给出（`YukkuriAction` 不存时长与循环，读 `ClipMarkers`），片段能力门 `requires` 与回退 `base` 在 lore 配方里（见[世界观动作](../motions/variants/lore/README.md#制作与导出)），脸的停留三档范围与平静回落窗口在 `holds.json`（`FaceTier` 读它，Java 不写档位数字），覆盖级别在 `coverage.json`。装配（演出行）把片段、tempo、幅度、脸时间线与提示排成步骤，并写停留档、`lean` 与覆盖；代码只表达“什么情绪族、什么情境”和当时的事实，不写脸、片段、时长或档位的字面量。统一入口 `Performances.play(身体, 语义 ID, 事实)` 按事实词表选行并播放；形态缺少片段时依次退到片段的 `base`、族的默认行、idle 与族默认脸，目前只记一条 `presentation_fallback` 日志，不改变可见表现。
+演出由几种原子装配而成，每种只在一处定义：脸在 `../expressions/registry.json`（`family` 情绪族、`situation` 身体情境、`rung` 梯子档位；B 帧跟随 A 帧、不另写），动作片段的长度、循环与标记点只由片段数据给出（`YukkuriAction` 不存时长与循环，读 `ClipMarkers`），片段能力门 `requires` 与回退 `base` 在 lore 配方里（见[世界观动作](../motions/variants/lore/README.md#制作与导出)），脸的停留三档范围与平静回落窗口在 `holds.json`（`FaceTier` 读它，Java 不写档位数字），覆盖级别在 `coverage.json`。装配（演出行）把片段、tempo、幅度、脸时间线与提示排成步骤，并写停留档、`lean` 与覆盖；代码只表达“什么情绪族、什么情境”和当时的事实，不写脸、片段、时长或档位的字面量。统一入口 `Performances.play(身体, 语义 ID, 事实)` 按事实词表选行并播放；事实可附一个可选的台词结果回调，演出自己的台词真正说出（或确定说不出）时报告一次；形态缺少片段时依次退到片段的 `base`、族的默认行、idle 与族默认脸，目前只记一条 `presentation_fallback` 日志，不改变可见表现。
 
 覆盖按形态分级（用户 12-07 裁决）：完整形态要能播放自己能请求的每一行；家油与缩减体型（稀毛、歪脸、豆形）只要求共享基础动作与情绪族默认行，其余走回退链、不算缺口；水生专属动作只要求水生形态，其他形态不请求（由行为层判定）。`scripts/check_presentation.py --check` 检查脸的 family／rung 与 Java 情绪表一致、无完全相同的脸、`requires`／`base`、各形态片段与标签一致、语义 ID 的选择器可达（每个 ID 都有字面量调用、每个调用都有数据、每个 ID 以无 `when` 的末行收尾）、这三级覆盖和身体状态覆盖表，`--report` 打印各级数字；Java 侧 `check_architecture.py --only presentation-literal` 阻止共享层以外新增脸、tick、档位字面量，基线都在 `scripts/presentation_unified_allow.json`，只减不增。
 

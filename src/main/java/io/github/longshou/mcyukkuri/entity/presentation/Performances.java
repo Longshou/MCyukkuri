@@ -17,7 +17,8 @@ public final class Performances {
         String family = Moments.performanceFamily(semantic);
         String row = Moments.performanceRow(semantic, facts);
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
-        return body.showPerformance(row, Moments.face(row, 0, Moments.familyFace(family)), facts.line(), facts.listener());
+        return body.showPerformance(row, Moments.face(row, 0, Moments.familyFace(family)), facts.line(), facts.listener(),
+                facts.onSpoken());
     }
 
     /** One line per form and row (a missing clip is a data gap, not a per-call event). */

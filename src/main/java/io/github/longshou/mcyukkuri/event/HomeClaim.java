@@ -371,7 +371,10 @@ public final class HomeClaim {
     }
     public static void declareHome(YukkuriEntity speaker, BlockPos site) {
         String style = speaker.speechStyle();
-        if (Performances.play(speaker, "joy.declare_home", Facts.of("home_declare").band(style))) {
+        Facts facts = Facts.of("home_declare").band(style).whenSpoken(spoken -> GameplayLog.event(speaker, "home-claim",
+                "declared site={} spoken={} style={} clip={}", site, spoken, style,
+                speaker.reactionAction() == null ? "" : speaker.reactionAction().id()));
+        if (Performances.play(speaker, "joy.declare_home", facts)) {
             SurfaceApproach.halt(speaker);
             GameplayLog.event(speaker, "home-claim", "declaration started site={} style={} clip={}", site, style,
                     speaker.reactionAction() == null ? "" : speaker.reactionAction().id());
