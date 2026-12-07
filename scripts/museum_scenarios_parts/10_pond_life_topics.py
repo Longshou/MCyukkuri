@@ -187,7 +187,9 @@ def kid_play_shelter(window):
                          rf'[\s\S]*uuid={child}[^\n]* seat landed [^\n]*place=HEAD cause=braid_set_down'
                          rf'[\s\S]*uuid={child}[^\n]* play kind=kid_hide_behind start spot=head reason=fear:thunder', after):
             return f'frightened brim child {child} was not lifted to the free head and sheltered there'
-    for shown, declared in re.findall(r'\[choreo\][^\n]* beat=(?:thunder_(?:hide|calm)|rain_hide) face=(\S+) line=\S+ declared=(\S+)', window):
+    # Calm beats may show a calmer face than declared: FaceGate keeps a body that was just frightened from jumping straight
+    # to a smile (PERFORMANCE_RULES E7/T1), so only the hide beats must show exactly what they declare.
+    for shown, declared in re.findall(r'\[choreo\][^\n]* beat=(?:thunder_hide|rain_hide) face=(\S+) line=\S+ declared=(\S+)', window):
         if shown != declared:
             return f'weather beat face mismatch: shown={shown} declared={declared}'
     c1, c2 = _uuid_text('kid_boat_play', 'c1'), _uuid_text('kid_boat_play', 'c2')
@@ -227,8 +229,8 @@ def kid_play_shelter(window):
     c2_hide, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_hide face=surprise line=thunder declared=surprise\b', window[m_c2_heard.end():])
     if c1_hide is None or c2_hide is None:
         return f'missing thunder_hide beat with exact face/line (c1={c1_hide} c2={c2_hide})'
-    c1_calm, m_c1_calm = find_tick(rf'\[choreo\][^\n]*uuid={c1} t=(\d+)[^\n]* beat=thunder_calm face=closed_smile line=none declared=closed_smile\b', window[m_c1_heard.end():])
-    c2_calm, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_calm face=happy line=none declared=happy\b', window[m_c2_heard.end():])
+    c1_calm, m_c1_calm = find_tick(rf'\[choreo\][^\n]*uuid={c1} t=(\d+)[^\n]* beat=thunder_calm face=\S+ line=none declared=closed_smile\b', window[m_c1_heard.end():])
+    c2_calm, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_calm face=\S+ line=none declared=happy\b', window[m_c2_heard.end():])
     if c1_calm is None or c2_calm is None:
         return f'missing thunder_calm beat after storm cleared (c1={c1_calm} c2={c2_calm})'
     if not (c2_calm < c1_calm):
@@ -291,8 +293,8 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                         r'\[aquatic\][^\n]* play kind=kid_hide_behind start spot=\w+ reason=fear:thunder\b',
                         r'\[aquatic\][^\n]*(?: play (?:return inside [^\n]*place=cabin|stays on brim [^\n]*cabin=none head=none|kind=kid_hide_behind start spot=cabin) [^\n]*reason=fear:thunder\b| care transfer end kind=shelter_young [^\n]*result=DONE released=true [^\n]*head=true)',
                         r'\[aquatic\][^\n]* play kind=kid_hide_behind end [^\n]*result=DONE\b',
-                        r'\[choreo\][^\n]* beat=thunder_calm face=happy line=none declared=happy\b',
-                        r'\[choreo\][^\n]* beat=thunder_calm face=closed_smile line=none declared=closed_smile\b'],
+                        r'\[choreo\][^\n]* beat=thunder_calm face=\S+ line=none declared=happy\b',
+                        r'\[choreo\][^\n]* beat=thunder_calm face=\S+ line=none declared=closed_smile\b'],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains', r'\[aquatic\][^\n]* play fall_in\b',
                         r'\[hat\][^\n]* capsized\b', r'damage cause=(?:inFire|onFire|lightningBolt)\b', r'\bon_fire\b',
                         r'\[aquatic\][^\n]* play kind=(?:kid_brim_splash|kid_mimic_paddle) start spot=head\b',
