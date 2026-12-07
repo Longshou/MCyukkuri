@@ -7,11 +7,15 @@ failed retests and items ready for playtest, marking the items from that diff as
 """
 import argparse
 import difflib
+import functools
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+# The review server runs windowless (pythonw); without this every git call flashes a console window on the desktop.
+NO_WINDOW = {'creationflags': subprocess.CREATE_NO_WINDOW} if sys.platform == 'win32' else {}
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -34,15 +38,16 @@ APPEARANCE_POINTERS = ('待看页', '待你查看', '放映室')
 def main_root():
     """The main checkout (holds .local); a worktree shares its git directory."""
     common = subprocess.run(['git', '-C', str(HERE), 'rev-parse', '--path-format=absolute', '--git-common-dir'],
-                            capture_output=True, text=True, check=True).stdout.strip()
+                            capture_output=True, text=True, **NO_WINDOW, check=True).stdout.strip()
     return Path(common).parent
 
 
 ROOT = main_root()
 
 
+@functools.cache  # commit-addressed, so immutable; the review server reuses it across page loads
 def git_show(commit, path):
-    r = subprocess.run(['git', '-C', str(HERE), 'show', f'{commit}:{path}'], capture_output=True, text=True, encoding='utf-8')
+    r = subprocess.run(['git', '-C', str(HERE), 'show', f'{commit}:{path}'], capture_output=True, text=True, **NO_WINDOW, encoding='utf-8')
     if r.returncode:
         sys.exit(f'git show {commit}:{path} failed: {r.stderr.strip()}')
     return r.stdout
@@ -148,11 +153,12 @@ def resolve(item, current):
     return hits[0] if hits else None
 
 
+@functools.cache  # commit-addressed, so immutable; the review server reuses it across page loads
 def scene_ids_at(commit):
     listed = subprocess.run(
         ['git', '-C', str(HERE), 'ls-tree', '-r', '--name-only', commit, '--',
          'scripts/museum_scenarios.py', 'scripts/museum_scenarios_parts'],
-        capture_output=True, text=True, encoding='utf-8', check=True,
+        capture_output=True, text=True, **NO_WINDOW, encoding='utf-8', check=True,
     ).stdout.splitlines()
     paths = [p for p in listed if p.endswith('.py')] or ['scripts/museum_scenarios.py']
     return {sid for path in paths for sid in re.findall(r"^add\('([a-z0-9_]+)'", git_show(commit, path), re.M)}
@@ -194,7 +200,7 @@ def scene_refs(text, scenes, numbers):
 def inbox_scenes(scenes, numbers):
     """(scene id, card title) of the playtest cards on the review inbox of the main checkout, in card order."""
     common = subprocess.run(['git', '-C', str(HERE), 'rev-parse', '--path-format=absolute', '--git-common-dir'],
-                            capture_output=True, text=True).stdout.strip()
+                            capture_output=True, text=True, **NO_WINDOW).stdout.strip()
     path = Path(common).parent / '.local/previews/inbox/items.json' if common else None
     try:
         items = json.loads(path.read_text(encoding='utf-8')) if path else []

@@ -1171,7 +1171,7 @@ def write_inbox_page(target, items, entries=()):
             '<a href="../index.html">工作台首页</a></header>')
     doc = ('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
            '<meta name="viewport" content="width=device-width,initial-scale=1"><title>待你查看</title>'
-           f'<link rel="stylesheet" href="/preview/review/verdicts.css"><body class="inbox">{head}<main>{body}</main>'
+           f'<link rel="stylesheet" href="/preview/review/verdicts.css"><body class="inbox loading">{head}<main>{body}</main>'
            '<script type="module" src="/preview/review/verdicts.js"></script>'
            '<script type="module" src="/preview/review/playtest.js"></script>'
            '<script type="module" src="/preview/review/decisions.js"></script></body></html>')

@@ -61,4 +61,6 @@ try {
 } catch (error) {
     section.querySelector('small').textContent = '读取失败';
     cards.append(el('p', {textContent: '无法读取试玩清单，请检查本地预览服务。' + error.message}));
+} finally {
+    document.body.classList.remove('loading');
 }
