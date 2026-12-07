@@ -575,7 +575,7 @@ public final class WoundComfort {
         victim.dailyLife().comfort(10);
         licker.dailyLife().comfort(10);
         // A parent still cowed by its owner keeps the face of its aftermath (the embrace shortens it, it does not end it).
-        if (!s.kin) Performances.play(victim, "joy.wound_comfort_closed_smile", Facts.of(""));
+        if (!s.kin) Performances.play(victim, "joy.lick_wound", Facts.of(""));
         licker.showReaction("teary", "", FaceTier.Tier.SHORT);
         BirthStaging.affection(licker);
         var relations = YukkuriWorldData.get(level());

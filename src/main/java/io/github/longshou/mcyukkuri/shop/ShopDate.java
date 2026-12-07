@@ -139,12 +139,12 @@ public final class ShopDate implements IntPredicate {
                 if (pt >= 47) { hold(k, false); next(); }
             }
             case 1 -> { // shy hello
-                if (pt == 1) { a.playAction("shy"); b.playAction("shy"); Performances.play(a, "joy.shop_date_date_meet", Facts.of("date_meet")); }
-                if (pt == 14) Performances.play(b, "joy.shop_date_date_meet", Facts.of("date_meet"));
+                if (pt == 1) { a.playAction("shy"); b.playAction("shy"); Performances.play(a, "joy.date_meet", Facts.of("date_meet")); }
+                if (pt == 14) Performances.play(b, "joy.date_meet", Facts.of("date_meet"));
                 if (pt % 10 == 0) face(a, b);
                 if (flourish != null && pt == shy) {
-                    if (flourish.equals("proud")) { a.playAction("proud"); Performances.play(a, "joy.shop_date_smug", Facts.of(BadgeSocial.reactionLine(a, "badge_proud", b))); }
-                    else { a.playAction("greet"); Performances.play(a, "joy.shop_date_hello", Facts.of("hello")); }
+                    if (flourish.equals("proud")) { a.playAction("proud"); Performances.play(a, "joy.date_proud", Facts.of(BadgeSocial.reactionLine(a, "badge_proud", b))); }
+                    else { a.playAction("greet"); Performances.play(a, "joy.date_hello", Facts.of("hello")); }
                 }
                 if (pt >= shy + (flourish == null ? 0 : 26)) { a.playAction("idle"); b.playAction("idle"); walk.go = true; next(); }
             }
@@ -200,12 +200,12 @@ public final class ShopDate implements IntPredicate {
             if (sp != null) sp.displayClientMessage(Component.translatable("shop.mcyukkuri.keeper.failed_reason", KeeperMenu.failReason(why)), true);
         }
         if (ok) {
-            a.playAction("joy_hop"); Performances.play(a, "joy.shop_date_expecting", Facts.of("expecting"));
-            b.playAction("greet"); Performances.play(b, "joy.shop_date_date_fond", Facts.of("date_fond"));
+            a.playAction("joy_hop"); Performances.play(a, "joy.date_expect", Facts.of("expecting"));
+            b.playAction("greet"); Performances.play(b, "joy.date_fond", Facts.of("date_fond"));
             Staging.sparkle(level, a.position().add(0, a.getBbHeight() + .2, 0)); k.swing(InteractionHand.MAIN_HAND);
         } else if (fond) {
-            a.playAction("greet"); Performances.play(a, "joy.shop_date_date_fond", Facts.of("date_fond"));
-            b.playAction("greet"); Performances.play(b, "joy.shop_date_date_fond", Facts.of("date_fond"));
+            a.playAction("greet"); Performances.play(a, "joy.date_fond", Facts.of("date_fond"));
+            b.playAction("greet"); Performances.play(b, "joy.date_fond", Facts.of("date_fond"));
         } else {
             a.playAction("droop"); a.showReaction("teary", "", FaceTier.Tier.MEDIUM);
             b.showReaction("neutral", "", FaceTier.Tier.SHORT);

@@ -122,7 +122,7 @@ public final class Expedition {
             BlockPos goal=s.sourceCount==1?s.destination.pos():s.origin.pos();
             if(roster.stream().allMatch(e -> e.distanceToSqr(Vec3.atBottomCenterOf(goal))<(distant?16:6.25))) {
                 if(s.sourceCount==3){
-                    if(distant){report(level,s);Performances.play(captain, "joy.expedition_hello", Facts.of("hello"));}
+                    if(distant){report(level,s);Performances.play(captain, "joy.journey_hello", Facts.of("hello"));}
                     WildEvents.finish(level,s,Phase.COMPLETE,distant?"crossed_biome_and_returned":"real_squad_reported_and_returned");
                 } else {if(distant)captain.showReaction("surprise","",FaceTier.Tier.MEDIUM);s.sourceCount=2;s.responses=0;WildEventData.get(level).phase(s,Phase.RESPONDING);}
             }

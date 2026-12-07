@@ -122,7 +122,7 @@ public enum JunkHeadwear {
         if (slave(animal))
             animal.showReaction(YukkuriAction.TREMBLE, "teary", thanks);
         else
-            Performances.play(animal, "joy.junk_headwear_closed_smile", Facts.of(thanks));
+            Performances.play(animal, "joy.old_jewel_glad", Facts.of(thanks));
         return true;
     }
 
@@ -197,7 +197,7 @@ public enum JunkHeadwear {
                 .stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
         if (watcher == null) return false;
         animal.getLookControl().setLookAt(watcher, 30, 30);
-        Performances.play(animal, "joy.junk_headwear_happy", Facts.of(""));
+        Performances.play(animal, "joy.old_jewel_joy", Facts.of(""));
         GameplayLog.limited(animal, "headwear", "junk_shown_off", 1200,
                 "junk shown off variant={} esteem={} to={}", () -> new Object[]{
                     animal.life().custody().junk().id(), SocialDisposition.selfEsteem(animal), watcher.getUUID()});

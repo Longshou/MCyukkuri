@@ -134,7 +134,7 @@ public final class MyonLife {
     private void armed() {
         kanroken = true;
         GameplayLog.event(entity,"myon","kanroken acquired; received item={} count=1 holder=kanroken",Items.STICK);
-        Performances.play(entity, "joy.myon_life_kanroken_found", Facts.of("kanroken_found"));
+        Performances.play(entity, "joy.sweet_found", Facts.of("kanroken_found"));
         entity.setPersistenceRequired();
     }
 

@@ -132,7 +132,7 @@ final class HabitatSeasonal {
         var pile=other==null?null:other.ensurePile();
         if(pile==null){o.task(Task.DEPOSIT);o.resetTicks();return;}
         if(!o.mouth(pile))return;
-        if(other.deposit(o.carrying())){o.carry(ItemStack.EMPTY);Performances.play(o.entity(), "joy.habitat_seasonal_share", Facts.of("share"));o.stop();}
+        if(other.deposit(o.carrying())){o.carry(ItemStack.EMPTY);Performances.play(o.entity(), "joy.season_share", Facts.of("share"));o.stop();}
         else{o.task(Task.DEPOSIT);o.resetTicks();}
         return;
     }

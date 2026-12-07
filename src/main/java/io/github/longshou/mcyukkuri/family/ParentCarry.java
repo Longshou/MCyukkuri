@@ -2083,7 +2083,7 @@ public final class ParentCarry {
         String face = strained ? "endure" : "surprise";
         // A flight pickup is as real a beat of this performance as the look-back (FaceTier.Tier.MEDIUM): it must show over
         // the same-tier alarm "surprise" still running underneath it, and only declares what it actually shows.
-        boolean shown = !strained && !fleeing ? Performances.play(carrier, "joy.parent_carry_lift", Facts.of("gentle"))
+        boolean shown = !strained && !fleeing ? Performances.play(carrier, "joy.parent_lift", Facts.of("gentle"))
                 : carrier.showReaction(face, "", fleeing ? FaceTier.Tier.MEDIUM : FaceTier.Tier.SHORT);
         if (fleeing && shown) { beatName = "pickup"; beatFace = face; beatLine = "none"; }
         if (child.getUUID().equals(flightTarget)) { flightTarget = null; reachFacing = false; }

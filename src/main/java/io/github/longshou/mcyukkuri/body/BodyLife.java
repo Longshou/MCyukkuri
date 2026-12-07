@@ -237,7 +237,7 @@ public final class BodyLife {
         int scars=entity.status().marks().scarCount()+(int)wounds.stream().filter(w->w.kind()==WoundKind.SCAR).count();
         GameplayLog.event(entity,"body","orange juice cleared {} wound(s){}; health {}/{} (before {}); scars remaining {}",
                 cleared,mended?" and mended the sole":"",entity.getHealth(),entity.getMaxHealth(),before,scars);
-        entity.mind().felt(EmotionEvent.TREATED);Performances.play(entity, "joy.body_life_treated", Facts.of("treated").to(healer));return true;
+        entity.mind().felt(EmotionEvent.TREATED);Performances.play(entity, "joy.healed_light", Facts.of("treated").to(healer));return true;
     }
     /** Remove healed scars without changing open wounds, health or dirt, including scars in old wound lists. */
     public boolean repairScars(){ return repairScars(null); }
@@ -249,7 +249,7 @@ public final class BodyLife {
         int cleared=marks.scarCount()+legacy;marks.clearScars();wounds.removeIf(w->w.kind()==WoundKind.SCAR);
         GameplayLog.event(entity,"body","flour paste cleared {} scar(s) (legacy {}); wounds remaining {}; health {}/{}",
                 cleared,legacy,wounds.size(),entity.getHealth(),entity.getMaxHealth());
-        refreshWounds();entity.mind().felt(EmotionEvent.TREATED); Performances.play(entity, "joy.body_life_treated", Facts.of("treated").to(healer));return true;
+        refreshWounds();entity.mind().felt(EmotionEvent.TREATED); Performances.play(entity, "joy.healed_light", Facts.of("treated").to(healer));return true;
     }
     /**
      * Mould is a death sentence once it has gone deep (komicolle 11518802). The remover cures the early and middle stages in one
@@ -263,7 +263,7 @@ public final class BodyLife {
         if(mold<=MOLD_CURABLE){
             mold=moldExposure=moldSpread=noticedMoldTier=0;
             entity.skills().practise(Ability.MOLD_LORE, SkillMath.pointsForGrade(1, Ability.MOLD_LORE.graded), "cured");
-            entity.mind().felt(EmotionEvent.TREATED); Performances.play(entity, "joy.body_life_treated", Facts.of("treated").to(healer));
+            entity.mind().felt(EmotionEvent.TREATED); Performances.play(entity, "joy.healed_light", Facts.of("treated").to(healer));
         }
         else{mold=MOLD_LATE_RESET;moldSpread=0;entity.showReaction("teary","treated",FaceTier.Tier.MEDIUM,healer);} // partial relief: thanks, not a blow's pain
         entity.syncBody();GameplayLog.event(entity,"body","mold remover changed stage {} -> {}",before,mold);return true;

@@ -294,7 +294,7 @@ final class LiveBirth extends Choreography {
                 var at=FamilyGeometry.toWorld(m,ripeFruit(m,b,i));
                 // A blocked attachment delays the birth; it never spawns through the ceiling or into a wall.
                 if(FamilyData.get(o.level()).birth(b,i,o.level(),at,placedHat(),null)!=null){
-                    if(b.incidentSource==null)Performances.play(m,"joy.live_birth_done",Facts.of(""));
+                    if(b.incidentSource==null)Performances.play(m,"joy.birth_done",Facts.of(""));
                     else m.showReaction("teary","",FaceTier.Tier.MEDIUM); // the child is already out: "about to give birth" is over
                 }
             }
@@ -347,7 +347,7 @@ final class LiveBirth extends Choreography {
         deliveryReadout("release","spawned",hat);
         BirthStaging.emerge(m,child.position());
         if(pushing>0)m.showReaction("sleepy","",FaceTier.Tier.ofTicks(LiveBirthGeometry.REST)); // later children come easier but tire her more
-        else Performances.play(m,"joy.live_birth_rest",Facts.of(""));
+        else Performances.play(m,"joy.birth_rest",Facts.of(""));
         if(b.complete())o.delivered(b);
         return "";
     }

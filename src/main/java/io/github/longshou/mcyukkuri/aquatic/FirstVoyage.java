@@ -151,7 +151,7 @@ final class FirstVoyage implements Intent {
         var own = AquaticLife.hat(young);
         if (result == IntentRunner.Result.DONE) {
             // Back ashore with its own hat on, its first voyage behind it (初航成功的雀跃).
-            Performances.play(young, "joy.first_voyage_hello", Facts.of("hello"));
+            Performances.play(young, "joy.first_sail_hello", Facts.of("hello"));
             young.childhood().learnSailing(id());
             GameplayLog.event(young, "aquatic", "first_voyage success parent={} route={} ticks={}", parent.getUUID(), route, young.level().getGameTime() - started);
             return;

@@ -367,11 +367,11 @@ public final class HomeClaim {
         }
         c.declared=true; stage(level,c,Stage.HOLD);
         declareHome(first, c.site.pos());
-        for (var y:alive) if (y!=first) Performances.play(y, "joy.home_claim_happy", Facts.of("")); // the family seeing the home declared: a glad face, not a stranger's greeting
+        for (var y:alive) if (y!=first) Performances.play(y, "joy.home_accepted", Facts.of("")); // the family seeing the home declared: a glad face, not a stranger's greeting
     }
     public static void declareHome(YukkuriEntity speaker, BlockPos site) {
         String style = speaker.speechStyle();
-        if (Performances.play(speaker, "joy.home_claim_declare", Facts.of("home_declare").band(style))) {
+        if (Performances.play(speaker, "joy.declare_home", Facts.of("home_declare").band(style))) {
             SurfaceApproach.halt(speaker);
             GameplayLog.event(speaker, "home-claim", "declaration started site={} style={} clip={}", site, style,
                     speaker.reactionAction() == null ? "" : speaker.reactionAction().id());

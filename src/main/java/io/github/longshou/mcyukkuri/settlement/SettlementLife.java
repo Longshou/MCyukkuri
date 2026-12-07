@@ -346,7 +346,7 @@ public final class SettlementLife {
             if (distance <= 6 * 6) {
                 if (greeted != group.gatherUntil) {
                     greeted = group.gatherUntil;
-                    Performances.play(entity, "joy.settlement_life_hello", Facts.of("hello"));
+                    Performances.play(entity, "joy.settlement_hello", Facts.of("hello"));
                 }
                 return false;
             }

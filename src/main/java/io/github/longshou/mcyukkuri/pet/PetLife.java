@@ -532,12 +532,12 @@ public final class PetLife {
         animal.showReaction("teary", "lost_parent", FaceTier.Tier.MEDIUM);
     }
     private void tickAbandoned() {
-        if (joyDelay > 0 && --joyDelay == 0) { animal.playAction("joy_jump"); Performances.play(animal, "joy.pet_life_reunion", Facts.of("hello")); }
+        if (joyDelay > 0 && --joyDelay == 0) { animal.playAction("joy_jump"); Performances.play(animal, "joy.owner_reunion", Facts.of("hello")); }
         if (!vigilOffers.isEmpty() && !waitingAfterAbandonment()) vigilOffers.clear();
         if (!townRoots || !abandoned() || now() - abandonedAt < 240 || !calm()) return;
         if (abandonStage == 0) {
             abandonStage = 1;
-            if (!waits && !animal.life().personality().temperament().is(Gate.WARM)) { animal.playAction("proud"); Performances.play(animal, "joy.pet_life_abandon_proud", Facts.of("hello")); }
+            if (!waits && !animal.life().personality().temperament().is(Gate.WARM)) { animal.playAction("proud"); Performances.play(animal, "joy.independent_joy", Facts.of("hello")); }
         }
     }
 

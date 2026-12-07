@@ -517,7 +517,7 @@ public final class Headwear extends Goal implements MotorOwner {
         if (!entity.life().wearAccessory()) return false;
         shattered = false; lost = false; shardsTotal = shardsHeld = 0; reassembly = 0; shardToken = null; mend = 0;
         damage = TORN; // the seams still show; it mends from here as a worn hat
-        entity.mind().felt(EmotionEvent.ACCESSORY_RETURNED); Performances.play(entity, "joy.headwear_returned_accessory", Facts.of("returned_accessory"));
+        entity.mind().felt(EmotionEvent.ACCESSORY_RETURNED); Performances.play(entity, "joy.jewel_returned", Facts.of("returned_accessory"));
         GameplayLog.event(entity, "headwear", "accessory reassembled damage={}", damage);
         return true;
     }
@@ -553,7 +553,7 @@ public final class Headwear extends Goal implements MotorOwner {
     private void mendStep(int feeling, String where) {
         if (damage > 0 && feeling > 0 && (mend += feeling) >= (damage >= TORN ? MEND_TORN : MEND_FRAYED)) {
             damage--; mend = 0;
-            if (entity.isAlive()) Performances.play(entity, "joy.headwear_happy", Facts.of(damage == 0 ? "accessory_mended" : "")); // a partial mend is not "all fixed"
+            if (entity.isAlive()) Performances.play(entity, "joy.jewel_joy", Facts.of(damage == 0 ? "accessory_mended" : "")); // a partial mend is not "all fixed"
             GameplayLog.event(entity, "headwear", "accessory mended damage={} -> {} where={}", damage + 1, damage, where);
         }
     }

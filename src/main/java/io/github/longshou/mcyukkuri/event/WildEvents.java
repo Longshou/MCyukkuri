@@ -305,7 +305,7 @@ public final class WildEvents {
         Scene s=WildEventData.get(level).forMember(e.getUUID(),scene -> scene.kind==Kind.ADOPTION || pleading(scene,e));
         if(s!=null && s.kind==Kind.ADOPTION){s.player=player.getUUID();WildEventData.get(level).phase(s,Phase.RESPONDING);}
         else if(s!=null && s.kind==Kind.BADGE_ARC && s.active())BadgeArcs.adopted(level,s,e,player);
-        Performances.play(e, "joy.wild_events_caregiver", Facts.of("caregiver"));HomeClaim.adopted(e,player);return true;
+        Performances.play(e, "joy.wild_kin", Facts.of("caregiver"));HomeClaim.adopted(e,player);return true;
     }
     public static boolean canAbandon(YukkuriEntity e, Player player) {
         return safe(e) && e.hasLineOfSight(player)

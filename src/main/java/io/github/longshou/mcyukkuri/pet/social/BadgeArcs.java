@@ -771,8 +771,8 @@ public final class BadgeArcs {
                     BadgeSocial.spread(level, o, Rumours.HUMAN_KIND, asked, 1);
                     if (result.equals("plea_adopted")) {
                         if (sub.life().personality().temperament().is(Gate.HARSH)) sub.pet().addStress(2);
-                        Performances.play(o, "joy.badge_arcs_badge_thanks", Facts.of("badge_thanks"));
-                    } else Performances.play(o, "joy.badge_arcs_badge_thanks", Facts.of("badge_thanks"));
+                        Performances.play(o, "joy.badge_thanks", Facts.of("badge_thanks"));
+                    } else Performances.play(o, "joy.badge_thanks", Facts.of("badge_thanks"));
                 } else if (result.equals("player_declined")) {
                     BadgeSocial.spread(level, o, Rumours.WARY_HUMAN, asked, 1);
                     o.showReaction("teary", "plea_sad", FaceTier.Tier.MEDIUM); PetScenes.act(o, "droop", "teary", null, 60, human0);

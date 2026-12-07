@@ -108,7 +108,7 @@ public final class TreasureLife extends Goal {
         var home = homePos();
         if (home == null || entity.blockPosition().distSqr(home) > 36) return;
         entity.getNavigation().stop();
-        Performances.play(entity, "joy.treasure_life_thing_san", Facts.of("thing_san"));
+        Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
     }
 
     @Override public boolean canUse() {
@@ -177,7 +177,7 @@ public final class TreasureLife extends Goal {
                 if (stack.isEmpty()) target.discard(); else target.setItem(stack);
                 target = null; elapsed = 0;
                 if (junk) SurfaceApproach.stopWalking(entity);
-                else Performances.play(entity, "joy.treasure_life_mine", Facts.of("mine"));
+                else Performances.play(entity, "joy.treasure_found", Facts.of("mine"));
             } else if (junk) {
                 var stand = ItemContact.approach(entity, target.position());
                 SurfaceApproach.walk(entity, stand, 1);
@@ -198,7 +198,7 @@ public final class TreasureLife extends Goal {
         var home = homePos();
         if (home == null) { stop(); return; }
         if (entity.blockPosition().distSqr(home) <= 4) {
-            if (add(carried)) { Performances.play(entity, "joy.treasure_life_thing_san", Facts.of("thing_san")); mouth.clear(Purpose.FIND); cooldown = 1200; }
+            if (add(carried)) { Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san")); mouth.clear(Purpose.FIND); cooldown = 1200; }
             stop();
         } else if (elapsed % 10 == 1 && !entity.life().navigate(home, 1, false)) stop();
     }
@@ -249,7 +249,7 @@ public final class TreasureLife extends Goal {
         if (victim == entity || victim.treasure().held.isEmpty() || full()) return false;
         held.add(victim.treasure().held.remove(victim.treasure().held.size() - 1));
         aftermath(entity, victim, "treasure");
-        Performances.play(entity, "joy.treasure_life_thing_san", Facts.of("thing_san"));
+        Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
         GameplayLog.event(entity, "treasure", "snatched victim={} item={} held={} victimHeld={}",
                 victim.getUUID(), held.getLast().getItem(), held.size(), victim.treasure().held.size());
         return true;

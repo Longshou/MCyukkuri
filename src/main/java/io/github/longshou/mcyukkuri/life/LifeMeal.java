@@ -395,8 +395,8 @@ final class LifeMeal {
         o.entity().setPersistenceRequired();
         // A predator's bite keeps the happy face but not the take-food line: that line runs past the swallow and its gap silences
         // the swallow's own line (fed, or the relish of a sweet bite), which is the beat the player must hear.
-        if (predator) Performances.play(o.entity(), "joy.life_meal_happy", Facts.of(""));
-        else if (!repulsive && bite.source() == null) Performances.play(o.entity(), "joy.life_meal_take_food_notice", Facts.of("take_food"));
+        if (predator) Performances.play(o.entity(), "joy.meal_joy", Facts.of(""));
+        else if (!repulsive && bite.source() == null) Performances.play(o.entity(), "joy.food_notice", Facts.of("take_food"));
         else if (repulsive) o.entity().showAmbient("bad_taste_small", "", TAKE_TICKS);
         return true;
     }
@@ -532,9 +532,9 @@ final class LifeMeal {
                 o.entity().mind().feeling().describe());
         o.entity().social().mealStarted();
         o.beginConsumption(); o.entity().getNavigation().stop(); o.entity().setPersistenceRequired();
-        if (preparedMeal) Performances.play(o.entity(), "joy.life_meal_receive_mash", Facts.of("receive_mash"));
+        if (preparedMeal) Performances.play(o.entity(), "joy.receive_mash", Facts.of("receive_mash"));
         else switch (mealVerdict) {
-            case SAVOUR, PLAIN -> Performances.play(o.entity(), "joy.life_meal_take_food_received", Facts.of("take_food"));
+            case SAVOUR, PLAIN -> Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
             case REFUSE, GRUMBLE -> o.entity().showReaction("pursed", "", FaceTier.Tier.ofTicks(TAKE_TICKS));
             case RELUCTANT -> o.entity().showReaction("teary_frown", "", FaceTier.Tier.ofTicks(TAKE_TICKS));
         }
@@ -595,7 +595,7 @@ final class LifeMeal {
         int hold = Math.max(10, Math.round(full * (0.45f + 0.55f * (o.personality().selfControl() / 100f))));
         dollOfferTicks = hold;
         dollOfferTarget = doll;
-        Performances.play(donor, "joy.life_meal_offer_bite", Facts.of(""));
+        Performances.play(donor, "joy.offer_bite", Facts.of(""));
         donor.keepsake().emitExternalBeat("offer", "happy", "share", "mouth", true,
                 "hold=" + hold + " food=" + mouth().getCount());
     }
@@ -612,7 +612,7 @@ final class LifeMeal {
         int score=o.personality().shareScore(o.nutrition(),peer.life().nutrition(),o.entity().family().caresFor(peer),YukkuriWorldData.get(o.level()).affinity(o.entity().getUUID(),peer.getUUID()));
         if(o.entity().getRandom().nextInt(100)>=score){o.personality().decided("keep_food");return;}
         if (transferTo(peer, o.entity().getUUID())) {
-            o.personality().experienced(Trait.FRIENDLINESS, 1, "shared_food"); Performances.play(o.entity(), "joy.life_meal_share", Facts.of("share"));
+            o.personality().experienced(Trait.FRIENDLINESS, 1, "shared_food"); Performances.play(o.entity(), "joy.meal_share", Facts.of("share"));
             o.personality().decided("share_food");
         }
     }
@@ -645,7 +645,7 @@ final class LifeMeal {
                 if (dollGone || dollOfferTicks == 0) {
                     dollOfferTicks = 0;
                     dollOfferTarget = null;
-                    Performances.play(o.entity(), "joy.life_meal_satisfied", Facts.of(""));
+                    Performances.play(o.entity(), "joy.meal_content", Facts.of(""));
                     o.entity().keepsake().emitExternalBeat("eat_on", "satisfied", "none", "mouth", false,
                             "food=" + mouth().getCount());
                 }

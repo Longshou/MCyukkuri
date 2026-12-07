@@ -217,7 +217,7 @@ final class Courtship {
         if(Bonds.biological(o.entity(), other)||data.busyParent(o.entity().getUUID())||data.busyParent(other.getUUID()))return false;
         if(!data.pair(o.entity(),other,false))return false;
         other.family().waitTicks(0);o.waitTicks(0);
-        o.entity().setPersistenceRequired();other.setPersistenceRequired();Performances.play(o.entity(), "joy.courtship_introduced", Facts.of("introduced"));Performances.play(other, "joy.courtship_introduced", Facts.of("introduced"));
+        o.entity().setPersistenceRequired();other.setPersistenceRequired();Performances.play(o.entity(), "joy.match_intro", Facts.of("introduced"));Performances.play(other, "joy.match_intro", Facts.of("introduced"));
         return true;
     }
 

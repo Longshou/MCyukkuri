@@ -876,7 +876,7 @@ public final class EmotionCourse {
         };
         // The easing joy of a dancer hums its line through the dance itself; the line is the same, only the clip differs.
         if (kind == Kind.JOY && !peak && joyDances())
-            return Performances.play(entity, "joy.emotion_course_open_smile", Facts.of(event));
+            return Performances.play(entity, "joy.worry_to_joy", Facts.of(event));
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
         return entity.showReaction(event.equals("mourn_sob") ? "cry" : stageFace(), event, FaceTier.Tier.MEDIUM);
     }
@@ -894,7 +894,7 @@ public final class EmotionCourse {
     }
 
     private boolean vow(String event, Lost lost, String style) {
-        if (style.equals("proud")) Performances.play(entity, "joy.emotion_course_satisfied", Facts.of(""));
+        if (style.equals("proud")) Performances.play(entity, "joy.heart_content", Facts.of(""));
         else entity.showReaction("teary_smile", "", FaceTier.Tier.MEDIUM);
         boolean spoken = entity.speakCue(event, style);
         GameplayLog.event(entity, "emotion", "grief vow event={} style={} lost={} spoken={}", event, style, lost, spoken);
@@ -927,7 +927,7 @@ public final class EmotionCourse {
         if (tail && calm()) {
             if (closing != null && kind == Kind.GRIEF)
                 entity.showReaction("teary_smile", closing, FaceTier.Tier.MEDIUM);
-            else Performances.play(entity, "joy.course_tail", Facts.of(closing == null ? "" : closing).band(closing == null ? "" : "closing"));
+            else Performances.play(entity, "joy.mood_turn", Facts.of(closing == null ? "" : closing).band(closing == null ? "" : "closing"));
         }
     }
 

@@ -106,7 +106,7 @@ final class FamilySeparation {
     void reunited(YukkuriEntity child){
         var e=o.entity();
         searching.remove(child.getUUID());o.call().found(child.getUUID());
-        Performances.play(e, "joy.family_separation_caregiver", Facts.of("caregiver"));BirthStaging.affection(e);
+        Performances.play(e, "joy.child_found", Facts.of("caregiver"));BirthStaging.affection(e);
         GameplayLog.event(e,"family","child search reunited child={} distance={}",child.getUUID(),Math.round(e.distanceTo(child)*100)/100.0);
     }
     void tick(){

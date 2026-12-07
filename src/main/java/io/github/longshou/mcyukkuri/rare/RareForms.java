@@ -45,7 +45,7 @@ public final class RareForms {
         if (entity.level().isClientSide || !kotatsu(entity) || (entity.tickCount + entity.getId()) % TALK_INTERVAL != 0) return;
         if (entity.life().isSleeping() || entity.isPanicking()) return;
         if (SettlementSeasons.is(entity, Season.SUMMER)) entity.showReaction("sleepy", "kotatsu_hot", FaceTier.Tier.SHORT);
-        else if (SettlementSeasons.is(entity, Season.WINTER)) Performances.play(entity, "joy.rare_forms_kotatsu_warm", Facts.of("kotatsu_warm"));
+        else if (SettlementSeasons.is(entity, Season.WINTER)) Performances.play(entity, "joy.kotatsu_warm", Facts.of("kotatsu_warm"));
     }
     private RareForms() {}
 }

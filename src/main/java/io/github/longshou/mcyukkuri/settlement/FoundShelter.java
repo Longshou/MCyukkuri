@@ -1401,7 +1401,7 @@ public final class FoundShelter implements MotorOwner {
         SurfaceApproach.halt(body);
         phase = Phase.REST;
         deadline = now() + 20; // Let the shared temperature sampler observe the reached cover before sleep.
-        Performances.play(body, "joy.found_shelter_closed_smile", Facts.of(""));
+        Performances.play(body, "joy.shelter_found", Facts.of(""));
         if (shelter != null) GameplayLog.event(body, "habitat", "found settled shelter={} kind={} occupants={}",
                 target(), shelter.kind(), shelter.occupants());
         else if (streetSpot != null) {

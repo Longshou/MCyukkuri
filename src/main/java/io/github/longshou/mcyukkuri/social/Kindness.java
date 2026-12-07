@@ -251,7 +251,7 @@ public final class Kindness extends Goal {
         giver.getLookControl().setLookAt(guest, 30, 30);
         if (act == Act.BITE && giver.family().canAdopt(guest))
             giver.social().startGreeting(guest, "foster");
-        else Performances.play(giver, "joy.kindness_closed_smile", Facts.of(""));
+        else Performances.play(giver, "joy.helped_glad", Facts.of(""));
         GameplayLog.event(giver, "kindness", "offer act={} peer={}", act, guest.getUUID());
     }
 
@@ -292,7 +292,7 @@ public final class Kindness extends Goal {
         if (giver.distanceToSqr(guest) <= 2.25) FamilyFeedingContact.faceEachOther(giver, guest);
         if (!FamilyFeedingContact.mouthsMeet(giver, guest)) {
             if (act == Act.COMPANY && contact >= CUE) { finished = true; return; }
-            if (contact > 0 && act == Act.BITE) Performances.play(giver, "joy.kindness_closed_smile", Facts.of(""));
+            if (contact > 0 && act == Act.BITE) Performances.play(giver, "joy.helped_glad", Facts.of(""));
             contact = 0;
             if (stand == null) stand = FamilyFeedingContact.approachSpot(giver, guest);
             if (stand == null || !withinPetRange(stand)
@@ -302,7 +302,7 @@ public final class Kindness extends Goal {
         SurfaceApproach.halt(giver);
         var clip = ClipMarkers.of(YukkuriAction.OFFER_BITE.id());
         if (contact++ == 0 && act == Act.BITE)
-            Performances.play(giver, "joy.kindness_happy", Facts.of(""));
+            Performances.play(giver, "joy.kindness_received", Facts.of(""));
         if (act == Act.BITE && giver.reactionAction() == YukkuriAction.OFFER_BITE)
             guest.forage().pauseForBite(giver.component(YukkuriComponents.MOUTH).stack(Purpose.KINDNESS));
         int cue = act == Act.BITE ? clip.ticks("contact", clip.length() / 2) : CUE;
@@ -364,7 +364,7 @@ public final class Kindness extends Goal {
         float yaw = SurfaceApproach.yaw(giver.position(), guest.position());
         SurfaceApproach.face(giver, yaw);
         if (lookBackAt == 0 && Math.abs(Mth.wrapDegrees(giver.getYRot() - yaw)) < 2) {
-            if (!Performances.play(giver, "joy.kindness_carton_look_back", Facts.of(""))) { finished = true; return; }
+            if (!Performances.play(giver, "joy.carton_look_back", Facts.of(""))) { finished = true; return; }
             lookBackAt = ticks;
             gestureDeadline = ticks + ClipMarkers.of(YukkuriAction.LOOK_AROUND.id()).length();
             GameplayLog.event(giver, "kindness", "carton offered peer={} shelter={} clip={}",

@@ -312,7 +312,7 @@ public final class PetWalk {
         animal.life().spendEnergy(2); animal.life().spendNutrition(1);
         pet.contact(owner.getUUID(), true);
         if (units == 3) {
-            Performances.play(animal, "joy.pet_walk_walk_enjoy", Facts.of("walk_enjoy"));
+            Performances.play(animal, "joy.walk_joy", Facts.of("walk_enjoy"));
             if (animal.level() instanceof ServerLevel level) Staging.sparkle(level, animal.position().add(0, animal.getBbHeight() + .3, 0));
         }
     }

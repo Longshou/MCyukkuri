@@ -713,7 +713,7 @@ public final class ForageTrip extends Goal {
     private void arrivedHunt() {
         delivered++;
         if (!load().isEmpty()) dropLoad();
-        if (role != Role.CHIEF) entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.forage_trip_happy", Facts.of(role == Role.CHIEF ? "hunt_back" : "gentle"));
+        if (role != Role.CHIEF) entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.hunt_harvest", Facts.of(role == Role.CHIEF ? "hunt_back" : "gentle"));
         finish(true);
     }
     /** A standing point two cells out from the mouth, on the open side. */
@@ -726,7 +726,7 @@ public final class ForageTrip extends Goal {
     private void arrived() {
         delivered++;
         if (!load().isEmpty()) dropLoad(); // the store is full: whatever is left stays on the floor at the burrow mouth
-        entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.forage_trip_gentle", Facts.of("gentle"));
+        entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.forage_smooth", Facts.of("gentle"));
         finish(true);
     }
 }

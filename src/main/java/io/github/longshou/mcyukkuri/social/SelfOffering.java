@@ -303,7 +303,7 @@ public final class SelfOffering extends Goal {
         // A new real meal or care opportunity takes over at every pre-GIVE phase, including the approach.
         if (!desperate(child) || rescued || remedy) {
             EcologyMovement.halt(entity);
-            boolean shown = Performances.play(entity, "joy.self_offering_offer_spared", Facts.of("offer_spared"));
+            boolean shown = Performances.play(entity, "joy.rescued_joy", Facts.of("offer_spared"));
             entity.beat("self_offer_spared", "happy", "offer_spared");
             lastReason = !desperate(child) ? "spared (recipient no longer desperate)"
                     : rescued ? "spared (care already started)" : "spared (food available)";

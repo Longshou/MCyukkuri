@@ -554,7 +554,7 @@ public final class HabitatLife {
             var food=pile.take(entity.life()::seeksFood);
             if(!food.isEmpty()) {
                 if(!entity.life().beginMeal(food,null,false))pile.returnFood(food);
-                else if(stealing){Performances.play(entity, "joy.habitat_life_narrate_steal", Facts.of("narrate_steal"));CommunityRules.granaryTheft(entity,pile.getBlockPos());}
+                else if(stealing){Performances.play(entity, "joy.tell_steal", Facts.of("narrate_steal"));CommunityRules.granaryTheft(entity,pile.getBlockPos());}
                 else if(Rations.governs(entity))Rations.ateAllowance(entity);
             }
             stealing=false;stop();return;
@@ -610,7 +610,7 @@ public final class HabitatLife {
                 SurfaceApproach.face(entity,(work/20%4)*90);
                 if(value.workOnNest(entity)){
                     GameplayLog.event(entity,"habitat","nest complete home={} bed={} usedPortions={}",value.getBlockPos(),targetBlock,portions);
-                    nestHome=null;entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.habitat_life_gentle", Facts.of("gentle"));stop();
+                    nestHome=null;entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.neighbor_peace", Facts.of("gentle"));stop();
                 }
             }
         } else if(task==Task.PICKUP) {

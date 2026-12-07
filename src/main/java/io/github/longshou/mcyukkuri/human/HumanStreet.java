@@ -248,7 +248,7 @@ final class HumanStreet {
             return true;
         }
         y.life().personality().talk(npc.getUUID(), true);
-        Performances.play(y, "joy.human_street_happy", Facts.of(""));
+        Performances.play(y, "joy.street_joy", Facts.of(""));
         npc.swing(InteractionHand.MAIN_HAND);
         lastPetted = y;
         GameplayLog.event(npc, "npc-care", "action=street_pet target={} food={}", y.getUUID(), npc.careFood());
@@ -436,7 +436,7 @@ final class HumanStreet {
         if (pet.isAlive() && pet.level() == npc.level() && npc.distanceToSqr(pet) <= 144) {
             npc.getLookControl().setLookAt(pet, 30, 30);
             npc.swing(InteractionHand.MAIN_HAND);
-            Performances.play(pet, "joy.human_street_happy", Facts.of(""));
+            Performances.play(pet, "joy.street_joy", Facts.of(""));
             pet.life().personality().talk(npc.getUUID(), true);
             // The kindly words to the pet hang above the head; a cruel owner only touches it.
             if (npc.attitude() != HumanNpc.Attitude.CRUEL)

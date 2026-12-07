@@ -763,7 +763,7 @@ public final class YukkuriSocial implements MotorOwner {
                     if(!entity.life().dryStand(BlockPos.containing(toy.position().add(direction.scale(.8))))){stop();return;}
                     toy.setDeltaMovement(direction.scale(.14).add(0,.06,0));toy.hurtMarked=true;toyContact=0;toyTouches++;
                     if(toyTouches==1){entity.dailyLife().entertained(15);}
-                    entity.mind().felt(EmotionEvent.PLAYED); Performances.play(entity, "joy.yukkuri_social_happy", Facts.of(toyTouches==1?"toy":"")); // asks to join once, on the first touch
+                    entity.mind().felt(EmotionEvent.PLAYED); Performances.play(entity, "joy.play_together", Facts.of(toyTouches==1?"toy":"")); // asks to join once, on the first touch
                 }
             }
             return;
@@ -907,7 +907,7 @@ public final class YukkuriSocial implements MotorOwner {
                     Contempt.react((ServerLevel) entity.level(), entity, peer);
                     stop(); return;
                 } else { entity.mind().felt(EmotionEvent.REJECTED); entity.showReaction("surprise", "unrecognized", FaceTier.Tier.MEDIUM); }
-            } else if (task == Task.TOY) { entity.mind().felt(EmotionEvent.PLAYED); Performances.play(entity, "joy.yukkuri_social_toy", Facts.of("toy")); }
+            } else if (task == Task.TOY) { entity.mind().felt(EmotionEvent.PLAYED); Performances.play(entity, "joy.toy_joy", Facts.of("toy")); }
         }
     }
     private boolean holdingPeerGreeting() {

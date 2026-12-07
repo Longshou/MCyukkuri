@@ -273,7 +273,7 @@ public final class PetRequests {
         if (credited && owner != null && !meal) { animal.life().personality().answeredRequest(owner); pet.contact(owner, true); }
         pet.addStress(-2);
         if (credited && !meal) {
-            Performances.play(animal, "joy.pet_requests_request_thanks", Facts.of("request_thanks"));
+            Performances.play(animal, "joy.request_thanks", Facts.of("request_thanks"));
             GameplayLog.event(animal,"request","beat=thanks face=happy line=request_thanks kind={} via={}",kind,via);
         }
         if (credited) Staging.sparkle(level(), markPos());
@@ -293,7 +293,7 @@ public final class PetRequests {
         String face = food ? pressing ? "open_drool" : "happy" : pressing ? "closed_smile" : "happy";
         String line = food ? "food_found" : pressing ? "" : "mood_good";
         if (food && pressing) animal.showReaction(face, line, FaceTier.Tier.SHORT);
-        else Performances.play(animal, "joy.pet_requests_stock", Facts.of(line).band(pressing ? "pressing" : ""));
+        else Performances.play(animal, "joy.supply_found", Facts.of(line).band(pressing ? "pressing" : ""));
         GameplayLog.event(animal,"request","beat=discovered face={} line={} kind={} via={}",face,line.isEmpty() ? "-" : line,kind,via);
     }
     private void expire() {

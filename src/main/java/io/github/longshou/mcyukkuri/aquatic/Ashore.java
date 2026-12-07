@@ -351,7 +351,7 @@ final class Ashore implements Intent {
             owner.family().beginBeckon(child);
             // A call over to the bank is an encouragement, not a parting: a warm ordinary face when she is attached, a plain one otherwise.
             String face = owner.life().personality().attachment() >= 50 ? "closed_smile" : "neutral";
-            if (owner.life().personality().attachment() >= 50) Performances.play(owner, "joy.ashore_call_aboard", Facts.of("call_aboard"));
+            if (owner.life().personality().attachment() >= 50) Performances.play(owner, "joy.call_aboard", Facts.of("call_aboard"));
             else owner.showReaction(face, "call_aboard", FaceTier.Tier.SHORT);
             owner.beat("fetch_call", face, "call_aboard");
             GameplayLog.event(owner, "aquatic", "fetch call child={} at={} distance={} patience={} face={}", child.getUUID(),

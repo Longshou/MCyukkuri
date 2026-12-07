@@ -438,8 +438,8 @@ public final class ShopTrade {
             y.showReaction("cry", "shop_sold_sad", FaceTier.Tier.MEDIUM);
             y.mind().feeling().begin(EmotionCourse.Kind.GRIEF, (float)fondness, p.getUUID(), y.blockPosition());
         }
-        else if (aloof) { y.playAction("ignore"); Performances.play(y, "joy.shop_trade_shop_sold_proud", Facts.of("shop_sold_proud")); }
-        else { y.playAction("bow"); Performances.play(y, "joy.shop_sell_bow", Facts.of("").band(wary >= .4 ? "wary" : "")); }
+        else if (aloof) { y.playAction("ignore"); Performances.play(y, "joy.sold_proud", Facts.of("shop_sold_proud")); }
+        else { y.playAction("bow"); Performances.play(y, "joy.sold_bow", Facts.of("").band(wary >= .4 ? "wary" : "")); }
         say(p, shop.kind == ShopKind.ONI ? "sell.accepted_oni" : "sell.accepted", y.getDisplayName(), price);
         GameplayLog.event(y, "shop", "action=sell_live result=accepted shop={} seller={} offer={} reaction={} esteem={} wariness={} closeness={} fear={}",
                 shop.id, p.getUUID(), price, sad ? "sad" : aloof ? "aloof" : "bow", esteem, wary, bond.closeness(), bond.fear());

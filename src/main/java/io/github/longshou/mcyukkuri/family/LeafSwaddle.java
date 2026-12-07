@@ -222,7 +222,7 @@ public final class LeafSwaddle {
         worn = true; open = false; openAt = null; soil = wearClock = openClock = 0; wrapper = parent.getUUID();
         entity.mind().add(-2, "leaf_swaddle");
         entity.life().personality().experienced(Trait.FRIENDLINESS, 1, "swaddled");
-        Performances.play(entity, "joy.leaf_swaddle_swaddle_on", Facts.of("swaddle_on"));
+        Performances.play(entity, "joy.leaf_swaddle", Facts.of("swaddle_on"));
     }
 
     /** Opens the wrap for care. A soiled wrap is thrown away with its stool: each load lands as real waste and the leaves are spent. */

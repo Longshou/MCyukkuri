@@ -75,7 +75,7 @@ public final class StasisChillerBlockEntity extends PlantBlockEntity implements 
         if (body == null) return;
         if (progress < MIST_END) {
             level.sendParticles(ParticleTypes.CLOUD, getBlockPos().getX() + .5, getBlockPos().getY() + 1.4, getBlockPos().getZ() + .5, 2, .25, .2, .25, .01);
-            if (progress % 20 == 0) Performances.play(body, "joy.stasis_chiller_block_entity_closed_smile", Facts.of(""));
+            if (progress % 20 == 0) Performances.play(body, "joy.chiller_glad", Facts.of(""));
         }
         if (++progress >= TOTAL) commit(level, body);
     }

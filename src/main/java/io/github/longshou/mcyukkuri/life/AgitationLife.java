@@ -191,8 +191,8 @@ public final class AgitationLife {
             if(phaseTicks>=RELIEF_TICKS){
                 var finished=reliefRole;
                 stop();
-                if(finished==ReliefRole.MOTHER)Performances.play(entity, "joy.agitation_life_expecting_mother", Facts.of("expecting"));
-                else if(finished==ReliefRole.FATHER)Performances.play(entity, "joy.agitation_life_expecting_father", Facts.of("expecting"));
+                if(finished==ReliefRole.MOTHER)Performances.play(entity, "joy.expecting_mother", Facts.of("expecting"));
+                else if(finished==ReliefRole.FATHER)Performances.play(entity, "joy.expecting_father", Facts.of("expecting"));
             }
             return;
         }

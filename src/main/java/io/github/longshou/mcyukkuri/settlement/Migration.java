@@ -732,7 +732,7 @@ final class Migration {
         c.settledUntil = now + SETTLE_TICKS; c.pressure100 = 0; c.pressureMain = ""; c.pressureText = "";
         c.hunt.calledAt = 0; c.clearRations();
         data.setDirty();
-        Performances.play(caller, "joy.migration_hello", Facts.of("hello"));
+        Performances.play(caller, "joy.migrant_hello", Facts.of("hello"));
         if (caller.level() instanceof ServerLevel level)
             for (YukkuriEntity m : LoadedGroupMembers.query(level, group.id, new AABB(group.center).inflate(16),
                     e -> e.isAlive() && group.id.equals(e.settlement().groupId()))) m.mind().add(-4, "migrate_settled");

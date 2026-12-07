@@ -69,13 +69,13 @@ public final class RumpShow {
             if (RumpDancer.shy(dancer) && watcher != companion && Senses.sees(dancer, watcher) && !Bonds.comfortFamily(dancer, watcher)
                     && data.affinity(dancer.getUUID(), watcher.getUUID()) < BondLevels.AFFINITY_ACQUAINTED) {
                 GameplayLog.event(dancer, "daily", "rump dance shy stranger={} contact={}", watcher.getUUID(), shakes);
-                Performances.play(dancer, "joy.rump_show_flush", Facts.of(""));
+                Performances.play(dancer, "joy.shy_rump", Facts.of(""));
                 return true;
             }
             boolean known = data.affinity(watcher.getUUID(), dancer.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
             if (watcher != companion && !known) continue;
             if (known) watchers.add(watcher.getUUID());
-            if (known) Performances.play(watcher, "joy.rump_show_known", Facts.of("known_peer"));
+            if (known) Performances.play(watcher, "joy.known_rump", Facts.of("known_peer"));
             else watcher.showReaction("neutral", "known_peer", FaceTier.Tier.SHORT);
             level.sendParticles(ParticleTypes.NOTE, watcher.getX(), watcher.getEyeY() + .1, watcher.getZ(), 1, .05, .05, .05, 0);
         }

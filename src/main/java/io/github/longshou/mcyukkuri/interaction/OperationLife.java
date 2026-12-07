@@ -229,7 +229,7 @@ public final class OperationLife {
             reactToPinExtracted(actor, pinElapsed);
         }
         if (returned && released == Pose.VIBRATE)
-        if (SocialDisposition.selfEsteem(entity) >= 50) Performances.play(entity, "joy.operation_self_esteem", Facts.of(""));
+        if (SocialDisposition.selfEsteem(entity) >= 50) Performances.play(entity, "joy.feel_valued", Facts.of(""));
         else entity.showReaction("puff", "", FaceTier.Tier.SHORT);
         return returned;
     }
@@ -666,7 +666,7 @@ public final class OperationLife {
             Motor.face(entity, actor.getYRot());
             if(elapsed==40){
                 var brood=FamilyData.get((ServerLevel)entity.level()).assist(entity);
-                if(brood!=null){inserted=ItemStack.EMPTY;Performances.play(entity, "joy.operation_life_expecting", Facts.of("expecting"));}
+                if(brood!=null){inserted=ItemStack.EMPTY;Performances.play(entity, "joy.await_caress", Facts.of("expecting"));}
                 cooldown=40;end();return;
             }
         }

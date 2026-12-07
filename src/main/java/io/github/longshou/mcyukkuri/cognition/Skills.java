@@ -97,7 +97,7 @@ public final class Skills {
             // the relief reaction keeps its face and line; only the sparkle below marks the grade
         } else if (entity.onGround() && entity.life().mealTicks() == 0 && !entity.life().isSleeping()) {
             Performances.play(entity, "joy.lesson_learned", Facts.of(praise ? "lesson_learned" : ""));
-        } else if (Performances.play(entity, "joy.skills_sparkle", Facts.of("")) && praise) {
+        } else if (Performances.play(entity, "joy.skill_shine", Facts.of("")) && praise) {
             entity.speakCue("lesson_learned");
         }
         var level = (ServerLevel) entity.level();

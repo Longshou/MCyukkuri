@@ -160,7 +160,7 @@ final class BirthAttendance implements TableauAttendee {
         else if (t.is(Gate.WARM) || mate && t.is(Gate.ATTACHED)) { feeling = "warm"; face = null; }
         else if (t.curious() >= Temperament.TOP35) { feeling = "curious"; face = "surprise"; }
         else { feeling = "indifferent"; face = null; }
-        if (feeling.equals("warm")) { Performances.play(e, "joy.birth_attendance_greet", Facts.of("")); BirthStaging.affection(e); }
+        if (feeling.equals("warm")) { Performances.play(e, "joy.greet_newborn", Facts.of("")); BirthStaging.affection(e); }
         else if (face != null) e.showReaction(face, "", FaceTier.Tier.MEDIUM);
         GameplayLog.event(e, "family", "birth attendance greets newborn={} feeling={} mate={}", newborn.getUUID(), feeling, mate);
     }

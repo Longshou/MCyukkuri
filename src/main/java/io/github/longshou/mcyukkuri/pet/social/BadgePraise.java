@@ -44,7 +44,7 @@ public final class BadgePraise {
         if (!w.owner().equals(who)) return;
         WINDOWS.remove(pet.getUUID());
         pet.pet().addStress(-3);
-        pet.mind().felt(EmotionEvent.PRAISED); Performances.play(pet, "joy.badge_praise_lesson_praised", Facts.of("lesson_praised"));
+        pet.mind().felt(EmotionEvent.PRAISED); Performances.play(pet, "joy.badge_praise", Facts.of("lesson_praised"));
         Staging.sparkle(level, pet.position().add(0, pet.getBbHeight(), 0));
         pet.life().personality().decided("badge_praised");
     }

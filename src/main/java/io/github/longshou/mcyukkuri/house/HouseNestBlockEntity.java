@@ -589,9 +589,9 @@ public final class HouseNestBlockEntity extends BlockEntity {
                 if(hatchWait==0&&entry.progress()>=1){
                     var baby=FamilyData.get(server).birth(entry.brood(),entry.index(),server,eggPosition(slot).add(0,HouseEggGeometry.HATCH_FOOT_LIFT,0));
                     if(baby!=null){
-                        baby.house().choose(this);Performances.play(baby, "joy.house_nest_block_entity_hatched", Facts.of("hatched"));
+                        baby.house().choose(this);Performances.play(baby, "joy.egg_hatched", Facts.of("hatched"));
                         eggSlots[slot]=null;hatchAges[slot]=0;hatchWait=48;
-                        if(server.getEntity(carer) instanceof YukkuriEntity witness)Performances.play(witness, "joy.house_nest_block_entity_house_hatched", Facts.of("house_hatched"));
+                        if(server.getEntity(carer) instanceof YukkuriEntity witness)Performances.play(witness, "joy.home_egg_hatched", Facts.of("house_hatched"));
                         syncEggs(server);
                         changed();
                     }
@@ -610,7 +610,7 @@ public final class HouseNestBlockEntity extends BlockEntity {
                 if((a.family().partner()==null||a.family().partner().equals(b.getUUID()))&&(b.family().partner()==null||b.family().partner().equals(a.getUUID()))){
                     if(createClutch(a,b)){
                         PetPrivileges.voluntaryBrood(broodId, a, b);
-                        Performances.play(a, "joy.house_nest_block_entity_laid_eggs", Facts.of("laid_eggs"));break outer;
+                        Performances.play(a, "joy.egg_laid", Facts.of("laid_eggs"));break outer;
                     }
                 }
             }

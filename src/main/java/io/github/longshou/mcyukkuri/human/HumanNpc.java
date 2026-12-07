@@ -1154,7 +1154,7 @@ public final class HumanNpc extends PathfinderMob {
         // Treatment is staged by RoutineGoal, with a real reserved dose in the vanilla hand slot.
         if (!y.isPanicking()) {
             y.life().personality().talk(getUUID(), true);
-            Performances.play(y, "joy.human_npc_happy", Facts.of("")); swing(InteractionHand.MAIN_HAND); return true;
+            Performances.play(y, "joy.human_company", Facts.of("")); swing(InteractionHand.MAIN_HAND); return true;
         }
         return false;
     }

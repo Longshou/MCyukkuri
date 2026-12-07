@@ -86,7 +86,7 @@ public final class PetCare {
         if (!player.getAbilities().instabuild) stack.shrink(1);
         GameplayLog.event(animal, "interaction", "swaddle on player={} style={}", player.getUUID(), swaddleStyle.id);
         pet.contact(player.getUUID(), true);
-        Performances.play(animal, "joy.pet_care_swaddle_on", Facts.of("swaddle_on"));
+        Performances.play(animal, "joy.swaddled", Facts.of("swaddle_on"));
         requests.answer(PetRequests.Kind.WARM);
         return true;
     }
@@ -216,7 +216,7 @@ public final class PetCare {
         else {
             animal.playAction("joy_jump");
             animal.mind().feltBy(EmotionEvent.PRAISED, player.getUUID());
-            Performances.play(animal, "joy.pet_care_lesson_praised", Facts.of("lesson_praised"));
+            Performances.play(animal, "joy.training_praise", Facts.of("lesson_praised"));
         }
         Staging.sparkle(level(), markPos());
         closeHabit();
@@ -268,7 +268,7 @@ public final class PetCare {
         // The answer clip lasts its own length, then the body is released (a looping clip is not left running).
         var clip = bad ? YukkuriAction.DROOP : good ? YukkuriAction.GREET : YukkuriAction.LOOK_AROUND;
         animal.mind().perform(clip.id(), clip.durationTicks());
-        boolean shown = good ? Performances.play(animal, "joy.pet_care_mood", Facts.of("mood_" + mood))
+        boolean shown = good ? Performances.play(animal, "joy.mood_answer", Facts.of("mood_" + mood))
                 : animal.showReaction(face, "mood_" + mood, FaceTier.Tier.MEDIUM);
         if (shown) animal.beat("ask_plain", face, "mood_" + mood);
         GameplayLog.event(animal, "care", "ask_plain mood={} clip={} face={} h={} f={} unease={} shown={} player={}",

@@ -363,7 +363,7 @@ public final class KeepsakeLife implements MotorOwner {
             }
             talkAddressed = true;
             talkTicks = 0;
-            Performances.play(entity, "joy.keepsake_life_happy", Facts.of(""));
+            Performances.play(entity, "joy.guard_keepsake", Facts.of(""));
             emitBeat("address", "happy", "doll_talk", "ground", 0, "doll=" + target.doll().getItem());
             return;
         }
@@ -440,7 +440,7 @@ public final class KeepsakeLife implements MotorOwner {
     /** The claim that opens a bout fought over a peer's doll: the taker claims it aloud, and the victim only flinches so its speech clock stays open for the theft cry. */
     public void claim(YukkuriEntity victim) {
         if (phase != Phase.IDLE || !carried().isEmpty()) return;
-        Performances.play(entity, "joy.keepsake_life_doll_snatch_claim", Facts.of("doll_snatch_claim"));
+        Performances.play(entity, "joy.doll_reclaim", Facts.of("doll_snatch_claim"));
         victim.mind().felt(EmotionEvent.FRIGHTENED);
         victim.showReaction("surprise", "", FaceTier.Tier.SHORT);
         pendingBeat = new Beat("claim", "smug", "doll_snatch_claim", "peer", "victim=" + victim.getUUID());
