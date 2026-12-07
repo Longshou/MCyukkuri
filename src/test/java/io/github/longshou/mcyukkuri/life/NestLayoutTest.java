@@ -237,8 +237,12 @@ class NestLayoutTest {
      *  young-sized placeholders on the Z axis, and an expecting mother passes reserved=false to search the real
      *  occupant map untouched (her designed overflow of the father is unaffected). */
     private NestLayout.Place admitAerie(int member,double width,boolean centre,boolean reserved){
+        return admitAerie(member,width,width/2,centre,reserved);
+    }
+
+    private NestLayout.Place admitAerie(int member,double width,double reach,boolean centre,boolean reserved){
         var id=new UUID(1,member);
-        var body=new NestLayout.Place(0,0,(float)width,width/2);
+        var body=new NestLayout.Place(0,0,(float)width,reach);
         Predicate<NestLayout.Place> supported=p->aerieOccupancy(p)==OccupancyMath.Result.INSIDE_SUPPORTED;
         Map<UUID,NestLayout.Place> places=aerie;
         if(reserved){
@@ -308,6 +312,19 @@ class NestLayoutTest {
                 var spot=admitAerie(slot,widths[slot],centre[slot],true);
                 assertNotNull(spot,"member "+slot+" (width "+widths[slot]+") did not fit in order "+order);
             }
+            for(var a:aerie.values())for(var b:aerie.values())if(a!=b)assertTrue(a.gap(b)>=2*ARRIVAL,"overlap in order "+order);
+        }
+    }
+
+    @Test void bonnetedAdultsAndTwoRedYoungFitInEveryArrivalOrder(){
+        // The real parents wear their bonnets to bed: pred_family_night's smoke logged HeadTop.reach .480 (Remilia) and .528
+        // (Flandre) for their .80 width, so the swept head circles, not the bodies, set how close the two may sleep.
+        double[] widths={.80,.80,.40,.40},reach={.4799,.5276,.20,.20};
+        boolean[] centre={false,false,true,true};
+        for(var order:permutationsOf(4)){
+            aerie.clear();
+            for(int slot:order)
+                assertNotNull(admitAerie(slot,widths[slot],reach[slot],centre[slot],true),"member "+slot+" did not fit in order "+order);
             for(var a:aerie.values())for(var b:aerie.values())if(a!=b)assertTrue(a.gap(b)>=2*ARRIVAL,"overlap in order "+order);
         }
     }

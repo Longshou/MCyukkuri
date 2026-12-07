@@ -1226,7 +1226,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (feet == null || !freeStand(feet) || !ContactGeometry.inMouthReach(animal, feet, body)
                         || !clearDrop(pad, body, feet) || !canDepart(feet, body) || shelfApproach(feet, body) == null) {
                     var at = feet;
-                    GameplayLog.limited(animal, "predator", "pad_leftovers_rejected", 200,
+                    GameplayLog.limited(animal, "predator", "pad_leftovers_rejected", padRepeats > 0 ? 1 : 200,
                             "leftovers stand rejected outward={} feet={} free={} reach={} drop={} depart={} route={}",
                             () -> new Object[]{outward, at, at != null && freeStand(at), at != null && ContactGeometry.inMouthReach(animal, at, body),
                                     at != null && clearDrop(pad, body, at), at != null && canDepart(at, body), at != null && shelfApproach(at, body) != null});

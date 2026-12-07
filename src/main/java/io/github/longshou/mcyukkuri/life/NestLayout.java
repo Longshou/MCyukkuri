@@ -64,8 +64,9 @@ public final class NestLayout {
         if(centre && free(id,middle,places,arrival) && supported.test(middle))return middle;
         double limit=half-body.width*.5-arrival;
         if(limit<0)return null;
-        // Include both extremes and the centre. Each grid step is at most one model pixel.
-        int steps=Math.max(1,(int)Math.ceil(limit*16));
+        // Include both extremes and the centre. Each grid step is at most half a model pixel: two broad-brimmed adults and the
+        // limit of a bed differ by a few hundredths, and a coarser grid can step over the one seat that clears both.
+        int steps=Math.max(1,(int)Math.ceil(limit*32));
         Place best=null;
         double score=Double.NEGATIVE_INFINITY;
         for(int i=-steps;i<=steps;i++)for(int j=-steps;j<=steps;j++){
