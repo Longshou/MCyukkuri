@@ -140,14 +140,14 @@ public final class PresentationFit {
     }
 
     /**
-     * The clip shown for {@code clipId} under {@code faceId}: a clip whose motion does not carry the face gives way to its {@code else}
-     * clip (motions/tiers.json) when that one does (a sulk is a sulky twist, not a puff; a worried body does not sing); otherwise the
-     * clip stays.
+     * The clip shown for {@code clipId} under {@code faceId}: a clip whose motion does not carry the bad feeling the face shows gives way
+     * to its {@code else} clip (motions/tiers.json) when that one does (a sulk is a sulky twist, not a puff; a worried body does not
+     * sing); otherwise the clip stays. A plain or glad face never changes the clip (it may be the face the clip is about to paint).
      */
     public static String clipFor(Rules r, String clipId, String faceId) {
         Clip clip = r.clips.get(clipId);
         Face face = r.faces.get(faceId);
-        if (clip == null || clip.other == null || face == null || fits(r, faceId, face, clip)) return clipId;
+        if (clip == null || clip.other == null || face == null || !troubled(r, faceId) || fits(r, faceId, face, clip)) return clipId;
         Clip other = r.clips.get(clip.other);
         return other != null && fits(r, faceId, face, other) ? clip.other : clipId;
     }

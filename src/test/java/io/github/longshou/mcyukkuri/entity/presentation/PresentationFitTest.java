@@ -130,6 +130,8 @@ class PresentationFitTest {
         assertEquals("puff", PresentationFit.clipFor(R, "puff", "smug"), "no swap where the other clip cannot carry it either");
         assertEquals("idle", PresentationFit.clipFor(R, "sing", "confused_small"), "a worried body does not sing (M2)");
         assertEquals("sing", PresentationFit.clipFor(R, "sing", "closed_smile"));
+        assertEquals("sing", PresentationFit.clipFor(R, "sing", "neutral"), "a plain face is the one the song is about to paint over");
+        assertEquals("sing", PresentationFit.clipFor(R, "sing", "happy"), "a glad face never stops a song");
         assertEquals("droop", PresentationFit.clipFor(R, "droop", "happy"), "a clip with no other clip stays");
     }
 
