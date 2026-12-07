@@ -72,7 +72,8 @@ public final class RuleReaction {
         }
         if (drive >= PRESSING && obedience < OBEDIENT) {
             return List.of(
-                    new Beat("tighten_puff", YukkuriAction.PUFF, "cheek_puff", "rule_sulk", SHORT, false),
+                    // A sulk at its own owner's rule is a sulky twist, not a puff: the puff is a threat (M1).
+                    new Beat("tighten_puff", YukkuriAction.SULK, "cheek_puff", "rule_sulk", SHORT, false),
                     new Beat("tighten_yield", YukkuriAction.DROOP, "ashamed", "rule_yield", HELD, false));
         }
         if (drive < NOTICES) {
@@ -83,7 +84,8 @@ public final class RuleReaction {
             return List.of(new Beat("tighten_accept", YukkuriAction.BOW, "ashamed", "rule_tighten", HELD, false));
         }
         if (obedience >= OBEDIENT) {
-            return List.of(new Beat("tighten_droop", YukkuriAction.DROOP, drive >= .5 ? "side_teary" : "sad", "rule_tighten_sad", HELD, false));
+            // A rule is no loss: an obedient pet that wanted the thing pouts with its head down, one that hardly did is only uneasy (E1).
+            return List.of(new Beat("tighten_droop", YukkuriAction.DROOP, drive >= .5 ? "down_angry" : "confused_small", "rule_tighten_sad", HELD, false));
         }
         return List.of(new Beat("tighten_nod", YukkuriAction.BOW, "confused_small", "rule_tighten", SHORT, false));
     }
@@ -95,10 +97,12 @@ public final class RuleReaction {
     public static List<Beat> witness(boolean loosened, boolean witnessHasRule, double urge, int obedience, int fear, Temperament temper) {
         double drive = Temperament.ramp(urge * 100, DRIVE_FROM, DRIVE_TO);
         if (loosened) {
+            // Envy at a housemate's permission (E1, M1): a bold or selfish one glares and twists away, a timid one pouts with its
+            // head down; neither cries, and neither puffs (a puff is a threat).
             if (witnessHasRule && drive >= .45) {
                 boolean bold = 1 - temper.timid() >= BOLD || temper.selfish() >= .5;
-                return List.of(new Beat("witness_envy", bold ? YukkuriAction.PUFF : YukkuriAction.DROOP,
-                        bold ? "hmph" : "side_teary", "rule_witness_envy", SHORT, true));
+                return List.of(new Beat("witness_envy", bold ? YukkuriAction.SULK : YukkuriAction.DROOP,
+                        bold ? "envy" : "hmph", "rule_witness_envy", SHORT, true));
             }
             return List.of();
         }
@@ -107,7 +111,8 @@ public final class RuleReaction {
                     fear >= AFRAID ? "afraid" : "confused_small", "rule_witness_wary", SHORT, false));
         }
         if (witnessHasRule && drive >= .5) {
-            return List.of(new Beat("witness_sympathy", YukkuriAction.DROOP, "sad", "rule_witness_wary", SHORT, true));
+            // Another's rule tightened: sympathy and a little unease, held well below the pet whose rule it is (P1).
+            return List.of(new Beat("witness_sympathy", YukkuriAction.DROOP, "confused_small", "rule_witness_wary", SHORT, true));
         }
         return List.of();
     }
@@ -130,7 +135,8 @@ public final class RuleReaction {
             return new Beat("hold_reluctant", YukkuriAction.DROOP, "down_angry", event, HOLD_TICKS, false);
         }
         if (pressure >= .6) {
-            return new Beat("hold_sad", YukkuriAction.DROOP, pressure >= .75 ? "side_teary" : "sad", event, HOLD_TICKS, false);
+            // Holding back is no loss: a longing look with the head down, no tears (E1).
+            return new Beat("hold_sad", YukkuriAction.DROOP, pressure >= .75 ? "down_angry" : "confused_small", event, HOLD_TICKS, false);
         }
         if (temper.attached() >= .5 || obedience >= OBEDIENT) {
             return new Beat("hold_meek", YukkuriAction.BOW, "ashamed", event, HOLD_TICKS, false);
@@ -153,8 +159,9 @@ public final class RuleReaction {
                     "rule_bystander_gulp", SHORT, true);
         }
         if (obedience >= OBEDIENT || temper.attached() >= .55) {
+            // Worry for the punished housemate, below the housemate's own tears (P1).
             return new Beat("bystander_vow", punished ? YukkuriAction.DROOP : YukkuriAction.SHY,
-                    punished ? "side_teary" : "confused_small", "rule_bystander_good", 60, true);
+                    punished ? "ashamed" : "confused_small", "rule_bystander_good", 60, true);
         }
         return new Beat("bystander_wary", YukkuriAction.SHY, "confused_small", "rule_bystander_good", SHORT, true);
     }

@@ -55,7 +55,7 @@ class RuleReactionTest {
     @Test void tightenedPressingDisobedientPuffsProtestsThenYieldsAshamed() {
         var beats = choose(false, .9, 17, 0, BOLD, GLAD);
         assertEquals(List.of("tighten_puff", "tighten_yield"), names(beats));
-        assertEquals(YukkuriAction.PUFF, beats.get(0).action());
+        assertEquals(YukkuriAction.SULK, beats.get(0).action(), "a sulk at its owner's rule is no puff (M1)");
         assertEquals("cheek_puff", beats.get(0).face());
         assertEquals("rule_sulk", beats.get(0).event());
         assertEquals(YukkuriAction.DROOP, beats.get(1).action());
@@ -67,7 +67,7 @@ class RuleReactionTest {
         var beat = choose(false, .7, 92, 0, TIMID, GLAD).get(0);
         assertEquals("tighten_droop", beat.name());
         assertEquals(YukkuriAction.DROOP, beat.action());
-        assertEquals("side_teary", beat.face());
+        assertEquals("down_angry", beat.face(), "a rule is no loss: no tears (E1)");
         assertEquals("rule_tighten_sad", beat.event());
     }
 
@@ -89,12 +89,13 @@ class RuleReactionTest {
     @Test void witnessPetsReactToHousemateChangesWithoutIndifferentSpam() {
         var enviousBold = witness(true, true, .8, 30, 0, BOLD);
         assertEquals(List.of("witness_envy"), names(enviousBold));
-        assertEquals("hmph", enviousBold.get(0).face());
+        assertEquals("envy", enviousBold.get(0).face());
+        assertEquals(YukkuriAction.SULK, enviousBold.get(0).action());
         assertEquals("rule_witness_envy", enviousBold.get(0).event());
 
         var enviousTimid = witness(true, true, .8, 80, 0, TIMID);
         assertEquals(List.of("witness_envy"), names(enviousTimid));
-        assertEquals("side_teary", enviousTimid.get(0).face());
+        assertEquals("hmph", enviousTimid.get(0).face(), "envy does not cry (E1)");
 
         assertTrue(witness(true, false, .8, 30, 0, BOLD).isEmpty());
         assertTrue(witness(true, true, .1, 30, 0, BOLD).isEmpty());
@@ -105,7 +106,7 @@ class RuleReactionTest {
 
         var sympathy = witness(false, true, .8, 30, 0, BOLD);
         assertEquals(List.of("witness_sympathy"), names(sympathy));
-        assertEquals("sad", sympathy.get(0).face());
+        assertEquals("confused_small", sympathy.get(0).face());
     }
 
     @Test void everyRuleBeatWitnessBeatAndHoldBeatUsesExpressiveFacesAndValidLength() {
@@ -158,7 +159,7 @@ class RuleReactionTest {
         var steadyAttached = new Temperament(60, 70, 55, 80, 60);
         var attachedPunished = bystander(true, false, 75, 0, steadyAttached);
         assertEquals("bystander_vow", attachedPunished.name());
-        assertEquals("side_teary", attachedPunished.face());
+        assertEquals("ashamed", attachedPunished.face(), "below the punished housemate's own tears (P1)");
         assertEquals("rule_bystander_good", attachedPunished.event());
 
         var wary = bystander(false, false, 40, 0, new Temperament(50, 50, 45, 40, 50));
