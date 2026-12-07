@@ -107,12 +107,20 @@ def action_constants():
     return dict(re.findall(r'^\s+([A-Z][A-Z0-9_]*)\("([a-z0-9_.]+)"', text, re.M))
 
 
+@lru_cache(None)
+def behavior_constants():
+    """`Behaviors` constant name -> behaviour id (the presentation arbiter plays a behaviour id of the same name as its clip)."""
+    return dict(re.findall(r'static\s+final\s+String\s+([A-Z][A-Z0-9_]*)\s*=\s*"([a-z0-9_]+)"', D.java_text(D.PKG/'entity/Behaviors.java')))
+
+
 def clip_code(clip_ids):
-    """clip id -> [(file, line, kind)]: `YukkuriAction.X` uses (enum) and quoted clip ids on a line that plays or names a clip
-    (literal). `YukkuriAction.java` and `Behaviors.java` (behaviour ids that share a clip's name) are skipped."""
+    """clip id -> [(file, line, kind)]: `YukkuriAction.X` uses (enum), `Behaviors.X` uses whose behaviour id is the clip's name
+    (behavior: the arbiter plays it as the clip), and quoted clip ids (literal) — anywhere for an id with an underscore, and for a
+    one-word id (`eat`, `run`) only on a line that plays or names a clip. The two constant files themselves are skipped."""
     consts = action_constants()
+    behaviors = {k: v for k, v in behavior_constants().items() if v in clip_ids}
     pattern = re.compile(r'"(' + '|'.join(sorted(map(re.escape, clip_ids), key=len, reverse=True)) + r')"')
-    use = re.compile(r'\bYukkuriAction\.([A-Z][A-Z0-9_]*)\b')
+    use = re.compile(r'\b(YukkuriAction|Behaviors)\.([A-Z][A-Z0-9_]*)\b')
     skip = {'entity/YukkuriAction.java', 'entity/Behaviors.java'}
     out = defaultdict(set)
     for path in D.java_files():
@@ -120,11 +128,13 @@ def clip_code(clip_ids):
         if any(rel.endswith(s) for s in skip):
             continue
         for number, line in enumerate(D.blank_lines(path), 1):
-            for name in use.findall(line):
-                if name in consts:
+            for owner, name in use.findall(line):
+                if owner == 'YukkuriAction' and name in consts:
                     out[consts[name]].add((rel, number, 'enum'))
-            if CLIP_LINE.search(line):
-                for clip in set(pattern.findall(line)):
+                elif owner == 'Behaviors' and name in behaviors:
+                    out[behaviors[name]].add((rel, number, 'behavior'))
+            for clip in set(pattern.findall(line)):
+                if '_' in clip or CLIP_LINE.search(line):
                     out[clip].add((rel, number, 'literal'))
     return {c: sorted(v) for c, v in out.items()}
 

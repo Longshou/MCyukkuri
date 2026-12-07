@@ -142,7 +142,7 @@ def code_table(sites, label_kind=True):
     """file:line sites grouped by file."""
     if not sites:
         return '<p class="muted-note">代码里没有直接写到它。</p>'
-    kinds = dict(call='反应调用', provider='提供脸', compare='比较或集合', table='表格', other='其他', enum='枚举引用', literal='字符串')
+    kinds = dict(call='反应调用', provider='提供脸', compare='比较或集合', table='表格', other='其他', enum='枚举引用', literal='字符串', behavior='同名行为编号')
     by_file = defaultdict(list)
     for s in sites:
         by_file[s[0]].append(s)
@@ -519,7 +519,7 @@ def build_motion_page(c, data):
                     f'<td>{E(vname(ix, "tier", fm["tier"]))}</td><td class="{cls}">{state}</td></tr>')
     parts.append(section('各形态有没有', len(forms), '<div class="table-wrap"><table class="wiki-table matrix-table"><thead><tr><th>形态</th><th>覆盖级</th><th>片段</th></tr></thead><tbody>'
                          + ''.join(rows) + '</tbody></table></div>', sub='能力标签决定哪些形态该有'))
-    parts.append(section('代码位置', len(c['code']), code_table(c['code']), sub='枚举引用与播放处的字符串'))
+    parts.append(section('代码位置', len(c['code']), code_table(c['code']), sub='动作枚举、同名行为编号与播放处的字符串'))
     parts.append(scenes_block(data, c['scenes'], to_out, to_wiki))
     topics = [data['topicsById'][t] for t in c['topics'] if t in data['topicsById']]
     if topics:

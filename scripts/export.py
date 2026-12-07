@@ -91,6 +91,12 @@ TABLE = [
         'standards/yukkuri-library/motions/variants/lore/recipe.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
         'src/main/java/', 'scripts/presentation_unified_allow.json',
     ], check=(), args=('--check',), note='Read-only presentation atom check: face family/rung, clip requires/base, hold bands, selector reachability and coverage by tier (presentation/README.md).'),
+    exporter('asset-index', 'scripts/asset_index.py', [
+        'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
+        'standards/yukkuri-library/motions/variants/lore/recipe.json', 'standards/yukkuri-library/motions/tiers.json',
+        'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/',
+        'src/main/resources/assets/mcyukkuri/textures/emote/emotes.json', 'src/main/java/', 'scripts/build_player_entries.py',
+    ], check=(), args=('--check',), note='Read-only asset index: every face, clip, presentation row, entry and showcase named once in presentation/names.json, no dangling reference.'),
     exporter('presentation-literal', 'scripts/check_architecture.py', [
         'src/main/java/', 'scripts/presentation_unified_allow.json',
     ], check=(), args=('--only', 'presentation-literal', '--check'), note='Read-only: Java writes no new face, tick count or tier into a reaction call, face provider or YukkuriAction constant.'),
