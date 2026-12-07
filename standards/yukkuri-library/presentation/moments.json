@@ -6721,6 +6721,7 @@
       "loop": true,
       "hold": "LONG",
       "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
       "steps": [
         {
           "clip": "idle",
@@ -6845,6 +6846,7 @@
       "loop": false,
       "hold": "SHORT",
       "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
       "steps": [
         {
           "clip": "mood_droop",
@@ -6925,6 +6927,7 @@
       "loop": false,
       "hold": "MEDIUM",
       "lean": {"self_control": -1},
+      "force": true,
       "steps": [
         {
           "clip": "puff",
@@ -7029,6 +7032,7 @@
       "loop": false,
       "hold": "SHORT",
       "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
       "steps": [
         {
           "clip": "startle",
@@ -7042,6 +7046,7 @@
       "loop": false,
       "hold": "MEDIUM",
       "lean": {"self_control": -1},
+      "force": true,
       "steps": [
         {
           "clip": "startle",
@@ -7081,6 +7086,7 @@
       "loop": false,
       "hold": "MEDIUM",
       "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
       "steps": [
         {
           "clip": "startle",
@@ -7167,6 +7173,62 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "neutral"]]
+        }
+      ]
+    },
+    "sad_idle_teary_medium_force": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary"]]
+        }
+      ]
+    },
+    "sad_idle_blank_cry_medium_force": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "blank_cry"]]
+        }
+      ]
+    },
+    "sad_puff_teary_puff_teary_medium_force": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
+      "steps": [
+        {
+          "clip": "puff_teary",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "puff_teary"]]
+        }
+      ]
+    },
+    "sad_idle_cry_long_force": {
+      "loop": true,
+      "hold": "LONG",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "cry"]]
         }
       ]
     }
@@ -7682,7 +7744,7 @@
     "sad.cold_complaint": {"family": "sad", "rows": [{"row": "sad_idle_cry_short"}]},
     "sad.comfort_child": {"family": "sad", "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.corpse_eater_unwilling": {"family": "sad", "rows": [{"when": {"band": "bold"}, "row": "sad_startle_down_angry_medium"}, {"row": "sad_startle_teary_frown_medium"}]},
-    "sad.corpse_guard_drive": {"family": "sad", "rows": [{"when": {"band": "tearful"}, "row": "sad_puff_teary_puff_teary_medium"}, {"row": "sad_puff_cheek_puff_medium"}]},
+    "sad.corpse_guard_drive": {"family": "sad", "rows": [{"when": {"band": "tearful"}, "row": "sad_puff_teary_puff_teary_medium_force"}, {"row": "sad_puff_cheek_puff_medium"}]},
     "sad.date_refused": {"family": "sad", "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.den_call": {"family": "sad", "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.dish_gave_up": {"family": "sad", "rows": [{"when": {"band": "wary"}, "row": "sad_idle_teary_short"}, {"row": "sad_idle_neutral_short"}]},
@@ -7708,7 +7770,7 @@
     "sad.forage_gave_up": {"family": "sad", "rows": [{"row": "sad_idle_side_teary_short"}]},
     "sad.forage_hungry": {"family": "sad", "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.former_owner_lament": {"family": "sad", "rows": [{"when": {"band": "attached"}, "row": "sad_idle_cry_medium"}, {"row": "sad_idle_neutral_medium"}]},
-    "sad.glass_farewell": {"family": "sad", "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.glass_farewell": {"family": "sad", "rows": [{"row": "sad_idle_teary_medium_force"}]},
     "sad.grief_recall": {"family": "sad", "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.gulp_sick": {"family": "sad", "rows": [{"row": "sad_cough_mukyu_teary_medium_t80"}]},
     "sad.harness_tug": {"family": "sad", "rows": [{"row": "sad_idle_teary_medium"}]},
@@ -7759,7 +7821,7 @@
     "sad.owner_return_declined": {"family": "sad", "rows": [{"row": "sad_idle_side_teary_short"}]},
     "sad.owner_return_gave_up": {"family": "sad", "rows": [{"row": "sad_idle_side_teary_short"}]},
     "sad.pane_bash": {"family": "sad", "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.parting_sob": {"family": "sad", "rows": [{"row": "sad_idle_cry_long"}]},
+    "sad.parting_sob": {"family": "sad", "rows": [{"row": "sad_idle_cry_long_force"}]},
     "sad.peer_greeting_refused": {"family": "sad", "rows": [{"when": {"band": "wary"}, "row": "sad_idle_teary_short"}, {"when": {"band": "defiant"}, "row": "sad_idle_angry_short"}, {"row": "sad_idle_neutral_short"}]},
     "sad.pickup_under_load": {"family": "sad", "rows": [{"when": {"band": "strained"}, "row": "sad_idle_endure_short"}, {"when": {"band": "strained_flee"}, "row": "sad_idle_endure_medium"}, {"when": {"band": "flee"}, "row": "sad_idle_surprise_medium"}, {"row": "sad_idle_surprise_short"}]},
     "sad.pit_heap_unreachable": {"family": "sad", "rows": [{"row": "sad_idle_teary_short"}]},
@@ -7791,7 +7853,7 @@
     "sad.sole_burned": {"family": "sad", "rows": [{"row": "sad_idle_cry_medium"}]},
     "sad.stench_refused": {"family": "sad", "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.stench_retreat": {"family": "sad", "rows": [{"when": {"band": "tearful"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_pursed_medium"}]},
-    "sad.sterilized": {"family": "sad", "rows": [{"row": "sad_idle_blank_cry_medium"}]},
+    "sad.sterilized": {"family": "sad", "rows": [{"row": "sad_idle_blank_cry_medium_force"}]},
     "sad.stranger_look": {"family": "sad", "rows": [{"row": "sad_look_around_teary_medium"}]},
     "sad.stray_snubbed": {"family": "sad", "rows": [{"row": "sad_shy_teary_frown_short"}]},
     "sad.street_warning": {"family": "sad", "rows": [{"when": {"band": "wary"}, "row": "sad_idle_teary_short"}, {"row": "sad_idle_surprise_short"}]},

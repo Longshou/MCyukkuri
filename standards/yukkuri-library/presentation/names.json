@@ -858,7 +858,11 @@
  "sad_tremble_teary_medium_t80": ["颤抖含泪", "抖着身体，眼里含着泪"],
  "sad_tremble_teary_short": ["含泪发抖", "发抖，眼里含着泪"],
  "sad_idle_confused_medium": ["发懵（中）", "没有表情地愣着"],
- "sad_look_around_neutral_medium": ["平常张望", "四下张望，没有表情"]
+ "sad_look_around_neutral_medium": ["平常张望", "四下张望，没有表情"],
+ "sad_idle_teary_medium_force": ["含泪垂头（强制）", "站着发愁，眼里含着泪，不被其他反应顶掉"],
+ "sad_idle_blank_cry_medium_force": ["呆滞痛哭（强制）", "茫然地张着嘴哭，不被其他反应顶掉"],
+ "sad_puff_teary_puff_teary_medium_force": ["鼓腮含泪（强制）", "鼓起腮帮子，眼里含着泪，不被其他反应顶掉"],
+ "sad_idle_cry_long_force": ["站着哭泣（强制）", "站着哭了很久，不被其他反应顶掉"]
 },
 "entry": {
  "joy.expecting_father": ["喜悦：期待添丁（父亲）", "「期待添丁（父亲）」：露出闭眼大笑，按个体停留"],

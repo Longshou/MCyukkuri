@@ -63,6 +63,8 @@ public final class Moments {
     public static boolean loop(String id) { return row(id).get("loop").getAsBoolean(); }
     /** Whether the row's beat replaces or keeps what is shown meanwhile. */
     public static boolean bound(String id) { var value = row(id).get("bound"); return value != null && value.getAsBoolean(); }
+    /** Whether the row plays even over a running bound or higher reaction (the old forced pain, danger or farewell beat). */
+    public static boolean force(String id) { var value = row(id).get("force"); return value != null && value.getAsBoolean(); }
     /** The clip the row plays after its own run, or "" when it names none. */
     public static String after(String id) {
         var value = row(id).get("after");

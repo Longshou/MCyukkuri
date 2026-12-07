@@ -1385,7 +1385,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean decorative = Moments.decorative(moment);
         if (decorative && ambientDropped(face)) return false;
         var tier = FaceTier.Tier.valueOf(Moments.hold(moment));
-        if (!displaces(tier, urgent(dialogue))) return false;
+        if (!Moments.force(moment) && !displaces(tier, urgent(dialogue))) return false;
         int ticks = Moments.ticks(moment);
         int hold = decorative ? ticks : personalHold(tier, face, moment);
         if (!decorative) ticks = Moments.ticks(moment, Moments.loop(moment) ? hold : ticks);
