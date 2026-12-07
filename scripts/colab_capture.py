@@ -33,14 +33,26 @@ CAPTURE_SCREENS = (
 )
 
 
+DEMO_BASE_S = 900
+DEMO_SCENE_S = 300   # client start and museum build per scene
+DEMO_TICK_S = 0.6    # capture at 5 ticks/s plus subtitle burn-in and encoding, per recorded tick (rule_song_sneak: 6500 ticks ~ 55 min)
+
+
+def demo_timeout(ticks):
+    """Seconds one demo job may take on the VM, from the recorded window of each scene (they run one after another)."""
+    return DEMO_BASE_S + sum(DEMO_SCENE_S + DEMO_TICK_S * t for t in ticks)
+
+
 def validate_scenes_locally(source, scene_ids, require_smoke_demo=False):
-    """Validate scene IDs (and optionally demo smoke metadata) locally before touching any billable VM."""
+    """Validate scene IDs (and optionally demo smoke metadata) locally before touching any billable VM.
+    Returns {scene: {"has_smoke", "ticks"}} where ticks is the demo window length (smoke ticks, else last command + 120)."""
     if not scene_ids:
-        return
+        return {}
     probe = (
         'import json, sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1]); '
         'import museum_scenarios; '
-        'out = {s.id: {"has_smoke": bool(s.smoke and ("ticks" in s.smoke or s.smoke.get("commands")))} '
+        'w = lambda m: m["ticks"] if "ticks" in m else max(int(t) for t, _ in m["commands"]) + 120 if m.get("commands") else None; '
+        'out = {s.id: {"has_smoke": bool(s.smoke and ("ticks" in s.smoke or s.smoke.get("commands"))), "ticks": w(s.smoke or {})} '
         'for s in museum_scenarios.S}; print(json.dumps(out))'
     )
     out = subprocess.check_output([sys.executable, '-c', probe, str(source / 'scripts')],
@@ -53,6 +65,7 @@ def validate_scenes_locally(source, scene_ids, require_smoke_demo=False):
         missing = [sid for sid in scene_ids if not scenes[sid]['has_smoke']]
         if missing:
             raise ValueError('Scene(s) have no smoke ticks or smoke commands; specify --window FIRST LAST: ' + ', '.join(missing))
+    return scenes
 
 
 def build_capture_args(args, parser):
@@ -223,7 +236,7 @@ def main():
         tool_args, scene_ids, topics = build_demo_args(args, p_demo)
 
     source = pool.require_clean_worktree(args.worktree, purpose=f'Colab {args.mode}')
-    validate_scenes_locally(source, scene_ids, require_smoke_demo=(args.mode == 'demo' and not args.window))
+    scenes = validate_scenes_locally(source, scene_ids, require_smoke_demo=(args.mode == 'demo' and not args.window))
 
     seed_path = server.COMMON / '.local/experimental-map/museum-seed/level.dat'
     if not seed_path.is_file():
@@ -248,9 +261,10 @@ def main():
             stage_dir=tmp_stage,
             extract_to=extract_dir,
             seed_path=seed_path,
-            # Per-tick demo capture plus subtitle burn-in takes about 16-19 min per scene, one scene after another on the VM;
-            # captures stay quick.
-            timeout=600 + 1500 * len(dict.fromkeys(scene_ids)) if args.mode == 'demo' else 1800,
+            # Demos record every tick and burn subtitles in, one scene after another on the VM: the job takes as long as their
+            # windows together; captures stay quick.
+            timeout=demo_timeout(args.window[1] - args.window[0] if args.window else scenes[sid]['ticks']
+                                 for sid in dict.fromkeys(scene_ids)) if args.mode == 'demo' else 1800,
             label=label,
         )
 

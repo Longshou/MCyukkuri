@@ -75,7 +75,13 @@ def sourced_log():
         st(300, A, 'cry', 'idle'),
         # 340: neutral -> puff moves the eyes 1.3 (eye-jump); then down_angry held 12 s across two own lines (stiff-face).
         st(340, A, 'neutral', 'idle'),
+        # 360: a reaction shown by its dialogue event (not a row): its own line's stack names the code that showed it.
+        trace(START + 360, A, 'fs', **{'from': 'reaction', 'id': 'rule_sulk', 'face': 'puff'}),
         st(360, A, 'puff', 'puff'),
+        speech(A, START + 360, 'rule_sulk', START + 390),
+        trace(START + 360, A, 'ev', cat='speech', msg='line event=rule_sulk line=reimu.adult.rule_sulk key=dialogue.mcyukkuri.'
+              'original.reimu.adult.w1_rule_sulk until=1390 voiceTier=adult shown=台词rule_sulk', pos=[0, 64, 0],
+              at=['entity/YukkuriEntity.java:1768', 'entity/YukkuriEntity.java:1295', 'pet/rules/RuleReaction.java:75']),
         st(400, A, 'down_angry', 'brace'),
         speech(A, START + 450, 'rule_mutter', START + 500),
         speech(A, START + 560, 'rule_excuse', START + 600),
@@ -119,7 +125,7 @@ class DigestTests(unittest.TestCase):
     def test_timeline_keeps_presentation_sources_and_call_stacks(self):
         t = self.timeline
         self.assertEqual(t['profiles'][A]['traits']['attachment'], 80)
-        self.assertEqual([s['from'] for s in t['face_sources'][A]], ['presenter', 'row', 'row', 'course'])
+        self.assertEqual([s['from'] for s in t['face_sources'][A]], ['presenter', 'row', 'reaction', 'row', 'course'])
         self.assertEqual(t['performances'][0]['sem'], 'fear.cower')
         self.assertEqual(t['speeches'][0]['at'][-1], 'pet/rules/Conscience.java:300')
         begun = next(c for c in t['courses'] if c['verb'] == 'begun')
@@ -153,6 +159,12 @@ class DigestTests(unittest.TestCase):
         say = next(m for m in self.digest['moments'] if m['kind'] == 'say' and m['event'] == 'rule_yield')
         self.assertFalse(say['guess'])
         self.assertIn('lang/zh_cn.json:', say['loc']['key'])
+
+    def test_reaction_moment_points_at_the_code_that_showed_it(self):
+        m = next(m for m in self.digest['moments'] if m['kind'] == 'face' and m['tick'] == 360)
+        self.assertEqual((m['from'], m['id']), ('reaction', 'rule_sulk'))
+        self.assertEqual(m['loc']['call'], ['src/main/java/io/github/longshou/mcyukkuri/pet/rules/RuleReaction.java:75'])
+        self.assertNotIn('guess', m)
 
     def test_course_moment_points_at_course_row_and_trigger(self):
         m = next(m for m in self.digest['moments'] if m['kind'] == 'face' and m['tick'] == 700)

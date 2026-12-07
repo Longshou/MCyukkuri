@@ -394,8 +394,11 @@ class Digest:
                         # FaceTier.hold before its +-10% per-individual jitter.
                         out['hold'].update(lean=value, ticks=round(tier['lo'] + (tier['hi'] - tier['lo']) * min(max(value, 0), 1)))
             elif kind in ('reaction', 'linger'):
-                if speech and speech.get('at'):
-                    loc['call'] = call_frames(speech['at'])[:2]
+                # The reaction's own line carries the stack of the code that showed it; else the event id's literals.
+                own = speech if speech and speech['event'] == ident else None
+                calls = call_frames(own.get('at', []))[:2] if own else []
+                if calls:
+                    loc['call'] = calls
                 elif ident:
                     loc['call'], out['guess'] = repo.guess(ident), True
             elif kind == 'state':
