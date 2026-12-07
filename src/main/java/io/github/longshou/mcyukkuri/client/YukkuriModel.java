@@ -1268,7 +1268,7 @@ public final class YukkuriModel {
                 if (!bones[track.bone].name.startsWith("predator_wing_")) track.sample(puff.time(adultTime), pose[track.bone]);
         }
         if (momentFrame != null && !adultStatePose && selected.equals(momentFrame.clip()))
-            Intensity.apply(pose, defaultPose, rootBone(), momentFrame.intensity());
+            Intensity.apply(pose, defaultPose, momentFrame.intensity());
         if (selected.equals("house_carry") && action.equals("waddle")) {
             // Walking owns the body; the carry clip retains the two closed locks.
             sampledClip = "waddle";

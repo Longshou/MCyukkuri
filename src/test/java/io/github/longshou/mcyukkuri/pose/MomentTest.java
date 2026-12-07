@@ -6,11 +6,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MomentTest {
-    @Test void intensityScalesDeltasAndLimitsTilt() {
+    @Test void intensityScalesDeltasAndKeepsTheAuthoredLean() {
         float[][] rest = {{0, 0, 0, 0, 0, 0, 1, 1, 1}};
-        float[][] pose = {{1, 2, 3, 10, 4, -10, .8f, 1.2f, 1}};
-        Intensity.apply(pose, rest, 0, 2);
-        assertArrayEquals(new float[]{2,4,6,6,8,-6,.6f,1.4f,1}, pose[0], .00001f);
+        float[][] pose = {{1, 2, 3, 30, 4, -10, .8f, 1.2f, 1}};
+        Intensity.apply(pose, rest, 2);
+        // A boat clip's 38 degree lean keeps its own root lift (wp-boat-seat): pitch and roll are never cut to a runtime budget.
+        assertArrayEquals(new float[]{2,4,6,30,8,-10,.6f,1.4f,1}, pose[0], .00001f);
     }
     @Test void stepsChangeAtBoundaryAndHoldTheLastFace() {
         var first = Moments.frame("wet_relief", 0);

@@ -30,8 +30,8 @@ class YukkuriActionTest {
 
     @Test void theFixedClipsKeepTheirAuthoredShape() {
         assertEquals(240, YukkuriAction.LABOR.durationTicks(), "labor is the 12 s clip, not the old 7 s literal");
-        assertEquals(28, YukkuriAction.BOAT_TOILET.durationTicks());
-        assertTrue(YukkuriAction.BOAT_TOILET.loops());
+        assertEquals(46, YukkuriAction.BOAT_TOILET.durationTicks(), "the drawn toilet-contact clip, not the replaced 1.4 s correction loop");
+        assertFalse(YukkuriAction.BOAT_TOILET.loops());
         assertFalse(YukkuriAction.SUNBATHE.loops());
         assertEquals(120, YukkuriAction.SHELL_RETRACT.durationTicks(), "authored only in the tsumuri model");
         assertTrue(YukkuriAction.SHELL_RETRACT.loops());

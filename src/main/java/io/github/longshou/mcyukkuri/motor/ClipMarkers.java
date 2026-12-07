@@ -39,7 +39,8 @@ public final class ClipMarkers {
         }
     }
 
-    private static final String DATA = "/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json";
+    private static final String DATA = "/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
+            TOILET = "/assets/mcyukkuri/yukkuri_presentation/toilet_contact.json";
     /** A clip the file does not author: one second and no markers, so every {@link Clip#ticks} call uses its fallback. */
     private static final Clip MISSING = new Clip(1f, false, Map.of(), Map.of(), new float[0]);
     private record Data(Map<String, Clip> clips, Map<String, Clip> tipped) {}
@@ -67,8 +68,26 @@ public final class ClipMarkers {
     private static Data read() {
         var out = new HashMap<String, Clip>();
         var tipped = new HashMap<String, Clip>();
-        try (var stream = ClipMarkers.class.getResourceAsStream(DATA)) {
-            if (stream == null) throw new IOException("missing " + DATA);
+        try {
+            readLayer(DATA, out, tipped);
+            // The drawn model takes the toilet-contact clips last (YukkuriModelLoader), so they replace same-named corrections here too.
+            var toilet = new HashMap<String, Clip>();
+            readLayer(TOILET, toilet, tipped);
+            out.putAll(toilet);
+        } catch (IOException | RuntimeException failure) {
+            MCYukkuri.LOGGER.warn("[body] clip markers unreadable, using built-in timing: {}", failure.toString());
+        }
+        // Base clips are authored in the species model rather than in the correction layer.
+        readSpeciesClips("reimu", "clips", out);
+        readSpeciesClips("remilia", "behavior_clips", out);
+        readSpeciesClips("marisa_tsumuri", "clips", out);  // shell_retract is authored only in the tsumuri model
+        return new Data(Map.copyOf(out), Map.copyOf(tipped));
+    }
+
+    /** Every model's clips of one presentation layer: the first model to author a name keeps it. */
+    private static void readLayer(String path, Map<String, Clip> out, Map<String, Clip> tipped) throws IOException {
+        try (var stream = ClipMarkers.class.getResourceAsStream(path)) {
+            if (stream == null) throw new IOException("missing " + path);
             var reader = new JsonReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
             reader.beginObject();
             while (reader.hasNext()) {
@@ -93,14 +112,7 @@ public final class ClipMarkers {
                 reader.endObject();
             }
             reader.endObject();
-        } catch (IOException | RuntimeException failure) {
-            MCYukkuri.LOGGER.warn("[body] clip markers unreadable, using built-in timing: {}", failure.toString());
         }
-        // Base clips are authored in the species model rather than in the correction layer.
-        readSpeciesClips("reimu", "clips", out);
-        readSpeciesClips("remilia", "behavior_clips", out);
-        readSpeciesClips("marisa_tsumuri", "clips", out);  // shell_retract is authored only in the tsumuri model
-        return new Data(Map.copyOf(out), Map.copyOf(tipped));
     }
 
     private static void readSpeciesClips(String species, String group, Map<String, Clip> out) {
