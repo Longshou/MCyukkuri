@@ -185,10 +185,12 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         residents.keySet().removeIf(member->{var person=FamilyData.get(server).person(member);return person!=null&&person.status!=FamilyData.Status.ALIVE;});
         resting.keySet().retainAll(residents.keySet());
         var place=supportedPlace(entity);
-        if(place==null){GameplayLog.limited(entity,"home","nest_no_body_space",200,"nest claim refused reason=no_supported_body_space nest={} block={} bodyWidth={} occupants={} seats={} probe(+x,-x,+z,-z)={}", () -> {
+        if(place==null){GameplayLog.limited(entity,"home","nest_no_body_space",200,"nest claim refused reason=no_supported_body_space nest={} block={} bodyWidth={} occupants={} seats={} reach={} height={} stands(x@z0)={}", () -> {
                     var probe=BedContainer.of(entity,worldPosition);
+                    var stands=new StringBuilder();
+                    for(double x:new double[]{-.55,-.5,-.4,-.2,0,.2,.4,.5,.55})stands.append(x).append(':').append(probe.standsInside(x,0)?'Y':'n').append(' ');
                     return new Object[]{worldPosition,blockId(),entity.getBbWidth(),residents.size(),resting,
-                            Arrays.asList(probe.standsInside(.58,0),probe.standsInside(-.58,0),probe.standsInside(0,.58),probe.standsInside(0,-.58))};});
+                            io.github.longshou.mcyukkuri.headwear.HeadTop.reach(entity),entity.getBbHeight(),stands};});
             return Claim.NO_SPACE_TONIGHT;}
         if(!place.equals(resting.put(id,place)))changed();
         int stage=NestOccupancy.stage(entity);

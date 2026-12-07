@@ -195,6 +195,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private int flightGoalTick = -1;
     private RemainsEntity eatRemains;
     private Push clearingPad;
+    private int padSettle, padRepeats;
     private LivingEntity territoryTarget, warnedIntruder;
     private BlockPos drivenFrom;
     private long avoidTerritoryUntil;
@@ -758,8 +759,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 landingStand = home; destination = feet; task = Task.RETURN; return true;
             }
             var refused = feet;
-            GameplayLog.limited(animal, "predator", "return_refused", 400, "return home refused home={} feet={} quiet={} depart={}",
+            GameplayLog.limited(animal, "predator", "return_refused", 400, "return home refused home={} feet={} rest={} dry={} quiet={} depart={}",
                     () -> new Object[]{home, refused,
+                            level().getBlockEntity(home) instanceof CareBlockEntity care ? FamilyNest.restPosition(animal, care) : null,
+                            animal.life().dryStand(home),
                             refused != null && outsideTerritories(foreignTerritories(home, 0), refused), refused != null && canDepart(refused)});
         }
         double pressure = animal.onGround() ? nestBuild.framePressure() : 0;
@@ -1264,6 +1267,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                         pad, corpse.getUUID(), corpse.position());
                 stop();
             } else if (animal.motor().current() != clearingPad) {
+                // One push clip moves a body about a block; the aerie is two blocks across. Let the slide finish, then, if the
+                // body still lies on the pad, step to a new stand beside it and push again (each repeat starts from where it came to rest).
+                if (corpse.onGround() && corpse.getDeltaMovement().horizontalDistanceSqr() > 1e-4 && ++padSettle <= 40) return;
+                padSettle = 0;
+                if (corpse.onGround() && onFootprint(pad, corpse.blockPosition()) && ++padRepeats <= 3) {
+                    clearingPad = null;
+                    if (chooseLeftovers()) return;
+                }
                 GameplayLog.limited(animal, "predator", "pad_push_ended", 100, "leftovers push ended pad={} remains={} at={} from_centre={}",
                         pad, corpse.getUUID(), corpse.position(), corpse.position().subtract(padCentre(pad)));
                 stop();
@@ -1587,7 +1598,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (aim != null) directions.sort(Comparator.comparingDouble(dir -> feet.add(dir).distanceToSqr(aim)));
         for (var dir : directions) {
             // Measure the clear leg from the entrance (or the branch edge), beyond the overhanging leaf.
-            double edge = .5 + Vec3.atBottomCenterOf(pos).subtract(feet).dot(dir);
+            // The aerie is two cells across: its edge lies a full block from its own centre, not half a block from this cell's.
+            var cell = level().getBlockState(pos);
+            double edge = cell.getBlock() instanceof LargeNestBlock
+                    ? 1 + LargeNestBlock.centreOf(LargeNestBlock.origin(cell, pos)).subtract(feet).dot(dir)
+                    : .5 + Vec3.atBottomCenterOf(pos).subtract(feet).dot(dir);
             if (entrance != null) edge = Math.max(edge, entrance.subtract(feet).dot(dir));
             var exit = feet.add(dir.scale(edge + 1.5));
             if (flightSweepClear(feet, exit, contact) && flightSweepClear(exit, exit.add(0, 1.2, 0), contact)) return exit;
@@ -2885,6 +2900,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         cancelNestSearch();
         mode(false, "stopped");
         task = Task.NONE; prey = null; food = null; corpse = null; territoryTarget = null; destination = null; restTicks = pendingRest = 0; eatRemains = null;
+        padSettle = padRepeats = 0;
         animal.getNavigation().stop(); animal.setPredatorFlying(false);
         cooldown = Math.max(cooldown, 20);
     }
