@@ -8,7 +8,7 @@ from base64 import b64decode
 import json
 import math
 import re
-from threading import Lock
+from threading import Lock, Thread
 from pose_client import request
 from review_models import register_runtime
 import review_verdicts
@@ -167,12 +167,22 @@ class Handler(SimpleHTTPRequestHandler):
         if len(args)>1 and str(args[1]) not in ('200','304'):
             super().log_message(format,*args)
 
+def warm_playtest():
+    # The first /playtest reads the TODO and scene files of two commits through git; doing it at startup keeps the
+    # inbox page from reflowing seconds after it opens (later loads reuse the commit-keyed cache).
+    try:
+        import playtest_list
+        playtest_list.menu_payload();playtest_list.load_museum()
+    except (OSError,SystemExit,ValueError,KeyError):
+        pass
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--port',type=int,default=8766)
     parser.add_argument('--host',default='127.0.0.1',help='bind address; 0.0.0.0 lets phones on LAN/Tailscale connect')
     args=parser.parse_args()
     server=ThreadingHTTPServer((args.host,args.port),partial(Handler,directory=str(ROOT)))
     print(f'http://{args.host}:{server.server_port}/.local/previews/index.html', flush=True)
+    Thread(target=warm_playtest,daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

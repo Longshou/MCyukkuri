@@ -31,6 +31,9 @@ body.inbox { font: 16px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif
 .inbox h1 { margin: 0; font-size: 1.6rem; }
 .inbox .filter { margin-left: auto; cursor: pointer; }
 .inbox main { max-width: 1200px; margin: 0 auto; }
+/* the live 试玩 rows arrive by fetch; the other sections stay hidden until then so the page does not jump (4 s fallback) */
+.inbox.loading main > .kind:not(#playtest-live) { visibility: hidden; animation: inbox-reveal 0s 4s forwards; }
+@keyframes inbox-reveal { to { visibility: visible; } }
 .inbox .kind { margin-top: 1.6rem; }
 .inbox .kind > h2 { font-size: 1.2rem; margin: 0 0 .7rem; padding-bottom: .3rem; border-bottom: 1px solid #3a3f45; }
 .inbox .kind > h2 small { color: #aab; font-weight: normal; margin-left: .6rem; }
