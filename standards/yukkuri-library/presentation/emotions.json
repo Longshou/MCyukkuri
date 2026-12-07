@@ -70,7 +70,7 @@
       "levels": {"1": "a small, quiet smile", "2": "an open, friendly smile", "3": "laughing, beaming", "4": "rapture, sparkling eyes"},
       "tags": {
         "content": {"means": "quiet satisfaction and comfort: a full belly, warmth, safety, a job done", "fits": ["rest", "meal", "affection", "achievement", "toilet"], "intensity": [1, 2]},
-        "glad": {"means": "friendly everyday gladness: a hello, a small good thing", "fits": ["greeting", "meal", "praise", "play", "affection", "achievement", "reunion"], "intensity": [1, 2]},
+        "glad": {"means": "friendly everyday gladness: a hello, a small good thing", "fits": ["greeting", "meal", "praise", "play", "affection", "achievement", "reunion", "birth", "treat"], "intensity": [1, 2]},
         "delight": {"means": "strong happiness that takes the body: laughter, a joyful hop", "fits": ["reunion", "treat", "play", "praise", "achievement", "contest_win", "affection"], "intensity": [3, 4]},
         "eager": {"means": "looking forward to something good about to come: sparkling, expectant eyes", "fits": ["treat", "play", "novelty", "greeting", "meal"], "intensity": [2, 4]},
         "affection": {"means": "tender love toward kin, a mate, a child or the owner", "fits": ["affection", "greeting", "reunion", "pairing", "birth", "separation"], "intensity": [1, 3]},
@@ -98,7 +98,7 @@
         "sorrow": {"means": "real sadness with tears: a thing lost, a parting, a long hunger", "fits": ["loss", "separation", "hunger", "wait"], "intensity": [2, 3]},
         "grief": {"means": "crying over a death or a kin lost; the peak of a loss", "fits": ["loss", "separation", "dying"], "intensity": [3, 4]},
         "pain": {"means": "tears from bodily pain: a wound, a blow, a burn, being pinned or squeezed", "fits": ["hurt", "scolded", "danger", "illness", "birth"], "intensity": [2, 4]},
-        "pleading": {"means": "begging for help, mercy or to be let go", "fits": ["danger", "scolded", "hunger", "wait", "separation", "hurt"], "intensity": [2, 4]},
+        "pleading": {"means": "begging for help, mercy or to be let go, for itself or for one it cares about", "fits": ["danger", "scolded", "hunger", "wait", "separation", "hurt", "worry_other"], "intensity": [2, 4]},
         "lonely": {"means": "missing kin or the owner; feeling left alone", "fits": ["wait", "separation", "worry_other"], "intensity": [1, 2]},
         "despair": {"means": "hope is gone; the body gives up", "fits": ["dying", "loss", "danger"], "intensity": [4, 4]}
       }
@@ -121,7 +121,7 @@
       "means": "a feeling of threat or not knowing: unease, worry for others, startle, fright, terror, confusion",
       "levels": {"1": "uneasy or puzzled", "2": "frightened or worried, eyes wide", "3": "terrified, trembling", "4": "panic, horror"},
       "tags": {
-        "uneasy": {"means": "a vague unease about itself or the place; wary", "fits": ["novelty", "danger", "storm", "cold", "wait", "rule", "obstacle"], "intensity": [1, 1]},
+        "uneasy": {"means": "a vague unease about itself, the place or what is coming; wary (bad news, labour ahead, a greeting it dreads)", "fits": ["novelty", "danger", "storm", "cold", "wait", "rule", "obstacle", "loss", "birth", "greeting"], "intensity": [1, 1]},
         "worry": {"means": "concern for someone else (kin, mate, owner) who is in trouble or missing; a worried brow, no tears below strong", "fits": ["worry_other", "wait", "separation"], "intensity": [1, 3]},
         "surprise": {"means": "something unexpected, not yet judged good or bad", "fits": ["sudden", "novelty", "rule", "reunion", "treat"], "intensity": [1, 2]},
         "startle": {"means": "the instant of a sudden event, before it is understood; short", "fits": ["sudden", "danger", "hurt", "mishap", "scolded"], "intensity": [2, 3]},
