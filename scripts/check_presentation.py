@@ -329,7 +329,9 @@ def state_override_problems(doc=None):
 
 # ---- classification (presentation/emotions.json, transitions.json) ----------------------------------------------------------------
 
-CLASS_KEYS = ('unclassified_faces', 'unclassified_clips', 'unclassified_entries', 'row_misfits', 'entry_misfits', 'scope_rows')
+# A row is unclassified while one of its faces or clips is: a new row on an unclassified clip fails even when the clip is in the baseline.
+CLASS_KEYS = ('unclassified_faces', 'unclassified_clips', 'unclassified_entries', 'unclassified_rows', 'row_misfits', 'entry_misfits',
+              'scope_rows')
 
 
 def classification(doc=None, tiers=None, moments=None, form_clips=None):
@@ -343,13 +345,13 @@ def classification(doc=None, tiers=None, moments=None, form_clips=None):
     faces = doc['faces']
     found, faces_open = F.face_problems(faces, vocab)
     fits, clips_open = F.clip_classes(tiers, vocab)
-    misfits, scoped, _ = F.row_findings(moments, faces, fits, vocab, form_clips)
+    misfits, scoped, rows_open = F.row_findings(moments, faces, fits, vocab, form_clips)
     entry_found, entries_open, entry_misfits = F.entry_findings(moments, faces, vocab)
     found += entry_found + F.transition_problems(trans, faces, vocab)
     if set(vocab['families']) != set(doc['families']):
         found.append(f'emotions.json families differ from the registry families: {sorted(set(vocab["families"]) ^ set(doc["families"]))}')
     soft = dict(unclassified_faces=faces_open, unclassified_clips=clips_open, unclassified_entries=entries_open,
-                row_misfits=misfits, entry_misfits=entry_misfits, scope_rows=scoped)
+                unclassified_rows=rows_open, row_misfits=misfits, entry_misfits=entry_misfits, scope_rows=scoped)
     return found, soft, F.java_scope_literals(faces, tiers, vocab)
 
 
@@ -378,7 +380,8 @@ def shrunk_classes(allow, soft, java, opened=False):
     for key in CLASS_KEYS:
         keep = []
         for item in soft[key]:
-            if item in base.get(key, []):
+            if item in base.get(key, []) or key not in base:
+                # A key the baseline does not have yet is a category introduced now: it starts with what exists.
                 keep.append(item)
             elif opened and not key.startswith('unclassified') and set(re.findall(r'\b(?:face|clip|entry) ([\w.]+)', item)) & was_open:
                 keep.append(item)

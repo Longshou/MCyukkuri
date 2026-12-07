@@ -483,7 +483,17 @@
     "sad.wrap_overflow",
     "sad.wrap_soiled"
    ],
-   "unclassified_faces": []
+   "unclassified_faces": [],
+   "unclassified_rows": [
+    "behavior_exercise_watch",
+    "behavior_listen_song",
+    "behavior_meal_content",
+    "behavior_self_offer_give",
+    "behavior_self_offer_give_cry",
+    "joy_sway_happy_short_t60",
+    "reaction_glow_hum",
+    "reaction_mourn_over"
+   ]
   },
   "identical_faces": [
    [
