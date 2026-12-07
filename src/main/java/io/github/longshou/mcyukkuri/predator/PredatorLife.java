@@ -1914,21 +1914,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var feet = SurfaceApproach.restingFloor(animal, at);
         return feet != null && freeStand(feet, peer) ? feet : null;
     }
-    /** A nest is one floor: its resident lands on its own seat, or while an awake nestmate still stands on that seat, on the free
-     *  spot of the same floor nearest it, and walks to the seat from there like any resident (YukkuriLife HOME) instead of refusing
-     *  its whole nest for the night. The spots span the floor's level reach (NestLayout's own limit); one freeStand test admits the
-     *  landing and the touchdown alike. Without a seat tonight it keeps to its seat point alone (overflow sleeps beside the nest). */
+    /** A nest is one floor: its resident lands on its own seat, or while an awake nestmate still stands on that seat, on the place of
+     *  the same floor the nest's own layout leaves it among the bodies standing there and the seats of those still away
+     *  ({@link CareBlockEntity#standingPlace}), and walks to its seat from there like any resident (YukkuriLife HOME) instead of
+     *  refusing its whole nest for the night. One freeStand test admits the landing and the touchdown alike. Without a seat tonight
+     *  it keeps to its seat point alone (overflow sleeps beside the nest). */
     private Vec3 nestLanding(CareBlockEntity nest, YukkuriEntity peer) {
         var seat = FamilyNest.restPosition(animal, nest);
         if (seat == null || freeStand(seat, peer)) return seat;
         if (!nest.hasRestingPlace(animal.getUUID())) return null;
-        var centre = nest.centre();
-        double reach = nest.bed().levelHalf() - animal.getBbWidth() / 2 - SurfaceApproach.ARRIVAL;
-        var spots = new ArrayList<Vec3>();
-        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) spots.add(new Vec3(centre.x + i * reach, seat.y, centre.z + j * reach));
-        spots.sort(Comparator.comparingDouble(seat::distanceToSqr));
-        for (var feet : spots) if (freeStand(feet, peer)) return feet;
-        return null;
+        var place = nest.standingPlace(animal);
+        var feet = place == null ? null : SurfaceApproach.restingFloor(animal, nest.centre().add(place.x(), .1, place.z()));
+        return feet != null && freeStand(feet, peer) ? feet : null;
     }
     public boolean freeStand(Vec3 feet) { return freeStand(feet, null); }
     private boolean freeStand(Vec3 feet, YukkuriEntity peer) {

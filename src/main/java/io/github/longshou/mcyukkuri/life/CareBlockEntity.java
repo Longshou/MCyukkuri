@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.headwear.HeadTop;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetRequests;
@@ -206,6 +207,19 @@ public final class CareBlockEntity extends BlockEntity implements Container {
             return NestResting.choose(entity,bed(),aerieReservedSeats(young),supported,young);
         }
         return NestResting.choose(entity,bed(),resting,supported,prefersCentre(entity));
+    }
+    /** Where {@code entity} can stand on this floor right now while its own seat is covered: the place with the most room among
+     *  the bodies standing on the nest (where they are) and the seats of residents still away (they are coming home to them), by
+     *  the same layout search that seats everyone, so a resident arriving off its seat never takes another's empty seat. Null
+     *  when the floor has no such room tonight. */
+    public NestLayout.Place standingPlace(YukkuriEntity entity){
+        var floor=new LinkedHashMap<UUID,NestLayout.Place>();
+        var centre=centre();
+        for(var body:level.getEntitiesOfClass(YukkuriEntity.class,footprint(),body->body!=entity&&body.isAlive()))
+            floor.put(body.getUUID(),new NestLayout.Place(body.getX()-centre.x,body.getZ()-centre.z,body.getBbWidth(),HeadTop.reach(body)));
+        resting.forEach((id,seat)->{if(!id.equals(entity.getUUID()))floor.putIfAbsent(id,seat);});
+        var container=BedContainer.of(entity,worldPosition);
+        return NestResting.choose(entity,bed(),floor,p->container.standsInside(p.x(),p.z()),false);
     }
     /** A mother carrying an unfinished brood lies in the middle of her bed (she gives birth there). */
     public static boolean expecting(YukkuriEntity entity){var brood=entity.family().brood();return brood!=null&&!brood.cancelled&&!brood.complete();}
