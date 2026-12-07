@@ -5,7 +5,7 @@
 The input is the shape documented in standards/yukkuri-library/presentation/emotions.json `fields.import`:
 
     {"faces":   {face id: {tags, intensity, scope?, reads_as?, family?, note?}},
-     "clips":   {clip id: {fit, families?, intensity?, scope?, nodes?, time?, note?}},
+     "clips":   {clip id: {fit, families?, intensity?, scope?, nodes?, time?, repeat?, note?}},
      "entries": {semantic id: {cause, tag, intensity, note?}}}
 
 Faces go to expressions/registry.json (A frames only; a `family` that differs from the registry's is refused, record the
@@ -26,7 +26,7 @@ REGISTRY = LIB/'expressions/registry.json'
 TIERS = LIB/'motions/tiers.json'
 MOMENTS = LIB/'presentation/moments.json'
 FACE_KEYS = ('tags', 'intensity', 'scope', 'reads_as')
-CLIP_KEYS = ('fit', 'families', 'intensity', 'scope', 'nodes', 'time')
+CLIP_KEYS = ('fit', 'families', 'intensity', 'scope', 'nodes', 'time', 'repeat')
 ENTRY_KEYS = ('cause', 'tag', 'intensity')
 
 

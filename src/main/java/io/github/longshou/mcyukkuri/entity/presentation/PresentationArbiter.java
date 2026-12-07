@@ -174,7 +174,7 @@ public final class PresentationArbiter {
         var stage = course.stage();
         for (var misfit : fitWatch.observe(PresentationFit.RULES, shown, e.getAnimationId(), e.getAnimationStartTick(), e.assetId(), !e.isBaby(),
                 course.kind() == null ? null : course.kind().name(), stage.name(), e.level().getGameTime()))
-            GameplayLog.limited(e, "presentation", misfit.key(), 200, "fit {}", misfit.text());
+            GameplayLog.limited(e, "presentation", misfit.key(), 200, "fit {}", PresentationFit.line(PresentationFit.RULES, misfit));
     }
 
     /** A physical state's own face: the table says whether the gate lets it through whatever the memory holds. */

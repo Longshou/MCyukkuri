@@ -19,6 +19,8 @@ TRANSITIONS = LIB/'presentation/transitions.json'
 TIERS = LIB/'motions/tiers.json'
 FACE_KEYS = ('tags', 'intensity', 'scope', 'reads_as')
 STAGES = ('ONSET', 'PEAK', 'EASING', 'FADING')
+# The reasons of the runtime `[presentation] fit` trace (PresentationFit); transitions.json `cites` maps each to its rule entry.
+REASONS = ('scope', 'cause', 'course', 'hold', 'rise', 'cross', 'clip', 'repeat')
 
 
 def read(path):
@@ -144,7 +146,7 @@ def resolved_fit(row, vocab):
     spec = vocab['motion_fit']['classes'][row['fit']]
     families = {f: set(t) for f, t in (row.get('families') or spec['families']).items()}
     return dict(fit=row['fit'], families=families, intensity=row.get('intensity', spec['intensity']), carry=spec.get('carry', -1),
-                repeat=spec.get('repeat', 0), situation=spec.get('situation'), scope={**spec.get('scope', {}), **row.get('scope', {})})
+                repeat=row.get('repeat', spec.get('repeat', 0)), situation=spec.get('situation'), scope={**spec.get('scope', {}), **row.get('scope', {})})
 
 
 def clip_classes(tiers, vocab):
@@ -321,6 +323,8 @@ def transition_problems(trans, faces, vocab):
         found.append(f'transitions.json poles must place every family once: {sorted(families ^ set(poles))}')
     tags = tag_table(vocab)
     found += [f'transitions.json sudden: unknown tag {t}' for t in trans['sudden']['tags'] if t not in tags]
+    if set(trans['cites']['reasons']) != set(REASONS):
+        found.append(f'transitions.json cites must name every trace reason {REASONS}')
     found += [f'transitions.json course: unknown family {f}' for f in trans['course']['kinds'].values() if f not in families]
     if set(trans['course']['stages']) != set(STAGES):
         found.append(f'transitions.json course stages must be {STAGES}')
@@ -407,7 +411,7 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
     # 'motions', not 'clips': motions/check_tiers.py reads every runtime 'clips' object as exported tracks.
     return dict(format=1, faces=out_faces, situations=situations, motions=out_clips,
                 tags={t: dict(family=f, fits=sorted(c)) for t, (f, c, _) in tags.items()}, entries=entries,
-                poles=pole_of(trans), sudden=trans['sudden']['tags'], min_hold=trans['min_hold']['ticks'],
+                cites=trans['cites']['reasons'], poles=pole_of(trans), sudden=trans['sudden']['tags'], min_hold=trans['min_hold']['ticks'],
                 rise={k: trans['rise'][k] for k in ('into', 'from', 'window')},
                 cross={k: trans['cross'][k] for k in ('from', 'window', 'bridge_max', 'bridge_hold')},
                 course=dict(kinds=trans['course']['kinds'],

@@ -84,10 +84,15 @@ class PresentationFitTest {
     @Test void anEntryOpensWithAFaceThatFitsItsCause() {
         var r = new Rules(R.faces(), R.situations(), R.clips(), R.tagFamily(), R.tagFits(), Map.of("sad.street_warning", "yield"), R.poles(),
                 R.sudden(), R.minHold(), R.riseInto(), R.riseFrom(), R.riseWindow(), R.crossFrom(), R.crossWindow(), R.bridgeMax(),
-                R.bridgeHold(), R.courseKinds(), R.course());
+                R.bridgeHold(), R.courseKinds(), R.course(), R.cites());
         assertTrue(reasons(PresentationFit.entry(r, "sad.street_warning", "row", "cry", "idle", "reimu", true)).contains("reason=cause"),
                 "nobody cries for giving way");
         assertTrue(PresentationFit.entry(r, "sad.street_warning", "row", "neutral", "idle", "reimu", true).isEmpty());
+    }
+
+    @Test void aLineCitesTheRuleItsReasonChecks() {
+        assertEquals("reason=cross rule=T1 face=happy after=cry", PresentationFit.line(R, new Misfit("k", "reason=cross face=happy after=cry")));
+        assertEquals("reason=scope rule=E2 face=fierce", PresentationFit.line(R, new Misfit("k", "reason=scope face=fierce")));
     }
 
     @Test void aHeldFaceIsJudgedOnce() {

@@ -30,11 +30,11 @@ public final class PresentationFit {
                        Set<String> forms, String stage) {}
 
     /** The whole table. {@code minHold} is indexed by intensity; {@code course} maps an emotion course stage to the highest intensity
-     *  a face of the opposite pole may show then (-1: none). */
+     *  a face of the opposite pole may show then (-1: none); {@code cites} names the docs/PERFORMANCE_RULES.md entry of each reason. */
     public record Rules(Map<String, Face> faces, Map<String, String> situations, Map<String, Clip> clips, Map<String, String> tagFamily,
                         Map<String, Set<String>> tagFits, Map<String, String> entries, Map<String, String> poles, Set<String> sudden,
                         int[] minHold, int riseInto, int riseFrom, int riseWindow, int crossFrom, int crossWindow, int bridgeMax,
-                        int bridgeHold, Map<String, String> courseKinds, Map<String, Integer> course) {
+                        int bridgeHold, Map<String, String> courseKinds, Map<String, Integer> course, Map<String, String> cites) {
         boolean sudden(Face face) { return face.tags.stream().anyMatch(sudden::contains); }
         /** The pole of a face's family (transitions.json places every family). */
         String pole(Face face) { return poles.get(face.family); }
@@ -42,6 +42,12 @@ public final class PresentationFit {
 
     /** One finding: a stable key for the rate limit and the text of the log line. */
     public record Misfit(String key, String text) {}
+
+    /** The log text of a finding with the rule entry its reason checks: {@code reason=cross rule=T1 face=...}. */
+    public static String line(Rules r, Misfit misfit) {
+        String reason = misfit.text().substring("reason=".length(), misfit.text().indexOf(' '));
+        return "reason=" + reason + " rule=" + r.cites().get(reason) + misfit.text().substring(misfit.text().indexOf(' '));
+    }
 
     public static final Rules RULES = read();
 
@@ -243,7 +249,8 @@ public final class PresentationFit {
                 Map.copyOf(tagFits), stringMap(root.getAsJsonObject("entries")), stringMap(root.getAsJsonObject("poles")),
                 Set.copyOf(strings(root.getAsJsonArray("sudden"))), minHold, rise.get("into").getAsInt(), rise.get("from").getAsInt(),
                 rise.get("window").getAsInt(), cross.get("from").getAsInt(), cross.get("window").getAsInt(), cross.get("bridge_max").getAsInt(),
-                cross.get("bridge_hold").getAsInt(), stringMap(course.getAsJsonObject("kinds")), Map.copyOf(stages));
+                cross.get("bridge_hold").getAsInt(), stringMap(course.getAsJsonObject("kinds")), Map.copyOf(stages),
+                stringMap(root.getAsJsonObject("cites")));
     }
 
     private static List<String> strings(JsonArray array) {

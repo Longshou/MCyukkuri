@@ -32,7 +32,7 @@ public final class Performances {
     private static void fit(YukkuriEntity body, String semantic, String row, String family) {
         for (var misfit : PresentationFit.entry(PresentationFit.RULES, semantic, row, Moments.face(row, 0, Moments.familyFace(family)),
                 Moments.clip(row), body.assetId(), !body.isBaby()))
-            GameplayLog.limited(body, "presentation", misfit.key(), 200, "fit {}", misfit.text());
+            GameplayLog.limited(body, "presentation", misfit.key(), 200, "fit {}", PresentationFit.line(PresentationFit.RULES, misfit));
     }
 
     /** One line per form and row (a missing clip is a data gap, not a per-call event). */

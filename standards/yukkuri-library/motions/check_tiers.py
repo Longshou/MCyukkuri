@@ -191,7 +191,7 @@ def direct_java_callers(java, clip_ids):
     return result
 
 
-CLIP_FIT_KEYS = ("fit", "families", "intensity", "scope", "nodes", "time")
+CLIP_FIT_KEYS = ("fit", "families", "intensity", "scope", "nodes", "time", "repeat")
 
 
 def fit_problems(clips, vocabulary=None, markers=None):
@@ -243,6 +243,9 @@ def fit_problems(clips, vocabulary=None, markers=None):
         for node in row.get("nodes", []):
             if node not in ("start", "end") and node not in markers.get(clip, set()):
                 errors.append(f"{where}: face node {node!r} is neither start, end nor a marker of the clip")
+        repeat = row.get("repeat", 0)
+        if isinstance(repeat, bool) or not isinstance(repeat, (int, float)) or repeat < 0:
+            errors.append(f"{where}: repeat must be seconds >= 0")
         time = row.get("time", "fixed")
         if time != "fixed" and not (isinstance(time, list) and len(time) == 2 and 0 < time[0] <= time[1]):
             errors.append(f"{where}: time must be fixed or [min, max] seconds")
