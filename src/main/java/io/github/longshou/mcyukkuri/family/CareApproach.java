@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.action.Face;
@@ -302,7 +303,7 @@ public final class CareApproach {
             if (pad != null) {
                 var entrance = owner.life().homeEntrance(pad);
                 if (entrance == null) return null;
-                var centre = Vec3.atBottomCenterOf(pad);
+                var centre = LargeNestBlock.centreOf(pad);
                 var outward = entrance.subtract(centre).multiply(1,0,1).normalize();
                 var side = new Vec3(-outward.z,0,outward.x);
                 for (var meeting : CanopyMeeting.candidates(owner.getBbWidth(), SurfaceApproach.supportRadius(owner),

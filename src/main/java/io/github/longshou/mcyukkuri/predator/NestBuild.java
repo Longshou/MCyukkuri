@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.intent.Attempts;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.nbt.CompoundTag;
@@ -312,7 +314,9 @@ final class NestBuild {
             return true;
         }
         var previous = (PredatorNestFrameBlock.FrameEntity) level().getBlockEntity(pos);
-        if (!level().setBlock(pos, ModBlocks.PREDATOR_NEST.get().defaultBlockState(), Block.UPDATE_ALL)) return false;
+        // The frame is one cell (unchanged this package); the finished nest is the real 2x2 aerie. A site with no real
+        // room for the other three cells fails the completion cleanly here, the same way a missing claim already did.
+        if (!((LargeNestBlock) ModBlocks.PREDATOR_NEST.get()).placeNatural(level(), pos, Direction.NORTH)) return false;
         if (!body.life().assignHome(GlobalPos.of(level().dimension(), pos))) {
             level().setBlock(pos, old, Block.UPDATE_ALL);
             ((PredatorNestFrameBlock.FrameEntity) level().getBlockEntity(pos)).restoreFounder(previous);

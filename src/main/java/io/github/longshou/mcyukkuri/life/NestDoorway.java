@@ -71,7 +71,7 @@ public final class NestDoorway {
     private static CareBlockEntity nest(Level level, BlockState state, BlockPos pos) {
         var origin = state.getBlock() instanceof LargeNestBlock ? LargeNestBlock.origin(state, pos) : pos;
         return level.getBlockEntity(origin) instanceof CareBlockEntity bed && bed.kind() == CareBlock.Kind.NEST
-                && bed.bed() != NestResting.LEDGE ? bed : null;
+                && bed.bed() != NestResting.LEDGE && bed.bed() != NestResting.PREDATOR_AERIE ? bed : null;
     }
 
     /** The opening follows the authored collision shell turned into the nest's frame (x lateral, z depth toward the entrance):

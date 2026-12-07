@@ -25,6 +25,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.ToiletContact;
 import java.util.Comparator;
@@ -114,10 +115,13 @@ public final class ChildhoodLife {
     public BlockPos padUnderfoot() {
         return footingUnderfoot(false);
     }
+    /** The nest's own origin (the shared corner of its four cells), not the raw neighbour cell: every quarter of a 2x2
+     *  aerie answers {@code is(PREDATOR_NEST)}, so a branch beside any one of its cells must resolve to the same pad. */
     public BlockPos adjacentPad(BlockPos stand) {
         for (var side : Direction.Plane.HORIZONTAL) {
             var at = stand.relative(side);
-            if (entity.level().getBlockState(at).is(ModBlocks.PREDATOR_NEST.get())) return at;
+            var state = entity.level().getBlockState(at);
+            if (state.is(ModBlocks.PREDATOR_NEST.get())) return LargeNestBlock.origin(state, at);
         }
         return null;
     }
@@ -132,7 +136,13 @@ public final class ChildhoodLife {
                     && adjacentPad(at.above()) != null) return NestFooting.Surface.BRANCH;
             return NestFooting.Surface.OTHER;
         },branches);
-        return depth<0 ? null : cell.below(depth);
+        if (depth<0) return null;
+        var at = cell.below(depth);
+        var state = entity.level().getBlockState(at);
+        // Normalised to the nest's origin so the per-tick confinement span (Motor.nestStep) and every identity
+        // comparison (PredatorLife.choosePractice's onPad, familyPad) agree on one pad address, whichever of the
+        // four cells the body is actually standing on.
+        return state.is(ModBlocks.PREDATOR_NEST.get()) ? LargeNestBlock.origin(state, at) : at;
     }
 
     public ChildhoodLife(YukkuriEntity entity) { this.entity = entity; }

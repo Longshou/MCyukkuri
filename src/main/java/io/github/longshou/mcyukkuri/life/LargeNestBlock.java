@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -43,14 +44,20 @@ public final class LargeNestBlock extends CareBlock {
     private final VoxelShape[][] collision = new VoxelShape[4][4];
     private final VoxelShape[] outline = new VoxelShape[4];
     private final int grade;
+    /** The predator aerie has no doorway: flat collision across the whole footprint, no entrance side, no {@link #fitted}
+     *  turning. {@link io.github.longshou.mcyukkuri.life.NestDoorway} routes around it the same way as {@link NestResting#LEDGE}. */
+    private final boolean aerie;
+    /** Standing height of the flat aerie platform, in model units (3.0u = 0.1875 block; docs/features/species-and-body.md). */
+    private static final double AERIE_TOP = 3;
 
     public LargeNestBlock(Properties properties, String style) {
         super(Kind.NEST, properties, style, 6, 0);
         registerDefaultState(stateDefinition.any().setValue(PART, 0).setValue(CORE, 0).setValue(FACING, Direction.SOUTH));
         boolean wild = style.equals("large_wild_nest");
-        grade = wild ? 1 : 2;
-        VoxelShape whole = wild ? wildShape() : authoredShape(style, 16);
-        double top = wild ? 3 : authoredTop(style);
+        aerie = style.equals("large_predator_nest");
+        grade = wild || aerie ? 1 : 2;
+        VoxelShape whole = wild ? wildShape() : aerie ? aerieShape() : authoredShape(style, 16);
+        double top = wild ? 3 : aerie ? AERIE_TOP : authoredTop(style);
         for (int turns = 0; turns < 4; turns++) {
             var turned = turn(whole, 1, 1, turns);
             for (int part = 0; part < 4; part++) {
@@ -82,6 +89,8 @@ public final class LargeNestBlock extends CareBlock {
         }
         return shape.optimize();
     }
+    /** The aerie's flat platform: no rim, no walls, the same standing height across the whole 2x2 footprint. */
+    private static VoxelShape aerieShape() { return box(0, 0, 0, 32, AERIE_TOP, 32); }
     private static NestQuarter quarter(BlockState state) { return NestQuarter.of(state.getValue(PART), state.getValue(CORE)); }
     private static BlockState orient(BlockState state, NestQuarter q, Direction facing) {
         return state.setValue(PART, q.part()).setValue(CORE, q.core()).setValue(FACING, facing);
@@ -102,6 +111,11 @@ public final class LargeNestBlock extends CareBlock {
         var q = quarter(state);
         return pos.offset(-q.dx(), 0, -q.dz());
     }
+    /** The 2x2 footprint's real centre (the shared corner of its four cells, one block in from the origin), the same
+     *  point {@link CareBlockEntity#centre()} reports; callers holding only the origin BlockPos use this directly. */
+    public static Vec3 centreOf(BlockPos origin) {
+        return Vec3.atLowerCornerOf(origin).add(1, 0, 1);
+    }
     private static BlockPos at(BlockPos origin, int part) { return origin.offset(part & 1, 0, part >> 1); }
     @Override protected BlockPos owner(BlockState state, BlockPos pos) { return origin(state, pos); }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return state.getValue(PART) == 0 ? super.newBlockEntity(pos, state) : null; }
@@ -121,7 +135,9 @@ public final class LargeNestBlock extends CareBlock {
                 return null;
             }
         }
-        var state = fitted(level, origin, defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()));
+        var placed = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        if (aerie) return placed;
+        var state = fitted(level, origin, placed);
         if (state == null) {
             if (level.isClientSide && context.getPlayer() != null)
                 context.getPlayer().displayClientMessage(Component.literal("大窝没有入口：至少留出一侧有承托的两格"), true);
@@ -161,9 +177,32 @@ public final class LargeNestBlock extends CareBlock {
     @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level.isClientSide) return;
-        for (int part = 1; part < 4; part++) level.setBlock(at(pos, part), state.setValue(PART, part), 3);
-        level.blockUpdated(pos, Blocks.AIR);
-        state.updateNeighbourShapes(level, pos, 3);
+        placeParts(level, pos, state);
+    }
+    private static void placeParts(Level level, BlockPos origin, BlockState state) {
+        for (int part = 1; part < 4; part++) level.setBlock(at(origin, part), state.setValue(PART, part), 3);
+        level.blockUpdated(origin, Blocks.AIR);
+        state.updateNeighbourShapes(level, origin, 3);
+    }
+    /** Places a complete nest (all four parts and the block entity) for natural building or spawning that writes the
+     *  block directly, bypassing the player's {@code BlockItem} path. Requires the same support on every cell as a
+     *  player's placement and the other three cells replaceable; changes nothing and returns false otherwise, so a
+     *  builder or a spawn with no real 2x2 room fails cleanly instead of leaving a torn single quarter behind. */
+    public boolean placeNatural(ServerLevel level, BlockPos origin, Direction facing) {
+        if (!NestSupport.below(level, origin)) return false;
+        for (int part = 1; part < 4; part++) {
+            var cell = at(origin, part);
+            if (!NestSupport.below(level, cell) || !level.getBlockState(cell).canBeReplaced() || !level.getWorldBorder().isWithinBounds(cell))
+                return false;
+        }
+        var state = defaultBlockState().setValue(FACING, facing);
+        if (!aerie) {
+            state = fitted(level, origin, state);
+            if (state == null) return false;
+        }
+        if (!level.setBlock(origin, state, UPDATE_ALL)) return false;
+        placeParts(level, origin, state);
+        return true;
     }
     /** A part whose +x / +z partner (or -x / -z, by its place) is gone becomes air, so the whole nest goes together. */
     @Override protected BlockState updateShape(BlockState state, Direction side, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
@@ -183,7 +222,7 @@ public final class LargeNestBlock extends CareBlock {
     /** The entrance walled off or standing over unsupported ground (or a load from an older save): turn all four parts to the
      *  next supported open side clockwise; with no such side it stays. Scheduled from updateShape and from the block entity's load. */
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(PART) != 0 || !level.isAreaLoaded(pos, 2)) return;
+        if (aerie || state.getValue(PART) != 0 || !level.isAreaLoaded(pos, 2)) return;
         var nw = northWest(state, pos);
         var target = fitted(level, nw, state);
         if (target == null || target.getValue(FACING) == state.getValue(FACING)) return;

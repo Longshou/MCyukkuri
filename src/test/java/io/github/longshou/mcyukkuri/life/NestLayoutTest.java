@@ -6,7 +6,9 @@ import io.github.longshou.mcyukkuri.motor.geom.OccupancyMath;
 import io.github.longshou.mcyukkuri.motor.geom.SeparationStep;
 import io.github.longshou.mcyukkuri.motor.geom.SeparationStep.Turn;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -203,5 +205,93 @@ class NestLayoutTest {
         assertEquals(place,occupants.get(resident));
         assertNull(NestLayout.choose(resident,place,HALF,occupants,p->p.x()!=0,true,false,ARRIVAL));
         assertEquals(place,occupants.get(resident));
+    }
+
+    // -- wp-aerie-block: the predator aerie's real Bed (NestResting.PREDATOR_AERIE), not the pet/wild-nest LARGE bed. --
+    private static final double AERIE_HALF=NestResting.PREDATOR_AERIE.levelHalf();
+    private static final FloorShape AERIE_FLOOR=NestResting.PREDATOR_AERIE.floor();
+    private final LinkedHashMap<UUID,NestLayout.Place> aerie=new LinkedHashMap<>();
+
+    private OccupancyMath.Result aerieOccupancy(NestLayout.Place feet) {
+        return OccupancyMath.classify(feet.x(),feet.z(),0,feet.width()/2+ARRIVAL,AERIE_FLOOR,0,0,true);
+    }
+
+    /** {@code width}: real collision width (adult .80, full-term mother 1.17, red .40, juvenile .55/.72, docs/features).
+     *  Reach is HeadTop.reach's bare-head case ({@code width/2}): a sleeping family is not wearing hats. */
+    private NestLayout.Place admitAerie(int member,double width,boolean centre){
+        var id=new UUID(1,member);
+        var body=new NestLayout.Place(0,0,(float)width,width/2);
+        var spot=NestLayout.choose(id,body,AERIE_HALF,aerie,p->aerieOccupancy(p)==OccupancyMath.Result.INSIDE_SUPPORTED,false,centre,ARRIVAL);
+        if(spot!=null)aerie.put(id,spot);
+        return spot;
+    }
+
+    private static List<List<Integer>> permutationsOf(int n){
+        var out=new ArrayList<List<Integer>>();
+        var all=new ArrayList<Integer>();for(int i=0;i<n;i++)all.add(i);
+        permute(new ArrayList<>(),all,out);
+        return out;
+    }
+    private static void permute(List<Integer> prefix,List<Integer> remaining,List<List<Integer>> out){
+        if(remaining.isEmpty()){out.add(List.copyOf(prefix));return;}
+        for(int i=0;i<remaining.size();i++){
+            var next=new ArrayList<>(remaining);var picked=next.remove(i);
+            prefix.add(picked);permute(prefix,next,out);prefix.remove(prefix.size()-1);
+        }
+    }
+
+    /**
+     * Ground truth for design 3.3's capacity claims, pinned on the real Bed and {@link NestLayout#choose} (the design's
+     * own numbers came from an offline Python port, flagged unreliable by the design review). Two findings that do NOT
+     * match the design's headline "mother + father + 2 red + 2 blue all fit in every order": (1) with real widths (adult
+     * .80, red .40) even "2 parents + 2 red" fails for 12 of the 24 arrival orders (the greedy max-space search is order-
+     * dependent at this Bed size); (2) a full-term mother (1.17) centred leaves no room at all for the father (his own
+     * reachable box, +-8.78u, cannot clear her 1.17-wide body) -- which matches the *other* half of the design (3.5:
+     * "父油放不下时自己睡到巢旁的枝上守着"), so this is the overflow path firing correctly, not a bug. These are reported
+     * to the lead; only the father's own-branch overflow is an accepted, designed outcome.
+     */
+    @Test void aFullTermMotherAloneFitsCentred(){
+        var spot=admitAerie(0,1.17,true);
+        assertNotNull(spot);
+        assertEquals(0,spot.x(),1e-9);
+        assertEquals(0,spot.z(),1e-9);
+    }
+
+    @Test void aFullTermMotherAtCentreLeavesNoRoomForTheFatherTonight(){
+        // 3.5's designed overflow: "父油放不下时自己睡到巢旁的枝上守着". NO_SPACE_TONIGHT (CareBlockEntity.claim), not a refusal.
+        var mother=admitAerie(0,1.17,true);
+        assertNotNull(mother);
+        assertEquals(0,mother.x(),1e-9);assertEquals(0,mother.z(),1e-9);
+        assertNull(admitAerie(1,.80,false),"the father has no supported place tonight while she is centred full-term");
+    }
+
+    @Test void twoOrdinaryAdultsAndTwoRedYoungFitInSomeButNotEveryOrder(){
+        // The one real multi-body case confirmed to fit at all: a non-pregnant pair (.80 each) with 2 red young (.40).
+        // scripts/museum_scenarios_parts/05_weather_predators.py pred_family_night must stage the summon order that is
+        // verified below (mother, father, then the two young), not rely on "any order".
+        double[] widths={.80,.80,.40,.40};
+        int failed=0;
+        for(var order:permutationsOf(4)){
+            aerie.clear();
+            boolean fits=true;
+            for(int slot:order)if(admitAerie(slot,widths[slot],false)==null){fits=false;break;}
+            if(!fits)failed++;
+        }
+        assertTrue(failed>0,"expected some arrival orders to overflow at this Bed size (pins the finding, not a universal claim)");
+        assertTrue(failed<24,"expected at least one arrival order to still fit");
+        // The scene's own order: mother, father, then the two young.
+        aerie.clear();
+        assertNotNull(admitAerie(0,.80,false));
+        assertNotNull(admitAerie(1,.80,false));
+        assertNotNull(admitAerie(2,.40,false));
+        assertNotNull(admitAerie(3,.40,false));
+    }
+
+    @Test void aFifthYoungOverflowsOnceTheFamilyFloorIsFull(){
+        assertNotNull(admitAerie(0,.80,false));
+        assertNotNull(admitAerie(1,.80,false));
+        assertNotNull(admitAerie(2,.40,false));
+        assertNotNull(admitAerie(3,.40,false));
+        assertNull(admitAerie(4,.40,false),"a fifth body has no room left on the real floor");
     }
 }

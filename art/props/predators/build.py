@@ -30,12 +30,20 @@ def outputs():
         out[ASSETS/'textures/props'/(name+'.png')]=(folder/'textures/neutral.png').read_bytes()
         out[ASSETS/'models/item'/(name+'.json')]=dumps(dict(parent='minecraft:builtin/entity',textures={'particle':'mcyukkuri:props/'+name}))
         index[name]=dict(mesh='art/props/predators/assembled/'+name+'/'+name+'.mesh.json',sha256=hashlib.sha256(model).hexdigest())
-    nest=wild.predator_nest()            # woven twig bowl, vanilla texture references (care-props/wild.py)
+    # wp-aerie-block: the 2x2 canopy aerie (promoted from wp-pred-nest-family's draft; frame stages stay 1x1 for now).
+    nest=wild.predator_nest_large()
     mesh=dumps(nest.mesh())
     out[SOURCE/'assembled/predator_nest/predator_nest.mesh.json']=out[ASSETS/'yukkuri_props/predator_nest.json']=mesh
     out[SOURCE/'assembled/predator_nest/predator_nest.bbmodel']=dumps(nest.bbmodel())
     out[SOURCE/'assembled/predator_nest/texture.png']=out[ASSETS/'textures/props/predator_nest.png']=nest.png()
-    out[ASSETS/'models/item/predator_nest.json']=dumps(dict(parent='minecraft:builtin/entity',textures={'particle':'mcyukkuri:props/predator_nest'}))
+    # The 2x2 mesh needs the same display scale-down as the other large nests (large_wild_nest), not the old 1x1 defaults.
+    out[ASSETS/'models/item/predator_nest.json']=dumps(dict(parent='minecraft:builtin/entity',gui_light='front',
+        textures={'particle':'mcyukkuri:props/predator_nest'},
+        display={'gui':{'rotation':[25,225,0],'translation':[0,0,0],'scale':[0.85,0.85,0.85]},
+                 'ground':{'translation':[0,3,0],'scale':[0.25,0.25,0.25]},
+                 'fixed':{'scale':[0.4,0.4,0.4]},
+                 'thirdperson_righthand':{'rotation':[0,0,0],'translation':[0,3,0],'scale':[0.25,0.25,0.25]},
+                 'firstperson_righthand':{'rotation':[0,0,0],'translation':[0,2,0],'scale':[0.3,0.3,0.3]}}))
     index['predator_nest']=dict(mesh='art/props/predators/assembled/predator_nest/predator_nest.mesh.json',sha256=hashlib.sha256(mesh).hexdigest())
     # The unfinished nest: a plain block (no block entity renderer) drawn by native models, one per twigs value.
     frames=wild.predator_nest_frames()
@@ -50,10 +58,15 @@ def outputs():
     out[DATA/'loot_table/blocks/predator_nest_frame.json']=dumps({'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item',
         'name':'minecraft:stick','functions':counts}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
     out[ASSETS/'yukkuri_props/predators-index.json']=dumps({k:v for k,v in index.items() if 'mesh' in v})
+    # wp-aerie-block: a real 2x2 LargeNestBlock footprint (life/LargeNestBlock "large_predator_nest"), same scheme as
+    # large_wild_nest: one model for all four parts (the block entity renderer draws the real geometry), the loot keyed
+    # on part 0 so breaking any corner of the 2x2 drops the sticks exactly once.
     out[ASSETS/'models/block/predator_nest.json']=dumps({'textures':{'particle':'mcyukkuri:props/predator_nest'},'elements':[]})
-    out[ASSETS/'blockstates/predator_nest.json']=dumps({'variants':{'':{'model':'mcyukkuri:block/predator_nest'}}})
+    out[ASSETS/'blockstates/predator_nest.json']=dumps({'variants':{f'part={n}':{'model':'mcyukkuri:block/predator_nest'} for n in range(4)}})
     out[DATA/'loot_table/blocks/predator_nest.json']=dumps({'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item',
-        'name':'minecraft:stick','functions':[{'function':'minecraft:set_count','count':7}]}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+        'name':'minecraft:stick','functions':[{'function':'minecraft:set_count','count':7}]}],
+        'conditions':[{'condition':'minecraft:survives_explosion'},{'condition':'minecraft:block_state_property',
+            'block':'mcyukkuri:predator_nest','properties':{'part':'0'}}]}]})
     out[DATA/'recipe/predator_nest.json']=dumps({'type':'minecraft:crafting_shaped','category':'misc','pattern':['S S','SWS','SSS'],'key':{'S':{'item':'minecraft:stick'},'W':{'item':'minecraft:wheat'}},'result':{'id':'mcyukkuri:predator_nest','count':1}})
     out[SOURCE/'provenance.json']=dumps({'status':'pending_confirmation','source':'build.py; drafts/care-props/wild.py; selected predator cap elements','outputs':index})
     return out

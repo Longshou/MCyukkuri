@@ -5,7 +5,6 @@ import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.NestResting;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
-import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
@@ -45,12 +44,12 @@ public final class FamilyNest {
         BlockPos pos=c!=null?c.getBlockPos():wild!=null?wild.bed(e.getUUID()):null;
         return pos!=null&&e.distanceToSqr(c!=null?c.centre():Vec3.atBottomCenterOf(pos))<2.25&&!e.isInWaterOrBubble()&&!e.isOnFire();
     }
-    /** The resident's own bed, only while its feet overlap the bedding or its rim. Canopy residents roost separately. */
+    /** The resident's own bed, only while its feet overlap the bedding or its rim. */
     public static BlockPos occupiedBed(YukkuriEntity e) {
         var care=care(e);
         var den=care==null?e.habitat().shelter():null;
         var bed=care!=null?care.getBlockPos():den!=null?den.bed(e.getUUID()):null;
-        if (bed==null || care!=null && care.canopyNest()) return null;
+        if (bed==null) return null;
         var centre=care!=null?care.centre():den.restSpot(bed);
         // Cull distant claims before looking up the floor. The largest bed occupies two blocks across.
         double reach=1+OccupancyMath.RIM_RING+Occupancy.foot(e.getBbWidth());
@@ -68,7 +67,7 @@ public final class FamilyNest {
     }
     public static boolean shared(YukkuriEntity e, BlockPos bed) {
         var care=care(e);
-        if(care!=null)return !care.canopyNest()&&care.getBlockPos().equals(bed)&&care.residentIds().size()>1;
+        if(care!=null)return care.getBlockPos().equals(bed)&&care.residentIds().size()>1;
         var den=e.habitat().shelter();
         return den!=null&&bed.equals(den.bed(e.getUUID()))&&den.sharesBed(e.getUUID());
     }
@@ -104,9 +103,6 @@ public final class FamilyNest {
         var container=BedContainer.of(e,bed);
         return container==null?null:Occupancy.of(e,container);
     }
-    /** Above the highest pad or floor of a nest bed (woven pad and hem 1.75-2.0, pet cushion pad 1.75, wild leaf floor 0.5)
-     *  and below every rim or bolster top (wild pressed rim 2.6, its entrance shoulders 2.3, woven wall, pet bolster). */
-    private static final double FLOOR_TOP=2.1/16;
     private record Bed(Vec3 centre,double contactHeight,CareBlockEntity nest){}
     /** Resolve all occupied nest quarters to their owner, then confirm the actual collision top under the feet. */
     private static java.util.List<Bed> beds(YukkuriEntity e,boolean birthContact){
@@ -122,7 +118,7 @@ public final class FamilyNest {
             var state=e.level().getBlockState(pos);
             var origin=state.getBlock() instanceof LargeNestBlock?LargeNestBlock.origin(state,pos):pos.immutable();
             if(!visited.add(origin)||!(e.level().getBlockEntity(origin) instanceof CareBlockEntity c)
-                    ||c.kind()!=CareBlock.Kind.NEST||c.getBlockState().is(ModBlocks.PREDATOR_NEST.get()))continue;
+                    ||c.kind()!=CareBlock.Kind.NEST)continue;
             // Vanilla resolves the downward move before its horizontal components. A newborn can hit the soft
             // wall and slide partly past its edge in that same tick; the final centre alone is not the impact point.
             double contact=contactHeight(e,c,feet,impact,e.getY()-.002,e.getY()+.002);
@@ -169,7 +165,7 @@ public final class FamilyNest {
      */
     public static boolean cushions(YukkuriEntity baby){
         if(!baby.onGround()||baby.isInWaterOrBubble())return false;
-        for(var bed:beds(baby,true))if(bed.contactHeight()<FLOOR_TOP)return true;
+        for(var bed:beds(baby,true))if(bed.contactHeight()<bed.nest().padTop())return true;
         // Burrow bedding is drawn on the real floor, without a CareBlock collision shell.
         if(care(baby)!=null)return false;
         var centre=largeCentre(baby);
@@ -179,13 +175,13 @@ public final class FamilyNest {
     /** The centre of the nest whose soft rim or bolster a landed kit is resting on (above the floor, within the rim), else null. */
     public static Vec3 rimCentre(YukkuriEntity baby){
         if(!baby.onGround()||baby.isInWaterOrBubble())return null;
-        for(var bed:beds(baby,true))if(bed.contactHeight()>=FLOOR_TOP)return bed.centre();
+        for(var bed:beds(baby,true))if(bed.contactHeight()>=bed.nest().padTop())return bed.centre();
         return null;
     }
     /** The pet nest whose soft rim or bolster a landed baby is resting on (see {@link #rimCentre}), else null. */
     public static CareBlockEntity rimNest(YukkuriEntity baby){
         if(!baby.onGround()||baby.isInWaterOrBubble())return null;
-        for(var bed:beds(baby,false))if(bed.contactHeight()>=FLOOR_TOP)return bed.nest();
+        for(var bed:beds(baby,false))if(bed.contactHeight()>=bed.nest().padTop())return bed.nest();
         return null;
     }
     /** The common corner of the real 2x2 nest this actor is assigned to; null without a large nest. */
@@ -200,7 +196,9 @@ public final class FamilyNest {
         var c=care(e);
         if(!e.life().isSleeping()&&e.family().brood()!=null&&(c==null||!c.canopyNest())&&!large(e)&&e.tickCount%200==0){
             for(var pos:BlockPos.betweenClosed(e.blockPosition().offset(-8,-1,-8),e.blockPosition().offset(8,1,8))){
-                if(e.level().hasChunkAt(pos)&&e.level().getBlockEntity(pos) instanceof CareBlockEntity nest&&nest.largeNest()&&nest.canClaim(e)
+                // Canopy homes are claimed only through the predator's own flight/search (PredatorLife); this generic scan
+                // is for an ordinary wandering body spontaneously finding a free large bed.
+                if(e.level().hasChunkAt(pos)&&e.level().getBlockEntity(pos) instanceof CareBlockEntity nest&&nest.largeNest()&&!nest.canopyNest()&&nest.canClaim(e)
                         &&e.life().assignHome(GlobalPos.of(e.level().dimension(),pos.immutable()))){c=nest;break;}
             }
         }
@@ -211,14 +209,29 @@ public final class FamilyNest {
                 if (join && shared.canClaim(e) && e.life().assignHome(mate.life().home())) c = shared;
             }
         }
-        if(c!=null&&!c.claim(e.getUUID())){
-            // claim() may already have turned a grown child out and given it a new bed; only an address still on this nest is released here.
-            var address=e.life().home();
-            if(address==null||address.pos().equals(c.getBlockPos())){
-                GameplayLog.event(e,"home","nest no longer fits stage/body old={} stage={}",c.getBlockPos(),e.family().stage());
-                e.life().releaseHome();
+        if(c!=null){
+            var result=c.claim(e.getUUID());
+            if(result==CareBlockEntity.Claim.REFUSED){
+                // claim() may already have turned a grown child out and given it a new bed; only an address still on this nest is released here.
+                var address=e.life().home();
+                if(address==null||address.pos().equals(c.getBlockPos())){
+                    GameplayLog.event(e,"home","nest no longer fits stage/body old={} stage={}",c.getBlockPos(),e.family().stage());
+                    e.life().releaseHome();
+                }
+                c=null;
+            } else if(result==CareBlockEntity.Claim.NO_SPACE_TONIGHT){
+                // The address is kept: the overflow body sleeps beside the nest tonight (PredatorLife.needsRoost), not evicted.
+                GameplayLog.limited(e,"home","nest_overflow_tonight",200,"nest keeps address, no slot tonight nest={}",c.getBlockPos());
             }
-            c=null;
+        }
+        // wp-aerie-block: the design's rain claim (a body in the nest cells is not rained on, since the aerie block itself
+        // is a non-air world-surface column) checked against the real isRainingAt/rainOnBody this body actually reads.
+        if(c!=null&&c.canopyNest()&&e.level().isRaining()&&atAssignedNest(e)){
+            var level=(ServerLevel)e.level();
+            var top=BlockPos.containing(e.getX(),e.getBoundingBox().maxY,e.getZ());
+            var nestPos=c.getBlockPos();
+            GameplayLog.limited(e,"home","aerie_rain_check",400,"aerie rain check isRainingAt={} rainOnBody={} nest={}",
+                    () -> new Object[]{level.isRainingAt(top),e.life().rainOnBody(),nestPos});
         }
         var shelter=e.habitat().shelter();
         if(shelter!=null)shelter.enforceBedCapacity(e);

@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.SceneHold;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
+import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Launch;
@@ -157,8 +158,11 @@ public final class Motor {
         var footing = body.childhood().footingUnderfoot(true);
         if (footing == null) return delta;
         double radius = SurfaceApproach.supportRadius(body);
-        return new Vec3(NestFooting.step(body.getX(), delta.x, footing.getX(), radius), delta.y,
-                NestFooting.step(body.getZ(), delta.z, footing.getZ(), radius));
+        // A predator aerie's footing is normalised to its 2x2 origin (ChildhoodLife.footingUnderfoot): confine to the
+        // whole footprint, not just the one cell under that origin, or a nestling could never cross to its other half.
+        int span = body.level().getBlockState(footing).getBlock() instanceof LargeNestBlock ? 2 : 1;
+        return new Vec3(NestFooting.step(body.getX(), delta.x, footing.getX(), span, radius), delta.y,
+                NestFooting.step(body.getZ(), delta.z, footing.getZ(), span, radius));
     }
 
     /** Path-node steering uses the same three-dimensional pace as a direct flight command. */

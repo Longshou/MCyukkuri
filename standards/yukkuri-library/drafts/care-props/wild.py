@@ -451,6 +451,161 @@ def predator_nest(twigs=None):
     return p
 
 
+def predator_nest_large():
+    """2x2 canopy aerie (wp-aerie-block, promoted from wp-pred-nest-family's draft at
+    standards/yukkuri-library/drafts/pred-nest-family/build.py build_stage('finished'), the finished mesh only -- the
+    draft's four build-stage frame meshes stay there for the follow-up package that wires the 2x2 frame).
+
+    Five stacked woven courses of oak and spruce twigs flaring outward like a real eagle aerie, slanted overhanging
+    sticks woven out of the rim, and a dished straw/moss/podzol lining over a heavy cross-braced foundation. Floor at
+    y = 3.0 (life/LargeNestBlock "large_predator_nest" flat platform); interior clear radius >= 16.0 u at the floor,
+    matching the circular NestResting.PREDATOR_AERIE (R = 15.5 u) so two adults with folded wings plus two young sleep
+    with zero rim clipping. Coordinate convention matches LargeNestBlock / CareRenderer: 16 units = 1 block, footprint
+    2x2 ([-16, +16] in X and Z), origin at the shared corner of the four cells, ground Y = 0."""
+    p = Prop('predator_nest_large')
+    b = Builder(p, 9147)
+
+    def emit_box(section_seed, slot_idx, *args, **kwargs):
+        b.rng = deterministic(section_seed * 10007 + slot_idx * 97 + 13)
+        b.box(*args, **kwargs)
+
+    def emit_tuft(section_seed, slot_idx, *args, **kwargs):
+        b.rng = deterministic(section_seed * 10007 + slot_idx * 97 + 29)
+        b.tuft(*args, **kwargs)
+
+    FLOOR = 3.0
+
+    # 1. Heavy interlaced foundation boughs forming a 2x2 cross-braced crib (lowest bottom >= 0.18 u).
+    boughs = [
+        (LOG_DARK, (0.0, 0.96, 2.2), (14.0, 0.56, 0.62), 0.10, 0.014),
+        (LOG, (2.2, 1.56, -0.4), (13.8, 0.54, 0.58), math.pi / 2 + 0.11, 0.012),
+        (LOG, (-0.4, 1.98, 0.2), (14.4, 0.52, 0.56), -math.pi / 4 - 0.07, -0.015),
+        (LOG_DARK, (0.6, 1.24, -0.5), (14.6, 0.52, 0.56), math.pi / 4 + 0.05, 0.015),
+        (LOG, (-0.8, 1.02, -3.2), (13.6, 0.56, 0.60), -0.11, -0.014),
+        (LOG_DARK, (-3.4, 1.62, 0.9), (13.4, 0.54, 0.58), math.pi / 2 - 0.12, -0.013),
+        (LOG, (0.2, 0.92, 8.0), (10.4, 0.48, 0.52), 0.14, 0.010),
+        (LOG_DARK, (-0.4, 0.94, -8.2), (10.2, 0.48, 0.52), -0.15, -0.010),
+    ]
+    for i, (mat, centre, half, yaw, pitch) in enumerate(boughs):
+        emit_box(101, i, mat, 0, centre, half, yaw=yaw, pitch=pitch, grain=True, bottom=True)
+
+    # 2. Inner floor twig lattice bridging the hollow.
+    lattice_rng = deterministic(20201)
+    for i in range(10):
+        a = math.tau * (i + lattice_rng.uniform(-0.12, 0.12)) / 10 + 0.17
+        offset = lattice_rng.uniform(-7.0, 7.0)
+        cx, cz = -math.sin(a) * offset, math.cos(a) * offset
+        half_len = math.sqrt(max(18.0, 13.4 ** 2 - offset ** 2))
+        cy = 2.04 + (i % 3) * 0.22 + lattice_rng.uniform(-0.04, 0.04)
+        pitch = lattice_rng.uniform(-0.025, 0.025)
+        mat = LOG if i % 2 == 0 else LOG_DARK
+        emit_box(202, i, mat, 0, (cx, cy, cz), (half_len, 0.40, 0.44), yaw=a, pitch=pitch, grain=True, bottom=True)
+
+    # 3. Five stacked woven courses, flaring outward (interior clear radius >= 16.0 u at y = 3.55, >= 17.2 u at y = 5.75).
+    courses = [
+        (0, 13.5, 1.48, 18, 0.58, 0.56, 1.48, 0.04),
+        (1, 15.2, 2.48, 20, 0.56, 0.55, 1.48, 0.05),
+        (2, 16.8, 3.55, 22, 0.55, 0.55, 1.50, 0.05),
+        (3, 17.6, 4.68, 22, 0.52, 0.54, 1.48, 0.06),
+        (4, 18.1, 5.75, 18, 0.46, 0.46, 1.42, 0.07),
+    ]
+    for spec in courses:
+        course, R, base_y, count, thick, hy, lmult, pitch_span = spec
+        crng = deterministic(30300 + course * 997)
+        for k in range(count):
+            a = math.tau * (k + 0.5 * (course % 2)) / count + crng.uniform(-0.04, 0.04)
+            dip = -0.32 * max(0.0, math.cos(2 * a - 0.5)) if course >= 3 else 0.0
+            r_var = R + crng.uniform(-0.18, 0.22)
+            x, z = math.cos(a) * r_var, math.sin(a) * r_var
+            length = math.tau * R / count * lmult / 2.0
+            cy = base_y + dip + crng.uniform(-0.12, 0.12)
+            yaw = -a + math.pi / 2 + crng.uniform(-0.10, 0.10)
+            pitch = crng.uniform(-pitch_span, pitch_span)
+            mat = LOG_DARK if (k + course) % 3 == 0 else LOG
+            emit_box(300 + course, k, mat, 0, (x, cy, z), (length, hy, thick), yaw=yaw, pitch=pitch, grain=True, bottom=(course <= 1))
+
+    # 4. Organic slanted overhanging eagle-nest twigs woven out of the outer rim (bounded within R <= 19.2 u).
+    overhang_rng = deterministic(40409)
+    base_angles = [0.28, 0.94, 1.68, 2.34, 2.98, 3.74, 4.38, 5.08]
+    for i, base_a in enumerate(base_angles):
+        a = base_a + overhang_rng.uniform(-0.10, 0.10)
+        y = FLOOR + 0.65 + (i % 4) * 0.58 + overhang_rng.uniform(-0.10, 0.10)
+        r_anchor = overhang_rng.uniform(16.4, 17.2)
+        half_len = overhang_rng.uniform(2.3, 3.2)
+        sgn = 1.0 if i % 2 == 0 else -1.0
+        slant = sgn * overhang_rng.uniform(0.62, 0.95)
+        yaw = -a + slant
+        pitch = overhang_rng.uniform(0.08, 0.19)
+        thick = overhang_rng.uniform(0.38, 0.46)
+        cx = math.cos(a) * r_anchor + math.cos(a - slant) * 0.65
+        cz = math.sin(a) * r_anchor + math.sin(a - slant) * 0.65
+        mat = LOG if i % 2 == 0 else LOG_DARK
+        emit_box(404, i, mat, 0, (cx, y, cz), (half_len, thick, thick), yaw=yaw, pitch=pitch, grain=True, bottom=True)
+
+    # 5. Dished straw/moss/podzol mattress inside the 2x2 hollow.
+    bedding_rng = deterministic(50503)
+    rings = [(0.0, 1, 3.8), (5.2, 6, 3.5), (10.0, 12, 3.2), (13.8, 16, 2.6)]
+    idx = 0
+    for rad, cnt, half_w in rings:
+        for k in range(cnt):
+            a = (math.tau * k / cnt + rad * 0.13 + bedding_rng.uniform(-0.12, 0.12)) if cnt > 1 else 0.37
+            cx = math.cos(a) * rad + (bedding_rng.uniform(-0.22, 0.22) if cnt > 1 else 0.0)
+            cz = math.sin(a) * rad + (bedding_rng.uniform(-0.22, 0.22) if cnt > 1 else 0.0)
+            r_norm = math.hypot(cx, cz) / 15.8
+            top = FLOOR - 0.12 + 0.34 * (r_norm ** 2) + idx * 0.0085
+            hy = 0.52
+            mat = bedding_rng.choice((HAY, MOSS, PODZOL, PODZOL))
+            yaw = -a + bedding_rng.uniform(-0.28, 0.28)
+            pitch = (0.032 + 0.025 * r_norm + bedding_rng.uniform(0.0, 0.018)) if cnt > 1 else 0.018
+            hx = half_w * bedding_rng.uniform(0.94, 1.08)
+            hz = half_w * bedding_rng.uniform(0.90, 1.06)
+            emit_box(505, idx, mat, 0, (cx, top - hy, cz), (hx, hy, hz), yaw=yaw, pitch=pitch)
+            idx += 1
+
+    # 6. Dry leaves, fresh green sprigs, pale feathers, outer dead-bush tufts.
+    dry_rng = deterministic(60601)
+    for i in range(40):
+        a = dry_rng.uniform(0, math.tau)
+        r = math.sqrt(dry_rng.uniform(0, 1)) * 14.4
+        cx, cz = math.cos(a) * r, math.sin(a) * r
+        r_norm = r / 15.8
+        y = FLOOR + 0.14 + 0.28 * (r_norm ** 2) + i * 0.016
+        mat = LEAF_DRY if i % 3 else LEAF_BIRCH
+        hx, hz = dry_rng.uniform(1.1, 1.85), dry_rng.uniform(0.95, 1.45)
+        yaw = dry_rng.uniform(0, math.pi)
+        pitch = dry_rng.choice((-1.0, 1.0)) * dry_rng.uniform(0.025, 0.055)
+        emit_box(606, i, mat, 0, (cx, y, cz), (hx, 0.10, hz), yaw=yaw, pitch=pitch)
+
+    green_rng = deterministic(60707)
+    for i in range(12):
+        a = math.tau * (i + green_rng.uniform(-0.20, 0.20)) / 12 + 0.42
+        r = green_rng.uniform(15.3, 16.7)
+        y = FLOOR + 1.25 + green_rng.uniform(0.0, 1.10) + i * 0.022
+        hx, hz = green_rng.uniform(1.2, 1.7), green_rng.uniform(0.9, 1.25)
+        yaw = -a + green_rng.uniform(-0.40, 0.40)
+        pitch = green_rng.uniform(-0.26, -0.09)
+        emit_box(607, i, LEAF, 0, (math.cos(a) * r, y, math.sin(a) * r), (hx, 0.14, hz), yaw=yaw, pitch=pitch)
+
+    feather_rng = deterministic(60811)
+    golden = 2.399963229728653
+    for i in range(9):
+        a = i * golden + 0.65 + feather_rng.uniform(-0.28, 0.28)
+        r = 2.2 + 8.8 * math.sqrt((i + 0.5) / 9.0) + feather_rng.uniform(-0.8, 0.8)
+        y = FLOOR + 0.56 + i * 0.036
+        sz = feather_rng.uniform(2.5, 3.6)
+        yaw = feather_rng.uniform(0, math.tau)
+        tilt = feather_rng.uniform(-0.16, 0.16)
+        b.sprite(FEATHER, 0, (math.cos(a) * r, y, math.sin(a) * r), sz, yaw, tilt=tilt)
+
+    tuft_rng = deterministic(60917)
+    for i, base_a in enumerate((0.22, 0.78, 2.38, 3.02, 4.08, 5.22)):
+        a = base_a + tuft_rng.uniform(-0.10, 0.10)
+        r = tuft_rng.uniform(17.7, 18.1)
+        emit_tuft(609, i, 0, math.cos(a) * r, math.sin(a) * r, FLOOR + 1.55 + (i % 2) * 0.30, 3.2, mat=DEAD_BUSH)
+
+    return p
+
+
 # Predator nest frame (art/props/predators/build.py writes it as native block models, one per `twigs` 1..7 of
 # predator/PredatorNestFrameBlock; the 8th twig turns the block into predator_nest). The same bowl unfinished: twigs 1-3
 # lay three loose sticks across the support (one along x, one diagonal beside it, one along z resting on both), twigs
@@ -502,4 +657,4 @@ def predator_nest_frames():
 
 
 WILD = {'forest_burrow': forest_burrow, 'personal_leaf_nest': personal_leaf_nest, 'bedding_bundle': bedding_bundle,
-        'large_wild_nest': large_wild_nest, 'predator_nest': predator_nest}
+        'large_wild_nest': large_wild_nest, 'predator_nest': predator_nest, 'predator_nest_large': predator_nest_large}

@@ -37,6 +37,11 @@ public final class NestResting {
     public static final Bed LARGE=new Bed(14.6/16,14.6/16,5.5/16,false,false);
     /** The predator species' ledge nest: one level 2.4 platform, unchanged limits. */
     public static final Bed LEDGE=new Bed(.61,.61,0,true,false);
+    /** The predator aerie (life/LargeNestBlock "large_predator_nest"): a flat 2x2 platform (3.0u), no soft rim and no
+     *  role-based facing (just the "largest free space, expecting mother centred" rule everyone else uses). {@code box}
+     *  and {@code corner} both equal {@code half}, so {@link Bed#floor()} (reach = min(half+RIM_PRESS, box) = half+RIM_PRESS
+     *  here) resolves to a plain circle of radius 15.5u. */
+    public static final Bed PREDATOR_AERIE=new Bed(15.5/16,13.0/16,13.0/16,false,false);
     /** Loose bedding without a rigid rim can compress by 2.5 model pixels. */
     public static final double RIM_PRESS=2.5/16;
     /** Bedding laid on a burrow floor has no collision; its sole-level top above the block bottom, in blocks, from the meshes at

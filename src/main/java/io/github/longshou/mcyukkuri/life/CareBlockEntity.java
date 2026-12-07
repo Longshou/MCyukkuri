@@ -68,8 +68,15 @@ public final class CareBlockEntity extends BlockEntity implements Container {
     /** The level floor and visible hollow that resting bodies must fit (sizes in NestResting), around {@link #centre()}. */
     public NestResting.Bed bed(){
         if(getBlockState().getBlock() instanceof PetNestBlock)return PetNestBlock.bed(getBlockState());
-        return largeNest()?NestResting.LARGE:NestResting.LEDGE;
+        return canopyNest()?NestResting.PREDATOR_AERIE:largeNest()?NestResting.LARGE:NestResting.LEDGE;
     }
+    /** Above the highest pad or floor of this nest (a newborn landing there counts as "in the nest", no fall damage) and
+     *  below every rim or bolster top; every other nest keeps the old shared value, the aerie's flat 3.0u platform needs
+     *  its own, taller one (see {@link io.github.longshou.mcyukkuri.family.FamilyNest#cushions}). */
+    public double padTop(){return padTop(canopyNest());}
+    /** Pure form of {@link #padTop()} (no block entity needed) for unit tests. */
+    public static double padTop(boolean canopyNest){return canopyNest?3.3/16:2.1/16;}
+    public boolean hasRestingPlace(UUID id){return resting.containsKey(id);}
     /** The side the entrance (the low lip) faces; the predator's ledge has none and reports north. */
     public Direction entrance(){
         var state=getBlockState();
@@ -166,25 +173,27 @@ public final class CareBlockEntity extends BlockEntity implements Container {
             }
         }
     }
-    public boolean claim(UUID id) {
-        if(!(level instanceof ServerLevel server)||!(server.getEntity(id) instanceof YukkuriEntity entity))return false;
+    /** Residency admission (never released here) and tonight's sleeping slot are separate: {@code REFUSED} is not even
+     *  eligible to live here and loses its address; {@code NO_SPACE_TONIGHT} keeps its address (an overflow body sleeps
+     *  beside the nest instead, see PredatorLife.needsRoost) but has no supported place this call; {@code ADMITTED} has
+     *  a real place in {@link #resting}. */
+    public enum Claim { ADMITTED, NO_SPACE_TONIGHT, REFUSED }
+    public Claim claim(UUID id) {
+        if(!(level instanceof ServerLevel server)||!(server.getEntity(id) instanceof YukkuriEntity entity))return Claim.REFUSED;
         reconcileGrowth(server);
-        if(!canClaim(entity))return false;
-        // A swollen mother keeps her canopy pad (she gives birth beside it, never on it): her belly is wider than the one-block ledge.
-        if(canopyNest()&&expecting(entity)&&residents.containsKey(id))return true;
+        if(!canClaim(entity))return Claim.REFUSED;
         residents.keySet().removeIf(member->{var person=FamilyData.get(server).person(member);return person!=null&&person.status!=FamilyData.Status.ALIVE;});
         resting.keySet().retainAll(residents.keySet());
         var place=supportedPlace(entity);
         if(place==null){GameplayLog.limited(entity,"home","nest_no_body_space",200,"nest claim refused reason=no_supported_body_space nest={} block={} bodyWidth={} occupants={}", () -> new Object[]{
-                    worldPosition,blockId(),entity.getBbWidth(),residents.size()});return false;}
+                    worldPosition,blockId(),entity.getBbWidth(),residents.size()});return Claim.NO_SPACE_TONIGHT;}
         if(!place.equals(resting.put(id,place)))changed();
         int stage=NestOccupancy.stage(entity);
-        Integer previous=residents.put(id,stage);if(previous==null||previous!=stage)changed();return true;
+        Integer previous=residents.put(id,stage);if(previous==null||previous!=stage)changed();return Claim.ADMITTED;
     }
     public NestLayout.Place supportedPlace(YukkuriEntity entity) {
         var container=BedContainer.of(entity,worldPosition);
-        // Each canopy resident must fit the pad individually. The family roosts on real branches around it.
-        return NestResting.choose(entity,bed(),canopyNest()?Map.of():resting,p->container.standsInside(p.x(),p.z()),expecting(entity));
+        return NestResting.choose(entity,bed(),resting,p->container.standsInside(p.x(),p.z()),expecting(entity));
     }
     /** A mother carrying an unfinished brood lies in the middle of her bed (she gives birth there). */
     public static boolean expecting(YukkuriEntity entity){var brood=entity.family().brood();return brood!=null&&!brood.cancelled&&!brood.complete();}

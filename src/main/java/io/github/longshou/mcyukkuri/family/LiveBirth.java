@@ -448,7 +448,6 @@ final class LiveBirth extends Choreography {
         BlockPos bed=care!=null?care.getBlockPos():shelter!=null?shelter.bed(m.getUUID()):null;
         var canopy = o.canopyBirth();
         if (canopy != null) return new GoTo("birth_site", m, canopy.stand(), now()+Math.max(NEST_GRACE,toTerm())).facing(canopy.yaw());
-        if (o.wildBrood() && care != null && care.canopyNest()) return null;
         if(!live&&receiver instanceof Nest){
             var centre=FamilyNest.largeCentre(m);var brood=brood();
             var support=BedContainer.of(m,bed);

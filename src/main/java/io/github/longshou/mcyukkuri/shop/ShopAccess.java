@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.shop;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
-import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.HashMap;
 import java.util.List;
@@ -97,12 +96,13 @@ final class ShopAccess {
         return null;
     }
 
-    /** Where the pet shop keeps predator stock: an authored predator pen, or a wild nest block where no pen is authored. */
+    /** Where the pet shop keeps predator stock: an authored predator pen. Any wild predator aerie counting as a pen
+     *  (the old fallback) is gone: a shop with no authored pen has no predator stock, same as any other kind (TODO H7). */
     static boolean predatorPen(ShopRegistry.Entry shop, CareBlockEntity nest) {
         var rotation = ShopRegistry.authoredRotation(shop);
         if (rotation != null) for (var area : PET)
             if (area.predator() && floor(shop, rotation, area).contains(nest.getBlockPos().getCenter())) return true;
-        return nest.getBlockState().is(ModBlocks.PREDATOR_NEST.get());
+        return false;
     }
 
     private static AABB floor(ShopRegistry.Entry shop, Rotation rotation, Area area) {

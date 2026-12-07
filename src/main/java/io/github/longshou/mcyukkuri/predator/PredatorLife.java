@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.life.EcologyRoutines;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
+import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -427,7 +428,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (animal.life().isSleeping()) return true;
         var home = animal.life().homeStand();
         if (home != null && !animal.life().naturalHome() && !Task.RETURN.needsLanding(animal.life().energy())
-                && animal.distanceToSqr(Vec3.atBottomCenterOf(home)) > .64) return false;
+                && animal.distanceToSqr(homeCentre(home)) > .64) return false;
         return animal.life().energy() < restLine();
     }
     private double restLine() { return PredatorStamina.restLine(animal.life().personality().boldness()); }
@@ -655,7 +656,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var roof = level.getBlockState(above);
         boolean clearAbove = site.clearing().contains(above);
         if (clearAbove && !level.setBlock(above, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL)) return false;
-        boolean placed = level.setBlock(cell, ModBlocks.PREDATOR_NEST.get().defaultBlockState(), Block.UPDATE_ALL);
+        boolean placed = ((LargeNestBlock) ModBlocks.PREDATOR_NEST.get()).placeNatural(level, cell, Direction.NORTH);
         var actual = placed ? CanopySite.inspect(level, animal, cell) : null;
         if (actual != null && animal.life().assignHome(GlobalPos.of(level.dimension(), cell))) {
             Motor.relocate(animal, actual.pad(), SurfaceApproach.yaw(actual.pad(), actual.stand()), "spawn_nest_perch");
@@ -749,7 +750,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (home != null && !roost && provisionChild() == null && !Task.RETURN.needsLanding(animal.life().energy())
                 && (order() == Order.RETURN || (!animal.life().naturalHome() || !hungry())
                         && (animal.life().energy() < 35 || level().isNight() || level().isRaining()))
-                && animal.distanceToSqr(Vec3.atBottomCenterOf(home)) > .64) {
+                && animal.distanceToSqr(homeCentre(home)) > .64) {
             Vec3 feet = landingFeet(home);
             if (feet != null && outsideTerritories(foreignTerritories(home, 0), feet) && canDepart(feet)) {
                 landingStand = home; destination = feet; task = Task.RETURN; return true;
@@ -897,7 +898,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean onBranch = !onPad && CanopySite.tree(level().getBlockState(here.below())) && here.distSqr(pad) <= 4;
         var branches = new ArrayList<Vec3>();
         for (var side : Direction.Plane.HORIZONTAL) {
-            var at = pad.relative(side);
+            var at = besideFootprint(pad, side);
             if (!CanopySite.tree(level().getBlockState(at.below()))) continue;
             var feet = landingFeet(at);
             if (feet != null && !SurfaceApproach.at(animal, feet)) branches.add(feet);
@@ -910,7 +911,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (onBranch || onPad && animal.getRandom().nextBoolean()) {
             for (var centre : onBranch ? List.of(padFeet(pad)) : branches) {
-                double inset = .5 - animal.getBbWidth()/2 - SurfaceApproach.ARRIVAL;
+                // The pad's own half-width is the full aerie (1 block from its centre); a branch cell keeps the old .5.
+                double inset = (onBranch ? 1 : .5) - animal.getBbWidth()/2 - SurfaceApproach.ARRIVAL;
                 var feet = new Vec3(Mth.clamp(animal.getX(),centre.x-inset,centre.x+inset),centre.y,
                         Mth.clamp(animal.getZ(),centre.z-inset,centre.z+inset));
                 if (!SurfaceApproach.supported(animal, feet) || !CanopySite.clearBody(level(), animal, feet)
@@ -922,14 +924,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (!young.canFlap()) return false;
         // Face and approach the open edge without putting the sole outside the pad.
-        var edge = onPad && !branches.isEmpty() ? branches.getFirst().subtract(Vec3.atBottomCenterOf(pad)).multiply(1, 0, 1).normalize() : Vec3.ZERO;
-        destination = onPad ? padFeet(pad).add(edge.scale(.5 - SurfaceApproach.supportRadius(animal) - SurfaceApproach.ARRIVAL)) : animal.position();
+        var edge = onPad && !branches.isEmpty() ? branches.getFirst().subtract(padCentre(pad)).multiply(1, 0, 1).normalize() : Vec3.ZERO;
+        destination = onPad ? padFeet(pad).add(edge.scale(1 - SurfaceApproach.supportRadius(animal) - SurfaceApproach.ARRIVAL)) : animal.position();
         task = Task.FLAP;
         return true;
     }
 
     private Vec3 padFeet(BlockPos pad) {
-        return Vec3.atBottomCenterOf(pad).add(0, level().getBlockState(pad).getCollisionShape(level(), pad).max(Direction.Axis.Y), 0);
+        return padCentre(pad).add(0, level().getBlockState(pad).getCollisionShape(level(), pad).max(Direction.Axis.Y), 0);
     }
     private double firstFlightLift() {
         return flightAcceleration() * Math.sqrt(animal.childhood().wingPractice()) * BodyAbility.fitness(animal);
@@ -991,6 +993,31 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var own = animal.life().homeStand();
         return own != null && level().getBlockState(own).is(ModBlocks.PREDATOR_NEST.get()) ? own : null;
     }
+    /** Every brood pad is a 2x2 predator aerie (life/LargeNestBlock), so {@code pad} is always its origin: the real
+     *  centre (one block in from the origin, {@link LargeNestBlock#centreOf}), not the origin cell's own centre. */
+    private static Vec3 padCentre(BlockPos pad) { return LargeNestBlock.centreOf(pad); }
+    /** The aerie's full 2x2 footprint (both the origin cell and its +x/+z/+x+z partners), for searches that must see a
+     *  resident or remains anywhere on the nest, not just its origin cell. */
+    private static AABB padFootprint(BlockPos pad) {
+        return new AABB(pad.getX(), pad.getY(), pad.getZ(), pad.getX() + 2, pad.getY() + 1, pad.getZ() + 2);
+    }
+    /** The real branch just outside the footprint on {@code side}: east/south must clear the pad's own +x/+z partner
+     *  cell first (LargeNestBlock's origin always extends toward world +x/+z), or the "branch" would be the aerie's own
+     *  far cell. */
+    private static BlockPos besideFootprint(BlockPos origin, Direction side) {
+        return side == Direction.EAST || side == Direction.SOUTH ? origin.relative(side, 2) : origin.relative(side);
+    }
+    private static boolean onFootprint(BlockPos origin, BlockPos cell) {
+        int dx = cell.getX() - origin.getX(), dz = cell.getZ() - origin.getZ();
+        return cell.getY() == origin.getY() && dx >= 0 && dx <= 1 && dz >= 0 && dz <= 1;
+    }
+    /** The real centre of a general "home" BlockPos, which (unlike {@link #broodPad()}) may be a single-point natural
+     *  roost rather than an aerie: the aerie's true centre when it resolves to a nest block entity, else the one point a
+     *  natural roost or an ordinary 1x1 bed already is. */
+    private Vec3 homeCentre(BlockPos home) {
+        return level().getBlockEntity(home) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.NEST
+                ? care.centre() : Vec3.atBottomCenterOf(home);
+    }
 
     public boolean rearing() { return animal.getVariant().isPredator() && provisionChild()!=null; }
 
@@ -999,7 +1026,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (home == null) return null;
         var fallen = groundChild(home);
         if (fallen != null) return fallen;
-        return level().getEntitiesOfClass(YukkuriEntity.class, new AABB(home), child -> !child.family().subadult()
+        return level().getEntitiesOfClass(YukkuriEntity.class, padFootprint(home), child -> !child.family().subadult()
                 && !child.family().adult() && child.isAlive() && animal.family().caresFor(child)).stream()
                 .min(Comparator.comparingDouble(child -> child.life().nutrition())).orElse(null);
     }
@@ -1087,7 +1114,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var home = broodPad();
         var stage = body.data().getString("Stage");
         var grounded = groundChild();
-        return (grounded == null || body.distanceToSqr(grounded) > 1.5) && !body.blockPosition().equals(home) && edibleBody(body)
+        return (grounded == null || body.distanceToSqr(grounded) > 1.5) && !(home != null && onFootprint(home, body.blockPosition())) && edibleBody(body)
                 && ("baby".equals(stage) || "juvenile".equals(stage))
                 && ParentCarry.fitsSingleMouth(animal, body.getBbWidth(), body.getBbHeight() / .65);
     }
@@ -1148,11 +1175,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var pad = broodPad();
         var entrance = animal.life().homeEntrance(pad);
         if (entrance == null) { stop(); return; }
-        var centre = Vec3.atBottomCenterOf(pad);
+        var centre = padCentre(pad);
         var outward = entrance.subtract(centre).multiply(1,0,1).normalize();
         var side = new Vec3(-outward.z,0,outward.x);
-        var drop = padFeet(pad).add(outward.scale(.49));
-        var stand = centre.add(outward.scale(.5 + animal.getBbWidth()/2 + .005));
+        var drop = padFeet(pad).add(outward.scale(.99));
+        var stand = centre.add(outward.scale(1 + animal.getBbWidth()/2 + .005));
         var data = FillingResource.data(animal.family().carrying());
         var dimensions = EntityDimensions.scalable(RemainsEntity.dimension(data,"Width",.75f),RemainsEntity.dimension(data,"Height",.35f));
         for (double offset : new double[]{0,-.27,.27}) {
@@ -1181,8 +1208,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean chooseLeftovers() {
         var pad = broodPad();
         if (pad == null || animal.life().hasUrgentNeed() || !animal.component(YukkuriComponents.MOUTH).freeForExternalWork()) return false;
-        for (var body : level().getEntitiesOfClass(RemainsEntity.class, new AABB(pad),
-                remains -> remains.blockPosition().equals(pad) && remains.onGround()
+        for (var body : level().getEntitiesOfClass(RemainsEntity.class, padFootprint(pad),
+                remains -> onFootprint(pad, remains.blockPosition()) && remains.onGround()
                         && (remains.stage() > RemainsRot.FRESH || CorpseFood.remaining(remains.data()) <= 0))) {
             for (var outward : Direction.Plane.HORIZONTAL) {
                 double contact = (animal.getBbWidth() + body.getBbWidth()) / 2;
@@ -1200,8 +1227,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     private boolean clearDrop(BlockPos pad, RemainsEntity body, Vec3 stand) {
         var away = body.position().subtract(stand).multiply(1, 0, 1).normalize();
-        var offset = body.position().subtract(Vec3.atBottomCenterOf(pad));
-        double edge = .5 + body.getBbWidth() / 2;
+        var offset = body.position().subtract(padCentre(pad));
+        double edge = 1 + body.getBbWidth() / 2;
         double travel = away.x != 0 ? (Math.copySign(edge, away.x) - offset.x) / away.x
                 : (Math.copySign(edge, away.z) - offset.z) / away.z;
         var step = away.scale(travel + SurfaceApproach.ARRIVAL);
@@ -1226,7 +1253,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             } else if (animal.motor().current() != clearingPad) stop();
             return;
         }
-        if (!corpse.onGround() || !corpse.blockPosition().equals(pad) || !freeStand(destination)
+        if (!corpse.onGround() || !onFootprint(pad, corpse.blockPosition()) || !freeStand(destination)
                 || !ContactGeometry.inMouthReach(animal, destination, corpse) || !clearDrop(pad, corpse, destination)) {
             stop(); return;
         }
@@ -1250,13 +1277,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
 
     private static boolean inTerritory(BlockPos pad, Vec3 position) {
-        var offset = position.subtract(Vec3.atBottomCenterOf(pad));
+        var offset = position.subtract(padCentre(pad));
         return ThreatPass.inZone(offset.x, offset.z);
     }
 
     private boolean territoryIntruder(BlockPos pad, LivingEntity target) {
         if (target == animal || !target.isAlive() || target.isSpectator() || target.getY() < pad.getY() - 3) return false;
-        if (target instanceof Player player) return player.distanceToSqr(Vec3.atBottomCenterOf(pad)) <= 25;
+        if (target instanceof Player player) return player.distanceToSqr(padCentre(pad)) <= 25;
         var other = (YukkuriEntity) target;
         return EcologyRoutines.predator(other) && inTerritory(pad, other.position()) && !other.isPassenger()
                 && !Bonds.careOrMate(animal, other) && !Bonds.biological(animal, other);
@@ -1273,9 +1300,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && (CanopySite.tree(level().getBlockState(other.getBlockPosBelowThatAffectsMyMovement()))
                 || level().getBlockState(other.blockPosition()).is(ModBlocks.PREDATOR_NEST.get()))).stream()
                 .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
-        if (territoryTarget == null) territoryTarget = level().getNearestPlayer(pad.getX() + .5, pad.getY(), pad.getZ() + .5, 5,
+        if (territoryTarget == null) { var centre = padCentre(pad); territoryTarget = level().getNearestPlayer(centre.x, centre.y, centre.z, 5,
                 target -> target instanceof Player player && player != warnedIntruder && territoryIntruder(pad, player)
-                        && animal.hasLineOfSight(player));
+                        && animal.hasLineOfSight(player)); }
         if (territoryTarget == null) return false;
         task = Task.WARN;
         return true;
@@ -1376,9 +1403,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return pos -> outsideTerritories(zones, Vec3.atBottomCenterOf(pos));
     }
 
+    /** Night or rain, and: homeless, or the shared aerie has no supported sleeping slot for this one tonight
+     *  (CareBlockEntity.claim's NO_SPACE_TONIGHT; an admitted resident shares the real nest instead, see FamilyNest). */
     private boolean needsRoost(BlockPos home) {
-        return (level().isNight() || level().isRaining()) && (home == null || animal.life().naturalHome()
-                || !level().getEntitiesOfClass(YukkuriEntity.class, new AABB(home), animal.family()::caresFor).isEmpty());
+        if (!(level().isNight() || level().isRaining())) return false;
+        if (home == null || animal.life().naturalHome()) return true;
+        var care = FamilyNest.care(animal);
+        return care == null || !care.hasRestingPlace(animal.getUUID());
     }
 
     private void perch() {
@@ -2005,8 +2036,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task == Task.FLAP) {
             if (!animal.onGround() || !SurfaceApproach.supported(animal, destination)) { stop(); return; }
             var pad = animal.childhood().padUnderfoot();
-            var delta = pad == null ? Vec3.ZERO : animal.position().subtract(Vec3.atBottomCenterOf(pad));
-            if (pad != null && Math.max(Math.abs(delta.x),Math.abs(delta.z)) < .5 - SurfaceApproach.supportRadius(animal) - .12
+            var delta = pad == null ? Vec3.ZERO : animal.position().subtract(padCentre(pad));
+            if (pad != null && Math.max(Math.abs(delta.x),Math.abs(delta.z)) < 1 - SurfaceApproach.supportRadius(animal) - .12
                     && !SurfaceApproach.at(animal,destination)) {
                 watchTicks = 0;
                 Motor.step(animal, destination, .75);

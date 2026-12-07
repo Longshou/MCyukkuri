@@ -129,7 +129,7 @@ final class LifeHome {
             return false;
         }
         var previous=home;
-        if (!care.claim(o.entity().getUUID())) {
+        if (care.claim(o.entity().getUUID()) != CareBlockEntity.Claim.ADMITTED) {
             GameplayLog.limited(o.entity(),"home","claim_refused",200,"assignment refused reason=claim_failed old={} target={}",previous,selected);
             return false;
         }

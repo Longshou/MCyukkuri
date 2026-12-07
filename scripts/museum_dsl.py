@@ -226,19 +226,25 @@ def block(dx, dy, dz, state):
     return f'setblock ~{dx} ~{dy} ~{dz} {state}'
 
 
-def yk_on_nest(kind, dx, dz, name, *, large=False, **kwargs):
-    """A real initial body on the authored cushion, centred on the placed blocks even at a fractional field anchor."""
-    source = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/care_collision.json'
-    shape = json.loads(source.read_text(encoding='utf-8'))['large_yukkuri_nest' if large else 'pet_nest_0']
-    height = max(b[4] for b in shape['boxes'] if b[0] <= 0 <= b[2] and b[1] <= 0 <= b[3]) / 16
-    offset = .5 if large else 0
-    return '\n'.join('execute align xz run ' + line for line in yk(kind, dx + offset, dz + offset, name, dy=height, **kwargs).splitlines())
+def yk_on_nest(kind, dx, dz, name, *, large=False, aerie=False, dy=0, **kwargs):
+    """A real initial body on the authored cushion, centred on the placed blocks even at a fractional field anchor.
+    ``aerie``: the predator's flat 2x2 platform (life/LargeNestBlock "large_predator_nest"), whose 3.0u collision top is
+    generated (no care_collision.json entry to read, unlike the authored pet and wild large-nest shells). ``dy``: the
+    tree or floor level the nest block itself sits on, added to the platform's own standing height."""
+    if aerie:
+        height = 3.0 / 16
+    else:
+        source = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/care_collision.json'
+        shape = json.loads(source.read_text(encoding='utf-8'))['large_yukkuri_nest' if large else 'pet_nest_0']
+        height = max(b[4] for b in shape['boxes'] if b[0] <= 0 <= b[2] and b[1] <= 0 <= b[3]) / 16
+    offset = .5 if large or aerie else 0
+    return '\n'.join('execute align xz run ' + line for line in yk(kind, dx + offset, dz + offset, name, dy=dy + height, **kwargs).splitlines())
 
 
-def large_nest(dx, dz, block):
-    """A 2x2 family nest (life/LargeNestBlock) as the game places it: part 0 at (dx, dz), parts 1-3 on the +x, +z and +x+z
-    cells; its centre is the shared corner, ``yk`` offset (dx + .5, dz + .5)."""
-    return [f'setblock ~{dx + (part & 1)} ~ ~{dz + (part >> 1)} {block}[part={part}]' for part in range(4)]
+def large_nest(dx, dz, block, *, dy=0):
+    """A 2x2 family nest (life/LargeNestBlock) as the game places it: part 0 at (dx, dy, dz), parts 1-3 on the +x, +z and
+    +x+z cells; its centre is the shared corner, ``yk`` offset (dx + .5, dy, dz + .5)."""
+    return [f'setblock ~{dx + (part & 1)} ~{dy} ~{dz + (part >> 1)} {block}[part={part}]' for part in range(4)]
 
 
 def box(dx1, dy1, dz1, dx2, dy2, dz2, state, mode=''):

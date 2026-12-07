@@ -887,6 +887,9 @@ public final class FamilyLife {
     }
     public CanopyBirth canopyBirth() {
         if (!wildBrood()) return null;
+        // With a real aerie, labour goes to its centre (LiveBirth.site's nest-stand branch), not a ground fallback.
+        var care = FamilyNest.care(entity);
+        if (care != null && care.canopyNest()) return null;
         if (level().getGameTime() >= nextBroodSurvey) {
             nextBroodSurvey = level().getGameTime()+20;
             broodSite = chooseBroodSite();

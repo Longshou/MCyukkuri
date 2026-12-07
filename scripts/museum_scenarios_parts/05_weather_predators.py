@@ -493,9 +493,9 @@ add('pred_build_nest', 'grove', '无巢捕食种选树、衔枝筑巢', '无巢�
                readout=[f'yukkuri status {sel("build_pred")} raw', f'yukkuri status {sel("adopt_pred", 100)} raw']))
 
 def _perch_resident(nutrition):
-    # The western oak's roofed shelf, at the exact pad used by the natural-spawn scene.
-    return [block(0, 6, 0, 'mcyukkuri:predator_nest'),
-            yk('remilia', 0, 0, 'perch_pred', dy=6.15, lead=True, nutrition=nutrition, energy=100, boldness=55),
+    # The western oak's roofed shelf, at the exact pad used by the natural-spawn scene (now the 2x2 aerie).
+    return [*large_nest(0, 0, 'mcyukkuri:predator_nest', dy=6),
+            yk_on_nest('remilia', 0, 0, 'perch_pred', aerie=True, dy=6, lead=True, nutrition=nutrition, energy=100, boldness=55),
             f'yukkuri scenario home {sel("perch_pred")} ~ ~6 ~']
 
 
@@ -871,7 +871,7 @@ def _tree_family(sid, height, feeding):
     young_kin = kin_of(Mother=mother, Father=father)
     shelf = [] if feeding else [box(-1, 7, -1, 1, 8, 1, 'minecraft:air'),
                                 box(-1, 6, 0, 1, 6, 0, 'minecraft:oak_log[axis=x]')]
-    actors = [*shelf, block(0, height, 0, 'mcyukkuri:predator_nest'),
+    actors = [*shelf, *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=height),
               yk('remilia', 4 if feeding else -1, 4 if feeding else 0, 'mother', dy=0 if feeding else height,
                  nutrition=98, energy=98, yaw=-90, uuid=mother, lead=True,
                  friendliness=90, attachment=90, kin=kin_of(Partner=father), also=('canopy_parent',))]
@@ -883,8 +883,10 @@ def _tree_family(sid, height, feeding):
     pad = (x << 38) | ((z & 0x3ffffff) << 12) | (FEET + height)
     resident = f'@e[tag=scn_canopy_parent,distance=..48,limit=1,nbt={{YukkuriLife:{{NaturalHome:0b,HomeDimension:"minecraft:overworld",HomePos:{pad}L}}}}]'
     young = []
+    # Offsets are relative to the aerie's own centre (its shared corner, one block in from the nest origin at 0,0),
+    # so the +.5 below realigns the same lateral spread that used to sit on the old 1x1 pad's single-cell centre.
     for name, offset, boldness in [('bold', -.22, 85), ('timid', .22, 25)]:
-        child = yk('remilia', offset, -.22 if feeding else .12, name, dy=height+.15,
+        child = yk('remilia', .5 + offset, .5 + (-.22 if feeding else .12), name, dy=height + 3.0 / 16,
                    stage='baby' if feeding else 'child', share=0 if feeding else .44,
                    uuid=uid(sid, name), kin=young_kin, boldness=boldness, nutrition=24 if feeding else 92,
                    childhood=None if feeding else 'WingPractice:0.45d')
@@ -933,7 +935,7 @@ def _birth_tree(sid, height=7):
     mother, father = uid(sid, 'mother'), uid(sid, 'father')
     # Five logs wide: her body at term is wider than one block and needs a branch that holds it whole.
     shelf = [box(-2, height, -2, 2, height + 1, 2, 'minecraft:air'), box(-2, height - 1, -2, 2, height - 1, 2, 'minecraft:oak_log[axis=x]')]
-    return [*shelf, block(0, height, 0, 'mcyukkuri:predator_nest'),
+    return [*shelf, *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=height),
             yk('remilia', -1.2, 0, 'mother', dy=height, yaw=-90, uuid=mother, lead=True, kin=kin_of(Partner=father), **pair_ready()),
             yk('flandre', -3, 3, 'father', yaw=-90, uuid=father, kin=kin_of(Partner=mother), **pair_ready())]
 
@@ -957,6 +959,8 @@ def _verify_predator_birth(window):
     landed = re.findall(rf'birth landed brood={brood} [^\n]*outcome=(\w+)', window)
     if len(landed) != count or 'UNKNOWN' in landed:
         return f'Every newborn must come down with a recorded landing, got {landed}'
+    if any(outcome != 'CUSHION' for outcome in landed):
+        return f'The mother now labours at the aerie centre; every newborn should land outcome=CUSHION (no fall damage), got {landed}'
     if not re.search(rf'\[family\] remilia [^\n]* uuid={mother} [^\n]* delivery complete brood={brood}\b', window):
         return 'The mother never finished her delivery'
     return None
@@ -975,7 +979,7 @@ add('pred_fall_tend', 'grove', '落地的雏鸟：亲油飞到树下照料', '�
     '七格高的枝巢上蕾米莉亚守着巢，一只失足落到树下的赤油（初态已在树下近处的地面，枝条挡住亲油的视线，她靠听见它的哭叫发觉；失足本身见雏鸟学飞的“落下”结局）。看亲油看见后飞下树、落在它身旁、露出心疼的表情',
     '约一分钟', [box(-1, 7, -1, 1, 8, 1, 'minecraft:air'), box(-2, 7, 1, 0, 10, 3, 'minecraft:air'),  # the south side stays open for her take-off
                  box(-1, 6, 0, 1, 6, 0, 'minecraft:oak_log[axis=x]'),
-                 block(0, 7, 0, 'mcyukkuri:predator_nest'),
+                 *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=7),
                  yk('remilia', -1, 0, 'mother', dy=7, nutrition=98, energy=98, yaw=-90, uuid=uid('pred_fall_tend', 'mother'), lead=True,
                     friendliness=90, attachment=90, kin=kin_of(Partner=uid('pred_fall_tend', 'father'))),
                  f'yukkuri scenario home {sel("mother")} ~ ~7 ~',
@@ -987,11 +991,64 @@ add('pred_fall_tend', 'grove', '落地的雏鸟：亲油飞到树下照料', '�
     smoke=dict(ticks=1500, forbid=[],
                expect=[rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* landed beside grounded young child={_uuid_text("pred_fall_tend", "fallen")}\b']))
 
+
+def _family_night_uuid(role):
+    return _uuid_text('pred_family_night', role)
+
+
+def _verify_family_night(window):
+    roles = ('mother', 'father', 'young_a', 'young_b')
+    for role in roles:
+        u = _family_night_uuid(role)
+        if not re.search(rf'\[home\][^\n]* uuid={u} [^\n]* assigned kind=care', window):
+            return f'{role} never claimed the shared aerie as its home'
+        if re.search(rf'\[home\][^\n]* uuid={u} [^\n]* (?:nest_no_body_space|nest no longer fits|nest_overflow_tonight)\b', window):
+            return f'{role} overflowed or was refused the aerie it should fit in'
+        if not re.search(rf'\[home\][^\n]* uuid={u} [^\n]* aerie rain check isRainingAt=false rainOnBody=false', window):
+            return f'{role} was not confirmed dry (isRainingAt=false rainOnBody=false) once the rain started'
+        if re.search(rf'\[sleep\][^\n]* uuid={u} [^\n]* woken by danger reason=environment', window):
+            return f'{role} was woken by the rain it should be sheltered from'
+    return None
+
+
+add('pred_family_night', 'grove', '傍晚转雨：全家分头飞回，共眠巢中', '傍晚转雨：母/父从枝头与树下飞回，与巢内两只赤油各自安顿共眠',
+    '西橡树的 2×2 大巢：两只赤油已在巢内；傍晚转雨，母亲从邻枝、父亲从树下分头飞回认领各自睡位。巢格本身是实心方块，不漏雨：看四个睡位各自安顿，谁都没被雨惊醒',
+    '约 1 分钟（傍晚渐暗转雨）', [
+        *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=6),
+        box(-3, 5, -1, -3, 5, 1, 'minecraft:oak_leaves[persistent=true]', 'keep'),
+        block(-3, 5, 0, 'minecraft:oak_log[axis=x]'),  # the branch mother perches on before flying home
+        yk('remilia', -3, 0, 'mother', dy=5.3, yaw=90, nutrition=95, energy=70, boldness=55, lead=True,
+           uuid=uid('pred_family_night', 'mother'), friendliness=90, attachment=90,
+           kin=kin_of(Partner=uid('pred_family_night', 'father'))),
+        yk('flandre', 3, 2, 'father', dy=0, yaw=-135, nutrition=95, energy=70, boldness=55,
+           uuid=uid('pred_family_night', 'father'), kin=kin_of(Partner=uid('pred_family_night', 'mother'))),
+        # The young are already resting in the aerie (0.40-width red share=0, docs/features), offset from its true centre
+        # (the shared corner, one block in from the nest origin) the same way _tree_family spreads them.
+        yk('remilia', .5 - .22, .5 - .22, 'young_a', dy=6 + 3.0 / 16, stage='baby', share=0, nutrition=70, energy=90,
+           uuid=uid('pred_family_night', 'young_a'),
+           kin=kin_of(Mother=uid('pred_family_night', 'mother'), Father=uid('pred_family_night', 'father'))),
+        yk('remilia', .5 + .22, .5 + .22, 'young_b', dy=6 + 3.0 / 16, stage='baby', share=0, nutrition=70, energy=90,
+           uuid=uid('pred_family_night', 'young_b'),
+           kin=kin_of(Mother=uid('pred_family_night', 'mother'), Father=uid('pred_family_night', 'father'))),
+    ],
+    # Fixed claim order (the young settle first, then mother, then father): pinned working in NestLayoutTest
+    # (twoOrdinaryAdultsAndTwoRedYoungFitInSomeButNotEveryOrder), not every arrival order fits this Bed size.
+    at_spawn=[f'yukkuri scenario home {sel(n)} ~0 ~6 ~0' for n in ('young_a', 'young_b', 'mother', 'father')],
+    late=[Retry('weather rain 1000000', sel('mother'), tries=1, first=1000)],
+    env={'time': 'dusk'}, spot='spawn', vantage=(7, 8, 150, 4),
+    reads=[('读母亲', f'yukkuri status {sel("mother")} raw'), ('读父亲', f'yukkuri status {sel("father")} raw')],
+    smoke=dict(ticks=2200,
+               expect=[rf'\[home\][^\n]* uuid={_family_night_uuid(role)} [^\n]* assigned kind=care' for role in ('mother', 'father', 'young_a', 'young_b')],
+               forbid=[r'\[sleep\][^\n]* woken by danger reason=environment',
+                       r'\[family\][^\n]* beat=\w+ face=(\w+) declared=(?!\1\b)',
+                       r'\[weather\][^\n]* declared=(\S+) shown=(?!\1\b)'],
+               verify=_verify_family_night))
+
 _territory = 'pred_tree_territory'
 _territory_resident = _uuid_text(_territory, 'resident')
 _territory_intruder = _uuid_text(_territory, 'intruder')
 _grove_pad = [
-    block(0, 8, 0, 'mcyukkuri:predator_nest'),
+    *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=8),
     block(0, 7, -1, 'minecraft:oak_log[axis=z]'),
     box(-1, 7, 0, 4, 7, 0, 'minecraft:oak_log[axis=x]'),
     box(-1, 9, -1, 0, 9, 0, 'minecraft:oak_leaves[persistent=true]'),
@@ -1125,7 +1182,7 @@ add(_pad_cleanup, 'grove', '清理枝巢：把空遗体推下树', '清理枝巢
     '看蕾米莉亚从枝上绕到空遗体后面，把同一具遗体推出巢垫，遗体落到树下地面',
     '约半分钟', [
         *_grove_pad,
-        remains(0, -.4, 'pad_leftovers', dy=8.15, food=0, scale=.4, dimensions=(.30, .138)),
+        remains(0, -.4, 'pad_leftovers', dy=8 + 3.0 / 16, food=0, scale=.4, dimensions=(.30, .138)),
         yk('remilia', 1, 0, 'pad_cleaner', dy=8, lead=True, nutrition=100, energy=100,
            uuid=uid(_pad_cleanup, 'resident')),
         f'yukkuri scenario home {sel("pad_cleaner")} ~ ~8 ~',
@@ -1175,10 +1232,10 @@ add(_grove_forage, 'grove', '林间采草：绕开目击捕食种的地方', '�
         *_grove_forage_den,
         box(0, 0, 3, 21, 0, 23, 'minecraft:air', 'replace minecraft:short_grass'),
         box(8, 0, 5, 8, 7, 5, 'minecraft:oak_log'),
-        block(8, 8, 5, 'mcyukkuri:predator_nest'),
+        *large_nest(8, 5, 'mcyukkuri:predator_nest', dy=8),
         block(7, 7, 5, 'minecraft:oak_log[axis=x]'),
         box(7, 9, 4, 8, 9, 5, 'minecraft:oak_leaves[persistent=true]'),
-        yk('remilia', 8, 5.33, 'grass_predator', dy=8.15, yaw=0, nutrition=100, energy=34, uuid=uid(_grove_forage, 'predator')),
+        yk('remilia', 8, 5.33, 'grass_predator', dy=8 + 3.0 / 16, yaw=0, nutrition=100, energy=34, uuid=uid(_grove_forage, 'predator')),
         f'yukkuri scenario home {sel("grass_predator")} ~8 ~8 ~5',
         yk('reimu', 8, 13, 'grass_forager', yaw=180, nutrition=35, lead=True, uuid=_grove_forager,
            kin=kin_of(Partner=_grove_mate), also=('grass_family',)),

@@ -124,7 +124,10 @@ public final class BirthLaunch {
         double push=push(random),yaw=yaw(random);
         var centre=FamilyNest.largeCentre(mother);
         var facing=Vec3.directionFromRotation(0,mother.yBodyRot);
-        double half=NestResting.LARGE.half();
+        // The predator aerie's circle is tighter than the ordinary large nest's (NestResting.PREDATOR_AERIE vs LARGE):
+        // read the real bed instead of assuming every large nest has the same radius.
+        var careNest=FamilyNest.care(mother);
+        double half=careNest!=null?careNest.bed().half():NestResting.LARGE.half();
         double radius=kit.getBbWidth()*.5;
         if(centre!=null&&Math.abs(start.x-centre.x)<half&&Math.abs(start.z-centre.z)<half){
             double share=Mth.lerp(mother.life().personality().boldness()/100d,NEST_REACH_LOW,NEST_REACH_HIGH);
