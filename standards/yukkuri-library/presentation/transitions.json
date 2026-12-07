@@ -36,6 +36,10 @@
     "bridge_max": 2,
     "bridge_hold": 20
   },
+  "gate": {
+    "means": "FaceGate keeps a face from leaping far above the low the body was just in; a face with one of these tags is not held back by a low of this mood (FaceMood), because it is that feeling resolved in the body's favour: the triumph of the quarrel it was angry about",
+    "resolves": {"ANGRY": ["gloat", "pride"]}
+  },
   "step_down": {
     "means": "how a face that breaks a rule is replaced where it is shown (PresentationFit, `[presentation] fit enforced`): a face stronger than what the performance entry says is felt (its intensity), or a crying face for a cause none of its tags fits, steps down to the strongest face no stronger than both that carries the entry's tag, else one of its own family whose tags fit the cause, else `floor`; a face of `tears.families` from intensity `tears.from` cries (emotions.json sad levels); a leap into the extreme first shows its step (rise.steps) and a swing across poles first shows `bridge`",
     "tears": {"families": ["sad", "bittersweet"], "from": 2},

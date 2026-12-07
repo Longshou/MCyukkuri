@@ -73,6 +73,9 @@ public final class FaceGate {
         return Math.min(1, level(now, t) + t.jump() + (now < boostEnd ? boost : 0));
     }
 
+    /** The mood of the remembered low (sad, angry, afraid). */
+    public FaceMood lowMood() { return lowMood; }
+
     /** The remembered low as it has risen by now (for the log). */
     public float low(long now, Temper t) { return level(now, t); }
 

@@ -115,7 +115,7 @@ class StateOverridesTest {
     }
 
     @Test void exemptionFollowsTheOldPhysicalAndTakeoverSources() {
-        for (var state : List.of("stiff", "seizure", "breathless", "death", "pain", "spicy")) assertTrue(StateOverrides.bypass(state), state);
+        for (var state : List.of("stiff", "seizure", "breathless", "death", "pain", "spicy", "chilled")) assertTrue(StateOverrides.bypass(state), state);
         for (var state : StateOverrides.order())
             if (state.startsWith("operation.") || state.startsWith("carried.") || state.startsWith("pinned."))
                 assertTrue(StateOverrides.bypass(state), state);
@@ -130,6 +130,6 @@ class StateOverridesTest {
     @Test void theChainHeadsAreTheOldOnes() {
         var order = StateOverrides.order();
         assertEquals(List.of("stiff", "seizure"), order.subList(0, 2), "the cold and the broken mind still come before every hold");
-        assertEquals(42, order.size());
+        assertEquals(43, order.size());
     }
 }

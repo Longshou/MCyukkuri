@@ -337,6 +337,10 @@ def transition_problems(trans, faces, vocab):
     found += [f'transitions.json course: unknown family {f}' for f in trans['course']['kinds'].values() if f not in families]
     if set(trans['course']['stages']) != set(STAGES):
         found.append(f'transitions.json course stages must be {STAGES}')
+    for mood, resolved in trans.get('gate', {}).get('resolves', {}).items():
+        if mood not in trans['ladders']['gate_floor']:
+            found.append(f'transitions.json gate.resolves: unknown mood {mood}')
+        found += [f'transitions.json gate.resolves: unknown tag {t}' for t in resolved if t not in tags]
     step = trans.get('step_down')
     if not isinstance(step, dict) or {'tears', 'floor', 'bridge'} - set(step):
         found.append('transitions.json step_down needs tears, floor and bridge')
@@ -445,4 +449,4 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
                 cross={k: trans['cross'][k] for k in ('from', 'window', 'bridge_max', 'bridge_hold')},
                 course=dict(kinds=trans['course']['kinds'],
                             stages={s: v['opposite_max'] for s, v in trans['course']['stages'].items()}),
-                step_down={k: trans['step_down'][k] for k in ('tears', 'floor', 'bridge')})
+                step_down={k: trans['step_down'][k] for k in ('tears', 'floor', 'bridge')}, gate_resolves=trans['gate']['resolves'])

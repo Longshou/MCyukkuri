@@ -169,7 +169,9 @@ public final class PresentationArbiter {
                 ? StateOverrides.bypass(StateOverrides.waterState(e.waterDistress().phase().name()))
                 : StateOverrides.bypass(source);
         physicalNow = exempt || takeover;
-        String shown = gate.limit(want, feeds, physicalNow, now, temper);
+        // A face that resolves the remembered low in the body's favour (the triumph of the quarrel it was angry about) is not held back.
+        boolean resolved = gate.low(now, temper) < 1 && PresentationFit.resolves(PresentationFit.RULES, gate.lowMood().name(), want);
+        String shown = gate.limit(want, feeds, physicalNow || resolved, now, temper);
         if (!shown.equals(want))
             GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}",
                     () -> new Object[]{want, shown, Math.round(gate.low(now, temper) * 100) / 100f, Math.round(gate.ceiling(now, temper) * 100) / 100f});
@@ -287,7 +289,7 @@ public final class PresentationArbiter {
         if (e.species().catchingBreath() && !e.isInWaterOrBubble() && !e.fighting()
                 && (YukkuriAction.WATER_GASP.id().equals(clip) || e.predatorFlying() && e.species().sprintRequested()
                     || e.onGround() && (YukkuriAction.WADDLE.id().equals(clip) || YukkuriAction.RUN.id().equals(clip))))
-            return physical("breathless"); // The face library plays both authored tear frames.
+            return physical("breathless"); // Out of breath is effort, not tears (E1).
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying())
             return physicalFace(ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f));
         // Only ready and win lock the authored sumo face; shove and push-out let the pushed-back body show its varied reaction face (the pusher still gets smug from group_sumo_push).
@@ -321,6 +323,8 @@ public final class PresentationArbiter {
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
         if(e.body().condition().needsPainExpression()&&!e.fightsOn())return physical("pain");
         if(e.life().spicyTicks()>0)return physical("spicy");
+        // A body chilled through shivers in its face from the second half of its exposure on, until it curls and freezes (T2).
+        if(e.life().temperature().shivering())return physical("chilled");
         String linger=felt(e,state.lingerFace());
         if(!linger.isEmpty()&&!angerOnFlight(e,linger))return linger;
         if (source.equals("water_distress")) {

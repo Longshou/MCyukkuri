@@ -43,7 +43,7 @@ public final class PresentationFit {
                         int[] minHold, int holdFrom, int riseInto, int riseFrom, int riseWindow, Map<String, String> riseSteps, int riseHold,
                         int crossFrom, int crossWindow, int bridgeMax, int bridgeHold, Map<String, String> courseKinds,
                         Map<String, Integer> course, Map<String, String> cites, Set<String> tearFamilies, int tearsFrom, String floor,
-                        String bridge, Map<String, String> variants) {
+                        String bridge, Map<String, String> variants, Map<String, Set<String>> gateResolves) {
         boolean sudden(Face face) { return face.tags.stream().anyMatch(sudden::contains); }
         /** The pole of a face's family (transitions.json places every family). */
         String pole(Face face) { return poles.get(face.family); }
@@ -76,6 +76,16 @@ public final class PresentationFit {
                 if (allowed != null && (allowed.contains("*") || allowed.contains(tag))) return true;
             }
         return face.intensity <= clip.carry;
+    }
+
+    /**
+     * Whether {@code faceId} resolves a low of {@code mood} in the body's favour (transitions.json gate.resolves: the triumph of the
+     * quarrel it was angry about), so the face gate does not hold it back.
+     */
+    public static boolean resolves(Rules r, String mood, String faceId) {
+        Face face = r.faces.get(faceId);
+        Set<String> tags = r.gateResolves.get(mood);
+        return face != null && tags != null && face.tags.stream().anyMatch(tags::contains);
     }
 
     /**
@@ -417,7 +427,13 @@ public final class PresentationFit {
                 cross.get("from").getAsInt(), cross.get("window").getAsInt(), cross.get("bridge_max").getAsInt(),
                 cross.get("bridge_hold").getAsInt(), stringMap(course.getAsJsonObject("kinds")), Map.copyOf(stages),
                 stringMap(root.getAsJsonObject("cites")), Set.copyOf(strings(tears.getAsJsonArray("families"))), tears.get("from").getAsInt(),
-                step.get("floor").getAsString(), step.get("bridge").getAsString(), Map.copyOf(variants));
+                step.get("floor").getAsString(), step.get("bridge").getAsString(), Map.copyOf(variants), resolvesOf(root.getAsJsonObject("gate_resolves")));
+    }
+
+    private static Map<String, Set<String>> resolvesOf(JsonObject object) {
+        var out = new HashMap<String, Set<String>>();
+        for (var e : object.entrySet()) out.put(e.getKey(), Set.copyOf(strings(e.getValue().getAsJsonArray())));
+        return Map.copyOf(out);
     }
 
     private static List<String> strings(JsonArray array) {

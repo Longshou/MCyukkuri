@@ -96,7 +96,7 @@ class PresentationFitTest {
         return new Rules(R.faces(), R.situations(), R.clips(), R.tagFamily(), R.tagFits(), entries, R.poles(), R.sudden(), R.minHold(),
                 R.holdFrom(), R.riseInto(), R.riseFrom(), R.riseWindow(), R.riseSteps(), R.riseHold(), R.crossFrom(), R.crossWindow(),
                 R.bridgeMax(), R.bridgeHold(), R.courseKinds(), R.course(), R.cites(), R.tearFamilies(), R.tearsFrom(), R.floor(), R.bridge(),
-                R.variants());
+                R.variants(), R.gateResolves());
     }
 
     @Test void anEntryOpensWithAFaceThatFitsItsCause() {
@@ -116,6 +116,12 @@ class PresentationFitTest {
         assertEquals("cry", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "grief", 4)), "a real loss keeps its wail");
         assertEquals("teary", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "sorrow", 2)), "a smaller loss cries less");
         assertEquals("closed_smile", PresentationFit.cap(R, "closed_smile", yield), "a face as mild as the entry stays");
+    }
+
+    @Test void theTriumphOfAQuarrelIsNotHeldBackByItsAnger() {
+        assertTrue(PresentationFit.resolves(R, "ANGRY", "smug"), "the winner of the quarrel it was angry about may gloat");
+        assertFalse(PresentationFit.resolves(R, "SAD", "smug"), "a cry is not resolved by a gloat");
+        assertFalse(PresentationFit.resolves(R, "ANGRY", "happy"));
     }
 
     @Test void aClipThatCannotCarryTheFaceGivesWay() {

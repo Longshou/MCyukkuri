@@ -112,6 +112,13 @@ public final class TemperatureLife {
     public int packedStiffDisplay() { return stiff ? (1 | ((crack() & 3) << 1) | (rewarming() ? 8 : 0)) : 0; }
     /** Pre-stiffening curl stage (design section 1, f >= 0.75 while freezing) for presentation only. */
     public boolean curlingCold() { return !stiff && freezing(current.felt()) && coldExposure >= .75 * YukkuriConfig.COLD_EXPOSURE_TICKS.get(); }
+    /**
+     * Chilled through: still freezing or too cold, past {@link #SHIVER_FROM} of the exposure that stiffens it. The face shivers from
+     * here (the cold face), the body curls from .75 ({@link #curlingCold}) and freezes at the end, so the stages show in order.
+     */
+    public boolean shivering() { return !stiff && tooCold(current.felt()) && coldExposure >= SHIVER_FROM * YukkuriConfig.COLD_EXPOSURE_TICKS.get(); }
+    /** Half the exposure that stiffens: the second half shivers, the last quarter of it also curls (curlingCold). */
+    static final double SHIVER_FROM = .5;
     /** Playing the post-thaw recovery clip while stationary after the ice shell lets go. */
     public boolean thawingPose() { return !stiff && thawTicks > 0; }
     public boolean cold() { return tooCold(current.felt()); }
