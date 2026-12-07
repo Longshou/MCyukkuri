@@ -275,14 +275,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (playful || liftTicks >= 0 || swatTicks >= 0 || activePin != null && activePin.contacted() || nipPlayful || nipWatchTicks > 0)
             return "open_smile";
         // A kill stoop holds one focused face from takeoff through the dive; only the contact bite changes it, once.
-        if (biteTicks > 0 && (task == Task.CHASE || task == Task.DIVE)) return "biting";
+        String bite = "biting", drool = "open_drool";
+        if (biteTicks > 0 && (task == Task.CHASE || task == Task.DIVE)) return bite;
         return switch (task) {
             case TAKEOFF, CHASE -> prey == null ? "" : huntStare();
             case DIVE -> huntStare();
-            case THREAT_DIVE -> "biting";
-            case SCAVENGE, EAT -> animal.life().nutrition() >= 75 ? "satisfied" : "open_drool";
-            case LAND -> pendingRest > 0 && "prey_kill".equals(restReason) ? "open_drool" : "";
-            default -> biteTicks > 0 ? "biting" : "";
+            case THREAT_DIVE -> bite;
+            case SCAVENGE, EAT -> animal.life().nutrition() >= 75 ? "satisfied" : drool;
+            case LAND -> pendingRest > 0 && "prey_kill".equals(restReason) ? drool : "";
+            default -> biteTicks > 0 ? bite : "";
         };
     }
     private String huntStare() {
