@@ -75,9 +75,19 @@ final class WheelAnswers {
         return shown;
     }
 
-    /** The pet turns to the owner: head always, body and stance when it is free to stop. */
-    private static void turnTo(Player owner, YukkuriEntity pet) {
+    /**
+     * The pet turns to the owner: head always, body and stance when it is free to stop. Being addressed by its owner (called, scolded,
+     * praised, questioned) stops the pet's own leisure first (T4: a song, a dance, exercise, a nuzzle ends, so the answer's clip and face
+     * are not painted over a pose that is still singing); an invitation to play is no call to stop, and sleep, meals and duties keep their
+     * own rules.
+     */
+    private static void turnTo(Player owner, YukkuriEntity pet, CareAction action) {
         pet.getLookControl().setLookAt(owner, 30, 30);
+        if (!INVITE.contains(action) && pet.dailyLife().active()) {
+            String activity = pet.dailyLife().activity();
+            pet.dailyLife().stop();
+            GameplayLog.event(pet, "interaction", "interrupted activity={} action={} player={}", activity, action.key(), owner.getUUID());
+        }
         var life = pet.life();
         if (!life.isSleeping() && life.mealTicks() == 0 && !pet.dailyLife().active() && !pet.pet().busy() && !pet.isPassenger())
             pet.pet().conscience().attend(owner, ATTEND_TICKS);
@@ -87,7 +97,7 @@ final class WheelAnswers {
     static void acknowledge(Player owner, YukkuriEntity pet, CareAction action) {
         boolean escalated = pet.pet().care().clickContinues(pet.level().getGameTime(), action);
         var beat = AnswerBeat.ack(stats(pet, owner), action == CareAction.COLD || action == CareAction.QUESTION, escalated);
-        turnTo(owner, pet);
+        turnTo(owner, pet, action);
         boolean shown = pet.showReaction(beat.face(), "", beat.tier());
         GameplayLog.event(pet, "interaction", "ack action={} latency=0 variant={} face={} shown={} escalated={} player={}",
                 action.key(), beat.variant(), beat.face(), shown, escalated, owner.getUUID());
@@ -97,7 +107,7 @@ final class WheelAnswers {
     static void refused(Player owner, YukkuriEntity pet, CareAction action, String reason) {
         boolean escalated = pet.pet().care().clickContinues(pet.level().getGameTime(), action);
         var beat = AnswerBeat.refusal(reason, INVITE.contains(action), stats(pet, owner), escalated);
-        turnTo(owner, pet);
+        turnTo(owner, pet, action);
         boolean shown = show(pet, beat, owner);
         GameplayLog.event(pet, "interaction", "event {} reason={} action={} variant={} face={} shown={} escalated={} player={}",
                 beat.event(), reason, action.key(), beat.variant(), beat.face(), shown, escalated, owner.getUUID());
