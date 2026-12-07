@@ -3,7 +3,7 @@
 Renders crisp PNG review sheets and an images-first HTML decision page into
 `F:/yukkuri/.local/previews/pred-nest-family/` (or `--out DIR`):
   1. nest_alone.png            — 2x2 finished aerie (3/4, top-down, 1x1 scale comparison)
-  2. family_sleep_babies.png   — true-scale family night: parents on two sides facing the centre, two 0.40-wide
+  2. family_sleep_babies.png   — true-scale family night: parents on two sides in a 135-degree V opening to the front, two 0.40-wide
                                  red young between, drawn at the real NestResting/NestLayout seats (iso + top-down)
   3. family_sleep_juveniles.png — newborns (0.18x) at the centre with both parents on the sides, and full-term
                                  pregnant mother (1.17 blk wide) centered with father on a side branch
@@ -316,24 +316,39 @@ def _support_2x2():
 # Real seating math (life/NestLayout.choose on NestResting.PREDATOR_AERIE with CareBlockEntity.aerieReservedSeats; same numbers as
 # NestLayoutTest.motherFatherAndTwoRedYoungFitInEveryArrivalOrder). Units: 1/16 block from the shared corner. Adults (.80 wide) sit on
 # the two opposite sides (+-0.58 blocks), dependent young (.40 wide) in the middle band (+-0.66 blocks on the other axis); every
-# sleeper faces the nest centre (FamilyNest.tick's one shared write point).
+# sleeper faces the nest centre turned toward the nest's open front by 22.5 degrees (FamilyNest.tick's one shared write point,
+# NestLayout.sleepFacing), so the two parents lie at a 135-degree V opening toward the front with the young between them (user 12-08).
 ADULT_SIDE_U = 0.58 * 16
 YOUNG_BAND_U = 0.66 * 16
 # Production-logged seats of two share=0 newborns (scale .18, pred_family_night smoke): (+-0.06, +-0.18) blocks.
 NEWBORN_SEATS_U = [(1.0, -2.9), (1.0, 2.9)]
+# NestLayout.SLEEP_TURN, and the bed's open front in preview coordinates (+z: the side these views look from; in game the side the
+# aerie was placed facing, CareBlockEntity.entrance).
+SLEEP_TURN = math.radians(22.5)
+FRONT = (0.0, 1.0)
 
 
-def _face_centre_yaw(x, z):
-    """Preview yaw that points a body at (x, z) toward the nest centre; fwd = (-sin yaw, -cos yaw) in (x, z)."""
-    return math.degrees(math.atan2(x, z))
+def _sleep_yaw(x, z, front=FRONT):
+    """NestLayout.sleepFacing for a body at (x, z) (nest centre at the origin), as a preview yaw: fwd = (-sin yaw, -cos yaw)."""
+    tx, tz = -x, -z
+    length = math.hypot(tx, tz)
+    if length < 1e-6:
+        fx, fz = front
+    else:
+        tx, tz = tx / length, tz / length
+        cross = tx * front[1] - tz * front[0]
+        between = math.atan2(abs(cross), tx * front[0] + tz * front[1])
+        turn = math.copysign(min(SLEEP_TURN, between), cross) if cross else 0.0
+        fx, fz = tx * math.cos(turn) - tz * math.sin(turn), tx * math.sin(turn) + tz * math.cos(turn)
+    return math.degrees(math.atan2(-fx, -fz))
 
 
 def _family(young_scale, young_seats):
     items = []
     for who, x in (('remilia', -ADULT_SIDE_U), ('flandre', ADULT_SIDE_U)):
-        items.append((f'yukpose:{who}:sleep:idle', 8, x, 3.0, 0.0, 1.0, _face_centre_yaw(x, 0.0)))
+        items.append((f'yukpose:{who}:sleep:idle', 8, x, 3.0, 0.0, 1.0, _sleep_yaw(x, 0.0)))
     for who, (x, z) in zip(('remilia', 'flandre'), young_seats):
-        items.append((f'yukpose:{who}:sleep:idle', 8, x, 3.0, z, young_scale, _face_centre_yaw(x, z)))
+        items.append((f'yukpose:{who}:sleep:idle', 8, x, 3.0, z, young_scale, _sleep_yaw(x, z)))
     return items
 
 
@@ -362,19 +377,15 @@ def render_all(out_dir: Path):
     _hstack([p1_iso, p1_top, p1_cmp]).save(out_dir / 'nest_alone.png')
 
     # ------------------------------------------------------------------
-    # 2. family_sleep_babies.png: Mother + Father + 2 Babies (0.18x)
-    # Exact circular NestResting slots (R=15.5u):
-    #   Mother (-8.8, 3.0, 0.0) facing INWARD toward babies (yaw=-95 -> fwd=(+1.00, +0.09))
-    #   Father (+8.8, 3.0, 0.0) facing OUTWARD on guard (yaw=-100 -> fwd=(+0.98, +0.17))
-    #   Both bodies & folded wings lie tangentially strictly inside inner rim (>=16.0u),
-    #   with > 2.0u 3D clearance to both babies!
+    # 2. family_sleep_babies.png: Mother + Father + 2 red young (.40 wide) at the real seats (see ADULT_SIDE_U / YOUNG_BAND_U);
+    #    every sleeper faces by _sleep_yaw (NestLayout.sleepFacing): the parents at a 135-degree V opening toward FRONT.
     # ------------------------------------------------------------------
     fam_babies = [
         *sup,
         aerie,
         *_family(0.5, [(0.0, -YOUNG_BAND_U), (0.0, YOUNG_BAND_U)]),
     ]
-    p2_iso, _ = _panel(src, fam_babies, '真比例全家同睡（双亲在两侧、脸朝巢心夹角相对，2 只 0.40 宽赤油居中，收翅）', (640, 500), ppu=11.0, az=48, el=30)
+    p2_iso, _ = _panel(src, fam_babies, '真比例全家同睡（双亲在两侧、脸成 135° 钝角朝巢口一侧，2 只 0.40 宽赤油睡在中间，收翅；从巢口一侧看）', (640, 500), ppu=11.0, az=12, el=24)
     p2_top, _ = _panel(src, fam_babies, '俯视睡位验证（真实睡位数学：双亲 ±0.58、赤油 ±0.66）', (520, 500), ppu=9.8, az=8, el=84)
     _hstack([p2_iso, p2_top]).save(out_dir / 'family_sleep_babies.png')
 
@@ -396,7 +407,7 @@ def render_all(out_dir: Path):
         ('leaves', 8, 24, 0, 8, 1),
         ('leaves', 8, 40, -16, -8, 1),
         aerie,
-        ('yukpose:remilia:sleep:idle:1.0', 8, 0.0, 3.0, 0.0, 1.0, 165),
+        ('yukpose:remilia:sleep:idle:1.0', 8, 0.0, 3.0, 0.0, 1.0, _sleep_yaw(0.0, 0.0)),
         ('yukpose:flandre:neutral:idle', 8, 36.0, 0.0, -8.0, 1.0, -135),
     ]
     p3_juv, _ = _panel(src, fam_juvs, '刚出生的小赤油（0.18×）与双亲同睡（3/4）', (440, 440), ppu=8.2, az=48, el=34)

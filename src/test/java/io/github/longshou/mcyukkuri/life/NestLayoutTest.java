@@ -352,4 +352,29 @@ class NestLayoutTest {
         assertNotNull(admitAerie(3,.40,true,true));
         assertNull(admitAerie(4,.40,true,true),"a fifth body has no room left on the real floor");
     }
+
+    private static double angle(Vec a, Vec b){
+        return Math.toDegrees(Math.acos(Math.max(-1,Math.min(1,a.x()*b.x()+a.z()*b.z()))));
+    }
+
+    @Test
+    void twoSideSleepersOpenAnObtuseAngleTowardTheFrontInsteadOfFacingEachOther(){
+        // The aerie's two parents at their logged side seats (+-0.549 on x), front +z (user 12-08: 钝角夹角, not face to face).
+        var mother=NestLayout.sleepFacing(.549,0,0,1);
+        var father=NestLayout.sleepFacing(-.549,0,0,1);
+        assertEquals(135,angle(mother,father),1e-6,"180 - 2 x 22.5");
+        var front=new Vec(0,0,1);
+        assertEquals(67.5,angle(mother,front),1e-6,"each turned toward the open front by the same amount");
+        assertEquals(67.5,angle(father,front),1e-6);
+        assertTrue(mother.x()>0&&father.x()<0,"each still faces inward, toward the young between them");
+    }
+
+    @Test
+    void aSleeperNeverTurnsPastTheFrontAndOneAtTheCentreFacesIt(){
+        var near=NestLayout.sleepFacing(Math.sin(Math.toRadians(10)),Math.cos(Math.toRadians(10)),0,1);
+        assertEquals(0,angle(near,new Vec(0,0,1)),1e-6,"10 degrees off the front: turned onto it, not past it");
+        assertEquals(0,angle(NestLayout.sleepFacing(0,0,0,1),new Vec(0,0,1)),1e-9,"at the centre itself it faces the front");
+        var back=NestLayout.sleepFacing(0,-1,0,1);
+        assertEquals(180,angle(back,new Vec(0,0,1)),1e-9,"facing straight away from the front has no side to turn to and keeps the centre");
+    }
 }

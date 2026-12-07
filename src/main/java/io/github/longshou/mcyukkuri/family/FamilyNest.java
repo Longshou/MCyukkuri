@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
+import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.life.NestResting;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -235,19 +236,24 @@ public final class FamilyNest {
         }
         var shelter=e.habitat().shelter();
         if(shelter!=null)shelter.enforceBedCapacity(e);
-        // One shared write point for every nest's sleep facing (user 12-07): a settled sleeper faces the nest's own
-        // centre (the shared corner of a 2x2 bed, or a burrow bed's own rest spot), so two opposite-side adults end
-        // up angled toward each other with the young between them, instead of everyone sharing one queued facing.
+        // One shared write point for every nest's sleep facing (users 12-07, 12-08): a settled sleeper faces the nest's own
+        // centre (the shared corner of a 2x2 bed, or a burrow bed's own rest spot), turned toward the bed's open front
+        // (CareBlockEntity.entrance: the doorway, or the side an aerie was placed facing) by NestLayout.SLEEP_TURN, so two
+        // opposite-side adults lie at an obtuse angle opening toward that front with the young in its hollow, neither face to
+        // face nor queued on one facing. A burrow bed has no front of its own: its sleepers face its rest spot.
         if(e.life().isSleeping()){
             var restBed=occupiedBed(e);
             if(restBed!=null){
                 var centre=c!=null?c.centre():shelter!=null?shelter.restSpot(restBed):null;
                 if(centre!=null){
-                    float yaw=SurfaceApproach.yaw(e.position(),centre);
+                    var front=c!=null?c.entrance():null;
+                    var toward=centre.subtract(e.position());
+                    var way=front==null?null:NestLayout.sleepFacing(toward.x,toward.z,front.getStepX(),front.getStepZ());
+                    float yaw=way==null?SurfaceApproach.yaw(e.position(),centre):SurfaceApproach.yaw(Vec3.ZERO,new Vec3(way.x(),0,way.z()));
                     SurfaceApproach.face(e,yaw);
                     var aerie=c;
                     if(aerie!=null&&aerie.canopyNest())GameplayLog.limited(e,"home","aerie_sleep_facing",400,
-                            "aerie sleep facing seat={} yaw={} nest={}",() -> new Object[]{aerie.restOffset(e.getUUID()),yaw,aerie.getBlockPos()});
+                            "aerie sleep facing seat={} yaw={} front={} nest={}",() -> new Object[]{aerie.restOffset(e.getUUID()),yaw,front,aerie.getBlockPos()});
                 }
             }
         }

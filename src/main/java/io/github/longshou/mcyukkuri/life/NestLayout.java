@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.motor.geom.SeparationStep.Turn;
+import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,24 @@ public final class NestLayout {
         }
     }
     private NestLayout() {}
+
+    /** How far a sleeper turns from the bed's centre toward the bed's open front (user 12-08: the two parents' faces at an obtuse
+     *  angle with the young asleep between them, not face to face): 22.5 degrees, so two sleepers on opposite sides lie at
+     *  180 - 2 x 22.5 = 135 degrees, the middle of the 120-150 the user's "钝角" was read as. */
+    public static final double SLEEP_TURN = Math.toRadians(22.5);
+
+    /** The way a sleeper lies in a bed: toward the bed's centre ({@code toward}, from its feet), turned toward the bed's open front
+     *  ({@code front}, a unit vector) by {@link #SLEEP_TURN} but never past the front itself. Two sleepers on opposite sides then open
+     *  a V toward the front with the young in its hollow; a sleeper already facing the front keeps it, one at the centre faces it.
+     *  Horizontal unit vector in (x, z). */
+    public static Vec sleepFacing(double towardX, double towardZ, double frontX, double frontZ) {
+        double length = Math.hypot(towardX, towardZ);
+        if (length < 1e-6) return new Vec(frontX, 0, frontZ);
+        double x = towardX / length, z = towardZ / length;
+        double cross = x * frontZ - z * frontX, between = Math.atan2(Math.abs(cross), x * frontX + z * frontZ);
+        double turn = Math.signum(cross) * Math.min(SLEEP_TURN, between);
+        return new Vec(x * Math.cos(turn) - z * Math.sin(turn), 0, x * Math.sin(turn) + z * Math.cos(turn));
+    }
 
     /** Whether the empty bed's floor and the residents' turning clearance can accommodate the group. */
     public static boolean fits(NestResting.Bed bed, List<Place> bodies, double arrival, BiPredicate<Integer,Place> supported) {
