@@ -124,42 +124,44 @@ public final class MuseumCapture {
         return result;
     }
 
-    /** Entity-local camera spots tried in order: the asked one, the other side, farther, higher, straight to the side, behind. */
+    // Camera spots tried in order, all in the arc in front of the face (never beside or behind it, where a face cannot be read):
+    // {angle from straight ahead in degrees (NaN = the asked one, -NaN-style mirror handled below), radius factor, extra height}.
+    private static final double[][] SPOTS = {
+            {Double.NaN, 1, 0}, {-1000, 1, 0}, {0, 1, .1}, {40, 1.1, .1}, {-40, 1.1, .1}, {65, 1.2, .15}, {-65, 1.2, .15},
+            {0, 1.7, .4}, {30, 1.7, .4}, {-30, 1.7, .4}, {0, .6, 0}, {25, .6, 0}, {-25, .6, 0}};
+
     private static Vec3 spot(Vec3 at, double yaw, double left, double up, double front, int index) {
-        double side = left < 0 ? -1 : 1;
-        double[] o = switch (index) {
-            case 0 -> new double[]{left, up, front};
-            case 1 -> new double[]{-left, up, front};
-            case 2 -> new double[]{left * 1.6, up + .5, front * 1.6};
-            case 3 -> new double[]{-left * 1.6, up + .5, front * 1.6};
-            case 4 -> new double[]{left, up + 1.1, front * .8};
-            case 5 -> new double[]{1.8 * side, up + .3, .3};
-            case 6 -> new double[]{-1.8 * side, up + .3, .3};
-            case 7 -> new double[]{left, up, -front};
-            case 8 -> new double[]{-left, up, -front};
-            default -> new double[]{0, up + 2.2, front * .6};
-        };
-        return new Vec3(at.x + o[0] * Math.cos(yaw) - o[2] * Math.sin(yaw), at.y + o[1], at.z + o[0] * Math.sin(yaw) + o[2] * Math.cos(yaw));
+        double radius = Math.hypot(left, front), angle = Math.atan2(left, front);
+        double[] s = SPOTS[index];
+        if (s[0] == -1000) angle = -angle;                       // the other side of the face
+        else if (!Double.isNaN(s[0])) angle = Math.toRadians(s[0]);
+        double l = radius * s[1] * Math.sin(angle), f = radius * s[1] * Math.cos(angle);
+        return new Vec3(at.x + l * Math.cos(yaw) - f * Math.sin(yaw), at.y + up + s[2], at.z + l * Math.sin(yaw) + f * Math.cos(yaw));
     }
 
-    /** Nothing between the lens and the aim point: no block that draws, no other body, and the lens is not inside either. */
-    private static boolean clear(Minecraft mc, Entity target, Vec3 from, Vec3 to) {
+    /** 2 = the target is seen and the lens has room (no wall within 1.5 blocks); 1 = seen but crowded; 0 = blocked: a block that
+     *  draws, another body, or the lens inside either. */
+    private static int quality(Minecraft mc, Entity target, Vec3 from, Vec3 to) {
         var level = mc.level;
         BlockPos lens = BlockPos.containing(from);
-        if (level.getBlockState(lens).isCollisionShapeFullBlock(level, lens)) return false;
-        if (level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, target)).getType() != HitResult.Type.MISS) return false;
+        if (level.getBlockState(lens).isCollisionShapeFullBlock(level, lens)) return 0;
+        if (level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, target)).getType() != HitResult.Type.MISS) return 0;
         for (Entity other : level.getEntities(target, new AABB(from, to).inflate(.3),
                 e -> e instanceof LivingEntity && !(e instanceof Player) && e.isAlive())) {
             if (other == target.getVehicle() || other.getVehicle() == target) continue;
             AABB box = other.getBoundingBox().inflate(.05);
             if (box.contains(to)) continue;   // overlapping the target itself is not standing in front of it
-            if (box.contains(from) || box.clip(from, to).isPresent()) return false;
+            if (box.contains(from) || box.clip(from, to).isPresent()) return 0;
         }
-        return true;
+        for (int k = 0; k < 8; k++) {
+            Vec3 around = from.add(Math.cos(k * Math.PI / 4) * 1.5, 0, Math.sin(k * Math.PI / 4) * 1.5);
+            if (level.clip(new ClipContext(from, around, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, target)).getType() != HitResult.Type.MISS) return 1;
+        }
+        return 2;
     }
 
-    /** The camera spot for this view: the chosen one while it sees the target; when it has not for GRACE_TICKS (a passer-by gets
-     *  that long to walk through), the first spot that does. A new target is placed at once. */
+    /** The camera spot for this view: the chosen one while it is good; when it is not for GRACE_TICKS (a passer-by gets that long
+     *  to walk through), the best spot of the arc (an open one first). A new target is placed at once. */
     private static Vec3 clearView(Minecraft mc, Entity target, Vec3 aim, Vec3 at, double yaw, double left, double up, double front) {
         int view = secondary ? 1 : 0;
         if (lastTarget[view] != target.getId()) {
@@ -169,7 +171,8 @@ public final class MuseumCapture {
         }
         long now = mc.level.getGameTime();
         Vec3 current = spot(at, yaw, left, up, front, chosen[view]);
-        if (clear(mc, target, current, aim)) {
+        int have = quality(mc, target, current, aim);
+        if (have == 2) {
             blockedAt[view] = -1;
             return current;
         }
@@ -177,17 +180,21 @@ public final class MuseumCapture {
             if (blockedAt[view] < 0) blockedAt[view] = now;
             if (now - blockedAt[view] < GRACE_TICKS) return current;
         }
-        for (int i = 0; i < 10; i++) {
+        int best = chosen[view], bestQuality = have;
+        Vec3 bestSpot = current;
+        for (int i = 0; i < SPOTS.length && bestQuality < 2; i++) {
             if (i == chosen[view]) continue;
             Vec3 alternative = spot(at, yaw, left, up, front, i);
-            if (clear(mc, target, alternative, aim)) {
-                chosen[view] = i;
-                blockedAt[view] = -1;
-                return alternative;
+            int q = quality(mc, target, alternative, aim);
+            if (q > bestQuality) {
+                best = i;
+                bestQuality = q;
+                bestSpot = alternative;
             }
         }
-        blockedAt[view] = now;
-        return current;
+        chosen[view] = best;
+        blockedAt[view] = bestQuality == 2 ? -1 : now;
+        return bestSpot;
     }
 
     private MuseumCapture() {}

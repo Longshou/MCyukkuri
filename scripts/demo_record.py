@@ -25,6 +25,9 @@ E = html.escape
 # One screenshot per game tick at a slow tick rate: the client has ~200 ms to render and save, so no tick is missed.
 CAPTURE_STEP = 1
 CAPTURE_TICK_RATE = 5
+# Two cameras per tick need ~7 render frames per tick (second image plus settling the view change each way); at 4 ticks/s the
+# Colab client missed 80-90% of the ticks on busy scenes, so a dual-view demo gives each tick 500 ms.
+DUAL_TICK_RATE = 2
 
 ENTITY_LOG_RE = re.compile(
     r'\[([a-z0-9_-]+)\]\s+(\S+)\s+#(\d+)\s+uuid=([0-9a-fA-F-]+)\s+t=(\d+)\s+dim=\S+\s+'
@@ -1164,7 +1167,8 @@ def run_capture(source, scene_id, first, last, step, args, follow_schedule=(), f
         '--smoke-commands',
         '--sample-window', str(first), str(last), str(step),
         # Two cameras per tick (the second protagonist is saved in the same tick) need the client a little longer per tick.
-        '--tick-rate', str(min(args.tick_rate, 4) if follow_extra else args.tick_rate),
+        '--tick-rate', str(min(args.tick_rate, DUAL_TICK_RATE) if follow_extra else args.tick_rate),
+        '--hide-names',
         '--size', str(args.size[0]), str(args.size[1]),
     ]
     if args.worktree is not None:

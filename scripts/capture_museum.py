@@ -129,6 +129,8 @@ def main():
                         help='Override follow camera target starting at scene TICK; repeatable (incompatible with --vantage/--screen)')
     parser.add_argument('--follow-offset', type=float, nargs=3, metavar=('LEFT', 'UP', 'FRONT'),
                         help='Override entity-local follow camera offset in blocks (left, up, front)')
+    parser.add_argument('--hide-names', action='store_true',
+                        help='Switch every custom name tag off while recording (a tag drawn over a face hides what the shot is for)')
     parser.add_argument('--follow-extra', metavar='SELECTOR',
                         help='Also film this second individual at the same time: each sampled tick is saved once per camera '
                              '(the second one into <view>/b/); needs --follow-at')
@@ -242,6 +244,14 @@ def capture(parser, args):
                 x, y, z = settings[point]
                 settings = dict(settings, **{point:(scene.anchor[0]+x, builder.FEET+y, scene.anchor[1]+z)})
         view = f'function mcylab:view/{scene.id}'
+        names = ''
+        if args.hide_names:
+            (functions / f'capture/{view_id}_names.mcfunction').write_text(
+                'execute as @e[type=!minecraft:player,nbt={CustomNameVisible:1b}] run data modify entity @s CustomNameVisible set value 0b\n'
+                f'schedule function mcylab:capture/{view_id}_names 10t replace\n', encoding='utf-8')
+            with (functions / f'field/{scene.field}/clear.mcfunction').open('a', encoding='utf-8') as output_file:
+                output_file.write(f'\nschedule clear mcylab:capture/{view_id}_names\n')
+            names = f'function mcylab:capture/{view_id}_names\n'
         interactions = (f'function mcylab:smoke/{scene.id}/start\n'
                         if args.smoke_commands and scene.smoke and scene.smoke.get('commands') else '')
         if 'prepare' in settings:
@@ -296,7 +306,7 @@ def capture(parser, args):
                 with clear.open('a', encoding='utf-8') as output_file:
                     output_file.write(f'\nschedule clear mcylab:capture/{view_id}_camera\n')
         (functions / f'capture/{view_id}.mcfunction').write_text(
-            f'yukkuri status trace dense\nexecute as @a at @s run function mcylab:start/{scene.id}\n{camera}' + interactions
+            f'yukkuri status trace dense\nexecute as @a at @s run function mcylab:start/{scene.id}\n{camera}' + names + interactions
             + ('execute as @a run yukkuri observe off\n' if args.screen or args.vantage or scene.capture.get('observe') is False else '')
             + geometry, encoding='utf-8')
         ticks = capture_ticks(scene.capture) if args.sample_window is None else list(range(

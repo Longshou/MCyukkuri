@@ -447,7 +447,7 @@ add(_doll_snatch, 'park', '蛮横的魔理沙抢走小灵梦的布偶', '蛮横�
                  # roams once its doll is home and never crosses to rob the other side's child.
                  f'yukkuri scenario relate {sel("snatch_thief_a")} {sel("snatch_victim_b")} 8',
                  f'yukkuri scenario relate {sel("snatch_thief_b")} {sel("snatch_victim_a")} 8'],
-    env=DAY, spot='pavilion', vantage=(13, 18, 180, 10), protagonists=['snatch_victim_a', 'snatch_victim_b'], demo_ticks=1200,
+    env=DAY, spot='pavilion', vantage=(13, 18, 180, 10), protagonists=['snatch_victim_a', 'snatch_victim_b'], demo_ticks=800,
     reads=[('读胆大的灵梦', f'yukkuri status {sel("snatch_victim_a")} raw'),
            ('读胆小的灵梦', f'yukkuri status {sel("snatch_victim_b")} raw'),
            ('读蛮横的魔理沙', f'yukkuri status {sel("snatch_thief_a")} raw')])
@@ -875,6 +875,9 @@ add('shop_kin_room', 'shop', '同窝兄弟：护盆、等候和相邻的窝',
         # frame (and the night is lit by the yard's own light blocks). Take them down first, with anything already dropped.
         'fill ~3 ~3 ~-3 ~19 ~6 ~3 minecraft:air replace minecraft:lantern',
         'kill @e[type=minecraft:item,nbt={Item:{id:"minecraft:lantern"}},distance=..40]',
+        # Only the two littermates are the demo: the hall's four stock pets (Alice, Chen, the two predator rooms), the three
+        # trainees and the exam actor are cleared too (14+ bodies in one recording hide what the two do).
+        'yukkuri clear ~-3 ~1 ~9 ~18 ~4 ~12', 'yukkuri clear ~-9 ~1 ~0 ~-5 ~4 ~1', 'yukkuri clear ~-15 ~1 ~-8 ~-14 ~4 ~-7',
         *[shop_animal('reimu', x, z, name) for name, x, z, _, _ in _kin_room],
         *[command for name, _, _, x, z in _kin_room for command in (
             f'tp {sel(name)} ~{x} ~2 ~{z} 180 0', set_status(name, 'growth.age_ticks', 148000),
@@ -883,7 +886,7 @@ add('shop_kin_room', 'shop', '同窝兄弟：护盆、等候和相邻的窝',
         f'data merge block {YARD_WATER} {{Water:2}}',
         f'data merge block {YARD_BOWL} {{Items:[{{Slot:0b,id:"mcyukkuri:oil_grain_regular",count:4}}]}}',
     ], late=[f'yukkuri human shop restock {SHOP_STAFF}', Retry('time set midnight', sel('kin_bold'), tries=1, first=850)],
-    env=DAY, vantage=(10, -5, 0, 22, 2), protagonists=['kin_bold', 'kin_timid'],
+    env=DAY, vantage=(10, -5, 0, 22, 2), protagonists=['kin_bold', 'kin_timid'], demo_ticks=900,
     reads=[('读后院余水', f'data get block {YARD_WATER} Water'), ('读后院食盆', f'data get block {YARD_BOWL} Items'),
            ('读家庭房第一只窝', f'data get block {YARD_NEST}'), ('读相邻的窝', 'data get block ~9 ~2 ~-3'),
            *[(f'读{label}的灵梦', f'yukkuri status {sel(name)} raw')
