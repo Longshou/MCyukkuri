@@ -11,6 +11,7 @@
 | 美术：魔理沙辫根加粗（方案与预览） | `.worktrees/wp-marisa-braid-root` | standards/yukkuri-library/characters/marisa*, braid sources |
 | 捕食种大巢：配对筑巢、亲子同睡（设计＋美术） | `.worktrees/wp-pred-nest-family` | predator/NestBuild, CanopySite, NestOccupancy, CareBlock nest model, 05_weather_predators.py |
 | 美术：捕食种压制猎物与猎物被压挣扎 | `.worktrees/wp-art-pred-mantle` | predator motion sources (lore predator), prey struggle clip |
+| 演出统一 P2：身体状态覆盖表 | `.worktrees/wp-pres-p2` | entity/presentation/PresentationArbiter.java, presentation state-override data, check baselines |
 
 ## 计划与优先级（12-05）
 
