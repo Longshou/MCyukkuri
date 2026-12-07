@@ -1,29 +1,57 @@
 package io.github.longshou.mcyukkuri.entity.presentation;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+
 /**
  * How long the face of an incidental performance holds: three tiers (a notice, one beat, an individual state), each a range that the
- * individual's own character shifts, floored by the line spoken over it, and followed by a short calming. Pure functions: the entity
- * keeps the state ({@code YukkuriEntity}) and the arbiter reads it (LINGER rank).
+ * individual's own character shifts, floored by the line spoken over it, and followed by a short calming. The ranges, the tail after
+ * a line and the calming window are the data of {@code presentation/holds.json}; this class holds none of them. Pure functions: the
+ * entity keeps the state ({@code YukkuriEntity}) and the arbiter reads it (LINGER rank).
  */
 public final class FaceTier {
     private FaceTier() {}
 
+    private static final String DATA = "/assets/mcyukkuri/yukkuri_presentation/holds.json";
+
+    /** holds.json, parsed once on first use. */
+    private static final class Holds {
+        static final JsonObject ROOT = read();
+
+        private static JsonObject read() {
+            try (var stream = FaceTier.class.getResourceAsStream(DATA)) {
+                return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+            } catch (IOException failure) { throw new UncheckedIOException(failure); }
+        }
+    }
+
     public enum Tier {
         /** A notice, flick, startle or shrug. */
-        SHORT(30, 60),
+        SHORT,
         /** One beat of a performance: an answer, protest, give-up. */
-        MEDIUM(70, 130),
+        MEDIUM,
         /** The state an individual sits in: a sulk, a verdict, a rejection. Lasting feelings are courses, not this. */
-        LONG(160, 320);
+        LONG;
 
         public final int lo, hi;
-        Tier(int lo, int hi) { this.lo = lo; this.hi = hi; }
+        private final int tail;
+
+        Tier() {
+            var band = Holds.ROOT.getAsJsonObject("tiers").getAsJsonObject(name());
+            lo = band.get("lo").getAsInt();
+            hi = band.get("hi").getAsInt();
+            tail = band.get("tail").getAsInt();
+        }
 
         /** The neutral mapping of a literal tick count: it keeps the tier a plain literal already sat in. */
         public static Tier ofTicks(int ticks) { return ticks <= SHORT.hi ? SHORT : ticks <= MEDIUM.hi ? MEDIUM : LONG; }
 
         /** Ticks the face stays after its line has ended. */
-        public int tail() { return this == LONG ? 30 : 20; }
+        public int tail() { return tail; }
     }
 
     /** A newcomer replaces the running hold only when its tier is not lower (urgent and bound ones are decided by the caller). */
@@ -51,5 +79,8 @@ public final class FaceTier {
     public static long holdEnd(long start, int hold, long lineEnd, Tier tier) { return Math.max(start + hold, lineEnd + tier.tail()); }
 
     /** The calming window after a hold of {@code hold} ticks. */
-    public static int fade(int hold) { return Math.clamp(Math.round(.4f * hold), 20, 100); }
+    public static int fade(int hold) {
+        var fade = Holds.ROOT.getAsJsonObject("fade");
+        return Math.clamp(Math.round(fade.get("share").getAsFloat() * hold), fade.get("min").getAsInt(), fade.get("max").getAsInt());
+    }
 }

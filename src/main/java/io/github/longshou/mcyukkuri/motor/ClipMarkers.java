@@ -11,11 +11,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Authored clip timing: a clip's own markers are the server clock, so an action and the drawn clip agree. Durations and markers are read once and kept per clip name. */
+/** Authored clip timing: a clip's own length, loop flag and markers are the server clock, so an action and the drawn clip agree. Read once and kept per clip name; {@code YukkuriAction} stores none of them. */
 public final class ClipMarkers {
-    /** One clip: its authored length in seconds, its named markers in seconds and, for a braid-key clip, its tuft end per sample
+    /** One clip: its authored length in seconds, whether it loops, its named markers in seconds and, for a braid-key clip, its tuft end per sample
      *  ({@code tip}: t, x, y, z rows flattened, model units). */
-    public record Clip(float seconds, Map<String, Float> markers, Map<String, Float> parameters, float[] tip) {
+    public record Clip(float seconds, boolean loop, Map<String, Float> markers, Map<String, Float> parameters, float[] tip) {
         /** A marker in game ticks, or {@code fallback} when the clip does not author it. */
         public int ticks(String marker, int fallback) {
             Float at = markers.get(marker);
@@ -23,6 +23,10 @@ public final class ClipMarkers {
         }
 
         public int length() { return Math.max(1, Math.round(seconds * 20f)); }
+
+        /** The whole game ticks that cover the clip (rounded up; the float's representation error never adds a tick). */
+        public int ceilTicks() { return (int) Math.ceil(seconds * 20.0 - 1e-3); }
+
         public int ticks(String marker) { return Math.round(markers.get(marker) * 20f); }
 
         /** The tuft end at {@code at} seconds (model units), linear between the exported samples and held past either end. */
@@ -37,12 +41,15 @@ public final class ClipMarkers {
 
     private static final String DATA = "/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json";
     /** A clip the file does not author: one second and no markers, so every {@link Clip#ticks} call uses its fallback. */
-    private static final Clip MISSING = new Clip(1f, Map.of(), Map.of(), new float[0]);
+    private static final Clip MISSING = new Clip(1f, false, Map.of(), Map.of(), new float[0]);
     private record Data(Map<String, Clip> clips, Map<String, Clip> tipped) {}
     private static volatile Data data;
 
     /** The clip authored under {@code clip}, or the {@link #MISSING} default when the data has no such clip. */
     public static Clip of(String clip) { return loaded().clips().getOrDefault(clip == null ? "" : clip, MISSING); }
+
+    /** Whether the data authors {@code clip} at all (otherwise {@link #of} answers the one-second default). */
+    public static boolean authored(String clip) { return loaded().clips().containsKey(clip); }
 
     /** Whether the model {@code model} has its own authored tuft track for {@code clip} (the braid-key clips are authored per model). */
     public static boolean tipped(String model, String clip) { return loaded().tipped().containsKey(model + "/" + clip); }
@@ -92,6 +99,7 @@ public final class ClipMarkers {
         // Base clips are authored in the species model rather than in the correction layer.
         readSpeciesClips("reimu", "clips", out);
         readSpeciesClips("remilia", "behavior_clips", out);
+        readSpeciesClips("marisa_tsumuri", "clips", out);  // shell_retract is authored only in the tsumuri model
         return new Data(Map.copyOf(out), Map.copyOf(tipped));
     }
 
@@ -111,6 +119,7 @@ public final class ClipMarkers {
 
     private static Clip clip(JsonReader reader) throws IOException {
         float seconds = 1f;
+        boolean loop = false;
         var markers = new HashMap<String, Float>();
         var parameters = new HashMap<String, Float>();
         var tip = new ArrayList<Float>();
@@ -118,6 +127,7 @@ public final class ClipMarkers {
         while (reader.hasNext()) {
             switch (reader.nextName()) {
                 case "duration" -> seconds = (float) reader.nextDouble();
+                case "loop" -> loop = reader.nextBoolean();
                 case "markers" -> {
                     reader.beginObject();
                     while (reader.hasNext()) {
@@ -150,7 +160,7 @@ public final class ClipMarkers {
         reader.endObject();
         var rows = new float[tip.size()];
         for (int i = 0; i < rows.length; i++) rows[i] = tip.get(i);
-        return new Clip(seconds, Map.copyOf(markers), Map.copyOf(parameters), rows);
+        return new Clip(seconds, loop, Map.copyOf(markers), Map.copyOf(parameters), rows);
     }
 
     private ClipMarkers() {}

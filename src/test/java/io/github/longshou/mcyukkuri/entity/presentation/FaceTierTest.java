@@ -34,6 +34,12 @@ class FaceTierTest {
         }
     }
 
+    @Test void theBandsAreTheValuesOfHoldsJson() {
+        assertEquals(30, Tier.SHORT.lo); assertEquals(60, Tier.SHORT.hi); assertEquals(20, Tier.SHORT.tail());
+        assertEquals(70, Tier.MEDIUM.lo); assertEquals(130, Tier.MEDIUM.hi); assertEquals(20, Tier.MEDIUM.tail());
+        assertEquals(160, Tier.LONG.lo); assertEquals(320, Tier.LONG.hi); assertEquals(30, Tier.LONG.tail());
+    }
+
     @Test void theTiersDoNotOverlap() {
         assertTrue(Tier.SHORT.hi < Tier.MEDIUM.lo && Tier.MEDIUM.hi < Tier.LONG.lo);
     }

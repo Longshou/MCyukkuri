@@ -10,6 +10,8 @@
 
 `author.py` 求值动作，`hat.py` 求解帽子、帽子实体位置和辫子接触。家族选择由 `recipe.json` 的 `export_families` 维护；新增家族只加数据。片段写 `base: <片段>` 即为该片段的参数预设：继承其配方（可逐级继承）、只写覆盖项，并沿用宿主片段的求值代码，如 `rain_huddle_left`、`cling_right/left`（贴靠，`shiver` 为 0）、`nod`（`bow` 的 `repeat` 次快速点头）。`base-motions` 家族导出动作库基本层的 lore 片段：`lunge_ram`（前冲撞击，标记 `launch`／`impact`／`settled`，位移只在身体范围内，行进归运动层）与上述预设。`life` 包含寻子呼唤 `call_child`、醒来伸懒腰 `wake`、吃饱瘫软 `meal_content` 与含泪噗咕 `puff_teary`，按配方 `height_keys` 等关键帧求值，宽度随高度保体积，可选 `swell_keys` 在其上整体放大。统一入口见[脚本说明](../../../../../scripts/README.md)。同一家族还有隔着玻璃的蹲守 `crouch_watch` 及其耐心将尽预设 `crouch_watch_weary`、帕秋莉的咳嗽 `cough_mukyu`，以及随只换表情的反应播放的情绪摆发／摆尾 `mood_flutter`（开心）、`mood_flick`（生气）、`mood_droop`（难过）：片段的 `display` 块分别给魔理沙的辫子（摆动沿辫节下传）、灵梦的鬓发和橙的两条尾巴写 `out_keys`、`forward_keys`、`wags`，其他形态只有身体动作；辫子正持物时让位于持物姿态。运行资源与指纹由 `art/source/motion-corrections/manifest.json` 登记。
 
+片段的能力门写 `requires: [<标签>]`，标签即 `groups` 里的组名（如 `all`、`not_house`、`aquatic_marisa`、`marisa_hat`）；只有同时具备全部标签的形态才编译该片段，预设片段不写时沿用 `base` 链上的值。`base` 同时是缺片段时的回退：形态没有某片段时，演出层按 `base` 链退到共享基础动作，再退到情绪族默认行与 idle（只许退到更基础的动作，不许换情绪），所以 `base` 的 `requires` 对每个有该片段的形态都必须可用；检查见 `scripts/check_presentation.py`（`requires`／`base` 模式、各形态片段与标签一致、按级别报覆盖）。目前 `sukkiri_held_loop`／`sukkiri_held_climax` 的 `base` 在家油与缩减体型上缺失，记在 `scripts/presentation_unified_allow.json`，只减不增。
+
 ```powershell
 <py> scripts/export.py --family weather --family life
 <py> scripts/export.py --rebuild-motion

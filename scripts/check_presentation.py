@@ -1,0 +1,270 @@
+"""Read-only data-side checks of the presentation atoms (design: presentation-atoms, section 5), with the coverage report by tier.
+
+    python scripts/check_presentation.py --check           # exit 1 on a problem above the baseline
+    python scripts/check_presentation.py --report          # the coverage tiers and the clip counts, no exit code
+    python scripts/check_presentation.py --write-baseline  # tighten the identical-face baseline (it may only shrink)
+
+Checks:
+  faces    every face of the registry except a B frame has a `family` and a `rung` (a `situation` is optional); the vocabulary is the
+           registry's own `families` / `situations`; a B frame has none. Until Java reads the registry, `rung` must equal
+           FaceMood.VALENCE (0 when unlisted) and a face FaceMood gives a mood must sit in that mood's family. No two faces
+           look exactly alike (eye, brow and mouth image and geometry) except the pairs in the baseline.
+  holds    presentation/holds.json has three ascending, disjoint bands and a calming window (the exporter checks the runtime copy).
+  clips    every clip of the lore recipe resolves `requires` (own, or its `base` chain's) to known recipe groups; `base` exists,
+           has no cycle and is available to at least the forms that have the clip (requires of the base is a subset); every form has
+           exactly the clips whose tags it has (none missing, none stray).
+  coverage presentation/coverage.json tiers: the full forms are the recipe group `breeding`; every full form can play every row it
+           can request; every aquatic form can play every aquatic row. A row a basic form cannot play directly is reported as a
+           fallback row, not a gap.
+Not checked yet: that every semantic id is reachable by the selector (there is no selector until Performances.play), and the
+calming ladder read from the registry (Java still reads FaceMood.calming).
+"""
+import argparse
+import fnmatch
+import json
+import sys
+from collections import Counter, defaultdict
+from functools import lru_cache
+from pathlib import Path
+
+import check_face_fit as fit
+import face_catalog_data as D
+import presentation_atoms_data as P
+import presentation_literal as L
+
+LIB = D.LIB
+PRESENTATION = LIB/'presentation'
+MOOD_FAMILY = dict(SAD='sad', ANGRY='anger', FEAR='fear', JOY='joy', BITTERSWEET='bittersweet')
+
+
+def read(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def face_problems(doc=None, mood=None, valence=None):
+    """Problems of the face atoms; the arguments let a test feed a broken registry."""
+    doc = doc or read(LIB/'expressions/registry.json')
+    faces = doc['faces']
+    if mood is None:
+        mood, valence = D.mood_tables()
+    found = []
+    for face, row in faces.items():
+        if row.get('frame_of'):
+            for key in ('family', 'situation', 'rung'):
+                if key in row:
+                    found.append(f'{face}: a B frame follows its A frame and has no {key}')
+            continue
+        if row.get('family') not in doc['families']:
+            found.append(f'{face}: family {row.get("family")!r} is not one of the registry families')
+        if 'situation' in row and row['situation'] not in doc['situations']:
+            found.append(f'{face}: situation {row["situation"]!r} is not one of the registry situations')
+        rung = row.get('rung')
+        if isinstance(rung, bool) or not isinstance(rung, (int, float)) or not -1 <= rung <= 1:
+            found.append(f'{face}: rung {rung!r} must be a number from -1 to 1')
+        elif rung != valence.get(face, 0):
+            found.append(f'{face}: rung {rung} differs from FaceMood.VALENCE {valence.get(face, 0)} (Java still reads FaceMood)')
+        want = MOOD_FAMILY.get(mood.get(face, 'NEUTRAL'))
+        if want and row.get('family') != want:
+            found.append(f'{face}: FaceMood says {mood[face]} but the family is {row.get("family")!r}, not {want!r}')
+    for face in sorted(set(mood) | set(valence)):
+        if face not in faces:
+            found.append(f'FaceMood lists {face}, which is not in the registry')
+    return found
+
+
+def tear_look(face):
+    """The tear layers of a preset: tears are part of what a viewer reads, so a teary face is not its dry twin."""
+    preset = read(LIB/f'expressions/presets/{face}.json')
+    names = ('face_tear_left', 'face_tear_right')
+    return json.dumps([[preset['parts'].get(n) for n in names], [preset.get('geometry_offsets', {}).get(n) for n in names]], sort_keys=True)
+
+
+def identical_pairs():
+    """[[a, b]] of faces that look exactly alike (eye, brow, mouth and tear image and geometry; blush and effects follow the face);
+    a B frame is its A frame's."""
+    by_look = defaultdict(list)
+    for face, row in read(LIB/'expressions/registry.json')['faces'].items():
+        if not row.get('frame_of') and (LIB/f'expressions/presets/{face}.json').is_file():
+            by_look[fit.look(face) + tear_look(face)].append(face)
+    return sorted(sorted(group)[i:i+2] for group in by_look.values() for i in range(0, len(group)-1))
+
+
+def hold_problems():
+    import export_moments
+    try:
+        export_moments.validate_holds(read(PRESENTATION/'holds.json'))
+    except (ValueError, KeyError) as error:
+        return [f'holds.json: {error}']
+    return []
+
+
+# ---- clips and coverage --------------------------------------------------------------------------------------------------------
+
+def tags_of(clips, name, seen=()):
+    """The capability tags of a clip: its own `requires`, else its `base` chain's, else none (a clip outside the recipe)."""
+    row = clips.get(name)
+    if row is None:
+        return set()
+    if 'requires' in row:
+        return set(row['requires'])
+    if 'base' in row and name not in seen:
+        return tags_of(clips, row['base'], seen + (name,))
+    return set()
+
+
+def clip_problems(recipe, form_tags=None, form_clips=None):
+    """Problems of the clip schema; with form_tags and form_clips also whether each form has exactly the clips its tags allow."""
+    clips, groups = recipe['clips'], recipe['groups']
+    found = []
+    for name, row in clips.items():
+        chain, at = [name], row
+        while 'requires' not in at and 'base' in at:
+            if at['base'] not in clips:
+                found.append(f'{name}: base {at["base"]!r} is not a recipe clip')
+                break
+            if at['base'] in chain:
+                found.append(f'{name}: base chain loops ({" -> ".join(chain)})')
+                break
+            chain.append(at['base'])
+            at = clips[at['base']]
+        else:
+            if 'requires' not in at:
+                found.append(f'{name}: no requires (own or through its base chain)')
+        for tag in tags_of(clips, name):
+            if tag not in groups:
+                found.append(f'{name}: requires {tag!r}, which is not a recipe group')
+    for form, tags in (form_tags or {}).items():
+        for name, row in clips.items():
+            if 'library_only' in row:
+                continue
+            allowed = tags_of(clips, name) <= tags
+            if allowed and name not in form_clips[form]:
+                found.append(f'{form}: lacks {name}, which its tags require')
+            if not allowed and name in form_clips[form]:
+                found.append(f'{form}: has {name} without the tags {sorted(tags_of(clips, name) - tags)}')
+    return found
+
+
+def unshared_bases(recipe, form_tags):
+    """{clip: base} for a clip some form has but whose `base` that form lacks: the base cannot stand in for it there."""
+    clips = recipe['clips']
+    return {name: row['base'] for name, row in clips.items() if row.get('base') in clips
+            and any(tags_of(clips, name) <= tags and not tags_of(clips, row['base']) <= tags for tags in form_tags.values())}
+
+
+@lru_cache(None)
+def forms_and_tags():
+    """(form ids, {form: tags}) from the recipe groups over the 24 runtime models."""
+    forms = sorted(P.form_clips())
+    groups = P.recipe()['groups']
+    return forms, {f: {g for g, spec in groups.items() if f in P.group_members(spec, forms)} for f in forms}
+
+
+def coverage(rows=None, cfg=None):
+    """Report dict per tier (forms, rows asked, rows played directly, fallback rows); `gaps` lists the problems."""
+    rows = rows or D.moment_rows()
+    cfg = cfg or read(PRESENTATION/'coverage.json')
+    forms, tags = forms_and_tags()
+    recipe = P.recipe()
+    clips = recipe['clips']
+    basic = [f for f in forms if any(fnmatch.fnmatch(f, p) for p in cfg['basic_forms'])]
+    full = [f for f in forms if f not in basic]
+    have = P.form_clips()
+    aquatic = set(cfg['aquatic_tags'])
+    gaps = []
+    report = dict(full=dict(forms=full), basic=dict(forms=basic), aquatic=dict(forms=[f for f in forms if tags[f] & aquatic]))
+    row_tags = {r['id']: set().union(*(tags_of(clips, s['clip']) for s in r['steps'])) for r in rows}
+    clips_of = {r['id']: {s['clip'] for s in r['steps']} for r in rows}
+    aquatic_rows = [rid for rid, t in row_tags.items() if t & aquatic]
+    for name, group in (('full', full), ('basic', basic)):
+        asked = playable = 0
+        fallback = Counter()
+        for form in group:
+            for rid, needs in row_tags.items():
+                if needs & aquatic or not needs <= tags[form]:
+                    continue
+                asked += 1
+                if clips_of[rid] <= have[form]:
+                    playable += 1
+                elif name == 'full':
+                    gaps.append(f'{form}: cannot play {rid} (missing {sorted(clips_of[rid] - have[form])})')
+                else:
+                    fallback[rid] += 1
+        report[name].update(asked=asked, playable=playable, fallback_rows=sorted(fallback))
+    asked = playable = 0
+    for form in report['aquatic']['forms']:
+        for rid in aquatic_rows:
+            asked += 1
+            if clips_of[rid] <= have[form]:
+                playable += 1
+            else:
+                gaps.append(f'{form}: cannot play the aquatic row {rid} (missing {sorted(clips_of[rid] - have[form])})')
+    report['aquatic'].update(rows=aquatic_rows, asked=asked, playable=playable)
+    breeding = set(P.group_members(recipe['groups']['breeding'], forms))
+    if set(full) != breeding:
+        gaps.append(f'coverage.json basic_forms differ from the recipe group breeding: {sorted(set(full) ^ breeding)}')
+    report['gaps'] = gaps
+    return report
+
+
+def problems(allow):
+    found = face_problems() + hold_problems()
+    pairs = identical_pairs()
+    found += [f'faces {a} and {b} look exactly alike: keep one (the baseline lists the pairs that still exist)'
+              for a, b in pairs if [a, b] not in allow['data']['identical_faces']]
+    _, tags = forms_and_tags()
+    found += clip_problems(P.recipe(), tags, P.form_clips())
+    bases = unshared_bases(P.recipe(), tags)
+    found += [f'{name}: its base {base} is missing on some form that has the clip, so it cannot stand in there'
+              for name, base in sorted(bases.items()) if name not in allow['data']['unshared_bases']]
+    found += coverage()['gaps']
+    return found, pairs, bases
+
+
+def print_report(report):
+    for name in ('full', 'basic', 'aquatic'):
+        tier = report[name]
+        line = f'{name:<8} {len(tier["forms"])} forms ({", ".join(tier["forms"])}): {tier["playable"]}/{tier["asked"]} requested rows play directly'
+        if name == 'basic':
+            line += f'; {len(tier["fallback_rows"])} distinct rows go through the fallback chain (not gaps)'
+        if name == 'aquatic':
+            line += f'; {len(tier["rows"])} aquatic rows'
+        print(line)
+    clips = P.recipe()['clips']
+    limited = [c for c in clips if tags_of(clips, c) - {'all'}]
+    based = [c for c in limited if 'base' in clips[c]]
+    print(f'clips: {len(clips)} in the recipe, {len(limited)} need a tag beyond all, {len(based)} of those name a base fallback')
+
+
+def main(argv=None):
+    sys.stdout.reconfigure(encoding='utf-8')
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--check', action='store_true', help='Exit 1 on a problem above the baseline.')
+    ap.add_argument('--report', action='store_true', help='Print the coverage tiers.')
+    ap.add_argument('--write-baseline', action='store_true', help='Tighten the identical-face baseline (never adds a pair).')
+    args = ap.parse_args(argv)
+    allow = L.load()
+    found, pairs, bases = problems(allow)
+    if args.write_baseline:
+        grown = [p for p in pairs if p not in allow['data']['identical_faces']] + [b for b in bases if b not in allow['data']['unshared_bases']]
+        if grown:
+            print(f'refusing to add to the baseline: {grown}')
+            return 1
+        allow['data'].update(identical_faces=pairs, unshared_bases=sorted(bases))
+        L.save(allow)
+        print(f'Wrote baseline: {len(pairs)} identical face pairs, {len(bases)} clips with an unshared base')
+        return 0
+    if args.report:
+        print_report(coverage())
+    for line in found:
+        print('FAIL', line)
+    stale = [p for p in allow['data']['identical_faces'] if p not in pairs] + [b for b in allow['data']['unshared_bases'] if b not in bases]
+    if stale:
+        print(f'baseline can be lowered: {stale} are fixed (--write-baseline)')
+    print(f'presentation data: {len(found)} problems, {len(pairs)} identical face pairs and {len(bases)} unshared bases '
+          f'(baseline {len(allow["data"]["identical_faces"])} and {len(allow["data"]["unshared_bases"])})')
+    return 1 if (args.check and found) else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

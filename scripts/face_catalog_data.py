@@ -19,13 +19,15 @@ JAVA = ROOT/'src/main/java'
 PKG = JAVA/'io/github/longshou/mcyukkuri'
 
 KIND_LABEL = dict(standard='标准', derived='派生', adult='成年状态', corpse='遗骸', domain='专属')
-TIER_TICKS = dict(SHORT=(30, 60), MEDIUM=(70, 130), LONG=(160, 320))   # mirrors FaceTier; checked against the source below
 EMIT = ('showReaction', 'forceReaction', 'holdReaction', 'showReactionDelayed', 'showAmbient', 'showAmbientCue',
         'showReactionCue', 'struckReaction', 'startReaction')
 
 
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+TIER_TICKS = {name: (band['lo'], band['hi']) for name, band in read(LIB/'presentation/holds.json')['tiers'].items()}   # FaceTier's data
 
 
 def rel(path):
@@ -324,12 +326,12 @@ def moments():
 @lru_cache(None)
 def clip_table():
     """Game clip lengths exactly as ClipMarkers reads them: motion_corrections.json (first model wins), then reimu `clips`, then
-    remilia `behavior_clips`; a clip in none of them counts as one second."""
+    remilia `behavior_clips`, then marisa_tsumuri `clips`; a clip in none of them counts as one second."""
     out = {}
     for model, row in read(ASSETS/'yukkuri_presentation/motion_corrections.json')['models'].items():
         for name, clip in row.get('clips', {}).items():
             out.setdefault(name, dict(duration=clip['duration'], loop=clip.get('loop', False), model=model))
-    for species, group in (('reimu', 'clips'), ('remilia', 'behavior_clips')):
+    for species, group in (('reimu', 'clips'), ('remilia', 'behavior_clips'), ('marisa_tsumuri', 'clips')):
         for name, clip in read(ASSETS/f'yukkuri/{species}.json').get(group, {}).items():
             out.setdefault(name, dict(duration=clip['duration'], loop=clip.get('loop', False), model=species))
     return out
@@ -356,13 +358,6 @@ MOOD_LABEL = dict(SAD='悲伤', ANGRY='生气', FEAR='惊吓', JOY='喜悦', BIT
 def mood_of(face):
     mood, _ = mood_tables()
     return mood.get(face, 'NEUTRAL')
-
-
-def tier_check():
-    """FaceTier's three ranges, to confirm TIER_TICKS still mirrors the source."""
-    text = (PKG/'entity/presentation/FaceTier.java').read_text(encoding='utf-8')
-    found = {k: (int(a), int(b)) for k, a, b in re.findall(r'(SHORT|MEDIUM|LONG)\((\d+), (\d+)\)', text)}
-    return found == TIER_TICKS
 
 
 def labels():

@@ -191,7 +191,7 @@
       "label": "帽檐失衡压低撑稳",
       "duration": 1.2,
       "loop": true,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "faces": [
         [
           0,
@@ -223,7 +223,7 @@
       "label": "拥挤中抵住让步",
       "duration": 1.0,
       "loop": true,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "faces": [
         [
           0,
@@ -255,7 +255,7 @@
       "label": "落水冲击闭眼收身",
       "duration": 0.6,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -283,7 +283,7 @@
       "label": "水中扑腾呼救",
       "duration": 1.6,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -361,7 +361,7 @@
     "water_struggle_tail": {
       "base": "water_struggle",
       "label": "水中扑腾呼救（甩尾）",
-      "applies": "chen_tailed",
+      "requires": ["chen_tailed"],
       "faces": [[0.0, 0.8, "horrified"], [0.8, 1.6, "cry"]],
       "variants": {
         "chen": {
@@ -434,7 +434,7 @@
       "label": "水中扑腾前行",
       "duration": 1.6,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -512,7 +512,7 @@
     "water_flail_tail": {
       "base": "water_flail",
       "label": "水中扑腾前行（甩尾）",
-      "applies": "chen_tailed",
+      "requires": ["chen_tailed"],
       "faces": [[0.0, 0.8, "horrified"], [0.8, 1.6, "cry"]],
       "variants": {
         "chen": {
@@ -585,7 +585,7 @@
       "label": "力竭停顿低伏喘息",
       "duration": 1.6,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -609,7 +609,7 @@
       "label": "获救后伏低喘息回望",
       "duration": 2.8,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -641,7 +641,7 @@
       "label": "亲友稳身轻声回应",
       "duration": 2.0,
       "loop": true,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "faces": [
         [
           0,
@@ -673,7 +673,7 @@
       "label": "扶携子油跨过帽阶",
       "duration": 1.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -696,7 +696,7 @@
       "label": "被亲油扶携收身",
       "duration": 1.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -715,7 +715,7 @@
       "label": "帽内伏身挪步",
       "duration": 1.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "height": 0.91,
       "lean": -7,
       "wobble": 3.2,
@@ -736,7 +736,7 @@
       "label": "留在身边等照料结束",
       "duration": 2.4,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -753,7 +753,7 @@
       "label": "贴近叶丛衔取材料",
       "duration": 1.8,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -781,7 +781,7 @@
       "label": "低头放下叶束",
       "duration": 1.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -804,7 +804,7 @@
       "label": "左右摊开铺叶",
       "duration": 1.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -822,7 +822,7 @@
       "label": "伏身压实床面",
       "duration": 1.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -839,7 +839,7 @@
       "label": "刨土挖洞",
       "duration": 1.4,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -886,7 +886,7 @@
       "label": "子油站帽檐张望",
       "duration": 3.0,
       "loop": true,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "turn": 16,
       "sway": 2,
       "faces": [
@@ -915,7 +915,7 @@
       "label": "初航试着坐稳",
       "duration": 2.0,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
       "faces": [
@@ -944,7 +944,7 @@
       "label": "停桨微倾递食给子油",
       "duration": 2.4,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.97,
       "width": 1.015,
       "faces": [
@@ -988,7 +988,7 @@
       "label": "帽沿向水后侧排泄",
       "duration": 1.4,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.91,
       "width": 1.03,
       "faces": [
@@ -1007,7 +1007,7 @@
       "label": "俯身亲昵安抚子油",
       "duration": 2.4,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
       "faces": [
@@ -1036,7 +1036,7 @@
       "label": "返岸甩水理帽",
       "duration": 2.4,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "faces": [
         [
           0,
@@ -1067,7 +1067,7 @@
       "label": "辫端持枝划船",
       "duration": 1.6,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
       "faces": [
@@ -1134,7 +1134,7 @@
       "label": "无棍用辫子划水",
       "duration": 1.6,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
       "faces": [
@@ -1208,7 +1208,7 @@
       "label": "岸边用辫子拨水",
       "duration": 1.6,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "bank",
       "tilt_max": 26,
       "tilt_why": "用户要求岸边拨水不压扁自己、改用侧身倾斜（2026-11-29：能不能不要拨水的时候压扁自己，稍微侧身倾斜呢）",
@@ -1273,7 +1273,7 @@
       "label": "游在帽旁用辫子拨水",
       "duration": 1.6,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "free_water",
       "faces": [
         [
@@ -1334,7 +1334,7 @@
       "label": "收食入帽",
       "duration": 1.6,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
       "faces": [
@@ -1363,7 +1363,7 @@
       "label": "帽内低头进食",
       "duration": 1.2,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
       "faces": [
@@ -1407,7 +1407,7 @@
       "label": "扶稳帽沿饮水",
       "duration": 1.6,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
       "faces": [
@@ -1436,7 +1436,7 @@
       "label": "跃入帽船收身",
       "duration": 0.8,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.94,
       "width": 1.03,
       "faces": [
@@ -1470,7 +1470,7 @@
       "label": "进食",
       "duration": 1.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "lean": -8,
       "chew_seconds": 0.4,
       "chew_nod": -3.5,
@@ -1528,7 +1528,7 @@
       "label": "辫梢把食物送进嘴里",
       "duration": 1.9,
       "loop": false,
-      "applies": "braid_feeders",
+      "requires": ["braid_feeders"],
       "braid_frame": "body",
       "markers": {"pick": 0.55, "lift": 0.7, "mouth": 1.4},
       "yaw": 32,
@@ -1576,7 +1576,7 @@
       "label": "しあわせー",
       "duration": 2.0,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "hop_ratio": 0.2,
       "look_up": 6,
       "wiggle": 7,
@@ -1606,7 +1606,7 @@
       "label": "吃饱满足瘫软",
       "duration": 3.6,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [
         [
           0,
@@ -1707,7 +1707,7 @@
       "label": "围着垃圾桶嗅",
       "duration": 3.1,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "height_keys": [[0, 1], [0.28, 1.02], [0.36, 1.035], [0.44, 1.015], [0.52, 1.035], [0.6, 1.015], [0.66, 1.02], [0.92, 1.0], [1.1, 1.02], [1.18, 1.035], [1.26, 1.015], [1.34, 1.035], [1.42, 1.015], [1.48, 1.02], [1.82, 1.0], [2.0, 1.02], [2.08, 1.035], [2.16, 1.015], [2.24, 1.035], [2.32, 1.015], [2.38, 1.02], [2.6, 1.045], [2.8, 1.04], [3.1, 1]],
       "reach_keys": [[0, 0], [0.28, 0.06], [0.66, 0.06], [0.92, 0.02], [1.1, 0.06], [1.48, 0.06], [1.82, 0.02], [2.0, 0.06], [2.38, 0.06], [2.6, 0], [3.1, 0]],
       "pitch_keys": [[0, 0], [0.28, -5], [0.66, -5], [0.92, -2.5], [1.1, -5.5], [1.48, -5.5], [1.82, -2.5], [2.0, -5.5], [2.38, -5.5], [2.6, 3], [2.8, 3], [3.1, 0]],
@@ -1721,7 +1721,7 @@
       "label": "探进垃圾桶翻找",
       "duration": 2.5,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "markers": {"launch": 0.3, "contact": 0.62, "impact": 1.7, "pull": 1.7, "settled": 2.5},
       "flatten": 0.1,
       "front_ratio": 0.63,
@@ -1803,7 +1803,7 @@
     "bin_nose_in_tail": {
       "base": "bin_nose_in",
       "label": "探进垃圾桶翻找（甩尾）",
-      "applies": "chen_tailed",
+      "requires": ["chen_tailed"],
       "variants": {
         "chen": {
           "match": ["chen"],
@@ -1902,7 +1902,7 @@
       "label": "噗咕·含泪硬撑",
       "duration": 3.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "markers": {
         "flee": 1.5
       },
@@ -2215,7 +2215,7 @@
       "label": "饮水",
       "duration": 1.6,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "lean": -8,
       "sip": -2.5,
       "sip_seconds": 0.8,
@@ -2250,7 +2250,7 @@
       "label": "睡眠",
       "duration": 4.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "height": 0.94,
       "breath": 0.035,
       "tilt": 4,
@@ -2272,7 +2272,7 @@
       "label": "醒来伸懒腰",
       "duration": 3.4,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [
         [
           0,
@@ -2427,7 +2427,7 @@
       "label": "擦擦脸",
       "duration": 2.4,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "lean": -5,
       "rub": 6,
       "rub_yaw": 10,
@@ -2459,7 +2459,7 @@
       "label": "担心地舔舐安抚",
       "duration": 1.6,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "lean": -4,
       "rub": 2.5,
       "rub_shift": 0.012,
@@ -2479,7 +2479,7 @@
       "label": "轻微前倾递喂",
       "duration": 1.8,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "lean": -6,
       "crouch": 0.025,
       "settle": 0.42,
@@ -2515,7 +2515,7 @@
       "label": "新生首便俯身照料",
       "duration": 1.8,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "lean": -10,
       "crouch": 0.075,
       "settle": 0.42,
@@ -2551,7 +2551,7 @@
       "label": "新生短距爬行",
       "duration": 1.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "height": 0.82,
       "lean": -9,
       "wobble": 3.2,
@@ -2577,7 +2577,7 @@
       "label": "唱歌",
       "duration": 2.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "sway": 8,
       "bounce_ratio": 0.07,
       "chin_up": 4,
@@ -2632,7 +2632,7 @@
       "label": "跟着摇摆",
       "duration": 2.4,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "sway": 4,
       "chin_up": 2,
       "faces": [
@@ -2662,7 +2662,7 @@
       "label": "推挤",
       "duration": 1.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "windup_shift": 0.06,
       "lunge_shift": 0.1,
       "windup_lean": 4,
@@ -2684,7 +2684,7 @@
       "label": "问候",
       "duration": 1.4,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "hop_ratio": 0.22,
       "crouch": 1.5,
       "bow": -11,
@@ -2742,7 +2742,7 @@
       "label": "发抖",
       "duration": 0.5,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "lean_back": 5,
       "shrink": 0.05,
       "shiver_ratio": 0.034,
@@ -2764,7 +2764,7 @@
       "label": "低落",
       "duration": 4.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "height": 0.91,
       "sigh": 0.04,
       "head_down": -9,
@@ -2796,7 +2796,7 @@
       "label": "张望",
       "duration": 4.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "turn": 58,
       "stand": 1.05,
       "crane": 0.06,
@@ -2838,7 +2838,7 @@
       "label": "呼唤走散的孩子",
       "duration": 3.2,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "height_keys": [
         [
           0,
@@ -3019,7 +3019,7 @@
       "label": "甩水",
       "duration": 1.2,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "turn": 16,
       "shake_seconds": 0.2,
       "faces": [
@@ -3044,7 +3044,7 @@
       "label": "安胎",
       "duration": 4.0,
       "loop": true,
-      "applies": "breeding",
+      "requires": ["breeding"],
       "rock": 3,
       "look_down": -3,
       "breath": 0.015,
@@ -3079,7 +3079,7 @@
       "label": "分娩",
       "duration": 12.0,
       "loop": true,
-      "applies": "live_birth",
+      "requires": ["live_birth"],
       "brace": 0.12,
       "lean_back": 3,
       "shiver_ratio": 0.006,
@@ -3340,7 +3340,7 @@
       "label": "接生",
       "duration": 7.0,
       "loop": true,
-      "applies": "marisa_midwife",
+      "requires": ["marisa_midwife"],
       "crouch": 0.07,
       "lean": -5,
       "nod": -3,
@@ -3386,7 +3386,7 @@
       "label": "辫子摘帽放下",
       "duration": 1.6,
       "loop": false,
-      "applies": "marisa_hat",
+      "requires": ["marisa_hat"],
       "hat": {
         "variant": "land",
         "role": "helper"
@@ -3449,7 +3449,7 @@
       "label": "辫子扶帽接生",
       "duration": 2.4,
       "loop": true,
-      "applies": "marisa_hat",
+      "requires": ["marisa_hat"],
       "hat": {
         "variant": "land",
         "role": "helper"
@@ -3494,7 +3494,7 @@
       "label": "辫子拿回帽子",
       "duration": 1.6,
       "loop": false,
-      "applies": "marisa_hat",
+      "requires": ["marisa_hat"],
       "hat": {
         "variant": "land",
         "role": "helper",
@@ -3558,7 +3558,7 @@
       "label": "自己摘帽放在身前",
       "duration": 1.8,
       "loop": false,
-      "applies": "marisa_hat",
+      "requires": ["marisa_hat"],
       "hat": {
         "variant": "land",
         "role": "self"
@@ -3626,7 +3626,7 @@
       "label": "自己拿回帽子",
       "duration": 1.8,
       "loop": false,
-      "applies": "marisa_hat",
+      "requires": ["marisa_hat"],
       "hat": {
         "variant": "land",
         "role": "self",
@@ -3690,7 +3690,7 @@
       "label": "辫子摘帽放下（水生大帽）",
       "duration": 1.6,
       "loop": false,
-      "applies": "marisa_hat",
+      "requires": ["marisa_hat"],
       "hat": {
         "variant": "aquatic",
         "role": "helper"
@@ -3756,7 +3756,7 @@
       "label": "辫子扶帽接生（水生大帽）",
       "duration": 2.4,
       "loop": true,
-      "applies": "marisa_hat",
+      "requires": ["marisa_hat"],
       "hat": {
         "variant": "aquatic",
         "role": "helper"
@@ -3801,7 +3801,7 @@
       "label": "辫子拿回帽子（水生大帽）",
       "duration": 1.6,
       "loop": false,
-      "applies": "marisa_hat",
+      "requires": ["marisa_hat"],
       "hat": {
         "variant": "aquatic",
         "role": "helper",
@@ -3868,7 +3868,7 @@
       "label": "自己摘帽放在身前（水生大帽）",
       "duration": 1.8,
       "loop": false,
-      "applies": "marisa_hat",
+      "requires": ["marisa_hat"],
       "hat": {
         "variant": "aquatic",
         "role": "self",
@@ -3953,7 +3953,7 @@
       "label": "自己拿回帽子（水生大帽）",
       "duration": 1.8,
       "loop": false,
-      "applies": "marisa_hat",
+      "requires": ["marisa_hat"],
       "hat": {
         "variant": "aquatic",
         "role": "self",
@@ -4034,7 +4034,7 @@
       "label": "呆滞后哭泣",
       "duration": 5.0,
       "loop": false,
-      "applies": "breeding",
+      "requires": ["breeding"],
       "sink": 0.04,
       "wail_rise": 0.08,
       "wail_chin": 8,
@@ -4082,7 +4082,7 @@
       "label": "产后",
       "duration": 8.0,
       "loop": false,
-      "applies": "breeding",
+      "requires": ["breeding"],
       "slump": 0.9,
       "head_down": -3,
       "look_up": 2,
@@ -4179,7 +4179,7 @@
       "label": "初醒",
       "duration": 2.0,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "curl": 0.9,
       "stretch": 1.08,
       "wobble": 6,
@@ -4216,7 +4216,7 @@
       "label": "帽船漂流",
       "duration": 4.0,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.03,
       "bob": 0.24,
@@ -4259,7 +4259,7 @@
       "label": "帽船稳船",
       "duration": 1.5,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.92,
       "width": 1.03,
       "roll": 2.5,
@@ -4295,7 +4295,7 @@
       "label": "帽船呼唤",
       "duration": 2.0,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "rise": 1.06,
       "chin_up": 6,
       "sway": 6,
@@ -4310,7 +4310,7 @@
       "label": "帽船安胎",
       "duration": 4.0,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.94,
       "width": 1.03,
       "rock": 2,
@@ -4341,7 +4341,7 @@
       "label": "帽船分娩",
       "duration": 12.0,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.03,
       "brace": 0.04,
@@ -4597,7 +4597,7 @@
       "label": "帽中幼体",
       "duration": 3.0,
       "loop": true,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "sway": 3,
       "bob": 0.15,
       "faces": [
@@ -4626,7 +4626,7 @@
       "label": "思考",
       "duration": 2.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "tilt": 6.0,
       "sway_tilt": -4.0,
       "turn": 12.0,
@@ -4660,7 +4660,7 @@
       "label": "紧张",
       "duration": 1.5,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "shrink": 0.05,
       "tremble_units": 1.1,
       "tremble_hz": 6,
@@ -4690,7 +4690,7 @@
       "label": "得意",
       "duration": 2.0,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "lean_back": 6,
       "stretch": 0.12,
       "chin_up": 3,
@@ -4720,7 +4720,7 @@
       "label": "住家宣言（嚣张）",
       "duration": 6.4,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "markers": {"declare": 1.0, "show_off": 1.7, "bounce": 3.6, "hold": 5.0, "settled": 6.4},
       "height_keys": [[0, 1], [0.8, 1], [1.15, 1.2], [1.7, 1.18], [2.2, 1.15], [3.3, 1.15], [3.6, 1], [5.0, 1], [5.35, 1.22], [6.0, 1.2], [6.4, 1]],
       "hops": [[0, 0.22, 0.62, 0.8, 0.45, 1.3], [3.6, 3.78, 4.08, 4.2, 0.36, 1.2], [4.2, 4.42, 4.84, 5.0, 0.62, 1.5]],
@@ -4741,7 +4741,7 @@
       "label": "住家宣言（胆小）",
       "duration": 3.2,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "markers": {"declare": 1.55, "settled": 3.2},
       "height_keys": [[0, 1], [1.35, 1], [1.6, 1.05], [2.2, 1.045], [2.35, 1], [3.2, 1]],
       "hops": [[2.35, 2.47, 2.71, 2.85, 0.12, 0.6]],
@@ -4761,7 +4761,7 @@
       "label": "欢呼跳",
       "duration": 1.6,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "hop_ratio": 0.3,
       "second_hop_ratio": 0.36,
       "look_up": 4.5,
@@ -4791,7 +4791,7 @@
       "label": "闹别扭",
       "duration": 2.4,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "turn": 150,
       "height": 0.95,
       "width": 1.03,
@@ -4827,7 +4827,7 @@
       "label": "藏头露腚",
       "duration": 2.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "lean": -9,
       "wiggle": 1,
       "yaw": 6,
@@ -4854,7 +4854,7 @@
       "label": "乞求",
       "duration": 1.4,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "lean": -5,
       "lean_bounce": -3,
       "bounce_ratio": 0.06,
@@ -4883,7 +4883,7 @@
       "label": "鞠躬",
       "duration": 1.2,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "bow": -12,
       "squash": 0.07,
       "push": 0.02,
@@ -4908,7 +4908,7 @@
       "label": "摇船受惊呼子回帽",
       "duration": 1.2,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "faces": [
         [
           0,
@@ -4940,7 +4940,7 @@
       "label": "警戒回望等子归帽",
       "duration": 2.0,
       "loop": true,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "faces": [
         [
           0,
@@ -4972,7 +4972,7 @@
       "label": "小子油闻声回应",
       "duration": 1.0,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "faces": [
         [
           0,
@@ -5004,7 +5004,7 @@
       "label": "离险后逐渐安心",
       "duration": 4.0,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "faces": [
         [
           0,
@@ -5036,7 +5036,7 @@
       "label": "实单辫伸梢接触落水子",
       "duration": 1.1,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "shared_braid",
       "faces": [
         [
@@ -5081,7 +5081,7 @@
       "label": "同梢贴水抓托沿帽缘回护",
       "duration": 3.0,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "shared_braid",
       "faces": [
         [
@@ -5145,7 +5145,7 @@
       "label": "辫梢放回真帽面松开",
       "duration": 1.8,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "shared_braid",
       "faces": [
         [
@@ -5196,7 +5196,7 @@
       "label": "落水脱帽翻船",
       "duration": 2.9,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5241,7 +5241,7 @@
       "label": "嘴含帽缘稳住呼吸",
       "duration": 1.0,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5264,7 +5264,7 @@
       "label": "沿真实帽檐爬入",
       "duration": 1.8,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5332,7 +5332,7 @@
       "label": "害羞",
       "duration": 2.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "turn": -32,
       "peek_yaw": -4,
       "sway": 3.5,
@@ -5369,7 +5369,7 @@
       "label": "迷糊瘫软",
       "duration": 4.5,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height": 0.94,
       "slump": -3,
       "tilt": 4,
@@ -5424,7 +5424,7 @@
       "label": "挣扎抗拒",
       "duration": 1.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "yaw": 15,
       "roll": 4,
       "wiggle_hz": 4,
@@ -5446,7 +5446,7 @@
       "label": "钻进篮子",
       "duration": 0.8,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "hop_ratio": 0.14,
       "reach": 0.22,
       "lean": -5,
@@ -5471,7 +5471,7 @@
       "label": "出篮张望",
       "duration": 1.6,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "hop_ratio": 0.12,
       "reach": 0.05,
       "lean": -4,
@@ -5497,7 +5497,7 @@
       "label": "不理会",
       "duration": 1.6,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "turn": -78,
       "chin_up": 5,
       "rise": 0.06,
@@ -5518,7 +5518,7 @@
       "label": "忍住",
       "duration": 1.6,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "squash": 0.05,
       "lean_back": 3,
       "glance": 18,
@@ -5546,7 +5546,7 @@
       "label": "抓稳帽缘分两次使劲抬身",
       "duration": 1.2,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5575,7 +5575,7 @@
       "label": "腹部越过帽檐再落稳",
       "duration": 1.2,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5603,7 +5603,7 @@
       "label": "亲油压低近缘，等孩子靠上来",
       "duration": 1.2,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "faces": [
         [
           0,
@@ -5646,7 +5646,7 @@
       "label": "小步急跳上帽檐",
       "duration": 0.8,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -5697,7 +5697,7 @@
       "label": "一步跳（起跳、空中、落地缓冲）",
       "duration": 0.9,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [],
       "lore": "Project design (user 2026-11-04 feedback 10: one hop onto the brim, one onto the bank, a little slower so it reads). The Hop action's clip for every species: crouch until takeoff, the stretched air pose from takeoff to land (the presentation holds it for the physical airtime; the server owns the arc, so no lift here), then the landing squash and recovery until settled. hat_hop_up's crouch and spring, slower.",
       "triggers": [
@@ -5713,7 +5713,7 @@
       "label": "水中蹿身，一次顶上近缘",
       "duration": 0.7,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5741,7 +5741,7 @@
       "label": "贴着帽缘滑进帽里",
       "duration": 1.4,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5770,7 +5770,7 @@
       "label": "咬住帽檐含稳",
       "duration": 0.8,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5795,7 +5795,7 @@
       "label": "甩头抖落帽子",
       "duration": 1.2,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5818,7 +5818,7 @@
       "label": "从下往外顶翻帽子",
       "duration": 0.8,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5846,7 +5846,7 @@
       "label": "亲油贴身一顶",
       "duration": 0.8,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "faces": [
         [
           0,
@@ -5883,7 +5883,7 @@
       "label": "被辫梢托住时喘息与小幅回应",
       "duration": 1.6,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -5921,7 +5921,7 @@
       "label": "Carry preparation",
       "duration": 0.6,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -5940,7 +5940,7 @@
       "label": "Carry release",
       "duration": 0.6,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -5959,7 +5959,7 @@
       "label": "咬住饰物拽走",
       "duration": 1.2,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "stretch": 0.07,
       "squash": 0.09,
       "lunge_pitch": -6,
@@ -5993,7 +5993,7 @@
       "label": "扎稳不退",
       "duration": 1.6,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "stomp_seconds": 0.8,
       "crouch": 0.04,
       "swell": 0.03,
@@ -6020,7 +6020,7 @@
       "label": "递出一口",
       "duration": 1.4,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "squash": 0.05,
       "lean": -5,
       "push_lean": -2,
@@ -6057,7 +6057,7 @@
       "label": "亲油把辫子一侧压低，够水里的赤油",
       "duration": 0.4,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "free_water",
       "faces": [
         [
@@ -6075,7 +6075,7 @@
       "label": "辫梢卷兜托起幼油",
       "duration": 2.4,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "faces": [
         [
           0,
@@ -6173,7 +6173,7 @@
       "label": "辫梢把幼油放上头顶",
       "duration": 3.0,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "faces": [
         [
           0,
@@ -6272,7 +6272,7 @@
       "label": "辫梢把头顶的幼油抱下来",
       "duration": 2.6,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "faces": [
         [
           0,
@@ -6398,7 +6398,7 @@
       "label": "辫梢兜起幼油送到帽檐外沿",
       "duration": 2.6,
       "loop": false,
-      "applies": "marisa_braid",
+      "requires": ["marisa_braid"],
       "faces": [
         [
           0,
@@ -6444,7 +6444,7 @@
       "label": "幼油踏上辫梢、辫梢送回地面",
       "duration": 2.6,
       "loop": false,
-      "applies": "marisa_braid",
+      "requires": ["marisa_braid"],
       "faces": [
         [
           0,
@@ -6490,7 +6490,7 @@
       "label": "被辫梢兜着",
       "duration": 1.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "root_support": "free_water",
       "faces": [
         [
@@ -6509,7 +6509,7 @@
       "label": "咬住并拖拽",
       "duration": 1.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -6539,7 +6539,7 @@
       "label": "翻船被甩出",
       "duration": 0.6,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "settle": 0.16,
       "faces": [
         [
@@ -6582,7 +6582,7 @@
       "label": "咬檐翻正帽子",
       "duration": 1.6,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "free_water",
       "faces": [
         [
@@ -6644,7 +6644,7 @@
       "label": "把粮放进帽冠袋底",
       "duration": 1.0,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
       "faces": [
@@ -6677,7 +6677,7 @@
       "label": "从帽冠袋底取粮",
       "duration": 1.0,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
       "faces": [
@@ -6710,7 +6710,7 @@
       "label": "推出帽檐",
       "duration": 1.0,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
       "faces": [
@@ -6764,7 +6764,7 @@
       "label": "帽檐探头看水",
       "duration": 4.8,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [
           0,
@@ -6805,7 +6805,7 @@
       "label": "帽檐边辫子拍水",
       "duration": 2.4,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "free_water",
       "faces": [
         [
@@ -6859,7 +6859,7 @@
       "label": "学着亲油用辫子划水",
       "duration": 1.8,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "root_support": "free_water",
       "faces": [
         [
@@ -6941,7 +6941,7 @@
       "label": "受惊躲到亲油辫子下",
       "duration": 2.4,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "faces": [
         [
           0,
@@ -7005,7 +7005,7 @@
       "label": "灵梦张口放出幼油",
       "duration": 1.6,
       "loop": false,
-      "applies": "reimu_mouth",
+      "requires": ["reimu_mouth"],
       "faces": [
         [
           0,
@@ -7037,7 +7037,7 @@
       "label": "辫梢攥着物品（陆上）",
       "duration": 1.6,
       "loop": true,
-      "applies": "marisa_braid",
+      "requires": ["marisa_braid"],
       "faces": [
         [
           0,
@@ -7095,7 +7095,7 @@
       "label": "辫梢拾起物品",
       "duration": 1.6,
       "loop": false,
-      "applies": "marisa_braid",
+      "requires": ["marisa_braid"],
       "faces": [
         [
           0,
@@ -7197,7 +7197,7 @@
       "label": "辫梢放下物品",
       "duration": 1.4,
       "loop": false,
-      "applies": "marisa_braid",
+      "requires": ["marisa_braid"],
       "faces": [
         [
           0,
@@ -7282,7 +7282,7 @@
       "label": "低头用嘴叼起物品",
       "duration": 1.2,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "faces": [
         [
           0,
@@ -7313,7 +7313,7 @@
       "label": "低头把嘴里的物品放下",
       "duration": 1.2,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "faces": [
         [
           0,
@@ -7344,7 +7344,7 @@
       "label": "帽船上鼓气威吓",
       "duration": 2.8,
       "loop": true,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "faces": [
         [
           0,
@@ -7376,7 +7376,7 @@
       "label": "雷暴缩身",
       "duration": 3.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "flat": 0.16,
       "lean_back": 4,
       "shiver_hz": 12.5,
@@ -7410,7 +7410,7 @@
       "label": "晒太阳",
       "duration": 10.0,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "settle": 1.2,
       "rise": 1.0,
       "flat": 0.1,
@@ -7445,7 +7445,7 @@
       "label": "雨中贴靠（同伴在右）",
       "duration": 4.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "side": 1,
       "nestle": 0.6,
       "hold": 0.6,
@@ -7548,7 +7548,7 @@
       "label": "跺脚",
       "duration": 2.2,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 1], [0.28, 1.07], [0.36, 0.86], [0.46, 0.88], [0.64, 1], [0.9, 1.09], [0.98, 0.83], [1.1, 0.86], [1.34, 1], [2.2, 1]],
       "swell_keys": [[0, 1], [1.34, 1], [1.6, 1.035], [1.95, 1.035], [2.2, 1]],
       "pitch_keys": [[0, 0], [0.28, 2], [0.36, -5], [0.46, -5], [0.64, -2], [0.9, 2], [0.98, -6], [1.1, -6], [1.34, -3], [1.95, -3], [2.2, 0]],
@@ -7564,7 +7564,7 @@
       "label": "边走边回头",
       "duration": 2.4,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 1], [0.3, 0.985], [0.6, 1], [0.9, 0.985], [1.2, 1], [1.5, 0.99], [1.8, 1], [2.1, 0.985], [2.4, 1]],
       "pitch_keys": [[0, 0], [0.7, 0], [1.1, 1.5], [1.75, 1.5], [2.05, 0], [2.4, 0]],
       "roll_keys": [[0, 0], [0.3, 2.5], [0.6, 0], [0.9, -2.5], [1.2, 0], [1.5, 1.2], [1.8, 0], [2.1, -2.5], [2.4, 0]],
@@ -7579,7 +7579,7 @@
       "label": "跑",
       "duration": 0.64,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 1], [0.64, 1]],
       "hops": [[0, 0.06, 0.26, 0.32, 0.13], [0.32, 0.38, 0.58, 0.64, 0.13]],
       "pitch_keys": [[0, -4], [0.06, -7], [0.18, -5.5], [0.26, -3], [0.32, -4], [0.38, -7], [0.5, -5.5], [0.58, -3], [0.64, -4]],
@@ -7594,7 +7594,7 @@
       "label": "虚弱蹒跚走",
       "duration": 2.4,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 0.86], [0.22, 0.89], [0.46, 0.855], [0.76, 0.85], [1.04, 0.875], [1.3, 0.885], [1.56, 0.855], [1.96, 0.85], [2.2, 0.865], [2.4, 0.86]],
       "pitch_keys": [[0, -4.5], [0.22, -6.5], [0.46, -7.5], [0.76, -4.5], [1.04, -5.0], [1.3, -6.8], [1.56, -7.0], [1.96, -4.2], [2.4, -4.5]],
       "yaw_keys": [[0, 0], [0.46, 5.0], [0.85, 2.0], [1.04, 0], [1.56, -4.5], [2.05, -2.0], [2.4, 0]],
@@ -7611,7 +7611,7 @@
       "label": "重伤拖爬",
       "duration": 2.8,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 0.77], [0.26, 0.765], [0.52, 0.81], [0.84, 0.76], [1.22, 0.76], [1.56, 0.775], [1.82, 0.795], [2.08, 0.76], [2.48, 0.765], [2.8, 0.77]],
       "quiver": [0.9, 1.5, 0.008, 6.0],
       "pitch_keys": [[0, -5.5], [0.26, -6.0], [0.52, -8.5], [0.84, -7.2], [1.22, -5.2], [1.56, -5.8], [1.82, -7.8], [2.08, -6.8], [2.48, -5.2], [2.8, -5.5]],
@@ -7629,7 +7629,7 @@
       "label": "吐出拒食",
       "duration": 3.0,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 1], [0.1, 0.9], [0.22, 0.92], [0.5, 1.06], [0.8, 1.02], [1.5, 1], [1.8, 1.03], [2.6, 1.03], [3.0, 1]],
       "reach_keys": [[0, 0], [0.1, 0.13], [0.22, 0.11], [0.5, -0.05], [0.9, -0.03], [1.5, 0], [3.0, 0]],
       "pitch_keys": [[0, 0], [0.1, -8], [0.22, -7], [0.5, 4], [0.9, 2], [1.5, 0], [1.8, 2.5], [2.6, 2.5], [3.0, 0]],
@@ -7646,7 +7646,7 @@
       "label": "独自吐出拒食",
       "duration": 2.4,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 1], [0.1, 0.9], [0.22, 0.92], [0.5, 1.06], [0.8, 1.02], [1.5, 1], [1.85, 0.97], [2.05, 0.97], [2.4, 1]],
       "reach_keys": [[0, 0], [0.1, 0.13], [0.22, 0.11], [0.5, -0.05], [0.9, -0.03], [1.5, 0], [2.4, 0]],
       "pitch_keys": [[0, 0], [0.1, -8], [0.22, -7], [0.5, 4], [0.9, 2], [1.5, 0], [1.85, -3.5], [2.05, -3.5], [2.4, 0]],
@@ -7663,7 +7663,7 @@
       "label": "道别",
       "duration": 6.4,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 1], [0.5, 0.97], [1.3, 0.97], [1.7, 0.97], [2.2, 1.05], [3.0, 1.05], [3.5, 0.97], [3.9, 1.07], [4.6, 1.07], [5.3, 0.95], [6.0, 0.95], [6.4, 1]],
       "pitch_keys": [[0, 0], [0.5, -4], [1.3, -3], [1.7, -3], [2.2, 3], [3.0, 3], [3.5, -3], [3.9, 3.5], [4.6, 3.5], [5.3, -8], [6.0, -8], [6.4, 0]],
       "roll_keys": [[0, 0], [0.5, 0], [0.7, 2.5], [0.9, 0], [1.1, -2.5], [1.3, 0], [3.0, 0], [3.17, 2], [3.34, -2], [3.5, 0], [6.4, 0]],
@@ -7725,7 +7725,7 @@
       "label": "前冲撞击",
       "duration": 1.1,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "markers": {
         "launch": 0.36,
         "impact": 0.52,
@@ -7784,7 +7784,7 @@
       "label": "玻璃挤脸",
       "duration": 1.9,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "markers": {
         "launch": 0.3,
         "contact": 0.6,
@@ -7838,7 +7838,7 @@
       "label": "蹲守",
       "duration": 6.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 0.96], [0.8, 0.975], [1.6, 0.96], [2.0, 0.94], [2.35, 1.09], [3.0, 1.08], [3.4, 0.96], [4.2, 0.97], [5.0, 0.96], [6.0, 0.96]],
       "reach_keys": [[0, 0], [2.0, 0], [2.35, 0.03], [3.0, 0.025], [3.4, 0], [6.0, 0]],
       "pitch_keys": [[0, -2], [1.6, -2], [2.0, -3], [2.35, 3], [3.0, 2.5], [3.4, -2], [6.0, -2]],
@@ -7867,7 +7867,7 @@
       "label": "开心摆发",
       "duration": 2.0,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 1], [0.2, 0.97], [0.45, 1.06], [0.75, 1.03], [1.0, 1.06], [1.3, 1.03], [1.55, 1.05], [2.0, 1]],
       "pitch_keys": [[0, 0], [0.45, 3], [1.55, 3], [2.0, 0]],
       "roll_keys": [[0, 0], [0.45, 2.5], [0.75, -2.5], [1.0, 2.5], [1.3, -2.5], [1.55, 1.5], [2.0, 0]],
@@ -7885,7 +7885,7 @@
       "label": "生气甩发",
       "duration": 1.6,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 1], [0.15, 0.97], [0.3, 1.05], [0.55, 1.02], [0.7, 1.05], [1.2, 1.03], [1.6, 1]],
       "swell_keys": [[0, 1], [0.3, 1.04], [1.2, 1.04], [1.6, 1]],
       "pitch_keys": [[0, 0], [0.3, -4], [1.2, -4], [1.6, 0]],
@@ -7903,7 +7903,7 @@
       "label": "难过垂发",
       "duration": 2.4,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [[0, 1], [0.5, 0.965], [1.9, 0.96], [2.4, 1]],
       "pitch_keys": [[0, 0], [0.5, -6], [1.9, -7], [2.4, 0]],
       "roll_keys": [[0, 0], [1.0, 1.5], [1.9, -1], [2.4, 0]],
@@ -7921,7 +7921,7 @@
       "label": "咳嗽（姆Q）",
       "duration": 4.0,
       "loop": false,
-      "applies": "patchouli",
+      "requires": ["patchouli"],
       "height_keys": [[0, 1], [0.18, 1.05], [0.3, 0.93], [0.5, 1.0], [0.68, 1.05], [0.8, 0.92], [1.0, 1.0], [1.25, 1.07], [1.4, 0.9], [1.75, 0.93], [2.3, 0.97], [2.8, 0.95], [3.3, 0.98], [4.0, 1]],
       "reach_keys": [[0, 0], [0.18, -0.01], [0.3, 0.035], [0.5, 0.01], [0.68, -0.01], [0.8, 0.04], [1.0, 0.01], [1.25, -0.015], [1.4, 0.05], [1.75, 0.03], [2.3, 0.01], [4.0, 0]],
       "pitch_keys": [[0, 0], [0.18, 3], [0.3, -7], [0.5, -2], [0.68, 3], [0.8, -8], [1.0, -3], [1.25, 4], [1.4, -9], [1.75, -7], [2.3, -4], [2.8, -5], [3.3, -2], [4.0, 0]],
@@ -7934,7 +7934,7 @@
     },
     "sukkiri_after_dazed": {
       "label": "素鸡立后满足（父方）",
-      "duration": 6.0, "loop": false, "applies": "breeding",
+      "duration": 6.0, "loop": false, "requires": ["breeding"],
       "height_keys": [[0, 1], [6.0, 1]],
       "yaw_keys": [[0, 0], [0.6, 6], [1.2, 0], [1.8, -6], [2.4, 0], [6.0, 0]],
       "roll_keys": [[0, 0], [0.6, 2], [1.2, 0], [1.8, -2], [2.4, 0], [6.0, 0]],
@@ -7950,7 +7950,7 @@
     },
     "sukkiri_after_proud": {
       "label": "素鸡立后神气（魔理沙父方）",
-      "duration": 6.0, "loop": false, "applies": "breeding",
+      "duration": 6.0, "loop": false, "requires": ["breeding"],
       "height_keys": [[0, 1], [0.6, 1.05], [2.4, 1.06], [2.55, 1.08], [2.75, 1.06], [5.5, 1.06], [6.0, 1]],
       "pitch_keys": [[0, 0], [0.6, 4], [5.5, 4], [6.0, 0]],
       "faces": [[0, 63.0, "sukkiri_smug"]],
@@ -7959,7 +7959,7 @@
     },
     "sukkiri_after_manic": {
       "label": "攻击后癫狂余韵（爱丽丝）",
-      "duration": 6.0, "loop": false, "applies": "breeding",
+      "duration": 6.0, "loop": false, "requires": ["breeding"],
       "height_keys": [[0, 1], [0.5, 1], [0.75, 1.04], [1.0, 1], [1.25, 1.04], [1.5, 1], [1.75, 1.04], [2.0, 1], [3.0, 1], [3.25, 1.04], [3.5, 1], [3.75, 1.04], [4.0, 1], [6.0, 1]],
       "yaw_keys": [[0, 0], [1.0, 6], [2.2, -6], [3.4, 6], [4.6, 0], [6.0, 0]],
       "faces": [[0, 63.0, "sukkiri_manic"]],
@@ -7970,7 +7970,7 @@
       "label": "素鸡立父方·接触循环",
       "duration": 1.6,
       "loop": true,
-      "applies": "breeding",
+      "requires": ["breeding"],
       "height_keys": [[0, 1], [1.6, 1]],
       "yaw_keys": [[0, 0], [0.4, 4], [1.2, -4], [1.6, 0]],
       "strokes": [[0, 1.6, 0.8, 0.8, 1.2, 1.2]],
@@ -7994,7 +7994,7 @@
       "label": "素鸡立父方·四拍高潮与 3 秒峰值",
       "duration": 6.5,
       "loop": false,
-      "applies": "breeding",
+      "requires": ["breeding"],
       "height_keys": [[0, 1], [1.1, 1], [1.35, 1.03], [1.5, 1.03], [1.62, 1.045], [2.6, 1.045], [2.72, 1.06], [3.5, 1.06], [3.62, 1.09], [4.6, 1.085], [6.3, 1.085], [6.5, 1]],
       "pitch_keys": [[0, 0], [1.1, 0], [1.35, 1], [1.5, 1], [1.62, 2], [2.6, 2], [2.72, 3], [3.5, 3], [3.62, 4], [6.3, 4], [6.5, 0]],
       "strokes": [[0, 1.1, 0.4, 0.3, 1.2, 1.4]],
@@ -8021,7 +8021,7 @@
       "label": "攻击素鸡立爱丽丝·接触循环",
       "duration": 1.0,
       "loop": true,
-      "applies": "breeding",
+      "requires": ["breeding"],
       "height_keys": [[0, 1], [1.0, 1]],
       "yaw_keys": [[0, 0], [0.25, 5], [0.75, -5], [1.0, 0]],
       "strokes": [[0, 1.0, 0.5, 0.5, 1.4, 1.4]],
@@ -8032,7 +8032,7 @@
     "sukkiri_held_loop": {
       "base": "sukkiri_alice_loop",
       "label": "被压住的受方·接触循环",
-      "applies": "prey",
+      "requires": ["prey"],
       "push_role": "take",
       "push_delay": 0.05,
       "yaw_keys": [[0, 0], [1.0, 0]],
@@ -8043,7 +8043,7 @@
     "sukkiri_held_climax": {
       "base": "sukkiri_mamu_climax",
       "label": "被压住的受方·四拍与 3 秒",
-      "applies": "prey",
+      "requires": ["prey"],
       "height_keys": [[0, 1], [3.5, 1], [3.6, 1.04], [3.9, 1], [6.5, 1]],
       "faces": [[0, 1.5, "horrified"], [1.5, 2.6, "pressed_cry"], [2.6, 3.5, "pin_cry"], [3.5, 4.4, "blank_cry"], [4.4, 5.1, "impact_teary"], [5.1, 63.0, "squeezed_cry_tears"]],
       "lore": "Project design (user 2026-11-13: keep the mother pinned until the performance is complete): the held body takes Alice's four beats, each a fresh face (horror, squeezed wail, grey-eyed wail), jolts once at the release with the blank-eyed cry and stays pinned, crying, through the 3 s peak.",
@@ -8053,7 +8053,7 @@
       "label": "雷普魔追击（爱丽丝）",
       "duration": 1.4,
       "loop": true,
-      "applies": "alice",
+      "requires": ["alice"],
       "height_keys": [[0, 1], [1.4, 1]],
       "hops": [[0, 0.1, 0.45, 0.7, 0.16], [0.7, 0.8, 1.15, 1.4, 0.16]],
       "pitch_keys": [[0, -4], [1.4, -4]],
@@ -8066,7 +8066,7 @@
       "label": "打喷嚏",
       "duration": 1.64,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [
         [0, 1],
         [0.18, 1.07],
@@ -8178,7 +8178,7 @@
       "label": "从报纸堆抽出一张报纸",
       "duration": 1.52,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "markers": {
         "tug": 0.8
       },
@@ -8224,7 +8224,7 @@
       "label": "掀起报纸角钻到纸下盖身",
       "duration": 1.4,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "markers": {
         "drape": 0.76
       },
@@ -8252,7 +8252,7 @@
       "label": "亲油叼报纸披在赤油身上",
       "duration": 1.48,
       "loop": false,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "markers": {
         "drape": 0.76
       },
@@ -8293,7 +8293,7 @@
       "label": "寒夜缩身阵阵发抖",
       "duration": 2.4,
       "loop": true,
-      "applies": "not_house",
+      "requires": ["not_house"],
       "display": {
         "sideburn": {
           "forward_keys": [[0, 2], [2.4, 2]],
@@ -8316,7 +8316,7 @@
       "label": "受寒蜷缩将僵",
       "duration": 2.4,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "display": {
         "sideburn": {
           "forward_keys": [[0, 0], [1.75, 2.5], [2.4, 2.5]],
@@ -8340,7 +8340,7 @@
       "label": "低温冻僵定格",
       "duration": 1.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "display": {
         "sideburn": {
           "forward_keys": [[0, 2.5], [1.0, 2.5]],
@@ -8361,7 +8361,7 @@
       "label": "回暖解冻苏醒",
       "duration": 3.6,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "display": {
         "sideburn": {
           "forward_keys": [[0, 2.5], [0.75, 2.0], [1.55, 0], [3.6, 0]],
@@ -8386,7 +8386,7 @@
       "label": "非油僵直",
       "duration": 1.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "display": {
         "sideburn": {
           "forward_keys": [[0, -2.0], [1.2, -2.0]],
@@ -8407,7 +8407,7 @@
       "label": "非油痉挛发抖",
       "duration": 1.2,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "display": {
         "sideburn": {
           "forward_keys": [[0, -1.5], [1.2, -1.5]],
@@ -8430,7 +8430,7 @@
       "label": "相扑起势",
       "duration": 1.6,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [0, 1.6, "smug"]
       ],
@@ -8441,7 +8441,7 @@
       "label": "相扑冲撞推挤",
       "duration": 1.0,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [0, 1.0, "smug"]
       ],
@@ -8452,7 +8452,7 @@
       "label": "相扑被推出倾倒",
       "duration": 1.6,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [0, 0.35, "impact"],
         [0.35, 1.1, "impact_teary"],
@@ -8465,7 +8465,7 @@
       "label": "相扑胜者得意",
       "duration": 2.0,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "faces": [
         [0, 0.9, "open_smile"],
         [0.9, 2.0, "smug"]
@@ -8477,7 +8477,7 @@
       "label": "摇臀舞",
       "duration": 2.4,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "cycles": 2,
       "pitch": -9.0,
       "yaw": 4.0,
@@ -8710,7 +8710,7 @@
     "rump_dance_aq": {
       "label": "水生摇臀舞（戴帽）",
       "base": "rump_dance",
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "pitch": -20.0,
       "yaw": 5.0,
       "roll": 1.0,
@@ -8747,7 +8747,7 @@
       "label": "帽船摇臀舞（脸埋帽里、屁股翘出帽沿）",
       "duration": 4.6,
       "loop": false,
-      "applies": "aquatic_marisa",
+      "requires": ["aquatic_marisa"],
       "base_pose": "boat_toilet",
       "base_tick": 13,
       "shake": [0.4, 4.0],
@@ -8778,7 +8778,7 @@
       "label": "献身恳求（请吃了我）",
       "duration": 2.4,
       "loop": true,
-      "applies": "all",
+      "requires": ["all"],
       "height_keys": [
         [0, 0.99],
         [0.45, 1.015],
@@ -8836,7 +8836,7 @@
       "label": "献身分体前摇（请吃了我）",
       "duration": 4.1,
       "loop": false,
-      "applies": "all",
+      "requires": ["all"],
       "markers": {
         "crack": 1.5,
         "split": 2.2,

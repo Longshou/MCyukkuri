@@ -33,6 +33,11 @@ SPARSE = ('/*', '!/standards/yukkuri-library/', '!/art/source/')
 FACE_FIT_SOURCES = ('standards/yukkuri-library/motions/', 'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/',
                     'standards/yukkuri-library/interactions/toilet-contact/', 'standards/yukkuri-library/components/common/face.json',
                     'scripts/check_face_fit.py', 'scripts/face_fit_allow.json')
+# Presentation atoms (face family/rung, clip requires/base, hold bands, coverage by tier); a change runs scripts/check_presentation.py before landing.
+PRESENTATION_SOURCES = ('standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
+                        'standards/yukkuri-library/motions/variants/lore/recipe.json',
+                        'src/main/java/io/github/longshou/mcyukkuri/entity/presentation/FaceMood.java',
+                        'scripts/check_presentation.py', 'scripts/presentation_literal.py', 'scripts/presentation_unified_allow.json')
 # Runtime face cards, expression textures and the renderer's layer table; a change runs scripts/check_face_layers.py before landing.
 FACE_LAYER_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/textures/entity/',
                       'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',
@@ -255,6 +260,17 @@ def check_tree(tree, scenes, local_smoke=False):
         print('face or motion sources changed: check_face_fit.py --check', flush=True)
         if subprocess.run([sys.executable, str(tree / 'scripts/check_face_fit.py'), '--check'], cwd=tree).returncode:
             raise Fail('check_face_fit.py found face timelines above the baseline')
+    if any(path.startswith(PRESENTATION_SOURCES) for path in changed):
+        print('presentation data changed: check_presentation.py --check', flush=True)
+        if subprocess.run([sys.executable, str(tree / 'scripts/check_presentation.py'), '--check'], cwd=tree).returncode:
+            raise Fail('check_presentation.py found presentation atoms above the baseline')
+    if any(path.startswith('src/main/java/') or path in ('scripts/presentation_literal.py', 'scripts/presentation_unified_allow.json')
+           for path in changed):
+        # Java writes no new face, tick count or tier into a reaction call or face provider (scripts/presentation_literal.py).
+        print('java changed: check_architecture.py --only presentation-literal', flush=True)
+        if subprocess.run([sys.executable, str(tree / 'scripts/check_architecture.py'), '--only', 'presentation-literal', '--check'],
+                          cwd=tree).returncode:
+            raise Fail('check_architecture.py found presentation literals above the baseline')
     if any(path.startswith(FACE_LAYER_SOURCES) for path in changed):
         # Expression textures, face geometry and the layer table: two face slots never draw ink on one depth.
         print('face textures or geometry changed: check_face_layers.py --check', flush=True)

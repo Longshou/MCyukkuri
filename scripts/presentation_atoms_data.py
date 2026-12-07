@@ -66,12 +66,13 @@ GROUP_LABEL = {
 
 
 def capability_groups():
-    """group id -> dict(members, clips) from the lore recipe's `groups` and each clip's `applies`."""
+    """group id -> dict(members, clips) from the lore recipe's `groups` and each clip's `requires` tags."""
     all_forms = [f for f, _, _ in forms()]
     groups = recipe()['groups']
     clips_of = defaultdict(list)
     for name, row in recipe()['clips'].items():
-        clips_of[row.get('applies') or 'all'].append(name)
+        for tag in row.get('requires') or ['all']:
+            clips_of[tag].append(name)
     return {g: dict(members=sorted(group_members(spec, all_forms)), clips=sorted(clips_of.get(g, []))) for g, spec in groups.items()}
 
 

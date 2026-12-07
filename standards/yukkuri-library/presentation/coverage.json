@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "note": "Who has to be able to play what (user ruling 12-07). full: every form that is not listed under basic must play every presentation row whose clips' requires tags the form has. basic: house and deficient forms need only the shared base clips (clips whose requires is just all) and the family default rows; every other row reaches them through the fallback chain (clip base, family default row, idle with the family face) and is not a gap. aquatic: actions whose requires names one of these tags are asked of the forms that have the tag only, so other forms never request them. Checked by scripts/check_presentation.py, which also holds full to the recipe group breeding.",
+  "basic_forms": ["house_*", "*_sparse", "*_face", "*_bean"],
+  "aquatic_tags": ["aquatic_marisa"]
+}

@@ -11,7 +11,7 @@ explicitly by recipe variants (`appendage_keys`) with clearance, water-depth and
 gates (`appendage_gate`). The hat clips (hat.py) move Marisa's braid and hat as well: Marisa's braid
 waves, Reimu's sideburns flick, locks tremble in labor. Each clip
 carries an expression timeline, resolved per model against its textures, and is compiled
-only into the models its `applies` group names. See README.md and recipe.json.
+only into the models that have every capability tag its `requires` names (recipe groups). See README.md and recipe.json.
 """
 from fnmatch import fnmatch
 from pathlib import Path
@@ -1876,10 +1876,13 @@ def predator_wing_tracks(model, action, samples, c):
     return tracks
 
 
-def applies(cfg, group, ident):
-    rule = cfg['groups'][group]
-    only, exclude = (rule, []) if isinstance(rule, list) else (rule['only'], rule.get('except', []))
-    return any(fnmatch(ident, p) for p in only) and not any(fnmatch(ident, p) for p in exclude)
+def applies(cfg, requires, ident):
+    """A clip is authored into a model that has every capability tag in `requires` (a tag is a recipe group)."""
+    for tag in requires:
+        rule = cfg['groups'][tag]
+        only, exclude = (rule, []) if isinstance(rule, list) else (rule['only'], rule.get('except', []))
+        if not (any(fnmatch(ident, p) for p in only) and not any(fnmatch(ident, p) for p in exclude)): return False
+    return True
 
 
 def variant(c, ident):
@@ -1916,7 +1919,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
     hat = runpy.run_path(str(Path(__file__).resolve().parent/'hat.py'))
     for name in cfg['clips']:
         base = resolve(cfg['clips'], name)
-        if 'library_only' in cfg['clips'][name] or not applies(cfg, base['applies'], ident): continue  # library_only: authored, no runtime track
+        if 'library_only' in cfg['clips'][name] or not applies(cfg, base['requires'], ident): continue  # library_only: authored, no runtime track
         c = variant(base, ident)
         if c.get('motion', name) == 'rump_dance': c = dance_pose_keys(c)
         if cache:

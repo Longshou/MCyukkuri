@@ -47,10 +47,10 @@ def snippet(path, line):
 
 
 def action_ids():
-    """YukkuriAction constant name -> (clip id, seconds, loop, line), read from the enum text."""
+    """YukkuriAction constant name -> (clip id, line), read from the enum text (the enum stores no length or loop any more)."""
     text = (D.PKG/'entity/YukkuriAction.java').read_text(encoding='utf-8')
-    return {m.group(1): (m.group(2), float(m.group(3)), m.group(4) == 'true', text.count('\n', 0, m.start(1))+1)
-            for m in re.finditer(r'\n\s+([A-Z][A-Z0-9_]*)\("(\w+)",\s*([\d.]+),\s*(true|false)\)', text)}
+    return {m.group(1): (m.group(2), text.count('\n', 0, m.start(1))+1)
+            for m in re.finditer(r'\n\s+([A-Z][A-Z0-9_]*)\("(\w+)"\)', text)}
 
 
 def clip_of(site, actions):
@@ -165,25 +165,14 @@ def audit(index, rows):
         '脸、动作、时长都只在 Java 调用里；放映室无法预览', f'reactions 表只有 {len(reactions)} 行',
         '这些反应的脸与动作只能进游戏看，无法在预览页核对。', '数据行（补 reactions 行）', ids=no_row[:60]))
 
-    # 4. YukkuriAction table against the clip data
+    # 4. YukkuriAction clips the clip data does not author (the enum stores no length or loop; ClipMarkers answers one second)
     table = D.clip_table()
     action_file = 'src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java'
-    for name, (clip, seconds, loop, at) in actions.items():
+    for name, (clip, at) in actions.items():
         if clip not in table:
             out.append(finding('action-table', 2, f'YukkuriAction.{name}：片段 {clip} 在动作数据里不存在',
-                               f'枚举写死 {seconds:g} 秒', 'ClipMarkers 找不到该片段，按 1 秒计',
-                               '用 action.duration() 的反应和用 ClipMarkers 的演出行长度不一致。', '共享层', action_file, at, [clip]))
-            continue
-        real = table[clip]
-        if abs(real['duration']-seconds) > .02:
-            out.append(finding('action-table', 1, f'YukkuriAction.{name}：枚举 {seconds:g} 秒，片段数据 {real["duration"]:g} 秒',
-                               f'枚举写死时长 {seconds:g} 秒（反应 tick 由它算）', f'ClipMarkers/片段数据 {real["duration"]:g} 秒（演出行时长由它算）',
-                               '动作被截断或空等；同一动作在反应里和演出行里长度不同。', '共享层（枚举不再存时长，读 ClipMarkers）',
-                               action_file, at, [clip]))
-        if real['loop'] != loop:
-            out.append(finding('action-table', 2, f'YukkuriAction.{name}：枚举 loop={str(loop).lower()}，片段数据 loop={str(real["loop"]).lower()}',
-                               f'枚举写死循环标志 {loop}', f'片段数据循环标志 {real["loop"]}', '循环动作被当成单次播放或相反。',
-                               '共享层', action_file, at, [clip]))
+                               '枚举只存片段 ID', 'ClipMarkers 找不到该片段，按 1 秒、不循环计',
+                               '动作的长度与循环取自一个不存在的片段。', '共享层', action_file, at, [clip]))
 
     # 5. rows whose clip is missing from the clip data (counted as one second)
     for r in rows:
@@ -285,10 +274,10 @@ def audit(index, rows):
                        '不在表里的脸按“平常”处理：不参与持续时间随个性偏移、不参与平静回落和 FaceGate 限制。', '共享层（情绪表）', ids=gaps))
 
     # 10. global hard-coded numbers
-    out.append(finding('hardcode-global', 2, '脸的停留时长是 Java 常量 FaceTier（30–60 / 70–130 / 160–320 tick）',
+    out.append(finding('hardcode-global', 2, '脸的停留按 holds.json 三档（30–60 / 70–130 / 160–320 tick）和个性算（已是数据，行还没有 hold 档位字段）',
                        '反应的脸按档位和个性算停留，不读演出行时长', '演出行时长 = 片段长 / tempo',
-                       '放映室里脸跟着演出行的时间线变；游戏里脸按档位持续再回落，两边节奏不同。', '共享层',
-                       'src/main/java/io/github/longshou/mcyukkuri/entity/presentation/FaceTier.java', 14, ['FaceTier']))
+                       '放映室里脸跟着演出行的时间线变；游戏里脸按档位持续再回落，两边节奏不同。', '共享层（行写 hold 档位）',
+                       'standards/yukkuri-library/presentation/holds.json', 1, ['FaceTier']))
     out.append(finding('hardcode-global', 2, '头顶符号：受惊漏尿的 leak_startle 写死为感叹号，符号只在步内前 2 秒显示',
                        'EmoteCue.select：leak_startle 脸 → exclaim；sweat 16 tick；step.seconds < 2 才显示', '演出行 step.emote 字段',
                        '同一符号在放映室按演出行显示，在游戏里受 2 秒窗口和 leak 特例影响。', '共享层',

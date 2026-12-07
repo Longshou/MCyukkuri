@@ -1,25 +1,64 @@
 {
   "format": 1,
-  "note": "Face registry. kind: standard (preset + approval in provenance/standard-expressions.json), derived, adult, corpse, domain. models: only for faces not selectable everywhere. frame_ticks: A frame owner of an A/_b animation, ticks per frame; frame_of: the B frame. open_mouth: swapped for teary_frown while the mouth holds an item. reserved: why a face with no emitter stays. Checked by scripts/check_face_registry.py.",
+  "note": "Face registry. kind: standard (preset + approval in provenance/standard-expressions.json), derived, adult, corpse, domain. models: only for faces not selectable everywhere. frame_ticks: A frame owner of an A/_b animation, ticks per frame; frame_of: the B frame. open_mouth: swapped for teary_frown while the mouth holds an item. reserved: why a face with no emitter stays. family: what the face expresses (families below); situation: the body condition the face is shown in, absent for a face any body may show (situations below); rung: where the face sits on the one scale of how good it looks to feel, -1 (a wail) to 1 (beaming), 0 plain; a B frame (frame_of) has none and follows its A frame. Calming, the FaceGate ceiling and the course ladders read family and rung (Java still reads FaceMood until its tables move here; scripts/check_presentation.py keeps both equal). Checked by scripts/check_face_registry.py and scripts/check_presentation.py.",
   "timing_basis": "项目设计：frame_ticks 逐帧给出时长（tick），与 frames 一一对应。含泪脸 A 帧是泪盈眼眶的停留，B 帧是泪溢出、泪珠顺脸颊流下的短帧：哭喊类 20/10，含泪类 28/12，睡中与虚弱 36/14，发冷 30/12；口水 24/16，哈欠 16/16，睡眠 20/20；激动漏尿流出时三帧各 4（身前尿线的高光逐帧下移），之后 30/10（底部挂着的最后一滴落下）。纯客户端循环。",
+  "families": {
+    "neutral": "neutral, thinking, a plain face",
+    "joy": "delight, satisfaction, pride",
+    "bittersweet": "the one mixed face: tears and a smile",
+    "sad": "sorrow, crying, pain with tears",
+    "anger": "anger, sulk, contempt, envy",
+    "fear": "fright, startle, confusion",
+    "shy": "shame and shyness",
+    "disgust": "distaste, bad taste, loathing",
+    "body": "the body speaking: sleep, yawn, drool, cold",
+    "task": "the face of an act in progress: chewing, licking, drinking, biting",
+    "vacant": "no expression: dazed, dying, dead, shattered"
+  },
+  "situations": {
+    "pinned": "held down or pinned by something",
+    "held": "squeezed or pressed in a grip or against a pane",
+    "struck": "just hit",
+    "dying": "close to death",
+    "dead": "dead body, remains",
+    "stiff": "frozen stiff",
+    "cold": "shivering with cold",
+    "sleep": "asleep",
+    "syndrome": "non-yukkuri syndrome",
+    "shattered": "the face breaking apart",
+    "sukkiri": "the adult pair state (sukkiri)",
+    "adult": "adult-state faces other than sukkiri"
+  },
   "faces": {
     "neutral": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "neutral",
+      "rung": 0
     },
     "open_smile": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.6
     },
     "happy": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.9
     },
     "closed_smile": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.35
     },
     "smug": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.6
     },
     "cry": {
       "kind": "standard",
+      "family": "sad",
+      "rung": -1.0,
       "frame_ticks": [
         20,
         10
@@ -31,6 +70,8 @@
     },
     "teary": {
       "kind": "standard",
+      "family": "sad",
+      "rung": -0.6,
       "frame_ticks": [
         28,
         12
@@ -42,6 +83,8 @@
     },
     "drool": {
       "kind": "standard",
+      "family": "body",
+      "rung": 0,
       "frame_ticks": [
         24,
         16
@@ -52,16 +95,24 @@
       "frame_of": "drool"
     },
     "confused": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "fear",
+      "rung": 0
     },
     "confused_small": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.3
     },
     "blank_confused": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "fear",
+      "rung": 0
     },
     "teary_smile": {
       "kind": "standard",
+      "family": "bittersweet",
+      "rung": 0,
       "frame_ticks": [
         28,
         12
@@ -73,6 +124,8 @@
     },
     "yawn": {
       "kind": "standard",
+      "family": "body",
+      "rung": 0,
       "frame_ticks": [
         16,
         16
@@ -84,6 +137,9 @@
     },
     "sleep": {
       "kind": "standard",
+      "family": "body",
+      "situation": "sleep",
+      "rung": 0,
       "frame_ticks": [
         20,
         20
@@ -95,6 +151,9 @@
     },
     "teary_sleep": {
       "kind": "standard",
+      "family": "body",
+      "situation": "sleep",
+      "rung": 0,
       "frame_ticks": [
         36,
         14
@@ -106,6 +165,8 @@
     },
     "squeezed_frown": {
       "kind": "standard",
+      "family": "sad",
+      "rung": -0.8,
       "frame_ticks": [
         20,
         10
@@ -116,28 +177,45 @@
       "frame_of": "squeezed_frown"
     },
     "waking": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "body",
+      "rung": 0
     },
     "puff": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.4
     },
     "angry": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.5
     },
     "puff_open": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.4
     },
     "puff_teary": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.8
     },
     "surprise": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.3
     },
     "look_down": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "fear",
+      "rung": 0
     },
     "pin_cry": {
       "kind": "standard",
+      "family": "sad",
+      "situation": "pinned",
+      "rung": -1.0,
       "frame_ticks": [
         20,
         10
@@ -150,6 +228,9 @@
     },
     "tongue_cry": {
       "kind": "standard",
+      "family": "sad",
+      "situation": "pinned",
+      "rung": -0.9,
       "frame_ticks": [
         20,
         10
@@ -162,10 +243,15 @@
     },
     "dead_tongue": {
       "kind": "standard",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "reserved": "authored dead-body face kept; no emitter yet"
     },
     "blank_cry": {
       "kind": "standard",
+      "family": "sad",
+      "rung": -1.0,
       "frame_ticks": [
         20,
         10
@@ -177,10 +263,14 @@
       "frame_of": "blank_cry"
     },
     "squeezed_cry_tears": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.8
     },
     "teary_pant": {
       "kind": "standard",
+      "family": "sad",
+      "rung": -0.6,
       "frame_ticks": [
         28,
         12
@@ -191,17 +281,25 @@
       "frame_of": "teary_pant"
     },
     "dull": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "vacant",
+      "rung": 0
     },
     "flushed_smile": {
       "kind": "standard",
+      "family": "joy",
+      "rung": 0,
       "open_mouth": true
     },
     "flushed_tongue": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0
     },
     "teary_tongue": {
       "kind": "standard",
+      "family": "sad",
+      "rung": -0.6,
       "frame_ticks": [
         28,
         12
@@ -212,10 +310,14 @@
       "frame_of": "teary_tongue"
     },
     "endure": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "sad",
+      "rung": 0
     },
     "horrified": {
       "kind": "standard",
+      "family": "fear",
+      "rung": -0.8,
       "frame_ticks": [
         20,
         10
@@ -228,6 +330,8 @@
     },
     "side_teary": {
       "kind": "standard",
+      "family": "sad",
+      "rung": -0.3,
       "frame_ticks": [
         28,
         12
@@ -238,18 +342,28 @@
       "frame_of": "side_teary"
     },
     "down_angry": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.3
     },
     "dry_dead": {
       "kind": "standard",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "reserved": "dry-dead corpse/withered face art kept; no emitter yet (art fixed in wp-face-curate)"
     },
     "squashed": {
       "kind": "standard",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "reserved": "authored crushed face kept; no emitter yet"
     },
     "teary_frown": {
       "kind": "standard",
+      "family": "sad",
+      "rung": -0.6,
       "frame_ticks": [
         28,
         12
@@ -261,6 +375,8 @@
     },
     "open_drool": {
       "kind": "standard",
+      "family": "body",
+      "rung": 0,
       "frame_ticks": [
         24,
         16
@@ -271,10 +387,14 @@
       "frame_of": "open_drool"
     },
     "landing": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "task",
+      "rung": 0
     },
     "open_cry": {
       "kind": "standard",
+      "family": "sad",
+      "rung": -1.0,
       "frame_ticks": [
         20,
         10
@@ -286,29 +406,46 @@
       "frame_of": "open_cry"
     },
     "pursed": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "task",
+      "rung": 0
     },
     "chewing": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "task",
+      "rung": 0
     },
     "chewing_closed": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "task",
+      "rung": 0
     },
     "bad_taste_small": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "disgust",
+      "rung": 0
     },
     "bad_taste_closed": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "disgust",
+      "rung": 0
     },
     "angry_stare": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.5
     },
     "blank_happy": {
       "kind": "standard",
+      "family": "vacant",
+      "rung": 0,
       "reserved": "authored blank smile kept (author_sukkiri_faces.py builds on its preset); no emitter since the broken mind holds non_yukkuri_rave"
     },
     "cold": {
       "kind": "standard",
+      "family": "body",
+      "situation": "cold",
+      "rung": 0,
       "frame_ticks": [
         30,
         12
@@ -319,18 +456,29 @@
       "frame_of": "cold"
     },
     "pressed_teary": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "sad",
+      "situation": "held",
+      "rung": -0.6
     },
     "pressed_cry": {
       "kind": "standard",
+      "family": "sad",
+      "situation": "held",
+      "rung": -0.9,
       "open_mouth": true
     },
     "licking": {
       "kind": "standard",
+      "family": "task",
+      "rung": 0,
       "reserved": "authored licking face kept; no emitter yet"
     },
     "dying": {
       "kind": "standard",
+      "family": "vacant",
+      "situation": "dying",
+      "rung": 0,
       "frame_ticks": [
         36,
         14
@@ -342,14 +490,23 @@
       "frame_of": "dying"
     },
     "old_dead": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0
     },
     "dying_blank": {
       "kind": "standard",
+      "family": "vacant",
+      "situation": "dying",
+      "rung": 0,
       "reserved": "dying-state face art (user fixed in wp-face-curate) kept for the last-words state; the arbiter shows blank_cry until a dying emitter is designed"
     },
     "dying_closed": {
       "kind": "standard",
+      "family": "vacant",
+      "situation": "dying",
+      "rung": 0,
       "frame_ticks": [
         36,
         14
@@ -361,92 +518,163 @@
       "frame_of": "dying_closed"
     },
     "satisfied": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.3
     },
     "blank_frown": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.5
     },
     "impact": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "sad",
+      "situation": "struck",
+      "rung": 0
     },
     "impact_teary": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "sad",
+      "situation": "struck",
+      "rung": -0.8
     },
     "flick_dull": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "vacant",
+      "situation": "struck",
+      "rung": 0
     },
     "sleepy": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "body",
+      "rung": 0
     },
     "sukkiri_squeeze": {
       "kind": "standard",
+      "family": "sad",
+      "situation": "sukkiri",
+      "rung": 0,
       "open_mouth": true
     },
     "sukkiri_dazed": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "vacant",
+      "situation": "sukkiri",
+      "rung": 0
     },
     "sukkiri_smug": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "situation": "sukkiri",
+      "rung": 0
     },
     "sukkiri_grin": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "situation": "sukkiri",
+      "rung": 0
     },
     "sukkiri_manic": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "situation": "sukkiri",
+      "rung": 0
     },
     "sukkiri_tender": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "situation": "sukkiri",
+      "rung": 0
     },
     "sneer": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "anger",
+      "rung": 0
     },
     "envy": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "anger",
+      "rung": 0
     },
     "hmph": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.3
     },
     "ashamed": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "shy",
+      "rung": -0.3
     },
     "sparkle": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.9
     },
     "shattered": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "vacant",
+      "situation": "shattered",
+      "rung": 0
     },
     "shattered_fade": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "vacant",
+      "situation": "shattered",
+      "rung": 0
     },
     "pressed_hidden": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "vacant",
+      "situation": "held",
+      "rung": 0
     },
     "drink_lap": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "task",
+      "rung": 0
     },
     "thinking": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "neutral",
+      "rung": 0
     },
     "shy_peek": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "shy",
+      "rung": 0
     },
     "distaste_grimace": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "disgust",
+      "rung": 0
     },
     "distaste_bleh": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "disgust",
+      "rung": 0
     },
     "distaste": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "disgust",
+      "rung": 0
     },
     "fierce": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.6
     },
     "frozen": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "body",
+      "situation": "stiff",
+      "rung": 0
     },
     "glazed_teary": {
       "kind": "standard",
+      "family": "sad",
+      "rung": 0,
       "frame_ticks": [
         28,
         12
@@ -457,10 +685,15 @@
       "frame_of": "glazed_teary"
     },
     "non_yukkuri_rave": {
-      "kind": "standard"
+      "kind": "standard",
+      "family": "vacant",
+      "situation": "syndrome",
+      "rung": 0
     },
     "afraid": {
       "kind": "derived",
+      "family": "fear",
+      "rung": -0.6,
       "builder": "standards/yukkuri-library/expressions/derived/faces.py",
       "models": [
         "alice",
@@ -491,6 +724,8 @@
     },
     "sad": {
       "kind": "derived",
+      "family": "sad",
+      "rung": 0,
       "builder": "standards/yukkuri-library/expressions/derived/faces.py",
       "models": [
         "alice",
@@ -521,6 +756,8 @@
     },
     "leak_flow": {
       "kind": "derived",
+      "family": "body",
+      "rung": 0,
       "builder": "standards/yukkuri-library/expressions/derived/faces.py",
       "models": [
         "alice",
@@ -551,6 +788,8 @@
     },
     "leak_startle": {
       "kind": "derived",
+      "family": "fear",
+      "rung": 0,
       "builder": "standards/yukkuri-library/expressions/derived/faces.py",
       "models": [
         "alice",
@@ -581,6 +820,8 @@
     },
     "cheek_puff": {
       "kind": "derived",
+      "family": "anger",
+      "rung": -0.4,
       "builder": "scripts/export_motion_corrections.py",
       "models": [
         "alice",
@@ -611,6 +852,9 @@
     },
     "alice_agitated": {
       "kind": "adult",
+      "family": "fear",
+      "situation": "adult",
+      "rung": 0,
       "models": [
         "myon",
         "myon_redeye"
@@ -619,6 +863,9 @@
     },
     "state_recover": {
       "kind": "adult",
+      "family": "neutral",
+      "situation": "adult",
+      "rung": 0,
       "builder": "scripts/export_adult_states.py",
       "models": [
         "alice",
@@ -628,6 +875,8 @@
     },
     "biting": {
       "kind": "domain",
+      "family": "task",
+      "rung": 0,
       "models": [
         "flandre",
         "remilia"
@@ -635,6 +884,9 @@
     },
     "remains_burned": {
       "kind": "corpse",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "builder": "standards/yukkuri-library/drafts/remains/build.py",
       "models": [
         "alice",
@@ -652,6 +904,9 @@
     },
     "remains_crushed": {
       "kind": "corpse",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "builder": "standards/yukkuri-library/drafts/remains/build.py",
       "models": [
         "alice",
@@ -669,6 +924,9 @@
     },
     "remains_dissolving": {
       "kind": "corpse",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "builder": "standards/yukkuri-library/drafts/remains/build.py",
       "models": [
         "alice",
@@ -686,6 +944,9 @@
     },
     "remains_drowned": {
       "kind": "corpse",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "builder": "standards/yukkuri-library/drafts/remains/build.py",
       "models": [
         "alice",
@@ -703,6 +964,9 @@
     },
     "remains_frozen": {
       "kind": "corpse",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "builder": "standards/yukkuri-library/drafts/remains/build.py",
       "models": [
         "alice",
@@ -720,6 +984,9 @@
     },
     "remains_natural": {
       "kind": "corpse",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "builder": "standards/yukkuri-library/drafts/remains/build.py",
       "models": [
         "alice",
@@ -737,6 +1004,9 @@
     },
     "remains_sick": {
       "kind": "corpse",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "builder": "standards/yukkuri-library/drafts/remains/build.py",
       "models": [
         "alice",
@@ -754,6 +1024,9 @@
     },
     "remains_starved": {
       "kind": "corpse",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "builder": "standards/yukkuri-library/drafts/remains/build.py",
       "models": [
         "alice",
@@ -771,6 +1044,9 @@
     },
     "remains_violent": {
       "kind": "corpse",
+      "family": "vacant",
+      "situation": "dead",
+      "rung": 0,
       "builder": "standards/yukkuri-library/drafts/remains/build.py",
       "models": [
         "alice",

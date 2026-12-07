@@ -1,4 +1,4 @@
-"""Export presentation rows; --check validates references and byte-for-byte freshness."""
+"""Export presentation rows and the face hold bands (holds.json); --check validates references and byte-for-byte freshness."""
 import argparse
 import json
 import math
@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
 SOURCE = ROOT/'standards/yukkuri-library/presentation/moments.json'
 TARGET = ASSETS/'yukkuri_presentation/moments.json'
+HOLDS_SOURCE = ROOT/'standards/yukkuri-library/presentation/holds.json'
+HOLDS_TARGET = ASSETS/'yukkuri_presentation/holds.json'
 
 
 def read(path):
@@ -59,18 +61,39 @@ def validate(data):
     return data
 
 
+def validate_holds(data):
+    """Three bands in ascending order that do not overlap, each with a tail; a calming window that can be clamped."""
+    previous = 0
+    for name in ('SHORT', 'MEDIUM', 'LONG'):
+        band = data['tiers'][name]
+        if not previous < band['lo'] < band['hi']:
+            raise ValueError(f'holds {name}: bands must be ascending and not overlap')
+        if band['tail'] <= 0:
+            raise ValueError(f'holds {name}: tail must be positive')
+        previous = band['hi']
+    fade = data['fade']
+    if not 0 < fade['share'] <= 1 or not 0 < fade['min'] <= fade['max']:
+        raise ValueError('holds fade: share in (0,1], 0 < min <= max')
+    return data
+
+
+def emit(path, data, check):
+    encoded = (json.dumps(data, ensure_ascii=False, separators=(',', ':'))+'\n').encode('utf-8')
+    if check:
+        if path.read_bytes() != encoded:
+            raise ValueError(f'Outdated {path.name} runtime; run scripts/export_moments.py')
+    else:
+        path.write_bytes(encoded)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     data = validate(read(SOURCE))
-    encoded = (json.dumps(data, ensure_ascii=False, separators=(',', ':'))+'\n').encode('utf-8')
-    if args.check:
-        if TARGET.read_bytes() != encoded:
-            raise ValueError('Outdated moments runtime; run scripts/export_moments.py')
-    else:
-        TARGET.write_bytes(encoded)
-    print(f'Moments: {len(data["moments"])} rows '+('verified' if args.check else 'exported'))
+    emit(TARGET, data, args.check)
+    emit(HOLDS_TARGET, validate_holds(read(HOLDS_SOURCE)), args.check)
+    print(f'Moments: {len(data["moments"])} rows and the hold bands '+('verified' if args.check else 'exported'))
 
 
 if __name__ == '__main__':
