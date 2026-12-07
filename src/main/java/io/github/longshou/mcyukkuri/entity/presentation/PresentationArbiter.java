@@ -175,7 +175,10 @@ public final class PresentationArbiter {
                 : StateOverrides.bypass(source);
         physicalNow = exempt || takeover;
         // A face that resolves the remembered low in the body's favour (the triumph of the quarrel it was angry about) is not held back.
-        boolean resolved = gate.low(now, temper) < 1 && PresentationFit.resolves(PresentationFit.RULES, gate.lowMood().name(), want);
+        // A small joy the body's own reaction asks for (a forgiven pet's closed smile) is the first step up after a hurt (T1); stronger
+        // joy still climbs the ladder.
+        boolean resolved = gate.low(now, temper) < 1 && (PresentationFit.resolves(PresentationFit.RULES, gate.lowMood().name(), want)
+                || PresentationFit.firstStep(PresentationFit.RULES, want) && want.equals(e.presentedFace()));
         String shown = gate.limit(want, feeds, physicalNow || resolved, now, temper);
         if (!shown.equals(want))
             GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}",

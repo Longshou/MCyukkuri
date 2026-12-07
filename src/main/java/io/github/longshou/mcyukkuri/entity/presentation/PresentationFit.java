@@ -43,7 +43,8 @@ public final class PresentationFit {
                         int[] minHold, int holdFrom, int riseInto, int riseFrom, int riseWindow, Map<String, String> riseSteps, int riseHold,
                         int crossFrom, int crossWindow, int bridgeMax, int bridgeHold, Map<String, String> courseKinds,
                         Map<String, Integer> course, Map<String, String> cites, Set<String> tearFamilies, int tearsFrom, String floor,
-                        String bridge, Map<String, String> variants, Map<String, Set<String>> gateResolves) {
+                        String bridge, Map<String, String> variants, Map<String, Set<String>> gateResolves,
+                        String firstStepFamily, int firstStepIntensity) {
         boolean sudden(Face face) { return face.tags.stream().anyMatch(sudden::contains); }
         /** The pole of a face's family (transitions.json places every family). */
         String pole(Face face) { return poles.get(face.family); }
@@ -86,6 +87,16 @@ public final class PresentationFit {
         Face face = r.faces.get(faceId);
         Set<String> tags = r.gateResolves.get(mood);
         return face != null && tags != null && face.tags.stream().anyMatch(tags::contains);
+    }
+
+    /**
+     * Whether {@code faceId} is the first step up after a hurt (transitions.json gate.first_step, T1: a good thing first shows plain or a
+     * small joy): a face of that family no stronger than that intensity, which the gate lets through when the body's own reaction asks
+     * for it.
+     */
+    public static boolean firstStep(Rules r, String faceId) {
+        Face face = r.faces.get(faceId);
+        return face != null && face.family.equals(r.firstStepFamily) && face.intensity <= r.firstStepIntensity;
     }
 
     /** Whether {@code faceId} shows a bad feeling (a face of the negative pole: sad, angry, afraid, disgusted). */
@@ -456,7 +467,8 @@ public final class PresentationFit {
                 cross.get("from").getAsInt(), cross.get("window").getAsInt(), cross.get("bridge_max").getAsInt(),
                 cross.get("bridge_hold").getAsInt(), stringMap(course.getAsJsonObject("kinds")), Map.copyOf(stages),
                 stringMap(root.getAsJsonObject("cites")), Set.copyOf(strings(tears.getAsJsonArray("families"))), tears.get("from").getAsInt(),
-                step.get("floor").getAsString(), step.get("bridge").getAsString(), Map.copyOf(variants), resolvesOf(root.getAsJsonObject("gate_resolves")));
+                step.get("floor").getAsString(), step.get("bridge").getAsString(), Map.copyOf(variants), resolvesOf(root.getAsJsonObject("gate_resolves")),
+                root.getAsJsonObject("gate_first_step").get("family").getAsString(), root.getAsJsonObject("gate_first_step").get("intensity").getAsInt());
     }
 
     private static Map<String, Set<String>> resolvesOf(JsonObject object) {

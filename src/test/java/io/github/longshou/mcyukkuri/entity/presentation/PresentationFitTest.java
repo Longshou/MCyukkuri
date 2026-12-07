@@ -96,7 +96,7 @@ class PresentationFitTest {
         return new Rules(R.faces(), R.situations(), R.clips(), R.tagFamily(), R.tagFits(), entries, R.poles(), R.sudden(), R.minHold(),
                 R.holdFrom(), R.riseInto(), R.riseFrom(), R.riseWindow(), R.riseSteps(), R.riseHold(), R.crossFrom(), R.crossWindow(),
                 R.bridgeMax(), R.bridgeHold(), R.courseKinds(), R.course(), R.cites(), R.tearFamilies(), R.tearsFrom(), R.floor(), R.bridge(),
-                R.variants(), R.gateResolves());
+                R.variants(), R.gateResolves(), R.firstStepFamily(), R.firstStepIntensity());
     }
 
     @Test void anEntryOpensWithAFaceThatFitsItsCause() {
@@ -123,6 +123,13 @@ class PresentationFitTest {
         assertTrue(PresentationFit.resolves(R, "ANGRY", "smug"), "the winner of the quarrel it was angry about may gloat");
         assertFalse(PresentationFit.resolves(R, "SAD", "smug"), "a cry is not resolved by a gloat");
         assertFalse(PresentationFit.resolves(R, "ANGRY", "happy"));
+    }
+
+    @Test void aSmallJoyIsTheFirstStepUpAfterAHurt() {
+        assertTrue(PresentationFit.firstStep(R, "closed_smile"), "a forgiven pet's closed smile is the first step up (T1)");
+        assertTrue(PresentationFit.firstStep(R, "satisfied"));
+        assertFalse(PresentationFit.firstStep(R, "happy"), "a stronger joy still climbs the ladder");
+        assertFalse(PresentationFit.firstStep(R, "pursed"), "only the joy family");
     }
 
     @Test void aClipThatCannotCarryTheFaceGivesWay() {
