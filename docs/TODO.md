@@ -13,6 +13,7 @@
 | 工具：动作待审合集与可读演出脚本 | `.worktrees/wp-demo-digest` | scripts/demo_record.py, scripts/preview.py (inbox), trace fields in entity (face source / performance row), EmotionCourse stage log |
 | 基建：组装式演出数据模型（原子／组装／表情标签与程度／专属／过渡规则）与分类闸门 | `.worktrees/wp-perf-schema` | standards/yukkuri-library/expressions/registry.json, standards/yukkuri-library/motions/*, standards/yukkuri-library/presentation/*, scripts/check_presentation.py, scripts/check_tiers, entity/presentation, mind/EmotionCourse |
 | 修复：帽船上的个体浮空（boat_toilet、rump_dance_boat）与衔接生硬 | `.worktrees/wp-boat-seat` | aquatic/* (seat/ferry), entity rider offset, client hat-boat render offset |
+| 文档：演出审查官角色与演出准则；12-08 待看反馈入待办 | `.worktrees/wp-perf-rules` | docs/PERFORMANCE_RULES.md, docs/roles/performance-auditor.md, AGENTS.md, docs/roles/lead.md, docs/TODO.md |
 
 ## 计划与优先级（12-05）
 
