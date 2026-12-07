@@ -1291,8 +1291,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 stop(); return;
             }
             // A repeat push starts from the ground after the last one, but the stand is reached with the flight steering the first
-            // approach used (and deliver() uses): steered on foot it crept on and stalled short of the stand with no log.
-            if (shelfApproach(destination) != null) { animal.setPredatorFlying(true); flyToFeet(destination, true); }
+            // approach used (and deliver() uses): steered on foot it crept on and stalled short of the stand with no log. Only
+            // while still away from the stand: taking off again on the stand itself flips flight mode every tick (touch down,
+            // lift off, touch down) and the body never settles to face the remains.
+            if (shelfApproach(destination) != null) {
+                if (!SurfaceApproach.at(animal, destination)) animal.setPredatorFlying(true);
+                flyToFeet(destination, true);
+            }
             else {
                 GameplayLog.limited(animal, "predator", "pad_drop_route", 200,
                         "leftovers refused reason=no_clear_shelf_route pad={} stand={}", pad, destination);
