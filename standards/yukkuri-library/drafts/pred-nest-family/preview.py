@@ -313,6 +313,30 @@ def _support_2x2():
     ]
 
 
+# Real seating math (life/NestLayout.choose on NestResting.PREDATOR_AERIE with CareBlockEntity.aerieReservedSeats; same numbers as
+# NestLayoutTest.motherFatherAndTwoRedYoungFitInEveryArrivalOrder). Units: 1/16 block from the shared corner. Adults (.80 wide) sit on
+# the two opposite sides (+-0.58 blocks), dependent young (.40 wide) in the middle band (+-0.66 blocks on the other axis); every
+# sleeper faces the nest centre (FamilyNest.tick's one shared write point).
+ADULT_SIDE_U = 0.58 * 16
+YOUNG_BAND_U = 0.66 * 16
+# Production-logged seats of two share=0 newborns (scale .18, pred_family_night smoke): (+-0.06, +-0.18) blocks.
+NEWBORN_SEATS_U = [(1.0, -2.9), (1.0, 2.9)]
+
+
+def _face_centre_yaw(x, z):
+    """Preview yaw that points a body at (x, z) toward the nest centre; fwd = (-sin yaw, -cos yaw) in (x, z)."""
+    return math.degrees(math.atan2(x, z))
+
+
+def _family(young_scale, young_seats):
+    items = []
+    for who, x in (('remilia', -ADULT_SIDE_U), ('flandre', ADULT_SIDE_U)):
+        items.append((f'yukpose:{who}:sleep:idle', 8, x, 3.0, 0.0, 1.0, _face_centre_yaw(x, 0.0)))
+    for who, (x, z) in zip(('remilia', 'flandre'), young_seats):
+        items.append((f'yukpose:{who}:sleep:idle', 8, x, 3.0, z, young_scale, _face_centre_yaw(x, z)))
+    return items
+
+
 def render_all(out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
     src = AerieScene(ROOT)
@@ -348,13 +372,10 @@ def render_all(out_dir: Path):
     fam_babies = [
         *sup,
         aerie,
-        ('yukpose:remilia:sleep:idle', 8, -8.8, 3.0, 0.0, 1.0, -95),
-        ('yukpose:flandre:sleep:idle', 8, 8.8, 3.0, 0.0, 1.0, -100),
-        ('yukpose:remilia:sleep:idle', 8, -0.5, 3.0, -6.5, 0.18, -145),
-        ('yukpose:flandre:sleep:idle', 8, -0.5, 3.0, 6.5, 0.18, -155),
+        *_family(0.5, [(0.0, -YOUNG_BAND_U), (0.0, YOUNG_BAND_U)]),
     ]
-    p2_iso, _ = _panel(src, fam_babies, '真比例全家同睡（母蕾米内向护雏＋父芙兰朝外警戒＋2 赤油，收翅）', (640, 500), ppu=11.0, az=48, el=30)
-    p2_top, _ = _panel(src, fam_babies, '俯视睡位验证（收翅贴沿零穿模，双亲与赤油间距充裕）', (520, 500), ppu=9.8, az=8, el=84)
+    p2_iso, _ = _panel(src, fam_babies, '真比例全家同睡（双亲在两侧、脸朝巢心夹角相对，2 只 0.40 宽赤油居中，收翅）', (640, 500), ppu=11.0, az=48, el=30)
+    p2_top, _ = _panel(src, fam_babies, '俯视睡位验证（真实睡位数学：双亲 ±0.58、赤油 ±0.66）', (520, 500), ppu=9.8, az=8, el=84)
     _hstack([p2_iso, p2_top]).save(out_dir / 'family_sleep_babies.png')
 
     # ------------------------------------------------------------------
@@ -366,10 +387,7 @@ def render_all(out_dir: Path):
     fam_juvs = [
         *sup,
         aerie,
-        ('yukpose:remilia:sleep:idle', 8, -8.8, 3.0, 0.0, 1.0, -95),
-        ('yukpose:flandre:sleep:idle', 8, 8.8, 3.0, 0.0, 1.0, -100),
-        ('yukpose:remilia:sleep:idle', 8, -0.5, 3.0, -9.7, 0.42, -145),
-        ('yukpose:flandre:sleep:idle', 8, -0.5, 3.0, 9.7, 0.42, -155),
+        *_family(0.18, NEWBORN_SEATS_U),
     ]
     preg_guard = [
         *sup,
@@ -381,8 +399,8 @@ def render_all(out_dir: Path):
         ('yukpose:remilia:sleep:idle:1.0', 8, 0.0, 3.0, 0.0, 1.0, 165),
         ('yukpose:flandre:neutral:idle', 8, 36.0, 0.0, -8.0, 1.0, -135),
     ]
-    p3_juv, _ = _panel(src, fam_juvs, '成长中子油（0.42×）与双亲同睡（3/4）', (440, 440), ppu=8.2, az=48, el=34)
-    p3_jtop, _ = _panel(src, fam_juvs, '0.42× 俯视间距验证（全员零穿模）', (380, 440), ppu=7.4, az=8, el=84)
+    p3_juv, _ = _panel(src, fam_juvs, '刚出生的小赤油（0.18×）与双亲同睡（3/4）', (440, 440), ppu=8.2, az=48, el=34)
+    p3_jtop, _ = _panel(src, fam_juvs, '0.18× 俯视：小赤油挤在巢心，双亲仍在两侧', (380, 440), ppu=7.4, az=8, el=84)
     p3_preg, _ = _panel(src, preg_guard, '足月孕母（1.17 格宽）居中待产＋父油守旁枝', (500, 440), ppu=6.4, az=22, el=28)
     _hstack([p3_juv, p3_jtop, p3_preg]).save(out_dir / 'family_sleep_juveniles.png')
 
@@ -439,10 +457,7 @@ def render_all(out_dir: Path):
         *fork_logs,
         *canopy_leaves,
         aerie,
-        ('yukpose:remilia:sleep:idle', 8, -8.8, 3.0, 0.0, 1.0, -95),
-        ('yukpose:flandre:sleep:idle', 8, 8.8, 3.0, 0.0, 1.0, -100),
-        ('yukpose:remilia:sleep:idle', 8, -0.5, 3.0, -6.5, 0.18, -145),
-        ('yukpose:flandre:sleep:idle', 8, -0.5, 3.0, 6.5, 0.18, -155),
+        *_family(0.5, [(0.0, -YOUNG_BAND_U), (0.0, YOUNG_BAND_U)]),
     ]
     underside_items = [
         *fork_logs,
@@ -459,9 +474,9 @@ def render_all(out_dir: Path):
         ('nest_alone.png', '1. 2×2 树冠大巢成品与尺寸对比',
          '沿用原版橡木／云杉枝条与自然稻草绿叶贴图（无绳结与打包带），内径扩至 32u 以上以承托全家。'),
         ('family_sleep_babies.png', '2. 真比例全家同睡（双亲＋2 只赤油）',
-         '母油面向幼体护雏、父油面向巢外警戒，双翅沿圆碗切向收拢且与枝壁、赤油均零穿模。'),
-        ('family_sleep_juveniles.png', '3. 成长中子油同睡与足月孕母待产',
-         '两只 0.42× 子油仍可与双亲零穿模同睡；足月孕母（宽 1.17 格）居中待产时父油平滑退守旁枝。'),
+         '按真实睡位数学绘制：双亲睡在两侧、脸朝巢心夹角相对，两只 0.40 宽赤油睡在中间；任何入巢顺序都放得下，第 5 只才溢出。'),
+        ('family_sleep_juveniles.png', '3. 刚出生的小赤油同睡与足月孕母待产',
+         '刚出生的 0.18× 小赤油睡在巢心、双亲仍在两侧；足月孕母（宽 1.17 格）居中待产时父油放不下，改睡巢旁枝，不被逐出。'),
         ('build_stages.png', '4. 四阶段递增共筑外观（1–11 枝巢架 → 第 12 枝完工）',
          '各阶段严格增量叠加，从三枝交叉、底圈横撑、垒高枝壁到收沿初垫，第 12 枝封顶成巢。'),
         ('canopy_context.png', '5. 林冠枝叉实景与悬挑底面',
