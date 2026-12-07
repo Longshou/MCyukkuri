@@ -425,6 +425,10 @@ def print_classes(soft, java):
           f'rows (all faces and clips classified) {len(rows) - len(open_rows)}/{len(rows)}')
     print(f'findings: {len(soft["row_misfits"])} row misfits, {len(soft["entry_misfits"])} entry misfits, '
           f'{len(soft["scope_rows"])} rows outside a scope, {sum(n for ids in java.values() for n in ids.values())} Java literals of a forms-scoped id in {len(java)} files')
+    tag_family = {t: spec[0] for t, spec in F.tag_table(F.vocabulary()).items()}
+    refile = sorted(s for s, e in entries.items() if e.get('tag') in tag_family and tag_family[e['tag']] != e['family'])
+    if refile:
+        print(f'{len(refile)} entries carry a tag of another family than their own (to refile): {", ".join(refile[:20])}')
     reads = {f: row['reads_as'] for f, row in faces.items() if 'reads_as' in row}
     if reads:
         print(f'{len(reads)} faces read as another family than their own (reads_as, for art review): '
