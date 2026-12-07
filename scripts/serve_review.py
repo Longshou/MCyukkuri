@@ -8,6 +8,7 @@ from base64 import b64decode
 import json
 import math
 import re
+import sys
 from threading import Lock, Thread
 from io import BytesIO
 from pose_client import request
@@ -190,7 +191,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Accept-Ranges','bytes')
         super().end_headers()
     def log_message(self,format,*args):
-        if len(args)>1 and str(args[1]) not in ('200','304'):
+        # pythonw (the usual way it runs) has no stderr: writing there raised mid-request and dropped the connection.
+        if sys.stderr is not None and len(args)>1 and str(args[1]) not in ('200','206','304'):
             super().log_message(format,*args)
 
 def warm_playtest():
