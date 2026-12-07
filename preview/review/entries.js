@@ -3,7 +3,7 @@ export const categories = {performances: '演出', models: '模型', props: '道
 export function entryURL(id, model) {
     const params = new URLSearchParams({entry: id});
     if (model) params.set('model', model);
-    return '/.local/previews/player.html?' + params;
+    return './player.html?' + params;
 }
 
 export async function loadEntries() {

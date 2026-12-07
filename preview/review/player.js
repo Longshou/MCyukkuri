@@ -7,6 +7,7 @@ import {mountVerdicts} from './verdicts.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+if (params.get('embed') === '1') document.body.classList.add('embed');
 
 async function pose(payload, packed = false) {
     const response = await fetch('/pose', {
@@ -126,8 +127,9 @@ function showVariants(data, entry, ident) {
     select.value = ident;
     select.onchange = () => {
         const [model, id] = choices.find(([candidate]) => candidate === select.value);
-        const url = new URL(entryURL(id, entry.steps ? model : undefined), location.origin);
+        const url = new URL(entryURL(id, entry.steps ? model : undefined), location.href);
         if ($('paper').checked) url.searchParams.set('paper', '1');
+        if (params.get('embed') === '1') url.searchParams.set('embed', '1');
         location.assign(url);
     };
     $('variant-control').hidden = false;
@@ -437,7 +439,16 @@ loadEntries().then(async data => {
     if (!entry) throw new Error('未找到这个条目。');
     $('title').textContent = entry.title;
     document.title = entry.title + ' · 演出放映室';
-    $('home').href = './index.html?category=' + entry.category;
+    const catHome = {
+        models: ['./wiki/cat/species.html', '种族与形态'],
+        props: ['./wiki/cat/items.html', '物品与方块'],
+        sounds: ['./wiki/sounds/index.html', '声音与台词'],
+        performances: ['./wiki/cat/motions.html', '动作与演出'],
+    };
+    const back = $('cat-back');
+    if (back && catHome[entry.category]) {
+        [back.href, back.textContent] = catHome[entry.category];
+    }
     const detail = entry.speaker ? entry.speaker + ' · ' + entry.detail
         : entry.detail ?? (entry.model && data.models[entry.model].name) ?? categories[entry.category];
     $('detail').textContent = detail;

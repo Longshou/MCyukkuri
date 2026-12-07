@@ -1,4 +1,4 @@
-"""Build the live preview home and catalog; --render also refreshes specialist sheets."""
+"""Build the live preview Wiki workbench and catalog; --render refreshes specialist sheets; --check verifies output."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -11,9 +11,10 @@ import sys
 import build_review_catalog
 import build_preview_library
 from build_player_entries import write_entries
+from build_wiki_pages import build_wiki, check_wiki
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / '.local/previews'
+OUT = Path(os.environ.get('MCYUKKURI_PREVIEWS', ROOT / '.local/previews')).resolve()
 
 
 def font(size):
@@ -78,6 +79,7 @@ def render_specialists(out, node):
 def build(out, node='node', render=False):
     from preview import refresh_inbox
 
+    out = Path(out).resolve()
     catalog = build_review_catalog.catalog()
     build_review_catalog.write(catalog, out/'models')
     refresh_model_thumbs(catalog, out, node, render)
@@ -85,9 +87,9 @@ def build(out, node='node', render=False):
         render_specialists(out, node)
     library = build_preview_library.build(catalog, out)
     data = write_entries(catalog, (entry for entry in library['entries'] if entry['kind'] == 'item'), out)
-    shutil.copy2(ROOT/'preview/hub/index.html', out/'index.html')
     shutil.copy2(ROOT/'preview/review/player.html', out/'player.html')
     refresh_inbox(out, data['entries'])
+    build_wiki(catalog, library, data, out)
     print(out/'index.html')
     return data
 
@@ -96,8 +98,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--render', action='store_true')
     parser.add_argument('--node', default='node')
+    parser.add_argument('--out', help='output directory (default: MCYUKKURI_PREVIEWS or .local/previews)')
+    parser.add_argument('--check', action='store_true',
+                        help='read-only check: parse HTML/JS, resolve every relative link, forbid 127.0.0.1/absolute paths')
     args = parser.parse_args()
-    build(OUT, args.node, args.render)
+    out = Path(args.out).resolve() if args.out else OUT
+    if args.check:
+        errors, summary = check_wiki(out, node=args.node)
+        print(summary)
+        for err in errors[:50]:
+            print(f'ERROR: {err}', file=sys.stderr)
+        if len(errors) > 50:
+            print(f'... and {len(errors) - 50} more errors.', file=sys.stderr)
+        sys.exit(1 if errors else 0)
+    build(out, args.node, args.render)
 
 
 if __name__ == '__main__':

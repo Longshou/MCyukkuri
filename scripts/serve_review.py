@@ -16,12 +16,16 @@ import review_verdicts
 POSE_LOCK=Lock()
 
 ROOT=Path(__file__).resolve().parents[1]
-# The hub and player pages are copied into .local/previews by build_preview_hub.py; serve the tracked sources at those URLs so a
-# stale copy can never pair old markup with the current scripts.
-LIVE_PAGES={'/.local/previews/player.html':ROOT/'preview/review/player.html','/.local/previews/index.html':ROOT/'preview/hub/index.html'}
+# The player page is copied into .local/previews by build_preview_hub.py; serve the tracked source so a stale copy never pairs old
+# markup with current scripts. The generated Wiki home at .local/previews/index.html is preferred when built, falling back to the tracked shell.
+LIVE_PAGES={'/.local/previews/player.html':ROOT/'preview/review/player.html'}
 class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
-        live = LIVE_PAGES.get(unquote(urlsplit(path).path))
+        clean = unquote(urlsplit(path).path)
+        if clean == '/.local/previews/index.html':
+            built = ROOT/'.local/previews/index.html'
+            return str(built if built.is_file() else ROOT/'preview/hub/index.html')
+        live = LIVE_PAGES.get(clean)
         return str(live) if live else super().translate_path(path)
 
     def respond(self, body, status=200, content_type='application/json', headers=()):

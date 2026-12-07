@@ -33,3 +33,6 @@ input[type="range"] { accent-color: var(--accent); max-width: 100%; }
     image-rendering: pixelated;
 }
 #media audio { width: min(100%, 32rem); }
+body.embed .topbar, body.embed h1, body.embed #detail { display: none; }
+body.embed main { width: 100%; margin: 0; padding: .4rem; }
+body.embed #stage { height: clamp(14rem, 58dvh, 26rem); }
