@@ -747,6 +747,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var home = animal.life().homeStand();
         boolean wildAdult = wildAdult();
         boolean roost = wildAdult && needsRoost(home);
+        boolean waitRoom = false;
         // A parent with its own seat in the shared nest goes home to sleep beside the young it rears; only a parent with no seat
         // there keeps provisioning (or roosts on a covered branch, see needsRoost).
         if (home != null && !roost && (hasNestSeat() || provisionChild() == null) && !Task.RETURN.needsLanding(animal.life().energy())
@@ -760,6 +761,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             }
             GameplayLog.limited(animal, "predator", "return_refused", 200, "return home refused reason={} home={} feet={}",
                     feet == null ? "no_free_landing" : !quiet ? "foreign_territory" : "no_departure", home, feet);
+            // Its floor is only covered for now: it waits on a branch beside the nest (perch) instead of giving the night away.
+            waitRoom = wildAdult && feet == null && (level().isNight() || level().isRaining()) && waitsForRoom(home);
         }
         double pressure = animal.onGround() ? nestBuild.framePressure() : 0;
         if (cooldown > 0 && pressure == 0) return false;
@@ -779,7 +782,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (nestWork != Task.NONE) { task = nestWork; return true; }
         }
         if (wildAdult && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed()
-                && (roost || animal.life().energy() >= 35 && !level().isNight() && !level().isRaining())
+                && (roost || waitRoom || animal.life().energy() >= 35 && !level().isNight() && !level().isRaining())
                 && level().getGameTime() >= nextPerchSearch) {
             destination = PerchSearch.find(animal, home == null ? animal.blockPosition() : home, lastPerch, previousPerch, roost);
             nextPerchSearch = level().getGameTime() + 200;
@@ -1443,6 +1446,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return care != null && care.hasRestingPlace(animal.getUUID());
     }
 
+    /** A resident with a seat in its nest, not on that floor, finds no landing there (nestLanding) while a nestmate on the floor is
+     *  still awake: the floor is only covered for now (the young settle on their own seats when they go to sleep), so it waits on a
+     *  branch beside the nest (perch) and flies home the moment the floor has room, instead of giving its night to another plan.
+     *  Once every body on the floor sleeps and it still has no room, waiting changes nothing and it is over. */
+    private boolean waitsForRoom(BlockPos home) {
+        var care = FamilyNest.care(animal);
+        if (home == null || care == null || !care.hasRestingPlace(animal.getUUID()) || atHome(home) || landingFeet(home) != null)
+            return false;
+        return !level().getEntitiesOfClass(YukkuriEntity.class, care.footprint(),
+                body -> body != animal && body.isAlive() && !body.life().isSleeping()).isEmpty();
+    }
+
     private void perch() {
         var pos = BlockPos.containing(destination);
         var admission = landingState(CanopySite.tree(level().getBlockState(pos.below())) && destination.equals(landingFeet(pos)),
@@ -1462,6 +1477,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     pos, animal.life().covered(pos), watchTicks);
         }
         if (admission != ShelfApproach.Landing.TOUCHDOWN) { stop(); return; }
+        boolean dark = level().isNight() || level().isRaining();
+        var home = animal.life().homeStand();
+        boolean waiting = dark && waitsForRoom(home);
         if (ticks % 20 == 0) {
             if (familyMealDue() || groundVisit(groundedChildren(broodPad())) != null) { stop(); return; }
             if (chooseTerritoryWarning()) { start(); return; }
@@ -1473,12 +1491,21 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 start();
                 return;
             }
-            if (pressure > 0 || nestBuild.wantsSurvey() || animal.life().hasUrgentNeed() || animal.life().energy() < 35) {
+            // A tired percher goes to rest, except one already waiting to go home to rest.
+            if (pressure > 0 || nestBuild.wantsSurvey() || animal.life().hasUrgentNeed() || !waiting && animal.life().energy() < 35) {
                 stop(); return;
             }
         }
-        if (level().isNight() || level().isRaining()) {
-            boolean sleep = needsRoost(animal.life().homeStand()) && animal.life().covered(pos) && animal.life().canFatigueRest();
+        if (dark) {
+            if (waiting) {
+                // It keeps watch on its nest from here; the moment its floor has room this ends and canUse flies it home.
+                var centre = FamilyNest.care(animal).centre();
+                animal.getLookControl().setLookAt(centre.x, centre.y, centre.z);
+                GameplayLog.limited(animal, "predator", "return_wait", 200,
+                        "return home waits beside nest reason=no_free_landing home={} perch={}", home, pos);
+                return;
+            }
+            boolean sleep = needsRoost(home) && animal.life().covered(pos) && animal.life().canFatigueRest();
             stop();
             if (sleep) animal.life().roost();
             return;
