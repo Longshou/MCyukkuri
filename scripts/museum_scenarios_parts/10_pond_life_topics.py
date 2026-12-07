@@ -1742,7 +1742,7 @@ def _contest_core(log, prize, level, winner=None, pair=None):
             return 'the sumo push did not come from the verdict winner', None
         if not re.search(rf'\[social\][^\n]*sumo completed prize={prize} winner={won} loser={lost}\b', log):
             return 'the sumo never completed its verdict', None
-        for who, event in ((won, 'sumo_win'), (lost, 'sumo_lose')):
+        for who, event in ((won, win_event), (lost, 'contest_yield_complain')):
             if not spoke(who, event):
                 return f'{who} never spoke {event}', None
     elif level == 'PUFF_DECIDE':

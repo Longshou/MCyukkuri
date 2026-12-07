@@ -143,7 +143,7 @@ ANGRY_EVENTS = {
     'corpse_guard_drive', 'corpse_eater_defiant', 'kin_died_cold',
 }
 SAD_EVENTS = {
-    'hungry', 'famine', 'cold', 'mourn_miss', 'mourn_recall', 'mourn_sob', 'family_died',
+    'hungry', 'famine', 'cold', 'mourn_miss', 'mourn_recall', 'mourn_sob', 'mourn_sob_cold', 'family_died',
     'farewell_cry', 'farewell_say_teary', 'drive_child_tearful', 'driven_farewell',
     'sever_plea', 'sever_grievance', 'sever_farewell', 'sever_look_back',
     'sibling_sever_cry_elder', 'sibling_sever_cry_younger', 'sibling_sever_uneasy', 'plea_sad', 'plea_spare', 'handover_plea',
@@ -229,6 +229,9 @@ OWNER_VARIANT_EMOTIONS = {
     ('badge_show_kind_owner', 'fond'): 'cheerful',
     ('badge_show_kind_owner', 'plain'): 'cheerful',
     ('badge_show_kind_owner', 'wary'): 'neutral',
+    ('badge_taken', 'proud'): 'angry',
+    ('badge_taken', 'cocky'): 'angry',
+    ('badge_taken', 'cry'): 'sad',
 }
 
 SMALL_AND_MORAS = set('っんーゃゅょぁぃぅぇぉ')

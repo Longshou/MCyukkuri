@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
@@ -12,6 +13,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.life.TravelRange;
+import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -785,8 +787,9 @@ public final class DailyLife {
         var leader = current.leader;
         if (!peerNuzzle) current.contact++;
         if (current.contactTicks() == 1) {
-            // The dance is silent: its own faces, and the watchers' answers, carry it.
-            if (current.kind != Kind.DANCE) leader.speak(current.kind == Kind.NUZZLE ? "nuzzle" : current.kind == Kind.SING ? "song" : "exercise");
+            // The dance is silent: its own faces, and the watchers' answers, carry it. Stay silent if distressed/subdued (S1).
+            if (current.kind != Kind.DANCE && calmForLeisureSpeech(leader))
+                leader.speak(current.kind == Kind.NUZZLE ? "nuzzle" : current.kind == Kind.SING ? "song" : "exercise");
             if (current.kind == Kind.NUZZLE && current.companion instanceof PlacedDollEntity) {
                 Performances.play(leader, "joy.quiet_sit", Facts.of(""));
                 leader.keepsake().emitExternalBeat("rub", "closed_smile", "nuzzle", "ground", false, "");
@@ -856,12 +859,20 @@ public final class DailyLife {
         else if (kind == Kind.DANCE) { daily.entertained(30); daily.comfort(5); e.life().spendEnergy(2); }
         else { daily.entertained(30); daily.exercises++; e.life().finishExercise(); }
         e.mind().felt(kind == Kind.NUZZLE ? EmotionEvent.NUZZLED : EmotionEvent.LEISURE_COMPLETED);
-        // The face and the line are separate writes: the line is said even when a running hold refuses the satisfied face.
-        Performances.play(e, "joy.play_content", Facts.of(""));
-        e.speakCue(kind == Kind.NUZZLE ? "nuzzle_done" : "leisure_done");
+        // Only voice a happy leisure-done line when the satisfied face actually held and the speaker is not distressed/subdued (S1).
+        boolean shown = Performances.play(e, "joy.play_content", Facts.of(""));
+        if (shown && calmForLeisureSpeech(e)) e.speakCue(kind == Kind.NUZZLE ? "nuzzle_done" : "leisure_done");
         GameplayLog.limited(e,"daily","completed."+kind,1200,
                 "session result kind={} affectionNeed={} -> {} boredom={} -> {} energy={} -> {} exerciseReliefTicks={}",
                 kind,affectionBefore,daily.affection,boredomBefore,daily.boredom,energyBefore,e.life().energy(),e.life().exerciseReliefTicks());
+    }
+
+    private static boolean calmForLeisureSpeech(YukkuriEntity e) {
+        if (e.mind().feeling().subdued() || e.isPanicking() || e.body().weak()
+                || e.body().condition().needsPainExpression() || e.life().spicyTicks() > 0) return false;
+        if (!e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING) return false;
+        String face = e.getExpressionId();
+        return FaceMood.valence(face) >= 0 && !"pursed".equals(face);
     }
     public void stop() { stop(true); }
     private void stop(boolean log) {

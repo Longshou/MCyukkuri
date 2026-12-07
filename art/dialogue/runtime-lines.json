@@ -6908,8 +6908,7 @@
       "japanese": "うー、少し動いて遊ぶのだ。一緒にどう？",
       "chinese": "呜——活动一下玩一玩咚。要一起来吗？",
       "events": [
-        "toy",
-        "exercise"
+        "toy"
       ],
       "origin": "project-original",
       "source": {
@@ -7549,8 +7548,7 @@
       "japanese": "うー、あしょぼ！ いっちょ！",
       "chinese": "呜——玩玩吧！一起！",
       "events": [
-        "toy",
-        "exercise"
+        "toy"
       ],
       "origin": "project-original",
       "source": {

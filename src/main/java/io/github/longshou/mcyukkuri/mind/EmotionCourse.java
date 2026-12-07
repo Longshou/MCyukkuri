@@ -866,9 +866,10 @@ public final class EmotionCourse {
         }
         // The puff and its line are a display for someone; alone it sulks wordlessly.
         if (kind == Kind.RAGE && !fumes()) return true;
-        // Grief for a thing (a lost ornament) has no companion to sob for: only the face shows it.
+        // Grief for a thing (a lost ornament) or a non-bereavement slight has no lost companion to sob for: only the face shows it.
+        // Cold-specific mourning wording only runs when the mourner itself feels cold.
         String event = switch (kind) {
-            case GRIEF -> about == null ? "" : peak ? "mourn_sob" : "mourn_miss";
+            case GRIEF -> origin != EmotionEvent.KIN_LOST || about == null ? "" : peak ? (entity.life().temperature().cold() ? "mourn_sob_cold" : "mourn_sob") : "mourn_miss";
             case TERROR -> terrorWords(peak);
             case RAGE -> peak ? "fume" : "sulk_huff";
             case JOY -> peak ? "glow" : "glow_hum";
@@ -878,7 +879,7 @@ public final class EmotionCourse {
         if (kind == Kind.JOY && !peak && joyDances())
             return Performances.play(entity, "joy.worry_to_joy", Facts.of(event));
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
-        return entity.showReaction(event.equals("mourn_sob") ? "cry" : stageFace(), event, FaceTier.Tier.MEDIUM);
+        return entity.showReaction(event.equals("mourn_sob") || event.equals("mourn_sob_cold") ? "cry" : stageFace(), event, FaceTier.Tier.MEDIUM);
     }
 
     /** "Has it gone?" asks after a threat; fear of one's own mold, burn or wound has none, so only the shaking is spoken. */

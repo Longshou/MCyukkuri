@@ -225,13 +225,18 @@ final class LeadFollow {
         String face = winded ? (bold ? "squeezed_frown" : "teary_pant")
                 : scared ? "horrified" : bold ? "fierce" : "teary";
         String line = winded ? "lead_struggle_tired" : "lead_struggle";
+        String style = switch (face) {
+            case "fierce" -> "proud";
+            case "horrified", "teary", "teary_pant" -> "timid";
+            default -> "plain";
+        };
         double resist = LeadPace.resist(personality.friendliness());
         int ticks = LeadPace.boutTicks(reserve);
         int said = animal.speechSequence();
         // Only once its own earlier leash line has finished and rested: the first bout starts inside the snap-on answer, which it
         // must not cut.
         if (now >= animal.speechEnd() + 20) clearOwnLine();
-        if (!animal.showReaction(YukkuriAction.STRUGGLE, face, line, ticks, FaceTier.Tier.MEDIUM)) return;
+        if (!animal.showReaction(YukkuriAction.STRUGGLE, face, line, ticks, FaceTier.Tier.MEDIUM, null, style)) return;
         noteOwnLine(said);
         animal.beat("lead_struggle", face, line);
         double elastic = LeadPace.ELASTIC;

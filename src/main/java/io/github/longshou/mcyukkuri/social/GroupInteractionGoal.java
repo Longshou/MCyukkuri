@@ -322,7 +322,12 @@ public final class GroupInteractionGoal extends Goal {
         winner.showWithDeferredLine(YukkuriAction.SUMO_WIN, YukkuriAction.SUMO_WIN.durationTicks(), "smug", "sumo_win", FaceTier.Tier.MEDIUM, 2,
                 res -> GameplayLog.event(winner, "social", "sumo speech role=winner event=sumo_win spoken={}", res.spoken()));
         loser.beat("sumo_push_out", endFace, "sumo_lose");
-        loser.showWithDeferredLine(YukkuriAction.SUMO_PUSH_OUT, YukkuriAction.SUMO_PUSH_OUT.durationTicks(), endFace, "sumo_lose", FaceTier.Tier.MEDIUM, 2,
+        String loserStyle = switch (endFace) {
+            case "angry" -> "proud";
+            case "teary_pant", "surprise" -> "timid";
+            default -> "plain";
+        };
+        loser.showWithDeferredLine(YukkuriAction.SUMO_PUSH_OUT, YukkuriAction.SUMO_PUSH_OUT.durationTicks(), endFace, "sumo_lose", FaceTier.Tier.MEDIUM, 2, loserStyle,
                 res -> GameplayLog.event(loser, "social", "sumo speech role=loser event=sumo_lose spoken={}", res.spoken()));
         var relations=YukkuriWorldData.get(level());relations.relate(entity.getUUID(),peer.getUUID(),1);relations.relate(peer.getUUID(),entity.getUUID(),1);
         entity.life().personality().experienced(Trait.FRIENDLINESS, 1, "sumo");

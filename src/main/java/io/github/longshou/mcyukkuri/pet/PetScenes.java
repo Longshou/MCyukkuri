@@ -67,10 +67,15 @@ public final class PetScenes {
 
     /** As above with the face's hold tier given: a beat the player has just caused claims the face at least as firmly as the ambient hold it answers. */
     public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look, FaceTier.Tier tier) {
+        act(y, action, face, event, ticks, look, tier, null);
+    }
+
+    /** As above, picking the line in {@code style} when non-null so each branch's line matches its face. */
+    public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look, FaceTier.Tier tier, String style) {
         if (!(y.level() instanceof ServerLevel level) || !y.isAlive()) return;
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
         boolean played = action != null && y.playAction(action);
-        if (face != null) y.showReaction(face, event == null ? "" : BadgeSocial.reactionLine(y, event, look), tier, look);
+        if (face != null) y.showReaction(face, event == null ? "" : BadgeSocial.reactionLine(y, event, look), tier, look, style);
         long start = y.getAnimationStartTick();
         boolean loops = played && YukkuriAction.byId(action).map(YukkuriAction::loops).orElse(false);
         if (!loops && look == null) return;
@@ -110,7 +115,7 @@ public final class PetScenes {
         int boldness = p.boldness();
         int obedience = y.pet().obedience();
         String style;
-        String reactAction, reactFace, reactLine;
+        String reactAction, reactFace, reactLine, reactStyle = null;
         String endAction, endFace, endLine;
         boolean stepAway = false;
         if (ownedPet) {
@@ -120,23 +125,23 @@ public final class PetScenes {
                 endAction = "thunder_cower"; endFace = "horrified"; endLine = "";
             } else if (boldness >= 60 && obedience < 50) {
                 style = "proud";
-                reactAction = "puff"; reactFace = "cheek_puff"; reactLine = "badge_taken";
+                reactAction = "puff"; reactFace = "cheek_puff"; reactLine = "badge_taken"; reactStyle = "proud";
                 endAction = "sulk"; endFace = "pursed"; endLine = "";
             } else {
                 style = "attached";
-                reactAction = "beg"; reactFace = "teary"; reactLine = "badge_taken";
+                reactAction = "beg"; reactFace = "teary"; reactLine = "badge_taken"; reactStyle = "plain";
                 endAction = "droop"; endFace = "ashamed"; endLine = "";
             }
         } else {
             double insistence = SocialDisposition.insistence(p, esteem, wariness, bond);
             if ((insistence >= .2 || boldness >= 55) && fear < 45) {
                 style = "stray_cling";
-                reactAction = "puff"; reactFace = "cheek_puff"; reactLine = "badge_taken";
+                reactAction = "puff"; reactFace = "cheek_puff"; reactLine = "badge_taken"; reactStyle = "cocky";
                 endAction = "sulk"; endFace = "angry_stare"; endLine = "";
                 stepAway = true;
             } else {
                 style = "stray_run";
-                reactAction = "droop"; reactFace = "open_cry"; reactLine = "badge_taken";
+                reactAction = "droop"; reactFace = "open_cry"; reactLine = "badge_taken"; reactStyle = "cry";
                 endAction = "droop"; endFace = "afraid"; endLine = "afraid";
                 stepAway = true;
             }
@@ -146,7 +151,7 @@ public final class PetScenes {
         act(y, "startle", "surprise", "", 14, actor, FaceTier.Tier.MEDIUM);
         y.pet().expectBeat("confiscate_cause", "surprise", "none", style);
         final String finalStyle = style;
-        final String fReactAction = reactAction, fReactFace = reactFace, fReactLine = reactLine;
+        final String fReactAction = reactAction, fReactFace = reactFace, fReactLine = reactLine, fReactStyle = reactStyle;
         final String fEndAction = endAction, fEndFace = endFace, fEndLine = endLine;
         final boolean fStepAway = stepAway;
         // Beat 2 (Reaction): stat-driven protest / plead / cower / cry.
@@ -154,7 +159,7 @@ public final class PetScenes {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return;
             if (finalStyle.equals("stray_run"))
                 y.mind().feeling().begin(EmotionCourse.Kind.GRIEF, .5f, actor == null ? null : actor.getUUID(), y.blockPosition());
-            act(y, fReactAction, fReactFace, fReactLine, 45, actor, FaceTier.Tier.MEDIUM);
+            act(y, fReactAction, fReactFace, fReactLine, 45, actor, FaceTier.Tier.MEDIUM, fReactStyle);
             y.pet().expectBeat("confiscate_react", fReactFace, fReactLine, finalStyle);
         });
         // Beat 3 (Ending): sulk / droop / cower, or turn round and walk/run away for a stray.

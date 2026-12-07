@@ -141923,9 +141923,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むぅ……けちんぼ！ べちゅの ところへ いくにぇ！",
-   "chinese": "姆呜……小气油！灵梦去别处玩捏！",
-   "english": "Muu... stingy! Going somewhere else!",
+   "japanese": "うぐっ…… いたい にぇ…… ま、 まけて ない にぇ…… いまは ひく にぇ……！",
+   "chinese": "呜咕……好痛捏……才、才不是怕你……先逃开捏……！",
+   "english": "Ugh... ouch... n-not scared of you... retreating for now...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -141937,9 +141937,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……わかっちゃにぇ……れいみゅが ゆじゅるにぇ……",
-   "chinese": "油呜……知道惹……灵梦让给你捏……",
-   "english": "Yuu... okay... Reimu gives way...",
+   "japanese": "ゆわぁ…… いたい こわい にぇ…… もう ぶつからないで、 にげる にぇ……！",
+   "chinese": "油哇……好痛好口怕捏……别再撞了，快逃捏……！",
+   "english": "Yuwaa... hurts and scary... stop hitting me, running away...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -141951,9 +141951,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……しかたないにぇ……あっち いくにぇ……",
-   "chinese": "油呜……没办法……去那边捏……",
-   "english": "Yuu... can't help it... going over there...",
+   "japanese": "ゆぅ…… いたい…… れいみゅ にげる にぇ……！",
+   "chinese": "油呜……好痛……灵梦逃走捏……！",
+   "english": "Yuu... ouch... Reimu's running away...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -141965,9 +141965,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むぅ……けちんぼ！ べつの ところへ いくよ！",
-   "chinese": "姆呜……小气油！灵梦才不稀罕，去别处油库里哦！",
-   "english": "Muu... stingy! Reimu will go somewhere else!",
+   "japanese": "うぐっ…… おぼえて いろ よ…… おって くるな よ、 いまは ひく よ……！",
+   "chinese": "呜咕……算你狠哦……别追过来，灵梦先退开就是了哦……！",
+   "english": "Ugh... just you wait... don't chase me, Reimu's backing off...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -141979,9 +141979,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……わかったよ……れいむが ゆずるよ……",
-   "chinese": "油呜……知道了……灵梦让给你就是了哦……",
-   "english": "Yuu... okay... Reimu will give way...",
+   "japanese": "ゆわぁ…… いたい こわい よ…… もう おわないで、 ゆずる からぁ……！",
+   "chinese": "油哇……好痛好可怕哦……不要再追了，灵梦让给你还不行吗……！",
+   "english": "Yuwaa... hurts so bad, so scary... stop chasing, take it...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -141993,9 +141993,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……しかたないよ……あとで ゆっくり するよ……",
-   "chinese": "油呜……没办法……灵梦去别的地方油库里哦……",
-   "english": "Yuu... can't help it... Reimu will take it easy elsewhere...",
+   "japanese": "ゆぅ…… かなわない よ…… はやく にげる よ……！",
+   "chinese": "油呜……撞不过……快逃开再说哦……！",
+   "english": "Yuu... can't win... better run away first...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -142231,9 +142231,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "ゆわっ……まきぇちゃにぇ！ たのちかったにぇ！",
-   "chinese": "油哇……输惹！好开心捏！",
-   "english": "Yuwa... lost! That was fun!",
+   "japanese": "ゆわっ…… うっかり おしゃりぇちゃったにぇ……！",
+   "chinese": "油哇……一不小心被推出去惹捏……！",
+   "english": "Yuwaa... accidentally got pushed out...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -142273,9 +142273,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "ゆわっ……まけたよ！ でも たのしかったよ！",
-   "chinese": "油哇……输了！不过玩得好开心哦！",
-   "english": "Yuwa... Reimu lost! That was still fun!",
+   "japanese": "ゆわっ…… おしかったよ、 おしだされちゃったよ……！",
+   "chinese": "油哇……差一点点就站稳了，居然被推出去了哦……！",
+   "english": "Yuwaa... so close to holding on, still got pushed out...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -143225,9 +143225,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むぅ……けちんぼ！ べちゅの ところへ いくのじぇ！",
-   "chinese": "姆呜……小气油！魔理沙去别处玩惹杰！",
-   "english": "Muu... stingy! Going somewhere else!",
+   "japanese": "いたい のじぇ…… くそっ…… まりちゃ いまは にげる のじぇ……！",
+   "chinese": "好痛惹杰……这次算你厉害……魔理沙先溜惹杰……！",
+   "english": "Ouch... fine, you're tough... Marisa's slipping away for now...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -143239,9 +143239,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……わかっちゃのじぇ……まりちゃが ゆじゅるのじぇ……",
-   "chinese": "油呜……知道惹……魔理沙让给你惹杰……",
-   "english": "Yuu... okay... Marisa gives way...",
+   "japanese": "ゆわぁ…… いたい のじぇ…… あげる から おわないで のじぇ……！",
+   "chinese": "油哇……好痛惹杰……让给你就是了，别追惹杰……！",
+   "english": "Yuwaa... ouch... you can have it, don't chase Marisa...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -143253,9 +143253,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……しかたないのじぇ……あっち いくのじぇ……",
-   "chinese": "油呜……没办法……去那边惹杰……",
-   "english": "Yuu... can't help it... going over there...",
+   "japanese": "ゆぅ…… いたい のじぇ…… にげる のじぇ……！",
+   "chinese": "油呜……好痛惹杰……快溜惹杰……！",
+   "english": "Yuu... ouch... gotta run...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -143267,9 +143267,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むぅ……けちんぼ！ べつの ところへ いくのぜ！",
-   "chinese": "姆呜……小气油！魔理沙才不稀罕，去别处油库里贼！",
-   "english": "Muu... stingy! Marisa will go somewhere else!",
+   "japanese": "くそっ、 いたい のぜ…… おうな よ、 まりさは ひとまず ひく のぜ……！",
+   "chinese": "可恶，撞得好痛贼……别追了，魔理沙先撤就是了贼……！",
+   "english": "Darn it, that hurts... quit chasing, Marisa's pulling back...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -143281,9 +143281,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……わかったのぜ……まりさが ゆずるのぜ……",
-   "chinese": "油呜……知道了……魔理沙让给你就是了贼……",
-   "english": "Yuu... okay... Marisa will give way...",
+   "japanese": "ゆわぁ…… ま、 まけた のぜ…… ゆずる から もう おうな のぜ……！",
+   "chinese": "油哇……别、别再撞了贼……让给你了，快逃啊……！",
+   "english": "Yuwaa... st-stop ramming... it's yours, running away...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -143295,9 +143295,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……しかたないのぜ……あとで ゆっくり するのぜ……",
-   "chinese": "油呜……没办法……魔理沙去别的地方油库里贼……",
-   "english": "Yuu... can't help it... Marisa will take it easy elsewhere...",
+   "japanese": "ゆぅ…… いたい のぜ…… ここは にげる のぜ……！",
+   "chinese": "油呜……好痛……先逃开保命要紧贼……！",
+   "english": "Yuu... ouch... better run off safely...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -143533,9 +143533,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "ゆわっ……まきぇちゃのじぇ！ たのちかったのじぇ！",
-   "chinese": "油哇……输惹！好开心惹杰！",
-   "english": "Yuwa... lost! That was fun!",
+   "japanese": "ゆわっ…… あしが すべって おしゃりぇちゃったのじぇ……！",
+   "chinese": "油哇……脚滑一下被推出去惹杰……！",
+   "english": "Yuwaa... slipped and got pushed out...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -143575,9 +143575,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "ゆわっ……まけたのぜ！ でも たのしかったのぜ！",
-   "chinese": "油哇……输了！不过玩得好开心贼！",
-   "english": "Yuwa... Marisa lost! That was still fun!",
+   "japanese": "ゆわっ…… ゆだんして まけたのぜ…… つぎは まけないのぜ！",
+   "chinese": "油哇……大意了被推出去了贼……下次绝不输给你贼！",
+   "english": "Yuwaa... got careless and pushed out... won't lose next time!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -144527,9 +144527,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むぅ……けちんぼ！ べちゅの ところへ いくにょ！",
-   "chinese": "姆呜……小气油！爱丽丝去别处玩哟！",
-   "english": "Muu... stingy! Going somewhere else!",
+   "japanese": "うぐっ…… らんぼう にょ…… ありちゅ さきに いく にょ……！",
+   "chinese": "呜咕……好粗暴哟……爱丽丝先走开哟……！",
+   "english": "Ugh... so rough... Alice is leaving first...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -144541,9 +144541,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……わかっちゃにょ……ありちゅが ゆじゅるにょ……",
-   "chinese": "油呜……知道惹……爱丽丝让给你哟……",
-   "english": "Yuu... okay... Alice gives way...",
+   "japanese": "こわい にょ…… おわないで にょ…… もう あげる にょ……！",
+   "chinese": "好可怕哟……不要追爱丽丝哟……让给你了哟……！",
+   "english": "So scary... don't chase Alice... take it...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -144555,9 +144555,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……しかたないにょ……あっち いくにょ……",
-   "chinese": "油呜……没办法……去那边哟……",
-   "english": "Yuu... can't help it... going over there...",
+   "japanese": "うぅ…… いたい にょ…… ありちゅ にげる にょ……！",
+   "chinese": "呜……好痛哟……爱丽丝先逃哟……！",
+   "english": "Uu... ouch... Alice is running...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -144569,9 +144569,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むぅ……けちんぼ！ べつの ところへ いくわ！",
-   "chinese": "姆呜……小气油！爱丽丝才不稀罕，去别处油库里呢！",
-   "english": "Muu... stingy! Alice will go somewhere else!",
+   "japanese": "うぐっ…… なんという らんぼう わ…… はなしに ならない から ひく わ！",
+   "chinese": "呜咕……太粗鲁了哇……真没法讲道理，爱丽丝先退开就是了呢！",
+   "english": "Ugh... how uncouth... impossible to reason with, Alice is retreating!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -144583,9 +144583,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……わかったわ……ありすが ゆずるわ……",
-   "chinese": "油呜……知道了……爱丽丝让给你就是了呢……",
-   "english": "Yuu... okay... Alice will give way...",
+   "japanese": "ひゃう…… いたい わ…… さしあげます から、 おわないで わ……！",
+   "chinese": "呀呜……好痛哇……东西让给你就是了，请别追过来哇……！",
+   "english": "Hyau... ouch... you may have it, please don't chase me...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -144597,9 +144597,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……しかたないわ……あとで ゆっくり するわ……",
-   "chinese": "油呜……没办法……爱丽丝去别的地方油库里呢……",
-   "english": "Yuu... can't help it... Alice will take it easy elsewhere...",
+   "japanese": "うぅ…… いたい わ…… しかたない わ、 にげる わ……！",
+   "chinese": "呜……太痛了哇……没办法，爱丽丝先撤开哇……！",
+   "english": "Uu... so painful... no choice, Alice is fleeing...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -144835,9 +144835,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "ゆわっ……まきぇちゃにょ！ たのちかったにょ！",
-   "chinese": "油哇……输惹！好开心哟！",
-   "english": "Yuwa... lost! That was fun!",
+   "japanese": "ゆわっ…… おしゃりぇて はずかちいにょ……",
+   "chinese": "油哇……被推出去好丢脸哟……",
+   "english": "Yuwaa... pushed out, how embarrassing...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -144877,9 +144877,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "ゆわっ……まけたわ！ でも たのしかったわ！",
-   "chinese": "油哇……输了！不过玩得好开心呢！",
-   "english": "Yuwa... Alice lost! That was still fun!",
+   "japanese": "あら…… おしだされちゃったわ…… くやしいわ……",
+   "chinese": "哎呀……居然被推出去了呢……真有点不甘心哇……",
+   "english": "Oh my... got pushed out... how frustrating...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -145829,9 +145829,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むぅ……けちんぼ！ べちゅの ところへ いくよぅ！",
-   "chinese": "姆呜……小气油！橙去别处玩哟——！",
-   "english": "Muu... stingy! Going somewhere else!",
+   "japanese": "うにゃっ…… いたい よぅ…… おっかけないで よぅ……！",
+   "chinese": "呜喵……好痛哟……别追橙哟……！",
+   "english": "Unyaa... ouch... don't chase Chen...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -145843,9 +145843,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……わかっちゃよぅ……ちぇんが ゆじゅるよぅ……",
-   "chinese": "油呜……知道惹……橙让给你哟——……",
-   "english": "Yuu... okay... Chen gives way...",
+   "japanese": "いたい こわい よぅー！ ちぇん にげる よぅー！",
+   "chinese": "好痛好可怕哟——！橙逃走哟——！",
+   "english": "Hurts and scary! Chen is running away!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -145857,9 +145857,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……しかたないよぅ……あっち いくよぅ……",
-   "chinese": "油呜……没办法……去那边哟——……",
-   "english": "Yuu... can't help it... going over there...",
+   "japanese": "ゆぅ…… いたい よぅ…… にげる よぅー！",
+   "chinese": "油呜……好痛哟……先逃跑哟——！",
+   "english": "Yuu... ouch... running away!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -145871,9 +145871,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むぅ……けちんぼ！ べつの ところへ いくよー！",
-   "chinese": "姆呜……小气油！橙才不稀罕，去别处油库里哟——！",
-   "english": "Muu... stingy! Chen will go somewhere else!",
+   "japanese": "うぐっ…… つよい よー！ ちぇん いったん にげる よー！",
+   "chinese": "呜咕……力气好大哟——！橙先逃开再说哟——！",
+   "english": "Ugh... so strong! Chen's running off for now!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -145885,9 +145885,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……わかったよー……ちぇんが ゆずるよー……",
-   "chinese": "油呜……知道了……橙让给你就是了哟——……",
-   "english": "Yuu... okay... Chen will give way...",
+   "japanese": "ゆわっ…… かなわない よー！ あげる から おわないで よー！",
+   "chinese": "油哇……撞不过呀哟——！橙让给你了，别追哟——！",
+   "english": "Yuwaa... no match at all! It's yours, stop chasing!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -145899,9 +145899,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ゆぅ……しかたないよー……あとで ゆっくり するよー……",
-   "chinese": "油呜……没办法……橙去别的地方油库里哟——……",
-   "english": "Yuu... can't help it... Chen will take it easy elsewhere...",
+   "japanese": "ゆぅ…… いたい よー！ ちぇん にげる よー！",
+   "chinese": "油呜……挨了一记好痛哟——！橙先走开哟——！",
+   "english": "Yuu... that hit hurt! Chen is leaving!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -146137,9 +146137,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "ゆわっ……まきぇちゃよぅ！ たのちかったよぅ！",
-   "chinese": "油哇……输惹！好开心哟——！",
-   "english": "Yuwa... lost! That was fun!",
+   "japanese": "ゆわっ…… ころんと おしゃりぇちゃったよぅー！",
+   "chinese": "油哇……咕噜一下就被推出去哟——！",
+   "english": "Yuwaa... rolled right out of the ring!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -146179,9 +146179,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "ゆわっ……まけたよー！ でも たのしかったよー！",
-   "chinese": "油哇……输了！不过玩得好开心哟——！",
-   "english": "Yuwa... Chen lost! That was still fun!",
+   "japanese": "ゆわっ…… ふんばれずに おされちゃったよー！",
+   "chinese": "油哇……没站住脚就被推出去了哟——！",
+   "english": "Yuwaa... lost my footing and got pushed out!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -147131,9 +147131,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むきゅ。むぅ……けちんぼ！ べちゅの ところへ いくわ！",
-   "chinese": "姆啾。姆呜……小气油！帕秋莉去别处玩惹哇！",
-   "english": "Mukyu. Muu... stingy! Going somewhere else!",
+   "japanese": "むきゅ…… いたい わ…… ぱちゅ さきに さがる わ……！",
+   "chinese": "姆啾……好痛惹哇……帕秋莉先退开惹哇……！",
+   "english": "Mukyu... ouch... Patchouli's stepping back...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -147145,9 +147145,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むきゅ。ゆぅ……わかっちゃわ……ぱちゅが ゆじゅるわ……",
-   "chinese": "姆啾。油呜……知道惹……帕秋莉让给你惹哇……",
-   "english": "Mukyu. Yuu... okay... Patchouli gives way...",
+   "japanese": "むきゅ…… こわい わ…… にげる わ……！",
+   "chinese": "姆啾……好可怕惹哇……快逃惹哇……！",
+   "english": "Mukyu... scary... running away...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -147159,9 +147159,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むきゅ。ゆぅ……しかたないわ……あっち いくわ……",
-   "chinese": "姆啾。油呜……没办法……去那边惹哇……",
-   "english": "Mukyu. Yuu... can't help it... going over there...",
+   "japanese": "むきゅ…… いたい わ…… さきに さがる わ……！",
+   "chinese": "姆啾……好痛惹哇……先退开惹哇……！",
+   "english": "Mukyu... ouch... backing away first...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -147173,9 +147173,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むきゅ。むぅ……けちんぼ！ べつの ところへ いくわ！",
-   "chinese": "姆啾。姆呜……小气油！帕秋莉才不稀罕，去别处油库里哇！",
-   "english": "Mukyu. Muu... stingy! Patchouli will go somewhere else!",
+   "japanese": "むきゅ…… これ いじょう は そん だ わ…… いったん ひく こと に する わ……！",
+   "chinese": "姆啾……继续纠缠也只会吃亏哇……帕秋莉先撤退了哇……！",
+   "english": "Mukyu... pressing on will only hurt more... Patchouli will withdraw for now...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -147187,9 +147187,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むきゅ。ゆぅ……わかったわ……ぱちゅりーが ゆずるわ……",
-   "chinese": "姆啾。油呜……知道了……帕秋莉让给你就是了哇……",
-   "english": "Mukyu. Yuu... okay... Patchouli will give way...",
+   "japanese": "むきゅ…… あぶない わ…… ゆずります から、 もう やめて わ……！",
+   "chinese": "姆啾……太、太危险了哇……让给你了，请别再动手哇……！",
+   "english": "Mukyu... t-too dangerous... take it, please stop hitting...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -147201,9 +147201,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "むきゅ。ゆぅ……しかたないわ……あとで ゆっくり するわ……",
-   "chinese": "姆啾。油呜……没办法……帕秋莉去别的地方油库里哇……",
-   "english": "Mukyu. Yuu... can't help it... Patchouli will take it easy elsewhere...",
+   "japanese": "むきゅ…… もう むり だ わ…… さきに ひく わ……！",
+   "chinese": "姆啾……体力吃不消了哇……先退开保身哇……！",
+   "english": "Mukyu... can't take any more... pulling back for safety...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -147439,9 +147439,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "むきゅ。ゆわっ……まきぇちゃわ！ たのちかったわ！",
-   "chinese": "姆啾。油哇……输惹！好开心惹哇！",
-   "english": "Mukyu. Yuwa... lost! That was fun!",
+   "japanese": "むきゅ…… ちからが たりなくて まきぇたわ……",
+   "chinese": "姆啾……力气不够被推出去惹哇……",
+   "english": "Mukyu... didn't have enough strength and lost...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -147481,9 +147481,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "むきゅ。ゆわっ……まけたわ！ でも たのしかったわ！",
-   "chinese": "姆啾。油哇……输了！不过玩得好开心哇！",
-   "english": "Mukyu. Yuwa... Patchouli lost! That was still fun!",
+   "japanese": "むきゅ…… おしだされて しまったわ…… まだ たりないわね。",
+   "chinese": "姆啾……还是被推出去了哇……下盘稳度还不够呢。",
+   "english": "Mukyu... pushed out after all... still need a steadier stance.",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -148433,9 +148433,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、むぅ……けちんぼ！ べちゅの ところへ いくなのだ！",
-   "chinese": "呜——姆呜……小气油！蕾米莉亚去别处玩咚！",
-   "english": "Uu... Muu... stingy! Going somewhere else!",
+   "japanese": "うー…… いたい なのだ…… おうな なのだ……！",
+   "chinese": "呜……好痛咚……别追过来了咚……！",
+   "english": "Uu... ouch... stop chasing me...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -148447,9 +148447,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、ゆぅ……わかっちゃなのだ……れみりゃが ゆじゅるなのだ……",
-   "chinese": "呜——油呜……知道惹……蕾米莉亚让给你咚……",
-   "english": "Uu... Yuu... okay... Remilia gives way...",
+   "japanese": "うー…… こわい なのだ…… おわないで なのだ……！",
+   "chinese": "呜……好可怕咚……别追咚……！",
+   "english": "Uu... scary... don't chase...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -148461,9 +148461,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、ゆぅ……しかたないなのだ……あっち いくなのだ……",
-   "chinese": "呜——油呜……没办法……去那边咚……",
-   "english": "Uu... Yuu... can't help it... going over there...",
+   "japanese": "うー…… いたい なのだ…… にげる なのだ……！",
+   "chinese": "呜……好痛咚……先逃开咚……！",
+   "english": "Uu... ouch... running away...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -148475,9 +148475,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、むぅ……けちんぼ！ べつの ところへ いくのだ！",
-   "chinese": "呜——姆呜……小气油！蕾米莉亚才不稀罕，去别处油库里咚！",
-   "english": "Uu... Muu... stingy! Remilia will go somewhere else!",
+   "japanese": "うー…… よくも やった な なのだ…… きょう は ひいて やる のだ……！",
+   "chinese": "呜……竟敢对本小姐动粗咚……今天先暂且撤退咚……！",
+   "english": "Uu... how dare you strike me... I'll retreat for today...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -148489,9 +148489,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、ゆぅ……わかったのだ……れみりあが ゆずるのだ……",
-   "chinese": "呜——油呜……知道了……蕾米莉亚让给你就是了咚……",
-   "english": "Uu... Yuu... okay... Remilia will give way...",
+   "japanese": "うー…… こ、 こないで なのだ…… ゆずる から もう おうな なのだ……！",
+   "chinese": "呜……别、别再过来了咚……让给你就是了咚……！",
+   "english": "Uu... st-stay back... take it and stop chasing...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -148503,9 +148503,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、ゆぅ……しかたないのだ……あとで ゆっくり するのだ……",
-   "chinese": "呜——油呜……没办法……蕾米莉亚去别的地方油库里咚……",
-   "english": "Uu... Yuu... can't help it... Remilia will take it easy elsewhere...",
+   "japanese": "うー…… らんぼう なのだ…… いったん ひく なのだ……！",
+   "chinese": "呜……真是凶暴咚……先撤退咚……！",
+   "english": "Uu... so violent... withdrawing for now...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -148741,9 +148741,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "うー、ゆわっ……まきぇちゃなのだ！ たのちかったなのだ！",
-   "chinese": "呜——油哇……输惹！好开心咚！",
-   "english": "Uu... Yuwa... lost! That was fun!",
+   "japanese": "うー、 おしゃりぇたのは なっし なのだ…… もういっかい なのだ……！",
+   "chinese": "呜——被推出去不算数咚……再来咚……！",
+   "english": "Uu—being pushed out doesn't count... one more time...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -148783,9 +148783,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "うー、ゆわっ……まけたのだ！ でも たのしかったのだ！",
-   "chinese": "呜——油哇……输了！不过玩得好开心咚！",
-   "english": "Uu... Yuwa... Remilia lost! That was still fun!",
+   "japanese": "うー、 うっかり おしだされたのだ…… しっぱい なのだ……！",
+   "chinese": "呜——一不留神被推出去了咚……真是失礼了咚……！",
+   "english": "Uu—caught off guard and pushed out... what a blunder...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -149735,9 +149735,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、むぅ……けちんぼ！ べちゅの ところへ いくよぅ！",
-   "chinese": "呜——姆呜……小气油！芙兰去别处玩哦！",
-   "english": "Uu... Muu... stingy! Going somewhere else!",
+   "japanese": "うー…… いたい よぅ…… こっち くんな、 にげる よぅ……！",
+   "chinese": "呜……好痛哦……别过来，芙兰要跑了哦……！",
+   "english": "Uu... ouch... stay back, Flandre's running...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -149749,9 +149749,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、ゆぅ……わかっちゃよぅ……ふりゃんが ゆじゅるよぅ……",
-   "chinese": "呜——油呜……知道惹……芙兰让给你哦……",
-   "english": "Uu... Yuu... okay... Flandre gives way...",
+   "japanese": "うう…… いたい こわい よぅ…… ふりゃん にげる よぅ……！",
+   "chinese": "呜呜……好痛好可怕哦……芙兰跑了哦……！",
+   "english": "Sniff... hurts and scary... Flandre's running...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -149763,9 +149763,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、ゆぅ……しかたないよぅ……あっち いくよぅ……",
-   "chinese": "呜——油呜……没办法……去那边哦……",
-   "english": "Uu... Yuu... can't help it... going over there...",
+   "japanese": "うー…… いたい よぅ…… にげる よぅ……！",
+   "chinese": "呜……好痛哦……快躲开哦……！",
+   "english": "Uu... ouch... running off...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -149777,9 +149777,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、むぅ……けちんぼ！ べつの ところへ いくよ！",
-   "chinese": "呜——姆呜……小气油！芙兰才不稀罕，去别处油库里哦！",
-   "english": "Uu... Muu... stingy! Flandre will go somewhere else!",
+   "japanese": "うー…… いたい よ…… いや だ、 ふらん にげる よ……！",
+   "chinese": "呜……撞得好痛哦……讨厌，芙兰先跑了哦……！",
+   "english": "Uu... that really hurt... meanie, Flandre's running off...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -149791,9 +149791,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、ゆぅ……わかったよ……ふらんが ゆずるよ……",
-   "chinese": "呜——油呜……知道了……芙兰让给你就是了哦……",
-   "english": "Uu... Yuu... okay... Flandre will give way...",
+   "japanese": "うわぁ…… いたい よぉ…… ぶたないで、 にげる よぉ……！",
+   "chinese": "呜哇……好痛啊……不要再打芙兰了，快逃啊……！",
+   "english": "Uuwaa... hurts... don't hit Flandre anymore, running away...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -149805,9 +149805,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "うー、ゆぅ……しかたないよ……あとで ゆっくり するよ……",
-   "chinese": "呜——油呜……没办法……芙兰去别的地方油库里哦……",
-   "english": "Uu... Yuu... can't help it... Flandre will take it easy elsewhere...",
+   "japanese": "うー…… いたい よぉ…… ふらん にげる よぉ……！",
+   "chinese": "呜……撞得好疼哦……芙兰先跑了哦……！",
+   "english": "Uu... that hurts so much... Flandre's running off...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -150043,9 +150043,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "うー、ゆわっ……まきぇちゃよぅ！ たのちかったよぅ！",
-   "chinese": "呜——油哇……输惹！好开心哦！",
-   "english": "Uu... Yuwa... lost! That was fun!",
+   "japanese": "うわっ…… ごろごろ おしゃりぇちゃったよぅ……",
+   "chinese": "呜哇……骨碌碌滚出去了哦……",
+   "english": "Uuwaa... rolled right out of the ring...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -150085,9 +150085,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "うー、ゆわっ……まけたよ！ でも たのしかったよ！",
-   "chinese": "呜——油哇……输了！不过玩得好开心哦！",
-   "english": "Uu... Yuwa... Flandre lost! That was still fun!",
+   "japanese": "うわっ…… おされちゃったよ…… おしかったのにね……",
+   "chinese": "呜哇……被推出来啦哦……刚才差一点点呢……",
+   "english": "Uuwaa... got pushed out... and I was so close...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -151072,9 +151072,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "みょん！むぅ……けちんぼ！ べちゅの ところへ いくみょ！",
-   "chinese": "咪呦！姆呜……小气油！妖梦去别处玩哦！",
-   "english": "Myon! Muu... stingy! Going somewhere else!",
+   "japanese": "みょん…… いたい…… いったん ひく みょ……！",
+   "chinese": "咪呦……好痛……先退后妙……！",
+   "english": "Miyo... ouch... falling back for now...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -151087,9 +151087,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "みょん！ゆぅ……わかっちゃみょ……みょんが ゆじゅるみょ……",
-   "chinese": "咪呦！油呜……知道惹……妖梦让给你哦……",
-   "english": "Myon! Yuu... okay... Myon gives way...",
+   "japanese": "みょん…… こわい…… にげる みょ……！",
+   "chinese": "咪呦……好可怕……快逃妙……！",
+   "english": "Miyo... scary... running away...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -151102,9 +151102,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "みょん！ゆぅ……しかたないみょ……あっち いくみょ……",
-   "chinese": "咪呦！油呜……没办法……去那边哦……",
-   "english": "Myon! Yuu... can't help it... going over there...",
+   "japanese": "みょん…… いたい…… にげる みょ……！",
+   "chinese": "咪呦……好痛……快走开妙……！",
+   "english": "Miyo... ouch... running away...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -151117,9 +151117,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "みょん！むぅ……けちんぼ！ べつの ところへ いくよ！",
-   "chinese": "咪呦！姆呜……小气油！妖梦才不稀罕，去别处油库里哦！",
-   "english": "Myon! Muu... stingy! Myon will go somewhere else!",
+   "japanese": "みょん…… ふかく だ…… これ いじょう は むり だ よ、 ひく みょ……！",
+   "chinese": "咪呦……失策了……再待下去会受伤，妖梦先撤退哦……！",
+   "english": "Miyo... a misstep... staying means getting hurt, Youmu withdraws...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -151132,9 +151132,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "みょん！ゆぅ……わかったよ……みょんが ゆずるよ……",
-   "chinese": "咪呦！油呜……知道了……妖梦让给你就是了哦……",
-   "english": "Myon! Yuu... okay... Myon will give way...",
+   "japanese": "みょん…… いたい…… やめて ください、 ゆずります よ……！",
+   "chinese": "咪呦……好痛……请住手，妖梦退开就是了哦……！",
+   "english": "Miyo... ouch... please stop, Youmu gives it up...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -151147,9 +151147,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "みょん！ゆぅ……しかたないよ……あとで ゆっくり するよ……",
-   "chinese": "咪呦！油呜……没办法……妖梦去别的地方油库里哦……",
-   "english": "Myon! Yuu... can't help it... Myon will take it easy elsewhere...",
+   "japanese": "みょん…… かなわない…… さきに ひく よ……！",
+   "chinese": "咪呦……敌不过……先撤退哦……！",
+   "english": "Miyo... outmatched... withdrawing first...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -151402,9 +151402,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "みょん！ゆわっ……まきぇちゃみょ！ たのちかったみょ！",
-   "chinese": "咪呦！油哇……输惹！好开心哦！",
-   "english": "Myon! Yuwa... lost! That was fun!",
+   "japanese": "みょん…… おしゃりぇたみょ…… くやちいみょ……",
+   "chinese": "咪呦……被推出去了妙……不甘心妙……",
+   "english": "Miyo... got pushed out... frustrating...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -151447,9 +151447,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "みょん！ゆわっ……まけたよ！ でも たのしかったよ！",
-   "chinese": "咪呦！油哇……输了！不过玩得好开心哦！",
-   "english": "Myon! Yuwa... Myon lost! That was still fun!",
+   "japanese": "みょん…… おしだされて しまったよ…… まだまだ だみょ……",
+   "chinese": "咪呦……居然被推出了圈外……修行还不够哦……",
+   "english": "Miyo... pushed outside the ring... my training isn't enough yet...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -152467,9 +152467,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ちーんぽ！むぅ……けちんぼ！ べちゅの ところへ いくよぅ！",
-   "chinese": "金寶！姆呜……小气油！妖梦去别处玩哦！",
-   "english": "Chinpo! Muu... stingy! Going somewhere else!",
+   "japanese": "ちーんぽ…… いたい…… ひく よぅ……！",
+   "chinese": "金寶……好痛……先退开哦……！",
+   "english": "Kinbao... ouch... stepping back...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -152482,9 +152482,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ちーんぽ！ゆぅ……わかっちゃよぅ……ようむが ゆじゅるよぅ……",
-   "chinese": "金寶！油呜……知道惹……妖梦让给你哦……",
-   "english": "Chinpo! Yuu... okay... Youmu gives way...",
+   "japanese": "ちーんぽ…… こわい…… にげる よぅ……！",
+   "chinese": "金寶……好可怕……快逃哦……！",
+   "english": "Kinbao... scary... running away...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -152497,9 +152497,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ちーんぽ！ゆぅ……しかたないよぅ……あっち いくよぅ……",
-   "chinese": "金寶！油呜……没办法……去那边哦……",
-   "english": "Chinpo! Yuu... can't help it... going over there...",
+   "japanese": "ちーんぽ…… いたい…… にげる よぅ……！",
+   "chinese": "金寶……好痛……快走开哦……！",
+   "english": "Kinbao... ouch... running away...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -152512,9 +152512,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ちーんぽ！むぅ……けちんぼ！ べつの ところへ いくよ！",
-   "chinese": "金寶！姆呜……小气油！妖梦才不稀罕，去别处油库里哦！",
-   "english": "Chinpo! Muu... stingy! Youmu will go somewhere else!",
+   "japanese": "ちーんぽ…… かなわない な…… ここは いったん ひく よ……！",
+   "chinese": "金寶……敌不过这股蛮力……妖梦先退让一步哦……！",
+   "english": "Kinbao... can't match that brute force... Youmu yields for now...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -152527,9 +152527,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ちーんぽ！ゆぅ……わかったよ……ようむが ゆずるよ……",
-   "chinese": "金寶！油呜……知道了……妖梦让给你就是了哦……",
-   "english": "Chinpo! Yuu... okay... Youmu will give way...",
+   "japanese": "ちーんぽ…… いたい…… もう おわないで、 ゆずります よ……！",
+   "chinese": "金寶……好痛……请别再撞了，妖梦让步哦……！",
+   "english": "Kinbao... ouch... stop chasing, Youmu yields...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -152542,9 +152542,9 @@
    "events": [
     "contest_lost"
    ],
-   "japanese": "ちーんぽ！ゆぅ……しかたないよ……あとで ゆっくり するよ……",
-   "chinese": "金寶！油呜……没办法……妖梦去别的地方油库里哦……",
-   "english": "Chinpo! Yuu... can't help it... Youmu will take it easy elsewhere...",
+   "japanese": "ちーんぽ…… かなわない…… さきに ひく よ……！",
+   "chinese": "金寶……力气不如对方……先退开哦……！",
+   "english": "Kinbao... outmatched in strength... stepping back...!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -152797,9 +152797,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "ちーんぽ！ゆわっ……まきぇちゃよぅ！ たのちかったよぅ！",
-   "chinese": "金寶！油哇……输惹！好开心哦！",
-   "english": "Chinpo! Yuwa... lost! That was fun!",
+   "japanese": "ちーんぽ…… おしゃりぇたよぅ…… くやちいよぅ……",
+   "chinese": "金寶……被推出去了哦……好不甘心哦……",
+   "english": "Kinbao... got pushed out... so frustrating...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -152842,9 +152842,9 @@
    "events": [
     "sumo_lose"
    ],
-   "japanese": "ちーんぽ！ゆわっ……まけたよ！ でも たのしかったよ！",
-   "chinese": "金寶！油哇……输了！不过玩得好开心哦！",
-   "english": "Chinpo! Yuwa... Youmu lost! That was still fun!",
+   "japanese": "ちーんぽ…… おしだされて しまったよ…… まだまだ だよ……",
+   "chinese": "金寶……还是被推出了圈外……锻炼还不够哦……",
+   "english": "Kinbao... pushed outside the ring... need more training...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -171539,9 +171539,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "こんどは ゆずってあげるにぇ！ あとで いっしょに あそぶにぇ！",
+   "japanese": "こんどは ゆずってあげるにぇ！ あとで いっしょに ゆっくり しようにぇ！",
    "chinese": "这次就让给你捏！待会儿一起油库里捏！",
-   "english": "Next one is yours! Let's play together later!",
+   "english": "You can have this turn! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -171581,9 +171581,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "こんどの ぶんは ゆずってあげるよ！ あとで いっしょに あそぶよ！",
+   "japanese": "こんどの ぶんは ゆずってあげるよ！ あとで いっしょに ゆっくり するよ！",
    "chinese": "这次就让给你哦！待会儿一起油库里哦！",
-   "english": "This one is yours! Let's play together later!",
+   "english": "I'll yield this one! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -171623,9 +171623,9 @@
    "events": [
     "contest_thanks"
    ],
-   "japanese": "ありがとうにぇ！ なかよく あそぶにぇ！",
-   "chinese": "谢谢你捏！一起好好玩捏！",
-   "english": "Thank you! Let's play nicely!",
+   "japanese": "ありがとうにぇ！ いっしょに ゆっくり しようにぇ！",
+   "chinese": "谢谢你捏！一起油库里捏！",
+   "english": "Thank you! Let's take it easy together!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -171735,9 +171735,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "しかたないにぇ……ちょっと だけ かしてにぇ……",
-   "chinese": "没办法捏……等下要还灵梦捏……",
-   "english": "Can't help it... let Reimu have a turn after...",
+   "japanese": "しかたないにぇ…… こんどは ゆずるにぇ……",
+   "chinese": "没办法捏……这次算你抢先捏……",
+   "english": "Can't help it... letting you take it this time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -171763,9 +171763,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "ゆぅ……れいむも つかいたかったよ……",
-   "chinese": "油呜……灵梦也想用的哦……",
-   "english": "Yuu... Reimu wanted a turn too...",
+   "japanese": "ゆぅ…… れいむも ほんとは ほしかったよ……",
+   "chinese": "油呜……其实灵梦也很想要的哦……",
+   "english": "Yuu... Reimu really wanted it too...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -171777,9 +171777,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "しかたないよ……つぎは れいむの ばんよ……",
-   "chinese": "没办法哦……下次轮到灵梦哦……",
-   "english": "Can't help it... it is Reimu's turn next...",
+   "japanese": "むぅ…… こんどは さきを こされたよ…… つぎは ゆずらないよ……",
+   "chinese": "唔……这次被你抢先了哦……下次灵梦才不让哦……",
+   "english": "Muu... you beat Reimu to it this time... won't yield next time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -171791,9 +171791,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "ぷくー！ れいみゅの ぷくの ほうが おおきいにぇ！",
-   "chinese": "噗咕——！灵梦的噗咕才更大捏！",
-   "english": "Puff! Reimu's puff is bigger!",
+   "japanese": "ふんー！ べつの ゆっくりに ゆずらないにぇ！ さきに みちゅけたのは れいみゅにぇ！",
+   "chinese": "哼——！才不让给别的油捏！先占下的是灵梦捏！",
+   "english": "Hmph! Not giving it up to anyone else! Reimu claimed it first!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -171847,9 +171847,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "ぷくー！ れいむの ぷくの ほうが おおきいよ！",
-   "chinese": "噗咕——！灵梦的噗咕才更大哦！",
-   "english": "Puff! Reimu's puff is bigger!",
+   "japanese": "ふんー！ これは れいむが さきに とったよ！ はやく どいてね！",
+   "chinese": "哼——！这可是灵梦先占下的哦！快点退开呢！",
+   "english": "Hmph! Reimu claimed this first! Move aside right now!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -171903,9 +171903,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ぜったいに ゆずらないにぇ！ とったら ぶつかって とばすにぇ！",
-   "chinese": "绝对不让捏！敢抢就撞飞你捏！",
-   "english": "Never giving it up! Take it and Reimu rams you away!",
+   "japanese": "ぜったいに ゆずらないにぇ！ ちかづいたら ゆるさないにぇ！",
+   "chinese": "绝对不让捏！再靠过来就对你不客气捏！",
+   "english": "Never giving in! Come closer and Reimu won't forgive you!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -171917,9 +171917,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "かかって くるにぇ！ まきぇないにぇ！",
-   "chinese": "放马过来捏！灵梦才不会输捏！",
-   "english": "Come on then! Reimu won't lose!",
+   "japanese": "れいみゅの にぇ！ あっち いって にぇ！",
+   "chinese": "这是灵梦的捏！快走开捏！",
+   "english": "It's Reimu's! Go away!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -171945,9 +171945,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ぜったいに ゆずらないよ！ とったら ぶつかって とばすよ！",
-   "chinese": "绝对不让哦！敢抢就撞飞你哦！",
-   "english": "Never giving it up! Take it and Reimu rams you away!",
+   "japanese": "ぜったいに ゆずらないよ！ てを だしたら ゆるさないよ！",
+   "chinese": "绝对不让哦！再伸手就别怪灵梦不客气哦！",
+   "english": "Never giving up! Reach for it and Reimu won't hold back!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -171959,9 +171959,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "かかって くるよ！ まけないよ！",
-   "chinese": "放马过来哦！灵梦才不会输哦！",
-   "english": "Come on then! Reimu won't lose!",
+   "japanese": "じゃま しないで よ！ これは れいむの もの よ！",
+   "chinese": "别挡在这里哦！这东西归灵梦哦！",
+   "english": "Don't stand in the way! This belongs to Reimu!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -172071,9 +172071,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "こんどは ゆずってあげるのじぇ！ あとで いっしょに あそぶのじぇ！",
+   "japanese": "こんどは ゆずってあげるのじぇ！ あとで いっしょに ゆっくり しようのじぇ！",
    "chinese": "这次就让给你惹杰！待会儿一起油库里惹杰！",
-   "english": "Next one is yours! Let's play together later!",
+   "english": "Marisa will yield this time! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172113,9 +172113,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "こんどの ぶんは ゆずってあげるのぜ！ あとで いっしょに あそぶのぜ！",
+   "japanese": "こんどの ぶんは ゆずってあげるのぜ！ あとで いっしょに ゆっくり するのぜ！",
    "chinese": "这次就让给你贼！待会儿一起油库里贼！",
-   "english": "This one is yours! Let's play together later!",
+   "english": "You can have this one! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172155,9 +172155,9 @@
    "events": [
     "contest_thanks"
    ],
-   "japanese": "ありがとうのじぇ！ なかよく あそぶのじぇ！",
-   "chinese": "谢谢你惹杰！一起好好玩惹杰！",
-   "english": "Thank you! Let's play nicely!",
+   "japanese": "ありがとうのじぇ！ いっしょに ゆっくり しようのじぇ！",
+   "chinese": "谢谢你惹杰！一起油库里惹杰！",
+   "english": "Thanks! Let's take it easy together!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172267,9 +172267,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "しかたないのじぇ……ちょっと だけ かしてのじぇ……",
-   "chinese": "没办法惹杰……等下要还魔理沙惹杰……",
-   "english": "Can't help it... let Marisa have a turn after...",
+   "japanese": "しかたないのじぇ…… こんどは ゆずるのじぇ……",
+   "chinese": "没办法惹杰……这次算你先拿到惹杰……",
+   "english": "Can't help it... yielding this time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -172295,9 +172295,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "ゆぅ……まりさも つかいたかったのぜ……",
-   "chinese": "油呜……魔理沙也想用的贼……",
-   "english": "Yuu... Marisa wanted a turn too...",
+   "japanese": "ゆぅ…… まりさも ほんとは ほしかったのぜ……",
+   "chinese": "油呜……其实魔理沙也很想要的贼……",
+   "english": "Yuu... Marisa really wanted it too...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -172309,9 +172309,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "しかたないのぜ……つぎは まりさの ばんのぜ……",
-   "chinese": "没办法贼……下次轮到魔理沙贼……",
-   "english": "Can't help it... it is Marisa's turn next...",
+   "japanese": "むぅ…… こんどは ゆずるけど…… つぎは まけないのぜ……",
+   "chinese": "唔……这次被你抢先了贼……下次魔理沙才不会输贼……",
+   "english": "Muu... yielding this time... Marisa won't lose next time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -172323,9 +172323,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "ぷくー！ まりちゃの ぷくの ほうが おおきいのじぇ！",
-   "chinese": "噗咕——！魔理沙的噗咕才更大惹杰！",
-   "english": "Puff! Marisa's puff is bigger!",
+   "japanese": "とらせないのじぇ！ まりちゃ ぜったいに ひかないのじぇ！",
+   "chinese": "才不让你拿走惹杰！魔理沙绝不退让嗒杰！",
+   "english": "Won't let you take it! Marisa will never back down!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172379,9 +172379,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "ぷくー！ まりさの ぷくの ほうが おおきいのぜ！",
-   "chinese": "噗咕——！魔理沙的噗咕才更大贼！",
-   "english": "Puff! Marisa's puff is bigger!",
+   "japanese": "いいきに なるな のぜ！ これは まりさの だ ぜ、 さっさと どけ のぜ！",
+   "chinese": "少得意忘形贼！这东西是魔理沙的，快闪开贼！",
+   "english": "Don't get cocky! This belongs to Marisa—step aside!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172435,9 +172435,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ぜったいに ゆずらないのじぇ！ とったら ぶつかって とばすのじぇ！",
-   "chinese": "绝对不让惹杰！敢抢就撞飞你惹杰！",
-   "english": "Never giving it up! Take it and Marisa rams you away!",
+   "japanese": "あっちへ いけ のじぇ！ まりちゃ ゆるさない のじぇ！",
+   "chinese": "滚到一边去惹杰！魔理沙绝不饶你惹杰！",
+   "english": "Get out of here! Marisa won't spare you!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172449,9 +172449,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "かかって くるのじぇ！ まきぇないのじぇ！",
-   "chinese": "放马过来惹杰！魔理沙才不会输惹杰！",
-   "english": "Come on then! Marisa won't lose!",
+   "japanese": "まりちゃ ゆずらない のじぇ！ どいて のじぇ！",
+   "chinese": "魔理沙才不让惹杰！快退开惹杰！",
+   "english": "Marisa won't yield! Move aside!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -172477,9 +172477,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ぜったいに ゆずらないのぜ！ とったら ぶつかって とばすのぜ！",
-   "chinese": "绝对不让贼！敢抢就撞飞你贼！",
-   "english": "Never giving it up! Take it and Marisa rams you away!",
+   "japanese": "まりさの に さわるな のぜ！ いたい め に あいたくなければ どけ のぜ！",
+   "chinese": "少碰魔理沙的东西贼！不想吃苦头就滚开贼！",
+   "english": "Hands off Marisa's prize! Scram unless you want trouble!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172491,9 +172491,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "かかって くるのぜ！ まけないのぜ！",
-   "chinese": "放马过来贼！魔理沙才不会输贼！",
-   "english": "Come on then! Marisa won't lose!",
+   "japanese": "まりさが さき だ ぜ！ じゃま するな のぜ！",
+   "chinese": "这是魔理沙先看上的贼！少碍事贼！",
+   "english": "Marisa called dibs first! Stay out of the way!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -172603,9 +172603,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "こんどは ゆずってあげるにょ！ あとで いっしょに あそぶにょ！",
+   "japanese": "こんどは ゆずってあげるにょ！ あとで いっしょに ゆっくり しようにょ！",
    "chinese": "这次就让给你哟！待会儿一起油库里哟！",
-   "english": "Next one is yours! Let's play together later!",
+   "english": "Alice yields this time! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172645,9 +172645,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "こんどの ぶんは ゆずってあげるわ！ あとで いっしょに あそぶわ！",
+   "japanese": "こんどの ぶんは ゆずってあげるわ！ あとで いっしょに ゆっくり するわ！",
    "chinese": "这次就让给你呢！待会儿一起油库里呢！",
-   "english": "This one is yours! Let's play together later!",
+   "english": "I'll let you take this one! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172687,9 +172687,9 @@
    "events": [
     "contest_thanks"
    ],
-   "japanese": "ありがとうにょ！ なかよく あそぶにょ！",
-   "chinese": "谢谢你哟！一起好好玩哟！",
-   "english": "Thank you! Let's play nicely!",
+   "japanese": "ありがとうにょ！ いっしょに ゆっくり しようにょ！",
+   "chinese": "谢谢你哟！一起油库里哟！",
+   "english": "Thank you! Let's take it easy together!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172799,9 +172799,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "しかたないにょ……ちょっと だけ かしてにょ……",
-   "chinese": "没办法哟……等下要还爱丽丝哟……",
-   "english": "Can't help it... let Alice have a turn after...",
+   "japanese": "しかたないにょ…… こんどは ゆずるにょ……",
+   "chinese": "没办法哟……这次让给你哟……",
+   "english": "Can't help it... yielding this time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -172827,9 +172827,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "ゆぅ……ありすも つかいたかったわ……",
-   "chinese": "油呜……爱丽丝也想用的呢……",
-   "english": "Yuu... Alice wanted a turn too...",
+   "japanese": "ゆぅ…… ありすも ほんとは ほしかったわ……",
+   "chinese": "油呜……其实爱丽丝也很想要的呢……",
+   "english": "Yuu... Alice really wanted it too...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -172841,9 +172841,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "しかたないわ……つぎは ありすの ばんわ……",
-   "chinese": "没办法呢……下次轮到爱丽丝呢……",
-   "english": "Can't help it... it is Alice's turn next...",
+   "japanese": "むぅ…… こんどは ひく けど…… つぎは ゆずらない わ……",
+   "chinese": "唔……这次先让给你呢……下次可不会退让哇……",
+   "english": "Muu... stepping back this time... won't yield next time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -172855,9 +172855,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "ぷくー！ ありちゅの ぷくの ほうが おおきいにょ！",
-   "chinese": "噗咕——！爱丽丝的噗咕才更大哟！",
-   "english": "Puff! Alice's puff is bigger!",
+   "japanese": "ゆずらないにょ！ ありちゅの もの なんだにょ！",
+   "chinese": "才不让呢！讲体面的话该归爱丽丝哟！",
+   "english": "Not giving in! By proper manners it's Alice's!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172911,9 +172911,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "ぷくー！ ありすの ぷくの ほうが おおきいわ！",
-   "chinese": "噗咕——！爱丽丝的噗咕才更大呢！",
-   "english": "Puff! Alice's puff is bigger!",
+   "japanese": "とかいはの ありすから うばうなんて だめ わ！ そこを どきなさい わ！",
+   "chinese": "别想从都会派的爱丽丝手里抢走呢！快退到一边去哇！",
+   "english": "Don't even think of taking it from city-style Alice! Step aside!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172967,9 +172967,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ぜったいに ゆずらないにょ！ とったら ぶつかって とばすにょ！",
-   "chinese": "绝对不让哟！敢抢就撞飞你哟！",
-   "english": "Never giving it up! Take it and Alice rams you away!",
+   "japanese": "さわっちゃ だめ にょ！ ありちゅの まえから どいて にょ！",
+   "chinese": "不准碰哟！快从爱丽丝眼前走开哟！",
+   "english": "Don't touch it! Get out of Alice's sight!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -172981,9 +172981,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "かかって くるにょ！ まきぇないにょ！",
-   "chinese": "放马过来哟！爱丽丝才不会输哟！",
-   "english": "Come on then! Alice won't lose!",
+   "japanese": "ありちゅの とらないで にょ！",
+   "chinese": "不要抢爱丽丝的东西哟！",
+   "english": "Don't take Alice's things!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -173009,9 +173009,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ぜったいに ゆずらないわ！ とったら ぶつかって とばすわ！",
-   "chinese": "绝对不让呢！敢抢就撞飞你呢！",
-   "english": "Never giving it up! Take it and Alice rams you away!",
+   "japanese": "しつけが なってない わ！ これ いじょう ちかづいたら ゆるさない わ！",
+   "chinese": "真没教养呢！再靠近一步爱丽丝就不客气了哇！",
+   "english": "How ill-mannered! One step closer and Alice won't tolerate it!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173023,9 +173023,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "かかって くるわ！ まけないわ！",
-   "chinese": "放马过来呢！爱丽丝才不会输呢！",
-   "english": "Come on then! Alice won't lose!",
+   "japanese": "さがりなさい わ！ あなたが さわって いい もの じゃ ない わ！",
+   "chinese": "快退后哇！这可不是你能碰的东西呢！",
+   "english": "Step back! That's not yours to touch!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -173135,9 +173135,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "こんどは ゆずってあげるよぅ！ あとで いっしょに あそぶよぅ！",
-   "chinese": "这次就让给你哟——！待会儿一起油库里哟——！",
-   "english": "Next one is yours! Let's play together later!",
+   "japanese": "こんどは ゆずってあげるよぅー！ あとで いっしょに ゆっくり しようよぅー！",
+   "chinese": "这次让给你哟——！待会儿一起油库里哟——！",
+   "english": "Chen lets you have it! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173177,9 +173177,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "こんどの ぶんは ゆずってあげるよー！ あとで いっしょに あそぶよー！",
-   "chinese": "这次就让给你哟——！待会儿一起油库里哟——！",
-   "english": "This one is yours! Let's play together later!",
+   "japanese": "こんどの ぶんは ゆずってあげるよー！ あとで いっしょに ゆっくり するよー！",
+   "chinese": "这次让给你哟——！待会儿一起油库里哟——！",
+   "english": "This time it's yours! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173219,9 +173219,9 @@
    "events": [
     "contest_thanks"
    ],
-   "japanese": "ありがとうよぅ！ なかよく あそぶよぅ！",
-   "chinese": "谢谢你哟——！一起好好玩哟——！",
-   "english": "Thank you! Let's play nicely!",
+   "japanese": "ありがとうよぅー！ いっしょに ゆっくり しようよぅー！",
+   "chinese": "谢谢你哟——！一起油库里哟——！",
+   "english": "Thank you! Let's take it easy together!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173331,9 +173331,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "しかたないよぅ……ちょっと だけ かしてよぅ……",
-   "chinese": "没办法哟——……等下要还橙哟——……",
-   "english": "Can't help it... let Chen have a turn after...",
+   "japanese": "しかたないよぅー…… こんどは ゆずるよぅー……",
+   "chinese": "没办法哟——……这次算你先到哟——……",
+   "english": "Can't help it... you got there first...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -173359,9 +173359,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "ゆぅ……ちぇんも つかいたかったよー……",
-   "chinese": "油呜……橙也想用的哟——……",
-   "english": "Yuu... Chen wanted a turn too...",
+   "japanese": "ゆぅ…… ちぇんも ほんとは ほしかったよー……",
+   "chinese": "油呜……其实橙也很想要的哟——……",
+   "english": "Yuu... Chen really wanted it too...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -173373,9 +173373,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "しかたないよー……つぎは ちぇんの ばんよー……",
-   "chinese": "没办法哟——……下次轮到橙哟——……",
-   "english": "Can't help it... it is Chen's turn next...",
+   "japanese": "むぅ…… さきを こされた よー…… つぎは まけない よー……",
+   "chinese": "唔……这次被抢先了哟——……下次橙才不会让哟——……",
+   "english": "Muu... beaten to it... Chen won't yield next time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -173387,9 +173387,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "ぷくー！ ちぇんの ぷくの ほうが おおきいよぅ！",
-   "chinese": "噗咕——！橙的噗咕才更大哟——！",
-   "english": "Puff! Chen's puff is bigger!",
+   "japanese": "にゃっ！ ちぇん ぜったいに ゆずらない よぅー！ どいて よぅー！",
+   "chinese": "喵！橙绝对不让哟——！快躲开哟——！",
+   "english": "Meow! Chen won't give in! Move out of the way!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173443,9 +173443,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "ぷくー！ ちぇんの ぷくの ほうが おおきいよー！",
-   "chinese": "噗咕——！橙的噗咕才更大哟——！",
-   "english": "Puff! Chen's puff is bigger!",
+   "japanese": "にゃー！ ちぇんの だ よー！ あげない から そこ どいて よー！",
+   "chinese": "喵——！这是橙的，才不给你哟——！快退开哟——！",
+   "english": "Meow! This is Chen's, not yours! Back off!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173499,9 +173499,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ぜったいに ゆずらないよぅ！ とったら ぶつかって とばすよぅ！",
-   "chinese": "绝对不让哟——！敢抢就撞飞你哟——！",
-   "english": "Never giving it up! Take it and Chen rams you away!",
+   "japanese": "にゃっ！ とっちゃ だめ よぅー！ ゆるさない よぅー！",
+   "chinese": "喵！不准拿哟——！再抢橙就凶你哟——！",
+   "english": "Meow! Don't take it! Chen won't let you!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173513,9 +173513,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "かかって くるよぅ！ まきぇないよぅ！",
-   "chinese": "放马过来哟——！橙才不会输哟——！",
-   "english": "Come on then! Chen won't lose!",
+   "japanese": "あげない よぅー！ どいて よぅー！",
+   "chinese": "才不给你哟——！走开哟——！",
+   "english": "Not giving it to you! Go away!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -173541,9 +173541,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ぜったいに ゆずらないよー！ とったら ぶつかって とばすよー！",
-   "chinese": "绝对不让哟——！敢抢就撞飞你哟——！",
-   "english": "Never giving it up! Take it and Chen rams you away!",
+   "japanese": "にゃー！ ちぇんに さからう き なの よー！ さっさと どいて よー！",
+   "chinese": "喵——！想和橙作对吗哟——！快退开哟——！",
+   "english": "Meow! Picking a fight with Chen? Back off now!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173555,9 +173555,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "かかって くるよー！ まけないよー！",
-   "chinese": "放马过来哟——！橙才不会输哟——！",
-   "english": "Come on then! Chen won't lose!",
+   "japanese": "どいて よー！ ちぇんは まけない よー！",
+   "chinese": "快让开哟——！橙才不会输给你哟——！",
+   "english": "Move aside! Chen won't lose to you!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -173667,9 +173667,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "むきゅ。こんどは ゆずってあげるわ！ あとで いっしょに あそぶわ！",
-   "chinese": "姆啾。这次就让给你惹哇！待会儿一起油库里惹哇！",
-   "english": "Mukyu. Next one is yours! Let's play together later!",
+   "japanese": "むきゅ、 こんどは ゆずってあげるわ！ あとで いっしょに ゆっくり しようわ！",
+   "chinese": "姆啾，这次让给你惹哇！待会儿一起油库里哇！",
+   "english": "Mukyu, Patchouli yields this time! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173709,9 +173709,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "むきゅ。こんどの ぶんは ゆずってあげるわ！ あとで いっしょに あそぶわ！",
-   "chinese": "姆啾。这次就让给你哇！待会儿一起油库里哇！",
-   "english": "Mukyu. This one is yours! Let's play together later!",
+   "japanese": "むきゅ、 こんどの ぶんは ゆずりますわ！ あとで いっしょに ゆっくり しましょうわ。",
+   "chinese": "姆啾，这次先让给你哇！待会儿再一起油库里哇。",
+   "english": "Mukyu, you may have this one! Let's take it easy together later.",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173751,9 +173751,9 @@
    "events": [
     "contest_thanks"
    ],
-   "japanese": "むきゅ。ありがとうわ！ なかよく あそぶわ！",
-   "chinese": "姆啾。谢谢你惹哇！一起好好玩惹哇！",
-   "english": "Mukyu. Thank you! Let's play nicely!",
+   "japanese": "むきゅ、 ありがとうわ！ いっしょに ゆっくり しようわ！",
+   "chinese": "姆啾，谢谢你惹哇！一起油库里哇！",
+   "english": "Mukyu, thank you! Let's take it easy together!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173863,9 +173863,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "むきゅ。しかたないわ……ちょっと だけ かしてわ……",
-   "chinese": "姆啾。没办法惹哇……等下要还帕秋莉惹哇……",
-   "english": "Mukyu. Can't help it... let Patchouli have a turn after...",
+   "japanese": "むきゅ…… こんどは ゆずるわ……",
+   "chinese": "姆啾……这次先让给你惹哇……",
+   "english": "Mukyu... yielding this time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -173891,9 +173891,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "むきゅ。ゆぅ……ぱちゅりーも つかいたかったわ……",
-   "chinese": "姆啾。油呜……帕秋莉也想用的哇……",
-   "english": "Mukyu. Yuu... Patchouli wanted a turn too...",
+   "japanese": "むきゅ…… ぱちゅりーも ほんとは ほしかったわ……",
+   "chinese": "姆啾……其实帕秋莉也很想要的哇……",
+   "english": "Mukyu... Patchouli really wanted it too...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -173905,9 +173905,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "むきゅ。しかたないわ……つぎは ぱちゅりーの ばんわ……",
-   "chinese": "姆啾。没办法哇……下次轮到帕秋莉哇……",
-   "english": "Mukyu. Can't help it... it is Patchouli's turn next...",
+   "japanese": "むきゅ…… こんどは ひきますわ…… つぎは ゆずりませんわ。",
+   "chinese": "姆啾……这次算帕秋莉让步哇……下次可不会轻让了哇。",
+   "english": "Mukyu... Patchouli yields this time... won't give in so easily next time.",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -173919,9 +173919,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "むきゅ。ぷくー！ ぱちゅの ぷくの ほうが おおきいわ！",
-   "chinese": "姆啾。噗咕——！帕秋莉的噗咕才更大惹哇！",
-   "english": "Mukyu. Puff! Patchouli's puff is bigger!",
+   "japanese": "むきゅ！ ぱちゅが さきに きめた わ！ こっちに こないで わ！",
+   "chinese": "姆啾！这是帕秋莉先看中的惹哇！别过来惹哇！",
+   "english": "Mukyu! Patchouli picked this first! Don't come closer!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -173975,9 +173975,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "むきゅ。ぷくー！ ぱちゅりーの ぷくの ほうが おおきいわ！",
-   "chinese": "姆啾。噗咕——！帕秋莉的噗咕才更大哇！",
-   "english": "Mukyu. Puff! Patchouli's puff is bigger!",
+   "japanese": "むきゅ。 さきに みつけた ほうが ただしい わ！ さわらないで ちょうだい わ！",
+   "chinese": "姆啾。先到先得才是道理哇！请不要靠近帕秋莉的东西哇！",
+   "english": "Mukyu. First come, first served! Please stay away from Patchouli's claim!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174031,9 +174031,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "むきゅ。ぜったいに ゆずらないわ！ とったら ぶつかって とばすわ！",
-   "chinese": "姆啾。绝对不让惹哇！敢抢就撞飞你惹哇！",
-   "english": "Mukyu. Never giving it up! Take it and Patchouli rams you away!",
+   "japanese": "むきゅ！ まえに きたら ゆるさない わ！",
+   "chinese": "姆啾！再往前走就不饶你惹哇！",
+   "english": "Mukyu! Step forward and I won't forgive you!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174045,9 +174045,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "むきゅ。かかって くるわ！ まきぇないわ！",
-   "chinese": "姆啾。放马过来惹哇！帕秋莉才不会输惹哇！",
-   "english": "Mukyu. Come on then! Patchouli won't lose!",
+   "japanese": "むきゅ…… ぱちゅ ゆずらない わ！",
+   "chinese": "姆啾……帕秋莉才不会让惹哇！",
+   "english": "Mukyu... Patchouli won't give in!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -174073,9 +174073,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "むきゅ。ぜったいに ゆずらないわ！ とったら ぶつかって とばすわ！",
-   "chinese": "姆啾。绝对不让哇！敢抢就撞飞你哇！",
-   "english": "Mukyu. Never giving it up! Take it and Patchouli rams you away!",
+   "japanese": "むきゅ。 あきらめた ほうが ため だ わ。 しつこく したら ゆるさない わ。",
+   "chinese": "姆啾。劝你趁早放弃哇，再纠缠下去帕秋莉就不客气了哇。",
+   "english": "Mukyu. You'd better give up now—keep pushing and Patchouli won't hold back.",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174087,9 +174087,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "むきゅ。かかって くるわ！ まけないわ！",
-   "chinese": "姆啾。放马过来哇！帕秋莉才不会输哇！",
-   "english": "Mukyu. Come on then! Patchouli won't lose!",
+   "japanese": "むきゅ…… さがって ください わ、 ゆずる き は ない わ！",
+   "chinese": "姆啾……请退开哇，帕秋莉不会让步的哇！",
+   "english": "Mukyu... please step back, Patchouli won't yield!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -174199,9 +174199,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "うー、こんどは ゆずってあげるなのだ！ あとで いっしょに あそぶなのだ！",
-   "chinese": "呜——这次就让给你咚！待会儿一起油库里咚！",
-   "english": "Uu... Next one is yours! Let's play together later!",
+   "japanese": "うー、 こんどは ゆずってあげるのだ！ あとで いっしょに ゆっくり するのだ！",
+   "chinese": "呜——这次让给你咚！待会儿一起油库里咚！",
+   "english": "Uu—letting you have this time! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174241,9 +174241,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "うー、こんどの ぶんは ゆずってあげるのだ！ あとで いっしょに あそぶのだ！",
-   "chinese": "呜——这次就让给你咚！待会儿一起油库里咚！",
-   "english": "Uu... This one is yours! Let's play together later!",
+   "japanese": "うー、 こんどの ぶんは ゆずってやるのだ！ あとで いっしょに ゆっくり するのだ！",
+   "chinese": "呜——这次就大度地让给你咚！待会儿一起油库里咚！",
+   "english": "Uu—generously yielding this one! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174283,9 +174283,9 @@
    "events": [
     "contest_thanks"
    ],
-   "japanese": "うー、ありがとうなのだ！ なかよく あそぶなのだ！",
-   "chinese": "呜——谢谢你咚！一起好好玩咚！",
-   "english": "Uu... Thank you! Let's play nicely!",
+   "japanese": "うー、 ありがとうなのだ！ いっしょに ゆっくり するのだ！",
+   "chinese": "呜——谢谢你咚！一起油库里咚！",
+   "english": "Uu—thank you! Let's take it easy together!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174395,9 +174395,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "うー、しかたないなのだ……ちょっと だけ かしてなのだ……",
-   "chinese": "呜——没办法咚……等下要还蕾米莉亚咚……",
-   "english": "Uu... Can't help it... let Remilia have a turn after...",
+   "japanese": "うー…… こんどは ゆずるのだ…… つぎは ゆずらないのだ……",
+   "chinese": "呜……这次让给你咚……下次不让了咚……",
+   "english": "Uu... letting you have it this time... not next time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -174423,9 +174423,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "うー、ゆぅ……れみりあも つかいたかったのだ……",
-   "chinese": "呜——油呜……蕾米莉亚也想用的咚……",
-   "english": "Uu... Yuu... Remilia wanted a turn too...",
+   "japanese": "うー…… れみりあも ほんとは ほしかったのだ……",
+   "chinese": "呜……其实蕾米莉亚也很想要的咚……",
+   "english": "Uu... Remilia really wanted it too...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -174437,9 +174437,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "うー、しかたないのだ……つぎは れみりあの ばんのだ……",
-   "chinese": "呜——没办法咚……下次轮到蕾米莉亚咚……",
-   "english": "Uu... Can't help it... it is Remilia's turn next...",
+   "japanese": "うー…… こんどは ひいて やるのだ…… つぎは ゆずらないのだ……",
+   "chinese": "呜……这次暂且让给你咚……下次绝不饶过你咚……",
+   "english": "Uu... backing down this time... won't yield next time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -174451,9 +174451,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "うー、ぷくー！ れみりゃの ぷくの ほうが おおきいなのだ！",
-   "chinese": "呜——噗咕——！蕾米莉亚的噗咕才更大咚！",
-   "english": "Uu... Puff! Remilia's puff is bigger!",
+   "japanese": "うー、 れみりゃに さからうな なのだ！ さっさと さがる のだ！",
+   "chinese": "呜——不准跟蕾米莉亚抢咚！快退下咚！",
+   "english": "Uu—don't rival Remilia! Step back right now!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174507,9 +174507,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "うー、ぷくー！ れみりあの ぷくの ほうが おおきいのだ！",
-   "chinese": "呜——噗咕——！蕾米莉亚的噗咕才更大咚！",
-   "english": "Uu... Puff! Remilia's puff is bigger!",
+   "japanese": "うー、 れみりあに はりあう つもり なのだ？ さっさと ひきさがる のだ！",
+   "chinese": "呜——区区同伴也敢和蕾米莉亚争吗咚！还不退下咚！",
+   "english": "Uu—you dare contest Remilia? Withdraw at once!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174563,9 +174563,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "うー、ぜったいに ゆずらないなのだ！ とったら ぶつかって とばすなのだ！",
-   "chinese": "呜——绝对不让咚！敢抢就撞飞你咚！",
-   "english": "Uu... Never giving it up! Take it and Remilia rams you away!",
+   "japanese": "うー、 さわって みろ なのだ！ さっさと きえろ なのだ！",
+   "chinese": "呜——敢碰一下试试看咚！快滚开咚！",
+   "english": "Uu—just try touching it! Scram right now!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174577,9 +174577,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "うー、かかって くるなのだ！ まきぇないなのだ！",
-   "chinese": "呜——放马过来咚！蕾米莉亚才不会输咚！",
-   "english": "Uu... Come on then! Remilia won't lose!",
+   "japanese": "うー、 れみりゃの なのだ！ どけ なのだ！",
+   "chinese": "呜——这是蕾米莉亚的咚！走开咚！",
+   "english": "Uu—that's Remilia's! Move!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -174605,9 +174605,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "うー、ぜったいに ゆずらないのだ！ とったら ぶつかって とばすのだ！",
-   "chinese": "呜——绝对不让咚！敢抢就撞飞你咚！",
-   "english": "Uu... Never giving it up! Take it and Remilia rams you away!",
+   "japanese": "うー、 みのほど しらず め なのだ！ れみりあの め の まえ から きえろ なのだ！",
+   "chinese": "呜——不自量力的油咚！还不快滚出蕾米莉亚的视线咚！",
+   "english": "Uu—know your place! Vanish from Remilia's sight at once!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174619,9 +174619,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "うー、かかって くるのだ！ まけないのだ！",
-   "chinese": "呜——放马过来咚！蕾米莉亚才不会输咚！",
-   "english": "Uu... Come on then! Remilia won't lose!",
+   "japanese": "うー、 どきなさい なのだ！ じゃま を するな なのだ！",
+   "chinese": "呜——快让开咚！别妨碍本小姐咚！",
+   "english": "Uu—step aside! Don't get in my way!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -174731,9 +174731,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "うー、こんどは ゆずってあげるよぅ！ あとで いっしょに あそぶよぅ！",
-   "chinese": "呜——这次就让给你哦！待会儿一起油库里哦！",
-   "english": "Uu... Next one is yours! Let's play together later!",
+   "japanese": "うー、 こんどは ゆずってあげるよぅ！ あとで いっしょに ゆっくり しようよぅ！",
+   "chinese": "呜——这次让给你哦！待会儿一起油库里哦！",
+   "english": "Uu—letting you have this time! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174773,9 +174773,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "うー、こんどの ぶんは ゆずってあげるよ！ あとで いっしょに あそぶよ！",
-   "chinese": "呜——这次就让给你哦！待会儿一起油库里哦！",
-   "english": "Uu... This one is yours! Let's play together later!",
+   "japanese": "うー、 こんどの ぶんは ゆずってあげるよ！ あとで いっしょに ゆっくり するよ！",
+   "chinese": "呜——这次先让给你哦！待会儿一起油库里哦！",
+   "english": "Uu—yielding this one first! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174815,9 +174815,9 @@
    "events": [
     "contest_thanks"
    ],
-   "japanese": "うー、ありがとうよぅ！ なかよく あそぶよぅ！",
-   "chinese": "呜——谢谢你哦！一起好好玩哦！",
-   "english": "Uu... Thank you! Let's play nicely!",
+   "japanese": "うー、 ありがとうよぅ！ いっしょに ゆっくり しようよぅ！",
+   "chinese": "呜——谢谢你哦！一起油库里哦！",
+   "english": "Uu—thank you! Let's take it easy together!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -174927,9 +174927,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "うー、しかたないよぅ……ちょっと だけ かしてよぅ……",
-   "chinese": "呜——没办法哦……等下要还芙兰哦……",
-   "english": "Uu... Can't help it... let Flandre have a turn after...",
+   "japanese": "うー…… こんどは ゆずるよぅ……",
+   "chinese": "呜……这次让给你哦……",
+   "english": "Uu... letting you have it this time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -174955,9 +174955,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "うー、ゆぅ……ふらんも つかいたかったよ……",
-   "chinese": "呜——油呜……芙兰也想用的哦……",
-   "english": "Uu... Yuu... Flandre wanted a turn too...",
+   "japanese": "うー…… ふらんも ほんとは ほしかったよ……",
+   "chinese": "呜……其实芙兰也很想要的哦……",
+   "english": "Uu... Flandre really wanted it too...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -174969,9 +174969,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "うー、しかたないよ……つぎは ふらんの ばんよ……",
-   "chinese": "呜——没办法哦……下次轮到芙兰哦……",
-   "english": "Uu... Can't help it... it is Flandre's turn next...",
+   "japanese": "うー…… こんどは ゆずるよ…… つぎは ふらんが とるよ……",
+   "chinese": "呜……这次先让给你哦……下次芙兰要抢在前面哦……",
+   "english": "Uu... yielding this time... Flandre will grab it next time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -174983,9 +174983,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "うー、ぷくー！ ふりゃんの ぷくの ほうが おおきいよぅ！",
-   "chinese": "呜——噗咕——！芙兰的噗咕才更大哦！",
-   "english": "Uu... Puff! Flandre's puff is bigger!",
+   "japanese": "うー、 ふりゃん ぜったい ゆずらない よぅ！ あっち いって よぅ！",
+   "chinese": "呜——芙兰才不要让给你哦！走开走开哦！",
+   "english": "Uu—Flandre won't let you have it! Go away, go away!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175039,9 +175039,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "うー、ぷくー！ ふらんの ぷくの ほうが おおきいよ！",
-   "chinese": "呜——噗咕——！芙兰的噗咕才更大哦！",
-   "english": "Uu... Puff! Flandre's puff is bigger!",
+   "japanese": "うー、 ふらんが さきに みつけた だ よ！ とっちゃ だめ だ よ！",
+   "chinese": "呜——这是芙兰先看上的东西哦！不准来抢哦！",
+   "english": "Uu—Flandre spotted this first! Don't take it!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175095,9 +175095,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "うー、ぜったいに ゆずらないよぅ！ とったら ぶつかって とばすよぅ！",
-   "chinese": "呜——绝对不让哦！敢抢就撞飞你哦！",
-   "english": "Uu... Never giving it up! Take it and Flandre rams you away!",
+   "japanese": "うー、 こっち くんな よぅ！ ふりゃん おこる よぅ！",
+   "chinese": "呜——不准过来哦！不然芙兰要发火了哦！",
+   "english": "Uu—don't come here! Or Flandre will get mad!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175109,9 +175109,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "うー、かかって くるよぅ！ まきぇないよぅ！",
-   "chinese": "呜——放马过来哦！芙兰才不会输哦！",
-   "english": "Uu... Come on then! Flandre won't lose!",
+   "japanese": "うー、 あげない あげない よぅ！",
+   "chinese": "呜——不给你不给你哦！",
+   "english": "Uu—not yours, not yours!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -175137,9 +175137,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "うー、ぜったいに ゆずらないよ！ とったら ぶつかって とばすよ！",
-   "chinese": "呜——绝对不让哦！敢抢就撞飞你哦！",
-   "english": "Uu... Never giving it up! Take it and Flandre rams you away!",
+   "japanese": "うー、 ふらんの もの だ よ！ どかないと おしおき だ よ！",
+   "chinese": "呜——这是芙兰盯上的东西哦！再不走开就收拾你哦！",
+   "english": "Uu—this is Flandre's! Move away or else!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175151,9 +175151,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "うー、かかって くるよ！ まけないよ！",
-   "chinese": "呜——放马过来哦！芙兰才不会输哦！",
-   "english": "Uu... Come on then! Flandre won't lose!",
+   "japanese": "うー、 ふらんの だ よ、 どいて よ！",
+   "chinese": "呜——这是芙兰的哦，快走开哦！",
+   "english": "Uu—this is Flandre's, move away!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -175264,9 +175264,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "みょん！こんどは ゆずってあげるみょ！ あとで いっしょに あそぶみょ！",
-   "chinese": "咪呦！这次就让给你哦！待会儿一起油库里哦！",
-   "english": "Myon! Next one is yours! Let's play together later!",
+   "japanese": "みょん！ こんどは ゆずってあげるみょ！ あとで いっしょに ゆっくり しようみょ！",
+   "chinese": "咪呦！这次让给你妙！待会儿一起油库里妙！",
+   "english": "Miyo! Yielding this time! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175309,9 +175309,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "みょん！こんどの ぶんは ゆずってあげるよ！ あとで いっしょに あそぶよ！",
+   "japanese": "みょん！ こんどの ぶんは ゆずってあげるよ！ あとで いっしょに ゆっくり するよ！",
    "chinese": "咪呦！这次就让给你哦！待会儿一起油库里哦！",
-   "english": "Myon! This one is yours! Let's play together later!",
+   "english": "Miyo! Yielding this one to you! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175354,9 +175354,9 @@
    "events": [
     "contest_thanks"
    ],
-   "japanese": "みょん！ありがとうみょ！ なかよく あそぶみょ！",
-   "chinese": "咪呦！谢谢你哦！一起好好玩哦！",
-   "english": "Myon! Thank you! Let's play nicely!",
+   "japanese": "みょん！ ありがとうみょ！ いっしょに ゆっくり しようみょ！",
+   "chinese": "咪呦！谢谢你妙！一起油库里妙！",
+   "english": "Miyo! Thank you! Let's take it easy together!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175474,9 +175474,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "みょん！しかたないみょ……ちょっと だけ かしてみょ……",
-   "chinese": "咪呦！没办法哦……等下要还妖梦哦……",
-   "english": "Myon! Can't help it... let Myon have a turn after...",
+   "japanese": "みょん…… こんどは ゆずるみょ……",
+   "chinese": "咪呦……这次让给你妙……",
+   "english": "Miyo... yielding this time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -175504,9 +175504,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "みょん！ゆぅ……みょんも つかいたかったよ……",
-   "chinese": "咪呦！油呜……妖梦也想用的哦……",
-   "english": "Myon! Yuu... Myon wanted a turn too...",
+   "japanese": "みょん…… ようむも ほんとは ほしかったよ……",
+   "chinese": "咪呦……其实妖梦也很想要的哦……",
+   "english": "Miyo... Youmu really wanted it too...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -175519,9 +175519,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "みょん！しかたないよ……つぎは みょんの ばんよ……",
-   "chinese": "咪呦！没办法哦……下次轮到妖梦哦……",
-   "english": "Myon! Can't help it... it is Myon's turn next...",
+   "japanese": "みょん…… こんどは ひく よ…… つぎは まけない みょ……",
+   "chinese": "咪呦……这次暂且退让哦……下次一定会抢在前面哦……",
+   "english": "Miyo... stepping back this time... won't lose next time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -175534,9 +175534,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "みょん！ぷくー！ みょんの ぷくの ほうが おおきいみょ！",
-   "chinese": "咪呦！噗咕——！妖梦的噗咕才更大哦！",
-   "english": "Myon! Puff! Myon's puff is bigger!",
+   "japanese": "みょん！ ゆずらない みょ！ ぜったいに わたさない みょ！",
+   "chinese": "咪呦！妖梦才不会退步妙！绝不让你拿走妙！",
+   "english": "Miyo! Youmu won't step back! Never handing it over!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175594,9 +175594,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "みょん！ぷくー！ みょんの ぷくの ほうが おおきいよ！",
-   "chinese": "咪呦！噗咕——！妖梦的噗咕才更大哦！",
-   "english": "Myon! Puff! Myon's puff is bigger!",
+   "japanese": "みょん！ さきに みつけたのは ようむ だ よ！ ひかない みょ！",
+   "chinese": "咪呦！做油要讲先来后到哦！这归妖梦哦！",
+   "english": "Miyo! First come is the rule! This goes to Youmu!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175654,9 +175654,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "みょん！ぜったいに ゆずらないみょ！ とったら ぶつかって とばすみょ！",
-   "chinese": "咪呦！绝对不让哦！敢抢就撞飞你哦！",
-   "english": "Myon! Never giving it up! Take it and Myon rams you away!",
+   "japanese": "みょん！ さがらないと ゆるさない みょ！",
+   "chinese": "咪呦！再不退开妖梦就不饶你妙！",
+   "english": "Miyo! Step back or Youmu won't spare you!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175669,9 +175669,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "みょん！かかって くるみょ！ まきぇないみょ！",
-   "chinese": "咪呦！放马过来哦！妖梦才不会输哦！",
-   "english": "Myon! Come on then! Myon won't lose!",
+   "japanese": "みょん！ そこを どいて みょ！",
+   "chinese": "咪呦！快把路让开妙！",
+   "english": "Miyo! Clear the way!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -175699,9 +175699,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "みょん！ぜったいに ゆずらないよ！ とったら ぶつかって とばすよ！",
-   "chinese": "咪呦！绝对不让哦！敢抢就撞飞你哦！",
-   "english": "Myon! Never giving it up! Take it and Myon rams you away!",
+   "japanese": "みょん！ むりやり うばう なら ようむも ようしゃ しない よ！",
+   "chinese": "咪呦！不讲规矩抢东西的话，妖梦绝不轻饶哦！",
+   "english": "Miyo! Break the rules and steal, and Youmu shows no mercy!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175714,9 +175714,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "みょん！かかって くるよ！ まけないよ！",
-   "chinese": "咪呦！放马过来哦！妖梦才不会输哦！",
-   "english": "Myon! Come on then! Myon won't lose!",
+   "japanese": "みょん！ じゃま を しないで ください よ！",
+   "chinese": "咪呦！请不要妨碍妖梦哦！",
+   "english": "Miyo! Please do not interfere with Youmu!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -175834,9 +175834,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "ちーんぽ！こんどは ゆずってあげるよぅ！ あとで いっしょに あそぶよぅ！",
-   "chinese": "金寶！这次就让给你哦！待会儿一起油库里哦！",
-   "english": "Chinpo! Next one is yours! Let's play together later!",
+   "japanese": "ちーんぽ！ こんどは ゆずってあげるよぅ！ あとで いっしょに ゆっくり しようよぅ！",
+   "chinese": "金寶！这次让给你哦！待会儿一起油库里哦！",
+   "english": "Kinbao! Yielding this time! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175879,9 +175879,9 @@
    "events": [
     "contest_yield_polite"
    ],
-   "japanese": "ちーんぽ！こんどの ぶんは ゆずってあげるよ！ あとで いっしょに あそぶよ！",
+   "japanese": "ちーんぽ！ こんどの ぶんは ゆずってあげるよ！ あとで いっしょに ゆっくり するよ！",
    "chinese": "金寶！这次就让给你哦！待会儿一起油库里哦！",
-   "english": "Chinpo! This one is yours! Let's play together later!",
+   "english": "Kinbao! Yielding this one to you! Let's take it easy together later!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -175924,9 +175924,9 @@
    "events": [
     "contest_thanks"
    ],
-   "japanese": "ちーんぽ！ありがとうよぅ！ なかよく あそぶよぅ！",
-   "chinese": "金寶！谢谢你哦！一起好好玩哦！",
-   "english": "Chinpo! Thank you! Let's play nicely!",
+   "japanese": "ちーんぽ！ ありがとうよぅ！ いっしょに ゆっくり しようよぅ！",
+   "chinese": "金寶！谢谢你哦！一起油库里哦！",
+   "english": "Kinbao! Thank you! Let's take it easy together!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -176044,9 +176044,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "ちーんぽ！しかたないよぅ……ちょっと だけ かしてよぅ……",
-   "chinese": "金寶！没办法哦……等下要还妖梦哦……",
-   "english": "Chinpo! Can't help it... let Youmu have a turn after...",
+   "japanese": "ちーんぽ…… こんどは ゆずるよぅ……",
+   "chinese": "金寶……这次让给你哦……",
+   "english": "Kinbao... yielding this time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -176074,9 +176074,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "ちーんぽ！ゆぅ……ようむも つかいたかったよ……",
-   "chinese": "金寶！油呜……妖梦也想用的哦……",
-   "english": "Chinpo! Yuu... Youmu wanted a turn too...",
+   "japanese": "ちーんぽ…… ようむも ほんとは ほしかったよ……",
+   "chinese": "金寶……其实妖梦也很想要的哦……",
+   "english": "Kinbao... Youmu really wanted it too...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "timid"
@@ -176089,9 +176089,9 @@
    "events": [
     "contest_yield_complain"
    ],
-   "japanese": "ちーんぽ！しかたないよ……つぎは ようむの ばんよ……",
-   "chinese": "金寶！没办法哦……下次轮到妖梦哦……",
-   "english": "Chinpo! Can't help it... it is Youmu's turn next...",
+   "japanese": "ちーんぽ…… こんどは ひく よ…… つぎは ゆずらない よ……",
+   "chinese": "金寶……这次先让一步哦……下次不会再让了哦……",
+   "english": "Kinbao... stepping back this time... won't yield next time...",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -176104,9 +176104,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "ちーんぽ！ぷくー！ ようむの ぷくの ほうが おおきいよぅ！",
-   "chinese": "金寶！噗咕——！妖梦的噗咕才更大哦！",
-   "english": "Chinpo! Puff! Youmu's puff is bigger!",
+   "japanese": "ちーんぽ！ ゆずらない よぅ！ ようむの だ よぅ！",
+   "chinese": "金寶！妖梦才不让哦！这是妖梦的哦！",
+   "english": "Kinbao! Youmu isn't giving in! This is Youmu's!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -176164,9 +176164,9 @@
    "events": [
     "contest_puff"
    ],
-   "japanese": "ちーんぽ！ぷくー！ ようむの ぷくの ほうが おおきいよ！",
-   "chinese": "金寶！噗咕——！妖梦的噗咕才更大哦！",
-   "english": "Chinpo! Puff! Youmu's puff is bigger!",
+   "japanese": "ちーんぽ！ さきに きた ほうが とる きまり だ よ！ ゆずらない よ！",
+   "chinese": "金寶！先到者得才是规矩哦！绝不退让哦！",
+   "english": "Kinbao! First arrival takes it—that's the rule! Won't yield!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -176224,9 +176224,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ちーんぽ！ぜったいに ゆずらないよぅ！ とったら ぶつかって とばすよぅ！",
-   "chinese": "金寶！绝对不让哦！敢抢就撞飞你哦！",
-   "english": "Chinpo! Never giving it up! Take it and Youmu rams you away!",
+   "japanese": "ちーんぽ！ ちかづいたら ゆるさない よぅ！",
+   "chinese": "金寶！再靠过来妖梦就不饶你哦！",
+   "english": "Kinbao! Come any closer and Youmu won't spare you!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -176239,9 +176239,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ちーんぽ！かかって くるよぅ！ まきぇないよぅ！",
-   "chinese": "金寶！放马过来哦！妖梦才不会输哦！",
-   "english": "Chinpo! Come on then! Youmu won't lose!",
+   "japanese": "ちーんぽ！ そこを どいて よぅ！",
+   "chinese": "金寶！快让开哦！",
+   "english": "Kinbao! Move aside!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -176269,9 +176269,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ちーんぽ！ぜったいに ゆずらないよ！ とったら ぶつかって とばすよ！",
-   "chinese": "金寶！绝对不让哦！敢抢就撞飞你哦！",
-   "english": "Chinpo! Never giving it up! Take it and Youmu rams you away!",
+   "japanese": "ちーんぽ！ きまりを やぶる なら ようむも ようしゃ しない よ！",
+   "chinese": "金寶！不守规矩强抢的话，妖梦绝不姑息哦！",
+   "english": "Kinbao! Take by force against the rules and Youmu won't go easy!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "proud"
@@ -176284,9 +176284,9 @@
    "events": [
     "contest_threat"
    ],
-   "japanese": "ちーんぽ！かかって くるよ！ まけないよ！",
-   "chinese": "金寶！放马过来哦！妖梦才不会输哦！",
-   "english": "Chinpo! Come on then! Youmu won't lose!",
+   "japanese": "ちーんぽ！ まえを ふさがないで ください よ！",
+   "chinese": "金寶！请不要挡在前面哦！",
+   "english": "Kinbao! Please don't block the way!",
    "origin": "project-original",
    "basis": "wp-contest-tiers: authentic yukkuri lines for resource contests, friendly sumo, and doll snatching; project-original wording, unvoiced",
    "variant": "plain"
@@ -253053,9 +253053,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ つめて よ！ れいみゅ も かいぬししゃん の そば いきたい！",
-   "chinese": "油！挤一挤嘛！灵梦也要贴到饲主先森手边惹哟！",
-   "english": "Yu! Scoot over! Reimu wants next to Owner too!",
+   "japanese": "むぅー かいぬししゃん を ひとりじめ だめ！ れいみゅ も いく！",
+   "chinese": "呜——不准霸占饲主先森嘛！灵梦也要贴过去！",
+   "english": "Muu—don't hog Owner! Reimu's squeezing in too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253123,9 +253123,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ つめて よ！ れいみゅ も かいぬししゃん の そば いきたい！",
-   "chinese": "油！挤一挤嘛！灵梦也要贴到饲主先森手边捏！",
-   "english": "Yu! Scoot over! Reimu wants next to Owner too!",
+   "japanese": "むぅー かいぬししゃん を ひとりじめ しないで にぇ！ どいて、 れいみゅ も いく！",
+   "chinese": "呜——不要一直独占饲主先森捏！让开点，灵梦也要靠过去！",
+   "english": "Muu—stop hogging Owner! Move, Reimu's getting close too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253193,9 +253193,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ ちょっと つめて よ！ れいみゅ も かいぬしさん の そば に いく から！",
-   "chinese": "油！挤一挤让点空位嘛！灵梦也要贴到饲主先生手边去捏！",
-   "english": "Yu! Scoot over! Reimu is squeezing right up beside Owner too!",
+   "japanese": "むぅー かいぬしさん を ひとりじめ しないで よ！ れいみゅ に も ばしょ あけて にぇ！",
+   "chinese": "呜——不准独占饲主先生嘛！快让点位置给灵梦捏！",
+   "english": "Muu—don't hog Owner! Make room for Reimu!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253263,9 +253263,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ ちょっと つめて よ！ れいむ も かいぬしさん の そば に いく から！",
-   "chinese": "油！挤一挤让点空位嘛！灵梦也要贴到饲主先生手边去哟！",
-   "english": "Yu! Scoot over! Reimu is squeezing right up beside Owner too!",
+   "japanese": "むぅー かいぬしさん を ひとりじめ しないで よ！ どいて、 れいむ も いく から！",
+   "chinese": "呜——不准一直独占饲主先生嘛！让开点，灵梦也要贴过去哦！",
+   "english": "Muu—stop hogging Owner! Move aside, Reimu's coming over too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253333,9 +253333,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ つめて よ！ まりちゃ も かいぬししゃん の そば いきたい！",
-   "chinese": "油！挤一挤嘛！魔理沙也要贴到饲主先森手边惹杰！",
-   "english": "Yu! Scoot over! Marisa wants next to Owner too!",
+   "japanese": "むぅー かいぬししゃん を ひとりじめ だめ！ まりちゃ も いく のじぇ！",
+   "chinese": "呜——不准独占饲主先森惹杰！魔理沙也要靠过去！",
+   "english": "Muu—don't hog Owner! Marisa's coming over too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253403,9 +253403,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ つめて よ！ まりちゃ も かいぬししゃん の そば いきたい！",
-   "chinese": "油！挤一挤嘛！魔理沙也要贴到饲主先森手边惹杰！",
-   "english": "Yu! Scoot over! Marisa wants next to Owner too!",
+   "japanese": "むぅー かいぬししゃん ばかり ずるい のじぇ！ まりちゃ に も ゆずれ！",
+   "chinese": "呜——别老占着饲主先森惹杰！快让开点给魔理沙！",
+   "english": "Muu—hogging Owner isn't fair! Make space for Marisa!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253473,9 +253473,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ ちょっと つめて よ！ まりちゃ も かいぬしさん の そば に いく から！",
-   "chinese": "油！挤一挤让点空位嘛！魔理沙也要贴到饲主先生手边去惹杰！",
-   "english": "Yu! Scoot over! Marisa is squeezing right up beside Owner too!",
+   "japanese": "むぅー ひとりじめ は ずるい のじぇ！ ちょっと どいて、 まりちゃ の ばん だ！",
+   "chinese": "呜——光摸你可不行惹杰！让开点，轮到魔理沙了！",
+   "english": "Muu—hogging Owner isn't fair! Step aside, Marisa's turn!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253543,9 +253543,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ ちょっと つめて よ！ まりさ も かいぬしさん の そば に いく から！",
-   "chinese": "油！挤一挤让点空位嘛！魔理沙也要贴到饲主先生手边去贼！",
-   "english": "Yu! Scoot over! Marisa is squeezing right up beside Owner too!",
+   "japanese": "むぅー かいぬしさん を ひとりじめ するな のぜ！ どいて、 まりさ も いく ぜ！",
+   "chinese": "呜——不准霸占着饲主先生贼！退开点，魔理沙也要凑过去！",
+   "english": "Muu—don't hog Owner! Move aside, Marisa's getting close too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253613,9 +253613,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ つめて よ！ ありちゅ も かいぬししゃん の そば いきたい！",
-   "chinese": "油！挤一挤嘛！爱丽丝也要贴到饲主先森手边惹哇！",
-   "english": "Yu! Scoot over! Alice wants next to Owner too!",
+   "japanese": "むぅー かいぬししゃん とらないで！ ありちゅ も そば に いく の！",
+   "chinese": "呜——不准抢走饲主先森哟！爱丽丝也要过去！",
+   "english": "Muu—don't hog Owner! Alice is coming over too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253683,9 +253683,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ つめて よ！ ありちゅ も かいぬししゃん の そば いきたい！",
-   "chinese": "油！挤一挤嘛！爱丽丝也要贴到饲主先森手边惹哇！",
-   "english": "Yu! Scoot over! Alice wants next to Owner too!",
+   "japanese": "むぅー ずるい にょ！ ありちゅ に も かいぬししゃん の そば を ゆずれ！",
+   "chinese": "呜——太偏心了哟！快让开点，爱丽丝也要靠过去！",
+   "english": "Muu—so unfair! Give Alice some room by Owner too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253753,9 +253753,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ ちょっと つめて よ！ ありす も かいぬしさん の そば に いく から！",
-   "chinese": "油！挤一挤让点空位嘛！爱丽丝也要贴到饲主先生手边去惹哇！",
-   "english": "Yu! Scoot over! Alice is squeezing right up beside Owner too!",
+   "japanese": "むぅー ひとりじめ は だめ だよ！ ありす に も ばしょ を あけて よ！",
+   "chinese": "呜——独占饲主先生可不体面哟！让开点给爱丽丝！",
+   "english": "Muu—hogging Owner isn't proper! Make room for Alice!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253823,9 +253823,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ゆっ！ ちょっと つめて よ！ ありす も かいぬしさん の そば に いく から！",
-   "chinese": "油！挤一挤让点空位嘛！爱丽丝也要贴到饲主先生手边去哇！",
-   "english": "Yu! Scoot over! Alice is squeezing right up beside Owner too!",
+   "japanese": "むぅー かいぬしさん を ひとりじめ なんて しつれい だ わ！ どいて ちょうだい わ！",
+   "chinese": "呜——一直霸占饲主先生太失礼了哇！让开点，爱丽丝也要过去！",
+   "english": "Muu—hogging Owner like that is rude! Kindly step aside!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253893,9 +253893,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "にゃっ！ つめて よ！ ちぇん も かいぬししゃん の そば いきたい！",
-   "chinese": "油、喵！挤一挤嘛！橙也要贴到饲主先森手边哟——！",
-   "english": "Nya! Scoot over! Chen wants next to Owner too!",
+   "japanese": "にゃぅー ひとりじめ だめ！ ちぇん も いく よぅー！",
+   "chinese": "喵呜——不准霸占饲主先森！橙也要挤进去哟——！",
+   "english": "Nyaa—don't hog Owner! Chen's squeezing in too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -253963,9 +253963,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "にゃっ！ つめて よ！ ちぇん も かいぬししゃん の そば いきたい！",
-   "chinese": "喵！挤一挤嘛！橙也要贴到饲主先森手边哟——！",
-   "english": "Nya! Scoot over! Chen wants next to Owner too!",
+   "japanese": "にゃぅー かいぬししゃん を ひとりじめ だめ だ よぅー！ どいて よぅー！",
+   "chinese": "喵呜——不要全占着饲主先森嘛！快让开点哟——！",
+   "english": "Nyaa—stop hogging Owner! Move aside!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -254033,9 +254033,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "にゃっ！ ちょっと つめて よ！ ちぇん も かいぬしさん の そば に いく から！",
-   "chinese": "喵！挤一挤让点空位嘛！橙也要贴到饲主先生手边去哟——！",
-   "english": "Nya! Scoot over! Chen is squeezing right up beside Owner too!",
+   "japanese": "にゃぅー ずるい よぅー！ どいて よ、 ちぇん も いく から！",
+   "chinese": "喵呜——光让你撒娇太狡猾了哟——！橙也要贴过去！",
+   "english": "Nyaa—so unfair! Move over, Chen's coming in too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -254103,9 +254103,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "にゃっ！ ちょっと つめて よ！ ちぇん も かいぬしさん の そば に いく から！",
-   "chinese": "喵！挤一挤让点空位嘛！橙也要贴到饲主先生手边去哟——！",
-   "english": "Nya! Scoot over! Chen is squeezing right up beside Owner too!",
+   "japanese": "にゃぅー かいぬしさん を ひとりじめ するな よー！ どいて、 ちぇん も いく よー！",
+   "chinese": "喵呜——不准独占饲主先生哟——！让出空位来，橙也要去！",
+   "english": "Nyaa—don't hog Owner! Make room, Chen's coming over too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -254173,9 +254173,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "むきゅっ！ つめて よ！ ぱちゅり も かいぬししゃん の そば いきたい！",
-   "chinese": "姆啾！挤一挤嘛！帕秋莉也要贴到饲主先森手边惹哇！",
-   "english": "Mukyu! Scoot over! Patchouli wants next to Owner too!",
+   "japanese": "むきゅ…… ひとりじめ だめ わ！ ぱちゅり も そば に いく わ！",
+   "chinese": "姆啾……不准独占饲主先森惹哇！帕秋莉也要过去！",
+   "english": "Mukyu... don't hog Owner! Patchouli's coming over too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -254243,9 +254243,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "むきゅっ！ つめて よ！ ぱちゅりー も かいぬししゃん の そば いきたい！",
-   "chinese": "姆啾！挤一挤嘛！帕秋莉也要贴到饲主先森手边惹哇！",
-   "english": "Mukyu! Scoot over! Patchouli wants next to Owner too!",
+   "japanese": "むきゅ…… ずっと ひとりじめ は だめ わ！ ぱちゅ に も ゆずれ わ！",
+   "chinese": "姆啾……一直占着位置可不行哇！让开点给帕秋莉惹哇！",
+   "english": "Mukyu... hogging the spot isn't right! Make room for Patchouli!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -254313,9 +254313,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "むきゅっ！ ちょっと つめて よ！ ぱちゅりー も かいぬしさん の そば に いく から！",
-   "chinese": "姆啾！挤一挤让点空位嘛！帕秋莉也要贴到饲主先生手边去惹哇！",
-   "english": "Mukyu! Scoot over! Patchouli is squeezing right up beside Owner too!",
+   "japanese": "むきゅ…… かいぬしさん を ひとりじめ は ふこうへい だ わ！ どいて よ！",
+   "chinese": "姆啾……一直独占饲主先生太不公平惹哇！让开点哇！",
+   "english": "Mukyu... hogging Owner is unfair! Step aside!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -254383,9 +254383,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "むきゅっ！ ちょっと つめて よ！ ぱちゅりー も かいぬしさん の そば に いく から！",
-   "chinese": "姆啾！挤一挤让点空位嘛！帕秋莉也要贴到饲主先生手边去哇！",
-   "english": "Mukyu! Scoot over! Patchouli is squeezing right up beside Owner too!",
+   "japanese": "むきゅ…… かいぬしさん を ひとりじめ は だめ だ わ！ ちょっと どいて ちょうだい わ！",
+   "chinese": "姆啾……一直独占饲主先生可不公平哇！请稍微让开一点哇！",
+   "english": "Mukyu... hogging Owner isn't fair! Please move aside a little!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -254456,9 +254456,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "みょんっ！ つめて よ！ みょん も かいぬししゃん の そば いきたい！",
-   "chinese": "咪呦！挤一挤嘛！妖梦也要贴到饲主先森手边妙！",
-   "english": "Myon! Scoot over! Myon wants next to Owner too!",
+   "japanese": "みょんー！ ひとりじめ だめ みょ！ みょん も いく みょ！",
+   "chinese": "咪呦——！不准独占饲主先森妙！妖梦也要过去！",
+   "english": "Miyo! Don't hog Owner! Youmu is coming too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "quirk": "miyo",
@@ -254531,9 +254531,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "みょんっ！ つめて よ！ みょん も かいぬししゃん の そば いきたい！",
-   "chinese": "咪呦！挤一挤嘛！妖梦也要贴到饲主先森手边妙！",
-   "english": "Myon! Scoot over! Myon wants next to Owner too!",
+   "japanese": "みょんー！ かいぬししゃん の まえ を じゃま しないで みょ！ どいて！",
+   "chinese": "咪呦——！别老挡在饲主先森前面妙！快让开！",
+   "english": "Miyo! Stop blocking Owner! Move aside!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "quirk": "miyo",
@@ -254606,9 +254606,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "みょんっ！ ちょっと つめて よ！ みょん も かいぬしさん の そば に いく から！",
-   "chinese": "咪呦！挤一挤让点空位嘛！妖梦也要贴到饲主先生手边去妙！",
-   "english": "Myon! Scoot over! Myon is squeezing right up beside Owner too!",
+   "japanese": "みょんー！ ひとりじめ は よくない みょ！ ようむ に も ゆずって！",
+   "chinese": "咪呦——！独占饲主先生不合规矩妙！让妖梦也过去！",
+   "english": "Miyo! Hogging Owner breaks the rules! Let Youmu in too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "quirk": "miyo",
@@ -254681,9 +254681,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "みょんっ！ ちょっと つめて よ！ みょん も かいぬしさん の そば に いく から！",
-   "chinese": "咪呦！挤一挤让点空位嘛！妖梦也要贴到饲主先生手边去妙！",
-   "english": "Myon! Scoot over! Myon is squeezing right up beside Owner too!",
+   "japanese": "みょんー！ かいぬしさん を ひとりじめ は だめ だ よ！ どいて、 ようむ も いく みょ！",
+   "chinese": "咪呦——！不能一直独占饲主先生哦！退开点，妖梦也要去！",
+   "english": "Miyo! You can't keep Owner all to yourself! Step aside, Youmu's coming!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "quirk": "miyo",
@@ -254756,9 +254756,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ちーんぽっ！ つめて よ！ ようむ も かいぬししゃん の そば いきたい！",
-   "chinese": "金寶！挤一挤嘛！妖梦也要贴到饲主先森手边哦！",
-   "english": "Kinbao! Scoot over! Youmu wants next to Owner too!",
+   "japanese": "ちーんぽー！ ひとりじめ だめ だ よ！ ようむ も いく よ！",
+   "chinese": "金寶——！不准霸占饲主先森哦！妖梦也要贴过去！",
+   "english": "Kinbao! Don't hog Owner! Youmu's coming over too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "quirk": "kinbao",
@@ -254831,9 +254831,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ちーんぽっ！ つめて よ！ ようむ も かいぬししゃん の そば いきたい！",
-   "chinese": "金寶！挤一挤嘛！妖梦也要贴到饲主先森手边哦！",
-   "english": "Kinbao! Scoot over! Youmu wants next to Owner too!",
+   "japanese": "ちーんぽー！ かいぬししゃん の そば を ふさがないで よぅ！ どいて！",
+   "chinese": "金寶——！别一直挡在饲主先森手边哦！让开点！",
+   "english": "Kinbao! Stop blocking Owner's side! Move aside!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "quirk": "kinbao",
@@ -254906,9 +254906,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ちーんぽっ！ ちょっと つめて よ！ ようむ も かいぬしさん の そば に いく から！",
-   "chinese": "金寶！挤一挤让点空位嘛！妖梦也要贴到饲主先生手边去哦！",
-   "english": "Kinbao! Scoot over! Youmu is squeezing right up beside Owner too!",
+   "japanese": "ちーんぽー！ ひとりじめ は いけない よ！ ようむ に も ばしょ を あけて！",
+   "chinese": "金寶——！光让你独占饲主先生可不行哦！让出空位！",
+   "english": "Kinbao! Letting you hog Owner won't do! Make room for Youmu!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "quirk": "kinbao",
@@ -254981,9 +254981,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "ちーんぽっ！ ちょっと つめて よ！ ようむ も かいぬしさん の そば に いく から！",
-   "chinese": "金寶！挤一挤让点空位嘛！妖梦也要贴到饲主先生手边去哦！",
-   "english": "Kinbao! Scoot over! Youmu is squeezing right up beside Owner too!",
+   "japanese": "ちーんぽー！ かいぬしさん を ひとりじめ は だめ だ よ！ どいて、 ようむ も いく よ！",
+   "chinese": "金寶——！不可一直独占饲主先生哦！退开些，妖梦也要过去！",
+   "english": "Kinbao! Don't hog Owner! Step aside, Youmu is coming over too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "quirk": "kinbao",
@@ -255053,9 +255053,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "うーっ！ つめて よ！ れみりゃ も かいぬししゃん の そば いきたい！",
-   "chinese": "呜——！挤一挤嘛！蕾米莉亚也要贴到饲主先森手边咚！",
-   "english": "Uu! Scoot over! Remilia wants next to Owner too!",
+   "japanese": "うー ひとりじめ だめ なのだ！ れみりゃ に ゆずれ なのだ！",
+   "chinese": "呜——不准独占饲主先森咚！快让给蕾米莉亚！",
+   "english": "Uu—don't hog Owner! Give way to Remilia!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -255123,9 +255123,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "うーっ！ つめて よ！ れみりゃ も かいぬししゃん の そば いきたい！",
-   "chinese": "呜——！挤一挤嘛！蕾米莉亚也要贴到饲主先森手边咚！",
-   "english": "Uu! Scoot over! Remilia wants next to Owner too!",
+   "japanese": "うー かいぬししゃん を ひとりじめ するな なのだ！ どけ なのだ！",
+   "chinese": "呜——别老占着饲主先森咚！退开点，轮到蕾米莉亚咚！",
+   "english": "Uu—stop hogging Owner! Move aside for Remilia!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -255193,9 +255193,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "うーっ！ ちょっと つめて よ！ れみりあ も かいぬしさん の そば に いく から！",
-   "chinese": "呜——！挤一挤让点空位嘛！蕾米莉亚也要贴到饲主先生手边去咚！",
-   "english": "Uu! Scoot over! Remilia is squeezing right up beside Owner too!",
+   "japanese": "うー ひとりじめ なんて ずるい のだ！ どけ、 れみりゃ も いく のだ！",
+   "chinese": "呜——太不像话了咚！让开点，蕾米莉亚也要贴过去咚！",
+   "english": "Uu—hogging Owner is unfair! Move, Remilia's coming over!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -255263,9 +255263,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "うーっ！ ちょっと つめて よ！ れみりあ も かいぬしさん の そば に いく から！",
-   "chinese": "呜——！挤一挤让点空位嘛！蕾米莉亚也要贴到饲主先生手边去咚！",
-   "english": "Uu! Scoot over! Remilia is squeezing right up beside Owner too!",
+   "japanese": "うー かいぬしさん を ひとりじめ とは いい どきょう なのだ！ さっさと どけ なのだ！",
+   "chinese": "呜——竟敢独占饲主先生咚！还不退下，本小姐也要过去咚！",
+   "english": "Uu—daring to hog Owner! Step back at once, I'm coming over!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -255333,9 +255333,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "うーっ！ つめて よ！ ふらん も かいぬししゃん の そば いきたい！",
-   "chinese": "呜——！挤一挤嘛！芙兰也要贴到饲主先森手边哦！",
-   "english": "Uu! Scoot over! Flandre wants next to Owner too!",
+   "japanese": "うー ひとりじめ だめ だ よぅ！ ふりゃん も いく よぅ！",
+   "chinese": "呜——不准霸占饲主先森哦！芙兰也要贴过去！",
+   "english": "Uu—don't hog Owner! Flandre's coming over too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -255403,9 +255403,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "うーっ！ つめて よ！ ふらん も かいぬししゃん の そば いきたい！",
-   "chinese": "呜——！挤一挤嘛！芙兰也要贴到饲主先森手边哦！",
-   "english": "Uu! Scoot over! Flandre wants next to Owner too!",
+   "japanese": "うー ずるい よぅ！ かいぬししゃん の そば、 ふりゃん に も ゆずれ よぅ！",
+   "chinese": "呜——好狡猾哦！不要全占着饲主先森，让开点哦！",
+   "english": "Uu—not fair! Share Owner's side with Flandre!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -255473,9 +255473,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "うーっ！ ちょっと つめて よ！ ふらん も かいぬしさん の そば に いく から！",
-   "chinese": "呜——！挤一挤让点空位嘛！芙兰也要贴到饲主先生手边去哦！",
-   "english": "Uu! Scoot over! Flandre is squeezing right up beside Owner too!",
+   "japanese": "うー ひとりじめ ずるい よ！ どいて、 ふらん も そば に いく もん！",
+   "chinese": "呜——太狡猾了哦！快让开点，芙兰也要贴到饲主先生旁边！",
+   "english": "Uu—hogging is unfair! Move over, Flandre's getting close too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -255543,9 +255543,9 @@
    "events": [
     "jealous_shove"
    ],
-   "japanese": "うーっ！ ちょっと つめて よ！ ふらん も かいぬしさん の そば に いく から！",
-   "chinese": "呜——！挤一挤让点空位嘛！芙兰也要贴到饲主先生手边去哦！",
-   "english": "Uu! Scoot over! Flandre is squeezing right up beside Owner too!",
+   "japanese": "うー かいぬしさん を ひとりじめ だめ だ よ！ どいて、 ふらん も いく よ！",
+   "chinese": "呜——不准一直独占饲主先生哦！让开点，芙兰也要过去贴着！",
+   "english": "Uu—stop hogging Owner! Move aside, Flandre's coming over too!",
    "origin": "project-original",
    "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
    "variant": "warm"
@@ -358735,6 +358735,800 @@
    "origin": "project-original",
    "basis": "wp-ferry-lines: aquatic marisa parent on her hat-boat calling a child ashore to climb aboard, by growth tier and temperament (DIALOGUE_STYLE); project-original",
    "variant": "polite"
+  },
+  {
+   "id": "remilia.adult.s_exercise",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "exercise"
+   ],
+   "japanese": "うー、 すこし からだを うごかすのだ！ のびのび なのだ！",
+   "chinese": "呜——稍微活动一下身子咚！舒展舒展咚！",
+   "english": "Uu—stretching a bit! Nice and limber!",
+   "origin": "project-original",
+   "basis": "wp-line-face: split remilia exercise lines from toy/play lines (S3)"
+  },
+  {
+   "id": "remilia.young.s_exercise",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "exercise"
+   ],
+   "japanese": "うー、 のびのび なのだ！ うごくと きもちいい のだ！",
+   "chinese": "呜——伸伸懒腰咚！动一动好舒服咚！",
+   "english": "Uu—big stretch! Moving around feels good!",
+   "origin": "project-original",
+   "basis": "wp-line-face: split remilia exercise lines from toy/play lines (S3)"
+  },
+  {
+   "id": "reimu.adult.s_badge_taken_proud",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "ふんっ！ なんで バッジを とるのよ！ れいむ、 ちゃんと ゆっくり できるのに！",
+   "chinese": "哼！为什么拿走灵梦的徽章哦！灵梦明明很能油库里的！",
+   "english": "Hmph! Why take Reimu's badge?! Reimu can take it easy just fine!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "reimu.young.s_badge_taken_proud",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "ふんっ！ なんで ばっじ とりゅのにぇ！ れいみゅ ゆっくち できりゅのに！",
+   "chinese": "哼！干嘛收走灵梦的徽章捏！灵梦明明很能油库气捏！",
+   "english": "Hmph! Why take Reimu's badge?! Reimu can take it easy!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "marisa.adult.s_badge_taken_proud",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "なんで まりさの バッジを とりあげるのぜ！ かえしてほしいのぜ！",
+   "chinese": "干嘛把魔理沙的徽章收走贼！快点还回来贼！",
+   "english": "Why confiscate Marisa's badge?! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "marisa.young.s_badge_taken_proud",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "なんで まりちゃの ばっじ とりゅのじぇ！ かえちてのじぇ！",
+   "chinese": "干嘛拿走魔理沙的徽章惹杰！快还回来惹杰！",
+   "english": "Why take Marisa's badge?! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "alice.adult.s_badge_taken_proud",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "しつれいだわ！ とかいはの ありすの バッジなのに！",
+   "chinese": "太失礼了哇！这可是都会派爱丽丝好不容易戴上的徽章呢！",
+   "english": "How rude! That's city-style Alice's badge!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "alice.young.s_badge_taken_proud",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "ひどいにょ！ ありちゅの ばっじ なのににょ！",
+   "chinese": "太过分了哟！这可是爱丽丝的徽章哟！",
+   "english": "So mean! That's Alice's badge!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "patchouli.adult.s_badge_taken_proud",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "むきゅ…… なんで ぱちゅりーの バッジを とるのかしら……",
+   "chinese": "姆啾……为什么要摘掉帕秋莉的徽章哇……帕秋莉可没有失格哇！",
+   "english": "Mukyu... why take Patchouli's badge away...?",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "patchouli.young.s_badge_taken_proud",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "むきゅ…… なんで ばっじ とりゅのわ……",
+   "chinese": "姆啾……干嘛拿走帕秋莉的徽章惹哇……",
+   "english": "Mukyu... why take Patchouli's badge...?",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "chen.adult.s_badge_taken_proud",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "にゃっ！ ちぇんの バッジ かえしてよー！ だいじにしてたのに！",
+   "chinese": "喵！干嘛摘走橙的徽章哟——！明明戴得好好的！",
+   "english": "Meow! Give Chen's badge back! Chen treasured it!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "chen.young.s_badge_taken_proud",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "にゃっ！ ちぇんの ばっじ かえちてよぅー！",
+   "chinese": "喵！干嘛收走橙的徽章哟——！快还回来！",
+   "english": "Meow! Give Chen's badge back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "myon.miyo.adult.s_badge_taken_proud",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "みょん！ きまりを まもってたのに なんで バッジを とるみょ！",
+   "chinese": "咪呦！妖梦一直好好守着规矩，为什么要收走徽章妙！",
+   "english": "Miyo! Youmu kept the rules, why take the badge?!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.young.s_badge_taken_proud",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "みょん！ なんで ばっじ とりゅみょ！ かえちてみょ！",
+   "chinese": "咪呦！干嘛收走妖梦的徽章妙！快还给妖梦妙！",
+   "english": "Miyo! Why take Youmu's badge?! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.kinbao.adult.s_badge_taken_proud",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "ちーんぽ！ ちゃんと まもってたのに なんで バッジを とるのよ！",
+   "chinese": "金寶！妖梦明明认真遵守家规，凭什么收走徽章哦！",
+   "english": "Kinbao! Youmu followed the rules, why take the badge?!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.young.s_badge_taken_proud",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "ちーんぽ！ なんで ばっじ とりゅのよぅ！ かえちてよぅ！",
+   "chinese": "金寶！干嘛拿走妖梦的徽章哦！快还回来哦！",
+   "english": "Kinbao! Why take Youmu's badge?! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "remilia.adult.s_badge_taken_proud",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "うー、 バッジを はずすなんて どういう つもりなのだ！ かえすのだ！",
+   "chinese": "呜——摘掉本小姐的徽章是什么意思咚！快戴回来咚！",
+   "english": "Uu—what do you mean taking off my badge! Put it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "remilia.young.s_badge_taken_proud",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "うー、 ばっじ とらないで なのだ！ かえちて なのだ！",
+   "chinese": "呜——不准拿走蕾米莉亚的徽章咚！还回来咚！",
+   "english": "Uu—don't take Remilia's badge! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "flandre.adult.s_badge_taken_proud",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "うー、 ふらんの きらきら バッジ だもん！ かえしてよ！",
+   "chinese": "呜——那是芙兰闪闪发光的徽章哦！干嘛拿走哦！",
+   "english": "Uu—that's Flandre's shiny badge! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "flandre.young.s_badge_taken_proud",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "proud",
+   "japanese": "うー、 ふりゃんの ばっじ だもん！ とらないでよぅ！",
+   "chinese": "呜——不准拿走芙兰的徽章哦！",
+   "english": "Uu—that's Flandre's badge! Don't take it!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "reimu.adult.s_badge_taken_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "ふんっ！ れいむの たからもの だもん！ かってに とらないでよ！",
+   "chinese": "哼！这是灵梦的宝物哦！凭什么说拿就拿走哦！",
+   "english": "Hmph! That's Reimu's treasure! Don't just take it!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "reimu.young.s_badge_taken_cocky",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "ふんっ！ れいみゅの ばっじ だもん！ かってに とらないで にぇ！",
+   "chinese": "哼！这是灵梦的徽章捏！别擅自拿走捏！",
+   "english": "Hmph! That's Reimu's badge! Don't take it without asking!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "marisa.adult.s_badge_taken_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "よけいな おせわ だぜ！ この バッジは まりさの もの だぜ！",
+   "chinese": "少多管闲事贼！这徽章归魔理沙，快还回来贼！",
+   "english": "Mind your own business! That badge is Marisa's!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "marisa.young.s_badge_taken_cocky",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "これ まりちゃの だのじぇ！ かえちてのじぇ！",
+   "chinese": "这可是魔理沙的惹杰！快还给魔理沙惹杰！",
+   "english": "That's Marisa's! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "alice.adult.s_badge_taken_cocky",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "だれが さわって いいって いったのわ！ かえしなさいわ！",
+   "chinese": "谁允许你摘下来的哇！快把爱丽丝的徽章还来哇！",
+   "english": "Who gave you permission to touch it?! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "alice.young.s_badge_taken_cocky",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "だめだにょ！ ありちゅの ばっじ かえちてにょ！",
+   "chinese": "不准拿哟！快把爱丽丝的徽章还来哟！",
+   "english": "Not allowed! Give Alice's badge back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "patchouli.adult.s_badge_taken_cocky",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "むきゅ…… ぶれいな ことを するわね！ かえして ほしいわ！",
+   "chinese": "姆啾……真是无礼的行为哇！请立刻还给帕秋莉哇！",
+   "english": "Mukyu... how impertinent! Return it at once!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "patchouli.young.s_badge_taken_cocky",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "むきゅ…… かってに とらないで わ！ かえちて わ！",
+   "chinese": "姆啾……别擅自拿走惹哇！快还给帕秋莉哇！",
+   "english": "Mukyu... don't just take it! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "chen.adult.s_badge_taken_cocky",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "にゃっ！ ちぇんの バッジ とらないでよー！ かえしてよー！",
+   "chinese": "喵！不准拿走橙的徽章哟——！快还回来哟——！",
+   "english": "Meow! Don't take Chen's badge! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "chen.young.s_badge_taken_cocky",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "にゃっ！ ちぇんの ばっじ とらないでよぅー！",
+   "chinese": "喵！别抢橙的徽章哟——！",
+   "english": "Meow! Don't snatch Chen's badge!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "myon.miyo.adult.s_badge_taken_cocky",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "みょん！ だまって とるなんて ひどいみょ！ かえしてよ！",
+   "chinese": "咪呦！未经同意就摘徽章太不像话了妙！快还给妖梦！",
+   "english": "Miyo! Taking it without asking is outrageous! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.young.s_badge_taken_cocky",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "みょん！ かってに とっちゃ だめみょ！",
+   "chinese": "咪呦！不准擅自拿走妙！",
+   "english": "Miyo! Don't take it without asking!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.kinbao.adult.s_badge_taken_cocky",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "ちーんぽ！ かってに バッジを とるなんて ひどいよ！ かえしてよ！",
+   "chinese": "金寶！擅自拿走别人的徽章可不是正派做法哦！快还来！",
+   "english": "Kinbao! Taking a badge without asking isn't proper! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.young.s_badge_taken_cocky",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "ちーんぽ！ かってに とっちゃ だめだよぅ！",
+   "chinese": "金寶！不准擅自拿走哦！",
+   "english": "Kinbao! Don't take it without asking!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "remilia.adult.s_badge_taken_cocky",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "うー、 れみりあの バッジに さわるなんて いい どきょう なのだ！",
+   "chinese": "呜——区区外油也敢碰蕾米莉亚的徽章吗咚！快还来咚！",
+   "english": "Uu—you dare touch Remilia's badge! Give it back!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "remilia.young.s_badge_taken_cocky",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "うー、 れみりゃの ばっじに さわらないで なのだ！",
+   "chinese": "呜——不准碰蕾米莉亚的徽章咚！",
+   "english": "Uu—don't touch Remilia's badge!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "flandre.adult.s_badge_taken_cocky",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "うー、 ふらんの バッジ なのに！ とっちゃ いやだよ！",
+   "chinese": "呜——这是芙兰自己的徽章哦！不准抢走哦！",
+   "english": "Uu—that's Flandre's own badge! Don't take it!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "flandre.young.s_badge_taken_cocky",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cocky",
+   "japanese": "うー、 ふりゃんの ばっじ なのに！ いやだよぅ！",
+   "chinese": "呜——这明明是芙兰的徽章哦！不准拿哦！",
+   "english": "Uu—that's Flandre's badge! No!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "reimu.adult.s_badge_taken_cry",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ バッジが…… とられちゃった…… もう ゆっくり できないよぉ……！",
+   "chinese": "呜哇啊啊……！徽章……被拿走了……没有徽章怎么油库里啊……！",
+   "english": "Waaah...! The badge... was taken... how can I take it easy without it...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "reimu.young.s_badge_taken_cry",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ ばっじが…… とられちゃったにぇ……！",
+   "chinese": "呜哇啊啊……！徽章……被拿走惹捏……！",
+   "english": "Waaah...! The badge... got taken...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "marisa.adult.s_badge_taken_cry",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ バッジが…… ないのぜ…… こわいよぉ……！",
+   "chinese": "呜哇啊……！徽章……没了贼……好可怕，别再拿走了……！",
+   "english": "Waaah...! The badge... is gone... so scary...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "marisa.young.s_badge_taken_cry",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ ばっじが…… にゃいのじぇ…… こわいよぉ……！",
+   "chinese": "呜哇啊……！徽章……没惹杰……好可怕啊……！",
+   "english": "Waaah...! The badge... is gone... so scary...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "alice.adult.s_badge_taken_cry",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ ありすの バッジ…… もう もどらないのわ……！",
+   "chinese": "呜哇啊……！爱丽丝的徽章……再也回不来了吗哇……！",
+   "english": "Waaah...! Alice's badge... will it never come back...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "alice.young.s_badge_taken_cry",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ ありちゅの ばっじ…… にゃくなっちゃったにょ……！",
+   "chinese": "呜哇啊……！爱丽丝的徽章……没了哟……！",
+   "english": "Waaah...! Alice's badge... is gone...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "patchouli.adult.s_badge_taken_cry",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "むきゅぅぅ……！ バッジが…… とられちゃったわ…… こわいわ……！",
+   "chinese": "姆啾呜呜……！徽章……被收走了哇……好害怕哇……！",
+   "english": "Mukyuuu...! The badge... was taken... so scary...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "patchouli.young.s_badge_taken_cry",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "むきゅぅぅ……！ ばっじ…… とられちゃったわ……",
+   "chinese": "姆啾呜呜……！徽章……被拿走惹哇……！",
+   "english": "Mukyuuu...! The badge... got taken...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "chen.adult.s_badge_taken_cry",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ バッジが…… ないよぉ…… たたかないでよぉ……！",
+   "chinese": "呜哇啊啊……！徽章……没了哟……不要打橙啊……！",
+   "english": "Waaah...! The badge... is gone... don't hit Chen...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "chen.young.s_badge_taken_cry",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ ばっじ…… にゃいよぅ…… こわいよぅ……！",
+   "chinese": "呜哇啊啊……！徽章……没惹哟……好可怕啊……！",
+   "english": "Waaah...! The badge... is gone... so scary...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "myon.miyo.adult.s_badge_taken_cry",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "みょんうぅ……！ バッジが…… なくなっちゃったみょ…… たすけてぇ……！",
+   "chinese": "咪呦呜呜……！徽章……没有了妙……救命啊……！",
+   "english": "Miyouu...! The badge... is gone... help...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.miyo.young.s_badge_taken_cry",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "みょんうぅ……！ ばっじ…… にゃくなっちゃったみょ……",
+   "chinese": "咪呦呜呜……！徽章……没惹妙……！",
+   "english": "Miyouu...! The badge... is gone...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "miyo"
+  },
+  {
+   "id": "myon.kinbao.adult.s_badge_taken_cry",
+   "species": "myon",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "ちーんぽうぅ……！ バッジが…… とられちゃったよぉ…… こわいよぉ……！",
+   "chinese": "金寶呜呜……！徽章……被拿走了……好可怕……！",
+   "english": "Kinbaouu...! The badge... was taken... so scary...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "myon.kinbao.young.s_badge_taken_cry",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "ちーんぽうぅ……！ ばっじ…… とられちゃったよぅ……",
+   "chinese": "金寶呜呜……！徽章……被拿走惹……！",
+   "english": "Kinbaouu...! The badge... got taken...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)",
+   "quirk": "kinbao"
+  },
+  {
+   "id": "remilia.adult.s_badge_taken_cry",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ バッジが…… ないのだぁ…… こないで なのだぁ……！",
+   "chinese": "呜哇啊……！徽章……没了咚……别过来啊咚……！",
+   "english": "Waaah...! The badge... is gone... stay back...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "remilia.young.s_badge_taken_cry",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ ばっじ…… にゃいのだぁ……",
+   "chinese": "呜哇啊……！徽章……没惹咚……！",
+   "english": "Waaah...! The badge... is gone...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "flandre.adult.s_badge_taken_cry",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ きらきら バッジが ないよぉ…… こわいよぉ……！",
+   "chinese": "呜哇啊啊……！亮晶晶的徽章没了……芙兰好害怕哦……！",
+   "english": "Waaah...! The shiny badge is gone... Flandre's scared...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
+  },
+  {
+   "id": "flandre.young.s_badge_taken_cry",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "badge_taken"
+   ],
+   "variant": "cry",
+   "japanese": "うわあああん……！ ばっじが にゃいよぅ…… こわいよぉ……！",
+   "chinese": "呜哇啊啊……！徽章没惹……好可怕哦……！",
+   "english": "Waaah...! The badge is gone... so scary...!",
+   "origin": "project-original",
+   "basis": "wp-line-face: stat/face-matched badge confiscation variants (proud/cocky/cry)"
   }
  ]
 }
