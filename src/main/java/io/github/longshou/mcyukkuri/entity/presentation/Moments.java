@@ -50,6 +50,11 @@ public final class Moments {
         }
         throw new IllegalStateException("No row for performance " + semantic);
     }
+    /** The row an entry selects when no fact chooses another (its last row, which has no {@code when}). */
+    public static String performanceDefault(String semantic) {
+        var rows = DATA.getAsJsonObject("performances").getAsJsonObject(semantic).getAsJsonArray("rows");
+        return rows.get(rows.size() - 1).getAsJsonObject().get("row").getAsString();
+    }
     /** The hold tier a row writes; the entity turns it into the individual's stay. */
     public static String hold(String id) { return row(id).get("hold").getAsString(); }
     /** How far a row's lean takes its hold range for this individual; the face's mood formula when the row writes none. */

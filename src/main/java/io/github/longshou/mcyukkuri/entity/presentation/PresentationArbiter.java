@@ -132,8 +132,7 @@ public final class PresentationArbiter {
         long now = e.level().getGameTime();
         for (var beat = noted.peek(); beat != null && (!bridging || now - beat.at() >= BEAT_WAIT); beat = noted.peek()) {
             noted.poll();
-            GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}", beat.name(), shown, beat.line(),
-                    PresentationFit.inForm(PresentationFit.RULES, beat.face(), e.assetId()));
+            GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}", beat.name(), shown, beat.line(), declared(e, beat.face()));
         }
         e.family().carry().observeFace(shown);
         e.pet().observeFace(shown);
@@ -367,6 +366,13 @@ public final class PresentationArbiter {
                 quiet != null && row.equals(StateOverrides.face("rest")) ? quiet : row);
     }
 
+    /** A beat's declared face as this body shows it: its form's look, no stronger than the running entry says is felt. */
+    private String declared(YukkuriEntity e, String face) {
+        String semantic = state.reactionEntry();
+        if (!semantic.isEmpty()) face = PresentationFit.cap(PresentationFit.RULES, face, PresentationFit.feeling(PresentationFit.RULES, semantic));
+        return PresentationFit.inForm(PresentationFit.RULES, face, e.assetId());
+    }
+
     /**
      * A face of the reaction a performance entry chose, or of the hold it leaves, no stronger than what the entry says is felt
      * (PresentationFit#cap): a row that wails over a lane given way shows the step it may.
@@ -374,7 +380,7 @@ public final class PresentationArbiter {
     private String felt(YukkuriEntity e, String face) {
         String semantic = state.reactionEntry();
         if (face.isEmpty() || semantic.isEmpty()) return face;
-        var entry = PresentationFit.RULES.entries().get(semantic);
+        var entry = PresentationFit.feeling(PresentationFit.RULES, semantic);
         String shown = PresentationFit.cap(PresentationFit.RULES, face, entry);
         if (!shown.equals(face))
             GameplayLog.limited(e, "presentation", "cap:" + semantic + "/" + face, 200, "fit enforced reason=cause rule={} semantic={} face={} shown={} entry={}",

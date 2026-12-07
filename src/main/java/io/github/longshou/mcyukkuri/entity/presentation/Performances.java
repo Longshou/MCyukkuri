@@ -18,7 +18,7 @@ public final class Performances {
         String row = Moments.performanceRow(semantic, facts);
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
         fit(body, semantic, row, family);
-        return body.showPerformance(semantic, row, face(semantic, facts), facts.line(), facts.listener(), facts.onSpoken());
+        return body.showPerformance(feeling(semantic, row), row, face(semantic, facts), facts.line(), facts.listener(), facts.onSpoken());
     }
 
     /**
@@ -28,13 +28,21 @@ public final class Performances {
     public static String face(String semantic, Facts facts) {
         String row = Moments.performanceRow(semantic, facts);
         return PresentationFit.cap(PresentationFit.RULES, Moments.face(row, 0, Moments.familyFace(Moments.performanceFamily(semantic))),
-                PresentationFit.RULES.entries().get(semantic));
+                PresentationFit.feeling(PresentationFit.RULES, feeling(semantic, row)));
+    }
+
+    /**
+     * The feeling key of a selected row ({@link PresentationFit#feeling}): the entry's classification describes its default row; a row a
+     * fact chose ({@code when}: a scared, a bold, a fled individual) is that individual's own feeling, so only its tears are checked.
+     */
+    private static String feeling(String semantic, String row) {
+        return row.equals(Moments.performanceDefault(semantic)) ? semantic : semantic + PresentationFit.CHOSEN;
     }
 
     /** The `[presentation] fit` trace of the selected row against the entry's cause and the body's form and stage: log only. */
     private static void fit(YukkuriEntity body, String semantic, String row, String family) {
         String authored = Moments.face(row, 0, Moments.familyFace(family));
-        var entry = PresentationFit.RULES.entries().get(semantic);
+        var entry = PresentationFit.feeling(PresentationFit.RULES, feeling(semantic, row));
         String shown = PresentationFit.cap(PresentationFit.RULES, authored, entry);
         if (!shown.equals(authored))
             GameplayLog.limited(body, "presentation", "cap:" + semantic, 200, "fit enforced reason=cause rule={} semantic={} row={} face={} shown={} entry={}",

@@ -85,7 +85,7 @@
       "means": "the one mixed feeling: tears and a smile at once",
       "levels": {"2": "a smile with tears in the eyes", "3": "smiling while the tears fall"},
       "tags": {
-        "tearful_smile": {"means": "smiling through tears: a farewell blessing, a vow, a grief closing, forgiveness after a scold", "fits": ["separation", "loss", "scolded", "reunion", "affection"], "intensity": [2, 3]},
+        "tearful_smile": {"means": "smiling through tears: a farewell blessing, a vow, a grief closing, forgiveness after a scold, relief once a danger lets go", "fits": ["separation", "loss", "scolded", "reunion", "affection", "danger"], "intensity": [2, 3]},
         "brave_smile": {"means": "smiling to reassure someone else while itself sad or afraid (consoling kin, offering itself)", "fits": ["worry_other", "dying", "loss", "separation"], "intensity": [2, 3]}
       }
     },

@@ -286,9 +286,11 @@ def entry_findings(moments, faces, vocab, trans=None):
         for spec in entry['rows']:
             steps = moments['moments'][spec['row']]['steps']
             first = next((f for s in steps for _, f in s['faces']), None)
+            # A row a fact chose is that individual's own feeling: only its tears are held to the cause (PresentationFit.feeling).
+            felt = entry if 'when' not in spec else dict(entry, intensity=4)
             # The runtime steps a too strong or wrongly crying face down (PresentationFit.cap, logged `fit enforced`): only a face
             # it leaves standing is a misfit here.
-            if cap(first, entry, classified, tags, trans or transitions()) != first:
+            if cap(first, felt, classified, tags, trans or transitions()) != first:
                 continue
             face = classified.get(first)
             if face is not None and not any(cause in tags[t][1] for t in face['tags']):

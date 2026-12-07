@@ -108,6 +108,20 @@ public final class PresentationFit {
 
     private static final Map<String, String> CAPS = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** The suffix of a feeling key whose row a fact chose (see {@link #feeling}). */
+    public static final String CHOSEN = "#chosen";
+
+    /**
+     * What a performance's feeling key says is felt (null: unclassified): the entry's classification for its default row; for a row a
+     * fact chose (a scared, bold or fled individual's own row) the same cause and tag at any intensity, so only a crying face the cause
+     * does not fit steps down.
+     */
+    public static Entry feeling(Rules r, String key) {
+        if (!key.endsWith(CHOSEN)) return r.entries.get(key);
+        Entry entry = r.entries.get(key.substring(0, key.length() - CHOSEN.length()));
+        return entry == null ? null : new Entry(entry.cause, entry.tag, 4);
+    }
+
     /**
      * The face shown for {@code faceId} while a performance entry runs (transitions.json step_down): a face stronger than the entry's
      * intensity, or a crying face for a cause none of its tags fits, steps down to the strongest face no stronger than both that carries
