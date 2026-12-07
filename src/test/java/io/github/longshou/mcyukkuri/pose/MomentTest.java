@@ -21,11 +21,11 @@ class MomentTest {
         assertEquals(Moments.frame("wet_relief", Moments.duration("wet_relief")).start(),
                 Moments.frame("wet_relief", Moments.duration("wet_relief")+10).start());
     }
-    @Test void loopClockClosesAndSingingFacesKeepTheirAuthoredBeats() {
+    @Test void loopClockClosesAndSingingHoldsOneContentFace() {
         String id = Moments.select("behaviors", "sing", "");
-        assertEquals("open_smile", Moments.face(id, .1f, "neutral"));
-        assertEquals("closed_smile", Moments.face(id, .4f, "neutral"));
-        assertEquals("open_smile", Moments.face(id, .6f, "neutral"));
+        assertEquals("satisfied", Moments.face(id, .1f, "neutral"));
+        assertEquals("satisfied", Moments.face(id, .4f, "neutral"));
+        assertEquals("satisfied", Moments.face(id, .6f, "neutral"));
         assertEquals(0, Moments.frame(id, Moments.duration(id)).seconds(), .00001f);
     }
 }
