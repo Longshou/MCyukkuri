@@ -1297,6 +1297,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             stop(); return;
         }
         if (landingState(true, SurfaceApproach.at(animal, destination)) != ShelfApproach.Landing.TOUCHDOWN) {
+            if (ticks > OTHER_TASK_LIMIT) { stop(); return; }
             if (shelfApproach(destination) != null) flyToFeet(destination, true);
             else {
                 GameplayLog.limited(animal, "predator", "pad_drop_route", 200,
