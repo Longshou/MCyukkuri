@@ -13,6 +13,7 @@
 | 美术：捕食种压制猎物与猎物被压挣扎 | `.worktrees/wp-art-pred-mantle` | predator motion sources (lore predator), prey struggle clip |
 | 演出统一 P2：身体状态覆盖表 | `.worktrees/wp-pres-p2` | entity/presentation/PresentationArbiter.java, presentation state-override data, check baselines |
 | 素材关系目录：表情动作演出统一命名、统一图像、自动关联 | `.worktrees/wp-asset-index` | scripts/build_wiki_pages.py |
+| 工作台 Wiki 体验优化 | `.worktrees/wp-hub-polish` | preview/hub |
 
 ## 计划与优先级（12-05）
 
