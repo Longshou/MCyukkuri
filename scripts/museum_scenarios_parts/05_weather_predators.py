@@ -869,8 +869,11 @@ add('pred_tease_drop', 'weather', '戏弄猎物：叼起摔下', '戏弄猎物�
 def _tree_family(sid, height, feeding):
     mother, father = uid(sid, 'mother'), uid(sid, 'father')
     young_kin = kin_of(Mother=mother, Father=father)
-    shelf = [] if feeding else [box(-1, 7, -1, 1, 8, 1, 'minecraft:air'),
-                                box(-1, 6, 0, 1, 6, 0, 'minecraft:oak_log[axis=x]')]
+    # A real platform under all four aerie cells (the old 1x1 footprint only needed the x=0,z=0 corner): the fledging
+    # branch clears a flight hole above it first, nest placement below overwrites the platform's own footprint after.
+    shelf = ([box(-1, height - 1, -1, 2, height - 1, 2, 'minecraft:oak_log')] if feeding else
+             [box(-1, height, -1, 1, height + 1, 1, 'minecraft:air'),
+              box(-1, height - 1, -1, 2, height - 1, 2, 'minecraft:oak_log[axis=x]')])
     actors = [*shelf, *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=height),
               yk('remilia', 4 if feeding else -1, 4 if feeding else 0, 'mother', dy=0 if feeding else height,
                  nutrition=98, energy=98, yaw=-90, uuid=mother, lead=True,
@@ -1017,7 +1020,7 @@ add('pred_family_night', 'grove', '傍晚转雨：全家分头飞回，共眠巢
         *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=6),
         box(-3, 5, -1, -3, 5, 1, 'minecraft:oak_leaves[persistent=true]', 'keep'),
         block(-3, 5, 0, 'minecraft:oak_log[axis=x]'),  # the branch mother perches on before flying home
-        yk('remilia', -3, 0, 'mother', dy=5.3, yaw=90, nutrition=95, energy=70, boldness=55, lead=True,
+        yk('remilia', -3, 0, 'mother', dy=6, yaw=90, nutrition=95, energy=70, boldness=55, lead=True,
            uuid=uid('pred_family_night', 'mother'), friendliness=90, attachment=90,
            kin=kin_of(Partner=uid('pred_family_night', 'father'))),
         yk('flandre', 3, 2, 'father', dy=0, yaw=-135, nutrition=95, energy=70, boldness=55,
@@ -1050,10 +1053,12 @@ _territory_intruder = _uuid_text(_territory, 'intruder')
 _grove_pad = [
     *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=8),
     block(0, 7, -1, 'minecraft:oak_log[axis=z]'),
-    box(-1, 7, 0, 4, 7, 0, 'minecraft:oak_log[axis=x]'),
+    # Widened to z=0..1: the old 1x1 footprint only needed its single z=0 corner supported.
+    box(-1, 7, 0, 4, 7, 1, 'minecraft:oak_log[axis=x]'),
     box(-1, 9, -1, 0, 9, 0, 'minecraft:oak_leaves[persistent=true]'),
     block(0, 8, -1, 'minecraft:air'),
-    box(0, 4, 1, 0, 9, 3, 'minecraft:air', 'replace minecraft:oak_leaves'),
+    # The south flight corridor starts past the aerie's own z=1 row now, so clearing it never strips the nest's support.
+    box(0, 4, 2, 0, 9, 4, 'minecraft:air', 'replace minecraft:oak_leaves'),
 ]
 _grove_xz = r'BlockPos\{x=(-?\d+), y=-?\d+, z=(-?\d+)\}'
 
@@ -1183,7 +1188,7 @@ add(_pad_cleanup, 'grove', '清理枝巢：把空遗体推下树', '清理枝巢
     '约半分钟', [
         *_grove_pad,
         remains(0, -.4, 'pad_leftovers', dy=8 + 3.0 / 16, food=0, scale=.4, dimensions=(.30, .138)),
-        yk('remilia', 1, 0, 'pad_cleaner', dy=8, lead=True, nutrition=100, energy=100,
+        yk('remilia', 1, 0, 'pad_cleaner', dy=8 + 3.0 / 16, lead=True, nutrition=100, energy=100,
            uuid=uid(_pad_cleanup, 'resident')),
         f'yukkuri scenario home {sel("pad_cleaner")} ~ ~8 ~',
     ],
@@ -1232,6 +1237,8 @@ add(_grove_forage, 'grove', '林间采草：绕开目击捕食种的地方', '�
         *_grove_forage_den,
         box(0, 0, 3, 21, 0, 23, 'minecraft:air', 'replace minecraft:short_grass'),
         box(8, 0, 5, 8, 7, 5, 'minecraft:oak_log'),
+        # A real fork under all four aerie cells: the trunk alone only ever supported the old 1x1 footprint's corner.
+        box(8, 7, 5, 9, 7, 6, 'minecraft:oak_log'),
         *large_nest(8, 5, 'mcyukkuri:predator_nest', dy=8),
         block(7, 7, 5, 'minecraft:oak_log[axis=x]'),
         box(7, 9, 4, 8, 9, 5, 'minecraft:oak_leaves[persistent=true]'),

@@ -643,7 +643,7 @@ add(_sn, 'body', '同生态位尸臭：捕食种不闻普通遗体', '同生态�
         box(_sn_pad_x - 1, 9, _sn_pad_z - 1, _sn_pad_x, 9, _sn_pad_z, 'minecraft:oak_leaves[persistent=true]'),
         block(_sn_pad_x, 8, _sn_pad_z - 1, 'minecraft:air'),
         remains(_sn_pad_x, _sn_pad_z - .4, 'pad_stale', ident=uid(_sn, 'dead_pad'), rot=3600, dy=8 + 3.0 / 16, scale=.4, dimensions=(.30, .138)),
-        yk('remilia', _sn_pad_x + 1, _sn_pad_z, 'remilia_pad', label='巢主蕾米莉亚', uuid=uid(_sn, 'remilia_pad'), dy=8, nutrition=100, energy=100),
+        yk('remilia', _sn_pad_x + 1, _sn_pad_z, 'remilia_pad', label='巢主蕾米莉亚', uuid=uid(_sn, 'remilia_pad'), dy=8 + 3.0 / 16, nutrition=100, energy=100),
         f'yukkuri scenario home {sel("remilia_pad")} ~{_sn_pad_x} ~8 ~{_sn_pad_z}',
     ],
     note=NEW, env=DAY, vantage=(0, 14),
