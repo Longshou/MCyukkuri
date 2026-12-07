@@ -78,6 +78,8 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** One local encounter, driven by the resident's existing routine goal. */
 final class HumanStreet {
@@ -246,7 +248,7 @@ final class HumanStreet {
             return true;
         }
         y.life().personality().talk(npc.getUUID(), true);
-        y.showReaction(YukkuriAction.MOOD_FLUTTER, "happy", "", 60, FaceTier.Tier.SHORT);
+        Performances.play(y, "joy.human_street_happy", Facts.of(""));
         npc.swing(InteractionHand.MAIN_HAND);
         lastPetted = y;
         GameplayLog.event(npc, "npc-care", "action=street_pet target={} food={}", y.getUUID(), npc.careFood());
@@ -434,7 +436,7 @@ final class HumanStreet {
         if (pet.isAlive() && pet.level() == npc.level() && npc.distanceToSqr(pet) <= 144) {
             npc.getLookControl().setLookAt(pet, 30, 30);
             npc.swing(InteractionHand.MAIN_HAND);
-            pet.showReaction(YukkuriAction.MOOD_FLUTTER, "happy", "", 60, FaceTier.Tier.SHORT);
+            Performances.play(pet, "joy.human_street_happy", Facts.of(""));
             pet.life().personality().talk(npc.getUUID(), true);
             // The kindly words to the pet hang above the head; a cruel owner only touches it.
             if (npc.attitude() != HumanNpc.Attitude.CRUEL)

@@ -18,6 +18,8 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * 2E: a young shaved Reimu or Marisa set on top is put to sleep in mist and, after {@link #TOTAL} ticks, becomes a manju: its custody token
@@ -73,7 +75,7 @@ public final class StasisChillerBlockEntity extends PlantBlockEntity implements 
         if (body == null) return;
         if (progress < MIST_END) {
             level.sendParticles(ParticleTypes.CLOUD, getBlockPos().getX() + .5, getBlockPos().getY() + 1.4, getBlockPos().getZ() + .5, 2, .25, .2, .25, .01);
-            if (progress % 20 == 0) body.showReaction("closed_smile", "", FaceTier.Tier.MEDIUM);
+            if (progress % 20 == 0) Performances.play(body, "joy.stasis_chiller_block_entity_closed_smile", Facts.of(""));
         }
         if (++progress >= TOTAL) commit(level, body);
     }

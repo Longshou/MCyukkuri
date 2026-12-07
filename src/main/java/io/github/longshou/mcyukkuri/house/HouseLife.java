@@ -38,6 +38,8 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.EventHooks;
 import java.util.Locale;
 import net.minecraft.world.entity.Entity;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * Loaded-time life of one house yukkuri. Residents shelter in a nest of lint by day, come out when no person is near,
@@ -666,7 +668,7 @@ public final class HouseLife implements EcologyRoutine {
                     if (careContact) count(Stat.TENDED);
                 }
                 if (phase == Phase.TEND && ticks >= 40) {
-                    if (careContact && value.eggs() > 0) { phase(Phase.LISTEN); if (value.progress() >= .75f) entity.showReaction("happy", "house_listen", FaceTier.Tier.MEDIUM); }
+                    if (careContact && value.eggs() > 0) { phase(Phase.LISTEN); if (value.progress() >= .75f) Performances.play(entity, "joy.house_life_house_listen", Facts.of("house_listen")); }
                     else { tending = false; phase(daytime() || !outingAllowed() ? Phase.REST : Phase.LEAVE); }
                 } else if (phase == Phase.LISTEN && ticks >= 80) {
                     if (keepsBrooding(value)) { phase(Phase.TEND); return; } // stays with the eggs, tending again
@@ -763,7 +765,7 @@ public final class HouseLife implements EcologyRoutine {
                 scouts = 0; count(Stat.SCOUTED);
                 double dust = entity.level() instanceof ServerLevel level ? HouseholdEcology.dustIntensity(level, entity.blockPosition()) : 0;
                 if (dust <= 0 || !Sneeze.consider(entity, SneezeRules.Trigger.DUST, dust))
-                    entity.showReaction("happy", "house_pickup", FaceTier.Tier.SHORT);
+                    Performances.play(entity, "joy.house_life_house_pickup", Facts.of("house_pickup"));
                 phase(Phase.NONE); return;
             }
             if (entity.level() instanceof ServerLevel level) {
@@ -1047,7 +1049,7 @@ public final class HouseLife implements EcologyRoutine {
                 count(Stat.PICKED);
                 if (entity.level() instanceof ServerLevel level) HouseholdEcology.puff(level, BlockPos.containing(at), lint);
                 if (!lint || !Sneeze.consider(entity, SneezeRules.Trigger.DUST, 1.0))
-                    entity.showReaction("happy", "house_pickup", FaceTier.Tier.SHORT);
+                    Performances.play(entity, "joy.house_life_house_pickup", Facts.of("house_pickup"));
                 if (feeding) {
                     // All beginMeal preconditions were checked before this synchronous one-item debit.
                     if (entity.life().beginMeal(taken, null, false)) count(Stat.ATE);
@@ -1065,7 +1067,7 @@ public final class HouseLife implements EcologyRoutine {
                 if (rest.isEmpty()) food.discard(); else food.setItem(rest);
                 GameplayLog.event(entity,"house","nibble item={} remaining={} source={}",bite.getItem(),rest.getCount(),food.getUUID());
                 count(Stat.ATE);
-                entity.showReaction("happy", "house_pickup", FaceTier.Tier.SHORT);
+                Performances.play(entity, "joy.house_life_house_pickup", Facts.of("house_pickup"));
                 stop(); return;
             } else if (interaction == 2 && !carrying().isEmpty()) {
                 var entrance = entranceCell();
@@ -1079,7 +1081,7 @@ public final class HouseLife implements EcologyRoutine {
                         : source.depositRelocation(entity,target,carrying());
                 if (result == HouseNestBlockEntity.RelocationTransfer.MOVED || result == HouseNestBlockEntity.RelocationTransfer.HANDOFF) {
                     store(ItemStack.EMPTY); count(Stat.MOVED); lifting = false;
-                    entity.showReaction("happy", "house_deposit", FaceTier.Tier.MEDIUM);
+                    Performances.play(entity, "joy.house_life_egg_relocated", Facts.of("house_deposit"));
                     GameplayLog.event(entity,"house","egg deposited source={} home={} relocation={}",source.getBlockPos(),target.getBlockPos(),source.eggRelocationStatus());
                     interaction = interactionTicks = 0; contactTarget = null;
                     phase(Phase.NONE); return;
@@ -1125,7 +1127,7 @@ public final class HouseLife implements EcologyRoutine {
         lastDeliveredLint = lint;
         if (entity.level() instanceof ServerLevel level) HouseholdEcology.puff(level, target.getBlockPos(), lint);
         if (!lint || !Sneeze.consider(entity, SneezeRules.Trigger.DUST, 1.0))
-            entity.showReaction("happy", "house_deposit", FaceTier.Tier.SHORT);
+            Performances.play(entity, "joy.house_life_house_deposit", Facts.of("house_deposit"));
         if (!builtBefore && target.built()) {
             count(Stat.BUILT);
             GameplayLog.event(entity,"house","nest built home={} lint={}",target.getBlockPos(),target.materials());

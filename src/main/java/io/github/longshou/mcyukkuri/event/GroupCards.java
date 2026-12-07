@@ -117,7 +117,7 @@ public final class GroupCards {
         if (regard < 0) {
             owner.mind().felt(EmotionEvent.COMFORTED); owner.showReaction("teary", "", FaceTier.Tier.MEDIUM); // a tearful apology: no line fits, and "so happy" is not it
             for (var kin : all) relations.relate(kin.getUUID(), owner.getUUID(), 4);
-            all.getFirst().showReaction("happy", "share", FaceTier.Tier.MEDIUM);
+            Performances.play(all.getFirst(), "joy.group_cards_share", Facts.of("share"));
             WildEvents.finish(level, s, Phase.COMPLETE, "apologized_and_shared");
         } else WildEvents.finish(level, s, Phase.COMPLETE, "kept_the_nest");
     }

@@ -45,6 +45,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Land with the family, take the empty hat back, or reclaim it from a reachable bank.
  * The landing brings every young of hers off the hull: docked, she takes up each one that cannot leave by itself while she still has
@@ -349,7 +351,8 @@ final class Ashore implements Intent {
             owner.family().beginBeckon(child);
             // A call over to the bank is an encouragement, not a parting: a warm ordinary face when she is attached, a plain one otherwise.
             String face = owner.life().personality().attachment() >= 50 ? "closed_smile" : "neutral";
-            owner.showReaction(face, "call_aboard", FaceTier.Tier.SHORT);
+            if (owner.life().personality().attachment() >= 50) Performances.play(owner, "joy.ashore_call_aboard", Facts.of("call_aboard"));
+            else owner.showReaction(face, "call_aboard", FaceTier.Tier.SHORT);
             owner.beat("fetch_call", face, "call_aboard");
             GameplayLog.event(owner, "aquatic", "fetch call child={} at={} distance={} patience={} face={}", child.getUUID(),
                     GameplayLog.at(Vec3.atCenterOf(child.blockPosition())), Math.round(owner.distanceTo(child)), callUntil - now, face);

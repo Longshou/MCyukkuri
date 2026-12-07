@@ -17,6 +17,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Loaded server time, independent of goal interruptions. Genealogy remains in FamilyData. */
 final class FamilySeparation {
@@ -104,7 +106,7 @@ final class FamilySeparation {
     void reunited(YukkuriEntity child){
         var e=o.entity();
         searching.remove(child.getUUID());o.call().found(child.getUUID());
-        e.showReaction("happy","caregiver",FaceTier.Tier.MEDIUM);BirthStaging.affection(e);
+        Performances.play(e, "joy.family_separation_caregiver", Facts.of("caregiver"));BirthStaging.affection(e);
         GameplayLog.event(e,"family","child search reunited child={} distance={}",child.getUUID(),Math.round(e.distanceTo(child)*100)/100.0);
     }
     void tick(){
@@ -150,7 +152,8 @@ final class FamilySeparation {
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
-                e.showReaction(lost?"cry":"happy",lost?"lost_parent":"caregiver",FaceTier.Tier.MEDIUM);
+                if(lost)e.showReaction("cry","lost_parent",FaceTier.Tier.MEDIUM);
+                else Performances.play(e,"joy.family_reunion",Facts.of("caregiver"));
                 if(lost){BirthStaging.tears(e);Headcount.cry(e);}else BirthStaging.affection(e);
                 GameplayLog.event(e,"family","child separation lost={} unease={} boldness={} sameNest={}",lost,e.mind().unease(),p.boldness(),sameNest);
             }

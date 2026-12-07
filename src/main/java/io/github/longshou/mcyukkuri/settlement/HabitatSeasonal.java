@@ -16,6 +16,8 @@ import net.neoforged.neoforge.event.EventHooks;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Seasonal rest, sharing and winter quarrels delegated by HabitatLife. */
 final class HabitatSeasonal {
@@ -130,7 +132,7 @@ final class HabitatSeasonal {
         var pile=other==null?null:other.ensurePile();
         if(pile==null){o.task(Task.DEPOSIT);o.resetTicks();return;}
         if(!o.mouth(pile))return;
-        if(other.deposit(o.carrying())){o.carry(ItemStack.EMPTY);o.entity().showReaction("happy","share",FaceTier.Tier.MEDIUM);o.stop();}
+        if(other.deposit(o.carrying())){o.carry(ItemStack.EMPTY);Performances.play(o.entity(), "joy.habitat_seasonal_share", Facts.of("share"));o.stop();}
         else{o.task(Task.DEPOSIT);o.resetTicks();}
         return;
     }

@@ -18,6 +18,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * Stable appearance IDs. Each occupied head or remains record represents one generic item.
@@ -120,7 +122,7 @@ public enum JunkHeadwear {
         if (slave(animal))
             animal.showReaction(YukkuriAction.TREMBLE, "teary", thanks);
         else
-            animal.showReaction(YukkuriAction.BOW, "closed_smile", thanks);
+            Performances.play(animal, "joy.junk_headwear_closed_smile", Facts.of(thanks));
         return true;
     }
 
@@ -195,7 +197,7 @@ public enum JunkHeadwear {
                 .stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
         if (watcher == null) return false;
         animal.getLookControl().setLookAt(watcher, 30, 30);
-        animal.showReaction(YukkuriAction.PROUD, "happy", "");
+        Performances.play(animal, "joy.junk_headwear_happy", Facts.of(""));
         GameplayLog.limited(animal, "headwear", "junk_shown_off", 1200,
                 "junk shown off variant={} esteem={} to={}", () -> new Object[]{
                     animal.life().custody().junk().id(), SocialDisposition.selfEsteem(animal), watcher.getUUID()});

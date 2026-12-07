@@ -25,6 +25,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
 import static io.github.longshou.mcyukkuri.social.SocialDisposition.ramp;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * A parent that sees (or hears) something done to its young by a person (F 6.2.4 亲油面前用力抓孩子). The one shared entry is
@@ -137,7 +139,8 @@ public final class KinWitness extends Goal implements MotorOwner {
         // Carried gently by an owner it trusts, the young is safe: a parent fond of its owner and not afraid of it smiles.
         boolean calm = owned && ramp(p.attachment(), 40, 85) * (1 - dread) > .45;
         body.getLookControl().setLookAt(young, 30, 30);
-        body.forceReaction(calm ? "closed_smile" : "pursed", calm ? "kin_lift_calm" : "kin_lift_tense", FaceTier.Tier.MEDIUM);
+        if (calm) Performances.play(body, "joy.kin_lift_calm", Facts.of("kin_lift_calm"));
+        else body.forceReaction("pursed", "kin_lift_tense", FaceTier.Tier.MEDIUM);
         GameplayLog.event(body, "kin", "witness parent={} child={} act=lift reaction={} owned={} attachment={} dread={} by={}", body.getId(),
                 young.getUUID(), calm ? "calm_smile" : "tense_watch", owned, p.attachment(), round(dread), person.getUUID());
     }

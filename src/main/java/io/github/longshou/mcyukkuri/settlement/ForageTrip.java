@@ -30,6 +30,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import java.util.Set;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * Foraging trips of a household with young (project design; the wiki names no hunting prey for ordinary yukkuri, only
@@ -711,7 +713,7 @@ public final class ForageTrip extends Goal {
     private void arrivedHunt() {
         delivered++;
         if (!load().isEmpty()) dropLoad();
-        if (role != Role.CHIEF) entity.mind().felt(EmotionEvent.COMFORTED); entity.showReaction("happy", role == Role.CHIEF ? "hunt_back" : "gentle", FaceTier.Tier.SHORT);
+        if (role != Role.CHIEF) entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.forage_trip_happy", Facts.of(role == Role.CHIEF ? "hunt_back" : "gentle"));
         finish(true);
     }
     /** A standing point two cells out from the mouth, on the open side. */
@@ -724,7 +726,7 @@ public final class ForageTrip extends Goal {
     private void arrived() {
         delivered++;
         if (!load().isEmpty()) dropLoad(); // the store is full: whatever is left stays on the floor at the burrow mouth
-        entity.mind().felt(EmotionEvent.COMFORTED); entity.showReaction("happy", "gentle", FaceTier.Tier.SHORT);
+        entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.forage_trip_gentle", Facts.of("gentle"));
         finish(true);
     }
 }

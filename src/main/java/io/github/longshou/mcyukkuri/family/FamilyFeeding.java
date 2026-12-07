@@ -40,6 +40,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Real parent food reservation, mouth preparation and handoff. The owner retains the goal state. */
 final class FamilyFeeding {
@@ -210,8 +212,8 @@ final class FamilyFeeding {
         boolean accepted=decision.accepted();
         o.entity().getLookControl().setLookAt(child,20,20);
         // The turn-away is the refusal and the child's glad face the answer: neither borrows a mood or cling line.
-        o.entity().showReaction(accepted?"closed_smile":"angry",accepted?"caregiver":"",FaceTier.Tier.MEDIUM);
-        child.showReaction(accepted?"happy":"cry",accepted?"":"hungry",FaceTier.Tier.MEDIUM);
+        if (accepted) { Performances.play(o.entity(), "joy.care_accept", Facts.of("caregiver")); Performances.play(child, "joy.care_accept_answer", Facts.of("")); }
+        else { o.entity().showReaction("angry", "", FaceTier.Tier.MEDIUM); child.showReaction("cry", "hungry", FaceTier.Tier.MEDIUM); }
         BirthStaging.caption(o.entity(),accepted?"回应赤油求食，去找食物":"拒绝赤油求食，转身离开");
         // The refusal is a whole visible turn away at the body's own turn rate (a Face action), not one bounded step.
         if(!accepted){
@@ -242,7 +244,7 @@ final class FamilyFeeding {
             if (portion.isEmpty()) { o.target(null); return false; }
             store(portion);careChewTicks=careOfferTicks=0;
         }
-        o.task(Task.FEED_CHILD);o.taskTicks(0);o.entity().showReaction("closed_smile","caregiver",FaceTier.Tier.SHORT);
+        o.task(Task.FEED_CHILD);o.taskTicks(0);Performances.play(o.entity(), "joy.family_feeding_caregiver", Facts.of("caregiver"));
         GameplayLog.limited(o.entity(),"family","care.start",200,"feed started child={} carrying={} source={} store={}",
                 o.target().getUUID(),carrying(),foodSource==null?null:foodSource.getUUID(),foodStore);
         BirthStaging.caption(o.entity(),"亲油接受求食，开始寻找真实食物；取得后嚼糜喂食");
@@ -557,7 +559,7 @@ final class FamilyFeeding {
         GameplayLog.event(o.entity(),"family","feed handed to meal child={} item={} mealTicks={} nutrition={}",
                 child.getUUID(),carrying(),child.life().mealTicks(),child.life().nutrition());
         o.careDecisions().complete(child,CareDecisionLedger.Need.FEED);
-        store(ItemStack.EMPTY);careChewTicks=careOfferTicks=0;o.entity().showReaction("happy","share",FaceTier.Tier.MEDIUM);
+        store(ItemStack.EMPTY);careChewTicks=careOfferTicks=0;Performances.play(o.entity(), "joy.family_feeding_share", Facts.of("share"));
         return true;
     }
     private void endCare(String reason) {

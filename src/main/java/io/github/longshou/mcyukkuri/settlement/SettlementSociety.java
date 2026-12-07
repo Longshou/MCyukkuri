@@ -17,6 +17,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Actual nearby witnesses create social consequences; a missing hat alone creates none. */
 public final class SettlementSociety {
@@ -60,7 +62,7 @@ public final class SettlementSociety {
         var before = guest.status().identity();
         guest.settlement().join(entity.settlement().group());
         guest.pet().leaveTownLife();
-        guest.showReaction("happy", "known_peer", FaceTier.Tier.MEDIUM);
+        Performances.play(guest, "joy.settlement_society_known_peer", Facts.of("known_peer"));
         guest.moldExile().welcomed(entity);
         YukkuriStatus.identityChanged(guest, before, "settlement_welcome");
     }

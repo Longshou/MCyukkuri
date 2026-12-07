@@ -65,6 +65,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * A parent carries a dependent young over land as a real passenger, in the hold the shared Grab chose for it:
@@ -2078,11 +2080,11 @@ public final class ParentCarry {
         boolean strained = load(carrier, child, hold, true) >= STRAIN_LOAD;
         // Only an ordinary lift is glad: a flight with the young is no time for "so happy", and effort is not a refusal.
         boolean fleeing = purpose == Purpose.PROTECT;
-        String face = strained ? "endure" : fleeing ? "surprise" : "happy";
+        String face = strained ? "endure" : "surprise";
         // A flight pickup is as real a beat of this performance as the look-back (FaceTier.Tier.MEDIUM): it must show over
         // the same-tier alarm "surprise" still running underneath it, and only declares what it actually shows.
-        boolean shown = carrier.showReaction(face, strained || fleeing ? "" : "gentle",
-                fleeing ? FaceTier.Tier.MEDIUM : FaceTier.Tier.SHORT);
+        boolean shown = !strained && !fleeing ? Performances.play(carrier, "joy.parent_carry_lift", Facts.of("gentle"))
+                : carrier.showReaction(face, "", fleeing ? FaceTier.Tier.MEDIUM : FaceTier.Tier.SHORT);
         if (fleeing && shown) { beatName = "pickup"; beatFace = face; beatLine = "none"; }
         if (child.getUUID().equals(flightTarget)) { flightTarget = null; reachFacing = false; }
         if (strained) GameplayLog.event(carrier, "family", "carry strain hold={} child={} load={}", hold.key(),

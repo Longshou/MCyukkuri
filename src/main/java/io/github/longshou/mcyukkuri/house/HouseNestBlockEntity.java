@@ -37,6 +37,8 @@ import java.util.Objects;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.HitResult;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** A physical home: finite stores, contact care, and four stable egg places backed by the family ledger. */
 public final class HouseNestBlockEntity extends BlockEntity {
@@ -587,9 +589,9 @@ public final class HouseNestBlockEntity extends BlockEntity {
                 if(hatchWait==0&&entry.progress()>=1){
                     var baby=FamilyData.get(server).birth(entry.brood(),entry.index(),server,eggPosition(slot).add(0,HouseEggGeometry.HATCH_FOOT_LIFT,0));
                     if(baby!=null){
-                        baby.house().choose(this);baby.showReaction("happy","hatched",FaceTier.Tier.MEDIUM);
+                        baby.house().choose(this);Performances.play(baby, "joy.house_nest_block_entity_hatched", Facts.of("hatched"));
                         eggSlots[slot]=null;hatchAges[slot]=0;hatchWait=48;
-                        if(server.getEntity(carer) instanceof YukkuriEntity witness)witness.showReaction("happy","house_hatched",FaceTier.Tier.MEDIUM);
+                        if(server.getEntity(carer) instanceof YukkuriEntity witness)Performances.play(witness, "joy.house_nest_block_entity_house_hatched", Facts.of("house_hatched"));
                         syncEggs(server);
                         changed();
                     }
@@ -608,7 +610,7 @@ public final class HouseNestBlockEntity extends BlockEntity {
                 if((a.family().partner()==null||a.family().partner().equals(b.getUUID()))&&(b.family().partner()==null||b.family().partner().equals(a.getUUID()))){
                     if(createClutch(a,b)){
                         PetPrivileges.voluntaryBrood(broodId, a, b);
-                        a.showReaction("happy","laid_eggs",FaceTier.Tier.MEDIUM);break outer;
+                        Performances.play(a, "joy.house_nest_block_entity_laid_eggs", Facts.of("laid_eggs"));break outer;
                     }
                 }
             }

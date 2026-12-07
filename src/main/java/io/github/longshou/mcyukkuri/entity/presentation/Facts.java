@@ -20,6 +20,12 @@ public record Facts(String line, Entity listener, String stage, String state, St
     public Facts stage(String stage) {
         return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities);
     }
+    public Facts state(String state) {
+        return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities);
+    }
+    public Facts band(String band) {
+        return new Facts(line, listener, stage, state, band, witnessed, relation, capabilities);
+    }
     /** Whether {@code when} of a row selects this body: every condition it names must be one of the facts above. */
     public boolean matches(JsonObject when) {
         for (var condition : when.entrySet()) {

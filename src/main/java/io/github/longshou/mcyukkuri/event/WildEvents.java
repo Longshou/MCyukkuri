@@ -36,6 +36,8 @@ import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import java.util.Locale;
 import java.util.stream.StreamSupport;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Loaded-world encounters bind real identities. No event creates food, relatives or ownership. */
 public final class WildEvents {
@@ -222,7 +224,7 @@ public final class WildEvents {
         if(s.kind==Kind.CARD){GroupCards.advance(level,s,loaded);return;}
         if(s.kind==Kind.ABANDONMENT) {
             var e=loaded.getFirst();boolean attached=e.life().personality().trust(s.player)>=BondLevels.TRUST_FAMILIAR;
-            if(s.phaseTicks==1)e.showReaction(attached?"surprise":"happy",attached?"search_family":"hello",FaceTier.Tier.MEDIUM);
+            if(s.phaseTicks==1){ if(attached) e.showReaction("surprise","search_family",FaceTier.Tier.MEDIUM); else Performances.play(e, "joy.wild_greeting", Facts.of("hello")); }
             if(s.phaseTicks==80)e.showReaction(attached?"cry":"neutral",attached?"search_family":"shy",FaceTier.Tier.MEDIUM);
             if(s.phaseTicks>=200)finish(level,s,Phase.COMPLETE,attached?"former_owner_lament":"left_former_owner");
             return;
@@ -303,7 +305,7 @@ public final class WildEvents {
         Scene s=WildEventData.get(level).forMember(e.getUUID(),scene -> scene.kind==Kind.ADOPTION || pleading(scene,e));
         if(s!=null && s.kind==Kind.ADOPTION){s.player=player.getUUID();WildEventData.get(level).phase(s,Phase.RESPONDING);}
         else if(s!=null && s.kind==Kind.BADGE_ARC && s.active())BadgeArcs.adopted(level,s,e,player);
-        e.showReaction("happy","caregiver",FaceTier.Tier.MEDIUM);HomeClaim.adopted(e,player);return true;
+        Performances.play(e, "joy.wild_events_caregiver", Facts.of("caregiver"));HomeClaim.adopted(e,player);return true;
     }
     public static boolean canAbandon(YukkuriEntity e, Player player) {
         return safe(e) && e.hasLineOfSight(player)

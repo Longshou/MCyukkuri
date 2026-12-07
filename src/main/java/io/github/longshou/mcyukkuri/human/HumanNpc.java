@@ -69,6 +69,8 @@ import java.util.function.Predicate;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.ServerLevelAccessor;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 public final class HumanNpc extends PathfinderMob {
     public enum Look { ONIISAN, BROTHER, SISTER }
@@ -1152,7 +1154,7 @@ public final class HumanNpc extends PathfinderMob {
         // Treatment is staged by RoutineGoal, with a real reserved dose in the vanilla hand slot.
         if (!y.isPanicking()) {
             y.life().personality().talk(getUUID(), true);
-            y.showReaction(YukkuriAction.MOOD_FLUTTER, "happy", "", 60, FaceTier.Tier.SHORT); swing(InteractionHand.MAIN_HAND); return true;
+            Performances.play(y, "joy.human_npc_happy", Facts.of("")); swing(InteractionHand.MAIN_HAND); return true;
         }
         return false;
     }

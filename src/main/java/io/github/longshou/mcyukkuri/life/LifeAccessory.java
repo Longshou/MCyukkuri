@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.CustomData;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * Delegated life state; persistence stays in the original YukkuriLife compound. Where the hat is lives in one {@link HatCustody}
@@ -71,7 +73,7 @@ final class LifeAccessory {
         o.entity().settlement().society().restored("accessory");
         GameplayLog.event(o.entity(), "headwear", "returned player={} token={}", player, token);
         // Taken back by its own braid (no player) the hat was never lost: the おかざり回収 line and relief are for one given back.
-        if (player != null) { o.personality().accessoryReturned(player); o.entity().mind().feltBy(EmotionEvent.ACCESSORY_RETURNED, player); o.entity().showReaction("happy", "returned_accessory", FaceTier.Tier.MEDIUM); }
+        if (player != null) { o.personality().accessoryReturned(player); o.entity().mind().feltBy(EmotionEvent.ACCESSORY_RETURNED, player); Performances.play(o.entity(), "joy.life_accessory_returned_accessory", Facts.of("returned_accessory")); }
         return true;
     }
     /** Transfer a compatible loose physical accessory. */
@@ -85,7 +87,7 @@ final class LifeAccessory {
         if (custody.worn()) o.entity().settlement().society().restored("accessory");
         GameplayLog.event(o.entity(),"headwear","received loose accessory item={} state={} damage={} player={}",
                 stack.getItem(),o.entity().headwear().stateId(),o.entity().headwear().damage(),player);
-        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_RETURNED, player);o.entity().showReaction("happy","returned_accessory",FaceTier.Tier.MEDIUM);
+        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_RETURNED, player);Performances.play(o.entity(), "joy.life_accessory_returned_accessory", Facts.of("returned_accessory"));
         return true;
     }
 

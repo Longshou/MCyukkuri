@@ -550,7 +550,7 @@ public final class DenSeal {
             elapsed = 0;
             if ("answered_call".equals(reason)) {
                 phase = OpeningPhase.ANSWER;
-                y.showReaction("happy", "heard", FaceTier.Tier.ofTicks(EcologyPresentation.duration(Behaviors.ANSWER_CALL)));
+                Performances.play(y, "joy.den_seal_heard", Facts.of("heard"));
                 GameplayLog.event(y, "home", "den call answered by={}", y.getUUID());
             } else phase = OpeningPhase.WALK;
             return true;

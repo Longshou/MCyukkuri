@@ -12,6 +12,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 
 /**
  * The body's side of a player's lead (docs/features/care-and-life.md). Vanilla keeps the tether (close-range follow, elastic past 6
@@ -108,9 +111,10 @@ final class LeadFollow {
             if (free() && distance <= comfort) {
                 boolean scaredOn = scared(owner);
                 boolean warm = !scaredOn && (personality.attachment() >= 55 || personality.friendliness() >= 60);
-                String face = scaredOn ? "surprise" : warm ? "happy" : "closed_smile";
-                YukkuriAction clip = warm && !BodyAbility.cannotSpring(animal) && animal.childhood().canJump() ? YukkuriAction.JOY_HOP : null;
-                beat("lead_pet_on", clip, face, "lead_pet_on", FaceTier.Tier.SHORT, distance, comfort);
+                if (scaredOn) beat("lead_pet_on", null, "surprise", "lead_pet_on", FaceTier.Tier.SHORT, distance, comfort);
+                else if (warm) beat("lead_pet_on", warm && !BodyAbility.cannotSpring(animal) && animal.childhood().canJump()
+                        ? "joy.lead_pet_on_leap" : "joy.lead_pet_on", "lead_pet_on", distance, comfort);
+                else beat("lead_pet_on", "joy.lead_pet_on_bond", "lead_pet_on", distance, comfort);
             }
         }
         if (!trailing) {
@@ -146,13 +150,34 @@ final class LeadFollow {
     /** It is close again after hurrying or being pulled: a breath of relief, warmer in a clingy or frightened one. */
     private boolean relief(Player owner, double distance) {
         var personality = animal.life().personality();
-        String face = scared(owner) || personality.attachment() >= 50 ? "teary_smile" : "happy";
-        return beat("lead_relief", null, face, "lead_relief", FaceTier.Tier.MEDIUM, distance, 0);
+        if (scared(owner) || personality.attachment() >= 50)
+            return beat("lead_relief", null, "teary_smile", "lead_relief", FaceTier.Tier.MEDIUM, distance, 0);
+        return beat("lead_relief", "joy.lead_relief", "lead_relief", distance, 0);
     }
 
     private boolean scared(Player holder) {
         var personality = animal.life().personality();
         return personality.temperament().is(Gate.TIMID) || personality.fear(holder.getUUID()) >= 50;
+    }
+
+    /** A lead beat whose face the row paints; the closed set of leash beats resolves here, so every id stays literal. */
+    private boolean beat(String name, String performance, String line, double distance, double comfort) {
+        int said = animal.speechSequence();
+        clearOwnLine();
+        boolean ok = switch (performance) {
+            case "joy.lead_pet_on_leap" -> Performances.play(animal, "joy.lead_pet_on_leap", Facts.of(line));
+            case "joy.lead_pet_on" -> Performances.play(animal, "joy.lead_pet_on", Facts.of(line));
+            case "joy.lead_pet_on_bond" -> Performances.play(animal, "joy.lead_pet_on_bond", Facts.of(line));
+            case "joy.lead_relief" -> Performances.play(animal, "joy.lead_relief", Facts.of(line));
+            default -> throw new IllegalArgumentException(performance);
+        };
+        if (!ok) return false;
+        noteOwnLine(said);
+        String face = Moments.face(animal.reactionMoment(), 0, "");
+        animal.beat(name, face, line);
+        GameplayLog.event(animal, "lead", "beat={} face={} line={} spoken={} distance={} comfort={} energy={} hop={}", name, face, line, animal.speechSequence() != said,
+                String.format("%.2f", distance), String.format("%.2f", comfort), animal.life().energy(), hopping);
+        return true;
     }
 
     private boolean beat(String name, YukkuriAction clip, String face, String line, FaceTier.Tier tier, double distance, double comfort) {

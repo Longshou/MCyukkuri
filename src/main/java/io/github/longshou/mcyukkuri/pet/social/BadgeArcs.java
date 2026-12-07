@@ -45,6 +45,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** The multi-beat badge scenes. Every arc is a WildEventData scene of kind BADGE_ARC (so claims, exclusion, persistence and yielding of the other
  *  systems come for free): members are [observer, subject, optional third], {@code Scene.responses} is the beat, {@code sourceCount} the tick the beat
@@ -769,8 +771,8 @@ public final class BadgeArcs {
                     BadgeSocial.spread(level, o, Rumours.HUMAN_KIND, asked, 1);
                     if (result.equals("plea_adopted")) {
                         if (sub.life().personality().temperament().is(Gate.HARSH)) sub.pet().addStress(2);
-                        o.showReaction("happy", "badge_thanks", FaceTier.Tier.MEDIUM);
-                    } else o.showReaction("happy", "badge_thanks", FaceTier.Tier.MEDIUM);
+                        Performances.play(o, "joy.badge_arcs_badge_thanks", Facts.of("badge_thanks"));
+                    } else Performances.play(o, "joy.badge_arcs_badge_thanks", Facts.of("badge_thanks"));
                 } else if (result.equals("player_declined")) {
                     BadgeSocial.spread(level, o, Rumours.WARY_HUMAN, asked, 1);
                     o.showReaction("teary", "plea_sad", FaceTier.Tier.MEDIUM); PetScenes.act(o, "droop", "teary", null, 60, human0);

@@ -12,6 +12,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import java.util.Locale;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * The communal hunt (共同狩猎) of a led community, called by the leader on its own (ruling C10: no player orders).
@@ -214,8 +216,8 @@ public final class CommonHunt {
         hunt.deadline = hunt.departAt + HUNT_TICKS;
         hunt.party.clear(); hunt.done.clear(); hunt.delivered = 0; hunt.kept = 0; hunt.outcome = "";
         hunt.party.add(leader.getUUID());
-        for (var m : party) { hunt.party.add(m.getUUID()); m.showReaction("happy", "hunt_join", FaceTier.Tier.SHORT); }
-        leader.showReaction("happy", "hunt_call", FaceTier.Tier.MEDIUM);
+        for (var m : party) { hunt.party.add(m.getUUID()); Performances.play(m, "joy.common_hunt_hunt_join", Facts.of("hunt_join")); }
+        Performances.play(leader, "joy.common_hunt_hunt_call", Facts.of("hunt_call"));
         group.commons.note(now, "hunt_call", leader.getUUID(), "party " + hunt.party.size() + " dest " + dest.toShortString() + " defied " + hunt.defied.size()
                 + (famine >= 2 ? " famine" : ""));
         SettlementData.get(level).setDirty();
@@ -265,7 +267,7 @@ public final class CommonHunt {
             group.commons.outing(fruitful);
             group.commons.huntFails = fruitful ? 0 : group.commons.huntFails + 1;
         }
-        if (hunt.delivered + hunt.kept > 0 && leader != null) leader.showReaction("happy", "hunt_back", FaceTier.Tier.MEDIUM);
+        if (hunt.delivered + hunt.kept > 0 && leader != null) Performances.play(leader, "joy.common_hunt_hunt_back", Facts.of("hunt_back"));
         hunt.phase = Commons.HuntPhase.IDLE;
         hunt.party.clear(); hunt.done.clear(); hunt.defied.clear();
         hunt.calledAt = now;

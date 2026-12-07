@@ -158,8 +158,8 @@ public final class GroupInteractionGoal extends Goal {
         // A contest and a keepsake snatch own their opening beats; other bouts open with this shared reaction.
         if(kind!=Kind.CONTEST&&!ownOpening) {
             if (kind == Kind.SUMO) {
-                entity.showReaction("smug", "sumo_start", FaceTier.Tier.SHORT);
-                peer.showReaction("smug", "sumo_start", FaceTier.Tier.SHORT);
+                Performances.play(entity, "joy.group_interaction_goal_sumo_start", Facts.of("sumo_start"));
+                Performances.play(peer, "joy.group_interaction_goal_sumo_start", Facts.of("sumo_start"));
             } else {
                 entity.showReaction("surprise", "mine", FaceTier.Tier.MEDIUM);
                 peer.mind().felt(EmotionEvent.FRIGHTENED);

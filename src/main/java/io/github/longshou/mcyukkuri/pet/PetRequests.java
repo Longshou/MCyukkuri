@@ -27,6 +27,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import java.util.Locale;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * A pet that wants something tells its owner (docs/FEATURES.md): near the owner it shows an icon card above its head,
@@ -271,7 +273,7 @@ public final class PetRequests {
         if (credited && owner != null && !meal) { animal.life().personality().answeredRequest(owner); pet.contact(owner, true); }
         pet.addStress(-2);
         if (credited && !meal) {
-            animal.showReaction("happy", "request_thanks", FaceTier.Tier.MEDIUM);
+            Performances.play(animal, "joy.pet_requests_request_thanks", Facts.of("request_thanks"));
             GameplayLog.event(animal,"request","beat=thanks face=happy line=request_thanks kind={} via={}",kind,via);
         }
         if (credited) Staging.sparkle(level(), markPos());
@@ -290,7 +292,8 @@ public final class PetRequests {
         boolean pressing = (food ? Belief.foodUrgency(life.nutrition()) : Belief.waterUrgency(life.dryness())) >= .5;
         String face = food ? pressing ? "open_drool" : "happy" : pressing ? "closed_smile" : "happy";
         String line = food ? "food_found" : pressing ? "" : "mood_good";
-        animal.showReaction(face, line, FaceTier.Tier.SHORT);
+        if (food && pressing) animal.showReaction(face, line, FaceTier.Tier.SHORT);
+        else Performances.play(animal, "joy.pet_requests_stock", Facts.of(line).band(pressing ? "pressing" : ""));
         GameplayLog.event(animal,"request","beat=discovered face={} line={} kind={} via={}",face,line.isEmpty() ? "-" : line,kind,via);
     }
     private void expire() {

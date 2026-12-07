@@ -46,6 +46,8 @@ import net.minecraft.world.entity.Entity;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Loaded-time emotional needs and interruptible leisure. A pair shares one contact clock. */
 public final class DailyLife {
@@ -383,7 +385,7 @@ public final class DailyLife {
         entity.setPersistenceRequired();
         if (kind == Kind.NUZZLE && !welcome) entity.speak("want_nuzzle");
         if (kind == Kind.NUZZLE && companion instanceof PlacedDollEntity) {
-            entity.showReaction("open_smile", "", FaceTier.Tier.SHORT);
+            Performances.play(entity, "joy.daily_life_open_smile", Facts.of(""));
             entity.keepsake().emitExternalBeat("ask", "open_smile", "want_nuzzle", "ground", false, "");
         }
         if (kind == Kind.NUZZLE) entity.life().personality().decided("seek_companion");
@@ -786,7 +788,7 @@ public final class DailyLife {
             // The dance is silent: its own faces, and the watchers' answers, carry it.
             if (current.kind != Kind.DANCE) leader.speak(current.kind == Kind.NUZZLE ? "nuzzle" : current.kind == Kind.SING ? "song" : "exercise");
             if (current.kind == Kind.NUZZLE && current.companion instanceof PlacedDollEntity) {
-                leader.showReaction("closed_smile", "", FaceTier.Tier.SHORT);
+                Performances.play(leader, "joy.daily_life_closed_smile", Facts.of(""));
                 leader.keepsake().emitExternalBeat("rub", "closed_smile", "nuzzle", "ground", false, "");
             }
             if (current.rule != null && leader.pet().ownedBy(current.ruleOwner) && !leader.pet().conscience().breach(current.rule))
@@ -797,7 +799,8 @@ public final class DailyLife {
         // The audience answers the singer by how well it knows it: a happy face if acquainted, a neutral one if not.
         if (current.kind == Kind.SING && current.contact % 40 == 1 && current.companion instanceof YukkuriEntity listener) {
             boolean known = YukkuriWorldData.get(level()).affinity(listener.getUUID(), entity.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
-            listener.showReaction(known ? "happy" : "neutral", "known_peer", FaceTier.Tier.SHORT);
+            if(known)Performances.play(listener,"joy.daily_known_peer",Facts.of("known_peer"));
+            else listener.showReaction("neutral","known_peer",FaceTier.Tier.SHORT);
             level().sendParticles(ParticleTypes.NOTE, listener.getX(), listener.getEyeY() + .1, listener.getZ(), 1, .05, .05, .05, 0);
         }
         if (current.kind == Kind.DANCE) {
@@ -854,7 +857,7 @@ public final class DailyLife {
         else { daily.entertained(30); daily.exercises++; e.life().finishExercise(); }
         e.mind().felt(kind == Kind.NUZZLE ? EmotionEvent.NUZZLED : EmotionEvent.LEISURE_COMPLETED);
         // The face and the line are separate writes: the line is said even when a running hold refuses the satisfied face.
-        e.showReaction("satisfied", "", FaceTier.Tier.SHORT);
+        Performances.play(e, "joy.daily_life_satisfied", Facts.of(""));
         e.speakCue(kind == Kind.NUZZLE ? "nuzzle_done" : "leisure_done");
         GameplayLog.limited(e,"daily","completed."+kind,1200,
                 "session result kind={} affectionNeed={} -> {} boredom={} -> {} energy={} -> {} exerciseReliefTicks={}",

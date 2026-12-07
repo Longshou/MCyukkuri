@@ -52,6 +52,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * The birth as one choreography, conducted by the mother's {@link FamilyLife} from sprouting for STEM, or over the last
@@ -291,8 +293,10 @@ final class LiveBirth extends Choreography {
                 if(child.born||b.elapsed<b.duration+i*8)continue;
                 var at=FamilyGeometry.toWorld(m,ripeFruit(m,b,i));
                 // A blocked attachment delays the birth; it never spawns through the ceiling or into a wall.
-                if(FamilyData.get(o.level()).birth(b,i,o.level(),at,placedHat(),null)!=null)
-                    m.showReaction(b.incidentSource==null?"happy":"teary","",FaceTier.Tier.MEDIUM); // the child is already out: "about to give birth" is over
+                if(FamilyData.get(o.level()).birth(b,i,o.level(),at,placedHat(),null)!=null){
+                    if(b.incidentSource==null)Performances.play(m,"joy.live_birth_done",Facts.of(""));
+                    else m.showReaction("teary","",FaceTier.Tier.MEDIUM); // the child is already out: "about to give birth" is over
+                }
             }
             // Start the existing eight-tick stagger when the mother can release ripe fruit.
             if(!b.complete()&&b.elapsed<b.duration+40){
@@ -342,7 +346,8 @@ final class LiveBirth extends Choreography {
                 ClipMarkers.of(cabin.clip()).markers().get("land"),nominal.ticks(),at,nominal.aim(),nominal.velocity());
         deliveryReadout("release","spawned",hat);
         BirthStaging.emerge(m,child.position());
-        m.showReaction(pushing>0?"sleepy":"closed_smile","",FaceTier.Tier.ofTicks(LiveBirthGeometry.REST)); // later children come easier but tire her more
+        if(pushing>0)m.showReaction("sleepy","",FaceTier.Tier.ofTicks(LiveBirthGeometry.REST)); // later children come easier but tire her more
+        else Performances.play(m,"joy.live_birth_rest",Facts.of(""));
         if(b.complete())o.delivered(b);
         return "";
     }

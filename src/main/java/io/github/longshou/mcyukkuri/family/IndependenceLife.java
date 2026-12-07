@@ -36,6 +36,8 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.event.WildEvents;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * A grown child leaves its parents (project design). When it is old and fit enough, and the day suits it, it walks up to a
@@ -316,7 +318,8 @@ public final class IndependenceLife extends Goal {
             }
             releaseNuzzle();
         }
-        if (contact == closeEnd() && entity.showReaction(teary ? "teary_smile" : "happy", "", FaceTier.Tier.ofTicks(GO_LINE))) {
+        if (contact == closeEnd() && (teary ? entity.showReaction("teary_smile", "", FaceTier.Tier.ofTicks(GO_LINE))
+                : Performances.play(entity, "joy.farewell_go", Facts.of("")))) {
             entity.speakCue("farewell_go");
             // The attached leaver carries the parting past the door: it rises here and fades by its own course.
             if (teary) entity.mind().feeling().begin(EmotionCourse.Kind.PARTING,
@@ -338,16 +341,20 @@ public final class IndependenceLife extends Goal {
         if (!touching) facePartner(parent);
         entity.getLookControl().setLookAt(parent, 25, 25);
         contact++;
-        if (contact == 1) entity.showReaction(teary ? "teary_smile" : "happy", teary ? "farewell_say_teary" : "farewell_say", FaceTier.Tier.ofTicks(ANSWER));
+        if (contact == 1) {
+            if (teary) entity.showReaction("teary_smile", "farewell_say_teary", FaceTier.Tier.ofTicks(ANSWER));
+            else Performances.play(entity, "joy.farewell_say", Facts.of("farewell_say"));
+        }
         if (contact == ANSWER && parent.independence().attached() && !parent.independence().seeingOff(entity)) {
             // A busy attached parent can still react from where it is.
-            if (!parent.life().isSleeping()) { parent.mind().felt(EmotionEvent.COMFORTED); parent.showReactionDelayed("happy", "gentle", 80, 12); }
+            if (!parent.life().isSleeping()) { parent.mind().felt(EmotionEvent.COMFORTED); Performances.play(parent, "joy.farewell_comfort", Facts.of("gentle")); }
         }
         if (contact >= CLOSE && contact <= closeEnd() && nuzzling()) {
             if (canNuzzle(parent, touch)) {
                 pair = new PairContact(entity, parent, Pose.FAREWELL, closeTicks);
                 pair.publish(0);
-                entity.showReaction(teary ? "teary_smile" : "closed_smile", "", FaceTier.Tier.ofTicks(closeTicks));
+                if (teary) entity.showReaction("teary_smile", "", FaceTier.Tier.ofTicks(closeTicks));
+                else Performances.play(entity, "joy.farewell_close", Facts.of("").band(closeTicks > 60 ? "long" : ""));
                 GameplayLog.event(entity, "independence", "farewell rub started parent={} ticks={} distance={}",
                         parent.getUUID(), closeTicks, entity.distanceTo(parent));
             } else if (contact == closeEnd()) {
@@ -433,7 +440,8 @@ public final class IndependenceLife extends Goal {
             SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), parent.position()));
             if (entity.life().personality().temperament().is(Gate.DEVOTED_KIN) && looked == lookBacks)
                 entity.showReaction("teary_smile", "farewell_look_back", FaceTier.Tier.ofTicks(lookBackTicks));
-            else entity.showReaction(teary ? "teary_smile" : "happy", "", FaceTier.Tier.ofTicks(lookBackTicks));
+            else if (teary) entity.showReaction("teary_smile", "", FaceTier.Tier.ofTicks(lookBackTicks));
+            else Performances.play(entity, "joy.farewell_look_back", Facts.of("").band(lookBackTicks > 60 ? "long" : ""));
             return;
         }
         // The look-back beats have their own countdown and do not spend the walk's time allowance.
@@ -525,7 +533,7 @@ public final class IndependenceLife extends Goal {
         if (!late && beat < ANSWER) return;
         if (contact == 0) {
             // Its answer, once, by its own attachment: a glad blessing, or a sob and "come back sometimes".
-            if (!attached && !entity.showReaction("happy", "farewell_bless", FaceTier.Tier.SHORT)) return;
+            if (!attached && !Performances.play(entity, "joy.farewell_bless", Facts.of("farewell_bless"))) return;
             contact = 1;
             entity.mind().felt(EmotionEvent.COMFORTED);
             if (attached) entity.showReaction("teary", "farewell_cry", FaceTier.Tier.SHORT);

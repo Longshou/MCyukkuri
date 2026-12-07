@@ -41,6 +41,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 public final class CarrierItem extends Item {
     private enum Admission { WILLING, UNCONSCIOUS, WEAK, REFUSED }
@@ -169,8 +171,9 @@ public final class CarrierItem extends Item {
         GameplayLog.event(player,"carrier","action=capture result=accepted target={} completion=pending",entity.getUUID());
         var response = contact.response(true);
         entity.playAction("basket_in");
-        entity.showReaction(response == SocialDisposition.Response.GUARDED ? "teary" : "closed_smile",
-                response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : "basket_enter", FaceTier.Tier.ofTicks(SCENE_WINDOW));
+        if (response == SocialDisposition.Response.GUARDED) entity.showReaction("teary", "basket_enter", FaceTier.Tier.ofTicks(SCENE_WINDOW));
+        else Performances.play(entity, "joy.carrier_basket_enter",
+                Facts.of(response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : "basket_enter"));
         ShopPerformance.schedule(level, entity.getUUID(), age -> {
             if (age < 16) return false;
             if (!finishScene(entity.getUUID(), session)) return true;

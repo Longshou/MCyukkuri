@@ -15,6 +15,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * The mate and the older young of a mother in labour who hear or see it come and stand round her (FamilyTableau): near for a
@@ -155,13 +157,11 @@ final class BirthAttendance implements TableauAttendee {
         boolean mate = Bonds.eitherMate(m, e);
         String feeling, face;
         if (!mate && t.attached() >= Temperament.TOP35 && !t.is(Gate.WARM) && t.patient() <= Temperament.LOW35) { feeling = "jealous"; face = "cheek_puff"; }
-        else if (t.is(Gate.WARM) || mate && t.is(Gate.ATTACHED)) { feeling = "warm"; face = "happy"; }
+        else if (t.is(Gate.WARM) || mate && t.is(Gate.ATTACHED)) { feeling = "warm"; face = null; }
         else if (t.curious() >= Temperament.TOP35) { feeling = "curious"; face = "surprise"; }
         else { feeling = "indifferent"; face = null; }
-        if (face != null) {
-            e.showReaction(face, "", FaceTier.Tier.MEDIUM);
-            if (feeling.equals("warm")) BirthStaging.affection(e);
-        }
+        if (feeling.equals("warm")) { Performances.play(e, "joy.birth_attendance_greet", Facts.of("")); BirthStaging.affection(e); }
+        else if (face != null) e.showReaction(face, "", FaceTier.Tier.MEDIUM);
         GameplayLog.event(e, "family", "birth attendance greets newborn={} feeling={} mate={}", newborn.getUUID(), feeling, mate);
     }
 

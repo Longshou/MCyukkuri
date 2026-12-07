@@ -5,6 +5,8 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.season.Season;
 import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Kind;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * Behaviour of the appearance forms of komicolle 40720 No.11518905 that need no species of their own (docs/FEATURES.md).
@@ -43,7 +45,7 @@ public final class RareForms {
         if (entity.level().isClientSide || !kotatsu(entity) || (entity.tickCount + entity.getId()) % TALK_INTERVAL != 0) return;
         if (entity.life().isSleeping() || entity.isPanicking()) return;
         if (SettlementSeasons.is(entity, Season.SUMMER)) entity.showReaction("sleepy", "kotatsu_hot", FaceTier.Tier.SHORT);
-        else if (SettlementSeasons.is(entity, Season.WINTER)) entity.showReaction("happy", "kotatsu_warm", FaceTier.Tier.SHORT);
+        else if (SettlementSeasons.is(entity, Season.WINTER)) Performances.play(entity, "joy.rare_forms_kotatsu_warm", Facts.of("kotatsu_warm"));
     }
     private RareForms() {}
 }

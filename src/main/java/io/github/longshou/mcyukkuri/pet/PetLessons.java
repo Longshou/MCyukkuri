@@ -26,6 +26,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Runs owner lessons and routes their real outcomes to the individual's skills. */
 public final class PetLessons {
@@ -228,7 +230,8 @@ public final class PetLessons {
                 if (!animal.life().beginWaitTreat(one, player.getUUID(), success)) { interrupt(); return; }
                 if (!player.getAbilities().instabuild) sweet.shrink(1);
                 snackGiven = true;
-                animal.showReaction(success ? "happy" : "teary", success ? "wait_learned" : "lesson_refused", FaceTier.Tier.SHORT);
+                if(success)Performances.play(animal,"joy.lesson_wait_learned",Facts.of("wait_learned"));
+                else animal.showReaction("teary","lesson_refused",FaceTier.Tier.SHORT);
                 GameplayLog.event(animal, "lesson", "wait treat taken owner={} early={} waited={} required={} item={}",
                         player.getUUID(), !success, ticks, waitTicks, one.getItem());
             }

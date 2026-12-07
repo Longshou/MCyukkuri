@@ -54,6 +54,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Everything an owner-registered individual carries: grade, real skills, records and owner state. Qualification belongs to the individual. */
 public final class PetLife {
@@ -530,12 +532,12 @@ public final class PetLife {
         animal.showReaction("teary", "lost_parent", FaceTier.Tier.MEDIUM);
     }
     private void tickAbandoned() {
-        if (joyDelay > 0 && --joyDelay == 0) { animal.playAction("joy_jump"); animal.showReaction("happy", "hello", FaceTier.Tier.MEDIUM); }
+        if (joyDelay > 0 && --joyDelay == 0) { animal.playAction("joy_jump"); Performances.play(animal, "joy.pet_life_reunion", Facts.of("hello")); }
         if (!vigilOffers.isEmpty() && !waitingAfterAbandonment()) vigilOffers.clear();
         if (!townRoots || !abandoned() || now() - abandonedAt < 240 || !calm()) return;
         if (abandonStage == 0) {
             abandonStage = 1;
-            if (!waits && !animal.life().personality().temperament().is(Gate.WARM)) { animal.playAction("proud"); animal.showReaction("smug", "hello", FaceTier.Tier.MEDIUM); }
+            if (!waits && !animal.life().personality().temperament().is(Gate.WARM)) { animal.playAction("proud"); Performances.play(animal, "joy.pet_life_abandon_proud", Facts.of("hello")); }
         }
     }
 

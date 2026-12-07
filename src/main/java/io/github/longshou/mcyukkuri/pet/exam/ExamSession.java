@@ -42,6 +42,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** One examiner and candidate. The verdict commits the fee and any badge change together. */
 public final class ExamSession {
@@ -327,7 +329,7 @@ public final class ExamSession {
         String custom = candidate.getCustomName() == null ? "" : candidate.getCustomName().getString();
         String given = Naming.ownName(candidate, custom) ? custom : candidate.mind().givenName();
         var name = given.isBlank() ? candidate.getType().getDescription() : Component.literal(given);
-        candidate.showReaction(shy ? YukkuriAction.SHY : YukkuriAction.BOW, shy ? "flushed_smile" : "closed_smile", "");
+        Performances.play(candidate, "joy.exam_greeting", Facts.of("").band(shy ? "shy" : ""));
         int sequence = candidate.speechSequence();
         boolean spoken = candidate.speakCue("introduced", null, 2) && candidate.speechSequence() != sequence;
         var line = NativeDialogue.byKey(candidate.getDialogueKey());

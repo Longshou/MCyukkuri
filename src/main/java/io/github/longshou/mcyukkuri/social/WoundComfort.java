@@ -23,6 +23,8 @@ import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * A mate, parent or child who notices an injured companion walks up and licks it, crying with worry.
@@ -573,7 +575,7 @@ public final class WoundComfort {
         victim.dailyLife().comfort(10);
         licker.dailyLife().comfort(10);
         // A parent still cowed by its owner keeps the face of its aftermath (the embrace shortens it, it does not end it).
-        if (!s.kin) victim.showReaction("closed_smile", "", FaceTier.Tier.SHORT);
+        if (!s.kin) Performances.play(victim, "joy.wound_comfort_closed_smile", Facts.of(""));
         licker.showReaction("teary", "", FaceTier.Tier.SHORT);
         BirthStaging.affection(licker);
         var relations = YukkuriWorldData.get(level());

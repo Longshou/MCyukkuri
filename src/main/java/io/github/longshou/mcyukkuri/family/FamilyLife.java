@@ -1019,13 +1019,13 @@ public final class FamilyLife {
         if(!(greeting() instanceof LiveBirth.Welcome hello)||entity.life().isSleeping()||!(level().getEntity(hello.baby()) instanceof YukkuriEntity baby)||!baby.isAlive())return;
         long since=level().getGameTime()-hello.tick();boolean hurt=baby.family().bumped(),mate=partner()!=null&&partner().equals(baby.family().mother());
         if(greetingSupported())entity.getLookControl().setLookAt(baby,20,20);
-        if(since==0&&mate&&!hurt)entity.showReaction("happy","caregiver",FaceTier.Tier.ofTicks(LiveBirthGeometry.REST));
+        if(since==0&&mate&&!hurt)Performances.play(entity, "joy.family_life_caregiver", Facts.of("caregiver"));
         if(hurt&&since==6&&greetingSupported()){
             entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.hurt_newborn", Facts.of("afraid"));BirthStaging.sweat(entity);
         }
         if(hurt&&since==6+MISS_SHOCK&&mate&&entity.distanceToSqr(baby)<256)comfort(baby);
         if(since==30&&!hurt&&answering()!=null){
-            entity.showReaction(YukkuriAction.MOOD_FLUTTER,"happy","",40, FaceTier.Tier.SHORT);boolean spoken=entity.speak(baby.family().firstWords());BirthStaging.affection(entity);
+            Performances.play(entity, "joy.family_life_happy", Facts.of(""));boolean spoken=entity.speak(baby.family().firstWords());BirthStaging.affection(entity);
             GameplayLog.event(entity,"family","birth greeting child={} spoken={} host={}",baby.getUUID(),spoken,entity.getVehicle()==null?null:entity.getVehicle().getUUID());
         }
     }
@@ -1068,7 +1068,7 @@ public final class FamilyLife {
         }
         // The greeting waits until first_wake has opened the eyes and reached its happy face (24 ticks), not the landing tick;
         // meanwhile it turns to its nearest kin (birthTravel).
-        greetFaced=false;entity.showReactionDelayed("happy","newborn",100,24);
+        greetFaced=false;Performances.play(entity, "joy.family_life_newborn", Facts.of("newborn"));
     }
     public boolean bumped() { return bumped; }
     /** Postpartum and comfort turns as a motor owner, active only while one of those beats runs. */
@@ -1085,8 +1085,8 @@ public final class FamilyLife {
         if(age==24&&baby.family().bumped()){
             entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.newborn_hurt_turn", Facts.of("afraid"));BirthStaging.sweat(entity);BirthStaging.caption(entity,"母油见孩子摔伤，惊慌地转向它");
         }
-        if(age==88){entity.showReaction("happy","nuzzle",FaceTier.Tier.SHORT);BirthStaging.affection(entity);if(baby.family().bumped())BirthStaging.caption(entity,"母油蹭脸安抚摔伤的孩子，随后轻舔");}
-        if(age==116){entity.showReaction("open_smile","",FaceTier.Tier.SHORT);BirthStaging.affection(entity);}
+        if(age==88){Performances.play(entity, "joy.family_life_nuzzle", Facts.of("nuzzle"));BirthStaging.affection(entity);if(baby.family().bumped())BirthStaging.caption(entity,"母油蹭脸安抚摔伤的孩子，随后轻舔");}
+        if(age==116){Performances.play(entity, "joy.family_life_open_smile", Facts.of(""));BirthStaging.affection(entity);}
     }
     /** One bounded turn toward the baby (Face) from a decision tick; a running turn of these beats is left alone. */
     private void turnTo(YukkuriEntity baby){
@@ -1122,8 +1122,8 @@ public final class FamilyLife {
         }
         // The head looks where the body turns: a head left on an older target drags the body yaw back off the turn every tick, restarting it.
         SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(baby,20,20);turnTo(baby);comfortNear++;
-        if(comfortNear==10){entity.showReaction("closed_smile","nuzzle",FaceTier.Tier.SHORT);BirthStaging.affection(entity);BirthStaging.caption(entity,"蹭脸安抚");}
-        if(comfortNear==70){entity.showReaction("open_smile","",FaceTier.Tier.SHORT);BirthStaging.affection(entity);BirthStaging.caption(entity,"轻轻舔舐安抚");}
+        if(comfortNear==10){Performances.play(entity, "joy.family_life_comfort_nuzzle", Facts.of("nuzzle"));BirthStaging.affection(entity);BirthStaging.caption(entity,"蹭脸安抚");}
+        if(comfortNear==70){Performances.play(entity, "joy.family_life_open_smile", Facts.of(""));BirthStaging.affection(entity);BirthStaging.caption(entity,"轻轻舔舐安抚");}
         if(comfortNear>=130){comfortTicks=0;comfortNear=0;}
     }
     /**
@@ -1197,7 +1197,7 @@ public final class FamilyLife {
         scale=desired;
         entity.syncFamily();
         if(entity.getRootVehicle() instanceof SurfaceHost host)host.loadChanged(entity,"growth");
-        if((slept||stage!=Stage.BABY)&&entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning())entity.showAmbient("happy","grown",100);return true;
+        if((slept||stage!=Stage.BABY)&&entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning())Performances.play(entity, "joy.family_life_grown", Facts.of("grown"));return true;
     }
     /** Scenario hook: the loaded time this body needs to reach {@code reached} nourishment has passed, and the ordinary growth step
      *  (the same {@link #grow}, with its own size curve and collision refusal) runs now instead of at the next interval. */
@@ -1214,7 +1214,7 @@ public final class FamilyLife {
         Stage previous = stage;
         stage=next;entity.syncFamily();
         GameplayLog.event(entity, "growth", "stage={} -> {} age={} nourishment={} scale={}", previous, stage, age, nourishment, scale);
-        if(next!=Stage.BABY&&entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning())entity.showAmbient("happy","grown",100);
+        if(next!=Stage.BABY&&entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning())Performances.play(entity, "joy.family_life_grown", Facts.of("grown"));
         return next==Stage.ADULT;
     }
     /** Scenario and natural-population setup use a real age, rather than writing a stage label by itself. */
@@ -1385,11 +1385,11 @@ public final class FamilyLife {
     }
     private void beginCourt(boolean declined, String releasedGoal) {
         task = Task.COURT; courtship.beginRound(declined, releasedGoal); taskTicks = 0;
-        entity.showReaction("happy", "courtship", FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "joy.family_life_courtship", Facts.of("courtship"));
     }
     private void receiveCourt() {
         task = Task.RECEIVE_COURT; courtship.resetAttempt(); taskTicks = 0;
-        entity.showReaction("happy", "courtship", FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "joy.family_life_courtship", Facts.of("courtship"));
     }
     private boolean allowCourt(YukkuriEntity other) { return courtship.allowCourt(other); }
     public boolean canReproduceWith(YukkuriEntity other) { return courtship.canReproduceWith(other); }
