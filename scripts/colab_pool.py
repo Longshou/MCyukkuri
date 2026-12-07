@@ -530,6 +530,34 @@ def probe_gl_backend(display, run_env, gl_info):
         return gl_info
 
 
+def stage_pose_evidence(src, dst):
+    """Copy a view's pose.jsonl without the heavy mesh fields (what capture_readout.read_pose keeps)."""
+    if not Path(src).is_file():
+        return
+    drop = ('meshes', 'skin', 'skin_points', 'pairs')
+    with open(src, encoding='utf-8') as source, open(dst, 'w', encoding='utf-8') as out:
+        for line in source:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            for key in drop:
+                row.pop(key, None)
+            if 'sup' in row:
+                row['sup'].pop('mesh', None)
+            out.write(json.dumps(row, separators=(',', ':')) + '
+')
+
+
+def stage_trace_log(src, dst):
+    """Copy only the structured [trace] lines of a capture's stdout.log (what capture_readout.postprocess reads)."""
+    if not Path(src).is_file():
+        return
+    with open(src, encoding='utf-8', errors='replace') as source, open(dst, 'w', encoding='utf-8') as out:
+        for line in source:
+            if '[trace] ' in line:
+                out.write(line)
+
+
 def pack_dir(stage, out_tar):
     out_tar = Path(out_tar)
     if out_tar.exists():
@@ -1062,6 +1090,7 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
             summary['run_id'] = run_id
             dst_run = stage / 'run' / run_id
             dst_run.mkdir(parents=True, exist_ok=True)
+            stage_trace_log(cap_dir / 'stdout.log', dst_run / 'stdout.log')
             for meta_name in ('complete.json', 'plan.json', 'run.json'):
                 src = cap_dir / meta_name
                 if src.is_file():
@@ -1079,6 +1108,7 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
                         shutil.copy2(f, dst_view / f.name)
                         if f.suffix.lower() == '.png':
                             png_count += 1
+                stage_pose_evidence(sub / 'pose.jsonl', dst_view / 'pose.jsonl')
                 views_staged.append({'view': sub.name, 'pngs': png_count,
                                      'has_sheet': (dst_view / 'contact-sheet.jpg').is_file(),
                                      'has_frames': (dst_view / 'frames.json').is_file()})
