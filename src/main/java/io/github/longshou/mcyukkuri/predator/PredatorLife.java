@@ -746,22 +746,21 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var home = animal.life().homeStand();
         boolean wildAdult = wildAdult();
         boolean roost = wildAdult && needsRoost(home);
-        boolean waitRoom = false;
         // A parent with its own seat in the shared nest goes home to sleep beside the young it rears; only a parent with no seat
         // there keeps provisioning (or roosts on a covered branch, see needsRoost).
         if (home != null && !roost && (hasNestSeat() || provisionChild() == null) && !Task.RETURN.needsLanding(animal.life().energy())
                 && (order() == Order.RETURN || (!animal.life().naturalHome() || !hungry())
                         && (animal.life().energy() < 35 || level().isNight() || level().isRaining()))
                 && !atHome(home)) {
-            Vec3 feet = landingFeet(home);
-            boolean quiet = feet != null && outsideTerritories(foreignTerritories(home, 0), feet);
-            if (quiet && canDepart(feet)) {
-                landingStand = home; destination = feet; task = Task.RETURN; return true;
+            if (admitReturn(home)) return true;
+            // Its seat is only covered for now: it waits on a branch beside the nest (perch) instead of giving the night away.
+            // Chosen here, beside the refused return and before the after-stop cooldown, or another plan takes the body first.
+            if (wildAdult && (level().isNight() || level().isRaining()) && !animal.life().hasUrgentNeed() && waitsForRoom(home)
+                    && level().getGameTime() >= nextPerchSearch) {
+                destination = PerchSearch.find(animal, home, lastPerch, previousPerch, false);
+                nextPerchSearch = level().getGameTime() + 200;
+                if (destination != null) { task = Task.PERCH; return true; }
             }
-            GameplayLog.limited(animal, "predator", "return_refused", 200, "return home refused reason={} home={} feet={}",
-                    feet == null ? "no_free_landing" : !quiet ? "foreign_territory" : "no_departure", home, feet);
-            // Its floor is only covered for now: it waits on a branch beside the nest (perch) instead of giving the night away.
-            waitRoom = wildAdult && feet == null && (level().isNight() || level().isRaining()) && waitsForRoom(home);
         }
         double pressure = animal.onGround() ? nestBuild.framePressure() : 0;
         if (cooldown > 0 && pressure == 0) return false;
@@ -781,7 +780,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (nestWork != Task.NONE) { task = nestWork; return true; }
         }
         if (wildAdult && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed()
-                && (roost || waitRoom || animal.life().energy() >= 35 && !level().isNight() && !level().isRaining())
+                && (roost || animal.life().energy() >= 35 && !level().isNight() && !level().isRaining())
                 && level().getGameTime() >= nextPerchSearch) {
             destination = PerchSearch.find(animal, home == null ? animal.blockPosition() : home, lastPerch, previousPerch, roost);
             nextPerchSearch = level().getGameTime() + 200;
@@ -1445,6 +1444,19 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return care != null && care.hasRestingPlace(animal.getUUID());
     }
 
+    /** The flight home, admitted on its free landing (a nest resident's own seat, see nestLanding) away from foreign territory
+     *  and with a way to take off; otherwise the real reason is logged and nothing starts. */
+    private boolean admitReturn(BlockPos home) {
+        Vec3 feet = landingFeet(home);
+        boolean quiet = feet != null && outsideTerritories(foreignTerritories(home, 0), feet);
+        if (quiet && canDepart(feet)) {
+            landingStand = home; destination = feet; task = Task.RETURN; return true;
+        }
+        GameplayLog.limited(animal, "predator", "return_refused", 200, "return home refused reason={} home={} feet={}",
+                feet == null ? "no_free_landing" : !quiet ? "foreign_territory" : "no_departure", home, feet);
+        return false;
+    }
+
     /** A resident with a seat in its nest, not on that floor, finds no landing there (nestLanding) while a nestmate on the floor is
      *  still awake: the floor is only covered for now (the young settle on their own seats when they go to sleep), so it waits on a
      *  branch beside the nest (perch) and flies home the moment the floor has room, instead of giving its night to another plan.
@@ -1497,11 +1509,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (dark) {
             if (waiting) {
-                // It keeps watch on its nest from here; the moment its floor has room this ends and canUse flies it home.
+                // It keeps watch on its nest from here; the moment its seat is free it flies home (below).
                 var centre = FamilyNest.care(animal).centre();
                 animal.getLookControl().setLookAt(centre.x, centre.y, centre.z);
                 GameplayLog.limited(animal, "predator", "return_wait", 200,
                         "return home waits beside nest reason=no_free_landing home={} perch={}", home, pos);
+                return;
+            }
+            // A resident goes home from its perch in the same tick its seat is seen free: a stop first would hand the body to the
+            // after-stop cooldown, and the young moving on the floor could cover the seat again before the next look.
+            if (hasNestSeat() && !atHome(home) && !Task.RETURN.needsLanding(animal.life().energy()) && admitReturn(home)) {
+                watchTicks = 0;
+                start();
                 return;
             }
             boolean sleep = needsRoost(home) && animal.life().covered(pos) && animal.life().canFatigueRest();
@@ -1940,18 +1959,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var feet = SurfaceApproach.restingFloor(animal, at);
         return feet != null && freeStand(feet, peer) ? feet : null;
     }
-    /** A nest is one floor: its resident lands on its own seat, or while an awake nestmate still stands on that seat, on the place of
-     *  the same floor the nest's own layout leaves it among the bodies standing there and the seats of those still away
-     *  ({@link CareBlockEntity#standingPlace}), and walks to its seat from there like any resident (YukkuriLife HOME) instead of
-     *  refusing its whole nest for the night. One freeStand test admits the landing and the touchdown alike. Without a seat tonight
-     *  it keeps to its seat point alone (overflow sleeps beside the nest). */
+    /** A nest resident lands on its own seat and nowhere else on the floor: it cannot reach that seat on foot from just anywhere
+     *  (on the aerie the young asleep across the middle split the floor into two halves an adult cannot pass), so while its seat
+     *  is covered it waits beside the nest instead (waitsForRoom). One freeStand test admits the landing and the touchdown alike.
+     *  Without a seat tonight it keeps to its seat point alone (overflow sleeps beside the nest). */
     private Vec3 nestLanding(CareBlockEntity nest, YukkuriEntity peer) {
         var seat = FamilyNest.restPosition(animal, nest);
-        if (seat == null || freeStand(seat, peer)) return seat;
-        if (!nest.hasRestingPlace(animal.getUUID())) return null;
-        var place = nest.standingPlace(animal);
-        var feet = place == null ? null : SurfaceApproach.restingFloor(animal, nest.centre().add(place.x(), .1, place.z()));
-        return feet != null && freeStand(feet, peer) ? feet : null;
+        return seat != null && freeStand(seat, peer) ? seat : null;
     }
     public boolean freeStand(Vec3 feet) { return freeStand(feet, null); }
     private boolean freeStand(Vec3 feet, YukkuriEntity peer) {
@@ -2217,7 +2231,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (admission == ShelfApproach.Landing.REPICK) {
                 if (destination != null) animal.getNavigation().stop();
                 if (task == Task.RETURN) {
-                    // Home first: its nest floor may still have room where a nestmate has moved since (see nestLanding).
+                    // Home first: its seat may be free again where a nestmate has moved since (see nestLanding).
                     Vec3 again = landingFeet(landingStand);
                     if (again != null) { destination = again; flyToFeet(destination, true); return; }
                     Landing alternative = findDryLanding(landingStand, 8, landingStand);

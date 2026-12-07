@@ -424,10 +424,14 @@ public final class TemperatureLife {
         if (nest != null && nest.built() && nest.dirt() < 6 && nest.usable(entity)
                 && (pos.equals(nest.getBlockPos()) || pos.equals(nest.entrance()))) return true;
         var home = entity.life().home();
+        // Any of a 2x2 nest's four cells is the nest (only the origin and the cells beside it counted, so a seat in the far
+        // corner cell was cold and the cell beside the nest warm); a single-cell nest keeps its cell and the stands touching it.
         return home != null && !entity.life().naturalHome() && home.dimension().equals(level().dimension())
-                && level().hasChunkAt(home.pos()) && home.pos().distManhattan(pos) <= 1
+                && level().hasChunkAt(home.pos())
                 && level().getBlockEntity(home.pos()) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.NEST
-                && care.owns(entity.getUUID()) && entity.life().dryStand(pos);
+                && care.owns(entity.getUUID())
+                && (care.largeNest() ? care.footprint().contains(Vec3.atCenterOf(pos))
+                        : home.pos().distManhattan(pos) <= 1 && entity.life().dryStand(pos));
     }
     private HeatSources heatSources(BlockPos center, int reach, int climb) {
         int radius = reach + ThermalComfort.HEAT_RADIUS;
