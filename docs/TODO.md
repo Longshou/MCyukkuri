@@ -147,7 +147,11 @@
 5. `pred_nest_feeding`：主线冒烟失败，合入的捕食种戏弄（play）把场景里备好的小猎物弄死，育雏喂食链没走完（总负责人 12-07 登记，本包未查日志；与捕食种巢包相邻，由总负责人处理）。
 6. `birth_hat_own`：出生前母亲（`153162b8…`）反复 `hop` 到船舱同一休息位约 21 次、位置不变（LOOP 失败，t=7931-8031；本包通过局 `.local/smoke/colab-20261207-234944-c686` 与主线失败日志 `.local/smoke/colab-20261207-140814-e9c1` 相同，原因未查）。
 7. `custody_death`：击杀后紧跟一次 629 ms 卡顿 tick（LAG 失败，t=7133；结果 `.local/smoke/colab-20261207-234944-c686`，未与主线对照，原因未查）。
-8. `scripts/check_tiers.py --check` 报 `FAIL motion tiers: 'frail_walk'`：`frail_walk` 在 lore `recipe.json` 的 `base-motions` 里、`motions/tiers.json` 没有，主线同样失败，原因未查。
+8. `night_sleep`：一只幼崽挤不进共享地面窝（`nest claim refused no_supported_body_space`，occupants=3），半在窝上睡，天亮被母亲叼走，没有正常醒来记录（12-08 wp-pred-nest-family 第 6 轮 `.local/smoke/colab-20261208-040641-9c45`，日志确认与该包改动无关）。
+9. `toy_contest`：`COMPLAIN_YIELD` 胜者从对峙的 `angry` 直接接 `claim("smug")`，被 `FaceGate` 压成 `pursed`（`beat=contest_won showed pursed, declared smug`，自 4d608bbd4）；已交 wp-perf-enforce 按过渡规则修。
+10. `lead_walk`：主人的宠物 `lead_hurry` 台词被说话系统拒绝（t=7281，wp-perf-schema 冒烟发现，未与主线对照）。
+11. `rule_song_sneak`：主线也失败，旁观者抓包时的 `bystander_gulp` 在被抓宠物 `rule_gasp` 播放时被丢弃（wp-demo-digest 发现）。
+
 
 ## 流程与工具
 
