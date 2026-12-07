@@ -150,6 +150,9 @@
 9. `toy_contest`：`COMPLAIN_YIELD` 胜者从对峙的 `angry` 直接接 `claim("smug")`，被 `FaceGate` 压成 `pursed`（`beat=contest_won showed pursed, declared smug`，自 4d608bbd4）；已交 wp-perf-enforce 按过渡规则修。
 10. `lead_walk`：主人的宠物 `lead_hurry` 台词被说话系统拒绝（t=7281，wp-perf-schema 冒烟发现，未与主线对照）。
 11. `rule_song_sneak`：主线也失败，旁观者抓包时的 `bystander_gulp` 在被抓宠物 `rule_gasp` 播放时被丢弃（wp-demo-digest 发现）。
+12. `kid_boat_play`：两种时序偶发（11-28 起各包都见过，12-08 wp-clip-faces 合入时复现）：船长先转向岸边、头顶孩子尚未淋湿就没有 `rain reaction`（`missing a wet rider's rain reaction`）；雷雨过后帽檐孩子在观察窗内没再开始帽檐玩耍（`did not return to brim play`）。检查器可放宽（以 `hat_cradle … fear=rain` 收尾算作反应；接受平静后任一玩耍开始）。
+13. 合入的 `javac_check.sh` 没拦住 `MomentTest` 读新导出演出数据的失败（wp-clip-faces 合入后 CI 才失败，wp-perf-enforce 修好测试）：查单元测试读的是哪份 `moments.json`。
+
 
 
 ## 流程与工具

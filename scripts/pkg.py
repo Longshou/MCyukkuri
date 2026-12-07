@@ -28,7 +28,10 @@ PUSH_ATTEMPTS = 5
 DOC_REFS = 'scripts/check_doc_refs.py'
 DOC_TRIGGERS = ('scripts/museum_scene_numbers.json', 'scripts/playtest_watch.json')
 # `start --code` leaves the multi-GB art sources out of the checkout; `git sparse-checkout disable` brings them back.
-SPARSE = ('/*', '!/standards/yukkuri-library/', '!/art/source/')
+# The presentation data, face registry and motion tiers stay in: the classification gate (check_presentation.py) runs on every
+# Java change and reads them; together they are a few MB.
+SPARSE = ('/*', '!/standards/yukkuri-library/*', '/standards/yukkuri-library/presentation/**', '/standards/yukkuri-library/expressions/**',
+          '/standards/yukkuri-library/motions/**', '!/art/source/')
 # Sources of face timelines and of the face geometry the checker reads; a change runs scripts/check_face_fit.py before landing.
 FACE_FIT_SOURCES = ('standards/yukkuri-library/motions/', 'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/',
                     'standards/yukkuri-library/interactions/toilet-contact/', 'standards/yukkuri-library/components/common/face.json',
