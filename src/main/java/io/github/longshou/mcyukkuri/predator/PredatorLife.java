@@ -758,16 +758,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (feet != null && outsideTerritories(foreignTerritories(home, 0), feet) && canDepart(feet)) {
                 landingStand = home; destination = feet; task = Task.RETURN; return true;
             }
-            var refused = feet;
-            GameplayLog.limited(animal, "predator", "return_refused", 400, "return home refused home={} feet={} rest={} clear={} supported={} dry={} quiet={} depart={}",
-                    () -> new Object[]{home, refused,
-                            level().getBlockEntity(home) instanceof CareBlockEntity care ? FamilyNest.restPosition(animal, care) : null,
-                            level().getBlockEntity(home) instanceof CareBlockEntity care2 && FamilyNest.restPosition(animal, care2) instanceof Vec3 rest
-                                    ? CanopySite.clearBody(level(), animal, rest) : null,
-                            level().getBlockEntity(home) instanceof CareBlockEntity care3 && FamilyNest.restPosition(animal, care3) instanceof Vec3 rest3
-                                    ? SurfaceApproach.supported(animal, rest3) : null,
-                            animal.life().dryStand(home),
-                            refused != null && outsideTerritories(foreignTerritories(home, 0), refused), refused != null && canDepart(refused)});
         }
         double pressure = animal.onGround() ? nestBuild.framePressure() : 0;
         if (cooldown > 0 && pressure == 0) return false;
@@ -1228,17 +1218,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 double contact = (animal.getBbWidth() + body.getBbWidth()) / 2;
                 var feet = SurfaceApproach.restingFloor(animal, body.position().relative(outward.getOpposite(), contact + .05));
                 if (feet == null || !freeStand(feet) || !ContactGeometry.inMouthReach(animal, feet, body)
-                        || !clearDrop(pad, body, feet) || !canDepart(feet, body) || shelfApproach(feet, body) == null) {
-                    var at = feet;
-                    if (padRepeats > 0) GameplayLog.event(animal, "predator", "leftovers repeat stand rejected outward={} feet={} free={} reach={} drop={} depart={} route={}",
-                            outward, at, at != null && freeStand(at), at != null && ContactGeometry.inMouthReach(animal, at, body),
-                            at != null && clearDrop(pad, body, at), at != null && canDepart(at, body), at != null && shelfApproach(at, body) != null);
-                    GameplayLog.limited(animal, "predator", "pad_leftovers_rejected", 200,
-                            "leftovers stand rejected outward={} feet={} free={} reach={} drop={} depart={} route={}",
-                            () -> new Object[]{outward, at, at != null && freeStand(at), at != null && ContactGeometry.inMouthReach(animal, at, body),
-                                    at != null && clearDrop(pad, body, at), at != null && canDepart(at, body), at != null && shelfApproach(at, body) != null});
-                    continue;
-                }
+                        || !clearDrop(pad, body, feet) || !canDepart(feet, body) || shelfApproach(feet, body) == null) continue;
                 corpse = body;
                 destination = feet;
                 task = Task.CLEAR_PAD;
@@ -1280,7 +1260,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 padSettle = 0;
                 if (corpse.onGround() && onFootprint(pad, corpse.blockPosition()) && ++padRepeats <= 3) {
                     clearingPad = null;
-                    if (chooseLeftovers()) return;
+                    if (chooseLeftovers()) {
+                        GameplayLog.event(animal, "predator", "leftovers repeat push={} pad={} remains={} stand={} from_centre={}",
+                                padRepeats, pad, corpse.getUUID(), destination, corpse.position().subtract(padCentre(pad)));
+                        return;
+                    }
                 }
                 GameplayLog.limited(animal, "predator", "pad_push_ended", 100, "leftovers push ended pad={} remains={} at={} from_centre={}",
                         pad, corpse.getUUID(), corpse.position(), corpse.position().subtract(padCentre(pad)));
@@ -1297,8 +1281,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             stop(); return;
         }
         if (landingState(true, SurfaceApproach.at(animal, destination)) != ShelfApproach.Landing.TOUCHDOWN) {
-            if (ticks > OTHER_TASK_LIMIT) { stop(); return; }
-            if (shelfApproach(destination) != null) flyToFeet(destination, true);
+            if (ticks > OTHER_TASK_LIMIT) {
+                GameplayLog.event(animal, "predator", "leftovers refused reason=approach_timeout pad={} stand={} feet={}", pad, destination, animal.position());
+                stop(); return;
+            }
+            // A repeat push starts from the ground after the last one, but the stand is reached with the flight steering the first
+            // approach used (and deliver() uses): steered on foot it crept on and stalled short of the stand with no log.
+            if (shelfApproach(destination) != null) { animal.setPredatorFlying(true); flyToFeet(destination, true); }
             else {
                 GameplayLog.limited(animal, "predator", "pad_drop_route", 200,
                         "leftovers refused reason=no_clear_shelf_route pad={} stand={}", pad, destination);
