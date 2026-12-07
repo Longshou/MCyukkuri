@@ -1701,9 +1701,12 @@ public final class YukkuriLife {
                 if (targetBlock == null || !restable(targetBlock) || nutrition < 30) { stopGoal(); homeWait = 0; return; }
                 var nestOccupancy = FamilyNest.bedOccupancy(entity, targetBlock);
                 boolean inside = nestOccupancy == null || nestOccupancy == Occupancy.INSIDE_SUPPORTED;
-                // A dependent already supported inside the assigned bed can rest at its actual feet.
+                // A dependent already supported inside the assigned bed can rest at its actual feet; in a shared bed only once its walk to
+                // its own seat was given up (sleepers hold the only way in, e.g. between two parents): it curls up where it stands.
                 boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
-                boolean restingHere = !shared && nestOccupancy == Occupancy.INSIDE_SUPPORTED && entity.childhood().shouldStayWithParents();
+                var seat = shared ? FamilyNest.restPosition(entity,targetBlock) : null;
+                boolean seatRefused = seat != null && entity.getNavigation() instanceof YukkuriGroundNavigation walker && walker.refuses(seat);
+                boolean restingHere = (!shared || seatRefused) && nestOccupancy == Occupancy.INSIDE_SUPPORTED && entity.childhood().shouldStayWithParents();
                 if (!restingHere && !shared && !dryStand(targetBlock)) { stopGoal(); homeWait = 0; return; }
                 // Vanilla pathing ends up to ~0.55 block short of the last node, so the final step is steered
                 // on the supported surface; otherwise the 0.4-block arrival test below could never be met.
