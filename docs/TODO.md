@@ -13,6 +13,7 @@
 | 修复：需求提示截断长保持表情（生气甩发后低落一闪而过） | `.worktrees/wp-wake-hold-fix` | status/Reactions.java (scanWeatherAndNeeds/allowsNeedTell), entity/YukkuriEntity.java (faceHeld accessor) |
 | 演出：情绪适配第二轮（被叫打断、噗咕分寸、旁观强度、同刻同脸、收尾、伴侣目击） | `.worktrees/wp-perf-enforce-2` | entity/presentation/*, mind/EmotionCourse, pet/* (owner-addressed reactions), social/Provocation, witness call sites |
 | 命名：雷暴缩身 thunder_cower 改为通用名 cower（非雷雨专属） | `.worktrees/wp-rename-cower` | standards/yukkuri-library/motions/variants/lore/recipe.json, presentation/moments.json, names.json, tiers.json, YukkuriAction.java, Behaviors.java, PetScenes.java, runtime exports |
+| 演出：捕食种捕猎与戏弄表情不再随片段切换（一次俯冲一张脸，戏弄全程天真残忍笑脸） | `.worktrees/wp-hunt-face` | predator/PredatorLife.java (huntFace) |
 
 ## 计划与优先级（12-05）
 
