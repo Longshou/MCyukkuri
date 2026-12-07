@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 美术：魔理沙辫根加粗（方案与预览） | `.worktrees/wp-marisa-braid-root` | standards/yukkuri-library/characters/marisa*, braid sources |
-| 表情与固定情绪演出梳理（预览页） | `.worktrees/wp-face-catalog` | scripts/ (new catalog generator), standards/yukkuri-library/presentation/README.md, docs |
 | 捕食种大巢：配对筑巢、亲子同睡（设计＋美术） | `.worktrees/wp-pred-nest-family` | predator/NestBuild, CanopySite, NestOccupancy, CareBlock nest model, 05_weather_predators.py |
 
 ## 计划与优先级（12-05）
