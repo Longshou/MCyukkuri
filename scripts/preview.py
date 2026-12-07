@@ -953,6 +953,27 @@ def face_catalog(args, stage):
     return body
 
 
+def presentation_atoms(args, stage):
+    """The proposed atom / assembly / classification model over the real data, with worked examples playable per form."""
+    from build_presentation_atoms import build
+
+    catalog = OUT/'entries.json'
+    entries = None
+    if catalog.is_file():
+        entries = {row['id']: set(row.get('variants') or ([row['model']] if 'model' in row else []))
+                   for row in read(catalog)['entries'] if row['category'] in ('performances', 'models')}
+    links = ['<a href="../face-catalog/index.html">表情与固定演出梳理（上一页，审计来源）</a>', '<a href="../kit/index.html">kit（最早的梳理）</a>',
+             '<a href="../index.html">放映室首页</a>']
+
+    def render(model, face):
+        opts = argparse.Namespace(model=model, prop=None, clip='idle', face=face, partner=None, before=None,
+                                  size=[240, 220], view=[0, 5], node=args.node)
+        return render_strip(opts, stage, [0])[0]
+    body, info = build(stage, render, OUT/'face-catalog', args.refresh_renders, entries, links)
+    print(f"presentation-atoms: {len(info['findings'])} findings in {len(info['groups'])} categories", file=sys.stderr)
+    return body
+
+
 class InboxReader(HTMLParser):
     """Import existing human-written inbox links once, keeping their decision text."""
     def __init__(self):
@@ -1320,6 +1341,10 @@ def parser():
     fc.set_defaults(topic='face-catalog', title='表情与固定演出梳理', decision=None)
     fc.add_argument('--node', default='node')
     fc.add_argument('--refresh-renders', action='store_true', help='redraw the runtime renders of faces that have no library thumbnail')
+    pa = commands.add_parser('presentation-atoms', help='proposed atom/assembly/classification model over the real data')
+    pa.set_defaults(topic='presentation-atoms', title='演出原子化：分类与统一规范', decision=None)
+    pa.add_argument('--node', default='node')
+    pa.add_argument('--refresh-renders', action='store_true')
     vp = commands.add_parser('viewer', help='one autoplaying link to an exported runtime clip')
     vp.add_argument('topic', type=valid_topic)
     vp.add_argument('--model', required=True)
