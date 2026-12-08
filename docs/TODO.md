@@ -13,7 +13,6 @@
 | J7 护崽多情形：转移、躲草丛、引开 | `.worktrees/wp-j7-sacrifice` | prey family-protection code, museum scenes |
 | J7 戏弄与普通攻击区分：轻咬、拍打 | `.worktrees/wp-j7-tease` | predator tease code, predator lore clips |
 | J9 美术：dull、puff_open 重画与中性鼓腮脸（候选对比） | `.worktrees/wp-face-redraw` | standards/yukkuri-library face presets, face textures |
-| 含食 P2b：嘴被占着时不喝水、唱歌、蹭蹭、舔伤等（6 处门禁） | `.worktrees/wp-mouth-busy-gates` | YukkuriLife.java, LifeMeal.java, DailyLife.java, WoundComfort.java, ChildhoodLife.java, KeepsakeLife.java, WheelAnswers.java, Ashore.java |
 | 含食 P1b：船上低头叼食动作（boat_cargo_fetch） | `.worktrees/wp-boat-fetch-motion` | standards/yukkuri-library/motions/variants/lore/recipe.json (boat_cargo_fetch), motion_corrections |
 
 ## 计划与优先级（12-05）
