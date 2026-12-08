@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 美术：魔理沙辫根加粗（方案与预览） | `.worktrees/wp-marisa-braid-root` | standards/yukkuri-library/characters/marisa*, braid sources |
-| 工具：录像主角与镜头（多主角视角、避遮挡、捕食种录像截到猎杀、审查用无标题版） | `.worktrees/wp-demo-camera` | scripts/demo_record.py, scripts/colab_capture.py (demo), scene camera/protagonist metadata in scripts/museum_scenarios_parts/*, shop_kin_room staging |
 | 修复：需求提示截断长保持表情（生气甩发后低落一闪而过） | `.worktrees/wp-wake-hold-fix` | status/Reactions.java (scanWeatherAndNeeds/allowsNeedTell), entity/YukkuriEntity.java (faceHeld accessor) |
 | 命名：雷暴缩身 thunder_cower 改为通用名 cower（非雷雨专属） | `.worktrees/wp-rename-cower` | standards/yukkuri-library/motions/variants/lore/recipe.json, presentation/moments.json, names.json, tiers.json, YukkuriAction.java, Behaviors.java, PetScenes.java, runtime exports |
 
