@@ -151,7 +151,7 @@ _smoke(_lock_lane, 2500, [
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* gave up walk target=\S+ blocker=#\d+ '],
     forbid=[rf'\[move\][^\n]*{_lane_who}[^\n]* encounter end [^\n]* result=(?:stuck|timeout|aborted|no_place)\b',
             rf'\[move\][^\n]*{_lane_who}[^\n]* ground path stopped reason=no_progress',
-            rf'\[move\][^\n]*uuid={_lane_sleeper} [^\n]* encounter begin ',
+            rf'\[move\][^\n]*uuid={_lane_sleeper} [^\n]* encounter begin [^\n]* reason=locked_',
             rf'\[social\][^\n]*{_lane_who} [^\n]* wake (?:begin|contact) ',
             rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* line=(?:yield_way|sulk_huff)\b'])
 
@@ -216,6 +216,9 @@ def _lock_verify(window, trace):
     for start, _ in stretches[1:]:
         if not moved_by(start):
             return f'the walker was held up by the sleeper again at t={start} while it stood where it held the lane up: {stretches}'
+    for m in re.finditer(rf'\[move\] \w+ #\d+ uuid={_lane_sleeper} t=(\d+)[^\n]* encounter begin ', window):
+        if not moved_by(int(m[1])):
+            return f'the sleeper began an encounter at t={m[1]} while still standing where it held the lane up'
     return None
 
 
@@ -224,20 +227,23 @@ next(s for s in S if s.id == _lock_lane).smoke.update(verify=_lock_verify, verif
 
 # The two wake scenes: the held-up walker wakes the sleeper by its own values (a soft call and a touch, or a shout and a ram on the spot), the
 # sleeper (energy 0, still 0 after) answers by its own values and steps into the pocket beside it, the walker passes and nobody gives up the walk.
-def _wake_smoke(sid, style, answer, cost, walker_beats, sleeper_beat):
+def _wake_smoke(sid, style, answer, cost, walker_beats, sleeper_beat, waker_line, sleeper_line):
     walker, sleeper = _uuid_text(sid, 'lane_walker'), _uuid_text(sid, 'lane_sleeper')
     _smoke(sid, 1500, [
         rf'\[sleep\][^\n]*uuid={sleeper} [^\n]* begin source=fatigue full=true ',
         rf'\[social\][^\n]*uuid={walker} [^\n]* wake choice style={style} drive=\S+ roughness=\S+ sleeper=#\d+ sleeper_uuid={sleeper} sleeper_energy=\S+',
         rf'\[social\][^\n]*uuid={walker} [^\n]* wake begin style={style} ',
+        rf'\[speech\][^\n]*uuid={walker} [^\n]* line event={waker_line} ',
         rf'\[social\][^\n]*uuid={walker} [^\n]* wake contact style={style} heard=true ',
         rf'\[sleep\][^\n]*uuid={sleeper} [^\n]* woke by=peer waker=#\d+ waker_uuid={walker} style={style} energy=\S+ grace=600',
         rf'\[social\][^\n]*uuid={sleeper} [^\n]* wake answer answer={answer} hold=\S+ style={style} waker=#\d+ waker_uuid={walker} closeness_change={cost} shown=true ',
+        rf'\[speech\][^\n]*uuid={sleeper} [^\n]* line event={sleeper_line} ',
         rf'\[social\][^\n]*uuid={sleeper} [^\n]* wake follow answer={answer} give_way=started ',
         rf'\[move\][^\n]*uuid={walker} [^\n]* encounter end keeper=#\d+ yielder=#\d+ result=passed cause=woken '],
         forbid=[rf'\[move\][^\n]*uuid=(?:{walker}|{sleeper}) [^\n]* encounter end [^\n]* result=(?:stuck|timeout|aborted|no_place)\b',
                 rf'\[move\][^\n]*uuid={walker} [^\n]* gave up walk ',
                 rf'\[social\][^\n]*uuid={walker} [^\n]* wake failed ',
+                rf'\[kindness\][^\n]*uuid={sleeper} [^\n]* offer act=',
                 rf'\[move\][^\n]*uuid={walker} [^\n]* line=(?:yield_way|sulk_huff|lane_giveup)\b'])
 
     def verify(window, trace):
@@ -287,8 +293,8 @@ def _wake_smoke(sid, style, answer, cost, walker_beats, sleeper_beat):
     next(s for s in S if s.id == sid).smoke.update(verify=verify, verify_trace=True)
 
 
-_wake_smoke('yield_wake_gentle', 'GENTLE', 'polite', 0, ['joy.wake_call', 'joy.wake_touch'], 'fear.wake_dazed')
-_wake_smoke('yield_wake_rough', 'ROUGH', 'startled', -2, ['anger.wake_ram'], 'fear.wake_startled')
+_wake_smoke('yield_wake_gentle', 'GENTLE', 'polite', 0, ['joy.wake_call', 'joy.wake_touch'], 'fear.wake_dazed', 'wake_call', 'wake_sorry')
+_wake_smoke('yield_wake_rough', 'ROUGH', 'startled', -2, ['anger.wake_ram'], 'fear.wake_startled', 'wake_shout', 'wake_startle_peer')
 
 
 for _scene, _verify in (('street_corridor', _encounter_verify(50, 25, who=_corridor_who)),

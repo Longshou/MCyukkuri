@@ -1744,7 +1744,8 @@ public final class YukkuriLife {
             case FOOD_BEG -> tickFoodBeg();
             case WINTER_FOOD -> { if (!entity.wintering().tickMeal()) stopGoal(); }
             case HOME -> {
-                if (targetBlock == null || !restable(targetBlock) || nutrition < 30) { stopGoal(); homeWait = 0; return; }
+                boolean passing = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
+                if (targetBlock == null || !restable(targetBlock) || nutrition < 30 && !passing) { stopGoal(); homeWait = 0; return; }
                 var nestOccupancy = FamilyNest.bedOccupancy(entity, targetBlock);
                 boolean inside = nestOccupancy == null || nestOccupancy == Occupancy.INSIDE_SUPPORTED;
                 // A dependent already supported inside the assigned bed can rest at its actual feet; in a shared bed only while its walk to
@@ -1762,7 +1763,7 @@ public final class YukkuriLife {
                     stopGoal();return;
                 }
                 boolean settled = inside && (shared ? SurfaceApproach.at(entity,bedCentre) : entity.distanceToSqr(bedCentre) < .16);
-                if (!settled && pursuitTicks > 600) {
+                if (!settled && pursuitTicks > 600 && !passing) {
                     if (shared) rememberBoarding(targetBlock, bedCentre);
                     if (!inside) GameplayLog.limited(entity, "home", "nest_not_inside", 200,
                             "home walk stopped reason=nest_not_inside nest={} occupancy={} pursuitTicks={}", targetBlock, nestOccupancy, pursuitTicks);

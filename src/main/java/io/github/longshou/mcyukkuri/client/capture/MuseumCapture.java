@@ -343,7 +343,7 @@ public final class MuseumCapture {
                 }
             }
             String wanted = wantedFollow(current.settings, tick);
-            if (wanted != null && !wanted.equals(followSelector) && follow == null) {
+            if (wanted != null && (!wanted.equals(followSelector) || followId < 0 || tick % 20 == 0) && follow == null) {
                 followSelector = wanted;
                 follow = find(mc, wanted);
             }

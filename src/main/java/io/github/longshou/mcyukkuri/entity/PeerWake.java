@@ -131,6 +131,7 @@ final class PeerWake {
         if (cost != 0) YukkuriWorldData.get((ServerLevel) sleeper.level()).relate(sleeper.getUUID(), waker.getUUID(), cost);
         // Until its transition ends the ordinary ask to step aside does not move it; a body that gives way is released then, one that keeps its place is not.
         sleeper.life().holdPlaceAgainst(waker);
+        sleeper.getLookControl().setLookAt(waker, 30, 30);
         boolean shown = Performances.play(sleeper, switch (answer) {
             case POLITE -> "fear.wake_dazed";
             case STARTLED -> "fear.wake_startled";
@@ -155,12 +156,14 @@ final class PeerWake {
                 !Performances.relation(sleeper, waker).isEmpty(), sleeper.isBaby(), sleeper.life().energy() < 25);
     }
 
-    /** The dialogue event of the answer; the grumbling ones reuse the existing wake lines (none of them addresses an owner). */
+    /** The dialogue event of the woken sleeper's answer (all peer-to-peer, never owner-addressed). */
     private static String line(Answer answer) {
         return switch (answer) {
             case POLITE -> "wake_sorry";
             case STARTLED -> "wake_startle_peer";
-            case GRUMPY, STAY_PUT, STAND_GROUND -> "wake_grumpy";
+            case GRUMPY -> "wake_peer_grumpy";
+            case STAY_PUT -> "wake_stay";
+            case STAND_GROUND -> "wake_defy";
         };
     }
 

@@ -383,11 +383,13 @@ public final class Encounter {
                 wake = PeerWake.choose(yielder, keeper);
                 yielderNav.triedWake(keeper);
             }
-            // The notice already wears the face the wake goes on in (a shout does not open on another anger's face for five ticks first).
+            // The notice already wears the face the wake goes on in (a gentle wake opens smiling into its bow with no 0.35 s pursed lag,
+            // a rough wake opens angry into its shout), and a body about to speak its wake line does not flash a 3-tick blocked-lane line first.
             boolean gentle = wake == WakeMath.Style.GENTLE, rough = wake == WakeMath.Style.ROUGH;
             String style = gentle ? "plain" : yielder.speechStyle();
-            String face = gentle ? "pursed" : rough ? "angry" : style.equals("timid") ? "surprise" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
-            beat(yielder, yielderNav, "yielder", "yield_notice", face, asleep ? "lane_blocked_sleep" : "lane_blocked", FaceTier.Tier.MEDIUM, style);
+            String face = gentle ? "closed_smile" : rough ? "angry" : style.equals("timid") ? "surprise" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
+            String line = gentle || rough ? "" : asleep ? "lane_blocked_sleep" : "lane_blocked";
+            beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceTier.Tier.MEDIUM, style);
         } else {
             // The line and its face take the speaker's own style: a meek body apologises and starts, a grumbling or proud one mutters.
             String style = yielder.speechStyle();

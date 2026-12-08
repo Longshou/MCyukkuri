@@ -188,6 +188,8 @@ public final class NativeDialogue {
                  "kin_comfort_come", "kin_comfort_pressed", "kin_comfort_received" -> 2;
             // A discipline beat's own words come in the same tick as the scold's generic answer (rank 2) and must replace it.
             case "scold_endure", "scold_shrink", "scold_break", "scold_crushed", "scold_contrast_dazed", "scold_contrast_ashamed" -> 3;
+            // Peer-wake call/shout breaks in on and replaces any running blocked-lane complaint (rank 2); a peer startled awake cries out at once.
+            case "wake_call", "wake_shout", "wake_startle_peer" -> 3;
             // The wail of a blow on a cowed pet, and the betrayal a tick after the hand that comforted it struck, replace the struck cry and the
             // discipline beat of the same blow (said at rank 3).
             case "flick_cry_out", "betrayed" -> 4;
@@ -232,6 +234,8 @@ public final class NativeDialogue {
                  "cmd_come", "cmd_come_hesitate", "cmd_follow_distracted", "cmd_follow_hurry", "cmd_stay_fidget", "cmd_nest_sulk", "cmd_lost",
                  // Its answer to a wheel click, the waking scold and each rung a kindness lifts it up after discipline.
                  "pet_praised", "invite_refuse", "wake_startle", "wake_grumpy",
+                 // Peer wake answers (take turns after the waker's call/shout) and the failed-wake murmur.
+                 "wake_failed", "wake_sorry", "wake_peer_grumpy", "wake_stay", "wake_defy",
                  "soothe_dazed", "soothe_teary_smile", "soothe_nuzzle", "soothe_recovered",
                  // Treats, requests to the owner, mood, walks on the lead and the swaddle answer something the owner just did or ask for something now.
                  "snack_eat", "snack_greedy", "snack_refuse", "ask_food", "ask_water", "ask_snack", "ask_play", "ask_walk", "request_thanks", "request_sulk", "mood_good",

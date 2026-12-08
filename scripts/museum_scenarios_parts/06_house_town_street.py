@@ -2058,12 +2058,12 @@ add(_lock_lane, 'town', '窄巷里睡着一只：走不过去的退到侧袋，�
 # so a woken sleeper has room to step into it (a one-cell lane has none, and then the lock goes on as in yield_lock_lane). A tired adult walks
 # home from the south end; two seconds later a body that has dropped from exhaustion (energy 0) sleeps in the middle of the lane.
 _wake_set = [box(-3, -1, -11, 3, -1, 11, 'minecraft:stone_bricks'),
-             box(-1, 0, -5, -1, 1, 9, 'minecraft:stone_bricks'),
+             box(-1, 0, -5, -1, 1, 9, 'minecraft:glass'),
              box(1, 0, -5, 1, 1, -3, 'minecraft:glass'), box(1, 0, 0, 1, 1, 9, 'minecraft:glass'),
              box(2, 0, -3, 2, 1, -3, 'minecraft:glass'), box(2, 0, 0, 2, 1, 0, 'minecraft:glass'), box(3, 0, -2, 3, 1, -1, 'minecraft:glass'),
-             box(-1, 0, 10, 1, 1, 10, 'minecraft:stone_bricks'),
-             box(-2, 0, -9, -2, 1, -6, 'minecraft:stone_bricks'), box(2, 0, -9, 2, 1, -6, 'minecraft:glass'),
-             box(-2, 0, -10, 2, 1, -10, 'minecraft:stone_bricks'), box(-2, 2, -10, 2, 2, -6, 'minecraft:oak_planks'),
+             box(-1, 0, 10, 1, 1, 10, 'minecraft:glass'),
+             box(-2, 0, -9, -2, 2, -6, 'minecraft:glass'), box(2, 0, -9, 2, 2, -6, 'minecraft:glass'),
+             box(-2, 0, -10, 2, 2, -10, 'minecraft:glass'), box(-2, 3, -10, 2, 3, -6, 'minecraft:glass'),
              block(0, 0, -8, 'mcyukkuri:yukkuri_nest[facing=south]')]
 
 
@@ -2073,7 +2073,7 @@ def _wake_lane(sid, title, watch, walker, sleeper):
         yk('marisa', 0, 8, 'lane_walker', uuid=uid(sid, 'lane_walker'), label=walker['label'], lead=True, yaw=180,
            energy=30, rest_wait=60, nutrition=45, boldness=walker['boldness'], friendliness=walker['friendliness'], self_control=walker['self_control']),
     ], at_spawn=[home('lane_walker', 0, -8)],
-        late=[Retry(yk('reimu', 0, -1, 'lane_sleeper', uuid=uid(sid, 'lane_sleeper'), label=sleeper['label'], yaw=180,
+        late=[Retry(yk('reimu', 0, -1, 'lane_sleeper', uuid=uid(sid, 'lane_sleeper'), label=sleeper['label'], yaw=-45,
                        energy=0, nutrition=60, boldness=sleeper['boldness'], friendliness=sleeper['friendliness'], self_control=70),
                     sel('lane_walker'), tries=1, first=40)],
         env=DAY, vantage=(10, 0, 90, 8),
