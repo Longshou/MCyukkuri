@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 美术：魔理沙辫根加粗（方案与预览） | `.worktrees/wp-marisa-braid-root` | standards/yukkuri-library/characters/marisa*, braid sources |
-| 待办：记录 12-08 用户作答 | `.worktrees/wp-todo-1208b` | docs/TODO.md |
 
 ## 计划与优先级（12-05）
 
