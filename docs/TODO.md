@@ -14,6 +14,7 @@
 | J7 戏弄与普通攻击区分：轻咬、拍打 | `.worktrees/wp-j7-tease` | predator tease code, predator lore clips |
 | J9 美术：dull、puff_open 重画与中性鼓腮脸（候选对比） | `.worktrees/wp-face-redraw` | standards/yukkuri-library face presets, face textures |
 | 含食 P1b：船上低头叼食动作（boat_cargo_fetch） | `.worktrees/wp-boat-fetch-motion` | standards/yukkuri-library/motions/variants/lore/recipe.json (boat_cargo_fetch), motion_corrections |
+| 冒烟既有问题：捕食种进食泪脸、布偶场景表情改写、受伤舔伤无视线 | `.worktrees/wp-smoke-preexisting-1208` | PredatorLife feed face, keepsake presentation rows, hurt scene staging |
 
 ## 计划与优先级（12-05）
 
