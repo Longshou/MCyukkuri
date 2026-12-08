@@ -306,6 +306,14 @@ class Classification(unittest.TestCase):
         self.assertTrue(any("face smug: unknown forms scope 'giants'" in p for p in found))
         self.assertTrue(any('face teary_b: a B frame' in p for p in found))
 
+    def test_a_blind_read_without_a_verdict_is_flagged(self):
+        doc = registry()
+        del doc['faces']['yawn']['reads_as']['verdict']
+        doc['faces']['puff']['reads_as']['verdict'] = 'maybe'
+        found = self.gate(doc)
+        self.assertTrue(any('face yawn: reads_as is' in p for p in found))
+        self.assertTrue(any("face puff: reads_as verdict 'maybe'" in p for p in found))
+
     def test_a_new_unclassified_clip_fails(self):
         tiers = copy.deepcopy(self.tiers)
         del tiers['clips']['sing']['fit']

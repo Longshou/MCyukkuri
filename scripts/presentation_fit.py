@@ -18,6 +18,7 @@ VOCABULARY = LIB/'presentation/emotions.json'
 TRANSITIONS = LIB/'presentation/transitions.json'
 TIERS = LIB/'motions/tiers.json'
 FACE_KEYS = ('tags', 'intensity', 'scope', 'reads_as', 'stands_for')
+READS_VERDICTS = {'series', 'acceptable', 'redraw'}
 STAGES = ('ONSET', 'PEAK', 'EASING', 'FADING')
 # The reasons of the runtime `[presentation] fit` trace (PresentationFit); transitions.json `cites` maps each to its rule entry.
 REASONS = ('scope', 'cause', 'course', 'hold', 'rise', 'cross', 'clip', 'repeat')
@@ -133,10 +134,13 @@ def face_problems(faces, vocab, registry=None):
                 found.append(f'{where}: stands_for {row["stands_for"]} is of {other["family"]}, not of {row["family"]}')
         if 'reads_as' in row:
             read_as = row['reads_as']
-            if not isinstance(read_as, dict) or set(read_as) != {'blind', 'family', 'tag', 'intensity'}:
-                found.append(f'{where}: reads_as is {{blind, family, tag, intensity}}')
+            required = {'blind', 'family', 'tag', 'intensity', 'verdict', 'why'}
+            if not isinstance(read_as, dict) or set(read_as) != required:
+                found.append(f'{where}: reads_as is {sorted(required)}')
             elif tags.get(read_as['tag'], (None,))[0] != read_as['family']:
                 found.append(f'{where}: reads_as tag {read_as["tag"]} is not of {read_as["family"]}')
+            elif read_as['verdict'] not in READS_VERDICTS:
+                found.append(f'{where}: reads_as verdict {read_as["verdict"]!r} is not one of {sorted(READS_VERDICTS)}')
     return found, unclassified
 
 

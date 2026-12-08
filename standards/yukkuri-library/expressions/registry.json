@@ -42,7 +42,9 @@
         "blind": "content",
         "family": "joy",
         "tag": "content",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "acceptable",
+        "why": "default face; a slight content smile is its baseline, sad rows use it as no visible sadness"
       }
     },
     "open_smile": {
@@ -202,7 +204,9 @@
         "blind": "tearful",
         "family": "sad",
         "tag": "sorrow",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "series",
+        "why": "wake clip sleep>sleepy>waking>yawn>neutral; mouth_release"
       }
     },
     "yawn_b": {
@@ -245,7 +249,9 @@
         "blind": "tearful",
         "family": "sad",
         "tag": "sorrow",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "rain_huddle clips teary>teary_sleep>sleepy"
       }
     },
     "teary_sleep_b": {
@@ -282,7 +288,9 @@
         "blind": "mischievous",
         "family": "joy",
         "tag": "playful",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "wake clip sleep>sleepy>waking>yawn>neutral"
       }
     },
     "puff": {
@@ -297,7 +305,9 @@
         "blind": "hurt_pain",
         "family": "sad",
         "tag": "pain",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "acceptable",
+        "why": "puff, stamp, exercise and labor uses read fine as sulk or strain"
       }
     },
     "angry": {
@@ -321,7 +331,9 @@
         "blind": "worried",
         "family": "fear",
         "tag": "worry",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "redraw",
+        "why": "no brow or narrowed eye, reads worried; its threat rows (guard chase, sanction declare, stranger lead) need an anger cue"
       }
     },
     "puff_teary": {
@@ -393,7 +405,9 @@
         "blind": "dying",
         "family": "vacant",
         "tag": "dying",
-        "intensity": 4
+        "intensity": 4,
+        "verdict": "series",
+        "why": "pinned plea; a desperate bawl is right while pinned"
       }
     },
     "tongue_cry_b": {
@@ -414,7 +428,9 @@
         "blind": "crying",
         "family": "sad",
         "tag": "grief",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "series",
+        "why": "corpse face (situation dead)"
       }
     },
     "blank_cry": {
@@ -435,7 +451,9 @@
         "blind": "terrified",
         "family": "fear",
         "tag": "terror",
-        "intensity": 4
+        "intensity": 4,
+        "verdict": "series",
+        "why": "bereaved and sukkiri_held clips; grief rows read as horrified grief"
       }
     },
     "blank_cry_b": {
@@ -455,7 +473,9 @@
         "blind": "angry",
         "family": "anger",
         "tag": "indignant",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "acceptable",
+        "why": "wronged tearful shout: forced meal, huddle, cower and paper_pull"
       }
     },
     "teary_pant": {
@@ -488,7 +508,9 @@
         "blind": "happy",
         "family": "joy",
         "tag": "glad",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "redraw",
+        "why": "reads as a cheerful smile; its uses (scorned numb, bored wait, wait give-up) need a blank look without highlights"
       }
     },
     "flushed_smile": {
@@ -543,7 +565,9 @@
         "blind": "dazed_vacant",
         "family": "vacant",
         "tag": "dazed",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "sukkiri climax landing>impact>endure>squeeze>dazed; pain rows read as dazed ache"
       }
     },
     "horrified": {
@@ -564,7 +588,9 @@
         "blind": "sad",
         "family": "sad",
         "tag": "sorrow",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "acceptable",
+        "why": "worried flinch fits flee, water struggle and boxed shock"
       }
     },
     "horrified_b": {
@@ -602,7 +628,9 @@
         "blind": "determined_focused",
         "family": "task",
         "tag": "effort",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "acceptable",
+        "why": "grumpy sulk reads angry or set; wake_grumpy and wait_impatient fit"
       }
     },
     "dry_dead": {
@@ -619,7 +647,9 @@
         "blind": "tired",
         "family": "body",
         "tag": "exhausted",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "series",
+        "why": "corpse face (situation dead)"
       }
     },
     "squashed": {
@@ -670,18 +700,12 @@
     },
     "landing": {
       "kind": "standard",
-      "family": "task",
+      "family": "sad",
       "rung": 0,
       "tags": [
-        "effort"
+        "pain"
       ],
-      "intensity": 2,
-      "reads_as": {
-        "blind": "hurt_pain",
-        "family": "sad",
-        "tag": "pain",
-        "intensity": 2
-      }
+      "intensity": 2
     },
     "open_cry": {
       "kind": "standard",
@@ -716,7 +740,9 @@
         "blind": "confused",
         "family": "fear",
         "tag": "confusion",
-        "intensity": 1
+        "intensity": 1,
+        "verdict": "acceptable",
+        "why": "the focus and hold face of work clips; a mild puzzled look is acceptable there"
       }
     },
     "chewing": {
@@ -731,7 +757,9 @@
         "blind": "happy",
         "family": "joy",
         "tag": "glad",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "eat clip alternates chewing and chewing_closed beats"
       }
     },
     "chewing_closed": {
@@ -746,7 +774,9 @@
         "blind": "disputed; viewed: closed smiling eyes over a chewing mouth",
         "family": "joy",
         "tag": "content",
-        "intensity": 1
+        "intensity": 1,
+        "verdict": "series",
+        "why": "eat clip beats; effort clips that use it break E3 (reported)"
       }
     },
     "bad_taste_small": {
@@ -761,7 +791,9 @@
         "blind": "annoyed",
         "family": "anger",
         "tag": "annoyed",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "acceptable",
+        "why": "grudging or reluctant meal rows; annoyed reads fit"
       }
     },
     "bad_taste_closed": {
@@ -776,7 +808,9 @@
         "blind": "sulky_pouting",
         "family": "anger",
         "tag": "sulk",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "acceptable",
+        "why": "grudging or reluctant meal rows; sulk reads fit"
       }
     },
     "angry_stare": {
@@ -801,7 +835,9 @@
         "blind": "startled",
         "family": "fear",
         "tag": "startle",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "acceptable",
+        "why": "unused today; no use contradicts the broken-smile class"
       }
     },
     "cold": {
@@ -821,7 +857,9 @@
         "blind": "sad",
         "family": "sad",
         "tag": "sorrow",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "cold_shiver, cold_curl, cold_thaw series toward frozen"
       }
     },
     "cold_b": {
@@ -842,7 +880,9 @@
         "blind": "scared",
         "family": "fear",
         "tag": "fright",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "series",
+        "why": "held state; frightened plea while squeezed"
       }
     },
     "pressed_cry": {
@@ -860,7 +900,9 @@
         "blind": "terrified",
         "family": "fear",
         "tag": "terror",
-        "intensity": 4
+        "intensity": 4,
+        "verdict": "series",
+        "why": "sukkiri_held_climax and held state; terror while squeezed"
       }
     },
     "licking": {
@@ -876,7 +918,9 @@
         "blind": "effort_strain",
         "family": "body",
         "tag": "strain",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "acceptable",
+        "why": "thirst tongue-out face; a playful tongue reads fine"
       }
     },
     "dying": {
@@ -897,7 +941,9 @@
         "blind": "sad",
         "family": "sad",
         "tag": "grief",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "series",
+        "why": "dying state (situation dying); grief is right"
       }
     },
     "dying_b": {
@@ -917,7 +963,9 @@
         "blind": "calm",
         "family": "neutral",
         "tag": "plain",
-        "intensity": 1
+        "intensity": 1,
+        "verdict": "series",
+        "why": "corpse face; also the calm blink beat of sneeze_c"
       }
     },
     "dying_blank": {
@@ -934,7 +982,9 @@
         "blind": "terrified",
         "family": "fear",
         "tag": "terror",
-        "intensity": 4
+        "intensity": 4,
+        "verdict": "series",
+        "why": "dying state; terror is right"
       }
     },
     "dying_closed": {
@@ -955,7 +1005,9 @@
         "blind": "crying",
         "family": "sad",
         "tag": "grief",
-        "intensity": 4
+        "intensity": 4,
+        "verdict": "series",
+        "why": "dying state and self-offering; grief is right"
       }
     },
     "dying_closed_b": {
@@ -983,19 +1035,12 @@
     },
     "impact": {
       "kind": "standard",
-      "family": "sad",
-      "situation": "struck",
+      "family": "anger",
       "rung": 0,
       "tags": [
-        "pain"
+        "indignant"
       ],
-      "intensity": 2,
-      "reads_as": {
-        "blind": "furious",
-        "family": "anger",
-        "tag": "rage",
-        "intensity": 3
-      }
+      "intensity": 3
     },
     "impact_teary": {
       "kind": "standard",
@@ -1003,14 +1048,17 @@
       "situation": "struck",
       "rung": -0.8,
       "tags": [
-        "pain"
+        "pain",
+        "wronged"
       ],
       "intensity": 3,
       "reads_as": {
         "blind": "angry",
         "family": "anger",
         "tag": "indignant",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "acceptable",
+        "why": "struck plea, labor and protect taunt; tearful indignation is wronged, tag added"
       }
     },
     "flick_dull": {
@@ -1035,7 +1083,9 @@
         "blind": "mischievous",
         "family": "joy",
         "tag": "playful",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "wake, doze_off and postpartum clips between sleep and waking"
       }
     },
     "sukkiri_squeeze": {
@@ -1056,7 +1106,9 @@
         "blind": "furious",
         "family": "anger",
         "tag": "rage",
-        "intensity": 4
+        "intensity": 4,
+        "verdict": "series",
+        "why": "sukkiri scene (adult scope), clip series"
       }
     },
     "sukkiri_dazed": {
@@ -1075,7 +1127,9 @@
         "blind": "sleepy",
         "family": "body",
         "tag": "sleepy",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "sukkiri scene (adult scope), end of the climax clips"
       }
     },
     "sukkiri_smug": {
@@ -1120,7 +1174,9 @@
         "blind": "startled",
         "family": "fear",
         "tag": "startle",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "series",
+        "why": "sukkiri scene (adult scope), chase and after-manic clips"
       }
     },
     "sukkiri_tender": {
@@ -1149,7 +1205,9 @@
         "blind": "smug",
         "family": "joy",
         "tag": "gloat",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "acceptable",
+        "why": "mock and scorn beats; smug reads fit"
       }
     },
     "envy": {
@@ -1182,7 +1240,9 @@
         "blind": "worried",
         "family": "fear",
         "tag": "worry",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "shy clip ashamed>shy_peek>closed_smile>ashamed"
       }
     },
     "sparkle": {
@@ -1228,7 +1288,9 @@
         "blind": "effort_strain",
         "family": "body",
         "tag": "strain",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "series",
+        "why": "held state; face hidden by the press"
       }
     },
     "drink_lap": {
@@ -1243,7 +1305,9 @@
         "blind": "happy",
         "family": "joy",
         "tag": "glad",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "drink clip closed_smile>drink_lap>closed_smile"
       }
     },
     "thinking": {
@@ -1267,7 +1331,9 @@
         "blind": "happy",
         "family": "joy",
         "tag": "glad",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "shy clip ashamed>shy_peek>closed_smile>ashamed"
       }
     },
     "distaste_grimace": {
@@ -1282,7 +1348,9 @@
         "blind": "hurt_pain",
         "family": "sad",
         "tag": "pain",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "reject_or_spit grimace>bleh>distaste>pursed"
       }
     },
     "distaste_bleh": {
@@ -1297,7 +1365,9 @@
         "blind": "effort_strain",
         "family": "body",
         "tag": "strain",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "reject_or_spit grimace>bleh>distaste>pursed"
       }
     },
     "distaste": {
@@ -1312,7 +1382,9 @@
         "blind": "worried",
         "family": "fear",
         "tag": "worry",
-        "intensity": 2
+        "intensity": 2,
+        "verdict": "series",
+        "why": "reject_or_spit grimace>bleh>distaste>pursed"
       }
     },
     "fierce": {
@@ -1341,7 +1413,9 @@
         "blind": "hurt_pain",
         "family": "sad",
         "tag": "pain",
-        "intensity": 3
+        "intensity": 3,
+        "verdict": "series",
+        "why": "cold_curl cold>frozen; stiff state"
       }
     },
     "glazed_teary": {

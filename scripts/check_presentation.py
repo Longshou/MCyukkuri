@@ -434,8 +434,10 @@ def print_classes(soft, java):
         print(f'{len(refile)} entries carry a tag of another family than their own (to refile): {", ".join(refile[:20])}')
     reads = {f: row['reads_as'] for f, row in faces.items() if 'reads_as' in row}
     if reads:
-        print(f'{len(reads)} faces read as another family than their own (reads_as, for art review): '
-              + ', '.join(f'{f} ({row["blind"]})' for f, row in sorted(reads.items())))
+        judged = {v: sorted(f for f, row in reads.items() if row['verdict'] == v) for v in ('series', 'acceptable', 'redraw')}
+        print(f'{len(reads)} faces blind-read as another family than their own: {len(judged["series"])} judged in their series, '
+              f'{len(judged["acceptable"])} acceptable in their uses, {len(judged["redraw"])} for art to redraw: '
+              + ', '.join(f'{f} ({reads[f]["blind"]}; {reads[f]["why"]})' for f in judged['redraw']))
 
 
 def print_report(report):
