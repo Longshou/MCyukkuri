@@ -228,7 +228,7 @@ def block(dx, dy, dz, state):
 
 def yk_on_nest(kind, dx, dz, name, *, large=False, aerie=False, dy=0, **kwargs):
     """A real initial body on the authored cushion, centred on the placed blocks even at a fractional field anchor.
-    ``aerie``: the predator's flat 2x2 platform (life/LargeNestBlock "large_predator_nest"), whose 3.0u collision top is
+    ``aerie``: the predator's flat 2x2 platform (life/LargeNestBlock "predator_nest"), whose 3.0u collision top is
     generated (no care_collision.json entry to read, unlike the authored pet and wild large-nest shells). ``dy``: the
     tree or floor level the nest block itself sits on, added to the platform's own standing height."""
     if aerie:

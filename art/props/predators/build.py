@@ -58,7 +58,7 @@ def outputs():
     out[DATA/'loot_table/blocks/predator_nest_frame.json']=dumps({'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item',
         'name':'minecraft:stick','functions':counts}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
     out[ASSETS/'yukkuri_props/predators-index.json']=dumps({k:v for k,v in index.items() if 'mesh' in v})
-    # wp-aerie-block: a real 2x2 LargeNestBlock footprint (life/LargeNestBlock "large_predator_nest"), same scheme as
+    # wp-aerie-block: a real 2x2 LargeNestBlock footprint (life/LargeNestBlock "predator_nest"), same scheme as
     # large_wild_nest: one model for all four parts (the block entity renderer draws the real geometry), the loot keyed
     # on part 0 so breaking any corner of the 2x2 drops the sticks exactly once.
     out[ASSETS/'models/block/predator_nest.json']=dumps({'textures':{'particle':'mcyukkuri:props/predator_nest'},'elements':[]})

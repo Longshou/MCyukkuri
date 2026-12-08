@@ -458,7 +458,7 @@ def predator_nest_large():
 
     Five stacked woven courses of oak and spruce twigs flaring outward like a real eagle aerie, slanted overhanging
     sticks woven out of the rim, and a dished straw/moss/podzol lining over a heavy cross-braced foundation. Floor at
-    y = 3.0 (life/LargeNestBlock "large_predator_nest" flat platform); interior clear radius >= 16.0 u at the floor,
+    y = 3.0 (life/LargeNestBlock "predator_nest" flat platform); interior clear radius >= 16.0 u at the floor,
     matching the circular NestResting.PREDATOR_AERIE (R = 15.5 u) so two adults with folded wings plus two young sleep
     with zero rim clipping. Coordinate convention matches LargeNestBlock / CareRenderer: 16 units = 1 block, footprint
     2x2 ([-16, +16] in X and Z), origin at the shared corner of the four cells, ground Y = 0."""

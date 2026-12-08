@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.client;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.longshou.mcyukkuri.MCYukkuri;
@@ -9,8 +10,10 @@ import io.github.longshou.mcyukkuri.headwear.WornSeat;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +32,8 @@ public final class PropModels {
     private record Part(String name,int start, int count, int unit, ResourceLocation texture, int red,int green,int blue,boolean translucent) {}
     private record Model(float[] vertices, Part[] parts, float[][] bounds,Vec3 socket,Vec3 rootSocket,Map<Integer,AABB> unitBounds,Map<String,WornSeat> anchors) {}
     private static Map<String, Model> models = Map.of();
+    /** Names already reported missing: a prop absent from the pack is logged once, then skipped every frame (export gates keep it from going missing silently). */
+    private static final Set<String> MISSING_LOGGED = new HashSet<>();
     private static Map<ResourceLocation,HatDamageFaces.Sampler> propSamplers = Map.of();
     private static final Map<String,HatDamageFaces.Face[][]> HAT_FACES = new HashMap<>();
     private static void reload(ResourceManager resources) {
@@ -275,7 +280,8 @@ public final class PropModels {
     }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,
                                     ResourceLocation look,String shiftedPart,float dy){
-        Model model=models.get(name);if(model==null)throw new IllegalStateException("Missing prop: "+name);
+        Model model=models.get(name);
+        if(model==null){if(MISSING_LOGGED.add(name))LogUtils.getLogger().error("[render] Missing prop model, not drawn: {}",name);return;}
         var transform=pose.last();var v=model.vertices;
         for(var part:model.parts){
             if(part.unit>units || part.unit>0 && (layers & (1 << (part.unit-1)))==0)continue;

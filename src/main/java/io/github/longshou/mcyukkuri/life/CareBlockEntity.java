@@ -61,7 +61,7 @@ public final class CareBlockEntity extends BlockEntity implements Container {
     public UUID resident() { return residents.keySet().stream().findFirst().orElse(null); }
     public boolean owns(UUID id){return residents.containsKey(id);}
     public List<UUID> residentIds(){return List.copyOf(residents.keySet());}
-    public boolean largeNest(){return ((CareBlock)getBlockState().getBlock()).style().startsWith("large_");}
+    public boolean largeNest(){return getBlockState().getBlock() instanceof LargeNestBlock;}
     public boolean canopyNest(){return getBlockState().is(ModBlocks.PREDATOR_NEST.get());}
     /** Ground centre of the bed: this block's centre, or for a 2x2 nest the shared corner of its four cells. */
     public BlockPos northWest(){return largeNest()?LargeNestBlock.northWest(getBlockState(),worldPosition):worldPosition;}

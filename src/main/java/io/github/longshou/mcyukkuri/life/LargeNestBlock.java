@@ -54,7 +54,7 @@ public final class LargeNestBlock extends CareBlock {
         super(Kind.NEST, properties, style, 6, 0);
         registerDefaultState(stateDefinition.any().setValue(PART, 0).setValue(CORE, 0).setValue(FACING, Direction.SOUTH));
         boolean wild = style.equals("large_wild_nest");
-        aerie = style.equals("large_predator_nest");
+        aerie = style.equals("predator_nest");
         grade = wild || aerie ? 1 : 2;
         VoxelShape whole = wild ? wildShape() : aerie ? aerieShape() : authoredShape(style, 16);
         double top = wild ? 3 : aerie ? AERIE_TOP : authoredTop(style);

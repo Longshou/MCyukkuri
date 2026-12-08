@@ -37,7 +37,7 @@ public final class NestResting {
     public static final Bed LARGE=new Bed(14.6/16,14.6/16,5.5/16,false,false);
     /** The predator species' ledge nest: one level 2.4 platform, unchanged limits. */
     public static final Bed LEDGE=new Bed(.61,.61,0,true,false);
-    /** The predator aerie (life/LargeNestBlock "large_predator_nest"): a flat 2x2 platform (3.0u), no soft rim. {@code
+    /** The predator aerie (life/LargeNestBlock "predator_nest"): a flat 2x2 platform (3.0u), no soft rim. {@code
      *  box} is 16.0u, matching the promoted mesh's own interior clear radius at floor height (standards/yukkuri-library/
      *  drafts/care-props/wild.py predator_nest_large, courses 1-2); {@code half}/{@code corner} (13.5u, both equal, so
      *  {@link Bed#floor()} resolves to a plain circle of reach = min(half+RIM_PRESS, box) = box here) are the same

@@ -60,11 +60,11 @@ public final class ModBlocks {
             new LargeNestBlock(BlockBehaviour.Properties.of().strength(.6f).sound(SoundType.GRASS).noOcclusion().pushReaction(PushReaction.DESTROY),"large_yukkuri_nest"));
     public static final DeferredBlock<LargeNestBlock> LARGE_WILD_NEST = BLOCKS.register("large_wild_nest", () ->
             new LargeNestBlock(BlockBehaviour.Properties.of().strength(.6f).sound(SoundType.GRASS).noOcclusion().pushReaction(PushReaction.DESTROY),"large_wild_nest"));
-    /** The 2x2 predator aerie (life/LargeNestBlock "large_predator_nest"): flat platform, no doorway, support under all
+    /** The 2x2 predator aerie (life/LargeNestBlock "predator_nest"): flat platform, no doorway, support under all
      *  four cells (NestSupport.below per part, LargeNestBlock.updateShape). */
     public static final DeferredBlock<LargeNestBlock> PREDATOR_NEST = BLOCKS.register("predator_nest", () ->
             new LargeNestBlock(BlockBehaviour.Properties.of().strength(.6f).sound(SoundType.ROOTS).noOcclusion().pushReaction(PushReaction.DESTROY),
-                    "large_predator_nest"));
+                    "predator_nest"));
     public static final DeferredBlock<PredatorNestFrameBlock> PREDATOR_NEST_FRAME = BLOCKS.register("predator_nest_frame", () ->
             new PredatorNestFrameBlock(BlockBehaviour.Properties.of().strength(.4f).sound(SoundType.ROOTS).noOcclusion()
                     .pushReaction(PushReaction.DESTROY)));
