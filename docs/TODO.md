@@ -12,7 +12,6 @@
 | 工具：录像主角与镜头（多主角视角、避遮挡、捕食种录像截到猎杀、审查用无标题版） | `.worktrees/wp-demo-camera` | scripts/demo_record.py, scripts/colab_capture.py (demo), scene camera/protagonist metadata in scripts/museum_scenarios_parts/*, shop_kin_room staging |
 | 修复：需求提示截断长保持表情（生气甩发后低落一闪而过） | `.worktrees/wp-wake-hold-fix` | status/Reactions.java (scanWeatherAndNeeds/allowsNeedTell), entity/YukkuriEntity.java (faceHeld accessor) |
 | 命名：雷暴缩身 thunder_cower 改为通用名 cower（非雷雨专属） | `.worktrees/wp-rename-cower` | standards/yukkuri-library/motions/variants/lore/recipe.json, presentation/moments.json, names.json, tiers.json, YukkuriAction.java, Behaviors.java, PetScenes.java, runtime exports |
-| 演出：捕食种捕猎与戏弄表情不再随片段切换（一次俯冲一张脸，戏弄全程天真残忍笑脸） | `.worktrees/wp-hunt-face` | predator/PredatorLife.java (huntFace) |
 
 ## 计划与优先级（12-05）
 
