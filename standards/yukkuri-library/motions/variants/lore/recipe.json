@@ -6378,8 +6378,10 @@
       "duration": 1.0,
       "loop": false,
       "requires": ["aquatic_marisa"],
-      "height": 0.95,
-      "width": 1.025,
+      "root_support": "body",
+      "tilt_max": 30,
+      "tilt_why": "user 12-08 (船上含食要记得低头有动作): seated inside the 4 mu hat brim, pitching down to -28 deg brings her mouth to the hat-floor larder and makes the dip and lift clearly readable past the 12 deg body budget",
+      "body_hull_gate": 0.3,
       "faces": [
         [
           0,
@@ -6387,7 +6389,7 @@
           "pursed"
         ]
       ],
-      "lore": "Project original: head down to the crown larder, bite one portion and bring it up. Pitch to -10.",
+      "lore": "Project design (user 2026-12-08: 船上含食要记得低头有动作): seated in her hat boat she bends clearly down into the crown larder toward the hat floor (pitch to -25 deg with a crisp -3 deg bite nod at 0.5 s, total -28 deg, approved tilt_max 30; slight aft shift keeps the body clear of the bow wall under body_hull_gate 0.3 and root_support body), takes one portion at bite (10 t), and lifts cleanly back up with a light upright settle while her braid rests out over the brim (boat_braid rest).",
       "triggers": [
         "HatCargo fetch"
       ],
@@ -6399,7 +6401,17 @@
           "anchor": "mouth",
           "kind": "MOUTH_BITE"
         }
-      }
+      },
+      "braid_path": [
+        [
+          0,
+          "rest"
+        ],
+        [
+          1.0,
+          "rest"
+        ]
+      ]
     },
     "boat_jettison": {
       "label": "推出帽檐",

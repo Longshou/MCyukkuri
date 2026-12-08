@@ -10,7 +10,7 @@
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
-  "lore_recipe_sha256": "d86f8d8eb609a20624b67b5796f59a42c87aed9831720a8cf555f6f53acc08bb",
+  "lore_recipe_sha256": "b9825db4e4a00a0eebd313061065b0e7f49accd9e02c185bba33cd48f79f4c0b",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
   "lore_author_sha256": "06b55906c3584b0b11e6787a9ab5c8eeb17a0d252dca69c4b1cab3ccfb2a3580",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
@@ -20,7 +20,7 @@
   "aquatic_hull_bounds": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json",
   "aquatic_hull_bounds_sha256": "7637660ea7e79203d4ba50733eec5e6f88da5cbbf74644afce063de928a6fc69",
   "lore_aquatic_tools": "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py",
-  "lore_aquatic_tools_sha256": "c737d9ff6f5ac5cad26e447ff24cd49176c23a2e5db7f89cdfeed970bbffeef3",
+  "lore_aquatic_tools_sha256": "99dcc28ca771e4718b1fd8931aad77944f404e9f8cac27ec03d53cea08f3e86a",
   "braid_rescue_recipe": "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json",
   "braid_rescue_recipe_sha256": "14f98a0ad4e248348106310d5250180b67960514753f978cf407f1de1752bcea",
   "braid_rescue_author": "standards/yukkuri-library/interactions/braid-water-rescue/author.py",
@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "ac6579d645d639a010de13c3e8178ec416869a57a1ce83082c21eed48bb41fcf",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "9ec6aca081ccadcbf20556340789184eb376bf72c5384438be93ffbbb70d2987",
+  "runtime_sha256": "dfba2472641d1e1f0919c8adf494dc4da3a990e35014877a452f6fd9e9a3e696",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",

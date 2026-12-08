@@ -237,12 +237,24 @@ def state(action, t, c, height):
              1.5*math.sin(2*math.pi*t/d)*lean]
         lift = .04*height*(bump((t-1.1)/.3)+bump((t-1.55)/.3))  # two little hops of excitement
         shift[1] = -.35
-    elif action in ('boat_cargo_stow', 'boat_cargo_fetch'):
-        # Head down into the opening before her to the crown larder: stow lets the mouthful go at the bottom, fetch bites one
-        # there and brings it up. Pitch to -10, a squash and a small forward reach.
+    elif action == 'boat_cargo_stow':
+        # Head down into the opening before her to the crown larder: stow lets the mouthful go at the bottom.
+        # Pitch to -10, a squash and a small forward reach.
         dip = keyed(t, [(0, 0), (.35, 1), (.65, 1), (1.0, 0)])
         s = [c['width']+.05*dip, c['height']-.12*dip, c['width']+.07*dip]; r = [-10*dip, 0, 1.5*math.sin(math.pi*t/d)]
         shift[1] = -1.3*dip
+    elif action == 'boat_cargo_fetch':
+        # Bend clearly down into the hat bowl toward the crown larder, take one portion at bite (0.5 s / 10 t) with a
+        # crisp extra nod, and lift back upright with a light settle so consecutive fetches read as distinct dips.
+        # Seated behind the 4 mu brim, pitching to -28 deg (approved tilt_max 30, root_support body, body_hull_gate 0.3)
+        # brings her mouth down to the hat floor while shifting slightly aft (+0.85..+0.93) keeps her clear of the bow wall;
+        # the braid stays laid over the brim (braid_path rest).
+        dip = keyed(t, [(0., 0.), (.36, 1.), (.60, 1.), (.86, 0.), (1., 0.)])
+        bite = bump((t-.38)/.24)
+        settle = bump((t-.78)/.22)
+        s = [1.+.03*dip+.015*bite-.008*settle, 1.-.10*dip-.02*bite+.015*settle, 1.+.03*dip+.015*bite-.008*settle]
+        r = [-25.*dip-3.*bite+2.5*settle, 0., 0.]
+        shift[1] = .85*dip+.08*bite
     elif action == 'boat_jettison':
         # Shove spoiled food or dirt over the brim: twist to the braid side, the braid sweeps it over, a short look after it.
         sweep = keyed(t, [(0, 0), (.3, 1), (.6, 1), (1.0, 0)])
@@ -334,7 +346,7 @@ def braid_rotation(action, t, c, side):
     if action == 'boat_jettison' and side > 0:
         if 'hair_chain_keys' in c: return None
         return [keyed(t, [(0, 0), (.3, 30), (.6, 8), (1.0, 0)]), 0, keyed(t, [(0, 0), (.3, 14), (.6, 44), (1.0, 0)])]
-    if action in ('boat_cargo_stow', 'boat_cargo_fetch'):
+    if action == 'boat_cargo_stow':
         return [0, 0, side*(10+6*bump(t/c['duration']))]  # locks swing aside as the head goes down
     return None
 
