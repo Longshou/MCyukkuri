@@ -42,6 +42,7 @@ public final class StatusLife {
     private double groundY, lastY;
     private int airborneTicks;
     private long nextAirborneSpeech;
+    private boolean wasInert = true;
     private boolean airborneKnown, airborneRose, airborneSpoken;
 
     public StatusLife(YukkuriEntity entity) {
@@ -94,9 +95,11 @@ public final class StatusLife {
         }
         entity.mind().ensureGivenName();
         if (glow > 0) glowTick();
-        if (entity.inert()) return;
+        if (entity.inert()) { wasInert = true; return; }
         int t = entity.tickCount;
-        if (PerceptionScan.due(t, entity.getId())) {
+        boolean justActive = wasInert;
+        wasInert = false;
+        if (PerceptionScan.due(t, entity.getId(), justActive)) {
             reactions.threat().scan();
             entity.component(YukkuriComponents.VIGILANCE).observeClip();
         }
