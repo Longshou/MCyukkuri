@@ -139,6 +139,7 @@ ANGRY_EVENTS = {
     'kanroken_draw', 'settlement_drive', 'rapem_act', 'rapem_hunt', 'rapem_buffet',
     'pit_order', 'wait_impatient', 'renamed_upset', 'mood_bad', 'question_deny',
     'wait_again_puff', 'wait_again_shrug', 'wake_grumpy',
+    'wake_shout', 'wake_peer_grumpy', 'wake_stay', 'wake_defy',
     'kin_charge', 'kin_charge_more', 'jealous_puff', 'jealous_shove',
     'corpse_guard_drive', 'corpse_eater_defiant', 'kin_died_cold',
 }
@@ -167,13 +168,13 @@ SAD_EVENTS = {
     'corpse_guard_relent', 'corpse_guard_give_up', 'corpse_eater_unwilling', 'corpse_eater_ashamed',
     'corpse_eater_tempt', 'kin_died_brief', 'ask_repeat_fear',
     'forage_beg_empty', 'forage_beg_timid', 'forage_beg_weary', 'forage_beg_giveup',
-    'dish_wait_timid',
+    'dish_wait_timid', 'wake_sorry',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
     'ask_repeat_worry',
     'exam_unsure', 'junk_unsure', 'house_peek', 'unrecognized', 'question_confused',
-    'cmd_lost', 'scold_contrast_dazed', 'soothe_dazed',
+    'cmd_lost', 'scold_contrast_dazed', 'soothe_dazed', 'wake_failed',
 }
 PROUD_EVENTS = {
     'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_food',
@@ -194,6 +195,7 @@ CHEERFUL_EVENTS = {
     'cmd_come', 'cmd_follow_distracted', 'cmd_follow_hurry',
     'convoy_call', 'soothe_teary_smile', 'soothe_nuzzle', 'soothe_recovered', 'forgiven_tail', 'pet_praised', 'ask_deflect',
     'kin_lift_calm', 'owner_welcome_leap', 'quarrel_apology_answered', 'predator_meal_tasty',
+    'wake_call',
 }
 # Beat variants an event's lines are split by (the beat the pet's numbers chose); they set the voice before its event does.
 VARIANT_EMOTIONS = {
