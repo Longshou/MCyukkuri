@@ -282,6 +282,8 @@ public final class NativeDialogue {
                  "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack", "shard_gathered", "accessory_mended",
                  "hatless_scorn", "hatless_jeer", "hatless_shoo", "hatless_whisper", "hatless_answer", "hatless_monster",
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
+            // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).
+            case "mouth_muffle" -> 2;
             case "idle", "chew", "sleep", "house_peek", "peer", "known_peer" -> 0;
             // Ambient restlessness during a still-running period yields to everything else.
             case "heat_want" -> 0;

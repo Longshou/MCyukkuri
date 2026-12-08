@@ -578,7 +578,8 @@
     {"id":"watch_startle","event":"watch_startle","zh":"野生油库里张望时发现逼近的捕食种，起逃前的极短惊愕一声","ja":"野生ゆっくりが見回り中に迫る捕食種へ気づき、逃げる直前に発する短い驚きの声","en":"A wild yukkuri's brief startled gasp on spotting a hunting predator while looking around, right before fleeing","basis":["P"],"status":"rule","axis_refs":["common.cry_yu","common.uneasy_feeling"]},
     {"id":"call_aboard","event":"call_aboard","zh":"亲油停船在岸边呼唤留岸的孩子上帽","ja":"親が岸辺の帽子船から岸の子を乗るよう呼ぶ","en":"A parent on her hat-boat at the bank calls a child ashore to climb aboard","basis":["P"],"status":"rule","axis_refs":["special.aquatic_marisa_base","common.little_one"]},
     {"id":"wait_calm","event":"wait_calm","zh":"沉稳的孩子被告知等下一趟船时平静答应等着","ja":"落ち着いた子が次の船を待つよう言われて穏やかに待つと答える","en":"A composed child told to wait for the next trip calmly answers it will wait","basis":["P"],"status":"ready","axis_refs":["common.easy_feeling"]},
-    {"id":"wait_ferry","event":"wait_ferry","zh":"依恋或温和的孩子首次被满帽留在岸上时点头答应等下一趟","ja":"甘えんぼや優しい子が初めて満員の船から岸に残され次の便を待つと答える","en":"An attached or gentle child left on the bank for the first ferry trip agrees to wait for the next trip","basis":["P"],"status":"ready","axis_refs":["common.little_one"]}
+    {"id":"wait_ferry","event":"wait_ferry","zh":"依恋或温和的孩子首次被满帽留在岸上时点头答应等下一趟","ja":"甘えんぼや優しい子が初めて満員の船から岸に残され次の便を待つと答える","en":"An attached or gentle child left on the bank for the first ferry trip agrees to wait for the next trip","basis":["P"],"status":"ready","axis_refs":["common.little_one"]},
+    {"id":"mouth_muffle","event":"mouth_muffle","zh":"嘴里含满存粮时，只发出含糊不清的语气词","ja":"口いっぱいに食べ物を頬張ったまま、言葉にならないくぐもった声だけを出す","en":"With cheeks stuffed full of stored food, a yukkuri only lets out muffled wordless interjections","basis":["P"],"status":"ready","axis_refs":["common.muffled_pain"]}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
@@ -1240,7 +1241,14 @@
     {"id":"wait_ferry.stay","event":"wait_ferry","zh":"嗯……{self}在这儿等下一趟哦。","ja":"うん…… ここで つぎの ふねを まってるね。","en":"Okay... {self} will wait here for the next trip.","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"wait_ferry.soon","event":"wait_ferry","zh":"{self}会乖乖待在岸上的，快点回来接{self}呀。","ja":"きしで いいこに してるから、 はやく むかえに きてね。","en":"{self} will be good on the bank—come back for {self} soon.","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"wait_ferry.timid_here","event":"wait_ferry","variant":"timid","zh":"那……{self}就在这儿等着……一定要回来接{self}哦。","ja":"それじゃ…… ここで まってるから…… ちゃんと むかえに きてね。","en":"Then... {self} will wait right here... be sure to come back for {self}.","basis":["P"],"status":"ready","shared_runtime":true},
-    {"id":"wait_ferry.warm_ok","event":"wait_ferry","variant":"warm","zh":"好哦，{self}不乱跑，就待在这里好好等着。","ja":"うん、 どこにも いかないで、 ここで ちゃんと まってるよ。","en":"Okay, {self} won't wander off—just waiting right here.","basis":["P"],"status":"ready","shared_runtime":true}
+    {"id":"wait_ferry.warm_ok","event":"wait_ferry","variant":"warm","zh":"好哦，{self}不乱跑，就待在这里好好等着。","ja":"うん、 どこにも いかないで、 ここで ちゃんと まってるよ。","en":"Okay, {self} won't wander off—just waiting right here.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"mouth_muffle.plain_mgu","event":"mouth_muffle","zh":"唔姆……！","ja":"むぐっ……！","en":"Mmf...!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"mouth_muffle.plain_mogu","event":"mouth_muffle","zh":"姆咕……","ja":"もぐっ……","en":"Mmph...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"mouth_muffle.timid_fugu","event":"mouth_muffle","variant":"timid","zh":"呜姆……","ja":"ふぐぅ……","en":"Mmuu...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"mouth_muffle.proud_mufu","event":"mouth_muffle","variant":"proud","zh":"姆唔——！","ja":"むふーっ！","en":"Mmph-hm!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"mouth_muffle.warm_umuu","event":"mouth_muffle","variant":"warm","zh":"唔唔……","ja":"うむぅ……","en":"Mmm...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"mouth_muffle.cocky_gumu","event":"mouth_muffle","variant":"cocky","zh":"唔咕——！","ja":"ぐむっ！","en":"Gmmph!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"mouth_muffle.polite_fumu","event":"mouth_muffle","variant":"polite","zh":"呼姆……","ja":"ふむ……","en":"Hmm...","basis":["P"],"status":"ready","shared_runtime":true}
   ],
   "planned": [
     {
