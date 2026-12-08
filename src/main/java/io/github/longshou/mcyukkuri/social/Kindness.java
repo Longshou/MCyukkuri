@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
@@ -95,14 +96,15 @@ public final class Kindness extends Goal {
                 && !WildEvents.reserved(body) && !body.isInWaterOrBubble() && !body.isOnFire() && !body.isPanicking() && !body.isCommandPlaying()
                 && !body.operations().active() && body.hurtTime == 0 && !body.profile().houseBody()
                 && !body.profile().dangerToYukkuri() && !body.settlement().society().slave()
-                && (identity.free() || identity == Identity.PET) && !ExamSession.running(body);
+                && (identity.free() || identity == Identity.PET) && !ExamSession.running(body)
+                && !(body.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering());
     }
 
     private boolean ready() {
         var body = giver.body().condition();
         return available(giver) && !giver.inert() && (giver.family().adult() || giver.family().subadult())
                 && giver.life().nutrition() >= 50 && !giver.life().faltering() && !giver.life().wantsFatigueRest()
-                && received <= GIVER_REST
+                && !giver.life().wokenByPeer() && received <= GIVER_REST
                 && body.readyForAffection() && body.mold() == 0 && !body.sick() && !body.dying()
                 && !CareBlockEntity.expecting(giver) && !giver.family().laboring() && !giver.family().birthDuty()
                 && !giver.groupInteraction().defense().active() && !giver.predator().active() && !giver.agitation().hunting();
