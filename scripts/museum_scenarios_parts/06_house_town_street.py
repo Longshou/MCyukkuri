@@ -2048,8 +2048,9 @@ add(_lock_lane, 'town', '窄巷里睡着一只：走不过去的退到侧袋，�
         yk('marisa', 0, 8, 'lane_walker', uuid=uid(_lock_lane, 'lane_walker'), label='往窝走的稳重成体', lead=True, yaw=180,
            energy=30, rest_wait=60, nutrition=45, boldness=55, self_control=95),
     ], at_spawn=[home('lane_walker', 0, -8)],
+    # Sleeper nutrition 48 (< 50): not fed enough to start Kindness(COMPANY) on the tired walker once it wakes (same rule as street_corridor/street_dead_end), while staying >= 30 across the 2500-tick window.
     late=[Retry(yk('reimu', 0, -1, 'lane_sleeper', uuid=uid(_lock_lane, 'lane_sleeper'), label='睡在巷中的宠物', yaw=180,
-                   energy=0, nutrition=60, boldness=90), sel('lane_walker'), tries=1, first=40)],
+                   energy=0, nutrition=48, boldness=90), sel('lane_walker'), tries=1, first=40)],
     env=DAY, vantage=(10, 0, 90, 8),
     reads=[('读往窝走的成体', f'yukkuri status {sel("lane_walker")} raw'),
            ('读睡着的宠物', f'yukkuri status {sel("lane_sleeper")} raw')])
