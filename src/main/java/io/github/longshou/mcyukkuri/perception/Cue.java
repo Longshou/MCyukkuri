@@ -55,6 +55,8 @@ public enum Cue {
     NON_YUKKURI_SCREAM(8, null, false),
     /** A starving body visibly lowering its mouth to probe or biting a kind's remains: seen in sight or heard within 6 blocks (halved through walls), never wakes a sleeper. */
     CARRION_ATTEMPT(6, null, false),
+    /** A body shouting a sleeper awake as it rams it on the spot (entity/PeerWake): loud, so it reaches a sleeper at arm's length. */
+    WAKE_SHOUT(12, null, true),
     THUNDER(96, null, true);
 
     public enum Need { WATER, FOOD, PLAY }

@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
+import io.github.longshou.mcyukkuri.social.WakeMath;
 
 import io.github.longshou.mcyukkuri.settlement.GroupPits;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
@@ -287,7 +288,7 @@ public final class YukkuriLife {
      *  A body still walking to or resting at a warmth refuge does not nap over it: it warms first and the refuge hands it over to sleep. */
     public boolean wantsFatigueRest() {
         boolean asked = carrierRestAsked();
-        return !isSleeping() && !entity.family().stemFoodUrgent() && !temperature.active()
+        return !isSleeping() && !wokenByPeer() && !entity.family().stemFoodUrgent() && !temperature.active()
                 && (asked || energy <= 0 || napReady && energy <= 25 && nutrition >= 30) && canFatigueRest(asked);
     }
     private boolean carrierRestAsked() { return level().getGameTime() < carrierRestUntil; }
@@ -415,6 +416,33 @@ public final class YukkuriLife {
         scoldWokeAt = entity.level().getGameTime();
         if (startled) entity.forceReaction("surprise", "wake_startle", FaceTier.Tier.MEDIUM);
         else Performances.play(entity, "anger.wake_grumpy", Facts.of("wake_grumpy"));
+    }
+
+    /** Until this tick a peer-woken body does not lie down again, and whom it answered by keeping its place (not saved: a reload forgets both). */
+    private long wokenUntil;
+    private UUID holdsAgainst;
+    /** A peer woke it a moment ago: it is still tired (nothing is given back) but stays up for {@link WakeMath#GRACE}. */
+    public boolean wokenByPeer() { return level().getGameTime() < wokenUntil; }
+    /** It was woken by this body and answered that it keeps its place: an asked sidestep from that body does not move it for the same while. */
+    public boolean holdsPlaceAgainst(Entity other) { return wokenByPeer() && other.getUUID().equals(holdsAgainst); }
+    /** It answers a peer's wake by keeping its place (null: gives it up): the ordinary sidestep ask does not move it for the rest of the wake window. */
+    public void holdPlaceAgainst(Entity other) { holdsAgainst = other == null ? null : other.getUUID(); }
+    /**
+     * A peer woke it (entity/PeerWake): the sleep ends as a scold's does, but no energy is given back (a body woken at zero energy is
+     * still at zero) and for {@link WakeMath#GRACE} ticks it does not lie down again. Not a drugged sleep, and not a body frozen stiff.
+     * Returns whether it woke; the visible answer is the caller's.
+     */
+    public boolean wakeByPeer(YukkuriEntity waker, WakeMath.Style style) {
+        if (!wakeableByVoice() || entity.coldStiff()) return false;
+        GameplayLog.event(entity, "sleep", "woke by=peer waker=#{} waker_uuid={} style={} energy={} grace={}",
+                waker.getId(), waker.getUUID(), style, energy, WakeMath.GRACE);
+        stopFatigueRest();
+        interrupt();
+        if (entity.house().sleeping()) entity.house().stop();
+        wokenUntil = level().getGameTime() + WakeMath.GRACE;
+        restWait = Math.max(restWait, WakeMath.GRACE);
+        holdsAgainst = null;
+        return true;
     }
 
     public void wakeForService() {

@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
 import io.github.longshou.mcyukkuri.settlement.GroupPits;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.WakeMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.life.TravelRange;
@@ -673,6 +674,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 errand == null ? "none" : GameplayLog.at(errand), blocker.getId(), GameplayLog.at(blocker.position()));
     }
 
+    /** The sleeper this body last tried to wake and when: one try per sleeper per {@link WakeMath#RETRY}, whether or not it woke. */
+    private UUID wakeTried;
+    private long wakeTriedAt;
+    boolean triedWakeRecently(Entity sleeper) { return sleeper.getUUID().equals(wakeTried) && level.getGameTime() - wakeTriedAt < WakeMath.RETRY; }
+    void triedWake(Entity sleeper) { wakeTried = sleeper.getUUID(); wakeTriedAt = level.getGameTime(); }
+
     /** Gave up a walk within the last {@code ticks}. */
     boolean gaveUpWithin(int ticks) { return level.getGameTime() - gaveUpAt <= ticks; }
 
@@ -1195,10 +1202,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         }
     }
 
-    /** An idle, awake blocker moves out of the way; sleeping, busy or boarded ones keep their place. */
+    /** An idle, awake blocker moves out of the way; sleeping, busy or boarded ones keep their place, as does one that just answered this walker's wake by keeping it. */
     private boolean yieldRequest(YukkuriEntity animal, YukkuriEntity blocker, Vec3 heading) {
         if (!blocker.getNavigation().isDone() || blocker.isCommandPlaying() || blocker.operations().active()
-                || blocker.life().isSleeping() || blocker.pairedContact() || !blocker.nudgeable()) return false;
+                || blocker.life().isSleeping() || blocker.pairedContact() || !blocker.nudgeable() || blocker.life().holdsPlaceAgainst(animal)) return false;
         return stepAside(blocker, animal, heading);
     }
 }
