@@ -277,6 +277,45 @@ def rump_dance_tracks(model, samples, c, height):
     return tracks
 
 
+def apply_rump_braid_follow(model, samples, tracks, c, height):
+    """Keep a seated braid root riding with its temple slice during rump_dance so the swaying head never sweeps into it."""
+    rd = c.get('rump_dance')
+    if not rd or not rd.get('braid_root_follow'):
+        return
+    bones = {b['name']: i for i, b in enumerate(model['bones'])}
+    bi = bones.get('hand_right')
+    if bi is None or not any(p['name'] == 'braid_lock_root' for p in model['parts']):
+        return
+    amp_low = float(rd.get('slice_amp_low', 10.5))
+    amp_top = float(rd.get('slice_amp_top', 2.0))
+    if amp_low <= 0.0 and amp_top <= 0.0:
+        return
+    origin_z = float(rd['origin_z']) if 'origin_z' in rd else (-1.45 if height < 5.0 else -2.17 if height > 11.5 else -4.5)
+    follow_y = float(rd.get('braid_root_follow_y', 8.0)) * (height / 9.6)
+    h_norm = min(1.0, max(0.0, follow_y / max(height, 1e-6)))
+    if height > 11.5:
+        amp = lerp(amp_low, amp_top, smooth(h_norm / 0.62))
+    else:
+        cut = 0.86 if height < 5.0 else 0.80
+        amp = amp_low if h_norm <= cut else lerp(amp_low, amp_top, smooth((h_norm - cut) / (1.0 - cut)))
+    x, _, z = model['bones'][bi]['pivot']
+    pkeys = []
+    for t in samples:
+        deg = amp * dance_sway(t, c)
+        ang = math.radians(deg)
+        ca, sa = math.cos(ang), math.sin(ang)
+        pkeys.append([round(t, 8), round(ca * x + sa * (z - origin_z) - x, 5), 0.0, round(-sa * x + ca * (z - origin_z) + origin_z - z, 5)])
+    pkeys[-1][1:] = pkeys[0][1:]
+    tracks.append({'bone': bi, 'channel': 'position', 'keys': pkeys})
+    for tr in tracks:
+        if tr['bone'] == bi and tr['channel'] == 'rotation':
+            for k in tr['keys']:
+                k[2] = round(k[2] + amp * dance_sway(k[0], c), 5)
+            if c.get('loop') and tr['keys']:
+                tr['keys'][-1][1:] = tr['keys'][0][1:]
+            break
+
+
 def body_hull_gate(model, name, samples, tracks, c):
     """A seated hull clip (`body_hull_gate`: the depth allowed, model units): at every seat heading (each 45 degrees) her body (no braid,
     worn hat or cheek puffs) may not enter the hull deeper than her seated rest pose does by more than that; the toilet's own check.
@@ -1692,7 +1731,7 @@ def flourish_tracks(model, action, samples, cfg, c):
         hand, parts = carried(model, 'hand_right')
         braid = [p for p in parts if p['name'].startswith('braid_lock_')]
         if braid:
-            L = braid_length(model, hand, braid); R, F, W, N = wave['raise'], wave['forward'], wave['wave'], wave['waves']
+            R, F, W, N = wave['raise'], wave['forward'], wave['wave'], wave['waves']
             def lift(t):
                 if t < .1: return 0.
                 if t < .35: return smooth((t-.1)/.25)
@@ -1701,9 +1740,41 @@ def flourish_tracks(model, action, samples, cfg, c):
             def z(t):
                 a = lift(t); w = W*math.sin(2*math.pi*N*(t-.35)/.75) if .35 <= t < 1.1 else 0.
                 return R*a+w
-            off = [x*L for x in wave['root_offset']]
-            tracks.append({'bone': hand, 'channel': 'rotation', 'keys': [[round(t, 8), round(F*lift(t), 5), 0, round(z(t), 5)] for t in samples]})
-            tracks.append({'bone': hand, 'channel': 'position', 'keys': [[round(t, 8), *[round(o*lift(t), 5) for o in off]] for t in samples]})
+            bc = BRAID_KEYS['braid_chain']
+            names = {b['name']: i for i, b in enumerate(model['bones'])}
+            swing = {'bone': hand, 'channel': 'rotation', 'keys': [[round(t, 8), round(F*lift(t), 5), 0, round(z(t), 5)] for t in samples]}
+            chain = bc.chain(names)
+            if chain is None:
+                tracks.append(swing)
+            else:
+                # Keep main's open straight wave (passed down the chain with shared contact-safe lag), with zero root
+                # translation so the root never floats. The root takes `root_share` of the swing and the upper braid
+                # joint(s) take the rest so the braid clears the brim cleanly from its anchored head root.
+                spec = json.loads((Path(__file__).resolve().parent.parent/'contact-safe/recipe.json').read_text(encoding='utf-8'))['braid_chain']
+                laid = bc.follow(chain, dict(c, tracks=[swing]), spec)
+                keys = {t['bone']: t['keys'] for t in laid['tracks'] if t['channel'] == 'rotation'}
+                root, first = [], []
+                for k0, k1 in zip(keys[chain[0]], keys[chain[1]]):
+                    R0 = bc.euler(np.array(k0[1:])); kept = bc.partial(R0, wave['root_share'])
+                    root.append([k0[0], *[round(v, 5) for v in bc.to_euler(kept, root[-1][1:] if root else None)]])
+                    first.append([k0[0], *[round(v, 5) for v in bc.to_euler(kept.T@R0@bc.euler(np.array(k1[1:])), first[-1][1:] if first else None)]])
+                tracks += [{'bone': chain[0], 'channel': 'rotation', 'keys': root}, {'bone': chain[1], 'channel': 'rotation', 'keys': first}]
+                tracks += [{'bone': b, 'channel': 'rotation', 'keys': keys[b]} for b in chain[2:]]
+            hat = names.get('hat_follow')
+            brim = next((p for p in model['parts'] if p['name'] == 'brim_center'), None)
+            if hat is not None and brim is not None:
+                V = model['vertices']
+                bx = [V[(brim['start']+i)*8] for i in range(brim['count'])]
+                by = [V[(brim['start']+i)*8+1] for i in range(brim['count'])]
+                # Only tilt an actual wide hat brim (not kotatsu's 0.4-wide centre knob); derive the far-edge hinge
+                # from the brim itself so marisa, marisa_face, marisa_bean and house_marisa all pivot cleanly.
+                if max(bx) - min(bx) > 2.0:
+                    P = np.array(model['bones'][hat]['pivot'])
+                    H = np.array([min(bx) * 0.687, min(by) + 0.74 * (max(by) - min(by)), P[2]])
+                    tilt = lambda t: wave['hat_tilt']*lift(t)
+                    tracks.append({'bone': hat, 'channel': 'rotation', 'keys': [[round(t, 8), 0, 0, round(tilt(t), 5)] for t in samples]})
+                    tracks.append({'bone': hat, 'channel': 'position', 'keys': [[round(t, 8), *[round(float(v), 5) for v in (bc.euler(np.array([0, 0, tilt(t)]))-np.eye(3))@(P-H)]]
+                                                                                for t in samples]})
     piko = cfg['flourishes']['sideburn_piko']
     if action in piko['clips']:
         start, end = {'greet': (.2, 1.2), 'joy_hop': (.3, 1.5)}[action]
@@ -2026,6 +2097,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c, cfg)
+        apply_rump_braid_follow(model, samples, tracks, c, height)
         lock_arc_gate(model, name, samples, tracks, c)
         if 'body_hull_gate' in c: body_hull_gate(model, name, samples, tracks, c)
         fields = {}

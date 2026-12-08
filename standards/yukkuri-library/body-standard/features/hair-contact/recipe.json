@@ -50,5 +50,58 @@
       "uv": [16.5, 48.5, 31.5, 63.5]
     }
   },
-  "notes": "头发及刘海按身体高度使用相同分段权重；后发按身体截面增加遮盖余量；后发下摆与发束（rear_hair，无片段驱动）保持原形，同样按身体高度加权，走路时不再被后发穿出。灵梦（普通、歪脸、灵胖）额头左右两侧发根补齐贴合发帽，令摇晃的鬓发根部始终坐落在暗发帽内不露头皮。灵胖仅加深刘海上部发根，保留前缘、发梢、面容和蝴蝶结。冻结输入及原确认指纹保留。"
+  "braid_plait_root": {
+    "marisa": {
+      "temple": {
+        "sides": 7,
+        "rows": [9.08, 8.88, 8.66, 8.4, 8.15, 7.9, 7.65, 7.4, 7.2, 7.05],
+        "z_front": -4.55,
+        "z_back": -0.85,
+        "corner": 0.6,
+        "corner_from": 7.6,
+        "inset": 0.02,
+        "thickness": 0.3,
+        "cap_outer_x": 6.22,
+        "cap_rear_extra": 0.28,
+        "cap_blend_y": [7.85, 8.8],
+        "uv": [16.5, 48.5, 31.5, 63.5]
+      },
+      "parts": [
+        {
+          "name": "braid_lock_root",
+          "bone": "hand_right",
+          "center": [6.36, 8.08, -2.98],
+          "size": [2.28, 0.92, 2.3],
+          "rotation": [0, 0, -20],
+          "uv": [16, 48, 32, 64]
+        },
+        {
+          "name": "braid_lock_root_outer",
+          "bone": "hand_right",
+          "center": [6.46, 7.6, -3.22],
+          "size": [2.36, 0.98, 2.34],
+          "rotation": [0, 0, 8],
+          "uv": [32, 48, 48, 64]
+        },
+        {
+          "name": "braid_lock_lobe_0",
+          "bone": "hand_right",
+          "center": [7.16, 7.16, -3.34],
+          "size": [2.44, 1.02, 2.36],
+          "rotation": [0, 0, -22],
+          "uv": [16, 48, 32, 64]
+        },
+        {
+          "name": "braid_lock_core",
+          "bone": "hand_right",
+          "center": [6.46, 7.7, -3.18],
+          "size": [1.56, 1.34, 1.7],
+          "rotation": [0, 0, -25],
+          "uv": [48, 48, 64, 64]
+        }
+      ]
+    },
+    "marisa_tsumuri": "marisa"
+  },
+  "notes": "头发及刘海按身体高度使用相同分段权重；后发按身体截面增加遮盖余量；后发下摆与发束（rear_hair，无片段驱动）保持原形，同样按身体高度加权，走路时不再被后发穿出。灵梦（普通、歪脸、灵胖）额头左右两侧发根补齐贴合发帽，令摇晃的鬓发根部始终坐落在暗发帽内不露头皮。灵胖仅加深刘海上部发根，保留前缘、发梢、面容和蝴蝶结。魔理沙全部带辫形态（marisa、marisa_face、marisa_tsumuri、marisa_kotatsu、marisa_bean、house_marisa）均以本配方 braid_plait_root.marisa 为唯一源，用与下段辫身同规格的交错体素编织瓣（braid_lock_lobe_0／root_outer／root 与内芯 core）沿帽檐下直接接入头侧发帽，标准体及歪脸／螺体配与发帽齐平的鬓角贴片（hair_temple_left/right）补齐刘海与后侧发间的空隙，不另做外凸发包或管套。冻结输入及原确认指纹保留。"
 }

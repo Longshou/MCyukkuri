@@ -7,7 +7,7 @@ so the clearance does not detach the ornamented outer strands from the cap.
 import math
 
 
-def fit(elements, ident, config, profile, profile_at, mesh, vertices, atlas_size):
+def fit(elements, ident, config, profile, profile_at, mesh, vertices, atlas_size, rig=None):
     rows = sorted(set([p[0] for p in profile] +
                       [i * config['max_strip_height'] for i in range(42)] +
                       [config['deibu_root_start_y'], config['deibu_root_full_y']]))
@@ -86,7 +86,7 @@ def fit(elements, ident, config, profile, profile_at, mesh, vertices, atlas_size
         item['body_follow'] = True
         result.append(item)
     result.extend(forehead_root_caps(ident, config, profile, mesh))
-    return result
+    return braid_plait_root(result, ident, config, mesh, vertices, atlas_size, rig)
 
 
 def forehead_root_caps(ident, config, profile, mesh):
@@ -177,3 +177,171 @@ def forehead_root_caps(ident, config, profile, mesh):
         item['body_follow'] = True
         caps.append(item)
     return caps
+
+
+def _smooth(q):
+    q = max(0.0, min(1.0, q))
+    return q * q * (3 - 2 * q)
+
+
+def _skin_x(elements, vertices, atlas_size):
+    """|x| of the rounded body skin met by a ray from the +x (sign 1) or -x (sign -1) side at height y, depth z."""
+    skin = next(e for e in elements if e['name'] == 'rounded_body_surface')
+    vv = vertices(skin, atlas_size)
+    tris = [[vv[i + 8 * j:i + 8 * j + 3] for j in range(3)] for i in range(0, len(vv), 24)]
+
+    def at(y, z, sign):
+        best = None
+        for a, b, c in tris:
+            if max(sign * a[0], sign * b[0], sign * c[0]) <= 0:
+                continue
+            e1 = (b[1] - a[1], b[2] - a[2]); e2 = (c[1] - a[1], c[2] - a[2]); d = (y - a[1], z - a[2])
+            det = e1[0] * e2[1] - e1[1] * e2[0]
+            if abs(det) < 1e-12:
+                continue
+            u = (d[0] * e2[1] - d[1] * e2[0]) / det; v = (e1[0] * d[1] - e1[1] * d[0]) / det
+            if u < -1e-7 or v < -1e-7 or u + v > 1 + 1e-7:
+                continue
+            x = sign * (a[0] + u * (b[0] - a[0]) + v * (c[0] - a[0]))
+            if best is None or x > best:
+                best = x
+        return best
+
+    def near(y, z, sign):
+        for k in range(40):
+            x = at(y, z + .1 * k, sign)
+            if x is not None:
+                return x
+        raise ValueError(f'no skin at y={y} z={z}')
+    return near
+
+
+def _loft(mesh, name, rings, uv, sides):
+    """Closed loft through horizontal rings of 2*sides points (inner side front-to-back, outer side back-to-front)."""
+    m = len(rings[0]); points = [list(p) for r in rings for p in r]
+    u0, v0, u1, v1 = uv
+    tris, uvs = [], []
+    rows = len(rings)
+    centers = [[sum(p[k] for p in r) / m for k in range(3)] for r in rings]
+
+    def loop_normal(r):
+        return [sum((r[i][(k + 1) % 3] - r[(i + 1) % m][(k + 1) % 3]) * (r[i][(k + 2) % 3] + r[(i + 1) % m][(k + 2) % 3])
+                    for i in range(m)) for k in range(3)]
+
+    def add(tri, tuv, flip):
+        a, b, c = (points[i] for i in tri)
+        e1 = [b[k] - a[k] for k in range(3)]; e2 = [c[k] - a[k] for k in range(3)]
+        if math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]) < 1e-9:
+            return
+        if flip:
+            tri = (tri[0], tri[2], tri[1]); tuv = [tuv[0], tuv[2], tuv[1]]
+        tris.append(tri); uvs.append(tuv)
+
+    def advance(j):
+        d = [centers[j + 1][k] - centers[j][k] for k in range(3)]
+        return sum(a * b for a, b in zip(loop_normal(rings[j]), d)) > 0
+
+    for j in range(rows - 1):
+        flip = not advance(j)
+        va = v0 + (v1 - v0) * j / (rows - 1); vb = v0 + (v1 - v0) * (j + 1) / (rows - 1)
+        for i in range(m):
+            if i % sides == sides - 1:
+                ua = ub = (u0 + u1) / 2
+            else:
+                ua = u0 + (u1 - u0) * (i % sides) / (sides - 1); ub = u0 + (u1 - u0) * (i % sides + 1) / (sides - 1)
+            a, b, c, d = j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i
+            add((a, b, c), [[ua, va], [ub, va], [ub, vb]], flip)
+            add((a, c, d), [[ua, va], [ub, vb], [ua, vb]], flip)
+    uc, vc = (u0 + u1) / 2, (v0 + v1) / 2
+    for j, flip in ((0, advance(0)), (rows - 1, not advance(rows - 2))):
+        c = len(points); points.append(centers[j])
+        for i in range(m):
+            add((c, j * m + i, j * m + (i + 1) % m), [[uc, vc], [u0, v0], [u1, v0]], flip)
+    return mesh(name, points, tris, uvs)
+
+
+def _plait_cube(spec):
+    """Authored cuboid lobe/core continuing the lower braid's exact voxel plait structure and UV cells."""
+    cx, cy, cz = spec['center']
+    w, h, d = spec['size']
+    u0, v0, u1, v1 = spec['uv']
+    rot = list(spec.get('rotation', [0, 0, 0]))
+    lo = [round(cx - w / 2, 6), round(cy - h / 2, 6), round(cz - d / 2, 6)]
+    hi = [round(cx + w / 2, 6), round(cy + h / 2, 6), round(cz + d / 2, 6)]
+    origin = [round(cx, 6), round(cy, 6), round(cz, 6)] if any(rot) else [0.0, 0.0, 0.0]
+    return {
+        'name': spec['name'],
+        'type': 'cube',
+        'from': lo,
+        'to': hi,
+        'origin': origin,
+        'rotation': rot,
+        'box_uv': False,
+        'rescale': False,
+        'autouv': 0,
+        'faces': {f: {'uv': [float(u0), float(v0), float(u1), float(v1)], 'texture': 0}
+                  for f in ('north', 'east', 'south', 'west', 'up', 'down')},
+        'bone': spec['bone'],
+    }
+
+
+def braid_plait_root(elements, ident, config, mesh, vertices, atlas_size, rig=None):
+    """Continue Marisa's plaited voxel braid directly into the side of the head hair under the brim.
+
+    - Flush temple hair shells (`hair_temple_left/right`, bone `hair`, body_follow) fill the bald gap between
+      outer bangs and rear side hair without creating any bulge or bun (same idea as Reimu's forehead_root_caps).
+    - Upper root parts (`braid_lock_lobe_0`, `braid_lock_root_outer`, `braid_lock_root`, `braid_lock_core`)
+      are authored as the same alternating-tilt voxel cuboid lobes and dark inner core as the braid below,
+      keeping full braid width and texture into the head hair across every pose with zero hat clip.
+    """
+    spec = config.get('braid_plait_root', {}).get(ident)
+    if isinstance(spec, str):
+        spec = config['braid_plait_root'].get(spec)
+    if not spec:
+        return elements
+    if rig is not None and 'pivots' in spec:
+        for b in rig['bones']:
+            if b['name'] in spec['pivots']:
+                b['pivot'] = list(spec['pivots'][b['name']])
+
+    replacements = {p['name']: _plait_cube(p) for p in spec['parts']}
+    out = []
+    seen = set()
+    for e in elements:
+        if e['name'] in replacements:
+            out.append(replacements[e['name']])
+            seen.add(e['name'])
+        else:
+            out.append(e)
+    for name, item in replacements.items():
+        if name not in seen:
+            out.append(item)
+
+    skin = _skin_x(elements, vertices, atlas_size)
+    t = spec['temple']
+    sides = t['sides']
+    zs = lambda front, back: [front + (back - front) * k / (sides - 1) for k in range(sides)]
+    cap_x = t.get('cap_outer_x', 0.0)
+    cap_y0, cap_y1 = t.get('cap_blend_y', [8.0, 8.9])
+    for side_name, sgn in (('left', -1.0), ('right', 1.0)):
+        rings = []
+        for y in t['rows']:
+            tuck = t['corner'] * _smooth((t['corner_from'] - y) / (t['corner_from'] - t['rows'][-1]))
+            z = zs(t['z_front'] + tuck, t['z_back'] - tuck)
+            cap_w = _smooth((y - cap_y0) / max(1e-6, cap_y1 - cap_y0)) if cap_x > 0 else 0.0
+            def outer_x(q):
+                sx = skin(y, q, sgn) + t['thickness']
+                if cap_w <= 0:
+                    return sx
+                # Smoothly meet hair_cap / bang_6 / rear_side_hair at the upper temple (flush, no bulge outside hair_cap).
+                # Gently taper slightly wider toward the rear side hair (-1.03) and flush with bang_6 (-4.36).
+                z_w = _smooth((q - t['z_front']) / max(1e-6, t['z_back'] - t['z_front']))
+                target = cap_x + t.get('cap_rear_extra', 0.0) * z_w
+                return max(sx, sx + (target - sx) * cap_w)
+            rings.append([[sgn * (skin(y, q, sgn) + t['inset']), y, q] for q in z] +
+                         [[sgn * outer_x(q), y, q] for q in reversed(z)])
+        item = _loft(mesh, f'hair_temple_{side_name}', rings, t['uv'], sides)
+        item['bone'] = 'hair'
+        item['body_follow'] = True
+        out.append(item)
+    return out

@@ -683,7 +683,7 @@
       "source": "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/runtime.model.json",
       "recipe": "standards/yukkuri-library/subspecies/rare-forms/recipe.json",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json",
-      "runtime_sha256": "f17dabca2a55c86af5862aa5ae20fb111963110f016d4cf4c0fb3a03f5251003",
+      "runtime_sha256": "f61e8a58206b04ab405f90d85e41a57ba4d88b8b963851227e02c4bd3c59885b",
       "snapshot": "art/source/rare-forms-runtime/marisa_kotatsu",
       "textures": [
         "afraid",

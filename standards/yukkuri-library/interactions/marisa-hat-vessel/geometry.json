@@ -1,7 +1,7 @@
 {
   "note": "Marisa's own hat turned upside down, its crown pressed flat: the cradle on land and the boat afloat.",
   "source_model": "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
-  "source_model_sha256": "9146587146c184f673b970a004ffd56aece87450d82deb767b9f9d76d4fba230",
+  "source_model_sha256": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb",
   "prop": "marisa_hat_turned",
   "scale": {
     "aquatic_marisa": 1.4

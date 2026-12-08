@@ -5,7 +5,7 @@
 ## 1. 骨架与几何
 
 - 辫子在魔理沙自身左侧（模型 `+X`），挂在 `hand_right` 骨上；另一侧 `hand_left` 是不编织的短侧发。离线预览方位角 0 时辫子在画面左侧。
-- 骨链：`hand_right`（辫根与第一节）→ `hand_right_braid_1`～`_5`（各带一节编织段，关节在相邻两节重叠中点）→ `hand_right_tip`（散开发尾）；`_5` 同时带发结与蝴蝶结。网格部件都以 `braid_lock_` 开头，发尾是 `braid_lock_tuft*`。静止时各骨不变换。
+- 骨链：`hand_right`（辫根与第一节）→ `hand_right_braid_1`～`_5`（各带一节编织段，关节在相邻两节重叠中点）→ `hand_right_tip`（散开发尾）；`_5` 同时带发结与蝴蝶结。网格部件都以 `braid_lock_` 开头，发尾是 `braid_lock_tuft*`。静止时各骨不变换。全部带辫魔理沙形态（`marisa`、`marisa_face`、`marisa_tsumuri`、`marisa_kotatsu`、`marisa_bean`、`house_marisa`）的上段辫根（`braid_lock_lobe_0`／`braid_lock_root_outer`／`braid_lock_root` 与内芯 `braid_lock_core`）统一取自 `body-standard/features/hair-contact/recipe.json` 的 `braid_plait_root.marisa`，按与下段同规格的交错体素编织瓣沿帽檐／螺壳下直接接入头侧头发；圆润体系列（`marisa`、`marisa_face`、`marisa_tsumuri`、`marisa_kotatsu`）并配与发帽齐平的 `hair_temple_left/right`（骨 `hair`、`body_follow`）填补刘海与后侧发间的露头皮空隙，且 `presentation/placement-fit/recipe.json` 仅对下段 `braid_lock_lobe_1+`／`core_1+` 做 `taper` 与 `drape`，不再把辫根剪成细楔；`marisa_bean`（`subspecies/deficient/bean_hair.py`）与 `house_marisa`（`ecology/house-yukkuri/reference_design.py`）将同一辫根配方按各自头部变换接入。
 - 接触点是发尾网格离辫根最远的顶点（游戏 `BraidPose.resolve`、制作 `braid_keys.Chain.end` 同法），不是 `hand_right_tip` 骨的枢轴；导出的 `tip` 轨道就是这一点，幼油、食物、木棍都按它画。
 - 标准体辫长约 9.7 模型单位、粗约 2.5，辫根在帽檐下。辫长从辫根到静止辫梢量（`braid_rescue.json` 的 `braid_root`／`braid_tip`），服务端按 `growthScale × scale / 16` 换算成格；各节长度固定，任何解算都不拉长辫子。唯一例外是片段显式声明的拉长（无棍划水的 `lean_stretch`、取戴帽），发梢保持原大。
 - 辫根随身体动：身体侧倾、压扁会移动辫根，`reach_lean_root` 是低位俯身时的辫根；够取判定按片段实际所处的姿态取辫根。
@@ -22,7 +22,7 @@
 | `marisa_tsumuri` | 标准骨链，无帽 | 跟随、送嘴进食、接生片段、翻垃圾桶、水中扑腾；缩入时头发后仰外张 |
 | `marisa_kotatsu` | 标准骨链 | 只跟随；被炉围裙（`x=8.71..9.59`、`y=0.15..10.70`）挡住辫根前摆与外摆，送嘴进食、翻垃圾桶与水中扑腾门槛不过 |
 | `marisa_sparse` | 一撮贴在头皮上的短辫，不挂骨链 | 无，随皮肤变形，只用嘴 |
-| `marisa_bean` | 按头部比例缩小的骨链 | 只跟随；辫根（`y=12.66`）高于帽檐底（`12.54`），静止 `braid_hat=+0.069`，主动摆辫必超 0.1 门槛 |
+| `marisa_bean` | 按头部比例缩小的骨链（同源编织瓣辫根，`y_top=12.46 <` 帽檐底 `12.54`，静止 `braid_hat=-0.127`） | 只跟随与打招呼；细长豆形头部比例使主动送嘴、翻桶与扑腾留在嘴／纯身体路线 |
 | `house_marisa` | 自身缩小骨链，夹点都在发尾骨 | 家油专用夹取、搬运、放下（`scripts/runtime_house_interactions.py`）与水中扑腾（`water_flail`／`water_struggle`） |
 | 捕食种 | 无辫（只有侧发），`hand_right_tip` 直接挂在 `hand_right` | 无 |
 
@@ -78,7 +78,7 @@
 ### 手骨手势
 
 - 只给真正带 `braid_lock_*` 的手骨加手势（`braid_carried`）；同一骨在别的形态上带侧发、前发、马尾，不做手势，只随身体（种族适配见第 5 节）。
-- 情绪类用配方 `display`：`braid`（`forward_keys`、`out_keys`、`wags`、`whip`、`lag`，摆动按 `lag` 沿各节延后）、`sideburn`（灵梦鬓发）、`cheek_lock`（帕秋莉长脸颊发束；两者在 `flourishes.lock_arc.clips` 里的片段，`out_keys`／`forward_keys`／`wags` 是发梢弦线的摆角而不是根骨转角，见「鬓发与脸颊长发」）、`tail`（橙的两尾）。
+- 情绪类用配方 `display`：`braid`（`forward_keys`、`out_keys`、`wags`、`whip`、`lag`，摆动按 `lag` 沿各节延后）、`sideburn`（灵梦鬓发）、`cheek_lock`（帕秋莉长脸颊发束；两者在 `flourishes.lock_arc.clips` 里的片段，`out_keys`／`forward_keys`／`wags` 是发梢弦线的摆角而不是根骨转角，见「鬓发与脸颊长发」）、`tail`（橙的两尾）。`greet` 的 `flourishes.braid_wave` 不平移辫根（无 `root_offset`），把上抬份额拆到 `hand_right`（`root_share: 0.42`）与 `hand_right_braid_1` 并同步绕按各形态 `brim_center` 包围盒自适应缩放的 `hat_hinge` 轻掀帽檐 `hat_tilt: 5.5°`（跳过 `brim_center` 宽度 `≤ 2.0` 的非帽形态如 `marisa_kotatsu`），保留原版干脆直挥的同时消除浮根与穿帽。
 - 整体只转辫根时辫子是一根僵直的杆：需要弯曲、卷起或真接触的动作不要用这一做法。
 
 ## 3. 运行时
@@ -158,7 +158,7 @@
 - `braid_path` 目标离辫根过近时向内鼓进脸颊：`braid_chain.arc` 始终向前略下拱出余长，前探勾檐（如 `water_hat_climb`）时若目标离辫根明显短于辫长，中段会鼓进 `+X` 脸颊；把前探与勾檐关键点保持在外侧且距辫根约 8.5–9.8 模型单位（近绷直），即可避开脸颊并通过 `pose_check` 0 穿插。
 - 引导线两头切向对向折成发卡：`braid_keys` 的 `root` 与 `arrive` 反平行或对向会让中段单步翻转上百度；高抬与拍水保持两头均偏下（`root.y < 0`、`arrive.y < 0`）且 `P0→P1→P2→P3` 沿外展轴单调递增，单步可压在 10° 内。
 - 变体 `braid_keys` 被旧分支抢走或叠手势：`author.py` 的 `state()` 只把 `braid_brim_lift`／`braid_brim_lower` 交给 `BRAID_KEYS['state']`，有自写身体的新 `braid_keys` 片段要自己处理身体且从 `flourish_tracks` 移出，避免双写 `hand_right`。
-- 推广到非标准形态漏查静止帽檐深度：`braid_keys.gate` 按含 `body_surface` 的部件找身体皮肤；先量静止 `braid_hat`（`marisa_bean` 静止已 `+0.069`、主动摆辫即超 `TOUCH`），过不了就留在身体路线。
+- 推广到非标准形态漏查静止帽檐深度：`braid_keys.gate` 按含 `body_surface` 的部件找身体皮肤；先量静止 `braid_hat` 确认辫根严格低于帽檐底，再跑主动片段门槛，过不了就留在身体路线。
 - `RamContact`（`Shove`）把辫子顶点算进最前伸 `-Z`：用 `Shove` 的辫子片段（如 `bin_nose_in`）把辫梢世界 `-Z` 控制在站位到目标面距离内，否则电机反推身体后退。
 - `braid_path` 不约束辫根出射方向导致辫根穿帽：`braid_chain.arc` 抬高或前探目标时会直接转动 `hand_right` 根骨，使 `braid_lock_root` 穿入自身帽檐与帽座（`brim_center`／`hat_base`，`water_hat_climb` 曾达 +0.52 单位）；且 `braid_path` 片段不走 `braid_keys.gate`。需要高位前探勾檐的动作改用 `braid_keys`（`braid_frame: "body"`），把 `root` 方向保持向下略外展（如 `[0.55, -1.0, -0.1]`），让辫根先从帽檐下垂出再向前弯曲，并用 `braid_keys.gate` 核对 `braid_hat <= 0.1`。
 - 单骨长发束水中扑腾下沉超深与帽檐冲突：灵梦、爱丽丝／妖梦、帕秋莉与捕食种的静止侧发／鬓发下沿低至 `y=0.00..1.90`，叠加扑腾时身体下沉（`-0.4`）与侧倾（`-6.5°`），发梢会压进水线 `1.8` 以下（灵梦与帕秋莉的湿发不受这条限制，见「鬓发与脸颊长发」；爱丽丝、妖梦等单骨侧发不做扑腾适配）；捕食种侧发向后延伸至 `z=+4.1`，负 `Rx` 会把后段抬进帽边，须保持 `Rx ≥ 0`。
@@ -184,6 +184,7 @@
 - 发梢细碎抖动、末端像三角尖：粒子链每节的转角对身体加速度的响应与段长成反比。灵梦纸筒下 1.2 单位的发梢曾排三节（段长 `0.6`／`0.4`／`0.1`，而发束宽 `1.07`），频率又给得全链最软，跳跃、转身、甩发时这几节每帧转 `16–85°`（上方发束不到 `4°`），关掉地面、身体接触、内建弯曲与角度软限都不变；末节又比发束细一圈（`0.74` 对 `1.07`）套在发束里，轮廓成台阶，抖起来就是一个细碎变动的三角尖。发梢骨的段长不短于发束宽度（现为两节各约 `0.6`），发尾与发束同宽做成平头，短段的频率不低于上方发束；`HairSimTest.tuftTurnsNoFasterThanTheLock` 以旧的三节软发梢作对照卡住这一条。
 - 落地时发梢凭空横甩：解算的节长必须取片段姿态当时的节长，不能取静止节长。跳跃落地与蓄力时身体压扁，片段里的发束各节随之缩到约 `0.89` 倍（灵梦整条短约 `0.9` 单位）；解算按静止节长保长时，算出的发束比画出的长，发尾在解算里砸到地面、发梢整节被放平，画面上却是悬在离地 `0.5` 处的发梢突然横甩，末骨一帧转 `34°`。改为每子步取片段节长后同一段每帧不超过 `3°`（`HairSimTest.squashedBodyShortensTheLock`）。查这类问题先把解算粒子高度与画出的骨枢轴高度并排打出来，二者不一致就是解算与绘制用的几何不同。
 - 压制持续压扁（`pinned_struggle`，`sy=0.640..0.683`）下的接地、压帽与贴地发束：`lore/author.py` 新增 `root_support: "body"` 仅按 `body_surface` 落地，避免帕秋莉长脸颊发或魔理沙辫子在未变形前压低整体包围盒把身体顶离地面；`placement_fit.json` 把魔理沙 `hat_follow` 枢轴下移至 `y=8.994`（低于头皮发盖顶 `10.61`），经 `headwear_press_tracks` 同步抬升 `position.y`（`+0.90..0.96`）、水平柔展（`1.07..1.09`）并保持水平柔压 `scale.y=0.41`（避免前倾压低帽墙导致头皮从帽带上方穿出）既保留尖帽轮廓又零穿头皮，同时在 `appendage_gate` 前编译以按实时压帽核对辫子净空；深压下魔理沙辫子、灵梦鬓发与帕秋莉长颊发须兼顾 `HairSim` 实时重力不沉地，橙双尾则锁住根骨零偏转（`root_keys=[0,0,0]`）并由 `seg_1..5` 外展摆动以杜绝尾根互穿与穿体。
+- 魔理沙辫根变细、露空与摇臀穿体：旧版 `placement-fit` 对 `braid_lock_root*`/`lobe_0` 做了 `taper`/`drape` 剪切，把辫根拉成细楔；另造外凸发包或圆管套既显异物又易在大摆角穿帽或露缝，而双骨线性蒙皮在 `boat_paddle_braid`／`hat_on` 大抬角下会把横向编织瓣拉薄成丝带。现直接保留刚性交错体素编织瓣（不另加发包／管套，跳过上段 `taper`/`drape`）配齐平鬓角贴片 `hair_temple_left/right`；并因 `rump_dance`／`rump_dance_aq` 的头片 `soft_head_slice_26..28_bend` 绕面心横摆 `+1.32` 单位而原版 `hand_right` 未随行，在 `lore/author.py:apply_rump_braid_follow` 为 `braid_root_follow: true` 的摇臀片段给 `hand_right` 补齐同高度头片平动与偏航跟随，令入发辫根随头片同摆而不被头部扫穿。
 
 ## 7. 检查方法
 

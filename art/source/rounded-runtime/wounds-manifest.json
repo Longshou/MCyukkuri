@@ -9,8 +9,8 @@
       "total_vertices": 100716
     },
     "marisa": {
-      "runtime_sha256": "9146587146c184f673b970a004ffd56aece87450d82deb767b9f9d76d4fba230",
-      "surface_sha256": "6c5b94d4241321f1660dafeb4c52ee6774c16c8fa0f9720df8136c3f268d05a5",
+      "runtime_sha256": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb",
+      "surface_sha256": "40500afef0deba58392673f9dafe79ceb7a78cba1c9bdc2af48c0af615f24cb2",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },
@@ -33,8 +33,8 @@
       "total_vertices": 100716
     },
     "marisa_tsumuri": {
-      "runtime_sha256": "1ed1b5b7f001f579dc3e5d3643c68a647ccc5fc2dc57250c71f90cf1e8313270",
-      "surface_sha256": "6caf0c0e34ce456169734744f7a14e9fd02106e8e7bb6c08ae175329ddf1c872",
+      "runtime_sha256": "e2173a3f1e5f2ba821fce5d52f39e018e2ef03117117bcf6d50546904c5ab21b",
+      "surface_sha256": "9ac1d66e95ac7f650861e2d03fafebec2336f25ee704bc7694b2faa9201d2a3d",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },

@@ -5,7 +5,8 @@ cuboids. These sections and a separately scaled face bring the silhouette closer
 provided round, big-eyed reference. Hair is fitted to the egg as short layered
 wraparound panels; canonical UVs, face textures and accessory shapes are reused.
 """
-import copy, math
+import copy, json, math
+from pathlib import Path
 from mesh_geometry import body_mesh, mesh
 
 SCALE=.24
@@ -178,6 +179,47 @@ def make(species,base_bb,base_rig,standard_names):
                 elements.append(e);groups.append('head')
             continue
         if kind in ['left','right']:
+            # Marisa's upper plaited root lobes come from the single hair-contact source of truth
+            # so house_marisa keeps the same alternating voxel plait under the brim instead of flat slices.
+            if species == 'marisa' and kind == 'right' and src['name'] in ('braid_lock_root', 'braid_lock_root_outer', 'braid_lock_lobe_0', 'braid_lock_core'):
+                lib = Path(__file__).resolve().parents[2]
+                hc = json.loads((lib/'body-standard/features/hair-contact/recipe.json').read_text(encoding='utf-8-sig'))
+                bs = json.loads((lib/'body-standard/recipe.json').read_text(encoding='utf-8-sig'))
+                asx, asy, _ = bs['attachment_scale']; fs = bs['front_scale']
+                pspec = next(p for p in hc['braid_plait_root']['marisa']['parts'] if p['name'] == src['name'])
+                pc = [pspec['center'][0]/asx, pspec['center'][1]/asy, pspec['center'][2]/fs]
+                ps = [pspec['size'][0]/asx, pspec['size'][1]/asy, pspec['size'][2]/fs]
+                u0, v0, u1, v1 = [float(v) for v in pspec['uv']]
+                rot = list(pspec.get('rotation', [0, 0, 0]))
+                if src['name'] == 'braid_lock_core':
+                    # Keep lower core slices for braid_1..5, then place the angled upper root core at the top.
+                    lo, hi = src['from'][1], min(src['to'][1], 6.45)
+                    count = max(1, math.ceil((hi - lo) * SCALE / HAIR_LAYER_HEIGHT))
+                    for i in range(count):
+                        e = cropped_slice(src, lo + (hi - lo) * i / count, lo + (hi - lo) * (i + 1) / count)
+                        e['name'] = src['name'] + f'_house_fit_{i}'
+                        cy = (e['from'][1] + e['to'][1]) / 2 * SCALE + SIDE_OFFSET_Y
+                        for key in ['from', 'to', 'origin']:
+                            if key in e: e[key] = transform_side_point(e[key], cy)
+                        elements.append(e); groups.append('hand_right')
+                    idx = count
+                else:
+                    idx = 0
+                cy = pc[1] * SCALE + SIDE_OFFSET_Y
+                center = transform_side_point(pc, cy)
+                hx, hy, hz = ps[0]*SCALE/2, ps[1]*SCALE/2, ps[2]*SCALE/2
+                e = copy.deepcopy(src)
+                e.update(
+                    name=f"{src['name']}_house_fit_{idx}",
+                    origin=center,
+                    rotation=rot,
+                    faces={f: {'uv': [u0, v0, u1, v1], 'texture': 0}
+                           for f in ('north', 'east', 'south', 'west', 'up', 'down')},
+                )
+                e['from'] = [round(center[0]-hx, 9), round(center[1]-hy, 9), round(center[2]-hz, 9)]
+                e['to'] = [round(center[0]+hx, 9), round(center[1]+hy, 9), round(center[2]+hz, 9)]
+                elements.append(e); groups.append('hand_right')
+                continue
             # Fit long side locks like the DOS recipe, but keep short house tips.
             lo,hi=src['from'][1],src['to'][1]
             count=max(1,math.ceil((hi-lo)*SCALE/HAIR_LAYER_HEIGHT))
