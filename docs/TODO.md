@@ -9,6 +9,7 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 美术：魔理沙辫根加粗（方案与预览） | `.worktrees/wp-marisa-braid-root` | standards/yukkuri-library/characters/marisa*, braid sources |
+| J7 叫醒：温柔／粗暴叫醒与被叫醒衔接 | `.worktrees/wp-j7-wake-up` | social/ sleep & yield code, museum scenes |
 
 ## 计划与优先级（12-05）
 
