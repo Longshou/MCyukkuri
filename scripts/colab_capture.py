@@ -134,7 +134,7 @@ def build_capture_args(args, parser):
 def build_demo_args(args, parser):
     if args.step < 1 or args.fps < 1 or not math.isfinite(args.max_seconds) or args.max_seconds <= 0:
         parser.error('--step, --fps and --max-seconds must be positive')
-    if any(not math.isfinite(v) for v in args.follow_offset):
+    if args.follow_offset is not None and any(not math.isfinite(v) for v in args.follow_offset):
         parser.error('--follow-offset requires finite numbers')
     if args.topic and len(args.scenes) != 1:
         parser.error('--topic accepts exactly one scene')
@@ -147,7 +147,7 @@ def build_demo_args(args, parser):
 
     cmd = [
         '--camera', args.camera,
-        '--follow-offset', *(str(v) for v in args.follow_offset),
+        *(('--follow-offset', *(str(v) for v in args.follow_offset)) if args.follow_offset is not None else ()),
         '--step', str(args.step),
         '--fps', str(args.fps),
         '--max-seconds', str(args.max_seconds),
@@ -214,7 +214,7 @@ def main():
     p_demo = sub.add_parser('demo', help='Run scripts/demo_record.py on Colab and download to .local/previews/demo-<scene>/')
     add_common_flags(p_demo)
     p_demo.add_argument('--camera', choices=('auto', 'vantage'), default='auto')
-    p_demo.add_argument('--follow-offset', type=float, nargs=3, default=list(demo_record.DEFAULT_FOLLOW_OFFSET),
+    p_demo.add_argument('--follow-offset', type=float, nargs=3, default=None,
                         metavar=('LEFT', 'UP', 'FRONT'))
     p_demo.add_argument('--step', type=int, default=demo_record.CAPTURE_STEP)
     p_demo.add_argument('--fps', type=int, default=20)

@@ -63,5 +63,7 @@ public final class SpeechTiming {
         return priority == 0 ? 200 : priority == 1 ? 120 : 30 + duration / 2;
     }
     public long end() { return end; }
+    /** Whether an ordinary line (below the urgent rank of cries, 3) is still being said. */
+    public boolean ordinaryRunning(long now) { return now < end && priority < 3; }
     public void interrupt() { start = end = next = quiet = 0; priority = -1; }
 }

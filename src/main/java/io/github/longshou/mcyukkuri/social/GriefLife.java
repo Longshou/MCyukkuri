@@ -20,9 +20,11 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.Locale;
 import java.util.UUID;
@@ -49,8 +51,12 @@ public final class GriefLife {
     private int chance;
     private boolean decided;
     private YukkuriEntity challenger, protectedChild;
+    /** The endangered children she tries one after another when the taunt begins; the one the hunter takes up becomes {@link #protectedChild}. */
+    private List<YukkuriEntity> endangeredChildren = List.of();
     private int protectTicks, tauntTicks;
     private long unseenSince;
+    /** The hunter she last drew onto herself (a diversion); while {@link #sacrificeWait} runs that was her choice for this danger. */
+    private UUID drawn;
     private boolean protecting;
     /** Set when {@link #consider} defers to a carry flight; {@link #clock} reconsiders once that flight actually bound and ended,
      *  or after {@link #PENDING_CARRY_GRACE} ticks if it never bound at all (a goal-arbitration miss, not a real attempt). */
@@ -65,6 +71,11 @@ public final class GriefLife {
     /** A deferred carry turn that never binds within this many ticks (goal arbitration missed it) is given up on, not waited out forever. */
     private static final int PENDING_CARRY_GRACE = 10;
     public boolean protecting() { return challenger != null; }
+    /**
+     * She drew this hunter off her young onto herself (a taunt it took up) and is still within the wait that follows it: drawing it
+     * off was her one choice for this danger, so her flight leads it away and does not turn back to gather the young it was after.
+     */
+    public boolean drew(LivingEntity threat) { return threat != null && sacrificeWait > 0 && threat.getUUID().equals(drawn); }
     public String activity() { return protecting ? (tauntTicks > 0 ? Behaviors.PROTECT_TAUNT : Behaviors.PROTECT_APPROACH) : null; }
 
     public GriefLife(YukkuriEntity entity) { this.entity = entity; }
@@ -151,7 +162,7 @@ public final class GriefLife {
             if (!protecting) {
                 // Approaching but not yet taunting: give up if it drags on, the predator died, or it stopped hunting anything (observable; never reads its target).
                 if (++protectTicks > 40 || !challenger.isAlive() || !challenger.predator().active()) {
-                    challenger = protectedChild = null; decision = "approach_unavailable";
+                    challenger = protectedChild = null; endangeredChildren = List.of(); decision = "approach_unavailable";
                 }
             }
             return;
@@ -184,7 +195,7 @@ public final class GriefLife {
             entity.setPanicTicks(0);
             return true;
         }
-        entity.family().carry().startFlight(cause, threat);
+        if (!drew(threat)) entity.family().carry().startFlight(cause, threat);
         return false;
     }
 
@@ -204,8 +215,16 @@ public final class GriefLife {
             danger = "none"; decision = "waiting"; chance = 0; decided = false;
             return false;
         }
-        var remembered = entity.component(YukkuriComponents.COMPANION_MEMORY).nearest(CompanionMemory.Relation.CHILD);
-        if (remembered == null || !menaces(hunter, remembered)) {
+        // Every remembered child the hunter menaces, nearest first (a parent of several young remembers each): she tries them in turn, not only the nearest.
+        CompanionMemory.Entry remembered = null;
+        var endangered = new ArrayList<YukkuriEntity>();
+        for (var entry : entity.component(YukkuriComponents.COMPANION_MEMORY).all(CompanionMemory.Relation.CHILD)) {
+            if (!menaces(hunter, entry) || !(level().getEntity(entry.id()) instanceof YukkuriEntity kid) || !kid.isAlive()) continue;
+            if (remembered == null) remembered = entry;
+            endangered.add(kid);
+        }
+        if (remembered == null) {
+            // A dead or unloaded entry must not lock out a later, still-living sibling under the same predator (M4): none is endangered now.
             danger = "none"; decision = "waiting"; chance = 0; decided = false;
             return false;
         }
@@ -217,12 +236,7 @@ public final class GriefLife {
             danger = "none"; decision = "carry_turn"; chance = 0; decided = false;
             return false;
         }
-        // Resolve the live remembered child before touching decidedDangers: a dead or unloaded entry must not lock out a later,
-        // still-living sibling under the same predator (M4).
-        if (!(level().getEntity(remembered.id()) instanceof YukkuriEntity child) || !child.isAlive()) {
-            danger = "none"; decision = "waiting"; chance = 0; decided = false;
-            return false;
-        }
+        var child = endangered.getFirst();
         var dangerKey = new Danger(hunter.getUUID(), remembered.id());
         danger = "#" + hunter.getId() + "->child#" + remembered.id();
         physicalBlock = protectBlock();
@@ -243,7 +257,7 @@ public final class GriefLife {
             GameplayLog.event(entity, "grief", "protection diversion refused predator={} child={} chance={}", hunter.getUUID(), remembered.id(), chance);
             return false;
         }
-        challenger = hunter; protectedChild = child; protectTicks = tauntTicks = 0; unseenSince = 0;
+        challenger = hunter; protectedChild = child; endangeredChildren = endangered; protectTicks = tauntTicks = 0; unseenSince = 0;
         entity.life().personality().decided("protect_child");
         decision = "approaching"; decided = true;
         GameplayLog.event(entity, "grief", "protection approach predator={} child={} chance={}", hunter.getUUID(), remembered.id(), chance);
@@ -291,8 +305,13 @@ public final class GriefLife {
             if (seen) unseenSince = 0;
             else if (unseenSince == 0) unseenSince = entity.level().getGameTime();
             if (decision.equals("diverted")) {
-                // The frightened puff holds until its clip's own flee beat (its nerve gives as it glances away), then it runs.
-                if (++tauntTicks >= tauntHoldTicks()) { entity.fleeFrom(challenger); protectTicks = 160; }
+                // The frightened puff holds until its clip's own flee beat (its nerve gives as it glances away), then it runs: away from
+                // the hunter without passing where her child stands, so the chase she drew goes with her (the den lead-away's own shield).
+                if (++tauntTicks >= tauntHoldTicks()) {
+                    entity.status().reactions().threat().flight().shield(challenger, protectedChild);
+                    entity.fleeFrom(challenger);
+                    protectTicks = 160;
+                }
                 return;
             }
             // Ground distance: a hunter stooping at the child is 4-5 blocks above the defender, and the puff must still reach it.
@@ -304,7 +323,13 @@ public final class GriefLife {
             SurfaceApproach.halt(entity);
             SurfaceApproach.face(entity,SurfaceApproach.yaw(entity.position(),challenger.position()));
             boolean first = ++tauntTicks == 1;
-            boolean diverts = challenger.predator().divert(entity,protectedChild);
+            // She cannot know which child the hunter is after (it is not hers to read): the one it answers to is found by trying each.
+            boolean diverts = false;
+            for (var kid : endangeredChildren) {
+                if (!kid.isAlive() || !challenger.predator().divert(entity, kid)) continue;
+                protectedChild = kid; diverts = true;
+                break;
+            }
             if (first) {
                 decision = "taunting";
                 // The one who draws the predator off says so ("I'll lead it away, run!"); a taunt it ignores is only the puff at it.
@@ -312,7 +337,7 @@ public final class GriefLife {
                 GameplayLog.event(entity,"grief","protection taunt predator={} child={} distance={}",challenger.getUUID(),protectedChild.getUUID(),entity.distanceTo(challenger));
             }
             if (diverts) {
-                decision = "diverted"; sacrificeWait = 3600;
+                decision = "diverted"; sacrificeWait = 3600; drawn = challenger.getUUID();
                 Performances.play(challenger, "anger.protect_angered", Facts.of("protect_angered"));
                 int affinity = YukkuriWorldData.get(level()).affinity(protectedChild.getUUID(),entity.getUUID());
                 var t = protectedChild.life().personality().temperament();
@@ -331,7 +356,7 @@ public final class GriefLife {
                 decision = "interrupted";
                 GameplayLog.event(entity,"grief","protection interrupted ticks={} predator={} child={}",protectTicks,challenger==null?null:challenger.getUUID(),protectedChild==null?null:protectedChild.getUUID());
             }
-            challenger = protectedChild = null; protecting = false; tauntTicks = 0; unseenSince = 0;
+            challenger = protectedChild = null; endangeredChildren = List.of(); protecting = false; tauntTicks = 0; unseenSince = 0;
             entity.getNavigation().stop();
         }
     }

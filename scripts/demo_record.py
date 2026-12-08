@@ -565,6 +565,14 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
             register_actor(uid, species)
 
             if cat == 'speech':
+                if msg.strip().startswith('line cut '):
+                    # The body's running line was interrupted (YukkuriEntity#interruptSpeech): its subtitle ends here.
+                    for prev in reversed(speeches):
+                        if prev['actor'] == uid:
+                            if prev['end_tick'] > t:
+                                prev['end_tick'] = max(prev['tick'] + 1, t)
+                            break
+                    continue
                 sm = SPEECH_RE.match(msg.strip())
                 if sm:
                     event, line_id, key, until_str, tier, shown = sm.groups()
@@ -1160,7 +1168,7 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
     )
 
 
-def run_capture(source, scene_id, first, last, step, args, follow_schedule=(), follow_extra=None):
+def run_capture(source, scene_id, first, last, step, args, follow_schedule=(), follow_extra=None, follow_offset=None):
     """Run capture_museum.py --smoke-commands --sample-window and return its output directory."""
     cmd = [
         sys.executable, str(source / 'scripts/capture_museum.py'),
@@ -1184,7 +1192,8 @@ def run_capture(source, scene_id, first, last, step, args, follow_schedule=(), f
     elif follow_schedule:
         for sched_tick, selector in follow_schedule:
             cmd += ['--follow-at', str(sched_tick), selector]
-        cmd += ['--follow-offset', *(str(v) for v in args.follow_offset)]
+        offset = follow_offset if follow_offset is not None else DEFAULT_FOLLOW_OFFSET
+        cmd += ['--follow-offset', *(str(v) for v in offset)]
         if follow_extra:
             cmd += ['--follow-extra', follow_extra]
     cmd.append(scene_id)
@@ -1233,14 +1242,14 @@ def main(argv=None):
                     help='Camera mode: auto follows the acting pet up close; vantage keeps the fixed scene camera')
     ap.add_argument('--list-cameras', action='store_true',
                     help='Print the camera mode each named scene would record with, then exit (no capture)')
-    ap.add_argument('--follow-offset', type=float, nargs=3, default=list(DEFAULT_FOLLOW_OFFSET),
+    ap.add_argument('--follow-offset', type=float, nargs=3, default=None,
                     metavar=('LEFT', 'UP', 'FRONT'),
-                    help='Entity-local close-up follow camera offset in blocks (default -0.45 0.56 1.60)')
+                    help='Entity-local close-up follow camera offset in blocks (default scene capture.offset or -0.45 0.56 1.60)')
     args = ap.parse_args(argv)
 
     if args.step < 1 or args.fps < 1 or not math.isfinite(args.max_seconds) or args.max_seconds <= 0:
         ap.error('--step, --fps and --max-seconds must be positive')
-    if any(not math.isfinite(v) for v in args.follow_offset):
+    if args.follow_offset is not None and any(not math.isfinite(v) for v in args.follow_offset):
         ap.error('--follow-offset requires finite numbers')
     if args.reuse and len(args.scenes) != 1:
         ap.error('--reuse accepts exactly one scene')
@@ -1279,8 +1288,9 @@ def main(argv=None):
             print(f'{sid}: camera: {camera["line"]}', flush=True)
             if camera['mode'] == 'vantage' and args.camera != 'vantage':
                 print(f'WARNING: {sid} has no followable subject; the static vantage camera may miss the action', flush=True)
+            offset = args.follow_offset if args.follow_offset is not None else (getattr(scene, 'capture', None) or {}).get('offset', DEFAULT_FOLLOW_OFFSET)
             cap_dir = run_capture(source, sid, first, last, args.step, args, follow_schedule=schedule,
-                                 follow_extra=camera.get('extra'))
+                                 follow_extra=camera.get('extra'), follow_offset=offset)
 
         # Locate view directory inside capture run (exact scene ID, or first matching view subdir).
         candidates = [cap_dir / sid] if (cap_dir / sid / 'frames.json').is_file() else sorted(

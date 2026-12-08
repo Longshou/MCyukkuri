@@ -104,7 +104,7 @@ final class StruckResponse implements MotorOwner {
                 startFlight(danger);
                 body.struckReaction(EcologyPresentation.action(Behaviors.NEST_PRESS), "teary",
                         ReactionSpeech.struck(StruckStance.SEAL, loss > 0, false, false), 20, danger);
-            } else startRetreat(danger, ReactionSpeech.struck(StruckStance.SEAL, loss > 0, false, false));
+            } else startRetreat(danger, ReactionSpeech.struck(StruckStance.SEAL, loss > 0, false, false), loss > 0);
             GameplayLog.event(body, "threat", "struck stance=SEAL attacker={} loss={}", danger.getUUID(), loss);
             return StruckStance.SEAL;
         }
@@ -247,14 +247,14 @@ final class StruckResponse implements MotorOwner {
         return danger instanceof YukkuriEntity peer && peer.profile().dangerToYukkuri() ? 1 : .6f;
     }
 
-    private String startledFace() {
-        return body.newbornStage() ? "cry" : body.body().weak() ? "teary" : "surprise";
+    private String startledFace(boolean hurt) {
+        return body.newbornStage() ? "cry" : body.body().weak() || hurt ? "teary" : "surprise";
     }
 
-    private void startRetreat(LivingEntity danger, String line) {
+    private void startRetreat(LivingEntity danger, String line, boolean hurt) {
         int ticks = startFlight(danger);
         if (body.status().reactions().threat().airEscape(danger)) body.predator().withdraw(danger);
-        body.struckReaction(YukkuriAction.STARTLE, startledFace(), line, ticks, danger);
+        body.struckReaction(YukkuriAction.STARTLE, startledFace(hurt), line, ticks, danger);
     }
 
     /** Its own owner struck it and its own nest is in reach with the way clear of the owner: it goes home rather than bolting. */
@@ -265,7 +265,7 @@ final class StruckResponse implements MotorOwner {
         homeAt = body.level().getGameTime();
         body.setLastHurtByMob(danger);
         body.mind().feeling().frightened(threatPower(danger));
-        body.struckReaction(YukkuriAction.STARTLE, startledFace(), ReactionSpeech.struck(StruckStance.FLEE, hurt, false, false), 20, danger);
+        body.struckReaction(YukkuriAction.STARTLE, startledFace(hurt), ReactionSpeech.struck(StruckStance.FLEE, hurt, false, false), 20, danger);
         return true;
     }
 
@@ -280,7 +280,7 @@ final class StruckResponse implements MotorOwner {
     void flee(LivingEntity danger, boolean hurt) {
         String line = hurt && (body.newbornStage() || danger == null)
                 ? "wounded" : ReactionSpeech.struck(StruckStance.FLEE, hurt, false, false);
-        startRetreat(danger, line);
+        startRetreat(danger, line, hurt);
     }
 
     /** Every end of a stance goes through here; a lead away says how it ended (the one line the scene and the log read). */

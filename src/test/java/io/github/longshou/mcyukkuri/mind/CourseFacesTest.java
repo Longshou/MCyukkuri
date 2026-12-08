@@ -30,11 +30,11 @@ class CourseFacesTest {
     }
 
     @Test void characterPicksBetweenTheLooksOfAStage() {
-        // The timid one cries after a fright where the bold one stays wary; the bold one is startled where the timid is horrified.
+        // The timid one cries after a fright where the bold one stays wary; the bold one wears tense dread (afraid) where the timid is horrified.
         assertEquals("teary", CourseFaces.face(Kind.TERROR, Stage.EASING, 1));
         assertEquals("confused_small", CourseFaces.face(Kind.TERROR, Stage.EASING, 0));
         assertEquals("horrified", CourseFaces.face(Kind.TERROR, Stage.PEAK, 1));
-        assertEquals("surprise", CourseFaces.face(Kind.TERROR, Stage.PEAK, 0));
+        assertEquals("afraid", CourseFaces.face(Kind.TERROR, Stage.PEAK, 0));
         assertEquals("cry", CourseFaces.face(Kind.GRIEF, Stage.PEAK, 1));
         assertEquals("teary", CourseFaces.face(Kind.GRIEF, Stage.PEAK, .3f));
         assertEquals("teary", CourseFaces.face(Kind.GRIEF, Stage.EASING, .8f));

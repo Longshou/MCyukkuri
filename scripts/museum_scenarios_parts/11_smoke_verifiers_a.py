@@ -941,6 +941,72 @@ _HUNT_NOT_TEARY = [r'\[predator\][^\n]* beat=\w+ face=(?:teary\w*|surprise|happy
 _smoke('sacrifice', 1200, [r'\[grief\][^\n]* protection diverted [^\n]*response=protect_child_worry',
                            r'\[predator\][^\n]* beat=predator_chase face=(?:angry_stare|down_angry|angry) line=none'],
        forbid=_HUNT_NOT_TEARY)
+# A parent with no nest and one young at hand (user 12-08: one scene per situation): the hunter takes off at the young on entry, she lifts
+# it, picks a refuge by her own look at the ground (open ground away from the hunter, or the grass clump), runs there, sets it down and
+# stays low beside it until the danger is out of her senses; the hunter's real strikes may end it.
+_SACRIFICE_FLIGHT_FORBID = [r'\[family\][^\n]* carry flight refuge none\b', r'\[family\][^\n]* carry set down started reason=no_home\b',
+                            r'\[family\][^\n]* carry put down forced\b', r'\[family\][^\n]* cause=carry_release_blocked\b',
+                            r'\[family\][^\n]* beat=\w+ face=(\w+) declared=(?!\1\b)']
+_SACRIFICE_FLIGHT_OPEN = [r'\[predator\] remilia [^\n]* prey selected target=',
+                          r'\[family\][^\n]*carry flight choice [^\n]*gather=true',
+                          r'\[family\][^\n]*carry pickup hold=\w+ purpose=PROTECT\b']
+# carry: the hunter's quarry is the baby in front of her; lifted into her mouth it is no prey, the dash ends, and the spent hunter (under
+# the 30 a new hunt needs) bites nobody while she carries it away.
+_CARRY_FAMILY = '(?:%s)' % '|'.join(_uuid_text('sacrifice_carry', slot) for slot in ('parent', 'baby'))
+# Closure (both scenes): once the hunter is out of the mother's senses and her fright has eased, she settles the family alarm (the relief line).
+_smoke('sacrifice_carry', 1800, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carry flight refuge kind=away\b',
+                                 r'\[family\][^\n]*carry flight refuge kind=away\b[\s\S]*\[family\][^\n]*carry set down started reason=reached_nest\b',
+                                 r'\[family\][^\n]*carry flight hide begun kind=open\b',
+                                 rf'\[predator\] remilia [^\n]* pursuit ended; prey={_uuid_text("sacrifice_carry", "baby")} prey_alive=true lost=false',
+                                 rf'\[threat\][^\n]*uuid={_uuid_text("sacrifice_carry", "parent")} [^\n]*family alarm settled\b'],
+       forbid=[*_SACRIFICE_FLIGHT_FORBID, rf'\[predator\] remilia [^\n]*(?:prey bite|combat strike) target=#\d+ uuid={_CARRY_FAMILY}\b',
+               r'\[predator\] remilia [^\n]* play nip n='])
+_smoke('sacrifice_hide', 2400, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carry flight refuge kind=cover\b',
+                                r'\[family\][^\n]*carry set down started reason=reached_nest\b',
+                                r'\[family\][^\n]*carry flight hide begun kind=cover\b[^\n]*young_covered=[1-9]',
+                                r'\[family\][^\n]*carry flight bound end reason=(?:hid_out|found|danger_gone) leg=HIDE\b',
+                                rf'\[threat\][^\n]*uuid={_uuid_text("sacrifice_hide", "parent")} [^\n]*family alarm settled\b'],
+       forbid=_SACRIFICE_FLIGHT_FORBID)
+# lure: once she has drawn the hunter onto herself she leads it away: no carry choice of hers runs again for that danger (round 2 fired
+# leaves-child calls and ran her back onto the child), and she never comes back within 1.5 blocks of the child while it chases her.
+_LURE_MOTHER, _LURE_CHILD = _uuid_text('sacrifice_lure', 'parent'), _uuid_text('sacrifice_lure', 'child')
+_smoke('sacrifice_lure', 1200, [r'\[grief\][^\n]* protection diverted [^\n]*response=protect_child_worry',
+                                r'\[predator\][^\n]* beat=predator_chase face=(?:angry_stare|down_angry|angry) line=none'],
+       forbid=[*_HUNT_NOT_TEARY,
+               rf'uuid={_LURE_MOTHER}\b[^\n]* protection diverted [\s\S]*uuid={_LURE_MOTHER}\b[^\n]* carry flight (?:bound|leaves child)\b'])
+
+
+def _lure_keeps_off(window, trace):
+    """After the divert (plus the taunt's hold, 60 ticks) and while the mother lives, she never steps back onto the child: no step of
+    hers ends within 1.5 blocks of where the child stood and nearer to it than before. The child's own flight is not counted (a child
+    that ran to her before the taunt may flee the same predator the same way)."""
+    diverted = re.search(rf'uuid={_LURE_MOTHER} t=(\d+)[^\n]* protection diverted', window)
+    if not diverted:
+        return None
+    start = int(diverted[1]) + 60
+    died = re.search(rf'uuid={_LURE_MOTHER} t=(\d+)[^\n]* death settled', window)
+    end = int(died[1]) if died else math.inf
+    frames = {}
+    for line in trace:
+        row = json.loads(line.split('[trace] ', 1)[1])
+        if row['k'] == 'st' and row['u'] in (_LURE_MOTHER, _LURE_CHILD) and start <= row['t'] < end:
+            frames.setdefault(row['t'], {})[row['u']] = row['st']['p']
+    def apart(mother, child):
+        return math.hypot(mother[0] - child[0], mother[2] - child[2])
+    previous = None
+    for t in sorted(frames):
+        pair = frames[t]
+        if len(pair) != 2:
+            continue
+        if previous is not None:
+            mother, child = previous[_LURE_MOTHER], previous[_LURE_CHILD]
+            after = apart(pair[_LURE_MOTHER], child)
+            if after < 1.5 and after < apart(mother, child) - .05:
+                return f'the luring mother came back onto the child at t={t}'
+        previous = pair
+
+
+next(s for s in S if s.id == 'sacrifice_lure').smoke.update(verify=_lure_keeps_off, verify_trace=True)
 _smoke('pred_range', 1800, [r'\[predator\] flandre [^\n]* prey selected [^\n]* distance=(?:4[2-9]|5[0-4])\.',
                             r'\[predator\] flandre [^\n]* prey bite [^\n]* accepted=true',
                             r'\[predator\] flandre [^\n]* prey bite [^\n]* alive=false',

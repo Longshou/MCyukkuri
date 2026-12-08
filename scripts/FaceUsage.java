@@ -32,6 +32,16 @@ class FaceUsage {
         }
         if(tree instanceof IdentifierTree id) return owner.types.getOrDefault(id.getName().toString(),fieldTypes.get(id.getName().toString()));
         if(tree instanceof MemberSelectTree m) return m.getExpression().toString().equals("YukkuriAction") ? Boolean.FALSE : fieldTypes.get(m.getIdentifier().toString());
+        // A call's type is its declared return type when every same-named method agrees (e.g. y.panicFace() is a String).
+        if(tree instanceof MethodInvocationTree invocation) {
+            Boolean type=null;
+            for(var method:methods) if(method.tree.getName().contentEquals(name(invocation)) && method.tree.getReturnType()!=null) {
+                boolean string=method.tree.getReturnType().toString().equals("String");
+                if(type!=null && type!=string) return null;
+                type=string;
+            }
+            return type;
+        }
         return null;
     }
     static boolean fits(Call call,List<? extends VariableTree> params) {

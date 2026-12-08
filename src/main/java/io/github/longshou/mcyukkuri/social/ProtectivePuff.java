@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * A parent's protective puff (docs/FEATURES.md, user 2026-11-04): on one accepted hit, every recognised parent of the
@@ -39,7 +40,9 @@ public final class ProtectivePuff {
     }
 
     private static boolean puff(YukkuriEntity parent, YukkuriEntity victim, Entity attacker) {
-        if (!able(parent) || parent == victim && !youngNear(parent) || !draw(parent, victim, attacker)) return false;
+        // A parent leading this hunter away from her young (GriefLife#drew) runs on; stopping to puff would hold the chase by them.
+        if (!able(parent) || parent == victim && !youngNear(parent) || attacker instanceof LivingEntity hunter && parent.grief().drew(hunter)
+                || !draw(parent, victim, attacker)) return false;
         parent.getLookControl().setLookAt(attacker, 30, 30);
         Performances.play(parent, "anger.protect_taunt", Facts.of("protect_taunt"));
         Provocation.puffAt(parent, attacker);
@@ -65,7 +68,8 @@ public final class ProtectivePuff {
 
     /** Alive and able to answer while riding, holding or standing: this response never moves the body. A broken (非油症) mind answers nothing. */
     private static boolean able(YukkuriEntity parent) {
-        return parent.isAlive() && !parent.body().dying() && !parent.inert() && !parent.life().isSleeping() && !parent.mind().nonYukkuri();
+        return parent.isAlive() && !parent.body().dying() && !parent.inert() && !parent.life().isSleeping()
+                && !parent.mind().nonYukkuri() && !parent.grief().protecting();
     }
 
     private ProtectivePuff() {}

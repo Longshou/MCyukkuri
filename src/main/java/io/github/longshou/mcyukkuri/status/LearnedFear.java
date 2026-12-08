@@ -45,7 +45,8 @@ public final class LearnedFear {
                 body -> body!=victim && body!=holder && eligible(body) && !body.operations().active()
                         && body.distanceToSqr(victim)<=WITNESS_RANGE*WITNESS_RANGE
                         && body.hasLineOfSight(victim) && body.hasLineOfSight(holder))) {
-            if (remember(witness, victim, holder, incident)) witness.showReaction("afraid","afraid",FaceTier.Tier.SHORT, holder);
+            if (remember(witness, victim, holder, incident))
+                witness.showReaction(witness.isPanicking() ? witness.panicFace() : "afraid", "afraid", FaceTier.Tier.SHORT, holder);
         }
     }
 

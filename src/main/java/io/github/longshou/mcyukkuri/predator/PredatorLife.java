@@ -179,6 +179,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean retaliation;
     private Pass pass = Pass.APPROACH;
     private int passTicks, lastHit = -SWOOP_GAP, hits, restTicks, pendingRest, unseenTicks;
+    /** Where the hunter last made out its prey: prey hidden in cover that it cannot make out ({@link PreyEyes#seen}) is looked for there, not where it really stands. */
+    private Vec3 madeOut;
+    private YukkuriEntity madeOutPrey;
     /** Stoops since the last landed bite that pulled away without one; each one moves the next approach to the other side. */
     private int missedStoops;
     private String restReason = "";
@@ -234,6 +237,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     public static void resetAlerts() { ALERTED.clear(); }
     public static void forget(Set<UUID> ids) { for (UUID id : ids) ALERTED.remove(id); }
     public boolean active() { return task != Task.NONE; }
+    /** True while actively pursuing prey (takeoff, chase, dive), separate from feeding/scavenging. */
+    public boolean pursuing() { return task.pursuit(); }
     @Override public String ownerId() { return Behaviors.PREDATOR_CLEAR_PAD; }
     public Order order() { return obedient() && validCommander() ? order : Order.NATURAL; }
     public String activity() {
@@ -1570,7 +1575,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private void start() {
         if (task != Task.CLEAR_PAD) endPadPush();
-        ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0;
+        ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0; madeOutPrey = null;
         playful = false; playNips = 0; nipPlayful = false; nipWatchTicks = -1;
         playMove = lastPlayMove = null; swatTicks = -1; swatHit = false; pinGrounded = false;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
@@ -2388,13 +2393,20 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 "stoop ended reason={} prey={} feet={} mouth={} contactGoal={} water={} energy={}", () -> new Object[]{reason, target.getUUID(),
                 animal.position(), MouthPlacement.position(animal), goal, animal.isInWaterOrBubble(), animal.life().energy()});
     }
+    /** The point the hunter flies at: its prey where it stands while it makes the prey out, else where it last did. */
+    private Vec3 aim(YukkuriEntity target) {
+        if (madeOutPrey != target || PreyEyes.seen(animal, target)) { madeOutPrey = target; madeOut = target.position(); }
+        return madeOut;
+    }
     /** Chase and attack as repeated runs: climb above the target, stoop, bite once, pull away, circle back. */
     private void swoop() {
         YukkuriEntity target = prey;
-        Vec3 at = target.position();
+        Vec3 at = aim(target);
         double dx = at.x - animal.getX(), dz = at.z - animal.getZ(), horizontal = dx * dx + dz * dz;
         passTicks++;
-        animal.getLookControl().setLookAt(target, 30, 30);
+        // Prey it cannot make out is looked for where it was last seen; the head does not track the hidden body.
+        if (PreyEyes.seen(animal, target)) animal.getLookControl().setLookAt(target, 30, 30);
+        else animal.getLookControl().setLookAt(at.x, at.y, at.z, 30, 30);
         boolean cooled = ticks - lastHit >= SWOOP_GAP;
         // A pin phase that ended on the ground without its own release (an interrupt) takes off again; a pin still
         // choosing its pounce on foot keeps walking.
@@ -2430,7 +2442,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 fly(aim.add(0, height, 0), 1.2);
                 if (task != Task.CHASE || prey != target) return;
                 boolean high = animal.getY() >= at.y + Math.min(height, 2.5) - .3;
-                if (cooled && animal.hasLineOfSight(target)
+                if (cooled && animal.hasLineOfSight(target) && PreyEyes.seen(animal, target)
                         && (horizontal < 36 && (high || passTicks > 60) || horizontal < 9 && height < 2)) {
                     setPass(Pass.STOOP);
                     // The first landed contact is always the nip; every stoop after it picks its own move.
@@ -2925,7 +2937,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Prey out of sight for a real interval is lost; any sight of it starts the count again. */
     private boolean lostPrey() {
         if (ticks % 5 != 0) return false;
-        unseenTicks = animal.hasLineOfSight(prey) ? 0 : unseenTicks + 5;
+        unseenTicks = animal.hasLineOfSight(prey) && PreyEyes.seen(animal, prey) ? 0 : unseenTicks + 5;
         return unseenTicks > PerchScore.lostAfter(animal.life().personality().trait(Trait.BOLDNESS));
     }
     private void phase(Task next) {

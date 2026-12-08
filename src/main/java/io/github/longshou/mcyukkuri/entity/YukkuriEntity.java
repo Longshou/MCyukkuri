@@ -667,6 +667,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void frightenFrom(YukkuriEntity threat) {
         if(level().isClientSide||!isAlive()||life.isSleeping()||status.reactions().threat().holdingStance())return;
         if(grief.protecting())return;
+        // Carried by its parent, held still for her lift, or lying low with its young or beside its hiding parent (ParentCarry): a
+        // fright pulse does not make it bolt (it cannot, or it would give them away); a blow still does.
+        if(family.carry().lyingLow()||ParentCarry.bracingForPickup(this)||ParentCarry.carriedByParent(this))return;
         if(myon.confront(threat))return; // a brave Myon turns on the threat instead of bolting
         fleeFrom(threat);
     }
@@ -683,6 +686,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             return;
         }
         interrupt(Interrupt.FRIGHT);
+        // A body that bolts stops the ordinary line it was saying (T4); a cry it just raised (rank 3 and up) stays.
+        if (speechTiming.ordinaryRunning(level().getGameTime())) interruptSpeech();
         setLastHurtByMob(threat);panicTicks=100;
         mind.feeling().fledFrom(threat);
         if (threat instanceof YukkuriEntity peer) cannibalism.fledFrom(peer);
@@ -1457,11 +1462,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (decorative) decorate();
         return true;
     }
-    /** The face flight itself shows: a newborn cries, a weak body tears up, anyone else is startled. */
-    public String panicFace() { return newbornStage() ? "cry" : body().weak() ? "teary" : "surprise"; }
+    /** The face flight itself shows: a newborn cries, a weak body tears up, a body in real terror (a predator's full fright at its onset
+     *  or peak) shows dread, anyone else is startled. */
+    public String panicFace() { return newbornStage() ? "cry" : body().weak() ? "teary" : mind.feeling().terrified() ? "horrified" : "surprise"; }
 
     /** Stop the speech already projected to clients, including a recording longer than its subtitle. */
     public void interruptSpeech() {
+        long now = level().getGameTime();
+        // The trace records the cut beside the spoken line, so a recording ends the line's subtitle where the client's ends.
+        if (StatusEvents.trace() && now < speechTiming.end()) GameplayLog.event(this, "speech", "line cut until={}", speechTiming.end());
         dropTurnSpeech();
         pendingSpeech = null;
         pendingSpeechTicks = 0;

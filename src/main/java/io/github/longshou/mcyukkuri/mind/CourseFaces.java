@@ -28,7 +28,7 @@ final class CourseFaces {
         new Row(Kind.GRIEF, Stage.FADING, "pursed", null, 0),
         new Row(Kind.PARTING, Stage.PEAK, "teary", "cry", STRONG),
         new Row(Kind.PARTING, Stage.EASING, "side_teary", "teary", LINGERING),
-        new Row(Kind.TERROR, Stage.PEAK, "horrified", "surprise", -BOLD),
+        new Row(Kind.TERROR, Stage.PEAK, "horrified", "afraid", -BOLD),
         new Row(Kind.TERROR, Stage.EASING, "confused_small", "teary", LINGERING),
         new Row(Kind.TERROR, Stage.FADING, "confused_small", null, 0),
         new Row(Kind.RAGE, Stage.PEAK, "angry", "angry_stare", STRONG),

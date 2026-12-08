@@ -214,6 +214,8 @@ public final class Reactions {
         private long knownAt = Long.MIN_VALUE / 2;
         /** How long a seen predator stays the source after it leaves sight: the same grace the hide stage gives a lost danger. */
         static final int SAME_DANGER = 3600, HEARD = 160, SIGHT_MEMORY = 80;
+        /** How long a danger must stay out of the senses ({@link #source} null) before a body hiding from it calls it gone. */
+        public static final int GONE_AFTER = 80;
         private final FlightPlanner flight;
 
         private final StruckResponse response;
@@ -392,8 +394,10 @@ public final class Reactions {
                 calmLostSince = 0;
                 return;
             }
-            if (!y.quiet()) return;
+            // Relief comes once the fright has passed its peak (T1/T5): a body still at peak terror cowers on and says it later.
+            if (!y.quiet() || y.mind().feeling().untilEased() > 0) return;
             if (!y.showReaction("teary_smile", "family_alarm_calm", FaceTier.Tier.SHORT)) return;
+            GameplayLog.event(y, "threat", "family alarm settled role={}", familyAlarmRole());
             familyAlarmActive = false;
             familyFleeSpoken = false;
             calmLostSince = 0;
@@ -425,8 +429,10 @@ public final class Reactions {
             familyAlarmActive = role != AlarmRole.NONE;
             familyFleeSpoken = false;
             calmLostSince = 0;
+            // Clear stale idle chatter when a real threat hits (T4), and match the body's own panic face (babies cry on alarm too).
+            y.interruptSpeech();
             if (startle) y.showReaction(YukkuriAction.STARTLE, "surprise", "watch_startle", ticks, FaceTier.Tier.ofTicks(ticks), danger);
-            else y.showReaction("surprise", event, FaceTier.Tier.ofTicks(ticks), danger);
+            else y.showReaction(y.panicFace(), event, FaceTier.Tier.ofTicks(ticks), danger);
         }
 
         /** Kin and friends within earshot learn of the danger even without seeing it; those who already know are not told again. */
@@ -590,6 +596,8 @@ public final class Reactions {
             // Already cried out about (scan) or heard of (kin): no second start for the same danger.
             if (now >= noticeUntil && (s == null || fresh(s, now))) {
                 noticeUntil = now + 400; fright(s, 60);
+                // The cry is heard by kin in earshot, as the sight scan's own alarm is.
+                if (s != null) warnKin(s, false);
             }
             if (s != null) know(s, now);
             if (stage == Stage.RETREAT && !y.grief().protecting()) y.mind().feeling().fledFrom(danger);
@@ -641,7 +649,7 @@ public final class Reactions {
                 }
                 case HIDE -> {
                     if (s != null && seal.drive(s)) return;
-                    if (lostSince != 0 && now - lostSince > 80) { settleFamilyAlarm(); flight.threatLost(); end(100); return; }
+                    if (lostSince != 0 && now - lostSince > GONE_AFTER) { settleFamilyAlarm(); flight.threatLost(); end(100); return; }
                     if (s != null && flight.fleeBlocked(s) && !safeAt(s)) return;
                     if (s != null && s.distanceToSqr(y) <= alarmRangeSq() && !safeAt(s)) {
                         if (flight.flee(s)) { stage = Stage.RETREAT; ticks = 0; }

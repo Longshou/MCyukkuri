@@ -6,18 +6,25 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
+import io.github.longshou.mcyukkuri.predator.PreyEyes;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse.Direction;
+import java.util.ArrayList;
+import java.util.Comparator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.ai.util.RandomPos;
 import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,6 +42,8 @@ public final class FlightPlanner {
     private Path route;
     private Vec3 checkedDanger, shielded;
     private LivingEntity shieldedFrom;
+    /** A body the flight keeps clear of where it is now (the young a parent drew the danger off), instead of a fixed spot. */
+    private Entity shieldedBody;
 
     FlightPlanner(YukkuriEntity body) { this.body = body; }
 
@@ -105,6 +114,69 @@ public final class FlightPlanner {
 
     public Path retreatRoute(Vec3 danger, double reach) {
         return fan(danger, reach, away(danger), null, null);
+    }
+
+    /** Cells of cover (tall grass, fern: {@link PreyEyes#hides}) the body tries for a hiding place, nearest first. */
+    private static final int COVER_TRIES = 8;
+    /** The depth beyond which more cover is no better: a hunter at the edge of the clump is then about at the range it still makes out a still body in cover from. */
+    private static final int COVER_DEPTH = 6;
+    /** Cover this deep is good enough; past it the nearer cell wins. */
+    private static final int PREFERRED_DEPTH = 3;
+    /** A hiding place puts at least this much more ground (blocks) between the body and the danger than it has now: a cell a step
+     *  deeper into the clump she already lies in is no new refuge. */
+    private static final double COVER_GAIN = 3;
+
+    /**
+     * The nearest cell of hiding cover within {@code reach} blocks that lies at least {@link #COVER_GAIN} farther from {@code danger} than the body stands and that
+     * the body can walk to without passing the danger; the deeper into a clump a cell lies (up to {@link #PREFERRED_DEPTH} cells from the bare
+     * ground on every side) the better, so a child set down beside her is hidden too and a hunter at the clump's edge is far from them. Null when there is none (the caller runs away in the open instead). A berry bush is cover
+     * but stings whoever walks into it, so it is never chosen.
+     */
+    public Vec3 coverStand(Vec3 danger, double reach) {
+        var origin = body.blockPosition();
+        int span = (int) Math.ceil(reach);
+        double least = Math.pow(Math.sqrt(horizontalSq(body.position(), danger)) + COVER_GAIN, 2);
+        var found = new ArrayList<BlockPos>();
+        for (int dx = -span; dx <= span; dx++)
+            for (int dz = -span; dz <= span; dz++) {
+                if (dx * dx + dz * dz > reach * reach) continue;
+                for (int dy = -2; dy <= 2; dy++) {
+                    var pos = origin.offset(dx, dy, dz);
+                    if (!hidesCell(pos) || horizontalSq(Vec3.atBottomCenterOf(pos), danger) < least) continue;
+                    found.add(pos);
+                }
+            }
+        // Depth counts only up to a few cells: a deep clump far off must not beat good cover near by while she carries the young.
+        found.sort(Comparator.<BlockPos>comparingInt(pos -> -Math.min(depth(pos), PREFERRED_DEPTH)).thenComparingDouble(pos -> pos.distSqr(origin)));
+        for (var pos : found.stream().limit(COVER_TRIES).toList()) {
+            var stand = Vec3.atBottomCenterOf(pos);
+            if (routeTo(stand, danger) != null) return stand;
+        }
+        return null;
+    }
+
+    private boolean hidesCell(BlockPos pos) {
+        var level = body.level();
+        var state = level.getBlockState(pos);
+        if (!PreyEyes.hides(state) || state.is(Blocks.SWEET_BERRY_BUSH)) return false;
+        if (state.hasProperty(DoublePlantBlock.HALF) && state.getValue(DoublePlantBlock.HALF) != DoubleBlockHalf.LOWER) return false;
+        return !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
+    }
+
+    /** How far into a clump this cell lies: the fewest cover cells in a straight line to a bare cell over the four compass sides, at most {@link #COVER_DEPTH}. */
+    private int depth(BlockPos pos) {
+        int least = COVER_DEPTH;
+        for (int[] side : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            int run = 0;
+            while (run < least && hidesCell(pos.offset(side[0] * (run + 1), 0, side[1] * (run + 1)))) run++;
+            least = Math.min(least, run);
+        }
+        return least;
+    }
+
+    private static double horizontalSq(Vec3 a, Vec3 b) {
+        double dx = a.x - b.x, dz = a.z - b.z;
+        return dx * dx + dz * dz;
     }
 
     /**
@@ -190,10 +262,18 @@ public final class FlightPlanner {
         return refuge(danger) != null || destination(danger.position(), 5) != null;
     }
 
-    void shield(LivingEntity danger, Vec3 den) {
+    /** The body draws {@code danger} away from {@code den} (its den's mouth, or the spot of the young it drew the danger off): its flight does not pass there. */
+    public void shield(LivingEntity danger, Vec3 den) {
         shieldedFrom = danger;
         shielded = den;
+        shieldedBody = null;
         source = null; // Discard a cached route home as soon as the parent chooses the decoy.
+    }
+
+    /** The body draws {@code danger} away from {@code young}: its flight keeps clear of where the young is at each plan (it may move). */
+    public void shield(LivingEntity danger, Entity young) {
+        shield(danger, young.position());
+        shieldedBody = young;
     }
 
     public boolean shieldsHomeFrom(LivingEntity danger) { return danger != null && danger == shieldedFrom; }
@@ -312,14 +392,16 @@ public final class FlightPlanner {
         long now = body.level().getGameTime();
         var dangerAt = danger.position();
         var navigation = body.getNavigation();
-        if (danger != shieldedFrom) { shieldedFrom = null; shielded = null; }
+        if (danger != shieldedFrom) { shieldedFrom = null; shielded = null; shieldedBody = null; }
+        else if (shieldedBody != null && shieldedBody.isAlive() && shieldedBody.level() == body.level()) shielded = shieldedBody.position();
         if (holdsFailure(danger, dangerAt, den)) return;
         boolean changed = source != danger;
         var away = away(den == null ? dangerAt : dangerAt.lerp(den, .5));
         if (!changed && now - plannedAt < 40 && route != null && !navigation.isDone() && route == navigation.getPath()) {
-            if (dangerAt.distanceToSqr(checkedDanger) < .25) return;
-            if (!FlightCourse.shouldReplan(now - plannedAt, false, false, heading, away)
-                    && clearsThreat(route, dangerAt)) {
+            // A young it keeps clear of may have moved onto the route: that alone makes it plan again.
+            boolean youngClear = shieldedBody == null || clearsThreat(route, shielded);
+            if (youngClear && dangerAt.distanceToSqr(checkedDanger) < .25) return;
+            if (youngClear && !FlightCourse.shouldReplan(now - plannedAt, false, false, heading, away) && clearsThreat(route, dangerAt)) {
                 checkedDanger = dangerAt;
                 return;
             }

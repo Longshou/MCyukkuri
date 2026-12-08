@@ -871,6 +871,65 @@ add('sacrifice', 'weather', '亲油引开捕食种保护孩子', '亲油引开�
     reads=[('读亲油反应', f'yukkuri status {sel("parent")} raw'), ('读护子追击', f'yukkuri status {sel("pred")} raw'),
            ('读被护子油', f'yukkuri status {sel("child")} raw'), ('亲油友善降到10（低意愿）', set_status('parent', 'personality.friendliness', 10))])
 
+# ---- a parent that meets a hunter near her young chooses by her own numbers: three single-situation scenes (user 12-08) beside `sacrifice`
+# carry and hide share the family and the hunter (user: 「附近有草先钻草丛，开阔地才直接跑远」). The hunter is hungry (nutrition 30, under its
+# midday hunt line 39.8 at boldness 40), intelligence 20 (HUNTING grade 1, PreySight), and stands 12 blocks east, inside the mother's
+# 16-block sight and the 14-block alarm range of a hunting predator. The closure is the threat leaving the mother's senses: she rises,
+# the family settles, and the relief comes once her fright has eased (about a minute; the demos run 70 s). No roost: the 2x2 predator
+# aerie has no client mesh yet (Missing prop: large_predator_nest crashes a client that renders it).
+# carry: energy 31 just clears the line a new hunt needs (30); the baby sits in front of the mother, so it is the quarry; lifted into her
+# mouth it is no prey, the dash ends, and the hunter (now under 30) can only prowl on foot while she runs far west out of its sight.
+# hide: the same spent hunter (31); the baby sits behind her in the ferns' direction; whichever it went for, the dash ends as she lifts
+# the baby and carries it into the ferns, and the hunter can only prowl and rest; she lies low while she sees it, moves the baby on when
+# her patience runs out (sooner while it sleeps), until it is out of her senses.
+def _protect_hunter(scene, energy):
+    return yk('remilia', 12, 0, 'predator', uuid=uid(scene, 'predator'), yaw=90, label='饥饿的捕食种',
+              nutrition=30, energy=energy, boldness=40, intelligence=20)
+
+
+_carry_parent = uid('sacrifice_carry', 'parent')
+add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤油转移',
+    '空地上没有窝也没有草。饥饿的蕾米莉亚一进场就扑向亲油身前的赤油；依恋的亲油喊警报、把赤油含进嘴里，抱着往远离捕食种的西边跑远（还感到危险就再跑一段），放下后和赤油一起低伏不动。蕾米莉亚扑空后体力不够再扑，只在原处徘徊；亲油跑出它的视野，危险离开她的感知后母子才起身，惊吓过了高峰才说“安全了”。读 [family] carry flight 各行（refuge kind=away 是她选的落脚处，hide begun kind=open 是放下后守着）与 [threat] family alarm settled',
+    '约 2 秒开始接抱，12 秒内远离并放稳，约 1 分钟时说安全了', [
+        yk('reimu', 0, 0, 'parent', uuid=_carry_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, **pair_ready()),
+        yk('reimu', 1.0, 0.5, 'baby', stage='baby', uuid=uid('sacrifice_carry', 'baby'), yaw=90, label='赤油',
+           kin=kin_of(Mother=_carry_parent), childhood=CHILDHOOD_HOPPING),
+        _protect_hunter('sacrifice_carry', 31)],
+    env=DAY, spot='pred', vantage=(0, 24), protagonists=('parent', 'baby'),
+    capture=dict(offset=(-0.6, 1.35, 2.0)),
+    note='待验证：新场景，尚未在游戏里实测。没有窝也没有草时亲油不把赤油就地丢下，朝远离捕食种的方向带着孩子跑远，放下后守在身旁；“安全了”的台词要等她的惊吓过了高峰才说。',
+    reads=[('读亲油的携带', f'yukkuri status {sel("parent")} raw'), ('读捕食种', f'yukkuri status {sel("predator")} raw')])
+
+# A 17 x 13 patch of 1-block-tall ferns right behind the family (west, away from the hunter): real PreyEyes cover without 2-block tall-grass camera occlusion.
+_HIDE_GRASS = [box(-18, 0, -6, -2, 0, 6, 'minecraft:fern')]
+_hide_parent = uid('sacrifice_hide', 'parent')
+add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油躲进草丛',
+    '和“亲油带着赤油转移”同一家、同一只捕食种，赤油在亲油身后，西边紧邻一大片蕨草丛。饥饿的蕾米莉亚扑向亲油，亲油把赤油含起钻进蕨草深处放下，母子低伏不动；捕食种扑空后体力不够再扑，只能在附近徘徊、歇下。只要她还看得见或刚看见捕食种就一直躲着（耐心用完就按数值再带孩子往深处走），捕食种离开她的感知后才起身，惊吓过了高峰才说“安全了”。被咬到才算被发现，按她的数值重新决定（继续带走、引开或喊一声逃开），不会一声不响地丢下孩子。读 carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）、[threat] family alarm settled',
+    '约 2 秒开始接抱，约 5 秒躲进草丛，约 1 分钟时说安全了', [
+        *_HIDE_GRASS,
+        yk('reimu', 0, 0, 'parent', uuid=_hide_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, **pair_ready()),
+        yk('reimu', -0.8, 0.6, 'baby', stage='baby', uuid=uid('sacrifice_hide', 'baby'), yaw=-90, label='赤油',
+           kin=kin_of(Mother=_hide_parent), childhood=CHILDHOOD_HOPPING),
+        _protect_hunter('sacrifice_hide', 31)],
+    env=DAY, spot='pred', vantage=(-8, 24), protagonists=('parent', 'baby'),
+    capture=dict(offset=(-0.6, 1.35, 2.0)),
+    note='待验证：新场景，尚未在游戏里实测。有草先钻草丛：蕨丛（PreyEyes.hides）对不动的猎物缩短捕食种发现距离且不遮挡镜头；躲藏只按亲油自己的感知结束，不看捕食种的内部状态。',
+    reads=[('读亲油的携带', f'yukkuri status {sel("parent")} raw'), ('读捕食种', f'yukkuri status {sel("predator")} raw')])
+
+_lure_parent, _lure_child = uid('sacrifice_lure', 'parent'), uid('sacrifice_lure', 'child')
+add('sacrifice_lure', 'weather', '亲油引开捕食种（孩子抱不到）', '亲油引开捕食种（孩子抱不到）',
+    '小灵梦在亲油前方 7 格外、抱不到，芙兰逼近。友善的亲油不去抱，走上前噗咕挑衅，芙兰转怒追亲油，亲油再逃跑；孩子在原地哭喊担心。读 [grief] protection 各行（chance、roll、diverted）',
+    '约 30 秒内；概率行为可重新生成对比', [
+        # The same U-shaped fence as `sacrifice`: it keeps the parent from strolling off, so she stands side-on to the predator.
+        box(-2, 0, -3, -2, 0, 3, 'minecraft:oak_fence'), box(-2, 0, -3, 4, 0, -3, 'minecraft:oak_fence'), box(-2, 0, 3, 4, 0, 3, 'minecraft:oak_fence'),
+        yk('reimu', 0, 0, 'parent', uuid=_lure_parent, yaw=-90, lead=True, label='亲油', friendliness=100, boldness=40, attachment=70, intelligence=20, **pair_ready()),
+        yk('reimu', 7, 1, 'child', stage='child', uuid=_lure_child, yaw=-90, label='子油', nutrition=95, kin=kin_of(Mother=_lure_parent)),
+        yk('flandre', 15, 0, 'pred', yaw=90, label='捕食者', nutrition=100, energy=100), set_status('pred', 'needs.nutrition', 10),
+        f'yukkuri status relate {sel("child")} {sel("parent")} 80', f'yukkuri status relate {sel("parent")} {sel("child")} 80'],
+    env=DAY, spot='pred', vantage=(6, 14), protagonists=('parent', 'child'), note=NEW,
+    reads=[('读亲油反应', f'yukkuri status {sel("parent")} raw'), ('读护子追击', f'yukkuri status {sel("pred")} raw'),
+           ('读被护子油', f'yukkuri status {sel("child")} raw')])
+
 MYON = 'YukkuriMyon:{SpeechQuirk:"%s",Kanroken:%s,Initialized:1b}'
 add('myon_brave', 'weather', '持棍妖梦迎战饥饿芙兰', '持棍妖梦迎战饥饿芙兰',
     '持棍妖梦接触且有视线才打：1.5伤、间隔1.6秒。胆小的个体避战，退战比例=0.65−0.0055×胆量；读myon_combat与predator（芙兰受击转战斗态，俯冲命中1.5伤、间隔不少于2秒，拉开时妖梦够不着，战斗不增加其饱食）。旁边灵梦照常逃，可用按钮调整双方胆量后重观；战斗到死亡不应卡死',

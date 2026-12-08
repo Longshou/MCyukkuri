@@ -4,13 +4,14 @@ import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** The Minecraft side of {@link PreySight}: reads the two bodies and the block the prey stands in. */
-final class PreyEyes {
+public final class PreyEyes {
     private PreyEyes() {}
 
     /** Whether the hunter makes out the prey now, by the two bodies' own grades. */
-    static boolean seen(YukkuriEntity hunter, YukkuriEntity prey) {
+    public static boolean seen(YukkuriEntity hunter, YukkuriEntity prey) {
         if (!covered(prey)) return true;
         return PreySight.seen(hunter.distanceTo(prey), true, prey.getDeltaMovement().horizontalDistanceSqr() > PreySight.MOVING_SPEED * PreySight.MOVING_SPEED,
                 grade(hunter, Ability.HUNTING), grade(prey, Ability.WILD_SURVIVAL));
@@ -18,7 +19,13 @@ final class PreyEyes {
 
     /** Whether the body stands in a clump of tall grass, fern or berry bush that hides it (short grass is knee-high and hides no one). */
     static boolean covered(YukkuriEntity body) {
-        Block block = body.level().getBlockState(body.blockPosition()).getBlock();
+        return hides(body.level().getBlockState(body.blockPosition()).getBlock());
+    }
+
+    /** Whether a body standing in this block's cell is hidden by it: the one rule {@link #covered} and a parent looking for cover share. */
+    public static boolean hides(BlockState state) { return hides(state.getBlock()); }
+
+    private static boolean hides(Block block) {
         return block == Blocks.TALL_GRASS || block == Blocks.FERN || block == Blocks.LARGE_FERN || block == Blocks.SWEET_BERRY_BUSH;
     }
 

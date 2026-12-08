@@ -502,4 +502,5 @@ add(_decoy, 'den', '母油把捕食种引离有孩子的洞', '母油把捕食�
                                   rf'uuid={_decoy_mother}\b[^\n]* lead away ended reason=(led_away|expired|threat_lost|struck|died|goal_end)'],
                verify_trace=True, verify=_decoy_distance,
                forbid=[rf'prey bite target=#\d+ uuid={_uuid_text(_decoy, n)}\b' for n in ('baby1', 'baby2')],
-               allow_fate=[dict(kind='death', who=f'uuid={_decoy_mother} ', match=r'cause=mob\b', why='the decoy takes the real hunt')]))
+               allow_fate=[dict(kind='death', who=f'uuid={_decoy_mother} ', match=r'cause=(?:mob\b|generic internal=leak\b)',
+                                why='the decoy takes the real hunt: its bites may kill her, or the wounds they leave bleed her out')]))

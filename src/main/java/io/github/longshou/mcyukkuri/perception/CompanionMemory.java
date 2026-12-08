@@ -3,7 +3,9 @@ package io.github.longshou.mcyukkuri.perception;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
@@ -63,15 +65,16 @@ public final class CompanionMemory {
 
     /** The nearest remembered, not-yet-expired companion of this relation, or null. */
     public Entry nearest(Relation relation) {
+        var all = all(relation);
+        return all.isEmpty() ? null : all.getFirst();
+    }
+
+    /** Every remembered, not-yet-expired companion of this relation, nearest to where it was last perceived first (a parent of several young remembers each). */
+    public List<Entry> all(Relation relation) {
         long now = body.level().getGameTime();
         var personality = body.life().personality();
         long retention = CompanionMath.retentionTicks(personality.intelligence(), personality.attachment());
-        Entry best = null; double bestDistSq = Double.MAX_VALUE;
-        for (var e : entries.values()) {
-            if (e.relation() != relation || now - e.lastTick() >= retention) continue;
-            double d = body.distanceToSqr(e.lastPos());
-            if (d < bestDistSq) { bestDistSq = d; best = e; }
-        }
-        return best;
+        return entries.values().stream().filter(e -> e.relation() == relation && now - e.lastTick() < retention)
+                .sorted(Comparator.comparingDouble(e -> body.distanceToSqr(e.lastPos()))).toList();
     }
 }

@@ -142,7 +142,7 @@ final class FamilySeparation {
             boolean nearby=false,sameNest=false,expectsParent=false;
             for(UUID id:o.caregiverIds())if(id!=null){
                 expectsParent|=!absence.gone(id);
-                if(o.level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()){
+                if(o.level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()&&!parent.body().dying()){
                     nearby|=near(e,parent);sameNest|=FamilyNest.sameNest(e,parent);
                 }
             }
@@ -150,11 +150,16 @@ final class FamilySeparation {
             if(lost)pressure(.2f,Math.max(60,100-.4f*p.boldness()),"lost_parent");
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
+            // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
-                if(lost)Performances.play(e, "sad.child_lost", Facts.of("lost_parent"));
-                else Performances.play(e,"joy.family_reunion",Facts.of("caregiver"));
-                if(lost){BirthStaging.tears(e);Headcount.cry(e);}else BirthStaging.affection(e);
-                GameplayLog.event(e,"family","child separation lost={} unease={} boldness={} sameNest={}",lost,e.mind().unease(),p.boldness(),sameNest);
+                if(lost){
+                    Performances.play(e, "sad.child_lost", Facts.of("lost_parent"));
+                    BirthStaging.tears(e);Headcount.cry(e);
+                }else if(nearby&&!e.isPanicking()){
+                    Performances.play(e,"joy.family_reunion",Facts.of("caregiver"));
+                    BirthStaging.affection(e);
+                }
+                GameplayLog.event(e,"family","child separation lost={} unease={} boldness={} sameNest={} nearby={}",lost,e.mind().unease(),p.boldness(),sameNest,nearby);
             }
         }
         if(o.adult())for(UUID id:data.children(e.getUUID())){

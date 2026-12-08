@@ -133,6 +133,8 @@ public final class EmotionCourse {
     }
     /** The opening beat of the clock. The peak look can show as soon as the trigger reaction ends. */
     static final int ONSET_TICKS = 100;
+    /** The fright any threat that is not a predator starts or a flight from it gives: firm, short of the full one (1) of a predator. */
+    static final float FIRM_FRIGHT = .6f;
     private static final float PEAK_END = .25f, EASING_END = .65f;
     /** One easing-joy dance reaction: two 2.4 s loops of the dance (inside the medium face hold); the line comes round again for the next. */
     private static final int DANCE_REACTION_TICKS = 96;
@@ -437,6 +439,11 @@ public final class EmotionCourse {
 
     /** Its own fright holds the body (the peak goal, above errands and comforting): it shakes where it stands. */
     public boolean shaking() { return kind == Kind.TERROR && goalPriority() == 3; }
+    /** A fright stronger than the firm one any threat gives ({@link #FIRM_FRIGHT}: a predator's full one) at its onset or peak: real terror. */
+    public boolean terrified() {
+        var s = stage();
+        return kind == Kind.TERROR && strength > FIRM_FRIGHT && (s == Stage.ONSET || s == Stage.PEAK);
+    }
 
     /** The selector tier for the current stage, or 0 when it owns no goal. */
     int goalPriority() {
@@ -515,7 +522,7 @@ public final class EmotionCourse {
         // A predator flight is always the full fright and costs boldness, as before; any other flight only starts one.
         if (!predator && (kind == Kind.TERROR && stage() != Stage.FADING || entity.newbornStage())) return;
         // TERROR outranks RAGE in begin(), so a running anger ends here and the face follows the fright.
-        if (begin(Kind.TERROR, predator ? 1 : .6f, threat == null ? null : threat.getUUID(), entity.blockPosition()) && predator)
+        if (begin(Kind.TERROR, predator ? 1 : FIRM_FRIGHT, threat == null ? null : threat.getUUID(), entity.blockPosition()) && predator)
             entity.life().personality().experienced(Trait.BOLDNESS, -1, "terrified");
     }
 
@@ -878,6 +885,8 @@ public final class EmotionCourse {
         // The easing joy of a dancer hums its line through the dance itself; the line is the same, only the clip differs.
         if (kind == Kind.JOY && !peak && joyDances())
             return Performances.play(entity, "joy.worry_to_joy", Facts.of(event));
+        // Acute physical pain (wound/weak crawl) outranks the terror aftermath line so shaken_after never paints over a pain face (G1).
+        if (kind == Kind.TERROR && entity.body().condition().needsPainExpression()) return false;
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
         return entity.showReaction(event.equals("mourn_sob") || event.equals("mourn_sob_cold") ? "cry" : stageFace(), event, FaceTier.Tier.MEDIUM);
     }

@@ -140,7 +140,7 @@ public final class PresentationArbiter {
             noted.poll();
             GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}", beat.name(), shown, beat.line(), declared(e, beat.face()));
         }
-        e.family().carry().observeFace(shown);
+        e.family().carry().observeFace(shown, bridging);
         e.pet().observeFace(shown);
         e.mind().feeling().observeActivity(id.equals(EMOTION_GOAL) ? e.getBehaviorId() : null);
         String behavior = e.family().laboring() || e.getBehaviorId().equals(Behaviors.POSTPARTUM) ? e.getBehaviorId() : null;
@@ -398,7 +398,11 @@ public final class PresentationArbiter {
         }
         // What the body is doing right now keeps its own face; hunger, tiredness and mild injury do not repaint it.
         String activity = e.activityFace();
-        if (!activity.isEmpty()) return from("activity", e.getBehaviorId(), activity);
+        if (!activity.isEmpty()) {
+            // A predator pursuing prey keeps its own hunt/tease face (angry_stare -> playful open_smile) without FaceGate clamping it to a gentle closed_smile.
+            if (e.predator().hunting() && e.predator().pursuing()) exempt = true;
+            return from("activity", e.getBehaviorId(), activity);
+        }
         // Danger and contact keep their reaction faces; ordinary clips use the existing dry presets.
         // A drained body still chews its meal: the drain shows in its posture, the meal in its face.
         if(e.aftermathDrain()>0&&e.life().mealTicks()==0)switch(e.getBehaviorId()) {
@@ -725,6 +729,7 @@ public final class PresentationArbiter {
         // a body that has stopped shows its standing clip at once. A facility movement is not the body's walk: the facility's declared
         // behaviour keeps its own clip for the whole movement.
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
+                && !behavior.equals(Behaviors.PROTECT_TAUNT)
                 && Pin.heldTicks(e) < 0 && ParentCarry.predatorHeldTicks(e) < 0 && (
                 m.distanceSquared() > 0.000001 && e.onGround()
                 || holdWalk && stationary == YukkuriAction.IDLE);
@@ -736,7 +741,8 @@ public final class PresentationArbiter {
                 // A bout's end pose plays through the loser's knock-back slide as well: the slide is the push-out.
                 : e.reactionAction() != null && e.reactionAction().sumoEnd() && !e.life().isSleeping() ? e.reactionAction()
                 : e.species().catchingBreath() && e.onGround() && !e.isPassenger() && m.distanceSquared() <= 0.000001
-                        && (e.species().sprintRequested() || behavior.equals(Behaviors.THREAT_RETREAT) || behavior.equals(Behaviors.IDLE))
+                        && (e.species().sprintRequested() || behavior.equals(Behaviors.THREAT_RETREAT)
+                            || behavior.equals(Behaviors.IDLE) && e.mind().feeling().idle() == null)
                 ? EcologyPresentation.catchBreath(e)
                 // The sneeze is planted: it holds only while no walk clip is due, so a body that starts walking mid-clip shows its walk.
                 : e.reactionAction() == YukkuriAction.SNEEZE_C && !showWalk && !e.life().isSleeping() && e.life().mealTicks() == 0

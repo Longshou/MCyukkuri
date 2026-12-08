@@ -75,7 +75,7 @@
       ["GRIEF", "FADING", "pursed", null],
       ["PARTING", "PEAK", "teary", "cry"],
       ["PARTING", "EASING", "side_teary", "teary"],
-      ["TERROR", "PEAK", "horrified", "surprise"],
+      ["TERROR", "PEAK", "horrified", "afraid"],
       ["TERROR", "EASING", "confused_small", "teary"],
       ["TERROR", "FADING", "confused_small", null],
       ["RAGE", "PEAK", "angry", "angry_stare"],

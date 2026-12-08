@@ -28,7 +28,6 @@
     "entry sad.former_owner_lament: row sad_idle_neutral_medium opens with face neutral, which does not fit the cause separation",
     "entry sad.leave_child_call: row sad_idle_surprise_medium opens with face surprise, which does not fit the cause separation",
     "entry sad.peer_greeting_refused: row sad_idle_neutral_short opens with face neutral, which does not fit the cause refused",
-    "entry sad.pickup_under_load: row sad_idle_surprise_medium opens with face surprise, which does not fit the cause obstacle",
     "entry sad.search_gave_up: row sad_idle_hmph_medium opens with face hmph, which does not fit the cause separation",
     "entry sad.shelter_decision: row sad_look_around_neutral_medium opens with face neutral, which does not fit the cause separation",
     "entry sad.stench_retreat: row sad_idle_pursed_medium opens with face pursed, which does not fit the cause bad_food",

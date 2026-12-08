@@ -6261,7 +6261,7 @@
           "clip": "idle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "puff_teary"]]
+          "faces": [[0, "cheek_puff"]]
         }
       ]
     },
@@ -8122,7 +8122,7 @@
     "sad.pane_bash": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.parting_sob": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_cry_long_force"}]},
     "sad.peer_greeting_refused": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_teary_short"}, {"when": {"band": "defiant"}, "row": "sad_idle_angry_short"}, {"row": "sad_idle_neutral_short"}]},
-    "sad.pickup_under_load": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "strained"}, "row": "sad_idle_endure_short"}, {"when": {"band": "strained_flee"}, "row": "sad_idle_endure_medium"}, {"when": {"band": "flee"}, "row": "sad_idle_surprise_medium"}, {"row": "sad_idle_surprise_short"}]},
+    "sad.pickup_under_load": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "strained"}, "row": "sad_idle_endure_short"}, {"when": {"band": "strained_flee"}, "row": "sad_idle_endure_medium"}, {"when": {"band": "flee"}, "row": "sad_idle_pursed_medium"}, {"row": "sad_idle_surprise_short"}]},
     "sad.pit_heap_unreachable": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.pit_mockery": {"family": "sad", "cause": "dominate", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.plea_declined": {"family": "sad", "cause": "refused", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
