@@ -371,7 +371,7 @@ public final class EmotionCourse {
         boolean peak = s == Stage.PEAK;
         return switch (kind) {
             case GRIEF -> YukkuriAction.DROOP;
-            case TERROR -> peak ? YukkuriAction.THUNDER_COWER : YukkuriAction.NERVOUS;
+            case TERROR -> peak ? YukkuriAction.COWER : YukkuriAction.NERVOUS;
             case RAGE -> YukkuriAction.SULK;
             case JOY -> peak ? joyDances() ? YukkuriAction.RUMP_DANCE : YukkuriAction.SWAY : null;
             case PARTING -> null;
@@ -563,7 +563,7 @@ public final class EmotionCourse {
             line = "flick_cry_out";
         } else if (!blow && act != Discipline.PENANCE) {
             face = CourseFaces.scolded(next, shrinks);
-            clip = next == 1 ? shrinks ? YukkuriAction.DROOP : YukkuriAction.BRACE : next == 2 ? YukkuriAction.HIDE_FACE : YukkuriAction.THUNDER_COWER;
+            clip = next == 1 ? shrinks ? YukkuriAction.DROOP : YukkuriAction.BRACE : next == 2 ? YukkuriAction.HIDE_FACE : YukkuriAction.COWER;
             if (scold) line = next == 1 ? shrinks ? "scold_shrink" : "scold_endure" : next == 2 ? "scold_break" : "scold_crushed";
         }
         int entry = contrast || act == Discipline.PENANCE ? 1 : Chastening.entry(next, blow, shrinks, lean(Kind.GRIEF));

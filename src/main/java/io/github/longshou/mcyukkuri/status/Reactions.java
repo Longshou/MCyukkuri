@@ -914,7 +914,7 @@ public final class Reactions {
                 case SHAKE -> Behaviors.RAIN_SHAKE;
                 case HUDDLE -> pressedAt >= 0 ? partnerLeft ? Behaviors.RAIN_HUDDLE_LEFT : Behaviors.RAIN_HUDDLE_RIGHT
                         : partner != null ? leads ? Behaviors.RAIN_WAIT : Behaviors.IDLE
-                        : Sky.open(y.level(), y.blockPosition()) == Sky.STORM ? Behaviors.THUNDER_COWER : Behaviors.RAIN_WAIT;
+                        : Sky.open(y.level(), y.blockPosition()) == Sky.STORM ? Behaviors.COWER : Behaviors.RAIN_WAIT;
                 default -> Behaviors.IDLE;
             };
         }

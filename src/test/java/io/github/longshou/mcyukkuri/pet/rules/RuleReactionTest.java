@@ -72,9 +72,9 @@ class RuleReactionTest {
     }
 
     @Test void tightenedFearOfTheOwnerCowersWhateverTheUrge() {
-        assertEquals(YukkuriAction.THUNDER_COWER, choose(false, .9, 17, 30, BOLD, GLAD).get(0).action());
-        assertEquals(YukkuriAction.THUNDER_COWER, choose(false, 0, 92, 60, TIMID, GLAD).get(0).action());
-        assertNotEquals(YukkuriAction.THUNDER_COWER, choose(false, .9, 17, 29, BOLD, GLAD).get(0).action());
+        assertEquals(YukkuriAction.COWER, choose(false, .9, 17, 30, BOLD, GLAD).get(0).action());
+        assertEquals(YukkuriAction.COWER, choose(false, 0, 92, 60, TIMID, GLAD).get(0).action());
+        assertNotEquals(YukkuriAction.COWER, choose(false, .9, 17, 29, BOLD, GLAD).get(0).action());
         assertEquals("rule_cower", choose(false, 0, 92, 60, TIMID, GLAD).get(0).event());
     }
 
@@ -158,7 +158,7 @@ class RuleReactionTest {
 
         var timidBlow = bystander(true, true, 70, 30, TIMID);
         assertEquals("bystander_cower", timidBlow.name());
-        assertEquals(YukkuriAction.THUNDER_COWER, timidBlow.action());
+        assertEquals(YukkuriAction.COWER, timidBlow.action());
         assertEquals("horrified", timidBlow.face());
         assertEquals("rule_bystander_fear", timidBlow.event());
 

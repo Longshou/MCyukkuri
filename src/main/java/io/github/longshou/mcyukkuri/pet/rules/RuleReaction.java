@@ -68,7 +68,7 @@ public final class RuleReaction {
 
     private static List<Beat> tightened(double drive, int obedience, int fear, Temperament temper) {
         if (fear >= AFRAID) {
-            return List.of(new Beat("tighten_cower", YukkuriAction.THUNDER_COWER, "afraid", "rule_cower", HELD, false));
+            return List.of(new Beat("tighten_cower", YukkuriAction.COWER, "afraid", "rule_cower", HELD, false));
         }
         if (drive >= PRESSING && obedience < OBEDIENT) {
             return List.of(
@@ -150,7 +150,7 @@ public final class RuleReaction {
      */
     public static Beat bystander(boolean punished, boolean blow, int obedience, int fear, Temperament temper) {
         if (fear >= WARY_FEAR || temper.timid() >= .65 || (blow && 1 - temper.timid() < BOLD)) {
-            YukkuriAction action = blow || fear >= 35 ? YukkuriAction.THUNDER_COWER : YukkuriAction.TREMBLE;
+            YukkuriAction action = blow || fear >= 35 ? YukkuriAction.COWER : YukkuriAction.TREMBLE;
             String face = blow && fear >= WARY_FEAR ? "horrified" : "afraid";
             return new Beat("bystander_cower", action, face, "rule_bystander_fear", 60, true);
         }

@@ -122,7 +122,7 @@ public final class PetScenes {
             if (fear >= 30 || wariness >= .45) {
                 style = "fearful";
                 reactAction = "tremble"; reactFace = "afraid"; reactLine = "plea_spare";
-                endAction = "thunder_cower"; endFace = "horrified"; endLine = "";
+                endAction = "cower"; endFace = "horrified"; endLine = "";
             } else if (boldness >= 60 && obedience < 50) {
                 style = "proud";
                 reactAction = "puff"; reactFace = "cheek_puff"; reactLine = "badge_taken"; reactStyle = "proud";

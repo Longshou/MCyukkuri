@@ -291,7 +291,7 @@ public final class Penance {
         if (mutters) enter(Phase.MUTTER, "mutter", YukkuriAction.BRACE, "down_angry", "rule_mutter", MUTTER_TICKS);
         else if (fearful) {
             String face = pet.life().personality().fear(owner.getUUID()) >= 25 ? "horrified" : "teary_frown";
-            enter(Phase.PLEA, "plea", YukkuriAction.THUNDER_COWER, face, "rule_beg", 60);
+            enter(Phase.PLEA, "plea", YukkuriAction.COWER, face, "rule_beg", 60);
         } else enter(Phase.PLEA, "apology", YukkuriAction.BOW, guilty ? "ashamed" : "side_teary", "caught_guilty", YukkuriAction.BOW.durationTicks());
     }
 
@@ -444,7 +444,7 @@ public final class Penance {
             enter(Phase.WAIT, "shiver", YukkuriAction.TREMBLE, fearful ? "horrified" : "teary_frown", asks,
                     (int) Math.min(Math.round(24 + 26 * fright), left));
         } else {
-            enter(Phase.WAIT, "prostrate", fearful ? YukkuriAction.THUNDER_COWER : guilty ? YukkuriAction.HIDE_FACE : YukkuriAction.DROOP,
+            enter(Phase.WAIT, "prostrate", fearful ? YukkuriAction.COWER : guilty ? YukkuriAction.HIDE_FACE : YukkuriAction.DROOP,
                     fearful ? "horrified" : guilty ? "ashamed" : "side_teary", "",
                     (int) Math.min(Math.round(50 - 20 * fright), left));
         }
@@ -466,10 +466,10 @@ public final class Penance {
         if (verdict == Verdict.PUNISHED && child != null) {
             // The child was the one punished: its parent aches for it in silence, the struggle already said what it had to say.
             outcome = blow ? "punished_child_blow" : "punished_child_scold";
-            declare("ache", scared ? YukkuriAction.THUNDER_COWER : YukkuriAction.DROOP, scared ? "horrified" : "teary", "");
+            declare("ache", scared ? YukkuriAction.COWER : YukkuriAction.DROOP, scared ? "horrified" : "teary", "");
         } else if (verdict == Verdict.PUNISHED) {
             outcome = blow ? "punished_blow" : "punished_scold";
-            declare("punished", scared ? YukkuriAction.THUNDER_COWER : YukkuriAction.DROOP,
+            declare("punished", scared ? YukkuriAction.COWER : YukkuriAction.DROOP,
                     scared ? "horrified" : blow ? "impact_teary" : "teary_frown",
                     blow && scared ? "hurt_plea" : "scolded");
             // The punishment leaves its aftermath once the performance has shown it (a broken lie weighs heavier).

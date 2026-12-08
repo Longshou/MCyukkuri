@@ -191,7 +191,7 @@ public enum YukkuriAction {
     // flattened from a thunderstorm, basking flat in the winter sun.
     RAIN_HUDDLE_LEFT("rain_huddle_left"),
     RAIN_HUDDLE_RIGHT("rain_huddle_right"),
-    THUNDER_COWER("thunder_cower"),
+    COWER("cower"),
     SUNBATHE("sunbathe"),
     // A frightened puff with tears (lore recipe): a parent taunting a predator away from its child (moment behavior_protect_taunt).
     PUFF_TEARY("puff_teary"),

@@ -18,7 +18,7 @@ MOMENTS = {
     'leak': (None, ('猛然受惊', '开始漏尿', '事后含泪')),
     'wet_relief': ('wet_relief', ('湿透后撑地', '甩掉身上的水', '终于放松下来')),
     'rain_huddle': ('behavior_rain_huddle_left', ('缩起身体避雨',)),
-    'thunder_cower': ('behavior_thunder_cower', ('雷声响起', '缩着身子发抖')),
+    'cower': ('behavior_cower', ('畏缩', '缩着身子发抖')),
     'wake_stretch': ('behavior_wake', ('从睡梦中醒来，打哈欠并伸展',)),
     'fright_vomit': ('reaction_afraid', ('受惊后吐出馅料',)),
 }
@@ -43,7 +43,7 @@ def moment_clip_durations():
 
 LEAK = dict(stage='adult', selfControl=50, stimulus='drop', seed=1, pressure=65)
 SPEECH = dict(leak='afraid', wet_relief='self_rescue_safe', rain_huddle='cold',
-              thunder_cower='afraid', wake_stretch='awake', fright_vomit='afraid')
+              cower='afraid', wake_stretch='awake', fright_vomit='afraid')
 
 ATTACHMENT_MOMENTS = {
     'held_kanroken': dict(model='myon', loop=True,

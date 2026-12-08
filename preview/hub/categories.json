@@ -100,7 +100,7 @@
       {"category":"body","match":"^(body-|cold-stiff$|ds-cold-stiff$|remains$|wp-art-1204-g4|wp-art-1204-g1|wp-filling|wp-non-yu|wp-art-frail|leak$|grave-marker$|restraint-table$|oni-tools|offering-|sweet-art$|sweetness-|behavior_mold_sorrow$|behavior_sanction_declare$)"},
       {"category":"family","match":"^(call_child$|predator-birth$|pred-nest-family$|reaction_newborn$|sukkiri-|rapem-alice$|swaddle|art-a3-hat-birth$|stem-growth$)"},
       {"category":"life","match":"^(care-current$|juice-bath|meal_content$|sunbathe$|toilet-contact$|wake_stretch$|life-review$)"},
-      {"category":"ecology","match":"^(aquatic|art-a1|art-a2|boat-thrown$|cap-hat-board$|hat-board|den-barrier$|nest-grades$|pd15-|pred-tease-|rain_huddle$|rump-dance|thunder_cower$|wild-|wp-aquatic|wp-art-drown$|wp-hat-board|sumo-bout$)"},
+      {"category":"ecology","match":"^(aquatic|art-a1|art-a2|boat-thrown$|cap-hat-board$|hat-board|den-barrier$|nest-grades$|pd15-|pred-tease-|rain_huddle$|rump-dance|cower$|wild-|wp-aquatic|wp-art-drown$|wp-hat-board|sumo-bout$)"},
       {"category":"human","match":"^(factory-|f16-approval$|loading-arm$|park-field$|pet-goods$|playtest$|museum$|leash-|behavior_window_envy$)"},
       {"category":"items","match":"^(item-|wp-mesh-lint$)"},
       {"category":"motions","match":"^(motion-|cmp-redo-|redo-|beckon-puff$|wp-art-redo|wp-art-fix|wp-redo-|demo-smooth|lore$)"}

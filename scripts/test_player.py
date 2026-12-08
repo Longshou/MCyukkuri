@@ -281,7 +281,7 @@ console.log(JSON.stringify(previews));
         from build_review_catalog import ASSETS, read
         runtime = read(ASSETS/'yukkuri_presentation/moments.json')['moments']
         moments = {'leak': None, 'wet_relief': 'wet_relief', 'rain_huddle': 'behavior_rain_huddle_left',
-                   'thunder_cower': 'behavior_thunder_cower', 'wake_stretch': 'behavior_wake'}
+                   'cower': 'behavior_cower', 'wake_stretch': 'behavior_wake'}
         with self.actor('reimu') as actor:
             for ident, source in moments.items():
                 with self.subTest(moment=ident):
@@ -321,7 +321,7 @@ console.log(JSON.stringify(previews));
                         self.assertEqual([sample['face'] for sample in samples[:-1:2]],
                                          ['leak_startle', 'leak_flow', 'side_teary'])
                         self.assertEqual([sample['symbol'] for sample in samples[:-1:2]], ['exclaim', '', 'sweat'])
-                    if ident in ('rain_huddle', 'thunder_cower', 'wet_relief'):
+                    if ident in ('rain_huddle', 'cower', 'wet_relief'):
                         self.assertIn(samples[0]['symbol'], ('sweat', 'shiver'))
                         self.assertEqual(samples[-1]['symbol'], '')
             payload.update(action='idle', expression='neutral')

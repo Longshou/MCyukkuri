@@ -454,9 +454,9 @@ public final class KinWitness extends Goal implements MotorOwner {
     private static YukkuriAction clip(Reaction r, int stage) {
         return switch (r) {
             case NUZZLE_PLEA -> stage < 3 ? YukkuriAction.NUZZLE : YukkuriAction.BEG;
-            case KOWTOW -> stage < 3 ? YukkuriAction.BOW : YukkuriAction.THUNDER_COWER;
+            case KOWTOW -> stage < 3 ? YukkuriAction.BOW : YukkuriAction.COWER;
             case CHARGE -> YukkuriAction.BRACE;
-            case CRY_PLEA -> stage < 3 ? YukkuriAction.BEG : YukkuriAction.THUNDER_COWER;
+            case CRY_PLEA -> stage < 3 ? YukkuriAction.BEG : YukkuriAction.COWER;
         };
     }
 

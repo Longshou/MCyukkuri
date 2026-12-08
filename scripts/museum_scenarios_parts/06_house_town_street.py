@@ -1327,7 +1327,7 @@ def arc_confession(log, trace, mother):
         return f'The duty must end done with the penance outcome, got {release and release.groups()}'
     shown = {row['st'].get('animation') for row in (json.loads(l.split('[trace] ', 1)[1]) for l in trace)
              if row['k'] == 'st' and row['u'] == mother and int(admission[1]) <= row['t'] <= withdraw}
-    if not {'bow', 'tremble'} <= shown or not shown & {'hide_face', 'droop', 'thunder_cower'}:
+    if not {'bow', 'tremble'} <= shown or not shown & {'hide_face', 'droop', 'cower'}:
         return f'Missing the bow, the low posture and the shiver on the body, saw {sorted(s for s in shown if s)}'
     return _pleased_between(trace, int(admission[1]), withdraw, mother)
 

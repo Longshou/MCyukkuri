@@ -835,7 +835,7 @@ def state(action, t, c, height):
             if 0 < q < 1:
                 u = math.sin(2*math.pi*q)*bump(q)
                 r[2] += b['degrees']*u; shift[0] -= b['shift']*height*u
-    elif action == 'thunder_cower':
+    elif action == 'cower':
         # Project design (TODO 陆 14 thunderstorm): flattened, leaning back from the open side and trembling; it rises a little to
         # peek out with a small look aside (yaw only), then a rumble flattens it again. Pitch back <= lean_back, roll <= 1.5.
         p0, p1 = c['peek_start'], c['peek_end']

@@ -3,7 +3,7 @@
 rain_huddle: a Reimu with a Marisa on her right (rain_huddle_right) and the Marisa with the Reimu on her left
 (rain_huddle_left), side by side at the distance the server stands them (the two side reaches of side_profile.json added, as
 motor/SideContact does), both on one clip clock;
-thunder_cower and sunbathe delegate to scripts/preview.py strip. The paired huddle strip is drawn under its storyboard
+cower and sunbathe delegate to scripts/preview.py strip. The paired huddle strip is drawn under its storyboard
 (the aligned panels in .local/generated-images/rain_huddle/), when present, and writes strip.png and compare.png.
 """
 from pathlib import Path
@@ -20,7 +20,7 @@ Body, Canvas, expression = CARRY['Body'], CARRY['Canvas'], CARRY['expression']
 # Beats sampled from each clip (seconds), matching the storyboard panels in order.
 BEATS = {
     'rain_huddle': [0, .15, .3, .6, 1.2, 2.0, 3.0, 3.8],
-    'thunder_cower': [0, .4, .9, 1.3, 1.7, 2.0, 2.5, 2.9],
+    'cower': [0, .4, .9, 1.3, 1.7, 2.0, 2.5, 2.9],
     'sunbathe': [0, .6, 1.2, 3.0, 5.0, 7.0, 9.2, 10.0],
 }
 EYE = (.55, .5, -1)          # three-quarter front view from slightly above (the face is -Z)
@@ -57,9 +57,9 @@ def posed(body, clip, t):
 
 
 def strip(name):
-    if name in ('thunder_cower', 'sunbathe'):
+    if name in ('cower', 'sunbathe'):
         subprocess.run([sys.executable, str(HERE.parents[4]/'scripts/preview.py'), 'strip', name,
-                        '--model', 'reimu' if name == 'thunder_cower' else 'marisa', '--clip', name,
+                        '--model', 'reimu' if name == 'cower' else 'marisa', '--clip', name,
                         '--times', ','.join(f'{t}s' for t in BEATS[name]), '--columns', '8'], check=True)
         return
     cell = (300, 260)

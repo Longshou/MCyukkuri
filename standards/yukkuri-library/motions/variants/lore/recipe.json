@@ -2,7 +2,7 @@
   "version": 17,
   "runtime_revision": "life-weather-20261107-v38",
   "export_families": {
-    "weather": {"clips": ["rain_huddle_right", "rain_huddle_left", "thunder_cower", "sunbathe"], "braid_follow": true, "side_profile": true},
+    "weather": {"clips": ["rain_huddle_right", "rain_huddle_left", "cower", "sunbathe"], "braid_follow": true, "side_profile": true},
     "life": {"clips": ["call_child", "wake", "meal_content", "puff_teary", "sneeze_c"], "braid_follow": true},
     "comfort": {"clips": ["comfort_lick", "nuzzle"], "braid_follow": true},
     "bin-rummage": {"clips": ["bin_sniff", "bin_nose_in", "bin_nose_in_tail"], "braid_follow": true},
@@ -7027,8 +7027,8 @@
         ]
       ]
     },
-    "thunder_cower": {
-      "label": "雷暴缩身",
+    "cower": {
+      "label": "缩身",
       "duration": 3.2,
       "loop": true,
       "requires": ["all"],
@@ -8812,7 +8812,7 @@
     "hop_leg",
     "rain_huddle_left",
     "rain_huddle_right",
-    "thunder_cower",
+    "cower",
     "sunbathe",
     "call_child",
     "meal_content",

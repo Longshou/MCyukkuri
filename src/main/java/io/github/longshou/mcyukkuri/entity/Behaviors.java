@@ -246,7 +246,7 @@ public final class Behaviors {
     public static final String THREAT_RETREAT = "threat_retreat";
     public static final String THREAT_WATCH = "threat_watch";
     /** Flattened under a roof in a thunderstorm; the flinch at a thunder clap. */
-    public static final String THUNDER_COWER = "thunder_cower", THUNDER_STARTLE = "thunder_startle";
+    public static final String COWER = "cower", THUNDER_STARTLE = "thunder_startle";
     public static final String TOILET = "toilet";
     public static final String TOILET_ACCIDENT = "toilet_accident";
     public static final String TOY = "toy";

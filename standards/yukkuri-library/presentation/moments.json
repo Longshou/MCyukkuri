@@ -760,7 +760,7 @@
       "loop": true,
       "steps": [
         {
-          "clip": "thunder_cower",
+          "clip": "cower",
           "intensity": 1,
           "tempo": 1,
           "faces": [
@@ -842,7 +842,7 @@
         }
       ]
     },
-    "behavior_thunder_cower": {
+    "behavior_cower": {
       "loop": true,
       "steps": [
         {
@@ -4301,7 +4301,7 @@
       "loop": true,
       "steps": [
         {
-          "clip": "thunder_cower",
+          "clip": "cower",
           "intensity": 1,
           "tempo": 1,
           "faces": [
@@ -7535,7 +7535,7 @@
     "rain_shake": "behavior_rain_shake",
     "rain_huddle_left": "behavior_rain_huddle_left",
     "rain_huddle_right": "behavior_rain_huddle_right",
-    "thunder_cower": "behavior_thunder_cower",
+    "cower": "behavior_cower",
     "thunder_startle": "behavior_thunder_startle",
     "sunbathe": "behavior_sunbathe",
     "juice_soak": "behavior_juice_soak",
