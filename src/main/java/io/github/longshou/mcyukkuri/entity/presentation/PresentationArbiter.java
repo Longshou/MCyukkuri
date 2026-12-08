@@ -342,7 +342,8 @@ public final class PresentationArbiter {
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
         // A body out of breath mid-fight pants through its fighting face; only a body at rest from the fight gasps teary (HD-04).
-        if (e.species().catchingBreath() && !e.isInWaterOrBubble() && !e.fighting()
+        // Out of breath is a background state: a reaction the body is having (a fright, a blow, its hold after) shows over it and the pant comes back after.
+        if (e.species().catchingBreath() && !e.isInWaterOrBubble() && !e.fighting() && !reacting(e)
                 && (YukkuriAction.WATER_GASP.id().equals(clip) || e.predatorFlying() && e.species().sprintRequested()
                     || e.onGround() && (YukkuriAction.WADDLE.id().equals(clip) || YukkuriAction.RUN.id().equals(clip))))
             return physical("breathless"); // Out of breath is effort, not tears (E1).
@@ -450,6 +451,12 @@ public final class PresentationArbiter {
             GameplayLog.limited(e, "presentation", "cap:" + semantic + "/" + face, 200, "fit enforced reason=cause rule={} semantic={} face={} shown={} entry={}",
                     PresentationFit.RULES.cites().get("cause"), semantic, face, shown, entry);
         return shown;
+    }
+
+    /** Whether a reaction face (or the hold it leaves) is what the body shows now, over any background state of the body. */
+    private boolean reacting(YukkuriEntity e) {
+        String face = state.reactionFace().isEmpty() ? state.lingerFace() : state.reactionFace();
+        return !face.isEmpty() && !angerOnFlight(e, face);
     }
 
     /** A body bolting or in a threat response never wears an angry face (HD-04): a held fierce or puff beat yields to the fright. */
