@@ -12,6 +12,7 @@
 | J7 叫醒：温柔／粗暴叫醒与被叫醒衔接 | `.worktrees/wp-j7-wake-up` | social/ sleep & yield code, museum scenes |
 | J7 护崽多情形：转移、躲草丛、引开 | `.worktrees/wp-j7-sacrifice` | prey family-protection code, museum scenes |
 | J7 戏弄与普通攻击区分：轻咬、拍打 | `.worktrees/wp-j7-tease` | predator tease code, predator lore clips |
+| J9 表情按看起来的情绪重新归类 | `.worktrees/wp-face-reclass` | presentation registry/emotions data, face call sites |
 
 ## 计划与优先级（12-05）
 
