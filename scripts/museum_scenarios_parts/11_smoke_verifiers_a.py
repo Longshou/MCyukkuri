@@ -143,6 +143,7 @@ _lane_who = rf'uuid=(?:{_lane_sleeper}|{_lane_walker})\b'
 _smoke(_lock_lane, 2500, [
     rf'\[sleep\][^\n]*uuid={_lane_sleeper} [^\n]* begin source=fatigue full=true ',
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* encounter begin keeper=#\d+ yielder=#\d+ place=\S+ cost=\(\S+,inf\) reason=locked_stays ',
+    rf'\[social\][^\n]*uuid={_lane_walker} [^\n]* wake choice style=NONE drive=\S+ roughness=\S+ sleeper=#\d+ sleeper_uuid={_lane_sleeper} sleeper_energy=0\.0',
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* encounter beat role=yielder beat=yield_notice face=\w+ line=lane_blocked_sleep ',
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* encounter end keeper=#\d+ yielder=#\d+ result=passed cause=placed ',
     rf'\[choreo\][^\n]*uuid={_lane_walker} [^\n]* beat=yield_giveup face=\w+ line=lane_giveup declared=\w+',
@@ -151,6 +152,7 @@ _smoke(_lock_lane, 2500, [
     forbid=[rf'\[move\][^\n]*{_lane_who}[^\n]* encounter end [^\n]* result=(?:stuck|timeout|aborted|no_place)\b',
             rf'\[move\][^\n]*{_lane_who}[^\n]* ground path stopped reason=no_progress',
             rf'\[move\][^\n]*uuid={_lane_sleeper} [^\n]* encounter begin ',
+            rf'\[social\][^\n]*{_lane_who} [^\n]* wake (?:begin|contact) ',
             rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* line=(?:yield_way|sulk_huff)\b'])
 
 
@@ -218,6 +220,69 @@ def _lock_verify(window, trace):
 
 
 next(s for s in S if s.id == _lock_lane).smoke.update(verify=_lock_verify, verify_trace=True)
+
+
+# The two wake scenes: the held-up walker wakes the sleeper by its own values (a soft call and a touch, or a shout and a ram on the spot), the
+# sleeper (energy 0, still 0 after) answers by its own values and steps into the pocket beside it, the walker passes and nobody gives up the walk.
+def _wake_smoke(sid, style, answer, cost, walker_beats, sleeper_beat):
+    walker, sleeper = _uuid_text(sid, 'lane_walker'), _uuid_text(sid, 'lane_sleeper')
+    _smoke(sid, 1500, [
+        rf'\[sleep\][^\n]*uuid={sleeper} [^\n]* begin source=fatigue full=true ',
+        rf'\[social\][^\n]*uuid={walker} [^\n]* wake choice style={style} drive=\S+ roughness=\S+ sleeper=#\d+ sleeper_uuid={sleeper} sleeper_energy=0\.0',
+        rf'\[social\][^\n]*uuid={walker} [^\n]* wake begin style={style} ',
+        rf'\[social\][^\n]*uuid={walker} [^\n]* wake contact style={style} heard=true ',
+        rf'\[sleep\][^\n]*uuid={sleeper} [^\n]* woke by=peer waker=#\d+ waker_uuid={walker} style={style} energy=0\.0 ',
+        rf'\[social\][^\n]*uuid={sleeper} [^\n]* wake answer answer={answer} hold=\S+ style={style} waker=#\d+ waker_uuid={walker} closeness_change={cost} shown=true ',
+        rf'\[social\][^\n]*uuid={sleeper} [^\n]* wake follow answer={answer} give_way=started ',
+        rf'\[move\][^\n]*uuid={walker} [^\n]* encounter end keeper=#\d+ yielder=#\d+ result=passed cause=woken '],
+        forbid=[rf'\[move\][^\n]*uuid=(?:{walker}|{sleeper}) [^\n]* encounter end [^\n]* result=(?:stuck|timeout|aborted|no_place)\b',
+                rf'\[move\][^\n]*uuid={walker} [^\n]* gave up walk ',
+                rf'\[social\][^\n]*uuid={walker} [^\n]* wake failed ',
+                rf'\[move\][^\n]*uuid={walker} [^\n]* line=(?:yield_way|sulk_huff|lane_giveup)\b'])
+
+    def verify(window, trace):
+        woke = re.search(rf'\[sleep\] \w+ #\d+ uuid={sleeper} t=(\d+)[^\n]* woke by=peer ', window)
+        if not woke:
+            return 'the sleeper was never woken by the peer'
+        woke_at = int(woke[1])
+        # No stamina is given back and no lying down again for the wake window (WakeMath.GRACE).
+        for m in re.finditer(rf'\[sleep\] \w+ #\d+ uuid={sleeper} t=(\d+)[^\n]* begin source=', window):
+            if int(m[1]) > woke_at and int(m[1]) < woke_at + 600:
+                return f'the woken sleeper lay down again at t={m[1]}, {int(m[1]) - woke_at} ticks after its wake (< 600)'
+        if re.search(rf'\[sleep\] \w+ #\d+ uuid={sleeper} t=\d+[^\n]* (?:woken by danger|woke by=owner_scold)', window):
+            return 'the sleeper was woken by a danger or a scold instead of only by the peer'
+        shown, pf = {}, []
+        sleeper_at, walker_at = [], []
+        for line in trace:
+            row = json.loads(line.split('[trace] ', 1)[1])
+            if row['k'] == 'pf':
+                pf.append((row['t'], row['u'], row['sem'], row['shown']))
+            elif row['k'] == 'st' and 'p' in row['st']:
+                (sleeper_at if row['u'] == sleeper else walker_at if row['u'] == walker else []).append((row['t'], tuple(row['st']['p'])))
+        for who, sems in ((walker, walker_beats), (sleeper, [sleeper_beat])):
+            got = [sem for _, u, sem, ok in pf if u == who and ok]
+            for sem in sems:
+                if sem not in got:
+                    return f'{who} never showed {sem} (shown beats: {got})'
+        # The woken body answers after its own beat: the wake beat starts the moment it wakes, the step comes later.
+        slept_at = next((p for t, p in reversed(sleeper_at) if t <= woke_at), None)
+        if slept_at is None:
+            return 'the sleeper left no trace position at its wake'
+        after = [(t, p) for t, p in sleeper_at if t > woke_at]
+        if not after or max(abs(p[0] - slept_at[0]) for _, p in after) < .9 or max(abs(p[2] - slept_at[2]) for _, p in after) > .8:
+            return f'the sleeper did not step sideways out of the lane after its wake (from {slept_at})'
+        passed = [t for t, p in walker_at if t > woke_at and p[2] < slept_at[2] - 1.0]
+        if not passed:
+            return 'the walker never passed the place the sleeper had held up'
+        stepped = next((t for t, p in after if math.hypot(p[0] - slept_at[0], p[2] - slept_at[2]) > .3), None)
+        if stepped is None or stepped - woke_at < 8:
+            return f'the sleeper stepped aside {None if stepped is None else stepped - woke_at} ticks after its wake: no transition beat first'
+        return None
+    next(s for s in S if s.id == sid).smoke.update(verify=verify, verify_trace=True)
+
+
+_wake_smoke('yield_wake_gentle', 'GENTLE', 'polite', 0, ['joy.wake_call', 'joy.wake_touch'], 'fear.wake_dazed')
+_wake_smoke('yield_wake_rough', 'ROUGH', 'startled', -2, ['anger.wake_ram'], 'fear.wake_startled')
 
 
 for _scene, _verify in (('street_corridor', _encounter_verify(50, 25, who=_corridor_who)),

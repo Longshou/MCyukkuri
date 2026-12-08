@@ -2028,6 +2028,8 @@ add(_dead_end, 'town', '死胡同里迎面相遇：身后有路的一只转身�
 # exhaustion sleeps in the middle of the lane (a fatigue sleep at energy 0: 28 s for a bold one, summoned late so the walk was planned over
 # a free lane, as a body that falls asleep in a lane mid-walk would be). The sleeper cannot be asked to move and there is no way round. The
 # window runs past the old 1200-tick refusal (and past the sleeper's wake): the walker must not be sent at it again until it really moves.
+# The walker is timid and steady (boldness 15, self-control 70): too timid to wake the sleeper (WakeMath drive 0.11 against 0.38), so it turns back
+# as it always did; the bolder walkers that wake the sleeper are yield_wake_gentle and yield_wake_rough, on the same lane.
 _lock_lane = 'yield_lock_lane'
 _lock_set = [box(-3, -1, -11, 3, -1, 11, 'minecraft:stone_bricks'),
              box(-1, 0, -5, -1, 1, 9, 'minecraft:stone_bricks'),
@@ -2038,18 +2040,58 @@ _lock_set = [box(-3, -1, -11, 3, -1, 11, 'minecraft:stone_bricks'),
              box(-2, 0, -10, 2, 1, -10, 'minecraft:stone_bricks'), box(-2, 2, -10, 2, 2, -6, 'minecraft:oak_planks'),
              block(0, 0, -8, 'mcyukkuri:yukkuri_nest[facing=south]')]
 add(_lock_lane, 'town', '窄巷里睡着一只：走不过去的退到侧袋，这一趟先放弃', '窄巷里睡着一只：走不过去的退到侧袋，这一趟先放弃',
-    '镜头朝西：一格宽的窄巷，北端小屋里有疲倦成体的窝，南半段东侧有一个浅侧袋。成体从南端往窝走，两秒后一只困极的宠物倒在巷子中间睡着（约 28 秒），巷里没有别的路。'
-    '看走来的成体：被睡着的挡住后几秒内转过身、走进身后的侧袋，放弃这一趟回窝（头顶符号与台词），不顶着睡着的抖、不倒退；之后在侧袋里待着，睡着的只是醒来、人还挡在原处也不往里挤，直到它真的挪开（超过约 1.5 格）才再往窝走。',
+    '镜头朝西：一格宽的窄巷，北端小屋里有疲倦成体的窝，南半段东侧有一个浅侧袋。胆小的成体从南端往窝走，两秒后一只困极的宠物倒在巷子中间睡着（约 28 秒），巷里没有别的路。'
+    '看走来的成体：被睡着的挡住后几秒内转过身、走进身后的侧袋，放弃这一趟回窝（头顶符号与台词），胆小不敢吵醒它，不顶着睡着的抖、不倒退；之后在侧袋里待着，睡着的只是醒来、人还挡在原处也不往里挤，直到它真的挪开（超过约 1.5 格）才再往窝走。',
     '约 65 秒', [
         *_lock_set,
-        yk('marisa', 0, 8, 'lane_walker', uuid=uid(_lock_lane, 'lane_walker'), label='往窝走的成体', lead=True, yaw=180,
-           energy=30, rest_wait=60, nutrition=45, boldness=70),
+        yk('marisa', 0, 8, 'lane_walker', uuid=uid(_lock_lane, 'lane_walker'), label='往窝走的胆小成体', lead=True, yaw=180,
+           energy=30, rest_wait=60, nutrition=45, boldness=15),
     ], at_spawn=[home('lane_walker', 0, -8)],
     late=[Retry(yk('reimu', 0, -1, 'lane_sleeper', uuid=uid(_lock_lane, 'lane_sleeper'), label='睡在巷中的宠物', yaw=180,
                    energy=0, nutrition=60, boldness=90), sel('lane_walker'), tries=1, first=40)],
     env=DAY, vantage=(10, 0, 90, 8),
     reads=[('读往窝走的成体', f'yukkuri status {sel("lane_walker")} raw'),
            ('读睡着的宠物', f'yukkuri status {sel("lane_sleeper")} raw')])
+
+# The same lane for the two wake scenes, with the side pocket (x 1..2, z -2..-1) beside the sleeper's own place instead of south of the walker,
+# so a woken sleeper has room to step into it (a one-cell lane has none, and then the lock goes on as in yield_lock_lane). A tired adult walks
+# home from the south end; two seconds later a body that has dropped from exhaustion (energy 0) sleeps in the middle of the lane.
+_wake_set = [box(-3, -1, -11, 3, -1, 11, 'minecraft:stone_bricks'),
+             box(-1, 0, -5, -1, 1, 9, 'minecraft:stone_bricks'),
+             box(1, 0, -5, 1, 1, -3, 'minecraft:glass'), box(1, 0, 0, 1, 1, 9, 'minecraft:glass'),
+             box(2, 0, -3, 2, 1, -3, 'minecraft:glass'), box(2, 0, 0, 2, 1, 0, 'minecraft:glass'), box(3, 0, -2, 3, 1, -1, 'minecraft:glass'),
+             box(-1, 0, 10, 1, 1, 10, 'minecraft:stone_bricks'),
+             box(-2, 0, -9, -2, 1, -6, 'minecraft:stone_bricks'), box(2, 0, -9, 2, 1, -6, 'minecraft:glass'),
+             box(-2, 0, -10, 2, 1, -10, 'minecraft:stone_bricks'), box(-2, 2, -10, 2, 2, -6, 'minecraft:oak_planks'),
+             block(0, 0, -8, 'mcyukkuri:yukkuri_nest[facing=south]')]
+
+
+def _wake_lane(sid, title, watch, walker, sleeper):
+    add(sid, 'meadow', title, title, watch, '约 40 秒', [
+        *_wake_set,
+        yk('marisa', 0, 8, 'lane_walker', uuid=uid(sid, 'lane_walker'), label=walker['label'], lead=True, yaw=180,
+           energy=30, rest_wait=60, nutrition=45, boldness=walker['boldness'], friendliness=walker['friendliness'], self_control=walker['self_control']),
+    ], at_spawn=[home('lane_walker', 0, -8)],
+        late=[Retry(yk('reimu', 0, -1, 'lane_sleeper', uuid=uid(sid, 'lane_sleeper'), label=sleeper['label'], yaw=180,
+                       energy=0, nutrition=60, boldness=sleeper['boldness'], friendliness=sleeper['friendliness'], self_control=70),
+                    sel('lane_walker'), tries=1, first=40)],
+        env=DAY, vantage=(10, 0, 90, 8),
+        reads=[('读往窝走的成体', f'yukkuri status {sel("lane_walker")} raw'),
+               ('读睡着的成体', f'yukkuri status {sel("lane_sleeper")} raw')])
+
+
+_wake_lane('yield_wake_gentle', '窄巷里睡着一只：温柔叫醒它，它迷糊着让开',
+           '镜头朝西：和「窄巷里睡着一只」同一条巷，睡着的那一格东侧多了个侧袋。友善而胆子不小的成体从南端往窝走，被一只累到没体力的灵梦挡住。'
+           '看走来的成体：不绕走，先停一拍看清它睡着，含笑鞠躬轻声唤它，再凑上去轻轻蹭一下；灵梦迷迷糊糊睁眼、一脸抱歉，走进东侧的侧袋让开，成体走过去回窝。'
+           '灵梦醒后体力仍是 0，一小会儿不会再睡着（体力不补）。',
+           dict(label='往窝走的友善成体', boldness=70, friendliness=85, self_control=40),
+           dict(label='睡在巷中的温顺灵梦', boldness=20, friendliness=85))
+_wake_lane('yield_wake_rough', '窄巷里睡着一只：粗暴地喊醒它，它吓醒了让开',
+           '镜头朝西：同一条巷，睡着的那一格东侧有侧袋。自私急躁的大胆成体从南端往窝走，被一只累到没体力的胆小灵梦挡住。'
+           '看走来的成体：停一拍看清它睡着，大声喊叫并在原地撞它一下（不推走、不受伤）；灵梦被吓得睁眼惊跳，走进东侧的侧袋让开，成体走过去回窝。'
+           '灵梦对它的好感略降；醒后体力仍是 0，一小会儿不会再睡着。',
+           dict(label='往窝走的暴躁成体', boldness=85, friendliness=10, self_control=15),
+           dict(label='睡在巷中的胆小灵梦', boldness=10, friendliness=85))
 
 _yard_x, _yard_z = BY_ID['town'].anchor
 
