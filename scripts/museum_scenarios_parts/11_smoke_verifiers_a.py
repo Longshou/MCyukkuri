@@ -298,7 +298,7 @@ def _verify_doll_carry(window):
 
 
 _smoke(_doll_carry, 1200, [
-    rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=notice shown=sparkle declared=sparkle line=toy where=ground dolls=1\b',
+    rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=notice shown=happy declared=happy line=toy where=ground dolls=1\b',
     rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=pick_up shown=happy declared=happy line=mine where=mouth dolls=1\b',
     rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=carry shown=\w+ declared=\w+ line=none where=mouth dolls=1\b',
     rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=set_down shown=satisfied declared=satisfied line=thing_san where=bed dolls=1\b',
@@ -470,11 +470,11 @@ def _verify_doll_talk(window):
 
 
 _smoke(_doll_talk, 1200, [
-    rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=address shown=happy declared=happy line=doll_talk where=ground dolls=3\b',
-    rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=offer shown=happy declared=happy line=share where=mouth dolls=3 hold=\d+ food=1\b',
+    rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=address shown=closed_smile declared=closed_smile line=doll_talk where=ground dolls=3\b',
+    rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=offer shown=open_smile declared=open_smile line=share where=mouth dolls=3 hold=\d+ food=1\b',
     rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=eat_on shown=satisfied declared=satisfied line=none where=mouth dolls=3 food=1\b',
-    rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=address shown=happy declared=happy line=doll_talk where=ground dolls=3\b',
-    rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=offer shown=happy declared=happy line=share where=mouth dolls=3 hold=\d+ food=1\b',
+    rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=address shown=closed_smile declared=closed_smile line=doll_talk where=ground dolls=3\b',
+    rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=offer shown=open_smile declared=open_smile line=share where=mouth dolls=3 hold=\d+ food=1\b',
     rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=eat_on shown=satisfied declared=satisfied line=none where=mouth dolls=3 food=1\b',
 ])
 next(s for s in S if s.id == _doll_talk).smoke.update(verify=_verify_doll_talk)

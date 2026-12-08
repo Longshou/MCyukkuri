@@ -595,8 +595,9 @@ final class LifeMeal {
         int hold = Math.max(10, Math.round(full * (0.45f + 0.55f * (o.personality().selfControl() / 100f))));
         dollOfferTicks = hold;
         dollOfferTarget = doll;
-        Performances.play(donor, "joy.offer_bite", Facts.of(""));
-        donor.keepsake().emitExternalBeat("offer", "happy", "share", "mouth", true,
+        var offer = Facts.of("");
+        Performances.play(donor, "joy.offer_bite", offer);
+        donor.keepsake().emitExternalBeat("offer", Performances.face("joy.offer_bite", offer), "share", "mouth", true,
                 "hold=" + hold + " food=" + mouth().getCount());
     }
 

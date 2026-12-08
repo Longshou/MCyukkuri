@@ -282,7 +282,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             case DIVE -> huntStare();
             case THREAT_DIVE -> bite;
             case SCAVENGE, EAT -> animal.life().nutrition() >= 75 ? "satisfied" : drool;
-            case LAND -> pendingRest > 0 && "prey_kill".equals(restReason) ? drool : "";
+            // Landing to eat (a kill of its own hunt or a fight, carrion): the feeding face, whichever rest brought her down.
+            case LAND -> pendingRest > 0 ? drool : "";
             default -> biteTicks > 0 ? bite : "";
         };
     }

@@ -293,6 +293,21 @@ public final class WoundComfort {
         return "chastened".equals(needReason(victim)) ? chastenedReason(victim, noticing) : null;
     }
 
+    /**
+     * A hurt kin this body can see and could comfort, judged apart from this body's own ordinary errand: an errand to its own bed
+     * yields to it ({@link #plan} makes the decision and the session once the body is free). No scan clock, no roll.
+     */
+    public boolean kinToComfort() {
+        if (entity.level().isClientSide || active() || cooldown > 0) return false;
+        // Everything that would keep this body from licking, except the return home the comfort is yielding (a bed, an errand).
+        String unable = unableReason(entity);
+        if (unable != null && !unable.equals("licker_life_" + Behaviors.RETURN_HOME)) return false;
+        return level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
+                        other -> other != entity && needReason(other) != null)
+                .stream().anyMatch(other -> victimReason(other, true) == null && kinReason(other) == null
+                        && entity.hasLineOfSight(other));
+    }
+
     public String describe() {
         var candidates = entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
                         other -> other != entity && Bonds.comfortFamily(entity, other))

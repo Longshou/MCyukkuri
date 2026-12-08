@@ -1267,6 +1267,10 @@ public final class YukkuriLife {
                 && entity.family().hearsColdCry()) {
             stopGoal(); return false;
         }
+        // A hurt kin it can see is comforted before the ordinary trip home or bed claim; the comfort goal owns the choice and the session.
+        if ((task == Task.HOME || task == Task.CLAIM_BED) && !hasUrgentNeed() && entity.woundComfort().kinToComfort()) {
+            stopGoal(); return false;
+        }
         if (task != Task.NONE) return true;
         if (stallTheft.carrying() && stallTheft.resumeCarry()) { task = Task.STALL; return true; }
         if (garbage.resumeCarry()) { task = Task.GARBAGE; return true; }

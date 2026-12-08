@@ -388,7 +388,9 @@ public final class PresentationArbiter {
             default -> { return baseline(e.aftermathDrain()==1?"aftermath.teary":"aftermath.blank"); }
         }
         if(e.body().weak()||e.settlement().society().dejected())return baseline("weak");
-        if (!e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING)
+        // A predator's hunger and fatigue are the hunt's own drivers, never tears (PredatorLife#huntFace); only real exhaustion drowses it.
+        if (!e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING
+                && (e.life().energy() <= 25 || !e.getVariant().isPredator()))
             return baseline(e.life().energy() <= 25 ? "tired.sleepy" : "tired.teary");
         switch(e.getBehaviorId()){
             case Behaviors.TOILET,Behaviors.GROUND_TOILET,Behaviors.BOAT_TOILET,Behaviors.TOILET_ACCIDENT,
