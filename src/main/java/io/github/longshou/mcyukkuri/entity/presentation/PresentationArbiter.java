@@ -453,13 +453,10 @@ public final class PresentationArbiter {
         return shown;
     }
 
-    /**
-     * Whether a fear reaction is what the body shows now, over any background state of the body: a reaction face or the hold it
-     * leaves, or the face of the flee itself (a body fleeing shows its fright in the gap between two reaction faces).
-     */
+    /** Whether a reaction face (or the hold it leaves) is what the body shows now, over any background state of the body. */
     private boolean reacting(YukkuriEntity e) {
         String face = state.reactionFace().isEmpty() ? state.lingerFace() : state.reactionFace();
-        return !face.isEmpty() && !angerOnFlight(e, face) || e.fleeing() || Behaviors.FLEE.equals(e.getBehaviorId());
+        return !face.isEmpty() && !angerOnFlight(e, face);
     }
 
     /** A body bolting or in a threat response never wears an angry face (HD-04): a held fierce or puff beat yields to the fright. */
