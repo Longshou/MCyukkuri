@@ -34,7 +34,7 @@ final class PeerWake {
     private final int[] lengths;
     private final int contact;
     private int begun;
-    private boolean woke, contacted;
+    private boolean woke, contacted, keeps;
 
     /** The waker's decision about {@code sleeper}; logged once, whatever it is. */
     static Style choose(YukkuriEntity waker, YukkuriEntity sleeper) {
@@ -78,6 +78,9 @@ final class PeerWake {
         return sum;
     }
 
+    /** The sleeper answered by keeping its place (it was woken and does not give way). */
+    boolean keepsPlace() { return keeps; }
+
     /** One tick of the session: true while it goes on, false when its beats are over (the sleeper is awake, or could not be woken). */
     boolean tick(long now) {
         int at = (int) (now - start);
@@ -120,6 +123,7 @@ final class PeerWake {
                 style, heard, sleeper.getId(), sleeper.getUUID(), sleeper.life().drugSleep());
         if (!heard || !sleeper.life().wakeByPeer(waker, style)) return false;
         Answer answer = WakeMath.answer(style, reading);
+        keeps = !answer.yields();
         int cost = WakeMath.closenessCost(style);
         if (cost != 0) YukkuriWorldData.get((ServerLevel) sleeper.level()).relate(sleeper.getUUID(), waker.getUUID(), cost);
         // Until its transition ends the ordinary ask to step aside does not move it; a body that gives way is released then, one that keeps its place is not.
@@ -133,7 +137,8 @@ final class PeerWake {
         }, Facts.of(line(answer)).to(waker));
         // The sleeper's own beat, as long as it plays (a refused beat leaves none): the answer's move comes after it, with no snap from the sleep.
         String beat = sleeper.reactionMoment();
-        int transition = shown && !beat.isEmpty() ? Moments.ticks(beat) : 0;
+        // A refused beat still leaves the dazed beat's time before the answer moves: no snap from the sleep to the answer.
+        int transition = shown && !beat.isEmpty() ? Moments.ticks(beat) : length("fear.wake_dazed", "");
         GameplayLog.event(sleeper, "social", "wake answer answer={} hold={} style={} waker=#{} waker_uuid={} closeness_change={} shown={} transition={}",
                 answer.name().toLowerCase(Locale.ROOT), number(WakeMath.holdGround(reading)), style, waker.getId(), waker.getUUID(), cost, shown, transition);
         PetScenes.later(sleeper, transition, () -> followThrough(answer));

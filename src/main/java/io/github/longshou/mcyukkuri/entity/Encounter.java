@@ -71,7 +71,7 @@ public final class Encounter {
     private final int notice;
     /** A locked pair whose keeper sleeps: how the yielder wakes it (decided once, at the decision; NONE turns back as before), the session
      *  that plays it, and whether the keeper was woken (the lane is then settled by its own answer, not given up). */
-    private final WakeMath.Style wake;
+    private WakeMath.Style wake = WakeMath.Style.NONE;
     private PeerWake wakeSession;
     private boolean woken;
     /** The walk speed request the yielder gives way at, and the tick after which the encounter is failed. */
@@ -128,7 +128,6 @@ public final class Encounter {
         this.legs = way;
         this.minor = veer;
         this.notice = minor ? 0 : 2 + (int) Math.round(3 * (1 - eagerness(yielder)));
-        this.wake = lock && keeper.life().isSleeping() && !yielderNav.triedWakeRecently(keeper) ? PeerWake.choose(yielder, keeper) : WakeMath.Style.NONE;
         this.length = retreating ? found.farthestLength() : found.place().length();
         this.deadline = start + budget(length);
     }
@@ -538,7 +537,8 @@ public final class Encounter {
         if (keeperNav.encounter == this) keeperNav.encounter = null;
         keeperNav.stopWaiting(yielder);
         if (!minor && !lock && !makesRoom()) { logDropped(yielderWait); logDropped(keeperWait); }
-        if (lock && !woken && canYield(yielder)) {
+        // A woken keeper that gave way settles the lane itself; one that keeps its place is a blocker still, so the walk is given up as for any sleeper.
+        if (lock && (!woken || wakeSession.keepsPlace()) && canYield(yielder)) {
             yielderNav.giveUp(errand, keeper);
             // The walk it was held up on is dropped for good: the body stays at its stand and sulks.
             if (able(yielder)) sulk(yielder);
@@ -579,12 +579,16 @@ public final class Encounter {
         var me = yielder;
         if (phase == Phase.NOTICE) {
             if (now - start < notice) { still = true; SurfaceApproach.haltInput(me); me.getLookControl().setLookAt(keeper, 30, 30); return true; }
+            // Decided once the notice beat is over (an encounter that ends first never chose), and remembered whatever it was.
+            if (lock && keeper.life().isSleeping() && !yielderNav.triedWakeRecently(keeper)) {
+                wake = PeerWake.choose(me, keeper);
+                yielderNav.triedWake(keeper);
+            }
             phase = wake == WakeMath.Style.NONE ? Phase.WALK : Phase.WAKE;
             if (phase == Phase.WAKE) {
                 // Where the yielder was going: the sleeper, awake, gives way off that line.
                 Vec3 toward = errand != null ? errand : me.position().add(axis.reverse().scale(3));
                 wakeSession = new PeerWake(me, keeper, wake, toward);
-                yielderNav.triedWake(keeper);
                 deadline += wakeSession.total() + TURN_ALLOWANCE;
             }
         }
@@ -593,7 +597,7 @@ public final class Encounter {
             if (wakeSession.tick(now)) return true;
             // The sleeper is awake (it answers by its own values from here) or could not be woken (the lock goes on as it always did).
             if (keeper.life().isSleeping()) phase = Phase.WALK;
-            else { woken = true; cause = "woken"; end("passed", now); return false; }
+            else { woken = true; cause = wakeSession.keepsPlace() ? "woken_kept" : "woken"; end("passed", now); return false; }
         }
         if (phase == Phase.WATCH) {
             // The head follows the keeper all the way; the body only turns as far as 90 degrees from how it arrived.
