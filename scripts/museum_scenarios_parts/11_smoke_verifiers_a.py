@@ -143,7 +143,7 @@ _lane_who = rf'uuid=(?:{_lane_sleeper}|{_lane_walker})\b'
 _smoke(_lock_lane, 2500, [
     rf'\[sleep\][^\n]*uuid={_lane_sleeper} [^\n]* begin source=fatigue full=true ',
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* encounter begin keeper=#\d+ yielder=#\d+ place=\S+ cost=\(\S+,inf\) reason=locked_stays ',
-    rf'\[social\][^\n]*uuid={_lane_walker} [^\n]* wake choice style=NONE drive=\S+ roughness=\S+ sleeper=#\d+ sleeper_uuid={_lane_sleeper} sleeper_energy=0\.0',
+    rf'\[social\][^\n]*uuid={_lane_walker} [^\n]* wake choice style=NONE drive=\S+ roughness=\S+ sleeper=#\d+ sleeper_uuid={_lane_sleeper} sleeper_energy=\S+',
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* encounter beat role=yielder beat=yield_notice face=\w+ line=lane_blocked_sleep ',
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* encounter end keeper=#\d+ yielder=#\d+ result=passed cause=placed ',
     rf'\[choreo\][^\n]*uuid={_lane_walker} [^\n]* beat=yield_giveup face=\w+ line=lane_giveup declared=\w+',
@@ -228,10 +228,10 @@ def _wake_smoke(sid, style, answer, cost, walker_beats, sleeper_beat):
     walker, sleeper = _uuid_text(sid, 'lane_walker'), _uuid_text(sid, 'lane_sleeper')
     _smoke(sid, 1500, [
         rf'\[sleep\][^\n]*uuid={sleeper} [^\n]* begin source=fatigue full=true ',
-        rf'\[social\][^\n]*uuid={walker} [^\n]* wake choice style={style} drive=\S+ roughness=\S+ sleeper=#\d+ sleeper_uuid={sleeper} sleeper_energy=0\.0',
+        rf'\[social\][^\n]*uuid={walker} [^\n]* wake choice style={style} drive=\S+ roughness=\S+ sleeper=#\d+ sleeper_uuid={sleeper} sleeper_energy=\S+',
         rf'\[social\][^\n]*uuid={walker} [^\n]* wake begin style={style} ',
         rf'\[social\][^\n]*uuid={walker} [^\n]* wake contact style={style} heard=true ',
-        rf'\[sleep\][^\n]*uuid={sleeper} [^\n]* woke by=peer waker=#\d+ waker_uuid={walker} style={style} energy=0\.0 ',
+        rf'\[sleep\][^\n]*uuid={sleeper} [^\n]* woke by=peer waker=#\d+ waker_uuid={walker} style={style} energy=\S+ grace=600',
         rf'\[social\][^\n]*uuid={sleeper} [^\n]* wake answer answer={answer} hold=\S+ style={style} waker=#\d+ waker_uuid={walker} closeness_change={cost} shown=true ',
         rf'\[social\][^\n]*uuid={sleeper} [^\n]* wake follow answer={answer} give_way=started ',
         rf'\[move\][^\n]*uuid={walker} [^\n]* encounter end keeper=#\d+ yielder=#\d+ result=passed cause=woken '],
@@ -245,7 +245,13 @@ def _wake_smoke(sid, style, answer, cost, walker_beats, sleeper_beat):
         if not woke:
             return 'the sleeper was never woken by the peer'
         woke_at = int(woke[1])
-        # No stamina is given back and no lying down again for the wake window (WakeMath.GRACE).
+        # No stamina is given back: the energy at the wake is what the sleep itself restored from zero (100 over its duration, per tick), no danger-wake lift.
+        begin = re.search(rf'\[sleep\] \w+ #\d+ uuid={sleeper} t=(\d+)[^\n]* begin source=fatigue full=true duration=(\d+) ', window)
+        energy = float(re.search(rf'uuid={sleeper} t={woke_at} [^\n]* woke by=peer [^\n]* energy=(\S+) ', window)[1])
+        restored = 100 / int(begin[2]) * (woke_at - int(begin[1]))
+        if abs(energy - restored) > 3:
+            return f'the sleeper woke with energy {energy}, but its own sleep restored {restored:.1f}: stamina was given back'
+        # No lying down again for the wake window (WakeMath.GRACE).
         for m in re.finditer(rf'\[sleep\] \w+ #\d+ uuid={sleeper} t=(\d+)[^\n]* begin source=', window):
             if int(m[1]) > woke_at and int(m[1]) < woke_at + 600:
                 return f'the woken sleeper lay down again at t={m[1]}, {int(m[1]) - woke_at} ticks after its wake (< 600)'
@@ -268,7 +274,7 @@ def _wake_smoke(sid, style, answer, cost, walker_beats, sleeper_beat):
         slept_at = next((p for t, p in reversed(sleeper_at) if t <= woke_at), None)
         if slept_at is None:
             return 'the sleeper left no trace position at its wake'
-        after = [(t, p) for t, p in sleeper_at if t > woke_at]
+        after = [(t, p) for t, p in sleeper_at if woke_at < t <= woke_at + 150]
         if not after or max(abs(p[0] - slept_at[0]) for _, p in after) < .9 or max(abs(p[2] - slept_at[2]) for _, p in after) > .8:
             return f'the sleeper did not step sideways out of the lane after its wake (from {slept_at})'
         passed = [t for t, p in walker_at if t > woke_at and p[2] < slept_at[2] - 1.0]

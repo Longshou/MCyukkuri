@@ -551,12 +551,13 @@ public final class Encounter {
 
     /**
      * The walk given up for good: the body stays at its stand and complains about the blocked lane. Bold bodies flick and grumble,
-     * ordinary ones sulk, and meek ones droop and purse their lips, all under a LONG hold. The complaint line waits out the notice's
+     * ordinary ones sulk, and meek ones droop and look lost, all under a LONG hold. The complaint line waits out the notice's
      * gap via the shared speech clock and stays inside the sulk's hold.
      */
     private void sulk(YukkuriEntity yielder) {
         String style = yielder.speechStyle();
-        String face = style.equals("timid") ? "pursed" : "hmph";
+        // The droop clip carries only sulk, sad, shy, sleepy and confusion faces: a pursed (task) face under it was swapped for the water-gasp clip and its landing face.
+        String face = style.equals("timid") ? "confused_small" : "hmph";
         YukkuriAction clip = style.equals("proud") ? YukkuriAction.MOOD_FLICK : style.equals("timid") ? YukkuriAction.DROOP : YukkuriAction.SULK;
         if (!yielder.showWithDeferredLine(clip, clip.durationTicks(), face, "lane_giveup", FaceTier.Tier.LONG, 2, style, said ->
                 GameplayLog.event(yielder, "move", "encounter sulk speech tick={} beat=yield_giveup event=lane_giveup face={} holdEnd={} spoken={}",

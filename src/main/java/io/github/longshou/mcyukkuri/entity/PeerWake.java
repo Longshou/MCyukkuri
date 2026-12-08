@@ -144,7 +144,7 @@ final class PeerWake {
         double size = Mth.clamp(sleeper.getBbWidth() / waker.getBbWidth() - 1, -1, 1);
         return new WakeMath.Sleeper(sleeper.life().personality().temperament(),
                 SocialDisposition.confidence(SocialDisposition.selfEsteem(sleeper)), size, sleeper.life().personality().fear(waker.getUUID()),
-                !Performances.relation(sleeper, waker).isEmpty(), sleeper.isBaby(), sleeper.life().energy() <= 0);
+                !Performances.relation(sleeper, waker).isEmpty(), sleeper.isBaby(), sleeper.life().energy() < 25);
     }
 
     /** The dialogue event of the answer; the grumbling ones reuse the existing wake lines (none of them addresses an owner). */

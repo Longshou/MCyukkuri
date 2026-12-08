@@ -38,7 +38,7 @@ public final class WakeMath {
     public record Waker(Temperament temperament, double urgency, double size, int fear, boolean close, boolean youngAgainstElder) {}
 
     /** The sleeper's own readings of the waker: its temperament and confidence (0..1), the width ratio minus one, its fear of the waker,
-     *  whether it counts the waker as kin or a friend, whether it is a baby, and whether it lay down at zero energy. */
+     *  whether it counts the waker as kin or a friend, whether it is a baby, and whether it is still worn out (energy under 25). */
     public record Sleeper(Temperament temperament, double confidence, double size, int fear, boolean close, boolean baby, boolean exhausted) {}
 
     /** The drive at which a held-up body wakes the sleeper rather than turning back (an interval, shifted by temperament, never a gate on one stat). */
