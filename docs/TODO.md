@@ -13,6 +13,7 @@
 | J7 戏弄与普通攻击区分：轻咬、拍打 | `.worktrees/wp-j7-tease` | predator tease code, predator lore clips |
 | J9 美术：dull、puff_open 重画与中性鼓腮脸（候选对比） | `.worktrees/wp-face-redraw` | standards/yukkuri-library face presets, face textures |
 | 美术：魔理沙辫根第五版（新思路：辫根沿用下方辫子结构） | `.worktrees/wp-braid-root-r5` | standards/yukkuri-library/characters/marisa*, body-standard hair-contact, braid sources |
+| 待办：12-08 晚用户结论、叫醒场景入试玩清单 | `.worktrees/wp-todo-1208c` | docs/TODO.md, scripts/playtest_watch.json |
 
 ## 计划与优先级（12-05）
 
