@@ -34,7 +34,7 @@ final class PeerWake {
     private final int[] lengths;
     private final int contact;
     private int begun;
-    private boolean woke, contacted, keeps;
+    private boolean woke, contacted, keeps, answered;
 
     /** The waker's decision about {@code sleeper}; logged once, whatever it is. */
     static Style choose(YukkuriEntity waker, YukkuriEntity sleeper) {
@@ -102,8 +102,11 @@ final class PeerWake {
         if (!woke) {
             Performances.play(waker, "sad.wake_failed", Facts.of("wake_failed").to(sleeper));
             GameplayLog.event(waker, "social", "wake failed style={} sleeper=#{} sleeper_uuid={}", style, sleeper.getId(), sleeper.getUUID());
+            return false;
         }
-        return false;
+        // The waker stands by until the woken body has played its own beat and answered (the encounter's own bound ends it otherwise): walking
+        // on into a body still coming round would shove it along the lane before it could step aside.
+        return !answered && sleeper.isAlive();
     }
 
     /** One beat of the waker: the gentle call and then the touch, or the shout with the ram. */
@@ -163,6 +166,7 @@ final class PeerWake {
 
     /** The answer after its transition beat: a body that gives way steps off the waker's line by the shared give-way, one that keeps its place stays. */
     private void followThrough(Answer answer) {
+        answered = true;
         if (!sleeper.isAlive() || !waker.isAlive()) return;
         if (!answer.yields()) {
             GameplayLog.event(sleeper, "social", "wake follow answer={} give_way=none keeps_place=true waker=#{}", answer.name().toLowerCase(Locale.ROOT), waker.getId());
