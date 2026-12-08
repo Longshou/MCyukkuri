@@ -527,7 +527,7 @@ public final class Reactions {
                 response.flee(null, loss > 0);
                 GameplayLog.event(y, "threat", "struck stance=FLEE cause={} loss={}", source.getMsgId(), loss);
             } else {
-                var choice = response.decide(actor, loss);
+                var choice = response.decide(actor, loss, kind);
                 if (human) logHuman(actor, incident, before, choice);
                 // The owner's blow on its own pet (a flick, a strike, a slap of the hand) is a beat of the aftermath: after a scold it wails.
                 if (human && loss > 0) y.mind().feeling().disciplined(actor, EmotionCourse.Discipline.BLOW, EmotionCourse.Discipline.blow(loss));

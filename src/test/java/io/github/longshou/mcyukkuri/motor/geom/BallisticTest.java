@@ -117,4 +117,15 @@ class BallisticTest {
         assertEquals(Vec.ZERO,Ballistic.itemPush(dir,-.15,points->true),"no push is needed when any path will do");
         assertEquals(null,Ballistic.itemPush(dir,-.15,points->false));
     }
+
+    /** A toss sized by its height really reaches it on the vanilla step, and not by a whole extra step more. */
+    @Test void launchForReachesItsHeightWithTheSlowestLaunch(){
+        assertEquals(0,Ballistic.launchFor(0));
+        for(double height:new double[]{.1,.25,.5,1,2.5}){
+            double vy=Ballistic.launchFor(height);
+            assertTrue(Ballistic.peak(vy)>=height-1e-9,"peak "+Ballistic.peak(vy)+" under "+height);
+            assertTrue(Ballistic.peak(vy-1e-6)<height,"a slower launch "+vy+" already reaches "+height);
+        }
+        assertTrue(Ballistic.launchFor(.5)>Ballistic.launchFor(.25));
+    }
 }

@@ -3,7 +3,7 @@ import json
 import re
 import unittest
 
-from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _uuid_text, _verify_carrion, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
+from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _uuid_text, _verify_carrion, _verify_tease_nip, _verify_tease_swat, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
 from smoke_fate import fates
 
 
@@ -455,6 +455,89 @@ class CarrionG6SceneAndVerifier(unittest.TestCase):
             log + f'[emotion] chen #4 uuid={kin_cold} t=205 dim=minecraft:overworld pos=0 course begun kind=grief strength=0.1\n', trace))
         near_cold = [line.replace('23.5, 64.0, 3.0', '19.5, 64.0, 1.0') if kin_cold in line else line for line in trace]
         self.assertIn('< 4.0', _verify_carrion(log, near_cold))
+
+
+class TeaseMovesStandApart(unittest.TestCase):
+    """Deliberate breaks for the nip and swat checks (user 12-08: both read too much like the hunting attack)."""
+
+    @staticmethod
+    def _lanes(scene, body):
+        log = ''
+        for name in ('west', 'east'):
+            pred, prey = _uuid_text(scene, f'{name}_pred'), _uuid_text(scene, f'{name}_prey')
+            log += f'[predator] flandre #1 uuid={pred} t=1 prey selected target={prey} stage=child\n' + body(pred, prey)
+            log += f'[body] reimu #2 uuid={prey} t=900 death settled into remains\n'
+        return log + f'[meal] flandre #1 uuid={_uuid_text(scene, "west_pred")} t=950 swallowed bodyFood\n'
+
+    @staticmethod
+    def _nip(pred, prey, damage='1.25', height='2.17', watch='42', low=True):
+        line = f'[predator] flandre #1 uuid={pred} t='
+        return ((f'{line}10 nip pass low prey={prey} height={height} lead=1.2 distance=9\n' if low else '')
+                + f'{line}40 play nip n=1 prey_health=8.75 damage={damage} accepted=true alive=true\n'
+                + f'{line}40 play nip watch begin prey={prey} ticks={watch}\n'
+                + f'{line}45 beat=predator_chase face=open_smile line=none declared=open_smile boldness=38\n'
+                + f'{line}82 play move chosen move=NIP swat=true pin=true lift=true last=NIP flavour=INNOCENT\n'
+                + f'{line}120 play nip n=2 prey_health=7.5 damage={damage} accepted=true alive=true\n')
+
+    @staticmethod
+    def _swat(pred, prey, damage='1.5', body_wound='dent/dent:1', up='0.29', plea=True, plea_tick=130):
+        line = f'[predator] remilia #1 uuid={pred} t='
+        return (f'{line}80 play move chosen move=SWAT swat=true pin=true lift=true last=null flavour=HAUGHTY\n'
+                + (f'[speech] reimu #2 uuid={prey} t={plea_tick} dim=minecraft:overworld pos=0, 64, 0 line event=hurt_plea line=reimu.juvenile.g2_hurt_plea '
+                   'key=k until=170 voiceTier=juvenile shown=好痛\n' if plea else '')
+                + f'[body] reimu #2 uuid={prey} t=130 wound placed {body_wound} on side (points 0.0->{damage}, '
+                  f'hit loss {damage}, health 8.5/10.0); wound=00000000-0000-0000-0000-000000000001 source=mob attacker={pred}\n'
+                + f'{line}130 swat impact prey=#2 uuid={prey} accepted=true damage={damage} wound=blunt health=10.0 -> 8.5 '
+                  f'alive=true toss=0.62 toss_up={up} distance=0.8\n')
+
+    def test_the_light_low_nip_passes(self):
+        self.assertIsNone(_verify_tease_nip(self._lanes('pred_tease_nip', lambda p, q: self._nip(p, q))))
+
+    def test_deliberate_kill_bite_nip_is_rejected(self):
+        self.assertIn('1.25', _verify_tease_nip(self._lanes('pred_tease_nip', lambda p, q: self._nip(p, q, damage='2.5'))))
+
+    def test_deliberate_high_or_missing_low_pass_is_rejected(self):
+        self.assertIn('low pass', _verify_tease_nip(self._lanes('pred_tease_nip', lambda p, q: self._nip(p, q, low=False))))
+        self.assertIn('2.2-block', _verify_tease_nip(self._lanes('pred_tease_nip', lambda p, q: self._nip(p, q, height='4.5'))))
+
+    def test_deliberate_short_watch_is_rejected(self):
+        self.assertIn('32..66', _verify_tease_nip(self._lanes('pred_tease_nip', lambda p, q: self._nip(p, q, watch='24'))))
+
+    def test_the_blunt_tossing_swat_passes(self):
+        self.assertIsNone(_verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q))))
+
+    def test_deliberate_bite_wound_swat_is_rejected(self):
+        self.assertIn('blunt 1.5', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, damage='2.5'))))
+        # Even if the predator log still prints wound=blunt, a regression to hurtBiteWound logs tear/bite on the prey and must fail.
+        self.assertIn('dent wound', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, body_wound='tear/bite:1'))))
+
+    def test_a_nip_repeated_after_another_move_still_counts_as_a_cycle(self):
+        # n counts every play hit: nip n=1, a swat (n=2), then nip n=3 is two nips, not one catch.
+        def lane(pred, prey):
+            return self._nip(pred, prey).replace('play nip n=2 prey_health=7.5', 'play nip n=3 prey_health=6.0')
+        self.assertIsNone(_verify_tease_nip(self._lanes('pred_tease_nip', lane)))
+
+    def test_deliberate_single_nip_is_rejected(self):
+        def lane(pred, prey):
+            return ''.join(l + '\n' for l in self._nip(pred, prey).splitlines() if 'play nip n=2' not in l)
+        self.assertIn('never repeated', _verify_tease_nip(self._lanes('pred_tease_nip', lane)))
+
+    def test_deliberate_swat_without_the_prey_plea_is_rejected(self):
+        self.assertIn('hurt_plea', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, plea=False))))
+
+    def test_deliberate_plea_unrelated_to_the_swat_is_rejected(self):
+        # A hurt_plea from a later finishing bite or pin (500 ticks after the swat) is not the swat's own plea.
+        self.assertIn('within 20 ticks', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, plea_tick=500))))
+
+    def test_deliberate_swat_opening_on_a_nip_lane_is_rejected(self):
+        # A lane whose first landed hit is a swat (the 6% leak of the shared floor) is not the nip scene's story.
+        def lane(pred, prey):
+            swat = f'[predator] flandre #1 uuid={pred} t=20 swat impact prey=#2 uuid={prey} accepted=true damage=1.5 wound=blunt health=10.0 -> 8.5 alive=true toss=0.6 toss_up=0.3 distance=0.8\n'
+            return swat + self._nip(pred, prey)
+        self.assertIn('not the light nip', _verify_tease_nip(self._lanes('pred_tease_nip', lane)))
+
+    def test_deliberate_flat_shove_swat_is_rejected(self):
+        self.assertIn('throw it up', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, up='0.0'))))
 
 
 if __name__ == '__main__':

@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.predator;
 import static io.github.longshou.mcyukkuri.predator.PredatorPlayMove.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.longshou.mcyukkuri.predator.PredatorPlayMove.Flavour;
 import io.github.longshou.mcyukkuri.predator.PredatorPlayMove.Move;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +15,8 @@ class PredatorPlayMoveTest {
         assertEquals(0, weight(Move.PIN, true, false, true, 100, 0, 100, 1));
         assertEquals(0, weight(Move.LIFT_DROP, true, true, false, 100, 0, 100, 1));
         for (int i = 0; i < 100; i++)
-            assertEquals(Move.NIP, choose(LAST, false, false, false, 100, 0, 100, 1, i / 100.0));
+            for (Flavour flavour : Flavour.values())
+                assertEquals(Move.NIP, choose(flavour, LAST, false, false, false, 100, 0, 100, 1, i / 100.0));
     }
 
     @Test void aBoldBodySwatsAndPinsMoreAndNipsLess() {
@@ -40,26 +42,62 @@ class PredatorPlayMoveTest {
      *  weight is high enough that it wins at least 4 of 5 independent draws (binomial P(X>=4,n=5)>=0.9 at the
      *  probabilities asserted below). */
     @Test void eachMoveDominatesItsOwnPersonalityCorner() {
-        // NIP's own corner: the least bold a hunter can be and still hunt (boldness 38, just clear of
-        // Temperament.Gate.TIMID's 35 cutoff), impulsive, warm, close to its own floor. The catching nip already
-        // set lastPlayMove=NIP, so this is the handicapped (repeat-weighted) case the real second stoop faces.
-        assertDominant(Move.NIP, choiceWeights(Move.NIP, true, true, true, 38, 90, 20, .3), .88);
-        // SWAT's own corner: bold, impulsive (low self-control); not the last move, so no halving.
-        assertDominant(Move.SWAT, choiceWeights(null, true, true, true, 90, 20, 20, .6), .9);
-        // PIN's own corner: bold and self-controlled.
-        assertDominant(Move.PIN, choiceWeights(null, true, true, true, 90, 50, 90, .6), .9);
-        // LIFT's own corner: as low a boldness as a hunter can still hunt at, but curious (high self-control).
-        assertDominant(Move.LIFT_DROP, choiceWeights(null, true, true, true, 38, 20, 90, .6), .85);
+        // Every move scene stages one Flandre and one Remilia in the same corner, so the corner must win for both kinds,
+        // including the kind whose taste favours the other moves.
+        for (Flavour flavour : Flavour.values()) {
+            // NIP's own corner: the least bold a hunter can be and still hunt (boldness 38, just clear of
+            // Temperament.Gate.TIMID's 35 cutoff), impulsive, warm, close to its own floor. Repeating the
+            // last move (lastPlayMove=NIP) is the handicapped case a second pass faces; pass 1 has no last move
+            // (theNipSceneStagingOpensOnTheNipForBothKinds).
+            assertDominant(Move.NIP, choiceWeights(flavour, Move.NIP, true, true, true, 38, 90, 20, .3), .88);
+            // SWAT's own corner: bold, impulsive (low self-control); not the last move, so no halving.
+            assertDominant(Move.SWAT, choiceWeights(flavour, null, true, true, true, 90, 20, 20, .6), .9);
+            // PIN's own corner: bold and self-controlled.
+            assertDominant(Move.PIN, choiceWeights(flavour, null, true, true, true, 90, 50, 90, .6), .9);
+            // LIFT's own corner: as low a boldness as a hunter can still hunt at, but curious (high self-control).
+            assertDominant(Move.LIFT_DROP, choiceWeights(flavour, null, true, true, true, 38, 20, 90, .6), .85);
+        }
     }
 
-    private static double[] choiceWeights(Move last, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
+    /** The nip scene's exact staging (boldness 36, friendliness 90, self-control 20, satiety about .15 at midday: floor
+     *  16.7 under hunt line 38.3, nutrition 20) opens on the nip for either kind with the move's shared floor as the only
+     *  leak (first pass, so no repeat penalty): the scene's "first hit is a nip" check fails only about 6% of lanes. */
+    @Test void theNipSceneStagingOpensOnTheNipForBothKinds() {
+        for (Flavour flavour : Flavour.values())
+            assertDominant(Move.NIP, choiceWeights(flavour, null, true, true, true, 36, 90, 20, .15), .93);
+    }
+
+    /** Flandre's innocent games and Remilia's haughty blows tilt two otherwise identical individuals apart (project
+     *  design: the two kinds no longer play exactly alike), and the tilt is the same quarter for every favoured move. */
+    @Test void eachKindLeansTowardItsOwnTasteBetweenEqualPersonalities() {
+        int bold = 63, friendly = 55, control = 57;   // the middle of the plane: no corner owns the pick
+        double[] innocent = choiceWeights(Flavour.INNOCENT, null, true, true, true, bold, friendly, control, .5);
+        double[] haughty = choiceWeights(Flavour.HAUGHTY, null, true, true, true, bold, friendly, control, .5);
+        assertTrue(share(Move.NIP, innocent) + share(Move.LIFT_DROP, innocent) > share(Move.NIP, haughty) + share(Move.LIFT_DROP, haughty));
+        assertTrue(share(Move.SWAT, haughty) + share(Move.PIN, haughty) > share(Move.SWAT, innocent) + share(Move.PIN, innocent));
+        for (Move move : Move.values()) {
+            double base = weight(move, true, true, true, bold, friendly, control, .5);
+            assertEquals(base * (Flavour.INNOCENT.favours(move) ? FAVOURED : 1), innocent[move.ordinal()], 1e-12);
+            assertEquals(base * (Flavour.HAUGHTY.favours(move) ? FAVOURED : 1), haughty[move.ordinal()], 1e-12);
+        }
+    }
+
+    private static double[] choiceWeights(Flavour flavour, Move last, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
                                           int boldness, int friendliness, int selfControl, double satiety) {
         double[] weights = new double[Move.values().length];
         for (Move move : Move.values()) {
             double w = weight(move, swatFeasible, pinFeasible, liftFeasible, boldness, friendliness, selfControl, satiety);
-            weights[move.ordinal()] = move == last ? w * PredatorPlayMove.REPEAT : w;
+            if (move == last) w *= PredatorPlayMove.REPEAT;
+            if (flavour.favours(move)) w *= FAVOURED;
+            weights[move.ordinal()] = w;
         }
         return weights;
+    }
+
+    private static double share(Move move, double[] weights) {
+        double total = 0;
+        for (double w : weights) total += w;
+        return weights[move.ordinal()] / total;
     }
 
     private static void assertDominant(Move move, double[] weights, double minShare) {
@@ -72,17 +110,17 @@ class PredatorPlayMoveTest {
     @Test void aHunterKeepsItsSignatureMoveAcrossRepeats() {
         // Staged in SWAT's corner and having just swatted, the swat still wins most draws (no forced variety).
         int swats = 0;
-        for (int i = 0; i < 100; i++) if (choose(Move.SWAT, true, true, true, 90, 20, 20, .6, i / 100.0) == Move.SWAT) swats++;
+        for (int i = 0; i < 100; i++) if (choose(Flavour.INNOCENT, Move.SWAT, true, true, true, 90, 20, 20, .6, i / 100.0) == Move.SWAT) swats++;
         assertTrue(swats >= 80, "swat kept only " + swats + " of 100 draws");
     }
 
     @Test void aRepeatOfTheLastMoveIsStillPossible() {
         for (int i = 0; i < 100; i++) {
-            Move move = choose(Move.SWAT, true, false, false, 90, 14, 0, .5, i / 100.0);
+            Move move = choose(Flavour.HAUGHTY, Move.SWAT, true, false, false, 90, 14, 0, .5, i / 100.0);
             assertTrue(move == Move.SWAT || move == Move.NIP);
         }
         // With only the nip feasible the repeat check never blocks the fallback.
-        assertEquals(Move.NIP, choose(Move.NIP, false, false, false, 50, 40, 50, .5, .5));
+        assertEquals(Move.NIP, choose(Flavour.HAUGHTY, Move.NIP, false, false, false, 50, 40, 50, .5, .5));
     }
 
     @Test void pinHoldStaysInItsIntervalAndGrowsWithPatience() {
@@ -117,5 +155,36 @@ class PredatorPlayMoveTest {
         }
         assertTrue(liftHeight(90) > liftHeight(25));
         assertTrue(hoverTicks(85) > hoverTicks(25));
+    }
+
+    /** The watch after a nip is the nip's own signature (user 12-08: "和普通攻击差别太小"): the nip clip's 1.6 s sway
+     *  (32 ticks) plus up to 34 more ticks, longer for the patient and the warm, so the whole watch stays in 1.6..3.3 s. */
+    @Test void theNipWatchStaysInItsBandAndGrowsWithPatienceAndWarmth() {
+        for (int selfControl = 0; selfControl <= 100; selfControl += 10)
+            for (int friendliness = 0; friendliness <= 100; friendliness += 10) {
+                int extra = nipWatchExtra(selfControl, friendliness);
+                assertTrue(extra >= 0 && 32 + extra <= 66, "watch extra " + extra + " outside 0..34");
+            }
+        assertEquals(0, nipWatchExtra(20, 20));
+        assertTrue(nipWatchExtra(85, 50) > nipWatchExtra(20, 50));
+        assertTrue(nipWatchExtra(50, 85) > nipWatchExtra(50, 20));
+    }
+
+    /** The pre-peck hover pause stays in 10..16 ticks (0.5..0.8 s) and lengthens with self-control. */
+    @Test void theNipHoverPauseStaysInItsBandAndGrowsWithPatience() {
+        for (int selfControl = 0; selfControl <= 100; selfControl += 10) {
+            int ticks = nipHoverTicks(selfControl);
+            assertTrue(ticks >= 10 && ticks <= 16, "hover pause " + ticks + " outside 10..16");
+        }
+        assertTrue(nipHoverTicks(85) > nipHoverTicks(20));
+    }
+
+    /** The nip comes in low (1.5..2.2 blocks over the prey's ground), always under the hunting stoop's own climb. */
+    @Test void theNipEscortHeightStaysLowAndABolderHunterSkimsLower() {
+        for (int boldness = 0; boldness <= 100; boldness += 10) {
+            double height = nipHeight(boldness);
+            assertTrue(height >= 1.5 && height <= 2.2, "nip height " + height + " outside 1.5..2.2");
+        }
+        assertTrue(nipHeight(90) < nipHeight(38));
     }
 }

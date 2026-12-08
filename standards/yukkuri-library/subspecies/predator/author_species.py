@@ -565,12 +565,15 @@ def perch_flap(config, added_bones):
 
 
 def tease_moves(config, added_bones):
-    """Three predator teasing clips (both remilia and flandre; combined body pitch+roll stays strictly <= 12 deg):
+    """Four predator teasing clips (both remilia and flandre; combined body pitch+roll stays strictly <= 12 deg):
     - predator_tease_drop (0.8 s, once): hover shake-and-release with beating spread wings and widened mouth at release=0.30.
-    - predator_tease_swat (1.0 s, once): close-hover sweeping right-wing slap (windup=0.25, impact=0.40, recover=0.70);
-      right wing stays clear of cheek hair on both species and completely clear of Flandre's left ponytail.
+    - predator_tease_swat (1.2 s, once): side-pass right-wing slap at a prey on the right flank (windup=0.35,
+      impact=0.45, follow=0.58, then beating out of the pass); right wing stays clear of cheek hair on both species and
+      completely clear of Flandre's left ponytail.
     - predator_tease_pin (1.6 s, loop): grounded forward wing-mantle press (press_a=0.40, press_b=1.20) with sole planted
-      at world_motion [0,0,0], gentle physical press-squash, and wings/crystals cleanly above y=0."""
+      at world_motion [0,0,0], gentle physical press-squash, and wings/crystals cleanly above y=0.
+    - predator_tease_nip (1.6 s, once): airborne light nip with readable wind-back (0..0.18), darting dab (nip=0.30),
+      springy upward recoil (0.30..0.50), and a playful head-tilt sway each way while hovering, wings beating throughout."""
     keys=lambda pairs:{str(round(t,5)):[round(c,5)+0.0 for c in v] for t,v in pairs}
     crystals=[b['name'] for b in added_bones if 'crystal' in b['name']]
     # Right-handed rotateZYX wing helper: yaw_fwd > 0 sweeps forward (-Z), lift_up > 0 lifts up (+Y), rx < 0 pitches leading edge down.
@@ -592,23 +595,61 @@ def tease_moves(config, added_bones):
         s=1 if '_right_' in name else -1
         drop[name]={'rotation':keys([(0,[0,0,-6*s]),(.15,[0,0,12*s]),(.30,[0,0,-14*s]),(.45,[0,0,10*s]),(.62,[0,0,-8*s]),(.80,[0,0,-6*s])])}
 
-    # 2. Wing swat (close-hover right-wing slap, reads as a broadside wing slap rather than a body ram)
-    swat_stretch=keys([(0,[1,1,1]),(.25,[1.02,.98,1.02]),(.40,[.97,1.04,.97]),(.55,[.99,1.02,.99]),(.70,[1,1,1]),(1,[1,1,1])])
+    # 2. Wing swat, flown as a side pass with the prey on the right flank (user 12-08: it must not read as the hunting
+    #    attack): both wings flare and the right one cocks high and back while the body turns away, held cocked from 0.22
+    #    so the windup reads at real speed (windup, 0..0.35), the
+    #    right wing slashes forward and down across the flank as the body follows through to the right (impact 0.45, the
+    #    sweep ends at follow 0.58), then the body rights itself and beats on out of the pass (to 1.2, ending on the fly
+    #    loop's own start pose). The sweep's forward reach stays at the earlier swat's tested maximum, clear of the cheek
+    #    hair on both species and of Flandre's left ponytail; only the windup grew.
+    swat_stretch=keys([(0,[1,1,1]),(.35,[.98,1.04,.98]),(.45,[1.02,.98,1.02]),(.58,[1.01,.99,1.01]),(.80,[1,1,1]),(1.2,[1,1,1])])
     swat={
-        'body_motion':{'rotation':keys([(0,[-6,0,0]),(.25,[-4,-15,3.5]),(.40,[-8,16,-3]),(.55,[-7,18,-2.5]),(.70,[-6,6,-1]),(1,[-6,0,0])])},
+        'body_motion':{'rotation':keys([(0,[-6,0,0]),(.10,[-5,-10,2.5]),(.22,[-4,-19,3.5]),(.35,[-4,-21,3.5]),(.45,[-8,10,-3]),
+                                         (.58,[-8,22,-3.5]),(.80,[-6,12,-1.5]),(1.0,[-6,4,0]),(1.2,[-6,0,0])])},
         'body_stretch':{'scale':swat_stretch},
         'features_squash':{'scale':swat_stretch},
-        'world_motion':{'position':keys([(0,[0,0,0]),(.25,[0,.35,0]),(.40,[0,-.15,0]),(.70,[0,.05,0]),(1,[0,0,0])])},
+        'world_motion':{'position':keys([(0,[0,0,0]),(.10,[0,.16,0]),(.22,[0,.3,0]),(.35,[0,.34,0]),(.45,[0,.05,0]),(.58,[0,-.15,0]),
+                                          (.80,[0,-.05,0]),(1.0,[0,.02,0]),(1.2,[0,0,0])])},
         'predator_wing_right':{'rotation':keys([
-            (0,wing(1,0,10,0)),(.25,wing(1,14,-10,42)),(.40,wing(1,-34,34,-26)),
-            (.55,wing(1,-28,36,-28)),(.70,wing(1,-8,16,4)),(1,wing(1,0,10,0))])},
+            (0,wing(1,0,12,0)),(.10,wing(1,8,-10,38)),(.22,wing(1,14,-22,56)),(.35,wing(1,15,-24,58)),(.45,wing(1,-30,28,-12)),
+            (.58,wing(1,-34,36,-28)),(.80,wing(1,-10,18,6)),(1.0,wing(1,0,12,24)),(1.2,wing(1,0,12,0))])},
         'predator_wing_left':{'rotation':keys([
-            (0,wing(-1,0,10,0)),(.25,wing(-1,0,6,-12)),(.40,wing(-1,0,-6,10)),
-            (.55,wing(-1,0,-4,8)),(.70,wing(-1,0,6,2)),(1,wing(-1,0,10,0))])},
+            (0,wing(-1,0,12,0)),(.10,wing(-1,0,10,20)),(.22,wing(-1,0,8,26)),(.35,wing(-1,0,8,24)),(.45,wing(-1,0,-2,8)),
+            (.58,wing(-1,0,-6,10)),(.80,wing(-1,0,6,16)),(1.0,wing(-1,0,12,24)),(1.2,wing(-1,0,12,0))])},
     }
     for name in crystals:
-        swing=[(0,-6),(.25,-22),(.40,24),(.55,16),(.70,-4),(1,-6)] if '_right_' in name else [(0,6),(.25,-6),(.40,10),(.55,8),(.70,2),(1,6)]
+        swing=([(0,-6),(.10,-14),(.22,-22),(.35,-24),(.45,18),(.58,26),(.80,-2),(1.0,-8),(1.2,-6)] if '_right_' in name
+               else [(0,6),(.10,2),(.22,-3),(.35,-4),(.45,8),(.58,10),(.80,2),(1.0,8),(1.2,6)])
         swat[name]={'rotation':keys([(t,[0,0,a]) for t,a in swing])}
+
+    # 4. Light nip (airborne, once): a clear teasing wind-back (0..0.18 s: lifts and draws back, wings flared high,
+    #    mouth opening), a quick darting forward-down dab (0.18..0.30 s, nip=0.30: pitched -11.5 deg and darting forward
+    #    1.45 units as the mouth snaps shut), a springy hop up and back on one brisk wingbeat (0.30..0.50 s), then a
+    #    cheeky head-tilt sway to each side while hovering face-on watching the prey run, ending on the fly loop's start
+    #    pose (1.6). Lighter than predator_bite throughout: stays inside the 12 deg pitch+roll budget, wings keep beating.
+    nip_stretch=keys([(0,[1,1,1]),(.18,[1,1,1]),(.30,[.94,1.09,.94]),(.36,[.97,1.04,.97]),(.50,[1,1,1]),
+                      (.64,[1,1,1]),(1.6,[1,1,1])])
+    nip={
+        'body_motion':{'rotation':keys([(0,[-6,0,0]),(.18,[2,0,0]),(.30,[-11.5,0,0]),(.36,[-10,0,0]),(.50,[0,0,0]),
+                                         (.64,[-4,4,1.5]),(.86,[-4,22,6.5]),(1.04,[-4,2,.5]),(1.24,[-4,-22,-6.5]),
+                                         (1.42,[-5,-4,-1]),(1.6,[-6,0,0])])},
+        'body_stretch':{'scale':nip_stretch},
+        'features_squash':{'scale':nip_stretch},
+        'world_motion':{'position':keys([(0,[0,0,0]),(.18,[0,.40,.65]),(.30,[0,-.38,-1.45]),(.36,[0,-.28,-1.15]),
+                                          (.50,[0,.65,.55]),(.64,[0,.30,.14]),(.86,[0,.36,.04]),(1.04,[0,.14,0]),
+                                          (1.24,[0,.34,0]),(1.42,[0,.12,0]),(1.6,[0,0,0])])},
+        'face_mouth':{'scale':keys([(0,[1,1,1]),(.18,[1.26,1.36,1]),(.28,[1.18,1.24,1]),(.33,[.84,.74,1]),
+                                    (.50,[1.04,1.06,1]),(.64,[1,1,1]),(1.6,[1,1,1])])},
+    }
+    nip_wings=[(0,0,12,0),(.18,6,4,42),(.30,-8,26,-26),(.36,-6,22,-18),(.50,4,8,42),(.64,0,12,-10),
+               (.86,0,12,24),(1.04,0,12,-12),(1.24,0,12,24),(1.42,0,12,-12),(1.6,0,12,0)]
+    for side,sign in [('left',-1),('right',1)]:
+        nip['predator_wing_'+side]={'rotation':keys([(t,wing(sign,rx,yf,lu)) for t,rx,yf,lu in nip_wings])}
+    for name in crystals:
+        s=1 if '_right_' in name else -1
+        nip[name]={'rotation':keys([(0,[0,0,-6*s]),(.18,[0,0,-14*s]),(.30,[0,0,14*s]),(.50,[0,0,-14*s]),
+                                    (.64,[0,0,4*s]),(.86,[0,0,-12*s]),(1.04,[0,0,6*s]),(1.24,[0,0,12*s]),
+                                    (1.42,[0,0,-6*s]),(1.6,[0,0,-6*s])])}
 
     # 3. Ground pin / wing-mantle (grounded delighted press loop, cute innocent cruelty; features_squash tracks
     #    body_stretch so hat, side hair, ponytail and wing roots deform identically with the body and never clip)
@@ -629,9 +670,11 @@ def tease_moves(config, added_bones):
     return {
         'predator_tease_drop':dict(duration=.8,loop=False,tracks=drop,markers={'release':.30},
                                    expression_spans=[[0.0,.8,'open_smile']],expression_yield=['cry']),
-        'predator_tease_swat':dict(duration=1.0,loop=False,tracks=swat,markers={'windup':.25,'impact':.40,'recover':.70},
-                                   expression_spans=[[0.0,1.0,'open_smile']],expression_yield=['cry']),
+        'predator_tease_swat':dict(duration=1.2,loop=False,tracks=swat,markers={'windup':.35,'impact':.45,'follow':.58},
+                                   expression_spans=[[0.0,1.2,'open_smile']],expression_yield=['cry']),
         'predator_tease_pin':dict(duration=1.6,loop=True,tracks=pin,markers={'press_a':.40,'press_b':1.20},
+                                  expression_spans=[[0.0,1.6,'open_smile']],expression_yield=['cry']),
+        'predator_tease_nip':dict(duration=1.6,loop=False,tracks=nip,markers={'nip':.30},
                                   expression_spans=[[0.0,1.6,'open_smile']],expression_yield=['cry']),
     }
 

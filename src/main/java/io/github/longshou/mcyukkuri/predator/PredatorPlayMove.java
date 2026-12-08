@@ -8,6 +8,20 @@ import io.github.longshou.mcyukkuri.social.Temperament;
 public final class PredatorPlayMove {
     public enum Move { NIP, SWAT, PIN, LIFT_DROP }
 
+    /** Each predator kind's own taste in play (project design after the two source characters): Flandre's innocent
+     *  chasing games, the nip and the lift-and-drop, and Remilia's haughty blows, the swat and the pin. A favoured move
+     *  weighs {@link #FAVOURED} times more: a tilt between two individuals of the same personality, never the decision
+     *  (each personality corner still owns its move, PredatorPlayMoveTest). */
+    public enum Flavour {
+        INNOCENT(Move.NIP, Move.LIFT_DROP), HAUGHTY(Move.SWAT, Move.PIN);
+
+        private final Move first, second;
+        Flavour(Move first, Move second) { this.first = first; this.second = second; }
+        boolean favours(Move move) { return move == first || move == second; }
+    }
+
+    static final double FAVOURED = 1.25;
+
     private PredatorPlayMove() {}
 
     /** Shared floor every move keeps even deep in another move's own corner (never truly zero while feasible, "区间
@@ -49,11 +63,11 @@ public final class PredatorPlayMove {
     }
 
     /**
-     * The move this stoop takes: the last move weighs a quarter less, so a hunter mostly keeps its own signature move
-     * (user 12-07: one scene per move, not a mixed bag) but still varies now and then; {@code roll} in [0,1) picks.
-     * NIP is the universal fallback.
+     * The move the next pass takes: the last move weighs a quarter less, so a hunter mostly keeps its own signature move
+     * (user 12-07: one scene per move, not a mixed bag) but still varies now and then, and its kind's favoured moves weigh
+     * a quarter more; {@code roll} in [0,1) picks. NIP is the universal fallback.
      */
-    public static Move choose(Move last, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
+    public static Move choose(Flavour flavour, Move last, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
                               int boldness, int friendliness, int selfControl, double satiety, double roll) {
         double total = 0;
         double[] weights = new double[Move.values().length];
@@ -61,6 +75,7 @@ public final class PredatorPlayMove {
             double weight = weight(move, swatFeasible, pinFeasible, liftFeasible, boldness, friendliness, selfControl, satiety);
             if (weight <= 0) continue;
             if (move == last) weight *= REPEAT;
+            if (flavour.favours(move)) weight *= FAVOURED;
             weights[move.ordinal()] = weight;
             total += weight;
         }
@@ -93,4 +108,22 @@ public final class PredatorPlayMove {
 
     /** Taunting hover before the drop, 10..18 ticks: a patient hunter lets it dangle longer. */
     public static int hoverTicks(int selfControl) { return 10 + (int) Math.round(8 * Temperament.ramp(selfControl, 25, 85)); }
+
+    /** How much longer than the nip clip's own 1.6 s sway a hunter hangs back watching the prey it has just nipped run
+     *  off, 0..34 ticks, so the whole watch spans 1.6..3.3 s (project design: 1.4..3.3 s, floored at the clip): a patient
+     *  one lets it get well away before it goes after it again, a warm one enjoys the watching a little longer, an
+     *  impulsive one cannot hold back past the sway. */
+    public static int nipWatchExtra(int selfControl, int friendliness) {
+        return (int) Math.round(24 * Temperament.ramp(selfControl, 20, 85) + 10 * Temperament.ramp(friendliness, 20, 85));
+    }
+
+    /** Readable hover-pause right in front of the prey before a light nip's peck begins, 10..16 ticks (0.5..0.8 s):
+     *  a more self-controlled hunter hangs grinning slightly longer before darting in. */
+    public static int nipHoverTicks(int selfControl) {
+        return 10 + (int) Math.round(6 * Temperament.ramp(selfControl, 20, 85));
+    }
+
+    /** The low escort height a nip comes in at over the prey's own ground, 1.5..2.2 blocks (project design: low and
+     *  close, never the hunting stoop's climb): a bolder hunter skims lower. */
+    public static double nipHeight(int boldness) { return 2.2 - .7 * Temperament.ramp(boldness, 36, 90); }
 }

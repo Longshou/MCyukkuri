@@ -103,6 +103,18 @@ public final class Ballistic {
         return null;
     }
 
+    /** The slowest upward launch whose discrete trajectory peaks at least {@code height} blocks up (0 for none). */
+    public static double launchFor(double height){
+        if(height<=0)return 0;
+        double lo=0,hi=GRAVITY;
+        while(peak(hi)<height)hi*=2;
+        for(int i=0;i<40;i++){
+            double mid=(lo+hi)/2;
+            if(peak(mid)<height)lo=mid;else hi=mid;
+        }
+        return hi;
+    }
+
     /** Highest point of the discrete trajectory launched upward at {@code vy}. */
     static double peak(double vy){
         double y=0,v=vy,p=0;

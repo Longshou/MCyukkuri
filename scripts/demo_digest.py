@@ -17,6 +17,7 @@ import bisect
 from datetime import datetime, timezone
 from functools import cached_property, lru_cache
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -60,6 +61,8 @@ STIFF_EVENTS = 2
 GUESS_LIMIT = 4       # literal hits beyond this are a common word, not a call site
 LINE_DELAY = 40       # ticks: a row's line may follow its face by a delay (moments.json `delay`, at most about 2 s)
 MISMATCH_SECONDS = 1.0
+FACING_WINDOW = 15    # ticks: a body-yaw turn this quick next to another body reads as a snap
+FACING_NEAR = 2.0     # blocks
 RULES = {
     'repeat-clip': 'an expressive clip starts again within 12 s (the gesture repeats)',
     'short-face': 'a face is visible under 0.5 s between two other looks (FACE-MOTION rule 1); authored=True: the clip timeline paints it',
@@ -595,6 +598,37 @@ class Digest:
         out.sort(key=lambda f: (f['ticks'][0], f['rule']))
         return out
 
+    def facing(self):
+        """Per flying predator: the largest body-yaw turn inside any FACING_WINDOW ticks while within FACING_NEAR blocks of
+        another actor (the user's "立马一百八十度回头" test), with where and when; from the dense pose rows of the recording."""
+        pose = self.t.get('pose') or {}
+        out = []
+        for uid, letter in self.letters.items():
+            rows = pose.get(uid, [])
+            if not any(r['clip'].startswith('predator_') for r in self.rows(uid)):
+                continue
+            others = {self.letters[o]: {r[0]: r for r in pose.get(o, [])} for o in self.letters if o != uid}
+            best = widest = None
+            for i, row in enumerate(rows):
+                if row[0] < self.first:
+                    continue
+                near = [(math.dist(row[1:4], at[row[0]][1:4]), name) for name, at in others.items() if row[0] in at]
+                if not near:
+                    continue
+                for later in rows[i + 1:]:
+                    if later[0] - row[0] > FACING_WINDOW:
+                        break
+                    turn = abs((later[4] - row[4] + 180) % 360 - 180)
+                    found = dict(actor=letter, turn=round(turn), from_tick=row[0], to_tick=later[0],
+                                 near=round(min(near)[0], 1), of=min(near)[1], pos=self.clock.pos(row[0]))
+                    if widest is None or turn > widest['turn']:
+                        widest = found
+                    if min(near)[0] < FACING_NEAR and (best is None or turn > best['turn']):
+                        best = found
+            if widest:
+                out.append(dict(widest, within=best))
+        return out
+
     def build(self):
         moments = self.moments()
         flags = self.flags(moments)
@@ -622,6 +656,7 @@ class Digest:
             actors=actors,
             rules=RULES,
             flags=flags,
+            facing=self.facing(),
             moments=moments,
         )
 
@@ -750,6 +785,12 @@ def markdown(d):
     lines.append('rules: ' + ' | '.join(f'{k}: {v}' for k, v in d['rules'].items()))
     lines.append(f'flags ({len(d["flags"])}):')
     lines += ['  ' + flag_line(f) for f in d['flags']] or ['  none']
+    if d.get('facing'):
+        lines.append(f'facing (largest body-yaw turn within {FACING_WINDOW} ticks: under {FACING_NEAR} blocks from another actor / anywhere):')
+        for f in d['facing']:
+            w = f['within']
+            lines.append(f'  {f["actor"]} near: ' + (f'{w["turn"]} deg ticks {w["from_tick"]}-{w["to_tick"]} {w["near"]} blocks from {w["of"]} at {w["pos"]}' if w else 'none')
+                         + f' | any: {f["turn"]} deg ticks {f["from_tick"]}-{f["to_tick"]} {f["near"]} blocks from {f["of"]} at {f["pos"]}')
     lines.append('timeline:')
     lines += ['  ' + line for line in compact(d['moments'])]
     return '\n'.join(lines) + '\n'

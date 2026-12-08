@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.status;
 
+import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -89,7 +90,9 @@ final class StruckResponse implements MotorOwner {
         return true;
     }
 
-    StruckStance decide(LivingEntity danger, float loss) {
+    StruckStance decide(LivingEntity danger, float loss) { return decide(danger, loss, BodyHit.Kind.ATTACK); }
+
+    StruckStance decide(LivingEntity danger, float loss, BodyHit.Kind kind) {
         homeFrom = null;
         var seal = body.status().reactions().threat().seal();
         boolean finish = seal.holdsThroughHit();
@@ -128,7 +131,7 @@ final class StruckResponse implements MotorOwner {
                 body.interrupt(Interrupt.FRIGHT);
                 body.life().involuntaryRelease("fright", false);
             }
-            if (!fleeHome(danger, loss > 0)) flee(danger, loss > 0);
+            if (!fleeHome(danger, loss > 0)) flee(danger, loss > 0, kind == BodyHit.Kind.BLOW);
         }
         else {
             actor = danger;
@@ -277,7 +280,15 @@ final class StruckResponse implements MotorOwner {
                 && body.level().getGameTime() - homeAt <= HOME_REQUEST_TICKS ? danger : null;
     }
 
-    void flee(LivingEntity danger, boolean hurt) {
+    void flee(LivingEntity danger, boolean hurt) { flee(danger, hurt, false); }
+
+    void flee(LivingEntity danger, boolean hurt, boolean blow) {
+        if (blow && hurt) {
+            startFlight(danger);
+            if (body.status().reactions().threat().airEscape(danger)) body.predator().withdraw(danger);
+            Performances.play(body, "sad.struck_plea", Facts.of("hurt_plea").to(danger));
+            return;
+        }
         String line = hurt && (body.newbornStage() || danger == null)
                 ? "wounded" : ReactionSpeech.struck(StruckStance.FLEE, hurt, false, false);
         startRetreat(danger, line, hurt);

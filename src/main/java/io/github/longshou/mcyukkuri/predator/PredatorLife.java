@@ -39,6 +39,7 @@ import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.SceneHold;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -141,12 +142,24 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** The playful withdraw gives the prey a real head start: further and longer than the ordinary pull-away. */
     private static final double PLAY_WITHDRAW_DISTANCE = 10;
     private static final int PLAY_WITHDRAW_LIMIT = 120;
-    /** A play nip's own bite hold is half the ordinary bite's (lighter, quicker snap), and it hangs back watching
-     *  the released prey for a beat before banking into its wide withdraw arc (user 12-07: a nip must read as play,
-     *  not as the kill bite). */
-    private static final int NIP_BITE_TICKS = 8, NIP_WATCH_TICKS = 24;
+    /** A play nip is a light bite and a wing swat a blunt blow (user 12-08: "轻咬伤害 1.25、拍打 1.5 钝伤（仍可致死）"):
+     *  a healthy 10-health young takes eight nips where the tearing bite needs four, and either can still finish a worn
+     *  prey (user 12-06: play may kill, the kill is eaten). */
+    private static final float NIP_DAMAGE = 1.25f, SWAT_DAMAGE = 1.5f;
+    /** Where a nip's low pass cuts in: slightly ahead of the prey's run (in the hunter's own body widths) and a fixed
+     *  berth (blocks) to its side, outside the 2 blocks within which a quick turn reads as a snap, so the hunter overtakes
+     *  it low with its body already held on it and then closes in sideways to a visible hover at its front flank. */
+    private static final double NIP_LEAD = 1.1, NIP_BERTH = 2.5;
+    /** Horizontal surface standoff for a nip's hover pause and its darting peck beat (blocks). */
+    private static final double NIP_HOVER_GAP = .35, NIP_PECK_GAP = .10;
+    /** The swat's level pass along the prey's flank (project design: a side skim, never the stoop), in blocks: the run-in
+     *  before the prey, the gap kept between the two bodies side by side, the skim sweep speed (brisk enough to overtake
+     *  a fleeing prey through windup), the run-out beyond the prey, and the sweeping wing's reach out of the body's side. */
+    private static final double SKIM_RUN_IN = 4, SKIM_GAP = .08, SKIM_SWEEP_SPEED = 1.1, SKIM_RUN_OUT = 3,
+            WING_REACH = .50;
     /** The authored playful clips; their beat timings are read from {@link ClipMarkers}, never restated here. */
-    private static final String SWAT_CLIP = "predator_tease_swat", PIN_CLIP = "predator_tease_pin", DROP_CLIP = "predator_tease_drop";
+    private static final String SWAT_CLIP = "predator_tease_swat", PIN_CLIP = "predator_tease_pin", DROP_CLIP = "predator_tease_drop",
+            NIP_CLIP = "predator_tease_nip";
     private final YukkuriEntity animal;
     private final NestBuild nestBuild;
     private final StoopProgress stoop = new StoopProgress();
@@ -205,17 +218,24 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Prey with an owner that has already been reported to that owner (game time until which the alert is quiet). */
     private static final DeadlineMap<UUID> ALERTED = new DeadlineMap<>();
     private boolean naturalSpawn;
-    /** True from the first landed contact of a not-very-hungry hunt through its play budget: that contact and every one
-     *  after it only nip, and the withdraw leg is the longer, lazier playful one. Decided once per hunt in {@link #hit}. */
-    private boolean playful;
+    /** True from the start of a not-very-hungry pursuit through its play budget: the whole pursuit reads as play, every
+     *  landed contact is a play move, and the withdraw leg is the longer, lazier playful one. Decided once per pursuit
+     *  ({@link #intendPlay}); its budget clock starts at the first landed play move ({@link #beginPlayClock}). */
+    private boolean playful, playStarted;
     private int playNips, playStart, playUntil;
-    /** The move this stoop's play takes, the one before it and how many identical moves ran in a row (anti-repetition). */
+    /** The move this pass's play takes and the one before it (anti-repetition). */
     private PredatorPlayMove.Move playMove, lastPlayMove;
-    /** True while the current bite hold ({@link #biteTicks}) is a play nip, not the kill bite: it shows the play
-     *  face instead of "biting" ({@link #huntFace()}). */
-    private boolean nipPlayful;
-    /** Ticks left hanging back and watching the just-released prey before the withdraw arc begins; -1 outside it. */
+    /** Ticks into the nip clip (wind-back -> peck -> recoil -> head-cock sway), -1 outside it; whether its peck landed. */
+    private int nipTicks = -1;
+    private boolean nipDealt;
+    /** Ticks into the pre-peck teasing hover pause right in front of the prey, -1 outside it. */
+    private int nipHoverTicks = -1;
+    /** Ticks left hanging back and watching the just-released prey before the next pass is picked; -1 outside it. */
     private int nipWatchTicks = -1;
+    /** The swat pass's own level line (the prey rides on its right); null outside a swat pass. */
+    private Vec3 skimHeading;
+    /** Horizontal unit heading recorded during the stoop/skim before contact braking, seeding the withdraw arc (audit #4). */
+    private Vec3 stoopHeading;
     /** Alternates each withdraw so the wide bank does not always turn the same way. */
     private int withdrawSide = 1;
     /** Ticks into the current wing swat, -1 outside one; whether its one impact has been resolved. */
@@ -275,13 +295,19 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** The face the hunt beat owns, before a meal yields it (what {@link #hunting} reads too). */
     private String huntFace() {
-        // A playful hunt (decided at the first landed contact) holds the one amused fanged smile through the whole tease:
-        // the stalk back in, the dive, the swat, the pin, the lift, the nip and the watch after it. Never the hunting stare or bite.
-        if (playful || liftTicks >= 0 || swatTicks >= 0 || activePin != null && activePin.contacted() || nipPlayful || nipWatchTicks > 0)
+        // A playful pursuit (decided as it begins) holds the one amused fanged smile through the whole tease: the takeoff and
+        // the first low pass, the dive, the swat, the pin, the lift, the nip and the watch after it. Never the hunting stare
+        // or bite, so no angry low pins the face gate under the smile (design j7 tease-distinct, note 3).
+        if (playful || liftTicks >= 0 || swatTicks >= 0 || activePin != null && activePin.contacted() || nipTicks >= 0 || nipWatchTicks > 0)
             return "open_smile";
         // A kill stoop holds one focused face from takeoff through the dive; only the contact bite changes it, once.
         String bite = "biting", drool = "open_drool";
         if (biteTicks > 0 && (task == Task.CHASE || task == Task.DIVE)) return bite;
+        // The finishing stoops after a play (its budget spent): the hunter is no hungrier and no less amused, only done with
+        // the game, so it keeps the smile up to each kill bite instead of snapping to the hunting stare (design j7 note 3:
+        // no angry stare anywhere in a playful pursuit). A real fight it is drawn into (retaliation) shows the stare.
+        if (playNips > 0 && !retaliation && prey != null && (task == Task.TAKEOFF || task == Task.CHASE || task == Task.DIVE))
+            return "open_smile";
         return switch (task) {
             case TAKEOFF, CHASE -> prey == null ? "" : huntStare();
             case DIVE -> huntStare();
@@ -327,9 +353,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (liftTicks >= 0 && liftStage >= 2) return DROP_CLIP;
         if (swatTicks >= 0) return SWAT_CLIP;
         if (activePin != null) return activePin.contacted() ? PIN_CLIP : YukkuriAction.HOP_LEG.id();
+        if (nipTicks >= 0) return NIP_CLIP;
         if (biteTicks > 0) return "predator_bite";
         if (!animal.predatorFlying()) return null;
-        return task == Task.DIVE || task == Task.THREAT_DIVE ? "predator_dive" : "predator_fly";
+        // A nip's and a swat's passes come in level and low, flown, never the nose-down stoop of a kill.
+        boolean level = playMove == PredatorPlayMove.Move.NIP || playMove == PredatorPlayMove.Move.SWAT;
+        return task == Task.DIVE && !level || task == Task.THREAT_DIVE ? "predator_dive" : "predator_fly";
     }
     /** The certificate belongs to this animal; putting on someone else's token cannot teach commands. */
     public boolean obedient() {
@@ -603,7 +632,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (bittenPrey != null && level().getGameTime() - bittenAt >= 100) bittenPrey = null;
         if (cooldown > 0) cooldown--;
-        if (biteTicks > 0 && --biteTicks == 0) nipPlayful = false;
+        if (biteTicks > 0) biteTicks--;
+        if (nipTicks >= 0 && ++nipTicks >= ClipMarkers.of(NIP_CLIP).length()) nipTicks = -1;
         if (patrolWait > 0) patrolWait--;
         if (reactWait > 0) reactWait--;
         if (restrainWait > 0) restrainWait--;
@@ -1576,11 +1606,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private void start() {
         if (task != Task.CLEAR_PAD) endPadPush();
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0; madeOutPrey = null;
-        playful = false; playNips = 0; nipPlayful = false; nipWatchTicks = -1;
-        playMove = lastPlayMove = null; swatTicks = -1; swatHit = false; pinGrounded = false;
+        playful = false; playStarted = false; playNips = 0; nipTicks = -1; nipDealt = false; nipHoverTicks = -1; nipWatchTicks = -1;
+        playMove = lastPlayMove = null; skimHeading = null; stoopHeading = null; swatTicks = -1; swatHit = false; pinGrounded = false;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
         if (task != Task.LAND) pendingRest = 0;
         contactHold = false; withdrawGoal = null; flightGoal = null;
+        if (task == Task.TAKEOFF && prey != null && !retaliation) intendPlay();
         animal.life().interrupt(); animal.social().stop(); animal.groupInteraction().stop(); animal.playLife().stop();
         if (task == Task.FLAP) { animal.getNavigation().stop(); return; }
         if (task == Task.WARN) {
@@ -1753,6 +1784,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         animal.getNavigation().stop();
         flightGoal = goal; flightSpeed = speed; flightGoalTick = animal.tickCount;
         animal.getMoveControl().setWantedPosition(goal.x, goal.y, goal.z, speed);
+    }
+    /** Fly directly to {@code goal} while holding body yaw on {@code lookTarget} through the shared FlightMoveControl. */
+    private void directFlightFacing(Vec3 goal, double speed, Entity lookTarget) {
+        directFlight(goal, speed);
+        holdFacing(lookTarget);
+    }
+    /** Keep the body's yaw (and gaze) on {@code lookTarget} through this tick's flight step. */
+    private void holdFacing(Entity lookTarget) {
+        if (lookTarget == null) return;
+        animal.getLookControl().setLookAt(lookTarget, 30, 30);
+        Vec3 toward = lookTarget.position().subtract(animal.position()).multiply(1, 0, 1);
+        if (toward.lengthSqr() > 1e-6) Motor.flyFacing(animal, SurfaceApproach.yaw(animal.position(), lookTarget.position()));
     }
     /** Null leaves path-node flight to vanilla. A direct command steers inertia instead of adding vanilla's forward thrust twice. */
     public Vec3 flightStep(Vec3 inertia) {
@@ -2196,6 +2239,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (task == Task.TAKEOFF) {
                 YukkuriEntity target = prey;
                 fly(animal.position().add(0, 1.2, 0), 1);
+                // Straight up has no heading (vanilla would yaw the body to its zero-vector angle and whip it back): stay on the prey.
+                holdFacing(target);
                 if (task != Task.TAKEOFF || prey != target) return;
                 if (ticks >= 15) { phase(Task.CHASE); alertOwner(); }
             } else swoop();
@@ -2354,21 +2399,27 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         double free = hit.getType() == HitResult.Type.MISS ? SWOOP_HEIGHT : hit.getLocation().y - start.y;
         return Math.max(1.2, Math.min(SWOOP_HEIGHT, free + animal.getBbHeight() - .5));
     }
-    private void setPass(Pass next) { pass = next; passTicks = 0; thwarted = false; }
+    private void setPass(Pass next) {
+        pass = next; passTicks = 0; thwarted = false;
+        nipHoverTicks = -1; nipDealt = false;
+        if (next == Pass.APPROACH) stoopHeading = null;
+    }
     private double mouthReach() { return .10 * animal.getScale() * animal.growthScale() + .12 * animal.getBbWidth(); }
     private Vec3 nearestBodyPoint(YukkuriEntity target, Vec3 point) {
         AABB body = target.getBoundingBox();
         return new Vec3(Math.clamp(point.x, body.minX, body.maxX), Math.clamp(point.y, body.minY, body.maxY),
                 Math.clamp(point.z, body.minZ, body.maxZ));
     }
-    /** Aim the mouth at the upper body, then raise the sole only as far as the real water requires. */
-    private Vec3 biteApproach(YukkuriEntity target) {
+    /** Aim the mouth at the facing upper body edge, then raise the sole only as far as the real water requires. */
+    private Vec3 biteApproach(YukkuriEntity target) { return biteApproach(target, .35); }
+    private Vec3 biteApproach(YukkuriEntity target, double edgeShare) {
         Vec3 toward = target.position().subtract(animal.position()).multiply(1, 0, 1);
         if (toward.lengthSqr() < 1e-6) toward = MouthPlacement.outward(animal).multiply(1, 0, 1);
         if (toward.lengthSqr() < 1e-6) return null;
         toward = toward.normalize();
         Vec3 mouthOffset = MouthPlacement.position(animal).subtract(animal.position());
-        Vec3 contact = new Vec3(target.getX(), target.getBoundingBox().maxY, target.getZ());
+        double back = target.getBbWidth() * edgeShare;
+        Vec3 contact = new Vec3(target.getX() - toward.x * back, target.getBoundingBox().maxY, target.getZ() - toward.z * back);
         Vec3 goal = contact.subtract(toward.scale(mouthOffset.horizontalDistance())).add(0, -mouthOffset.y, 0);
         double floor = flightFloor(goal);
         // A small baby can be lower than the adult mouth. Keep the adult above the actual ground and
@@ -2387,8 +2438,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && (towards.lengthSqr() < .0001 || MouthPlacement.outward(animal).dot(towards.normalize()) > .25)
                 && level().clip(new ClipContext(mouth, contact, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, animal)).getType() == HitResult.Type.MISS;
     }
+    /** A stoop that ended without its contact: the pass is over, and a playful hunter picks its next move afresh. */
     private void withdraw(String reason, YukkuriEntity target, Vec3 goal) {
-        contactHold = false; withdrawGoal = null; setPass(Pass.WITHDRAW); thwarted = true; missedStoops++;
+        contactHold = false; withdrawGoal = null; phase(Task.CHASE); setPass(Pass.WITHDRAW); thwarted = true; missedStoops++;
+        playMove = null; skimHeading = null; nipTicks = -1;
         GameplayLog.limited(animal, "predator", "stoop." + reason, 100,
                 "stoop ended reason={} prey={} feet={} mouth={} contactGoal={} water={} energy={}", () -> new Object[]{reason, target.getUUID(),
                 animal.position(), MouthPlacement.position(animal), goal, animal.isInWaterOrBubble(), animal.life().energy()});
@@ -2404,9 +2457,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         Vec3 at = aim(target);
         double dx = at.x - animal.getX(), dz = at.z - animal.getZ(), horizontal = dx * dx + dz * dz;
         passTicks++;
-        // Prey it cannot make out is looked for where it was last seen; the head does not track the hidden body.
-        if (PreyEyes.seen(animal, target)) animal.getLookControl().setLookAt(target, 30, 30);
-        else animal.getLookControl().setLookAt(at.x, at.y, at.z, 30, 30);
+        Motor.flyTurnLimit(animal);   // every pass: banking out of a stoop and circling back turn gradually, never a two-tick whip
+        // Prey it cannot make out is looked for where it was last seen; the head does not track the hidden body. A pull-out
+        // (WITHDRAW past its contact hold and nip watch) keeps its heading instead of turning back to look at the prey.
+        if (pass != Pass.WITHDRAW || nipWatchTicks > 0 || contactHold && passTicks <= CONTACT_HOLD) {
+            if (PreyEyes.seen(animal, target)) animal.getLookControl().setLookAt(target, 30, 30);
+            else animal.getLookControl().setLookAt(at.x, at.y, at.z, 30, 30);
+        }
         boolean cooled = ticks - lastHit >= SWOOP_GAP;
         // A pin phase that ended on the ground without its own release (an interrupt) takes off again; a pin still
         // choosing its pounce on foot keeps walking.
@@ -2425,6 +2482,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         switch (pass) {
             case APPROACH -> {
+                // A playful hunter picks every pass's move from its own preference right from pass 1 (audit #2).
+                if (playful && playMove == null) choosePlayMove(target);
+                if (playMove == PredatorPlayMove.Move.NIP) { nipApproach(target, cooled, horizontal); return; }
+                if (playMove == PredatorPlayMove.Move.SWAT) { skimApproach(target, cooled, horizontal); return; }
                 // A stoop that ended without a bite meets the prey on the other side next time instead of repeating the same run.
                 double offset = missedStoops == 0 ? 0
                         : (missedStoops % 2 == 1 ? 1 : -1) * Math.min(4, 1.5 * missedStoops);
@@ -2443,17 +2504,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (task != Task.CHASE || prey != target) return;
                 boolean high = animal.getY() >= at.y + Math.min(height, 2.5) - .3;
                 if (cooled && animal.hasLineOfSight(target) && PreyEyes.seen(animal, target)
-                        && (horizontal < 36 && (high || passTicks > 60) || horizontal < 9 && height < 2)) {
+                        && (horizontal < 36 && (high || passTicks > 60) || horizontal < 9 && height < 2))
                     setPass(Pass.STOOP);
-                    // The first landed contact is always the nip; every stoop after it picks its own move.
-                    if (playful && hits >= 1) choosePlayMove(target);
-                    else playMove = null;
-                }
             }
             case STOOP -> {
                 phase(Task.DIVE);
                 if (activePin != null) { pinStep(target); return; }
-                if (playMove == PredatorPlayMove.Move.SWAT) { swatStep(target); return; }
+                if (playMove == PredatorPlayMove.Move.NIP) { nipStep(target, horizontal); return; }
+                if (playMove == PredatorPlayMove.Move.SWAT) { swatStep(target, horizontal); return; }
                 if (playMove == PredatorPlayMove.Move.PIN) { pinApproach(target); return; }
                 if (playMove == PredatorPlayMove.Move.LIFT_DROP) { liftStep(target); return; }
                 Vec3 contact = biteApproach(target);
@@ -2462,29 +2520,26 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     directFlight(animal.position().add(0, .8, 0), .85);
                     return;
                 }
+                // Record the dive's own forward approach heading before contact braking so pull-out never reverses (audit #4).
+                if (horizontal > .25) stoopHeading = flatUnit(target.position().subtract(animal.position()));
+                else if (stoopHeading == null) stoopHeading = flatUnit(animal.getDeltaMovement());
                 if (mouthTouches(target) && biteTicks == 0 && animal.hasLineOfSight(target)) {
                     if (hit(target)) return;
                     // A play nip releases and watches instead of pressing for an immediate second bite.
                     contactHold = !playful; withdrawGoal = null; setPass(Pass.WITHDRAW);
+                    if (!contactHold) phase(Task.CHASE);
                 } else if (horizontal > 100 || stoop.stalled(passTicks, animal.position().distanceTo(contact), mouthReach())) {
                     withdraw("contact_missed", target, contact);
                     directFlight(animal.position().add(0, .8, 0), .85);
                 } else directFlight(contact, 1.6);
             }
             case WITHDRAW -> {
-                if (nipWatchTicks > 0) {
-                    // A light nip hangs back a moment, watching the prey it just let go, before banking into its own withdraw.
-                    phase(Task.CHASE);
-                    animal.getLookControl().setLookAt(target, 30, 30);
-                    directFlight(animal.position(), .4);
-                    nipWatchTicks--;
-                    return;
-                }
+                if (nipWatchTicks > 0) { watchNipped(target); return; }
                 if (contactHold && passTicks <= CONTACT_HOLD) {
-                    // The run ends with the body still on the target for a moment: a close foe gets its answering blow here.
-                    Vec3 contact = biteApproach(target);
-                    if (contact != null && flightSweepClear(animal.position(), contact)) {
-                        phase(Task.DIVE); directFlight(contact, .6); return;
+                    // Hold cleanly outside the prey's edge while facing it: never clip inside or reverse yaw (audit #4).
+                    Vec3 hold = biteApproach(target, .50);
+                    if (hold != null && flightSweepClear(animal.position(), hold)) {
+                        phase(Task.DIVE); directFlightFacing(hold, .6, target); return;
                     }
                     contactHold = false;
                 }
@@ -2492,13 +2547,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 // A playful withdraw goes further and is allowed longer, so a toyed-with prey gets a real head start.
                 double distance = playful ? PLAY_WITHDRAW_DISTANCE : 6;
                 if (withdrawGoal == null) {
-                    // Carry the dive's own momentum forward into a wide, banking climb instead of flipping around in
-                    // place: never the reverse of the approach, so the pull-out reads as one continuous loop
-                    // (shared by every move and every miss, user 12-07: "立马一百八十度回头转身...不像生物").
+                    // Carry the dive's recorded forward approach heading into a wide, banking climb instead of flipping
+                    // around in place on braked CONTACT_HOLD velocity (user 12-07 & audit #4).
                     withdrawSide = -withdrawSide;
                     Vec3 moving = animal.getDeltaMovement().multiply(1, 0, 1);
                     Vec3 facing = animal.getLookAngle().multiply(1, 0, 1);
-                    Vec arc = PredatorFlight.withdrawArcPoint(new Vec(moving.x, 0, moving.z), new Vec(facing.x, 0, facing.z),
+                    Vec heading = PredatorFlight.pullOutHeading(
+                            stoopHeading == null ? null : new Vec(stoopHeading.x, 0, stoopHeading.z),
+                            new Vec(moving.x, 0, moving.z));
+                    Vec arc = PredatorFlight.withdrawArcPoint(heading, new Vec(facing.x, 0, facing.z),
                             withdrawSide, distance);
                     Vec3 arcPoint = animal.position().add(arc.x(), 0, arc.z());
                     // Capped at an ordinary dive's own ceiling above the prey's ground, not the body's current altitude:
@@ -2518,17 +2575,189 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             }
         }
     }
-    /** Picks this stoop's playful move from the predator's personality and what the prey's ground allows. */
+    /** A nip's pass: low over the prey's ground, it overtakes the running prey and cuts in beside and slightly ahead of
+     *  its track, then lowers into a visible hover-in facing the prey (audit #1), never the hunting climb. */
+    private void nipApproach(YukkuriEntity target, boolean cooled, double horizontal) {
+        Vec3 at = target.position();
+        Vec3 run = target.getDeltaMovement().multiply(1, 0, 1);
+        Vec3 ahead = run.lengthSqr() > 1e-4 ? run.normalize() : flatUnit(at.subtract(animal.position()));
+        // The side of the prey's track the hunter is already on, so the cut never crosses over the prey.
+        Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+        if (side.dot(animal.position().subtract(at)) < 0) side = side.scale(-1);
+        double width = animal.getBbWidth();
+        Vec3 cut = at.add(ahead.scale(width * NIP_LEAD)).add(side.scale(NIP_BERTH));
+        double height = Math.min(clearHeight(cut), PredatorPlayMove.nipHeight(animal.life().personality().boldness()));
+        Vec3 goal = cut.add(0, height, 0);
+        phase(Task.CHASE);
+        // Overtake at a wide berth with the body held on the prey, so the hunter arrives already facing it and the bearing
+        // sweep of the pass happens outside the hover's 2 blocks (never back-first, then a fast swing, before the peck).
+        if (flightSweepClear(animal.position(), goal)) directFlightFacing(goal, 1.15, target);
+        else fly(goal, 1.15);
+        if (task != Task.CHASE || prey != target) return;
+        boolean arrived = animal.position().subtract(goal).horizontalDistanceSqr() < 1.2 && Math.abs(animal.getY() - goal.y) < 1.0;
+        if (passTicks == 1)
+            GameplayLog.event(animal, "predator", "nip pass low prey={} height={} lead={} distance={}",
+                    target.getUUID(), height, width * NIP_LEAD, Math.sqrt(horizontal));
+        if (cooled && animal.hasLineOfSight(target) && (arrived || passTicks > 70 && horizontal < 36)) setPass(Pass.STOOP);
+    }
+    /** Real horizontal velocity of the prey in blocks/tick (recovers grounded speed before vanilla friction). */
+    private static Vec3 preyMotion(YukkuriEntity target) {
+        Vec3 raw = target.onGround() ? BodyAbility.groundMotion(target) : target.getDeltaMovement().multiply(1, 0, 1);
+        return raw.lengthSqr() > .09 ? raw.normalize().scale(.3) : raw;
+    }
+    /** Steers slightly ahead of a moving prey so flightStep's proportional gain paces it cleanly without lagging. */
+    private Vec3 nipHoverLead(Vec3 hover, YukkuriEntity target) {
+        Vec3 lead = hover.add(preyMotion(target).scale(2.5));
+        return flightSweepClear(animal.position(), lead) ? lead : hover;
+    }
+    /** Hover spot right in front/beside the prey at mid-upper height, keeping surface clearance {@code gap}. */
+    private Vec3 nipHoverSpot(YukkuriEntity target, double gap) {
+        Vec3 fromPrey = flatUnit(animal.position().subtract(target.position()));
+        double stand = (animal.getBbWidth() + target.getBbWidth()) * .5 + gap;
+        Vec3 spot = target.position().add(fromPrey.scale(stand)).add(0, target.getBbHeight() * .55, 0);
+        double floor = flightFloor(spot);
+        for (var shape : level().getBlockCollisions(animal, bodyAt(spot)))
+            if (!shape.isEmpty()) floor = Math.max(floor, shape.bounds().maxY + .04);
+        return new Vec3(spot.x, Math.max(spot.y, floor), spot.z);
+    }
+    /** A teasing nip's close-in beat: slower low hover-in facing the prey, a readable pause before the peck, then
+     *  predator_tease_nip with the light bite landing on the clip's nip marker before backing off still facing it. */
+    private void nipStep(YukkuriEntity target, double horizontal) {
+        var clip = ClipMarkers.of(NIP_CLIP);
+        int nipAt = clip.ticks("nip", 6);
+        if (nipTicks >= 0) {
+            double gap = nipTicks >= Math.max(1, nipAt - 2) ? NIP_PECK_GAP : NIP_HOVER_GAP;
+            Vec3 spot = nipHoverSpot(target, gap);
+            Vec3 goal = nipHoverLead(spot, target);
+            if (flightSweepClear(animal.position(), goal)) directFlightFacing(goal, 1.15, target);
+            else if (flightSweepClear(animal.position(), spot)) directFlightFacing(spot, 1.15, target);
+            else directFlightFacing(animal.position(), .6, target);
+            if (!nipDealt && nipTicks >= nipAt) {
+                double reach = (animal.getBbWidth() + target.getBbWidth()) * .5 + mouthReach() + .35;
+                Vec3 delta = target.position().subtract(animal.position());
+                boolean inReach = delta.horizontalDistanceSqr() <= reach * reach
+                        && Math.abs(delta.y) <= animal.getBbHeight() + target.getBbHeight();
+                if (inReach && animal.hasLineOfSight(target)) {
+                    nipDealt = true;
+                    if (nip(target)) return;
+                    contactHold = false; withdrawGoal = null;
+                    phase(Task.CHASE);
+                    setPass(Pass.WITHDRAW);
+                    return;
+                }
+                if (nipTicks >= nipAt + 3) {
+                    nipDealt = true;
+                    GameplayLog.event(animal, "predator", "play nip whiffed prey={} distance={}",
+                            target.getUUID(), animal.distanceTo(target));
+                    withdraw("nip_missed", target, goal);
+                    return;
+                }
+            }
+            return;
+        }
+        Vec3 hover = nipHoverSpot(target, NIP_HOVER_GAP);
+        if (!flightSweepClear(animal.position(), hover)) {
+            withdraw("body_path_blocked", target, hover);
+            directFlight(animal.position().add(0, .8, 0), .85);
+            return;
+        }
+        double dist = animal.position().distanceTo(hover);
+        Vec3 steer = nipHoverLead(hover, target);
+        if (nipHoverTicks < 0) {
+            if (dist <= .55 && animal.hasLineOfSight(target)) {
+                nipHoverTicks = 0;
+                GameplayLog.event(animal, "predator", "nip hover pause prey={} distance={} height={}",
+                        target.getUUID(), animal.distanceTo(target), animal.getY() - target.getY());
+            } else if (horizontal > 100 || stoop.stalled(passTicks, dist, mouthReach())) {
+                withdraw("contact_missed", target, hover);
+                directFlight(animal.position().add(0, .8, 0), .85);
+                return;
+            }
+            directFlightFacing(steer, 1.15, target);
+            return;
+        }
+        directFlightFacing(steer, 1.15, target);
+        int pauseTicks = PredatorPlayMove.nipHoverTicks(animal.life().personality().selfControl());
+        if (++nipHoverTicks >= pauseTicks && dist <= .90 && animal.hasLineOfSight(target)) {
+            nipHoverTicks = -1;
+            nipTicks = 0;
+            nipDealt = false;
+            stoopHeading = flatUnit(target.position().subtract(animal.position()));
+        } else if (nipHoverTicks > pauseTicks + 25) {
+            withdraw("contact_missed", target, hover);
+        }
+    }
+    /** A swat's pass lines up a level skim along the prey's flank with the prey on the hunter's right, leading the prey's
+     *  movement along the exact flank tangent so the right wing's sweep carries cleanly across the flank. */
+    private void skimApproach(YukkuriEntity target, boolean cooled, double horizontal) {
+        Vec3 preyRun = preyMotion(target);
+        Vec3 lead = target.position().add(preyRun.scale(10));
+        Vec3 line = flankHeading(animal.position(), lead, flankApart(target), skimHeading);
+        Vec3 entry = flankPoint(target, line).subtract(line.scale(Math.min(SKIM_RUN_IN, Math.max(2.0, Math.sqrt(horizontal) * .5))));
+        phase(Task.CHASE);
+        fly(entry, 1.3);
+        if (task != Task.CHASE || prey != target) return;
+        boolean lined = animal.position().subtract(entry).horizontalDistanceSqr() < 1.5 && Math.abs(animal.getY() - entry.y) < 1.0;
+        if (cooled && animal.hasLineOfSight(target) && (lined || passTicks > 60 && horizontal < 36)) {
+            skimHeading = line;
+            setPass(Pass.STOOP);
+        }
+    }
+    private double flankApart(YukkuriEntity target) { return (animal.getBbWidth() + target.getBbWidth()) * .5 + SKIM_GAP; }
+    private Vec3 flankHeading(Vec3 from, Vec3 targetPos, double apart, Vec3 fallback) {
+        Vec h = PredatorFlight.flankHeading(new Vec(from.x, 0, from.z), new Vec(targetPos.x, 0, targetPos.z), apart,
+                fallback == null ? null : new Vec(fallback.x, 0, fallback.z));
+        return new Vec3(h.x(), 0, h.z());
+    }
+    /** Beside the prey on the skim line's flank, the prey on the hunter's right: centre to centre the two half widths and
+     *  the pass's gap, the feet a quarter of the prey's height over its own so the bodies pass side by side, never below
+     *  the real floor or a water surface. */
+    private Vec3 flankPoint(YukkuriEntity target, Vec3 line) { return flankPointAt(target.position(), target, line); }
+    private Vec3 flankPointAt(Vec3 anchor, YukkuriEntity target, Vec3 line) {
+        Vec3 out = new Vec3(line.z, 0, -line.x);
+        double apart = flankApart(target);
+        Vec3 point = new Vec3(anchor.x + out.x * apart, target.getY() + target.getBbHeight() * .25, anchor.z + out.z * apart);
+        double floor = flightFloor(point);
+        for (var shape : level().getBlockCollisions(animal, bodyAt(point)))
+            if (!shape.isEmpty()) floor = Math.max(floor, shape.bounds().maxY + .04);
+        return new Vec3(point.x, Math.max(point.y, floor), point.z);
+    }
+    private Vec3 flatUnit(Vec3 v) {
+        Vec3 flat = v.multiply(1, 0, 1);
+        if (flat.lengthSqr() < 1e-6) flat = animal.getLookAngle().multiply(1, 0, 1);
+        return flat.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : flat.normalize();
+    }
+    /** After a nip the hunter does not turn its back: it backs off facing the prey through the shared FlightMoveControl
+     *  and hangs there low, playing the nip clip's recoil and head-cock sway while watching the prey run off, then picks
+     *  its next pass. Another nip goes straight back in low from here; any other move banks away on the playful withdraw. */
+    private void watchNipped(YukkuriEntity target) {
+        phase(Task.CHASE);
+        if (withdrawGoal == null) withdrawGoal = watchSpot(target);
+        directFlightFacing(withdrawGoal, .45, target);
+        if (--nipWatchTicks > 0) return;
+        withdrawGoal = null;
+        if (playStarted && ticks >= playUntil) endPlay("budget");
+        if (playful) choosePlayMove(target);
+        setPass(playMove == PredatorPlayMove.Move.NIP ? Pass.APPROACH : Pass.WITHDRAW);
+    }
+    private Vec3 watchSpot(YukkuriEntity target) {
+        Vec3 away = flatUnit(animal.position().subtract(target.position()));
+        Vec3 spot = animal.position().add(away.scale(animal.getBbWidth() * .9)).add(0, animal.getBbHeight() * .45, 0);
+        return flightSweepClear(animal.position(), spot) ? spot : animal.position();
+    }
+    /** Picks the next pass's playful move from the predator's personality, its kind's taste and what the prey's ground allows. */
     private void choosePlayMove(YukkuriEntity target) {
         var p = animal.life().personality();
         boolean swat = swatFeasible(target), pin = pinFeasible(target), lift = liftFeasible(target);
         double satiety = Temperament.ramp(animal.life().nutrition(), playFloor(), huntLine());
+        var flavour = animal.getVariant() == YukkuriVariant.FLANDRE ? PredatorPlayMove.Flavour.INNOCENT : PredatorPlayMove.Flavour.HAUGHTY;
         PredatorPlayMove.Move previous = lastPlayMove;
-        playMove = PredatorPlayMove.choose(previous, swat, pin, lift,
+        playMove = PredatorPlayMove.choose(flavour, previous, swat, pin, lift,
                 p.boldness(), p.friendliness(), p.selfControl(), satiety, animal.getRandom().nextDouble());
         lastPlayMove = playMove;
-        GameplayLog.event(animal, "predator", "play move chosen move={} swat={} pin={} lift={} last={} boldness={} friendliness={} self_control={} satiety={}",
-                playMove, swat, pin, lift, previous, p.boldness(), p.friendliness(), p.selfControl(), satiety);
+        skimHeading = null;
+        GameplayLog.event(animal, "predator", "play move chosen move={} swat={} pin={} lift={} last={} flavour={} boldness={} friendliness={} self_control={} satiety={}",
+                playMove, swat, pin, lift, previous, flavour, p.boldness(), p.friendliness(), p.selfControl(), satiety);
     }
     /** The swat needs the prey clear of water and one body's height of open air above it. */
     private boolean swatFeasible(YukkuriEntity target) {
@@ -2583,59 +2812,125 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         return best;
     }
-    /** One stoop of the wing swat: close on the prey, play the clip while station-keeping, resolve one impact. */
-    private void swatStep(YukkuriEntity target) {
+    /**
+     * One swat pass, flown level along the prey's flank on the line fixed as the pass began: the run-in at full pace, the
+     * clip's windup and sweep while gliding past the prey at its right, the blow landing on the first tick of the sweep
+     * the prey is under the wing, then on out of the pass along the same line and up, never back. The withdraw arc that
+     * follows carries the same heading on (user 12-07: no turning round on the spot).
+     */
+    private void swatStep(YukkuriEntity target, double horizontal) {
         phase(Task.DIVE);
-        Vec3 contact = biteApproach(target);
-        if (contact == null || !flightSweepClear(animal.position(), contact)) {
-            withdraw(contact == null ? "mouth_below_clearance" : "body_path_blocked", target, contact);
-            directFlight(animal.position().add(0, .8, 0), .85);
-            playMove = PredatorPlayMove.Move.NIP;
-            return;
-        }
-        int impact = ClipMarkers.of(SWAT_CLIP).ticks("impact", 8);
-        int recover = ClipMarkers.of(SWAT_CLIP).ticks("recover", 14);
+        var clip = ClipMarkers.of(SWAT_CLIP);
+        int impact = clip.ticks("impact", 9), follow = clip.ticks("follow", 12);
+        Vec3 preyRun = preyMotion(target);
         if (swatTicks < 0) {
-            // The wings cannot reach from a distant approach: close first, then play the clip from this hover.
-            double hover = (animal.getBbWidth() + target.getBbWidth()) * .5 + 1.2;
-            if (animal.distanceToSqr(contact) > hover * hover) { directFlight(contact, 1.6); return; }
+            // Re-aim along the exact flank tangent to the prey's predicted impact spot until windup starts (review #1 & audit #2).
+            double apart = flankApart(target);
+            Vec3 leadTarget = target.position().add(preyRun.scale(impact));
+            if (skimHeading == null || animal.position().subtract(leadTarget).horizontalDistance() > apart + .55)
+                skimHeading = flankHeading(animal.position(), leadTarget, apart, skimHeading);
+            Vec3 line = skimHeading, leadBeside = flankPointAt(leadTarget, target, line), beside = flankPoint(target, line);
+            Vec3 runOut = leadBeside.add(line.scale(SKIM_RUN_OUT));
+            if (!flightSweepClear(animal.position(), leadBeside) || !flightSweepClear(leadBeside, runOut)) {
+                withdraw("body_path_blocked", target, leadBeside);
+                directFlight(animal.position().add(0, .8, 0), .85);
+                return;
+            }
+            double leadBack = PredatorFlight.swatLeadDistance(BodyAbility.flightPace(animal, SKIM_SWEEP_SPEED), impact);
+            Vec3 windup = leadBeside.subtract(line.scale(leadBack));
+            Vec3 out = new Vec3(line.z, 0, -line.x);
+            double latErr = Math.abs(animal.position().subtract(leadBeside).dot(out));
+            double dy = Math.abs(animal.getY() - windup.y);
+            double toLeadBeside = leadBeside.subtract(animal.position()).dot(line);
+            double toBeside = beside.subtract(animal.position()).dot(line);
+            if (toLeadBeside < .2 || toBeside < -.5) {
+                withdraw("contact_missed", target, leadBeside);
+                directFlight(animal.position().add(0, .8, 0), .85);
+                return;
+            }
+            // 3D windup gate (review #1): require genuine flank offset and skim height before starting the wing-sweep clip.
+            boolean onFlank = latErr <= .35 && dy <= .50;
+            boolean inWindup = onFlank && (windup.distanceToSqr(animal.position()) <= .36
+                    || toLeadBeside >= .75 && toLeadBeside <= leadBack + .35);
+            if (!inWindup) {
+                double dist = animal.position().distanceTo(windup);
+                if (horizontal > 100 || stoop.stalled(passTicks, dist, mouthReach())) {
+                    withdraw("contact_missed", target, windup);
+                    directFlight(animal.position().add(0, .8, 0), .85);
+                    return;
+                }
+                // Fly through windup at full pace once on the flank; otherwise aim straight onto windup to shed lateral/height error.
+                Vec3 aim = onFlank && flightSweepClear(animal.position(), runOut) ? runOut : windup;
+                directFlight(aim, 1.4);
+                return;
+            }
             swatTicks = 0; swatHit = false;
-            GameplayLog.event(animal, "predator", "swat windup prey={} distance={} clip={} impact={} recover={}",
-                    target.getUUID(), animal.distanceTo(target), SWAT_CLIP, impact, recover);
+            GameplayLog.event(animal, "predator", "swat windup prey={} distance={} clip={} impact={} follow={} side_gap={} rise={}",
+                    target.getUUID(), animal.distanceTo(target), SWAT_CLIP, impact, follow,
+                    Math.abs(leadTarget.subtract(animal.position()).dot(out)), animal.getY() - target.getY());
         }
-        directFlight(contact, swatTicks < impact ? 1.2 : .6);
-        if (swatTicks == impact && !swatHit && swatImpact(target)) return;
-        if (swatTicks > recover) {
-            swatTicks = -1; swatHit = false; playMove = null;
+        Vec3 line = skimHeading, beside = flankPoint(target, line);
+        if (swatTicks <= follow && !swatHit) {
+            // Fly briskly past the live flank without braking short so a running prey cannot outrun the sweep.
+            Vec3 sweepGoal = beside.add(line.scale(SKIM_RUN_OUT));
+            directFlight(flightSweepClear(animal.position(), sweepGoal) ? sweepGoal : beside, SKIM_SWEEP_SPEED);
+            if (swatTicks >= impact && swatBlow(target, line, swatTicks == follow)) return;
+        } else {
+            // Out of the pass along its own line and up, whether the blow landed or whiffed: never after the tossed prey.
+            if (withdrawGoal == null) {
+                Vec3 rise = new Vec3(0, animal.getBbHeight() * 2, 0), out = animal.position().add(line.scale(SKIM_RUN_OUT)).add(rise);
+                withdrawGoal = flightSweepClear(animal.position(), out) ? out : animal.position().add(rise);
+            }
+            directFlight(withdrawGoal, 1.5);
+        }
+        if (++swatTicks >= clip.length()) {
+            stoopHeading = line;
+            swatTicks = -1; swatHit = false; playMove = null; skimHeading = null;
             contactHold = false; withdrawGoal = null;
+            phase(Task.CHASE);
             setPass(Pass.WITHDRAW);
-            if (playful && ticks >= playUntil) endPlay("budget");
-            return;
+            if (playful && playStarted && ticks >= playUntil) endPlay("budget");
         }
-        swatTicks++;
     }
-    /** The single wing blow at the clip's impact tick; returns true when it killed and the hunter moved to its meal. */
-    private boolean swatImpact(YukkuriEntity target) {
-        swatHit = true;
-        double reach = (animal.getBbWidth() + target.getBbWidth()) * .5 + .35;
-        if (animal.distanceToSqr(target) > reach * reach || !animal.hasLineOfSight(target)) {
-            GameplayLog.event(animal, "predator", "swat whiffed prey={} distance={} reach={}",
-                    target.getUUID(), animal.distanceTo(target), reach);
+    /**
+     * The swat's one blow, tried each tick of the clip's sweep until the prey is under the sweeping wing: beside the
+     * hunter within the wing's reach and level with its body. A blunt hit (no bite mark) that throws the prey up and on the
+     * way the wing swept it, along the pass and away from the hunter; {@code last} is the sweep's last tick, where a prey
+     * still out of reach is a real whiff. Returns true when it killed and the hunter moved to its meal.
+     */
+    private boolean swatBlow(YukkuriEntity target, Vec3 line, boolean last) {
+        Vec3 apart = target.position().subtract(animal.position());
+        double reach = (animal.getBbWidth() + target.getBbWidth()) * .5 + WING_REACH;
+        boolean alongside = apart.y <= animal.getBbHeight() && apart.y + target.getBbHeight() >= -WING_REACH;
+        if (apart.horizontalDistanceSqr() > reach * reach || !alongside || !animal.hasLineOfSight(target)) {
+            if (last) {
+                swatHit = true;
+                GameplayLog.event(animal, "predator", "swat whiffed prey={} distance={} reach={} rise={}",
+                        target.getUUID(), Math.sqrt(apart.horizontalDistanceSqr()), reach, apart.y);
+            }
             return false;
         }
+        swatHit = true;
+        hits++; lastHit = ticks; missedStoops = 0;
+        beginPlayClock(PredatorPlayMove.Move.SWAT);
+        playNips++;
         float before = target.getHealth();
-        boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
+        boolean accepted = target.hurtBlow(level().damageSources().mobAttack(animal), SWAT_DAMAGE);
         boolean goesOn = target.isAlive() && !target.body().dying();
-        double shove = 0;
+        Vec3 toss = Vec3.ZERO;
         if (goesOn) {
-            shove = Motor.shove(animal, target, "predator_swat");
-            if (accepted) Performances.play(target, "sad.struck_plea", Facts.of("hurt_plea"));
-            else Performances.play(target, "fear.struck", Facts.of("afraid"));
+            toss = Motor.toss(animal, target, line.add(flatUnit(apart).scale(.8)), "predator_swat");
+            // When accepted, hurtBlow -> Reactions.Threat.struck -> StruckResponse owns the single sad.struck_plea/hurt_plea
+            // reaction (audit #8a); only an unaccepted hit needs a fallback startle.
+            if (!accepted) Performances.play(target, "fear.struck", Facts.of("afraid"));
         }
-        GameplayLog.event(animal, "predator", "swat impact prey=#{} uuid={} accepted={} damage={} health={} -> {} alive={} shove={} distance={}",
-                target.getId(), target.getUUID(), accepted, BITE_DAMAGE, before, target.getHealth(), target.isAlive(), shove, animal.distanceTo(target));
+        GameplayLog.event(animal, "predator", "swat impact prey=#{} uuid={} accepted={} damage={} wound=blunt health={} -> {} alive={} toss={} toss_up={} distance={}",
+                target.getId(), target.getUUID(), accepted, SWAT_DAMAGE, before, target.getHealth(), target.isAlive(),
+                Math.sqrt(toss.horizontalDistanceSqr()), toss.y, Math.sqrt(apart.horizontalDistanceSqr()));
         if (goesOn) return false;
-        swatTicks = -1; swatHit = false; playMove = null;
+        stoopHeading = line;
+        swatTicks = -1; swatHit = false; playMove = null; skimHeading = null; withdrawGoal = null;
+        phase(Task.CHASE);
         endPlay("killed");
         rest(EAT_PAUSE, "prey_kill");
         return true;
@@ -2702,6 +2997,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         playMove = null;
         boolean held = pin.contacted(), completed = pin.result() instanceof Outcome.Done;
         if (held && completed && target.isAlive()) {
+            hits++; lastHit = ticks; missedStoops = 0;
+            beginPlayClock(PredatorPlayMove.Move.PIN);
+            playNips++;
             float before = target.getHealth();
             boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
             if (accepted) { animal.life().spendEnergy(2); bittenPrey = target; bittenAt = level().getGameTime(); }
@@ -2713,13 +3011,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 return;
             }
         } else {
+            if (held) { beginPlayClock(PredatorPlayMove.Move.PIN); playNips++; }
             GameplayLog.event(animal, "predator", "pin released prey={} held={} completed={} outcome={}",
                     target.getUUID(), held, completed, pin.result() == null ? "running" : pin.result().reason());
         }
         animal.setPredatorFlying(true);
         contactHold = false; withdrawGoal = null;
+        phase(Task.CHASE);
         setPass(held && completed ? Pass.WITHDRAW : Pass.APPROACH);
-        if (playful && ticks >= playUntil) endPlay("budget");
+        if (playful && playStarted && ticks >= playUntil) endPlay("budget");
     }
     /** One stoop of the lift-and-drop: snatch the small prey at the lips, climb over its own ground, hover, then let it fall. */
     private void liftStep(YukkuriEntity target) {
@@ -2729,11 +3029,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (contact == null || !flightSweepClear(animal.position(), contact)) {
             withdraw(contact == null ? "mouth_below_clearance" : "body_path_blocked", target, contact);
             directFlight(animal.position().add(0, .8, 0), .85);
-            playMove = PredatorPlayMove.Move.NIP;
             return;
         }
         if (!mouthTouches(target) || !animal.hasLineOfSight(target)) { directFlight(contact, 1.6); return; }
         // The grab bite is the ordinary bite's damage, paid before the prey leaves the ground.
+        hits++; lastHit = ticks; missedStoops = 0;
+        beginPlayClock(PredatorPlayMove.Move.LIFT_DROP);
+        playNips++;
         float before = target.getHealth();
         boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
         if (accepted) { animal.life().spendEnergy(2); bittenPrey = target; bittenAt = level().getGameTime(); }
@@ -2751,7 +3053,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         int lift = ParentCarry.mouthLift(animal, target);
         if (lift < 0 || !Motor.mount(target, animal, "predator_play_lift")) {
             ParentCarry.endPredatorHold(animal, target);
-            playMove = PredatorPlayMove.Move.NIP;
             withdraw(lift < 0 ? "lift_blocked" : "lift_refused", target, target.position());
             directFlight(animal.position().add(0, .8, 0), .85);
             return;
@@ -2808,13 +3109,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 liftTicks++;
             }
             case 3 -> {
-                // The tail of the drop clip: the hunter hangs over the fallen prey, then takes its playful leave.
-                directFlight(animal.position(), .6);
+                // The tail of the drop clip: the hunter hangs over the fallen prey facing it, then takes its playful leave.
+                directFlightFacing(animal.position(), .6, target);
                 if (liftTicks > ClipMarkers.of(DROP_CLIP).length()) {
                     liftTicks = -1; liftStage = 0; playMove = null;
                     contactHold = false; withdrawGoal = null;
                     setPass(Pass.WITHDRAW);
-                    if (playful && ticks >= playUntil) endPlay("budget");
+                    if (playful && playStarted && ticks >= playUntil) endPlay("budget");
                     return;
                 }
                 liftTicks++;
@@ -2823,6 +3124,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** One bite or combat strike at the end of a stoop; returns true when a kill moved on to its eat pause. */
     private boolean hit(YukkuriEntity target) {
+        if (!retaliation && playful) return nip(target);
         biteTicks = 16;
         int since = ticks - lastHit; lastHit = ticks; hits++;
         missedStoops = 0;
@@ -2835,9 +3137,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     target.getId(),target.getUUID(),accepted,COMBAT_DAMAGE,before,target.getHealth(),target.isAlive(),hits,since);
             return false;
         }
-        // The first landed contact of a predation hunt decides whether it plays with this prey before the kill.
-        if (hits == 1) { startPlay(); if (playful) lastPlayMove = PredatorPlayMove.Move.NIP; }
-        if (playful) return nip(target);
         // The hunt's bite wounds only: nothing is swallowed while the prey runs, so the kill stays whole for the meal after it falls.
         boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
         if (accepted) { animal.life().spendEnergy(2); bittenPrey = target; bittenAt = level().getGameTime(); }
@@ -2864,46 +3163,61 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         double satiety = Temperament.ramp(animal.life().nutrition(), playFloor(), huntLine());
         return (int) Math.round((PLAY_TICKS_BASE + PLAY_TICKS_PATIENT * patience + PLAY_TICKS_WARMTH * warmth) * (.5 + .5 * satiety));
     }
-    /** Decided once, at the first landed contact of a predation hunt (never a retaliation): plays if the hunger is
-     *  not very hungry (nutrition at or above {@link #playFloor()}), otherwise the hunt finishes as any hungry hunt does. */
-    private void startPlay() {
+    /** Decided once, as a predation pursuit begins (never a retaliation), from the hunter's own hunger: a not-very-hungry
+     *  hunter (nutrition at or above {@link #playFloor()}) means to play with this catch, so the whole pursuit reads as play
+     *  from takeoff (its face, its low first pass); a hungry one hunts as any hungry hunt does. A parent whose nestlings
+     *  wait to be fed brings its catch home instead of playing with it (design j7 tease-distinct, note 6). */
+    private void intendPlay() {
         double floor = playFloor();
-        playful = animal.life().nutrition() >= floor;
-        if (!playful) return;
-        playNips = 0; playStart = ticks; playUntil = ticks + playBudget();
-        GameplayLog.event(animal,"predator","play started nutrition={} floor={} budget={}",
-                animal.life().nutrition(), floor, playUntil - playStart);
+        boolean rearing = provisionChild() != null;
+        playful = !rearing && animal.life().nutrition() >= floor;
+        playStarted = false;
+        playStart = ticks;
+        if (playful || rearing)
+            GameplayLog.event(animal, "predator", "play intended={} nutrition={} floor={} rearing={}",
+                    playful, animal.life().nutrition(), floor, rearing);
     }
-    /** A playful landed contact nips for the same tearing-bite damage as the kill (user 12-06: play may kill the prey),
-     *  so a nip can fell the prey exactly as the killing bite would; a kill ends play and moves on to the eat pause at
-     *  once. The budget expiring still ends play so the next hit is real. Returns true when a kill took the hunter to
-     *  its meal, like {@link #hit}. */
+    /** Starts the play budget clock on the first landed playful contact of whichever move opened play. */
+    private void beginPlayClock(PredatorPlayMove.Move firstMove) {
+        if (!playful || playStarted) return;
+        playStarted = true;
+        playStart = ticks; playUntil = ticks + playBudget();
+        lastPlayMove = firstMove;
+        GameplayLog.event(animal, "predator", "play started nutrition={} floor={} budget={} first_move={}",
+                animal.life().nutrition(), playFloor(), playUntil - playStart, firstMove);
+    }
+    /** A playful landed contact is a light nip (user 12-08: 1.25, half the kill bite) fired on the nip clip's marker:
+     *  after wind-back and dab, the clip continues through recoil and head-cock sway while {@link #watchNipped} hangs
+     *  back facing the prey. A nip can still fell a worn prey (user 12-06): a kill ends play and moves to the eat pause. */
     private boolean nip(YukkuriEntity target) {
-        // A lighter, shorter hold than the kill bite's, shown with the play face, not "biting" (user 12-07).
-        biteTicks = NIP_BITE_TICKS;
-        nipPlayful = true;
-        boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), BITE_DAMAGE);
+        biteTicks = 0;
+        if (nipTicks < 0) nipTicks = 0;
+        hits++; lastHit = ticks; missedStoops = 0;
+        beginPlayClock(PredatorPlayMove.Move.NIP);
+        boolean accepted = target.hurtBiteWound(level().damageSources().mobAttack(animal), NIP_DAMAGE);
         if (accepted) { animal.life().spendEnergy(2); bittenPrey = target; bittenAt = level().getGameTime(); }
         playNips++;
         boolean goesOn = target.isAlive() && !target.body().dying();
         GameplayLog.event(animal,"predator","play nip n={} prey_health={} damage={} accepted={} alive={}",
-                playNips, target.getHealth(), BITE_DAMAGE, accepted, target.isAlive());
+                playNips, target.getHealth(), NIP_DAMAGE, accepted, target.isAlive());
         if (!goesOn) { endPlay("killed"); rest(EAT_PAUSE, "prey_kill"); return true; }
-        // Released and let run: hang back a moment, watching it flee, before banking into the next pass.
-        nipWatchTicks = NIP_WATCH_TICKS;
-        GameplayLog.event(animal, "predator", "play nip watch begin prey={} ticks={}", target.getUUID(), NIP_WATCH_TICKS);
-        if (ticks >= playUntil) endPlay("budget");
+        var p = animal.life().personality();
+        nipWatchTicks = ClipMarkers.of(NIP_CLIP).length() + PredatorPlayMove.nipWatchExtra(p.selfControl(), p.friendliness());
+        GameplayLog.event(animal, "predator", "play nip watch begin prey={} ticks={}", target.getUUID(), nipWatchTicks);
         return false;
     }
     /** Single reset point for play: no-ops once play is already over, logs once otherwise. Reached from the budget
-     *  running out ({@link #nip}), the pursuit ending in {@code tick}, any interruption ({@link #stop}) and a switch
-     *  into combat ({@link #mode}). */
+     *  running out (after a nip's watch or a move), the pursuit ending in {@code tick}, any interruption ({@link #stop})
+     *  and a switch into combat ({@link #mode}). */
     private void endPlay(String reason) {
         cancelPin(reason);
         releaseHeldPrey(reason);
-        swatTicks = -1; swatHit = false; playMove = null;
+        // The swat pass and the nip watch keep their own spot in withdrawGoal; a later ordinary withdraw picks its own.
+        if (swatTicks >= 0 || nipWatchTicks > 0) withdrawGoal = null;
+        swatTicks = -1; swatHit = false; playMove = null; skimHeading = null;
         liftTicks = -1; liftStage = 0; liftHover = 0;
-        nipPlayful = false; nipWatchTicks = -1;
+        nipTicks = -1; nipDealt = false; nipHoverTicks = -1; nipWatchTicks = -1;
+        playStarted = false;
         if (!playful) return;
         GameplayLog.event(animal,"predator","play ended reason={} nips={} ticks={}", reason, playNips, ticks - playStart);
         playful = false;

@@ -249,6 +249,18 @@ public final class Motor {
         return speed;
     }
 
+    /** A real blow that throws {@code target} off its feet along the horizontal {@code heading}: the shove's step plus the
+     *  upward launch of {@link BodyAbility#tossLift}; vanilla gravity and collision then fly and land it. Returns the launch. */
+    public static Vec3 toss(YukkuriEntity from, YukkuriEntity target, Vec3 heading, String cause) {
+        Vec3 flat = heading.multiply(1, 0, 1);
+        flat = flat.lengthSqr() < 1e-6 ? target.position().subtract(from.position()).multiply(1, 0, 1) : flat;
+        flat = flat.lengthSqr() < 1e-6 ? from.getLookAngle().multiply(1, 0, 1) : flat;
+        double speed = BodyAbility.shoveSpeed(from, target);
+        Vec3 launch = flat.normalize().scale(speed).add(0, BodyAbility.tossLift(from, target), 0);
+        takeoff(target, launch, cause);
+        return launch;
+    }
+
     /** Sets an entity's velocity and marks the impulse: body propulsion, host drift or a released item. */
     public static void velocity(Entity body, Vec3 v, String cause) {
         if (body == null || v == null) return;
@@ -320,6 +332,25 @@ public final class Motor {
         } else {
             body.setYBodyRot(turnYaw(body, body.getYHeadRot()));
         }
+    }
+
+    /** Hold a flying body's yaw on {@code yaw} during this tick's step (backing off, hovering or circling while watching). */
+    public static void flyFacing(YukkuriEntity body, float yaw) {
+        if (body != null && body.getMoveControl() instanceof FlightMoveControl flight) flight.holdFacing(yaw);
+    }
+
+    /** Bound this tick's flight turn (circling back, banking out of a stoop) so a flier never whips round in two ticks. */
+    public static void flyTurnLimit(YukkuriEntity body) {
+        if (body != null && body.getMoveControl() instanceof FlightMoveControl flight) flight.limitTurn();
+    }
+
+    /** Aligns a flying body's yaw with its watched target when {@link #flyFacing} is active; returns false for ordinary forward flight. */
+    public static boolean flightBodyTurn(YukkuriEntity body) {
+        if (body.isPassenger() || !(body.getMoveControl() instanceof FlightMoveControl flight) || !flight.holdingFacing())
+            return false;
+        body.setYBodyRot(body.yBodyRotO + (float) Effort.turn(body.yBodyRotO, flight.heldFacing(), FlightMoveControl.TURN_RATE));
+        body.setYHeadRot(Mth.rotateIfNecessary(body.bodyYaw(), body.getYHeadRot(), (float) body.getMaxHeadYRot()));
+        return true;
     }
 
     /** Apply the host-derived facing on both sides; it is never a second rider authority. */

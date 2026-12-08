@@ -40,6 +40,44 @@ class PredatorFlightTest {
         assertTrue(arc.hlen() <= 10, "arc " + arc + " (" + arc.hlen() + ") overshoots the withdraw distance");
     }
 
+    /** Braking velocity during CONTACT_HOLD must never reverse the pull-out arc when the stoop heading was recorded. */
+    @Test void pullOutHeadingPrefersRecordedStoopOverBrakedVelocity() {
+        Vec approach = new Vec(1, 0, 0);
+        Vec brakedReverse = new Vec(-.15, 0, 0);
+        Vec chosen = PredatorFlight.pullOutHeading(approach, brakedReverse);
+        Vec arc = PredatorFlight.withdrawArcPoint(chosen, brakedReverse, 1, 6);
+        assertTrue(arc.x() > 0, "braked velocity reversed the pull-out arc: " + arc);
+        assertEquals(brakedReverse, PredatorFlight.pullOutHeading(null, brakedReverse));
+    }
+
+    @Test void swatLeadDistanceTracksFlightPaceAndStaysInBounds() {
+        double slow = PredatorFlight.swatLeadDistance(.16, 9);
+        double fast = PredatorFlight.swatLeadDistance(.25, 9);
+        assertTrue(fast > slow, "faster sweep needs a longer windup lead");
+        assertTrue(slow >= 1.1 && slow <= 2.5);
+        assertTrue(fast >= 1.1 && fast <= 2.5);
+        assertEquals(1.1, PredatorFlight.swatLeadDistance(.05, 9), 1e-9);
+        assertEquals(2.5, PredatorFlight.swatLeadDistance(.40, 9), 1e-9);
+    }
+
+    @Test void flankHeadingPassesTargetOnRightWingWithZeroLateralError() {
+        Vec from = new Vec(0, 0, 0), target = new Vec(3, 0, 1);
+        double apart = .73;
+        Vec line = PredatorFlight.flankHeading(from, target, apart, null);
+        assertEquals(1.0, line.hlen(), 1e-9);
+        Vec out = new Vec(line.z(), 0, -line.x());
+        Vec flank = target.add(out.scale(apart));
+        double latErr = Math.abs((from.x() - flank.x()) * out.x() + (from.z() - flank.z()) * out.z());
+        assertEquals(0.0, latErr, 1e-9, "tangent ray must lie on the target's left flank line");
+        double targetOnRight = (target.x() - from.x()) * (-out.x()) + (target.z() - from.z()) * (-out.z());
+        assertEquals(apart, targetOnRight, 1e-9, "target must sit at distance apart on the right wing");
+        // Inside the flank circle, preserve the fallback heading instead of snapping onto the centreline.
+        Vec fb = new Vec(0, 0, 1);
+        Vec close = PredatorFlight.flankHeading(new Vec(0, 0, 0), new Vec(.4, 0, 0), apart, fb);
+        assertEquals(0.0, close.x(), 1e-9);
+        assertEquals(1.0, close.z(), 1e-9);
+    }
+
     @Test void claimingAHomeChecksItsPadBeforeContinuingToPerchSelection() {
         assertEquals(Task.CLEAR_PAD, NestSurvey.CLAIMED_HOME.chooseWork(() -> true));
         assertEquals(Task.NONE, NestSurvey.CLAIMED_HOME.chooseWork(() -> false));

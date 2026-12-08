@@ -360,7 +360,7 @@ public final class BodyLife {
     public BodyHit prepareHurt(DamageSource source,float incoming,BodyHit.Kind kind){
         boolean physical=kind!=BodyHit.Kind.INTERNAL&&kind!=BodyHit.Kind.TERMINAL
                 &&!InjuryModel.attrition(source)&&!source.is(DamageTypeTags.IS_DROWNING);
-        var impact=physical&&!dying()?InjuryModel.analyse(entity,source,incoming,wounds,kind==BodyHit.Kind.BITE||kind==BodyHit.Kind.BITE_WOUND):null;
+        var impact=physical&&!dying()?InjuryModel.analyse(entity,source,incoming,wounds,kind):null;
         var mesh=WoundSurface.get(entity.subspecies().assetId());
         var core=BodySigns.coreWound(mesh,wounds,!coreIntact(),healthRatio());
         boolean exposedAtHit=impact!=null&&impact.aimed()&&core!=null&&BodyCavity.hitsCore(entity,core,impact.hit(),source);

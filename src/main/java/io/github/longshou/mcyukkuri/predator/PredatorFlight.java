@@ -49,6 +49,38 @@ final class PredatorFlight {
         return now + wait;
     }
 
+    /** The horizontal heading that seeds a pull-out arc: prefer the recorded stoop approach heading so braking or
+     *  holding on contact never flips the withdraw backward through the prey; fall back to live velocity. */
+    static Vec pullOutHeading(Vec stoopHeading, Vec velocity) {
+        return stoopHeading != null && stoopHeading.hlen() >= 1e-4 ? stoopHeading : velocity;
+    }
+
+    /** How far behind the predicted impact flank point to start the swat clip so the predator reaches the flank on the
+     *  impact tick at its real sweep pace (clamped to a real approach window). */
+    static double swatLeadDistance(double flightPace, int impactTicks) {
+        return Math.clamp(flightPace * impactTicks * .90, 1.1, 2.5);
+    }
+
+    /** Horizontal unit heading from {@code from} that passes at signed distance {@code apart} to the left of
+     *  {@code target} (so {@code target} rides on the flier's right wing with zero lateral error). When {@code from} is
+     *  already inside {@code apart}, keeps {@code fallback} (or points toward {@code target}). */
+    static Vec flankHeading(Vec from, Vec target, double apart, Vec fallback) {
+        Vec d = new Vec(target.x() - from.x(), 0, target.z() - from.z());
+        double dist = d.hlen();
+        if (dist <= Math.max(apart + .05, 1e-4)) {
+            if (fallback != null && fallback.hlen() >= 1e-4) {
+                double fl = fallback.hlen();
+                return new Vec(fallback.x() / fl, 0, fallback.z() / fl);
+            }
+            return dist >= 1e-4 ? new Vec(d.x() / dist, 0, d.z() / dist) : new Vec(0, 0, 1);
+        }
+        Vec u = new Vec(d.x() / dist, 0, d.z() / dist);
+        Vec uLeft = new Vec(u.z(), 0, -u.x());
+        double sinA = apart / dist;
+        double cosA = Math.sqrt(Math.max(0, 1 - sinA * sinA));
+        return u.scale(cosA).add(uLeft.scale(sinA));
+    }
+
     /** The horizontal withdraw goal (relative to the body's own position; the caller adds its own real climb
      *  height) after a stoop: continues {@code heading} forward and banks to one side, never reversing it. A
      *  near-zero heading (e.g. withdrawing from a stationary pin) falls back to {@code facing}. {@code side} is

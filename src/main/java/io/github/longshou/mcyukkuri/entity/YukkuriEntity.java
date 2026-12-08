@@ -152,7 +152,7 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import io.github.longshou.mcyukkuri.motor.FlightMoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
@@ -476,7 +476,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             flight.setCanPassDoors(!TravelRange.staysBehindDoors(this));
             navigation = flight;
         } else navigation = new YukkuriGroundNavigation(this, level());
-        moveControl = flying ? new FlyingMoveControl(this, 30, true)
+        moveControl = flying ? new FlightMoveControl(this, 30, true)
                 : new HouseCrawlControl(this);
         Motor.velocity(this, getDeltaMovement().scale(.25), "predator_takeoff");
     }
@@ -1003,8 +1003,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override
     protected float tickHeadTurn(float yRot, float animStep) {
         if (!level().isClientSide) {
-            // Flying predators keep vanilla's fast turn; they never carry and their flee would be slowed otherwise.
-            if (predatorFlying()) return super.tickHeadTurn(yRot, animStep);
+            // Flying predators keep vanilla's fast turn on forward flight, but honour Motor.flyFacing when hovering or backing off.
+            if (predatorFlying()) return Motor.flightBodyTurn(this) ? animStep : super.tickHeadTurn(yRot, animStep);
             Motor.bodyTurn(this);
             return animStep;
         }
@@ -1837,6 +1837,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean hurtTerminal(DamageSource source,float amount) { return damage().hurtTerminal(source,amount); }
     public BodyFood.Bite hurtBite(DamageSource source,float amount) { return damage().hurtBite(source,amount); }
     public boolean hurtBiteWound(DamageSource source,float amount) { return damage().hurtBiteWound(source,amount); }
+    /** A blunt blow of a body part that is not a mouth (a wing swat): it dents, it never leaves a bite mark. */
+    public boolean hurtBlow(DamageSource source,float amount) { return damage().hurtBlow(source,amount); }
     @Override
     public boolean hurt(DamageSource source, float amount) { return damage().hurt(source, amount); }
     public BodyWound hurtForAttachment(DamageSource source,float amount) { return damage().hurtForAttachment(source,amount); }

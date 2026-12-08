@@ -523,6 +523,7 @@ def _verify_perch_hunt(window):
 add('pred_perch_hunt', 'grove', '高枝守望，俯冲捕猎', '高枝守望，俯冲捕猎',
     '从橡树枝巢望向林间空地。蕾米莉亚先在高枝收翅张望，两只觅食的子油出现后，看它飞离枝头、俯冲咬住一只（nutrition=40 落在不太饿的玩耍区间，先玩闹几回才真正咬死）、落地进食，再回枝上。可拆掉枝巢观察重新择址',
     '约 1–3 分钟（先玩闹几回，偶尔中途看丢猎物要重新追）', _perch_resident(40), spot='spawn', vantage=(7, 8, 177, 4), env={'time': 'dawn'},
+    demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* (?:prey bite |play nip n=1 |swat impact |pin (?:press|released) |lift drop )', 70),
     late=[Retry(child, sel('perch_pred'), first=240, tries=1) for child in _clearing_children()],
     reads=[('读守望与追猎', f'yukkuri status {sel("perch_pred")} raw')],
     # wp-pred-play: a not-very-hungry catch (nutrition=40 sits inside the play band) now plays before the kill, and a
@@ -576,6 +577,11 @@ add('pred_relish_contrast', 'grove', '对照：甜与不甜的猎物，吃起来
                verify=_verify_relish_contrast))
 
 
+# A predator demo's follow camera hangs wide and high on the prey's front-left, so the hunter that hovers, skims or stoops
+# beside the prey stays a body next to it instead of filling the lens (the default close-up sits 1.6 blocks ahead of the prey).
+_PRED_DEMO_CAM = (2.4, 1.4, 2.6)
+
+
 def _verify_hunt_kill(window):
     """A hungry hunter (nutrition well below its own play floor) never plays: straight dive-bite-bite-kill, the
     `biting` face throughout, kill eaten at once (lead review 12-07: the hungry scene stays alone, no contrast)."""
@@ -599,7 +605,8 @@ add('pred_hunt_kill', 'weather', '很饿时直接咬死', '很饿时直接咬死
     '约 30–60 秒', [yk('reimu', -9, 0, 'prey', stage='child', nutrition=46, childhood=CHILDHOOD_CRAWLING_READY,
                        uuid=uid('pred_hunt_kill', 'prey'), yaw=-90),
                     yk('flandre', 0, 0, 'pred', yaw=90, nutrition=5, energy=98, uuid=uid('pred_hunt_kill', 'pred'))],
-    env=DAY, spot='pred', vantage=(0, 12),
+    env=DAY, spot='pred', vantage=(0, 12), demo_ticks=320,
+    demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* prey bite ', 36), demo_offset=_PRED_DEMO_CAM,
     reads=[('读捕食种', f'yukkuri status {sel("pred")} raw')],
     smoke=dict(ticks=1200, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[predator\][^\n]* play (?:started|nip|move chosen|ended)'],
@@ -609,14 +616,12 @@ add('pred_hunt_kill', 'weather', '很饿时直接咬死', '很饿时直接咬死
 
 
 # Two not-very-hungry hunters (one flandre, one remilia) on an open dry meadow, each with its own crawling child 9
-# blocks away. Nothing about the catch is scripted: the first landed contact of every hunt is always the catching
-# nip (PredatorLife.hit), and every stoop after it is picked by PredatorPlayMove.weight from the hunter's own
-# personality alone. Each of the four move scenes below only differs in which (boldness, self_control) corner it
-# pins its hunters to and in its nutrition (which sets the satiety PredatorPlayMove.weight also reads); the four
-# corners are built to sum their shares to 1 (NIP: low/low, SWAT: high/low, PIN: high/high, LIFT: low/high), so each
-# scene's own move wins the hunter's first choice after the catch in the large majority of draws without forcing it
-# (lead review 12-07: "one scene per move" must show its own move, not a mixed bag; PredatorPlayMoveTest's
-# eachMoveDominatesItsOwnPersonalityCorner pins the exact shares).
+# blocks away. Nothing about the play is scripted: every pass, starting from the very first one, is picked by
+# PredatorPlayMove.weight from the hunter's own personality and kind flavour alone. Each of the four move scenes below
+# only differs in which (boldness, self_control) corner it pins its hunters to and in its nutrition (which sets the
+# satiety PredatorPlayMove.weight also reads); the four corners are built to sum their shares to 1 (NIP: low/low,
+# SWAT: high/low, PIN: high/high, LIFT: low/high), so each scene's own move wins from the first pass in the large
+# majority of draws without forcing it (lead review 12-07 & audit #2; PredatorPlayMoveTest pins the exact shares).
 _MOVE_LANES = (('west', 'flandre', -18, -9, -4), ('east', 'remilia', 18, 9, 4))
 
 
@@ -644,12 +649,22 @@ def _line(category, actor_uuid, rest):
 
 def _first_choice_is(window, pred, target):
     """The scene's named move is the hunter's main play move: at least half of the moves PredatorPlayMove.choose()
-    picked after the catching nip (choosePlayMove logs every pick, NIP included)."""
+    picked (choosePlayMove logs every pick, NIP included; pass 1 picks from the hunter's own numbers)."""
     choices = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} [^\n]* play move chosen move=(\S+) ', window)
     if not choices:
-        return f'The hunter never chose a play move after its catching nip: {pred}'
+        return f'The hunter never chose a play move: {pred}'
     if 2 * choices.count(target) < len(choices):
         return f'{target} was not the main play move ({", ".join(choices)}): {pred}'
+    return None
+
+
+def _first_hit_is_nip(window, pred):
+    """The hunter's first landed contact of any kind is the light nip (not a swat, pin, lift or kill bite)."""
+    first = re.search(_line('predator', pred, r'(play nip n=\d+|swat impact|pin press|lift snatch|prey bite) '), window)
+    if not first:
+        return f'The hunter never landed a first hit: {pred}'
+    if first.group(1) != 'play nip n=1':
+        return f'The first hit was "{first.group(1)}", not the light nip: {pred}'
     return None
 
 
@@ -678,17 +693,33 @@ def _allow_play_kill(scene_id):
 
 
 def _verify_tease_nip(window):
-    """NIP's own corner: as low a boldness as a hunter can be and still hunt at all (boldness=38, just clear of
-    Temperament.Gate.TIMID's 35 cutoff), friendly, low self-control, close to its own floor."""
+    """NIP's own corner: as low a boldness as a hunter can be and still hunt at all (boldness=36, just clear of
+    Temperament.Gate.TIMID's 35 cutoff), friendly, low self-control, close to its own floor; with those numbers a first
+    pass picks the nip about 94% of the time per lane (PredatorPlayMoveTest), so each lane's FIRST hit must be a nip."""
     pairs = _lane_pairs('pred_tease_nip')
     for pred, prey in pairs:
-        err = _first_choice_is(window, pred, 'NIP')
+        err = _first_choice_is(window, pred, 'NIP') or _first_hit_is_nip(window, pred)
         if err:
             return err
-        if not re.search(_line('predator', pred, r'play nip n=2 prey_health='), window):
+        # `n` counts every landed play hit (a swat or pin between two nips takes the n=2 slot), so a repeat is a second
+        # nip line, not the literal n=2.
+        if len(re.findall(_line('predator', pred, r'play nip n=\d+ prey_health='), window)) < 2:
             return f'The light nip never repeated (it must read as a cycle, not one catch): {pred}'
         if not re.search(_line('predator', pred, r'play nip watch begin '), window):
             return f'The light nip never hung back watching its released prey before the next pass: {pred}'
+        # The nip is its own move now (user 12-08: "和普通攻击差别太小"): a light 1.25 bite, a low pass instead of the
+        # hunting climb, and a watch of the nip clip's 1.6 s sway plus up to 1.7 s more (PredatorPlayMove.nipWatchExtra).
+        damages = re.findall(_line('predator', pred, r'play nip n=\d+ prey_health=\S+ damage=([\d.]+) '), window)
+        if any(float(d) != 1.25 for d in damages):
+            return f'A play nip hurt for {damages}, not the light 1.25 bite: {pred}'
+        if not re.search(_line('predator', pred, r'nip pass low prey=\S+ height=([\d.]+) '), window):
+            return f'The nip never came in on its own low pass: {pred}'
+        heights = [float(h) for h in re.findall(_line('predator', pred, r'nip pass low prey=\S+ height=([\d.]+) '), window)]
+        if any(h > 2.2 + 1e-6 for h in heights):
+            return f'A nip pass came in above its 2.2-block escort band ({heights}): {pred}'
+        watches = [int(t) for t in re.findall(_line('predator', pred, r'play nip watch begin prey=\S+ ticks=(\d+)'), window)]
+        if any(not 32 <= t <= 66 for t in watches):
+            return f'A nip watch ran {watches} ticks, outside its 32..66 band: {pred}'
         # The arbiter may still show a close sibling of the smile during one sub-beat (observed pre-existing on
         # SWAT's own windup: "face=pursed ... declared=open_smile"); the real claim is only that it never falls
         # back to the kill-bite face while this nip's declared face is the smile.
@@ -701,10 +732,12 @@ def _verify_tease_nip(window):
 
 
 add('pred_tease_nip', 'weather', '戏弄猎物：轻咬放跑再追回', '戏弄猎物：轻咬放跑再追回',
-    '平坦旱地上两只不太饿、很友善、不太耐得住的捕食种，各盯住九格外一只慢爬的子油。逮到后只是轻轻一咬，不吞，松口让它跑开一段，自己先悬在原处看它逃几步，'
-    '才折返再追上咬一口，如此反复，直到玩耍时限用尽才改成真正咬死，死了当场吃掉。轻咬和真咬一样疼，也可能把它咬死。读日志核对每只选的第一下果然是轻咬',
-    '约 1–2 分钟', _move_lanes('pred_tease_nip', boldness=38, friendliness=90, self_control=20, nutrition=24),
-    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=900,
+    '平坦旱地上两只不太饿、很友善、不太耐得住的捕食种，各盯住九格外一只慢爬的子油。从起飞就是笑脸，贴着低空飞过去，绕到子油斜前方减速悬停停顿一拍，'
+    '先微仰蓄势再快啄一口，弹开半格面朝猎物悬停，左右歪头晃着看它哭着逃开一段，才再低空绕到前面啄下一口，如此反复，直到玩耍时限用尽才拉高改成真正咬死，死了当场吃掉。'
+    '轻咬只有真咬一半疼，但连啄几口也可能把它啄死。读日志核对每只选的果然是轻咬、每次都是低空接近',
+    '约 1–2 分钟', _move_lanes('pred_tease_nip', boldness=36, friendliness=90, self_control=20, nutrition=20),
+    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=400,
+    demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* play nip n=1 ', 60), demo_offset=_PRED_DEMO_CAM,
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
                forbid=[r'\[body\][^\n]* invariant\b'],
@@ -719,16 +752,42 @@ def _verify_tease_swat(window):
         err = _first_choice_is(window, pred, 'SWAT')
         if err:
             return err
-        if not re.search(_line('predator', pred, rf'swat impact prey=#\d+ uuid={prey} [^\n]* alive=(?:true|false) '), window):
+        impacts = re.findall(_line('predator', pred, rf'swat impact prey=#\d+ uuid={prey} accepted=(true|false) '
+                                   r'damage=([\d.]+) wound=\S+ [^\n]* alive=(true|false) toss=\S+ toss_up=([-\d.]+) '),
+                             window)
+        if not impacts:
             return f'The wing swat never landed an impact: {pred}'
+        if not any(acc == 'true' for acc, *_ in impacts):
+            return f'No wing swat impact was accepted by the prey: {pred}'
+        # Assert the prey's own [body] wound line records a blunt dent (not a bite tear) for the 1.5 blow (review #3).
+        if not re.search(_line('body', prey,
+                               r'wound (?:(?:placed|deepened) dent/dent:\d+|unchanged after hit dent/dent) '
+                               r'[^\n]*hit loss 1\.5\b'), window):
+            return f'The prey never logged its own blunt 1.5 dent wound: {prey}'
+        # A blow the prey survives hurts it audibly: its own hurt_plea line (the shared StruckResponse blow branch) within
+        # 20 ticks of that swat impact, not any later plea from a finishing bite or a pin (round 3 review #4).
+        landed = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+)\b[^\n]*? swat impact prey=#\d+ uuid={prey} accepted=true '
+                            r'damage=[\d.]+ wound=\S+ [^\n]* alive=true ', window)
+        if landed:
+            first = int(landed[0])
+            pleas = [int(t) for t in re.findall(rf'\[speech\] \S+ #\d+ uuid={prey} t=(\d+)\b[^\n]*? line event=hurt_plea ', window)]
+            if not any(0 <= t - first <= 20 for t in pleas):
+                return f'The prey survived the blunt swat at t={first} without its own hurt_plea line within 20 ticks: {prey}'
+        for _acc, damage, alive, up in impacts:
+            if float(damage) != 1.5:
+                return f'A swat hit for {damage}, not the blunt 1.5 blow: {pred}'
+            if alive == 'true' and float(up) <= 0:
+                return f'A swat that left the prey alive did not throw it up off its feet: {pred}'
     return _each_lane_resolved_and_fed(window, pairs)
 
 
 add('pred_tease_swat', 'weather', '戏弄猎物：翅膀拍打', '戏弄猎物：翅膀拍打',
-    '平坦旱地上两只不太饿、很凶、说做就做的捕食种，各盯住九格外一只慢爬的子油。逮到后第一下总是轻咬，接着悬在猎物上方用翅膀拍下去，一下把它掀开摔倒，受惊逃开；'
-    '轻咬和拍打都和真咬一样疼，也可能把它拍死，死了当场吃掉。读日志核对每只第一次挑的果然是拍打',
+    '平坦旱地上两只不太饿、很凶、说做就做的捕食种，各盯住九格外一只慢爬的子油。首扑即按性格直选翅膀拍打：贴地从子油身侧平掠过去，'
+    '先张开双翼高高扬起右翼，掠过时一翅扫下，把子油拍得腾空翻开、留下钝伤而不是咬痕，自己不停顿，顺势向前拉高飞开再绕回来；'
+    '拍打比真咬轻，也可能把它拍死，死了当场吃掉。读日志核对每只挑的果然是拍打、伤是钝伤、子油被拍得腾空',
     '约 1–2 分钟', _move_lanes('pred_tease_swat', boldness=90, friendliness=20, self_control=20, nutrition=48),
-    env=DAY, spot='pred', vantage=(0, 14),
+    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=400,
+    demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* swat impact ', 70), demo_offset=_PRED_DEMO_CAM,
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
                forbid=[r'\[body\][^\n]* invariant\b'],
@@ -764,10 +823,11 @@ def _verify_tease_pin(window):
 
 
 add('pred_tease_pin', 'weather', '戏弄猎物：扑倒按住', '戏弄猎物：扑倒按住',
-    '平坦旱地上两只不太饿、很凶、很沉得住气的捕食种，各盯住九格外一只慢爬的子油。逮到后第一下总是轻咬，接着落到猎物身后一把按住，猎物在地上挣扎求饶，'
-    '过一会儿才松开再飞走；轻咬和按住都和真咬一样疼，也可能把它按死，死了当场吃掉。读日志核对每只第一次挑的果然是按住',
+    '平坦旱地上两只不太饿、很凶、很沉得住气的捕食种，各盯住九格外一只慢爬的子油。首扑即按性格直选扑倒按住：落到猎物身后一把按住，猎物在地上挣扎求饶，'
+    '过一会儿才松开再飞走；按住压下的那一下和真咬一样疼，也可能把它按死，死了当场吃掉。读日志核对每只第一次挑的果然是按住',
     '约 1–2 分钟', _move_lanes('pred_tease_pin', boldness=90, friendliness=50, self_control=90, nutrition=41),
-    env=DAY, spot='pred', vantage=(0, 14),
+    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=450,
+    demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* pin (?:press|released) ', 70), demo_offset=_PRED_DEMO_CAM,
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
                forbid=[r'\[body\][^\n]* invariant\b'],
@@ -856,10 +916,11 @@ def _verify_tease_drop(window, trace):
 
 
 add('pred_tease_drop', 'weather', '戏弄猎物：叼起摔下', '戏弄猎物：叼起摔下',
-    '平坦旱地上两只不太饿、胆小但好奇、很沉得住气的捕食种，各盯住九格外一只慢爬的子油。逮到后第一下总是轻咬，接着可能把子油叼起来：升到它自己地面以上三格多，'
-    '悬停一会儿抖一抖，再松口让它真的摔回地上——这下是真摔伤，子油爬起来惊慌逃开；轻咬、叼起和摔落都和真咬一样疼，也可能把它摔死，死了当场吃掉。读日志核对叼多高、悬了多久、摔伤了没有',
+    '平坦旱地上两只不太饿、胆小但好奇、很沉得住气的捕食种，各盯住九格外一只慢爬的子油。首扑即按性格直选叼起摔下：升到它自己地面以上三格多，'
+    '悬停一会儿抖一抖，再松口让它真的摔回地上——这下是真摔伤，子油爬起来惊慌逃开；叼起那一口和真咬一样疼，摔落另算真摔伤，也可能把它摔死，死了当场吃掉。读日志核对叼多高、悬了多久、摔伤了没有',
     '约 1–2 分钟', _move_lanes('pred_tease_drop', boldness=38, friendliness=20, self_control=90, nutrition=27),
-    env=DAY, spot='pred', vantage=(0, 14),
+    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=450,
+    demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* lift drop ', 80), demo_offset=_PRED_DEMO_CAM,
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[predator\][^\n]* lift drop prey=#\d+ uuid=\S+ [^\n]* clip=predator_tease_drop release=\d+ height='],
                forbid=[r'\[body\][^\n]* invariant\b'], verify_trace=True, verify=_verify_tease_drop,

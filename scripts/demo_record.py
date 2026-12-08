@@ -473,6 +473,7 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
     actor_species = {}
     actor_order = []
     trace_states = {}  # uuid -> list of (t, face, animation, restarted)
+    poses = {}         # uuid -> [[scene tick, x, y, z, body yaw]] one row per dense trace tick
     cur_trace = {}     # uuid -> {'face': ..., 'animation': ..., 'start': ...}
     speeches = []
     raw_actions = []   # list of dicts before same-tick deduplication
@@ -533,6 +534,8 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
                 call_sites[(uid, t, row.get('cat'), row.get('msg'))] = row['at']
             elif kind == 'st':
                 st = row.get('st') or {}
+                if 'p' in st and 'by' in st:
+                    poses.setdefault(uid, []).append([t - start_gt, *(round(c, 2) for c in st['p']), round(st['by'], 1)])
                 if st.get('behavior') is not None:
                     track = behaviors.setdefault(uid, [])
                     if not track or track[-1]['behavior'] != st['behavior']:
@@ -752,6 +755,7 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
                       for uid, rows in trace_states.items()},
         behaviors=behaviors, courses=courses, fallbacks=fallbacks, choreo=choreo,
     )
+    out['pose'] = poses
     if sourced:
         out.update(face_sources=face_sources, performances=performances, profiles=profiles)
     return out
@@ -835,22 +839,33 @@ DEATH_LOG_RE = re.compile(r'\[body\]\s+\S+\s+#\d+\s+uuid=\S+\s+t=(\d+)\s+.*death
 STORY_TAIL_TICKS = 80
 
 
-def trim_to_story(frames, log_lines, max_seconds):
-    """A predator's attack is filmed only up to its first kill (plus a short tail) and never past the first video segment:
-    nobody wants to watch the bodies afterwards."""
+def trim_to_story(frames, log_lines, max_seconds, stop=None):
+    """A predator's attack is filmed only up to its first kill (or the scene's own first-attack stop beat) plus a short
+    tail, and never past the first video segment: nobody wants to watch the bodies afterwards."""
     predator = False
     deaths = []
+    stops = []
+    stop_re, stop_tail = (re.compile(stop[0]), int(stop[1])) if stop else (None, 0)
     for line in log_lines:
         if not predator and '[predator]' in line and PREDATOR_LOG_RE.search(line):
             predator = True
         if 'death settled' in line and (m := DEATH_LOG_RE.search(line)):
             deaths.append(int(m[1]))
-    if not predator:
+        if stop_re is not None and (m := stop_re.search(line)):
+            stops.append(int(m[1]))
+    if not predator and not stops:
         return frames
     first_gt = int(frames[0]['gameTime'])
     limit_tick = frames[0]['tick'] + max(20, int(round(max_seconds * 20)))
+    end_gt = None
+    if stops:
+        hits = [t for t in stops if t >= first_gt]
+        if hits:
+            end_gt = min(hits) + stop_tail
     kills = [t for t in deaths if t >= first_gt]
-    end_gt = min(kills) + STORY_TAIL_TICKS if kills else None
+    if kills:
+        kill_end = min(kills) + STORY_TAIL_TICKS
+        end_gt = kill_end if end_gt is None else min(end_gt, kill_end)
     kept = [row for row in frames if row['tick'] <= limit_tick and (end_gt is None or int(row['gameTime']) <= end_gt)]
     return kept or frames[:1]
 
@@ -1040,7 +1055,7 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
     scene_meta = dict(id=scene.id, number=getattr(scene, 'number', ''), title=scene.title,
                       label=scene.label, field=scene.field, watch=scene.watch)
     with Path(log_path).open(encoding='utf-8', errors='replace') as stream:
-        frames = trim_to_story(frames, stream, max_seconds)
+        frames = trim_to_story(frames, stream, max_seconds, stop=getattr(scene, 'demo_stop', None))
     with Path(log_path).open(encoding='utf-8', errors='replace') as stream:
         timeline = build_timeline(stream, frames, labels, scene_meta=scene_meta)
     second_view = load_second_view(view_dir, frames)
@@ -1288,7 +1303,8 @@ def main(argv=None):
             print(f'{sid}: camera: {camera["line"]}', flush=True)
             if camera['mode'] == 'vantage' and args.camera != 'vantage':
                 print(f'WARNING: {sid} has no followable subject; the static vantage camera may miss the action', flush=True)
-            offset = args.follow_offset if args.follow_offset is not None else (getattr(scene, 'capture', None) or {}).get('offset', DEFAULT_FOLLOW_OFFSET)
+            # A scene's own demo camera (a predator's second body would fill the default close-up) beats the scene capture offset.
+            offset = (getattr(scene, 'demo_offset', None) if args.follow_offset is None else args.follow_offset)                 or (getattr(scene, 'capture', None) or {}).get('offset', DEFAULT_FOLLOW_OFFSET)
             cap_dir = run_capture(source, sid, first, last, args.step, args, follow_schedule=schedule,
                                  follow_extra=camera.get('extra'), follow_offset=offset)
 

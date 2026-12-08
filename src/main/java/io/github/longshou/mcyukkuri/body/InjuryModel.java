@@ -85,8 +85,12 @@ public final class InjuryModel {
 
     /** Null when the blow finds no skin (the vanilla box accepted it but no surface triangle lies on the line). */
     public static Strike analyse(YukkuriEntity entity, DamageSource source, float amount,
-                                 List<BodyWound> wounds, boolean bite) {
-        WoundShape shape = bite ? WoundShape.BITE : shape(entity, source);
+                                 List<BodyWound> wounds, BodyHit.Kind kind) {
+        WoundShape shape = switch (kind) {
+            case BITE, BITE_WOUND -> WoundShape.BITE;
+            case BLOW -> WoundShape.BLUNT;
+            default -> shape(entity, source);
+        };
         if (shape == WoundShape.NONE) return null;
         boolean plant=source.is(DamageTypes.CACTUS)||source.is(DamageTypes.SWEET_BERRY_BUSH);
         boolean ground=shape==WoundShape.ABRASION&&entity.operations().settlingDamage();

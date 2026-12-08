@@ -187,6 +187,22 @@ class DigestTests(unittest.TestCase):
         # The flag carries the locators of the moments it names.
         self.assertIn('src/main/java/io/github/longshou/mcyukkuri/pet/rules/RuleReaction.java:76', repeat[0]['loc']['call'])
 
+    def test_facing_reports_the_fastest_turn_next_to_another_body(self):
+        def pose(t, uid, x, by):
+            return trace(START + t, uid, 'st', p=[x, 64.0, 0.0], by=by, face='open_smile', animation='predator_fly',
+                         animationStart=START + 90)
+        # A turns 150 deg in 10 ticks beside B at 1 block (a snap); a second turn of 170 deg happens 6 blocks away (ignored).
+        log = [line for t in range(90, 140) for line in (pose(t, A, 0.0, 0.0 if t < 100 else 150.0), pose(t, B, 1.0, 0.0))]
+        log += [line for t in range(140, 170) for line in (pose(t, A, 6.0 if t > 140 else 0.0, 0.0 if t < 150 else 170.0), pose(t, B, 12.0, 0.0))]
+        frames = [dict(tick=t, gameTime=START + t, file=f'f{t}.png') for t in range(90, 170)]
+        timeline = dr.build_timeline(log, frames, dr.Labels.load(ROOT), scene_meta=dict(id='x', number='', label='', field='', watch=''))
+        timeline['videos'] = [dict(file='demo-01.mp4', first_tick=90, last_tick=169, caption='1')]
+        facing = dd.Digest(timeline, self.repo, 'demo-x').facing()
+        mine = [f for f in facing if f['actor'] == 'A']
+        self.assertEqual([(f['within']['turn'], f['within']['of']) for f in mine], [(150, 'B')])
+        self.assertEqual([f['turn'] for f in mine], [170])   # the far turn is reported as the widest, not as a near one
+        self.assertIn('150 deg', dd.markdown(dict(self.digest, facing=facing)))
+
     def test_clean_actor_has_no_flags(self):
         self.assertEqual([f for f in self.digest['flags'] if f['actor'] == 'B'], [])
 

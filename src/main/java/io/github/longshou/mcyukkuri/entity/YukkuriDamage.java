@@ -44,6 +44,7 @@ final class YukkuriDamage {
     boolean hurtTerminal(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.TERMINAL).accepted(); }
     BodyFood.Bite hurtBite(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BITE).food(); }
     boolean hurtBiteWound(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BITE_WOUND).accepted(); }
+    boolean hurtBlow(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BLOW).accepted(); }
     boolean hurt(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.ATTACK).accepted(); }
     BodyWound hurtForAttachment(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.ATTACHMENT).wound(); }
 

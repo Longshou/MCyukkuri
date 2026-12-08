@@ -128,6 +128,16 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
         return of(body).walkSpeed() * (5 + 3 * ratio) * body.species().traits().might();
     }
 
+    /** The upward launch of a blow that throws {@code peer} off its feet (a predator's wing swat): it peaks at a quarter to
+     *  half a block, higher the lighter the peer is against {@code body} (the same half-to-twice mass ratio as
+     *  {@link #shoveSpeed}) and the mightier {@code body}'s species; visibly airborne, always far under the 3-block fall line. */
+    public static double tossLift(YukkuriEntity body, YukkuriEntity peer) {
+        double mass = body.getBbWidth() * body.getBbWidth() * body.getBbHeight();
+        double peerMass = peer.getBbWidth() * peer.getBbWidth() * peer.getBbHeight();
+        double ratio = Math.clamp(mass / Math.max(1E-6, peerMass), .5, 2);
+        return Ballistic.launchFor((.25 + .25 * (ratio - .5) / 1.5) * body.species().traits().might());
+    }
+
     /** Holding a body scales Walk and Swim by {@code 1 - .5 * heldWidth / carrierWidth}. */
     public static double carrying(YukkuriEntity body) {
         for (var passenger : body.getPassengers())

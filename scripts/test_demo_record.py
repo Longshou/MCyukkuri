@@ -227,6 +227,14 @@ class DemoRecordTimelineTests(unittest.TestCase):
         # No kill: still only the first video segment.
         kept = dr.trim_to_story(frames, hunt[:1], 40.0)
         self.assertEqual(kept[-1]['tick'], 800)
+        # First-attack scene stop trims cleanly a few seconds after the first contact, before any kill/corpse.
+        swat_stop = (r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* swat impact ', 80)
+        swat_log = [
+            '[predator] flandre #2 uuid=f t=1120 dim=minecraft:overworld pos=1, 2, 3 swat impact prey=#1 uuid=a accepted=true',
+            '[body] reimu #1 uuid=a t=1500 dim=minecraft:overworld pos=1, 2, 3 death settled into remains; cause=mob',
+        ]
+        kept = dr.trim_to_story(frames, swat_log, 40.0, stop=swat_stop)
+        self.assertEqual(kept[-1]['gameTime'], 1120 + 80)
 
     def test_second_view_pairs_frames_by_requested_tick(self):
         with tempfile.TemporaryDirectory() as tmp:
