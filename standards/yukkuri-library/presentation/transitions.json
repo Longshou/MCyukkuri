@@ -63,7 +63,7 @@
       {"faces": ["pin_cry", "tongue_cry"], "steps": ["teary", "side_teary"]},
       {"faces": ["puff_teary"], "steps": ["impact_teary", "side_teary"]},
       {"faces": ["puff", "puff_open"], "steps": ["cheek_puff", "down_angry"], "long": ["cheek_puff", "down_angry", "hmph"]},
-      {"faces": ["angry", "angry_stare", "fierce", "cheek_puff"], "steps": ["down_angry"], "long": ["down_angry", "hmph"]},
+      {"faces": ["angry", "angry_stare", "cheek_puff"], "steps": ["down_angry"], "long": ["down_angry", "hmph"]},
       {"faces": ["horrified", "afraid", "surprise"], "steps": ["confused_small"]},
       {"faces": ["happy", "open_smile", "sparkle"], "steps": ["closed_smile"]}
     ],

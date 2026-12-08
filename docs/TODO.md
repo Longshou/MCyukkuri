@@ -13,7 +13,7 @@
 | J7 戏弄与普通攻击区分：轻咬、拍打 | `.worktrees/wp-j7-tease` | predator tease code, predator lore clips |
 | 美术：魔理沙辫根第五版（新思路：辫根沿用下方辫子结构） | `.worktrees/wp-braid-root-r5` | standards/yukkuri-library/characters/marisa*, body-standard hair-contact, braid sources |
 | 美术：脸部部件统一（眉按种族、嘴线、泪、腮红、口水、眼形与逐张修正） | `.worktrees/wp-face-parts-unify` | standards/yukkuri-library/expressions, tools/face_palette.py, scripts/check_face_parts.py, face exports |
-| 删除表情 fierce、shattered、shattered_fade 并改用现有表情 | `.worktrees/wp-face-delete` | presentation json, FaceMood, OperationLife, expressions presets |
+| 删除表情 fierce、shattered、shattered_fade 并改用现有表情 | `.worktrees/wp-face-delete` | presentation json, FaceMood, OperationLife, PresentationFit, expressions presets |
 
 ## 计划与优先级（12-05）
 
@@ -80,7 +80,7 @@
   - J11 含食出航取货（J7 含食 P1b，boat_cargo_fetch，12-08 晚，只看录像不列清单）：复测失败（表情）。用户：「动作是对的表情是错的」。计划：咬住时张嘴，咬住之后换含满脸；与含满外观（P2a）一并改。
   - J7 戏弄区分（WT-22 `pred_tease_nip`、WT-23 `pred_tease_swat`）：复测失败。用户 12-08 原话见上方 J7（pred_tease_swat／pred_tease_nip 两句），俯冲后一百八十度回头不像生物见 12-07 H3；wp-j7-tease 第 2 轮进行中，修好前不列为已接入待试玩；轻咬 1.25、拍打 1.5 钝伤并新做轻咬动作。
   - J9 新脸嘴形（wp-face-redraw 的 puff_open、dull、mouth_full，12-08 晚）：复测失败。用户：「嘴巴需要微调，和已有的不一样」。等脸部件决定（问题 2：嘴线颜色），决定页 `.local/previews/face-parts-audit/`。用户 12-08 评审计页：「你给出的审计可读性太差 … 我搞不懂我需要做什么」；页面已重做成图片决定页，等你的 5 个回答。
-  - J9 删除 fierce、shattered_fade、shattered：未做（wp-face-redraw 合入后）。用户 12-08：「fierce shattered_fade shattered是我声明了要删掉的」。完成标准：三张脸删除，调用处（HD-04 欺负嘲讽、饰物被切、出生失物反应）改用保留的脸。
+  - J9 删除 fierce、shattered_fade、shattered：已接入待试玩（wp-face-delete）。用户 12-08：「fierce shattered_fade shattered是我声明了要删掉的」。修法：三张脸的预设、缩略图、部件、登记与运行贴图删除；凶悍欺负者（HD-04，`fierce` 本是灵胖对 `angry_stare` 的样子）改显示 `angry_stare`，受惊强制行 `anger_startle_fierce_short_force` 同；饰物被切改 `surprise` 起头（随后 `reaction_lost_accessory` 含泪哭）；出生失物行与 `bereaved` 片段以 `blank_confused` 开头；随之删除无人使用的 `stands_for`／`inForm` 机制。看 hatless_scorn 凶悍欺负者的怒脸、切饰物与出生失物的反应。
 
 - **2026-12-07 试玩反馈**（运行版本 [f5b85409e](https://github.com/Longshou/MCyukkuri/commit/f5b85409e)，CI run 47672333557；试玩日志 `.local/reports/playtest-20261207-002919/`）。本轮未评：WT-06、WT-13、PD-49、HS-11、PT-12，仍待试玩。
   - H1 WT-19 `pred_play_contrast`：复测失败。「WT19演示里两只的行为没区别啊 没看到玩弄」
@@ -135,7 +135,7 @@
   - 玩偶可放置（PK-20）：已接入待试玩（被抢台词随争抢分级）。修法：玩偶改为玩家右键放置的实体 `PlacedDollEntity`，走过不拾取、手点收回，叼起即移除、放下即重放，旧掉落物路径删除（fadf6b4bc）。「PK20 这个应该是可以放置的物品才对 玩家现在不能放置，靠近后就像掉落物一样拾取了 而且被抢玩具也没什么台词啊」
   - J7 叫醒挡路睡着的（TN-74、MD-36、MD-37）：已接入待试玩（场景 `yield_lock_lane`、`yield_wake_gentle`、`yield_wake_rough`；用户 12-07 要的可选叫醒动作，原话在 12-08 待看反馈 J7）。修法（wp-j7-wake-up c4edfbfba）：窄道被睡着者堵死时，被挡者按 `social/WakeMath` 的数值决定不叫醒、温柔或粗暴叫醒（`entity/PeerWake` 接在锁定相遇的 `Encounter` 里），睡者经 `YukkuriLife.wakeByPeer` 醒来（体力不补、600 刻内不再入睡）并按自己的数值答复；叫醒台词（wake_call、wake_shout、wake_failed、wake_sorry、wake_startle_peer）已写并配音（0071c2b08）。修法（wp-wake-audit-fix e1ea88302，演出复审）：惊吓片段压过环顾；身体正倒下入睡时不显示喜悦（共享 `BodyAbility.canShowJoy`）；喜悦片段跟随闸门实际显示的脸；反应脸压过喘气态；刚醒来的身体第一拍就扫描威胁 → 前几项在 8d194725f 上冒烟 `yield_wake_gentle`、`yield_wake_rough`、`yield_lock_lane` 通过。看：温柔者含笑唤醒，粗暴者喊叫加撞，稳重者放弃；被叫醒者的惊醒、让开与回话。
   - 街道等待与牵绳（TN-71、TN-74、TN-08）：已接入待试玩（新台词待配音）。修法：Gemini 重做等待抱怨（不再噗咕）、窄巷对挡道者的台词与放弃时的多拍抱怨、牵绳宠物着急惊慌松气与流浪油由有劲到累垮的挣扎台词（c69e6a02a）。「TN71 这抱怨怎么变成噗咕了 太严重了 gemini调整演出和台词」「TN74 台词不对 对方是挡道的  另外抱怨说了不能只是一句哼」「TN08 演出和台词依然不足。 gemini调整演出和台词」
-  - 嘲讽失饰者（HD-04）：已接入待试玩（修法 12-01：威胁撤退（含凶悍者怒气中转逃）统一起惊惧并取代怒气（`EmotionCourse.fledFrom`，接在 `Reactions.Threat` 与 `fleeFrom`），共享判定 `YukkuriEntity.fleeing()`：逃跑、躲藏中不算打斗、不嘲讽、不制裁、不显示怒脸，wp-face-react；看 hatless_scorn 凶悍欺负者重伤逃走时为惊惧／含泪脸）；12-01 复测失败（试玩 19d0b3a70：「hd04 凶悍欺负者进入发抖后表情还是凶狠形象。之前到底修了啥？我不是让你修复这个问题了吗」；追累喘气未在冒烟里出现，需试玩看）。修法：新表情 `fierce` 接入凶悍嘲讽者（c69e6a02a）；正在打斗、只受一处轻伤且未超出按胆量与自私算的血量预算者保持凶脸，被打后选择还手时怒气取代惊吓，打斗中喘气不换含泪脸，重伤、逃跑或怕对方时照常哭（`YukkuriEntity.fightsOn`，13efdab73）。「HD04 需要补充凶悍油库里神情 现在边哭边追不符合个性 另外台词中 所有的指代油库里的都不要用“人”用“油” 比如“真让油伤心”」
+  - 嘲讽失饰者（HD-04）：已接入待试玩（修法 12-01：威胁撤退（含凶悍者怒气中转逃）统一起惊惧并取代怒气（`EmotionCourse.fledFrom`，接在 `Reactions.Threat` 与 `fleeFrom`），共享判定 `YukkuriEntity.fleeing()`：逃跑、躲藏中不算打斗、不嘲讽、不制裁、不显示怒脸，wp-face-react；看 hatless_scorn 凶悍欺负者重伤逃走时为惊惧／含泪脸）；12-01 复测失败（试玩 19d0b3a70：「hd04 凶悍欺负者进入发抖后表情还是凶狠形象。之前到底修了啥？我不是让你修复这个问题了吗」；追累喘气未在冒烟里出现，需试玩看）。修法：凶悍嘲讽者用 `angry_stare`（原新表情 `fierce` c69e6a02a，12-09 已删）；正在打斗、只受一处轻伤且未超出按胆量与自私算的血量预算者保持凶脸，被打后选择还手时怒气取代惊吓，打斗中喘气不换含泪脸，重伤、逃跑或怕对方时照常哭（`YukkuriEntity.fightsOn`，13efdab73）。「HD04 需要补充凶悍油库里神情 现在边哭边追不符合个性 另外台词中 所有的指代油库里的都不要用“人”用“油” 比如“真让油伤心”」
   - PD-29：已接入待试玩（帽檐形变只有单元几何验证，需游戏内看）。修法：出发集合调用共用招呼并防等距幼体互叫循环，体力下降后从岸坎也认帽船落脚、不登翻覆的帽，帽子只对方块墙收檐不再被身体压形（84d1b5293）。「PD29 我提过的油库里靠近导致亲油帽子边缘形变 纹理出错问题存在  卡在召唤；戴了帽子卡在boat call 问题多多 之前说的好像也没修复」
   - PD-09 躲雨：已接入待试玩（修法 12-01，wp-rain-aquatic：水生与陆生共用 `YukkuriLife.wetPastTolerance`，湿透拉力取雷与雨中较大者，天气上岸为危险级欲望不再等约 100 tick；靠岸落点被孩子占着时请让、短等 60 tick 再换落点，共享让路在两侧无位时顺着来者去向让开；共享 `Motor.groundTravel` 的岸沿先转身规则原依赖 `MoveControl.hasWanted()` 从未生效，改看带前进输入的一步 → 雨后上岸接孩子走进水里溺水消失；帽上非船长乘员落座抬 0.2 帽单位；水生淋雨湿度与淋伤同陆生。余下：`rain_ashore` 约 1/3 局亲油第二跳停在帽檐、划开一圈再回同一落点上岸（跳跃第二段在帽檐卡住且同次尝试内不能重试落地），另开包；`kid_boat_play` 的 `thunder_calm` 表情被心情上限压低为表现层旧问题）；12-01 复测失败（试玩 19d0b3a70：「pd09 亲油在发现下雨后应该赶紧躲雨 跟岸上躲雨一样啊 为什么一直没躲」「PD36 发现亲油会卡在岸边水里哭泣 然后才上岸躲雨。并且发现孩子在帽子上陷进去了，穿模。而且我怎么没见过水生种因为淋雨掉血啊？他们耐久是不是过高了」；用户 12-01 定：「孩子陷进帽子，水生种可以稍微把孩子的位置往上抬一点」「水生种改成与陆生种淋雨耐久相同」）。PD-09 看帽檐上的孩子淋到雨按胆量躲向舱里或亲油；PD-36（`rain_ashore`）看亲油带孩子上岸躲雨、雨停才再出航。修法：淋雨按身体顶部判断（脚在水块里也算淋雨），躲雨开始时机按胆量与智力平移（`status/RainShelter`），下雨时不出航（6b2713d14）。「PD09 本身没问题 但是下雨时要寻找躲雨处」
 - **2026-11-28 待看反馈**：

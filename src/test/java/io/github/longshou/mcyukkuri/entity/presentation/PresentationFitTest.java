@@ -29,7 +29,7 @@ class PresentationFitTest {
 
     @Test void theTableCarriesEveryClassifiedFace() {
         assertTrue(R.faces().size() >= 100);
-        assertEquals("anger", R.faces().get("fierce").family());
+        assertEquals("anger", R.faces().get("angry_stare").family());
         assertEquals(4, R.faces().get("frozen").intensity());
     }
 
@@ -79,24 +79,16 @@ class PresentationFitTest {
     }
 
     @Test void anExclusiveFaceStaysWithItsForms() {
-        assertTrue(reasons(new Watch().observe(R, "fierce", "idle", 0, "reimu", true, null, "NONE", 0)).contains("reason=scope"));
-        assertFalse(reasons(new Watch().observe(R, "fierce", "idle", 0, "reimu_deibu", true, null, "NONE", 0)).contains("reason=scope"));
+        assertTrue(reasons(new Watch().observe(R, "biting", "idle", 0, "reimu", true, null, "NONE", 0)).contains("reason=scope"));
+        assertFalse(reasons(new Watch().observe(R, "biting", "idle", 0, "remilia", true, null, "NONE", 0)).contains("reason=scope"));
         assertTrue(reasons(new Watch().observe(R, "sukkiri_grin", "idle", 0, "reimu", false, null, "NONE", 0)).contains("reason=scope"));
-    }
-
-    @Test void aFormShowsItsOwnLookOfAFace() {
-        assertEquals("angry_stare", PresentationFit.inForm(R, "fierce", "reimu"), "the bully stare is the deibu's alone (E2)");
-        assertEquals("fierce", PresentationFit.inForm(R, "angry_stare", "reimu_deibu"), "a deibu's angry stare is its bully stare");
-        assertEquals("fierce", PresentationFit.inForm(R, "fierce", "reimu_wasa_deibu"));
-        assertEquals("angry_stare", PresentationFit.inForm(R, "angry_stare", "marisa"));
-        assertEquals("teary", PresentationFit.inForm(R, "teary", "reimu_deibu"));
     }
 
     private static Rules withEntries(Map<String, PresentationFit.Entry> entries) {
         return new Rules(R.faces(), R.situations(), R.clips(), R.tagFamily(), R.tagFits(), entries, R.poles(), R.sudden(), R.minHold(),
                 R.holdFrom(), R.riseInto(), R.riseFrom(), R.riseWindow(), R.riseSteps(), R.riseHold(), R.crossFrom(), R.crossWindow(),
                 R.bridgeMax(), R.bridgeHold(), R.courseKinds(), R.course(), R.cites(), R.tearFamilies(), R.tearsFrom(), R.floor(), R.bridge(),
-                R.variants(), R.gateResolves(), R.firstStepFamily(), R.firstStepIntensity());
+                R.gateResolves(), R.firstStepFamily(), R.firstStepIntensity());
     }
 
     @Test void anEntryOpensWithAFaceThatFitsItsCause() {
@@ -183,7 +175,7 @@ class PresentationFitTest {
 
     @Test void aLineCitesTheRuleItsReasonChecks() {
         assertEquals("reason=cross rule=T1 face=happy after=cry", PresentationFit.line(R, new Misfit("k", "reason=cross face=happy after=cry")));
-        assertEquals("reason=scope rule=E2 face=fierce", PresentationFit.line(R, new Misfit("k", "reason=scope face=fierce")));
+        assertEquals("reason=scope rule=E2 face=biting", PresentationFit.line(R, new Misfit("k", "reason=scope face=biting")));
     }
 
     @Test void aHeldFaceIsJudgedOnce() {

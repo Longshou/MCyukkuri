@@ -214,9 +214,7 @@ public final class PresentationArbiter {
         var rules = PresentationFit.RULES;
         var out = new java.util.ArrayList<PresentationFit.Misfit>(2);
         long now = e.level().getGameTime();
-        String face = PresentationFit.inForm(rules, want, e.assetId());
-        if (!face.equals(want))
-            out.add(new PresentationFit.Misfit("scope:" + want, "reason=scope enforced=" + face + " face=" + want + " form=" + e.assetId()));
+        String face = want;
         // A face a beat just declared is a new event: the hold of the face before it does not apply.
         String shownFace = face;
         String keepsake = e.keepsake().pendingDeclared();
@@ -431,11 +429,11 @@ public final class PresentationArbiter {
                 : fades ? from("course", "", sampled) : from("presenter", e.getBehaviorId(), sampled);
     }
 
-    /** A beat's declared face as this body shows it: its form's look, no stronger than the running entry says is felt. */
+    /** A beat's declared face as this body shows it: no stronger than the running entry says is felt. */
     private String declared(YukkuriEntity e, String face) {
         String semantic = state.reactionEntry();
         if (!semantic.isEmpty()) face = PresentationFit.cap(PresentationFit.RULES, face, PresentationFit.feeling(PresentationFit.RULES, semantic));
-        return PresentationFit.inForm(PresentationFit.RULES, face, e.assetId());
+        return face;
     }
 
     /**
@@ -459,7 +457,7 @@ public final class PresentationArbiter {
         return !face.isEmpty() && !angerOnFlight(e, face);
     }
 
-    /** A body bolting or in a threat response never wears an angry face (HD-04): a held fierce or puff beat yields to the fright. */
+    /** A body bolting or in a threat response never wears an angry face (HD-04): a held angry-stare or puff beat yields to the fright. */
     private static boolean angerOnFlight(YukkuriEntity e,String face){
         return e.fleeing()&&FaceMood.of(face)==FaceMood.ANGRY;
     }

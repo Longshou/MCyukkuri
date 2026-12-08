@@ -75,8 +75,6 @@
         "puff_teary": "53ce75efc4feb2a1fdce1792f094bc4ffb959bf6384b877f4fc070c3355a5749",
         "pursed": "a7cdf1f5b526ad59c994c3de32320c0a9708cd523ca86b3ce1d62834d0b0163c",
         "satisfied": "9eeff22962fc90635841100b316b0e240acedccc241e12a257804523f596aa1c",
-        "shattered": "bc9e7f9e20eac4c8c4f0cf7c737dc2f6ea67b030c22f8744840f8e9421ff657a",
-        "shattered_fade": "c4328302ebe9717644dee9db2847a8795cffbb2f583f6615d3854f4bff445761",
         "side_teary": "60a0b9598acc0d09982131a4d8f6d8dfc009ed3b042fc2df7ffa3cb942765d78",
         "side_teary_b": "4d3d3171dc8a4d9360304712bb4c8075bd1497306f8fd54f1f4b0ff776176062",
         "sleep": "d36635cf74d007c72ea120d51a4e87eb78baa69c2375ce99839a5edbc24d460e",
@@ -186,8 +184,6 @@
         "puff_teary": "344a2d7d87874b23029db1c361f7780789e20744c686343de9cf1e3306b83156",
         "pursed": "98faeb8b75348ca4123333ffc8361af97a96e45741193cb7c4290f7c593e05ca",
         "satisfied": "7e57604df0983de845a5ca124507e03f110d565c8e283bcf5bfa2a52543d31c6",
-        "shattered": "c059be8db89521034d5f98bc4353043520541da6dafa7c6554367aab3bcfe615",
-        "shattered_fade": "2345a6ac1098cf6b1ae977eeace8a808fe337ec6bb29086df7534007477a41e9",
         "side_teary": "75e3844add9044e4ff33ff0a34edf5dac87c4ad4fae2c4a2986bdb807f822f45",
         "side_teary_b": "edbe568b2dfb6659e00828b93ce7c44feabd60a107b1487d1ef3f5bbc2a77caf",
         "sleep": "d072622e004ec88a2481c1a791293e7f1164a9f1c0c72166d62ab94dc2eb4668",
@@ -227,6 +223,6 @@
   "inputs": {
     "species.json": "4518949b65793cf1b48bf124798aa9b39e2c27e470ae1b2a198557978c0a988f",
     "species_geometry.py": "6d9a3c225cc786a589ad45b9a7368e139b772c58c8025a76924f5e67441beba9",
-    "author_species.py": "07e278f4b62dedd759bbf572afd942d1159d8997418cdf346f499798cb3b8deb"
+    "author_species.py": "4d925d49621ae38dfedd77d31a6a6a79a3c1a35ff89a9d0ab4025afa3a49d79e"
   }
 }

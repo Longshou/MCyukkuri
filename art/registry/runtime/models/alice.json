@@ -5,7 +5,7 @@
   "selected_model_sha256": "68c1f3606a801ba5ab43444d831727b900a2373598f129988c6899ebb00b51b2",
   "selected_rig": "standards/yukkuri-library/assembled/alice/animation-rig.json",
   "selected_rig_sha256": "947e690b59e33a06151150ecbfbe2e31eab197be73f52643cd4c3decd1802026",
-  "selected_runtime_sha256": "d8f888a7d2efa757e1f09cffa7a96b8d017028772a228d17e13e8e38425d2481",
+  "selected_runtime_sha256": "3e307332950a027b0b3b7a1b1a39737e61b0b1569f301a3b50d2ef42907307e2",
   "snapshot": "art/source/rounded-runtime/alice/selected/alice.bbmodel",
   "retargeting": {
     "source_weights_preserved": true,

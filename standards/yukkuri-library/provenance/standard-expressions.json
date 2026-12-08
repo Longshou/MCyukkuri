@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 112,
+  "count": 109,
   "entries": [
     {
       "id": "neutral",
@@ -584,18 +584,6 @@
       "preset": "expressions/presets/sparkle.json"
     },
     {
-      "id": "shattered",
-      "code": "N077",
-      "label": "表情破碎",
-      "preset": "expressions/presets/shattered.json"
-    },
-    {
-      "id": "shattered_fade",
-      "code": "N078",
-      "label": "破碎散落",
-      "preset": "expressions/presets/shattered_fade.json"
-    },
-    {
       "id": "pressed_hidden",
       "code": "N072",
       "label": "被压遮挡",
@@ -636,12 +624,6 @@
       "code": "F10",
       "label": "轻度嫌弃",
       "preset": "expressions/presets/distaste.json"
-    },
-    {
-      "id": "fierce",
-      "code": "F11",
-      "label": "凶悍",
-      "preset": "expressions/presets/fierce.json"
     },
     {
       "id": "frozen",

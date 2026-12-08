@@ -17,7 +17,7 @@ LIB = D.LIB
 VOCABULARY = LIB/'presentation/emotions.json'
 TRANSITIONS = LIB/'presentation/transitions.json'
 TIERS = LIB/'motions/tiers.json'
-FACE_KEYS = ('tags', 'intensity', 'scope', 'reads_as', 'stands_for')
+FACE_KEYS = ('tags', 'intensity', 'scope', 'reads_as')
 READS_VERDICTS = {'series', 'acceptable', 'redraw'}
 STAGES = ('ONSET', 'PEAK', 'EASING', 'FADING')
 # The reasons of the runtime `[presentation] fit` trace (PresentationFit); transitions.json `cites` maps each to its rule entry.
@@ -87,7 +87,7 @@ def scope_forms(scope, vocab, all_forms):
 
 # ---- faces -------------------------------------------------------------------------------------------------------------------------
 
-def face_problems(faces, vocab, registry=None):
+def face_problems(faces, vocab):
     """(problems, unclassified A faces). A classified face has 1-3 known tags, the first of its own family and at most one other
     family, an intensity inside every tag's range, and an optional scope and reads_as of the vocabulary's shape."""
     tags = tag_table(vocab)
@@ -124,14 +124,6 @@ def face_problems(faces, vocab, registry=None):
                 found.append(f'{where}: intensity {level} is outside {t} [{low}, {high}]')
         if 'scope' in row:
             found += scope_problems(row['scope'], vocab, where)
-        if 'stands_for' in row:
-            other = (registry or faces).get(row['stands_for'])
-            if 'forms' not in row.get('scope', {}):
-                found.append(f'{where}: stands_for is the look of another face on the forms of a forms scope; it needs one')
-            elif other is None or other.get('frame_of') or 'tags' not in other or other.get('scope') or other.get('situation'):
-                found.append(f'{where}: stands_for {row["stands_for"]!r} must be a classified A face with no scope or situation')
-            elif other['family'] != row['family']:
-                found.append(f'{where}: stands_for {row["stands_for"]} is of {other["family"]}, not of {row["family"]}')
         if 'reads_as' in row:
             read_as = row['reads_as']
             required = {'blind', 'family', 'tag', 'intensity', 'verdict', 'why'}
@@ -147,7 +139,7 @@ def face_problems(faces, vocab, registry=None):
 def classified_faces(faces, vocab):
     """The A faces with a classification the vocabulary accepts (a broken one is a hard problem of face_problems, not a fit)."""
     return {face: row for face, row in faces.items() if not row.get('frame_of') and 'tags' in row and 'intensity' in row
-            and not face_problems({face: row}, vocab, faces)[0]}
+            and not face_problems({face: row}, vocab)[0]}
 
 
 # ---- clips -------------------------------------------------------------------------------------------------------------------------
@@ -458,8 +450,6 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
             spec['forms'] = sorted(scope_forms(scope, vocab, all_forms))
         if 'stage' in scope:
             spec['stage'] = scope['stage']
-        if 'stands_for' in row:
-            spec['stands_for'] = row['stands_for']
         if row.get('situation'):
             spec['situation'] = row['situation']
         out_faces[face] = spec

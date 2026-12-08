@@ -3899,16 +3899,6 @@
       "faces": [
         [
           0,
-          0.7,
-          "shattered"
-        ],
-        [
-          0.7,
-          1.4,
-          "shattered_fade"
-        ],
-        [
-          1.4,
           2.2,
           "blank_confused"
         ],

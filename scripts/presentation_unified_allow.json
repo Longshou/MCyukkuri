@@ -43,7 +43,7 @@
     "row anger_puff_cheek_puff_medium_t40: face cheek_puff does not fit clip puff (threat_display)",
     "row anger_puff_cheek_puff_short: face cheek_puff does not fit clip puff (threat_display)",
     "row anger_puff_cheek_puff_short_force: face cheek_puff does not fit clip puff (threat_display)",
-    "row anger_startle_fierce_short_force: face fierce does not fit clip startle (startle)",
+    "row anger_startle_fierce_short_force: face angry_stare does not fit clip startle (startle)",
     "row anger_startle_teary_frown_short_force: face teary_frown does not fit clip startle (startle)",
     "row anger_sulk_distaste_short_force: face distaste does not fit clip sulk (anger_display)",
     "row behavior_cower: face horrified does not fit clip shy (shy_display)",
@@ -80,7 +80,6 @@
     "row sad_startle_teary_frown_medium: face teary_frown does not fit clip startle (startle)"
    ],
    "scope_rows": [
-    "row anger_startle_fierce_short_force: face fierce is scoped to deibu but 22 other forms can play the row",
     "row sad_idle_sukkiri_squeeze_medium: face sukkiri_squeeze is scoped to the adult stage but an entry selects the row for any stage"
    ],
    "unclassified_clips": [
@@ -125,11 +124,6 @@
     "sukkiri_squeeze"
    ]
   ],
-  "scope_java": {
-   "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/FaceMood.java": {
-    "fierce": 3
-   }
-  },
   "unshared_bases": [
    "sukkiri_held_climax",
    "sukkiri_held_loop"

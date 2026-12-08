@@ -9676,7 +9676,7 @@
         }
       ],
       "status": "needs-redraw",
-      "target": "expressions/presets/shattered.json"
+      "target": "expressions/presets/blank_confused.json"
     },
     {
       "field": "ハンマー４顔面グラベース",
@@ -9702,7 +9702,7 @@
         }
       ],
       "status": "needs-redraw",
-      "target": "expressions/presets/shattered_fade.json"
+      "target": "expressions/presets/blank_confused.json"
     },
     {
       "field": "ハンマー５顔面グラベース",

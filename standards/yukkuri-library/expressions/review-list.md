@@ -88,7 +88,5 @@ O 为原有版，N 为新增配方；标准认可范围见 [标准集合](../pro
 | N074 | 白眼哭丧 | 新增 | blank_frown |
 | N075 | 受击挤眼 | 新增 | impact |
 | N076 | 受击挤眼含泪 | 新增 | impact_teary |
-| N077 | 表情破碎 | 新增 | shattered |
-| N078 | 破碎散落 | 新增 | shattered_fade |
 | N079 | 受击失神 | 新增 | flick_dull |
 | O13 | 困倦 | 原有 | sleepy |

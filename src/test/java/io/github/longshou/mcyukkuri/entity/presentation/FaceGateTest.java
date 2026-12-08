@@ -179,8 +179,9 @@ class FaceGateTest {
 
     @Test void theLowMoodPicksTheLowestRung() {
         var angry = new FaceGate();
-        show(angry, "fierce", 0, ATTACHED);
-        assertEquals("hmph", show(angry, "happy", 1, ATTACHED));
+        var slowest = new Temper(100, 0, 100);
+        show(angry, "angry_stare", 0, slowest);
+        assertEquals("hmph", show(angry, "happy", 1, slowest), "the angry stare is a shallower low than the mildest to recover cannot rise from at once");
         var afraid = new FaceGate();
         show(afraid, "horrified", 0, ATTACHED);
         assertEquals("confused_small", show(afraid, "happy", 1, ATTACHED));

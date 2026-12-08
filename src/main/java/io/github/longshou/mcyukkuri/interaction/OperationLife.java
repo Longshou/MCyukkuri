@@ -871,7 +871,7 @@ public final class OperationLife {
     private boolean cutAccessory(Player player){
         if(!entity.headwear().harm(3,"cut",false))return false;
         ItemContact.shearFeedback(entity,player,WoundPlacement.shearContact(entity,0));
-        entity.life().personality().confiscated(player.getUUID());entity.showReaction("shattered","lost_accessory",FaceTier.Tier.LONG);return true;
+        entity.life().personality().confiscated(player.getUUID());entity.showReaction("surprise","lost_accessory",FaceTier.Tier.LONG);return true;
     }
     public CompoundTag save(){
         var tag=new CompoundTag();tag.putInt("Version",1);tag.putInt("Cooldown",cooldown);

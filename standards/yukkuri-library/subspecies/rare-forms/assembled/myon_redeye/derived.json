@@ -10,7 +10,7 @@
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 7498
+    "recoloured_eye_pixels": 7320
   },
   "textures": {
     "afraid": "df600976952b56f78547db51a9cc9a7d1940cbef836ce4ca2fdb7e3d2616970d",
@@ -51,7 +51,6 @@
     "dying_closed_b": "3d3540b2d4a380c95441b400cbef42a7b98358f890279caa8c639cced2dd758e",
     "endure": "1337350f4cd1fdc180e9c1698025cebfc55b7736e06aa582b89a9e161b8fb0c9",
     "envy": "e8f00d590e3b5c178d55b357b2ae00207be616b2e4ce9a9933ce33c983d836b9",
-    "fierce": "b758bb5f4adcdf40e5b512e0c0bfa2e241697b214620da109a80a621c076b540",
     "flick_dull": "f6fccc4fa2a9b7dbbe173fa97e366a9c1d0fa272b56937422f61e2dcae90124a",
     "flushed_smile": "8e5b6de08ba4bbf442de0662fd7ebe8e63e217a9b5c29e7e6280132c58080ab2",
     "flushed_tongue": "4828233e0ca5a79552259a3a90c8910688529faa83a83606ef33930398e8675a",
@@ -90,8 +89,6 @@
     "pursed": "497d142b40742f5cf6b60b43cfe62426047be4cee5d1994ed3934167bf360004",
     "sad": "4056d770163305fc762ed3bca11e6b008d8c00e1b100e69afe82371471977e0b",
     "satisfied": "db5fcd0879e17246e3c14db0b56d754ebca7c68d463f64f15034d3c70a7b4fe8",
-    "shattered": "55f850b2ccd2755b3bd3aa2b7bc7dd602b353eaa02cd0880afdf79e04a0bd93a",
-    "shattered_fade": "a5e902700fd12126579ca59ddd09734036efea29a7c423592d1ee2ae0fa637dd",
     "shy_peek": "424cfa71e0873c5d582ea8b5ca9f19d3996ed9b957fb072ed3fc87dec9bb5100",
     "side_teary": "2626e347df722ca9118bd7f3e230a010836cbedcf846d141234f0f0f698b3576",
     "side_teary_b": "1d0f4d6fc17730bace20608f32f3d8c8e77ccada88df562cd92470e7a1cc294d",

@@ -27,21 +27,21 @@ def _hatless_scorn_verify(window):
         window))
     if not beats:
         return 'no scorn/scorned/sanction choreo beats logged'
-    saw_fierce = False
+    saw_stare = False
     for b in beats:
         actor, beat, face, _, declared = b.groups()
         if face != declared:
             return f'beat face mismatch actor={actor} beat={beat} shown={face} declared={declared}'
-        if face in ('fierce', 'angry_stare'):
-            saw_fierce = True
-    if not saw_fierce:
-        return 'no harsh scorn/sanction/defense beat showed the harsh stare (fierce on a deibu, angry_stare elsewhere)'
-    # HD-04: a body in a threat response never shows a fierce beat, and a flight that starts (RETREAT) has its fright course.
+        if face == 'angry_stare':
+            saw_stare = True
+    if not saw_stare:
+        return 'no harsh scorn/sanction/defense beat showed the harsh stare (angry_stare)'
+    # HD-04: a body in a threat response never shows an angry-stare beat, and a flight that starts (RETREAT) has its fright course.
     spans = {}
     for m in re.finditer(r'\[threat\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*response (started|ended)( source=\S+ stage=(\w+))?', window):
         uid_, t_, what, _, stage_ = m.groups()
         spans.setdefault(uid_, []).append((int(t_), what, stage_))
-    for fb in re.finditer(r'\[choreo\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*beat=(\S+) face=(?:fierce|angry_stare) ', window):
+    for fb in re.finditer(r'\[choreo\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*beat=(\S+) face=angry_stare ', window):
         who, t_, name = fb[1], int(fb[2]), fb[3]
         open_at = None
         for at, what, _ in spans.get(who, []):
@@ -49,7 +49,7 @@ def _hatless_scorn_verify(window):
                 break
             open_at = at if what == 'started' else None
         if open_at is not None:
-            return f'fierce beat {name} at t={t_} on {who} inside its threat response started at t={open_at}'
+            return f'angry_stare beat {name} at t={t_} on {who} inside its threat response started at t={open_at}'
     for who, rows in spans.items():
         for at, what, stage_ in rows:
             if what == 'started' and stage_ == 'RETREAT':

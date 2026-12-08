@@ -330,8 +330,8 @@ class Classification(unittest.TestCase):
 
     def test_an_exclusive_face_outside_its_forms_fails(self):
         moments = copy.deepcopy(self.moments)
-        moments['moments']['behavior_sing']['steps'][0]['faces'] = [[0, 'fierce']]
-        self.assertTrue(any('row behavior_sing: face fierce is scoped to deibu' in p for p in self.gate(moments=moments)))
+        moments['moments']['behavior_sing']['steps'][0]['faces'] = [[0, 'biting']]
+        self.assertTrue(any('row behavior_sing: face biting is scoped to predator' in p for p in self.gate(moments=moments)))
 
     def test_an_entry_classification_is_checked(self):
         moments = copy.deepcopy(self.moments)
@@ -359,7 +359,7 @@ class Classification(unittest.TestCase):
         java = F.java_scope_literals(registry()['faces'], self.tiers, self.vocab)
         self.assertNotIn('src/main/java/io/github/longshou/mcyukkuri/predator/PredatorLife.java', java, 'predator code may name biting')
         raised = {f: dict(ids) for f, ids in java.items()}
-        raised['src/main/java/new/Bully.java'] = {'fierce': 1}
+        raised['src/main/java/new/Bully.java'] = {'biting': 1}
         self.assertTrue(any('scope_java: src/main/java/new/Bully.java' in p for p in C.class_gate(L.load(), C.classification()[1], raised)))
 
     def test_the_java_ladders_are_the_transitions_ladders(self):

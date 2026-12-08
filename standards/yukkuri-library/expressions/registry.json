@@ -13,7 +13,7 @@
     "disgust": "distaste, bad taste, loathing",
     "body": "the body speaking: sleep, yawn, drool, cold",
     "task": "the face of an act in progress: chewing, licking, drinking, biting",
-    "vacant": "no expression: dazed, dying, dead, shattered"
+    "vacant": "no expression: dazed, dying, dead"
   },
   "situations": {
     "pinned": "held down or pinned by something",
@@ -25,7 +25,6 @@
     "cold": "shivering with cold",
     "sleep": "asleep",
     "syndrome": "non-yukkuri syndrome",
-    "shattered": "the face breaking apart",
     "sukkiri": "the adult pair state (sukkiri)",
     "adult": "adult-state faces other than sukkiri"
   },
@@ -1239,26 +1238,6 @@
       ],
       "intensity": 4
     },
-    "shattered": {
-      "kind": "standard",
-      "family": "vacant",
-      "situation": "shattered",
-      "rung": 0,
-      "tags": [
-        "broken"
-      ],
-      "intensity": 3
-    },
-    "shattered_fade": {
-      "kind": "standard",
-      "family": "vacant",
-      "situation": "shattered",
-      "rung": 0,
-      "tags": [
-        "broken"
-      ],
-      "intensity": 3
-    },
     "pressed_hidden": {
       "kind": "standard",
       "family": "vacant",
@@ -1370,19 +1349,6 @@
         "verdict": "series",
         "why": "reject_or_spit grimace>bleh>distaste>pursed"
       }
-    },
-    "fierce": {
-      "kind": "standard",
-      "family": "anger",
-      "rung": -0.6,
-      "tags": [
-        "threat"
-      ],
-      "intensity": 3,
-      "scope": {
-        "forms": "deibu"
-      },
-      "stands_for": "angry_stare"
     },
     "frozen": {
       "kind": "standard",

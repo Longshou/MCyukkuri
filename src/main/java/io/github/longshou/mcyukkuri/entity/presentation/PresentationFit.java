@@ -21,10 +21,10 @@ import java.util.Set;
  * hold, rise and bridge of {@link Watch#enforce}. Pure: the arbiter owns one {@link Watch} per body and logs what it returns.
  */
 public final class PresentationFit {
-    /** A classified face: its family, meaning tags, intensity (0-4), the forms or stage it is exclusive to (null: any), the generic face
-     *  it is those forms' look of (null: none), its body situation (null: a feeling face any form can wear) and its place in the
+    /** A classified face: its family, meaning tags, intensity (0-4), the forms or stage it is exclusive to (null: any),
+     *  its body situation (null: a feeling face any form can wear) and its place in the
      *  registry (the earlier of two equal faces is the plainer, more usual one). */
-    public record Face(String family, List<String> tags, int intensity, Set<String> forms, String stage, String standsFor, String situation,
+    public record Face(String family, List<String> tags, int intensity, Set<String> forms, String stage, String situation,
                        int order) {}
 
     /** A classified clip: the feelings its body motion carries (family to tags, "*" any tag), their intensity range, the highest
@@ -43,7 +43,7 @@ public final class PresentationFit {
                         int[] minHold, int holdFrom, int riseInto, int riseFrom, int riseWindow, Map<String, String> riseSteps, int riseHold,
                         int crossFrom, int crossWindow, int bridgeMax, int bridgeHold, Map<String, String> courseKinds,
                         Map<String, Integer> course, Map<String, String> cites, Set<String> tearFamilies, int tearsFrom, String floor,
-                        String bridge, Map<String, String> variants, Map<String, Set<String>> gateResolves,
+                        String bridge, Map<String, Set<String>> gateResolves,
                         String firstStepFamily, int firstStepIntensity) {
         boolean sudden(Face face) { return face.tags.stream().anyMatch(sudden::contains); }
         /** The pole of a face's family (transitions.json places every family). */
@@ -103,18 +103,6 @@ public final class PresentationFit {
     public static boolean troubled(Rules r, String faceId) {
         Face face = r.faces.get(faceId);
         return face != null && "negative".equals(r.pole(face));
-    }
-
-    /**
-     * The face this form shows for {@code faceId}: a face exclusive to other forms shows as the generic face it is their look of, and a
-     * generic face shows as the look a form has of its own (registry {@code stands_for}: the deibu's bully stare for the angry stare).
-     */
-    public static String inForm(Rules r, String faceId, String form) {
-        Face face = r.faces.get(faceId);
-        if (face == null) return faceId;
-        if (face.forms != null && !face.forms.contains(form)) return face.standsFor != null ? face.standsFor : faceId;
-        String own = r.variants.get(faceId + "|" + form);
-        return own != null ? own : faceId;
     }
 
     private static final Map<String, String> CAPS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -422,13 +410,9 @@ public final class PresentationFit {
             var f = e.getValue().getAsJsonObject();
             faces.put(e.getKey(), new Face(f.get("family").getAsString(), strings(f.getAsJsonArray("tags")), f.get("intensity").getAsInt(),
                     f.has("forms") ? Set.copyOf(strings(f.getAsJsonArray("forms"))) : null, f.has("stage") ? f.get("stage").getAsString() : null,
-                    f.has("stands_for") ? f.get("stands_for").getAsString() : null, f.has("situation") ? f.get("situation").getAsString() : null,
+                    f.has("situation") ? f.get("situation").getAsString() : null,
                     faces.size()));
         }
-        var variants = new HashMap<String, String>();
-        for (var e : faces.entrySet())
-            if (e.getValue().standsFor() != null)
-                for (String form : e.getValue().forms()) variants.put(e.getValue().standsFor() + "|" + form, e.getKey());
         var clips = new HashMap<String, Clip>();
         for (var e : root.getAsJsonObject("motions").entrySet()) {
             var c = e.getValue().getAsJsonObject();
@@ -470,7 +454,7 @@ public final class PresentationFit {
                 cross.get("from").getAsInt(), cross.get("window").getAsInt(), cross.get("bridge_max").getAsInt(),
                 cross.get("bridge_hold").getAsInt(), stringMap(course.getAsJsonObject("kinds")), Map.copyOf(stages),
                 stringMap(root.getAsJsonObject("cites")), Set.copyOf(strings(tears.getAsJsonArray("families"))), tears.get("from").getAsInt(),
-                step.get("floor").getAsString(), step.get("bridge").getAsString(), Map.copyOf(variants), resolvesOf(root.getAsJsonObject("gate_resolves")),
+                step.get("floor").getAsString(), step.get("bridge").getAsString(), resolvesOf(root.getAsJsonObject("gate_resolves")),
                 root.getAsJsonObject("gate_first_step").get("family").getAsString(), root.getAsJsonObject("gate_first_step").get("intensity").getAsInt());
     }
 

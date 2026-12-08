@@ -3108,14 +3108,6 @@
           "faces": [
             [
               0,
-              "shattered"
-            ],
-            [
-              0.7,
-              "shattered_fade"
-            ],
-            [
-              1.4,
               "blank_confused"
             ],
             [
@@ -7437,7 +7429,7 @@
           "clip": "startle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "fierce"]]
+          "faces": [[0, "angry_stare"]]
         }
       ]
     },

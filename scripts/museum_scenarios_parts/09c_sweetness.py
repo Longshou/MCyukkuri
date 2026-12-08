@@ -401,10 +401,7 @@ def _ny_state_at(rows, tick):
 
 
 def _ny_face_problem(rows, who_name, from_tick, until=None):
-    """The held face on every row from ``from_tick`` to the tick it died (``until``, exclusive: the dead body's own row shows the remains' face),
-    and no cloud-eye face on any row at all."""
-    if any(state.get('face') in ('shattered', 'shattered_fade') for _, state in rows):
-        return f'The {who_name} body showed a cloud-eye face'
+    """The held face on every row from ``from_tick`` to the tick it died (``until``, exclusive: the dead body's own row shows the remains' face)."""
     held = [(at, state.get('face')) for at, state in rows if at >= from_tick and (until is None or at < until)]
     if len(held) < 5:
         return f'Only {len(held)} trace rows of the {who_name} body after the onset: the face was not observed'

@@ -135,7 +135,7 @@ def cute_fangs(atlas, mouth, config, expression):
         atlas.paste(patch, (a, b))
         return
     # Closed-line mouths (angry, teary, pursed, etc.) have only one stroke colour and no cavity;
-    # clenched white-toothed mouths (e.g. fierce) already fill the opening with bright teeth.
+    # clenched white-toothed mouths already fill the opening with bright teeth.
     if not custom_open and (len(opaque_colors) < 2
                             or any(c[0] > 215 and c[1] > 215 and c[2] > 215 for c in opaque_colors)):
         atlas.paste(patch, (a, b))

@@ -588,20 +588,6 @@
     "pair": null
   },
   {
-    "code": "N077",
-    "id": "shattered",
-    "label": "表情破碎",
-    "origin": "new",
-    "pair": null
-  },
-  {
-    "code": "N078",
-    "id": "shattered_fade",
-    "label": "破碎散落",
-    "origin": "new",
-    "pair": null
-  },
-  {
     "code": "N079",
     "id": "flick_dull",
     "label": "受击失神",

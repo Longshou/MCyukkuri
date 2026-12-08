@@ -19,7 +19,7 @@ public enum FaceMood {
             Map.entry("pressed_teary", SAD), Map.entry("tongue_cry", SAD), Map.entry("blank_cry", SAD), Map.entry("impact_teary", SAD),
             Map.entry("squeezed_cry_tears", SAD), Map.entry("squeezed_frown", SAD), Map.entry("teary_pant", SAD),
             Map.entry("teary_tongue", SAD), Map.entry("blank_frown", SAD),
-            Map.entry("angry", ANGRY), Map.entry("angry_stare", ANGRY), Map.entry("fierce", ANGRY), Map.entry("cheek_puff", ANGRY), Map.entry("puff", ANGRY),
+            Map.entry("angry", ANGRY), Map.entry("angry_stare", ANGRY), Map.entry("cheek_puff", ANGRY), Map.entry("puff", ANGRY),
             Map.entry("puff_open", ANGRY), Map.entry("down_angry", ANGRY), Map.entry("hmph", ANGRY),
             Map.entry("horrified", FEAR), Map.entry("afraid", FEAR), Map.entry("surprise", FEAR), Map.entry("confused_small", FEAR),
             Map.entry("happy", JOY), Map.entry("open_smile", JOY), Map.entry("closed_smile", JOY), Map.entry("satisfied", JOY),
@@ -48,7 +48,7 @@ public enum FaceMood {
             Map.entry("squeezed_cry_tears", -.8f), Map.entry("squeezed_frown", -.8f), Map.entry("impact_teary", -.8f),
             Map.entry("puff_teary", -.8f), Map.entry("horrified", -.8f),
             Map.entry("teary", -.6f), Map.entry("pressed_teary", -.6f), Map.entry("teary_frown", -.6f), Map.entry("teary_pant", -.6f),
-            Map.entry("teary_tongue", -.6f), Map.entry("afraid", -.6f), Map.entry("fierce", -.6f),
+            Map.entry("teary_tongue", -.6f), Map.entry("afraid", -.6f),
             Map.entry("blank_frown", -.5f), Map.entry("angry", -.5f), Map.entry("angry_stare", -.5f),
             Map.entry("cheek_puff", -.4f), Map.entry("puff", -.4f), Map.entry("puff_open", -.4f),
             Map.entry("side_teary", -.3f), Map.entry("confused_small", -.3f), Map.entry("hmph", -.3f), Map.entry("down_angry", -.3f),
@@ -73,7 +73,7 @@ public enum FaceMood {
             case "puff_teary" -> List.of("impact_teary", "side_teary");
             case "puff", "puff_open" ->
                     tier == FaceTier.Tier.LONG ? List.of("cheek_puff", "down_angry", "hmph") : List.of("cheek_puff", "down_angry");
-            case "angry", "angry_stare", "fierce", "cheek_puff" ->
+            case "angry", "angry_stare", "cheek_puff" ->
                     tier == FaceTier.Tier.LONG ? List.of("down_angry", "hmph") : List.of("down_angry");
             case "horrified", "afraid", "surprise" -> List.of("confused_small");
             case "happy", "open_smile", "sparkle" -> List.of("closed_smile");
