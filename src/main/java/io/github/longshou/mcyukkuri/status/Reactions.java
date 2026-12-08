@@ -134,7 +134,8 @@ public final class Reactions {
     }
 
     public boolean allowsNeedTell() {
-        return freeToReact(entity) && !active() && !entity.isPanicking() && entity.hurtTime == 0
+        // An ambient need tell never cuts a held reaction face short (it would rewrite the hold with its own short one).
+        return freeToReact(entity) && !active() && !entity.isPanicking() && entity.hurtTime == 0 && !entity.faceHeld()
                 && !entity.body().dying() && !entity.body().condition().needsPainExpression()
                 && !entity.life().protectsStep() && !entity.life().isSleeping() && !entity.life().temperature().active()
                 && !entity.family().active() && !entity.childhood().active() && !entity.agitation().active()

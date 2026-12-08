@@ -1235,6 +1235,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     public boolean hasReaction() { return reactionTicks > 0 && !reactionEvent.equals("need_tell"); }
+    /** A reaction face is still being held or calming down (not an ambient need tell): an ambient cue must wait for it to finish. */
+    public boolean faceHeld() { return !reactionDecorative && level().getGameTime() < fadeEnd; }
     /** Logs one beat of a performance with the face that is really shown next (declared face and line event; {@code ""} for none). */
     public void beat(String name, String face, String line) { presentation.note(name, face, line); }
     /** The last beat of a stiff body that leaves the world this tick (see PresentationArbiter#noteLast). */
