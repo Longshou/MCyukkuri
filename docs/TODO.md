@@ -12,6 +12,7 @@
 | J7 护崽多情形：转移、躲草丛、引开 | `.worktrees/wp-j7-sacrifice` | prey family-protection code, museum scenes |
 | J7 戏弄与普通攻击区分：轻咬、拍打 | `.worktrees/wp-j7-tease` | predator tease code, predator lore clips |
 | 美术：魔理沙辫根第五版（新思路：辫根沿用下方辫子结构） | `.worktrees/wp-braid-root-r5` | standards/yukkuri-library/characters/marisa*, body-standard hair-contact, braid sources |
+| 美术：脸部部件统一（眉按种族、嘴线、泪、腮红、口水、眼形与逐张修正） | `.worktrees/wp-face-parts-unify` | standards/yukkuri-library/expressions, tools/face_palette.py, scripts/check_face_parts.py, face exports |
 
 ## 计划与优先级（12-05）
 
