@@ -5277,6 +5277,61 @@
         }
       ]
     },
+    "joy_bow_closed_smile_short_force": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "bow",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "closed_smile"]]
+        }
+      ]
+    },
+    "joy_nuzzle_closed_smile_short_force": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"friendliness": 1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "nuzzle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "closed_smile"]]
+        }
+      ]
+    },
+    "anger_lunge_ram_angry_short_force": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "lunge_ram",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "sad_look_around_sleepy_confused_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"boldness": -1},
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sleepy"], [0.6, "confused_small"]]
+        }
+      ]
+    },
     "joy_bow_happy_short": {
       "loop": false,
       "hold": "SHORT",
@@ -8155,6 +8210,15 @@
     "anger.meal_refuse": {"family": "anger", "cause": "refused", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_cheek_puff_short"}]},
     "anger.stall_food_guard": {"family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_cheek_puff_short"}]},
     "anger.wake_grumpy": {"family": "anger", "cause": "tired", "tag": "annoyed", "intensity": 1, "rows": [{"row": "anger_idle_down_angry_medium_force"}]},
+    "anger.wake_peer_grumpy": {"family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_mood_flick_down_angry_medium"}]},
+    "anger.wake_stay": {"family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_sulk_hmph_short_force"}]},
+    "anger.wake_defy": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_mood_flick_angry_short_t50"}]},
+    "anger.wake_ram": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_lunge_ram_angry_short_force"}]},
+    "fear.wake_startled": {"family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_startle_surprise_short"}]},
+    "joy.wake_call": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 1, "rows": [{"row": "joy_bow_closed_smile_short_force"}]},
+    "joy.wake_touch": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_nuzzle_closed_smile_short_force"}]},
+    "fear.wake_dazed": {"family": "fear", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"row": "sad_look_around_sleepy_confused_short"}]},
+    "sad.wake_failed": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_confused_medium"}]},
     "anger.wash_refuse": {"family": "anger", "cause": "refused", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_struggle_angry_short"}]},
     "anger.dish_guard": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_angry_short_t60"}]},
     "anger.request_voice": {"family": "anger", "cause": "wait", "tag": "impatient", "intensity": 2, "rows": [{"when": {"band": "demand"}, "row": "anger_stamp_cheek_puff_medium_t80"}, {"when": {"band": "thirsty"}, "row": "anger_beg_teary_pant_medium_t80"}, {"when": {"band": "water"}, "row": "anger_beg_pursed_medium_t80"}, {"when": {"band": "wary"}, "row": "anger_beg_teary_medium_t80"}, {"when": {"band": "insist"}, "row": "anger_beg_cheek_puff_medium_t80"}, {"when": {"band": "food"}, "row": "anger_beg_teary_medium_t80"}, {"when": {"band": "walk"}, "row": "anger_beg_happy_medium_t80"}, {"row": "anger_beg_open_smile_medium_t80"}]},

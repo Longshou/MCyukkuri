@@ -31,7 +31,6 @@ final class PeerWake {
     private final Style style;
     private final Vec3 toward;
     private final long start;
-    private final String[] beats;
     private final int[] lengths;
     private final int contact;
     private int begun;
@@ -56,13 +55,11 @@ final class PeerWake {
         this.waker = waker; this.sleeper = sleeper; this.style = style; this.toward = toward;
         this.start = waker.level().getGameTime();
         if (style == Style.GENTLE) {
-            beats = new String[]{"joy.wake_call", "joy.wake_touch"};
-            lengths = new int[]{length(beats[0], "wake_call"), length(beats[1], "")};
+            lengths = new int[]{length("joy.wake_call", "wake_call"), length("joy.wake_touch", "")};
             // the call is said and bowed, then the touch lands half way through its clip
             contact = lengths[0] + lengths[1] / 2;
         } else {
-            beats = new String[]{"anger.wake_ram"};
-            lengths = new int[]{length(beats[0], "wake_shout")};
+            lengths = new int[]{length("anger.wake_ram", "wake_shout")};
             // the shout and the ram land together half way through the clip
             contact = lengths[0] / 2;
         }
@@ -90,11 +87,8 @@ final class PeerWake {
         SurfaceApproach.haltInput(waker);
         Motor.face(waker, SurfaceApproach.yaw(waker.position(), sleeper.position()));
         int edge = 0;
-        for (int i = 0; i < beats.length; i++) {
-            if (begun == i && at >= edge) {
-                begun++;
-                Performances.play(waker, beats[i], Facts.of(i == 0 ? (style == Style.GENTLE ? "wake_call" : "wake_shout") : "").to(sleeper));
-            }
+        for (int i = 0; i < lengths.length; i++) {
+            if (begun == i && at >= edge) { begun++; beat(i); }
             edge += lengths[i];
         }
         if (!contacted && at >= contact) {
@@ -107,6 +101,14 @@ final class PeerWake {
             GameplayLog.event(waker, "social", "wake failed style={} sleeper=#{} sleeper_uuid={}", style, sleeper.getId(), sleeper.getUUID());
         }
         return false;
+    }
+
+    /** One beat of the waker: the gentle call and then the touch, or the shout with the ram. */
+    private void beat(int i) {
+        if (style == Style.GENTLE) {
+            if (i == 0) Performances.play(waker, "joy.wake_call", Facts.of("wake_call").to(sleeper));
+            else Performances.play(waker, "joy.wake_touch", Facts.of("").to(sleeper));
+        } else Performances.play(waker, "anger.wake_ram", Facts.of("wake_shout").to(sleeper));
     }
 
     /** The contact: a shout is heard through the shared perception, then the sleeper wakes (or cannot: a drugged or frozen body) and answers. */
@@ -122,11 +124,18 @@ final class PeerWake {
         if (cost != 0) YukkuriWorldData.get((ServerLevel) sleeper.level()).relate(sleeper.getUUID(), waker.getUUID(), cost);
         // Until its transition ends the ordinary ask to step aside does not move it; a body that gives way is released then, one that keeps its place is not.
         sleeper.life().holdPlaceAgainst(waker);
-        String semantic = transition(answer);
-        boolean shown = Performances.play(sleeper, semantic, Facts.of(line(answer)).to(waker));
-        GameplayLog.event(sleeper, "social", "wake answer answer={} hold={} style={} waker=#{} waker_uuid={} closeness_change={} semantic={} shown={}",
-                answer.name().toLowerCase(Locale.ROOT), number(WakeMath.holdGround(reading)), style, waker.getId(), waker.getUUID(), cost, semantic, shown);
-        int transition = Moments.ticks(Moments.performanceRow(semantic, Facts.of(line(answer))));
+        boolean shown = Performances.play(sleeper, switch (answer) {
+            case POLITE -> "fear.wake_dazed";
+            case STARTLED -> "fear.wake_startled";
+            case GRUMPY -> "anger.wake_peer_grumpy";
+            case STAY_PUT -> "anger.wake_stay";
+            case STAND_GROUND -> "anger.wake_defy";
+        }, Facts.of(line(answer)).to(waker));
+        // The sleeper's own beat, as long as it plays (a refused beat leaves none): the answer's move comes after it, with no snap from the sleep.
+        String beat = sleeper.reactionMoment();
+        int transition = shown && !beat.isEmpty() ? Moments.ticks(beat) : 0;
+        GameplayLog.event(sleeper, "social", "wake answer answer={} hold={} style={} waker=#{} waker_uuid={} closeness_change={} shown={} transition={}",
+                answer.name().toLowerCase(Locale.ROOT), number(WakeMath.holdGround(reading)), style, waker.getId(), waker.getUUID(), cost, shown, transition);
         PetScenes.later(sleeper, transition, () -> followThrough(answer));
         return true;
     }
@@ -136,16 +145,6 @@ final class PeerWake {
         return new WakeMath.Sleeper(sleeper.life().personality().temperament(),
                 SocialDisposition.confidence(SocialDisposition.selfEsteem(sleeper)), size, sleeper.life().personality().fear(waker.getUUID()),
                 !Performances.relation(sleeper, waker).isEmpty(), sleeper.isBaby(), sleeper.life().energy() <= 0);
-    }
-
-    private static String transition(Answer answer) {
-        return switch (answer) {
-            case POLITE -> "sad.wake_dazed";
-            case STARTLED -> "fear.wake_startled";
-            case GRUMPY -> "anger.wake_peer_grumpy";
-            case STAY_PUT -> "anger.wake_stay";
-            case STAND_GROUND -> "anger.wake_defy";
-        };
     }
 
     /** The dialogue event of the answer; the grumbling ones reuse the existing wake lines (none of them addresses an owner). */
