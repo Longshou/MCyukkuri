@@ -1429,6 +1429,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         int hold = decorative ? ticks : personalHold(tier, face, moment);
         if (!decorative) ticks = Moments.ticks(moment, Moments.loop(moment) ? hold : ticks);
         startReaction(face, dialogue, ticks, tier, hold);
+        // Once a one-shot row has played, the hold goes on in the face it ended on (not snapping back to its opening one) and calms from there.
+        if (!decorative && !Moments.loop(moment)) {
+            String closing = Moments.face(moment, Moments.duration(moment), face);
+            if (!closing.equals(face)) { holdFace = closing; calming = FaceMood.calming(closing, tier); fadeLen = calming.isEmpty() ? 0 : FaceTier.fade(Math.max(ticks, hold)); fadeEnd = holdEnd + fadeLen; }
+        }
         reactionMoment = moment;
         reactionEntry = semantic;
         if (!Moments.clip(moment).equals(YukkuriAction.IDLE.id()))

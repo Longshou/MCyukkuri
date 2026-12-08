@@ -1115,7 +1115,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (stand != null) {
             blocker.getLookControl().setLookAt(walker, 30, 30);
             String face = deference > .5 ? "surprise" : "pursed";
-            boolean shown = !blocker.hasReaction() && blocker.showAmbient(face, "", 12);
+            // A body a peer has just woken already showed how it takes it: no second, startled-looking notice over its answer.
+            boolean shown = !blocker.life().wokenByPeer() && !blocker.hasReaction() && blocker.showAmbient(face, "", 12);
             if (shown) blocker.beat("give_way_notice", face, "");
             GameplayLog.event(blocker, "move", "action=give_way_notice walker={} walker_type={} beat=notice face={} line=none person={} deference={}",
                     walker.getUUID(), walker.getType(), shown ? face : "none", person, deference);

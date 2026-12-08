@@ -917,7 +917,7 @@
  "joy_bow_closed_smile_short": ["含笑鞠躬", "闭眼微笑着鞠一躬"],
  "joy_bow_closed_smile_short_force": ["含笑鞠躬（强制）", "闭眼微笑着鞠一躬，不被其他反应顶掉"],
  "joy_nuzzle_closed_smile_short_force": ["含笑轻蹭（强制）", "闭眼微笑着轻轻蹭一下，不被其他反应顶掉"],
- "sad_look_around_sleepy_confused_short": ["迷糊醒来张望", "睡眼惺忪地张望，渐渐露出迷惑"],
+ "sad_look_around_sleepy_confused_short": ["迷糊醒来张望", "睡眼惺忪地张望，打个哈欠后露出迷惑"],
  "joy_bow_happy_short": ["开怀鞠躬", "咧嘴笑着鞠躬"],
  "joy_default": ["喜悦待机", "开心地站着，脸上带笑"],
  "joy_greet_happy_short": ["笑着问候", "笑着抬手打招呼"],

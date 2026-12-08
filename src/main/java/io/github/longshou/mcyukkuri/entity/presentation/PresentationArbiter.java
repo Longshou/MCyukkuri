@@ -857,6 +857,8 @@ public final class PresentationArbiter {
         if(state.reactionTicks()>60&&state.reactionEvent().equals("expecting")
                 &&(behavior.equals(Behaviors.IDLE)||behavior.equals(Behaviors.TEND_BROOD)))return YukkuriAction.JOY_HOP;
         YukkuriAction action = behavior.equals(Behaviors.FORAGE_SEEK) ? YukkuriAction.NERVOUS : behavior.equals(Behaviors.FORAGE_HARVEST) ? YukkuriAction.BRACE : EcologyPresentation.action(behavior);
+        // The ambient look-around is a filler stand: a forced reaction row (a shout and ram, a flinch) plays over it.
+        if (behavior.equals(Behaviors.WILD_LOOK_AROUND) && reaction != null && !e.reactionMoment().isEmpty() && Moments.force(e.reactionMoment())) return reaction;
         // House behaviors and predator hunts own their body clips on the client.
         if (action != YukkuriAction.IDLE || behavior.startsWith(Behaviors.HOUSE_PREFIX) || actions == Actions.PREDATOR || e.isPassenger()) return action;
         if (reaction != null) return reaction;

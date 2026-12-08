@@ -376,9 +376,17 @@ public final class Encounter {
             beat(yielder, yielderNav, "yielder", "shift_aside", eagerness(yielder) > .5 ? "surprise" : "pursed", "", FaceTier.Tier.SHORT, null);
         } else if (lock) {
             // A locked pair's keeper is blocking the lane (asleep, eating or standing): complain about the blocked way instead of yielding a pass.
-            String style = yielder.speechStyle();
+            // The way to wake a sleeper is chosen before the notice, so the notice already fits it: a gentle waker complains mildly (plain
+            // style, task face) instead of scolding and then bowing; the choice is remembered and logged once whatever it is.
             boolean asleep = keeper.life().isSleeping();
-            String face = style.equals("timid") ? "surprise" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
+            if (asleep && !yielderNav.triedWakeRecently(keeper)) {
+                wake = PeerWake.choose(yielder, keeper);
+                yielderNav.triedWake(keeper);
+            }
+            // The notice already wears the face the wake goes on in (a shout does not open on another anger's face for five ticks first).
+            boolean gentle = wake == WakeMath.Style.GENTLE, rough = wake == WakeMath.Style.ROUGH;
+            String style = gentle ? "plain" : yielder.speechStyle();
+            String face = gentle ? "pursed" : rough ? "angry" : style.equals("timid") ? "surprise" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
             beat(yielder, yielderNav, "yielder", "yield_notice", face, asleep ? "lane_blocked_sleep" : "lane_blocked", FaceTier.Tier.MEDIUM, style);
         } else {
             // The line and its face take the speaker's own style: a meek body apologises and starts, a grumbling or proud one mutters.
@@ -579,11 +587,8 @@ public final class Encounter {
         var me = yielder;
         if (phase == Phase.NOTICE) {
             if (now - start < notice) { still = true; SurfaceApproach.haltInput(me); me.getLookControl().setLookAt(keeper, 30, 30); return true; }
-            // Decided once the notice beat is over (an encounter that ends first never chose), and remembered whatever it was.
-            if (lock && keeper.life().isSleeping() && !yielderNav.triedWakeRecently(keeper)) {
-                wake = PeerWake.choose(me, keeper);
-                yielderNav.triedWake(keeper);
-            }
+            // Chosen when the encounter opened (the notice fits it); a sleeper that woke by itself since is nothing to wake.
+            if (!keeper.life().isSleeping()) wake = WakeMath.Style.NONE;
             phase = wake == WakeMath.Style.NONE ? Phase.WALK : Phase.WAKE;
             if (phase == Phase.WAKE) {
                 // Where the yielder was going: the sleeper, awake, gives way off that line.

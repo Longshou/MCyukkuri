@@ -2077,6 +2077,8 @@ def _wake_lane(sid, title, watch, walker, sleeper):
                        energy=0, nutrition=60, boldness=sleeper['boldness'], friendliness=sleeper['friendliness'], self_control=70),
                     sel('lane_walker'), tries=1, first=40)],
         env=DAY, vantage=(10, 0, 90, 8),
+        # The demo films the waker and the woken side by side: one camera behind the pair put the sleeper's hair across the lens at the wake.
+        protagonists=['lane_walker', 'lane_sleeper'],
         reads=[('读往窝走的成体', f'yukkuri status {sel("lane_walker")} raw'),
                ('读睡着的成体', f'yukkuri status {sel("lane_sleeper")} raw')])
 

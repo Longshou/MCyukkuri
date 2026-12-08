@@ -5328,7 +5328,7 @@
           "clip": "look_around",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "sleepy"], [0.6, "confused_small"]]
+          "faces": [[0, "sleepy"], [0.6, "yawn"], [1.2, "confused_small"]]
         }
       ]
     },
