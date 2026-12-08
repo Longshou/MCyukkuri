@@ -33,6 +33,7 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pose.DishFit;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.action.GlassPress;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
@@ -782,8 +783,9 @@ public final class YukkuriLife {
     public boolean canReceiveCareFood(ItemStack food){ return meal.canReceiveCareFood(food); }
     public boolean hasUrgentNeed() { return nutrition < 30 || entity.family().stemFoodUrgent() || hasUrgentNonFoodNeed(); }
     public boolean hasUrgentNonFoodNeed() { return energy < 25 || toiletPressure() >= 90 || entity.isInWaterOrBubble() || entity.isOnFire() || wetness > 40; }
-    /** Thirst at the threshold the daytime plan drinks by (dryness 40 or something spicy in the mouth), and only with a drink really in reach. */
-    private boolean needsDrink() { return dryness >= THIRST_THRESHOLD || spicyTicks() > 0; }
+    /** Thirst at the threshold the daytime plan drinks by (dryness 40 or something spicy in the mouth), and only with a free mouth and a drink really in reach. */
+    private boolean mouthFree() { return entity.component(YukkuriComponents.MOUTH).freeForExternalWork(); }
+    private boolean needsDrink() { return MouthGates.needsDrink(dryness >= THIRST_THRESHOLD || spicyTicks() > 0, mouthFree()); }
     private boolean thirstUrgent() { return needsDrink() && hasDrink(Knowledge.WORTH_A_LOOK); }
     /** Actionable toilet pressure at {@link #hasUrgentNeed()}'s threshold, and only when the daytime toilet plan has somewhere to go, so waking always ends in relief. */
     private boolean toiletUrgent() {
@@ -1957,6 +1959,7 @@ public final class YukkuriLife {
     }
 
     private void tickDrink() {
+        if (!MouthGates.allowsDrink(mouthFree())) { stopGoal(); return; }
         var source = home.drinkSource(targetBlock);
         if (source == null) { stopGoal(); return; }
         // An empty dish is only known once the body sees it; until then it keeps walking.
@@ -2960,7 +2963,7 @@ public final class YukkuriLife {
     private BlockPos nearestCare(CareBlock.Kind kind, boolean requireFood, Knowledge knowledge) { return home.nearestCare(kind, requireFood, knowledge); }
     private boolean wantsStreetRinse() {
         return hygiene < 60 && nutrition >= 30 && !rainOutside() && FoundShelter.streetUser(entity)
-                && level().getGameTime() >= streetDrinkAfter;
+                && level().getGameTime() >= streetDrinkAfter && MouthGates.allowsDrink(mouthFree());
     }
     private Path path(BlockPos target, boolean escapeWater) {
         // A nest occupies the feet cell with a fractional-height floor. Vanilla's walk node

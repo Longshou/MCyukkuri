@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
@@ -19,6 +20,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
+import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.action.Face;
@@ -379,7 +381,7 @@ final class Ashore implements Intent {
     /** The stored portion a hungry head rider of hers could be fed from on the bank, while her mouth is free and holds nothing. */
     private Pick.Source headFeedPortion(PlacedHatEntity hat) {
         var larder = HullLarder.of(hat);
-        if (larder == null || owner.family().carry().mouthBusy() || !owner.family().carrying().isEmpty()) return null;
+        if (larder == null || !MouthGates.allowsAshoreHeadFeed(owner.component(YukkuriComponents.MOUTH).freeForExternalWork())) return null;
         for (var child : AquaticLife.young(owner))
             if (child.getVehicle() == owner && ParentCarry.hold(owner, child) == ParentCarry.Hold.HEAD && AquaticGoal.hungryYoung(owner, child, hat))
                 return larder.source(hat, owner, one -> child.life().canReceiveCareFood(one), "feed");

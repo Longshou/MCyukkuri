@@ -33,6 +33,7 @@ import io.github.longshou.mcyukkuri.motor.Braid;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -283,8 +284,7 @@ final class LifeMeal {
     private boolean canEatSolid() { return hasAppetite() && o.entity().family().canEatIndependently() && o.entity().childhood().canEatSolid(); }
 
     private boolean cargoAllowsMeal() {
-        var purpose = occupancy().purpose();
-        return purpose == null || !purpose.isFieldCargo() || occupancy().canSetDownForMeal(o.nutrition());
+        return MouthGates.cargoAllowsMeal(occupancy().purpose(), o.nutrition());
     }
 
     boolean readyForFood() { return hasAppetite() && cargoAllowsMeal(); }
@@ -584,7 +584,7 @@ final class LifeMeal {
     private void tryOfferToDoll() {
         var donor = o.entity();
         if (donor.family().adult() || mouth().isEmpty() || Consumables.oral(mouth())) return;
-        if (!donor.keepsake().comfortEligible(false) || !Keepsakes.attachedOrTimid(donor)) return;
+        if (!donor.keepsake().mealOfferEligible() || !Keepsakes.attachedOrTimid(donor)) return;
         if (Keepsakes.hasAwakePeerNear(o.level(), donor, 6.0)) return;
         PlacedDollEntity doll = Keepsakes.nearestVisibleDoll(o.level(), donor, 3.0, true);
         if (doll == null) return;

@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.BirthStaging;
@@ -11,6 +12,7 @@ import io.github.longshou.mcyukkuri.family.KinComfort;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
@@ -204,6 +206,8 @@ public final class WoundComfort {
     private static String unableReason(YukkuriEntity licker) {
         var busy = busyReason(licker, false);
         if (busy != null) return "licker_" + busy;
+        var mouth = MouthGates.woundComfortReason(licker.component(YukkuriComponents.MOUTH).freeForExternalWork(), false);
+        if (mouth != null) return mouth;
         if (licker.life().nutrition() < (licker.woundComfort().active() ? 15 : 40)) return "licker_hungry";
         if (licker.life().energy() < (licker.woundComfort().active() ? 15 : 35)) return "licker_tired";
         if (!licker.body().condition().readyToLick()) return "licker_hurt";

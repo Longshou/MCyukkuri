@@ -8,12 +8,14 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.settlement.DenSeal;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.geom.NestFooting;
@@ -522,6 +524,7 @@ public final class ChildhoodLife {
 
     static boolean parentAvailable(YukkuriEntity parent) {
         return parent != null && childAvailable(parent) && parent.family().adult() && !parent.life().hasUrgentNeed()
+                && MouthGates.allowsFirstToiletParent(parent.component(YukkuriComponents.MOUTH).freeForExternalWork())
                 && parent.subspecies().congenital() != SubspeciesLife.Congenital.BEAN_BODY
                 && !parent.family().laboring() && !parent.predator().active() && !parent.independence().active();
     }

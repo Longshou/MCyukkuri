@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.motor.Outcome;
@@ -159,8 +160,7 @@ public final class KeepsakeLife implements MotorOwner {
         pendingBeat = new Beat(name, declaredFace, line, where, detail);
     }
 
-    /** Shared eligibility for doll comfort / talk / meal-offer (called from DailyLife and LifeMeal too). */
-    public boolean comfortEligible(boolean allowDailyActive) {
+    private boolean bodyEligible(boolean allowDailyActive) {
         return entity.isAlive() && !entity.isRemoved() && !entity.inert()
                 && !entity.life().isSleeping() && !entity.isPanicking()
                 && !entity.isLeashed() && !entity.isPassenger()
@@ -180,12 +180,26 @@ public final class KeepsakeLife implements MotorOwner {
                 && !ExamSession.running(entity);
     }
 
-    private boolean baseEligible(boolean continuing) {
+    /** Shared eligibility for doll comfort / talk (requires a free mouth; called from DailyLife too). */
+    public boolean comfortEligible(boolean allowDailyActive) {
+        return bodyEligible(allowDailyActive) && MouthGates.allowsKeepsakeComfort(mouth().freeForExternalWork());
+    }
+
+    /** Eligibility for offering the bite currently in the mouth ({@code Purpose.MEAL}) to a doll. */
+    public boolean mealOfferEligible() {
+        return bodyEligible(false);
+    }
+
+    private boolean talkEligible(boolean continuing) {
         return comfortEligible(false) && (continuing || entity.onGround());
     }
 
+    private boolean carryBaseEligible(boolean continuing) {
+        return bodyEligible(false) && mouth().canHold(Purpose.KEEPSAKE) && (continuing || entity.onGround());
+    }
+
     private boolean carryEligible(boolean continuing) {
-        return baseEligible(continuing)
+        return carryBaseEligible(continuing)
                 && entity.family().stage() != FamilyLife.Stage.BABY
                 && entity.body().condition().readyForPlay()
                 && entity.childhood().canExercise()
@@ -292,7 +306,7 @@ public final class KeepsakeLife implements MotorOwner {
         if (talkCooldown > 0 || entity.family().adult()) return false;
         // The turn to the doll is the first beat: a body whose motor another action holds would wait out the whole talk.
         if (entity.motor().current() != null) return false;
-        if (!baseEligible(false) || entity.life().hasUrgentNeed()
+        if (!talkEligible(false) || entity.life().hasUrgentNeed()
                 || entity.life().nutrition() < 30 || entity.life().mealTicks() > 0) return false;
         if (!Keepsakes.wantsComfort(entity)) return false;
         if (Keepsakes.hasAwakePeerNear(level(), entity, PEER_GUARD_RANGE)) return false;
@@ -311,11 +325,11 @@ public final class KeepsakeLife implements MotorOwner {
     public boolean canContinue() {
         // The pick is atomic: the item is debited in the same tick the mouth takes it, so the running pick keeps the goal alive
         // (as in CARRY_OFF) until the next tick sees the mouth full and finishes the grab.
-        if (phase == Phase.GRAB) return elapsed < CARRY_LIMIT && baseEligible(true)
+        if (phase == Phase.GRAB) return elapsed < CARRY_LIMIT && carryBaseEligible(true)
                 && (picking || snatchItem != null && snatchItem.isAlive() && Keepsakes.fond(entity, snatchItem.doll()));
         if (phase == Phase.TALK) {
             return talkTicks < TALK_TICKS && elapsed < TALK_TICKS + 40
-                    && baseEligible(true) && !entity.life().hasUrgentNeed()
+                    && talkEligible(true) && !entity.life().hasUrgentNeed()
                     && entity.life().nutrition() >= 30 && entity.life().mealTicks() == 0
                     && target != null && target.isAlive() && !target.isRemoved() && !target.isInWater()
                     && Keepsakes.kinDoll(entity, target.doll())

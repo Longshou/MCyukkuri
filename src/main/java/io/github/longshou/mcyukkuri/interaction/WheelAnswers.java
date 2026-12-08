@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Set;
@@ -40,13 +41,12 @@ final class WheelAnswers {
                 life.isSleeping() || life.energy() < DROWSY_ENERGY, life.hasUrgentNeed());
     }
 
-    /** True when the pet's mouth holds an item, bite or child, so open-mouth smiling faces fall back to {@code closed_smile}. */
+    /** True when the pet's mouth holds an item, bite, kit or child, so open-mouth smiling faces fall back to {@code closed_smile}. */
     static boolean mouthOccupied(YukkuriEntity pet) {
-        return pet.component(YukkuriComponents.MOUTH).purpose() != null
-                || !pet.getMouthItem().isEmpty()
-                || !pet.getMouthBodyFood().isEmpty()
-                || !pet.getCarriedItem().isEmpty()
-                || ParentCarry.mouthCarrying(pet);
+        var mouth = pet.component(YukkuriComponents.MOUTH);
+        return MouthGates.wheelMouthOccupied(mouth.purpose(), mouth.kitInMouth(),
+                !pet.getMouthItem().isEmpty(), !pet.getMouthBodyFood().isEmpty(),
+                !pet.getCarriedItem().isEmpty(), ParentCarry.mouthCarrying(pet));
     }
 
     /** The designed line event when it has lines yet, else the existing one that stands in for it (until the dialogue package lands). */
