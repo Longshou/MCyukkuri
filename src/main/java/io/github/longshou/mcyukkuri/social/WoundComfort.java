@@ -206,8 +206,7 @@ public final class WoundComfort {
     private static String unableReason(YukkuriEntity licker) {
         var busy = busyReason(licker, false);
         if (busy != null) return "licker_" + busy;
-        var mouth = MouthGates.woundComfortReason(licker.component(YukkuriComponents.MOUTH).freeForExternalWork(), false);
-        if (mouth != null) return mouth;
+        if (!MouthGates.allowsLick(licker.component(YukkuriComponents.MOUTH).freeForExternalWork())) return "licker_mouth_busy";
         if (licker.life().nutrition() < (licker.woundComfort().active() ? 15 : 40)) return "licker_hungry";
         if (licker.life().energy() < (licker.woundComfort().active() ? 15 : 35)) return "licker_tired";
         if (!licker.body().condition().readyToLick()) return "licker_hurt";

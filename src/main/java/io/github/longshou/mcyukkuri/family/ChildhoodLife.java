@@ -352,7 +352,7 @@ public final class ChildhoodLife {
 
     public boolean canUse() {
         if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || task != Task.NONE) return false;
-        if (parentAvailable(entity) && !entity.family().hasUrgentlyHungryChild() && !entity.family().birthDuty()) {
+        if (parentAvailable(entity) && mouthFree(entity) && !entity.family().hasUrgentlyHungryChild() && !entity.family().birthDuty()) {
             var child = ((ServerLevel) entity.level()).getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(10),
                     other -> entity.family().caresFor(other) && CareApproach.sameFloor(entity,other) && childAvailable(other)
                             && other.childhood().needsAssistedFirstToilet() && other.life().nutrition()>=30
@@ -406,7 +406,7 @@ public final class ChildhoodLife {
     public boolean canContinue() {
         var target = person(careTarget);
         return switch (task) {
-            case FIRST_TOILET -> taskTicks < 300 && parentAvailable(entity) && target != null
+            case FIRST_TOILET -> taskTicks < 300 && parentAvailable(entity) && mouthFree(entity) && target != null
                     && entity.family().caresFor(target) && CareApproach.sameFloor(entity,target) && childAvailable(target) && target.childhood().needsAssistedFirstToilet();
             case WAIT_CARE -> taskTicks < 300 && childAvailable(entity) && needsAssistedFirstToilet() && target != null
                     && target.childhood().task == Task.FIRST_TOILET && entity.getUUID().equals(target.childhood().careTarget);
@@ -469,7 +469,7 @@ public final class ChildhoodLife {
 
     /** Only a successful physical drop retires the first-toilet contract. */
     public boolean assistedReleaseReady(YukkuriEntity parent) {
-        return needsAssistedFirstToilet() && childAvailable(entity) && parentAvailable(parent)
+        return needsAssistedFirstToilet() && childAvailable(entity) && parentAvailable(parent) && mouthFree(parent)
                 && parent.family().caresFor(entity) && parent.childhood().task == Task.FIRST_TOILET
                 && entity.getUUID().equals(parent.childhood().careTarget)
                 && parent.childhood().careTicks >= FIRST_TOILET_CONTACT_TICKS + ToiletContact.RELEASE_TICKS
@@ -524,9 +524,13 @@ public final class ChildhoodLife {
 
     static boolean parentAvailable(YukkuriEntity parent) {
         return parent != null && childAvailable(parent) && parent.family().adult() && !parent.life().hasUrgentNeed()
-                && MouthGates.allowsFirstToiletParent(parent.component(YukkuriComponents.MOUTH).freeForExternalWork())
                 && parent.subspecies().congenital() != SubspeciesLife.Congenital.BEAN_BODY
                 && !parent.family().laboring() && !parent.predator().active() && !parent.independence().active();
+    }
+
+    /** A mouth holding food or an item cannot lick the newborn clean; only the first-toilet steps read this. */
+    static boolean mouthFree(YukkuriEntity parent) {
+        return MouthGates.allowsFirstToiletParent(parent.component(YukkuriComponents.MOUTH).freeForExternalWork());
     }
 
     private YukkuriEntity person(UUID id) {

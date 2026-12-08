@@ -36,11 +36,11 @@ public final class MouthGates {
     }
 
     /**
-     * Wound-comfort mouth gate: the licker needs a free mouth, while a hurt body with a full mouth may still be licked.
-     * Returns {@code "licker_mouth_busy"} when a licker's mouth is occupied, else {@code null}.
+     * Wound-comfort mouth gate: only the licker needs a free mouth. A hurt body whose own mouth is full may still be licked,
+     * because the victim is never gated on its mouth state.
      */
-    public static String woundComfortReason(boolean mouthFree, boolean hurtOne) {
-        return !hurtOne && !mouthFree ? "licker_mouth_busy" : null;
+    public static boolean allowsLick(boolean mouthFree) {
+        return mouthFree;
     }
 
     /** Whether a parent with this mouth state is available to perform the assisted first-toilet lick. */

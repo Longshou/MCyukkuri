@@ -1,8 +1,6 @@
 package io.github.longshou.mcyukkuri.motor;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.longshou.mcyukkuri.life.HungerDrive;
@@ -58,11 +56,9 @@ class MouthGatesTest {
     }
 
     @Test
-    void woundComfortRefusesFullMouthLickerButStillAllowsLickingFullMouthVictim() {
-        assertNull(MouthGates.woundComfortReason(true, false), "empty-mouth licker allowed");
-        assertEquals("licker_mouth_busy", MouthGates.woundComfortReason(false, false), "full-mouth licker refused");
-        assertNull(MouthGates.woundComfortReason(false, true), "wounded one with full mouth may still be licked");
-        assertNull(MouthGates.woundComfortReason(true, true), "wounded one with empty mouth may be licked");
+    void woundComfortGatesOnlyTheLickerMouth() {
+        assertTrue(MouthGates.allowsLick(true), "empty-mouth licker allowed");
+        assertFalse(MouthGates.allowsLick(false), "full-mouth licker refused");
     }
 
     @Test
