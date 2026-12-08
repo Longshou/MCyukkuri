@@ -407,6 +407,11 @@ def moment_rows():
 
 # ---- face usage ------------------------------------------------------------------------------------------------------------------
 
+_METHOD_KEYWORDS = frozenset({'if', 'for', 'while', 'switch', 'catch', 'return', 'throw', 'new', 'else', 'case', 'synchronized', 'assert', 'record', 'class', 'interface', 'enum'})
+_METHOD_HEADER = re.compile(r'(?:^|\{\s*)\s*(?:@\w+(?:\([^)]*\))?\s*)*(?:(?:public|private|protected|static|final|synchronized|abstract|default|native)\s+)*(?:<[^>]+>\s+)?[\w.$<>?\[\]]+\s+([a-z]\w*)\s*\(')
+_DIAGNOSTIC_METHOD = re.compile(r'(?:Reason|Problem)$')
+
+
 def java_literals(ids):
     """face id -> [(file, line, kind)]: every quoted face id outside the reaction calls, kind guessed from the line."""
     pattern = re.compile(r'"(' + '|'.join(sorted(map(re.escape, ids), key=len, reverse=True)) + r')"')
@@ -415,7 +420,15 @@ def java_literals(ids):
         call_lines.add((s['file'], s['line']))
     out = defaultdict(list)
     for path in java_files():
+        enclosing = ''
         for number, line in enumerate(blank_lines(path), 1):
+            for match in _METHOD_HEADER.finditer(line):
+                name = match.group(1)
+                if name not in _METHOD_KEYWORDS and not line.rstrip().endswith(';'):
+                    enclosing = name
+            # Diagnostic *Reason / *Problem helpers return status tokens ("dying", "mouth_full"), not face ids.
+            if _DIAGNOSTIC_METHOD.search(enclosing):
+                continue
             for face in set(pattern.findall(line)):
                 # The unified entry takes a semantic id and facts; a face id literal here is a dialogue event that shares the name.
                 if 'Performances.play' in line:

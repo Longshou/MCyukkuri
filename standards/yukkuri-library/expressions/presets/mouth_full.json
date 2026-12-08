@@ -1,0 +1,33 @@
+{
+  "id": "mouth_full",
+  "label": "含食鼓腮",
+  "group": "动作表情",
+  "recipe": {
+    "source": "tools/author_face_redraw.py",
+    "base": "neutral",
+    "note": "user-selected C (含食偏腮, 2026-12-08) with warm-brown soft small mouth: standard neutral eyes, 1px #48352e soft arch brows y=3..4, mirrored standard #f4bda4 blushes, 14x12 1px warm-brown #805044 food-bulge lip at y=2..6"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
+    "face_brow_left": "expressions/parts/7fd69447eb569cea9cc0.png",
+    "face_brow_right": "expressions/parts/7fd69447eb569cea9cc0.png",
+    "face_mouth": "expressions/parts/75895f20439994b493f3.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; user-approved neutral mouth-full cheek-bulge face with warm-brown soft mouth (C, 2026-12-09)",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-09",
+    "note": "用户选用 C 含食偏腮定型为 mouth_full，按嘴线定案改用柔和暖褐 #805044 小嘴"
+  }
+}

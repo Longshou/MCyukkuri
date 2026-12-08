@@ -1,0 +1,92 @@
+{
+  "id": "hollow_smile",
+  "label": "失神微笑",
+  "group": "特殊状态",
+  "recipe": {
+    "source": "tools/author_face_redraw.py",
+    "base": "neutral",
+    "note": "original N033 dull face preserved per user choice (2026-12-08) for non-yukkuri syndrome and heavy-shock madness/breakdown, with mirrored standard blush"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/6b26a19b89ebe71df2d3.png",
+    "face_eye_right": "expressions/parts/6b26a19b89ebe71df2d3.png",
+    "face_brow_left": "expressions/parts/af2d4cf86a7386999bbb.png",
+    "face_brow_right": "expressions/parts/af2d4cf86a7386999bbb.png",
+    "face_mouth": "expressions/parts/b8bb63ec3084f999a9b4.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [
+    {
+      "field": "基本非ゆっくり症グラベース",
+      "index": 0,
+      "sprite_id": 7788,
+      "file_id": 2,
+      "scope": "expression; perspective handled by 3D camera"
+    },
+    {
+      "field": "左右非ゆっくり症顔グラベース",
+      "index": 0,
+      "sprite_id": 5294,
+      "file_id": 2,
+      "scope": "expression; perspective handled by 3D camera"
+    },
+    {
+      "field": "握り１非ゆっくり顔面グラベース",
+      "index": 0,
+      "sprite_id": 6463,
+      "file_id": 2,
+      "scope": "expression; perspective handled by 3D camera"
+    },
+    {
+      "field": "握り２非ゆっくり顔面グラベース",
+      "index": 0,
+      "sprite_id": 7114,
+      "file_id": 2,
+      "scope": "expression; perspective handled by 3D camera"
+    },
+    {
+      "field": "握り３非ゆっくり顔面グラベース",
+      "index": 0,
+      "sprite_id": 6048,
+      "file_id": 2,
+      "scope": "expression; perspective handled by 3D camera"
+    },
+    {
+      "field": "寝非ゆっくり症顔グラベース",
+      "index": 0,
+      "sprite_id": 5400,
+      "file_id": 2,
+      "scope": "expression; perspective handled by 3D camera"
+    }
+  ],
+  "status": "accepted",
+  "art": "Preserved original N033 dull preset for madness/breakdown states (2026-12-08)",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-08",
+    "note": "用户要求保留原版 dull 用于非油症等受大冲击精神失常癫狂情形，腮红补齐左右镜像"
+  },
+  "geometry_offsets": {
+    "face_eye_left": {
+      "scale": [
+        0.82,
+        1.04,
+        1
+      ]
+    },
+    "face_eye_right": {
+      "scale": [
+        0.82,
+        1.04,
+        1
+      ]
+    }
+  }
+}

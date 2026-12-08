@@ -69,7 +69,7 @@ class FaceAtoms(unittest.TestCase):
 
     def test_identical_faces_are_found_and_teary_twins_are_not(self):
         pairs = C.identical_pairs()
-        self.assertIn(['dull', 'flick_dull'], pairs)
+        self.assertIn(['flick_dull', 'hollow_smile'], pairs)
         self.assertNotIn(['impact', 'impact_teary'], pairs)
 
 
@@ -236,6 +236,10 @@ class JavaLiterals(unittest.TestCase):
     def test_face_provider_literal_counted(self):
         found = self.scan({'x/A.java': 'class A { String activityFace(){ return "happy"; } }'})
         self.assertEqual(found['src/main/java/io/github/longshou/mcyukkuri/x/A.java']['face-chain'], 1)
+
+    def test_diagnostic_reason_method_not_counted_as_face_provider(self):
+        found = self.scan({'x/A.java': 'class A {\n  String holdProblem(){ return "mouth_full"; }\n  String breakReason(){ return "dying"; }\n}'})
+        self.assertEqual(found, {})
 
     def test_action_constant_with_a_number_counted(self):
         found = self.scan({'entity/YukkuriAction.java': 'enum YukkuriAction {\n    IDLE("idle", 1.0, true),\n    SIT("sit");\n}'})

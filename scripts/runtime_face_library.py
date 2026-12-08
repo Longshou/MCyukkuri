@@ -60,6 +60,14 @@ def rebake_patch(model, bake, index, delta):
     return values
 
 
+def preset_bake_changed(model_id, preset, library=LIB):
+    bake = body_bake(model_id, library)
+    if bake is None:
+        bake = body_bake('reimu', library)
+    recorded = bake[3].get(preset['id']) if bake is not None else None
+    return recorded is not None and recorded != geometry_fingerprint(preset)
+
+
 def compose_preset(model, preset, neutral_source, common, with_texture=True, library=LIB):
     """Compose one preset for a model; also used for draft previews."""
     assert any(p['name'].startswith('face_') for p in model['parts']), model['id']+' needs an explicit face_fallback row'
@@ -81,16 +89,15 @@ def compose_preset(model, preset, neutral_source, common, with_texture=True, lib
     changes = preset_changes(preset)
     baked = {entry['index']: entry['vertices'] for entry in model.get('expression_patches', {}).get(preset['id'], [])}
     bake = body_bake(model['id'], library)
-    recorded = bake[3].get(preset['id']) if bake is not None else None
-    changed_bake = recorded is not None and recorded != geometry_fingerprint(preset)
+    changed_bake = preset_bake_changed(model['id'], preset, library)
     entries = []
     for i,p in enumerate(model['parts']):
         if p['name'] not in changes:
             continue
-        if changed_bake:
+        if changed_bake and bake is not None:
             entries.append(dict(index=i,vertices=rebake_patch(model, bake, i, changes[p['name']])))
             continue
-        if i in baked:
+        if not changed_bake and i in baked:
             # An unchanged bake, or a patch retained by the normal exporter, is authoritative.
             entries.append(dict(index=i,vertices=baked[i].copy()))
             continue
@@ -128,11 +135,13 @@ def outputs(bases=False):
                 composed = compose_preset(model, preset, ROOT/row['neutral_source'], common)
                 buf = io.BytesIO(); composed[0].save(buf,format='PNG')
                 files[ASSETS/'textures/entity'/ident/(name+'.png')] = buf.getvalue()
-            if name in model.get('expression_patches', {}):
+            in_model = name in model.get('expression_patches', {})
+            changed = in_model and preset_bake_changed(ident, preset)
+            if in_model and not changed:
                 continue
             if composed is None:
                 composed = compose_preset(model, preset, ROOT/row['neutral_source'], common, with_texture=False)
-            if composed[1]:
+            if changed or composed[1]:
                 patches[name] = composed[1]
         models[ident] = dict(bone_names=[b['name'] for b in model['bones']],clips={},
                             expression_patches=patches,

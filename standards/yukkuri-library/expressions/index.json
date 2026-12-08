@@ -110,7 +110,9 @@
     "frozen": "expressions/presets/frozen.json",
     "glazed_teary": "expressions/presets/glazed_teary.json",
     "glazed_teary_b": "expressions/presets/glazed_teary_b.json",
-    "non_yukkuri_rave": "expressions/presets/non_yukkuri_rave.json"
+    "non_yukkuri_rave": "expressions/presets/non_yukkuri_rave.json",
+    "hollow_smile": "expressions/presets/hollow_smile.json",
+    "mouth_full": "expressions/presets/mouth_full.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",

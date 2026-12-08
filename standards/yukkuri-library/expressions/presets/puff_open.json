@@ -3,72 +3,20 @@
   "label": "睁眼噗咕",
   "group": "生气 / 鼓脸",
   "recipe": {
-    "source": "approved-component-reuse",
-    "donors": {
-      "face_eye_left": "N001",
-      "face_eye_right": "N001",
-      "face_mouth": "N020",
-      "face_brow_left": "N020",
-      "face_brow_right": "N020",
-      "face_blush_left": "N001",
-      "face_tear_left": "N001",
-      "face_blush_right": "N001",
-      "face_tear_right": "N001",
-      "face_effect_mouth": "N001"
-    },
-    "retained_special": []
-  },
-  "requires": [
-    "puff-cheeks"
-  ],
-  "geometry_offsets": {
-    "face_mouth": {
-      "position": [
-        0,
-        0.12,
-        0
-      ],
-      "scale": [
-        0.95,
-        0.9,
-        1
-      ]
-    },
-    "face_eye_left": {
-      "position": [
-        0,
-        1.219,
-        0
-      ],
-      "scale": [
-        0.96,
-        0.86,
-        1
-      ]
-    },
-    "face_eye_right": {
-      "position": [
-        0,
-        1.219,
-        0
-      ],
-      "scale": [
-        0.96,
-        0.86,
-        1
-      ]
-    }
+    "source": "tools/author_face_redraw.py",
+    "base": "neutral",
+    "note": "user-selected A (2026-12-08) with closed-eye puff mouth part itself: lowered standard neutral eyes out of bangs, standard angry V-brows 4a98859cf9/87649084e1 (1px #48352e y=2..5), mirrored standard #f4bda4 blushes 83cd598f7e/bd95916065, reused puff mouth 6f9e17f8ec (#805044) with puff face_mouth geometry_offsets"
   },
   "parts": {
     "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
-    "face_brow_left": "expressions/parts/d10ccf2eb6de430d7a31.png",
-    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
-    "face_brow_right": "expressions/parts/bac5f95d5525427392a7.png",
-    "face_blush_right": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
+    "face_brow_right": "expressions/parts/87649084e12b80cab2ee.png",
+    "face_mouth": "expressions/parts/6f9e17f8ec5fad430612.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/351094a83deebb6be6dc.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [
@@ -81,14 +29,55 @@
     }
   ],
   "status": "accepted",
-  "art": "User accepted the second reused-batch presentation on 2026-09-12",
+  "art": "Project design; user-approved puff_open redraw reusing closed-eye puff mouth part (A, 2026-12-09)",
   "aliases": [],
-  "review_code": "N019",
-  "origin": "new",
+  "origin": "project design",
   "review_pair": null,
   "review_decision": {
     "status": "accepted",
-    "date": "2026-09-12",
-    "note": "用户要求只重绘 N041/N042，其余六项通过；保存第二轮展示版本。"
+    "date": "2026-12-09",
+    "note": "用户选用 A 并按嘴线定案直接复用闭眼噗咕（puff）同款暖褐嘴零件与偏移"
+  },
+  "requires": [
+    "puff-cheeks"
+  ],
+  "review_code": "N019",
+  "geometry_offsets": {
+    "face_eye_left": {
+      "position": [
+        0,
+        -0.06,
+        0
+      ],
+      "scale": [
+        1.0,
+        0.96,
+        1
+      ]
+    },
+    "face_eye_right": {
+      "position": [
+        0,
+        -0.06,
+        0
+      ],
+      "scale": [
+        1.0,
+        0.96,
+        1
+      ]
+    },
+    "face_mouth": {
+      "position": [
+        0,
+        -0.053,
+        0
+      ],
+      "scale": [
+        0.75,
+        0.85,
+        1
+      ]
+    }
   }
 }

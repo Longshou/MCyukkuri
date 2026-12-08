@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 104,
+  "count": 112,
   "entries": [
     {
       "id": "neutral",
@@ -170,7 +170,8 @@
       "id": "puff_open",
       "code": "N019",
       "label": "睁眼噗咕",
-      "preset": "expressions/presets/puff_open.json"
+      "preset": "expressions/presets/puff_open.json",
+      "note": "user-approved A with closed-eye puff mouth part (6f9e17f8ec, #805044) and puff face_mouth geometry_offsets; standard angry V-brows 4a98859cf9/87649084e1, mirrored standard blush 83cd598f7e/bd95916065 (2026-12-09)"
     },
     {
       "id": "puff_teary",
@@ -253,8 +254,9 @@
     {
       "id": "dull",
       "code": "N033",
-      "label": "失去高光",
-      "preset": "expressions/presets/dull.json"
+      "label": "呆滞半垂",
+      "preset": "expressions/presets/dull.json",
+      "note": "user-approved B with warm-brown soft small mouth (7454961f2a, #805044, y=5); heavy half-lidded eyes, 1px #48352e flat brows y=4, no blush (2026-12-09)"
     },
     {
       "id": "flushed_smile",
@@ -374,7 +376,8 @@
       "id": "pursed",
       "code": "N053",
       "label": "睁眼抿嘴",
-      "preset": "expressions/presets/pursed.json"
+      "preset": "expressions/presets/pursed.json",
+      "note": "replaced old pursed mouth with closed-eye puff mouth part (6f9e17f8ec, #805044) and puff face_mouth geometry_offsets per user decision (2026-12-09)"
     },
     {
       "id": "chewing",
@@ -663,6 +666,20 @@
       "code": "F15",
       "label": "失神发狂",
       "preset": "expressions/presets/non_yukkuri_rave.json"
+    },
+    {
+      "id": "hollow_smile",
+      "code": "F16",
+      "label": "失神微笑",
+      "preset": "expressions/presets/hollow_smile.json",
+      "note": "original N033 dull eyes/brows/mouth preserved per user choice with mirrored standard blush 83cd598f7e/bd95916065 (2026-12-08)"
+    },
+    {
+      "id": "mouth_full",
+      "code": "F17",
+      "label": "含食鼓腮",
+      "preset": "expressions/presets/mouth_full.json",
+      "note": "user-approved C with warm-brown soft small mouth (75895f2043, #805044, y=2..6); 1px #48352e soft arch brows y=3..4, mirrored standard blush 83cd598f7e/bd95916065 (2026-12-09)"
     }
   ],
   "deferred_ids": [],
@@ -813,7 +830,7 @@
     "expressions/presets/drool.json": "d2be600bc894e04cfa7f38c09852355cd04adb57743dadea75278096f135159a",
     "expressions/presets/drool_b.json": "851e143841e012c01d775244a64086522c639db598452038cd1a8c84ffcb4dff",
     "expressions/presets/dry_dead.json": "bdb8e7fc7a952031c7c3d18baf32aaadd412daa662852ef74af48f4d5885dbff",
-    "expressions/presets/dull.json": "f4cbb2488bb0091e8690eb6bbfd13259323d88e163dfc5a171175f59c7d3c1da",
+    "expressions/presets/dull.json": "3a6ac1f1e9115396ff4c9c94b99ff2ad870acf804b6003e9cdddf0d15a7a5e45",
     "expressions/presets/dying.json": "081a5c11c40c1ac56756a67c597894751f9b9a0529391c23016fae0486584672",
     "expressions/presets/dying_b.json": "a2c5d4a7d05f8a8532ddb04c64309b7e6ec74a83bb0eb5d6b323586d49ed6291",
     "expressions/presets/dying_blank.json": "5f15374d8dea5b19e2b382f3717b958a367a5d8c0967c6d62392cc37979bdfbd",
@@ -843,9 +860,9 @@
     "expressions/presets/pressed_cry.json": "9834941b9bf0cded74c0ccdf8b990a9c5f9cd37bbcd30b0f7d601f2ce3281f18",
     "expressions/presets/pressed_teary.json": "4d1ac3995af66ea8e5082345cda0c44c3f05ffa29a421938b4c9510a609ead66",
     "expressions/presets/puff.json": "8658a98a260fc56877e537580a0a972778e98b063df353952b389017a174607d",
-    "expressions/presets/puff_open.json": "9443c7170b3d4343aa9d9a4559bcf765e3adfe6928eb0b53c5381a79799b35c8",
+    "expressions/presets/puff_open.json": "7192625e7d490842c37b670aed886acadfc780c350ccc4f8ecf8c69e52741071",
     "expressions/presets/puff_teary.json": "952bbf468f842d5e7f78b6b1d6fca76585b1c09013e8095d23d98e0f360cde7f",
-    "expressions/presets/pursed.json": "49b75fbbf954ef2a5190c108f084ed5e544a0f36768a2cb37c2ecb46af39d33e",
+    "expressions/presets/pursed.json": "a16bd0f557363209da60d0bf8c690e0c72048ee10617f3c420ae8dda81584268",
     "expressions/presets/satisfied.json": "fcb716ecf4c70cbbbbbc298261b1f2d3d20bd9aa6578d38af56620c2656faac9",
     "expressions/presets/side_teary.json": "55d34686d9e425eb4b8d7544e32a29189660bca16245fe950fb5230692765af3",
     "expressions/presets/side_teary_b.json": "0d51f21f4ed3a577c190ea04d6a4934c41f8edcc0d27dde4e6ed5c855db33920",
@@ -909,11 +926,23 @@
     "expressions/presets/ashamed.json": "5c5172cdf479696679488b9635ef0dbcc5915aeb1c859eaf99858a5b0f4cce8d",
     "expressions/parts/37c1543499c07ab08f91.png": "f7ffbf677443a8c8e0339a176bacf460e3eb168a1cf3bf55a59dc9113d5dd2e1",
     "expressions/presets/sparkle.json": "e94da340d1c33b289c5ed508e0b2119fe2dd0beddbacbf81e6a8d6d6f2c2b258",
-    "expressions/parts/index.json": "5eaca6d2ab9469e4653b02773989e9d394f13586386a2d6f0418047b9ca4dc22",
+    "expressions/parts/index.json": "b1a1b6f56d167cc9567acb297b8743ffaaeb5aa27e7429f3c5ebd739dddba060",
     "expressions/presets/frozen.json": "cddb45c415709c9410b5da4fe7fb53d31e25c170a9ad177a4c6692a42a42346e",
     "expressions/presets/glazed_teary.json": "11f331d2d305eb23ffd9221e7eeb51104db95f97f25fc2623ccfcf4867acd515",
     "expressions/presets/glazed_teary_b.json": "7edda64eebc1f6fcff064b8ac38687c4f7442f25242a5a9eed63dfcc7a06b4ec",
-    "expressions/presets/non_yukkuri_rave.json": "a75959c1faf953fb169d9dbd2202312b25769474729da57b7fa4ab37528b2977"
+    "expressions/presets/non_yukkuri_rave.json": "a75959c1faf953fb169d9dbd2202312b25769474729da57b7fa4ab37528b2977",
+    "expressions/parts/3e5b79c117eed5d0b1cd.png": "d892474d0db59ed0ab37fee43f3bda0e62e7c853ca5b9d122a63cea3f22115e7",
+    "expressions/parts/b07a3706dc4fb2ea65ac.png": "0ebb5096cb9083be8f233d4a8a8be13d3fdb65c5d28c95d4892b6f2eb8f27319",
+    "expressions/presets/hollow_smile.json": "02bc5ca7c9d7705b3e63e993900e11725cc30c615a09f5a3c1da903182f8e139",
+    "expressions/presets/mouth_full.json": "0448facfea029817df5f76df7a1eef6e2b224b815c41a0300dee16a21065ed37",
+    "expressions/thumbnails/dull.png": "c3ef8e31d5ff1e9394851d5af5d6f9cae02a9f05ccfa07e0e3652363dee97c89",
+    "expressions/thumbnails/hollow_smile.png": "5593ba934dde7e426c856dbd8c84dbfb9c53ee31896aa5ceffae70f62a049d40",
+    "expressions/thumbnails/mouth_full.png": "c97f1c193324ed5f9033a533b01c6a4688b2a3f9a5f31686e561563871ab0c2f",
+    "expressions/thumbnails/puff_open.png": "3318a6fbe6dc7c1055dd4947113ad96f80509b170104a8f5ed901ecfea716ccb",
+    "expressions/parts/7fd69447eb569cea9cc0.png": "370c35e3fdcaf75ef53992cb010bd75830875d461dc7218d5dd382d6b4a47578",
+    "expressions/parts/7454961f2ae5874b432a.png": "3daed88489dfbac89af42bc8eea1d6a1446d4e9b35c8c5498ff445ec1d15801b",
+    "expressions/parts/75895f20439994b493f3.png": "ed79baf4ce7686e865ce4a7a818cd4cef0d15197070f833f63c1a07e8bcf5065",
+    "expressions/thumbnails/pursed.png": "b81ef0b2de5f40dc708bbe619664f6c633be193ea3a0786f234e64ae20f9763d"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",
@@ -1455,7 +1484,7 @@
     "expressions/thumbnails/drool.png": "4e109df1760eb657f14aeb815e26819ad28753f9b9bd76f295be3b752d1dd300",
     "expressions/thumbnails/drool_b.png": "e9e92d6cf47146b447a7ae0dc00673bbc33842a1548065ccf2fe481db31723ad",
     "expressions/thumbnails/dry_dead.png": "77f7dde918b0091528f1078b9e5ea9a8e1517608b3ee6a3a02c966f2edcd4a8f",
-    "expressions/thumbnails/dull.png": "6f9511f3f2a3f3a1644713e5f2eb077176be762bef32dbef01df434aa8f96a9e",
+    "expressions/thumbnails/dull.png": "05222d83f5cbaad7c94bbc04a1bda6ba82da4291618f76941daacbace0f54a76",
     "expressions/thumbnails/dying.png": "4435989ed6867684df1484396c34636c60f115374f36aa8fbf368b5785f573f7",
     "expressions/thumbnails/dying_b.png": "00f327d73219b287b42fa46216b8e4bb8cfc369fd1ed695b1ab8d1ed97f5f0b4",
     "expressions/thumbnails/dying_blank.png": "e1f378b679058d61dda7faa67823153c755d506f7e833c9a089f98a1a658fa82",

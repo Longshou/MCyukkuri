@@ -326,15 +326,7 @@
       "tags": [
         "threat"
       ],
-      "intensity": 3,
-      "reads_as": {
-        "blind": "worried",
-        "family": "fear",
-        "tag": "worry",
-        "intensity": 2,
-        "verdict": "redraw",
-        "why": "no brow or narrowed eye, reads worried; its threat rows (guard chase, sanction declare, stranger lead) need an anger cue"
-      }
+      "intensity": 3
     },
     "puff_teary": {
       "kind": "standard",
@@ -503,15 +495,7 @@
       "tags": [
         "dazed"
       ],
-      "intensity": 2,
-      "reads_as": {
-        "blind": "happy",
-        "family": "joy",
-        "tag": "glad",
-        "intensity": 2,
-        "verdict": "redraw",
-        "why": "reads as a cheerful smile; its uses (scorned numb, bored wait, wait give-up) need a blank look without highlights"
-      }
+      "intensity": 2
     },
     "flushed_smile": {
       "kind": "standard",
@@ -1444,6 +1428,26 @@
         "broken"
       ],
       "intensity": 3
+    },
+    "hollow_smile": {
+      "kind": "standard",
+      "family": "vacant",
+      "rung": 0,
+      "reserved": "original dull face preserved per user choice (2026-12-08) for non-yukkuri syndrome and heavy-shock madness/breakdown",
+      "tags": [
+        "broken"
+      ],
+      "intensity": 3
+    },
+    "mouth_full": {
+      "kind": "standard",
+      "family": "task",
+      "rung": 0,
+      "reserved": "user-approved neutral food-stuffed cheek face (C, 2026-12-08); P2a wires it via state_overrides mouth.full",
+      "tags": [
+        "hold"
+      ],
+      "intensity": 0
     },
     "afraid": {
       "kind": "derived",
