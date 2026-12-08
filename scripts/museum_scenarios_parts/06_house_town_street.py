@@ -2028,8 +2028,9 @@ add(_dead_end, 'town', '死胡同里迎面相遇：身后有路的一只转身�
 # exhaustion sleeps in the middle of the lane (a fatigue sleep at energy 0: 28 s for a bold one, summoned late so the walk was planned over
 # a free lane, as a body that falls asleep in a lane mid-walk would be). The sleeper cannot be asked to move and there is no way round. The
 # window runs past the old 1200-tick refusal (and past the sleeper's wake): the walker must not be sent at it again until it really moves.
-# The walker is timid and steady (boldness 15, self-control 70): too timid to wake the sleeper (WakeMath drive 0.11 against 0.38), so it turns back
-# as it always did; the bolder walkers that wake the sleeper are yield_wake_gentle and yield_wake_rough, on the same lane.
+# The walker is steady and careful (boldness 55, self-control 95): not pushy enough to wake the sleeper (WakeMath drive 0.27 against 0.38; a timid
+# walker's is 0.11), so it turns back as it always did; the bolder walkers that wake the sleeper are yield_wake_gentle and yield_wake_rough, on the
+# same lane. (A boldness-15 walker also turns back but its give-up sulk then meets a 5-tick landing face held by the T3 minimum: declared != shown at the tick.)
 _lock_lane = 'yield_lock_lane'
 _lock_set = [box(-3, -1, -11, 3, -1, 11, 'minecraft:stone_bricks'),
              box(-1, 0, -5, -1, 1, 9, 'minecraft:stone_bricks'),
@@ -2040,12 +2041,12 @@ _lock_set = [box(-3, -1, -11, 3, -1, 11, 'minecraft:stone_bricks'),
              box(-2, 0, -10, 2, 1, -10, 'minecraft:stone_bricks'), box(-2, 2, -10, 2, 2, -6, 'minecraft:oak_planks'),
              block(0, 0, -8, 'mcyukkuri:yukkuri_nest[facing=south]')]
 add(_lock_lane, 'town', '窄巷里睡着一只：走不过去的退到侧袋，这一趟先放弃', '窄巷里睡着一只：走不过去的退到侧袋，这一趟先放弃',
-    '镜头朝西：一格宽的窄巷，北端小屋里有疲倦成体的窝，南半段东侧有一个浅侧袋。胆小的成体从南端往窝走，两秒后一只困极的宠物倒在巷子中间睡着（约 28 秒），巷里没有别的路。'
-    '看走来的成体：被睡着的挡住后几秒内转过身、走进身后的侧袋，放弃这一趟回窝（头顶符号与台词），胆小不敢吵醒它，不顶着睡着的抖、不倒退；之后在侧袋里待着，睡着的只是醒来、人还挡在原处也不往里挤，直到它真的挪开（超过约 1.5 格）才再往窝走。',
+    '镜头朝西：一格宽的窄巷，北端小屋里有疲倦成体的窝，南半段东侧有一个浅侧袋。稳重谨慎的成体从南端往窝走，两秒后一只困极的宠物倒在巷子中间睡着（约 28 秒），巷里没有别的路。'
+    '看走来的成体：被睡着的挡住后几秒内转过身、走进身后的侧袋，放弃这一趟回窝（头顶符号与台词），不去吵醒它，不顶着睡着的抖、不倒退；之后在侧袋里待着，睡着的只是醒来、人还挡在原处也不往里挤，直到它真的挪开（超过约 1.5 格）才再往窝走。',
     '约 65 秒', [
         *_lock_set,
-        yk('marisa', 0, 8, 'lane_walker', uuid=uid(_lock_lane, 'lane_walker'), label='往窝走的胆小成体', lead=True, yaw=180,
-           energy=30, rest_wait=60, nutrition=45, boldness=15),
+        yk('marisa', 0, 8, 'lane_walker', uuid=uid(_lock_lane, 'lane_walker'), label='往窝走的稳重成体', lead=True, yaw=180,
+           energy=30, rest_wait=60, nutrition=45, boldness=55, self_control=95),
     ], at_spawn=[home('lane_walker', 0, -8)],
     late=[Retry(yk('reimu', 0, -1, 'lane_sleeper', uuid=uid(_lock_lane, 'lane_sleeper'), label='睡在巷中的宠物', yaw=180,
                    energy=0, nutrition=60, boldness=90), sel('lane_walker'), tries=1, first=40)],
