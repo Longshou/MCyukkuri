@@ -166,8 +166,7 @@ public final class PresentationArbiter {
     private String gated(String source, String want) {
         var e = state.owner();
         long now = e.level().getGameTime();
-        var p = e.life().personality();
-        var temper = new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease());
+        var temper = temper(e);
         String held = e.mind().feeling().moodFace();
         if (held != null) gate.feed(held, now, temper);
         boolean takeover = source.equals("water_distress")
@@ -177,13 +176,32 @@ public final class PresentationArbiter {
         // A face that resolves the remembered low in the body's favour (the triumph of the quarrel it was angry about) is not held back.
         // A small joy the body's own reaction asks for (a forgiven pet's closed smile) is the first step up after a hurt (T1); stronger
         // joy still climbs the ladder.
-        boolean resolved = gate.low(now, temper) < 1 && (PresentationFit.resolves(PresentationFit.RULES, gate.lowMood().name(), want)
-                || PresentationFit.firstStep(PresentationFit.RULES, want) && want.equals(e.presentedFace()));
-        String shown = gate.limit(want, feeds, physicalNow || resolved, now, temper);
+        String shown = gate.limit(want, feeds, physicalNow || resolved(e, want, now, temper), now, temper);
         if (!shown.equals(want))
             GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}",
                     () -> new Object[]{want, shown, Math.round(gate.low(now, temper) * 100) / 100f, Math.round(gate.ceiling(now, temper) * 100) / 100f});
         return shown;
+    }
+
+    private FaceGate.Temper temper(YukkuriEntity e) {
+        var p = e.life().personality();
+        return new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease());
+    }
+
+    private boolean resolved(YukkuriEntity e, String want, long now, FaceGate.Temper temper) {
+        return gate.low(now, temper) < 1 && (PresentationFit.resolves(PresentationFit.RULES, gate.lowMood().name(), want)
+                || PresentationFit.firstStep(PresentationFit.RULES, want) && want.equals(e.presentedFace()));
+    }
+
+    /**
+     * The face the gate lets a running reaction show for {@code want} (nothing remembered): what a clip must carry, since the motion
+     * follows the face actually shown, not the one asked for ({@link io.github.longshou.mcyukkuri.entity.YukkuriSync}).
+     */
+    public String shownFace(String want) {
+        var e = state.owner();
+        long now = e.level().getGameTime();
+        var temper = temper(e);
+        return resolved(e, want, now, temper) ? want : gate.peek(want, now, temper);
     }
 
     /**
@@ -857,8 +875,8 @@ public final class PresentationArbiter {
         if(state.reactionTicks()>60&&state.reactionEvent().equals("expecting")
                 &&(behavior.equals(Behaviors.IDLE)||behavior.equals(Behaviors.TEND_BROOD)))return YukkuriAction.JOY_HOP;
         YukkuriAction action = behavior.equals(Behaviors.FORAGE_SEEK) ? YukkuriAction.NERVOUS : behavior.equals(Behaviors.FORAGE_HARVEST) ? YukkuriAction.BRACE : EcologyPresentation.action(behavior);
-        // The ambient look-around is a filler stand: a forced reaction row (a shout and ram, a flinch) plays over it.
-        if (behavior.equals(Behaviors.WILD_LOOK_AROUND) && reaction != null && !e.reactionMoment().isEmpty() && Moments.force(e.reactionMoment())) return reaction;
+        // The ambient look-around is a filler stand: whatever reaction the body is having right now (a flinch, a shout and ram) plays over it.
+        if (behavior.equals(Behaviors.WILD_LOOK_AROUND) && reaction != null) return reaction;
         // House behaviors and predator hunts own their body clips on the client.
         if (action != YukkuriAction.IDLE || behavior.startsWith(Behaviors.HOUSE_PREFIX) || actions == Actions.PREDATOR || e.isPassenger()) return action;
         if (reaction != null) return reaction;

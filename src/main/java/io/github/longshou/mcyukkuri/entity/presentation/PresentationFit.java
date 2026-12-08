@@ -174,10 +174,13 @@ public final class PresentationFit {
      * to its {@code else} clip (motions/tiers.json) when that one does (a sulk is a sulky twist, not a puff; a worried body does not
      * sing); otherwise the clip stays. A plain or glad face never changes the clip (it may be the face the clip is about to paint).
      */
-    public static String clipFor(Rules r, String clipId, String faceId) {
+    public static String clipFor(Rules r, String clipId, String faceId) { return clipFor(r, clipId, faceId, false); }
+
+    /** As above; {@code gated}: the face is the one the face gate holds a stronger asked-for face down to, which any clip with an {@code else} must carry too. */
+    public static String clipFor(Rules r, String clipId, String faceId, boolean gated) {
         Clip clip = r.clips.get(clipId);
         Face face = r.faces.get(faceId);
-        if (clip == null || clip.other == null || face == null || !troubled(r, faceId) || fits(r, faceId, face, clip)) return clipId;
+        if (clip == null || clip.other == null || face == null || !(gated || troubled(r, faceId)) || fits(r, faceId, face, clip)) return clipId;
         Clip other = r.clips.get(clip.other);
         return other != null && fits(r, faceId, face, other) ? clip.other : clipId;
     }

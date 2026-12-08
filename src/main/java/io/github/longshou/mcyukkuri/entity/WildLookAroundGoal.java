@@ -45,7 +45,9 @@ public final class WildLookAroundGoal extends Goal {
                 // A body already answering a threat (struck and fleeing, watching, hiding) never pauses to look around:
                 // this is for the idle calm it shares priority 9 with, not a body already reacting to real danger.
                 && !animal.status().reactions().threat().responding()
-                && animal.life().mealTicks() == 0;
+                && animal.life().mealTicks() == 0
+                // A body in a reaction clip (a flinch, a shout) is not scanning: the look ends and the reaction shows.
+                && animal.reactionAction() == null;
     }
 
     @Override public boolean canUse() {

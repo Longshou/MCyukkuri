@@ -132,6 +132,12 @@ class PresentationFitTest {
         assertFalse(PresentationFit.firstStep(R, "pursed"), "only the joy family");
     }
 
+    @Test void aJoyClipDoesNotPlayOverAFaceTheGateHeldDown() {
+        assertEquals("joy_hop", PresentationFit.clipFor(R, "joy_hop", "pursed"), "asked for, the face alone does not stop a hop");
+        assertEquals("idle", PresentationFit.clipFor(R, "joy_hop", "pursed", true), "a joy held down to the work face does not hop (FACE-MOTION #5)");
+        assertEquals("joy_hop", PresentationFit.clipFor(R, "joy_hop", "closed_smile", true), "a held-down joy that still reads as joy keeps its hop");
+    }
+
     @Test void aClipThatCannotCarryTheFaceGivesWay() {
         assertEquals("sulk", PresentationFit.clipFor(R, "puff", "cheek_puff"), "a sulk is not a puff (M1)");
         assertEquals("puff", PresentationFit.clipFor(R, "puff", "puff"));

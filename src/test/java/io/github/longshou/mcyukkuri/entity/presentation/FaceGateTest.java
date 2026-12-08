@@ -40,6 +40,14 @@ class FaceGateTest {
         for (var face : new String[] {"happy", "sparkle", "smug", "closed_smile", "neutral", "teary"}) assertEquals(face, show(gate, face, 10, TYPICAL));
     }
 
+    @Test void peekShowsWhatTheGateWouldWithoutRemembering() {
+        var gate = new FaceGate();
+        show(gate, "cry", 0, TYPICAL);
+        assertEquals(gate.limit("happy", false, false, 1, TYPICAL), gate.peek("happy", 1, TYPICAL));
+        assertEquals("neutral", gate.peek("neutral", 1, TYPICAL), "a plain face passes");
+        assertEquals("happy", new FaceGate().peek("happy", 1, TYPICAL), "nothing remembered: every face passes");
+    }
+
     @Test void aCryIsNotFollowedByBeaming() {
         var gate = new FaceGate();
         show(gate, "cry", 100, TYPICAL);

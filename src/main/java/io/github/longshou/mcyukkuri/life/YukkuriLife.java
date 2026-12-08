@@ -501,7 +501,7 @@ public final class YukkuriLife {
     /** Read the live final walk (or the sleep it handed off to) only on the resident's occupied bedding. */
     public float boardingDistance(BlockPos bed) {
         if (bed == null) return NestLayout.INACTIVE;
-        boolean settling = task == Task.SLEEP && wakeAt == 0 || isSleeping();
+        boolean settling = goingToSleep();
         var ground = entity.getNavigation() instanceof YukkuriGroundNavigation nav ? nav : null;
         boolean homeStep = task == Task.HOME && bed.equals(targetBlock) && ground != null && ground.walking();
         var walk = approach.walkingStand(entity);
@@ -832,6 +832,8 @@ public final class YukkuriLife {
         return entity.family().hasChildAwaitingFeed() ? "child_hungry" : null;
     }
     public boolean isSleeping() { return fatigueActive() || task == Task.SLEEP && sleepTicks >= 20 && wakeAt == 0 || entity.house().sleeping(); }
+    /** Lying down to sleep or already asleep (the settling steps of the sleep task count). */
+    public boolean goingToSleep() { return task == Task.SLEEP && wakeAt == 0 || isSleeping(); }
     public boolean outingResting() { return outingRest; }
     public void wakeForStemFood() {
         if (drugSleep()>0) return;

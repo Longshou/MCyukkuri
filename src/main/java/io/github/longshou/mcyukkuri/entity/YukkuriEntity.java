@@ -1255,6 +1255,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public String reactionEntry() { return reactionEntry; }
     /** The face the body shows or is about to show: a running reaction's own face, else the face published last. */
     public String presentedFace() { return reactionTicks > 0 && !reactionExpression.isEmpty() ? reactionExpression : getExpressionId(); }
+    /** The face {@link #presentedFace} becomes after the face gate (a joy held down to its rung); the motion carries this one. */
+    public String shownFace() { return presentation.shownFace(presentedFace()); }
 
     /** A live hold or a running emotion course whose own face is the one shown, for a beat that asked for another face: its source, tier (none for a course stage) and face; null when neither shows {@code shown}. */
     public FaceHold faceHold(String shown) {

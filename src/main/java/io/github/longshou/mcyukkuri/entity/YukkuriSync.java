@@ -384,13 +384,14 @@ final class YukkuriSync {
     }
     /**
      * The one gate every written clip passes (behaviour, requested action, greeting, stance): a clip whose motion does not carry the face
-     * the body shows gives way to its fit's other clip (PresentationFit#clipFor: a sulk is not a puff, a worried body does not sing), and
+     * the body shows (the face after the face gate, not the one asked for) gives way to its fit's other clip (PresentationFit#clipFor: a
+     * sulk is not a puff, a worried body does not sing, a joy held down to a plain face does not hop), and
      * a body that cannot spring plays idle in place of a hop clip.
      */
     private String clipFor(String id) {
         if (!owner.level().isClientSide) {
-            String face = owner.presentedFace();
-            String fitting = PresentationFit.clipFor(PresentationFit.RULES, id, face);
+            String wanted = owner.presentedFace(), face = owner.shownFace();
+            String fitting = PresentationFit.clipFor(PresentationFit.RULES, id, face, !face.equals(wanted));
             if (!fitting.equals(id) && ExpressionClips.hasClip(owner.assetId(), fitting)) {
                 GameplayLog.limited(owner, "presentation", "enforced:clip:" + face + "/" + id, 200,
                         "fit enforced reason=clip rule={} enforced={} clip={} face={}", PresentationFit.RULES.cites().get("clip"), fitting, id, face);

@@ -22,7 +22,7 @@
 
 演出按四层组装，每层只在一处定义，下一层只引用上一层：
 
-1. **原子动作**：不可再拆的单段身体动作（伸展、发抖、跳）。长度、循环与标记点由片段数据给出（`ClipMarkers`）；能力门 `requires` 与回退 `base` 在 lore 配方；分级、情绪适配 `fit`、专属范围 `scope`、可换脸的身体节点 `nodes`（片段自己的标记点或 `start`／`end`，循环片段只在 `start`）与可变时长 `time`（`fixed` 或 `[最短, 最长]` 秒）在 `../motions/tiers.json`；片段可写 `else`：脸不合它的适配类而 `else` 片段合时改播 `else`（噗咕遇生闷气脸改甩头 `sulk`，唱歌遇不开心的脸改站立 `idle`）。动作天生有适配范围（有无辫子、翅膀由 `requires` 管）。
+1. **原子动作**：不可再拆的单段身体动作（伸展、发抖、跳）。长度、循环与标记点由片段数据给出（`ClipMarkers`）；能力门 `requires` 与回退 `base` 在 lore 配方；分级、情绪适配 `fit`、专属范围 `scope`、可换脸的身体节点 `nodes`（片段自己的标记点或 `start`／`end`，循环片段只在 `start`）与可变时长 `time`（`fixed` 或 `[最短, 最长]` 秒）在 `../motions/tiers.json`；片段可写 `else`：脸不合它的适配类而 `else` 片段合时改播 `else`（噗咕遇生闷气脸改甩头 `sulk`，唱歌遇不开心的脸改站立 `idle`；庆祝类片段遇被 `FaceGate` 压成抿嘴等平脸时改站立 `idle`——动作跟着实际显示的脸走，不是请求的脸）。动作天生有适配范围（有无辫子、翅膀由 `requires` 管）。
 2. **组装动作**：原子按序列或混合拼成（`../motions/composite/`，如做操）；时长由各段推出，`requires` 取各段交集，脸时间线挂在原子的节点上。
 3. **脸**：`../expressions/registry.json` 一张脸一项（B 帧随 A 帧，`frame_ticks` 给出短时变化的动态效果），写 `family`、含义标签 `tags`、强度 `intensity`、可选 `situation` 与专属范围 `scope`；形态专属的脸可写 `stands_for`：它是这些形态对某张通用脸的样子（灵胖的 `fierce` 即 `angry_stare`），范围外显示通用脸，范围内的通用脸显示它，数据与 Java 只写通用脸；盲读与登记族不同的脸另记 `reads_as`（`blind` 盲读结果、读到的 `family`／`tag`／`intensity`、`verdict` 裁定与一句 `why`）：用户 12-08 定则——成系列的脸（醒来、冻僵、濒死、被按住、配对等）联系片段与情境判断，盲读错只因单张缺上下文的记 `series` 不改族；看着像多种情绪、但各处使用都说得过去的记 `acceptable` 不改族；其余按读到的情绪改登记的族／标签（同提交改 Java 情绪表与调用处，改过的不再留 `reads_as`），画面本身画坏的记 `redraw` 交美术重画（`check_presentation.py --report` 只列 `redraw`）。
 4. **个体行为**＝演出行（`moments.json` 的 `moments`）：组装动作＋脸时间线＋提示，由语义 ID 按事实选中（`performances`）；每个语义 ID 写 `cause`（个体遇到了什么）、`tag`、`intensity`。一个场景由环境与一只或多只个体的行为交互构成。

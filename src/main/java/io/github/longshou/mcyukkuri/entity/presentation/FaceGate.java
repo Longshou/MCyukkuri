@@ -123,6 +123,11 @@ public final class FaceGate {
         return rung;
     }
 
+    /** The face {@link #limit} would show for {@code want} now, asked without remembering or holding anything. */
+    public String peek(String want, long now, Temper t) {
+        return FaceMood.valence(want) < LIMITS_FROM || FaceMood.valence(want) <= ceiling(now, t) ? want : rung(ceiling(now, t));
+    }
+
     /** The highest rung not above the ceiling; the mood's own lowest when even the first is above it. */
     private String rung(float ceiling) {
         String rung = FLOOR.getOrDefault(lowMood, FLOOR.get(FaceMood.SAD));

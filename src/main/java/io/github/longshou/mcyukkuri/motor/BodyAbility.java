@@ -56,6 +56,11 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
         return body.body().weak() || body.life().energy() < TIRED_ENERGY || body.life().starving();
     }
 
+    /** Whether the body can show a joy reaction (a pleased face or hop) at all: awake and not lying down to sleep, with something to spare (not frail). */
+    public static boolean canShowJoy(YukkuriEntity body) {
+        return !body.life().goingToSleep() && !frail(body);
+    }
+
     /** Whether any hop, run, vanilla step jump or in-place hop clip is shut to this body: frail, or a baked sole. */
     public static boolean cannotSpring(YukkuriEntity body) {
         return body.body().footBurned() || frail(body);

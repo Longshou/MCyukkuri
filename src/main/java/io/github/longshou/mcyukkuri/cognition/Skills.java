@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.dialogue.SpeechCount;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -95,7 +96,9 @@ public final class Skills {
         boolean praise = entity.pet().owner() != null;
         if (ability == Ability.TOILET && entity.reactingTo("toilet_done")) {
             // the relief reaction keeps its face and line; only the sparkle below marks the grade
-        } else if (entity.onGround() && entity.life().mealTicks() == 0 && !entity.life().isSleeping()) {
+        } else if (!BodyAbility.canShowJoy(entity)) {
+            // asleep, going under or spent: the sparkle and message below mark the grade; no pleased face over a collapsing body
+        } else if (entity.onGround() && entity.life().mealTicks() == 0) {
             Performances.play(entity, "joy.lesson_learned", Facts.of(praise ? "lesson_learned" : ""));
         } else if (Performances.play(entity, "joy.skill_shine", Facts.of("")) && praise) {
             entity.speakCue("lesson_learned");
