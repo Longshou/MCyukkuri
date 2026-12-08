@@ -1268,9 +1268,7 @@ public final class YukkuriLife {
             stopGoal(); return false;
         }
         // A hurt kin it can see is comforted before the ordinary trip home or bed claim; the comfort goal owns the choice and the session.
-        if ((task == Task.HOME || task == Task.CLAIM_BED) && !hasUrgentNeed() && entity.woundComfort().kinToComfort()) {
-            stopGoal(); return false;
-        }
+        if ((task == Task.HOME || task == Task.CLAIM_BED) && yieldsToComfort()) { stopGoal(); return false; }
         if (task != Task.NONE) return true;
         if (stallTheft.carrying() && stallTheft.resumeCarry()) { task = Task.STALL; return true; }
         if (garbage.resumeCarry()) { task = Task.GARBAGE; return true; }
@@ -1293,7 +1291,8 @@ public final class YukkuriLife {
             if (water != null) { beginDrinkAt(water); return true; }
         }
         // Getting out of the rain is the status module's weather reaction (Reactions.WeatherGoal); here only the walk back to the own nest.
-        if (rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway() && !ParentCarry.awaitsCarrier(entity)) {
+        if (rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
+                && !ParentCarry.awaitsCarrier(entity) && !yieldsToComfort()) {
             targetBlock = homeStand();
             if (targetBlock != null && covered(targetBlock) && mayReturnToBed(targetBlock)) { task = Task.HOME; pursuitTicks = 0; return true; }
         }
@@ -1441,6 +1440,7 @@ public final class YukkuriLife {
             if (targetBlock != null && !dependentAtHome && ( (shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) > .16) || !restable(entity.blockPosition())
                     || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
                 if (spentHunterHere(entity.blockPosition())) targetBlock = null;
+                else if (yieldsToComfort()) { stopGoal(); return false; }
                 else { task = Task.HOME; pursuitTicks = 0; return true; }
             }
             // A slave in the open pit, or shop stock kept without a bed (the oni shop's pens), curls up where it stands at rest
@@ -1475,8 +1475,19 @@ public final class YukkuriLife {
         return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && !entity.family().mealAwaits() && needWakeCause() == null;
     }
 
+    /**
+     * A hurt kin this body can see takes it before an ordinary trip home or bed claim: the errand does not start, and the comfort
+     * goal decides on the next planning tick (it owns the roll and the session). An urgent need never yields.
+     */
+    private boolean yieldsToComfort() {
+        if (hasUrgentNeed() || !entity.woundComfort().kinToComfort()) return false;
+        entity.woundComfort().noticeNow();
+        return true;
+    }
+
     private boolean planBedClaim(boolean penned, boolean wantsRest) {
         if (penned || entity.settlement().underway() || hasUrgentNeed() || entity.social().canContinue()) return false;
+        if (yieldsToComfort()) return false;
         var bed = home.unclaimedSingleBed(wantsRest || restTime() || rainOutside() && !covered(entity.blockPosition()));
         if (bed == null) return false;
         targetBlock = bed;

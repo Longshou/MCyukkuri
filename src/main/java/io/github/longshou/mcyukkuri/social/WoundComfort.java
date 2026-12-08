@@ -295,7 +295,8 @@ public final class WoundComfort {
 
     /**
      * A hurt kin this body can see and could comfort, judged apart from this body's own ordinary errand: an errand to its own bed
-     * yields to it ({@link #plan} makes the decision and the session once the body is free). No scan clock, no roll.
+     * yields to it ({@link #plan} makes the decision and the session once the body is free). Only the injured-companion path is
+     * offered (a cowed parent has its own hesitation clock), and only a kin that does not fear this body. No scan clock, no roll.
      */
     public boolean kinToComfort() {
         if (entity.level().isClientSide || active() || cooldown > 0) return false;
@@ -303,10 +304,13 @@ public final class WoundComfort {
         String unable = unableReason(entity);
         if (unable != null && !unable.equals("licker_life_" + Behaviors.RETURN_HOME)) return false;
         return level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
-                        other -> other != entity && needReason(other) != null)
+                        other -> other != entity && needReason(other) != null && !"chastened".equals(needReason(other)))
                 .stream().anyMatch(other -> victimReason(other, true) == null && kinReason(other) == null
-                        && entity.hasLineOfSight(other));
+                        && other.life().personality().fear(entity.getUUID()) < 60 && entity.hasLineOfSight(other));
     }
+
+    /** An errand has just yielded to a hurt kin in sight: the next planning tick makes the decision. */
+    public void noticeNow() { scanWait = 0; }
 
     public String describe() {
         var candidates = entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
@@ -317,7 +321,7 @@ public final class WoundComfort {
     }
 
     /** Kin hear the last words: the next planning tick looks at the dying one (a dying body lasts only ~80 ticks). */
-    public void noticeDying() { scanWait = 0; }
+    public void noticeDying() { noticeNow(); }
 
     /** Autonomous noticing; scans a few times a second at most. */
     public boolean plan() {

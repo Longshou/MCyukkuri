@@ -128,7 +128,7 @@ public final class PresentationArbiter {
         if (TraceRecorder.mode() != TraceRecorder.Mode.OFF) traceWhy(e, want, shown);
         e.predator().observeFace(shown);
         e.playLife().observeFace(shown);
-        e.keepsake().observeFace(shown);
+        e.keepsake().observeFace(shown, bridging);
         e.life().observeUrge(shown);
         e.status().reactions().weather().observeFace(shown);
         e.status().sneeze().observeFace(shown);
@@ -201,7 +201,9 @@ public final class PresentationArbiter {
             out.add(new PresentationFit.Misfit("scope:" + want, "reason=scope enforced=" + face + " face=" + want + " form=" + e.assetId()));
         // A face a beat just declared is a new event: the hold of the face before it does not apply.
         String shownFace = face;
-        boolean fresh = !noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace));
+        String keepsake = e.keepsake().pendingDeclared();
+        boolean fresh = (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
+                || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)));
         String held = fitWatch.enforce(rules, face, physicalNow, fresh, now, out);
         bridging = !held.equals(face);
         String clip = e.getAnimationId();
