@@ -298,7 +298,7 @@ public final class Kindness extends Goal {
             contact = 0;
             if (stand == null) stand = FamilyFeedingContact.approachSpot(giver, guest);
             if (stand == null || !withinPetRange(stand)
-                    || SurfaceApproach.walkResult(giver, stand, null, .85) == SurfaceApproach.Result.BLOCKED) finished = true;
+                    || SurfaceApproach.walkResult(giver, stand, guest, .85) == SurfaceApproach.Result.BLOCKED) finished = true;
             return;
         }
         SurfaceApproach.halt(giver);

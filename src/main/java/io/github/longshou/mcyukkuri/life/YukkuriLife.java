@@ -288,8 +288,9 @@ public final class YukkuriLife {
      *  A body still walking to or resting at a warmth refuge does not nap over it: it warms first and the refuge hands it over to sleep. */
     public boolean wantsFatigueRest() {
         boolean asked = carrierRestAsked();
+        boolean encountering = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
         return !isSleeping() && !wokenByPeer() && !entity.family().stemFoodUrgent() && !temperature.active()
-                && (asked || energy <= 0 || napReady && energy <= 25 && nutrition >= 30) && canFatigueRest(asked);
+                && (asked || energy <= 0 || napReady && energy <= 25 && nutrition >= 30 && !encountering) && canFatigueRest(asked);
     }
     private boolean carrierRestAsked() { return level().getGameTime() < carrierRestUntil; }
     /** The carrier's own domain asks for the night rest on its seat: the fatigue goal takes it within {@link #CARRIER_REST_ASK} ticks. */
