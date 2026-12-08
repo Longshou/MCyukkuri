@@ -13,6 +13,7 @@
 | J7 戏弄与普通攻击区分：轻咬、拍打 | `.worktrees/wp-j7-tease` | predator tease code, predator lore clips |
 | J9 美术：dull、puff_open 重画与中性鼓腮脸（候选对比） | `.worktrees/wp-face-redraw` | standards/yukkuri-library face presets, face textures |
 | J7 叫醒复审：受惊被张望抢占、入睡时得意脸、雀跃配抿嘴（共享演出层） | `.worktrees/wp-wake-audit-fix` | src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java,src/main/java/io/github/longshou/mcyukkuri/cognition/Skills.java,src/main/java/io/github/longshou/mcyukkuri/life/NestComfort.java,standards/yukkuri-library/presentation/moments.json |
+| 美术：魔理沙辫根第五版（新思路：辫根沿用下方辫子结构） | `.worktrees/wp-braid-root-r5` | standards/yukkuri-library/characters/marisa*, body-standard hair-contact, braid sources |
 
 ## 计划与优先级（12-05）
 
