@@ -59,13 +59,21 @@
 
 - **2026-12-08 待看反馈**（动作待审合集 55 段录像，26 通过；用户逐段原话为验收标准；演出类问题按[演出准则](PERFORMANCE_RULES.md)由演出审查官复核，修复先走基建 wp-perf-schema）。通过：rain_hat_fetch、pred_tease_drop、pred_hunt_kill、pred_tease_pin、badge_confiscate、rump_dance_aq、rump_dance、rump_dance_boat_carrying、rule_breed_denied、cold_stiff_rewarm_fire、cold_stiff_stray、pred_relish_contrast、cold_stiff_reload、marisa_sumo、shore_hat_beckon、pred_range、shore_capsized、rest_aboard、hat_sever_tearful。
   - J1 表情与情绪不符：rule_breed_allowed「旁观反应失真。不应该有哭脸反应啊。不管是嫉妒还是道喜还是也想要被允许，咋会哭脸，情绪理解不到位」；rule_change_other「旁观者情绪也不太对。过于夸张或者不合适」；street_dead_end「让个路为什么会哭泣」；pet_answers「主角切换是不是不对。后面根据台词推测灵梦是主角，但是镜头跟着魔理沙。魔理沙撅着嘴唱歌，情绪表达不对，如果担心主人应该是担心神色，如果是不高兴那不应该唱歌。被叫住应该打断当前行为」；pred_fall_tend「唱歌噘嘴了，不符合情绪」；lead_walk「胆大又不稳重的流浪灵梦为什么是霸凌表情。并且表情切换突兀。那个霸凌脸规定以后只给灵胖用。这个动作我记得用在了霸凌无头饰个体和这里，要换掉。情绪表现也要修复」；arc_confess「完全和表现内容不符。」；shop_kin_room「情绪问题好像也不太对」。
+    - 已接入待试玩（arc_confess 未查，复测失败原样保留）。修法：演出数据加含义标签、程度与专属范围，闸门挡未分类与越界（wp-perf-schema 74a3eaa46、wp-entry-classes f2ebae5a6）；选脸处按起因程度降档、哭脸只给够格的起因、唱歌只在满足时、霸凌脸 `fierce` 只给灵胖、家规旁观最多不安（wp-perf-enforce 3e312d643）；主人呼唤／训斥／夸奖／问话先打断唱歌跳舞再回应，旁观按亲属／朋友／陌生与利害降强度，同刻同事件各自错开注意时刻（wp-perf-enforce-2 daca6d16a）；共享片段自带脸修正（唱歌整段满足脸、低头不带泪，wp-clip-faces 2bf401f33）。看：rule_breed_allowed、rule_change_other、street_dead_end、pet_answers、lead_walk。
   - J2 过渡与递进：cold_stiff_mined「缺乏过度，衔接突兀。明明有受冻的表情和发抖动作等不使用。从挨冻到冻僵冰封中间应该有递进关系，跳跃过大。」；cold_stiff_witness「没看出伴侣悲痛的演出，直接逃跑了。」；boat_toilet「动作衔接太生硬」。
+    - 已接入待试玩。修法：受冻→发抖受冻脸→冻僵按阶段递进、受冻反应改发抖（wp-clip-faces、wp-perf-enforce）；伴侣目击亲属死去先悲痛再逃（wp-perf-enforce-2）；帽船排便服务器与画面改读同一份 2.3 秒片段，不再每 1.4 秒弹回（wp-boat-seat ea7544824）。看：cold_stiff_mined、cold_stiff_witness、boat_toilet。
   - J3 言行一致与争抢台词：toy_contest「输了的说自己开心但是表情也不开心。真开心就笑脸，不开心就别说这种台词。保持言行一致。」；bed_contest_even「台词不对，争抢资源不等于玩耍」；food_contest「台词错误套用游乐场景，不符合争抢资源场景」；doll_contest「理由台词说“xxx的噗咕更大”，是非常愚蠢的。无异于生物说我的威胁手段更强。描述自己在做的威胁行为是逻辑上的错误。应该是威胁行为让对方感到压迫或者害怕投降屈服。」
+    - 已接入待试玩。修法：争抢威胁句不再描述自身手段、资源争抢用争抢台词、输家按表情选句、悲伤分受冻与孤单（wp-line-face 884665911）；赢家对峙后得意脸不再被压（wp-perf-enforce）。看：toy_contest、food_contest、doll_contest、bed_contest_even。
   - J4 噗咕分寸：rule_eat_caught「宠物需要素质比较低劣才会对主人噗咕，噗咕不是表达生气的惯用动作，是油库里世界观里程度很高的威胁。并且这些宠物反应需要根据数值 种族等做出差异化表现」；用户更正：「噗咕不是素质低劣专用，是威胁行为，只是嚣张者更惯常使用，对饲主使用的多是素质非常低劣之辈。」
+    - 部分接入。修法：被问话时只有素质非常低劣的宠物对主人噗咕，其余闷气；护崽挡主人只有低劣或嚣张者噗咕；噗咕不再用于生闷气（wp-perf-enforce、-2）。未做：对其他油库里噗咕按嚣张程度加权。看：rule_eat_caught。
   - J5 物理与行为：boat_toilet、rump_dance_boat「角色浮空了」（wp-boat-seat）；doll_snatch「叼在嘴里不该缩小。这类似叼小赤油，不是吃东西，不该缩小。」；pred_fledging「一直没飞，和场景描述不符」。
+    - 浮空已接入待试玩（修法：删去演出片段 12° 统一倾角上限，帽船排便／摇臀舞按批准的 38–40° 倾角绘制，抬升不再悬空，wp-boat-seat ea7544824；看 boat_toilet、rump_dance_boat）。未做：叼物缩小（doll_snatch）、雏鸟不飞（pred_fledging）。
   - J6 录像与布景：pred_range_watch「主角应该是灵梦」；doll_contest、food_contest 镜头被另一只挡住；rump_dance_boat「前面有只大的魔理沙孩子占据视野了」；shop_kin_room「场地干扰太多看不出真实反应。摄像头被墙壁挡着；布景灯笼掉落」；doll_snatch「我看不到灵梦反应。如果有多个主角可以同时录多个主角视角」；pred_tease_nip「所有的捕食种攻击录像只要第一段就好了，后面都是尸体有什么看的」；cold_stiff_negative「没看出来暖处不冻僵在哪 演示没有看出」。
+    - 部分接入（wp-demo-camera 进行中：场景可指定主角、双主角并排、避遮挡换机位、捕食种录像猎杀后 4 秒结束、画面只留时间；pred_range_watch、pet_answers、pred_tease_nip 已重录合格）。
   - J7 用户提出的新内容（先出设计）：rain_ashore「船上有粮食的时候让油库里允许搬运食物？或者允许嘴里存储一定量，并有对应的美术表现。嘴里叼着或含着食物时不能用嘴干别的。可以吐到岸上储存为堆粮或者分食等。现在上岸直接丢掉太不符合常理」；sacrifice「没有表现出多种情形。比如带着赤油转移」；kid_boat_play「可以补发抖演出。另外下雨时头上的孩子如果能进船内也需要进。如果无法容纳两只，头上的需要跳到帽檐上依偎着亲油瑟瑟发抖。在帽檐上依偎亲油瑟瑟发抖可以做成一个独立动作片段方便用。」；pred_tease_swat「看不出和普通攻击区别，独特性太低」；pred_tease_nip「感觉也没什么特点。和普通攻击差别太小」；yield_lock_lane（12-07）「生气甩发后，低落表情仅维持一瞬，不合理。这里增加一个可选的叫醒动作吧，根据数值温柔或者粗暴」。
+    - 设计已出，待用户在「待你查看」卡片 decision-j7-designs 作答（设计 `.local/refactor/designs/j7-*.md`）；叫醒前低落表情被需求提示截断的 bug 另包修（wp-wake-hold-fix）。
   - J8 命名与美术：rule_eat_struck「动作里面用了“雷暴缩身”这种描述。如果这个动作并非某些场景特有 就不要用这种指代性过强的名字，能通用就通用。」；pred_fall_tend「主角这个种族的刘海和身体好像不搭，主要是刘海边缘像是没有贴合身体好像」。
+    - 改名进行中（wp-rename-cower：`thunder_cower`→`cower`「缩身」）。未做：捕食种雏鸟刘海与身体不贴合。
 
 - **2026-12-07 试玩反馈**（运行版本 [f5b85409e](https://github.com/Longshou/MCyukkuri/commit/f5b85409e)，CI run 47672333557；试玩日志 `.local/reports/playtest-20261207-002919/`）。本轮未评：WT-06、WT-13、PD-49、HS-11、PT-12，仍待试玩。
   - H1 WT-19 `pred_play_contrast`：复测失败。「WT19演示里两只的行为没区别啊 没看到玩弄」
