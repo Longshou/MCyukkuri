@@ -9,7 +9,6 @@
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
 | 基建：包登记改本机、合入防护 | `.worktrees/wp-pkg-lite` | scripts/pkg.py, scripts/test_pkg.py, docs/TODO.md 进行中, docs/roles/lead.md, docs/roles/reviewer.md, AGENTS.md |
-| 基建：禁止清单改为工具调用钩子 | `.worktrees/wp-agent-hooks` | scripts/agent_guard.py, scripts/test_agent_guard.py, .claude/settings.json |
 | 基建：工具已知坑修复与一条命令总览 | `.worktrees/wp-tool-guards` | scripts/serve_review.py, scripts/demo_record.py, .local/tools/cc_task.py, .local/tools/lead_status.py |
 | 基建：标准改前改后对比页与待你查看页防过期 | `.worktrees/wp-compare-page` | scripts/preview.py, scripts/test_preview.py, preview/review, docs/roles/art.md |
 | 基建：导出过期检查改为指纹比对 | `.worktrees/wp-export-stamps` | scripts/export.py, scripts/export_registry.py, scripts/test_export.py, scripts/pose_client.py, exporter modules |
