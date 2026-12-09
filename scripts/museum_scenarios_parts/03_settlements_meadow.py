@@ -528,8 +528,13 @@ def _pile_cell(dx, keeper):
     return block(dx, 0, 0, f'mcyukkuri:forage_pile{{Keeper:{uuid_nbt(_PILE[keeper])},Items:[{items}]}}')
 
 
+_PILE_MOVE_ROW = re.compile(r'\[move\] \S+ #\d+ uuid=(?P<uuid>[0-9a-f-]{36}) t=(?P<t>\d+) dim=\S+ pos=(?P<x>-?\d+), -?\d+, (?P<z>-?\d+)')
+
+
 def _pile_guard_verify(log):
-    """Nothing happens while only walking past and standing beside the piles; after the take the bold keeper warns and the timid one backs away."""
+    """Nothing happens while only walking past and standing beside the piles; after the take the bold keeper warns and the timid
+    one backs away (it flees the thief directly rather than through a logged HomeTerritoryGoal yield: fleeing sets panicTicks,
+    which is what finally lets the shared FleeGoal preempt whatever errand the keeper's own LifeGoal was mid-step in)."""
     take = log.find('MCYPILE_TAKE_WEST')
     if take < 0:
         return 'missing the take marker'
@@ -539,8 +544,15 @@ def _pile_guard_verify(log):
     east = log.find('MCYPILE_TAKE_EAST')
     if east < take:
         return 'missing the east take marker after the west one'
-    if re.search(rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory offended [^\n]*pile=true', log[east:]):
+    tail = log[east:]
+    if re.search(rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory offended [^\n]*pile=true', tail):
         return 'the bold keeper answered the theft at the other keeper\'s pile'
+    rows = [m for m in _PILE_MOVE_ROW.finditer(tail) if m['uuid'] == _PILE_TXT['timid']]
+    if not rows:
+        return 'the timid keeper logged no position after the east take'
+    start = (int(rows[0]['x']), int(rows[0]['z']))
+    if not any(abs(int(m['x']) - start[0]) + abs(int(m['z']) - start[1]) >= 2 for m in rows):
+        return 'the timid keeper never moved away from the thief after the east take'
     return None
 
 
@@ -579,8 +591,7 @@ add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走
                expect=[rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory offended target={_PILE_OPERATOR} [^\n]*pile=true',
                        rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory warn target={_PILE_OPERATOR} ',
                        rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory puff target={_PILE_OPERATOR} ',
-                       rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory offended target={_PILE_OPERATOR} [^\n]*pile=true',
-                       rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory yield target={_PILE_OPERATOR} '],
+                       rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory offended target={_PILE_OPERATOR} [^\n]*pile=true'],
                forbid=[rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory (?:warn|puff|chase) ',
                        rf'\[home-claim\][^\n]* uuid={_PILE_TXT["walker"]} [^\n]*territory ']))
 

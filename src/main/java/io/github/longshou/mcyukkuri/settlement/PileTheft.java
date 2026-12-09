@@ -1,6 +1,10 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.event.HomeTerritoryGoal;
+import io.github.longshou.mcyukkuri.event.TerritoryResponse;
 import io.github.longshou.mcyukkuri.life.Expulsion;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
@@ -38,7 +42,20 @@ public final class PileTheft {
                 if (familiar) world.relate(keeper.getUUID(), actor.getUUID(), -1);
                 else {
                     boolean fights = keeper.getRandom().nextFloat() < keeper.life().personality().helpProbability(true, false);
-                    if (!fights) keeper.mind().felt(EmotionEvent.FRIGHTENED);
+                    if (!fights) {
+                        keeper.mind().felt(EmotionEvent.FRIGHTENED);
+                        // A keeper too timid to stand its ground flees the instant it notices, rather than waiting on
+                        // HomeTerritoryGoal to win the flag race against whatever errand it is already mid-step in (that
+                        // errand only yields the flags once it is itself interrupted, which plain fright does not trigger).
+                        double ratio = thief != null ? keeper.getBbWidth() / thief.getBbWidth() : 1;
+                        double courage = HomeTerritoryGoal.resolve(keeper, contact, ratio);
+                        double thiefCourage = thief == null ? Double.NaN : HomeTerritoryGoal.resolve(thief, keeper);
+                        if (TerritoryResponse.yields(keeper.family().adult(), keeper.body().weak() || keeper.body().mold() > 0,
+                                keeper.family().carry().carrying(), courage, thiefCourage)) {
+                            Performances.play(keeper, "fear.territory_yield", Facts.of("afraid"));
+                            keeper.fleeFrom(actor);
+                        }
+                    }
                     keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
                     world.relate(keeper.getUUID(), actor.getUUID(), -3);
                     if (heard.via() == Senses.Via.SAW && !keeper.inert() && (driver == null || keeper.distanceToSqr(actor) < driver.distanceToSqr(actor)))

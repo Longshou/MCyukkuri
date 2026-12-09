@@ -350,7 +350,8 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         }
     }
 
-    private static double resolve(YukkuriEntity actor, YukkuriEntity other) {
+    /** The keeper's courage against this actor (also used by {@code settlement.PileTheft} to decide an immediate flee, without waiting for this Goal to win the flag race against a running, non-interruptable life errand). */
+    public static double resolve(YukkuriEntity actor, YukkuriEntity other) {
         return resolve(actor, SocialDisposition.contact(actor, other), actor.getBbWidth() / other.getBbWidth());
     }
 
@@ -383,7 +384,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         }
     }
 
-    private static double resolve(YukkuriEntity actor, SocialDisposition.Contact contact, double ratio) {
+    public static double resolve(YukkuriEntity actor, SocialDisposition.Contact contact, double ratio) {
         var personality = actor.life().personality();
         return .55 * personality.boldness() / 100 + .20 * SocialDisposition.confidence(contact.esteem())
                 + .25 * contact.insistence() - .5 * contact.wariness()
