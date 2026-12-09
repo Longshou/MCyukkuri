@@ -29,7 +29,7 @@
     "src/main/resources/assets/mcyukkuri/models/item/icon": "663549ce1c1d"
   },
   "producers": {
-    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "eb100b393cf9ce00ba09552b4a1045acfc74c1d6"
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "5e123d2074af5512"
   },
   "ledger": {
     "path": "art/props/item-icons/provenance.json",

@@ -347,11 +347,11 @@
     "standards/yukkuri-library/tools": "28ea13d86f1e"
   },
   "producers": {
-    "alice-appearance": "9f612e9b9582a27926c1567c3edae278410d8daa",
-    "predator-assets": "d02a1ba2d995da2bc02b3ff1d30ae3b772a047bf",
-    "rare-forms": "427a11e7f5f438372ab229e395041284df5882c2",
-    "source:standards/yukkuri-library/drafts/remains/export.py": "685de4bd5a5950896824e7c60db80cc30e9a660a",
-    "subspecies": "e390dbbfc0a2ac3d4c6e2e01cca5dfe3fcb67a5d"
+    "alice-appearance": "3775ebfa9c3880dd",
+    "predator-assets": "680e1142eb7f15ae",
+    "rare-forms": "2a0d16cbdbe59162",
+    "source:standards/yukkuri-library/drafts/remains/export.py": "baa62849488c606b",
+    "subspecies": "62481183fb7f753c"
   },
   "untraced": [
     "java"

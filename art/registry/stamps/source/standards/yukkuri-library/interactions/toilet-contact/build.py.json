@@ -96,11 +96,11 @@
     "standards/yukkuri-library/interactions/toilet-contact": "880d5c1e806d"
   },
   "producers": {
-    "alice-appearance": "9f612e9b9582a27926c1567c3edae278410d8daa",
-    "motion-corrections": "6e856782265de19cac27c44b0147640aa08e7d2a",
-    "placement-fit": "7d4a6bd8080688b6fc7cf7fda5728367ea553182",
-    "predator-assets": "d02a1ba2d995da2bc02b3ff1d30ae3b772a047bf",
-    "rare-forms": "427a11e7f5f438372ab229e395041284df5882c2",
-    "subspecies": "e390dbbfc0a2ac3d4c6e2e01cca5dfe3fcb67a5d"
+    "alice-appearance": "3775ebfa9c3880dd",
+    "motion-corrections": "9de6184cfdff8142",
+    "placement-fit": "107c74b3244c1a37",
+    "predator-assets": "680e1142eb7f15ae",
+    "rare-forms": "2a0d16cbdbe59162",
+    "subspecies": "62481183fb7f753c"
   }
 }

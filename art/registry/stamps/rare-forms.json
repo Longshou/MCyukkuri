@@ -108,6 +108,6 @@
     "standards/yukkuri-library/tools": "28ea13d86f1e"
   },
   "producers": {
-    "source:standards/yukkuri-library/subspecies/rare-forms/build.py": "0f338481beaf5b42be08329893b8f6052b002f92"
+    "source:standards/yukkuri-library/subspecies/rare-forms/build.py": "fe2fb4c72d948d07"
   }
 }

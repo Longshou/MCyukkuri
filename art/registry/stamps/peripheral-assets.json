@@ -33,8 +33,8 @@
     "scripts": "f9279fb729ba"
   },
   "producers": {
-    "source:standards/yukkuri-library/drafts/care-props/build.py": "dd823ded11022c6748da0af902b0cc7ba8a205e0",
-    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "eb100b393cf9ce00ba09552b4a1045acfc74c1d6"
+    "source:standards/yukkuri-library/drafts/care-props/build.py": "96571e8252123be6",
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "5e123d2074af5512"
   },
   "ledger": {
     "path": "art/props/runtime-peripheral/provenance.json",

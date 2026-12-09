@@ -136,10 +136,9 @@
     "standards/yukkuri-library/motions/variants/lore": "7cbb9eae4339"
   },
   "producers": {
-    "braid-water-rescue": "f8cee46296f2a32d9916ba9e0ab9f0d05f07f7d8",
-    "placement-fit": "7d4a6bd8080688b6fc7cf7fda5728367ea553182",
-    "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "dc8d16a94228fab1957b68b2da4a7abb2aa4fea4",
-    "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "deb07e9f97dce2b86eb9f7f0b6fff8c03a55f21b"
+    "placement-fit": "107c74b3244c1a37",
+    "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "875d8cb9594fe07e",
+    "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "de5a23499b1ed8f9"
   },
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",

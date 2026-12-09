@@ -64,16 +64,16 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_props": "4ba4b5ba513b"
   },
   "producers": {
-    "family-assets": "c543c65acc85ab756304a87491f2a8528e17c42a",
-    "house-assets": "cb8aacfc72935bfbe82373d49d7718ea9ee21f3a",
-    "living-assets": "31f948ad1dd9fa5ac91137732ab5fd47510c6eea",
-    "peripheral-assets": "4fc4f70adcbdbb5f7cec9d748caacd9986e7500b",
-    "source:art/props/junk-headwear/build.py": "6add5952d747d8cc6add3da3ecd60750c3ce504e",
-    "source:art/props/predators/build.py": "e7e40b12090a93f6a18858389c8d54d99dc255a0",
-    "source:standards/yukkuri-library/drafts/care-expansion/build.py": "d2e8077a40290b269b232e1db0244d5998f9be19",
-    "source:standards/yukkuri-library/drafts/care-props/build.py": "dd823ded11022c6748da0af902b0cc7ba8a205e0",
-    "source:standards/yukkuri-library/drafts/care-props/large_nests.py": "1e0bff8084a65db0e0ed834f62a1d044858037f2",
-    "source:standards/yukkuri-library/drafts/consumables/build.py": "93119d0c0054b034b312eb09024d22a6ab012218",
-    "source:standards/yukkuri-library/drafts/playgrounds/build.py": "b2553695c2a44a9607d3125ebb98f608454ed075"
+    "family-assets": "3f77c6e6400ea989",
+    "house-assets": "3b31ece2acafdecf",
+    "living-assets": "aa78bc6beedd35a9",
+    "peripheral-assets": "218cec9050f63c01",
+    "source:art/props/junk-headwear/build.py": "a1df6409247bfb25",
+    "source:art/props/predators/build.py": "93930aee7921405a",
+    "source:standards/yukkuri-library/drafts/care-expansion/build.py": "4850e31ef4dde40d",
+    "source:standards/yukkuri-library/drafts/care-props/build.py": "96571e8252123be6",
+    "source:standards/yukkuri-library/drafts/care-props/large_nests.py": "3137c3f144c78e19",
+    "source:standards/yukkuri-library/drafts/consumables/build.py": "ed8a8981863ddf27",
+    "source:standards/yukkuri-library/drafts/playgrounds/build.py": "4adddf54c4025732"
   }
 }

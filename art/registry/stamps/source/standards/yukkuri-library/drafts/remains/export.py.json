@@ -65,7 +65,7 @@
     "standards/yukkuri-library/drafts/remains": "72599d40899b"
   },
   "producers": {
-    "source:standards/yukkuri-library/drafts/remains/build.py": "b6d85381bb8db6ebdb35c6b890d2e0099746bf15"
+    "source:standards/yukkuri-library/drafts/remains/build.py": "28dd82c2d8a16476"
   },
   "ledger": {
     "path": "art/source/remains/manifest.json",

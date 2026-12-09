@@ -44,7 +44,7 @@
     "standards/yukkuri-library/drafts/consumables": "f0e5602ce34b"
   },
   "producers": {
-    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "eb100b393cf9ce00ba09552b4a1045acfc74c1d6"
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "5e123d2074af5512"
   },
   "ledger": {
     "path": "art/props/consumables/manifest.json",

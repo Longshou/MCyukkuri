@@ -94,12 +94,12 @@
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/remilia": "a1a2d96ba6c0"
   },
   "producers": {
-    "alice-appearance": "9f612e9b9582a27926c1567c3edae278410d8daa",
-    "placement-fit": "7d4a6bd8080688b6fc7cf7fda5728367ea553182",
-    "predator-assets": "d02a1ba2d995da2bc02b3ff1d30ae3b772a047bf",
-    "rare-forms": "427a11e7f5f438372ab229e395041284df5882c2",
-    "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "444c7b2ad69b15598ce6e16eadfa4196114b095f",
-    "subspecies": "e390dbbfc0a2ac3d4c6e2e01cca5dfe3fcb67a5d"
+    "alice-appearance": "3775ebfa9c3880dd",
+    "placement-fit": "107c74b3244c1a37",
+    "predator-assets": "680e1142eb7f15ae",
+    "rare-forms": "2a0d16cbdbe59162",
+    "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "8a08b48f02c7ac2a",
+    "subspecies": "62481183fb7f753c"
   },
   "ledger": {
     "path": "art/source/hair-wounds/manifest.json",
