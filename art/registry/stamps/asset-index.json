@@ -43,7 +43,7 @@
     "scripts/placement_fit.py": "4c481f1df7285f6dcf14caa40ed5f632b0b14ce2",
     "scripts/pose_check.py": "857dffc670138c456ae2877431dc7a8443bec642",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
-    "scripts/pose_client.py": "42750e956144c6798978b75c84590d5f8e291e7b",
+    "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",
     "scripts/pose_worker.cjs": "9273366a3bce4f621bf3b5c9c732a8f5fc9691ea",
     "scripts/presentation_atoms_data.py": "650fc070c0023ae32f991a6af69223afb95bfcc2",
     "scripts/presentation_fit.py": "ed604f0f5e708db54a9299d0b782b5f1c0c21450",

@@ -33,12 +33,15 @@ def _stop():
                 except OSError:
                     pass
         if proc.poll() is None:
-            proc.terminate()
             try:
-                proc.wait(timeout=2)
+                proc.wait(timeout=1)
             except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait(timeout=2)
+                proc.terminate()
+                try:
+                    proc.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=2)
         code = proc.poll()
     if thread is not None and thread.is_alive():
         thread.join(timeout=1)

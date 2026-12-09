@@ -670,7 +670,9 @@ class ExportTests(unittest.TestCase):
             'for line in sys.stdin:\n'
             '    req = json.loads(line)\n'
             '    if req.get("die"):\n'
+            '        sys.stdout.close()\n'
             '        sys.stderr.write("FATAL: simulated worker crash\\n")\n'
+            '        sys.stderr.write("detail: trailing stack frame\\n")\n'
             '        sys.stderr.flush()\n'
             '        sys.exit(9)\n'
             '    if req.get("bad"):\n'
@@ -703,6 +705,7 @@ class ExportTests(unittest.TestCase):
             with self.assertRaises(RuntimeError) as err:
                 pose_client.request({'die': True})
             self.assertIn('simulated worker crash', str(err.exception))
+            self.assertIn('trailing stack frame', str(err.exception))
 
 
 if __name__ == '__main__':
