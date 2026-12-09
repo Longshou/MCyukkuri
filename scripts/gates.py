@@ -133,10 +133,10 @@ PY_TEST_NOT_CI = {
     'test_expression_geometry.py': 'reads art/source and standards/yukkuri-library/body-standard, left out of the CI checkout',
     'test_face_fit.py': 'reads standards/yukkuri-library/body-standard, left out of the CI checkout',
     'test_library_validation.py': 'reads standards/yukkuri-library/body-standard, left out of the CI checkout',
+    'test_playtest_list.py': 'reads docs/TODO.md and the main checkout .local, left out of the CI checkout',
     'test_preview.py': 'needs the machine-local ffmpeg under .local/tools/video-decode and node',
 }
 PY_TEST_OFF = {
-    'test_playtest_list.py': 'owned by the parallel wp-demo-accept package; fails on main, reported not gated',
     'test_player.py': 'needs the preview workbench built by scripts/build_preview_hub.py',
     'test_preview_hub.py': 'needs the preview workbench built by scripts/build_preview_hub.py',
 }
