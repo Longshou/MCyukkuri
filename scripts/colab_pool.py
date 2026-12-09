@@ -52,7 +52,7 @@ import headless_server as server
 REPO_URL = 'https://github.com/Longshou/MCyukkuri.git'
 DEFAULT_CLI = r'D:\uv\colab-yk.cmd'
 CLI_ENV = 'MCY_COLAB_CLI'
-POOL_VERSION = 2
+POOL_VERSION = 3  # 3: the remote runner packs each finished demo scene for an incremental download
 STATE_VERSION = 2
 
 MACHINES = {
@@ -2801,20 +2801,12 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         if done_info.get('error'):
             raise RuntimeError(f'Remote job {job_id} raised an exception:\n{done_info["error"]}')
 
-        # 3. Download result tarball and remove /content/jobs/<job_id> on VM
+        # 3. Download result tarball, then remove /content/jobs/<job_id> on VM. The job dir is kept until the
+        # download succeeded, so a failed final download can still recover its finished scenes in the finally.
         t_dl = time.monotonic()
         with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
             dl_res = run_colab('download', '-s', session_name, f'/content/jobs/{job_id}/download.tar.gz',
                                str(tar_path), check=False, env=env, timeout=300)
-            try:
-                exec_snippet(
-                    session_name,
-                    f'import json, shutil; shutil.rmtree("/content/jobs/{job_id}", ignore_errors=True); '
-                    f'print({JSON_SENTINEL!r} + "{{\\"cleaned\\": true}}")\n',
-                    timeout=15, env=env,
-                )
-            except subprocess.TimeoutExpired:
-                pass
         timings['download_s'] = round(time.monotonic() - t_dl, 2)
 
         if dl_res.returncode == 0 and tar_path.is_file():
@@ -2823,7 +2815,18 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
             target.mkdir(parents=True, exist_ok=True)
             with tarfile.open(tar_path, 'r:gz') as tar:
                 tar.extractall(target, filter='data')
+            with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+                try:
+                    exec_snippet(
+                        session_name,
+                        f'import json, shutil; shutil.rmtree("/content/jobs/{job_id}", ignore_errors=True); '
+                        f'print({JSON_SENTINEL!r} + "{{\\"cleaned\\": true}}")\n',
+                        timeout=15, env=env,
+                    )
+                except subprocess.TimeoutExpired:
+                    pass
         else:
+            job_finished = False  # the finally fetches the packed scenes and removes the VM-side job dir
             raise RuntimeError(f'Download failed for {job_id} with exit code {dl_res.returncode}')
 
         usage_after = get_usage(env=env)
