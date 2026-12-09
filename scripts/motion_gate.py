@@ -8,6 +8,27 @@ from export_registry import load
 # PoseChecks.tilt applies it to the composed root up axis; a clip that leans further on purpose declares
 # parameters.tilt_max with a one-line tilt_why in its authoring source, and the exporters carry both into runtime.
 TILT_MAX = 12
+LOOP_EPS = 1e-7
+
+
+def loop_seam(clip, bones, eps=LOOP_EPS):
+    """Offenders where a looping clip's last key does not return to its first key.
+
+    TODO loop-seam: report-only while the exported loops have known offenders
+    (cold_shiver, sukkiri_held_loop, sukkiri_mamu_loop, water_hat_grip). Fail the
+    gate once those seams are fixed.
+    """
+    if not clip['loop']:
+        return []
+    # Clips.Track applies tracks in list order, so a repeated (bone, channel) keeps the last.
+    tracks = {(bones[track['bone']], track['channel']): track['keys'] for track in clip['tracks']}
+    offenders = []
+    for (bone, channel), keys in tracks.items():
+        first, last = keys[0], keys[-1]
+        delta = max(abs(a - b) for a, b in zip(first[1:], last[1:]))
+        if delta > eps:
+            offenders.append(f'{bone}/{channel} first={first[0]:g}s last={last[0]:g}s delta={delta:g}')
+    return offenders
 
 
 def exported(root, model, name):
@@ -102,6 +123,8 @@ def check_body(root, model, name, data, clip, idle):
             failures.append(f'{name}/{model}: continuity FAIL {error}')
     else:
         print(f'{name}/{model}: continuity SKIPPED (requires Marisa braid_* clip with braid bones)', flush=True)
+    for seam in loop_seam(clip, [bone['name'] for bone in data['bones']]):
+        print(f'{name}/{model}: loop seam REPORT-ONLY {seam}', flush=True)
     for failure in failures:
         print('FAIL '+failure, flush=True)
     return bool(failures)
