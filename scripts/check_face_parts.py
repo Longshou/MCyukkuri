@@ -212,9 +212,7 @@ def _check_catalog_and_meaning(lib, presets, registry, on_disk_stems, indexed_st
                     unknown = [t for t in forbid if t not in valid_tags]
                     if unknown:
                         errs.append(f'unknown forbid tag(s): {", ".join(unknown)}')
-                    if fits == '*' and forbid:
-                        errs.append('forbid must be empty or omitted when fits is "*"')
-                    elif fits_set is not None:
+                    if fits_set is not None:
                         overlap = sorted(set(forbid) & fits_set)
                         if overlap:
                             errs.append(f'forbid overlaps fits: {", ".join(overlap)}')

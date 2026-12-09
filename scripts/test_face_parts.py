@@ -430,6 +430,40 @@ class FacePartsCheckTests(unittest.TestCase):
         self.assertEqual(worry_files, list(reversed(angry_files)))
         self.assertNotEqual(worry_files[0], worry_files[1])
 
+    def test_wildcard_parts_carry_forbid_contracts(self):
+        lib = ROOT / 'standards/yukkuri-library'
+        catalog = cfp.load_catalog(lib)['parts']
+        expected = {
+            'brow.angry_strong': {'affection', 'content', 'delight', 'eager', 'glad', 'playful', 'rapture', 'relief'},
+            'blush.flush': {'asleep', 'dead', 'dying', 'sleepy'},
+            'eye.squeeze': {'affection', 'attentive', 'composed', 'content', 'delight', 'eager', 'glad', 'plain',
+                            'playful', 'pondering', 'rapture', 'relief', 'settled'},
+            'mouth.waver': {'affection', 'content', 'delight', 'eager', 'glad', 'playful', 'rapture', 'relief'},
+        }
+        for pid, forbid in expected.items():
+            self.assertEqual(catalog[pid]['fits'], '*')
+            self.assertEqual(set(catalog[pid]['forbid']), forbid)
+        # The schema now accepts forbid on a wildcard part, and no current A face trips one.
+        findings = cfp.run(ROOT)
+        self.assertEqual([f for f in findings if f['rule'] == 'catalog-schema' and f.get('part') in expected], [])
+        self.assertEqual([f for f in findings if f['rule'] == 'part-forbidden'], [])
+
+        # A charged wildcard part can now reject an opposite face: an angry brow on the delighted happy face.
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            lib = copy_repo_expressions(base)
+            happy_path = lib / 'expressions/presets/happy.json'
+            preset = cfp.read(happy_path)
+            left, right = catalog['brow.angry_strong']['files']
+            preset['parts']['face_brow_left'] = f'expressions/parts/{left}.png'
+            preset['parts']['face_brow_right'] = f'expressions/parts/{right}.png'
+            happy_path.write_text(json.dumps(preset), encoding='utf-8')
+
+            hits = [f for f in cfp.run(base) if f['rule'] == 'part-forbidden' and f['subject'] == 'happy:brow']
+            self.assertEqual(len(hits), 1)
+            self.assertEqual(hits[0]['part'], 'brow.angry_strong')
+            self.assertIn('delight', hits[0]['detail'])
+
     def test_editing_registry_intensity_refires_part_intensity(self):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)

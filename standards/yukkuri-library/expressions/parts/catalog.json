@@ -13,6 +13,12 @@
     0,
     4
    ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "sleepy"
+   ],
    "desc": "deep two-tone red-pink 7x3 oval blush for shyness, heat or heightened excitement"
   },
   "blush.happy": {
@@ -97,6 +103,16 @@
    "intensity": [
     0,
     4
+   ],
+   "forbid": [
+    "affection",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "playful",
+    "rapture",
+    "relief"
    ],
    "desc": "strong dark angry slant (\\ /, inner low) at standard height"
   },
@@ -1041,6 +1057,21 @@
    "intensity": [
     0,
     4
+   ],
+   "forbid": [
+    "affection",
+    "attentive",
+    "composed",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "plain",
+    "playful",
+    "pondering",
+    "rapture",
+    "relief",
+    "settled"
    ],
    "desc": "tightly squeezed 1 px chevron eyes (> <); reads as flinching, crying hard, puffing or straining"
   },
@@ -2024,6 +2055,16 @@
    "intensity": [
     0,
     4
+   ],
+   "forbid": [
+    "affection",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "playful",
+    "rapture",
+    "relief"
    ],
    "desc": "1 px warm-brown wavering closed line (~); reads as shivering, restrained endurance or timid distress"
   },

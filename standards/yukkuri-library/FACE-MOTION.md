@@ -29,6 +29,7 @@
 - 读的来源：lore `recipe.json` 的片段 `faces`（`base` 预设已展开）、`interactions/toilet-contact/recipe.json`、`presentation/moments.json` 步的 `faces`、`presentation/expressions.json`。演出行里与片段自带脸完全相同的步不重复报，改片段时同提交改这些行。
 - 运行时脸不在时间线里，也按同一眼位规则检查且无基线：`presentation/transitions.json` 的 `ladders`（Java 经运行时 `presentation_fit.json` 读取）里的平静回落每对相邻脸，`FaceGate` 梯子（`gate_upper` 相邻两级与各情绪的最低一级到第一级），每个情绪过程相邻阶段（高峰→缓和→淡去→收尾）所有性格可选的脸，恢复梯子与饥饿梯子的相邻两级；`--calming` 只跑这一项，`--check` 一并跑。新增或改这些梯子要保证每对相邻脸眼位位移≤0.45、眼高变化≤0.9，或经一张闭眼脸（如鼓腮闭眼的 `cheek_puff`、闭眼含泪的 `impact_teary`）过渡。
 - 基线 `scripts/face_fit_allow.json` 记录既有违规的每条时间线每类数量，只降不升；新做或修改的时间线必须干净，改好后用 `--write-baseline` 收紧。
+- 改动某张脸用的部件或注册表 `tags`／`intensity` 属[美术与动作制作者](../../docs/roles/art.md)的工作：先跑 `scripts/face_part_impact.py` 看影响范围，交接前跑 `scripts/check_face_parts.py --check`。
 - `scripts/export.py`（`face-fit`）与 `scripts/pkg.py land`（脸或动作源改动时）自动调用。
 - 改了 `faces` 要重新导出：`<py> scripts/export.py --family motion-corrections --family moments --family ecology-expressions`（动作导出约 8～30 分钟，放后台）。
 
