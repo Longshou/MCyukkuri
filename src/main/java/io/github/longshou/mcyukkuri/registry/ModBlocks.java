@@ -87,7 +87,7 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ProduceCrateBlockEntity>> PRODUCE_CRATE_ENTITY=BLOCK_ENTITIES.register("produce_crate",
             ()->BlockEntityType.Builder.of(ProduceCrateBlockEntity::new,PRODUCE_CRATE.get()).build(null));
     public static final DeferredBlock<ForagePileBlock> FORAGE_PILE=BLOCKS.register("forage_pile",
-            ()->new ForagePileBlock(BlockBehaviour.Properties.of().strength(.3f).sound(SoundType.GRASS).noCollission().noOcclusion()
+            ()->new ForagePileBlock(BlockBehaviour.Properties.of().strength(.3f).sound(SoundType.GRASS).noCollission().noOcclusion().randomTicks()
                     .pushReaction(PushReaction.DESTROY)));
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ForagePileBlockEntity>> FORAGE_PILE_ENTITY=BLOCK_ENTITIES.register("forage_pile",
             ()->BlockEntityType.Builder.of(ForagePileBlockEntity::new,FORAGE_PILE.get()).build(null));

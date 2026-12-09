@@ -6,9 +6,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
-import io.github.longshou.mcyukkuri.mind.EmotionEvent;
-import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.settlement.PileTheft;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -121,27 +120,8 @@ final class DenRaid {
         body.species().narrate("steal");
         GameplayLog.event(body, "settlement", "den raid bite den={} item={} count={} bites={} nutrition={}",
                 den.toShortString(), loot.getItem(), loot.getCount(), bites, body.life().nutrition());
-        react(shelter);
+        PileTheft.report(level(), shelter.pile(), body);
         return true;
-    }
-
-    /** The residents who see or hear it: the ones who stand up fume and the rest are shaken; the nearest who sees the thief drives it off. */
-    private void react(ShelterBlockEntity shelter) {
-        YukkuriEntity witness = null;
-        var residents = shelter.residentIds();
-        for (var heard : Senses.witnesses(level(), body.getEyePosition(), null, Cue.DEN_RAID, body)) {
-            var resident = heard.body();
-            if (!residents.contains(resident.getUUID())) continue;
-            boolean fights = resident.getRandom().nextFloat() < resident.life().personality().helpProbability(true, false);
-            if (!fights) resident.mind().felt(EmotionEvent.FRIGHTENED);
-            if (fights) Performances.play(resident, "anger.den_raid_defend", Facts.of("mine"));
-            else Performances.play(resident, "fear.den_raided", Facts.of("afraid"));
-            resident.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, body.getUUID(), resident.blockPosition());
-            YukkuriWorldData.get(level()).relate(resident.getUUID(), body.getUUID(), -3);
-            if (heard.via() == Senses.Via.SAW && !resident.inert()
-                    && (witness == null || resident.distanceToSqr(body) < witness.distanceToSqr(body))) witness = resident;
-        }
-        if (witness != null) Expulsion.driveOff(body, witness, den);
     }
 
     /** Ends the raid; every end but a full belly keeps the body away from the den afterwards. */

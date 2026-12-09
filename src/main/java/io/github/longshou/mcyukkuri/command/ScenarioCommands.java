@@ -312,6 +312,8 @@ public final class ScenarioCommands {
                         .then(Commands.literal("pick_up").then(Commands.argument("item", EntityArgument.entity())
                                 .executes(ScenarioCommands::toolOperatorPickup)))
                         .then(Commands.literal("drop").executes(ScenarioCommands::toolOperatorDrop))
+                        .then(Commands.literal("sneak").then(Commands.argument("on", BoolArgumentType.bool())
+                                .executes(ScenarioCommands::toolOperatorSneak)))
                         .then(Commands.literal("break").then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(ScenarioCommands::toolOperatorBreak)))
                         .then(Commands.literal("leave").executes(context->toolOperator(context.getSource(),false))))
@@ -707,6 +709,14 @@ public final class ScenarioCommands {
             dropped++;
         }
         return dropped;
+    }
+
+    /** The operator holds or lets go of the sneak key, as a player sneaking at a heap would. */
+    private static int toolOperatorSneak(CommandContext<CommandSourceStack> c) {
+        var source = c.getSource();
+        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+        player.setShiftKeyDown(BoolArgumentType.getBool(c, "on"));
+        return 1;
     }
 
     private static int toolOperatorBreak(CommandContext<CommandSourceStack> c) {
