@@ -119,7 +119,8 @@ class FaceUsage {
         } else if(tree instanceof MethodInvocationTree call) {
             for(var method:methods) if(method.tree.getName().contentEquals(name(call))
                     && method.tree.getParameters().size()==call.getArguments().size()
-                    && method.tree.getReturnType()!=null && method.tree.getReturnType().toString().equals("String")) {
+                    && method.tree.getReturnType()!=null && method.tree.getReturnType().toString().equals("String")
+                    && targets(new Call(call,owner),method)) {
                 new TreeScanner<Void,Void>() {
                     @Override public Void visitReturn(ReturnTree r,Void unused) {
                         result.addAll(values(r.getExpression(),method,seen));return null;

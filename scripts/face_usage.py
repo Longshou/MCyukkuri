@@ -51,6 +51,9 @@ def emitted_faces():
             for key in ('face','aquatic_face'):
                 if key in row: usage.setdefault(row[key],set()).add('state:'+ident)
         for clip,face in data['clip_faces'].items(): usage.setdefault(face,set()).add('clip_face:'+clip)
+        # Activity rows (StateOverrides.activity) hold the faces the activity-face providers return.
+        for ident,row in data['activities'].items():
+            for step in row['rows']: usage.setdefault(step['face'],set()).add('activity:'+ident)
     return usage
 
 
