@@ -1,0 +1,126 @@
+"""Deliberate fixtures for the known-issue ledger: KNOWN vs NEW labels, the exit gate, FIXED? hints and the
+cached-baseline lookup; no game."""
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+import smoke_checks
+import smoke_known
+
+BEAT = "normal: a beat showed another face than the declared one: ['give_way_notice shown=pursed declared=surprise']"
+LEDGER = [
+    dict(id='4', scene='hat_sever_tearful', signature='a beat showed another face than the declared one', todo='face'),
+    dict(id='1', scene='factory_line', signature=r'\bLAG=fail\b', check='LAG', todo='stall'),
+    dict(id='16', scene=None, signature=None, todo='unit test reads the wrong moments.json'),
+]
+
+
+class Label(unittest.TestCase):
+    def test_a_known_signature_labels_the_scene_known(self):
+        self.assertEqual(smoke_known.label(LEDGER, 'hat_sever_tearful', [('normal: face', BEAT)]), ('KNOWN', ['4'], []))
+
+    def test_an_extra_unknown_line_makes_the_scene_new(self):
+        failures = [('normal: face', BEAT), ('missing /foo/', 'missing /foo/')]
+        self.assertEqual(smoke_known.label(LEDGER, 'hat_sever_tearful', failures),
+                         ('NEW', ['4'], [('missing /foo/', 'missing /foo/')]))
+
+    def test_a_signature_of_another_scene_does_not_make_a_failure_known(self):
+        self.assertEqual(smoke_known.label(LEDGER, 'hat_sever_tearful', [('missing /foo/', 'missing /foo/')])[0], 'NEW')
+
+    def test_report_only_entries_do_not_label_failure_lines(self):
+        self.assertEqual(smoke_known.label(LEDGER, 'factory_line', [('reason', 'LAG=fail')]), ('NEW', [], [('reason', 'LAG=fail')]))
+
+    def test_a_scene_without_entries_is_new(self):
+        self.assertEqual(smoke_known.label(LEDGER, 'night_sleep', [('r', 'anything')])[0], 'NEW')
+
+
+class ExitGate(unittest.TestCase):
+    known = dict(passed=False, new=[])
+    new = dict(passed=False, new=['missing /foo/'])
+    passed = dict(passed=True, new=[])
+
+    def test_known_failures_keep_the_gate_open(self):
+        self.assertEqual(smoke_known.exit_code([self.known, self.passed]), 0)
+
+    def test_a_new_failure_closes_the_gate(self):
+        self.assertEqual(smoke_known.exit_code([self.known, self.new]), 1)
+
+    def test_strict_closes_the_gate_on_known_failures(self):
+        self.assertEqual(smoke_known.exit_code([self.known], strict=True), 1)
+
+    def test_a_clean_run_is_zero_even_under_strict(self):
+        self.assertEqual(smoke_known.exit_code([self.passed], strict=True), 0)
+
+
+class Fixed(unittest.TestCase):
+    def test_a_passing_scene_reports_its_line_judged_entries_fixed(self):
+        self.assertEqual(smoke_known.fixed(LEDGER, 'hat_sever_tearful', True, {}), ['4'])
+
+    def test_a_failing_scene_reports_nothing_fixed(self):
+        self.assertEqual(smoke_known.fixed(LEDGER, 'hat_sever_tearful', False, {}), [])
+
+    def test_a_report_check_that_passed_reports_its_entry_fixed(self):
+        self.assertEqual(smoke_known.fixed(LEDGER, 'factory_line', True, dict(LAG='pass')), ['1'])
+
+    def test_a_report_check_that_still_fails_keeps_its_entry(self):
+        self.assertEqual(smoke_known.fixed(LEDGER, 'factory_line', True, dict(LAG='fail')), [])
+
+    def test_a_report_check_without_evidence_is_not_called_fixed(self):
+        self.assertEqual(smoke_known.fixed(LEDGER, 'factory_line', True, dict(LAG='no-evidence')), [])
+
+
+class Baseline(unittest.TestCase):
+    row = dict(checker='abc123', updated='2026-12-07 23:55:00', runs=2, passed=1,
+               reasons={'missing /foo/': 2, 'ORPHAN': 1})
+
+    def test_the_new_label_names_main_pass_count_and_matching_signature(self):
+        self.assertEqual(smoke_known.baseline_note(self.row, ['missing /foo/']),
+                         'main baseline: 1/2, same signature: yes')
+        self.assertEqual(smoke_known.baseline_note(self.row, ['missing /bar/']),
+                         'main baseline: 1/2, same signature: no')
+
+    def test_no_baseline_adds_no_note(self):
+        self.assertIsNone(smoke_known.baseline_note(None, ['missing /foo/']))
+
+    def test_the_lookup_lists_the_cached_pass_count_and_failure_signatures(self):
+        lines = smoke_known.baseline_report(self.row, 'night_sleep', 'abcdef0123456789')
+        self.assertIn('night_sleep on main abcdef012: 1/2 passed', lines[0])
+        self.assertIn('  missing /foo/ (2)', lines)
+        self.assertIn('  ORPHAN (1)', lines)
+
+    def test_the_lookup_says_so_when_the_scene_has_no_cached_row(self):
+        self.assertEqual(smoke_known.baseline_report(None, 'night_sleep', 'abcdef0123456789'),
+                         ['No cached main baseline for night_sleep at abcdef012'])
+
+
+class Counts(unittest.TestCase):
+    def test_the_summary_counts_known_and_new_scenes(self):
+        table = dict(a=dict(label='KNOWN(4)'), b=dict(label='NEW'), c=dict(label=''))
+        self.assertEqual(smoke_known.counts(table), (1, 1))
+
+
+class Ledger(unittest.TestCase):
+    def test_a_broken_signature_is_refused_when_the_ledger_loads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'smoke_known.json'
+            path.write_text(json.dumps({'issues': [dict(id='1', scene='x', signature='[', todo='t')]}), encoding='utf-8')
+            with self.assertRaises(re.error):
+                smoke_known.issues(path)
+
+    def test_the_shipped_ledger_holds_all_twenty_three_todo_items(self):
+        entries = smoke_known.issues()
+        self.assertEqual([entry['id'] for entry in entries], [str(number) for number in range(1, 24)])
+        for entry in entries:
+            self.assertTrue(entry['todo'])
+            if entry['scene'] is None:
+                self.assertIsNone(entry['signature'])
+                continue
+            self.assertTrue(entry['signature'])
+            if entry.get('check'):
+                self.assertIn(entry['check'], smoke_checks.CHECKS)
+
+
+if __name__ == '__main__':
+    unittest.main()

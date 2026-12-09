@@ -11,7 +11,7 @@
 | P0 | 水生 | PD-29 分批摆渡已接入待试玩（PD-48 `hat_ferry`） |
 | P0 | 捕食种 | 捕食种戏弄猎物 r3 已合入待试玩：轻咬 WT-22、拍打 WT-23、按住 WT-24、叼摔 WT-21、很饿直咬对照 WT-25、甜度对照 PT-12 |
 | P0 | 社会 | 佩章者聚集 TN-69 修后冒烟 2/2 通过，待试玩 |
-| P2 | 加工所 | 加工所重做（12-01 六条复测失败）；冒烟既有问题 2、3 |
+| P2 | 加工所 | 加工所重做（12-01 六条复测失败）；冒烟已知条目 2、3 |
 | P2 | 宠物 | 用户 12-05：「宠物油库里相关互动需要完善」：G10、G11 复测失败，随 F18；用户 12-04 暂停的 F16 交互链路补齐（设计 `.local/refactor/designs/pet-interactions-r2.md` 的其余延伸项与 5 项待批新链）、F18 宠物整体复测、TN-48、TN-75 |
 
 ## 玩法待办
@@ -149,33 +149,7 @@
 
 ## 冒烟发现的既有问题
 
-未顺手修好的既有问题；总负责人开包修复，修好即删，涉及玩法取舍的才交用户评判。
-
-1. 加工所 `factory_line`：预热之后约 7 tick 还有一次约 1 秒的卡顿（LAG 失败，原因未查）。
-2. 加工所后半段 `factory_back_half`：一次冒烟中魔理沙的惊惧情绪进程每 100 tick 重启、持续 1200 tick 以上（重复 `chamber_look`，疑似循环，原因未查）。
-3. `pred_perch_hunt` 偶发缺少猎杀进食后的收尾 `perch begin`（12-03 起多次；同一种子重跑结果也不同：有时吃完另选猎物不回枝，有时连猎杀都没有）：修法已接入（5d5b6574b、46ffe8e4d，本包冒烟 `pred_perch_hunt` 2/2，含种子 2297633193329332824）——追击中一次航线被拒不再落地放弃猎杀，`PerchSearch` 在没有新鲜枝时退回最近用过的两枝，场景窗 5000 tick 并接受按住／叼起致死的猎杀记录；待合入后删除本条。
-4. `hat_sever_tearful`：主线 1823c8133 上 0/3——验证器期望 `rebuff_turn_back … declared=cry`，但 `sad.rebuff_child` 的 entry（intensity 3）把 `cry` 压成 `teary_tongue`，仲裁者如实报压后的脸，修法为验证器按实际显示的脸核对或重分类该 entry。另偶发让路表情不符 `give_way_notice shown=pursed declared=surprise`（12-07 摆渡分支 50665f9e6 合入冒烟 1 次，之后同提交与主线 d40a4e263 对照均通过，归属未定；结果 `.local/smoke/colab-20261207-063129-56ea`）。
-5. `pred_nest_feeding`：主线冒烟失败，育雏喂食链没走完。12-08 复查：母亲站在 2×2 巢里 801 tick 始终不放下猎物（`deliver()` 的放下点按 1×1 巢写的），父油把场景里活着的幼猎物杀了；12-07 登记的原因是戏弄把小猎物弄死，两者是否同一问题未核（与捕食种巢包相邻，由总负责人处理）。
-6. `birth_hat_own`：出生前母亲（`153162b8…`）反复 `hop` 到船舱同一休息位约 21 次、位置不变（LOOP 失败，t=7931-8031；本包通过局 `.local/smoke/colab-20261207-234944-c686` 与主线失败日志 `.local/smoke/colab-20261207-140814-e9c1` 相同，原因未查）。
-7. `custody_death`：击杀后紧跟一次 629 ms 卡顿 tick（LAG 失败，t=7133；结果 `.local/smoke/colab-20261207-234944-c686`，未与主线对照，原因未查）。
-8. `night_sleep`：一只幼崽挤不进共享地面窝（`nest claim refused no_supported_body_space`，occupants=3），半在窝上睡，天亮被母亲叼走，没有正常醒来记录（12-08 wp-pred-nest-family 第 6 轮 `.local/smoke/colab-20261208-040641-9c45`，日志确认与该包改动无关）。
-9. `toy_contest`：`COMPLAIN_YIELD` 胜者从对峙的 `angry` 直接接 `claim("smug")`，被 `FaceGate` 压成 `pursed`（`beat=contest_won showed pursed, declared smug`，自 4d608bbd4）；已交 wp-perf-enforce 按过渡规则修。
-10. `lead_walk`：主线各基线 0 通过；主人的宠物 `lead_hurry`／`lead_relief` 被说话下限拒绝（t=7281，wp-perf-schema 冒烟发现），受惊流浪灵的回头看路径在 12-09 那轮没有跑。
-11. `rule_song_sneak`：主线也失败，旁观者抓包时的 `bystander_gulp` 在被抓宠物 `rule_gasp` 播放时被丢弃（wp-demo-digest 发现）。
-12. `kid_boat_play`：两种时序偶发（11-28 起各包都见过，12-08 wp-clip-faces 合入时复现）：船长先转向岸边、头顶孩子尚未淋湿就没有 `rain reaction`（`missing a wet rider's rain reaction`）；雷雨过后帽檐孩子在观察窗内没再开始帽檐玩耍（`did not return to brim play`）。检查器可放宽（以 `hat_cradle … fear=rain` 收尾算作反应；接受平静后任一玩耍开始）。
-13. `doll_comfort_sleep`：玩偶陪睡的脸被 `FaceGate` 压住，自 11-29 起的既有问题（原因未查）。
-14. `den_lead_away`：主线偶发失败（12-08 约 2/3 通过，失败局缺 `lead away taunt` 台词行，原因未查）。
-15. `nest_grades`：主线失败，缺 `bed settle verdict=refuse/give_in` 记录（原因未查）。
-16. 合入的 `javac_check.sh` 没拦住 `MomentTest` 读新导出演出数据的失败（wp-clip-faces 合入后 CI 才失败，wp-perf-enforce 修好测试）：查单元测试读的是哪份 `moments.json`。
-17. `hatless_scorn`：偶发 `scorn_jeer` 显示 `closed_smile`、登记 `smug`（12-09 辫子分支 1/5，主线 0/3，原因未查）。
-18. `greet_close`：初见打招呼台词随种子偶发缺失（12-09 辫子分支冒烟，原因未查）。
-19. 辫子间隙证书：主线上 `lobe_2`／`lobe_4` 超出 0.01–0.03，多数待机与奔跑混合姿态因此回退为快照（`BraidClearance`；修法待定：放宽容差或换更好的分隔平面组）。
-20. `sacrifice`：约 5% 的局护崽判定没过（一次合入冒烟失败、重跑通过），属数值区间内的真实分支还是缺陷未查。
-21. `park_wait_switch`：`wait_watch` 显示 `happy` 而不是 `sparkle`（主线同样）。
-22. `carrion`：冷淡同胞的尸臭 AVOID 没触发、`route=none`（主线 1/2）。
-23. `art/runtime-sources.json`：house-face-motion／house-carry-motion 的 `runtime_sha256` 自 bbef4b896 起漂移。
-
-
+已知的既有冒烟失败按场景、失败签名与所属待办条目登记在 [scripts/smoke_known.json](../scripts/smoke_known.json)；冒烟据此把失败标为 `KNOWN(<条目号>)` 或 `NEW`，修好即删条目。
 
 ## 流程与工具
 

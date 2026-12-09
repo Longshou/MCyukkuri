@@ -28,6 +28,7 @@ import headless_server as server
 import smoke_fate as fate
 import smoke_slots as slots
 import smoke_checks
+import smoke_known
 
 RESULTS = server.COMMON / '.local/smoke/results'
 BASELINE = server.COMMON / '.local/smoke/baseline'
@@ -358,7 +359,7 @@ def gated_problems(reports, checks=GATING_CHECKS):
             if finding['check'] in checks and finding['verdict'] == 'fail']
 
 
-def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
+def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, ledger=None, baselines=None):
     """Run one scene on the server and return a future of its result: the checks of the finished window read only the copied
     log, so they run on ``pool`` (one worker, so output stays in scene order) while the next scene's setup uses the server."""
     server.run_cmd(st, 'schedule clear mcylab:observe/loop')
@@ -447,15 +448,26 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
                                           only=scene.id)
         gating_checks = GATING_CHECKS.union(scene.smoke.get('gating_checks', ()))
         problems += gated_problems(reports, gating_checks)
+        checks = {item['check']: item['verdict'] for report in reports if report.get('scene') == scene.id
+                  for item in report['summary']}
+        label, known, unmatched = (smoke_known.label(ledger, scene.id, problems) if ledger is not None and problems
+                                   else ('', [], []))
         for _, text in problems:
             print(f'FAIL {scene.id}: {text}', flush=True)
+        if label:
+            if label == 'KNOWN':
+                print(f'KNOWN({", ".join(known)}) {scene.id}', flush=True)
+            else:
+                note = smoke_known.baseline_note((baselines or {}).get(scene.id), [reason for reason, _ in unmatched])
+                print(f'NEW {scene.id}' + (f': {note}' if note else ''), flush=True)
         if not problems:
             print(f'PASS {scene.id}: {len(scene.smoke["expect"])} expected patterns; no forbidden lines; no undeclared actor fate; '
                   f'no gating check failure ({", ".join(sorted(gating_checks))})', flush=True)
         for report in (r for r in reports if r.get('scene') == scene.id):
             print(f'REPORT {scene.id}: seed={seed} ' + ' '.join(f'{r["check"]}={r["verdict"]}' for r in report['summary']), flush=True)
         return dict(scene=scene.id, index=run_index, log=str(log), passed=not problems,
-                    seed=seed, rerun=rerun, observations=str(observations_dir / 'checks.json'),
+                    seed=seed, rerun=rerun, observations=str(observations_dir / 'checks.json'), label=label,
+                    known=known, new=[text for _, text in unmatched], checks=checks,
                     reasons=list(dict.fromkeys(reason for reason, _ in problems)), problems=[text for _, text in problems])
 
     future = pool.submit(finish)
@@ -694,7 +706,7 @@ def sprint_build(st, step=200, limit=30):
         server.sprint(st, step)
 
 
-def session(source, compile_tree, builder, scenes, args, label, stop=None):
+def session(source, compile_tree, builder, scenes, args, label, stop=None, ledger=None, baselines=None):
     """One server for ``scenes`` in order (repeats included), holding a machine-wide slot; one result per run."""
     instances = server.COMMON / '.local/smoke' if compile_tree else server.INSTANCES
     server.stop_stale(instances)
@@ -727,21 +739,32 @@ def session(source, compile_tree, builder, scenes, args, label, stop=None):
                     if reason:
                         print(f'Stopping before {scene.id}: {reason}', flush=True)
                         break
-                    futures.append(run_scene(st, scene, builder, index, run_seed(args.seed, index), pool, args.jfr))
+                    futures.append(run_scene(st, scene, builder, index, run_seed(args.seed, index), pool, args.jfr,
+                                             ledger=ledger, baselines=baselines))
             return [future.result() for future in futures]
         finally:
             server.stop(st)
 
 
 def tally(results):
-    """Per scene: runs, passes and, for each stable failure reason, the number of runs it occurred in."""
+    """Per scene: runs, passes, the KNOWN/NEW label of its failing runs, the worst verdict of each check and,
+    for each stable failure reason, the number of runs it occurred in."""
     table = {}
     for run in results:
-        row = table.setdefault(run['scene'], dict(runs=0, passed=0, reasons={}))
+        row = table.setdefault(run['scene'], dict(runs=0, passed=0, reasons={}, known=[], label='', checks={}))
         row['runs'] += 1
         row['passed'] += run['passed']
+        if run['label']:
+            row['known'] += [known for known in run['known'] if known not in row['known']]
+            row['label'] = 'NEW' if run['label'] == 'NEW' or row['label'] == 'NEW' else 'KNOWN'
+        for check, verdict in run['checks'].items():
+            if smoke_checks.RANK[verdict] > smoke_checks.RANK[row['checks'].get(check, 'pass')]:
+                row['checks'][check] = verdict
         for reason in run['reasons']:
             row['reasons'][reason] = row['reasons'].get(reason, 0) + 1
+    for row in table.values():
+        if row['label'] == 'KNOWN':
+            row['label'] += '(' + ', '.join(row['known']) + ')'
     return table
 
 
@@ -755,7 +778,11 @@ def print_table(table, title):
     print(title, flush=True)
     width = max([len(sid) for sid in table] + [5])
     for sid, row in table.items():
-        print(f'  {sid:<{width}}  {row["passed"]}/{row["runs"]} passed  {reasons_text(row["reasons"])}'.rstrip(), flush=True)
+        print(f'  {sid:<{width}}  {row["passed"]}/{row["runs"]} passed  {row.get("label", ""):<11}  {reasons_text(row["reasons"])}'.rstrip(),
+              flush=True)
+    if any('label' in row for row in table.values()):
+        known, new = smoke_known.counts(table)
+        print(f'  Known failures: {known} scene(s); NEW failures: {new} scene(s)', flush=True)
 
 
 @contextmanager
@@ -838,11 +865,20 @@ def baseline(commit, ids, args, stop=None):
                 row = dict(runs=old['runs'] + row['runs'], passed=old['passed'] + row['passed'],
                            reasons={key: old['reasons'].get(key, 0) + row['reasons'].get(key, 0)
                                     for key in old['reasons'] | row['reasons']})
-            data['scenes'][sid] = dict(checker=fate.CHECKER, updated=time.strftime('%Y-%m-%d %H:%M:%S'), **row)
+            data['scenes'][sid] = dict(checker=fate.CHECKER, updated=time.strftime('%Y-%m-%d %H:%M:%S'),
+                                       runs=row['runs'], passed=row['passed'], reasons=row['reasons'])
         pending = path.with_suffix('.tmp')
         pending.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding='utf-8')
         pending.replace(path)
     return data['scenes']
+
+
+def baseline_rows(commit):
+    """The cached main baseline row of every scene recorded for ``commit``; a lookup, no run."""
+    path = BASELINE / f'{commit}.json'
+    if commit is None or not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding='utf-8'))['scenes']
 
 
 def compare(source, args, table):
@@ -880,6 +916,7 @@ def main():
                         help='Run the merge-base of this tree with origin/main instead, topping its cached counts up to --repeat runs')
     parser.add_argument('--base-commit', help='With --baseline: this commit instead of the merge-base')
     parser.add_argument('--compare', action='store_true', help='Then top up the main baseline (only missing runs) and print branch vs main')
+    parser.add_argument('--strict', action='store_true', help='Exit non-zero on KNOWN failures too (the default lands through them)')
     parser.add_argument('--seed', type=int, default=secrets.randbits(63), help='Session seed; each run derives its own seed from it and its run index (see the trace seed log)')
     parser.add_argument('--no-wait', action='store_true', help="Refuse instead of waiting while the user's museum client runs")
     parser.add_argument('--slots', type=int, help=f'Machine-wide limit of smoke/capture servers (default {slots.SLOTS}, overridable with {slots.ENVIRONMENT})')
@@ -909,16 +946,26 @@ def main():
         fate.check_allowances(scene.smoke.get('allow_fate', ()))
     warn_smoke_drift(source, selected)
     commit, dirty = git(source, 'rev-parse', 'HEAD'), bool(git(source, 'status', '--porcelain'))
-    results = session(source, args.worktree is not None, builder, [scene for _ in range(args.repeat) for scene in selected], args, label)
+    ledger = smoke_known.issues()
+    try:
+        baselines = baseline_rows(git(source, 'rev-parse', '--verify', '--quiet', 'origin/main'))
+    except subprocess.CalledProcessError:  # a Colab job's tree can carry no main ref
+        baselines = {}
+    results = session(source, args.worktree is not None, builder, [scene for _ in range(args.repeat) for scene in selected],
+                      args, label, ledger=ledger, baselines=baselines)
     table = tally(results)
     print_table(table, f'Results {commit[:9]}{" with uncommitted changes" if dirty else ""} (fate checker {fate.CHECKER}):')
+    for sid, row in table.items():
+        for entry_id in smoke_known.fixed(ledger, sid, row['passed'] == row['runs'], row['checks']):
+            print(f'FIXED?({entry_id}) {sid}: passed without this known failure; delete the entry if it stays fixed',
+                  flush=True)
     RESULTS.mkdir(parents=True, exist_ok=True)
     record = RESULTS / f'{commit}-{time.strftime("%Y%m%d-%H%M%S")}-{secrets.token_hex(3)}.json'
     record.write_text(json.dumps(dict(commit=commit, dirty=dirty, source=str(source), checker=fate.CHECKER, repeat=args.repeat,
                                       scenes=table, runs=results), indent=2, ensure_ascii=False), encoding='utf-8')
     print(f'Results written to {record}', flush=True)
     comparison_ok = compare(source, args, table) if args.compare else True
-    return 0 if all(run['passed'] for run in results) and comparison_ok else 1
+    return smoke_known.exit_code(results, args.strict) if comparison_ok else 1
 
 
 if __name__ == '__main__':
