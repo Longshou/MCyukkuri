@@ -1044,11 +1044,12 @@ def _park_wait_switch_verify(window):
         return f'wait_impatient fired {names.count("wait_impatient")} times (expected 1): {names}'
     if not (names.index('wait_watch') < names.index('wait_impatient') < names.index('wait_give_up')):
         return f'wait_impatient beat order wrong (saw {names})'
+    # The beat's own face is what the scene asserts; the generic check above already accepts a logged T3 hold standing in for it.
     impatient = next(b for b in beats if b[0] == 'wait_impatient')
-    if impatient[1] != 'down_angry' or impatient[3] != 'wait_impatient':
+    if impatient[2] != 'down_angry' or impatient[3] != 'wait_impatient':
         return f'wait_impatient impatience beat had unexpected face/line: {impatient}'
     give_up = next(b for b in beats if b[0] == 'wait_give_up')
-    if give_up[1] != 'hmph' or give_up[3] != 'mood_bad':
+    if give_up[2] != 'hmph' or give_up[3] != 'mood_bad':
         return f'wait_impatient wait_give_up had unexpected face/line: {give_up}'
     give_up_match = re.search(rf'uuid={waiter} [^\n]*play beat=wait_give_up\b', window)
     switched = re.search(rf'uuid={waiter} [^\n]*facility session ended kind=(SLIDE|CERAMIC)[^\n]*completed=true\b', window)

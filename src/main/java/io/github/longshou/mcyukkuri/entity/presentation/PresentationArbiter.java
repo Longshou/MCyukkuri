@@ -168,7 +168,7 @@ public final class PresentationArbiter {
         for (var beat = noted.peek(); beat != null && (!bridging || now - beat.at() >= BEAT_WAIT); beat = noted.peek()) {
             noted.poll();
             String declared = declared(e, beat.face());
-            YukkuriEntity.FaceHold holder = shown.equals(declared) ? null : substitutedFor(shown, declared);
+            YukkuriEntity.FaceHold holder = shown.equals(declared) ? null : e.faceHold(shown, declared);
             GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}{}", beat.name(), shown, beat.line(), declared,
                     holder == null ? "" : " held_by=" + holder.source() + " held_face=" + holder.face());
         }
