@@ -117,6 +117,7 @@ CONNECTION_LOST_RC = 75  # streamed exec lost its websocket to the VM (the remot
 # `colab exec --timeout` counts seconds without output: a VM recording Minecraft at 5 ticks/s can take tens of
 # seconds to service a cell, so 20 s produced hundreds of rc=124 hiccups on 12-10. A hiccup is not job time.
 POLL_TIMEOUT_S = 60.0
+HICCUP_CREDIT_S = 1800.0  # most time failed polls may add back to one job's deadline; beyond it they count as job time
 # A demo must reach its first capture (Recording started) within this; its own clock starts there.
 RECORDING_WAIT_S = 1800.0
 SETUP_ATTEMPTS = 3
@@ -2713,6 +2714,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         recording_probe = ''  # the chunk tail, so a marker split across two polls is still found
         deadline = t_exec + (RECORDING_WAIT_S if job_kind == 'demo' else timeout)
         downloaded_partials = set()
+        hiccup_credit = 0.0
         done_info = None
         poll_failures = 0
         verified_at = t_exec
@@ -2761,7 +2763,11 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                     raise RuntimeError(f'Lost connection polling {job_id} on {session_name} after {poll_failures} tries (rc={rc}): {out[:400]}')
                 print(f'[colab-pool] Poll hiccup ({poll_failures}/4, rc={rc}); retrying in 5s (not counted as job time)...',
                       file=sys.stderr, flush=True)
-                deadline += time.monotonic() - attempt_started + 5.0
+                # Credit the hiccup back, but only up to HICCUP_CREDIT_S in total: a VM whose polls keep failing
+                # (3 of every 4) must still run into the job's hard upper bound instead of billing for ever.
+                credit = min(time.monotonic() - attempt_started + 5.0, HICCUP_CREDIT_S - hiccup_credit)
+                hiccup_credit += credit
+                deadline += max(credit, 0.0)
                 time.sleep(5)
                 continue
             poll_failures = 0
@@ -2848,8 +2854,18 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                     with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
                         rc, _, rescued = exec_snippet(session_name, rescue_code, timeout=POLL_TIMEOUT_S, env=env)
                     if rc == 0 and isinstance(rescued, dict):
-                        download_finished_demos(session_name, job_id, rescued.get('partial') or (), stage_dir,
-                                                extract_to, downloaded_partials, env=env)
+                        names = rescued.get('partial') or ()
+                        for attempt in (1, 2):  # the kill below removes the job dir: retry a failed download once
+                            download_finished_demos(session_name, job_id, names, stage_dir, extract_to,
+                                                    downloaded_partials, env=env)
+                            if all(name in downloaded_partials for name in names):
+                                break
+                            if attempt == 1:
+                                time.sleep(3)
+                        missing = [name for name in names if name not in downloaded_partials]
+                        if missing:
+                            print(f'[colab-pool] Finished scenes {missing} could not be downloaded from {job_id}; '
+                                  f'they are lost when the job is stopped', file=sys.stderr, flush=True)
                 except Exception as exc:  # the VM may be unreachable; the incremental downloads already landed
                     print(f'[colab-pool] Could not fetch finished scenes from {job_id} before stopping it: {exc!r}',
                           file=sys.stderr, flush=True)
