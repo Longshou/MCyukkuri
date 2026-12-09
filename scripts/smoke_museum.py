@@ -859,7 +859,8 @@ def baseline(commit, ids, args, stop=None):
             scenes = [available[sid] for turn in range(max(need.values(), default=0)) for sid in need if need[sid] > turn]
             for scene in scenes:
                 fate.check_allowances(scene.smoke.get('allow_fate', ()))
-            results = session(tree, True, builder, scenes, args, f'baseline {commit[:9]}', stop) if scenes else []
+            results = (session(tree, True, builder, scenes, args, f'baseline {commit[:9]}', stop,
+                               ledger=smoke_known.issues()) if scenes else [])
         finally:
             shutil.rmtree(tree)
         for sid, row in tally(results).items():
