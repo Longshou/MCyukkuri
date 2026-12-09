@@ -3,10 +3,12 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export as pipeline
 import export_registry as registry
 
@@ -135,6 +137,7 @@ class ExportTests(unittest.TestCase):
         response = json.dumps({'results': [{'verdict': 'pass'}]})+'\n'
         with patch.object(pipeline, 'run', return_value={'status': 'PASS'}) as export, \
              patch.object(registry, 'prepare_export'), patch.object(registry, 'finish_export'), \
+             patch.object(pipeline, '_stamp_after_pass'), \
              patch.object(pipeline.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0,
                  stdout=response*2, stderr='')) as execute:
             self.assertEqual(pipeline.motion(args, pipeline.table()), 0)
@@ -160,6 +163,7 @@ class ExportTests(unittest.TestCase):
                 '--report', str(self.root/'results.json')]
         with patch('sys.argv', argv), patch.object(pipeline, 'run', return_value={'status': 'PASS'}), \
              patch.object(registry, 'prepare_export'), patch.object(registry, 'finish_export'), \
+             patch.object(pipeline, '_stamp_after_pass'), \
              patch.object(pipeline.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0,
                  stdout=response*2, stderr='')):
             self.assertEqual(pipeline.main(), 0)
@@ -183,6 +187,7 @@ class ExportTests(unittest.TestCase):
         output = io.StringIO()
         with patch.object(pipeline, 'run', return_value={'status': 'PASS'}), \
              patch.object(registry, 'prepare_export'), patch.object(registry, 'finish_export'), \
+             patch.object(pipeline, '_stamp_after_pass'), \
              patch.object(pipeline.subprocess, 'run', side_effect=run), contextlib.redirect_stdout(output):
             self.assertEqual(pipeline.motion(args, pipeline.table()), 2)
         self.assertIn('wake/house_marisa: pose service error', output.getvalue())
@@ -302,6 +307,7 @@ class ExportTests(unittest.TestCase):
             args.check = check
             with patch.object(pipeline, 'run', return_value={'status': 'PASS'}), \
                  patch.object(registry, 'prepare_export'), patch.object(registry, 'finish_export'), \
+                 patch.object(pipeline, '_stamp_after_pass'), \
                  patch('motion_gate.body_gate', return_value=True) as gate, \
                  patch.object(pipeline.subprocess, 'run', return_value=subprocess.CompletedProcess(
                      [], 0, stdout='{"results":[]}\n', stderr='')):
@@ -445,6 +451,258 @@ class ExportTests(unittest.TestCase):
         families = registry.load(self.root/'art/catalog.json')['categories'][0]['families']
         self.assertEqual([f['id'] for f in families], ['package-a', 'package-b'])
         print('Two-package runtime + catalog Git merge: PASS (no shared aggregate edits)')
+
+    def _make_mini_exporter(self, name, script_rel, input_rel, output_rel, helper_rel=None):
+        """Create a tiny real Python exporter inside self.root that copies input -> output."""
+        if helper_rel:
+            helper = self.root/helper_rel
+            helper.parent.mkdir(parents=True, exist_ok=True)
+            helper.write_text('TAG = "v1"\n', encoding='utf-8', newline='\n')
+        inp = self.root/input_rel
+        inp.parent.mkdir(parents=True, exist_ok=True)
+        inp.write_text('hello\n', encoding='utf-8', newline='\n')
+        script = self.root/script_rel
+        script.parent.mkdir(parents=True, exist_ok=True)
+        imp = f'import sys; sys.path.insert(0, str(Path(__file__).resolve().parent)); import {Path(helper_rel).stem} as H\nTAG = H.TAG\n' if helper_rel else 'TAG = "v0"\n'
+        script.write_text(
+            'import sys\nfrom pathlib import Path\n'
+            f'{imp}'
+            f'inp = Path({input_rel!r})\nout = Path({output_rel!r})\n'
+            'want = (TAG + ":" + inp.read_text(encoding="utf-8")).encode("utf-8")\n'
+            'if "--check" in sys.argv:\n'
+            '    if not out.is_file() or out.read_bytes() != want:\n'
+            '        raise SystemExit(f"stale: {out}")\n'
+            'else:\n'
+            '    out.parent.mkdir(parents=True, exist_ok=True)\n'
+            '    out.write_bytes(want)\n',
+            encoding='utf-8', newline='\n',
+        )
+        row = pipeline.exporter(name, script_rel, [input_rel])
+        row['outputs'] = (output_rel,)
+        return row
+
+    def test_stamp_fast_path_stale_modified_and_missing_fallback(self):
+        import export_stamps as stamps
+        self.seed()
+        row_a = self._make_mini_exporter('fam-a', 'scripts/exp_a.py', 'src/a.txt', 'out/a.txt', helper_rel='scripts/helper_a.py')
+        row_b = self._make_mini_exporter('fam-b', 'scripts/exp_b.py', 'src/b.txt', 'out/b.txt')
+        rows = {'fam-a': row_a, 'fam-b': row_b}
+        report = self.root/'report.json'
+
+        # 1. Missing stamp falls back to full check (--verify), stays read-only (no stamp written).
+        (self.root/'out').mkdir(parents=True, exist_ok=True)
+        (self.root/'out/b.txt').write_text('v0:hello\n', encoding='utf-8', newline='\n')
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch('sys.argv', ['export.py', '--family', 'fam-b', '--check', '--report', str(report)]):
+            self.assertEqual(pipeline.main(), 0)
+        res = registry.load(report)[0]
+        self.assertEqual(res['status'], 'PASS')
+        self.assertIn('no stamp', res['detail'])
+        self.assertFalse((self.root/stamps.stamp_path('fam-b')).exists())
+
+        # 2. Write mode runs both exporters and writes stamps.
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch('sys.argv', ['export.py', '--family', 'fam-a', '--family', 'fam-b', '--write', '--report', str(report)]):
+            self.assertEqual(pipeline.main(), 0)
+        self.assertTrue((self.root/stamps.stamp_path('fam-a')).is_file())
+        self.assertTrue((self.root/stamps.stamp_path('fam-b')).is_file())
+
+        # 3. Untouched families PASS without invoking their exporters.
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch.object(pipeline, 'run', side_effect=AssertionError('must not invoke exporter')), \
+             patch('sys.argv', ['export.py', '--check', '--report', str(report)]):
+            self.assertEqual(pipeline.main(), 0)
+        self.assertEqual([r['status'] for r in registry.load(report)[:2]], ['PASS', 'PASS'])
+
+        # 4. Input change -> fam-a STALE naming the file, fam-b PASS; neither exporter invoked.
+        (self.root/'src/a.txt').write_text('changed\n', encoding='utf-8', newline='\n')
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch.object(pipeline, 'run', side_effect=AssertionError('must not invoke exporter')), \
+             patch('sys.argv', ['export.py', '--check', '--report', str(report)]):
+            self.assertEqual(pipeline.main(), 1)
+        by_id = {r['id']: r for r in registry.load(report)}
+        self.assertEqual(by_id['fam-a']['status'], 'STALE')
+        self.assertIn('src/a.txt', by_id['fam-a']['detail'])
+        self.assertEqual(by_id['fam-b']['status'], 'PASS')
+
+        # 5. --verify runs the real exporter and catches the same stale output (does not overwrite stamp).
+        old_stamp = (self.root/stamps.stamp_path('fam-a')).read_bytes()
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch('sys.argv', ['export.py', '--family', 'fam-a', '--verify', '--report', str(report)]):
+            self.assertEqual(pipeline.main(), 1)
+        self.assertEqual(registry.load(report)[0]['status'], 'FAIL')
+        self.assertEqual((self.root/stamps.stamp_path('fam-a')).read_bytes(), old_stamp)
+
+        # Restore input, change imported helper module -> STALE naming scripts/helper_a.py.
+        (self.root/'src/a.txt').write_text('hello\n', encoding='utf-8', newline='\n')
+        (self.root/'scripts/helper_a.py').write_text('TAG = "v2"\n', encoding='utf-8', newline='\n')
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch.object(pipeline, 'run', side_effect=AssertionError('must not invoke exporter')), \
+             patch('sys.argv', ['export.py', '--family', 'fam-a', '--check', '--report', str(report)]):
+            self.assertEqual(pipeline.main(), 1)
+        res = registry.load(report)[0]
+        self.assertEqual(res['status'], 'STALE')
+        self.assertIn('scripts/helper_a.py', res['detail'])
+
+        # Restore helper, hand-edit output -> MODIFIED naming out/a.txt without invoking exporter.
+        (self.root/'scripts/helper_a.py').write_text('TAG = "v1"\n', encoding='utf-8', newline='\n')
+        (self.root/'out/a.txt').write_text('hand edited\n', encoding='utf-8', newline='\n')
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch.object(pipeline, 'run', side_effect=AssertionError('must not invoke exporter')), \
+             patch('sys.argv', ['export.py', '--family', 'fam-a', '--check', '--report', str(report)]):
+            self.assertEqual(pipeline.main(), 1)
+        res = registry.load(report)[0]
+        self.assertEqual(res['status'], 'MODIFIED')
+        self.assertIn('out/a.txt', res['detail'])
+
+    def test_changed_write_runs_in_dependency_order_and_refreshes_stamps(self):
+        self.seed()
+        def git(*args):
+            return subprocess.check_output(['git', '-c', 'user.name=Export test', '-c',
+                'user.email=export@test.invalid', *args], cwd=self.root, stderr=subprocess.STDOUT).decode()
+        row_first = self._make_mini_exporter('producer', 'scripts/prod.py', 'src/raw.txt', 'mid/step1.txt')
+        row_mid = self._make_mini_exporter('middle', 'scripts/mid.py', 'mid/step1.txt', 'mid/step2.txt')
+        row_mid['after'] = ['producer']
+        row_last = self._make_mini_exporter('consumer', 'scripts/cons.py', 'mid/step2.txt', 'out/final.txt')
+        row_last['deps'] = ['middle']
+        rows = {'consumer': row_last, 'middle': row_mid, 'producer': row_first}
+        report = self.root/'report.json'
+
+        # Initial build + git commit.
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch('sys.argv', ['export.py', '--family', 'producer', '--family', 'middle', '--family', 'consumer',
+                                '--write', '--report', str(report)]):
+            self.assertEqual(pipeline.main(), 0)
+        git('init', '-b', 'main')
+        git('add', '.')
+        git('commit', '-m', 'Initial')
+
+        # Edit raw input -> --changed HEAD --write runs producer -> middle -> consumer in order!
+        (self.root/'src/raw.txt').write_text('updated\n', encoding='utf-8', newline='\n')
+        ran = []
+        real_run = pipeline.run
+        def spy_run(row, check, logs):
+            ran.append(row['id'])
+            return real_run(row, check, logs)
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch.object(pipeline, 'run', side_effect=spy_run), \
+             patch('sys.argv', ['export.py', '--changed', 'HEAD', '--write', '--report', str(report)]):
+            self.assertEqual(pipeline.main(), 0)
+        self.assertEqual(ran, ['producer', 'middle', 'consumer'])
+        self.assertEqual((self.root/'out/final.txt').read_text(encoding='utf-8'), 'v0:v0:v0:updated\n')
+
+        # Follow-up --check passes immediately without invoking any exporter.
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch.object(pipeline, 'run', side_effect=AssertionError('must not invoke exporter')), \
+             patch('sys.argv', ['export.py', '--check', '--report', str(report)]):
+            self.assertEqual(pipeline.main(), 0)
+
+    def test_existing_ledger_stamp_avoids_duplication_and_catches_edits(self):
+        import export_stamps as stamps
+        (self.root/'scripts').mkdir(parents=True, exist_ok=True)
+        (self.root/'scripts/exp.py').write_text('# exporter\n', encoding='utf-8', newline='\n')
+        (self.root/'src/in.json').parent.mkdir(parents=True, exist_ok=True)
+        (self.root/'src/in.json').write_text('{"x":1}\n', encoding='utf-8', newline='\n')
+        (self.root/'out/res.json').parent.mkdir(parents=True, exist_ok=True)
+        (self.root/'out/res.json').write_text('{"y":2}\n', encoding='utf-8', newline='\n')
+        prov = {
+            'inputs': {'src/in.json': hashlib.sha256((self.root/'src/in.json').read_bytes()).hexdigest()},
+            'outputs': {'out/res.json': hashlib.sha256((self.root/'out/res.json').read_bytes()).hexdigest()},
+        }
+        pipeline.write(self.root/'art/props/demo/provenance.json', prov)
+        row = pipeline.exporter('demo-ledger', 'scripts/exp.py', ['art/props/demo/', 'src/in.json'])
+        row['input_ledger'] = 'art/props/demo/provenance.json'
+
+        snap = stamps.RepoSnapshot(self.root)
+        stamp_file = stamps.write_stamp(self.root, row, snap)
+        recorded = registry.load(stamp_file)
+        # Stamp references provenance.json instead of duplicating src/in.json and out/res.json hashes.
+        self.assertEqual(recorded['ledger']['path'], 'art/props/demo/provenance.json')
+        self.assertNotIn('src/in.json', recorded['inputs'].get('files', {}))
+        self.assertNotIn('out/res.json', recorded['outputs'].get('files', {}))
+        self.assertEqual(stamps.check_stamp(self.root, row, snap)[0], 'PASS')
+
+        # Changing a ledger input -> STALE naming src/in.json.
+        (self.root/'src/in.json').write_text('{"x":2}\n', encoding='utf-8', newline='\n')
+        snap.refresh()
+        status, detail = stamps.check_stamp(self.root, row, snap)
+        self.assertEqual(status, 'STALE')
+        self.assertIn('src/in.json', detail)
+
+        # Restoring input and hand-editing a ledger output -> MODIFIED naming out/res.json.
+        (self.root/'src/in.json').write_text('{"x":1}\n', encoding='utf-8', newline='\n')
+        (self.root/'out/res.json').write_text('{"y":99}\n', encoding='utf-8', newline='\n')
+        snap.refresh()
+        status, detail = stamps.check_stamp(self.root, row, snap)
+        self.assertEqual(status, 'MODIFIED')
+        self.assertIn('out/res.json', detail)
+
+    def test_stamp_files_registered_as_exporter_written_for_resolve_generated(self):
+        import export_stamps as stamps
+        main_stamp = stamps.stamp_path('living-assets')
+        src_stamp = stamps.stamp_path(pipeline.HAIR_WOUNDS_BUILD)
+        lore_stamp = stamps.stamp_path('life')
+        self.assertEqual(pipeline.output_owners([main_stamp]), {'living-assets': [main_stamp]})
+        self.assertEqual(pipeline.output_owners([src_stamp]), {pipeline.HAIR_WOUNDS_BUILD: [src_stamp]})
+        self.assertTrue(pipeline.declared(main_stamp, ['living-assets']))
+        self.assertTrue(pipeline.declared(src_stamp, [pipeline.HAIR_WOUNDS_BUILD]))
+        self.assertTrue(pipeline.declared(lore_stamp, ['motion-corrections']))
+        self.assertFalse(pipeline.declared(main_stamp, ['badges']))
+
+    def test_hair_wounds_declares_java_and_pose_js_inputs(self):
+        rows = pipeline.table()
+        for path in (
+            'src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java',
+            'src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java',
+            'preview/review/pose.js',
+            'src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json',
+            'src/main/resources/assets/mcyukkuri/textures/entity/reimu/neutral.png',
+        ):
+            self.assertIn(pipeline.HAIR_WOUNDS_BUILD, pipeline.affected(rows, [path]), path)
+
+    def test_pose_client_restarts_killed_worker_and_reports_stderr_on_second_death(self):
+        import pose_client
+        import sys
+        # Mini Python echo worker supporting --serve; dies on {"die": true} with a stderr marker.
+        worker = self.root/'fake_pose.py'
+        worker.write_text(
+            'import json, sys\n'
+            'for line in sys.stdin:\n'
+            '    req = json.loads(line)\n'
+            '    if req.get("die"):\n'
+            '        sys.stderr.write("FATAL: simulated worker crash\\n")\n'
+            '        sys.stderr.flush()\n'
+            '        sys.exit(9)\n'
+            '    if req.get("bad"):\n'
+            '        print(json.dumps({"error": "bad request"}), flush=True)\n'
+            '        continue\n'
+            '    print(json.dumps({"ok": True, "pid": __import__("os").getpid()}), flush=True)\n',
+            encoding='utf-8', newline='\n',
+        )
+        pose_client._stop()
+        self.addCleanup(pose_client._stop)
+        with patch.object(pose_client, 'java_command', return_value=[sys.executable, str(worker)]):
+            first = pose_client.request({'ping': 1})
+            pid1 = first['pid']
+            # Kill worker between calls -> detected before write, restarted once, succeeds.
+            pose_client._server.kill()
+            pose_client._server.wait()
+            second = pose_client.request({'ping': 2})
+            self.assertNotEqual(second['pid'], pid1)
+            # Simulate OSError [Errno 22] at write while poll() still looks alive -> restarted once, succeeds.
+            pid2 = second['pid']
+            with patch.object(pose_client._server.stdin, 'write', side_effect=OSError(22, 'Invalid argument')):
+                third = pose_client.request({'ping': 3})
+            self.assertNotEqual(third['pid'], pid2)
+            # Application-level error does NOT kill or restart the worker.
+            pid3 = third['pid']
+            with self.assertRaisesRegex(ValueError, 'bad request'):
+                pose_client.request({'bad': True})
+            self.assertEqual(pose_client.request({'ping': 4})['pid'], pid3)
+            # Worker that dies twice raises RuntimeError with its stderr tail (never bare OSError).
+            with self.assertRaises(RuntimeError) as err:
+                pose_client.request({'die': True})
+            self.assertIn('simulated worker crash', str(err.exception))
 
 
 if __name__ == '__main__':

@@ -10,6 +10,8 @@ import subprocess
 import sys
 import time
 from export_registry import load as read, save as write, shared_checkout
+from export_stamps import (READONLY_ROWS, RepoSnapshot, STAMP_DIR, check_stamp,
+                           stamp_path, write_stamp)
 import headless_server as server
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,11 +30,15 @@ def exporter(ident, path, sources, deps=(), check=('--check',), args=(), note=''
 TABLE = [
     exporter('library-validation', 'standards/yukkuri-library/validate.py', ['standards/yukkuri-library/']),
     exporter('rounded', 'scripts/export_rounded_runtime.py', ['standards/yukkuri-library/body-standard/'], check=None),
-    exporter('placement-fit', 'scripts/export_placement_fit.cjs', ['standards/yukkuri-library/presentation/placement-fit/', 'src/main/resources/assets/mcyukkuri/yukkuri/']),
+    exporter('placement-fit', 'scripts/export_placement_fit.cjs', ['standards/yukkuri-library/presentation/placement-fit/', 'src/main/resources/assets/mcyukkuri/yukkuri/', 'standards/yukkuri-library/subspecies/rare-forms/recipe.json']),
     exporter('motion-corrections', 'scripts/export_motion_corrections.py', ['standards/yukkuri-library/motions/', 'art/source/motion-corrections/',
              'standards/yukkuri-library/interactions/braid-water-rescue/', 'standards/yukkuri-library/interactions/marisa-hat-vessel/',
-             'standards/yukkuri-library/interactions/aquatic-marisa-hat/', 'scripts/motion_compile_cache.py',
-             'scripts/placement_fit.py', 'src/main/resources/assets/mcyukkuri/textures/entity/',
+             'standards/yukkuri-library/interactions/aquatic-marisa-hat/', 'standards/yukkuri-library/interactions/toilet-contact/recipe.json',
+             'standards/yukkuri-library/expressions/registry.json',
+             'standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py',
+             'scripts/motion_compile_cache.py', 'scripts/placement_fit.py',
+             'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/textures/entity/',
+             'src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json',
              'src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json',
              'src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json',
              'src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json',
@@ -41,7 +47,10 @@ TABLE = [
     exporter('braid-water-rescue', 'standards/yukkuri-library/interactions/braid-water-rescue/author.py', ['standards/yukkuri-library/interactions/braid-water-rescue/'], ['placement-fit'], check=None),
     exporter('hat-interactions', 'scripts/export_hat_interactions.py', ['art/source/hat-interactions/'], ['placement-fit'], check=None),
     exporter('rounded-attachments', 'scripts/export_rounded_attachments.py', ['standards/yukkuri-library/body-standard/'], check=None),
-    exporter('wound-surfaces', 'scripts/export_wound_surfaces.cjs', ['art/source/standard-runtime/', 'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json']),
+    exporter('wound-surfaces', 'scripts/export_wound_surfaces.cjs', ['art/source/standard-runtime/', 'art/props/body-wounds/',
+             'standards/yukkuri-library/ecology/body-wounds/approval.json', 'scripts/rounded_wound_surface.cjs',
+             'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json',
+             'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json']),
     exporter('rounded-wounds', 'scripts/rounded_wound_surface.cjs', ['art/source/rounded-runtime/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json'], check=None),
     exporter('subspecies-wounds', 'scripts/export_subspecies_wounds.cjs', ['art/source/subspecies-runtime/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json'], check=None),
     exporter('subspecies', 'scripts/export_subspecies.py', ['standards/yukkuri-library/subspecies/deficient/'], check=('--check-textures',), args=('--textures-only',), note='Exports and checks textures only, preserving selected geometry.'),
@@ -58,7 +67,7 @@ TABLE = [
     exporter('bean-assets', 'scripts/export_bean_assets.py', ['standards/yukkuri-library/subspecies/deficient/'], check=None),
     exporter('living-assets', 'scripts/export_living_assets.py', ['art/props/care-facilities/']),
     exporter('family-assets', 'scripts/export_family_assets.py', ['art/props/family-life/', 'standards/yukkuri-library/motions/procedural/']),
-    exporter('house-assets', 'scripts/export_house_assets.py', ['art/props/house-care/']),
+    exporter('house-assets', 'scripts/export_house_assets.py', ['art/props/house-care/', 'art/props/runtime-peripheral/recipe.json']),
     exporter('peripheral-assets', 'scripts/export_peripheral_assets.py', ['art/props/runtime-peripheral/']),
     exporter('pet-goods-icons', 'scripts/export_pet_goods_icons.py', ['art/props/pet-goods/']),
     exporter('supply-icons', 'scripts/export_supply_icons.py', ['art/props/supply-icons/']),
@@ -70,7 +79,7 @@ TABLE = [
     exporter('ecology-expressions', 'scripts/export_ecology_expressions.py', [
         'standards/yukkuri-library/expressions/', 'standards/yukkuri-library/character_appearance.py',
         'standards/yukkuri-library/tools/face_palette.py', 'scripts/check_face_parts.py',
-        'scripts/face_parts_allow.json', 'art/source/ecology/',
+        'scripts/face_parts_allow.json', 'art/source/ecology/', 'art/source/remains/',
     ]),
     exporter('adult-states', 'scripts/export_adult_states.py', ['standards/yukkuri-library/drafts/rapem-alice/']),
     exporter('alice-appearance', 'scripts/export_alice_appearance.py', ['standards/yukkuri-library/body-standard/features/alice-hakkei/']),
@@ -80,7 +89,11 @@ TABLE = [
     exporter('runtime-models', 'scripts/export_runtime_models.py', ['art/source/standard-runtime/'], check=None, note='Legacy seven-model recipe; refuses current rounded selections.'),
     exporter('moments', 'scripts/export_moments.py', ['standards/yukkuri-library/presentation/moments.json', 'standards/yukkuri-library/presentation/holds.json', 'standards/yukkuri-library/presentation/state_overrides.json', LORE+'/recipe.json',
         'standards/yukkuri-library/presentation/emotions.json', 'standards/yukkuri-library/presentation/transitions.json',
-        'standards/yukkuri-library/expressions/registry.json', 'standards/yukkuri-library/motions/tiers.json', 'scripts/presentation_fit.py'], ['ecology-expressions']),
+        'standards/yukkuri-library/presentation/names.json',
+        'standards/yukkuri-library/expressions/registry.json', 'standards/yukkuri-library/motions/tiers.json', 'scripts/presentation_fit.py',
+        'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
+        'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',
+        'src/main/resources/assets/mcyukkuri/textures/emote/emotes.json'], ['ecology-expressions']),
     exporter('ecology-audio', 'scripts/build_ecology_audio.py', ['art/audio/ecology/']),
     exporter('house-ecology', 'art/source/house-ecology-presentation/build.mjs', ['art/source/house-ecology-presentation/']),
     exporter('prop-mesh-lint', 'scripts/check_prop_meshes.py', [
@@ -169,11 +182,15 @@ TABLE += [exporter('source:'+p, p, [Path(p).parent.as_posix()+'/']) for p in [
 # The growing stem and the stem kept on remains: read-only clearance check of their shared geometry.
 STEM_GROWTH = 'art/props/family-life/stem_growth.py'
 TABLE.append(exporter('source:'+STEM_GROWTH, STEM_GROWTH, ['art/props/family-life/', 'standards/yukkuri-v1/components/common/stem.json',
-             'standards/yukkuri-library/drafts/remains/recipe.json', 'src/main/resources/assets/mcyukkuri/yukkuri/'],
+             'standards/yukkuri-v1/profiles/growth.json',
+             'standards/yukkuri-library/drafts/remains/recipe.json', 'src/main/resources/assets/mcyukkuri/yukkuri/',
+             'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
+             'standards/yukkuri-library/motions/variants/lore/preview.py',
+             'standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json'],
              note='Clearance check only; writes nothing.'))
 # Menu and shop GUI atlas: its grade chips read the locked badge palettes.
 SHOP_UI = 'art/props/ui/author_shop_ui.py'
-TABLE.append(exporter('source:'+SHOP_UI, SHOP_UI, ['art/props/ui/', 'art/props/badges/author_badges.py'],
+TABLE.append(exporter('source:'+SHOP_UI, SHOP_UI, ['art/props/ui/', 'art/props/badges/author_badges.py', 'art/props/badges/badge_handbook.png'],
              note='Writes the shop/menu GUI atlas and its runtime copy.'))
 # Junk headwear: three props seated on every runtime form with its accessory hidden, plus the item icon.
 JUNK_HEADWEAR = 'art/props/junk-headwear/build.py'
@@ -197,7 +214,7 @@ DEFICIENT_OWNED = ('art/source/subspecies-runtime/', ASSET_ROOT+'yukkuri/', ASSE
                    PRESENTATION_ROOT+'subspecies.json', PRESENTATION_ROOT+'body_geometry.json', 'art/source/rounded-runtime/',
                    'standards/yukkuri-library/subspecies/deficient/')
 LORE_EXPORTED = (PRESENTATION_ROOT+'motion_corrections.json', PRESENTATION_ROOT+'live_birth_pose.json',
-                 PRESENTATION_ROOT+'side_profile.json', PRESENTATION_ROOT+'braid_rescue.json',
+                 PRESENTATION_ROOT+'side_profile.json',
                  'art/source/motion-corrections/manifest.json')
 # Generated files each exporter writes, relative to the repository root; a trailing '/' covers a directory.
 # `export.py` owns this map so `pkg.py land` can tell an exporter-written conflict (take main's side, re-run these
@@ -227,6 +244,7 @@ OUTPUTS = {
     'marisa-deficient': DEFICIENT_OWNED,
     'bean-assets': ('art/source/standard-runtime/', 'standards/yukkuri-library/subspecies/deficient/hair-fit-manifest.json'),
     'living-assets': (ASSET_ROOT+'models/block/', ASSET_ROOT+'models/item/', ASSET_ROOT+'blockstates/', ASSET_ROOT+'textures/block/',
+                      PRESENTATION_ROOT+'living.json',
                       DATA_ROOT+'recipe/', DATA_ROOT+'advancement/recipes/misc/', 'art/props/care-facilities/provenance.json'),
     'family-assets': (PRESENTATION_ROOT+'family.json', 'art/props/family-life/provenance.json'),
     'house-assets': (ASSET_ROOT+'models/block/', ASSET_ROOT+'models/item/', ASSET_ROOT+'blockstates/', DATA_ROOT+'recipe/',
@@ -250,14 +268,14 @@ OUTPUTS = {
                     'art/props/factory-machines/', 'art/props/factory-items/', 'art/structures/human-world/factory-exports.json'),
     'dialogue': (ASSET_ROOT+'lang/', ASSET_ROOT+'dialogue/', ASSET_ROOT+'sounds.json', ASSET_ROOT+'sounds/voice/'),
     'ecology-expressions': (ASSET_ROOT+'textures/entity/', PRESENTATION_ROOT+'face_library.json'),
-    'adult-states': ('art/source/adult-states/', ASSET_ROOT+'textures/effects/', ASSET_ROOT+'textures/entity/'),
+    'adult-states': ('art/source/adult-states/', PRESENTATION_ROOT+'adult_states.json', ASSET_ROOT+'textures/effects/', ASSET_ROOT+'textures/entity/'),
     'alice-appearance': (ASSET_ROOT+'textures/entity/', 'art/source/adult-states/', 'art/source/rounded-runtime/',
                          'standards/yukkuri-library/assembled/alice/'),
     'hat-damage': (PRESENTATION_ROOT+'hat_damage.json', ASSET_ROOT+'yukkuri_props/', ASSET_ROOT+'models/item/accessory_shard.json',
                    ASSET_ROOT+'textures/props/'),
     'house-face-motion': ('art/source/standard-runtime/', ASSET_ROOT+'yukkuri/'),
     'house-carry-motion': ('art/source/standard-runtime/', ASSET_ROOT+'yukkuri/'),
-    'moments': (PRESENTATION_ROOT+'moments.json', PRESENTATION_ROOT+'presentation_fit.json'),
+    'moments': (PRESENTATION_ROOT+'moments.json', PRESENTATION_ROOT+'holds.json', PRESENTATION_ROOT+'state_overrides.json', PRESENTATION_ROOT+'presentation_fit.json'),
     'ecology-audio': ('art/audio/ecology/', ASSET_ROOT+'sounds/ecology/', ASSET_ROOT+'sounds.json'),
     'house-ecology': (PRESENTATION_ROOT+'house_ecology.json',),
     'runtime-models': ('art/source/standard-runtime/',),
@@ -304,17 +322,126 @@ TOILET = 'standards/yukkuri-library/interactions/toilet-contact'
 INPUT_LEDGERS = {key: 'art/props/'+folder+'/provenance.json' for key, folder in [
     ('family-assets', 'family-life'), ('living-assets', 'care-facilities'),
     ('peripheral-assets', 'runtime-peripheral'), ('pet-goods-icons', 'pet-goods'), ('supply-icons', 'supply-icons'),
-    ('item-icons', 'item-icons')]}
+    ('item-icons', 'item-icons'), ('source:'+JUNK_HEADWEAR, 'junk-headwear')]}
 # Exporters built on the block-prop kit: its ramps come from the item-icon source and extrusions read the icon snapshots.
-BLOCK_KIT_READERS = {'peripheral-assets', *['source:standards/yukkuri-library/drafts/'+p+'/build.py'
-                                            for p in ('care-props', 'care-expansion', 'consumables')]}
+BLOCK_KIT_READERS = {'peripheral-assets', 'source:art/props/family-life/export_shed_stem.py',
+                     'source:standards/yukkuri-library/drafts/care-props/large_nests.py',
+                     *['source:standards/yukkuri-library/drafts/'+p+'/build.py'
+                       for p in ('care-props', 'care-expansion', 'consumables', 'playgrounds')]}
 # Builders outside care-props that author with its round kit and designs (toys.py, shapes.py; small.py).
 CARE_PROP_READERS = {'source:standards/yukkuri-library/drafts/'+p+'/build.py' for p in ('care-expansion', 'consumables')}
+HAIR_WOUNDS_BUILD = 'source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py'
+HAIR_WOUNDS_SELECT = 'source:standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py'
+HAIR_WOUNDS_EXTRA_SOURCES = [
+    'standards/yukkuri-library/drafts/body-marks/cavity.cjs',
+    'standards/yukkuri-library/drafts/body-marks/recipe.json',
+    'standards/yukkuri-library/drafts/body-marks/preview.py',
+    'standards/yukkuri-library/drafts/body-marks/export_wounds.py',
+    'standards/yukkuri-library/drafts/body-marks/surface.cjs',
+    'standards/yukkuri-library/runtime/render.js',
+    'standards/yukkuri-library/body-standard/features/deibu-mature/author.py',
+    'standards/yukkuri-library/subspecies/rare-forms/recipe.json',
+    'src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java',
+    'src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java',
+    'src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java',
+    'src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java',
+    'src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java',
+    'src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java',
+    'preview/review/pose.js',
+    PRESENTATION_ROOT+'placement_fit.json',
+    ASSET_ROOT+'yukkuri/reimu.json',
+    ASSET_ROOT+'yukkuri/marisa.json',
+    ASSET_ROOT+'textures/entity/reimu/',
+    ASSET_ROOT+'textures/entity/marisa/',
+    'wiki/art-references/ehentai/images/EH16/008.webp',
+    'wiki/hakkei-reference/world/rules.md',
+    'wiki/hakkei-reference/lore/species/alice/README.md',
+    'wiki/hakkei-reference/lore/species/chen/README.md',
+    'wiki/hakkei-reference/lore/entities-sources.md',
+]
+EXTRA_SOURCE_INPUTS = {
+    HAIR_WOUNDS_BUILD: HAIR_WOUNDS_EXTRA_SOURCES,
+    HAIR_WOUNDS_SELECT: [
+        'standards/yukkuri-library/drafts/body-marks/recipe.json',
+        PRESENTATION_ROOT+'placement_fit.json',
+        ASSET_ROOT+'yukkuri/',
+    ],
+    'source:'+TOILET+'/build.py': [
+        ASSET_ROOT+'yukkuri/', PRESENTATION_ROOT+'placement_fit.json',
+        PRESENTATION_ROOT+'motion_corrections.json', 'scripts/placement_fit.py',
+    ],
+    'source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py': [
+        ASSET_ROOT+'yukkuri/', PRESENTATION_ROOT+'body_geometry.json', PRESENTATION_ROOT+'family.json',
+        'standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json',
+        'standards/yukkuri-library/presentation/placement-fit/recipe.json', 'scripts/placement_fit.py',
+    ],
+    'source:standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py': [
+        ASSET_ROOT+'yukkuri/marisa.json', 'standards/yukkuri-library/presentation/placement-fit/recipe.json',
+        'scripts/placement_fit.py',
+    ],
+    'source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py': [
+        ASSET_ROOT+'yukkuri/marisa.json', 'standards/yukkuri-library/presentation/placement-fit/recipe.json',
+        'standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json',
+        'standards/yukkuri-library/motions/variants/lore/preview.py', 'scripts/placement_fit.py',
+        PRESENTATION_ROOT+'placement_fit.json', PRESENTATION_ROOT+'motion_corrections.json',
+        PRESENTATION_ROOT+'living.json', PRESENTATION_ROOT+'braid_rescue.json',
+    ],
+    'source:standards/yukkuri-library/subspecies/rare-forms/build.py': [
+        'art/source/rounded-runtime/', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/',
+        PRESENTATION_ROOT+'placement_fit.json', 'standards/yukkuri-library/tools/face_palette.py',
+    ],
+    'source:standards/yukkuri-library/drafts/remains/build.py': [
+        'standards/yukkuri-library/drafts/body-marks/hair-wounds/dry_face.py',
+        'standards/yukkuri-library/tools/face_palette.py',
+        'standards/yukkuri-library/expressions/presets/',
+        ASSET_ROOT+'yukkuri/', PRESENTATION_ROOT+'living.json', PRESENTATION_ROOT+'subspecies.json',
+    ],
+    'source:standards/yukkuri-library/expressions/derived/faces.py': [
+        'standards/yukkuri-library/tools/face_palette.py', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/',
+    ],
+    'source:standards/yukkuri-library/ecology/house-nest/build.py': [
+        'art/props/runtime-peripheral/selected/house_egg/',
+    ],
+    'source:standards/yukkuri-library/ecology/house-repellent/build.py': [
+        'art/props/item-icons/household_guard.png',
+    ],
+    'source:art/props/family-life/export_shed_stem.py': [
+        'art/registry/runtime/family_stem.json', 'standards/yukkuri-v1/components/common/stem.json',
+    ],
+    'source:art/props/family-life/fit_stem.py': [
+        'standards/yukkuri-v1/components/common/stem.json', 'standards/yukkuri-v1/profiles/growth.json',
+        ASSET_ROOT+'yukkuri/', PRESENTATION_ROOT+'motion_corrections.json',
+        'standards/yukkuri-library/motions/variants/lore/preview.py',
+        'standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json',
+    ],
+    'source:art/props/body-marks/core_filling.py': [
+        'standards/yukkuri-library/expressions/derived/faces.py',
+        'standards/yukkuri-library/tools/face_palette.py',
+    ],
+    'source:art/props/predators/build.py': [
+        'standards/yukkuri-library/subspecies/predator/assembled/',
+        'standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py',
+        'standards/yukkuri-library/drafts/care-props/', 'art/props/palette.json',
+    ],
+    'source:standards/yukkuri-library/ecology/wild-shelters/build.py': [
+        'standards/yukkuri-library/drafts/care-props/', 'art/props/palette.json',
+        'src/main/java/io/github/longshou/mcyukkuri/client/ShelterRenderer.java',
+    ],
+}
 
 
 def table():
     rows = [dict(row, sources=list(row['sources']), after=list(row.get('after', []))) for row in TABLE]
     for row in rows:
+        if row['id'] == 'source:standards/yukkuri-library/drafts/body-marks/export_wounds.py':
+            # Only reads parent recipe/preview/self; excluding hair-wounds/ avoids unrelated churn.
+            row['sources'] = [
+                'standards/yukkuri-library/drafts/body-marks/recipe.json',
+                'standards/yukkuri-library/drafts/body-marks/preview.py',
+                'standards/yukkuri-library/drafts/body-marks/export_wounds.py',
+            ]
+        if row['id'] in EXTRA_SOURCE_INPUTS:
+            row['sources'].extend(EXTRA_SOURCE_INPUTS[row['id']])
         if row['id'] in MODEL_READERS:
             row['sources'].append('src/main/resources/assets/mcyukkuri/yukkuri/')
             row['after'] += MODEL_OWNERS
@@ -324,6 +451,10 @@ def table():
             row['after'].append('rounded-attachments')
         if row['id'] == 'source:standards/yukkuri-library/drafts/remains/build.py':
             row['after'] += MODEL_OWNERS
+        if row['id'] == HAIR_WOUNDS_BUILD:
+            row['after'] += MODEL_OWNERS+['placement-fit', 'ecology-expressions', 'motion-corrections']
+        if row['id'] == HAIR_WOUNDS_SELECT:
+            row['after'] += MODEL_OWNERS+['placement-fit', HAIR_WOUNDS_BUILD]
         if row['id'] == 'source:art/props/body-marks/core_filling.py':
             row['sources'].append('standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json')
         if row['id'] == 'source:'+JUNK_HEADWEAR:
@@ -332,7 +463,8 @@ def table():
             row['after'] += MODEL_OWNERS+['placement-fit', 'motion-corrections']
         if row['id'] in BLOCK_KIT_READERS:
             row['sources'] += ['standards/yukkuri-library/drafts/block-props/', 'standards/yukkuri-library/drafts/item-icons/',
-                               'art/props/item-icons/']
+                               'art/props/item-icons/', 'standards/yukkuri-library/drafts/operation-tools/icons.py',
+                               'standards/yukkuri-library/drafts/care-props/supplies.py', 'art/props/palette.json']
             row['after'].append('source:'+ITEM_ICONS)
         if row['id'] in CARE_PROP_READERS:
             row['sources'].append('standards/yukkuri-library/drafts/care-props/')
@@ -359,6 +491,14 @@ def table():
 def ordered(rows, selected, dependencies=True):
     result, visiting = [], set()
     chosen = set(selected)
+    if dependencies:
+        stack = list(selected)
+        while stack:
+            ident = stack.pop()
+            for dep in rows[ident]['deps']:
+                if dep not in chosen:
+                    chosen.add(dep)
+                    stack.append(dep)
     def visit(ident):
         if ident in visiting:
             raise ValueError('Dependency cycle: '+ident)
@@ -398,13 +538,32 @@ def affected(rows, files):
         selected |= more
 
 
+def _stamp_owner(path):
+    """Return exporter id when path is a per-family stamp file under STAMP_DIR, else None."""
+    prefix = STAMP_DIR + '/'
+    if not (path.startswith(prefix) and path.endswith('.json')):
+        return None
+    rest = path.removeprefix(prefix).removesuffix('.json')
+    return 'source:' + rest.removeprefix('source/') if rest.startswith('source/') else rest
+
+
+def _pure_lore_families():
+    cfg = read(ROOT/LORE/'recipe.json')
+    return [name for name, data in cfg['export_families'].items()
+            if not data.get('birth_pose') and not data.get('side_profile')]
+
+
 def output_owners(paths):
     """Exporter ids for these generated paths, each with the paths it answers for. A path no exporter writes is
     hand-edited: it raises so the caller stops instead of overwriting a person's file."""
     owners, unknown = {}, []
     for path in paths:
-        found = [ident for ident, patterns in OUTPUTS.items()
-                 if any(path == pattern or (pattern.endswith('/') and path.startswith(pattern)) for pattern in patterns)]
+        stamp_id = _stamp_owner(path)
+        if stamp_id is not None:
+            found = [stamp_id]
+        else:
+            found = [ident for ident, patterns in OUTPUTS.items()
+                     if any(path == pattern or (pattern.endswith('/') and path.startswith(pattern)) for pattern in patterns)]
         if not found:
             unknown.append(path)
         for ident in found:
@@ -416,8 +575,15 @@ def output_owners(paths):
 
 def declared(path, idents):
     """True when one of these exporters writes this repository path."""
+    stamp_id = _stamp_owner(path)
+    if stamp_id is not None:
+        if stamp_id in idents:
+            return True
+        if 'motion-corrections' in idents and stamp_id in _pure_lore_families():
+            return True
+        return False
     return any(path == pattern or (pattern.endswith('/') and path.startswith(pattern))
-               for ident in idents for pattern in OUTPUTS[ident])
+               for ident in idents for pattern in OUTPUTS.get(ident, ()))
 
 
 def rerun(root, idents):
@@ -437,13 +603,14 @@ def town_authors(directory):
 
 def run(row, check, logs):
     start = time.monotonic()
+    effective_check = check or row['id'] in READONLY_ROWS
     if check and row['check'] is None:
         status, detail = 'NO CHECK', row['note'] or 'Exporter has no read-only check.'
     elif not (ROOT/row['path']).is_file():
         status, detail = 'MISSING', row['path']
     else:
         command = [sys.executable if row['path'].endswith('.py') else 'node', row['path'], *row['args']]
-        if check:
+        if effective_check and row['check']:
             command += list(row['check'])
         logs.mkdir(parents=True, exist_ok=True)
         log = logs/(re.sub(r'[^a-zA-Z0-9_-]', '_', row['id'])+'.log')
@@ -470,6 +637,33 @@ def run(row, check, logs):
     return result
 
 
+def _stamp_after_pass(rows, row, snap=None):
+    """Refresh this row's stamp (and pure-clip lore stamps after motion-corrections)."""
+    if snap is None:
+        snap = RepoSnapshot(ROOT)
+    write_stamp(ROOT, row, snap, OUTPUTS)
+    if row['id'] == 'motion-corrections':
+        for fam in _pure_lore_families():
+            if fam in rows:
+                write_stamp(ROOT, rows[fam], snap, OUTPUTS)
+
+
+def _check_or_fallback(row, snap, logs):
+    start = time.monotonic()
+    hit = check_stamp(ROOT, row, snap, OUTPUTS)
+    if hit is not None:
+        status, detail = hit
+        result = dict(id=row['id'], status=status, seconds=round(time.monotonic()-start, 3), detail=detail)
+        print(f"{row['id']}: {status} {result['seconds']:.3f}s {detail}", flush=True)
+        return result
+    if row['check'] is None:
+        return run(row, True, logs)
+    print(f"{row['id']}: no stamp yet; falling back to --verify", flush=True)
+    result = run(row, True, logs)
+    result['detail'] = f"no stamp (fallback --verify); {result['detail']}"
+    return result
+
+
 def main():
     server.below_normal_priority()
     ap = argparse.ArgumentParser(description=__doc__)
@@ -482,9 +676,12 @@ def main():
     select.add_argument('--register', type=Path, metavar='ENTRY')
     select.add_argument('--registries', action='store_true')
     select.add_argument('--import-registries', action='store_true')
-    ap.add_argument('--check', action='store_true')
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--check', action='store_true', help='Fast stamp check (PASS/STALE/MODIFIED; falls back to --verify when unstamped)')
+    mode.add_argument('--verify', action='store_true', help='Full re-render compare (writes/refreshes stamp on PASS)')
+    mode.add_argument('--write', action='store_true', help='Run selected exporters in write mode and refresh their stamps')
     ap.add_argument('--dry-run', action='store_true', help='Inspect --register destinations and fingerprints without writing')
-    ap.add_argument('--jobs', type=int, default=1, help='Concurrent independent read-only checks (default: 1)')
+    ap.add_argument('--jobs', type=int, default=1, help='Concurrent independent read-only checks/verifications (default: 1)')
     ap.add_argument('--full', action='store_true', help='Force motion compilation without cache reuse')
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--beats', type=Path)
@@ -494,11 +691,12 @@ def main():
     ap.add_argument('--water', type=float)
     ap.add_argument('--report', type=Path, default=ROOT/'.local/reports/export/results.json')
     args = ap.parse_args()
+    readonly = args.check or args.verify
     args.model = [name for value in args.model for name in value.split(',')]
     if args.dry_run and not args.register:
         ap.error('--dry-run requires --register')
-    if args.jobs < 1 or (args.jobs != 1 and not args.check):
-        ap.error('--jobs must be positive and requires --check for concurrent execution')
+    if args.jobs < 1 or (args.jobs != 1 and not readonly):
+        ap.error('--jobs must be positive and requires --check or --verify for concurrent execution')
     args.report = args.report.resolve()
     if args.beats:
         args.beats = args.beats.resolve()
@@ -513,23 +711,24 @@ def main():
         return 0
     from export_registry import registries, register, import_registries, prepare_export, finish_export
     if args.register:
-        if args.check:
-            ap.error('--register cannot be combined with --check')
+        if readonly:
+            ap.error('--register cannot be combined with --check or --verify')
         register(ROOT, read(args.register), dry_run=args.dry_run)
         return 0
     if args.import_registries:
-        if args.check:
-            ap.error('--import-registries cannot be combined with --check')
+        if readonly:
+            ap.error('--import-registries cannot be combined with --check or --verify')
         import_registries(ROOT)
         return 0
     if args.registries:
-        registries(ROOT, args.check)
+        registries(ROOT, readonly)
         return 0
     if args.command:
         if not args.clips or not args.beats:
             ap.error('motion requires clips and --beats')
         if set(args.metrics.split(','))-{'tilt', 'pass', 'wet', 'gap', 'held'}:
             ap.error('motion beats support per-frame metrics; use pose_check.py --frames for temporal metrics')
+        args.check = readonly
         return motion(args, rows)
     selected = args.family
     if args.changed is not None:
@@ -542,7 +741,7 @@ def main():
         selected = ['motion-corrections'] + [name for name, data in read(ROOT/LORE/'recipe.json')['export_families'].items()
                                            if data.get('birth_pose') or data.get('side_profile')]
     elif not selected:
-        if not args.check:
+        if not readonly:
             ap.error('select --family, --changed or --rebuild-motion (use --list to see families)')
         selected = list(rows)
     unknown = set(selected)-rows.keys()
@@ -550,29 +749,49 @@ def main():
         ap.error('Unknown families: '+', '.join(sorted(unknown)))
     results = []
     failed = set()
+    fail_statuses = ('FAIL', 'MISSING', 'BLOCKED', 'STALE', 'MODIFIED')
     checks = ordered(rows, selected)
+    logs = args.report.parent/(args.report.stem+'-logs')
+    snap = RepoSnapshot(ROOT)
     if args.jobs > 1:
         from concurrent.futures import ThreadPoolExecutor
-        # Checkers never publish producer outputs, so dependencies do not impose
+        # Checkers/verifiers never publish producer outputs, so dependencies do not impose
         # execution order. Keep the report in declared order despite completion order.
+        def worker(row):
+            if args.check:
+                return _check_or_fallback(row, snap, logs)
+            res = run(row, True, logs)
+            if res['status'] == 'PASS':
+                _stamp_after_pass(rows, row, snap)
+            return res
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            results = list(pool.map(lambda row: run(row, True, args.report.parent/(args.report.stem+'-logs')), checks))
-        failed = {r['id'] for r in results if r['status'] in ('FAIL', 'MISSING', 'BLOCKED')}
+            results = list(pool.map(worker, checks))
+        failed = {r['id'] for r in results if r['status'] in fail_statuses}
         checks = []
     for row in checks:
         # Independent checks always run, even when a producer check fails.
-        if not args.check and failed.intersection([*row['deps'], *row.get('after', [])]):
+        if not readonly and failed.intersection([*row['deps'], *row.get('after', [])]):
             result = dict(id=row['id'], status='BLOCKED', seconds=0, detail='Failed dependency')
             print(f"{row['id']}: BLOCKED 0s Failed dependency", flush=True)
+        elif args.check:
+            result = _check_or_fallback(row, snap, logs)
+        elif args.verify:
+            result = run(row, True, logs)
+            if result['status'] == 'PASS':
+                _stamp_after_pass(rows, row, snap)
         else:
-            before = prepare_export(ROOT) if not args.check else None
-            result = run(row, args.check, args.report.parent/(args.report.stem+'-logs'))
-            if not args.check:
+            is_readonly_row = row['id'] in READONLY_ROWS
+            before = None if is_readonly_row else prepare_export(ROOT)
+            result = run(row, False, logs)
+            if not is_readonly_row:
                 finish_export(ROOT, before)
+            if result['status'] == 'PASS':
+                snap.refresh()
+                _stamp_after_pass(rows, row, snap)
         results.append(result)
-        if result['status'] in ('FAIL', 'MISSING', 'BLOCKED'):
+        if result['status'] in fail_statuses:
             failed.add(row['id'])
-    if not args.check:
+    if not readonly:
         registries(ROOT, False)
     else:
         try:
@@ -615,6 +834,8 @@ def motion(args, rows):
             result = run(rows[step], args.check, args.report.parent/(args.report.stem+'-logs'))
             if not args.check:
                 finish_export(ROOT, before)
+                if result['status'] == 'PASS':
+                    _stamp_after_pass(rows, rows[step])
             if result['status'] != 'PASS':
                 return 1
     failed = 0

@@ -6,7 +6,7 @@
 
 | 类别 | 常用命令 | 用途 | 详述章节 |
 | --- | --- | --- | --- |
-| 导出（Export） | `<py> scripts/export.py --changed [REV]` / `--family <家族>` / `--check --jobs 3` | 按改动或家族统一导出与全量只读检查，含分片登记与认可指纹 | [统一导出与登记入口](#统一导出与登记入口) |
+| 导出（Export） | `<py> scripts/export.py --changed [REV] --write` / `--check` / `--verify --jobs 3` | 按改动依赖序导出与秒级指纹核对（`--verify` 全量重渲），含分片登记、家族印记与认可指纹 | [统一导出与登记入口](#统一导出与登记入口) |
 | 导出（Export） | `<py> scripts/export.py --rebuild-motion` / `motion <片段> --beats beats.txt --model <形态>` | 重建动作族并做倾角门槛、节拍渲染条与姿态核对 | [统一导出与登记入口](#统一导出与登记入口) |
 | 检查（Check） | `bash scripts/javac_check.sh [工作树]` / `<py> scripts/pkg.py land <名>` | 纯 javac 编译加单元测试，以及包合入全链路检查 | [静态检查与包生命周期](#静态检查与包生命周期) |
 | 检查（Check） | `python scripts/check_doc_refs.py --check` / `check_architecture.py --check` / `check_prop_meshes.py --check` / `check_face_fit.py --check` | 死链、Java 架构守卫、道具网格闪烁与表情时间线只读检查 | [静态检查与包生命周期](#静态检查与包生命周期) · [架构建议检查](#架构建议检查) |
@@ -30,7 +30,7 @@
 
 ## 统一导出与登记入口
 
-资源统一入口：`<py> scripts/export.py --family weather --family life` 按家族导出；`--changed [REV]` 读取从 REV（默认 HEAD）到工作区的 Git 差异（含暂存、未暂存、未跟踪文件），选择声明的源和下游导出器。`--list` 列出脚本、只读检查参数、依赖与边界；表在 `scripts/export.py`，执行按依赖排序，导出器仍留原目录。已选制作器先于其运行导出；单独导出家族不会自动重做已选模型制作源。来源清单中显式登记的 `inputs` 也参与改动选择；旧七模型入口 `runtime-models` 只允许显式指定。无选择时只接受 `--check`，避免误跑全部历史制作器。每项只打印一行耗时／结果，详细输出在 `.local/reports/export/<报告名>-logs/`，汇总在 `results.json`（`--report` 可改位置）；失败返回非零，独立检查继续，无检查的脚本明确标 `NO CHECK`，不会执行写入。`subspecies` 的检查只覆盖贴图；尚未合入的导出器标 `MISSING`，不略过。表新增项应同时登记制作源路径与依赖。音频检查使用主检出 `.local/python-audio/` 的现有依赖；对白的本地八景原文也从主检出读取，运行导出仍写当前工作树。
+资源统一入口：`<py> scripts/export.py --family weather --family life --write` 按家族导出；`--changed [REV] --write` 读取从 REV（默认 HEAD）到工作区的 Git 差异（含暂存、未暂存、未跟踪文件），按依赖序（`requires`/`after`）导出受影响的源与下游家族并刷新印记（`art/registry/stamps/`，按家族独立存盘并复用既有 `provenance.json`/`manifest.json` 账本，同时登记为导出产物供 `pkg.py land` 自动重导解冲突）。`--check` 走快速印记路径，比对导出器代码、声明输入与输出指纹，不重跑导出器：一致记 `PASS`，代码或输入变化记 `STALE` 并列出改动文件，仅输出字节被改记 `MODIFIED`，尚无印记时说明并回退到 `--verify`；`--verify` 执行全量重渲比对并在通过后刷新印记。`--list` 列出脚本、只读检查参数、依赖与边界；表在 `scripts/export.py`，执行按依赖排序，导出器仍留原目录。已选制作器先于其运行导出；单独导出家族不会自动重做已选模型制作源。来源清单中显式登记的 `inputs` 也参与改动选择；旧七模型入口 `runtime-models` 只允许显式指定。无选择时只接受 `--check` 或 `--verify`，避免误跑全部历史制作器。每项只打印一行耗时／结果，详细输出在 `.local/reports/export/<报告名>-logs/`，汇总在 `results.json`（`--report` 可改位置）；失败返回非零，独立检查继续，无检查的脚本明确标 `NO CHECK`，不会执行写入。`subspecies` 的检查只覆盖贴图；尚未合入的导出器标 `MISSING`，不略过。表新增项应同时登记制作源路径与依赖。音频检查使用主检出 `.local/python-audio/` 的现有依赖；对白的本地八景原文也从主检出读取，运行导出仍写当前工作树。`pose_client.py` 与 `pose_worker.cjs` 检测到后端进程退出或写入异常时自动重启一次重试，再次失败时附带 stderr 尾部报错。
 
 动作源合并后用 `export.py --rebuild-motion` 重建完整动作、天气接触轮廓和生活片段。家族在 lore `recipe.json` 的 `export_families` 登记片段及必要派生输出，不再新增命令行开关。`export.py motion call_child wake --beats beats.txt --model reimu` 导出所属家族（捕食种 `predator_*` 片段先运行捕食种制作源再运行 `predator-assets`；读取运行模型的下游导出器不随之重做，须另行导出），检查导出后的身体硬错误，调用 `preview.py strip` 输出节拍渲染条，再通过 `pose_check.py --serve` 把同一组任意秒时刻逐帧送检，输出在 `.local/reports/export/motion/<片段>/<模型>/`。`--check` 不重导出，对当前资源执行同样门槛（仍检查家族同步情况并输出预览与报告）。`--model reimu marisa`（逗号写法 `--model reimu,marisa` 等同）可一次检查多个形态，家族只导出一次，各形态的预览与指标分别保存；单个形态的姿态证据错误会显示具体原因并继续其余形态，整批仍返回非零。
 
@@ -52,7 +52,7 @@
 
 `library-validation` 在全量导出检查中只读验证标准库；圆润角色按各自 `export` 路径检查连续网格、组件导出一致性、骨骼、解剖动作和逐像素图集，旧方块角色仍按共享组件与 UV 绑定检查。`<py> scripts/test_library_validation.py` 注入非有限顶点、错误动作轨道和同尺寸错误贴图作为反例。单独运行 `standards/yukkuri-library/validate.py` 时报告写 `.local/reports/library-validation/`，加 `--check` 只打印结果。
 
-全量只读检查可加 `--jobs 3` 并发执行独立检查，报告仍按声明顺序排列，任一失败仍返回非零；默认顺序执行。并发仅供 `--check`，写入导出保持依赖顺序执行。
+全量只读检查或全量重渲验证可加 `--jobs 3` 并发执行独立检查，报告仍按声明顺序排列，任一失败仍返回非零；默认顺序执行。并发仅供 `--check` 与 `--verify`，写入导出保持依赖顺序执行。
 
 `export.py --family human-world` 导出后检查村庄模板；加 `--check` 直接检查现有 NBT 和拼图池。输出记录在该家族的导出日志，包含五类村庄的平地街链长度、街口深度及合成坡面结果。楼间接缝、拼图池引用和已分群系模板的材质与地基是门槛；在 `POOL_ENTRIES` 标明 `new=True` 的模板另须通过照明、步行、风口、垃圾桶与原版床位数检查，且除 `pet_shop`、`yukkuri_shop`、`oni_shop` 保留的店内陈设外不得含原版工作站；旧模板的差异以 `RESTYLE` 输出。镇内地块按仅中心点 8/5 的判定计算合成坡面，边缘埋入量只记录在摘要而不判失败。离线结果使用方块状态和有限的几何近似，原版房屋与床位的种子统计留给游戏生成。
 
