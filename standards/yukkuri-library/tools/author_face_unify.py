@@ -318,7 +318,7 @@ MOUTH_ART = {
         '..............',
         '..............',
     ],
-    # Round 4/5: closed clenched-teeth pain/endure grimace (shared by impact, impact_teary, endure; open_mouth=False)
+    # Round 4/6: closed clenched-teeth pain flinch grimace (shared by impact & impact_teary; open_mouth=False)
     'mouth_impact': [
         '..............',
         '..............',
@@ -329,21 +329,6 @@ MOUTH_ART = {
         '...AAAAAAAA...',
         '..............',
         '..............',
-        '..............',
-        '..............',
-        '..............',
-    ],
-    # Round 4/5: clean rounded open gasp/shout mouth with visible pink tongue (used on surprise)
-    'mouth_round_open': [
-        '..............',
-        '..............',
-        '....AAAAAA....',
-        '...AMMMMMMA...',
-        '..AMMMMMMMMA..',
-        '..AMMMMMMMMA..',
-        '..AMTTTTTTMA..',
-        '...ATTLTTTA...',
-        '....AAAAAA....',
         '..............',
         '..............',
         '..............',
@@ -1119,7 +1104,7 @@ MOUTH_OVERRIDES = {
     'pressed_cry': 'mouth_cry',
     'squeezed_cry_tears': 'mouth_cry',
     'sukkiri_squeeze': 'mouth_cry',
-    'surprise': 'mouth_round_open',
+    'surprise': 'mouth_cry',
     # Canonical #48352e open_smile mouth (replaces #49362d b8bb63ec30)
     'open_smile': 'mouth_open_smile',
     'happy': 'mouth_open_smile',
@@ -1153,7 +1138,7 @@ MOUTH_OVERRIDES = {
     'ashamed': 'mouth_waver',
     'cold': 'mouth_waver',
     'cold_b': 'mouth_waver',
-    'endure': 'mouth_impact',
+    'endure': 'mouth_waver',
     'frozen': 'mouth_waver',
     'old_dead': 'mouth_waver',
     'bad_taste_closed': 'mouth_skew',

@@ -58,7 +58,7 @@
     "standards\\yukkuri-library\\body-standard\\build.py": "e49502e8c10518c6d7352a54e1b121ad0e74e09e607b16bea94e1625f570c998",
     "standards\\yukkuri-library\\body-standard\\expression_geometry.py": "2aaae48887ca2b3f9a1d3d9a5ee6f32fc25301a0d438dac6652ccb3b3c667315",
     "standards\\yukkuri-library\\body-standard\\runtime\\birth.js": "35ae01f495fe27dabb437bf718a2cba736c2e0e0e2836bacb43f0a07fbf90cd1",
-    "standards\\yukkuri-library\\body-standard\\inputs\\manifest.json": "5f3e252d38906375d6e5711ef3d898d0bc3829c9b9066a938599c2f869c64d50",
+    "standards\\yukkuri-library\\body-standard\\inputs\\manifest.json": "05e8331743f87bbeee0c8595e168dc057d2b9b3b4e274c2f0ccd619ac090771c",
     "standards\\yukkuri-library\\runtime\\motion.js": "298e8a0294545fcb0795ba1f49471fb53c8a998d72baa4c8bbb043f4cf1bf062",
     "standards\\yukkuri-library\\runtime\\viewer.html": "38a52c60766699fb08d18b2a35644d0d62ecef9a7f77e6ba109643e69ea25b9e",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\recipe.json": "1c68ab643ee1576a13c05b11d89f29c4013cbb1400e970ea411e859f97bfca09",

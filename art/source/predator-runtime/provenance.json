@@ -99,7 +99,7 @@
         "surprise": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/surprise.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/surprise.png",
-          "sha256": "9a7e7a2d798f7d091d0cd197b6c6fb5702c41e712b28ad4583236cf455b3f3c8"
+          "sha256": "3d9a1f96270d8ea235268177994f23ca0cac0d4f453b14689beda56db9fff39b"
         },
         "sleepy": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/sleepy.png",
@@ -216,7 +216,7 @@
         "surprise": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/surprise.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/surprise.png",
-          "sha256": "ac38a6a36900b2ba1e4a303a67602b8e22d0423626ba345ac51d400942229b55"
+          "sha256": "9b1c92a80b551d763b7b339cfaa1fa3bfedbd00b4e983aadb6c5058aeb371371"
         },
         "sleepy": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/sleepy.png",
