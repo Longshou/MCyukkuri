@@ -1,0 +1,2369 @@
+{
+ "format": 1,
+ "note": "Readable ids, hash bindings and meaning contracts for expressions/parts/*.png. Paired slots (eye, brow, blush, tear) bind [left_stem, right_stem] in order; single slots (mouth, effect) bind [stem]. fits/forbid use presentation/emotions.json tag ids. Checked by scripts/check_face_parts.py.",
+ "parts": {
+  "blush.flush": {
+   "slot": "blush",
+   "files": [
+    "cef8e0a1ebaf2b15b078",
+    "088dd556db919dec1f3b"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "deep two-tone red-pink 7x3 oval blush for shyness, heat or heightened excitement"
+  },
+  "blush.happy": {
+   "slot": "blush",
+   "files": [
+    "4f872d58d23bdb669e29",
+    "1890bec72eaae44508bf"
+   ],
+   "fits": [
+    "affection",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "gloat",
+    "playful",
+    "pride"
+   ],
+   "intensity": [
+    1,
+    4
+   ],
+   "forbid": [
+    "broken",
+    "dead",
+    "dying",
+    "frozen",
+    "grief",
+    "revulsion",
+    "terror"
+   ],
+   "desc": "rosy pink 7x3 oval blush for happy, affectionate or proud expressions"
+  },
+  "blush.none": {
+   "slot": "blush",
+   "files": [
+    "0fa6d9dedc86a49f382f",
+    "0fa6d9dedc86a49f382f"
+   ],
+   "fits": [
+    "broken",
+    "dazed",
+    "dead",
+    "dying",
+    "frozen"
+   ],
+   "intensity": [
+    0,
+    4
+   ],
+   "forbid": [
+    "affection",
+    "bashful",
+    "content",
+    "delight",
+    "glad",
+    "playful",
+    "rapture"
+   ],
+   "desc": "empty blush slot leaving pale bloodless cheeks; reads as dead, frozen, dazed or drained"
+  },
+  "blush.normal": {
+   "slot": "blush",
+   "files": [
+    "83cd598f7e2b72f72b9b",
+    "bd95916065ebe3bd678c"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "plain peach 7x3 oval blush; standard neutral carrier"
+  },
+  "brow.angry_strong": {
+   "slot": "brow",
+   "files": [
+    "4a98859cf98b258429a1",
+    "b264b54ca9cb1c185a10"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "strong dark angry slant (\\ /, inner low) at standard height"
+  },
+  "brow.angry_tall_strong": {
+   "slot": "brow",
+   "files": [
+    "b75685439fea3215545c",
+    "76defdc561158725ec85"
+   ],
+   "fits": [
+    "pain",
+    "pleading",
+    "threat",
+    "wronged"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "sleepy"
+   ],
+   "desc": "high strong dark angry slant (\\ /, outer high) above tall or lifted eyes"
+  },
+  "brow.flat_calm": {
+   "slot": "brow",
+   "files": [
+    "f79412805b06bbdaca7b",
+    "f79412805b06bbdaca7b"
+   ],
+   "fits": [
+    "dazed",
+    "dead"
+   ],
+   "intensity": [
+    0,
+    2
+   ],
+   "forbid": [
+    "delight",
+    "eager",
+    "rage",
+    "rapture",
+    "threat"
+   ],
+   "desc": "flat horizontal calm-tier brows at standard height; reads as dead, numb or expressionless"
+  },
+  "brow.flat_tall_calm": {
+   "slot": "brow",
+   "files": [
+    "2ed8519c2f9db793a9da",
+    "2ed8519c2f9db793a9da"
+   ],
+   "fits": [
+    "dead"
+   ],
+   "intensity": [
+    0,
+    0
+   ],
+   "forbid": [
+    "delight",
+    "eager",
+    "glad",
+    "rage",
+    "rapture",
+    "threat"
+   ],
+   "desc": "flat horizontal calm-tier brows raised above tall eyes; reads as dead or blank"
+  },
+  "brow.relaxed_calm": {
+   "slot": "brow",
+   "files": [
+    "4fad638936b158868f17",
+    "392d690175c33b268295"
+   ],
+   "fits": [
+    "affection",
+    "content",
+    "delight",
+    "glad",
+    "playful",
+    "sleepy"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "wider 6 px gentle outer-tapered calm brows; reads as relaxed, content or smiling"
+  },
+  "brow.soft_calm": {
+   "slot": "brow",
+   "files": [
+    "9130e65ac17f97e8f4f2",
+    "7b11ed6965bd64548cc5"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "compact 5 px gentle outer-tapered calm brows at standard height; standard neutral carrier"
+  },
+  "brow.soft_tall_calm": {
+   "slot": "brow",
+   "files": [
+    "ace1a83a25bf01f57285",
+    "e422dc0686f10ca7bb95"
+   ],
+   "fits": [
+    "broken",
+    "dazed",
+    "delight",
+    "eager",
+    "effort",
+    "pain",
+    "rapture"
+   ],
+   "intensity": [
+    2,
+    4
+   ],
+   "desc": "compact 5 px gentle calm brows raised above tall or wide eyes"
+  },
+  "brow.worry_calm": {
+   "slot": "brow",
+   "files": [
+    "e77797ddf6d06dfc532d",
+    "2209438ee68cdc39944a"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "monotonic calm-tier worried slant (/ \\, inner high) at standard height"
+  },
+  "brow.worry_strong": {
+   "slot": "brow",
+   "files": [
+    "5419c05d5a0eaa42aa20",
+    "a9426c8b40206e4339d7"
+   ],
+   "fits": [
+    "grief",
+    "pain",
+    "pleading"
+   ],
+   "intensity": [
+    3,
+    4
+   ],
+   "forbid": [
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "gloat",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "strong dark monotonic worried slant (/ \\, inner high) at standard height for intense crying"
+  },
+  "brow.worry_tall_calm": {
+   "slot": "brow",
+   "files": [
+    "4d217992a9bb0ac5a8d0",
+    "92ada608be133733215c"
+   ],
+   "fits": [
+    "broken",
+    "confusion",
+    "dying",
+    "fright",
+    "pain",
+    "pleading",
+    "sorrow",
+    "startle"
+   ],
+   "intensity": [
+    1,
+    4
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "gloat",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "raised calm-tier worried slant (/ \\, inner high) clearing tall or wide eyes"
+  },
+  "brow.worry_tall_strong": {
+   "slot": "brow",
+   "files": [
+    "76defdc561158725ec85",
+    "b75685439fea3215545c"
+   ],
+   "fits": [
+    "grief",
+    "pain",
+    "pleading"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "gloat",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "high strong dark worried slant (/ \\, inner high) above tall eyes"
+  },
+  "effect.drool_open": {
+   "slot": "effect",
+   "files": [
+    "e10951b63d488091b5e4"
+   ],
+   "fits": [
+    "craving"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "contempt",
+    "dead",
+    "grief",
+    "pride",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "upper-positioned slim teal drool strand for a wide-open craving mouth"
+  },
+  "effect.drool_short": {
+   "slot": "effect",
+   "files": [
+    "0004f70252b78333edaa"
+   ],
+   "fits": [
+    "asleep",
+    "craving"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "contempt",
+    "dead",
+    "grief",
+    "pride",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "short slim teal drool strand at the corner of a relaxed mouth; reads as sleeping or craving"
+  },
+  "effect.drool_slim": {
+   "slot": "effect",
+   "files": [
+    "48de96a6e005fcba17dd"
+   ],
+   "fits": [
+    "asleep",
+    "craving",
+    "sleepy"
+   ],
+   "intensity": [
+    1,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "contempt",
+    "dead",
+    "grief",
+    "pride",
+    "rage",
+    "terror",
+    "threat"
+   ],
+   "desc": "slim teal drool strand hanging low from the mouth corner; reads as drowsy or craving"
+  },
+  "effect.none": {
+   "slot": "effect",
+   "files": [
+    "fd1165af5d145a9ad4b4"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "empty mouth-effect slot; standard neutral carrier"
+  },
+  "eye.blank": {
+   "slot": "eye",
+   "files": [
+    "8b678087ea009dbded48",
+    "8b678087ea009dbded48"
+   ],
+   "fits": [
+    "broken",
+    "confusion",
+    "dying",
+    "effort",
+    "fright",
+    "grief",
+    "pain",
+    "pleading",
+    "sorrow",
+    "startle"
+   ],
+   "intensity": [
+    1,
+    4
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad"
+   ],
+   "desc": "wide empty white eyes with dark outline and no pupils; reads as shock, blankness or strain"
+  },
+  "eye.closed_flat_u": {
+   "slot": "eye",
+   "files": [
+    "7d3549213f3462106809",
+    "7d3549213f3462106809"
+   ],
+   "fits": [
+    "sulk"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "dead",
+    "delight",
+    "dying",
+    "grief",
+    "rapture",
+    "terror"
+   ],
+   "desc": "wide flat-bottomed closed eyes with upturned outer tips; reads as huffy or sulking"
+  },
+  "eye.closed_pinched_fold": {
+   "slot": "eye",
+   "files": [
+    "ded6750ec8d252289b60",
+    "15582e5ab2c9b353c83d"
+   ],
+   "fits": [
+    "dying"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "pinched double-line closed eye creases angled inward; reads as weak wincing close to death"
+  },
+  "eye.closed_straight": {
+   "slot": "eye",
+   "files": [
+    "172ce6bc01a6ad8b9c0f",
+    "172ce6bc01a6ad8b9c0f"
+   ],
+   "fits": [
+    "dazed"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "delight",
+    "eager",
+    "playful",
+    "rapture"
+   ],
+   "desc": "straight horizontal 1 px closed-eye lines (- -); reads as shut tight or stunned"
+  },
+  "eye.dead_concentric": {
+   "slot": "eye",
+   "files": [
+    "2cbd4c9a35ea21b7cbf3",
+    "2cbd4c9a35ea21b7cbf3"
+   ],
+   "fits": [
+    "dead"
+   ],
+   "intensity": [
+    0,
+    0
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "plain",
+    "playful",
+    "rapture",
+    "sleepy"
+   ],
+   "desc": "large 11x11 concentric matte-grey lifeless eyes; reads as desiccated and dead"
+  },
+  "eye.dead_flat_oval": {
+   "slot": "eye",
+   "files": [
+    "f5e31f95f832d72f8c84",
+    "f5e31f95f832d72f8c84"
+   ],
+   "fits": [
+    "dead"
+   ],
+   "intensity": [
+    0,
+    0
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "plain",
+    "playful",
+    "rapture",
+    "sleepy"
+   ],
+   "desc": "flattened matte-grey oval eyes with dark rim and no highlights; reads as crushed and dead"
+  },
+  "eye.dead_rolled_up": {
+   "slot": "eye",
+   "files": [
+    "27f2ce5e0994c6f24833",
+    "27f2ce5e0994c6f24833"
+   ],
+   "fits": [
+    "dead"
+   ],
+   "intensity": [
+    0,
+    0
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "plain",
+    "playful",
+    "rapture",
+    "sleepy"
+   ],
+   "desc": "lifeless matte-grey irises rolled upward with empty lower sclera; reads as dead"
+  },
+  "eye.downcast": {
+   "slot": "eye",
+   "files": [
+    "cb3be6921449b7f86bf4",
+    "cb3be6921449b7f86bf4"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "open brown eyes gazing downward with visible upper sclera strip"
+  },
+  "eye.droopy_glazed": {
+   "slot": "eye",
+   "files": [
+    "8778c50550332f6f4b76",
+    "b0b68077e442b9aa9016"
+   ],
+   "fits": [
+    "dazed"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "dead",
+    "distaste",
+    "grief",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "flat-lidded muted warm-tan eyes with soft hazy lower iris; reads as blissful daze or trance"
+  },
+  "eye.dull_flat_lidded": {
+   "slot": "eye",
+   "files": [
+    "b07a3706dc4fb2ea65ac",
+    "b07a3706dc4fb2ea65ac"
+   ],
+   "fits": [
+    "dazed"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "affection",
+    "delight",
+    "eager",
+    "glad",
+    "playful",
+    "rapture"
+   ],
+   "desc": "flat-lidded dull matte-grey eyes with no highlights; reads as dazed or numb"
+  },
+  "eye.dull_unfocused": {
+   "slot": "eye",
+   "files": [
+    "6b26a19b89ebe71df2d3",
+    "6b26a19b89ebe71df2d3"
+   ],
+   "fits": [
+    "broken",
+    "dazed",
+    "sorrow"
+   ],
+   "intensity": [
+    2,
+    3
+   ],
+   "forbid": [
+    "affection",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "plain",
+    "playful"
+   ],
+   "desc": "large unfocused dark-grey highlightless eyes with pale rim; reads as hollow, broken or dazed"
+  },
+  "eye.dying_dim": {
+   "slot": "eye",
+   "files": [
+    "2ea992db3dc89b4f429f",
+    "cf59e163678d4d3b0e22"
+   ],
+   "fits": [
+    "dying"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "affection",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "narrow dim brownish-grey eyes with faint pale pinpoints; reads as fading close to death"
+  },
+  "eye.half_awake": {
+   "slot": "eye",
+   "files": [
+    "5977a2811d629eb958f7",
+    "d126c585f0291a16309c"
+   ],
+   "fits": [
+    "sleepy"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "rapture",
+    "terror",
+    "threat"
+   ],
+   "desc": "one eye gently closed and one eye open; reads as drowsy or half-awake"
+  },
+  "eye.happy": {
+   "slot": "eye",
+   "files": [
+    "2a7e89ac7d125a63ccf0",
+    "2a7e89ac7d125a63ccf0"
+   ],
+   "fits": [
+    "affection",
+    "asleep",
+    "content",
+    "craving",
+    "delight",
+    "glad",
+    "lick",
+    "playful",
+    "sleepy"
+   ],
+   "intensity": [
+    0,
+    3
+   ],
+   "forbid": [
+    "broken",
+    "dead",
+    "dying",
+    "fright",
+    "grief",
+    "pain",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "thin 1 px upward-curved closed-eye smile arcs (^ ^); reads as happy, content or blissful"
+  },
+  "eye.heavy_lidded": {
+   "slot": "eye",
+   "files": [
+    "0f417ed2d4feb139fe26",
+    "d6891b16fb1eadab121f"
+   ],
+   "fits": [
+    "chilled"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "delight",
+    "eager",
+    "glad",
+    "playful",
+    "rapture"
+   ],
+   "desc": "heavy flat-lidded dark eyes with small outer sclera corners; reads as chilled or weary"
+  },
+  "eye.horrified": {
+   "slot": "eye",
+   "files": [
+    "6662f16214fba20b606f",
+    "6662f16214fba20b606f"
+   ],
+   "fits": [
+    "exhausted",
+    "pain",
+    "revulsion",
+    "terror"
+   ],
+   "intensity": [
+    2,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "wide round dark eyes with oversized top-left highlight; reads as horrified or panicked"
+  },
+  "eye.lidded_narrow": {
+   "slot": "eye",
+   "files": [
+    "733b177e3e9ad30fcb07",
+    "733b177e3e9ad30fcb07"
+   ],
+   "fits": [
+    "distaste"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "delight",
+    "eager",
+    "grief",
+    "rapture",
+    "terror"
+   ],
+   "desc": "softly half-lidded round brown eyes with flat upper lids; reads as mild distaste"
+  },
+  "eye.neutral": {
+   "slot": "eye",
+   "files": [
+    "d126c585f0291a16309c",
+    "d126c585f0291a16309c"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "standard bright round brown open eyes with white glint and warm lower reflection"
+  },
+  "eye.pinpoint_wide": {
+   "slot": "eye",
+   "files": [
+    "e77b88bc1ed8d5779a0b",
+    "e77b88bc1ed8d5779a0b"
+   ],
+   "fits": [
+    "pain",
+    "pleading"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "large 11x11 dramatic eyes with shaded grey top, bright lower sclera and tiny pinpoint pupils; reads as extreme distress or pleading cry"
+  },
+  "eye.rolled_up_wide": {
+   "slot": "eye",
+   "files": [
+    "bd921faee471578861f9",
+    "bd921faee471578861f9"
+   ],
+   "fits": [
+    "rapture"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "content",
+    "dead",
+    "effort",
+    "fright",
+    "glad",
+    "grief",
+    "pain",
+    "plain",
+    "sorrow",
+    "startle"
+   ],
+   "desc": "wide white eyes with dark irises rolled high under the upper lid; reads as ecstatic trance"
+  },
+  "eye.side_glance_soft": {
+   "slot": "eye",
+   "files": [
+    "424633bb8aeea30d2868",
+    "3115438e035105eb74e6"
+   ],
+   "fits": [
+    "lonely",
+    "sorrow",
+    "wronged"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "dead",
+    "gloat",
+    "rage",
+    "rapture",
+    "threat"
+   ],
+   "desc": "open brown eyes with mirrored outer sclera corners; reads as averted or tearful side glance"
+  },
+  "eye.side_glare": {
+   "slot": "eye",
+   "files": [
+    "cf72efe55c3dd4495081",
+    "cf72efe55c3dd4495081"
+   ],
+   "fits": [
+    "envy"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "grief",
+    "sleepy"
+   ],
+   "desc": "flat-lidded eyes glancing sideways with visible sclera; reads as covetous glare"
+  },
+  "eye.sleep": {
+   "slot": "eye",
+   "files": [
+    "5977a2811d629eb958f7",
+    "5977a2811d629eb958f7"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "gentle 1 px downward-curved closed-eye arcs (u u); reads as sleeping, resting or softly shut"
+  },
+  "eye.smug_lidded": {
+   "slot": "eye",
+   "files": [
+    "4e7eae754fe20e93e2a8",
+    "8ea6755ac79ae95560df"
+   ],
+   "fits": [
+    "contempt",
+    "pride"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "fright",
+    "grief",
+    "pleading",
+    "sorrow",
+    "terror"
+   ],
+   "desc": "half-lidded flat-topped dark eyes tapering downward; reads as smug or contemptuous"
+  },
+  "eye.sparkle": {
+   "slot": "eye",
+   "files": [
+    "37c1543499c07ab08f91",
+    "37c1543499c07ab08f91"
+   ],
+   "fits": [
+    "delight",
+    "eager"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "asleep",
+    "broken",
+    "dead",
+    "distaste",
+    "dying",
+    "fright",
+    "grief",
+    "pain",
+    "rage",
+    "revulsion",
+    "sorrow",
+    "terror",
+    "threat"
+   ],
+   "desc": "large 11x11 round eyes filled with bright golden-white four-point stars; reads as sparkling delight or eagerness"
+  },
+  "eye.squeeze": {
+   "slot": "eye",
+   "files": [
+    "f0a73afebc16f9a314ae",
+    "2fe4bd43ffea53b76344"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "tightly squeezed 1 px chevron eyes (> <); reads as flinching, crying hard, puffing or straining"
+  },
+  "eye.wide_pinpoint_white": {
+   "slot": "eye",
+   "files": [
+    "694f48153f82fe2e182e",
+    "3d8720d5010ffa20faa7"
+   ],
+   "fits": [
+    "rapture"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "composed",
+    "content",
+    "dead",
+    "effort",
+    "glad",
+    "plain",
+    "sleepy"
+   ],
+   "desc": "wide empty white eyes with tiny isolated dark pinpoint pupils; reads as manic rapture"
+  },
+  "mouth.angry": {
+   "slot": "mouth",
+   "files": [
+    "57a99722f11714cc0584"
+   ],
+   "fits": [
+    "indignant",
+    "pain",
+    "pleading",
+    "sorrow",
+    "sulk",
+    "wronged"
+   ],
+   "intensity": [
+    1,
+    2
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "sharp 1 px warm-brown inverted-V frown (^); reads as angry, upset or tearfully frowning"
+  },
+  "mouth.cat_w": {
+   "slot": "mouth",
+   "files": [
+    "630675fc46058821e893"
+   ],
+   "fits": [
+    "pride"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "fright",
+    "grief",
+    "pain",
+    "revulsion",
+    "terror"
+   ],
+   "desc": "warm-brown W-shaped cat mouth; reads as cheeky pride or smugness"
+  },
+  "mouth.cheek_skew": {
+   "slot": "mouth",
+   "files": [
+    "61ac08875a8a39ebd765"
+   ],
+   "fits": [
+    "chew",
+    "distaste"
+   ],
+   "intensity": [
+    1,
+    2
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "rapture",
+    "terror"
+   ],
+   "desc": "skewed closed mouth pushed to one cheek; reads as chewing closed or grimacing at bad taste"
+  },
+  "mouth.cheek_stuffed": {
+   "slot": "mouth",
+   "files": [
+    "75895f20439994b493f3"
+   ],
+   "fits": [
+    "hold"
+   ],
+   "intensity": [
+    0,
+    0
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "rapture",
+    "terror"
+   ],
+   "desc": "closed line with curved stuffed cheek on one side; reads as holding food in the mouth"
+  },
+  "mouth.chew": {
+   "slot": "mouth",
+   "files": [
+    "d55b94fc193c02533c60"
+   ],
+   "fits": [
+    "asleep",
+    "chew",
+    "content",
+    "craving",
+    "sleepy"
+   ],
+   "intensity": [
+    0,
+    2
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "medium rounded open mouth with pink tongue; reads as chewing, content munching or half-open sleep"
+  },
+  "mouth.clenched_wince": {
+   "slot": "mouth",
+   "files": [
+    "0dec80763fd9955b6f89"
+   ],
+   "fits": [
+    "indignant",
+    "pain",
+    "wronged"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "composed",
+    "content",
+    "delight",
+    "effort",
+    "glad",
+    "hold",
+    "plain",
+    "urge"
+   ],
+   "desc": "closed clenched gritted teeth; reads as a blow flinch, never quiet restraint"
+  },
+  "mouth.closed_smile": {
+   "slot": "mouth",
+   "files": [
+    "c262a2e61df5ef1c0312"
+   ],
+   "fits": [
+    "affection",
+    "content",
+    "glad"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "dead",
+    "distaste",
+    "dying",
+    "fright",
+    "grief",
+    "pain",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "gentle 1 px warm-brown closed smile curve; reads as warm content or affection"
+  },
+  "mouth.cry_tongue_out": {
+   "slot": "mouth",
+   "files": [
+    "4641e566af1df7adbc1b"
+   ],
+   "fits": [
+    "pain",
+    "pleading"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "gloat",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "wide open crying mouth with large drooping tongue sticking out; reads as overwhelmed wailing"
+  },
+  "mouth.cry_wide": {
+   "slot": "mouth",
+   "files": [
+    "d021832ded05b143e673"
+   ],
+   "fits": [
+    "fright",
+    "grief",
+    "pain",
+    "pleading",
+    "startle",
+    "strain",
+    "wronged"
+   ],
+   "intensity": [
+    3,
+    4
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "composed",
+    "content",
+    "delight",
+    "effort",
+    "glad",
+    "plain",
+    "playful",
+    "sleepy"
+   ],
+   "desc": "large square wide-open dark-outlined shouting/wailing mouth; reads as crying, screaming or panicked shock"
+  },
+  "mouth.dead_tongue": {
+   "slot": "mouth",
+   "files": [
+    "d8bf7872176635d11bb0"
+   ],
+   "fits": [
+    "dead"
+   ],
+   "intensity": [
+    0,
+    0
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "composed",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "plain",
+    "playful",
+    "rapture",
+    "sleepy"
+   ],
+   "desc": "slack open mouth with long limp pink tongue hanging straight out; reads as dead"
+  },
+  "mouth.dry_open_hollow": {
+   "slot": "mouth",
+   "files": [
+    "b7537052bd0ddb13d001"
+   ],
+   "fits": [
+    "dead"
+   ],
+   "intensity": [
+    0,
+    0
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "eager",
+    "glad",
+    "plain",
+    "playful",
+    "rapture",
+    "sleepy"
+   ],
+   "desc": "desiccated dark brown-grey narrow hollow open mouth; reads as dried corpse"
+  },
+  "mouth.flat_grimace_open": {
+   "slot": "mouth",
+   "files": [
+    "3bed1f72d308891d0f4b"
+   ],
+   "fits": [
+    "distaste"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "small flat pinched open slit mouth with dark outline; reads as grimacing distaste"
+  },
+  "mouth.flat_mid": {
+   "slot": "mouth",
+   "files": [
+    "42dc133c041ba64d3123"
+   ],
+   "fits": [
+    "pondering"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "dead",
+    "delight",
+    "dying",
+    "grief",
+    "rage",
+    "rapture",
+    "terror"
+   ],
+   "desc": "clean 6 px straight horizontal warm-brown closed line; reads as pondering or neutral focus"
+  },
+  "mouth.flat_short": {
+   "slot": "mouth",
+   "files": [
+    "7454961f2ae5874b432a"
+   ],
+   "fits": [
+    "dazed"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "delight",
+    "eager",
+    "playful",
+    "rage",
+    "rapture"
+   ],
+   "desc": "short straight 4 px horizontal warm-brown closed line; reads as blank or numb"
+  },
+  "mouth.frown_open_small": {
+   "slot": "mouth",
+   "files": [
+    "b50459080fb6a93c1efd"
+   ],
+   "fits": [
+    "dead",
+    "lonely",
+    "sorrow",
+    "wronged"
+   ],
+   "intensity": [
+    0,
+    2
+   ],
+   "forbid": [
+    "affection",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "small downward-arched open frown with dark outline; reads as tearful whimpering or distress"
+  },
+  "mouth.frown_open_wide": {
+   "slot": "mouth",
+   "files": [
+    "4d947eb5497296e9bd65"
+   ],
+   "fits": [
+    "pleading",
+    "revulsion",
+    "sorrow",
+    "terror"
+   ],
+   "intensity": [
+    2,
+    3
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "wide downward-arched open frown with dark outline; reads as horror, revulsion or deep distress"
+  },
+  "mouth.frown_wide_arc": {
+   "slot": "mouth",
+   "files": [
+    "b3fb086a5ac39806ced6"
+   ],
+   "fits": [
+    "indignant"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "wide low-arched 1 px warm-brown frown; reads as hard indignant glare"
+  },
+  "mouth.gasp_oval_wide": {
+   "slot": "mouth",
+   "files": [
+    "8dfe7419494560173348"
+   ],
+   "fits": [
+    "dying"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "affection",
+    "content",
+    "delight",
+    "glad",
+    "gloat",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "large slack oval open gasping mouth; reads as weak gasping close to death"
+  },
+  "mouth.grimace_open_small": {
+   "slot": "mouth",
+   "files": [
+    "60fae3ae34a17be5cde8"
+   ],
+   "fits": [
+    "distaste"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "small pinched inverted-U open mouth with dark outline and tongue; reads as gagging or bad taste"
+  },
+  "mouth.lap_tongue": {
+   "slot": "mouth",
+   "files": [
+    "7bd655ae9fbc611ca66e"
+   ],
+   "fits": [
+    "drink",
+    "lick"
+   ],
+   "intensity": [
+    0,
+    0
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "open mouth with extended pink tongue reaching down; reads as drinking or licking"
+  },
+  "mouth.mild_frown": {
+   "slot": "mouth",
+   "files": [
+    "4556ba6094eb038a55de"
+   ],
+   "fits": [
+    "confusion",
+    "distaste",
+    "uneasy"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "delight",
+    "eager",
+    "gloat",
+    "playful",
+    "rage",
+    "rapture"
+   ],
+   "desc": "small subtle 5 px warm-brown downward frown; reads as mild unease, distaste or downcast mood"
+  },
+  "mouth.neutral": {
+   "slot": "mouth",
+   "files": [
+    "a7b8b23ed01c7bf82df3"
+   ],
+   "fits": [
+    "plain"
+   ],
+   "intensity": [
+    0,
+    0
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "small soft warm-brown smile with tiny pink fill; standard neutral mouth"
+  },
+  "mouth.open_oval_wide": {
+   "slot": "mouth",
+   "files": [
+    "561dbc71858458c6edf9"
+   ],
+   "fits": [
+    "craving"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "wide rounded open oval mouth filled with pink tongue; reads as hungry craving"
+  },
+  "mouth.open_smile": {
+   "slot": "mouth",
+   "files": [
+    "288585a94cbd62122fb1"
+   ],
+   "fits": [
+    "affection",
+    "brave_smile",
+    "broken",
+    "dazed",
+    "delight",
+    "eager",
+    "glad",
+    "playful",
+    "tearful_smile"
+   ],
+   "intensity": [
+    2,
+    4
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "distaste",
+    "dying",
+    "fright",
+    "grief",
+    "pain",
+    "rage",
+    "revulsion",
+    "sorrow",
+    "terror",
+    "threat"
+   ],
+   "desc": "broad D-shaped open happy smile with cavity and pink tongue; reads as joyful or hollow smile"
+  },
+  "mouth.pant_open": {
+   "slot": "mouth",
+   "files": [
+    "242187eb63ea533a268c"
+   ],
+   "fits": [
+    "exhausted",
+    "pain"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "asleep",
+    "content",
+    "dead",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "small dark open panting mouth with breath ticks below; reads as exhausted panting"
+  },
+  "mouth.pout_arc": {
+   "slot": "mouth",
+   "files": [
+    "e842a57bdac1176470f7"
+   ],
+   "fits": [
+    "sulk"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "playful",
+    "rapture"
+   ],
+   "desc": "medium warm-brown downward pout arc; reads as sulking or huffy"
+  },
+  "mouth.puff": {
+   "slot": "mouth",
+   "files": [
+    "6f9e17f8ec5fad430612"
+   ],
+   "fits": [
+    "effort",
+    "hold",
+    "threat"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "dead",
+    "delight",
+    "dying",
+    "glad",
+    "plain",
+    "playful"
+   ],
+   "desc": "puffed arched warm-brown mouth with cheek-puff ticks; reads as puffing threat or held breath"
+  },
+  "mouth.small_arch_frown": {
+   "slot": "mouth",
+   "files": [
+    "3aaeedb18c2f52d2e582"
+   ],
+   "fits": [
+    "envy"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "playful",
+    "rapture"
+   ],
+   "desc": "small tight warm-brown arched frown; reads as envious or resentful"
+  },
+  "mouth.small_o_pink": {
+   "slot": "mouth",
+   "files": [
+    "d9daf979e2c947b8ee45"
+   ],
+   "fits": [
+    "confusion"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "rapture",
+    "threat"
+   ],
+   "desc": "small soft-outlined pink round O mouth; reads as mild confusion or wonder"
+  },
+  "mouth.small_o_sleep": {
+   "slot": "mouth",
+   "files": [
+    "bf1f31aab5850332bb60"
+   ],
+   "fits": [
+    "asleep",
+    "sleepy"
+   ],
+   "intensity": [
+    1,
+    2
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "rapture",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "small soft-outlined rounded pink mouth; reads as relaxed sleeping or drowsy"
+  },
+  "mouth.small_oval_soft": {
+   "slot": "mouth",
+   "files": [
+    "277652c84827edc40839"
+   ],
+   "fits": [
+    "asleep",
+    "sorrow"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "dead",
+    "delight",
+    "gloat",
+    "playful",
+    "pride",
+    "rage",
+    "rapture",
+    "threat"
+   ],
+   "desc": "small horizontal soft-outlined oval pink mouth; reads as tearful sleep"
+  },
+  "mouth.small_slack_open": {
+   "slot": "mouth",
+   "files": [
+    "dc95ca80dc92ff1e9657"
+   ],
+   "fits": [
+    "dazed",
+    "sorrow"
+   ],
+   "intensity": [
+    2,
+    3
+   ],
+   "forbid": [
+    "delight",
+    "gloat",
+    "playful",
+    "pride",
+    "rage",
+    "threat"
+   ],
+   "desc": "small slack round-square open mouth; reads as glazed daze or vacant sorrow"
+  },
+  "mouth.smug_v": {
+   "slot": "mouth",
+   "files": [
+    "d07c2620018ae6f80761"
+   ],
+   "fits": [
+    "gloat",
+    "pride"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "fright",
+    "grief",
+    "pain",
+    "pleading",
+    "sorrow",
+    "terror"
+   ],
+   "desc": "crisp warm-brown V-shaped smirk; reads as smug pride or gloating"
+  },
+  "mouth.sneer_asym": {
+   "slot": "mouth",
+   "files": [
+    "d4c45f871ca26e816482"
+   ],
+   "fits": [
+    "contempt"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "dead",
+    "dying",
+    "fright",
+    "grief",
+    "pain",
+    "sorrow",
+    "terror"
+   ],
+   "desc": "lopsided upward-hooked warm-brown smirk; reads as contemptuous sneer"
+  },
+  "mouth.soft_smile": {
+   "slot": "mouth",
+   "files": [
+    "cb8fddacf473eceb78cd"
+   ],
+   "fits": [
+    "affection",
+    "bashful",
+    "content"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "pain",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "tiny delicate 5 px warm-brown smile; reads as bashful or tender affection"
+  },
+  "mouth.tiny_pout": {
+   "slot": "mouth",
+   "files": [
+    "8fc2dfed79c35378c4bd"
+   ],
+   "fits": [
+    "confusion",
+    "pain",
+    "threat",
+    "uneasy",
+    "worry",
+    "wronged"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "dead",
+    "delight",
+    "glad",
+    "playful",
+    "rapture"
+   ],
+   "desc": "tiny sharp warm-brown inverted-V pout; reads as uneasy, confused, braced or tearful pout"
+  },
+  "mouth.tongue_blep": {
+   "slot": "mouth",
+   "files": [
+    "978f9587fc55c9b7eeae"
+   ],
+   "fits": [
+    "delight",
+    "pain",
+    "playful",
+    "sorrow"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "composed",
+    "dead",
+    "dying",
+    "plain",
+    "rage",
+    "threat"
+   ],
+   "desc": "open dark-outlined mouth with rounded pink tongue sticking out; reads as playful blep or flushed tongue-out"
+  },
+  "mouth.waver": {
+   "slot": "mouth",
+   "files": [
+    "7ffad101f0d0c6fa735b"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "1 px warm-brown wavering closed line (~); reads as shivering, restrained endurance or timid distress"
+  },
+  "mouth.wavy_tight": {
+   "slot": "mouth",
+   "files": [
+    "487c219411f5b96ef65e"
+   ],
+   "fits": [
+    "dazed"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "asleep",
+    "delight",
+    "eager",
+    "glad",
+    "playful",
+    "rapture"
+   ],
+   "desc": "compact double-humped warm-brown wavy closed mouth; reads as pressed or stunned"
+  },
+  "mouth.wide_ecstatic_grin": {
+   "slot": "mouth",
+   "files": [
+    "bfc7074f0903a6740c56"
+   ],
+   "fits": [
+    "rapture"
+   ],
+   "intensity": [
+    3,
+    4
+   ],
+   "forbid": [
+    "asleep",
+    "content",
+    "dead",
+    "dying",
+    "effort",
+    "fright",
+    "glad",
+    "grief",
+    "pain",
+    "plain",
+    "sorrow",
+    "startle",
+    "terror"
+   ],
+   "desc": "huge wide-open ecstatic grin with deep cavity and highlighted tongue; reads as adult rapture"
+  },
+  "mouth.yawn_open": {
+   "slot": "mouth",
+   "files": [
+    "b07b7d092167f46075f6"
+   ],
+   "fits": [
+    "sleepy"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "dead",
+    "gloat",
+    "grief",
+    "pride",
+    "rage",
+    "rapture",
+    "terror",
+    "threat"
+   ],
+   "desc": "tall narrow vertical oval open mouth; reads as beginning a yawn"
+  },
+  "mouth.yawn_peak": {
+   "slot": "mouth",
+   "files": [
+    "787d761be58cfc273e92"
+   ],
+   "frame_of": "mouth.yawn_open"
+  },
+  "tear.cry_stream": {
+   "slot": "tear",
+   "files": [
+    "8bf04bb56ccbf4427172",
+    "aff9f8e35c3de5725b0c"
+   ],
+   "fits": [
+    "grief",
+    "pain"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "asleep",
+    "composed",
+    "content",
+    "delight",
+    "glad",
+    "gloat",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "wide brimming teal tears with a long vertical stream; reads as hard crying"
+  },
+  "tear.cry_stream_flow_b": {
+   "slot": "tear",
+   "files": [
+    "2ed3ef241627e1363746",
+    "4c2b3169bd59011463e8"
+   ],
+   "frame_of": "tear.cry_stream"
+  },
+  "tear.none": {
+   "slot": "tear",
+   "files": [
+    "d114c9609a58da8454a5",
+    "d114c9609a58da8454a5"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "empty tear slot; standard neutral carrier"
+  },
+  "tear.pool": {
+   "slot": "tear",
+   "files": [
+    "b4de304488d21cfb7dc4",
+    "b62de104d6bc1525861d"
+   ],
+   "fits": [
+    "dead",
+    "exhausted",
+    "lonely",
+    "pain",
+    "pleading",
+    "sleepy",
+    "sorrow",
+    "wronged"
+   ],
+   "intensity": [
+    0,
+    4
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "gloat",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "medium-thick teal tear pool with bright sheen under the eyes; reads as welling tears"
+  },
+  "tear.pool_drop_mid_b": {
+   "slot": "tear",
+   "files": [
+    "6eeb830953629eed09c1",
+    "57f3192706f11a698f26"
+   ],
+   "frame_of": "tear.pool"
+  },
+  "tear.pool_drop_near_b": {
+   "slot": "tear",
+   "files": [
+    "66d7760f5d444d970649",
+    "1ee8538b4107938458f7"
+   ],
+   "frame_of": "tear.pool"
+  },
+  "tear.pool_low": {
+   "slot": "tear",
+   "files": [
+    "347be49cc9e4bd207628",
+    "3edb96b190e2cb595b3b"
+   ],
+   "fits": [
+    "dying"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "gloat",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "low-set teal tear pool positioned beneath closed eyes; reads as tears seeping while fading"
+  },
+  "tear.pool_low_flow_b": {
+   "slot": "tear",
+   "files": [
+    "3303ffa770e6230b5ed2",
+    "f2af489b1a08febafc1b"
+   ],
+   "frame_of": "tear.pool_low"
+  },
+  "tear.pool_stream_b": {
+   "slot": "tear",
+   "files": [
+    "a1812008f6bb8540b507",
+    "3954697fa6e2db1b8cc6"
+   ],
+   "frame_of": "tear.pool"
+  },
+  "tear.pool_wide": {
+   "slot": "tear",
+   "files": [
+    "97ba5043859e5125be77",
+    "0c07c0e27873a7528c5d"
+   ],
+   "fits": [
+    "pain",
+    "pleading"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "asleep",
+    "composed",
+    "content",
+    "delight",
+    "glad",
+    "gloat",
+    "plain",
+    "playful",
+    "pride",
+    "rapture"
+   ],
+   "desc": "extra-wide thick teal tear pool brimming under large eyes; reads as heavy crying"
+  },
+  "tear.pool_wide_flow_b": {
+   "slot": "tear",
+   "files": [
+    "5ee75b8d63e6f601f2dd",
+    "15b55afb696c355ddc84"
+   ],
+   "frame_of": "tear.pool_wide"
+  },
+  "tear.sheen": {
+   "slot": "tear",
+   "files": [
+    "7c62334750401df0155c",
+    "39b41e59365e046f5320"
+   ],
+   "fits": "*",
+   "intensity": [
+    0,
+    4
+   ],
+   "desc": "slim teal tear sheen bar beneath the eyes; light tear carrier across sad, cold, fearful and bittersweet faces"
+  },
+  "tear.sheen_bottom": {
+   "slot": "tear",
+   "files": [
+    "063d1ba5f501b48e6ee3",
+    "06eca0f0c6d1fc7d3dba"
+   ],
+   "fits": [
+    "threat",
+    "wronged"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "content",
+    "dead",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "thin teal tear sheen positioned at the very bottom of the eye slot for squeezed puffed eyes"
+  },
+  "tear.sheen_drop_high_b": {
+   "slot": "tear",
+   "files": [
+    "7ee3acda1887c9631d34",
+    "be53683c9c414ec58756"
+   ],
+   "frame_of": "tear.sheen"
+  },
+  "tear.sheen_flow_b": {
+   "slot": "tear",
+   "files": [
+    "b3ee4f3d146cebd26096",
+    "edecd00e7c7b15456f4d"
+   ],
+   "frame_of": "tear.sheen"
+  },
+  "tear.sheen_low": {
+   "slot": "tear",
+   "files": [
+    "17bb93a48a9b355146cb",
+    "8601a510706c7d3f385a"
+   ],
+   "fits": [
+    "distaste",
+    "pain",
+    "wronged"
+   ],
+   "intensity": [
+    2,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "low-set slim teal tear sheen beneath squeezed eyes; reads as wincing or bitter tears"
+  }
+ }
+}
