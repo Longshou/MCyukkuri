@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
@@ -137,8 +136,7 @@ public final class CommunityRules {
             if (now - s.lastIntrusion < INTRUSION_GAP) continue;
             if (Recognition.unrecognizedHatless(member, other)
                     && group.commons.has(Commons.NO_HATLESS)) {
-                if (member.life().personality().temperament().is(Gate.KINDLY)) { member.mind().felt(EmotionEvent.REJECTED); member.showReaction("surprise", "unrecognized",
-                        FaceTier.Tier.SHORT); s.lastIntrusion = now; continue; }
+                if (member.life().personality().temperament().is(Gate.KINDLY)) { member.mind().felt(EmotionEvent.REJECTED); Performances.play(member, "fear.hatless_unrecognized", Facts.of("unrecognized")); s.lastIntrusion = now; continue; }
                 if (now - s.lastIntrusion > 24000) s.intrusions = 0;
                 s.lastIntrusion = now; s.intrusions++;
                 intruder(level, group, member, other, s.intrusions, now);

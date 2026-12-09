@@ -224,7 +224,7 @@ public final class WildEvents {
         if(s.kind==Kind.CARD){GroupCards.advance(level,s,loaded);return;}
         if(s.kind==Kind.ABANDONMENT) {
             var e=loaded.getFirst();boolean attached=e.life().personality().trust(s.player)>=BondLevels.TRUST_FAMILIAR;
-            if(s.phaseTicks==1){ if(attached) e.showReaction("surprise","search_family",FaceTier.Tier.MEDIUM); else Performances.play(e, "joy.wild_greeting", Facts.of("hello")); }
+            if(s.phaseTicks==1){ if(attached) Performances.play(e, "fear.former_owner_notice", Facts.of("search_family")); else Performances.play(e, "joy.wild_greeting", Facts.of("hello")); }
             if(s.phaseTicks==80)Performances.play(e, "sad.former_owner_lament", Facts.of(attached?"search_family":"shy").band(attached?"attached":"left"));
             if(s.phaseTicks>=200)finish(level,s,Phase.COMPLETE,attached?"former_owner_lament":"left_former_owner");
             return;

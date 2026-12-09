@@ -1468,7 +1468,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     /** The face flight itself shows: a newborn cries, a weak body tears up, a body in real terror (a predator's full fright at its onset
      *  or peak) shows dread, anyone else is startled. */
-    public String panicFace() { return newbornStage() ? "cry" : body().weak() ? "teary" : mind.feeling().terrified() ? "horrified" : "surprise"; }
+    public String panicFace() { return switch (panicBand()) { case "newborn" -> "cry"; case "weak" -> "teary"; case "terrified" -> "horrified"; default -> "surprise"; }; }
+    /** Which way flight shows in this body (the band the flight performances select their face by): a newborn, a weak body, a body in real terror, or a plain panic. */
+    public String panicBand() { return newbornStage() ? "newborn" : body().weak() ? "weak" : mind.feeling().terrified() ? "terrified" : "panic"; }
 
     /** Stop the speech already projected to clients, including a recording longer than its subtitle. */
     public void interruptSpeech() {

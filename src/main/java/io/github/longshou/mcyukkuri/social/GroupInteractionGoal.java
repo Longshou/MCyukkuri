@@ -162,7 +162,7 @@ public final class GroupInteractionGoal extends Goal {
                 Performances.play(entity, "joy.sumo_start", Facts.of("sumo_start"));
                 Performances.play(peer, "joy.sumo_start", Facts.of("sumo_start"));
             } else {
-                entity.showReaction("surprise", "mine", FaceTier.Tier.MEDIUM);
+                Performances.play(entity, "fear.bout_opened", Facts.of("mine"));
                 peer.mind().felt(EmotionEvent.FRIGHTENED);
                 Performances.play(peer, "fear.bout", Facts.of("afraid"));
             }
@@ -362,7 +362,7 @@ public final class GroupInteractionGoal extends Goal {
             if(!goal.reserve(attacker,Kind.PROTECT))continue;
             goal.defending=true;goal.bout.protectedPeer=victim;
             witness.life().personality().decided("protect_peer");
-            witness.showReaction("surprise","mine",FaceTier.Tier.MEDIUM);relations.relate(witness.getUUID(),attacker.getUUID(),-5);break;
+            Performances.play(witness, "fear.protect_peer", Facts.of("mine"));relations.relate(witness.getUUID(),attacker.getUUID(),-5);break;
         }
     }
     @Override public void stop() {

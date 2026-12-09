@@ -2,7 +2,8 @@ package io.github.longshou.mcyukkuri.pet.rules;
 
 import io.github.longshou.mcyukkuri.badge.BadgeConduct;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.GlassSight;
@@ -294,7 +295,7 @@ public final class Discovery {
                     && pet.hasLineOfSight(partner) && pet.pet().obedience() < partner.pet().obedience()
                     && pet.life().personality().temperament().is(Gate.HARSH)
                     && PetScenes.say(pet, YukkuriAction.TURN, "down_angry", "partner_blame", partner)) {
-                partner.showReaction("surprise", "", FaceTier.Tier.SHORT);
+                Performances.play(partner, "fear.partner_blamed", Facts.of(""));
                 GameplayLog.event(pet, "rules", "arc spoke=partner_blame brood={} partner={}", entry.brood, partner.getUUID());
             }
         }

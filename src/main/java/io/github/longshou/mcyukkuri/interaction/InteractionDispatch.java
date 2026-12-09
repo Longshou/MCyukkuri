@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.interaction;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.shop.ShopTrade;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -384,7 +385,7 @@ public final class InteractionDispatch {
             reason="condition";
         }
         if(reason.equals("cut_too_early")||reason.equals("cut_birth_started"))
-            target.showReaction("surprise","",FaceTier.Tier.SHORT);
+            Performances.play(target, "fear.cut_too_early", Facts.of(""));
         refuse(player,target,action.key(),reason);
         return false;
     }

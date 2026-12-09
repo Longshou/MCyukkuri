@@ -333,7 +333,7 @@ public final class YukkuriSocial implements MotorOwner {
             return Talked.APPLIED;
         }
         if (busyForTalk(entity.life().justWoken())) {
-            entity.showReaction("surprise", "busy", FaceTier.Tier.SHORT); return Talked.REFUSED;
+            Performances.play(entity, "fear.talk_busy", Facts.of("busy")); return Talked.REFUSED;
         }
         float factor = personality().talk(player.getUUID(), gentle);
         boolean applied = factor > 0;
@@ -354,7 +354,7 @@ public final class YukkuriSocial implements MotorOwner {
             GameplayLog.event(entity, "social", "scold cower owner={} dread={} response={}", player.getUUID(), dread, plead ? "plead" : "tremble");
         } else if (gentle || !entity.life().justWoken()) {
             if (gentle) Performances.play(entity, "joy.human_gentle", Facts.of("gentle"));
-            else entity.showReaction("surprise", "scolded", FaceTier.Tier.MEDIUM);
+            else Performances.play(entity, "fear.scolded_startle", Facts.of("scolded"));
         }
         if (applied) ownerVerdict(player, gentle ? "kind_word" : "scold");
         else quarrelPeer = null;
@@ -642,7 +642,7 @@ public final class YukkuriSocial implements MotorOwner {
                 if (hat.recognisedBy(entity)) {
                     recalled = hat.getUUID();
                     recalledUntil = entity.tickCount + RECALL;
-                    entity.showReaction("surprise", "", FaceTier.Tier.SHORT);
+                    Performances.play(entity, "fear.hat_recalled", Facts.of(""));
                     return false;
                 }
         }
@@ -723,7 +723,7 @@ public final class YukkuriSocial implements MotorOwner {
         }
         if (task == Task.STUDY) {
             EcologyMovement.halt(entity);
-            if (elapsed == 1) entity.showReaction("confused", "", FaceTier.Tier.ofTicks(duration));
+            if (elapsed == 1) Performances.play(entity, "fear.study_confused", Facts.of(""));
             if (elapsed >= duration) {
                 var actual = PetStudy.counting(entity);
                 if (exercise.equals(actual)) PetStudy.answer(entity, actual);
@@ -801,7 +801,7 @@ public final class YukkuriSocial implements MotorOwner {
                 boolean afraid = personality().fear(target.getUUID()) > BondLevels.FEAR_AT_15;
                 if (afraid) entity.mind().felt(EmotionEvent.FRIGHTENED);
                 if (afraid) Performances.play(entity, "fear.peer_retreat", Facts.of("afraid"));
-                else entity.showReaction("surprise", "shy", FaceTier.Tier.MEDIUM);
+                else Performances.play(entity, "fear.peer_retreat_shy", Facts.of("shy"));
             }
             if (elapsed % 10 == 1) {
                 var route = entity.status().reactions().threat().flight().retreatRoute(target.position(), 5);
@@ -826,7 +826,7 @@ public final class YukkuriSocial implements MotorOwner {
         if (!greeted && task == Task.PEER && !"crowd".equals(greetWhy) && target instanceof YukkuriEntity peer && !entity.isPassenger()) {
             var arrival = GreetingStance.approach(entity, peer, 1.0, 1.5);
             if (arrival == SurfaceApproach.Result.BLOCKED) {
-                entity.showReaction("surprise", "", FaceTier.Tier.SHORT);
+                Performances.play(entity, "fear.approach_blocked", Facts.of(""));
                 stop();
             }
             if (arrival != SurfaceApproach.Result.ARRIVED) return;
@@ -837,7 +837,7 @@ public final class YukkuriSocial implements MotorOwner {
             // Every tick: the shared approach's last step is a one-tick MoveControl input, so a throttled call crawls.
             if (EcologyMovement.approachResult(entity, target, 1.0) == SurfaceApproach.Result.BLOCKED) {
                 if ("crowd".equals(greetWhy) && !greeted) crowdGaveUp("no_stand");
-                else entity.showReaction("surprise", "", FaceTier.Tier.SHORT);
+                else Performances.play(entity, "fear.approach_blocked", Facts.of(""));
                 stop();
             }
             return;
@@ -907,7 +907,7 @@ public final class YukkuriSocial implements MotorOwner {
                     // Walked up to greet and found no accessory: not taken for a yukkuri, and despised for it (headwear.Contempt).
                     Contempt.react((ServerLevel) entity.level(), entity, peer);
                     stop(); return;
-                } else { entity.mind().felt(EmotionEvent.REJECTED); entity.showReaction("surprise", "unrecognized", FaceTier.Tier.MEDIUM); }
+                } else { entity.mind().felt(EmotionEvent.REJECTED); Performances.play(entity, "fear.greet_unrecognized", Facts.of("unrecognized")); }
             } else if (task == Task.TOY) { entity.mind().felt(EmotionEvent.PLAYED); Performances.play(entity, "joy.toy_joy", Facts.of("toy")); }
         }
     }
@@ -947,7 +947,7 @@ public final class YukkuriSocial implements MotorOwner {
         if (wariness >= .18 && humanWatchUntil == 0) {
             int watch = 10 + (int) (30 * SocialDisposition.ramp(wariness, .18, .50));
             humanWatchUntil = elapsed + watch;
-            entity.showReaction("surprise", "", FaceTier.Tier.ofTicks(watch));
+            Performances.play(entity, "fear.human_watch", Facts.of(""));
             GameplayLog.limited(entity, "social", "human_watch", 200, "human watch target={} wariness={} ticks={}",
                     target.getUUID(), wariness, watch);
         }
@@ -981,7 +981,7 @@ public final class YukkuriSocial implements MotorOwner {
         String line = keeper || relation.closeness() >= BondLevels.TRUST_AT_20 ? "caregiver" : "hello";
         boolean visitor = visitor(target);
         greetingBody(visitor ? "bow" : "greet");
-        if (wariness >= .18) entity.showReaction("surprise", line, FaceTier.Tier.MEDIUM);
+        if (wariness >= .18) Performances.play(entity, "fear.human_greeting_wary", Facts.of(line));
         else Performances.play(entity, "joy.human_greeting", Facts.of(line));
         if (visitor) entity.pet().lessons().performed(Ability.GREETING, true);
         GameplayLog.limited(entity, "social", "human_greeting", 200, "human greeting identity={} player={} line={} wariness={}", () -> new Object[]{

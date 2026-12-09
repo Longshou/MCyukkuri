@@ -1,11 +1,9 @@
 package io.github.longshou.mcyukkuri.human;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.motor.geom.DoorPassage;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -564,7 +562,7 @@ final class HumanStreet {
     private void kick(YukkuriEntity y, Vec3 away) {
         float health = y.getHealth();
         y.nudge(away.x * .12, away.z * .12);
-        y.showReaction("surprise", "", FaceTier.Tier.SHORT);
+        Performances.play(y, "fear.street_kicked", Facts.of(""));
         var personality = y.life().personality();
         int closeness = personality.relation(npc.getUUID()).closeness();
         personality.relationshipChanged(npc.getUUID(), Math.min(-8, -1 - closeness), 18);

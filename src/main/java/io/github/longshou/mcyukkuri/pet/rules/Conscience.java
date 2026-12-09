@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.badge.BadgeConduct;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.interaction.WheelWait;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
@@ -717,7 +719,7 @@ public final class Conscience {
             catchAt = now();
             early = null;
             // The face is the pet's from this very tick (the song's or the chewing's face is cut); the goal takes over once the pet is free.
-            pet.holdReaction("horrified", "", CATCH_PATIENCE);
+            Performances.play(pet, "fear.caught_rule", Facts.of(""));
             witnessDiscipline(guiltyOwner(), guilt, denied, false);
         }
         GameplayLog.event(pet, "rules", "caught rule={} evidence={} owner={} entrance={}", guilt.key(), evidence, guiltOwner, catchEntrance);

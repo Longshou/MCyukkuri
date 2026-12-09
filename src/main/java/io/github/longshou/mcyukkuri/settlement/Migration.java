@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -581,7 +580,7 @@ final class Migration {
         // Ordinary "heard" speech competes for the nearby quiet window: keep the original first speaker.
         if (competing) informed = LoadedGroupMembers.encounterOrder(level, newsBox, informed);
         for (YukkuriEntity other : informed) {
-            other.showReaction("surprise", "heard", FaceTier.Tier.SHORT);
+            Performances.play(other, "fear.migrate_news", Facts.of("heard"));
             other.mind().add(3, "migrate_news");
         }
         return Result.FOUND;

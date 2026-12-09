@@ -649,7 +649,7 @@ public final class FamilyLife {
         entity.getLookControl().setLookAt(at.x,at.y+.1,at.z,20,20);
     }
     /** A role's intent starts in BirthGoal: the father who notices the labour shows it (project original staging). */
-    public void birthIntentStarted(Conductor.Role role,Intent intent) { if(LiveBirth.CATCHER.equals(role.role())&&"rendezvous".equals(intent.id()))entity.showReaction("surprise","",FaceTier.Tier.SHORT); }
+    public void birthIntentStarted(Conductor.Role role,Intent intent) { if(LiveBirth.CATCHER.equals(role.role())&&"rendezvous".equals(intent.id()))Performances.play(entity, "fear.labour_noticed", Facts.of("")); }
     /** BirthGoal stops: only a family task it took over is stopped, so a finished role leaves the next errand no pause. */
     public void stopBirthGoal() { if(task!=Task.NONE)stop(); }
     /** A birth role, or comforting a hurt newborn, comes before ordinary household routines. Pure observation. */
@@ -862,7 +862,7 @@ public final class FamilyLife {
                     elapsed==brood.duration?"ripe":"first draw",brood.id,elapsed,brood.duration,unborn,before,entity.life().nutrition(),entity.getHealth());
         // The attack's release and fright response keep their own timing.
         if(entity.isAlive()&&elapsed==Math.min(StemDrain.LEGACY_DRAW_TICKS,brood.duration)&&brood.incidentSource!=null)
-            entity.showReaction("confused","aftermath_realize",FaceTier.Tier.LONG);
+            Performances.play(entity, "fear.stem_drain_realize", Facts.of("aftermath_realize"));
     }
     /** One loaded tick of live gestation: "" when it ran, else why it waits. */
     String gestate(FamilyData.Brood b,boolean sited){

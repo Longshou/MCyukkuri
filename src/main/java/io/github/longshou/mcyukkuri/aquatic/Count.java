@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.Headcount;
@@ -113,9 +112,9 @@ final class Count implements Intent {
         headcount().noticed(target, tally.missing().isEmpty() ? List.of(target) : tally.missing(), basis);
         int attachment = owner.life().personality().attachment();
         // Missing one child is a call, not a loss: a worried ordinary face and a call, no tears until she really gives it up.
-        String face = attachment >= 50 ? "look_down" : "surprise";
-        owner.showReaction(face, "caregiver", FaceTier.Tier.MEDIUM);
-        owner.beat("notice_young", face, "caregiver");
+        var facts = Facts.of("caregiver").band(attachment >= 50 ? "attached" : "detached");
+        Performances.play(owner, "fear.young_missing_notice", facts);
+        owner.beat("notice_young", Performances.face("fear.young_missing_notice", facts), "caregiver");
         stage = basis == Headcount.Basis.CRY ? Stage.DECIDE : Stage.CALL;
         long until = owner.level().getGameTime() + REACT_TICKS;
         return List.of(() -> new Step.Wait(() -> owner.level().getGameTime() >= until, REACT_TICKS + 20, Behaviors.CALL_UNANSWERED));
@@ -172,7 +171,7 @@ final class Count implements Intent {
         var stand = at == null ? null : SurfaceApproach.floor(owner, Vec3.atBottomCenterOf(at));
         if (stand == null) return leaveBehind();
         stage = Stage.WALKED;
-        owner.showReaction("surprise", "search_family", FaceTier.Tier.SHORT);
+        Performances.play(owner, "fear.search_family", Facts.of("search_family"));
         GameplayLog.event(owner, "family", "headcount search child={} at={}", target, at);
         return List.of(() -> SurfaceApproach.arrived(owner, stand) ? null : new Step.Do(new Walk(stand)));
     }

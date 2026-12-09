@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.entity;
 
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.motor.geom.Detour;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
@@ -1114,9 +1116,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (person && stand != null && stand.distanceTo(start) > GIVE_WAY_STEP) stand = null;
         if (stand != null) {
             blocker.getLookControl().setLookAt(walker, 30, 30);
-            String face = deference > .5 ? "surprise" : "pursed";
+            var lookFacts = Facts.of("").band(deference > .5 ? "deferent" : "plain");
+            String face = Performances.face("fear.give_way_notice", lookFacts);
             // A body a peer has just woken already showed how it takes it: no second, startled-looking notice over its answer.
-            boolean shown = !blocker.life().wokenByPeer() && !blocker.hasReaction() && blocker.showAmbient(face, "", 12);
+            boolean shown = !blocker.life().wokenByPeer() && !blocker.hasReaction() && Performances.play(blocker, "fear.give_way_notice", lookFacts);
             if (shown) blocker.beat("give_way_notice", face, "");
             GameplayLog.event(blocker, "move", "action=give_way_notice walker={} walker_type={} beat=notice face={} line=none person={} deference={}",
                     walker.getUUID(), walker.getType(), shown ? face : "none", person, deference);

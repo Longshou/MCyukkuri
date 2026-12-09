@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.item;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
@@ -208,7 +207,7 @@ public final class CarrierItem extends Item {
         if (mobile && !weary && response != SocialDisposition.Response.SULKY) {
             if (response == SocialDisposition.Response.GUARDED) Performances.play(entity, "sad.basket_refuse_guarded", Facts.of("basket_refuse_guarded"));
             else Performances.play(entity, "anger.basket_refuse", Facts.of("basket_refuse_defiant"));
-        } else if (mobile) entity.showReaction("look_down", ReactionSpeech.basketRefusal(weary), FaceTier.Tier.ofTicks(SCENE_WINDOW));
+        } else if (mobile) Performances.play(entity, "fear.basket_refuse_weary", Facts.of(ReactionSpeech.basketRefusal(weary)));
         player.displayClientMessage(Component.translatable("care.mcyukkuri.carrier.refuse", entity.getName()), true);
         GameplayLog.event(entity, "carrier", "capture reaction player={} response={} esteem={} wariness={} insistence={} nutrition={} mobile={}",
                 player.getUUID(), !mobile ? "busy" : weary ? "weary" : response.id(),

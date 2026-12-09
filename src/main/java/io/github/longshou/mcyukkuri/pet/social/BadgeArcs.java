@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.pet.social;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
@@ -291,7 +290,7 @@ public final class BadgeArcs {
                 if (parent == null || o.family().adult()) { if (t >= 20) end(level, s, Phase.COMPLETE, "glance_" + s.result); return; }
                 if (t == 1) {
                     parent.getLookControl().setLookAt(o, 30, 30);
-                    parent.showReaction("surprise", BadgeSocial.reactionLine(parent, "badge_pull_back", sub), FaceTier.Tier.MEDIUM);
+                    Performances.play(parent, "fear.badge_pull_back", Facts.of(BadgeSocial.reactionLine(parent, "badge_pull_back", sub)));
                 }
                 if (parent.distanceToSqr(o) <= 4 || t >= 120) { s.result = s.result + "|pulled"; next(s); }
             }
@@ -318,7 +317,7 @@ public final class BadgeArcs {
                             SocialDisposition.wariness(o, bond), bond);
                     boolean snark = insistence >= .2;
                     s.result = snark ? "snark" : "sulk";
-                    sub.showReaction("surprise", "", FaceTier.Tier.SHORT);
+                    Performances.play(sub, "fear.badge_envy_flinch", Facts.of(""));
                     int speech = o.speechSequence();
                     String cue = snark ? "badge_envy_snark" : "badge_envy";
                     String face = snark ? "angry" : "envy";

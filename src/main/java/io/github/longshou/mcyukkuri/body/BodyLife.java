@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.body;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.RemainsStem;
@@ -11,7 +10,6 @@ import io.github.longshou.mcyukkuri.random.ModRandom;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.cognition.SkillMath;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -296,7 +294,7 @@ public final class BodyLife {
         GameplayLog.event(entity,"body","poison dose {}; toxin {} -> {}; sick {}",dose,before,toxin,sick());
         if(toxin>=LETHAL_TOXIN){damageCore("poison");return;}
         if(toxin>=SICK_TOXIN){vomit();damage(1,"toxin");entity.mind().felt(EmotionEvent.BITTER_TASTE); Performances.play(entity, "sad.poisoned", Facts.of("bitter"));}
-        else { entity.mind().felt(EmotionEvent.BITTER_TASTE); entity.showReaction("surprise","bitter",FaceTier.Tier.MEDIUM); }
+        else { entity.mind().felt(EmotionEvent.BITTER_TASTE); Performances.play(entity, "fear.bitter_startle", Facts.of("bitter")); }
     }
     public void setToxin(int value){toxin=Math.clamp(value,0,12);}
     /** Deprecated scenario scale: write health, never an independent filling field. */
@@ -474,7 +472,7 @@ public final class BodyLife {
         lastWitness=now;
         for(var witness:level.getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(8),other->other!=entity&&other!=attacker&&other.isAlive()
                 &&!other.life().isSleeping()&&other.distanceToSqr(entity)<=64&&other.hasLineOfSight(entity))){
-            witness.mind().feltBelow(EmotionEvent.WITNESSED_WOUND, byHuman ? Naming.ceiling(witness) : 100);witness.showAmbient("surprise","",60);
+            witness.mind().feltBelow(EmotionEvent.WITNESSED_WOUND, byHuman ? Naming.ceiling(witness) : 100);Performances.play(witness, "fear.wound_witnessed", Facts.of(""));
         }
     }
     /** A point on the underside (lowest fifth of the skin) where a hot floor or campfire touches the sole. */
@@ -590,7 +588,7 @@ public final class BodyLife {
         boolean knows = entity.skills().knows(Ability.MOLD_LORE);
         if (tier == noticedMoldTier && (knows || ticks % 2400 != 0)) return;
         if (entity.hasReaction() || entity.life().isSleeping() || entity.isPanicking() || entity.life().mealTicks() > 0) return;
-        if (knows) entity.showReaction("horrified", "", FaceTier.Tier.MEDIUM);
+        if (knows) Performances.play(entity, "fear.own_mold_known", Facts.of(""));
         else Performances.play(entity, "sad.mold_itch", Facts.of(""));
         entity.speakCue(knows ? "mold_self_aware" : "mold_itch");
         // A slow danger weighs half as much as a blow from a non-predator (.6).

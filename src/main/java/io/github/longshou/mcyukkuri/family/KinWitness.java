@@ -176,7 +176,7 @@ public final class KinWitness extends Goal implements MotorOwner {
         if (known == null) {
             GameplayLog.event(body, "kin", "witness parent={} child={} act={} reaction=unrecognized stage={} intelligence={} by={}", body.getId(),
                     young.getUUID(), act.name().toLowerCase(Locale.ROOT), stage, body.life().personality().intelligence(), person.getUUID());
-            body.forceReaction("blank_confused", "", FaceTier.Tier.MEDIUM);
+            Performances.play(body, "fear.kin_unrecognized", Facts.of(""));
             stopMoving();
             end();
             return;

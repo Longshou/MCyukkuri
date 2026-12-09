@@ -125,7 +125,7 @@ public final class BegBite {
             case HESITATE -> {
                 if (elapsed < duration) return;
                 pose(scene, Beat.PLEAD, stray, BEG, "open_smile", "beg_ask", 4);
-                pet.showReaction(STARTLE, "surprise", "");
+                Performances.play(pet, "fear.beg_plead_startle", Facts.of(""));
             }
             case PLEAD -> {
                 if (elapsed >= duration) answer(level, scene, stray, pet);
@@ -177,7 +177,7 @@ public final class BegBite {
                         return;
                     }
                     commit(level, stray, pet);
-                    if (snatch && pet.showReaction(STARTLE, "horrified", "")) {
+                    if (snatch && Performances.play(pet, "fear.beg_robbed", Facts.of(""))) {
                         pet.speakCue("beg_robbed");
                     }
                 }

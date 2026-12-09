@@ -584,7 +584,7 @@ public final class MindLife {
                 GameplayLog.event(entity, "mind", "edge mutter face={} line={} unease={} B={}", tearyFace(), line, round(unease), round(breakpoint()));
         } else if (!nonYukkuri() && unease >= UNEASY && unease < DISTRESS && --moanClock <= 0 && calm()) {
             moanClock = 36 + entity.getRandom().nextInt(36);
-            if (entity.getRandom().nextInt(3) == 0) entity.showReaction("confused_small", pick("uneasy", "mood_bad"), FaceTier.Tier.SHORT);
+            if (entity.getRandom().nextInt(3) == 0) Performances.play(entity, "fear.unease_moan", Facts.of(pick("uneasy", "mood_bad")));
         }
     }
 

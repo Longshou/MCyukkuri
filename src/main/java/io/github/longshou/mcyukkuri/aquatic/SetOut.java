@@ -1,9 +1,10 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.Headcount;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
@@ -385,9 +386,9 @@ final class SetOut implements Intent, FamilyRendezvous {
         GameplayLog.event(owner, "aquatic", "load hesitate child={} est={} limit={} ticks={}", child.getUUID(),
                 String.format(Locale.ROOT, "%.3f", read.perceived()), String.format(Locale.ROOT, "%.3f", read.limit()), ticks);
         // A look at the hull and the child is a careful, not a sad one: no tears on a ferry load.
-        String face = t.attached() >= .5 ? "look_down" : "pursed";
-        owner.showReaction(face, "load_hesitate", FaceTier.Tier.SHORT);
-        owner.beat("load_hesitate", face, "load_hesitate");
+        var facts = Facts.of("load_hesitate").band(t.attached() >= .5 ? "attached" : "detached");
+        Performances.play(owner, "fear.load_hesitate", facts);
+        owner.beat("load_hesitate", Performances.face("fear.load_hesitate", facts), "load_hesitate");
         return List.of(() -> new Step.Wait(() -> {
                     owner.getLookControl().setLookAt(hat, 30, 30);
                     return owner.level().getGameTime() >= half;

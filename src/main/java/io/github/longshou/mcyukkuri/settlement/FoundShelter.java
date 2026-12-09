@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.body.WoundPlacement;
@@ -1493,7 +1492,7 @@ public final class FoundShelter implements MotorOwner {
 
     public void removed(BlockPos pos, boolean wet) {
         if (wet) body.life().applyEnvironment(12, 0, 0);
-        body.showReaction("surprise", "", FaceTier.Tier.SHORT);
+        Performances.play(body, "fear.shelter_removed", Facts.of(""));
         if (targeting(pos)) stop();
     }
 

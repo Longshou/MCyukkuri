@@ -484,7 +484,7 @@ public final class KeepsakeLife implements MotorOwner {
         if (phase != Phase.IDLE || !carried().isEmpty()) return;
         Performances.play(entity, "joy.doll_reclaim", Facts.of("doll_snatch_claim"));
         victim.mind().felt(EmotionEvent.FRIGHTENED);
-        victim.showReaction("surprise", "", FaceTier.Tier.SHORT);
+        Performances.play(victim, "fear.doll_snatched", Facts.of(""));
         setPendingBeat(new Beat("claim", "smug", "doll_snatch_claim", "peer", "victim=" + victim.getUUID(), level().getGameTime()));
     }
 

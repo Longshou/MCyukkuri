@@ -6,6 +6,8 @@ import io.github.longshou.mcyukkuri.entity.component.InterruptPhase;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -336,7 +338,7 @@ public final class Reactions {
                     know(best, now);
                     boolean watching = y.component(YukkuriComponents.VIGILANCE).active();
                     int startle = startles(best, d, watching) ? VigilanceMath.startleTicks(y.life().personality().boldness()) : 0;
-                    fright(best, startle > 0 ? startle : 80, startle > 0);
+                    fright(best, false, startle > 0);
                     GameplayLog.event(y, "threat", "alarm threat #{} vigilant={} d={}",
                             best.getId(), watching, String.format(Locale.ROOT, "%.2f", d));
                     if (!response.homeTactic(best) && !y.grief().consider(best)) {
@@ -415,9 +417,9 @@ public final class Reactions {
                     && familyAlarmRole() == AlarmRole.NONE && !y.family().carry().carrying();
         }
 
-        private void fright(LivingEntity danger, int ticks) { fright(danger, ticks, false); }
+        private void fright(LivingEntity danger, boolean notice) { fright(danger, notice, false); }
 
-        private void fright(LivingEntity danger, int ticks, boolean startle) {
+        private void fright(LivingEntity danger, boolean notice, boolean startle) {
             boolean predator = isPredatorThreat(danger);
             var stimulus = predator ? ExcitedLeak.Stimulus.PREDATOR : ExcitedLeak.Stimulus.SCARE;
             y.mind().felt(EmotionEvent.FRIGHTENED, stimulus);
@@ -433,8 +435,9 @@ public final class Reactions {
             // Clear stale idle chatter when a real threat hits (T4), and match the body's own panic face (babies cry on alarm too).
             y.component(YukkuriComponents.MOUTH).spitForAlarm("threat");
             y.interruptSpeech();
-            if (startle) y.showReaction(YukkuriAction.STARTLE, "surprise", "watch_startle", ticks, FaceTier.Tier.ofTicks(ticks), danger);
-            else y.showReaction(y.panicFace(), event, FaceTier.Tier.ofTicks(ticks), danger);
+            if (startle) Performances.play(y, "fear.watch_startle", Facts.of("watch_startle").to(danger));
+            else if (notice) Performances.play(y, "fear.alarm_notice", Facts.of(event).band(y.panicBand()).to(danger));
+            else Performances.play(y, "fear.alarm_flight", Facts.of(event).band(y.panicBand()).to(danger));
         }
 
         /** Kin and friends within earshot learn of the danger even without seeing it; those who already know are not told again. */
@@ -561,7 +564,7 @@ public final class Reactions {
             heard = danger; heardUntil = now + window;
             if (!fresh(danger, now)) return;
             know(danger, now);
-            if (now >= noticeUntil && stage == Stage.NONE) { noticeUntil = now + 400; fright(danger, 60); }
+            if (now >= noticeUntil && stage == Stage.NONE) { noticeUntil = now + 400; fright(danger, true); }
         }
 
         boolean wants() {
@@ -600,7 +603,7 @@ public final class Reactions {
             var s = source();
             // Already cried out about (scan) or heard of (kin): no second start for the same danger.
             if (now >= noticeUntil && (s == null || fresh(s, now))) {
-                noticeUntil = now + 400; fright(s, 60);
+                noticeUntil = now + 400; fright(s, true);
                 // The cry is heard by kin in earshot, as the sight scan's own alarm is.
                 if (s != null) warnKin(s, false);
             }
@@ -1525,7 +1528,7 @@ public final class Reactions {
             startled = now;
             y.mind().felt(EmotionEvent.FRIGHTENED, ExcitedLeak.Stimulus.LOUD_NOISE);
             if (pressedAt >= 0) pressedAt = now + STARTLE_TICKS;
-            if (stage == Stage.NONE && !y.isPassenger()) y.showReaction("surprise", "thunder", FaceTier.Tier.ofTicks(STARTLE_TICKS));
+            if (stage == Stage.NONE && !y.isPassenger()) Performances.play(y, "fear.thunder_clap", Facts.of("thunder"));
             GameplayLog.limited(y, "weather", "thunder", 600, "thunder clap heard distance={} via={} stage={} partner={}", () -> new Object[]{
                         Math.round(distance), via, stage, partner == null ? null : partner.getUUID()});
         }

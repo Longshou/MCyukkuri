@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -520,7 +519,7 @@ public final class MoldExile extends Goal implements MotorOwner {
         boolean scorn = harsh && childVerdict != Verdict.DRIVE_TEARFUL && ticks == noticeEnd + SCORN_AFTER;
         if ((ticks == 1 && noticeEnd > 0 || ticks == answerAt || scorn) && !myTurn.getAsBoolean()) { ticks--; return; }
         if (ticks == 1 && noticeEnd > 0)
-            entity.showReaction("surprise", entity.skills().knows(Ability.MOLD_LORE) ? "mold_notice" : "mold_notice_unaware", FaceTier.Tier.ofTicks(NOTICE));
+            Performances.play(entity, "fear.mold_notice", Facts.of(entity.skills().knows(Ability.MOLD_LORE) ? "mold_notice" : "mold_notice_unaware"));
         if (ticks == answerAt) answer();
         // "Mouldy thing, get out" is for strangers: a cold parent driving its own child only glares and keeps the warning.
         if (scorn && Performances.play(entity, "anger.mold_scorn", Facts.of("")) && childVerdict == null

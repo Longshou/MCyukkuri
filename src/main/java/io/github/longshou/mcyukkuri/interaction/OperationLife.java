@@ -358,7 +358,7 @@ public final class OperationLife {
                         && player.getUUID().equals(warmedBy)
                         && entity.level().getGameTime() <= warmedUntil;
                 // The sudden lift is a short surprise; after a recent rub warm-up/melt the surprise shortens to 8t and leak chance halves.
-                entity.showReaction("surprise","",FaceTier.Tier.SHORT);
+                Performances.play(entity, "fear.lifted", Facts.of(""));
                 HomeClaim.displaced(entity,player);
                 yield true;
             }
@@ -871,7 +871,7 @@ public final class OperationLife {
     private boolean cutAccessory(Player player){
         if(!entity.headwear().harm(3,"cut",false))return false;
         ItemContact.shearFeedback(entity,player,WoundPlacement.shearContact(entity,0));
-        entity.life().personality().confiscated(player.getUUID());entity.showReaction("surprise","lost_accessory",FaceTier.Tier.LONG);return true;
+        entity.life().personality().confiscated(player.getUUID());Performances.play(entity, "fear.accessory_cut", Facts.of("lost_accessory"));return true;
     }
     public CompoundTag save(){
         var tag=new CompoundTag();tag.putInt("Version",1);tag.putInt("Cooldown",cooldown);

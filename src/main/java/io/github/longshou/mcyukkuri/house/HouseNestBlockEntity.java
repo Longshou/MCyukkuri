@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.house;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.pet.PetPrivileges;
 
 import io.github.longshou.mcyukkuri.random.ModRandom;
@@ -569,7 +568,7 @@ public final class HouseNestBlockEntity extends BlockEntity {
                         entity.moveTo(Vec3.atBottomCenterOf(entrance()));entity.setPersistenceRequired();
                         if(entity.life().dryStand(entrance()))entity.setOnGround(true);
                         if(entity.life().dryStand(entrance())&&server.noCollision(entity)&&entity.house().choose(this)&&server.addFreshEntity(entity)){
-                            arrivals++;entity.showReaction("surprise","house_arrival",FaceTier.Tier.MEDIUM);changed();
+                            arrivals++;Performances.play(entity, "fear.house_arrival", Facts.of("house_arrival"));changed();
                         }
                     }
                 }

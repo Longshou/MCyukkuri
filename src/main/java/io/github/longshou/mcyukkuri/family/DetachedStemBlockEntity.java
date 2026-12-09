@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.family;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -93,7 +94,7 @@ public final class DetachedStemBlockEntity extends BlockEntity {
         mother.family().detached();mother.life().personality().confiscated(player.getUUID());
         float stemMag = mother.mind().deathMag(null, null);
         if (stemMag > 0) mother.mind().felt(EmotionEvent.FAMILY_DEATH, stemMag, GriefMath.stemLossId(brood.id));
-        mother.showReaction("surprise","family_died",FaceTier.Tier.MEDIUM);
+        Performances.play(mother, "fear.stem_detached", Facts.of("family_died"));
         mother.mind().feeling().mourn(null,destination);holder.sync();return true;
     }
     private static boolean clearance(ServerLevel level,BlockPos center,FamilyData.Brood brood,YukkuriVariant parent,boolean bottled){

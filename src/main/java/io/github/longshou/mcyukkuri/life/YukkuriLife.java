@@ -415,7 +415,7 @@ public final class YukkuriLife {
         interrupt();
         if (entity.house().sleeping()) entity.house().stop();
         scoldWokeAt = entity.level().getGameTime();
-        if (startled) entity.forceReaction("surprise", "wake_startle", FaceTier.Tier.MEDIUM);
+        if (startled) Performances.play(entity, "fear.scold_woken", Facts.of("wake_startle"));
         else Performances.play(entity, "anger.wake_grumpy", Facts.of("wake_grumpy"));
     }
 
@@ -2785,7 +2785,7 @@ public final class YukkuriLife {
                 if (!taken) stopGoal();
                 else if (entity.pet().ownedBy(breachOwner)) entity.pet().conscience().breach(HouseRule.NO_EATING_UNASKED);
             } else {
-                entity.showReaction("surprise", "", FaceTier.Tier.SHORT);
+                Performances.play(entity, "fear.bowl_hand_feed", Facts.of(""));
                 if (bowl.handFood(this::seeksFood, one -> {
                     var dropped = ItemContact.release(entity, one, 0);
                     if (dropped == null) return false;

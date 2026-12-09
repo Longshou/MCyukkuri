@@ -68,7 +68,7 @@ public final class PeerDefense extends Goal {
             // face only displaces what may be displaced, so repeated puffs cannot strip a pain, danger or bound face.
             if (!active() && !entity.predator().hunting()) {
                 entity.getLookControl().setLookAt(source, 30, 30);
-                if (entity.showReaction("surprise", "", FaceTier.Tier.SHORT)) entity.beat("puff_glance", "surprise", "");
+                if (Performances.play(entity, "fear.puff_glance", Facts.of(""))) entity.beat("puff_glance", Performances.face("fear.puff_glance", Facts.of("")), "");
             }
             return "none";
         }

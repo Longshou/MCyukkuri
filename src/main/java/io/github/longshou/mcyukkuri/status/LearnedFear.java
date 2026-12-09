@@ -1,8 +1,8 @@
 package io.github.longshou.mcyukkuri.status;
 
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.FearBand;
@@ -46,7 +46,7 @@ public final class LearnedFear {
                         && body.distanceToSqr(victim)<=WITNESS_RANGE*WITNESS_RANGE
                         && body.hasLineOfSight(victim) && body.hasLineOfSight(holder))) {
             if (remember(witness, victim, holder, incident))
-                witness.showReaction(witness.isPanicking() ? witness.panicFace() : "afraid", "afraid", FaceTier.Tier.SHORT, holder);
+                Performances.play(witness, "fear.learned_witness", Facts.of("afraid").band(witness.isPanicking() ? witness.panicBand() : "").to(holder));
         }
     }
 
@@ -151,8 +151,8 @@ public final class LearnedFear {
             // The blow was its warning: a struck body sets off at once.
             if (struck) { ticks=WARNING_TICKS-1; return; }
             if (holder != null && body.pet().ownedBy(holder.getUUID()))
-                body.showReaction(YukkuriAction.TREMBLE, "afraid", "afraid", WARNING_TICKS, FaceTier.Tier.ofTicks(WARNING_TICKS), holder);
-            else body.showReaction("afraid","afraid",FaceTier.Tier.SHORT, holder);
+                Performances.play(body, "fear.learned_cue_owner", Facts.of("afraid").to(holder));
+            else Performances.play(body, "fear.learned_cue", Facts.of("afraid").to(holder));
             GameplayLog.limited(body,"threat","learned_cue",200,"learned retreat cue holder={} fire={}",
                     holder==null?null:holder.getUUID(),fire);
         }
@@ -225,7 +225,7 @@ public final class LearnedFear {
                 home=true;
                 ticks=NEST_BUDGET-SETTLE;
                 SurfaceApproach.halt(body);
-                body.showReaction(YukkuriAction.TREMBLE,"afraid","afraid",SETTLE,FaceTier.Tier.ofTicks(SETTLE), holder);
+                Performances.play(body, "fear.learned_nest_settle", Facts.of("afraid").to(holder));
             }
         }
 

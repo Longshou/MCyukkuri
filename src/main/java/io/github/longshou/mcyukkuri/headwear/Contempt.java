@@ -102,7 +102,7 @@ public final class Contempt {
         int closeness = personality.trust(target.getUUID());
         if (closeness > -10) personality.relationshipChanged(target.getUUID(), -1, 0);
         observer.headwear().coolHatlessContact(target, AFTER_SCORN);
-        if (!target.life().isSleeping()) target.showReaction("look_down", "", FaceTier.Tier.SHORT);
+        if (!target.life().isSleeping()) Performances.play(target, "fear.dirt_snubbed", Facts.of(""));
         GameplayLog.event(observer, "contempt", "dirt snub target={} dirt={} affinity={}->{}", target.getUUID(),
                 target.status().marks().dirt(), closeness, personality.trust(target.getUUID()));
         return AFTER_SCORN;
@@ -201,7 +201,7 @@ public final class Contempt {
         int before = relations.affinity(observer.getUUID(), target.getUUID());
         if (relations.affinity(observer.getUUID(), target.getUUID()) > SCORN_FLOOR) relations.relate(observer.getUUID(), target.getUUID(), -5);
         observer.mind().add(6, "monster");
-        observer.showReaction("surprise", "hatless_monster", FaceTier.Tier.MEDIUM);
+        Performances.play(observer, "fear.hatless_monster_seen", Facts.of("hatless_monster"));
         suffer(target, observer, "cry", 100, 2, "feared_as_monster", false);
         boolean drive = observer.family().adult() && observer.life().personality().temperament().is(Gate.HARSH) && Sanction.eligibleTarget(target) && Sanction.enabled();
         boolean accepted = drive && Sanction.request(target, "monster", observer);

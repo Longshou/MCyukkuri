@@ -143,7 +143,7 @@ public final class PetLessons {
             markCard = Staging.card(level(), example.add(0, 1.2, 0),
                     Component.translatable("pet.mcyukkuri.skill." + skill.key()), ClipMarkers.of("think").length(), 1.2f);
             animal.getLookControl().setLookAt(example.x, example.y, example.z);
-            animal.showReaction("surprise", "lesson_start", FaceTier.Tier.SHORT);
+            Performances.play(animal, "fear.lesson_start", Facts.of("lesson_start"));
             animal.life().replanNow();
             GameplayLog.event(animal, "lesson", "lesson started owner={} skill={} mode=routine", owner, skill);
             player.displayClientMessage(Component.translatable("pet.mcyukkuri.lesson.started", animal.getDisplayName(), Component.translatable("pet.mcyukkuri.skill." + skill.key())), true);
@@ -245,7 +245,7 @@ public final class PetLessons {
             if (ticks == 1) {
                 card = Staging.card(level(), player.position().add(0, player.getBbHeight() + .55, 0),
                         exercise.example(), ClipMarkers.of("think").length() + FEEDBACK_WINDOW, 1.2f);
-                animal.showReaction("surprise", "lesson_start", FaceTier.Tier.ofTicks(ClipMarkers.of("think").length()));
+                Performances.play(animal, "fear.lesson_start", Facts.of("lesson_start"));
             }
             if (ticks >= ClipMarkers.of("think").length()) {
                 var actual = PetStudy.counting(animal);

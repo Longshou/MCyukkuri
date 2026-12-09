@@ -253,7 +253,7 @@ public final class HouseLife implements EcologyRoutine {
                 double candidateScore = entity.distanceToSqr(Vec3.atBottomCenterOf(candidate.entrance())) - (candidate.built() ? 4 : 0);
                 if (candidateScore < score && entity.life().reachable(candidate.entrance(), false)) { best = candidate; score = candidateScore; }
             }
-            if (best != null && choose(best)) { stop(); wait = 0; entity.showReaction("surprise", "house_arrival", FaceTier.Tier.MEDIUM); }
+            if (best != null && choose(best)) { stop(); wait = 0; Performances.play(entity, "fear.house_arrival", Facts.of("house_arrival")); }
             else if (den == null && available()) seekDen();
         }
     }
@@ -558,7 +558,7 @@ public final class HouseLife implements EcologyRoutine {
     private void hide(HouseNestBlockEntity value) {
         count(Stat.HIDDEN); movement.stop(); entity.getNavigation().stop();
         hideUntil = entity.tickCount + 120; hurry = true; scoutTarget = null; clearSource();
-        entity.showReaction("surprise", "", FaceTier.Tier.SHORT); // a person walking up makes no noise: face only (house_startled is the cleaning noise)
+        Performances.play(entity, "fear.house_hide", Facts.of("")); // a person walking up makes no noise: face only (house_startled is the cleaning noise)
         if (value != null && value.usable(entity)) { tending = false; restPosition = null; sleepTicks = 0; phase(Phase.APPROACH); }
         else { denRest = false; phase(Phase.HIDE); }
     }
@@ -992,7 +992,7 @@ public final class HouseLife implements EcologyRoutine {
         stop(); entity.life().interrupt(); entity.family().stop(); entity.dailyLife().stop(); entity.social().stop();
         if (destroyed) { dropCarrying(); nest = null; nestIdentity = null; lostTicks = 1200; }
         refuge = null; startledTicks = 24; wait = 0;
-        entity.showReaction("surprise", destroyed ? "house_search_home" : "house_startled", FaceTier.Tier.MEDIUM);
+        Performances.play(entity, "fear.house_disturbed", Facts.of(destroyed ? "house_search_home" : "house_startled"));
     }
     private void route(Vec3 point, double speed) {
         if (!movement.moveTo(point, speed)) {

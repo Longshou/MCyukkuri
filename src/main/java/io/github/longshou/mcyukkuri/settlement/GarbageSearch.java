@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -214,7 +215,7 @@ public final class GarbageSearch implements MotorOwner {
         if (active()) {
             if (body.motor().current() == stroke) return true;
             if (!(body.motor().last() instanceof Outcome.Done)) { decline("ram_obstructed"); return false; }
-            if (phase == Phase.RAM_TIPPED && bin.tipped()) body.showReaction("surprise", "", FaceTier.Tier.SHORT);
+            if (phase == Phase.RAM_TIPPED && bin.tipped()) Performances.play(body, "fear.bin_tipped", Facts.of(""));
         }
         // Someone stood the bin up, or it fell meanwhile: work from where the bin now is.
         if (bin.tipped() != (point.fall() == null)) {
@@ -342,7 +343,7 @@ public final class GarbageSearch implements MotorOwner {
     private boolean take(GarbageBinBlockEntity bin, double travel) {
         int slot = serving(bin);
         if (slot < 0 || !eligible() || !allowedByFamily(point.stand())) {
-            if (slot < 0) body.showReaction("confused_small", "", FaceTier.Tier.SHORT);
+            if (slot < 0) Performances.play(body, "fear.bin_emptied", Facts.of(""));
             GameplayLog.event(body, "forage", "garbage pull refused point={} reason={}", bin.getBlockPos(),
                     slot < 0 ? "emptied" : "no_longer_eligible");
             return false;
@@ -384,7 +385,7 @@ public final class GarbageSearch implements MotorOwner {
         remember(reason);
         body.motor().cancel(this, "garbage_retreat");
         if (rummaging()) putDownScrap();
-        body.showReaction("surprise", "", FaceTier.Tier.SHORT);
+        Performances.play(body, "fear.garbage_retreat", Facts.of(""));
         phase = Phase.RETREAT; deadline = now() + 100;
         aim = body.status().reactions().threat().flight().destination(from, 5);
     }

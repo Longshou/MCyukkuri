@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -155,7 +154,7 @@ public final class HookRescueGoal extends Goal {
         }
         Motor.face(helper,SurfaceApproach.yaw(helper.position(),point));
         if(++contactTicks==1){
-            helper.forceReaction("surprise","",FaceTier.Tier.ofTicks(WARNING_TICKS));
+            Performances.play(helper, "fear.hook_rescue_contact", Facts.of(""));
             GameplayLog.event(helper,"social","hook rescue attempt target={} wound={} stand={} hook={}",
                     target.getUUID(),wound,GameplayLog.at(stand),GameplayLog.at(point));
         }

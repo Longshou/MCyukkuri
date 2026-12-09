@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.MindLife;
@@ -10,7 +9,6 @@ import static io.github.longshou.mcyukkuri.world.SearchBudget.generation;
 import static io.github.longshou.mcyukkuri.world.SearchBudget.cancel;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
@@ -414,8 +412,8 @@ final class HabitatHomes {
             o.resetTicks();
             // No cave, no soil face and no cover in reach: it looks round for a hollow it cannot find before settling for the open.
             if (!covered && !lookedForCover) {
-                String face = entity.mind().stage() == MindLife.Stage.CALM ? "look_down" : "teary";
-                lookedForCover = entity.showReaction(YukkuriAction.LOOK_AROUND, face, "mood_bad");
+                lookedForCover = Performances.play(entity, "fear.no_cover_look",
+                        Facts.of("mood_bad").band(entity.mind().stage() == MindLife.Stage.CALM ? "calm" : "distressed"));
             }
             GameplayLog.event(entity, "settlement", "surface nest begin site={} covered={} reason={}", pos, covered,
                     covered ? "no_cave_or_soil_face" : "no_cave_soil_face_or_cover");

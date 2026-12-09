@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.life;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.headwear.HatCustody;
@@ -59,7 +58,7 @@ final class LifeAccessory {
         o.entity().headwear().detachReassembly();
         custody.lose("taken", false); clearConfiscation(); o.personality().accessoryTaken(player);
         GameplayLog.event(o.entity(), "headwear", "taken player={} token={}", player, token);
-        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_LOST, player); o.entity().showReaction("surprise", "lost_accessory", FaceTier.Tier.MEDIUM); return token;
+        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_LOST, player); Performances.play(o.entity(), "fear.accessory_lost", Facts.of("lost_accessory")); return token;
     }
 
     boolean returnAccessory(UUID owner, UUID token, UUID player) {
@@ -123,7 +122,7 @@ final class LifeAccessory {
         if (custody.lost()) return matchesAccessory(owner, token);
         if (!custody.matches(owner, token)) return false;
         custody.lose(cause, true); o.personality().accessoryTaken(player);
-        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_LOST, player); o.entity().showReaction("surprise", "lost_accessory", FaceTier.Tier.MEDIUM); return true;
+        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_LOST, player); Performances.play(o.entity(), "fear.accessory_lost", Facts.of("lost_accessory")); return true;
     }
     /** Only a recorded transfer or loss ends custody while the owner was unloaded. */
     void tick() {

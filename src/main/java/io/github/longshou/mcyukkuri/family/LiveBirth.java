@@ -356,7 +356,7 @@ final class LiveBirth extends Choreography {
         int prep=LiveBirthGeometry.PREPARATION;
         if(delivery<prep){
             // Restless and nervous: a worried face, beads of sweat, then she settles into place.
-            if(delivery==1)Performances.play(m, "sad.birth_nervous", Facts.of(""));if(delivery==prep/2)m.showReaction("surprise","",FaceTier.Tier.SHORT);
+            if(delivery==1)Performances.play(m, "sad.birth_nervous", Facts.of(""));if(delivery==prep/2)Performances.play(m, "fear.labour_worry", Facts.of(""));
             if(delivery%30==12)BirthStaging.sweat(m);if(delivery==prep-4)BirthStaging.settle(m);
             return;
         }

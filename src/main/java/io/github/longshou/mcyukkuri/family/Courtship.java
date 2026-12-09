@@ -421,7 +421,7 @@ final class Courtship {
             } else {
                 mother.family().endBreedingPeriod();father.family().endBreedingPeriod();
                 mother.agitation().markRelieved(true);father.agitation().markRelieved(false);
-                o.entity().showReaction("confused","",FaceTier.Tier.SHORT);peer.showReaction("confused","",FaceTier.Tier.SHORT);
+                Performances.play(o.entity(), "fear.pairing_fizzled", Facts.of(""));Performances.play(peer, "fear.pairing_fizzled", Facts.of(""));
             }
             boolean breached = body.pet().ownedBy(initiatingRuleOwner) && !body.pet().breedingPermitted(peer.getUUID())
                     && body.pet().conscience().breach(HouseRule.NO_SUKKIRI);
@@ -489,7 +489,7 @@ final class Courtship {
         if(sawNotice&&off>=REFUSAL_TURN) {
             GameplayLog.limited(o.entity(),"family","court.giveup",200,"court gave up reason=partner_alive partner={} turnFromFacing={}", () -> new Object[]{
                         peer.getUUID(),Math.round(off)});
-            o.entity().showReaction("confused","",FaceTier.Tier.MEDIUM);
+            Performances.play(o.entity(), "fear.courtship_turned_away", Facts.of(""));
             o.stop();
         }
     }
