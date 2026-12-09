@@ -1353,8 +1353,6 @@ def parser():
             p.add_argument('--size', type=int, nargs=2, default=[360, 300])
             p.add_argument('--view', type=float, nargs=2, action='append', metavar=('AZ', 'EL'),
                            help='camera azimuth/elevation; repeat for one row per view')
-            p.add_argument('--camera', type=float, nargs=4, metavar=('X', 'Y', 'Z', 'RADIUS'),
-                           help='close-up: look at this model-space point with this half extent (model units) instead of framing the whole model')
             p.add_argument('--node', default='node')
         elif name == 'capture':
             p.add_argument('--source', required=True, help='.local/captures/<run>/<view>')

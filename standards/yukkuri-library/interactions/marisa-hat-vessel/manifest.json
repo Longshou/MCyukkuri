@@ -5,7 +5,7 @@
   "growth_sha256": "53bfb67e7f53bccbe9ee418d508ba39da030a3bc7f7c24dd34a47c3cce7d50da",
   "outputs": {
     "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_turned.json": "83145279a480a7986e9f45d417fc00ea33b8dbae7aa7814e08fdf5484e3d8918",
-    "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "102e51f8b5a97cb09c141196d8e60b012990b1871f9d3cef972a85a07496b69e",
+    "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "59fcf0aafb804714a8e88dd7050718c2e31b63cffee21b2d0c7165cae7db9bde",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "9339aad9af5dc2b081f726b284546338a67204e0299f8dfe1984871cac0d571f",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/subspecies-index.json": "ff9c80a527071b9f5e7d57ca1629d4948e5b0e6ef63384947dc23648d0f4101b"
   }

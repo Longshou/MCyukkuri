@@ -17,35 +17,6 @@ def profile(y, r):
     return 6*r['lower_width']*radius,back,front
 
 
-def _plait_root_cubes(lib):
-    """Build pre-rounded-space plaited root cubes from the single hair-contact source of truth."""
-    hc = json.loads((lib/'body-standard/features/hair-contact/recipe.json').read_text(encoding='utf-8-sig'))
-    bs = json.loads((lib/'body-standard/recipe.json').read_text(encoding='utf-8-sig'))
-    asx, asy, _ = bs['attachment_scale']
-    fs = bs['front_scale']
-    out = {}
-    for p in hc['braid_plait_root']['marisa']['parts']:
-        cx, cy, cz = p['center'][0]/asx, p['center'][1]/asy, p['center'][2]/fs
-        w, h, d = p['size'][0]/asx, p['size'][1]/asy, p['size'][2]/fs
-        u0, v0, u1, v1 = [float(v) for v in p['uv']]
-        rot = list(p.get('rotation', [0, 0, 0]))
-        out[p['name']] = {
-            'name': p['name'],
-            'type': 'cube',
-            'from': [round(cx - w/2, 6), round(cy - h/2, 6), round(cz - d/2, 6)],
-            'to': [round(cx + w/2, 6), round(cy + h/2, 6), round(cz + d/2, 6)],
-            'origin': [round(cx, 6), round(cy, 6), round(cz, 6)] if any(rot) else [0.0, 0.0, 0.0],
-            'rotation': rot,
-            'box_uv': False,
-            'rescale': False,
-            'autouv': 0,
-            'faces': {f: {'uv': [u0, v0, u1, v1], 'texture': 0}
-                      for f in ('north', 'east', 'south', 'west', 'up', 'down')},
-            'bone': p['bone'],
-        }
-    return out
-
-
 def standard_braid(base, r, cfg, spec, rig):
     """Marisa's shared side hair (one braid, one loose lock) at bean head scale.
 
@@ -55,13 +26,12 @@ def standard_braid(base, r, cfg, spec, rig):
     pieces at its height, so it bends like the standard braid; the loose lock rides the skin.
     """
     lib=Path(__file__).resolve().parents[2];s=r['head_scale'];out=[]
-    plait_root = _plait_root_cubes(lib)
     def shift(y, sign, braid):
         x=profile(y-cfg['surface_lift'],r)[0]+cfg['clearance']
         return sign*(x+(spec['axis_offset'] if braid else spec['loose_offset']))-sign*(spec['braid_axis'] if braid else spec['loose_axis'])*s
     for side in ('left','right'):
         for src in json.loads((lib/spec['source']/f'hand-{side}.json').read_text(encoding='utf-8'))['elements']:
-            e=copy.deepcopy(plait_root.get(src['name'], src));bone=e.pop('bone')
+            e=copy.deepcopy(src);bone=e.pop('bone')
             for key in ('from','to','origin'):
                 e[key]=[e[key][0]*s,e[key][1]*s+r['head_raise'],e[key][2]*r['depth']]
             braid=e['name'].startswith('braid_lock_')

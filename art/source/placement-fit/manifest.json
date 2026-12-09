@@ -2,7 +2,7 @@
   "revision": "placement-fit-20261007-v1",
   "status": "pending_user_review",
   "recipe": "standards/yukkuri-library/presentation/placement-fit/recipe.json",
-  "recipe_sha256": "442b75bb6b1e5581e7add4a4f5d967d5488911a4c8f8a3573cb6b4137e5c19c5",
+  "recipe_sha256": "6a20ba29afcfd951c9d06e99bfcd801f90c64e5b1b6e7be981e52feb6c562610",
   "author": "standards/yukkuri-library/presentation/placement-fit/author.cjs",
   "author_sha256": "fd45ae79844f5b3033206e096eac00c2e0ad1e299f71acde07553e5f1fb55981",
   "exporter": "scripts/export_placement_fit.cjs",
@@ -804,7 +804,7 @@
     },
     "marisa": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
-      "base_sha256": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb",
+      "base_sha256": "9146587146c184f673b970a004ffd56aece87450d82deb767b9f9d76d4fba230",
       "parts": [
         "crown",
         "back_hair",
@@ -821,7 +821,11 @@
         "rear_side_hair_left",
         "rear_side_hair_right",
         "side_hair_loose",
+        "braid_lock_root",
+        "braid_lock_root_outer",
+        "braid_lock_core",
         "braid_lock_core_1",
+        "braid_lock_lobe_0",
         "braid_lock_lobe_1",
         "braid_lock_lobe_2",
         "braid_lock_ribbon_band",
@@ -870,7 +874,11 @@
         "rear_side_hair_left",
         "rear_side_hair_right",
         "side_hair_loose",
+        "braid_lock_root",
+        "braid_lock_root_outer",
+        "braid_lock_core",
         "braid_lock_core_1",
+        "braid_lock_lobe_0",
         "braid_lock_lobe_1"
       ],
       "bone_pivots": [
@@ -894,7 +902,7 @@
     },
     "marisa_face": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_face.json",
-      "base_sha256": "bafad542b5b1c2f91a8ebbe023144727470aa4c675b1a584203847c3e8811d2f",
+      "base_sha256": "79beba8e355e3e5ace3c8b4f33e79c0eacdedebb364647c1ba4c11bfe24ce4c1",
       "parts": [
         "back_hair",
         "bang_0",
@@ -910,7 +918,11 @@
         "rear_side_hair_left",
         "rear_side_hair_right",
         "side_hair_loose",
+        "braid_lock_root",
+        "braid_lock_root_outer",
+        "braid_lock_core",
         "braid_lock_core_1",
+        "braid_lock_lobe_0",
         "braid_lock_lobe_1",
         "braid_lock_lobe_2",
         "braid_lock_ribbon_band",
@@ -958,7 +970,11 @@
         "rear_side_hair_left",
         "rear_side_hair_right",
         "side_hair_loose",
+        "braid_lock_root",
+        "braid_lock_root_outer",
+        "braid_lock_core",
         "braid_lock_core_1",
+        "braid_lock_lobe_0",
         "braid_lock_lobe_1"
       ],
       "bone_pivots": [
@@ -987,7 +1003,7 @@
     },
     "marisa_tsumuri": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json",
-      "base_sha256": "e2173a3f1e5f2ba821fce5d52f39e018e2ef03117117bcf6d50546904c5ab21b",
+      "base_sha256": "1ed1b5b7f001f579dc3e5d3643c68a647ccc5fc2dc57250c71f90cf1e8313270",
       "parts": [
         "crown",
         "back_hair",
@@ -1004,7 +1020,11 @@
         "rear_side_hair_left",
         "rear_side_hair_right",
         "side_hair_loose",
+        "braid_lock_root",
+        "braid_lock_root_outer",
+        "braid_lock_core",
         "braid_lock_core_1",
+        "braid_lock_lobe_0",
         "braid_lock_lobe_1",
         "braid_lock_lobe_2"
       ],
@@ -1022,7 +1042,11 @@
         "rear_side_hair_left",
         "rear_side_hair_right",
         "side_hair_loose",
+        "braid_lock_root",
+        "braid_lock_root_outer",
+        "braid_lock_core",
         "braid_lock_core_1",
+        "braid_lock_lobe_0",
         "braid_lock_lobe_1"
       ],
       "bone_pivots": [],
@@ -1041,12 +1065,12 @@
     },
     "marisa_bean": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_bean.json",
-      "base_sha256": "8b043b2bbdfe76d912d4d9bd3432e6d494f72cf4c7f1477eda324be78a551ba8",
+      "base_sha256": "2de7922d59119923f175a066d8f925d6034c4a7025026ba96b4fee69f959c302",
       "unchanged": "Hat was lowered 0.62 onto the bean hair top in the bean-braid revision and validated in game."
     },
     "house_marisa": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json",
-      "base_sha256": "9d90ee97fae0405b8dd46b3ce5d0bde76d9dd1e543e66f410495ccdafb28bd56",
+      "base_sha256": "13f29f47985ea5b740bfa94f5576e2d18a9a75747f571f39b4b2bf47f3fd32fe",
       "unchanged": "Hat brim already sits on the wrapped hair top; hat-carry limits were validated on this geometry."
     },
     "chen": {
@@ -1797,7 +1821,7 @@
     },
     "marisa_kotatsu": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json",
-      "base_sha256": "f61e8a58206b04ab405f90d85e41a57ba4d88b8b963851227e02c4bd3c59885b",
+      "base_sha256": "f17dabca2a55c86af5862aa5ae20fb111963110f016d4cf4c0fb3a03f5251003",
       "derived_from": "marisa",
       "parts": [
         "crown",
@@ -1815,7 +1839,11 @@
         "rear_side_hair_left",
         "rear_side_hair_right",
         "side_hair_loose",
+        "braid_lock_root",
+        "braid_lock_root_outer",
+        "braid_lock_core",
         "braid_lock_core_1",
+        "braid_lock_lobe_0",
         "braid_lock_lobe_1",
         "braid_lock_lobe_2",
         "braid_lock_ribbon_band",
@@ -1843,7 +1871,11 @@
         "rear_side_hair_left",
         "rear_side_hair_right",
         "side_hair_loose",
+        "braid_lock_root",
+        "braid_lock_root_outer",
+        "braid_lock_core",
         "braid_lock_core_1",
+        "braid_lock_lobe_0",
         "braid_lock_lobe_1"
       ],
       "bone_pivots": [
@@ -1857,5 +1889,5 @@
       ]
     }
   },
-  "runtime_sha256": "adf2e9d69dfca67cca96703dfe579cf4334530d9b012607d85f1752fdb37e238"
+  "runtime_sha256": "ac6579d645d639a010de13c3e8178ec416869a57a1ce83082c21eed48bb41fcf"
 }

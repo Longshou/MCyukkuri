@@ -8153,8 +8153,7 @@
             "rump_push_z": 0.5,
             "slice_amp_low": 13.0,
             "slice_amp_top": 2.5,
-            "headwear_follow": true,
-            "braid_root_follow": true
+            "headwear_follow": true
           },
           "hair_chain_keys": {
             "hand_right": {
@@ -8372,8 +8371,7 @@
         "rump_lift_y": 1.2,
         "slice_amp_low": 14.0,
         "slice_amp_top": 2.5,
-        "hat_follow": true,
-        "braid_root_follow": true
+        "hat_follow": true
       },
       "hair_chain_keys": {
         "hand_right": {
@@ -8735,13 +8733,12 @@
       "forward": 15,
       "wave": 10,
       "waves": 3,
-      "root_share": 0.42,
-      "hat_tilt": 5.5,
-      "hat_hinge": [
-        -6.3,
-        9.6
+      "root_offset": [
+        0.05,
+        -0.22,
+        -0.05
       ],
-      "lore": "Marisa waves her braid, lifted past horizontal (saved braid interactions v2, kept as the user's favourite open wave); root_offset is removed so the plaited root stays anchored in the side hair, hand_right takes root_share while the first braid joint takes the rest, and the raised braid gently tips the brim up by hat_tilt degrees about the far brim edge (hat_hinge)",
+      "lore": "Marisa waves her braid, lifted past horizontal (saved braid interactions v2); swing and root slide keep it clear of the brim and the head",
       "applies": "models whose braid_lock_* parts are carried by hand_right"
     },
     "sideburn_piko": {

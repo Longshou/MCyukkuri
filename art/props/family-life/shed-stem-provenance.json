@@ -5,8 +5,8 @@
     "art/registry/runtime/family_stem.json": "786cd2f44a30146cc7906947ba6192d032144aedb54443a5785f6e979412fb47",
     "standards/yukkuri-v1/components/common/stem.json": "96f9a4f12c692fcf3138b145c2602378348b148dbdbab2d716077d2dacc54836",
     "art/props/item-icons/yukkuri_stem.png": "ca8b2e138adde1af12b96d9043519baa41f52913dd55160c681b0277d6ad25a7",
-    "standards/yukkuri-library/drafts/block-props/kit.py": "1e03f5543c246ab336a75fb0ff2171b03fd40ebd17fa87a1f1be6c90cd073fd8",
-    "standards/yukkuri-library/drafts/item-icons/draw.py": "63c833897bd05998b6a92947130b01c64011b3d1d74d8ad9520825db7f1a01a7"
+    "standards/yukkuri-library/drafts/block-props/kit.py": "490e72d026ed0179c76c8443d67089666054aa0878b13f7cc06a6409e8d1d633",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "962b0d517469c8406703728ceea25218757db4990651b6a41c5047415e7ae6fe"
   },
   "outputs": {
     "src/main/resources/assets/mcyukkuri/yukkuri_props/yukkuri_stem.json": "9e96560fccb3b44e03a774eb93b8782d39225af0aa75f19b7669c64736f07ac6",

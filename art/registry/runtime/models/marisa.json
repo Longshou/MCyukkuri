@@ -2,10 +2,10 @@
   "geometry_identifier": "marisa",
   "base_species": "marisa",
   "selected_model": "standards/yukkuri-library/assembled/marisa/marisa.bbmodel",
-  "selected_model_sha256": "067ce994074ded7e2538479903534691a18fbf873edda336e55bcce0a028ed8a",
+  "selected_model_sha256": "4d66e59b87515a4970458cb32db2275f17d3e29bff840483096dcb90ef9b0d23",
   "selected_rig": "standards/yukkuri-library/assembled/marisa/animation-rig.json",
-  "selected_rig_sha256": "0797aeb99a8d7d37eb11c8e7e827a639bdec7e04f9d1a4db086f81e822c77650",
-  "selected_runtime_sha256": "217d8485083ec1e290eac021dc05418d21645e3af1244b71e03b884e2a17903d",
+  "selected_rig_sha256": "ae7cd162b5f51bb10c0558689654a44f1b33910f7e0be2d4649dcf620abff456",
+  "selected_runtime_sha256": "5646785ade495ad984a3ccfeea25891a079a297f5d903ac4c91d58923d116581",
   "snapshot": "art/source/rounded-runtime/marisa/selected/marisa.bbmodel",
   "retargeting": {
     "source_weights_preserved": true,
@@ -16,7 +16,7 @@
   "runtime_acceptance": "pending_current_verification",
   "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
-  "runtime_sha256": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb",
+  "runtime_sha256": "9146587146c184f673b970a004ffd56aece87450d82deb767b9f9d76d4fba230",
   "rig": "art/source/rounded-runtime/marisa/animation-rig.json",
   "bone_count": 268,
   "clips": [

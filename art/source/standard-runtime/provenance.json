@@ -749,17 +749,17 @@
     },
     "house_marisa": {
       "selected_model": "standards/yukkuri-library/ecology/house-yukkuri/assembled/house_marisa.bbmodel",
-      "selected_model_sha256": "2355e55e8fc070841501f5848d55a653332cb17a94ba8aaab01f26f0a1a552c2",
+      "selected_model_sha256": "03fed7f599fbec0908e258587c8ba1d3217b98047ba8d1cb0c0696250398345e",
       "selected_rig": "standards/yukkuri-library/ecology/house-yukkuri/assembled/house_marisa.rig.json",
-      "selected_rig_sha256": "557e0544528e349c16e7f72ff646444975bd05bdf801217a501313599c0feaee",
-      "standard_motion_source": "standards/yukkuri-library/body-standard/inputs/marisa/animation-rig.json",
-      "standard_motion_sha256": "a164cdf6b2082998af66086d6303bdefb873266fa0fa5f99acbb14a68f9d6fe8",
+      "selected_rig_sha256": "5d35dd470cb944c74b9684694940cbd6b2a871b5a58c6dd117194a5c56ab0eea",
+      "standard_motion_source": "standards/yukkuri-library/assembled/marisa/animation-rig.json",
+      "standard_motion_sha256": "c2761d1ff6774dea4d43b7b6249120effc2f36a50aa8a78dd79e6354d726bddc",
       "snapshot": "art/source/standard-runtime/house_marisa/house_marisa.bbmodel",
       "rig": "art/source/standard-runtime/house_marisa/animation-rig.json",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json",
-      "runtime_sha256": "9d90ee97fae0405b8dd46b3ce5d0bde76d9dd1e543e66f410495ccdafb28bd56",
+      "runtime_sha256": "400afc82e93a2ddd81f74368f6244647123da67ae56aa0b4cc1528687cebccf4",
       "geometry_identifier": "house_marisa",
-      "bone_count": 204,
+      "bone_count": 268,
       "clips": [
         "idle",
         "stretch_shape",
@@ -916,7 +916,7 @@
           "recipe": "art/source/standard-runtime/face-motion/recipe.json",
           "recipe_sha256": "330b3309d426db531cfc4548583eb9e485747fd8af7801b188b9633532ac90d1",
           "author": "scripts/runtime_house_face.py",
-          "author_sha256": "db2d1e88ff1c3f1e8a67cac5dca06cabcb946618c0574686e608b6c965a1de3d",
+          "author_sha256": "ab0f78dc51ebdb74df1391fc48a0b503f201e8defebe735dc3471f4353b101f9",
           "manifest": "art/source/standard-runtime/face-motion/manifest.json",
           "shape_changed": false,
           "affected_clip": "waddle",
@@ -932,6 +932,39 @@
             "face_tear_left_skin_anchor",
             "face_tear_right_skin_anchor"
           ]
+        },
+        "carry_motion": {
+          "recipe": "art/source/standard-runtime/carry-motion/recipe.json",
+          "recipe_sha256": "20446cfbeacf071018022e8805bd988163b1c6eeef51d8aa101597c860ff477a",
+          "author": "scripts/runtime_house_interactions.py",
+          "author_sha256": "fc04cba6c4a25b90e092058afa2420b4aeb768fbe37bd44a74f83472c9d1afe2",
+          "manifest": "art/source/standard-runtime/carry-motion/manifest.json",
+          "shape_changed": false,
+          "affected_bones": [
+            "hand_left",
+            "hand_right"
+          ],
+          "affected_clips": [
+            "house_pickup",
+            "house_carry",
+            "house_deposit"
+          ],
+          "carry_pose": {
+            "status": "runtime_motion_adaptation",
+            "method": "rigid_short_locks_hold_above_forehead",
+            "half_grip_width": 0.28,
+            "contact_height": 0.45,
+            "lift_height": 4.6,
+            "vertical_reach_share": 0.92,
+            "units": "model_units_16_per_block",
+            "preserves": [
+              "rest_shape",
+              "lock_length",
+              "floor_contact",
+              "pickup_and_deposit_timing",
+              "waddle_face_anchors"
+            ]
+          }
         }
       }
     }

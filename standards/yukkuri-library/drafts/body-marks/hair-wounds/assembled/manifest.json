@@ -96,9 +96,9 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "dd3d683e29fe8a539d0e8bc7124942734e4374b17b2b61028d5b1e63dbde7364",
     "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "786a413ba32563c712c7b9a6bed1b7545b7ba20c79222d2afa97fae4ff38954f",
     "preview/review/pose.js": "c7b7ec248daebe023abef3f9e0fcced398ee8562bd1a2c929d6f5b8a4bd015ef",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "adf2e9d69dfca67cca96703dfe579cf4334530d9b012607d85f1752fdb37e238",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "ac6579d645d639a010de13c3e8178ec416869a57a1ce83082c21eed48bb41fcf",
     "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "2ed9a6b1c080b68e85a1c43584995ff7581d755af4ed4d641b3e8483739664d8",
-    "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb"
+    "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "9146587146c184f673b970a004ffd56aece87450d82deb767b9f9d76d4fba230"
   },
   "texture_input_sha256": {
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu/afraid.png": "b380a3f26b82286a376af859af670ae26d73641dae32189142afa8e9076695a4",
@@ -1133,10 +1133,10 @@
     "marisa-hair-blast-2-normal.json.gz": "7ef857e83965c10430c242cb6fd640f215f60218c57074fdb304362733514acf",
     "marisa-hair-blast-3-intact.json.gz": "bb0bfc4304967dfa8f31e1c1094176c14494c5aeae752a2faf6dbbc8b09423b8",
     "marisa-hair-blast-3-normal.json.gz": "7394f9f7e84429c786dc0567c138e065cfdb522903b5b965b8a22b4a88802bf2",
-    "marisa-hair-dent-1-normal.json.gz": "fa316fad3e78472295cb0e98c017099226d0b2a87665f085079cedbf31fb70e1",
-    "marisa-hair-dent-2-normal.json.gz": "e9c86842a2c72a888dc546842f4512575df108a09335481687979a00be352dab",
-    "marisa-hair-dent-3-intact.json.gz": "7043ce4854720c34d9793d778b5dbb63d7bd5b4db9c5a7115c93e7189d2639dd",
-    "marisa-hair-dent-3-normal.json.gz": "5a24f818cc0ad5f6a4f80a54eaa2cc57d127cbec4ec00f20d66eeacc84790941",
+    "marisa-hair-dent-1-normal.json.gz": "5cdc2cf4e47c79258c27b60a3b02fa443b8b39be53a691237466c978a420df19",
+    "marisa-hair-dent-2-normal.json.gz": "bd5dc396339b6cbe9e65ffa69920d1e5a1887b79d53771a49558ca32793cb88a",
+    "marisa-hair-dent-3-intact.json.gz": "205644494fff524f036dead71e8d5f15ee41c3db75b7ebaa5c12193d3087265e",
+    "marisa-hair-dent-3-normal.json.gz": "912a9206449f3a464332b8665ae7b8f2c43c20c107b849e224d3f133295f00e7",
     "marisa-hair-impale-1-normal.json.gz": "8341316fba4a589da8e1a907d96badc66f5446a8d1873036e09a8ebdf6a1da5e",
     "marisa-hair-impale-2-normal.json.gz": "630034ef39a22e670f966d7c985d95533cfdbedd9c16b2bc0e073f8e72541554",
     "marisa-hair-impale-3-normal.json.gz": "d971a49b9925890032277e21ecc6f985981dfd2e8eba40fa845f4b06720803a6",

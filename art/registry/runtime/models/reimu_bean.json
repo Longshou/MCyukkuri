@@ -167,7 +167,7 @@
   "rig": "art/source/subspecies-runtime/reimu_bean/animation-rig.json",
   "hair_revision": "bean-profile-fit",
   "author": "standards/yukkuri-library/subspecies/deficient/bean_hair.py",
-  "author_sha256": "b534c5c37b37162fcc106ce703bbfb81035b8225295fea0bae75816767da4d98",
+  "author_sha256": "26eac6d7d1065e884214d9fecd2784e0f86c159c01af820850fc45105177f3ea",
   "face_revision": "bean-skin-anchor-motion",
   "face_author": "standards/yukkuri-library/subspecies/deficient/bean_face.py",
   "face_author_sha256": "093d9f7b281c5f41cb0c23d3eae678ce558d6c0879bd5053d8ab320de2fdb12c"

@@ -9,8 +9,8 @@
       "face_vertices": 3306
     },
     "marisa_bean": {
-      "runtime_sha256": "8b043b2bbdfe76d912d4d9bd3432e6d494f72cf4c7f1477eda324be78a551ba8",
-      "surface_sha256": "916c6564fa238ee4e10a57527dd93ade53aefe24f67393e732f05fbfeb9625d7",
+      "runtime_sha256": "2de7922d59119923f175a066d8f925d6034c4a7025026ba96b4fee69f959c302",
+      "surface_sha256": "59931b31313893d26254f7c31e69f2317820699dbe70c32b3de3e1cc567b3ab6",
       "skin_vertices": 96786,
       "face_vertices": 3306
     }

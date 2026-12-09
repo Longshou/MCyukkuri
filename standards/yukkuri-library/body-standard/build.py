@@ -284,7 +284,7 @@ def export(ident):
     hair_recipe = HERE/'features/hair-contact/recipe.json'
     hair_config = read(hair_recipe)
     fit_hair = runpy.run_path(str(hair_recipe.parent/'author.py'))['fit']
-    elements = fit_hair(elements, ident, hair_config, PROFILE, profile_at, mesh, vertices, atlas_size, rig)
+    elements = fit_hair(elements, ident, hair_config, PROFILE, profile_at, mesh, vertices, atlas_size)
     hair_chains = runpy.run_path(str(HERE/'features/hair-chains/author.py'))
     elements = hair_chains['segment'](ident, elements, rig, mesh, vertices, atlas_size)
     for name, clip in rig['clips'].items():

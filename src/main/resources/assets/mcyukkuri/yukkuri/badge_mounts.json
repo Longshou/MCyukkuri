@@ -23,7 +23,7 @@
       "diameter": 0.11875
     },
     "marisa": {
-      "model_sha256": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb",
+      "model_sha256": "9146587146c184f673b970a004ffd56aece87450d82deb767b9f9d76d4fba230",
       "part": "hat_band",
       "triangle": 14085,
       "weights": [
@@ -128,9 +128,9 @@
       "diameter": 0.040625
     },
     "house_marisa": {
-      "model_sha256": "9d90ee97fae0405b8dd46b3ce5d0bde76d9dd1e543e66f410495ccdafb28bd56",
+      "model_sha256": "13f29f47985ea5b740bfa94f5576e2d18a9a75747f571f39b4b2bf47f3fd32fe",
       "part": "hat_band",
-      "triangle": 8772,
+      "triangle": 8844,
       "weights": [
         0.8851822079314041,
         0,
@@ -191,7 +191,7 @@
       "diameter": 0.1
     },
     "marisa_tsumuri": {
-      "model_sha256": "e2173a3f1e5f2ba821fce5d52f39e018e2ef03117117bcf6d50546904c5ab21b",
+      "model_sha256": "1ed1b5b7f001f579dc3e5d3643c68a647ccc5fc2dc57250c71f90cf1e8313270",
       "part": "shell_coil_0_3_0_1",
       "triangle": 21546,
       "weights": [
@@ -233,7 +233,7 @@
       "diameter": 0.078125
     },
     "marisa_bean": {
-      "model_sha256": "8b043b2bbdfe76d912d4d9bd3432e6d494f72cf4c7f1477eda324be78a551ba8",
+      "model_sha256": "2de7922d59119923f175a066d8f925d6034c4a7025026ba96b4fee69f959c302",
       "part": "hat_band",
       "triangle": 3639,
       "weights": [
@@ -338,7 +338,7 @@
       "diameter": 0.11875
     },
     "marisa_face": {
-      "model_sha256": "bafad542b5b1c2f91a8ebbe023144727470aa4c675b1a584203847c3e8811d2f",
+      "model_sha256": "79beba8e355e3e5ace3c8b4f33e79c0eacdedebb364647c1ba4c11bfe24ce4c1",
       "part": "hat_band",
       "triangle": 14049,
       "weights": [
@@ -485,7 +485,7 @@
       "diameter": 0.09375
     },
     "marisa_kotatsu": {
-      "model_sha256": "f61e8a58206b04ab405f90d85e41a57ba4d88b8b963851227e02c4bd3c59885b",
+      "model_sha256": "f17dabca2a55c86af5862aa5ae20fb111963110f016d4cf4c0fb3a03f5251003",
       "part": "brim_front",
       "triangle": 13977,
       "weights": [

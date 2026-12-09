@@ -228,23 +228,6 @@ def author(ident):
         elems_with_bone = hair_chains['segment'](ident, elems_with_bone, rig, body.mesh, body.vertices, bb['resolution']['width'])
         names = {b['name']: i for i, b in enumerate(rig['bones'])}
         pairs = [(e, g, ch or bool(e.get('chain_subdivided'))) for e, (_, g, ch) in zip(elems_with_bone, pairs)]
-    elif ident == 'marisa_face':
-        import runpy as _runpy
-        import uuid as _cap_uuid
-        hair_contact_cfg = read(LIB/'body-standard/features/hair-contact/recipe.json')
-        hair_contact = _runpy.run_path(str(LIB/'body-standard/features/hair-contact/author.py'))
-        old_uuid = {e['name']: e['uuid'] for e, _, _ in pairs}
-        old_ch = {e['name']: ch for e, _, ch in pairs}
-        elems_with_bone = [dict(e, bone=g) for e, g, _ in pairs]
-        updated = hair_contact['braid_plait_root'](elems_with_bone, 'marisa', hair_contact_cfg, body.mesh, body.vertices, bb['resolution']['width'])
-        replaced = {p['name'] for p in hair_contact_cfg['braid_plait_root']['marisa']['parts']} | {'hair_temple_left', 'hair_temple_right'}
-        new_pairs = []
-        for e in updated:
-            n = e['name']
-            if 'uuid' not in e:
-                e['uuid'] = old_uuid.get(n) or str(_cap_uuid.uuid5(_cap_uuid.NAMESPACE_URL, f'rounded-standard-body/{ident}/{n}'))
-            new_pairs.append((e, e['bone'], old_ch.get(n, False) or (n in replaced)))
-        pairs = new_pairs
     flat, weights, parts = [], [], []
     for e, group, changed in pairs:
         p = oldparts.get(e['name'], {'name': e['name'], 'start': 0, 'count': 0, 'anatomy': ''})

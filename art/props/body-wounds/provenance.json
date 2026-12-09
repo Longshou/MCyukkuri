@@ -37,8 +37,8 @@
     "house_marisa": {
       "geometry_identifier": "house_marisa",
       "runtime_source": "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json",
-      "source_sha256": "9d90ee97fae0405b8dd46b3ce5d0bde76d9dd1e543e66f410495ccdafb28bd56",
-      "bones": 204,
+      "source_sha256": "13f29f47985ea5b740bfa94f5576e2d18a9a75747f571f39b4b2bf47f3fd32fe",
+      "bones": 268,
       "animations": [
         "idle",
         "stretch_shape",
@@ -61,7 +61,7 @@
       ],
       "texture": "textures/entity/house_marisa/<expression>.png",
       "output": "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_marisa.json.gz",
-      "output_sha256": "b147c88102c000b4a9133a64bcb0ed5d7a2ad82a7514a1a6a944ff4ec21ba4e2",
+      "output_sha256": "b65eac6dbebe8b63b642c600860823c74a3026e3a7f3e227cb9cad34ad06ec3f",
       "skin_vertices": 15198,
       "total_vertices": 16638
     },
