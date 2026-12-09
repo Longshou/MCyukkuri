@@ -11,9 +11,8 @@ model and every expression texture, and reports each pair of slots whose ink ove
   - too-close: the slot on the higher layer is not at least MIN_SEPARATION in front of the lower one.
 
 Usage:
-  python scripts/check_face_layers.py --check [--model ID ...]   # findings above scripts/face_layer_allow.json exit 1
+  python scripts/check_face_layers.py --check [--model ID ...]   # any finding exits 1
   python scripts/check_face_layers.py --list [--model ID ...]    # every finding, largest overlap first
-  python scripts/check_face_layers.py --write-baseline           # tighten the baseline (never adds entries)
 """
 import argparse
 import json
@@ -27,7 +26,6 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS_REL = Path('src/main/resources/assets/mcyukkuri')
 SKIN_REL = Path('src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java')
-ALLOW_PATH = Path(__file__).resolve().parent / 'face_layer_allow.json'
 
 GRID = 0.04             # sample spacing on the face plane, model units
 ALPHA_INK = 26          # entityCutoutNoCull discards alpha below 0.1
@@ -190,49 +188,24 @@ def run(root=ROOT, models=None, layers=None):
     return findings
 
 
-def finding_key(f):
-    return f"{f['model']}|{f['expression']}|{f['slots']}|{f['kind']}"
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument('--check', action='store_true')
     mode.add_argument('--list', action='store_true')
-    mode.add_argument('--write-baseline', action='store_true')
     ap.add_argument('--model', nargs='+')
     args = ap.parse_args(argv)
-    if args.write_baseline and args.model:
-        ap.error('--write-baseline covers every model')
     findings = run(models=args.model)
-    allowed = set(read(ALLOW_PATH)['allow']) if ALLOW_PATH.is_file() else set()
     if args.list:
         for f in sorted(findings, key=lambda f: -f['area']):
             print(f"{f['model']:18} {f['expression']:22} {f['slots']:34} {f['kind']:10} area {f['area']}")
         print(f'{len(findings)} finding(s)')
         return 0
-    keys = sorted({finding_key(f) for f in findings})
-    if args.write_baseline:
-        added = [k for k in keys if k not in allowed]
-        if ALLOW_PATH.is_file() and added:
-            print('refusing to add new findings to the baseline (only-down); fix them instead:')
-            for key in added:
-                print('  ' + key)
-            return 1
-        ALLOW_PATH.write_text(json.dumps(dict(
-            note='Face slot ink overlaps on one depth that existed when the lint landed; only ever shrinks (scripts/check_face_layers.py).',
-            allow=keys), indent=1, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
-        print(f'baseline: {len(keys)} entr(ies), {len(allowed - set(keys))} removed')
-        return 0
-    new = [f for f in findings if finding_key(f) not in allowed]
-    for f in new:
+    for f in findings:
         print(f"FAIL {f['model']}/{f['expression']}: {f['slots']} {f['kind']} overlap area {f['area']} "
               f"(two face slots draw ink on one depth; see Skin.FACE_LAYERS)")
-    stale = allowed - set(keys) if not args.model else set()
-    if stale:
-        print(f'{len(stale)} baseline entr(ies) fixed; tighten with --write-baseline')
-    print(f'face layers: {len(findings)} finding(s), {len(new)} above baseline')
-    return 1 if new else 0
+    print(f'face layers: {len(findings)} finding(s)')
+    return 1 if findings else 0
 
 
 if __name__ == '__main__':

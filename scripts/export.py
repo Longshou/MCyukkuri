@@ -105,7 +105,7 @@ TABLE = [
     exporter('face-layer-lint', 'scripts/check_face_layers.py', [
         'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/textures/entity/',
         'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',
-        'src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java', 'scripts/face_layer_allow.json',
+        'src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java',
     ], check=(), args=('--check',), note='Read-only lint: no two face slots of an expression draw ink on one depth (eye/tear z-fighting).'),
 ]
 

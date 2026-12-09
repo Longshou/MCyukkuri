@@ -14,7 +14,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
 import java.util.UUID;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
-import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
@@ -288,9 +287,11 @@ public final class PetWalk {
     private void lookBack() {
         if (strangerPoint != null)
             animal.getLookControl().setLookAt(strangerPoint.x, strangerPoint.y + animal.getEyeHeight(), strangerPoint.z, 30, 30);
-        if (!Performances.play(animal, "sad.stranger_look", Facts.of("lead_stranger_look"))) return;
-        animal.beat("stranger_release_look", Moments.face(animal.reactionMoment(), 0, ""), "lead_stranger_look");
-        GameplayLog.event(animal, "lead", "beat=stranger_release_look face={} line={}", "teary", "lead_stranger_look");
+        var facts = Facts.of("lead_stranger_look");
+        if (!Performances.play(animal, "sad.stranger_look", facts)) return;
+        String face = Performances.face("sad.stranger_look", facts);
+        animal.beat("stranger_release_look", face, "lead_stranger_look");
+        GameplayLog.event(animal, "lead", "beat=stranger_release_look face={} line={}", face, "lead_stranger_look");
     }
 
     private Vec3 aside(LivingEntity owner) {

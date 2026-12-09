@@ -371,26 +371,27 @@ def class_gate(allow, soft, java):
 
 
 def shrunk_classes(allow, soft, java, opened=False):
-    """The classification baseline after an import or a fix: only what is still found stays. With `opened`, a misfit or scope
-    finding that names an id the old baseline held as unclassified may enter (classifying it is what reveals it); nothing else
-    may grow."""
+    """The classification baseline after an import or a fix: only what is still found stays. A category the baseline no longer
+    holds is strict (a rule that reached zero is locked; any finding is a problem, never written back). With `opened`, a misfit
+    or scope finding that names an id the old baseline held as unclassified may enter (classifying it is what reveals it);
+    nothing else may grow."""
     if 'classes' not in allow['data']:
         # The first baseline of the classification gate holds everything found when the gate was introduced.
-        return {key: sorted(soft[key]) for key in CLASS_KEYS}, dict(sorted(java.items())), []
+        return {key: sorted(soft[key]) for key in CLASS_KEYS if soft[key]}, dict(sorted(java.items())), []
     base = allow['data']['classes']
     was_open = set(base.get('unclassified_faces', [])) | set(base.get('unclassified_clips', [])) | set(base.get('unclassified_entries', []))
     out, refused = {}, []
     for key in CLASS_KEYS:
         keep = []
         for item in soft[key]:
-            if item in base.get(key, []) or key not in base:
-                # A key the baseline does not have yet is a category introduced now: it starts with what exists.
+            if item in base.get(key, []):
                 keep.append(item)
             elif opened and not key.startswith('unclassified') and set(re.findall(r'\b(?:face|clip|entry) ([\w.]+)', item)) & was_open:
                 keep.append(item)
             else:
                 refused.append(f'{key}: {item}')
-        out[key] = sorted(keep)
+        if keep:
+            out[key] = sorted(keep)
     allowed = allow['data'].get('scope_java', {})
     scope_java = {}
     for file, ids in sorted(java.items()):
@@ -502,7 +503,11 @@ def main(argv=None):
         if grown or refused:
             print(f'refusing to add to the baseline: {grown + refused}')
             return 1
-        allow['data'].update(identical_faces=pairs, unshared_bases=sorted(bases), classes=classes, scope_java=scope_java)
+        allow['data'].update(identical_faces=pairs, unshared_bases=sorted(bases), classes=classes)
+        if scope_java:
+            allow['data']['scope_java'] = scope_java
+        else:
+            allow['data'].pop('scope_java', None)
         L.save(allow)
         print(f'Wrote baseline: {len(pairs)} identical face pairs, {len(bases)} clips with an unshared base, '
               + ', '.join(f'{len(v)} {k}' for k, v in classes.items()) + f', {sum(n for ids in scope_java.values() for n in ids.values())} scoped Java literals')

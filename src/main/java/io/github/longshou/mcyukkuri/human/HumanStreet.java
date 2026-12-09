@@ -77,7 +77,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
-import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** One local encounter, driven by the resident's existing routine goal. */
@@ -469,9 +468,10 @@ final class HumanStreet {
                 var contact = SocialDisposition.contact(y, npc);
                 double confidence = SocialDisposition.confidence(contact.esteem());
                 boolean wary = contact.wariness() > confidence;
-                if (Performances.play(y, "sad.street_warning", Facts.of("").band(wary ? "wary" : "confident"))) {
+                var facts = Facts.of("").band(wary ? "wary" : "confident");
+                if (Performances.play(y, "sad.street_warning", facts)) {
                     GameplayLog.event(y, "npc-care", "action=street_warning_seen resident={} face={} wariness={} confidence={}",
-                            npc.getUUID(), Moments.face(y.reactionMoment(), 0, ""), contact.wariness(), confidence);
+                            npc.getUUID(), Performances.face("sad.street_warning", facts), contact.wariness(), confidence);
                 }
             }
             return now() < beatUntil;

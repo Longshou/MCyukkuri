@@ -48,7 +48,7 @@ PRESENTATION_SOURCES = ('standards/yukkuri-library/presentation/', 'standards/yu
 FACE_LAYER_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/textures/entity/',
                       'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',
                       'src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java',
-                      'scripts/check_face_layers.py', 'scripts/face_layer_allow.json')
+                      'scripts/check_face_layers.py')
 
 
 class Fail(SystemExit):

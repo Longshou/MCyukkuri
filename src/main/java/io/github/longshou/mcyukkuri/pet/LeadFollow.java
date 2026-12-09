@@ -14,7 +14,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
-import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 
 /**
  * The body's side of a player's lead (docs/features/care-and-life.md). Vanilla keeps the tether (close-range follow, elastic past 6
@@ -173,7 +172,7 @@ final class LeadFollow {
         };
         if (!ok) return false;
         noteOwnLine(said);
-        String face = Moments.face(animal.reactionMoment(), 0, "");
+        String face = Performances.face(performance, Facts.of(line));
         animal.beat(name, face, line);
         GameplayLog.event(animal, "lead", "beat={} face={} line={} spoken={} distance={} comfort={} energy={} hop={}", name, face, line, animal.speechSequence() != said,
                 String.format("%.2f", distance), String.format("%.2f", comfort), animal.life().energy(), hopping);

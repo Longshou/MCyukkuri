@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
-import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -311,8 +310,9 @@ public final class Departure {
         } else if (ticks == 1 && !terms.repeat()) {
             String line = resists ? terms.resistLine() == null ? "" : terms.resistLine() : pleads ? "mold_plea" : "";
             // One medium beat; a line longer than the beat keeps the face to its end, and the turn waits for the line (see tick).
-            if (Performances.play(entity, "sad.scold_resist", Facts.of(line).band(resists ? "resists" : "pleads")))
-                entity.beat(resists ? "resist" : pleads ? "plead" : "stare", Moments.face(entity.reactionMoment(), 0, ""), line);
+            var facts = Facts.of(line).band(resists ? "resists" : "pleads");
+            if (Performances.play(entity, "sad.scold_resist", facts))
+                entity.beat(resists ? "resist" : pleads ? "plead" : "stare", Performances.face("sad.scold_resist", facts), line);
         }
         if (pleads && terms.approach() && driver != null && !rebuffed && ticks >= shockTicks + APPROACH_AFTER) stepUp(driver);
         // While a bold sibling is actively stepping in and pleading, hold before turning so the parent can answer it (bounded: never a veto).

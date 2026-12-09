@@ -809,7 +809,6 @@
  "reaction_settlement_assign": ["聚落指派", "鼓腮指派，头顶怒气"],
  "reaction_settlement_shun": ["聚落排斥", "鼓腮排斥，头顶怒气"],
  "reaction_hat_jostle": ["帽檐拥挤", "帽檐上挤来挤去，含泪吃惊"],
- "reaction_hat_scramble": ["帽檐慌乱", "帽檐上慌乱乱挤"],
  "reaction_hat_slipping": ["帽檐打滑", "在帽檐上打滑"],
  "reaction_returned_accessory": ["饰物失而复得", "拿回饰物后幸福地蹦一下"],
  "reaction_expecting": ["怀孕的喜悦", "得知怀孕后幸福地蹦一下"],
@@ -832,7 +831,6 @@
  "condition_hurt": ["状态：受伤", "受伤时挤眼含泪、哭喊"],
  "condition_discomfort": ["状态：难受", "身体难受时含泪"],
  "condition_rub": ["状态：被抚摸", "被抚摸时微笑"],
- "condition_hungry": ["状态：饿", "饿着时沿用当时的脸"],
  "condition_tired": ["状态：累", "累了时困倦"],
  "condition_lonely": ["状态：孤单", "孤单时含泪"],
  "fallback_idle": ["兜底：待机", "找不到演出时站着不动"],
@@ -895,7 +893,6 @@
  "behavior_rump_dance": ["摇臀舞", "笑着翘起屁股摇"],
  "behavior_boat_rump_dance": ["帽船摇臀舞", "在帽船里脸埋帽里摇屁股"],
  "behavior_listen_dance": ["看摇臀舞", "微笑着跟着摇"],
- "reaction_glow_dance": ["开心摇臀舞", "开心地跳摇臀舞，头顶音符"],
  "behavior_non_yukkuri": ["非油痉挛", "非油症发作时痉挛发抖"],
  "behavior_non_yukkuri_rigid": ["非油僵直", "非油症发作时僵住"],
  "fear_default": ["惊吓默认", "惊吓族的默认演出：害怕的脸站着"],
@@ -1105,7 +1102,6 @@
  "shy_idle_ashamed_short": ["羞愧低头（短）", "羞愧地低下头"],
  "shy_droop_ashamed_short": ["羞愧垂头（短）", "羞愧地垂下头和眼"],
  "neutral_default": ["平常兜底", "平常族的默认演出：不带表情地站着"],
- "neutral_idle_neutral_long": ["平静久站（长）", "没有表情地站得很久"],
  "body_default": ["身体兜底", "身体族的默认演出：眼皮低垂地站着"],
  "body_idle_sleepy_short": ["困倦（短）", "眼皮低垂地犯困一下"],
  "body_idle_sleepy_medium": ["困倦（中）", "困得站着打盹"],
@@ -1128,8 +1124,7 @@
  "disgust_spit_alone_distaste_grimace_short_cue": ["独自吐食（短）", "独自把食物吐出来时苦着脸"],
  "bittersweet_default": ["苦乐兜底", "苦乐族的默认演出：含泪而笑"],
  "bittersweet_idle_teary_smile_short": ["含泪笑（短）", "笑着却含着泪，短短一瞬"],
- "bittersweet_idle_teary_smile_medium": ["含泪笑（中）", "笑着却含着泪，停一会儿"],
- "bittersweet_beg_teary_smile_short": ["含泪讨饶（短）", "贴地讨饶时含泪而笑"]
+ "bittersweet_idle_teary_smile_medium": ["含泪笑（中）", "笑着却含着泪，停一会儿"]
 },
 "entry": {
  "joy.expecting_father": ["喜悦：期待添丁（父亲）", "「期待添丁（父亲）」：露出闭眼大笑，按个体停留"],
