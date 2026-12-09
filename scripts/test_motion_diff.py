@@ -89,6 +89,31 @@ class MotionDiffTests(unittest.TestCase):
         self.assertEqual(self.diff('HEAD', '--to', 'worktree').returncode, 0)
         self.assertEqual(self.diff('HEAD', '--to', 'worktree', '--eps', '1e-9').returncode, 1)
 
+    def changed_after(self, before, after):
+        self.write({'shove': before})
+        self.commit()
+        self.write({'shove': after})
+        return self.diff('HEAD', '--to', 'worktree')
+
+    def test_dropped_key_track_nan_and_field_count_as_changes(self):
+        base = [track(0, 'rotation', [[0, 0, 0, 0], [0.5, 0, 0, 0], [1, 0, 0, 0]])]
+        cases = {
+            'dropped key': clip([track(0, 'rotation', [[0, 0, 0, 0], [1, 0, 0, 0]])]),
+            'dropped track': clip([]),
+            'moved key time': clip([track(0, 'rotation', [[0, 0, 0, 0], [0.6, 0, 0, 0], [1, 0, 0, 0]])]),
+            'nan value': clip([track(0, 'rotation', [[0, 0, 0, 0], [0.5, float('nan'), 0, 0], [1, 0, 0, 0]])]),
+            'nan time': clip([track(0, 'rotation', [[0, 0, 0, 0], [float('nan'), 0, 0, 0], [1, 0, 0, 0]])]),
+        }
+        field = clip(base)
+        field['markers'] = [{'t': 0.5}]
+        cases['added field'] = field
+        for name, after in cases.items():
+            self.git('init', '-q')
+            with self.subTest(name):
+                result = self.changed_after(clip(base), after)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.commit()
+
     def test_loop_seam_catches_broken_loop(self):
         broken = clip([track(0, 'rotation', [[0, 0, 0, 0], [1, 5, 0, 0]])], loop=True)
         offenders = motion_gate.loop_seam(broken, ['root', 'body_motion'])

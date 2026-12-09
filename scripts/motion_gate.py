@@ -26,7 +26,7 @@ def loop_seam(clip, bones, eps=LOOP_EPS):
     for (bone, channel), keys in tracks.items():
         first, last = keys[0], keys[-1]
         delta = max(abs(a - b) for a, b in zip(first[1:], last[1:]))
-        if delta > eps:
+        if not delta <= eps:
             offenders.append(f'{bone}/{channel} first={first[0]:g}s last={last[0]:g}s delta={delta:g}')
     return offenders
 

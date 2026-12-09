@@ -49,19 +49,37 @@ def tracks(clip, bones):
     return {(bones[track['bone']], track['channel']): track['keys'] for track in clip['tracks']}
 
 
+def gap(x, y):
+    """|x-y|; NaN on either side counts as an infinite gap unless both are NaN."""
+    if x != x or y != y:
+        return 0.0 if x != x and y != y else float('inf')
+    return abs(x - y)
+
+
+def same(a, b, eps):
+    """Deep equality of non-track clip data (floats within eps, NaN-aware)."""
+    if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+        if isinstance(a, dict) and isinstance(b, dict):
+            return a.keys() == b.keys() and all(same(a[k], b[k], eps) for k in a)
+        if isinstance(a, list) and isinstance(b, list):
+            return len(a) == len(b) and all(same(x, y, eps) for x, y in zip(a, b))
+        return type(a) is type(b) and a == b
+    return gap(a, b) <= eps
+
+
 def compare_keys(first, last, eps):
     """Max component delta and number of keys whose time moved, over aligned key pairs."""
     delta = 0.0
     timing = 0
     for a, b in zip(first, last):
-        if abs(a[0] - b[0]) > eps:
+        if not gap(a[0], b[0]) <= eps:
             timing += 1
             continue
         if len(a) != len(b):
             timing += 1
             continue
         for x, y in zip(a[1:], b[1:]):
-            moved = abs(x - y)
+            moved = gap(x, y)
             if moved > delta:
                 delta = moved
     return delta, timing
@@ -71,12 +89,16 @@ def compare_clip(first, last, first_bones, last_bones, eps):
     reasons = []
     structural = False
     timing = 0
-    if abs(first['duration'] - last['duration']) > eps:
+    if not gap(first['duration'], last['duration']) <= eps:
         reasons.append(f'duration {first["duration"]:g}->{last["duration"]:g}')
         structural = True
     if first['loop'] != last['loop']:
         reasons.append(f'loop {first["loop"]}->{last["loop"]}')
         structural = True
+    for field in sorted((set(first) | set(last)) - {'tracks', 'duration', 'loop'}):
+        if not same(first.get(field), last.get(field), eps):
+            reasons.append(f'field {field}')
+            structural = True
     first_tracks = tracks(first, first_bones)
     last_tracks = tracks(last, last_bones)
     max_delta = 0.0
@@ -126,7 +148,7 @@ def compare(source, target, eps, forms, clips):
     if unknown:
         raise ValueError('unknown clip(s): ' + ', '.join(unknown))
     selected_forms = forms or list(dict.fromkeys(list(first_models) + list(last_models)))
-    result = {'changed': [], 'added': [], 'removed': [], 'form_clips': 0, 'tracks': 0}
+    result = {'changed': [], 'added': [], 'removed': [], 'form_clips': 0, 'tracks': 0, 'model_fields': []}
     selected_clips = set(clips)
     for form in selected_forms:
         if form not in last_models:
@@ -137,6 +159,9 @@ def compare(source, target, eps, forms, clips):
             keep = [name for name in last_models[form]['clips'] if not selected_clips or name in selected_clips]
             result['added'].extend((form, name) for name in keep)
             continue
+        if not same({k: v for k, v in first_models[form].items() if k not in ('clips', 'bone_names')},
+                    {k: v for k, v in last_models[form].items() if k not in ('clips', 'bone_names')}, eps):
+            result['model_fields'].append(form)
         before = first_models[form]['clips']
         after = last_models[form]['clips']
         for name in dict.fromkeys(list(before) + list(after)):
@@ -162,13 +187,13 @@ def report(result, source, target, eps, elapsed, as_json, changed_clips):
     if changed_clips:
         for clip in result['changed_clips']:
             print(clip)
-        return 1 if result['changed'] or result['added'] or result['removed'] else 0
+        return 1 if result['changed'] or result['added'] or result['removed'] or result['model_fields'] else 0
     if as_json:
         print(json.dumps({'from': source, 'to': target, 'eps': eps, **result, 'elapsed': elapsed},
                          ensure_ascii=False))
-        return 1 if result['changed'] or result['added'] or result['removed'] else 0
+        return 1 if result['changed'] or result['added'] or result['removed'] or result['model_fields'] else 0
     changed, added, removed = len(result['changed']), len(result['added']), len(result['removed'])
-    if not (changed or added or removed):
+    if not (changed or added or removed or result['model_fields']):
         print(f'motion_diff: {source} -> {target}: unchanged (eps {eps:g}; '
               f'{result["form_clips"]} form-clips, {result["tracks"]} tracks; {elapsed:.2f}s)')
         return 0
@@ -184,6 +209,8 @@ def report(result, source, target, eps, elapsed, as_json, changed_clips):
             if len(change['reasons']) > 4:
                 line += f'; +{len(change["reasons"]) - 4} more'
         print(line)
+    for form in result['model_fields']:
+        print(f'MODEL-FIELDS {form}: patch_source/body_height/hop_height/expression_patches differ')
     for form, clip in result['added']:
         print(f'ADDED {form}/{clip}')
     for form, clip in result['removed']:
