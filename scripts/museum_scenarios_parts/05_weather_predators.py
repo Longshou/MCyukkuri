@@ -208,7 +208,7 @@ add('rain_shelter_family', 'weather', '下雨带赤油去石顶下躲雨', '下�
 # No roof in reach: two dry ones search while running; two already near-soaked ones (wetness 97 and 98.5, +3 a second in rain)
 # show the damage that only comes at 100.
 add('rain_open', 'weather', '空地淋雨找掩体，湿透掉血', '空地淋雨找掩体，湿透掉血',
-    '下雨时附近没有屋顶：北边两只边跑边找，发现可达屋顶后转向避雨，雨停后抖掉水。南边两只湿度 97 与 98.5 起步，下雨每秒 +3，满 100 才掉血；伤害不弹起不横移。可中途搭顶或放晴，干燥后雨伤停止',
+    '下雨时附近没有屋顶：北边两只边跑边找，发现可达屋顶后转向避雨，雨停后抖掉水。南边两只湿度 97 与 98.5 起步，下雨每秒 +3，满 100 才掉血；伤害不弹起不横移。可中途搭顶或放晴，干燥后雨伤停止；不管它们，找不到屋顶的会湿透致死',
     '约 30 秒看雨伤；找掩体持续', [
         yk('reimu', 0, 0, 'a', yaw=-90, lead=True), yk('marisa', 2, 3, 'b', yaw=-90),
         yk('reimu', -3, 7, 'wet_ordinary', label='湿度97', nutrition=90, energy=90, uuid=uid('rain_open', 'wet_ordinary')),
