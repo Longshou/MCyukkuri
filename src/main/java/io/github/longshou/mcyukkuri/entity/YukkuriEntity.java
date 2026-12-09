@@ -1304,7 +1304,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return presentation.substitutedFor(shown, declared);
     }
 
-    /** What holds a shown face instead of a beat's declared one: the reaction event, the hold itself, or a course stage; its tier and face. */
+    /** What shows a face instead of a beat's declared one: the reaction event, the hold itself, a course stage, a presentation rule
+     *  ({@code gate}, {@code hold}, {@code rise}, {@code bridge}) or a body state ({@code state:<id>}); its tier and face. */
     public record FaceHold(String source, FaceTier.Tier tier, String face) {}
 
     /** The reaction slot's own face, when the precedence order would show it (an ambient one yields to a declared activity face or a real water distress). */
