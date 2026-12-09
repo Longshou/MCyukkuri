@@ -41,6 +41,10 @@ _FATES = {
                             why='a hunter that finds them in the grass may kill the parent or the young')],
     'sacrifice_lure': [dict(kind='death', who=f'uuid={_uuid_text("sacrifice_lure", "parent")} ', match=r'cause=(?:mob\b|generic internal=leak\b)',
                             why='the parent that draws the hunt may be killed by its strikes or bleed to death from the wounds it took shielding the child')],
+    'rain_open': [dict(kind='death', who='uuid=(?:' + '|'.join(_uuid_text('rain_open', slot) for slot in ('wet_ordinary', 'wet_control')) + ') ',
+                       match=r'cause=mcyukkuri\.soaking\b',
+                       why='the two damage controls stand in open rain with no roof in reach (the scene keeps the wetness boundary and real damage '
+                           'rather than a shelter): without the player adding cover or clearing the sky, the body that does not find a distant cover soaks to death')],
     'hat_push': [dict(kind='drown', who=_THROWN, why='the fast boat capsizes the far hat and throws its rider in')],
     'hat_current': [dict(kind='drown', who=_CURRENT_HEAD, match=_CURRENT_IMMERSION + r'[^\n]* loss=1\.0\b',
                          why='after the grounded captain goes under, the shed head young may take immersion hits before stepping onto a dry tread')],

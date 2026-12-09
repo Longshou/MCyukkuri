@@ -207,8 +207,8 @@ add('rain_open', 'weather', '空地淋雨找掩体，湿透掉血', '空地淋�
     '下雨时附近没有屋顶：北边两只边跑边找，发现可达屋顶后转向避雨，雨停后抖掉水。南边两只湿度 97 与 98.5 起步，下雨每秒 +3，满 100 才掉血；伤害不弹起不横移。可中途搭顶或放晴，干燥后雨伤停止',
     '约 30 秒看雨伤；找掩体持续', [
         yk('reimu', 0, 0, 'a', yaw=-90, lead=True), yk('marisa', 2, 3, 'b', yaw=-90),
-        yk('reimu', -3, 7, 'wet_ordinary', label='湿度97', nutrition=90, energy=90),
-        yk('marisa', 3, 7, 'wet_control', label='湿度98.5', nutrition=90, energy=90),
+        yk('reimu', -3, 7, 'wet_ordinary', label='湿度97', nutrition=90, energy=90, uuid=uid('rain_open', 'wet_ordinary')),
+        yk('marisa', 3, 7, 'wet_control', label='湿度98.5', nutrition=90, energy=90, uuid=uid('rain_open', 'wet_control')),
         set_status('wet_ordinary', 'needs.wetness', 97), set_status('wet_control', 'needs.wetness', 98.5)],
     env={'time': 'noon', 'weather': 'rain'}, spot='open', vantage=(0, 16),
     reads=[('读找掩体状态', f'yukkuri status {sel("a")} raw'), ('读湿度97的雨伤', f'yukkuri status {sel("wet_ordinary")} raw'),
