@@ -65,6 +65,8 @@ public final class PresentationArbiter {
     private String tracedWhy = "";
     /** The face the gate or the transition rules substituted for this tick's requested face (null: none). */
     private Substitution substituted;
+    /** The face this tick's precedence asked for before any substitution (for a body state that outranks a beat). */
+    private String wantedFace = "";
     /** The rule of the last substitution {@link #enforced} made ("" when it left the face alone). */
     private String enforcedRule = "";
     // Observation only, never loaded or used by gameplay. Serialization shares the D4 view gate.
@@ -147,6 +149,7 @@ public final class PresentationArbiter {
         publishMoment(id);
         var e = state.owner();
         String want = face(id);
+        wantedFace = want;
         String gatedWant = e.level().isClientSide ? want : gated(id, want);
         String shown = e.level().isClientSide ? want : enforced(e, gatedWant);
         substituted = shown.equals(want) ? null
@@ -242,8 +245,12 @@ public final class PresentationArbiter {
      */
     public YukkuriEntity.FaceHold substitutedFor(String shown, String declared) {
         var sub = substituted;
-        return sub != null && sub.shown().equals(shown) && sub.requested().equals(declared)
-                ? new YukkuriEntity.FaceHold(sub.rule(), null, shown) : null;
+        if (sub != null && sub.shown().equals(shown) && sub.requested().equals(declared))
+            return new YukkuriEntity.FaceHold(sub.rule(), null, shown);
+        // A body state (pain, dying, hunger...) outranks a performance's own face (G1): it is what the body really shows.
+        if ("state".equals(whyKind) && shown.equals(wantedFace))
+            return new YukkuriEntity.FaceHold("state:" + whyId, null, shown);
+        return null;
     }
 
     // ==== fit and moments ====
