@@ -136,7 +136,10 @@ add('rain_shelter_full', 'weather', '满顶躲雨：先到者往里让位，无�
         box(1, 0, -13, 1, 1, -13, 'minecraft:stone_brick_wall'),
         yk('chen', 2, 0, 'front', yaw=90, boldness=90, lead=True, uuid=uid('rain_shelter_full', 'front')),
         yk('reimu', 5, 0, 'second', yaw=90, boldness=85, uuid=uid('rain_shelter_full', 'second')),
-        yk('marisa', 9, 0, 'third', yaw=90, boldness=50, uuid=uid('rain_shelter_full', 'third'))],
+        yk('marisa', 9, 0, 'third', yaw=90, boldness=50, uuid=uid('rain_shelter_full', 'third')),
+        # Already wet when the scene opens, so the front and the second both turn for cover at once: the front is three
+        # blocks nearer and settles in the entrance before the second reaches it. The third, still dry, turns later.
+        set_status('front', 'needs.wetness', 15), set_status('second', 'needs.wetness', 15)],
     env={'time': 'noon', 'weather': 'rain'}, spot='open', vantage=(4, 7, 180, 14),
     reads=[('读让位与避雨状态', 'yukkuri status @e[tag=scn,distance=..32] raw')],
     smoke=dict(ticks=700,
