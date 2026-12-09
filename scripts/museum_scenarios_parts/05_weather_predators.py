@@ -278,7 +278,7 @@ def _verify_mouth_full_alarm(window, trace):
     for line in trace:
         row = json.loads(line.split('[trace] ', 1)[1])
         if row['k'] == 'st' and row['u'] in (full, one):
-            rows.setdefault(row['u'], []).append((row['t'], row['st'].get('face'), row['st'].get('mouth')))
+            rows.setdefault(row['u'], []).append((row['t'], row['st'].get('face'), row['st'].get('hold', {}).get('mouth')))
     if not any(face == 'mouth_full' and mouth for _, face, mouth in rows.get(full, ())):
         return 'The three-portion body never showed mouth_full with food in its mouth'
     if any(face == 'mouth_full' for _, face, _ in rows.get(one, ())):
