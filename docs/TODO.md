@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 美术：魔理沙辫根加粗（方案与预览） | `.worktrees/wp-marisa-braid-root` | standards/yukkuri-library/characters/marisa*, braid sources |
 | 美术：脸部部件统一（眉按种族、嘴线、泪、腮红、口水、眼形与逐张修正） | `.worktrees/wp-face-parts-unify` | standards/yukkuri-library/expressions, tools/face_palette.py, scripts/check_face_parts.py, face exports |
 | 待办：12-09 状态、演出统一基建收尾、冒烟既有问题 | `.worktrees/wp-todo-1209c` | docs/TODO.md |
 
@@ -25,6 +24,12 @@
 | P2 | 宠物 | 用户 12-05：「宠物油库里相关互动需要完善」：G10、G11 复测失败，随 F18；用户 12-04 暂停的 F16 交互链路补齐（设计 `.local/refactor/designs/pet-interactions-r2.md` 的其余延伸项与 5 项待批新链）、F18 宠物整体复测、TN-48、TN-75 |
 
 ## 玩法待办
+
+- 含食存粮（P2a）：已接入待试玩（场景 WT-29 `mouth_full_alarm`、PD-04 `cargo`）。嘴里的食物可存进腮中（仍占嘴部，含满时是鼓腮中性脸 `mouth_full`），说话变成含糊闷声；遇险、挨打、听见悲痛消息时先吐出再出声，吐不出就继续含糊；出航取货咬住时张嘴、咬住后换含满脸，粮堆看守警告前先吐出存粮。修法：`motor/MouthOccupancy` 增 `STASH` 用途与共享嘴容量，说话出口在含满时改闷声，吐粮接在受惊、挨打、悲痛与看守警告前（4f1d62539、85a640584、2d7281939）→ `mouth_full_alarm` 2/2。
+
+- 粮堆归属与护堆（P3）：已接入待试玩（场景 DN-13 `den_raid`、MD-38 `pile_guard`）。窝里的粮堆被偷只由 `PileTheft` 按目击报告：胆大住户鼓脸驱赶（`anger.den_raid_defend`）、胆小住户含泪发抖（`fear.den_raided`），不再叠加领地守卫；野外独立粮堆仍走 `HomeTerritoryGoal` 的领地守护；看守者看见偷取时按数值决定当场驱赶或让步一次再逃。修法：`DenRaid` 的反应并入 `PileTheft` 单一出口，`HomeTerritoryGoal` 补粮堆冒犯（4d3f11cdf、b6dadeca2、a15799f23、a67538f85）→ `pile_guard` 冒烟通过。
+
+- 探险队与匪帮：未做（用户 12-09：「探险队只允许魔理沙加入 其他和匪帮暂时同意先存着之后再做」）。设计 v2 `.local/refactor/designs/explore-bandits.md` 方向已认可、整套暂存；开工顺序 EB-A 匪帮游荡与露宿修复 → EB-B 两项探险合并为驱动式探险 → EB-C 演出行 → EB-D 踩点与叼走吃 → EB-E 台词事件。原 WT-12 `marisa_explore` 的试玩卡已撤。
 
 - PD-29 抱幼返船：已接入待试玩（12-07 修复后；12-07 试玩 PD-48 `hat_ferry`、PD-08 `shore_family` 情绪与行事逻辑不对，见「2026-12-07 试玩反馈」H4、H5；11-28 返修 84d1b5293，见「2026-11-28 试玩反馈」；11-22 起带幼登船检查在 `hat_load_warning`，取舍演出见 `hat_crowd`）。亲油在岸上抱着幼体招帽、登船，翻船后逐只去向清楚。冒烟 `hat_crowd` 5/5，`hat_load_warning` 3/5：余下两局低智高友善亲油的帽船连翻 6 次、她始终没上岸（前提靠偶然的饿、日落把她赶上岸，场景不保证）；救上岸分支因岸站位差约 8 厘米从未进入。修法：① 站位被拒后同条件沿用拒绝（life/SurfaceApproach，ec0670597）→ 972 次重试循环消失；② 幼体站亲油身后分层环、挡路空闲身体让开（51ad4605f）；③ `Ferry.boardingApproach` 加岸角腿，不能上船先取帽（91b916ea7、af9653186）→ 3/5；④ 站位判定与实际起跳共用转身后姿态（motor/action/Hop，be2e0c9e1）→ `no_dry_hop_stand` 0/5；⑤ 超载前提改为场景定时的真实成长步 `yukkuri scenario grow`（wp-hat-chain）→ 每局都翻船；⑥ 被拒 TOO_FAR／NO_ROOM 时辫子拉帽靠岸一次；⑦ 救援按载重规则选落点，舱放不下就先上岸从岸上抱（`Rescue.derive`），先救还能游得最近者（气息×自身游速，赤油先于会自爬的子油；wp-carry-over-water）（wp-rescue-load）→ `hat_crowd` 5/5。⑧ 岸上集合与 boat call 走共享家庭呼唤（`SetOut.gatherCall` 逐只呼唤、应答即切下一只，避免双幼交替打断），戴帽无泊位时结束 set_out 而非空等，翻船不再等上船（aquatic/SetOut、Ferry、family/ChildCall，wp-pd29-stalls）；泊位判定与实际上船一致，允许从岸唇起跳，体力下降仍能上船（aquatic/Waters）；帽檐只受方块墙挤压，近旁油库里身体不再压形变、纹理不再拖坏（pose/WallYield、client/WallClearance）。⑨ 从停靠帽檐起跳上岸偶发同一岸反复 hop_arc 拒绝（11-04 起已修多次：790506795、78cbac9a7、be2e0c9e1、3a29694b3/5c8dfccba 的岸唇容差、2ccbf184c、2334db70f，每次只补一种几何）。用户 11-29 定不再逐例补几何：几何拒绝（非 NO_ROOM 的入场拒绝与起跳驳回）的起跳（帽檐点＋岸站位）记入 aquatic/Waters 的拒绝记忆，同一起跳在船与站位都没移动（0.3 格内）时 200 tick 内不再询问也不再记拒绝日志，改找别的岸站位／别的停靠，找不到就按原有 come_ashore 失败路径回到常态，船或站位一动或 200 tick 后重新判定；岸唇容差 TakeoffLip.MAX 不变（wp-bank-hop-fallback，待试玩）。修法：拒绝记忆本身有效，卡住的是选岸——目标在 BANK_NEAR 之外时总有别的未试岸可换、永不认可已能到的岸；`aquatic/Ashore.bankWanted` 改为已能到的岸不比其余未试岸离目标远就上（6f55ef99f）→ PD-08 `shore_family` 改前 0/3、改后 2/2，`hat_ferry` 1/1；PD-07 `afloat_family_ashore` 孩子自己应答走来时不再要求“搜寻”一拍（2d68ab7c1）→ 1/1。带幼拒跳只认自己的起跳被拒（`motor/BodyDriver.lastAction`），叼取或放下失败不再被当成拒跳而放下孩子、搁置起跳（54b642fcb）→ `hat_ferry` 2/2、`shore_family` 1/1。⑩ 摆渡情绪与行事逻辑（wp-ferry-mood）：嘱咐、放帽、划船、从船上呼唤孩子改用平常脸，按依恋与当时状态在 `closed_smile`／`look_down`／`pursed`／`surprise`／`neutral` 中选，只有真分开与断亲保留含泪（`hat_sever_*` 不变）；岸上短事（吃、取物、呼唤）把空帽留在岸边泊着，只在离水不再回来（入夜下雨、淋得受不了、受雷惊）或再出航而船够不着时收（后者先召船），船归帽主所有、被水推走时提醒一次（`hat_drifting`）；要接留岸的孩子时停在它那一岸的船边直接呼唤（`call_aboard` 走共享家庭呼唤，孩子经既有登船检查自己上船），不上岸走回去；初航返程经共享上岸与收回。完成标准：前提出现时带幼登船完成，无非冷淡家庭的溺水。Round 2（Sonnet high，复测仍失败后再修，`.local/refactor/reports/wp-ferry-mood.md`）：告知孩子原地等待时沿用了上一次等待留下的“已分开”标记，命令下达当拍就判定重逢，孩子自行跳上帽船（`family/FamilyTether.told` 改为按下令当刻的乘船状态重置该标记，dd4c5cd46）；靠岸起跳落在帽檐上转不了身、找不到入座点时直接放弃起跳，改先走共享入座跳（新 `aquatic/Ferry.seat`，`Cruise`／呼唤派生先用，dd4c5cd46）；饿着、岸上没有吃的而隔水岛上有时，出航被“留岸孩子载不下”强行按住、绕水觅食这件事做不成，改把这种饥饿当真正的差事，不受该项拦阻；摆渡场景孤岛的苹果改为不因五分钟物品寿命消失（`aquatic/AquaticGoal.hungerSeek`、场景苹果用 `museum_dsl` 的 `item(lasting=True)`，dd4c5cd46）；接回留岸孩子团聚后帽仍载不下全家，原按被拒孩子个体记忆逐趟换着留另一个孩子，改为按接回时刻起的一段时间内，全家合不下就不再出航留人（`family/Headcount` 新增按接回时间的全家暂留，558ab5eee）；`boat_call` 片段作者脸谱清空（含泪、含哭两段改空，经 `export.py --family motion-corrections` 重导出，2b6b51489，总负责人导出并提交）；孩子凭很早以前答过的另一次呼唤的残留标记，在没有被这次真呼唤时也判定“已应答”而自行登船，改为告知等待时清除该孩子对这位亲油的旧应答标记（`family/ChildCall.forgetAnswered`，经 `FamilyTether.told`／`FamilyLife.forgetBeckonAnswer` 调用，883707d5c）；同一停靠点连续登岸失败三次（船与站位都未变）后不再无限重试该点，改放弃它、换别处或交回其他欲望（`aquatic/Ashore` 的停靠连败计数，8cc624c49）；孩子没被嘱咐、自己看着亲油离开而等待时，只有亲油真回到身边才算团聚，不再因游荡锚点误判“团聚”后又判成走散（697c54cdf）。冒烟 `hat_ferry` 3/3（含主线对照 1/1）、`hat_load_warning` 2/2（含主线对照 1/1）、`shore_family` 1/1、`hat_sever_tearful` 1/1（2b6b51489 上验证，之后的改动未再碰断亲路径）。
 
@@ -70,13 +75,13 @@
     - 部分接入（wp-demo-camera 进行中：场景可指定主角、双主角并排、避遮挡换机位、捕食种录像猎杀后 4 秒结束、画面只留时间；pred_range_watch、pet_answers、pred_tease_nip 已重录合格）。
   - J7 用户提出的新内容（先出设计）：rain_ashore「船上有粮食的时候让油库里允许搬运食物？或者允许嘴里存储一定量，并有对应的美术表现。嘴里叼着或含着食物时不能用嘴干别的。可以吐到岸上储存为堆粮或者分食等。现在上岸直接丢掉太不符合常理」；sacrifice「没有表现出多种情形。比如带着赤油转移」；kid_boat_play「可以补发抖演出。另外下雨时头上的孩子如果能进船内也需要进。如果无法容纳两只，头上的需要跳到帽檐上依偎着亲油瑟瑟发抖。在帽檐上依偎亲油瑟瑟发抖可以做成一个独立动作片段方便用。」；pred_tease_swat「看不出和普通攻击区别，独特性太低」；pred_tease_nip「感觉也没什么特点。和普通攻击差别太小」（WT-22、WT-23 状态见下方「戏弄差异化」）；`yield_lock_lane`（12-07）「生气甩发后，低落表情仅维持一瞬，不合理。这里增加一个可选的叫醒动作吧，根据数值温柔或者粗暴」（叫醒已做：温柔 `yield_wake_gentle`、粗暴 `yield_wake_rough`，状态见「J7 叫醒挡路睡着的」）。
     - 未做（12-08 用户已作答，开工；设计 `.local/refactor/designs/j7-*.md`，答案与备注原文 `.local/refactor/designs/j7-user-answers-1208.md`）。用户备注：含食「含得满发出含糊不清的语气词」；吐到岸上「先分食 不饿就新建粮堆。粮堆可以拆分。粮堆有基本的归属，油库里会守护自己的粮堆，跟守卫自己的领地一样，走通用逻辑」；「船上含食要记得低头有动作」；含满画新的中性鼓腮脸；护崽另加转移、躲草丛、引开 3 个小场景，有草先钻草丛，双亲按数值自然分工；帽檐发抖为间歇短抖、先在放映室给用户看，孩子朝船头侧靠亲油脸颊、雨停留在帽檐玩；轻咬 1.25、拍打 1.5 钝伤并新做轻咬动作；粗暴叫醒为喊叫加原地撞、好感略降，另加温柔与粗暴叫醒两个小场景，累睡可叫醒且短时间不再睡着，「被叫醒也有衔接演出」。
-  - J7 护崽多情形（wp-j7-sacrifice）：已接入待试玩（修法：无窝的携幼飞行原先就地放下孩子，改在 `ParentCarry.runToRefuge` 带到够得着的深草丛、没有草则跑向远离捕食种处再放稳；放下后守在孩子身边低伏（孩子随之不动），按亲油自己的感知（`Threat.source`）结束，不看捕食种内部状态，挨咬或耐心用完则按同一套数值重选；`PredatorLife` 对藏在草里、超出发现距离的猎物改飞向最后看见处并计入丢失；`GriefLife` 对多只孩子逐只试挑衅，引开后朝不经过孩子的方向跑、不再回头抱孩子；“安全了”等惊吓过高峰才说（carry 亲油跑出捕食种视野、hide 亲油在耐心用完时带孩子一段段往草丛深处挪、直到捕食种不在视野，危险离开亲油感知后母子起身，约 1 分钟惊吓缓下来才说安全，录像约 70 秒）；看 WT-26 `sacrifice_carry`、WT-27 `sacrifice_hide`、WT-28 `sacrifice_lure`，保留 WT-13 `sacrifice`）。双亲不专门分工，各按数值选。未做：捕食种警报走共享感知层提示（`perception/Cue` 还没有警报一项）。
+  - J7 护崽多情形（wp-j7-sacrifice）：已接入待试玩（演示待重录；修法：无窝的携幼飞行原先就地放下孩子，改在 `ParentCarry.runToRefuge` 带到够得着的深草丛、没有草则跑向远离捕食种处再放稳；放下后守在孩子身边低伏（孩子随之不动），按亲油自己的感知（`Threat.source`）结束，不看捕食种内部状态，挨咬或耐心用完则按同一套数值重选；`PredatorLife` 对藏在草里、超出发现距离的猎物改飞向最后看见处并计入丢失；`GriefLife` 对多只孩子逐只试挑衅，引开后朝不经过孩子的方向跑、不再回头抱孩子；“安全了”等惊吓过高峰才说（carry 亲油跑出捕食种视野、hide 亲油在耐心用完时带孩子一段段往草丛深处挪、直到捕食种不在视野，危险离开亲油感知后母子起身，约 1 分钟惊吓缓下来才说安全，录像约 70 秒）；看 WT-26 `sacrifice_carry`、WT-27 `sacrifice_hide`、WT-28 `sacrifice_lure`，保留 WT-13 `sacrifice`）。双亲不专门分工，各按数值选。未做：捕食种警报走共享感知层提示（`perception/Cue` 还没有警报一项）。
   - 戏弄差异化已接入待试玩（wp-j7-tease；看 WT-22 `pred_tease_nip`、WT-23 `pred_tease_swat`）。修法（`PredatorLife`）：是否玩耍改在起飞追猎时按饥饱定下（巢里有雏鸟等喂的亲油不玩），整场追猎从起飞就是张嘴笑脸，不再先以狩猎怒视出发、把之后的笑脸压成抿嘴；每一趟在排航线时挑做法，做法决定接近航线。轻咬：贴地 1.5–2.2 格低飞、绕到猎物跑动方向斜前方再啄，新片段 `predator_tease_nip`（轻啄、弹开、左右歪头），伤害 1.25，啄后后退半个身位悬停看 1.6–3.3 秒（按自制与友善），下一趟仍是轻咬就直接低空再追，不再宽弧拉高。拍打：贴地侧掠、猎物在右侧，强化的 `predator_tease_swat`（1.2 秒：双翼张开高扬右翼、掠过时横扫、顺势飞出）扫过时命中，钝伤 1.5（新增 `BodyHit.Kind.BLOW`，留凹痕不留咬痕）并把猎物沿掠飞方向拍得腾空（`Motor.toss`），自己不停顿沿原航线拉高飞出。芙兰偏轻咬与叼摔、蕾米莉亚偏拍打与按住（权重 ×1.25）。按住、叼摔两招本身不变，开头那口轻咬随之变轻。
   - J8 命名与美术：rule_eat_struck「动作里面用了“雷暴缩身”这种描述。如果这个动作并非某些场景特有 就不要用这种指代性过强的名字，能通用就通用。」；pred_fall_tend「主角这个种族的刘海和身体好像不搭，主要是刘海边缘像是没有贴合身体好像」。
     - 改名已合入（wp-rename-cower aa784e4f5：`thunder_cower`→`cower`「缩身」）。未做：捕食种雏鸟刘海与身体不贴合。
   - J9 表情看起来的情绪与登记不符（45 张，待你查看 decision-face-reads-as）：未做。用户 12-08 选按看起来的情绪重新归类、调用处按新类别选脸，只有画坏的（噗咕、撞击、打哈欠）交美术重画：「重画的在待我查看给出对比让我选择」「有些表情明显识别有问题 如果表情是一个系列 需要联系上下文给出判断 否则容易误判 比如 yawn。还有些看起来可以表达多种情绪的 比如 puff 这种看看当前使用地方的表达说不说的过去，说的过去可以划为当前情绪族」。修法（wp-face-reclass）：注册表 `reads_as` 加 `verdict`／`why`：29 张成系列的按片段与情境判断保留（series）、12 张多种读法且各处用法说得过去的保留（acceptable）、2 张画面不称职的（睁眼噗咕、失去高光）交美术重画（redraw）；撞击改登记为生气·愤慨 3（用在冲撞与如厕使劲的喊叫，从未用于挨打）、落地改为难过·疼痛 2，受击含泪加“委屈”标签；噗咕与打哈欠按用户定则保留，不重画。
   - J10 美术：魔理沙辫根加粗：第五版已完成（用户 12-08 待看页通过，2781518fc 合入；辫子间隙检查只量垂下的辫子，长在头里的辫根不算穿模）。第四版不通过（12-08 晚）：「和下面的辫子结构完全不同 这个我建议另外起一个新agent的做 总结之前几版的问题进行工作」；第五版在 wp-braid-root-r5 重做（辫根沿用下方辫子本身的结构）。第三版不通过（12-08）。「boat_paddle_braid划船正面可以看出 根部看起来还是很细不美观 感觉像捏扁了」；第二版 12-07：「新的打招呼我不喜欢，因为如果把辫子看做手，新版中末端上翘显得扭捏不热情；另外就是发根是粗壮的一个长方体，在划船这类会暴露发根多的动作中显得尤为难看」。
-  - J11 含食出航取货（J7 含食 P1b，boat_cargo_fetch，12-08 晚，只看录像不列清单）：复测失败（表情）。用户：「动作是对的表情是错的」。计划：咬住时张嘴，咬住之后换含满脸；与含满外观（P2a）一并改。
+  - J11 含食出航取货（J7 含食 P1b，boat_cargo_fetch，12-08 晚，只看录像不列清单）：已接入待试玩（场景 PD-04 `cargo`）。用户：「动作是对的表情是错的」。修法：咬住时张嘴、咬住之后换含满脸（P2a 的 `mouth_full`，4f1d62539）。
   - J9 新脸嘴形（wp-face-redraw 的 puff_open、dull、mouth_full，12-08 晚）：复测失败。用户：「嘴巴需要微调，和已有的不一样」。等脸部件决定（问题 2：嘴线颜色），决定页 `.local/previews/face-parts-audit/`。用户 12-08 评审计页：「你给出的审计可读性太差 … 我搞不懂我需要做什么」；页面已重做成图片决定页，等你的 5 个回答。
   - J9 删除 fierce、shattered_fade、shattered：已接入待试玩（wp-face-delete）。用户 12-08：「fierce shattered_fade shattered是我声明了要删掉的」。修法：三张脸的预设、缩略图、部件、登记与运行贴图删除；凶悍欺负者（HD-04，`fierce` 本是灵胖对 `angry_stare` 的样子）改显示 `angry_stare`，受惊强制行 `anger_startle_fierce_short_force` 同；饰物被切改 `surprise` 起头（随后 `reaction_lost_accessory` 含泪哭）；出生失物行与 `bereaved` 片段以 `blank_confused` 开头；随之删除无人使用的 `stands_for`／`inForm` 机制。看 hatless_scorn 凶悍欺负者的怒脸、切饰物与出生失物的反应。
 
@@ -158,13 +163,13 @@
 1. 加工所 `factory_line`：预热之后约 7 tick 还有一次约 1 秒的卡顿（LAG 失败，原因未查）。
 2. 加工所后半段 `factory_back_half`：一次冒烟中魔理沙的惊惧情绪进程每 100 tick 重启、持续 1200 tick 以上（重复 `chamber_look`，疑似循环，原因未查）。
 3. `pred_perch_hunt` 偶发缺少猎杀进食后的收尾 `perch begin`（12-03 起多次；同一种子重跑结果也不同：有时吃完另选猎物不回枝，有时连猎杀都没有）：修法已接入（5d5b6574b、46ffe8e4d，本包冒烟 `pred_perch_hunt` 2/2，含种子 2297633193329332824）——追击中一次航线被拒不再落地放弃猎杀，`PerchSearch` 在没有新鲜枝时退回最近用过的两枝，场景窗 5000 tick 并接受按住／叼起致死的猎杀记录；待合入后删除本条。
-4. `hat_sever_tearful` 偶发让路表情不符：`give_way_notice shown=pursed declared=surprise`（12-07 摆渡分支 50665f9e6 合入冒烟 1 次，之后同提交 2/2 通过、主线 d40a4e263 对照 2/2 通过，归属未定；结果 `.local/smoke/colab-20261207-063129-56ea`）。
+4. `hat_sever_tearful`：主线 1823c8133 上 0/3——验证器期望 `rebuff_turn_back … declared=cry`，但 `sad.rebuff_child` 的 entry（intensity 3）把 `cry` 压成 `teary_tongue`，仲裁者如实报压后的脸，修法为验证器按实际显示的脸核对或重分类该 entry。另偶发让路表情不符 `give_way_notice shown=pursed declared=surprise`（12-07 摆渡分支 50665f9e6 合入冒烟 1 次，之后同提交与主线 d40a4e263 对照均通过，归属未定；结果 `.local/smoke/colab-20261207-063129-56ea`）。
 5. `pred_nest_feeding`：主线冒烟失败，育雏喂食链没走完。12-08 复查：母亲站在 2×2 巢里 801 tick 始终不放下猎物（`deliver()` 的放下点按 1×1 巢写的），父油把场景里活着的幼猎物杀了；12-07 登记的原因是戏弄把小猎物弄死，两者是否同一问题未核（与捕食种巢包相邻，由总负责人处理）。
 6. `birth_hat_own`：出生前母亲（`153162b8…`）反复 `hop` 到船舱同一休息位约 21 次、位置不变（LOOP 失败，t=7931-8031；本包通过局 `.local/smoke/colab-20261207-234944-c686` 与主线失败日志 `.local/smoke/colab-20261207-140814-e9c1` 相同，原因未查）。
 7. `custody_death`：击杀后紧跟一次 629 ms 卡顿 tick（LAG 失败，t=7133；结果 `.local/smoke/colab-20261207-234944-c686`，未与主线对照，原因未查）。
 8. `night_sleep`：一只幼崽挤不进共享地面窝（`nest claim refused no_supported_body_space`，occupants=3），半在窝上睡，天亮被母亲叼走，没有正常醒来记录（12-08 wp-pred-nest-family 第 6 轮 `.local/smoke/colab-20261208-040641-9c45`，日志确认与该包改动无关）。
 9. `toy_contest`：`COMPLAIN_YIELD` 胜者从对峙的 `angry` 直接接 `claim("smug")`，被 `FaceGate` 压成 `pursed`（`beat=contest_won showed pursed, declared smug`，自 4d608bbd4）；已交 wp-perf-enforce 按过渡规则修。
-10. `lead_walk`：主人的宠物 `lead_hurry` 台词被说话系统拒绝（t=7281，wp-perf-schema 冒烟发现，未与主线对照）。
+10. `lead_walk`：主线各基线 0 通过；主人的宠物 `lead_hurry`／`lead_relief` 被说话下限拒绝（t=7281，wp-perf-schema 冒烟发现），受惊流浪灵的回头看路径在 12-09 那轮没有跑。
 11. `rule_song_sneak`：主线也失败，旁观者抓包时的 `bystander_gulp` 在被抓宠物 `rule_gasp` 播放时被丢弃（wp-demo-digest 发现）。
 12. `kid_boat_play`：两种时序偶发（11-28 起各包都见过，12-08 wp-clip-faces 合入时复现）：船长先转向岸边、头顶孩子尚未淋湿就没有 `rain reaction`（`missing a wet rider's rain reaction`）；雷雨过后帽檐孩子在观察窗内没再开始帽檐玩耍（`did not return to brim play`）。检查器可放宽（以 `hat_cradle … fear=rain` 收尾算作反应；接受平静后任一玩耍开始）。
 13. `doll_comfort_sleep`：玩偶陪睡的脸被 `FaceGate` 压住，自 11-29 起的既有问题（原因未查）。
@@ -175,10 +180,15 @@
 18. `greet_close`：初见打招呼台词随种子偶发缺失（12-09 辫子分支冒烟，原因未查）。
 19. 辫子间隙证书：主线上 `lobe_2`／`lobe_4` 超出 0.01–0.03，多数待机与奔跑混合姿态因此回退为快照（`BraidClearance`；修法待定：放宽容差或换更好的分隔平面组）。
 20. `sacrifice`：约 5% 的局护崽判定没过（一次合入冒烟失败、重跑通过），属数值区间内的真实分支还是缺陷未查。
+21. `park_wait_switch`：`wait_watch` 显示 `happy` 而不是 `sparkle`（主线同样）。
+22. `carrion`：冷淡同胞的尸臭 AVOID 没触发、`route=none`（主线 1/2）。
+23. `art/runtime-sources.json`：house-face-motion／house-carry-motion 的 `runtime_sha256` 自 bbef4b896 起漂移。
 
 
 
 ## 流程与工具
 
 提效类改动；状态与玩法条目相同，完成即删。以真实提效衡量，不追数据指标。
+
+- 演出统一基建：已完成（P3 恐惧 0f047acf8、羞怯 5c2df4641、其余 597b23ccc；P4 活动脸 e440ea0bc；P5 梯子 8cdd4be95；P6 清理与锁定 010e3d61e）。新表情与动作由数据行组装（原子 → 行 → 语义 id → `Performances.play`），Java 直接写表情或动作字面量会被检查器拒绝；剩余非零基线是分类积压，登记在 `scripts/presentation_unified_allow.json`。
 
