@@ -418,6 +418,10 @@ public final class Encounter {
         }
     }
 
+    /** The face the queued encounter beat declared for {@code body}: a new beat is a new event, so the arbiter does not hold
+     *  it behind the face before it. Empty for the other party and when no beat waits. */
+    String pendingDeclared(YukkuriEntity body) { return body == pendingBeatBody ? pendingBeatDeclared : ""; }
+
     /** Logs the actual face published by {@code PresentationArbiter} on the queued encounter beat. */
     void observeFace(YukkuriEntity body, String shown) {
         if (pendingBeatBody != null && body == pendingBeatBody) {

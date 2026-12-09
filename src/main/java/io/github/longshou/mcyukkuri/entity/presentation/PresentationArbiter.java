@@ -239,7 +239,11 @@ public final class PresentationArbiter {
         // A face a beat just declared is a new event: the hold of the face before it does not apply.
         String shownFace = face;
         String keepsake = e.keepsake().pendingDeclared();
+        String weather = e.status().reactions().weather().pendingDeclared();
+        String encounter = e.getNavigation() instanceof YukkuriGroundNavigation nav ? nav.pendingDeclared() : "";
         boolean fresh = (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
+                || (!weather.isEmpty() && declared(e, weather).equals(shownFace))
+                || (!encounter.isEmpty() && declared(e, encounter).equals(shownFace))
                 || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)));
         String held = fitWatch.enforce(rules, face, physicalNow, fresh, now, out);
         bridging = !held.equals(face);

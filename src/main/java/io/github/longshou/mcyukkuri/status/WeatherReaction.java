@@ -129,6 +129,9 @@ public final class WeatherReaction {
         pendingBeat = null;
     }
 
+    /** The face the queued beat declared: a new beat is a new event, so the arbiter does not hold it behind the face before it. */
+    public String pendingDeclared() { return pendingBeat == null ? "" : pendingDeclaredFace; }
+
     private void queueBeat(String beat, String declaredFace, String line) {
         pendingBeat = beat;
         beatWaits = false;

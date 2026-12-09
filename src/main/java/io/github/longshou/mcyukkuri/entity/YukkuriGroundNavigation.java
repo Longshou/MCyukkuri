@@ -654,6 +654,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** Forwards the arbiter's actual published face so an active encounter can log declared vs shown. */
     public void observeFace(String shown) { if (encounter != null) encounter.observeFace((YukkuriEntity) mob, shown); }
 
+    /** The face the queued encounter beat declared for this body, so the arbiter shows a new beat's face at once. */
+    public String pendingDeclared() { return encounter == null ? "" : encounter.pendingDeclared((YukkuriEntity) mob); }
+
     /** A walk's Walk watchdog window restarts when the encounter decided how the pair passes. */
     void restarted() { replans++; }
 
