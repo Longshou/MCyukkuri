@@ -18,7 +18,7 @@ def loop_seam(clip, bones, eps=LOOP_EPS):
     (cold_shiver, sukkiri_held_loop, sukkiri_mamu_loop, water_hat_grip). Fail the
     gate once those seams are fixed.
     """
-    if not clip['loop']:
+    if not clip.get('loop'):
         return []
     # Clips.Track applies tracks in list order, so a repeated (bone, channel) keeps the last.
     tracks = {(bones[track['bone']], track['channel']): track['keys'] for track in clip['tracks']}
