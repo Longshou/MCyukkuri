@@ -458,7 +458,8 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, ledger=None,
             if label == 'KNOWN':
                 print(f'KNOWN({", ".join(known)}) {scene.id}', flush=True)
             else:
-                note = smoke_known.baseline_note((baselines or {}).get(scene.id), [reason for reason, _ in unmatched])
+                note = smoke_known.baseline_note((baselines or {}).get(scene.id), [reason for reason, _ in unmatched],
+                                                 fate.CHECKER)
                 more = f' (+{len(unmatched) - 1} more)' if len(unmatched) > 1 else ''
                 print(f'NEW {scene.id}' + (f': {note}' if note else '') +
                       f'; new: {shorten(unmatched[0][1])}{more}', flush=True)

@@ -81,6 +81,14 @@ class Baseline(unittest.TestCase):
         self.assertEqual(smoke_known.baseline_note(self.row, ['missing /bar/']),
                          'main baseline: 1/2, same signature: no')
 
+    def test_a_baseline_of_another_checker_is_not_compared(self):
+        self.assertEqual(smoke_known.baseline_note(self.row, ['missing /foo/'], checker='other'),
+                         'main baseline: 1/2, same signature: unknown')
+
+    def test_a_baseline_of_this_checker_is_compared(self):
+        self.assertEqual(smoke_known.baseline_note(self.row, ['missing /foo/'], checker=self.row['checker']),
+                         'main baseline: 1/2, same signature: yes')
+
     def test_no_baseline_adds_no_note(self):
         self.assertIsNone(smoke_known.baseline_note(None, ['missing /foo/']))
 

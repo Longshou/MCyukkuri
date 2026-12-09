@@ -59,10 +59,13 @@ def counts(table):
             sum(row['label'] == 'NEW' for row in table.values()))
 
 
-def baseline_note(row, reasons):
-    """The main-baseline suffix of a NEW label: the cached pass count and whether main failed the same way."""
+def baseline_note(row, reasons, checker=None):
+    """The main-baseline suffix of a NEW label: the cached pass count and whether main failed the same way.
+    A row counted by another fate checker is not compared (``unknown``): its gating contract was different."""
     if row is None:
         return None
+    if checker is not None and row['checker'] != checker:
+        return f'main baseline: {row["passed"]}/{row["runs"]}, same signature: unknown'
     same = bool(reasons) and all(reason in row['reasons'] for reason in reasons)
     return f'main baseline: {row["passed"]}/{row["runs"]}, same signature: {"yes" if same else "no"}'
 
