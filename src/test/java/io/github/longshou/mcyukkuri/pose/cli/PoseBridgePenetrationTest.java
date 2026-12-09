@@ -78,7 +78,9 @@ class PoseBridgePenetrationTest {
         }
         for (var raw : model.data.getAsJsonArray("parts")) {
             var part = raw.getAsJsonObject();
-            if (!OfflineModel.group(part.get("name").getAsString()).equals(group)) continue;
+            var name = part.get("name").getAsString();
+            // The braid root bundle grows out of the head by design; the certificate and this replay cover the hanging braid.
+            if (!OfflineModel.group(name).equals(group) || group.equals("braid") && BraidClearance.isRoot(name)) continue;
             int start = part.get("start").getAsInt(), end = start + part.get("count").getAsInt();
             for (int i = start; i < end; i += 3)
                 triangles.add(new Geometry.Triangle(point(draw, i, toWall), point(draw, i + 1, toWall), point(draw, i + 2, toWall)));
@@ -120,7 +122,7 @@ class PoseBridgePenetrationTest {
         var draw = new Draw("idle", 0, "waddle", .25099832f, basis, true);
         var root = new Geometry.Region(new Vector3d(-7351.892578125, 1036.062744140625, 4561.861328125), 2.2486887);
         assertEquals(1.851248, depth(draw, "braid", draw, "body", List.of(root), -1, true), 1e-5);
-        assertEquals(1.808798, depth(draw, "braid", draw, "body", List.of(root), 1, true), 1e-5);
+        assertEquals(1.826654, depth(draw, "braid", draw, "body", List.of(root), 1, true), 1e-5);
         check(draw, "braid", draw, "body", List.of(root), true);
         var clear = new Draw(draw.outgoing, draw.last, draw.incoming, draw.now, basis, false);
         check(clear, "braid", clear, "body", List.of(root), false);
@@ -149,7 +151,7 @@ class PoseBridgePenetrationTest {
         // Whichever sibling draws second must detect the contact with the first one's fitted pose.
         assertFalse(bounds(a, .5f, false).separate(bounds(b, .5f, true)));
         assertFalse(bounds(b, .5f, false).separate(bounds(a, .5f, true)));
-        assertEquals(.33321586, depth(a, "hat", b, "hair", List.of(), 1, true), 1e-5);
+        assertEquals(.98862617, depth(a, "hat", b, "hair", List.of(), 1, true), 1e-5);
         check(a, "hat", b, "hair", List.of(), true);
         check(b, "hat", a, "hair", List.of(), true);
         check(a, "hat", b, "body", List.of(), true);

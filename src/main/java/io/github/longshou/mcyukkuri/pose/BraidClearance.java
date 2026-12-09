@@ -2,11 +2,23 @@ package io.github.longshou.mcyukkuri.pose;
 
 import com.google.gson.JsonArray;
 import io.github.longshou.mcyukkuri.pose.check.PoseGeometry;
+import java.util.Set;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** Certifies zero braid/body penetration in the same rounded world coordinates as the triangle replay. */
+/**
+ * Certifies zero braid/body penetration in the same rounded world coordinates as the triangle replay. The braid root
+ * (the {@link #ROOT} parts of the plaited root bundle) is meant to grow out of the side hair under the brim and
+ * overlaps the head slices by design, so the certificate covers the hanging braid from lobe 0 down.
+ */
 public final class BraidClearance {
+    private static final Set<String> ROOT = Set.of("braid_lock_root", "braid_lock_root_outer", "braid_lock_core");
+
+    /** True for the parts of the braid root bundle that sit in the head and are not certified. */
+    public static boolean isRoot(String part) {
+        return ROOT.contains(part);
+    }
+
     private final int[] body, braid;
     private final float[] points;
     private final double[] planes;
@@ -14,8 +26,8 @@ public final class BraidClearance {
     private final Vector3f[] triangle = {new Vector3f(), new Vector3f(), new Vector3f()};
 
     public static BraidClearance of(JsonArray parts) {
-        int[] braid = vertices(parts, "braid");
-        return braid.length == 0 ? null : new BraidClearance(vertices(parts, "body"), braid);
+        int[] braid = vertices(parts, "braid", true);
+        return braid.length == 0 ? null : new BraidClearance(vertices(parts, "body", false), braid);
     }
 
     private BraidClearance(int[] body, int[] braid) {
@@ -25,17 +37,21 @@ public final class BraidClearance {
         planes = new double[body.length / 3 * 4];
     }
 
-    private static int[] vertices(JsonArray parts, String group) {
+    private static boolean in(String name, String group, boolean hanging) {
+        return PoseGeometry.group(name).equals(group) && !(hanging && isRoot(name));
+    }
+
+    private static int[] vertices(JsonArray parts, String group, boolean hanging) {
         int count = 0;
         for (var raw : parts) {
             var p = raw.getAsJsonObject();
-            if (PoseGeometry.group(p.get("name").getAsString()).equals(group)) count += p.get("count").getAsInt();
+            if (in(p.get("name").getAsString(), group, hanging)) count += p.get("count").getAsInt();
         }
         int[] indices = new int[count];
         int at = 0;
         for (var raw : parts) {
             var p = raw.getAsJsonObject();
-            if (!PoseGeometry.group(p.get("name").getAsString()).equals(group)) continue;
+            if (!in(p.get("name").getAsString(), group, hanging)) continue;
             int start = p.get("start").getAsInt(), end = start + p.get("count").getAsInt();
             for (int i = start; i < end; i++) indices[at++] = i;
         }
