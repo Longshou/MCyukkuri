@@ -12,7 +12,6 @@
 | 美术：脸部部件统一（眉按种族、嘴线、泪、腮红、口水、眼形与逐张修正） | `.worktrees/wp-face-parts-unify` | standards/yukkuri-library/expressions, tools/face_palette.py, scripts/check_face_parts.py, face exports |
 | 导出：重新生成主线落后的输出（新脸运行时模型、伤口、干脸预览）并查清既有导出失败 | `.worktrees/wp-export-drift` | generated exports only |
 | 含食 P2a：含满鼓腮脸、含糊声、险情先吐粮 | `.worktrees/wp-mouth-full-look-voice` | src/main/java/com/mcyukkuri/motor/MouthOccupancy.java |
-| 含食 P3：粮堆归属与通用守卫 | `.worktrees/wp-pile-keeper-guard` | src/main/java/com/mcyukkuri/event/HomeTerritoryGoal.java |
 
 ## 计划与优先级（12-05）
 

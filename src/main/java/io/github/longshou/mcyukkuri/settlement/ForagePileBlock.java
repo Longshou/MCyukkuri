@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.house.SupplyPiles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -55,10 +57,25 @@ public final class ForagePileBlock extends Block implements EntityBlock {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ForagePileBlockEntity pile) {
             if (player.isSecondaryUseActive()) {
                 var portion = pile.raid();
-                if (!portion.isEmpty() && !player.getInventory().add(portion)) player.drop(portion, false);
+                if (!portion.isEmpty()) {
+                    if (!player.getInventory().add(portion)) player.drop(portion, false);
+                    PileTheft.report((ServerLevel) level, pile, player);
+                }
             } else player.displayClientMessage(Component.translatable("shelter.mcyukkuri.pile.inspect", pile.food(), pile.capacity()), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+    /** A player who breaks a stocked heap is a thief to its keepers; a heap that only loses its footing is not reported. */
+    @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ForagePileBlockEntity pile && pile.food() > 0)
+            PileTheft.report((ServerLevel) level, pile, player);
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+    /** A standalone heap (one with a keeper and no shelter) is cleared once empty and spoils a portion now and then, slower than a nest's store. */
+    @Override protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!(level.getBlockEntity(pos) instanceof ForagePileBlockEntity pile) || pile.owner() != null || pile.keeper() == null) return;
+        if (pile.food() == 0) level.removeBlock(pos, false);
+        else if (random.nextInt(4) == 0) pile.raid();
     }
     /** Breaking the block, or losing its footing, drops every real portion it still holds. */
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {

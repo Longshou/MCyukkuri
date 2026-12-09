@@ -554,7 +554,7 @@ public final class HabitatLife {
             var food=pile.take(entity.life()::seeksFood);
             if(!food.isEmpty()) {
                 if(!entity.life().beginMeal(food,null,false))pile.returnFood(food);
-                else if(stealing){Performances.play(entity, "joy.tell_steal", Facts.of("narrate_steal"));CommunityRules.granaryTheft(entity,pile.getBlockPos());}
+                else if(stealing){Performances.play(entity, "joy.tell_steal", Facts.of("narrate_steal"));CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity);}
                 else if(Rations.governs(entity))Rations.ateAllowance(entity);
             }
             stealing=false;stop();return;
