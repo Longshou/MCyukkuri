@@ -7,7 +7,7 @@
   "selected_rig_sha256": "aff77fdad627a26895dbad85e7d72b5d011bcbb9b04e6dcb3c50ab1ce76373fd",
   "snapshot": "art/source/subspecies-runtime/marisa_sparse/marisa_sparse.bbmodel",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_sparse.json",
-  "runtime_sha256": "557207874b9164fce46a7172c216bf9fc6df4191a077afbb1ba7d22e3d864ce3",
+  "runtime_sha256": "859c3f006ea53d73f95ab99e8f1a130edbacbd94219db1ba90e2889a13ac3068",
   "bone_count": 268,
   "clips": [
     "idle",

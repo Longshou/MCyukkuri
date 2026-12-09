@@ -15,13 +15,13 @@
   },
   "parts": {
     "face_eye_left": "expressions/parts/6b26a19b89ebe71df2d3.png",
-    "face_brow_left": "expressions/parts/38cbe6444a87b1b263e8.png",
+    "face_brow_left": "expressions/parts/4d217992a9bb0ac5a8d0.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_tear_left": "expressions/parts/797cba744f141a325842.png",
+    "face_tear_left": "expressions/parts/6eeb830953629eed09c1.png",
     "face_eye_right": "expressions/parts/6b26a19b89ebe71df2d3.png",
-    "face_brow_right": "expressions/parts/72256f4d77b93cdc9da0.png",
+    "face_brow_right": "expressions/parts/92ada608be133733215c.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
-    "face_tear_right": "expressions/parts/797cba744f141a325842.png",
+    "face_tear_right": "expressions/parts/57f3192706f11a698f26.png",
     "face_mouth": "expressions/parts/dc95ca80dc92ff1e9657.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
@@ -36,30 +36,6 @@
     "note": "pipeline slot accepted; existing-part composition pending user look-page review (wp-sweet-art)"
   },
   "geometry_offsets": {
-    "face_tear_left": {
-      "scale": [
-        1.15,
-        1.7,
-        1
-      ],
-      "position": [
-        0,
-        -0.7015,
-        0
-      ]
-    },
-    "face_tear_right": {
-      "scale": [
-        1.15,
-        1.7,
-        1
-      ],
-      "position": [
-        0,
-        -0.7015,
-        0
-      ]
-    },
     "face_eye_left": {
       "scale": [
         0.82,

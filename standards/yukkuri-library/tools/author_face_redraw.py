@@ -19,19 +19,7 @@ Finalized per user verdicts (2026-12-08 15:20, 18:40 & mouth round):
 from pathlib import Path
 import argparse, copy, hashlib, json
 from PIL import Image
-from author_sukkiri_faces import LIB, PALETTE as BASE_PALETTE, encode, read, std
-
-PALETTE = dict(
-    BASE_PALETTE,
-    # Warm matte highlightless grays for dull (low chroma so Alice/predator recolor leaves them lifeless/muted; 6 flat opaque colors).
-    H=(86, 80, 74, 255),
-    I=(114, 108, 100, 255),
-    J=(142, 135, 126, 255),
-    K=(194, 187, 176, 255),
-    P=(52, 46, 42, 255),
-    # Warm-brown soft small-mouth ink matching existing neutral / puff / angry (#805044).
-    W=(128, 80, 68, 255),
-)
+from face_palette import LIB, PALETTE, draw_grid, encode_part as encode, part_path as std, read_json as read
 
 EXPECTED_SIZES = {
     'eye_': {(15, 12)},
@@ -48,12 +36,7 @@ def draw(name, rows):
         if name.startswith(prefix):
             assert (w, h) in allowed, f'{name}: expected {allowed}, got {(w, h)}'
             break
-    im = Image.new('RGBA', (w, h))
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            if key != '.':
-                im.putpixel((x, y), PALETTE[key])
-    return im
+    return draw_grid(rows, PALETTE)
 
 
 ART = {
@@ -72,14 +55,14 @@ ART = {
         '.....AAAAA.....',
         '...............',
     ],
-    # 1-texel stroke, blocks_2x2=0, y=4 (in bangs-clear y 2..5), canonical #48352e ink.
+    # 1-texel stroke, blocks_2x2=0, y=5 (bangs-clear across all 8 species), calm brow sentinel Q (#ba8e53).
     'brow_dull_flat': [
         '.................',
         '.................',
         '.................',
         '.................',
-        '.....AAAAAAA.....',
         '.................',
+        '.....QQQQQQQ.....',
     ],
     # Soft small 14x12 warm-brown (#805044) deadpan mouth sitting cleanly above the lower cheek crease (y=5).
     'mouth_dull_tiny': [
@@ -98,15 +81,6 @@ ART = {
     ],
 
     # ---- MOUTH_FULL (user-selected C: 含食偏腮) ----
-    # Exact neutral soft-arch brow shape (fbfe0d80b0) in canonical #48352e ink (1px, y 3..4, blocks_2x2=0).
-    'brow_soft_dark': [
-        '.................',
-        '.................',
-        '.................',
-        '.......AAA.......',
-        '.....AA...AA.....',
-        '.................',
-    ],
     # Soft small 14x12 warm-brown (#805044) closed lip + cheek-bulge arc (x=4..10, y=2..6 matching neutral/angry/puff band).
     'mouth_full_bulge': [
         '..............',
@@ -131,12 +105,13 @@ STD = dict(
     normal_blush_l='83cd598f7e',
     normal_blush_r='bd95916065',
     neutral_eye='d126c585f0',
+    soft_calm_brow='c87cc89227',
+    soft_wide_calm_brow='d3bab1904b',
     angry_brow_l='4a98859cf9',
-    angry_brow_r='87649084e1',
+    angry_brow_r='b264b54ca9',
     puff_mouth='6f9e17f8ec',
     orig_dull_eye='6b26a19b89',
-    orig_dull_brow='af2d4cf86a',
-    orig_dull_mouth='b8bb63ec30',
+    open_smile_mouth='288585a94c',
 )
 
 ORIGINAL_DULL_SOURCES = [
@@ -169,9 +144,9 @@ FACES = {
     'hollow_smile': dict(
         base='neutral', label='失神微笑', group='特殊状态',
         slots={'face_eye_left': 'orig_dull_eye', 'face_eye_right': 'orig_dull_eye',
-               'face_brow_left': 'orig_dull_brow', 'face_brow_right': 'orig_dull_brow',
+               'face_brow_left': 'soft_wide_calm_brow', 'face_brow_right': 'soft_wide_calm_brow',
                'face_blush_left': 'normal_blush_l', 'face_blush_right': 'normal_blush_r',
-               'face_mouth': 'orig_dull_mouth', 'face_effect_mouth': 'blank'},
+               'face_mouth': 'open_smile_mouth', 'face_effect_mouth': 'blank'},
         offsets={'face_eye_left': {'scale': [0.82, 1.04, 1]}, 'face_eye_right': {'scale': [0.82, 1.04, 1]}},
         note='original N033 dull face preserved per user choice (2026-12-08) for non-yukkuri syndrome and heavy-shock madness/breakdown, with mirrored standard blush',
         art='Preserved original N033 dull preset for madness/breakdown states (2026-12-08)',
@@ -181,7 +156,7 @@ FACES = {
     'mouth_full': dict(
         base='neutral', label='含食鼓腮', group='动作表情',
         slots={'face_eye_left': 'neutral_eye', 'face_eye_right': 'neutral_eye',
-               'face_brow_left': 'brow_soft_dark', 'face_brow_right': 'brow_soft_dark',
+               'face_brow_left': 'soft_calm_brow', 'face_brow_right': 'soft_calm_brow',
                'face_blush_left': 'normal_blush_l', 'face_blush_right': 'normal_blush_r',
                'face_mouth': 'mouth_full_bulge', 'face_effect_mouth': 'blank'},
         offsets={},
@@ -195,8 +170,8 @@ FACES = {
                'face_brow_left': 'angry_brow_l', 'face_brow_right': 'angry_brow_r',
                'face_blush_left': 'normal_blush_l', 'face_blush_right': 'normal_blush_r',
                'face_mouth': 'puff_mouth', 'face_effect_mouth': 'blank'},
-        offsets={'face_eye_left': {'position': [0, -0.06, 0], 'scale': [1.0, 0.96, 1]},
-                 'face_eye_right': {'position': [0, -0.06, 0], 'scale': [1.0, 0.96, 1]},
+        offsets={'face_eye_left': {'position': [0, -0.06, 0]},
+                 'face_eye_right': {'position': [0, -0.06, 0]},
                  'face_mouth': {'position': [0, -0.053, 0], 'scale': [0.75, 0.85, 1]}},
         note='user-selected A (2026-12-08) with closed-eye puff mouth part itself: lowered standard neutral eyes out of bangs, standard angry V-brows 4a98859cf9/87649084e1 (1px #48352e y=2..5), mirrored standard #f4bda4 blushes 83cd598f7e/bd95916065, reused puff mouth 6f9e17f8ec (#805044) with puff face_mouth geometry_offsets',
         art='Project design; user-approved puff_open redraw reusing closed-eye puff mouth part (A, 2026-12-09)',
@@ -251,7 +226,7 @@ def outputs():
         if merged_offsets:
             preset['geometry_offsets'] = merged_offsets
         files[LIB / 'expressions/presets' / (ident + '.json')] = (json.dumps(preset, ensure_ascii=False, indent=2) + '\n').encode()
-    files[registry_path] = json.dumps(registry, indent=2).encode()
+    files[LIB / 'expressions/parts/index.json'] = (json.dumps(registry, indent=2) + '\n').encode()
     return files
 
 

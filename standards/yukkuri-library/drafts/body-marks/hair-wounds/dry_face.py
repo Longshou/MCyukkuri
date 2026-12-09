@@ -111,11 +111,20 @@ def _drained(atlas,boxes,stage,sibling):
     return atlas
 
 
+def _preblend(rgba, skin):
+    """Pre-blend a translucent stroke onto opaque skin so RenderType.entityCutoutNoCull stays binary alpha."""
+    a = rgba[3] / 255.0
+    return tuple(round(c * a + s * (1.0 - a)) for c, s in zip(rgba[:3], skin)) + (255,)
+
+
 def apply_style(atlas,boxes,expression,grade,sibling=None):
     """sibling(name) returns the same model's atlas of another expression (or None)."""
     atlas=atlas.copy().convert('RGBA')
     if (expression,grade) in DRAINED:return _drained(atlas,boxes,DRAINED[expression,grade],sibling)
-    crease=[(126,81,43,105),(91,61,38,145),(58,44,33,180)][grade-1]
+    skin=_skin(atlas)
+    crease=_preblend([(126,81,43,105),(91,61,38,145),(58,44,33,180)][grade-1],skin)
+    lid2=_preblend((76,62,48,220),skin)
+    lid3=_preblend((92,76,58,230),skin)
     for name,box in boxes.items():
         w,h=box[2]-box[0],box[3]-box[1]
         if name.startswith('face_blush_'):
@@ -135,11 +144,11 @@ def apply_style(atlas,boxes,expression,grade,sibling=None):
                     short=part.resize((w,8),Image.Resampling.NEAREST)
                     part=Image.new('RGBA',(w,h));part.paste(short,(0,3))
                     draw=ImageDraw.Draw(part)
-                    draw.line([(2,4),(4,3),(9,3),(12,4)],fill=(76,62,48,220),width=1)
+                    draw.line([(2,4),(4,3),(9,3),(12,4)],fill=lid2,width=1)
                 else:
                     # Exhausted closed lids: no bright sclera or staring pupil.
                     part=Image.new('RGBA',(w,h));draw=ImageDraw.Draw(part)
-                    draw.line([(2,6),(4,7),(7,7),(10,6),(12,5)],fill=(92,76,58,230),width=1)
+                    draw.line([(2,6),(4,7),(7,7),(10,6),(12,5)],fill=lid3,width=1)
                     if name.endswith('right'):part=part.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             draw=ImageDraw.Draw(part)
             if grade>=2:draw.line([(1,7),(1,8)],fill=crease,width=1)

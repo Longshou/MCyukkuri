@@ -101,7 +101,8 @@ def refresh(ids, thumbnails_only=False):
         source = path.read_text(encoding='utf-8')
         data = json.loads(source if filename.endswith('.json') else source.removeprefix('const CATALOG=').rstrip(';'))
         for id, p in presets.items():
-            data['expressions'][id]['status'] = p['status']
+            if id in data['expressions']:
+                data['expressions'][id]['status'] = p['status']
         text = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
         result = text if filename.endswith('.json') else 'const CATALOG=' + text + ';'
         if source != result:

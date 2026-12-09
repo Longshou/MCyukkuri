@@ -11,7 +11,7 @@
     "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
     "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
     "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
-    "face_brow_right": "expressions/parts/87649084e12b80cab2ee.png",
+    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
     "face_mouth": "expressions/parts/6f9e17f8ec5fad430612.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
@@ -48,11 +48,6 @@
         0,
         -0.06,
         0
-      ],
-      "scale": [
-        1.0,
-        0.96,
-        1
       ]
     },
     "face_eye_right": {
@@ -60,11 +55,6 @@
         0,
         -0.06,
         0
-      ],
-      "scale": [
-        1.0,
-        0.96,
-        1
       ]
     },
     "face_mouth": {

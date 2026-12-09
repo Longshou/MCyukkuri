@@ -13,14 +13,11 @@ tools. Registration in the standard set (index.json, provenance) is done once by
     python standards/yukkuri-library/tools/author_sukkiri_faces.py [--check]
 """
 from pathlib import Path
-import argparse, hashlib, io, json
+import argparse, hashlib, json
 from PIL import Image
+from face_palette import LIB, PALETTE, draw_grid as draw, encode_part as encode, mirror_lr, part_path as std, read_json as read
 
-LIB = Path(__file__).resolve().parents[1]
 LONG_TONGUE = 'expressions/parts/37ac1b379663c1f0195e.png'
-PALETTE = dict(A=(72, 53, 46, 255), B=(255, 248, 233, 255), C=(50, 41, 35, 255), E=(118, 82, 57, 255),
-               F=(150, 112, 84, 255), G=(196, 158, 122, 255), M=(166, 84, 72, 255), T=(220, 137, 116, 255),
-               L=(240, 170, 150, 255))
 ART = {
     # Eyes rolled up: only the lower edge of the iris left under the upper lid.
     'eye_rolled': ['...............', '.....AAAAA.....', '....ACCCCCA....', '...ABCCCCCBA...', '..ABBEEEEEBBA..',
@@ -38,10 +35,6 @@ ART = {
     'eye_dazed': ['...............', '...............', '...............', '...............', '...............',
                   '...AAAAAAAAA...', '...AFFCCCFFA...', '...AGGGGGGGA...', '...AGGGGGBGA...', '....AGGGGGA....',
                   '.....AAAAA.....', '...............'],
-    # Tender: softly closed, the lid curving down like a content sleeper.
-    'eye_tender': ['...............', '...............', '...............', '...............', '...............',
-                   '...A.......A...', '....AA...AA....', '......AAA......', '...............', '...............',
-                   '...............', '...............'],
     # Short round tongue tip poking just past the lip of a small rounded mouth (no outline under the tip).
     'mouth_tongue': ['..............', '..............', '..............', '....AAAAAA....', '...AMMMMMMA...',
                      '...AMMMMMMA...', '....AATTAA....', '....ATTLTA....', '.....TTTT.....', '..............',
@@ -50,63 +43,48 @@ ART = {
     'mouth_slack': ['..............', '..............', '..............', '.....AAAA.....', '....AMMMMA....',
                     '....AMMMMA....', '....AMTTMA....', '.....AAAA.....', '..............', '..............',
                     '..............', '..............'],
-    # The yukkuri ":3" smug mouth (EH17-002), closed.
-    'mouth_cat': ['..............', '..............', '..............', '..............', '..A...AA...A..',
-                  '..A..A..A..A..', '...AA....AA...', '..............', '..............', '..............',
+    # The yukkuri ":3" smug mouth (EH17-002), closed, warm brown #805044.
+    'mouth_cat': ['..............', '..............', '..............', '..............', '..W...WW...W..',
+                  '..W..W..W..W..', '...WW....WW...', '..............', '..............', '..............',
                   '..............', '..............'],
     # Wide, round-bottomed laughing mouth; the tongue stays inside.
     'mouth_grin': ['..............', '.AAAAAAAAAAAA.', '.AMMMMMMMMMMA.', '.AMMMMMMMMMMA.', '.AMMMMMMMMMMA.',
                    '..AMMTTTTMMA..', '..AMTTLTTTMA..', '...ATTTTTTA...', '....AAAAAA....', '..............',
                    '..............', '..............'],
-    # A small soft closed smile.
+    # A small soft closed smile, warm brown #805044.
     'mouth_soft': ['..............', '..............', '..............', '..............', '..............',
-                   '....A....A....', '.....AAAA.....', '..............', '..............', '..............',
+                   '....W....W....', '.....WWWW.....', '..............', '..............', '..............',
                    '..............', '..............'],
 }
-STD = dict(flush='cef8e0a1eb', bridge='78921e8cff', blank='fd1165af5d', blush='4f872d58d2', relaxed='af2d4cf86a')
+STD = dict(
+    flush_l='cef8e0a1eb', flush_r='088dd556db',
+    blank='fd1165af5d',
+    blush_l='4f872d58d2', blush_r='1890bec72e',
+    soft_calm='c87cc89227', soft_wide_calm='d3bab1904b',
+    sleep_eye='5977a2811d',
+)
 # id: (base preset, label, slots, note). Eye names get a mirrored right part.
 FACES = {
-    'sukkiri_squeeze': ('impact', '潮红挤眼喊', {'blush': 'flush', 'face_effect_mouth': 'blank'},
+    'sukkiri_squeeze': ('impact', '潮红挤眼喊', {'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r', 'face_effect_mouth': 'blank'},
                         'release peak: impact eyes, brows and shout on the deep flushed cheek blush'),
-    'sukkiri_dazed': ('open_smile', '失神', {'eye': 'eye_dazed', 'blush': 'flush', 'face_mouth': 'mouth_slack',
-                                           'face_effect_mouth': 'blank'},
+    'sukkiri_dazed': ('open_smile', '失神', {'eye': 'eye_dazed', 'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
+                                           'face_mouth': 'mouth_slack', 'face_effect_mouth': 'blank'},
                       'after release: heavy lids, the pupil drifted up, slack small mouth, flushed; no drool'),
-    'sukkiri_smug': ('smug', '潮红得意', {'eye': 'eye_smug', 'blush': 'flush', 'face_mouth': 'mouth_cat',
-                                       'face_effect_mouth': 'blank'},
+    'sukkiri_smug': ('smug', '潮红得意', {'eye': 'eye_smug', 'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
+                                       'face_mouth': 'mouth_cat', 'face_effect_mouth': 'blank'},
                      'Marisa afterglow: flat lid on the pupil, the yukkuri :3 mouth, flushed'),
-    'sukkiri_grin': ('blank_happy', '翻白眼咧嘴笑', {'eye': 'eye_rolled', 'blush': 'flush', 'face_mouth': 'mouth_grin',
-                                                  'face_effect_mouth': 'blank'},
+    'sukkiri_grin': ('blank_happy', '翻白眼咧嘴笑', {'eye': 'eye_rolled', 'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
+                                                  'face_mouth': 'mouth_grin', 'face_effect_mouth': 'blank'},
                      'Alice in the act: eyes rolled up, wide laughing mouth, flushed (manic, evil)'),
-    'sukkiri_manic': ('blank_happy', '癫狂咧嘴笑', {'eye': 'eye_manic', 'blush': 'flush', 'face_mouth': 'mouth_grin',
-                                                 'face_effect_mouth': 'blank'},
+    'sukkiri_manic': ('blank_happy', '癫狂咧嘴笑', {'eye': 'eye_manic', 'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
+                                                 'face_mouth': 'mouth_grin', 'face_effect_mouth': 'blank'},
                       'Alice hunting and sated afterwards: wide eyes with shrunken pupils, the same wide grin'),
-    'sukkiri_tender': ('satisfied', '温柔满足', {'eye': 'eye_tender', 'blush': 'blush', 'brow': 'relaxed',
+    'sukkiri_tender': ('satisfied', '温柔满足', {'face_eye_left': 'sleep_eye', 'face_eye_right': 'sleep_eye',
+                                               'face_blush_left': 'blush_l', 'face_blush_right': 'blush_r',
+                                               'face_brow_left': 'soft_calm', 'face_brow_right': 'soft_calm',
                                                'face_mouth': 'mouth_soft', 'face_effect_mouth': 'blank'},
                        'mother closing: softly closed eyes, a small soft smile, a light blush'),
 }
-
-
-def read(path):
-    return json.loads(path.read_text(encoding='utf-8'))
-
-
-def encode(im):
-    name = 'expressions/parts/' + hashlib.sha256(im.tobytes()).hexdigest()[:20] + '.png'
-    buf = io.BytesIO(); im.save(buf, format='PNG')
-    return name, buf.getvalue()
-
-
-def draw(rows):
-    im = Image.new('RGBA', (len(rows[0]), len(rows)))
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            if key != '.':
-                im.putpixel((x, y), PALETTE[key])
-    return im
-
-
-def std(prefix):
-    return 'expressions/parts/' + next((LIB/'expressions/parts').glob(prefix+'*.png')).name
 
 
 def outputs():
@@ -140,7 +118,7 @@ def outputs():
                       aliases=[], origin='project design', review_pair=None,
                       review_decision=dict(status='accepted', date='2026-11-12',
                                            note='用户认可素鸡立表情方案（sukkiri-plan 第二稿与修改意见）'))
-        if base == 'impact':
+        if base == 'impact' and source.get('geometry_offsets'):
             preset['geometry_offsets'] = source['geometry_offsets']
         files[LIB/'expressions/presets'/(ident+'.json')] = (json.dumps(preset, ensure_ascii=False, indent=2)+'\n').encode()
     # The short tongue replaces the long hanging tongue wherever it was used.
@@ -149,9 +127,9 @@ def outputs():
         preset = read(path)
         if preset['parts']['face_mouth'] in (LONG_TONGUE, parts['mouth_tongue']):
             preset['parts']['face_mouth'] = parts['mouth_tongue']
-        files[path] = json.dumps(preset, ensure_ascii=False, indent=2).encode()
+        files[path] = (json.dumps(preset, ensure_ascii=False, indent=2) + '\n').encode()
     registry.pop(Path(LONG_TONGUE).stem, None)  # no preset uses the long tongue any more
-    files[registry_path] = json.dumps(registry, indent=2).encode()
+    files[registry_path] = (json.dumps(registry, indent=2) + '\n').encode()
     return files
 
 

@@ -8,15 +8,15 @@
     "note": "mother closing: softly closed eyes, a small soft smile, a light blush"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/24c4547c2ba3943d7feb.png",
-    "face_brow_left": "expressions/parts/af2d4cf86a7386999bbb.png",
+    "face_eye_left": "expressions/parts/5977a2811d629eb958f7.png",
+    "face_brow_left": "expressions/parts/c87cc892272bc3077b11.png",
     "face_blush_left": "expressions/parts/4f872d58d23bdb669e29.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_eye_right": "expressions/parts/24c4547c2ba3943d7feb.png",
-    "face_brow_right": "expressions/parts/af2d4cf86a7386999bbb.png",
-    "face_blush_right": "expressions/parts/4f872d58d23bdb669e29.png",
+    "face_eye_right": "expressions/parts/5977a2811d629eb958f7.png",
+    "face_brow_right": "expressions/parts/c87cc892272bc3077b11.png",
+    "face_blush_right": "expressions/parts/1890bec72eaae44508bf.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/7e221ebef1e7449e971e.png",
+    "face_mouth": "expressions/parts/cb8fddacf473eceb78cd.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [],

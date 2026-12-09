@@ -4,13 +4,13 @@
   "models": {
     "reimu_bean": {
       "runtime_sha256": "18bd5b83730aa20ebaf19ca9300e71cdeb90a82cb4b7c34102db49112273a9ab",
-      "surface_sha256": "482d505f1735c10522f2841f8cb301d5758a2424c5c7e4b96b1731bb38d0d0d1",
+      "surface_sha256": "2c89a88e59b906bfc91e9a96504f595ac5bc2d3000f8fbf02d6901ee500f7dc6",
       "skin_vertices": 96786,
       "face_vertices": 3306
     },
     "marisa_bean": {
       "runtime_sha256": "8b043b2bbdfe76d912d4d9bd3432e6d494f72cf4c7f1477eda324be78a551ba8",
-      "surface_sha256": "916c6564fa238ee4e10a57527dd93ade53aefe24f67393e732f05fbfeb9625d7",
+      "surface_sha256": "49b777b04d183ddc5933abd7590a1d32e9c9f922aa4a579b8f06d1f99c3418af",
       "skin_vertices": 96786,
       "face_vertices": 3306
     }

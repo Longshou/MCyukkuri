@@ -20,10 +20,14 @@ from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
+LIB = HERE.parents[1]
 ROOT = HERE.parents[3]
 ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 RUNTIME = ROOT / 'art/source/rounded-runtime'
 OUT = HERE / 'assembled'
+if str(LIB / 'tools') not in sys.path:
+    sys.path.insert(0, str(LIB / 'tools'))
+import face_palette as fp  # noqa: E402
 
 
 def read(path):
@@ -151,6 +155,8 @@ def build_myon(spec, model, textures):
         for im in textures.values():
             for xy in cells:
                 im.putpixel(xy, tint(im.getpixel(xy), rule['source'], rule['target']))
+    for name in list(textures):
+        textures[name] = fp.recolor_brows(textures[name], 'myon')
     collapsed = collapse(model, spec.get('collapse_parts', ()))
     bow = spec['bow']
     anchor = part(model, bow['anchor_part'])

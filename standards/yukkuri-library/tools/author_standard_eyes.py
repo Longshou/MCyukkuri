@@ -12,17 +12,19 @@ eye_dead_tongue  dead_tongue (replaces 5fa59088f4, 13x9)
 """
 from pathlib import Path
 import argparse, hashlib, json
-from PIL import Image
-from author_sukkiri_faces import LIB, PALETTE, encode, read
+from face_palette import (
+    EYE_DEAD_DARK, EYE_DEAD_LIGHT, EYE_DEAD_MID, LIB, PALETTE,
+    draw_grid, encode_part as encode, read_json as read,
+)
 
-# Current standard palette plus the approved dry_dead dull-gray tones (H, I, J).
-COLOURS = dict(PALETTE, H=(94, 88, 80, 255), I=(130, 124, 114, 255), J=(158, 152, 140, 255))
+# Current standard palette plus the matte dead-eye gray tones (H, I, J) from face_palette.
+COLOURS = dict(PALETTE, H=EYE_DEAD_DARK, I=EYE_DEAD_MID, J=EYE_DEAD_LIGHT)
 
 ART = {
-    # Downcast eye: exact 9x10 neutral footprint, upper sclera showing downward gaze, dark iris shifted low.
+    # Downcast eye: exact 9x10 neutral footprint, upper sclera showing downward gaze, rounded lower contour matching neutral.
     'eye_down': ['...............', '...............', '.....AAAAA.....', '....ABBBBBA....', '...ABBBBBBBA...',
-                 '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '....ACCCCBA....',
-                 '.....AEEEA.....', '......AAA......'],
+                 '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '...ACCCCCCDA...',
+                 '....AEEEEEA....', '.....AAAAA.....'],
     # Squashed lifeless dull eye: 11x8 matching dry_dead stroke weight and shading, slightly flattened.
     'eye_squashed': ['...............', '...............', '...............', '....AAAAAAA....', '...AHHHHHHHA...',
                      '..AHHIIIIIHHA..', '..AHIIIIIIIHA..', '..AIIIJJJIIIA..', '..AHIIIIIIIHA..', '...AAHHHHHAA...',
@@ -50,12 +52,7 @@ UPDATES = {
 
 
 def draw(rows):
-    image = Image.new('RGBA', (len(rows[0]), len(rows)))
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            if key != '.':
-                image.putpixel((x, y), COLOURS[key])
-    return image
+    return draw_grid(rows, COLOURS)
 
 
 def outputs():
@@ -77,7 +74,7 @@ def outputs():
         preset['parts']['face_eye_left'] = parts[eye_name]
         preset['parts']['face_eye_right'] = parts[eye_name]
         files[preset_path] = (json.dumps(preset, ensure_ascii=False, indent=2) + '\n').encode()
-    files[registry_path] = json.dumps(registry, indent=2).encode()
+    files[registry_path] = (json.dumps(registry, indent=2) + '\n').encode()
     return files
 
 

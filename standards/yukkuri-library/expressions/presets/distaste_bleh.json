@@ -8,13 +8,13 @@
     "note": "dry food-refusal push-away: squeezed eyes without tears, knit brows, skewed closed mouth"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/3b9c6d89915676f44eaa.png",
-    "face_eye_right": "expressions/parts/566eded4a7f31e2afb97.png",
+    "face_eye_left": "expressions/parts/a91829e2e8a341c4ef64.png",
+    "face_eye_right": "expressions/parts/8991a8d4bd84cf331dce.png",
     "face_brow_left": "expressions/parts/38cbe6444a87b1b263e8.png",
-    "face_brow_right": "expressions/parts/72256f4d77b93cdc9da0.png",
-    "face_mouth": "expressions/parts/5617664e421bf1411685.png",
+    "face_brow_right": "expressions/parts/0dedac303f9333515898.png",
+    "face_mouth": "expressions/parts/61ac08875a8a39ebd765.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_blush_right": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"

@@ -17,7 +17,8 @@ from PIL import Image, ImageDraw
 HERE = Path(__file__).resolve().parent
 LIB = HERE.parents[1]
 ROOT = LIB.parents[1]
-sys.path[:0] = [str(HERE), str(LIB / 'ecology/house-yukkuri'), str(LIB)]
+sys.path[:0] = [str(HERE), str(LIB / 'ecology/house-yukkuri'), str(LIB), str(LIB / 'tools')]
+import face_palette as fp
 from mesh_geometry import vertices
 from species_geometry import body, ring_surface, uv_ring_surface, ellipse, tube, prism, crystal
 
@@ -135,7 +136,7 @@ def cute_fangs(atlas, mouth, config, expression):
         atlas.paste(patch, (a, b))
         return
     # Closed-line mouths (angry, teary, pursed, etc.) have only one stroke colour and no cavity;
-    # clenched white-toothed mouths already fill the opening with bright teeth.
+    # clenched white-toothed mouths (e.g. fierce) already fill the opening with bright teeth.
     if not custom_open and (len(opaque_colors) < 2
                             or any(c[0] > 215 and c[1] > 215 and c[2] > 215 for c in opaque_colors)):
         atlas.paste(patch, (a, b))
@@ -253,7 +254,7 @@ def style_for(ident):
         styled = atlas.copy().convert('RGBA')
         recolor_eyes(styled, eye_boxes, spec['eye'])
         cute_fangs(styled, mouth_slot, config['fangs'], '')
-        return styled
+        return fp.recolor_brows(styled, ident)
 
     return repaint
 
@@ -904,6 +905,7 @@ def export(ident, config):
         eye_boxes=[tuple(map(int,e['faces']['north']['uv'])) for e in elements if e['name'] in ('face_eye_left','face_eye_right')]
         recolor_eyes(atlas,eye_boxes,spec['eye'])
         cute_fangs(atlas,mouth,config['fangs'],source.stem)
+        atlas=fp.recolor_brows(atlas,ident)
         target=out/'textures'/source.name;target.parent.mkdir(exist_ok=True);atlas.save(target)
         texture_records[source.stem]=sha(target)
     # Bite is an authored expression over the existing angry eye/brow components.

@@ -12,14 +12,14 @@
   },
   "parts": {
     "face_eye_left": "expressions/parts/8b678087ea009dbded48.png",
-    "face_brow_left": "expressions/parts/6c43e5c9d5978be4060c.png",
+    "face_brow_left": "expressions/parts/76defdc561158725ec85.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_tear_left": "expressions/parts/70d38ef30d920ef604f2.png",
+    "face_tear_left": "expressions/parts/7c62334750401df0155c.png",
     "face_eye_right": "expressions/parts/8b678087ea009dbded48.png",
-    "face_brow_right": "expressions/parts/37e940968392d59867a9.png",
-    "face_blush_right": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_tear_right": "expressions/parts/dc96140aab738d6ad443.png",
-    "face_mouth": "expressions/parts/89d9d82b758ecf3447d8.png",
+    "face_brow_right": "expressions/parts/b75685439fea3215545c.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_right": "expressions/parts/39b41e59365e046f5320.png",
+    "face_mouth": "expressions/parts/d021832ded05b143e673.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [

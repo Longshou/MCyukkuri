@@ -1,7 +1,7 @@
 {
   "status": "pending_user_confirmation",
   "exporter": "scripts/export_marisa_deficient_rounded.py",
-  "exporter_sha256": "900faf115e28190ba3f1688d3801f2b0289d7602ba0d6b3c65871481ff3790a7",
+  "exporter_sha256": "a8abf13acc8b3480806f1eea57b3ae0d0cc7b0d1536c8e41f4ab9ba74f1a8963",
   "models": {
     "marisa_sparse": {
       "geometry_identifier": "marisa_sparse",
@@ -12,7 +12,7 @@
       "selected_rig_sha256": "aff77fdad627a26895dbad85e7d72b5d011bcbb9b04e6dcb3c50ab1ce76373fd",
       "snapshot": "art/source/subspecies-runtime/marisa_sparse/marisa_sparse.bbmodel",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_sparse.json",
-      "runtime_sha256": "557207874b9164fce46a7172c216bf9fc6df4191a077afbb1ba7d22e3d864ce3",
+      "runtime_sha256": "859c3f006ea53d73f95ab99e8f1a130edbacbd94219db1ba90e2889a13ac3068",
       "bone_count": 268,
       "clips": [
         "idle",
@@ -218,7 +218,7 @@
       "selected_rig_sha256": "5335716ac5c3200c9ba5b17647367eca2c558fbe8eb9f8cecca108ee125bb941",
       "snapshot": "art/source/subspecies-runtime/marisa_face/marisa_face.bbmodel",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_face.json",
-      "runtime_sha256": "bafad542b5b1c2f91a8ebbe023144727470aa4c675b1a584203847c3e8811d2f",
+      "runtime_sha256": "4232d2e4d67f5a53fc5b571bd419fc93e82b30e02c47b91da4d51c3cf20d0ca0",
       "bone_count": 268,
       "clips": [
         "idle",
@@ -417,7 +417,7 @@
     }
   },
   "wounds": {
-    "marisa_sparse": "147064027b48c2969cc4bc6e367d73a359f6f902b4eb3b20c52d4f7224531fae",
-    "marisa_face": "c64f5016ce21cdde61a868200b6187834b1703bf54ecdaba0e0a0733d7c19fd1"
+    "marisa_sparse": "e015287f76a8fc0f85d5cabeda5a501b4f25fe31840ab42e3c18cdc6004ca504",
+    "marisa_face": "bb46ff646b5cf973ed7238a77ef08e1920c572104b921f0d9bbcabe78b4278b9"
   }
 }

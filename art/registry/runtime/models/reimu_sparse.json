@@ -7,7 +7,7 @@
   "selected_rig_sha256": "3fe111efbdf352f081471a5fa26fea18898d3022774f25feba504017aa0ccb81",
   "snapshot": "art/source/subspecies-runtime/reimu_sparse/reimu_sparse.bbmodel",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json",
-  "runtime_sha256": "0cace7d5f3ea37e2df700d1bf7228e3a7806e2387c323e131736749bc9884a65",
+  "runtime_sha256": "24da8c9a7f3b6ac3f94a41c57a5bbf3460c18a6744c68716e7f7b4e9eba1c7a2",
   "bone_count": 261,
   "clips": [
     "idle",

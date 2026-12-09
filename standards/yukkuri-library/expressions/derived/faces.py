@@ -32,11 +32,16 @@ leak_puddle (textures/effects, 32x32 top-down): the small ground puddle the stre
     python standards/yukkuri-library/expressions/derived/faces.py [--check]
 """
 from pathlib import Path
-import argparse, hashlib, io, json, math
+import argparse, hashlib, io, json, math, sys
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
+sys.path.insert(0, str(HERE.parents[1] / 'tools'))
+from face_palette import (  # noqa: E402
+    LEAK_CORE as WET_CORE, LEAK_EDGE as WET_EDGE, LEAK_SHINE as WET_SHINE,
+    MOUTH_CAVITY, MOUTH_SOFT_FILL, MOUTH_SOFT_INK, MOUTH_TEETH,
+)
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
 CLEARED = ('face_tear_left', 'face_tear_right', 'face_effect_mouth')
 EYES = ('face_eye_left', 'face_eye_right')
@@ -47,7 +52,6 @@ LID = .25
 # One wet stream drawn on the lower front of the body, in the mouth-effect decal (rounded bodies: it runs from below the
 # mouth over the bottom curve).
 LEAK = ('leak_startle', 'leak_flow')
-WET_CORE, WET_EDGE, WET_SHINE = (248, 236, 160, 255), (158, 124, 58, 255), (255, 255, 244, 255)  # pale sugar water
 WET = ASSETS/'textures/props/body_wounds/leak_wet.png'
 PUDDLE = ASSETS/'textures/effects/leak_puddle.png'
 # One big wet eye (13x12, centred in the 15x12 eye box): A outline, C iris, E lower reflection, B catch-light.
@@ -147,14 +151,14 @@ def grid_mouth(image, source, box, face):
     """Redraws the mouth on the 2-texel grid in the source mouth's own outline colour, at the box's scale."""
     src = source.crop(box); px = src.load(); w, h = src.size
     cells = [px[x, y] for y in range(h) for x in range(w) if px[x, y][3] >= 128]
-    line = min(cells, key=lambda c: sum(c[:3])) if cells else (128, 80, 68, 255)
+    line = min(cells, key=lambda c: sum(c[:3])) if cells else MOUTH_SOFT_INK
     fangs = any(sum(c[:3]) > 650 for c in cells)
     pink = [c for c in cells if c[0] > c[1]*1.4 and sum(c[:3]) > 300]
-    tongue = max(set(pink), key=pink.count) if pink else (217, 122, 114, 255)
+    tongue = max(set(pink), key=pink.count) if pink else MOUTH_SOFT_FILL
     unit = w/28; part = Image.new('RGBA', (w, h)); draw = ImageDraw.Draw(part)
     outline, inside, tongue_cells = MOUTHS[face]
-    for colour, group in ((line, outline), ((112, 46, 52, 255), inside), (tongue, tongue_cells),
-                          ((250, 248, 244, 255), FANGS[face] if fangs else [])):
+    for colour, group in ((line, outline), (MOUTH_CAVITY, inside), (tongue, tongue_cells),
+                          (MOUTH_TEETH, FANGS[face] if fangs else [])):
         for x, y in group:
             draw.rectangle([round(x*unit), round(y*unit), round((x+2)*unit)-1, round((y+2)*unit)-1], fill=colour)
     image.paste(part, box[:2])

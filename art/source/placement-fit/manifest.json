@@ -11,7 +11,7 @@
   "models": {
     "reimu": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",
-      "base_sha256": "9591010780d955406eb311dd470fbc9a09165fc2ef4963689647a1bc4b059ccf",
+      "base_sha256": "ff1c178218ec22d3a631ecbf08c6b05090f0f4b595a43d3a2993ab0d83579328",
       "parts": [
         "crown",
         "back_hair",
@@ -122,7 +122,7 @@
     },
     "reimu_face": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json",
-      "base_sha256": "be0fc27cb7769bfd264c338b666f4755c3156c32060433d9fb92539fb6e055d5",
+      "base_sha256": "7a61edd70643720861e134f2e87b7952b7be72464907235dde64ae00c7db682d",
       "parts": [
         "crown",
         "back_hair",
@@ -233,7 +233,7 @@
     },
     "reimu_sparse": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json",
-      "base_sha256": "0cace7d5f3ea37e2df700d1bf7228e3a7806e2387c323e131736749bc9884a65",
+      "base_sha256": "24da8c9a7f3b6ac3f94a41c57a5bbf3460c18a6744c68716e7f7b4e9eba1c7a2",
       "parts": [
         "bow_tail_top_-1",
         "bow_tail_mid_-1",
@@ -263,7 +263,7 @@
     },
     "reimu_wasa": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json",
-      "base_sha256": "ad3680fa4da99df6ef3f915c5035c8509007618ab630a44fb9f851c151a09fa7",
+      "base_sha256": "d3c6170d883c410348f6f81bdcb0bfcfefea02e49c11ab59c6944ba359d17b2b",
       "parts": [
         "back_hair",
         "bang_0",
@@ -436,7 +436,7 @@
     },
     "reimu_deibu": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json",
-      "base_sha256": "34305ea48f0b5e9316900e294c7b867b69e243b1127f158efeacd4643d202918",
+      "base_sha256": "f194c93968bf2042f8fa0ea9bd4ed2554b6cf32ea8feb62c0544755cfa1bec20",
       "parts": [
         "back_hair_taper_0",
         "back_hair_taper_1",
@@ -631,7 +631,7 @@
     },
     "reimu_wasa_deibu": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json",
-      "base_sha256": "e567756e507199faee9f4f8fd4d054855a20e224a298d82908bb82be66a96a5a",
+      "base_sha256": "3e2b5981b263337ac5d457261ed21c52ffe2e2572b46b5682bd4b4fb132ce6fa",
       "parts": [
         "back_hair",
         "bang_0",
@@ -804,7 +804,7 @@
     },
     "marisa": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
-      "base_sha256": "032f02fc58be96be615e36830f82251de0a85f1673600b95b9f0b620c3f22680",
+      "base_sha256": "1b8f63ce2d969681b78dd720f3460d4080a1ac25e2814184e4409783293b8a6a",
       "parts": [
         "crown",
         "back_hair",
@@ -894,7 +894,7 @@
     },
     "marisa_face": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_face.json",
-      "base_sha256": "bafad542b5b1c2f91a8ebbe023144727470aa4c675b1a584203847c3e8811d2f",
+      "base_sha256": "4232d2e4d67f5a53fc5b571bd419fc93e82b30e02c47b91da4d51c3cf20d0ca0",
       "parts": [
         "back_hair",
         "bang_0",
@@ -982,12 +982,12 @@
     },
     "marisa_sparse": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_sparse.json",
-      "base_sha256": "557207874b9164fce46a7172c216bf9fc6df4191a077afbb1ba7d22e3d864ce3",
+      "base_sha256": "859c3f006ea53d73f95ab99e8f1a130edbacbd94219db1ba90e2889a13ac3068",
       "unchanged": "The exporter seats the hat onto the bare head (brim just above the brows; rounded-marisa recipe sparse_hat_seat), so no runtime hat offset is added."
     },
     "marisa_tsumuri": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json",
-      "base_sha256": "bc5e0edce62e59144eadd3d1422c7042ac4b946a2322bbfde80de95dccd552d5",
+      "base_sha256": "7ea5a3bc7a06acd761678179a6965dccc89e6dc22d059de27988cd721eb4a023",
       "parts": [
         "crown",
         "back_hair",
@@ -1051,7 +1051,7 @@
     },
     "chen": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/chen.json",
-      "base_sha256": "34d40e7bc35cc382cde288edd5caade50684852676cbb6e32970812b016251e5",
+      "base_sha256": "6551a28236b6f49b2d6f2f808b2d28625883f568638b9d4bf3ff4abcc5f7c97c",
       "parts": [
         "chen_cap",
         "chen_crown",
@@ -1211,7 +1211,7 @@
     },
     "alice": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
-      "base_sha256": "860b6ef64c662dbf622dc5ad6a2de241f1d4525a158a18b7abb0dfd78d432642",
+      "base_sha256": "ed910f0dda1f36271f1395335a1300e275c28095d189795e390c9236543d2331",
       "parts": [
         "alice_hair_cap_left",
         "alice_hair_cap_right",
@@ -1352,7 +1352,7 @@
     },
     "patchouli": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json",
-      "base_sha256": "a1e995797204e876a51220bb438838e3667ab93ce9a4d39c8dff10518db9d0e4",
+      "base_sha256": "1d0d4a32c730cf980c7a6900692b2d9b70af7c292ce21809108ce92a4200eeeb",
       "unchanged": "Bonnet rim sits on the fringe top; lowering it hides the fringe and lets hair show through the frill."
     },
     "remilia": {
@@ -1367,7 +1367,7 @@
     },
     "myon": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/myon.json",
-      "base_sha256": "06493c2f7b2ea72daca70049a6c37757a626d20f852b8494f6ce3ace01029d7a",
+      "base_sha256": "714ed735db3b0785f0a89dfefcf45bee525d4dd793cbcc6f9016e30634578e52",
       "derived_from": "alice",
       "parts": [
         "alice_hair_cap_left",
@@ -1450,7 +1450,7 @@
     },
     "myon_redeye": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/myon_redeye.json",
-      "base_sha256": "978ceab9104e15d7631511305e2b46e7d8c07151d995d190cb1616b20bcd59a8",
+      "base_sha256": "9636e5d090965c4bff9be8bf5bcf8e271906660fdb3d01c4cd90286fe49d4926",
       "derived_from": "alice",
       "parts": [
         "alice_hair_cap_left",
@@ -1533,7 +1533,7 @@
     },
     "chen_longtail": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json",
-      "base_sha256": "273afba6cbd66717e25d99bcf171cd4b26ffb4119b7262a75d735e9e68d3f223",
+      "base_sha256": "7aec2c4e7df3125d1e24ff604b9114ffa3afd540b7493ed90a192c5147291b56",
       "derived_from": "chen",
       "parts": [
         "chen_cap",
@@ -1665,7 +1665,7 @@
     },
     "chen_roundtail": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json",
-      "base_sha256": "94147cd7cc66ae7862ed87246765f5754237873b17496ba46b151df695a7944d",
+      "base_sha256": "4636fe9e0e48c831f4d4c919c1b2cb97d475cd13ad7e4ce8b7a436a04bbd6307",
       "derived_from": "chen",
       "parts": [
         "chen_cap",
@@ -1797,7 +1797,7 @@
     },
     "marisa_kotatsu": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json",
-      "base_sha256": "71c7257911b4713de32686112f80040dc3c354c18c644eb2fc4d434bacb28ded",
+      "base_sha256": "94e03fe90e912e6e5a47962e38623c3eb7fc02ecfe29732b11b80859e8929b2a",
       "derived_from": "marisa",
       "parts": [
         "crown",
@@ -1857,5 +1857,5 @@
       ]
     }
   },
-  "runtime_sha256": "1e4a8922a7e0cb393b0b793780a19f5f83cc841495906b8cad43e99e2f7c76d9"
+  "runtime_sha256": "f50547aa06f3682c6dc60ee903785951f4bf97e544485e5d4ab2c74109c006ea"
 }

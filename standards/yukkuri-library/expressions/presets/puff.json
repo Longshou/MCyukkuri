@@ -38,10 +38,10 @@
     }
   },
   "parts": {
-    "face_eye_left": "expressions/parts/3b9c6d89915676f44eaa.png",
-    "face_eye_right": "expressions/parts/566eded4a7f31e2afb97.png",
-    "face_brow_left": "expressions/parts/38cbe6444a87b1b263e8.png",
-    "face_brow_right": "expressions/parts/72256f4d77b93cdc9da0.png",
+    "face_eye_left": "expressions/parts/a91829e2e8a341c4ef64.png",
+    "face_eye_right": "expressions/parts/8991a8d4bd84cf331dce.png",
+    "face_brow_left": "expressions/parts/b75685439fea3215545c.png",
+    "face_brow_right": "expressions/parts/76defdc561158725ec85.png",
     "face_mouth": "expressions/parts/6f9e17f8ec5fad430612.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",

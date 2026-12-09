@@ -19,15 +19,15 @@
     "retained_special": []
   },
   "parts": {
-    "face_eye_left": "expressions/parts/15d4a2bee225cd9a6cdc.png",
-    "face_brow_left": "expressions/parts/22aa133a1679fd7292be.png",
+    "face_eye_left": "expressions/parts/cb3be6921449b7f86bf4.png",
+    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_eye_right": "expressions/parts/15d4a2bee225cd9a6cdc.png",
-    "face_brow_right": "expressions/parts/60f941ca2e49069b1649.png",
-    "face_blush_right": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_eye_right": "expressions/parts/cb3be6921449b7f86bf4.png",
+    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/8ce5c296916c97bac7b2.png",
+    "face_mouth": "expressions/parts/57a99722f11714cc0584.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [
@@ -52,15 +52,6 @@
   "review_code": "N043",
   "origin": "new",
   "review_pair": null,
-  "geometry_offsets": {
-    "face_mouth": {
-      "scale": [
-        1.5,
-        1.5,
-        1
-      ]
-    }
-  },
   "review_decision": {
     "status": "accepted",
     "date": "2026-09-12",

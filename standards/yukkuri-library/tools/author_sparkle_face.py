@@ -15,11 +15,7 @@ tools. Registration in the standard set (index.json, provenance) is done once by
 """
 from pathlib import Path
 import argparse, hashlib, json
-from PIL import Image
-from author_sukkiri_faces import LIB, PALETTE, encode, read, std
-
-# The shared part palette plus the star's pale gold arms (Y).
-COLOURS = dict(PALETTE, Y=(255, 232, 140, 255))
+from face_palette import LIB, PALETTE as COLOURS, draw_grid as draw, encode_part as encode, part_path as std, read_json as read
 ART = {
     # Wide round eye (the surprise outline): dark iris, the star (white centre, gold arms) up and to one side, a small
     # twinkle low on the other, a warm glow on the lower lid. Not mirrored: both eyes catch the light on the same side.
@@ -28,23 +24,15 @@ ART = {
                     '....AEEEEEA....', '.....AAAAA.....'],
 }
 # Approved parts reused by hash prefix.
-STD = dict(blush_l='4f872d58d2', blush_r='1890bec72e')
+STD = dict(blush_l='4f872d58d2', blush_r='1890bec72e', tall_brow='fbfe0d80b0')
 # id: (base preset, label, group, slots, note)
 FACES = {
     'sparkle': ('open_smile', '闪亮眼', '日常',
                 {'face_eye_left': 'eye_sparkle', 'face_eye_right': 'eye_sparkle',
+                 'face_brow_left': 'tall_brow', 'face_brow_right': 'tall_brow',
                  'face_blush_left': 'blush_l', 'face_blush_right': 'blush_r'},
                 'delighted by food: wide starry eyes (a gold-and-white four-point star in the dark iris), open smile, happy blush'),
 }
-
-
-def draw(rows):
-    image = Image.new('RGBA', (len(rows[0]), len(rows)))
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            if key != '.':
-                image.putpixel((x, y), COLOURS[key])
-    return image
 
 
 def outputs():
@@ -69,7 +57,7 @@ def outputs():
                       review_decision=dict(status='accepted', date='2026-11-18',
                                            note='项目设计，待美术裁定与用户试玩'))
         files[LIB/'expressions/presets'/(ident+'.json')] = (json.dumps(preset, ensure_ascii=False, indent=2)+'\n').encode()
-    files[registry_path] = json.dumps(registry, indent=2).encode()
+    files[registry_path] = (json.dumps(registry, indent=2) + '\n').encode()
     return files
 
 

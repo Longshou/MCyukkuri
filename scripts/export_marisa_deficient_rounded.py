@@ -26,6 +26,7 @@ IDS = ('marisa_sparse', 'marisa_face')
 read, save, sha, rel = runtime.read, runtime.save, runtime.sha, runtime.rel
 sys.path.insert(0, str(LIB/'body-standard'))
 import build as body
+from expression_geometry import preset_changes
 
 
 def configure(species):
@@ -70,12 +71,30 @@ def transform(e, fn):
 HAT_DROPS = {}
 
 
+def current_donor_patches(donor):
+    """Frozen donor patches that the current expression presets still ask for.
+
+    The frozen donor predates later preset changes: a face part patched there but left unpatched by the current
+    preset (an old eye squash, say) would ship a stretched part, so only parts with current geometry_offsets keep
+    their donor patch. Faces the presets do not know keep theirs.
+    """
+    index = read(LIB/'expressions/index.json')['presets']
+    keep = {}
+    for expression, entries in donor.get('expression_patches', {}).items():
+        if expression in index:
+            wanted = preset_changes(read(LIB/index[expression]))
+            entries = [p for p in entries if donor['parts'][p['index']]['name'] in wanted]
+        keep[expression] = entries
+    return keep
+
+
 def author(ident):
     body.CFG = read(PACKAGE/'inputs/standards/yukkuri-library/body-standard/recipe.json')
     body.PROFILE = read(PACKAGE/'inputs/standards/yukkuri-library/body-standard/profile.json')['body_profile']
     body.SY = body.CFG['attachment_scale'][1]
     folder = PACKAGE/'inputs/standards/yukkuri-library/assembled'/SPECIES
     bb, rig, donor = [read(folder/name) for name in (SPECIES+'.bbmodel', 'animation-rig.json', 'runtime.model.json')]
+    donor['expression_patches'] = current_donor_patches(donor)
     recipe = read(OWN/'recipes.json')['shape_rules'][ident.split('_')[1]]
     pairs = []
     oldparts = {p['name']: p for p in donor['parts']}

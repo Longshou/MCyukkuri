@@ -16,51 +16,27 @@ frames. Phase durations live in expressions/runtime.json.
 from pathlib import Path
 import argparse, hashlib, io, json
 from PIL import Image
+from face_palette import LIB, TEAR_PALETTE as TEAL, encode_part as encode, read_json as read
 
-LIB = Path(__file__).resolve().parents[1]
 SLOTS = ('face_tear_left', 'face_tear_right')
 SIZE = (15, 16)  # tear tile texels; face.json tear element is 3.75 x 4.24 units
 UNIT = (3.75/15, 4.24/16)  # face units per texel
-TEAL = ((151, 186, 199, 255), (190, 224, 228, 255), (255, 248, 233, 255))  # pin_cry pool: outline, fill, glint
 # tongue_cry and side_teary keep their approved B frames: those already run a long streak and a falling drop.
 PAIRS = ('cry', 'teary', 'teary_smile', 'teary_sleep', 'squeezed_frown', 'pin_cry', 'blank_cry',
          'teary_pant', 'teary_tongue', 'horrified', 'teary_frown', 'open_cry', 'cold', 'dying', 'dying_closed')
-# Sprites are 4 texels wide; O outline, F fill, H glint. Two-tone pools (no outline) get a narrower trail and a
-# plain round drop. The trail fills whatever room the pool leaves above the one-row gap and the drop. A B quad whose
-# texels are stretched tall (old pale-smear frames kept their 1.7x geometry) uses the two-row drop so the drop stays
-# round on the face.
+# Sprites are 4 texels wide; O outline, F fill, H glint. Every tear pool uses the unified opaque outlined teal
+# palette (TEAL = TEAR_PALETTE from face_palette.py). The trail fills whatever room the pool leaves above the
+# one-row gap and the drop.
 OUTLINED = dict(trail=lambda n: ['OFFO'] + ['OHFO']*(n-2) + ['.OO.'][:n-1], drop=('OFFO', 'OFHO', '.OO.'),
                 tall=('OFHO', '.OO.'))
-TWO_TONE = dict(trail=lambda n: ['.FF.'] + ['.HF.']*(n-2) + ['..F.'][:n-1], drop=('.FF.', 'FHFF', 'FFFF', '.FF.'),
-                tall=('FHFF', '.FF.'))
 TALL = 1.5  # B texel height (in A texels) from which the two-row drop is used
-# teary_tongue's own tear is a faint wet line: its spill is a two-texel trail and drop in that line's own colours, and
-# its A line is drawn opaque, on the lower lid and a little wider so the welling reads (user 2026-11-08). WELL names the approved faint line it starts from.
-MATCHED = {'teary_tongue': 'thin', 'teary_pant': 'thin'}
-WELL = {'teary_tongue': {'face_tear_left': 'expressions/parts/70d38ef30d920ef604f2.png',
-                         'face_tear_right': 'expressions/parts/dc96140aab738d6ad443.png'},
-        'teary_pant': {'face_tear_left': 'expressions/parts/70d38ef30d920ef604f2.png',
-                       'face_tear_right': 'expressions/parts/dc96140aab738d6ad443.png'}}
-# teary_pant's pool is read at flight range, where 1-texel tips and half-transparent texels shimmer as it swaps with
-# its B frame: its A line is also thickened to at least two texels high (user 2026-11-22, predator tear flicker).
-THICK = ('teary_pant',)
-THIN = dict(trail=TWO_TONE['trail'], drop=('.FF.', '.HF.', '.FF.'))
 # Lowest unshifted tile row a drop may reach: lower rows sit past the rounded face front and float below the chin.
 BOTTOM = 12
 
 
-def read(path):
-    return json.loads(path.read_text(encoding='utf-8'))
-
-
 def palette(cells):
-    """Outline, fill and glint from the pool's own colours; faint wet lines take the teal tear colours."""
-    colours = sorted(set(cells.values()), key=lambda c: sum(c[:3]))
-    if all(c[3] < 255 for c in colours):
-        return TEAL
-    if len(colours) == 2:
-        return None, colours[0], colours[1]
-    return colours[0], colours[len(colours)//2], colours[-1]
+    """Canonical opaque outlined teal palette (outline, fill, glint) for every tear-flow frame."""
+    return TEAL
 
 
 def transform(offsets):
@@ -77,7 +53,7 @@ def flow(a, b, slot, cry, style=None, pending={}):
     (ax, asx, apx), (ay, asy) = transform(a_offsets)
     (bx, bsx, bpx), (by, bsy) = transform(b_offsets)
     assert apx == bpx and asx <= bsx and asy <= bsy, (a_offsets, b_offsets)
-    path = LIB/a['parts'][slot]  # a WELL line made in this run is not on disk yet
+    path = LIB/a['parts'][slot]
     source = Image.open(io.BytesIO(pending[path]) if path in pending else path).convert('RGBA')
     cells = {(x, y): source.getpixel((x, y)) for x in range(SIZE[0]) for y in range(SIZE[1]) if source.getpixel((x, y))[3]}
     if cry:  # A's streak below the pool is redrawn as a trail and a drop
@@ -93,10 +69,7 @@ def flow(a, b, slot, cry, style=None, pending={}):
                 im.putpixel((c, r), max(found, key=lambda v: (rank.get(v, -1), v[3])))
     bottom = max(r for r in range(SIZE[1]) if any(im.getpixel((c, r))[3] for c in range(SIZE[0])))
     lowest = max(r for r in range(SIZE[1]) if by(r+1) <= BOTTOM+1)
-    if style == 'thin':  # the wet line's own colours: its middle tone and its glint
-        line = sorted(set(cells.values()), key=lambda c: sum(c[:3]))
-        out, fill, glint = None, line[1], line[-1]
-    shape = THIN if style == 'thin' else TWO_TONE if out is None else OUTLINED
+    shape = OUTLINED
     drop = shape['tall'] if bsy/asy >= TALL else shape['drop']
     trail = lowest - len(drop) - (bottom+1)
     assert trail >= 0, (a['id'], slot, bottom, lowest)
@@ -109,54 +82,25 @@ def flow(a, b, slot, cry, style=None, pending={}):
     return encode(im)
 
 
-def encode(im):
-    name = 'expressions/parts/' + hashlib.sha256(im.tobytes()).hexdigest()[:20] + '.png'
-    buf = io.BytesIO(); im.save(buf, format='PNG')
-    return name, buf.getvalue()
-
-
-def well(part, thick=False):
-    """The faint wet line drawn opaque in its own colours, one row lower so it sits on the lower lid instead of behind
-    the eye, with its lowest row a texel wider each side: the tear welling in the eye reads. `thick` also fills the
-    texel under every texel, so no column of the line is a single texel high."""
-    im = Image.open(LIB/part).convert('RGBA')
-    cells = {(x, y+1): (*v[:3], 255) for x in range(SIZE[0]) for y in range(SIZE[1]-1) if (v := im.getpixel((x, y)))[3]}
-    bottom = max(y for _, y in cells); row = sorted(x for x, y in cells if y == bottom)
-    cells[(row[0]-1, bottom)] = cells[(row[0], bottom)]; cells[(row[-1]+1, bottom)] = cells[(row[-1], bottom)]
-    if thick:
-        for (x, y), v in list(cells.items()):
-            cells.setdefault((x, y+1), v)
-    out = Image.new('RGBA', SIZE)
-    for xy, v in cells.items():
-        out.putpixel(xy, v)
-    return encode(out)
-
-
 def outputs():
     index = read(LIB/'expressions/index.json')
-    animations = read(LIB/'expressions/runtime.json')['animations']
+    reg = read(LIB/'expressions/registry.json')['faces']
+    animations = {a: dict(frames=[a, a+'_b'], frame_ticks=row['frame_ticks']) for a, row in reg.items() if 'frame_ticks' in row}
     files = {}
     registry_path = LIB/'expressions/parts/index.json'; registry = read(registry_path)
     for ident in PAIRS:
         a_id, b_id = animations[ident]['frames']
         a_path = LIB/index['presets'][a_id]; a = read(a_path); b_path = LIB/index['presets'][b_id]; b = read(b_path)
-        for slot, base in WELL.get(ident, {}).items():
-            name, data = well(base, ident in THICK)
-            files[LIB/name] = data
-            registry[Path(name).stem] = dict(path=name, size=list(SIZE), sha256=hashlib.sha256(data).hexdigest())
-            a['parts'][slot] = name
-        if ident in WELL:
-            files[a_path] = json.dumps(a, ensure_ascii=False, indent=2).encode()
         for slot in SLOTS:
-            name, data = flow(a, b, slot, ident == 'cry', MATCHED.get(ident), files)
+            name, data = flow(a, b, slot, ident == 'cry', pending=files)
             files[LIB/name] = data
             registry[Path(name).stem] = dict(path=name, size=list(SIZE), sha256=hashlib.sha256(data).hexdigest())
             b['parts'][slot] = name
             if 'donors' in b['recipe']:
                 b['recipe']['donors'][slot] = a['review_code']
         b['recipe']['tears'] = f"tear flow from {a['review_code']} pool (tools/author_tear_frames.py)"
-        files[b_path] = json.dumps(b, ensure_ascii=False, indent=2).encode()
-    files[registry_path] = json.dumps(registry, indent=2).encode()
+        files[b_path] = (json.dumps(b, ensure_ascii=False, indent=2) + '\n').encode()
+    files[registry_path] = (json.dumps(registry, indent=2) + '\n').encode()
     return files
 
 

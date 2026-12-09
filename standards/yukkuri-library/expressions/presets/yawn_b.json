@@ -11,15 +11,15 @@
     "effect": "none"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/f8ec9038ad0fd5ba7822.png",
-    "face_brow_left": "expressions/parts/af2d4cf86a7386999bbb.png",
+    "face_eye_left": "expressions/parts/2a7e89ac7d125a63ccf0.png",
+    "face_brow_left": "expressions/parts/c87cc892272bc3077b11.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_tear_left": "expressions/parts/70d38ef30d920ef604f2.png",
-    "face_eye_right": "expressions/parts/f8ec9038ad0fd5ba7822.png",
-    "face_brow_right": "expressions/parts/af2d4cf86a7386999bbb.png",
-    "face_blush_right": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_tear_right": "expressions/parts/dc96140aab738d6ad443.png",
-    "face_mouth": "expressions/parts/e795f4314efc0abdbf23.png",
+    "face_tear_left": "expressions/parts/b4de304488d21cfb7dc4.png",
+    "face_eye_right": "expressions/parts/2a7e89ac7d125a63ccf0.png",
+    "face_brow_right": "expressions/parts/c87cc892272bc3077b11.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_right": "expressions/parts/b62de104d6bc1525861d.png",
+    "face_mouth": "expressions/parts/787d761be58cfc273e92.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [
@@ -37,46 +37,6 @@
   "review_code": "N010",
   "origin": "new",
   "review_pair": null,
-  "geometry_offsets": {
-    "face_blush_left": {
-      "scale": [
-        0.75,
-        0.65,
-        1
-      ],
-      "position": [
-        0,
-        -0.3,
-        0
-      ]
-    },
-    "face_tear_left": {
-      "position": [
-        0,
-        0.2,
-        0
-      ]
-    },
-    "face_blush_right": {
-      "scale": [
-        0.75,
-        0.65,
-        1
-      ],
-      "position": [
-        0,
-        -0.3,
-        0
-      ]
-    },
-    "face_tear_right": {
-      "position": [
-        0,
-        0.2,
-        0
-      ]
-    }
-  },
   "review_decision": {
     "status": "accepted",
     "date": "2026-09-12",

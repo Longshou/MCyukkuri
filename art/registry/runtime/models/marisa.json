@@ -2,10 +2,10 @@
   "geometry_identifier": "marisa",
   "base_species": "marisa",
   "selected_model": "standards/yukkuri-library/assembled/marisa/marisa.bbmodel",
-  "selected_model_sha256": "067ce994074ded7e2538479903534691a18fbf873edda336e55bcce0a028ed8a",
+  "selected_model_sha256": "ea4562a731ac9721d14d72b9574201b937537a151851861ff6e7aa21470cc74b",
   "selected_rig": "standards/yukkuri-library/assembled/marisa/animation-rig.json",
   "selected_rig_sha256": "0797aeb99a8d7d37eb11c8e7e827a639bdec7e04f9d1a4db086f81e822c77650",
-  "selected_runtime_sha256": "acb67b086cd9cf7661f3f8110da5f1b8adcba45832046a74c49f5a0c7c6f3d81",
+  "selected_runtime_sha256": "d79ffc4c84738c4aa2212c29b85c7580d0cc818c2daf1679aba6f787b986b160",
   "snapshot": "art/source/rounded-runtime/marisa/selected/marisa.bbmodel",
   "retargeting": {
     "source_weights_preserved": true,
@@ -16,7 +16,7 @@
   "runtime_acceptance": "pending_current_verification",
   "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
-  "runtime_sha256": "032f02fc58be96be615e36830f82251de0a85f1673600b95b9f0b620c3f22680",
+  "runtime_sha256": "1b8f63ce2d969681b78dd720f3460d4080a1ac25e2814184e4409783293b8a6a",
   "rig": "art/source/rounded-runtime/marisa/animation-rig.json",
   "bone_count": 268,
   "clips": [
@@ -42,146 +42,146 @@
   "textures": {
     "neutral": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/neutral.png",
-      "source_sha256": "a1720e803bd78ddb3ac91add7c6714574afc4f1db48387c80f95315609e5c3e7",
+      "source_sha256": "6cabefd0d0354869cf7d37e6e709a4fa7dabfcf14d568c872d8d291343fadbb3",
       "snapshot": "art/source/rounded-runtime/marisa/textures/neutral.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/neutral.png",
-      "sha256": "a1720e803bd78ddb3ac91add7c6714574afc4f1db48387c80f95315609e5c3e7",
+      "sha256": "6cabefd0d0354869cf7d37e6e709a4fa7dabfcf14d568c872d8d291343fadbb3",
       "mature_face": false
     },
     "happy": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/happy.png",
-      "source_sha256": "cd1c978c473c0787255a4b900e7551b5ae540323152ae7ae7e972f06c283b2ad",
+      "source_sha256": "b946564d4170e1d4216bb9558a096d1813654f00e05b155c63d2abf41925bfc5",
       "snapshot": "art/source/rounded-runtime/marisa/textures/happy.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/happy.png",
-      "sha256": "cd1c978c473c0787255a4b900e7551b5ae540323152ae7ae7e972f06c283b2ad",
+      "sha256": "b946564d4170e1d4216bb9558a096d1813654f00e05b155c63d2abf41925bfc5",
       "mature_face": false
     },
     "cry": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/cry.png",
-      "source_sha256": "6051b79d7066eca29b73c2fa5dfbc2f0ba718eecd05ceaf0370ad7903064b20c",
+      "source_sha256": "c0987db470cb35778a881f3e0406421cf8761c84b5bad6a9c3ce253883fcec9e",
       "snapshot": "art/source/rounded-runtime/marisa/textures/cry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/cry.png",
-      "sha256": "6051b79d7066eca29b73c2fa5dfbc2f0ba718eecd05ceaf0370ad7903064b20c",
+      "sha256": "c0987db470cb35778a881f3e0406421cf8761c84b5bad6a9c3ce253883fcec9e",
       "mature_face": false
     },
     "teary": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/teary.png",
-      "source_sha256": "785a32bc6a7694cb2a8e3ce0bd729adbf9596344a18d49fcffce30a5fe1a8e98",
+      "source_sha256": "6abaa51cc91a1635808d05c7d8e95978cb19d74ebc8f5d6167e4769d5f1120d7",
       "snapshot": "art/source/rounded-runtime/marisa/textures/teary.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/teary.png",
-      "sha256": "785a32bc6a7694cb2a8e3ce0bd729adbf9596344a18d49fcffce30a5fe1a8e98",
+      "sha256": "6abaa51cc91a1635808d05c7d8e95978cb19d74ebc8f5d6167e4769d5f1120d7",
       "mature_face": false
     },
     "drool": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/drool.png",
-      "source_sha256": "cb2c5c7eb4df8b2e5eae2282b2bf1b64c0a57b2358cd0c0340bc4ad327e79bda",
+      "source_sha256": "f80c4c6bac887a7d22776e004de640ba5ca8751629c9e549ccc8b78d7f452740",
       "snapshot": "art/source/rounded-runtime/marisa/textures/drool.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/drool.png",
-      "sha256": "cb2c5c7eb4df8b2e5eae2282b2bf1b64c0a57b2358cd0c0340bc4ad327e79bda",
+      "sha256": "f80c4c6bac887a7d22776e004de640ba5ca8751629c9e549ccc8b78d7f452740",
       "mature_face": false
     },
     "confused": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/confused.png",
-      "source_sha256": "0ccd564b0d8b5c0fb57cc7fd33e04a8a00ca0c9cf79dbe030f7dd7ce7a727f1e",
+      "source_sha256": "93ca3ad4922b698d1c7e0410f3b267509de3e4baa1b23e7099a8b0ca7158b503",
       "snapshot": "art/source/rounded-runtime/marisa/textures/confused.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/confused.png",
-      "sha256": "0ccd564b0d8b5c0fb57cc7fd33e04a8a00ca0c9cf79dbe030f7dd7ce7a727f1e",
+      "sha256": "93ca3ad4922b698d1c7e0410f3b267509de3e4baa1b23e7099a8b0ca7158b503",
       "mature_face": false
     },
     "yawn": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/yawn.png",
-      "source_sha256": "b23958d5bf3d1805b753ab8b0813efcedc4d98179b66130810426ea592234b93",
+      "source_sha256": "503880bcf30b02b9cd0d6d64b717e916b039a4a5a7e2a4acea8fbef24f450a75",
       "snapshot": "art/source/rounded-runtime/marisa/textures/yawn.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/yawn.png",
-      "sha256": "b23958d5bf3d1805b753ab8b0813efcedc4d98179b66130810426ea592234b93",
+      "sha256": "503880bcf30b02b9cd0d6d64b717e916b039a4a5a7e2a4acea8fbef24f450a75",
       "mature_face": false
     },
     "sleep": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/sleep.png",
-      "source_sha256": "4b20a9b7b6c348a8f3e8d4730b60c52f30ba511af3656e433fef6b3944159413",
+      "source_sha256": "499c6af10077d6612a0c54604c0042afadf2a1172b8e0ea7657fb7ff1cf1ded6",
       "snapshot": "art/source/rounded-runtime/marisa/textures/sleep.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/sleep.png",
-      "sha256": "4b20a9b7b6c348a8f3e8d4730b60c52f30ba511af3656e433fef6b3944159413",
+      "sha256": "499c6af10077d6612a0c54604c0042afadf2a1172b8e0ea7657fb7ff1cf1ded6",
       "mature_face": false
     },
     "angry": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/angry.png",
-      "source_sha256": "823866f0476d0572b32c430e0b0d94d9a992a2c13fdc3d8ed0384a14ee629637",
+      "source_sha256": "92503385d888365ea6e06541eddab9c09e0c43893b1a96e287e06f43fd6c58c2",
       "snapshot": "art/source/rounded-runtime/marisa/textures/angry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/angry.png",
-      "sha256": "823866f0476d0572b32c430e0b0d94d9a992a2c13fdc3d8ed0384a14ee629637",
+      "sha256": "92503385d888365ea6e06541eddab9c09e0c43893b1a96e287e06f43fd6c58c2",
       "mature_face": false
     },
     "surprise": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/surprise.png",
-      "source_sha256": "d0415f0558210ed8bc7847a8936b6f72e296afef399b2299f690697309c23d5c",
+      "source_sha256": "3ae032909c9a7724d60df742b4ef96f86e20c0f70704bc121b6f32e65907953f",
       "snapshot": "art/source/rounded-runtime/marisa/textures/surprise.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/surprise.png",
-      "sha256": "d0415f0558210ed8bc7847a8936b6f72e296afef399b2299f690697309c23d5c",
+      "sha256": "3ae032909c9a7724d60df742b4ef96f86e20c0f70704bc121b6f32e65907953f",
       "mature_face": false
     },
     "sleepy": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/sleepy.png",
-      "source_sha256": "e917fc9a6e2813eb4b94073639d357f8ea57ed4ea732d1d80c3867502f797b1d",
+      "source_sha256": "5c1d868bd919937a94544cb7ab2470e58959396d556abf8cca5d8eb53bcb6e3f",
       "snapshot": "art/source/rounded-runtime/marisa/textures/sleepy.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/sleepy.png",
-      "sha256": "e917fc9a6e2813eb4b94073639d357f8ea57ed4ea732d1d80c3867502f797b1d",
+      "sha256": "5c1d868bd919937a94544cb7ab2470e58959396d556abf8cca5d8eb53bcb6e3f",
       "mature_face": false
     },
     "closed_smile": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/closed_smile.png",
-      "source_sha256": "72a4d0e1725ccedf7836f73879714dc22e81830b6f18e369cc35374f2b6093cf",
+      "source_sha256": "ea7b4d6c3355fc10b5eb7be5007c9288ca33a501558a77711039701aee9f2dfd",
       "snapshot": "art/source/rounded-runtime/marisa/textures/closed_smile.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/closed_smile.png",
-      "sha256": "72a4d0e1725ccedf7836f73879714dc22e81830b6f18e369cc35374f2b6093cf",
+      "sha256": "ea7b4d6c3355fc10b5eb7be5007c9288ca33a501558a77711039701aee9f2dfd",
       "mature_face": false
     },
     "chewing": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/chewing.png",
-      "source_sha256": "c4a1d810aae742e19a9e66d797f22c5daadfefd56a5479ece58ef2d47e50619b",
+      "source_sha256": "12ea4aa5910d904a1d2f77d430c26f5376deb2dc8f8ded90715e6a4abdb7156d",
       "snapshot": "art/source/rounded-runtime/marisa/textures/chewing.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/chewing.png",
-      "sha256": "c4a1d810aae742e19a9e66d797f22c5daadfefd56a5479ece58ef2d47e50619b",
+      "sha256": "12ea4aa5910d904a1d2f77d430c26f5376deb2dc8f8ded90715e6a4abdb7156d",
       "mature_face": false
     },
     "chewing_closed": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/chewing_closed.png",
-      "source_sha256": "5e879ead6c26f60f86adb264f6ee15e9b6d15fb596dda7b8d60ea65b39115482",
+      "source_sha256": "aba83133d9eedb85a445e896c156f72ec05348c27eee7d2b4a35a33adf708e3c",
       "snapshot": "art/source/rounded-runtime/marisa/textures/chewing_closed.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/chewing_closed.png",
-      "sha256": "5e879ead6c26f60f86adb264f6ee15e9b6d15fb596dda7b8d60ea65b39115482",
+      "sha256": "aba83133d9eedb85a445e896c156f72ec05348c27eee7d2b4a35a33adf708e3c",
       "mature_face": false
     },
     "satisfied": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/satisfied.png",
-      "source_sha256": "ec57627b9e590cb676e2f47cbc845d0c2a1fc7c3aced754488cc70d6af54b9f4",
+      "source_sha256": "0af59481e9d80d8c90bdb262053bc5d4fb94df5dc73fb920081fbd3197de210d",
       "snapshot": "art/source/rounded-runtime/marisa/textures/satisfied.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/satisfied.png",
-      "sha256": "ec57627b9e590cb676e2f47cbc845d0c2a1fc7c3aced754488cc70d6af54b9f4",
+      "sha256": "0af59481e9d80d8c90bdb262053bc5d4fb94df5dc73fb920081fbd3197de210d",
       "mature_face": false
     },
     "open_smile": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/open_smile.png",
-      "source_sha256": "55b5abb59acca0108915339b9b3c7b3929978ce3a44d4ab536a364eba5048f8b",
+      "source_sha256": "1dd8c95fe213014284b05aaa0653a8554dcf39c96cca0cf58fc41f5607a6c074",
       "snapshot": "art/source/rounded-runtime/marisa/textures/open_smile.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/open_smile.png",
-      "sha256": "55b5abb59acca0108915339b9b3c7b3929978ce3a44d4ab536a364eba5048f8b",
+      "sha256": "1dd8c95fe213014284b05aaa0653a8554dcf39c96cca0cf58fc41f5607a6c074",
       "mature_face": false
     },
     "smug": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/smug.png",
-      "source_sha256": "d8b25fdd0d3ab31fea45f4bcc5b5119d20f05b90d0f52f56466b38f232fbb009",
+      "source_sha256": "e02d2b3ad66ca87834476119272db9b0897197b12671e0ad5284ba31c8b10f3f",
       "snapshot": "art/source/rounded-runtime/marisa/textures/smug.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/smug.png",
-      "sha256": "d8b25fdd0d3ab31fea45f4bcc5b5119d20f05b90d0f52f56466b38f232fbb009",
+      "sha256": "e02d2b3ad66ca87834476119272db9b0897197b12671e0ad5284ba31c8b10f3f",
       "mature_face": false
     },
     "puff": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/puff.png",
-      "source_sha256": "1a26b11864f4076c6ffb19593ab0b49caccda576222c78996ecaad639fc06891",
+      "source_sha256": "f3604a5b12be7be9c29d7e39da09dc23b83ca25764d164be0aed11bf2393b9c4",
       "snapshot": "art/source/rounded-runtime/marisa/textures/puff.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/puff.png",
-      "sha256": "1a26b11864f4076c6ffb19593ab0b49caccda576222c78996ecaad639fc06891",
+      "sha256": "f3604a5b12be7be9c29d7e39da09dc23b83ca25764d164be0aed11bf2393b9c4",
       "mature_face": false
     }
   }

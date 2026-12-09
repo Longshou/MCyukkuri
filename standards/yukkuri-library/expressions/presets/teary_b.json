@@ -23,11 +23,11 @@
     "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
     "face_brow_left": "expressions/parts/38cbe6444a87b1b263e8.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_tear_left": "expressions/parts/797cba744f141a325842.png",
+    "face_tear_left": "expressions/parts/6eeb830953629eed09c1.png",
     "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
-    "face_brow_right": "expressions/parts/72256f4d77b93cdc9da0.png",
+    "face_brow_right": "expressions/parts/0dedac303f9333515898.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
-    "face_tear_right": "expressions/parts/797cba744f141a325842.png",
+    "face_tear_right": "expressions/parts/57f3192706f11a698f26.png",
     "face_mouth": "expressions/parts/57a99722f11714cc0584.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
@@ -67,32 +67,6 @@
   "review_code": "N004",
   "origin": "new",
   "review_pair": null,
-  "geometry_offsets": {
-    "face_tear_left": {
-      "scale": [
-        1.15,
-        1.7,
-        1
-      ],
-      "position": [
-        0,
-        -0.7015,
-        0
-      ]
-    },
-    "face_tear_right": {
-      "scale": [
-        1.15,
-        1.7,
-        1
-      ],
-      "position": [
-        0,
-        -0.7015,
-        0
-      ]
-    }
-  },
   "review_decision": {
     "status": "accepted",
     "date": "2026-11-08",

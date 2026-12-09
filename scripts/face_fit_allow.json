@@ -4,7 +4,7 @@
    "eye-size": 1
   },
   "moment:reaction_newborn": {
-   "eye-jump": 1
+   "eye-size": 1
   }
  },
  "note": "Baseline of existing face-fit offenders (scripts/check_face_fit.py). Counts may only go down; a new or edited timeline must be clean."

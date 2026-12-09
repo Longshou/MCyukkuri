@@ -3,8 +3,12 @@ from functools import lru_cache
 from pathlib import Path
 import json
 import runpy
+import sys
 
 LIB = Path(__file__).resolve().parent
+if str(LIB / 'tools') not in sys.path:
+    sys.path.insert(0, str(LIB / 'tools'))
+import face_palette as fp  # noqa: E402
 
 
 @lru_cache(None)
@@ -21,4 +25,5 @@ def author(character):
 
 def apply_style(character, atlas):
     repaint = author(character)
-    return repaint(atlas) if repaint else atlas
+    styled = repaint(atlas) if repaint else atlas
+    return fp.recolor_brows(styled, character)

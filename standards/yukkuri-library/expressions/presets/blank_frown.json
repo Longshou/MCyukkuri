@@ -20,14 +20,14 @@
   },
   "parts": {
     "face_eye_left": "expressions/parts/8b678087ea009dbded48.png",
-    "face_brow_left": "expressions/parts/6c43e5c9d5978be4060c.png",
+    "face_brow_left": "expressions/parts/4d217992a9bb0ac5a8d0.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_tear_left": "expressions/parts/70d38ef30d920ef604f2.png",
+    "face_tear_left": "expressions/parts/7c62334750401df0155c.png",
     "face_eye_right": "expressions/parts/8b678087ea009dbded48.png",
-    "face_brow_right": "expressions/parts/37e940968392d59867a9.png",
-    "face_blush_right": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_tear_right": "expressions/parts/dc96140aab738d6ad443.png",
-    "face_mouth": "expressions/parts/c65e88644f22808b9f2a.png",
+    "face_brow_right": "expressions/parts/92ada608be133733215c.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_right": "expressions/parts/39b41e59365e046f5320.png",
+    "face_mouth": "expressions/parts/4d947eb5497296e9bd65.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [
@@ -46,58 +46,17 @@
   "origin": "new",
   "review_pair": null,
   "geometry_offsets": {
-    "face_brow_left": {
-      "scale": [
-        1,
-        1.25,
-        1
-      ],
-      "position": [
-        0,
-        -0.85,
-        0
-      ]
-    },
-    "face_brow_right": {
-      "scale": [
-        1,
-        1.25,
-        1
-      ],
-      "position": [
-        0,
-        -0.85,
-        0
-      ]
-    },
-    "face_mouth": {
-      "scale": [
-        1.35,
-        1.25,
-        1
-      ]
-    },
     "face_tear_left": {
-      "scale": [
-        1.15,
-        1.7,
-        1
-      ],
       "position": [
         0,
-        -0.7015,
+        -0.145,
         0
       ]
     },
     "face_tear_right": {
-      "scale": [
-        1.15,
-        1.7,
-        1
-      ],
       "position": [
         0,
-        -0.7015,
+        -0.145,
         0
       ]
     }

@@ -7,7 +7,7 @@
   "selected_rig_sha256": "5335716ac5c3200c9ba5b17647367eca2c558fbe8eb9f8cecca108ee125bb941",
   "snapshot": "art/source/subspecies-runtime/marisa_face/marisa_face.bbmodel",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_face.json",
-  "runtime_sha256": "bafad542b5b1c2f91a8ebbe023144727470aa4c675b1a584203847c3e8811d2f",
+  "runtime_sha256": "4232d2e4d67f5a53fc5b571bd419fc93e82b30e02c47b91da4d51c3cf20d0ca0",
   "bone_count": 268,
   "clips": [
     "idle",

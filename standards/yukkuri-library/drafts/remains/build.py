@@ -21,7 +21,9 @@ ROOT = LIB.parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 OUT = HERE / 'assembled'
 sys.path.insert(0, str(LIB / 'drafts/body-marks/hair-wounds'))
+sys.path.insert(0, str(LIB / 'tools'))
 from dry_face import apply_style as dry_style, face_boxes  # noqa: E402
+import face_palette as fp  # noqa: E402
 
 RECIPE = json.loads((HERE / 'recipe.json').read_text(encoding='utf-8'))
 PALETTE = {k: tuple(v) for k, v in RECIPE['palette'].items()}
@@ -126,7 +128,7 @@ def predator_face_atlas(ident, expression, boxes):
             continue
         im = Image.open(LIB / part_ref).convert('RGBA')
         atlas.paste(im.resize((box[2] - box[0], box[3] - box[1]), Image.Resampling.NEAREST), box[:2])
-    return atlas, preset_path
+    return fp.recolor_brows(atlas, ident), preset_path
 
 
 def face_atlas(ident, expression, boxes):

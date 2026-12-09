@@ -12,7 +12,7 @@
       "selected_rig_sha256": "3fe111efbdf352f081471a5fa26fea18898d3022774f25feba504017aa0ccb81",
       "snapshot": "art/source/subspecies-runtime/reimu_sparse/reimu_sparse.bbmodel",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json",
-      "runtime_sha256": "0cace7d5f3ea37e2df700d1bf7228e3a7806e2387c323e131736749bc9884a65",
+      "runtime_sha256": "24da8c9a7f3b6ac3f94a41c57a5bbf3460c18a6744c68716e7f7b4e9eba1c7a2",
       "bone_count": 261,
       "clips": [
         "idle",
@@ -218,7 +218,7 @@
       "selected_rig_sha256": "1b453c0327553c080743cd9724cdb73c3932c85721d7bd8eecd11d8194ebeaf9",
       "snapshot": "art/source/subspecies-runtime/reimu_face/reimu_face.bbmodel",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json",
-      "runtime_sha256": "be0fc27cb7769bfd264c338b666f4755c3156c32060433d9fb92539fb6e055d5",
+      "runtime_sha256": "7a61edd70643720861e134f2e87b7952b7be72464907235dde64ae00c7db682d",
       "bone_count": 273,
       "clips": [
         "idle",
@@ -417,7 +417,7 @@
     }
   },
   "wounds": {
-    "reimu_sparse": "7a611106337f19fa4fe527be437470294e971a0c14fab0ec448123dfd7e59811",
-    "reimu_face": "86437e527f1c9b10399d36932c2003fcaaf593ad482c49bd6fceeb43968d8a35"
+    "reimu_sparse": "e9200b3f55b6c0d02b44c4072e3cd4718f3a8ec2c8692dbcdb446aed61896d7f",
+    "reimu_face": "d4a7307453dcfc7029fa076ffb453660905ea2f963f5c1f05fecdee952aa88ac"
   }
 }

@@ -25,6 +25,9 @@ def main():
         from check_face_registry import problems
         found = problems(usage)
         assert not found, 'Face registry: ' + '; '.join(found[:12])
+        from check_face_parts import problems as part_problems
+        bad_parts = part_problems()
+        assert not bad_parts, 'Face parts: ' + '; '.join(bad_parts[:12])
     for path,data in selected.items():
         if args.check: assert path.is_file() and path.read_bytes()==data,'Outdated ecology expression: '+str(path)
         else:path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)

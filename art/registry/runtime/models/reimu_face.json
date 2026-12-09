@@ -7,7 +7,7 @@
   "selected_rig_sha256": "1b453c0327553c080743cd9724cdb73c3932c85721d7bd8eecd11d8194ebeaf9",
   "snapshot": "art/source/subspecies-runtime/reimu_face/reimu_face.bbmodel",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json",
-  "runtime_sha256": "be0fc27cb7769bfd264c338b666f4755c3156c32060433d9fb92539fb6e055d5",
+  "runtime_sha256": "7a61edd70643720861e134f2e87b7952b7be72464907235dde64ae00c7db682d",
   "bone_count": 273,
   "clips": [
     "idle",

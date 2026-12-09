@@ -21,16 +21,7 @@ tools. Registration in the standard set (index.json, provenance) is done once by
 from pathlib import Path
 import argparse, copy, hashlib, json
 from PIL import Image
-from author_sukkiri_faces import LIB, PALETTE, encode, read, std
-
-
-def draw(rows):
-    im = Image.new('RGBA', (len(rows[0]), len(rows)))
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            if key != '.':
-                im.putpixel((x, y), PALETTE[key])
-    return im
+from face_palette import LIB, PALETTE, draw_grid as draw, encode_part as encode, mirror_lr, part_path as std, read_json as read
 
 ART = {
     # Side glance: a flat half-lowered lid, the white on one side and the iris pushed to the other. Not mirrored: both
@@ -38,56 +29,59 @@ ART = {
     'eye_side': ['...............', '...............', '...............', '...............', '..AAAAAAAAAAA..',
                  '...ABBBCCCCA...', '...ABBBCBCCA...', '...ABBBCCCCA...', '...ABBBCCCCA...', '....ABBCCCA....',
                  '.....AEEEA.....', '......AAA......'],
-    # Shy / ashamed downcast eye: soft rounded 9x10 neutral-style top curve, looking gently downward (no flat glare).
+    # Shy / ashamed downcast eye: soft rounded 9x10 neutral-style top and bottom curve, looking gently downward.
     'eye_shy_down': ['...............', '...............', '.....AAAAA.....', '....ABBBBBA....', '...ABBBBBBBA...',
-                     '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '....ACCCCBA....',
-                     '.....AEEEA.....', '......AAA......'],
-    # Mildly put-off eye for food distaste: softly lidded upper lid (curved corners, not an angry glare), neutral iris.
+                     '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '...ACCCCCCDA...',
+                     '....AEEEEEA....', '.....AAAAA.....'],
+    # Mildly put-off eye for food distaste: softly lidded upper lid + rounded lower contour matching neutral.
     'eye_distaste': ['...............', '...............', '...............', '....AAAAAAA....', '...AABBBBBAA...',
-                     '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '....ACCCCBA....',
-                     '.....AEEEA.....', '......AAA......'],
+                     '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '...ACCCCCCDA...',
+                     '....AEEEEEA....', '.....AAAAA.....'],
     # Shut in a firm downward curve, the corners turned up.
     'eye_shut': ['...............', '...............', '...............', '...............', '...............',
                  '...............', '..A.........A..', '..AA.......AA..', '...AAAAAAAAA...', '...............',
                  '...............', '...............'],
-    # Lopsided smirk: flat on one side, the other corner pulled up.
-    'mouth_smirk': ['..............', '..............', '..............', '..........AA..', '.........AA...',
-                    '...A....AA....', '....AAAAA.....', '..............', '..............', '..............',
+    # Lopsided slightly rounded 1 px warm-brown V smirk.
+    'mouth_smirk': ['..............', '..............', '..............', '..........W...', '...W.....W....',
+                    '....W...W.....', '.....WWW......', '..............', '..............', '..............',
                     '..............', '..............'],
-    # Flat mouth with both corners turned down.
-    'mouth_frown': ['..............', '..............', '..............', '.....AAAA.....', '....AA..AA....',
-                    '....A....A....', '..............', '..............', '..............', '..............',
+    # Smooth 1 px warm-brown arc frown with both corners turned down.
+    'mouth_frown': ['..............', '..............', '..............', '..............', '.....WWWW.....',
+                    '....W....W....', '...W......W...', '..............', '..............', '..............',
                     '..............', '..............'],
-    # Small sulking frown.
-    'mouth_sulk': ['..............', '..............', '..............', '......AA......', '.....AAAA.....',
-                   '....AA..AA....', '..............', '..............', '..............', '..............',
+    # Slim 1 px warm-brown sulking frown.
+    'mouth_sulk': ['..............', '..............', '..............', '..............', '......WW......',
+                   '.....W..W.....', '....W....W....', '..............', '..............', '..............',
                    '..............', '..............'],
-    # Small closed horizontal "hmm" line for quiet thinking (no pout, no frown).
-    'mouth_hmm': ['..............', '..............', '..............', '..............', '....AAAAAA....',
+    # Small closed horizontal "hmm" line for quiet thinking (warm brown #805044).
+    'mouth_hmm': ['..............', '..............', '..............', '..............', '....WWWWWW....',
                   '..............', '..............', '..............', '..............', '..............',
                   '..............', '..............'],
-    # Soft small bashful smile for shy peek.
+    # Soft small bashful smile for shy peek (warm brown #805044).
     'mouth_shy_smile': ['..............', '..............', '..............', '..............', '..............',
-                        '....A....A....', '.....AAAA.....', '..............', '..............', '..............',
+                        '....W....W....', '.....WWWW.....', '..............', '..............', '..............',
                         '..............', '..............'],
     # Soft small puckered wavy mouth for spitting out disliked food (no harsh trapezoid).
     'mouth_bleh': ['..............', '..............', '..............', '.....AAAA.....', '....AMTTMA....',
                    '.....AAAA.....', '..............', '..............', '..............', '..............',
                    '..............', '..............'],
-    # Gentle tiny downturned mouth for mild distaste after spitting (softer than angry_stare trapezoid).
-    'mouth_mild_frown': ['..............', '..............', '..............', '..............', '.....AAAA.....',
-                         '....A....A....', '..............', '..............', '..............', '..............',
+    # Gentle tiny downturned mouth for mild distaste (warm brown #805044).
+    'mouth_mild_frown': ['..............', '..............', '..............', '..............', '.....WWWW.....',
+                         '....W....W....', '..............', '..............', '..............', '..............',
                          '..............', '..............'],
 }
 # Approved parts reused by hash prefix.
-STD = dict(smug_eye_l='4e7eae754f', smug_eye_r='8ea6755ac7', smug_brow_l='4a98859cf9', smug_brow_r='87649084e1',
-           worry_brow_l='38cbe6444a', worry_brow_r='72256f4d77', flush='cef8e0a1eb', bridge='78921e8cff',
-           waver='ef9406d62e', blank='fd1165af5d',
-           squeeze_eye_l='3b9c6d8991', squeeze_eye_r='566eded4a7', skew_mouth='5617664e42',
-           plain_tear='d114c9609a', normal_blush='83cd598f7e', no_blush='0fa6d9dedc', soft_brow='fbfe0d80b0',
-           dull_eye='6b26a19b89', slack_mouth='dc95ca80dc', grin_mouth='b8bb63ec30')
+STD = dict(smug_eye_l='4e7eae754f', smug_eye_r='8ea6755ac7', smug_brow_l='4a98859cf9', smug_brow_r='b264b54ca9',
+           worry_brow_l='38cbe6444a', worry_brow_r='0dedac303f', flush_l='cef8e0a1eb', flush_r='088dd556db',
+           waver='7ffad101f0', blank='fd1165af5d',
+           squeeze_eye_l='a91829e2e8', squeeze_eye_r='8991a8d4bd', skew_mouth='61ac08875a',
+           plain_tear='d114c9609a', normal_blush_l='83cd598f7e', normal_blush_r='bd95916065', no_blush='0fa6d9dedc',
+           soft_brow='c87cc89227', worry_tall_l='4d217992a9', worry_tall_r='92ada608be',
+           dull_eye='6b26a19b89', slack_mouth='dc95ca80dc', grin_mouth='288585a94c')
 SMUG_BROWS = {'face_brow_left': 'smug_brow_l', 'face_brow_right': 'smug_brow_r'}
-GLAZED = {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye', 'face_mouth': 'slack_mouth', 'face_effect_mouth': 'blank'}
+GLAZED = {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye',
+          'face_brow_left': 'worry_tall_l', 'face_brow_right': 'worry_tall_r',
+          'face_mouth': 'slack_mouth', 'face_effect_mouth': 'blank'}
 # id: (base preset, label, group, slots, note)
 FACES = {
     'sneer': ('neutral', '嘲讽', '生气 / 鼓脸',
@@ -101,33 +95,33 @@ FACES = {
              'turning the nose up: eyes shut in a firm curve, smug brows, a flat turned-down mouth'),
     'ashamed': ('look_down', '羞愧', '惊吓 / 困惑',
                 {'face_eye_left': 'eye_shy_down', 'face_eye_right': 'eye_shy_down',
-                 'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r', 'face_blush_left': 'flush',
-                 'face_blush_right': 'flush', 'face_mouth': 'waver', 'face_effect_mouth': 'blank'},
+                 'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r', 'face_blush_left': 'flush_l',
+                 'face_blush_right': 'flush_r', 'face_mouth': 'waver', 'face_effect_mouth': 'blank'},
                 'shame/shyness: soft downcast eyes, worried brows, deep cheek flush, a wavering mouth'),
     'shy_peek': ('neutral', '害羞偷看', '动作表情',
                  {'face_brow_left': 'soft_brow', 'face_brow_right': 'soft_brow',
-                  'face_blush_left': 'flush', 'face_blush_right': 'flush',
+                  'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
                   'face_mouth': 'mouth_shy_smile', 'face_effect_mouth': 'blank'},
                  'bashful peek: soft open neutral eyes, relaxed brows, deep cheek flush, small gentle smile'),
     'distaste_grimace': ('neutral', '嫌难吃皱脸', '动作表情',
                          {'face_eye_left': 'squeeze_eye_l', 'face_eye_right': 'squeeze_eye_r',
                           'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r',
                           'face_tear_left': 'plain_tear', 'face_tear_right': 'plain_tear',
-                          'face_blush_left': 'normal_blush', 'face_blush_right': 'normal_blush',
+                          'face_blush_left': 'normal_blush_l', 'face_blush_right': 'normal_blush_r',
                           'face_mouth': 'mouth_bleh', 'face_effect_mouth': 'blank'},
                          'dry food-refusal grimace: squeezed eyes without tears, knit brows, small soft puckered mouth'),
     'distaste_bleh': ('neutral', '嫌难吃摇头', '动作表情',
                       {'face_eye_left': 'squeeze_eye_l', 'face_eye_right': 'squeeze_eye_r',
                        'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r',
                        'face_tear_left': 'plain_tear', 'face_tear_right': 'plain_tear',
-                       'face_blush_left': 'normal_blush', 'face_blush_right': 'normal_blush',
+                       'face_blush_left': 'normal_blush_l', 'face_blush_right': 'normal_blush_r',
                        'face_mouth': 'skew_mouth', 'face_effect_mouth': 'blank'},
                       'dry food-refusal push-away: squeezed eyes without tears, knit brows, skewed closed mouth'),
     'distaste': ('neutral', '轻度嫌弃', '动作表情',
                  {'face_eye_left': 'eye_distaste', 'face_eye_right': 'eye_distaste',
                   'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r',
                   'face_tear_left': 'plain_tear', 'face_tear_right': 'plain_tear',
-                  'face_blush_left': 'normal_blush', 'face_blush_right': 'normal_blush',
+                  'face_blush_left': 'normal_blush_l', 'face_blush_right': 'normal_blush_r',
                   'face_mouth': 'mouth_mild_frown', 'face_effect_mouth': 'blank'},
                  'mild food distaste: softly lidded eyes, mild worried brows, gentle tiny frown with no anger or trapezoid'),
     'thinking': ('neutral', '思考', '动作表情',
@@ -147,7 +141,7 @@ FACES = {
     # worried brows, and the smaller open laughing mouth of happy (user: 失神眼 + 嘴巴张大发疯 + 笑嘴, no upturned corners, the smaller mouth).
     'non_yukkuri_rave': ('neutral', '失神发狂', '特殊状态',
                          {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye',
-                          'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r',
+                          'face_brow_left': 'worry_tall_l', 'face_brow_right': 'worry_tall_r',
                           'face_tear_left': 'plain_tear', 'face_tear_right': 'plain_tear',
                           'face_blush_left': 'no_blush', 'face_blush_right': 'no_blush',
                           'face_mouth': 'grin_mouth', 'face_effect_mouth': 'blank'},
@@ -205,7 +199,7 @@ def outputs():
         if offsets:
             preset['geometry_offsets'] = offsets
         files[LIB/'expressions/presets'/(ident+'.json')] = (json.dumps(preset, ensure_ascii=False, indent=2)+'\n').encode()
-    files[registry_path] = json.dumps(registry, indent=2).encode()
+    files[registry_path] = (json.dumps(registry, indent=2) + '\n').encode()
     return files
 
 

@@ -21,14 +21,14 @@
   "eye_left": "wink",
   "parts": {
     "face_eye_left": "expressions/parts/5977a2811d629eb958f7.png",
-    "face_brow_left": "expressions/parts/af2d4cf86a7386999bbb.png",
+    "face_brow_left": "expressions/parts/74d28a512d2d97660938.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
-    "face_brow_right": "expressions/parts/af2d4cf86a7386999bbb.png",
-    "face_blush_right": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_brow_right": "expressions/parts/74d28a512d2d97660938.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/8023c0288f73ee416f1d.png",
+    "face_mouth": "expressions/parts/d55b94fc193c02533c60.png",
     "face_effect_mouth": "expressions/parts/48de96a6e005fcba17dd.png"
   },
   "sources": [
