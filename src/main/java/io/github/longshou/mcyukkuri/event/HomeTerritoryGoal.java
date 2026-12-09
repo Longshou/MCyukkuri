@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.event;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -331,6 +332,8 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         }
         if (yielded) { if (!pileMode) shelter(); return; }
         if (elapsed == LOOK) {
+            // A keeper with food stashed in its cheeks spits it out before it opens its mouth to warn.
+            if (pileMode) body.component(YukkuriComponents.MOUTH).spitForAlarm("pile_guard");
             Performances.play(body, "anger.territory_warn", Facts.of("puff"));
             GameplayLog.event(body, "home-claim", "territory warn target={} site={} esteem={} wariness={} resolve={}",
                     intruder.getUUID(), home.site, contact.esteem(), contact.wariness(), courage);
