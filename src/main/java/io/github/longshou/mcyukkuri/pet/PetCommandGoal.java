@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.pet;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -303,7 +305,7 @@ public final class PetCommandGoal extends Goal {
             if (scolded) {
                 if ((now - begun) % LOOK_BACK_PERIOD == 0) { lookbacks++; lookingUntil = now + LOOK_BACK_TICKS; }
                 if (now < lookingUntil) pet.getLookControl().setLookAt(owner, 30, 30);
-                if ((now - begun) % SULK_PERIOD == SULK_PERIOD / 2) pet.showReaction("ashamed", "cmd_nest_sulk", FaceTier.Tier.SHORT);
+                if ((now - begun) % SULK_PERIOD == SULK_PERIOD / 2) Performances.play(pet, "shy.nest_walk_ashamed", Facts.of("cmd_nest_sulk"));
             }
             return;
         }

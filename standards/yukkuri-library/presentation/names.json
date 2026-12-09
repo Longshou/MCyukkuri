@@ -1100,7 +1100,10 @@
  "fear_startle_horrified_short": ["惊骇一缩", "吓得往后一缩"],
  "fear_tremble_afraid_short_t20": ["害怕颤抖（短）", "怕得抖了一下"],
  "fear_tremble_afraid_short_t40": ["害怕颤抖（久）", "怕得抖了一阵"],
- "fear_idle_horrified_short": ["惊骇发愣（短）", "忽然露出惊骇的脸"]
+ "fear_idle_horrified_short": ["惊骇发愣（短）", "忽然露出惊骇的脸"],
+ "shy_default": ["害羞兜底", "低着头害羞，情绪没消"],
+ "shy_idle_ashamed_short": ["羞愧低头（短）", "羞愧地低下头"],
+ "shy_droop_ashamed_short": ["羞愧垂头（短）", "羞愧地垂下头和眼"]
 },
 "entry": {
  "joy.expecting_father": ["喜悦：期待添丁（父亲）", "「期待添丁（父亲）」：露出闭眼大笑，按个体停留"],
@@ -1583,7 +1586,10 @@
  "fear.alarm_notice": ["惊吓：听见或看见危险（短）", "「惊吓：听见或看见危险（短）」：按个体的惊吓程度停留"],
  "fear.alarm_flight": ["惊吓：发现危险拔腿就逃", "「惊吓：发现危险拔腿就逃」：按个体的惊吓程度停留"],
  "fear.thunder_clap": ["惊吓：被雷声吓一跳", "「惊吓：被雷声吓一跳」：按个体的惊吓程度停留"],
- "fear.give_way_notice": ["惊吓：让路时留意来者", "「惊吓：让路时留意来者」：按个体的惊吓程度停留"]
+ "fear.give_way_notice": ["惊吓：让路时留意来者", "「惊吓：让路时留意来者」：按个体的惊吓程度停留"],
+ "shy.junk_removed_lower_eyes": ["害羞：被摘帽垂眼", "「害羞：被摘帽垂眼」：按个体的害羞程度停留"],
+ "shy.junk_mocked_lower_eyes": ["害羞：被嘲笑垂眼", "「害羞：被嘲笑垂眼」：按个体的害羞程度停留"],
+ "shy.nest_walk_ashamed": ["害羞：被训后走向窝", "「害羞：被训后走向窝」：按个体的害羞程度停留"]
 },
 "showcase": {
  "leak": ["受惊漏尿", "猛然受惊、开始漏尿、事后含泪"],

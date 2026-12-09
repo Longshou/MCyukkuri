@@ -5,7 +5,7 @@
   "selected_model_sha256": "9ab8435b543227a99b5283234edfccaa87b37f1570fc64d445af59895903e366",
   "selected_rig": "standards/yukkuri-library/assembled/reimu/animation-rig.json",
   "selected_rig_sha256": "24abad91f3c7777fb9b0e217a1d52d0fead97eaaca8ea8799658745a6f30c9ab",
-  "selected_runtime_sha256": "b1191402e51b8e625937ea4f294f0e3220b5ba49304c77d98ee410e1bb94e60c",
+  "selected_runtime_sha256": "2328ea39c9792b156e3ec19a242f3be750b402caf2d628677e6179fa81c1e559",
   "snapshot": "art/source/rounded-runtime/reimu/selected/reimu.bbmodel",
   "retargeting": {
     "source_weights_preserved": true,
@@ -16,7 +16,7 @@
   "runtime_acceptance": "pending_current_verification",
   "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",
-  "runtime_sha256": "2ed9a6b1c080b68e85a1c43584995ff7581d755af4ed4d641b3e8483739664d8",
+  "runtime_sha256": "9591010780d955406eb311dd470fbc9a09165fc2ef4963689647a1bc4b059ccf",
   "rig": "art/source/rounded-runtime/reimu/animation-rig.json",
   "bone_count": 273,
   "clips": [

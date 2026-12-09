@@ -5,7 +5,7 @@
   "selected_model_sha256": "e47e4db689e7b569e1f57c3c944051c0abe3ca4120bcbcfe5a3bc610e4752f04",
   "selected_rig": "standards/yukkuri-library/assembled/patchouli/animation-rig.json",
   "selected_rig_sha256": "ef8abbeb26d238baabcbc7f83a2cb2a22a243e285a99b7a9b7f90d38c5fdaf14",
-  "selected_runtime_sha256": "bb6296cb7bae7ab4d9825740e35420cd5a41666e6c7c9c670d568cf64edf70ac",
+  "selected_runtime_sha256": "20080f3366d649f517a756eced460ff151103be9214e05020de6a121f88c5694",
   "snapshot": "art/source/rounded-runtime/patchouli/selected/patchouli.bbmodel",
   "retargeting": {
     "source_weights_preserved": true,
@@ -17,7 +17,7 @@
   "runtime_acceptance": "pending_current_verification",
   "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json",
-  "runtime_sha256": "56afdc0c7d2767d2d60fac305f4613e32e7700a5b5b1e0087d97822b0ef649b5",
+  "runtime_sha256": "a1e995797204e876a51220bb438838e3667ab93ce9a4d39c8dff10518db9d0e4",
   "rig": "art/source/rounded-runtime/patchouli/animation-rig.json",
   "bone_count": 277,
   "clips": [

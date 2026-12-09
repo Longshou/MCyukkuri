@@ -11,7 +11,7 @@
       "source": "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/runtime.model.json",
       "recipe": "standards/yukkuri-library/subspecies/rare-forms/recipe.json",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/myon.json",
-      "runtime_sha256": "ee8cfeb33ca7802cfd2d5b299ac9ebaba584a4495764064e79ed935e9bc0b786",
+      "runtime_sha256": "06493c2f7b2ea72daca70049a6c37757a626d20f852b8494f6ce3ace01029d7a",
       "snapshot": "art/source/rare-forms-runtime/myon",
       "textures": [
         "afraid",
@@ -198,7 +198,7 @@
       "source": "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/runtime.model.json",
       "recipe": "standards/yukkuri-library/subspecies/rare-forms/recipe.json",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/myon_redeye.json",
-      "runtime_sha256": "af18305468daa56458510f0e7bee7287f9c1bdef2b568feb12b748aba4c426eb",
+      "runtime_sha256": "978ceab9104e15d7631511305e2b46e7d8c07151d995d190cb1616b20bcd59a8",
       "snapshot": "art/source/rare-forms-runtime/myon_redeye",
       "textures": [
         "afraid",
@@ -385,7 +385,7 @@
       "source": "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/runtime.model.json",
       "recipe": "standards/yukkuri-library/subspecies/rare-forms/recipe.json",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json",
-      "runtime_sha256": "4358715ac23140b5513c05f742ceefd43bbd8713969e4c0205a626845bf33444",
+      "runtime_sha256": "273afba6cbd66717e25d99bcf171cd4b26ffb4119b7262a75d735e9e68d3f223",
       "snapshot": "art/source/rare-forms-runtime/chen_longtail",
       "textures": [
         "afraid",
@@ -534,7 +534,7 @@
       "source": "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/runtime.model.json",
       "recipe": "standards/yukkuri-library/subspecies/rare-forms/recipe.json",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json",
-      "runtime_sha256": "fc4c55814bedde244650d0650f0f096983c9a0dd711cc518b3911fab789a4395",
+      "runtime_sha256": "94147cd7cc66ae7862ed87246765f5754237873b17496ba46b151df695a7944d",
       "snapshot": "art/source/rare-forms-runtime/chen_roundtail",
       "textures": [
         "afraid",
@@ -683,7 +683,7 @@
       "source": "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/runtime.model.json",
       "recipe": "standards/yukkuri-library/subspecies/rare-forms/recipe.json",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json",
-      "runtime_sha256": "f61e8a58206b04ab405f90d85e41a57ba4d88b8b963851227e02c4bd3c59885b",
+      "runtime_sha256": "71c7257911b4713de32686112f80040dc3c354c18c644eb2fc4d434bacb28ded",
       "snapshot": "art/source/rare-forms-runtime/marisa_kotatsu",
       "textures": [
         "afraid",
