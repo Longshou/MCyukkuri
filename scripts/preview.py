@@ -1318,9 +1318,12 @@ def verify_inbox_card(target, card_id, expect_present, items):
         if not expect_present and present:
             raise RuntimeError(f'Inbox index verification failed: removed card {card_id!r} still present in {index_path}.')
     collection_tokens = _collection_ids(markup)
+    import playtest_list
+
+    accepting = playtest_list.demo_scenes()
     missing = [
         item['id'] for item in items
-        if shown(item) and (demo_verdict(target.parent, item['id'])[0] not in collection_tokens if is_demo(item)
+        if shown(item) and (demo_verdict(target.parent, item['id'], accepting)[0] not in collection_tokens if is_demo(item)
                             else f'data-card-id="{E(item["id"], quote=True)}"' not in markup)
     ]
     if missing:
@@ -1524,15 +1527,18 @@ def shown(item):
                 and watch_only_scene(item['scene']))
 
 
-def demo_verdict(out, card_id):
-    """(verdict id, kind) of a demo card. A watch-only scene's demo writes the same `playtest.<scene>.<runtime>` record as the
-    in-game 待看 row, so passing it frees the scene; a hands-on scene's demo keeps its own `demo-<scene>` record."""
+def demo_verdict(out, card_id, accepting=None):
+    """(verdict id, kind) of a demo card. The demo of a watch-only scene still waiting for playtest acceptance (`accepting`,
+    default playtest_list.demo_scenes()) writes the same `playtest.<scene>.<runtime>` record as the in-game 待看 row, so
+    passing it frees the scene; every other demo keeps its own `demo-<scene>` record, so earlier verdicts stay."""
     import playtest_list
 
+    if accepting is None:
+        accepting = playtest_list.demo_scenes()
     path = Path(out)/card_id/'digest.json'
     digest = read(path) if path.is_file() else {}
     scene = (digest.get('scene') or {}).get('id') or card_id[len('demo-'):]
-    if not playtest_list.watch_only(scene):
+    if scene not in accepting:
         return card_id, 'motion'
     return playtest_list.playtest_verdict(scene), 'playtest'
 
@@ -1554,11 +1560,11 @@ def collection_card(item):
             f'<div class="meta"><a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开合集</a></div></article>')
 
 
-def demo_card(item, digest, records, out):
+def demo_card(item, digest, records, out, accepting=None):
     """One demo in the collection: its videos, the scene line, and its pass/fail verdict (its own `demo-<scene>` id, or the
     scene's playtest id when the player only watches it)."""
     ident = item['id']
-    verdict, kind = demo_verdict(out, ident)
+    verdict, kind = demo_verdict(out, ident, accepting)
     base = f'../{ident}/'
     videos = [segment['file'] for segment in digest.get('segments', ())] or sorted(
         path.name for path in (Path(out)/ident).glob('demo*.mp4'))
@@ -1582,7 +1588,7 @@ def demo_card(item, digest, records, out):
             f'<div data-verdict-id="{E(verdict, quote=True)}" data-kind="{kind}" data-title="{E(title[:80], quote=True)}"></div></article>')
 
 
-def write_demo_collection(out, demos, records):
+def write_demo_collection(out, demos, records, accepting=None):
     """The collection page of every registered demo, grouped by museum field, newest first (field groups by their newest demo)."""
     cards = []
     for item in demos:
@@ -1594,14 +1600,14 @@ def write_demo_collection(out, demos, records):
     groups = {}
     for card in sorted(cards, key=lambda c: c[0], reverse=True):
         groups.setdefault(card[1], []).append(card)
-    verdicts = {item['id']: demo_verdict(out, item['id'])[0] for item in demos}
+    verdicts = {item['id']: demo_verdict(out, item['id'], accepting)[0] for item in demos}
     pending = sum(1 for ident in verdicts.values() if ident not in records)
     sections = []
     for field, rows in groups.items():
         waiting = sum(1 for _, _, item, _ in rows if verdicts[item['id']] not in records)
         sections.append(f'<section class="kind" data-kind="motion"><h2>{E(field)}<small>待审 <span class="pending-count">{waiting}</span>'
                         f' / 共 {len(rows)}</small></h2><div class="cards demos">'
-                        + ''.join(demo_card(item, digest, records, out) for _, _, item, digest in rows) + '</div></section>')
+                        + ''.join(demo_card(item, digest, records, out, accepting) for _, _, item, digest in rows) + '</div></section>')
     head = (f'<header><h1>动作待审合集</h1><span>待审 <b id="pending-total">{pending}</b> / 共 {len(demos)} 段</span>'
             '<label class="filter"><input type="checkbox" id="only-pending"> 只看待审</label>'
             '<a href="../inbox/index.html">待你查看</a></header>')
@@ -1628,9 +1634,12 @@ def write_inbox_page(target, items, entries=()):
     demos = [item for item in items if is_demo(item)]
     items = [item for item in items if not is_demo(item)]
     if demos:
-        pending, thumb = write_demo_collection(out, demos, verdict_records(out))
+        import playtest_list
+
+        accepting = playtest_list.demo_scenes()
+        pending, thumb = write_demo_collection(out, demos, verdict_records(out), accepting)
         items.append(dict(id=COLLECTION, kind='motion', collection=True, pending=pending, thumb=thumb,
-                          ids=[demo_verdict(out, item['id'])[0] for item in demos],
+                          ids=[demo_verdict(out, item['id'], accepting)[0] for item in demos],
                           url=f'../{COLLECTION}/index.html', title='动作待审合集',
                           decision='逐段看录像，每段点通过或不通过（不通过时写哪里不对）'))
     else:

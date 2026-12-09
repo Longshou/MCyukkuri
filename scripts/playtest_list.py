@@ -360,15 +360,18 @@ def demo_current(commit, until):
         ['git', '-C', str(HERE), 'merge-base', '--is-ancestor', until, commit], **NO_WINDOW).returncode == 0
 
 
+def demo_scenes():
+    """The watch-only scenes waiting for playtest acceptance, in menu order: their demo is where the player accepts them."""
+    current = todo_items((ROOT/'docs/TODO.md').read_text(encoding='utf-8'))
+    return [row['scenes'][0]['id'] for row in scene_rows(current, set(), *load_museum()) if row['watch_only']]
+
+
 def demo_needed(until=None, previews=None):
     """The watch-only playtest scenes whose demo was not recorded on the installed runtime's code, in menu order."""
     until = until or installed_commit()
     previews = previews or ROOT/'.local/previews'
-    current = todo_items((ROOT/'docs/TODO.md').read_text(encoding='utf-8'))
-    rows = [row for row in scene_rows(current, set(), *load_museum()) if row['watch_only']]
     needed = []
-    for row in rows:
-        sid = row['scenes'][0]['id']
+    for sid in demo_scenes():
         directory = previews/f'demo-{sid}'
         if not directory.is_dir() or not demo_current(demo_commit(directory), until):
             needed.append(sid)

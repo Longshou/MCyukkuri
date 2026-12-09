@@ -485,7 +485,7 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         import playtest_list
         import preview
 
-        for scene in ('greet_close', 'pile_guard'):
+        for scene in ('greet_close', 'pile_guard', 'rain_life'):
             demo = self.out / f'demo-{scene}'
             demo.mkdir()
             (demo / 'index.html').write_text('x', encoding='utf-8')
@@ -493,10 +493,12 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
             (demo / 'digest.json').write_text(json.dumps(
                 dict(scene=dict(id=scene, label=f'{scene} 场景')), ensure_ascii=False), encoding='utf-8')
         items = [dict(id='demo-greet_close', title='演示', decision='看录像', kind='motion', url='../demo-greet_close/index.html'),
-                 dict(id='demo-pile_guard', title='演示', decision='看录像', kind='motion', url='../demo-pile_guard/index.html')]
+                 dict(id='demo-pile_guard', title='演示', decision='看录像', kind='motion', url='../demo-pile_guard/index.html'),
+                 dict(id='demo-rain_life', title='演示', decision='看录像', kind='motion', url='../demo-rain_life/index.html')]
         target = self.out / 'inbox'
         target.mkdir()
-        with mock.patch.object(playtest_list, 'installed_commit', return_value='abcdef012' + '0' * 31):
+        with (mock.patch.object(playtest_list, 'installed_commit', return_value='abcdef012' + '0' * 31),
+              mock.patch.object(playtest_list, 'demo_scenes', return_value=['greet_close'])):
             preview.write_inbox_page(target, items)
         demos = (self.out / 'demos/index.html').read_text(encoding='utf-8')
         # greet_close asks nothing of the player: its demo writes the in-game row's playtest record.
@@ -504,9 +506,11 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertNotIn('data-verdict-id="demo-greet_close"', demos)
         # pile_guard needs a right-click: its demo keeps the demo's own record.
         self.assertIn('data-verdict-id="demo-pile_guard"', demos)
+        # rain_life is watch-only but not waiting for playtest acceptance: its earlier demo verdict keeps applying.
+        self.assertIn('data-verdict-id="demo-rain_life"', demos)
         index = (target / 'index.html').read_text(encoding='utf-8')
-        self.assertIn('data-collection="playtest.greet_close.abcdef012 demo-pile_guard"', index)
-        self.assertIn('待审 <span class="collection-pending">2</span>', index)
+        self.assertIn('data-collection="playtest.greet_close.abcdef012 demo-pile_guard demo-rain_life"', index)
+        self.assertIn('待审 <span class="collection-pending">3</span>', index)
 
     def test_manual_playtest_card_stays_out_for_a_watch_only_scene(self):
         import preview
