@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "supply-icons",
+  "path": "scripts/export_supply_icons.py",
+  "args": [],
+  "code": {
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/export_supply_icons.py": "caf0b111c6ccd126a3739dbb471ecaa4196049f7",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e"
+  },
+  "inputs": {
+    "files": {
+      "art/props/supply-icons/README.md": "56e5c51212872615df7e931c6a0d1268e8ca436e"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/props/supply-icons/provenance.json",
+    "kind": "provenance",
+    "blob": "952f18c957769cace7cc5b99abeab4e34ca38382",
+    "inputs_digest": "b750bd7acd0c36ca01685967a14d324ac859c1da493689418e4dd467bc843253",
+    "outputs_digest": "cd5918dcbb8d49f25bb7e8352ef9d56583b6e508818c77f643aed60955f5a579"
+  }
+}

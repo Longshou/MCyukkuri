@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py",
+  "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py",
+  "args": [],
+  "code": {
+    "preview/review/pose.js": "0a0a4d73fba93403d01fa6935fa127767fc1c7cc",
+    "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
+    "scripts/pose_worker.cjs": "9273366a3bce4f621bf3b5c9c732a8f5fc9691ea",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "41c4e956fb9137b8ef6da189d0c71c5173fb86b7",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "bcda8ab54637b43e377ce1dfdb26b76e3a0ee381",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
+    "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "a2e75fecb1f7aeba2c7ecdee8bec797c0594a466",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "356dff4c0538ea4bfb28581ac0bf7f7ae85fc98d",
+    "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "9a52956c4b4368c2ceb189cb9ede86ab198c2848",
+    "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
+    "standards/yukkuri-library/drafts/body-marks/export_wounds.py": "a599d13ebbca17a18d067c07f0f004cfbe58c37f",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/author.cjs": "a8ab024156f7c69595b08c9def7332e78afa74f4",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "837c0afb5c18730e65b39ec0b86ad7acb74f1fe7",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/coverage.py": "679d78aebd71247d31128930e2abd338d08d0d60",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/dry_face.py": "67be5667a130f536680b9de1365996e78699a4b8",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/export.cjs": "406cc0d979367006bcdec44723077f8169415f7a",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/grading.py": "a26b1dc2cc7af48c24ce483fccbb7da232d7fceb",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/materials.py": "3826a2d9be5908136a0af4ea776d7a63acdc023a",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json": "b37e56ee9c3bc9fade3593a308e91c78e880263f",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/sources.json": "92ef2f025cf2522a6f30f6db7dead8fb4e796c43",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.cjs": "62d48ec622cd9a57d9454414fadbd6c8b14c1b80",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.json": "5eb85f789f7722ae3dfac4e2433abad5174f52c2",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.py": "5febb760e56d97dca9da72662b9acde3c133e157",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/thermal.cjs": "84e912154992aeb625f82b290a3955395579fd62",
+    "standards/yukkuri-library/drafts/body-marks/preview.py": "5cafa124fb50fedb3ada68353d58d0d3e2e08448",
+    "standards/yukkuri-library/drafts/body-marks/preview_cavity.cjs": "49134db5309678a4073ebc8d697b5cefe7e67700",
+    "standards/yukkuri-library/drafts/body-marks/surface.cjs": "e5755b7af672b1a355005f6d0797ad5014f0ea7a",
+    "standards/yukkuri-library/runtime/render.js": "0da9d666536019100a7e01171f728bc8ac010d81"
+  },
+  "inputs": {
+    "files": {
+      "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "1c40f2e3344b2eeacf7fc1d7b763afa939fcb933",
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/README.md": "f1f5b2c6e674d89ff838b2c2005d0c61a4350dac",
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/adapt.py": "498dfebc0276bb65b428928b4351964b9d693166",
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py": "009217b11d2cf8ec058649cc38dd52ce7b034a9f",
+      "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c",
+      "wiki/art-references/ehentai/images/EH16/008.webp": "9289fc8f124c8841728e29f04608ca690cc1bbbf",
+      "wiki/hakkei-reference/lore/entities-sources.md": "4185d23f10c43c88864a1b88ced3fe32d6d7159b",
+      "wiki/hakkei-reference/lore/species/alice/README.md": "2d2587ca16ff784dd771874257b1ead1cdee657d",
+      "wiki/hakkei-reference/lore/species/chen/README.md": "4843accebf36c8fcb4922765e10abfa2aac4b947",
+      "wiki/hakkei-reference/world/rules.md": "68f66d85726fb7343c3f733f329a5f744b160f48"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
+    "kind": "hair_wounds",
+    "blob": "82406d8a2f4d1b0e25a65982a74edbf564cf716f",
+    "inputs_digest": "62b2b23f2d0d13fed58ff55ced5c165da5527cb93a50ee86f5b47a75e2a574e7",
+    "outputs_digest": "72639dafed7df330c42c81e3309e8f9b3b374213766ec2512ce3b9dd6b2547d6"
+  }
+}

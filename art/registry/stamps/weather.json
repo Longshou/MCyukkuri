@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "id": "weather",
+  "path": "standards/yukkuri-library/motions/variants/lore/author.py",
+  "args": [
+    "--family",
+    "weather"
+  ],
+  "code": {
+    "scripts/motion_compile_cache.py": "a5588410f5b58374f912ea70e760294d74b33d96",
+    "scripts/placement_fit.py": "4c481f1df7285f6dcf14caa40ed5f632b0b14ce2",
+    "scripts/pose_check.py": "857dffc670138c456ae2877431dc7a8443bec642",
+    "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
+    "scripts/pose_client.py": "42750e956144c6798978b75c84590d5f8e291e7b",
+    "scripts/pose_worker.cjs": "9273366a3bce4f621bf3b5c9c732a8f5fc9691ea",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/BodyEffectLook.java": "55f26d46758119cbf5c78a0744c0669161ccd942",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/BraidClearance.java": "72d6cfc3520ac75c7ea61787266d0fdbc58120be",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/ClipBlend.java": "4653acba11a7246b7ae24d64e895f4ccc6617ba5",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Clips.java": "79aa6f1b08592b9de423d71595a3730c82fadbea",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Compose.java": "3388238621f50eb35dcd21f69a9d6fb03fbf2a93",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/ContactBounds.java": "a71c97cf76a787e3eca3cc637e6b56abe73a554d",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/DishFit.java": "15839116342791da77faa1b57e8806504c70ef98",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/EmoteCue.java": "3aaa741e8443d1d6b468187f09786804cea56422",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/HairLod.java": "7bdafdab5d717003beb078f9ae36418ff4b1880c",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/HairSim.java": "fbb882691baeaf3d2686c605289ae181b64d39f0",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/IceShell.java": "cbe6e6337fa368814087c409f0893541af57228f",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": "f24bf0ebe970905bf226b2c4a9945fc887a50587",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "719a701fa19b227407587aab8b1309f9602d8724",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "535dc4622bb39b24bdaba326af4e1284d2ca7dcd",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/PaperTent.java": "4457333f6ddbbcfbe0d111561b8297f208759349",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/ReproductionPose.java": "c101233a0d49e1341c51c8de258014d2f825f77a",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Rig.java": "eb0179a21e49c11a195ec65d90d6cc6cbf3a1032",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/SideSurface.java": "9346d0a2a254a3a29926584e560c70033b5d800b",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java": "fba8bbea50ee4bdf623df99882e5f8e7bfe10d6c",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/SnugglePose.java": "2b9cdb1a1ebf8566e924e44f8ae5ab5438ff2f75",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Splice.java": "54c4a1032abff18b69670434a0bd8631246362a0",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/SplitMesh.java": "3b0304fd5eaeb1fc35633fc5105816eb9ce27225",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/WallYield.java": "b2bfb36395ae2196e9c6994088f10349aaeff834",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/check/Geometry.java": "18f74ad8c360be01944d02bfe636ea769a75f926",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/check/PoseChecks.java": "d7ff372bfe4ef3a5f7d8ccfc249fd544ecbd72e6",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/check/PoseGeometry.java": "554d5cf697dcb644a259adf66925b81be9bff729",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/Authoring.java": "b01870be3671e92a51868c16d952a0a0ac44c397",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/HairReplay.java": "ac9335fe9402b48686e572ea61edc96c7e75b5d4",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/OfflineModel.java": "124deb87b524f7589e238c88834880e8811fee81",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PoseCli.java": "e917bfb5f88dec7b46c2b19a5069f4edd033effc",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PreviewMotion.java": "4114819cc530f98d9b122d4270ec8c7e48cc740e",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "8c2eba0b9b2b9af4b6526613262c465c38350d8c",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewActor.java": "31b21a96fbb397661a0bfca72521e1a6c1a2c167",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewEffects.java": "7b50cbe42a796464667070b82ea73f1157059a35",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewMarks.java": "a540d24a539fd03cd0d02c59e2a42b29d38edb0f",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewPair.java": "72fc0c1506de1c67384447674dcac0038fab6627",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewProps.java": "1c4725fef30960498465f4ca4826db00504cae4d",
+    "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
+    "standards/yukkuri-library/interactions/braid-water-rescue/author.py": "8c75d72815692d574414af8bfe7bad8ff6735268",
+    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "2b2edce5ce3e7733654dc58e81005d5c92bdd127",
+    "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
+    "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "4a4d79eef77b098212371d3e599d29a3ce2295fd",
+    "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
+    "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
+    "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
+    "standards/yukkuri-library/motions/variants/lore/side_profile.py": "531ab104ea6af6dfbc1af81f4a8f94c5126a7cea"
+  },
+  "inputs": {
+    "files": {
+      "standards/yukkuri-library/motions/variants/lore/README.md": "25c7c17fe3c7b29bfa948f44cb38fac90a96b3b3",
+      "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "cc92e0fecd1219310cf4f76761e0c347391ae428",
+      "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
+      "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
+      "standards/yukkuri-library/motions/variants/lore/birth_catching_preview.py": "a7ae1974623c781789b067e280c2b02118969a3d",
+      "standards/yukkuri-library/motions/variants/lore/births.py": "d08d0061e902571c6e0f4de17ee8ce6fc359af32",
+      "standards/yukkuri-library/motions/variants/lore/carry_geometry.py": "264195091e2ee9f427dbd55c5905427be838a38c",
+      "standards/yukkuri-library/motions/variants/lore/first_voyage_preview.py": "4b60f8c3e228ab97e88293f865c43d08b841c047",
+      "standards/yukkuri-library/motions/variants/lore/mamu_birth_preview.py": "67382c3d5f9c0b90c827c7cee0aba390ec66789e",
+      "standards/yukkuri-library/motions/variants/lore/page.py": "e59373a8ce98d058d8de9b4efdbd63c267444ef6",
+      "standards/yukkuri-library/motions/variants/lore/preview.py": "0db2baf59b689bae59897b489f6ba36e1d999e6d",
+      "standards/yukkuri-library/motions/variants/lore/weather_preview.py": "8833d8b60515b1c332927b783f1da5390a054a06"
+    }
+  },
+  "outputs": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "6a29e07c801875213eb7f0e087ec9f32371ce719"
+    }
+  },
+  "input_slices": {
+    "lore_recipe_slice": "c5d105cce5ed54b52a6722aaf096a1a560919bff83b0ae819e1d5ae138508b17",
+    "texture_names": "ad80628bfd27a4eff4daab89edf0840a0ffa46b6536f0bec84a6a9cdc52491c0"
+  },
+  "output_slices": {
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "6afd17aa52d5545faca0c10f8120aafea2bddc3bebe22ac943fdfd04e92aaa5f"
+  }
+}

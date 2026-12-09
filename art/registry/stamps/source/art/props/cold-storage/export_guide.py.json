@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "source:art/props/cold-storage/export_guide.py",
+  "path": "art/props/cold-storage/export_guide.py",
+  "args": [],
+  "code": {
+    "art/props/cold-storage/export_guide.py": "eb4b74fe61136b00e886272639f98304d7e7b879"
+  },
+  "inputs": {
+    "files": {
+      "art/props/cold-storage/README.md": "7faf4e2d844c3aa9466a48c0b0947e42a34b1f8b",
+      "art/props/cold-storage/manifest.json": "b62d4a133e480c298e2de9b4a00694606d40b382",
+      "art/props/cold-storage/selected/cold_storage.bbmodel": "7dab75397d5a0730c022cf519d99e10ed501f40c",
+      "art/props/cold-storage/selected/cold_storage.json": "d396fea3e566197273ec4d00b4715a7854dbadbb",
+      "art/props/cold-storage/selected/cold_storage.png": "13fad925250f6fd364fc0fc2ccd6ac1ee8de1202"
+    }
+  },
+  "outputs": {
+    "files": {
+      "src/main/resources/data/mcyukkuri/advancement/recipes/cold_storage.json": "d333586f725f0e0393c19fe3c1d9f7df3a3c0300",
+      "src/main/resources/data/mcyukkuri/advancement/survival/badge_gold.json": "4546115c4ee4cc1f0bf1836729bf980a40e7a7b6",
+      "src/main/resources/data/mcyukkuri/advancement/survival/badge_platinum.json": "fd149e54caffc3f41776f983af774ed0a2033650",
+      "src/main/resources/data/mcyukkuri/advancement/survival/badge_silver.json": "573c6662ae55e90e9f5d87376fd7bc42189a7da5",
+      "src/main/resources/data/mcyukkuri/advancement/survival/caught_at_exam.json": "dde8510062399871e050ceaf57e9cbeeffff590b",
+      "src/main/resources/data/mcyukkuri/advancement/survival/cold_storage.json": "83a80122604baaa51a7f228660496df1704474df",
+      "src/main/resources/data/mcyukkuri/advancement/survival/confession.json": "ecfc0bca9fe048e4e9622322fe13594fb3bebfd5",
+      "src/main/resources/data/mcyukkuri/advancement/survival/exam_retry.json": "bd806a8c8d0704a4e5bca27d1905bdb19af4db19",
+      "src/main/resources/data/mcyukkuri/advancement/survival/family_birth.json": "ec75050fcb6af2395adb61d0fddbbe4d17ccc2c8",
+      "src/main/resources/data/mcyukkuri/advancement/survival/lesson_praised.json": "3cf2d76511e2f9667139aa589f77c91c8ed0ecc5",
+      "src/main/resources/data/mcyukkuri/advancement/survival/lie_exposed.json": "d55fc83a928443d37bb75eac8c636cc4aed2092a",
+      "src/main/resources/data/mcyukkuri/advancement/survival/observe.json": "49aa9aa0eb125a2597589c49e133c0c4f5c8448e",
+      "src/main/resources/data/mcyukkuri/advancement/survival/pet_bought.json": "ef82d74f5ef84aaf1cd1ba3581417e35ca34f031",
+      "src/main/resources/data/mcyukkuri/advancement/survival/pet_registered.json": "ad280c30739845bb221f7188740625fa8d386bf5",
+      "src/main/resources/data/mcyukkuri/advancement/survival/pet_sold.json": "adff5045fd3a4248c006d7795e110e78a5101a2d",
+      "src/main/resources/data/mcyukkuri/advancement/survival/retrieve.json": "62bce623a2038b55145328c3efe5ed17e8730b76",
+      "src/main/resources/data/mcyukkuri/advancement/survival/root.json": "731752f9c62a04f45d05beda022be37e528f0ffe",
+      "src/main/resources/data/mcyukkuri/advancement/survival/shelter.json": "f1dc2d73ec0b15696805350cec3295c73440af72",
+      "src/main/resources/data/mcyukkuri/advancement/survival/shop_consult.json": "3ad68a255bb2f1e72cf5be71acb76c4e42eee596",
+      "src/main/resources/data/mcyukkuri/advancement/survival/shop_date.json": "beeec80d8b3230014af8a3dada3ee8649d722685",
+      "src/main/resources/data/mcyukkuri/advancement/survival/supplies.json": "fe3702fffe17fe8b203ab75ea6d5cb763c0acb50",
+      "src/main/resources/data/mcyukkuri/advancement/survival/unauthorized_found.json": "68304a92045615985c23dbbb0181e296c0dfb7c2"
+    }
+  },
+  "output_slices": {
+    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "src/main/resources/assets/mcyukkuri/lang/en_us.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  }
+}

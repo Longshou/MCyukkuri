@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/drafts/operation-tools/build.py",
+  "path": "standards/yukkuri-library/drafts/operation-tools/build.py",
+  "args": [],
+  "code": {
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/operation-tools/build.py": "859dc16bfcd4d636731ac683001f807b5ec4107e",
+    "standards/yukkuri-library/drafts/operation-tools/held.py": "51d76948f6c9362750d4871f78d0e6247655cc85",
+    "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
+  },
+  "inputs": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5861b4b40154ea42e9afce5a7e968f800766cf02",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/subspecies.json": "d12891a057aabaedf15a052b37cbec617afe09d0",
+      "standards/yukkuri-library/drafts/operation-tools/README.md": "03d5cc14e4092aef7c2ff66e79e45f160bc2a7f4",
+      "standards/yukkuri-library/drafts/operation-tools/preview_held.py": "539ad380cb03d123e9b105f866c7db10f7d25c52",
+      "standards/yukkuri-library/drafts/operation-tools/preview_icons.py": "f85111ce6042db41cc580861797d7248ea7142f8"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/props/operation-tools/manifest.json",
+    "kind": "manifest_files",
+    "blob": "acf5b7435cb7f1e310dcfb69a8966566195ea904",
+    "inputs_digest": "df464d35c17a45adcc07f8581747d6a44ee0c7e60835430d6947a3c5dff257c9",
+    "outputs_digest": "c6a3419145d40e772fa414276e3da954f979d1af988d853b4a5ad60e710848ca"
+  }
+}

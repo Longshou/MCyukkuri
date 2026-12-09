@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "source:art/props/body-marks/build.py",
+  "path": "art/props/body-marks/build.py",
+  "args": [],
+  "code": {
+    "art/props/body-marks/build.py": "d63c4f20286aa9f8e1d72507a31f86aa228a176c"
+  },
+  "inputs": {
+    "files": {
+      "art/props/body-marks/core_filling.py": "287f99736ded8c23b79fc9401421525499550907",
+      "art/props/body-marks/preview.py": "8a6b57067c0ff09f7788ae6e962aa29bfa001d88",
+      "art/props/body-marks/preview_injury.py": "dec7db3cadf7694f509ab6a6407571ac64338f53"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/props/body-marks/provenance.json",
+    "kind": "single_output",
+    "blob": "bac9538f6f00e5d3b610fa152d303c4f9461dfb8",
+    "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outputs_digest": "2171d3ba329f2a852ddab807b9bf76e87f229cda7d06706286f00174eb65e325"
+  }
+}

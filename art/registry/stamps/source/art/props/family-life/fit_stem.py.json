@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "source:art/props/family-life/fit_stem.py",
+  "path": "art/props/family-life/fit_stem.py",
+  "args": [],
+  "code": {
+    "art/props/family-life/fit_stem.py": "8cf8503ac680e0a9e167d2dcd56fb3488e73fee7",
+    "art/props/family-life/stem_growth.py": "c716303e87315024e2815b7e5b9058a7eae9d883",
+    "standards/yukkuri-library/motions/variants/lore/preview.py": "0db2baf59b689bae59897b489f6ba36e1d999e6d"
+  },
+  "inputs": {
+    "files": {
+      "art/props/family-life/README.md": "8b968120432c6b41936d5fcb91e5249e2d68143b",
+      "art/props/family-life/export_shed_stem.py": "7da352e94a4e4e1bc8dcdef209a186dda5c9835a",
+      "art/props/family-life/preview_stem.py": "062d7a1d70d2d94ecd3ec55682a17468239fdf35",
+      "art/props/family-life/provenance.json": "13f66bf73c8dc7deb7912fe3dba0ab10761022fd",
+      "art/props/family-life/render_growth.cjs": "2c442e5652d064cab2aa38de762e2d8c8ecc1418",
+      "art/props/family-life/shed-stem-provenance.json": "7a02e2571da073ba57a29a1c6175d5c46e9e2bb3",
+      "art/props/family-life/shed-stem.json": "d1229231231e6a5159a05b54d4b539eb4572b663",
+      "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5861b4b40154ea42e9afce5a7e968f800766cf02",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
+      "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "607f2be20a09944e2618a30769a97c2b722162f8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
+      "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7",
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa_bean.json": "519b58a706ed4dccb51a2ab09b6a2d7373ced234",
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa_face.json": "00182bfcb52a014e7abdc21287b121491c4d4d50",
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json": "fd4a23d7edf1f875f975243e8478053cbd88e061",
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa_sparse.json": "f919b926046df5555a9b81766de61831c7860396",
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json": "c3384817569f05d51ffc047db76838e74f24d4b7",
+      "src/main/resources/assets/mcyukkuri/yukkuri/myon.json": "1acd6cce1d482791fcd19fd6266d46b3f8ee1afa",
+      "src/main/resources/assets/mcyukkuri/yukkuri/myon_redeye.json": "ac9a483861946c05ebca4edf2c9158f95ec09b7e",
+      "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "12f27d4976d9a6238152f8e87a703df2f8c7372c",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "1a93584d30d3896a0fb4cb41c4783ccf21f00ddd",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_bean.json": "e56826b24ac0251e206a780845927270c62e92cf",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json": "754854050b07ccfbe797d9b46ff121e0b521d406",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json": "025af01dec5ac3f189f6ff0eea8ce3ca9a2195bb",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "11f9c0b0293a24cc172192503ec80c48ea4f5ac2",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
+      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "166867e40ef4b92f7b5b8e2e6e8cfd09ebeaae58",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "13f007667f797c628ab74a58f00f2affbba8b07a",
+      "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
+      "standards/yukkuri-v1/profiles/growth.json": "11eea7dd56c8f69dc2a949ab35df7f780da42a12"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "input_slices": {
+    "art/props/family-life/recipe.json#inputs": "c3b9b4675764192d268df3b4cf179d7bc3b69b63a6320a9e7ae4f2f634fce93a",
+    "standards/yukkuri-v1/components/common/stem.json#inputs": "cceb27f3f8318e44ee8c918c8a24dc53460590598d8abfe4f9281592858c5691"
+  },
+  "output_slices": {
+    "art/props/family-life/recipe.json#count_length_scale": "c0196168bdcd138c15e6e87abed7a0b53fa8739d671dd5756334a44f7b898ee0",
+    "standards/yukkuri-v1/components/common/stem.json#fit": "0b94c37a1116020c497427ec5b8e47a2c3a87cc323225b194f626ed7ebd23b85"
+  }
+}

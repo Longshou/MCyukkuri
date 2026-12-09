@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "id": "ecology-expressions",
+  "path": "scripts/export_ecology_expressions.py",
+  "args": [],
+  "code": {
+    "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
+    "scripts/check_face_parts.py": "371fc442e3a78233a89fabb6f1d47a72b1885c13",
+    "scripts/check_face_registry.py": "26a27a35eb51b4e4584df665642d55a1cf397d08",
+    "scripts/export_ecology_expressions.py": "42a465322ae5dd46586231ab829e95f740947ca3",
+    "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
+    "scripts/runtime_face_library.py": "85f5367e2b7a73416ad681c6dc3321648f326ec0",
+    "standards/yukkuri-library/character_appearance.py": "49b8c83fba34d58f9c0d834fc55bcc74ecfc7f60",
+    "standards/yukkuri-library/subspecies/predator/author_species.py": "50e01532f38c71ca3e9a5b495e6f1d84c6d39f41",
+    "standards/yukkuri-library/subspecies/predator/species_geometry.py": "2f817bc5bb618370204717ccfa50ca21ffdcb935",
+    "standards/yukkuri-library/tools/face_palette.py": "478172865dc7238fd0cf6c10002a12787c1b50b7"
+  },
+  "inputs": {
+    "buckets": {
+      "art/source/ecology/": "69680b9351a4816e8bf19e17806ec3b5b13795b30e14a30e6e07c970b6a09ec4",
+      "art/source/ecology/textures/alice/": "b255681f3b8e6b429a59a6e65e8026ff3abe5003854b5faad0c3a52312b417b3",
+      "art/source/ecology/textures/chen/": "368aaedb6004e74a5698d322c0a977862f9c703885cb602e10b42faa7cb9c135",
+      "art/source/ecology/textures/house_marisa/": "1987eff185a5770670fec239a41c70c271a65d9ae230cc9feecaeb05009c6478",
+      "art/source/ecology/textures/house_reimu/": "900e3505d8fcd0cfb842ae1da306bc473a7b0aea7cab56742e201e4969090bc1",
+      "art/source/ecology/textures/marisa/": "c4420679d807cd3762e0457bb0874cd3bc3e6cf09c1a4b7d329e96a3f14a06dc",
+      "art/source/ecology/textures/patchouli/": "00dbb390ee1ff9c65e5c54d5da4b0f60555c1da61534367616a030d6cc6b0836",
+      "art/source/ecology/textures/reimu/": "71af7f99f74df0cde3943e93f835d92c301d2451094109213ef6e7de59ce5750",
+      "art/source/remains/": "a5991c4a1917d31758abd3d4502ef288f31aa6092f33efcdfa0957eb4037ebf7",
+      "art/source/remains/shared/": "7adbb5819d9b17e031e3fd99f2837d473353623d537d9e30d217d72a7196508d",
+      "art/source/remains/textures/alice/": "c08d1048e5419e06f3a90785fb3f61cd54751e0d8b5271db316161b5521ddde9",
+      "art/source/remains/textures/chen/": "6d0f8dea514ee83944315c45a27c93949a3983db89452f169d079ae1b832dde4",
+      "art/source/remains/textures/flandre/": "63eeaa91e7bc379929bb3fc2741b02e6ce1f37b6909dbeba1067bcc929f3f53d",
+      "art/source/remains/textures/marisa/": "555ce224f4d8f7e6f3c8849c640a06638253ed8a1d4722c895dbfd02ee0025a9",
+      "art/source/remains/textures/marisa_tsumuri/": "82f8c29e7bf013f318be905e1f72936a280a335bdfa86b9f1b62bef39250c94b",
+      "art/source/remains/textures/patchouli/": "46d394b630ac6b4681f6442bab37ca9dd99f2a047ce4923ba54cded56487814e",
+      "art/source/remains/textures/reimu/": "0139d4a16796a38874a1fde8855c58e4c8b3959a6199cc333910fac26e52a432",
+      "art/source/remains/textures/reimu_deibu/": "b972023e55526833974790939d1fc5dd8cb63ec30f091a1dc68ee10857db9731",
+      "art/source/remains/textures/reimu_wasa/": "28fec76f288a1d34258c5b0c117937d9071929192a2d873e75846b56eb8a4900",
+      "art/source/remains/textures/reimu_wasa_deibu/": "1f94d7925af51e9c7cde986a3134198d085c7ab137c4200333b7542ce650a138",
+      "art/source/remains/textures/remilia/": "155fd658399c40acb34e12116a4331f6d27f70829f8d08f924d6ba2a7503e10e",
+      "scripts/": "fa5ddc98166bd2bcef1ea14cf0db451c61fccc65947483fe95e8720118f70913",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "258843ffb6c0619297dfc5f52e5cc9ebdac4adc84e3243c98c4d3821f3e88f38",
+      "standards/yukkuri-library/expressions/": "2571f31864eb0c9fb013c5caf4ced7fcfdefc1171ed83b1cd02b291fa7a507b5",
+      "standards/yukkuri-library/expressions/derived/": "8007a91d535aee1f1be9ee5bd8ece98276ba45d3bbd2b3ae7b250ea37f534c5c",
+      "standards/yukkuri-library/expressions/parts/": "7cc635199175f3a7d6791da9c002206cb2f71f961cee769c157eeb6df799c9fc",
+      "standards/yukkuri-library/expressions/presets/": "1a40ffea7be5cdb2b4c72df1633dd6044fd45e48a66058ea196793c600e1cf13",
+      "standards/yukkuri-library/expressions/thumbnails/": "28aeb8c2f4edee02236dad6369e9d5a9af505ad5677c5979e5104067e8c3a61f",
+      "standards/yukkuri-library/expressions/variants/dull/": "38efc6b9ff28d597662949781d1368717d2cde377b17b7bc0e55e23d7c985205"
+    }
+  },
+  "outputs": {
+    "buckets": {
+      "src/main/resources/assets/mcyukkuri/textures/": "a8c86b386bf26c9c83d99cb7b57ca4e3d616b467b0e47b37641c82da128433e5",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "91095986310fb8280f5396fb557ebae94b8236f6f833cb6143e6999e6f5c0808"
+    }
+  }
+}

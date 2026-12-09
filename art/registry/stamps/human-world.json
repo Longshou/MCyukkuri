@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": "human-world",
+  "path": "scripts/export_human_world.py",
+  "args": [],
+  "code": {
+    "art/props/badges/author_badges.py": "2e374f12a5906b4843822754e6742aee483b8735",
+    "art/structures/human-world/author_civic.py": "22ce2504c5701348fae56810f741102453e927f1",
+    "art/structures/human-world/author_exam_props.py": "10252d801f941b7dc344e9e015042624b28668b7",
+    "art/structures/human-world/author_factory.py": "5d8260e415fba032745edfdbae9af9a323e5d166",
+    "art/structures/human-world/author_furniture.py": "9725bae1446f4fd74874e876af1f75ec6b10ac48",
+    "art/structures/human-world/author_lots.py": "97306300a39042ed3b11d56620e9668e696b0ebd",
+    "art/structures/human-world/author_products.py": "3766053c7ec001684b33d9a9284993a3ed946c2d",
+    "art/structures/human-world/author_street.py": "23b863a7fb5f199b1fa412e24a11e96a0071c84d",
+    "art/structures/human-world/build.py": "6a9c2db81d42217368f5300a5bb3fe7ea70b4b6a",
+    "art/structures/human-world/check_structure.py": "05c17bb24d07c6f1d6a45d9e7a326755ad071b60",
+    "art/structures/human-world/check_town.py": "312d6762f9f1a964faf3ec4724b87d7ec541c1cd",
+    "art/structures/human-world/palette.py": "6dfa971da4c7a4d2513e14acddfde33b28193ff4",
+    "art/structures/human-world/town_pools.py": "2a951bebb24ea3b39433891d088a0b86f156ba4a",
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/export_human_world.py": "b9702c1c65b581dd8256f344ced354a736150fab",
+    "scripts/export_registry.py": "462ef7bdb985bd9b343bc491bdfa295d023628a9",
+    "scripts/furniture_placement.py": "35b56786f483ed905ddf62321f87b0a9f41ea2d7",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "src/main/java/io/github/longshou/mcyukkuri/client/HumanRenderer.java": "48cddadce7789f1ce073d91035207d4992efda1c",
+    "src/main/java/io/github/longshou/mcyukkuri/client/ProduceCrateRenderer.java": "a08a67d5ce0104bb6b134666e86e7a9e36e4bbbf",
+    "src/main/java/io/github/longshou/mcyukkuri/human/HumanBuildingStructure.java": "2557924f2f596ad7a9bae7a92a5111a412c07460",
+    "standards/yukkuri-library/tools/author_human_npcs.py": "5e01c1f0d2f0989354b293c0a760a539109ae8e0",
+    "standards/yukkuri-library/tools/author_staff_skins.py": "386cd0ce82bc66d2a90d72b957ced86f47cb01e9"
+  },
+  "inputs": {
+    "files": {
+      "art/structures/human-world/README.md": "481a2419ea320579ade183d578f921a515268b43",
+      "art/structures/human-world/preview_civic.py": "f57fe9eee135c0c4c3ecee113086264287c3ccba",
+      "art/structures/human-world/preview_factory.py": "e1916e8c1eece886c73bdd6c1230ba5408296c79",
+      "art/structures/human-world/preview_furniture.py": "13ed290b8e4ec6bf6228b2694721574f0fb004cc",
+      "art/structures/human-world/preview_lots.py": "cd9c86c688e994591d0c1b8ee9b63b0c05e22d5b",
+      "art/structures/human-world/preview_shop.py": "728acb147da5ec92ac8fc6020263d38315177a80",
+      "art/structures/human-world/preview_street.py": "a740221af071b49e444ffd07a1ebff65b4946565",
+      "art/structures/human-world/preview_stress_room.py": "d15ebe4d03dd9efda46a9122c87de75d35f74f10",
+      "art/structures/human-world/verify_factory_pipelines.py": "9e6b16b99507e2e5ff8a4a5b7b729ae9889d4080"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/structures/human-world/exports.json",
+    "kind": "human_world",
+    "blob": "e935c0b9d9846f5a919ae669bec08aba548389f9",
+    "inputs_digest": "04851ac2ef6277062b3559e5f5340528dbdc292f3effe2e9afe4094eb3707bfa",
+    "outputs_digest": "201e1d32106ac4ff7d792b9338606f1d94b1b13902e61f681db7886b52e30ef1"
+  }
+}

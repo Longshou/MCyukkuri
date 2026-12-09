@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "living-assets",
+  "path": "scripts/export_living_assets.py",
+  "args": [],
+  "code": {
+    "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/check_face_parts.py": "371fc442e3a78233a89fabb6f1d47a72b1885c13",
+    "scripts/check_face_registry.py": "26a27a35eb51b4e4584df665642d55a1cf397d08",
+    "scripts/export_ecology_expressions.py": "42a465322ae5dd46586231ab829e95f740947ca3",
+    "scripts/export_living_assets.py": "b70be46266b5b3dca4ba585ab5541c9fa28a4436",
+    "scripts/export_peripheral_assets.py": "501ee7b811ff0b9cbce9d8e79adbcbd422717e05",
+    "scripts/export_rounded_runtime.py": "5bf3e7f81a98b076c0bfdcb7c017928abed72bbf",
+    "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
+    "scripts/runtime_face_library.py": "85f5367e2b7a73416ad681c6dc3321648f326ec0",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/block-props/kit.py": "f930ce1a25aca48a3019fac9924a0033e93f3319",
+    "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "b7925def509a65461b1a801b96ed16197f320e6e",
+    "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
+  },
+  "inputs": {
+    "files": {
+      "art/props/care-facilities/README.md": "c48b98686c3bb34660acfe8251014a874b8bd6ad"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/props/care-facilities/provenance.json",
+    "kind": "provenance",
+    "blob": "38196029aac8240baa07298f53478fdff7df69d1",
+    "inputs_digest": "38f73655c3e2d4aa70f09c3140e2b6035ea442857ec182089cb6e8a908409276",
+    "outputs_digest": "b9149537396ba1b47e79e24423861f6862dc864847210581dc45e04a9cf596b4"
+  }
+}

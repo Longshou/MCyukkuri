@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "id": "factory-art",
+  "path": "scripts/export_factory_art.py",
+  "args": [],
+  "code": {
+    "art/props/factory-items/build.py": "43604c7badf4fa4f14cdee34d27feaa3a9fb70fb",
+    "art/props/factory-machines/build.py": "ceb6f20036185b00e4cd0f510d499c758532b9a3",
+    "art/structures/human-world/author_factory.py": "5d8260e415fba032745edfdbae9af9a323e5d166",
+    "art/structures/human-world/author_street.py": "23b863a7fb5f199b1fa412e24a11e96a0071c84d",
+    "art/structures/human-world/build.py": "6a9c2db81d42217368f5300a5bb3fe7ea70b4b6a",
+    "art/structures/human-world/check_structure.py": "05c17bb24d07c6f1d6a45d9e7a326755ad071b60",
+    "art/structures/human-world/palette.py": "6dfa971da4c7a4d2513e14acddfde33b28193ff4",
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/export_factory_art.py": "d008c58ce7693ba8e7825af550c809c800a94b38",
+    "scripts/furniture_placement.py": "35b56786f483ed905ddf62321f87b0a9f41ea2d7",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "b7925def509a65461b1a801b96ed16197f320e6e",
+    "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
+  },
+  "inputs": {
+    "files": {
+      "art/props/factory-items/README.md": "07b99c51b6e726dc2d432148fc5b1cdf6572bc19",
+      "art/props/factory-machines/README.md": "ac4192fe1f82f00063a827e3dfed2751007bb671"
+    }
+  },
+  "outputs": {
+    "buckets": {
+      "art/props/factory-items/": "16f6d976e81f7958b26e28c6312d2ba0cf0b940bd15bc9aae1c050ceff5b98be",
+      "art/props/factory-items/snapshots/": "142a22417686d8a678caa70c235436318fca37e9944451628960c9e26fdb64d1",
+      "art/props/factory-machines/": "f63dc22b65bfc8db596709d4b9b921de813449a7577253c1d5539a5b6117ae12",
+      "art/props/factory-machines/textures/": "4b3513ddeacafa6dec365777aa24c951645f4006c57ea03e2e271524a89405c0",
+      "art/structures/human-world/": "0e502fc2f8030afa89c0125b8cfaa4374999c5eede5eb3ab201f0a6210113e77",
+      "src/main/resources/assets/mcyukkuri/blockstates/": "28a748d6db4ad145fd052a9ac86df4ef988cad68575c246bf9d0a28fd57dccca",
+      "src/main/resources/assets/mcyukkuri/models/": "69c35264f169082e1f18882928e0d1a0b7160cea11e38657e3735fc3faa72a06",
+      "src/main/resources/assets/mcyukkuri/textures/": "6b8e27dc9cc70416ee7b81ba33c464090eb0708b39f6263a92a0725d41c3fc15",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/": "964ce8aa2526a5b575675491a5d1d9b98234f3860b7cf3bfc8b06c253f8d2724",
+      "src/main/resources/data/mcyukkuri/loot_table/": "3394f3798826e631fb10364618372f589e9db79bd6e1ead72445da0045b59066",
+      "src/main/resources/data/mcyukkuri/structure/": "ff92c8bff3aadda5a0d7041b2367b578d46e899b98cdcf6a26b78238a311350d"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "source:art/props/junk-headwear/build.py",
+  "path": "art/props/junk-headwear/build.py",
+  "args": [],
+  "code": {
+    "art/props/junk-headwear/build.py": "3bb781796ff0a9a6c7b92194d3d42bcecaeecacd",
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/placement_fit.py": "4c481f1df7285f6dcf14caa40ed5f632b0b14ce2",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978"
+  },
+  "inputs": {
+    "files": {
+      "art/props/junk-headwear/README.md": "810e27a9bed1b32ed547e519601901fcb5e9e443",
+      "art/props/junk-headwear/sheets.py": "72cc2d815b9ac5eb583093fc15cd91fa4360b6e5",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5861b4b40154ea42e9afce5a7e968f800766cf02"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/props/junk-headwear/provenance.json",
+    "kind": "provenance",
+    "blob": "c30bea22b3c5ee5464cd3cf27c77be500603dcf0",
+    "inputs_digest": "3fc366b44f88723733d6d09bee58fdd97c37999918f08929b499dfb1c47b40db",
+    "outputs_digest": "118480e958d9227e3891ff53cf9bdb8039df7be259d532e6e60e45eb12b5a6c4"
+  }
+}

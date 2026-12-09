@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "wound-surfaces",
+  "path": "scripts/export_wound_surfaces.cjs",
+  "args": [],
+  "code": {
+    "art/props/body-wounds/selected/wound-surface.js": "2050e0c26d5a613a1a2450d7c9b2ae814985529e",
+    "scripts/export_wound_surfaces.cjs": "09e4f09ad893d414e839ab39d164c47ab7b31e26",
+    "scripts/rounded_wound_surface.cjs": "35bb363fcb239ea2e96d7d2034615fa6360a7467"
+  },
+  "inputs": {
+    "buckets": {
+      "art/props/body-wounds/": "4973cc0979c6b039301f96978489eda7f95a2c1d102666981043393911a3064a",
+      "art/source/standard-runtime/": "6ab5de111c6f8c49f809cb675d40283f77edbb25863b82f388b4a181569e8939",
+      "art/source/standard-runtime/alice/": "4e02ce5883e64511954e0eb6d480935e55fa0744a4c1dc917fd48df0d4753616",
+      "art/source/standard-runtime/alice/textures/": "991f52939be8dc2dca34098ee3cdc0f7ff8f91af3cec2fa69fb22273e1ab2272",
+      "art/source/standard-runtime/carry-motion/": "43780878f9576d3929c634935605c132b67ea94560e9cb8137f1e357a4637e61",
+      "art/source/standard-runtime/chen/": "2669ec75b0de37dcbe36c34a0cad938b6a05c2f395a09faa66effd325942ed78",
+      "art/source/standard-runtime/chen/textures/": "051eedd68081004c6643a654da210a2230e6cf29423af09b470cd6bb35ffc453",
+      "art/source/standard-runtime/face-motion/": "4c77d990fad86a73893b5bfe7007cbb711a193191afbe0f8e22ca9d2f56f8f3e",
+      "art/source/standard-runtime/flandre/": "43854ff78fa9a81e1aa93bb941eb79335c5051df778761312f114de7cb5339df",
+      "art/source/standard-runtime/flandre/textures/": "edb1f93aadd4ff5ba28cb57b3e5aed1073308616545939ac3f85ae43cdaf2ef2",
+      "art/source/standard-runtime/house_marisa/": "73a73b69a69f6cb0365976bd0cd48b736b06d75c4ccb21c1a621c0c9f62d90ab",
+      "art/source/standard-runtime/house_marisa/textures/": "61c6e5bd09b3b502e98fc0931cc8c88ffcc2f0d4c2d6458d8905e5cb5f8a83e4",
+      "art/source/standard-runtime/house_reimu/": "71ea3884be5d72b95e7fc8ab4cc6ec576c3853461cc1d4c4aeeb4d893d8978a8",
+      "art/source/standard-runtime/house_reimu/textures/": "044e95511790e1b59c2f79110d1a9d90d6818c61107dc800edfca2594f073d50",
+      "art/source/standard-runtime/marisa/": "88bf656f85963659a59b48fa1555058f2bbade557800b2e4da48729915da87ad",
+      "art/source/standard-runtime/marisa/textures/": "9584e4248e7a5dbab1422734c38981450d4f4ee2b0660e76bd2f57de3f66fb81",
+      "art/source/standard-runtime/patchouli/": "639af929e47ebed042faba7be69f4bb950f6edf4d3023fa4fa42ceb2ed17dcdf",
+      "art/source/standard-runtime/patchouli/textures/": "249a0564ab059d8e352629e5c0ad1e98bd2c8a3f58878bf138a3179bd4d0e58b",
+      "art/source/standard-runtime/reimu/": "67940a799caeb315e03a9fa11c536b02dd615e453965a606b0da7c9f097fe96a",
+      "art/source/standard-runtime/reimu/textures/": "5fc7d032404ac5dcdcada2d1f5877c471819ae25d5c99162b97b7e3c97079608",
+      "art/source/standard-runtime/remilia/": "a4e895035a75ace42a07c5993e79414965e4c7a9c771380eb970159d593ef0a9",
+      "art/source/standard-runtime/remilia/textures/": "9b31ddf939b72e97a24b7f9b1b7bc9c7349804b2473856f8385e720e6b0967d8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "73203962e4b85bbec841be6e6af5390286e72636257759a538551b2b13948bfa",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4afb737e0c9bf8feca5655bbe24e4533dcc0f7159e2b55c9eaf03d305aa02b9b",
+      "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/props/body-wounds/provenance.json",
+    "kind": "body_wounds",
+    "blob": "18f2c0b02062bdd33222433bbfa9870a6ea2de6a",
+    "inputs_digest": "ecfa3cbf70fce26f340ee92a1e99a19c1cea7e902496a64e22bb0b695cc6eaf1",
+    "outputs_digest": "e280b47e0f0c33cd51c789ae8721a80cbac4978b68fb0b327734d8c37c5ada58"
+  }
+}

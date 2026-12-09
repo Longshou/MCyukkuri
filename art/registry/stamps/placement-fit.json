@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "placement-fit",
+  "path": "scripts/export_placement_fit.cjs",
+  "args": [],
+  "code": {
+    "scripts/export_placement_fit.cjs": "6a72e16831c09df8d8b7ea86ee2763d8e777d746",
+    "standards/yukkuri-library/presentation/placement-fit/author.cjs": "742f9cded575339a93c90df414f901ff81e777a4"
+  },
+  "inputs": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5861b4b40154ea42e9afce5a7e968f800766cf02",
+      "standards/yukkuri-library/presentation/placement-fit/README.md": "2dbf786a292d614b46738e42c7e6ca89f8179c6b",
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3",
+      "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/source/placement-fit/manifest.json",
+    "kind": "placement_fit",
+    "blob": "c8d14a48f80861aa12038a10392a52eb706f4380",
+    "inputs_digest": "df464d35c17a45adcc07f8581747d6a44ee0c7e60835430d6947a3c5dff257c9",
+    "outputs_digest": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216"
+  }
+}

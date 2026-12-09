@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "face-layer-lint",
+  "path": "scripts/check_face_layers.py",
+  "args": [
+    "--check"
+  ],
+  "code": {
+    "scripts/check_face_layers.py": "e4e76612e17b1941722268502ea0f686745ca251",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java": "fba8bbea50ee4bdf623df99882e5f8e7bfe10d6c"
+  },
+  "inputs": {
+    "buckets": {
+      "src/main/resources/assets/mcyukkuri/textures/": "915821a729f83a138184096577d98fc1ee5384afb82bbd30516ed11dcfdc4115",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "258843ffb6c0619297dfc5f52e5cc9ebdac4adc84e3243c98c4d3821f3e88f38",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "91095986310fb8280f5396fb557ebae94b8236f6f833cb6143e6999e6f5c0808"
+    }
+  },
+  "outputs": {
+    "files": {}
+  }
+}

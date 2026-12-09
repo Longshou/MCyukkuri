@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/drafts/care-expansion/build.py",
+  "path": "standards/yukkuri-library/drafts/care-expansion/build.py",
+  "args": [],
+  "code": {
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/block-props/kit.py": "f930ce1a25aca48a3019fac9924a0033e93f3319",
+    "standards/yukkuri-library/drafts/care-expansion/build.py": "f48ddd9eae703b591929156acd110ee2bb5dabc1",
+    "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
+    "standards/yukkuri-library/drafts/care-props/shapes.py": "84db367e89b2904ef6482fd2f18a6902a7529ba1",
+    "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
+    "standards/yukkuri-library/drafts/care-props/toys.py": "8d4b66e822e001e8b02f52559757b89bc861e033",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "b7925def509a65461b1a801b96ed16197f320e6e",
+    "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
+  },
+  "inputs": {
+    "buckets": {
+      "art/props/": "3ce4a5e72a68ded7adab96d5e541e6ddb201033acfbc0d1c92b3651a44215788",
+      "art/props/item-icons/": "ff3f29d699376642cb76133164eb96089fd20b5c688040f011e737e60c36881d",
+      "standards/yukkuri-library/drafts/block-props/": "7e9165f47e1b38d33cd507a000b1a1ce51ab68b8a9d82df68a54c34cdc2f758e",
+      "standards/yukkuri-library/drafts/care-expansion/": "7b66dcfecabd416a01ff2a032d02fdaa38cb8f857e83d71b9f1a3693c0605aec",
+      "standards/yukkuri-library/drafts/care-props/": "c12d894f7e0d5d918b4e0e376ea666d17a84a1288c9fd6f6bad7fc5bca27dc9f",
+      "standards/yukkuri-library/drafts/item-icons/": "4dfcb0c8c1d84b616d92cc82a9e3a5146233281e544bb8abda9550cb426a8bcf"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/props/care-expansion/manifest.json",
+    "kind": "manifest_files",
+    "blob": "0e809e26454388ca0422693500e0b7d52e03c0cc",
+    "inputs_digest": "218058bf4e17c0552204474cb085b9a4716f37ebcbf81b229c84e22975f4e8cc",
+    "outputs_digest": "c97f53ef1cf7b15dd0e049abf040b47f732aa82a2758dcedc12cbc11d91299c3"
+  }
+}

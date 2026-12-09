@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py",
+  "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py",
+  "args": [],
+  "code": {
+    "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/author.cjs": "a8ab024156f7c69595b08c9def7332e78afa74f4",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json": "b37e56ee9c3bc9fade3593a308e91c78e880263f",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py": "009217b11d2cf8ec058649cc38dd52ce7b034a9f",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/sources.json": "92ef2f025cf2522a6f30f6db7dead8fb4e796c43",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.cjs": "62d48ec622cd9a57d9454414fadbd6c8b14c1b80",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.json": "5eb85f789f7722ae3dfac4e2433abad5174f52c2",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/thermal.cjs": "84e912154992aeb625f82b290a3955395579fd62"
+  },
+  "inputs": {
+    "buckets": {
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "258843ffb6c0619297dfc5f52e5cc9ebdac4adc84e3243c98c4d3821f3e88f38",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216",
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "8669ae2f6a41b3ffd6b2703dde26cdc0eb1cff832240e6f12f9bc8cfa5f81ccf",
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "c2d0193ea0ba6e927f8b01749e1e0dcd3cea608b0657c979dba76cd2573230fd"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/source/hair-wounds/manifest.json",
+    "kind": "manifest_files",
+    "blob": "82c343e9713a8c1de54a94eb8d0217474239d9eb",
+    "inputs_digest": "621558e06d563514794f6566a8d9c66f97c7c2092a00555a72b0adec11b60a7a",
+    "outputs_digest": "cd4dad9b3398d1feba3447e8bbb10c0b4a00b406c90e06f602c3b835d0d60d2d"
+  }
+}

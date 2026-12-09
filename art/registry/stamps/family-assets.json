@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "family-assets",
+  "path": "scripts/export_family_assets.py",
+  "args": [],
+  "code": {
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/export_family_assets.py": "c22d158d1078d58ad7d16895ebae85f82c8f0888",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a"
+  },
+  "inputs": {
+    "files": {
+      "art/props/family-life/README.md": "8b968120432c6b41936d5fcb91e5249e2d68143b",
+      "art/props/family-life/export_shed_stem.py": "7da352e94a4e4e1bc8dcdef209a186dda5c9835a",
+      "art/props/family-life/fit_stem.py": "8cf8503ac680e0a9e167d2dcd56fb3488e73fee7",
+      "art/props/family-life/preview_stem.py": "062d7a1d70d2d94ecd3ec55682a17468239fdf35",
+      "art/props/family-life/render_growth.cjs": "2c442e5652d064cab2aa38de762e2d8c8ecc1418",
+      "art/props/family-life/shed-stem-provenance.json": "7a02e2571da073ba57a29a1c6175d5c46e9e2bb3",
+      "art/props/family-life/shed-stem.json": "d1229231231e6a5159a05b54d4b539eb4572b663",
+      "art/props/family-life/stem_growth.py": "c716303e87315024e2815b7e5b9058a7eae9d883",
+      "standards/yukkuri-library/motions/procedural/catalog.js": "2977bb07dc013fedbd3cc293ae92463ffac090de",
+      "standards/yukkuri-library/motions/procedural/index.json": "be2788b10529f4fb049e5fe4a5b9782ccedbfe71",
+      "standards/yukkuri-library/motions/procedural/packages/18efffb79da7c8b1c311.zip": "4348bc1602503786cf2b8ce69051f916571701e3",
+      "standards/yukkuri-library/motions/procedural/packages/7a393afd9041c10d410f.zip": "76b698efff263e09ee0b85d12a1a3200ac9d94ac"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/props/family-life/provenance.json",
+    "kind": "provenance",
+    "blob": "13f66bf73c8dc7deb7912fe3dba0ab10761022fd",
+    "inputs_digest": "e8265c42b1e1728d8997f890486bd957a9ffe2e57f6160d0af54ce480c9d33bf",
+    "outputs_digest": "8a1ee99329c74eb5ca98f7571f1ba565bab3eab44531aa4fe8c77fba0ae2edba"
+  }
+}

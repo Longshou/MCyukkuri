@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py",
+  "path": "standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py",
+  "args": [],
+  "code": {
+    "scripts/placement_fit.py": "4c481f1df7285f6dcf14caa40ed5f632b0b14ce2",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py": "ee62431e8192b021da0ad99735461adb3e4b2703",
+    "standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "7bfebab7f5ee85a72745ec402c8ef424f4c1ffbd",
+    "standards/yukkuri-library/interactions/aquatic-marisa-hat/layout.py": "6eb01582d4057100f1250ec7160d820da2d67312",
+    "standards/yukkuri-library/interactions/aquatic-marisa-hat/preview.py": "b71b57c5df2af7dbeb83f47a22eae42612791737",
+    "standards/yukkuri-library/interactions/aquatic-marisa-hat/scene.py": "9189c240bcddd020bcba4976ee0757b084fca495",
+    "standards/yukkuri-library/motions/variants/lore/preview.py": "0db2baf59b689bae59897b489f6ba36e1d999e6d"
+  },
+  "inputs": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
+      "standards/yukkuri-library/interactions/aquatic-marisa-hat/README.md": "36a0bb1cb28635749d6faa62e4fc4f7be06348d1",
+      "standards/yukkuri-library/interactions/aquatic-marisa-hat/food_layer.png": "aa4ed1680ceb10238ddcf329289e4ba5d782a08f",
+      "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "8abad30b23b1c12a916809c050311fea4762fcdc",
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3"
+    }
+  },
+  "outputs": {
+    "files": {
+      "standards/yukkuri-library/interactions/aquatic-marisa-hat/geometry.json": "cbca03fcf9613062618d7fda58c6146abce06a8c"
+    }
+  }
+}

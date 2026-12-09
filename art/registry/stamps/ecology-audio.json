@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "ecology-audio",
+  "path": "scripts/build_ecology_audio.py",
+  "args": [],
+  "code": {
+    "scripts/aquestalk_prosody.py": "bf16736a678b3cb14fc50b53bb84d71135097997",
+    "scripts/build_aquestalk_dialogue.py": "c5a86f4a1730be88932119735b1a272e8d01aa95",
+    "scripts/build_ecology_audio.py": "da8543562a595f51a4915fe22b468d93e5be9581"
+  },
+  "inputs": {
+    "files": {
+      "art/audio/ecology/README.md": "d782eab262d9ee56bf6272049530210994ce5d28",
+      "art/audio/ecology/recipe.json": "323bfe2d954c08b9c54077c4e2f99492ac1204df"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/audio/ecology/manifest.json",
+    "kind": "ecology_audio",
+    "blob": "e62d7d708858aa9e982a00ae60f5b84fbcdd98ca",
+    "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outputs_digest": "45339859cfa221589aa71a11d08ff411a5757d87c04aa2b7e32a829885a1c6ab"
+  },
+  "output_slices": {
+    "src/main/resources/assets/mcyukkuri/sounds.json": "cb85f3ff03716d3331c45beac08dc8b30da3a3e6a5541143db1b9c8fedf4ad32"
+  }
+}

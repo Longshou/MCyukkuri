@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/emotes/emotes.py",
+  "path": "standards/yukkuri-library/emotes/emotes.py",
+  "args": [],
+  "code": {
+    "standards/yukkuri-library/emotes/emotes.py": "506c5704004ab1c338dfd5171d8fb91344f5f404"
+  },
+  "inputs": {
+    "files": {
+      "standards/yukkuri-library/emotes/preview.py": "f90c71efebc2938d49fd51721e485e86234a2083"
+    }
+  },
+  "outputs": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/textures/emote/atlas.png": "055469f5474b232d5a9d092cd01f528d31d24b56",
+      "src/main/resources/assets/mcyukkuri/textures/emote/emotes.json": "60eca74d7a83571fd980ef4a7df0b26846498a58",
+      "standards/yukkuri-library/emotes/assembled/anger.png": "39c43476e73a074c5f3eb21624a803adafb7a59d",
+      "standards/yukkuri-library/emotes/assembled/atlas.png": "055469f5474b232d5a9d092cd01f528d31d24b56",
+      "standards/yukkuri-library/emotes/assembled/emotes.json": "60eca74d7a83571fd980ef4a7df0b26846498a58",
+      "standards/yukkuri-library/emotes/assembled/exclaim.png": "04b73ccd33cd32f6cad3151727aaf64c41500df3",
+      "standards/yukkuri-library/emotes/assembled/gloom.png": "c5fedcac272a509114357168f08e1fd80fa8f2b7",
+      "standards/yukkuri-library/emotes/assembled/heart.png": "d880cd4d2ffc31f7cafcdff5fce839bfe39ad41c",
+      "standards/yukkuri-library/emotes/assembled/note.png": "1a4b76623ea621dc08f0b94f06a0cf4f3e1bba07",
+      "standards/yukkuri-library/emotes/assembled/question.png": "804a223a4588eb2cc8907d2bbeddaf3f2372ac81",
+      "standards/yukkuri-library/emotes/assembled/shiver.png": "cc3382f137172877e0d019d824c62ae78a937218",
+      "standards/yukkuri-library/emotes/assembled/sweat.png": "5faccea7bb858fb58671eae55a070677cca85495",
+      "standards/yukkuri-library/emotes/assembled/zzz.png": "008a5918bcbbe6f6f06151c0b1fbcd87e7d41f59"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/ecology/house-nest/build.py",
+  "path": "standards/yukkuri-library/ecology/house-nest/build.py",
+  "args": [],
+  "code": {
+    "standards/yukkuri-library/ecology/house-nest/build.py": "66638b8d3ca595c6f0e925b1a34a32c6599439ec"
+  },
+  "inputs": {
+    "files": {
+      "art/props/runtime-peripheral/selected/house_egg/house_egg.bbmodel": "a660a7eef2b8094b7addf98eee6946b552c62e2e",
+      "standards/yukkuri-library/ecology/house-nest/README.md": "b01be2a85fa407e7f6323ed2d4ee96ca4cdf8b87",
+      "standards/yukkuri-library/ecology/house-nest/check_egg_fit.py": "2b8f083378c9903ec74d562bdd0dd1091dbccb4f",
+      "standards/yukkuri-library/ecology/house-nest/demo.html": "c5325af6b8aed0728c8d9b70c83440e866c075c9",
+      "standards/yukkuri-library/ecology/house-nest/gait_metrics.cjs": "62bac6414913673b0611a0134131196432d0a97a",
+      "standards/yukkuri-library/ecology/house-nest/render_demo.py": "bb9a70e3f28c6816bf028c7b06e49dc6480a8729",
+      "standards/yukkuri-library/ecology/house-nest/render_gait.py": "10aa884e7d855a8e0e5a6be37faedee8aa21d2fa",
+      "standards/yukkuri-library/ecology/house-nest/render_preview.py": "0eb571f81f78e5c95d53ed1188afde0369308a1a",
+      "standards/yukkuri-library/ecology/house-nest/render_scene.cjs": "cc958d628a8c68abb200a11e80774cc5deeca659",
+      "standards/yukkuri-library/ecology/house-nest/render_supplies.py": "5683bfdaaf724bfd145157684acb00f7fbc3e7e7"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/source/house-ecology/manifest.json",
+    "kind": "provenance",
+    "blob": "9de254983b80b9cf5db2b12b98dd873d37b01acf",
+    "inputs_digest": "b7babe6b19229c5708da2948dbc724da713ee9dd932485bc245b21e88996cdb6",
+    "outputs_digest": "9ee5f787105c9550518adb080623ba39eec6ac0027723e2b569179155a0e9790"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "presentation-literal",
+  "path": "scripts/check_architecture.py",
+  "args": [
+    "--only",
+    "presentation-literal",
+    "--check"
+  ],
+  "code": {
+    "scripts/check_architecture.py": "ec6aec49ebb1dc69d5c053a395569e54158ff617",
+    "scripts/check_face_fit.py": "9d0f888d303068c9cb7194d6736d7a5b70826d30",
+    "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
+    "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "fdf16173093a2b28e65e89c4a87cff8f009dc6c8",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "c9a96eaf09da36d1c163d598ad54b260702ab86e"
+  },
+  "inputs": {
+    "buckets": {
+      "scripts/": "d84e7de72043bbe6dc433ca7392198aad6bd29189fa968e35b01ec1bfcafb911",
+      "src/main/java/io/github/longshou/": "1ddca7cc717cbec7686bff8fed69e28e93b9467f8bd1ec851bf471326f5b00d3"
+    }
+  },
+  "outputs": {
+    "files": {}
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "subspecies",
+  "path": "scripts/export_subspecies.py",
+  "args": [
+    "--textures-only"
+  ],
+  "code": {
+    "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
+    "scripts/check_face_parts.py": "371fc442e3a78233a89fabb6f1d47a72b1885c13",
+    "scripts/check_face_registry.py": "26a27a35eb51b4e4584df665642d55a1cf397d08",
+    "scripts/export_ecology_expressions.py": "42a465322ae5dd46586231ab829e95f740947ca3",
+    "scripts/export_subspecies.py": "dcae56c0f4e122090ba808556c16c5949cd1139f",
+    "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
+    "scripts/runtime_face_library.py": "85f5367e2b7a73416ad681c6dc3321648f326ec0",
+    "standards/yukkuri-library/subspecies/deficient/bean_face.py": "cd63ee2acb03620ba851abb0160ae67ec71d18f8",
+    "standards/yukkuri-library/subspecies/deficient/bean_hair.py": "29726e4fd52fc773d61d270c88f8c861849a2bd3"
+  },
+  "inputs": {
+    "buckets": {
+      "standards/yukkuri-library/subspecies/deficient/": "e80f27f72723d1513f6e0d4bcf1c8f49c912a7d41b045c03ba63a1a5b30d21f6",
+      "standards/yukkuri-library/subspecies/deficient/assembled/marisa_bean/": "70510da63227f0e27b79ae5ea61ce1ddffa7cc40613e3413bc93a5a6d3cdaa71",
+      "standards/yukkuri-library/subspecies/deficient/assembled/marisa_face/": "34db8f63d8d7882418fb4f48cabb4583af44d9fac46be1a7369922cd04619b17",
+      "standards/yukkuri-library/subspecies/deficient/assembled/marisa_sparse/": "65e3ad2f8b2267e4803883a7418976aaee38e5deaf2787c98d040386de4c96ee",
+      "standards/yukkuri-library/subspecies/deficient/assembled/reimu_bean/": "f93bba781d2585584ad0c6e8ce4d2041c6b30384c1d1986173a849f0cc2e88a5",
+      "standards/yukkuri-library/subspecies/deficient/assembled/reimu_face/": "d86d6994b0ecc6b5b1774005758747f541c85ae6a4ed66ae232f1e8db3402c59",
+      "standards/yukkuri-library/subspecies/deficient/assembled/reimu_sparse/": "607f36de121eb85240fcd1fabf50ff9cafa52bf709394e123e350f58142fc7df",
+      "standards/yukkuri-library/subspecies/deficient/rounded-marisa/": "4eaf3fc5871a638c05701cd6be0c211131b4a52371d5315698c1a1b15332b11f",
+      "standards/yukkuri-library/subspecies/deficient/rounded-marisa/inputs/": "1dd452e50fac3b833a309e1ff6b4611af1db6ef7941e7720206602e2d651242e",
+      "standards/yukkuri-library/subspecies/deficient/rounded-reimu/": "23f2e927f00b9e9510e64799e99976e4a73167200ff44195c68e00918fe5530a",
+      "standards/yukkuri-library/subspecies/deficient/rounded-reimu/inputs/": "91183fccb4e5993383026a21316ba3886ea9150ddf48f7b8a39a90027e09d417"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/source/subspecies-runtime/manifest.json",
+    "kind": "subspecies_textures",
+    "blob": "72eba3a22be9b162d30705a12ec4a7e54fe8acba",
+    "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outputs_digest": "7b7fb8d32dc06fb5c2d91d47d96e1bd62d2c9520cccc4aa90faa44d8391da1ba"
+  }
+}

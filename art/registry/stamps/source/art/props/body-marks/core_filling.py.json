@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "source:art/props/body-marks/core_filling.py",
+  "path": "art/props/body-marks/core_filling.py",
+  "args": [],
+  "code": {
+    "art/props/body-marks/core_filling.py": "287f99736ded8c23b79fc9401421525499550907",
+    "standards/yukkuri-library/expressions/derived/faces.py": "5e144fde14dd167543afa016747064f882d2c1a4",
+    "standards/yukkuri-library/tools/face_palette.py": "478172865dc7238fd0cf6c10002a12787c1b50b7"
+  },
+  "inputs": {
+    "files": {
+      "art/props/body-marks/build.py": "d63c4f20286aa9f8e1d72507a31f86aa228a176c",
+      "art/props/body-marks/preview.py": "8a6b57067c0ff09f7788ae6e962aa29bfa001d88",
+      "art/props/body-marks/preview_injury.py": "dec7db3cadf7694f509ab6a6407571ac64338f53",
+      "art/props/body-marks/provenance.json": "bac9538f6f00e5d3b610fa152d303c4f9461dfb8",
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json": "b37e56ee9c3bc9fade3593a308e91c78e880263f"
+    }
+  },
+  "outputs": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/textures/effects/leak_splat.png": "672323c96c3ebb9ab80c8892c2293d3039a03bfd",
+      "src/main/resources/assets/mcyukkuri/textures/props/core_filling.png": "9b933771e93477990ded16e290ade7f6593de9e5",
+      "src/main/resources/assets/mcyukkuri/textures/props/core_filling_black_bean.png": "8eb6e5428fe5e9f5d44920eeaf7c8d380e645c5e",
+      "src/main/resources/assets/mcyukkuri/textures/props/core_filling_chocolate.png": "73c6982500a2c202b95a9c32d51231a76d9a4d27",
+      "src/main/resources/assets/mcyukkuri/textures/props/core_filling_cream.png": "5431be2ab78dbff7e02071f2c926200d9e5cb062",
+      "src/main/resources/assets/mcyukkuri/textures/props/core_filling_custard.png": "51cac6f16f10d340c0979e12f33c03cd0e78ee9d",
+      "src/main/resources/assets/mcyukkuri/textures/props/core_filling_generic.png": "9b933771e93477990ded16e290ade7f6593de9e5",
+      "src/main/resources/assets/mcyukkuri/textures/props/core_filling_meat_bun.png": "c7533f6277e89da3c6f56fc3d98880ff8b3ace45",
+      "src/main/resources/assets/mcyukkuri/textures/props/core_filling_red_bean.png": "e6531e15b10416a1c271e975115690049a69c701",
+      "src/main/resources/assets/mcyukkuri/textures/props/core_filling_white_chocolate.png": "ae1b6553c4f89f3db1529b8c4cb307f30902597d",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/body-index.json": "58a4ba1fed76278dc456a2627489c721689657f1",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/core_filling.json": "e87fab825b269d59a8c930eba8ee8b076b66d0c9"
+    }
+  }
+}

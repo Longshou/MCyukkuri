@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "predator-assets",
+  "path": "scripts/export_predator_assets.py",
+  "args": [],
+  "code": {
+    "scripts/export_predator_assets.py": "c9d7d4c920e97fe2b4ddf52ff06da215ddb3c3ea",
+    "scripts/export_registry.py": "462ef7bdb985bd9b343bc491bdfa295d023628a9",
+    "standards/yukkuri-library/subspecies/predator/author_species.py": "50e01532f38c71ca3e9a5b495e6f1d84c6d39f41",
+    "standards/yukkuri-library/subspecies/predator/species_geometry.py": "2f817bc5bb618370204717ccfa50ca21ffdcb935"
+  },
+  "inputs": {
+    "buckets": {
+      "standards/yukkuri-library/subspecies/predator/": "d6ef8c817d0b111897d587119075d0eef6f50d66ea7d6324b7fdb9162c7fbc68",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "35afbc748a16d19aa08daad36865c02a250b6ec98d139e5c23fc511b75b71eee",
+      "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "4212082be474fce2c2d0cd0ddb10db516a961afd7140842328d0722628a81344",
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "601afc94f544c29d40fba3f64a59141d923cca18da5c77eada73437c0f0eb150"
+    }
+  },
+  "outputs": {
+    "files": {
+      "art/source/standard-runtime/flandre/animation-rig.json": "0985e0b6fbbbe9a4062d51dd288f7378f831897d",
+      "art/source/standard-runtime/flandre/flandre.bbmodel": "a7557f699d5b19abd51a49750e6a9b7122e50e6c",
+      "art/source/standard-runtime/remilia/animation-rig.json": "eb2aa74f7feba6539cb3245255d1c5d597a5bf39",
+      "art/source/standard-runtime/remilia/remilia.bbmodel": "54bde81956d955e5b637c48dcac29386db76a6e1"
+    }
+  },
+  "ledger": {
+    "path": "art/source/predator-runtime/provenance.json",
+    "kind": "predator",
+    "blob": "cdb3137fb71344abb5cf91aa0fa7d23f311765dd",
+    "inputs_digest": "cb71f4a6e5f262640d42991b0dfa40b569b37a64817fcbac5343014acd51f6b3",
+    "outputs_digest": "040738c947a2408dcb95ce803c9ae053bdc66dd9ef23eca444fe4d8843a8849d"
+  }
+}

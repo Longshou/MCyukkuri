@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/drafts/care-props/wear.py",
+  "path": "standards/yukkuri-library/drafts/care-props/wear.py",
+  "args": [],
+  "code": {
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/care-props/wear.py": "3c0d1dbd2a04971fa5470a496a7ce091873f987d"
+  },
+  "inputs": {
+    "files": {
+      "standards/yukkuri-library/drafts/care-props/README.md": "21b64895ab176002da6c0e9ce6a94aebee55f4aa",
+      "standards/yukkuri-library/drafts/care-props/bags.py": "0e7181b05f71ed3db0a3f7d61c7b1ddc9f48b6e4",
+      "standards/yukkuri-library/drafts/care-props/bowl.py": "95d143162adae58f55e5bb138dc7526cf0d510a0",
+      "standards/yukkuri-library/drafts/care-props/build.py": "3e6241a1e8fad36270f5d34c5f462ffc35c4c0fb",
+      "standards/yukkuri-library/drafts/care-props/goods.py": "2359ac7d6a8568a1be2ac25f7b75923f31f1aaae",
+      "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
+      "standards/yukkuri-library/drafts/care-props/large_nests.py": "35a4a477fd0ced9b77c61490f817628a52042e4b",
+      "standards/yukkuri-library/drafts/care-props/placed.py": "87cce59edd2f0be8aea07f3faaaa1ce1c2fa0d4d",
+      "standards/yukkuri-library/drafts/care-props/preview_fit.py": "71b82d681b1cbadae28de4f3f1b6266c04f80251",
+      "standards/yukkuri-library/drafts/care-props/preview_large_nests.py": "0e864d828ceec0aa5a8f01bcecdbf9cebbebe893",
+      "standards/yukkuri-library/drafts/care-props/preview_nest_fit.py": "14d313eccdb112d1279311433cee37f867e31a1e",
+      "standards/yukkuri-library/drafts/care-props/preview_nests.py": "6a4ef60e86ad4785d9540f43d21148fc3eb15218",
+      "standards/yukkuri-library/drafts/care-props/preview_nests_lib.py": "0af6d5feba36c25726f5d778b4e08e9e41876579",
+      "standards/yukkuri-library/drafts/care-props/preview_pet_nest.py": "252f98fa7a5e0c0c62161e5827989608f23c8633",
+      "standards/yukkuri-library/drafts/care-props/preview_vanilla_care.py": "c896bc522b6c21a9c2ecf4a376b634a20bd606a7",
+      "standards/yukkuri-library/drafts/care-props/preview_wear.cjs": "9b359f24c6a87368ca9271ff5ba0953b4b0bc08f",
+      "standards/yukkuri-library/drafts/care-props/preview_wear.py": "e199b34da4fcce82593952e85352b7aa87aa1b8f",
+      "standards/yukkuri-library/drafts/care-props/preview_wild_nests.py": "09c1454d35a1203c046286240b5e3dce89fc428f",
+      "standards/yukkuri-library/drafts/care-props/render_preview.py": "6a365d89e7680b2836ba82bb7a7a694a34aa9994",
+      "standards/yukkuri-library/drafts/care-props/shapes.py": "84db367e89b2904ef6482fd2f18a6902a7529ba1",
+      "standards/yukkuri-library/drafts/care-props/small.py": "d06800d0ef37b6bfba18403dae98f4663983643c",
+      "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
+      "standards/yukkuri-library/drafts/care-props/toys.py": "8d4b66e822e001e8b02f52559757b89bc861e033",
+      "standards/yukkuri-library/drafts/care-props/vanilla_props.py": "e90495c651f2d4ab14bfd0b36f3e59e518821377",
+      "standards/yukkuri-library/drafts/care-props/waterer.py": "932498250b71695e600e4834f7187b0e80499f1a",
+      "standards/yukkuri-library/drafts/care-props/wild.py": "9521eafcf052c24278e8c93bc01f1c0eaf71d991",
+      "standards/yukkuri-library/drafts/care-props/wild_kit.py": "61c4a5bcb647ff2c30c520f3407deb24b7d8b56d"
+    }
+  },
+  "outputs": {
+    "files": {
+      "art/props/pet-goods/cold_stiff_ice.png": "8ee937e5beb66873c1fb2ef6c8b58158ed7d6497",
+      "art/props/pet-goods/leash_rope.png": "78c3ac6fc2e2bfdfbf14283da8ab1666e2731a6d",
+      "art/props/pet-goods/swaddle/cotton.png": "a432e047570b283ab62496ff35c226ffe01380eb",
+      "art/props/pet-goods/swaddle/fleece.png": "9e3a2acba1ecff245c5bcdd74721d1c30c3a9fcf",
+      "art/props/pet-goods/swaddle/floral.png": "46e815daec899a52eabd47a152b0964d9797ba2d",
+      "art/props/pet-goods/swaddle/gingham.png": "3010c4a6b511161072900ae8567e26239ef8dbae",
+      "art/props/pet-goods/swaddle/knit.png": "a3f429b37e64790c1537efe640f9312170ba7cb7",
+      "art/props/pet-goods/swaddle/tiger.png": "f38f1eb2a2fb8630667fab629f513f7c67bb6a0c",
+      "art/props/pet-goods/swaddle_leaf_wear.png": "58b99bbd63d125390d2dbd436b69af0b134bcfc3",
+      "art/props/pet-goods/swaddle_trim.png": "c340ee7e9e1d3b8300b1e87ee99bae46a0674c77"
+    }
+  }
+}

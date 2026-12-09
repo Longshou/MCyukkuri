@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/drafts/body-marks/export_wounds.py",
+  "path": "standards/yukkuri-library/drafts/body-marks/export_wounds.py",
+  "args": [],
+  "code": {
+    "preview/review/pose.js": "0a0a4d73fba93403d01fa6935fa127767fc1c7cc",
+    "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
+    "scripts/pose_worker.cjs": "9273366a3bce4f621bf3b5c9c732a8f5fc9691ea",
+    "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
+    "standards/yukkuri-library/drafts/body-marks/export_wounds.py": "a599d13ebbca17a18d067c07f0f004cfbe58c37f",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/author.cjs": "a8ab024156f7c69595b08c9def7332e78afa74f4",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json": "b37e56ee9c3bc9fade3593a308e91c78e880263f",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/sources.json": "92ef2f025cf2522a6f30f6db7dead8fb4e796c43",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.cjs": "62d48ec622cd9a57d9454414fadbd6c8b14c1b80",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.json": "5eb85f789f7722ae3dfac4e2433abad5174f52c2",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/thermal.cjs": "84e912154992aeb625f82b290a3955395579fd62",
+    "standards/yukkuri-library/drafts/body-marks/preview.py": "5cafa124fb50fedb3ada68353d58d0d3e2e08448",
+    "standards/yukkuri-library/drafts/body-marks/preview_cavity.cjs": "49134db5309678a4073ebc8d697b5cefe7e67700",
+    "standards/yukkuri-library/drafts/body-marks/surface.cjs": "e5755b7af672b1a355005f6d0797ad5014f0ea7a",
+    "standards/yukkuri-library/runtime/render.js": "0da9d666536019100a7e01171f728bc8ac010d81"
+  },
+  "inputs": {
+    "files": {
+      "standards/yukkuri-library/drafts/body-marks/recipe.json": "1495ad32eedb95b5e1d97f326bf31936d1e576f5"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/source/body-wound-materials/manifest.json",
+    "kind": "wound_materials",
+    "blob": "0e2286a7440047b1937f33a78a0eb81686eec501",
+    "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outputs_digest": "6aa9c863cff5a0f783cfd0672c6725effac7387b0bd0c8b32b4f7be600534ca9"
+  }
+}

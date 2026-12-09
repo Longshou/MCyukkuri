@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "id": "pet-goods-icons",
+  "path": "scripts/export_pet_goods_icons.py",
+  "args": [],
+  "code": {
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/export_pet_goods_icons.py": "34081ce277bbf4c73535a36eb31c93b122316146",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/care-props/bags.py": "0e7181b05f71ed3db0a3f7d61c7b1ddc9f48b6e4",
+    "standards/yukkuri-library/drafts/care-props/bowl.py": "95d143162adae58f55e5bb138dc7526cf0d510a0",
+    "standards/yukkuri-library/drafts/care-props/build.py": "3e6241a1e8fad36270f5d34c5f462ffc35c4c0fb",
+    "standards/yukkuri-library/drafts/care-props/goods.py": "2359ac7d6a8568a1be2ac25f7b75923f31f1aaae",
+    "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
+    "standards/yukkuri-library/drafts/care-props/placed.py": "87cce59edd2f0be8aea07f3faaaa1ce1c2fa0d4d",
+    "standards/yukkuri-library/drafts/care-props/shapes.py": "84db367e89b2904ef6482fd2f18a6902a7529ba1",
+    "standards/yukkuri-library/drafts/care-props/small.py": "d06800d0ef37b6bfba18403dae98f4663983643c",
+    "standards/yukkuri-library/drafts/care-props/vanilla_props.py": "e90495c651f2d4ab14bfd0b36f3e59e518821377",
+    "standards/yukkuri-library/drafts/care-props/waterer.py": "932498250b71695e600e4834f7187b0e80499f1a",
+    "standards/yukkuri-library/drafts/care-props/wear.py": "3c0d1dbd2a04971fa5470a496a7ce091873f987d",
+    "standards/yukkuri-library/drafts/care-props/wild.py": "9521eafcf052c24278e8c93bc01f1c0eaf71d991",
+    "standards/yukkuri-library/drafts/care-props/wild_kit.py": "61c4a5bcb647ff2c30c520f3407deb24b7d8b56d"
+  },
+  "inputs": {
+    "files": {
+      "art/props/pet-goods/README.md": "97c3103559b288652cdad36d3071d332918378fa"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/props/pet-goods/provenance.json",
+    "kind": "provenance",
+    "blob": "8d5d8451287d7a12f658d4a799a0a1b78d78cbdd",
+    "inputs_digest": "7f1aeae4dab7b4e40ad1ed9cd6180729f7ec890f9eb71b91ca092c95790a32f8",
+    "outputs_digest": "18998dcd2dff3a09e424b728b9db10bfb69c3672199bb8a1845c6b3e16c05b6c"
+  }
+}

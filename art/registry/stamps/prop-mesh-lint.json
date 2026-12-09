@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "prop-mesh-lint",
+  "path": "scripts/check_prop_meshes.py",
+  "args": [
+    "--check"
+  ],
+  "code": {
+    "scripts/check_prop_meshes.py": "563c0900c4e0585e8e78bf1dd4b7c94810321b40"
+  },
+  "inputs": {
+    "buckets": {
+      "scripts/": "09cb7e52bcf7c8b0293b31659473ff7e95c5ecb50156010f140ab0b4431049ea",
+      "src/main/resources/assets/mcyukkuri/textures/": "e79362dec5891de5396acccdd089657b90fe6ebcadd29cd36a76eafae9eb4861",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/": "a5795c067090dfb9402722ac1a773d22b3f87ac14be28cce2d4171992717eea1"
+    }
+  },
+  "outputs": {
+    "files": {}
+  }
+}

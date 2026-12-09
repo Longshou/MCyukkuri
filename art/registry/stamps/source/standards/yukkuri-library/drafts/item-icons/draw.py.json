@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/drafts/item-icons/draw.py",
+  "path": "standards/yukkuri-library/drafts/item-icons/draw.py",
+  "args": [],
+  "code": {
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "b7925def509a65461b1a801b96ed16197f320e6e",
+    "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
+  },
+  "inputs": {
+    "files": {
+      "standards/yukkuri-library/drafts/item-icons/preview.py": "659f9d6d3ad1decd78b30f973fd39f1e817dff1b"
+    }
+  },
+  "outputs": {
+    "files": {
+      "art/props/item-icons/cardboard_shelter.png": "d0d1ae778a452b2c7e068277bbb451b51c4eb344",
+      "art/props/item-icons/ceramic_tunnel.png": "fd007c38e8faab70bbca64ed1125c00a8bd09d30",
+      "art/props/item-icons/companion_cord.png": "a2714d14bf1f6115cc6c6403dae59d9416d7494f",
+      "art/props/item-icons/food_bowl.png": "13eeac38994a1074a7fec7e1372c134d45d09aa7",
+      "art/props/item-icons/forage_pile.png": "9c8281babbfad77bdeb36ef6f73c7a0f34692322",
+      "art/props/item-icons/glass_marble.png": "524d15230e75534c03a1535fac5a7e15c980a039",
+      "art/props/item-icons/household_guard.png": "2685bb443d13d0bff3cc52734ae10ef11ff04f92",
+      "art/props/item-icons/large_wild_nest.png": "662024fb85ebab4c991e7f898ba55a5c434f5493",
+      "art/props/item-icons/large_yukkuri_nest.png": "a4a938005644c79a4f20954b686bfad7a77c7ab2",
+      "art/props/item-icons/marisa_doll.png": "671606b2e7c3562a0862f7651351d46d4eacc396",
+      "art/props/item-icons/mold_remover.png": "b0e3a26f9f6f0b53cff07b5afc789560c57387ca",
+      "art/props/item-icons/predator_nest.png": "7d58bb360453c6f67f7d0e223411ad7783519a3b",
+      "art/props/item-icons/reimu_doll.png": "7cf505c29b696f2ced77b3454f8e6704ef0b49fe",
+      "art/props/item-icons/reproductive_filling.png": "d76430dfc69a9ac7ce239f4baf005d6b937e9938",
+      "art/props/item-icons/sitataran.png": "aaafb661e343ac0ff70b4c93bf8450d7c9b22ed6",
+      "art/props/item-icons/sleep_spray.png": "bca612ddca628cde358acfabf60b8bb074ef5ea2",
+      "art/props/item-icons/spicy_grain.png": "abab2711b929a01b7864b2c01c05db0a0d04d690",
+      "art/props/item-icons/stimulant.png": "8d6e3d3ccace1d69a0ce4fbc2a9440420c8da381",
+      "art/props/item-icons/straw_nest.png": "50fcc79101436665ea59e07e8e6c3cd52b7f2f62",
+      "art/props/item-icons/velvet_nest.png": "c97fb4346b2164a500708cc3145a573c304ad353",
+      "art/props/item-icons/wash_cloth.png": "b8433ddf34d04fc6ae48ae576b2496cbf02182b0",
+      "art/props/item-icons/waterer.png": "b7a5b0610970aed43827430d8708ac80f4cf9076",
+      "art/props/item-icons/wheat_flour.png": "a649d27ad2604331e9f9978ae413916d542200c3",
+      "art/props/item-icons/yarn_ball.png": "6dffd9ff4ec9e659eff003329819ef054f74deea",
+      "art/props/item-icons/yogurt_drink.png": "34002bf24c59745d6dc532e3c0fb5f8daf177b5d",
+      "art/props/item-icons/yukkuri_carrier.png": "97c1c0a9e1705279830e5bf0d515d58ade912eb8",
+      "art/props/item-icons/yukkuri_carrier_fine.png": "7c105ffd8f313119dec98da4bec8bcf1e3994947",
+      "art/props/item-icons/yukkuri_carrier_large.png": "a790d31ff9bdbeda5f4206c642e20622f40c3238",
+      "art/props/item-icons/yukkuri_nest.png": "496a440c4a35cbe453cc8797c5289df0094849c7",
+      "art/props/item-icons/yukkuri_pool.png": "063106798da8ea41bd79b22e91c71ae60bc51dda",
+      "art/props/item-icons/yukkuri_slide.png": "0c9fe42048ab6d7040823f50010c895db1eb35b1",
+      "art/props/item-icons/yukkuri_stem.png": "5918c249b614939d16d01c5dd3e6249510bae760",
+      "art/props/item-icons/yukkuri_toilet.png": "d7dbba8c9e3fb47a1852ad05af4acee46e55bfae",
+      "art/props/item-icons/yukkuri_trampoline.png": "41e838b5f4a7e481d6ce838b6155043736324be6"
+    }
+  }
+}

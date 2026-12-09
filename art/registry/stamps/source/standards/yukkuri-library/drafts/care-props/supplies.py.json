@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/drafts/care-props/supplies.py",
+  "path": "standards/yukkuri-library/drafts/care-props/supplies.py",
+  "args": [],
+  "code": {
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e"
+  },
+  "inputs": {
+    "files": {
+      "standards/yukkuri-library/drafts/care-props/README.md": "21b64895ab176002da6c0e9ce6a94aebee55f4aa",
+      "standards/yukkuri-library/drafts/care-props/bags.py": "0e7181b05f71ed3db0a3f7d61c7b1ddc9f48b6e4",
+      "standards/yukkuri-library/drafts/care-props/bowl.py": "95d143162adae58f55e5bb138dc7526cf0d510a0",
+      "standards/yukkuri-library/drafts/care-props/build.py": "3e6241a1e8fad36270f5d34c5f462ffc35c4c0fb",
+      "standards/yukkuri-library/drafts/care-props/goods.py": "2359ac7d6a8568a1be2ac25f7b75923f31f1aaae",
+      "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
+      "standards/yukkuri-library/drafts/care-props/large_nests.py": "35a4a477fd0ced9b77c61490f817628a52042e4b",
+      "standards/yukkuri-library/drafts/care-props/placed.py": "87cce59edd2f0be8aea07f3faaaa1ce1c2fa0d4d",
+      "standards/yukkuri-library/drafts/care-props/preview_fit.py": "71b82d681b1cbadae28de4f3f1b6266c04f80251",
+      "standards/yukkuri-library/drafts/care-props/preview_large_nests.py": "0e864d828ceec0aa5a8f01bcecdbf9cebbebe893",
+      "standards/yukkuri-library/drafts/care-props/preview_nest_fit.py": "14d313eccdb112d1279311433cee37f867e31a1e",
+      "standards/yukkuri-library/drafts/care-props/preview_nests.py": "6a4ef60e86ad4785d9540f43d21148fc3eb15218",
+      "standards/yukkuri-library/drafts/care-props/preview_nests_lib.py": "0af6d5feba36c25726f5d778b4e08e9e41876579",
+      "standards/yukkuri-library/drafts/care-props/preview_pet_nest.py": "252f98fa7a5e0c0c62161e5827989608f23c8633",
+      "standards/yukkuri-library/drafts/care-props/preview_vanilla_care.py": "c896bc522b6c21a9c2ecf4a376b634a20bd606a7",
+      "standards/yukkuri-library/drafts/care-props/preview_wear.cjs": "9b359f24c6a87368ca9271ff5ba0953b4b0bc08f",
+      "standards/yukkuri-library/drafts/care-props/preview_wear.py": "e199b34da4fcce82593952e85352b7aa87aa1b8f",
+      "standards/yukkuri-library/drafts/care-props/preview_wild_nests.py": "09c1454d35a1203c046286240b5e3dce89fc428f",
+      "standards/yukkuri-library/drafts/care-props/render_preview.py": "6a365d89e7680b2836ba82bb7a7a694a34aa9994",
+      "standards/yukkuri-library/drafts/care-props/shapes.py": "84db367e89b2904ef6482fd2f18a6902a7529ba1",
+      "standards/yukkuri-library/drafts/care-props/small.py": "d06800d0ef37b6bfba18403dae98f4663983643c",
+      "standards/yukkuri-library/drafts/care-props/toys.py": "8d4b66e822e001e8b02f52559757b89bc861e033",
+      "standards/yukkuri-library/drafts/care-props/vanilla_props.py": "e90495c651f2d4ab14bfd0b36f3e59e518821377",
+      "standards/yukkuri-library/drafts/care-props/waterer.py": "932498250b71695e600e4834f7187b0e80499f1a",
+      "standards/yukkuri-library/drafts/care-props/wear.py": "3c0d1dbd2a04971fa5470a496a7ce091873f987d",
+      "standards/yukkuri-library/drafts/care-props/wild.py": "9521eafcf052c24278e8c93bc01f1c0eaf71d991",
+      "standards/yukkuri-library/drafts/care-props/wild_kit.py": "61c4a5bcb647ff2c30c520f3407deb24b7d8b56d"
+    }
+  },
+  "outputs": {
+    "files": {
+      "art/props/supply-icons/flour_paste.png": "1d5e2933794eb73bc701707bcf1585486a5fc7fc",
+      "art/props/supply-icons/oil_grain_budget.png": "21ad6d049860626792d9861a27f7481080668e09",
+      "art/props/supply-icons/oil_grain_premium.png": "7c337d54c7f2b0713b2a57826157df0deffaf2e6",
+      "art/props/supply-icons/oil_grain_regular.png": "194fcbe16a4b5d4cc287440f6564aa3a39f5c02e",
+      "art/props/supply-icons/orange_juice.png": "6143da533e8a5b63829e7b45d78f9c40b2ddea2f"
+    }
+  }
+}

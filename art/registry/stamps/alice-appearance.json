@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "alice-appearance",
+  "path": "scripts/export_alice_appearance.py",
+  "args": [],
+  "code": {
+    "scripts/export_alice_appearance.py": "3058fb5eeca007aafb535d6c057e3b87bf8373e9"
+  },
+  "inputs": {
+    "files": {
+      "standards/yukkuri-library/body-standard/features/alice-hakkei/README.md": "38878f8b85752afd87046d78bfd2690a32052aca",
+      "standards/yukkuri-library/body-standard/features/alice-hakkei/author.py": "3303731167ba174c7395008e922a87f33f922f9e",
+      "standards/yukkuri-library/body-standard/features/alice-hakkei/candidate.json": "e2cf2710e00e62f3ba1a1eaa512ca39177a0b609",
+      "standards/yukkuri-library/body-standard/features/alice-hakkei/preview.py": "8d66fa70c7025e9fed027d936fd066325c90e650",
+      "standards/yukkuri-library/body-standard/features/alice-hakkei/preview_expressions.py": "c42e29b2298be3f79367fd091412a53193d95500",
+      "standards/yukkuri-library/body-standard/features/alice-hakkei/record.py": "0871733aee9fddfc3951c0608eb556847f97e3ee",
+      "standards/yukkuri-library/body-standard/features/alice-hakkei/sync_inputs.py": "ea6d11dce18f64c4bb4c719ec9ed7d797e2b6489"
+    }
+  },
+  "outputs": {
+    "buckets": {
+      "art/source/rounded-runtime/alice/": "36f56eeb485077ae4a8c9f90bef2f2e77a2b8cacb9a3a1b92a97c51b8479fbe1",
+      "art/source/rounded-runtime/alice/selected/": "d29f3b7cceb7070373e89599fae5faf68756e538b8a274e4ce67f47618db434b",
+      "art/source/rounded-runtime/alice/textures/": "bf3f2e1d73ecda47415949455576fb7df419aa616dcb676236b44082b6e67931",
+      "src/main/resources/assets/mcyukkuri/textures/": "dd633140ac9495d766af8479bb3723082a74cc2646c20c8ddcad8062c0cee5e7",
+      "standards/yukkuri-library/assembled/alice/": "3f27c5b89fd72c96d264940dc15b764510270ae13dff35d97db591dfbba3be9b",
+      "standards/yukkuri-library/assembled/alice/textures/": "f0e12e7befffabf08e107749ca3f90b09d61612a1b5b4c941c4235cd4c806f2a",
+      "standards/yukkuri-library/drafts/rapem-alice/variant/": "a5ef68638373a221793a8e29b4a0f9b17453e7ff74d1e812d1ffe390890353b7"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/ecology/house-repellent/build.py",
+  "path": "standards/yukkuri-library/ecology/house-repellent/build.py",
+  "args": [],
+  "code": {
+    "standards/yukkuri-library/ecology/house-repellent/build.py": "12def96acd655c9a27125cbb8a4d560fec765c6b"
+  },
+  "inputs": {
+    "files": {
+      "art/props/item-icons/household_guard.png": "2685bb443d13d0bff3cc52734ae10ef11ff04f92",
+      "standards/yukkuri-library/ecology/house-repellent/README.md": "978815d30f3b718aed59274df2db4201e6dd4c95",
+      "standards/yukkuri-library/ecology/house-repellent/preview.py": "17bb187c2d62a7a18bdbf08b178f7575a727c113",
+      "standards/yukkuri-library/ecology/house-repellent/recipe.json": "30c4fe24145d6d6b6809a42ce2683d1e522025a6"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/source/house-repellent/manifest.json",
+    "kind": "provenance",
+    "blob": "fe72f40af2d41d9bf1e2c0a518d5bd73905d187a",
+    "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outputs_digest": "0631d816261afdba45073a17d424aeb089da4fcb6a17e52fd0258c1905100dd3"
+  }
+}

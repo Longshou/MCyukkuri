@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "source:standards/yukkuri-library/drafts/cold-storage/build.py",
+  "path": "standards/yukkuri-library/drafts/cold-storage/build.py",
+  "args": [],
+  "code": {
+    "standards/yukkuri-library/drafts/cold-storage/build.py": "8d0103500ee637ae19e552fb5188f0097eeda3db"
+  },
+  "inputs": {
+    "files": {
+      "standards/yukkuri-library/drafts/cold-storage/README.md": "43b30a19f9950f9144c2000645c420e71e6517fe",
+      "standards/yukkuri-library/drafts/cold-storage/recipe.json": "e7c068369d4041fc92d987a55ef45f33549ede70"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "ledger": {
+    "path": "art/props/cold-storage/manifest.json",
+    "kind": "provenance",
+    "blob": "b62d4a133e480c298e2de9b4a00694606d40b382",
+    "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outputs_digest": "a6a40c0798ce9c9c39c7cff28a6c24cbea744588e1a62bd89463ea3617c5f693"
+  }
+}
