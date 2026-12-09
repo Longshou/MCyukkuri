@@ -175,6 +175,8 @@ class ShippedSignatures(unittest.TestCase):
                 ('toy_contest', 'toy beat=contest_lost showed pursed, declared smug'),
                 ('hatless_scorn', 'beat face mismatch actor=ab-12 beat=scorn_stare shown=a declared=b'),
                 ('park_wait_switch', 'wait_impatient beat wait_watch showed face=sad instead of declared=sparkle'),
+                # Only the missing facility session is known; a missing beat of the same pet is a face-path regression.
+                ('park_wait_switch', r'missing /uuid=3b4f4afd-d8d8-6bbe-7e35-1e7e10fa1f8a [^\n]*play beat=wait_give_up\b/'),
                 ('lead_walk', "the owner's pet never showed lead_alarm"),
                 ('rule_song_sneak', 'Missing bystander reaction beat=bystander_gulp for abc')):
             self.assertEqual(self.kind(scene, text), 'NEW', text)
