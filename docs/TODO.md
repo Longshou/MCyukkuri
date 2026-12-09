@@ -14,7 +14,6 @@
 | 美术：脸部部件统一（眉按种族、嘴线、泪、腮红、口水、眼形与逐张修正） | `.worktrees/wp-face-parts-unify` | standards/yukkuri-library/expressions, tools/face_palette.py, scripts/check_face_parts.py, face exports |
 | 导出：重新生成主线落后的输出（新脸运行时模型、伤口、干脸预览）并查清既有导出失败 | `.worktrees/wp-export-drift` | generated exports only |
 | 修复：辫根合入后 PoseBridgePenetrationTest 数值快照过期（主线 CI 失败） | `.worktrees/wp-fix-pose-snapshots` | src/test/java/.../pose/cli/PoseBridgePenetrationTest.java |
-| 临时撤回辫根第五版合入（主线单元测试失败，修好后重新合入） | `.worktrees/wp-braid-revert` | revert of d8dada597 |
 
 ## 计划与优先级（12-05）
 
