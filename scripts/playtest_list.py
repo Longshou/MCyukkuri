@@ -428,7 +428,8 @@ def main():
                     help='print the watch-only playtest scenes whose demo is not recorded at the installed runtime')
     a = ap.parse_args()
     if a.demo_needed:
-        print('\n'.join(demo_needed(a.until)))
+        if needed := demo_needed(a.until):
+            print('\n'.join(needed))
         return
     if a.scenes_json:
         import museum_scenarios  # registers the scenes on each field
