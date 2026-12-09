@@ -20,14 +20,14 @@
     "tears": "tear flow from O04 pool (tools/author_tear_frames.py)"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/a91829e2e8a341c4ef64.png",
-    "face_brow_left": "expressions/parts/0b8eb850d16dbf206174.png",
+    "face_eye_left": "expressions/parts/f0a73afebc16f9a314ae.png",
+    "face_brow_left": "expressions/parts/5419c05d5a0eaa42aa20.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
-    "face_tear_left": "expressions/parts/ebf449db506966d40afa.png",
-    "face_eye_right": "expressions/parts/8991a8d4bd84cf331dce.png",
-    "face_brow_right": "expressions/parts/a0575adc0fdf71ed22a8.png",
+    "face_tear_left": "expressions/parts/2ed3ef241627e1363746.png",
+    "face_eye_right": "expressions/parts/2fe4bd43ffea53b76344.png",
+    "face_brow_right": "expressions/parts/a9426c8b40206e4339d7.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
-    "face_tear_right": "expressions/parts/8459835653f262bac7fd.png",
+    "face_tear_right": "expressions/parts/4c2b3169bd59011463e8.png",
     "face_mouth": "expressions/parts/d021832ded05b143e673.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },

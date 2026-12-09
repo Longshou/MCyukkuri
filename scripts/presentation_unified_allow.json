@@ -116,12 +116,9 @@
    [
     "flick_dull",
     "hollow_smile"
-   ],
-   [
-    "impact",
-    "sukkiri_squeeze"
    ]
   ],
+  "scope_java": {},
   "unshared_bases": [
    "sukkiri_held_climax",
    "sukkiri_held_loop"

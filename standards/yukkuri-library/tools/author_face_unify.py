@@ -57,22 +57,24 @@ DRAW_PAL = {
 # ---------------------------------------------------------------------------
 
 BROW_ART = {
-    # Normal/closed-eye calm brows (y=4..5): cleanly visible below bangs on all 8 species, 1 px clear above normal eyes
-    'brow_soft_calm': [
+    # Round 4 Variant A calm brow (left, auto-mirrored for R): compact 5 px gentle outer-taper (y=4..5),
+    # bangs-clear on all 8 species, never forms a double-dropped closed-eye arch above closed_smile/happy.
+    'brow_soft_calm_l': [
         '.................',
         '.................',
         '.................',
         '.................',
         '.......QQQ.......',
-        '.....QQ...QQ.....',
+        '.....QQ..........',
     ],
-    'brow_soft_wide_calm': [
+    # Slightly wider relaxed non-arch calm brow (6 px gentle outer-taper, NO inner drop; for closed_smile/satisfied/flushed_*)
+    'brow_relaxed_calm_l': [
         '.................',
         '.................',
         '.................',
         '.................',
-        '......QQQQQ......',
-        '....QQ.....QQ....',
+        '.......QQQQ......',
+        '.....QQ..........',
     ],
     'brow_flat_calm': [
         '.................',
@@ -82,13 +84,13 @@ BROW_ART = {
         '.................',
         '.....QQQQQQQ.....',
     ],
-    # Tall-eye calm brows (y=3..4): clear above 11x11 / unfocused grey eyes (`brow_soft_tall_calm` reuses fbfe0d80b0)
-    'brow_soft_wide_tall_calm': [
+    # Tall-eye calm brow (left, auto-mirrored for R; y=3..4): 1 px clear above 11x11 / unfocused grey eyes
+    'brow_soft_tall_calm_l': [
         '.................',
         '.................',
         '.................',
-        '......QQQQQ......',
-        '....QQ.....QQ....',
+        '.......QQQ.......',
+        '.....QQ..........',
         '.................',
     ],
     'brow_flat_tall_calm': [
@@ -99,14 +101,23 @@ BROW_ART = {
         '.....QQQQQQQ.....',
         '.................',
     ],
-    # Normal/closed-eye strong worried brow left (big-cry tier, y=2..5; mirrored for R)
+    # Clean monotonic worried brow left (y=3..5, mirrored for R): no U-cup dip so it never echoes eye_sleep
+    'brow_worry_calm_l': [
+        '.................',
+        '.................',
+        '.................',
+        '.........QQ......',
+        '.......QQ........',
+        '.....QQ..........',
+    ],
+    # Normal/closed-eye strong worried brow left (big-cry tier, y=3..5; mirrored for R)
     'brow_worry_strong_l': [
         '.................',
         '.................',
-        '............A....',
-        '..........AA.....',
-        '....AA...A.......',
-        '......AAA........',
+        '.................',
+        '.........AA......',
+        '.......AA........',
+        '.....AA..........',
     ],
     # Tall-eye worried/angry brows (y=2..4): 1 full texel clear above 11x11 / lifted eyes (mirrored for R)
     'brow_worry_tall_calm_l': [
@@ -196,7 +207,38 @@ EYE_ART = {
         '......AAAA.....',
         '...............',
     ],
-    # Obvious fix: symmetric > < squeezed eye left (5 px tall y=5..9, closed-eye height < 1.4; mirrored for R)
+    # Round 4 Item 1: sneer slanted half-lidded side-glancing contempt eyes (unmirrored: both irises glance right,
+    # outer upper lids flicked up symmetrically; distinct from smug, sukkiri_smug, and envy).
+    'eye_sneer_left': [
+        '...............',
+        '...............',
+        '...............',
+        '...............',
+        '..AAA..........',
+        '...AAAAAAAAAA..',
+        '...ABBBCCCCA...',
+        '...ABBBCCBCA...',
+        '....ABBCCCA....',
+        '.....AEEEA.....',
+        '......AAA......',
+        '...............',
+    ],
+    'eye_sneer_right': [
+        '...............',
+        '...............',
+        '...............',
+        '...............',
+        '..........AAA..',
+        '..AAAAAAAAAA...',
+        '...ABBBCCCCA...',
+        '...ABBBCCBCA...',
+        '....ABBCCCA....',
+        '.....AEEEA.....',
+        '......AAA......',
+        '...............',
+    ],
+    # Round 4 Item 2: strictly even 1 px vertically symmetric > < squeezed eye left (5 px tall y=5..9,
+    # height 1.325 < 1.4 CLOSED_HEIGHT, zero 2x2 blocks, mirrored for R; unified across all 16 squeezed-eye faces).
     'eye_squeeze_l': [
         '...............',
         '...............',
@@ -204,25 +246,10 @@ EYE_ART = {
         '...............',
         '...............',
         '...AAA.........',
-        '.....AAA.......',
-        '.......AAAA....',
-        '.....AAAAA.....',
-        '...AAAAA.......',
-        '...............',
-        '...............',
-    ],
-    # Compact native 4 px tall > < squeezed eye left (replaces scale=[1, 0.65, 1] hack on impact/bad_taste/sukkiri_squeeze)
-    'eye_squeeze_tight_l': [
-        '...............',
-        '...............',
-        '...............',
-        '...............',
-        '...............',
+        '......AAA......',
+        '.........AA....',
+        '......AAA......',
         '...AAA.........',
-        '......AAAA.....',
-        '....AAAAA......',
-        '...AAA.........',
-        '...............',
         '...............',
         '...............',
     ],
@@ -306,17 +333,47 @@ MOUTH_ART = {
         '..............',
         '..............',
     ],
-    # Fix #3: sneer slightly lopsided rounded 1 px warm-brown V smirk (replaces heavy hook)
-    'mouth_sneer_v': [
+    # Round 4 Item 1: sneer unmistakable one-sided lopsided smirk (1 px warm brown #805044, flat/dipped left to high right hook)
+    'mouth_sneer': [
         '..............',
         '..............',
         '..............',
+        '...........W..',
         '..........W...',
-        '...W.....W....',
-        '....W...W.....',
-        '.....WWW......',
+        '........WW....',
+        '...WWWWW......',
+        '..W...........',
         '..............',
         '..............',
+        '..............',
+        '..............',
+    ],
+    # Round 4 Item 2: impact closed clenched-teeth pain/shock flinch grimace (open_mouth=False)
+    'mouth_impact': [
+        '..............',
+        '..............',
+        '..............',
+        '..............',
+        '...AAAAAAAA...',
+        '..ABBBBBBBBA..',
+        '...AAAAAAAA...',
+        '..............',
+        '..............',
+        '..............',
+        '..............',
+        '..............',
+    ],
+    # Round 4 Item 2: sukkiri_squeeze joyful rounded open ecstatic shout with visible pink tongue (open_mouth=True)
+    'mouth_sukkiri_shout': [
+        '..............',
+        '..............',
+        '....AAAAAA....',
+        '...AMMMMMMA...',
+        '..AMMMMMMMMA..',
+        '..AMMMMMMMMA..',
+        '..AMTTTTTTMA..',
+        '...ATTLTTTA...',
+        '....AAAAAA....',
         '..............',
         '..............',
         '..............',
@@ -589,19 +646,21 @@ MOUTH_ART = {
         '..............',
         '..............',
     ],
+    # Round 4 Item 4: shrunk symmetric 8x8 (y=2..9) open cry mouth with proportionate 4 px tongue
+    # matching teary_tongue (8x6), dead_tongue (8x9), and pin_cry mouth_cry (9x9)
     'mouth_tongue_cry': [
-        '....AAAAAAA...',
-        '....AMMMMMA...',
-        '...AMMMMMMMA..',
-        '...AMMMMMMMA..',
-        '...AMTTTTTMMA.',
-        '..AMMTTMTTMMA.',
-        '..AMMTTMTTMA..',
-        '...AMMTMTMMA..',
-        '...AMMTMTMA...',
-        '....AMTTTMA...',
-        '....AMMMMA....',
-        '.....AAAAA....',
+        '..............',
+        '..............',
+        '....AAAAAA....',
+        '...AMMMMMMA...',
+        '...AMMMMMMA...',
+        '...AMTTTTMA...',
+        '...AMTLTTMA...',
+        '....ATTTTA....',
+        '.....ATTA.....',
+        '......AA......',
+        '..............',
+        '..............',
     ],
     'mouth_teary_pant': [
         '..............',
@@ -810,14 +869,14 @@ TEAR_ART = {
         '...............',
         '...............',
     ],
-    # Approved r2 outlined teal streaming tear for cry A frame (replaces blue 99ff610a16)
+    # Approved r2 outlined teal streaming tear for cry A frame (starts at y=4..6 pool so 1 px > < eye stays 100% unbroken)
     'tear_cry_a_l': [
         '...............',
         '...............',
         '...............',
-        '....BBBBBB.....',
+        '...............',
+        '...OBBBBBBO....',
         '..OOUUUUUUOO...',
-        '..OUUUUUUUUO...',
         '....OOOOOO.....',
         '.....OUO.......',
         '.....OBO.......',
@@ -905,14 +964,14 @@ DROOL_ART = {
 
 BROW_ASSIGN = {}
 for _kind, _fids in (
-    # Normal / closed-eye brows (y=3..5 / y=4..5 / y=5 — bangs-clear on all 8 species, 1 px clear above normal eyes)
+    # Normal / closed-eye brows (y=3..5 / y=4..5 / y=5 — bangs-clear on all 8 species, non-arch calm brow)
     ('brow_soft_calm', (
         'neutral', 'open_smile', 'happy', 'chewing', 'chewing_closed',
         'drool', 'drool_b', 'open_drool', 'open_drool_b', 'sleep', 'sleep_b', 'sleepy',
         'yawn', 'yawn_b', 'pursed', 'shy_peek', 'sukkiri_dazed', 'sukkiri_tender',
         'thinking', 'mouth_full', 'drink_lap', 'licking', 'teary_smile', 'teary_smile_b',
     )),
-    ('brow_soft_wide_calm', (
+    ('brow_relaxed_calm', (
         'closed_smile', 'satisfied', 'waking', 'flushed_smile', 'flushed_tongue',
     )),
     ('brow_flat_calm', (
@@ -924,7 +983,7 @@ for _kind, _fids in (
         'distaste_grimace', 'dying', 'dying_b', 'dying_closed', 'dying_closed_b',
         'frozen', 'horrified', 'horrified_b', 'landing',
         'look_down', 'side_teary', 'side_teary_b',
-        'squeezed_frown', 'squeezed_frown_b', 'teary', 'teary_b',
+        'squeezed_frown', 'squeezed_frown_b', 'sukkiri_squeeze', 'teary', 'teary_b',
         'teary_frown', 'teary_frown_b', 'teary_pant', 'teary_pant_b',
         'teary_sleep', 'teary_sleep_b', 'teary_tongue', 'teary_tongue_b',
     )),
@@ -934,13 +993,11 @@ for _kind, _fids in (
     ('brow_angry_strong', (
         'angry', 'angry_stare', 'down_angry', 'envy', 'hmph', 'impact', 'impact_teary',
         'pressed_hidden', 'puff_open',
-        'smug', 'sneer', 'squeezed_cry_tears', 'sukkiri_smug', 'sukkiri_squeeze',
+        'smug', 'sneer', 'squeezed_cry_tears', 'sukkiri_smug',
     )),
     # Tall-eye / lifted-eye brows (y=2..4 / y=3..4 — 1 full texel clear above 11x11 & lifted eyes)
     ('brow_soft_tall_calm', (
         'sparkle', 'endure',
-    )),
-    ('brow_soft_wide_tall_calm', (
         'blank_happy', 'sukkiri_grin', 'sukkiri_manic', 'flick_dull', 'hollow_smile',
     )),
     ('brow_flat_tall_calm', (
@@ -997,7 +1054,9 @@ EYE_OVERRIDES = {
     'teary_sleep_b': ('eye_sleep', 'eye_sleep'),
     'sukkiri_tender': ('eye_sleep', 'eye_sleep'),
     'sleepy': ('eye_sleep', 'eye_neutral'),
-    # Symmetric > < squeezed eye pair
+    # Round 4 Item 1: dedicated slanted half-lidded side-glancing sneer eyes (sukkiri_smug keeps eye_smug untouched)
+    'sneer': ('eye_sneer_left', 'eye_sneer_right'),
+    # Round 4 Item 2: unified even-weight 1 px > < squeezed eye pair across all 16 squeezed-eye faces
     'cry': ('eye_squeeze_l', 'eye_squeeze_r'),
     'cry_b': ('eye_squeeze_l', 'eye_squeeze_r'),
     'puff': ('eye_squeeze_l', 'eye_squeeze_r'),
@@ -1009,12 +1068,11 @@ EYE_OVERRIDES = {
     'distaste_grimace': ('eye_squeeze_l', 'eye_squeeze_r'),
     'distaste_bleh': ('eye_squeeze_l', 'eye_squeeze_r'),
     'frozen': ('eye_squeeze_l', 'eye_squeeze_r'),
-    # Native 5 px compact > < (replaces scale=[1, 0.65, 1] hack)
-    'bad_taste_closed': ('eye_squeeze_tight_l', 'eye_squeeze_tight_r'),
-    'bad_taste_small': ('eye_squeeze_tight_l', 'eye_squeeze_tight_r'),
-    'impact': ('eye_squeeze_tight_l', 'eye_squeeze_tight_r'),
-    'impact_teary': ('eye_squeeze_tight_l', 'eye_squeeze_tight_r'),
-    'sukkiri_squeeze': ('eye_squeeze_tight_l', 'eye_squeeze_tight_r'),
+    'bad_taste_closed': ('eye_squeeze_l', 'eye_squeeze_r'),
+    'bad_taste_small': ('eye_squeeze_l', 'eye_squeeze_r'),
+    'impact': ('eye_squeeze_l', 'eye_squeeze_r'),
+    'impact_teary': ('eye_squeeze_l', 'eye_squeeze_r'),
+    'sukkiri_squeeze': ('eye_squeeze_l', 'eye_squeeze_r'),
     # Fix #9: compact dying_closed double-fold
     'dying_closed': ('eye_dying_closed_l', 'eye_dying_closed_r'),
     'dying_closed_b': ('eye_dying_closed_l', 'eye_dying_closed_r'),
@@ -1032,9 +1090,9 @@ EYE_OVERRIDES = {
 MOUTH_OVERRIDES = {
     # Fix #1: look_down (+) -> reuse gentle soft warm-brown mild frown
     'look_down': 'mouth_mild_frown',
-    # Fix #3: rounder V mouths
+    # Fix #3 / Round 4 Item 1: smug V-mouth + sneer unmistakable one-sided smirk
     'smug': 'mouth_smug_v',
-    'sneer': 'mouth_sneer_v',
+    'sneer': 'mouth_sneer',
     # Fix #4: slim 1 px envy sulk
     'envy': 'mouth_envy',
     # Fix #5: shortened closed_smile
@@ -1082,7 +1140,7 @@ MOUTH_OVERRIDES = {
     'blank_cry_b': 'mouth_cry',
     'cry': 'mouth_cry',
     'cry_b': 'mouth_cry',
-    'impact': 'mouth_cry',
+    'impact': 'mouth_impact',
     'impact_teary': 'mouth_cry',
     'open_cry': 'mouth_cry',
     'open_cry_b': 'mouth_cry',
@@ -1090,7 +1148,7 @@ MOUTH_OVERRIDES = {
     'pin_cry_b': 'mouth_cry',
     'pressed_cry': 'mouth_cry',
     'squeezed_cry_tears': 'mouth_cry',
-    'sukkiri_squeeze': 'mouth_cry',
+    'sukkiri_squeeze': 'mouth_sukkiri_shout',
     'surprise': 'mouth_cry',
     # Canonical #48352e open_smile mouth (replaces #49362d b8bb63ec30)
     'open_smile': 'mouth_open_smile',
@@ -1278,8 +1336,6 @@ def build_parts():
     # Mirrored right partners (keeping existing canonical L files untouched, fixing legacy 1-2 px R asymmetry)
     flush_l = Image.open(LIB / fp.part_path(fp.STD_PARTS['blush_flush_l'])).convert('RGBA')
     register('blush_flush_r', fp.mirror_lr(flush_l))
-    worry_l = Image.open(LIB / fp.part_path(fp.STD_PARTS['brow_worry_calm_l'])).convert('RGBA')
-    register('brow_worry_calm_r', fp.mirror_lr(worry_l))
     angry_l = Image.open(LIB / fp.part_path(fp.STD_PARTS['brow_angry_strong_l'])).convert('RGBA')
     register('brow_angry_strong_r', fp.mirror_lr(angry_l))
 
@@ -1292,8 +1348,6 @@ def build_parts():
         ('blush_happy_l', fp.STD_PARTS['blush_happy_l']),
         ('blush_happy_r', fp.STD_PARTS['blush_happy_r']),
         ('blush_flush_l', fp.STD_PARTS['blush_flush_l']),
-        ('brow_soft_tall_calm', fp.STD_PARTS['brow_soft_tall_calm']),
-        ('brow_worry_calm_l', fp.STD_PARTS['brow_worry_calm_l']),
         ('brow_angry_strong_l', fp.STD_PARTS['brow_angry_strong_l']),
         ('eye_neutral', fp.STD_PARTS['eye_neutral']),
         ('eye_happy', fp.STD_PARTS['eye_happy']),

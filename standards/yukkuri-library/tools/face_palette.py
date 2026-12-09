@@ -9,9 +9,10 @@ Rendering contract:
   - Regular face textures render with Minecraft `RenderType.entityCutoutNoCull` (binary alpha
     cutoff at alpha >= 26, zero blending). Every face-part pixel MUST have alpha in {0, 255}.
   - Brows: 1 px opaque stroke (no 2x2 blocks), bangs-clear band y in [2, 5] on 17x6 tiles,
-    two emotional tiers (calm / angry+big-cry). Shared parts store canonical sentinel inks
-    (`BROW_CALM_SOURCE` / `BROW_STRONG_SOURCE`); `recolor_brows()` maps them per species to
-    hair-hue darkened Option A inks (`SPECIES_BROWS`).
+    compact non-arch calm shape (outer-tapered 5 px stroke, never echoing closed-eye curves) and
+    clean monotonic worried slant, two emotional tiers (calm / angry+big-cry). Shared parts store
+    canonical sentinel inks (`BROW_CALM_SOURCE` / `BROW_STRONG_SOURCE`); `recolor_brows()` maps
+    them per species to hair-hue darkened inks (`SPECIES_BROWS`).
   - Mouth line: authored on 14x12 with 1 px outline (= 2 rt-px on 28x24), zero scale hacks.
     Soft/small mouths use warm brown (`MOUTH_SOFT_INK` #805044); wide-open mouths use deep
     brown (`MOUTH_OPEN_INK` #48352e).
@@ -61,20 +62,26 @@ EYE_DYING_LIGHT = (168, 150, 138, 255)  # #a8968a
 BROW_CALM_SOURCE = (186, 142, 83, 255)  # #ba8e53 — calm tier sentinel in shared parts
 BROW_STRONG_SOURCE = INK                 # #48352e — angry / big-cry tier sentinel in shared parts
 
-# Per-species Option A brow table (pure hair-hue darkening; calm vs angry+big-cry)
+# Per-species hair-hue darkened brow table (Round 4 Variant A: slightly softened calm vs crisp angry+big-cry)
 SPECIES_BROWS = {
-    'reimu':     {'calm': (0x50, 0x48, 0x48, 255), 'strong': (0x2c, 0x27, 0x27, 255)},
-    'marisa':    {'calm': (0xba, 0x8e, 0x4a, 255), 'strong': (0x7c, 0x56, 0x20, 255)},
-    'alice':     {'calm': (0xbf, 0xa2, 0x4a, 255), 'strong': (0x82, 0x69, 0x25, 255)},
-    'patchouli': {'calm': (0x6c, 0x4d, 0x9c, 255), 'strong': (0x44, 0x2b, 0x6e, 255)},
-    'chen':      {'calm': (0x84, 0x53, 0x44, 255), 'strong': (0x54, 0x32, 0x28, 255)},
-    'myon':      {'calm': (0x81, 0x8b, 0x98, 255), 'strong': (0x4b, 0x55, 0x63, 255)},
-    'remilia':   {'calm': (0x63, 0x80, 0xae, 255), 'strong': (0x3a, 0x52, 0x7c, 255)},
-    'flandre':   {'calm': (0xbc, 0x8e, 0x42, 255), 'strong': (0x7e, 0x55, 0x1d, 255)},
+    'reimu':     {'calm': (0x6b, 0x61, 0x60, 255), 'strong': (0x2c, 0x27, 0x27, 255)},
+    'marisa':    {'calm': (0xc5, 0x9e, 0x5c, 255), 'strong': (0x7c, 0x56, 0x20, 255)},
+    'alice':     {'calm': (0xcb, 0xb1, 0x5e, 255), 'strong': (0x82, 0x69, 0x25, 255)},
+    'patchouli': {'calm': (0x86, 0x69, 0xb2, 255), 'strong': (0x44, 0x2b, 0x6e, 255)},
+    'chen':      {'calm': (0x9a, 0x6a, 0x5b, 255), 'strong': (0x54, 0x32, 0x28, 255)},
+    'myon':      {'calm': (0x95, 0x9f, 0xab, 255), 'strong': (0x4b, 0x55, 0x63, 255)},
+    'remilia':   {'calm': (0x7b, 0x96, 0xbf, 255), 'strong': (0x3a, 0x52, 0x7c, 255)},
+    'flandre':   {'calm': (0xc9, 0x9f, 0x58, 255), 'strong': (0x7e, 0x55, 0x1d, 255)},
 }
 
+# Prior r1-r3 Option A calm inks retained in ALL_CALM_BROW_INKS so recolor_brows() stays idempotent on older atlases
+LEGACY_CALM_BROW_INKS = frozenset({
+    (0x50, 0x48, 0x48, 255), (0xba, 0x8e, 0x4a, 255), (0xbf, 0xa2, 0x4a, 255), (0x6c, 0x4d, 0x9c, 255),
+    (0x84, 0x53, 0x44, 255), (0x81, 0x8b, 0x98, 255), (0x63, 0x80, 0xae, 255), (0xbc, 0x8e, 0x42, 255),
+})
+
 # Disjoint sets of all calm and strong brow inks (allows idempotent & transitive recoloring)
-ALL_CALM_BROW_INKS = frozenset({BROW_CALM_SOURCE, *(v['calm'] for v in SPECIES_BROWS.values())})
+ALL_CALM_BROW_INKS = frozenset({BROW_CALM_SOURCE, *(v['calm'] for v in SPECIES_BROWS.values()), *LEGACY_CALM_BROW_INKS})
 ALL_STRONG_BROW_INKS = frozenset({BROW_STRONG_SOURCE, *(v['strong'] for v in SPECIES_BROWS.values())})
 assert not (ALL_CALM_BROW_INKS & ALL_STRONG_BROW_INKS), 'Calm and strong brow palettes must stay disjoint'
 
@@ -214,20 +221,20 @@ STD_PARTS = {
     'eye_sleep': '5977a2811d',
     'eye_horrified': '6662f16214',
     'eye_dull_orig': '6b26a19b89',
-    'eye_squeeze_l': 'a91829e2e8',
-    'eye_squeeze_r': '8991a8d4bd',
-    'eye_squeeze_tight_l': '5a4dbbd1f7',
-    'eye_squeeze_tight_r': 'ac4e7c4afa',
-    'brow_soft_calm': 'c87cc89227',
-    'brow_soft_wide_calm': '74d28a512d',
+    'eye_squeeze_l': 'f0a73afebc',
+    'eye_squeeze_r': '2fe4bd43ff',
+    'brow_soft_calm_l': '9130e65ac1',
+    'brow_soft_calm_r': '7b11ed6965',
+    'brow_relaxed_calm_l': '4fad638936',
+    'brow_relaxed_calm_r': '392d690175',
     'brow_flat_calm': 'f79412805b',
-    'brow_soft_tall_calm': 'fbfe0d80b0',
-    'brow_soft_wide_tall_calm': 'd3bab1904b',
+    'brow_soft_tall_calm_l': 'ace1a83a25',
+    'brow_soft_tall_calm_r': 'e422dc0686',
     'brow_flat_tall_calm': '2ed8519c2f',
-    'brow_worry_calm_l': '38cbe6444a',
-    'brow_worry_calm_r': '0dedac303f',
-    'brow_worry_strong_l': '0b8eb850d1',
-    'brow_worry_strong_r': 'a0575adc0f',
+    'brow_worry_calm_l': 'e77797ddf6',
+    'brow_worry_calm_r': '2209438ee6',
+    'brow_worry_strong_l': '5419c05d5a',
+    'brow_worry_strong_r': 'a9426c8b40',
     'brow_angry_strong_l': '4a98859cf9',
     'brow_angry_strong_r': 'b264b54ca9',
     'brow_worry_tall_calm_l': '4d217992a9',

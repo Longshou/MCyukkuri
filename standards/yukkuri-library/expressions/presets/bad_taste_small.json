@@ -20,12 +20,12 @@
     "tears": "approved-N012-lower-eyelid-sheen"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/5a4dbbd1f7561566cb54.png",
-    "face_brow_left": "expressions/parts/38cbe6444a87b1b263e8.png",
+    "face_eye_left": "expressions/parts/f0a73afebc16f9a314ae.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_tear_left": "expressions/parts/17bb93a48a9b355146cb.png",
-    "face_eye_right": "expressions/parts/ac4e7c4afa12711ec281.png",
-    "face_brow_right": "expressions/parts/0dedac303f9333515898.png",
+    "face_eye_right": "expressions/parts/2fe4bd43ffea53b76344.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/8601a510706c7d3f385a.png",
     "face_mouth": "expressions/parts/60fae3ae34a17be5cde8.png",

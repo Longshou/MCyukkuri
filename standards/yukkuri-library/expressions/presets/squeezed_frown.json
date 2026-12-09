@@ -11,12 +11,12 @@
     "effect": "stress"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/a91829e2e8a341c4ef64.png",
-    "face_brow_left": "expressions/parts/38cbe6444a87b1b263e8.png",
+    "face_eye_left": "expressions/parts/f0a73afebc16f9a314ae.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_tear_left": "expressions/parts/7c62334750401df0155c.png",
-    "face_eye_right": "expressions/parts/8991a8d4bd84cf331dce.png",
-    "face_brow_right": "expressions/parts/0dedac303f9333515898.png",
+    "face_eye_right": "expressions/parts/2fe4bd43ffea53b76344.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/39b41e59365e046f5320.png",
     "face_mouth": "expressions/parts/57a99722f11714cc0584.png",

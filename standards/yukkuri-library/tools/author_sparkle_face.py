@@ -24,12 +24,12 @@ ART = {
                     '....AEEEEEA....', '.....AAAAA.....'],
 }
 # Approved parts reused by hash prefix.
-STD = dict(blush_l='4f872d58d2', blush_r='1890bec72e', tall_brow='fbfe0d80b0')
+STD = dict(blush_l='4f872d58d2', blush_r='1890bec72e', tall_brow_l='ace1a83a25', tall_brow_r='e422dc0686')
 # id: (base preset, label, group, slots, note)
 FACES = {
     'sparkle': ('open_smile', '闪亮眼', '日常',
                 {'face_eye_left': 'eye_sparkle', 'face_eye_right': 'eye_sparkle',
-                 'face_brow_left': 'tall_brow', 'face_brow_right': 'tall_brow',
+                 'face_brow_left': 'tall_brow_l', 'face_brow_right': 'tall_brow_r',
                  'face_blush_left': 'blush_l', 'face_blush_right': 'blush_r'},
                 'delighted by food: wide starry eyes (a gold-and-white four-point star in the dark iris), open smile, happy blush'),
 }

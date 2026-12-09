@@ -41,9 +41,17 @@ ART = {
     'eye_shut': ['...............', '...............', '...............', '...............', '...............',
                  '...............', '..A.........A..', '..AA.......AA..', '...AAAAAAAAA...', '...............',
                  '...............', '...............'],
-    # Lopsided slightly rounded 1 px warm-brown V smirk.
-    'mouth_smirk': ['..............', '..............', '..............', '..........W...', '...W.....W....',
-                    '....W...W.....', '.....WWW......', '..............', '..............', '..............',
+    # Slanted half-lidded side-glancing contempt eyes for sneer (unmirrored: both irises glance right;
+    # outer upper lids flicked up symmetrically; distinct from smug, sukkiri_smug, and envy).
+    'eye_sneer_left': ['...............', '...............', '...............', '...............', '..AAA..........',
+                       '...AAAAAAAAAA..', '...ABBBCCCCA...', '...ABBBCCBCA...', '....ABBCCCA....', '.....AEEEA.....',
+                       '......AAA......', '...............'],
+    'eye_sneer_right': ['...............', '...............', '...............', '...............', '..........AAA..',
+                        '..AAAAAAAAAA...', '...ABBBCCCCA...', '...ABBBCCBCA...', '....ABBCCCA....', '.....AEEEA.....',
+                        '......AAA......', '...............'],
+    # One-sided lopsided 1 px warm-brown smirk (flat/dipped left to sharp high right corner).
+    'mouth_smirk': ['..............', '..............', '..............', '...........W..', '..........W...',
+                    '........WW....', '...WWWWW......', '..W...........', '..............', '..............',
                     '..............', '..............'],
     # Smooth 1 px warm-brown arc frown with both corners turned down.
     'mouth_frown': ['..............', '..............', '..............', '..............', '.....WWWW.....',
@@ -72,11 +80,11 @@ ART = {
 }
 # Approved parts reused by hash prefix.
 STD = dict(smug_eye_l='4e7eae754f', smug_eye_r='8ea6755ac7', smug_brow_l='4a98859cf9', smug_brow_r='b264b54ca9',
-           worry_brow_l='38cbe6444a', worry_brow_r='0dedac303f', flush_l='cef8e0a1eb', flush_r='088dd556db',
+           worry_brow_l='e77797ddf6', worry_brow_r='2209438ee6', flush_l='cef8e0a1eb', flush_r='088dd556db',
            waver='7ffad101f0', blank='fd1165af5d',
-           squeeze_eye_l='a91829e2e8', squeeze_eye_r='8991a8d4bd', skew_mouth='61ac08875a',
+           squeeze_eye_l='f0a73afebc', squeeze_eye_r='2fe4bd43ff', skew_mouth='61ac08875a',
            plain_tear='d114c9609a', normal_blush_l='83cd598f7e', normal_blush_r='bd95916065', no_blush='0fa6d9dedc',
-           soft_brow='c87cc89227', worry_tall_l='4d217992a9', worry_tall_r='92ada608be',
+           soft_brow_l='9130e65ac1', soft_brow_r='7b11ed6965', worry_tall_l='4d217992a9', worry_tall_r='92ada608be',
            dull_eye='6b26a19b89', slack_mouth='dc95ca80dc', grin_mouth='288585a94c')
 SMUG_BROWS = {'face_brow_left': 'smug_brow_l', 'face_brow_right': 'smug_brow_r'}
 GLAZED = {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye',
@@ -85,8 +93,8 @@ GLAZED = {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye',
 # id: (base preset, label, group, slots, note)
 FACES = {
     'sneer': ('neutral', '嘲讽', '生气 / 鼓脸',
-              {'face_eye_left': 'smug_eye_l', 'face_eye_right': 'smug_eye_r', **SMUG_BROWS, 'face_mouth': 'mouth_smirk'},
-              'looking down on someone: lidded eyes on the pupil, smug brows, a lopsided smirk'),
+              {'face_eye_left': 'eye_sneer_left', 'face_eye_right': 'eye_sneer_right', **SMUG_BROWS, 'face_mouth': 'mouth_smirk'},
+              'looking down on someone: slanted half-lidded side-glancing eyes, smug brows, a one-sided lopsided smirk'),
     'envy': ('neutral', '眼红', '生气 / 鼓脸',
              {'face_eye_left': 'eye_side', 'face_eye_right': 'eye_side', **SMUG_BROWS, 'face_mouth': 'mouth_sulk'},
              'coveting what another has: a side glance under a flat lid, knit brows, a small sulking frown'),
@@ -99,7 +107,7 @@ FACES = {
                  'face_blush_right': 'flush_r', 'face_mouth': 'waver', 'face_effect_mouth': 'blank'},
                 'shame/shyness: soft downcast eyes, worried brows, deep cheek flush, a wavering mouth'),
     'shy_peek': ('neutral', '害羞偷看', '动作表情',
-                 {'face_brow_left': 'soft_brow', 'face_brow_right': 'soft_brow',
+                 {'face_brow_left': 'soft_brow_l', 'face_brow_right': 'soft_brow_r',
                   'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
                   'face_mouth': 'mouth_shy_smile', 'face_effect_mouth': 'blank'},
                  'bashful peek: soft open neutral eyes, relaxed brows, deep cheek flush, small gentle smile'),
