@@ -185,5 +185,18 @@ class SyncTests(RepoTest):
         self.assertEqual(run(tree, 'status', '--porcelain'), '')
 
 
+class JavacLockTests(unittest.TestCase):
+    def test_lock_of_a_killed_owner_is_taken_over_but_a_live_owner_keeps_it(self):
+        import javac_serial
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'.local/tmp') as directory:
+            lock = os.path.join(directory, 'javac-wt-x.lock')
+            with patch.object(sys, 'argv', ['javac_serial.py', 'x']):
+                self.assertTrue(javac_serial.take(lock))
+                self.assertFalse(javac_serial.take(lock))  # owner is this live process
+                Path(lock, 'owner').write_text('2147483000 x\n', encoding='utf-8')  # no such process
+                self.assertFalse(javac_serial.take(lock))  # clears the dead owner's lock ...
+                self.assertTrue(javac_serial.take(lock))  # ... and the next try gets it
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

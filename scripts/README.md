@@ -101,7 +101,7 @@ SPAWN 保留 0.0625 格地面支撑容差、碰撞与初始卡墙检查。悬挂
 
 `bash scripts/javac_check.sh [工作树] [--full] [最大行数]` 用本机 JDK 直接 javac 编译主源码（不带参数时检查脚本所在的检出，在工作树里运行就检查该工作树），并运行脚本所列各包的纯 Java 单元测试；不经 Gradle、不启动游戏。默认增量：按 `.local/javac-cache/<工作树>/` 的类缓存，只编译相对上次成功编译内容有变的源文件，以及提到这些类名的文件；源文件被删除时先删它的类文件，增量编译失败后全量重编一次，所以陈旧缓存不会报假错。`--full` 全量编译，`pkg.py land` 与它的 dry run 始终全量。依赖 `.local/tools/` 下的 JDK 与 JUnit 控制台 jar，以及主检出里已有的 `build/moddev`、`.local/gradle-home` 依赖 jar。只作提交前自查，不替代 CI，也不算试玩验收。
 
-`<py> scripts/javac_serial.py <工作树> [--full] [最大行数]` 是全机 javac 队列：同时最多两个编译，同一工作树的检查也串行（共用类缓存，并发写会让测试缺类）；排队者按先来后到取号（`.local/tmp/javac-queue/`），90 秒没更新的号与 15 分钟前的锁视为失效。低于正常优先级运行，存在 `HOLD-NO-BUILD` 时拒绝编译。`javac_check.sh` 不在队列内时会自动经它运行，`pkg.py land` 的编译也走它；旧路径 `.local/tools/javac_serial.py` 只是转发到本脚本的桩。
+`<py> scripts/javac_serial.py <工作树> [--full] [最大行数]` 是全机 javac 队列：同时最多两个编译，同一工作树的检查也串行（共用类缓存，并发写会让测试缺类）；排队者按先来后到取号（`.local/tmp/javac-queue/`），90 秒没更新的号、15 分钟前的锁与持有进程已不在的锁视为失效。低于正常优先级运行，存在 `HOLD-NO-BUILD` 时拒绝编译。`javac_check.sh` 不在队列内时会自动经它运行，`pkg.py land` 的编译也走它；旧路径 `.local/tools/javac_serial.py` 只是转发到本脚本的桩。
 
 `python scripts/update_museum_runtime.py --run <run-id>` 为已有试玩配置安装覆盖当前检出的成功 CI 运行包：Build 只在推送范围改动 `build.yml` 的 `on.push.paths` 时触发、跑在推送末端，所以运行的提交可以是检出的祖先（只改文档的推送没有自己的 Build）；所选运行须是 main 的 Build，其提交在检出历史内且与检出在这些路径上完全一致，运行包与配置记录该 Build 提交。不编译、不启动游戏，在实际游玩的机器执行；安装并读回配置后删除旧运行包，仍被运行中的冒烟或截图引用的目录保留到下次更新（规则见[总负责人](../docs/roles/lead.md#合入与运行包)）。
 
