@@ -514,7 +514,7 @@ add('quarrel_makeup', 'meadow', '抢食吵架后，温和的走去和好；敌�
            ('读南边饿的', f'yukkuri status {sel("foe_claimer")} raw'), ('读南边吃饱的', f'yukkuri status {sel("foe_rival")} raw')])
 
 # Two walled pens, each with one food pile that its keeper built (the pile's Keeper is the yukkuri written in its block data).
-# West: a bold keeper (boldness 90) and a stranger walker. The smoke operator (a real player body) stands beside the pile and the
+# West: a bold keeper (boldness 100, enough nerve to bump a person) and a stranger walker. The smoke operator (a real player body) stands beside the pile and the
 # walker is put beside it again and again for 600 ticks: nobody has taken anything, so the keeper does nothing at all. Then the
 # operator sneaks and takes a portion with an empty hand (the real sneak-right-click path): the keeper sees it, turns, warns, puffs
 # and bumps the person. East: the same take at a pile whose keeper is timid (boldness 10): it backs away from the thief.
@@ -533,8 +533,7 @@ _PILE_MOVE_ROW = re.compile(r'\[move\] \S+ #\d+ uuid=(?P<uuid>[0-9a-f-]{36}) t=(
 
 def _pile_guard_verify(log):
     """Nothing happens while only walking past and standing beside the piles; after the take the bold keeper warns and the timid
-    one backs away (it flees the thief directly rather than through a logged HomeTerritoryGoal yield: fleeing sets panicTicks,
-    which is what finally lets the shared FleeGoal preempt whatever errand the keeper's own LifeGoal was mid-step in)."""
+    one backs away (its yield is logged the moment it notices the taking, and it then really moves inside its long pen)."""
     take = log.find('MCYPILE_TAKE_WEST')
     if take < 0:
         return 'missing the take marker'
@@ -557,18 +556,18 @@ def _pile_guard_verify(log):
 
 
 add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走近站旁不管；胆小的退开', '守护自己的粮堆',
-    '两个围栏圈里各有一堆草粮，堆主是各自圈里的灵梦：西圈的胆大（胆量 90）、东圈的胆小（胆量 10）；西圈还有一只不相干的路过者。'
+    '两个围栏圈里各有一堆草粮，堆主是各自圈里的灵梦：西圈的胆大（胆量 100）、东圈的胆小（胆量 10）；西圈还有一只不相干的路过者。'
     '前 10 秒左右玩家（观察员）和路过者先后走到西边粮堆旁站着、经过，约 30 秒内堆主什么也不做——没人取粮就不守护。'
     '约 35 秒玩家潜行空手点右键取走一份：胆大的堆主看见了，转头盯着、鼓脸警告、噗咕，再轻撞玩家；对玩家的好感下降。'
     '约 50 秒玩家走到东边粮堆同样取走一份：胆小的堆主后退躲开，不走向粮堆，也不鼓脸警告。粮堆的草粮真实少了一份，玩家背包里多了一份。'
     '约 1 分钟内发生；一次没看到可在 M 菜单重开',
     '约 1 分钟', [
         box(-10, 0, -4, -2, 0, 4, 'minecraft:oak_fence'), box(-9, 0, -3, -3, 0, 3, 'minecraft:air'),
-        box(2, 0, -4, 10, 0, 4, 'minecraft:oak_fence'), box(3, 0, -3, 9, 0, 3, 'minecraft:air'),
-        # A gap opposite the operator's approach side, so a fleeing keeper has real open ground to run to.
-        block(6, 0, -4, 'minecraft:air'),
+        # The east pen runs long to the north, away from the operator's side: a fleeing keeper has real ground to back into,
+        # and with no gap she cannot wander off out of sight of her pile before the take.
+        box(2, 0, -12, 10, 0, 4, 'minecraft:oak_fence'), box(3, 0, -11, 9, 0, 3, 'minecraft:air'),
         _pile_cell(-6, 'bold'), _pile_cell(6, 'timid'),
-        yk('reimu', -4, 0, 'bold', uuid=_PILE['bold'], label='堆主·胆大', nutrition=100, energy=95, boldness=90, friendliness=40,
+        yk('reimu', -4, 0, 'bold', uuid=_PILE['bold'], label='堆主·胆大', nutrition=100, energy=95, boldness=100, friendliness=40,
            social_wait=0, yaw=90, lead=True),
         yk('reimu', 4, 0, 'timid', uuid=_PILE['timid'], label='堆主·胆小', nutrition=100, energy=95, boldness=10, friendliness=40,
            social_wait=0, yaw=-90),
@@ -593,7 +592,8 @@ add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走
                expect=[rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory offended target={_PILE_OPERATOR} [^\n]*pile=true',
                        rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory warn target={_PILE_OPERATOR} ',
                        rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory puff target={_PILE_OPERATOR} ',
-                       rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory offended target={_PILE_OPERATOR} [^\n]*pile=true'],
+                       rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory offended target={_PILE_OPERATOR} [^\n]*pile=true',
+                       rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory yield target={_PILE_OPERATOR} '],
                forbid=[rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory (?:warn|puff|chase) ',
                        rf'\[home-claim\][^\n]* uuid={_PILE_TXT["walker"]} [^\n]*territory ']))
 
