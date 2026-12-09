@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit
 import argparse
 from base64 import b64decode
+import importlib
 import json
 import math
 import re
@@ -18,8 +19,47 @@ import review_verdicts
 RANGE = re.compile(r'bytes=(\d*)-(\d*)')
 
 POSE_LOCK=Lock()
+CATALOG_LOCK=Lock()
+CATALOG_MODULES=('museum_dsl', 'museum_fields', 'museum_scenarios')
+_CATALOG_STAMP=None
 
 ROOT=Path(__file__).resolve().parents[1]
+
+
+def catalog_sources(scripts_dir=None):
+    base = Path(scripts_dir) if scripts_dir is not None else ROOT / 'scripts'
+    paths = [base / name for name in ('museum_dsl.py', 'museum_fields.py', 'museum_scenarios.py', 'museum_scene_numbers.json')]
+    parts_dir = base / 'museum_scenarios_parts'
+    if parts_dir.is_dir():
+        paths.extend(sorted(parts_dir.glob('*.py')))
+    return paths
+
+
+def catalog_stamp(scripts_dir=None):
+    stamp = []
+    for path in catalog_sources(scripts_dir):
+        try:
+            st = path.stat()
+            stamp.append((str(path), st.st_mtime_ns, st.st_size))
+        except FileNotFoundError:
+            stamp.append((str(path), None, None))
+    return tuple(stamp)
+
+
+def refresh_scene_catalog(scripts_dir=None):
+    """Reload museum catalog modules when any scene source file changes (caller holds CATALOG_LOCK)."""
+    global _CATALOG_STAMP
+    stamp = catalog_stamp(scripts_dir)
+    if _CATALOG_STAMP == stamp:
+        return False
+    if any(name in sys.modules for name in CATALOG_MODULES):
+        importlib.invalidate_caches()
+        for name in CATALOG_MODULES:
+            mod = sys.modules.get(name)
+            if mod is not None:
+                importlib.reload(mod)
+    _CATALOG_STAMP = stamp
+    return True
 # The player page is copied into .local/previews by build_preview_hub.py; serve the tracked source so a stale copy never pairs old
 # markup with current scripts. The generated Wiki home at .local/previews/index.html is preferred when built, falling back to the tracked shell.
 LIVE_PAGES={'/.local/previews/player.html':ROOT/'preview/review/player.html'}
@@ -115,14 +155,16 @@ class Handler(SimpleHTTPRequestHandler):
             self.respond_json(record)
 
     def get_playtest(self):
-        # The in-game 待看 rows read from the current TODO on every request, so the page never shows a stale copy.
+        # The in-game 待看 rows read from the current TODO and reload the scene catalog when its sources change.
         import playtest_list
 
         try:
-            # fields: the field headings in the scenes-catalog order, as the in-game tab sorts them.
-            payload = dict(playtest_list.menu_payload(), fields=[title for title, _ in playtest_list.load_museum()[2]])
+            with CATALOG_LOCK:
+                refresh_scene_catalog()
+                # fields: the field headings in the scenes-catalog order, as the in-game tab sorts them.
+                payload = dict(playtest_list.menu_payload(), fields=[title for title, _ in playtest_list.load_museum()[2]])
             self.respond_json(payload)
-        except (OSError, SystemExit, ValueError, KeyError) as error:
+        except (OSError, SystemExit, ValueError, KeyError, SyntaxError) as error:
             self.respond_json({'error': f'无法读取试玩清单：{error}'}, 500)
 
     def do_GET(self):
@@ -200,8 +242,10 @@ def warm_playtest():
     # inbox page from reflowing seconds after it opens (later loads reuse the commit-keyed cache).
     try:
         import playtest_list
-        playtest_list.menu_payload();playtest_list.load_museum()
-    except (OSError,SystemExit,ValueError,KeyError):
+        with CATALOG_LOCK:
+            refresh_scene_catalog()
+            playtest_list.menu_payload();playtest_list.load_museum()
+    except (OSError,SystemExit,ValueError,KeyError,SyntaxError):
         pass
 
 def main():

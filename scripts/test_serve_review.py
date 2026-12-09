@@ -1,6 +1,7 @@
 """The review server's live playtest list and the verdict title field, over a real local socket (no game, no browser)."""
 import json
 from http.server import ThreadingHTTPServer
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -112,9 +113,12 @@ class LivePlaytestTests(ServerCase):
         (self.tmp/'docs').mkdir()
         (self.tmp/'.local/experimental-map').mkdir(parents=True)
         (self.tmp/'.local/experimental-map/museum-runtime.json').write_text(json.dumps(dict(commit=PAYLOAD['until'])))
-        patch = mock.patch.object(playtest_list, 'ROOT', self.tmp)
-        patch.start()
-        self.addCleanup(patch.stop)
+        for patch in (
+            mock.patch.object(playtest_list, 'ROOT', self.tmp),
+            mock.patch.object(playtest_list, 'inbox_scenes', return_value=[]),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
 
     def write_todo(self, text):
         (self.tmp/'docs/TODO.md').write_text(text, encoding='utf-8')
@@ -127,6 +131,118 @@ class LivePlaytestTests(ServerCase):
         self.write_todo('- **2026-11-22 反馈**（x）：\n  - 乙演出：复测失败。WT-06 看追猎。\n')
         second = self.get('/playtest')
         self.assertEqual([(row['status'], row['scenes'][0]['label'][:5]) for row in second['items']], [('复测失败', 'WT-06')])
+
+
+class CatalogReloadTests(ServerCase):
+    """Scene catalog changes on disk are picked up by /playtest without restarting the server."""
+    patch_menu = False
+
+    def setUp(self):
+        super().setUp()
+        self.sdir = self.tmp / 'scripts'
+        self.pdir = self.sdir / 'museum_scenarios_parts'
+        self.pdir.mkdir(parents=True)
+        (self.tmp / 'docs').mkdir()
+        (self.tmp / '.local/experimental-map').mkdir(parents=True)
+        (self.tmp / '.local/experimental-map/museum-runtime.json').write_text(json.dumps(dict(commit=PAYLOAD['until'])))
+        (self.tmp / 'watch.json').write_text('{}', encoding='utf-8')
+        (self.sdir / 'museum_dsl.py').write_text('MARKER = 1\n', encoding='utf-8')
+        self._write_fields([('f1', '场地甲')])
+        self._write_numbers({'alpha': 'TS-01'})
+        (self.pdir / '01_test.py').write_text('add("alpha", "f1", "场景甲")\n', encoding='utf-8')
+        (self.sdir / 'museum_scenarios.py').write_text(
+            'import json\nfrom pathlib import Path\nfrom museum_fields import FIELDS, BY_ID\n'
+            'NUMBERS = json.loads((Path(__file__).with_name("museum_scene_numbers.json")).read_text(encoding="utf-8"))\n'
+            'class Scenario:\n'
+            '    def __init__(self, sid, field, title):\n'
+            '        self.id, self.field, self.title = sid, field, title\n'
+            '        self.number = NUMBERS["numbers"][sid]\n'
+            '        self.label = f"{self.number} {self.title}"\n'
+            'S = []\n'
+            'def add(sid, field, title):\n'
+            '    s = Scenario(sid, field, title)\n'
+            '    S.append(s)\n'
+            '    BY_ID[field].scenarios.append(s)\n'
+            'for p in sorted((Path(__file__).with_name("museum_scenarios_parts")).glob("*.py")):\n'
+            '    exec(compile(p.read_text(encoding="utf-8"), str(p), "exec"), globals())\n',
+            encoding='utf-8',
+        )
+
+        saved_modules = {name: sys.modules.pop(name, None) for name in serve_review.CATALOG_MODULES}
+        saved_stamp = serve_review._CATALOG_STAMP
+        serve_review._CATALOG_STAMP = None
+        sys.path.insert(0, str(self.sdir))
+
+        def restore():
+            if str(self.sdir) in sys.path:
+                sys.path.remove(str(self.sdir))
+            for name, mod in saved_modules.items():
+                if mod is None:
+                    sys.modules.pop(name, None)
+                else:
+                    sys.modules[name] = mod
+            serve_review._CATALOG_STAMP = saved_stamp
+
+        self.addCleanup(restore)
+        for patch in (
+            mock.patch.object(serve_review, 'ROOT', self.tmp),
+            mock.patch.object(playtest_list, 'ROOT', self.tmp),
+            mock.patch.object(playtest_list, 'WATCH_FILE', self.tmp / 'watch.json'),
+            mock.patch.object(playtest_list, 'sessions', return_value=[]),
+            mock.patch.object(playtest_list, 'inbox_scenes', return_value=[]),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def _bump_write(self, path, text):
+        old_ns = path.stat().st_mtime_ns if path.exists() else 0
+        path.write_text(text, encoding='utf-8')
+        new_ns = max(path.stat().st_mtime_ns, old_ns + 1_000_000_000)
+        os.utime(path, ns=(new_ns, new_ns))
+
+    def _write_fields(self, rows):
+        items = ', '.join(f'Field({fid!r}, {title!r})' for fid, title in rows)
+        self._bump_write(
+            self.sdir / 'museum_fields.py',
+            'class Field:\n'
+            '    def __init__(self, fid, title):\n'
+            '        self.id, self.title, self.scenarios = fid, title, []\n'
+            f'FIELDS = [{items}]\n'
+            'BY_ID = {f.id: f for f in FIELDS}\n',
+        )
+
+    def _write_numbers(self, mapping):
+        self._bump_write(self.sdir / 'museum_scene_numbers.json', json.dumps({'numbers': mapping}))
+
+    def test_new_scene_and_field_reload_without_restart(self):
+        (self.tmp / 'docs/TODO.md').write_text('- **2026-12-10 反馈**：\n  - 甲：已接入待试玩。TS-01 看甲。\n', encoding='utf-8')
+        first = self.get('/playtest')
+        self.assertEqual([row['scenes'][0]['id'] for row in first['items']], ['alpha'])
+        self.assertEqual(first['fields'], ['场地甲'])
+
+        # Unchanged files do not trigger a reload.
+        with serve_review.CATALOG_LOCK:
+            self.assertFalse(serve_review.refresh_scene_catalog())
+
+        # Land a new field and a new scene in a new part file: next request sees both without restarting.
+        self._write_fields([('f1', '场地甲'), ('f2', '场地乙')])
+        self._write_numbers({'alpha': 'TS-01', 'beta': 'TS-02'})
+        self._bump_write(self.pdir / '02_new.py', 'add("beta", "f2", "场景乙")\n')
+        (self.tmp / 'docs/TODO.md').write_text('- **2026-12-10 反馈**：\n  - 乙：已接入待试玩。TS-02 看乙。\n', encoding='utf-8')
+        second = self.get('/playtest')
+        self.assertEqual([row['scenes'][0]['id'] for row in second['items']], ['beta'])
+        self.assertEqual(second['fields'], ['场地甲', '场地乙'])
+
+        # Transient syntax error reports 500 JSON and recovers cleanly once fixed.
+        self._bump_write(self.pdir / '02_new.py', 'add("beta", \n')
+        with self.assertRaises(HTTPError) as caught:
+            self.get('/playtest')
+        self.assertEqual(caught.exception.code, 500)
+        self.assertIn('error', json.load(caught.exception))
+
+        self._bump_write(self.pdir / '02_new.py', 'add("beta", "f2", "场景乙修订")\n')
+        third = self.get('/playtest')
+        self.assertEqual(third['items'][0]['scenes'][0]['label'], 'TS-02 场景乙修订')
 
 
 if __name__ == '__main__':
