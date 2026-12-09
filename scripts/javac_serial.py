@@ -1,7 +1,8 @@
 """Run scripts/javac_check.sh for one worktree through a machine-wide FIFO queue.
 
 Usage: <py> scripts/javac_serial.py <worktree-dir> [--full] [maxlines]
-Two compiles at a time.
+Two compiles at a time, and one per worktree: checks of the same worktree take turns because they share its class cache, and
+two of them writing it at once can drop classes that tests then fail to load.
 Waiters take a ticket (`.local/tmp/javac-queue/<start-ns>-<pid>`) and are served oldest first, so nobody starves; a ticket not
 refreshed for 90 s (its process died) is dropped, and a slot lock older than 15 minutes is treated as stale.
 Slot 0 keeps the old lock name so a waiter started by the previous version still excludes correctly.
@@ -22,6 +23,8 @@ BASH = r"C:\Program Files\Git\bin\bash.exe"
 # The checkout that asked for the check supplies its own script; pkg.py lends this one the main checkout's copy.
 CHECK = os.environ.get("MCY_JAVAC_SCRIPT") or os.path.join(ROOT, "scripts", "javac_check.sh")
 TICKET = os.path.join(QUEUE, f"{time.time_ns()}-{os.getpid()}")
+WORKTREE = sys.argv[1] if len(sys.argv) > 1 else ROOT
+WT_LOCK = os.path.join(TMP, f"javac-wt-{os.path.basename(os.path.abspath(WORKTREE))}.lock")
 
 
 def my_turn(n):
@@ -62,9 +65,12 @@ def acquire():
     os.makedirs(QUEUE, exist_ok=True)
     open(TICKET, "w").close()
     waited = 0
+    worktree = None
     while True:
         os.utime(TICKET)
-        if my_turn(SLOTS):
+        if worktree is None and take(WT_LOCK):
+            worktree = WT_LOCK
+        if worktree and my_turn(SLOTS):
             for lock in LOCKS[:SLOTS]:
                 if take(lock):
                     try:
@@ -79,15 +85,15 @@ def acquire():
 
 
 def release(lock):
-    for path in (os.path.join(lock, "owner"),):
+    for held in (lock, WT_LOCK):
         try:
-            os.remove(path)
+            os.remove(os.path.join(held, "owner"))
         except OSError:
             pass
-    try:
-        os.rmdir(lock)
-    except OSError:
-        pass
+        try:
+            os.rmdir(held)
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":
