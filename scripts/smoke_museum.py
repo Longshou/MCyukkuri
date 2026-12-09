@@ -459,7 +459,9 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, ledger=None,
                 print(f'KNOWN({", ".join(known)}) {scene.id}', flush=True)
             else:
                 note = smoke_known.baseline_note((baselines or {}).get(scene.id), [reason for reason, _ in unmatched])
-                print(f'NEW {scene.id}' + (f': {note}' if note else ''), flush=True)
+                more = f' (+{len(unmatched) - 1} more)' if len(unmatched) > 1 else ''
+                print(f'NEW {scene.id}' + (f': {note}' if note else '') +
+                      f'; new: {shorten(unmatched[0][1])}{more}', flush=True)
         if not problems:
             print(f'PASS {scene.id}: {len(scene.smoke["expect"])} expected patterns; no forbidden lines; no undeclared actor fate; '
                   f'no gating check failure ({", ".join(sorted(gating_checks))})', flush=True)
