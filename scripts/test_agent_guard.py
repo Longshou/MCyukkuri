@@ -21,6 +21,8 @@ DERIVED_MAIN = guard.MAIN_ROOT_TEXT  # what the subprocess derives from its own 
 DENIED = [
     # recursive search / listing: .local, checkout roots, drive roots, home
     ("shell", "find .local -type f", WT),
+    ("shell", "bash -c \"sed -i 's/a/b/' x\"", WT),
+    ("shell", "bash -lc 'cd .local && find . -name x'", WT),
     ("shell", "find .local/tmp -name '*.json'", WT),
     ("shell", 'grep -rn foo .local', WT),
     ("shell", 'grep -rn "foo" "./.local"', WT),
@@ -144,6 +146,7 @@ ALLOWED = [
     ("shell", "cat <<-EOF > x.md\n\ttaskkill /IM python.exe\n\tEOF\ngit status", WT),
     ("shell", "echo " + "a " * 200000 + "; sed -i x y", WT),
     ("shell", "git clean -fdx", WT),
+    ("shell", "bash -c 'git log --oneline -3 && grep -rn foo src'", WT),
     ("shell", "git stash drop", OTHER_WT),
     ("shell", "git checkout -- .", WT),
     ("shell", "git checkout -- src/A.java", MAIN),

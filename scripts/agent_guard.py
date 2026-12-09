@@ -341,6 +341,12 @@ def check_command(command, cwd):
         name = command_name(tokens[i])
         args = tokens[i + 1:]
 
+        if name in ("bash", "sh", "zsh"):
+            flag = next((k for k, a in enumerate(args) if re.fullmatch(r"-[a-z]*c[a-z]*", a)), None)
+            if flag is not None and flag + 1 < len(args):  # `bash -c "..."`: check the inner command line
+                reasons.extend(check_command(args[flag + 1], cwd_now))
+                continue
+
         if name == "cd":
             target = args[0] if args else "~"
             if target != "-":
