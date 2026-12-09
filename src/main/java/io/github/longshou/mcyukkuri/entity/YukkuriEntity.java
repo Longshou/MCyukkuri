@@ -183,7 +183,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * activity and animation - activityFace, fleeing/fighting faces, animation/moment ids, pair contact
  * movement and shoving   - gaits and crawl, motor moves, travel, dismount, fear/flee, knockback/push/nudge
  * hat custody and preview - held record, hat kit, preview subject
- * passengers and dimensions - passenger seats, rider position, dimensions, fall damage, attributes, goals
+ * passengers and dimensions - canAddPassenger/positionRider, dimensions, synced-state facade (contact, hat motion, wounds, growth, brood), fall damage, attributes, goals
  * action and tick        - playAction, shell retraction, tick/aiStep, head turn
  * reaction holds         - grieving/bereave, delayed cues and need tells, face holds, cancel
  * reaction api           - showReaction/showAmbient/forceReaction/startReaction, hold tiers

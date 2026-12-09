@@ -86,14 +86,14 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * state             - Purpose/Step/Leg/Hold/Tail/Pause/FailedHome, carry fields, the motor owner
  * hold record       - predatorHeld, write, nestSpot, plan, predator holds, pinned and rider reads
  * hold geometry     - model-space turns, seats, mouth lift, braid sets and every seat query
- * braid-tip lifts   - braid rise, tuft ride, brim clips, ride and lowering
+ * braid-tip lifts   - braided lift, rise ticks, way-points along the braid tip
  * brim lifts        - brim route, ride, walk and hop
- * brim free room    - brim tops/spots, clearances, free spot and seat choice
+ * brim free room    - hat and head poses, head supports, headwear radius, free head places
  * capacity and rules - needsCarry, holdsFor, capacityProblem, canSeat, ready, ranks, room
  * pick-up           - pickup due and tick, purpose, stand, the shared Grab
  * flight gathering  - startFlight, decide, bind, patience, tickFlight, leave-behind
  * bound threat flight - flightGoal, tickBound, run/refuge/hide, finish
- * carrying          - aboard/tick/ours/prune/adopt, set-down rules and lowering
+ * carrying          - tick/ours/prune/adopt/aboard, set-down goal, walk home, let-go points, lowering
  * struck and load   - shedHead, letGone, struck, load, describe
  * </pre>
  */
