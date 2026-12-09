@@ -17,6 +17,8 @@ def issues(path=LEDGER):
     for entry in data['issues']:
         if entry.get('signature'):
             re.compile(entry['signature'])
+        elif entry.get('scene') is not None and not entry.get('check'):
+            raise ValueError(f'Known issue {entry.get("id")} needs a signature or a check')
     return data['issues']
 
 

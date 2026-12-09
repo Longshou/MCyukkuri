@@ -117,6 +117,13 @@ class Ledger(unittest.TestCase):
             with self.assertRaises(re.error):
                 smoke_known.issues(path)
 
+    def test_a_scene_entry_without_a_signature_or_check_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'smoke_known.json'
+            path.write_text(json.dumps({'issues': [dict(id='1', scene='x', todo='t')]}), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                smoke_known.issues(path)
+
     def test_the_shipped_ledger_holds_all_twenty_three_todo_items(self):
         entries = smoke_known.issues()
         self.assertEqual([entry['id'] for entry in entries], [str(number) for number in range(1, 24)])
