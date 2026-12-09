@@ -33,13 +33,17 @@ CAPTURE_SCREENS = (
 )
 
 
-DEMO_BASE_S = 900
-DEMO_SCENE_S = 300   # client start and museum build per scene
-DEMO_TICK_S = 0.6    # capture at 5 ticks/s plus subtitle burn-in and encoding, per recorded tick (rule_song_sneak: 6500 ticks ~ 55 min)
+# Calibrated on real Colab demos: the 12-10 shard logs (one scene wall 8851 s for 7200 ticks, then 1019/1251/756 s
+# for 2500/2400/1900 ticks) and the 66 demo colab_meta.json files in the main checkout (worst clean run 3263 s for
+# 2402 ticks = 1.36 s/tick; recording alone is 0.2 s/tick at --tick-rate 5). The job clock starts at the first
+# recording (after the capture lock), so the base is a margin, not setup time.
+DEMO_BASE_S = 600
+DEMO_SCENE_S = 600   # client start, museum build and readout per scene
+DEMO_TICK_S = 1.2    # recording + subtitle burn-in + encode + readout, per recorded tick
 
 
 def demo_timeout(ticks):
-    """Seconds one demo job may take on the VM, from the recorded window of each scene (they run one after another)."""
+    """Seconds one demo job may spend recording on the VM, from the recorded window of each scene (they run one after another)."""
     return DEMO_BASE_S + sum(DEMO_SCENE_S + DEMO_TICK_S * t for t in ticks)
 
 
@@ -180,6 +184,21 @@ def copy_tree_files(src, dst):
             os.replace(tmp, target_dir / name)
 
 
+def publish_finished_demos(extract_dir, source, error):
+    """Publish the scenes an interrupted/timed-out job already downloaded: a finished recording is never lost."""
+    previews = Path(extract_dir) / 'previews'
+    if not previews.is_dir():
+        return
+    for src_topic in sorted(p for p in previews.iterdir() if p.is_dir()):
+        dst_topic = preview.OUT / src_topic.name
+        copy_tree_files(src_topic, dst_topic)
+        meta = {'mode': 'demo', 'partial': True, 'source': str(source), 'error': str(error)}
+        (dst_topic / 'colab_meta.json').write_text(json.dumps(meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+        videos = sum(1 for p in dst_topic.iterdir() if p.suffix.lower() == '.mp4')
+        print(f'Demo output (finished before the job failed): {dst_topic} '
+              f'(url=http://127.0.0.1:8766/.local/previews/{src_topic.name}/index.html, videos={videos})', flush=True)
+
+
 def add_common_flags(subparser):
     subparser.add_argument('--worktree', type=Path, default=argparse.SUPPRESS,
                            help='Run this worktree HEAD on Colab (must have no uncommitted changes)')
@@ -248,25 +267,31 @@ def main():
 
     try:
         label = f'Colab {args.mode} ({" ".join(scene_ids[:4])})'
-        run_info = pool.run_pooled_job(
-            source=source,
-            job_kind=args.mode,
-            requested_machine=args.machine,
-            job_payload={
-                'mode': args.mode,
-                'tool_args': tool_args,
-                'size': list(args.size),
-                'topics': topics,
-            },
-            stage_dir=tmp_stage,
-            extract_to=extract_dir,
-            seed_path=seed_path,
-            # Demos record every tick and burn subtitles in, one scene after another on the VM: the job takes as long as their
-            # windows together; captures stay quick.
-            timeout=demo_timeout(args.window[1] - args.window[0] if args.window else scenes[sid]['ticks']
-                                 for sid in dict.fromkeys(scene_ids)) if args.mode == 'demo' else 1800,
-            label=label,
-        )
+        try:
+            run_info = pool.run_pooled_job(
+                source=source,
+                job_kind=args.mode,
+                requested_machine=args.machine,
+                job_payload={
+                    'mode': args.mode,
+                    'tool_args': tool_args,
+                    'size': list(args.size),
+                    'topics': topics,
+                },
+                stage_dir=tmp_stage,
+                extract_to=extract_dir,
+                seed_path=seed_path,
+                # Demos record every tick and burn subtitles in, one scene after another on the VM: the recording clock
+                # covers their windows together; captures stay quick.
+                timeout=demo_timeout(args.window[1] - args.window[0] if args.window else scenes[sid]['ticks']
+                                     for sid in dict.fromkeys(scene_ids)) if args.mode == 'demo' else 1800,
+                label=label,
+            )
+        except BaseException as error:
+            # A timeout, failure or interrupt still downloads every scene finished before it; publish them.
+            if args.mode == 'demo':
+                publish_finished_demos(extract_dir, source, error)
+            raise
 
         result_file = extract_dir / 'colab_result.json'
         result_summary = json.loads(result_file.read_text(encoding='utf-8')) if result_file.is_file() else None

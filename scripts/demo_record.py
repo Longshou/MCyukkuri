@@ -1289,6 +1289,8 @@ def main(argv=None):
                     help='Maximum duration per video clip in seconds (default 40)')
     ap.add_argument('--decision', help='Override inbox decision prompt')
     ap.add_argument('--no-inbox', action='store_true', help='Do not register in the review inbox')
+    ap.add_argument('--complete-dir', type=Path,
+                    help='Write <topic>.json here once a topic is fully written (colab uploads finished scenes early)')
     ap.add_argument('--no-wait', action='store_true', help='Pass --no-wait to capture_museum.py')
     ap.add_argument('--slots', type=int, help='Pass --slots to capture_museum.py')
     ap.add_argument('--tick-rate', type=float, default=CAPTURE_TICK_RATE,
@@ -1338,6 +1340,8 @@ def main(argv=None):
 
     labels = Labels.load(source)
     results = []
+    if args.complete_dir:
+        args.complete_dir.mkdir(parents=True, exist_ok=True)
 
     for sid in dict.fromkeys(args.scenes):
         scene = scenes[sid]
@@ -1371,6 +1375,8 @@ def main(argv=None):
             source_root=source,
         )
         results.append(result)
+        if args.complete_dir:
+            preview.write_json(args.complete_dir / f'{topic}.json', result)
         print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
     return 0
 

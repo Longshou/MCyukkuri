@@ -114,6 +114,11 @@ ALLOC_BACKOFF_S = (10, 20)
 ALLOC_FAIL_COOLDOWN_S = 120.0  # after a refused allocation, queue on the existing VMs before trying again
 JSON_SENTINEL = 'MCY_POOL_JSON:'
 CONNECTION_LOST_RC = 75  # streamed exec lost its websocket to the VM (the remote cell may keep running)
+# `colab exec --timeout` counts seconds without output: a VM recording Minecraft at 5 ticks/s can take tens of
+# seconds to service a cell, so 20 s produced hundreds of rc=124 hiccups on 12-10. A hiccup is not job time.
+POLL_TIMEOUT_S = 60.0
+# A demo must reach its first capture (Recording started) within this; its own clock starts there.
+RECORDING_WAIT_S = 1800.0
 SETUP_ATTEMPTS = 3
 # A CLI process that dies at start (NT status such as 0xC0000142) never reached Colab: retry it with this backoff.
 LOCAL_LAUNCH_ATTEMPTS = 4
@@ -441,7 +446,16 @@ def ensure_gl_deps(need_fonts=True):
             if need_fonts:
                 apt_pkgs.append('fonts-noto-cjk')
             apt_env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
-            run(['apt-get', 'update', '-qq'], env=apt_env)
+            for attempt in (1, 2):
+                try:
+                    run(['apt-get', 'update', '-qq'], env=apt_env)
+                    break
+                except subprocess.CalledProcessError:
+                    # exit 100 on a mirror hiccup says nothing about the VM; retry once before giving up.
+                    if attempt == 2:
+                        raise
+                    print('[colab-pool] apt-get update failed; retrying in 5s (mirror hiccup)', flush=True)
+                    time.sleep(5)
             run(['apt-get', 'install', '-y', '-qq', '--no-install-recommends', *apt_pkgs], env=apt_env)
 
         gl_info = dict(already or {})
@@ -772,6 +786,33 @@ def watch_nvidia_java(stop_event, result_holder):
                 return
 
 
+def pack_completed_demos(job_dir, complete_dir, packed):
+    """Pack each topic demo_record marked complete into job_dir/partial/ for an incremental download.
+
+    demo_record writes <topic>.json only after its whole preview directory is written, and the tar is renamed
+    into place atomically, so the local side never downloads a half-written scene.
+    """
+    if not complete_dir.is_dir():
+        return
+    for marker in sorted(complete_dir.glob('*.json')):
+        topic = marker.stem
+        if topic in packed:
+            continue
+        src = REPO / '.local/previews' / topic
+        if not src.is_dir():
+            continue
+        partial = job_dir / 'partial'
+        partial.mkdir(parents=True, exist_ok=True)
+        tmp = partial / f'{topic}.tar.gz.tmp'
+        with tarfile.open(tmp, 'w:gz', compresslevel=1) as tar:
+            for path in sorted(src.rglob('*')):
+                if path.is_file():
+                    tar.add(path, arcname=f'previews/{topic}/{path.relative_to(src).as_posix()}')
+        os.replace(tmp, partial / f'{topic}.tar.gz')
+        packed.add(topic)
+        print(f'[colab-pool] Staged completed demo {topic}', flush=True)
+
+
 def stage_capture_failure_logs(cap_dir, stage, failed_files):
     if cap_dir is None or not cap_dir.is_dir():
         return
@@ -1020,12 +1061,16 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
     gl_info = dict(gl_info)
 
     vm_cap = str(job.get('vm_cap', 4))
+    complete_dir = job_dir / 'complete'
     if mode == 'capture':
         cmd = [sys.executable, '-u', str(tree / 'scripts/capture_museum.py'),
                '--worktree', str(tree), '--slots', vm_cap, *job['tool_args']]
     else:
+        # Each finished demo topic is marked under complete/ so the scene can be downloaded while later ones record.
+        complete_dir.mkdir(parents=True, exist_ok=True)
         cmd = [sys.executable, '-u', str(tree / 'scripts/demo_record.py'),
-               '--worktree', str(tree), '--slots', vm_cap, '--no-inbox', *job['tool_args']]
+               '--worktree', str(tree), '--slots', vm_cap, '--no-inbox',
+               '--complete-dir', str(complete_dir), *job['tool_args']]
 
     display = ensure_xvfb(0, min_size=job.get('size', [1280, 720]))
     run_env = render_env(display, gl_info)
@@ -1043,6 +1088,7 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
     stdout_lines = []
     cap_dirs = []
     t_capture_done = None
+    packed = set()
     for line in proc.stdout:
         sys.stdout.write(line)
         sys.stdout.flush()
@@ -1050,9 +1096,17 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
         m = re.match(r'^Capture output:\s*(.+)$', line.strip())
         if m:
             cap_dirs.append(Path(m.group(1).strip()))
+            if mode == 'demo' and 'recording_started' not in timing:
+                # Printed after the capture lock is held, right before the client starts recording.
+                timing['recording_started'] = True
+                print('[colab-pool] Recording started', flush=True)
         if mode == 'demo' and line.startswith('Wall time: ') and t_capture_done is None:
             t_capture_done = time.monotonic()
+        if mode == 'demo':
+            pack_completed_demos(job_dir, complete_dir, packed)
     tool_rc = proc.wait()
+    if mode == 'demo':
+        pack_completed_demos(job_dir, complete_dir, packed)
     stop_watch.set()
     watch_thread.join(timeout=2.0)
     t_end = time.monotonic()
@@ -1584,8 +1638,11 @@ def can_take(state, sess, job_kind):
     weight = min(JOB_WEIGHTS[job_kind], vm_cap(kind))
     if session_weight(state, sess['name']) + weight > vm_cap(kind):
         return False
-    if job_kind in ('capture', 'demo') and session_captures(state, sess['name']) >= capture_cap(kind):
-        return False
+    if job_kind in ('capture', 'demo'):
+        if session_captures(state, sess['name']) >= capture_cap(kind):
+            return False
+        if sess.get('capture_busy_until', 0) > time.time():
+            return False
     return True
 
 
@@ -1621,11 +1678,18 @@ def kill_remote_job(session_name, kind, remote_pid, job_id, env=None):
         'shutil.rmtree(job_dir, ignore_errors=True)\n'
         f'print({JSON_SENTINEL!r} + json.dumps({{"killed": pid, "job_id": {job_id!r}}}))\n'
     )
-    try:
-        with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
-            exec_snippet(session_name, code, timeout=30, env=env)
-    except Exception:
-        pass
+    for attempt in (1, 2):
+        try:
+            with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+                rc, _, _ = exec_snippet(session_name, code, timeout=45, env=env)
+            if rc == 0:
+                return
+        except Exception:
+            pass
+        if attempt == 1:
+            time.sleep(3)
+    print(f'[colab-pool] Could not confirm remote job {job_id} was killed; its capture lock keeps this VM busy '
+          f'until the lock is released', file=sys.stderr, flush=True)
 
 
 def cleanup_orphans(orphans, env=None):
@@ -2315,10 +2379,49 @@ def choose_machine(job_kind, requested_machine):
     return 'highmem'
 
 
+def capture_lock_held(session_name, env=None):
+    """True when the VM's shared capture lock is held: a capture/demo is recording there right now.
+
+    The pool's own job records enforce one capture per VM, but a job that outlived its record (a failed kill
+    after a timeout) still holds the lock. An unanswerable probe proves nothing and keeps the claim.
+    """
+    code = (
+        'import fcntl, json\n'
+        'from pathlib import Path\n'
+        'held = False\n'
+        'p = Path("/content/repo/.local/captures/capture.lock")\n'
+        'if p.is_file():\n'
+        '    with p.open("a+b") as fh:\n'
+        '        try:\n'
+        '            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)\n'
+        '            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)\n'
+        '        except BlockingIOError:\n'
+        '            held = True\n'
+        f'print({JSON_SENTINEL!r} + json.dumps({{"held": held}}))\n'
+    )
+    try:
+        with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+            rc, _, parsed = exec_snippet(session_name, code, timeout=30, env=env)
+    except (subprocess.SubprocessError, LocalCliError):
+        return False
+    return rc == 0 and isinstance(parsed, dict) and bool(parsed.get('held'))
+
+
 def claim_session(kind, job_kind, job_id, label, env=None):
     """Claim ``job_id`` on a ready VM of ``kind`` that has a free slot; returns the session record or None."""
     sess = select_session(kind, job_kind, env)
     if sess is None:
+        return None
+    if job_kind in ('capture', 'demo') and capture_lock_held(sess['name'], env=env):
+        # Never start a recording behind another one: queue, and let the caller start another VM if it may.
+        with file_lock(POOL_LOCK_PATH):
+            state = load_state()
+            record = state['sessions'].get(sess['name'])
+            if record is not None:
+                record['capture_busy_until'] = time.time() + CLI_REFRESH_S
+                save_state(state)
+        print(f'[colab-pool] {kind} session {sess["name"]} is already recording (capture lock held); '
+              f'{job_kind} job {job_id} waits for a free VM', flush=True)
         return None
     pid = os.getpid()
     with file_lock(POOL_LOCK_PATH):
@@ -2445,6 +2548,29 @@ def release_job_slot(job_id, verified):
 # ---------------------------------------------------------------------------
 # Main pooled job execution
 # ---------------------------------------------------------------------------
+
+def download_finished_demos(session_name, job_id, names, scratch_dir, extract_to, downloaded, env=None):
+    """Download every topic the VM packed as finished; each tar extracts to ``previews/<topic>/``."""
+    target = Path(extract_to) if extract_to is not None else Path(scratch_dir)
+    for name in names:
+        if name in downloaded:
+            continue
+        local_tar = Path(scratch_dir) / f'_{name}'
+        try:
+            with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+                dl = run_colab('download', '-s', session_name, f'/content/jobs/{job_id}/partial/{name}',
+                               str(local_tar), check=False, env=env, timeout=300)
+        except (subprocess.SubprocessError, LocalCliError):
+            continue
+        if dl.returncode != 0 or not local_tar.is_file():
+            continue
+        target.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(local_tar, 'r:gz') as tar:
+            tar.extractall(target, filter='data')
+        local_tar.unlink(missing_ok=True)
+        downloaded.add(name)
+        print(f'[colab-pool] Downloaded finished demo {name} -> {target}', flush=True)
+
 
 def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, *,
                    extract_to=None, seed_path=None, timeout=1800, label='Colab job'):
@@ -2578,16 +2704,25 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
 
         usage_during = get_usage(env=env)
 
-        # 2. Poll detached remote job: stream driver.log incrementally until done.json appears
+        # 2. Poll detached remote job: stream driver.log incrementally until done.json appears. A demo's clock
+        # starts at its first recording (after the VM capture lock), not at launch: checkout, runtime upgrade,
+        # GL setup and compile must not eat its budget. Finished scenes are downloaded as they appear.
         t_exec = time.monotonic()
         offset = 0
-        deadline = time.monotonic() + timeout
+        recording_started = None
+        recording_probe = ''  # the chunk tail, so a marker split across two polls is still found
+        deadline = t_exec + (RECORDING_WAIT_S if job_kind == 'demo' else timeout)
+        downloaded_partials = set()
         done_info = None
         poll_failures = 0
         verified_at = t_exec
         while True:
             if time.monotonic() > deadline:
-                raise TimeoutError(f'Remote job {job_id} timed out after {timeout}s on {session_name}')
+                if recording_started is None:
+                    raise TimeoutError(f'Remote demo {job_id} did not start recording within {RECORDING_WAIT_S:.0f}s on {session_name}')
+                raise TimeoutError(f'Remote job {job_id} recorded for over {timeout:.0f}s on {session_name}; '
+                                   f'finished scenes were downloaded')
+            attempt_started = time.monotonic()
             poll_code = (
                 'import base64, json, os\n'
                 'from pathlib import Path\n'
@@ -2602,6 +2737,8 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 '        offset += len(chunk)\n'
                 'done_path = job_dir / "done.json"\n'
                 'done = json.loads(done_path.read_text(encoding="utf-8")) if done_path.is_file() else None\n'
+                'partial_dir = job_dir / "partial"\n'
+                'partial = sorted(p.name for p in partial_dir.glob("*.tar.gz")) if partial_dir.is_dir() else []\n'
                 'alive = False\n'
                 'try:\n'
                 f'    os.kill({remote_pid}, 0)\n'
@@ -2609,20 +2746,22 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 '    alive = bool(rest) and rest.split()[0] != "Z"\n'
                 'except OSError:\n'
                 '    alive = False\n'
-                f'print({JSON_SENTINEL!r} + json.dumps({{"offset": offset, "b64": base64.b64encode(chunk).decode("ascii"), "done": done, "alive": alive}}))\n'
+                f'print({JSON_SENTINEL!r} + json.dumps({{"offset": offset, "b64": base64.b64encode(chunk).decode("ascii"), "done": done, "alive": alive, "partial": partial}}))\n'
             )
             try:
                 with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
-                    rc, out, parsed = exec_snippet(session_name, poll_code, timeout=20, env=env)
+                    rc, out, parsed = exec_snippet(session_name, poll_code, timeout=POLL_TIMEOUT_S, env=env)
             except subprocess.TimeoutExpired:
-                rc, out, parsed = 124, 'poll timed out after 20s', None
+                rc, out, parsed = 124, f'poll timed out after {POLL_TIMEOUT_S:.0f}s', None
             except LocalCliError as exc:
                 rc, out, parsed = 125, str(exc), None
             if rc != 0 or not isinstance(parsed, dict):
                 poll_failures += 1
                 if poll_failures >= 4:
                     raise RuntimeError(f'Lost connection polling {job_id} on {session_name} after {poll_failures} tries (rc={rc}): {out[:400]}')
-                print(f'[colab-pool] Poll hiccup ({poll_failures}/4, rc={rc}); retrying in 5s...', file=sys.stderr, flush=True)
+                print(f'[colab-pool] Poll hiccup ({poll_failures}/4, rc={rc}); retrying in 5s (not counted as job time)...',
+                      file=sys.stderr, flush=True)
+                deadline += time.monotonic() - attempt_started + 5.0
                 time.sleep(5)
                 continue
             poll_failures = 0
@@ -2631,9 +2770,20 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 verified_at = time.monotonic()
             raw_chunk = base64.b64decode(parsed.get('b64', ''))
             if raw_chunk:
-                sys.stdout.write(raw_chunk.decode('utf-8', errors='replace'))
+                text = raw_chunk.decode('utf-8', errors='replace')
+                sys.stdout.write(text)
                 sys.stdout.flush()
+                if job_kind == 'demo' and recording_started is None:
+                    probe = recording_probe + text
+                    if 'Recording started' in probe or 'Capture output: ' in probe:
+                        recording_started = time.monotonic()
+                        deadline = recording_started + timeout
+                        timings['recording_wait_s'] = round(recording_started - t_exec, 2)
+                    recording_probe = probe[-64:]
             offset = int(parsed.get('offset', offset))
+            if job_kind == 'demo' and parsed.get('partial'):
+                download_finished_demos(session_name, job_id, parsed['partial'], stage_dir, extract_to,
+                                        downloaded_partials, env=env)
             if parsed.get('done') is not None:
                 # Drain any trailing bytes written right before done.json.
                 if len(raw_chunk) == 131072:
@@ -2682,6 +2832,24 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         timings['job_active_s'] = round(time.monotonic() - t_job_start, 2)
     finally:
         if not job_finished and remote_pid is not None:
+            if job_kind == 'demo':
+                # Timeout/failure/interrupt: take every scene packed before the kill, then stop the job.
+                try:
+                    rescue_code = (
+                        'import json\n'
+                        'from pathlib import Path\n'
+                        f'p = Path("/content/jobs/{job_id}") / "partial"\n'
+                        'partial = sorted(x.name for x in p.glob("*.tar.gz")) if p.is_dir() else []\n'
+                        f'print({JSON_SENTINEL!r} + json.dumps({{"partial": partial}}))\n'
+                    )
+                    with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+                        rc, _, rescued = exec_snippet(session_name, rescue_code, timeout=POLL_TIMEOUT_S, env=env)
+                    if rc == 0 and isinstance(rescued, dict):
+                        download_finished_demos(session_name, job_id, rescued.get('partial') or (), stage_dir,
+                                                extract_to, downloaded_partials, env=env)
+                except Exception as exc:  # the VM may be unreachable; the incremental downloads already landed
+                    print(f'[colab-pool] Could not fetch finished scenes from {job_id} before stopping it: {exc!r}',
+                          file=sys.stderr, flush=True)
             prev = signal.signal(signal.SIGINT, signal.SIG_IGN)
             try:
                 kill_remote_job(session_name, kind, remote_pid, job_id, env=env)

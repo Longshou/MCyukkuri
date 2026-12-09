@@ -1,8 +1,13 @@
-"""colab_pool.py queueing: waiting jobs claim ready VMs from state.json, and a local CLI that cannot start is
-retried with backoff and never read as a dead VM or a Colab refusal. Uses a fake CLI and an isolated pool dir."""
+"""colab_pool.py queueing: waiting jobs claim ready VMs from state.json, a local CLI that cannot start is
+retried with backoff and never read as a dead VM or a Colab refusal, a demo never starts behind a held capture
+lock, and a timed-out demo keeps the scenes it already finished. Uses a fake CLI and an isolated pool dir."""
+import base64
 import contextlib
+import io
 import os
+import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import unittest
@@ -118,14 +123,34 @@ class LocalCliTests(PoolCase):
 
 @NT_ONLY
 class ClaimTests(PoolCase):
-    def test_trusted_idle_vm_is_claimed_without_the_cli(self):
+    def test_trusted_idle_vm_is_claimed_with_only_its_capture_lock_check(self):
+        # a trusted record needs no listing or probe; a demo still checks the VM's capture lock, and a check the
+        # local CLI cannot answer counts as free (it proves nothing about the VM)
         self.set_mode('local_fail')
         self.seed([ready_vm('mcy-tpool-l4-a')])
         sess = pool.acquire_job_slot('l4', 'demo', 'job-1', 'one')
         self.assertEqual(sess['name'], 'mcy-tpool-l4-a')
-        self.assertEqual(self.calls(), [])
+        self.assertTrue(self.calls())
+        self.assertTrue(all(call.startswith('exec ') for call in self.calls()), self.calls())
         self.assertIn('job-1', self.state()['active_jobs'])
         self.assertEqual(self.state()['waiters'], {})
+
+    def test_busy_capture_lock_keeps_a_demo_off_that_vm(self):
+        self.seed([ready_vm('mcy-tpool-l4-a')])
+        stops = []
+
+        def stop_after_few(seconds):
+            stops.append(seconds)
+            if len(stops) >= 5:
+                raise KeyboardInterrupt
+
+        with patch.object(pool, 'capture_lock_held', lambda *a, **k: True), \
+                patch.dict(os.environ, {'MCY_COLAB_MAX_VMS_L4': '1'}), \
+                patch.object(pool.time, 'sleep', stop_after_few):
+            with self.assertRaises(KeyboardInterrupt):
+                pool.acquire_job_slot('l4', 'demo', 'job-1', 'one')
+        self.assertEqual(self.state()['active_jobs'], {})
+        self.assertGreater(self.state()['sessions']['mcy-tpool-l4-a']['capture_busy_until'], time.time())
 
     def test_stale_vm_is_kept_when_the_probe_cannot_launch_and_probed_once_per_interval(self):
         self.set_mode('local_fail')
@@ -170,6 +195,69 @@ class ClaimTests(PoolCase):
         self.assertEqual(len(sleeps), 40)
         self.assertEqual(self.calls(), ['sessions'])
         self.assertEqual(self.state()['waiters'], {})
+
+
+class DemoRecoveryTests(PoolCase):
+    def test_scenes_finished_before_a_timeout_are_downloaded(self):
+        extract = self.root / 'extract'
+        served = {
+            'demo-one.tar.gz': {'previews/demo-one/index.html': b'one',
+                                'previews/demo-one/demo-01.mp4': b'v1'},
+            'demo-two.tar.gz': {'previews/demo-two/index.html': b'two',
+                                'previews/demo-two/demo-01.mp4': b'v2'},
+        }
+        polls = {'n': 0}
+
+        def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+            if 'pid_file' in code:
+                return 0, '', {'pid': 4242}
+            if 'b64' in code:  # poll: recording starts, then two scenes finish, then no progress until the clock runs out
+                polls['n'] += 1
+                chunk = b'[colab-pool] Recording started\n' if polls['n'] == 1 else b''
+                partial = ['demo-one.tar.gz'] if polls['n'] >= 2 else []
+                if polls['n'] >= 3:
+                    partial = ['demo-one.tar.gz', 'demo-two.tar.gz']
+                return 0, '', {'offset': 0, 'b64': base64.b64encode(chunk).decode(), 'done': None,
+                               'alive': True, 'partial': partial}
+            if 'partial' in code:  # the rescue listing before the kill
+                return 0, '', {'partial': ['demo-one.tar.gz', 'demo-two.tar.gz']}
+            return 0, '', None
+
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            if args[0] == 'download':
+                remote, local = Path(args[3]), Path(args[4])
+                with tarfile.open(local, 'w:gz') as tar:
+                    for rel, data in served[remote.name].items():
+                        info = tarfile.TarInfo(rel)
+                        info.size = len(data)
+                        tar.addfile(info, io.BytesIO(data))
+            return subprocess.CompletedProcess(args, 0, '', '')
+
+        def fake_git(tree, *command):
+            return '0' if command[:1] == ('rev-list',) else 'a' * 40
+
+        released, killed = [], []
+        real_sleep = time.sleep
+        with patch.object(pool, 'git', fake_git), \
+                patch.object(pool, 'choose_machine', lambda kind, machine: 'l4'), \
+                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-a', 'ready': True}), \
+                patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}), \
+                patch.object(pool, 'update_job', lambda *a, **k: None), \
+                patch.object(pool, 'mark_verified', lambda *a, **k: None), \
+                patch.object(pool, 'release_job_slot', lambda job_id, verified: released.append(verified)), \
+                patch.object(pool, 'kill_remote_job', lambda *a, **k: killed.append(True)), \
+                patch.object(pool, 'exec_snippet', fake_exec), \
+                patch.object(pool, 'run_colab', fake_run_colab), \
+                patch.object(pool.time, 'sleep', lambda s: real_sleep(0.01)):
+            with self.assertRaises(TimeoutError):
+                pool.run_pooled_job(self.root / 'source', 'demo', 'l4',
+                                    {'mode': 'demo', 'tool_args': [], 'topics': [], 'size': [1280, 720]},
+                                    self.root / 'stage', extract_to=extract, timeout=0.4, label='test')
+        self.assertEqual((extract / 'previews/demo-one/index.html').read_bytes(), b'one')
+        self.assertEqual((extract / 'previews/demo-two/demo-01.mp4').read_bytes(), b'v2')
+        self.assertFalse((extract / 'previews/demo-three').exists())
+        self.assertEqual(released, [False])  # the slot is released unverified so the next claim probes the VM
+        self.assertTrue(killed)
 
 
 @NT_ONLY
