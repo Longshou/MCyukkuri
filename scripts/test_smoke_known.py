@@ -137,5 +137,36 @@ class Ledger(unittest.TestCase):
                 self.assertIn(entry['check'], smoke_checks.CHECKS)
 
 
+class ShippedSignatures(unittest.TestCase):
+    """The shipped ledger absorbs the documented failure and nothing wider (lines as the verifiers print them)."""
+    ledger = smoke_known.issues()
+
+    def kind(self, scene, text):
+        return smoke_known.label(self.ledger, scene, [('r', text)])[0]
+
+    def test_the_documented_failures_are_known(self):
+        for scene, text in (
+                ('hat_sever_tearful', "normal: a beat showed another face than the declared one: ['give_way_notice shown=pursed declared=surprise']"),
+                ('hat_sever_tearful', "x: a beat showed another face than the declared one: ['rebuff_turn_back shown=teary_tongue declared=cry', 'give_way_notice shown=a declared=b']"),
+                ('toy_contest', 'toy beat=contest_won showed pursed, declared smug'),
+                ('hatless_scorn', 'beat face mismatch actor=ab-12 beat=scorn_jeer shown=closed_smile declared=smug'),
+                ('park_wait_switch', 'wait_impatient beat wait_watch showed face=happy instead of declared=sparkle with no holder'),
+                ('lead_walk', "the owner's pet never spoke lead_hurry"),
+                ('rule_song_sneak', 'Bystander beat bystander_gulp was never spoken')):
+            self.assertEqual(self.kind(scene, text), 'KNOWN', text)
+
+    def test_a_different_failure_of_the_same_scene_is_new(self):
+        for scene, text in (
+                ('hat_sever_tearful', "x: a beat showed another face than the declared one: ['walk_out shown=a declared=b']"),
+                ('hat_sever_tearful', "x: a beat showed another face than the declared one: ['give_way_notice shown=a declared=b', 'walk_out shown=a declared=b']"),
+                ('toy_contest', 'toy beat=contest_won showed angry, declared smug'),
+                ('toy_contest', 'toy beat=contest_lost showed pursed, declared smug'),
+                ('hatless_scorn', 'beat face mismatch actor=ab-12 beat=scorn_stare shown=a declared=b'),
+                ('park_wait_switch', 'wait_impatient beat wait_watch showed face=sad instead of declared=sparkle'),
+                ('lead_walk', "the owner's pet never showed lead_alarm"),
+                ('rule_song_sneak', 'Missing bystander reaction beat=bystander_gulp for abc')):
+            self.assertEqual(self.kind(scene, text), 'NEW', text)
+
+
 if __name__ == '__main__':
     unittest.main()

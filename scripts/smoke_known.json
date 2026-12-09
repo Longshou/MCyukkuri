@@ -29,8 +29,8 @@
     {
       "id": "4",
       "scene": "hat_sever_tearful",
-      "signature": "a beat showed another face than the declared one",
-      "todo": "hat_sever_tearful：主线 1823c8133 上 0/3，rebuff_turn_back 期望 declared=cry 被 sad.rebuff_child 压成 teary_tongue；另偶发 give_way_notice shown=pursed declared=surprise（结果 colab-20261207-063129-56ea）。",
+      "signature": "a beat showed another face than the declared one: \\[(?:'(?:rebuff_turn_back|give_way_notice) shown=\\w+ declared=\\w+'(?:, )?)+\\]",
+      "todo": "hat_sever_tearful：主线 1823c8133 上 0/3，rebuff_turn_back 期望 declared=cry 被 sad.rebuff_child 压成 teary_tongue；另偶发 give_way_notice shown=pursed declared=surprise（结果 colab-20261207-063129-56ea）；修法为验证器按实际显示的脸核对或重分类该 entry。",
       "since": null,
       "unverified": false
     },
@@ -38,7 +38,7 @@
       "id": "5",
       "scene": "pred_nest_feeding",
       "signature": "missing /.*(?:feed portion from prey|feed mash prepared|feed handed to meal)",
-      "todo": "pred_nest_feeding：主线冒烟失败，育雏喂食链没走完；母亲站在 2×2 巢里 801 tick 不放下猎物，父油把幼猎物杀了（与捕食种巢包相邻）。",
+      "todo": "pred_nest_feeding：主线冒烟失败，育雏喂食链没走完；母亲站在 2×2 巢里 801 tick 不放下猎物，父油把幼猎物杀了（deliver() 的放下点按 1×1 巢写的；12-07 登记的原因是戏弄把小猎物弄死，两者是否同一问题未核；与捕食种巢包相邻）。",
       "since": null,
       "unverified": true
     },
@@ -71,7 +71,7 @@
     {
       "id": "9",
       "scene": "toy_contest",
-      "signature": "beat=contest_won showed \\w+, declared \\w+",
+      "signature": "beat=contest_won showed pursed, declared smug",
       "todo": "toy_contest：COMPLAIN_YIELD 胜者从对峙的 angry 直接接 claim(smug)，被 FaceGate 压成 pursed（beat=contest_won showed pursed, declared smug）。",
       "since": "4d608bbd4",
       "unverified": false
@@ -79,15 +79,15 @@
     {
       "id": "10",
       "scene": "lead_walk",
-      "signature": "the owner's pet never (?:showed|spoke) lead_(?:hurry|alarm|relief)",
-      "todo": "lead_walk：主线各基线 0 通过，主人的宠物 lead_hurry／lead_relief 被说话下限拒绝（t=7281）。",
+      "signature": "the owner's pet never spoke lead_(?:hurry|relief)",
+      "todo": "lead_walk：主线各基线 0 通过，主人的宠物 lead_hurry／lead_relief 被说话下限拒绝（t=7281）；受惊流浪灵的回头看路径在 12-09 那轮没有跑。",
       "since": null,
       "unverified": true
     },
     {
       "id": "11",
       "scene": "rule_song_sneak",
-      "signature": "(?:Missing bystander reaction beat=bystander_gulp|Bystander beat bystander_gulp was never spoken)",
+      "signature": "Bystander beat bystander_gulp was never spoken",
       "todo": "rule_song_sneak：主线也失败，旁观者抓包时的 bystander_gulp 在被抓宠物 rule_gasp 播放时被丢弃。",
       "since": null,
       "unverified": true
@@ -96,7 +96,7 @@
       "id": "12",
       "scene": "kid_boat_play",
       "signature": "(?:missing a wet rider's rain reaction|did not return to brim play)",
-      "todo": "kid_boat_play：两种时序偶发（船长先转向岸边、头顶孩子尚未淋湿就没有 rain reaction；雷雨过后帽檐孩子在观察窗内没再开始帽檐玩耍），检查器可放宽。",
+      "todo": "kid_boat_play：两种时序偶发（船长先转向岸边、头顶孩子尚未淋湿就没有 rain reaction；雷雨过后帽檐孩子在观察窗内没再开始帽檐玩耍），检查器可放宽（以 hat_cradle … fear=rain 收尾算作反应；接受平静后任一玩耍开始）。",
       "since": null,
       "unverified": false
     },
@@ -134,7 +134,7 @@
     {
       "id": "17",
       "scene": "hatless_scorn",
-      "signature": "beat face mismatch .*beat=scorn_jeer",
+      "signature": "beat face mismatch actor=\\S+ beat=scorn_jeer shown=closed_smile declared=smug",
       "todo": "hatless_scorn：偶发 scorn_jeer 显示 closed_smile、登记 smug（12-09 辫子分支 1/5，主线 0/3，原因未查）。",
       "since": null,
       "unverified": true
@@ -165,7 +165,7 @@
     {
       "id": "21",
       "scene": "park_wait_switch",
-      "signature": "wait_impatient beat wait_watch showed face=\\w+ instead of declared=sparkle",
+      "signature": "wait_impatient beat wait_watch showed face=happy instead of declared=sparkle",
       "todo": "park_wait_switch：wait_watch 显示 happy 而不是 sparkle（主线同样）。",
       "since": null,
       "unverified": true
