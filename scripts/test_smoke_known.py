@@ -124,9 +124,11 @@ class Ledger(unittest.TestCase):
             with self.assertRaises(ValueError):
                 smoke_known.issues(path)
 
-    def test_the_shipped_ledger_holds_all_twenty_three_todo_items(self):
+    def test_the_shipped_ledger_entries_are_complete(self):
+        # The ledger grows when a known failure is found and shrinks when one is fixed: check ids are unique, not a fixed count.
         entries = smoke_known.issues()
-        self.assertEqual([entry['id'] for entry in entries], [str(number) for number in range(1, 24)])
+        ids = [entry['id'] for entry in entries]
+        self.assertEqual(len(ids), len(set(ids)))
         for entry in entries:
             self.assertTrue(entry['todo'])
             if entry['scene'] is None:
