@@ -47,25 +47,10 @@ class FaceAtoms(unittest.TestCase):
         self.assertTrue(any('happy: rung' in p for p in found))
         self.assertTrue(any('cry: rung' in p for p in found))
 
-    def test_rung_that_differs_from_the_java_table_flagged(self):
-        doc = registry()
-        doc['faces']['happy']['rung'] = 0.5
-        self.assertTrue(any('happy: rung 0.5 differs' in p for p in faces(doc)))
-
-    def test_family_against_the_java_mood_flagged(self):
-        doc = registry()
-        doc['faces']['cry']['family'] = 'joy'
-        self.assertTrue(any('cry: FaceMood says SAD' in p for p in faces(doc)))
-
     def test_b_frame_with_its_own_family_flagged(self):
         doc = registry()
         doc['faces']['cry_b']['family'] = 'sad'
         self.assertTrue(any('cry_b: a B frame' in p for p in faces(doc)))
-
-    def test_face_in_the_java_table_but_not_the_registry_flagged(self):
-        doc = registry()
-        del doc['faces']['smug']
-        self.assertTrue(any('FaceMood lists smug' in p for p in faces(doc)))
 
     def test_identical_faces_are_found_and_teary_twins_are_not(self):
         pairs = C.identical_pairs()
@@ -362,10 +347,13 @@ class Classification(unittest.TestCase):
         raised['src/main/java/new/Bully.java'] = {'biting': 1}
         self.assertTrue(any('scope_java: src/main/java/new/Bully.java' in p for p in C.class_gate(L.load(), C.classification()[1], raised)))
 
-    def test_the_java_ladders_are_the_transitions_ladders(self):
+    def test_a_ladder_names_only_registry_faces(self):
         trans = copy.deepcopy(F.transitions())
-        trans['ladders']['gate_upper'].insert(0, 'sparkle')
-        self.assertTrue(any('ladders.gate_upper differs' in p for p in F.transition_problems(trans, registry()['faces'], self.vocab)))
+        trans['ladders']['gate_upper'].insert(0, 'no_such_face')
+        trans['ladders']['hunger']['look']['other'] = 'cry_b'
+        found = F.transition_problems(trans, registry()['faces'], self.vocab)
+        self.assertTrue(any('no_such_face is not a face' in p for p in found))
+        self.assertTrue(any('cry_b is not a face' in p for p in found))
 
     def test_a_ladder_that_rises_or_swings_without_a_bridge_is_flagged(self):
         trans = copy.deepcopy(F.transitions())

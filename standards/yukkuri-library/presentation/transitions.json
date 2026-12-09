@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "note": "Transition rules between shown faces (presentation/README.md, 过渡与强度): no sharp swing between strong feelings of opposite poles without a calmer bridge, no leap into an extreme from far below, a face held long enough to read, an emotion course's stage limiting the opposite pole. Read by scripts/check_presentation.py (ladders and data rows) and, exported into the runtime presentation_fit.json, by PresentationFit (where the face is shown it substitutes by step_down, rise.steps, min_hold and the bridge, and logs `[presentation] fit enforced`; what still misfits is traced as `[presentation] fit`). Intensities and tags are the faces' own (expressions/registry.json, vocabulary presentation/emotions.json). `ladders` are the hard-coded Java face ladders (FaceMood.calming, FaceGate.UPPER/FLOOR, CourseFaces.ROWS/TAIL/LADDER) as data: check_presentation.py keeps the Java equal to them until Java reads this file, and checks every ladder step against the rules here.",
+  "note": "Transition rules between shown faces (presentation/README.md, 过渡与强度): no sharp swing between strong feelings of opposite poles without a calmer bridge, no leap into an extreme from far below, a face held long enough to read, an emotion course's stage limiting the opposite pole. Read by scripts/check_presentation.py (ladders and data rows) and, exported into the runtime presentation_fit.json, by PresentationFit (where the face is shown it substitutes by step_down, rise.steps, min_hold and the bridge, and logs `[presentation] fit enforced`; what still misfits is traced as `[presentation] fit`). Intensities and tags are the faces' own (expressions/registry.json, vocabulary presentation/emotions.json). `ladders` are the face ladders (calming, the gate's rungs and floors, the course stages and recovery, scolds, hunger) read by FaceMood, FaceGate, CourseFaces and HungerFace through the runtime presentation_fit.json; check_presentation.py checks that every face is in the registry and every ladder step against the rules here.",
   "cites": {
     "means": "the docs/PERFORMANCE_RULES.md entry each `[presentation] fit` reason checks, printed on the line as rule=<id> so the performance auditor and a fixer read the same rule",
     "reasons": {"scope": "E2", "cause": "E1/G3", "course": "T1/E7", "hold": "T3", "rise": "T2", "cross": "T1", "clip": "M1/M2/E3", "repeat": "M3"}
@@ -85,6 +85,17 @@
       ["JOY", "EASING", "closed_smile", null]
     ],
     "course_tail": "satisfied",
-    "recovery": ["cry", "side_teary", "teary_smile", "closed_smile", "open_smile", "happy"]
+    "recovery": ["cry", "side_teary", "teary_smile", "closed_smile", "open_smile", "happy"],
+    "sorrow": ["cry", "teary", "side_teary"],
+    "scold": {"brace": "endure", "shrink": "teary_frown", "break": "open_cry", "sob": "squeezed_cry_tears"},
+    "cry_out": "open_cry",
+    "dazed": "confused_small",
+    "contrast": {"understands": "ashamed", "blank": "confused_small"},
+    "hunger": {
+      "stages": ["confused_small", "teary_frown", "teary"],
+      "look": {"clever": "thinking", "steady": "neutral", "other": "look_down"},
+      "perceived": "open_drool",
+      "tired": "sleepy"
+    }
   }
 }

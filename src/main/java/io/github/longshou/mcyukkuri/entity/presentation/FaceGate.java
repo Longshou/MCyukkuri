@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.entity.presentation;
 
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,12 +34,18 @@ public final class FaceGate {
     static final int MIN_HOLD = 10, BOOST_TICKS = 200;
 
     /**
-     * The rungs above the mood's own lowest one, in rising valence. Every adjacent pair keeps the eye rule or passes a closed-eye face
-     * (scripts/check_face_fit.py reads this row and {@link #FLOOR}).
+     * The rungs above the mood's own lowest one, in rising valence ({@code gate_upper} of the registry ladders). Every adjacent pair
+     * keeps the eye rule or passes a closed-eye face (scripts/check_face_fit.py reads the ladder and {@link #FLOOR}).
      */
-    static final List<String> UPPER = List.of("pursed", "satisfied", "closed_smile", "open_smile", "happy");
-    /** The lowest rung by the mood of the remembered low: sad, angry, afraid. */
-    static final Map<FaceMood, String> FLOOR = Map.of(FaceMood.SAD, "side_teary", FaceMood.ANGRY, "hmph", FaceMood.FEAR, "confused_small");
+    static final List<String> UPPER = FaceLadders.list("gate_upper");
+    /** The lowest rung by the mood of the remembered low: sad, angry, afraid ({@code gate_floor}). */
+    static final Map<FaceMood, String> FLOOR = floors();
+
+    private static Map<FaceMood, String> floors() {
+        var out = new EnumMap<FaceMood, String>(FaceMood.class);
+        for (var entry : FaceLadders.object("gate_floor").entrySet()) out.put(FaceMood.valueOf(entry.getKey()), entry.getValue().getAsString());
+        return Map.copyOf(out);
+    }
 
     /**
      * What the individual's own character gives: attachment (0-100), self-control (0-100) and unease (0-100). Carefree is the quick

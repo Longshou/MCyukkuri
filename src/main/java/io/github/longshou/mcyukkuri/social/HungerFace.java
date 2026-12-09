@@ -1,16 +1,19 @@
 package io.github.longshou.mcyukkuri.social;
 
+import com.google.gson.JsonObject;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceLadders;
 import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
+import java.util.List;
 
 /**
  * Staged face choice for hunger and food search (F9). Pure: no entity or world types.
  *
- * <p>Open-eyed drool ({@code open_drool}) is returned only when a specific food is actually perceived; the closed-eye
+ * <p>Open-eyed drool is returned only when a specific food is actually perceived; the closed-eye
  * smiling {@code drool} is never used for hunger. Without perceived food, the body begins with a searching look chosen
- * by its intelligence and temperament ({@code thinking}, {@code neutral}, {@code look_down}), and worsens through
- * {@code confused_small} -> {@code teary_frown} -> {@code teary} as hunger, fruitless search time and unease grow, with
- * band boundaries shifted by composure (self-control, boldness, insistence). Low energy shows {@code sleepy}.
+ * by its intelligence and temperament, and worsens through the stages of the {@code hunger} ladder (confused, frowning,
+ * teary; registry data) as hunger, fruitless search time and unease grow, with band boundaries shifted by composure
+ * (self-control, boldness, insistence). Low energy shows the tired face.
  *
  * <p>Every open-eyed transition in this progression has zero or tiny eye-anchor shift ({@code <= 0.08} model units,
  * height change 0), and {@link Hold} keeps gradual stage transitions for at least {@link #MIN_HOLD} ticks (FACE-MOTION).
@@ -30,7 +33,19 @@ public final class HungerFace {
     private static final double FRUITLESS_FLOOR = 0.55;
     private static final double SEARCH_WEIGHT = 0.45, WORRY_WEIGHT = 0.35;
     /** Band midpoints and personality shift span (composure in [0, 1] shifts each band by +-0.11). */
-    private static final double CONFUSED_MID = 0.48, FROWN_MID = 0.68, TEARY_MID = 0.87, SHIFT_SPAN = 0.22;
+    private static final double[] STAGE_MIDS = {0.48, 0.68, 0.87};
+    private static final double SHIFT_SPAN = 0.22;
+    /** The hunger ladder of the registry data ({@code hunger} of transitions.json): the stage faces from mild to worst, the searching looks. */
+    private static final JsonObject HUNGER = FaceLadders.object("hunger");
+    private static final List<String> STAGES = FaceLadders.strings(HUNGER.getAsJsonArray("stages"));
+    private static final JsonObject LOOK = HUNGER.getAsJsonObject("look");
+    /** The face of a body that perceives food, and of a body with no energy left. */
+    private static final String PERCEIVED = HUNGER.get("perceived").getAsString(), TIRED = HUNGER.get("tired").getAsString();
+
+    /** The face of a body with no energy left, and the worst stage of the ladder (what a hunger tell falls back to). */
+    public static String tired() { return TIRED; }
+
+    public static String worst() { return STAGES.getLast(); }
 
     private HungerFace() {}
 
@@ -59,21 +74,19 @@ public final class HungerFace {
 
     /** Searching look before strain sets in: clever thinks, bold-steady stays plain, others scan the ground. */
     public static String searchLook(Temperament traits) {
-        if (traits.clever() >= Temperament.TOP35) return "thinking";
-        if (traits.timid() <= Temperament.LOW35 && traits.patient() >= Temperament.LOW35) return "neutral";
-        return "look_down";
+        if (traits.clever() >= Temperament.TOP35) return LOOK.get("clever").getAsString();
+        if (traits.timid() <= Temperament.LOW35 && traits.patient() >= Temperament.LOW35) return LOOK.get("steady").getAsString();
+        return LOOK.get("other").getAsString();
     }
 
     /** Resolves the hunger / food-search face for the given state. Never returns {@code "drool"}. */
     public static String resolve(State s) {
-        if (s.energy() < LOW_ENERGY) return "sleepy";
-        if (s.perceivedFood()) return "open_drool";
-        if (s.unease() >= DISTRESS_UNEASE) return "teary";
+        if (s.energy() < LOW_ENERGY) return TIRED;
+        if (s.perceivedFood()) return PERCEIVED;
+        if (s.unease() >= DISTRESS_UNEASE) return STAGES.getLast();
         double shift = (composure(s.traits()) - 0.5) * SHIFT_SPAN;
         double load = strain(s);
-        if (load >= TEARY_MID + shift) return "teary";
-        if (load >= FROWN_MID + shift) return "teary_frown";
-        if (load >= CONFUSED_MID + shift) return "confused_small";
+        for (int stage = STAGES.size() - 1; stage >= 0; stage--) if (load >= STAGE_MIDS[stage] + shift) return STAGES.get(stage);
         return searchLook(s.traits());
     }
 

@@ -335,17 +335,6 @@ def clip_seconds(name):
     return clip_table().get(name, dict(duration=1.0))['duration']   # ClipMarkers.MISSING is one second
 
 
-@lru_cache(None)
-def mood_tables():
-    """FaceMood.OF and VALENCE read as text: face -> (mood name, valence)."""
-    text = (PKG/'entity/presentation/FaceMood.java').read_text(encoding='utf-8')
-    of_block = text[text.index('OF = Map.ofEntries'):text.index('public static FaceMood of')]
-    mood = {f: m for f, m in re.findall(r'Map\.entry\("(\w+)", (\w+)\)', of_block)}
-    val_block = text[text.index('VALENCE = Map.ofEntries'):text.index('public static float valence')]
-    valence = {f: float(v) for f, v in re.findall(r'Map\.entry\("(\w+)", (-?[\d.]+)f\)', val_block)}
-    return mood, valence
-
-
 def clip_faces():
     """Authored face spans of clips: [(source, clip, duration, loop, spans[[start, end, face]])]."""
     out = []

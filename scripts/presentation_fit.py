@@ -321,36 +321,47 @@ def java_scope_literals(faces, tiers, vocab):
     return out
 
 
-# ---- transitions and the Java ladders ---------------------------------------------------------------------------------------------
+# ---- transitions and the ladders ---------------------------------------------------------------------------------------------------
 
-def java_ladders():
-    """The Java face ladders read as text, in the shape of transitions.json `ladders`."""
-    src = D.PKG
-    mood = (src/'entity/presentation/FaceMood.java').read_text(encoding='utf-8')
-    body = mood[mood.index('List<String> calming('):]
-    calming = []
-    for case in re.split(r'\n\s+(?=case |default)', body)[1:]:
-        label, _, result = case.partition('->')
-        if not label.startswith('case'):
-            continue
-        chains = [re.findall(r'"([a-z_]+)"', c) for c in re.findall(r'List\.of\(([^)]*)\)', result)]
-        row = dict(faces=re.findall(r'"([a-z_]+)"', label), steps=chains[-1])
-        if len(chains) == 2:
-            row['long'] = chains[0]
-        calming.append(row)
-    gate = (src/'entity/presentation/FaceGate.java').read_text(encoding='utf-8')
-    upper = re.findall(r'"([a-z_]+)"', re.search(r'UPPER = List\.of\(([^)]*)\)', gate).group(1))
-    floor = dict(re.findall(r'FaceMood\.(\w+), "([a-z_]+)"', re.search(r'FLOOR = Map\.of\(([^;]*)\);', gate).group(1)))
-    course = (src/'mind/CourseFaces.java').read_text(encoding='utf-8')
-    rows = [[k, s, u, None if o == 'null' else o.strip('"')]
-            for k, s, u, o in re.findall(r'new Row\(Kind\.(\w+), Stage\.(\w+), "([a-z_]+)", (null|"[a-z_]+")', course)]
-    tail = re.search(r'TAIL = "([a-z_]+)"', course).group(1)
-    recovery = re.findall(r'"([a-z_]+)"', re.search(r'LADDER = List\.of\(([^)]*)\)', course).group(1))
-    return dict(calming=calming, gate_upper=upper, gate_floor=floor, course_rows=rows, course_tail=tail, recovery=recovery)
+def ladder_faces(ladders):
+    """Every face id a ladder names, in the order met."""
+    out = []
+
+    def walk(node):
+        if isinstance(node, str):
+            out.append(node)
+        elif isinstance(node, dict):
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+    for key, value in ladders.items():
+        if key == 'calming':
+            for row in value:
+                walk(row['faces']); walk(row['steps']); walk(row.get('long', []))
+        elif key == 'course_rows':
+            for _, _, usual, other in value:
+                walk([usual, other])
+        else:
+            walk(value)
+    return out
+
+
+def ladder_face_problems(ladders, faces):
+    """A ladder names only faces of the registry (a B frame is not a rung), and the gate floor names the moods Java has."""
+    found = []
+    for face in ladder_faces(ladders):
+        if face not in faces or faces[face].get('frame_of'):
+            found.append(f'transitions.json ladders: {face} is not a face of the registry')
+    for mood in ladders['gate_floor']:
+        if mood not in ('SAD', 'ANGRY', 'FEAR'):
+            found.append(f'transitions.json ladders.gate_floor: unknown mood {mood}')
+    return found
 
 
 def transition_problems(trans, faces, vocab):
-    """The rules file is well formed, the Java ladders equal its `ladders`, and every ladder step keeps the rules: a calming chain
+    """The rules file is well formed, every face of its `ladders` is in the registry, and every ladder step keeps the rules: a calming chain
     and a course's stages never rise or change pole, the gate's upper rungs rise at most one level a rung, and a ladder that crosses
     from a strong negative to a strong positive face passes a bridge face on the way."""
     found = []
@@ -386,10 +397,7 @@ def transition_problems(trans, faces, vocab):
         a, b = classified0.get(extreme), classified0.get(step)
         if a is None or b is None or a['family'] != b['family'] or a['intensity'] < trans['rise']['into']                 or not trans['rise']['from'] <= b['intensity'] < trans['rise']['into']:
             found.append(f'transitions.json rise.steps: {extreme} -> {step} must step from the extreme to its own family at `from`')
-    java = java_ladders()
-    for key, value in java.items():
-        if trans['ladders'][key] != value:
-            found.append(f'transitions.json ladders.{key} differs from the Java table (Java keeps it until it reads this file)')
+    found += ladder_face_problems(trans['ladders'], faces)
     classified = classified_faces(faces, vocab)
 
     def level(face):
@@ -471,7 +479,10 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
     situations = {face: row['situation'] for face, row in faces.items() if row.get('situation') and not row.get('frame_of')}
     entries = {s: dict(cause=e['cause'], tag=e['tag'], intensity=e['intensity']) for s, e in moments['performances'].items() if 'cause' in e}
     # 'motions', not 'clips': motions/check_tiers.py reads every runtime 'clips' object as exported tracks.
-    return dict(format=1, faces=out_faces, situations=situations, motions=out_clips,
+    # The ladder faces: the faces off the plain rung (and the mixed face), by family and rung; FaceMood reads them with `ladders`.
+    rungs = {face: [row['family'], row['rung']] for face, row in faces.items()
+             if not row.get('frame_of') and (row['rung'] != 0 or row['family'] == 'bittersweet')}
+    return dict(format=1, faces=out_faces, rungs=rungs, ladders=trans['ladders'], situations=situations, motions=out_clips,
                 tags={t: dict(family=f, fits=sorted(c)) for t, (f, c, _) in tags.items()}, entries=entries,
                 cites=trans['cites']['reasons'], poles=pole_of(trans), sudden=trans['sudden']['tags'], min_hold=trans['min_hold']['ticks'],
                 rise={k: trans['rise'][k] for k in ('into', 'from', 'window', 'steps', 'hold')}, hold_from=trans['min_hold']['from'],

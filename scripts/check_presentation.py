@@ -6,9 +6,9 @@
 
 Checks:
   faces    every face of the registry except a B frame has a `family` and a `rung` (a `situation` is optional); the vocabulary is the
-           registry's own `families` / `situations`; a B frame has none. Until Java reads the registry, `rung` must equal
-           FaceMood.VALENCE (0 when unlisted) and a face FaceMood gives a mood must sit in that mood's family. No two faces
-           look exactly alike (eye, brow and mouth image and geometry) except the pairs in the baseline.
+           registry's own `families` / `situations`; a B frame has none. Java reads `family` and `rung` (FaceMood: the mood of a face
+           off the plain rung, its valence). No two faces look exactly alike (eye, brow and mouth image and geometry) except the pairs
+           in the baseline.
   holds    presentation/holds.json has three ascending, disjoint bands and a calming window (the exporter checks the runtime copy).
   clips    every clip of the lore recipe resolves `requires` (own, or its `base` chain's) to known recipe groups; `base` exists,
            has no cycle and is available to at least the forms that have the clip (requires of the base is a subset); every form has
@@ -20,7 +20,8 @@ Checks:
            ends with an unconditional row, so the selector finds a row for every combination of facts.
   states   presentation/state_overrides.json: every state face and clip fallback is a registry face the forms of its coverage tier
            can select, every state clip is a recipe clip those forms can play, and the priorities ascend in file order.
-Not checked yet: the calming ladder read from the registry (Java still reads FaceMood.calming).
+ladders  presentation/transitions.json `ladders` (calming, gate, course, hunger) name registry faces and keep the transition rules
+         (scripts/presentation_fit.py); check_face_fit.py --calming checks their eye rule. Java holds no ladder.
 """
 import argparse
 import fnmatch
@@ -39,19 +40,16 @@ import presentation_literal as L
 
 LIB = D.LIB
 PRESENTATION = LIB/'presentation'
-MOOD_FAMILY = dict(SAD='sad', ANGRY='anger', FEAR='fear', JOY='joy', BITTERSWEET='bittersweet')
 
 
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
-def face_problems(doc=None, mood=None, valence=None):
+def face_problems(doc=None):
     """Problems of the face atoms; the arguments let a test feed a broken registry."""
     doc = doc or read(LIB/'expressions/registry.json')
     faces = doc['faces']
-    if mood is None:
-        mood, valence = D.mood_tables()
     found = []
     for face, row in faces.items():
         if row.get('frame_of'):
@@ -66,14 +64,6 @@ def face_problems(doc=None, mood=None, valence=None):
         rung = row.get('rung')
         if isinstance(rung, bool) or not isinstance(rung, (int, float)) or not -1 <= rung <= 1:
             found.append(f'{face}: rung {rung!r} must be a number from -1 to 1')
-        elif rung != valence.get(face, 0):
-            found.append(f'{face}: rung {rung} differs from FaceMood.VALENCE {valence.get(face, 0)} (Java still reads FaceMood)')
-        want = MOOD_FAMILY.get(mood.get(face, 'NEUTRAL'))
-        if want and row.get('family') != want:
-            found.append(f'{face}: FaceMood says {mood[face]} but the family is {row.get("family")!r}, not {want!r}')
-    for face in sorted(set(mood) | set(valence)):
-        if face not in faces:
-            found.append(f'FaceMood lists {face}, which is not in the registry')
     return found
 
 

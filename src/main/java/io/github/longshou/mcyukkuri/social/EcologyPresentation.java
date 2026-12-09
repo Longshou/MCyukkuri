@@ -91,7 +91,7 @@ public final class EcologyPresentation {
         if (beg) {
             String id = moment(behavior);
             long start = id.equals(e.getMomentId()) ? e.getAnimationStartTick() : e.getBehaviorStartTick();
-            return Moments.face(id, Math.max(0, e.level().getGameTime() - start) / 20f, "teary");
+            return Moments.face(id, Math.max(0, e.level().getGameTime() - start) / 20f, HungerFace.worst());
         }
         var state = hungerState(e);
         String face = Behaviors.FORAGE_SEEK.equals(behavior)
@@ -99,7 +99,7 @@ public final class EcologyPresentation {
                 : HungerFace.resolve(state);
         // Yield when the resolved face already matches the arbiter's baseline(feeds=false), so starvation/fatigue leaves no FaceGate low.
         if (e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING) {
-            String baseline = e.life().energy() <= HungerFace.LOW_ENERGY ? "sleepy" : "teary";
+            String baseline = e.life().energy() <= HungerFace.LOW_ENERGY ? HungerFace.tired() : HungerFace.worst();
             if (face.equals(baseline)) return "";
         }
         return face;

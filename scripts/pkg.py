@@ -38,8 +38,8 @@ FACE_FIT_SOURCES = ('standards/yukkuri-library/motions/', 'standards/yukkuri-lib
                     'scripts/check_face_fit.py', 'scripts/face_fit_allow.json')
 # Presentation atoms (face family/rung, clip requires/base, hold bands, coverage by tier) and the classification gate (every face,
 # clip and entry classified, no misfit or exclusive use above the baseline, Java ladders equal to transitions.json, no new Java
-# literal of a forms-scoped face); a change runs scripts/check_presentation.py before landing. Any Java change is in: new code may
-# not name an exclusive face, and the ladders live in Java.
+# literal of a forms-scoped face, every ladder of transitions.json naming registry faces); a change runs scripts/check_presentation.py before landing. Any Java change is in: new code may
+# not name an exclusive face.
 PRESENTATION_SOURCES = ('standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
                         'standards/yukkuri-library/motions/variants/lore/recipe.json', 'standards/yukkuri-library/motions/tiers.json',
                         'src/main/java/', 'scripts/check_presentation.py', 'scripts/presentation_fit.py',

@@ -17,10 +17,12 @@ Findings (thresholds are at the top of the file):
   eye-size      the eye ink grows or shrinks more than MAX_SIZE with no closed-eye face between
 
 The runtime faces that no authored timeline lists are checked by the same rule (--check includes them, with no baseline):
-  calming       each consecutive pair of FaceMood.calming (a hold calms through these)
-  gate          each adjacent rung of the FaceGate ladder (a face held down after a low climbs these), and each mood's lowest rung to the first
+  calming       each consecutive pair of a calming chain of the registry ladders (a hold calms through these)
+  gate          each adjacent rung of the gate ladder (a face held down after a low climbs these), and each mood's lowest rung to the first
   course        each pair that can follow each other in CourseFaces (peak -> easing -> fading -> tail, every look the character can pick),
-                and each adjacent rung of its discipline recovery LADDER
+                and each adjacent rung of its discipline recovery ladder
+  hunger        each adjacent stage of the hunger ladder
+The ladders are presentation/transitions.json `ladders` (Java reads them exported into presentation_fit.json).
 """
 import argparse
 import fnmatch
@@ -293,39 +295,29 @@ def findings(t):
 
 
 def runtime_pairs():
-    """[(source, face, next face)] from the Java tables, read as text: FaceMood.calming, FaceGate.UPPER and FLOOR, CourseFaces.ROWS."""
-    import re
-    src = ROOT/'src/main/java/io/github/longshou/mcyukkuri'
+    """[(source, face, next face)] from the ladders of presentation/transitions.json: calming, the gate's rungs and floors, the course stages."""
+    ladders = json.loads((LIB/'presentation/transitions.json').read_text(encoding='utf-8'))['ladders']
     pairs = []
-    mood = (src/'entity/presentation/FaceMood.java').read_text(encoding='utf-8')
-    body = mood[mood.index('List<String> calming('):]
-    for case in re.split(r'\n\s+(?=case |default)', body)[1:]:
-        label, _, result = case.partition('->')
-        if not label.startswith('case'):
-            continue
-        faces = re.findall(r'"([a-z_]+)"', label)
-        for chain in re.findall(r'List\.of\(([^)]*)\)', result):
-            steps = re.findall(r'"([a-z_]+)"', chain)
-            pairs.extend(('calming', face, steps[0]) for face in faces)
-            pairs.extend(('calming', a, b) for a, b in zip(steps, steps[1:]))
-    gate = (src/'entity/presentation/FaceGate.java').read_text(encoding='utf-8')
-    upper = re.findall(r'"([a-z_]+)"', re.search(r'UPPER = List\.of\(([^)]*)\)', gate).group(1))
-    floors = re.findall(r'FaceMood\.\w+, "([a-z_]+)"', re.search(r'FLOOR = Map\.of\(([^;]*)\);', gate).group(1))
+    for row in ladders['calming']:
+        for chain in [row['steps']] + ([row['long']] if 'long' in row else []):
+            pairs.extend(('calming', face, chain[0]) for face in row['faces'])
+            pairs.extend(('calming', a, b) for a, b in zip(chain, chain[1:]))
+    upper = ladders['gate_upper']
     pairs.extend(('gate', a, b) for a, b in zip(upper, upper[1:]))
-    pairs.extend(('gate', floor, upper[0]) for floor in floors)
-    course = (src/'mind/CourseFaces.java').read_text(encoding='utf-8')
-    tail = re.search(r'TAIL = "([a-z_]+)"', course).group(1)
+    pairs.extend(('gate', floor, upper[0]) for floor in ladders['gate_floor'].values())
     rows = {}
-    for kind, stage, usual, other in re.findall(r'new Row\(Kind\.(\w+), Stage\.(\w+), "([a-z_]+)", (null|"[a-z_]+")', course):
-        rows.setdefault(kind, {})[stage] = [usual]+([] if other == 'null' else [other.strip('"')])
+    for kind, stage, usual, other in ladders['course_rows']:
+        rows.setdefault(kind, {})[stage] = [usual]+([] if other is None else [other])
     for kind, stages in rows.items():
         order = [stages[st] for st in ('PEAK', 'EASING', 'FADING') if st in stages]
         if 'FADING' in stages:
-            order.append([tail])
+            order.append([ladders['course_tail']])
         for now, nxt in zip(order, order[1:]):
             pairs.extend(('course ' + kind, a, b) for a in now for b in nxt if a != b)
-    ladder = re.findall(r'"([a-z_]+)"', re.search(r'LADDER = List\.of\(([^)]*)\)', course).group(1))
-    pairs.extend(('course ladder', a, b) for a, b in zip(ladder, ladder[1:]))
+    recovery = ladders['recovery']
+    pairs.extend(('course ladder', a, b) for a, b in zip(recovery, recovery[1:]))
+    hunger = ladders['hunger']['stages']
+    pairs.extend(('hunger', a, b) for a, b in zip(hunger, hunger[1:]))
     return pairs
 
 

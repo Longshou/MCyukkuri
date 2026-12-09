@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.mind;
 
+import io.github.longshou.mcyukkuri.entity.presentation.FaceLadders;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Kind;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Stage;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,46 +22,48 @@ final class CourseFaces {
     static final float STRONG = .7f, LINGERING = .55f, BOLD = .3f;
 
     /** The one-step look a course ends on, when its last stage paints a face, instead of snapping from that face to neutral. */
-    static final String TAIL = "satisfied";
+    static final String TAIL = FaceLadders.face("course_tail");
 
-    private static final Row[] ROWS = {
-        new Row(Kind.GRIEF, Stage.PEAK, "teary", "cry", STRONG),
-        new Row(Kind.GRIEF, Stage.EASING, "side_teary", "teary", LINGERING),
-        new Row(Kind.GRIEF, Stage.FADING, "pursed", null, 0),
-        new Row(Kind.PARTING, Stage.PEAK, "teary", "cry", STRONG),
-        new Row(Kind.PARTING, Stage.EASING, "side_teary", "teary", LINGERING),
-        new Row(Kind.TERROR, Stage.PEAK, "horrified", "afraid", -BOLD),
-        new Row(Kind.TERROR, Stage.EASING, "confused_small", "teary", LINGERING),
-        new Row(Kind.TERROR, Stage.FADING, "confused_small", null, 0),
-        new Row(Kind.RAGE, Stage.PEAK, "angry", "angry_stare", STRONG),
-        new Row(Kind.RAGE, Stage.EASING, "down_angry", null, 0),
-        new Row(Kind.RAGE, Stage.FADING, "hmph", null, 0),
-        new Row(Kind.JOY, Stage.PEAK, "happy", "open_smile", STRONG),
-        new Row(Kind.JOY, Stage.EASING, "closed_smile", null, 0),
-    };
+    /** The stage rows of the registry ladders ({@code course_rows} of transitions.json): kind, stage, usual face, other face (or none). */
+    private static final Row[] ROWS = rows();
+
+    private static Row[] rows() {
+        var out = new ArrayList<Row>();
+        for (var item : FaceLadders.node("course_rows").getAsJsonArray()) {
+            var row = item.getAsJsonArray();
+            var kind = Kind.valueOf(row.get(0).getAsString());
+            var stage = Stage.valueOf(row.get(1).getAsString());
+            // The character cut: a peak shows its stronger look from STRONG (a terror: from down to BOLD, the bold stay wary), an easing from LINGERING.
+            float cut = stage == Stage.EASING ? LINGERING : kind == Kind.TERROR ? -BOLD : STRONG;
+            out.add(new Row(kind, stage, row.get(2).getAsString(), row.get(3).isJsonNull() ? null : row.get(3).getAsString(), cut));
+        }
+        return out.toArray(new Row[0]);
+    }
 
     /**
-     * The recovery ladder of a discipline aftermath (F 6.1: 痛哭 → 侧泪抽泣 → 含泪小微笑 / 腼腆闭眼笑 → 彻底恢复开心), one rung per kindness
-     * at most. scripts/check_face_fit.py reads it: every adjacent pair keeps the eye rule or passes a closed-eye face.
+     * The recovery ladder of a discipline aftermath (F 6.1: cry, side sob, small teary smile / shy closed smile, full joy), one rung per
+     * kindness at most ({@code recovery}). scripts/check_face_fit.py reads it: every adjacent pair keeps the eye rule or passes a
+     * closed-eye face.
      */
-    static final List<String> LADDER = List.of("cry", "side_teary", "teary_smile", "closed_smile", "open_smile", "happy");
+    static final List<String> LADDER = FaceLadders.list("recovery");
 
     /**
      * The face a scold in a row opens with: the first by character (brows pressed down to endure it, or shrinking teary), the second
      * breaks down crying, the third and every later one is the flattened sob. Each follows the one before within the eye rule.
      */
     static String scolded(int beat, boolean shrinks) {
-        return beat <= 1 ? shrinks ? "teary_frown" : "endure" : beat == 2 ? "open_cry" : "squeezed_cry_tears";
+        var scold = FaceLadders.object("scold");
+        return scold.get(beat <= 1 ? shrinks ? "shrink" : "brace" : beat == 2 ? "break" : "sob").getAsString();
     }
 
     /** The blow that lands on a pet still cowed by a scold: it bursts into a wail instead of starting the fright again. */
-    static final String CRY_OUT = "open_cry";
+    static final String CRY_OUT = FaceLadders.face("cry_out");
 
     /** A scold on a body that was just happy: a dazed blank (it does not understand) or a dawning shame (it does). */
-    static String contrast(boolean understands) { return understands ? "ashamed" : "confused_small"; }
+    static String contrast(boolean understands) { return FaceLadders.object("contrast").get(understands ? "understands" : "blank").getAsString(); }
 
     /** The first kindness in the low: it freezes, not sure what this means, before the ladder starts to climb. */
-    static final String DAZED = "confused_small";
+    static final String DAZED = FaceLadders.face("dazed");
 
     /** The face a trigger's own reaction opens a course with (its onset). */
     static String onset(Kind kind) { return of(kind, Stage.PEAK, 0, true); }
@@ -81,6 +85,7 @@ final class CourseFaces {
 
     /** How sorrow shows on an individual that grieves a death in sight, or waits for kin it lost: restrained, tearful or openly crying. */
     static String sorrow(float lean) {
-        return lean >= STRONG ? "cry" : lean >= LINGERING ? "teary" : "side_teary";
+        var sorrow = FaceLadders.list("sorrow");
+        return sorrow.get(lean >= STRONG ? 0 : lean >= LINGERING ? 1 : 2);
     }
 }
