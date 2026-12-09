@@ -8,6 +8,7 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
+| 基建：包登记改本机、合入防护 | `.worktrees/wp-pkg-lite` | scripts/pkg.py, scripts/test_pkg.py, docs/TODO.md 进行中, docs/roles/lead.md, docs/roles/reviewer.md, AGENTS.md |
 
 ## 计划与优先级（12-05）
 
