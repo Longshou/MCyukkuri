@@ -173,8 +173,27 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Server-owned behaviour and actions. Clients only sample synchronized poses. */
+/**
+ * Server-owned behaviour and actions. Clients only sample synchronized poses.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state                  - item tags, component fields, reaction and speech state
+ * construction and components - constructor, level hooks, component reads, interrupt, passenger views
+ * activity and animation - activityFace, fleeing/fighting faces, animation/moment ids, pair contact
+ * movement and shoving   - gaits and crawl, motor moves, travel, dismount, fear/flee, knockback/push/nudge
+ * hat custody and preview - held record, hat kit, preview subject
+ * passengers and dimensions - passenger seats, rider position, dimensions, fall damage, attributes, goals
+ * action and tick        - playAction, shell retraction, tick/aiStep, head turn
+ * reaction holds         - grieving/bereave, delayed cues and need tells, face holds, cancel
+ * reaction api           - showReaction/showAmbient/forceReaction/startReaction, hold tiers
+ * speech                 - speech tier and style, speak/speakCue, turn and admission, showSpeech
+ * lifecycle and save     - heal and removal, leash, save/load, commands, status view
+ * presentation adapter   - PresentationState and its goal/damage/kin accessors
+ * </pre>
+ */
 public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
+    // ==== state ====
     public static final TagKey<Item> FOOD = TagKey.create(Registries.ITEM, MCYukkuri.id("yukkuri_food"));
     /** Water plants: food for the species whose diet picks them (settlement/Diet), not for the land menu. */
     public static final TagKey<Item> WATER_FOOD = TagKey.create(Registries.ITEM, MCYukkuri.id("water_food"));
@@ -292,6 +311,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     // The bridge reads nothing during construction; component instances keep their original timing.
     private final PresentationArbiter presentation = new PresentationArbiter(new PresentationState());
 
+    // ==== construction and components ====
     public YukkuriEntity(EntityType<? extends YukkuriEntity> type, Level level, YukkuriVariant variant) {
         super(type, level);
         this.variant = variant;
@@ -410,6 +430,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     void syncWaterDistress() { sync().syncWaterDistress(); }
     public PredatorLife predator() { return predator; }
+    // ==== activity and animation ====
     /**
      * What this body is doing right now, as a face ("" when no activity declares one). A behavior opts in by exposing an
      * activityFace() here; the arbiter shows it above the weakness faces and below dying, leak, pain and the emotion course.
@@ -519,6 +540,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public float careContactProgress() { return sync().careContactProgress(); }
     public float toiletVolume() { return level().isClientSide?sync().toiletVolume():(float)DetachedItems.wasteAmount(this); }
     public boolean isCrawling() { return sync().isCrawling(); }
+    // ==== movement and shoving ====
     public boolean runningGait(String behavior) {
         return moveControl instanceof HouseCrawlControl ground && Gait.isRunning(isCrawling(), childhood.canJump() && !BodyAbility.cannotSpring(this),
                 ground.lastRequestedSpeed(), behavior.equals(Behaviors.FLEE) || behavior.equals(Behaviors.THREAT_RETREAT)
@@ -761,6 +783,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public ItemStack getHeldItem() { return sync().getHeldItem(); }
     /** Where the stack she holds physically is, as the server synchronized it (the client draws it there only). */
     public Held heldPlace() { return sync().held(); }
+    // ==== hat custody and preview ====
     /** The server's record of where her kit is: her custody's place and spot, the hat it lies in, and the beat moving it now. */
     public Held heldRecord() {
         return heldRecord(hatKit());
@@ -827,6 +850,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public List<BodyWound> visibleMarks(){ return sync().visibleMarks(); }
     public void syncMarks(CompoundTag marks){ sync().syncMarks(marks); }
     public OperationLife operations(){return operations;}
+    // ==== passengers and dimensions ====
     @Override protected boolean canAddPassenger(Entity passenger){
         return ParentCarry.canSeat(this,passenger);
     }
@@ -950,6 +974,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public KinProtection kinProtection() { return kinProtection; }
     public KinWitness kinWitness() { return kinWitness; }
 
+    // ==== action and tick ====
     /** One exclusive track: changing action or returning to idle discards every previous pose. */
     public boolean playAction(String id) {
         if (level().isClientSide || !isAlive()) return false;
@@ -1108,6 +1133,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     private void setBehavior(String behavior) { sync().setBehavior(behavior); }
 
+    // ==== reaction holds ====
     /** The shown reaction is grief over a death (lost newborn, died kin, dying kin): the face is not replaced by another errand. */
     public boolean grieving() {
         return bereaving() || reactionTicks > 0 && (reactionEvent.equals("family_died") || reactionEvent.equals("kin_dying"));
@@ -1321,6 +1347,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (reactionTicks > 0) reactionExpression = "";
     }
 
+    // ==== reaction api ====
     /** An ordinary reaction pose. Movement, active contact and danger can still take priority. */
     public boolean showReaction(YukkuriAction action, String expression, String dialogue) {
         return showReaction(action, expression, dialogue, (Entity) null);
@@ -1584,6 +1611,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Pain and danger, the reactions a held one gives way to: the hurt line and the urgent speech classes (wounds, fright, loss). */
     private static boolean urgent(String event) { return event != null && (event.equals("hurt") || NativeDialogue.priority(event) >= 3); }
 
+    // ==== speech ====
     /** Dialogue tier from the life stage: baby, juvenile and adult; an adult kept childish by voice flags stays "young". */
     public String speechTier() {
         int stage = lifeStage();
@@ -1856,6 +1884,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean hurt(DamageSource source, float amount) { return damage().hurt(source, amount); }
     public BodyWound hurtForAttachment(DamageSource source,float amount) { return damage().hurtForAttachment(source,amount); }
 
+    // ==== lifecycle and save ====
     @Override
     public void heal(float amount) {
         if (body != null && !body.coreIntact()) return;
@@ -1977,6 +2006,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         } catch (RuntimeException ignored) {}
     }
 
+    // ==== presentation adapter ====
     /** Private adapter, not another owner of command/reaction/panic or synchronized state. */
     private final class PresentationState implements PresentationAccess {
         @Override public YukkuriEntity owner() { return YukkuriEntity.this; }

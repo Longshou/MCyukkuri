@@ -62,8 +62,26 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/** Optional social goals yield to physiology, commands and danger. */
+/**
+ * Optional social goals yield to physiology, commands and danger.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state                - constants, Task, fields
+ * greeting             - greetClicks/greeting/greetForPractice, greetingBody, clickedTalk
+ * memory               - greeting memory, quarrel, jealousy and apology fields
+ * owner verdict and crowding - jealousOf, crowd target/contact/give-up, ownerVerdict, apology, quarrels, beginPlay
+ * tick, save and talk  - tick, save/load, meal notes, Talked and talk
+ * human goal           - canUse, HumanCandidate, findHuman
+ * human requests       - tryHuman/startHuman, food request, tool notice, contact, social availability
+ * accessory            - own hat recall and the accessory task
+ * tick goal            - tickGoal and its step helpers
+ * greetings            - greetReason, greetingDue, start/answer/receive, approach and contact
+ * stop                 - stop
+ * </pre>
+ */
 public final class YukkuriSocial implements MotorOwner {
+    // ==== state ====
     private static final double HUMAN_CONTACT = 1.5, FOOD_HANDOFF = 2.5;
     private static final int CONTACT_APPROACH = 200;
     private static final float ASK_NUTRITION_MIN = 30, ASK_NUTRITION_MAX = 50, FED_NUTRITION = 55;
@@ -110,6 +128,7 @@ public final class YukkuriSocial implements MotorOwner {
     private static final int ACCESSORY_RESUME = 20, ACCESSORY_GIVE_UP = 200, HAT_SCAN = 10, RECALL = 1200;
     public int greetClicks() { return greetClicks; }
     public boolean greeting() { return entity.level().getGameTime() < greetUntil; }
+    // ==== greeting ====
     public boolean greetForPractice(Entity guest) {
         if (!(guest instanceof LivingEntity person) || !availableForSocial() || !visitor(person) || !contactReady(person)) return false;
         stop();
@@ -144,6 +163,7 @@ public final class YukkuriSocial implements MotorOwner {
         }
         GameplayLog.event(entity, "interaction", "greet click player={} accepted={} clicks={}", player.getUUID(), accepted, greetClicks);
     }
+    // ==== memory ====
     /** Greeting memory (runtime only): last contact per peer, the pending morning greeting and the answer a greeted peer owes. Project design. */
     private static final int REUNION_GAP = 6000, ANSWER_BASE = 20, ANSWER_SPREAD = 11, ANSWER_HOLD = 40, ANSWER_EXPIRY = 200;
     private final Map<UUID, Long> lastContact = new HashMap<>();
@@ -164,6 +184,7 @@ public final class YukkuriSocial implements MotorOwner {
     private UUID apologyPeer;
     private long apologyAt;
     public YukkuriSocial(YukkuriEntity entity) { this.entity = entity; }
+    // ==== owner verdict and crowding ====
     /**
      * The owner strokes a housemate this body perceived ({@link OwnerAttention}). A pet that dreads the owner hangs back; an attached,
      * impulsive one that does not fear the stroked pet crowds in on it (it sets out from its next free tick); the rest wait.
@@ -287,6 +308,7 @@ public final class YukkuriSocial implements MotorOwner {
         GameplayLog.limited(entity,"social","toy.started",1200,"toy session started toy={} item={} duration={}",toy.getUUID(),toy.getItem().getItem(),duration);
         return true;
     }
+    // ==== tick, save and talk ====
     public void tick() {
         entity.kindness().clock();
         seenTools.removeIf(person -> !holdingTool(person) || person.level() != entity.level() || entity.distanceToSqr(person) > 64);
@@ -376,6 +398,7 @@ public final class YukkuriSocial implements MotorOwner {
         }
         return applied ? Talked.APPLIED : Talked.ECHOED;
     }
+    // ==== human goal ====
     public boolean canUse() {
         if (task == Task.ANSWER && !answerOpen()) { stop(); return false; }
         if (task != Task.NONE) return canContinue();
@@ -522,6 +545,7 @@ public final class YukkuriSocial implements MotorOwner {
         return true;
     }
 
+    // ==== human requests ====
     private void startHuman(LivingEntity person, boolean ask) {
         task = Task.PLAYER;
         target = person;
@@ -623,6 +647,7 @@ public final class YukkuriSocial implements MotorOwner {
     public boolean retrievingAccessory() { return task == Task.ACCESSORY; }
     /** Out for its own hat (or surveying the way to it): rain a body keeps dry of is walked into for it ({@code WeatherReaction.keepDry}). */
     public boolean fetchingOwnHat() { return task == Task.ACCESSORY || surveyingOwnHat || recallingOwnHat(); }
+    // ==== accessory ====
     /** It just knew its own placed hat on the water and is going for it (the aquatic reclaim runs it): a high errand that the grief
      *  of losing the hat does not hold the body from, for a bounded spell. */
     public boolean recallingOwnHat() {
@@ -691,6 +716,7 @@ public final class YukkuriSocial implements MotorOwner {
                 && (task != Task.TOOL || holdingTool((LivingEntity) target) && availableForSocial())
                 && (task != Task.ANSWER || answerOpen() && (answerDelay > 0 || approachedBy(target)));
     }
+    // ==== tick goal ====
     public void tickGoal() {
         if (!canContinue()) {
             // a hat walk spent without reaching its hat is a failure, not an interruption
@@ -1145,6 +1171,7 @@ public final class YukkuriSocial implements MotorOwner {
                 entity.status().identity().id(), target.getUUID(), wariness);
         return false;
     }
+    // ==== greetings ====
     /** Why this arrival is a greeting, or null: a first meeting, a return after a real separation, or the first morning contact of a kin. */
     private String greetReason(YukkuriEntity peer, YukkuriWorldData relations) {
         String reason = greetingDue(peer, relations);
@@ -1287,6 +1314,7 @@ public final class YukkuriSocial implements MotorOwner {
     private boolean visitor(Entity other) {
         return (other instanceof Player || other instanceof HumanNpc) && entity.pet().isPet() && !entity.pet().ownedBy(other.getUUID());
     }
+    // ==== stop ====
     public void stop() {
         entity.motor().cancel(this,"social_stop");
         // The goal's own end reaches here once the approach time is spent: a crowder that never got to its housemate sulks in view.

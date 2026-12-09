@@ -50,8 +50,25 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
-/** Per-entity approach requests and supported last-step steering; navigation owns the actual path. */
+/**
+ * Per-entity approach requests and supported last-step steering; navigation owns the actual path.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state               - constants, Route/Result/Approach, FailedStep, no-stand and contact-ask memory
+ * results and floors  - lastResult, walkingStand, floor/restingFloor, safeDrop, dryLanding, retreat floor
+ * collision tops      - top/collisionTop/surface, supported stands, collectStands, stepsAside
+ * dry footing         - dry bank buffer, wetArea, dryStep/dryAim, last step, step out of overlap
+ * arrival and reach   - supportedStep, arrived/at, canApproach, landing stand, route length, retreat, goal/why
+ * stands and occupants - recent/outside, hats, roomAt/occupant, beside stands
+ * contact routes      - ContactRoute/ContactStand, contactRoute, exact walk, moveToContact, settle, bearings
+ * floor queries       - filled, noFloor, approach, nearestReachable, crosses body, clear, failed nodes
+ * planning            - plan, walkAround, walk results, walkToContact, walk/walkStep, sample
+ * walking             - walkStepNow, observed/blocked, direct/aim/walkable, steer, turn, stop/halt, face/yaw
+ * </pre>
+ */
 public final class SurfaceApproach {
+    // ==== state ====
     /** Shared horizontal arrival tolerance (blocks); vertical slack allows the physical surface's last small step. */
     public static final double ARRIVAL = .02;
     /** Ticks between two {@code walk.sample} detail lines; the retry gate of a blocked request; how often a walk rechecks the hats round its goal. */
@@ -115,6 +132,7 @@ public final class SurfaceApproach {
 
     private static SurfaceApproach controller(YukkuriEntity actor){return actor.life().approach();}
 
+    // ==== results and floors ====
     /** Observe the most recent executed request only; never probe or start a route from a status read. */
     public static Result lastResult(YukkuriEntity actor,Vec3 destination){
         var request=controller(actor).current;
@@ -213,6 +231,7 @@ public final class SurfaceApproach {
     }
     /** The highest collision top under the body's square footprint within half a block of {@code near}, unchecked. */
     public static Vec3 surface(YukkuriEntity actor, Vec3 near) { return top(actor,near); }
+    // ==== collision tops ====
     private static Vec3 top(YukkuriEntity actor, Vec3 near) {
         return top(actor.level(), actor, actor.getBbWidth(), near);
     }
@@ -328,6 +347,7 @@ public final class SurfaceApproach {
         return level.getBlockCollisions(actor, foot).iterator().hasNext();
     }
 
+    // ==== dry footing ====
     /** Near water, a set-down needs level support for one child width past the child's sole. */
     public static boolean hasDryBankBuffer(YukkuriEntity child, Vec3 feet, double drop) {
         double radius = child.getBbWidth() + supportRadius(child);
@@ -455,6 +475,7 @@ public final class SurfaceApproach {
         return true;
     }
 
+    // ==== arrival and reach ====
     /** A step may begin with the body partly over the edge it just climbed onto. */
     private static boolean supportedStep(YukkuriEntity actor, Vec3 feet, double wet) {
         var level = actor.level();
@@ -535,6 +556,7 @@ public final class SurfaceApproach {
         return request==null||request.result!=Result.BLOCKED?null:request.why;
     }
 
+    // ==== stands and occupants ====
     private static Approach recent(YukkuriEntity actor,Vec3 destination){
         var request=controller(actor).current;
         return request!=null&&actor.level().getGameTime()-request.touched<200&&request.destination.distanceToSqr(destination)<.0025?request:null;
@@ -611,6 +633,7 @@ public final class SurfaceApproach {
         return nearestReachable(actor, contactStands(actor, point, distance, peer, contact), peer.getBoundingBox());
     }
 
+    // ==== contact routes ====
     /** A supported contact stand and its access from this body's current floor. */
     public static final class ContactRoute {
         private final Vec3 feet, takeoff;
@@ -818,6 +841,7 @@ public final class SurfaceApproach {
         return null;
     }
 
+    // ==== floor queries ====
     /**
      * A person (the owner stroking the peer, a human) or any other body that does not step aside already stands on this stand: it is no
      * stand to walk into. Another yukkuri yields to a push and is no obstacle; a carried body rides with its carrier.
@@ -914,6 +938,7 @@ public final class SurfaceApproach {
         return false;
     }
 
+    // ==== planning ====
     /** {@code straight}: a direct last step (or the way round the first footprint on it) may serve instead of a route. */
     private static Route plan(YukkuriEntity actor,Vec3 destination,AABB body,boolean straight){
         return plan(actor,destination,body,straight,null);
@@ -1029,6 +1054,7 @@ public final class SurfaceApproach {
                 owner==null?"none":owner.ownerId(),result);
     }
 
+    // ==== walking ====
     private Result walkStepNow(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat){
         var navigation=actor.getNavigation();
         // A body another body carries (brim, head, braid, mouth) is moved by its carrier: it routes and steers nothing of its own.

@@ -72,7 +72,27 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
+/**
+ * A human NPC: local resident encounters, shop and factory jobs, animal care and trades.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state                  - Look/Job/Attitude, accessors, fields
+ * pickups                - tool and food pickup, picnic drop, item use completion
+ * construction and seating - constructor, synched data, body control, sit/stand/settle
+ * counter duties         - badge counter, street activity, kiosk food, witnessed takes, help pet, trades
+ * animals and setup      - animals by role, goals registration, interactions
+ * goals and navigation   - CounterReturnGoal, DoorExit, HumanNavigation
+ * life events            - die/added/removed/hurt/events, aiStep, badge greeting and collection
+ * badge goal             - CollectBadgeGoal
+ * yard bowls             - register/restock/service/fill, tending
+ * yard goals             - YardClaimGoal, YardBowlGoal
+ * routine goal           - RoutineGoal
+ * doses and save         - dose reserve/apply/return, save/load
+ * </pre>
+ */
 public final class HumanNpc extends PathfinderMob {
+    // ==== state ====
     public enum Look { ONIISAN, BROTHER, SISTER }
     public enum Job { RESIDENT, SHOPKEEPER, FACTORY, EXAMINER }
     public static final int DOSE_SWING_TICKS = 20, DOSE_TICKS = 30;
@@ -138,6 +158,7 @@ public final class HumanNpc extends PathfinderMob {
 
     public boolean releaseTool(YukkuriEntity target) { return InteractionDispatch.releaseTool(this, target); }
 
+    // ==== pickups ====
     boolean reachesPickup(ItemEntity item) {
         return level() instanceof ServerLevel && level() == item.level() && isAlive() && onGround() && !isPassenger()
                 && item.isAlive()
@@ -197,6 +218,7 @@ public final class HumanNpc extends PathfinderMob {
             GameplayLog.event(this, "npc-care", "action=picnic_ate item={} count=1", item);
     }
 
+    // ==== construction and seating ====
     public HumanNpc(EntityType<? extends HumanNpc> type, Level level, Look look) {
         super(type, level); this.look = look;
         setAttitude(look == Look.ONIISAN ? Attitude.CRUEL : Attitude.CARING);
@@ -311,6 +333,7 @@ public final class HumanNpc extends PathfinderMob {
     public boolean badgeCounter() { return job() == Job.RESIDENT && siteRole.equals("badge_counter"); }
     public boolean examAuthority() { return job() == Job.EXAMINER || badgeCounter(); }
     boolean streetResident() { return job() == Job.RESIDENT && (siteRole.isEmpty() || badgeCounter()); }
+    // ==== counter duties ====
     public boolean atBadgeCounter() {
         return home != null && onGround() && distanceToSqr(Vec3.atBottomCenterOf(home)) < .64;
     }
@@ -396,6 +419,7 @@ public final class HumanNpc extends PathfinderMob {
                 || player.containerMenu instanceof ExamMenu exam && exam.target() == this
                 && (!badgeCounter() || holdsCounterMenu(player)));
     }
+    // ==== animals and setup ====
     public List<YukkuriEntity> animals(Custody.Role role) {
         return animals(Objects.requireNonNull(role.id(), "UNKNOWN requires the original Use"));
     }
@@ -454,6 +478,7 @@ public final class HumanNpc extends PathfinderMob {
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
+    // ==== goals and navigation ====
     private final class CounterReturnGoal extends Goal {
         private Path route;
         private BlockPos failedFrom;
@@ -922,6 +947,7 @@ public final class HumanNpc extends PathfinderMob {
         }
     }
 
+    // ==== life events ====
     @Override public void die(DamageSource source) {
         if (!level().isClientSide) {
             dropPicnicFood("death");
@@ -1066,6 +1092,7 @@ public final class HumanNpc extends PathfinderMob {
         if (near != null) near.displayClientMessage(Component.translatable("pet.mcyukkuri.abandon.revoked", y.getDisplayName()), true);
         return true;
     }
+    // ==== badge goal ====
     private final class CollectBadgeGoal extends Goal {
         private YukkuriEntity subject;
         private Path path;
@@ -1095,6 +1122,7 @@ public final class HumanNpc extends PathfinderMob {
         }
         @Override public void stop() { getNavigation().stop(); subject = null; path = null; }
     }
+    // ==== yard bowls ====
     void registerYardBowl(BlockPos bowl) {
         yardBowl = bowl;
         if (initialized) restockCareFood();
@@ -1198,6 +1226,7 @@ public final class HumanNpc extends PathfinderMob {
     }
     public void closeShopDoor() { ShopDoors.leave(this); }
 
+    // ==== yard goals ====
     /** The resident walks to its own bowl and uses the grain shown in its off hand. */
     private final class YardClaimGoal extends Goal {
         private static final double SIGHT = 12, CONTACT_SQ = 4;
@@ -1296,6 +1325,7 @@ public final class HumanNpc extends PathfinderMob {
         @Override public void stop() { getNavigation().stop(); }
     }
 
+    // ==== routine goal ====
     private final class RoutineGoal extends Goal {
         /** Ticks in reach of the patient (the care cap) and ticks spent walking up to it (its own, longer cap). */
         private int elapsed, approach;
@@ -1410,6 +1440,7 @@ public final class HumanNpc extends PathfinderMob {
 
     public boolean hasMedicine() { return medicine > 0; }
 
+    // ==== doses and save ====
     public boolean reserveDose(YukkuriEntity patient, TreatmentItem.Kind dose) {
         var item = TreatmentItem.doseItem(dose);
         if (!getMainHandItem().isEmpty()) return getMainHandItem().is(item);

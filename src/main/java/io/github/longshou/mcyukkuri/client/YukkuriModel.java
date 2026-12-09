@@ -81,8 +81,26 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.slf4j.LoggerFactory;
 
-/** Numeric authoring rig with triangle geometry and two-bone skinning. Client only. */
+/**
+ * Numeric authoring rig with triangle geometry and two-bone skinning. Client only.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * loading and state   - install, model ids/hashes, pose sampling, wall and hair state, pose evidence
+ * geometry and anatomy - mesh buffers, skinning and wound caches, hat/belly/drain state, delivery vertices
+ * attachments         - grip points, dish fit, boarding pose, hat transfer, carry and care poses
+ * clips and expressions - clip table, expression patches, puff morph, clip props and markers
+ * normals and skin state - Part/HouseNormals/AngleNormals, angle normals, wear/wrap/retention
+ * contact             - root and moment frames, mouth attachment, ContactReach, posed wear, leash ring
+ * paper tent and ice  - crown matrix, tent and ice builders, detached badge
+ * construction and render - constructor, puff part, render, bounds
+ * hair and mouth point - simulateHair, world compose, body floor, mouthPoint, leak stream
+ * remains             - RemainsInputs, remains skin and hats
+ * skin and wounds     - setExpression, visibility, lifts, skinning, wound overlay
+ * </pre>
+ */
 public final class YukkuriModel {
+    // ==== loading and state ====
     public static final ResourceManagerReloadListener RELOAD = YukkuriModelLoader::reload;
     private static Map<String, YukkuriModel> models = Map.of();
     private static YukkuriModel[] loadedModels = new YukkuriModel[0];
@@ -197,6 +215,7 @@ public final class YukkuriModel {
         skin.addProperty("wounded", woundDisplay != null); out.add("skin", skin);
         return out;
     }
+    // ==== geometry and anatomy ====
     private boolean warnedWoundMismatch;
     private JsonObject badgeMount;
     private final BadgeDraw badgeDraw=new BadgeDraw(this);
@@ -299,6 +318,7 @@ public final class YukkuriModel {
         }
         float[] result=new float[output.size()];for(int i=0;i<result.length;i++)result[i]=output.get(i);return result;
     }
+    // ==== attachments ====
     private int[] gripBones;
     private Vector3f[] gripPoints;
     private boolean gripping,carrying,mouthHolding;
@@ -389,6 +409,7 @@ public final class YukkuriModel {
         careBlend=Math.clamp(progress,0,1);
         careAtRim=rim;
     }
+    // ==== clips and expressions ====
     private final Map<String, Clip> clips = new HashMap<>();
     /** The motion clips this model carries, for the menu's clip picker. */
     public Map<String, Clip> clips(){return Collections.unmodifiableMap(clips);}
@@ -437,6 +458,7 @@ public final class YukkuriModel {
 
     // Rendering is serial on the render thread; these buffers are not entity state.
     private final Matrix4f[] world;
+    // ==== normals and skin state ====
     private final float[][] pose;
     private final Vector3f[] triangle = {new Vector3f(), new Vector3f(), new Vector3f()};
     private final Vector3f second = new Vector3f(), normal = new Vector3f(), edge = new Vector3f();
@@ -624,6 +646,7 @@ public final class YukkuriModel {
     }
     /** True when the model or its motion corrections ship this clip; otherwise rendering falls back to idle. */
     public boolean hasClip(String name) { return clips.containsKey(name); }
+    // ==== contact ====
     private Moments.Frame momentFrame;
     private int rootBone = -1;
     private int rootBone() {
@@ -801,6 +824,7 @@ public final class YukkuriModel {
         return leashRing;
     }
 
+    // ==== paper tent and ice ====
     private Matrix4f crownMatrix(int bone) {
         var m = new Matrix4f();
         if (pregnancyBelly > 0) m.translate(crownLift.x / 16, crownLift.y / 16, crownLift.z / 16);
@@ -985,6 +1009,7 @@ public final class YukkuriModel {
     /** Merge selected motion clips and the puff morph into a base model whose skeleton matches. */
     static void applyRevision(String id,JsonObject data,JsonObject revision) { YukkuriModelLoader.applyRevision(id,data,revision); }
 
+    // ==== construction and render ====
     YukkuriModel(JsonObject data,ModelFingerprint hash) {
         sourceHash=hash;
         if(data.has("patch_source"))data.getAsJsonObject("patch_source").entrySet().forEach(e->patchSources.put(e.getKey(),e.getValue().getAsString()));
@@ -1637,6 +1662,7 @@ public final class YukkuriModel {
         }
     }
 
+    // ==== hair and mouth point ====
     /**
      * Advance this entity's lock state to the frame's game time and turn the lock bones onto it. The frame matrix (model units to
      * world blocks) carries the body's travel and turning into the locks' inertia; a pause holds them, a gap restarts, and an
@@ -1805,6 +1831,7 @@ public final class YukkuriModel {
             return;
         }
     }
+    // ==== remains ====
     /** The remains data a frame reads, derived once per synced snapshot (RemainsRenderer caches it per entity). */
     record RemainsInputs(int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
                          int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk){
@@ -2011,6 +2038,7 @@ public final class YukkuriModel {
             }
         }
     }
+    // ==== skin and wounds ====
     private void setExpression(String name){
         // A revision may carry its own named patch; otherwise borrow the alias's geometry.
         if(!expressionPatches.containsKey(name))name=geometryExpression(name);

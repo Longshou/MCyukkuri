@@ -79,8 +79,27 @@ import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
-/** One local encounter, driven by the resident's existing routine goal. */
+/**
+ * One local encounter, driven by the resident's existing routine goal.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state                - constants, resident fields, warnings and actions
+ * resident queries     - assignVillageAttitude, pick, observable, nearest, available, canCare, counter answers
+ * care and theft       - eligibleMeal, care, target rules, crop/bowl/stall witnessing and shooing
+ * help and scold       - helpPet/helpStep/comfort, scoldFromPlaza
+ * step, kick and save  - step, chase, dry road, kick, tick, save/load
+ * witnessing and grain - pickUpGrain, threatTo, witnessed hurt, scold memory, cue and gesture
+ * stroll start         - Stroll state, save/load, canUse, start, counter steps, outing start, plaza gate, depart
+ * plaza rest           - visitPlaza, seat pick, pause/rest, clearPlaza
+ * crate and home return - crate leg, apple, returnHome/routeHome, collect for home
+ * seats and picnic     - linger, seats, sit/stand, picnic half offers
+ * the walk             - afterLeg/legStep, linger, shelter return, tick step, yard and door
+ * pets and pace        - pet calls and gathering, pace legs, glance
+ * </pre>
+ */
 final class HumanStreet {
+    // ==== state ====
     static final int DAY = 24000, ROUTE_TICKS = 200;
     /** Vanilla refuses a path outright only while the body is off the ground or mid-step; a grounded body routes within a few ticks, so 20 ticks (1 s) cover a landing. */
     static final int HOME_ROUTE_WAIT = 20;
@@ -129,6 +148,7 @@ final class HumanStreet {
 
     HumanStreet(HumanNpc npc) { this.npc = npc; }
 
+    // ==== resident queries ====
     /** Only one template slot can produce an abuser, and only one roll in six uses it. */
     void assignVillageAttitude() {
         int roll = npc.getRandom().nextInt(6);
@@ -226,6 +246,7 @@ final class HumanStreet {
         return true;
     }
 
+    // ==== care and theft ====
     private boolean eligibleMeal(YukkuriEntity y) {
         return npc.careFood() > 0 && y.life().nutrition() <= 35 && y.body().toxin() == 0 && y.life().canEat()
                 && now() >= Custody.data(y).getLong(FED_AFTER);
@@ -399,6 +420,7 @@ final class HumanStreet {
 
     boolean reacting() { return activeTarget != null; }
 
+    // ==== help and scold ====
     /** Its own pet ran to its feet about a beggar: the resident answers in its own manner. */
     void helpPet(YukkuriEntity pet, YukkuriEntity stray) {
         var site = stray.blockPosition();
@@ -456,6 +478,7 @@ final class HumanStreet {
 
     void stopHelp() { help = null; helpPath = null; }
 
+    // ==== step, kick and save ====
     boolean step(YukkuriEntity y) {
         var warning = warnings.get(y.getUUID());
         if (activeTarget != y || !observable() || !canTarget(y)) return false;
@@ -631,6 +654,7 @@ final class HumanStreet {
 
     void cancel() { activeTarget = null; beatUntil = 0; chasing = false; chaseStand = null; }
 
+    // ==== witnessing and grain ====
     /** Pick up an available real portion within reach. The same stock pays for feeding and bin transfers. */
     void pickUpGrain() {
         if (!npc.streetActive() || !observable() || npc.attitude() != HumanNpc.Attitude.CARING || npc.careFood() != 0
@@ -701,6 +725,7 @@ final class HumanStreet {
                 Component.translatable("human.mcyukkuri.street." + line), 40, 1);
     }
 
+    // ==== stroll start ====
     /** Selects ordinary reachable street stands; a blocked leg tries the other side, then heads home. */
     static final class Stroll extends Goal {
         private static final int OUTING_INTERVAL = 3000;
@@ -1031,6 +1056,7 @@ final class HumanStreet {
             }
         }
 
+        // ==== plaza rest ====
         private int visitPlaza() {
             var level = (ServerLevel) npc.level();
             if (!TownMarkers.plazaLeisure(level) || !companions.stream().allMatch(pet -> pet.outing().readyForPlaza())) return 0;
@@ -1124,6 +1150,7 @@ final class HumanStreet {
             plazaRest = plazaSat = false;
         }
 
+        // ==== crate and home return ====
         private ProduceCrateBlockEntity crate() {
             var pos = npc.yardCrate();
             return pos != null && npc.level().hasChunkAt(pos)
@@ -1264,6 +1291,7 @@ final class HumanStreet {
         private static final int PARK_MAX_TICKS = 6000;
         private List<PlayBlockEntity> parkFacilities = List.of();
 
+        // ==== seats and picnic ====
         private boolean beginLinger() {
             var center = BlockPos.containing(parkDestination);
             parkDestination = null;
@@ -1553,6 +1581,7 @@ final class HumanStreet {
 
         private void clearLeg() { leg = Leg.NONE; legThen = null; }
 
+        // ==== the walk ====
         private void afterLeg() {
             var then = legThen;
             clearLeg();
@@ -1921,6 +1950,7 @@ final class HumanStreet {
         private boolean nearDestination() { return npc.distanceToSqr(destination) < .5; }
         private boolean atDestination() { return nearDestination() && (leg == Leg.GATE || npc.clearBeforeStopping(destination)); }
 
+        // ==== pets and pace ====
         private AABB yardBlocker(Path path) {
             var node = path.getNodePos(Math.min(path.getNextNodeIndex(), path.getNodeCount() - 1));
             var toward = Vec3.atBottomCenterOf(node).subtract(npc.position()).multiply(1, 0, 1).normalize();

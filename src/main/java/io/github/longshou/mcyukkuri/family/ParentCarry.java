@@ -80,8 +80,25 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * the braid or tail), never copied, never teleported to a goal. The only record is {@link #HOLDS}: which hold each child is
  * in. Client code reads it with the synced riders through {@link #rawSeat} / {@link #mouthLane} / {@link #brimSeat}; the
  * drawn pose follows the live carrier model in client ParentCarryPresentation.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state             - Purpose/Step/Leg/Hold/Tail/Pause/FailedHome, carry fields, the motor owner
+ * hold record       - predatorHeld, write, nestSpot, plan, predator holds, pinned and rider reads
+ * hold geometry     - model-space turns, seats, mouth lift, braid sets and every seat query
+ * braid-tip lifts   - braid rise, tuft ride, brim clips, ride and lowering
+ * brim lifts        - brim route, ride, walk and hop
+ * brim free room    - brim tops/spots, clearances, free spot and seat choice
+ * capacity and rules - needsCarry, holdsFor, capacityProblem, canSeat, ready, ranks, room
+ * pick-up           - pickup due and tick, purpose, stand, the shared Grab
+ * flight gathering  - startFlight, decide, bind, patience, tickFlight, leave-behind
+ * bound threat flight - flightGoal, tickBound, run/refuge/hide, finish
+ * carrying          - aboard/tick/ours/prune/adopt, set-down rules and lowering
+ * struck and load   - shedHead, letGone, struck, load, describe
+ * </pre>
  */
 public final class ParentCarry {
+    // ==== state ====
     public enum Purpose { MIGRATE, RETRIEVE, NEST_RIM, PROTECT }
     public enum Step { WORKING, FAILED }
     /** The bound threat flight: gather the young within her patience, run with them to the nest (or, with none, to cover or away), set each down there; at a refuge that is no nest she then stays low beside them (HIDE). */
@@ -279,7 +296,7 @@ public final class ParentCarry {
 
     ParentCarry(YukkuriEntity carrier) { this.carrier = carrier; }
 
-    // ------------------------------------------------------------------------------------------ the hold record
+    // ==== hold record ====
 
     private static CompoundTag entry(YukkuriView carrier, UUID child) { return carrier.carryHolds().getCompound(child.toString()); }
     private static Hold holdOf(CompoundTag e) { return e.contains("H") ? Hold.values()[Math.clamp(e.getByte("H"), 0, Hold.values().length - 1)] : Hold.MOUTH; }
@@ -480,7 +497,7 @@ public final class ParentCarry {
     public static boolean multi(YukkuriView carrier) { return carrier.getVariant() == YukkuriVariant.REIMU; }
     private static float ease(float q) { q = Math.clamp(q, 0, 1); return q * q * (3 - 2 * q); }
 
-    // ------------------------------------------------------------------------------------------ hold geometry (both sides)
+    // ==== hold geometry ====
 
     private static float yaw(YukkuriView carrier, float partial) {
         return carrier.level().isClientSide ? Mth.rotLerp(partial, carrier.previousBodyYaw(), carrier.bodyYaw()) : carrier.bodyYaw();
@@ -631,7 +648,7 @@ public final class ParentCarry {
         return e.contains("X") ? new Vector3f(e.getFloat("X"), e.contains("RY") ? e.getFloat("RY") : e.getFloat("PH"), e.getFloat("Z")) : restTip();
     }
 
-    // ---- the braid tip: the braid-side turn and a lift clear of the host and blocks
+    // ==== braid-tip lifts ====
 
     /** Points of a mouth lift tested against blocks before it is taken. */
     private static final int WAY_SAMPLES = 6;
@@ -691,7 +708,7 @@ public final class ParentCarry {
         return new Vector3f((float) at.x(), (float) at.y(), (float) at.z());
     }
 
-    // ---- the brim lift and lowering: the braid's authored clips beside the brim edge, the young stepping on and off the brim itself
+    // ==== brim lifts ====
 
     /**
      * The braid's brim clips (standards lore braid_keys.py, clearance-gated offline against her body and hat): the braid curls
@@ -927,7 +944,7 @@ public final class ParentCarry {
         return new MouthLane(side, grip, GRIP_Y - GRIP_DROP * edge * edge, GRIP_Z - .8 * edge * edge, fan, (float) (edge * 3));
     }
 
-    // ---- the brim: free room on the hat's brim top, by the shared footprint rule
+    // ==== brim free room ====
 
     /** A brim takes children only while the hat is visibly worn. */
     public static boolean brimmed(YukkuriView carrier) { return carrier.hasVisibleAccessory() && HatGeometry.brim(carrier) != null; }
@@ -1205,7 +1222,7 @@ public final class ParentCarry {
         return true;
     }
 
-    // ------------------------------------------------------------------------------------------ capacity and rules
+    // ==== capacity and rules ====
 
     /** Dependents that cannot keep up on their own: babies, and young crawlers (hurt foot, not yet able to jump). */
     public static boolean needsCarry(YukkuriEntity child) {
@@ -1458,7 +1475,7 @@ public final class ParentCarry {
         return Math.min(kids.size(), other + (mouth && kids.stream().anyMatch(kid -> fits(kid, Hold.MOUTH)) ? 1 : 0));
     }
 
-    // ------------------------------------------------------------------------------------------ pick-up (server)
+    // ==== pick-up ====
 
     /** The first rider (the one a retrieval walk and the readout follow). */
     public YukkuriEntity carried() { return carrier.getFirstPassenger() instanceof YukkuriEntity y ? y : null; }
@@ -1651,6 +1668,7 @@ public final class ParentCarry {
         return Step.WORKING;
     }
 
+    // ==== flight gathering ====
     /**
      * The one decision of a flight, made when the danger is perceived: gather the young at hand within her patience, or flee alone.
      * A real threat binds the stretch from here to "set down inside the nest" into one performance this carry owns ({@link #flightGoal});
@@ -1885,7 +1903,7 @@ public final class ParentCarry {
                 leftBehind().stream().map(Entity::getUUID).toList());
     }
 
-    // ------------------------------------------------------------------------------------------ the bound threat flight
+    // ==== bound threat flight ====
 
     /** A threat flight with the young is bound to this carry: no fright pulse, response, course or grief decision takes the body from it. */
     public boolean bound() { return leg != null; }
@@ -2271,7 +2289,7 @@ public final class ParentCarry {
                 child.getUUID(), load(carrier, child, hold, true));
     }
 
-    // ------------------------------------------------------------------------------------------ carrying (server)
+    // ==== carrying ====
 
     /**
      * Per tick on the carrier (a passive clock): it only watches. A hard reason (fire, an operation, death) goes
@@ -2721,6 +2739,7 @@ public final class ParentCarry {
     /** Every dismount from a carrier ends here (the Release action, the interrupt bridge, an ended intent): the record goes at once. */
     public static void released(YukkuriEntity carrier, YukkuriEntity child, String cause) { carrier.family().carry().letGone(child, cause); }
 
+    // ==== struck and load ====
     /** Most tilt (degrees, pitch plus roll) a carried body leans within. */
     public static final float HOLD_TILT = 12;
 

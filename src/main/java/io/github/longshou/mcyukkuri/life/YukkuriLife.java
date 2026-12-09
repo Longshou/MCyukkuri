@@ -112,8 +112,27 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 
-/** Loaded-time physiology and interruptible, server-authoritative life activities. */
+/**
+ * Loaded-time physiology and interruptible, server-authoritative life activities.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state                - Task/BegPhase, every field, constructor
+ * rest and wake        - sleepDuration, fatigue rest, wake for danger/scold/peer/service
+ * needs and relief     - nutrition, consumption, need meters, bed boarding, toilet release, weakness, doses, hygiene
+ * food and need checks - offered-food notice, perceived food, urgent needs, sleep and wake predicates
+ * tick and body care   - activity, paper cover, rain/soaking, the tick, wash and care facilities
+ * task hub             - plan and its helpers, rest/bed/winter priorities, toilet plan, tickGoal, shelter reply
+ * drink and dish guard - beginDrink/tickDrink, dish claim/wait, bowl stand, meetDish, supply checks
+ * food behind glass    - window stand, seekFoodAtGlass, look-beg
+ * hungry beg           - eligibility, find player, plan/tick/facing, give-up
+ * food seeking         - waitsForServing/permitServing, seekFood, bowl/braid/ground handoffs, refusals
+ * home and paths       - stopGoal, contests, beds/home approach, path/reach/travel/navigate
+ * save and load        - save/load and the bounded helper
+ * </pre>
+ */
 public final class YukkuriLife {
+    // ==== state ====
     private enum Task { NONE, FOOD, FOOD_GLASS, FOOD_BEG, WINTER_FOOD, HOME, CLAIM_BED, TOILET, GROUND_TOILET, SLEEP, DRINK, TEMPERATURE,
         SHELTER_REPLY, SHELTER_DECLINED, FOUND_COVER, GARBAGE, CROP, STALL, RAID }
     private enum BegPhase { APPROACH, TURN, HOLD, GIVE_UP }
@@ -272,6 +291,7 @@ public final class YukkuriLife {
     SurfaceApproach approach() { return approach; }
     /** Project design: equal food units, smaller daily needs for smaller life stages. */
     public float nutritionDemand() { return switch(entity.family().stage()) { case BABY -> .06f; case JUVENILE -> entity.family().subadult() ? .5f : .18f; case ADULT -> 1f; }; }
+    // ==== rest and wake ====
     public int sleepDuration() { return 200 + 4 * personality.boldness(); }
     public String fatigueDetail() { return "ready="+napReady+" gap="+napCooldown+" ticks="+fatigueTicks+" duration="+fatigueLength+" full="+fullFatigueSleep+" starvation="+starvingTicks; }
     public boolean fatigueActive() { return fatigueTicks > 0; }
@@ -462,6 +482,7 @@ public final class YukkuriLife {
     YukkuriEntity entity() { return entity; }
     HomeProvider homeProvider() { return HomeProvider.forEntity(entity); }
     LifeDoses doses() { return doses; }
+    // ==== needs and relief ====
     void addNutrition(float amount) {
         float before = nutrition; nutrition = Math.min(100, nutrition + amount);
         if (nutrition > before) entity.social().ate(nutrition);
@@ -750,6 +771,7 @@ public final class YukkuriLife {
     private boolean edible(ItemStack food){ return meal.edible(food); }
     public boolean seeksFood(ItemStack food) { return meal.seeksFood(food); }
     boolean seeksFood(ItemStack food, UUID giver) { return meal.seeksFood(food, giver); }
+    // ==== food and need checks ====
     public boolean seeksOfferedFood(LivingEntity giver) {
         return seeksOfferedFood(giver.getMainHandItem(), giver) || seeksOfferedFood(giver.getOffhandItem(), giver);
     }
@@ -857,6 +879,7 @@ public final class YukkuriLife {
         return task == Task.FOOD && mealTicks() == 0 && targetFood != null && targetFood.isAlive()
                 && entity.distanceToSqr(targetFood) < 1;
     }
+    // ==== tick and body care ====
     public String activity() {
         if (fatigueActive()) return Behaviors.SLEEP;
         if (guardingDish()) return Behaviors.FUME;
@@ -1239,6 +1262,7 @@ public final class YukkuriLife {
         task = Task.FOUND_COVER;
     }
 
+    // ==== task hub ====
     public boolean plan() {
         // A broken mind keeps no ordinary life: no errand to a bowl, a toilet or a bed (it stays where it stands until it dies).
         if (entity.mind().nonYukkuri()) return false;
@@ -1995,6 +2019,7 @@ public final class YukkuriLife {
 
     private void budgetPursuit(Vec3 target) { pursuitLimit = 240 + (int) Math.ceil(15 * Math.sqrt(entity.distanceToSqr(target))); }
 
+    // ==== drink and dish guard ====
     private void beginDrinkAt(BlockPos water) {
         targetBlock = water;
         task = Task.DRINK;
@@ -2301,6 +2326,7 @@ public final class YukkuriLife {
         replanNow();
     }
 
+    // ==== food behind glass ====
     /**
      * Where this body goes to beg at the window it sees {@code food} through: the wall stand when the pane is at its face height
      * (a press), else a stand two to four blocks out with a clear single-glass line (a look). Null when the begging latch holds
@@ -2395,6 +2421,7 @@ public final class YukkuriLife {
         SurfaceApproach.halt(entity);
     }
 
+    // ==== hungry beg ====
     /** True when this hungry body sees a nearby player it may stop and beg at (lets ForageGoal yield promptly). */
     public boolean canBegNearbyPlayer() {
         return task == Task.NONE && eligibleForFoodBeg() && findBegPlayer() != null;
@@ -2648,6 +2675,7 @@ public final class YukkuriLife {
         SurfaceApproach.halt(entity);
     }
 
+    // ==== food seeking ====
     /** One decision at an accessible portion. The wait ends while the source still owns the food. */
     private boolean waitsForServing(Vec3 point) {
         var conscience = entity.pet().conscience();
@@ -2882,6 +2910,7 @@ public final class YukkuriLife {
         return seat != null && entity.childhood().shouldStayWithParents()
                 && entity.getNavigation() instanceof YukkuriGroundNavigation walker && walker.refuses(seat);
     }
+    // ==== home and paths ====
     public void stopGoal() {
         accountEnvironmentalWake();
         if(task==Task.SLEEP&&sleepTicks>=20)GameplayLog.limited(entity,"sleep","stop",200,
@@ -3117,6 +3146,7 @@ public final class YukkuriLife {
         return SurfaceApproach.startRetreat(entity, path(target, false), speed);
     }
 
+    // ==== save and load ====
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag(); tag.putInt("Version", 1);
         tag.putFloat("Nutrition", nutrition); tag.putFloat("Energy", energy); tag.putFloat("Hygiene", hygiene);

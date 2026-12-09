@@ -29,8 +29,24 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import java.util.Locale;
 import net.minecraft.nbt.CompoundTag;
 
-/** Server presentation: fixed physical takeovers, persistent states, then actual running Goal order. */
+/**
+ * Server presentation: fixed physical takeovers, persistent states, then actual running Goal order.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state               - fields and the Beat queue, constructor
+ * beats and tick      - relish, the settled gate, note/noteLast, tick
+ * publishing          - settled, publish, gated, temper, resolved, shownFace
+ * fit and moments     - enforced, fit, traceWhy, reaction, carriedState, publishMoment
+ * face precedence     - face, declared, felt, reacting, angerOnFlight, debugSnapshot
+ * ordinary layers     - PersistentLayer, presentOrdinary, continuing poses, publishOrdinary
+ * distress and panic  - waterStruggle/waterDistress, pinnedState, panic, predator flight, shell, agitation
+ * ordinary performance - ordinary, hatRiderAction, onBrim
+ * actions and walk    - ActionPose, actionPose, predatorAnimation, walking, stationaryAction
+ * </pre>
+ */
 public final class PresentationArbiter {
+    // ==== state ====
     private static final String EMOTION_GOAL = "goal." + PresentationGoals.EMOTION.id();
     private final PresentationAccess state;
     /** Server only: what the body recently felt, and how far above it a face may rise (FaceGate); {@link #face} sets how the face it returned counts. */
@@ -64,6 +80,7 @@ public final class PresentationArbiter {
 
     public PresentationArbiter(PresentationAccess state) { this.state = state; }
 
+    // ==== beats and tick ====
     /** A meal it finds very good lifts what it may show for a while (cause: the food's relish, see Taste#relish). */
     public void relish(float cause) {
         var e = state.owner();
@@ -108,6 +125,7 @@ public final class PresentationArbiter {
         }
     }
 
+    // ==== publishing ====
     /**
      * A body that stands in its clip keeps it through a short passive shift (a shove, knockback): the walk clip is
      * published only once the travel has held three ticks; a body still walking by its own route or steer keeps walking without the hold
@@ -206,6 +224,7 @@ public final class PresentationArbiter {
         return resolved(e, want, now, temper) ? want : gate.peek(want, now, temper);
     }
 
+    // ==== fit and moments ====
     /**
      * The published face and clip after the fit rules (PresentationFit): a face exclusive to other forms shows as this form's look of
      * it, a face does not replace one that has begun to read before its hold, an extreme shows its step first and a swing across poles
@@ -310,6 +329,7 @@ public final class PresentationArbiter {
             MomentEffects.start(e, id, frame);
     }
 
+    // ==== face precedence ====
     /** Walks {@link FacePrecedence} top to bottom: the first source with a face wins. */
     private String face(String source){
         var e=state.owner();
@@ -494,6 +514,7 @@ public final class PresentationArbiter {
         return tag;
     }
 
+    // ==== ordinary layers ====
     /** Pure precedence of the persistent non-goal layers in {@link #presentOrdinary}: cold-stiff, thaw, water, then broken mind. */
     enum PersistentLayer {
         COLD_STIFF, COLD_THAW, WATER, MIND, NONE;
@@ -587,6 +608,7 @@ public final class PresentationArbiter {
         publish(id, new Presentation(() -> ordinary(state, motion, behavior, actions, travelling && stillTicks < STILL_HOLD)));
     }
 
+    // ==== distress and panic ====
     private static YukkuriAction waterStruggle(YukkuriEntity e) {
         return e.waterDistress().tailFlail() ? YukkuriAction.WATER_STRUGGLE_TAIL : YukkuriAction.WATER_STRUGGLE;
     }
@@ -712,6 +734,7 @@ public final class PresentationArbiter {
         });
     }
 
+    // ==== ordinary performance ====
     /** One common action/start/expression tail for the selected ordinary behavior. */
     private static void ordinary(PresentationAccess state, Motion m, String behavior, Actions actions, boolean holdWalk) {
         var e = state.owner();
@@ -849,6 +872,7 @@ public final class PresentationArbiter {
         return support.isPresent() && support.getAsDouble() >= hat.profile().rimY() - 1e-6;
     }
 
+    // ==== actions and walk ====
     /** The running motor action's own clip as a known action; the single source of action clips and phases. */
     private record ActionPose(YukkuriAction action, long startTick) {}
     private static ActionPose actionPose(YukkuriEntity e) {

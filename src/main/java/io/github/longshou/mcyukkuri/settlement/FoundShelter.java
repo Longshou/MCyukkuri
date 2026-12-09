@@ -84,8 +84,27 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
-/** Temporary cover competes in the life plan. Only the shelter core records occupants. */
+/**
+ * Temporary cover competes in the life plan. Only the shelter core records occupants.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state                - constants, Phase/Step and the shelter fields, the motor owner
+ * shelter queries      - leads, readyToSleep, inside/opening, canTakeFoundShelter, paper checks, fits
+ * planning             - planInside, findUsableShelter, carton acceptance and sight, approach, better cover, invitations
+ * street roofs         - plan, seekingStreetRoof, plain gaps, street cover claims, roof kind
+ * street gaps and paper - planStreet, gap endpoints, paper needs/discovery, stacks, plain gaps, baby preference
+ * cold babies          - eligible baby, cold baby in the gap, flank stand, laying beside
+ * paper fetch          - loose paper, fetch advance/begin, enter gap, place paper, abort
+ * tick                 - the step machine, sniff, beckon, inspect
+ * rest and bench       - rest point, turns, bench stand/hop, settle, street checks, leaving after sleep
+ * leave and activity   - leave/yield/removed/stop, activity, opening, carton lane, walk, contest
+ * paper actions        - PaperSite, CoverPaperAction, debitPaper, DrapeChildAction
+ * lay beside baby      - LayBesideBabyAction
+ * </pre>
+ */
 public final class FoundShelter implements MotorOwner {
+    // ==== state ====
     private static final int RADIUS = 8, CONTEST_REST = 1200, BLOCKED_REST = 2400;
     private static final int UPGRADE_SCAN_TICKS = 40;
     private static final float LEAVE_HUNGRY = 25, SEEK_HUNGRY = 30, EXHAUSTED_PAPER_SLEEP_ENERGY = 15;
@@ -136,6 +155,7 @@ public final class FoundShelter implements MotorOwner {
     @Override public boolean active() { return shelter != null || gap != null; }
     @Override public String ownerId() { return Behaviors.SEEK_WARMTH; }
     public boolean targeting(BlockPos at) { return shelter != null && shelter.getBlockPos().equals(at); }
+    // ==== shelter queries ====
     public boolean leads(YukkuriEntity child) {
         return shelter != null && (phase == Phase.APPROACH || phase == Phase.SNIFF || phase == Phase.BECKON)
                 && !shelter.contains(child.blockPosition()) && body.family().caresFor(child) && body.life().canRecognize(child);
@@ -257,6 +277,7 @@ public final class FoundShelter implements MotorOwner {
         return body.life().drowsy() || body.life().temperature().cold() || body.life().wetness() >= 25;
     }
 
+    // ==== planning ====
     /** An occupant goes to a rest spot or uses the opening, including when it has no saved claim. */
     public boolean planInside(ShelterBlockEntity home, boolean freeToRest) {
         if (now() < nextScan || body.isOnFire() || body.operations().active()) return false;
@@ -417,6 +438,7 @@ public final class FoundShelter implements MotorOwner {
                 && home.foundUsable(body) && home.vacantForInvitation(body);
     }
 
+    // ==== street roofs ====
     public boolean plan() {
         if (now() < nextScan || !canTakeFoundShelter(body) || body.life().nutrition() < SEEK_HUNGRY
                 || body.isOnFire() || body.operations().active() || !wantsCover() && !seekingStreetRoof()) return false;
@@ -515,6 +537,7 @@ public final class FoundShelter implements MotorOwner {
 
     private Direction benchFacing(BlockPos pos) { return WoodenBenchBlock.seatFront(level(), pos); }
 
+    // ==== street gaps and paper ====
     private boolean planStreet(BlockPos here) {
         var options = new ArrayList<BlockPos>();
         for (var pos : BlockPos.betweenClosed(here.offset(-RADIUS, -1, -RADIUS), here.offset(RADIUS, 1, RADIUS))) {
@@ -706,6 +729,7 @@ public final class FoundShelter implements MotorOwner {
         return devotion >= selfCold;
     }
 
+    // ==== cold babies ====
     private boolean eligibleOwnColdBaby(YukkuriEntity child) {
         return body.skills().knows(Ability.PAPER_COVER)
                 && child != body && child.isAlive() && child.family().stage() == FamilyLife.Stage.BABY
@@ -879,6 +903,7 @@ public final class FoundShelter implements MotorOwner {
         return enterGap();
     }
 
+    // ==== paper fetch ====
     private boolean loosePaperAvailable(ItemEntity item) {
         return item.isAlive() && !item.hasPickUpDelay() && !item.isInWater()
                 && item.getItem().is(Items.PAPER)
@@ -1002,6 +1027,7 @@ public final class FoundShelter implements MotorOwner {
 
     public boolean usingPaperAt(BlockPos pos) { return phase == Phase.REST && pos.equals(gap) && paperAt(pos); }
 
+    // ==== tick ====
     public Step tick() {
         if (!active()) return Step.ENDED;
         if (phase == Phase.STEP_DOWN) {
@@ -1249,6 +1275,7 @@ public final class FoundShelter implements MotorOwner {
         return holdingPaper() ? Step.ACTIVE : Step.RESTING;
     }
 
+    // ==== rest and bench ====
     private Step sniff() {
         SurfaceApproach.halt(body);
         SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), Vec3.atBottomCenterOf(shelter.getBlockPos())));
@@ -1471,6 +1498,7 @@ public final class FoundShelter implements MotorOwner {
         return true;
     }
 
+    // ==== leave and activity ====
     private void leave(String reason) {
         GameplayLog.event(body, "habitat", "found leaving target={} reason={}", target(), reason);
         nextScan = now() + 100;
@@ -1591,6 +1619,7 @@ public final class FoundShelter implements MotorOwner {
         return y.life().personality().boldness() + 40 * y.getBbWidth() + 20 * y.body().healthRatio();
     }
 
+    // ==== paper actions ====
     /** The bedded gap the paper goes into: she stands in it once the gap still exists, and the mouth must be over it. */
     private final class PaperSite implements PlaceMouthItem.Site {
         private final BlockPos targetGap;
@@ -1759,6 +1788,7 @@ public final class FoundShelter implements MotorOwner {
         @Override public String startDetail() { return "child=" + childId + " clipTicks=" + LENGTH; }
     }
 
+    // ==== lay beside baby ====
     private final class LayBesideBabyAction implements Action {
         private static final String CLIP = YukkuriAction.MOUTH_ITEM_PLACE.id();
         private static final ClipMarkers.Clip MARKS = ClipMarkers.of(CLIP);

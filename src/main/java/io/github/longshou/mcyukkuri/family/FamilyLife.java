@@ -84,8 +84,27 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.core.particles.ParticleTypes;
 
-/** Individual growth and interruptible family goals; durable births live in FamilyData, the near-term birth in {@link LiveBirth}. */
+/**
+ * Individual growth and interruptible family goals; durable births live in FamilyData, the near-term birth in {@link LiveBirth}.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state             - constants, Stage/Task/Leash, all fields, watchingHome
+ * child care links  - carryHome, cold/beckon/follow helpers, partner, foster and adoption ties
+ * care duties       - caresFor, hungry child and meal checks, migration/home carry, shared home
+ * birth staging     - activity, birthBlock/midwife/staging, birthFree/birthRole, holdBirthRole/watchBirth, birth motor owner and travel
+ * growth and gestation - tick, tickGrowth, advanceStem, gestate
+ * wild brood        - CanopyBirth, wildBrood, brood site, belly and delivery checks
+ * greeting and landing - greeting/answering/greetee, firstWords, greet, land
+ * postpartum beats  - Beats owner, recoveryBeats, turnTo, comfort, birth outlet
+ * hat chore and growth - hatChore, tickHatChore, carryingBed, woke, grow and stage progression
+ * conception and courtship - newborn/conceived, stem reservation and drain, courtship tasks
+ * goal hub          - canUse, start/search helpers, canContinue, tickGoal, child search, stop
+ * death and save    - died, tickPressure, visibleLikedAdult, save/load
+ * </pre>
+ */
 public final class FamilyLife {
+    // ==== state ====
     private static final ResourceLocation GROWTH_SPEED=MCYukkuri.id("growth_speed");
     /** Existing stimulant/normal breeding-period duration; a project parameter, not a source-game timer. */
     public static final int BREEDING_PERIOD_TICKS = 1200;
@@ -187,6 +206,7 @@ public final class FamilyLife {
     public boolean expectingMissingMate(){return absence().expectingReturn(partner());}
     GlassVigil glass(){return glass;}
     void dismissAtGlass(YukkuriEntity child,String reason){separation.dismissAtGlass(child,reason);}
+    // ==== child care links ====
     /** Where a retrieved baby is set down: its care nest, else its own shelter bed. */
     public BlockPos carryHome(){
         var care=FamilyNest.care(entity);if(care!=null)return care.getBlockPos();
@@ -458,6 +478,7 @@ public final class FamilyLife {
         GameplayLog.event(entity, "family", "foster accepted child={}", child.getUUID());
         return true;
     }
+    // ==== care duties ====
     public boolean caresFor(YukkuriEntity child) {
         return !child.family().adult() && !entity.moldExile().leavesCareToResident(child)
                 && (adult() && (Bonds.parentOf(entity, child) || entity.life().nutrition() >= 35
@@ -555,6 +576,7 @@ public final class FamilyLife {
                 &&(task==Task.NONE||task==Task.WAIT_CHILD||task==Task.WATCH_CHILD||task==Task.WATCH_LEAVE||task==Task.FOLLOW||task==Task.STAY_HOME
                     ||task==Task.SEARCH||task==Task.ABSENCE||task==Task.WATCH_HOME||task==Task.ATTEND);
     }
+    // ==== birth staging ====
     public String activity() {
         var action=entity.motor().current();
         if(action instanceof PlaceProp||action instanceof TakeProp)return action.pose().clip();
@@ -727,6 +749,7 @@ public final class FamilyLife {
         return true;
     }
     public void detached(){gestation=null;spentStemCount=0;recovery=Math.max(recovery,FamilyConfig.RECOVERY.get());stop();entity.syncFamily();}
+    // ==== growth and gestation ====
     public void tick() {
         if(entity.level().isClientSide)return;
         FamilyData.get(level()).importPartner(entity);
@@ -875,6 +898,7 @@ public final class FamilyLife {
         if(b.elapsed==b.duration)GameplayLog.event(entity,"family","delivery labor started brood={} kind={} children={}",b.id,b.kind,b.children.size());
         FamilyData.get(level()).setDirty();return "";
     }
+    // ==== wild brood ====
     /** Where a wild predator mother gives birth when her feet are not on ground that takes the outlet and the launch: the dry ground she flies down to. */
     public record CanopyBirth(Vec3 stand, float yaw) {}
     private CanopyBirth broodSite;
@@ -979,6 +1003,7 @@ public final class FamilyLife {
                 &&!entity.isPanicking()&&!entity.isCommandPlaying()&&!entity.life().hasUrgentNeed()&&!entity.life().isSleeping()&&entity.life().mealTicks()==0
                 &&entity.body().condition().readyForDelivery();
     }
+    // ==== greeting and landing ====
     /** The newborn of the birth this body's partner or mother conducts, while its greeting lasts; read from that birth, never kept. */
     private LiveBirth.Welcome greeting(){
         for(var id:new UUID[]{partner(),mother})if(id!=null&&level().getEntity(id) instanceof YukkuriEntity parent&&parent!=entity
@@ -1074,6 +1099,7 @@ public final class FamilyLife {
         greetFaced=false;Performances.play(entity, "joy.newborn_land", Facts.of("newborn"));
     }
     public boolean bumped() { return bumped; }
+    // ==== postpartum beats ====
     /** Postpartum and comfort turns as a motor owner, active only while one of those beats runs. */
     private final MotorOwner beats=new MotorOwner(){@Override public String ownerId(){return "family_birth_beats";}
         @Override public boolean active(){return comfortTicks>0||liveBirth()!=null&&"linger".equals(liveBirth().beat());}};
@@ -1146,6 +1172,7 @@ public final class FamilyLife {
     private boolean inBirthOutlet(AABB outlet,Vec3 stand){
         return entity.getBoundingBox().move(stand.subtract(entity.position())).inflate(.015).intersects(outlet);
     }
+    // ==== hat chore and growth ====
     /** A catch hat this body set down that no running birth uses any more, or a dead owner's hat with this body's own young aboard. */
     private PlacedHatEntity hatChore(){
         if(Conductor.roleOf(entity)!=null||level().getGameTime()<choreRetry)return null;
@@ -1248,6 +1275,7 @@ public final class FamilyLife {
             case ADULT -> 0;
         };
     }
+    // ==== conception and courtship ====
     public void newborn(FamilyData.Child child,FamilyData.Brood brood) {
         initialized=true;mother=brood.mother;father=brood.father;birthId=brood.id;adultScale=child.adultScale;lifespan=GrowthTiming.LIFESPAN;
         maturity=GrowthTiming.ADULT_START;
@@ -1449,6 +1477,7 @@ public final class FamilyLife {
     }
     /** An adult with a dependent young out of reach goes to find it before standing round a labour. */
     private boolean searchDue() { return adult()&&entity.duty().mayTake(Kind.SEARCH)&&closestSeparatedDependentChild(false)!=null; }
+    // ==== goal hub ====
     public boolean canUse() {
         if(!freeForFamily())return false;
         if(task!=Task.NONE)return true;
@@ -2124,6 +2153,7 @@ public final class FamilyLife {
         if(task==Task.FEED_CHILD)entity.careApproach().cancel();task=Task.NONE;target=null;searchAt=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }
+    // ==== death and save ====
     public void died(DamageSource source) {
         feeding.died();
         var data=FamilyData.get(level());data.died(entity);

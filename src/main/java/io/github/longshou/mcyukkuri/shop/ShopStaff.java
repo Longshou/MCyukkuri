@@ -62,8 +62,21 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  * holds something carries it to where it belongs: the counter, a free nest, the arrivals barrel, the waste barrel. A job is transient; what it
  * holds is not: a staff member found holding a basket or waste without a job (restart, a carry that failed) carries it on. A leg that cannot be
  * finished leaves the target to others for a while and anything held where it can be found again.
+ *
+ * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
+ * <pre>
+ * state               - Kind/Phase/Job/HatchApproach, constants, fields
+ * staff tick and orders - opensDoor, tick, counter, warn, reviewOrders, handover
+ * choosing work       - pick, slots, scrap and street bins, free/graduate, water jobs, resume
+ * running a job       - returnCarrier, step, interrupt, target checks, go, hatch fetch
+ * job work            - work, carrier fill/carry/deliver/release
+ * job walk            - walk, approach clearance, reach, make way
+ * job end             - fail, end, death, leaving, clear hatch, forget, block entities
+ * shop's things       - pens and stock, baskets, dock, ship out, insert
+ * </pre>
  */
 public final class ShopStaff {
+    // ==== state ====
     enum Kind { COUNTER, REFUSE, BUY, SELL, NURSERY, TREAT, SETTLE, SHIP, FEED, FEED_YOUNG, CLEAN, STREET_SCRAP, WATER }
     private enum Phase { GO, WORK, CARRY }
     private static final class Job {
@@ -130,6 +143,7 @@ public final class ShopStaff {
     /** True while the staff member runs a job: its routine and strolling goals stand aside. */
     public static boolean active(HumanNpc staff) { return JOBS.containsKey(staff.getUUID()); }
     public static boolean busy(HumanNpc npc) { return active(npc) || !npc.getMainHandItem().isEmpty(); }
+    // ==== staff tick and orders ====
     /** A staff member on a job passes the iron staff doors of its own shop (and no others). */
     public static boolean opensDoor(HumanNpc staff, BlockPos door) {
         var job = JOBS.get(staff.getUUID());
@@ -216,7 +230,7 @@ public final class ShopStaff {
         return holder != null && ShopTrade.handover(level, shop, y, buyer);
     }
 
-    // ---- choosing work ------------------------------------------------------------------------------------------------
+    // ==== choosing work ====
 
     private static void pick(ServerLevel level, HumanNpc staff, ShopRegistry.Entry shop) {
         long now = level.getGameTime();
@@ -454,7 +468,7 @@ public final class ShopStaff {
             staff.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
 
-    // ---- running a job ------------------------------------------------------------------------------------------------
+    // ==== running a job ====
 
     /** One tick of the staff member's job (its courier goal), while it has one. */
     public static void step(HumanNpc staff) {
@@ -660,6 +674,7 @@ public final class ShopStaff {
         return true;
     }
 
+    // ==== job work ====
     private static void work(ServerLevel level, HumanNpc staff, ShopRegistry.Entry shop, Job job) {
         String why = stale(level, staff, shop, job);
         if (why != null) { end(staff, job, why); return; }
@@ -894,6 +909,7 @@ public final class ShopStaff {
         staff.setItemInHand(InteractionHand.MAIN_HAND, hand);
     }
 
+    // ==== job walk ====
     /** The active path owns progress around corners. Distance to the faraway work site can increase on a good route. */
     private static void walk(ServerLevel level, HumanNpc staff, ShopRegistry.Entry shop, Job job, Vec3 point) {
         var touched = job.phase == Phase.CARRY || job.loose == null && job.animal == null ? job.target : null;
@@ -1033,6 +1049,7 @@ public final class ShopStaff {
         ShopTrade.say(player, "protect.make_way", staff.getDisplayName());
     }
 
+    // ==== job end ====
     /**
      * A leg that cannot be finished: the target is left to others for a while. A purchase waits for a new route;
      * something held goes where it can be found again (a stock basket to the arrivals barrel, else on the floor where only the buyer, or no
@@ -1157,7 +1174,7 @@ public final class ShopStaff {
         UNREACHABLE.clear();
     }
 
-    // ---- the shop's things ------------------------------------------------------------------------------------------------
+    // ==== shop's things ====
 
     /** Block entities inside the footprint (bowls, nests, toilets, floor waste, barrels), from the loaded chunks it covers. */
     static List<BlockEntity> blockEntities(ServerLevel level, ShopRegistry.Entry shop) {
