@@ -392,6 +392,226 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertEqual(page.read_bytes(), before)
         self.assertFalse((target/'items.json').exists())
 
+    def test_faces_review_layout_before_rev_and_cleanup(self):
+        from PIL import ImageChops
+        import preview
+
+        topic = 'test-faces-rev'
+        result = self.run_cli(
+            'faces', topic,
+            '--before-rev', 'b6df1f19d',
+            '--title', '脸部对比自检',
+            '--decision', '第一问：吃惊睁眼可以吗？',
+            '--decision', '第二问：白眼忍耐可以吗？',
+            '--no-inbox',
+            '--pair', 'surprise|idle|surprise|surprise',
+            '--pair', 'endure|idle|endure|endure',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        out_dir = self.out / topic
+        markup = (out_dir / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('<meta name="generator" content="preview.py faces">', markup)
+        self.assertIn('<div class="ask"><ol><li>第一问：吃惊睁眼可以吗？</li><li>第二问：白眼忍耐可以吗？</li></ol></div>', markup)
+        self.assertIn('<h2>1. 受惊逃跑</h2>', markup)
+        self.assertIn('<h2>2. 白眼忍耐</h2>', markup)
+        self.assertIn('<th>改前</th><th>改后</th>', markup)
+        self.assertIn('<td class="n">灵梦</td>', markup)
+        self.assertIn('<td class="n">魔理沙</td>', markup)
+        self.assertNotIn('remilia', markup)
+        self.assertNotIn('蕾米莉亚', markup)
+        # Verify the temporary extracted before-rev directory was deleted after rendering.
+        self.assertFalse((preview.SHARED / '.local/tmp' / f'{topic}-before').exists())
+        # Verify before (b6df1f19d) and after (working tree with face-parts redraw) actually differ in pixels.
+        b_img = Image.open(out_dir / 'pair-2-reimu-before.png')
+        a_img = Image.open(out_dir / 'pair-2-reimu-after.png')
+        self.assertIsNotNone(ImageChops.difference(b_img, a_img).getbbox(alpha_only=False))
+        self.assertFalse((self.out / 'inbox').exists())
+
+    def test_faces_single_decision_inbox_and_invalid_before_rev(self):
+        import preview
+
+        result = self.run_cli(
+            'faces', 'test-faces-single',
+            '--title', '单问表情页',
+            '--decision', '这两张看着行不行？',
+            '--pair', 'surprise|idle|neutral|surprise',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        markup = (self.out / 'test-faces-single/index.html').read_text(encoding='utf-8')
+        self.assertIn('<div class="ask">这两张看着行不行？</div>', markup)
+        self.assertIn('<meta name="generator" content="preview.py faces">', markup)
+        items = json.loads((self.out / 'inbox/items.json').read_text(encoding='utf-8'))
+        self.assertEqual(items[0]['id'], 'test-faces-single')
+        self.assertEqual(items[0]['kind'], 'art')
+        inbox_html = (self.out / 'inbox/index.html').read_text(encoding='utf-8')
+        self.assertIn('data-card-id="test-faces-single"', inbox_html)
+
+        bad = self.run_cli('faces', 'test-faces-badrev', '--before-rev', 'not_a_real_git_rev_000',
+                           '--pair', 'surprise|idle|surprise|surprise')
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn('--before-rev is not a valid Git commit', bad.stderr)
+        self.assertFalse((preview.SHARED / '.local/tmp/test-faces-badrev-before').exists())
+
+    def test_video_defaults_before_rev_and_generator_meta(self):
+        import preview
+
+        topic = 'test-video-rev'
+        result = self.run_cli(
+            'video', topic,
+            '--before-rev', 'b6df1f19d',
+            '--clip', 'idle',
+            '--fps', '6', '--size', '96', '96',
+            '--title', '动作改前改后自检',
+            '--decision', '待机动作看着自然吗？',
+            '--no-inbox',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        out_dir = self.out / topic
+        markup = (out_dir / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('<meta name="generator" content="preview.py video">', markup)
+        self.assertIn('<div class="ask">待机动作看着自然吗？</div>', markup)
+        self.assertIn('<td class="n">灵梦</td>', markup)
+        self.assertIn('<td class="n">魔理沙</td>', markup)
+        self.assertIn('<th>改前 ｜ 改后</th>', markup)
+        self.assertTrue((out_dir / 'reimu-idle.mp4').is_file())
+        self.assertTrue((out_dir / 'marisa-idle.mp4').is_file())
+        self.assertFalse((preview.SHARED / '.local/tmp' / f'{topic}-before').exists())
+
+        both = self.run_cli('video', 'test-video-both', '--before', 'b6df1f19d', '--before-rev', 'b6df1f19d')
+        self.assertNotEqual(both.returncode, 0)
+        self.assertIn('Use either --before or --before-rev', both.stderr)
+
+    def test_inbox_verifies_add_remove_and_catches_stale_index(self):
+        import argparse
+        import preview
+
+        # Normal add + remove for regular card, playtest card (with --scene), and demo-* card.
+        for args, cid in [
+            (['add', 'plain-card', '--title', '普通卡', '--decision', '确认', '--url', '../boundary/index.html'], 'plain-card'),
+            (['add', 'scene-card', '--kind', 'playtest', '--scene', 'greet_close', '--title', '试玩卡', '--decision', '看打招呼'], 'scene-card'),
+            (['add', 'demo-greet_close', '--title', '演示卡', '--decision', '看录像', '--url', '../demo-greet_close/index.html', '--kind', 'motion'], 'demo-greet_close'),
+        ]:
+            res = self.run_cli('inbox', *args)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            index_html = (self.out / 'inbox/index.html').read_text(encoding='utf-8')
+            if cid.startswith('demo-'):
+                self.assertIn(cid, index_html)
+                self.assertIn(f'data-card-id="{cid}"', (self.out / 'demos/index.html').read_text(encoding='utf-8'))
+            else:
+                self.assertIn(f'data-card-id="{cid}"', index_html)
+            rm = self.run_cli('inbox', 'remove', cid)
+            self.assertEqual(rm.returncode, 0, rm.stderr)
+            index_html = (self.out / 'inbox/index.html').read_text(encoding='utf-8')
+            self.assertNotIn(f'data-card-id="{cid}"', index_html)
+            if cid.startswith('demo-'):
+                self.assertNotIn(cid, index_html)
+                self.assertFalse((self.out / 'demos/index.html').exists())
+
+        # Deliberately broken writer: write_inbox_page fails to update index.html on add -> raises and rolls back items.json.
+        inbox_dir = self.out / 'inbox'
+        (inbox_dir / 'index.html').write_text('<html>stale</html>', encoding='utf-8')
+        items_before = (inbox_dir / 'items.json').read_bytes()
+        with mock.patch.object(preview, 'OUT', self.out), mock.patch.object(preview, 'write_inbox_page', return_value=None):
+            with self.assertRaises(RuntimeError) as ctx:
+                preview.inbox(argparse.Namespace(
+                    action='add', id='stale-add', title='Stale', decision='Check',
+                    url='../boundary/index.html', entry=None, look_only=False,
+                    kind='art', scene=None, questions_json=None,
+                ))
+        self.assertIn('stale-add', str(ctx.exception))
+        self.assertEqual((inbox_dir / 'items.json').read_bytes(), items_before)
+
+        # Deliberately broken writer on remove: card stays in stale index.html -> raises and rolls back items.json.
+        res = self.run_cli('inbox', 'add', 'stay-card', '--title', 'T', '--decision', 'D', '--url', '../boundary/index.html')
+        self.assertEqual(res.returncode, 0, res.stderr)
+        items_with_card = (inbox_dir / 'items.json').read_bytes()
+        with mock.patch.object(preview, 'OUT', self.out), mock.patch.object(preview, 'write_inbox_page', return_value=None):
+            with self.assertRaises(RuntimeError) as ctx:
+                preview.inbox(argparse.Namespace(action='remove', id='stay-card'))
+        self.assertIn('stay-card', str(ctx.exception))
+        self.assertEqual((inbox_dir / 'items.json').read_bytes(), items_with_card)
+
+    def test_inbox_generator_meta_guard_refuses_handbuilt_and_keeps_other_kinds(self):
+        # Hand-built face review page (like face-r6 without generator meta).
+        hand_face = self.out / 'face-handbuilt'
+        hand_face.mkdir(parents=True)
+        (hand_face / 'index.html').write_text(
+            '<!doctype html><h1>脸部对比</h1><table><tr><td><img src="a.png"></td></tr></table>',
+            encoding='utf-8',
+        )
+        # Hand-built clip review page (with <video> and no generator meta).
+        hand_clip = self.out / 'clip-handbuilt'
+        hand_clip.mkdir(parents=True)
+        (hand_clip / 'index.html').write_text(
+            '<!doctype html><h1>动作片段对比</h1><video src="a.mp4"></video>',
+            encoding='utf-8',
+        )
+        # Generated face & video pages with the generator meta tag.
+        gen_face = self.out / 'face-gen'
+        gen_face.mkdir(parents=True)
+        (gen_face / 'index.html').write_text(
+            '<!doctype html><meta name="generator" content="preview.py faces"><h1>脸部</h1><img src="a.png">',
+            encoding='utf-8',
+        )
+        gen_video = self.out / 'video-gen'
+        gen_video.mkdir(parents=True)
+        (gen_video / 'index.html').write_text(
+            '<!doctype html><meta name="generator" content="preview.py video"><h1>动作</h1><video src="a.mp4"></video>',
+            encoding='utf-8',
+        )
+
+        # 1. --kind review refuses hand-built page without generator meta.
+        r1 = self.run_cli('inbox', 'add', 'rev-bad', '--kind', 'review', '--title', 'T',
+                          '--decision', 'D', '--url', '../face-handbuilt/index.html')
+        self.assertNotEqual(r1.returncode, 0)
+        self.assertIn('preview.py faces', r1.stderr)
+        self.assertIn('preview.py video', r1.stderr)
+
+        # 2. --kind review refuses missing page.
+        r2 = self.run_cli('inbox', 'add', 'rev-missing', '--kind', 'review', '--title', 'T',
+                          '--decision', 'D', '--url', '../does-not-exist/index.html')
+        self.assertNotEqual(r2.returncode, 0)
+        self.assertIn('preview.py faces', r2.stderr)
+
+        # 3. Hand-built face review page refused even without --kind review.
+        r3 = self.run_cli('inbox', 'add', 'face-handbuilt', '--kind', 'art', '--title', '脸部对比',
+                          '--decision', '行不行', '--url', '../face-handbuilt/index.html')
+        self.assertNotEqual(r3.returncode, 0)
+        self.assertIn('preview.py faces', r3.stderr)
+
+        # 4. Hand-built clip review page refused even without --kind review.
+        r4 = self.run_cli('inbox', 'add', 'clip-handbuilt', '--kind', 'motion', '--title', '动作对比',
+                          '--decision', '行不行', '--url', '../clip-handbuilt/index.html')
+        self.assertNotEqual(r4.returncode, 0)
+        self.assertIn('preview.py video', r4.stderr)
+
+        # 5. Generated pages accepted under --kind review and mapped to art / motion.
+        ok_face = self.run_cli('inbox', 'add', 'face-gen', '--kind', 'review', '--title', '脸部生成页',
+                               '--decision', '行不行', '--url', '../face-gen/index.html')
+        self.assertEqual(ok_face.returncode, 0, ok_face.stderr)
+        ok_vid = self.run_cli('inbox', 'add', 'video-gen', '--kind', 'review', '--title', '动作生成页',
+                              '--decision', '行不行', '--url', '../video-gen/index.html')
+        self.assertEqual(ok_vid.returncode, 0, ok_vid.stderr)
+        items = {item['id']: item for item in json.loads((self.out / 'inbox/items.json').read_text(encoding='utf-8'))}
+        self.assertEqual(items['face-gen']['kind'], 'art')
+        self.assertEqual(items['video-gen']['kind'], 'motion')
+
+        # 6. Other kinds (decision, playtest, entry) remain unchanged even when linking a hand-built page.
+        q_file = self.base / 'q.json'
+        q_file.write_text(json.dumps([dict(q='选哪个？', options=['A', 'B'])]), encoding='utf-8')
+        ok_dec = self.run_cli('inbox', 'add', 'dec-ok', '--kind', 'decision', '--title', '决定',
+                              '--url', '../face-handbuilt/index.html', '--questions-json', str(q_file))
+        self.assertEqual(ok_dec.returncode, 0, ok_dec.stderr)
+        ok_pt = self.run_cli('inbox', 'add', 'pt-ok', '--kind', 'playtest', '--scene', 'greet_close',
+                             '--title', '试玩', '--decision', '看效果', '--url', '../face-handbuilt/index.html')
+        self.assertEqual(ok_pt.returncode, 0, ok_pt.stderr)
+        (self.out / 'entries.json').write_text(json.dumps(dict(entries=[
+            dict(id='motion-greet-reimu', category='performances', model='reimu', clip='greet', tag='look-only')
+        ])), encoding='utf-8')
+        ok_entry = self.run_cli('inbox', 'add', 'entry-ok', '--title', '放映室', '--decision', '看动作',
+                                '--entry', 'motion-greet-reimu')
+        self.assertEqual(ok_entry.returncode, 0, ok_entry.stderr)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

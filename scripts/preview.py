@@ -1,7 +1,7 @@
 """One offline preview command; run a subcommand with --help for its inputs."""
 import argparse
 import base64
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import html
 from html.parser import HTMLParser
 import json
@@ -27,6 +27,17 @@ SHARED = Path(subprocess.check_output(
 OUT = Path(os.environ.get('MCYUKKURI_PREVIEWS', SHARED / '.local/previews')).resolve()
 ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 STYLE = 'body{font:16px/1.6 sans-serif;margin:24px;background:#222;color:#eee}a{color:#8cf}img,video{max-width:100%}figure{margin:16px 0}pre{white-space:pre-wrap}iframe{width:100%;height:80vh}small{color:#bbb}'
+REVIEW_STYLE = (
+    'body{font-family:sans-serif;background:#f4f1ea;margin:24px;color:#222}'
+    'h1{font-size:22px}h2{margin:36px 0 6px;font-size:20px}p{margin:4px 0 12px}'
+    'table{border-collapse:collapse}td,th{padding:6px 14px;text-align:center}'
+    'th{font-weight:normal;color:#555}td.n{font-weight:bold;text-align:right}'
+    'img{image-rendering:pixelated;display:block}video{display:block;max-width:100%}'
+    '.ask{background:#fff;border:2px solid #c33;padding:12px 16px;display:inline-block;font-size:17px;line-height:1.7}'
+    '.ask ol{margin:0;padding-left:22px}.timeline{margin:8px 0 0;padding-left:20px;color:#555;font-size:14px;text-align:left}'
+)
+REVIEW_BG = '#f2ede4'
+ALLOWED_REVIEW_GENERATORS = {'preview.py faces': 'art', 'preview.py video': 'motion'}
 E = html.escape
 
 
@@ -43,13 +54,71 @@ def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
+def atomic_write_text(path, text):
+    path = Path(path)
+    tmp = path.with_name(path.name + '.tmp')
+    tmp.write_text(text, encoding='utf-8')
+    os.replace(tmp, path)
+
+
 def write_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    atomic_write_text(path, json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
 def page(title, body):
     return (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{E(title)}</title>'
             f'<style>{STYLE}</style><body><a href="../index.html">预览总入口</a><h1>{E(title)}</h1>{body}</body></html>')
+
+
+def decision_questions(value):
+    if not value:
+        return []
+    raw = [value] if isinstance(value, str) else list(value)
+    return [item.strip() for item in raw if item and item.strip()]
+
+
+def question_box(questions):
+    if not questions:
+        return ''
+    if len(questions) == 1:
+        return f'<div class="ask">{E(questions[0])}</div>\n'
+    return '<div class="ask"><ol>' + ''.join(f'<li>{E(q)}</li>' for q in questions) + '</ol></div>\n'
+
+
+def decision_summary(questions):
+    if not questions:
+        return None
+    if len(questions) == 1:
+        return questions[0]
+    return ' '.join(f'{i}. {q}' for i, q in enumerate(questions, 1))
+
+
+def review_page(title, body, generator, questions=()):
+    return (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+            f'<meta name="generator" content="{E(generator, quote=True)}">'
+            f'<title>{E(title)}</title><style>{REVIEW_STYLE}</style>'
+            f'<body><h1>{E(title)}</h1>{question_box(questions)}{body}</body></html>')
+
+
+def zh_labels():
+    """Chinese names for models, clips and faces from the packaged runtime metadata."""
+    model_names, clip_names, face_names = {}, {}, {}
+    vc_path = ASSETS / 'yukkuri_presentation/viewer_catalog.json'
+    if vc_path.is_file():
+        vc = read(vc_path)
+        model_names.update(vc.get('models', {}))
+        for fam in vc.get('families', ()):
+            for cid, label in fam.get('clips', ()):
+                clip_names[cid] = label
+    fl_path = ASSETS / 'yukkuri_presentation/face_library.json'
+    if fl_path.is_file():
+        fl = read(fl_path)
+        for fid, entry in fl.get('labels', {}).items():
+            if isinstance(entry, list) and len(entry) >= 2:
+                face_names[fid] = entry[1]
+            elif isinstance(entry, str):
+                face_names[fid] = entry
+    return model_names, clip_names, face_names
 
 
 def media(path, caption='', loop=False):
@@ -138,27 +207,69 @@ def actor(model, prop, clip, offset, root=ROOT):
                 scale=1.5 if model in ('reimu_deibu', 'reimu_wasa_deibu') and not prop else 1), textures
 
 
-def before_checkout(value, stage):
+def _archive_git_rev(rev, work_dir, models=None, flag='--before'):
+    """Archive only the renderer inputs (skipping 47k+ sounds) at a Git commit into work_dir/checkout."""
+    result = subprocess.run(['git', 'rev-parse', '--verify', rev + '^{commit}'], cwd=ROOT,
+                            text=True, capture_output=True)
+    if result.returncode:
+        raise ValueError(f'{flag} is not a valid Git commit: {rev}')
+    commit = result.stdout.strip()
+    assets_prefix = 'src/main/resources/assets/mcyukkuri'
+    candidates = [
+        f'{assets_prefix}/yukkuri',
+        f'{assets_prefix}/yukkuri_presentation',
+        f'{assets_prefix}/yukkuri_props',
+        f'{assets_prefix}/textures/block',
+        f'{assets_prefix}/textures/misc',
+        f'{assets_prefix}/textures/props',
+        'standards/yukkuri-library/runtime/render.js',
+    ]
+    if models:
+        candidates.extend(f'{assets_prefix}/textures/entity/{m}' for m in dict.fromkeys(models) if m)
+    else:
+        candidates.append(f'{assets_prefix}/textures/entity')
+    existing = [
+        line.strip()
+        for line in subprocess.check_output(
+            ['git', 'ls-tree', '--name-only', commit, '--', *candidates],
+            cwd=ROOT, text=True).splitlines()
+        if line.strip()
+    ]
+    if not existing:
+        raise ValueError(f'{flag} {rev} contains no renderer assets')
+    archive = work_dir / 'source.tar'
+    subprocess.run(['git', 'archive', '--format=tar', '--output', str(archive), commit, '--', *existing],
+                   cwd=ROOT, check=True)
+    root = work_dir / 'checkout'
+    root.mkdir()
+    with tarfile.open(archive) as source:
+        source.extractall(root, filter='data')
+    archive.unlink()
+    return root
+
+
+@contextmanager
+def before_rev_checkout(rev, topic, models=None):
+    """Extract renderer inputs at `rev` into SHARED/.local/tmp/<topic>-before/ and always remove it after rendering."""
+    work = SHARED / '.local/tmp' / f'{topic}-before'
+    work.parent.mkdir(parents=True, exist_ok=True)
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir()
+    try:
+        yield _archive_git_rev(rev, work, models=models, flag='--before-rev')
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def before_checkout(value, stage, models=None):
     """Resolve a before checkout, or archive just the renderer inputs from a Git ref."""
     path = Path(value).resolve()
     if path.is_dir():
         return path
-    result = subprocess.run(['git', 'rev-parse', '--verify', value+'^{commit}'], cwd=ROOT,
-                            text=True, capture_output=True)
-    if result.returncode:
-        raise ValueError(f'--before is neither a checkout nor a Git commit: {value}')
-    ref = result.stdout.strip()
-    work = stage/'before-source'
+    work = stage / 'before-source'
     work.mkdir()
-    archive = work/'source.tar'
-    subprocess.run(['git', 'archive', '--format=tar', '--output', str(archive), ref, '--',
-                    'src/main/resources/assets/mcyukkuri', 'standards/yukkuri-library/runtime/render.js'],
-                   cwd=ROOT, check=True)
-    root = work/'checkout'
-    root.mkdir()
-    with tarfile.open(archive) as source:
-        source.extractall(root, filter='data')
-    return root
+    return _archive_git_rev(value, work, models=models, flag='--before')
 
 
 def render_strip(args, stage, times, before=False, unyielded=False):
@@ -201,9 +312,9 @@ def render_strip(args, stage, times, before=False, unyielded=False):
             draft_textures.mkdir(exist_ok=True)
             images = [(draft_textures/f'{model}.png',None,[0,0],[1,1])]
             atlas.save(images[0][0])
-        elif (getattr(args, 'before_face', None) if before else getattr(args, 'face', None)) and not prop:
+        elif ((getattr(args, 'before_face', None) or getattr(args, 'face', None)) if before else getattr(args, 'face', None)) and not prop:
             library = read(source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json')
-            face = args.before_face if (before and getattr(args, 'before_face', None)) else args.face
+            face = (getattr(args, 'before_face', None) or args.face) if before else args.face
             a['face'] = face
             images = [(source_root/'src/main/resources/assets/mcyukkuri/textures/entity'/model/(face+'.png'),None,[0,0],[1,1])]
             animation = library['animations'].get(face)
@@ -330,7 +441,8 @@ def render_strip(args, stage, times, before=False, unyielded=False):
 def strip(args, stage):
     times = beat_times(args)
     views = args.view or [[26, 10]]
-    before_root = before_checkout(args.before, stage) if args.before else None
+    before_models = [m for m in (args.model, args.partner) if m]
+    before_root = before_checkout(args.before, stage, before_models or None) if args.before else None
     frames, labels, pairs, comparison_labels = [], [], [], []
     for view in views:
         view_args = argparse.Namespace(**{**vars(args), 'view': view,
@@ -408,8 +520,16 @@ WORLD_MOTIONS = {'turn': ('转身', 3.6), 'hop': ('跳跃前进', 3.2), 'walk': 
 
 def video(args, stage):
     """Every frame of each clip at its real speed from the front, as one loopable MP4."""
-    before_root = before_checkout(args.before, stage) if args.before else None
-    background = '#eee8dd'
+    models = args.model if isinstance(args.model, list) else [args.model]
+    multi = len(models) > 1
+    views = getattr(args, 'view', None) or [[0, 10]]
+    sequences = getattr(args, 'sequence', None)
+    before_models = [*models, *([args.partner] if getattr(args, 'partner', None) else [])]
+    before_rev = getattr(args, 'before_rev', None)
+    before_ctx = (before_rev_checkout(before_rev, args.topic, before_models) if before_rev
+                  else nullcontext(before_checkout(args.before, stage, before_models) if args.before else None))
+    model_names, clip_names_zh, face_names_zh = zh_labels()
+    background = REVIEW_BG
     label_font = font(max(14, args.size[1]//22))
 
     def compose(image, label=''):
@@ -420,241 +540,313 @@ def video(args, stage):
                                         stroke_width=2, stroke_fill=background)
         return canvas
 
-    body = ''
-    models = args.model if isinstance(args.model, list) else [args.model]
-    multi = len(models) > 1
-    views = getattr(args, 'view', None) or [[0, 10]]
-    sequences = getattr(args, 'sequence', None)
-    if sequences:
-        parsed = [[c.strip() for c in seq.split(',') if c.strip()] for seq in sequences]
-        if any(not seq for seq in parsed):
-            raise ValueError('Empty clip sequence in --sequence')
-        rendered = 0
-        for model in models:
+    def video_tag(path):
+        return f'<video autoplay loop muted controls preload="metadata" src="{E(path, quote=True)}"></video>'
+
+    with before_ctx as before_root:
+        body = ''
+        section_no = 0
+        if sequences:
+            parsed = [[c.strip() for c in seq.split(',') if c.strip()] for seq in sequences]
+            if any(not seq for seq in parsed):
+                raise ValueError('Empty clip sequence in --sequence')
+            rendered = 0
             for seq_idx, clip_specs in enumerate(parsed):
-                try:
-                    steps = []
-                    for spec in clip_specs:
-                        cid, sep, dur_txt = spec.partition('=')
-                        cdata = resolved_clip(ROOT, model, cid)
-                        seg_sec = float(dur_txt) if sep else cdata['duration']
-                        steps.append((cid, cdata, min(seg_sec, cdata['duration'])))
-                except ValueError:
-                    if multi or len(parsed) > 1:
-                        continue
-                    raise
-                clip_names = [cid for cid, _, _ in steps]
-                transition_ticks = getattr(args, 'transition_ticks', 0) or 0
-                compare_snap = getattr(args, 'compare_snap', False) and transition_ticks > 0
                 for view in views:
-                    times, clip_schedule, blend_schedule, frame_labels, timeline_rows = [], [], [], [], []
-                    offset = 0.0
-                    prev_end = None
-                    for cid, cdata, seconds in steps:
-                        count = round(seconds * args.fps)
-                        if count < 1:
-                            raise ValueError(f'Clip too short for {args.fps} fps: {model}/{cid}')
-                        spans = cdata.get('expression_spans', [])
-                        win_sec = transition_ticks / 20.0
-                        for i in range(count):
-                            t = i / args.fps
-                            if args.face:
-                                face = args.face
-                            else:
-                                face = 'neutral'
-                                for a, b, f in spans:
-                                    if a <= t < b:
-                                        face = f
-                                        break
+                    row_html, col_before, chain_label_zh = [], False, None
+                    for model in models:
+                        try:
+                            steps = []
+                            for spec in clip_specs:
+                                cid, sep, dur_txt = spec.partition('=')
+                                cdata = resolved_clip(ROOT, model, cid)
+                                seg_sec = float(dur_txt) if sep else cdata['duration']
+                                steps.append((cid, cdata, min(seg_sec, cdata['duration'])))
+                        except ValueError:
+                            if multi or len(parsed) > 1:
+                                continue
+                            raise
+                        clip_names = [cid for cid, _, _ in steps]
+                        chain_label_zh = ' → '.join(clip_names_zh.get(cid, cid) for cid in clip_names)
+                        transition_ticks = getattr(args, 'transition_ticks', 0) or 0
+                        compare_snap = getattr(args, 'compare_snap', False) and transition_ticks > 0
+                        times, clip_schedule, blend_schedule, frame_labels, timeline_rows = [], [], [], [], []
+                        offset = 0.0
+                        prev_end = None
+                        for cid, cdata, seconds in steps:
+                            count = round(seconds * args.fps)
+                            if count < 1:
+                                raise ValueError(f'Clip too short for {args.fps} fps: {model}/{cid}')
+                            spans = cdata.get('expression_spans', [])
+                            win_sec = transition_ticks / 20.0
+                            for i in range(count):
+                                t = i / args.fps
+                                if args.face:
+                                    face = args.face
                                 else:
-                                    if spans and t >= spans[-1][0]:
-                                        face = spans[-1][2]
-                            times.append(t)
-                            clip_schedule.append(cid)
-                            if prev_end and win_sec > 0 and t < win_sec:
-                                blend_schedule.append(dict(action=prev_end[0], time=prev_end[1], weight=t / win_sec))
+                                    face = 'neutral'
+                                    for a, b, f in spans:
+                                        if a <= t < b:
+                                            face = f
+                                            break
+                                    else:
+                                        if spans and t >= spans[-1][0]:
+                                            face = spans[-1][2]
+                                times.append(t)
+                                clip_schedule.append(cid)
+                                if prev_end and win_sec > 0 and t < win_sec:
+                                    blend_schedule.append(dict(action=prev_end[0], time=prev_end[1], weight=t / win_sec))
+                                else:
+                                    blend_schedule.append(None)
+                                frame_labels.append(f'{cid} · {face}')
+                            prev_end = (cid, (count - 1) / args.fps)
+                            if args.face:
+                                span_text = f'{offset:.2f}–{offset+seconds:.2f}s {args.face}'
+                            elif spans:
+                                parts = [f'{offset+max(0.0, a):.2f}–{offset+min(seconds, b):.2f}s {f}'
+                                         for a, b, f in spans if min(seconds, b) > max(0.0, a) + 1e-6]
+                                span_text = ' → '.join(parts) if parts else f'{offset:.2f}–{offset+seconds:.2f}s neutral'
                             else:
-                                blend_schedule.append(None)
-                            frame_labels.append(f'{cid} · {face}')
-                        prev_end = (cid, (count - 1) / args.fps)
-                        if args.face:
-                            span_text = f'{offset:.2f}–{offset+seconds:.2f}s {args.face}'
-                        elif spans:
-                            parts = [f'{offset+max(0.0, a):.2f}–{offset+min(seconds, b):.2f}s {f}'
-                                     for a, b, f in spans if min(seconds, b) > max(0.0, a) + 1e-6]
-                            span_text = ' → '.join(parts) if parts else f'{offset:.2f}–{offset+seconds:.2f}s neutral'
+                                span_text = f'{offset:.2f}–{offset+seconds:.2f}s neutral'
+                            timeline_rows.append(f'<li><strong>{E(cid)}</strong> ({offset:.2f}–{offset+seconds:.2f}s, {seconds:g}s)：{E(span_text)}</li>')
+                            offset += seconds
+                        ice_schedule = None
+                        if getattr(args, 'ice_shell', False):
+                            stiff_seen, stiff_total = 0, sum(1 for c in clip_schedule if c == 'cold_stiff')
+                            ramp_frames = max(1, min(round(2.0 * args.fps), stiff_total))
+                            ice_schedule = []
+                            for c in clip_schedule:
+                                if c == 'cold_stiff':
+                                    stiff_seen += 1
+                                    g = min(1.0, stiff_seen / ramp_frames)
+                                    ice_schedule.append(dict(growth=g, crack=getattr(args, 'ice_crack', 0)))
+                                else:
+                                    ice_schedule.append(None)
+                        opts = argparse.Namespace(model=model, prop=None, clip=clip_names[0], clip_schedule=clip_schedule,
+                                                  blend_schedule=blend_schedule if any(blend_schedule) else None,
+                                                  partner=None, face=args.face, draft_clip=None, face_preset=None, texture=None,
+                                                  paper_cover=False, leash_loop=getattr(args, 'leash_loop', False),
+                                                  ice_shell=getattr(args, 'ice_shell', False),
+                                                  ice_crack=getattr(args, 'ice_crack', 0),
+                                                  ice_growth=getattr(args, 'ice_growth', 1.0),
+                                                  ice_schedule=ice_schedule,
+                                                  hat_prop=getattr(args, 'hat_prop', None),
+                                                  hat_form=getattr(args, 'hat_form', 'aquatic_marisa'),
+                                                  hull=getattr(args, 'hull', None),
+                                                  hull_rock=getattr(args, 'hull_rock', False),
+                                                  scale=getattr(args, 'scale', None), size=args.size, view=view, node=args.node)
+                        raw_frames = render_strip(opts, stage, times)
+                        has_before = False
+                        if before_root:
+                            try:
+                                before_steps = {cid: resolved_clip(before_root, model, cid) for cid in clip_names}
+                                has_before = True
+                            except ValueError:
+                                has_before = False
+                        if compare_snap:
+                            snap_frames = render_strip(argparse.Namespace(**{**vars(opts), 'blend_schedule': None}), stage, times, unyielded=True)
+                            frames = []
+                            for old_frame, new_frame, label in zip(snap_frames, raw_frames, frame_labels):
+                                pair = Image.new('RGB', (args.size[0]*2, args.size[1]))
+                                pair.paste(compose(old_frame, f'改前（直弹） · {label}'), (0, 0))
+                                pair.paste(compose(new_frame, f'改后（{transition_ticks}t过渡） · {label}'), (args.size[0], 0))
+                                frames.append(pair)
+                            col_before = True
+                        elif has_before:
+                            old_times = [
+                                (t % before_steps[cid]['duration'] if before_steps[cid].get('loop') else min(t, before_steps[cid]['duration']))
+                                for t, cid in zip(times, clip_schedule)
+                            ]
+                            old_frames = render_strip(argparse.Namespace(**{**vars(opts), 'before': str(before_root)}),
+                                                      stage, old_times, before=True)
+                            frames = []
+                            for old_frame, new_frame, label in zip(old_frames, raw_frames, frame_labels):
+                                pair = Image.new('RGB', (args.size[0]*2, args.size[1]))
+                                pair.paste(compose(old_frame, f'改前 · {label}'), (0, 0))
+                                pair.paste(compose(new_frame, f'改后 · {label}'), (args.size[0], 0))
+                                frames.append(pair)
+                            col_before = True
                         else:
-                            span_text = f'{offset:.2f}–{offset+seconds:.2f}s neutral'
-                        timeline_rows.append(f'<li><strong>{E(cid)}</strong> ({offset:.2f}–{offset+seconds:.2f}s, {seconds:g}s)：{E(span_text)}</li>')
-                        offset += seconds
-                    ice_schedule = None
-                    if getattr(args, 'ice_shell', False):
-                        stiff_seen, stiff_total = 0, sum(1 for c in clip_schedule if c == 'cold_stiff')
-                        ramp_frames = max(1, min(round(2.0 * args.fps), stiff_total))
-                        ice_schedule = []
-                        for c in clip_schedule:
-                            if c == 'cold_stiff':
-                                stiff_seen += 1
-                                g = min(1.0, stiff_seen / ramp_frames)
-                                ice_schedule.append(dict(growth=g, crack=getattr(args, 'ice_crack', 0)))
-                            else:
-                                ice_schedule.append(None)
-                    opts = argparse.Namespace(model=model, prop=None, clip=clip_names[0], clip_schedule=clip_schedule,
-                                              blend_schedule=blend_schedule if any(blend_schedule) else None,
-                                              partner=None, face=args.face, draft_clip=None, face_preset=None, texture=None,
-                                              paper_cover=False, leash_loop=getattr(args, 'leash_loop', False),
-                                              ice_shell=getattr(args, 'ice_shell', False),
-                                              ice_crack=getattr(args, 'ice_crack', 0),
-                                              ice_growth=getattr(args, 'ice_growth', 1.0),
-                                              ice_schedule=ice_schedule,
-                                              hat_prop=getattr(args, 'hat_prop', None),
-                                              hat_form=getattr(args, 'hat_form', 'aquatic_marisa'),
-                                              hull=getattr(args, 'hull', None),
-                                              hull_rock=getattr(args, 'hull_rock', False),
-                                              scale=getattr(args, 'scale', None), size=args.size, view=view, node=args.node)
-                    raw_frames = render_strip(opts, stage, times)
+                            frames = [compose(frame, label) for frame, label in zip(raw_frames, frame_labels)]
+                        angle = f'-{view[0]:g}' if len(views) > 1 else ''
+                        suffix = f'-seq{seq_idx+1}' if len(parsed) > 1 else '-seq'
+                        name = ((f'{model}-{clip_names[0]}{suffix}' if getattr(args, 'append', False) else f'{model}{suffix}') if multi or getattr(args, 'append', False) else suffix.lstrip('-')) + angle + '.mp4'
+                        encode_video(frames, stage/name, args.fps)
+                        m_zh = model_names.get(model, model)
+                        row_html.append(f'<tr><td class="n">{E(m_zh)}</td><td>{video_tag(name)}<ul class="timeline">{"".join(timeline_rows)}</ul></td></tr>')
+                        rendered += 1
+                    if row_html:
+                        section_no += 1
+                        heading = f'{section_no}. {chain_label_zh}' + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
+                        col_hdr = '改前 ｜ 改后' if col_before else '预览'
+                        body += f'<h2>{E(heading)}</h2><table><tr><th></th><th>{col_hdr}</th></tr>' + ''.join(row_html) + '</table>\n'
+            if not rendered:
+                raise ValueError('No matching model/clip sequence rendered')
+            return body
+        rendered = 0
+        for raw_spec in args.clip:
+            spec, _, motion = raw_spec.partition('~')
+            if motion and motion not in WORLD_MOTIONS:
+                raise ValueError(f'Unknown world motion {motion!r}; use one of {", ".join(WORLD_MOTIONS)}')
+            clip, face_override = spec.split('@', 1) if '@' in spec else (spec, args.face)
+            for view in views:
+                row_html, col_before = [], False
+                for model in models:
+                    try:
+                        cur_clip = read(Path(args.draft_clip)) if args.draft_clip else resolved_clip(ROOT, model, clip)
+                    except ValueError:
+                        if multi:
+                            continue
+                        raise
+                    seconds = cur_clip['duration']
                     has_before = False
+                    before_clip_id = getattr(args, 'before_clip', None) or clip
                     if before_root:
                         try:
-                            before_steps = {cid: resolved_clip(before_root, model, cid) for cid in clip_names}
+                            before_clip = resolved_clip(before_root, model, before_clip_id)
+                            seconds = max(seconds, before_clip['duration'])
                             has_before = True
                         except ValueError:
                             has_before = False
-                    if compare_snap:
-                        snap_frames = render_strip(argparse.Namespace(**{**vars(opts), 'blend_schedule': None}), stage, times, unyielded=True)
-                        frames = []
-                        for old_frame, new_frame, label in zip(snap_frames, raw_frames, frame_labels):
+                    if motion:
+                        seconds = WORLD_MOTIONS[motion][1]
+                    count = round(seconds*args.fps)
+                    if count < 1:
+                        raise ValueError(f'Clip too short for {args.fps} fps: {model}/{clip}')
+                    times = [i/args.fps for i in range(count)]
+                    nd = cur_clip['duration']
+                    new_times = [t % nd if cur_clip.get('loop') else min(t, nd) for t in times]
+                    opts = argparse.Namespace(model=model, prop=None, clip=clip, partner=getattr(args, 'partner', None), face=face_override,
+                                              partner_offset=getattr(args, 'partner_offset', None), partner_clip=getattr(args, 'partner_clip', None),
+                                              partner_scale=getattr(args, 'partner_scale', None), hull_rock=getattr(args, 'hull_rock', False),
+                                              before_clip=before_clip_id, before_face=getattr(args, 'before_face', None),
+                                              draft_clip=args.draft_clip, face_preset=None, texture=None, paper_cover=False,
+                                              leash_loop=getattr(args, 'leash_loop', False),
+                                              ice_shell=getattr(args, 'ice_shell', False),
+                                              ice_crack=getattr(args, 'ice_crack', 0),
+                                              ice_growth=getattr(args, 'ice_growth', 1.0),
+                                              scale=getattr(args, 'scale', None),
+                                              hat_prop=getattr(args, 'hat_prop', None), hat_form=getattr(args, 'hat_form', None),
+                                              hull=getattr(args, 'hull', None),
+                                              motion=motion or None, clocks=times if motion else None, camera=args.camera,
+                                              size=args.size, view=view, node=args.node)
+                    frames = render_strip(opts, stage, new_times)
+                    if has_before:
+                        bd = before_clip['duration']
+                        old_times = [t % bd if before_clip.get('loop') else min(t, bd) for t in times]
+                        old = render_strip(argparse.Namespace(**{**vars(opts), 'before': str(before_root)}), stage, old_times, before=True)
+                        pairs = []
+                        for old_frame, new_frame in zip(old, frames):
                             pair = Image.new('RGB', (args.size[0]*2, args.size[1]))
-                            pair.paste(compose(old_frame, f'旧（直弹） · {label}'), (0, 0))
-                            pair.paste(compose(new_frame, f'新（{transition_ticks}t过渡） · {label}'), (args.size[0], 0))
-                            frames.append(pair)
-                    elif has_before:
-                        old_times = [
-                            (t % before_steps[cid]['duration'] if before_steps[cid].get('loop') else min(t, before_steps[cid]['duration']))
-                            for t, cid in zip(times, clip_schedule)
-                        ]
-                        old_frames = render_strip(argparse.Namespace(**{**vars(opts), 'before': str(before_root)}),
-                                                  stage, old_times, before=True)
-                        frames = []
-                        for old_frame, new_frame, label in zip(old_frames, raw_frames, frame_labels):
-                            pair = Image.new('RGB', (args.size[0]*2, args.size[1]))
-                            pair.paste(compose(old_frame, f'旧 · {label}'), (0, 0))
-                            pair.paste(compose(new_frame, f'新 · {label}'), (args.size[0], 0))
-                            frames.append(pair)
+                            pair.paste(compose(old_frame, '改前'), (0, 0))
+                            pair.paste(compose(new_frame, '改后'), (args.size[0], 0))
+                            pairs.append(pair)
+                        frames = pairs
+                        col_before = True
                     else:
-                        frames = [compose(frame, label) for frame, label in zip(raw_frames, frame_labels)]
+                        frames = [compose(frame, '改后' if before_root else '') for frame in frames]
                     angle = f'-{view[0]:g}' if len(views) > 1 else ''
-                    suffix = f'-seq{seq_idx+1}' if len(parsed) > 1 else '-seq'
-                    name = ((f'{model}-{clip_names[0]}{suffix}' if getattr(args, 'append', False) else f'{model}{suffix}') if multi or getattr(args, 'append', False) else suffix.lstrip('-')) + angle + '.mp4'
+                    partner_tag = f'-with-{args.partner}' + (f'-s{args.partner_scale:g}' if getattr(args, 'partner_scale', None) else '') if getattr(args, 'partner', None) else ''
+                    scale_tag = f'-sc{args.scale:g}' if getattr(args, 'scale', None) else ''
+                    slug = (f'{clip}-{face_override}' if '@' in spec else clip) + scale_tag + partner_tag + (f'-{motion}' if motion else '') + ('-close' if args.camera else '')
+                    name = (f'{model}-{slug}' if multi or args.append else slug) + angle + '.mp4'
                     encode_video(frames, stage/name, args.fps)
-                    chain_label = ' → '.join(clip_names)
-                    heading = (f'{model} · {chain_label}' if multi or len(parsed) > 1 else chain_label) + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
-                    body += (f'<h2>{E(heading)}</h2>'
-                             + media(name, f'{model} · {offset:.2f}s · {"机位 %g°" % view[0] if len(views) > 1 else "正对机位"} {args.fps} fps', loop=True)
-                             + '<ul>' + ''.join(timeline_rows) + '</ul>')
+                    m_zh = model_names.get(model, model) + (f'（{args.scale:g}×）' if getattr(args, 'scale', None) else '')
+                    row_html.append(f'<tr><td class="n">{E(m_zh)}</td><td>{video_tag(name)}</td></tr>')
                     rendered += 1
+                if row_html:
+                    section_no += 1
+                    clip_zh = clip_names_zh.get(clip, clip)
+                    face_zh = face_names_zh.get(face_override, face_override) if '@' in spec else None
+                    partner_zh = model_names.get(args.partner, args.partner) if getattr(args, 'partner', None) else None
+                    label = (clip_zh
+                             + (f'（{face_zh}）' if face_zh else '')
+                             + (f' + {partner_zh}' if partner_zh else '')
+                             + (f' · {WORLD_MOTIONS[motion][0]}' if motion else '')
+                             + (' · 近景' if args.camera else '')
+                             + (f' · 机位 {view[0]:g}°' if len(views) > 1 else ''))
+                    col_hdr = '改前 ｜ 改后' if col_before else '预览'
+                    caption = f'{"机位 %g°" % view[0] if view[0] else "正对机位"} · {args.fps} fps'
+                    body += f'<h2>{section_no}. {E(label)}</h2><p>{E(caption)}</p><table><tr><th></th><th>{col_hdr}</th></tr>' + ''.join(row_html) + '</table>\n'
         if not rendered:
-            raise ValueError('No matching model/clip sequence rendered')
+            raise ValueError('No matching model/clip rendered')
         return body
-    for model, spec, view in ((m, c, v) for m in models for c in args.clip for v in views):
-        spec, _, motion = spec.partition('~')
-        if motion and motion not in WORLD_MOTIONS:
-            raise ValueError(f'Unknown world motion {motion!r}; use one of {", ".join(WORLD_MOTIONS)}')
-        clip, face_override = spec.split('@', 1) if '@' in spec else (spec, args.face)
-        try:
-            cur_clip = read(Path(args.draft_clip)) if args.draft_clip else resolved_clip(ROOT, model, clip)
-        except ValueError:
-            if multi:
-                continue
-            raise
-        seconds = cur_clip['duration']
-        has_before = False
-        before_clip_id = getattr(args, 'before_clip', None) or clip
-        if before_root:
-            try:
-                before_clip = resolved_clip(before_root, model, before_clip_id)
-                if multi and not args.draft_clip and not face_override and not getattr(args, 'before_clip', None) and before_clip == cur_clip:
-                    continue
-                seconds = max(seconds, before_clip['duration'])
-                has_before = True
-            except ValueError:
-                has_before = False
-        if motion:
-            seconds = WORLD_MOTIONS[motion][1]
-        count = round(seconds*args.fps)
-        if count < 1:
-            raise ValueError(f'Clip too short for {args.fps} fps: {model}/{clip}')
-        times = [i/args.fps for i in range(count)]
-        nd = cur_clip['duration']
-        new_times = [t % nd if cur_clip.get('loop') else min(t, nd) for t in times]
-        opts = argparse.Namespace(model=model, prop=None, clip=clip, partner=getattr(args, 'partner', None), face=face_override,
-                                  partner_offset=getattr(args, 'partner_offset', None), partner_clip=getattr(args, 'partner_clip', None),
-                                  partner_scale=getattr(args, 'partner_scale', None), hull_rock=getattr(args, 'hull_rock', False),
-                                  before_clip=before_clip_id, before_face=getattr(args, 'before_face', None),
-                                  draft_clip=args.draft_clip, face_preset=None, texture=None, paper_cover=False,
-                                  leash_loop=getattr(args, 'leash_loop', False),
-                                  ice_shell=getattr(args, 'ice_shell', False),
-                                  ice_crack=getattr(args, 'ice_crack', 0),
-                                  ice_growth=getattr(args, 'ice_growth', 1.0),
-                                  scale=getattr(args, 'scale', None),
-                                  hat_prop=getattr(args, 'hat_prop', None), hat_form=getattr(args, 'hat_form', None),
-                                  hull=getattr(args, 'hull', None),
-                                  motion=motion or None, clocks=times if motion else None, camera=args.camera,
-                                  size=args.size, view=view, node=args.node)
-        frames = render_strip(opts, stage, new_times)
-        if has_before:
-            bd = before_clip['duration']
-            old_times = [t % bd if before_clip.get('loop') else min(t, bd) for t in times]
-            old = render_strip(argparse.Namespace(**{**vars(opts), 'before': str(before_root)}), stage, old_times, before=True)
-            pairs = []
-            for old_frame, new_frame in zip(old, frames):
-                pair = Image.new('RGB', (args.size[0]*2, args.size[1]))
-                pair.paste(compose(old_frame, '旧'), (0, 0))
-                pair.paste(compose(new_frame, '新'), (args.size[0], 0))
-                pairs.append(pair)
-            frames = pairs
-        else:
-            frames = [compose(frame, '新' if before_root else '') for frame in frames]
-        angle = f'-{view[0]:g}' if len(views) > 1 else ''
-        partner_tag = f'-with-{args.partner}' + (f'-s{args.partner_scale:g}' if getattr(args, 'partner_scale', None) else '') if getattr(args, 'partner', None) else ''
-        scale_tag = f'-sc{args.scale:g}' if getattr(args, 'scale', None) else ''
-        slug = (f'{clip}-{face_override}' if '@' in spec else clip) + scale_tag + partner_tag + (f'-{motion}' if motion else '') + ('-close' if args.camera else '')
-        name = (f'{model}-{slug}' if multi or args.append else slug) + angle + '.mp4'
-        encode_video(frames, stage/name, args.fps)
-        scale_lbl = f' ({args.scale:g}×)' if getattr(args, 'scale', None) else ''
-        label = ((f'{clip} ({face_override})' if '@' in spec else clip)
-                 + (f' + {args.partner} ({getattr(args, "partner_clip", None) or clip})' if getattr(args, 'partner', None) else '')
-                 + (f' · {WORLD_MOTIONS[motion][0]}' if motion else ''))
-        heading = (f'{model}{scale_lbl} / {label}' if multi or args.append else label) + (' · 近景' if args.camera else '') + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
-        body += f'<h2>{E(heading)}</h2>' + media(name, f'{model} / {label} · {"机位 %g°" % view[0] if view[0] else "正对机位"} {args.fps} fps', loop=True)
-    return body
 
 
 def faces(args, stage):
-    """Before/after runtime faces for the same beat, on each listed form and again at play-distance size."""
+    """Before/after runtime faces in the standard face-r6 layout: Reimu and Marisa rows, 改前 | 改后 columns."""
     rows = []
     for pair in args.pair:
         fields = [field.strip() for field in pair.split('|')]
         if len(fields) not in (4, 5):
             raise ValueError(f'--pair is "label|clip|before face|after face[|time]": {pair}')
         rows.append((*fields[:4], timed(fields[4]) if len(fields) == 5 else .5))
+    model_names, clip_names_zh, face_names_zh = zh_labels()
+    before_rev = getattr(args, 'before_rev', None)
+    before_ctx = before_rev_checkout(before_rev, args.topic, args.model) if before_rev else nullcontext(None)
+
+    def flatten(image):
+        canvas = Image.new('RGB', image.size, REVIEW_BG)
+        canvas.paste(image, (0, 0), image)
+        return canvas
+
     rendered, body = {}, ''
-    for number, (label, clip, old, new, at) in enumerate(rows, 1):
-        images, labels = [], []
-        for model in args.model:
-            for face, side in ((old, '原'), (new, '现')):
-                key = (model, clip, face, at)
-                if key not in rendered:
-                    rendered[key] = render_strip(argparse.Namespace(model=model, prop=None, clip=clip, face=face, partner=None,
-                                                 before=None, size=args.size, view=args.view, node=args.node), stage, [at])[0]
-                images.append(rendered[key])
-                labels.append(f'{model} {side} {face}')
-        name = f'pair-{number}.png'
-        sheet(images, labels, stage/name, 2*len(args.model), tuple(args.size))
-        far = [image.resize((args.size[0]//3, args.size[1]//3), Image.Resampling.BILINEAR) for image in images]
-        sheet(far, ['']*len(far), stage/('far-'+name), 2*len(args.model), (args.size[0]//3, args.size[1]//3))
-        body += f'<h2>{E(label)}</h2><p>{E(clip)} @ {at:g}s：{E(old)} → {E(new)}</p>' + media(name) + media('far-'+name, '游玩距离大小')
-    return '<p>同一片段同一时刻的运行表情：原 / 现；离线渲染，行为由试玩确认。</p>' + body
+    with before_ctx as before_root:
+        for number, (label, clip, old, new, at) in enumerate(rows, 1):
+            label_zh = face_names_zh.get(label, label)
+            clip_zh = clip_names_zh.get(clip, clip)
+            old_zh = face_names_zh.get(old, old)
+            new_zh = face_names_zh.get(new, new)
+            if old != new:
+                caption = f'{clip_zh}：{old_zh} → {new_zh}'
+            elif new_zh != label_zh:
+                caption = f'{clip_zh} · {new_zh}'
+            else:
+                caption = clip_zh
+            if at != .5:
+                caption += f'（{at:g} 秒）'
+            table_rows = []
+            for model in args.model:
+                after_key = ('after', model, clip, new, at)
+                if after_key not in rendered:
+                    after_img = render_strip(
+                        argparse.Namespace(model=model, prop=None, clip=clip, face=new, partner=None,
+                                           before=None, size=args.size, view=args.view, node=args.node),
+                        stage, [at])[0]
+                    cam = read(stage / 'camera.json')
+                    rendered[after_key] = (flatten(after_img), cam)
+                after_flat, cam = rendered[after_key]
+                before_key = ('before', model, clip, old, at, before_rev)
+                if before_key not in rendered:
+                    if before_root is not None:
+                        write_json(stage / 'camera.json', cam)
+                        before_img = render_strip(
+                            argparse.Namespace(model=model, prop=None, clip=clip, face=old, before_face=old,
+                                               partner=None, before=str(before_root), size=args.size,
+                                               view=args.view, node=args.node),
+                            stage, [at], before=True)[0]
+                    else:
+                        before_img = render_strip(
+                            argparse.Namespace(model=model, prop=None, clip=clip, face=old, partner=None,
+                                               before=None, camera=[*cam['center'], cam['radius']],
+                                               size=args.size, view=args.view, node=args.node),
+                            stage, [at])[0]
+                    rendered[before_key] = flatten(before_img)
+                before_flat = rendered[before_key]
+                before_name = f'pair-{number}-{model}-before.png'
+                after_name = f'pair-{number}-{model}-after.png'
+                before_flat.save(stage / before_name)
+                after_flat.save(stage / after_name)
+                m_zh = model_names.get(model, model)
+                table_rows.append(
+                    f'<tr><td class="n">{E(m_zh)}</td>'
+                    f'<td><img src="{E(before_name, quote=True)}" alt="{E(m_zh)} 改前"></td>'
+                    f'<td><img src="{E(after_name, quote=True)}" alt="{E(m_zh)} 改后"></td></tr>'
+                )
+            body += (f'<h2>{number}. {E(label_zh)}</h2><p>{E(caption)}</p>'
+                     f'<table><tr><th></th><th>改前</th><th>改后</th></tr>\n'
+                     + '\n'.join(table_rows) + '\n</table>\n')
+    return body
 
 
 def capture_rows(directory, bounds):
@@ -992,9 +1184,152 @@ def read_questions(path):
     return questions
 
 
+class MetaGeneratorParser(HTMLParser):
+    """Read <meta name="generator" content="..."> from a preview HTML file."""
+    def __init__(self):
+        super().__init__()
+        self.generator = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != 'meta' or self.generator is not None:
+            return
+        mapping = {k.lower(): (v or '') for k, v in attrs}
+        if mapping.get('name', '').strip().lower() == 'generator':
+            self.generator = mapping.get('content', '').strip()
+
+
+def html_generator(path):
+    reader = MetaGeneratorParser()
+    reader.feed(Path(path).read_text(encoding='utf-8', errors='replace'))
+    return reader.generator
+
+
+def resolve_preview_page(out, url):
+    """Resolve an inbox URL pointing to an HTML file under `out` (.local/previews/)."""
+    if not url:
+        return None
+    clean = url.split('#', 1)[0].split('?', 1)[0]
+    if re.match(r'[a-zA-Z]+:', clean):
+        return None
+    out_resolved = Path(out).resolve()
+    if clean.startswith('../'):
+        candidate = (out_resolved / clean[3:]).resolve()
+    elif clean.startswith('/.local/previews/'):
+        candidate = (out_resolved / clean[len('/.local/previews/'):]).resolve()
+    else:
+        return None
+    if not candidate.is_relative_to(out_resolved):
+        return None
+    if candidate.is_dir():
+        candidate = candidate / 'index.html'
+    return candidate if candidate.suffix.lower() == '.html' else None
+
+
+_FACE_TOPIC_RE = re.compile(r'(?:^|[-_/])(faces?|expr(?:ession)?s?|brows?|eyes?|mouth|blush)(?:[-_/.]|$)', re.I)
+_FACE_TEXT_RE = re.compile(r'(表情|脸部|五官|眉毛|嘴型|腮红|换脸|吃惊|白眼|眯眼|受惊)')
+_CLIP_TOPIC_RE = re.compile(r'(?:^|[-_/])(clips?|video)(?:[-_/.]|$)', re.I)
+_CLIP_TEXT_RE = re.compile(r'(动作片段|片段对比|改前.*改后|动作对比)')
+
+
+def validate_review_page(out, args, kind):
+    """Refuse hand-built review pages lacking `<meta name="generator" content="preview.py faces|video">`."""
+    if kind in ('decision', 'playtest') or getattr(args, 'entry', None) or args.id.startswith('demo-'):
+        return kind
+    url = getattr(args, 'url', None) or ''
+    clean_url = url.split('#', 1)[0].split('?', 1)[0]
+    if re.search(r'(?:^|/)(player|viewer)\.html$', clean_url):
+        if kind == 'review':
+            raise ValueError(
+                'Refusing --kind review pointing to player/viewer: '
+                'build face reviews with `preview.py faces` or clip reviews with `preview.py video`.'
+            )
+        return kind
+    page_path = resolve_preview_page(out, url)
+    if kind == 'review':
+        if not page_path or not page_path.is_file():
+            raise ValueError(
+                f'Refusing --kind review ({url or "missing --url"}): page not found under .local/previews/. '
+                'Build face reviews with `preview.py faces` or clip reviews with `preview.py video`.'
+            )
+        gen = html_generator(page_path)
+        if gen not in ALLOWED_REVIEW_GENERATORS:
+            raise ValueError(
+                f'Refusing review page without generator meta tag ({url}): '
+                'build face reviews with `preview.py faces` or clip reviews with `preview.py video`.'
+            )
+        return ALLOWED_REVIEW_GENERATORS[gen]
+    if page_path and page_path.is_file():
+        gen = html_generator(page_path)
+        if gen in ALLOWED_REVIEW_GENERATORS:
+            return kind
+        topic_meta = page_path.parent / 'topic.json'
+        if topic_meta.is_file():
+            try:
+                if read(topic_meta).get('command') in ('capture', 'collection', 'motion', 'kit'):
+                    return kind
+            except (OSError, ValueError):
+                pass
+        markup = page_path.read_text(encoding='utf-8', errors='replace')
+        has_img = bool(re.search(r'<img\b', markup, re.I))
+        has_video = bool(re.search(r'<video\b', markup, re.I))
+        ident_and_url = f'{args.id} {clean_url}'
+        title_and_html = f'{args.title or ""} {markup}'
+        if has_img and (_FACE_TOPIC_RE.search(ident_and_url) or _FACE_TEXT_RE.search(title_and_html)):
+            raise ValueError(
+                f'Refusing face review page without generator meta tag ({url}): '
+                'build it with `preview.py faces` (adds <meta name="generator" content="preview.py faces">).'
+            )
+        if has_video or (has_img and (_CLIP_TOPIC_RE.search(ident_and_url) or _CLIP_TEXT_RE.search(title_and_html))):
+            raise ValueError(
+                f'Refusing clip review page without generator meta tag ({url}): '
+                'build it with `preview.py video` (adds <meta name="generator" content="preview.py video">).'
+            )
+    return kind
+
+
+def _collection_ids(markup):
+    ids = set()
+    for match in re.finditer(r'data-collection="([^"]*)"', markup):
+        ids.update(html.unescape(match.group(1)).split())
+    return ids
+
+
+def verify_inbox_card(target, card_id, expect_present, items):
+    """Read back inbox/index.html (and demos/index.html for demos) and verify the card id state."""
+    index_path = target / 'index.html'
+    if not index_path.is_file():
+        raise RuntimeError(f'Inbox index verification failed: {index_path} was not written.')
+    markup = index_path.read_text(encoding='utf-8')
+    marker = f'data-card-id="{E(card_id, quote=True)}"'
+    if is_demo({'id': card_id}):
+        in_index = card_id in _collection_ids(markup)
+        demos_path = target.parent / COLLECTION / 'index.html'
+        in_demos = demos_path.is_file() and marker in demos_path.read_text(encoding='utf-8')
+        if expect_present and not (in_index and in_demos):
+            raise RuntimeError(f'Inbox index verification failed: added demo card {card_id!r} missing from {index_path} or {demos_path}.')
+        if not expect_present and (in_index or in_demos):
+            raise RuntimeError(f'Inbox index verification failed: removed demo card {card_id!r} still present in {index_path} or {demos_path}.')
+    else:
+        present = marker in markup
+        if expect_present and not present:
+            raise RuntimeError(f'Inbox index verification failed: added card {card_id!r} not found in {index_path}.')
+        if not expect_present and present:
+            raise RuntimeError(f'Inbox index verification failed: removed card {card_id!r} still present in {index_path}.')
+    collection_tokens = _collection_ids(markup)
+    missing = [
+        item['id'] for item in items
+        if (item['id'] not in collection_tokens if is_demo(item)
+            else f'data-card-id="{E(item["id"], quote=True)}"' not in markup)
+    ]
+    if missing:
+        raise RuntimeError(f'Inbox index verification failed: items.json cards missing from {index_path}: {", ".join(missing)}')
+
+
 def inbox(args):
     target = OUT/'inbox'
     target.mkdir(parents=True, exist_ok=True)
+    items_path = target/'items.json'
+    previous_items = items_path.read_bytes() if items_path.is_file() else None
     items = read_inbox(target)
     if args.action == 'add':
         from review_verdicts import validate_id
@@ -1033,6 +1368,7 @@ def inbox(args):
                 raise ValueError('条目须用 --decision 写明要用户决定什么。')
             if not item.get('url') and not item.get('entry') and not item.get('scene'):
                 raise ValueError('条目须用 --url、--entry 或 --scene 提供链接。')
+        kind = validate_review_page(OUT, args, kind)
         kind = kind or infer_kind(item)
         if args.look_only or entry:
             item['tag'] = 'look-only'
@@ -1041,10 +1377,21 @@ def inbox(args):
     else:
         items = [item for item in items if item['id'] != args.id]
     for item in items:
-        item.setdefault('kind', infer_kind(item))
-    write_json(target/'items.json', items)
+        if item.get('kind') not in KINDS:
+            item['kind'] = infer_kind(item)
+    write_json(items_path, items)
     catalog = OUT/'entries.json'
-    refresh_inbox(OUT, read(catalog)['entries'] if catalog.is_file() else [])
+    try:
+        refresh_inbox(OUT, read(catalog)['entries'] if catalog.is_file() else [], force=True)
+        verify_inbox_card(target, args.id, expect_present=(args.action == 'add'), items=items)
+    except Exception:
+        if previous_items is None:
+            items_path.unlink(missing_ok=True)
+        else:
+            tmp = items_path.with_name(items_path.name + '.tmp')
+            tmp.write_bytes(previous_items)
+            os.replace(tmp, items_path)
+        raise
 
 
 def read_inbox(target):
@@ -1088,7 +1435,10 @@ def thumbnail(out, item, entries):
     if entry and entry.get('image'):
         image = entry['image']
         return image if image.startswith('/') else '../'+image
-    match = re.fullmatch(r'\.\./([\w-]+)/[^?#]*', item['url'].split('?')[0])
+    url = item.get('url') or ''
+    if not url:
+        return None
+    match = re.fullmatch(r'\.\./([\w-]+)/[^?#]*', url.split('?')[0])
     page_file = out/match[1]/(match[0].rsplit('/', 1)[1] or 'index.html') if match else None
     if page_file and page_file.suffix == '.html' and page_file.is_file():
         text = page_file.read_text(encoding='utf-8', errors='replace')
@@ -1101,15 +1451,18 @@ def thumbnail(out, item, entries):
 
 def inbox_card(item, image):
     kind = item['kind']
+    card_id = E(item['id'], quote=True)
     ident = E(item.get('entry', item['id']), quote=True)
     thumb = f'<img class="thumb" loading="lazy" src="{E(image, quote=True)}" alt="">' if image else ''
     reviewable = kind in REVIEWABLE
     status = ' data-reviewable data-status="pending"' if reviewable else ''
     badge = '<span class="badge">待审</span>' if reviewable else ''
     verdict = f'<div data-verdict-id="{ident}" data-kind="{kind}"></div>' if reviewable else ''
-    return (f'<article class="card"{status}>{thumb}<h3>{E(item["title"])}</h3>'
+    link = (f'<a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a>'
+            if item.get('url') else '')
+    return (f'<article class="card" data-card-id="{card_id}"{status}>{thumb}<h3>{E(item["title"])}</h3>'
             f'<p class="decision">要你决定：{E(item.get("decision", ""))}</p>'
-            f'<div class="meta"><a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a>{badge}</div>'
+            f'<div class="meta">{link}{badge}</div>'
             f'{verdict}</article>')
 
 
@@ -1131,7 +1484,8 @@ def decision_card(item):
             f'<div class="options">{buttons}</div>'
             f'<textarea class="note" rows="2" maxlength="500" placeholder="备注（可选，最多 500 字）"'
             f' aria-label="第 {number} 问备注"></textarea><output class="choice" role="status"></output></div>')
-    return (f'<article class="card" data-decision-id="{E(item["id"], quote=True)}"><h3>{E(item["title"])}</h3>'
+    card_id = E(item['id'], quote=True)
+    return (f'<article class="card" data-card-id="{card_id}" data-decision-id="{card_id}"><h3>{E(item["title"])}</h3>'
             f'<div class="meta">{link}</div>{"".join(questions)}</article>')
 
 
@@ -1140,7 +1494,7 @@ def playtest_card(item):
     link = (f'<a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a>'
             if item.get('url') else '')
     watch = f'<p class="decision">看点：{E(item.get("decision", ""))}</p>' if item.get('decision') else ''
-    return (f'<article class="card" data-manual-scene="{E(item["scene"], quote=True)}"'
+    return (f'<article class="card" data-card-id="{E(item["id"], quote=True)}" data-manual-scene="{E(item["scene"], quote=True)}"'
             f' data-title="{E(item["title"], quote=True)}"><h3>{E(item["title"])}</h3>'
             f'<div class="meta"><span class="chip-new">手动登记</span>{link}</div>{watch}'
             '<div class="manual-verdict"></div></article>')
@@ -1154,10 +1508,10 @@ def is_demo(item):
     return item['id'].startswith('demo-')
 
 
-def verdict_records():
+def verdict_records(out=None):
     from review_verdicts import latest
 
-    return latest(OUT.parent/'reports/verdicts.jsonl')
+    return latest((out or OUT).parent/'reports/verdicts.jsonl')
 
 
 def collection_card(item):
@@ -1188,7 +1542,7 @@ def demo_card(item, digest, records):
     if digest.get('flags'):
         chips += f'<span class="chip-status">自动标记 {len(digest["flags"])}</span>'
     title = item['title']
-    return (f'<article class="card demo" data-reviewable data-status="pending">'
+    return (f'<article class="card demo" data-card-id="{E(ident, quote=True)}" data-reviewable data-status="pending">'
             f'<h3><a target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">{E(title)}</a></h3>'
             f'<p class="decision">{E(item.get("decision", ""))}</p><div class="clips">{clips}</div>'
             f'<div class="meta">{chips}</div>'
@@ -1228,7 +1582,7 @@ def write_demo_collection(out, demos, records):
            '<script type="module" src="/preview/review/verdicts.js"></script></body></html>')
     target = out/COLLECTION
     target.mkdir(parents=True, exist_ok=True)
-    (target/'index.html').write_text(doc, encoding='utf-8')
+    atomic_write_text(target/'index.html', doc)
     newest = cards and max(cards, key=lambda c: c[0])[2]
     return pending, (f'../{newest["id"]}/thumb.jpg' if newest and (out/newest['id']/'thumb.jpg').is_file() else None)
 
@@ -1240,10 +1594,12 @@ def write_inbox_page(target, items, entries=()):
     demos = [item for item in items if is_demo(item)]
     items = [item for item in items if not is_demo(item)]
     if demos:
-        pending, thumb = write_demo_collection(out, demos, verdict_records())
+        pending, thumb = write_demo_collection(out, demos, verdict_records(out))
         items.append(dict(id=COLLECTION, kind='motion', collection=True, ids=[item['id'] for item in demos], pending=pending,
                           thumb=thumb, url=f'../{COLLECTION}/index.html', title='动作待审合集',
                           decision='逐段看录像，每段点通过或不通过（不通过时写哪里不对）'))
+    else:
+        (out / COLLECTION / 'index.html').unlink(missing_ok=True)
     # `inbox add` appends (re-adding moves an item to the end), so reversing puts the newest cards first.
     items = list(reversed(items))
     for kind, name in KINDS.items():
@@ -1276,13 +1632,13 @@ def write_inbox_page(target, items, entries=()):
            '<script type="module" src="/preview/review/verdicts.js"></script>'
            '<script type="module" src="/preview/review/playtest.js"></script>'
            '<script type="module" src="/preview/review/decisions.js"></script></body></html>')
-    (target/'index.html').write_text(doc, encoding='utf-8')
+    atomic_write_text(target/'index.html', doc)
 
 
-def refresh_inbox(out, entries):
+def refresh_inbox(out, entries, force=False):
     target = out/'inbox'
     target.mkdir(parents=True, exist_ok=True)
-    if not (target/'items.json').exists() and (target/'index.html').exists():
+    if not force and not (target/'items.json').exists() and (target/'index.html').exists():
         return  # A hand-written inbox is imported only on an explicit add/remove.
     live_clips = {(entry['model'], entry['clip']): entry['id'] for entry in entries
                   if entry['category'] == 'performances' and 'clip' in entry}
@@ -1380,19 +1736,21 @@ def parser():
             link.add_argument('--url')
             link.add_argument('--entry', help='live player entry id for look-only review')
             p.add_argument('--look-only', action='store_true', help='mark a static page as an art item with verdict buttons')
-            p.add_argument('--kind', choices=sorted(KINDS), help='motion/art get pass/fail buttons; decision asks numbered questions; default inferred from url and entry')
+            p.add_argument('--kind', choices=sorted([*KINDS, 'review']), help='review requires a preview.py faces|video page; motion/art get pass/fail buttons; decision asks numbered questions; default inferred from url and entry')
             p.add_argument('--scene', help='with --kind playtest, list this museum scene beside the live rows')
             p.add_argument('--questions-json', help='with --kind decision, JSON file [{"q": "...", "options": [...], "recommended": 0}]')
     commands.add_parser('verdicts', help='print the latest verdict per id as JSON')
-    fp = commands.add_parser('faces', help='before/after runtime faces per beat on several forms')
+    fp = commands.add_parser('faces', help='before/after runtime faces in the standard review layout (Reimu + Marisa)')
     fp.add_argument('topic', type=valid_topic)
     fp.add_argument('--pair', action='append', required=True, metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
-    fp.add_argument('--model', nargs='+', default=['reimu', 'marisa', 'remilia'])
-    fp.add_argument('--size', type=int, nargs=2, default=[240, 210])
-    fp.add_argument('--view', type=float, nargs=2, default=[20, 8], metavar=('AZ', 'EL'))
+    fp.add_argument('--model', nargs='+', default=['reimu', 'marisa'])
+    fp.add_argument('--before-rev', help='Git revision for the 改前 column (extracted into .local/tmp/<topic>-before and deleted after)')
+    fp.add_argument('--size', type=int, nargs=2, default=[180, 180])
+    fp.add_argument('--view', type=float, nargs=2, default=[0, 5], metavar=('AZ', 'EL'))
     fp.add_argument('--node', default='node')
     fp.add_argument('--title')
-    fp.add_argument('--decision')
+    fp.add_argument('--decision', action='append', help='question(s) shown in the top box; repeat for numbered questions; also adds to inbox unless --no-inbox')
+    fp.add_argument('--no-inbox', action='store_true', help='keep the question box on the page without adding to the review inbox')
     commands.add_parser('hub', help='refresh the live player and preview home')
     mp = commands.add_parser('moment',help='open a presentation data row in the live player')
     mp.add_argument('topic',type=valid_topic)
@@ -1413,8 +1771,9 @@ def parser():
     vd = commands.add_parser('video', help='front-view clip video at real speed, old and new side by side')
     vd.add_argument('topic', type=valid_topic)
     vd.add_argument('--title')
-    vd.add_argument('--decision', help='also add to the review inbox with this decision')
-    vd.add_argument('--model', nargs='+', required=True, help='one or more runtime models')
+    vd.add_argument('--decision', action='append', help='question(s) shown in the top box; repeat for numbered questions; also adds to inbox unless --no-inbox')
+    vd.add_argument('--no-inbox', action='store_true', help='keep the question box on the page without adding to the review inbox')
+    vd.add_argument('--model', nargs='+', default=['reimu', 'marisa'], help='one or more runtime models (default: reimu marisa)')
     vd.add_argument('--clip', nargs='+', default=['idle'],
                     help='one video per clip; CLIP@FACE shows that face, CLIP~MOTION adds a world-motion preset the hair feels '
                          '(turn, hop, walk)')
@@ -1425,6 +1784,7 @@ def parser():
     vd.add_argument('--compare-snap', action='store_true',
                     help='with --sequence and --transition-ticks, place the unblended snap beside the blended release')
     vd.add_argument('--before', help='before checkout path or Git ref, played beside the current clip')
+    vd.add_argument('--before-rev', help='Git revision for the 改前 side (extracted into .local/tmp/<topic>-before and deleted after)')
     vd.add_argument('--before-clip', help='clip id to play on --before when replacing a placeholder clip')
     vd.add_argument('--before-face', help='face id to show on --before when replacing a placeholder face')
     vd.add_argument('--face', help='runtime expression id')
@@ -1482,16 +1842,19 @@ def main():
                 raise ValueError('--face only applies to the old side of --before when --face-preset is given')
             if args.command == 'strip' and args.decision:
                 raise ValueError('strip renders a self-check frame strip; user previews use video or viewer')
-            if args.command == 'faces' and args.decision:
-                raise ValueError('faces renders self-check contact sheets; user previews use video or viewer')
+            if args.command == 'faces' and min(args.size) < 1:
+                raise ValueError('size must be positive')
             if args.command == 'capture' and (args.zoom <= 0 or args.count < 2):
                 raise ValueError('zoom must be positive and count at least 2')
             if args.command == 'video' and (args.fps < 1 or min(args.size) < 1):
                 raise ValueError('fps and size must be positive')
-            if args.command == 'video' and args.draft_clip and args.before:
-                raise ValueError('--draft-clip needs no --before')
+            if args.command == 'video' and args.before and args.before_rev:
+                raise ValueError('Use either --before or --before-rev, not both')
+            if args.command == 'video' and args.draft_clip and (args.before or args.before_rev):
+                raise ValueError('--draft-clip needs no --before/--before-rev')
             if args.command == 'video' and args.sequence and args.draft_clip:
                 raise ValueError('--sequence cannot be combined with --draft-clip')
+            questions = decision_questions(getattr(args, 'decision', None))
             with staging(args.topic) as stage:
                 body = globals()[args.command.replace('-', '_')](args, stage)
                 if getattr(args, 'append', False):
@@ -1500,18 +1863,24 @@ def main():
                         raise ValueError(f'--append needs the existing page {current}')
                     body = current.read_text(encoding='utf-8').split('</h1>', 1)[1].rsplit('</body>', 1)[0] + body
                 title = args.title or args.topic
-                (stage/'index.html').write_text(page(title, body), encoding='utf-8')
+                if args.command in ('faces', 'video'):
+                    doc = review_page(title, body, f'preview.py {args.command}',
+                                      questions=() if getattr(args, 'append', False) else questions)
+                else:
+                    doc = page(title, body)
+                (stage/'index.html').write_text(doc, encoding='utf-8')
                 write_json(stage/'topic.json', dict(title=title, command=args.command, inputs=vars(args)))
-            if args.decision:
+            if questions and not getattr(args, 'no_inbox', False):
                 from build_player_entries import moment_entry_id
 
                 inbox(argparse.Namespace(action='add', id=args.topic, title=title,
                        url=(f'../{args.topic}/viewer.html?'+viewer_query(args) if args.command == 'viewer'
                             else (moment_url(args) if args.command == 'moment' else f'../{args.topic}/index.html')),
-                       decision=args.decision,
+                       decision=decision_summary(questions),
                        entry=moment_entry_id(args.topic) if args.command == 'moment' else None,
                        look_only=args.command == 'viewer', scene=None, questions_json=None,
-                       kind='motion' if args.command in ('video', 'viewer') else None))
+                       kind=('review' if args.command in ('faces', 'video')
+                             else ('motion' if args.command == 'viewer' else None))))
         elif args.command == 'inbox':
             inbox(args)
         if args.command in ('hub', 'kit'):
