@@ -153,9 +153,27 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
      */
     public void offended(BlockPos site, LivingEntity actor, boolean pile) {
         if (body.pet().ownedBy(actor.getUUID()) || actor instanceof YukkuriEntity peer && peer.profile().dangerToYukkuri()) return;
+        GameplayLog.event(body, "home-claim", "territory offended target={} site={} pile={}", actor.getUUID(), site, pile);
+        if (pile && backsAway(actor)) return;
         offence = new Offence(site.immutable(), actor, pile);
         scanAt = body.level().getGameTime();
-        GameplayLog.event(body, "home-claim", "territory offended target={} site={} pile={}", actor.getUUID(), site, pile);
+    }
+
+    /**
+     * A pile keeper too timid to stand backs away from the thief the moment it notices, never toward the heap. The flight
+     * outranks whatever errand the keeper is in; this Goal shares the life errands' priority and could not interrupt them.
+     * The offence is not kept, so the yield happens once.
+     */
+    private boolean backsAway(LivingEntity actor) {
+        if (body.inert()) return false;
+        var contact = SocialDisposition.contact(body, actor);
+        double ratio = actor instanceof YukkuriEntity ? body.getBbWidth() / actor.getBbWidth() : 1;
+        double courage = resolve(body, contact, ratio);
+        if (familiar(contact) || !yieldsTo(courage, actor)) return false;
+        Performances.play(body, "fear.territory_yield", Facts.of("afraid"));
+        GameplayLog.event(body, "home-claim", "territory yield target={} child={} resolve={} ratio={}", actor.getUUID(), null, courage, ratio);
+        body.fleeFrom(actor);
+        return true;
     }
 
     private boolean pileOffenceLive() {
@@ -241,7 +259,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         var contact = SocialDisposition.contact(body, intruder);
         double courage = resolve(body, contact, person ? 1 : body.getBbWidth() / intruder.getBbWidth());
         body.getLookControl().setLookAt(intruder, 30, 30);
-        if ((yieldsTo(courage) && !familiar(contact)) || body.distanceToSqr(intruder) <= APPROACH_NEAR * APPROACH_NEAR || ++approachTicks > APPROACH_MAX) {
+        if ((yieldsTo(courage, intruder) && !familiar(contact)) || body.distanceToSqr(intruder) <= APPROACH_NEAR * APPROACH_NEAR || ++approachTicks > APPROACH_MAX) {
             approached = true;
             return false;
         }
@@ -255,9 +273,9 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         return contact.closeness() >= BondLevels.TRUST_FAMILIAR && contact.fear() < BondLevels.AFFECTION_FEAR_LIMIT;
     }
 
-    private boolean yieldsTo(double courage) {
+    private boolean yieldsTo(double courage, LivingEntity against) {
         return TerritoryResponse.yields(body.family().adult(), body.body().weak() || body.body().mold() > 0, body.family().carry().carrying(), courage,
-                intruder instanceof YukkuriEntity peer ? resolve(peer, body) : Double.NaN);
+                against instanceof YukkuriEntity peer ? resolve(peer, body) : Double.NaN);
     }
 
     @Override public void tick() {
@@ -296,7 +314,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         double courage = resolve(body, contact, ratio);
         if (intruder instanceof Player player && player.isSprinting() && contact.wariness() >= .8
                 && body.distanceToSqr(player) < 4 && courage < .30 && HomeClaim.displaced(body, player)) return;
-        var response = TerritoryResponse.respond(pileMode, pileMode && familiar(contact), yieldsTo(courage), person);
+        var response = TerritoryResponse.respond(pileMode, pileMode && familiar(contact), yieldsTo(courage, intruder), person);
         if (response == TerritoryResponse.Response.YIELD) {
             if (!yielded) {
                 if (ram != null) body.motor().cancel(this, "territory_yielded");
@@ -350,8 +368,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         }
     }
 
-    /** The keeper's courage against this actor (also used by {@code settlement.PileTheft} to decide an immediate flee, without waiting for this Goal to win the flag race against a running, non-interruptable life errand). */
-    public static double resolve(YukkuriEntity actor, YukkuriEntity other) {
+    private static double resolve(YukkuriEntity actor, YukkuriEntity other) {
         return resolve(actor, SocialDisposition.contact(actor, other), actor.getBbWidth() / other.getBbWidth());
     }
 
@@ -384,7 +401,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         }
     }
 
-    public static double resolve(YukkuriEntity actor, SocialDisposition.Contact contact, double ratio) {
+    private static double resolve(YukkuriEntity actor, SocialDisposition.Contact contact, double ratio) {
         var personality = actor.life().personality();
         return .55 * personality.boldness() / 100 + .20 * SocialDisposition.confidence(contact.esteem())
                 + .25 * contact.insistence() - .5 * contact.wariness()
