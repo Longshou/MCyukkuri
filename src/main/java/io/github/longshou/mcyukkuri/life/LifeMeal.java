@@ -501,7 +501,7 @@ final class LifeMeal {
         if (purpose == Purpose.CARE) return o.entity().family().releaseCareFood(cause);
         if (purpose == Purpose.DUTY) return o.entity().settlement().duties().putDownLoad();
         if (purpose == Purpose.SWADDLE) return o.entity().leafSwaddle().putDownLeaves();
-        if (purpose != null && purpose.isFieldCargo()) {
+        if (purpose != null && (purpose.isFieldCargo() || purpose == Purpose.STASH)) {
             if (!occupancy().canSetDownForMeal(o.nutrition()) || !occupancy().canReleaseHere()) return false;
             if (occupancy().releaseItems(purpose, 60)) return true;
             GameplayLog.limited(o.entity(), "meal", "cargo_drop_refused", 200,

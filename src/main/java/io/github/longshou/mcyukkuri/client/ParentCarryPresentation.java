@@ -153,10 +153,12 @@ final class ParentCarryPresentation {
     static final class MouthFace {
         /** The face a broken mind holds (the state table's seizure face): it wins in every mouth-carry state. */
         private static final String HELD = io.github.longshou.mcyukkuri.entity.presentation.StateOverrides.face("seizure");
+        /** Cheeks full of babies show the same neutral full-mouth face as cheeks full of food. */
+        private static final String FULL = io.github.longshou.mcyukkuri.entity.presentation.StateOverrides.face("mouth.full");
 
         static String resolve(String own, float open, float load) {
             if (HELD.equals(own)) return own;
-            return open > .3f ? "yawn" : load > 0 ? "cheek_puff" : own;
+            return open > .3f ? "yawn" : load > 0 ? FULL : own;
         }
 
         private MouthFace() {}

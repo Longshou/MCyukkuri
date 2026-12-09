@@ -7,7 +7,7 @@ package io.github.longshou.mcyukkuri.entity;
  * ecology and the predator system stay as they were.
  *
  * <ul>
- *   <li>{@code cheek}: portions the mouth/cheeks can carry (only Reimu has cheek pouches: 2, everyone else 1).</li>
+ *   <li>{@code cheek}: cheek-pouch slots (only Reimu has them: 2, everyone else 1); each extra slot adds two portions to {@code MouthOccupancy#capacity}.</li>
  *   <li>{@code song}: weight of solo singing in leisure; {@code affection}: growth of the need to be nuzzled.</li>
  *   <li>{@code forage}: multiplier on the wait between foraging trips (above 1 is lazier).</li>
  *   <li>{@code chore}: how often household chores are taken up (above 1 is more diligent).</li>

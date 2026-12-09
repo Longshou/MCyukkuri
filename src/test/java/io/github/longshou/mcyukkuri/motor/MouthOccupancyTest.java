@@ -19,7 +19,7 @@ class MouthOccupancyTest {
     @Test
     void emergencyFieldCargoRuleLeavesOtherMouthUsesAlone() {
         for (var purpose : Purpose.values()) {
-            if (purpose != Purpose.HABITAT && purpose != Purpose.FORAGE) {
+            if (purpose != Purpose.HABITAT && purpose != Purpose.FORAGE && purpose != Purpose.STASH) {
                 assertFalse(purpose.yieldsToMeal(0), purpose.name());
             }
         }

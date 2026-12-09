@@ -13,7 +13,9 @@ import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -358,6 +360,14 @@ public final class PresentationArbiter {
             return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
         if(YukkuriAction.STAMP.id().equals(clip))
             return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
+        if(YukkuriAction.BOAT_CARGO_FETCH.id().equals(clip)&&!e.body().dying()){
+            // Open mouth at the bite; after it the cheeks show what is really inside: two or more portions are the full-mouth face, one is a plain carry.
+            long elapsed=Math.max(0,e.level().getGameTime()-start);
+            boolean bitten=elapsed>=ClipMarkers.of(clip).ticks("bite",10);
+            String face=bitten&&e.component(YukkuriComponents.MOUTH).isStashedFull()?StateOverrides.face("mouth.full")
+                    :ExpressionClips.sample(e.subspecies().assetId(),clip,elapsed/20f,StateOverrides.clipFace(clip));
+            return physicalFace(from("clip",clip,face));
+        }
         if(YukkuriAction.REJECT_OR_SPIT.id().equals(clip)||YukkuriAction.SPIT_ALONE.id().equals(clip))
             return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
         if (clip.equals(e.life().braidMealClip()))

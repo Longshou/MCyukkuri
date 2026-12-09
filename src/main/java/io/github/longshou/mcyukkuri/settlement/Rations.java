@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
@@ -431,7 +432,7 @@ public final class Rations {
         var group=fetch.group;var r=fetch.ration;
         var first = pile.take(stack -> entity.life().acceptsFood(stack));
         if (first.isEmpty()) return ItemStack.EMPTY;
-        int want = Math.min(r.left, FETCH_MAX);
+        int want = Math.min(r.left, Math.min(FETCH_MAX, MouthOccupancy.capacity(entity)));
         while (first.getCount() < want) {
             var more = pile.take(stack -> ItemStack.isSameItemSameComponents(stack, first));
             if (more.isEmpty()) break;

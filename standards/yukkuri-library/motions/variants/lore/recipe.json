@@ -6375,11 +6375,16 @@
       "faces": [
         [
           0,
+          0.5,
+          "chewing"
+        ],
+        [
+          0.5,
           1.0,
           "pursed"
         ]
       ],
-      "lore": "Project design (user 2026-12-08: 船上含食要记得低头有动作): seated in her hat boat she bends clearly down into the crown larder toward the hat floor (pitch to -25 deg with a crisp -3 deg bite nod at 0.5 s, total -28 deg, approved tilt_max 30; slight aft shift keeps the body clear of the bow wall under body_hull_gate 0.3 and root_support body), takes one portion at bite (10 t), and lifts cleanly back up with a light upright settle while her braid rests out over the brim (boat_braid rest).",
+      "lore": "Project design (user 2026-12-08: 船上含食要记得低头有动作): seated in her hat boat she bends clearly down into the crown larder toward the hat floor (pitch to -25 deg with a crisp -3 deg bite nod at 0.5 s, total -28 deg, approved tilt_max 30; slight aft shift keeps the body clear of the bow wall under body_hull_gate 0.3 and root_support body), takes one portion at bite (10 t), and lifts cleanly back up with a light upright settle while her braid rests out over the brim (boat_braid rest). Face (user 2026-12-09: 动作是对的表情是错的): open chewing mouth until the bite, then pursed; the arbiter shows mouth_full after the bite when two or more portions are held.",
       "triggers": [
         "HatCargo fetch"
       ],

@@ -9,6 +9,21 @@ import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 public final class MouthGates {
     private MouthGates() {}
 
+    /** Portions an adult or subadult mouth holds before cheek pouches. */
+    public static final int BASE_CAPACITY = 4;
+    /** Portions at which both cheeks are visibly puffed and the lips can no longer speak. */
+    public static final int FULL_AT = 2;
+
+    /** Portions the mouth holds: a house body or a frail one (weak, exhausted, starving) holds one; the others the base plus cheek pouches. */
+    public static int capacity(boolean houseBody, boolean frail, int cheekExtra) {
+        return houseBody || frail ? 1 : BASE_CAPACITY + cheekExtra;
+    }
+
+    /** Whether this many stashed portions are inside the cheeks (a single portion is carried between the lips instead). */
+    public static boolean stashedFull(int portions) {
+        return portions >= FULL_AT;
+    }
+
     /** Whether a body with this thirst and mouth state needs to drink. */
     public static boolean needsDrink(boolean thirsty, boolean mouthFree) {
         return thirsty && mouthFree;
@@ -22,12 +37,12 @@ public final class MouthGates {
     /**
      * Whether the current mouth cargo allows planning or starting a new meal at {@code nutrition}.
      * Only an empty mouth, droppable work purposes ({@code CARE}, {@code DUTY}, {@code SWADDLE}), or
-     * urgent-yielding field cargo ({@code HABITAT}, {@code FORAGE}) admit a new meal; every other purpose refuses.
+     * urgent-yielding field cargo ({@code HABITAT}, {@code FORAGE}) or stash ({@code STASH}) admit a new meal; every other purpose refuses.
      */
     public static boolean cargoAllowsMeal(Purpose purpose, float nutrition) {
         return purpose == null
                 || purpose == Purpose.CARE || purpose == Purpose.DUTY || purpose == Purpose.SWADDLE
-                || purpose.isFieldCargo() && purpose.yieldsToMeal(nutrition);
+                || purpose.yieldsToMeal(nutrition);
     }
 
     /** Whether a body with this mouth state may join or continue daily leisure (sing, nuzzle, dance, exercise). */

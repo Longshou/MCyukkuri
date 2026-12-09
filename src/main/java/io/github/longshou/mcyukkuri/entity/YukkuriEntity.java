@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.body.BodyLife;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.dialogue.DialogueStyle;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.dialogue.SceneLabel;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.dialogue.SpeechCount;
@@ -34,6 +35,7 @@ import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.FacePrecedence;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationAccess;
@@ -420,6 +422,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (face.isEmpty()) face = keepsake().activityFace();
         if (face.isEmpty()) face = offering.activityFace();
         if (face.isEmpty()) face = cannibalism.activityFace();
+        if (face.isEmpty() && component(YukkuriComponents.MOUTH).isStashedFull()) face = StateOverrides.face("mouth.full");
         if (face.isEmpty()) face = life.urgeFace();
         return face.isEmpty() ? EcologyPresentation.hungerActivityFace(this) : face;
     }
@@ -1119,6 +1122,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      */
     public void bereave(EmotionEvent loss, UUID lost, BlockPos where) {
         if (level().isClientSide) return;
+        component(YukkuriComponents.MOUTH).spitForAlarm("bereave");
         UUID lostPartner = null;
         if (lost != null && level() instanceof ServerLevel server) {
             var person = FamilyData.get(server).person(lost);
@@ -1766,8 +1770,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         String actualEvent = resolved.event();
         var choices = resolved.choices();
         int basePriority = NativeDialogue.priority(actualEvent);
-        int priority = Math.max(priorityFloor, basePriority);
         boolean urgent = basePriority >= 3;
+        if (component(YukkuriComponents.MOUTH).isStashedFull()) {
+            // Cheeks full of food: chatter stays silent and every other line comes out as a muffled interjection.
+            actualEvent = ReactionSpeech.mouthMuffled(basePriority);
+            if (actualEvent.isEmpty()) return said(outcome, false);
+            choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), actualEvent, relation).choices();
+            basePriority = NativeDialogue.priority(actualEvent);
+        }
+        int priority = Math.max(priorityFloor, basePriority);
         boolean owner = ownerLine() && !urgent;
         if (choices.isEmpty() || !owner && !admitSpeech(now, priority, urgent)) return said(outcome, false);
         List<String> order = DialogueStyle.forRelation(style == null ? speechStyleOrder() : List.of(style, "plain"), relation);

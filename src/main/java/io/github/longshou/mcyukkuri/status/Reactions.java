@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.status;
 import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.entity.component.InterruptContext;
 import io.github.longshou.mcyukkuri.entity.component.InterruptPhase;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
@@ -430,6 +431,7 @@ public final class Reactions {
             familyFleeSpoken = false;
             calmLostSince = 0;
             // Clear stale idle chatter when a real threat hits (T4), and match the body's own panic face (babies cry on alarm too).
+            y.component(YukkuriComponents.MOUTH).spitForAlarm("threat");
             y.interruptSpeech();
             if (startle) y.showReaction(YukkuriAction.STARTLE, "surprise", "watch_startle", ticks, FaceTier.Tier.ofTicks(ticks), danger);
             else y.showReaction(y.panicFace(), event, FaceTier.Tier.ofTicks(ticks), danger);
@@ -472,7 +474,10 @@ public final class Reactions {
 
         public void struck(DamageSource source, float loss, BodyHit.Kind kind, String incident) {
             if (y.isAlive()) y.interrupt(InterruptContext.hurt(source), InterruptPhase.AFTER_DANGER_STRIKE);
-            if (y.isAlive() && !y.body().dying()) y.interruptSpeech();
+            if (y.isAlive() && !y.body().dying()) {
+                y.component(YukkuriComponents.MOUTH).spitForAlarm("struck");
+                y.interruptSpeech();
+            }
             var actor = source.getEntity() instanceof LivingEntity other && other != y ? other : null;
             boolean homeResponse = actor != null && (seal.holdsThroughHit() || response.leadingFrom(actor));
             seal.struck(actor);

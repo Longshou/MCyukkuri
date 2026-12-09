@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatView;
@@ -36,6 +37,19 @@ final class HeldItemPresentation {
     private static final float GLIDE = 3;
     /** The braid tuft's target for a hand-over at her lips: their braid-side corner, a little in front (model units, project design). */
     private static final Vector3f LIPS_CORNER = new Vector3f(1.6f, .6f, -.9f);
+
+    /** Food stashed two or more deep is inside the cheeks: nothing is drawn between the lips and both cheeks puff (one portion is carried in the lips at full size). */
+    static boolean stashedFull(YukkuriView entity) {
+        var mouth = entity.getMouthItem();
+        return mouth.getCount() >= 2 && mouth.is(YukkuriEntity.FOOD);
+    }
+
+    /** Cheek swell by portions held: 2 portions 0.55, 3 portions 0.8, 4 or more full. */
+    static float stashCheeks(YukkuriView entity) {
+        if (!stashedFull(entity)) return 0;
+        int count = entity.getMouthItem().getCount();
+        return count == 2 ? .55f : count == 3 ? .8f : 1f;
+    }
 
     static boolean closedGrip(YukkuriView entity) {
         String behavior=entity.getBehaviorId();

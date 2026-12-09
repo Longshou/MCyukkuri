@@ -34,6 +34,7 @@
     "water.exhausted": {"priority": 113, "face": "pin_cry", "aquatic_face": "teary_pant", "bypass": true},
     "water.recover": {"priority": 114, "face": "teary", "aquatic_face": "closed_smile", "bypass": false},
     "water.other": {"priority": 115, "face": "horrified", "aquatic_face": "neutral", "bypass": true},
+    "mouth.full": {"priority": 116, "face": "mouth_full", "bypass": false},
     "aftermath.teary": {"priority": 120, "face": "teary", "bypass": false},
     "aftermath.blank": {"priority": 121, "face": "blank_frown", "bypass": false},
     "weak": {"priority": 130, "face": "teary", "bypass": false},
@@ -63,6 +64,7 @@
     "bin_nose_in_tail": "neutral",
     "home_declare": "smug",
     "home_declare_timid": "smug",
-    "proud": "smug"
+    "proud": "smug",
+    "boat_cargo_fetch": "pursed"
   }
 }

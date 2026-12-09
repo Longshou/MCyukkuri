@@ -375,6 +375,9 @@ public final class YukkuriModel {
         carryLoad=Math.clamp(load,0,1);carryLean=Math.clamp(lean,0,1);carryCurlLeft=Math.clamp(curlLeft,0,1);carryCurlRight=Math.clamp(curlRight,0,1);
     }
     void setMouthLoad(float open,float cheeks){carryMouth=Math.clamp(open,0,1);carryCheeks=Math.clamp(cheeks,0,1);}
+    /** Food stashed in the cheeks (0..1): both cheeks swell like the babies' mouth load, and nothing is drawn between the lips. */
+    private float stashCheeks;
+    public void setStashCheeks(float value){stashCheeks=Math.clamp(value,0,1);}
     /** The posed hat bone of the last render (model units), or null for a hatless form. */
     Matrix4f hatFollowPose(){int bone=hatFollowBone();return bone<0?null:new Matrix4f(world[bone]);}
     /** One posed bone of the last render (model units). */
@@ -1294,7 +1297,7 @@ public final class YukkuriModel {
             boolean constrained = wallClearance != null || dishTarget != null || wear != 0 || delivery != null || pregnancyBelly > 0
                     || woundDisplay != null || drawingSurfaceMarks || holdingItem || mouthHolding || gripping || braidPose.active()
                     || Float.isFinite(careTargetMouthY) || Float.isFinite(boardingPitch) || carryLean > 0 || selfHatPose != null
-                    || carryCurlLeft > 0 || carryCurlRight > 0 || carryLoad > 0 || carryCheeks > 0 || hatInBraid > 0
+                    || carryCurlLeft > 0 || carryCurlRight > 0 || carryLoad > 0 || carryCheeks > 0 || stashCheeks > 0 || hatInBraid > 0
                     || entity.isPassenger() || entity.isVehicle() || !ContactBounds.uniformFrame(stack.last().pose())
                     || braidClearance != null && (puffAmount > 0 || hatScale != 1);
             // Replacement and damaged hats emit additional surfaces outside the ordinary skinned parts.
@@ -1317,9 +1320,10 @@ public final class YukkuriModel {
         if(carryLoad>0&&selected.equals("waddle")){
             Overlays.gait(pose,defaultPose,carryLoad);
         }
-        if(carryCheeks>0){
-            // Babies in the mouth fill her out like the puff clip's held root swell, more with each one (up to 1.2 wide at three).
-            Overlays.cheeks(pose[rootBone()],carryCheeks);
+        float cheeks=Math.max(carryCheeks,stashCheeks);
+        if(cheeks>0){
+            // Babies or stashed food in the mouth fill her out like the puff clip's held root swell, more with each one (up to 1.2 wide at three).
+            Overlays.cheeks(pose[rootBone()],cheeks);
         }
         if(carrying&&gripBones!=null&&!selected.equals("house_pickup")&&!selected.equals("house_deposit")&&!selected.equals("house_carry")){
             // Carry survives interruption; only the lock joints override another body action.
@@ -1761,7 +1765,7 @@ public final class YukkuriModel {
             if (!entity.visibleStiff()) { iceFits.remove(entity); activeIceShell = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;hatDamageDraw.reset();setCareContact(0,
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;hatDamageDraw.reset();setCareContact(0,
                 Float.NaN,0,0,false);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;
                 setBoardingPose(Float.NaN,0,1,0);setSelfHatPose(null);setExpression("");setReproductiveAnatomy(null);}

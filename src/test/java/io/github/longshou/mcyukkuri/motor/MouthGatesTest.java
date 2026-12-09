@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.motor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,7 +32,7 @@ class MouthGatesTest {
             assertTrue(MouthGates.cargoAllowsMeal(purpose, 0f), purpose.name() + " at zero nutrition");
         }
 
-        for (Purpose purpose : Set.of(Purpose.HABITAT, Purpose.FORAGE)) {
+        for (Purpose purpose : Set.of(Purpose.HABITAT, Purpose.FORAGE, Purpose.STASH)) {
             assertTrue(MouthGates.cargoAllowsMeal(purpose, HungerDrive.URGENT - 0.01f),
                     purpose.name() + " yields below urgent line");
             assertFalse(MouthGates.cargoAllowsMeal(purpose, HungerDrive.URGENT),
@@ -41,7 +42,7 @@ class MouthGatesTest {
         }
 
         for (Purpose purpose : Purpose.values()) {
-            if (droppableWork.contains(purpose) || purpose.isFieldCargo()) continue;
+            if (droppableWork.contains(purpose) || purpose.isFieldCargo() || purpose == Purpose.STASH) continue;
             assertFalse(MouthGates.cargoAllowsMeal(purpose, 0f),
                     purpose.name() + " must refuse meal even at zero nutrition");
             assertFalse(MouthGates.cargoAllowsMeal(purpose, 50f),
@@ -84,6 +85,33 @@ class MouthGatesTest {
         assertTrue(MouthGates.wheelMouthOccupied(null, false, false, true, false, false), "mouth body food");
         assertTrue(MouthGates.wheelMouthOccupied(null, false, false, false, true, false), "carried item");
         assertTrue(MouthGates.wheelMouthOccupied(null, false, false, false, false, true), "mouth-carrying young");
+    }
+
+    @Test
+    void capacityByBodyAndOnePortionIsCarriedNotStashedFull() {
+        assertEquals(4, MouthGates.capacity(false, false, 0), "ordinary adult");
+        assertEquals(6, MouthGates.capacity(false, false, 2), "cheek pouches add two per extra slot");
+        assertEquals(1, MouthGates.capacity(false, true, 2), "frail body holds one whatever its cheeks");
+        assertEquals(1, MouthGates.capacity(true, false, 0), "house body holds one");
+        assertFalse(MouthGates.stashedFull(0));
+        assertFalse(MouthGates.stashedFull(1), "one portion rides between the lips at full size");
+        assertTrue(MouthGates.stashedFull(2));
+        assertTrue(MouthGates.stashedFull(6));
+    }
+
+    @Test
+    void stashIsFoodThatYieldsToAnUrgentMealButNotToAFedOne() {
+        assertTrue(Purpose.STASH.yieldsToMeal(HungerDrive.URGENT - 0.01f));
+        assertFalse(Purpose.STASH.yieldsToMeal(HungerDrive.URGENT));
+        assertFalse(Purpose.STASH.isFieldCargo(), "a stash keeps the lip/cheek rendering, not the braid cargo path");
+        assertEquals(Purpose.STASH, Purpose.valueOf(Purpose.STASH.name()), "saved by name under YukkuriMouth");
+    }
+
+    @Test
+    void fullMouthSilencesChatterAndMufflesTheRest() {
+        assertEquals("", io.github.longshou.mcyukkuri.dialogue.ReactionSpeech.mouthMuffled(0));
+        assertEquals("mouth_muffle", io.github.longshou.mcyukkuri.dialogue.ReactionSpeech.mouthMuffled(1));
+        assertEquals("mouth_muffle", io.github.longshou.mcyukkuri.dialogue.ReactionSpeech.mouthMuffled(3));
     }
 
     @Test

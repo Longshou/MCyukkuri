@@ -289,9 +289,10 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             // Her held stack is drawn where the server's record puts it: the hold pose carries it only while her grip has it.
             var heldNow=HeldItemPresentation.now(entity,partialTick);
             model.setHeldItem(heldNow!=null&&heldNow.overlay(),heldNow!=null&&heldNow.attach(),entity.vehicleHat()!=null);
-            model.setMouthHolding(HeldItemPresentation.closedGrip(entity)||!entity.getMouthBodyFood().isEmpty()||ParentCarry.mouthCarrying(entity)
+            model.setStashCheeks(HeldItemPresentation.stashCheeks(entity));
+            model.setMouthHolding(!HeldItemPresentation.stashedFull(entity)&&(HeldItemPresentation.closedGrip(entity)||!entity.getMouthBodyFood().isEmpty()||ParentCarry.mouthCarrying(entity)
                     ||operated&&!entity.getMouthItem().isEmpty()
-                    ||heldNow!=null&&heldNow.mouth());
+                    ||heldNow!=null&&heldNow.mouth()));
             configureCareContact(entity,behavior,partialTick,model);
             var dish = entity.dishContact();
             if (!preview && (behavior.equals(Behaviors.DRINK) || behavior.equals(Behaviors.TAKE_FOOD)) && !dish.equals(Vec3.ZERO)) {
@@ -365,7 +366,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 // A prepared mash remains at the caregiver's mouth until the server atomically
                 // places that same stack in the child's mouth; food never travels as an independent projectile.
                 var held=heldIndex==0?entity.getMouthItem():entity.getCarriedItem();
-                if(held.isEmpty())continue;
+                if(held.isEmpty()||heldIndex==0&&HeldItemPresentation.stashedFull(entity))continue;
                 boolean mash=InfantFood.isMash(held);
                 // The parent's real pending twig is mouth-held until the server hands that same item to the child.
                 var grip=heldIndex==1&&!behavior.equals(Behaviors.FAMILY_CHEW)&&!mash?model.gripPoint():null;

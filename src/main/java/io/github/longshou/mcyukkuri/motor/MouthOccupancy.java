@@ -22,14 +22,14 @@ import net.minecraft.world.phys.Vec3;
 /** Item and bite payloads share one oral purpose. Live holds and the kit retain their physical owners. */
 public final class MouthOccupancy {
     public enum Purpose {
-        MEAL, CARE, DUTY, SWADDLE, HOUSE, FIND, KEEPSAKE, KINDNESS, JUNK_FIT, PAPER, STALL_FOOD, NEST, HABITAT, FORAGE;
+        MEAL, CARE, DUTY, SWADDLE, HOUSE, FIND, KEEPSAKE, KINDNESS, JUNK_FIT, PAPER, STALL_FOOD, NEST, HABITAT, FORAGE, STASH;
 
         public boolean isFieldCargo() { return this == HABITAT || this == FORAGE; }
 
-        /** When a loaded body puts its cargo down for a meal: bedding and forage grass are themselves food, and a load that cannot
-         *  be delivered (a sleeper in the lane, no way in) must not keep a hungry body from eating, so both yield below the urgent line. */
+        /** When a loaded body puts its cargo down for a meal: bedding, forage grass and a stash of food are themselves food, and a load
+         *  that cannot be delivered (a sleeper in the lane, no way in) must not keep a hungry body from eating, so all yield below the urgent line. */
         public boolean yieldsToMeal(float nutrition) {
-            return isFieldCargo() && nutrition < HungerDrive.URGENT;
+            return (isFieldCargo() || this == STASH) && nutrition < HungerDrive.URGENT;
         }
     }
 
@@ -40,6 +40,19 @@ public final class MouthOccupancy {
     private BlockPos paperDropRefusedAt;
 
     public MouthOccupancy(YukkuriEntity owner) { this.owner = owner; }
+
+    /** Extra portions a species' cheek pouches add (the one source of the cheek term). */
+    public static int cheekExtra(YukkuriEntity entity) { return (entity.species().cheekCapacity() - 1) * 2; }
+
+    /** Young bodies and house bodies do not keep food in the mouth. */
+    public static boolean canStash(YukkuriEntity entity) {
+        return !entity.profile().houseBody() && !entity.isBaby();
+    }
+
+    /** The one mouth capacity in portions: a weak or exhausted body holds one, a house body one, others by species. */
+    public static int capacity(YukkuriEntity entity) {
+        return MouthGates.capacity(entity.profile().houseBody(), BodyAbility.frail(entity), cheekExtra(entity));
+    }
 
     public Purpose purpose() { var load = load(); return load == null ? null : load.purpose(); }
     private Load load() { return held.contents().orElse(null); }
@@ -68,6 +81,32 @@ public final class MouthOccupancy {
     public BodyFood.Bite bite() {
         var load = load();
         return load == null ? BodyFood.Bite.EMPTY : load.bite();
+    }
+
+    public int stashCount() { return stack(Purpose.STASH).getCount(); }
+
+    /** Two or more portions inside: no lip item, both cheeks puffed, only muffled sounds. One portion is a plain carry. */
+    public boolean isStashedFull() { return MouthGates.stashedFull(stashCount()); }
+
+    /** Takes one more portion of the same food into the cheeks; false when the mouth is full or holds something else. */
+    public boolean addStash(ItemStack one, int cap) {
+        if (!one.is(YukkuriEntity.FOOD) || one.getCount() != 1) return false;
+        if (held.isEmpty()) {
+            if (cap < 1 || !canHold(Purpose.STASH)) return false;
+            set(Purpose.STASH, one);
+            return true;
+        }
+        var first = stack(Purpose.STASH);
+        if (first.isEmpty() || first.getCount() >= cap || !ItemStack.isSameItemSameComponents(first, one)) return false;
+        first.grow(1);
+        return true;
+    }
+
+    /** Real danger: the food goes onto dry ground before the body calls out. Without support it stays held and the voice stays muffled. */
+    public boolean spitForAlarm(String reason) {
+        if (!isStashedFull()) return true;
+        GameplayLog.event(owner, "body", "mouth spit reason={} count={}", reason, stashCount());
+        return releaseItems(Purpose.STASH, 20);
     }
 
     public boolean kitInMouth() {
@@ -283,7 +322,7 @@ public final class MouthOccupancy {
         else if (purpose == Purpose.HOUSE) owner.house().dropCarrying();
         else if (purpose == Purpose.FIND) owner.treasure().stop();
         else if (purpose == Purpose.KEEPSAKE) owner.keepsake().releaseKeepsake();
-        else if (purpose == Purpose.KINDNESS || purpose == Purpose.PAPER || purpose == Purpose.STALL_FOOD) releaseItems(purpose, 20);
+        else if (purpose == Purpose.KINDNESS || purpose == Purpose.PAPER || purpose == Purpose.STALL_FOOD || purpose == Purpose.STASH) releaseItems(purpose, 20);
     }
 
     public void releaseAtDeath() {
@@ -291,7 +330,7 @@ public final class MouthOccupancy {
         else if (purpose() == Purpose.SWADDLE) owner.leafSwaddle().putDownLeaves();
         else if (purpose() == Purpose.PAPER) releaseItems(Purpose.PAPER, 0);
         else if (purpose() == Purpose.KEEPSAKE) owner.keepsake().releaseKeepsake();
-        else if (purpose() == Purpose.STALL_FOOD || purpose() == Purpose.NEST) releaseItems(purpose(), 0);
+        else if (purpose() == Purpose.STALL_FOOD || purpose() == Purpose.NEST || purpose() == Purpose.STASH) releaseItems(purpose(), 0);
     }
 
     public ListTag itemsForRemains() {

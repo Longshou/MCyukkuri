@@ -109,7 +109,7 @@ class StateOverridesTest {
                 Map.entry("stamp", "angry"), Map.entry("reject_or_spit", "distaste_grimace"), Map.entry("spit_alone", "distaste_grimace"),
                 Map.entry("braid_eat", "look_down"), Map.entry("braid_eat_bin", "look_down"),
                 Map.entry("bin_sniff", "neutral"), Map.entry("bin_nose_in", "neutral"), Map.entry("bin_nose_in_tail", "neutral"),
-                Map.entry("home_declare", "smug"), Map.entry("home_declare_timid", "smug"), Map.entry("proud", "smug"));
+                Map.entry("home_declare", "smug"), Map.entry("home_declare_timid", "smug"), Map.entry("proud", "smug"), Map.entry("boat_cargo_fetch", "pursed"));
         for (var entry : old.entrySet()) assertEquals(entry.getValue(), StateOverrides.clipFace(entry.getKey()), entry.getKey());
         assertThrows(IllegalStateException.class, () -> StateOverrides.clipFace("waddle"));
     }
@@ -130,6 +130,11 @@ class StateOverridesTest {
     @Test void theChainHeadsAreTheOldOnes() {
         var order = StateOverrides.order();
         assertEquals(List.of("stiff", "seizure"), order.subList(0, 2), "the cold and the broken mind still come before every hold");
-        assertEquals(43, order.size());
+        assertEquals(44, order.size());
+        var full = order.indexOf("mouth.full");
+        for (var above : List.of("pain", "spicy", "chilled", "water.flight", "water.other")) assertTrue(order.indexOf(above) < full, above + " outranks the full mouth");
+        for (var below : List.of("aftermath.teary", "weak", "tired.sleepy", "rest")) assertTrue(full < order.indexOf(below), "the full mouth outranks " + below);
+        assertEquals("mouth_full", StateOverrides.face("mouth.full"));
+        assertFalse(StateOverrides.bypass("mouth.full"));
     }
 }

@@ -252,6 +252,41 @@ def _verify_pred_watch_gait(window, trace):
 
 
 next(s for s in S if s.id == 'pred_watch').smoke.update(verify=_verify_pred_watch_gait, verify_trace=True)
+# Two portions or more are stashed inside the cheeks: the face is the neutral full-mouth one, and a real danger makes
+# the body spit the food onto the ground before it cries out (`mouth drop ... purpose=STASH` ahead of the alarm line).
+_MFA_MOUTH = 'YukkuriMouth:{Purpose:"STASH",Items:[{id:"minecraft:apple",count:%d}]}'
+add('mouth_full_alarm', 'weather', '含满食物的油：险情先吐掉再喊', '含满食物的油：险情先吐掉再喊',
+    '灵梦双颊含着 3 个苹果：脸是中性鼓腮脸 mouth_full、嘴里不叼出东西；蕾米莉亚走近到被她看见时，先把苹果吐在脚边的地上再逃（日志 mouth drop purpose=STASH 在惊呼前）。'
+    '对照：魔理沙只含 1 个苹果，是叼在唇间的原大小苹果，脸不变成鼓腮脸',
+    '约 1 分钟', [
+        yk('reimu', 0, 0, 'a', yaw=-90, lead=True, uuid=uid('mouth_full_alarm', 'a'), label='含3个苹果', extra=_MFA_MOUTH % 3),
+        yk('marisa', 0, 2, 'b', yaw=-90, uuid=uid('mouth_full_alarm', 'b'), label='含1个苹果', extra=_MFA_MOUTH % 1),
+        yk('remilia', 12, 0, 'pred', yaw=90, nutrition=100, energy=100)],
+    env=DAY, spot='pred', vantage=(6, 14), reads=[('读反应', f'yukkuri status {sel("a")} raw')],
+    smoke=dict(ticks=1200, expect=[], forbid=[r'\[body\][^\n]* invariant\b']))
+
+
+def _verify_mouth_full_alarm(window, trace):
+    full, one = _uuid_text('mouth_full_alarm', 'a'), _uuid_text('mouth_full_alarm', 'b')
+    drop = re.search(rf'\[body\][^\n]* uuid={full} [^\n]*mouth drop item=minecraft:apple count=3 purpose=STASH ', window)
+    if not drop:
+        return 'The three-portion body never spat its stash'
+    alarm = re.search(rf'\[threat\][^\n]* uuid={full} [^\n]*(?:alarm threat|response started)', window)
+    if not alarm or alarm.start() < drop.start():
+        return 'The stash was not on the ground before the first alarm line'
+    rows = {}
+    for line in trace:
+        row = json.loads(line.split('[trace] ', 1)[1])
+        if row['k'] == 'st' and row['u'] in (full, one):
+            rows.setdefault(row['u'], []).append((row['t'], row['st'].get('face'), row['st'].get('mouth')))
+    if not any(face == 'mouth_full' and mouth for _, face, mouth in rows.get(full, ())):
+        return 'The three-portion body never showed mouth_full with food in its mouth'
+    if any(face == 'mouth_full' for _, face, _ in rows.get(one, ())):
+        return 'The one-portion control showed the full-mouth face'
+
+
+next(s for s in S if s.id == 'mouth_full_alarm').smoke.update(verify=_verify_mouth_full_alarm, verify_trace=True)
+
 
 
 def _verify_nutrition_age(window, trace):

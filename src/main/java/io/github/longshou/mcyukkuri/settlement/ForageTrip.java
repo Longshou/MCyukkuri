@@ -591,7 +591,7 @@ public final class ForageTrip extends Goal {
         }
         // Cheek pouches (Reimu only) carry two extra portions per extra cheek slot.
         int portions = role == Role.FAMILY ? 4 + Math.round(entity.life().personality().boldness() / 50f) : 6;
-        int cap = portions + (entity.species().cheekCapacity() - 1) * 2;
+        int cap = portions + MouthOccupancy.cheekExtra(entity);
         if (load().getCount() >= cap) { recall("full"); return; }
         if (!plants.active()) {
             if (ticks % 5 != 0) return;
