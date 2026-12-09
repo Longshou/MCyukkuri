@@ -7802,6 +7802,45 @@
           "faces": [[0, "horrified"]]
         }
       ]
+    },
+    "shy_default": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"boldness": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "ashamed"]]
+        }
+      ]
+    },
+    "shy_idle_ashamed_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"boldness": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "ashamed"]]
+        }
+      ]
+    },
+    "shy_droop_ashamed_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"boldness": -1},
+      "steps": [
+        {
+          "clip": "droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "ashamed"]]
+        }
+      ]
     }
   },
   "behaviors": {
@@ -8104,6 +8143,10 @@
     "anger": {
       "face": "angry",
       "default": "anger_default"
+    },
+    "shy": {
+      "face": "ashamed",
+      "default": "shy_default"
     }
   },
   "performances": {
@@ -8593,6 +8636,9 @@
     "fear.alarm_notice": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"when": {"band": "newborn"}, "row": "sad_idle_cry_short"}, {"when": {"band": "weak"}, "row": "sad_default"}, {"when": {"band": "terrified"}, "row": "fear_idle_horrified_short"}, {"row": "sad_idle_surprise_short"}]},
     "fear.alarm_flight": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"when": {"band": "newborn"}, "row": "sad_idle_cry_medium"}, {"when": {"band": "weak"}, "row": "sad_idle_teary_medium"}, {"when": {"band": "terrified"}, "row": "fear_idle_horrified_medium"}, {"row": "sad_idle_surprise_medium"}]},
     "fear.thunder_clap": {"family": "fear", "cause": "storm", "tag": "fright", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
-    "fear.give_way_notice": {"family": "fear", "cause": "danger", "tag": "startle", "intensity": 3, "rows": [{"when": {"band": "plain"}, "row": "fear_idle_pursed_short_t12_amb"}, {"row": "fear_idle_surprise_short_t12_amb"}]}
+    "fear.give_way_notice": {"family": "fear", "cause": "danger", "tag": "startle", "intensity": 3, "rows": [{"when": {"band": "plain"}, "row": "fear_idle_pursed_short_t12_amb"}, {"row": "fear_idle_surprise_short_t12_amb"}]},
+    "shy.junk_removed_lower_eyes": {"family": "shy", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_droop_ashamed_short"}]},
+    "shy.junk_mocked_lower_eyes": {"family": "shy", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_droop_ashamed_short"}]},
+    "shy.nest_walk_ashamed": {"family": "shy", "cause": "scolded", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_idle_ashamed_short"}]}
   }
 }

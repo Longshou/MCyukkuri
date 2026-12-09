@@ -219,9 +219,6 @@
    "face": 1,
    "tier": 5
   },
-  "src/main/java/io/github/longshou/mcyukkuri/headwear/JunkHeadwear.java": {
-   "face": 1
-  },
   "src/main/java/io/github/longshou/mcyukkuri/headwear/Sanction.java": {
    "face-chain": 1
   },
@@ -305,9 +302,8 @@
    "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/pet/PetCommandGoal.java": {
-   "face": 1,
    "face-chain": 4,
-   "tier": 2
+   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/pet/PetLessons.java": {
    "face": 1,

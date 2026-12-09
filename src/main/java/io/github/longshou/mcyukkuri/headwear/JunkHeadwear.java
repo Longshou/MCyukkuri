@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.headwear;
 
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.registry.ModItems;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
@@ -156,7 +155,7 @@ public enum JunkHeadwear {
         switch (band(contact)) {
             case HAUGHTY -> Performances.play(animal, "anger.junk_remove", Facts.of(line(animal, "junk_indignant", "request_sulk")));
             case MEEK -> Performances.play(animal, "sad.junk_refused_meek", Facts.of(line(animal, "junk_afraid", "afraid")));
-            case HESITANT -> lowerEyes(animal);
+            case HESITANT -> lowerEyes(animal, false);
         }
     }
 
@@ -172,7 +171,7 @@ public enum JunkHeadwear {
             }
             case HAUGHTY -> 600;
             case HESITANT -> {
-                if (mocked) lowerEyes(animal);
+                if (mocked) lowerEyes(animal, true);
                 yield 600;
             }
         };
@@ -186,8 +185,9 @@ public enum JunkHeadwear {
         return true;
     }
 
-    private static void lowerEyes(YukkuriEntity animal) {
-        animal.showReaction(YukkuriAction.THINK, "ashamed", "shy");
+    private static void lowerEyes(YukkuriEntity animal, boolean mocked) {
+        if (mocked) Performances.play(animal, "shy.junk_mocked_lower_eyes", Facts.of("shy"));
+        else Performances.play(animal, "shy.junk_removed_lower_eyes", Facts.of("shy"));
     }
 
     private static boolean showOff(YukkuriEntity animal) {
