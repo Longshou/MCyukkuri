@@ -94,7 +94,7 @@ public final class Senses {
     }
 
     /** This body's longest sight range (blocks), lengthened while it is vigilant (just looked around), straight ahead. Only for
-     *  the scan box and alarm-range checks that must not clip the longest sight: {@code Reactions.Threat}; what is actually seen
+     *  the scan box and alarm-range checks that must not clip the longest sight: {@code ThreatReaction}; what is actually seen
      *  is decided by {@link #sees}. */
     public static double sightRange(YukkuriEntity body, Cue.Need need) {
         var personality = body.life().personality();

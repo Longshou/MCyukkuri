@@ -18,7 +18,7 @@ import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
 import io.github.longshou.mcyukkuri.motor.surface.CollisionBoxes;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -305,13 +305,13 @@ public final class SurfaceApproach {
     }
     /** Terrain and weather only; carry planning checks occupants separately to report the actual blocker. */
     public static boolean supportedGround(YukkuriEntity actor, Vec3 feet) {
-        return supported(actor,feet,true) && Reactions.Weather.allowsStep(actor,BlockPos.containing(feet));
+        return supported(actor,feet,true) && WeatherReaction.allowsStep(actor,BlockPos.containing(feet));
     }
     /** Distance from the centre to the sole samples required by walking, including a bank-edge stand. */
     public static double supportRadius(YukkuriEntity actor) { return supportRadius(actor.getBbWidth()); }
     private static double supportRadius(double width) { return width * .42; }
     private static boolean supported(YukkuriEntity actor, Vec3 feet, boolean planning) {
-        if (!planning && !Reactions.Weather.allowsStep(actor,BlockPos.containing(feet))) return false;
+        if (!planning && !WeatherReaction.allowsStep(actor,BlockPos.containing(feet))) return false;
         var body = actor.getBoundingBox().move(feet.subtract(actor.position()));
         return supported(actor.level(), actor, actor.getBbWidth(), body, feet, planning);
     }
@@ -421,7 +421,7 @@ public final class SurfaceApproach {
         if (!(actor.getNavigation() instanceof YukkuriGroundNavigation ground) || !actor.onGround()
                 || Math.abs(destination.y - start.y) >= .005 || !supported(actor, destination)
                 || start.distanceToSqr(destination) > Mth.square(reach(actor)) || !dryStep(actor, start, destination)
-                || !Reactions.Weather.allowsStep(actor, BlockPos.containing(destination))) return false;
+                || !WeatherReaction.allowsStep(actor, BlockPos.containing(destination))) return false;
         var body = actor.getBoundingBox().deflate(.005);
         var sweep = body.expandTowards(destination.subtract(start));
         for (var shape : actor.level().getBlockCollisions(actor, sweep))
@@ -458,7 +458,7 @@ public final class SurfaceApproach {
     /** A step may begin with the body partly over the edge it just climbed onto. */
     private static boolean supportedStep(YukkuriEntity actor, Vec3 feet, double wet) {
         var level = actor.level();
-        if (!Reactions.Weather.allowsStep(actor,BlockPos.containing(feet))) return false;
+        if (!WeatherReaction.allowsStep(actor,BlockPos.containing(feet))) return false;
         if (!level.hasChunkAt(BlockPos.containing(feet)) || wetArea(actor, feet, false) > wet + 1.0E-8) return false;
         AABB body = actor.getBoundingBox().move(feet.subtract(actor.position())).deflate(.005);
         if (!level.noCollision(actor, body)) return false;
@@ -833,7 +833,7 @@ public final class SurfaceApproach {
     private static String noFloor(YukkuriEntity actor,Vec3 near){
         var at=top(actor,near);
         if(at==null)return "notop";
-        if(!Reactions.Weather.allowsStep(actor,BlockPos.containing(at)))return "weather";
+        if(!WeatherReaction.allowsStep(actor,BlockPos.containing(at)))return "weather";
         var body=actor.getBoundingBox().move(at.subtract(actor.position()));
         if(wetArea(actor.level(),body,at)>0)return "wet";
         if(!actor.level().noCollision(actor,body.deflate(.005)))return "blocked";
@@ -1092,7 +1092,7 @@ public final class SurfaceApproach {
         if(navigation instanceof YukkuriGroundNavigation ground)ground.heading(destination, other);
         var target=BlockPos.containing(destination);
         if(TravelRange.keepBabyHome(actor)&&!TravelRange.babyDestination(actor,target))return blocked(actor,"outside_home");
-        if(!Reactions.Weather.allowsStep(actor,target))return blocked(actor,"weather");
+        if(!WeatherReaction.allowsStep(actor,target))return blocked(actor,"weather");
         if(arrived(actor,destination)){
             haltInput(actor);current.target=null;current.lastStep=null;
             return observed(actor,Result.ARRIVED);

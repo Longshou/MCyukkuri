@@ -17,7 +17,7 @@ import io.github.longshou.mcyukkuri.motor.geom.SeparationStep;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -65,7 +65,7 @@ public final class Motor {
         limited = nestStep(body, limited);
         if (!body.level().isClientSide && limited.horizontalDistanceSqr() > 0
                 && body.getNavigation() instanceof YukkuriGroundNavigation ground && !body.isInLiquid()
-                && (ground.retreating() || body.isPanicking() || body.status().reactions().threat().stage() == Reactions.Threat.Stage.RETREAT)
+                && (ground.retreating() || body.isPanicking() || body.status().reactions().threat().stage() == ThreatReaction.Stage.RETREAT)
                 && (body.onGround() || motion.y <= 0) && (body.hurtTicks() == 0 || body.onGround() && motion.y <= 0)) {
             var from = body.position();
             var to = from.add(limited.x, 0, limited.z);

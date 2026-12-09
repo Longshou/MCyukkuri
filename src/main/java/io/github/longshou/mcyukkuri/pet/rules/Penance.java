@@ -6,7 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.CoverSearch;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -369,7 +369,7 @@ public final class Penance {
             case SUBMIT -> enter(Phase.ACT, "submit", YukkuriAction.BOW, "ashamed", "", YukkuriAction.BOW.durationTicks());
             case ESCAPE -> {
                 enter(Phase.ACT, "flee", YukkuriAction.FLEE, "horrified", "", ACT_TICKS);
-                stand = Reactions.escapeStand(pet, owner, 6, Set.of());
+                stand = CoverSearch.escapeStand(pet, owner, 6, Set.of());
                 if (stand == null) settledAt = now();
                 GameplayLog.event(pet, "rules", "penance step toward=away stand={} child={}", stand != null, child.getUUID());
             }

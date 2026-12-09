@@ -14,7 +14,7 @@ import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
@@ -282,7 +282,7 @@ public final class ForageGoal extends Goal {
         var failed = new ArrayList<BlockPos>();
         for (var sites = ForageClaims.plantSites(entity, found).iterator(); sites.hasNext();) {
             var pos = sites.next();
-            if (!Reactions.Weather.allowsStep(entity,pos) || !entity.life().dryStand(pos)
+            if (!WeatherReaction.allowsStep(entity,pos) || !entity.life().dryStand(pos)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(pos))) continue;
             if (pos.equals(stalledPlant)) continue;
             // A failed route rules out its neighbours, so each test samples another pocket instead of the same cliff.
@@ -356,7 +356,7 @@ public final class ForageGoal extends Goal {
                             : LandRandomPos.getPos(entity,span,span);
                     if (point == null) { refused[0]++; continue; }
                     if (!TravelRange.babyDestination(entity,BlockPos.containing(point))
-                            || !Reactions.Weather.allowsStep(entity,BlockPos.containing(point))
+                            || !WeatherReaction.allowsStep(entity,BlockPos.containing(point))
                             || !entity.family().allowsForageWalk(point)) { refused[1]++; continue; }
                     var candidate = BlockPos.containing(point);
                     if (ForageClaims.threatZone(entity, candidate)) { refused[2]++; continue; }

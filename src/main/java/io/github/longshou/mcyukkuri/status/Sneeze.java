@@ -78,7 +78,7 @@ public final class Sneeze {
         if (e.isPanicking() || e.isOnFire() || e.isInWaterOrBubble()
                 || e.waterDistress().active() || e.waterDistress().airbornePlunge()
                 || e.hurtTime > 0 || e.hurtTicks() > 0 || e.body().dying()
-                || e.status().reactions().threat().stage() != Reactions.Threat.Stage.NONE
+                || e.status().reactions().threat().stage() != ThreatReaction.Stage.NONE
                 || e.shellRetraction().active() || e.predatorFlying() || e.predator().active()) return false;
         // Eating mid-bite
         if (e.life().mealTicks() > 0 || !e.life().braidMealClip().isEmpty() || e.family().careChewTicks() > 0) return false;

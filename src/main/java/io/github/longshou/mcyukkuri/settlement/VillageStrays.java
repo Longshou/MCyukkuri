@@ -13,7 +13,7 @@ import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -53,7 +53,7 @@ public final class VillageStrays {
     public static boolean walksStreet(YukkuriEntity body) {
         var temperature = body.life().temperature();
         return FoundShelter.streetUser(body) && rooted(body) && !body.family().hasDependentYoung() && !body.settlement().underway()
-                && !body.life().scolded() && !Reactions.Weather.rainAt(body, body.blockPosition())
+                && !body.life().scolded() && !WeatherReaction.rainAt(body, body.blockPosition())
                 && !temperature.cold() && !temperature.hot();
     }
 

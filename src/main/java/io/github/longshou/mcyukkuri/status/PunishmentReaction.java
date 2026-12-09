@@ -133,7 +133,7 @@ public final class PunishmentReaction {
         boolean exit = target.isPanicking() && energy > 0 && Reactions.free(target)
                 && target.onGround() && !target.isLeashed() && !target.body().weak()
                 && !target.shellRetraction().available() && !target.grief().protecting()
-                && Reactions.escapeStand(target, punisher, 5, Set.of()) != null;
+                && CoverSearch.escapeStand(target, punisher, 5, Set.of()) != null;
         var response = Response.DEFIANT;
         double best = (.45 * esteem + .32 * bold + .23 * sound) * (1 - wary) * (1 - .45 * unease);
         double freeze = (.28 + .38 * (1 - bold) + .34 * unease) * (.55 + .45 * wary) * (exit ? .65 : 1);

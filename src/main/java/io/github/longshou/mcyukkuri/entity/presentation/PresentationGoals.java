@@ -19,7 +19,7 @@ import io.github.longshou.mcyukkuri.social.Cannibalism;
 import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
 import io.github.longshou.mcyukkuri.social.SelfOffering;
 import io.github.longshou.mcyukkuri.social.TreasureLife;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
@@ -54,7 +54,7 @@ public final class PresentationGoals {
     public static final Source<Goal> PROTECTION = state("protection", e -> e.grief().activity());
     public static final Source<Goal> MIND = state("mind", e -> e.mind().active() ? e.mind().activity() : null);
     public static final Source<Goal> THREAT = state("threat", e -> nonIdle(e.status().reactions().threat().activity()));
-    public static final Source<Goal> WEATHER = state("weather", e -> e.status().reactions().weather().stage() == Reactions.Weather.Stage.NONE
+    public static final Source<Goal> WEATHER = state("weather", e -> e.status().reactions().weather().stage() == WeatherReaction.Stage.NONE
             ? null : e.status().reactions().weather().activity());
     public static final Source<Goal> SANCTION = state("sanction", e -> e.sanction().active() ? e.sanction().activity() : null);
     public static final ComponentSource<CareApproach> CARE_RECEIVER = component("care_receiver",

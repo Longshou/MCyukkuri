@@ -161,7 +161,7 @@ public final class StatusLife {
     /** A short hurt window may still yield the line later in the same free-flight episode. */
     private boolean airborneSpeechBlocked() {
         return entity.isOnFire() || entity.hurtTicks() > 0
-                || reactions.threat().stage() != Reactions.Threat.Stage.NONE;
+                || reactions.threat().stage() != ThreatReaction.Stage.NONE;
     }
 
     private void watch() {

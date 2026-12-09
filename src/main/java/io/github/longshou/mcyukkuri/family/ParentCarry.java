@@ -42,7 +42,7 @@ import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.predator.PreyEyes;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -2030,13 +2030,13 @@ public final class ParentCarry {
         GameplayLog.event(carrier, "family", "carry refuge walk blocked stand={} reason={} detail={}", GameplayLog.at(refuge), blocked.reason(), blocked.detail());
     }
 
-    /** Whether a danger is in her own senses now: seen, heard, or only just out of sight ({@code Reactions.Threat#source}). */
+    /** Whether a danger is in her own senses now: seen, heard, or only just out of sight ({@code ThreatReaction#source}). */
     private boolean senses() { return carrier.status().reactions().threat().source() != null; }
 
     /**
      * Set down at a refuge that is no nest she lies low and still beside the young, and they keep still with her ({@link #hidingWith}),
      * for as long as the danger is in her senses. What ends it is what she perceives, never the hunter's own state: the danger out of
-     * her senses for {@link Reactions.Threat#GONE_AFTER} ticks ({@code danger_gone}); a blow on her or on a young she hides
+     * her senses for {@link ThreatReaction#GONE_AFTER} ticks ({@code danger_gone}); a blow on her or on a young she hides
      * ({@code found}); her patience run out ({@code hid_out}: always running, longer while it is awake and upon them, shorter while she sees it asleep). Each end reopens her choice, so what she
      * does next (now, or when the danger comes back into her senses) is decided afresh by the same numbers ({@link #decide}, the
      * protection will): carry them on, draw it off, or flee with the look-back call. She watches the danger while she senses it, else where she last did.
@@ -2047,7 +2047,7 @@ public final class ParentCarry {
         var sensed = carrier.status().reactions().threat().source();
         if (sensed != null) hideLostSince = 0;
         else if (hideLostSince == 0) hideLostSince = now;
-        boolean gone = threat == null || hideLostSince != 0 && now - hideLostSince > Reactions.Threat.GONE_AFTER;
+        boolean gone = threat == null || hideLostSince != 0 && now - hideLostSince > ThreatReaction.GONE_AFTER;
         boolean found = !gone && (carrier.hurtTime > 0 || youngWithin(HIDE_REACH).stream().anyMatch(kid -> kid.hurtTime > 0));
         // Her patience always runs, scaled by the threat she feels: twice as long while it is awake and upon them or coming at them
         // (stirring now would give them away, and there is no time to lift), half as long while she sees it asleep (the chance to

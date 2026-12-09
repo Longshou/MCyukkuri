@@ -176,7 +176,7 @@ public final class GriefLife {
         if (predator.isAlive()) consider(predator, false);
     }
     /**
-     * Called from {@code Reactions.Threat.scan()} before a sighted predator would trigger an ordinary flee: common-sense inference
+     * Called from {@code ThreatReaction.scan()} before a sighted predator would trigger an ordinary flee: common-sense inference
      * only (AGENTS.md §3 目击原则), never a read of the predator's own target. Checks whether this parent's remembered child
      * ({@code perception/CompanionMemory}) is endangered by a visibly hunting predator close to where it was last seen; declines when
      * sacrifice is unavailable, nothing is endangered, or a carryable young is at hand (M1: {@code ParentCarry} takes its turn —
@@ -187,7 +187,7 @@ public final class GriefLife {
 
     /**
      * The one entry of every predator-caused flight that is not the sight scan (panic from a cry or a blow, a heard warning):
-     * protection gets its offer exactly as in {@code Threat.scan} (a carry that can really lift gets the first try, protection is
+     * protection gets its offer exactly as in {@code ThreatReaction.scan} (a carry that can really lift gets the first try, protection is
      * reconsidered once it ends empty), and only when it is not accepted the carry flight starts. Returns true when protecting.
      */
     public boolean protectOrFlee(String cause, LivingEntity threat) {

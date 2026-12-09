@@ -11,7 +11,7 @@ import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.CoverSearch;
 import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
@@ -185,7 +185,7 @@ public final class ConscienceGoal extends Goal {
                 // Join a child that already has cover. A mobile child in the open can follow a short retreat.
                 stand = child != null && !GlassSight.clearTo(owner, child.getEyePosition())
                         ? SurfaceApproach.beside(pet, child, 1, .5, BESIDE_CHILD, this::screened)
-                        : Reactions.escapeStand(pet, owner, 6, at -> screened(at) && (child == null || child.distanceToSqr(at) <= 36));
+                        : CoverSearch.escapeStand(pet, owner, 6, at -> screened(at) && (child == null || child.distanceToSqr(at) <= 36));
                 String hideLine = pet.life().personality().intelligence() < 45 ? "exam_hide_fail" : "sukkiri_hide";
                 PetScenes.act(pet, YukkuriAction.SHY, "confused_small", hideLine, 40, owner);
                 if (stand == null) finish(Duty.End.FAILED, "no_cover");
@@ -194,7 +194,7 @@ public final class ConscienceGoal extends Goal {
                 var away = pet.position().scale(2).subtract(child.position());
                 pet.getLookControl().setLookAt(away.x, pet.getEyeY(), away.z);
                 if (say(YukkuriAction.TURN, "confused_small", "sukkiri_lie", null)) {
-                    stand = Reactions.escapeStand(pet, child, 3, Set.of());
+                    stand = CoverSearch.escapeStand(pet, child, 3, Set.of());
                 }
                 if (stand == null) finish(Duty.End.DONE, "denial_ended");
             }

@@ -1321,7 +1321,7 @@ public final class YukkuriLife {
             var water = home.nearestDrink(needsDrink());
             if (water != null) { beginDrinkAt(water); return true; }
         }
-        // Getting out of the rain is the status module's weather reaction (Reactions.WeatherGoal); here only the walk back to the own nest.
+        // Getting out of the rain is the status module's weather reaction (WeatherReaction.WeatherGoal); here only the walk back to the own nest.
         if (rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
                 && !ParentCarry.awaitsCarrier(entity) && !yieldsToComfort()) {
             targetBlock = homeStand();

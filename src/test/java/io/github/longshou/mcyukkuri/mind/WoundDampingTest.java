@@ -74,7 +74,7 @@ class WoundDampingTest {
     }
 
     @Test void sameTickHumanBlowDeduplicatesFrightenedAndReprimand() {
-        // Real call order: BodyLife.onHurt (WOUND_DISTRESS) runs first, then Reactions.struck (FRIGHTENED), then PetCare/PetLessons.reprimand.
+        // Real call order: BodyLife.onHurt (WOUND_DISTRESS) runs first, then ThreatReaction.struck (FRIGHTENED), then PetCare/PetLessons.reprimand.
         var math = new Sweetness();
         math.relief(0, 20, OWNER, 20, 0, 0);
         float hope = math.hope(0);
@@ -86,7 +86,7 @@ class WoundDampingTest {
         assertEquals(hope, wound.hope(), 1e-6f);
         assertEquals(0f, math.hope(0), 1e-6f);
 
-        // Reactions.struck: FRIGHTENED (mag 3) on the same owner_act id is completely deduped.
+        // ThreatReaction.struck: FRIGHTENED (mag 3) on the same owner_act id is completely deduped.
         var fright = math.impulse(Channel.TERROR, 0, EmotionEvent.FRIGHTENED.delta(), OWNER, false, "afraid", flickId, 300, TTL);
         assertEquals(Sweetness.Felt.ZERO, fright, "same-tick FRIGHTENED after flick must dedupe to zero");
 

@@ -117,7 +117,7 @@ class CareDampingTest {
         var math = new Sweetness();
         math.relief(0, 20, OWNER, 20, 0, 0);
         float hope = math.hope(0);
-        // Reactions.struck: FRIGHTENED (mag 3, byActor=false, actor=OWNER) keeps betrayal contrast.
+        // ThreatReaction.struck: FRIGHTENED (mag 3, byActor=false, actor=OWNER) keeps betrayal contrast.
         var fright = math.impulse(Channel.TERROR, 0, 3, OWNER, false, "afraid", "owner_act:o:0", 300, TTL);
         assertEquals(3 * (1 + hope), fright.felt(), 1e-3f);
         assertEquals(hope, fright.hope(), 1e-6f);

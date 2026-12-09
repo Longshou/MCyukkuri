@@ -7065,7 +7065,7 @@
       ],
       "lore": "Project design (TODO 陆 14 thunderstorm): flattened low and wide under a roof, leaning back from the open side and trembling with eyes squeezed; it rises a little and peeks out with a small look aside (yaw only), then a rumble flattens it again. Pitch back at most 4, roll at most 1.5.",
       "triggers": [
-        "sheltered alone in a thunderstorm while frightened (Reactions.Weather HUDDLE without a partner)"
+        "sheltered alone in a thunderstorm while frightened (WeatherReaction HUDDLE without a partner)"
       ]
     },
     "sunbathe": {
@@ -7144,7 +7144,7 @@
       ],
       "lore": "Project design (TODO 陆 14, art-dir-life rain_huddle): pressed against a kin or friend under a roof in the rain. Each cycle opens with a nestle (squash low and wide, slide and lean into the partner, eyes squeezed), then holds pressed with a shiver that is not mirrored, so a pair started on one clip clock shivers in step, and a slow breath with calmer half-closed eyes; it eases back to the held pose at the seam. The worn hat remains seated on the head and follows only the body pose. Real posed brim, hair and ribbon surfaces determine the contact spacing; cheek contact must not force accessories through each other. A thunder clap restarts the cycle after the startle, which reads as nestling closer. side +1: the partner is toward model +X, the body's right (the game turns the model by 180 - yaw, its face is -Z).",
       "triggers": [
-        "weather huddle pressed (Reactions.Weather HUDDLE), partner on its right"
+        "weather huddle pressed (WeatherReaction HUDDLE), partner on its right"
       ]
     },
     "rain_huddle_left": {
@@ -7152,7 +7152,7 @@
       "label": "雨中贴靠（同伴在左）",
       "side": -1,
       "triggers": [
-        "weather huddle pressed (Reactions.Weather HUDDLE), partner on its left"
+        "weather huddle pressed (WeatherReaction HUDDLE), partner on its left"
       ]
     },
     "cling_right": {

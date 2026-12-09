@@ -10,7 +10,7 @@ import io.github.longshou.mcyukkuri.play.PlayBlockEntity;
 import io.github.longshou.mcyukkuri.play.PlayWant;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.CoverSearch;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
@@ -225,7 +225,7 @@ public final class PetOuting extends Goal {
     }
 
     private void seekShelter() {
-        var roof = Reactions.findCover(pet, null, 0);
+        var roof = CoverSearch.findCover(pet, null, 0);
         stand = roof == null ? null : Vec3.atBottomCenterOf(roof);
         shelter = true;
         if (stand == null) blockedReturn();

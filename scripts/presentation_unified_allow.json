@@ -355,10 +355,6 @@
   "src/main/java/io/github/longshou/mcyukkuri/status/RainShelter.java": {
    "face-chain": 1
   },
-  "src/main/java/io/github/longshou/mcyukkuri/status/Reactions.java": {
-   "face-chain": 3,
-   "tier": 1
-  },
   "src/main/java/io/github/longshou/mcyukkuri/status/Sneeze.java": {
    "face": 1
   },
@@ -370,8 +366,15 @@
    "face-chain": 3,
    "tick": 1
   },
+  "src/main/java/io/github/longshou/mcyukkuri/status/ThreatReaction.java": {
+   "face-chain": 1
+  },
   "src/main/java/io/github/longshou/mcyukkuri/status/ThunderFear.java": {
    "face-chain": 3
+  },
+  "src/main/java/io/github/longshou/mcyukkuri/status/WeatherReaction.java": {
+   "face-chain": 2,
+   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/subspecies/SubspeciesLife.java": {
    "face": 1,

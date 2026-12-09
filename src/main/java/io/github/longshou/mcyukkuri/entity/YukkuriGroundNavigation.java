@@ -13,7 +13,7 @@ import io.github.longshou.mcyukkuri.settlement.GroupPits;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.WakeMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
@@ -400,7 +400,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 // PathFinder can return before done() if its start node is missing.
                 pathTypes.clear();
                 super.prepare(region, mob);
-                keepDry = mob instanceof YukkuriEntity animal && Reactions.Weather.keepDry(animal);
+                keepDry = mob instanceof YukkuriEntity animal && WeatherReaction.keepDry(animal);
                 keepHome = mob instanceof YukkuriEntity animal && TravelRange.keepBabyHome(animal);
                 setCanPassDoors(!(mob instanceof YukkuriEntity animal && TravelRange.staysBehindDoors(animal)));
                 avoidedPit = mob instanceof YukkuriEntity animal ? GroupPits.avoidedCells(animal) : List.of();
@@ -473,7 +473,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 if (keepHome && mob instanceof YukkuriEntity animal
                         && !TravelRange.babyDestination(animal,new BlockPos(x,y,z))) return PathType.BLOCKED;
                 if (keepDry && mob instanceof YukkuriEntity animal
-                        && Reactions.Weather.rainAt(animal, new BlockPos(x, y, z))) return PathType.BLOCKED;
+                        && WeatherReaction.rainAt(animal, new BlockPos(x, y, z))) return PathType.BLOCKED;
                 return type;
             }
             @Override public int getNeighbors(Node[] neighbors,Node node){
@@ -523,9 +523,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 mob.getMoveControl().setWantedPosition(mob.getX(),mob.getY(),mob.getZ(),0);mob.setSpeed(0);return;
             }
         }
-        if (mob instanceof YukkuriEntity animal && Reactions.Weather.keepDry(animal) && path != null && !path.isDone()) {
+        if (mob instanceof YukkuriEntity animal && WeatherReaction.keepDry(animal) && path != null && !path.isDone()) {
             var next = path.getNextNodePos();
-            if (Reactions.Weather.rainAt(animal, next)) stop();
+            if (WeatherReaction.rainAt(animal, next)) stop();
         }
         if (mob instanceof YukkuriEntity animal && !animal.level().isClientSide) watch(animal);
         closingCorner = false;

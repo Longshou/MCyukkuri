@@ -4,7 +4,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.CoverSearch;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
@@ -588,7 +588,7 @@ public final class YukkuriSocial implements MotorOwner {
                 + .45 * (1 - SocialDisposition.ramp(p.boldness(), 25, 55));
         boolean plead = appeal > .25 + caution;
         var clip = plead ? YukkuriAction.BEG : YukkuriAction.SHY;
-        if (!plead) humanEscapeStand = Reactions.escapeStand(entity, person, 4, Set.of());
+        if (!plead) humanEscapeStand = CoverSearch.escapeStand(entity, person, 4, Set.of());
         duration = ClipMarkers.of(clip.id()).length();
         if (plead) entity.showReaction(clip, "teary_smile", "tool_appease", person);
         else Performances.play(entity, "fear.tool_seen", Facts.of("afraid").to(person));
@@ -621,7 +621,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     /** Retrieving the real accessory has headwear priority, independent of optional greetings and their cooldown. */
     public boolean retrievingAccessory() { return task == Task.ACCESSORY; }
-    /** Out for its own hat (or surveying the way to it): rain a body keeps dry of is walked into for it ({@code Reactions.Weather.keepDry}). */
+    /** Out for its own hat (or surveying the way to it): rain a body keeps dry of is walked into for it ({@code WeatherReaction.keepDry}). */
     public boolean fetchingOwnHat() { return task == Task.ACCESSORY || surveyingOwnHat || recallingOwnHat(); }
     /** It just knew its own placed hat on the water and is going for it (the aquatic reclaim runs it): a high errand that the grief
      *  of losing the hat does not hold the body from, for a bounded spell. */
@@ -1126,7 +1126,7 @@ public final class YukkuriSocial implements MotorOwner {
         // The shared stand search tries a regular dry escape, cover and side exits. If the physical walk
         // immediately refuses a stand, spend the next attempt on a different cell.
         for (int attempt = 0; attempt < 3; attempt++) {
-            var stand = Reactions.escapeStand(entity, target, 5, triedStands);
+            var stand = CoverSearch.escapeStand(entity, target, 5, triedStands);
             if (stand == null) break;
             triedStands.add(BlockPos.containing(stand));
             var result = SurfaceApproach.retreatResult(entity, stand, target, 1.1);

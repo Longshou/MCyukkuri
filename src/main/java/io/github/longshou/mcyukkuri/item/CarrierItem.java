@@ -16,7 +16,7 @@ import io.github.longshou.mcyukkuri.shop.ShopPerformance;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.CoverSearch;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -217,7 +217,7 @@ public final class CarrierItem extends Item {
             if (!finishScene(entity.getUUID(), session)) return true;
             if (mobile && !weary && canReact(entity) && entity.life().weakness() < YukkuriLife.WEAKNESS_WARNING
                     && InteractionDispatch.reachRefusal(player, entity, 4) == null) {
-                var away = Reactions.escapeStand(entity, player, 5, Set.of());
+                var away = CoverSearch.escapeStand(entity, player, 5, Set.of());
                 if (away != null) entity.life().retreatTo(BlockPos.containing(away), 1.1);
             }
             return true;

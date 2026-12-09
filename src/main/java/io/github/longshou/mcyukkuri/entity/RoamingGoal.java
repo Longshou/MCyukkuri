@@ -28,7 +28,7 @@ import io.github.longshou.mcyukkuri.settlement.VillageStrays;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.List;
 import java.util.Locale;
 import java.util.EnumSet;
@@ -314,7 +314,7 @@ public final class RoamingGoal extends Goal {
             if (!expedition && !animal.family().allowsIdleWalk(point)) continue;
             if (companion != null && companion.distSqr(pos) > 64) continue;
             if (preferInside && !(shelter != null ? shelter.contains(pos) : pos.distSqr(home) <= 4 && animal.life().covered(pos))) continue;
-            if (Reactions.Weather.rainAt(animal,pos) || !animal.life().dryStand(pos)) { refusals[3]++; continue; }
+            if (WeatherReaction.rainAt(animal,pos) || !animal.life().dryStand(pos)) { refusals[3]++; continue; }
             if (reeksAt(Vec3.atBottomCenterOf(pos))) continue;
             if (++paths > 4) break;
             if (!animal.life().reachableAndBack(pos)) { refusals[4]++; continue; }
@@ -553,7 +553,7 @@ public final class RoamingGoal extends Goal {
             var point = animal.position().add(side.scale(sign * (animal.getBbWidth()+peer.getBbWidth()+1.2))).subtract(forward.scale(.6));
             var pos = BlockPos.containing(point);
             if (!outsideFoundShelter(pos) || !TravelRange.babyDestination(animal,pos)
-                    || !Reactions.Weather.allowsStep(animal,pos) || !animal.life().dryStand(pos)) continue;
+                    || !WeatherReaction.allowsStep(animal,pos) || !animal.life().dryStand(pos)) continue;
             if (!animal.level().getEntitiesOfClass(YukkuriEntity.class,animal.getBoundingBox().move(Vec3.atBottomCenterOf(pos).subtract(animal.position())),p -> p!=animal).isEmpty()) continue;
             if (animal.life().navigate(pos,1,false)) {
                 detour = pos; detourTicks = 0;

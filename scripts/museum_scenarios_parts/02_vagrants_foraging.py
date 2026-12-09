@@ -125,7 +125,7 @@ add('food_sill_window', 'forage', '窗台高的窗：远远望着窗里的苹果
 # the visitor (wings, braid, side locks pressed in between the side panes), then turns round and walks out to the second apple,
 # where they come free. Chen starts backed against the west pane facing east over its first apple, so the visitor sees it in profile and its tails
 # curl up against the glass through the meal and uncurl as it leaves. A Remilia in the open does the same walk with nothing to
-# yield to. A predator menaces ordinary bodies it sees or is within 6 blocks of (Reactions.Threat): a stone wall running south from
+# yield to. A predator menaces ordinary bodies it sees or is within 6 blocks of (ThreatReaction): a stone wall running south from
 # the middle of the row screens the ordinary niches (east) from the predator niches (west), 7 blocks apart.
 _TUCK_ROW = (('marisa', 7, 'tuck_marisa', '魔理沙：辫子'), ('reimu', 5, 'tuck_reimu', '灵梦：鬓发'),
              ('chen', 3, 'tuck_chen', '橙：尾巴'), ('remilia', -4, 'tuck_remilia', '蕾米莉亚：翅膀'),

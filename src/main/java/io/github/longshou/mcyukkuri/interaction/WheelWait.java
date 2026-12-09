@@ -16,7 +16,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.CoverSearch;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -262,7 +262,7 @@ public final class WheelWait {
             int ask = WheelWaitMath.departureDistance(subject);
             departureStand = null;
             for (int d = ask; d >= 2 && departureStand == null; d--)
-                departureStand = Reactions.escapeStand(body, p, d, Set.<BlockPos>of());
+                departureStand = CoverSearch.escapeStand(body, p, d, Set.<BlockPos>of());
             phase = Phase.LEAVING;
             leavingAt = now + hesitate;
             leavingDeadline = leavingAt + DEPARTURE_BUDGET;
@@ -339,7 +339,7 @@ public final class WheelWait {
         double comfort = WheelWaitMath.comfortDistance(subject);
         if (comfort > 0 && body.distanceTo(p) < comfort - 0.35) {
             if (retreatStand == null || now >= nextRetreatPick) {
-                retreatStand = Reactions.escapeStand(body, p, (int) Math.ceil(comfort), Set.<BlockPos>of());
+                retreatStand = CoverSearch.escapeStand(body, p, (int) Math.ceil(comfort), Set.<BlockPos>of());
                 nextRetreatPick = now + RETREAT_REPLAN_TICKS;
             }
             if (retreatStand != null) {

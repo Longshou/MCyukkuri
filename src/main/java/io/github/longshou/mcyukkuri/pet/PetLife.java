@@ -19,7 +19,7 @@ import io.github.longshou.mcyukkuri.status.LearnedFear;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import io.github.longshou.mcyukkuri.settlement.VillageStrays;
 import io.github.longshou.mcyukkuri.status.Identity;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.entity.component.Interrupt;
 import io.github.longshou.mcyukkuri.human.*;
 import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
@@ -562,7 +562,7 @@ public final class PetLife {
             var pet = animal.pet();
             return pet.townRoots && pet.waitingAfterAbandonment() && pet.now() - pet.abandonedAt >= 240 && pet.calm()
                     && !animal.isLeashed() && !animal.life().usingFoundCover() && animal.level().isDay()
-                    && !animal.status().reactions().threat().responding() && !Reactions.Weather.rainAt(animal, animal.blockPosition());
+                    && !animal.status().reactions().threat().responding() && !WeatherReaction.rainAt(animal, animal.blockPosition());
         }
 
         @Override public boolean canUse() { return animal.pet().now() >= animal.pet().nextVigilCheck && keepsVigil(); }
@@ -571,7 +571,7 @@ public final class PetLife {
             var pet = animal.pet();
             pet.nextVigilCheck = pet.now() + (animal.family().adult() ? 500 : 250) + animal.getRandom().nextInt(300);
             var drop = pet.abandonmentSite();
-            if (animal.blockPosition().distSqr(drop) > 36 && animal.life().dryStand(drop) && !Reactions.Weather.rainAt(animal, drop)) {
+            if (animal.blockPosition().distSqr(drop) > 36 && animal.life().dryStand(drop) && !WeatherReaction.rainAt(animal, drop)) {
                 if (animal.life().navigate(drop, .6, false)) {
                     destination = drop;
                     GameplayLog.event(animal, "pet", "vigil return started site={}", destination);
@@ -584,7 +584,7 @@ public final class PetLife {
 
         @Override public boolean canContinueToUse() {
             return ownsPath() && !animal.getNavigation().isDone() && keepsVigil()
-                    && animal.level().hasChunkAt(destination) && !Reactions.Weather.rainAt(animal, destination);
+                    && animal.level().hasChunkAt(destination) && !WeatherReaction.rainAt(animal, destination);
         }
 
         private boolean ownsPath() { return destination != null && destination.equals(animal.getNavigation().getTargetPos()); }

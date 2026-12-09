@@ -31,7 +31,7 @@ import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import java.util.EnumSet;
@@ -531,7 +531,7 @@ public final class MindLife {
         if (hat > 0 && !pitPressure) put(entity.headwear().uneaseCause(), hat);
         if (entity.isPanicking()) put("panic", 2);
         var threat = entity.status().reactions().threat().stage();
-        if (threat != Reactions.Threat.Stage.NONE) put("threat", 1.5f);
+        if (threat != ThreatReaction.Stage.NONE) put("threat", 1.5f);
         if (life.temperature().cold()) put("cold", 1);
         if (life.wetness() >= 60) put("soaked", 1);
         // The nearby weather is perceptible under a roof too; shelter and home still provide their ordinary relief.

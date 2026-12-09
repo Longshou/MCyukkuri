@@ -55,7 +55,7 @@ import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.KinProtection;
 import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import io.github.longshou.mcyukkuri.family.IndependenceLife;
@@ -429,7 +429,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Bolting or in a threat response (retreating, hiding): a body in flight is not fighting, scorning or sanctioning. */
     public boolean fleeing() {
         var stage = status().reactions().threat().stage();
-        return isPanicking() || stage == Reactions.Threat.Stage.RETREAT || stage == Reactions.Threat.Stage.HIDE;
+        return isPanicking() || stage == ThreatReaction.Stage.RETREAT || stage == ThreatReaction.Stage.HIDE;
     }
     /**
      * The one this body is trading blows with right now, or null: the accused it is sanctioning, the peer it answers or puffs

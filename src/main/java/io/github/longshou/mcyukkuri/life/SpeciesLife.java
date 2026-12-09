@@ -21,7 +21,8 @@ import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -66,7 +67,7 @@ public final class SpeciesLife {
     private long lastMeal = Long.MIN_VALUE / 2, vomitReady, lastNarrate = Long.MIN_VALUE / 2, lastCount = Long.MIN_VALUE / 2;
     private final Map<UUID, Long> addressedAt = new HashMap<>();
     private boolean wasPanicking;
-    private Reactions.Threat.Stage lastStage = Reactions.Threat.Stage.NONE;
+    private ThreatReaction.Stage lastStage = ThreatReaction.Stage.NONE;
 
     public SpeciesLife(YukkuriEntity entity) {
         this.entity = entity;
@@ -87,7 +88,7 @@ public final class SpeciesLife {
         if (request <= 0 || entity.isInLiquid() || !(Gait.fast(request)
                 || entity.getNavigation() instanceof YukkuriGroundNavigation ground
                 && (ground.retreating() || entity.isPanicking()
-                || entity.status().reactions().threat().stage() == Reactions.Threat.Stage.RETREAT))) {
+                || entity.status().reactions().threat().stage() == ThreatReaction.Stage.RETREAT))) {
             sprintTick = -1;
             return 1;
         }
@@ -175,7 +176,7 @@ public final class SpeciesLife {
     private boolean canChat() {
         return !entity.life().isSleeping() && !entity.isPassenger() && !entity.isPanicking()
                 && !entity.status().reactions().threat().holdingStance() && !entity.pet().busy()
-                && entity.status().reactions().threat().stage() == Reactions.Threat.Stage.NONE
+                && entity.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
                 && !entity.mind().feeling().subdued()
                 && entity.life().mealTicks() <= 0;
     }
@@ -218,9 +219,9 @@ public final class SpeciesLife {
         wasPanicking = panic;
         var stage = entity.status().reactions().threat().stage();
         if (stage != lastStage) {
-            if (stage == Reactions.Threat.Stage.HIDE) narrate("hide");
-            else if (stage == Reactions.Threat.Stage.RETREAT) narrate("flee");
-            else if (stage == Reactions.Threat.Stage.WATCH && lastStage == Reactions.Threat.Stage.NONE) greetPredator();
+            if (stage == ThreatReaction.Stage.HIDE) narrate("hide");
+            else if (stage == ThreatReaction.Stage.RETREAT) narrate("flee");
+            else if (stage == ThreatReaction.Stage.WATCH && lastStage == ThreatReaction.Stage.NONE) greetPredator();
             lastStage = stage;
         }
         if (t % 400 == 211 && entity.mind().unease() >= BondLevels.UNEASE_DISTRESS) vomit(.2f, "strain", false);
@@ -239,9 +240,9 @@ public final class SpeciesLife {
         if (entity.life().isSleeping() || entity.isPassenger()) return null;
         if (entity.status().reactions().threat().holdingStance()) return null;
         if (entity.isPanicking()) return "panic";
-        if (entity.status().reactions().threat().stage() == Reactions.Threat.Stage.RETREAT) return "retreat";
+        if (entity.status().reactions().threat().stage() == ThreatReaction.Stage.RETREAT) return "retreat";
         if (!entity.newbornStage() && entity.getLastHurtByMob() != null && entity.tickCount - entity.getLastHurtByMobTimestamp() < 200) return "hurt";
-        if (entity.status().reactions().weather().stage() == Reactions.Weather.Stage.RUN) return "rain_run";
+        if (entity.status().reactions().weather().stage() == WeatherReaction.Stage.RUN) return "rain_run";
         if (entity.life().nutrition() < 20 && entity.level().isRainingAt(entity.blockPosition())) return "rain_hunger";
         return null;
     }
@@ -323,7 +324,7 @@ public final class SpeciesLife {
         for (var other : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(4),
                 o -> o != entity && o.isAlive() && !o.life().isSleeping() && !o.isPanicking()
                         && o.profile().ecology() != SpeciesProfile.Ecology.PREDATOR
-                        && o.status().reactions().threat().stage() == Reactions.Threat.Stage.NONE
+                        && o.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
                         && Recognition.recognizes(entity, o) && entity.hasLineOfSight(o))) {
             var kin = kinAddress(entity, other);
             if (kin == null || !fresh(other.getUUID())) continue;
@@ -368,7 +369,7 @@ public final class SpeciesLife {
         int peers = level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
                 o -> o != entity && o.isAlive() && !o.isPassenger() && !o.life().isSleeping() && !o.isPanicking()
                         && o.profile().ecology() != SpeciesProfile.Ecology.PREDATOR
-                        && o.status().reactions().threat().stage() == Reactions.Threat.Stage.NONE
+                        && o.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
                         && Bonds.sameGroupId(entity, o) && !Bonds.kin(entity, o, NOT_PEERS)
                         && Recognition.recognizes(entity, o) && entity.hasLineOfSight(o)).size();
         if (peers >= 2) count(SpeechCount.PEERS, peers);
