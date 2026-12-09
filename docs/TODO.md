@@ -2,18 +2,6 @@
 
 只放未完成项，完成即删。状态只用[约定](roles/lead.md#待办维护)六种；规则在所属专题，这里登记现象、运行版本与完成标准。维护规则见[总负责人](roles/lead.md#待办维护)。
 
-## 进行中
-
-开工前登记，合入后移除；已登记区域先协调，不同时改。
-
-| 条目 | 工作树 | 主要改动文件 |
-| --- | --- | --- |
-| 基建：包登记改本机、合入防护 | `.worktrees/wp-pkg-lite` | scripts/pkg.py, scripts/test_pkg.py, docs/TODO.md 进行中, docs/roles/lead.md, docs/roles/reviewer.md, AGENTS.md |
-| 基建：工具已知坑修复与一条命令总览 | `.worktrees/wp-tool-guards` | scripts/serve_review.py, scripts/demo_record.py, .local/tools/cc_task.py, .local/tools/lead_status.py |
-| 基建：标准改前改后对比页与待你查看页防过期 | `.worktrees/wp-compare-page` | scripts/preview.py, scripts/test_preview.py, preview/review, docs/roles/art.md |
-| 基建：导出过期检查改为指纹比对 | `.worktrees/wp-export-stamps` | scripts/export.py, scripts/export_registry.py, scripts/test_export.py, scripts/pose_client.py, exporter modules |
-| 基建：冒烟自动区分已知与新失败 | `.worktrees/wp-smoke-known` | scripts/smoke_known.json, scripts/smoke_museum.py, scripts/smoke_checks.py, scripts/smoke_fate.py, scripts/colab_smoke.py, scripts/smoke_baseline.py, docs/TODO.md 冒烟既有问题, docs/roles/coder.md |
-
 ## 计划与优先级（12-05）
 
 条目正文在下方各节，这里只排顺序。用户 12-05：「先把非加工所和非宠物互动的修了」。
